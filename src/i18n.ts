@@ -30,6 +30,13 @@ const english = new Map<string, string>([
   ["鎖定方向並蓄力發射直線攻擊。","Locks its aim and releases a charged line attack."],
   ["擁有多階段招式的遠征首領。","An expedition boss with multiple attack phases."],
   ["歷史紀錄可能包含未區分的首領擊倒數。","Historical records may contain unidentified boss kills."],
+  ['研究路線','Research paths'],
+  ['核心研究','Core research'],
+  ['暮蝕昇華','Eclipse Ascendancy'],
+  ['預覽','Preview'],
+  ['規劃預覽','Design preview'],
+  ['尚未開放升級','Upgrades not yet available'],
+  ['預計升級成本 · {cost} ✧','Proposed upgrade cost · {cost} ✧'],
   ["最高等階達成","Maximum rank achieved"],
   ["新研究已開啟","New research available"],
   ["展開節點說明","Show node details"],
@@ -38,6 +45,9 @@ const english = new Map<string, string>([
   ["選取節點後升級","Select node to upgrade"],
   ["節點詳情","Node details"],
   ["目前效果","Current effect"],
+  ["主動技能","Active Ability"],
+  ['{value} 次重擲','{value} rerolls'],
+  ['{value} 個百分點','{value} percentage points'],
   ["下一階效果","Next rank effect"],
   ["技能說明","Skill description"],
   ["每階提升","Gain per rank"],
@@ -120,6 +130,15 @@ const english = new Map<string, string>([
   ["回收四件聖物，擊敗守護首領。", "Recover four relics and defeat the guardian boss."],
   ["承受輪替詛咒，擊敗兩位守衛。", "Endure rotating curses and defeat two guardians."],
   ["突破八波遭遇戰，挑戰混沌首領。", "Clear eight waves and challenge the chaos boss."],
+  ["150 秒決戰 · 擊敗首領", "150s · Defeat the boss"],
+  ["征服深淵魔王", "Slay the Abyssal Demon Lord"],
+  ["魔物愈戰愈強", "Ever-stronger monsters"],
+  ["強敵侵襲 · 高壓求生", "Survive stronger foes"],
+  ["五位首領 · 逐戰增強", "Five escalating bosses"],
+  ["無盡求生 · 星蝕事件", "Survive eclipse events"],
+  ["四件聖物 · 擊敗守護者", "4 relics · Slay the guardian"],
+  ["輪替詛咒 · 兩位守衛", "Rotating curses · 2 guardians"],
+  ["八波激戰 · 混沌首領", "Eight waves · Chaos boss"],
   ["查看模式詳情：{name}", "View mode details: {name}"],
   ["英雄初始數值", "Base hero stats"],
   ["攻擊力", "Attack"],
@@ -794,6 +813,9 @@ const english = new Map<string, string>([
     "魔物擊殺",
     "Monsters Defeated"
   ],
+  ["新紀錄","New record"],
+  ["里程碑","Milestone"],
+  ["額外獎勵","Bonus reward"],
   ["最高連殺", "Best kill streak"],
   ["經驗值獲得", "XP earned"],
   ["平均每秒傷害", "Average DPS"],
@@ -1086,8 +1108,12 @@ const english = new Map<string, string>([
   ["暗蝕之地 · 地板與場景裝飾","Eclipsed Lands · Terrain & Decorations"],
   ["c104 原始美術圖集（10 張 PNG · 待逐格驗收）","c104 source art atlas (10 PNGs · pending frame review)"],
   ["原圖已存入專案並由本介面直接引用；尚未通過精靈邊界審核的接觸圖不得當成遊戲動作影格。","Source art is stored in this project. Unverified contact sheets cannot be used as live animation frames."],
-  ["寶箱、稀有度、HUD 與成就裝飾 · 美術預覽","Chest, Rarity, HUD & Achievement Art Preview"],
-  ["以下 17 張圖尚待美術驗收，展示不會增加成就或變更存檔。","These 17 images await art review. Viewing them does not award achievements or change save data."]
+  ["已套用 UI 美術 · 開發驗收","Applied UI Art · Developer QA"],
+  ["以下 17 項已通過人工美術驗收並套用於遊戲，僅供開發檢查。","All 17 assets have owner-approved artwork and live game uses. For developer inspection only."],
+  ["寶箱美術","Chest Artwork"],
+  ["稀有度徽記","Rarity Badges"],
+  ["戰鬥 HUD","Combat HUD"],
+  ["成就徽章","Achievement Badges"]
 ] as [string, string][] : [])
 , ["新成就：","New Achievement:"]
 , ["新造型：","New Cosmetic:"]
@@ -1102,7 +1128,6 @@ const english = new Map<string, string>([
 , ["· 速度","· Speed"]
 , ["起始武器 ·","Starting Weapon ·"]
 , ["主動技能 ·","Active Ability ·"]
-, ["主動技能","Active Ability"]
 , ["英雄主動技能","Hero Active Abilities"]
 , ["（冷卻","(Cooldown"]
 , ["秒）","s)"]
@@ -1885,6 +1910,23 @@ const english = new Map<string, string>([
   , ["{title} · {seconds} 秒", "{title} · {seconds} sec"]
   , ["冷卻 {seconds} 秒", "Cooldown {seconds} sec"]
   , ["每 3 分鐘 +{embers} 餘燼（最高 1500）", "+{embers} Embers every 3 min (max 1500)"]
+  , ["第一章", "CHAPTER I"]
+  , ["第二章", "CHAPTER II"]
+  , ["經典遠征", "Classic Expeditions"]
+  , ["進階試煉", "Advanced Trials"]
+  , ["從 {count} 種遠征中選擇 1 種", "Choose 1 of {count} expeditions"]
+  , ["{count} 種模式", "{count} modes"]
+  , ["無時間限制", "No time limit"]
+  , ["{minutes} 分鐘", "{minutes} minutes"]
+  , ["熱門遠征", "Featured expedition"]
+  , ["遠征目標", "Expedition objective"]
+  , ["特殊規則", "Special rules"]
+  , ["至少存活 {seconds} 秒，並擊敗已登場的首領。", "Survive at least {seconds} seconds and defeat the spawned boss."]
+  , ["沒有固定勝利終點，持續生存並累積戰績。", "No fixed victory endpoint; keep surviving and improving your record."]
+  , ["首領最早於 {seconds} 秒後登場。", "The boss can appear from {seconds} seconds onward."]
+  , ["敵人生命 {hp}% · 傷害 {damage}% · 生成頻率 {spawn}%（相對基準）", "Enemy HP {hp}% · Damage {damage}% · Spawn rate {spawn}% (relative to base)"]
+  , ["依擊殺數、生存時間及勝利結果結算餘燼。", "Embers are calculated from kills, survival time and the victory result."]
+  , ["依擊殺數與生存時間結算餘燼，無固定通關獎勵。", "Embers are calculated from kills and survival time; no fixed clear reward."]
   , ["勝利獎勵 {embers} 餘燼", "Victory reward: {embers} Embers"]
   , ["研究 · {cost} ✧", "Research · {cost} ✧"]
   , ["解鎖 · {cost} ✧", "Unlock · {cost} ✧"]

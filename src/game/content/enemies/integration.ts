@@ -1,4 +1,5 @@
-import { damageHero, emitCombatContact, hit } from '../../combat'
+import { damageHero, emitCombatContact, hit, resolveHallBurst } from '../../combat'
+import { hallExtraHit, hallKill, hallOutgoing } from '../meta/hall-runtime'
 import { BALANCE } from '../../config'
 import { recordKill } from '../../kill-streak'
 import { compactXpGems } from '../../xp-gems'
@@ -104,11 +105,13 @@ export function createFactionBridge(options: FactionBridgeOptions) {
   function hitFaction(state: GameState, enemy: FactionEnemy, amount: number,
     sourceX: number, sourceY: number, hooks: GameHooks, kind = hooks.contactKind): number {
     if (state.mode !== 'play' || !state.hero || !runtime.enemies.includes(enemy) || enemy.hp <= 0 || enemy.state === 'phase' || !Number.isFinite(amount) || amount <= 0) return 0
-    const modified = hooks.modifyOutgoingDamage?.(amount, enemy) ?? amount
+    const talentDamage = hallOutgoing(state, amount, enemy, hooks.hallSource)
+    const modified = hooks.modifyOutgoingDamage?.(talentDamage, enemy, hooks.hallSource) ?? talentDamage
     if (!Number.isFinite(modified) || modified <= 0) return 0
     const critical = hooks.consumeCriticalHit?.() ?? false
     const applied = damageFactionEnemy(runtime, enemy, modified, sourceX, sourceY, reward => {
       recordKill(state)
+      hallKill(state, reward.elite)
       defeated[reward.kind] = (defeated[reward.kind] ?? 0) + 1
       // The legacy XP collection path owns level progression; never award XP twice.
       state.stars.push({ x: reward.x, y: reward.y, value: reward.xp, t: 0 })
@@ -133,6 +136,9 @@ export function createFactionBridge(options: FactionBridgeOptions) {
       emitCombatContact(state, hooks, enemy.x, enemy.y, enemy.radius, angle, critical, heavy, kind)
       if (critical) hooks.content?.(state, { type: 'critical-hit', x: enemy.x, y: enemy.y - 20, angle, contactOwned: true })
       options.onHit?.(enemy, applied)
+      resolveHallBurst(state,enemy,amount,hooks)
+      const extra = hallExtraHit(state, amount, hooks.hallSource)
+      if (extra > 0 && enemy.hp > 0) hitFaction(state, enemy, extra, sourceX, sourceY, { ...hooks, hallSource: 'proc', modifyOutgoingDamage: undefined, consumeCriticalHit: undefined }, kind)
     }
     return applied
   }
@@ -145,12 +151,12 @@ export function createFactionBridge(options: FactionBridgeOptions) {
     const dx = shot.x - sx, dy = shot.y - sy
     let nearest: FactionShotContact | null = null
     for (const mob of state.mobs) {
-      if (mob.hp <= 0) continue
+      if (mob.hp <= 0 || shot.hallVisited?.has(mob)) continue
       const t = firstContact(sx, sy, dx, dy, mob.x, mob.y, mob.r + shot.r)
       if (t < (nearest?.fraction ?? Infinity)) nearest = { kind: 'legacy', target: mob, fraction: t }
     }
     for (const enemy of runtime.enemies) {
-      if (enemy.hp <= 0 || enemy.state === 'phase') continue
+      if (enemy.hp <= 0 || enemy.state === 'phase' || shot.hallVisited?.has(enemy)) continue
       const t = firstContact(sx, sy, dx, dy, enemy.x, enemy.y, enemy.radius + shot.r)
       if (t < (nearest?.fraction ?? Infinity)) nearest = { kind: 'faction', target: enemy, fraction: t }
     }
@@ -161,12 +167,20 @@ export function createFactionBridge(options: FactionBridgeOptions) {
   function resolveShot(state: GameState, shot: Shot, hooks: GameHooks,
     source: { x: number; y: number }): FactionShotContact | null {
     if (state.mode !== 'play' || shot.life <= 0) return null
-    const contact = shotContact(state, shot)
-    if (!contact) return null
-    if (contact.kind === 'legacy') hit(state, contact.target, shot.d, hooks, source)
-    else hitFaction(state, contact.target, shot.d, source.x, source.y, hooks)
-    shot.life = 0
-    return contact
+    let first: FactionShotContact | null = null
+    // Maximum two contacts for a Hall arrow; never scan a visited target again.
+    for (let i=0; i<2; i++) {
+      const contact = shotContact(state, shot)
+      if (!contact) break
+      first ??= contact
+      if (contact.kind === 'legacy') hit(state, contact.target, shot.d, hooks, source)
+      else hitFaction(state, contact.target, shot.d, source.x, source.y, hooks)
+      if (shot.hallPierce && i===0) {
+        shot.hallPierce=0
+        ;(shot.hallVisited ??= new Set()).add(contact.target)
+      } else { shot.life=0; break }
+    }
+    return first
   }
 
   function nearestFaction(x: number, y: number, radius: number): FactionEnemy | null {
@@ -219,7 +233,7 @@ export function createFactionBridge(options: FactionBridgeOptions) {
     const hero = state.hero
     if (!hero || state.mode !== 'play') return false
     const before = hero.hp
-    damageHero(state, amount, hooks, undefined, { rank: info.attackRank, angle: info.angle })
+    damageHero(state, amount, hooks, undefined, { rank: info.attackRank, angle: info.angle, contact:info.contact })
     if (hero.hp >= before) return false
     if (info.status && info.duration && info.duration > 0) {
       const existing = statuses[info.status]

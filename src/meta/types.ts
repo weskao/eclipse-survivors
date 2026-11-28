@@ -48,4 +48,5 @@ export interface Profile {
   equippedCosmetics: Record<JobId, CosmeticId>
   upgrades: Record<PermanentUpgrade, number>
 }
-export interface RunRewards { embers: number; newAchievements: string[]; newCosmetics: CosmeticId[] }
+export type ResultRecordStat = 'time' | 'kills'
+export interface RunRewards { embers: number; newAchievements: string[]; newCosmetics: CosmeticId[]; recordStats?: ResultRecordStat[] }

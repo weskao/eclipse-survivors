@@ -180,16 +180,18 @@ describe('ES2 shared homepage hero selection interaction', () => {
     expect(wrapper.emitted('selectHero')).toBeUndefined()
   })
 
-  it('shares hover, press, selection glow and portrait lift with a reduced-motion fallback', () => {
+  it('shares hover, press and selection glow without moving the portrait into the gold rim', () => {
     const css = readFileSync(resolve('src/styles/es2/menu.css'), 'utf8')
     expect(css).toContain('.es2-menu .es2-hero-select-card{')
     expect(css).toContain('.es2-hero-select-card:hover:not(:disabled){transform:translateY(-3px)')
     expect(css).toContain('.es2-hero-select-card:active:not(:disabled){transform:translateY(-1px) scale(.99)}')
     expect(css).toMatch(/\.es2-hero-select-card\[aria-pressed="true"\]\s*\{[^}]*border-color:#ffe3a3;[^}]*box-shadow:/)
-    expect(css).toContain('.es2-hero-select-card > img{transition:transform')
-    expect(css).toContain('.es2-hero-select-card[aria-pressed="true"] > img{transform:translateY(-6px)}')
+    expect(css).not.toMatch(/\.es2-hero-select-card[^{}]*>\s*img\s*\{[^}]*translateY\(-/)
     expect(css).toContain('.es2-menu .es2-hero-select-card:is(:hover,:active):not(:disabled){transform:none}')
-    expect(css).toContain('.es2-hero-select-card[aria-pressed="true"] > img{transform:none}')
+    expect(css).toContain('padding:10px 4px 2px;object-fit:contain')
+    expect(css).toContain('padding:10px 2px 0}')
+    expect(css).toContain('padding:10px 3px 0}')
+    expect(css).toContain('max-height:none;object-fit:contain;padding:10px 2px 4px}')
   })
 })
 
@@ -274,7 +276,11 @@ describe('ES2 dedicated hero special action', () => {
     for (const motif of ['shadow-slash', 'spirit-rise', 'aegis-flare'])
       expect(source).toMatch(new RegExp('@keyframes es2-special-' + motif))
     expect(source).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{[^@]*\.es2-hero-special__flourish\s*\{[^}]*display:\s*none/)
-    // The descendant must sit inside :global(); `:global([attr]) .x` compiles to a bare `[attr]` that hides the game root.
+    // Scope the entire descendant selector globally: wrapping only the ancestor
+    // can make Vue emit a rule hiding the root under reduced motion.
+    for (const policy of ['motion', 'flashing']) {
+      expect(source).toContain(':global([data-es2-reduce-' + policy + '="true"] .es2-hero-special__flourish)')
+    }
     expect(source).toMatch(/:global\(\[data-es2-reduce-motion="true"\][^{)]*\.es2-hero-special__flourish\)[^{]*\{[^}]*display:\s*none/)
   })
 

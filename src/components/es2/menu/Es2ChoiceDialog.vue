@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { t } from '../../../i18n'
+import { t, currentLocale } from '../../../i18n'
 import { computed, ref, watch } from 'vue'
 import Es2Dialog from './Es2Dialog.vue'
 import Es2ChoiceCards from './Es2ChoiceCards.vue'
@@ -7,8 +7,8 @@ import { CHOICE_ARM_MS, shortcutIndex } from './model'
 import type { ChoiceKind, MenuChoice } from './model'
 import { treasureArtUrl } from '../../../game/render/es2/production-world'
 import type { TreasureTier } from '../../../game/types'
-const props = defineProps<{ active: boolean; kind: ChoiceKind; items: readonly MenuChoice[]; still?: boolean; tier?: TreasureTier; skipReveal?: boolean }>()
-const emit = defineEmits<{ choose: [id: string]; cancel: []; settings: []; skipReveal: [skip: boolean] }>()
+const props = defineProps<{ active: boolean; kind: ChoiceKind; items: readonly MenuChoice[]; still?: boolean; tier?: TreasureTier; skipReveal?: boolean; chestId?: number; rerolls?: number }>()
+const emit = defineEmits<{ choose: [id: string]; cancel: []; settings: []; skipReveal: [skip: boolean]; reroll: [chestId:number, expectedRerolls:number] }>()
 const selecting = ref(false)
 const revealSkipped = ref(false)
 const skipChecked = ref(!!props.skipReveal)
@@ -62,7 +62,7 @@ watch(() => [props.active, uniqueItems.value.map(item => item.id).join('|'), pro
 <template>
   <Es2Dialog :active="active" :title="t(titles[kind])" :subtitle="t(kind !== 'level' && !uniqueItems.length ? '目前沒有可用的選項' : captions[kind])" :dismissible="kind !== 'level'"
     wide variant="choice" :tone="kind === 'evolution' ? 'legendary' : 'neutral'" @cancel="emit('cancel')" @shortcut="shortcut">
-    <template #header-actions><button v-if="kind === 'level'" type="button" class="es2-secondary es2-dialog-settings" @click="emit('settings')">{{ t("⚙ 遊戲設定") }}</button></template>
+    <template #header-actions><button v-if="kind==='treasure' && chestId!==undefined && rerolls!==undefined" type="button" class="es2-secondary es2-dialog-settings" data-es4-reroll :disabled="!active || selecting || rerolls<=0" @click="emit('reroll',chestId,rerolls)">{{ currentLocale==='en' ? 'Reroll' : '重新抽選' }} · {{ rerolls }}</button><button v-if="kind === 'level'" type="button" class="es2-secondary es2-dialog-settings" @click="emit('settings')">{{ t("⚙ 遊戲設定") }}</button></template>
     <div class="es2-selection-scene" :class="{ 'es2-still': still }" :data-es3-reveal="reveal" :data-tier="kind === 'treasure' ? tier : undefined" @pointerdown.capture="pointerdown">
       <div v-if="reveal === 'treasure'" class="es3-chest-open" :data-tier="revealTier" aria-hidden="true">
         <span class="es3-chest-open__burst"></span><img :src="chestArt" data-es3-chest-reveal alt="" decoding="async" draggable="false" />
@@ -70,7 +70,7 @@ watch(() => [props.active, uniqueItems.value.map(item => item.id).join('|'), pro
       <Es2ChoiceCards :kind="kind" :items="uniqueItems" :disabled="selecting" :label="t(captions[kind])" @choose="tap" />
     </div>
     <template #actions>
-      <p class="es2-hint"><span v-if="kind === 'level'" class="es2-hint-text">{{ t(uniqueItems.length ? '點選卡牌或按 1–9 選擇' : '目前沒有可用的選項') }}</span><button
+      <p class="es2-hint"><span class="es2-hint-text">{{ t(uniqueItems.length ? '點選卡牌或按 1–9 選擇' : '目前沒有可用的選項') }}</span><button
         v-if="kind !== 'level' || revealKind" type="button" role="checkbox" class="es3-skip-reveal" data-es3-skip-reveal :aria-checked="skipChecked"
         @click="toggleSkip"><span class="es3-skip-reveal__box" aria-hidden="true"></span>{{ t('跳過揭曉動畫') }}</button></p>
     </template>
@@ -114,7 +114,7 @@ watch(() => [props.active, uniqueItems.value.map(item => item.id).join('|'), pro
 /* Remembered skip checkbox, in the shared hint row under the cards. */
 .es2-hint { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px 14px; min-width:0; max-width:100%; margin:0; }
 .es2-hint-text { overflow-wrap:anywhere; }
-button.es3-skip-reveal { appearance:none; display:inline-flex; flex:0 1 auto; align-items:center; justify-content:center; gap:8px; min-width:44px; max-width:100%; min-height:44px; white-space:normal; overflow-wrap:anywhere; padding:0 14px; border:1px solid #e2b77955; border-radius:999px; background:#0d1220cc; box-shadow:none; color:#f1e3c8; font:600 .8125rem/1.2 system-ui,sans-serif; cursor:pointer; }
+button.es3-skip-reveal { appearance:none; display:inline-flex; flex:0 1 auto; align-items:center; justify-content:center; gap:8px; min-width:44px; max-width:100%; min-height:44px; white-space:normal; overflow-wrap:anywhere; padding:0 14px; border:1px solid #e2b77955; border-radius:999px; background:#0d1220cc; box-shadow:none; color:#f1e3c8; font:600 .8125rem/1.2 var(--es2-font-numeric), system-ui,sans-serif; cursor:pointer; }
 .es3-skip-reveal__box { position:relative; flex:0 0 18px; width:18px; height:18px; box-sizing:border-box; border:2px solid #c9a46a; border-radius:4px; background:#101a27; }
 .es3-skip-reveal[aria-checked="true"] .es3-skip-reveal__box { border-color:#ffe6b0; background:linear-gradient(145deg,#fff1c9,#d7b47b 50%,#967044); }
 .es3-skip-reveal[aria-checked="true"] .es3-skip-reveal__box::after { content:''; position:absolute; left:4px; top:0; width:5px; height:10px; border:solid #1a1208; border-width:0 2px 2px 0; transform:rotate(45deg); }

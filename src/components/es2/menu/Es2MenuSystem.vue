@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { t } from '../../../i18n'
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
+import { tallyStillKey } from '../../shared/number-tally'
 import { resolveSkillChoiceArt } from '../../../game/ui-art'
 import { upgradeStatPreview } from '../../../game/upgrade-preview'
 import { treasureArtUrl } from '../../../game/render/es2/production-world'
@@ -32,7 +33,7 @@ const props = withDefaults(defineProps<{
   audioUnlocked?: boolean; musicOn?: boolean; sfxOn?: boolean
   musicVolume?: number; sfxVolume?: number
   accessibilityPreferences?: AccessibilityPreferences
-  specialChoice?: { kind: 'evolution' | 'treasure'; tier?: import('../../../game/types').TreasureTier; items: readonly MenuChoice[] } | null
+  specialChoice?: { kind: 'evolution' | 'treasure'; chestId?:number; rerolls?:number; tier?: import('../../../game/types').TreasureTier; items: readonly MenuChoice[] } | null
   relics?: readonly RelicEntry[]
   notification?: { title: string; message: string } | null
   loading?: { message?: string; hero?: JobId; progress?: number } | null
@@ -43,9 +44,10 @@ const props = withDefaults(defineProps<{
 })
 const emit = defineEmits<{
   select: [job: JobId]; selectHero: [hero: HeroId]; mode: [mode: RunModeId]; start: []; choose: [id: AbilityId]
-  specialChoose: [id: string]; specialCancel: []
+  specialChoose: [id: string]; specialCancel: []; reroll: [chestId:number, expectedRerolls:number]
   purchase: [upgrade: PermanentUpgrade]; cosmetic: [hero: JobId, skin: CosmeticId]
   research: [id: string]; equipment: [id: string]; bonus: [id: string]
+  talent: [id:string,rank:number]; attune: [universal:string[],signature:string|null,resonance:string|null]
   enableAudio: []; reset: []; again: []; home: []; settings: []; closeSettings: []
   upgradeEffect: [effect: 'soft' | 'still']; cameraShake: [enabled: boolean]; heroHpBar: [enabled: boolean]; heroXpBar: [enabled: boolean]
   musicVolume: [value: number]; sfxVolume: [value: number]
@@ -61,6 +63,7 @@ const stillPresentation = computed(() => props.upgradeEffect === 'still' ||
   !!props.accessibilityPreferences?.reducedFlashing ||
   props.accessibilityPreferences?.reducedMotion === 'on' ||
   ((props.accessibilityPreferences?.reducedMotion ?? 'system') === 'system' && systemReducedMotion.value))
+provide(tallyStillKey,stillPresentation)
 function skipRewardReveal(skip: boolean): void {
   emit('accessibility', updateAccessibilityPreferences(props.accessibilityPreferences ?? DEFAULT_ACCESSIBILITY_PREFERENCES, { skipRewardReveal: skip }))
 }
@@ -111,15 +114,14 @@ function confirmReset(): void { resetOpen.value = false; emit('reset') }
         <Es2Archive v-if="archiveActive" :key="archive" :view="archive === 'main' ? 'progression' : archive" :profile="currentProfile"
           :hero="choice" :hero-id="heroId" :relics="relics" :meta-state="metaState" :meta-status="metaStatus"
           @purchase="emit('purchase', $event)" @cosmetic="(hero, skin) => emit('cosmetic', hero, skin)"
-          @research="emit('research', $event)" @equipment="emit('equipment', $event)"
+          @research="emit('research', $event)" @talent="(id,rank)=>emit('talent',id,rank)" @attune="(u,s,r)=>emit('attune',u,s,r)" @equipment="emit('equipment', $event)"
           @bonus="emit('bonus', $event)" @reset="resetOpen = true" />
       </template>
     </Es2MainMenu>
     <Es2ChoiceDialog :active="levelActive" kind="level" :items="levelCards" :still="stillPresentation" :skip-reveal="accessibilityPreferences?.skipRewardReveal"
       @choose="chooseUpgrade" @settings="emit('settings')" @skip-reveal="skipRewardReveal" />
     <Es2ChoiceDialog v-if="specialCards" :active="specialActive" :kind="specialCards.kind" :tier="specialCards.tier" :items="specialCards.items"
-      :still="stillPresentation" :skip-reveal="accessibilityPreferences?.skipRewardReveal"
-      @choose="emit('specialChoose', $event)" @cancel="emit('specialCancel')" @skip-reveal="skipRewardReveal" />
+      :still="stillPresentation" :skip-reveal="accessibilityPreferences?.skipRewardReveal" @skip-reveal="skipRewardReveal" :chest-id="specialCards.chestId" :rerolls="specialCards.rerolls" @reroll="(id,count)=>emit('reroll',id,count)" @choose="emit('specialChoose', $event)" @cancel="emit('specialCancel')" />
     <Es2Result :active="screen === 'result' && !settingsOpen && !notification && !loading" :ending="ending"
       :summary="summary" :result="runResult" :rewards="rewards" :still="stillPresentation" @again="emit('again')" @home="emit('home')">
       <template #cloud><slot name="result-cloud" /></template>

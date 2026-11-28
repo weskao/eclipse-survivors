@@ -842,6 +842,40 @@ it.each(['common', 'rare', 'epic', 'legendary', 'cursed'] as const)('plays the a
   expect(inventorySnapshot(s).items).toHaveLength(1)
 })
 
+describe('ES4 Hall build-time isolation', () => {
+  it('keeps the old V3 catalog and prevents talent commands when disabled', () => {
+    vi.stubEnv('VITE_ES4_HALL','0')
+    vi.stubEnv('VITE_ES2_UNLOCKED','1')
+    try {
+      const instance=createEngine({audio:new SpyAudio()})
+      const before=instance.ui.metaState?.embers
+      expect(instance.ui.metaState?.version).toBe(3)
+      instance.purchaseTalent('offense-edge',0)
+      expect(instance.ui.metaState?.embers).toBe(before)
+      expect(instance.ui.metaState?.hall).toBeUndefined()
+      instance.start()
+      expect(instance.state.hall).toBeUndefined()
+    } finally { vi.unstubAllEnvs() }
+  })
+  it('enables purchase and an immutable run snapshot in an isolated unlocked DEV build', () => {
+    vi.stubEnv('VITE_ES4_HALL','1')
+    vi.stubEnv('VITE_ES2_UNLOCKED','1')
+    try {
+      const instance=createEngine({audio:new SpyAudio()})
+      instance.selectHero('knight')
+      expect(instance.ui.metaState?.version).toBe(4)
+      expect(instance.cloudWallet).toBeUndefined()
+      const before=instance.ui.metaState!.embers
+      instance.purchaseTalent('offense-edge',0)
+      expect(instance.ui.metaState?.hall?.ownership['offense-edge']).toBe(1)
+      expect(instance.ui.metaState?.embers).toBe(before-40)
+      instance.start()
+      expect(instance.state.hall?.snapshot.ranks['offense-edge']).toBe(1)
+      expect(Object.isFrozen(instance.state.hall?.snapshot.ranks)).toBe(true)
+    } finally { vi.unstubAllEnvs() }
+  })
+})
+
 describe('real hero active video scenario', () => {
   it('keeps a real Knight cast in live combat after defeating the staged crowd', () => {
     const old = window.location.href
@@ -873,4 +907,15 @@ describe('real hero active video scenario', () => {
     expect(engine.state.hero!.need).toBe(need)
     expect(engine.state.mobs).toEqual(mobs)
   })
+})
+
+it('keeps the dedicated Shadowblade Q cue while damaging an explicit nearby target', () => {
+  engine.selectHero('shadowblade')
+  engine.start()
+  const hero=engine.state.hero!
+  engine.state.mobs=[{x:hero.x+24,y:hero.y,r:14,hp:10000,max:10000,type:'slime',speed:0,dmg:1,phase:0,hit:0,slow:0,stagger:0,kx:0,ky:0}]
+  audio.cues.length=0
+  expect(engine.activateHeroSpecial()).toBe(true)
+  expect(engine.state.mobs[0]!.hp).toBeLessThan(10000)
+  expect(audio.cues).toEqual(['shadowblade-special'])
 })

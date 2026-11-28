@@ -1,0 +1,217 @@
+{
+  "batch": 49,
+  "status": "REVIEW_ONLY_REJECTED_FOR_RUNTIME",
+  "referenceCommit": "7aabf3cafdac1117ced1be5db8114c31e843bdd9",
+  "hero": "spirit-summoner",
+  "pose": "run",
+  "direction": "NE",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "acceptedFrameCount": 0,
+  "referenceConditioningVerified": false,
+  "referencePathsInspected": [
+    "src/assets/es2/production/heroes/spirit-summoner-portrait@3x.webp",
+    "src/assets/es2/production/heroes/spirit-summoner/candidates/run-nw-keyframes-2026-11-28-batch-43/run-northwest-staff-back-identity-b@3x.webp"
+  ],
+  "battleAtlasPath": "src/assets/es2/production/heroes/spirit-summoner/run-attack@3x.webp",
+  "battleAtlasBlob": "ba76263022c05cb164bd25191bbc60fcc8a22d7c",
+  "battleAtlasBytesAvailable": false,
+  "studies": [
+    {
+      "file": "summoner-ne-study-01.png",
+      "generationId": "57f453ec-8ec5-4e6e-9846-818dd03a4bfb",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "grid": [
+        3,
+        2
+      ],
+      "nominalCell": [
+        512,
+        512
+      ],
+      "alphaMin": 0,
+      "alphaMax": 253,
+      "boundaryMaxAlpha": 42,
+      "transparentFraction": 0.054988,
+      "sha256": "b8ce870ed22afbe9f1a9fcc1289f3804e379d3a98a8e6715f683b95ed47c5d80",
+      "decision": "REJECTED_FOR_RUNTIME",
+      "reasons": [
+        "Nominal cell 512x512 below 768x768 target; no upscale",
+        "Rendered background haze / alpha not isolated; not an independent frame",
+        "Identity, leg sequence and anchors not approved"
+      ],
+      "archivalWebp": {
+        "file": "summoner-ne-study-01.webp",
+        "dimensions": [
+          1536,
+          1024
+        ],
+        "alphaChannelPresent": true,
+        "sha256": "a0daaef836c2ac7b3b4cb0117d1f8509b97428f9e118ce0e97c89c7f12c3441b",
+        "bytes": 773560,
+        "encoding": "Polytool towebp -q 100 -c (lossy; original source hash retained)"
+      }
+    },
+    {
+      "file": "summoner-ne-study-02.png",
+      "generationId": "11a39617-34e6-4750-b9c5-bfb698553265",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "grid": [
+        3,
+        2
+      ],
+      "nominalCell": [
+        512,
+        512
+      ],
+      "alphaMin": 1,
+      "alphaMax": 252,
+      "boundaryMaxAlpha": 141,
+      "transparentFraction": 0.0,
+      "sha256": "ff313efa3603815a4afcd185fd73f79399662afdcee1f0130dd62fc2b4d7b439",
+      "decision": "REJECTED_FOR_RUNTIME",
+      "reasons": [
+        "Nominal cell 512x512 below 768x768 target; no upscale",
+        "Rendered background haze / alpha not isolated; not an independent frame",
+        "Identity, leg sequence and anchors not approved"
+      ],
+      "archivalWebp": {
+        "file": "summoner-ne-study-02.webp",
+        "dimensions": [
+          1536,
+          1024
+        ],
+        "alphaChannelPresent": true,
+        "sha256": "aff0ca83d32745b2afe371ab394db5a0f2f86b86f4e8d72e817d1d7f3be9d200",
+        "bytes": 914724,
+        "encoding": "Polytool towebp -q 100 -c (lossy; original source hash retained)"
+      }
+    },
+    {
+      "file": "summoner-ne-study-03.png",
+      "generationId": "c85f555c-1290-4cda-a57f-b78fbdd58b22",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "grid": [
+        3,
+        2
+      ],
+      "nominalCell": [
+        512,
+        512
+      ],
+      "alphaMin": 0,
+      "alphaMax": 253,
+      "boundaryMaxAlpha": 180,
+      "transparentFraction": 0.003852,
+      "sha256": "d3043df500f0c8c5f4409a51a36a164305d28b78dd01372eac4d3f6a89ac390a",
+      "decision": "REJECTED_FOR_RUNTIME",
+      "reasons": [
+        "Nominal cell 512x512 below 768x768 target; no upscale",
+        "Rendered background haze / alpha not isolated; not an independent frame",
+        "Identity, leg sequence and anchors not approved"
+      ],
+      "archivalWebp": {
+        "file": "summoner-ne-study-03.webp",
+        "dimensions": [
+          1536,
+          1024
+        ],
+        "alphaChannelPresent": true,
+        "sha256": "1f84ae0767914e2cd73a235978efac46bef6efaf99f0806764ba8cca33e0220f",
+        "bytes": 805556,
+        "encoding": "Polytool towebp -q 100 -c (lossy; original source hash retained)"
+      }
+    },
+    {
+      "file": "summoner-ne-study-04.png",
+      "generationId": "3989c1ba-4bfb-410a-a1d6-1b3f5d1ed3ca",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "grid": [
+        3,
+        2
+      ],
+      "nominalCell": [
+        512,
+        512
+      ],
+      "alphaMin": 0,
+      "alphaMax": 254,
+      "boundaryMaxAlpha": 4,
+      "transparentFraction": 0.548127,
+      "sha256": "1151cc5b5f1ac22b4a09429d5ecadde56e474270fc50910d7630fbff974d7cd8",
+      "decision": "REJECTED_FOR_RUNTIME",
+      "reasons": [
+        "Nominal cell 512x512 below 768x768 target; no upscale",
+        "Rendered background haze / alpha not isolated; not an independent frame",
+        "Identity, leg sequence and anchors not approved"
+      ],
+      "archivalWebp": {
+        "file": "summoner-ne-study-04.webp",
+        "dimensions": [
+          1536,
+          1024
+        ],
+        "alphaChannelPresent": true,
+        "sha256": "7f28b6190903952a22953e6fc66e7fa4dbf514d4e6b585e9e12dc2507555896e",
+        "bytes": 659056,
+        "encoding": "Polytool towebp -q 100 -c (lossy; original source hash retained)"
+      }
+    },
+    {
+      "file": "summoner-ne-study-05.png",
+      "generationId": "11268a88-27ee-46b0-8edc-cc6463107089",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "grid": [
+        3,
+        2
+      ],
+      "nominalCell": [
+        512,
+        512
+      ],
+      "alphaMin": 0,
+      "alphaMax": 253,
+      "boundaryMaxAlpha": 45,
+      "transparentFraction": 0.083303,
+      "sha256": "cb0481485ef2d4d5740ca2b2f3d84645e4a4509b0639418f164b2b189a4f803e",
+      "decision": "REJECTED_FOR_RUNTIME",
+      "reasons": [
+        "Nominal cell 512x512 below 768x768 target; no upscale",
+        "Rendered background haze / alpha not isolated; not an independent frame",
+        "Identity, leg sequence and anchors not approved"
+      ],
+      "archivalWebp": {
+        "file": "summoner-ne-study-05.webp",
+        "dimensions": [
+          1536,
+          1024
+        ],
+        "alphaChannelPresent": true,
+        "sha256": "c904495bfc5c95b108e8895baa67fb519a313127639e8fa7e2c1f95dfcc1cc3a",
+        "bytes": 838342,
+        "encoding": "Polytool towebp -q 100 -c (lossy; original source hash retained)"
+      }
+    }
+  ],
+  "archivePurpose": "Rejected visual studies, outside runtime; not accepted frames. No upscaling, no frame extraction."
+}

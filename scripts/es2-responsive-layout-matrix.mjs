@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { chromium } from 'playwright'
+import { assertExpeditionModeIcons } from './es2-mode-icon-qa.mjs'
+import { assertNumericFont, assertModeDurations, assertDockDuration } from './es2-numeric-qa.mjs'
+import { assertModeHotLayout } from './es2-mode-hot-qa.mjs'
+import { assertHeroPortraitClearance } from './es2-hero-portrait-qa.mjs'
 
 const base = process.env.PREVIEW_URL ?? 'http://127.0.0.1:4173/'
 const destination = 'artifacts/es2-mobile-browser'
@@ -86,6 +90,7 @@ try {
     page.on('pageerror', e => errors.push(e.message))
     try {
       await page.goto(base, { waitUntil: 'domcontentloaded' })
+      await assertNumericFont(page, name)
       try {
         await page.locator('.es2-start').waitFor({ state: 'visible', timeout: 30000 })
       } catch (error) {
@@ -103,6 +108,32 @@ try {
         await page.screenshot({ path: destination + '/' + name + '-lobby-failure.png' }).catch(() => {})
         throw error
       }
+      // Simulate ordinary extension CSS and inline dimming without changing child effects.
+      const rootPaint = await page.evaluate(() => {
+        const root = document.documentElement
+        const previous = root.style.getPropertyValue('opacity')
+        const priority = root.style.getPropertyPriority('opacity')
+        const image = document.querySelector('.es2-menu-backdrop img')
+        const childBefore = getComputedStyle(image).opacity
+        const initial = getComputedStyle(root).opacity
+        const style = document.createElement('style')
+        style.textContent = 'html { opacity: 0.08; }'
+        document.head.append(style)
+        try {
+          const stylesheet = getComputedStyle(root).opacity
+          root.style.setProperty('opacity', '0.08')
+          return { initial, stylesheet, inline: getComputedStyle(root).opacity,
+            childBefore, childAfter: getComputedStyle(image).opacity }
+        } finally {
+          style.remove()
+          root.style.setProperty('opacity', previous, priority)
+        }
+      })
+      assert.equal(rootPaint.initial, '1', name + ': document must be opaque')
+      assert.equal(rootPaint.stylesheet, '1', name + ': injected CSS dimmed the document')
+      assert.equal(rootPaint.inline, '1', name + ': injected inline style dimmed the document')
+      assert.equal(rootPaint.childAfter, rootPaint.childBefore, name + ': document guard changed child effects')
+
       // Non-editable UI must never enter native text selection, including teleported overlays.
       const verifySelectionPolicy = async (stage) => {
         const offenders = await page.evaluate(() => [...document.body.querySelectorAll('*')]
@@ -147,6 +178,7 @@ try {
         assert.deepEqual(layout.offenders, [], name + ': choices outside visible menu')
       }
       const verifyDock = async () => {
+        await assertDockDuration(page, name)
         const actionLayout = await page.locator('.es2-expedition-change').evaluate(action => {
           const label = action.querySelector('.es2-expedition-change-label')
           const arrow = action.querySelector('.es2-expedition-change-arrow')
@@ -234,6 +266,7 @@ try {
           name + ': unclear or clipped selected hero ' + JSON.stringify(result))
       }
       await verifyHeroSelection()
+      await assertHeroPortraitClearance(page, name)
       await assertSkillValueColumns(page, name + ': lobby compact skill values')
       const hoverCapable = await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)
       const cursor = await page.evaluate(() => ({
@@ -282,7 +315,7 @@ try {
       if (hoverCapable) {
         assert.equal(await page.locator('[data-es2-hero-details]:visible').count(), 6, name + ': desktop full-detail buttons')
         const card = page.locator('[data-hero="wizard"]')
-        const selectedBefore = await page.locator('[data-es2-selected-hero]').getAttribute('data-es2-selected-hero')
+        const selectedBefore = await page.locator('[data-hero-id][aria-pressed="true"]').getAttribute('data-hero-id')
         await card.hover()
         const tip = page.locator('[data-es2-hover-details]')
         await tip.waitFor({ state: 'visible' })
@@ -294,7 +327,7 @@ try {
           return p.right <= a.left || p.left >= a.right || p.bottom <= a.top || p.top >= a.bottom
         }), name + ': hero tooltip overlaps its own trigger')
         assert.equal(await page.locator('[data-es2-hover-details]').count(), 1)
-        assert.equal(await page.locator('[data-es2-selected-hero]').getAttribute('data-es2-selected-hero'), selectedBefore)
+        assert.equal(await page.locator('[data-hero-id][aria-pressed="true"]').getAttribute('data-hero-id'), selectedBefore)
         assert.equal(await tip.evaluate(el => getComputedStyle(el).pointerEvents), 'none', name + ': tooltip must not intercept adjacent cards')
         await page.locator('[data-hero-id="spirit-summoner"]').hover()
         await tip.waitFor({ state: 'visible' })
@@ -344,21 +377,81 @@ try {
         }
       })
       assert.deepEqual(entryOffenders, [], name + ': expedition cards clip during the first entry frame')
-      await verifyPage('[data-mode], [data-objective-mode]', 9, width >= 1000 && height >= 700)
+      // Larger cards must remain reachable through the menu scroll, not be
+      // squeezed to fit all nine above the fold on shorter desktops.
+      await verifyPage('[data-mode], [data-objective-mode]', 9, false)
+      const scrollable = await page.locator('.es2-menu-scroll').evaluate(el => el.scrollHeight >= el.clientHeight && getComputedStyle(el).overflowY === 'auto')
+      assert.ok(scrollable, name + ': expedition scroll access')
+      await assertExpeditionModeIcons(page, name + ': expedition selection', { cards: true })
+      await assertModeDurations(page, name)
+      const board = page.locator('[data-es2-expedition-board]')
+      assert.equal(await board.getAttribute('role'), 'radiogroup')
+      assert.equal(await board.locator('[role="radiogroup"]').count(), 0)
+      assert.equal(await board.locator('[role="radio"]').count(), 9)
+      assert.equal(await board.locator('[aria-checked="true"]').count(), 1)
+      assert.equal(await board.locator('[role="radio"][tabindex="0"]').count(), 1)
+      await assertModeHotLayout(page, name)
+      if (['portrait-320', 'landscape-844', 'desktop-1440'].includes(name)) {
+        const brief = page.locator('[data-es2-expedition-summary]')
+        const initial = await brief.getAttribute('data-run-mode')
+        const cards = page.locator('[data-mode], [data-objective-mode]')
+        const ids = await cards.evaluateAll(nodes => nodes.map(node => node.dataset.mode ?? node.dataset.objectiveMode))
+        for (const id of [...ids, initial]) {
+          await page.locator(`[data-mode="${id}"], [data-objective-mode="${id}"]`).click()
+          assert.equal(await brief.getAttribute('data-run-mode'), id)
+          assert.equal(await board.locator('[aria-checked="true"]').count(), 1)
+          assert.equal(await board.locator('[role="radio"][tabindex="0"]').count(), 1)
+          await assertExpeditionModeIcons(page, name + ': ' + id, { cards: true })
+        }
+        await page.mouse.move(0, 0)
+        await page.locator('.es2-menu-scroll').evaluate(el => { el.scrollTop = 0 })
+      }
+      const assertModeDetail = async (surface, card) => {
+        // Compare after the dialog's entrance animation has settled.
+        await surface.evaluate(async el => {
+          await Promise.all(el.getAnimations().filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})))
+        })
+        const a = await card.locator('.es2-mode-sigil').boundingBox()
+        const b = await surface.locator('.es2-mode-detail-sigil').boundingBox()
+        assert.ok(a && b && Math.abs(a.width-b.width) <= 1 && Math.abs(a.height-b.height) <= 1,
+          name + ': detail emblem must match card geometry ' + JSON.stringify({card:a, detail:b}))
+        assert.equal(await surface.getAttribute('data-es2-mode-theme'), await card.getAttribute('data-es2-mode-theme'))
+        const colors = await surface.locator('[data-es2-mode-detail] strong').evaluateAll(nodes => nodes.map(el => getComputedStyle(el).color))
+        assert.equal(colors.length, 3, name + ': missing mode detail priorities')
+        assert.equal(new Set(colors).size, 3, name + ': objective, rules and reward must be distinguishable')
+        assert.equal(await surface.locator('.es2-mode-sigil img').getAttribute('src'), await card.locator('.es2-mode-sigil img').getAttribute('src'))
+      }
       if (hoverCapable) {
-        assert.equal(await page.locator('[data-es2-mode-details]:visible').count(), 5)
-        const card = page.locator('[data-objective-mode="boss-rush"]')
-        const before = await card.getAttribute('aria-checked')
-        await card.hover()
-        const tip = page.locator('[data-es2-hover-details]')
-        await tip.waitFor({ state: 'visible' })
-        assert.match(await tip.innerText(), /首領連戰|Boss Rush/i)
-        assert.ok(inside(await tip.evaluate(rect), width, height), name + ': mode tooltip clips')
-        assert.equal(await card.getAttribute('aria-checked'), before)
-        await page.keyboard.press('Escape')
-        await tip.waitFor({ state: 'hidden' })
-      } else {
-        assert.equal(await page.locator('[data-es2-mode-details]:visible').count(), 5)
+        assert.equal(await page.locator('[data-es2-mode-details]:visible').count(), 9)
+        for (const id of ['quick', 'boss-rush']) {
+          const card = page.locator(`[data-es2-mode-id="${id}"]`)
+          const before = await card.getAttribute('aria-checked')
+          await card.hover()
+          const tip = page.locator('[data-es2-hover-details]')
+          await tip.waitFor({ state: 'visible' })
+          await assertModeDetail(tip, card)
+          assert.ok(inside(await tip.evaluate(rect), width, height), name + ': mode tooltip clips')
+          assert.equal(await card.getAttribute('aria-checked'), before)
+          await page.keyboard.press('Escape')
+          await tip.waitFor({ state: 'hidden' })
+        }
+      }
+      // The Info control must match the hover surface on desktop as well as touch.
+      {
+        assert.equal(await page.locator('[data-es2-mode-details]:visible').count(), 9)
+        for (const id of ['quick', 'boss-rush']) {
+          const card = page.locator(`[data-es2-mode-id="${id}"]`)
+          const before = await card.getAttribute('aria-checked')
+          await page.locator(`[data-es2-mode-details="${id}"]`).click()
+          const info = page.locator('.es2-dialog[role="dialog"]')
+          await info.waitFor({ state: 'visible' })
+          await assertModeDetail(info, card)
+          assert.ok(inside(await info.evaluate(rect), width, height), name + ': mode dialog clips')
+          await info.locator('.es2-close').click()
+          await info.waitFor({ state: 'hidden' })
+          assert.equal(await card.getAttribute('aria-checked'), before)
+        }
+        await page.locator('.es2-menu-scroll').evaluate(el => { el.scrollTop = 0 })
       }
       await verifyDock()
       await verifyPage('[data-es2-hall-navigation] button', 5, true)
@@ -452,6 +545,8 @@ try {
       // The actual selection, not an authored mock, must update the visible brief on returning to the hero page.
       await page.locator('[data-es2-expedition-navigation]').click()
       await page.locator('[data-objective-mode="boss-rush"]').click()
+      await assertModeDurations(page, name + ': English 125%')
+      await assertModeHotLayout(page, name + ': English 125%')
       if (hoverCapable) {
         const tip = page.locator('[data-es2-hover-details]')
         await tip.waitFor({ state: 'visible' })
@@ -461,7 +556,8 @@ try {
       }
       await page.locator('[data-es2-expedition-navigation]').click()
       assert.equal(await page.locator('[data-es2-expedition-summary]').getAttribute('data-run-mode'), 'boss-rush')
-      assert.match(await page.locator('[data-es2-mode-summary]').innerText(), /five increasingly powerful bosses/i)
+      await assertExpeditionModeIcons(page, name + ': boss rush in English at 125%')
+      assert.match(await page.locator('[data-es2-mode-summary]').innerText(), /five escalating bosses/i)
       await verifyDock()
       await page.screenshot({ path: destination + '/' + name + '-portal-boss-rush-125.png', animations: 'disabled' })
       await page.locator('[data-es2-expedition-navigation]').click()
@@ -554,6 +650,22 @@ try {
           assert.equal(await page.locator('[data-hall-close], .hall-detail--floating').count(), 0, name + ': upgrade sheet must not need opening')
           assert.ok(inside(await buy.evaluate(rect), width, height), name + ': purchase action must be on the first screen')
           await clear(rowIds[0], 'first-screen')
+          if (graph && width >= 560 && width > height && height <= 520) {
+            const columns = await growth.locator('.hall-row').evaluateAll(rows => rows.map(row => row.getBoundingClientRect().left))
+            assert.ok(columns.every((x, index) => index === 0 || x > columns[index - 1] + 8), name + ': short landscape research must advance left to right')
+            await clear(rowIds.flat(), 'landscape-first-screen')
+            const buttons = await growth.locator('.hall-inspect, [data-hall-confirm], [data-hall-detail-toggle]').evaluateAll(items => items.filter(el => el.getClientRects().length).map(el => ({ w: el.getBoundingClientRect().width, h: el.getBoundingClientRect().height })))
+            assert.ok(buttons.every(b => b.w >= 44 && b.h >= 44), name + ': landscape hall targets must be at least 44 CSS px')
+            const toggle = details.locator('[data-hall-detail-toggle]')
+            await toggle.click()
+            assert.ok(await details.locator('.hall-description').isVisible(), name + ': landscape details must expand on demand')
+            assert.ok(inside(await buy.evaluate(rect), width, height), name + ': expanded description hides purchase')
+            await toggle.click()
+          }
+          if (!mobile && width >= 740 && height > 520) {
+            assert.ok(await details.locator('.hall-description').isVisible(), name + ': desktop descriptions should not collapse because of window height')
+            assert.equal(await details.locator('[data-hall-detail-toggle]').isVisible(), false, name + ': desktop must not require an extra info click')
+          }
           if (height >= 844 || (!mobile && height >= 900)) {
             await clear(rowIds.flat(), 'tall-screen')
             // Skins and reset live below the tree; only the tree + dock must fit the first screen.

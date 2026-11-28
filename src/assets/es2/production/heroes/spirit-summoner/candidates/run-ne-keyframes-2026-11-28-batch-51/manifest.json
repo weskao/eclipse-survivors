@@ -1,0 +1,132 @@
+{
+  "status": "QA_PENDING",
+  "hero": "spirit-summoner",
+  "heroId": "spirit-summoner",
+  "pose": "run",
+  "direction": "NE",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "mirrorAllowed": false,
+  "frameCount": 2,
+  "sourceProvenance": {
+    "referenceCommit": "c9b6322429f09665b57777e5fd0ca8bdf5fbc351",
+    "battleAssetPath": "src/assets/es2/production/heroes/spirit-summoner/run-attack@3x.webp",
+    "referenceConditioningVerified": false,
+    "inspectedReferencePaths": [
+      "src/assets/es2/production/heroes/spirit-summoner-portrait@3x.webp",
+      "src/assets/es2/production/heroes/spirit-summoner/candidates/run-nw-keyframes-2026-11-28-batch-43/run-northwest-staff-back-identity-b@3x.webp"
+    ]
+  },
+  "frames": [
+    {
+      "id": "run-northeast-battle-a01",
+      "file": "run-northeast-battle-a01@3x.webp",
+      "sourceFile": "run-northeast-battle-a01-source.webp",
+      "sourcePixels": [
+        1278,
+        1230
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          45,
+          25,
+          1252,
+          1203
+        ],
+        "coreExtent": [
+          1207,
+          1178
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          57,
+          60,
+          721,
+          707
+        ],
+        "coreExtent": [
+          664,
+          647
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "edb4db1308c5f95eed885b6111aae1040e77f320e559d95cf5ba33710dcfc71a",
+      "outputPngSHA256": "ae17cc7aceb2337fda554eb71d1a085fc5306873e4c2ab3c45f4d9c166ccbc13",
+      "resampled": true,
+      "scale": 0.55,
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "3b94faa5-be6b-4094-9c18-8ff15c8dc162",
+      "bytes": 258462,
+      "webpSHA256": "015446caeb9380841a617a6db3a2c285fc260de2bdd6e55bf649939941b47e5c",
+      "sourceBytes": 703626,
+      "sourceSHA256": "8eef4595f600e966040d109e92a73f2b7c16061a760bfeeacf877aafd487dcba"
+    },
+    {
+      "id": "run-northeast-battle-a02",
+      "file": "run-northeast-battle-a02@3x.webp",
+      "sourceFile": "run-northeast-battle-a02-source.webp",
+      "sourcePixels": [
+        1263,
+        1246
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          7,
+          6,
+          1254,
+          1230
+        ],
+        "coreExtent": [
+          1247,
+          1224
+        ],
+        "boundaryMaxAlpha": 6
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          40,
+          44,
+          726,
+          717
+        ],
+        "coreExtent": [
+          686,
+          673
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "d9be42e0dd57036e21052dfd44c0a39b1f9b77058b4aadb622af91544efe25fe",
+      "outputPngSHA256": "f1cdfeb33f96d55013f00d4ca4f16c29b051307905430bed59141baf0c55737d",
+      "resampled": true,
+      "scale": 0.55,
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "4fa31cc5-53ae-4a87-a442-98698b14d374",
+      "bytes": 231726,
+      "webpSHA256": "6b6ceae19559324b82fe0ac5f43969bd54e2542308c1b2c65bf32b65a4fd6911",
+      "sourceBytes": 620258,
+      "sourceSHA256": "4258c649ba6d676a6890ac7013193395cb4da7371b1bb6af00a6feea672d6c90"
+    }
+  ],
+  "reviewNotes": [
+    "Independent pose studies, similar stride phase; not an animation cycle.",
+    "Canonical portrait and NW candidate inspected in preceding turns; current audit confirmed NE remains incomplete. Exact battle atlas visual matching and handedness not verified.",
+    "No upscaling or mirroring; common 0.55 downsample and transparent padding. Inspect possible edge clipping, direction and fringe at 1x before approval.",
+    "Do not enable gameplay or mark approved."
+  ]
+}

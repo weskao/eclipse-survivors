@@ -47,7 +47,7 @@ describe('DEV Infernal Titan isolated native keyframe review', () => {
     expect(selectBossNativeKeyframe(state)).toBe('transform')
     expect(selectBossNativeKeyframe(phase1)).toBeNull()
     expect(selectBossNativeKeyframe({ ...phase2, id: 'abyss-monarch' })).toBe('abyssAwakeningPhase2')
-    expect(selectBossNativeKeyframe({ ...phase2, id: 'frost-sovereign' })).toBeNull()
+    expect(selectBossNativeKeyframe({ ...phase2, id: 'frost-sovereign' })).toBe('frostAwakeningPhase2')
     const image = { complete: true, naturalWidth: 1374, naturalHeight: 1145 } as HTMLImageElement
     registerBossNativeKeyframe(image, 'transformPhase2')
     const calls: unknown[][] = []
@@ -132,7 +132,7 @@ describe('DEV Infernal Titan isolated native keyframe review', () => {
     const state: BossSnapshot = { ...base, phase: 1, bodyMotion: { ...base.bodyMotion!, phase: 1 } }
     expect(selectBossNativeKeyframe(state)).toBe('frostWindup')
     expect(selectBossNativeKeyframe(base)).toBeNull()
-    expect(selectBossNativeKeyframe({ ...state, phase: 2, bodyMotion: { ...state.bodyMotion!, phase: 2 } })).toBeNull()
+    expect(selectBossNativeKeyframe({ ...state, phase: 2, bodyMotion: { ...state.bodyMotion!, phase: 2 } })).toBe('frostPhase2Ready')
     expect(selectBossNativeKeyframe({ ...state, telegraphs: [] })).toBeNull()
     expect(selectBossNativeKeyframe({ ...state, telegraphs: [{ ...cue, attackId: 'frost-patch', stage: 'warning' }] })).toBeNull()
     expect(selectBossNativeKeyframe({ ...state, id: 'eclipse-seraph' })).toBeNull()
@@ -148,6 +148,41 @@ describe('DEV Infernal Titan isolated native keyframe review', () => {
     expect(drawBossNativeKeyframe(ctx, bad, state, 300)).toBe(false)
     expect(calls).toHaveLength(1)
   })
+  it('selects Batch 31 only for the actual phase 2 ice-fan warning and impact', () => {
+    const at = (pose: BossBodyPose, progress: number, attackId = 'ice-fan', phase: 1 | 2 | 3 = 2): BossSnapshot => {
+      const base = snapshot(pose, attackId, 'frost-sovereign')
+      return { ...base, phase, bodyMotion: { ...base.bodyMotion!, phase, progress } }
+    }
+    expect(selectBossNativeKeyframe(at('windup', 0))).toBe('frostPhase2Ready')
+    expect(selectBossNativeKeyframe(at('windup', .5))).toBe('frostPhase2Windup')
+    expect(selectBossNativeKeyframe(at('attack', .2))).toBe('frostPhase2Release')
+    expect(selectBossNativeKeyframe(at('recover', .2))).toBe('frostPhase2Recover')
+    expect(selectBossNativeKeyframe(at('idle', .2))).toBe('frostPhase2Idle')
+    expect(selectBossNativeKeyframe(at('recover', .2, 'glacial-ring'))).toBeNull()
+    expect(selectBossNativeKeyframe({ ...at('recover', .2), impacts: [] })).toBeNull()
+    expect(selectBossNativeKeyframe(at('idle', .2, 'ice-fan', 3))).toBeNull()
+    const recovery = { complete: true, naturalWidth: 1348, naturalHeight: 1289 } as HTMLImageElement
+    registerBossNativeKeyframe(recovery, 'frostPhase2Recover')
+    const recovered: unknown[][] = []
+    const recoveryCtx = { drawImage: (...args: unknown[]) => recovered.push(args) } as unknown as Ctx2D
+    expect(drawBossNativeKeyframe(recoveryCtx, recovery, at('recover', .2), 300)).toBe(true)
+    expect(drawBossNativeKeyframe(recoveryCtx, recovery, at('recover', .2), 300, true)).toBe(false)
+    expect(drawBossNativeKeyframe(recoveryCtx, recovery, at('recover', .2, 'glacial-ring'), 300)).toBe(false)
+    expect(recovered).toHaveLength(1)
+    expect(selectBossNativeKeyframe(at('windup', .6, 'glacial-ring'))).toBeNull()
+    expect(selectBossNativeKeyframe(at('attack', .2, 'rotating-shelter'))).toBeNull()
+    expect(selectBossNativeKeyframe(at('attack', .2, 'ice-fan', 3))).toBeNull()
+    expect(selectBossNativeKeyframe({ ...at('windup', .6), telegraphs: [] })).toBeNull()
+    expect(selectBossNativeKeyframe({ ...at('attack', .2), impacts: [] })).toBeNull()
+    const image = { complete: true, naturalWidth: 1367, naturalHeight: 1271 } as HTMLImageElement
+    registerBossNativeKeyframe(image, 'frostPhase2Release')
+    const calls: unknown[][] = []
+    const ctx = { drawImage: (...args: unknown[]) => calls.push(args) } as unknown as Ctx2D
+    expect(drawBossNativeKeyframe(ctx, image, at('attack', .2), 300)).toBe(true)
+    expect(drawBossNativeKeyframe(ctx, image, at('attack', .2), 300, true)).toBe(false)
+    expect(drawBossNativeKeyframe(ctx, image, at('recover', .2), 300)).toBe(false)
+    expect(calls).toHaveLength(1)
+  })
   it('selects only eligible Frost recovery/hurt and optional Batch 12 poses', () => {
     const at = (id: BossId, pose: BossBodyPose, attackId: string, phase: 1 | 2 | 3 = 1): BossSnapshot => {
       const base = snapshot(pose, attackId, id)
@@ -156,7 +191,7 @@ describe('DEV Infernal Titan isolated native keyframe review', () => {
     expect(selectBossNativeKeyframe(at('frost-sovereign', 'recover', 'ice-fan'))).toBe('frostRecover')
     expect(selectBossNativeKeyframe(at('frost-sovereign', 'hurt', 'ice-fan'))).toBe('frostHurt')
     expect(selectBossNativeKeyframe(at('frost-sovereign', 'recover', 'frost-patch'))).toBeNull()
-    expect(selectBossNativeKeyframe(at('frost-sovereign', 'hurt', 'ice-fan', 2))).toBeNull()
+    expect(selectBossNativeKeyframe(at('frost-sovereign', 'hurt', 'ice-fan', 2))).toBe('frostHurtPhase2')
     expect(selectBossNativeKeyframe(at('abyss-monarch', 'idle', 'shadow-fan'))).toBe('abyssIdle')
     expect(selectBossNativeKeyframe(at('frost-sovereign', 'attack', 'ice-fan'))).toBe('frostRelease')
     expect(selectBossNativeKeyframe(at('frost-sovereign', 'attack', 'frost-patch'))).toBeNull()
@@ -388,7 +423,7 @@ describe('DEV Infernal Titan isolated native keyframe review', () => {
     expect(selectBossNativeKeyframe(at('recover', 2))).toBeNull()
     expect(selectBossNativeKeyframe(at('idle', 1))).toBeNull()
     expect(selectBossNativeKeyframe(at('idle', 2))).toBeNull()
-    expect(selectBossNativeKeyframe(at('transform', 2))).toBeNull()
+    expect(selectBossNativeKeyframe(at('transform', 2))).toBe('seraphAwakeningPhase2')
     for (const [key, state, w, h, dx, dy] of [
       ['seraphRecover', recover, 1197, 1452, -147.25, -344.5],
       ['seraphIdle', idle, 1194, 1456, -149.25, -351.5],
@@ -416,7 +451,7 @@ describe('DEV Infernal Titan isolated native keyframe review', () => {
     })
     expect(selectBossNativeKeyframe(state)).toBe('frostAwakening')
     expect(selectBossNativeKeyframe(at('transform', 1))).toBeNull()
-    expect(selectBossNativeKeyframe(at('transform', 2))).toBeNull()
+    expect(selectBossNativeKeyframe(at('transform', 2))).toBe('frostAwakeningPhase2')
     expect(selectBossNativeKeyframe(at('move', 3))).toBeNull()
     expect(selectBossNativeKeyframe(at('move', 2))).toBeNull()
     expect(selectBossNativeKeyframe(at('death', 3))).toBe('frostDeath')
@@ -441,7 +476,7 @@ describe('DEV Infernal Titan isolated native keyframe review', () => {
     expect(selectBossNativeKeyframe(base)).toBe('abyssAwakening')
     expect(selectBossNativeKeyframe({ ...state, phase: 1, bodyMotion: { ...state.bodyMotion!, phase: 1 } })).toBeNull()
     expect(selectBossNativeKeyframe({ ...state, bodyMotion: { ...state.bodyMotion!, pose: 'idle' } })).toBeNull()
-    expect(selectBossNativeKeyframe({ ...state, id: 'frost-sovereign' })).toBeNull()
+    expect(selectBossNativeKeyframe({ ...state, id: 'frost-sovereign' })).toBe('frostAwakeningPhase2')
     expect(selectBossNativeKeyframe({ ...state, bodyMotion: { ...state.bodyMotion!, progress: NaN } })).toBeNull()
     const image = { complete: true, naturalWidth: 1376, naturalHeight: 1263 } as HTMLImageElement
     registerBossNativeKeyframe(image, 'abyssAwakeningPhase2')
@@ -469,16 +504,67 @@ describe('DEV Infernal Titan isolated native keyframe review', () => {
     expect(paths.some(path => path.startsWith('batch-26/'))).toBe(false)
     expect(paths.some(path => path.includes('frost-glide'))).toBe(false)
   })
+  it('reviews Batch 27 phase 2 awakenings without substituting other phases or poses', () => {
+    for (const [id, key, dx, dy] of [
+      ['frost-sovereign', 'frostAwakeningPhase2', -164.25, -314.25],
+      ['eclipse-seraph', 'seraphAwakeningPhase2', -165, -315.25],
+    ] as const) {
+      const base = snapshot('transform', 'titan-slam', id)
+      const state: BossSnapshot = { ...base, phase: 2, bodyMotion: { ...base.bodyMotion!, phase: 2 } }
+      expect(selectBossNativeKeyframe(state)).toBe(key)
+      expect(selectBossNativeKeyframe({ ...state, phase: 1, bodyMotion: { ...state.bodyMotion!, phase: 1 } })).toBeNull()
+      expect(selectBossNativeKeyframe({ ...state, bodyMotion: { ...state.bodyMotion!, pose: 'move' } })).toBeNull()
+      expect(selectBossNativeKeyframe({ ...state, bodyMotion: { ...state.bodyMotion!, progress: NaN } })).toBeNull()
+      const image = { complete: true, naturalWidth: 1318, naturalHeight: 1318 } as HTMLImageElement
+      registerBossNativeKeyframe(image, key)
+      const calls: unknown[][] = []
+      const ctx = { drawImage: (...args: unknown[]) => calls.push(args) } as unknown as Ctx2D
+      expect(drawBossNativeKeyframe(ctx, image, state, 300)).toBe(true)
+      expect(calls[0]?.slice(1)).toEqual([0, 0, 1318, 1318, dx, dy, 329.5, 329.5])
+      expect(drawBossNativeKeyframe(ctx, image, base, 300)).toBe(false)
+      expect(drawBossNativeKeyframe(ctx, image, state, 300, true)).toBe(false)
+      const failed = { complete: true, naturalWidth: 0, naturalHeight: 1318 } as HTMLImageElement
+      registerBossNativeKeyframe(failed, key)
+      expect(drawBossNativeKeyframe(ctx, failed, state, 300)).toBe(false)
+      expect(calls).toHaveLength(1)
+    }
+  })
+  it('keeps Batch 27 unapproved direction, attack and alternative studies out of the runtime map', () => {
+    const paths = Object.values(BOSS_NATIVE_KEYFRAMES).map(([path]) => path).filter(path => path.startsWith('batch-27/'))
+    expect(paths).toEqual([
+      'batch-27/frost-sovereign/transform/frost-phase2-awakening-study-a.webp',
+      'batch-27/eclipse-seraph/transform/seraph-phase2-awakening-study-a.webp',
+    ])
+  })
+  it('reviews the Batch 28 Frost hurt pose only in phase 2', () => {
+    const base = snapshot('hurt', 'ice-fan', 'frost-sovereign')
+    const state: BossSnapshot = { ...base, phase: 2, bodyMotion: { ...base.bodyMotion!, phase: 2 } }
+    expect(selectBossNativeKeyframe(state)).toBe('frostHurtPhase2')
+    expect(selectBossNativeKeyframe(base)).toBeNull()
+    expect(selectBossNativeKeyframe({ ...state, phase: 1, bodyMotion: { ...state.bodyMotion!, phase: 1 } })).toBe('frostHurt')
+    expect(selectBossNativeKeyframe({ ...state, bodyMotion: { ...state.bodyMotion!, pose: 'move' } })).toBeNull()
+    expect(selectBossNativeKeyframe({ ...state, bodyMotion: { ...state.bodyMotion!, progress: NaN } })).toBeNull()
+    const image = { complete: true, naturalWidth: 1318, naturalHeight: 1318 } as HTMLImageElement
+    registerBossNativeKeyframe(image, 'frostHurtPhase2')
+    const calls: unknown[][] = []
+    const ctx = { drawImage: (...args: unknown[]) => calls.push(args) } as unknown as Ctx2D
+    expect(drawBossNativeKeyframe(ctx, image, state, 300)).toBe(true)
+    expect(calls[0]?.slice(1)).toEqual([0, 0, 1318, 1318, -160.125, -312.5, 329.5, 329.5])
+    expect(drawBossNativeKeyframe(ctx, image, base, 300)).toBe(false)
+    expect(drawBossNativeKeyframe(ctx, image, state, 300, true)).toBe(false)
+    expect(drawBossNativeKeyframe(ctx, { complete: false } as HTMLImageElement, state, 300)).toBe(false)
+    expect(calls).toHaveLength(1)
+  })
   it('loads only the selected boss keyframes in explicit mode 3, preserving canonical static art', async () => {
     // Cold Vite ?url transforms of a dozen 1.2k WebPs exceed waitFor's 1 s default.
     const LOAD_WAIT = { timeout: 15_000 }
     const makeImage = () => ({ complete: false, src: '' }) as HTMLImageElement
     expect(loadWorldRuntimeImages(makeImage).bossNativeKeyframes).toBeUndefined()
     // Batch 12 source files are delivered independently; exercise both absence and presence.
-    const batch12 = import.meta.glob('../../../assets/es2/production/bosses/candidates/motion/native-keyframes/batch-12/*/**/*.webp')
-    const present = (path: string) => !path.startsWith('batch-12/') || Object.hasOwn(batch12, '../../../assets/es2/production/bosses/candidates/motion/native-keyframes/' + path)
+    const optional = import.meta.glob('../../../assets/es2/production/bosses/candidates/motion/native-keyframes/{batch-12,batch-32}/*/**/*.webp')
+    const present = (path: string) => !/^batch-(12|32)\//.test(path) || Object.hasOwn(optional, '../../../assets/es2/production/bosses/candidates/motion/native-keyframes/' + path)
     const seraph = loadWorldRuntimeImages(makeImage, 'eclipse-seraph', 'native')
-    const seraphKeys = (['seraphWindup', 'seraphRelease', 'seraphHurt', 'seraphDeath', 'seraphMove', 'seraphMoveB', 'seraphRecover', 'seraphIdle', 'seraphAscension'] as const).filter(key => present(BOSS_NATIVE_KEYFRAMES[key][0]))
+    const seraphKeys = (['seraphWindup', 'seraphRelease', 'seraphHurt', 'seraphDeath', 'seraphMove', 'seraphMoveB', 'seraphRecover', 'seraphIdle', 'seraphAscension', 'seraphAwakeningPhase2'] as const).filter(key => present(BOSS_NATIVE_KEYFRAMES[key][0]))
     expect(Object.keys(seraph.bossNativeKeyframes ?? {})).toEqual(seraphKeys)
     await vi.waitFor(() => {
       for (const key of seraphKeys)
@@ -486,7 +572,7 @@ describe('DEV Infernal Titan isolated native keyframe review', () => {
     }, LOAD_WAIT)
     expect(seraph.bosses['eclipse-seraph'].src).toBe(WORLD_ART.bosses['eclipse-seraph'])
     const frost = loadWorldRuntimeImages(makeImage, 'frost-sovereign', 'native')
-    const frostKeys = (['frostWindup', 'frostRecover', 'frostHurt', 'frostRelease', 'frostDeath', 'frostAwakening'] as const).filter(key => present(BOSS_NATIVE_KEYFRAMES[key][0]))
+    const frostKeys = (['frostWindup', 'frostRecover', 'frostHurt', 'frostRelease', 'frostDeath', 'frostAwakening', 'frostAwakeningPhase2', 'frostHurtPhase2', 'frostPhase2Ready', 'frostPhase2Windup', 'frostPhase2Release', 'frostPhase2Recover', 'frostPhase2Idle'] as const).filter(key => present(BOSS_NATIVE_KEYFRAMES[key][0]))
     expect(Object.keys(frost.bossNativeKeyframes ?? {})).toEqual(frostKeys)
     await vi.waitFor(() => {
       for (const key of frostKeys)

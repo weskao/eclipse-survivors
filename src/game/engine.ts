@@ -29,12 +29,14 @@ import { createBossEncounterPack } from './content/packs/bosses'
 import { createObjectiveRuntime, type ObjectiveRuntime } from './content/objectives/runtime'
 import { createLiveWorldEvents, type LiveWorldEvents } from './content/world-events/runtime'
 import { createMetaProgressionStore } from './content/meta/store'
+import { hallFeature } from './content/meta/hall-feature'
+import { hallCritBonus, installHallRun } from './content/meta/hall-runtime'
 import { HALL_UPGRADE, hallRankVariant } from './audio/hall-upgrade-sample'
-import { researchCelebrationVariant } from './audio/hall-research-cue'
+import { attunementCelebrationVariant, talentCelebrationVariant, researchCelebrationVariant } from './audio/hall-research-cue'
 import { createUnlockedPlaytestMetaStorage, createUnlockedPlaytestProfileStorage } from './content/meta/dev-unlocked'
 import type { ContentPack } from './content/contracts'
 import { RELIC_BY_ID, type RelicId } from './content/relics/catalog'
-import { calculateRelicAttack, calculateRelicIncoming, claimTreasure, declineTreasure, inventorySnapshot, openTreasure, relicBonuses, tickRelicRecovery } from './content/relics/runtime'
+import { calculateRelicAttack, calculateRelicIncoming, claimTreasure, declineTreasure, inventorySnapshot, openTreasure, rerollTreasure, relicBonuses, tickRelicRecovery } from './content/relics/runtime'
 import { trySpawnEvent } from './events'
 import { burst, impact } from './fx'
 import { emitCombatVfx, followHeroSpecialFx } from './content/packs/combat-vfx'
@@ -45,7 +47,7 @@ import { addXp, applyUpgrade, pickUpgrades } from './progression'
 import { createRenderAssets, drawFrame, drawMiniMap, type RenderAssets } from './render'
 import { createPixiVfxBridge, type PixiVfxBridge, type PixiVfxStats } from './render/pixi-vfx/bridge'
 import { createFactionBridge } from './content/enemies/integration'
-import { loadProductionFactionArt } from './render/es2/production-factions'
+import { loadFactionDeathReviewArt, loadProductionFactionArt } from './render/es2/production-factions'
 import { loadProductionHeroes } from './render/es2/production-heroes'
 import { markHeroSpecialAnimation } from './render/animation'
 import { loadWorldRuntimeImages } from './render/es2/production-world'
@@ -178,6 +180,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   const unlockedPlaytest = import.meta.env.DEV && import.meta.env.VITE_ES2_UNLOCKED === '1'
   const runtime = cloudRuntime()
   const emulator = runtime.mode === 'emulator'
+  const hall = hallFeature()
   const namespace = emulator ? 'emulator.' + runtime.projectId : 'account'
   const scopedStorage = (uid: string | null) => {
     if (!uid && !emulator) return undefined
@@ -186,12 +189,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   // Unlocked test profiles remain in memory even when authenticated. A dedicated
   // demo project owns their test currency; live phone sign-in is identity-only.
   const guestProfileStorage = unlockedPlaytest ? createUnlockedPlaytestProfileStorage() : scopedStorage(null)
-  const guestMetaStorage = unlockedPlaytest ? createUnlockedPlaytestMetaStorage() : scopedStorage(null)
+  const guestMetaStorage = unlockedPlaytest ? createUnlockedPlaytestMetaStorage(undefined, hall.playable) : scopedStorage(null)
   const unlockedAccounts = new Map<string, { profile: ReturnType<typeof createUnlockedPlaytestProfileStorage>; meta: ReturnType<typeof createUnlockedPlaytestMetaStorage> }>()
   let profileStore = opts.profileStore ?? createProfileStore(guestProfileStorage)
   // Injected legacy stores are retained for existing compatibility tests.
   // In production the v3 writer owns all currency and run settlements.
-  let metaStore = opts.profileStore ? null : createMetaProgressionStore(guestMetaStorage)
+  let metaStore = opts.profileStore ? null : createMetaProgressionStore(guestMetaStorage, hall.metaVersion)
   let walletAccount: string | null = null
   const walletReady = (): boolean => !walletAccount || !!metaStore?.get().state?.cloudWallet
   function displayProfile() {
@@ -365,13 +368,13 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     message,
     offerUpgrades,
     end,
-    modifyOutgoingDamage: (amount, target) => {
+    modifyOutgoingDamage: (amount, target, source) => {
       lastCritical = false
-      const modified = heroSpecialization?.modifyOutgoingDamage(amount) ?? amount
+      const modified = heroSpecialization?.modifyOutgoingDamage(amount, source) ?? amount
       if (!s.hero || s.mode !== 'play' || !Number.isFinite(modified) || modified <= 0) return modified
       const result = calculateRelicAttack(s, modified, {
         relicsEnabled,
-        baseCritChance: s.heroId === 'shadowblade' ? 0 : BALANCE.combat.baseCriticalChance,
+        baseCritChance: s.heroId === 'shadowblade' ? 0 : BALANCE.combat.baseCriticalChance + hallCritBonus(s, source),
         moving: s.hero.moveAmount > 0,
         boss: target?.type === 'boss',
         targetHp: target?.hp,
@@ -424,10 +427,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     openTreasure: relicsEnabled ? (state, chestId, tier) => {
       const offer = openTreasure(state, chestId, random, undefined, tier)
       if (!offer) return false
-      ui.specialChoice = { kind: 'treasure', tier: offer.tier, items: offer.options.map(id => {
-        const relic = RELIC_BY_ID.get(id)!
-        return { id, title: relic.title, description: relic.description, icon: relic.icon, rarity: relic.rarity, cursed: relic.cursed }
-      }) }
+      publishTreasureOffer()
       ui.upgrades = []
       screen('level')
       const reveal = TREASURE_AUDIO_TIERS.indexOf(offer.tier ?? 'common')
@@ -544,12 +544,15 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     let saveWarning = ''
     if (metaStore) {
       const before = metaStore.get()
+      const modeId = isObjectiveModeId(stats.mode) ? 'modes:' + stats.mode : stats.mode
+      const previous = before.state?.modeRecords[modeId]
       const settled = runReceiptId && before.status === 'ready'
         ? metaStore.settle({
           stats,
-          modeId: isObjectiveModeId(stats.mode) ? 'modes:' + stats.mode : stats.mode,
+          modeId,
           heroId: stats.specializationId ? 'heroes:' + stats.specializationId : stats.hero,
           relicIds: inventorySnapshot(s).items.map(item => item.id),
+          hallEmberBonus: s.hall?.ember,
         }) : null
       const previousCosmetics = new Set(before.state?.cosmetics ?? [])
       ui.rewards = {
@@ -559,6 +562,13 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         newCosmetics: settled?.ok && settled.state
           ? settled.state.cosmetics.filter(id => !previousCosmetics.has(id) &&
             (id === 'knight-gilded' || id === 'ranger-moonlit' || id === 'wizard-astral')) as CosmeticId[] : [],
+      }
+      // Compare the pre-settlement mode record, never the just-written best or another mode.
+      if (settled?.ok && previous && previous.runs > 0) {
+        const records: NonNullable<typeof ui.rewards.recordStats> = []
+        if (previous.bestKills > 0 && stats.kills > previous.bestKills) records.push('kills')
+        if (previous.bestSeconds > 0 && stats.seconds > previous.bestSeconds) records.push('time')
+        if (records.length) ui.rewards.recordStats = records
       }
       if (!settled?.ok) saveWarning = ' · ⚠ 儲存未確認，未發放永久獎勵'
     } else {
@@ -652,6 +662,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         }
       }
     }
+    installHallRun(s, hall.snapshot(unlocked, s.heroId))
     ui.runResult = null
     ui.rewards = null
     ui.specialChoice = null
@@ -684,6 +695,24 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (s.levelQueue) offerUpgrades()
     if (!evolved) audio.playSfx(picked?.rarity === 'legendary' ? 'legendaryClaim' : 'upgrade')
     hud()
+  }
+
+  function publishTreasureOffer(): void {
+    const inventory = inventorySnapshot(s)
+    const offer = inventory.pending
+    if (!offer) return
+    ui.specialChoice = { kind: 'treasure', tier: offer.tier, ...hall.treasureControls(offer.chestId, inventory.rerolls), items: offer.options.map(id => {
+      const relic = RELIC_BY_ID.get(id)!
+      return { id, title: relic.title, description: relic.description, icon: relic.icon, rarity: relic.rarity, cursed: relic.cursed }
+    }) }
+  }
+  function rerollTreasureChoice(chestId: number, expectedRerolls: number): void {
+    if (!hall.playable || s.mode !== 'level' || !ui.specialChoice) return
+    const current = inventorySnapshot(s)
+    if (current.pending?.chestId !== chestId || current.rerolls !== expectedRerolls || expectedRerolls <= 0) return
+    if (!rerollTreasure(s, chestId, random)) { audio.playSfx('deny', 1); return }
+    publishTreasureOffer()
+    audio.playSfx('select')
   }
 
   function chooseTreasure(id: string): void {
@@ -1163,6 +1192,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (factions) {
       assets.factions = factions
       assets.factionArtwork = loadProductionFactionArt()
+      if (import.meta.env.DEV && typeof window !== 'undefined' &&
+          new URLSearchParams(window.location.search).get('es3FactionDeathQa') === '1') {
+        void loadFactionDeathReviewArt(assets.factionArtwork).catch(error => console.warn('Faction death review unavailable', error))
+      }
     }
     if (contentRegistry.packs.some(pack => pack.effects?.length)) assets.content = contentRegistry
     if (bosses) assets.bosses = bosses
@@ -1217,7 +1250,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     new URLSearchParams(window.location.search).get('content-showcase') === '1'
 
   return {
-    ...(!opts.profileStore && (!unlockedPlaytest || emulator) ? { cloudWallet: {
+    ...(!opts.profileStore && hall.allowsWallet && (!unlockedPlaytest || emulator) ? { cloudWallet: {
       select(uid: string | null) {
         if (s.mode !== 'menu' && s.mode !== 'result') return false
         if (uid === walletAccount) return true
@@ -1233,7 +1266,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
             profileStorage = saved.profile
             metaStorage = saved.meta
           }
-          const nextMeta = createMetaProgressionStore(metaStorage)
+          const nextMeta = createMetaProgressionStore(metaStorage, hall.metaVersion)
           if (uid && nextMeta.get().status !== 'ready') return false
           profileStore = createProfileStore(profileStorage)
           metaStore = nextMeta
@@ -1290,6 +1323,22 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       if (s.mode !== 'menu' || !walletReady() || !metaStore) return
       purchaseHallResearch(id, '研究未解鎖或儲存失敗')
     },
+    purchaseTalent(id: string, expectedRank: number) {
+      if (!metaStore || !hall.canEdit(s.mode, walletAccount)) return
+      const before=metaStore.get().state
+      const result = metaStore.purchaseTalent(id, s.heroId, expectedRank)
+      finishPurchase(result.ok, '研究未解鎖或儲存失敗',talentCelebrationVariant(id,s.heroId,before,result.state))
+    },
+    setHallAttunement(universal: string[], signature: string | null, resonance: string | null) {
+      if (!metaStore || !hall.canEdit(s.mode, walletAccount)) return
+      const before=metaStore.get().state
+      const result = metaStore.setHallAttunement(s.heroId, universal, signature, resonance)
+      if (result.ok) {
+        refreshMeta(); const cue=attunementCelebrationVariant(s.heroId,before,result.state)
+        if(cue!==undefined)audio.playSfx('upgrade',cue);else audio.playSfx('select')
+      }
+      else { message('研究未解鎖或儲存失敗'); audio.playSfx('deny', 1) }
+    },
     purchaseEquipment(id: string) {
       if (s.mode !== 'menu' || !walletReady() || !metaStore) return
       finishPurchase(metaStore.purchaseEquipment(id).ok, '裝備未解鎖或儲存失敗', HALL_UPGRADE.equipment)
@@ -1341,6 +1390,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     chooseUpgrade,
     chooseTreasure,
     cancelTreasure,
+    rerollTreasureChoice,
     togglePause,
     dash: () => heroDash(s, hooks),
     toggleMusic() {
