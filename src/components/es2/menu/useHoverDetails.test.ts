@@ -62,7 +62,7 @@ it('allows an intentional pointer transfer to the readable hover panel and keeps
   vi.advanceTimersByTime(1000)
   panel.element.dispatchEvent(new Event('scroll'))
   await nextTick()
-  expect(panel.exists()).toBe(true)
+  expect(w.find('[data-es2-hover-details]').exists()).toBe(true)
   await panel.trigger('pointerleave')
   vi.advanceTimersByTime(400)
   await nextTick()
