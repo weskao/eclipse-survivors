@@ -261,3 +261,47 @@ it('suppresses decorative faction motes under Reduced Flashing but preserves the
   expect(quiet.drawn).toEqual([body, warning])
   expect(JSON.stringify(runtime)).toBe(before)
 })
+
+it.each(Object.keys(ENEMY_DEFINITIONS) as FactionKind[])('draws four authored death cells for %s at the existing game size without affecting live poses', kind => {
+  const s = createState(); resetRun(s); s.W = 900; s.H = 600
+  const runtime = createFactionRuntime()
+  const enemy = spawnFactionEnemy(runtime, kind, 250, 260)!
+  const body = loaded(576, 96), warning = loaded(96, 96), death = loaded(1254, 1254)
+  const images = { [kind]: { body, telegraph: warning, death } }
+  const sample = (motion = false, flashing = false) => {
+    const f = createFakeCtx()
+    const crops: unknown[][] = []
+    let alpha = 0
+    f.ctx.drawImage = (...args: unknown[]) => { crops.push(args); alpha = f.ctx.globalAlpha }
+    const count = drawLiveFactionArt(f.ctx, s, runtime, images, 0, 0, undefined, motion, false, flashing)
+    return { crops, alpha, count }
+  }
+  expect(sample().crops[0]?.[0]).toBe(body)
+  damageFactionEnemy(runtime, enemy, enemy.hp * 10, 150, 260)
+  cleanupFactionEnemies(runtime)
+  expect(runtime.enemies).not.toContain(enemy)
+  expect(runtime.fallen).toContain(enemy)
+  const total = enemy.deathVisualTotal!
+  for (let frame = 0; frame < 4; frame++) {
+    enemy.deathVisual = total * (1 - (frame + .1) / 4)
+    const rendered = sample()
+    const size = FACTION_VISUAL_SIZE[kind]
+    expect(rendered.count).toBe(1)
+    expect(rendered.crops).toEqual([[death, frame % 2 * 627, Math.floor(frame / 2) * 627, 627, 627, -size / 2, -size + 5, size, size]])
+  }
+  expect(sample(false, true).alpha).toBeLessThanOrEqual(.55)
+  expect(sample(true).count).toBe(0)
+  // Missing, malformed or not-yet-loaded candidate uses the existing same-character fallback.
+  images[kind]!.death = loaded(1253, 1254)
+  expect(sample().crops[0]?.[0]).toBe(body)
+  enemy.deathVisual = 0
+  expect(sample().count).toBe(0)
+})
+
+it('does not preload review textures on the default path', () => {
+  const assigned: string[] = []
+  const make = () => ({ set src(url: string) { assigned.push(url) } }) as HTMLImageElement
+  const art = loadProductionFactionArt(make, false)
+  expect(Object.values(art).every(pair => !pair.death)).toBe(true)
+  expect(assigned).toHaveLength(22)
+})
