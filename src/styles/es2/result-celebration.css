@@ -180,17 +180,4 @@
   .es2-result :is(.es2-result-stats>div,.es2-reward-strip)::after{animation:none!important;opacity:0!important}
 }
 
-/* Reserve the final glyph footprint even when the count is zero. The invisible
-   pseudo-element uses the exact localized target; only the overlaid text changes. */
-.es2-dialog-result .es2-result .es2-result-number{
-  display:inline-grid;grid-template-columns:minmax(0,1fr);min-width:0;max-width:100%;
-  font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere;
-}
-.es2-dialog-result .es2-result .es2-result-number::before,
-.es2-dialog-result .es2-result .es2-result-number-text{grid-area:1/1;min-width:0;align-self:start}
-.es2-dialog-result .es2-result .es2-result-number::before{content:attr(data-result-target);visibility:hidden;pointer-events:none}
-.es2-dialog-result .es2-result .es2-result-number-text{
-  font:inherit;color:inherit;line-height:inherit;border:0;border-radius:0;padding:0;background:none;
-  white-space:inherit;overflow-wrap:inherit;
-}
 .es2-dialog-result .es2-reward-strip strong{display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:3px 5px;min-width:0;max-width:100%}

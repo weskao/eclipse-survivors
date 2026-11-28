@@ -113,3 +113,31 @@ it('shares native image loading, load and error handling between node and inspec
     expect(detail.attributes('data-es2-image-state')).toBe('loaded')
   } finally { wrapper.unmount() }
 })
+
+
+it('tallies only an acknowledged upgrade, never a hover or an unrelated state change',async()=>{
+  const callbacks=new Map<number,FrameRequestCallback>()
+  let serial=0
+  vi.stubGlobal('requestAnimationFrame',(fn:FrameRequestCallback)=>{callbacks.set(++serial,fn);return serial})
+  vi.stubGlobal('cancelAnimationFrame',(id:number)=>callbacks.delete(id))
+  const rankNode=(rank:number)=>node('power',rank,5,{current:'+'+(rank*4)+'%',currentTally:[{value:rank*4,precision:2,format:n=>'+'+n+'%'}]})
+  const wrapper=mount(HallGrowthBoard,{props:{nodes:[rankNode(1),node('other',0)]}})
+  const value=()=>wrapper.get('[data-hall-current] b')
+  const step=async(now:number)=>{const pending=[...callbacks.values()];callbacks.clear();pending.forEach(fn=>fn(now));await wrapper.vm.$nextTick()}
+  try{
+    expect(value().text()).toBe('+4%')
+    await wrapper.get('[data-hall-confirm]').trigger('click')
+    expect(value().text()).toBe('+4%')
+    await wrapper.setProps({nodes:[rankNode(2),node('other',0)]})
+    expect(value().text()).toBe('+4%')
+    expect(value().attributes('aria-label')).toBe('+8%')
+    await step(100);await step(325)
+    expect(Number(value().text().replace(/[+%]/g,''))).toBeGreaterThan(4)
+    expect(Number(value().text().replace(/[+%]/g,''))).toBeLessThan(8)
+    await step(700)
+    expect(value().text()).toBe('+8%')
+    await wrapper.setProps({nodes:[rankNode(3),node('other',0)]})
+    expect(value().text()).toBe('+12%')
+    expect(callbacks.size).toBe(0)
+  }finally{wrapper.unmount();vi.unstubAllGlobals()}
+})

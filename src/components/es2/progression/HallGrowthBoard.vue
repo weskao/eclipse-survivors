@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
 import { t } from '../../../i18n'
+import { tallyBetween, useTallyClock } from '../../shared/number-tally'
 import { vImageShimmer } from '../../shared/image-shimmer'
 import { hallEdges, hallNodeState, hallRows, type HallNode } from './hall-model'
 const props = withDefaults(defineProps<{ nodes: readonly HallNode[]; writable?: boolean; tree?: boolean; preview?: boolean; navigableRequirements?: boolean }>(), { writable: true, tree: false, preview: false })
@@ -15,6 +16,14 @@ const rows = computed(() => props.tree ? hallRows(props.nodes) : [props.nodes])
 const selectedNode = computed(() => props.nodes.find(node => node.id === selected.value) ?? props.nodes[0])
 const active = computed(() => props.nodes.find(node => node.id === hovered.value) ?? selectedNode.value)
 const isPreview = computed(() => active.value?.id !== selectedNode.value?.id)
+const {progress:tallyProgress,begin:beginTally,finish:finishTally}=useTallyClock()
+const tally=ref<{id:string;from:readonly number[]}|null>(null)
+const currentEffect=computed(()=>{
+  const node=active.value,change=tally.value
+  if(!node?.currentTally||!change||change.id!==node.id||tallyProgress.value===1)return node?.current
+  return node.currentTally.map((part,index)=>part.format(tallyBetween(change.from[index]??part.value,part.value,tallyProgress.value,part.precision))).join(' / ')
+})
+watch(()=>active.value?.id,()=>{finishTally();tally.value=null})
 const upgraded = ref<{ id: string; rank: number; milestone: boolean; revealed: readonly string[]; arrived: readonly string[] } | null>(null)
 let celebrationTimer: ReturnType<typeof setTimeout> | undefined
 onBeforeUnmount(() => clearTimeout(celebrationTimer))
@@ -66,6 +75,13 @@ watch(() => props.nodes, (nodes, previous) => {
   if (!request) return
   const node = nodes.find(item => item.id === request?.id)
   if (node && node.rank === request.rank + 1 && Date.now() - request.time < 2000) {
+    const before=previous.find(item=>item.id===node.id)
+    if(!props.preview&&node.id===active.value?.id&&before?.currentTally&&node.currentTally&&before.currentTally.length===node.currentTally.length){
+      const from=before.currentTally.map((part,index)=>tally.value?.id===node.id
+        ? tallyBetween(tally.value.from[index]??part.value,part.value,tallyProgress.value,part.precision):part.value)
+      tally.value={id:node.id,from}
+      beginTally(450)
+    }
     const revealed = nodes.filter(child => !child.locked).flatMap(child => child.requires
       .filter(req => req.id === node.id && node.rank >= req.rank
         && (previous.find(parent => parent.id === req.id)?.rank ?? 0) < req.rank)
@@ -138,7 +154,7 @@ watch(() => props.nodes, (nodes, previous) => {
           :aria-expanded="expanded" :aria-label="t(expanded ? '收起節點說明' : '展開節點說明')" @click="expanded = !expanded"><span class="es2-info-glyph" aria-hidden="true">i</span></button>
       </div>
       <div v-if="active.current !== undefined" class="hall-comparison" :class="{ 'hall-comparison--single': active.next === undefined }">
-        <div class="hall-effect" data-hall-current><small>{{ t('目前效果') }}</small><span class="hall-effect-level">Lv. {{ active.rank }}</span><b>{{ active.current }}</b></div>
+        <div class="hall-effect" data-hall-current><small>{{ t('目前效果') }}</small><span class="hall-effect-level">Lv. {{ active.rank }}</span><b class="tally-number" :aria-label="active.current" :data-tally-target="active.current"><span class="tally-number-text">{{ currentEffect }}</span></b></div>
         <span v-if="active.next !== undefined" class="hall-effect-arrow" aria-hidden="true">→</span>
         <div v-if="active.next !== undefined" class="hall-effect hall-effect--next" data-hall-next><small>{{ t('下一階效果') }}</small><span class="hall-effect-level">Lv. {{ active.rank + 1 }}</span><b>{{ active.next }}</b></div>
         <div v-if="active.next !== undefined && active.increment !== undefined" class="hall-effect-gain" data-hall-increment><small>{{ t('每階提升') }}</small><b>↑ {{ active.increment }}</b></div>

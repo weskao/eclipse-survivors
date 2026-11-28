@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { t } from '../../../i18n'
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
+import { tallyStillKey } from '../../shared/number-tally'
 import { resolveSkillChoiceArt } from '../../../game/ui-art'
 import { upgradeStatPreview } from '../../../game/upgrade-preview'
 import { treasureArtUrl } from '../../../game/render/es2/production-world'
@@ -62,6 +63,7 @@ const stillPresentation = computed(() => props.upgradeEffect === 'still' ||
   !!props.accessibilityPreferences?.reducedFlashing ||
   props.accessibilityPreferences?.reducedMotion === 'on' ||
   ((props.accessibilityPreferences?.reducedMotion ?? 'system') === 'system' && systemReducedMotion.value))
+provide(tallyStillKey,stillPresentation)
 function skipRewardReveal(skip: boolean): void {
   emit('accessibility', updateAccessibilityPreferences(props.accessibilityPreferences ?? DEFAULT_ACCESSIBILITY_PREFERENCES, { skipRewardReveal: skip }))
 }

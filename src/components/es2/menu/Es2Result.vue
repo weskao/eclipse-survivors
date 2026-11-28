@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { getLocale, t } from '../../../i18n'
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, watch } from 'vue'
+import { useTallyClock } from '../../shared/number-tally'
 import HeroPortrait from '../hero-roster/HeroPortrait.vue'
 import Es2ModeSigil from '../modes/Es2ModeSigil.vue'
 import { MODES } from '../../../meta/modes'
@@ -36,31 +37,14 @@ const subtitle = computed(() => {
   return props.summary.includes('儲存未確認')
     ? summary + t(' · ⚠ 儲存未確認，未發放永久獎勵') : summary
 })
-const progress = ref(1)
-const revealing = computed(() => progress.value < 1)
-let frame: number | undefined
-let revealedRun: string | undefined
-function finishReveal(): void {
-  if (frame !== undefined) cancelAnimationFrame(frame)
-  frame = undefined
-  progress.value = 1
-}
+const {progress,revealing,begin,finish:finishReveal}=useTallyClock()
+let revealedRun:string|undefined
 watch(() => [props.active, props.result?.id, props.still] as const, ([active,id,still]) => {
   finishReveal()
-  if (!active || !id || id === revealedRun) return
-  revealedRun = id
-  if (still || typeof requestAnimationFrame !== 'function') return
-  progress.value = 0
-  let start: number | undefined
-  const tick = (now: number) => {
-    start ??= now
-    progress.value = Math.min(1, (now - start) / 1800)
-    if (progress.value < 1) frame = requestAnimationFrame(tick)
-    else frame = undefined
-  }
-  frame = requestAnimationFrame(tick)
-}, { immediate: true })
-onBeforeUnmount(finishReveal)
+  if(!active||!id||id===revealedRun)return
+  revealedRun=id
+  begin(1800,still)
+}, {immediate:true})
 type Highlight = 'record' | 'milestone' | 'reward'
 const highlightLabels: Record<Highlight,string> = {record:'新紀錄',milestone:'里程碑',reward:'額外獎勵'}
 // Cache the expensive formatter per locale, not per value or animation frame.
@@ -130,8 +114,8 @@ const presentedReward = computed(() => valuePresentation(preparedReward.value))
         <p v-if="result" class="es2-result-mode" :data-es2-mode-theme="result.mode"><Es2ModeSigil :mode="result.mode" class="es2-result-mode-sigil" /><span>{{ t(MODES[result.mode].label).split(' · ')[0] }}</span></p>
       </div>
       <div class="es2-result-report">
-        <div class="es2-stat-strip es2-result-stats"><div v-for="(entry,index) in presentedStats" :key="entry.id" v-memo="[entry.text,entry.target,entry.title,entry.label,entry.highlight,entry.impact,index]" :data-result-stat="entry.id" :style="{ '--result-delay': Math.min(index,5)*16 + 'ms' }"><b class="es2-result-number" :aria-label="entry.target" :data-result-target="entry.target" :data-result-highlight="entry.highlight" :data-result-impact="entry.impact"><span class="es2-result-number-text">{{ entry.text }}</span></b><small>{{ entry.title }}<span v-if="entry.label" class="es2-result-highlight-label" :data-result-highlight-label="entry.highlight">{{ entry.label }}</span></small></div></div>
-        <div v-if="rewards" class="es2-reward-strip"><strong>✧ +<span class="es2-result-ember-value es2-result-number" data-result-reward :aria-label="presentedReward.target" :data-result-target="presentedReward.target" :data-result-highlight="presentedReward.highlight" :data-result-impact="presentedReward.impact"><span class="es2-result-number-text">{{ presentedReward.text }}</span></span> {{ t("暮光餘燼") }}<span v-if="presentedReward.label" class="es2-result-highlight-label" data-result-highlight-label="reward">{{ presentedReward.label }}</span></strong>
+        <div class="es2-stat-strip es2-result-stats"><div v-for="(entry,index) in presentedStats" :key="entry.id" v-memo="[entry.text,entry.target,entry.title,entry.label,entry.highlight,entry.impact,index]" :data-result-stat="entry.id" :style="{ '--result-delay': Math.min(index,5)*16 + 'ms' }"><b class="es2-result-number tally-number" :aria-label="entry.target" :data-result-target="entry.target" :data-result-highlight="entry.highlight" :data-result-impact="entry.impact"><span class="es2-result-number-text tally-number-text">{{ entry.text }}</span></b><small>{{ entry.title }}<span v-if="entry.label" class="es2-result-highlight-label" :data-result-highlight-label="entry.highlight">{{ entry.label }}</span></small></div></div>
+        <div v-if="rewards" class="es2-reward-strip"><strong>✧ +<span class="es2-result-ember-value es2-result-number tally-number" data-result-reward :aria-label="presentedReward.target" :data-result-target="presentedReward.target" :data-result-highlight="presentedReward.highlight" :data-result-impact="presentedReward.impact"><span class="es2-result-number-text tally-number-text">{{ presentedReward.text }}</span></span> {{ t("暮光餘燼") }}<span v-if="presentedReward.label" class="es2-result-highlight-label" data-result-highlight-label="reward">{{ presentedReward.label }}</span></strong>
           <p v-if="rewards.newAchievements.length" class="es2-reward-group"><small>{{ t("新成就：") }}</small><span v-for="id in rewards.newAchievements" :key="id">{{ t(achievementNames.get(id) ?? id) }}</span></p>
           <p v-if="rewards.newCosmetics.length" class="es2-reward-group"><small>{{ t("新造型：") }}</small><span v-for="id in rewards.newCosmetics" :key="id">{{ t(cosmeticNames.get(id) ?? id) }}</span></p>
         </div>

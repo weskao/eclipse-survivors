@@ -8,7 +8,7 @@ import { RESEARCH } from '../../../game/content/meta/catalog'
 import type { MetaState } from '../../../game/content/meta/state'
 import HallGrowthBoard from './HallGrowthBoard.vue'
 import { vImageShimmer } from '../../shared/image-shimmer'
-import type { HallNode } from './hall-model'
+import type { HallNode, HallNumericValue } from './hall-model'
 
 const props = withDefaults(defineProps<{ state: MetaState; hero: string; writable?: boolean }>(), {writable:false})
 const emit = defineEmits<{ purchase: [id:string, rank:number]; attune: [universal:string[], signature:string|null, resonance:string|null]; corePrerequisite: [id:string] }>()
@@ -102,14 +102,17 @@ const title = (id:string) => {
   const node = hallTalent(id)
   return node ? localized(node.name,node.nameEn) : t(RESEARCH.find(r=>r.id===id)?.title ?? id)
 }
-function rankValueText(values: RankValue[] | undefined): string | undefined {
-  return values?.map(({value,unit}) => {
-    const amount = (value>0?'+':'')+value
+function rankValueParts(values:RankValue[]|undefined):HallNumericValue[]|undefined{
+  return values?.map(({value,unit})=>({value,precision:unit==='count'?0:4,format:(n:number)=>{
+    const amount=(n>0?'+':'')+n
     if(unit==='hp')return amount+' HP'
-    if(unit==='count')return t('{value} 次重擲',{value})
+    if(unit==='count')return t('{value} 次重擲',{value:n})
     if(unit==='points')return t('{value} 個百分點',{value:amount})
     return amount+'%'
-  }).join(' / ')
+  }}))
+}
+function rankValueText(values:RankValue[]|undefined):string|undefined{
+  return rankValueParts(values)?.map(part=>part.format(part.value)).join(' / ')
 }
 function nodesFor(groupId:string):HallNode[] {
   const term = query.value.trim().toLocaleLowerCase()
@@ -121,6 +124,7 @@ function nodesFor(groupId:string):HallNode[] {
     talentType:n.maxRank>1?'rank':tree.value==='hero'?'signature':tree.value==='synergy'?'resonance':'keystone',
     attunementStatus: n.maxRank===1 && ownership.value[n.id] ? activeRanks.value[n.id] ? localized('生效中','Active') : activeChoice(n.id) ? localized('已配置 · 未生效','Equipped · inactive') : localized('已擁有 · 未配置','Owned · unequipped') : undefined,
     current:rankValueText(hallRankValues(n.id,ownership.value[n.id]??0)?.current),
+    currentTally:rankValueParts(hallRankValues(n.id,ownership.value[n.id]??0)?.current),
     next:rankValueText(hallRankValues(n.id,ownership.value[n.id]??0)?.next??undefined),
     requires:n.requires.map(req=>({...req,title:title(req.id)})),
     requirements:[...n.requires.map(req=>title(req.id)+' · Lv. '+req.rank),...(n.masteryGate?[localized('英雄專精','Hero mastery')+' · Lv. '+n.masteryGate]:[])],
