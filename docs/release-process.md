@@ -58,7 +58,7 @@ The tracked root `.env` sets `VITE_ES4_HALL=1` on the ES4 feature branch. Vite l
 
 ## Versioned release
 
-**Version progression (mandatory):** Each new published release advances exactly one patch step from the latest published GitHub Release. Use `MAJOR.MINOR.PATCH`, with PATCH limited to 0–99. When PATCH is 99, increment MINOR by one and reset PATCH to 0. Do not skip versions, roll back, or automatically increment MAJOR. For example: `1.2.3 → 1.2.4 → … → 1.2.98 → 1.2.99 → 1.3.0 → 1.3.1`. Existing historical releases are not rewritten. The same version may be redeployed without creating a duplicate Release.
+**Version progression (mandatory):** Each new published release advances one patch step from the latest published GitHub Release. Use `MAJOR.MINOR.PATCH`, with PATCH limited to 0–99. When PATCH is 99, increment MINOR by one and reset PATCH to 0. A release may instead step MINOR by one (`1.2.0 → 1.3.0`, PATCH reset to 0) when the owner chooses a feature release. Do not skip further versions, roll back, or automatically increment MAJOR. For example: `1.2.3 → 1.2.4 → … → 1.2.98 → 1.2.99 → 1.3.0 → 1.3.1`. Existing historical releases are not rewritten. The same version may be redeployed without creating a duplicate Release.
 
 The release workflow verifies this rule against the latest published GitHub Release before building or deploying a main push. If the previous Release cannot be retrieved, the check fails rather than guessing. To check locally, run `node scripts/check-release-version.mjs v1.2.99 1.3.0`. The boundary and rejection cases run as part of `pnpm test`.
 
@@ -74,7 +74,7 @@ The release workflow verifies this rule against the latest published GitHub Rele
 
 ## Deferred checks (re-check on the next release)
 
-- **Hero production-art approval — skipped for the current release only.** Commit `33014e19` (`chore(heroes): approve production manifests`) set `src/assets/es2/production/heroes/manifest.json` and its three hero entries to `approved`. Before publishing the next version, confirm that approval is backed by real manual visual review (identity vs. canonical portrait, native 3× detail, all required facings/actions per `.claude/rules/character-art-3x.md`). If it is not, revert that status to `incomplete` / `pending-visual-review`. Do not carry this skip forward.
+- **Hero production-art approval — skipped for the current release only.** The v1.3.0 release set `src/assets/es2/production/heroes/manifest.json` and its three hero entries to `approved` (see its `approvalNote`) without manual visual review. Before publishing the next version, confirm that approval is backed by real manual visual review (identity vs. canonical portrait, native 3× detail, all required facings/actions per `.claude/rules/character-art-3x.md`). If it is not, revert that status to `incomplete` / `pending-visual-review`. Do not carry this skip forward.
 
 ## Troubleshooting
 
