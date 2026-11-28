@@ -343,9 +343,10 @@ describe('phone homepage viewport-first navigation', () => {
       expect(wallet.get('.es2-embers-label').text()).toBe('暮光餘燼')
       expect(wallet.get('.es2-embers-icon').attributes('aria-hidden')).toBe('true')
       await wrapper.setProps({ profile: { ...emptyProfile(), embers: 1234567 } })
-      expect(wallet.get('[data-es2-ember-value]').text()).toBe('1,234,567')
+      // The painted digits tally toward the balance; the accessible value is authoritative and immediate.
+      expect(wallet.get('[data-es2-ember-value]').attributes('aria-label')).toBe('1,234,567')
       await wrapper.get('[data-es2-expedition-navigation]').trigger('click')
-      expect(wallet.get('[data-es2-ember-value]').text()).toBe('1,234,567')
+      expect(wallet.get('[data-es2-ember-value]').attributes('aria-label')).toBe('1,234,567')
       setLocale('en')
       await nextTick()
       expect(wallet.get('.es2-embers-label').text()).toBe('Twilight Embers')

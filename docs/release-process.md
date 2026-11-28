@@ -72,6 +72,10 @@ The release workflow verifies this rule against the latest published GitHub Rele
 5. Confirm the new GitHub Release and tag point to the deployed commit. A skipped existing Release still belongs to the commit originally tagged for that version. See [GitHub Releases](https://github.com/weskao/eclipse-survivors/releases).
 6. On desktop and mobile, confirm starting an adventure, movement, the upgrade menu, sound effects, and pause work correctly.
 
+## Deferred checks (re-check on the next release)
+
+- **Hero production-art approval — skipped for the current release only.** Commit `33014e19` (`chore(heroes): approve production manifests`) set `src/assets/es2/production/heroes/manifest.json` and its three hero entries to `approved`. Before publishing the next version, confirm that approval is backed by real manual visual review (identity vs. canonical portrait, native 3× detail, all required facings/actions per `.claude/rules/character-art-3x.md`). If it is not, revert that status to `incomplete` / `pending-visual-review`. Do not carry this skip forward.
+
 ## Troubleshooting
 
 - The public URL returns 404: check that the Pages source is GitHub Actions, the latest deployment succeeded, and that workflow uploaded `dist/`.
