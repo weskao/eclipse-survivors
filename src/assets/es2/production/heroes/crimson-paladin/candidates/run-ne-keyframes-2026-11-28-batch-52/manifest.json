@@ -1,0 +1,188 @@
+{
+  "status": "QA_PENDING",
+  "hero": "crimson-paladin",
+  "heroId": "crimson-paladin",
+  "pose": "run",
+  "direction": "NE",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "mirrorAllowed": false,
+  "frameCount": 3,
+  "sourceProvenance": {
+    "referenceCommit": "3f308d4e5fe0d56539c919e73adc6e19ec040694",
+    "battleAssetPath": "src/assets/es2/production/heroes/crimson-paladin/run-attack@3x.webp",
+    "battleAssetBlob": "9550f00691d585623a64151c880393723454fe82",
+    "inspectedReferencePaths": [
+      "src/assets/es2/production/heroes/crimson-paladin/run-attack@3x.webp",
+      "src/assets/es2/production/heroes/crimson-paladin-portrait@3x.webp"
+    ],
+    "referenceConditioningVerified": false,
+    "generationIds": [
+      "0fbba369-5c3b-41c3-975b-553e8914535a",
+      "21b58f5c-c7c2-48a5-ba83-44eef5a4c481",
+      "3c26e034-1901-480a-9322-d62291b68c3e"
+    ]
+  },
+  "frames": [
+    {
+      "id": "run-northeast-battle-a01",
+      "file": "run-northeast-battle-a01@3x.webp",
+      "sourceFile": "run-northeast-battle-a01-source.webp",
+      "sourcePixels": [
+        1312,
+        1199
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          16,
+          3,
+          1297,
+          1186
+        ],
+        "coreExtent": [
+          1281,
+          1183
+        ],
+        "boundaryMaxAlpha": 6
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          51,
+          74,
+          717,
+          688
+        ],
+        "coreExtent": [
+          666,
+          614
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "c09e88310fbb28bb589023ca7869f6096c8b1e6b9f6166ab952c457ccb9587fe",
+      "outputPngSHA256": "cad58d33606babd6e383eb144321df43a3261916cab0d9b4b87e37b67a570362",
+      "resampled": true,
+      "scale": 0.52,
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "0fbba369-5c3b-41c3-975b-553e8914535a",
+      "bytes": 197674,
+      "webpSHA256": "7b6a8b36045bd5c4543c16f464417d65fb9d159fceb2a630f9626b0524185466",
+      "sourceBytes": 579078,
+      "sourceSHA256": "bad9436d460db1ab42a62f75473f97b3100fd22fd82d5c2ecd4256eb25ad4a03"
+    },
+    {
+      "id": "run-northeast-battle-a02",
+      "file": "run-northeast-battle-a02@3x.webp",
+      "sourceFile": "run-northeast-battle-a02-source.webp",
+      "sourcePixels": [
+        1290,
+        1219
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          15,
+          3,
+          1280,
+          1204
+        ],
+        "coreExtent": [
+          1265,
+          1201
+        ],
+        "boundaryMaxAlpha": 56
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          56,
+          69,
+          714,
+          693
+        ],
+        "coreExtent": [
+          658,
+          624
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "6deb52377a75e4e0618e53b9fa359d270df29780c3edf786dd7986de8b7db4e8",
+      "outputPngSHA256": "8131eed6b1d2b00061ce7c6ad429f4aebd9b2414c1d4181be1d5a2f0eb01e920",
+      "resampled": true,
+      "scale": 0.52,
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "21b58f5c-c7c2-48a5-ba83-44eef5a4c481",
+      "bytes": 188074,
+      "webpSHA256": "ad973d6b8dca5b3aa8ceb744a976f64072b2ed1f7aafc999bb5af913723494ea",
+      "sourceBytes": 546804,
+      "sourceSHA256": "26227453f848e611a304c5ced9d4832768cab17faff2612bbe1daa50fa13e2b4"
+    },
+    {
+      "id": "run-northeast-battle-a03",
+      "file": "run-northeast-battle-a03@3x.webp",
+      "sourceFile": "run-northeast-battle-a03-source.webp",
+      "sourcePixels": [
+        1315,
+        1196
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          28,
+          7,
+          1293,
+          1175
+        ],
+        "coreExtent": [
+          1265,
+          1168
+        ],
+        "boundaryMaxAlpha": 29
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          56,
+          77,
+          714,
+          684
+        ],
+        "coreExtent": [
+          658,
+          607
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "61b0afb1b5685318318254f3d6ef2bdc95df88162f9536d25955d59c87e96e05",
+      "outputPngSHA256": "5aa306fe5cff0ec0c29aa874681cee75961ca4ad50d19427ca5aec39198ec95a",
+      "resampled": true,
+      "scale": 0.52,
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "3c26e034-1901-480a-9322-d62291b68c3e",
+      "bytes": 188440,
+      "webpSHA256": "c6f6f0c35c3cf6d7f3e63dcac78edc830b59ad1b748f7a183ca7794b6a3d1de4",
+      "sourceBytes": 560242,
+      "sourceSHA256": "dd711eb1e8d2b067b2f9cce9758bd55053ca5f233fb7322fcabf64ad8b84c770"
+    }
+  ],
+  "reviewNotes": [
+    "Independent pose candidates, not consecutive frames; same leading leg. No timing or anchors approved.",
+    "Compared visually with actual battle atlas and canonical portrait; exact character identity, equipment, glow edge clipping and handedness still require review.",
+    "Uniform 0.52 downsample and transparent padding; no upscaling, mirroring or alpha removal. Some source glow reaches canvas edge.",
+    "Do not activate runtime until visual QA. Local towebp q100 conversion required."
+  ]
+}
