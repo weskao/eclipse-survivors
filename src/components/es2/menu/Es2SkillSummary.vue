@@ -21,7 +21,7 @@ defineProps<{
     <span v-if="detail" data-active-skill-cooldown class="es2-active-summary__cooldown" :aria-label="detailLabel ?? detail"
       :data-detail-kind="detailKind" :title="detailKind === 'cooldown' ? detailLabel : undefined">
       <template v-if="detailKind === 'cooldown'">
-        <span class="es2-active-summary__cd-caption" data-skill-cooldown-caption aria-hidden="true"><img :src="WORLD_ART.ui['hud-cooldown']" alt="" width="12" height="12" decoding="async" loading="lazy" />CD</span>
+        <span class="es2-active-summary__cd-caption" data-skill-cooldown-caption aria-hidden="true"><img v-image-shimmer="WORLD_ART.ui['hud-cooldown']" :src="WORLD_ART.ui['hud-cooldown']" alt="" width="12" height="12" decoding="async" loading="lazy" />CD</span>
         <span data-skill-cooldown-value>{{ detail }}</span>
       </template>
       <template v-else><span v-for="(part, index) in detail.split(' · ')" :key="index">{{ part }}</span></template>
