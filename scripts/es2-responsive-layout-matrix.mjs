@@ -107,6 +107,32 @@ try {
         await page.screenshot({ path: destination + '/' + name + '-lobby-failure.png' }).catch(() => {})
         throw error
       }
+      // Simulate ordinary extension CSS and inline dimming without changing child effects.
+      const rootPaint = await page.evaluate(() => {
+        const root = document.documentElement
+        const previous = root.style.getPropertyValue('opacity')
+        const priority = root.style.getPropertyPriority('opacity')
+        const image = document.querySelector('.es2-menu-backdrop img')
+        const childBefore = getComputedStyle(image).opacity
+        const initial = getComputedStyle(root).opacity
+        const style = document.createElement('style')
+        style.textContent = 'html { opacity: 0.08; }'
+        document.head.append(style)
+        try {
+          const stylesheet = getComputedStyle(root).opacity
+          root.style.setProperty('opacity', '0.08')
+          return { initial, stylesheet, inline: getComputedStyle(root).opacity,
+            childBefore, childAfter: getComputedStyle(image).opacity }
+        } finally {
+          style.remove()
+          root.style.setProperty('opacity', previous, priority)
+        }
+      })
+      assert.equal(rootPaint.initial, '1', name + ': document must be opaque')
+      assert.equal(rootPaint.stylesheet, '1', name + ': injected CSS dimmed the document')
+      assert.equal(rootPaint.inline, '1', name + ': injected inline style dimmed the document')
+      assert.equal(rootPaint.childAfter, rootPaint.childBefore, name + ': document guard changed child effects')
+
       // Non-editable UI must never enter native text selection, including teleported overlays.
       const verifySelectionPolicy = async (stage) => {
         const offenders = await page.evaluate(() => [...document.body.querySelectorAll('*')]
