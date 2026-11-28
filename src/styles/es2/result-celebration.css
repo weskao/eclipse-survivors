@@ -71,23 +71,20 @@
 .es2-dialog-result .es2-reward-strip{border-color:#d1ac6566;background:linear-gradient(100deg,#48352075,#182b3b77,#48352065)}
 .es2-dialog-result .es2-reward-strip .es2-result-ember-value{font-size:1.18em;font-weight:900;border:0;padding:0;background:none;color:#ffdf99;font-variant-numeric:tabular-nums}
 .es2-dialog-result .es2-result-skip{flex:none;font-size:1.3rem}
-.es2-result[data-result-revealing] .es2-result-stats>div{animation:es2-result-stat-reveal .48s cubic-bezier(.2,.75,.3,1) var(--result-delay,0ms) both}
-.es2-result[data-result-revealing] .es2-result-stats>div:is([data-result-stat="kills"],[data-result-stat="damage"]) b{animation:es2-result-value-accent .5s ease-out var(--result-delay,0ms) both}
-.es2-result[data-result-revealing] .es2-reward-strip{animation:es2-result-stat-reveal .55s ease-out .65s both}
+.es2-result[data-result-revealing] .es2-result-stats>div{animation:es2-result-stat-reveal .2s ease-out var(--result-delay,0ms) both}
+.es2-result[data-result-revealing] .es2-reward-strip{animation:es2-result-stat-reveal .2s ease-out .08s both}
 .es2-result[data-result-revealing] .es2-reward-group{animation:es2-result-stat-reveal .42s ease-out 1s both}
 .es2-result[data-result-revealing] .es2-result-hero img{animation:es2-result-portrait .65s ease-out both}
 .es2-result:not([data-result-revealing]) .es2-victory-spark{display:none;animation:none}
 .es2-result:not([data-result-revealing]) .es2-victory-halo{animation:none;opacity:.48;transform:translateX(-50%)}
 .es2-result:not([data-result-revealing]) .es2-result-crown{animation:none}
-@keyframes es2-result-stat-reveal{from{opacity:.22;translate:0 4px}to{opacity:1;translate:0 0}}
-@keyframes es2-result-value-accent{from{scale:.93}65%{scale:1.035}to{scale:1}}
+@keyframes es2-result-stat-reveal{from{opacity:.65}to{opacity:1}}
 @keyframes es2-result-portrait{from{opacity:.4;scale:.96}to{opacity:1;scale:1}}
 @media(min-width:641px) and (min-height:521px){
   .es2-dialog-result .es2-result-stats>div:is([data-result-stat="kills"],[data-result-stat="damage"]) b{font-size:clamp(1.05rem,2.5dvh,1.4rem)}
 }
 @media(max-width:480px),(orientation:landscape) and (max-height:520px){
   .es2-dialog-result .es2-result-stats>div b{transform-origin:right center}
-  .es2-result[data-result-revealing] .es2-result-stats>div:is([data-result-stat="kills"],[data-result-stat="damage"]) b{animation:none}
   .es2-dialog-result .es2-result-stats>div{column-gap:4px}
 }
 [data-es2-reduce-motion="true"] .es2-result *,[data-es2-reduce-flashing="true"] .es2-result *{animation:none!important}
@@ -160,7 +157,7 @@
   animation:es2-result-impact-halo 400ms ease-out 1 both;
 }
 @keyframes es2-result-number-impact{
-  0%{transform:scale(.92);text-shadow:0 0 3px currentColor}
+  0%{transform:none;text-shadow:0 1px 2px #080c11,0 0 12px rgb(var(--result-highlight-rgb)/.35)}
   23%{transform:translateX(var(--result-impact-shift)) scale(var(--result-impact-scale));text-shadow:0 0 15px currentColor}
   41%{transform:translateX(calc(-.8 * var(--result-impact-shift))) scale(1.07)}
   58%{transform:translateX(calc(.45 * var(--result-impact-shift))) scale(1.035)}
@@ -182,3 +179,18 @@
 @media(prefers-reduced-motion:reduce){
   .es2-result :is(.es2-result-stats>div,.es2-reward-strip)::after{animation:none!important;opacity:0!important}
 }
+
+/* Reserve the final glyph footprint even when the count is zero. The invisible
+   pseudo-element uses the exact localized target; only the overlaid text changes. */
+.es2-dialog-result .es2-result .es2-result-number{
+  display:inline-grid;grid-template-columns:minmax(0,1fr);min-width:0;max-width:100%;
+  font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere;
+}
+.es2-dialog-result .es2-result .es2-result-number::before,
+.es2-dialog-result .es2-result .es2-result-number-text{grid-area:1/1;min-width:0;align-self:start}
+.es2-dialog-result .es2-result .es2-result-number::before{content:attr(data-result-target);visibility:hidden;pointer-events:none}
+.es2-dialog-result .es2-result .es2-result-number-text{
+  font:inherit;color:inherit;line-height:inherit;border:0;border-radius:0;padding:0;background:none;
+  white-space:inherit;overflow-wrap:inherit;
+}
+.es2-dialog-result .es2-reward-strip strong{display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:3px 5px;min-width:0;max-width:100%}

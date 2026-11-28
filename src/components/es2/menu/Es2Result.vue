@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formatNumber, t } from '../../../i18n'
+import { getLocale, t } from '../../../i18n'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import HeroPortrait from '../hero-roster/HeroPortrait.vue'
 import Es2ModeSigil from '../modes/Es2ModeSigil.vue'
@@ -11,6 +11,7 @@ import type { RunRewards, RunStats } from '../../../meta/types'
 import Es2Dialog from './Es2Dialog.vue'
 import '../../../styles/es2/result-celebration.css'
 import { formatDuration } from './model'
+import { resultTallyValue } from './result-tally'
 import { JOB } from '../../../game/constants'
 import { BALANCE } from '../../../game/config'
 import { HERO_DEFINITIONS } from '../../../game/content/heroes'
@@ -62,7 +63,9 @@ watch(() => [props.active, props.result?.id, props.still] as const, ([active,id,
 onBeforeUnmount(finishReveal)
 type Highlight = 'record' | 'milestone' | 'reward'
 const highlightLabels: Record<Highlight,string> = {record:'新紀錄',milestone:'里程碑',reward:'額外獎勵'}
-const stat = (id: string, title: string, value: number, format: (n: number) => string = formatNumber, decimal = false, highlight?: Highlight) =>
+// Cache the expensive formatter per locale, not per value or animation frame.
+const numberFormat = computed(() => new Intl.NumberFormat(getLocale()).format)
+const stat = (id: string, title: string, value: number, format: (n: number) => string = numberFormat.value, decimal = false, highlight?: Highlight) =>
   ({ id, title, value, format, decimal, highlight })
 type ResultValue = ReturnType<typeof stat>
 const recordHighlight = (id: 'time' | 'kills'): Highlight | undefined => props.rewards?.recordStats?.includes(id) ? 'record' : undefined
@@ -82,36 +85,33 @@ const stats = computed(() => props.result ? [
     stat('kpm','每分鐘擊殺',Math.round(props.result.kills * 60 / Math.max(1,props.result.seconds))),
   ]),
   ...(props.result.firstUpgradeSeconds === undefined ? [] : [stat('first-upgrade','首次升級時間',props.result.firstUpgradeSeconds,n => n.toFixed(1) + 's',true)]),
-  ...(props.result.bestKillStreak === undefined ? [] : [stat('streak','最高連殺',props.result.bestKillStreak,formatNumber,false,milestone(props.result.bestKillStreak,BALANCE.combat.killStreakMilestones))]),
-  ...(props.result.bestMultiKill === undefined ? [] : [stat('multikill','最高瞬間多殺',props.result.bestMultiKill,formatNumber,false,milestone(props.result.bestMultiKill,BALANCE.combat.multiKillMilestones))]),
+  ...(props.result.bestKillStreak === undefined ? [] : [stat('streak','最高連殺',props.result.bestKillStreak,numberFormat.value,false,milestone(props.result.bestKillStreak,BALANCE.combat.killStreakMilestones))]),
+  ...(props.result.bestMultiKill === undefined ? [] : [stat('multikill','最高瞬間多殺',props.result.bestMultiKill,numberFormat.value,false,milestone(props.result.bestMultiKill,BALANCE.combat.multiKillMilestones))]),
 ] : [])
 const rewardValue = computed(() => stat('embers','暮光餘燼',props.rewards?.embers ?? 0,String,false,
   props.rewards && props.rewards.embers > 0 && (props.rewards.newAchievements.length || props.rewards.newCosmetics.length) ? 'reward' : undefined))
 const highlightIds = computed(() => [...stats.value, rewardValue.value].filter(entry => entry.highlight).map(entry => entry.id))
-// One shared clock, count curve, highlight state and impact attributes for every value.
-function valuePresentation(entry: ResultValue, delay: number) {
+// Prepare invariant text and timing once per result/locale. Only the live number
+// and its one-shot impact state depend on the shared requestAnimationFrame clock.
+function prepareValue(entry: ResultValue, delay: number) {
   const index = highlightIds.value.indexOf(entry.id)
-  // Stagger impacts while reserving the final ~450ms for the last landing.
   const end = index < 0 ? .92 : .49 + index * .065
-  const p = Math.max(0, Math.min(1, (progress.value - delay) / (end - delay)))
-  const n = entry.value * (1 - (1 - p) ** 3)
-  const value = p === 1 ? entry.value : entry.decimal ? Math.floor(n * 10) / 10 : Math.floor(n)
-  const target = entry.format(entry.value)
-  return {
-    text: entry.format(value),
-    label: entry.highlight ? t(highlightLabels[entry.highlight]) : '',
-    attrs: {
-      'aria-label': target,
-      'data-result-target': target,
-      'data-result-highlight': entry.highlight,
-      'data-result-impact': revealing.value && index >= 0 && progress.value >= end ? 'true' : undefined,
-    },
+  return {...entry, title:t(entry.title), delay, end,
+    target:entry.format(entry.value),
+    label:entry.highlight ? t(highlightLabels[entry.highlight]) : '',
   }
 }
-const presentedStats = computed(() => stats.value.map((entry,index) => ({
-  ...entry, ...valuePresentation(entry,Math.min(index,5)*.025),
-})))
-const presentedReward = computed(() => valuePresentation(rewardValue.value,.24))
+const preparedStats = computed(() => stats.value.map((entry,index) => prepareValue(entry,Math.min(index,5)*.012)))
+const preparedReward = computed(() => prepareValue(rewardValue.value,.1))
+function valuePresentation(entry: ReturnType<typeof prepareValue>) {
+  const value = resultTallyValue(entry.value,progress.value,entry.delay,entry.end,entry.decimal)
+  return {...entry,
+    text:value===entry.value ? entry.target : entry.format(value),
+    impact:revealing.value && !!entry.highlight && progress.value>=entry.end ? 'true' : undefined,
+  }
+}
+const presentedStats = computed(() => preparedStats.value.map(valuePresentation))
+const presentedReward = computed(() => valuePresentation(preparedReward.value))
 </script>
 <template>
   <Es2Dialog :active="active" :title="heading.text" :subtitle="subtitle" wide variant="result" :dismissible="false" :tone="victory ? 'victory' : 'defeat'">
@@ -130,8 +130,8 @@ const presentedReward = computed(() => valuePresentation(rewardValue.value,.24))
         <p v-if="result" class="es2-result-mode" :data-es2-mode-theme="result.mode"><Es2ModeSigil :mode="result.mode" class="es2-result-mode-sigil" /><span>{{ t(MODES[result.mode].label).split(' · ')[0] }}</span></p>
       </div>
       <div class="es2-result-report">
-        <div class="es2-stat-strip es2-result-stats"><div v-for="(entry,index) in presentedStats" :key="entry.id" :data-result-stat="entry.id" :style="{ '--result-delay': Math.min(index,5)*65 + 'ms' }"><b v-bind="entry.attrs">{{ entry.text }}</b><small>{{ t(entry.title) }}<span v-if="entry.label" class="es2-result-highlight-label" :data-result-highlight-label="entry.highlight">{{ entry.label }}</span></small></div></div>
-        <div v-if="rewards" class="es2-reward-strip"><strong>✧ +<span class="es2-result-ember-value" data-result-reward v-bind="presentedReward.attrs">{{ presentedReward.text }}</span> {{ t("暮光餘燼") }}<span v-if="presentedReward.label" class="es2-result-highlight-label" data-result-highlight-label="reward">{{ presentedReward.label }}</span></strong>
+        <div class="es2-stat-strip es2-result-stats"><div v-for="(entry,index) in presentedStats" :key="entry.id" v-memo="[entry.text,entry.target,entry.title,entry.label,entry.highlight,entry.impact,index]" :data-result-stat="entry.id" :style="{ '--result-delay': Math.min(index,5)*16 + 'ms' }"><b class="es2-result-number" :aria-label="entry.target" :data-result-target="entry.target" :data-result-highlight="entry.highlight" :data-result-impact="entry.impact"><span class="es2-result-number-text">{{ entry.text }}</span></b><small>{{ entry.title }}<span v-if="entry.label" class="es2-result-highlight-label" :data-result-highlight-label="entry.highlight">{{ entry.label }}</span></small></div></div>
+        <div v-if="rewards" class="es2-reward-strip"><strong>✧ +<span class="es2-result-ember-value es2-result-number" data-result-reward :aria-label="presentedReward.target" :data-result-target="presentedReward.target" :data-result-highlight="presentedReward.highlight" :data-result-impact="presentedReward.impact"><span class="es2-result-number-text">{{ presentedReward.text }}</span></span> {{ t("暮光餘燼") }}<span v-if="presentedReward.label" class="es2-result-highlight-label" data-result-highlight-label="reward">{{ presentedReward.label }}</span></strong>
           <p v-if="rewards.newAchievements.length" class="es2-reward-group"><small>{{ t("新成就：") }}</small><span v-for="id in rewards.newAchievements" :key="id">{{ t(achievementNames.get(id) ?? id) }}</span></p>
           <p v-if="rewards.newCosmetics.length" class="es2-reward-group"><small>{{ t("新造型：") }}</small><span v-for="id in rewards.newCosmetics" :key="id">{{ t(cosmeticNames.get(id) ?? id) }}</span></p>
         </div>

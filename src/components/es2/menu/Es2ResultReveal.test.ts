@@ -134,6 +134,28 @@ describe('result reveal and navigation', () => {
       expect(frames.size).toBe(0)
     } finally {w.unmount()}
   })
+  it.each([true,false])('reserves the final value footprint during the entire tally (victory=%s)',async victory=>{
+    clock()
+    const w=setup(victory)
+    try{
+      const damage=value('damage')
+      const reward=root().querySelector<HTMLElement>('[data-result-reward]')!
+      for(const el of [damage,reward,value('time'),value('first-upgrade')]){
+        expect(el.classList.contains('es2-result-number')).toBe(true)
+        expect(el.querySelector('.es2-result-number-text')).not.toBeNull()
+      }
+      expect(damage.getAttribute('data-result-target')).toBe('1,834,502')
+      expect(reward.getAttribute('data-result-target')).toBe('120')
+      await advance(100);await advance(900)
+      expect(damage.textContent).not.toBe('1,834,502')
+      expect(value('damage')).toBe(damage)
+      expect(damage.getAttribute('data-result-target')).toBe('1,834,502')
+      await advance(2000)
+      expect(damage.textContent).toBe('1,834,502')
+      expect(value('damage')).toBe(damage)
+      expect(reward.textContent).toBe('120')
+    }finally{w.unmount()}
+  })
   it('finishes naturally and honors still presentation', async () => {
     clock(); const w=setup(true)
     try {
