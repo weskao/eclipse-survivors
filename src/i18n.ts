@@ -813,6 +813,9 @@ const english = new Map<string, string>([
     "魔物擊殺",
     "Monsters Defeated"
   ],
+  ["新紀錄","New record"],
+  ["里程碑","Milestone"],
+  ["額外獎勵","Bonus reward"],
   ["最高連殺", "Best kill streak"],
   ["經驗值獲得", "XP earned"],
   ["平均每秒傷害", "Average DPS"],

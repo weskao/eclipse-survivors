@@ -35,9 +35,16 @@ describe('result reveal and navigation', () => {
       const special=()=>[...root().querySelectorAll<HTMLElement>('[data-result-highlight]')]
       const impacts=()=>[...root().querySelectorAll<HTMLElement>('[data-result-impact]')]
       expect(special()).toHaveLength(5)
+      const labels=()=>[...root().querySelectorAll<HTMLElement>('[data-result-highlight-label]')]
+      expect(labels().map(el=>el.textContent)).toEqual(['New record','New record','Milestone','Milestone','Bonus reward'])
       expect(value('damage').hasAttribute('data-result-highlight')).toBe(false)
+      expect(value('damage').parentElement?.querySelector('[data-result-highlight-label]')).toBeNull()
       expect(impacts()).toHaveLength(0)
-      await advance(100); await advance(100+1800*.69)
+      await advance(100); await advance(100+1800*.49)
+      expect(impacts()).toEqual([value('time')])
+      await advance(100+1800*.56)
+      expect(impacts()).toEqual([value('time'),value('kills')])
+      await advance(100+1800*.69)
       expect(impacts().length).toBeGreaterThan(0)
       for(const el of impacts())expect(el.textContent).toBe(el.getAttribute('data-result-target'))
       expect(value('kills').textContent).toBe('960')
@@ -47,6 +54,7 @@ describe('result reveal and navigation', () => {
       root().click();await nextTick()
       expect(impacts()).toHaveLength(0)
       expect(special()).toHaveLength(5)
+      expect(labels()).toHaveLength(5)
       await w.setProps({active:false});await w.setProps({active:true})
       expect(impacts()).toHaveLength(0)
       await w.setProps({result:{...run,id:'still-impact',victory,bestKillStreak:50},still:true})
@@ -62,7 +70,21 @@ describe('result reveal and navigation', () => {
     try{
       await advance(100);await advance(1500)
       expect(root().querySelectorAll('[data-result-highlight]')).toHaveLength(0)
+      expect(root().querySelectorAll('[data-result-highlight-label]')).toHaveLength(0)
       expect(root().querySelectorAll('[data-result-impact]')).toHaveLength(0)
+    }finally{w.unmount()}
+  })
+
+  it('retains localized highlight labels and final values without motion', async()=>{
+    clock()
+    setLocale('zh-TW')
+    const w=mount(Es2Result,{attachTo:document.body,props:{active:true,ending:'',summary:'',still:true,
+      result:{...run,bestKillStreak:50},rewards:{embers:120,newAchievements:[],newCosmetics:[],recordStats:['kills']}}})
+    try{
+      expect(value('kills').textContent).toBe('960')
+      expect([...root().querySelectorAll('[data-result-highlight-label]')].map(el=>el.textContent)).toEqual(['新紀錄','里程碑'])
+      expect(root().querySelectorAll('[data-result-impact]')).toHaveLength(0)
+      expect(frames.size).toBe(0)
     }finally{w.unmount()}
   })
 

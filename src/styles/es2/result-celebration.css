@@ -107,22 +107,78 @@
 [data-es2-reduce-motion="true"] .es2-result-outcome-icon,[data-es2-reduce-flashing="true"] .es2-result-outcome-icon{animation:none!important}
 @media(prefers-reduced-motion:reduce){.es2-result-outcome-icon{animation:none!important}}
 
-/* Shared, finite impact for noteworthy values; no layout, panel or camera shake. */
-.es2-dialog-result .es2-result [data-result-highlight]{color:#ffe6a3;text-shadow:0 0 8px #e8ba6540}
-.es2-dialog-result .es2-result [data-result-highlight="record"]{color:#ffe8a7}
-.es2-dialog-result .es2-result [data-result-highlight="milestone"]{color:#dfc5ff}
-.es2-dialog-result .es2-result [data-result-highlight="reward"]{color:#ffdf99}
+/* One visual hierarchy and impact animation for every exceptional value.
+   The surface and label persist after the shared reveal clock stops. */
+.es2-dialog-result .es2-result :is(.es2-result-stats>div,.es2-reward-strip):has([data-result-highlight]){
+  --result-highlight-color:#ffe3a0;--result-highlight-rgb:239 185 98;
+  position:relative;isolation:isolate;min-width:0;
+  border-radius:6px;border-bottom:1px solid rgb(var(--result-highlight-rgb)/.72);
+  background:linear-gradient(115deg,rgb(var(--result-highlight-rgb)/.17),rgb(var(--result-highlight-rgb)/.035) 80%);
+  box-shadow:inset 2px 0 rgb(var(--result-highlight-rgb)/.85),inset 0 1px rgb(var(--result-highlight-rgb)/.13);
+}
+.es2-dialog-result .es2-result :is(.es2-result-stats>div,.es2-reward-strip):has([data-result-highlight="milestone"]){
+  --result-highlight-color:#ead4ff;--result-highlight-rgb:179 128 237;
+}
+.es2-dialog-result .es2-result :is(.es2-result-stats>div,.es2-reward-strip):has([data-result-highlight="reward"]){
+  --result-highlight-color:#ffdc94;--result-highlight-rgb:244 163 77;
+}
+.es2-dialog-result .es2-result [data-result-highlight]{
+  display:inline-block;position:relative;z-index:1;color:var(--result-highlight-color);
+  font-weight:900;font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 2px #080c11,0 0 12px rgb(var(--result-highlight-rgb)/.35);
+  --result-impact-scale:1.24;--result-impact-shift:3px;
+  max-width:100%;
+}
+.es2-dialog-result .es2-result-stats [data-result-highlight]{
+  font-size:clamp(1.12rem,2.9dvh,1.65rem);line-height:1.12;
+  white-space:normal;overflow-wrap:anywhere;
+}
+.es2-dialog-result .es2-result-stats>div:has([data-result-highlight]) small{
+  display:flex;align-items:center;flex-wrap:wrap;gap:2px 5px;line-height:1.2;
+}
+.es2-dialog-result .es2-result .es2-result-highlight-label{
+  display:inline-flex;align-items:center;gap:3px;
+  color:var(--result-highlight-color);font:800 .65rem/1.15 var(--es2-font-numeric),system-ui,sans-serif;
+  padding:2px 4px;border:1px solid rgb(var(--result-highlight-rgb)/.5);border-radius:3px;
+  background:rgb(var(--result-highlight-rgb)/.10);white-space:nowrap;
+  vertical-align:middle;max-width:100%;
+}
+.es2-result-highlight-label::before{content:"✦";font-size:.58rem}
+.es2-dialog-result .es2-reward-strip:has([data-result-highlight]) strong{
+  display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:3px 5px;min-width:0;max-width:100%;
+}
+.es2-dialog-result .es2-reward-strip [data-result-highlight]{font-size:1.4em}
+.es2-dialog-result .es2-result :is(.es2-result-stats>div,.es2-reward-strip):has([data-result-highlight])::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;opacity:0;
+  background:radial-gradient(ellipse at 30% 50%,rgb(var(--result-highlight-rgb)/.45),transparent 72%);
+  box-shadow:inset 0 0 0 1px rgb(var(--result-highlight-rgb)/.85),inset 0 0 16px rgb(var(--result-highlight-rgb)/.18);
+}
 .es2-dialog-result .es2-result[data-result-revealing] [data-result-impact]{
-  display:inline-block;position:relative;z-index:2;--result-impact-scale:1.14;
-  animation:es2-result-number-impact 320ms ease-out 1 both;
+  animation:es2-result-number-impact 400ms cubic-bezier(.18,.72,.25,1) 1 both;
+}
+.es2-dialog-result .es2-result[data-result-revealing] :is(.es2-result-stats>div,.es2-reward-strip):has([data-result-impact])::after{
+  animation:es2-result-impact-halo 400ms ease-out 1 both;
 }
 @keyframes es2-result-number-impact{
-  0%{transform:scale(.96);text-shadow:0 0 4px currentColor}
-  24%{transform:translateX(2px) scale(var(--result-impact-scale));text-shadow:0 0 9px currentColor}
-  43%{transform:translateX(-1.5px) scale(1.05)}
-  66%{transform:translateX(.75px) scale(1.025)}
-  100%{transform:none;text-shadow:0 0 8px #e8ba6540}
+  0%{transform:scale(.92);text-shadow:0 0 3px currentColor}
+  23%{transform:translateX(var(--result-impact-shift)) scale(var(--result-impact-scale));text-shadow:0 0 15px currentColor}
+  41%{transform:translateX(calc(-.8 * var(--result-impact-shift))) scale(1.07)}
+  58%{transform:translateX(calc(.45 * var(--result-impact-shift))) scale(1.035)}
+  76%{transform:translateX(calc(-.2 * var(--result-impact-shift)))}
+  100%{transform:none;text-shadow:0 1px 2px #080c11,0 0 12px rgb(var(--result-highlight-rgb)/.35)}
+}
+@keyframes es2-result-impact-halo{
+  0%{opacity:0}24%{opacity:1}100%{opacity:0}
 }
 @media(max-width:480px),(orientation:landscape) and (max-height:520px){
-  .es2-dialog-result .es2-result[data-result-revealing] [data-result-impact]{--result-impact-scale:1.035}
+  .es2-dialog-result .es2-result [data-result-highlight]{--result-impact-scale:1.10;--result-impact-shift:1.5px}
+  .es2-dialog-result .es2-result-stats [data-result-highlight]{font-size:clamp(.95rem,3.2vw,1.12rem)}
+  .es2-dialog-result .es2-result .es2-result-highlight-label{font-size:.625rem;padding:1px 3px;gap:2px}
+  .es2-dialog-result .es2-result-stats>div:has([data-result-highlight]) small{gap:2px 4px;min-width:0}
+  .es2-dialog-result .es2-reward-strip [data-result-highlight]{font-size:1.2em}
+}
+[data-es2-reduce-motion="true"] .es2-result :is(.es2-result-stats>div,.es2-reward-strip)::after,
+[data-es2-reduce-flashing="true"] .es2-result :is(.es2-result-stats>div,.es2-reward-strip)::after{animation:none!important;opacity:0!important}
+@media(prefers-reduced-motion:reduce){
+  .es2-result :is(.es2-result-stats>div,.es2-reward-strip)::after{animation:none!important;opacity:0!important}
 }
