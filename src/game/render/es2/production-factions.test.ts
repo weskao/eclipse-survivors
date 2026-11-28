@@ -301,7 +301,7 @@ it.each(Object.keys(ENEMY_DEFINITIONS) as FactionKind[])('draws four authored de
 it('does not preload review textures on the default path', () => {
   const assigned: string[] = []
   const make = () => ({ set src(url: string) { assigned.push(url) } }) as HTMLImageElement
-  const art = loadProductionFactionArt(make, false)
+  const art = loadProductionFactionArt(make)
   expect(Object.values(art).every(pair => !pair.death)).toBe(true)
   expect(assigned).toHaveLength(22)
 })

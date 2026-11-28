@@ -45,7 +45,7 @@ import { addXp, applyUpgrade, pickUpgrades } from './progression'
 import { createRenderAssets, drawFrame, drawMiniMap, type RenderAssets } from './render'
 import { createPixiVfxBridge, type PixiVfxBridge, type PixiVfxStats } from './render/pixi-vfx/bridge'
 import { createFactionBridge } from './content/enemies/integration'
-import { loadProductionFactionArt } from './render/es2/production-factions'
+import { loadFactionDeathReviewArt, loadProductionFactionArt } from './render/es2/production-factions'
 import { loadProductionHeroes } from './render/es2/production-heroes'
 import { markHeroSpecialAnimation } from './render/animation'
 import { loadWorldRuntimeImages } from './render/es2/production-world'
@@ -1159,6 +1159,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (factions) {
       assets.factions = factions
       assets.factionArtwork = loadProductionFactionArt()
+      if (import.meta.env.DEV && typeof window !== 'undefined' &&
+          new URLSearchParams(window.location.search).get('es3FactionDeathQa') === '1') {
+        void loadFactionDeathReviewArt(assets.factionArtwork).catch(error => console.warn('Faction death review unavailable', error))
+      }
     }
     if (contentRegistry.packs.some(pack => pack.effects?.length)) assets.content = contentRegistry
     if (bosses) assets.bosses = bosses

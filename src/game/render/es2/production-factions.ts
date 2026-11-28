@@ -11,7 +11,7 @@ import type { Ctx2D } from '../ctx'
 import { drawEnemyHealthBar, sampleHealthBar, shouldShowHealthBar, type HealthBarMotion, type HealthBarTarget } from '../health-bars'
 import { type ProjectileSprites, type ProjectileArtId } from '../projectile-art'
 
-export type FactionArtwork = Record<FactionKind, { body: HTMLImageElement; telegraph: HTMLImageElement; highResBody?: HTMLImageElement }>
+export type FactionArtwork = Record<FactionKind, { body: HTMLImageElement; telegraph: HTMLImageElement; highResBody?: HTMLImageElement; death?: HTMLImageElement }>
 
 /** Only existing authentic 512px 3×2 source grids: never upscale undersized strips. */
 export const FACTION_MASTER_URLS: Readonly<Partial<Record<FactionKind, string>>> = {
@@ -56,6 +56,27 @@ export function loadProductionFactionArt(makeImage: () => HTMLImageElement = () 
   return out
 }
 
+// Candidate-only WebPs: never load or emit them in a production build.
+const factionDeathReviewLoaders = import.meta.env.DEV
+  ? import.meta.glob('../../../assets/es3/production/enemies/candidates/faction-death-batch-02/*-death-candidate@3x.webp', {
+    query: '?url', import: 'default',
+  }) as Record<string, () => Promise<string>>
+  : {}
+
+export async function loadFactionDeathReviewArt(
+  art: FactionArtwork, makeImage: () => HTMLImageElement = () => new Image(),
+): Promise<void> {
+  if (!import.meta.env.DEV) return
+  await Promise.all((Object.keys(ENEMY_DEFINITIONS) as FactionKind[]).map(async kind => {
+    const load = factionDeathReviewLoaders['../../../assets/es3/production/enemies/candidates/faction-death-batch-02/' + kind + '-death-candidate@3x.webp']
+    if (!load) return
+    const image = makeImage()
+    image.src = await load()
+    await image.decode()
+    if (image.naturalWidth === 1254 && image.naturalHeight === 1254) art[kind].death = image
+  }))
+}
+
 const ready = (image: HTMLImageElement | undefined, columns = 1): image is HTMLImageElement =>
   !!image?.complete && image.naturalHeight >= 96 && image.naturalWidth === image.naturalHeight * columns
 
@@ -88,6 +109,24 @@ export function drawLiveFactionArt(
     const body = pair?.body
     const master = pair?.highResBody
     const masterReady = !!master?.complete && master.naturalWidth === 1536 && master.naturalHeight === 1024
+    const death = pair?.death
+    if (dying && death?.complete && death.naturalWidth === 1254 && death.naturalHeight === 1254) {
+      const total = enemy.deathVisualTotal ?? .28
+      const remaining = enemy.deathVisual ?? 0
+      if (Number.isFinite(total) && total > 0 && Number.isFinite(remaining) && remaining > 0) {
+        const progress = Math.max(0, Math.min(1, 1 - remaining / total))
+        const frame = Math.min(3, Math.floor(progress * 4))
+        ctx.save()
+        ctx.translate(x, y)
+        // Keep the existing faction facing convention for preview only; handedness is part of art review.
+        if (enemy.facingX < 0) ctx.scale(-1, 1)
+        ctx.globalAlpha *= Math.min(1, (1 - progress) * 4) * (reduceFlashing ? .5 : 1)
+        ctx.drawImage(death, frame % 2 * 627, Math.floor(frame / 2) * 627, 627, 627, -size / 2, -size + 5, size, size)
+        ctx.restore()
+        drawn++
+        continue
+      }
+    }
     if (!masterReady && !ready(body, 6)) continue
     const frame = dying ? 4 : !reducedMotion && enemy.visualHold && enemy.visualFrame !== undefined ? enemy.visualFrame : factionPoseFrame(enemy, reducedMotion ? 0 : state.worldClock)
     const h = size // Preserve square source-cell proportions and the existing feet anchor.
