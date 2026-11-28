@@ -22,7 +22,7 @@
 
 The images below show the current game as it runs in Chromium, not promotional mockups or artwork from another game.
 
-https://github.com/user-attachments/assets/c3746759-0eff-4c88-870f-fceb9d205252
+https://github.com/user-attachments/assets/4b1893e8-8dde-4d2f-85c5-3fa0b38a2d62
 
 <table>
 <tr>
