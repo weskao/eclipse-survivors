@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://weskao.github.io/eclipse-survivors/" title="Play Eclipse Survivors">
-    <img src="assets/screenshots/start.webp" alt="Eclipse Survivors start page: the Adventurer Hall, six selectable champions and the Enter the Twilight Gate button" width="100%">
+    <img src="assets/screenshots/home.webp" alt="Eclipse Survivors home page: the Adventurer Hall, six selectable champions and the Enter the Twilight Gate button" width="100%">
   </a>
 </p>
 
