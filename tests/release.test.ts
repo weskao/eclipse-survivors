@@ -28,3 +28,30 @@ describe('release metadata', () => {
   })
 
 })
+
+describe('development-only art inspection does not enter release builds', () => {
+  it('isolates all archive inspection UI and developer showcase at compile time', () => {
+    const archive = read('src/components/es2/menu/Es2Archive.vue')
+    // Inspection is isolated from the player archive even in DEV.
+    expect(archive).not.toContain('Es2DevArtGallery')
+    expect(archive).not.toContain('data-es2-ui-art-category')
+    const review = read('tests/es2/art-review/main.ts')
+    expect(review).toContain("import Es2DevArtGallery from")
+    expect(review).toContain('if (import.meta.env.DEV)')
+    expect(read('Makefile')).toContain('--open /tests/es2/art-review/index.html')
+    expect(archive).not.toContain('data-es2-c104-gallery')
+    expect(archive).not.toContain('data-es2-world-ui')
+    expect(archive).toContain('data-es2-achievement-badge')
+    expect(read('src/App.vue')).toContain("import.meta.env.DEV ? defineAsyncComponent(() => import('./components/ContentShowcase.vue')) : null")
+    expect(read('src/game/render/es2/production-heroes.ts')).toContain('if (import.meta.env.DEV && enableSouthRunQA)')
+  })
+  it('checks raw and hashed review-only assets and gallery code in dist before deployment', () => {
+    const checker = read('scripts/check-release.mjs')
+    expect(checker).toContain('recursive: true')
+    expect(checker).toContain('QA-only asset must not ship')
+    expect(checker).toContain('data-es2-c104-gallery')
+    expect(checker).toContain('data-es2-world-ui')
+    expect(checker).not.toContain('C104 display WebP')
+    expect(read('vite.config.ts')).toContain('png|webp')
+  })
+})

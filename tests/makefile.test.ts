@@ -1,0 +1,67 @@
+import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+
+const cwd = process.cwd()
+const make = (...args: string[]) =>
+  execFileSync('make', ['--no-print-directory', '-n', ...args], { cwd, encoding: 'utf8' })
+
+describe('Makefile development and release shortcuts', () => {
+  it('starts a real unlocked Vite playtest instead of the normal server', () => {
+    expect(make('dev-unlocked')).toContain('VITE_ES2_UNLOCKED=1')
+    expect(make('dev-unlocked')).toContain('pnpm dev')
+    expect(make('test-unlocked')).toContain('VITE_ES2_UNLOCKED=1')
+    expect(make('dev')).not.toContain('VITE_ES2_UNLOCKED=1')
+  })
+
+  it('opens the isolated result animation harness without unlocking or running emulators', () => {
+    const command = make('dev-result', 'PORT=5174')
+    expect(command).toContain('pnpm exec vite --host localhost --port 5174 --open /tests/es2/result-preview/index.html')
+    expect(command).not.toMatch(/VITE_ES2_UNLOCKED|emulators:exec/)
+    expect(make('build')).not.toContain('result-preview')
+    expect(readFileSync(resolve(cwd, 'scripts/check-release.mjs'), 'utf8')).toContain('data-result-preview-replay')
+  })
+
+  it('opens the standalone development art review without changing normal game startup', () => {
+    const command = make('dev-art', 'PORT=5174')
+    expect(command).toContain('pnpm exec vite --host localhost --port 5174 --open /tests/es2/art-review/index.html')
+    expect(command).not.toMatch(/VITE_ES2_UNLOCKED|emulators:exec/)
+    expect(make('dev')).not.toContain('art-review/index.html')
+    expect(make('build')).not.toContain('art-review/index.html')
+  })
+
+  it('serves the phone over the LAN, with an unlocked variant', () => {
+    const phone = make('phone')
+    expect(phone).toContain('0.0.0.0')
+    expect(phone).toContain('phone_dev.py')
+    const unlocked = readFileSync(resolve(cwd, 'Makefile'), 'utf8')
+    expect(unlocked).toMatch(/phone-unlocked: export VITE_ES2_UNLOCKED := 1/)
+  })
+
+  it('passes embers=N to the Vite dev server only', () => {
+    const makefile = readFileSync(resolve(cwd, 'Makefile'), 'utf8')
+    expect(makefile).toMatch(/ifdef embers\ndev dev-unlocked phone phone-unlocked: export VITE_ES2_EMBERS := \$\(embers\)\nendif/)
+    const config = readFileSync(resolve(cwd, 'vite.config.ts'), 'utf8')
+    expect(config).toMatch(/command === 'serve' && raw !== undefined/)
+  })
+
+  it('dispatches the existing locked main-branch Pages release workflow', () => {
+    expect(make('deploy')).toContain('gh workflow run release.yml --ref main')
+    expect(make('deploy')).not.toContain('VITE_ES2_UNLOCKED')
+  })
+
+  it('deploys the local build to Netlify behind the gate; skip_tests=1 skips only unit tests', () => {
+    const full = make('deploy-netlify')
+    expect(full).toContain('pnpm test')
+    expect(full).toContain('netlify deploy --prod --dir dist')
+    expect(full).not.toContain('VITE_ES2_UNLOCKED')
+    const skipped = make('deploy-netlify', 'skip_tests=1')
+    expect(skipped).not.toContain('pnpm test')
+    for (const step of ['pnpm typecheck', 'pnpm build', 'pnpm check-release']) {
+      expect(skipped.indexOf(step)).toBeGreaterThan(-1)
+      expect(skipped.indexOf(step)).toBeLessThan(skipped.indexOf('netlify deploy'))
+    }
+    expect(make('deploy-netlify', 'skip_tests=0')).toContain('pnpm test')
+  })
+})

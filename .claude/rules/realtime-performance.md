@@ -2,6 +2,8 @@
 
 **Mandatory for any game logic, rendering, effects, terrain, AI, skills, physics, and performance change.** These rules apply to Vue 3 + TypeScript + Vite + Canvas 2D; do not replace the architecture or add dependencies simply for optimization.
 
+**Preference order:** eliminate work → precompute immutable data → reuse bounded/valid caches → reject out-of-range work cheaply → optimize only measured bottlenecks. Never trade correctness, determinism, mobile, readability or fairness for speed. Write concise notes on why any necessary real-time computation cannot be precomputed and what invalidates each new cache; favor the simplest correct optimization over speculative abstractions.
+
 ## 1. Minimize calculations inside each simulation tick and animation frame
 
 - **Do not recompute an invariant on every frame.** Precompute deterministic world geometry, cell contents, hazard positions, weather and ambient particle seeds, static trigonometric tables, icon/sprite geometry, and reusable gradients when initialized or first requested.
@@ -49,16 +51,7 @@
 4. **REFACTOR:** remove duplicate code and unnecessary abstractions, then rerun the entire suite.
 5. Check 130-mob scenarios, boss and offscreen enemies, projectile sweeps, exact range boundaries, crowd AoE, biome transitions, viewport/DPR changes, pause/resume, and cache eviction as relevant.
 
-Run `pnpm test`, `pnpm typecheck`, `pnpm build`, and `pnpm check-release` before claiming completion. Keep `src/game/crowd-benchmark.test.ts` **diagnostic**, not a brittle timing gate. Compare same-workload multi-run timings, allocations and memory; verify real desktop and iOS/Android browser performance separately. A mocked Canvas benchmark is **not** real-world FPS.
-
-## Rigid weapons are never deformable body texture
-- Knight swords, ranger bows, and wizard staffs must keep their original silhouette and aspect ratio in movement, attack, cast, and direction changes. The bow's original curvature is intentional and must be retained.
-- Never send weapon pixels through per-cell skinning, mesh bending, scaling/stretching, or differential transforms. Render isolated weapon pixels as one solid image with translation and rotation; left-right mirroring is permitted.
-- Body joints may animate independently, but the weapon must stay attached to the correct hand and preserve the original projectile origin. Cover all three heroes, all eight directions, reduced motion, and atlas caching with regression tests.
-- Ranger's nocked arrow and wizard's held void charge must be separate from BOTH deformable body and rigid weapon sprites. They appear only while preparing/ready and must disappear as soon as a shot exists in world space. Never render them from an attack/recovery atlas or leave them in stale cached cells.
-- A sprite atlas stores body animation only, clears every frame before baking, and is keyed by hero, pose, direction, facing, dimensions and frame count. Held projectiles, current weapon orientation, and release accents are live overlays, never part of its cache.
-- Combat currently creates the world projectile at attack start (strike=0.29 seconds). Render release/recovery during that strike, not windup/hold, or the fired arrow/charge will ghost. Preserve existing projectile timing and TDD assertions.
-- All three heroes have at least ten running and twelve action/cast sequential frames; preserve weapon aspect ratio, run eight-direction and projectile-release regression tests, and avoid repainting source texture masks in the hot loop.
+Keep `src/game/crowd-benchmark.test.ts` (130 mobs, simulation + mocked Canvas) **diagnostic**, never a single-run timing gate. Compare baseline and candidate under identical workloads over multiple runs. Profile real browser rendering and iOS/Android devices separately: median and p95/p99 frame time, allocations, memory, CPU, dropped frames, thermals, visual correctness. A mocked Canvas benchmark is **not** real-world FPS; never claim a speedup without measurement.
 
 ## 7. Review rule for every new hot-path operation
 
@@ -67,3 +60,7 @@ For any new loop inside `src/game/step.ts`, `src/game/enemies/`, `src/game/skill
 - Identify inputs that change and the cache invalidation policy (if cached).
 - Preserve test coverage for changed gameplay contracts and provide measured before/after evidence when making a performance claim.
 - Prefer deleting unnecessary work to adding an elaborate optimization framework.
+
+## 8–9. Visual fidelity and single-owner rendering
+
+§8 (VFX performance gate) and §9 (single-owner rendering, duplicate work and draw-operation budgets) live in `rendering-budget.md`. Read it before adding or changing any effect, projectile, particle, skill card, HUD treatment or character/BOSS visual.

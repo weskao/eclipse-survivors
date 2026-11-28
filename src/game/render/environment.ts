@@ -1,7 +1,10 @@
+import { t } from '../../i18n'
 import { SCENE, TAU } from '../constants'
 import type { Artwork } from '../art'
 import { hash } from '../math'
 import { currentSceneInfo } from '../state'
+import { BIOME_IDS } from '../content/biomes'
+import type { WorldRuntimeImages } from './es2/production-world'
 import type { GameState } from '../types'
 import type { Ctx2D } from './ctx'
 import type { BiomeArt } from './biome-art'
@@ -23,10 +26,15 @@ const AMBIENT_SAMPLES = Array.from({ length: 37 }, (_, i) => [hash(i, 7), hash(i
 // retaining canvases or unlimited color/radius variants.
 const glowGradients = new WeakMap<Ctx2D, Map<string, CanvasGradient>>()
 
-export function paintEnvironment(ctx: Ctx2D, s: GameState, art: Artwork, props: Props, biomes: BiomeArt[], ox: number, oy: number): void {
+export function paintEnvironment(ctx: Ctx2D, s: GameState, art: Artwork, props: Props, biomes: BiomeArt[], ox: number, oy: number, world?: WorldRuntimeImages): void {
   const { W, H } = s
   const biome = biomes[s.currentScene] ?? biomes[0]!
-  const tile = biome.tile
+  const biomeId = BIOME_IDS[s.currentScene]
+  const ground = biomeId && world?.ground[biomeId]
+  const authoredGround = !!ground && ground.complete && ground.naturalWidth >= 768 && ground.naturalWidth === ground.naturalHeight
+  const tile = authoredGround ? ground : biome.tile
+  const decor = biomeId && world?.decor[biomeId]
+  const authoredDecor = !!decor && decor.complete && decor.naturalHeight >= 96 && decor.naturalWidth === decor.naturalHeight * 4
   const size = 384
   const px = ((ox % size) + size) % size
   const py = ((oy % size) + size) % size
@@ -34,7 +42,7 @@ export function paintEnvironment(ctx: Ctx2D, s: GameState, art: Artwork, props: 
     ctx.drawImage(tile, x, y, size, size)
   }
   // Only the sunlit ruins retain the authored courtyard illustration.
-  if (s.currentScene === 0 && ready(art.courtyard)) {
+  if (s.currentScene === 0 && !authoredGround && ready(art.courtyard)) {
     ctx.drawImage(art.courtyard, ox - SCENE.width / 2, oy - SCENE.height / 2, SCENE.width, SCENE.height)
   }
   const centerX = W / 2 - ox
@@ -63,7 +71,14 @@ export function paintEnvironment(ctx: Ctx2D, s: GameState, art: Artwork, props: 
     const x = o.x + ox
     const y = o.y + oy
     if (x < -110 || x > W + 110 || y < -180 || y > H + 80) continue
-    if (s.currentScene === 0 && o.variant === 0) ctx.drawImage(props.tree, x - 90, y - 207, 181, 216)
+    if (authoredDecor && decor) {
+      // Decoration is visual only: authoritative collision still uses the original obstacle.
+      ctx.save()
+      ctx.globalAlpha = 0.76
+      const sourceSide = decor.naturalHeight
+      ctx.drawImage(decor, (o.variant % 4) * sourceSide, 0, sourceSide, sourceSide, x - 55, y - 105, 110, 110)
+      ctx.restore()
+    } else if (s.currentScene === 0 && o.variant === 0) ctx.drawImage(props.tree, x - 90, y - 207, 181, 216)
     else if (s.currentScene === 0 && o.variant === 1) ctx.drawImage(props.ruin, x - 46, y - 114, 92, 121)
     else if (s.currentScene === 1 && o.variant === 1) ctx.drawImage(props.crystal, x - 34, y - 90, 68, 95)
     else if (s.currentScene === 2 && o.variant === 2) ctx.drawImage(props.crystal, x - 38, y - 105, 76, 110)
@@ -71,26 +86,41 @@ export function paintEnvironment(ctx: Ctx2D, s: GameState, art: Artwork, props: 
   }
 }
 
-export function drawWorldMarkers(ctx: Ctx2D, s: GameState, ox: number, oy: number): void {
-  const symbols = { chest: '◆', shrine: '✦', invasion: '⚔', blessing: '✧', bargain: '◈', challenge: '◎' }
+export function drawWorldMarkers(ctx: Ctx2D, s: GameState, ox: number, oy: number, world?: WorldRuntimeImages, reduced = false, flashing = false): void {
+  const symbols = { chest: '◆', shrine: '✦', invasion: '⚔', blessing: '✧', bargain: '◈', challenge: '◎', magnet: '✦' }
   const titles = { chest: '古代寶箱', shrine: '魔法祭壇', invasion: '菁英入侵',
-    blessing: '短暫祝福', bargain: '契約 -14HP', challenge: '危險試煉' }
+    blessing: '短暫祝福', bargain: '契約 -14HP', challenge: '危險試煉', magnet: '全場磁吸' }
   const colors = { chest: '#ffcc75', shrine: '#b9d9ff', invasion: '#ff8176',
-    blessing: '#a8ffc9', bargain: '#d6a9ff', challenge: '#ffc288' }
+    blessing: '#a8ffc9', bargain: '#d6a9ff', challenge: '#ffc288', magnet: '#8ddfff' }
+  const tierColors = { common:'#ffcc75', rare:'#8fc7ff', epic:'#c5a1ff', legendary:'#ffdb86', cursed:'#f38cb9' }
+  const tierTitles = { common:'普通寶箱', rare:'稀有寶箱', epic:'史詩寶箱', legendary:'傳說寶箱', cursed:'詛咒寶箱' }
   for (const e of s.events) {
     const x = e.x + ox
     const y = e.y + oy
     if (x < -45 || x > s.W + 45 || y < -45 || y > s.H + 45) continue
-    const glow = colors[e.kind]
+    const tier = e.kind === 'chest' ? e.tier : undefined
+    const glow = tier ? tierColors[tier] : colors[e.kind]
     softGlow(ctx, x, y - 11, 46, glow, .43)
+    if (tier && tier !== 'common') {
+      ctx.save(); ctx.translate(x, y - 47); ctx.scale(.34, 1.8)
+      softGlow(ctx, 0, 0, 36, glow, flashing || reduced ? .24 : .46)
+      ctx.restore()
+    }
     ctx.save()
     ctx.strokeStyle = glow; ctx.lineWidth = 3
-    ctx.beginPath(); ctx.ellipse(x, y, 27 + Math.sin(s.worldClock * 3) * 3, 10, 0, 0, TAU); ctx.stroke()
+    ctx.beginPath(); ctx.ellipse(x, y, 27 + (reduced ? 0 : Math.sin(s.worldClock * 3) * 3), 10, 0, 0, TAU); ctx.stroke()
     ctx.textAlign = 'center'; ctx.font = 'bold 25px Georgia'; ctx.fillStyle = '#fff6e2'
-    ctx.fillText(symbols[e.kind], x, y - 14)
+    const chest = tier ? world?.chests?.[tier] ?? world?.chest : world?.chest
+    if (e.kind === 'chest' && chest && ready(chest)) {
+      // 192px authored WebP at 48px: 4x source detail, no new bitmap.
+      const drop = reduced || e.spawnedAt === undefined ? 0 : 45 * Math.max(0, 1 - (s.time - e.spawnedAt) / .35) ** 2
+      ctx.drawImage(chest, x - 24, y - 40 - drop, 48, 48)
+    } else if (e.kind === 'magnet' && world?.magnet && ready(world.magnet)) {
+      ctx.drawImage(world.magnet, x - 24, y - 40, 48, 48)
+    } else ctx.fillText(symbols[e.kind], x, y - 14)
     ctx.fillStyle = '#101a23db'; ctx.fillRect(x - 49, y + 11, 98, 20)
     ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = glow
-    ctx.fillText(titles[e.kind], x, y + 25)
+    ctx.fillText(t(tier ? tierTitles[tier] : titles[e.kind]), x, y + 25)
     ctx.restore()
   }
   if (!s.challengePoint) return

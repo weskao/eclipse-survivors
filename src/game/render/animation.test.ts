@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createHero, createState } from '../state'
 import type { GameState, JobId } from '../types'
 import { createFakeCtx, fakeImage } from './fakes'
-import { sampleHeroAnimation } from './animation'
+import { markHeroSpecialAnimation, sampleHeroAnimation } from './animation'
 import { drawRigSprite } from './characters'
 import { createRigidWeaponLayers } from './rigid-weapons'
 import { fakeCanvasFactory } from './fakes'
@@ -33,6 +33,25 @@ describe('hero render animation sampling', () => {
     hero.hp = 1
     s.mode = 'result'
     expect(sampleHeroAnimation(s, hero).pose).toBe('victory')
+  })
+
+  it.each(['shadowblade', 'spirit-summoner', 'crimson-paladin'] as const)('%s samples actual dash travel in all eight octants', id => {
+    for (const reduced of [false, true]) {
+      for (let direction = 0; direction < 8; direction++) {
+        const s = setup(id === 'spirit-summoner' ? 'wizard' : 'knight')
+        s.heroId = id
+        const hero = s.hero!
+        // Prime the previous direction with East before changing dash travel.
+        hero.vx = 80; hero.vy = 0; hero.moveAmount = 1
+        expect(sampleHeroAnimation(s, hero, reduced).direction).toBe(0)
+        hero.dash = 0.2
+        hero.vx = 80 * Math.cos(direction * Math.PI / 4)
+        hero.vy = 80 * Math.sin(direction * Math.PI / 4)
+        expect(sampleHeroAnimation(s, hero, reduced)).toMatchObject({ pose: 'dash', direction })
+        hero.vx = 0; hero.vy = 0
+        expect(sampleHeroAnimation(s, hero, reduced).direction).toBe(direction)
+      }
+    }
   })
 
   it('uses casting for wizard and weapon attacks for knight and ranger', () => {
@@ -69,6 +88,22 @@ describe('hero render animation sampling', () => {
     hero.strike = 0
     hero.step = 0
     expect(sampleHeroAnimation(s, hero).frame).toBe(first.frame)
+  })
+
+  it('plays the 8-frame skill animation on a successful activation without changing combat', () => {
+    const s = setup('wizard')
+    s.heroId = 'spirit-summoner'
+    const hero = s.hero!
+    const hp = hero.hp
+    markHeroSpecialAnimation(hero, s.worldClock)
+    expect(sampleHeroAnimation(s, hero)).toMatchObject({ pose: 'cast', special: true, frame: 0 })
+    s.worldClock += 0.28
+    const mid = sampleHeroAnimation(s, hero)
+    expect(mid.special).toBe(true)
+    expect(mid.frame).toBeGreaterThan(0)
+    expect(hero.hp).toBe(hp)
+    s.worldClock += 0.4
+    expect(sampleHeroAnimation(s, hero).special).toBe(false)
   })
 
   it('freezes at a stable representative frame in reduced-motion and paused modes', () => {

@@ -1,0 +1,183 @@
+<script setup lang="ts">
+import { t } from '../../../i18n'
+import { vImageShimmer } from '../../shared/image-shimmer'
+import Es2EmberWallet from './Es2EmberWallet.vue'
+import { computed, nextTick, ref, useTemplateRef, watch, watchPostEffect } from 'vue'
+import { JOB } from '../../../game/constants'
+import { ART_URLS } from '../../../game/art'
+import { WORLD_ART } from '../../../game/render/es2/production-world'
+import { HERO_DEFINITIONS } from '../../../game/content/heroes'
+import type { HeroId, JobId } from '../../../game/types'
+import HeroRoster from '../hero-roster/HeroRoster.vue'
+import HeroSelectionCard from '../hero-roster/HeroSelectionCard.vue'
+import { moveHeroSelection } from '../hero-roster/hero-selection'
+import HeroStats from '../hero-roster/HeroStats.vue'
+import HeroActiveSummary from '../hero-roster/HeroActiveSummary.vue'
+import Es2DetailSurface from './Es2DetailSurface.vue'
+import { useHoverDetails } from './useHoverDetails'
+import ModeChooser from '../modes/ModeChooser.vue'
+import Es2ModeSigil from '../modes/Es2ModeSigil.vue'
+import Es2ModeDuration from '../modes/Es2ModeDuration.vue'
+import { modeDurationLabel } from '../modes/mode-duration'
+import { modeIds, MODES, getModeBrief } from '../../../meta/modes'
+import type { Profile, RunModeId } from '../../../meta/types'
+import type { MenuView } from './model'
+const props = withDefaults(defineProps<{ choice: JobId; heroId?: HeroId; runMode: RunModeId; version: string; profile?: Profile; needsAudioUnlock?: boolean; archiveView?: MenuView }>(), { archiveView: 'main' })
+const titleParts = computed(() => t('暮境遠征').toUpperCase().split(' '))
+const biomeScenes = [
+  'blood-moon-cathedral', 'cursed-forest', 'abyssal-necropolis', 'celestial-rift',
+] as const
+const sceneIllustration = computed(() => {
+  const index = Math.max(0, modeIds.indexOf(props.runMode))
+  return WORLD_ART.biomes[biomeScenes[index % biomeScenes.length]!].scene
+})
+const emit = defineEmits<{
+  select: [hero: JobId]; selectHero: [hero: HeroId]; mode: [mode: RunModeId]; start: []; navigate: [view: MenuView]; settings: []; enableAudio: []
+}>()
+const heroes: readonly { id: JobId; name: string; role: string }[] = [
+  { id: 'knight', name: '曙鋼騎士', role: '重甲反擊 · 近戰爆發' },
+  { id: 'ranger', name: '夜痕遊俠', role: '精準射擊 · 高機動' },
+  { id: 'wizard', name: '虛空術士', role: '奧術魔彈 · 元素毀傷' },
+]
+const links: readonly { id: MenuView; name: string; icon: string }[] = [
+  { id: 'progression', name: '永久強化', icon: '◇' }, { id: 'relics', name: '聖物庫', icon: '✧' },
+  { id: 'monsters', name: '魔物圖鑑', icon: '♜' }, { id: 'skills', name: '技能圖鑑', icon: '✦' },
+  { id: 'achievements', name: '成就殿堂', icon: '♛' },
+]
+const heroDetails = useHoverDetails<HeroId>('[data-hero], [data-hero-id]', el =>
+  (el.getAttribute('data-hero') ?? el.getAttribute('data-hero-id')) as HeroId | null)
+const { id: detailHero, anchor: heroAnchor, tooltipId: heroTooltipId, events: heroHoverEvents } = heroDetails
+const detailClassic = computed(() => heroes.find(hero => hero.id === detailHero.value) ?? null)
+const detailSpecialization = computed(() => detailHero.value && detailHero.value in HERO_DEFINITIONS
+  ? HERO_DEFINITIONS[detailHero.value as keyof typeof HERO_DEFINITIONS] : null)
+const detailStats = computed(() => detailClassic.value ? JOB[detailClassic.value.id] : detailSpecialization.value?.stats)
+const detailName = computed(() => detailClassic.value?.name ?? detailSpecialization.value?.label ?? '')
+const detailRole = computed(() => detailClassic.value?.role ?? detailSpecialization.value?.subtitle ?? '')
+const selectedMode = computed(() => MODES[props.runMode])
+const modeTitle = computed(() => t(selectedMode.value.label).split(' · ')[0]!)
+const modeBrief = computed(() => t(getModeBrief(props.runMode)))
+const modeDuration = computed(() => modeDurationLabel(selectedMode.value.duration))
+const page = ref<'heroes' | 'modes'>('heroes')
+// Compact destination labels; retain the full action for accessibility and tooltips.
+const expeditionActionLabel = computed(() => t(page.value === 'heroes' ? '模式' : '英雄'))
+const expeditionActionTitle = computed(() => t(page.value === 'heroes' ? '變更遠征' : '返回英雄選擇'))
+function toggleExpeditionPage(): void {
+  heroDetails.clear()
+  page.value = page.value === 'heroes' ? 'modes' : 'heroes'
+  void nextTick(() => { if (menu.value) menu.value.scrollTop = 0 })
+}
+const menu = useTemplateRef('menu')
+watch(() => props.archiveView, async () => {
+  heroDetails.clear()
+  await nextTick()
+  if (menu.value) menu.value.scrollTop = 0
+})
+const actionBar = useTemplateRef('actionBar')
+watchPostEffect(onCleanup => {
+  const scrollArea = menu.value
+  const bar = actionBar.value
+  if (!scrollArea || !bar) return
+  const reserveSpace = () => scrollArea.style.setProperty('--es2-action-bar-height', Math.ceil(bar.getBoundingClientRect().height) + 'px')
+  reserveSpace()
+  if (typeof ResizeObserver === 'undefined') return
+  const observer = new ResizeObserver(reserveSpace)
+  observer.observe(bar, { box: 'border-box' })
+  onCleanup(() => observer.disconnect())
+})
+// Bring the whole chosen card into view on both axes; data-es2-reduce-motion already merges the OS and in-game preference.
+// Optional call: jsdom (unit tests) has no scrollIntoView.
+function revealHero(id: HeroId): void {
+  void nextTick(() => menu.value?.querySelector<HTMLElement>(`[data-hero="${id}"], [data-hero-id="${id}"]`)?.scrollIntoView?.({
+    behavior: document.documentElement.getAttribute('data-es2-reduce-motion') === 'true' ? 'instant' : 'smooth',
+    block: 'nearest', inline: 'nearest',
+  }))
+}
+function selectClassic(id: JobId): void { emit('select', id); revealHero(id) }
+function selectSpecialization(id: HeroId): void { emit('selectHero', id); revealHero(id) }
+const classicIds = heroes.map(hero => hero.id)
+const moveHero = (event: KeyboardEvent, id: JobId): void => { void moveHeroSelection(event, id, classicIds, selectClassic) }
+</script>
+<template>
+  <main class="es2-menu" :class="{ 'es2-menu--archive': archiveView !== 'main' }" :data-es2-menu-page="page"
+    :aria-label="t('Eclipse Survivors 主選單')">
+    <div class="es2-menu-backdrop" aria-hidden="true"><img v-image-shimmer="ART_URLS.courtyard" :src="ART_URLS.courtyard" alt="" /><img v-image-shimmer="sceneIllustration" class="es2-menu-scene" :src="sceneIllustration" data-es2-biome-scene alt="" decoding="async" /></div>
+    <div ref="menu" class="es2-menu-scroll">
+      <div class="es2-menu-shell">
+        <header class="es2-menu-header">
+          <div class="es2-menu-brand"><span class="es2-eyebrow">{{ t('✦ 天穹星蝕 ✦') }}</span><h1>{{ titleParts[0] }}<em v-if="titleParts.length > 1">{{ ' ' + titleParts.slice(1).join(' ') }}</em></h1><p>{{ t("穿越失落的國度，成為黑夜之後的第一道曙光。") }}</p></div>
+          <div class="es2-top-actions"><span id="gameVersion" class="es2-version menu-version">v{{ version }}</span>
+            <slot name="account" />
+            <button type="button" class="es2-icon-button" data-es2-settings :aria-label="t('開啟遊戲設定')" :title="t('開啟遊戲設定')" @click="emit('settings')"><span aria-hidden="true">⚙</span></button>
+            <button v-if="needsAudioUnlock" type="button" class="es2-icon-button" data-es2-audio-unlock @click="emit('enableAudio')">{{ t("♫ 啟用音樂") }}</button>
+          </div>
+        </header>
+        <nav class="es2-hall-navigation" data-es2-hall-navigation :aria-label="t('冒險者殿堂')">
+          <div class="es2-hall-heading"><div class="es2-hall-heading__title"><button v-if="archiveView !== 'main'" type="button" class="es2-return-lobby" data-es2-return-lobby data-ui-sfx="select" @click="emit('navigate', 'main')"><span aria-hidden="true">‹</span> {{ t('返回主選單') }}</button><strong v-else>{{ t('冒險者殿堂') }}</strong></div><Es2EmberWallet :embers="profile?.embers ?? 0" /></div>
+          <div class="es2-hall-links"><button v-for="link in links" :key="link.id" type="button" data-ui-sfx="select" :aria-current="archiveView === link.id ? 'page' : undefined" @click="emit('navigate', link.id)"><span aria-hidden="true">{{ link.icon }}</span>{{ t(link.name) }}</button></div>
+        </nav>
+        <div class="es2-menu-layout" data-es2-lobby-content :hidden="archiveView !== 'main'">
+          <section v-show="page === 'heroes'" id="es2HeroPage" class="es2-hero-section" aria-labelledby="es2HeroTitle" v-on="heroHoverEvents">
+            <div class="es2-section-heading"><span>{{ t('01 / 命運繼承者') }}</span><h2 id="es2HeroTitle">{{ t("選擇命運的繼承者") }}</h2><p>{{ t("每位英雄都擁有專屬的戰鬥風格。") }}</p></div>
+            <div class="es2-hero-grid" role="group" :aria-label="t('選擇英雄')">
+              <HeroSelectionCard v-for="hero in heroes" :key="hero.id" :hero-id="hero.id"
+                :name="hero.name" :subtitle="hero.role" :stats="JOB[hero.id]"
+                :selected="(heroId ?? choice) === hero.id" :cosmetic="profile?.equippedCosmetics[hero.id]"
+                @select="selectClassic(hero.id)" @keydown="moveHero($event, hero.id)"
+                @details="heroDetails.openModal(hero.id)" />
+            </div>
+            <HeroRoster :selected-id="heroId ?? choice" @select="selectSpecialization" @details="heroDetails.openModal($event)" />
+          </section>
+          <section v-show="page === 'modes'" id="es2ExpeditionPage" class="es2-mode-section" aria-labelledby="es2ModeTitle">
+            <ModeChooser :value="runMode" :visible="page === 'modes' && archiveView === 'main'" @select="emit('mode', $event)" />
+          </section>
+        </div>
+        <slot v-if="archiveView !== 'main'" name="archive" />
+      </div>
+    </div>
+    <div v-show="archiveView === 'main'" ref="actionBar" class="es2-menu-action-bar">
+      <div class="es2-menu-actions">
+        <button class="es2-expedition-navigation es2-expedition-brief" type="button"
+          data-es2-expedition-navigation data-es2-expedition-summary :data-run-mode="runMode" :data-es2-mode-theme="runMode"
+          :aria-controls="page === 'heroes' ? 'es2ExpeditionPage' : 'es2HeroPage'"
+          :title="expeditionActionTitle"
+          :aria-label="`${expeditionActionLabel} — ${expeditionActionTitle} · ${modeTitle} ${modeDuration} · ${modeBrief}`"
+          data-ui-sfx="select" @click="toggleExpeditionPage">
+          <Es2ModeSigil :mode="runMode" class="es2-expedition-sigil" />
+          <span class="es2-mobile-selected-mode" aria-live="polite">
+            <span class="es2-expedition-kicker">{{ t('目前遠征') }}</span>
+            <strong class="es2-expedition-name">{{ modeTitle }}</strong>
+            <Es2ModeDuration class="es2-expedition-duration" :duration="selectedMode.duration" compact />
+            <span class="es2-expedition-meta">
+              <span class="es2-expedition-description" data-es2-mode-summary>{{ modeBrief }}</span>
+            </span>
+          </span>
+          <span class="es2-expedition-change">
+            <span class="es2-expedition-change-label">{{ expeditionActionLabel }}</span>
+            <span class="es2-expedition-change-arrow" aria-hidden="true">{{ page === 'heroes' ? '›' : '‹' }}</span>
+          </span>
+        </button>
+        <button class="es2-primary es2-start es2-portal-start" type="button" data-ui-sfx="managed" @click="emit('start')">
+          <span class="es2-portal-sheen" aria-hidden="true"></span>
+          <span class="es2-portal-decoration" data-es2-portal-decoration aria-hidden="true"><span class="es2-portal-core">✦</span></span>
+          <span class="es2-portal-label">{{ t("踏入幽暮之門") }}</span>
+        </button>
+      </div>
+      <p class="es2-hint">{{ t("WASD / 方向鍵移動 · SPACE 衝刺 · 手機支援觸控操作") }}</p>
+    </div>
+    <Es2DetailSurface :active="detailHero !== null" :title="t(detailName)" :subtitle="t(detailRole)"
+      :anchor="heroAnchor" :tooltip-id="heroTooltipId" @cancel="heroDetails.clear()" @hold="heroDetails.hold()" @leave="heroDetails.leave()">
+      <div v-if="detailStats" class="es2-hero-detail-content">
+        <HeroStats class="es2-roster__stats" :stats="detailStats" />
+        <template v-if="detailSpecialization">
+          <p>{{ t(detailSpecialization.description) }}</p>
+          <p>{{ t('起始武器 ·') }} {{ t(detailSpecialization.startingEquipment) }}</p>
+        </template>
+        <HeroActiveSummary v-if="detailHero" :hero-id="detailHero" class="es2-hero-detail-special" />
+        <template v-if="detailSpecialization">
+          <p>{{ t('優勢 ·') }} {{ t(detailSpecialization.strengths.join(' / ')) }}</p>
+          <p>{{ t('弱點 ·') }} {{ t(detailSpecialization.weaknesses.join(' / ')) }}</p>
+        </template>
+      </div>
+    </Es2DetailSurface>
+  </main>
+</template>

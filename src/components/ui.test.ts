@@ -150,11 +150,13 @@ describe('GameHud', () => {
   const hud: HudView = { ...emptyHud(), who: '劍士 · LV.3', hpPct: 40, hpLabel: '生命 40 / 100', xpPct: 25, kill: 7, timer: '01:05', quest: 'Q' }
   const props = { active: true, hud, choice: 'knight' as const, musicOn: true, sfxOn: false, toastText: 'hi', toastVisible: true }
 
-  it('renders values from props', () => {
+  it('renders values from props', async () => {
     const w = mount(GameHud, { props })
     expect(w.find('#hud').classes()).toContain('active')
     expect(w.find('#who').text()).toBe('劍士 · LV.3')
-    expect((w.find('#hpBar').element as HTMLElement).style.width).toBe('40%')
+    await nextTick()
+    expect(w.get('#hudHealthMeter').attributes('aria-valuenow')).toBe('40')
+    expect((w.get('#hudHealthMeter').element as HTMLElement).style.getPropertyValue('--hero-hp-front')).toBe('0.4')
     expect((w.find('#xpBar').element as HTMLElement).style.width).toBe('25%')
     expect((w.find('#xpTrack').element as HTMLElement).style.width).toBe('25%')
     expect(w.find('#hpLabel').text()).toBe('生命 40 / 100')
@@ -203,7 +205,9 @@ describe('GameHud', () => {
     expect(w.find('#bossWrap').classes()).not.toContain('show')
     await w.setProps({ hud: { ...hud, bossPct: 60 } })
     expect(w.find('#bossWrap').classes()).toContain('show')
-    expect((w.find('#bossHealth').element as HTMLElement).style.width).toBe('60%')
+    const meter = w.get('.boss-track').element as HTMLElement
+    expect(meter.style.getPropertyValue('--es2-progress')).toBe('0.6')
+    expect(meter.style.getPropertyValue('--hero-hp-front')).toBe('0.6')
   })
 
   it('emits toggles and pause; exposes minimap canvas', async () => {
@@ -222,7 +226,7 @@ describe('GameHud', () => {
 })
 
 describe('SettingsOverlay', () => {
-  const props = { active: true, upgradeEffect: 'soft' as const, cameraShake: true, heroHpBar: true, heroXpBar: true }
+  const props = { active: true, upgradeEffect: 'soft' as const, cameraShake: true }
 
   it('focuses on visual preferences without duplicating external audio controls', async () => {
     const w = mount(SettingsOverlay, { props })
@@ -240,18 +244,14 @@ describe('SettingsOverlay', () => {
     expect(w.emitted('close')).toHaveLength(1)
   })
 
-  it('toggles the hero health and experience bars independently', async () => {
-    const w = mount(SettingsOverlay, { props: { ...props, heroXpBar: false } })
-    const hp = w.find('#settingsHeroHpBar')
-    const xp = w.find('#settingsHeroXpBar')
-    expect(hp.attributes('aria-pressed')).toBe('true')
-    expect(hp.attributes('aria-label')).toBe('關閉人物生命條')
-    expect(xp.attributes('aria-pressed')).toBe('false')
-    expect(xp.attributes('aria-label')).toBe('開啟人物經驗條')
-    await hp.trigger('click')
-    await xp.trigger('click')
-    expect(w.emitted('heroHpBar')?.at(-1)).toEqual([false])
-    expect(w.emitted('heroXpBar')?.at(-1)).toEqual([true])
+  it('toggles legacy hero foot bars independently', async () => {
+    const w = mount(SettingsOverlay, { props: { ...props, heroHpBar: true, heroXpBar: false } })
+    expect(w.get('#settingsHeroHpBar').attributes('aria-pressed')).toBe('true')
+    expect(w.get('#settingsHeroXpBar').attributes('aria-pressed')).toBe('false')
+    await w.get('#settingsHeroHpBar').trigger('click')
+    await w.get('#settingsHeroXpBar').trigger('click')
+    expect(w.emitted('heroHpBar')).toEqual([[false]])
+    expect(w.emitted('heroXpBar')).toEqual([[true]])
   })
 
   it('pairs motion choices with distinct visuals and descriptions', () => {
@@ -294,7 +294,7 @@ describe('LevelUpOverlay', () => {
     const items = w.findAll('#upgrades .upgrade')
     expect(items).toHaveLength(3)
     expect(items[1]!.attributes('data-up')).toBe(upgrades[1]!.id)
-    expect(items[1]!.find('.portrait').text()).toBe(upgrades[1]!.icon)
+    expect(items[1]!.get('.portrait img').attributes('src')).toBeTruthy()
     expect(items[1]!.find('strong').text()).toBe(upgrades[1]!.title)
     expect(items[1]!.text()).toContain('按 2 選擇')
     await items[1]!.trigger('click')
@@ -307,15 +307,25 @@ describe('LevelUpOverlay', () => {
 })
 
 describe('PauseOverlay / ResultOverlay', () => {
-  it('pause emits resume and leave', async () => {
-    const w = mount(PauseOverlay, { props: { active: true } })
-    expect(w.find('#paused').classes()).toContain('active')
-    await w.find('#resume').trigger('click')
-    await w.find('#leave').trigger('click')
+  it('pause emits resume, leave and settings through the shared focused modal', async () => {
+    const w = mount(PauseOverlay, { props: { active: true }, attachTo: document.body })
+    expect(document.querySelector('#paused.active')).not.toBeNull()
+    expect(document.querySelector('.es2-backdrop [role="dialog"][aria-modal="true"]')).not.toBeNull()
+    document.querySelector<HTMLButtonElement>('#resume')!.click()
+    document.querySelector<HTMLButtonElement>('#leave')!.click()
     expect(w.emitted('resume')).toHaveLength(1)
     expect(w.emitted('leave')).toHaveLength(1)
-    await w.find('.settings-trigger').trigger('click')
+    document.querySelector<HTMLButtonElement>('.es2-backdrop .settings-trigger')!.click()
     expect(w.emitted('settings')).toHaveLength(1)
+    w.unmount()
+    expect(document.querySelector('#paused')).toBeNull()
+  })
+  it('resumes with P when the accessible pause dialog traps gameplay keys', async () => {
+    const w = mount(PauseOverlay, { props: { active: true }, attachTo: document.body })
+    await nextTick()
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'p', code: 'KeyP', bubbles: true }))
+    expect(w.emitted('resume')).toHaveLength(1)
+    w.unmount()
   })
   it('result shows text and emits again/home', async () => {
     const w = mount(ResultOverlay, { props: { active: false, ending: 'E', summary: 'S' } })

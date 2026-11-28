@@ -1,0 +1,83 @@
+{
+  "status": "QA_PENDING",
+  "hero": "shadowblade",
+  "heroId": "shadowblade",
+  "pose": "run",
+  "direction": "NE",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "mirrorAllowed": false,
+  "frameCount": 1,
+  "sourceProvenance": {
+    "referenceCommit": "c5061e2805b72703d619b9c9f81c01a6192e00ec",
+    "battleAssetPath": "src/assets/es2/production/heroes/shadowblade/run-attack@3x.webp",
+    "battleAssetBlob": "9d9092c76653b221151f79308255d04c1fce6b5e",
+    "inspectedReferencePaths": [
+      "src/assets/es2/production/heroes/shadowblade/run-attack@3x.webp"
+    ],
+    "referenceConditioningVerified": false,
+    "generationIds": [
+      "78e84e06-dae7-4049-8ed8-7ec699c2b0fe"
+    ]
+  },
+  "frames": [
+    {
+      "id": "run-northeast-battle-a01",
+      "file": "run-northeast-battle-a01@3x.webp",
+      "sourceFile": "run-northeast-battle-a01-source.webp",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          83,
+          65,
+          1161,
+          1223
+        ],
+        "coreExtent": [
+          1078,
+          1158
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          85,
+          75,
+          678,
+          712
+        ],
+        "coreExtent": [
+          593,
+          637
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "resampled": true,
+      "scale": 0.55,
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "78e84e06-dae7-4049-8ed8-7ec699c2b0fe",
+      "bytes": 151350,
+      "webpSHA256": "400e2dd409ab13e75e9f0fbae6c6ee8bab8b81347581dbca6037d65dba861b20",
+      "sourceBytes": 395772,
+      "sourceSHA256": "3ea2c8634e0a36abec073cc92846b033d5aba1649c15e2b0e97131cb33692125"
+    }
+  ],
+  "reviewNotes": [
+    "Single independent NE-facing pose study; not a complete run cycle.",
+    "Battle atlas visually inspected; exact identity conditioning, armor/weapon continuity, direction and foot anchors are not approved.",
+    "RGBA source retained; common 0.55 downsample and transparent padding, no upscaling or mirroring.",
+    "Do not promote to gameplay until visual QA and animation timing are validated."
+  ]
+}

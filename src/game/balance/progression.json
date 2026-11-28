@@ -1,0 +1,46 @@
+{
+  "initialXp": 15,
+  "initialXpByMode": { "quick": 12, "standard": 14, "endless": 13, "challenge": 15, "boss-rush": 12, "endless-eclipse": 13, "relic-hunt": 12, "cursed-expedition": 15, "chaos-arena": 12 },
+  "growthMultiplier": 1.26,
+  "growthFlat": 6.5,
+  "rarityWeights": {
+    "common": 14,
+    "rare": 5,
+    "legendary": 1
+  },
+  "focusPerRank": 0.3,
+  "focusMaxBonus": 1.2,
+  "sameGroupBonus": 0.12,
+  "choiceCount": 3,
+  "groups": {
+    "area": [
+      "orb",
+      "bolt",
+      "frost",
+      "meteor",
+      "blaze",
+      "vortex",
+      "chain",
+      "weapons:blood-scythe",
+      "weapons:arcane-mines",
+      "weapons:poison-cloud",
+      "weapons:solar-beam",
+      "weapons:gravity-orbs",
+      "weapons:thorn-chain"
+    ],
+    "support": [
+      "maxhp",
+      "heal",
+      "shield"
+    ],
+    "mobility": [
+      "speed",
+      "magnet"
+    ],
+    "attack": [
+      "damage",
+      "haste",
+      "multi"
+    ]
+  }
+}
