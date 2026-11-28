@@ -315,7 +315,7 @@ try {
       if (hoverCapable) {
         assert.equal(await page.locator('[data-es2-hero-details]:visible').count(), 6, name + ': desktop full-detail buttons')
         const card = page.locator('[data-hero="wizard"]')
-        const selectedBefore = await page.locator('[data-es2-selected-hero]').getAttribute('data-es2-selected-hero')
+        const selectedBefore = await page.locator('[data-hero-id][aria-pressed="true"]').getAttribute('data-hero-id')
         await card.hover()
         const tip = page.locator('[data-es2-hover-details]')
         await tip.waitFor({ state: 'visible' })
@@ -327,7 +327,7 @@ try {
           return p.right <= a.left || p.left >= a.right || p.bottom <= a.top || p.top >= a.bottom
         }), name + ': hero tooltip overlaps its own trigger')
         assert.equal(await page.locator('[data-es2-hover-details]').count(), 1)
-        assert.equal(await page.locator('[data-es2-selected-hero]').getAttribute('data-es2-selected-hero'), selectedBefore)
+        assert.equal(await page.locator('[data-hero-id][aria-pressed="true"]').getAttribute('data-hero-id'), selectedBefore)
         assert.equal(await tip.evaluate(el => getComputedStyle(el).pointerEvents), 'none', name + ': tooltip must not intercept adjacent cards')
         await page.locator('[data-hero-id="spirit-summoner"]').hover()
         await tip.waitFor({ state: 'visible' })
@@ -557,7 +557,7 @@ try {
       await page.locator('[data-es2-expedition-navigation]').click()
       assert.equal(await page.locator('[data-es2-expedition-summary]').getAttribute('data-run-mode'), 'boss-rush')
       await assertExpeditionModeIcons(page, name + ': boss rush in English at 125%')
-      assert.match(await page.locator('[data-es2-mode-summary]').innerText(), /five increasingly powerful bosses/i)
+      assert.match(await page.locator('[data-es2-mode-summary]').innerText(), /five escalating bosses/i)
       await verifyDock()
       await page.screenshot({ path: destination + '/' + name + '-portal-boss-rush-125.png', animations: 'disabled' })
       await page.locator('[data-es2-expedition-navigation]').click()

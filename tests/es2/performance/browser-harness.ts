@@ -331,7 +331,9 @@ async function verifyTreasureReveals(): Promise<string[]> {
       await nextTick()
       const seal = document.querySelector<HTMLImageElement>('[data-es3-chest-reveal]')
       if (reduced) {
-        if (seal || document.querySelector('[data-es3-skip-reveal]')) throw new Error('Reduced Motion displayed a reveal')
+        if (seal || document.querySelector('[data-es3-reveal]')) throw new Error('Reduced Motion displayed a reveal')
+        // The persistent preference remains available even when motion is disabled.
+        if (!document.querySelector('[data-es3-skip-reveal][role="checkbox"]')) throw new Error('Reduced Motion hid the reveal preference')
       } else {
         if (!seal || !new URL(seal.src).pathname.endsWith('treasure-' + tier + '@3x.webp')) throw new Error('Wrong reveal bitmap: ' + tier)
         await seal.decode()
