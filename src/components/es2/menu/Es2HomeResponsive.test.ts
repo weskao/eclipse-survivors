@@ -488,14 +488,13 @@ describe('lobby dock silhouette and layout', () => {
     expect(css).toContain('.es2-expedition-change-label{min-width:0;overflow-wrap:anywhere}')
     expect(css).not.toContain('.es2-expedition-change-label:lang(en)')
   })
-  it('keeps the duration beside the mode name and groups summary and hero into one meta line', () => {
+  it('keeps the duration beside the mode name and only the summary in the meta line', () => {
     const mode = menu({ runMode: 'quick' }).get('.es2-mobile-selected-mode').element
     expect(Array.from(mode.children, child => child.className)).toEqual(
       ['es2-expedition-kicker', 'es2-expedition-name', 'es2-expedition-duration', 'es2-expedition-meta'])
     expect(Array.from(mode.querySelector('.es2-expedition-meta')!.children, child => child.className)).toEqual(
-      ['es2-expedition-description', 'es2-expedition-hero'])
-    // CJK text breaks between any two glyphs; keep-all keeps 「曙鋼騎士」 whole while English still wraps at spaces.
-    expect(css).toContain('.es2-menu .es2-expedition-hero{font-weight:600;word-break:keep-all}')
+      ['es2-expedition-description'])
+    expect(css).not.toContain('.es2-expedition-hero')
   })
   it('cuts both dock buttons as forward chevrons from one shared tip instead of hexagon slabs', () => {
     expect(css).toContain('.es2-menu .es2-menu-actions{--es2-dock-tip:16px;grid-template-columns:minmax(0,1fr) fit-content(52%);')
