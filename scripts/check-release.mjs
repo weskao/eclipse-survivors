@@ -26,6 +26,8 @@ for (const file of releaseFiles) {
 assert.ok(files.every(file => !/-death-dissolve@3x-.*\.webp$/.test(file)),
   'Blocked ES3 death-dissolve sheets must not ship until approved')
 // Hashed imports flatten candidates/ paths, so match the provenance file names directly.
+assert.ok(files.every(file => !/-death-candidate@3x-.*\.webp$/.test(file)),
+  'Review-only faction death candidates must not ship')
 assert.ok(files.every(file => !/-(?:preferred-source|generated-original|latest-authored-\d+px-animated)-[^/]*\.(?:png|webp)$/.test(file)),
   'Source-only provenance and review-only art must not ship')
 assert.ok(files.every(file => !file.includes('-QA-PENDING')),

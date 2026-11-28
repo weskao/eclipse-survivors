@@ -11,6 +11,10 @@ PORT ?= 5173
 # Distinct demo projects and ports prevent accidental reuse of Skyline Rush or live data.
 JAVA21_HOME := $(shell /usr/libexec/java_home -v 21+ 2>/dev/null)
 WITH_EMULATORS := $(if $(JAVA21_HOME),PATH="$(JAVA21_HOME)/bin:$$PATH" )VITE_ES2_FIREBASE_EMULATOR=1 $(PNPM) dlx firebase-tools@15.34.1 emulators:exec --only auth,firestore
+# A second dev server reuses emulators already listening on firebase.json's ports (auth 9199, firestore 8180)
+# instead of failing on them; the client still picks its own demo project, and Vite moves off a taken PORT itself.
+EMULATORS_UP = $(shell lsof -nPt -iTCP:9199 -sTCP:LISTEN >/dev/null && lsof -nPt -iTCP:8180 -sTCP:LISTEN >/dev/null && echo 1)
+DEV_RUN = $(if $(EMULATORS_UP),VITE_ES2_FIREBASE_EMULATOR=1 sh -c,$(WITH_EMULATORS) --project $(1))
 
 # embers=N pins the Twilight Embers (暮光餘燼) wallet on every page load: make dev embers=5000.
 # Applied only by the Vite dev server (vite.config.ts devEmbers); builds never include it.
@@ -28,12 +32,12 @@ node_modules: package.json pnpm-lock.yaml
 
 setup: node_modules ## Install dependencies from pnpm-lock.yaml
 
-dev: node_modules ## Start the game at localhost (auto-opens your browser); PORT=5174, embers=N to override
-	$(WITH_EMULATORS) --project demo-eclipse-survivors '$(PNPM) dev --host localhost --port $(PORT) --open'
+dev: node_modules ## Start the game at localhost (auto-opens your browser; next free port if taken); PORT=5174, embers=N to override
+	$(call DEV_RUN,demo-eclipse-survivors) '$(PNPM) dev --host localhost --port $(PORT) --open'
 
 # Never use the unlocked flag for a production build. Engine guards it with import.meta.env.DEV.
 dev-unlocked: node_modules ## Local playtest with unlocked progression, cosmetics and discoveries (disposable save); embers=N
-	VITE_ES2_UNLOCKED=1 $(WITH_EMULATORS) --project demo-eclipse-survivors-unlocked '$(PNPM) dev --host localhost --port $(PORT) --open'
+	VITE_ES2_UNLOCKED=1 $(call DEV_RUN,demo-eclipse-survivors-unlocked) '$(PNPM) dev --host localhost --port $(PORT) --open'
 
 test-unlocked: dev-unlocked ## Alias for the unlocked local playtest
 

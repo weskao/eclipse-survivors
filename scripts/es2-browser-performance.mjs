@@ -45,6 +45,8 @@ try {
         'berserker', 'crystal-sentinel', 'dark-archer', 'fire-imp', 'frost-wraith',
         'necromancer', 'phantom', 'plague-carrier', 'shadow-assassin', 'shield-guardian',
       ])
+      assert.deepEqual(Object.keys(report.factionDeathReview).sort(), [...report.factionArt].sort())
+      assert.ok(Object.values(report.factionDeathReview).every(count => count === 4))
       assert.deepEqual(report.treasureReveals, ['rare', 'epic', 'legendary'])
       for (const key of ['simulationMs', 'canvas2dRenderMs', 'requestAnimationFrameIntervalMs']) {
         assert.ok(Number.isFinite(report[key].median), key + ' median missing')

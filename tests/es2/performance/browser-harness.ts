@@ -8,7 +8,7 @@ import { step } from '../../../src/game/step'
 import type { GameHooks, Mob } from '../../../src/game/types'
 import { ENEMY_DEFINITIONS, type FactionKind } from '../../../src/game/content/enemies/definitions'
 import { cleanupFactionEnemies, createFactionRuntime, damageFactionEnemy, spawnFactionEnemy, tickFactionEnemies } from '../../../src/game/content/enemies/runtime'
-import { drawLiveFactionArt, loadProductionFactionArt } from '../../../src/game/render/es2/production-factions'
+import { drawLiveFactionArt, loadFactionDeathReviewArt, loadProductionFactionArt } from '../../../src/game/render/es2/production-factions'
 import { inventorySnapshot } from '../../../src/game/content/relics/runtime'
 import { createRenderAssets, drawFrame } from '../../../src/game/render'
 import { drawHitImpact, preloadHitImpactArt } from '../../../src/game/render/hit-impact'
@@ -250,6 +250,55 @@ async function verifyFactionArt(): Promise<string[]> {
   } finally { canvas.width = canvas.height = 0 }
 }
 
+// Candidate-only decode and Canvas frame verification, outside the timed workload.
+async function verifyFactionDeathReview(): Promise<Record<string, number>> {
+  const art = loadProductionFactionArt()
+  await loadFactionDeathReviewArt(art)
+  const state = createState(); resetRun(state); state.W = 900; state.H = 600
+  const canvas = document.createElement('canvas')
+  canvas.width = state.W; canvas.height = state.H
+  const ctx = canvas.getContext('2d')!
+  const original = ctx.drawImage.bind(ctx)
+  let crops: number[][] = []
+  let lastAlpha = 0
+  ctx.drawImage = ((...args: Parameters<CanvasRenderingContext2D['drawImage']>) => {
+    crops.push(args.slice(1, 5) as number[])
+    lastAlpha = ctx.globalAlpha
+    original(...args)
+  }) as CanvasRenderingContext2D['drawImage']
+  const results: Record<string, number> = {}
+  try {
+    for (const kind of Object.keys(ENEMY_DEFINITIONS) as FactionKind[]) {
+      const pair = art[kind], image = pair.death
+      if (!image) throw new Error('Missing decoded faction death candidate: ' + kind)
+      const runtime = createFactionRuntime()
+      const enemy = spawnFactionEnemy(runtime, kind, 250, 260)!
+      damageFactionEnemy(runtime, enemy, enemy.hp * 10, 150, 260)
+      cleanupFactionEnemies(runtime)
+      if (runtime.enemies.includes(enemy) || !runtime.fallen.includes(enemy)) throw new Error('Faction death lifecycle: ' + kind)
+      const total = enemy.deathVisualTotal!
+      const draw = (motion = false, flashing = false) => {
+        crops = []; ctx.clearRect(0, 0, state.W, state.H)
+        return drawLiveFactionArt(ctx, state, runtime, art, 0, 0, undefined, motion, false, flashing)
+      }
+      for (let frame = 0; frame < 4; frame++) {
+        enemy.deathVisual = total * (1 - (frame + .1) / 4)
+        const expected = [frame % 2 * 627, Math.floor(frame / 2) * 627, 627, 627]
+        if (draw() !== 1 || crops.length !== 1 || crops[0]!.join() !== expected.join())
+          throw new Error('Incorrect faction death crop: ' + kind + '/' + frame)
+        if (!ctx.getImageData(0, 0, state.W, state.H).data.some((value, index) => index % 4 === 3 && value > 24))
+          throw new Error('Empty faction death frame: ' + kind + '/' + frame)
+      }
+      draw(false, true)
+      if (lastAlpha > .55 || draw(true) !== 0) throw new Error('Faction death accessibility: ' + kind)
+      enemy.deathVisual = 0
+      if (draw() !== 0) throw new Error('Expired faction death: ' + kind)
+      results[kind] = 4
+    }
+    return results
+  } finally { canvas.width = canvas.height = 0 }
+}
+
 // Actual engine event/claim, production Vue dialog and decoded reveal images.
 async function verifyTreasureReveals(): Promise<string[]> {
   const tiers = ['rare', 'epic', 'legendary'] as const
@@ -352,6 +401,7 @@ async function run() {
   const contactArt = await verifyContactArt()
   const nativeDeathArt = await verifyNativeDeathArt(art)
   const factionArt = await verifyFactionArt()
+  const factionDeathReview = await verifyFactionDeathReview()
   const treasureReveals = await verifyTreasureReveals()
   const heapBefore = heap()
   for (let i = 0; i < 30; i++) {
@@ -378,7 +428,7 @@ async function run() {
     label: 'ES2_REAL_CHROMIUM_CANVAS_PERFORMANCE_NOT_PHYSICAL_DEVICE',
     platform: navigator.userAgent, preset, viewport: [s.W, s.H], dpr,
     initialMobs: 130, liveMobs: s.mobs.length,
-    frames: 120, contactArt, nativeDeathArt, liveDeathLifecycle: true, factionArt, treasureReveals,
+    frames: 120, contactArt, nativeDeathArt, liveDeathLifecycle: true, factionArt, factionDeathReview, treasureReveals,
     simulationMs: distribution(simMs),
     canvas2dRenderMs: distribution(renderMs),
     requestAnimationFrameIntervalMs: distribution(rafIntervalsMs),

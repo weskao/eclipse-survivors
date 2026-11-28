@@ -2,6 +2,9 @@
 * { scrollbar-width: none; }
 *::-webkit-scrollbar { display: none; }
 
+/* The game owns document opacity; ordinary extension dimming must not wash out the entire UI. */
+:root { opacity: 1 !important; }
+
 :root{--gold:#d8bb82;--cream:#ece6d6;--ink:#080c11;--edge:#b79b654f;--sub:#a4aeb3;font-family:var(--es2-font-numeric), Inter,system-ui,-apple-system,"Noto Sans TC",sans-serif;color:var(--cream);font-synthesis:none}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0e1414;touch-action:none}button{font:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:2px solid #fae3af;outline-offset:3px}#game{display:block;width:100vw;height:100dvh}
 #hud{display:none;position:fixed;inset:0;pointer-events:none;z-index:2}#hud.active{display:block}
