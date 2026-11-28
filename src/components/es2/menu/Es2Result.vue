@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { getLocale, t } from '../../../i18n'
 import { computed, watch } from 'vue'
-import { useTallyClock } from '../../shared/number-tally'
+import { tallyDisplayValue, useTallyClock } from '../../shared/number-tally'
 import HeroPortrait from '../hero-roster/HeroPortrait.vue'
 import Es2ModeSigil from '../modes/Es2ModeSigil.vue'
 import { MODES } from '../../../meta/modes'
@@ -89,8 +89,9 @@ const preparedStats = computed(() => stats.value.map((entry,index) => prepareVal
 const preparedReward = computed(() => prepareValue(rewardValue.value,.1))
 function valuePresentation(entry: ReturnType<typeof prepareValue>) {
   const value = resultTallyValue(entry.value,progress.value,entry.delay,entry.end,entry.decimal)
+  const settled = progress.value>=entry.end
   return {...entry,
-    text:value===entry.value ? entry.target : entry.format(value),
+    text:settled ? entry.target : entry.decimal ? String(tallyDisplayValue(0,entry.value,(progress.value-entry.delay)/(entry.end-entry.delay)))+'s' : entry.format(value),
     impact:revealing.value && !!entry.highlight && progress.value>=entry.end ? 'true' : undefined,
   }
 }

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
 import { t } from '../../../i18n'
-import { tallyBetween, useTallyClock } from '../../shared/number-tally'
+import { tallyDisplayValue, useTallyClock } from '../../shared/number-tally'
 import { vImageShimmer } from '../../shared/image-shimmer'
 import { hallEdges, hallNodeState, hallRows, type HallNode } from './hall-model'
 const props = withDefaults(defineProps<{ nodes: readonly HallNode[]; writable?: boolean; tree?: boolean; preview?: boolean; navigableRequirements?: boolean }>(), { writable: true, tree: false, preview: false })
@@ -21,18 +21,15 @@ const tally=ref<{id:string;rank:number;from:readonly number[]}|null>(null)
 const currentEffect=computed(()=>{
   const node=active.value,change=tally.value
   if(!node?.currentTally||!change||change.id!==node.id||change.rank!==node.rank||tallyProgress.value===1)return node?.current
-  return node.currentTally.map((part,index)=>part.format(tallyBetween(change.from[index]??part.value,part.value,tallyProgress.value,part.precision))).join(' / ')
+  return node.currentTally.map((part,index)=>part.format(tallyDisplayValue(change.from[index]??part.value,part.value,tallyProgress.value))).join(' / ')
 })
-// A percentage can gain decimal digits while tallying; reserve the widest
-// plausible formatted value without exposing it to assistive technology.
+// Reserve the wider real endpoint; animated frames never add decimal digits.
 const currentEffectReserve=computed(()=>{
   const node=active.value,change=tally.value
   if(!node?.currentTally||!change||change.id!==node.id||change.rank!==node.rank)return node?.current
   return node.currentTally.map((part,index)=>{
-    const start=change.from[index]??part.value
-    const peak=Math.abs(start)>Math.abs(part.value)?start:part.value
-    const magnitude=Math.floor(Math.abs(peak))+(part.precision?1-10**(-part.precision):0)
-    return part.format(Number((Math.sign(peak||1)*magnitude).toFixed(part.precision)))
+    const start=part.format(change.from[index]??part.value),end=part.format(part.value)
+    return start.length>end.length?start:end
   }).join(' / ')
 })
 watch(()=>active.value?.id,()=>{finishTally();tally.value=null})
@@ -93,7 +90,7 @@ watch(() => props.nodes, (nodes, previous) => {
     const before=previous.find(item=>item.id===node.id)
     if(!props.preview&&node.id===active.value?.id&&before?.currentTally&&node.currentTally&&before.currentTally.length===node.currentTally.length){
       const from=before.currentTally.map((part,index)=>tally.value?.id===node.id
-        ? tallyBetween(tally.value.from[index]??part.value,part.value,tallyProgress.value,part.precision):part.value)
+        ? tallyDisplayValue(tally.value.from[index]??part.value,part.value,tallyProgress.value):part.value)
       tally.value={id:node.id,rank:node.rank,from}
       beginTally(450)
     }

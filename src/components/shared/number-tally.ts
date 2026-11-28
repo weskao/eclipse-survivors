@@ -12,6 +12,12 @@ export function tallyBetween(from:number,to:number,progress:number,precision=0):
   return (start+Math.trunc((end-start)*eased))/scale
 }
 
+/** Decorative intermediate frames use integers; the committed endpoint is exact. */
+export function tallyDisplayValue(from:number,to:number,progress:number):number {
+  if(progress>=1)return to
+  return Math.trunc(tallyBetween(from,to,progress,4)) || 0
+}
+
 export const tallyStillKey:InjectionKey<Readonly<Ref<boolean>>>=Symbol('tally-still')
 
 /** One cancellable rAF per visible surface, shared by all its displayed values. */
@@ -45,10 +51,10 @@ export function useTallyClock(){
 
 /** Animate a confirmed scalar change from its currently painted value.
  * A new identity (hero, page, etc.) is a new snapshot, not a score change. */
-export function useTallyValue(source:()=>number,options:{duration?:number;identity?:()=>unknown;enabled?:()=>boolean;precision?:number}={}){
+export function useTallyValue(source:()=>number,options:{duration?:number;identity?:()=>unknown;enabled?:()=>boolean}={}){
   const {progress,begin,finish}=useTallyClock()
   const from=ref(source()),to=ref(source())
-  const value=computed(()=>tallyBetween(from.value,to.value,progress.value,options.precision??0))
+  const value=computed(()=>tallyDisplayValue(from.value,to.value,progress.value))
   watch(()=>[source(),options.identity?.(),options.enabled?.()??true] as const,([next,identity,enabled],previous)=>{
     if(identity!==previous[1]||!enabled||!previous[2]){
       from.value=next;to.value=next;finish()

@@ -131,14 +131,36 @@ it('tallies only an acknowledged upgrade, never a hover or an unrelated state ch
     await wrapper.setProps({nodes:[rankNode(2),node('other',0)]})
     expect(value().text()).toBe('+4%')
     expect(value().attributes('aria-label')).toBe('+8%')
-    expect(value().attributes('data-tally-reserve')).toBe('+8.99%')
+    expect(value().attributes('data-tally-reserve')).toBe('+8%')
     await step(100);await step(325)
     expect(Number(value().text().replace(/[+%]/g,''))).toBeGreaterThan(4)
     expect(Number(value().text().replace(/[+%]/g,''))).toBeLessThan(8)
+    expect(value().text()).toMatch(/^\+\d+%$/)
     await step(700)
     expect(value().text()).toBe('+8%')
     await wrapper.setProps({nodes:[rankNode(3),node('other',0)]})
     expect(value().text()).toBe('+12%')
     expect(callbacks.size).toBe(0)
   }finally{wrapper.unmount();vi.unstubAllGlobals()}
+})
+
+it('does not show decimal digits in a fractional skill tally, but preserves the committed final value',async()=>{
+  const callbacks=new Map<number,FrameRequestCallback>()
+  let serial=0
+  vi.stubGlobal('requestAnimationFrame',(fn:FrameRequestCallback)=>{callbacks.set(++serial,fn);return serial})
+  vi.stubGlobal('cancelAnimationFrame',(id:number)=>callbacks.delete(id))
+  const rankNode=(rank:number,value:number)=>node('power',rank,5,{current:'+'+value+'%',currentTally:[{value,precision:2,format:n=>'+'+n+'%'}]})
+  const w=mount(HallGrowthBoard,{props:{nodes:[rankNode(1,4.25)]}})
+  const value=()=>w.get('[data-hall-current] b')
+  const step=async(now:number)=>{const list=[...callbacks.values()];callbacks.clear();list.forEach(fn=>fn(now));await w.vm.$nextTick()}
+  try{
+    expect(value().text()).toBe('+4.25%')
+    await w.get('[data-hall-confirm]').trigger('click')
+    await w.setProps({nodes:[rankNode(2,8.75)]})
+    expect(value().text()).toBe('+4%')
+    await step(100);await step(325)
+    expect(value().text()).toMatch(/^\+\d+%$/)
+    await step(600)
+    expect(value().text()).toBe('+8.75%')
+  }finally{w.unmount();vi.unstubAllGlobals()}
 })

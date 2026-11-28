@@ -117,6 +117,7 @@ describe('result reveal and navigation', () => {
       await advance(100); await advance(600)
       expect(Number(value('kills').textContent)).toBeGreaterThan(0)
       expect(Number(value('kills').textContent)).toBeLessThan(960)
+      expect(value('first-upgrade').textContent).toMatch(/^\d+s$/)
       root().click(); await nextTick()
       expect(value('kills').textContent).toBe('960')
       expect(value('damage').textContent).toBe('1,834,502')

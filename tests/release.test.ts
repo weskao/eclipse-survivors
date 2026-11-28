@@ -32,7 +32,13 @@ describe('release metadata', () => {
 describe('development-only art inspection does not enter release builds', () => {
   it('isolates all archive inspection UI and developer showcase at compile time', () => {
     const archive = read('src/components/es2/menu/Es2Archive.vue')
-    expect(archive).toContain("import.meta.env.DEV ? defineAsyncComponent(() => import('./Es2DevArtGallery.vue')) : null")
+    // Inspection is isolated from the player archive even in DEV.
+    expect(archive).not.toContain('Es2DevArtGallery')
+    expect(archive).not.toContain('data-es2-ui-art-category')
+    const review = read('tests/es2/art-review/main.ts')
+    expect(review).toContain("import Es2DevArtGallery from")
+    expect(review).toContain('if (import.meta.env.DEV)')
+    expect(read('Makefile')).toContain('--open /tests/es2/art-review/index.html')
     expect(archive).not.toContain('data-es2-c104-gallery')
     expect(archive).not.toContain('data-es2-world-ui')
     expect(archive).toContain('data-es2-achievement-badge')
