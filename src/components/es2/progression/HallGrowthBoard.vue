@@ -17,10 +17,10 @@ const selectedNode = computed(() => props.nodes.find(node => node.id === selecte
 const active = computed(() => props.nodes.find(node => node.id === hovered.value) ?? selectedNode.value)
 const isPreview = computed(() => active.value?.id !== selectedNode.value?.id)
 const {progress:tallyProgress,begin:beginTally,finish:finishTally}=useTallyClock()
-const tally=ref<{id:string;from:readonly number[]}|null>(null)
+const tally=ref<{id:string;rank:number;from:readonly number[]}|null>(null)
 const currentEffect=computed(()=>{
   const node=active.value,change=tally.value
-  if(!node?.currentTally||!change||change.id!==node.id||tallyProgress.value===1)return node?.current
+  if(!node?.currentTally||!change||change.id!==node.id||change.rank!==node.rank||tallyProgress.value===1)return node?.current
   return node.currentTally.map((part,index)=>part.format(tallyBetween(change.from[index]??part.value,part.value,tallyProgress.value,part.precision))).join(' / ')
 })
 watch(()=>active.value?.id,()=>{finishTally();tally.value=null})
@@ -72,14 +72,17 @@ watch(() => props.nodes, (nodes, previous) => {
     upgraded.value = null
     clearTimeout(celebrationTimer)
   }
-  if (!request) return
+  if (!request) {
+    if(tally.value&&nodes.find(node=>node.id===tally.value?.id)?.rank!==tally.value.rank){finishTally();tally.value=null}
+    return
+  }
   const node = nodes.find(item => item.id === request?.id)
   if (node && node.rank === request.rank + 1 && Date.now() - request.time < 2000) {
     const before=previous.find(item=>item.id===node.id)
     if(!props.preview&&node.id===active.value?.id&&before?.currentTally&&node.currentTally&&before.currentTally.length===node.currentTally.length){
       const from=before.currentTally.map((part,index)=>tally.value?.id===node.id
         ? tallyBetween(tally.value.from[index]??part.value,part.value,tallyProgress.value,part.precision):part.value)
-      tally.value={id:node.id,from}
+      tally.value={id:node.id,rank:node.rank,from}
       beginTally(450)
     }
     const revealed = nodes.filter(child => !child.locked).flatMap(child => child.requires

@@ -42,3 +42,20 @@ export function useTallyClock(){
   onBeforeUnmount(finish)
   return {progress,revealing,begin,finish}
 }
+
+/** Animate a confirmed scalar change from its currently painted value.
+ * A new identity (hero, page, etc.) is a new snapshot, not a score change. */
+export function useTallyValue(source:()=>number,options:{duration?:number;identity?:()=>unknown;enabled?:()=>boolean;precision?:number}={}){
+  const {progress,begin,finish}=useTallyClock()
+  const from=ref(source()),to=ref(source())
+  const value=computed(()=>tallyBetween(from.value,to.value,progress.value,options.precision??0))
+  watch(()=>[source(),options.identity?.(),options.enabled?.()??true] as const,([next,identity,enabled],previous)=>{
+    if(identity!==previous[1]||!enabled||!previous[2]){
+      from.value=next;to.value=next;finish()
+      return
+    }
+    if(next===to.value)return
+    from.value=value.value;to.value=next;begin(options.duration??450)
+  })
+  return value
+}

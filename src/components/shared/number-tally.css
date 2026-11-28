@@ -1,5 +1,5 @@
 /* Reserve exact localized target width/height; only the overlay text updates. */
-.tally-number,.es2-dialog-result .es2-result .tally-number{
+.tally-number,.es2-dialog-result .es2-result .es2-result-number.tally-number{
   display:inline-grid;grid-template-columns:minmax(0,1fr);min-width:0;max-width:100%;
   font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere;
 }
@@ -10,3 +10,5 @@
   font:inherit;color:inherit;line-height:inherit;border:0;border-radius:0;padding:0;background:none;
   white-space:inherit;overflow-wrap:inherit;
 }
+
+.tally-number[data-tally-reserve]::before{content:attr(data-tally-reserve)}

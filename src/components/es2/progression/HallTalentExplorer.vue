@@ -116,19 +116,22 @@ function rankValueText(values:RankValue[]|undefined):string|undefined{
 }
 function nodesFor(groupId:string):HallNode[] {
   const term = query.value.trim().toLocaleLowerCase()
-  return hallTalentGroup(groupId).filter(n=>!term || [n.name,n.nameEn,n.effect,n.effectEn].some(s=>s.toLocaleLowerCase().includes(term))).map(n=>({
+  return hallTalentGroup(groupId).filter(n=>!term || [n.name,n.nameEn,n.effect,n.effectEn].some(s=>s.toLocaleLowerCase().includes(term))).map(n=>{
+    const values=hallRankValues(n.id,ownership.value[n.id]??0)
+    return {
     id:n.id, kind:'research', title:localized(n.name,n.nameEn),
     description:localized(n.effect,n.effectEn), art:image(n.id), rank:ownership.value[n.id] ?? 0, maxRank:n.maxRank,
     cost:hallTalentCost(n.id,ownership.value[n.id] ?? 0), locked:!hallTalentEligible(n.id,props.state,ownership.value,props.hero),
     canBuy:live.value && hallTalentEligible(n.id,props.state,ownership.value,props.hero) && props.state.embers >= (hallTalentCost(n.id,ownership.value[n.id] ?? 0) ?? Infinity),
     talentType:n.maxRank>1?'rank':tree.value==='hero'?'signature':tree.value==='synergy'?'resonance':'keystone',
     attunementStatus: n.maxRank===1 && ownership.value[n.id] ? activeRanks.value[n.id] ? localized('生效中','Active') : activeChoice(n.id) ? localized('已配置 · 未生效','Equipped · inactive') : localized('已擁有 · 未配置','Owned · unequipped') : undefined,
-    current:rankValueText(hallRankValues(n.id,ownership.value[n.id]??0)?.current),
-    currentTally:rankValueParts(hallRankValues(n.id,ownership.value[n.id]??0)?.current),
-    next:rankValueText(hallRankValues(n.id,ownership.value[n.id]??0)?.next??undefined),
+    current:rankValueText(values?.current),
+    currentTally:rankValueParts(values?.current),
+    next:rankValueText(values?.next??undefined),
     requires:n.requires.map(req=>({...req,title:title(req.id)})),
     requirements:[...n.requires.map(req=>title(req.id)+' · Lv. '+req.rank),...(n.masteryGate?[localized('英雄專精','Hero mastery')+' · Lv. '+n.masteryGate]:[])],
-  }))
+    }
+  })
 }
 const nodes = computed(()=>nodesFor(selectedGroup.value.id))
 const previewNodes = computed(()=>hoverGroup.value ? nodesFor(hoverGroup.value.id) : [])

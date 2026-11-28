@@ -1,17 +1,9 @@
 <script setup lang="ts">
 import { getLocale, t } from '../../../i18n'
-import { computed, ref, watch } from 'vue'
-import { tallyBetween, useTallyClock } from '../../shared/number-tally'
+import { computed } from 'vue'
+import { useTallyValue } from '../../shared/number-tally'
 const props=defineProps<{ embers:number }>()
-const {progress,begin}=useTallyClock()
-const from=ref(props.embers)
-const to=ref(props.embers)
-const displayed=computed(()=>tallyBetween(from.value,to.value,progress.value))
-watch(()=>props.embers,next=>{
-  from.value=displayed.value
-  to.value=next
-  begin(450)
-})
+const displayed=useTallyValue(()=>props.embers)
 const format=computed(()=>new Intl.NumberFormat(getLocale()).format)
 </script>
 <template>

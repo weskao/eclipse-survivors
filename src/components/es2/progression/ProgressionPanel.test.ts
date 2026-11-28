@@ -475,3 +475,30 @@ describe('Hall upgrade feedback without layout shift', () => {
     } finally { wrapper.unmount() }
   })
 })
+
+it('tallies confirmed mastery XP only within the same visible hero, not when changing heroes',async()=>{
+  const frames=new Map<number,FrameRequestCallback>()
+  let serial=0
+  vi.stubGlobal('requestAnimationFrame',(fn:FrameRequestCallback)=>{frames.set(++serial,fn);return serial})
+  vi.stubGlobal('cancelAnimationFrame',(id:number)=>frames.delete(id))
+  const state=createMetaState()
+  state.mastery.knight={xp:100,level:1}
+  state.mastery.ranger={xp:300,level:1}
+  const w=mount(ProgressionPanel,{props:{state,hero:'knight',status:'ready'}})
+  const value=()=>w.get('[data-hall-mastery-xp]')
+  const step=async(t:number)=>{const pending=[...frames.values()];frames.clear();pending.forEach(fn=>fn(t));await w.vm.$nextTick()}
+  try{
+    await w.get('[data-hall-tab="mastery"]').trigger('click')
+    expect(value().text()).toBe('100')
+    const updated=structuredClone(state);updated.mastery.knight={xp:200,level:1}
+    await w.setProps({state:updated})
+    expect(value().text()).toBe('100')
+    expect(value().attributes('aria-label')).toBe('200')
+    await step(100);await step(350)
+    expect(Number(value().text())).toBeGreaterThan(100)
+    expect(Number(value().text())).toBeLessThan(200)
+    await w.setProps({hero:'ranger'})
+    expect(value().text()).toBe('300')
+    expect(frames.size).toBe(0)
+  }finally{w.unmount();vi.unstubAllGlobals()}
+})
