@@ -23,7 +23,7 @@ ifdef embers
 dev dev-unlocked phone phone-unlocked: export VITE_ES2_EMBERS := $(embers)
 endif
 
-.PHONY: setup dev dev-result dev-unlocked test-unlocked phone phone-unlocked build preview run test typecheck check-release verify deploy deploy-pages deploy-netlify help
+.PHONY: setup dev dev-art dev-result dev-unlocked test-unlocked phone phone-unlocked build preview run test typecheck check-release verify deploy deploy-pages deploy-netlify help
 
 # Install the exact locked dependencies on first use or after a manifest/lockfile change.
 node_modules: package.json pnpm-lock.yaml
@@ -34,6 +34,9 @@ setup: node_modules ## Install dependencies from pnpm-lock.yaml
 
 dev: node_modules ## Start the game at localhost (auto-opens your browser; next free port if taken); PORT=5174, embers=N to override
 	$(call DEV_RUN,demo-eclipse-survivors) '$(PNPM) dev --host localhost --port $(PORT) --open'
+
+dev-art: node_modules ## Open categorized UI art QA (DEV only, no game save)
+	$(PNPM) exec vite --host localhost --port $(PORT) --open /tests/es2/art-review/index.html
 
 # Standalone, read-only QA entry: no engine, save, emulator or production entry.
 dev-result: node_modules ## Open the real victory/defeat result animation preview with replay

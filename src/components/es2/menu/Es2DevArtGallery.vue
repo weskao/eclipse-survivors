@@ -17,6 +17,12 @@ const worldBiomes = BIOMES.map(biome => ({
   id: biome.id, title: biome.title, ...WORLD_ART.biomes[biome.id],
 }))
 const worldIcons = WORLD_UI_IDS.map(id => ({ id, title: WORLD_UI_LABELS[id], src: WORLD_ART.ui[id] }))
+const uiGroups = [
+  { id:'treasure', title:'寶箱美術' },
+  { id:'rarity', title:'稀有度徽記' },
+  { id:'hud', title:'戰鬥 HUD' },
+  { id:'achievement', title:'成就徽章' },
+].map(group=>({...group, entries:worldIcons.filter(icon=>icon.id.startsWith(group.id+'-'))}))
 type C104Category = keyof typeof C104_SURFACES
 const c104Gallery = (Object.keys(C104_SURFACES) as C104Category[]).flatMap(category =>
   C104_SURFACES[category].sources.map(id => ({ id, category, src: C104_SOURCES[id] })))
@@ -62,13 +68,17 @@ const c104Gallery = (Object.keys(C104_SURFACES) as C104Category[]).flatMap(categ
       </div>
   </div>
   <div v-else>
-      <h3>{{ t("寶箱、稀有度、HUD 與成就裝飾 · 美術預覽") }}</h3>
-      <div class="es2-world-art-grid" :aria-label="t('UI 美術素材')">
-        <article v-for="entry in worldIcons" :key="entry.id" class="es2-world-art-card" :data-es2-world-ui="entry.id">
-          <img class="es2-world-art-icon" :src="entry.src" :alt="t('{name} 裝飾圖案', { name: t(entry.title) })" loading="lazy" decoding="async" />
-          <strong>{{ t(entry.title) }}</strong>
-        </article>
-      </div>
+      <h3>{{ t('已套用 UI 美術 · 開發驗收') }}</h3>
+      <p class="es2-hint">{{ t('以下 17 項已通過人工美術驗收並套用於遊戲，僅供開發檢查。') }}</p>
+      <section v-for="group in uiGroups" :key="group.id" :data-es2-ui-art-category="group.id" :aria-label="t(group.title)">
+        <h4 class="es2-world-art-category">{{ t(group.title) }} · {{ group.entries.length }}</h4>
+        <div class="es2-world-art-grid">
+          <article v-for="entry in group.entries" :key="entry.id" class="es2-world-art-card" :data-es2-world-ui="entry.id">
+            <img class="es2-world-art-icon" :src="entry.src" :alt="t('{name} 裝飾圖案', { name: t(entry.title) })" loading="lazy" decoding="async" />
+            <strong>{{ t(entry.title) }}</strong>
+          </article>
+        </div>
+      </section>
   </div>
 </template>
 
@@ -79,6 +89,7 @@ const c104Gallery = (Object.keys(C104_SURFACES) as C104Category[]).flatMap(categ
 .es2-c104-source-grid figure{margin:0;padding:8px;border:1px solid #a3889455;background:#11131e;border-radius:8px}
 .es2-c104-source-grid img{display:block;width:100%;max-height:230px;object-fit:contain;aspect-ratio:1.4}
 .es2-c104-source-grid figcaption{font:500 .75rem/1.5 var(--es2-font-numeric), system-ui,sans-serif;color:#d8c9df;margin-top:5px}
+.es2-world-art-category{margin:14px 0 0;color:#e2c895;font-size:.95rem}
 .es2-world-art-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:12px;margin:10px 0 20px}
 .es2-world-art-card{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;border:1px solid #8a67855e;background:#1b1726;border-radius:12px;padding:10px;text-align:center;color:#f2e3d1}
 .es2-world-art-card strong{font-size:.78rem;overflow-wrap:anywhere}

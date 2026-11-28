@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { t } from '../../../i18n'
-import { computed, defineAsyncComponent } from 'vue'
+import { computed } from 'vue'
 import { ART_URLS } from '../../../game/art'
 import { skillImageSrc } from '../../../game/ui-art'
 import { ACHIEVEMENTS } from '../../../meta/achievements'
@@ -35,8 +35,6 @@ const emit = defineEmits<{
   research: [id: string]; equipment: [id: string]; bonus: [id: string]
   talent: [id:string,rank:number]; attune: [universal:string[],signature:string|null,resonance:string|null]
 }>()
-// Never include the review gallery (its template, CSS or source assets) in release builds.
-const DevArtGallery = import.meta.env.DEV ? defineAsyncComponent(() => import('./Es2DevArtGallery.vue')) : null
 const entries = computed(() => encyclopedia(props.profile))
 const emptyMeta = createMetaState()
 const cardDetails = computed<Record<string, CardDetail>>(() => {
@@ -190,7 +188,6 @@ const achievementArt: Record<string, string> = {
         <template #art><img class="es2-achievement-icon" :src="achievementArt[achievement.id]" :alt="t('{name} 成就徽章', { name: t(achievement.title) })" data-es2-achievement-badge loading="lazy" decoding="async" /></template>
         <small>{{ t(profile.achievements.includes(achievement.id) ? '✓ 已達成' : '尚未達成') }}</small>
       </Es2ArchiveCard></div>
-      <component v-if="DevArtGallery" :is="DevArtGallery" view="achievements" />
     </section>
     </Es2CardDetails>
   </section>

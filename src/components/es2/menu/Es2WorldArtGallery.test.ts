@@ -9,14 +9,7 @@ import Es2DevArtGallery from './Es2DevArtGallery.vue'
 const storage = { getItem: () => null, setItem: () => {} }
 afterEach(() => setLocale('zh-TW', storage))
 const fakeDialog = { template: '<div><slot /></div>' }
-const render = async (view: 'monsters' | 'achievements') => {
-  const wrapper = mount(Es2Archive, {
-    props: { active: true, view, profile: emptyProfile(), hero: 'knight' },
-    global: { stubs: { Es2Dialog: fakeDialog } },
-  })
-  await vi.waitFor(() => expect(wrapper.find(view === 'monsters' ? '[data-es2-world-enemy]' : '[data-es2-world-ui]').exists()).toBe(true))
-  return wrapper
-}
+const render = () => mount(Es2DevArtGallery, { props: { view: 'achievements' } })
 
 describe('ES2 accessible in-game world-art gallery', () => {
   it('shows all ten new enemies with attack previews, all four bosses and all four biomes', async () => {
@@ -30,10 +23,29 @@ describe('ES2 accessible in-game world-art gallery', () => {
     wrapper.unmount()
   })
 
-  it('displays all 17 approved UI illustrations without obsolete QA notices', async () => {
-    const wrapper = await render('achievements')
+  it('keeps achievements limited to actual badges even in DEV', async () => {
+    const wrapper = mount(Es2Archive, {
+      props: { view: 'achievements', profile: emptyProfile(), hero: 'knight' },
+      global: { stubs: { Es2Dialog: fakeDialog } },
+    })
+    // Resolve the former async gallery so a regression cannot hide behind lazy loading.
+    await vi.dynamicImportSettled()
+    await nextTick()
+    expect(wrapper.findAll('[data-es2-achievement-badge]')).toHaveLength(6)
+    expect(wrapper.find('[data-es2-world-ui]').exists()).toBe(false)
+    expect(wrapper.find('[data-es2-ui-art-category]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('keeps all 17 approved UI illustrations in four dedicated QA categories', () => {
+    const wrapper = render()
     expect(wrapper.findAll('[data-es2-world-ui]')).toHaveLength(17)
-    expect(wrapper.text()).not.toContain('已通過人工美術驗收')
+    for (const [category,count] of [['treasure',4],['rarity',3],['hud',4],['achievement',6]] as const) {
+      const group=wrapper.get('[data-es2-ui-art-category="'+category+'"]')
+      expect(group.findAll('[data-es2-world-ui]')).toHaveLength(count)
+      expect(group.findAll('[data-es2-world-ui]').every(card=>card.attributes('data-es2-world-ui').startsWith(category+'-'))).toBe(true)
+    }
+    expect(wrapper.text()).not.toContain('尚待美術驗收')
     wrapper.unmount()
   })
 
@@ -58,7 +70,7 @@ describe('ES2 accessible in-game world-art gallery', () => {
       ['achievement-flawless', '完美挑戰徽章', 'Flawless Badge'],
     ]
     setLocale('zh-TW', storage)
-    const wrapper = await render('achievements')
+    const wrapper = render()
     for (const [id, chinese] of items) {
       const card = wrapper.get(`[data-es2-world-ui="${id}"]`)
       expect(card.get('strong').text(), id).toBe(chinese)

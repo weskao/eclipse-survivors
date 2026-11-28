@@ -1105,8 +1105,12 @@ const english = new Map<string, string>([
   ["暗蝕之地 · 地板與場景裝飾","Eclipsed Lands · Terrain & Decorations"],
   ["c104 原始美術圖集（10 張 PNG · 待逐格驗收）","c104 source art atlas (10 PNGs · pending frame review)"],
   ["原圖已存入專案並由本介面直接引用；尚未通過精靈邊界審核的接觸圖不得當成遊戲動作影格。","Source art is stored in this project. Unverified contact sheets cannot be used as live animation frames."],
-  ["寶箱、稀有度、HUD 與成就裝飾 · 美術預覽","Chest, Rarity, HUD & Achievement Art Preview"],
-  ["以下 17 張圖尚待美術驗收，展示不會增加成就或變更存檔。","These 17 images await art review. Viewing them does not award achievements or change save data."]
+  ["已套用 UI 美術 · 開發驗收","Applied UI Art · Developer QA"],
+  ["以下 17 項已通過人工美術驗收並套用於遊戲，僅供開發檢查。","All 17 assets have owner-approved artwork and live game uses. For developer inspection only."],
+  ["寶箱美術","Chest Artwork"],
+  ["稀有度徽記","Rarity Badges"],
+  ["戰鬥 HUD","Combat HUD"],
+  ["成就徽章","Achievement Badges"]
 ] as [string, string][] : [])
 , ["新成就：","New Achievement:"]
 , ["新造型：","New Cosmetic:"]
