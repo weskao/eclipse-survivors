@@ -16,6 +16,12 @@ import { HERO_DEFINITIONS } from '../../../game/content/heroes'
 const props = defineProps<{ active: boolean; ending: string; summary: string; result?: RunStats | null; rewards?: RunRewards | null; still?: boolean }>()
 const emit = defineEmits<{ again: []; home: [] }>()
 const victory = computed(() => props.result?.victory === true)
+// Keep the existing translated title (including any non-result fallback) and animate only its original glyph.
+const heading = computed(() => {
+  const localized = t(props.ending)
+  const match = /^(🏆|💀)\s*/u.exec(localized)
+  return { icon: match?.[1] ?? '', text: match ? localized.slice(match[0].length) : localized }
+})
 const heroName = computed(() => !props.result ? '' : t(props.result.specializationId
   ? HERO_DEFINITIONS[props.result.specializationId].label : JOB[props.result.hero].label))
 const achievementNames = new Map([...LEGACY_ACHIEVEMENTS, ...META_ACHIEVEMENTS].map(item => [item.id, item.title]))
@@ -79,7 +85,8 @@ const stats = computed(() => props.result ? [
 ] : [])
 </script>
 <template>
-  <Es2Dialog :active="active" :title="t(ending)" :subtitle="subtitle" wide variant="result" :dismissible="false" :tone="victory ? 'victory' : 'defeat'">
+  <Es2Dialog :active="active" :title="heading.text" :subtitle="subtitle" wide variant="result" :dismissible="false" :tone="victory ? 'victory' : 'defeat'">
+    <template v-if="heading.icon" #title-leading><span class="es2-result-outcome-icon" data-result-outcome-icon :data-result-icon-revealing="revealing ? 'true' : undefined" aria-hidden="true">{{ heading.icon }}</span></template>
     <template #header-actions><button type="button" class="es2-close es2-result-skip" :disabled="!revealing" :style="{ visibility: revealing ? 'visible' : 'hidden' }" :aria-label="t('跳過結算動畫')" :title="t('跳過結算動畫')" @click="finishReveal">»</button></template>
     <div class="es2-result" :class="{ 'es2-result--victory': victory }" :data-result-revealing="revealing ? 'true' : undefined" @click="finishReveal">
       <div v-if="active && victory" class="es2-victory-celebration" data-es2-victory-celebration aria-hidden="true">

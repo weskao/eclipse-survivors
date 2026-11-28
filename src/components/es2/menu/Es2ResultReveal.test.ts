@@ -22,9 +22,32 @@ async function advance(time: number) {
 const root = () => document.body.querySelector<HTMLElement>('.es2-result')!
 const value = (id: string) => root().querySelector<HTMLElement>('[data-result-stat="' + id + '"] b')!
 const setup = (victory: boolean, still = false) => mount(Es2Result, { attachTo: document.body,
-  props:{active:true,ending:'',summary:'',result:{...run,victory},rewards:{embers:120,newAchievements:[],newCosmetics:[]},still} })
+  props:{active:true,ending:victory?'🏆 遠征勝利！':'💀 冒險結束',summary:'',result:{...run,victory},rewards:{embers:120,newAchievements:[],newCosmetics:[]},still} })
 afterEach(() => { frames.clear(); vi.unstubAllGlobals(); setLocale('zh-TW'); document.body.innerHTML = '' })
+const outcomeIcon = () => document.body.querySelector<HTMLElement>('[data-result-outcome-icon]')!
 describe('result reveal and navigation', () => {
+  it.each([true,false])('animates the original outcome glyph once and shares skip/still state (victory=%s)', async victory => {
+    clock(); const w=setup(victory)
+    try {
+      const glyph=outcomeIcon()
+      expect(glyph.textContent).toBe(victory?'🏆':'💀')
+      expect(glyph.closest('h2')?.textContent).toContain(victory?'Expedition Victory!':'Expedition Ended')
+      expect(glyph.getAttribute('aria-hidden')).toBe('true')
+      expect(glyph.getAttribute('data-result-icon-revealing')).toBe('true')
+      root().click(); await nextTick()
+      expect(outcomeIcon()).toBe(glyph)
+      expect(glyph.hasAttribute('data-result-icon-revealing')).toBe(false)
+      await w.setProps({active:false}); await w.setProps({active:true})
+      expect(outcomeIcon().hasAttribute('data-result-icon-revealing')).toBe(false)
+      await w.setProps({result:{...run,id:'still-run',victory},still:true})
+      expect(outcomeIcon().hasAttribute('data-result-icon-revealing')).toBe(false)
+      await w.setProps({result:{...run,id:'next-run',victory},still:false})
+      expect(outcomeIcon().getAttribute('data-result-icon-revealing')).toBe('true')
+      await advance(100); await advance(2000)
+      expect(outcomeIcon().hasAttribute('data-result-icon-revealing')).toBe(false)
+    } finally {w.unmount()}
+  })
+
   it.each([true,false])('settles all values immediately on click (victory=%s)', async victory => {
     clock(); const w=setup(victory)
     try {

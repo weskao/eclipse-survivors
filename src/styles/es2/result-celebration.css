@@ -92,3 +92,17 @@
 }
 [data-es2-reduce-motion="true"] .es2-result *,[data-es2-reduce-flashing="true"] .es2-result *{animation:none!important}
 @media(prefers-reduced-motion:reduce){.es2-result *{animation:none!important}}
+
+/* The result glyph occupies its original inline footprint; transforms paint
+   above the report without changing its geometry. The dialog owns clipping. */
+.es2-dialog-result .es2-dialog-title-with-leading{display:block}
+.es2-dialog-result .es2-result-outcome-icon{display:inline-block;position:relative;z-index:5;margin-inline-end:.25em;line-height:inherit;vertical-align:baseline;transform-origin:top left;pointer-events:none}
+.es2-dialog-result .es2-result-outcome-icon[data-result-icon-revealing]{animation:es2-result-outcome-settle 1.15s cubic-bezier(.18,.76,.25,1) both}
+@keyframes es2-result-outcome-settle{
+  0%{transform:scale(var(--result-icon-start-scale,4))}
+  28%{transform:scale(calc(var(--result-icon-start-scale,4) * .85))}
+  100%{transform:scale(1)}
+}
+@media(max-width:360px),(max-height:360px){.es2-dialog-result .es2-result-outcome-icon{--result-icon-start-scale:2.8}}
+[data-es2-reduce-motion="true"] .es2-result-outcome-icon,[data-es2-reduce-flashing="true"] .es2-result-outcome-icon{animation:none!important}
+@media(prefers-reduced-motion:reduce){.es2-result-outcome-icon{animation:none!important}}
