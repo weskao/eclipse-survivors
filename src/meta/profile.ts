@@ -122,6 +122,7 @@ export function createProfileStore(storage: Store | null = defaultStorage()): Pr
       }
       for (const skill of stats.abilities) if (validAbility(skill) && !profile.discoveredAbilities.includes(skill)) profile.discoveredAbilities.push(skill)
       const best = profile.best[stats.mode]
+      const recordKills = !!best && best.kills > 0 && stats.kills > best.kills
       if (!best || stats.kills > best.kills || (stats.kills === best.kills && stats.seconds > best.seconds))
         profile.best[stats.mode] = { seconds: stats.seconds, kills: stats.kills, level: stats.level, victory: stats.victory }
       const awarded = newlyEarned(profile, stats)
@@ -140,7 +141,7 @@ export function createProfileStore(storage: Store | null = defaultStorage()): Pr
         + awarded.reduce((sum, achievement) => sum + (BALANCE.meta.achievementEmbers[achievement.id as keyof typeof BALANCE.meta.achievementEmbers] ?? 0), 0)
       profile.embers += earned
       persist()
-      return { embers: earned, newAchievements: awarded.map(a => a.id), newCosmetics }
+      return { embers: earned, newAchievements: awarded.map(a => a.id), newCosmetics, ...(recordKills ? { recordStats: ['kills' as const] } : {}) }
     },
     buyUpgrade(id) {
       const tier = profile.upgrades[id]

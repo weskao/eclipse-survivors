@@ -544,10 +544,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     let saveWarning = ''
     if (metaStore) {
       const before = metaStore.get()
+      const modeId = isObjectiveModeId(stats.mode) ? 'modes:' + stats.mode : stats.mode
+      const previous = before.state?.modeRecords[modeId]
       const settled = runReceiptId && before.status === 'ready'
         ? metaStore.settle({
           stats,
-          modeId: isObjectiveModeId(stats.mode) ? 'modes:' + stats.mode : stats.mode,
+          modeId,
           heroId: stats.specializationId ? 'heroes:' + stats.specializationId : stats.hero,
           relicIds: inventorySnapshot(s).items.map(item => item.id),
           hallEmberBonus: s.hall?.ember,
@@ -560,6 +562,13 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         newCosmetics: settled?.ok && settled.state
           ? settled.state.cosmetics.filter(id => !previousCosmetics.has(id) &&
             (id === 'knight-gilded' || id === 'ranger-moonlit' || id === 'wizard-astral')) as CosmeticId[] : [],
+      }
+      // Compare the pre-settlement mode record, never the just-written best or another mode.
+      if (settled?.ok && previous && previous.runs > 0) {
+        const records: NonNullable<typeof ui.rewards.recordStats> = []
+        if (previous.bestKills > 0 && stats.kills > previous.bestKills) records.push('kills')
+        if (previous.bestSeconds > 0 && stats.seconds > previous.bestSeconds) records.push('time')
+        if (records.length) ui.rewards.recordStats = records
       }
       if (!settled?.ok) saveWarning = ' · ⚠ 儲存未確認，未發放永久獎勵'
     } else {

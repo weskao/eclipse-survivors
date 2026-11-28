@@ -26,6 +26,46 @@ const setup = (victory: boolean, still = false) => mount(Es2Result, { attachTo: 
 afterEach(() => { frames.clear(); vi.unstubAllGlobals(); setLocale('zh-TW'); document.body.innerHTML = '' })
 const outcomeIcon = () => document.body.querySelector<HTMLElement>('[data-result-outcome-icon]')!
 describe('result reveal and navigation', () => {
+  it.each([true,false])('uses one impact presentation for records, milestones and confirmed unlock rewards (victory=%s)', async victory => {
+    clock()
+    const w=mount(Es2Result,{attachTo:document.body,props:{active:true,ending:'',summary:'',
+      result:{...run,victory,bestKillStreak:50,bestMultiKill:10},
+      rewards:{embers:120,newAchievements:['first-victory'],newCosmetics:[],recordStats:['kills','time']}}})
+    try {
+      const special=()=>[...root().querySelectorAll<HTMLElement>('[data-result-highlight]')]
+      const impacts=()=>[...root().querySelectorAll<HTMLElement>('[data-result-impact]')]
+      expect(special()).toHaveLength(5)
+      expect(value('damage').hasAttribute('data-result-highlight')).toBe(false)
+      expect(impacts()).toHaveLength(0)
+      await advance(100); await advance(100+1800*.69)
+      expect(impacts().length).toBeGreaterThan(0)
+      for(const el of impacts())expect(el.textContent).toBe(el.getAttribute('data-result-target'))
+      expect(value('kills').textContent).toBe('960')
+      await advance(100+1800*.80)
+      expect(impacts()).toHaveLength(5)
+      expect(root().querySelector('[data-result-reward]')?.textContent).toBe('120')
+      root().click();await nextTick()
+      expect(impacts()).toHaveLength(0)
+      expect(special()).toHaveLength(5)
+      await w.setProps({active:false});await w.setProps({active:true})
+      expect(impacts()).toHaveLength(0)
+      await w.setProps({result:{...run,id:'still-impact',victory,bestKillStreak:50},still:true})
+      expect(impacts()).toHaveLength(0)
+      expect(frames.size).toBe(0)
+    }finally{w.unmount()}
+  })
+  it('does not present ordinary values, zero rewards or low combos as exceptional',async()=>{
+    clock()
+    const w=mount(Es2Result,{attachTo:document.body,props:{active:true,ending:'',summary:'',
+      result:{...run,bestKillStreak:9,bestMultiKill:2},
+      rewards:{embers:0,newAchievements:['first-victory'],newCosmetics:[]}}})
+    try{
+      await advance(100);await advance(1500)
+      expect(root().querySelectorAll('[data-result-highlight]')).toHaveLength(0)
+      expect(root().querySelectorAll('[data-result-impact]')).toHaveLength(0)
+    }finally{w.unmount()}
+  })
+
   it.each([true,false])('animates the original outcome glyph once and shares skip/still state (victory=%s)', async victory => {
     clock(); const w=setup(victory)
     try {
