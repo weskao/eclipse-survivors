@@ -368,6 +368,31 @@ describe('ES4 build-time master switch', () => {
       wrapper.unmount()
     } finally { vi.unstubAllEnvs() }
   })
+  it('shows two research routes without a preview badge in either locale', async () => {
+    const language = getLocale()
+    vi.stubEnv('VITE_ES4_HALL','1')
+    try {
+      for (const [locale, core, ascendancy] of [
+        ['zh-TW', '核心研究', '暮蝕昇華'],
+        ['en', 'Core research', 'Eclipse Ascendancy'],
+      ] as const) {
+        setLocale(locale)
+        const wrapper = mount(ProgressionPanel, { props: { state: createMetaState(), hero: 'knight', status: 'ready' } })
+        try {
+          const routes = wrapper.get('.hall-research-nav').findAll('button')
+          expect(routes).toHaveLength(2)
+          expect(routes.map(route => route.text())).toEqual([core, ascendancy])
+          expect(routes.map(route => route.attributes('aria-pressed'))).toEqual(['true', 'false'])
+          await routes[1].trigger('click')
+          expect(routes.map(route => route.attributes('aria-pressed'))).toEqual(['false', 'true'])
+          expect(wrapper.find('[data-es4-tree]').exists()).toBe(true)
+          await routes[0].trigger('click')
+          expect(routes.map(route => route.attributes('aria-pressed'))).toEqual(['true', 'false'])
+          expect(wrapper.find('[data-es4-tree]').exists()).toBe(false)
+        } finally { wrapper.unmount() }
+      }
+    } finally { setLocale(language); vi.unstubAllEnvs() }
+  })
   it('exposes the new tree when enabled while retaining core research', async () => {
     vi.stubEnv('VITE_ES4_HALL','1')
     try {

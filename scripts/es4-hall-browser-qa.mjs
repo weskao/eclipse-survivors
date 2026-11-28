@@ -37,6 +37,16 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
             if(await archive.getAttribute('data-es2-archive-page')==='progression')break
           }
         }
+        const routes=page.locator('.hall-research-nav button')
+        assert.equal(await routes.count(),2)
+        for(let i=0;i<2;i++) await assertHit(routes.nth(i),name+'/'+device+'/research route '+i)
+        const routeLayout=await routes.evaluateAll(buttons=>buttons.map(button=>{
+          const r=button.getBoundingClientRect(), style=getComputedStyle(button)
+          return {left:r.left,right:r.right,top:r.top,height:r.height,width:r.width,border:style.borderTopStyle,background:style.backgroundColor}
+        }))
+        assert.ok(routeLayout[0].right<=routeLayout[1].left+1 && Math.abs(routeLayout[0].top-routeLayout[1].top)<=1 && Math.abs(routeLayout[0].width-routeLayout[1].width)<=1,name+'/'+device+'/research route layout '+JSON.stringify(routeLayout))
+        assert.ok(routeLayout.every(route=>route.border==='solid' && route.background!=='rgba(0, 0, 0, 0)'),name+'/'+device+'/research route affordance '+JSON.stringify(routeLayout))
+        await page.screenshot({path:dir+'/'+name+'-'+device+'-research-routes.png'})
         await page.locator('[data-es4-entry]').click()
         const hall=page.locator('.es4-constellation')
         const node=hall.locator('[data-hall-inspect="offense-edge"]')
