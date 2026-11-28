@@ -167,11 +167,12 @@ const masteryProgress = computed(() => {
 .hall-category-tabs button[aria-selected="true"]{color:#ffe4ae;border-color:#d6b575;background:linear-gradient(145deg,#594731,#29303a);box-shadow:inset 0 -2px #e5bd79}
 .hall-category-tabs button:focus-visible{outline:2px solid #ffe0a0;outline-offset:1px}
 .hall-category-tabs button>span:first-child{color:#e3c28d;font-size:1rem;flex:none}
-.hall-research-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:4px;margin:0 0 10px;border:1px solid #a5885277;border-radius:8px;background:#111c28}
-.hall-research-nav button{display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;padding:6px 8px;border:1px solid #708093;border-radius:5px;background:#233343;color:#e0e7ed;font:700 .9rem/1.3 var(--es2-font-numeric), system-ui;overflow-wrap:anywhere;text-align:center;cursor:pointer}
-.hall-research-nav button[aria-pressed=true]{color:#ffe4ae;border-color:#d6b575;background:linear-gradient(145deg,#594731,#29303a);background-color:#29303a;box-shadow:inset 0 -3px #e5bd79}
-.hall-research-nav button:focus-visible{outline:2px solid #ffde9d;outline-offset:1px}
-@media(hover:hover) and (pointer:fine){.hall-research-nav button[aria-pressed=false]:hover{color:#fff0cf;border-color:#d6b575;background:#39404a}}
+.hall-research-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;width:100%;max-width:34rem;box-sizing:border-box;margin:0 auto 10px;border:1px solid #76678180;border-radius:9px;background:#100f1b}
+.hall-research-nav button{--route-accent:#d9b576;--route-surface:#382b22;display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;padding:6px 8px;border:1px solid #655b72;border-radius:5px;background:#201d2c;color:#c8c3d3;font:700 max(11px,.88rem)/1.3 var(--es2-font-numeric), system-ui;overflow-wrap:anywhere;text-align:center;cursor:pointer}
+.hall-research-nav button[data-es4-entry]{--route-accent:#c7a9f2;--route-surface:#39284f}
+.hall-research-nav button[aria-pressed=true]{color:var(--route-accent);border-color:var(--route-accent);background:var(--route-surface);box-shadow:inset 0 -3px var(--route-accent)}
+.hall-research-nav button:focus-visible{outline:2px solid var(--route-accent);outline-offset:1px}
+@media(hover:hover) and (pointer:fine){.hall-research-nav button[aria-pressed=false]:hover{color:var(--route-accent);border-color:var(--route-accent);background:#30293b}}
 @media(orientation:landscape) and (max-height:520px){.hall-research-nav{padding:2px;gap:3px;margin-bottom:6px}}
 /* One row on every width: phones stack the icon over a wrapping label instead of a 2x2 grid. */
 @media(max-width:560px){.hall-category-tabs{gap:3px;padding:3px;margin-bottom:8px}.hall-category-tabs button{flex-direction:column;gap:1px;padding:3px 2px;font-size:max(11px,.72rem);line-height:1.2;text-align:center}.hall-category-tabs button>span:first-child{font-size:.85rem}}
