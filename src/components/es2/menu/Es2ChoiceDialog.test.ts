@@ -345,7 +345,7 @@ it.each(['rare', 'epic', 'legendary'] as const)('keeps %s reward rarity on the o
   expect(wrapper.emitted('choose')).toEqual([['reward']])
 })
 
-it.each([false, true])('keeps the same isolated treasure and evolution footer (still=%s) across dialog changes and locales', async still => {
+it.each([false, true])('keeps the shared hint and checkbox in treasure and evolution footers (still=%s) across dialog changes and locales', async still => {
   const storage = { getItem: () => null, setItem: () => {} }
   const footer = () => dialog().querySelector<HTMLElement>('.es2-dialog-actions > .es2-hint')!
   const skip = () => footer().querySelector<HTMLButtonElement>('[data-es3-skip-reveal]')!
@@ -356,31 +356,34 @@ it.each([false, true])('keeps the same isolated treasure and evolution footer (s
     expect(footer().textContent).toContain('點選卡牌或按 1–9 選擇')
     expect(skip()).toBeNull()
     await wrapper.setProps({ kind: 'treasure', tier: 'rare' })
-    expect(footer().querySelector('.es2-hint-text')).toBeNull()
-    expect(footer().children).toHaveLength(1)
+    expect(footer().querySelector('.es2-hint-text')?.textContent).toBe('點選卡牌或按 1–9 選擇')
+    expect(footer().children).toHaveLength(2)
     expect(skip().getAttribute('aria-checked')).toBe('true')
-    expect(footer().textContent?.trim()).toBe('跳過揭曉動畫')
+    expect(skip().textContent?.trim()).toBe('跳過揭曉動畫')
     expect(dialog().querySelector('[data-es3-reveal]')).toBeNull()
     setLocale('en', storage)
     await nextTick()
-    expect(footer().textContent?.trim()).toBe('Skip Reveal')
+    expect(footer().querySelector('.es2-hint-text')?.textContent).toBe('Click a card or press 1–9 to select')
+    expect(skip().textContent?.trim()).toBe('Skip Reveal')
     skip().click()
     await nextTick()
     expect(skip().getAttribute('aria-checked')).toBe('false')
     expect(wrapper.emitted('skipReveal')).toEqual([[false]])
     expect(dialog().querySelector('[data-es3-reveal]')).toBeNull()
     await wrapper.setProps({ items: [] })
-    expect(footer().textContent?.trim()).toBe('Skip Reveal')
+    expect(footer().querySelector('.es2-hint-text')?.textContent).toBe('No options available')
+    expect(skip().textContent?.trim()).toBe('Skip Reveal')
     expect(dialog().querySelector('.es2-dialog-header p')?.textContent).toBe('No options available')
     await wrapper.setProps({ items: choices, kind: 'treasure', skipReveal: true })
     const treasureFooter = footer().innerHTML
     await wrapper.setProps({ kind: 'evolution' })
     expect(footer().innerHTML).toBe(treasureFooter)
-    expect(footer().children).toHaveLength(1)
+    expect(footer().children).toHaveLength(2)
     expect(dialog().querySelector('.es2-dialog-body [data-es3-skip-reveal]')).toBeNull()
     expect(dialog().querySelector('[data-es3-reveal]')).toBeNull()
     await wrapper.setProps({ items: [] })
-    expect(footer().textContent?.trim()).toBe('Skip Reveal')
+    expect(footer().querySelector('.es2-hint-text')?.textContent).toBe('No options available')
+    expect(skip().textContent?.trim()).toBe('Skip Reveal')
     expect(dialog().querySelector('.es2-dialog-header p')?.textContent).toBe('No options available')
     await wrapper.setProps({ kind: 'level', items: choices })
     expect(footer().textContent?.trim()).toBe('Click a card or press 1–9 to select')
@@ -390,10 +393,10 @@ it.each([false, true])('keeps the same isolated treasure and evolution footer (s
   }
 })
 
-it('uses a checkbox-only evolution footer while preserving the ordinary upgrade hint', async () => {
+it('uses the same instruction for evolution and ordinary upgrade', async () => {
   const wrapper = mounted(Es2ChoiceDialog, { active: true, kind: 'evolution', items: choices })
   await nextTick()
-  expect(dialog().querySelector('.es2-hint-text')).toBeNull()
+  expect(dialog().querySelector('.es2-hint-text')).not.toBeNull()
   expect(dialog().querySelector('.es2-dialog-actions [data-es3-skip-reveal]')).not.toBeNull()
   await wrapper.setProps({ kind: 'level' })
   expect(dialog().querySelector('.es2-hint-text')).not.toBeNull()
