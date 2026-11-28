@@ -8,6 +8,9 @@ const sizes=[['portrait-320',320,640,true],['portrait-390',390,844,true],['lands
 const report=[]
 await mkdir(dir,{recursive:true})
 async function assertHit(button,label){
+  // Sticky archive navigation and the portrait inspector can cover an element
+  // that IntersectionObserver considers fully inside the viewport.
+  await button.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}))
   await button.scrollIntoViewIfNeeded()
   const info=await button.evaluate(el=>{
     const r=el.getBoundingClientRect()
@@ -78,6 +81,12 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
           await hall.locator('[data-es4-tree="'+kind+'"]').click()
           const first=hall.locator('.hall-inspect').first()
           await assertHit(first,name+'/'+device+'/'+kind)
+          if(touch && width<600 && height>width){
+            const body=hall.locator('.hall-detail-body')
+            const metrics=await body.evaluate(el=>({height:el.getBoundingClientRect().height,scroll:el.scrollHeight,client:el.clientHeight,overflow:getComputedStyle(el).overflowY}))
+            assert.ok(metrics.height<=Math.min(120,height*.2)+1 && metrics.overflow==='auto',name+'/'+device+'/'+kind+' inspector budget '+JSON.stringify(metrics))
+          }
+          await first.click({trial:true})
           for (const group of await hall.locator('[data-es4-discipline]').all()) {
             await group.click()
             for (const icon of await hall.locator('.hall-map .hall-inspect img').all()) {

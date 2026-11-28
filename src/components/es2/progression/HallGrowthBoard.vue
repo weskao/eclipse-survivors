@@ -393,6 +393,8 @@ watch(() => props.nodes, (nodes, previous) => {
 }
 @media(max-width:599px) and (orientation:portrait){
   .hall-detail{position:sticky;bottom:0;padding-bottom:max(8px,env(safe-area-inset-bottom));border-top:2px solid #e7c58b;border-radius:14px 14px 6px 6px;box-shadow:0 -10px 24px #050a10cc,inset 0 1px #f5d09b22}
+  /* Keep long locked prerequisites and expanded descriptions inside the dock instead of covering the graph. */
+  .hall-detail-body{max-height:min(120px,20dvh);overflow-y:auto;overscroll-behavior:contain}
 }
 
 .hall-node[data-talent-type='signature'] .hall-ring{border-radius:24% 50% 24% 50%}.hall-node[data-talent-type='resonance'] .hall-ring{border-radius:34%;outline:1px solid #c1a6ed;outline-offset:2px}.hall-upgrade-fx[data-ceremony='signature']{filter:hue-rotate(28deg)}.hall-upgrade-fx[data-ceremony='resonance']{filter:hue-rotate(215deg)}
