@@ -7,6 +7,7 @@ const wrappers: VueWrapper[] = []
 afterEach(() => {
   for (const wrapper of wrappers.splice(0)) wrapper.unmount()
   vi.unstubAllGlobals()
+  vi.useRealTimers()
 })
 
 function setup() {
@@ -21,7 +22,7 @@ function setup() {
         onFocusout: details.events.focusout,
       }, [
         h('button', { 'data-hero': 'wizard' }, 'Wizard'),
-        details.anchor.value ? h('aside', { id: details.tooltipId, role: 'tooltip' }, details.id.value ?? '') : null,
+        details.anchor.value ? h('aside', { id: details.tooltipId, role: 'tooltip', 'data-es2-hover-details':'',onPointerenter:details.hold,onPointerleave:details.leave }, details.id.value ?? '') : null,
       ])
     },
   }), { attachTo: document.body })
@@ -47,4 +48,23 @@ describe('anchored hero details during scroll', () => {
     expect(wrapper.find('[role="tooltip"]').exists()).toBe(false)
     expect(card.attributes('aria-describedby')).toBeUndefined()
   })
+})
+
+it('allows an intentional pointer transfer to the readable hover panel and keeps it open while scrolling',async()=>{
+  vi.useFakeTimers()
+  const w=setup()
+  const card=w.get('button')
+  await card.trigger('pointerover',{pointerType:'mouse'})
+  await card.trigger('pointerout')
+  vi.advanceTimersByTime(250)
+  const panel=w.get('[data-es2-hover-details]')
+  await panel.trigger('pointerenter')
+  vi.advanceTimersByTime(1000)
+  panel.element.dispatchEvent(new Event('scroll'))
+  await nextTick()
+  expect(panel.exists()).toBe(true)
+  await panel.trigger('pointerleave')
+  vi.advanceTimersByTime(400)
+  await nextTick()
+  expect(w.find('[data-es2-hover-details]').exists()).toBe(false)
 })

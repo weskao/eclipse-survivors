@@ -120,6 +120,8 @@ const english = new Map<string, string>([
   ["查看英雄詳情", "View hero details"],
   ["目前為光環造型 · 不影響戰鬥數值", "Aura cosmetics for now · no combat stat changes"],
   ["查看詳情：{name}", "View details: {name}"],
+  ["點擊資訊圖示查看完整內容","Select Info for full details"],
+  ["可捲動預覽 ·","Scroll to preview ·"],
   ["返回英雄選擇", "Back to heroes"],
   ["目前遠征", "Current expedition"],
   ["變更遠征", "Change expedition"],

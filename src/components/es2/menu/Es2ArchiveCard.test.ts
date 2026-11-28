@@ -16,6 +16,20 @@ describe('shared archive card presentation', () => {
     wrapper.unmount()
   })
 
+  it('opens the same full dossier on card click, Enter or Space, without double firing Info', async()=>{
+    const w=mount(Es2ArchiveCard,{props:{title:'Boss',detailId:'monster:boss'}})
+    try{
+      await w.get('article').trigger('click')
+      await w.get('article').trigger('keydown',{key:'Enter'})
+      await w.get('article').trigger('keydown',{key:' '})
+      await w.get('[data-es2-card-info]').trigger('click')
+      expect(w.emitted('open')).toEqual(Array.from({length:4},()=>['monster:boss']))
+      await w.setProps({detailId:undefined})
+      await w.get('article').trigger('click')
+      expect(w.emitted('open')).toHaveLength(4)
+    }finally{w.unmount()}
+  })
+
   it.each(['relics', 'skills', 'monsters', 'achievements'] as const)('centers every %s card, including locked placeholders', view => {
     const profile = emptyProfile()
     profile.discoveredMonsters = { slime: 1, 'shadow-assassin': 1 }
@@ -38,4 +52,24 @@ describe('shared archive card presentation', () => {
     }
     wrapper.unmount()
   })
+})
+
+it('pins a discovered boss dossier on explicit click until outside dismissal',async()=>{
+  const profile=emptyProfile()
+  profile.discoveredMonsters={'eclipse-seraph':1}
+  const w=mount(Es2Archive,{attachTo:document.body,props:{view:'monsters',hero:'knight',profile}})
+  try{
+    const card=w.get('[data-es2-context-card="monster:eclipse-seraph"]')
+    await card.trigger('click')
+    const dialog=document.body.querySelector<HTMLElement>('.es2-dialog[role="dialog"]')!
+    expect(dialog).not.toBeNull()
+    expect(dialog.getAttribute('aria-modal')).toBe('true')
+    expect(dialog.querySelector('.es2-dialog-body')?.getAttribute('tabindex')).toBe('0')
+    expect(dialog.querySelectorAll('[data-monster-skill]').length).toBeGreaterThan(3)
+    await card.trigger('pointerout')
+    expect(document.body.contains(dialog)).toBe(true)
+    dialog.closest('.es2-backdrop')?.dispatchEvent(new Event('pointerdown',{bubbles:true}))
+    await w.vm.$nextTick()
+    expect(document.body.contains(dialog)).toBe(false)
+  }finally{w.unmount()}
 })

@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { ref, watchPostEffect } from 'vue'
+import { t } from '../../../i18n'
 import Es2Dialog from './Es2Dialog.vue'
 import type { RunModeId } from '../../../meta/types'
 
 const props = defineProps<{ active: boolean; title: string; subtitle?: string; anchor: HTMLElement | null; tooltipId: string; modeTheme?: RunModeId }>()
 const emit = defineEmits<{ cancel: []; hold: []; leave: [] }>()
 const panel = ref<HTMLElement | null>(null)
+const interactive=ref(false)
 const position = ref({ left: '0px', top: '0px', visibility: 'hidden' as const } as { left: string; top: string; visibility: 'hidden' | 'visible' })
 watchPostEffect(onCleanup => {
   const el = panel.value
@@ -45,34 +47,41 @@ watchPostEffect(onCleanup => {
     const boundary = outside ? boardRect : a
     const x = vertical ? a.left + (a.width - p.width) / 2 : side === 'right' ? boundary.right + gap : boundary.left - gap - p.width
     const y = vertical ? (useBelow ? a.bottom + gap : a.top - p.height - gap) : a.top
-    position.value = { left: clamp(x, vw - p.width - edge) + 'px', top: clamp(y, vh - p.height - edge) + 'px', visibility: 'visible' }
+    const px=clamp(x,vw-p.width-edge),py=clamp(y,vh-p.height-edge)
+    // Only enable pointer input if the entire panel is outside the card board.
+    // The compact fallback must never steal another card's hit target.
+    interactive.value=!!board && (px+p.width<=boardRect.left || px>=boardRect.right)
+    position.value = { left: px + 'px', top: py + 'px', visibility: 'visible' }
   }
   place()
   const onScroll = (event: Event) => {
     if (!(event.target instanceof Node && el.contains(event.target))) place()
   }
   window.addEventListener('scroll', onScroll, true)
+  window.addEventListener('resize',place)
   const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place)
   observer?.observe(el)
   onCleanup(() => {
     observer?.disconnect()
     window.removeEventListener('scroll', onScroll, true)
+    window.removeEventListener('resize',place)
   })
 })
 </script>
 
 <template>
   <Teleport v-if="active && anchor" to="body">
-    <aside :id="tooltipId" ref="panel" class="es2-hover-details" data-es2-hover-details :data-es2-mode-theme="modeTheme" role="tooltip"
+    <aside :id="tooltipId" ref="panel" class="es2-hover-details" data-es2-hover-details :data-es2-interactive="interactive ? 'true' : undefined" :data-es2-mode-theme="modeTheme" role="tooltip"
       :style="position" @pointerenter="emit('hold')" @pointerleave="emit('leave')">
       <header class="es2-hover-details__header">
         <slot name="leading"><span class="es2-hover-details__seal" aria-hidden="true">✧</span></slot>
         <div><h2>{{ title }}</h2><p v-if="subtitle">{{ subtitle }}</p></div>
       </header>
       <div class="es2-hover-details__body"><slot /></div>
+      <footer class="es2-hover-details__hint"><span v-if="interactive">{{ t('可捲動預覽 ·') }} </span>{{ t('點擊資訊圖示查看完整內容') }}</footer>
     </aside>
   </Teleport>
-  <Es2Dialog v-else :active="active" :title="title" :subtitle="subtitle" :mode-theme="modeTheme" @cancel="emit('cancel')">
+  <Es2Dialog v-else body-focusable :active="active" :title="title" :subtitle="subtitle" :mode-theme="modeTheme" @cancel="emit('cancel')">
     <template v-if="$slots.leading" #title-leading><slot name="leading" /></template>
     <slot />
   </Es2Dialog>

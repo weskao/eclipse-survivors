@@ -759,15 +759,20 @@
 /* One visual language for hero dossiers and expedition briefings. The panel is
    teleported above the lobby but below real modals, never clipped by a card. */
 .es2-hover-details{
-  pointer-events:none; /* Preview only; explicit Info opens the scrollable dialog. */
+  pointer-events:none; /* Compact preview must not block neighboring cards. */
   position:fixed;z-index:300;width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - 24px);
-  overflow:auto;overscroll-behavior:contain;padding:15px 16px 16px;
+  display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:contain;padding:15px 16px 12px;
   color:#f7e9d1;font-family:var(--es2-font-numeric), Georgia,'Noto Serif TC','PingFang TC',serif;
   border:1px solid #a98a55;border-radius:5px 19px 5px 19px;
   background:radial-gradient(ellipse at 0 0,#51432e66,transparent 50%),linear-gradient(155deg,#1b2938,#0b1420 80%);
   box-shadow:0 15px 36px #000a,inset 0 0 0 3px #bca27816;
 }
-.es2-hover-details__header{display:flex;gap:11px;align-items:center;padding-bottom:10px;margin-bottom:11px;border-bottom:1px solid #a78d5955}
+.es2-hover-details[data-es2-interactive="true"]{pointer-events:auto}
+.es2-hover-details__body{flex:1 1 auto;min-height:0;min-width:0;overflow:hidden;overflow-wrap:anywhere}
+.es2-hover-details[data-es2-interactive="true"] .es2-hover-details__body{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+.es2-hover-details__hint{flex:none;margin-top:8px;padding-top:7px;border-top:1px solid #a78d5955;color:#e5c890;font:600 .72rem/1.35 var(--es2-font-numeric),system-ui,sans-serif;overflow-wrap:anywhere}
+.es2-dialog-body[tabindex="0"]:focus-visible{outline:1px solid #d4b57a;outline-offset:-1px}
+.es2-hover-details__header{flex:none;display:flex;gap:11px;align-items:center;padding-bottom:10px;margin-bottom:11px;border-bottom:1px solid #a78d5955}
 .es2-hover-details__header>div{min-width:0}
 /* Mode-specific color stays consistent in both teleported surfaces.
    Labels communicate meaning independently of hue. */
@@ -879,7 +884,7 @@
 /* Contextual card information uses the shared hero/mode surface and never
    makes an undiscovered compendium entry reveal its hidden content. */
 .es2-context-board{min-width:0}
-.es2-context-card{position:relative;min-width:0}
+.es2-context-card{position:relative;min-width:0;cursor:pointer}
 .es2-context-card:focus-visible{outline:2px solid #f1d29b;outline-offset:2px}
 .es2-menu .es2-card-info-trigger{
   position:absolute;z-index:2;top:0;right:0;width:44px;height:44px;min-height:44px;

@@ -5,7 +5,7 @@ import { upgradeKeyIndex } from '../../../game/input'
 import { nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 const props = withDefaults(defineProps<{
   active: boolean; title: string; subtitle?: string; dismissible?: boolean; modeTheme?: RunModeId
-  wide?: boolean; variant?: 'default' | 'choice' | 'settings' | 'result'; tone?: 'neutral' | 'legendary' | 'victory' | 'defeat'
+  wide?: boolean; bodyFocusable?: boolean; variant?: 'default' | 'choice' | 'settings' | 'result'; tone?: 'neutral' | 'legendary' | 'victory' | 'defeat'
 }>(), { dismissible: true, wide: false, variant: 'default', tone: 'neutral' })
 const emit = defineEmits<{ cancel: []; shortcut: [event: KeyboardEvent] }>()
 const headingId = useId()
@@ -92,7 +92,7 @@ onBeforeUnmount(() => {
           <div><span class="es2-eyebrow">✦ ECLIPSE SURVIVORS ✦</span><h2 :id="headingId" :class="{ 'es2-dialog-title-with-leading': $slots['title-leading'] }"><slot name="title-leading" /><span v-if="$slots['title-leading']">{{ title }}</span><template v-else>{{ title }}</template></h2><p v-if="subtitle">{{ subtitle }}</p></div>
           <div class="es2-dialog-header-actions"><slot name="header-actions" /><button v-if="dismissible" type="button" class="es2-close" :aria-label="t('關閉對話視窗')" @click="emit('cancel')">×</button></div>
         </header>
-        <div class="es2-dialog-body"><slot /></div>
+        <div class="es2-dialog-body" :tabindex="bodyFocusable ? 0 : undefined" :role="bodyFocusable ? 'region' : undefined" :aria-label="bodyFocusable ? title : undefined"><slot /></div>
         <footer v-if="$slots.actions" class="es2-dialog-actions"><slot name="actions" /></footer>
       </section>
     </div>

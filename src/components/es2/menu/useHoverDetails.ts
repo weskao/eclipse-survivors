@@ -27,7 +27,7 @@ export function useHoverDetails<T extends string>(selector: string, resolveId: (
   function leave(): void {
     if (!anchor.value) return
     hold()
-    timer = setTimeout(clear, 220)
+    timer = setTimeout(clear, 340)
   }
   function target(event: Event): HTMLElement | null {
     return event.target instanceof Element ? event.target.closest<HTMLElement>(selector) : null
