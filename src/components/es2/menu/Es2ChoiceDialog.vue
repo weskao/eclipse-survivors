@@ -70,7 +70,7 @@ watch(() => [props.active, uniqueItems.value.map(item => item.id).join('|'), pro
       <Es2ChoiceCards :kind="kind" :items="uniqueItems" :disabled="selecting" :label="t(captions[kind])" @choose="tap" />
     </div>
     <template #actions>
-      <p class="es2-hint"><span v-if="kind === 'level'" class="es2-hint-text">{{ t(uniqueItems.length ? '點選卡牌或按 1–9 選擇' : '目前沒有可用的選項') }}</span><button
+      <p class="es2-hint"><span class="es2-hint-text">{{ t(uniqueItems.length ? '點選卡牌或按 1–9 選擇' : '目前沒有可用的選項') }}</span><button
         v-if="kind !== 'level' || revealKind" type="button" role="checkbox" class="es3-skip-reveal" data-es3-skip-reveal :aria-checked="skipChecked"
         @click="toggleSkip"><span class="es3-skip-reveal__box" aria-hidden="true"></span>{{ t('跳過揭曉動畫') }}</button></p>
     </template>

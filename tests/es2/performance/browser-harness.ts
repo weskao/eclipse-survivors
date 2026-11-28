@@ -329,6 +329,16 @@ async function verifyTreasureReveals(): Promise<string[]> {
     try {
       app.mount(host)
       await nextTick()
+      const footer = document.querySelector<HTMLElement>('.es2-dialog-choice > .es2-dialog-actions')!
+      const hint = footer?.querySelector<HTMLElement>('.es2-hint-text')
+      const checkbox = footer?.querySelector<HTMLElement>('[data-es3-skip-reveal]')
+      if (!hint?.textContent?.trim() || !checkbox) throw new Error('Shared reward footer is missing its hint or checkbox')
+      const hintRect = hint.getBoundingClientRect(), checkRect = checkbox.getBoundingClientRect()
+      const bodyRect = document.querySelector<HTMLElement>('.es2-dialog-choice > .es2-dialog-body')!.getBoundingClientRect()
+      if (!hintRect.width || !hintRect.height || checkRect.height < 43 ||
+          (hintRect.right > checkRect.left + 1 && hintRect.bottom > checkRect.top + 1) ||
+          Math.min(hintRect.top, checkRect.top) < bodyRect.bottom - 1)
+        throw new Error('Reward footer clipped or overlapping its cards or controls')
       const seal = document.querySelector<HTMLImageElement>('[data-es3-chest-reveal]')
       if (reduced) {
         if (seal || document.querySelector('[data-es3-reveal]')) throw new Error('Reduced Motion displayed a reveal')
