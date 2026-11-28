@@ -15,6 +15,9 @@ const emit = defineEmits<{
 }>()
 const confirmReset = ref(false)
 const catalogue = computed(() => encyclopedia(props.profile))
+const achievements = computed(() => ACHIEVEMENTS.map(entry => ({
+  ...entry, unlocked: props.profile.achievements.includes(entry.id),
+})))
 const upgradeDetails = [
   { id: 'power' as const, icon: '⚔', title: '破曉之刃', effect: '永久攻擊傷害 +4% / 階' },
   { id: 'vitality' as const, icon: '✚', title: '不滅之心', effect: '永久最大生命 +12 / 階' },
@@ -38,7 +41,7 @@ const cost = (id: PermanentUpgrade): number => 25 * (props.profile.upgrades[id] 
         <div><b>{{ profile.runs }}</b><small>{{ t("總遠征") }}</small></div>
         <div><b>{{ profile.wins }}</b><small>{{ t("勝利") }}</small></div>
         <div><b>{{ profile.embers }}</b><small>{{ t("✦ 暮光餘燼") }}</small></div>
-        <div><b>{{ profile.achievements.length }} / {{ ACHIEVEMENTS.length }}</b><small>{{ t("成就") }}</small></div>
+        <div><b>{{ achievements.filter(entry => entry.unlocked).length }} / {{ achievements.length }}</b><small>{{ t("成就") }}</small></div>
       </div>
 
       <h3>{{ t("永久強化") }} <span>{{ t("於下一次遠征生效") }}</span></h3>
@@ -70,8 +73,8 @@ const cost = (id: PermanentUpgrade): number => 25 * (props.profile.upgrades[id] 
 
       <h3>{{ t("冒險成就") }}</h3>
       <div class="achievement-grid">
-        <div v-for="achievement in ACHIEVEMENTS" :key="achievement.id" class="achievement"
-          :class="{ locked: !profile.achievements.includes(achievement.id) }">
+        <div v-for="achievement in achievements" :key="achievement.id" class="achievement"
+          :class="{ locked: !achievement.unlocked }">
           <span aria-hidden="true">{{ achievement.icon }}</span>
           <strong>{{ t(achievement.title) }}</strong><small>{{ t(achievement.hint) }}</small>
         </div>

@@ -502,3 +502,16 @@ it('tallies confirmed mastery XP only within the same visible hero, not when cha
     expect(frames.size).toBe(0)
   }finally{w.unmount();vi.unstubAllGlobals()}
 })
+
+
+it('counts only displayed permanent achievements, ignoring retired and repeated IDs',async()=>{
+  const state=createMetaState()
+  state.achievements=['first-blood','veteran-explorer','unknown-id','first-blood']
+  const w=mount(ProgressionPanel,{props:{state,hero:'knight',status:'ready'}})
+  try{
+    await w.get('[data-hall-tab="achievements"]').trigger('click')
+    const entries=w.findAll('[data-achievement]')
+    expect(entries.filter(entry=>!entry.classes().includes('locked'))).toHaveLength(2)
+    expect(w.get('[data-hall-category="achievements"] h3').text()).toContain('2 / '+entries.length)
+  }finally{w.unmount()}
+})
