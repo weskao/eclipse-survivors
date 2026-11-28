@@ -28,7 +28,7 @@ const props = withDefaults(defineProps<{
   profile?: Profile; metaState?: MetaState | null; metaStatus?: 'ready' | 'blocked' | null
   upgrades?: readonly UpgradeDef[]
   ending?: string; summary?: string; runResult?: RunStats | null; rewards?: RunRewards | null
-  settingsOpen?: boolean; upgradeEffect?: 'soft' | 'still'; cameraShake?: boolean
+  settingsOpen?: boolean; upgradeEffect?: 'soft' | 'still'; cameraShake?: boolean; heroHpBar?: boolean; heroXpBar?: boolean
   audioUnlocked?: boolean; musicOn?: boolean; sfxOn?: boolean
   musicVolume?: number; sfxVolume?: number
   accessibilityPreferences?: AccessibilityPreferences
@@ -38,7 +38,7 @@ const props = withDefaults(defineProps<{
   loading?: { message?: string; hero?: JobId; progress?: number } | null
 }>(), {
   upgrades: () => [], ending: '', summary: '', settingsOpen: false,
-  upgradeEffect: 'soft', cameraShake: false, audioUnlocked: true,
+  upgradeEffect: 'soft', cameraShake: false, heroHpBar: true, heroXpBar: true, audioUnlocked: true,
   musicOn: true, sfxOn: true, musicVolume: 100, sfxVolume: 100,
 })
 const emit = defineEmits<{
@@ -47,7 +47,7 @@ const emit = defineEmits<{
   purchase: [upgrade: PermanentUpgrade]; cosmetic: [hero: JobId, skin: CosmeticId]
   research: [id: string]; equipment: [id: string]; bonus: [id: string]
   enableAudio: []; reset: []; again: []; home: []; settings: []; closeSettings: []
-  upgradeEffect: [effect: 'soft' | 'still']; cameraShake: [enabled: boolean]
+  upgradeEffect: [effect: 'soft' | 'still']; cameraShake: [enabled: boolean]; heroHpBar: [enabled: boolean]; heroXpBar: [enabled: boolean]
   musicVolume: [value: number]; sfxVolume: [value: number]
   toggleMusic: []; toggleSfx: []; dismissNotification: []
   accessibility: [next: AccessibilityPreferences]
@@ -131,10 +131,11 @@ function confirmReset(): void { resetOpen.value = false; emit('reset') }
       :title="t(notification?.title ?? '')" :message="t(notification?.message ?? '')"
       @confirm="emit('dismissNotification')" @cancel="emit('dismissNotification')" />
     <Es2Settings :active="settingsOpen && !loading" :upgrade-effect="upgradeEffect" :camera-shake="cameraShake"
+      :hero-hp-bar="heroHpBar" :hero-xp-bar="heroXpBar"
       :music-on="musicOn" :sfx-on="sfxOn" :music-volume="musicVolume" :sfx-volume="sfxVolume"
       :accessibility-preferences="accessibilityPreferences"
       @close="emit('closeSettings')" @upgrade-effect="emit('upgradeEffect', $event)"
-      @camera-shake="emit('cameraShake', $event)" @toggle-music="emit('toggleMusic')" @toggle-sfx="emit('toggleSfx')"
+      @camera-shake="emit('cameraShake', $event)" @hero-hp-bar="emit('heroHpBar', $event)" @hero-xp-bar="emit('heroXpBar', $event)" @toggle-music="emit('toggleMusic')" @toggle-sfx="emit('toggleSfx')"
       @music-volume="emit('musicVolume', $event)" @sfx-volume="emit('sfxVolume', $event)"
       @accessibility="emit('accessibility', $event)" />
     <Es2Loading :active="!!loading" :message="t(loading?.message)" :hero="loading?.hero" :progress="loading?.progress" />

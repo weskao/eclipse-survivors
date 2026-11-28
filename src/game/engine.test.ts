@@ -46,6 +46,8 @@ afterEach(() => {
   setRandom()
   localStorage.removeItem('eclipseUpgradeEffect')
   localStorage.removeItem('eclipseCameraShake')
+  localStorage.removeItem('eclipseHeroHpBar')
+  localStorage.removeItem('eclipseHeroXpBar')
 })
 
 const key = (code: string): void => { window.dispatchEvent(new KeyboardEvent('keydown', { code })) }
@@ -299,6 +301,19 @@ describe('engine commands fire the original cues', () => {
     expect(createEngine({ audio }).ui.cameraShake).toBe(true)
     engine.setCameraShake(false)
     expect(createEngine({ audio }).ui.cameraShake).toBe(false)
+  })
+
+  it('defaults both hero foot bars on and persists independent toggles', () => {
+    expect([engine.ui.heroHpBar, engine.ui.heroXpBar]).toEqual([true, true])
+    engine.setHeroHpBar(false)
+    expect(localStorage.getItem('eclipseHeroHpBar')).toBe('off')
+    const hpOff = createEngine({ audio })
+    expect([hpOff.ui.heroHpBar, hpOff.ui.heroXpBar]).toEqual([false, true])
+    engine.setHeroHpBar(true)
+    engine.setHeroXpBar(false)
+    expect(localStorage.getItem('eclipseHeroXpBar')).toBe('off')
+    const xpOff = createEngine({ audio })
+    expect([xpOff.ui.heroHpBar, xpOff.ui.heroXpBar]).toEqual([true, false])
   })
 
   it('freezes upgrade-scene ambient motion only in still mode', () => {

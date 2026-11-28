@@ -445,7 +445,7 @@ describe('ES3 authored legacy enemy dissolution in the live renderer', () => {
 })
 
 describe('hero foot health bar uses the live renderer cache', () => {
-  it('animates damage, clears the trail on healing, then hides after reaching full', () => {
+  it('animates damage, clears the trail on healing and keeps the full HP bar visible', () => {
     const s = busyState(); s.mode = 'play'; s.mobs = []; s.cameraKick = 0
     const hero = s.hero!; hero.dash = 0; hero.inv = 0; hero.dashCd = -1
     const assets = createRenderAssets(fakeArtwork(true), fakeCanvasFactory().make)
@@ -454,7 +454,7 @@ describe('hero foot health bar uses the live renderer cache', () => {
     ctx.fillRect = (_x, _y, width, height) => { fills.push({ color: String(ctx.fillStyle), width, height }) }
     const paint = () => { fills.length = 0; drawFrame(ctx, s, 1, assets) }
     paint()
-    expect(fills.some(f => f.color === '#d65854' && f.height === 6)).toBe(false)
+    expect(fills.some(f => f.color === '#d65854' && f.height === 6)).toBe(true)
     hero.hp = hero.max * .5; s.worldClock += .04; paint()
     const fill = fills.find(f => f.color === '#d65854' && f.height === 6)!
     expect(fill.width).toBeGreaterThan(28)
@@ -464,7 +464,14 @@ describe('hero foot health bar uses the live renderer cache', () => {
     expect(fills.some(f => f.color === '#d65854' && f.height === 6)).toBe(true)
     expect(fills.some(f => f.color === '#f2c37e')).toBe(false)
     for (let j = 0; j < 100; j++) { s.worldClock += .02; paint() }
+    expect(fills.some(f => f.color === '#d65854' && f.height === 6 && f.width === 56)).toBe(true)
+    assets.heroHpBarEnabled = () => false
+    paint()
     expect(fills.some(f => f.color === '#d65854' && f.height === 6)).toBe(false)
+    expect(fills.some(f => f.color === '#83e4ef' && f.height === 3)).toBe(true)
+    assets.heroXpBarEnabled = () => false
+    paint()
+    expect(fills.some(f => f.color === '#83e4ef' && f.height === 3)).toBe(false)
   })
 })
 

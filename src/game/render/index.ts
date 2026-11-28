@@ -56,6 +56,8 @@ export interface RenderAssets {
   props: { tree: HTMLCanvasElement; ruin: HTMLCanvasElement; crystal: HTMLCanvasElement }
   prefersReducedMotion: () => boolean
   cameraShakeEnabled: () => boolean
+  heroHpBarEnabled: () => boolean
+  heroXpBarEnabled: () => boolean
   biomes: BiomeArt[]
   depthOrder: (Hero | Mob)[]
   heroAttackArt?: HeroAttackSprites
@@ -81,6 +83,8 @@ export function createRenderAssets(art: Artwork, makeCanvas: MakeCanvas = domCan
     heroSheets: createHeroSheets(makeCanvas),
     prefersReducedMotion: () => query?.matches ?? false,
     cameraShakeEnabled: () => true,
+    heroHpBarEnabled: () => true,
+    heroXpBarEnabled: () => true,
     depthOrder: [],
     biomes: buildBiomeArt(makeCanvas),
     heroAttackArt: sharedHeroAttackArt(),
@@ -223,7 +227,7 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
     ctx.restore()
   }
   drawHeroAuras(ctx, s, hero, ox, oy, reduced, assets.heroAttackArt)
-  drawHeroStatus(ctx, s, hero, ox, oy, reduced, assets.healthBars, policy?.reduceFlashing ?? false)
+  drawHeroStatus(ctx, s, hero, ox, oy, reduced, assets.healthBars, policy?.reduceFlashing ?? false, assets.heroHpBarEnabled(), assets.heroXpBarEnabled())
   drawSwipes(ctx, s, ox, oy, assets.heroAttackArt, reduced)
   drawShots(ctx, s, ox, oy, assets.magicGlow, projectiles, reduced, assets.heroAttackArt)
   drawEnemyProjectiles(ctx, s, ox, oy, projectiles, reduced)

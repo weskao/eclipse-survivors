@@ -294,14 +294,18 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   restoreMenuSelection()
   let initialEffect: 'soft' | 'still' = 'soft'
   let initialShake = false
+  let initialHpBar = true
+  let initialXpBar = true
   try {
     if (settingsStorage?.getItem('eclipseUpgradeEffect') === 'still') initialEffect = 'still'
     if (settingsStorage?.getItem('eclipseCameraShake') === 'on') initialShake = true
+    if (settingsStorage?.getItem('eclipseHeroHpBar') === 'off') initialHpBar = false
+    if (settingsStorage?.getItem('eclipseHeroXpBar') === 'off') initialXpBar = false
   } catch { /* private browsing may block settings */ }
   const ui = shallowReactive<UiState>({
     bossPhaseReveal: null, mode: 'menu', choice: s.choice, heroId: s.heroId, heroSpecial: null, musicOn: audio.musicOn, audioUnlocked: audio.unlocked, sfxOn: audio.sfxOn,
     musicVolume: audio.musicVolume, sfxVolume: audio.sfxVolume,
-    settingsOpen: false, upgradeEffect: initialEffect, cameraShake: initialShake, hud: emptyHud(),
+    settingsOpen: false, upgradeEffect: initialEffect, cameraShake: initialShake, heroHpBar: initialHpBar, heroXpBar: initialXpBar, hud: emptyHud(),
     upgrades: [], specialChoice: null, toastText: '', toastVisible: false, ending: '冒險結束', summary: '', coarsePointer: false,
     runMode: s.runMode, objectiveProgress: null, worldEventMarkers: [], worldEventChoice: null,
     profile: displayProfile(), metaState: metaStore?.get().state ?? null,
@@ -1167,6 +1171,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (contentRegistry.packs.some(pack => pack.effects?.length)) assets.content = contentRegistry
     if (bosses) assets.bosses = bosses
     assets.cameraShakeEnabled = () => ui.cameraShake
+    assets.heroHpBarEnabled = () => ui.heroHpBar
+    assets.heroXpBarEnabled = () => ui.heroXpBar
     assets.presentation = () => presentationPolicy
     let dpr = 1
     let last = 0
@@ -1362,6 +1368,14 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       ui.cameraShake = enabled
       saveSetting('eclipseCameraShake', enabled ? 'on' : 'off')
       if (!enabled) s.cameraKick = 0
+    },
+    setHeroHpBar(enabled) {
+      ui.heroHpBar = enabled
+      saveSetting('eclipseHeroHpBar', enabled ? 'on' : 'off')
+    },
+    setHeroXpBar(enabled) {
+      ui.heroXpBar = enabled
+      saveSetting('eclipseHeroXpBar', enabled ? 'on' : 'off')
     },
     openSettings,
     closeSettings,
