@@ -62,9 +62,13 @@ const assertSkillValueColumns = async (scope, label) => {
         const bounds = el.getBoundingClientRect()
         return { right: bounds.right, width: bounds.width }
       })
-      const shortValue = /^\d+(?:\.\d+)?s$/.test(value.textContent.trim())
+      const cooldown=value.dataset.detailKind==='cooldown'
+      const caption=value.querySelector('[data-skill-cooldown-caption]')
+      const numeric=value.querySelector('[data-skill-cooldown-value]')
+      const shortValue = /^\d+(?:\.\d+)?s$/.test((numeric??value).textContent.trim())
       return { title: main.textContent.trim().slice(0, 48), width: b.width,
-        valid: a.right <= b.left + 1
+        valid: (!cooldown || (!!caption && caption.textContent.trim()==='CD' && !!numeric && shortValue && !!caption.querySelector('img') && !!value.getAttribute('aria-label')))
+        && a.right <= b.left + 1
         && Math.abs(r.top - b.top) <= 2 && Math.abs(r.bottom - b.bottom) <= 2
         && value.scrollWidth <= value.clientWidth + 2 && b.width > 0
         && parseFloat(css.borderInlineStartWidth) === 0 && css.textAlign === 'end'

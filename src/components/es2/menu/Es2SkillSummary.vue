@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { vImageShimmer } from '../../shared/image-shimmer'
+import { WORLD_ART } from '../../../game/render/es2/production-world'
 defineProps<{
   icon: string; title: string; detail?: string; detailLabel?: string; description?: string
-  eyebrow?: string; owner?: string; compact?: boolean; iconAlt?: string
+  eyebrow?: string; owner?: string; compact?: boolean; iconAlt?: string; detailKind?: 'cooldown'
 }>()
 </script>
 <template>
@@ -17,8 +18,13 @@ defineProps<{
         <span v-if="description && !compact" class="es2-active-summary__desc">{{ description }}</span>
       </span>
     </span>
-    <span v-if="detail" data-active-skill-cooldown class="es2-active-summary__cooldown" :aria-label="detailLabel ?? detail">
-      <span v-for="(part, index) in detail.split(' · ')" :key="index">{{ part }}</span>
+    <span v-if="detail" data-active-skill-cooldown class="es2-active-summary__cooldown" :aria-label="detailLabel ?? detail"
+      :data-detail-kind="detailKind" :title="detailKind === 'cooldown' ? detailLabel : undefined">
+      <template v-if="detailKind === 'cooldown'">
+        <span class="es2-active-summary__cd-caption" data-skill-cooldown-caption aria-hidden="true"><img :src="WORLD_ART.ui['hud-cooldown']" alt="" width="12" height="12" decoding="async" loading="lazy" />CD</span>
+        <span data-skill-cooldown-value>{{ detail }}</span>
+      </template>
+      <template v-else><span v-for="(part, index) in detail.split(' · ')" :key="index">{{ part }}</span></template>
     </span>
   </span>
 </template>
@@ -32,6 +38,12 @@ defineProps<{
 .es2-active-summary__head strong { font-size:.85rem; line-height:1.2; overflow-wrap:anywhere; hyphens:auto; }
 .es2-active-summary__cooldown { display:flex; flex-direction:column; align-items:flex-end; justify-content:center; align-self:stretch; min-width:0; box-sizing:border-box; gap:4px; padding:6px 5px; border-start-end-radius:7px; border-end-end-radius:7px; background:#090e1740; text-align:end; font:600 .75rem/1.3 var(--es2-font-numeric), system-ui,sans-serif; color:#e5d9c9; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
 .es2-active-summary__cooldown > span { min-width:0; max-width:100%; }
+.es2-active-summary__cooldown[data-detail-kind="cooldown"] { gap:2px; }
+.es2-active-summary__cd-caption { display:flex; align-items:center; justify-content:flex-end; gap:3px; color:#cbbd9d; font-size:.65rem; line-height:1; white-space:nowrap; }
+.es2-active-summary__cd-caption img { display:block; flex:none; width:12px; height:12px; object-fit:contain; }
+.es2-active-summary__cooldown [data-skill-cooldown-value] { font-weight:750; color:var(--es2-special-light,#ffe4a6); }
+.es2-active-summary[data-compact="true"] .es2-active-summary__cd-caption { gap:2px; font-size:.6rem; }
+.es2-active-summary[data-compact="true"] .es2-active-summary__cd-caption img { width:10px; height:10px; }
 .es2-active-summary__hero { color:var(--es2-special-accent, #bda473); font-size:.72rem; overflow-wrap:anywhere; }
 .es2-active-summary__desc { color:#e8ded3; font-size:.8rem; line-height:1.45; overflow-wrap:anywhere; }
 .es2-active-summary[data-compact="true"] .es2-active-summary__main { gap:4px; padding:4px; }
