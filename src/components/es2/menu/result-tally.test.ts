@@ -16,7 +16,8 @@ describe('smooth shared result tally',()=>{
         ]){
           let last=-1
           for(const p of samples){
-            const n=count(v,p,delay,end,v===8.2)
+            const n=count(v,p,delay,end)
+            if(p<end)expect(Number.isInteger(n)).toBe(true)
             expect(n).toBeGreaterThanOrEqual(last)
             expect(n).toBeLessThanOrEqual(v)
             if(p<end && v>0)expect(n).toBeLessThan(v)

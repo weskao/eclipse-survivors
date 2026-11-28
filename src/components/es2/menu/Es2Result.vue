@@ -88,9 +88,10 @@ function prepareValue(entry: ResultValue, delay: number) {
 const preparedStats = computed(() => stats.value.map((entry,index) => prepareValue(entry,Math.min(index,5)*.012)))
 const preparedReward = computed(() => prepareValue(rewardValue.value,.1))
 function valuePresentation(entry: ReturnType<typeof prepareValue>) {
-  const value = resultTallyValue(entry.value,progress.value,entry.delay,entry.end,entry.decimal)
+  const value = resultTallyValue(entry.value,progress.value,entry.delay,entry.end)
+  const settled = progress.value>=entry.end
   return {...entry,
-    text:value===entry.value ? entry.target : entry.format(value),
+    text:settled ? entry.target : entry.decimal ? String(value)+'s' : entry.format(value),
     impact:revealing.value && !!entry.highlight && progress.value>=entry.end ? 'true' : undefined,
   }
 }

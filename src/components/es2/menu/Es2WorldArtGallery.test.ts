@@ -11,7 +11,7 @@ afterEach(() => setLocale('zh-TW', storage))
 const fakeDialog = { template: '<div><slot /></div>' }
 const render = () => mount(Es2DevArtGallery, { props: { view: 'achievements' } })
 
-describe('ES2 accessible in-game world-art gallery', () => {
+describe('ES2 isolated developer art review and player archive', () => {
   it('shows all ten new enemies with attack previews, all four bosses and all four biomes', async () => {
     // The discovery-gated archive no longer embeds the unrestricted monster art gallery.
     const wrapper = mount(Es2DevArtGallery, { props: { view: 'monsters' } })
@@ -34,6 +34,9 @@ describe('ES2 accessible in-game world-art gallery', () => {
     expect(wrapper.findAll('[data-es2-achievement-badge]')).toHaveLength(6)
     expect(wrapper.find('[data-es2-world-ui]').exists()).toBe(false)
     expect(wrapper.find('[data-es2-ui-art-category]').exists()).toBe(false)
+    expect(wrapper.find('[data-es2-c104-gallery]').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('已套用 UI 美術')
+    expect(wrapper.text()).not.toContain('寶箱、稀有度、HUD')
     wrapper.unmount()
   })
 
@@ -43,7 +46,7 @@ describe('ES2 accessible in-game world-art gallery', () => {
     for (const [category,count] of [['treasure',4],['rarity',3],['hud',4],['achievement',6]] as const) {
       const group=wrapper.get('[data-es2-ui-art-category="'+category+'"]')
       expect(group.findAll('[data-es2-world-ui]')).toHaveLength(count)
-      expect(group.findAll('[data-es2-world-ui]').every(card=>card.attributes('data-es2-world-ui').startsWith(category+'-'))).toBe(true)
+      expect(group.findAll('[data-es2-world-ui]').every(card=>card.attributes('data-es2-world-ui')?.startsWith(category+'-') === true)).toBe(true)
     }
     expect(wrapper.text()).not.toContain('尚待美術驗收')
     wrapper.unmount()
@@ -77,7 +80,8 @@ describe('ES2 accessible in-game world-art gallery', () => {
       expect(card.get('img').attributes('alt'), id).toBe(chinese + ' 裝飾圖案')
       expect(card.attributes('data-es2-world-ui')).toBe(id)
     }
-    expect(wrapper.text()).not.toContain('已通過人工美術驗收')
+    expect(wrapper.text()).toContain('已通過人工美術驗收')
+    expect(wrapper.text()).not.toContain('尚待美術驗收')
 
     setLocale('en', storage)
     await nextTick()
@@ -86,7 +90,8 @@ describe('ES2 accessible in-game world-art gallery', () => {
       expect(card.get('strong').text(), id).toBe(english)
       expect(card.get('img').attributes('alt'), id).toBe(english + ' decorative artwork')
     }
-    expect(wrapper.text()).not.toContain('passed human visual review')
+    expect(wrapper.text()).toContain('owner-approved artwork')
+    expect(wrapper.text()).not.toContain('await art review')
     wrapper.unmount()
   })
 })
