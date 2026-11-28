@@ -125,7 +125,7 @@ const masteryProgress = computed(() => {
     </section>
 
     <section v-show="category === 'achievements'" id="hall-category-achievements" data-hall-category="achievements" role="tabpanel" aria-labelledby="hall-tab-achievements" :aria-label="t('永久成就')" class="es2-progression-section">
-      <h3>{{ t("永久成就 ·") }} {{ state.achievements.length }} / {{ achievements.length }}</h3>
+      <h3>{{ t("永久成就 ·") }} {{ achievements.filter(entry => entry.unlocked).length }} / {{ achievements.length }}</h3>
       <div class="es2-progression-achievements">
         <article v-for="entry in achievements" :key="entry.id" :data-achievement="entry.id"
           :class="{ locked: !entry.unlocked }">

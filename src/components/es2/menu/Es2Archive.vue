@@ -36,6 +36,12 @@ const emit = defineEmits<{
   talent: [id:string,rank:number]; attune: [universal:string[],signature:string|null,resonance:string|null]
 }>()
 const entries = computed(() => encyclopedia(props.profile))
+// Count exactly the same catalog entries that the player can see.
+// The compatibility profile also contains newer meta achievements.
+const achievements = computed(() => ACHIEVEMENTS.map(entry => ({
+  ...entry, unlocked: props.profile.achievements.includes(entry.id),
+})))
+const achievedCount = computed(() => achievements.value.filter(entry => entry.unlocked).length)
 const emptyMeta = createMetaState()
 const cardDetails = computed<Record<string, CardDetail>>(() => {
   const result: Record<string, CardDetail> = {}
@@ -58,9 +64,9 @@ const cardDetails = computed<Record<string, CardDetail>>(() => {
   for (const ability of entries.value.abilities) {
     if (ability.discovered) result['skill:' + ability.id] = { title: t(ability.title), description: t(ability.desc) }
   }
-  for (const achievement of ACHIEVEMENTS) {
+  for (const achievement of achievements.value) {
     result['achievement:' + achievement.id] = { title: t(achievement.title), description: t(achievement.hint),
-      subtitle: t(props.profile.achievements.includes(achievement.id) ? '✓ 已達成' : '尚未達成') }
+      subtitle: t(achievement.unlocked ? '✓ 已達成' : '尚未達成') }
   }
   return result
 })
@@ -182,11 +188,11 @@ const achievementArt: Record<string, string> = {
       </Es2ArchiveCard></div>
     </section>
     <section v-else class="es2-archive-section" :aria-label="t('成就')">
-      <div class="es2-stat-strip"><div><b>{{ profile.achievements.length }} / {{ ACHIEVEMENTS.length }}</b><small>{{ t("已達成") }}</small></div></div>
-      <div class="es2-archive-grid"><Es2ArchiveCard v-for="achievement in ACHIEVEMENTS" :key="achievement.id" :class="{ 'es2-locked': !profile.achievements.includes(achievement.id) }"
+      <div class="es2-stat-strip"><div><b data-es2-achievement-count>{{ achievedCount }} / {{ achievements.length }}</b><small>{{ t("已達成") }}</small></div></div>
+      <div class="es2-archive-grid"><Es2ArchiveCard v-for="achievement in achievements" :key="achievement.id" :class="{ 'es2-locked': !achievement.unlocked }"
         :title="t(achievement.title)" :detail-id="'achievement:' + achievement.id" @open="open">
-        <template #art><img class="es2-achievement-icon" :src="achievementArt[achievement.id]" :alt="t('{name} 成就徽章', { name: t(achievement.title) })" data-es2-achievement-badge loading="lazy" decoding="async" /></template>
-        <small>{{ t(profile.achievements.includes(achievement.id) ? '✓ 已達成' : '尚未達成') }}</small>
+        <template #art><img v-if="achievementArt[achievement.id]" class="es2-achievement-icon" :src="achievementArt[achievement.id]" :alt="t('{name} 成就徽章', { name: t(achievement.title) })" data-es2-achievement-badge loading="lazy" decoding="async" /><span v-else class="es2-archive-glyph" aria-hidden="true">{{ achievement.icon }}</span></template>
+        <small>{{ t(achievement.unlocked ? '✓ 已達成' : '尚未達成') }}</small>
       </Es2ArchiveCard></div>
     </section>
     </Es2CardDetails>
