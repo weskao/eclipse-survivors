@@ -1154,6 +1154,8 @@ const english = new Map<string, string>([
 , ["血量偏低時顯示畫面邊緣、英雄資訊框及危急警示","Highlight screen edges and the hero HUD when health is low"]
 , ["傷害數字","Damage Numbers"]
 , ["顯示或隱藏戰鬥傷害浮字","Show or hide floating combat damage numbers"]
+, ["英雄腳下生命條","Hero foot health bar"]
+, ["英雄腳下經驗條","Hero foot experience bar"]
 , ["滿血時顯示怪物血條","Show full-health enemy bars"]
 , ["關閉時僅隱藏滿血怪物頭頂的血條；首領 HUD 保持顯示","When off, hide overhead bars for full-health enemies only; the boss HUD stays visible."]
 , ["即時預覽 ·","Live Preview ·"]

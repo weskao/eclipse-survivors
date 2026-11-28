@@ -10,7 +10,7 @@ import { drawProjectileSprite, type ProjectileSprites } from './projectile-art'
 import { drawEnergyMissile, drawEnergyTrail, drawZoneMotes } from './energy-art'
 import { meleeArtId, type HeroAttackSprites } from './hero-attack-art'
 import { drawHitImpact } from './hit-impact'
-import { drawHeroHealthBar, sampleHealthBar, shouldShowHealthBar, type HealthBarTarget, type HealthBarMotion } from './health-bars'
+import { drawHeroHealthBar, sampleHealthBar, type HealthBarTarget, type HealthBarMotion } from './health-bars'
 
 const BLAZE_COLORS = ['#ffd8a0', '#ff9e4c', '#ff6b31']
 const LIGHTNING_LAYERS = [[9, '#63b7ff', 15], [4, '#b3deff', 10], [1.4, '#ffffff', 3]] as const
@@ -168,8 +168,8 @@ export function drawHeroAuras(ctx: Ctx2D, s: GameState, hero: Hero, ox: number, 
 const DASH_READY_FLASH = 0.28
 const STATUS_BAR_WIDTH = 56
 
-/** Foot-level dash and health readouts; a healthy hero with dash ready draws nothing. */
-export function drawHeroStatus(ctx: Ctx2D, s: GameState, hero: Hero, ox: number, oy: number, reducedMotion = false, healthBars?: WeakMap<HealthBarTarget, HealthBarMotion>, reduceFlashing = false): void {
+/** Foot-level dash, health and XP readouts; independent preferences retain stable track positions. */
+export function drawHeroStatus(ctx: Ctx2D, s: GameState, hero: Hero, ox: number, oy: number, reducedMotion = false, healthBars?: WeakMap<HealthBarTarget, HealthBarMotion>, reduceFlashing = false, showHp = true, showXp = true): void {
   if (s.mode === 'menu' || s.mode === 'result' || hero.hp <= 0) return
   const x = hero.x + ox
   const y = hero.y + oy
@@ -196,8 +196,18 @@ export function drawHeroStatus(ctx: Ctx2D, s: GameState, hero: Hero, ox: number,
     ctx.restore()
   }
   const motion = sampleHealthBar(hero, s.worldClock, healthBars, reducedMotion)
-  if (shouldShowHealthBar(motion))
-    drawHeroHealthBar(ctx, motion, x, y + 22, STATUS_BAR_WIDTH, reduceFlashing)
+  if (showHp) drawHeroHealthBar(ctx, motion, x, y + 22, STATUS_BAR_WIDTH, reduceFlashing)
+  if (showXp) {
+    const ratio = hero.need > 0 && Number.isFinite(hero.xp) && Number.isFinite(hero.need)
+      ? Math.max(0, Math.min(1, hero.xp / hero.need)) : 0
+    const left = x - STATUS_BAR_WIDTH / 2
+    ctx.save()
+    ctx.fillStyle = '#070c11d9'
+    ctx.fillRect(left, y + 29, STATUS_BAR_WIDTH, 3)
+    ctx.fillStyle = '#83e4ef'
+    ctx.fillRect(left, y + 29, STATUS_BAR_WIDTH * ratio, 3)
+    ctx.restore()
+  }
 }
 
 // Weapon ribbons: radial gold-to-ivory gradients with trailing sparkle and wave afterglow.

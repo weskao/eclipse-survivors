@@ -7,12 +7,12 @@ import { currentLocale, setLocale, t } from '../../../i18n'
 import AccessibilitySettings from '../accessibility/AccessibilitySettings.vue'
 import type { AccessibilityPreferences } from '../../../game/content/accessibility/preferences'
 withDefaults(defineProps<{
-  active: boolean; upgradeEffect: 'soft' | 'still'; cameraShake: boolean
+  active: boolean; upgradeEffect: 'soft' | 'still'; cameraShake: boolean; heroHpBar?: boolean; heroXpBar?: boolean
   musicOn?: boolean; sfxOn?: boolean; musicVolume?: number; sfxVolume?: number
   accessibilityPreferences?: AccessibilityPreferences
-}>(), { musicOn: true, sfxOn: true, musicVolume: 100, sfxVolume: 100 })
+}>(), { musicOn: true, sfxOn: true, musicVolume: 100, sfxVolume: 100, heroHpBar: true, heroXpBar: true })
 const emit = defineEmits<{
-  close: []; upgradeEffect: [value: 'soft' | 'still']; cameraShake: [value: boolean]
+  close: []; upgradeEffect: [value: 'soft' | 'still']; cameraShake: [value: boolean]; heroHpBar: [value: boolean]; heroXpBar: [value: boolean]
   musicVolume: [value: number]; sfxVolume: [value: number]; toggleMusic: []; toggleSfx: []
   accessibility: [next: AccessibilityPreferences]
 }>()
@@ -48,6 +48,8 @@ function volume(e: Event): number { return Number((e.target as HTMLInputElement)
           <button type="button" :aria-pressed="upgradeEffect === 'still'" @click="emit('upgradeEffect', 'still')">{{ t('完全靜止') }}</button>
         </div></div>
         <div class="es2-setting-option"><span>{{ t('戰鬥時鏡頭震動') }}</span><Es2Switch :checked="cameraShake" :label="t('戰鬥時鏡頭震動')" @toggle="emit('cameraShake', !cameraShake)" /></div>
+        <div class="es2-setting-option"><span>{{ t('英雄腳下生命條') }}</span><Es2Switch id="settingsHeroHpBar" :checked="heroHpBar" :label="t('英雄腳下生命條')" @toggle="emit('heroHpBar', !heroHpBar)" /></div>
+        <div class="es2-setting-option"><span>{{ t('英雄腳下經驗條') }}</span><Es2Switch id="settingsHeroXpBar" :checked="heroXpBar" :label="t('英雄腳下經驗條')" @toggle="emit('heroXpBar', !heroXpBar)" /></div>
       </section>
       <AccessibilitySettings v-if="accessibilityPreferences" :model-value="accessibilityPreferences"
         @update:model-value="emit('accessibility', $event)" />

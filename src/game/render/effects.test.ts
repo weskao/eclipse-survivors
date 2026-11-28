@@ -126,7 +126,7 @@ describe('restrained combat feedback', () => {
 })
 
 describe('hero foot status', () => {
-  function readout(patch: Partial<Hero> = {}, opts: { time?: number; mode?: GameMode; reduced?: boolean } = {}) {
+  function readout(patch: Partial<Hero> = {}, opts: { time?: number; mode?: GameMode; reduced?: boolean; showHp?: boolean; showXp?: boolean } = {}) {
     const s = scene()
     resetRun(s)
     s.mode = opts.mode ?? 'play'
@@ -136,20 +136,33 @@ describe('hero foot status', () => {
     Object.assign(hero, patch)
     const fake = createFakeCtx()
     const arcs: { sweep: number; alpha: number }[] = []
-    const rects: { w: number; fill: string }[] = []
+    const rects: { y: number; w: number; fill: string }[] = []
     fake.ctx.ellipse = (_x: number, _y: number, _rx: number, _ry: number, _rot: number, start: number, end: number) => {
       arcs.push({ sweep: end - start, alpha: fake.ctx.globalAlpha })
     }
     fake.ctx.fillRect = (_x: number, _y: number, w: number) => {
-      rects.push({ w, fill: String(fake.ctx.fillStyle) })
+      rects.push({ y: _y, w, fill: String(fake.ctx.fillStyle) })
     }
-    drawHeroStatus(fake.ctx, s, hero, 0, 0, opts.reduced)
+    drawHeroStatus(fake.ctx, s, hero, 0, 0, opts.reduced, undefined, false, opts.showHp, opts.showXp)
     return { arcs, rects, calls: fake.calls }
   }
 
-  it('draws nothing at full health with dash ready, including the first frames of a run', () => {
-    expect(readout().calls).toEqual([])
-    expect(readout({ dashCd: -0.1 }, { time: 0.1 }).calls).toEqual([])
+  it('shows full HP and empty XP tracks even when dash is ready', () => {
+    const { arcs, rects } = readout({ y: 100, hp: 100, max: 100, xp: 0, need: 50 })
+    expect(arcs).toEqual([])
+    expect(rects.some(r => r.y === 122 && r.fill === '#d65854' && r.w === 56)).toBe(true)
+    expect(rects.filter(r => r.y === 129).map(r => r.w)).toEqual([56, 0])
+    expect(readout({ dashCd: -0.1 }, { time: 0.1 }).arcs).toEqual([])
+  })
+
+  it('clamps XP and hides each foot bar independently without moving the other', () => {
+    const hero = { y: 100, hp: 50, max: 100, xp: 80, need: 50 }
+    const xp = readout(hero, { showHp: false }).rects
+    expect(xp.map(r => [r.y, r.w])).toEqual([[129, 56], [129, 56]])
+    const hp = readout(hero, { showXp: false }).rects
+    expect(hp.length).toBeGreaterThan(0)
+    expect(hp.every(r => r.y < 129)).toBe(true)
+    expect(readout(hero, { showHp: false, showXp: false }).calls).toEqual([])
   })
 
   it('sweeps the dash ring with recovered cooldown', () => {
