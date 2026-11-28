@@ -41,7 +41,15 @@ const entries = computed(() => encyclopedia(props.profile))
 const achievements = computed(() => ACHIEVEMENTS.map(entry => ({
   ...entry, unlocked: props.profile.achievements.includes(entry.id),
 })))
-const achievedCount = computed(() => achievements.value.filter(entry => entry.unlocked).length)
+// Each numerator uses the same discovery predicate as its rendered cards.
+const collectionProgress = computed(() => {
+  switch (props.view) {
+    case 'monsters': return { count: entries.value.monsters.filter(entry => !!entry.count).length, total: entries.value.monsters.length, label: '已收錄' }
+    case 'skills': return { count: entries.value.abilities.filter(entry => entry.discovered).length, total: entries.value.abilities.length, label: '已覺醒' }
+    case 'achievements': return { count: achievements.value.filter(entry => entry.unlocked).length, total: achievements.value.length, label: '已達成' }
+    default: return null
+  }
+})
 const emptyMeta = createMetaState()
 const cardDetails = computed<Record<string, CardDetail>>(() => {
   const result: Record<string, CardDetail> = {}
@@ -117,6 +125,9 @@ const achievementArt: Record<string, string> = {
       <p v-if="view === 'progression' && metaStatus" class="es2-archive-page-caption">{{ t('研究、裝備與祝福只在下一場遠征開始時生效。') }}</p>
     </header>
     <Es2CardDetails :entries="cardDetails" :scope="view" v-slot="{ open }">
+    <div v-if="collectionProgress" class="es2-stat-strip" data-es2-archive-progress>
+      <div><b data-es2-archive-count :data-es2-achievement-count="view === 'achievements' ? '' : undefined">{{ collectionProgress.count }} / {{ collectionProgress.total }}</b><small>{{ t(collectionProgress.label) }}</small></div>
+    </div>
     <section v-if="view === 'progression'" class="es2-archive-section" :aria-label="t('永久強化')">
       <ProgressionPanel v-if="metaStatus" embedded :state="metaState ?? emptyMeta" :hero="hero" :hero-id="selectedHeroId"
         :status="metaStatus" @research="emit('research', $event)" @talent="(id,rank)=>emit('talent',id,rank)" @attune="(u,s,r)=>emit('attune',u,s,r)"
@@ -188,7 +199,6 @@ const achievementArt: Record<string, string> = {
       </Es2ArchiveCard></div>
     </section>
     <section v-else class="es2-archive-section" :aria-label="t('成就')">
-      <div class="es2-stat-strip"><div><b data-es2-achievement-count>{{ achievedCount }} / {{ achievements.length }}</b><small>{{ t("已達成") }}</small></div></div>
       <div class="es2-archive-grid"><Es2ArchiveCard v-for="achievement in achievements" :key="achievement.id" :class="{ 'es2-locked': !achievement.unlocked }"
         :title="t(achievement.title)" :detail-id="'achievement:' + achievement.id" @open="open">
         <template #art><img v-if="achievementArt[achievement.id]" class="es2-achievement-icon" :src="achievementArt[achievement.id]" :alt="t('{name} 成就徽章', { name: t(achievement.title) })" data-es2-achievement-badge loading="lazy" decoding="async" /><span v-else class="es2-archive-glyph" aria-hidden="true">{{ achievement.icon }}</span></template>

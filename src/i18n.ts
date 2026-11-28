@@ -567,10 +567,12 @@ const english = new Map<string, string>([
     "尚未發現",
     "Not yet discovered"
   ],
+  ["已收錄", "Discovered"],
   [
     "尚未遭遇",
     "Not yet encountered"
   ],
+  ["已覺醒", "Awakened"],
   [
     "尚未覺醒",
     "Not yet awakened"
