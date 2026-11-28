@@ -131,6 +131,7 @@ it('tallies only an acknowledged upgrade, never a hover or an unrelated state ch
     await wrapper.setProps({nodes:[rankNode(2),node('other',0)]})
     expect(value().text()).toBe('+4%')
     expect(value().attributes('aria-label')).toBe('+8%')
+    expect(value().attributes('data-tally-reserve')).toBe('+8.99%')
     await step(100);await step(325)
     expect(Number(value().text().replace(/[+%]/g,''))).toBeGreaterThan(4)
     expect(Number(value().text().replace(/[+%]/g,''))).toBeLessThan(8)

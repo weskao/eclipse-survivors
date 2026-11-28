@@ -57,5 +57,6 @@ export function useTallyValue(source:()=>number,options:{duration?:number;identi
     if(next===to.value)return
     from.value=value.value;to.value=next;begin(options.duration??450)
   })
-  return value
+  const reserve=computed(()=>Math.max(from.value,to.value))
+  return {value,reserve}
 }

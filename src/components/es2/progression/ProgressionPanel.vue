@@ -70,7 +70,7 @@ const heroName = computed(() => {
 // Specialization receipts are persisted with the heroes: namespace by the engine.
 const masteryKey = computed(() => isSpecializationId(masteryHero.value) ? 'heroes:' + masteryHero.value : masteryHero.value)
 const mastery = computed(() => props.state.mastery[masteryKey.value] ?? { xp: 0, level: 1 })
-const masteryXP=useTallyValue(()=>mastery.value.xp,{duration:450,identity:()=>masteryKey.value,enabled:()=>category.value==='mastery'})
+const {value:masteryXP,reserve:masteryXPReserve}=useTallyValue(()=>mastery.value.xp,{duration:450,identity:()=>masteryKey.value,enabled:()=>category.value==='mastery'})
 const formatMasteryXP=computed(()=>new Intl.NumberFormat(getLocale()).format)
 const masteryCap = BALANCE.meta.runRewards.masteryMaxLevel
 const masteryProgress = computed(() => {
@@ -113,7 +113,7 @@ const masteryProgress = computed(() => {
 
     <section v-show="category === 'mastery'" id="hall-category-mastery" data-hall-category="mastery" role="tabpanel" aria-labelledby="hall-tab-mastery" :aria-label="t('英雄專精')" class="es2-progression-section">
       <div class="es2-progression-mastery">
-        <span>{{ t(heroName) }}</span><strong>Lv. {{ mastery.level }} / {{ masteryCap }}</strong><small>{{ t("累積熟練度") }} <span class="tally-number" data-hall-mastery-xp :aria-label="formatMasteryXP(mastery.xp)" :data-tally-target="formatMasteryXP(mastery.xp)"><span class="tally-number-text">{{ formatMasteryXP(masteryXP) }}</span></span> XP</small>
+        <span>{{ t(heroName) }}</span><strong>Lv. {{ mastery.level }} / {{ masteryCap }}</strong><small>{{ t("累積熟練度") }} <span class="tally-number" data-hall-mastery-xp :aria-label="formatMasteryXP(mastery.xp)" :data-tally-target="formatMasteryXP(mastery.xp)" :data-tally-reserve="formatMasteryXP(masteryXPReserve)"><span class="tally-number-text">{{ formatMasteryXP(masteryXP) }}</span></span> XP</small>
         <div class="hall-mastery-track" role="progressbar" :aria-label="t('英雄專精')" :aria-valuemin="0" :aria-valuemax="100" :aria-valuenow="Math.round(masteryProgress.value * 100)"><i :style="{ width: masteryProgress.value * 100 + '%' }"><span :key="masteryKey + ':' + mastery.xp" class="hall-xp-sheen" aria-hidden="true"></span></i></div>
         <small>{{ mastery.level >= masteryCap ? t('已滿階') : t('距下一級尚需 {xp} XP', { xp: masteryProgress.next.toLocaleString() }) }}</small>
       </div>

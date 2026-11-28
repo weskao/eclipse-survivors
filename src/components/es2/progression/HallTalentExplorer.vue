@@ -103,7 +103,7 @@ const title = (id:string) => {
   return node ? localized(node.name,node.nameEn) : t(RESEARCH.find(r=>r.id===id)?.title ?? id)
 }
 function rankValueParts(values:RankValue[]|undefined):HallNumericValue[]|undefined{
-  return values?.map(({value,unit})=>({value,precision:unit==='count'?0:4,format:(n:number)=>{
+  return values?.map(({value,unit})=>({value,precision:unit==='count'?0:Math.max(2,String(value).split('.')[1]?.length??0),format:(n:number)=>{
     const amount=(n>0?'+':'')+n
     if(unit==='hp')return amount+' HP'
     if(unit==='count')return t('{value} 次重擲',{value:n})

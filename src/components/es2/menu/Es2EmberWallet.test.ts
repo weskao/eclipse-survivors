@@ -18,6 +18,7 @@ it('starts at the actual balance, smoothly settles changes and honors still mode
     expect(callbacks.size).toBe(0)
     await w.setProps({embers:500})
     expect(value().attributes('aria-label')).toBe('500')
+    expect(value().attributes('data-tally-reserve')).toBe('1,000')
     expect(value().text()).toBe('1,000')
     await step(100);await step(300)
     const middle=Number(value().text().replaceAll(',',''))

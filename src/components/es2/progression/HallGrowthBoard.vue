@@ -23,6 +23,18 @@ const currentEffect=computed(()=>{
   if(!node?.currentTally||!change||change.id!==node.id||change.rank!==node.rank||tallyProgress.value===1)return node?.current
   return node.currentTally.map((part,index)=>part.format(tallyBetween(change.from[index]??part.value,part.value,tallyProgress.value,part.precision))).join(' / ')
 })
+// A percentage can gain decimal digits while tallying; reserve the widest
+// plausible formatted value without exposing it to assistive technology.
+const currentEffectReserve=computed(()=>{
+  const node=active.value,change=tally.value
+  if(!node?.currentTally||!change||change.id!==node.id||change.rank!==node.rank)return node?.current
+  return node.currentTally.map((part,index)=>{
+    const start=change.from[index]??part.value
+    const peak=Math.abs(start)>Math.abs(part.value)?start:part.value
+    const magnitude=Math.floor(Math.abs(peak))+(part.precision?1-10**(-part.precision):0)
+    return part.format(Number((Math.sign(peak||1)*magnitude).toFixed(part.precision)))
+  }).join(' / ')
+})
 watch(()=>active.value?.id,()=>{finishTally();tally.value=null})
 const upgraded = ref<{ id: string; rank: number; milestone: boolean; revealed: readonly string[]; arrived: readonly string[] } | null>(null)
 let celebrationTimer: ReturnType<typeof setTimeout> | undefined
@@ -157,7 +169,7 @@ watch(() => props.nodes, (nodes, previous) => {
           :aria-expanded="expanded" :aria-label="t(expanded ? '收起節點說明' : '展開節點說明')" @click="expanded = !expanded"><span class="es2-info-glyph" aria-hidden="true">i</span></button>
       </div>
       <div v-if="active.current !== undefined" class="hall-comparison" :class="{ 'hall-comparison--single': active.next === undefined }">
-        <div class="hall-effect" data-hall-current><small>{{ t('目前效果') }}</small><span class="hall-effect-level">Lv. {{ active.rank }}</span><b class="tally-number" :aria-label="active.current" :data-tally-target="active.current"><span class="tally-number-text">{{ currentEffect }}</span></b></div>
+        <div class="hall-effect" data-hall-current><small>{{ t('目前效果') }}</small><span class="hall-effect-level">Lv. {{ active.rank }}</span><b class="tally-number" :aria-label="active.current" :data-tally-target="active.current" :data-tally-reserve="currentEffectReserve"><span class="tally-number-text">{{ currentEffect }}</span></b></div>
         <span v-if="active.next !== undefined" class="hall-effect-arrow" aria-hidden="true">→</span>
         <div v-if="active.next !== undefined" class="hall-effect hall-effect--next" data-hall-next><small>{{ t('下一階效果') }}</small><span class="hall-effect-level">Lv. {{ active.rank + 1 }}</span><b>{{ active.next }}</b></div>
         <div v-if="active.next !== undefined && active.increment !== undefined" class="hall-effect-gain" data-hall-increment><small>{{ t('每階提升') }}</small><b>↑ {{ active.increment }}</b></div>
