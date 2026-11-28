@@ -15,6 +15,14 @@ describe('Makefile development and release shortcuts', () => {
     expect(make('dev')).not.toContain('VITE_ES2_UNLOCKED=1')
   })
 
+  it('opens the isolated result animation harness without unlocking or running emulators', () => {
+    const command = make('dev-result', 'PORT=5174')
+    expect(command).toContain('pnpm exec vite --host localhost --port 5174 --open /tests/es2/result-preview/index.html')
+    expect(command).not.toMatch(/VITE_ES2_UNLOCKED|emulators:exec/)
+    expect(make('build')).not.toContain('result-preview')
+    expect(readFileSync(resolve(cwd, 'scripts/check-release.mjs'), 'utf8')).toContain('data-result-preview-replay')
+  })
+
   it('serves the phone over the LAN, with an unlocked variant', () => {
     const phone = make('phone')
     expect(phone).toContain('0.0.0.0')

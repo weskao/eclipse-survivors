@@ -135,6 +135,6 @@ const presentedReward = computed(() => valuePresentation(rewardValue.value,.24))
         <slot name="cloud" />
       </div>
     </div>
-    <template #actions><button type="button" class="es2-primary" data-ui-sfx="managed" @click="finishReveal(); emit('again')">{{ t("再次挑戰 ✦") }}</button><button type="button" class="es2-secondary" data-ui-sfx="managed" @click="finishReveal(); emit('home')">{{ t("返回主選單") }}</button></template>
+    <template #actions><slot name="actions"><button type="button" class="es2-primary" data-ui-sfx="managed" @click="finishReveal(); emit('again')">{{ t("再次挑戰 ✦") }}</button><button type="button" class="es2-secondary" data-ui-sfx="managed" @click="finishReveal(); emit('home')">{{ t("返回主選單") }}</button></slot></template>
   </Es2Dialog>
 </template>
