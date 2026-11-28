@@ -945,14 +945,14 @@
 /* Native cursor images preserve real OS hit testing; no Pixi/canvas loop. */
 @media (hover:hover) and (pointer:fine){
   body{cursor:url('../../assets/ui/cursor-bronze.svg') 4 3,auto}
-  body :is(button:not(:disabled),a[href],[role="button"]:not([aria-disabled="true"]),[role="option"]:not([aria-disabled="true"]),input[type="range"]){
+  body :is(button:not(:disabled),a[href],[role="button"]:not([aria-disabled="true"]),[role="option"]:not([aria-disabled="true"]),[data-es2-context-card]:not([aria-disabled="true"]),input[type="range"]){
     cursor:url('../../assets/ui/cursor-action.svg') 13 3,pointer!important
   }
   body :is(button:disabled,[aria-disabled="true"]){cursor:not-allowed!important}
 }
 @media (forced-colors:active){
   body{cursor:auto!important}
-  body :is(button:not(:disabled),a[href],[role="button"]:not([aria-disabled="true"]),[role="option"]:not([aria-disabled="true"]),input[type="range"]){cursor:pointer!important}
+  body :is(button:not(:disabled),a[href],[role="button"]:not([aria-disabled="true"]),[role="option"]:not([aria-disabled="true"]),[data-es2-context-card]:not([aria-disabled="true"]),input[type="range"]){cursor:pointer!important}
 }
 
 /* A single brief star glint beside the OS cursor, never a cursor replacement.

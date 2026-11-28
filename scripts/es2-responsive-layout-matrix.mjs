@@ -738,6 +738,17 @@ try {
       const achievement = page.locator('[data-es2-context-card="achievement:first-blood"]')
       const info = achievement.locator('[data-es2-card-info]')
       if (hoverCapable) {
+        const archiveCursor=await achievement.evaluate(el=>({
+          card:getComputedStyle(el).cursor,
+          art:getComputedStyle(el.querySelector('.es2-archive-art')).cursor,
+          text:getComputedStyle(el.querySelector('strong')).cursor,
+          info:getComputedStyle(el.querySelector('[data-es2-card-info]')).cursor
+        }))
+        for(const [part,value] of Object.entries(archiveCursor))
+          assert.equal(value,cursor.action,name+': themed action cursor on archive '+part)
+        await page.emulateMedia({forcedColors:'active'})
+        assert.equal(await achievement.evaluate(el=>getComputedStyle(el).cursor),'pointer')
+        await page.emulateMedia({forcedColors:null})
         assert.equal(await info.isVisible(), true)
         await achievement.hover()
         const tip = page.locator('[data-es2-hover-details]')

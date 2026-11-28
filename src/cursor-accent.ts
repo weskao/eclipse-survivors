@@ -1,6 +1,6 @@
 // Native cursors own input and positioning. This optional, single-node accent
 // is triggered only by actionable pointer interactions; no pointermove or RAF.
-const ACTION = 'button:not(:disabled), a[href], [role="button"]:not([aria-disabled="true"]), input[type="range"]:not(:disabled)'
+const ACTION = 'button:not(:disabled), a[href], [role="button"]:not([aria-disabled="true"]), [data-es2-context-card]:not([aria-disabled="true"]), input[type="range"]:not(:disabled)'
 const INACTIVE = ':disabled, [aria-disabled="true"], [inert]'
 
 export function installCursorAccent(doc: Document): () => void {
