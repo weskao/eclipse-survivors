@@ -4,6 +4,7 @@ import { chromium } from 'playwright'
 import { assertExpeditionModeIcons } from './es2-mode-icon-qa.mjs'
 import { assertNumericFont, assertModeDurations, assertDockDuration } from './es2-numeric-qa.mjs'
 import { assertModeHotLayout } from './es2-mode-hot-qa.mjs'
+import { assertHeroPortraitClearance } from './es2-hero-portrait-qa.mjs'
 
 const base = process.env.PREVIEW_URL ?? 'http://127.0.0.1:4173/'
 const destination = 'artifacts/es2-mobile-browser'
@@ -265,6 +266,7 @@ try {
           name + ': unclear or clipped selected hero ' + JSON.stringify(result))
       }
       await verifyHeroSelection()
+      await assertHeroPortraitClearance(page, name)
       await assertSkillValueColumns(page, name + ': lobby compact skill values')
       const hoverCapable = await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)
       const cursor = await page.evaluate(() => ({

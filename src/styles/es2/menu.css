@@ -406,14 +406,10 @@
   .es2-hero-detail-content .es2-hero-stat-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
-/* Shared pointer, selected and portrait motion for all six homepage heroes. */
-.es2-menu .es2-hero-select-card > img{transition:transform .24s ease-out}
-@media(hover:hover) and (pointer:fine){.es2-menu .es2-hero-select-card:hover:not(:disabled) > img{transform:translateY(-4px)}}
-.es2-menu .es2-hero-select-card[aria-pressed="true"] > img{transform:translateY(-6px)}
+/* Move the whole card, never the portrait into its own selection rim. */
 @media(prefers-reduced-motion:reduce){
-  .es2-menu .es2-hero-select-card,.es2-menu .es2-hero-select-card > img{transition:none}
+  .es2-menu .es2-hero-select-card{transition:none}
   .es2-menu .es2-hero-select-card:is(:hover,:active):not(:disabled){transform:none}
-  .es2-menu .es2-hero-select-card[aria-pressed="true"] > img{transform:none}
 }
 
 
@@ -471,7 +467,7 @@
 .es2-hero-grid,.es2-menu .es2-hero-section .es2-roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,.8vw,12px);min-width:0}
 .es2-menu .es2-hero-card img,.es2-menu .es2-hero-section .es2-roster__portrait{
   /* Square-or-wider box: every portrait (aspect <= 1) fits by height, so all six render equally tall. */
-  width:100%;height:auto;aspect-ratio:1;max-height:clamp(105px,calc(100dvh - var(--es2-action-bar-height,112px) - 320px),540px);padding:6px 4px 2px;object-fit:contain;
+  width:100%;height:auto;aspect-ratio:1;max-height:clamp(105px,calc(100dvh - var(--es2-action-bar-height,112px) - 320px),540px);padding:10px 4px 2px;object-fit:contain;
 }
 .es2-menu .es2-hero-copy{
   display:flex;flex:1;flex-direction:column;gap:4px;padding:8px 6px;text-align:center;min-width:0
@@ -517,7 +513,7 @@
 }
 @media (max-width: 999px) and (orientation: portrait){
   .es2-hero-section,.es2-mode-section{grid-template-columns:minmax(0,1fr);gap:8px}
-  .es2-menu .es2-hero-card img,.es2-menu .es2-hero-section .es2-roster__portrait{max-height:clamp(100px,calc((100dvh - var(--es2-action-bar-height,112px) - 300px) / 2),300px);padding:6px 2px 0}
+  .es2-menu .es2-hero-card img,.es2-menu .es2-hero-section .es2-roster__portrait{max-height:clamp(100px,calc((100dvh - var(--es2-action-bar-height,112px) - 300px) / 2),300px);padding:10px 2px 0}
 }
 @media (max-width: 700px), (orientation: landscape) and (max-height: 520px){
   .es2-menu-scroll{padding:max(7px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left))}
@@ -549,7 +545,7 @@
   .es2-menu-brand h1{font-size:1.1rem}
   .es2-menu .es2-hall-links button{flex-direction:row;gap:4px}
   .es2-hero-section>.es2-section-heading{display:none}
-  .es2-menu .es2-hero-card img,.es2-menu .es2-hero-section .es2-roster__portrait{max-height:clamp(60px,calc(100dvh - var(--es2-action-bar-height,90px) - 180px),180px);padding:6px 3px 0}
+  .es2-menu .es2-hero-card img,.es2-menu .es2-hero-section .es2-roster__portrait{max-height:clamp(60px,calc(100dvh - var(--es2-action-bar-height,90px) - 180px),180px);padding:10px 3px 0}
   .es2-menu-action-bar{align-items:center;gap:8px;padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}
   .es2-menu-actions{gap:5px}
 }
@@ -1018,7 +1014,7 @@
   .es2-menu[data-es2-menu-page="heroes"]:not(.es2-menu--archive) .es2-hero-section{height:100%;grid-template-rows:auto minmax(0,1fr)}
   .es2-menu[data-es2-menu-page="heroes"]:not(.es2-menu--archive) :is(.es2-hero-grid,.es2-roster){min-height:0;grid-template-rows:minmax(0,1fr)}
   .es2-menu[data-es2-menu-page="heroes"]:not(.es2-menu--archive) :is(.es2-hero-card,.es2-roster__card){min-height:0}
-  .es2-menu[data-es2-menu-page="heroes"]:not(.es2-menu--archive) :is(.es2-hero-card > img,.es2-roster__portrait){flex:1 1 0;min-height:0;height:0;max-height:none;object-fit:contain;padding:4px 2px}
+  .es2-menu[data-es2-menu-page="heroes"]:not(.es2-menu--archive) :is(.es2-hero-card > img,.es2-roster__portrait){flex:1 1 0;min-height:0;height:0;max-height:none;object-fit:contain;padding:10px 2px 4px}
   .es2-menu[data-es2-menu-page="heroes"]:not(.es2-menu--archive) .es2-hero-copy{flex:0 0 auto}
 }
 

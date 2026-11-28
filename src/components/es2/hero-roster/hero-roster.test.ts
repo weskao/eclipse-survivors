@@ -180,16 +180,18 @@ describe('ES2 shared homepage hero selection interaction', () => {
     expect(wrapper.emitted('selectHero')).toBeUndefined()
   })
 
-  it('shares hover, press, selection glow and portrait lift with a reduced-motion fallback', () => {
+  it('shares hover, press and selection glow without moving the portrait into the gold rim', () => {
     const css = readFileSync(resolve('src/styles/es2/menu.css'), 'utf8')
     expect(css).toContain('.es2-menu .es2-hero-select-card{')
     expect(css).toContain('.es2-hero-select-card:hover:not(:disabled){transform:translateY(-3px)')
     expect(css).toContain('.es2-hero-select-card:active:not(:disabled){transform:translateY(-1px) scale(.99)}')
     expect(css).toMatch(/\.es2-hero-select-card\[aria-pressed="true"\]\s*\{[^}]*border-color:#ffe3a3;[^}]*box-shadow:/)
-    expect(css).toContain('.es2-hero-select-card > img{transition:transform')
-    expect(css).toContain('.es2-hero-select-card[aria-pressed="true"] > img{transform:translateY(-6px)}')
+    expect(css).not.toMatch(/\.es2-hero-select-card[^{}]*>\s*img\s*\{[^}]*translateY\(-/)
     expect(css).toContain('.es2-menu .es2-hero-select-card:is(:hover,:active):not(:disabled){transform:none}')
-    expect(css).toContain('.es2-hero-select-card[aria-pressed="true"] > img{transform:none}')
+    expect(css).toContain('padding:10px 4px 2px;object-fit:contain')
+    expect(css).toContain('padding:10px 2px 0}')
+    expect(css).toContain('padding:10px 3px 0}')
+    expect(css).toContain('max-height:none;object-fit:contain;padding:10px 2px 4px}')
   })
 })
 
