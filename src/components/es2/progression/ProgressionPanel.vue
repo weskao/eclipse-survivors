@@ -102,7 +102,7 @@ const masteryProgress = computed(() => {
     <section v-show="category === 'research'" id="hall-category-research" data-hall-category="research" role="tabpanel" aria-labelledby="hall-tab-research" :aria-label="t('永久研究')" class="es2-progression-section">
       <div v-if="hallFeature.visible" class="hall-research-nav" role="group" :aria-label="t('研究路線')">
         <button type="button" data-ui-sfx="select" :aria-pressed="researchView==='core'" @click="researchView='core'">{{ t('核心研究') }}</button>
-        <button type="button" data-es4-entry data-ui-sfx="select" :aria-pressed="researchView==='ascendancy'" @click="researchView='ascendancy'">{{ t('暮蝕昇華') }}</button>
+        <button type="button" data-es4-entry data-ui-sfx="select" :aria-pressed="researchView==='ascendancy'" @click="researchView='ascendancy'"><span class="hall-route-label">{{ t('暮蝕昇華') }}</span> <span class="hall-route-preview" data-es4-preview-badge>{{ t('預覽') }}</span></button>
       </div>
       <HallGrowthBoard ref="coreBoard" v-show="researchView==='core'" :nodes="research" :writable="writable" tree @purchase="emit('research', $event.id)" />
       <HallTalentExplorer @core-prerequisite="jumpToCore" v-if="hallFeature.visible && researchView==='ascendancy'" :state="state" :hero="masteryHero" :writable="writable && hallFeature.playable" @purchase="(id,rank)=>emit('talent',id,rank)" @attune="(u,s,r)=>emit('attune',u,s,r)"/>
@@ -169,7 +169,10 @@ const masteryProgress = computed(() => {
 .hall-category-tabs button>span:first-child{color:#e3c28d;font-size:1rem;flex:none}
 .hall-research-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,3vw,24px);width:100%;max-width:34rem;margin:0 auto 10px;border-bottom:1px solid #74617e65}
 .hall-research-nav button{--route-accent:#e3c28d;position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:44px;padding:6px 4px;background:transparent;border:0;border-radius:0;color:#b8b2c2;font:700 max(11px,.88rem)/1.3 var(--es2-font-numeric),system-ui;overflow-wrap:anywhere;text-align:center;cursor:pointer}
-.hall-research-nav button[data-es4-entry]{--route-accent:#d4b8ff}
+.hall-research-nav button[data-es4-entry]{--route-accent:#d4b8ff;gap:clamp(4px,1vw,8px)}
+.hall-route-label{min-width:0;overflow-wrap:anywhere}
+.hall-route-preview{flex:none;white-space:nowrap;font-size:11px;font-weight:700;line-height:1.3;padding:2px 5px;color:#e3ccff;background:#38294c;border:1px solid #bfa0ea;border-radius:5px;text-shadow:none}
+@media(max-width:420px){.hall-route-preview{padding-inline:3px}}
 .hall-research-nav button::before{content:'';flex:none;width:9px;height:9px;border:1px solid currentColor;transform:rotate(45deg);box-sizing:border-box;opacity:.65}
 .hall-research-nav button[data-es4-entry]::before{border-radius:50%;transform:none}
 .hall-research-nav button::after{content:'';position:absolute;bottom:-1px;left:12%;right:12%;height:2px;background:var(--route-accent);border-radius:50%;opacity:0;pointer-events:none}
