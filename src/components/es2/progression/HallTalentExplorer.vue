@@ -21,7 +21,7 @@ const allSlots=computed(()=>[...(equipped.value?.universal??[]),selectedSignatur
 function clearSlot(id:string){if(!live.value)return;requestAttune((equipped.value?.universal??[]).filter(x=>x!==id),selectedSignature.value===id?null:selectedSignature.value,equipped.value?.resonance===id?null:equipped.value?.resonance??null)}
 const selectable = computed(() => hallTalentGroup(group.value.id).filter(n => n.maxRank === 1 && ownership.value[n.id] === 1 && (tree.value !== 'hero' || n.group === props.hero)))
 function toggleAttunement(id:string) {
-  if (!live.value || !selectable.value.some(n=>n.id===id)) return
+  if (!live.value || hoverGroup.value || !selectable.value.some(n=>n.id===id)) return
   let universal = [...(equipped.value?.universal ?? [])]
   let signature = selectedSignature.value
   let resonance = equipped.value?.resonance ?? null
@@ -84,7 +84,16 @@ const tabs = computed(() => [
   {id:'synergy' as const,name:localized('跨樹共鳴','Resonance')},
 ])
 const groups = computed(() => HALL_GROUPS.filter(group => group.kind === tree.value))
-const group = computed(() => groups.value.find(g => g.id === selections.value[tree.value]) ?? groups.value[0]!)
+const selectedGroup = computed(() => groups.value.find(g => g.id === selections.value[tree.value]) ?? groups.value[0]!)
+const hoveredGroupId = ref('')
+const hoverGroup = computed(() => groups.value.find(g => g.id === hoveredGroupId.value && g.id !== selectedGroup.value.id))
+const group = computed(() => hoverGroup.value ?? selectedGroup.value)
+function clearGroupPreview(){hoveredGroupId.value=''}
+function previewGroup(event:PointerEvent,id:string){
+  if(event.pointerType !== 'mouse' || !window.matchMedia?.('(hover: hover) and (pointer: fine)').matches)return
+  hoveredGroupId.value=id===selectedGroup.value.id?'':id
+}
+function leaveGroup(id:string){if(hoveredGroupId.value===id)clearGroupPreview()}
 const glyphs: Record<string,string> = {sword:'offense-edge',shield:'defense-armor',star:'arcana-focus',wind:'mobility-stride',gem:'hunt-salvage',spirit:'summons-bond',arrow:'ranger-aim',dagger:'shadowblade-blade',heart:'crimson-paladin-oath',link:'synergy-blade-and-bastion'}
 const art = import.meta.glob<string>('/src/assets/es4/hall/*.webp', {eager:true,query:'?url',import:'default'})
 const image = (id: string) => art['/' + (hallTalent(id)?.art.webp ?? '')] ?? ''
@@ -102,9 +111,9 @@ function rankValueText(values: RankValue[] | undefined): string | undefined {
     return amount+'%'
   }).join(' / ')
 }
-const nodes = computed<HallNode[]>(() => {
+function nodesFor(groupId:string):HallNode[] {
   const term = query.value.trim().toLocaleLowerCase()
-  return definitions.value.filter(n=>!term || [n.name,n.nameEn,n.effect,n.effectEn].some(s=>s.toLocaleLowerCase().includes(term))).map(n=>({
+  return hallTalentGroup(groupId).filter(n=>!term || [n.name,n.nameEn,n.effect,n.effectEn].some(s=>s.toLocaleLowerCase().includes(term))).map(n=>({
     id:n.id, kind:'research', title:localized(n.name,n.nameEn),
     description:localized(n.effect,n.effectEn), art:image(n.id), rank:ownership.value[n.id] ?? 0, maxRank:n.maxRank,
     cost:hallTalentCost(n.id,ownership.value[n.id] ?? 0), locked:!hallTalentEligible(n.id,props.state,ownership.value,props.hero),
@@ -116,10 +125,13 @@ const nodes = computed<HallNode[]>(() => {
     requires:n.requires.map(req=>({...req,title:title(req.id)})),
     requirements:[...n.requires.map(req=>title(req.id)+' · Lv. '+req.rank),...(n.masteryGate?[localized('英雄專精','Hero mastery')+' · Lv. '+n.masteryGate]:[])],
   }))
-})
+}
+const nodes = computed(()=>nodesFor(selectedGroup.value.id))
+const previewNodes = computed(()=>hoverGroup.value ? nodesFor(hoverGroup.value.id) : [])
 async function jumpToPrerequisite(id:string) {
   const target=hallPrerequisiteRoute(id)
   if(!target)return
+  clearGroupPreview()
   if(target.tree==='core'){emit('corePrerequisite',id);return}
   tree.value=target.tree
   selections.value[target.tree]=target.group
@@ -127,8 +139,8 @@ async function jumpToPrerequisite(id:string) {
   await nextTick()
   await growthBoard.value?.focusNode(id)
 }
-function selectTree(id:Tree){tree.value=id;query.value=''}
-function selectGroup(id:string){selections.value[tree.value]=id;query.value=''}
+function selectTree(id:Tree){clearGroupPreview();tree.value=id;query.value=''}
+function selectGroup(id:string){clearGroupPreview();selections.value[tree.value]=id;query.value=''}
 function move(event:KeyboardEvent, ids:readonly string[], id:string, select:(id:string)=>void, root:HTMLElement|null, attr:string){
   const index=ids.indexOf(id)
   const next=event.key==='Home'?0:event.key==='End'?ids.length-1:event.key==='ArrowRight'||event.key==='ArrowDown'?(index+1)%ids.length:event.key==='ArrowLeft'||event.key==='ArrowUp'?(index+ids.length-1)%ids.length:-1
@@ -148,8 +160,8 @@ function changeTree(id:string){if(trees.some(x=>x===id))selectTree(id as Tree)}
     <div ref="treeNav" class="es4-tree-nav" role="tablist" :aria-label="localized('技能分類','Talent category')">
       <button v-for="tab in tabs" :key="tab.id" :data-es4-tree="tab.id" type="button" role="tab" :aria-selected="tree===tab.id" :tabindex="tree===tab.id?0:-1" data-ui-sfx="select" @click="selectTree(tab.id)" @keydown="move($event,trees,tab.id,changeTree,treeNav,'data-es4-tree')">{{ tab.name }}</button>
     </div>
-    <div ref="groupNav" class="es4-medallions" role="tablist" :aria-label="localized('選擇路線','Select path')">
-      <button v-for="entry in groups" :key="entry.id" :data-es4-discipline="entry.id" type="button" role="tab" :aria-selected="group.id===entry.id" :tabindex="group.id===entry.id?0:-1" :style="{'--medal-color':entry.color}" data-ui-sfx="select" @click="selectGroup(entry.id)" @keydown="move($event,groups.map(g=>g.id),entry.id,selectGroup,groupNav,'data-es4-discipline')">
+    <div ref="groupNav" class="es4-medallions" role="tablist" :aria-label="localized('選擇路線','Select path')" @pointerleave="clearGroupPreview" @pointercancel="clearGroupPreview" @keydown.esc="clearGroupPreview">
+      <button v-for="entry in groups" :key="entry.id" :data-es4-discipline="entry.id" type="button" role="tab" :aria-selected="selectedGroup.id===entry.id" :tabindex="selectedGroup.id===entry.id?0:-1" :data-es4-hover-preview="hoverGroup?.id===entry.id ? 'true' : undefined" @pointerenter="previewGroup($event,entry.id)" @pointerleave="leaveGroup(entry.id)" :style="{'--medal-color':entry.color}" data-ui-sfx="select" @click="selectGroup(entry.id)" @keydown="move($event,groups.map(g=>g.id),entry.id,selectGroup,groupNav,'data-es4-discipline')">
         <span class="es4-medal"><img class="es2-image-round" v-image-shimmer="image(glyphs[entry.motif]??'arcana-focus')" :src="image(glyphs[entry.motif]??'arcana-focus')" width="36" height="36" alt=""/></span><span>{{ localized(entry.name,entry.nameEn) }}</span>
       </button>
     </div>
@@ -162,8 +174,9 @@ function changeTree(id:string){if(trees.some(x=>x===id))selectTree(id as Tree)}
       <input v-if="view==='list'" v-model="query" type="search" :aria-label="localized('搜尋技能','Search talents')" :placeholder="localized('搜尋技能','Search talents')"/>
     </div>
     <p v-if="!live" class="es4-notice">{{ localized('新能力尚未開放購買。預覽不會消耗餘燼，既有研究仍可正常升級。','New talents are not yet purchasable. Preview never spends embers; original research remains available.') }}</p>
-    <HallGrowthBoard v-if="nodes.length" ref="growthBoard" :key="group.id" navigable-requirements @prerequisite="jumpToPrerequisite" :nodes="nodes" :tree="view==='graph' && tree!=='synergy'" :writable="live" :preview="!live" :class="{'es4-list':view==='list'}" @purchase="emit('purchase',$event.id,$event.rank)"/>
-    <p v-else role="status">{{ localized('沒有符合的技能','No matching talents') }}</p>
+    <HallGrowthBoard v-if="nodes.length" v-show="!hoverGroup" ref="growthBoard" :key="selectedGroup.id" navigable-requirements @prerequisite="jumpToPrerequisite" :nodes="nodes" :tree="view==='graph' && tree!=='synergy'" :writable="live && !hoverGroup" :preview="!live" :class="{'es4-list':view==='list'}" @purchase="emit('purchase',$event.id,$event.rank)"/>
+    <HallGrowthBoard v-if="hoverGroup && previewNodes.length" :key="'hover:'+hoverGroup.id" data-es4-route-preview inert :nodes="previewNodes" :tree="view==='graph' && tree!=='synergy'" :writable="false" :preview="!live" :class="{'es4-list':view==='list'}"/>
+    <p v-if="!(hoverGroup ? previewNodes : nodes).length" role="status">{{ localized('沒有符合的技能','No matching talents') }}</p>
     <section v-if="live" class="es4-attunement" :aria-label="localized('調律','Attunement')">
       <h4>{{ localized('調律配置','Attunement') }} · {{ equipped?.universal.length ?? 0 }}/2 · {{ selectedSignature ? 1 : 0 }}/1 · {{ equipped?.resonance ? 1 : 0 }}/1</h4>
       <p class="es4-notice">{{ localized('共通終極 2、英雄招牌 1、跨樹共鳴 1。只影響下一場遠征；共鳴需配戴兩個指定終極。','Two universal keystones, one hero signature and one resonance. Next run only; a resonance requires both specified keystones.') }}</p>
@@ -172,7 +185,7 @@ function changeTree(id:string){if(trees.some(x=>x===id))selectTree(id as Tree)}
         <span v-else class="es4-attune-idle">{{ localized('調律僅於下一場遠征生效','Attunement applies on the next run') }}</span>
       </div>
       <div class="es4-slots"><button v-for="id in allSlots" :key="id" type="button" class="es4-equip" :data-es4-active-slot="id" :aria-label="localized('卸下 ','Unequip ')+title(id)" @click="clearSlot(id)">{{ title(id) }} · {{ activeRanks[id] ? localized('生效中','Active') : localized('條件未滿足','Inactive') }} ×</button></div>
-      <button v-for="node in selectable" :key="node.id" type="button" class="es4-equip" :data-es4-attune="node.id" :aria-pressed="!!activeChoice(node.id)" :disabled="tree==='discipline' && !activeChoice(node.id) && (equipped?.universal.length ?? 0)>=2" @click="toggleAttunement(node.id)">{{ localized(node.name,node.nameEn) }} · {{ activeChoice(node.id) ? (activeRanks[node.id] ? localized('生效中','Active') : localized('已配置 · 未生效','Equipped · inactive')) : localized('配置','Equip') }}</button>
+      <button v-for="node in selectable" :key="node.id" type="button" class="es4-equip" :data-es4-attune="node.id" :aria-pressed="!!activeChoice(node.id)" :disabled="!!hoverGroup || (tree==='discipline' && !activeChoice(node.id) && (equipped?.universal.length ?? 0)>=2)" @click="toggleAttunement(node.id)">{{ localized(node.name,node.nameEn) }} · {{ activeChoice(node.id) ? (activeRanks[node.id] ? localized('生效中','Active') : localized('已配置 · 未生效','Equipped · inactive')) : localized('配置','Equip') }}</button>
     </section>
   </section>
 </template>
@@ -190,6 +203,9 @@ function changeTree(id:string){if(trees.some(x=>x===id))selectTree(id as Tree)}
 .es4-medal{display:grid;place-items:center;width:48px;max-width:100%;aspect-ratio:1;border-radius:50%;background:radial-gradient(ellipse at 43% 25%,#364755,#101924 78%);border:2px solid var(--medal-color);box-shadow:0 0 0 2px #161e27,inset 0 0 8px #0009;transition:transform .17s,box-shadow .17s}
 .es4-medal img{width:76%;height:76%;object-fit:contain}
 .es4-medallions button[aria-selected=true]{color:#f3d69e}
+.es4-medallions button[data-es4-hover-preview=true]{color:var(--medal-color)}
+.es4-medallions button[data-es4-hover-preview=true] .es4-medal{border-color:var(--medal-color);box-shadow:0 0 0 2px var(--medal-color),0 0 12px var(--medal-color),inset 0 0 8px #0009}
+[data-es4-route-preview]{pointer-events:none}
 .es4-medallions button[aria-selected=true] .es4-medal{border-color:#f3d69e;box-shadow:0 0 0 2px #7a6041,0 0 11px var(--medal-color),inset 0 0 8px #0009}
 .es4-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .es4-tools h4{margin:0;color:var(--es4-accent);font:700 .9rem var(--es2-font-numeric), system-ui}

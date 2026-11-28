@@ -137,3 +137,61 @@ it('renders every ES4 talent with its own WebP and the shared loading state', as
     expect(seen.size).toBe(72)
   } finally { wrapper.unmount() }
 })
+
+it('previews desktop routes without changing the committed group, node or transactions', async () => {
+  vi.stubGlobal('matchMedia', vi.fn((media:string) => ({ matches: true, media, addEventListener: vi.fn(), removeEventListener: vi.fn() })))
+  const state=createMetaState()
+  state.version=4;state.embers=50000;state.research.power=1
+  state.hall={ownership:{},attunement:{universal:[],hero:{},resonance:null}}
+  const wrapper=mount(HallTalentExplorer,{props:{state,hero:'knight',writable:true}})
+  try {
+    const offense=wrapper.get('[data-es4-discipline="offense"]')
+    const defense=wrapper.get('[data-es4-discipline="defense"]')
+    const arcana=wrapper.get('[data-es4-discipline="arcana"]')
+    const original=HALL_TALENTS.filter(n=>n.group==='offense')[1]!.id
+    await wrapper.get('[data-hall-inspect="'+original+'"]').trigger('click')
+    await defense.trigger('pointerenter',{pointerType:'mouse'})
+    expect(defense.attributes('data-es4-hover-preview')).toBe('true')
+    expect(offense.attributes('aria-selected')).toBe('true')
+    expect(defense.attributes('aria-selected')).toBe('false')
+    expect(wrapper.get('[data-es4-route-preview] [data-hall-node="defense-armor"]').exists()).toBe(true)
+    expect(wrapper.get('[data-es4-route-preview] [data-hall-confirm]').attributes('disabled')).toBeDefined()
+    await wrapper.get('[data-es4-route-preview] [data-hall-confirm]').trigger('click')
+    expect(wrapper.emitted('purchase')).toBeUndefined()
+    await defense.trigger('pointerleave',{pointerType:'mouse'})
+    expect(wrapper.find('[data-es4-route-preview]').exists()).toBe(false)
+    expect(wrapper.get('[data-hall-inspect="'+original+'"]').attributes('aria-pressed')).toBe('true')
+    await arcana.trigger('pointerenter',{pointerType:'mouse'})
+    await arcana.trigger('click')
+    await arcana.trigger('pointerleave',{pointerType:'mouse'})
+    expect(arcana.attributes('aria-selected')).toBe('true')
+    expect(wrapper.find('[data-es4-route-preview]').exists()).toBe(false)
+    expect(wrapper.get('[data-hall-node="arcana-focus"]').exists()).toBe(true)
+    await defense.trigger('pointerenter',{pointerType:'touch'})
+    expect(wrapper.find('[data-es4-route-preview]').exists()).toBe(false)
+    await defense.trigger('click')
+    expect(defense.attributes('aria-selected')).toBe('true')
+    await defense.trigger('keydown',{key:'ArrowRight'})
+    expect(arcana.attributes('aria-selected')).toBe('true')
+    await wrapper.get('[data-es4-discipline="offense"]').trigger('pointerenter',{pointerType:'mouse'})
+    await wrapper.get('[data-es4-tree="hero"]').trigger('click')
+    expect(wrapper.find('[data-es4-route-preview]').exists()).toBe(false)
+    await wrapper.get('[data-es4-tree="discipline"]').trigger('click')
+    expect(wrapper.get('[data-es4-discipline="arcana"]').attributes('aria-selected')).toBe('true')
+    expect(wrapper.emitted('attune')).toBeUndefined()
+    expect(state.embers).toBe(50000)
+  } finally {wrapper.unmount();vi.unstubAllGlobals()}
+})
+
+it('ignores synthetic hover on coarse-pointer devices and keeps click navigation', async () => {
+  vi.stubGlobal('matchMedia', vi.fn((media:string) => ({ matches: false, media })))
+  const wrapper=mount(HallTalentExplorer,{props:{state:createMetaState(),hero:'knight'}})
+  try {
+    const defense=wrapper.get('[data-es4-discipline="defense"]')
+    await defense.trigger('pointerenter',{pointerType:'mouse'})
+    expect(wrapper.find('[data-es4-route-preview]').exists()).toBe(false)
+    expect(wrapper.get('[data-es4-discipline="offense"]').attributes('aria-selected')).toBe('true')
+    await defense.trigger('click')
+    expect(defense.attributes('aria-selected')).toBe('true')
+  } finally {wrapper.unmount();vi.unstubAllGlobals()}
+})
