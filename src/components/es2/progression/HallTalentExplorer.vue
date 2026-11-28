@@ -7,6 +7,7 @@ import { resolveHallRunSnapshot } from '../../../game/content/meta/hall-state'
 import { RESEARCH } from '../../../game/content/meta/catalog'
 import type { MetaState } from '../../../game/content/meta/state'
 import HallGrowthBoard from './HallGrowthBoard.vue'
+import { vImageShimmer } from '../../shared/image-shimmer'
 import type { HallNode } from './hall-model'
 
 const props = withDefaults(defineProps<{ state: MetaState; hero: string; writable?: boolean }>(), {writable:false})
@@ -85,8 +86,8 @@ const tabs = computed(() => [
 const groups = computed(() => HALL_GROUPS.filter(group => group.kind === tree.value))
 const group = computed(() => groups.value.find(g => g.id === selections.value[tree.value]) ?? groups.value[0]!)
 const glyphs: Record<string,string> = {sword:'offense-edge',shield:'defense-armor',star:'arcana-focus',wind:'mobility-stride',gem:'hunt-salvage',spirit:'summons-bond',arrow:'ranger-aim',dagger:'shadowblade-blade',heart:'crimson-paladin-oath',link:'synergy-blade-and-bastion'}
-const art = import.meta.glob<string>('/src/assets/es4/hall/*.{svg,webp}', {eager:true,query:'?url',import:'default'})
-const image = (id:string) => {const a=hallTalent(id)?.art;return a? (a.status==='approved'?art['/'+a.futureWebp]:undefined)??art['/'+a.temporarySvg]??'':''}
+const art = import.meta.glob<string>('/src/assets/es4/hall/*.webp', {eager:true,query:'?url',import:'default'})
+const image = (id: string) => art['/' + (hallTalent(id)?.art.webp ?? '')] ?? ''
 const definitions = computed(() => hallTalentGroup(group.value.id))
 const title = (id:string) => {
   const node = hallTalent(id)
@@ -149,7 +150,7 @@ function changeTree(id:string){if(trees.some(x=>x===id))selectTree(id as Tree)}
     </div>
     <div ref="groupNav" class="es4-medallions" role="tablist" :aria-label="localized('選擇路線','Select path')">
       <button v-for="entry in groups" :key="entry.id" :data-es4-discipline="entry.id" type="button" role="tab" :aria-selected="group.id===entry.id" :tabindex="group.id===entry.id?0:-1" :style="{'--medal-color':entry.color}" data-ui-sfx="select" @click="selectGroup(entry.id)" @keydown="move($event,groups.map(g=>g.id),entry.id,selectGroup,groupNav,'data-es4-discipline')">
-        <span class="es4-medal"><img :src="image(glyphs[entry.motif]??'arcana-focus')" width="36" height="36" alt=""/></span><span>{{ localized(entry.name,entry.nameEn) }}</span>
+        <span class="es4-medal"><img class="es2-image-round" v-image-shimmer="image(glyphs[entry.motif]??'arcana-focus')" :src="image(glyphs[entry.motif]??'arcana-focus')" width="36" height="36" alt=""/></span><span>{{ localized(entry.name,entry.nameEn) }}</span>
       </button>
     </div>
     <div class="es4-tools">
@@ -167,7 +168,7 @@ function changeTree(id:string){if(trees.some(x=>x===id))selectTree(id as Tree)}
       <h4>{{ localized('調律配置','Attunement') }} · {{ equipped?.universal.length ?? 0 }}/2 · {{ selectedSignature ? 1 : 0 }}/1 · {{ equipped?.resonance ? 1 : 0 }}/1</h4>
       <p class="es4-notice">{{ localized('共通終極 2、英雄招牌 1、跨樹共鳴 1。只影響下一場遠征；共鳴需配戴兩個指定終極。','Two universal keystones, one hero signature and one resonance. Next run only; a resonance requires both specified keystones.') }}</p>
       <div class="es4-attune-status">
-      <div v-if="attuneFx" :key="attuneFx.serial" class="es4-attune-feedback" :data-hall-attunement-fx="attuneFx.kind" role="status"><img :src="image(attuneFx.id)" alt="" width="28" height="28"/><span>{{ title(attuneFx.id) }} · {{ attuneFx.kind==='release'?localized('已解除調律','Attunement released'):localized('配置已更新','Attunement updated') }}</span><i aria-hidden="true"></i></div>
+      <div v-if="attuneFx" :key="attuneFx.serial" class="es4-attune-feedback" :data-hall-attunement-fx="attuneFx.kind" role="status"><img class="es2-image-round" v-image-shimmer="image(attuneFx.id)" :src="image(attuneFx.id)" alt="" width="28" height="28"/><span>{{ title(attuneFx.id) }} · {{ attuneFx.kind==='release'?localized('已解除調律','Attunement released'):localized('配置已更新','Attunement updated') }}</span><i aria-hidden="true"></i></div>
         <span v-else class="es4-attune-idle">{{ localized('調律僅於下一場遠征生效','Attunement applies on the next run') }}</span>
       </div>
       <div class="es4-slots"><button v-for="id in allSlots" :key="id" type="button" class="es4-equip" :data-es4-active-slot="id" :aria-label="localized('卸下 ','Unequip ')+title(id)" @click="clearSlot(id)">{{ title(id) }} · {{ activeRanks[id] ? localized('生效中','Active') : localized('條件未滿足','Inactive') }} ×</button></div>

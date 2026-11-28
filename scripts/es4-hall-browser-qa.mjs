@@ -70,7 +70,19 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
           await hall.locator('[data-es4-tree="'+kind+'"]').click()
           const first=hall.locator('.hall-inspect').first()
           await assertHit(first,name+'/'+device+'/'+kind)
-          await first.locator('img').evaluate(img=>img.decode())
+          for (const group of await hall.locator('[data-es4-discipline]').all()) {
+            await group.click()
+            for (const icon of await hall.locator('.hall-map .hall-inspect img').all()) {
+              const result = await icon.evaluate(async img => {
+                await img.decode()
+                return {src: img.getAttribute('src'), width: img.naturalWidth, height: img.naturalHeight}
+              })
+              assert.ok(result.src?.includes('.webp') || result.src?.startsWith('data:image/webp'), JSON.stringify(result))
+              assert.equal(result.width, 192)
+              assert.equal(result.height, 192)
+              await icon.locator('xpath=..').locator('img[data-es2-image-state="loaded"]').waitFor({state:'attached'})
+            }
+          }
           const overflow=await hall.locator('.hall-map').evaluate(el=>el.scrollWidth-el.clientWidth)
           assert.ok(overflow<=2,name+'/'+device+'/'+kind+' graph overflow '+overflow)
         }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { hallPrerequisiteRoute, HALL_TALENTS, HALL_GROUPS, validateHallTalents, hallTalentCost, hallTalentEligible, hallTalentGroup } from './hall-talents'
 import { BALANCE } from '../../config'
 import { hallRankValues } from './hall-rank-values'
@@ -16,9 +17,8 @@ describe('ES4 talent catalog', () => {
       expect(node.nameEn.length).toBeGreaterThan(3)
       expect(node.effectEn.length).toBeGreaterThan(10)
       expect(node.art.description.length).toBeGreaterThan(20)
-      expect(node.art.futureWebp).toBe('src/assets/es4/hall/' + node.id + '@3x.webp')
-      expect(node.art.temporarySvg).toBe('src/assets/es4/hall/' + node.id + '.svg')
-      expect(node.art.status).toBe('SVG_TEMPORARY')
+      expect(node.art.webp).toBe('src/assets/es4/hall/' + node.id + '@3x.webp')
+      expect(Object.keys(node.art).sort()).toEqual(['description', 'webp'])
     }
   })
   it('uses the documented rank curve and rejects invalid ranks', () => {
@@ -52,26 +52,41 @@ describe('ES4 talent catalog', () => {
   })
 })
 
-it('keeps all functional SVG icons and unique future raster briefs available', () => {
+it('keeps exactly 72 unique native WebP icons, briefs and verified provenance without transitional art', () => {
   const manifest = readFileSync('docs/es4/hall-art-manifest.md', 'utf8')
-  const descriptions = new Set<string>()
-  const svgPaths = new Set<string>()
-  const rasterPaths = new Set<string>()
+  const provenance = JSON.parse(readFileSync('docs/es4/hall-art-provenance.json', 'utf8')) as { id: string; path: string; webp_sha256: string; bytes: number; width: number; height: number; alpha: boolean }[]
+  const descriptions = new Set<string>(), paths = new Set<string>(), hashes = new Set<string>()
+  expect(provenance).toHaveLength(72)
   for (const node of HALL_TALENTS) {
-    const { temporarySvg, futureWebp, description } = node.art
-    const svg = readFileSync(temporarySvg, 'utf8')
-    expect(svg, node.id).toContain('<svg')
-    expect(svg, node.id).toContain('viewBox="0 0 64 64"')
-    expect(svg, node.id).toContain('<path')
-    expect(manifest, node.id).toContain(futureWebp)
+    const { webp, description } = node.art
+    const bytes = readFileSync(webp)
+    const hash = createHash('sha256').update(bytes).digest('hex')
+    expect(bytes.toString('ascii', 0, 4), node.id).toBe('RIFF')
+    expect(bytes.toString('ascii', 8, 12), node.id).toBe('WEBP')
+    const format = bytes.toString('ascii', 12, 16)
+    if (format === 'VP8X') {
+      expect(bytes[20]! & 0x10, node.id).toBe(0x10)
+      expect(bytes.readUIntLE(24, 3) + 1, node.id).toBe(192)
+      expect(bytes.readUIntLE(27, 3) + 1, node.id).toBe(192)
+    } else {
+      expect(format, node.id).toBe('VP8L')
+      expect(bytes[20], node.id).toBe(0x2f)
+      const header = bytes.readUInt32LE(21)
+      expect((header & 0x3fff) + 1, node.id).toBe(192)
+      expect(((header >>> 14) & 0x3fff) + 1, node.id).toBe(192)
+      expect((header >>> 28) & 1, node.id).toBe(1)
+    }
+    expect(provenance.find(item => item.id === node.id), node.id).toMatchObject({
+      path: webp, webp_sha256: hash, bytes: bytes.length, width: 192, height: 192, alpha: true,
+    })
+    expect(manifest, node.id).toContain(webp)
     expect(manifest, node.id).toContain(description)
-    descriptions.add(description)
-    svgPaths.add(temporarySvg)
-    rasterPaths.add(futureWebp)
+    descriptions.add(description); paths.add(webp); hashes.add(hash)
   }
-  expect(descriptions.size).toBe(HALL_TALENTS.length)
-  expect(svgPaths.size).toBe(HALL_TALENTS.length)
-  expect(rasterPaths.size).toBe(HALL_TALENTS.length)
+  expect(descriptions.size).toBe(72)
+  expect(paths.size).toBe(72)
+  expect(hashes.size).toBe(72)
+  expect(readdirSync('src/assets/es4/hall').sort()).toEqual([...paths].map(path => path.split('/').pop()!).sort())
 })
 
 it('provides actual per-rank contribution and no next rank beyond the cap for every ranked node', () => {

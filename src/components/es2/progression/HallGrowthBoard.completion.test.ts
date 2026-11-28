@@ -5,7 +5,7 @@ import HallGrowthBoard from './HallGrowthBoard.vue'
 import type { HallNode } from './hall-model'
 
 const node = (id: string, rank: number, maxRank = 5, extra: Partial<HallNode> = {}): HallNode => ({
-  id, kind: 'research', title: id, description: id, art: '/test.svg', rank, maxRank,
+  id, kind: 'research', title: id, description: id, art: '/test.webp', rank, maxRank,
   cost: rank === maxRank ? null : 25, locked: false, canBuy: rank < maxRank,
   requires: [], requirements: [], ...extra,
 })
@@ -92,4 +92,24 @@ it('keeps the confirmation and ceremony status outside the foldable detail body'
     expect(wrapper.get('.hall-detail-body').find('[role="status"]').exists()).toBe(false)
     expect(wrapper.get('.hall-detail-body').find('[data-hall-confirm]').exists()).toBe(false)
   }finally{wrapper.unmount()}
+})
+
+
+it('shares native image loading, load and error handling between node and inspector', async () => {
+  const wrapper = mount(HallGrowthBoard, { props: { nodes: [node('power', 0), node('vitality', 0, 5, { art: '/other.webp' })] } })
+  try {
+    const image = wrapper.get('[data-hall-node="power"] img')
+    const detail = wrapper.get('.hall-detail-emblem img')
+    expect(image.attributes('data-es2-image-state')).toBe('loading')
+    expect(detail.attributes('data-es2-image-state')).toBe('loading')
+    await image.trigger('load')
+    expect(image.attributes('data-es2-image-state')).toBe('loaded')
+    await detail.trigger('error')
+    expect(detail.attributes('data-es2-image-state')).toBe('error')
+    await wrapper.get('[data-hall-inspect="vitality"]').trigger('click')
+    expect(detail.attributes('src')).toBe('/other.webp')
+    expect(detail.attributes('data-es2-image-state')).toBe('loading')
+    await detail.trigger('load')
+    expect(detail.attributes('data-es2-image-state')).toBe('loaded')
+  } finally { wrapper.unmount() }
 })

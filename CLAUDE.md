@@ -32,7 +32,7 @@ VITE_ES4_HALL=0 make build # optional one-off legacy build
 
 Before merging ES4 into `develop`, review the tracked `.env` default: retain explicit opt-in or set it to `0` until release approval. `make deploy` / `make deploy-pages` still dispatch remote `main`; do not silently redirect the public Pages site to ES4.
 
-**ES4 icon exception:** use the 72 semantic SVGs for functional delivery. Keep every individual future 192×192 transparent WebP path and generation brief in `docs/es4/hall-art-manifest.md` and the catalog. Final raster replacement is non-blocking visual optimization, not a functional completion gate; do not claim raster approval. Other game art rules and actual UI/audio QA remain unchanged.
+**ES4 permanent talent art:** Use the 72 canonical 192×192 transparent WebP icons, with paths and generation briefs in `docs/es4/hall-art-manifest.md` and the catalog. Use the shared HallGrowthBoard and `vImageShimmer`; no temporary SVG fallback, duplicate image state, or duplicate animation CSS. Keep visual/device acceptance separate from activation.
 
 ## Mandatory rules — read the owning file before you start
 
@@ -59,7 +59,7 @@ Each requirement lives in exactly one file, never a copy here and in a rule. Rul
 | BOSS arrival countdown UI, BOSS phase body size | `.claude/rules/boss-visuals.md` |
 | Combat feedback, skill growth, encounters, reward experience and game-feel acceptance | `.claude/rules/game-feel.md` |
 | Lobby, Adventurer Hall, hero selection panels, last expedition selection, hero cosmetic cards (every new or updated hero), **expedition mode CRUD and shared mode icon contract (every new or updated mode)** | `.claude/rules/hero-lobby.md` |
-| ES4 Adventurer Hall skill trees, temporary SVG, final WebP, hero talents, attunement, graph and audiovisual UX | `docs/es4/hall-ui-art-contract.md`, `docs/superpowers/specs/2026-11-27-es4-skill-ecosystem-design.md`, `docs/superpowers/plans/2026-11-27-es4-skill-ecosystem.md` |
+| ES4 Adventurer Hall skill trees, WebP-only talent art, hero talents, attunement, graph and audiovisual UX | `docs/es4/hall-ui-art-contract.md`, `docs/superpowers/specs/2026-11-27-es4-skill-ecosystem-design.md`, `docs/superpowers/plans/2026-11-27-es4-skill-ecosystem.md` |
 | Post-ES4 endgame chapters, monster ecology, mode selection, difficulty and reward design | `docs/es4/deferred-endgame-scope.md` (separate future workstream; not part of skill-tree implementation) |
 | Unlocked playtest (`make *-unlocked`, `VITE_ES2_UNLOCKED`), anything that could ship a test unlock | `.claude/rules/unlock-separation.md` |
 | Version bump, `CHANGELOG.md`, release, GitHub Pages deploy, DEV-only QA surfaces | `docs/release-process.md` |

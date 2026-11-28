@@ -124,10 +124,8 @@
       "effect": "起始攻擊 +1%/階（新永久攻擊池）",
       "effectEn": "+1% starting attack per rank.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/offense-edge.svg",
-        "futureWebp": "src/assets/es4/hall/offense-edge@3x.webp",
-        "description": "Single tempered sword with a sharpened silver edge. Original Eclipse Survivors dark-fantasy icon; Warfare palette #cf8275, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/offense-edge@3x.webp",
+        "description": "Single tempered sword with a sharpened silver edge. Original Eclipse Survivors dark-fantasy icon; Warfare palette #cf8275, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -148,10 +146,8 @@
       "effect": "暴擊率 +0.5 個百分點/階",
       "effectEn": "+0.5 percentage points critical chance per rank.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/offense-precision.svg",
-        "futureWebp": "src/assets/es4/hall/offense-precision@3x.webp",
-        "description": "An engraved eye with a focused central pupil. Original Eclipse Survivors dark-fantasy icon; Warfare palette #cf8275, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/offense-precision@3x.webp",
+        "description": "An engraved eye with a focused central pupil. Original Eclipse Survivors dark-fantasy icon; Warfare palette #cf8275, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -172,10 +168,8 @@
       "effect": "每次擊殺獲 1 層戰意，持續 4 秒；每層傷害 +0.2%×階，上限 3 層，刷新而不疊時間",
       "effectEn": "Kills grant a stack for 4s; +0.2% damage per rank per stack, up to 3 stacks. Refresh duration only.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/offense-momentum.svg",
-        "futureWebp": "src/assets/es4/hall/offense-momentum@3x.webp",
-        "description": "Three ascending flame tongues inside a broken circlet. Original Eclipse Survivors dark-fantasy icon; Warfare palette #cf8275, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/offense-momentum@3x.webp",
+        "description": "Three ascending flame tongues inside a broken circlet. Original Eclipse Survivors dark-fantasy icon; Warfare palette #cf8275, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -196,10 +190,8 @@
       "effect": "對低於 25% HP 的敵人傷害 +1%/階",
       "effectEn": "+1% damage per rank against targets below 25% HP.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/offense-execution.svg",
-        "futureWebp": "src/assets/es4/hall/offense-execution@3x.webp",
-        "description": "Heavy cleaver crossing a fractured armor plate. Original Eclipse Survivors dark-fantasy icon; Warfare palette #cf8275, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/offense-execution@3x.webp",
+        "description": "Heavy cleaver crossing a fractured armor plate. Original Eclipse Survivors dark-fantasy icon; Warfare palette #cf8275, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -220,10 +212,8 @@
       "effect": "基本攻擊冷卻 -0.8%/階",
       "effectEn": "Basic attack cooldown −0.8% per rank.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/offense-fervor.svg",
-        "futureWebp": "src/assets/es4/hall/offense-fervor@3x.webp",
-        "description": "Twin short blades crossing in a rapid diagonal. Original Eclipse Survivors dark-fantasy icon; Warfare palette #cf8275, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/offense-fervor@3x.webp",
+        "description": "Twin short blades crossing in a rapid diagonal. Original Eclipse Survivors dark-fantasy icon; Warfare palette #cf8275, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -248,10 +238,8 @@
       "effect": "基本攻擊第 8 次命中造成一次額外 50% 基礎傷害；內置冷卻 3 秒，不觸發自身",
       "effectEn": "Every eighth basic hit adds 50% base damage; 3s cooldown, no recursive proc.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/offense-war-master.svg",
-        "futureWebp": "src/assets/es4/hall/offense-war-master@3x.webp",
-        "description": "A crowned blade with a small eight-point seal. Original Eclipse Survivors dark-fantasy icon; Warfare palette #cf8275, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/offense-war-master@3x.webp",
+        "description": "A crowned blade with a small eight-point seal. Original Eclipse Survivors dark-fantasy icon; Warfare palette #cf8275, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -272,10 +260,8 @@
       "effect": "最大生命 +4/階",
       "effectEn": "+4 maximum HP per rank.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/defense-constitution.svg",
-        "futureWebp": "src/assets/es4/hall/defense-constitution@3x.webp",
-        "description": "Solid heart set in a hammered metal frame. Original Eclipse Survivors dark-fantasy icon; Bastion palette #c7ad78, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/defense-constitution@3x.webp",
+        "description": "Solid heart set in a hammered metal frame. Original Eclipse Survivors dark-fantasy icon; Bastion palette #c7ad78, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -296,10 +282,8 @@
       "effect": "所受傷害 -1%/階",
       "effectEn": "Incoming damage −1% per rank.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/defense-armor.svg",
-        "futureWebp": "src/assets/es4/hall/defense-armor@3x.webp",
-        "description": "Broad steel shield with a reinforced central rib. Original Eclipse Survivors dark-fantasy icon; Bastion palette #c7ad78, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/defense-armor@3x.webp",
+        "description": "Broad steel shield with a reinforced central rib. Original Eclipse Survivors dark-fantasy icon; Bastion palette #c7ad78, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -320,10 +304,8 @@
       "effect": "每秒恢復最大生命 0.03%/階",
       "effectEn": "Restore 0.03% maximum HP per second per rank.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/defense-recovery.svg",
-        "futureWebp": "src/assets/es4/hall/defense-recovery@3x.webp",
-        "description": "A leaf sprouting through a healing droplet. Original Eclipse Survivors dark-fantasy icon; Bastion palette #c7ad78, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/defense-recovery@3x.webp",
+        "description": "A leaf sprouting through a healing droplet. Original Eclipse Survivors dark-fantasy icon; Bastion palette #c7ad78, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -344,10 +326,8 @@
       "effect": "生命低於 30% 時所受傷害額外 -1%/階",
       "effectEn": "Below 30% HP, take an additional 1% less damage per rank.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/defense-resolve.svg",
-        "futureWebp": "src/assets/es4/hall/defense-resolve@3x.webp",
-        "description": "Cracked shield held together by a central rivet. Original Eclipse Survivors dark-fantasy icon; Bastion palette #c7ad78, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/defense-resolve@3x.webp",
+        "description": "Cracked shield held together by a central rivet. Original Eclipse Survivors dark-fantasy icon; Bastion palette #c7ad78, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -368,10 +348,8 @@
       "effect": "每 20 秒獲最大生命 0.8%×階的護盾，持續 5 秒，不累積",
       "effectEn": "Every 20s gain a shield worth 0.8% max HP per rank for 5s; no stacking.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/defense-ward.svg",
-        "futureWebp": "src/assets/es4/hall/defense-ward@3x.webp",
-        "description": "A small protective sigil enclosed by an arc. Original Eclipse Survivors dark-fantasy icon; Bastion palette #c7ad78, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/defense-ward@3x.webp",
+        "description": "A small protective sigil enclosed by an arc. Original Eclipse Survivors dark-fantasy icon; Bastion palette #c7ad78, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -396,10 +374,8 @@
       "effect": "承受將生命降至 25% 以下的一擊後獲 8% 最大生命護盾，持續 4 秒；冷卻 45 秒，不免死",
       "effectEn": "After surviving a hit that crosses below 25% HP, gain an 8% max-HP shield for 4s; 45s cooldown.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/defense-last-stand.svg",
-        "futureWebp": "src/assets/es4/hall/defense-last-stand@3x.webp",
-        "description": "Fortress crown over a raised shield. Original Eclipse Survivors dark-fantasy icon; Bastion palette #c7ad78, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/defense-last-stand@3x.webp",
+        "description": "Fortress crown over a raised shield. Original Eclipse Survivors dark-fantasy icon; Bastion palette #c7ad78, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -420,10 +396,8 @@
       "effect": "武器技能傷害 +0.8%/階",
       "effectEn": "+0.8% weapon skill damage per rank.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/arcana-focus.svg",
-        "futureWebp": "src/assets/es4/hall/arcana-focus@3x.webp",
-        "description": "Faceted arcane crystal at the center of a rune. Original Eclipse Survivors dark-fantasy icon; Arcana palette #b29ad8, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/arcana-focus@3x.webp",
+        "description": "Faceted arcane crystal at the center of a rune. Original Eclipse Survivors dark-fantasy icon; Arcana palette #b29ad8, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -444,10 +418,8 @@
       "effect": "武器技能冷卻 -0.8%/階",
       "effectEn": "Weapon skill cooldown −0.8% per rank.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/arcana-celerity.svg",
-        "futureWebp": "src/assets/es4/hall/arcana-celerity@3x.webp",
-        "description": "Hourglass encircled by two turning runes. Original Eclipse Survivors dark-fantasy icon; Arcana palette #b29ad8, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/arcana-celerity@3x.webp",
+        "description": "Hourglass encircled by two turning runes. Original Eclipse Survivors dark-fantasy icon; Arcana palette #b29ad8, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -468,10 +440,8 @@
       "effect": "具範圍的技能半徑 +1%/階",
       "effectEn": "+1% radius per rank for area skills.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/arcana-reach.svg",
-        "futureWebp": "src/assets/es4/hall/arcana-reach@3x.webp",
-        "description": "Three expanding concentric arcs. Original Eclipse Survivors dark-fantasy icon; Arcana palette #b29ad8, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/arcana-reach@3x.webp",
+        "description": "Three expanding concentric arcs. Original Eclipse Survivors dark-fantasy icon; Arcana palette #b29ad8, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -492,10 +462,8 @@
       "effect": "既有緩速持續時間 +2%/階，不延長 Boss 控制免疫",
       "effectEn": "+2% existing slow duration per rank; respect boss control immunity.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/arcana-frostbind.svg",
-        "futureWebp": "src/assets/es4/hall/arcana-frostbind@3x.webp",
-        "description": "Six-point frost crystal with icy tips. Original Eclipse Survivors dark-fantasy icon; Arcana palette #b29ad8, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/arcana-frostbind@3x.webp",
+        "description": "Six-point frost crystal with icy tips. Original Eclipse Survivors dark-fantasy icon; Arcana palette #b29ad8, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -516,10 +484,8 @@
       "effect": "對已受元素狀態影響的敵人技能傷害 +0.6%/階",
       "effectEn": "+0.6% skill damage per rank against elemental-status targets.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/arcana-resonance.svg",
-        "futureWebp": "src/assets/es4/hall/arcana-resonance@3x.webp",
-        "description": "Interlocking flame and frost-shaped facets. Original Eclipse Survivors dark-fantasy icon; Arcana palette #b29ad8, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/arcana-resonance@3x.webp",
+        "description": "Interlocking flame and frost-shaped facets. Original Eclipse Survivors dark-fantasy icon; Arcana palette #b29ad8, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -544,10 +510,8 @@
       "effect": "每 12 秒下一次符合條件的武器技能產生 35% 傷害的迴響；沿用目標上限，不重觸發",
       "effectEn": "Every 12s the next qualifying weapon skill echoes for 35% damage; preserve target caps and prevent recursion.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/arcana-echo.svg",
-        "futureWebp": "src/assets/es4/hall/arcana-echo@3x.webp",
-        "description": "Double arcane sigils with a small reflected center. Original Eclipse Survivors dark-fantasy icon; Arcana palette #b29ad8, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/arcana-echo@3x.webp",
+        "description": "Double arcane sigils with a small reflected center. Original Eclipse Survivors dark-fantasy icon; Arcana palette #b29ad8, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -568,10 +532,8 @@
       "effect": "移速 +1%/階",
       "effectEn": "+1% movement speed per rank.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/mobility-stride.svg",
-        "futureWebp": "src/assets/es4/hall/mobility-stride@3x.webp",
-        "description": "Boot wing with a forward sweeping trail. Original Eclipse Survivors dark-fantasy icon; Windwalk palette #81bea0, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/mobility-stride@3x.webp",
+        "description": "Boot wing with a forward sweeping trail. Original Eclipse Survivors dark-fantasy icon; Windwalk palette #81bea0, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -592,10 +554,8 @@
       "effect": "既有 Dash 冷卻 -1%/階",
       "effectEn": "Existing Dash cooldown −1% per rank.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/mobility-dash.svg",
-        "futureWebp": "src/assets/es4/hall/mobility-dash@3x.webp",
-        "description": "Two forward chevrons over a trail. Original Eclipse Survivors dark-fantasy icon; Windwalk palette #81bea0, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/mobility-dash@3x.webp",
+        "description": "Two forward chevrons over a trail. Original Eclipse Survivors dark-fantasy icon; Windwalk palette #81bea0, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -616,10 +576,8 @@
       "effect": "移動時所受接觸傷害 -0.6%/階",
       "effectEn": "While moving, contact damage −0.6% per rank.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/mobility-evasion.svg",
-        "futureWebp": "src/assets/es4/hall/mobility-evasion@3x.webp",
-        "description": "Light shield with a lateral slipstream. Original Eclipse Survivors dark-fantasy icon; Windwalk palette #81bea0, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/mobility-evasion@3x.webp",
+        "description": "Light shield with a lateral slipstream. Original Eclipse Survivors dark-fantasy icon; Windwalk palette #81bea0, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -640,10 +598,8 @@
       "effect": "Dash 後 2 秒移速 +1%/階，刷新不疊加",
       "effectEn": "After Dash, +1% movement speed per rank for 2s; refresh only.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/mobility-afterwind.svg",
-        "futureWebp": "src/assets/es4/hall/mobility-afterwind@3x.webp",
-        "description": "A curved wake trailing a small arrow. Original Eclipse Survivors dark-fantasy icon; Windwalk palette #81bea0, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/mobility-afterwind@3x.webp",
+        "description": "A curved wake trailing a small arrow. Original Eclipse Survivors dark-fantasy icon; Windwalk palette #81bea0, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -664,10 +620,8 @@
       "effect": "移動期間基本攻擊射程 +1%/階（不改近戰判定形狀）",
       "effectEn": "+1% basic attack reach per rank while moving; preserve melee shape.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/mobility-hunter.svg",
-        "futureWebp": "src/assets/es4/hall/mobility-hunter@3x.webp",
-        "description": "Long arrow framed by a distance reticle. Original Eclipse Survivors dark-fantasy icon; Windwalk palette #81bea0, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/mobility-hunter@3x.webp",
+        "description": "Long arrow framed by a distance reticle. Original Eclipse Survivors dark-fantasy icon; Windwalk palette #81bea0, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -692,10 +646,8 @@
       "effect": "Dash 完成後 2 秒內下一次基本攻擊 +25% 傷害；冷卻 8 秒",
       "effectEn": "After Dash, next basic attack within 2s gains 25% damage; 8s cooldown.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/mobility-windstep.svg",
-        "futureWebp": "src/assets/es4/hall/mobility-windstep@3x.webp",
-        "description": "Winged blade passing through a wind sigil. Original Eclipse Survivors dark-fantasy icon; Windwalk palette #81bea0, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/mobility-windstep@3x.webp",
+        "description": "Winged blade passing through a wind sigil. Original Eclipse Survivors dark-fantasy icon; Windwalk palette #81bea0, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -716,10 +668,8 @@
       "effect": "拾取半徑 +2%/階",
       "effectEn": "+2% pickup radius per rank.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/hunt-magnet.svg",
-        "futureWebp": "src/assets/es4/hall/hunt-magnet@3x.webp",
-        "description": "Horseshoe magnet pulling three small motes. Original Eclipse Survivors dark-fantasy icon; Expedition palette #d7b76f, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/hunt-magnet@3x.webp",
+        "description": "Horseshoe magnet pulling three small motes. Original Eclipse Survivors dark-fantasy icon; Expedition palette #d7b76f, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -740,10 +690,8 @@
       "effect": "經驗獲取 +0.5%/階",
       "effectEn": "+0.5% XP gain per rank.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/hunt-learning.svg",
-        "futureWebp": "src/assets/es4/hall/hunt-learning@3x.webp",
-        "description": "Open field journal with a central spark. Original Eclipse Survivors dark-fantasy icon; Expedition palette #d7b76f, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/hunt-learning@3x.webp",
+        "description": "Open field journal with a central spark. Original Eclipse Survivors dark-fantasy icon; Expedition palette #d7b76f, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -764,10 +712,8 @@
       "effect": "每場前 1–5 次普通寶箱揭曉提供一次額外免費重擲額度（每次最多 1、全場最多 5；不增寶箱內容）",
       "effectEn": "First 1–5 ordinary chest reveals grant one free reroll each; max 5 per run, no extra loot.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/hunt-salvage.svg",
-        "futureWebp": "src/assets/es4/hall/hunt-salvage@3x.webp",
-        "description": "A faceted relic inspected by an engraved lens. Original Eclipse Survivors dark-fantasy icon; Expedition palette #d7b76f, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/hunt-salvage@3x.webp",
+        "description": "A faceted relic inspected by an engraved lens. Original Eclipse Survivors dark-fantasy icon; Expedition palette #d7b76f, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -788,10 +734,8 @@
       "effect": "拾取既有回血物品時恢復量 +2%/階",
       "effectEn": "+2% healing from existing health pickups per rank.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/hunt-sustain.svg",
-        "futureWebp": "src/assets/es4/hall/hunt-sustain@3x.webp",
-        "description": "Small stoppered potion with a medical cross. Original Eclipse Survivors dark-fantasy icon; Expedition palette #d7b76f, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/hunt-sustain@3x.webp",
+        "description": "Small stoppered potion with a medical cross. Original Eclipse Survivors dark-fantasy icon; Expedition palette #d7b76f, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -812,10 +756,8 @@
       "effect": "結算基礎餘燼 +0.4%/階，不放大成就、里程碑或其他獎勵",
       "effectEn": "+0.4% base settlement embers per rank; exclude milestone and other rewards.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/hunt-fortune.svg",
-        "futureWebp": "src/assets/es4/hall/hunt-fortune@3x.webp",
-        "description": "A single glowing ember within a coin rim. Original Eclipse Survivors dark-fantasy icon; Expedition palette #d7b76f, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/hunt-fortune@3x.webp",
+        "description": "A single glowing ember within a coin rim. Original Eclipse Survivors dark-fantasy icon; Expedition palette #d7b76f, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -840,10 +782,8 @@
       "effect": "每場首次精英擊殺後得到一次普通寶箱選項重擲額度（共用上限 5；不生成寶箱）",
       "effectEn": "First elite kill grants an ordinary chest reroll charge; shared cap 5, no extra chest.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/hunt-pathfinder.svg",
-        "futureWebp": "src/assets/es4/hall/hunt-pathfinder@3x.webp",
-        "description": "Four-point compass with a marked north route. Original Eclipse Survivors dark-fantasy icon; Expedition palette #d7b76f, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/hunt-pathfinder@3x.webp",
+        "description": "Four-point compass with a marked north route. Original Eclipse Survivors dark-fantasy icon; Expedition palette #d7b76f, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -864,10 +804,8 @@
       "effect": "召喚／持續效果傷害 +0.8%/階；同一來源只套一類",
       "effectEn": "+0.8% summon or persistent-effect damage per rank; apply only one source class.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/summons-bond.svg",
-        "futureWebp": "src/assets/es4/hall/summons-bond@3x.webp",
-        "description": "Bound spectral wisp above a contract seal. Original Eclipse Survivors dark-fantasy icon; Spiritcraft palette #80becb, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/summons-bond@3x.webp",
+        "description": "Bound spectral wisp above a contract seal. Original Eclipse Survivors dark-fantasy icon; Spiritcraft palette #80becb, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -888,10 +826,8 @@
       "effect": "有生命值的召喚物最大 HP +2%/階；無 HP 的效果改為持續時間 +0.5%/階",
       "effectEn": "+2% summon max HP per rank, or +0.5% duration for effects without HP.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/summons-tenacity.svg",
-        "futureWebp": "src/assets/es4/hall/summons-tenacity@3x.webp",
-        "description": "Spectral shield enclosing a small wisp. Original Eclipse Survivors dark-fantasy icon; Spiritcraft palette #80becb, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/summons-tenacity@3x.webp",
+        "description": "Spectral shield enclosing a small wisp. Original Eclipse Survivors dark-fantasy icon; Spiritcraft palette #80becb, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -912,10 +848,8 @@
       "effect": "有限時間召喚與持續效果時長 +1%/階，不增加 tick 頻率",
       "effectEn": "+1% finite summon and persistent-effect duration per rank; unchanged tick frequency.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/summons-duration.svg",
-        "futureWebp": "src/assets/es4/hall/summons-duration@3x.webp",
-        "description": "A spectral hourglass with a trailing wisp. Original Eclipse Survivors dark-fantasy icon; Spiritcraft palette #80becb, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/summons-duration@3x.webp",
+        "description": "A spectral hourglass with a trailing wisp. Original Eclipse Survivors dark-fantasy icon; Spiritcraft palette #80becb, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -936,10 +870,8 @@
       "effect": "召喚物攻擊間隔 -0.6%/階；無召喚者的持續效果傷害 +0.4%/階",
       "effectEn": "Summon attack interval −0.6% per rank, or +0.4% persistent-effect damage without a summon.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/summons-command.svg",
-        "futureWebp": "src/assets/es4/hall/summons-command@3x.webp",
-        "description": "Three spirit motes beneath a command crest. Original Eclipse Survivors dark-fantasy icon; Spiritcraft palette #80becb, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/summons-command@3x.webp",
+        "description": "Three spirit motes beneath a command crest. Original Eclipse Survivors dark-fantasy icon; Spiritcraft palette #80becb, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -960,10 +892,8 @@
       "effect": "召喚或施放持續效果後獲 3 秒傷害減免 0.6%/階；冷卻 12 秒",
       "effectEn": "Summon or persistent cast grants 0.6% damage reduction per rank for 3s; 12s cooldown.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/summons-soulward.svg",
-        "futureWebp": "src/assets/es4/hall/summons-soulward@3x.webp",
-        "description": "Curved translucent ward enclosing a soul flame. Original Eclipse Survivors dark-fantasy icon; Spiritcraft palette #80becb, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/summons-soulward@3x.webp",
+        "description": "Curved translucent ward enclosing a soul flame. Original Eclipse Survivors dark-fantasy icon; Spiritcraft palette #80becb, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -988,10 +918,8 @@
       "effect": "每 15 秒首次合格召喚攻擊／持續效果命中額外造成 30% 傷害；不可連鎖觸發",
       "effectEn": "Every 15s first eligible summon or persistent hit adds 30% damage; no recursive trigger.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/summons-chorus.svg",
-        "futureWebp": "src/assets/es4/hall/summons-chorus@3x.webp",
-        "description": "Three distinct wisps converging into one chorus. Original Eclipse Survivors dark-fantasy icon; Spiritcraft palette #80becb, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/summons-chorus@3x.webp",
+        "description": "Three distinct wisps converging into one chorus. Original Eclipse Survivors dark-fantasy icon; Spiritcraft palette #80becb, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1007,10 +935,8 @@
       "effect": "近戰基本攻擊傷害 +1%/階",
       "effectEn": "+1% melee basic attack damage per rank.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/knight-discipline.svg",
-        "futureWebp": "src/assets/es4/hall/knight-discipline@3x.webp",
-        "description": "Knight's steel blade with a broad crossguard. Original Eclipse Survivors dark-fantasy icon; Knight palette #c1c9ce, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/knight-discipline@3x.webp",
+        "description": "Knight's steel blade with a broad crossguard. Original Eclipse Survivors dark-fantasy icon; Knight palette #c1c9ce, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1031,10 +957,8 @@
       "effect": "受正面接觸傷害 -1%/階（以最後有效面向判定）",
       "effectEn": "Frontal contact damage −1% per rank; use last valid facing.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/knight-guard.svg",
-        "futureWebp": "src/assets/es4/hall/knight-guard@3x.webp",
-        "description": "Angular shield with an outward-facing ridge. Original Eclipse Survivors dark-fantasy icon; Knight palette #c1c9ce, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/knight-guard@3x.webp",
+        "description": "Angular shield with an outward-facing ridge. Original Eclipse Survivors dark-fantasy icon; Knight palette #c1c9ce, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1055,10 +979,8 @@
       "effect": "有效受傷後 3 秒內下一次近戰攻擊 +2%/階；冷卻 6 秒",
       "effectEn": "After effective damage, next melee attack within 3s gains 2% damage per rank; 6s cooldown.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/knight-riposte.svg",
-        "futureWebp": "src/assets/es4/hall/knight-riposte@3x.webp",
-        "description": "Sword returning around a curved parry arc. Original Eclipse Survivors dark-fantasy icon; Knight palette #c1c9ce, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/knight-riposte@3x.webp",
+        "description": "Sword returning around a curved parry arc. Original Eclipse Survivors dark-fantasy icon; Knight palette #c1c9ce, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1079,10 +1001,8 @@
       "effect": "Dash 結束獲 6% 最大 HP 護盾，4 秒，冷卻 15 秒",
       "effectEn": "Dash end grants a 6% max-HP shield for 4s; 15s cooldown.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/knight-bulwark.svg",
-        "futureWebp": "src/assets/es4/hall/knight-bulwark@3x.webp",
-        "description": "Layered fortress shield with a winged flank. Original Eclipse Survivors dark-fantasy icon; Knight palette #c1c9ce, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/knight-bulwark@3x.webp",
+        "description": "Layered fortress shield with a winged flank. Original Eclipse Survivors dark-fantasy icon; Knight palette #c1c9ce, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1103,10 +1023,8 @@
       "effect": "觸發回刃時對最多 3 個相鄰目標造成 45% 基礎傷害；冷卻 10 秒",
       "effectEn": "Riposte triggers 45% base damage to up to 3 nearby targets; 10s cooldown.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/knight-iron-counter.svg",
-        "futureWebp": "src/assets/es4/hall/knight-iron-counter@3x.webp",
-        "description": "Heavy returning strike inside three impact marks. Original Eclipse Survivors dark-fantasy icon; Knight palette #c1c9ce, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/knight-iron-counter@3x.webp",
+        "description": "Heavy returning strike inside three impact marks. Original Eclipse Survivors dark-fantasy icon; Knight palette #c1c9ce, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1122,10 +1040,8 @@
       "effect": "遠程基本攻擊傷害 +1%/階",
       "effectEn": "+1% ranged basic attack damage per rank.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/ranger-aim.svg",
-        "futureWebp": "src/assets/es4/hall/ranger-aim@3x.webp",
-        "description": "Taut bow with a long silver arrow. Original Eclipse Survivors dark-fantasy icon; Ranger palette #8ebc91, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/ranger-aim@3x.webp",
+        "description": "Taut bow with a long silver arrow. Original Eclipse Survivors dark-fantasy icon; Ranger palette #8ebc91, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1146,10 +1062,8 @@
       "effect": "同一目標連續 3 次基本攻擊命中後，下次命中 +2%/階，最多追蹤 1 個目標",
       "effectEn": "After 3 consecutive basic hits on one tracked target, next hit gains 2% damage per rank.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/ranger-mark.svg",
-        "futureWebp": "src/assets/es4/hall/ranger-mark@3x.webp",
-        "description": "Target mark with a small arrowhead. Original Eclipse Survivors dark-fantasy icon; Ranger palette #8ebc91, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/ranger-mark@3x.webp",
+        "description": "Target mark with a small arrowhead. Original Eclipse Survivors dark-fantasy icon; Ranger palette #8ebc91, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1170,10 +1084,8 @@
       "effect": "移動時基本攻擊冷卻 -0.6%/階",
       "effectEn": "While moving, basic attack cooldown −0.6% per rank.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/ranger-skirmish.svg",
-        "futureWebp": "src/assets/es4/hall/ranger-skirmish@3x.webp",
-        "description": "A feathered arrow following a sweeping path. Original Eclipse Survivors dark-fantasy icon; Ranger palette #8ebc91, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/ranger-skirmish@3x.webp",
+        "description": "A feathered arrow following a sweeping path. Original Eclipse Survivors dark-fantasy icon; Ranger palette #8ebc91, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1194,10 +1106,8 @@
       "effect": "每 8 秒下一發基本射擊可穿透 1 名額外敵人；既有穿透上限仍有效",
       "effectEn": "Every 8s next basic shot pierces one extra enemy within existing limits.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/ranger-piercing-moon.svg",
-        "futureWebp": "src/assets/es4/hall/ranger-piercing-moon@3x.webp",
-        "description": "An arrow passing through a crescent moon. Original Eclipse Survivors dark-fantasy icon; Ranger palette #8ebc91, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/ranger-piercing-moon@3x.webp",
+        "description": "An arrow passing through a crescent moon. Original Eclipse Survivors dark-fantasy icon; Ranger palette #8ebc91, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1218,10 +1128,8 @@
       "effect": "Dash 後下一發基本射擊附加一發 35% 傷害箭；冷卻 10 秒",
       "effectEn": "After Dash, next basic shot adds a 35% damage arrow; 10s cooldown.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/ranger-storm-hunter.svg",
-        "futureWebp": "src/assets/es4/hall/ranger-storm-hunter@3x.webp",
-        "description": "Two arrows splitting along a wind trail. Original Eclipse Survivors dark-fantasy icon; Ranger palette #8ebc91, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/ranger-storm-hunter@3x.webp",
+        "description": "Two arrows splitting along a wind trail. Original Eclipse Survivors dark-fantasy icon; Ranger palette #8ebc91, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1237,10 +1145,8 @@
       "effect": "武器技能傷害 +1%/階",
       "effectEn": "+1% weapon skill damage per rank.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/wizard-study.svg",
-        "futureWebp": "src/assets/es4/hall/wizard-study@3x.webp",
-        "description": "Open arcane grimoire with a violet crystal. Original Eclipse Survivors dark-fantasy icon; Wizard palette #b09bdd, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/wizard-study@3x.webp",
+        "description": "Open arcane grimoire with a violet crystal. Original Eclipse Survivors dark-fantasy icon; Wizard palette #b09bdd, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1261,10 +1167,8 @@
       "effect": "具範圍的技能半徑 +1%/階",
       "effectEn": "+1% area skill radius per rank.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/wizard-circle.svg",
-        "futureWebp": "src/assets/es4/hall/wizard-circle@3x.webp",
-        "description": "Engraved ritual circle with expanding rim. Original Eclipse Survivors dark-fantasy icon; Wizard palette #b09bdd, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/wizard-circle@3x.webp",
+        "description": "Engraved ritual circle with expanding rim. Original Eclipse Survivors dark-fantasy icon; Wizard palette #b09bdd, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1285,10 +1189,8 @@
       "effect": "武器技能冷卻 -0.6%/階",
       "effectEn": "Weapon skill cooldown −0.6% per rank.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/wizard-channel.svg",
-        "futureWebp": "src/assets/es4/hall/wizard-channel@3x.webp",
-        "description": "Two joined arcane hourglass chambers. Original Eclipse Survivors dark-fantasy icon; Wizard palette #b09bdd, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/wizard-channel@3x.webp",
+        "description": "Two joined arcane hourglass chambers. Original Eclipse Survivors dark-fantasy icon; Wizard palette #b09bdd, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1309,10 +1211,8 @@
       "effect": "每 12 秒下一次區域技能命中造成一次 40% 傷害的小型爆發，最多 5 目標",
       "effectEn": "Every 12s next area hit creates a 40% burst, max 5 targets.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/wizard-star-collapse.svg",
-        "futureWebp": "src/assets/es4/hall/wizard-star-collapse@3x.webp",
-        "description": "A collapsing star with five distinct rays. Original Eclipse Survivors dark-fantasy icon; Wizard palette #b09bdd, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/wizard-star-collapse@3x.webp",
+        "description": "A collapsing star with five distinct rays. Original Eclipse Survivors dark-fantasy icon; Wizard palette #b09bdd, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1333,10 +1233,8 @@
       "effect": "每第 6 次合格技能施放產生 30% 傷害的額外迴響；冷卻 10 秒",
       "effectEn": "Every sixth eligible cast echoes for 30% damage; 10s cooldown.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/wizard-double-sigil.svg",
-        "futureWebp": "src/assets/es4/hall/wizard-double-sigil@3x.webp",
-        "description": "Twin intersecting rune circles. Original Eclipse Survivors dark-fantasy icon; Wizard palette #b09bdd, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/wizard-double-sigil@3x.webp",
+        "description": "Twin intersecting rune circles. Original Eclipse Survivors dark-fantasy icon; Wizard palette #b09bdd, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1352,10 +1250,8 @@
       "effect": "基本攻擊暴擊率 +0.6 個百分點/階",
       "effectEn": "+0.6 percentage points basic attack critical chance per rank.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/shadowblade-blade.svg",
-        "futureWebp": "src/assets/es4/hall/shadowblade-blade@3x.webp",
-        "description": "Two curved shadow daggers in an X. Original Eclipse Survivors dark-fantasy icon; Shadowblade palette #9da8d7, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/shadowblade-blade@3x.webp",
+        "description": "Two curved shadow daggers in an X. Original Eclipse Survivors dark-fantasy icon; Shadowblade palette #9da8d7, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1376,10 +1272,8 @@
       "effect": "既有影襲潛行時長 +2%/階，不增加免傷時間",
       "effectEn": "+2% existing stealth duration per rank; no added invulnerability.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/shadowblade-vanish.svg",
-        "futureWebp": "src/assets/es4/hall/shadowblade-vanish@3x.webp",
-        "description": "A hooded shadow fading into a trailing crescent. Original Eclipse Survivors dark-fantasy icon; Shadowblade palette #9da8d7, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/shadowblade-vanish@3x.webp",
+        "description": "A hooded shadow fading into a trailing crescent. Original Eclipse Survivors dark-fantasy icon; Shadowblade palette #9da8d7, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1400,10 +1294,8 @@
       "effect": "離開潛行後首擊傷害 +2%/階；每次潛行只觸發一次",
       "effectEn": "First hit after stealth gains 2% damage per rank, once per stealth.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/shadowblade-ambush.svg",
-        "futureWebp": "src/assets/es4/hall/shadowblade-ambush@3x.webp",
-        "description": "A dagger striking from a dark crescent. Original Eclipse Survivors dark-fantasy icon; Shadowblade palette #9da8d7, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/shadowblade-ambush@3x.webp",
+        "description": "A dagger striking from a dark crescent. Original Eclipse Survivors dark-fantasy icon; Shadowblade palette #9da8d7, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1424,10 +1316,8 @@
       "effect": "Q 影襲結束後殘影攻擊 1 個合格目標，40% 傷害，冷卻 10 秒",
       "effectEn": "After Q shadow assault, a phantom strikes one eligible target for 40% damage; 10s cooldown.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/shadowblade-phantom.svg",
-        "futureWebp": "src/assets/es4/hall/shadowblade-phantom@3x.webp",
-        "description": "A ghostly dagger-bearing silhouette. Original Eclipse Survivors dark-fantasy icon; Shadowblade palette #9da8d7, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/shadowblade-phantom@3x.webp",
+        "description": "A ghostly dagger-bearing silhouette. Original Eclipse Survivors dark-fantasy icon; Shadowblade palette #9da8d7, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1448,10 +1338,8 @@
       "effect": "伏擊首擊對生命低於 25% 目標額外 +30% 傷害；冷卻 12 秒，不強制秒殺",
       "effectEn": "Ambush first hit against targets below 25% HP gains 30% damage; 12s cooldown, no instant kill.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/shadowblade-assassin.svg",
-        "futureWebp": "src/assets/es4/hall/shadowblade-assassin@3x.webp",
-        "description": "A descending dark dagger over a fractured mark. Original Eclipse Survivors dark-fantasy icon; Shadowblade palette #9da8d7, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/shadowblade-assassin@3x.webp",
+        "description": "A descending dark dagger over a fractured mark. Original Eclipse Survivors dark-fantasy icon; Shadowblade palette #9da8d7, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1467,10 +1355,8 @@
       "effect": "召喚物傷害 +1%/階",
       "effectEn": "+1% summon damage per rank.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/spirit-summoner-pact.svg",
-        "futureWebp": "src/assets/es4/hall/spirit-summoner-pact@3x.webp",
-        "description": "A spectral contract with a tied spirit flame. Original Eclipse Survivors dark-fantasy icon; Spirit Summoner palette #82c8cf, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/spirit-summoner-pact@3x.webp",
+        "description": "A spectral contract with a tied spirit flame. Original Eclipse Survivors dark-fantasy icon; Spirit Summoner palette #82c8cf, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1491,10 +1377,8 @@
       "effect": "召喚物攻擊冷卻 -0.6%/階",
       "effectEn": "Summon attack cooldown −0.6% per rank.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/spirit-summoner-pack.svg",
-        "futureWebp": "src/assets/es4/hall/spirit-summoner-pack@3x.webp",
-        "description": "Three small spectral heads arranged around a crest. Original Eclipse Survivors dark-fantasy icon; Spirit Summoner palette #82c8cf, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/spirit-summoner-pack@3x.webp",
+        "description": "Three small spectral heads arranged around a crest. Original Eclipse Survivors dark-fantasy icon; Spirit Summoner palette #82c8cf, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1515,10 +1399,8 @@
       "effect": "既有 Q 靈潮回復量 +3%/階",
       "effectEn": "+3% existing Q spirit-surge healing per rank.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/spirit-summoner-mend.svg",
-        "futureWebp": "src/assets/es4/hall/spirit-summoner-mend@3x.webp",
-        "description": "A heart linked to a small spectral wisp. Original Eclipse Survivors dark-fantasy icon; Spirit Summoner palette #82c8cf, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/spirit-summoner-mend@3x.webp",
+        "description": "A heart linked to a small spectral wisp. Original Eclipse Survivors dark-fantasy icon; Spirit Summoner palette #82c8cf, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1539,10 +1421,8 @@
       "effect": "Q 靈潮後 4 秒召喚傷害 +15%，冷卻 15 秒；不增加實體數",
       "effectEn": "After Q spirit surge, +15% summon damage for 4s; 15s cooldown, no extra entities.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/spirit-summoner-legion.svg",
-        "futureWebp": "src/assets/es4/hall/spirit-summoner-legion@3x.webp",
-        "description": "A central spirit flanked by two smaller familiars. Original Eclipse Survivors dark-fantasy icon; Spirit Summoner palette #82c8cf, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/spirit-summoner-legion@3x.webp",
+        "description": "A central spirit flanked by two smaller familiars. Original Eclipse Survivors dark-fantasy icon; Spirit Summoner palette #82c8cf, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1563,10 +1443,8 @@
       "effect": "Q 回復後獲最大 HP 5% 護盾，4 秒，冷卻 15 秒",
       "effectEn": "After Q healing, gain 5% max-HP shield for 4s; 15s cooldown.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/spirit-summoner-soul-bond.svg",
-        "futureWebp": "src/assets/es4/hall/spirit-summoner-soul-bond@3x.webp",
-        "description": "Heart and soul flame joined by two links. Original Eclipse Survivors dark-fantasy icon; Spirit Summoner palette #82c8cf, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/spirit-summoner-soul-bond@3x.webp",
+        "description": "Heart and soul flame joined by two links. Original Eclipse Survivors dark-fantasy icon; Spirit Summoner palette #82c8cf, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1582,10 +1460,8 @@
       "effect": "既有 Q 血誓屏障吸收上限 +2%/階，生命代價不變",
       "effectEn": "+2% existing Q blood-oath shield capacity per rank; unchanged HP cost.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/crimson-paladin-oath.svg",
-        "futureWebp": "src/assets/es4/hall/crimson-paladin-oath@3x.webp",
-        "description": "Crimson shield with a single blood-red seal. Original Eclipse Survivors dark-fantasy icon; Crimson Paladin palette #d18a80, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/crimson-paladin-oath@3x.webp",
+        "description": "Crimson shield with a single blood-red seal. Original Eclipse Survivors dark-fantasy icon; Crimson Paladin palette #d18a80, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1606,10 +1482,8 @@
       "effect": "屏障存續中受傷減免 +0.6%/階；自損不減免",
       "effectEn": "During shield, damage reduction +0.6% per rank; self-cost unaffected.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/crimson-paladin-sacrifice.svg",
-        "futureWebp": "src/assets/es4/hall/crimson-paladin-sacrifice@3x.webp",
-        "description": "A heart beneath a protective crimson arc. Original Eclipse Survivors dark-fantasy icon; Crimson Paladin palette #d18a80, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/crimson-paladin-sacrifice@3x.webp",
+        "description": "A heart beneath a protective crimson arc. Original Eclipse Survivors dark-fantasy icon; Crimson Paladin palette #d18a80, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1630,10 +1504,8 @@
       "effect": "既有屏障終結爆發傷害 +2%/階",
       "effectEn": "+2% existing shield-end burst damage per rank.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/crimson-paladin-vengeance.svg",
-        "futureWebp": "src/assets/es4/hall/crimson-paladin-vengeance@3x.webp",
-        "description": "Crimson flame bursting from a cracked shield. Original Eclipse Survivors dark-fantasy icon; Crimson Paladin palette #d18a80, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/crimson-paladin-vengeance@3x.webp",
+        "description": "Crimson flame bursting from a cracked shield. Original Eclipse Survivors dark-fantasy icon; Crimson Paladin palette #d18a80, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1654,10 +1526,8 @@
       "effect": "屏障正常結束後 3 秒獲每秒最大 HP 1% 回復；冷卻 20 秒，不抵銷全部代價",
       "effectEn": "After normal shield end, heal 1% max HP per second for 3s; 20s cooldown.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/crimson-paladin-blood-sanctuary.svg",
-        "futureWebp": "src/assets/es4/hall/crimson-paladin-blood-sanctuary@3x.webp",
-        "description": "Circular blood-oath sanctuary with a central drop. Original Eclipse Survivors dark-fantasy icon; Crimson Paladin palette #d18a80, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/crimson-paladin-blood-sanctuary@3x.webp",
+        "description": "Circular blood-oath sanctuary with a central drop. Original Eclipse Survivors dark-fantasy icon; Crimson Paladin palette #d18a80, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1678,10 +1548,8 @@
       "effect": "既有報復爆發半徑 +15%、傷害 +20%；冷卻 20 秒，目標上限不變",
       "effectEn": "Existing vengeance burst radius +15%, damage +20%; 20s cooldown, unchanged target cap.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/crimson-paladin-crimson-reckoning.svg",
-        "futureWebp": "src/assets/es4/hall/crimson-paladin-crimson-reckoning@3x.webp",
-        "description": "Crimson judgment blade above a radial impact. Original Eclipse Survivors dark-fantasy icon; Crimson Paladin palette #d18a80, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/crimson-paladin-crimson-reckoning@3x.webp",
+        "description": "Crimson judgment blade above a radial impact. Original Eclipse Survivors dark-fantasy icon; Crimson Paladin palette #d18a80, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1706,10 +1574,8 @@
       "effect": "有效受傷後 4 秒內首個戰王追加攻擊 +20% 傷害；冷卻 15 秒",
       "effectEn": "Within 4s of effective damage, first Warlord extra hit gains 20% damage; 15s cooldown.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/synergy-blade-and-bastion.svg",
-        "futureWebp": "src/assets/es4/hall/synergy-blade-and-bastion@3x.webp",
-        "description": "Crossed sword and shield united by a metal link. Original Eclipse Survivors dark-fantasy icon; Resonance palette #e1c18a, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/synergy-blade-and-bastion@3x.webp",
+        "description": "Crossed sword and shield united by a metal link. Original Eclipse Survivors dark-fantasy icon; Resonance palette #e1c18a, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1734,10 +1600,8 @@
       "effect": "Dash 後 3 秒內一次迴響額外 +15% 傷害；冷卻 15 秒",
       "effectEn": "Within 3s of Dash, one echo gains 15% damage; 15s cooldown.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/synergy-spellwind.svg",
-        "futureWebp": "src/assets/es4/hall/synergy-spellwind@3x.webp",
-        "description": "Arcane star intertwined with a curved wind ribbon. Original Eclipse Survivors dark-fantasy icon; Resonance palette #e1c18a, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/synergy-spellwind@3x.webp",
+        "description": "Arcane star intertwined with a curved wind ribbon. Original Eclipse Survivors dark-fantasy icon; Resonance palette #e1c18a, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1762,10 +1626,8 @@
       "effect": "一次符合兩類的命中只觸發較強額外攻擊，並額外 +10% 傷害；冷卻 15 秒",
       "effectEn": "Dual-class hit uses only the stronger extra hit, +10% damage; 15s cooldown.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/synergy-soulforge.svg",
-        "futureWebp": "src/assets/es4/hall/synergy-soulforge@3x.webp",
-        "description": "Spectral flame inside an arcane forge ring. Original Eclipse Survivors dark-fantasy icon; Resonance palette #e1c18a, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/synergy-soulforge@3x.webp",
+        "description": "Spectral flame inside an arcane forge ring. Original Eclipse Survivors dark-fantasy icon; Resonance palette #e1c18a, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1790,10 +1652,8 @@
       "effect": "每場首次精英擊殺後額外 5 秒 +8% 移速；不新增獎勵",
       "effectEn": "First elite kill each run grants +8% movement speed for 5s; no extra reward.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/synergy-hunter-instinct.svg",
-        "futureWebp": "src/assets/es4/hall/synergy-hunter-instinct@3x.webp",
-        "description": "Compass and arrow joined by a gold clasp. Original Eclipse Survivors dark-fantasy icon; Resonance palette #e1c18a, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/synergy-hunter-instinct@3x.webp",
+        "description": "Compass and arrow joined by a gold clasp. Original Eclipse Survivors dark-fantasy icon; Resonance palette #e1c18a, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1818,10 +1678,8 @@
       "effect": "不滅堡壘觸發後 4 秒召喚／持續效果傷害 +10%；冷卻 45 秒",
       "effectEn": "After Immortal Bastion, summon/persistent damage +10% for 4s; 45s cooldown.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/synergy-guardian-spirits.svg",
-        "futureWebp": "src/assets/es4/hall/synergy-guardian-spirits@3x.webp",
-        "description": "Protective shield paired with a spirit flame. Original Eclipse Survivors dark-fantasy icon; Resonance palette #e1c18a, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/synergy-guardian-spirits@3x.webp",
+        "description": "Protective shield paired with a spirit flame. Original Eclipse Survivors dark-fantasy icon; Resonance palette #e1c18a, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     },
     {
@@ -1846,10 +1704,8 @@
       "effect": "每場首次精英擊殺後下一次戰王追加攻擊 +25% 傷害；不增加餘燼",
       "effectEn": "First elite kill each run empowers next Warlord extra hit by 25%; no extra embers.",
       "art": {
-        "temporarySvg": "src/assets/es4/hall/synergy-reaper.svg",
-        "futureWebp": "src/assets/es4/hall/synergy-reaper@3x.webp",
-        "description": "Reaping blade paired with a compass seal. Original Eclipse Survivors dark-fantasy icon; Resonance palette #e1c18a, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.",
-        "status": "SVG_TEMPORARY"
+        "webp": "src/assets/es4/hall/synergy-reaper@3x.webp",
+        "description": "Reaping blade paired with a compass seal. Original Eclipse Survivors dark-fantasy icon; Resonance palette #e1c18a, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display."
       }
     }
   ]

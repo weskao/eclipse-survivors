@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
 import { t } from '../../../i18n'
+import { vImageShimmer } from '../../shared/image-shimmer'
 import { hallEdges, hallNodeState, hallRows, type HallNode } from './hall-model'
 const props = withDefaults(defineProps<{ nodes: readonly HallNode[]; writable?: boolean; tree?: boolean; preview?: boolean; navigableRequirements?: boolean }>(), { writable: true, tree: false, preview: false })
 const emit = defineEmits<{ purchase: [node: HallNode]; prerequisite: [id: string] }>()
@@ -102,7 +103,7 @@ watch(() => props.nodes, (nodes, previous) => {
                 <span class="hall-ring-metal" aria-hidden="true"></span>
                 <span class="hall-ring-ticks" aria-hidden="true"></span>
                 <span v-if="node.rank > 0 && node.rank < node.maxRank" class="hall-ring-tip" aria-hidden="true"></span>
-                <img :src="node.art" alt="" width="64" height="64" loading="lazy" decoding="async" draggable="false" />
+                <img class="es2-image-round" v-image-shimmer="node.art" :src="node.art" alt="" width="64" height="64" loading="lazy" decoding="async" draggable="false" />
                 <span v-if="completion(node) !== 'none'" class="hall-completion-crest" aria-hidden="true"><i></i></span>
                 <span class="hall-rank">{{ completion(node) === 'mastered' ? 'MAX' : node.rank + ' / ' + node.maxRank }}</span>
               </span>
@@ -121,7 +122,7 @@ watch(() => props.nodes, (nodes, previous) => {
     </div>
     <aside v-if="active" class="hall-detail" data-hall-detail :data-hall-detail-completion="completion(active)" :data-rank-complete="String(completion(active) === 'mastered')" :aria-label="t('節點詳情')">
       <div class="hall-detail-heading">
-        <div class="hall-detail-emblem"><img :src="active.art" alt="" width="48" height="48" /></div>
+        <div class="hall-detail-emblem"><img class="es2-image-round" v-image-shimmer="active.art" :src="active.art" alt="" width="48" height="48" /></div>
         <div class="hall-detail-title">
           <small>{{ t(active.kind === 'research' ? '永久研究' : active.kind === 'legacy' ? '永久強化' : '起始裝備與祝福') }}</small>
           <strong>{{ t(active.title) }}</strong>

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { HALL_GROUPS, HALL_TALENTS } from '../../../game/content/meta/hall-talents'
 import { createMetaState } from '../../../game/content/meta/state'
 import HallTalentExplorer from './HallTalentExplorer.vue'
 
@@ -106,4 +107,33 @@ it('reserves the feedback region without replacing the attunement buttons or pre
   expect(wrapper.find('[data-hall-attunement-fx]').exists()).toBe(false)
   expect(wrapper.find('[data-es4-attune="offense-war-master"]').exists()).toBe(true)
   wrapper.unmount()
+})
+
+
+it('renders every ES4 talent with its own WebP and the shared loading state', async () => {
+  const urls = import.meta.glob<string>('/src/assets/es4/hall/*.webp', { eager: true, query: '?url', import: 'default' })
+  const wrapper = mount(HallTalentExplorer, { props: { state: createMetaState(), hero: 'knight' } })
+  try {
+    const seen = new Set<string>()
+    for (const group of HALL_GROUPS) {
+      await wrapper.get('[data-es4-tree="' + group.kind + '"]').trigger('click')
+      await wrapper.get('[data-es4-discipline="' + group.id + '"]').trigger('click')
+      for (const node of HALL_TALENTS.filter(n => n.group === group.id)) {
+        const expected = urls['/src/assets/es4/hall/' + node.id + '@3x.webp']
+        expect(expected, node.id).toBeTruthy()
+        const image = wrapper.get('[data-hall-node="' + node.id + '"] img')
+        expect(image.attributes('src'), node.id).toBe(expected)
+        expect(image.attributes('data-es2-image-state'), node.id).toBeDefined()
+        await wrapper.get('[data-hall-inspect="' + node.id + '"]').trigger('click')
+        expect(wrapper.get('.hall-detail-emblem img').attributes('src')).toBe(expected)
+        expect(wrapper.get('.hall-detail-emblem img').attributes('data-es2-image-state')).toBeDefined()
+        seen.add(node.id)
+      }
+      for (const image of wrapper.findAll('.es4-medal img')) {
+        expect(Object.values(urls)).toContain(image.attributes('src'))
+        expect(image.attributes('data-es2-image-state')).toBeDefined()
+      }
+    }
+    expect(seen.size).toBe(72)
+  } finally { wrapper.unmount() }
 })

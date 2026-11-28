@@ -7,7 +7,7 @@ export interface HallTalent {
   requires: readonly { id: string; rank: number }[]
   masteryGate: number; firstCost: number; costStep: number
   effect: string; effectEn: string
-  art: { temporarySvg: string; futureWebp: string; description: string; status: string }
+  art: { webp: string; description: string }
 }
 export const HALL_TALENTS: readonly HallTalent[] = data.talents
 export const HALL_GROUPS = data.groups

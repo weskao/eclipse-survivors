@@ -257,20 +257,20 @@ Design: [spec](docs/superpowers/specs/2026-11-27-es4-skill-ecosystem-design.md);
 - [ ] Wave 3 / spirit-summoner: five hero-specific nodes, mastery gates, two signature choices, runtime and TDD.
 - [ ] Wave 3 / crimson-paladin: five hero-specific nodes, mastery gates, two signature choices, runtime and TDD.
 - [ ] Wave 4: attunement slots and six cross-tree resonances; immutable run snapshot, conflict tests.
-- [ ] Wave 5: mobile-first graph, categories, inspector, 72 usable semantic SVG assets, bilingual layouts. Final WebP optimization is separate.
+- [ ] Wave 5: mobile-first graph, categories, inspector, 72 WebP assets, bilingual layouts.
 - [ ] Wave 6: distinct rank, signature, resonance and unlock ceremonies; audio/VFX/accessibility tests.
-- [ ] Wave 7: balance and performance report, full CI, real device/browser, SVG legibility/audio review, release readiness (final Hall WebP optimization excluded).
+- [ ] Wave 7: balance and performance report, full CI, real device/browser, WebP legibility/audio review, release readiness.
 No gameplay implementation or asset admission is claimed by the planning checkbox. Existing Hall QA remains open above.
 
 
-### ES4 UI/UX and temporary art (skill-tree scope)
+### ES4 UI/UX and WebP art (skill-tree scope)
 - [x] Semantic, bilingual 72-node catalog with validated DAG, price, mastery and art contract.
 - [x] Compact constellation navigation, medallion controls, shared graph and inspector, clear read-only state until real transactions exist (source implemented; runtime QA pending).
-- [x] 72 temporary SVG icons plus individual future WebP paths and art briefs (source created).
-- [x] Verify all 72 SVG paths and corresponding unique future WebP paths and per-image descriptions exist in the catalog/manifest (repository tree and manifest audit; not visual approval).
-- [ ] **Non-blocking visual optimization:** replace and approve 72 final WebP assets using [individual image paths and briefs](docs/es4/hall-art-manifest.md). Do not block functional Wave 5/7 completion on this item.
+- [x] 72 WebP files present with individual canonical paths and art briefs (repository tree and provenance inventory).
+- [ ] Verify all 72 WebP paths, file hashes, dimensions, alpha and individual briefs against the catalog/provenance with automated tests.
+- [ ] Verify the WebP-only migration (72 temporary files removed, shared HallGrowthBoard and image Shimmer) in CI and real browser/device screenshots; approve the existing art only after visual QA. See [individual image paths and briefs](docs/es4/hall-art-manifest.md).
 - [ ] Real owned/equipped progression, signature/resonance purchase and run effects; enable purchase only after persistence and runtime integration.
-- [ ] Actual responsive matrix, keyboard and touch behavior, motion and audio quality; SVG legibility and CI.
+- [ ] Actual responsive matrix, keyboard and touch behavior, motion and audio quality; WebP legibility and CI.
 
 ### Deferred endgame — transferred to ES5 planning; no ES4 gameplay implementation
 
@@ -283,7 +283,7 @@ No gameplay implementation or asset admission is claimed by the planning checkbo
 
 See [deferred endgame scope](docs/es4/deferred-endgame-scope.md) and the ES5 section below. Existing enemy/chapter/mode/difficulty implementation stays unchanged in this skill-tree workstream.
 
-Catalog and SVG source created; full CI and runtime transactions are not yet verified. Do not enable talent purchases until the authoritative runtime is ready.
+Catalog and WebP source present; full CI and runtime transactions are not yet verified. Do not enable talent purchases until the authoritative runtime is ready.
 
 ES4 explorer is read-only in normal builds; the isolated unlocked DEV strategy now implements V4 migration, ownership, combat hooks and attunement. Full end-to-end verification and remaining gameplay gaps are still open. The original core research remains active.
 

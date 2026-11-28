@@ -41,3 +41,6 @@ img[data-es2-image-state="error"] { content: url("data:image/gif;base64,R0lGODlh
 }
 :is([data-es2-reduce-motion="true"], [data-es2-reduce-flashing="true"]) [data-es2-image-state="loading"],
 :is([data-es2-reduce-motion="true"], [data-es2-reduce-flashing="true"]) .es2-mode-sigil:has(> img[data-es2-image-state="loading"])::before { animation: none !important; }
+
+/* Rounded icon skeletons share the same load/error animation; loaded art is never clipped. */
+.es2-image-round:is([data-es2-image-state="loading"], [data-es2-image-state="error"]) { border-radius: 50%; }
