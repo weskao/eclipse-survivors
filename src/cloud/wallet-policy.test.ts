@@ -10,6 +10,12 @@ describe('Twilight Embers cloud policy', () => {
     expect(walletPlan(null, 0, wallet(100, 2))).toBe('restore')
     expect(walletPlan(null, 80, wallet(100, 2))).toBe('conflict')
   })
+  it('adopts guest progress only into an account with no cloud wallet yet', () => {
+    expect(walletPlan(null, 0, wallet(0, 0), 120)).toBe('adopt')
+    expect(walletPlan(null, 0, wallet(100, 2), 120)).toBe('restore')
+    expect(walletPlan(null, 0, wallet(0, 0), null)).toBe('restore')
+    expect(walletPlan(wallet(0, 1), 0, wallet(0, 0), 120)).toBe('restore')
+  })
   it('uploads gains and spending only against unchanged cloud revision', () => {
     expect(walletPlan(wallet(100, 2), 125, wallet(100, 2))).toBe('upload')
     expect(walletPlan(wallet(100, 2), 75, wallet(100, 2))).toBe('upload')

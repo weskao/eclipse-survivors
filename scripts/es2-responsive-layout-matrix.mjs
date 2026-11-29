@@ -783,6 +783,31 @@ try {
       await page.locator('[data-es2-return-lobby]').click()
       await page.locator('.es2-start').waitFor({ state: 'visible' })
       await verifyDock()
+      const verifyHeroIdentity = async () => {
+        const identity=page.locator('.es2-hud__identity')
+        const layout=await identity.evaluate(el=>{
+          const eyebrow=el.querySelector('.es2-hud__hero-eyebrow')
+          const name=el.querySelector('strong')
+          const vitals=el.closest('.es2-hud__vitals')
+          if(!eyebrow || !name || !vitals)throw new Error('Missing normal hero HUD identity')
+          const compact=matchMedia('(max-width: 700px), (orientation: landscape) and (max-height: 520px) and (max-width: 1100px), (pointer: coarse) and (max-width: 1100px)').matches
+          const y=element=>element.getBoundingClientRect().top
+          const h=eyebrow.getBoundingClientRect().height
+          const hp=vitals.querySelector('.es2-hud__track--health')
+          const xp=vitals.querySelector('.es2-hud__track--xp')
+          return {compact,hidden:getComputedStyle(eyebrow).display==='none',height:h,
+            nameOffset:y(name)-y(el),nameHeight:name.getBoundingClientRect().height,
+            hpHeight:hp.getBoundingClientRect().height,xpHeight:xp.getBoundingClientRect().height,
+            ordered:y(name)<y(hp)&&y(hp)<y(xp)}
+        })
+        assert.equal(layout.hidden,layout.compact,name+': decorative hero eyebrow visibility')
+        if(layout.compact){
+          assert.equal(layout.height,0,name+': hidden eyebrow reserves height')
+          assert.ok(Math.abs(layout.nameOffset)<=1,name+': hero name did not move up')
+        }
+        assert.ok(layout.nameHeight>0&&layout.hpHeight>0&&layout.xpHeight>0&&layout.ordered,
+          name+': essential hero vitals missing or out of order '+JSON.stringify(layout))
+      }
       let startedGame = false
       if (mobile && name.startsWith('tablet-')) {
         // Touch tablets must not render a permanent desktop equipment bar over
@@ -821,6 +846,7 @@ try {
         await page.screenshot({ path: destination + '/' + name + '-menu.png', animations: 'disabled' })
       }
       if (startedGame) {
+        await verifyHeroIdentity()
         await page.locator('[data-es2-pause]').click()
         await page.locator('#paused').waitFor({ state: 'visible' })
         const layers = await page.evaluate(() => ({
@@ -843,6 +869,7 @@ try {
         await page.locator('[data-hero-id="spirit-summoner"]').click()
         await page.locator('.es2-start').click()
         await page.locator('.es2-hud--active').waitFor({ state: 'visible', timeout: 30000 })
+        await verifyHeroIdentity()
         // Stress the actual rendered HUD with a long health/status value, independent of combat RNG.
         const healthLayout = await page.locator('.es2-hud__health-head').first().evaluate(row => {
           const value = row.lastElementChild
@@ -860,6 +887,12 @@ try {
           healthLayout.valueRight <= healthLayout.heroRight + 1 &&
           healthLayout.heroRight <= healthLayout.controlsLeft + 1 && healthLayout.valueOverflow <= 1,
           name + ': health/status overflows player panel ' + JSON.stringify(healthLayout))
+      }
+      if (!startedGame && mobile && width>height && height<=520) {
+        await page.locator('.es2-start').click()
+        await page.locator('.es2-hud--active').waitFor({state:'visible',timeout:30000})
+        await verifyHeroIdentity()
+        await page.screenshot({path:destination+'/'+name+'-game.png',animations:'disabled'})
       }
       assert.deepEqual(errors, [], name + ': uncaught browser exceptions')
       console.log('PASS ' + name + ': settings, scale, language, archive tabs and viewport bounds')

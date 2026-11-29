@@ -147,11 +147,12 @@ describe('hero foot status', () => {
     return { arcs, rects, calls: fake.calls }
   }
 
-  it('shows full HP and empty XP tracks even when dash is ready', () => {
+  it('hides full HP and keeps the empty XP track visible even when dash is ready', () => {
     const { arcs, rects } = readout({ y: 100, hp: 100, max: 100, xp: 0, need: 50 })
     expect(arcs).toEqual([])
-    expect(rects.some(r => r.y === 122 && r.fill === '#d65854' && r.w === 56)).toBe(true)
+    expect(rects.some(r => r.y === 122)).toBe(false)
     expect(rects.filter(r => r.y === 129).map(r => r.w)).toEqual([56, 0])
+    expect(readout({ y:100,hp:99,max:100,xp:25,need:50 }).rects.some(r=>r.y===122&&r.fill==='#d65854')).toBe(true)
     expect(readout({ dashCd: -0.1 }, { time: 0.1 }).arcs).toEqual([])
   })
 

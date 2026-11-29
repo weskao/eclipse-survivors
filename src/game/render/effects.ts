@@ -10,7 +10,7 @@ import { drawProjectileSprite, type ProjectileSprites } from './projectile-art'
 import { drawEnergyMissile, drawEnergyTrail, drawZoneMotes } from './energy-art'
 import { meleeArtId, type HeroAttackSprites } from './hero-attack-art'
 import { drawHitImpact } from './hit-impact'
-import { drawHeroHealthBar, sampleHealthBar, type HealthBarTarget, type HealthBarMotion } from './health-bars'
+import { drawHeroHealthBar, sampleHealthBar, shouldShowHealthBar, type HealthBarTarget, type HealthBarMotion } from './health-bars'
 
 const BLAZE_COLORS = ['#ffd8a0', '#ff9e4c', '#ff6b31']
 const LIGHTNING_LAYERS = [[9, '#63b7ff', 15], [4, '#b3deff', 10], [1.4, '#ffffff', 3]] as const
@@ -196,7 +196,7 @@ export function drawHeroStatus(ctx: Ctx2D, s: GameState, hero: Hero, ox: number,
     ctx.restore()
   }
   const motion = sampleHealthBar(hero, s.worldClock, healthBars, reducedMotion)
-  if (showHp) drawHeroHealthBar(ctx, motion, x, y + 22, STATUS_BAR_WIDTH, reduceFlashing)
+  if (showHp && shouldShowHealthBar(motion)) drawHeroHealthBar(ctx, motion, x, y + 22, STATUS_BAR_WIDTH, reduceFlashing)
   if (showXp) {
     const ratio = hero.need > 0 && Number.isFinite(hero.xp) && Number.isFinite(hero.need)
       ? Math.max(0, Math.min(1, hero.xp / hero.need)) : 0
@@ -206,6 +206,10 @@ export function drawHeroStatus(ctx: Ctx2D, s: GameState, hero: Hero, ox: number,
     ctx.fillRect(left, y + 29, STATUS_BAR_WIDTH, 3)
     ctx.fillStyle = '#83e4ef'
     ctx.fillRect(left, y + 29, STATUS_BAR_WIDTH * ratio, 3)
+    // A narrow rim keeps the empty XP track readable against dark terrain.
+    ctx.strokeStyle = '#83e4ef80'
+    ctx.lineWidth = 1
+    ctx.strokeRect(left - .5, y + 28.5, STATUS_BAR_WIDTH + 1, 4)
     ctx.restore()
   }
 }

@@ -77,7 +77,9 @@ function tap(id: string): void {
   if (earlyTap) { earlyTap = false; return }
   choose(id)
 }
-watch(() => [props.active, uniqueItems.value.map(item => item.id).join('|'), props.kind, props.chestId, props.rerolls], () => {
+// Track primitive offer identities independently; artwork/accessibility changes
+// may create a new items array without changing the actual offer.
+watch([() => props.active, () => uniqueItems.value.map(item => item.id).join('|'), () => props.kind, () => props.chestId, () => props.rerolls], () => {
   selecting.value = false
   revealComplete.value = false
   offerSequence.value++

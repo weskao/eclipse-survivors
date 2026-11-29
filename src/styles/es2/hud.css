@@ -606,6 +606,9 @@
   .es2-hud__boss-warning-count b { font-size: 16px; }
   .es2-hud__boss-warning-track { margin-top: 4px; }
 }
+@media (max-width: 700px), (orientation: landscape) and (max-height: 520px) and (max-width: 1100px), (pointer: coarse) and (max-width: 1100px) {
+  .es2-hud__identity > .es2-hud__hero-eyebrow { display: none; }
+}
 @media (max-width: 700px), (orientation: landscape) and (max-height: 520px) {
   .es2-hud__eyebrow, .es2-hud__counter small, .es2-hud__health-head, .es2-hud__boss-phase,
   .es2-hud__boss-pointer-distance, .es2-hud__boss-warning-text > span, .es2-hud__boss-warning-count small,

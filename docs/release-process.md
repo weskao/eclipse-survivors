@@ -75,6 +75,7 @@ The release workflow verifies this rule against the latest published GitHub Rele
 ## Deferred checks (re-check on the next release)
 
 - **Hero production-art approval — skipped for the current release only.** The v1.3.0 release set `src/assets/es2/production/heroes/manifest.json` and its three hero entries to `approved` (see its `approvalNote`) without manual visual review. Before publishing the next version, confirm that approval is backed by real manual visual review (identity vs. canonical portrait, native 3× detail, all required facings/actions per `.claude/rules/character-art-3x.md`). If it is not, revert that status to `incomplete` / `pending-visual-review`. Do not carry this skip forward.
+  - Owner deferred this check again for v1.3.1 and v1.3.2 (2026-11-29). Manual review is still outstanding; the next release must close or revert it.
 
 ## Troubleshooting
 
