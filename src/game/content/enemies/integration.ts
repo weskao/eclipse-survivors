@@ -1,6 +1,7 @@
 import { damageHero, emitCombatContact, hit, resolveHallBurst } from '../../combat'
 import { hallExtraHit, hallKill, hallOutgoing } from '../meta/hall-runtime'
 import { BALANCE } from '../../config'
+import { recordOutgoingDamage } from '../../combat-telemetry'
 import { recordKill } from '../../kill-streak'
 import { compactXpGems } from '../../xp-gems'
 import { burst, pushDamageNumber } from '../../fx'
@@ -120,7 +121,7 @@ export function createFactionBridge(options: FactionBridgeOptions) {
       hooks.sfx('kill')
       if (reward.elite) hooks.contactSfx?.('eliteKill')
       options.onReward?.(reward)
-    })
+    }, (potential, effective) => recordOutgoingDamage(state, potential, effective, hooks.hallSource))
     if (applied > 0) {
       if (critical) markHealthCritical(enemy)
       const heavy = enemy.radius >= 24 || !!enemy.affix || classifyHealthImpact(applied / enemy.max) === 'heavy'
@@ -129,7 +130,6 @@ export function createFactionBridge(options: FactionBridgeOptions) {
         enemy.visualHold = critical ? BALANCE.combat.hitStopCriticalSeconds : BALANCE.combat.hitStopHeavySeconds
         enemy.lastVisualHoldAt = state.time
       }
-      state.damageDealt += applied
       pushDamageNumber(state, { x: enemy.x, y: enemy.y - 38, life: critical ? 0.82 : 0.62,
         value: Math.round(applied), boss: false, critical, kind: kind ?? (heavy ? 'heavy' : undefined), multiplier: modified / amount })
       const angle = Math.atan2(enemy.y - sourceY, enemy.x - sourceX)

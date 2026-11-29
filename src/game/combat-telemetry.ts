@@ -1,11 +1,27 @@
 import type { GameState } from './types'
 
-export interface CombatSample { seconds: number; xp: number; kills: number; dps: number; enemies: number; killsPerMinute: number }
-export interface CombatTelemetry { xpEarned: number; firstUpgradeAt: number | null; nextSampleAt: number; samples: CombatSample[] }
+export interface CombatSample { seconds: number; xp: number; kills: number; dps: number; enemies: number; killsPerMinute: number; hp: number | null; maxHp: number | null; damageTaken: number; overkill: number }
+type DamageSource = import('./content/meta/hall-runtime').HallDamageSource | 'unclassified'
+interface DamageTotals { effective: number; overkill: number }
+export interface CombatTelemetry { xpEarned: number; firstUpgradeAt: number | null; nextSampleAt: number; samples: CombatSample[]; overkill: number; damageBySource: Record<DamageSource, DamageTotals> }
 const INTERVAL = 10
 const MAX_SAMPLES = 120
 export function emptyCombatTelemetry(): CombatTelemetry {
-  return { xpEarned: 0, firstUpgradeAt: null, nextSampleAt: INTERVAL, samples: [] }
+  const zero = (): DamageTotals => ({ effective: 0, overkill: 0 })
+  return { xpEarned: 0, firstUpgradeAt: null, nextSampleAt: INTERVAL, samples: [], overkill: 0,
+    damageBySource: { basic: zero(), weapon: zero(), persistent: zero(), summon: zero(), hero: zero(), proc: zero(), unclassified: zero() } }
+}
+
+/** potential is post-mitigation damage; effective is the actual HP removed. */
+export function recordOutgoingDamage(s: GameState, potential: number, effective: number, source: DamageSource = 'unclassified'): void {
+  if (!Number.isFinite(potential) || !Number.isFinite(effective) || effective <= 0 || potential < effective) return
+  const overkill = potential - effective
+  const t = s.combatTelemetry
+  const totals = t.damageBySource[source]
+  s.damageDealt += effective
+  t.overkill += overkill
+  totals.effective += effective
+  totals.overkill += overkill
 }
 
 /** Both actor pools share the same living-pressure definition. */
@@ -23,6 +39,7 @@ export function sampleCombat(s: GameState, factionEnemies?: readonly { hp: numbe
   const seconds = s.time
   const enemies = countLivingEnemies(s.mobs, factionEnemies)
   if (t.samples.length >= MAX_SAMPLES) t.samples.shift()
-  t.samples.push({ seconds, xp: t.xpEarned, kills: s.kill, dps: s.damageDealt / seconds, enemies, killsPerMinute: s.kill * 60 / seconds })
+  t.samples.push({ seconds, xp: t.xpEarned, kills: s.kill, dps: s.damageDealt / seconds, enemies, killsPerMinute: s.kill * 60 / seconds,
+    hp: s.hero?.hp ?? null, maxHp: s.hero?.max ?? null, damageTaken: s.damageTaken, overkill: t.overkill })
   t.nextSampleAt = (Math.floor(seconds / INTERVAL) + 1) * INTERVAL
 }

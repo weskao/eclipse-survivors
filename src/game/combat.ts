@@ -1,5 +1,6 @@
 // Hits, auto-attack, hero damage and dash (original hit / attack / damageHero / dash).
 import { BALANCE } from './config'
+import { recordOutgoingDamage } from './combat-telemetry'
 import { hallFeedback, hallBurstProc, hallRangerShot, hallWeaponCast, hallAbsorb, hallAttackRange, hallDamageTaken, hallExtraHit, hallIncoming, hallKill, hallOutgoing, hallSlow, withHallSource } from './content/meta/hall-runtime'
 import { classifyHealthImpact, classifyHeroDamage, markHealthCritical, recordHeroImpact, type IncomingHit } from './health-impact'
 import { BOSS_DEFINITIONS } from './content/bosses/definitions'
@@ -92,7 +93,7 @@ export function hit(s: GameState, e: Mob, d: number, hooks: GameHooks, source: {
     e.lastVisualHoldAt = s.time
   }
   if (critical && dealt > 0) markHealthCritical(e)
-  s.damageDealt += dealt
+  recordOutgoingDamage(s, applied, dealt, hooks.hallSource)
   e.hp = Math.max(0, e.hp - applied)
   e.hit = 0.16
   e.stagger = Math.min(0.22, e.stagger + (boss ? 0.04 : 0.12))

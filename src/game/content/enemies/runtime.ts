@@ -194,6 +194,7 @@ export function damageFactionEnemy(
   sourceX: number,
   sourceY: number,
   onReward?: (reward: FactionReward) => void,
+  onDamage?: (potential: number, effective: number) => void,
 ): number {
   if (e.hp <= 0 || e.state === 'phase' || !Number.isFinite(damage) || damage <= 0) return 0
   if (!Number.isFinite(sourceX) || !Number.isFinite(sourceY)) return 0
@@ -203,7 +204,8 @@ export function damageFactionEnemy(
     const length = Math.sqrt(squared(dx, dy))
     if (length > 0 && (dx * e.facingX + dy * e.facingY) / length > 0.35) multiplier *= 0.3
   }
-  const actual = Math.min(e.hp, damage * multiplier)
+  const potential = damage * multiplier
+  const actual = Math.min(e.hp, potential)
   e.hp = Math.max(0, e.hp - actual)
   const dx = e.x - sourceX, dy = e.y - sourceY
   const distance = Math.hypot(dx, dy)
@@ -219,6 +221,7 @@ export function damageFactionEnemy(
     if (e.affix === 'explosive') addZone(runtime, e, e.x, e.y, 75, e.damage, 'burn', 0.45, 0.8)
     if (e.affix === 'frozen') addZone(runtime, e, e.x, e.y, 75, e.damage * 0.4, 'freeze', 0.4, 1.3)
   }
+  onDamage?.(potential, actual)
   return actual
 }
 
