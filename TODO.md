@@ -1,5 +1,13 @@
 # TODO — Eclipse Survivors
 
+## ES4 whole-app performance optimization
+
+Dedicated branch: `feature/es4-app-performance-optimization`.
+
+- [x] Establish [performance roadmap](docs/performance-optimization.md) and [evidence log](docs/performance-optimization-results.md).
+- [x] Implement focused regression-tested bounded tint/particle cache eviction and minimap marker batching (six isolated tests passed).
+- [ ] Complete all remaining roadmap items, including actual browser measurements, Pixi draw calls, simulation, scheduling, asset loading, UI/audio/cloud, full CI and device validation. Do not mark complete until verified.
+
 ## Six-hero base art and animation completion (2026-11-27, QA_PENDING)
 
 Audit baseline: `cd719ce9b12e54e8453b3ddfc097fd8ef8cc7e6f`. This is a source/CI inventory, not human visual approval. The existing six heroes have artwork and a render path; this is not proof of complete native-3× motion. Do not count isolated candidate keyframes, generated rig poses, mirrored reuse, or nominal upscaled atlas dimensions as independently authored native frames.
