@@ -28,3 +28,19 @@ node --experimental-strip-types --test scripts/performance-tint-cache.test.mjs s
 Result: 6 passed, 0 failed. Tint baseline blob matched GitHub exactly. Particle/minimap RED used extracted original functions; GREEN module/test blobs matched uploaded GitHub files. All three tests are wired into `pnpm test` on the project's Node 24 toolchain. Fake Canvas operation counts are not GPU draw calls, FPS or measured device speedups.
 
 Limitations: direct git clone is blocked by DNS in the execution environment; full dependencies, browser, complete typecheck/build and device tests were not available locally. Existing integration imports are updated but require CI verification. Real-world cache hit rate, CPU overhead, browser pixel parity, thermal benefit and full-app baseline remain unverified. Do not mark the release gate complete.
+
+## Chromium pixel verification — minimap experiment rejected
+
+Chromium 144.0.7559.96, headless Linux, software rendering; exact optimized helper compared against the original marker loop on real Canvas 2D with seeded fixtures. This is an isolated renderer probe, not a full game or physical device benchmark.
+
+| Fixture / DPR | Baseline fills | Batched fills | Changed RGBA channels | Max channel delta |
+|---|---:|---:|---:|---:|
+| 12 disjoint / 1 | 12 | 1 | 168 | 5 |
+| overlap + boss / 1 | 5 | 4 | 12 | 5 |
+| 130 seeded / 1 | 62 | 8 | 1,354 | 44 |
+| 500 seeded / 1 | 234 | 30 | 4,635 | 44 |
+| 500 seeded / 3 | 234 | 30 | 14,276 | 56 |
+
+The experiment changes antialiasing edge pixels even on disjoint paths. It is rejected despite reducing fill calls; `minimap.ts` restored to baseline blob `1db34ac73e2ce6b460f62d03e27ac2e71c0230c1`. Removed experiment module and its test from the active suite. Four retained tint/particle cache unit tests remain. Do not advertise a shipped minimap draw-call or GPU improvement.
+
+Existing ES3 automated QA and ES4 ecosystem verification now include the optimization branch, ensuring its pushes trigger full verification, long-run simulation and browser QA. CI results remain pending until verified.
