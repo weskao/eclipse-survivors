@@ -1,3 +1,16 @@
+## [1.3.1] - 2026-11-29
+
+### 🐛 Bug Fixes
+
+- **result:** Require fresh mouse interaction to skip reveal
+- **dialog:** Keep keyboard focus within tabbable result actions
+- **rewards:** Protect unchecked chest and evolution reveals from premature input
+- **rewards:** Reject presses carried across the final reveal frame
+- **scripts:** Use current lobby and reward-card selectors in brand export
+
+### 💼 Other
+
+- Refresh authentic game icons, social image and gameplay captures
 ## [1.3.0] - 2026-11-29
 
 ### 🚀 功能 (zh-TW)
