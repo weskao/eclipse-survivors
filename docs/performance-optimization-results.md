@@ -44,3 +44,18 @@ Chromium 144.0.7559.96, headless Linux, software rendering; exact optimized help
 The experiment changes antialiasing edge pixels even on disjoint paths. It is rejected despite reducing fill calls; `minimap.ts` restored to baseline blob `1db34ac73e2ce6b460f62d03e27ac2e71c0230c1`. Removed experiment module and its test from the active suite. Four retained tint/particle cache unit tests remain. Do not advertise a shipped minimap draw-call or GPU improvement.
 
 Existing ES3 automated QA and ES4 ecosystem verification now include the optimization branch, ensuring its pushes trigger full verification, long-run simulation and browser QA. CI results remain pending until verified.
+
+## Accepted menu shade cache
+
+RED: 2 failures on extracted original shade logic (120 gradient allocations rather than 1; repeated viewport created an unnecessary gradient). GREEN: 2 passed; 120 original fillRect calls retained and one gradient allocated, correct geometry/stops, context isolation, resize and DPR invalidation.
+
+Retained focused command:
+```sh
+node --experimental-strip-types --test scripts/performance-tint-cache.test.mjs scripts/performance-particle-cache.test.mjs scripts/performance-menu-shade.test.mjs
+```
+Observed: 6 passed, 0 failed. Remote source/test blobs matched the locally executed files.
+
+Real Chromium 144 isolated Canvas shade pixel comparison: eight cases (800x600 @ 1, repeated; 390x844 @ 1.5, repeated; 844x390 @ 2, repeated; DPR change to 1; return to 800x600 @ 1). All cases had zero changed RGBA channels against original shade. This confirms isolated shade parity, not full-app visual parity or measured FPS.
+
+## Comparative CI
+ES3 automated QA is configured to use a separate worktree at the fixed ES4 base SHA, same runner and current browser benchmark driver, producing `artifacts/es4-performance-baseline/` separately from optimized reports. The baseline step executes after successful optimized browser diagnostics. ES4 ecosystem CI runs the full test/typecheck/build/release-check and Hall browser checks. These workflows are configured, not yet verified green. No device thermal, GPU draw-call, startup or whole-app performance figures have been obtained.
