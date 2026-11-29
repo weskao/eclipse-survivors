@@ -33,6 +33,7 @@ import {
   drawSwipes, drawVignette,
 } from './effects'
 import { drawMiniMap as paintMiniMap } from './minimap'
+import { drawMenuShade } from './menu-shade'
 import { sharedProjectileSprites } from './projectile-art'
 import { sharedHeroAttackArt, type HeroAttackSprites } from './hero-attack-art'
 import { buildProps } from './props'
@@ -157,10 +158,7 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
     ctx.restore()
   }
   if (!hero) {
-    const shadow = ctx.createRadialGradient(W / 2, H * 0.49, 55, W / 2, H * 0.49, Math.max(W, H) * 0.76)
-    shadow.addColorStop(0, '#090f1207'); shadow.addColorStop(1, '#03070ab8')
-    ctx.fillStyle = shadow
-    ctx.fillRect(0, 0, W, H)
+    drawMenuShade(ctx, W, H, dpr)
     return
   }
   drawStars(ctx, s, ox, oy, reduced, assets.gems)
