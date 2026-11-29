@@ -5,6 +5,8 @@ import { easing } from '../math'
 import type { GameState, Hero, NumberFx } from '../types'
 import type { Ctx2D } from './ctx'
 import type { MakeCanvas } from './sprites'
+import { particleSprite, type ParticleSpriteCache } from './particle-cache'
+export { createParticleSpriteCache, type ParticleSpriteCache } from './particle-cache'
 import { softGlow } from './environment'
 import { drawProjectileSprite, type ProjectileSprites } from './projectile-art'
 import { drawEnergyMissile, drawEnergyTrail, drawZoneMotes } from './energy-art'
@@ -368,39 +370,6 @@ export function drawLightning(ctx: Ctx2D, s: GameState, ox: number, oy: number, 
     }
     ctx.restore()
   }
-}
-
-/** Reuse detailed 3x particle glows instead of doing a blurred Canvas fill per hit. */
-export interface ParticleSpriteCache {
-  makeCanvas: MakeCanvas
-  sprites: Map<string, HTMLCanvasElement | null>
-}
-
-export function createParticleSpriteCache(makeCanvas: MakeCanvas): ParticleSpriteCache {
-  return { makeCanvas, sprites: new Map() }
-}
-
-function particleSprite(cache: ParticleSpriteCache, color: string, radius: number): HTMLCanvasElement | null {
-  // Quantize only cosmetic pixels, never gameplay hit radius. Fixed dimensions
-  // allow the same low-cost drawImage path regardless of individual spark size.
-  const r = Math.max(1, Math.min(15, Math.round(radius * 2) / 2))
-  const key = color + ':' + r
-  const cached = cache.sprites.get(key)
-  if (cached !== undefined) return cached
-  // A finite cache cannot accumulate unbounded variations in Endless mode.
-  if (cache.sprites.size >= 64) cache.sprites.clear()
-  const canvas = cache.makeCanvas(120, 120)
-  const paint = canvas.getContext('2d')
-  if (!paint) { cache.sprites.set(key, null); return null }
-  paint.scale(3, 3)
-  paint.shadowColor = color
-  paint.shadowBlur = 21 // Seven CSS px after 3x rasterization.
-  paint.fillStyle = color
-  paint.beginPath()
-  paint.arc(20, 20, r, 0, TAU)
-  paint.fill()
-  cache.sprites.set(key, canvas)
-  return canvas
 }
 
 // Subpixel glowing debris, capped pool and reusable shape geometry.
