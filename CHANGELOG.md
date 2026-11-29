@@ -1,3 +1,65 @@
+## [1.3.2] - 2026-11-29
+
+### 🐛 Bug Fixes
+
+- **hud:** Remove decorative hero eyebrow in compact mobile layouts
+- **render:** Restore visible hero foot vitals and damage-only HP
+- **ui:** Preserve reward card identity and correct compact HUD regression fixture
+- **cloud:** Adopt guest progress on first Google login instead of starting at zero
+
+### 💼 Other
+
+- Refresh authentic game icons, social image and gameplay captures
+
+### 📚 Documentation
+
+- Index mandatory dialog animation regression checks
+- **release:** Record owner deferral of hero art review for v1.3.2
+
+### 🧪 Testing
+
+- **render:** Cast fake content registry through unknown to restore typecheck
+## [1.3.1] - 2026-11-29
+
+### 🐛 Bug Fixes
+
+- **result:** Require fresh mouse interaction to skip reveal
+- **dialog:** Keep keyboard focus within tabbable result actions
+- **rewards:** Protect unchecked chest and evolution reveals from premature input
+- **rewards:** Reject presses carried across the final reveal frame
+- **scripts:** Use current lobby and reward-card selectors in brand export
+
+### 💼 Other
+
+- Refresh authentic game icons, social image and gameplay captures
+## [1.3.0] - 2026-11-29
+
+### 🚀 功能 (zh-TW)
+
+- **英雄主動技能**：三位英雄各有獨特的主動技（Q 鍵／觸控），附冷卻掃光、電影感施放演出與專屬音效；絳紅聖騎士新增反制屏障爆發。
+- **寶箱與獎勵**：寶箱分級（含史詩寶箱）、開箱演出與「記住略過」選項；升級、寶箱、進化選擇共用一致的操作提示。
+- **戰鬥手感**：敵人依材質消散／倒地、陣營受擊頓幀、重擊與暴擊的方向性反饋；英雄受到暴擊會有明顯後仰，並搭配全新分層受擊音效。
+- **首領戰**：元素首領第二、三階段加入電影感 HUD 揭示與原創過場音樂，攻擊貼圖升級為 3× 解析度。
+- **關卡節奏**：目標型遠征的壓力與喘息循環更明確，召喚物與入侵共用單位上限，並新增冒險寶庫的風險獎勵。
+- **結算畫面**：結算數值逐項跳動並突顯亮點，無需捲動即可看見完整報告；返回大廳不再閃現戰鬥畫面。
+- **圖鑑**：怪物、首領、技能與成就各自累計發現進度，可用懸停或觸控開啟完整檔案（含技能、數值與專屬插畫）。
+- **大廳**：暮光之門啟程介面、更大的英雄立繪與英雄專屬懸停光暈、遠征卡片新增模式徽記與動態 HOT 標記，並區分已裝備與可取得的外觀。
+- **音樂與音效**：勝利與敗北結算改用取樣配樂，英雄選擇確認加入電影感音效；修正 iOS 上重複解鎖造成的大廳音樂中斷。
+- **帳號與雲端**：顯示登入帳號頭像與雲端存檔狀態，結算時提供儲存結果提示。
+
+### 🚀 Features (English)
+
+- **Hero active skills:** each of the three heroes has a distinct active skill (Q key / touch) with a cooldown sweep, cinematic cast presentation and dedicated sound; the Crimson Paladin gains a retribution barrier burst.
+- **Chests and rewards:** tiered chests (including epic), an opening reveal with a remembered skip option, and a consistent instruction line across level-up, treasure and evolution choices.
+- **Combat feel:** material-specific enemy dissolves and death poses, local faction hit-stop and directional feedback for heavy hits and crits; incoming crits stagger the hero and play new layered hurt sounds.
+- **Boss fights:** elemental bosses get cinematic phase II/III HUD reveals with original stingers, and attack textures are upgraded to 3× resolution.
+- **Encounter pacing:** objective expeditions alternate pressure and recovery more clearly, summons and invasions share an actor cap, and optional vaults offer risk-for-reward.
+- **Results screen:** values tally up with standout highlights, the full report fits without scrolling, and returning to the lobby no longer flashes the battle screen.
+- **Archive:** monsters, bosses, skills and achievements track discovery individually; hover or touch opens the full dossier with skills, stats and dedicated art.
+- **Lobby:** a twilight-gate start dock, larger hero portraits with hero-specific hover glow, expedition cards with mode sigils and an animated HOT badge, and clearer equipped vs. available cosmetics.
+- **Music and sound:** sampled victory and defeat music on the results screen, cinematic hero-selection confirmation, and a fix for lobby music stopping after repeated unlocks on iOS.
+- **Account and cloud:** signed-in avatar and cloud-save status, with save feedback on the results screen.
+
 ## [1.2.0] - 2026-11-22
 
 ### 🚀 Features

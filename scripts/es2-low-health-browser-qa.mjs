@@ -9,8 +9,12 @@ const devices = [
   { name: 'desktop-1440', width: 1440, height: 900, touch: false, locale: 'en-US' },
   { name: 'portrait-390', width: 390, height: 844, touch: true, locale: 'zh-TW' },
   { name: 'landscape-844', width: 844, height: 390, touch: true },
+  { name: 'landscape-932', width: 932, height: 430, touch: true },
+  { name: 'tablet-768', width: 768, height: 1024, touch: true },
   { name: 'portrait-320-reduced', width: 320, height: 640, touch: true, reduced: true },
   { name: 'portrait-390-reduced-flashing', width: 390, height: 844, touch: true, flashing: true },
+  { name: 'portrait-390-warning-off', width: 390, height: 844, touch: true, warningOff: true },
+  { name: 'landscape-932-warning-off', width: 932, height: 430, touch: true, warningOff: true },
 ]
 const stages = [
   { percent: 40, tier: 'warning' },
@@ -33,7 +37,7 @@ try {
       ...(!device.reduced ? { recordVideo: { dir: directory,
         size: { width: device.width, height: device.height } } } : {}),
     })
-    if (device.flashing) await context.addInitScript(() => localStorage.setItem('eclipse-survivors.accessibility.v1', JSON.stringify({ reducedFlashing: true })))
+    if (device.flashing || device.warningOff) await context.addInitScript(prefs => localStorage.setItem('eclipse-survivors.accessibility.v1', JSON.stringify(prefs)), { reducedFlashing: !!device.flashing, showHeroLowHealthWarning: !device.warningOff })
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
@@ -51,8 +55,10 @@ try {
           if (!window.__test) throw new Error('Missing live engine browser QA API')
           window.__test.previewLowHealth(percent)
         }, stage.percent)
-        await page.locator('.es2-hud[data-es2-life-tier="' + stage.tier + '"]')
+        const tier = device.warningOff ? 'normal' : stage.tier
+        await page.locator('.es2-hud[data-es2-life-tier="' + tier + '"]')
           .waitFor({ timeout: 10000 })
+        await page.waitForFunction(percent => Math.abs(Number(document.querySelector('.es2-hud__track--health[role="progressbar"]')?.getAttribute('aria-valuenow')) - percent) < .01, stage.percent, { timeout: 10000 })
         const metrics = await page.evaluate(() => {
           const hero = document.querySelector('.es2-hud__portrait')
           const canvas = document.querySelector('#game')
@@ -70,6 +76,7 @@ try {
             hpLabel: document.querySelector('.es2-hud__track--health[role="progressbar"]')?.getAttribute('aria-label'),
             locale: document.documentElement.lang,
             badge: !!document.querySelector('[data-es2-life-alert]'),
+            criticalTrack: !!document.querySelector('.es2-hud__track--critical'),
             label: label?.textContent?.trim() ?? '',
             panelBorder: getComputedStyle(panel).borderTopColor,
             ringAnimation: ring.animationName,
@@ -77,6 +84,9 @@ try {
             ringShadow: ring.boxShadow,
             vignetteAnimation: vignette ? getComputedStyle(vignette).animationName : 'none',
             vignetteOpacity: vignette ? Number(getComputedStyle(vignette).opacity) : 0,
+            vignetteBackground: vignette ? getComputedStyle(vignette).backgroundImage : 'none',
+            vignetteDuration: vignette ? getComputedStyle(vignette).animationDuration : '0s',
+            labelBackground: label ? getComputedStyle(label).backgroundImage : 'none',
           }
         })
         assert.ok(metrics.canvasDrawn, device.name + ': no real game Canvas')
@@ -88,10 +98,22 @@ try {
           device.name + ': missing or untranslated health label ' + metrics.hpLabel)
         assert.ok(metrics.hp != null && Math.abs(Number(metrics.hp) - stage.percent) < .01,
           device.name + ': non-authoritative HUD value ' + metrics.hp)
-        assert.equal(metrics.badge, stage.tier !== 'normal')
-        assert.equal(metrics.vignette, stage.percent <= 25)
+        assert.equal(metrics.badge, tier !== 'normal')
+        assert.equal(metrics.vignette, !device.warningOff && stage.percent <= 25)
+        if (device.warningOff) assert.equal(metrics.criticalTrack, false)
         assert.equal(metrics.touchBlock, 'none')
-        if (stage.tier === 'normal') {
+        if (metrics.vignette) {
+          assert.equal((metrics.vignetteBackground.match(/linear-gradient\(/g) ?? []).length, 4,
+            device.name + ': missing edge illumination')
+          assert.ok(metrics.vignetteOpacity >= (stage.tier === 'emergency' ? .82 : .71),
+            device.name + ': danger cue fades below the visibility floor')
+          assert.notEqual(metrics.labelBackground, 'none', device.name + ': danger label lacks contrast')
+          if (!device.reduced && !device.flashing) {
+            assert.equal(metrics.vignetteAnimation, 'es2-life-vignette')
+            assert.equal(metrics.vignetteDuration, stage.tier === 'emergency' ? '1.8s' : '2.4s')
+          }
+        }
+        if (tier === 'normal') {
           assert.equal(metrics.label, '')
           assert.equal(metrics.ringAnimation, 'none')
           assert.equal(metrics.ringOpacity, 0)
@@ -107,7 +129,7 @@ try {
             if (metrics.vignette) assert.ok(metrics.vignetteOpacity > 0)
           } else assert.equal(metrics.ringAnimation, 'es2-life-panel-pulse')
         }
-        await page.waitForTimeout(stage.percent === 25 || stage.percent === 12 ? 1250 : 500)
+        await page.waitForTimeout(stage.percent === 25 || stage.percent === 12 ? 2500 : 500)
         const name = device.name + '-hp-' + stage.percent
         await page.screenshot({ path: directory + '/' + name + '.png' })
         record.stages.push({ ...stage, ...metrics, screenshot: name + '.png' })
@@ -129,7 +151,7 @@ try {
     sha: process.env.GITHUB_SHA ?? null,
     evidence,
   }, null, 2) + '\n')
-  console.log('Low-health real-game QA PASS: 5 configurations × 4 HP states; genuine PNG + WebM captures')
+  console.log('Low-health real-game QA PASS: 9 configurations × 4 HP states; genuine PNG + WebM captures')
 } finally {
   await browser.close()
 }

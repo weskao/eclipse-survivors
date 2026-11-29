@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 
-// Real production build, real browser-decoded repository WebPs.
+// Vite development server, real browser-decoded repository WebPs.
 // This technical audit does NOT grant human visual approval or prove that every
 // boss/biome/enemy is visible in a normal gameplay encounter.
 const base = process.env.PREVIEW_URL ?? 'http://127.0.0.1:4173/'
@@ -25,11 +25,9 @@ try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   const browserErrors = []
   page.on('pageerror', error => browserErrors.push(error.message))
-  await page.goto(base, { waitUntil: 'domcontentloaded' })
-  await page.locator('.es2-start').waitFor({ state: 'visible', timeout: 30000 })
-  await page.locator('.es2-hall-links button').first().click()
-  const tabs = page.locator('.es2-archive-tabs button')
-  await tabs.nth(2).click()
+  const galleryUrl = new URL('tests/es2/art-review/index.html', base)
+  galleryUrl.searchParams.set('view','monsters')
+  await page.goto(galleryUrl.href, { waitUntil: 'domcontentloaded' })
   await page.locator('[data-es2-world-enemy]').first().waitFor({ state: 'visible' })
   const worldEntries = await page.evaluate(() => {
     const cssUrl = element => {
@@ -63,7 +61,8 @@ try {
     await page.locator(selector).first().scrollIntoViewIfNeeded()
     await page.screenshot({ path: output + '/' + name + '-archive-real-browser.png', animations: 'disabled' })
   }
-  await tabs.nth(4).click()
+  galleryUrl.searchParams.set('view','ui')
+  await page.goto(galleryUrl.href, { waitUntil: 'domcontentloaded' })
   await page.locator('[data-es2-world-ui]').first().waitFor({ state: 'visible' })
   const uiEntries = await page.evaluate(() => Array.from(document.querySelectorAll('[data-es2-world-ui]'), card => ({
     category: 'ui', id: card.getAttribute('data-es2-world-ui'),
@@ -74,7 +73,7 @@ try {
   await page.locator('[data-es2-world-ui]').last().scrollIntoViewIfNeeded()
   await page.screenshot({ path: output + '/ui-archive-bottom-real-browser.png', animations: 'disabled' })
   const found = [...worldEntries, ...uiEntries]
-  assert.equal(found.length, 49, 'All 49 authored images must be wired to the real archive UI')
+  assert.equal(found.length, 49, 'All 49 authored images must be wired to the dedicated developer gallery')
   assert.equal(new Set(found.map(a => a.category + '/' + a.id)).size, 49, 'Duplicate world-art ID')
   assert.equal(new Set(found.map(a => a.url)).size, 49, 'Two assets share the same URL')
   // Manifest geometry is authoritative; do not infer source cells from preview CSS.
@@ -192,10 +191,11 @@ try {
     edgeReview.length + ' sheets with touched cell edges; ' +
     repeatedReview.length + ' sheets with possible repeated frames')
   await writeFile(output + '/browser-decode-49.json',
-    JSON.stringify({ source: 'real chromium production preview',
+    JSON.stringify({ source: 'real Chromium Vite DEV art inspection',
       note: 'Technical inspection only. All images require separate human visual/native-3x review.',
       assets: audits }, null, 2) + '\n')
-  await page.locator('.es2-close').click()
+  await page.goto(base, {waitUntil:'domcontentloaded'})
+  await page.locator('.es2-start').waitFor({state:'visible',timeout:30000})
   await page.locator('.es2-start').click()
   await page.locator('.es2-hud--active').waitFor({ state: 'visible', timeout: 30000 })
   await page.screenshot({ path: output + '/gameplay-current-encounter-real-browser.png', animations: 'disabled' })

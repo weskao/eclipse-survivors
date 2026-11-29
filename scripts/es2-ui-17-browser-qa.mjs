@@ -42,14 +42,9 @@ try {
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
     try {
-      await page.goto(url, { waitUntil: 'domcontentloaded' })
-      await page.locator('.es2-start').waitFor({ state: 'visible', timeout: 30000 })
-      await page.locator('.es2-hall-links button').first().click()
-      const modal = page.locator('.es2-dialog[role="dialog"]')
-      await modal.waitFor({ state: 'visible' })
-      await modal.evaluate(e => Promise.all(e.getAnimations().map(a => a.finished)))
-      await page.locator('.es2-archive-tabs button').nth(4).click()
+      await page.goto(new URL('tests/es2/art-review/index.html', url).href, { waitUntil: 'domcontentloaded' })
       const gallery = page.locator('[data-es2-world-ui]')
+      await gallery.first().waitFor({ state: 'visible', timeout: 30000 })
       assert.equal(await gallery.count(), 17, name + ': expected 17 distinct gallery entries')
       const record = { name, gallery: [], achievements: [], hud: [], rarity: [] }
       for (const asset of assets) {
@@ -66,6 +61,13 @@ try {
       await page.screenshot({ path: dir + '/' + name + '-gallery-top.png', animations: 'disabled' })
       await gallery.last().scrollIntoViewIfNeeded()
       await page.screenshot({ path: dir + '/' + name + '-gallery-bottom.png', animations: 'disabled' })
+      await page.goto(url, { waitUntil: 'domcontentloaded' })
+      await page.locator('.es2-start').waitFor({ state: 'visible', timeout: 30000 })
+      await page.locator('.es2-hall-links button').first().click()
+      await page.locator('[data-es2-archive-page]').waitFor({ state: 'visible' })
+      await page.locator('.es2-hall-links button').nth(4).click()
+      await page.locator('[data-es2-archive-page="achievements"]').waitFor({state:'visible'})
+      assert.equal(await page.locator('[data-es2-world-ui]').count(), 0, name + ': developer art must not appear in achievements')
       const achievements = page.locator('[data-es2-achievement-badge]')
       assert.equal(await achievements.count(), 6, name + ': expected 6 achievement badges')
       for (let i = 0; i < 6; i++) {
@@ -75,7 +77,7 @@ try {
       }
       await achievements.first().scrollIntoViewIfNeeded()
       await page.screenshot({ path: dir + '/' + name + '-achievements.png', animations: 'disabled' })
-      await page.locator('.es2-close').click()
+      await page.locator('[data-es2-return-lobby]').click()
       await page.locator('.es2-start').click()
       await page.locator('.es2-hud--active').waitFor({ state: 'visible', timeout: 30000 })
       const hud = page.locator('.es2-hud__health-head img.es2-world-hud-icon')
@@ -114,21 +116,61 @@ try {
         assert.ok(scroll.inner > 0 && Math.abs(scroll.inner - scroll.range) <= 1,
           name + ': overflowing content is not reachable: ' + JSON.stringify(scroll))
       record.choiceScroll = scroll
+      if (!touch) {
+        const cards = choice.locator('.es2-choice:not(:disabled)')
+        await page.mouse.move(0, 0)
+        await cards.evaluateAll(rows => Promise.all(rows.flatMap(row => row.getAnimations().filter(a => a.effect?.getComputedTiming().endTime !== Infinity).map(a => a.finished.catch(() => {})))))
+        const card = cards.nth(1)
+        const measureHover = () => card.evaluate(el => {
+          const b = el.getBoundingClientRect(), body = el.closest('.es2-dialog-body').getBoundingClientRect()
+          const outer = el.closest('.es2-dialog').getBoundingClientRect()
+          const hit = document.elementFromPoint(b.left + b.width / 2, b.top + 1)
+          return { top: b.top, bottom: b.bottom, clipTop: body.top, clipBottom: body.bottom,
+            hit: !!hit && el.contains(hit), outerHeight: outer.height, outerTop: outer.top }
+        })
+        const idle = await measureHover()
+        await card.hover()
+        await page.waitForFunction(() => {
+          const el = document.querySelector('.es2-dialog-choice .es2-choice:hover:not(:disabled)')
+          return !!el && getComputedStyle(el).transform === 'matrix(1, 0, 0, 1, 0, -3)'
+        })
+        const hovered = await measureHover()
+        assert.ok(hovered.top <= idle.top - 2.5, name + ': card should lift on hover')
+        assert.ok(hovered.top >= hovered.clipTop + 1 && hovered.bottom <= hovered.clipBottom + 1 && hovered.hit,
+          name + ': hover rim clipped by scroll body: ' + JSON.stringify(hovered))
+        assert.ok(Math.abs(hovered.outerHeight - idle.outerHeight) <= 1 && Math.abs(hovered.outerTop - idle.outerTop) <= 1,
+          name + ': hover must not resize or move dialog')
+        await page.screenshot({ path: dir + '/' + name + '-choice-hover.png' })
+        await page.mouse.move(0, 0)
+        record.choiceHover = hovered
+      }
       if (touch && width < height) {
-        record.portraitArt = await choice.locator('.es2-card-art').evaluateAll(frames => frames.map(frame => {
+        record.portraitArt = await choice.locator('.es2-card-art').evaluateAll(async frames => (await Promise.all(frames.map(async frame => {
           const image = frame.querySelector('img')
           if (!image) return null
+          await image.decode()
+          const picture = frame.querySelector('picture')
+          const pictureStyle = getComputedStyle(picture)
           const f = frame.getBoundingClientRect(), i = image.getBoundingClientRect()
           const style = getComputedStyle(image)
           const x = f.left + frame.clientLeft + frame.clientWidth / 2
           const y = f.top + frame.clientTop + frame.clientHeight / 2
           return { x: Math.abs(x - (i.left + i.right) / 2), y: Math.abs(y - (i.top + i.bottom) / 2),
-            width: i.width, height: i.height, fit: style.objectFit, position: style.objectPosition }
-        }).filter(Boolean))
+            width: i.width, height: i.height, fit: style.objectFit, position: style.objectPosition,
+            frameWidth: frame.clientWidth, frameHeight: frame.clientHeight,
+            picturePosition: pictureStyle.position, pictureDisplay: pictureStyle.display,
+            pictureAlign: pictureStyle.alignItems, pictureJustify: pictureStyle.justifyContent }
+        }))).filter(Boolean))
         assert.ok(record.portraitArt.length > 0, name + ': no choice illustrations')
         for (const art of record.portraitArt) {
           assert.ok(art.width > 0 && art.height > 0 && art.x <= 1 && art.y <= 1,
             name + ': illustration not centered in its left frame: ' + JSON.stringify(art))
+          assert.equal(art.picturePosition, 'absolute', name + ': portrait rules overridden by skill polish')
+          assert.equal(art.pictureDisplay, 'flex')
+          assert.equal(art.pictureAlign, 'center')
+          assert.equal(art.pictureJustify, 'center')
+          assert.ok(art.width <= art.frameWidth + 1 && art.height <= art.frameHeight + 1,
+            name + ': illustration clips outside frame: ' + JSON.stringify(art))
           assert.equal(art.fit, 'contain')
           assert.equal(art.position, '50% 50%')
         }
@@ -151,7 +193,7 @@ try {
     } finally { await context.close() }
   }
   await writeFile(dir + '/report.json', JSON.stringify({
-    source: 'real Chromium production build', commit: process.env.GITHUB_SHA ?? null,
+    source: 'real Chromium Vite DEV art inspection and live game', commit: process.env.GITHUB_SHA ?? null,
     approval: 'technical QA only; human visual approval required', evidence,
   }, null, 2) + '\n')
 } finally { await browser.close() }

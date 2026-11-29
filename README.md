@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://weskao.github.io/eclipse-survivors/" title="Play Eclipse Survivors">
-    <img src="assets/screenshots/gameplay.webp" alt="Actual Eclipse Survivors gameplay captured in the browser: an armored knight facing goblins, slimes, bats, and stone golems in a grassy ruined courtyard" width="100%">
+    <img src="assets/screenshots/home.webp" alt="Eclipse Survivors home page: the Adventurer Hall, six selectable champions and the Enter the Twilight Gate button" width="100%">
   </a>
 </p>
 
@@ -22,20 +22,22 @@
 
 The images below show the current game as it runs in Chromium, not promotional mockups or artwork from another game.
 
+https://github.com/user-attachments/assets/4b1893e8-8dde-4d2f-85c5-3fa0b38a2d62
+
 <table>
 <tr>
 <td width="66%">
-  <img src="assets/screenshots/gameplay.webp" alt="Real desktop gameplay featuring the in-game knight, goblins, slimes, bats and stone golems on a grassy stone path" width="100%">
+  <img src="assets/screenshots/gameplay.webp?v=2" alt="Real desktop gameplay: the Dawnsteel Knight fighting goblins, slimes, bats and hooded casters in the Dawnfall Courtyard" width="100%">
   <small><strong>Survival combat</strong> — automatic attacks, enemy waves, experience, and HUD.</small>
 </td>
 <td width="34%" rowspan="2">
-  <img src="assets/screenshots/mobile.webp" alt="Real mobile browser gameplay captured at a 390 by 844 pixel viewport" width="100%">
+  <img src="assets/screenshots/mobile.webp?v=2" alt="Real mobile browser gameplay captured at a 390 by 844 pixel viewport" width="100%">
   <small><strong>Mobile play</strong> — the actual touch-screen layout.</small>
 </td>
 </tr>
 <tr>
 <td>
-  <img src="assets/screenshots/upgrade.webp" alt="Actual Eclipse Survivors level-up screen showing three selectable ability cards" width="100%">
+  <img src="assets/screenshots/upgrade.webp?v=2" alt="Actual Eclipse Survivors level-up screen showing three selectable ability cards" width="100%">
   <small><strong>Level-up choices</strong> — select one of three upgrades during a run.</small>
 </td>
 </tr>
@@ -161,3 +163,17 @@ Eclipse Survivors is an evolving **playable prototype**. All images displayed ab
 ## License
 
 No open-source license has been granted for this repository. All rights are reserved unless explicitly stated otherwise.
+
+### ES4 talent-tree feature switch
+
+The tracked `.env` sets `VITE_ES4_HALL=1` for every Vite mode on this ES4 feature branch, including production builds and CI. No command prefix is required. Set it to `0` in `.env.local` (ignored by Git) or `.env` for the original five research nodes and V3 progression. Restart the dev server or rebuild after changing it. Never store secrets in the tracked `.env`.
+
+```sh
+make dev             # ES4 preview
+make dev-unlocked    # actual ES4 purchase and combat, disposable V4 guest save
+make phone-unlocked  # same on LAN/mobile
+make build           # production build with ES4 preview
+VITE_ES4_HALL=0 make build # optional one-off legacy build
+```
+
+The ES4 flag does not grant unlocked mode on its own. A normal enabled build shows a read-only preview until release approval; unlocked DEV ES4 uses in-memory saves and disables the cloud-wallet adapter even with the emulator. Switching off does not delete or downgrade saved data. The centralized policy in `src/game/content/meta/hall-feature.ts` is the only place that reads the flag; remove the temporary switch after full production approval and migration safety verification.

@@ -7,6 +7,24 @@ const polish = readFileSync(resolve(process.cwd(), 'src/styles/es2/skill-polish.
 const cards = readFileSync(resolve(process.cwd(), 'src/components/es2/menu/Es2ChoiceCards.vue'), 'utf8')
 
 describe('ES2 choice card responsive illustrations', () => {
+  it('reserves hover bleed inside the existing dialog geometry and preserves scrolling', () => {
+    expect(css).toMatch(/\.es2-dialog-choice \.es2-dialog-body\{[^}]*overflow-x:hidden;overflow-y:auto/)
+    expect(css).toMatch(/@media \(hover:hover\) and \(pointer:fine\)\s*\{[\s\S]*?\.es2-dialog-choice \.es2-dialog-body\{[^}]*margin-block:calc\(-1 \* var\(--es2-choice-bleed-top\)\) -8px;[^}]*padding-block:var\(--es2-choice-bleed-top\) 8px;[^}]*margin-inline:-12px;[^}]*padding-inline:12px/)
+    expect(css).toMatch(/\.es2-dialog-choice \.es2-choice:hover:not\(:disabled\)\{z-index:2\}/)
+    const picker = readFileSync(resolve(process.cwd(), 'src/components/es2/menu/Es2ChoiceDialog.vue'), 'utf8')
+    expect(picker).toMatch(/@keyframes es3-reveal \{ from \{[^}]*translate:0 8px; scale:\.985;/)
+    expect(picker).not.toMatch(/@keyframes es3-reveal[^\n]*transform:/)
+  })
+  it('reserves a non-shrinking shared reward footer outside the card scrollport, including short touch landscape', () => {
+    const picker = readFileSync(resolve(process.cwd(), 'src/components/es2/menu/Es2ChoiceDialog.vue'), 'utf8')
+    expect(picker).toMatch(/<\/div>\s*<template #actions>\s*<p class="es2-hint">/)
+    expect(css).toMatch(/\.es2-dialog-choice > \.es2-dialog-actions\{[^}]*flex:0 0 auto;[^}]*min-width:0/)
+    expect(css).toMatch(/\.es2-dialog-choice > \.es2-dialog-body\{margin-block-end:0\}/)
+    expect(css).toContain('.es2-dialog-choice > .es2-dialog-actions:not(:has(.es3-skip-reveal)){display:none}')
+    expect(picker).not.toMatch(/@media \(prefers-reduced-motion: reduce\)[^\n]*\.es3-skip-reveal/)
+    expect(picker).toContain('<span class="es2-hint-text">')
+    expect(css).not.toMatch(/\.es2-dialog-choice > \.es2-dialog-actions \.es2-hint-text\{display:none\}/)
+  })
   it('reserves image height separately from longer titles and descriptions', () => {
     expect(css).toMatch(/\.es2-card-art\{[^}]*flex:0 0 auto/)
     expect(css).toMatch(/\.es2-card-art img\{[^}]*object-fit:contain/)
@@ -34,7 +52,7 @@ describe('ES2 choice card responsive illustrations', () => {
       expect(landscape).toMatch(new RegExp(`\\.${cls}[^{]*\\{[^}]*grid-row:${row}[;}]`))
     // Reclaim height for long passive text: flavor subtitle and the keyboard hint (touch) step aside.
     expect(landscape).toMatch(/\.es2-dialog-choice \.es2-dialog-header p\{display:none\}/)
-    expect(css).toMatch(/@media \(orientation:landscape\) and \(max-height:520px\) and \(pointer:coarse\)\{\.es2-dialog-choice \.es2-hint\{display:none\}/)
+    expect(css).toContain('.es2-dialog-choice > .es2-dialog-actions:not(:has(.es3-skip-reveal)){display:none}')
     expect(landscape).not.toContain('height:clamp(50px,16dvh,76px)')
     // Rarity aura spans the whole card; rarity/key badges sit in a reserved band so they never cover the art.
     expect(landscape).toMatch(/\.es2-dialog-choice \.es2-choice\{[^}]*background:[^}]*var\(--es2-card-art-bg\)/)
@@ -58,8 +76,9 @@ describe('ES2 choice card responsive illustrations', () => {
     const start = css.indexOf('@media (max-width:610px) and (orientation:portrait) {')
     const portrait = css.slice(start, css.indexOf('\n}', start))
     expect(portrait).toMatch(/\.es2-dialog-choice \.es2-choice>\.es2-card-art\{[^}]*height:auto[^}]*place-items:center/)
-    expect(portrait).toMatch(/\.es2-dialog-choice \.es2-card-art>picture\{[^}]*position:absolute;inset:0/)
-    expect(portrait).toMatch(/\.es2-dialog-choice \.es2-card-art img\{[^}]*object-fit:contain;object-position:center/)
+    // The three-class selector must outrank the later two-class skill-polish grid.
+    expect(portrait).toMatch(/\.es2-dialog-choice \.es2-choice>\.es2-card-art>picture\{[^}]*position:absolute;inset:0;display:flex;align-items:center;justify-content:center;width:auto;height:auto/)
+    expect(portrait).toMatch(/\.es2-dialog-choice \.es2-choice>\.es2-card-art img\{[^}]*width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;object-position:center/)
   })
   it('uses only conditional vertical scrolling and lets compact cards fit before overflowing', () => {
     expect(css).toMatch(/\.es2-dialog-choice\{overflow:clip\}/)

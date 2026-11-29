@@ -149,7 +149,7 @@ def _capture(page,filename,upgrade,url):
     page.on('pageerror',lambda error:errors.append(str(error)))
     page.goto(url,wait_until='domcontentloaded',timeout=60000)
     page.wait_for_function('window.__test && window.__test.sceneArtLoaded',timeout=40000)
-    page.locator('#start').click(timeout=18000)
+    page.locator('.es2-start').click(timeout=18000)
     page.wait_for_function('window.__test && window.__test.mode === "play"',timeout=15000)
     page.wait_for_timeout(2400)
     if upgrade:
@@ -158,7 +158,7 @@ def _capture(page,filename,upgrade,url):
     else:
         for _ in range(5):
             if page.evaluate('window.__test.mode')=='play':break
-            page.locator('#upgrades .upgrade').first.click()
+            page.locator('.es2-choice').first.click()
             page.wait_for_timeout(200)
     assert page.evaluate('window.__test.frames')>20,'Game canvas did not render'
     assert not errors,f'JavaScript errors: {errors[:3]}'

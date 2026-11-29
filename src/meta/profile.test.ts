@@ -25,6 +25,15 @@ describe('permanent upgrade balance compatibility', () => {
 })
 
 describe('versioned local progress', () => {
+  it('reports only strict established kill records, not the first run, ties or duplicate receipts',()=>{
+    const store=createProfileStore(localStorage)
+    expect(store.recordRun(run()).recordStats).toBeUndefined()
+    expect(store.recordRun(run('tie',{seconds:200})).recordStats).toBeUndefined()
+    expect(store.recordRun(run('record',{kills:106})).recordStats).toEqual(['kills'])
+    expect(store.recordRun(run('record',{kills:999})).recordStats).toBeUndefined()
+    expect(store.recordRun(run('other-mode',{mode:'standard',kills:999})).recordStats).toBeUndefined()
+  })
+
   it('saves, loads and maintains personal best per mode', () => {
     const first = createProfileStore(localStorage)
     first.recordRun(run())

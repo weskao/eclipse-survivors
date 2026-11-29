@@ -3,15 +3,19 @@ import { t } from '../i18n'
 import { nextTick, ref, watch } from 'vue'
 
 type UpgradeEffect = 'soft' | 'still'
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   active: boolean
   upgradeEffect: UpgradeEffect
   cameraShake: boolean
-}>()
+  heroHpBar?: boolean
+  heroXpBar?: boolean
+}>(), { heroHpBar: true, heroXpBar: true })
 const emit = defineEmits<{
   close: []
   upgradeEffect: [value: UpgradeEffect]
   cameraShake: [value: boolean]
+  heroHpBar: [value: boolean]
+  heroXpBar: [value: boolean]
 }>()
 const closeButton = ref<HTMLButtonElement | null>(null)
 const dialog = ref<HTMLDivElement | null>(null)
@@ -64,6 +68,14 @@ watch(() => props.active, async (active) => {
           <div class="settings-switch-row">
             <div><strong>{{ t("戰鬥鏡頭震動") }}</strong><small>{{ t("戰鬥受到衝擊時的短暫回饋，不影響升級畫面") }}</small></div>
             <button id="settingsCameraShake" type="button" class="settings-switch" :aria-pressed="cameraShake" :aria-label="t(cameraShake ? '關閉戰鬥鏡頭震動' : '開啟戰鬥鏡頭震動')" @click="emit('cameraShake', !cameraShake)"><span>{{ t(cameraShake ? '開啟' : '關閉') }}</span><i aria-hidden="true"></i></button>
+          </div>
+          <div class="settings-switch-row">
+            <div><strong>{{ t('英雄腳下生命條') }}</strong></div>
+            <button id="settingsHeroHpBar" type="button" class="settings-switch" :aria-pressed="heroHpBar" :aria-label="t('英雄腳下生命條')" @click="emit('heroHpBar', !heroHpBar)"><span>{{ t(heroHpBar ? '開啟' : '關閉') }}</span><i aria-hidden="true"></i></button>
+          </div>
+          <div class="settings-switch-row">
+            <div><strong>{{ t('英雄腳下經驗條') }}</strong></div>
+            <button id="settingsHeroXpBar" type="button" class="settings-switch" :aria-pressed="heroXpBar" :aria-label="t('英雄腳下經驗條')" @click="emit('heroXpBar', !heroXpBar)"><span>{{ t(heroXpBar ? '開啟' : '關閉') }}</span><i aria-hidden="true"></i></button>
           </div>
         </section>
       </div>
