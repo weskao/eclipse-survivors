@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createState, resetRun } from '../../state'
-import { hallFeedback, flushHallFeedback, hallPersistentCast, hallSummonCast, hallWorldHealing, reserveHallProc, hallRangerShot, hallWeaponCast, hallBurstProc, hallChestRevealed, hallChestRerolls, spendHallChestReroll, hallEffectDuration, hallSummonInterval, hallPickupHealing, hallAttackDelay, hallAttackRange, hallCritBonus, hallDamageTaken, hallExtraHit, hallIncoming, hallKill, hallMovement, hallOutgoing, installHallRun, tickHall } from './hall-runtime'
+import { hallAbsorb, hallFeedback, flushHallFeedback, hallPersistentCast, hallSummonCast, hallWorldHealing, reserveHallProc, hallRangerShot, hallWeaponCast, hallBurstProc, hallChestRevealed, hallChestRerolls, spendHallChestReroll, hallEffectDuration, hallSummonInterval, hallPickupHealing, hallAttackDelay, hallAttackRange, hallCritBonus, hallDamageTaken, hallExtraHit, hallIncoming, hallKill, hallMovement, hallOutgoing, installHallRun, tickHall } from './hall-runtime'
 function run(ranks: Record<string, number>) {
   const state = createState()
   resetRun(state)
@@ -9,6 +9,25 @@ function run(ranks: Record<string, number>) {
   return state
 }
 describe('ES4 Hall runtime', () => {
+  it('records actual Hall regeneration and absorption without counting full health or expired shields', () => {
+    const s = run({'defense-recovery':5,'defense-ward':5})
+    const hero = s.hero!
+    hero.hp = hero.max - .1
+    tickHall(s, 1, false)
+    expect(hero.hp).toBe(hero.max)
+    expect(s.combatTelemetry.healing).toBeCloseTo(.1)
+    tickHall(s, 1, false)
+    expect(s.combatTelemetry.healing).toBeCloseTo(.1)
+    s.time = s.hall!.wardAt
+    tickHall(s, 0, false)
+    const shield = s.hall!.shield
+    expect(shield).toBeGreaterThan(0)
+    expect(hallAbsorb(s, shield + 5)).toBeCloseTo(5)
+    expect(s.combatTelemetry.shieldAbsorbed).toBeCloseTo(shield)
+    s.time = s.hall!.shieldUntil
+    expect(hallAbsorb(s, 10)).toBe(10)
+    expect(s.combatTelemetry.shieldAbsorbed).toBeCloseTo(shield)
+  })
   it('installs immutable per-run stat effects exactly once', () => {
     const base = run({})
     const state = run({'offense-edge':5,'defense-constitution':5,'mobility-stride':5,'hunt-learning':5})

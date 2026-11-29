@@ -93,6 +93,8 @@
 
 ### Task 4: Telemetry and source attribution (W00-04/06/07/08)
 
+- [x] Stage 01 partial: Effective recovery and shield-absorption aggregate helpers (no new arrays/dependencies; original telemetry 120-sample cap retained): isolated Node RED 3 failed → GREEN 3 passed. Integrated normal/Hall/event/evolution/relic/hero recovery, Hall and Paladin actual shield consumption, accepted classic/specialized Q counters; focused Vitest integration guards added but unexecuted locally. Commit `0b55dd60`.
+
 - [x] Stage 01 partial: Shared outgoing damage telemetry separates effective HP damage and post-mitigation overkill; fixed-size source counters and 120-sample time history now also track actual HP and incoming damage. Isolated Node RED 3 failed → GREEN 3 passed. Legacy/faction integration tests added; full runtime verification pending. Commit `e892c5ef`. Healing, shield absorption, complete source attribution, Q and phase dwell remain open.
 
 **Files:** Modify `src/game/combat-telemetry.ts`, `src/game/combat.ts`, `src/game/content/enemies/integration.ts`, `src/game/content/heroes/`; new `src/game/balance-simulation/telemetry.test.ts`

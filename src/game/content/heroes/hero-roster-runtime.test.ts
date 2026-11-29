@@ -21,6 +21,33 @@ function start(id: 'shadowblade' | 'spirit-summoner' | 'crimson-paladin', rng = 
 }
 
 describe('ES2 hero-roster runtime integration (RED/Green)', () => {
+  it.each(['shadowblade', 'spirit-summoner', 'crimson-paladin'] as const)('counts accepted %s special once, not rejected requests or hits', id => {
+    const { state, adapter } = start(id)
+    state.mobs.push(enemy(999), enemy(999))
+    expect(adapter.activate()).toBe(true)
+    expect(adapter.activate()).toBe(false)
+    expect(state.combatTelemetry.specialCasts).toBe(1)
+    state.mode = 'paused'
+    expect(adapter.activate()).toBe(false)
+    state.mode = 'play'
+    state.hero!.hp = 0
+    expect(adapter.activate()).toBe(false)
+    expect(state.combatTelemetry.specialCasts).toBe(1)
+    resetRun(state)
+    expect(state.combatTelemetry.specialCasts).toBe(0)
+  })
+  it('records actual Crimson Paladin barrier absorption, excluding invulnerable and invalid requests', () => {
+    const { state, adapter } = start('crimson-paladin')
+    expect(adapter.activate()).toBe(true)
+    const before = adapter.snapshot().barrier
+    expect(adapter.receiveDamage(25)).toBe(0)
+    const absorbed = before - adapter.snapshot().barrier
+    expect(absorbed).toBeGreaterThan(0)
+    expect(state.combatTelemetry.shieldAbsorbed).toBeCloseTo(absorbed)
+    state.hero!.inv = 0.5
+    expect(adapter.receiveDamage(50)).toBe(0)
+    expect(state.combatTelemetry.shieldAbsorbed).toBeCloseTo(absorbed)
+  })
   it('raises initial HP moderately for every role without changing its attack identity', () => {
     const classic = [
       { id: 'knight', oldHp: 175, hp: 200, damage: 32 },

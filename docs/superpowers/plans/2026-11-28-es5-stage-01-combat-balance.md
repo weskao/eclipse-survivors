@@ -89,6 +89,8 @@
 
 ### S01-05 — Combat calculation
 
+- [x] Stage 01 partial: Effective recovery and shield-absorption aggregate helpers (no new arrays/dependencies; original telemetry 120-sample cap retained): isolated Node RED 3 failed → GREEN 3 passed. Integrated normal/Hall/event/evolution/relic/hero recovery, Hall and Paladin actual shield consumption, accepted classic/specialized Q counters; focused Vitest integration guards added but unexecuted locally. Commit `0b55dd60`.
+
 **Files/owners:** src/game/combat.ts and existing source-aware owners; combat.json, skills.json, hall-effect-tuning.json (verify exact paths and existing tests at execution HEAD; no unrelated edits).
 **Requirement:** Reproduce and fix source attribution, crit, DR, heal, shield, invulnerability, cooldown, proc recursion, summon interactions, duplicate multipliers.
 **Acceptance:** proc no recursion; critical once; nonlethal cost; capped shield; no duplicate scale.

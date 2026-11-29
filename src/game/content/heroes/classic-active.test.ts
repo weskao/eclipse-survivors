@@ -22,11 +22,13 @@ describe('classic hero active skills', () => {
     expect(a.activate()).toBe(true); expect(near.hp).toBeLessThan(999); expect(far.hp).toBe(999)
     expect(a.castTargets()).toContainEqual({ x: h.x + 15, y: h.y })
     expect(a.activate()).toBe(false)
+    expect(s.combatTelemetry.specialCasts).toBe(1)
     expect(vi.mocked(fx.sfx).mock.calls.filter(([cue]) => cue === CLASSIC_ACTIVE_DEFINITIONS[id].audio.special)).toHaveLength(1)
     s.mode = 'paused'; const cd = a.snapshot().cooldown; a.tick(10); expect(a.snapshot().cooldown).toBe(cd)
     s.mode = 'play'; a.tick(cd); expect(a.snapshot().cooldown).toBe(0)
     a.reset(); expect(a.castTargets()).toEqual([])
     h.hp = 0; expect(a.activate()).toBe(false)
+    expect(s.combatTelemetry.specialCasts).toBe(1)
   })
   it('ranger picks the three closest targets across classic and faction pools', () => {
     const s = createState(); s.mode = 'play'; s.hero = createHero('ranger'); s.heroId = 'ranger'
