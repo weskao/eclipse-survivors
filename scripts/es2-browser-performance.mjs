@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 
 const root = process.env.PREVIEW_URL ?? 'http://127.0.0.1:5173/'
-const output = 'artifacts/es2-browser-performance'
+const output = process.env.PERFORMANCE_OUTPUT_DIR ?? 'artifacts/es2-browser-performance'
 await mkdir(output, { recursive: true })
 const browser = await chromium.launch({
   headless: true,
