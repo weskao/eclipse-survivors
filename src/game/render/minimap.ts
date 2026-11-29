@@ -1,4 +1,4 @@
-import { TAU } from '../constants'
+import { drawMinimapEnemies } from './minimap-enemies'
 import type { Artwork } from '../art'
 import type { GameState } from '../types'
 import type { Ctx2D } from './ctx'
@@ -40,13 +40,7 @@ export function drawMiniMap(p: Ctx2D, s: GameState, art: Artwork): void {
     p.fillStyle = e.kind === 'invasion' ? '#ff8b8b' : e.kind === 'magnet' ? '#8ddfff' : '#ffe4a8'
     p.fillText(icons[e.kind], x, y + 4)
   }
-  for (const e of s.mobs) {
-    const x = 76 + (e.x - hero.x) * scale
-    const y = 55 + (e.y - hero.y) * scale
-    if (x < 4 || x > 148 || y < 4 || y > 106) continue
-    p.fillStyle = e.type === 'boss' ? '#f1b47e' : '#eb8179'
-    p.beginPath(); p.arc(x, y, e.type === 'boss' ? 4 : 1.6, 0, TAU); p.fill()
-  }
+  drawMinimapEnemies(p, s.mobs, hero.x, hero.y, scale)
   p.fillStyle = '#fff0b5'
   p.beginPath(); p.moveTo(76, 49); p.lineTo(71, 60); p.lineTo(81, 60); p.closePath(); p.fill()
   p.strokeStyle = '#eac79a70'
