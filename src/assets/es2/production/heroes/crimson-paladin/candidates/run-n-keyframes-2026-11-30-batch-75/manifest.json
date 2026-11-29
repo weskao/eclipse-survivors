@@ -1,0 +1,457 @@
+{
+  "status": "QA_PENDING",
+  "hero": "crimson-paladin",
+  "heroId": "crimson-paladin",
+  "pose": "run",
+  "direction": "N",
+  "sourceDirection": "N",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "completeEightDirections": false,
+  "mirrorAllowed": false,
+  "frameCount": 6,
+  "sourceProvenance": {
+    "referenceCommit": "72411ecf2a042acb717ebdd4d185bdc3e0fbb902",
+    "referenceBranch": "feature/es4-adventurer-hall-skill-ecosystem",
+    "portraitPath": "src/assets/es2/production/heroes/crimson-paladin-portrait@3x.webp",
+    "portraitBlob": "40c57775d2e3e61e524d6f86ac2bbf479728e167",
+    "battleCandidatePath": "src/assets/es2/production/heroes/crimson-paladin/candidates/n-2026-11-24-batch-4/run-n-4frames@3x.webp",
+    "battleCandidateBlob": "5205ae70fc4e87a33e52f4ff139f8f101d2c623f",
+    "reviewedCandidateBlobs": [
+      "da8683604889856b40d510de8f5391227c971715",
+      "cbd4bb1e745f9f4b84d397d10773b8d70c24a999"
+    ],
+    "reviewedManifests": [
+      "n-2026-11-24-batch-4",
+      "run-n-keyframes-2026-11-29-batch-61",
+      "run-n-keyframes-2026-11-29-batch-62"
+    ],
+    "referenceConditioningVerified": false,
+    "reuseDecision": "Preserve original N atlas. Prior blonde halo candidates differ from original copper-haired rear view. No mirroring; new opposite-foot and compact airborne candidates. Do not activate without visual QA."
+  },
+  "frames": [
+    {
+      "id": "crimson-paladin-run-n-battle-a04",
+      "file": "crimson-paladin-run-n-battle-a04@3x.webp",
+      "sourceFile": "crimson-paladin-run-n-battle-a04-source.webp",
+      "sourcePixels": [
+        724,
+        724
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          18,
+          13,
+          626,
+          711
+        ],
+        "coreExtent": [
+          608,
+          698
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          40,
+          35,
+          648,
+          733
+        ],
+        "coreExtent": [
+          608,
+          698
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "d3ce24d2ef2166fa71803efa979a86fb9eb68bec3d8c62c0e556bd799494e246",
+      "outputPngSHA256": "4f4da0bb80c7c5b07fa36f4d14caaf6f72acf5a1f15c2d2ed11411226ed9f535",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        22,
+        22
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "27b6aa0e-cc8f-4a63-82d7-5de24ad7ae75",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceSheet": "north-set-1.png",
+      "sourceSheetSHA256": "afa2f5fbad8b0fd4496b266db3a2cb35c3de36e947643dc1725d9b52da6abb2a",
+      "sourceRect": [
+        0,
+        0,
+        724,
+        724
+      ],
+      "reviewNote": "QA_PENDING: rear view, copper half-braid, left shield and right sword, no halo. Extended stride candidate. Not certified gait phase, identity or anchors. Original source image conditioning unverified.",
+      "bytes": 202952,
+      "webpSHA256": "8cce2514fee09dce3b0ef8784ef48b47e2d74c26440da892919a8dd4e5c0d75b",
+      "sourceBytes": 203324,
+      "sourceSHA256": "e567df3a5f4a9cfce4337e55f56ed0166a6ffd52271705ff75019aa72af273a1"
+    },
+    {
+      "id": "crimson-paladin-run-n-battle-a05",
+      "file": "crimson-paladin-run-n-battle-a05@3x.webp",
+      "sourceFile": "crimson-paladin-run-n-battle-a05-source.webp",
+      "sourcePixels": [
+        724,
+        724
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          21,
+          13,
+          627,
+          711
+        ],
+        "coreExtent": [
+          606,
+          698
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          43,
+          35,
+          649,
+          733
+        ],
+        "coreExtent": [
+          606,
+          698
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "8d21882aeceb68e08d81dd0e8d0c493c4c1bb719d4a85a714988a69190adb0c4",
+      "outputPngSHA256": "0fd463882e5c0bd5fc295296a0683ffb769baaa0a5bc1195fdb55724546e1ec9",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        22,
+        22
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "27b6aa0e-cc8f-4a63-82d7-5de24ad7ae75",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceSheet": "north-set-1.png",
+      "sourceSheetSHA256": "afa2f5fbad8b0fd4496b266db3a2cb35c3de36e947643dc1725d9b52da6abb2a",
+      "sourceRect": [
+        724,
+        0,
+        724,
+        724
+      ],
+      "reviewNote": "QA_PENDING: rear view, copper half-braid, left shield and right sword, no halo. Alternating stride candidate. Not certified gait phase, identity or anchors. Original source image conditioning unverified.",
+      "bytes": 190338,
+      "webpSHA256": "9bf882bb4b7b54245f6ae0ee6bf4e4b84fff54ac06f71f5d50b04fd7d7b2b5bc",
+      "sourceBytes": 190898,
+      "sourceSHA256": "8c9d61804a61b7e2298b7e6e5a5f224733343e1726c1325644a645eaf48f9ed0"
+    },
+    {
+      "id": "crimson-paladin-run-n-battle-a06",
+      "file": "crimson-paladin-run-n-battle-a06@3x.webp",
+      "sourceFile": "crimson-paladin-run-n-battle-a06-source.webp",
+      "sourcePixels": [
+        724,
+        724
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          31,
+          13,
+          636,
+          589
+        ],
+        "coreExtent": [
+          605,
+          576
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          53,
+          35,
+          658,
+          611
+        ],
+        "coreExtent": [
+          605,
+          576
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "8272eed282c70240b7cfa43580601562a71ea4ebe8f4d27e206758342d3ebcf5",
+      "outputPngSHA256": "c8e6d28881c4edaae58041343b172b6fc6c0c30d90a8b0b8605b7ac40fe3f6f6",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        22,
+        22
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "27b6aa0e-cc8f-4a63-82d7-5de24ad7ae75",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceSheet": "north-set-1.png",
+      "sourceSheetSHA256": "afa2f5fbad8b0fd4496b266db3a2cb35c3de36e947643dc1725d9b52da6abb2a",
+      "sourceRect": [
+        1448,
+        0,
+        724,
+        724
+      ],
+      "reviewNote": "QA_PENDING: rear view, copper half-braid, left shield and right sword, no halo. Both knees tucked candidate. Not certified gait phase, identity or anchors. Original source image conditioning unverified.",
+      "bytes": 177854,
+      "webpSHA256": "2262c31202df3056d054efb66c8ed64f766cbdb9f4d6f67323f0f755b0d33658",
+      "sourceBytes": 177916,
+      "sourceSHA256": "a8e557bccbc3bb28e7ef9b1b6e093658fa494571cdc30c871228d5c911217325"
+    },
+    {
+      "id": "crimson-paladin-run-n-battle-a07",
+      "file": "crimson-paladin-run-n-battle-a07@3x.webp",
+      "sourceFile": "crimson-paladin-run-n-battle-a07-source.webp",
+      "sourcePixels": [
+        724,
+        724
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          57,
+          22,
+          648,
+          699
+        ],
+        "coreExtent": [
+          591,
+          677
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          79,
+          44,
+          670,
+          721
+        ],
+        "coreExtent": [
+          591,
+          677
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "55e3f3600aa8d12afafcbd0ce7bd7073301b2202512d187beab690b93b226804",
+      "outputPngSHA256": "28e2d81c78c69aeb9c11cdab8c9cce24a3111fe0d076097c6baf2d728407f929",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        22,
+        22
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "62fb02d4-2975-4d4c-a0da-0c545bc266de",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceSheet": "north-set-2.png",
+      "sourceSheetSHA256": "95a27eabe7287dc4c68334574b3e31df832e212d7276ea92fc9f9fababdc42a6",
+      "sourceRect": [
+        0,
+        0,
+        724,
+        724
+      ],
+      "reviewNote": "QA_PENDING: rear view, copper half-braid, left shield and right sword, no halo. Extended stride candidate. Not certified gait phase, identity or anchors. Original source image conditioning unverified.",
+      "bytes": 175616,
+      "webpSHA256": "7fb5653720050cc48142b4e037da11a6e3f97e52e568fb982e31d44571bb15d1",
+      "sourceBytes": 175216,
+      "sourceSHA256": "9366a29095e743c1cad1ab5a60cc63a34e041200d565d2554c19e9b3e90d7dd4"
+    },
+    {
+      "id": "crimson-paladin-run-n-battle-a08",
+      "file": "crimson-paladin-run-n-battle-a08@3x.webp",
+      "sourceFile": "crimson-paladin-run-n-battle-a08-source.webp",
+      "sourcePixels": [
+        724,
+        724
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          67,
+          19,
+          650,
+          689
+        ],
+        "coreExtent": [
+          583,
+          670
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          89,
+          41,
+          672,
+          711
+        ],
+        "coreExtent": [
+          583,
+          670
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "61bdd9468e2b57726507c2ab2f9299f3c2a8eb78ce5ae55e76d81e728c3cc5c9",
+      "outputPngSHA256": "7c9b1f9bed738d5d963c0396f5895f1b234f6ec18f312f19952a1a762aa46862",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        22,
+        22
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "62fb02d4-2975-4d4c-a0da-0c545bc266de",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceSheet": "north-set-2.png",
+      "sourceSheetSHA256": "95a27eabe7287dc4c68334574b3e31df832e212d7276ea92fc9f9fababdc42a6",
+      "sourceRect": [
+        724,
+        0,
+        724,
+        724
+      ],
+      "reviewNote": "QA_PENDING: rear view, copper half-braid, left shield and right sword, no halo. Alternating stride candidate. Not certified gait phase, identity or anchors. Original source image conditioning unverified.",
+      "bytes": 179404,
+      "webpSHA256": "fff1ffe0fb504d4d28e6a9f5a24a96eb38710451e2e62c6ac69acf29625e432e",
+      "sourceBytes": 178976,
+      "sourceSHA256": "c4e493851e4cadd3489e1f6c676e87c97ad9f4cb508733a774c69061a64f0d5b"
+    },
+    {
+      "id": "crimson-paladin-run-n-battle-a09",
+      "file": "crimson-paladin-run-n-battle-a09@3x.webp",
+      "sourceFile": "crimson-paladin-run-n-battle-a09-source.webp",
+      "sourcePixels": [
+        724,
+        724
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          75,
+          17,
+          655,
+          521
+        ],
+        "coreExtent": [
+          580,
+          504
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          97,
+          39,
+          677,
+          543
+        ],
+        "coreExtent": [
+          580,
+          504
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "1d98ab04968891321780c4c43bf6e39b17144b21737c0bab5c4e8e4741289488",
+      "outputPngSHA256": "65b20fb54c529b6dbc3d6ac582604fa0ec4a7591b209bef0f129657a1c6485be",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        22,
+        22
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "62fb02d4-2975-4d4c-a0da-0c545bc266de",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceSheet": "north-set-2.png",
+      "sourceSheetSHA256": "95a27eabe7287dc4c68334574b3e31df832e212d7276ea92fc9f9fababdc42a6",
+      "sourceRect": [
+        1448,
+        0,
+        724,
+        724
+      ],
+      "reviewNote": "QA_PENDING: rear view, copper half-braid, left shield and right sword, no halo. Both knees tucked candidate. Not certified gait phase, identity or anchors. Original source image conditioning unverified.",
+      "bytes": 163042,
+      "webpSHA256": "b5fea545572a7b5ee0c3a19183bf20b8b4ea2de5f1fc57ac34e263a25f31b093",
+      "sourceBytes": 162882,
+      "sourceSHA256": "3b0964fbee0248152d203903882c31d7c4be21f805bb00bd877e74bcbbc9579c"
+    }
+  ],
+  "reviewNotes": [
+    "Two separately generated three-pose sets; do not concatenate as a validated cycle.",
+    "Native cell dimensions 724x724, padded without resampling. Maximum display dimension 147 per older SW manifest; confirm actual N runtime size, sharpness and identity before native3x approval.",
+    "Original sheets are retained in delivery only. Source cells and output WebPs are candidate assets; no runtime change."
+  ]
+}
