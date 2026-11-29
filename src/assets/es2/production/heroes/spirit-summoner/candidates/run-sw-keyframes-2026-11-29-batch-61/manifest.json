@@ -1,0 +1,93 @@
+{
+  "status": "QA_PENDING",
+  "hero": "spirit-summoner",
+  "heroId": "spirit-summoner",
+  "pose": "run",
+  "direction": "SW",
+  "sourceDirection": "SW",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "completeEightDirections": false,
+  "mirrorAllowed": false,
+  "frameCount": 1,
+  "sourceProvenance": {
+    "referenceCommit": "e0c27ee92b79170518b3dc0301a3096031b2c82f",
+    "referenceBranch": "feature/es4-adventurer-hall-skill-ecosystem",
+    "portraitPath": "src/assets/es2/production/heroes/spirit-summoner-portrait@3x.webp",
+    "portraitBlob": "a13cba0811ba3f969e29aaa0049f93b5162e0cbb",
+    "battleCandidatePath": "src/assets/es2/production/heroes/spirit-summoner/candidates/sw-2026-11-24-batch-3/manifest.json",
+    "referenceConditioningVerified": false
+  },
+  "frames": [
+    {
+      "id": "spirit-summoner-run-sw-battle-a01",
+      "file": "spirit-summoner-run-sw-battle-a01@3x.webp",
+      "sourceFile": "spirit-summoner-run-sw-battle-a01-source.webp",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          44,
+          59,
+          1241,
+          1211
+        ],
+        "coreExtent": [
+          1197,
+          1152
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          81,
+          89,
+          703,
+          687
+        ],
+        "coreExtent": [
+          622,
+          598
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "344a316aef61a43252a1e1996984ce0cca2f5250219c6fa7d79e50a173c92b64",
+      "outputPngSHA256": "8473288c02a1d2e04f9f3ebb3b9d1d03d77f5ad4b41c7d1da10137a7d1971b55",
+      "resampled": true,
+      "scale": 0.52,
+      "paddingOffset": [
+        58,
+        58
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "3fda3dc5-d671-4353-84a4-ad68cfad5bb8",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "Boots differ from original sandals; crown and staff silhouette need review.",
+      "bytes": 199056,
+      "webpSHA256": "32cfc2ac062f0cf4eeea68eeca32870099fd1d5fc51e8721e5fcba3ac72f171d",
+      "sourceBytes": 587372,
+      "sourceSHA256": "7be294c471c61e365f9cd431eaf88af43d0e2bf0733dd5d196e4eb983170fd5a"
+    }
+  ],
+  "reviewNotes": [
+    "Independent candidate poses, not a continuous animation.",
+    "Human identity, equipment, direction and anatomical anchors remain unverified.",
+    "Original PNGs are preserved in delivery; repository contains WebP conversions only."
+  ]
+}
