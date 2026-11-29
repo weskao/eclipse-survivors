@@ -445,7 +445,29 @@ describe('ES3 authored legacy enemy dissolution in the live renderer', () => {
 })
 
 describe('hero foot health bar uses the live renderer cache', () => {
-  it('animates damage, clears the trail on healing and keeps the full HP bar visible', () => {
+  it.each([[375,812,3],[812,375,2],[1440,900,1]])('paints readable vitals after combat VFX at %sx%s DPR %s', (width,height,dpr)=>{
+    const s=busyState();s.W=width;s.H=height;s.mode='play';s.cameraKick=0
+    const hero=s.hero!;hero.hp=hero.max*.5;hero.xp=hero.need*.5;hero.dashCd=-5
+    s.cam.x=hero.x;s.cam.y=hero.y
+    const assets=createRenderAssets(fakeArtwork(true),fakeCanvasFactory().make)
+    const {ctx}=createFakeCtx()
+    const fills:{x:number;y:number;width:number;height:number;color:string}[]=[]
+    ctx.fillRect=(x,y,width,height)=>fills.push({x,y,width,height,color:String(ctx.fillStyle)})
+    const afterEffects='#test-late-effect'
+    assets.content={render:()=>{ctx.fillStyle=afterEffects;ctx.fillRect(0,0,s.W,s.H)}} as NonNullable<typeof assets.content>
+    drawFrame(ctx,s,dpr,assets)
+    const effect=fills.findIndex(f=>f.color===afterEffects)
+    const hp=fills.findIndex(f=>f.color==='#d65854'&&f.height===6)
+    const xp=fills.findIndex(f=>f.color==='#83e4ef'&&f.height===3)
+    expect(effect).toBeGreaterThanOrEqual(0)
+    expect(hp).toBeGreaterThan(effect)
+    expect(xp).toBeGreaterThan(hp)
+    expect(fills[hp]).toMatchObject({x:width/2-28,y:height*.53+22,width:28})
+    expect(fills[xp]).toMatchObject({x:width/2-28,y:height*.53+29,width:28})
+    expect(fills.filter(f=>f.color==='#83e4ef'&&f.height===3)).toHaveLength(1)
+  })
+
+  it('animates damage, clears the trail on healing and hides HP once fully restored', () => {
     const s = busyState(); s.mode = 'play'; s.mobs = []; s.cameraKick = 0
     const hero = s.hero!; hero.dash = 0; hero.inv = 0; hero.dashCd = -1
     const assets = createRenderAssets(fakeArtwork(true), fakeCanvasFactory().make)
@@ -454,7 +476,8 @@ describe('hero foot health bar uses the live renderer cache', () => {
     ctx.fillRect = (_x, _y, width, height) => { fills.push({ color: String(ctx.fillStyle), width, height }) }
     const paint = () => { fills.length = 0; drawFrame(ctx, s, 1, assets) }
     paint()
-    expect(fills.some(f => f.color === '#d65854' && f.height === 6)).toBe(true)
+    expect(fills.some(f => f.color === '#d65854' && f.height === 6)).toBe(false)
+    expect(fills.some(f => f.color === '#070c11d9' && f.height === 3 && f.width === 56)).toBe(true)
     hero.hp = hero.max * .5; s.worldClock += .04; paint()
     const fill = fills.find(f => f.color === '#d65854' && f.height === 6)!
     expect(fill.width).toBeGreaterThan(28)
@@ -464,7 +487,9 @@ describe('hero foot health bar uses the live renderer cache', () => {
     expect(fills.some(f => f.color === '#d65854' && f.height === 6)).toBe(true)
     expect(fills.some(f => f.color === '#f2c37e')).toBe(false)
     for (let j = 0; j < 100; j++) { s.worldClock += .02; paint() }
-    expect(fills.some(f => f.color === '#d65854' && f.height === 6 && f.width === 56)).toBe(true)
+    expect(fills.some(f => f.color === '#d65854' && f.height === 6)).toBe(false)
+    hero.hp = hero.max * .5; s.worldClock += .04; paint()
+    expect(fills.some(f => f.color === '#d65854' && f.height === 6)).toBe(true)
     assets.heroHpBarEnabled = () => false
     paint()
     expect(fills.some(f => f.color === '#d65854' && f.height === 6)).toBe(false)

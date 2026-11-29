@@ -227,7 +227,6 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
     ctx.restore()
   }
   drawHeroAuras(ctx, s, hero, ox, oy, reduced, assets.heroAttackArt)
-  drawHeroStatus(ctx, s, hero, ox, oy, reduced, assets.healthBars, policy?.reduceFlashing ?? false, assets.heroHpBarEnabled(), assets.heroXpBarEnabled())
   drawSwipes(ctx, s, ox, oy, assets.heroAttackArt, reduced)
   drawShots(ctx, s, ox, oy, assets.magicGlow, projectiles, reduced, assets.heroAttackArt)
   drawEnemyProjectiles(ctx, s, ox, oy, projectiles, reduced)
@@ -258,6 +257,8 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
     ctx.strokeStyle = '#ffd49a'; ctx.lineWidth = 2
     ctx.beginPath(); ctx.moveTo(cx - sideY * 18, cy + sideX * 18); ctx.lineTo(cx, cy); ctx.lineTo(cx + sideY * 18, cy - sideX * 18); ctx.stroke(); ctx.restore()
   }
+  // The foot readouts are gameplay information: keep them above world/cast VFX.
+  drawHeroStatus(ctx, s, hero, ox, oy, reduced, assets.healthBars, policy?.reduceFlashing ?? false, assets.heroHpBarEnabled(), assets.heroXpBarEnabled())
   drawBossPhaseIndicator(ctx, s)
 }
 
