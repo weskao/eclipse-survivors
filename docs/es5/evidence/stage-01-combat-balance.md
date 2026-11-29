@@ -36,7 +36,13 @@ Implementation commit: [21ce9dfc](https://github.com/weskao/eclipse-survivors/co
 - 8,100 unique input tuples enumerated from fixture shape; no simulation executed. 810 inputs per seed. Endless modes use 900s. Input labels are not validated legal Hall fixtures yet. Existing engine, real RNG injection, policy decisions, telemetry, paired reporting and Vitest still pending.
 - Package test command includes new Node tests. [CI for implementation SHA](https://github.com/weskao/eclipse-survivors/actions/runs/46298997203) pending at first observation; ordinary CI job is not evidence of full verification. Exact latest HEAD must be checked again.
 
+## S01-02 — existing RNG validation (additional partial evidence)
+Implementation: [b04b6bd9](https://github.com/weskao/eclipse-survivors/commit/b04b6bd9204cf0351ddf8a201d476f3e423385fb). Exact original math.ts blob 8c2eb732e797b83de65eca65daf480b0072ba05f verified before RED. Actual existing `seeded()` silently accepted NaN, Infinity, negative, fractional and out-of-uint32 inputs. Node 22 command `node --experimental-strip-types --test scripts/balance-simulation/seed.test.mjs`: RED 2 passed, 1 failed (missing RangeError); minimal validation and nonprobabilistic reset-test refactor. Combined `node --experimental-strip-types --test scripts/balance-simulation/matrix.test.mjs scripts/balance-simulation/seed.test.mjs`: GREEN 6 passed, 0 failed; syntax check exit 0. Remote math.ts blob ef909a9ac4bbaf0ad28c3f01d394c231fbc3bc07 and test blob b29f4fbc609da3a6da31090cb1d208fd4a919c2d match locally tested files. Existing valid seed sequence and default random source retained. Does not establish deterministic full engine replays; current RNG injection is global and future simulation must serialize and restore it. No actual battle runs.
+
+CI extension: [a31875ee](https://github.com/weskao/eclipse-survivors/commit/a31875eefb124aa0c9e200844088b1f5bddaf3a1) adds Stage 01 to the existing ES4 verification workflow, not a new duplicated workflow. [Full verification at workflow commit](https://github.com/weskao/eclipse-survivors/actions/runs/46299206872) was queued when first checked. Exact current HEAD verification remains open.
+
 ## S01-10 — numeric change status
+
 No production balance JSON or gameplay values changed. No before/after DPS, survival, TTK, XP or embers data. No candidate tuning approved or published.
 
 ## Open gates

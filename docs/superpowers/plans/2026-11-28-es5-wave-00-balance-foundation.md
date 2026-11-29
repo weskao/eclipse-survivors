@@ -40,6 +40,8 @@
 
 ### Task 1: Pin baseline and deterministic RNG (W00-01)
 
+- [x] Stage 01 partial: validate existing `src/game/math.ts` seeded uint32 boundary; reuse original Mulberry32 and RNG hook. Commit `b04b6bd9`, Node RED 1 failed then combined GREEN 6 passed. Full engine digest, quality independence and Vitest gates remain open.
+
 **Files:** Modify `src/game/engine.ts`, `src/game/step.ts` only if needed; new `src/game/balance-simulation/seed.ts`, `src/game/balance-simulation/seed.test.ts`
 
 **Interfaces:** `createSeededRandom(seed:number):()=>number`; injectable RNG/clock through actual engine adapter, default runtime behavior unchanged.

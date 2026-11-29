@@ -58,6 +58,7 @@
 **Acceptance:** same seed/policy/config/step produces same simulation hash; horizon separate.
 
 - [x] Offline matrix-input enumeration with 8,100 unique rows, uint32 seed validation and 900-second endless horizon; fixture RED/GREEN recorded. Real engine simulation and legal fixture execution remain open.
+- [x] Existing seeded RNG boundary and reproducible draw sequence tested: `b04b6bd9`, isolated Node RED/GREEN. No duplicate RNG implementation; full engine digest/quality independence still open.
 
 - [ ] Add focused Vitest guard(s) for the acceptance above using authoritative config and real engine paths; run `pnpm exec vitest run <focused-test-path>` (replace placeholder with actual existing/new test path) and record expected RED for a reproduced defect/new rule, not fabricated failure for an already-passing audit.
 - [ ] Implement smallest proven fix or approved numeric change in owning source/JSON; no new domain for Stage 01. Preserve old values for extraction-only moves.
