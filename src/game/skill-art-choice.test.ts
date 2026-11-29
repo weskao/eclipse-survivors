@@ -18,15 +18,17 @@ describe('all battle skill choice illustrations', () => {
   })
   it('provides an illustrated 3x icon for every hero specialization and its passive progression', () => {
     const owned = [
-      ['shadowblade', 'shadow-daggers', 'shadow-precision'],
-      ['spirit-summoner', 'spirit-orb', 'spirit-bond'],
-      ['crimson-paladin', 'crimson-guard', 'crimson-vow'],
+      ['shadowblade', 'shadow-daggers', 'shadow-precision', 'precision'],
+      ['spirit-summoner', 'spirit-orb', 'spirit-bond', 'bond'],
+      ['crimson-paladin', 'crimson-guard', 'crimson-vow', 'vow'],
     ] as const
-    for (const [hero, starting, progression] of owned) {
+    for (const [hero, starting, progression, mastery] of owned) {
       for (const id of [starting, progression]) {
         const art = resolveSkillChoiceArt(`heroes:${id}`, undefined, false)
-        expect(art.imageSrc).toContain(`${hero}-${id === starting ? 'special' : 'portrait'}@3x.webp`)
-        expect(art.reducedMotionSrc).toBe(art.imageSrc)
+        const stem = `${hero}-${id === starting ? 'special' : mastery}@3x`
+        expect(art.imageSrc).toContain(stem + '-animated.webp')
+        expect(art.reducedMotionSrc).toContain(stem + '.webp')
+        expect(resolveSkillChoiceArt(`heroes:${id}`, undefined, true).imageSrc).toBe(art.reducedMotionSrc)
       }
     }
   })

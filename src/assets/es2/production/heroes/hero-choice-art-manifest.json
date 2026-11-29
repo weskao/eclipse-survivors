@@ -1,0 +1,193 @@
+{
+  "scale": 3,
+  "provenance": "Original procedural raster candidate, design based on ES4 skill definitions at d9092f5; source image bytes unavailable.",
+  "encoding": "towebp -q 100; img2webp lossy q80",
+  "assets": [
+    {
+      "id": "heroes:shadow-daggers",
+      "still": "shadowblade-special@3x.webp",
+      "animated": "shadowblade-special@3x-animated.webp",
+      "dimensions": [
+        384,
+        384
+      ],
+      "frames": 12,
+      "frameDurationMs": 100,
+      "stillSha256": "3e45d74ffc4cafea870297471f84e2a9c81a50975b9071e875c96b21c90ea854",
+      "animatedSha256": "880a009c13c53f0e2973f45c468e3195d133fde639eb47eccb75c72d3b038b70",
+      "stillBytes": 75850,
+      "animatedBytes": 249492,
+      "sourcePngSha256": "82a70392ead2baf74dc7ade4d8dc5f1cfe7943749c6f6164d72a092f204c0002",
+      "sourceFrameSha256": [
+        "82a70392ead2baf74dc7ade4d8dc5f1cfe7943749c6f6164d72a092f204c0002",
+        "8feb5346757b15a0029a06fd663e30ca7fb8e9aa0d4bf4f82d3bfff6d5b9dffe",
+        "cd6a781b44b5919a59119ad347d6a445d23f65161c9e5f27a6f61d4f16a655b5",
+        "c670d059b848ebf0765f25b9d715748b4aa687dd12cbc762239c679202c83f38",
+        "0a8524b20ab5b63139b0be92d0473ca06bae0a062fab8d6f9b1ae10b7588cd00",
+        "ebd1d65a267b5b3bbef45979661b8d68dac9f18bfb7c2e2416a995ede1307f36",
+        "528fe5d478d4e7a79325d07881269565177bf4a0a70b62b733f69ab0ff8fa649",
+        "439d22edd9e5a4839732be6c330a20273c736ce94e65b8a466137396f7b6c680",
+        "61121c9cfec9a1b6f0030b9a23bc181f39ac2492cb4adc823fa3834bb1a8e48a",
+        "4e8e43583a492911d5b50182acfefbfa2c7fa6ad806d54d1bb541fca7574ff9c",
+        "98c2703ccccf27cebd9309c9699cd45dcaf427c577f64d943259468fe9967f58",
+        "776d0b34bd1c036c111f10d8664d24d57d08366abe17d446ef3dc48cacf07b2a"
+      ],
+      "approval": "pending in-game visual QA"
+    },
+    {
+      "id": "heroes:shadow-precision",
+      "still": "shadowblade-precision@3x.webp",
+      "animated": "shadowblade-precision@3x-animated.webp",
+      "dimensions": [
+        384,
+        384
+      ],
+      "frames": 12,
+      "frameDurationMs": 100,
+      "stillSha256": "40cfb3b3f3a227dff6367eff47be7539d96689627d5867601a1ff8733047dee1",
+      "animatedSha256": "7487c1ca8fe98c478b144f4a7d0bb88c361c39d59bf8befd2cf2fde40ecaa2e9",
+      "stillBytes": 76214,
+      "animatedBytes": 252226,
+      "sourcePngSha256": "1a4026ab31fe4d62d4f4d4846dc02c29c9e3b7c97c9fd38052fdf9ddb3ee1b19",
+      "sourceFrameSha256": [
+        "1a4026ab31fe4d62d4f4d4846dc02c29c9e3b7c97c9fd38052fdf9ddb3ee1b19",
+        "387bff2b22a850479320a42e1bd921ebb954392d61619306ea6bdd2f2b6b7b3d",
+        "9f5d51ccf55fe3cb3809f9e93c0b2c819cd8648507cbfe8eca6fa03863d10350",
+        "2d4f26980f4a821f8dbeef3b88609d2f4c70b80f5df972cd952136b4dbdfc09f",
+        "5cfacf784a11cb2726a55c0f0b305ddaef435e43b729ff5b7292e4aed8f9ddc9",
+        "aea7695406f2b2c2267ef5455ba4d789e1c70eb21310c2418826b7575dfb2fdf",
+        "9e557c7a705f2d6bd6474bbdbe3f5351b2c8e8ab3e8b4bb907cce00b5d136ccd",
+        "bea2206ab20f7a178ee5ab54124c009790b25c35b293fbe01fe73d57f86d0157",
+        "e2f3764403bce79539f690799475661dc08f1534c31fa43e03eb8b877b8c0b40",
+        "38318d46465bb2ffc0a700c6c3fca9047da3b5150c89f63dacaa387341ad2d38",
+        "885f66ae0729b5b8c6549ca8a536b6d4ba1b1e5912a8af2b5f9b9bd139c07ff0",
+        "16d454fb763d1b9c3fb612728e8e96ec7fbf3fb7d072151bc4b36b52e0a9a30b"
+      ],
+      "approval": "pending in-game visual QA"
+    },
+    {
+      "id": "heroes:spirit-orb",
+      "still": "spirit-summoner-special@3x.webp",
+      "animated": "spirit-summoner-special@3x-animated.webp",
+      "dimensions": [
+        384,
+        384
+      ],
+      "frames": 12,
+      "frameDurationMs": 100,
+      "stillSha256": "ef31a4ddb00962202bfc4d6f4bc9c933de969027a51483ffbbbfa692b455fec2",
+      "animatedSha256": "b2f5a1d4bdaf19e723765cb8a92042d1a29599ee7c7f93f573f23b9243b0d476",
+      "stillBytes": 83384,
+      "animatedBytes": 317138,
+      "sourcePngSha256": "39ffd3f07859e569dc9add93a55368c7ca93269a196d88d131c0087f4387a2f1",
+      "sourceFrameSha256": [
+        "39ffd3f07859e569dc9add93a55368c7ca93269a196d88d131c0087f4387a2f1",
+        "8088cb886dcabd439c936dc6ee3ebd081600621ba279180d1883423efe38dedf",
+        "cfde69da981f36781c8596e3ab6455642149852b2ebcf2d8f0044dadc8d1eecc",
+        "d5c1a0f784f5abb148c6cc78cc2a57cb7f5a770dd9cb06cbf18bef5a43f99071",
+        "e776af442dbe675632783c0093dde79f3691f3998bfa68907e2e30bddfb11763",
+        "b2eed01f78d5400288a8c963485402b5807ef2f73ab97c6eb2b45e9024de24b2",
+        "287ef73f760c72cd65c45f24c7f5cbeec0d73e0d20759736f97e29841c461e6e",
+        "b2b3702ba2bdb967f1ed4d942f4203f55f042f1d0792e5cb5b5ea186475b9023",
+        "8c3c84134ec56feee754ba30b7480eadc0e5b4f147cdb0d4faedecac4e239da4",
+        "372d25f5741b25d20164ebfd0b67dfae6e775c5153de51e56bf7c45cb489223b",
+        "cd1b1a490d7e4d23e9737acc7a8cb3bfd2ce32e385d59fa1e5178681a650a225",
+        "6401b4a4729a6687f3b99035449ccdcc88f446c2bdb9c3501fbedf851d47bc53"
+      ],
+      "approval": "pending in-game visual QA"
+    },
+    {
+      "id": "heroes:spirit-bond",
+      "still": "spirit-summoner-bond@3x.webp",
+      "animated": "spirit-summoner-bond@3x-animated.webp",
+      "dimensions": [
+        384,
+        384
+      ],
+      "frames": 12,
+      "frameDurationMs": 100,
+      "stillSha256": "b47f026648eb6f7cdf535c7fec211f7d0c2e12763a75ce7f4aec685bd8e06d9f",
+      "animatedSha256": "eeb7ef3e62a4e0a2e3588ee962adf96e62e1debae571765d884b4082768eeb1c",
+      "stillBytes": 82348,
+      "animatedBytes": 303866,
+      "sourcePngSha256": "52e39fd72ef0105c55169325cf436d3e2f1201400566a1aa747166ca312be472",
+      "sourceFrameSha256": [
+        "52e39fd72ef0105c55169325cf436d3e2f1201400566a1aa747166ca312be472",
+        "123b8506b5a16080ca486c859e1d929239ae7a5be709b4321db5c7880933d925",
+        "c41d1d993d609a681785b1a322f3a286707a1f215834fd2e19499e1b9f9048d2",
+        "b53c8a2bb5cf0f31b9e62e1510dadbc671cd4192ffbbb88593870f35377f4a92",
+        "3949b7416c3c212567e8e459986f9cc69cb36a7ed8f0e924676076ef1d1f6572",
+        "ea1d93cce907b3cc7e6c6c08acdd4946767a6c7a28399e3be0c468b54e25f483",
+        "f500f8d56ad60bca07d2172d082121f0de51e7a0f31dc393430223c29f7b40bb",
+        "6b8645df2a6d78a4442e30b6d47082b0d600e36873eec3d41d87279319411e2a",
+        "3672bd37b029cbccc7f9e1c622ebc98045928e939e78402b75a65238e4954083",
+        "98fb94aac7f47f52b3cfcd939632a9add64b8a67f6e47e080be1b62b313339cf",
+        "bed1f1ac00cf1eda1919b892a208f8f8c042ae6bd6eae77689eb4ac83ffdf4bd",
+        "9c8ca86ebc5034d8c5efad2660b90dffdf91877ceb2e96c586229942c63142a3"
+      ],
+      "approval": "pending in-game visual QA"
+    },
+    {
+      "id": "heroes:crimson-guard",
+      "still": "crimson-paladin-special@3x.webp",
+      "animated": "crimson-paladin-special@3x-animated.webp",
+      "dimensions": [
+        384,
+        384
+      ],
+      "frames": 12,
+      "frameDurationMs": 100,
+      "stillSha256": "da94959468aa400158ecaa6f65c177377c876914b20795a598458205a88ceb68",
+      "animatedSha256": "6900b0fb6271ead6dfb8be7fd1eec0eceed513c97cbc4f534da161e21ddf506a",
+      "stillBytes": 70496,
+      "animatedBytes": 210572,
+      "sourcePngSha256": "d8a0ce30c4f155095681b2a91cc86ec28f41a0ac20f9868a38d6e199a4fd5ae8",
+      "sourceFrameSha256": [
+        "d8a0ce30c4f155095681b2a91cc86ec28f41a0ac20f9868a38d6e199a4fd5ae8",
+        "4bddf817300079fe14624d6f34ba26d54dcdb628c964e2100c2ad8dae8077a6b",
+        "66d68493b504ad9577f59d6cdd090494ec2b115c1b0f57401ccf788f042cabf8",
+        "565bf2217f8e16851d7563e3c5003c28aca08e9a0f3e6888b6c56e82f787f7fa",
+        "bf97b13bdb69a26dafc52e60d32c036cd3afbd8e6a33268c51e2120ec721a0b0",
+        "852fc676bdd8260af7b72682f3b32b077af061a1320d512305431be8a665cb85",
+        "f0de91c7303731c7929f558099565969d169725d395827d834cf5ce79d041e58",
+        "2b5169a1ab6078565c902945dade197e59480e687fae25f5d42aabce3219e190",
+        "97d4f5d1a321073fe1cdf540b943e8811e7635a76fa0e84796f22090432ee3e3",
+        "2372cd65699583253434dd63f4cfc63a2cf2f9027711238b6af931041aaf6935",
+        "a3b97f7e0b25a5cebca0bb37dc60c4f42b6b65944c77cc8bc70fa51daf3f44d9",
+        "1b71bc06ec4026f236ef9b5d97a373496d1e43fd5b5e5fe7e5eab16964b515f2"
+      ],
+      "approval": "pending in-game visual QA"
+    },
+    {
+      "id": "heroes:crimson-vow",
+      "still": "crimson-paladin-vow@3x.webp",
+      "animated": "crimson-paladin-vow@3x-animated.webp",
+      "dimensions": [
+        384,
+        384
+      ],
+      "frames": 12,
+      "frameDurationMs": 100,
+      "stillSha256": "b7be52f8435adcf136343151c10d1a65ccb3862be62028802a2ad98609ed4ace",
+      "animatedSha256": "4323c38652416f1b538f24f0ef7ab53b5a2e1d03ec554d506f5eb28524409708",
+      "stillBytes": 73596,
+      "animatedBytes": 235890,
+      "sourcePngSha256": "50ad7d35ba01d1cdf36900c8e95ff81a1769158089b8889497b36674189a3fef",
+      "sourceFrameSha256": [
+        "50ad7d35ba01d1cdf36900c8e95ff81a1769158089b8889497b36674189a3fef",
+        "f93113241f401477e4281badf5c168c742043797616eb0c36bfd8fec91630f5f",
+        "0b96ee282984a42c31137ee637efb24051f9ab2886e3e0b975cc166c3afd73ab",
+        "1366f1c44314b36574e1e23aa994f93e39c4eb9ad6b4fa5c22c4b60d0e68966b",
+        "77a56366eb69b09c502ff970c9ea5b74901d4d1dcb23f106eccf21092401003e",
+        "c064a86aae91a101fa3d99815ea5f3af7cac3a4d3fe04222048105354dad6c15",
+        "d8279cab0a01156f3f9d0147fd08774eaf3ac4249ce5b5d340886dfd5dab6ce8",
+        "1ecc76a14578ace931dc029e259382c4caa8c9407a9e3d4bb66aa040c71825f8",
+        "56fe2cfb862cb5deaa8e12fe63ac46552e79a580bed177bf947b73bc57f58a0b",
+        "958b69b9586427d4614e43ffac608aa62706c6f4783e7dd2d2c76d0e8ed4610f",
+        "b1356472367fa48daa3eb13119ca76fe4ff3b06f3447600bdc44d2df4e05cef8",
+        "5ab7a9af97dfb54c4dd31f2e575884b17c3de6b489e4b97d08f3567c7321b6ae"
+      ],
+      "approval": "pending in-game visual QA"
+    }
+  ]
+}
