@@ -6,7 +6,7 @@ import Es2LegendaryAura from './Es2LegendaryAura.vue'
 import type { ChoiceKind, MenuChoice } from './model'
 import { WORLD_ART } from '../../../game/render/es2/production-world'
 const props = withDefaults(defineProps<{
-  items: readonly MenuChoice[]; selectedId?: string; disabled?: boolean; label?: string; kind?: ChoiceKind
+  items: readonly MenuChoice[]; selectedId?: string; disabled?: boolean; revealLocked?: boolean; label?: string; kind?: ChoiceKind
 }>(), { disabled: false, label: '可選擇項目' })
 const emit = defineEmits<{ choose: [id: string] }>()
 const focused = ref<string | null>(null)
@@ -14,14 +14,14 @@ const focused = ref<string | null>(null)
 const legendaryKey = computed(() => props.items.filter(item => item.rarity === 'legendary').map(item => item.id).join('|'))
 const rarityIcon = (rarity?: string) => rarity === 'legendary' ? WORLD_ART.ui['rarity-legendary'] : rarity === 'rare' || rarity === 'epic' ? WORLD_ART.ui['rarity-rare'] : WORLD_ART.ui['rarity-common']
 function select(item: MenuChoice): void {
-  if (!props.disabled && !item.disabled) emit('choose', item.id)
+  if (!props.disabled && !props.revealLocked && !item.disabled) emit('choose', item.id)
 }
 </script>
 <template>
   <div class="es2-choice-grid" role="group" :aria-label="t(label)">
     <button v-for="(item, index) in items" :key="item.id" type="button" class="es2-choice" data-ui-sfx="managed"
       :class="[`es2-rarity-${item.rarity ?? 'common'}`, { 'es2-choice-selected': selectedId === item.id, 'es2-choice-focused': focused === item.id, 'es2-choice-evolution': item.evolution, 'es2-skill-card': kind !== undefined }]"
-      :data-choice="item.id" :aria-pressed="selectedId === item.id" :disabled="disabled || item.disabled" @focus="focused = item.id"
+      :data-choice="item.id" :aria-pressed="selectedId === item.id" :disabled="disabled || item.disabled" :aria-disabled="revealLocked ? true : undefined" @focus="focused = item.id"
       @click="select(item)">
       <span v-if="item.rarity === 'legendary'" class="es3-legend-frame" data-es3-legend-frame aria-hidden="true"></span>
       <div class="es2-card-art">

@@ -346,7 +346,23 @@ async function verifyTreasureReveals(): Promise<string[]> {
         if (!document.querySelector('[data-es3-skip-reveal][role="checkbox"]')) throw new Error('Reduced Motion hid the reveal preference')
       } else {
         if (!seal || !new URL(seal.src).pathname.endsWith('treasure-' + tier + '@3x.webp')) throw new Error('Wrong reveal bitmap: ' + tier)
+        // Actual engine + browser: an input during an unchecked reveal must
+        // neither claim the reward nor remove the reveal. Then verify natural
+        // completion for one tier and the explicit skip path for the others.
+        const scene=document.querySelector<HTMLElement>('.es2-selection-scene')!
+        const early=document.querySelector<HTMLButtonElement>('[data-choice]')!
+        if(scene.getAttribute('aria-busy')!=='true')throw new Error('Reward reveal did not arm')
+        early.click()
+        document.dispatchEvent(new KeyboardEvent('keydown',{key:'1',code:'Digit1',bubbles:true,cancelable:true}))
+        if(inventorySnapshot(s).items.length || !document.querySelector('[data-es3-chest-reveal]'))throw new Error('Early input interrupted reward reveal')
         await seal.decode()
+        if(tier===tiers[0]){
+          const deadline=performance.now()+4000
+          while(scene.getAttribute('aria-busy')==='true'&&performance.now()<deadline)
+            await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()))
+          if(scene.getAttribute('aria-busy')!=='false')throw new Error('Natural reward reveal did not finish')
+          if(checkbox.getAttribute('aria-checked')!=='false')throw new Error('Reveal altered skip preference')
+        }
         document.querySelector<HTMLButtonElement>('[data-es3-skip-reveal]')!.click()
         await nextTick()
         if (document.querySelector('[data-es3-chest-reveal]') || inventorySnapshot(s).items.length) throw new Error('Skip did not preserve the unclaimed offer')

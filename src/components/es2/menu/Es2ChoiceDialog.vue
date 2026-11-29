@@ -12,17 +12,43 @@ const emit = defineEmits<{ choose: [id: string]; cancel: []; settings: []; skipR
 const selecting = ref(false)
 const revealSkipped = ref(false)
 const skipChecked = ref(!!props.skipReveal)
-watch(() => props.skipReveal, value => { skipChecked.value = !!value })
+watch(() => props.skipReveal, value => {
+  skipChecked.value = !!value
+  if (value) revealSkipped.value = true
+})
 const uniqueItems = computed(() => props.items.filter((item, i, all) => all.findIndex(other => other.id === item.id) === i))
 const revealKind = computed(() => !props.active || props.still ? undefined : props.kind === 'treasure' ? 'treasure' : props.kind === 'evolution' || uniqueItems.value.some(item => item.evolution && !item.disabled) ? 'evolution' : undefined)
 const reveal = computed(() => revealSkipped.value ? undefined : revealKind.value)
+const scene = ref<HTMLElement | null>(null)
+const offerSequence = ref(0)
+const revealComplete = ref(false)
+const revealPlaying = computed(() => !!reveal.value && !revealComplete.value)
+// Observe the real finite CSS reveal rather than estimating how much of it
+// has been painted. Infinite legendary decoration must never block selection.
+// The fallback is only for environments without Element.getAnimations.
+watch(() => [scene.value, reveal.value, offerSequence.value] as const, ([element, kind], _, onCleanup) => {
+  if (!element || !kind || revealComplete.value) return
+  let cancelled = false
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const finish = () => { if (!cancelled) revealComplete.value = true }
+  onCleanup(() => { cancelled = true; if (timer !== undefined) clearTimeout(timer) })
+  if (typeof element.getAnimations === 'function') {
+    const animations = element.getAnimations({ subtree: true }).filter(animation =>
+      'animationName' in animation && /^es3-(?:reveal|chest-(?:open|burst|cards)|legend-enter)(?:-|$)/.test(String(animation.animationName)))
+    if (animations.length) void Promise.allSettled(animations.map(animation => animation.finished)).then(finish)
+    else finish()
+  } else {
+    // Chest: final card starts at 720ms and lasts 360ms; evolution: 650ms.
+    timer = setTimeout(finish, kind === 'treasure' ? 1080 : 650)
+  }
+}, { flush: 'post' })
 const revealTier = computed<TreasureTier>(() => props.tier ?? (uniqueItems.value.some(item => item.cursed) ? 'cursed'
   : (['legendary', 'epic', 'rare'] as const).find(rarity => uniqueItems.value.some(item => item.rarity === rarity)) ?? 'common'))
 const chestArt = computed(() => treasureArtUrl(revealTier.value))
 const titles: Record<ChoiceKind, string> = { level: '獲得新的命運刻印', evolution: '命運覺醒 · 神兵進化', treasure: '打開遠古秘藏' }
 const captions: Record<ChoiceKind, string> = { level: '選擇一項能力，繼續你的遠征', evolution: '一份傳說之力，改變戰鬥之道', treasure: '選擇並領取一項戰利品' }
 function choose(id: string): void {
-  if (!props.active || selecting.value || !uniqueItems.value.some(item => item.id === id && !item.disabled)) return
+  if (!props.active || selecting.value || revealPlaying.value || !uniqueItems.value.some(item => item.id === id && !item.disabled)) return
   selecting.value = true
   emit('choose', id)
 }
@@ -32,6 +58,7 @@ function toggleSkip(): void {
   if (skipChecked.value) revealSkipped.value = true
   emit('skipReveal', skipChecked.value)
 }
+function cancel(): void { if (!revealPlaying.value) emit('cancel') }
 function shortcut(event: KeyboardEvent): void {
   const target = event.target
   if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return
@@ -49,8 +76,10 @@ function tap(id: string): void {
   if (earlyTap) { earlyTap = false; return }
   choose(id)
 }
-watch(() => [props.active, uniqueItems.value.map(item => item.id).join('|'), props.kind], () => {
+watch(() => [props.active, uniqueItems.value.map(item => item.id).join('|'), props.kind, props.chestId, props.rerolls], () => {
   selecting.value = false
+  revealComplete.value = false
+  offerSequence.value++
   // The parent owns the persisted preference; a new offer must read it even
   // when an earlier optimistic checkbox change did not update the prop.
   skipChecked.value = !!props.skipReveal
@@ -61,13 +90,13 @@ watch(() => [props.active, uniqueItems.value.map(item => item.id).join('|'), pro
 </script>
 <template>
   <Es2Dialog :active="active" :title="t(titles[kind])" :subtitle="t(kind !== 'level' && !uniqueItems.length ? '目前沒有可用的選項' : captions[kind])" :dismissible="kind !== 'level'"
-    wide variant="choice" :tone="kind === 'evolution' ? 'legendary' : 'neutral'" @cancel="emit('cancel')" @shortcut="shortcut">
-    <template #header-actions><button v-if="kind==='treasure' && chestId!==undefined && rerolls!==undefined" type="button" class="es2-secondary es2-dialog-settings" data-es4-reroll :disabled="!active || selecting || rerolls<=0" @click="emit('reroll',chestId,rerolls)">{{ currentLocale==='en' ? 'Reroll' : '重新抽選' }} · {{ rerolls }}</button><button v-if="kind === 'level'" type="button" class="es2-secondary es2-dialog-settings" @click="emit('settings')">{{ t("⚙ 遊戲設定") }}</button></template>
-    <div class="es2-selection-scene" :class="{ 'es2-still': still }" :data-es3-reveal="reveal" :data-tier="kind === 'treasure' ? tier : undefined" @pointerdown.capture="pointerdown">
+    wide variant="choice" :cancel-blocked="revealPlaying" :tone="kind === 'evolution' ? 'legendary' : 'neutral'" @cancel="cancel" @shortcut="shortcut">
+    <template #header-actions><button v-if="kind==='treasure' && chestId!==undefined && rerolls!==undefined" type="button" class="es2-secondary es2-dialog-settings" data-es4-reroll :disabled="!active || selecting || revealPlaying || rerolls<=0" @click="emit('reroll',chestId,rerolls)">{{ currentLocale==='en' ? 'Reroll' : '重新抽選' }} · {{ rerolls }}</button><button v-if="kind === 'level'" type="button" class="es2-secondary es2-dialog-settings" :disabled="revealPlaying" @click="emit('settings')">{{ t("⚙ 遊戲設定") }}</button></template>
+    <div :key="offerSequence" ref="scene" class="es2-selection-scene" :aria-busy="revealPlaying" :class="{ 'es2-still': still }" :data-es3-reveal="reveal" :data-tier="kind === 'treasure' ? tier : undefined" @pointerdown.capture="pointerdown">
       <div v-if="reveal === 'treasure'" class="es3-chest-open" :data-tier="revealTier" aria-hidden="true">
         <span class="es3-chest-open__burst"></span><img :src="chestArt" data-es3-chest-reveal alt="" decoding="async" draggable="false" />
       </div>
-      <Es2ChoiceCards :kind="kind" :items="uniqueItems" :disabled="selecting" :label="t(captions[kind])" @choose="tap" />
+      <Es2ChoiceCards :kind="kind" :items="uniqueItems" :disabled="selecting" :reveal-locked="revealPlaying" :label="t(captions[kind])" @choose="tap" />
     </div>
     <template #actions>
       <p class="es2-hint"><span class="es2-hint-text">{{ t(uniqueItems.length ? '點選卡牌或按 1–9 選擇' : '目前沒有可用的選項') }}</span><button
