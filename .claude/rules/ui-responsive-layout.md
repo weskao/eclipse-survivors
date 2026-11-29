@@ -50,4 +50,10 @@ These requirements are mandatory for **every** new/edited player-facing feature 
 
 - Animated intermediate numeric text must use whole numbers only via the shared tally display logic; retain exact fractional values at rest, including percentage and time units. Do not round persisted values, costs or actual combat data.
 
+## Dialog animation regression gate
+
 - **Reward reveal input gate:** an unchecked treasure/evolution reveal must complete its actual finite CSS animations before cards, number shortcuts, rerolls, settings or dismissal can interrupt it. Ignore infinite decorative effects when waiting; cancel obsolete waits when the offer changes or closes (including identical IDs after reroll). Only checking the persisted skip checkbox or the existing accessibility still policy may remove the reveal early. Unchecking must not replay the current reveal. Focus the choice container, not a combat-sensitive action, and retain the ordinary no-reveal level-up path. Never claim a reward from an input received while its reveal was playing.
+
+- Mandatory for every animated dialog and engine-to-UI transition, including Win/Lose. Follow the result reveal and navigation rule above; preserve the shared controller and focus the dialog container, never a combat-sensitive action.
+- TDD: test natural completion, held/repeated keys and releases, keyboard-generated clicks, touch/pen/mouse, press during reveal and release after it, close/backdrop/reroll/settings, checked/unchecked skip and next offer, still/reduced motion/flashing, repeated run/offer IDs and cancellation/unmount. Require exact final values and exactly one reward claim after deliberate valid input. Extend `Es2ResultReveal.test.ts`, `Es2ChoiceDialog.test.ts`, `Es2MenuSystem.test.ts` and `tests/es2/performance/browser-harness.ts`; never weaken existing tests.
+- Verify the real engine-driven battle → result/reward transition on desktop and mobile portrait/landscape, including first, intermediate and final frames. Isolated `make dev-result` preview is diagnostic only. Verify current-SHA CI and disclose physical-device limitations before claiming completion.
