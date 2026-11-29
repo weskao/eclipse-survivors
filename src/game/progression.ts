@@ -1,3 +1,4 @@
+import { healHero } from './combat-telemetry'
 // XP, level-ups, weighted blessings and evolution upgrades.
 import { BALANCE } from './config'
 import { MAX_LEVEL, UP } from './constants'
@@ -126,7 +127,7 @@ export function applyUpgrade(s: GameState, id: AbilityId, hooks: GameHooks, regi
         hero.max += BALANCE.skills.statUpgrades.maxHpAdded
         hero.hp = Math.min(hero.max, hero.hp + BALANCE.skills.statUpgrades.maxHpHealing)
       }
-      if (id === 'shield') hero.hp = Math.min(hero.max, hero.hp + BALANCE.skills.statUpgrades.shieldHealing)
+      if (id === 'shield') healHero(s, BALANCE.skills.statUpgrades.shieldHealing)
       const msg = MESSAGES[up.id]
       if (msg) hooks.message(msg)
     }

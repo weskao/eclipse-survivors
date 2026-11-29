@@ -1,3 +1,4 @@
+import { healHero } from '../../combat-telemetry'
 import { BALANCE } from '../../config'
 import { hallChestRevealed, hallChestRerolls, spendHallChestReroll } from '../meta/hall-runtime'
 import type { ContentEvent, GameState, TreasureTier } from '../../types'
@@ -210,7 +211,9 @@ export function tickRelicRecovery(state: GameState, dt: number): void {
   if (!hero || !Number.isFinite(dt) || dt <= 0 || state.mode !== 'play') return
   const b = relicBonuses(state)
   const delta = (b.regeneration ?? 0) * Math.min(dt, 0.25)
+  const before = hero.hp
   hero.hp = Math.max(1, Math.min(hero.max, hero.hp + (delta > 0 ? delta * (1 - (b.healingPenalty ?? 0)) : delta)))
+  if (delta > 0 && before > 0 && hero.hp > before) state.combatTelemetry.healing += hero.hp - before
 }
 /** Existing ContentPack event callback supports post-hit lifesteal, on-kill healing, and pickups. */
 export function onRelicEvent(state: GameState, event: ContentEvent): void {
@@ -222,11 +225,11 @@ export function onRelicEvent(state: GameState, event: ContentEvent): void {
   if (event.type === 'hit' && event.damage > 0) {
     // Real dealt damage only; lifesteal capped to 8% max HP per hit.
     const recovered = Math.min(hero.max * 0.08, event.damage * (b.lifeSteal ?? 0) * recovery)
-    hero.hp = Math.min(hero.max, hero.hp + recovered)
+    healHero(state, recovered)
   } else if (event.type === 'kill') {
-    hero.hp = Math.min(hero.max, hero.hp + (b.healOnKill ?? 0) * recovery)
+    healHero(state, (b.healOnKill ?? 0) * recovery)
   } else if (event.type === 'pickup') {
-    hero.hp = Math.min(hero.max, hero.hp + (b.healOnPickup ?? 0) * recovery)
+    healHero(state, (b.healOnPickup ?? 0) * recovery)
   } else if (event.type === 'run-complete') {
     getRun(state).pending = null
   }

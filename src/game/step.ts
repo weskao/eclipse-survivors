@@ -1,5 +1,5 @@
 // One simulation tick: the original update(dt) minus toast timer and HUD refresh (the engine does those).
-import { sampleCombat } from './combat-telemetry'
+import { healHero, sampleCombat } from './combat-telemetry'
 import { BALANCE } from './config'
 import { expireKillStreak, flushKillMilestone } from './kill-streak'
 import { burst } from './fx'
@@ -241,7 +241,7 @@ export function step(s: GameState, dt: number, input: MoveInput, hooks: GameHook
   tickWorld(s, dt, hooks)
   sampleCombat(s, factions?.runtime.enemies)
   if (hero.hp <= 0 || s.mode !== 'play') return
-  if (hero.skills.heal) hero.hp = Math.min(hero.max, hero.hp + hero.skills.heal * BALANCE.skills.passive.regenPerRank * dt)
+  if (hero.skills.heal) healHero(s, hero.skills.heal * BALANCE.skills.passive.regenPerRank * dt)
   flushHallFeedback(s,hooks)
   ageEffects(s, hero, dt)
   s.cam.x += (hero.x - s.cam.x) * minmax(dt * 9, 0, 1)

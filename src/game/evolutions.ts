@@ -1,3 +1,4 @@
+import { healHero } from './combat-telemetry'
 import { BALANCE } from './config'
 import { hallSlow, hallWeaponCast, withHallSource } from './content/meta/hall-runtime'
 import { combatTargets, hitTarget, nearestCombatTargets, slowTarget, type CombatTarget } from './combat'
@@ -90,7 +91,7 @@ export function tickEvolutions(s: GameState, hooks: GameHooks, factions?: Factio
       }
     } else if (evo.id === 'guardian-sanctuary') {
       const before = hero.hp
-      hero.hp = Math.min(hero.max, hero.hp + Math.max(12, hero.max * 0.1))
+      healHero(s, Math.max(12, hero.max * 0.1))
       if (hero.hp > before) pushDamageNumber(s, {x:hero.x,y:hero.y-56,life:.62,value:Math.round(hero.hp-before),boss:false,kind:'heal'})
       hero.inv = Math.max(hero.inv, 0.7)
       impact(s, hero.x, hero.y, 120, '#a4ffe5', 1.7)

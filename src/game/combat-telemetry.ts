@@ -3,12 +3,12 @@ import type { GameState } from './types'
 export interface CombatSample { seconds: number; xp: number; kills: number; dps: number; enemies: number; killsPerMinute: number; hp: number | null; maxHp: number | null; damageTaken: number; overkill: number }
 type DamageSource = import('./content/meta/hall-runtime').HallDamageSource | 'unclassified'
 interface DamageTotals { effective: number; overkill: number }
-export interface CombatTelemetry { xpEarned: number; firstUpgradeAt: number | null; nextSampleAt: number; samples: CombatSample[]; overkill: number; damageBySource: Record<DamageSource, DamageTotals> }
+export interface CombatTelemetry { xpEarned: number; firstUpgradeAt: number | null; nextSampleAt: number; samples: CombatSample[]; overkill: number; healing: number; shieldAbsorbed: number; specialCasts: number; damageBySource: Record<DamageSource, DamageTotals> }
 const INTERVAL = 10
 const MAX_SAMPLES = 120
 export function emptyCombatTelemetry(): CombatTelemetry {
   const zero = (): DamageTotals => ({ effective: 0, overkill: 0 })
-  return { xpEarned: 0, firstUpgradeAt: null, nextSampleAt: INTERVAL, samples: [], overkill: 0,
+  return { xpEarned: 0, firstUpgradeAt: null, nextSampleAt: INTERVAL, samples: [], overkill: 0, healing: 0, shieldAbsorbed: 0, specialCasts: 0,
     damageBySource: { basic: zero(), weapon: zero(), persistent: zero(), summon: zero(), hero: zero(), proc: zero(), unclassified: zero() } }
 }
 
@@ -22,6 +22,21 @@ export function recordOutgoingDamage(s: GameState, potential: number, effective:
   t.overkill += overkill
   totals.effective += effective
   totals.overkill += overkill
+}
+
+/** Restore only missing HP; never count overheal or revive a defeated hero. */
+export function healHero(s: GameState, amount: number): number {
+  const hero = s.hero
+  if (!hero || hero.hp <= 0 || hero.hp >= hero.max || !Number.isFinite(amount) || amount <= 0) return 0
+  const before = hero.hp
+  hero.hp = Math.min(hero.max, before + amount)
+  const restored = hero.hp - before
+  s.combatTelemetry.healing += restored
+  return restored
+}
+
+export function recordShieldAbsorption(s: GameState, amount: number): void {
+  if (Number.isFinite(amount) && amount > 0) s.combatTelemetry.shieldAbsorbed += amount
 }
 
 /** Both actor pools share the same living-pressure definition. */

@@ -1,3 +1,4 @@
+import { healHero, recordShieldAbsorption } from '../../combat-telemetry'
 import { BALANCE } from '../../config'
 import { impact, pushParticle } from '../../fx'
 import type { GameHooks, GameState } from '../../types'
@@ -180,6 +181,7 @@ export function hallAbsorb(state: GameState, amount: number): number {
   if (!h || state.time >= h.shieldUntil || amount <= 0 || !Number.isFinite(amount)) return amount
   const absorbed = Math.min(h.shield, amount)
   h.shield -= absorbed
+  recordShieldAbsorption(state, absorbed)
   return amount - absorbed
 }
 export function hallDamageTaken(state: GameState, amount: number, previousHp: number): void {
@@ -199,7 +201,7 @@ export function tickHall(state: GameState, dt: number, dashFinished: boolean): v
   if (!h || !hero || hero.hp <= 0 || state.mode !== 'play') return
   const now = state.time
   const regen = h.regen + (now < h.sanctuaryUntil ? tuning.paladinSanctuaryRegen : 0)
-  if (regen) hero.hp = Math.min(hero.max, hero.hp + hero.max * regen * dt)
+  if (regen) healHero(state, hero.max * regen * dt)
   if (now >= h.shieldUntil) h.shield = 0
   if (h.rank('defense-ward') && now >= h.wardAt) {
     grantShield(state, h.rank('defense-ward') * tuning.ward, tuning.wardSeconds)

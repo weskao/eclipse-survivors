@@ -1,3 +1,4 @@
+import { healHero, recordShieldAbsorption } from '../../combat-telemetry'
 import { BALANCE } from '../../config'
 import { HERO_MASTERY_DESCRIPTIONS } from './mastery-preview'
 import { combatTargets, damageHero, hit, hitTarget, type CombatTarget } from '../../combat'
@@ -286,10 +287,10 @@ export function createHeroSpecializationAdapter(
       const nearest = nearby(state, SPIRIT.companionRange, 1, hooks)[0]
       for (const companion of active) {
         if (companion === 'guardian') {
-          hero.hp = Math.min(hero.max, hero.hp + SPIRIT.guardianHealBase + upgrades() * SPIRIT.guardianHealPerRank)
+          healHero(state, SPIRIT.guardianHealBase + upgrades() * SPIRIT.guardianHealPerRank)
         } else if (nearest?.hp && nearest.hp > 0) {
           strike(nearest,hero.damage * (companion === 'reaver' ? 0.36 : 0.53) * (1 + upgrades() * SPIRIT.companionDamagePerRank),'summon')
-          if (companion === 'reaver') hero.hp = Math.min(hero.max, hero.hp + 1.5)
+          if (companion === 'reaver') healHero(state, 1.5)
         }
       }
     },
@@ -308,7 +309,7 @@ export function createHeroSpecializationAdapter(
         lastTargets = strikePoints(struck)
         for (const enemy of struck) strike(enemy,hero.damage * (SPIRIT.specialDamageBase + upgrades() * SPIRIT.specialDamagePerRank),'hero',true)
         const before = hero.hp
-        hero.hp = Math.min(hero.max, hero.hp + SPIRIT.specialHeal * (1 + hallRank(state, 'spirit-summoner-mend') * hallTuning.spiritMend))
+        healHero(state, SPIRIT.specialHeal * (1 + hallRank(state, 'spirit-summoner-mend') * hallTuning.spiritMend))
         hallSummonCast(state)
         const hall = state.hall
         if (hall && hall.rank('spirit-summoner-legion') && state.time >= hall.legionAt) {
@@ -327,6 +328,7 @@ export function createHeroSpecializationAdapter(
         barrierLife = PALADIN.barrierSeconds
         absorbed = 0
       }
+      state.combatTelemetry.specialCasts++
       hooks.sfx(def.audio.special)
       return true
     },
@@ -354,6 +356,7 @@ export function createHeroSpecializationAdapter(
       const absorb = barrierLife > 0 ? Math.min(barrier, reduced) : 0
       barrier -= absorb
       absorbed += absorb
+      recordShieldAbsorption(state, absorb)
       return Math.max(0, reduced - absorb)
     },
     afterDamage(amount: number): void {

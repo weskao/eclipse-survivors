@@ -1,3 +1,4 @@
+import { healHero } from './combat-telemetry'
 import { BALANCE } from './config'
 import { hallPickupHealing } from './content/meta/hall-runtime'
 import { MAX_MOBS } from './constants'
@@ -58,7 +59,7 @@ function activateEvent(s: GameState, kind: WorldEventKind, hooks: GameHooks, eve
       }
       break
     case 'shrine':
-      hero.hp = Math.min(hero.max, hero.hp + hallPickupHealing(s, BALANCE.events.shrineHealing))
+      healHero(s, hallPickupHealing(s, BALANCE.events.shrineHealing))
       hooks.message('✦ 魔法祭壇 · 回復生命')
       break
     case 'invasion': {
@@ -120,7 +121,7 @@ export function tickWorld(s: GameState, dt: number, hooks: GameHooks): void {
     if (s.mode !== 'play') break
   }
   s.events = s.events.filter(e => e.expiresAt > s.time)
-  if (s.blessingUntil > s.time) hero.hp = Math.min(hero.max, hero.hp + BALANCE.events.blessingHealPerSecond * dt)
+  if (s.blessingUntil > s.time) healHero(s, BALANCE.events.blessingHealPerSecond * dt)
 
   if (s.challengePoint && s.challengeUntil > 0) {
     const d = Math.hypot(hero.x - s.challengePoint.x, (hero.y - s.challengePoint.y) / 0.58)

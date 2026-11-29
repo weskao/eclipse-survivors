@@ -1,3 +1,4 @@
+import { healHero } from '../../combat-telemetry'
 import { hallWeaponCast, hallSlow, withHallSource } from '../meta/hall-runtime'
 import { combatTargets, hitTarget, slowTarget, targetRadius, type CombatTarget } from '../../combat'
 import type { FactionBridge } from '../enemies/integration'
@@ -98,7 +99,7 @@ export function executeEvolution(context: ContentContext, recipe: Evolution2Reci
     case 'evolution2:crimson-reaper': {
       let stolen = 0
       for (const mob of nearby.slice(0, 9)) stolen += damage(mob, 1.5)
-      hero.hp = Math.min(hero.max, hero.hp + Math.min(hero.max * 0.08, stolen * 0.13))
+      healHero(state, Math.min(hero.max * 0.08, stolen * 0.13))
       cueAt(hero.x, hero.y)
       break
     }

@@ -57,6 +57,7 @@ export function createClassicHeroActive(state: GameState, id: JobId, hooks: Game
         if (target.faction) factions?.hitFaction(state, target.actor, hero.damage * config.damageMultiplier, hero.x, hero.y, hooks)
         else hit(state, target.actor, hero.damage * config.damageMultiplier, hooks)
       }
+      state.combatTelemetry.specialCasts++
       hooks.sfx(def.audio.special)
       return true
     },
