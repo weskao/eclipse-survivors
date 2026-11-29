@@ -432,13 +432,18 @@ describe('reward reveal input protection',()=>{
       expect(w.emitted('reroll')).toBeUndefined()
       expect(w.emitted('skipReveal')).toBeUndefined()
       expect(checkbox.getAttribute('aria-checked')).toBe('false')
-      const duration=kind==='treasure'?1080:650
+      const duration=kind==='treasure'?1080:900
       await vi.advanceTimersByTimeAsync(duration-1)
       press('1')
       expect(w.emitted('choose')).toBeUndefined()
+      // A press begun during the reveal must not claim the reward when
+      // its release/click arrives after the final animation frame.
+      button('reward').dispatchEvent(new Event('pointerdown',{bubbles:true}))
       await vi.advanceTimersByTimeAsync(1)
       await nextTick()
       expect(scene().getAttribute('aria-busy')).toBe('false')
+      button('reward').click()
+      expect(w.emitted('choose')).toBeUndefined()
       press('1')
       expect(w.emitted('choose')).toEqual([['reward']])
     }finally{

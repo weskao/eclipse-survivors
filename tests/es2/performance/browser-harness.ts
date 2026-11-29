@@ -362,10 +362,12 @@ async function verifyTreasureReveals(): Promise<string[]> {
             await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()))
           if(scene.getAttribute('aria-busy')!=='false')throw new Error('Natural reward reveal did not finish')
           if(checkbox.getAttribute('aria-checked')!=='false')throw new Error('Reveal altered skip preference')
+          if(inventorySnapshot(s).items.length)throw new Error('Natural reveal unexpectedly claimed reward')
+        } else {
+          document.querySelector<HTMLButtonElement>('[data-es3-skip-reveal]')!.click()
+          await nextTick()
+          if (document.querySelector('[data-es3-chest-reveal]') || inventorySnapshot(s).items.length) throw new Error('Skip did not preserve the unclaimed offer')
         }
-        document.querySelector<HTMLButtonElement>('[data-es3-skip-reveal]')!.click()
-        await nextTick()
-        if (document.querySelector('[data-es3-chest-reveal]') || inventorySnapshot(s).items.length) throw new Error('Skip did not preserve the unclaimed offer')
       }
       const item = engine.ui.specialChoice!.items[0]!
       const choice = document.querySelector<HTMLButtonElement>('[data-choice="' + item.id + '"]')!

@@ -38,8 +38,9 @@ watch(() => [scene.value, reveal.value, offerSequence.value] as const, ([element
     if (animations.length) void Promise.allSettled(animations.map(animation => animation.finished)).then(finish)
     else finish()
   } else {
-    // Chest: final card starts at 720ms and lasts 360ms; evolution: 650ms.
-    timer = setTimeout(finish, kind === 'treasure' ? 1080 : 650)
+    // Chest: final card starts at 720ms and lasts 360ms; evolution:
+    // 650ms, or 900ms when the legendary frame's entrance also plays.
+    timer = setTimeout(finish, kind === 'treasure' ? 1080 : uniqueItems.value.some(item => item.rarity === 'legendary') ? 900 : 650)
   }
 }, { flush: 'post' })
 const revealTier = computed<TreasureTier>(() => props.tier ?? (uniqueItems.value.some(item => item.cursed) ? 'cursed'
@@ -71,7 +72,7 @@ function shortcut(event: KeyboardEvent): void {
 // Pointer only: a thumb aimed at joystick/dash/special as the cards pop in must not pick one.
 let shownAt = -Infinity
 let earlyTap = false
-function pointerdown(): void { earlyTap = performance.now() - shownAt < CHOICE_ARM_MS }
+function pointerdown(): void { earlyTap = revealPlaying.value || performance.now() - shownAt < CHOICE_ARM_MS }
 function tap(id: string): void {
   if (earlyTap) { earlyTap = false; return }
   choose(id)
