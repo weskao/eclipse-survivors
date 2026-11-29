@@ -46,6 +46,16 @@ export const BOSS_NATIVE_KEYFRAMES = {
   frostAwakening: ['batch-24/frost-sovereign/transform/frost-crystal-awakening-key-a.webp', 1235, 1407, 610, 1346],
   abyssAwakeningPhase2: ['batch-25/abyss-monarch/transform/abyss-phase2-awakening-key-a.webp', 1376, 1263, 643.5, 1218],
   abyssAwakeningPhase2B: ['batch-25/abyss-monarch/transform/abyss-phase2-awakening-key-b.webp', 1359, 1278, 668.5, 1223],
+  frostAwakeningPhase2: ['batch-27/frost-sovereign/transform/frost-phase2-awakening-study-a.webp', 1318, 1318, 657, 1273],
+  seraphAwakeningPhase2: ['batch-27/eclipse-seraph/transform/seraph-phase2-awakening-study-a.webp', 1318, 1318, 660, 1277],
+  frostHurtPhase2: ['batch-28/frost-sovereign/hurt/frost-phase2-hurt-study-a.webp', 1318, 1318, 640.5, 1266],
+  // Batch 31: provisional DEV-only phase 2 ice-fan poses; alternate windup B stays review-only.
+  frostPhase2Ready: ['batch-31/frost-sovereign/windup/frost-phase2-ice-fan-ready-study-a.webp', 1376, 1263, 658.5, 1215],
+  frostPhase2Windup: ['batch-31/frost-sovereign/windup/frost-phase2-ice-fan-windup-study-a.webp', 1338, 1299, 660, 1245],
+  frostPhase2Release: ['batch-31/frost-sovereign/attack/frost-phase2-ice-fan-release-study-a.webp', 1367, 1271, 700.5, 1217],
+  // Optional Batch 32 review art: missing assets keep the canonical phase atlas.
+  frostPhase2Recover: ['batch-32/frost-sovereign/recover/frost-phase2-ice-fan-recover-study-a.webp', 1348, 1289, 678.5, 1243],
+  frostPhase2Idle: ['batch-32/frost-sovereign/idle/frost-phase2-idle-study-a.webp', 1348, 1289, 690.5, 1244],
   // Not wired: batch-24 frost-glide-key-a (directional move, direction/phase unapproved) and
   // batch-26 titan studies (armor/horn/skirt identity mismatch); both stay QA_PENDING review art.
 } as const
@@ -84,6 +94,16 @@ export function selectBossNativeKeyframe(snapshot: BossSnapshot): NativeBossKeyf
     return null
   }
   if (snapshot.id === 'frost-sovereign') {
+    if (motion.phase === 2 && motion.pose === 'transform') return 'frostAwakeningPhase2'
+    if (motion.phase === 2 && motion.pose === 'hurt') return 'frostHurtPhase2'
+    if (motion.phase === 2) {
+      if (motion.pose === 'windup' && snapshot.telegraphs.some(t => t.stage === 'warning' && t.attackId === 'ice-fan'))
+        return motion.progress < .5 ? 'frostPhase2Ready' : 'frostPhase2Windup'
+      if (motion.pose === 'attack' && snapshot.impacts?.at(-1)?.attackId === 'ice-fan') return 'frostPhase2Release'
+      if (motion.pose === 'recover' && snapshot.impacts?.at(-1)?.attackId === 'ice-fan') return 'frostPhase2Recover'
+      if (motion.pose === 'idle') return 'frostPhase2Idle'
+      return null
+    }
     if (motion.phase === 3 && motion.pose === 'death') return 'frostDeath'
     if (motion.phase === 3 && motion.pose === 'transform') return 'frostAwakening'
     if (motion.phase !== 1) return null
@@ -96,6 +116,7 @@ export function selectBossNativeKeyframe(snapshot: BossSnapshot): NativeBossKeyf
     return null
   }
   if (snapshot.id === 'eclipse-seraph') {
+    if (motion.phase === 2 && motion.pose === 'transform') return 'seraphAwakeningPhase2'
     if (motion.phase === 3) {
       if (motion.pose === 'death') return 'seraphDeath'
       if (motion.pose === 'idle') return 'seraphIdle'

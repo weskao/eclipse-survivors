@@ -244,6 +244,16 @@ describe('SettingsOverlay', () => {
     expect(w.emitted('close')).toHaveLength(1)
   })
 
+  it('toggles legacy hero foot bars independently', async () => {
+    const w = mount(SettingsOverlay, { props: { ...props, heroHpBar: true, heroXpBar: false } })
+    expect(w.get('#settingsHeroHpBar').attributes('aria-pressed')).toBe('true')
+    expect(w.get('#settingsHeroXpBar').attributes('aria-pressed')).toBe('false')
+    await w.get('#settingsHeroHpBar').trigger('click')
+    await w.get('#settingsHeroXpBar').trigger('click')
+    expect(w.emitted('heroHpBar')).toEqual([[false]])
+    expect(w.emitted('heroXpBar')).toEqual([[true]])
+  })
+
   it('pairs motion choices with distinct visuals and descriptions', () => {
     const w = mount(SettingsOverlay, { props })
     expect(w.findAll('#settings .settings-choice-icon')).toHaveLength(2)

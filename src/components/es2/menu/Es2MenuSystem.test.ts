@@ -344,6 +344,12 @@ describe('ES2 main menu integration adapter', () => {
     expect(audioButtons[1]?.querySelector('[data-audio-icon="sfx-muted"]')).not.toBeNull()
     click('.es2-setting-option > [role="switch"]')
     expect(wrapper.emitted('cameraShake')).toEqual([[true]])
+    expect(find('#settingsHeroHpBar').getAttribute('aria-checked')).toBe('true')
+    expect(find('#settingsHeroXpBar').getAttribute('aria-checked')).toBe('true')
+    click('#settingsHeroHpBar')
+    click('#settingsHeroXpBar')
+    expect(wrapper.emitted('heroHpBar')).toEqual([[false]])
+    expect(wrapper.emitted('heroXpBar')).toEqual([[false]])
     click('.es2-close')
     expect(wrapper.emitted('closeSettings')).toHaveLength(1)
   })
@@ -398,7 +404,7 @@ describe('ES2 main menu integration adapter', () => {
     expect(dialog.querySelector('[data-monster-stat="HP"]')?.textContent).toContain(String(BALANCE.enemies.baseHp.slime))
     expect(dialog.querySelector('[data-monster-stat="ATK"]')?.textContent).toContain(String(BALANCE.enemies.baseDamage))
     expect(dialog.querySelector('[data-monster-stat="SPD"]')?.textContent).toContain(String(BALANCE.enemies.baseSpeed.slime))
-    expect(dialog.querySelector('[data-monster-skill="pounce"] img')?.getAttribute('src')).toContain('@3x.webp')
+    expect(dialog.querySelector('[data-monster-skill="pounce"] img')?.getAttribute('src')).toContain('/enemy-release/pounce.svg')
     click('.es2-close')
     await nextTick()
     for (const boss of Object.values(BOSS_DEFINITIONS)) {
@@ -448,7 +454,7 @@ describe('ES2 responsive and motion CSS contract', () => {
     expect(css).toContain('prefers-reduced-motion:reduce')
   })
   describe('shared scene transitions', () => {
-    const block = css.slice(css.indexOf('/* Scene transitions'))
+    const block = css.slice(css.indexOf('/* Scene transitions'), css.indexOf('/* Expedition result (victory/defeat)'))
     const ms = (token: string) => Number(block.match(new RegExp(`--es2-scene-${token}:\\s*(\\d+)ms`))?.[1])
     it('reuses one arrival keyframe with short, bounded duration tokens', () => {
       expect(block).toMatch(/@keyframes es2-scene-arrive\s*\{\s*from\s*\{\s*opacity:\s*0;\s*translate:\s*var\(--es2-scene-from, 0 0\);\s*scale:\s*var\(--es2-scene-scale, 1\);\s*\}\s*\}/)

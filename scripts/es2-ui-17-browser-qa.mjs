@@ -42,11 +42,7 @@ try {
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
     try {
-      await page.goto(url, { waitUntil: 'domcontentloaded' })
-      await page.locator('.es2-start').waitFor({ state: 'visible', timeout: 30000 })
-      await page.locator('.es2-hall-links button').first().click()
-      await page.locator('[data-es2-archive-page]').waitFor({ state: 'visible' })
-      await page.locator('.es2-hall-links button').nth(4).click()
+      await page.goto(new URL('tests/es2/art-review/index.html', url).href, { waitUntil: 'domcontentloaded' })
       const gallery = page.locator('[data-es2-world-ui]')
       await gallery.first().waitFor({ state: 'visible', timeout: 30000 })
       assert.equal(await gallery.count(), 17, name + ': expected 17 distinct gallery entries')
@@ -65,6 +61,13 @@ try {
       await page.screenshot({ path: dir + '/' + name + '-gallery-top.png', animations: 'disabled' })
       await gallery.last().scrollIntoViewIfNeeded()
       await page.screenshot({ path: dir + '/' + name + '-gallery-bottom.png', animations: 'disabled' })
+      await page.goto(url, { waitUntil: 'domcontentloaded' })
+      await page.locator('.es2-start').waitFor({ state: 'visible', timeout: 30000 })
+      await page.locator('.es2-hall-links button').first().click()
+      await page.locator('[data-es2-archive-page]').waitFor({ state: 'visible' })
+      await page.locator('.es2-hall-links button').nth(4).click()
+      await page.locator('[data-es2-archive-page="achievements"]').waitFor({state:'visible'})
+      assert.equal(await page.locator('[data-es2-world-ui]').count(), 0, name + ': developer art must not appear in achievements')
       const achievements = page.locator('[data-es2-achievement-badge]')
       assert.equal(await achievements.count(), 6, name + ': expected 6 achievement badges')
       for (let i = 0; i < 6; i++) {

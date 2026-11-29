@@ -1,6 +1,6 @@
 import { BALANCE } from '../../config'
 import { HERO_MASTERY_DESCRIPTIONS } from './mastery-preview'
-import { damageHero, hit } from '../../combat'
+import { combatTargets, damageHero, hit, hitTarget, type CombatTarget } from '../../combat'
 import { impact } from '../../fx'
 import { random as simulationRandom } from '../../math'
 import { createHero } from '../../state'
@@ -14,6 +14,9 @@ import summonerSpecialIcon from '../../../assets/es2/production/heroes/spirit-su
 import paladinSpecialIcon from '../../../assets/es2/production/heroes/crimson-paladin-special@3x.webp'
 
 export type SpecializationId = 'shadowblade' | 'spirit-summoner' | 'crimson-paladin'
+import { hallFeedback, reserveHallProc, grantShield, hallCritBonus, hallRank, hallSummonCast, hallSummonInterval, withHallSource, type HallDamageSource } from '../meta/hall-runtime'
+import hallTuning from '../../balance/hall-effect-tuning.json'
+
 export type CompanionKind = 'wisp' | 'guardian' | 'reaver'
 
 interface HeroStats {
@@ -137,7 +140,7 @@ export interface HeroSpecializationAdapter {
   /** Wire a dedicated special-skill input in the integration branch. */
   activate(): boolean
   /** Apply BEFORE normal hit() to support shadow crit and low-health damage. */
-  modifyOutgoingDamage(amount: number): number
+  modifyOutgoingDamage(amount: number, source?: HallDamageSource): number
   consumeCriticalHit(): boolean
   /** Apply BEFORE damageHero(); pass the returned amount to the legacy damage path. */
   mitigateIncomingDamage(amount: number): number
@@ -161,12 +164,12 @@ const PALADIN = BALANCE.heroes.specialEffects['crimson-paladin']
 const COMPANION_ORDER = ['wisp', 'guardian', 'reaver'] as const
 
 /** Attack-time target selection: squared distances, no full-array sort, and at most three results. */
-function nearby(state: GameState, reach: number, limit: number): Mob[] {
+function nearby(state: GameState, reach: number, limit: number, hooks: GameHooks): CombatTarget[] {
   const hero = state.hero
   if (!hero) return []
-  const selected: { mob: Mob; d: number }[] = []
+  const selected: { mob: CombatTarget; d: number }[] = []
   const reachSquared = reach * reach
-  for (const enemy of state.mobs) {
+  for (const enemy of combatTargets(state,hooks.factions?.())) {
     if (enemy.hp <= 0) continue
     const dx = enemy.x - hero.x
     const dy = enemy.y - hero.y
@@ -182,7 +185,7 @@ function nearby(state: GameState, reach: number, limit: number): Mob[] {
 }
 
 // Captured before hit() so knockback or death cannot move the visual contact point.
-const strikePoints = (mobs: readonly Mob[]): readonly CastTarget[] =>
+const strikePoints = (mobs: readonly CombatTarget[]): readonly CastTarget[] =>
   mobs.length ? Object.freeze(mobs.map(m => Object.freeze({ x: m.x, y: m.y }))) : NO_TARGETS
 
 /**
@@ -205,7 +208,12 @@ export function createHeroSpecializationAdapter(
   let counterCooldown = 0
   let companionTimer = 0
   let lastTargets = NO_TARGETS
+  let phantomAt = 0, sanctuaryAt = 0, reckoningAt = 0
 
+  // The immediate Q cast owns its audio; retain hit VFX, damage and rewards, but
+  // do not layer one generic contact cue for each enemy in the cast.
+  const castHooks: GameHooks = { ...hooks, contactSfx: undefined }
+  const strike=(target:CombatTarget,amount:number,source:HallDamageSource='hero',cast=false)=>hitTarget(state,target,amount,withHallSource(state,cast?castHooks:hooks,source),hooks.factions?.())
   const alive = () => state.mode === 'play' && !!state.hero && state.hero.hp > 0
   const upgrades = () => state.content.levels[def.progressionAbility] ?? 0
   const companions = (): readonly CompanionKind[] => {
@@ -218,6 +226,7 @@ export function createHeroSpecializationAdapter(
     id,
     reset(): void {
       cooldown = stealth = barrier = barrierLife = absorbed = counterCooldown = companionTimer = 0
+      phantomAt = sanctuaryAt = reckoningAt = 0
       lastTargets = NO_TARGETS
       lastCritical = false
       state.choice = def.legacyArtJob
@@ -231,7 +240,17 @@ export function createHeroSpecializationAdapter(
     tick(dt: number): void {
       if (!alive() || !Number.isFinite(dt) || dt <= 0) return
       cooldown = Math.max(0, cooldown - dt)
+      const wasStealth = stealth > 0
       stealth = Math.max(0, stealth - dt)
+      if (wasStealth && stealth === 0 && state.hall) {
+        if (hallRank(state, 'shadowblade-ambush')) state.hall.ambushReady = true
+        const phantom = hallRank(state, 'shadowblade-phantom') && state.time >= phantomAt ? nearby(state, SHADOW.specialReach, 1, hooks)[0] : undefined
+        if (phantom && reserveHallProc(state)) {
+          phantomAt = state.time + hallTuning.shadowPhantomCooldown
+          strike(phantom,state.hero!.damage * hallTuning.shadowPhantomDamage,'proc')
+          hallFeedback(state,'phantom',phantom)
+        }
+      }
       counterCooldown = Math.max(0, counterCooldown - dt)
       if (barrierLife > 0) {
         barrierLife = Math.max(0, barrierLife - dt)
@@ -239,12 +258,21 @@ export function createHeroSpecializationAdapter(
         // tick so the burst never re-enters hit() from inside an enemy's damage path.
         if (barrierLife === 0 || barrier <= 0) {
           const stored = absorbed
+          const expired = barrierLife === 0 && barrier > 0
           barrierLife = barrier = absorbed = 0
+          if (expired && state.hall && hallRank(state, 'crimson-paladin-blood-sanctuary') && state.time >= sanctuaryAt) {
+            sanctuaryAt = state.time + hallTuning.paladinSignatureCooldown
+            state.hall.sanctuaryUntil = state.time + hallTuning.paladinSanctuarySeconds
+            hallFeedback(state,'blood')
+          }
           if (stored >= PALADIN.retributionMinAbsorb) {
             const hero = state.hero!
-            const damage = stored * (PALADIN.retributionAbsorbRatio + upgrades() * PALADIN.retributionRatioPerRank)
-            for (const enemy of nearby(state, PALADIN.retributionRange, PALADIN.retributionTargets)) hit(state, enemy, damage, hooks)
-            impact(state, hero.x, hero.y, PALADIN.retributionRange, '#ff8a6a', 1.6)
+            const reckoning = hallRank(state, 'crimson-paladin-crimson-reckoning') > 0 && state.time >= reckoningAt
+            if (reckoning) reckoningAt = state.time + hallTuning.paladinSignatureCooldown
+            const reach = PALADIN.retributionRange * (reckoning ? 1 + hallTuning.paladinReckoningRadius : 1)
+            const damage = stored * (PALADIN.retributionAbsorbRatio + upgrades() * PALADIN.retributionRatioPerRank) * (1 + hallRank(state, 'crimson-paladin-vengeance') * hallTuning.paladinVengeance) * (reckoning ? 1 + hallTuning.paladinReckoningDamage : 1)
+            for (const enemy of nearby(state, reach, PALADIN.retributionTargets, hooks)) strike(enemy,damage)
+            impact(state, hero.x, hero.y, reach, '#ff8a6a', 1.6)
             hooks.sfx('crimson-paladin-retribution')
           }
         }
@@ -252,15 +280,15 @@ export function createHeroSpecializationAdapter(
       if (id !== 'spirit-summoner') return
       companionTimer -= dt
       if (companionTimer > 0) return
-      companionTimer = SPIRIT.companionTickSeconds
+      companionTimer = SPIRIT.companionTickSeconds * hallSummonInterval(state)
       const hero = state.hero!
       const active = companions()
-      const nearest = nearby(state, SPIRIT.companionRange, 1)[0]
+      const nearest = nearby(state, SPIRIT.companionRange, 1, hooks)[0]
       for (const companion of active) {
         if (companion === 'guardian') {
           hero.hp = Math.min(hero.max, hero.hp + SPIRIT.guardianHealBase + upgrades() * SPIRIT.guardianHealPerRank)
         } else if (nearest?.hp && nearest.hp > 0) {
-          hit(state, nearest, hero.damage * (companion === 'reaver' ? 0.36 : 0.53) * (1 + upgrades() * SPIRIT.companionDamagePerRank), hooks)
+          strike(nearest,hero.damage * (companion === 'reaver' ? 0.36 : 0.53) * (1 + upgrades() * SPIRIT.companionDamagePerRank),'summon')
           if (companion === 'reaver') hero.hp = Math.min(hero.max, hero.hp + 1.5)
         }
       }
@@ -270,21 +298,31 @@ export function createHeroSpecializationAdapter(
       const hero = state.hero!
       cooldown = def.specialCooldown
       if (id === 'shadowblade') {
-        stealth = SHADOW.stealthSeconds
+        stealth = SHADOW.stealthSeconds * (1 + hallRank(state, 'shadowblade-vanish') * hallTuning.shadowVanish)
         hero.inv = Math.max(hero.inv, 0.7)
-        const struck = nearby(state, SHADOW.specialReach, SHADOW.specialHits)
+        const struck = nearby(state, SHADOW.specialReach, SHADOW.specialHits, hooks)
         lastTargets = strikePoints(struck)
-        for (const enemy of struck) hit(state, enemy, hero.damage * (SHADOW.specialDamageBase + upgrades() * SHADOW.specialDamagePerRank), hooks)
+        for (const enemy of struck) strike(enemy,hero.damage * (SHADOW.specialDamageBase + upgrades() * SHADOW.specialDamagePerRank),'hero',true)
       } else if (id === 'spirit-summoner') {
-        const struck = nearby(state, SPIRIT.companionRange, 3)
+        const struck = nearby(state, SPIRIT.companionRange, 3, hooks)
         lastTargets = strikePoints(struck)
-        for (const enemy of struck) hit(state, enemy, hero.damage * (SPIRIT.specialDamageBase + upgrades() * SPIRIT.specialDamagePerRank), hooks)
-        hero.hp = Math.min(hero.max, hero.hp + SPIRIT.specialHeal)
+        for (const enemy of struck) strike(enemy,hero.damage * (SPIRIT.specialDamageBase + upgrades() * SPIRIT.specialDamagePerRank),'hero',true)
+        const before = hero.hp
+        hero.hp = Math.min(hero.max, hero.hp + SPIRIT.specialHeal * (1 + hallRank(state, 'spirit-summoner-mend') * hallTuning.spiritMend))
+        hallSummonCast(state)
+        const hall = state.hall
+        if (hall && hall.rank('spirit-summoner-legion') && state.time >= hall.legionAt) {
+          hall.legionAt = state.time + hallTuning.spiritLegionCooldown; hall.legionUntil = state.time + hallTuning.spiritLegionSeconds
+          hallFeedback(state,'soul')
+        }
+        if (hall && hero.hp > before && hall.rank('spirit-summoner-soul-bond') && state.time >= hall.soulBondAt) {
+          hall.soulBondAt = state.time + hallTuning.spiritBondCooldown; grantShield(state, hallTuning.spiritBondShield, hallTuning.spiritBondSeconds)
+        }
       } else {
         const cost = Math.min(Math.max(0, hero.hp - 1), Math.ceil(hero.max * PALADIN.healthCostRatio))
         hero.hp -= cost
         state.damageTaken += cost
-        barrier = PALADIN.barrierBase + hero.level * PALADIN.barrierPerHeroLevel + upgrades() * PALADIN.barrierPerRank
+        barrier = (PALADIN.barrierBase + hero.level * PALADIN.barrierPerHeroLevel + upgrades() * PALADIN.barrierPerRank) * (1 + hallRank(state, 'crimson-paladin-oath') * hallTuning.paladinOath)
         lastTargets = NO_TARGETS
         barrierLife = PALADIN.barrierSeconds
         absorbed = 0
@@ -292,12 +330,12 @@ export function createHeroSpecializationAdapter(
       hooks.sfx(def.audio.special)
       return true
     },
-    modifyOutgoingDamage(amount: number): number {
+    modifyOutgoingDamage(amount: number, source?: HallDamageSource): number {
       lastCritical = false
       if (!Number.isFinite(amount) || amount <= 0) return 0
       if (!alive()) return amount
       if (id === 'shadowblade') {
-        lastCritical = random() < SHADOW.critChance
+        lastCritical = random() < SHADOW.critChance + hallCritBonus(state, source)
         return lastCritical ? amount * (SHADOW.critMultiplier + upgrades() * SHADOW.critBonusPerRank) : amount
       }
       if (id === 'spirit-summoner') return amount * (1 + (companions().includes('wisp') ? 0.06 : 0))
@@ -312,7 +350,7 @@ export function createHeroSpecializationAdapter(
     mitigateIncomingDamage(amount: number): number {
       if (!Number.isFinite(amount) || amount <= 0) return 0
       if (!alive() || id !== 'crimson-paladin' || state.hero!.inv > 0 || state.hero!.dash > 0) return amount
-      const reduced = amount * (1 - PALADIN.baseReduction - Math.min(PALADIN.extraReductionCap, upgrades() * PALADIN.reductionPerRank))
+      const reduced = amount * (1 - PALADIN.baseReduction - Math.min(PALADIN.extraReductionCap, upgrades() * PALADIN.reductionPerRank)) * (1 - (barrierLife > 0 && barrier > 0 ? hallRank(state, 'crimson-paladin-sacrifice') * hallTuning.paladinSacrifice : 0))
       const absorb = barrierLife > 0 ? Math.min(barrier, reduced) : 0
       barrier -= absorb
       absorbed += absorb
@@ -322,7 +360,7 @@ export function createHeroSpecializationAdapter(
       if (!alive() || id !== 'crimson-paladin' || !Number.isFinite(amount) || amount <= 0 || counterCooldown > 0) return
       counterCooldown = PALADIN.counterCooldown
       const hero = state.hero!
-      for (const enemy of nearby(state, PALADIN.counterRange, PALADIN.counterTargets)) hit(state, enemy, hero.damage * (PALADIN.counterDamageBase + upgrades() * PALADIN.counterDamagePerRank), hooks)
+      for (const enemy of nearby(state, PALADIN.counterRange, PALADIN.counterTargets, hooks)) strike(enemy,hero.damage * (PALADIN.counterDamageBase + upgrades() * PALADIN.counterDamagePerRank))
       impact(state, hero.x, hero.y, 72, '#fb8f96', 0.45)
     },
     canBeTargeted(): boolean {

@@ -168,8 +168,8 @@ export function drawHeroAuras(ctx: Ctx2D, s: GameState, hero: Hero, ox: number, 
 const DASH_READY_FLASH = 0.28
 const STATUS_BAR_WIDTH = 56
 
-/** Foot-level dash and health readouts; a healthy hero with dash ready draws nothing. */
-export function drawHeroStatus(ctx: Ctx2D, s: GameState, hero: Hero, ox: number, oy: number, reducedMotion = false, healthBars?: WeakMap<HealthBarTarget, HealthBarMotion>, reduceFlashing = false): void {
+/** Foot-level dash, health and XP readouts; independent preferences retain stable track positions. */
+export function drawHeroStatus(ctx: Ctx2D, s: GameState, hero: Hero, ox: number, oy: number, reducedMotion = false, healthBars?: WeakMap<HealthBarTarget, HealthBarMotion>, reduceFlashing = false, showHp = true, showXp = true): void {
   if (s.mode === 'menu' || s.mode === 'result' || hero.hp <= 0) return
   const x = hero.x + ox
   const y = hero.y + oy
@@ -196,8 +196,22 @@ export function drawHeroStatus(ctx: Ctx2D, s: GameState, hero: Hero, ox: number,
     ctx.restore()
   }
   const motion = sampleHealthBar(hero, s.worldClock, healthBars, reducedMotion)
-  if (shouldShowHealthBar(motion))
-    drawHeroHealthBar(ctx, motion, x, y + 22, STATUS_BAR_WIDTH, reduceFlashing)
+  if (showHp && shouldShowHealthBar(motion)) drawHeroHealthBar(ctx, motion, x, y + 22, STATUS_BAR_WIDTH, reduceFlashing)
+  if (showXp) {
+    const ratio = hero.need > 0 && Number.isFinite(hero.xp) && Number.isFinite(hero.need)
+      ? Math.max(0, Math.min(1, hero.xp / hero.need)) : 0
+    const left = x - STATUS_BAR_WIDTH / 2
+    ctx.save()
+    ctx.fillStyle = '#070c11d9'
+    ctx.fillRect(left, y + 29, STATUS_BAR_WIDTH, 3)
+    ctx.fillStyle = '#83e4ef'
+    ctx.fillRect(left, y + 29, STATUS_BAR_WIDTH * ratio, 3)
+    // A narrow rim keeps the empty XP track readable against dark terrain.
+    ctx.strokeStyle = '#83e4ef80'
+    ctx.lineWidth = 1
+    ctx.strokeRect(left - .5, y + 28.5, STATUS_BAR_WIDTH + 1, 4)
+    ctx.restore()
+  }
 }
 
 // Weapon ribbons: radial gold-to-ivory gradients with trailing sparkle and wave afterglow.
@@ -442,10 +456,13 @@ export function drawFx(ctx: Ctx2D, s: GameState, ox: number, oy: number, reduced
 
 /** Damage-number tiers: size, fill, outline, coloured rim (silhouette cue) and punch-in pop.
  * Escalation is carried by the number itself, as in most action RPGs, never by caption text. */
+// Numeric-only font face preserves punctuation and the normal UI fallback.
+const NUMBER_FONT_FAMILY = '"Eclipse Numerals", system-ui, sans-serif'
+
 interface NumberTier { font: string; bossFont: string; fill: string; bossFill: string; stroke: string; width: number; rim?: string; rimWidth: number; pop: number; shake: boolean }
 const tier = (size: number, bossSize: number, fill: string, stroke: string, width: number, pop: number,
   rim?: string, shake = false, bossFill = fill): NumberTier => Object.freeze({
-  font: `900 ${size}px system-ui`, bossFont: `900 ${bossSize}px system-ui`, fill, bossFill, stroke, width,
+  font: `900 ${size}px ${NUMBER_FONT_FAMILY}`, bossFont: `900 ${bossSize}px ${NUMBER_FONT_FAMILY}`, fill, bossFill, stroke, width,
   rim, rimWidth: width + 6, pop, shake,
 })
 const NUMBER_TIERS = Object.freeze({

@@ -26,13 +26,30 @@ describe('release metadata', () => {
     expect(workflow).toMatch(/needs:\s*deploy/)
     expect(workflow).toContain('gh release create')
   })
+  it('merges the released main commit back into develop and stops on conflicts', () => {
+    const job = read('.github/workflows/release.yml').split(/^  sync-develop:$/m)[1] ?? ''
+    expect(job).toMatch(/needs:\s*release/)
+    expect(job).toContain("if: github.event_name == 'push'")
+    expect(job).toContain('contents: write')
+    expect(job).toMatch(/git merge --no-ff .*"\$GITHUB_SHA"/)
+    expect(job).toContain('git merge --abort')
+    expect(job).toContain('git push origin HEAD:refs/heads/develop')
+    // Conflicts must reach a human; never pick a side automatically.
+    expect(job).not.toMatch(/-X\s*(ours|theirs)|--strategy-option|checkout --(ours|theirs)|--force/)
+  })
 
 })
 
 describe('development-only art inspection does not enter release builds', () => {
   it('isolates all archive inspection UI and developer showcase at compile time', () => {
     const archive = read('src/components/es2/menu/Es2Archive.vue')
-    expect(archive).toContain("import.meta.env.DEV ? defineAsyncComponent(() => import('./Es2DevArtGallery.vue')) : null")
+    // Inspection is isolated from the player archive even in DEV.
+    expect(archive).not.toContain('Es2DevArtGallery')
+    expect(archive).not.toContain('data-es2-ui-art-category')
+    const review = read('tests/es2/art-review/main.ts')
+    expect(review).toContain("import Es2DevArtGallery from")
+    expect(review).toContain('if (import.meta.env.DEV)')
+    expect(read('Makefile')).toContain('--open /tests/es2/art-review/index.html')
     expect(archive).not.toContain('data-es2-c104-gallery')
     expect(archive).not.toContain('data-es2-world-ui')
     expect(archive).toContain('data-es2-achievement-badge')

@@ -124,7 +124,7 @@ const skillDescription = (skill: (typeof view.value.skills)[number]): string =>
         <div class="es2-hud__vitals">
           <div class="es2-hud__identity">
             <span v-if="lifeTier === 'warning' || lifeTier === 'critical' || lifeTier === 'emergency'" class="es2-hud__eyebrow es2-hud__life-message" data-es2-life-message>{{ t(lifeMessage) }}</span>
-            <span v-else class="es2-hud__eyebrow">{{ t('ECLIPSE · 英雄') }}</span>
+            <span v-else class="es2-hud__eyebrow es2-hud__hero-eyebrow">{{ t('ECLIPSE · 英雄') }}</span>
             <strong>{{ t(view.identity) }}</strong>
           </div>
           <div class="es2-hud__health-head"><span><img class="es2-world-hud-icon" :src="WORLD_ART.ui['hud-health']" alt="" />{{ t("生命值") }}</span><span>{{ t(view.health.label) }}</span></div>
@@ -343,7 +343,7 @@ const skillDescription = (skill: (typeof view.value.skills)[number]): string =>
 .es2-hud__relic { position: relative; }
 .es2-hud__relic-stack {
   position: absolute; right: 0; bottom: 0; padding: 0 2px;
-  border-radius: 3px; background: #070b13e8; color: #fff4d1; font: 700 10px/1.25 system-ui;
+  border-radius: 3px; background: #070b13e8; color: #fff4d1; font: 700 10px/1.25 var(--es2-font-numeric), system-ui;
 }
 .es2-world-hud-icon{width:15px;height:15px;object-fit:contain;vertical-align:middle;margin-right:4px}
 .es2-hud__cooldown-icon{position:absolute;right:2px;top:2px;width:15px;height:15px;object-fit:contain;pointer-events:none;z-index:2}

@@ -10,9 +10,10 @@ try {
   const previous = previousTag?.replace(/^v/, '')
   const [major, minor, patch] = parse(previous)
   parse(current)
-  const next = patch === 99n ? `${major}.${minor + 1n}.0` : `${major}.${minor}.${patch + 1n}`
-  if (current !== previous && current !== next) {
-    throw new Error(`Expected ${next} for a new release (or ${previous} for a redeploy), got ${current}.`)
+  const nextPatch = patch === 99n ? `${major}.${minor + 1n}.0` : `${major}.${minor}.${patch + 1n}`
+  const nextMinor = `${major}.${minor + 1n}.0`
+  if (current !== previous && current !== nextPatch && current !== nextMinor) {
+    throw new Error(`Expected ${nextPatch} or ${nextMinor} for a new release (or ${previous} for a redeploy), got ${current}.`)
   }
   console.log(`Release version: ${previous} -> ${current} verified.`)
 } catch (error) {

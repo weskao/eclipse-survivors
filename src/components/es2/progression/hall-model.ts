@@ -6,6 +6,8 @@ import type { Profile } from '../../../meta/types'
 import type { AbilityId } from '../../../game/types'
 import { BALANCE, researchCost } from '../../../game/config'
 
+export type HallNumericValue = {value:number;precision:number;format:(value:number)=>string}
+
 export interface HallNode {
   id: string
   kind: 'research' | 'equipment' | 'bonus' | 'legacy'
@@ -19,14 +21,17 @@ export interface HallNode {
   canBuy: boolean
   requires: readonly { id: string; rank: number; title: string }[]
   requirements: readonly string[]
+  talentType?: 'rank' | 'keystone' | 'signature' | 'resonance'
+  attunementStatus?: string
   current?: string
+  currentTally?: readonly HallNumericValue[]
   next?: string
   increment?: string
 }
 
 export type HallNodeState = 'maxed' | 'locked' | 'available' | 'poor'
 export const hallNodeState = (node: HallNode): HallNodeState =>
-  node.cost === null ? 'maxed' : node.locked ? 'locked' : node.canBuy ? 'available' : 'poor'
+  node.maxRank > 0 && node.rank >= node.maxRank ? 'maxed' : node.locked ? 'locked' : node.canBuy ? 'available' : 'poor'
 
 const icons: Record<string, AbilityId> = {
   power: 'damage', vitality: 'maxhp', insight: 'orb', scavenging: 'magnet', 'ember-study': 'blaze',
@@ -34,8 +39,14 @@ const icons: Record<string, AbilityId> = {
   'ember-spark': 'orb', 'wanderer-kit': 'magnet', 'guardian-vow': 'maxhp',
 }
 const art = (id: string) => skillImageSrc(icons[id] ?? 'shield')
-const effect = (rank: number, perRank: number, flat: boolean) =>
-  '+' + Number((rank * perRank * (flat ? 1 : 100)).toFixed(2)) + (flat ? '' : '%')
+const effectPart = (rank:number,perRank:number,flat:boolean):HallNumericValue=>({
+  value:Number((rank*perRank*(flat?1:100)).toFixed(2)),precision:2,
+  format:value=>'+'+value+(flat?'':'%'),
+})
+const effect=(rank:number,perRank:number,flat:boolean)=>{
+  const part=effectPart(rank,perRank,flat)
+  return part.format(part.value)
+}
 
 export function researchHallNodes(state: MetaState): HallNode[] {
   const research = getResearchStates(state)
@@ -43,12 +54,13 @@ export function researchHallNodes(state: MetaState): HallNode[] {
     const flat = node.benefit === 'hpFlat'
     const requires = (node.requires ?? []).map(req => ({ ...req, title: research.find(entry => entry.id === req.id)?.title ?? req.id }))
     return {
-      id: node.id, kind: 'research', title: node.title, art: art(node.id),
+      id: node.id, kind: 'research', talentType: 'rank', title: node.title, art: art(node.id),
       description: t(node.description, { value: Number((node.benefitPerRank * (flat ? 1 : 100)).toFixed(2)) }),
       rank: node.rank, maxRank: node.maxRank, cost: node.nextCost, locked: node.locked, canBuy: node.canBuy,
       requires, requirements: requires.map(req => t(req.title) + ' · Lv. ' + req.rank),
       increment: effect(1, node.benefitPerRank, flat),
       current: effect(node.rank, node.benefitPerRank, flat),
+      currentTally:[effectPart(node.rank,node.benefitPerRank,flat)],
       next: node.nextCost === null ? undefined : effect(node.rank + 1, node.benefitPerRank, flat),
     }
   })
@@ -82,7 +94,7 @@ export function legacyHallNodes(profile: Profile): HallNode[] {
     return { id: node.id, kind: 'legacy', title: node.title, description: t(node.description, { value: Number((benefitPerRank * (node.flat ? 1 : 100)).toFixed(2)) }), art: art(node.id),
       rank, maxRank, cost, locked: false, canBuy: cost !== null && profile.embers >= cost, requires: [], requirements: [],
       increment: effect(1, benefitPerRank, node.flat),
-      current: effect(rank, benefitPerRank, node.flat), next: cost === null ? undefined : effect(rank + 1, benefitPerRank, node.flat) }
+      current: effect(rank, benefitPerRank, node.flat), currentTally:[effectPart(rank,benefitPerRank,node.flat)], next: cost === null ? undefined : effect(rank + 1, benefitPerRank, node.flat) }
   })
 }
 

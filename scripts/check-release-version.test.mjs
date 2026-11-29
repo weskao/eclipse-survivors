@@ -11,6 +11,8 @@ for (const [previous, current] of [
   ['v1.2.3', '1.2.4'],
   ['v1.2.98', '1.2.99'],
   ['v1.2.99', '1.3.0'],
+  ['v1.2.0', '1.3.0'], // one minor step
+  ['v1.2.98', '1.3.0'],
   ['v1.2.5', '1.2.5'], // redeploy without creating a release
 ]) {
   test(`${previous} permits ${current}`, () => {
@@ -22,7 +24,7 @@ for (const [previous, current] of [
 for (const [previous, current] of [
   ['v1.2.3', '1.2.5'],
   ['v1.2.5', '1.2.4'],
-  ['v1.2.98', '1.3.0'],
+  ['v1.2.3', '1.4.0'],
   ['v1.2.99', '1.2.100'],
   ['v1.2.99', '1.3.1'],
   ['v1.2.99', '2.0.0'],
