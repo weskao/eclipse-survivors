@@ -7,13 +7,17 @@ import type { FactionBridge } from '../content/enemies/integration'
 import { drawBossImpacts, drawBossTelegraphs, preloadBossAttackArt } from '../content/bosses/render'
 import { buildBiomeArt, type BiomeArt } from './biome-art'
 import { currentSceneInfo } from '../state'
-import type { GameState, Hero, Mob } from '../types'
+import type { ContentVisualFx, GameState, Hero, Mob } from '../types'
 import { characterOutsideViewport, drawCharacter } from './characters'
 import type { PixiVfxBridge, VfxFrame } from './pixi-vfx/bridge'
+import type { HeroSpecialKind } from './pixi-vfx/hero-choreography'
 import { runVfxPass } from './pixi-vfx/plan'
+import { activeBossPhase } from './pixi-vfx/boss-phase-choreography'
+import { drawBossPhaseCanvas } from './pixi-vfx/boss-phase-canvas'
 import { preloadEnemyReleaseArt } from './enemy-motion'
 import { preloadHitImpactArt } from './hit-impact'
 import type { HealthBarMotion, HealthBarTarget } from './health-bars'
+import { sampleHeroImpact } from '../health-impact'
 import { createHeroSheets, type HeroSheets } from './hero-sheets'
 import type { ProductionHeroArtwork } from './es2/production-heroes'
 import { preloadHeroSpecialVfx } from './es2/hero-special-vfx'
@@ -52,6 +56,8 @@ export interface RenderAssets {
   props: { tree: HTMLCanvasElement; ruin: HTMLCanvasElement; crystal: HTMLCanvasElement }
   prefersReducedMotion: () => boolean
   cameraShakeEnabled: () => boolean
+  heroHpBarEnabled: () => boolean
+  heroXpBarEnabled: () => boolean
   biomes: BiomeArt[]
   depthOrder: (Hero | Mob)[]
   heroAttackArt?: HeroAttackSprites
@@ -77,6 +83,8 @@ export function createRenderAssets(art: Artwork, makeCanvas: MakeCanvas = domCan
     heroSheets: createHeroSheets(makeCanvas),
     prefersReducedMotion: () => query?.matches ?? false,
     cameraShakeEnabled: () => true,
+    heroHpBarEnabled: () => true,
+    heroXpBarEnabled: () => true,
     depthOrder: [],
     biomes: buildBiomeArt(makeCanvas),
     heroAttackArt: sharedHeroAttackArt(),
@@ -103,6 +111,9 @@ function weatherGrade(ctx: Ctx2D, W: number, H: number, weather: string): Canvas
 }
 
 /** Original `draw()` minus frame counter and minimap call (engine owns both). */
+const HERO_FX_PREFIX = 'combat-vfx:hero-'
+const HERO_FX_ID_OFFSET = 'combat-vfx:'.length
+
 export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderAssets): void {
   const { W, H } = s
   const hero = s.hero
@@ -114,11 +125,19 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
   ctx.fillRect(0, 0, W, H)
   let ox = W * 0.5 - (hero ? s.cam.x : 0)
   let oy = H * 0.53 - (hero ? s.cam.y : 0)
-  if (hero && s.mode === 'play' && s.cameraKick > 0 && !reduced && assets.cameraShakeEnabled()) {
+  const heroImpact = hero && s.mode === 'play' ? sampleHeroImpact(hero, s.worldClock) : undefined
+  if (heroImpact && !reduced && assets.cameraShakeEnabled()) {
+    ox += heroImpact.offsetX; oy += heroImpact.offsetY
+  } else if (hero && s.mode === 'play' && s.cameraKick > 0 && !reduced && assets.cameraShakeEnabled()) {
     // Cap even externally-triggered recoil; avoid high-frequency screen oscillation.
     const nudge = Math.min(s.cameraKick, 1.6)
-    ox += Math.sin(s.worldClock * 19) * nudge
-    oy += Math.cos(s.worldClock * 17) * nudge * 0.55
+    if (s.cameraKickAngle !== undefined) {
+      ox += Math.cos(s.cameraKickAngle) * nudge
+      oy += Math.sin(s.cameraKickAngle) * nudge * .55
+    } else {
+      ox += Math.sin(s.worldClock * 19) * nudge
+      oy += Math.cos(s.worldClock * 17) * nudge * .55
+    }
   }
   paintEnvironment(ctx, s, assets.art, assets.props, assets.biomes, ox, oy, assets.productionWorld)
   const scene = currentSceneInfo(s)
@@ -129,7 +148,7 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
   ctx.fillStyle = assets.weatherCache!.gradient
   ctx.fillRect(0, 0, W, H)
   if (!reduced && (policy?.ambientDensity ?? 1) >= 0.5) drawAmbient(ctx, s, ox, oy)
-  drawWorldMarkers(ctx, s, ox, oy, assets.productionWorld)
+  drawWorldMarkers(ctx, s, ox, oy, assets.productionWorld, reduced, !!policy?.reduceFlashing)
   // These match the compact title breakpoints in hud.css.
   const compactHud = W <= H ? W <= 700 : W <= 1100 && H <= 520
   if (!hero || !compactHud) {
@@ -157,9 +176,14 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
       else drawBossTelegraphs(ctx, bossSnapshot, ox, oy, reduced, W, H, projectiles, undefined, policy ?? undefined)
     } else drawBossTelegraphs(ctx, bossSnapshot, ox, oy, reduced, W, H, projectiles, undefined, policy ?? undefined)
   }
+  if (bossSnapshot && activeBossPhase(bossSnapshot)) {
+    const quiet = reduced || !!policy?.reduceFlashing
+    runVfxPass(() => !!vfxFrame && !!assets.pixiVfx?.bossPhase?.(vfxFrame),
+      () => drawBossPhaseCanvas(ctx,bossSnapshot,ox,oy,W,H,quiet,(policy?.vfxOpacity ?? 1)*(quiet?.6:1),policy?.quality))
+  }
   if (!reduced) drawEchoes(ctx, s, ox, oy)
   if (assets.factions && assets.factionArtwork)
-    drawLiveFactionArt(ctx, s, assets.factions.runtime, assets.factionArtwork, ox, oy, assets.healthBars, reduced, showFullHealthBars)
+    drawLiveFactionArt(ctx, s, assets.factions.runtime, assets.factionArtwork, ox, oy, assets.healthBars, reduced, showFullHealthBars, policy?.reduceFlashing ?? false)
   const objects = assets.depthOrder
   objects.length = 0
   // Reject offscreen and dead mobs before sorting, not after the sort in drawCharacter.
@@ -168,6 +192,10 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
     const x = mob.x + ox, y = mob.y + oy
     if (mob.hp > 0 && !characterOutsideViewport(x, y, W, H, mob.type === 'boss')) objects.push(mob)
   }
+  if (!reduced) for (const mob of s.fallenMobs) {
+    const x = mob.x + ox, y = mob.y + oy
+    if (mob.deathVisual && x >= -180 && x <= W + 180 && y >= -240 && y <= H + 220) objects.push(mob)
+  }
   objects.push(hero)
   objects.sort((a, b) => a.y - b.y)
   const nativeKey = import.meta.env.DEV && bossSnapshot && assets.productionWorld?.bossNativeKeyframes
@@ -175,12 +203,17 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
   const nativeImage = nativeKey ? assets.productionWorld?.bossNativeKeyframes?.[nativeKey] : undefined
   const motionReference = nativeImage && bossSnapshot?.id ? { id: bossSnapshot.id, image: nativeImage } : assets.productionWorld?.bossMotionReference
   for (const obj of objects) {
-    const bossImage = bossSnapshot?.id && bossSnapshot.phase && assets.productionWorld?.bosses[bossSnapshot.id]
-    const liveBossArt = obj !== hero && 'type' in obj && obj.type === 'boss' && bossImage && bossSnapshot?.phase
-      ? { image: bossImage, phase: bossSnapshot.phase,
-          motion: motionReference && motionReference.id === bossSnapshot.id ? { image: motionReference.image, snapshot: bossSnapshot } : undefined }
+    const boss = 'type' in obj && obj.type === 'boss' ? obj : undefined
+    const bossId = boss?.bossArtId ?? (boss?.hp && bossSnapshot?.id || undefined)
+    const phase = boss?.bossPhase ?? bossSnapshot?.phase
+    const bossImage = bossId && assets.productionWorld?.bosses[bossId]
+    const liveBossArt = boss && bossImage && phase
+      ? { image: bossImage, phase,
+          body: boss.hp > 0 && bossSnapshot?.id === bossId ? bossSnapshot.bodyMotion : undefined,
+          motion: boss.hp > 0 && bossSnapshot && bossSnapshot.id === bossId && motionReference?.id === bossId ? { image: motionReference.image, snapshot: bossSnapshot } : undefined }
       : undefined
-    drawCharacter(ctx, s, assets.art, assets.sprites, obj, ox, oy, reduced, assets.heroSheets, assets.mobTint, assets.productionHeroes, liveBossArt, assets.healthBars, showFullHealthBars)
+    drawCharacter(ctx, s, assets.art, assets.sprites, obj, ox, oy, reduced, assets.heroSheets, assets.mobTint, assets.productionHeroes, liveBossArt, assets.healthBars, showFullHealthBars, policy?.reduceFlashing ?? false,
+      'type' in obj ? assets.productionWorld?.enemyDeaths?.[obj.type] : undefined)
   }
   // Dead mobs are excluded from depthOrder. Only explicit DEV review may paint a death reference.
   const deathReference = motionReference
@@ -194,19 +227,38 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
     ctx.restore()
   }
   drawHeroAuras(ctx, s, hero, ox, oy, reduced, assets.heroAttackArt)
-  drawHeroStatus(ctx, s, hero, ox, oy, reduced)
   drawSwipes(ctx, s, ox, oy, assets.heroAttackArt, reduced)
   drawShots(ctx, s, ox, oy, assets.magicGlow, projectiles, reduced, assets.heroAttackArt)
   drawEnemyProjectiles(ctx, s, ox, oy, projectiles, reduced)
   if (assets.factions) drawLiveFactionProjectiles(ctx, s, assets.factions.runtime, ox, oy, projectiles, reduced)
   drawOrbs(ctx, s, hero, ox, oy, projectiles)
   drawImpactWaves(ctx, s, ox, oy, reduced, policy?.reduceFlashing ?? false, policy?.vfxOpacity ?? 1)
-  drawLightning(ctx, s, ox, oy, reduced)
+  drawLightning(ctx, s, ox, oy, reduced || !!policy?.reduceFlashing)
   drawFx(ctx, s, ox, oy, reduced, assets.particles, projectiles)
   if (bossSnapshot) runVfxPass(() => !!vfxFrame && assets.pixiVfx!.impacts(vfxFrame), () => drawBossImpacts(ctx, bossSnapshot, ox, oy, reduced, W, H, undefined, policy ?? undefined))
-  assets.content?.render(ctx, s, ox, oy)
+  // One owner per hero Q cast: the GPU pass when it paints, otherwise the Canvas registry.
+  let heroOwned: ContentVisualFx | undefined
+  if (assets.pixiVfx) {
+    for (const effect of s.content.effects) {
+      if (!effect.id.startsWith(HERO_FX_PREFIX)) continue
+      const kind = effect.id.slice(HERO_FX_ID_OFFSET) as HeroSpecialKind
+      if (assets.pixiVfx.heroSpecial({ ctx, effect, kind, ox, oy, width: W, height: H, dpr, reduced, policy })) heroOwned = effect
+      break
+    }
+  }
+  assets.content?.render(ctx, s, ox, oy, heroOwned)
   if (policy?.showDamageNumbers !== false) drawNumbers(ctx, s, ox, oy, reduced)
   drawVignette(ctx, s)
+  if (heroImpact && !policy?.reduceFlashing && !reduced && (policy?.vfxOpacity ?? 1) > 0) {
+    const p = heroImpact.progress
+    const sideX = Math.cos(heroImpact.angle), sideY = Math.sin(heroImpact.angle)
+    const cx = W / 2 - sideX * W * .44, cy = H / 2 - sideY * H * .44
+    ctx.save(); ctx.globalAlpha = (1 - p) * .65 * (policy?.vfxOpacity ?? 1)
+    ctx.strokeStyle = '#ffd49a'; ctx.lineWidth = 2
+    ctx.beginPath(); ctx.moveTo(cx - sideY * 18, cy + sideX * 18); ctx.lineTo(cx, cy); ctx.lineTo(cx + sideY * 18, cy - sideX * 18); ctx.stroke(); ctx.restore()
+  }
+  // The foot readouts are gameplay information: keep them above world/cast VFX.
+  drawHeroStatus(ctx, s, hero, ox, oy, reduced, assets.healthBars, policy?.reduceFlashing ?? false, assets.heroHpBarEnabled(), assets.heroXpBarEnabled())
   drawBossPhaseIndicator(ctx, s)
 }
 

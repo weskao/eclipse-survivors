@@ -6,10 +6,14 @@ import AudioControl from '../../AudioControl.vue'
 import { t } from '../../../i18n'
 import { LOW_HP_PCT } from '../../../game/constants'
 import { healthBarColor } from '../../../game/render/health-bars'
+import type { MotionSetting } from '../../../game/content/accessibility/preferences'
+import { useHeroHealthMotion } from './hero-health-motion'
 import { lowHealthTier } from './low-health'
 import '../../../styles/es2/low-health.css'
 import HeroPortrait from '../hero-roster/HeroPortrait.vue'
-import type { HudView } from '../../../game/store'
+import type { BossPhaseReveal, HudView } from '../../../game/store'
+import { BOSS_DEFINITIONS } from '../../../game/content/bosses/definitions'
+import BossPhaseRevealBanner from './BossPhaseRevealBanner.vue'
 import type { HeroId, JobId } from '../../../game/types'
 import { projectCombatHud, type CombatHudActions, type CombatHudFeed, type CombatHudSnapshot } from './model'
 import '../../../styles/es2/hud.css'
@@ -29,9 +33,15 @@ const props = withDefaults(defineProps<{
   audioActive?: boolean
   canReturnHome?: boolean
   showHeroLowHealthWarning?: boolean
+  healthMotion?: MotionSetting
+  bossPhaseReveal?: BossPhaseReveal | null
 }>(), { audioActive: true, showHeroLowHealthWarning: true })
 
 const view = computed(() => projectCombatHud(props.hud, props.choice, props.feed, props.expectedFeed))
+const healthMeter = shallowRef<HTMLElement | null>(null)
+useHeroHealthMotion(healthMeter, () => view.value.health.percent, () => props.active, () => props.healthMotion ?? 'system', () => props.hud.heroCriticalVersion ?? 0)
+const bossMeter = shallowRef<HTMLElement | null>(null)
+useHeroHealthMotion(bossMeter, () => view.value.boss?.percent ?? 0, () => props.active && !!view.value.boss, () => props.healthMotion ?? 'system', () => props.hud.bossCriticalVersion ?? 0)
 const lifeTier = computed(() => props.active && props.showHeroLowHealthWarning ? lowHealthTier(view.value.health.percent) : 'normal')
 const lifeMessage = computed(() => lifeTier.value === 'warning' ? '血量偏低' : lifeTier.value === 'critical' ? '生命危急' : '瀕死')
 const selectedId = ref<string | null>(null)
@@ -114,11 +124,11 @@ const skillDescription = (skill: (typeof view.value.skills)[number]): string =>
         <div class="es2-hud__vitals">
           <div class="es2-hud__identity">
             <span v-if="lifeTier === 'warning' || lifeTier === 'critical' || lifeTier === 'emergency'" class="es2-hud__eyebrow es2-hud__life-message" data-es2-life-message>{{ t(lifeMessage) }}</span>
-            <span v-else class="es2-hud__eyebrow">{{ t('ECLIPSE · 英雄') }}</span>
+            <span v-else class="es2-hud__eyebrow es2-hud__hero-eyebrow">{{ t('ECLIPSE · 英雄') }}</span>
             <strong>{{ t(view.identity) }}</strong>
           </div>
           <div class="es2-hud__health-head"><span><img class="es2-world-hud-icon" :src="WORLD_ART.ui['hud-health']" alt="" />{{ t("生命值") }}</span><span>{{ t(view.health.label) }}</span></div>
-          <div class="es2-hud__track es2-hud__track--health" :class="{ 'es2-hud__track--critical': showHeroLowHealthWarning && view.health.percent <= LOW_HP_PCT }"
+          <div ref="healthMeter" class="es2-hud__track es2-hud__track--health" :class="{ 'es2-hud__track--critical': showHeroLowHealthWarning && view.health.percent <= LOW_HP_PCT }"
             role="progressbar" :aria-label="t('生命值')" :aria-valuenow="view.health.percent"
             aria-valuemin="0" aria-valuemax="100" :style="{ '--es2-progress': view.health.percent / 100 }">
             <span class="es2-hud__track-trail" aria-hidden="true"></span>
@@ -189,7 +199,7 @@ const skillDescription = (skill: (typeof view.value.skills)[number]): string =>
               <span :style="{ transform: 'scaleX(' + view.bossWarning.progress + ')' }"></span>
             </div>
           </section>
-          <section v-if="view.boss" class="es2-hud__boss es2-hud__plate" data-es2-boss :aria-label="t('首領生命')">
+          <section v-if="view.boss" class="es2-hud__boss es2-hud__plate" data-es2-boss :data-phase-revealing="bossPhaseReveal?.phase" :style="bossPhaseReveal ? { '--es2-phase-accent': BOSS_DEFINITIONS[bossPhaseReveal.boss].color } : undefined" :aria-label="t('首領生命')">
             <div class="es2-hud__boss-heading">
               <span>☠ {{ t(view.boss.name) }}</span>
               <span v-if="view.boss.phase !== undefined" class="es2-hud__boss-phase">
@@ -197,13 +207,14 @@ const skillDescription = (skill: (typeof view.value.skills)[number]): string =>
               </span>
             </div>
             <div class="boss-meter-frame">
-            <div class="es2-hud__track es2-hud__track--boss" role="progressbar" :aria-label="t('首領生命值')"
+            <div ref="bossMeter" class="es2-hud__track es2-hud__track--boss" role="progressbar" :aria-label="t('首領生命值')"
               :aria-valuenow="view.boss.percent" aria-valuemin="0" aria-valuemax="100"
               :style="{ '--es2-progress': view.boss.percent / 100, '--es2-boss-hp-color': healthBarColor(view.boss.percent / 100, 'boss') }">
               <span class="es2-hud__track-trail" aria-hidden="true"></span>
               <span class="es2-hud__track-fill" aria-hidden="true"></span>
             </div>
             </div>
+            <BossPhaseRevealBanner v-if="active && bossPhaseReveal" :key="bossPhaseReveal.serial" :reveal="bossPhaseReveal" />
           </section>
           <div v-if="view.wave" class="es2-hud__wave es2-hud__plate" data-es2-wave :aria-label="t('波次')">
             <span class="es2-hud__eyebrow">{{ t('WAVE') }} {{ view.wave.number }}</span>
@@ -245,7 +256,7 @@ const skillDescription = (skill: (typeof view.value.skills)[number]): string =>
     <section v-if="view.statuses.length" class="es2-hud__statuses es2-hud__plate" :aria-label="t('暫時效果')">
       <span v-for="status in view.statuses" :key="status.id" :data-es2-status="status.id"
         class="es2-hud__status" :class="'es2-hud__status--' + status.kind"
-        :title="t(status.title + (status.remainingSeconds !== undefined ? ' · ' + status.remainingSeconds.toFixed(1) + ' 秒' : ''))">
+        :title="status.remainingSeconds !== undefined ? t('{title} · {seconds} 秒', { title: t(status.title), seconds: status.remainingSeconds.toFixed(1) }) : t(status.title)">
         <span aria-hidden="true">{{ status.icon ?? (status.kind === 'buff' ? '✦' : '◆') }}</span>
         {{ t(status.title) }}
         <small v-if="status.remainingSeconds !== undefined">{{ status.remainingSeconds.toFixed(1) }}s</small>
@@ -303,7 +314,7 @@ const skillDescription = (skill: (typeof view.value.skills)[number]): string =>
         </div>
         <div v-if="selectedSkill" class="es2-hud__selected" data-es2-skill-detail>
           <strong>{{ t(selectedSkill.title) }} · Lv.{{ selectedSkill.level }}/{{ selectedSkill.maxLevel }}</strong>
-          <span>{{ t(selectedSkill.cooldown > 0 ? '冷卻 ' + selectedSkill.cooldown.toFixed(1) + ' 秒' : '可用') }}</span>
+          <span>{{ selectedSkill.cooldown > 0 ? t('冷卻 {seconds} 秒', { seconds: selectedSkill.cooldown.toFixed(1) }) : t('可用') }}</span>
         </div>
       </div>
     </footer>
@@ -332,7 +343,7 @@ const skillDescription = (skill: (typeof view.value.skills)[number]): string =>
 .es2-hud__relic { position: relative; }
 .es2-hud__relic-stack {
   position: absolute; right: 0; bottom: 0; padding: 0 2px;
-  border-radius: 3px; background: #070b13e8; color: #fff4d1; font: 700 10px/1.25 system-ui;
+  border-radius: 3px; background: #070b13e8; color: #fff4d1; font: 700 10px/1.25 var(--es2-font-numeric), system-ui;
 }
 .es2-world-hud-icon{width:15px;height:15px;object-fit:contain;vertical-align:middle;margin-right:4px}
 .es2-hud__cooldown-icon{position:absolute;right:2px;top:2px;width:15px;height:15px;object-fit:contain;pointer-events:none;z-index:2}

@@ -1,9 +1,9 @@
 import { drawEnergyMissile } from '../energy-art'
-import { applyEnemyPose, applyEnemyRecoil, enemyWeight } from '../enemy-motion'
+import { applyEnemyDeathPose, applyEnemyPose, applyEnemyRecoil, enemyWeight } from '../enemy-motion'
 import { ENEMY_DEFINITIONS, type FactionKind } from '../../content/enemies/definitions'
 import assassinMasterUrl from '../../../assets/es2/production/enemies/masters/shadow-assassin-6-poses-3x2-master-1536x1024.webp?url'
 import frostWraithMasterUrl from '../../../assets/es2/production/enemies/masters/frost-wraith-6poses-3x2-master-1536x1024.png?url'
-import type { FactionRuntime } from '../../content/enemies/runtime'
+import { factionPoseFrame, type FactionRuntime } from '../../content/enemies/runtime'
 import type { GameState } from '../../types'
 import { WORLD_ART } from './production-world'
 import { drawFactionTelegraphs } from '../../content/enemies/telegraphs'
@@ -11,10 +11,10 @@ import type { Ctx2D } from '../ctx'
 import { drawEnemyHealthBar, sampleHealthBar, shouldShowHealthBar, type HealthBarMotion, type HealthBarTarget } from '../health-bars'
 import { type ProjectileSprites, type ProjectileArtId } from '../projectile-art'
 
-export type FactionArtwork = Record<FactionKind, { body: HTMLImageElement; telegraph: HTMLImageElement; highResBody?: HTMLImageElement }>
+export type FactionArtwork = Record<FactionKind, { body: HTMLImageElement; telegraph: HTMLImageElement; highResBody?: HTMLImageElement; death?: HTMLImageElement }>
 
 /** Only existing authentic 512px 3×2 source grids: never upscale undersized strips. */
-const NATIVE_MASTER_URLS: Partial<Record<FactionKind, string>> = {
+export const FACTION_MASTER_URLS: Readonly<Partial<Record<FactionKind, string>>> = {
   'shadow-assassin': assassinMasterUrl,
   'frost-wraith': frostWraithMasterUrl,
 }
@@ -45,7 +45,7 @@ export function loadProductionFactionArt(makeImage: () => HTMLImageElement = () 
     const telegraph = makeImage()
     body.src = WORLD_ART.enemies[kind].body
     telegraph.src = WORLD_ART.enemies[kind].telegraph
-    const authoredMasterUrl = NATIVE_MASTER_URLS[kind]
+    const authoredMasterUrl = FACTION_MASTER_URLS[kind]
     if (authoredMasterUrl) {
       // Existing 512px authored source, decoded once per renderer. No per-actor allocations.
       const highResBody = makeImage()
@@ -54,6 +54,27 @@ export function loadProductionFactionArt(makeImage: () => HTMLImageElement = () 
     } else out[kind] = { body, telegraph }
   }
   return out
+}
+
+// Candidate-only WebPs: never load or emit them in a production build.
+const factionDeathReviewLoaders = import.meta.env.DEV
+  ? import.meta.glob('../../../assets/es3/production/enemies/candidates/faction-death-batch-02/*-death-candidate@3x.webp', {
+    query: '?url', import: 'default',
+  }) as Record<string, () => Promise<string>>
+  : {}
+
+export async function loadFactionDeathReviewArt(
+  art: FactionArtwork, makeImage: () => HTMLImageElement = () => new Image(),
+): Promise<void> {
+  if (!import.meta.env.DEV) return
+  await Promise.all((Object.keys(ENEMY_DEFINITIONS) as FactionKind[]).map(async kind => {
+    const load = factionDeathReviewLoaders['../../../assets/es3/production/enemies/candidates/faction-death-batch-02/' + kind + '-death-candidate@3x.webp']
+    if (!load) return
+    const image = makeImage()
+    image.src = await load()
+    await image.decode()
+    if (image.naturalWidth === 1254 && image.naturalHeight === 1254) art[kind].death = image
+  }))
 }
 
 const ready = (image: HTMLImageElement | undefined, columns = 1): image is HTMLImageElement =>
@@ -67,14 +88,16 @@ const ready = (image: HTMLImageElement | undefined, columns = 1): image is HTMLI
 export function drawLiveFactionArt(
   ctx: Ctx2D, state: GameState, runtime: FactionRuntime, images: Partial<FactionArtwork>,
   ox: number, oy: number,
-  healthBars?: WeakMap<HealthBarTarget, HealthBarMotion>, reducedMotion = false, showFullHealthBars = false,
+  healthBars?: WeakMap<HealthBarTarget, HealthBarMotion>, reducedMotion = false, showFullHealthBars = false, reduceFlashing = false,
 ): number {
   // Original warning geometries, tied to true aim/radius, are painted first.
-  drawFactionTelegraphs(ctx as CanvasRenderingContext2D, runtime, ox, oy, reducedMotion, state.W, state.H)
+  drawFactionTelegraphs(ctx as CanvasRenderingContext2D, runtime, ox, oy, reducedMotion || reduceFlashing, state.W, state.H)
   let drawn = 0
   const width = state.W, height = state.H
-  for (const enemy of runtime.enemies) {
-    if (enemy.hp <= 0) continue
+  for (let i = 0; i < runtime.enemies.length + runtime.fallen.length; i++) {
+    const enemy = i < runtime.enemies.length ? runtime.enemies[i]! : runtime.fallen[i - runtime.enemies.length]!
+    const dying = enemy.hp <= 0
+    if (dying && (reducedMotion || !enemy.deathVisual)) continue
     const x = enemy.x + ox, y = enemy.y + oy
     const size = FACTION_VISUAL_SIZE[enemy.kind]
     const half = size / 2
@@ -86,21 +109,39 @@ export function drawLiveFactionArt(
     const body = pair?.body
     const master = pair?.highResBody
     const masterReady = !!master?.complete && master.naturalWidth === 1536 && master.naturalHeight === 1024
+    const death = pair?.death
+    if (dying && death?.complete && death.naturalWidth === 1254 && death.naturalHeight === 1254) {
+      const total = enemy.deathVisualTotal ?? .28
+      const remaining = enemy.deathVisual ?? 0
+      if (Number.isFinite(total) && total > 0 && Number.isFinite(remaining) && remaining > 0) {
+        const progress = Math.max(0, Math.min(1, 1 - remaining / total))
+        const frame = Math.min(3, Math.floor(progress * 4))
+        ctx.save()
+        ctx.translate(x, y)
+        // Keep the existing faction facing convention for preview only; handedness is part of art review.
+        if (enemy.facingX < 0) ctx.scale(-1, 1)
+        ctx.globalAlpha *= Math.min(1, (1 - progress) * 4) * (reduceFlashing ? .5 : 1)
+        ctx.drawImage(death, frame % 2 * 627, Math.floor(frame / 2) * 627, 627, 627, -size / 2, -size + 5, size, size)
+        ctx.restore()
+        drawn++
+        continue
+      }
+    }
     if (!masterReady && !ready(body, 6)) continue
-    const frame = enemy.state === 'phase' ? 5
-      : enemy.state === 'windup' ? 2
-        : enemy.state === 'attack' ? 3
-          : enemy.state === 'recover' ? ((enemy.releaseFx ?? 0) > 0.16 ? 3 : 4)
-            : (Math.floor(state.worldClock * 6 + enemy.id) & 1)
+    const frame = dying ? 4 : !reducedMotion && enemy.visualHold && enemy.visualFrame !== undefined ? enemy.visualFrame : factionPoseFrame(enemy, reducedMotion ? 0 : state.worldClock)
     const h = size // Preserve square source-cell proportions and the existing feet anchor.
     ctx.save()
     ctx.translate(x, y)
-    const weight = enemyWeight(enemy.kind)
-    const def = ENEMY_DEFINITIONS[enemy.kind]
-    const remaining = enemy.state === 'windup' ? enemy.timer / (def.windup * (enemy.affix === 'swift' ? 0.8 : 1))
-      : enemy.state === 'attack' ? enemy.timer / 0.34 : (enemy.releaseFx ?? 0) / 0.32
-    applyEnemyPose(ctx, enemy.state, remaining, enemy.facingX, enemy.facingY, weight, reducedMotion)
-    applyEnemyRecoil(ctx, enemy.hitTime ?? 0, enemy.hitX ?? 0, enemy.hitY ?? 0, weight, reducedMotion)
+    if (dying) {
+      applyEnemyDeathPose(ctx, enemy.kind, enemy.deathVisual ?? 0, enemy.deathVisualTotal ?? .28, enemy.hitX ?? 0, enemy.hitY ?? 0)
+    } else {
+      const weight = enemyWeight(enemy.kind)
+      const def = ENEMY_DEFINITIONS[enemy.kind]
+      const remaining = enemy.state === 'windup' ? enemy.timer / (def.windup * (enemy.affix === 'swift' ? 0.8 : 1))
+        : enemy.state === 'attack' ? enemy.timer / 0.34 : (enemy.releaseFx ?? 0) / 0.32
+      applyEnemyPose(ctx, enemy.state, remaining, enemy.facingX, enemy.facingY, weight, reducedMotion)
+      applyEnemyRecoil(ctx, enemy.hitTime ?? 0, enemy.hitX ?? 0, enemy.hitY ?? 0, weight, reducedMotion)
+    }
     // These 6-frame strips share one artist-authored facing. This mirroring is
     // separate from the 8-direction hero atlas, which must NEVER be mirrored.
     if (enemy.facingX < 0) ctx.scale(-1, 1)
@@ -113,15 +154,16 @@ export function drawLiveFactionArt(
       const sourceSide = body.naturalHeight
       ctx.drawImage(body, frame * sourceSide, 0, sourceSide, sourceSide, -size / 2, -h + 5, size, h)
     }
-    if (enemy.state === 'windup' && pair && ready(pair.telegraph)) {
+    if (!dying && enemy.state === 'windup' && pair && ready(pair.telegraph)) {
       // Decorative cue only; the true world-sized hitbox is drawn above.
       ctx.drawImage(pair.telegraph, 0, 0, pair.telegraph.naturalWidth, pair.telegraph.naturalHeight, -20, -h - 18, 40, 40)
     }
     ctx.restore()
     // Keep the bar above the windup cue in every pose so it never jumps or mirrors.
+    if (dying) { drawn++; continue }
     const motion = sampleHealthBar(enemy, state.worldClock, healthBars, reducedMotion)
     if (shouldShowHealthBar(motion, showFullHealthBars))
-      drawEnemyHealthBar(ctx, motion, x, y - h - 26, size, !!enemy.affix)
+      drawEnemyHealthBar(ctx, motion, x, y - h - 26, size, !!enemy.affix, reduceFlashing)
     drawn++
   }
   return drawn

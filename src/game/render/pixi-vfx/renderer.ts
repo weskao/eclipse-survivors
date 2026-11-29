@@ -1,13 +1,25 @@
 import { Application, CanvasSource, Container, Graphics, ImageSource, Sprite, Texture } from 'pixi.js'
+import { BOSS_PHASE_SLOTS, bossPhasePose, bossPhaseTint, bossPhaseBudget, phaseVisible, type BossPhasePose } from './boss-phase-choreography'
+import { drawPhaseGlyph } from './boss-phase-canvas'
 import { ATTACK_PRESENTATION } from '../../content/bosses/attack-presentation'
 import { bossMaterialKind, bossVfxImages } from '../../content/bosses/render'
 import type { BossAttackId } from '../../content/bosses/definitions'
 import { MAX_BOSS_IMPACTS, MAX_BOSS_PROJECTILES } from '../../content/bosses/controller'
 import { impactGeometry, visibleImpact, type ImpactGeometry } from './plan'
-import type { VfxFrame } from './bridge'
+import type { HeroVfxFrame, VfxFrame } from './bridge'
+import { heroSpecialImages } from '../es2/hero-special-vfx'
+import {
+  HERO_ART_SLOTS, HERO_MOTE_SLOTS, HERO_TARGET_SLOTS, heroTargetLimit, heroArtPose, heroMoteBudget, heroMotePose, type HeroCast, type HeroPose,
+} from './hero-choreography'
 import { choreography, particlePose, particleFrame, releaseEnvelope, type ParticleKind, type ParticlePose } from './choreography'
 
-export interface PixiBossRenderer { projectiles(frame: VfxFrame): boolean; impacts(frame: VfxFrame): boolean; lastReleaseIds(): readonly BossAttackId[]; dispose(): void }
+export interface PixiBossRenderer {
+  projectiles(frame: VfxFrame): boolean; impacts(frame: VfxFrame): boolean; lastReleaseIds(): readonly BossAttackId[]
+  heroSpecial(frame: HeroVfxFrame): boolean; bossPhase(frame: VfxFrame): boolean; dispose(): void
+}
+type Surface = Pick<VfxFrame, 'ctx' | 'width' | 'height' | 'dpr'>
+// Bound the caster and distant arrow impacts, including their trailing sprites.
+const HERO_CULL = 420
 const TAU = Math.PI * 2, SAFE = Math.PI / 5, MAX_PARTICLES = 64
 const clamp = (x: number) => Math.max(0, Math.min(1, x))
 const palette = { abyss: 0xc393ff, frost: 0xc3f3ff, infernal: 0xffb45a, seraph: 0xffdf91 }
@@ -76,14 +88,34 @@ export async function createPixiBossRenderer(): Promise<PixiBossRenderer> {
   const missiles = Array.from({ length: MAX_BOSS_PROJECTILES }, () => sprite())
   const impactLayer = new Container(), missileLayer = new Container()
   impactLayer.addChild(...impacts.map(x => x.root)); missileLayer.addChild(...missiles)
-  app.stage.addChild(missileLayer, impactLayer)
+  // Hero Q layer shares this WebGL context; it is visible only during its own composite.
+  const heroArt = Array.from({ length: HERO_ART_SLOTS }, () => sprite())
+  const heroMotes = Array.from({ length: HERO_MOTE_SLOTS }, () => sprite())
+  const heroLayer = new Container()
+  heroLayer.addChild(...heroArt, ...heroMotes); heroLayer.visible = false
+  const heroPose: HeroPose = { x: 0, y: 0, rotation: 0, width: 0, height: 0, alpha: 0, tint: 0, texture: 'spark', additive: true }
+  const heroTargetPool = Array.from({ length: HERO_TARGET_SLOTS }, () => ({ x: 0, y: 0 }))
+  const heroTargets = [] as { x: number; y: number }[]
+  const heroCast: HeroCast = { kind: 'hero-shadowblade', elapsed: 0, life: 0, targets: heroTargets, reduced: false }
+  const phaseLayer = new Container()
+  const phaseSprites = Array.from({ length: BOSS_PHASE_SLOTS }, () => sprite())
+  phaseLayer.addChild(...phaseSprites); phaseLayer.visible = false
+  const phasePose: BossPhasePose = { x:0,y:0,width:0,height:0,rotation:0,alpha:0,texture:'seal',additive:false }
+  const phaseTextures = new Map<'seal'|'halo', Texture>()
+  for (const kind of ['seal','halo'] as const) {
+    const c = document.createElement('canvas'); c.width=c.height=256
+    const ctx=c.getContext('2d')!; ctx.translate(128,128);ctx.scale(123,123);ctx.strokeStyle='#fff';ctx.fillStyle='#fff'
+    ctx.shadowColor='#ffffffbb';ctx.shadowBlur=5; drawPhaseGlyph(ctx,kind)
+    phaseTextures.set(kind,new Texture({source:new CanvasSource({resource:c})}))
+  }
+  app.stage.addChild(missileLayer, impactLayer, heroLayer, phaseLayer)
   function texture(image?: HTMLImageElement): Texture | undefined {
     if (!image?.complete || !image.naturalWidth) return undefined
     let t = owned.get(image)
     if (!t) { t = new Texture({ source: new ImageSource({ resource: image }) }); owned.set(image, t) }
     return t
   }
-  function prepare(f: VfxFrame): boolean {
+  function prepare(f: Surface): boolean {
     if (disposed || lost) return false
     if (width !== f.width || height !== f.height || dpr !== f.dpr) {
       width = f.width; height = f.height; dpr = f.dpr
@@ -91,7 +123,7 @@ export async function createPixiBossRenderer(): Promise<PixiBossRenderer> {
     }
     return true
   }
-  function composite(f: VfxFrame): boolean {
+  function composite(f: Surface): boolean {
     if (lost || disposed) return false
     app.render()
     if (lost) return false
@@ -184,12 +216,75 @@ export async function createPixiBossRenderer(): Promise<PixiBossRenderer> {
     missileLayer.visible=false;impactLayer.visible=true
     return composite(f)
   }
-  return { projectiles, impacts: release, lastReleaseIds: () => lastReleaseIds, dispose() {
+  function paintHero(s: Sprite, tex: Texture, cap: number): void {
+    s.texture = tex; s.position.set(heroPose.x, heroPose.y); s.rotation = heroPose.rotation
+    s.width = heroPose.width; s.height = heroPose.height; s.alpha = heroPose.alpha * cap
+    s.tint = heroPose.tint; s.blendMode = heroPose.additive ? 'add' : 'normal'; s.visible = true
+  }
+  function heroSpecial(f: HeroVfxFrame): boolean {
+    const e = f.effect, strength = f.policy?.vfxOpacity ?? 1
+    const cx = e.x + f.ox, cy = e.y + f.oy - 24
+    if (strength <= 0 || !(e.max > 0) || !(e.life > 0)) return false
+    const cull = f.kind === 'hero-ranger' ? 600 : HERO_CULL
+    if (cx < -cull || cy < -cull || cx > f.width + cull || cy > f.height + cull) return true
+    if (!prepare(f)) return false
+    const images = heroSpecialImages()
+    const struck = (e as { targets?: readonly { x: number; y: number }[] }).targets ?? []
+    heroTargets.length = 0
+    for (let i = 0; i < struck.length && i < heroTargetLimit(f.kind); i++) {
+      const p = heroTargetPool[i]!
+      p.x = struck[i]!.x - e.x; p.y = struck[i]!.y - e.y + 24
+      heroTargets.push(p)
+    }
+    heroCast.kind = f.kind; heroCast.elapsed = e.max - e.life; heroCast.life = e.life; heroCast.reduced = f.reduced
+    const cap = strength * (f.policy?.reduceFlashing ? .55 : 1)
+    for (let i = 0; i < HERO_ART_SLOTS; i++) {
+      const s = heroArt[i]!
+      s.visible = false
+      if (!heroArtPose(heroPose, heroCast, i)) continue
+      const tex = heroPose.texture in motes ? motes[heroPose.texture as ParticleKind]
+        : texture(images[heroPose.texture as keyof typeof images])
+      if (!tex) return false // An undecoded authored texture keeps the Canvas fallback as sole owner.
+      paintHero(s, tex, cap)
+    }
+    const budget = heroMoteBudget(f.reduced, f.policy?.quality)
+    for (let i = 0; i < HERO_MOTE_SLOTS; i++) {
+      const s = heroMotes[i]!
+      s.visible = false
+      if (i < budget && heroMotePose(heroPose, heroCast, i)) paintHero(s, motes[heroPose.texture as ParticleKind], cap)
+    }
+    heroLayer.position.set(cx, cy)
+    missileLayer.visible = false; impactLayer.visible = false; heroLayer.visible = true
+    try { return composite(f) } finally { heroLayer.visible = false }
+  }
+  function bossPhase(f: VfxFrame): boolean {
+    const strength = f.policy?.vfxOpacity ?? 1
+    if (!strength || !phaseVisible(f.snapshot,f.ox,f.oy,f.width,f.height)) return true
+    if (!prepare(f)) return false
+    const body=f.snapshot.bodyMotion!, reduced=f.reduced || !!f.policy?.reduceFlashing
+    const budget=bossPhaseBudget(reduced,f.policy?.quality), tint=bossPhaseTint(f.snapshot.id!)
+    let count=0
+    for(let i=0;i<BOSS_PHASE_SLOTS;i++) {
+      const s=phaseSprites[i]!;s.visible=false
+      if(i>=budget || !bossPhasePose(phasePose,f.snapshot,i,reduced)) continue
+      const kind=phasePose.texture
+      s.texture=kind==='seal'||kind==='halo'?phaseTextures.get(kind)!:motes[kind]
+      s.position.set(phasePose.x,phasePose.y);s.rotation=phasePose.rotation
+      s.width=phasePose.width;s.height=phasePose.height;s.alpha=phasePose.alpha*strength*(reduced?.6:1)
+      s.tint=tint;s.blendMode=phasePose.additive?'add':'normal';s.visible=true;count++
+    }
+    if(!count)return true
+    phaseLayer.position.set(body.x+f.ox,body.y+f.oy)
+    missileLayer.visible=false;impactLayer.visible=false;heroLayer.visible=false;phaseLayer.visible=true
+    try {return composite(f)} finally {phaseLayer.visible=false}
+  }
+  return { bossPhase, projectiles, impacts: release, lastReleaseIds: () => lastReleaseIds, heroSpecial, dispose() {
     if (disposed) return
     disposed = true
     canvas.removeEventListener('webglcontextlost', onLost)
     app.destroy(false, { children: true })
     for (const t of owned.values()) t.destroy(true)
     owned.clear(); for(const mote of Object.values(motes)) mote.destroy(true)
+    for(const tex of phaseTextures.values()) tex.destroy(true);phaseTextures.clear()
   } }
 }

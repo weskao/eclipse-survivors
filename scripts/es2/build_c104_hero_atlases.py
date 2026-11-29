@@ -32,7 +32,7 @@ GRID = [k * 181 for k in range(9)]
 
 HEROES: dict[str, dict] = {
     "crimson-paladin": {
-        "source": "hero-crimson-paladin-run-attack-sheet.png",
+        "source": "hero-crimson-paladin-run-attack-sheet.webp",
         "layout": "columns-are-directions",
         "columnCuts": GRID,
         "rowCuts": [0, 82, 159, 238, 315, 393, 470, 543, 614, 678, 744, 816, 888, 959, 1022, 1086],
@@ -40,7 +40,7 @@ HEROES: dict[str, dict] = {
         "sections": [("run", 7), ("attack", 8)],
     },
     "spirit-summoner": {
-        "source": "hero-spirit-summoner-run-cast-sheet.png",
+        "source": "hero-spirit-summoner-run-cast-sheet.webp",
         "layout": "columns-are-directions",
         "columnCuts": GRID,
         "rowCuts": [0, 94, 181, 272, 361, 450, 542, 616, 688, 759, 832, 904, 988, 1086],
@@ -48,7 +48,7 @@ HEROES: dict[str, dict] = {
         "sections": [("run", 6), ("cast", 7)],
     },
     "shadowblade": {
-        "source": "hero-shadowblade-run-attack-sheet.png",
+        "source": "hero-shadowblade-run-attack-sheet.webp",
         "layout": "rows-are-facings",
         "columnCuts": [0, 216, 398, 576, 763, 951, 1126, 1300, 1448],
         "rowCuts": [0, 82, 154, 228, 303, 374, 457, 540, 616, 690, 768, 838, 909, 994, 1086],

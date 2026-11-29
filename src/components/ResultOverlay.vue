@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { t } from '../i18n'
+import Es2ModeSigil from './es2/modes/Es2ModeSigil.vue'
 import { computed } from 'vue'
 import { ACHIEVEMENTS } from '../meta/achievements'
 import { MODES } from '../meta/modes'
 import { MONSTER_ENTRIES } from '../meta/compendium'
+import type { MonsterKills } from '../game/monster-catalog'
 import type { RunRewards, RunStats } from '../meta/types'
 
 const props = defineProps<{
@@ -11,6 +13,7 @@ const props = defineProps<{
   runResult?: RunStats | null; rewards?: RunRewards | null
 }>()
 const emit = defineEmits<{ again: []; home: [] }>()
+const monsterKills = computed<MonsterKills>(() => props.runResult?.monsterKills ?? props.runResult?.enemies ?? {})
 const duration = computed(() => {
   const seconds = Math.floor(props.runResult?.seconds ?? 0)
   return String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0')
@@ -23,7 +26,7 @@ const duration = computed(() => {
       <span class="result-kicker">{{ t("✦ ECLIPSE SURVIVORS · EXPEDITION REPORT ✦") }}</span>
       <div class="result-emblem" aria-hidden="true">{{ runResult?.victory ? '♛' : '⚔' }}</div>
       <h2 id="ending">{{ t(ending) }}</h2>
-      <p class="result-mode">{{ t(runResult ? MODES[runResult.mode].label : '遠征結算') }}</p>
+      <p class="result-mode"><Es2ModeSigil v-if="runResult" :mode="runResult.mode" class="result-mode-sigil" /><span>{{ t(runResult ? MODES[runResult.mode].label : '遠征結算').split(' · ')[0] }}</span></p>
       <p id="summary">{{ t(summary) }}</p>
       <div v-if="runResult" class="result-stats">
         <div><small>{{ t("存活時間") }}</small><strong>{{ duration }}</strong></div>
@@ -35,8 +38,8 @@ const duration = computed(() => {
       </div>
       <div v-if="runResult" class="result-breakdown">
         <strong>{{ t("征討紀錄") }}</strong>
-        <span v-for="entry in MONSTER_ENTRIES.filter(m => runResult?.enemies[m.id])" :key="entry.id">{{ t(entry.label) }} ×{{ runResult.enemies[entry.id] }}</span>
-        <span v-if="!Object.values(runResult.enemies).some(Boolean)">{{ t("尚無魔物擊殺") }}</span>
+        <span v-for="entry in MONSTER_ENTRIES.filter(m => monsterKills[m.id])" :key="entry.id">{{ t(entry.label) }} ×{{ monsterKills[entry.id] }}</span>
+        <span v-if="!Object.values(monsterKills).some(Boolean)">{{ t("尚無魔物擊殺") }}</span>
       </div>
       <div v-if="runResult?.abilities.length" class="result-abilities"><strong>{{ t("覺醒能力") }}</strong><span>{{ runResult.abilities.length }} {{ t("種") }}</span></div>
       <div v-if="rewards" class="result-rewards">

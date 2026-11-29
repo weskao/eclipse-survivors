@@ -13,6 +13,9 @@ describe('accessibility preferences', () => {
     expect(loadAccessibilityPreferences({ getItem: () => '{}', setItem: vi.fn() }).showFullEnemyHealthBars).toBe(false)
     expect(loadAccessibilityPreferences({ getItem: () => '{"showFullEnemyHealthBars":"true"}', setItem: vi.fn() }).showFullEnemyHealthBars).toBe(false)
     expect(DEFAULT_ACCESSIBILITY_PREFERENCES.joystickSide).toBe('left')
+    expect(DEFAULT_ACCESSIBILITY_PREFERENCES.skipRewardReveal).toBe(false)
+    expect(loadAccessibilityPreferences({ getItem: () => '{"skipRewardReveal":true}', setItem: vi.fn() }).skipRewardReveal).toBe(true)
+    expect(loadAccessibilityPreferences({ getItem: () => '{"skipRewardReveal":"yes"}', setItem: vi.fn() }).skipRewardReveal).toBe(false)
     const broken = { getItem: () => '{broken', setItem: vi.fn() }
     expect(loadAccessibilityPreferences(broken)).toEqual(DEFAULT_ACCESSIBILITY_PREFERENCES)
     expect(loadAccessibilityPreferences({ getItem: () => { throw Error('private mode') }, setItem: vi.fn() })).toEqual(DEFAULT_ACCESSIBILITY_PREFERENCES)
@@ -87,4 +90,13 @@ describe('visual presentation only', () => {
     dispose()
     expect(el.dataset.es2ReduceMotion).toBeUndefined()
   })
+})
+
+it('keeps haptics opt-in, respecting reduced motion and coarse-pointer capability', () => {
+  const defaults = DEFAULT_ACCESSIBILITY_PREFERENCES
+  expect(resolvePresentationPolicy(defaults, { coarsePointer: true }).haptics).toBe(false)
+  const enabled = updateAccessibilityPreferences(defaults, { haptics: true })
+  expect(resolvePresentationPolicy(enabled, { coarsePointer: true }).haptics).toBe(true)
+  expect(resolvePresentationPolicy(enabled, { coarsePointer: true, prefersReducedMotion: true }).haptics).toBe(false)
+  expect(resolvePresentationPolicy(enabled, { coarsePointer: false }).haptics).toBe(false)
 })

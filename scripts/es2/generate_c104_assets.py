@@ -2,8 +2,9 @@
 
 Never guess grids. Every cropped pose/prop/UI icon has one explicit, disjoint
 source ownership rectangle. Neighbouring art is never read outside the rectangle.
-Inputs: the ten immutable c104b4be source sheets, renamed by content under
-src/assets/es2/source/c104/ (see SOURCE_FILES; numeric ids keep c104 order).
+Inputs: the ten c104b4be source sheets as WebP masters (pixel-identical WebP of the original
+PNGs), renamed by content under src/assets/es2/source/c104/ (see SOURCE_FILES; numeric ids keep
+c104 order).
 """
 from __future__ import annotations
 
@@ -16,16 +17,30 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE_DIR = ROOT / "src/assets/es2/source/c104"
 # c104 upload order (imgs1..imgs10) -> content-named file.
 SOURCE_FILES: dict[int, str] = {
-    1: "biomes-abyssal-necropolis-celestial-rift-sheet.png",
-    2: "hero-shadowblade-run-attack-sheet.png",
-    3: "hero-spirit-summoner-run-cast-sheet.png",
-    4: "hero-crimson-paladin-run-attack-sheet.png",
-    5: "enemies-phantom-imp-wraith-berserker-sentinel-sheet.png",
-    6: "enemies-assassin-necromancer-archer-plague-guardian-sheet.png",
-    7: "bosses-abyss-monarch-frost-sovereign-sheet.png",
-    8: "bosses-infernal-titan-eclipse-seraph-sheet.png",
-    9: "biomes-blood-moon-cathedral-cursed-forest-sheet.png",
-    10: "ui-treasure-rarity-hud-ornaments-sheet.png",
+    1: "biomes-abyssal-necropolis-celestial-rift-sheet.webp",
+    2: "hero-shadowblade-run-attack-sheet.webp",
+    3: "hero-spirit-summoner-run-cast-sheet.webp",
+    4: "hero-crimson-paladin-run-attack-sheet.webp",
+    5: "enemies-phantom-imp-wraith-berserker-sentinel-sheet.webp",
+    6: "enemies-assassin-necromancer-archer-plague-guardian-sheet.webp",
+    7: "bosses-abyss-monarch-frost-sovereign-sheet.webp",
+    8: "bosses-infernal-titan-eclipse-seraph-sheet.webp",
+    9: "biomes-blood-moon-cathedral-cursed-forest-sheet.webp",
+    10: "ui-treasure-rarity-hud-ornaments-sheet.webp",
+}
+# Byte hashes of the original c104b4be PNGs, retired 2026-11-26 after decoded-RGBA equality
+# with the WebP masters was verified; kept so provenance still traces to the original bytes.
+RETIRED_PNG_SHA256 = {
+    'biomes-abyssal-necropolis-celestial-rift-sheet.png': 'dea9ae2e7751edde9d28e4c27e0ce62f4172b010260b93a805851ca333ef52e9',
+    'hero-shadowblade-run-attack-sheet.png': 'f7c9f4af6d25848308fd466af4d68ab4ea9d60edbc53c85b627a3f0f1847adc4',
+    'hero-spirit-summoner-run-cast-sheet.png': '2e4062618b618f3d9954c7ef14729aa1b4c1d80f6cb01d846d8d53a63946fd21',
+    'hero-crimson-paladin-run-attack-sheet.png': '17611f4ca54d22ad8311f796e38a7124464a0ea0f41a10ec05385fc680b603e3',
+    'enemies-phantom-imp-wraith-berserker-sentinel-sheet.png': 'ea9d8625219f508f7f8fa4fabed6bc1b5db865dcb365756aa29dcd2ce9b4b7bd',
+    'enemies-assassin-necromancer-archer-plague-guardian-sheet.png': '78cd0217b67fd44b697d07d3182753e14463971bf3b1107d859dbcae90eb16a7',
+    'bosses-abyss-monarch-frost-sovereign-sheet.png': '06cb1394553ac79d915039763d9e74a928193e48b94f4cf77b6b8e76aa6a4148',
+    'bosses-infernal-titan-eclipse-seraph-sheet.png': '771590f160d29fb6bc2e188b8546aa16d8360d97e647b02bb7f3b3c36d7f9864',
+    'biomes-blood-moon-cathedral-cursed-forest-sheet.png': '2141e2c54b123c8f1a1f401f61f7c165b4e0e0608f84dbeb3a38744730ca7f94',
+    'ui-treasure-rarity-hud-ornaments-sheet.png': '545869b4338c8b9add2e3ada9a97087567787d0893f3968161716bd781220972',
 }
 ASSET_BOXES: dict[int, dict[str, tuple[int,int,int,int]]] = {i:{} for i in range(1,11)}
 
@@ -333,6 +348,7 @@ def generate_assets(source_dir:Path,output:Path)->list[dict]:
     prov.parent.mkdir(parents=True,exist_ok=True)
     prov.write_text(json.dumps({'schemaVersion':1,'sourceCommit':'c104b4be43fbfe9dad2dd8a1b270b9e47d63e1c0',
       'sourceAssets':{SOURCE_FILES[i]:hashlib.sha256((source_dir/SOURCE_FILES[i]).read_bytes()).hexdigest() for i in range(1,11)},
+      'retiredPngSha256':RETIRED_PNG_SHA256,
       'visualStatus':'review-required', 'derived':produced},ensure_ascii=False,indent=2)+'\n')
     return produced
 

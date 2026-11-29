@@ -16,8 +16,8 @@
  "heroes": {
   "crimson-paladin": {
    "file": "crimson-paladin-c104-atlas@3x.webp",
-   "source": "src/assets/es2/source/c104/hero-crimson-paladin-run-attack-sheet.png",
-   "sourceSha256": "17611f4ca54d22ad8311f796e38a7124464a0ea0f41a10ec05385fc680b603e3",
+   "source": "src/assets/es2/source/c104/hero-crimson-paladin-run-attack-sheet.webp",
+   "sourceSha256": "8cd72a7c2f783e9635f4b794f61e2bcc7ecaccc10df3e8c0c7fe5e67b991926c",
    "sourceSize": [
     1448,
     1086
@@ -52,8 +52,8 @@
   },
   "spirit-summoner": {
    "file": "spirit-summoner-c104-atlas@3x.webp",
-   "source": "src/assets/es2/source/c104/hero-spirit-summoner-run-cast-sheet.png",
-   "sourceSha256": "2e4062618b618f3d9954c7ef14729aa1b4c1d80f6cb01d846d8d53a63946fd21",
+   "source": "src/assets/es2/source/c104/hero-spirit-summoner-run-cast-sheet.webp",
+   "sourceSha256": "a5ac4150923a9fd95be35823706333583693737458fd70a140da1e088ec2a888",
    "sourceSize": [
     1448,
     1086
@@ -88,8 +88,8 @@
   },
   "shadowblade": {
    "file": "shadowblade-c104-atlas@3x.webp",
-   "source": "src/assets/es2/source/c104/hero-shadowblade-run-attack-sheet.png",
-   "sourceSha256": "f7c9f4af6d25848308fd466af4d68ab4ea9d60edbc53c85b627a3f0f1847adc4",
+   "source": "src/assets/es2/source/c104/hero-shadowblade-run-attack-sheet.webp",
+   "sourceSha256": "4ad7488844a863b7f3d6e8c19e965733a2b5f116edbf1dd60fcbf45bbe955d9e",
    "sourceSize": [
     1448,
     1086

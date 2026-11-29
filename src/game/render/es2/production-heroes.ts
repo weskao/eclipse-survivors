@@ -3,8 +3,9 @@ import type { HeroAnimation } from '../animation'
 import type { Ctx2D } from '../ctx'
 import type { HeroSheets } from '../hero-sheets'
 import { drawPortraitMotion } from './portrait-motion'
+import { drawGaitBody, sampleGait } from '../gait'
 import { CHARACTER_FOOT_BOTTOMS } from './character-foot-anchors'
-import { HERO_CANDIDATE_ATLASES, HERO_DIAGONAL_RUN_ATLASES, HERO_NORTHERN_RUN_ATLASES } from './hero-candidate-atlas'
+import { HERO_CANDIDATE_ATLASES, HERO_DIAGONAL_RUN_ATLASES, HERO_NORTHERN_RUN_ATLASES, HERO_WEST_RUN_ATLASES } from './hero-candidate-atlas'
 import summonerSouthManifest from '../../../assets/es2/production/heroes/spirit-summoner/candidates/south-2026-11-24-mist-repair/manifest.json'
 import shadowSouthManifest from '../../../assets/es2/production/heroes/shadowblade/candidates/south-2026-11-24-batch-2/manifest.json'
 import paladinSouthManifest from '../../../assets/es2/production/heroes/crimson-paladin/candidates/south-2026-11-24-batch-2/manifest.json'
@@ -64,6 +65,8 @@ export const PRODUCTION_HERO_SOUTH_RUN_SOURCES: Readonly<Record<SpecializationId
 })
 
 type AtlasWithAction = HTMLImageElement & { actionStrip?: HTMLImageElement }
+/** Facings with an authored 4-frame candidate run clip (S uses qaSouthRunUrl). */
+type RunFacing = 1 | 3 | 4 | 5 | 6 | 7
 type HeroWithMotion = AtlasWithAction & {
   heroId?: SpecializationId
   motionAtlas?: HTMLImageElement
@@ -73,8 +76,8 @@ type HeroWithMotion = AtlasWithAction & {
   poseAtlases?: Partial<Record<PoseSheet, HTMLImageElement>>
   qaSouthRunUrl?: string
   qaSouthRunAtlas?: HTMLImageElement
-  qaDiagonalSources?: Partial<Record<1 | 3 | 5 | 6 | 7, { url: string; footBottoms: readonly number[] }>>
-  qaDiagonalAtlases?: Partial<Record<1 | 3 | 5 | 6 | 7, HTMLImageElement>>
+  qaDiagonalSources?: Partial<Record<RunFacing, { url: string; footBottoms: readonly number[] }>>
+  qaDiagonalAtlases?: Partial<Record<RunFacing, HTMLImageElement>>
   qaEastSources?: Partial<Record<'run' | 'attack' | 'special', string>>
   qaEastAtlases?: Partial<Record<'run' | 'attack' | 'special', HTMLImageElement>>
 }
@@ -100,6 +103,9 @@ export function loadProductionHeroes(
   enableSouthRunQA = import.meta.env.DEV && typeof window !== 'undefined' &&
     (new URLSearchParams(window.location.search).get('es2HeroSouthQA') === '1' ||
       new URLSearchParams(window.location.search).get('es2HeroArtQA') === '1'),
+  // DEV play shows the authored directional run clips (QA_PENDING) instead of the gait
+  // fallback; release builds compile the URLs to '' and keep the gait.
+  enableRunCandidates = import.meta.env.DEV,
 ): ProductionHeroArtwork {
   const result = {} as ProductionHeroArtwork
   for (const id of Object.keys(PRODUCTION_HERO_SOURCES) as SpecializationId[]) {
@@ -109,13 +115,16 @@ export function loadProductionHeroes(
     image.poseAtlasSources = PRODUCTION_HERO_POSE_SOURCES[id]
     image.poseAtlases = {}
     image.motionAtlasFactory = makeImage
-    if (import.meta.env.DEV && enableSouthRunQA) {
+    if (import.meta.env.DEV && (enableSouthRunQA || enableRunCandidates)) {
       image.qaSouthRunUrl = PRODUCTION_HERO_SOUTH_RUN_SOURCES[id]
       image.qaDiagonalSources = {}
-      const facingIndex = { SE: 1, SW: 3, NW: 5, N: 6, NE: 7 } as const
-      for (const clip of [...HERO_DIAGONAL_RUN_ATLASES, ...HERO_NORTHERN_RUN_ATLASES])
+      const facingIndex = { SE: 1, SW: 3, W: 4, NW: 5, N: 6, NE: 7 } as const
+      for (const clip of [...HERO_DIAGONAL_RUN_ATLASES, ...HERO_NORTHERN_RUN_ATLASES, ...HERO_WEST_RUN_ATLASES])
         if (clip.hero === id) image.qaDiagonalSources[facingIndex[clip.direction]] = clip
       image.qaDiagonalAtlases = {}
+    }
+    // East run/attack/special candidates replace authored 8-frame art: explicit QA only.
+    if (import.meta.env.DEV && enableSouthRunQA) {
       const east: Partial<Record<'run' | 'attack' | 'special', string>> = {}
       for (const clip of HERO_CANDIDATE_ATLASES)
         if (clip.hero === id && clip.direction === 'E') east[clip.pose] = clip.url
@@ -138,7 +147,7 @@ export function productionHeroActionFrame(anim: HeroAnimation): number {
 }
 
 /** Four-frame QA footage for a selected southern facing; defaults to South for existing callers. */
-export function productionHeroSouthRunRect(anim: HeroAnimation, facing: 1 | 2 | 3 | 5 | 6 | 7 = 2): { x: number; y: number; size: 768 } | null {
+export function productionHeroSouthRunRect(anim: HeroAnimation, facing: RunFacing | 2 = 2): { x: number; y: number; size: 768 } | null {
   const direction = Number.isFinite(anim.direction) ? ((Math.round(anim.direction) % 8) + 8) % 8 : 0
   if (anim.reducedMotion || direction !== facing || (anim.pose !== 'run' && anim.pose !== 'dash') ||
     !Number.isFinite(anim.frame) || !Number.isFinite(anim.count)) return null
@@ -329,7 +338,9 @@ const SOUTH_QA_FOOT_BOTTOMS: Partial<Record<SpecializationId, readonly number[]>
 }
 
 type PoseRect = ReturnType<typeof productionHeroPoseRect>
-type SmoothFrame = { type: 'atlas'; atlas: HTMLImageElement; rect: PoseRect; anchor: number }
+/** Approximate feet-to-crown share of a painted 448px cell (held guard art). */
+const HELD_FIGURE = 0.88
+type SmoothFrame = { type: 'atlas'; atlas: HTMLImageElement; rect: PoseRect; anchor: number; anim?: HeroAnimation }
   | { type: 'candidate'; atlas: HTMLImageElement; rect: { x: number; y: number; size: 704 | 768 }; anchor?: number; mirror?: boolean }
   | { type: 'portrait'; atlas: HTMLImageElement; anim: HeroAnimation }
 
@@ -356,7 +367,7 @@ export function productionHeroFrameAnchor(image: HTMLImageElement, rect: PoseRec
 
 function drawHeroPoseAtlas(
   ctx: Ctx2D, atlas: HTMLImageElement, rect: PoseRect,
-  width: number, height: number, footBottom = 448,
+  width: number, height: number, footBottom = 448, anim?: HeroAnimation,
 ): void {
   const paintedWidth = Math.min(width * 1.16, 147)
   const paintedHeight = Math.min(height * 1.05, 147)
@@ -372,15 +383,20 @@ function drawHeroPoseAtlas(
   const content = 448 - 2 * gutter
   const scaleX = paintedWidth / 448
   const scaleY = paintedHeight / 448
-  ctx.drawImage(atlas, rect.x + gutter, rect.y + gutter, content, content,
-    -paintedWidth / 2 + gutter * scaleX,
-    4 - footBottom * scaleY + gutter * scaleY,
-    content * scaleX, content * scaleY)
+  const left = -paintedWidth / 2 + gutter * scaleX
+  const top = 4 - footBottom * scaleY + gutter * scaleY
+  // A held directional guard cell has no authored stride: the shared human
+  // gait articulates its legs under one rigid torso (built-in weapon intact).
+  const gait = anim && rect.sheet === 'direction' ? sampleGait(anim, false) : null
+  if (gait) drawGaitBody(ctx, atlas, rect.x + gutter, rect.y + gutter, content, content,
+    left, top, content * scaleX, content * scaleY, 4, paintedHeight * HELD_FIGURE, gait)
+  else ctx.drawImage(atlas, rect.x + gutter, rect.y + gutter, content, content,
+    left, top, content * scaleX, content * scaleY)
   ctx.restore()
 }
 
 function drawSmoothFrame(ctx: Ctx2D, frame: SmoothFrame, width: number, height: number): void {
-  if (frame.type === 'atlas') drawHeroPoseAtlas(ctx, frame.atlas, frame.rect, width, height, frame.anchor)
+  if (frame.type === 'atlas') drawHeroPoseAtlas(ctx, frame.atlas, frame.rect, width, height, frame.anchor, frame.anim)
   else if (frame.type === 'candidate') {
     // Original 627px source frame is padded (never resampled) to 704px or 768px.
     // Maintain a 147px visible silhouette; this is dev QA, not signed-off art.
@@ -498,7 +514,7 @@ export function drawProductionHeroFrame(
         return true
       }
     }
-    const diagonal = facing === 1 || facing === 3 || facing === 5 || facing === 6 || facing === 7 ? facing : undefined
+    const diagonal = facing !== 0 && facing !== 2 ? facing as RunFacing : undefined
     const clip = diagonal === undefined ? undefined : hero.qaDiagonalSources?.[diagonal]
     const qaRect = clip && diagonal !== undefined ? productionHeroSouthRunRect(anim, diagonal)
       : hero.qaSouthRunUrl ? productionHeroSouthRunRect(anim) : null
@@ -524,7 +540,7 @@ export function drawProductionHeroFrame(
       const sheet = loadHeroPoseOnDemand(hero, rect.sheet)
       if (sheet) {
         drawSmoothedHero(ctx, image, { type: 'atlas', atlas: sheet, rect,
-          anchor: productionHeroFrameAnchor(image, rect) }, anim, width, height, frameTimeSeconds)
+          anchor: productionHeroFrameAnchor(image, rect), anim }, anim, width, height, frameTimeSeconds)
         return true
       }
       // If an action sheet is still decoding, hold the same character's
@@ -539,7 +555,7 @@ export function drawProductionHeroFrame(
             y: Math.floor(cell / 4) * 448,
             width: 448, height: 448, mirror: false }
           drawSmoothedHero(ctx, image, { type: 'atlas', atlas: ready, rect: held,
-            anchor: productionHeroFrameAnchor(image, held) }, anim, width, height, frameTimeSeconds)
+            anchor: productionHeroFrameAnchor(image, held), anim }, anim, width, height, frameTimeSeconds)
           return true
         }
       }

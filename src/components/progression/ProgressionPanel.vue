@@ -15,6 +15,9 @@ const emit = defineEmits<{
 }>()
 const confirmReset = ref(false)
 const catalogue = computed(() => encyclopedia(props.profile))
+const achievements = computed(() => ACHIEVEMENTS.map(entry => ({
+  ...entry, unlocked: props.profile.achievements.includes(entry.id),
+})))
 const upgradeDetails = [
   { id: 'power' as const, icon: '⚔', title: '破曉之刃', effect: '永久攻擊傷害 +4% / 階' },
   { id: 'vitality' as const, icon: '✚', title: '不滅之心', effect: '永久最大生命 +12 / 階' },
@@ -38,7 +41,7 @@ const cost = (id: PermanentUpgrade): number => 25 * (props.profile.upgrades[id] 
         <div><b>{{ profile.runs }}</b><small>{{ t("總遠征") }}</small></div>
         <div><b>{{ profile.wins }}</b><small>{{ t("勝利") }}</small></div>
         <div><b>{{ profile.embers }}</b><small>{{ t("✦ 暮光餘燼") }}</small></div>
-        <div><b>{{ profile.achievements.length }} / {{ ACHIEVEMENTS.length }}</b><small>{{ t("成就") }}</small></div>
+        <div><b>{{ achievements.filter(entry => entry.unlocked).length }} / {{ achievements.length }}</b><small>{{ t("成就") }}</small></div>
       </div>
 
       <h3>{{ t("永久強化") }} <span>{{ t("於下一次遠征生效") }}</span></h3>
@@ -47,7 +50,7 @@ const cost = (id: PermanentUpgrade): number => 25 * (props.profile.upgrades[id] 
           <span aria-hidden="true">{{ item.icon }}</span>
           <div><strong>{{ t(item.title) }} · {{ profile.upgrades[item.id] }}/3</strong><small>{{ t(item.effect) }}</small></div>
           <button type="button" :disabled="profile.upgrades[item.id] >= 3 || profile.embers < cost(item.id)"
-            @click="emit('purchase', item.id)">{{ t(profile.upgrades[item.id] >= 3 ? '已滿階' : cost(item.id) + ' ✦') }}</button>
+            @click="emit('purchase', item.id)">{{ profile.upgrades[item.id] >= 3 ? t('已滿階') : cost(item.id) + ' ✦' }}</button>
         </div>
       </div>
 
@@ -56,7 +59,7 @@ const cost = (id: PermanentUpgrade): number => 25 * (props.profile.upgrades[id] 
         <button v-for="skin in cosmeticDetails.filter(s => s.hero === hero)" :key="skin.id" type="button"
           :disabled="!profile.unlockedCosmetics.includes(skin.id)" :aria-pressed="profile.equippedCosmetics[hero] === skin.id"
           @click="emit('cosmetic', hero, skin.id)">
-          <strong>{{ t(skin.title) }}</strong><small>{{ t(profile.equippedCosmetics[hero] === skin.id ? '使用中' : profile.unlockedCosmetics.includes(skin.id) ? '點擊套用' : '🔒 ' + skin.desc) }}</small>
+          <strong>{{ t(skin.title) }}</strong><small>{{ profile.equippedCosmetics[hero] === skin.id ? t('使用中') : profile.unlockedCosmetics.includes(skin.id) ? t('點擊套用') : t('🔒 {desc}', { desc: t(skin.desc) }) }}</small>
         </button>
       </div>
 
@@ -70,8 +73,8 @@ const cost = (id: PermanentUpgrade): number => 25 * (props.profile.upgrades[id] 
 
       <h3>{{ t("冒險成就") }}</h3>
       <div class="achievement-grid">
-        <div v-for="achievement in ACHIEVEMENTS" :key="achievement.id" class="achievement"
-          :class="{ locked: !profile.achievements.includes(achievement.id) }">
+        <div v-for="achievement in achievements" :key="achievement.id" class="achievement"
+          :class="{ locked: !achievement.unlocked }">
           <span aria-hidden="true">{{ achievement.icon }}</span>
           <strong>{{ t(achievement.title) }}</strong><small>{{ t(achievement.hint) }}</small>
         </div>
@@ -81,7 +84,7 @@ const cost = (id: PermanentUpgrade): number => 25 * (props.profile.upgrades[id] 
       <div class="codex-grid">
         <div v-for="monster in catalogue.monsters" :key="monster.id" class="codex-entry" :class="{ locked: !monster.count }">
           <span>{{ monster.icon }}</span><strong>{{ monster.count ? t(monster.label) : '???' }}</strong>
-          <small>{{ t(monster.count ? monster.description + ' · ' + monster.count + ' 擊倒' : '尚未發現') }}</small>
+          <small>{{ monster.count ? t('{description} · {count} 擊倒', { description: t(monster.description), count: monster.count }) : t('尚未發現') }}</small>
         </div>
       </div>
       <h3>{{ t("能力圖鑑") }}</h3>

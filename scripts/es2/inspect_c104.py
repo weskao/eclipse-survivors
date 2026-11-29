@@ -1,4 +1,4 @@
-"""Read all ten source PNGs without editing or assuming sprite-grid geometry."""
+"""Read all ten source WebP masters without editing or assuming sprite-grid geometry."""
 from PIL import Image, ImageOps, ImageDraw, ImageFont
 from pathlib import Path
 import hashlib, json, math

@@ -16,6 +16,9 @@ export interface BgmElement {
 export type SettingsStorage = Pick<Storage, 'getItem' | 'setItem'>
 export type CombatIntensity = 'calm' | 'combat' | 'boss'
 
+/** Skill/relic selection freezes gameplay, not the expedition soundtrack. */
+export const isBattleMusicMode = (mode: GameMode): boolean => mode === 'play' || mode === 'level'
+
 /**
  * Port of the original audio globals and functions (`ac`, `master`, `musicBus`, `wakeAudio`,
  * `audioTone`, `playSfx`, `menuScore`, `music`, `toggleMusic`, `toggleSfx`, bgm handling in `screen`).
@@ -49,7 +52,7 @@ export interface AudioSystem {
   prepareBossAttackAudio?(id: BossId | null): void
   playBossAttack?(id: BossAttackId, stage: BossAttackStage): void
   cancelBossAttackAudio?(): void
-  playSfx(cue: SfxCue): void
+  playSfx(cue: SfxCue, milestone?: number): void
   /** Original `music()`, called once per animation frame with the current mode. */
   tick(mode: GameMode): void
   /** bgm side of original `screen(name)`: pause/rewind/volume/play and menu motif reset. */

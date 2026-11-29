@@ -17,11 +17,11 @@ import { t, applyDocumentLocale } from './i18n'
 import HeroSpecialAction from './components/es2/hero-roster/HeroSpecialAction.vue'
 import ModeProgress from './components/es2/modes/ModeProgress.vue'
 import WorldEventPanel from './components/es2/world-event-ui/WorldEventPanel.vue'
-import { isSpecializationId } from './game/content/heroes'
 import type { CombatHudActions, CombatHudFeed } from './components/es2/hud/model'
 import Es2MenuSystem from './components/es2/menu/Es2MenuSystem.vue'
 import Es2CloudAccount from './components/es2/menu/Es2CloudAccount.vue'
-import { useCloudWallet } from './cloud/use-cloud-wallet'
+import { useCloudWallet, type AccountNotice } from './cloud/use-cloud-wallet'
+import Es2AccountToast from './components/es2/menu/Es2AccountToast.vue'
 import MobileControls from './components/es2/accessibility/MobileControls.vue'
 import {
   createAccessibilityPreferencesController,
@@ -36,7 +36,21 @@ import './ui-fidelity.css'
 const props = defineProps<{ engine?: Engine }>()
 const engine = props.engine ?? createEngine()
 const ui = engine.ui
-const cloud = useCloudWallet(engine)
+const accountNotice = ref<AccountNotice | null>(null)
+let accountNoticeTimer: ReturnType<typeof setTimeout> | undefined
+function showAccountNotice(notice: AccountNotice) {
+  clearTimeout(accountNoticeTimer)
+  if (ui.mode !== 'menu' && ui.mode !== 'result') return
+  accountNotice.value = notice
+  accountNoticeTimer = setTimeout(() => { accountNotice.value = null }, 4500)
+}
+const cloud = useCloudWallet(engine, showAccountNotice)
+watch(() => ui.mode, mode => {
+  if (mode !== 'menu' && mode !== 'result') {
+    clearTimeout(accountNoticeTimer)
+    accountNotice.value = null
+  }
+})
 const version = __APP_VERSION__
 const ContentShowcase = import.meta.env.DEV ? defineAsyncComponent(() => import('./components/ContentShowcase.vue')) : null
 const devShowcase = import.meta.env.DEV && typeof location !== 'undefined' &&
@@ -123,7 +137,7 @@ const combatFeed = computed<CombatHudFeed>(() => {
       color: warning.bossId ? BOSS_DEFINITIONS[warning.bossId].color : '#f3b873',
     } : undefined,
     relics: relicCollection.value,
-    notices: ui.toastVisible && ui.toastText
+    notices: ui.toastVisible && ui.toastText && !ui.bossPhaseReveal
       ? [{ id: ui.toastText, kind: 'message', text: ui.toastText }]
       : [],
   }
@@ -133,11 +147,11 @@ let unmount: (() => void) | undefined
 let removeTouchGuard: () => void = () => {}
 let removeCursorAccent: () => void = () => {}
 let clearPresentation: () => void = () => {}
+const motionQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : undefined
 function syncPresentation(): void {
   clearPresentation()
   const policy = resolvePresentationPolicy(accessibilityPreferences.value, {
-    prefersReducedMotion: typeof matchMedia === 'function' &&
-      matchMedia('(prefers-reduced-motion: reduce)').matches,
+    prefersReducedMotion: !!motionQuery?.matches,
     hardwareConcurrency: typeof navigator !== 'undefined' ? navigator.hardwareConcurrency : undefined,
     coarsePointer: ui.coarsePointer,
   })
@@ -149,19 +163,22 @@ onMounted(() => {
   removeTouchGuard = installGameTouchGuard(document)
   removeCursorAccent = installCursorAccent(document)
   syncPresentation()
+  motionQuery?.addEventListener?.('change', syncPresentation)
   applyDocumentLocale()
   if (canvas.value) unmount = engine.mount(canvas.value, hudRef.value?.minimap ?? null)
 })
 onBeforeUnmount(() => {
+  clearTimeout(accountNoticeTimer)
   removeTouchGuard()
   removeCursorAccent()
+  motionQuery?.removeEventListener?.('change', syncPresentation)
   clearPresentation()
   unmount?.()
 })
 </script>
 
 <template>
-  <canvas id="game" ref="canvas" :aria-label="t('奇幻生存戰遊戲畫面')"></canvas>
+  <canvas id="game" ref="canvas" :data-es2-combat-scene="ui.mode !== 'menu' && ui.mode !== 'result' ? '' : undefined" :aria-label="t('奇幻生存戰遊戲畫面')"></canvas>
   <CombatHud
     ref="hud"
     :active="ui.mode !== 'menu'"
@@ -176,14 +193,16 @@ onBeforeUnmount(() => {
     :sfx-on="ui.sfxOn && ui.sfxVolume > 0"
     :actions="combatActions"
     :feed="combatFeed"
+    :boss-phase-reveal="ui.bossPhaseReveal"
     :show-hero-low-health-warning="accessibilityPreferences.showHeroLowHealthWarning"
+    :health-motion="accessibilityPreferences.reducedMotion"
   >
     <template v-if="ui.mode === 'play' && ui.objectiveProgress" #mode-progress>
       <ModeProgress :state="ui.objectiveProgress" />
     </template>
   </CombatHud>
   <HeroSpecialAction
-    v-if="isSpecializationId(ui.heroId) && ui.heroSpecial"
+    v-if="ui.heroSpecial"
     :hero-id="ui.heroId"
     :snapshot="ui.heroSpecial"
     :joystick-side="accessibilityPreferences.joystickSide"
@@ -193,7 +212,7 @@ onBeforeUnmount(() => {
   <div v-if="ui.mode === 'play' && !ui.settingsOpen" class="es2-world-markers" :aria-label="t('世界事件標記')">
     <button v-for="marker in worldMarkerButtons" :key="marker.event.id" type="button"
       class="es2-world-marker" data-ui-sfx="managed" :style="{ left: marker.left, top: marker.top }"
-      :aria-label="t('互動世界事件 ' + marker.event.kind.slice(7))"
+      :aria-label="t('互動世界事件 {kind}', { kind: marker.event.kind.slice(7) })"
       @click="engine.openWorldEvent(marker.event.id)">✧</button>
   </div>
   <WorldEventPanel :event="ui.worldEventChoice?.event ?? null"
@@ -224,6 +243,8 @@ onBeforeUnmount(() => {
     :settings-open="ui.settingsOpen"
     :upgrade-effect="ui.upgradeEffect"
     :camera-shake="ui.cameraShake"
+    :hero-hp-bar="ui.heroHpBar"
+    :hero-xp-bar="ui.heroXpBar"
     :ending="ui.ending"
     :summary="ui.summary"
     :run-result="ui.runResult"
@@ -237,9 +258,9 @@ onBeforeUnmount(() => {
     @start="engine.start"
     @choose="engine.chooseUpgrade"
     @special-choose="engine.chooseTreasure"
-    @special-cancel="engine.cancelTreasure"
+    @special-cancel="engine.cancelTreasure" @reroll="engine.rerollTreasureChoice"
     @purchase="engine.buyPermanentUpgrade"
-    @research="engine.purchaseResearch"
+    @research="engine.purchaseResearch" @talent="engine.purchaseTalent" @attune="engine.setHallAttunement"
     @equipment="engine.purchaseEquipment"
     @bonus="engine.purchaseBonus"
     @cosmetic="engine.selectCosmetic"
@@ -251,6 +272,8 @@ onBeforeUnmount(() => {
     @close-settings="engine.closeSettings"
     @upgrade-effect="engine.setUpgradeEffect"
     @camera-shake="engine.setCameraShake"
+    @hero-hp-bar="engine.setHeroHpBar"
+    @hero-xp-bar="engine.setHeroXpBar"
     @toggle-music="engine.toggleMusic"
     @toggle-sfx="engine.toggleSfx"
     @music-volume="engine.setMusicVolume"
@@ -258,8 +281,9 @@ onBeforeUnmount(() => {
     @accessibility="changeAccessibility"
   >
     <template #account><Es2CloudAccount :cloud="cloud" :embers="ui.profile.embers" /></template>
-    <template #result-cloud><Es2CloudAccount :cloud="cloud" :embers="ui.profile.embers" result /></template>
+    <template #result-cloud><Es2CloudAccount :cloud="cloud" :embers="ui.profile.embers" :notice="accountNotice" result /></template>
   </Es2MenuSystem>
+  <Es2AccountToast v-if="ui.mode === 'menu' && accountNotice" :notice="accountNotice" />
   <PauseOverlay :active="ui.mode === 'paused' && !homeConfirmOpen && !ui.settingsOpen" @resume="engine.togglePause" @leave="requestHome" @settings="engine.openSettings" />
   <Es2Dialog :active="homeConfirmOpen" :title="t('返回主選單？')"
     :subtitle="t('戰鬥已暫停。返回主選單將結束本次遠征，未結算的戰鬥進度不會保留。確定要離開嗎？')"

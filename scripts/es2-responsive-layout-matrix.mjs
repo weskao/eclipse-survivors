@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { chromium } from 'playwright'
+import { assertExpeditionModeIcons } from './es2-mode-icon-qa.mjs'
+import { assertNumericFont, assertModeDurations, assertDockDuration } from './es2-numeric-qa.mjs'
+import { assertModeHotLayout } from './es2-mode-hot-qa.mjs'
+import { assertHeroPortraitClearance } from './es2-hero-portrait-qa.mjs'
 
 const base = process.env.PREVIEW_URL ?? 'http://127.0.0.1:4173/'
 const destination = 'artifacts/es2-mobile-browser'
@@ -34,6 +38,7 @@ const assertLocalizedTextFits = async (page, caseName, locale) => {
       '.es2-dialog-actions button', '.es2-archive-tabs button',
       '.es2-archive-card strong', '.es2-archive-card p',
       '.es2-card-name', '.es2-card-description', '.es2-reward-strip span',
+      '.hall-node', '.hall-inspect strong', '.hall-buy', '.hall-detail', '.hall-comparison',
     ]
     return [...document.querySelectorAll(selectors.join(','))]
       .filter(el => el.getClientRects().length && el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 2)
@@ -44,10 +49,40 @@ const assertLocalizedTextFits = async (page, caseName, locale) => {
   const doc = await page.evaluate(() => ({ content: document.documentElement.scrollWidth, viewport: innerWidth }))
   assert.ok(doc.content <= doc.viewport + inset, caseName + ': ' + locale + ' page overflow: ' + JSON.stringify(doc))
 }
+// The shared summary must reserve its entire trailing column, not just title-line space.
+const assertSkillValueColumns = async (scope, label) => {
+  const result = await scope.locator('.es2-active-summary[data-has-detail]').evaluateAll(rows => rows
+    .filter(row => row.getClientRects().length)
+    .map(row => {
+      const main = row.querySelector('.es2-active-summary__main'), value = row.querySelector('[data-active-skill-cooldown]')
+      const a = main.getBoundingClientRect(), b = value.getBoundingClientRect(), r = row.getBoundingClientRect()
+      const css = getComputedStyle(value), rightPadding = parseFloat(css.paddingRight)
+      const leftPadding = parseFloat(css.paddingLeft)
+      const parts = [...value.children].map(el => {
+        const bounds = el.getBoundingClientRect()
+        return { right: bounds.right, width: bounds.width }
+      })
+      const cooldown=value.dataset.detailKind==='cooldown'
+      const caption=value.querySelector('[data-skill-cooldown-caption]')
+      const numeric=value.querySelector('[data-skill-cooldown-value]')
+      const shortValue = /^\d+(?:\.\d+)?s$/.test((numeric??value).textContent.trim())
+      return { title: main.textContent.trim().slice(0, 48), width: b.width,
+        valid: (!cooldown || (!!caption && caption.textContent.trim()==='CD' && !!numeric && shortValue && !!caption.querySelector('img') && !!value.getAttribute('aria-label')))
+        && a.right <= b.left + 1
+        && Math.abs(r.top - b.top) <= 2 && Math.abs(r.bottom - b.bottom) <= 2
+        && value.scrollWidth <= value.clientWidth + 2 && b.width > 0
+        && parseFloat(css.borderInlineStartWidth) === 0 && css.textAlign === 'end'
+        && parts.every(part => Math.abs(part.right - (b.right - rightPadding)) <= 1)
+        && (!shortValue || b.width <= Math.max(...parts.map(part => part.width)) + leftPadding + rightPadding + 2) }
+    }))
+  assert.ok(result.length > 0, label + ': missing shared skill value columns')
+  assert.deepEqual(result.filter(row => !row.valid), [], label + ': skill value column overlaps or clips')
+}
 const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] })
 await mkdir(destination, { recursive: true })
 try {
-  for (const [name, width, height, mobile] of cases) {
+  const only = process.env.ES2_MATRIX_CASES?.split(",")
+  for (const [name, width, height, mobile] of cases.filter(([id]) => !only || only.includes(id))) {
     const context = await browser.newContext({
       viewport: { width, height }, deviceScaleFactor: mobile ? 2 : 1,
       isMobile: mobile, hasTouch: mobile,
@@ -59,7 +94,50 @@ try {
     page.on('pageerror', e => errors.push(e.message))
     try {
       await page.goto(base, { waitUntil: 'domcontentloaded' })
-      await page.locator('.es2-start').waitFor({ state: 'visible', timeout: 30000 })
+      await assertNumericFont(page, name)
+      try {
+        await page.locator('.es2-start').waitFor({ state: 'visible', timeout: 30000 })
+      } catch (error) {
+        const ancestry = await page.locator('.es2-start').first().evaluate(el => {
+          const result = []
+          for (let node = el; node; node = node.parentElement) {
+            const css = getComputedStyle(node), r = node.getBoundingClientRect()
+            result.push({ tag: node.tagName, class: node.className, hidden: node.hidden,
+              display: css.display, visibility: css.visibility, opacity: css.opacity,
+              contentVisibility: css.contentVisibility, width: r.width, height: r.height })
+          }
+          return result
+        }).catch(() => [])
+        console.error('ES3_LOBBY_VISIBILITY ' + JSON.stringify({ name, errors, ancestry }))
+        await page.screenshot({ path: destination + '/' + name + '-lobby-failure.png' }).catch(() => {})
+        throw error
+      }
+      // Simulate ordinary extension CSS and inline dimming without changing child effects.
+      const rootPaint = await page.evaluate(() => {
+        const root = document.documentElement
+        const previous = root.style.getPropertyValue('opacity')
+        const priority = root.style.getPropertyPriority('opacity')
+        const image = document.querySelector('.es2-menu-backdrop img')
+        const childBefore = getComputedStyle(image).opacity
+        const initial = getComputedStyle(root).opacity
+        const style = document.createElement('style')
+        style.textContent = 'html { opacity: 0.08; }'
+        document.head.append(style)
+        try {
+          const stylesheet = getComputedStyle(root).opacity
+          root.style.setProperty('opacity', '0.08')
+          return { initial, stylesheet, inline: getComputedStyle(root).opacity,
+            childBefore, childAfter: getComputedStyle(image).opacity }
+        } finally {
+          style.remove()
+          root.style.setProperty('opacity', previous, priority)
+        }
+      })
+      assert.equal(rootPaint.initial, '1', name + ': document must be opaque')
+      assert.equal(rootPaint.stylesheet, '1', name + ': injected CSS dimmed the document')
+      assert.equal(rootPaint.inline, '1', name + ': injected inline style dimmed the document')
+      assert.equal(rootPaint.childAfter, rootPaint.childBefore, name + ': document guard changed child effects')
+
       // Non-editable UI must never enter native text selection, including teleported overlays.
       const verifySelectionPolicy = async (stage) => {
         const offenders = await page.evaluate(() => [...document.body.querySelectorAll('*')]
@@ -98,12 +176,31 @@ try {
             const r = el.getBoundingClientRect()
             return r.width === 0 || r.height === 0 || r.left < 0 || r.right > innerWidth + 2 ||
               (requireFit && (r.top < 0 || r.bottom > bar.top + 2))
-          }).map(el => el.textContent.trim().slice(0, 80)) }
+          }).map(el => { const r = el.getBoundingClientRect(); return { text: el.textContent.trim().slice(0, 80), rect: { left:r.left, top:r.top, right:r.right, bottom:r.bottom }, dockTop:bar.top, viewport: [innerWidth, innerHeight] } }) }
         }, {selector, requireFit})
         assert.equal(layout.count, count, name + ': missing choices')
         assert.deepEqual(layout.offenders, [], name + ': choices outside visible menu')
       }
       const verifyDock = async () => {
+        await assertDockDuration(page, name)
+        const actionLayout = await page.locator('.es2-expedition-change').evaluate(action => {
+          const label = action.querySelector('.es2-expedition-change-label')
+          const arrow = action.querySelector('.es2-expedition-change-arrow')
+          const a = action.getBoundingClientRect(), l = label.getBoundingClientRect(), r = arrow.getBoundingClientRect()
+          const range = document.createRange()
+          range.selectNodeContents(label)
+          const text = range.getBoundingClientRect()
+          const brief = action.closest('button').getBoundingClientRect()
+          const allowed = ['Modes', 'Heroes', '模式', '英雄']
+          return { center: Math.abs((l.top + l.bottom - r.top - r.bottom) / 2),
+            beside: r.left >= l.right - 1 && r.right <= a.right + 1 && a.right <= brief.right + 1,
+            aligned: Math.abs(text.left - l.left) <= 1,
+            fits: allowed.includes(label.textContent.trim()) && text.right <= l.right + 1 &&
+              text.bottom <= l.bottom + 1 && label.scrollWidth <= label.clientWidth + 1,
+            label: label.textContent.trim() }
+        })
+        assert.ok(actionLayout.center <= 1 && actionLayout.beside && actionLayout.aligned && actionLayout.fits,
+          name + ': dock action alignment ' + JSON.stringify(actionLayout))
         for (const selector of ['[data-es2-expedition-summary]', '[data-es2-mode-summary]', '.es2-start']) {
           const el = page.locator(selector)
           assert.ok(inside(await el.evaluate(rect), width, height), name + ': dock clips ' + selector)
@@ -140,6 +237,18 @@ try {
       }
       await verifyPage('[data-es2-hall-navigation] button', 5, true)
       await verifyPage('[data-hero], [data-hero-id]', 6, width >= 1000 && height >= 700)
+      // The same name typography must apply to classic and specialization cards
+      // even when the selection state intentionally changes their foreground color.
+      const names = await page.locator('.es2-hero-select-card > .es2-hero-copy > strong').evaluateAll(nodes =>
+        nodes.map(el => {
+          const style = getComputedStyle(el)
+          return { text: el.textContent.trim(), font: [style.fontFamily, style.fontSize, style.fontWeight,
+            style.lineHeight, style.textAlign, style.overflowWrap].join('|'),
+            visible: el.getBoundingClientRect().height > 0, fits: el.scrollWidth <= el.clientWidth + 2 }
+        }))
+      assert.equal(names.length, 6, name + ': shared hero names missing')
+      assert.equal(new Set(names.map(n => n.font)).size, 1, name + ': hero name typography mismatch')
+      assert.ok(names.every(n => n.text && n.visible && n.fits), name + ': hero name clipped ' + JSON.stringify(names))
       // Verify the real selection treatment is exclusive, visible, and stronger than an unselected card.
       const verifyHeroSelection = async () => {
         const result = await page.evaluate(() => {
@@ -152,14 +261,17 @@ try {
             insideCard: !!b && b.left >= a.left && b.right <= a.right && b.top >= a.top && b.bottom <= a.bottom,
             statusVisible: !!b && b.width > 0 && b.height > 0,
             borderDifferent: style.borderColor !== rest.borderColor, shadowDifferent: style.boxShadow !== rest.boxShadow,
+            noInnerFrame: ['none', 'normal'].includes(getComputedStyle(selected, '::after').content),
             statusBackground: status && getComputedStyle(status).backgroundImage,
             textFits: status && status.scrollWidth <= status.clientWidth + 2 }
         })
         assert.ok(result.selectedCount === 1 && result.insideCard && result.statusVisible &&
-          result.borderDifferent && result.shadowDifferent && result.statusBackground !== 'none' && result.textFits,
+          result.borderDifferent && result.shadowDifferent && result.noInnerFrame && result.statusBackground !== 'none' && result.textFits,
           name + ': unclear or clipped selected hero ' + JSON.stringify(result))
       }
       await verifyHeroSelection()
+      await assertHeroPortraitClearance(page, name)
+      await assertSkillValueColumns(page, name + ': lobby compact skill values')
       const hoverCapable = await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)
       const cursor = await page.evaluate(() => ({
         body: getComputedStyle(document.body).cursor,
@@ -205,22 +317,37 @@ try {
         delete el.dataset.cursorTestPreviousMotion
       })
       if (hoverCapable) {
-        assert.equal(await page.locator('[data-es2-hero-details]:visible').count(), 0, name + ': desktop detail buttons')
+        assert.equal(await page.locator('[data-es2-hero-details]:visible').count(), 6, name + ': desktop full-detail buttons')
         const card = page.locator('[data-hero="wizard"]')
-        const selectedBefore = await page.locator('[data-es2-selected-hero]').getAttribute('data-es2-selected-hero')
+        const selectedBefore = await page.locator('[data-hero-id][aria-pressed="true"]').getAttribute('data-hero-id')
         await card.hover()
         const tip = page.locator('[data-es2-hover-details]')
         await tip.waitFor({ state: 'visible' })
         assert.match(await tip.innerText(), /虛空術士|Void/i)
+        await assertSkillValueColumns(tip, name + ': hero hover')
         assert.ok(inside(await tip.evaluate(rect), width, height), name + ': hero tooltip clips')
+        assert.ok(await card.evaluate(el => {
+          const a = el.getBoundingClientRect(), p = document.querySelector('[data-es2-hover-details]').getBoundingClientRect()
+          return p.right <= a.left || p.left >= a.right || p.bottom <= a.top || p.top >= a.bottom
+        }), name + ': hero tooltip overlaps its own trigger')
         assert.equal(await page.locator('[data-es2-hover-details]').count(), 1)
-        assert.equal(await page.locator('[data-es2-selected-hero]').getAttribute('data-es2-selected-hero'), selectedBefore)
-        await page.keyboard.press('Escape')
-        await tip.waitFor({ state: 'hidden' })
+        assert.equal(await page.locator('[data-hero-id][aria-pressed="true"]').getAttribute('data-hero-id'), selectedBefore)
+        assert.ok(await tip.evaluate(el => {
+          if(getComputedStyle(el).pointerEvents==='none')return true
+          const a=document.querySelector('[data-hero="wizard"]')?.closest('.es2-hero-section, .es2-hero-grid')
+          const board=a?.getBoundingClientRect(),p=el.getBoundingClientRect()
+          return !!board&&(p.right<=board.left||p.left>=board.right)
+        }), name + ': interactive preview must remain outside the card board')
         await page.locator('[data-hero-id="spirit-summoner"]').hover()
         await tip.waitFor({ state: 'visible' })
         assert.match(await tip.innerText(), /靈契召喚師|Spirit Summoner/i)
         assert.ok(inside(await tip.evaluate(rect), width, height), name + ': specialization tooltip clips')
+        await page.locator('[data-es2-hero-details="wizard"]').click()
+        const desktopDetail = page.locator('.es2-dialog[role="dialog"]')
+        await desktopDetail.waitFor({ state: 'visible' })
+        await assertSkillValueColumns(desktopDetail, name + ': desktop hero detail')
+        await desktopDetail.locator('.es2-close').click()
+        await desktopDetail.waitFor({ state: 'hidden' })
         await page.keyboard.press('Escape')
         await tip.waitFor({ state: 'hidden' })
         // Keyboard users receive the same details without another tab stop.
@@ -236,27 +363,104 @@ try {
         await page.locator('[data-es2-hero-details="wizard"]').click()
         const details = page.locator('.es2-dialog[role="dialog"]')
         await details.waitFor({ state: 'visible' })
+        await assertSkillValueColumns(details, name + ': touch hero detail')
         assert.match(await details.innerText(), /虛空術士|Void/i)
         await details.locator('.es2-close').click()
         await details.waitFor({ state: 'hidden' })
       }
       await page.screenshot({ path: destination + '/' + name + '-home-full.png', animations: 'disabled' })
       await page.locator('[data-es2-expedition-navigation]').click()
-      await verifyPage('[data-mode], [data-objective-mode]', 9, width >= 1000 && height >= 700)
+      // Inspect the actual first animation frame as well as the normal layout.
+      // A translated full-width grid can clip at 390px even when its final layout fits.
+      const entryOffenders = await page.locator('.es2-mode-section').evaluate(section => {
+        const animations = section.getAnimations()
+        const times = animations.map(animation => animation.currentTime)
+        try {
+          for (const animation of animations) animation.currentTime = 0
+          return [...section.querySelectorAll('[data-mode], [data-objective-mode]')].flatMap(el => {
+            const r = el.getBoundingClientRect()
+            return r.left < -2 || r.right > innerWidth + 2 ? [{ text: el.textContent.trim().slice(0, 80), left: r.left, right: r.right }] : []
+          })
+        } finally {
+          animations.forEach((animation, index) => { animation.currentTime = times[index] })
+        }
+      })
+      assert.deepEqual(entryOffenders, [], name + ': expedition cards clip during the first entry frame')
+      // Larger cards must remain reachable through the menu scroll, not be
+      // squeezed to fit all nine above the fold on shorter desktops.
+      await verifyPage('[data-mode], [data-objective-mode]', 9, false)
+      const scrollable = await page.locator('.es2-menu-scroll').evaluate(el => el.scrollHeight >= el.clientHeight && getComputedStyle(el).overflowY === 'auto')
+      assert.ok(scrollable, name + ': expedition scroll access')
+      await assertExpeditionModeIcons(page, name + ': expedition selection', { cards: true })
+      await assertModeDurations(page, name)
+      const board = page.locator('[data-es2-expedition-board]')
+      assert.equal(await board.getAttribute('role'), 'radiogroup')
+      assert.equal(await board.locator('[role="radiogroup"]').count(), 0)
+      assert.equal(await board.locator('[role="radio"]').count(), 9)
+      assert.equal(await board.locator('[aria-checked="true"]').count(), 1)
+      assert.equal(await board.locator('[role="radio"][tabindex="0"]').count(), 1)
+      await assertModeHotLayout(page, name)
+      if (['portrait-320', 'landscape-844', 'desktop-1440'].includes(name)) {
+        const brief = page.locator('[data-es2-expedition-summary]')
+        const initial = await brief.getAttribute('data-run-mode')
+        const cards = page.locator('[data-mode], [data-objective-mode]')
+        const ids = await cards.evaluateAll(nodes => nodes.map(node => node.dataset.mode ?? node.dataset.objectiveMode))
+        for (const id of [...ids, initial]) {
+          await page.locator(`[data-mode="${id}"], [data-objective-mode="${id}"]`).click()
+          assert.equal(await brief.getAttribute('data-run-mode'), id)
+          assert.equal(await board.locator('[aria-checked="true"]').count(), 1)
+          assert.equal(await board.locator('[role="radio"][tabindex="0"]').count(), 1)
+          await assertExpeditionModeIcons(page, name + ': ' + id, { cards: true })
+        }
+        await page.mouse.move(0, 0)
+        await page.locator('.es2-menu-scroll').evaluate(el => { el.scrollTop = 0 })
+      }
+      const assertModeDetail = async (surface, card) => {
+        // Compare after the dialog's entrance animation has settled.
+        await surface.evaluate(async el => {
+          await Promise.all(el.getAnimations().filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})))
+        })
+        const a = await card.locator('.es2-mode-sigil').boundingBox()
+        const b = await surface.locator('.es2-mode-detail-sigil').boundingBox()
+        assert.ok(a && b && Math.abs(a.width-b.width) <= 1 && Math.abs(a.height-b.height) <= 1,
+          name + ': detail emblem must match card geometry ' + JSON.stringify({card:a, detail:b}))
+        assert.equal(await surface.getAttribute('data-es2-mode-theme'), await card.getAttribute('data-es2-mode-theme'))
+        const colors = await surface.locator('[data-es2-mode-detail] strong').evaluateAll(nodes => nodes.map(el => getComputedStyle(el).color))
+        assert.equal(colors.length, 3, name + ': missing mode detail priorities')
+        assert.equal(new Set(colors).size, 3, name + ': objective, rules and reward must be distinguishable')
+        assert.equal(await surface.locator('.es2-mode-sigil img').getAttribute('src'), await card.locator('.es2-mode-sigil img').getAttribute('src'))
+      }
       if (hoverCapable) {
-        assert.equal(await page.locator('[data-es2-mode-details]:visible').count(), 0)
-        const card = page.locator('[data-objective-mode="boss-rush"]')
-        const before = await card.getAttribute('aria-checked')
-        await card.hover()
-        const tip = page.locator('[data-es2-hover-details]')
-        await tip.waitFor({ state: 'visible' })
-        assert.match(await tip.innerText(), /首領連戰|Boss Rush/i)
-        assert.ok(inside(await tip.evaluate(rect), width, height), name + ': mode tooltip clips')
-        assert.equal(await card.getAttribute('aria-checked'), before)
-        await page.keyboard.press('Escape')
-        await tip.waitFor({ state: 'hidden' })
-      } else {
-        assert.equal(await page.locator('[data-es2-mode-details]:visible').count(), 5)
+        assert.equal(await page.locator('[data-es2-mode-details]:visible').count(), 9)
+        for (const id of ['quick', 'boss-rush']) {
+          const card = page.locator(`[data-es2-mode-id="${id}"]`)
+          const before = await card.getAttribute('aria-checked')
+          await card.hover()
+          const tip = page.locator('[data-es2-hover-details]')
+          await tip.waitFor({ state: 'visible' })
+          await assertModeDetail(tip, card)
+          assert.ok(inside(await tip.evaluate(rect), width, height), name + ': mode tooltip clips')
+          assert.equal(await card.getAttribute('aria-checked'), before)
+          await page.keyboard.press('Escape')
+          await tip.waitFor({ state: 'hidden' })
+        }
+      }
+      // The Info control must match the hover surface on desktop as well as touch.
+      {
+        assert.equal(await page.locator('[data-es2-mode-details]:visible').count(), 9)
+        for (const id of ['quick', 'boss-rush']) {
+          const card = page.locator(`[data-es2-mode-id="${id}"]`)
+          const before = await card.getAttribute('aria-checked')
+          await page.locator(`[data-es2-mode-details="${id}"]`).click()
+          const info = page.locator('.es2-dialog[role="dialog"]')
+          await info.waitFor({ state: 'visible' })
+          await assertModeDetail(info, card)
+          assert.ok(inside(await info.evaluate(rect), width, height), name + ': mode dialog clips')
+          await info.locator('.es2-close').click()
+          await info.waitFor({ state: 'hidden' })
+          assert.equal(await card.getAttribute('aria-checked'), before)
+        }
+        await page.locator('.es2-menu-scroll').evaluate(el => { el.scrollTop = 0 })
       }
       await verifyDock()
       await verifyPage('[data-es2-hall-navigation] button', 5, true)
@@ -350,9 +554,19 @@ try {
       // The actual selection, not an authored mock, must update the visible brief on returning to the hero page.
       await page.locator('[data-es2-expedition-navigation]').click()
       await page.locator('[data-objective-mode="boss-rush"]').click()
+      await assertModeDurations(page, name + ': English 125%')
+      await assertModeHotLayout(page, name + ': English 125%')
+      if (hoverCapable) {
+        const tip = page.locator('[data-es2-hover-details]')
+        await tip.waitFor({ state: 'visible' })
+        const tipBottom = await tip.evaluate(el => el.getBoundingClientRect().bottom)
+        const dockTop = await page.locator('.es2-menu-action-bar').evaluate(el => el.getBoundingClientRect().top)
+        assert.ok(tipBottom <= dockTop + 2, name + ': hover dossier covers expedition dock')
+      }
       await page.locator('[data-es2-expedition-navigation]').click()
       assert.equal(await page.locator('[data-es2-expedition-summary]').getAttribute('data-run-mode'), 'boss-rush')
-      assert.match(await page.locator('[data-es2-mode-summary]').innerText(), /five increasingly powerful bosses/i)
+      await assertExpeditionModeIcons(page, name + ': boss rush in English at 125%')
+      assert.match(await page.locator('[data-es2-mode-summary]').innerText(), /five escalating bosses/i)
       await verifyDock()
       await page.screenshot({ path: destination + '/' + name + '-portal-boss-rush-125.png', animations: 'disabled' })
       await page.locator('[data-es2-expedition-navigation]').click()
@@ -372,30 +586,191 @@ try {
           name + ': archive selection is inaccessible')
         assert.ok(inside(await page.locator('[data-es2-return-lobby]').evaluate(rect), width, height),
           name + ': return navigation clips viewport')
-        const hallInsets = await page.locator('.es2-hall-navigation').evaluate(nav => {
+        // The shared archive header keeps equal internal top insets without an exposed scrollport gap.
+        const hallHeader = await page.locator('.es2-menu-scroll').evaluate(el => {
+          const nav = el.querySelector('.es2-hall-navigation')
           const back = nav.querySelector('[data-es2-return-lobby]')
           const wallet = nav.querySelector('[data-es2-ember-wallet]')
-          const top = nav.getBoundingClientRect().top
+          const previous = el.scrollTop
+          el.scrollTop = el.scrollHeight
+          const scroller = el.getBoundingClientRect(), header = nav.getBoundingClientRect()
           const css = getComputedStyle(nav)
-          return { back: back.getBoundingClientRect().top - top, wallet: wallet.getBoundingClientRect().top - top,
-            expected: parseFloat(css.paddingTop) + parseFloat(css.borderTopWidth), padding: parseFloat(css.paddingTop) }
+          const result = {
+            stuck: el.scrollTop > 0 && header.top <= scroller.top + parseFloat(getComputedStyle(el).paddingTop) + 1,
+            offset: header.top - scroller.top,
+            scrollPadding: parseFloat(getComputedStyle(el).paddingTop),
+            backTop: back.getBoundingClientRect().top - header.top,
+            walletTop: wallet.getBoundingClientRect().top - header.top,
+            expectedInset: parseFloat(css.paddingTop) + parseFloat(css.borderTopWidth),
+            padding: parseFloat(css.paddingTop),
+          }
+          el.scrollTop = previous
+          return result
         })
-        assert.ok(hallInsets.padding >= 4 && Math.abs(hallInsets.back - hallInsets.expected) <= 1 &&
-          Math.abs(hallInsets.wallet - hallInsets.expected) <= 1, name + ': hall controls must share the same top inset')
+        assert.equal(hallHeader.scrollPadding, 0, name + ': archive scrollport must have no top padding')
+        assert.ok(hallHeader.padding >= 4, name + ': archive navigation needs internal top padding')
+        assert.ok(Math.abs(hallHeader.backTop - hallHeader.expectedInset) <= 1 &&
+          Math.abs(hallHeader.walletTop - hallHeader.expectedInset) <= 1, name + ': return button and wallet must share the same top inset')
+        if (hallHeader.stuck) assert.ok(Math.abs(hallHeader.offset) <= 1, name + ': sticky hall navigation exposes background above it')
         await verifySelectionPolicy('archive')
         await assertLocalizedTextFits(page, name, 'en-archive')
+        const uncentered = await archivePage.locator('.es2-archive-card').evaluateAll(cards => cards.flatMap(card => {
+          const slot = card.querySelector(':scope > .es2-archive-art')
+          const art = slot?.firstElementChild
+          if (!slot || !art) return [card.textContent.trim().slice(0, 64)]
+          const a = art.getBoundingClientRect(), b = slot.getBoundingClientRect(), r = card.getBoundingClientRect()
+          const centered = Math.abs((a.left + a.right - r.left - r.right) / 2) <= 1.5 &&
+            Math.abs((a.top + a.bottom - b.top - b.bottom) / 2) <= 1.5 &&
+            a.left >= b.left - 1 && a.right <= b.right + 1
+          return centered ? [] : [card.textContent.trim().slice(0, 64)]
+        }))
+        assert.deepEqual(uncentered, [], name + ': archive artwork must be centered')
+        if (await archivePage.getAttribute('data-es2-archive-page') === 'progression') {
+          const power = page.locator('[data-hall-inspect="power"]')
+          await power.waitFor({ state: 'visible' })
+          // Geometry checks need settled layout: late fonts/art shift rows and make Playwright re-scroll on click.
+          await page.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.querySelectorAll('.hall-growth img')].map(img => img.decode().catch(() => {}))) })
+          const rank = await page.locator('[data-hall-node="power"] [role="progressbar"]').getAttribute('aria-valuenow')
+          const growth = power.locator('xpath=ancestor::*[contains(concat(" ", normalize-space(@class), " "), " hall-growth ")][1]')
+          assert.equal(await growth.locator('.hall-map .hall-buy, .hall-map p').count(), 0, name + ': redundant node card details')
+          assert.equal(await growth.locator('.hall-map .hall-buy').count(), 0, name + ': no inline node purchase')
+          const bounds = await growth.locator('.hall-map').evaluate(el => ({ height: el.getBoundingClientRect().height, scrollWidth: el.scrollWidth, width: el.clientWidth }))
+          assert.ok(bounds.scrollWidth <= bounds.width + 1, name + ': compact graph overflows')
+          assert.ok(bounds.height <= 405, name + ': compact graph exceeds height budget ' + bounds.height)
+          const graph = await page.locator('[data-hall-edge]').count()
+          if (await page.locator('.es2-progression-panel').count()) assert.equal(graph, 4, name + ': authoritative research edges missing')
+          const node = graph ? page.locator('[data-hall-inspect="insight"]') : page.locator('[data-hall-inspect="vitality"]')
+          // Upgrade dock: one in-flow inspector + purchase action, never a modal sheet to open and close.
+          const scroller = page.locator('.es2-menu-scroll')
+          const details = growth.locator('[data-hall-detail]')
+          const buy = details.locator('[data-hall-confirm]')
+          const clear = async (ids, label) => {
+            const dock = await details.evaluate(rect)
+            for (const id of ids) {
+              const ring = await growth.locator('[data-hall-node="' + id + '"] .hall-ring').evaluate(rect)
+              assert.ok(inside(ring, width, height), name + ': ' + label + ' node ' + id + ' outside viewport')
+              assert.ok(ring.bottom <= dock.y + 1 || ring.right <= dock.x + 1 || ring.y >= dock.bottom - 1,
+                name + ': ' + label + ' node ' + id + ' hidden under upgrade dock')
+            }
+          }
+          const rowIds = await growth.locator('.hall-row').evaluateAll(rows => rows.map(row =>
+            [...row.querySelectorAll('[data-hall-node]')].map(el => el.getAttribute('data-hall-node'))))
+          await scroller.evaluate(el => { el.scrollTop = 0 })
+          assert.equal(await page.locator('[data-hall-close], .hall-detail--floating').count(), 0, name + ': upgrade sheet must not need opening')
+          assert.ok(inside(await buy.evaluate(rect), width, height), name + ': purchase action must be on the first screen')
+          await clear(rowIds[0], 'first-screen')
+          if (graph && width >= 560 && width > height && height <= 520) {
+            const columns = await growth.locator('.hall-row').evaluateAll(rows => rows.map(row => row.getBoundingClientRect().left))
+            assert.ok(columns.every((x, index) => index === 0 || x > columns[index - 1] + 8), name + ': short landscape research must advance left to right')
+            await clear(rowIds.flat(), 'landscape-first-screen')
+            const buttons = await growth.locator('.hall-inspect, [data-hall-confirm], [data-hall-detail-toggle]').evaluateAll(items => items.filter(el => el.getClientRects().length).map(el => ({ w: el.getBoundingClientRect().width, h: el.getBoundingClientRect().height })))
+            assert.ok(buttons.every(b => b.w >= 44 && b.h >= 44), name + ': landscape hall targets must be at least 44 CSS px')
+            const toggle = details.locator('[data-hall-detail-toggle]')
+            await toggle.click()
+            assert.ok(await details.locator('.hall-description').isVisible(), name + ': landscape details must expand on demand')
+            assert.ok(inside(await buy.evaluate(rect), width, height), name + ': expanded description hides purchase')
+            await toggle.click()
+          }
+          if (!mobile && width >= 740 && height > 520) {
+            assert.ok(await details.locator('.hall-description').isVisible(), name + ': desktop descriptions should not collapse because of window height')
+            assert.equal(await details.locator('[data-hall-detail-toggle]').isVisible(), false, name + ': desktop must not require an extra info click')
+          }
+          if (height >= 844 || (!mobile && height >= 900)) {
+            await clear(rowIds.flat(), 'tall-screen')
+            // Skins and reset live below the tree; only the tree + dock must fit the first screen.
+            const bottom = await growth.evaluate(el => el.getBoundingClientRect().bottom)
+            assert.ok(bottom <= height + 1, name + ': research hall must not need page scrolling (' + Math.round(bottom - height) + 'px)')
+          }
+          await growth.evaluate(el => el.scrollIntoView({ block: 'end', behavior: 'instant' }))
+          assert.ok(inside(await buy.evaluate(rect), width, height), name + ': purchase action must stay docked while scrolling')
+          await clear(rowIds.at(-1), 'scrolled')
+          await node.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' })) // clear of the bottom dock
+          const scrollBefore = await scroller.evaluate(el => el.scrollTop)
+          // Raw pointer: Playwright's hover/click re-scroll on sub-pixel settling, hiding what a player sees.
+          const box = await node.boundingBox()
+          if (hoverCapable && !mobile) await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+          else await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+          const scrollAfter = await scroller.evaluate(el => el.scrollTop)
+          assert.ok(Math.abs(scrollAfter - scrollBefore) <= 1, name + ': inspection must not scroll archive (' + scrollBefore + ' -> ' + scrollAfter + ')')
+          assert.ok(inside(await buy.evaluate(rect), width, height), name + ': purchase action hidden after inspection')
+          assert.equal((await details.locator('.hall-detail-heading strong').innerText()).trim(), (await node.locator('strong').innerText()).trim(), name + ': inspected node mismatch')
+          assert.equal(await page.locator('[data-hall-node="power"] [role="progressbar"]').getAttribute('aria-valuenow'), rank, name + ': inspection must never spend')
+          await power.locator('img').evaluate(img => img.decode())
+          assert.ok(await power.locator('img').evaluate(img => img.naturalWidth > 0), name + ': WebP node art missing')
+          if (hoverCapable && motionAllowed && !mobile) {
+            await power.hover()
+            assert.notEqual(await power.locator('.hall-ring').evaluate(el => getComputedStyle(el, '::after').animationName), 'none', name + ': hover shimmer absent')
+          }
+          for (const attribute of ['data-es2-reduce-motion', 'data-es2-reduce-flashing']) {
+            const previous = await page.evaluate(key => {
+              const root = document.documentElement
+              const before = root.getAttribute(key)
+              root.setAttribute(key, 'true')
+              return before
+            }, attribute)
+            assert.equal(await power.locator('.hall-ring').evaluate(el => getComputedStyle(el, '::after').display), 'none', name + ': ' + attribute + ' must suppress shimmer')
+            await page.evaluate(({ key, value }) => {
+              if (value === null) document.documentElement.removeAttribute(key)
+              else document.documentElement.setAttribute(key, value)
+            }, { key: attribute, value: previous })
+          }
+          await assertLocalizedTextFits(page, name, 'en-hall-growth')
+          await page.screenshot({ path: destination + '/' + name + '-hall-growth-en.png', animations: 'disabled' })
+          if (await page.locator('[data-hall-tab="mastery"]').count()) {
+            await page.locator('[data-hall-tab="mastery"]').click()
+            assert.equal(await page.locator('[data-hall-category="mastery"]').isVisible(), true)
+            assert.equal(await page.locator('[data-hall-category="research"]').isVisible(), false)
+            await page.locator('[data-hall-tab="unlocks"]').click()
+            assert.equal(await page.locator('[data-hall-category="unlocks"]').isVisible(), true)
+            await page.locator('[data-hall-tab="achievements"]').click()
+            assert.equal(await page.locator('[data-hall-category="achievements"]').isVisible(), true)
+            await page.locator('[data-hall-tab="research"]').click()
+            assert.equal(await page.locator('[data-hall-category="research"]').isVisible(), true)
+          }
+          await headerSettings.click()
+          await page.locator('#es2-language').click()
+          await page.locator('#es2-language-listbox [data-es2-value="zh-TW"]').click()
+          await page.locator('.es2-close').click()
+          await assertLocalizedTextFits(page, name, 'zh-TW-hall-growth')
+          await page.screenshot({ path: destination + '/' + name + '-hall-growth-zh-TW.png', animations: 'disabled' })
+          await headerSettings.click()
+          await page.locator('#es2-language').click()
+          await page.locator('#es2-language-listbox [data-es2-value="en"]').click()
+          await page.locator('.es2-close').click()
+        }
       }
       const achievement = page.locator('[data-es2-context-card="achievement:first-blood"]')
       const info = achievement.locator('[data-es2-card-info]')
       if (hoverCapable) {
-        assert.equal(await info.isVisible(), false)
+        const archiveCursor=await achievement.evaluate(el=>({
+          card:getComputedStyle(el).cursor,
+          art:getComputedStyle(el.querySelector('.es2-archive-art')).cursor,
+          text:getComputedStyle(el.querySelector('strong')).cursor,
+          info:getComputedStyle(el.querySelector('[data-es2-card-info]')).cursor
+        }))
+        for(const [part,value] of Object.entries(archiveCursor))
+          assert.equal(value,cursor.action,name+': themed action cursor on archive '+part)
+        await page.emulateMedia({forcedColors:'active'})
+        assert.equal(await achievement.evaluate(el=>getComputedStyle(el).cursor),'pointer')
+        await page.emulateMedia({forcedColors:null})
+        assert.equal(await info.isVisible(), true)
         await achievement.hover()
         const tip = page.locator('[data-es2-hover-details]')
         await tip.waitFor({ state: 'visible' })
         assert.ok(inside(await tip.evaluate(rect), width, height), name + ': archive detail clips')
         assert.match(await tip.innerText(), /初臨戰場|First Blood/i)
+        assert.ok(await tip.locator('.es2-hover-details__hint').isVisible())
+        await achievement.click()
+        const pinned=page.locator('.es2-dialog[role="dialog"]')
+        await pinned.waitFor({state:'visible'})
+        await page.mouse.move(0,0)
+        assert.ok(await pinned.isVisible(),name+': explicit dossier stays open outside hover')
+        assert.equal(await pinned.locator('.es2-dialog-body').getAttribute('tabindex'),'0')
+        assert.equal(await pinned.locator('.es2-dialog-body').evaluate(el=>getComputedStyle(el).overflowY),'auto')
+        await page.locator('.es2-backdrop').click({position:{x:2,y:2}})
+        await pinned.waitFor({state:'hidden'})
         await page.keyboard.press('Escape')
-        await tip.waitFor({ state: 'hidden' })
+        await tip.waitFor({state:'hidden'})
       } else {
         assert.equal(await info.isVisible(), true)
         await info.click()
@@ -408,6 +783,31 @@ try {
       await page.locator('[data-es2-return-lobby]').click()
       await page.locator('.es2-start').waitFor({ state: 'visible' })
       await verifyDock()
+      const verifyHeroIdentity = async () => {
+        const identity=page.locator('.es2-hud__identity')
+        const layout=await identity.evaluate(el=>{
+          const eyebrow=el.querySelector('.es2-hud__hero-eyebrow')
+          const name=el.querySelector('strong')
+          const vitals=el.closest('.es2-hud__vitals')
+          if(!eyebrow || !name || !vitals)throw new Error('Missing normal hero HUD identity')
+          const compact=matchMedia('(max-width: 700px), (orientation: landscape) and (max-height: 520px) and (max-width: 1100px), (pointer: coarse) and (max-width: 1100px)').matches
+          const y=element=>element.getBoundingClientRect().top
+          const h=eyebrow.getBoundingClientRect().height
+          const hp=vitals.querySelector('.es2-hud__track--health')
+          const xp=vitals.querySelector('.es2-hud__track--xp')
+          return {compact,hidden:getComputedStyle(eyebrow).display==='none',height:h,
+            nameOffset:y(name)-y(el),nameHeight:name.getBoundingClientRect().height,
+            hpHeight:hp.getBoundingClientRect().height,xpHeight:xp.getBoundingClientRect().height,
+            ordered:y(name)<y(hp)&&y(hp)<y(xp)}
+        })
+        assert.equal(layout.hidden,layout.compact,name+': decorative hero eyebrow visibility')
+        if(layout.compact){
+          assert.equal(layout.height,0,name+': hidden eyebrow reserves height')
+          assert.ok(Math.abs(layout.nameOffset)<=1,name+': hero name did not move up')
+        }
+        assert.ok(layout.nameHeight>0&&layout.hpHeight>0&&layout.xpHeight>0&&layout.ordered,
+          name+': essential hero vitals missing or out of order '+JSON.stringify(layout))
+      }
       let startedGame = false
       if (mobile && name.startsWith('tablet-')) {
         // Touch tablets must not render a permanent desktop equipment bar over
@@ -446,6 +846,7 @@ try {
         await page.screenshot({ path: destination + '/' + name + '-menu.png', animations: 'disabled' })
       }
       if (startedGame) {
+        await verifyHeroIdentity()
         await page.locator('[data-es2-pause]').click()
         await page.locator('#paused').waitFor({ state: 'visible' })
         const layers = await page.evaluate(() => ({
@@ -468,6 +869,7 @@ try {
         await page.locator('[data-hero-id="spirit-summoner"]').click()
         await page.locator('.es2-start').click()
         await page.locator('.es2-hud--active').waitFor({ state: 'visible', timeout: 30000 })
+        await verifyHeroIdentity()
         // Stress the actual rendered HUD with a long health/status value, independent of combat RNG.
         const healthLayout = await page.locator('.es2-hud__health-head').first().evaluate(row => {
           const value = row.lastElementChild
@@ -485,6 +887,12 @@ try {
           healthLayout.valueRight <= healthLayout.heroRight + 1 &&
           healthLayout.heroRight <= healthLayout.controlsLeft + 1 && healthLayout.valueOverflow <= 1,
           name + ': health/status overflows player panel ' + JSON.stringify(healthLayout))
+      }
+      if (!startedGame && mobile && width>height && height<=520) {
+        await page.locator('.es2-start').click()
+        await page.locator('.es2-hud--active').waitFor({state:'visible',timeout:30000})
+        await verifyHeroIdentity()
+        await page.screenshot({path:destination+'/'+name+'-game.png',animations:'disabled'})
       }
       assert.deepEqual(errors, [], name + ': uncaught browser exceptions')
       console.log('PASS ' + name + ': settings, scale, language, archive tabs and viewport bounds')

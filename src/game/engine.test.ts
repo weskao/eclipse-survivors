@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createEngine, type Engine } from './engine'
+import { createMetaProgressionStore, META_V3_HEAD_KEY, META_V3_SLOT_KEYS } from './content/meta/store'
 import type { AudioSystem } from './audio/types'
 import { DURATION } from './constants'
 import { seeded, setRandom } from './math'
@@ -46,6 +47,8 @@ afterEach(() => {
   setRandom()
   localStorage.removeItem('eclipseUpgradeEffect')
   localStorage.removeItem('eclipseCameraShake')
+  localStorage.removeItem('eclipseHeroHpBar')
+  localStorage.removeItem('eclipseHeroXpBar')
 })
 
 const key = (code: string): void => { window.dispatchEvent(new KeyboardEvent('keydown', { code })) }
@@ -165,6 +168,29 @@ describe('home selection persistence', () => {
     expect(audio.cues).toEqual([])
   })
 
+  it('moves full guest progress into a first-login account and leaves the guest wallet empty', () => {
+    const guestKeys = [META_V3_HEAD_KEY, ...Object.values(META_V3_SLOT_KEYS)]
+    try {
+      const guest = createMetaProgressionStore(localStorage)
+      expect(guest.settle({ stats: { id: 'guest-adopt-run', mode: 'quick', hero: 'knight', victory: true, seconds: 180, kills: 100,
+        level: 10, damageDealt: 1000, damageTaken: 20, remainingHp: 90, bossDefeated: true, enemies: { slime: 100 }, abilities: ['bolt'] } }).ok).toBe(true)
+      const before = guest.get().state!
+      expect(before.embers).toBeGreaterThan(0)
+      const instance = createEngine({ audio })
+      const account = instance.cloudWallet!
+      expect(account.adoptable()).toBeNull()
+      expect(account.select('adopt-qa-' + Date.now())).toBe(true)
+      expect(instance.ui.metaState?.embers).toBe(0)
+      expect(account.adoptable()).toBe(before.embers)
+      const wallet = { embers: before.embers, revision: 1 }
+      expect(account.adopt(wallet)).toBe(true)
+      expect(instance.ui.metaState).toEqual({ ...before, cloudWallet: wallet })
+      expect(account.adoptable()).toBeNull()
+      expect(account.select(null)).toBe(true)
+      expect(instance.ui.metaState).toEqual({ ...before, embers: 0 })
+    } finally { for (const key of guestKeys) localStorage.removeItem(key) }
+  })
+
   it('rejects specializations whose starting ability is no longer registered', () => {
     localStorage.setItem('eclipseSelectedHero', 'shadowblade')
     localStorage.setItem('eclipseSelectedRunMode', 'standard')
@@ -207,10 +233,27 @@ describe('home selection persistence', () => {
 })
 
 describe('engine commands fire the original cues', () => {
-  it('select → spotlight choice + select cue', () => {
+  it('select → spotlight choice + dedicated hero-select cue', () => {
     engine.selectJob('ranger')
     expect(engine.ui.choice).toBe('ranger')
-    expect(audio.cues).toEqual(['select'])
+    expect(audio.cues).toEqual(['hero-select'])
+  })
+
+  it.each(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'] as const)('plays one confirmation for %s, including an explicit reselect', hero => {
+    engine.selectHero(hero)
+    expect(engine.ui.heroId).toBe(hero)
+    expect(audio.cues).toEqual(['hero-select'])
+    engine.selectHero(hero)
+    expect(audio.cues).toEqual(['hero-select', 'hero-select'])
+  })
+
+  it('does not confirm an invalid or in-combat hero selection', () => {
+    engine.selectHero('invalid' as never)
+    expect(audio.cues).toEqual([])
+    engine.start()
+    audio.cues.length = 0
+    engine.selectHero('ranger')
+    expect(audio.cues).toEqual([])
   })
 
   it('start → play mode, 12 mobs, start cue, hud filled', () => {
@@ -284,6 +327,19 @@ describe('engine commands fire the original cues', () => {
     expect(createEngine({ audio }).ui.cameraShake).toBe(false)
   })
 
+  it('defaults both hero foot bars on and persists independent toggles', () => {
+    expect([engine.ui.heroHpBar, engine.ui.heroXpBar]).toEqual([true, true])
+    engine.setHeroHpBar(false)
+    expect(localStorage.getItem('eclipseHeroHpBar')).toBe('off')
+    const hpOff = createEngine({ audio })
+    expect([hpOff.ui.heroHpBar, hpOff.ui.heroXpBar]).toEqual([false, true])
+    engine.setHeroHpBar(true)
+    engine.setHeroXpBar(false)
+    expect(localStorage.getItem('eclipseHeroXpBar')).toBe('off')
+    const xpOff = createEngine({ audio })
+    expect([xpOff.ui.heroHpBar, xpOff.ui.heroXpBar]).toEqual([true, false])
+  })
+
   it('freezes upgrade-scene ambient motion only in still mode', () => {
     engine.start()
     engine.testApi.level()
@@ -322,6 +378,29 @@ describe('engine commands fire the original cues', () => {
     engine.chooseUpgrade(engine.ui.upgrades[0]!.id)
     expect(engine.ui.mode).toBe('play')
     expect(audio.cues.at(-1)).toBe('upgrade')
+  })
+
+  it('legendary offers replace the level cue with one legendary reveal and claim', () => {
+    engine.start()
+    let offered = false
+    for (let i = 0; i < 60 && !offered; i++) {
+      audio.cues = []
+      engine.testApi.level()
+      const legendary = engine.ui.upgrades.find(up => up.rarity === 'legendary' && !up.isEvolution)
+      if (legendary) {
+        offered = true
+        expect(audio.cues.filter(cue => cue === 'legendaryReveal')).toHaveLength(1)
+        expect(audio.cues).not.toContain('level')
+        engine.chooseUpgrade(legendary.id)
+        expect(audio.cues.at(-1)).toBe('legendaryClaim')
+        expect(audio.cues).not.toContain('upgrade')
+      } else {
+        expect(audio.cues).toContain('level')
+        expect(audio.cues).not.toContain('legendaryReveal')
+        engine.chooseUpgrade(engine.ui.upgrades[0]!.id)
+      }
+    }
+    expect(offered).toBe(true)
   })
 
   it('discards camera impact when the level-up picker opens and after choosing a skill', () => {
@@ -369,6 +448,35 @@ describe('engine commands fire the original cues', () => {
     expect(audio.cues).toContain('victory')
     expect(audio.resultThemes).toContain('victory')
     expect(engine.ui.ending).toBe('🏆 遠征勝利！')
+  })
+
+  it('projects real combat streaks into the HUD and run results, with gameplay-clock expiry', () => {
+    engine.selectHero('knight')
+    engine.selectRunMode('quick')
+    engine.start()
+    const s = engine.state
+    s.spawnT = 999
+    s.hero!.need = 99999
+    s.mobs = [50, 60].map(x => ({ x, y: 0, type: 'slime' as const, hp: 1, max: 1, r: 18, speed: 0, dmg: 0, phase: 0, hit: 0, slow: 0, stagger: 0, kx: 0, ky: 0 }))
+    engine.advance(0.13)
+    expect(engine.ui.hud).toMatchObject({ kill: 2, combo: { count: 2 } })
+    engine.togglePause()
+    const pausedAt = s.time
+    engine.advance(4)
+    expect(s.time).toBe(pausedAt)
+    expect(s.killStreak.current).toBe(2)
+    engine.togglePause()
+    // Isolate the expiry window from the four faction actors spawned by start().
+    s.hero!.attack = 100
+    for (let i = 0; i < 35; i++) engine.advance(0.1)
+    expect(engine.ui.hud).toMatchObject({ kill: 2 })
+    expect(engine.ui.hud).not.toMatchObject({ combo: { count: 2 } })
+    s.mobs = []
+    s.time = DURATION - 0.01
+    s.bossSpawned = true
+    s.bossDefeated = true
+    engine.advance(0.033)
+    expect(engine.ui.runResult).toMatchObject({ bestKillStreak: 2, bestMultiKill: 2 })
   })
 
   it('dying ends in defeat', () => {
@@ -442,11 +550,12 @@ describe('keyboard and focus', () => {
     expect(engine.ui.musicOn).toBe(true)
   })
 
-  it('menu keydown unlocks audio only when music is on', () => {
+  it('menu keydown unlocks audio when either music or SFX is enabled', () => {
     engine.toggleMusic()
+    engine.toggleSfx()
     key('KeyA')
     expect(audio.unlocked).toBe(false)
-    engine.toggleMusic()
+    engine.toggleSfx()
     key('KeyA')
     expect(audio.unlocked).toBe(true)
   })
@@ -497,6 +606,54 @@ describe('keyboard and focus', () => {
     b.remove()
   })
 
+  it.each(['touch', 'pen'])('wakes on completed %s activation rather than pointerdown, with a single click cue', pointerType => {
+    const button = document.createElement('button')
+    button.dataset.uiSfx = 'select'
+    document.body.append(button)
+    const initial = audio.wakeCalls
+    button.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType }))
+    expect(audio.wakeCalls).toBe(initial)
+    button.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType }))
+    expect(audio.wakeCalls).toBe(initial + 1)
+    button.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))
+    expect(audio.cues).toEqual(['select'])
+    button.remove()
+  })
+
+  it.each([
+    ['mouse', new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' })],
+    ['touch', new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch' })],
+    ['pen', new PointerEvent('pointerup', { bubbles: true, pointerType: 'pen' })],
+    ['Space', new KeyboardEvent('keydown', { bubbles: true, code: 'Space' })],
+    ['Enter', new KeyboardEvent('keydown', { bubbles: true, code: 'Enter' })],
+  ])('keeps the explicit audio control in place until the %s click completes', (_, event) => {
+    const button = document.createElement('button')
+    button.dataset.es2AudioUnlock = ''
+    document.body.append(button)
+    try {
+      button.dispatchEvent(event)
+      expect(engine.ui.audioUnlocked).toBe(false)
+      expect(engine.ui.settingsOpen).toBe(false)
+      button.click()
+      expect(engine.ui.audioUnlocked).toBe(true)
+      expect(audio.cues).toEqual(['ui'])
+    } finally {
+      button.remove()
+    }
+  })
+
+  it('recovers from completed tab clicks even when a context already exists', () => {
+    const button = document.createElement('button')
+    button.dataset.uiSfx = 'select'
+    document.body.append(button)
+    audio.unlocked = true
+    const initial = audio.wakeCalls
+    button.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))
+    expect(audio.wakeCalls).toBe(initial + 1)
+    expect(audio.cues).toEqual(['select'])
+    button.remove()
+  })
+
   it('shares select feedback across mouse, keyboard activation and listbox options', () => {
     const b = document.createElement('button')
     b.dataset.uiSfx = 'select'
@@ -525,7 +682,7 @@ describe('keyboard and focus', () => {
     b.dataset.uiSfx = 'managed'
     b.addEventListener('click', () => engine.selectJob('ranger'))
     b.click()
-    expect(audio.cues).toEqual(['select'])
+    expect(audio.cues).toEqual(['hero-select'])
     b.remove()
   })
 
@@ -539,6 +696,30 @@ describe('keyboard and focus', () => {
     // Permanent research has a bounded rank; further transactions must be denied.
     for (let attempt = 0; attempt < 100; attempt++) engine.buyPermanentUpgrade('power')
     expect(audio.cues.at(-1)).toBe('deny')
+  })
+})
+
+describe('ES3 live combat soundtrack pressure', () => {
+  it('counts living legacy and faction enemies together without counting defeated mobs', () => {
+    const intensity = vi.spyOn(audio, 'setCombatIntensity')
+    engine.selectJob('knight')
+    engine.selectRunMode('quick')
+    engine.start()
+    const s = engine.state
+    s.hero!.attack = 999
+    s.hero!.inv = 999
+    s.spawnT = 999
+    s.nextEventAt = Infinity
+    const mob = s.mobs[0]!
+    // The live opening faction wave is already present. Fifteen legacy actors
+    // alone would remain below the combat music threshold.
+    s.mobs = Array.from({ length: 15 }, (_, i) => ({ ...mob, x: 300 + i * 30, y: 100, hp: 100, max: 100 }))
+    engine.advance(.26)
+    expect(intensity).toHaveBeenLastCalledWith('combat')
+    // Only the few faction actors remain alive; corpses cannot sustain combat intensity.
+    s.mobs.forEach(m => { m.hp = 0 })
+    engine.advance(.26)
+    expect(intensity).toHaveBeenLastCalledWith('calm')
   })
 })
 
@@ -657,4 +838,108 @@ describe('hero active skill audio', () => {
     expect(engine.activateHeroSpecial()).toBe(false)
     expect(audio.cues).toEqual([cue])
   })
+})
+
+describe('ES3 early upgrade pacing', () => {
+  it.each([['quick', 12], ['standard', 14], ['challenge', 15], ['endless', 13]] as const)('sets a mode-specific initial XP threshold in a real run (%s)', (mode, need) => {
+    engine.selectRunMode(mode)
+    engine.start()
+    expect(engine.state.hero!.need).toBe(need)
+    expect(engine.state.hero!.level).toBe(1)
+    expect(engine.state.levelQueue).toBe(0)
+  })
+})
+
+it.each(['common', 'rare', 'epic', 'legendary', 'cursed'] as const)('plays the actual claimed relic rarity accent from a %s chest only once', tier => {
+  engine.start()
+  const s = engine.state, hero = s.hero!
+  s.mobs = []; s.spawnT = 100; s.nextEventAt = Infinity
+  s.events = [{ id: 1, kind: 'chest', tier, x: hero.x, y: hero.y, expiresAt: s.time + 30 }]
+  const play = vi.spyOn(audio, 'playSfx')
+  engine.advance(.016)
+  expect(engine.ui.specialChoice?.tier).toBe(tier)
+  const item = engine.ui.specialChoice!.items[0]!
+  const expected = ['common','rare','epic','legendary','cursed'].indexOf(item.cursed ? 'cursed' : item.rarity ?? 'common')
+  engine.chooseTreasure(item.id)
+  engine.chooseTreasure(item.id)
+  expect(play.mock.calls.filter(([cue]) => cue === 'treasureClaim')).toEqual([['treasureClaim', expected]])
+  expect(inventorySnapshot(s).items).toHaveLength(1)
+})
+
+describe('ES4 Hall build-time isolation', () => {
+  it('keeps the old V3 catalog and prevents talent commands when disabled', () => {
+    vi.stubEnv('VITE_ES4_HALL','0')
+    vi.stubEnv('VITE_ES2_UNLOCKED','1')
+    try {
+      const instance=createEngine({audio:new SpyAudio()})
+      const before=instance.ui.metaState?.embers
+      expect(instance.ui.metaState?.version).toBe(3)
+      instance.purchaseTalent('offense-edge',0)
+      expect(instance.ui.metaState?.embers).toBe(before)
+      expect(instance.ui.metaState?.hall).toBeUndefined()
+      instance.start()
+      expect(instance.state.hall).toBeUndefined()
+    } finally { vi.unstubAllEnvs() }
+  })
+  it('enables purchase and an immutable run snapshot in an isolated unlocked DEV build', () => {
+    vi.stubEnv('VITE_ES4_HALL','1')
+    vi.stubEnv('VITE_ES2_UNLOCKED','1')
+    try {
+      const instance=createEngine({audio:new SpyAudio()})
+      instance.selectHero('knight')
+      expect(instance.ui.metaState?.version).toBe(4)
+      expect(instance.cloudWallet).toBeUndefined()
+      const before=instance.ui.metaState!.embers
+      instance.purchaseTalent('offense-edge',0)
+      expect(instance.ui.metaState?.hall?.ownership['offense-edge']).toBe(1)
+      expect(instance.ui.metaState?.embers).toBe(before-40)
+      instance.start()
+      expect(instance.state.hall?.snapshot.ranks['offense-edge']).toBe(1)
+      expect(Object.isFrozen(instance.state.hall?.snapshot.ranks)).toBe(true)
+    } finally { vi.unstubAllEnvs() }
+  })
+})
+
+describe('real hero active video scenario', () => {
+  it('keeps a real Knight cast in live combat after defeating the staged crowd', () => {
+    const old = window.location.href
+    try {
+      window.history.replaceState(null, '', '?heroActiveVideoQa=1')
+      engine.selectHero('knight')
+      engine.selectRunMode('standard')
+      engine.start()
+      expect(engine.testApi.prepareHeroActiveVideo()).toBe(true)
+      const hero = engine.state.hero!
+      // A short evidence recording must not be interrupted by a level-up dialog.
+      expect(hero.need).toBeGreaterThan(1000)
+      expect(engine.state.mobs).toHaveLength(8)
+      expect(engine.activateHeroSpecial()).toBe(true)
+      expect(audio.cues).toContain('knight-special')
+      for (let i = 0; i < 90; i++) engine.advance(.033)
+      expect(engine.state.mode).toBe('play')
+      expect(engine.state.time).toBeGreaterThan(2)
+    } finally {
+      window.history.replaceState(null, '', old)
+    }
+  })
+  it('never changes an ordinary game without the explicit dev flag', () => {
+    engine.selectHero('knight')
+    engine.start()
+    const need = engine.state.hero!.need
+    const mobs = [...engine.state.mobs]
+    expect(engine.testApi.prepareHeroActiveVideo()).toBe(false)
+    expect(engine.state.hero!.need).toBe(need)
+    expect(engine.state.mobs).toEqual(mobs)
+  })
+})
+
+it('keeps the dedicated Shadowblade Q cue while damaging an explicit nearby target', () => {
+  engine.selectHero('shadowblade')
+  engine.start()
+  const hero=engine.state.hero!
+  engine.state.mobs=[{x:hero.x+24,y:hero.y,r:14,hp:10000,max:10000,type:'slime',speed:0,dmg:1,phase:0,hit:0,slow:0,stagger:0,kx:0,ky:0}]
+  audio.cues.length=0
+  expect(engine.activateHeroSpecial()).toBe(true)
+  expect(engine.state.mobs[0]!.hp).toBeLessThan(10000)
+  expect(audio.cues).toEqual(['shadowblade-special'])
 })

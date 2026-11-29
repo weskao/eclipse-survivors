@@ -4,7 +4,8 @@ import type { User, createCloudClient } from './firebase-wallet'
 import { cloudRuntime } from './cloud-runtime'
 
 type Status = 'unavailable' | 'loading' | 'guest' | 'syncing' | 'synced' | 'error' | 'conflict' | 'playtest'
-export function useCloudWallet(engine: Engine) {
+export type AccountNotice = 'success' | 'error'
+export function useCloudWallet(engine: Engine, notify?: (notice: AccountNotice) => void) {
   const runtime = cloudRuntime()
   const config = runtime.config
   const authOnly = runtime.mode === 'auth-only'
@@ -34,10 +35,12 @@ export function useCloudWallet(engine: Engine) {
     running = true
     status.value = 'syncing'
     try {
-      const result = await client.value.sync(uid, state.cloudWallet ?? null, state.embers, restoreOnly)
+      const result = await client.value.sync(uid, state.cloudWallet ?? null, state.embers, restoreOnly, engine.cloudWallet.adoptable())
       if (disposed || user.value?.uid !== uid || selected !== uid) return
       if (result.kind === 'conflict') { status.value = 'conflict'; return }
-      const applied = engine.cloudWallet.apply(result.wallet, state.embers, result.kind === 'upload')
+      // A failed adopt retries as a plain restore of the uploaded wallet; the guest keeps its copy.
+      const applied = result.kind === 'adopt' ? engine.cloudWallet.adopt(result.wallet)
+        : engine.cloudWallet.apply(result.wallet, state.embers, result.kind === 'upload')
       if (!applied) {
         status.value = 'error'
         if (engine.ui.metaState?.embers !== state.embers) queued = true
@@ -55,16 +58,26 @@ export function useCloudWallet(engine: Engine) {
       }
     }
   }
+  // Not part of `busy`: Firebase only rejects a closed popup ~10s later (2s poll + 8s grace),
+  // so the button stays clickable; a new attempt cancels the stale popup inside Firebase.
+  const signingIn = ref(false)
+  let attempt = 0
   async function login(): Promise<void> {
     if (!client.value || !observed.value || busy.value || running || user.value || !safeScreen()) return
-    busy.value = true
+    const id = ++attempt
+    signingIn.value = true
     status.value = 'guest'
-    try { await client.value.login() }
+    try {
+      await client.value.login()
+      if (!disposed && id === attempt) notify?.('success')
+    }
     catch (error) {
       const code = (error as { code?: string })?.code
+      if (disposed || id !== attempt) return
       console.warn('Google sign-in did not complete:', code ?? 'unknown')
       status.value = code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request' ? 'guest' : 'error'
-    } finally { busy.value = false }
+      if (status.value === 'error') notify?.('error')
+    } finally { if (id === attempt) signingIn.value = false }
   }
   async function logout(): Promise<void> {
     if (!client.value || busy.value || running) return
@@ -100,6 +113,6 @@ export function useCloudWallet(engine: Engine) {
   })
   const confirmed = computed(() => status.value === 'synced' && !!user.value && selected === user.value.uid &&
     engine.ui.metaState?.cloudWallet?.embers === engine.ui.metaState?.embers && !!engine.ui.metaState?.cloudWallet)
-  return { status, user, confirmed, busy: computed(() => busy.value || status.value === 'syncing' || status.value === 'loading'),
+  return { status, user, confirmed, signingIn, busy: computed(() => busy.value || status.value === 'syncing' || status.value === 'loading'),
     available: computed(() => !!client.value && observed.value), login, logout, sync }
 }

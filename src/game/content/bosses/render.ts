@@ -7,7 +7,7 @@ import { drawEnergyMissile } from '../../render/energy-art'
 import type { ProjectileArtId, ProjectileSprites } from '../../render/projectile-art'
 import type { VisualPresentationPolicy } from '../accessibility/presentation'
 
-const ATTACK_ART = import.meta.glob('../../../assets/es2/production/skills/boss-attacks/*.svg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
+import { ATTACK_ART } from './attack-art'
 const MATERIAL_ART = import.meta.glob('../../../assets/es2/production/skills/boss-materials/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
 export type BossMaterialKind = 'abyss' | 'frost' | 'infernal' | 'seraph'
 export type BossMaterialSprites = Partial<Record<BossMaterialKind, HTMLImageElement>>
@@ -33,7 +33,7 @@ let sharedMissiles: BossAttackSprites | undefined
 function loadSprites(sources: Record<string, string>, makeImage: () => HTMLImageElement): BossAttackSprites {
   const result: BossAttackSprites = {}
   for (const [path, url] of Object.entries(sources)) {
-    const id = path.split('/').pop()!.replace('.svg', '') as BossAttackId
+    const id = path.split('/').pop()!.replace(/(@3x\.webp|\.svg)$/, '') as BossAttackId
     const image = makeImage(); image.decoding = 'async'; image.src = url
     result[id] = image
   }
