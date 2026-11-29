@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {solveChain, mapSegment, sampleHumanPose, createHumanSkin, deformHumanSkin} from './human-motion.mjs'
+import {solveChain, mapSegment, sampleFootCycle, sampleHumanPose, createHumanSkin, deformHumanSkin} from './human-motion.mjs'
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-5,`${a} != ${b}`)
 const len=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
 const profile={width:108,height:134,armJoints:{weapon:[[.35,.2],[.28,.34],[.24,.48]],support:[[.66,.2],[.72,.34],[.74,.48]]},legJoints:{left:[[.43,.51],[.39,.69],[.35,.89]],right:[[.57,.51],[.61,.69],[.65,.89]]},regions:[[.28,.34,.16,.2],[.74,.48,.18,.19],[.72,.34,.17,.2],[.5,.35,.3,.3],[.5,.08,.19,.2],[.39,.69,.17,.2],[.35,.89,.17,.17],[.61,.69,.17,.2],[.65,.89,.17,.17],[.8,.5,.25,.32]]}
