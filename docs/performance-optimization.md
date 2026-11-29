@@ -12,8 +12,8 @@ Completion convention: mark `- [x]` only for verified work; record SHA, commands
 - [ ] Benchmark menu, skill tree, loading, normal combat, crowded combat, bosses and Q skills, repeated scene transitions.
 
 ## Wave 1 — Canvas 2D and draw operations
-- [x] Implement and unit-test minimap batching for disjoint enemy markers: synthetic 12 visible markers use 1 fill instead of 12; overlap/color order and clipping covered. Browser pixel/performance gate remains open.
-- [ ] Verify minimap pixel parity and frame cost in real browser at representative crowds and DPRs.
+- [x] Evaluate minimap batching in isolated unit tests and real Chromium; reject experiment due to antialiasing pixel differences, restore original renderer.
+- [ ] Find a pixel-preserving minimap optimization and verify actual frame cost before accepting it.
 - [ ] Profile background tiling and evaluate cached repeat surfaces/patterns with identical camera phase and resize behavior.
 - [ ] Audit offscreen culling for projectiles, damage numbers, particles, world markers and faction entities; preserve large boss/telegraph bounds.
 - [ ] Audit hero rig tile draws, depth ordering, state changes, alpha, compositing and gradients; optimize only measured hot spots.
@@ -43,4 +43,5 @@ Completion convention: mark `- [x]` only for verified work; record SHA, commands
 - [ ] Run relevant browser performance and visual/interaction regression workflows on latest HEAD.
 - [ ] Compare before/after results at matching settings; reject material regressions or unverified claims.
 - [ ] Desktop and mobile portrait/landscape; real iPhone Safari/Chrome thermal and sustained-play checks where available.
+- [x] Enable existing ES3 automated QA and ES4 ecosystem verification workflows for this branch only; no deployment.
 - [ ] All relevant latest-HEAD CI workflows green; record any manual acceptance gaps. No release without approval.
