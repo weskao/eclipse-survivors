@@ -66,4 +66,19 @@ const manifestUrl = new URL(manifestHref, dist)
 for (const { src } of JSON.parse(readFileSync(manifestUrl, 'utf8')).icons) {
   assert.ok(existsSync(new URL(src, manifestUrl)), `manifest icon ${src} does not resolve next to ${manifestHref}`)
 }
+// Ensure the emitted cache allowlist really covers the production Hall art.
+const hallWorker = readFileSync(new URL('hall-image-cache.js', dist), 'utf8')
+const hallCacheFiles = JSON.parse(hallWorker.match(/^const assetFiles = (\[.*\]);$/m)?.[1] ?? '[]')
+const hallCatalog = JSON.parse(readFileSync(new URL('../src/game/balance/hall-talents.json', import.meta.url), 'utf8')).talents
+assert.equal(new Set(hallCacheFiles).size, hallCacheFiles.length, 'duplicate cache URL')
+assert.ok(hallCacheFiles.every(path => /^assets\/[^/]+\.webp$/.test(path) && existsSync(new URL(path, dist))), 'cache must contain only emitted local WebP')
+const expectedHall = hallCatalog.map(node => node.id)
+const expectedLegacy = ['damage', 'maxhp', 'orb', 'magnet', 'blaze', 'shield', 'multi', 'bolt']
+const isHashedIcon = (path, id) => path.startsWith('assets/' + id + '@3x-') && path.endsWith('.webp')
+for (const id of expectedLegacy) assert.ok(hallCacheFiles.some(path => isHashedIcon(path, id)), 'missing cached legacy skill: ' + id)
+const emittedHall = expectedHall.filter(id => files.some(file => isHashedIcon('assets/' + file, id)))
+// A deliberately disabled release may tree-shake the complete ES4 view.
+assert.ok(emittedHall.length === 0 || emittedHall.length === 72, 'partial ES4 art bundle')
+for (const id of emittedHall) assert.ok(hallCacheFiles.some(path => isHashedIcon(path, id)), 'missing cached Hall skill: ' + id)
+console.log('Hall image cache allowlist: ' + hallCacheFiles.length + ' emitted stills')
 console.log('Release checks passed: relative module entry, version label, local art + mp3, no remote URLs, manifest + icons.')

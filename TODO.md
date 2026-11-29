@@ -269,6 +269,8 @@ No gameplay implementation or asset admission is claimed by the planning checkbo
 - [x] 72 WebP files present with individual canonical paths and art briefs (repository tree and provenance inventory).
 - [ ] Verify all 72 WebP paths, file hashes, dimensions, alpha and individual briefs against the catalog/provenance with automated tests.
 - [ ] Verify the WebP-only migration (72 temporary files removed, shared HallGrowthBoard and image Shimmer) in CI and real browser/device screenshots; approve the existing art only after visual QA. See [individual image paths and briefs](docs/es4/hall-art-manifest.md).
+- [ ] Verify the 72 replacement colorful WebPs and updated provenance are pushed (the original engraved assets are still present at the last audited HEAD); inspect all 72 at actual display size.
+- [ ] Verify production Hall image cache on Chromium/WebKit: old and new nodes share hashed URLs, warm/reopened Hall and reload reuse Cache Storage, a changed image alone downloads again, old hashes are retired, storage failure preserves native Shimmer/load/error, and no other traffic is intercepted. Isolated cache tests passed locally against a simulated no-worker baseline (4 RED, 4 GREEN); full build/device evidence pending.
 - [ ] Real owned/equipped progression, signature/resonance purchase and run effects; enable purchase only after persistence and runtime integration.
 - [ ] Actual responsive matrix, keyboard and touch behavior, motion and audio quality; WebP legibility and CI.
 
