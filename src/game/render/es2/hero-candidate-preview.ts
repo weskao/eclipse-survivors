@@ -133,9 +133,45 @@ for (const [folder, manifest] of keyframeBatches) {
     })
   }
 }
+// Isolate one native-run review group so recent independent frames do not
+// decode alongside all legacy atlases. This is an inspection page, not gameplay.
+const runReview = new URLSearchParams(window.location.search).get('runReview')
+const runReviewGroups = ['shadowblade-SW', 'spirit-summoner-SW', 'crimson-paladin-SW', 'crimson-paladin-N']
+if (runReview && runReviewGroups.includes(runReview)) {
+  type RunReviewManifest = {
+    pose?: string; direction?: string; frames?: unknown
+  }
+  const manifests = import.meta.glob<RunReviewManifest>(
+    '../../../assets/es2/production/heroes/{shadowblade,spirit-summoner,crimson-paladin}/candidates/*/manifest.json',
+    { eager: true, import: 'default' },
+  )
+  previewClips.length = 0
+  paused = true
+  for (const [path, manifest] of Object.entries(manifests).sort(([a], [b]) => a.localeCompare(b))) {
+    const match = path.match(/\/heroes\/([^/]+)\/candidates\/([^/]+)\/manifest\.json$/)
+    if (!match || manifest.pose !== 'run' || !Array.isArray(manifest.frames)) continue
+    const [, hero, folder] = match
+    const direction = manifest.direction?.toUpperCase()
+    if (hero + '-' + direction !== runReview || !direction || !hero || !folder) continue
+    for (const key of manifest.frames) {
+      if (typeof key?.file !== 'string' || !/^[\w.-]+\.webp$/.test(key.file)) continue
+      previewClips.push({
+        hero, pose: 'run', direction, cellPixels: 768, reviewKind: 'pending-keyframe',
+        folder, keyframe: typeof key.id === 'string' ? key.id : key.file,
+        url: import.meta.env.BASE_URL + `src/assets/es2/production/heroes/${hero}/candidates/${folder}/${key.file}`,
+      })
+    }
+  }
+}
+
 grid.setAttribute('aria-label', `${previewClips.length} candidate review panels`)
-document.querySelector<HTMLElement>('#candidate-summary')!.textContent +=
+if (runReview && runReviewGroups.includes(runReview)) {
+  document.querySelector<HTMLElement>('#candidate-summary')!.textContent =
+    `${runReview}: ${previewClips.length} independent run candidates · QA_PENDING · review only, not a continuous sequence.`
+} else {
+  document.querySelector<HTMLElement>('#candidate-summary')!.textContent +=
   ` ${pendingAtlases.length} additional pending atlases (review only). ${keyframeBatches.reduce((total, [, manifest]) => total + manifest.frames.length, 0)} independent keyframes (review only).`
+}
 
 const decodedSources = new Map<string, HTMLImageElement>()
 const tiles = previewClips.map(({ hero, pose, direction, url, cellPixels, reviewKind, folder, keyframe, mirrored = false }) => {
