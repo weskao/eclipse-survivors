@@ -22,7 +22,7 @@
 - **Numeric scope:** Read all 15 current domain/catalog JSON files, index.ts, config.ts and balance.test.ts; capture config snapshots/hashes from the execution commit. No new production JSON for telemetry or simulations. Use existing seeded engine and report real measured samples, not mock performance.
 
 - Read the linked spec, current `CLAUDE.md`, `TODO.md`, `docs/es4/deferred-endgame-scope.md` and applicable `.claude/rules`; re-fetch source HEAD and reconcile drift. Paths marked new are proposals, existing paths verified against the reviewed tree or to be confirmed before edit.
-- ES4 acceptance and explicit ES5 branch authorization precede implementation. Do not change ES4, develop/main, merge, deploy, open PR or force push without authorization. No personal paths or secrets.
+- ES4 acceptance and explicit ES5 branch authorization normally precede implementation; Stage 01 early-development exception is documented in release-stages.md, without waiving G0 for release. Do not change ES4, develop/main, merge, deploy, open PR or force push without authorization. No personal paths or secrets.
 - Dual tracks apply legitimate owned ranks and attuned keystones; standardized Apex uses an isolated snapshot. No hidden power scaling, mandatory build, or quality-dependent mechanics.
 - Numeric candidates in spec are not approved balance. Establish paired baseline and owner approval before tuning; do not infer human win rates from bots. Keep source/receipt/actor budgets and original rules with feature off.
 - Node 24, pnpm 11.22.0, TypeScript/Vue 3/Vite/Vitest; reuse engine/Canvas and existing PixiJS/audio owners; no new dependencies without justification. Use stable IDs, zh-TW/en, mobile/desktop a11y, 3× WebP and existing asset contracts.
@@ -108,6 +108,8 @@
 - [ ] **Step 5 — Commit:** `git add -- <reviewed task files>` (substitute exact paths listed above; inspect `git diff --cached`), then `git commit -m "feat: extend combat telemetry for balance attribution"`. No unrelated files.
 
 ### Task 5: Matrix report and CI smoke (W00-09/10)
+
+- [x] Stage 01 partial: offline matrix input enumeration (8,100 unique rows), bounded endless horizon and invalid/duplicate seed guards. `scripts/balance-simulation/matrix.test.mjs` Node fixture RED/GREEN, commit `21ce9dfc`. The actual runtime report, paired comparisons, smoke execution and CI gates are not complete.
 
 **Files:** New `scripts/balance-simulation/README.md`, `src/game/balance-simulation/report.ts`, `report.test.ts`; proposed script `scripts/balance-simulation/run.mjs` (use existing TS runner pattern after package inspection); docs `docs/es5/balance-baseline.md`
 

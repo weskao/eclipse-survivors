@@ -10,7 +10,7 @@
 
 **Spec:** [ES5 design](../specs/2026-11-28-es5-eclipse-ascension-design.md); [release stages](../../es5/release-stages.md).
 
-**Branch:** `feature/es5-stage-01-combat-balance` from accepted origin/develop only after G0.
+**Branch:** `feature/es5-stage-01-combat-balance` from accepted origin/develop after G0 by default. Owner explicitly authorized early isolated Stage 01 development from ES4 + develop on 2026-11-30; see [evidence](../../es5/evidence/stage-01-combat-balance.md). No release exception.
 
 ## Global Constraints
 
@@ -32,8 +32,10 @@
 ### S01-00 — Preflight
 
 **Files/owners:** CLAUDE.md, TODO.md, docs/es4/deferred-endgame-scope.md, docs/release-process.md (verify exact paths and existing tests at execution HEAD; no unrelated edits).
-**Requirement:** Verify accepted ES4 final SHA ancestry of develop, runtime/save/wallet/rollout and all gates. Read latest rules; record baseline; create target branch only after G0.
-**Acceptance:** G0 accepted and ancestor check exits 0; no write before gate.
+**Requirement:** Verify accepted ES4 final SHA ancestry of develop, runtime/save/wallet/rollout and all gates. Read latest rules; record baseline; owner authorizes target branch creation before G0 for development only.
+**Acceptance:** G0 accepted and ancestor check exits 0 before release-ready; isolated development permitted before gate.
+
+- [x] Create target branch and incorporate pinned ES4 and develop; verified remote ancestry. G0 remains open.
 
 - [ ] Capture actual prerequisite/measurement/verification evidence; if a defect is found, write a focused failing regression first and follow RED → GREEN → REFACTOR before changing source.
 - [ ] Record commands, results and limitations in evidence ledger; mark only verified task complete.
@@ -44,6 +46,8 @@
 **Requirement:** Inventory 15 JSON/catalog domains; measure six heroes × five legal investment states × existing modes; record baseline config SHA/hash and telemetry.
 **Acceptance:** legal fixtures and repeatable baseline; no gameplay mutation.
 
+- [x] Static 15-domain inventory with blob SHA and six/nine/77/289 counts recorded; no measured combat baseline yet.
+
 - [ ] Capture actual prerequisite/measurement/verification evidence; if a defect is found, write a focused failing regression first and follow RED → GREEN → REFACTOR before changing source.
 - [ ] Record commands, results and limitations in evidence ledger; mark only verified task complete.
 
@@ -52,6 +56,8 @@
 **Files/owners:** existing seeded simulation/engine tests; Wave 00 harness and reports (verify exact paths and existing tests at execution HEAD; no unrelated edits).
 **Requirement:** Reuse engine/harness; fixed seed/step/policy, smoke and 8,100 screening matrix (6×5×9×3×10), endless 15-min horizon; record actual coverage/censored runs; do not claim unrun matrix.
 **Acceptance:** same seed/policy/config/step produces same simulation hash; horizon separate.
+
+- [x] Offline matrix-input enumeration with 8,100 unique rows, uint32 seed validation and 900-second endless horizon; fixture RED/GREEN recorded. Real engine simulation and legal fixture execution remain open.
 
 - [ ] Add focused Vitest guard(s) for the acceptance above using authoritative config and real engine paths; run `pnpm exec vitest run <focused-test-path>` (replace placeholder with actual existing/new test path) and record expected RED for a reproduced defect/new rule, not fabricated failure for an already-passing audit.
 - [ ] Implement smallest proven fix or approved numeric change in owning source/JSON; no new domain for Stage 01. Preserve old values for extraction-only moves.

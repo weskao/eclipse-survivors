@@ -404,7 +404,7 @@ Legacy enemy output directory: `src/assets/es2/production/skills/enemy-dossier/`
 **Status: PLANNING STORED — implementation not started.** Owner-approved direction: dual-track C (D0–D2 power fantasy, D3–D5 mastery challenge), full legitimate permanent talents in both tracks with separate standardized Apex Trials, and semi-open chapters. All numeric candidates require measured approval. The original ES4 design snapshot was `e561550c3473d175661d5c7d4552020c830a282f`; documents are stored on ES4 at parent `1084ed56f759154b84bb5545bb8d07619bad1a1a` for handoff, not authorization to change gameplay. Reconcile against the accepted ES4 runtime before ES5 implementation.
 
 - [x] Consolidate ES4 deferred scope and owner-approved ES5 direction into the [document index](docs/es5/README.md), [design spec](docs/superpowers/specs/2026-11-28-es5-eclipse-ascension-design.md), [master plan](docs/superpowers/plans/2026-11-28-es5-00-master-plan.md) and nine Wave plans.
-- [ ] **G0:** Accept ES4 runtime, save/migration, QA and rollout gates; authorize the active separate ES5 Stage branch from accepted develop; pin execution HEAD and verify baseline.
+- [ ] **G0:** Accept ES4 runtime, save/migration, QA and rollout gates; retain G0 as a release gate; for Stage 01 only, owner authorized isolated development on the ES4-derived branch before integration into develop (2026-11-30). Pin and reverify the accepted baseline before release.
 - [ ] **[W00 — Balance Foundation](docs/superpowers/plans/2026-11-28-es5-wave-00-balance-foundation.md):** six heroes × five investment stages × nine existing modes × three policies × ten seeds = 8,100 proposed simulations; paired DPS/TTK, Q/proc/mitigation, XP, embers/min, pressure and performance.
 - [ ] **[W01 — Hero & Talent Balance](docs/superpowers/plans/2026-11-28-es5-wave-01-hero-talent-balance.md):** all 77 permanent nodes (5 legacy + 72 ES4), six Q skills, caps, stacking, hero identity and build viability; no hidden enemy power scaling.
 - [ ] **[W02 — Monster Ecology](docs/superpowers/plans/2026-11-28-es5-wave-02-monster-ecology.md):** E01–10, EL01–08, EN01–08, readable counters, threat budget, actor cap; original art identity and runtime QA.
@@ -418,19 +418,22 @@ Legacy enemy output directory: `src/assets/es2/production/skills/enemy-dossier/`
 
 **Cross-wave acceptance:** W00 measures the ES4 power increase before W01–04 tuning; W02/03/04 and W05/06 must use those same legal investment fixtures (fresh, legacy max, early, mid, mature) and identical paired seeds. W07 verifies reward/min and time-to-upgrade across both tracks without forcing high difficulty. W08 independently checks all six heroes, legacy flag-off parity, D1 baseline, Apex isolation and semi-open chapter persistence. No test, simulation, asset or release gate is marked passed by this planning commit.
 
-**Dependency order:** G0 → Stage 01 → other independently releasable stages as their own prerequisites are met; W08 continuous. [Release stages](docs/es5/release-stages.md) supersede A/B/C batching. See master plan for exact branch ownership and task dependencies. Original ES3, ES4 and art/QA items retain their existing states; historical CI evidence is not a claim about current HEAD.
+**Dependency order:** Stage 01 isolated development may run in parallel with G0 (owner authorization 2026-11-30); G0 remains required before release. Stage 01 → other independently releasable stages as their own prerequisites are met; W08 continuous. [Release stages](docs/es5/release-stages.md) supersede A/B/C batching. See master plan for exact branch ownership and task dependencies. Original ES3, ES4 and art/QA items retain their existing states; historical CI evidence is not a claim about current HEAD.
 
 ## ES5 — Release Stages (independent player releases)
 
 - [x] Document the staged delivery strategy, Balance JSON ownership and Stage 01 plan; documentation only.
-G0 prerequisite: use the single G0 checkbox in the ES5 Wave section above; no duplicate status.
+G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section above; no duplicate status. Stage 01 development exception and evidence: [Stage 01 evidence](docs/es5/evidence/stage-01-combat-balance.md).
 
 [Roadmap / Balance ownership / evidence rules](docs/es5/release-stages.md) · [Stage 01 plan](docs/superpowers/plans/2026-11-28-es5-stage-01-combat-balance.md). The following Stage gates are not implementation claims. Wave checkboxes above are aggregate views; keep them open until all mapped work is verified.
 
 ### Stage 01 — Combat Balance & Quality
-- [ ] S01-00: Preflight — Verify accepted ES4 final SHA ancestry of develop, runtime/save/wallet/rollout and all gates. Read latest rules; record baseline; create target branch only after G0.
+- [ ] S01-00: Preflight — Verify accepted ES4 final SHA ancestry of develop, runtime/save/wallet/rollout and all gates. Read latest rules; record baseline; owner authorized creation before G0, which remains open for release.
+  - [x] Create isolated Stage 01 from ES4 and merge pinned develop without changing upstream refs; see [Stage 01 evidence](docs/es5/evidence/stage-01-combat-balance.md).
 - [ ] S01-01: Combat baseline — Inventory 15 JSON/catalog domains; measure six heroes × five legal investment states × existing modes; record baseline config SHA/hash and telemetry.
+  - [x] Record all 15 balance blob hashes and confirm static catalog counts (six heroes, nine modes, 77 nodes / 289 ranks); actual combat measurement remains open.
 - [ ] S01-02: Deterministic simulation — Reuse engine/harness; fixed seed/step/policy, smoke and 8,100 screening matrix (6×5×9×3×10), endless 15-min horizon; record actual coverage/censored runs; do not claim unrun matrix.
+  - [x] Enumerate 8,100 unique screening input tuples in stable order; reject invalid/duplicate seeds and pin 900s endless horizon. Node fixture RED 3 failed → GREEN 3 passed, commit `21ce9dfc`; real engine execution remains open.
 - [ ] S01-03: Hero active skills — Verify six Q damage, CD, range, targets, hit parity, rejection/reset, animation/SFX; preserve original CD initially.
 - [ ] S01-04: Permanent talent audit — Audit 77 nodes/289 ranks, all effects and prerequisites, 2+1+1 attunement, actual UI/runtime parity, legacy/disabled path; preserve legitimate investment.
 - [ ] S01-05: Combat calculation — Reproduce and fix source attribution, crit, DR, heal, shield, invulnerability, cooldown, proc recursion, summon interactions, duplicate multipliers.

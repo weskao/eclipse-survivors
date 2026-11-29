@@ -1,0 +1,43 @@
+# ES5 Stage 01 — development evidence
+
+Owner authorization 2026-11-30: start isolated development before ES4 merges into develop. This supersedes only the development sequencing prerequisite, not G0 runtime, migration, wallet, art, device, CI, release or deployment checks.
+
+## S01-00 — source and integration
+- ES4 source: `0633a08f0f452c96a046d004f6f0ed68135c045b`.
+- Develop source: `61b1b43ccc166b77d3e03d05bfce77bb2f77ffd0`.
+- Two-parent Stage 01 merge: `4aa5dfd2300c45c21531542f7dcd62935d4f3b8b`.
+- Remote compare confirms both pinned commits are ancestors of `21ce9dfc83086fa849da2bbd9e9dc28278398aac`. Only Stage 01 written; upstream refs not moved. Preserved ES4 purchase diagnostics and touch activation when applying develop Hall animation checks. Integration is not a completed release gate.
+- Worktree status cannot be checked in the available execution environment; isolated GitHub ref used. No production wallet access, release, deploy, PR or force push.
+
+## S01-01 — static balance inventory
+Snapshot commit `21ce9dfc83086fa849da2bbd9e9dc28278398aac`. GitHub tree blob SHAs (Git object IDs, not SHA-256). Catalog count: 6 heroes, 9 modes, 5 legacy research nodes/25 ranks and 72 Hall nodes/264 ranks = 77/289. No combat measurement implied.
+
+| Domain path | Blob SHA |
+|---|---|
+| `src/game/balance/bosses.json` | `494aa6e2a11dc50a899b8b65221229a658c81054` |
+| `src/game/balance/combat.json` | `a9f0a96334ab947e9e1dd3921d8e9777c49707b9` |
+| `src/game/balance/enemies.json` | `73f8c91964cdfb2f970318e8e6d0188de0b9d7b0` |
+| `src/game/balance/events.json` | `71451336cc84892fe833ad260f2ef6e3ec657b2a` |
+| `src/game/balance/evolutions.json` | `f78005ba535c3dbf25c4ea218c12768ebf97d057` |
+| `src/game/balance/hall-effect-tuning.json` | `cea87d718df4e196beb07510e7fd26dbdcc29e90` |
+| `src/game/balance/hall-talents.json` | `aa4be6380b2b83f7224df0b41ffaec62c5ad44f0` |
+| `src/game/balance/heroes.json` | `1b05bff09b7993cf9f9b337f57f266e1766da387` |
+| `src/game/balance/meta.json` | `06092532cd21030e7cc2b069fa1890556a909bc2` |
+| `src/game/balance/modes.json` | `4591ae7db6651c5b2fd7a179cc1fc22328ddeff0` |
+| `src/game/balance/progression.json` | `d8355f3352bc7148f65ff112c8c9ed81169d432d` |
+| `src/game/balance/relics.json` | `a271753117eb74b525a39ab162b5dfa1c27637b5` |
+| `src/game/balance/skills.json` | `9f088ed2a283110decaa4d27a394c49b76346d76` |
+| `src/game/balance/weapons.json` | `07ea7f27c47207ee8a1d8ab2e6bf14dbcde964b9` |
+| `src/game/balance/world.json` | `d10ec9e5a340bcbbced3fb58c9430151503195a3` |
+
+## S01-02 — partial, offline scenario enumeration
+Implementation commit: [21ce9dfc](https://github.com/weskao/eclipse-survivors/commit/21ce9dfc83086fa849da2bbd9e9dc28278398aac).
+- Command: `node --test scripts/balance-simulation/matrix.test.mjs` (isolated Node 22 fixture harness, not full repository Node 24/pnpm/Vitest). RED: 3 failures, 0 passed; expected count 8100 and 810, missing invalid seed rejection. GREEN: 3 passed, 0 failed; `node --check scripts/balance-simulation/matrix.mjs` exit 0. Refactor unnecessary for this small implementation.
+- 8,100 unique input tuples enumerated from fixture shape; no simulation executed. 810 inputs per seed. Endless modes use 900s. Input labels are not validated legal Hall fixtures yet. Existing engine, real RNG injection, policy decisions, telemetry, paired reporting and Vitest still pending.
+- Package test command includes new Node tests. [CI for implementation SHA](https://github.com/weskao/eclipse-survivors/actions/runs/46298997203) pending at first observation; ordinary CI job is not evidence of full verification. Exact latest HEAD must be checked again.
+
+## S01-10 — numeric change status
+No production balance JSON or gameplay values changed. No before/after DPS, survival, TTK, XP or embers data. No candidate tuning approved or published.
+
+## Open gates
+G0; all S01 parent tasks; real legal fixtures and engine runs; Q/talent/proc/BAL-01/BAL-02/monster/build/economy audits; full pnpm test/typecheck/build/check-release and make verify; exact HEAD CI; actual desktop/mobile/tablet/foldable gameplay, audio and physical QA. No claim of release-ready/published. No Stage 02 work.
