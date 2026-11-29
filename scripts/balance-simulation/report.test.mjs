@@ -1,0 +1,45 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { compareRuns } from './report.mjs'
+
+const context = { policyVersion: 'v1', fixtureVersion: 'v1', stepSeconds: 1 / 60, flags: 'hall-isolated' }
+const row = (seed, outcome, dps = 10) => ({
+  heroId: 'knight', stage: 'fresh', mode: 'endless', policy: 'casual', seed,
+  horizonSeconds: 900, outcome, metrics: outcome === 'error' ? {} : { dps },
+})
+const batch = (runs, changes = {}) => ({ ...context, configSha: 'baseline', runs, ...changes })
+
+test('pairs by scenario, not row position, and reports actual paired deltas', () => {
+  const before = batch([row(1, 'loss', 10), row(2, 'censored', 20)])
+  const after = batch([row(2, 'censored', 24), row(1, 'win', 12)], { configSha: 'candidate' })
+  const result = compareRuns(before, after)
+  assert.equal(result.pairs, 2)
+  assert.deepEqual(result.metrics.dps, { count: 2, medianBefore: 15, medianAfter: 18, medianDelta: 3, p90Delta: 4 })
+  assert.deepEqual(result.beforeOutcomes, { win: 0, loss: 1, censored: 1, error: 0 })
+  assert.deepEqual(result.afterOutcomes, { win: 1, loss: 0, censored: 1, error: 0 })
+})
+
+test('rejects missing, duplicate or incompatible scenario and context pairs', () => {
+  const before = batch([row(1, 'loss'), row(2, 'censored')])
+  for (const invalid of [batch([row(1, 'loss')]), batch([row(1, 'loss'), row(1, 'loss')]), batch([row(1, 'loss'), row(3, 'loss')]), batch(before.runs, { policyVersion: 'v2' }), batch(before.runs, { fixtureVersion: 'v2' }), batch(before.runs, { stepSeconds: 0.1 }), batch(before.runs, { flags: 'legacy' })]) {
+    assert.throws(() => compareRuns(before, invalid), RangeError)
+  }
+})
+
+test('retains errors and censored outcomes without inventing missing metrics or hardware data', () => {
+  const before = batch([row(1, 'error'), row(2, 'censored', 0)])
+  const after = batch([row(1, 'win', 30), row(2, 'censored', 5)])
+  const result = compareRuns(before, after)
+  assert.equal(result.pairs, 2)
+  assert.equal(result.beforeOutcomes.error, 1)
+  assert.equal(result.afterOutcomes.censored, 1)
+  assert.equal(result.metrics.dps.count, 1)
+  assert.equal(result.metrics.dps.medianDelta, 5)
+  assert.equal(result.deviceMetrics, 'not measured')
+})
+
+test('rejects incomplete scenario identity rather than treating missing values as equal', () => {
+  const incomplete = row(1, 'win')
+  delete incomplete.seed
+  assert.throws(() => compareRuns(batch([incomplete]), batch([incomplete])), RangeError)
+})
