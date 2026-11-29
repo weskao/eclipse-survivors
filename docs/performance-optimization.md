@@ -12,14 +12,16 @@ Completion convention: mark `- [x]` only for verified work; record SHA, commands
 - [ ] Benchmark menu, skill tree, loading, normal combat, crowded combat, bosses and Q skills, repeated scene transitions.
 
 ## Wave 1 — Canvas 2D and draw operations
-- [ ] Reduce minimap enemy path fills while preserving order, color, clipping and overlap semantics; measure operation count.
+- [x] Implement and unit-test minimap batching for disjoint enemy markers: synthetic 12 visible markers use 1 fill instead of 12; overlap/color order and clipping covered. Browser pixel/performance gate remains open.
+- [ ] Verify minimap pixel parity and frame cost in real browser at representative crowds and DPRs.
 - [ ] Profile background tiling and evaluate cached repeat surfaces/patterns with identical camera phase and resize behavior.
 - [ ] Audit offscreen culling for projectiles, damage numbers, particles, world markers and faction entities; preserve large boss/telegraph bounds.
 - [ ] Audit hero rig tile draws, depth ordering, state changes, alpha, compositing and gradients; optimize only measured hot spots.
 - [ ] Profile Pixi pass submissions, texture reuse, blend-mode breaks, batching, fallback and resource disposal; no duplicate Canvas/Pixi effects.
 
 ## Wave 2 — Cache and memory
-- [ ] Audit cache hit/miss, bounded eviction, image readiness and source changes (including tint and glow caches).
+- [x] Implement and unit-test bounded LRU retention for mob tint rasters (8 variants/source) and particle sprites (64 variants); preserve quantization and context fallback.
+- [ ] Audit real-workload hit/miss, image readiness and source changes (including glow caches); compare CPU and allocation cost.
 - [ ] Measure decode cost, sprite atlas sizes, texture memory, menu/skill-card loading and preload priorities; preserve WebP and visual fidelity.
 - [ ] Audit transient allocations, particle buffers and pooling, with evidence before introducing pools.
 - [ ] Verify cache invalidation and cleanup on resize, quality changes, run reset and unmount; no unbounded memory growth.
