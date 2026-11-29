@@ -1,5 +1,27 @@
 # TODO — Eclipse Survivors
 
+## Pending artwork — mandatory SVG-to-WebP handoff template
+
+Governing rules: [asset-workflow.md](.claude/rules/asset-workflow.md) and [webp-assets.md](.claude/rules/webp-assets.md). Add a real entry using the following template whenever a new temporary illustration is introduced; this template itself is not an outstanding asset. Reuse the same entry through promotion. Each stage is checked only with evidence. Existing approved WebPs must not be replaced by placeholders.
+
+```markdown
+### ART-<stable-id> — <feature / asset name>
+- Owner / stable asset ID: <domain catalog or resolver; exact ID>
+- Consumers: <all actual UI tabs/cards/HUD/dialogs or renderer/animation states>
+- Placeholder: <repo-relative id-placeholder.svg; binding file and symbol>
+- Final targets: <exact id@3x.webp; id@3x-animated.webp if applicable; manifest/atlas>
+- References: <existing approved art paths and character identity; inspect before generating>
+- Production brief: <independently authored high-detail full-color fantasy artwork; subject, pose/action, materials, palette, lighting, composition, silhouette, particles/effects, style; NOT a rasterized SVG>
+- Dimensions: <logical W×H, native 3× W×H, aspect, transparency, anchors/safe area, no text or UI border unless required>
+- Motion: <static or animation; direction/keyframes, duration/FPS, loop/one-shot, seamless endpoints, static frame, reduced motion and memory/size budget>
+- Handoff: <source/PNG/GIF preview if requested; Polytool conversion; final WebP, manifest and provenance>
+- [ ] Temporary SVG, stable binding, real consumer and brief implemented; test evidence: <link>
+- [ ] Final art independently generated and verified against brief; files/dimensions/decode/hash/animation: <evidence>
+- [ ] Final WebP applied through the same binding, all consumers and reduced motion verified; commit: <SHA>
+- [ ] Temporary SVG and obsolete placeholder code/imports/branches/styles removed; reference scan and regression: <evidence>
+- [ ] Full verification and real desktop/mobile visual/animation acceptance; CI/device evidence: <links or explicit blocker>
+```
+
 ## Six-hero base art and animation completion (2026-11-27, QA_PENDING)
 
 Audit baseline: `cd719ce9b12e54e8453b3ddfc097fd8ef8cc7e6f`. This is a source/CI inventory, not human visual approval. The existing six heroes have artwork and a render path; this is not proof of complete native-3× motion. Do not count isolated candidate keyframes, generated rig poses, mirrored reuse, or nominal upscaled atlas dimensions as independently authored native frames.
