@@ -7,13 +7,15 @@ Completion convention: mark `- [x]` only for verified work; record SHA, commands
 
 ## Wave 0 — baseline
 - [x] Inventory existing renderer: Canvas 2D with dedicated Pixi VFX; viewport culling before depth sorting, reused depth array, particle/tint/weather/glow caches and ES2 performance harness already exist.
-- [ ] Capture baseline on identical seeded scenarios, device, viewport, DPR, graphics settings and browser.
+- [x] Configure same-runner Chromium baseline capture using the immutable ES4 source SHA and existing benchmark script; publish separate artifacts.
+- [ ] Capture and compare completed baseline/optimized runs with matching scenario, viewport, DPR, graphics settings and browser; physical-device baseline remains separate.
 - [ ] Report p50/p95/p99 frame intervals, CPU draw/step time, missed frames, Canvas paint operations, Pixi draw calls (if available), heap and texture memory.
 - [ ] Benchmark menu, skill tree, loading, normal combat, crowded combat, bosses and Q skills, repeated scene transitions.
 
 ## Wave 1 — Canvas 2D and draw operations
 - [x] Evaluate minimap batching in isolated unit tests and real Chromium; reject experiment due to antialiasing pixel differences, restore original renderer.
 - [ ] Find a pixel-preserving minimap optimization and verify actual frame cost before accepting it.
+- [x] Cache the menu radial shade by Canvas context, viewport and DPR: 120 allocations to 1; six retained tests and eight Chromium shade cases passed with zero changed channels.
 - [ ] Profile background tiling and evaluate cached repeat surfaces/patterns with identical camera phase and resize behavior.
 - [ ] Audit offscreen culling for projectiles, damage numbers, particles, world markers and faction entities; preserve large boss/telegraph bounds.
 - [ ] Audit hero rig tile draws, depth ordering, state changes, alpha, compositing and gradients; optimize only measured hot spots.
