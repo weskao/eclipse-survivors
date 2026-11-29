@@ -38,8 +38,21 @@ const subtitle = computed(() => {
     ? summary + t(' · ⚠ 儲存未確認，未發放永久獎勵') : summary
 })
 const {progress,revealing,begin,finish:finishReveal}=useTallyClock()
+// A fresh mouse press inside the result is required. Keyboard-generated
+// clicks (detail=0), touch/pen and a click carried over from combat never skip.
+let mousePress=false
+function rememberMouse(event:PointerEvent){
+  mousePress=event.pointerType==='mouse' && event.button===0
+}
+function skipByMouse(event:MouseEvent){
+  const pressed=mousePress
+  mousePress=false
+  if(pressed&&event.button===0&&event.detail>0&&(!('pointerType' in event)||event.pointerType==='mouse'))finishReveal()
+}
+function cancelMousePress(){mousePress=false}
 let revealedRun:string|undefined
 watch(() => [props.active, props.result?.id, props.still] as const, ([active,id,still]) => {
+  cancelMousePress()
   finishReveal()
   if(!active||!id||id===revealedRun)return
   revealedRun=id
@@ -101,8 +114,8 @@ const presentedReward = computed(() => valuePresentation(preparedReward.value))
 <template>
   <Es2Dialog :active="active" :title="heading.text" :subtitle="subtitle" wide variant="result" :dismissible="false" :tone="victory ? 'victory' : 'defeat'">
     <template v-if="heading.icon" #title-leading><span class="es2-result-outcome-icon" data-result-outcome-icon :data-result-icon-revealing="revealing ? 'true' : undefined" aria-hidden="true">{{ heading.icon }}</span></template>
-    <template #header-actions><button type="button" class="es2-close es2-result-skip" :disabled="!revealing" :style="{ visibility: revealing ? 'visible' : 'hidden' }" :aria-label="t('跳過結算動畫')" :title="t('跳過結算動畫')" @click="finishReveal">»</button></template>
-    <div class="es2-result" :class="{ 'es2-result--victory': victory }" :data-result-revealing="revealing ? 'true' : undefined" @click="finishReveal">
+    <template #header-actions><button type="button" class="es2-close es2-result-skip" :disabled="!revealing" :style="{ visibility: revealing ? 'visible' : 'hidden' }" :aria-label="t('跳過結算動畫')" :title="t('跳過結算動畫')" tabindex="-1" @pointerdown="rememberMouse" @pointercancel="cancelMousePress" @click="skipByMouse">»</button></template>
+    <div class="es2-result" :class="{ 'es2-result--victory': victory }" :data-result-revealing="revealing ? 'true' : undefined" @pointerdown="rememberMouse" @pointercancel="cancelMousePress" @click="skipByMouse">
       <div v-if="active && victory" class="es2-victory-celebration" data-es2-victory-celebration aria-hidden="true">
         <span class="es2-victory-halo"></span>
         <span v-for="index in 16" :key="index" class="es2-victory-spark" data-es2-victory-spark
@@ -123,6 +136,6 @@ const presentedReward = computed(() => valuePresentation(preparedReward.value))
         <slot name="cloud" />
       </div>
     </div>
-    <template #actions><slot name="actions"><button type="button" class="es2-primary" data-ui-sfx="managed" @click="finishReveal(); emit('again')">{{ t("再次挑戰 ✦") }}</button><button type="button" class="es2-secondary" data-ui-sfx="managed" @click="finishReveal(); emit('home')">{{ t("返回主選單") }}</button></slot></template>
+    <template #actions><slot name="actions"><button type="button" class="es2-primary" data-ui-sfx="managed" @click="emit('again')">{{ t("再次挑戰 ✦") }}</button><button type="button" class="es2-secondary" data-ui-sfx="managed" @click="emit('home')">{{ t("返回主選單") }}</button></slot></template>
   </Es2Dialog>
 </template>

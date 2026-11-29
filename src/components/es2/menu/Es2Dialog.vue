@@ -17,7 +17,8 @@ const focusable = (): HTMLElement[] => Array.from(dialog.value?.querySelectorAll
 async function focusIn(): Promise<void> {
   previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
   await nextTick()
-  if (props.active) (focusable()[0] ?? dialog.value)?.focus()
+  // Result entry must not focus an action while the final combat key is held.
+  if (props.active) (props.variant === 'result' ? dialog.value : focusable()[0] ?? dialog.value)?.focus()
 }
 function restoreFocus(): void {
   if (previousFocus?.isConnected) previousFocus.focus()

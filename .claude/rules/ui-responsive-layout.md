@@ -38,7 +38,7 @@ These requirements are mandatory for **every** new/edited player-facing feature 
 
 - **Archive cards:** All relic, skill, monster/Boss and achievement cards reuse `Es2ArchiveCard` and its centered `.es2-archive-art` slot, shared title and Info action. Only art source, rarity, discovery state and supplemental text vary. Center placeholders and atlas frames too; preserve original aspect ratio, discovery gating, and independent Info hit targets. Validate image/slot geometry across the responsive matrix.
 
-- **Result reveal and navigation:** victory and defeat share a bounded animation clock; click/tap the report or skip control to settle all values immediately. Honor reduced motion/flashing, never replay the same run, cancel frames on exit. Keep pinned actions and allow report-only scrolling if needed for small or zoomed displays. The destination lobby shell must be opaque on its first paint; animate child content only, never expose the previous combat canvas during menu entry.
+- **Result reveal and navigation:** victory and defeat share a bounded animation clock; Only a fresh primary mouse press and click inside the report or on its skip control may settle all values immediately. Keyboard-generated clicks, touch/pen and carry-over combat clicks never skip. Focus the result container on entry, not an action; keyboard navigation and deliberate Retry/Home activation remain available. Honor reduced motion/flashing, never replay the same run, cancel frames on exit. Keep pinned actions and allow report-only scrolling if needed for small or zoomed displays. The destination lobby shell must be opaque on its first paint; animate child content only, never expose the previous combat canvas during menu entry.
 
 ## Numeric typography
 
