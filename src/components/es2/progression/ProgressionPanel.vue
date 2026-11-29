@@ -107,8 +107,8 @@ const masteryProgress = computed(() => {
         <button type="button" data-ui-sfx="select" :aria-pressed="researchView==='core'" @click="researchView='core'">{{ t('核心研究') }}</button>
         <button type="button" data-es4-entry data-ui-sfx="select" :aria-pressed="researchView==='ascendancy'" @click="researchView='ascendancy'"><span class="hall-route-label">{{ t('暮蝕昇華') }}</span> <span class="hall-route-preview" data-es4-preview-badge>{{ t('預覽') }}</span></button>
       </div>
-      <HallGrowthBoard ref="coreBoard" v-show="researchView==='core'" :nodes="research" :writable="writable" tree @purchase="emit('research', $event.id)" />
-      <HallTalentExplorer @core-prerequisite="jumpToCore" v-if="hallFeature.visible && researchView==='ascendancy'" :state="state" :hero="masteryHero" :writable="writable && hallFeature.playable" @purchase="(id,rank)=>emit('talent',id,rank)" @attune="(u,s,r)=>emit('attune',u,s,r)"/>
+      <HallGrowthBoard ref="coreBoard" v-show="researchView==='core'" :nodes="research" :visible="category==='research' && researchView==='core'" :writable="writable" tree @purchase="emit('research', $event.id)" />
+      <HallTalentExplorer @core-prerequisite="jumpToCore" v-if="hallFeature.visible && researchView==='ascendancy'" :state="state" :hero="masteryHero" :visible="category==='research'" :writable="writable && hallFeature.playable" @purchase="(id,rank)=>emit('talent',id,rank)" @attune="(u,s,r)=>emit('attune',u,s,r)"/>
     </section>
 
     <section v-show="category === 'mastery'" id="hall-category-mastery" data-hall-category="mastery" role="tabpanel" aria-labelledby="hall-tab-mastery" :aria-label="t('英雄專精')" class="es2-progression-section">
@@ -121,7 +121,7 @@ const masteryProgress = computed(() => {
 
     <section v-show="category === 'unlocks'" id="hall-category-unlocks" data-hall-category="unlocks" role="tabpanel" aria-labelledby="hall-tab-unlocks" :aria-label="t('起始裝備與祝福')" class="es2-progression-section">
       <p class="es2-progression-caption">{{ t("已解鎖的效果由遊戲整合層在開局時套用，不會改變進行中的戰鬥。") }}</p>
-      <HallGrowthBoard :nodes="unlocks" :writable="writable" @purchase="unlock" />
+      <HallGrowthBoard :nodes="unlocks" :visible="category==='unlocks'" :writable="writable" @purchase="unlock" />
     </section>
 
     <section v-show="category === 'achievements'" id="hall-category-achievements" data-hall-category="achievements" role="tabpanel" aria-labelledby="hall-tab-achievements" :aria-label="t('永久成就')" class="es2-progression-section">
@@ -156,7 +156,7 @@ const masteryProgress = computed(() => {
 .es2-progression-achievements article.locked{opacity:.62}
 .es2-progression-achievements article strong{font-size:.84rem;flex:1}
 .es2-progression-achievements small{font-size:.75rem}
-@media(prefers-reduced-motion:reduce){.es2-progression-panel *{scroll-behavior:auto;transition:none!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){:global(html:not([data-es2-reduce-motion="false"]) .es2-progression-panel *){scroll-behavior:auto;transition:none!important;animation:none!important}}
 .hall-mastery-track{position:relative;width:100%;height:12px;border:1px solid #90774b;border-radius:8px;background:#0c1722;overflow:hidden}
 .hall-mastery-track i{position:relative;display:block;height:100%;overflow:hidden;border-radius:inherit;background:linear-gradient(90deg,#8b6a3a,#d2a95f 72%,#f1d08e);transition:width .65s cubic-bezier(.17,.76,.23,1)}
 .hall-mastery-track .hall-xp-sheen{position:absolute;inset:0;background:linear-gradient(105deg,transparent 28%,#fff0c7a0 50%,transparent 72%);transform:translateX(-100%);animation:hall-xp-shimmer 1.05s .25s ease-out both}

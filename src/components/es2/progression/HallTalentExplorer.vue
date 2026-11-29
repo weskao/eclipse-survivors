@@ -10,7 +10,7 @@ import HallGrowthBoard from './HallGrowthBoard.vue'
 import { vImageShimmer } from '../../shared/image-shimmer'
 import type { HallNode, HallNumericValue } from './hall-model'
 
-const props = withDefaults(defineProps<{ state: MetaState; hero: string; writable?: boolean }>(), {writable:false})
+const props = withDefaults(defineProps<{ state: MetaState; hero: string; writable?: boolean; visible?: boolean }>(), {writable:false,visible:true})
 const emit = defineEmits<{ purchase: [id:string, rank:number]; attune: [universal:string[], signature:string|null, resonance:string|null]; corePrerequisite: [id:string] }>()
 const live = computed(() => props.writable && props.state.version === 4 && !!props.state.hall && !props.state.cloudWallet)
 const ownership = computed(() => props.state.hall?.ownership ?? {})
@@ -181,8 +181,8 @@ function changeTree(id:string){if(trees.some(x=>x===id))selectTree(id as Tree)}
       <input v-if="view==='list'" v-model="query" type="search" :aria-label="localized('搜尋技能','Search talents')" :placeholder="localized('搜尋技能','Search talents')"/>
     </div>
     <p v-if="!live" class="es4-notice">{{ localized('新能力尚未開放購買。預覽不會消耗餘燼，既有研究仍可正常升級。','New talents are not yet purchasable. Preview never spends embers; original research remains available.') }}</p>
-    <HallGrowthBoard v-if="nodes.length" v-show="!hoverGroup" ref="growthBoard" :key="selectedGroup.id" navigable-requirements @prerequisite="jumpToPrerequisite" :nodes="nodes" :tree="view==='graph' && tree!=='synergy'" :writable="live && !hoverGroup" :preview="!live" :class="{'es4-list':view==='list'}" @purchase="emit('purchase',$event.id,$event.rank)"/>
-    <HallGrowthBoard v-if="hoverGroup && previewNodes.length" :key="'hover:'+hoverGroup.id" data-es4-route-preview inert :nodes="previewNodes" :tree="view==='graph' && tree!=='synergy'" :writable="false" :preview="!live" :class="{'es4-list':view==='list'}"/>
+    <HallGrowthBoard v-if="nodes.length" v-show="!hoverGroup" ref="growthBoard" :key="selectedGroup.id" navigable-requirements @prerequisite="jumpToPrerequisite" :nodes="nodes" :visible="visible && !hoverGroup" :tree="view==='graph' && tree!=='synergy'" :writable="live && !hoverGroup" :preview="!live" :class="{'es4-list':view==='list'}" @purchase="emit('purchase',$event.id,$event.rank)"/>
+    <HallGrowthBoard v-if="hoverGroup && previewNodes.length" :key="'hover:'+hoverGroup.id" data-es4-route-preview inert :nodes="previewNodes" :visible="visible" :tree="view==='graph' && tree!=='synergy'" :writable="false" :preview="!live" :class="{'es4-list':view==='list'}"/>
     <p v-if="!(hoverGroup ? previewNodes : nodes).length" role="status">{{ localized('沒有符合的技能','No matching talents') }}</p>
     <section v-if="live" class="es4-attunement" :aria-label="localized('調律','Attunement')">
       <h4>{{ localized('調律配置','Attunement') }} · {{ equipped?.universal.length ?? 0 }}/2 · {{ selectedSignature ? 1 : 0 }}/1 · {{ equipped?.resonance ? 1 : 0 }}/1</h4>
@@ -197,7 +197,7 @@ function changeTree(id:string){if(trees.some(x=>x===id))selectTree(id as Tree)}
   </section>
 </template>
 <style scoped>
-.es4-constellation{color:#e8d8bd;min-width:0;background:radial-gradient(ellipse at 50% 0%,#28374766,transparent 65%);border-top:1px solid #a58a5355;padding:12px 0;animation:es4-enter .2s ease-out both}
+.es4-constellation{color:#e8d8bd;min-width:0;background:radial-gradient(ellipse at 50% 0%,#28374766,transparent 65%);border-top:1px solid #a58a5355;padding:12px 0}
 .es4-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .es4-heading h3{margin:3px 0;color:#edcf98;font-size:clamp(1rem,2.2vw,1.4rem);letter-spacing:.045em}
 .es4-heading small{color:#b9a17a;font:600 .65rem var(--es2-font-numeric), system-ui;letter-spacing:.12em}
@@ -232,7 +232,6 @@ function changeTree(id:string){if(trees.some(x=>x===id))selectTree(id as Tree)}
 .es4-constellation button:focus-visible,.es4-tools input:focus-visible{outline:2px solid #ffde9d;outline-offset:2px}
 @media(hover:hover) and (pointer:fine){.es4-medallions button:hover .es4-medal{transform:translateY(-2px);box-shadow:0 0 0 2px #a08454,0 0 12px var(--medal-color)}}
 @media(max-width:480px){.es4-medallions{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.es4-medal{width:44px}.es4-tree-nav button{font-size:.76rem}}
-@keyframes es4-enter{from{opacity:.7;transform:translateY(3px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.es4-constellation,.es4-medal{animation:none!important;transition:none!important;transform:none!important}}
 :global([data-es2-reduce-motion="true"] .es4-constellation),:global([data-es2-reduce-flashing="true"] .es4-constellation){animation:none!important}
 :global([data-es2-reduce-motion="true"] .es4-medal),:global([data-es2-reduce-flashing="true"] .es4-medal){transition:none!important;transform:none!important}
