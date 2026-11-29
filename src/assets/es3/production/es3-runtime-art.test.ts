@@ -85,7 +85,46 @@ describe('ES3 uploaded native contact textures', () => {
 
 describe('ES3 identity-safe native enemy candidates', () => {
   const dir = join(root, 'enemies', 'candidates')
-  const candidates = readdirSync(dir, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name)
+  const folders = readdirSync(dir, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name)
+  const candidates = folders.filter(folder => folder.includes('-death-native3x-'))
+  const factionBatches = ['faction-death-batch-01', 'faction-death-batch-02']
+  it('classifies all review folders without treating faction batches as legacy native sheets', () => {
+    expect(folders.sort()).toEqual([...candidates, ...factionBatches].sort())
+  })
+  it.each(factionBatches)('%s preserves the ten isolated faction review assets and their recorded WebP bytes', folder => {
+    const base = join(dir, folder)
+    const batch = JSON.parse(readFileSync(join(base, 'manifest.json'), 'utf8')) as {
+      status: string; assets: Array<{
+        id: string; path: string; source: string; sourceSha256: string; sha256: string;
+        bytes: number; columns: number; rows: number; frames: number; frameWidth: number; frameHeight: number;
+        status: string; native3x?: boolean; native3xAccepted?: boolean;
+        required3xCell?: number; required3xPx?: number; meetsCurrent3xDimensions?: boolean; pixelDimensionsMeet3x?: boolean;
+      }>
+    }
+    expect(batch.status).toBe('review-only')
+    expect(batch.assets.map(asset => asset.id).sort()).toEqual([
+      'berserker', 'crystal-sentinel', 'dark-archer', 'fire-imp', 'frost-wraith',
+      'necromancer', 'phantom', 'plague-carrier', 'shadow-assassin', 'shield-guardian',
+    ])
+    expect(readdirSync(base).filter(name => name.endsWith('.webp')).sort()).toEqual(batch.assets.map(asset => asset.path).sort())
+    for (const asset of batch.assets) {
+      const bitmap = readFileSync(join(base, asset.path))
+      expect([asset.columns, asset.rows, asset.frames]).toEqual([2, 2, 4])
+      expect(alphaWebpDimensions(bitmap)).toEqual([asset.frameWidth * 2, asset.frameHeight * 2])
+      expect(bitmap.length).toBe(asset.bytes)
+      expect(createHash('sha256').update(bitmap).digest('hex')).toBe(asset.sha256)
+      expect(asset.sourceSha256).toMatch(/^[a-f0-9]{64}$/)
+      if (folder === factionBatches[0]) {
+        expect(asset.status).toBe('needs-review')
+        expect(asset.native3x).toBe(false)
+        expect(asset.meetsCurrent3xDimensions).toBe(asset.frameWidth >= asset.required3xCell!)
+      } else {
+        expect(asset.status).toBe('review-only')
+        expect(asset.native3xAccepted).toBe(false)
+        expect(asset.pixelDimensionsMeet3x).toBe(asset.frameWidth >= asset.required3xPx!)
+      }
+    }
+  })
   it('contains exactly one isolated native death candidate for every legacy enemy', () => {
     expect(candidates.map(folder => folder.split('-death-native3x-')[0]).sort())
       .toEqual(['bat', 'goblin', 'golem', 'slime', 'warlock'])

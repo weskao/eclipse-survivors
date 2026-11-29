@@ -41,6 +41,12 @@ try {
       assert.deepEqual(report.contactArt, ['normal', 'heavy', 'critical', 'elemental', 'evolved', 'hero', 'critical'])
       assert.deepEqual(report.nativeDeathArt, { slime: 4, bat: 4, goblin: 4, golem: 4, warlock: 4 })
       assert.equal(report.liveDeathLifecycle, true)
+      assert.deepEqual([...report.factionArt].sort(), [
+        'berserker', 'crystal-sentinel', 'dark-archer', 'fire-imp', 'frost-wraith',
+        'necromancer', 'phantom', 'plague-carrier', 'shadow-assassin', 'shield-guardian',
+      ])
+      assert.deepEqual(Object.keys(report.factionDeathReview).sort(), [...report.factionArt].sort())
+      assert.ok(Object.values(report.factionDeathReview).every(count => count === 4))
       assert.deepEqual(report.treasureReveals, ['rare', 'epic', 'legendary'])
       for (const key of ['simulationMs', 'canvas2dRenderMs', 'requestAnimationFrameIntervalMs']) {
         assert.ok(Number.isFinite(report[key].median), key + ' median missing')

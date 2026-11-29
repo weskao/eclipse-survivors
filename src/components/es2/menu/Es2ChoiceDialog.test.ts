@@ -115,7 +115,7 @@ describe('ES2 upgrade and reward picker', () => {
   })
 
   it.each(['level', 'evolution', 'treasure'] as const)('does not navigate %s choices with arrow keys', async (kind) => {
-    const wrapper = mounted(Es2ChoiceDialog, { active: true, kind, items: choices })
+    const wrapper = mounted(Es2ChoiceDialog, { active: true, kind, items: choices, skipReveal: true })
     await nextTick(); await nextTick()
     button('bolt').focus()
     for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']) {
@@ -130,7 +130,7 @@ describe('ES2 upgrade and reward picker', () => {
 
   it.each(['level', 'evolution', 'treasure'] as const)(
     'suppresses Space and Enter on focused %s choice buttons without blocking clicks', async (kind) => {
-      const wrapper = mounted(Es2ChoiceDialog, { active: true, kind, items: choices })
+      const wrapper = mounted(Es2ChoiceDialog, { active: true, kind, items: choices, skipReveal: true })
       await nextTick()
       const card = button('bolt')
       card.focus()
@@ -171,7 +171,7 @@ describe('ES2 upgrade and reward picker', () => {
   })
 
   it.each(['level', 'evolution', 'treasure'] as const)('blocks non-numeric keys on %s choices', async (kind) => {
-    const wrapper = mounted(Es2ChoiceDialog, { active: true, kind, items: choices })
+    const wrapper = mounted(Es2ChoiceDialog, { active: true, kind, items: choices, skipReveal: true })
     await nextTick(); await nextTick()
     const card = button('bolt')
     card.focus()
@@ -216,9 +216,9 @@ describe('ES2 upgrade and reward picker', () => {
 
   it('restores focus when the choice dialog closes through its pointer controls', async () => {
     const launch = document.createElement('button'); launch.textContent = 'launch'; document.body.append(launch); launch.focus()
-    const wrapper = mounted(Es2ChoiceDialog, { active: true, kind: 'treasure', items: choices })
+    const wrapper = mounted(Es2ChoiceDialog, { active: true, kind: 'treasure', items: choices, skipReveal: true })
     await nextTick(); await nextTick()
-    expect(dialog().contains(document.activeElement)).toBe(true)
+    expect(document.activeElement).toBe(dialog())
     dialog().querySelector<HTMLButtonElement>('.es2-close')!.click()
     expect(wrapper.emitted('cancel')).toHaveLength(1)
     await wrapper.setProps({ active: false })
@@ -264,7 +264,7 @@ describe('ES2 dialog accessibility', () => {
   })
 })
 
-it('reveals treasure rarity without delaying or duplicating the claim, and supports skipping', async () => {
+it('reveals treasure rarity and permits exactly one claim after explicitly skipping', async () => {
   const wrapper = mounted(Es2ChoiceDialog, { active: true, kind: 'treasure', items: [
     { id: 'cursed', title: 'Cursed relic', rarity: 'legendary', cursed: true },
     { id: 'epic', title: 'Epic relic', rarity: 'epic' },
@@ -345,7 +345,7 @@ it.each(['rare', 'epic', 'legendary'] as const)('keeps %s reward rarity on the o
   expect(wrapper.emitted('choose')).toEqual([['reward']])
 })
 
-it.each([false, true])('keeps the same isolated treasure and evolution footer (still=%s) across dialog changes and locales', async still => {
+it.each([false, true])('keeps the shared hint and checkbox in treasure and evolution footers (still=%s) across dialog changes and locales', async still => {
   const storage = { getItem: () => null, setItem: () => {} }
   const footer = () => dialog().querySelector<HTMLElement>('.es2-dialog-actions > .es2-hint')!
   const skip = () => footer().querySelector<HTMLButtonElement>('[data-es3-skip-reveal]')!
@@ -356,31 +356,34 @@ it.each([false, true])('keeps the same isolated treasure and evolution footer (s
     expect(footer().textContent).toContain('點選卡牌或按 1–9 選擇')
     expect(skip()).toBeNull()
     await wrapper.setProps({ kind: 'treasure', tier: 'rare' })
-    expect(footer().querySelector('.es2-hint-text')).toBeNull()
-    expect(footer().children).toHaveLength(1)
+    expect(footer().querySelector('.es2-hint-text')?.textContent).toBe('點選卡牌或按 1–9 選擇')
+    expect(footer().children).toHaveLength(2)
     expect(skip().getAttribute('aria-checked')).toBe('true')
-    expect(footer().textContent?.trim()).toBe('跳過揭曉動畫')
+    expect(skip().textContent?.trim()).toBe('跳過揭曉動畫')
     expect(dialog().querySelector('[data-es3-reveal]')).toBeNull()
     setLocale('en', storage)
     await nextTick()
-    expect(footer().textContent?.trim()).toBe('Skip Reveal')
+    expect(footer().querySelector('.es2-hint-text')?.textContent).toBe('Click a card or press 1–9 to select')
+    expect(skip().textContent?.trim()).toBe('Skip Reveal')
     skip().click()
     await nextTick()
     expect(skip().getAttribute('aria-checked')).toBe('false')
     expect(wrapper.emitted('skipReveal')).toEqual([[false]])
     expect(dialog().querySelector('[data-es3-reveal]')).toBeNull()
     await wrapper.setProps({ items: [] })
-    expect(footer().textContent?.trim()).toBe('Skip Reveal')
+    expect(footer().querySelector('.es2-hint-text')?.textContent).toBe('No options available')
+    expect(skip().textContent?.trim()).toBe('Skip Reveal')
     expect(dialog().querySelector('.es2-dialog-header p')?.textContent).toBe('No options available')
     await wrapper.setProps({ items: choices, kind: 'treasure', skipReveal: true })
     const treasureFooter = footer().innerHTML
     await wrapper.setProps({ kind: 'evolution' })
     expect(footer().innerHTML).toBe(treasureFooter)
-    expect(footer().children).toHaveLength(1)
+    expect(footer().children).toHaveLength(2)
     expect(dialog().querySelector('.es2-dialog-body [data-es3-skip-reveal]')).toBeNull()
     expect(dialog().querySelector('[data-es3-reveal]')).toBeNull()
     await wrapper.setProps({ items: [] })
-    expect(footer().textContent?.trim()).toBe('Skip Reveal')
+    expect(footer().querySelector('.es2-hint-text')?.textContent).toBe('No options available')
+    expect(skip().textContent?.trim()).toBe('Skip Reveal')
     expect(dialog().querySelector('.es2-dialog-header p')?.textContent).toBe('No options available')
     await wrapper.setProps({ kind: 'level', items: choices })
     expect(footer().textContent?.trim()).toBe('Click a card or press 1–9 to select')
@@ -390,12 +393,112 @@ it.each([false, true])('keeps the same isolated treasure and evolution footer (s
   }
 })
 
-it('uses a checkbox-only evolution footer while preserving the ordinary upgrade hint', async () => {
+it('uses the same instruction for evolution and ordinary upgrade', async () => {
   const wrapper = mounted(Es2ChoiceDialog, { active: true, kind: 'evolution', items: choices })
   await nextTick()
-  expect(dialog().querySelector('.es2-hint-text')).toBeNull()
+  expect(dialog().querySelector('.es2-hint-text')).not.toBeNull()
   expect(dialog().querySelector('.es2-dialog-actions [data-es3-skip-reveal]')).not.toBeNull()
   await wrapper.setProps({ kind: 'level' })
   expect(dialog().querySelector('.es2-hint-text')).not.toBeNull()
   expect(dialog().querySelector('[data-es3-skip-reveal]')).toBeNull()
+})
+
+
+describe('reward reveal input protection',()=>{
+  it('preserves the same offer and card DOM when only the presentation artwork changes', async()=>{
+    const items:MenuChoice[]=[{id:'reward',title:'Reward',imageSrc:'animated.webp',evolution:true}]
+    const w=mounted(Es2ChoiceDialog,{active:true,kind:'evolution',items,skipReveal:true})
+    await nextTick()
+    const original=button('reward')
+    await w.setProps({still:true,items:[{...items[0]!,imageSrc:'still.webp'}]})
+    expect(button('reward')).toBe(original)
+    expect(original.querySelector('img')?.getAttribute('src')).toBe('still.webp')
+    expect(dialog().querySelector('[data-es3-reveal]')).toBeNull()
+  })
+  it.each(['treasure','evolution','level'] as const)('plays %s to completion before accepting any reward action',async kind=>{
+    vi.useFakeTimers()
+    const descriptor=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'getAnimations')
+    Object.defineProperty(HTMLElement.prototype,'getAnimations',{configurable:true,value:undefined})
+    try{
+      const items:MenuChoice[]=[{id:'reward',title:'Reward',rarity:'legendary',evolution:kind!=='treasure'}]
+      const w=mounted(Es2ChoiceDialog,{active:true,kind,items,chestId:1,rerolls:2})
+      await nextTick();await nextTick()
+      const scene=()=>dialog().querySelector('.es2-selection-scene')!
+      expect(scene().getAttribute('aria-busy')).toBe('true')
+      expect(document.activeElement).toBe(dialog())
+      const checkbox=dialog().querySelector<HTMLButtonElement>('[data-es3-skip-reveal]')!
+      expect(checkbox.getAttribute('aria-checked')).toBe('false')
+      for(const [key,code] of [[' ','Space'],['Enter','Enter'],['1','Digit1']]){
+        const event=new KeyboardEvent('keydown',{key,code,bubbles:true,cancelable:true})
+        dialog().dispatchEvent(event)
+        expect(event.defaultPrevented).toBe(true)
+      }
+      button('reward').click()
+      dialog().querySelector<HTMLButtonElement>('.es2-close')?.click()
+      dialog().querySelector<HTMLButtonElement>('[data-es4-reroll]')?.click()
+      dialog().closest('.es2-backdrop')?.dispatchEvent(new Event('pointerdown',{bubbles:true}))
+      expect(w.emitted('choose')).toBeUndefined()
+      expect(w.emitted('cancel')).toBeUndefined()
+      expect(w.emitted('reroll')).toBeUndefined()
+      expect(w.emitted('skipReveal')).toBeUndefined()
+      expect(checkbox.getAttribute('aria-checked')).toBe('false')
+      const duration=kind==='treasure'?1080:900
+      await vi.advanceTimersByTimeAsync(duration-1)
+      press('1')
+      expect(w.emitted('choose')).toBeUndefined()
+      // A press begun during the reveal must not claim the reward when
+      // its release/click arrives after the final animation frame.
+      button('reward').dispatchEvent(new Event('pointerdown',{bubbles:true}))
+      await vi.advanceTimersByTimeAsync(1)
+      await nextTick()
+      expect(scene().getAttribute('aria-busy')).toBe('false')
+      button('reward').click()
+      expect(w.emitted('choose')).toBeUndefined()
+      press('1')
+      expect(w.emitted('choose')).toEqual([['reward']])
+    }finally{
+      if(descriptor)Object.defineProperty(HTMLElement.prototype,'getAnimations',descriptor)
+      else Reflect.deleteProperty(HTMLElement.prototype,'getAnimations')
+      vi.useRealTimers()
+    }
+  })
+  it('waits for actual finite CSS animations, ignores infinite decoration, and restarts identical rerolls',async()=>{
+    const descriptor=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'getAnimations')
+    const ends:Array<()=>void>=[]
+    Object.defineProperty(HTMLElement.prototype,'getAnimations',{configurable:true,value:()=>{
+      const finished=new Promise<void>(resolve=>ends.push(resolve))
+      return [{animationName:'es3-chest-cards-scope',finished},{animationName:'es3-legend-spin',finished:new Promise(()=>{})}]
+    }})
+    try{
+      const w=mounted(Es2ChoiceDialog,{active:true,kind:'treasure',items:[{id:'reward',title:'Reward'}],chestId:1,rerolls:2})
+      await nextTick();await nextTick()
+      const scene=()=>dialog().querySelector('.es2-selection-scene')!
+      const original=scene()
+      expect(ends).toHaveLength(1)
+      expect(scene().getAttribute('aria-busy')).toBe('true')
+      await w.setProps({rerolls:1})
+      expect(scene()).not.toBe(original)
+      expect(ends).toHaveLength(2)
+      ends[0]!();await Promise.resolve();await nextTick()
+      expect(scene().getAttribute('aria-busy')).toBe('true')
+      ends[1]!();await Promise.resolve();await nextTick();await nextTick()
+      expect(scene().getAttribute('aria-busy')).toBe('false')
+      button('reward').click()
+      expect(w.emitted('choose')).toEqual([['reward']])
+    }finally{
+      if(descriptor)Object.defineProperty(HTMLElement.prototype,'getAnimations',descriptor)
+      else Reflect.deleteProperty(HTMLElement.prototype,'getAnimations')
+    }
+  })
+  it('honors an explicitly checked preference immediately without replaying after uncheck',async()=>{
+    const w=mounted(Es2ChoiceDialog,{active:true,kind:'treasure',items:[{id:'reward',title:'Reward'}]})
+    await nextTick()
+    await w.setProps({skipReveal:true})
+    expect(dialog().querySelector('[data-es3-reveal]')).toBeNull()
+    expect(dialog().querySelector('.es2-selection-scene')?.getAttribute('aria-busy')).toBe('false')
+    await w.setProps({skipReveal:false})
+    expect(dialog().querySelector('[data-es3-reveal]')).toBeNull()
+    button('reward').click()
+    expect(w.emitted('choose')).toEqual([['reward']])
+  })
 })

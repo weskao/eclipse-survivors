@@ -4,7 +4,35 @@ Stack: **Vue 3, TypeScript, Vite, pnpm, Vitest, Canvas 2D**, Node 24. PixiJS 8 d
 
 **Branches:** work on a dedicated `feature/**` or `fix/**` branch and commit there. `develop` is the integration branch (`--no-ff` merges); a push to `main` deploys GitHub Pages and tags a release. Do not create a PR, merge, or modify `develop` or `main` unless asked.
 
+
+## ES4 inbound merge rule
+
+The remote target `origin/feature/es4-adventurer-hall-skill-ecosystem` may receive merges only from these two upstream branches:
+
+- `origin/develop`
+- `origin/feature/es3-combat-juice-power-pacing-rewards`
+
+This is a strict allowlist. Do not merge any other branch directly into ES4, including `main`, `feature/es2-release-readiness-integration`, or other feature/fix branches. Integrate those changes through an authorized upstream branch first, subject to that branch's own rules. Fetch `origin` and verify the source and target HEADs before merging; preserve ES4-specific changes and resolve conflicts without dropping either branch's required behavior. Do not bypass the allowlist using an alternate ref, squash merge, or synthetic merge commit. Do not force-push, create a PR, or modify the upstream branches without explicit authorization. Normal ES4 development commits remain permitted.
+
+**ES4 retirement checklist (mandatory after integration into `develop`):** Once `feature/es4-adventurer-hall-skill-ecosystem` has been successfully merged into `origin/develop`, fetch `origin` and verify that the final ES4 HEAD is an ancestor of `origin/develop`, with no unmerged commits. Remind the maintainer explicitly to (1) remove this entire temporary `ES4 inbound merge rule` section, including this checklist, from `CLAUDE.md` on `develop`, and (2) delete `origin/feature/es4-adventurer-hall-skill-ecosystem` and any corresponding local branch when safe. Do not remove the rule or delete the branch before successful integration and verification; perform cleanup only with explicit authorization. Preserve unrelated permanent project rules and never force-delete a branch with unmerged work.
+
 **No personal paths in files.** This repo is public: never write a user-specific absolute path (`/Users/<name>/…`, `/home/<name>/…`, `C:\Users\<name>\…`) into any committed file (code, docs, specs, configs, tests, logs). Use repo-relative paths, `$HOME`/`~`, or a placeholder such as `<repo>`.
+
+## ES4 rollout switch (temporary until permanent release)
+
+Use the single Vite flag `VITE_ES4_HALL` (`1` enables, `0` disables). The tracked root `.env` and `.env.example` default to `1` on this ES4 branch. Vite loads `.env` natively for development, tests, CI and production; do not hardcode/export the flag in Makefile or release workflows. Keep secrets out of tracked `.env`; use ignored `.env.local` or `.env.<mode>.local` for local overrides. The composition policy is `src/game/content/meta/hall-feature.ts`: UI entry, V3/V4 store selection, run snapshot, commands and new treasure controls all use it. Do not read this env variable anywhere else or add per-frame/skill flag branches. Disabled mode renders only the five original research nodes, keeps legacy progression and never installs an ES4 run snapshot or allows ES4 transactions. Enabled production builds expose preview only until approved release; actual purchases/effects are isolated to existing unlocked DEV mode, with the wallet adapter disabled even under the emulator. No test funds enter a real save. When ES4 is permanently released, remove the flag, preview/legacy routing and the temporary policy after verifying the V4 migration, cloud safety and rollback plan. Preserve the normal ES2 unlock DEV guard and legacy research.
+
+```sh
+make dev            # ES4 preview
+make dev-unlocked   # ES4 isolated purchase/combat
+make phone-unlocked # ES4 mobile playtest
+make build          # production build with ES4 preview
+VITE_ES4_HALL=0 make build # optional one-off legacy build
+```
+
+Before merging ES4 into `develop`, review the tracked `.env` default: retain explicit opt-in or set it to `0` until release approval. `make deploy` / `make deploy-pages` still dispatch remote `main`; do not silently redirect the public Pages site to ES4.
+
+**ES4 permanent talent art:** Use the 72 canonical 192×192 transparent WebP icons, with paths and generation briefs in `docs/es4/hall-art-manifest.md` and the catalog. Use the shared HallGrowthBoard and `vImageShimmer`; no temporary SVG fallback, duplicate image state, or duplicate animation CSS. Keep visual/device acceptance separate from activation.
 
 ## Mandatory rules — read the owning file before you start
 
@@ -13,8 +41,10 @@ Each requirement lives in exactly one file, never a copy here and in a rule. Rul
 | Situation | Read and follow |
 |-----------|-----------------|
 | Any player-facing UI on every device (desktop, mobile portrait/landscape, tablet, foldable, safe-area, no occlusion, player-perspective review) | `.claude/rules/ui-responsive-layout.md` |
+| Numeric typography (HUD, countdowns, stats, damage, healing, costs, rewards, levels and numbers in mixed labels) | `.claude/rules/ui-responsive-layout.md` — Numeric typography |
 | Combat HUD, information drawer, touch controls | `.claude/rules/hud-layout.md` |
 | Settings, menus, dropdowns, dialogs, pickers (no native browser UI) | `.claude/rules/no-native-ui.md` |
+| **Animated dialogs, reward/result reveals and input/focus changes** | [`.claude/rules/ui-responsive-layout.md` — Dialog animation regression gate](.claude/rules/ui-responsive-layout.md#dialog-animation-regression-gate) |
 | Visible text, ARIA/`alt` labels, reward names (`en` / `zh-TW`) | `.claude/rules/bilingual-copy.md` |
 | Any audio-affecting UI, lobby / in-battle input, audio unlock / gesture recovery, BGM continuity, victory/defeat result music, performance, music transition, hero active skill SFX | `.claude/rules/ui-audio.md` |
 | Any gameplay number, including 「永久強化」/暮光餘燼 | `.claude/rules/game-balance-config.md` |
@@ -25,10 +55,13 @@ Each requirement lives in exactly one file, never a copy here and in a rule. Rul
 | Knight/ranger/wizard sprites, rigid weapons, held projectiles, body atlas | `.claude/rules/hero-weapon-rendering.md` |
 | Raster image generation or delivery (Polytool `towebp`, WebP only) | `.claude/rules/webp-assets.md` |
 | Images: commit real asset files first, code consumer second | `.claude/rules/asset-workflow.md` |
+| **Every homepage image** (including new image consumers): shared size/shape-matched shimmer, native load/error, no legacy expedition glyph | `.claude/rules/hero-lobby.md` — Shared homepage image loading |
 | BOSS CRUD: original score, phase music, per-attack cinematic SFX | `.claude/rules/boss-music-production.md` |
 | BOSS arrival countdown UI, BOSS phase body size | `.claude/rules/boss-visuals.md` |
 | Combat feedback, skill growth, encounters, reward experience and game-feel acceptance | `.claude/rules/game-feel.md` |
-| Lobby, Adventurer Hall, hero selection panels, last expedition selection, hero cosmetic cards (every new or updated hero) | `.claude/rules/hero-lobby.md` |
+| Lobby, Adventurer Hall, hero selection panels, last expedition selection, hero cosmetic cards (every new or updated hero), **expedition mode CRUD and shared mode icon contract (every new or updated mode)** | `.claude/rules/hero-lobby.md` |
+| ES4 Adventurer Hall skill trees, WebP-only talent art, hero talents, attunement, graph and audiovisual UX | `docs/es4/hall-ui-art-contract.md`, `docs/superpowers/specs/2026-11-27-es4-skill-ecosystem-design.md`, `docs/superpowers/plans/2026-11-27-es4-skill-ecosystem.md` |
+| Post-ES4 endgame chapters, monster ecology, mode selection, difficulty and reward design | `docs/es4/deferred-endgame-scope.md` (separate future workstream; not part of skill-tree implementation) |
 | Unlocked playtest (`make *-unlocked`, `VITE_ES2_UNLOCKED`), anything that could ship a test unlock | `.claude/rules/unlock-separation.md` |
 | Version bump, `CHANGELOG.md`, release, GitHub Pages deploy, DEV-only QA surfaces | `docs/release-process.md` |
 | Skill CRUD, ability option, projectile, enemy bullet, damage feedback, attack animation — read **before** implementation | `es2-combat-visual-fidelity` skill |

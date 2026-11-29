@@ -6,6 +6,8 @@ import Es2SkillSummary from './Es2SkillSummary.vue'
 import { monsterGroups } from './monster-details'
 import { MONSTER_IDS } from '../../../game/monster-catalog'
 import HeroActiveSummary from '../hero-roster/HeroActiveSummary.vue'
+import { WORLD_ART } from '../../../game/render/es2/production-world'
+import { getLocale, setLocale } from '../../../i18n'
 
 const source = readFileSync(resolve('src/components/es2/menu/Es2SkillSummary.vue'), 'utf8')
 
@@ -30,7 +32,11 @@ describe('shared skill value column', () => {
     const main = wrapper.get('.es2-active-summary__main')
     expect(value.element.parentElement).toBe(wrapper.element)
     expect(main.element.contains(value.element)).toBe(false)
-    expect(value.text()).toBe('9.5s')
+    expect(value.get('[data-skill-cooldown-value]').text()).toBe('9.5s')
+    expect(value.get('[data-skill-cooldown-caption]').text()).toBe('CD')
+    expect(value.get('img').attributes('src')).toBe(WORLD_ART.ui['hud-cooldown'])
+    expect(value.get('img').attributes('alt')).toBe('')
+    expect(value.attributes('title')).toBe(value.attributes('aria-label'))
     expect(main.get('[data-active-skill-name]').text()).toBeTruthy()
     if (!compact) expect(main.get('.es2-active-summary__desc').text()).toBeTruthy()
     wrapper.unmount()
@@ -42,8 +48,25 @@ describe('shared skill value column', () => {
     expect(value.element.parentElement).toBe(wrapper.element)
     expect(wrapper.get('.es2-active-summary__main').element.contains(value.element)).toBe(false)
     expect(value.findAll('span').map(part => part.text()).join(' · ')).toBe(skill.detail)
+    expect(value.find('[data-skill-cooldown-caption]').exists()).toBe(false)
     expect(wrapper.get('.es2-active-summary__desc').text()).toBe(skill.description)
     wrapper.unmount()
+  })
+
+  it('keeps the full localized cooldown meaning available in both languages',async()=>{
+    const locale=getLocale()
+    try{
+      setLocale('zh-TW')
+      const w=mount(HeroActiveSummary,{props:{heroId:'wizard'}})
+      try{
+        const value=w.get('[data-active-skill-cooldown]')
+        expect(value.attributes('aria-label')).toBe('冷卻 13 秒')
+        setLocale('en')
+        await w.vm.$nextTick()
+        expect(value.attributes('aria-label')).toBe('Cooldown 13 sec')
+        expect(value.get('[data-skill-cooldown-caption]').text()).toBe('CD')
+      }finally{w.unmount()}
+    }finally{setLocale(locale)}
   })
 
   it('does not reserve an empty numeric column when no detail is supplied', () => {

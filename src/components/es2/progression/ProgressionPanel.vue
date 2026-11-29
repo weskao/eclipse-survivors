@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { t } from '../../../i18n'
+import { getLocale, t } from '../../../i18n'
+import { useTallyValue } from '../../shared/number-tally'
 import { computed, nextTick, ref } from 'vue'
 import Es2EmberWallet from '../menu/Es2EmberWallet.vue'
 import HallGrowthBoard from './HallGrowthBoard.vue'
+import HallTalentExplorer from './HallTalentExplorer.vue'
+import { hallFeature as resolveHallFeature } from '../../../game/content/meta/hall-feature'
 import { researchHallNodes, unlockHallNodes, type HallNode } from './hall-model'
 import { BALANCE } from '../../../game/config'
 import { HERO_DEFINITIONS, isSpecializationId } from '../../../game/content/heroes'
@@ -24,6 +27,8 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   research: [id: string]
+  talent: [id:string,rank:number]
+  attune: [universal:string[],signature:string|null,resonance:string|null]
   equipment: [id: string]
   bonus: [id: string]
 }>()
@@ -35,6 +40,10 @@ const categories = [
 ] as const
 type Category = typeof categories[number]['id']
 const category = ref<Category>('research')
+const hallFeature = resolveHallFeature()
+const researchView = ref<'core'|'ascendancy'>('core')
+const coreBoard=ref<InstanceType<typeof HallGrowthBoard>|null>(null)
+async function jumpToCore(id:string){researchView.value='core';await nextTick();await coreBoard.value?.focusNode(id)}
 const tabs = ref<HTMLElement | null>(null)
 function moveCategory(event: KeyboardEvent, id: Category) {
   const index = categories.findIndex(tab => tab.id === id)
@@ -61,6 +70,8 @@ const heroName = computed(() => {
 // Specialization receipts are persisted with the heroes: namespace by the engine.
 const masteryKey = computed(() => isSpecializationId(masteryHero.value) ? 'heroes:' + masteryHero.value : masteryHero.value)
 const mastery = computed(() => props.state.mastery[masteryKey.value] ?? { xp: 0, level: 1 })
+const {value:masteryXP,reserve:masteryXPReserve}=useTallyValue(()=>mastery.value.xp,{duration:450,identity:()=>masteryKey.value,enabled:()=>category.value==='mastery'})
+const formatMasteryXP=computed(()=>new Intl.NumberFormat(getLocale()).format)
 const masteryCap = BALANCE.meta.runRewards.masteryMaxLevel
 const masteryProgress = computed(() => {
   const level = mastery.value.level, step = BALANCE.meta.runRewards.masteryLevelDivisor
@@ -92,12 +103,17 @@ const masteryProgress = computed(() => {
       </button>
     </div>
     <section v-show="category === 'research'" id="hall-category-research" data-hall-category="research" role="tabpanel" aria-labelledby="hall-tab-research" :aria-label="t('永久研究')" class="es2-progression-section">
-      <HallGrowthBoard :nodes="research" :writable="writable" tree @purchase="emit('research', $event.id)" />
+      <div v-if="hallFeature.visible" class="hall-research-nav" role="group" :aria-label="t('研究路線')">
+        <button type="button" data-ui-sfx="select" :aria-pressed="researchView==='core'" @click="researchView='core'">{{ t('核心研究') }}</button>
+        <button type="button" data-es4-entry data-ui-sfx="select" :aria-pressed="researchView==='ascendancy'" @click="researchView='ascendancy'"><span class="hall-route-label">{{ t('暮蝕昇華') }}</span> <span class="hall-route-preview" data-es4-preview-badge>{{ t('預覽') }}</span></button>
+      </div>
+      <HallGrowthBoard ref="coreBoard" v-show="researchView==='core'" :nodes="research" :writable="writable" tree @purchase="emit('research', $event.id)" />
+      <HallTalentExplorer @core-prerequisite="jumpToCore" v-if="hallFeature.visible && researchView==='ascendancy'" :state="state" :hero="masteryHero" :writable="writable && hallFeature.playable" @purchase="(id,rank)=>emit('talent',id,rank)" @attune="(u,s,r)=>emit('attune',u,s,r)"/>
     </section>
 
     <section v-show="category === 'mastery'" id="hall-category-mastery" data-hall-category="mastery" role="tabpanel" aria-labelledby="hall-tab-mastery" :aria-label="t('英雄專精')" class="es2-progression-section">
       <div class="es2-progression-mastery">
-        <span>{{ t(heroName) }}</span><strong>Lv. {{ mastery.level }} / {{ masteryCap }}</strong><small>{{ t("累積熟練度") }} {{ mastery.xp.toLocaleString() }} XP</small>
+        <span>{{ t(heroName) }}</span><strong>Lv. {{ mastery.level }} / {{ masteryCap }}</strong><small>{{ t("累積熟練度") }} <span class="tally-number" data-hall-mastery-xp :aria-label="formatMasteryXP(mastery.xp)" :data-tally-target="formatMasteryXP(mastery.xp)" :data-tally-reserve="formatMasteryXP(masteryXPReserve)"><span class="tally-number-text">{{ formatMasteryXP(masteryXP) }}</span></span> XP</small>
         <div class="hall-mastery-track" role="progressbar" :aria-label="t('英雄專精')" :aria-valuemin="0" :aria-valuemax="100" :aria-valuenow="Math.round(masteryProgress.value * 100)"><i :style="{ width: masteryProgress.value * 100 + '%' }"><span :key="masteryKey + ':' + mastery.xp" class="hall-xp-sheen" aria-hidden="true"></span></i></div>
         <small>{{ mastery.level >= masteryCap ? t('已滿階') : t('距下一級尚需 {xp} XP', { xp: masteryProgress.next.toLocaleString() }) }}</small>
       </div>
@@ -109,7 +125,7 @@ const masteryProgress = computed(() => {
     </section>
 
     <section v-show="category === 'achievements'" id="hall-category-achievements" data-hall-category="achievements" role="tabpanel" aria-labelledby="hall-tab-achievements" :aria-label="t('永久成就')" class="es2-progression-section">
-      <h3>{{ t("永久成就 ·") }} {{ state.achievements.length }} / {{ achievements.length }}</h3>
+      <h3>{{ t("永久成就 ·") }} {{ achievements.filter(entry => entry.unlocked).length }} / {{ achievements.length }}</h3>
       <div class="es2-progression-achievements">
         <article v-for="entry in achievements" :key="entry.id" :data-achievement="entry.id"
           :class="{ locked: !entry.unlocked }">
@@ -150,11 +166,31 @@ const masteryProgress = computed(() => {
 :global([data-es2-reduce-motion="true"] .hall-mastery-track .hall-xp-sheen),:global([data-es2-reduce-flashing="true"] .hall-mastery-track .hall-xp-sheen){display:none}
 
 .hall-category-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:4px;margin-bottom:12px;border:1px solid #a5885255;border-radius:8px;background:#111c28}
-.hall-category-tabs button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:44px;padding:5px 7px;color:#bfc9d4;background:#1b2a39;border:1px solid #6b7a8545;border-radius:5px;font:600 .8rem/1.3 system-ui;overflow-wrap:anywhere;cursor:pointer}
+.hall-category-tabs button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:44px;padding:5px 7px;color:#bfc9d4;background:#1b2a39;border:1px solid #6b7a8545;border-radius:5px;font:600 .8rem/1.3 var(--es2-font-numeric), system-ui;overflow-wrap:anywhere;cursor:pointer}
 .hall-category-tabs button[aria-selected="true"]{color:#ffe4ae;border-color:#d6b575;background:linear-gradient(145deg,#594731,#29303a);box-shadow:inset 0 -2px #e5bd79}
 .hall-category-tabs button:focus-visible{outline:2px solid #ffe0a0;outline-offset:1px}
 .hall-category-tabs button>span:first-child{color:#e3c28d;font-size:1rem;flex:none}
+.hall-research-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,3vw,24px);width:100%;max-width:34rem;margin:0 auto 10px;border-bottom:1px solid #74617e65}
+.hall-research-nav button{--route-accent:#e3c28d;position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:44px;padding:6px 4px;background:transparent;border:0;border-radius:0;color:#b8b2c2;font:700 max(11px,.88rem)/1.3 var(--es2-font-numeric),system-ui;overflow-wrap:anywhere;text-align:center;cursor:pointer}
+.hall-research-nav button[data-es4-entry]{--route-accent:#d4b8ff;gap:clamp(4px,1vw,8px)}
+.hall-route-label{min-width:0;overflow-wrap:anywhere}
+.hall-route-preview{flex:none;white-space:nowrap;font-size:11px;font-weight:700;line-height:1.3;padding:2px 5px;color:#e3ccff;background:#38294c;border:1px solid #bfa0ea;border-radius:5px;text-shadow:none}
+@media(max-width:420px){.hall-route-preview{padding-inline:3px}}
+.hall-research-nav button::before{content:'';flex:none;width:9px;height:9px;border:1px solid currentColor;transform:rotate(45deg);box-sizing:border-box;opacity:.65}
+.hall-research-nav button[data-es4-entry]::before{border-radius:50%;transform:none}
+.hall-research-nav button::after{content:'';position:absolute;bottom:-1px;left:12%;right:12%;height:2px;background:var(--route-accent);border-radius:50%;opacity:0;pointer-events:none}
+.hall-research-nav button[aria-pressed=true]{color:var(--route-accent);text-shadow:0 0 10px color-mix(in srgb,var(--route-accent) 30%,transparent)}
+.hall-research-nav button[aria-pressed=true]::before{opacity:1;background:currentColor;box-shadow:0 0 7px color-mix(in srgb,currentColor 45%,transparent)}
+.hall-research-nav button[aria-pressed=true]::after{opacity:1}
+.hall-research-nav button:focus-visible{outline:2px solid var(--route-accent);outline-offset:-2px;border-radius:4px}
+@media(hover:hover) and (pointer:fine){.hall-research-nav button[aria-pressed=false]:hover{color:var(--route-accent)}}
+@media(orientation:landscape) and (max-height:520px){.hall-research-nav{padding:2px;gap:3px;margin-bottom:6px}}
 /* One row on every width: phones stack the icon over a wrapping label instead of a 2x2 grid. */
 @media(max-width:560px){.hall-category-tabs{gap:3px;padding:3px;margin-bottom:8px}.hall-category-tabs button{flex-direction:column;gap:1px;padding:3px 2px;font-size:max(11px,.72rem);line-height:1.2;text-align:center}.hall-category-tabs button>span:first-child{font-size:.85rem}}
-@media(orientation:landscape) and (max-height:400px){.hall-category-tabs{gap:3px;padding:2px;margin-bottom:6px}.hall-category-tabs button{gap:4px;padding:2px 5px;font-size:max(11px,.7rem);line-height:1.15}}
+@media(orientation:landscape) and (max-height:520px){
+  .es2-progression-section{margin-top:6px}
+  .hall-category-tabs{gap:3px;padding:2px;margin-bottom:4px}
+  .hall-category-tabs button{flex-direction:row;gap:4px;padding:2px 5px;font-size:max(11px,.75rem);line-height:1.15;min-height:44px}
+  .es2-progression-caption{margin:3px 0;font-size:.78rem;line-height:1.3}
+}
 </style>

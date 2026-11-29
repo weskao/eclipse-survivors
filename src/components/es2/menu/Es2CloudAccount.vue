@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { vImageShimmer } from '../../shared/image-shimmer'
 import googleSignInIcon from '../../../assets/ui/google-sign-in.webp'
 import { t, formatNumber } from '../../../i18n'
 import type { useCloudWallet, AccountNotice } from '../../../cloud/use-cloud-wallet'
@@ -55,7 +56,7 @@ const resultMessage = computed(() => {
   if (props.cloud.busy.value || props.cloud.signingIn.value) return '正在連線 Google 帳號…'
   if (props.cloud.status.value === 'unavailable') return '雲端存檔尚未設定'
   if (props.cloud.status.value === 'error') return 'Google 登入失敗，請重試。'
-  return '訪客餘燼保存在本機；登入後可跨裝置同步帳號餘燼。'
+  return '訪客進度保存在本機；首次登入 Google 時會移入新帳號並跨裝置同步。'
 })
 function activate() {
   if (props.cloud.user.value) open.value = true
@@ -76,7 +77,7 @@ function restore() { confirmRestore.value = false; void props.cloud.sync(true) }
         <p data-es2-result-cloud-status :data-confirmed="cloud.confirmed.value">{{ t(resultMessage) }}</p>
       </div>
       <button v-if="!cloud.user.value" type="button" class="es2-secondary es2-google-signin" data-es2-result-google-login data-ui-sfx="select"
-        :disabled="!cloud.available.value || cloud.busy.value" @click="activate"><img :src="googleSignInIcon" class="es2-cloud-emblem" alt="" aria-hidden="true" />{{ t('使用 Google 登入') }}</button>
+        :disabled="!cloud.available.value || cloud.busy.value" @click="activate"><img v-image-shimmer="googleSignInIcon" :src="googleSignInIcon" class="es2-cloud-emblem" alt="" aria-hidden="true" />{{ t('使用 Google 登入') }}</button>
       <button v-else-if="cloud.status.value === 'error' || cloud.status.value === 'conflict'" type="button" class="es2-secondary" data-es2-result-cloud-retry data-ui-sfx="select"
         :disabled="cloud.busy.value" @click="cloud.sync()"><Es2CloudSymbol state="syncing" /> {{ t('立即同步') }}</button>
     </div>
@@ -90,26 +91,26 @@ function restore() { confirmRestore.value = false; void props.cloud.sync(true) }
     :disabled="!cloud.user.value && (!cloud.available.value || cloud.busy.value)" @click="activate">
     <template v-if="cloud.user.value">
       <span class="es2-cloud-avatar" data-es2-profile-avatar aria-hidden="true">
-        <img v-if="avatarUrl" :key="avatarUrl" :src="avatarUrl" alt="" referrerpolicy="no-referrer" @error="failedPhoto = photoUrl" />
+        <img v-image-shimmer="avatarUrl" v-if="avatarUrl" :key="avatarUrl" :src="avatarUrl" alt="" referrerpolicy="no-referrer" @error="failedPhoto = photoUrl" />
         <span v-else>{{ avatarInitial }}</span>
       </span>
       <span class="es2-cloud-status-mark" data-es2-profile-status :data-state="accountStatus" aria-hidden="true">{{ statusGlyph }}</span>
     </template>
     <template v-else>
-      <img :src="googleSignInIcon" class="es2-cloud-emblem" alt="" aria-hidden="true" /><span class="es2-cloud-trigger-label">{{ t('Google 登入') }}</span>
+      <img v-image-shimmer="googleSignInIcon" :src="googleSignInIcon" class="es2-cloud-emblem" alt="" aria-hidden="true" /><span class="es2-cloud-trigger-label">{{ t('Google 登入') }}</span>
     </template>
   </button>
   <Es2Dialog v-if="!result && cloud.user.value" :active="open" :title="t('帳號')" @cancel="close">
     <div class="es2-cloud-card">
       <div v-if="cloud.user.value" class="es2-cloud-identity">
         <span class="es2-cloud-avatar es2-cloud-avatar-large" aria-hidden="true">
-          <img v-if="avatarUrl" :key="avatarUrl" :src="avatarUrl" alt="" referrerpolicy="no-referrer" @error="failedPhoto = photoUrl" />
+          <img v-image-shimmer="avatarUrl" v-if="avatarUrl" :key="avatarUrl" :src="avatarUrl" alt="" referrerpolicy="no-referrer" @error="failedPhoto = photoUrl" />
           <span v-else>{{ avatarInitial }}</span>
         </span>
         <div class="es2-cloud-identity-copy">
           <strong>{{ cloud.user.value.displayName?.trim() || t('Google 帳號') }}</strong>
           <small v-if="cloud.user.value.email">{{ cloud.user.value.email }}</small>
-          <span class="es2-cloud-provider"><img :src="googleSignInIcon" alt="" aria-hidden="true" />{{ t('Google 帳號') }}</span>
+          <span class="es2-cloud-provider"><img v-image-shimmer="googleSignInIcon" :src="googleSignInIcon" alt="" aria-hidden="true" />{{ t('Google 帳號') }}</span>
         </div>
       </div>
       <section class="es2-cloud-wallet" data-es2-cloud-wallet-panel :aria-label="t('暮光餘燼')">
@@ -146,9 +147,9 @@ function restore() { confirmRestore.value = false; void props.cloud.sync(true) }
 @media (hover: hover) and (pointer: fine) {
   .es2-cloud-trigger.es2-cloud-profile-trigger:hover { border-color: #e7c38b; box-shadow: 0 0 10px #e7c38338; }
 }
-.es2-cloud-avatar { display: grid; place-items: center; flex: 0 0 auto; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 35% 25%, #51445c, #242236 75%); color: #ffdf9e; font: 700 1rem/1 system-ui, sans-serif; }
+.es2-cloud-avatar { display: grid; place-items: center; flex: 0 0 auto; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 35% 25%, #51445c, #242236 75%); color: #ffdf9e; font: 700 1rem/1 var(--es2-font-numeric), system-ui, sans-serif; }
 .es2-cloud-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.es2-cloud-status-mark { display: inline-grid; place-items: center; flex: 0 0 auto; width: 15px; height: 15px; border-radius: 50%; border: 2px solid #121a28; background: #929ba8; color: #121a28; font: 800 10px/1 system-ui, sans-serif; }
+.es2-cloud-status-mark { display: inline-grid; place-items: center; flex: 0 0 auto; width: 15px; height: 15px; border-radius: 50%; border: 2px solid #121a28; background: #929ba8; color: #121a28; font: 800 10px/1 var(--es2-font-numeric), system-ui, sans-serif; }
 .es2-cloud-profile-trigger .es2-cloud-status-mark { position: absolute; right: -1px; bottom: -1px; }
 .es2-cloud-status-mark[data-state="synced"] { background: #94d5ad; }
 .es2-cloud-status-mark[data-state="syncing"], .es2-cloud-status-mark[data-state="loading"] { background: #f1cb86; }
@@ -196,7 +197,7 @@ function restore() { confirmRestore.value = false; void props.cloud.sync(true) }
 .es2-cloud-wallet-actions, .es2-cloud-confirm { display: flex; flex-wrap: wrap; gap: .5rem; }
 .es2-cloud-wallet-actions button, .es2-cloud-confirm button { flex: 1 1 auto; min-height: 44px; min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; padding: .6rem .75rem; }
 .es2-cloud-sync { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; color: #ffdf9e; background: #3a3044; border-color: #b799697d; }
-.es2-cloud-action-icon { font: 700 1.2rem/1 system-ui, sans-serif; }
+.es2-cloud-action-icon { font: 700 1.2rem/1 var(--es2-font-numeric), system-ui, sans-serif; }
 .es2-cloud-conflict-note, .es2-cloud-confirm p, .es2-cloud-scope { color: #bfc9d4; font-size: max(.75rem, calc(.8rem * var(--es2-ui-scale, 1))); line-height: 1.5; }
 .es2-cloud-confirm p { flex: 1 0 100%; color: #f6c6b4; }
 .es2-cloud-scope { padding-inline: .25rem; }

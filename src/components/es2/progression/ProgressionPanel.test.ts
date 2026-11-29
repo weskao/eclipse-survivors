@@ -43,7 +43,11 @@ describe('ES2 v3 progression UI adapter', () => {
       await wrapper.get(`[data-hall-inspect="${id}"]`).trigger('click')
       const button = wrapper.get(`[data-research="${id}"]`)
       expect(button.attributes('disabled'), id).toBeDefined()
-      expect(wrapper.get(`[data-hall-node="${id}"]`).text(), id).toContain('5 / 5')
+      const node=wrapper.get(`[data-hall-node="${id}"]`)
+      expect(node.get('.hall-rank').text(),id).toBe('MAX')
+      expect(node.attributes('data-hall-completion'),id).toBe('mastered')
+      expect(node.get('[role="progressbar"]').attributes('aria-valuenow'),id).toBe('5')
+      expect(node.get('[role="progressbar"]').attributes('aria-valuemax'),id).toBe('5')
     }
     wrapper.unmount()
   })
@@ -327,7 +331,7 @@ it('never compiles scoped reduced-motion or flashing CSS that hides the document
   const { parse, compileStyle } = await import('vue/compiler-sfc')
   const { readFileSync, readdirSync } = await import('node:fs')
   const { join } = await import('node:path')
-  const files = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter(file => file.endsWith('.vue'))
+  const files = readdirSync('src', { recursive: true, encoding: 'utf8', withFileTypes: false }).filter(file => file.endsWith('.vue'))
   const offenders: string[] = []
   for (const file of files) {
     const filename = join('src', file)
@@ -348,6 +352,73 @@ it('never compiles scoped reduced-motion or flashing CSS that hides the document
   }
   expect(files.length).toBeGreaterThan(3)
   expect(offenders).toEqual([])
+})
+
+describe('ES4 build-time master switch', () => {
+  it('does not render any ES4 entry or node when disabled, even with V4 data', () => {
+    vi.stubEnv('VITE_ES4_HALL','0')
+    try {
+      const state=createMetaState()
+      state.version=4; state.hall={ownership:{'offense-edge':1},attunement:{universal:[],hero:{},resonance:null}}
+      const wrapper=mount(ProgressionPanel,{props:{state,hero:'knight',status:'ready'}})
+      expect(wrapper.find('[data-es4-entry]').exists()).toBe(false)
+      expect(wrapper.find('.hall-research-nav').exists()).toBe(false)
+      expect(wrapper.find('[data-es4-tree]').exists()).toBe(false)
+      expect(wrapper.findAll('#hall-category-research [data-hall-node]')).toHaveLength(5)
+      wrapper.unmount()
+    } finally { vi.unstubAllEnvs() }
+  })
+  it('labels the unreleased ascendancy route as preview in either locale', async () => {
+    const language = getLocale()
+    vi.stubEnv('VITE_ES4_HALL','1')
+    try {
+      for (const [locale, core, ascendancy, preview] of [
+        ['zh-TW', '核心研究', '暮蝕昇華', '預覽'],
+        ['en', 'Core research', 'Eclipse Ascendancy', 'Preview'],
+      ] as const) {
+        setLocale(locale)
+        const wrapper = mount(ProgressionPanel, { props: { state: createMetaState(), hero: 'knight', status: 'ready' } })
+        try {
+          const routes = wrapper.get('.hall-research-nav').findAll('button')
+          expect(routes).toHaveLength(2)
+          expect(routes[0].text()).toBe(core)
+          expect(routes[0].find('[data-es4-preview-badge]').exists()).toBe(false)
+          expect(routes[1].get('.hall-route-label').text()).toBe(ascendancy)
+          expect(routes[1].get('[data-es4-preview-badge]').text()).toBe(preview)
+          expect(routes.map(route => route.attributes('aria-pressed'))).toEqual(['true', 'false'])
+          await routes[1].trigger('click')
+          expect(routes.map(route => route.attributes('aria-pressed'))).toEqual(['false', 'true'])
+          expect(wrapper.find('[data-es4-tree]').exists()).toBe(true)
+          expect(routes[1].get('[data-es4-preview-badge]').text()).toBe(preview)
+          await routes[0].trigger('click')
+          expect(routes.map(route => route.attributes('aria-pressed'))).toEqual(['true', 'false'])
+          expect(wrapper.find('[data-es4-tree]').exists()).toBe(false)
+        } finally { wrapper.unmount() }
+      }
+    } finally { setLocale(language); vi.unstubAllEnvs() }
+  })
+  it('exposes the new tree when enabled while retaining core research', async () => {
+    vi.stubEnv('VITE_ES4_HALL','1')
+    try {
+      const wrapper=mount(ProgressionPanel,{props:{state:createMetaState(),hero:'knight',status:'ready'}})
+      expect(wrapper.findAll('#hall-category-research [data-hall-node]')).toHaveLength(5)
+      await wrapper.get('[data-es4-entry]').trigger('click')
+      expect(wrapper.find('[data-es4-tree]').exists()).toBe(true)
+      wrapper.unmount()
+    } finally { vi.unstubAllEnvs() }
+  })
+})
+
+it('returns from a talent prerequisite to the exact original research node',async()=> {
+  vi.stubEnv('VITE_ES4_HALL','1')
+  try {
+    const wrapper=mount(ProgressionPanel,{props:{state:createMetaState(),hero:'knight',status:'ready'}})
+    await wrapper.get('[data-es4-entry]').trigger('click')
+    await wrapper.get('[data-hall-prerequisite="power"]').trigger('click')
+    expect(wrapper.find('[data-es4-tree]').exists()).toBe(false)
+    expect(wrapper.get('[data-hall-inspect="power"]').attributes('aria-pressed')).toBe('true')
+    wrapper.unmount()
+  } finally { vi.unstubAllEnvs() }
 })
 
 describe('Hall upgrade detail presentation', () => {
@@ -373,4 +444,74 @@ describe('Hall upgrade detail presentation', () => {
     expect(detail().get('[data-hall-confirm]').attributes('disabled')).toBeDefined()
     wrapper.unmount()
   })
+})
+
+describe('Hall upgrade feedback without layout shift', () => {
+  it('uses non-interactive button feedback only after a committed purchase, including the maximum rank', async () => {
+    const state = createMetaState()
+    state.embers = 50_000
+    state.research.power = 3
+    const wrapper = mount(ProgressionPanel, { props: { state, hero: 'knight', status: 'ready' } })
+    try {
+      const board = wrapper.get('.hall-growth--tree')
+      const button = () => board.get('[data-hall-confirm]')
+      const feedback = () => button().find('[data-hall-confirm-fx]')
+      expect(feedback().exists()).toBe(false)
+      await button().trigger('click')
+      expect(feedback().exists()).toBe(false)
+      const first = buyResearch(state, 'power').state
+      await wrapper.setProps({ state: first })
+      expect(feedback().attributes('aria-hidden')).toBe('true')
+      expect(feedback().attributes('data-hall-confirm-fx')).toBe('4')
+      expect(feedback().attributes('data-milestone')).toBe('false')
+      expect(board.find('.hall-success').exists()).toBe(false)
+      expect(board.get('[data-hall-announcement]').classes()).toContain('hall-announcement')
+      expect(button().attributes('disabled')).toBeUndefined()
+      await button().trigger('click')
+      await wrapper.setProps({ state: buyResearch(first, 'power').state })
+      expect(feedback().attributes('data-hall-confirm-fx')).toBe('5')
+      expect(feedback().attributes('data-milestone')).toBe('true')
+      expect(button().attributes('disabled')).toBeDefined()
+    } finally { wrapper.unmount() }
+  })
+})
+
+it('tallies confirmed mastery XP only within the same visible hero, not when changing heroes',async()=>{
+  const frames=new Map<number,FrameRequestCallback>()
+  let serial=0
+  vi.stubGlobal('requestAnimationFrame',(fn:FrameRequestCallback)=>{frames.set(++serial,fn);return serial})
+  vi.stubGlobal('cancelAnimationFrame',(id:number)=>frames.delete(id))
+  const state=createMetaState()
+  state.mastery.knight={xp:100,level:1}
+  state.mastery.ranger={xp:300,level:1}
+  const w=mount(ProgressionPanel,{props:{state,hero:'knight',status:'ready'}})
+  const value=()=>w.get('[data-hall-mastery-xp]')
+  const step=async(t:number)=>{const pending=[...frames.values()];frames.clear();pending.forEach(fn=>fn(t));await w.vm.$nextTick()}
+  try{
+    await w.get('[data-hall-tab="mastery"]').trigger('click')
+    expect(value().text()).toBe('100')
+    const updated=structuredClone(state);updated.mastery.knight={xp:200,level:1}
+    await w.setProps({state:updated})
+    expect(value().text()).toBe('100')
+    expect(value().attributes('aria-label')).toBe('200')
+    await step(100);await step(350)
+    expect(Number(value().text())).toBeGreaterThan(100)
+    expect(Number(value().text())).toBeLessThan(200)
+    await w.setProps({hero:'ranger'})
+    expect(value().text()).toBe('300')
+    expect(frames.size).toBe(0)
+  }finally{w.unmount();vi.unstubAllGlobals()}
+})
+
+
+it('counts only displayed permanent achievements, ignoring retired and repeated IDs',async()=>{
+  const state=createMetaState()
+  state.achievements=['first-blood','veteran-explorer','unknown-id','first-blood']
+  const w=mount(ProgressionPanel,{props:{state,hero:'knight',status:'ready'}})
+  try{
+    await w.get('[data-hall-tab="achievements"]').trigger('click')
+    const entries=w.findAll('[data-achievement]')
+    expect(entries.filter(entry=>!entry.classes().includes('locked'))).toHaveLength(2)
+    expect(w.get('[data-hall-category="achievements"] h3').text()).toContain('2 / '+entries.length)
+  }finally{w.unmount()}
 })

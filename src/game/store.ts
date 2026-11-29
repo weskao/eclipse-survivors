@@ -82,6 +82,8 @@ export interface HudView {
 
 export interface UiTreasureChoice {
   readonly kind: 'treasure'
+  readonly chestId?: number
+  readonly rerolls?: number
   readonly tier?: import('./types').TreasureTier
   readonly items: readonly { id: string; title: string; description?: string; icon?: string;
     rarity: SkillRarity | 'epic'; cursed?: boolean }[]
@@ -110,6 +112,8 @@ export interface UiState {
   settingsOpen: boolean
   upgradeEffect: 'soft' | 'still'
   cameraShake: boolean
+  heroHpBar: boolean
+  heroXpBar: boolean
   hud: HudView
   upgrades: readonly UpgradeDef[]
   specialChoice: UiTreasureChoice | null
@@ -143,6 +147,8 @@ export interface GameCommands {
   selectRunMode(mode: RunModeId): void
   buyPermanentUpgrade(upgrade: PermanentUpgrade): void
   purchaseResearch(id: string): void
+  purchaseTalent(id: string, expectedRank: number): void
+  setHallAttunement(universal: string[], signature: string | null, resonance: string | null): void
   purchaseEquipment(id: string): void
   purchaseBonus(id: string): void
   selectCosmetic(hero: JobId, skin: CosmeticId): void
@@ -150,6 +156,7 @@ export interface GameCommands {
   chooseUpgrade(id: AbilityId): void
   chooseTreasure(id: string): void
   cancelTreasure(): void
+  rerollTreasureChoice(chestId: number, expectedRerolls: number): void
   /** Original `pause()`: play → paused, paused → play. */
   togglePause(): void
   dash(): void
@@ -160,6 +167,8 @@ export interface GameCommands {
   setSfxVolume(value: number): void
   setUpgradeEffect(effect: 'soft' | 'still'): void
   setCameraShake(enabled: boolean): void
+  setHeroHpBar(enabled: boolean): void
+  setHeroXpBar(enabled: boolean): void
   openSettings(): void
   closeSettings(): void
   /** `#home` / `#leave`: back to the menu. */

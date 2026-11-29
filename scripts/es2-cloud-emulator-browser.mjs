@@ -90,7 +90,8 @@ try {
   await guest.locator('[data-es2-result-cloud] [data-es2-account-toast="success"]').waitFor()
   await resultConfirmed(guest)
   assert.equal(await guest.locator('[role="dialog"]').count(), 1, 'result login must not open a second game dialog')
-  assert.equal(await balance(guest), 0, 'guest and new Google wallets are isolated')
+  // First Google login (no cloud wallet yet) adopts the guest progress instead of starting at 0.
+  await waitBalance(guest, guestBalance)
   for (const page of [first, fresh, guest]) {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), 'page must not scroll horizontally')
     await page.context().close()

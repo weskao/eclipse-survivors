@@ -8,11 +8,49 @@ import { JOB } from '../../../game/constants'
 import { emptyProfile } from '../../../meta/profile'
 import { setLocale, getLocale } from '../../../i18n'
 import AudioControl from '../../AudioControl.vue'
+import { defineComponent, nextTick as flushImageUpdate, ref } from 'vue'
+import { vImageShimmer } from '../../shared/image-shimmer'
+import { MODES } from '../../../meta/modes'
 
 const css = readFileSync(resolve('src/styles/es2/menu.css'), 'utf8')
 const hudCss = readFileSync(resolve('src/styles/es2/hud.css'), 'utf8')
 const hudSource = readFileSync(resolve('src/components/es2/hud/CombatHud.vue'), 'utf8')
 const wrappers: VueWrapper[] = []
+
+describe('shared homepage image loading', () => {
+  it('applies one loading-state contract to every initial lobby image and action atlas', async () => {
+    const wrapper = menu()
+    for (const image of wrapper.findAll('.es2-menu img')) {
+      expect(['loading', 'loaded', 'error']).toContain(image.attributes('data-es2-image-state'))
+    }
+    expect(wrapper.findAll('.es2-hero-action-preview[data-es2-image-state]')).toHaveLength(3)
+    const portrait = wrapper.get('[data-hero="ranger"] img')
+    await portrait.trigger('load')
+    expect(portrait.attributes('data-es2-image-state')).toBe('loaded')
+    const skill = wrapper.get('[data-hero="ranger"] [data-hero-skill-icon]')
+    await skill.trigger('error')
+    expect(skill.attributes('data-es2-image-state')).toBe('error')
+  })
+
+  it('resets a reused image on source change without replacing its DOM or dimensions', async () => {
+    const source = ref('/first.webp')
+    const wrapper = mount(defineComponent({
+      directives: { imageShimmer: vImageShimmer },
+      setup: () => ({ source }),
+      template: '<img v-image-shimmer="source" :src="source" width="44" height="44" alt="" />',
+    }))
+    wrappers.push(wrapper)
+    const img = wrapper.get('img')
+    await img.trigger('load')
+    expect(img.attributes('data-es2-image-state')).toBe('loaded')
+    source.value = '/second.webp'
+    await flushImageUpdate()
+    expect(img.attributes('data-es2-image-state')).toBe('loading')
+    expect(wrapper.get('img').element).toBe(img.element)
+    expect(img.attributes('width')).toBe('44')
+    expect(img.attributes('height')).toBe('44')
+  })
+})
 afterEach(() => { for (const wrapper of wrappers.splice(0)) wrapper.unmount() })
 
 function menu(props: Record<string, unknown> = {}) {
@@ -22,6 +60,47 @@ function menu(props: Record<string, unknown> = {}) {
   wrappers.push(wrapper)
   return wrapper
 }
+
+describe('classic expedition duration', () => {
+  it('shares the card duration value, unit and accessible label with the compact dock for every mode', async () => {
+    for (const mode of Object.values(MODES)) {
+      const wrapper = menu({ runMode: mode.id })
+      await wrapper.get('[data-es2-expedition-navigation]').trigger('click')
+      const card = wrapper.get(`[data-es2-mode-id="${mode.id}"] .es2-mode-time`)
+      const dock = wrapper.get('.es2-expedition-duration')
+      expect(dock.classes()).toContain('es2-mode-time--compact')
+      expect(dock.get('[data-es2-mode-time-value]').text()).toBe(card.get('[data-es2-mode-time-value]').text())
+      expect(dock.find('[data-es2-mode-time-unit]').exists()).toBe(mode.duration !== null)
+      if (mode.duration !== null) expect(dock.get('[data-es2-mode-time-unit]').text()).toBe('MIN')
+      expect(dock.attributes('aria-label')).toBe(card.attributes('aria-label'))
+      expect(dock.text()).not.toContain(':')
+    }
+  })
+  it('separates a readable infinity symbol or numeric duration from its unit', async () => {
+    const wrapper = menu({ runMode: 'quick' })
+    await wrapper.get('[data-es2-expedition-navigation]').trigger('click')
+    for (const id of ['quick', 'standard', 'endless', 'challenge'] as const) {
+      const time = wrapper.get(`[data-mode="${id}"] .es2-mode-time`)
+      const duration = MODES[id].duration
+      expect(time.get('[data-es2-mode-time-value]').text()).toBe(duration === null ? '∞' : String(Math.ceil(duration / 60)))
+      expect(time.find('[data-es2-mode-time-unit]').exists()).toBe(duration !== null)
+      expect(time.attributes('aria-label')).toBeTruthy()
+    }
+  })
+})
+
+describe('homepage expedition recommendation', () => {
+  it('renders the HOT component only on enabled modes, regardless of selection', async () => {
+    const wrapper = menu({ runMode: 'quick' })
+    await wrapper.get('[data-es2-expedition-navigation]').trigger('click')
+    const enabled = Object.values(MODES).filter(mode => mode.hot).map(mode => mode.id)
+    const marked = wrapper.findAll('[data-mode], [data-objective-mode]')
+      .filter(card => card.find('[data-es2-mode-hot]').exists())
+      .map(card => card.attributes('data-mode') ?? card.attributes('data-objective-mode'))
+    expect(marked).toEqual(enabled)
+    expect(marked).toEqual(['boss-rush'])
+  })
+})
 
 describe('homepage game title', () => {
   it('updates the title when switching locale without remounting', async () => {
@@ -196,11 +275,11 @@ describe('phone homepage viewport-first navigation', () => {
     expect(wrapper.emitted('start')).toHaveLength(1)
   })
 
-  it('keeps the expedition brief independent of hero selection on both lobby pages in both locales', async () => {
-    const locale = getLocale()
+  it('keeps the expedition brief independent of hero selection in both locales and on both pages', async () => {
+    const previous = getLocale()
     try {
-      for (const language of ['zh-TW', 'en'] as const) {
-        setLocale(language)
+      for (const locale of ['zh-TW', 'en'] as const) {
+        setLocale(locale)
         const wrapper = menu({ choice: 'ranger', heroId: 'ranger', runMode: 'boss-rush' })
         const brief = wrapper.get('[data-es2-expedition-summary]')
         for (const page of ['heroes', 'modes'] as const) {
@@ -217,7 +296,7 @@ describe('phone homepage viewport-first navigation', () => {
           if (page === 'heroes') await brief.trigger('click')
         }
       }
-    } finally { setLocale(locale) }
+    } finally { setLocale(previous) }
   })
 
   it('keeps a short localized expedition brief visible on the hero page and updates it from the selected mode', async () => {
@@ -264,9 +343,10 @@ describe('phone homepage viewport-first navigation', () => {
       expect(wallet.get('.es2-embers-label').text()).toBe('暮光餘燼')
       expect(wallet.get('.es2-embers-icon').attributes('aria-hidden')).toBe('true')
       await wrapper.setProps({ profile: { ...emptyProfile(), embers: 1234567 } })
-      expect(wallet.get('[data-es2-ember-value]').text()).toBe('1,234,567')
+      // The painted digits tally toward the balance; the accessible value is authoritative and immediate.
+      expect(wallet.get('[data-es2-ember-value]').attributes('aria-label')).toBe('1,234,567')
       await wrapper.get('[data-es2-expedition-navigation]').trigger('click')
-      expect(wallet.get('[data-es2-ember-value]').text()).toBe('1,234,567')
+      expect(wallet.get('[data-es2-ember-value]').attributes('aria-label')).toBe('1,234,567')
       setLocale('en')
       await nextTick()
       expect(wallet.get('.es2-embers-label').text()).toBe('Twilight Embers')
@@ -293,11 +373,50 @@ describe('homepage menu layout across devices', () => {
     expect(css).not.toMatch(/\.es2-(?:hero|mode)-section\s*\{[^}]*--es2-scene-from:/)
   })
 
-  it.each(Object.entries({"boss-rush":"♛","endless-eclipse":"☾","relic-hunt":"◇","cursed-expedition":"✧","chaos-arena":"✵"}))('shares the %s mode icon with its selected expedition summary', (id, glyph) => {
-    const wrapper = menu({ runMode: id })
-    expect(wrapper.get(`[data-objective-mode="${id}"] .es2-objective-sigil`).text()).toBe(glyph)
-    expect(wrapper.get('.es2-expedition-sigil').text()).toBe(glyph)
-    expect(css).toContain('.es2-objective-choice>:not(.es2-objective-heading):not(.reward){display:none}')
+  it('shares the icon and visual identity for all nine modes on both lobby pages', async () => {
+    const wrapper = menu()
+    const brief = wrapper.get('[data-es2-expedition-summary]')
+    const cases = Object.values(MODES).map(mode => mode.id)
+    for (const page of ['heroes', 'modes'] as const) {
+      expect(wrapper.get('[data-es2-menu-page]').attributes('data-es2-menu-page')).toBe(page)
+      for (const id of cases) {
+        await wrapper.setProps({ runMode: id })
+        const card = wrapper.get(`[data-mode="${id}"], [data-objective-mode="${id}"]`)
+        expect(card.attributes('aria-checked')).toBe('true')
+        expect(card.attributes('data-es2-mode-theme')).toBe(id)
+        expect(brief.attributes('data-es2-mode-theme')).toBe(id)
+        const cardIcon = card.get('.es2-mode-sigil')
+        const dockIcon = brief.get('.es2-mode-sigil')
+        const src = cardIcon.get('img').attributes('src')
+        expect(src).toContain(id + '@3x.webp')
+        expect(dockIcon.get('img').attributes('src')).toBe(src)
+        for (const icon of [cardIcon, dockIcon]) {
+          expect(icon.attributes('aria-hidden')).toBe('true')
+          expect(icon.get('img').attributes('alt')).toBe('')
+          expect(icon.text()).toBe('')
+        }
+        expect(css).toContain(`[data-es2-mode-theme="${id}"]`)
+        expect(brief.get('[data-es2-mode-summary]').text()).not.toBe('')
+      }
+      if (page === 'heroes') await brief.trigger('click')
+    }
+    const board = wrapper.get('[data-es2-expedition-board]')
+    expect(board.findAll('[role="radiogroup"]')).toHaveLength(0)
+    expect(board.attributes('role')).toBe('radiogroup')
+    expect(board.findAll('[role="radio"]')).toHaveLength(9)
+    expect(board.findAll('[data-es2-mode-details]')).toHaveLength(9)
+    expect(board.findAll('[aria-checked="true"]')).toHaveLength(1)
+    expect(board.findAll('.es2-mode-radio')).toHaveLength(0)
+  })
+  it('uses a shared responsive card/detail emblem size, matching title color and duration chip', () => {
+    expect(css).toContain('.es2-mode-sigil:is(.es2-mode-mark,.es2-objective-sigil,.es2-mode-detail-sigil){width:var(--es2-mode-card-sigil-size)')
+    for (const size of [48, 40, 36, 30]) expect(css).toContain('--es2-mode-card-sigil-size:' + size + 'px')
+    expect(css).not.toContain('.es2-mode-detail-sigil{width:36px')
+    expect(css).toContain('.es2-menu .es2-expedition-sigil{width:56px')
+    expect(css).toContain('.es2-expedition-board .es2-mode-grid{grid-template-columns:minmax(0,1fr)}')
+    expect(css).toMatch(/\.es2-menu \.es2-expedition-name\{[^}]*color:var\(--es2-mode-accent\)[^}]*font:800/)
+    expect(css).not.toContain('.es2-menu .es2-expedition-duration{')
+    expect(css).toMatch(/\.es2-menu \.es2-expedition-meta\{[^}]*font:500 max\(\.6875rem/)
   })
 
   it('uses only a gear for settings in both languages and keeps its accessible action', async () => {
@@ -347,8 +466,8 @@ describe('homepage menu layout across devices', () => {
 
   it.each([
     '.es2-hero-stat-label', '.es2-hero-stat-value',
-    '.es2-mode-time', '#gameVersion', '.es2-hero-selection', '.es2-roster__selection',
-    '.es2-mode-copy strong', '.es2-objective-choice strong',
+    '#gameVersion', '.es2-hero-selection', '.es2-roster__selection',
+    '.es2-mode-copy strong',
   ])('keeps explicitly sized %s text at least 11 CSS px', selector => {
     const fontSizes = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
       .filter(([, selectors]) => selectors!.includes(selector))
@@ -488,14 +607,13 @@ describe('lobby dock silhouette and layout', () => {
     expect(css).toContain('.es2-expedition-change-label{min-width:0;overflow-wrap:anywhere}')
     expect(css).not.toContain('.es2-expedition-change-label:lang(en)')
   })
-  it('keeps the duration beside the mode name and groups summary and hero into one meta line', () => {
+  it('keeps the duration beside the mode name and only the summary in the meta line', () => {
     const mode = menu({ runMode: 'quick' }).get('.es2-mobile-selected-mode').element
-    expect(Array.from(mode.children, child => child.className)).toEqual(
+    expect(Array.from(mode.children, child => child.classList.contains('es2-expedition-duration') ? 'es2-expedition-duration' : child.className)).toEqual(
       ['es2-expedition-kicker', 'es2-expedition-name', 'es2-expedition-duration', 'es2-expedition-meta'])
     expect(Array.from(mode.querySelector('.es2-expedition-meta')!.children, child => child.className)).toEqual(
-      ['es2-expedition-description', 'es2-expedition-hero'])
-    // CJK text breaks between any two glyphs; keep-all keeps 「曙鋼騎士」 whole while English still wraps at spaces.
-    expect(css).toContain('.es2-menu .es2-expedition-hero{font-weight:600;word-break:keep-all}')
+      ['es2-expedition-description'])
+    expect(css).not.toContain('.es2-expedition-hero')
   })
   it('cuts both dock buttons as forward chevrons from one shared tip instead of hexagon slabs', () => {
     expect(css).toContain('.es2-menu .es2-menu-actions{--es2-dock-tip:16px;grid-template-columns:minmax(0,1fr) fit-content(52%);')

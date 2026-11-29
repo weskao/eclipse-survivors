@@ -23,7 +23,7 @@ export function createCloudClient(raw: string) {
     watch: (listener: (user: User | null) => void, error: () => void) => onAuthStateChanged(auth, listener, error),
     login: () => signInWithPopup(auth, new GoogleAuthProvider()),
     logout: () => signOut(auth),
-    async sync(uid: string, baseline: CloudWallet | null, local: number, restoreOnly = false) {
+    async sync(uid: string, baseline: CloudWallet | null, local: number, restoreOnly = false, guest: number | null = null) {
       if (runtime.mode === 'auth-only') throw Error('Unlocked phone saves never sync to live Firestore')
       if (auth.currentUser?.uid !== uid || !Number.isSafeInteger(local) || local < 0) throw Error('Invalid wallet session')
       const ref = doc(db, 'twilightEmbers', uid)
@@ -32,7 +32,14 @@ export function createCloudClient(raw: string) {
         const snapshot = await transaction.get(ref)
         const remote: unknown = snapshot.exists() ? snapshot.data() : { revision: 0, embers: 0 }
         if (!validWallet(remote)) throw Error('Invalid cloud wallet')
-        const kind = restoreOnly ? 'restore' : walletPlan(baseline, local, remote)
+        const kind = restoreOnly ? 'restore' : walletPlan(baseline, local, remote, guest)
+        // First login with no cloud document: the guest balance becomes the account's first wallet.
+        if (kind === 'adopt') {
+          if (snapshot.exists() || guest === null || !Number.isSafeInteger(guest) || guest < 0) throw Error('Invalid guest adoption')
+          const wallet = { embers: guest, revision: 1 }
+          transaction.set(ref, wallet)
+          return { kind, wallet }
+        }
         // A first authenticated zero balance still gets a durable owner-only document.
         if (!snapshot.exists() && !baseline && local === 0 && kind === 'restore') {
           const wallet = { embers: runtime.projectId === 'demo-eclipse-survivors-unlocked' ? 100_000 : 0, revision: 1 }

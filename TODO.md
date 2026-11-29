@@ -237,6 +237,69 @@ Hall UX source implemented with one detail template (teleported only for floatin
 
 Rank-specific source and full-prerequisite destination finale implemented; manual audiovisual acceptance and full CI remain open.
 
+
+## ES4 — Eclipse Ascendancy / 冒險者殿堂技能生態（2026-11-27）
+Target: `feature/es4-adventurer-hall-skill-ecosystem`; base: `54cad2219010381e14ab8db5f2baf87bf5a921ef`.
+Design: [spec](docs/superpowers/specs/2026-11-27-es4-skill-ecosystem-design.md); [implementation plan](docs/superpowers/plans/2026-11-27-es4-skill-ecosystem.md).
+- [x] Draft the proposed 77-node ecosystem, six hero identities, dependency graph, attunement, economy, storage safety, visual/audio direction and staged plan (documentation only).
+- [ ] Wave 0: baseline CI, runtime and economy inventory, migration/cloud risk gate.
+- [ ] Wave 1: 72-node new catalog, validated DAG, v4 migration, purchase transactions, ownership tests.
+- [ ] Wave 2 / offense: six universal nodes with real gameplay effects and TDD.
+- [ ] Wave 2 / defense: six universal nodes with real gameplay effects and TDD.
+- [ ] Wave 2 / arcana: six universal nodes with real gameplay effects and TDD.
+- [ ] Wave 2 / mobility: six universal nodes with real gameplay effects and TDD.
+- [ ] Wave 2 / hunt: six universal nodes with real gameplay effects and TDD.
+- [ ] Wave 2 / summons: six universal nodes with real gameplay effects and TDD.
+- [ ] Wave 3 / knight: five hero-specific nodes, mastery gates, two signature choices, runtime and TDD.
+- [ ] Wave 3 / ranger: five hero-specific nodes, mastery gates, two signature choices, runtime and TDD.
+- [ ] Wave 3 / wizard: five hero-specific nodes, mastery gates, two signature choices, runtime and TDD.
+- [ ] Wave 3 / shadowblade: five hero-specific nodes, mastery gates, two signature choices, runtime and TDD.
+- [ ] Wave 3 / spirit-summoner: five hero-specific nodes, mastery gates, two signature choices, runtime and TDD.
+- [ ] Wave 3 / crimson-paladin: five hero-specific nodes, mastery gates, two signature choices, runtime and TDD.
+- [ ] Wave 4: attunement slots and six cross-tree resonances; immutable run snapshot, conflict tests.
+- [ ] Wave 5: mobile-first graph, categories, inspector, 72 WebP assets, bilingual layouts.
+- [ ] Wave 6: distinct rank, signature, resonance and unlock ceremonies; audio/VFX/accessibility tests.
+- [ ] Wave 7: balance and performance report, full CI, real device/browser, WebP legibility/audio review, release readiness.
+No gameplay implementation or asset admission is claimed by the planning checkbox. Existing Hall QA remains open above.
+
+
+### ES4 UI/UX and WebP art (skill-tree scope)
+- [x] Semantic, bilingual 72-node catalog with validated DAG, price, mastery and art contract.
+- [x] Compact constellation navigation, medallion controls, shared graph and inspector, clear read-only state until real transactions exist (source implemented; runtime QA pending).
+- [x] 72 WebP files present with individual canonical paths and art briefs (repository tree and provenance inventory).
+- [ ] Verify all 72 WebP paths, file hashes, dimensions, alpha and individual briefs against the catalog/provenance with automated tests.
+- [ ] Verify the WebP-only migration (72 temporary files removed, shared HallGrowthBoard and image Shimmer) in CI and real browser/device screenshots; approve the existing art only after visual QA. See [individual image paths and briefs](docs/es4/hall-art-manifest.md).
+- [ ] Real owned/equipped progression, signature/resonance purchase and run effects; enable purchase only after persistence and runtime integration.
+- [ ] Actual responsive matrix, keyboard and touch behavior, motion and audio quality; WebP legibility and CI.
+
+### Deferred endgame — transferred to ES5 planning; no ES4 gameplay implementation
+
+- [x] Consolidate the deferred **design and planning** work into the [ES5 design specification](docs/superpowers/specs/2026-11-28-es5-eclipse-ascension-design.md) and [master implementation plan](docs/superpowers/plans/2026-11-28-es5-00-master-plan.md). This is documentation only; all runtime, balance, art and QA tasks remain open.
+- Monster ecology, elite combinations and bosses → ES5 W02–03.
+- New chapter mechanics and progression objectives → ES5 W05–06.
+- Mode selection, challenge tiers and mature-build difficulty → ES5 W00–01, W04–05.
+- Reward/time/risk, early/mid/late simulations and performance → ES5 W00, W07–08.
+- Art, animation, sound, UI and gameplay TDD/QA → ES5 W02–08, with continuous W08 gates.
+
+See [deferred endgame scope](docs/es4/deferred-endgame-scope.md) and the ES5 section below. Existing enemy/chapter/mode/difficulty implementation stays unchanged in this skill-tree workstream.
+
+Catalog and WebP source present; full CI and runtime transactions are not yet verified. Do not enable talent purchases until the authoritative runtime is ready.
+
+ES4 explorer is read-only in normal builds; the isolated unlocked DEV strategy now implements V4 migration, ownership, combat hooks and attunement. Full end-to-end verification and remaining gameplay gaps are still open. The original core research remains active.
+
+### ES4 continuation checkpoint — 2026-11-27
+- [ ] Fix ES4 typecheck regression in `src/components/es2/progression/HallTalentExplorer.test.ts:19`: Vue Test Utils `get()` return type omits `exists()` (TS2339). Preserve the assertion using an appropriate supported API and rerun the focused suite and typecheck.
+- [ ] Reconcile inherited manual production-art gate for shadowblade, spirit-summoner and crimson-paladin; obtain legitimate visual approval, never remove or weaken the blocking test. Separate this from the ES4 functional implementation.
+Baseline evidence: [ES4 verification 45961478312](https://github.com/weskao/eclipse-survivors/actions/runs/45961478312), commit `24d9d07b82fad3f057fb51dccae56084c3f52939`: 255 test files passed, one failed; 2,204 tests passed, one failed, one skipped. Typecheck failed with TS2339. No full CI green claimed. SVG 72/72 present; final WebP 0/72. Preserve the deferred scope above. See the mandatory ES4 references in CLAUDE.md.
+
+### ES4 completed-node visual refinement
+- [x] Shared permanent max-rank crest, full gold bezel, MAX plate and distinct one-rank ownership seal; rank-derived state and bounded final-purchase animation implemented.
+- [ ] Verify completed-node regression suite, actual browser/device screenshots, reduced-motion/flashing and final-rank audio/animation timing in CI. No final art approval implied.
+
+### Hall mastered sound refinement
+- [x] Distinct advanced maximum-rank cue retaining the prior rank's exact musical opening, adding a richer harmonized finale; independent waveform regression verified at 22,050/48,000 Hz, unrelated cues unchanged.
+- [ ] Verify Vitest audio scheduler and full CI; audition the 1.42s mastered cue and 1.60s combined route cue in actual game with music, mobile speakers and headphones.
+
 ## Monster / Boss dossier — final 3× WebP art (2026-11-27)
 
 - [ ] Produce 25 boss-specific static WebP dossier icons using the existing `boss-attacks/<id>@3x.webp` combat textures (or their SVG masters from `scripts/render-boss-attack-art.mjs <dir>`) as mandatory geometry/palette references. Those combat WebPs are the temporary dossier fallback until the complete WebP migration and runtime QA below pass.
@@ -292,3 +355,121 @@ Legacy enemy output directory: `src/assets/es2/production/skills/enemy-dossier/`
 - [x] Delete all 25 superseded boss-attack SVG files, plus any temporary SVGs created for these 31 dossier skills. Audit other direct and indirect consumers (including preloads, Canvas/GPU rendering, asset tests and documentation). If an affected SVG is shared by another feature, migrate that consumer to WebP first. Do not delete unrelated SVG assets outside this scope. (Consumers: `attack-art.ts` glob + dossier fallback, `render.ts` `loadSprites` → Canvas and Pixi `bossVfxImages`; no docs/manifests referenced them.)
 - [ ] Verify that no superseded SVG files or runtime SVG references remain, every affected ID resolves to a valid 3× WebP, and no missing-image or decode errors occur. Run typecheck, build, unit tests, responsive browser QA (desktop hover and Info dialog, mobile Info dialog), and actual Boss combat telegraph/impact QA across graphics quality settings. Only mark this section complete after migration, physical deletion and verification all pass.
 
+## ES5 — Eclipse Ascension / 暮蝕昇華：戰鬥生態與終局進化 (2026-11-28)
+
+**Status: PLANNING STORED — implementation not started.** Owner-approved direction: dual-track C (D0–D2 power fantasy, D3–D5 mastery challenge), full legitimate permanent talents in both tracks with separate standardized Apex Trials, and semi-open chapters. All numeric candidates require measured approval. The original ES4 design snapshot was `e561550c3473d175661d5c7d4552020c830a282f`; documents are stored on ES4 at parent `1084ed56f759154b84bb5545bb8d07619bad1a1a` for handoff, not authorization to change gameplay. Reconcile against the accepted ES4 runtime before ES5 implementation.
+
+- [x] Consolidate ES4 deferred scope and owner-approved ES5 direction into the [document index](docs/es5/README.md), [design spec](docs/superpowers/specs/2026-11-28-es5-eclipse-ascension-design.md), [master plan](docs/superpowers/plans/2026-11-28-es5-00-master-plan.md) and nine Wave plans.
+- [ ] **G0:** Accept ES4 runtime, save/migration, QA and rollout gates; authorize the active separate ES5 Stage branch from accepted develop; pin execution HEAD and verify baseline.
+- [ ] **[W00 — Balance Foundation](docs/superpowers/plans/2026-11-28-es5-wave-00-balance-foundation.md):** six heroes × five investment stages × nine existing modes × three policies × ten seeds = 8,100 proposed simulations; paired DPS/TTK, Q/proc/mitigation, XP, embers/min, pressure and performance.
+- [ ] **[W01 — Hero & Talent Balance](docs/superpowers/plans/2026-11-28-es5-wave-01-hero-talent-balance.md):** all 77 permanent nodes (5 legacy + 72 ES4), six Q skills, caps, stacking, hero identity and build viability; no hidden enemy power scaling.
+- [ ] **[W02 — Monster Ecology](docs/superpowers/plans/2026-11-28-es5-wave-02-monster-ecology.md):** E01–10, EL01–08, EN01–08, readable counters, threat budget, actor cap; original art identity and runtime QA.
+- [ ] **[W03 — Boss Evolution](docs/superpowers/plans/2026-11-28-es5-wave-03-boss-evolution.md):** B01–04, preserve 25 attacks and propose 12 mythic mechanics, exactly-once damage multipliers and phase transition regression; safe routes, audiovisual QA.
+- [ ] **[W04 — Difficulty & Oaths](docs/superpowers/plans/2026-11-28-es5-wave-04-difficulty-oaths.md):** D0–D5, A01–12, compatible run config, unlocks, additive capped multipliers, D1 parity, feature flag, responsive UI.
+- [ ] **[W05 — Endgame Modes](docs/superpowers/plans/2026-11-28-es5-wave-05-endgame-modes.md):** M01–07, 18 staged hero trials, mythic rush, endless abyss, Build Lab, AT01–04 standardized loadouts; no mutation of actual Hall or wallet, no untrusted public ranking.
+- [ ] **[W06 — World Expansion](docs/superpowers/plans/2026-11-28-es5-wave-06-world-expansion.md):** semi-open progression, WLD01–06, Chapter III then IV, B05/06, preserve existing unlocks; separate detailed geometry, asset and encounter approval.
+- [ ] **[W07 — Progression & Economy](docs/superpowers/plans/2026-11-28-es5-wave-07-progression-economy.md):** existing Twilight Embers only, measure early/mid/mature investment and risk-adjusted rewards, idempotent receipts, cosmetic rewards and local records; cloud/ranking trust gate.
+- [ ] **[W08 — Release Readiness](docs/superpowers/plans/2026-11-28-es5-wave-08-release-readiness.md):** QA01–15, RED/GREEN/refactor, `make verify`, exact-HEAD CI, RWD, actual device/audio/art and performance; verify each independent Release Stage separately.
+- [ ] Remove temporary ES5 feature policy only after approved permanent rollout, migration and rollback verification. No automatic merge, PR or deploy.
+
+**Cross-wave acceptance:** W00 measures the ES4 power increase before W01–04 tuning; W02/03/04 and W05/06 must use those same legal investment fixtures (fresh, legacy max, early, mid, mature) and identical paired seeds. W07 verifies reward/min and time-to-upgrade across both tracks without forcing high difficulty. W08 independently checks all six heroes, legacy flag-off parity, D1 baseline, Apex isolation and semi-open chapter persistence. No test, simulation, asset or release gate is marked passed by this planning commit.
+
+**Dependency order:** G0 → Stage 01 → other independently releasable stages as their own prerequisites are met; W08 continuous. [Release stages](docs/es5/release-stages.md) supersede A/B/C batching. See master plan for exact branch ownership and task dependencies. Original ES3, ES4 and art/QA items retain their existing states; historical CI evidence is not a claim about current HEAD.
+
+## ES5 — Release Stages (independent player releases)
+
+- [x] Document the staged delivery strategy, Balance JSON ownership and Stage 01 plan; documentation only.
+G0 prerequisite: use the single G0 checkbox in the ES5 Wave section above; no duplicate status.
+
+[Roadmap / Balance ownership / evidence rules](docs/es5/release-stages.md) · [Stage 01 plan](docs/superpowers/plans/2026-11-28-es5-stage-01-combat-balance.md). The following Stage gates are not implementation claims. Wave checkboxes above are aggregate views; keep them open until all mapped work is verified.
+
+### Stage 01 — Combat Balance & Quality
+- [ ] S01-00: Preflight — Verify accepted ES4 final SHA ancestry of develop, runtime/save/wallet/rollout and all gates. Read latest rules; record baseline; create target branch only after G0.
+- [ ] S01-01: Combat baseline — Inventory 15 JSON/catalog domains; measure six heroes × five legal investment states × existing modes; record baseline config SHA/hash and telemetry.
+- [ ] S01-02: Deterministic simulation — Reuse engine/harness; fixed seed/step/policy, smoke and 8,100 screening matrix (6×5×9×3×10), endless 15-min horizon; record actual coverage/censored runs; do not claim unrun matrix.
+- [ ] S01-03: Hero active skills — Verify six Q damage, CD, range, targets, hit parity, rejection/reset, animation/SFX; preserve original CD initially.
+- [ ] S01-04: Permanent talent audit — Audit 77 nodes/289 ranks, all effects and prerequisites, 2+1+1 attunement, actual UI/runtime parity, legacy/disabled path; preserve legitimate investment.
+- [ ] S01-05: Combat calculation — Reproduce and fix source attribution, crit, DR, heal, shield, invulnerability, cooldown, proc recursion, summon interactions, duplicate multipliers.
+- [ ] S01-06: Existing build balance — Measure weapon, skill, evolution, relic, contract, hero role and interaction viability; maintain build choice.
+- [ ] S01-07: Existing monster balance — Legacy and faction HP/ATK/speed/attack/recovery/telegraph/spawn/elite/wave pressure; no new identities, affixes or encounters.
+- [ ] S01-08: Existing boss balance — Audit BAL-01 exactly-once mode damage for contact/projectile/area/summon and BAL-02 phase correctness; preserve normal burst skip; legacy + four existing bosses, no mythic.
+- [ ] S01-09: Progression and economy — Measure XP/first upgrade/curve, cost and embers/min including losses; no unapproved cost/reward/schema/currency changes.
+- [ ] S01-10: Balance configuration & reports — Identify owner per tunable field; existing JSON only as needed; register/typed validation for touched domains, guard tests, same-seed paired report; approved tuning only.
+- [ ] S01-11: Full regression — Run focused RED/GREEN/refactor per change, balance.test.ts, make verify and all applicable regressions. Record commands and actual results.
+- [ ] S01-12: Browser/device QA — Real player path, both locales, desktop/tablet/foldable/phone portrait+landscape, numeric UI parity, music continuity, performance and applicable art/device manual gates.
+- [ ] S01-13: Documentation and changelog — Update root TODO IDs, Wave steps and Master references with evidence, bilingual player-visible changelog per release-process; version only coordinated with actual authorized release.
+- [ ] S01-14: Exact HEAD CI — Commit/push only target, check every applicable workflow at exact HEAD; canceled/stale not pass; record blockers and separate Release-ready/Published gates.
+- [ ] S01-GATE: Release-ready (all required TDD/CI/QA evidence and scope complete).
+- [ ] S01-MERGED: Authorized integration into develop, reverified.
+- [ ] S01-PUBLISHED: Authorized deployment/tag/Release verified.
+- [ ] S01-PRODUCTION: Actual public gameplay verified on desktop/mobile.
+
+### Stage 02 — Difficulty Selection
+- [ ] S02-SCOPE: D0–D2, D1 parity, unlock, eligible reward, accessible selector; no future variants; domain ownership, TDD and evidence per roadmap.
+- [ ] S02-GATE: Independently release-ready (all applicable verification).
+- [ ] S02-MERGED: Authorized integration and reverify.
+- [ ] S02-PUBLISHED: Authorized deployment/tag/Release.
+- [ ] S02-PRODUCTION: Public gameplay verified.
+
+### Stage 03 — Monster Evolution I
+- [ ] S03-SCOPE: E01–05, EL01–04, EN01–04; only complete assets and dossier; domain ownership, TDD and evidence per roadmap.
+- [ ] S03-GATE: Independently release-ready (all applicable verification).
+- [ ] S03-MERGED: Authorized integration and reverify.
+- [ ] S03-PUBLISHED: Authorized deployment/tag/Release.
+- [ ] S03-PRODUCTION: Public gameplay verified.
+
+### Stage 04 — Mythic Awakening I
+- [ ] S04-SCOPE: B01/B02, D3; mythic forms only in compatible encounters; domain ownership, TDD and evidence per roadmap.
+- [ ] S04-GATE: Independently release-ready (all applicable verification).
+- [ ] S04-MERGED: Authorized integration and reverify.
+- [ ] S04-PUBLISHED: Authorized deployment/tag/Release.
+- [ ] S04-PRODUCTION: Public gameplay verified.
+
+### Stage 05 — Monster Evolution II
+- [ ] S05-SCOPE: E06–10, EL05–08, EN05–08; domain ownership, TDD and evidence per roadmap.
+- [ ] S05-GATE: Independently release-ready (all applicable verification).
+- [ ] S05-MERGED: Authorized integration and reverify.
+- [ ] S05-PUBLISHED: Authorized deployment/tag/Release.
+- [ ] S05-PRODUCTION: Public gameplay verified.
+
+### Stage 06 — Hero Trials + Build Lab
+- [ ] S06-SCOPE: M01 six first-tier trials, then remaining 12 as independently complete; M07 isolated reward-free lab; domain ownership, TDD and evidence per roadmap.
+- [ ] S06-GATE: Independently release-ready (all applicable verification).
+- [ ] S06-MERGED: Authorized integration and reverify.
+- [ ] S06-PUBLISHED: Authorized deployment/tag/Release.
+- [ ] S06-PRODUCTION: Public gameplay verified.
+
+### Stage 07 — Mythic Awakening II
+- [ ] S07-SCOPE: B03/B04, D4–D5 and compatible A01–12; no unimplemented oath; domain ownership, TDD and evidence per roadmap.
+- [ ] S07-GATE: Independently release-ready (all applicable verification).
+- [ ] S07-MERGED: Authorized integration and reverify.
+- [ ] S07-PUBLISHED: Authorized deployment/tag/Release.
+- [ ] S07-PRODUCTION: Public gameplay verified.
+
+### Stage 08 — Endgame Expansion
+- [ ] S08-SCOPE: M02 mythic rush, M03 endless abyss, M06 chaos rotation; own receipt rules; domain ownership, TDD and evidence per roadmap.
+- [ ] S08-GATE: Independently release-ready (all applicable verification).
+- [ ] S08-MERGED: Authorized integration and reverify.
+- [ ] S08-PUBLISHED: Authorized deployment/tag/Release.
+- [ ] S08-PRODUCTION: Public gameplay verified.
+
+### Stage 09 — Apex Trials
+- [ ] S09-SCOPE: M04/M05, AT01–04 phased by actual dependencies; local fair records first; domain ownership, TDD and evidence per roadmap.
+- [ ] S09-GATE: Independently release-ready (all applicable verification).
+- [ ] S09-MERGED: Authorized integration and reverify.
+- [ ] S09-PUBLISHED: Authorized deployment/tag/Release.
+- [ ] S09-PRODUCTION: Public gameplay verified.
+
+### Stage 10 — Chapter III
+- [ ] S10-SCOPE: Chapter III, B05, semi-open unlock, own art and mechanics; domain ownership, TDD and evidence per roadmap.
+- [ ] S10-GATE: Independently release-ready (all applicable verification).
+- [ ] S10-MERGED: Authorized integration and reverify.
+- [ ] S10-PUBLISHED: Authorized deployment/tag/Release.
+- [ ] S10-PRODUCTION: Public gameplay verified.
+
+### Stage 11 — Chapter IV
+- [ ] S11-SCOPE: Chapter IV, B06, distinct mechanics, final achievements; domain ownership, TDD and evidence per roadmap.
+- [ ] S11-GATE: Independently release-ready (all applicable verification).
+- [ ] S11-MERGED: Authorized integration and reverify.
+- [ ] S11-PUBLISHED: Authorized deployment/tag/Release.
+- [ ] S11-PRODUCTION: Public gameplay verified.

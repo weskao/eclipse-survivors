@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
 import { mount } from '@vue/test-utils'
 import { emptyProfile } from '../../../meta/profile'
 import Es2Archive from './Es2Archive.vue'
@@ -14,6 +15,23 @@ describe('shared archive card presentation', () => {
     await wrapper.get('[data-es2-card-info]').trigger('click')
     expect(wrapper.emitted('open')).toEqual([['relic:a']])
     wrapper.unmount()
+  })
+
+  it('opens the same full dossier on card click, Enter or Space, without double firing Info', async()=>{
+    const w=mount(Es2ArchiveCard,{props:{title:'Boss',detailId:'monster:boss'}})
+    try{
+      await w.get('article').trigger('click')
+      await w.get('article').trigger('keydown',{key:'Enter'})
+      await w.get('article').trigger('keydown',{key:' '})
+      await w.get('[data-es2-card-info]').trigger('click')
+      expect(w.emitted('open')).toEqual(Array.from({length:4},()=>['monster:boss']))
+      expect(w.get('article').attributes('data-es2-context-card')).toBe('monster:boss')
+      await w.setProps({detailId:undefined})
+      expect(w.get('article').attributes('data-es2-context-card')).toBeUndefined()
+      expect(w.get('article').classes()).not.toContain('es2-context-card')
+      await w.get('article').trigger('click')
+      expect(w.emitted('open')).toHaveLength(4)
+    }finally{w.unmount()}
   })
 
   it.each(['relics', 'skills', 'monsters', 'achievements'] as const)('centers every %s card, including locked placeholders', view => {
@@ -38,4 +56,32 @@ describe('shared archive card presentation', () => {
     }
     wrapper.unmount()
   })
+})
+
+it('pins a discovered boss dossier on explicit click until outside dismissal',async()=>{
+  const profile=emptyProfile()
+  profile.discoveredMonsters={'eclipse-seraph':1}
+  const w=mount(Es2Archive,{attachTo:document.body,props:{view:'monsters',hero:'knight',profile}})
+  try{
+    const card=w.get('[data-es2-context-card="monster:eclipse-seraph"]')
+    await card.trigger('click')
+    const dialog=document.body.querySelector<HTMLElement>('.es2-dialog[role="dialog"]')!
+    expect(dialog).not.toBeNull()
+    expect(dialog.getAttribute('aria-modal')).toBe('true')
+    expect(dialog.querySelector('.es2-dialog-body')?.getAttribute('tabindex')).toBe('0')
+    expect(dialog.querySelectorAll('[data-monster-skill]').length).toBeGreaterThan(3)
+    await card.trigger('pointerout')
+    expect(document.body.contains(dialog)).toBe(true)
+    dialog.closest('.es2-backdrop')?.dispatchEvent(new Event('pointerdown',{bubbles:true}))
+    await w.vm.$nextTick()
+    expect(document.body.contains(dialog)).toBe(false)
+  }finally{w.unmount()}
+})
+
+it('shares the native themed action cursor and optional accent for actionable archive cards',()=>{
+  const selector='[data-es2-context-card]:not([aria-disabled="true"])'
+  const css=readFileSync('src/styles/es2/menu.css','utf8')
+  expect(css).toMatch(/body :is\([^\n]*\[data-es2-context-card\][^\n]*\)\{\s*cursor:url\([^\n]*cursor-action\.svg/)
+  expect(css).toMatch(/@media \(forced-colors:active\)\{[^}]*\}[^}]*\[data-es2-context-card\][^}]*cursor:pointer!important/)
+  expect(readFileSync('src/cursor-accent.ts','utf8')).toContain(selector)
 })
