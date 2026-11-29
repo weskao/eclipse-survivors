@@ -111,6 +111,8 @@
 
 ### Task 5: Matrix report and CI smoke (W00-09/10)
 
+- [x] Stage 01 partial: Offline matched-pair report validates scenario/seed and policy/fixture versions, step and flags, retains error/censored counts and only aggregates metrics measured on both sides (median and p90 delta). Four focused Node tests passed; real engine outputs, CSV export and full CI remain pending. Commit `d442d949`.
+
 - [x] Stage 01 partial: offline matrix input enumeration (8,100 unique rows), bounded endless horizon and invalid/duplicate seed guards. `scripts/balance-simulation/matrix.test.mjs` Node fixture RED/GREEN, commit `21ce9dfc`. The actual runtime report, paired comparisons, smoke execution and CI gates are not complete.
 
 **Files:** New `scripts/balance-simulation/README.md`, `src/game/balance-simulation/report.ts`, `report.test.ts`; proposed script `scripts/balance-simulation/run.mjs` (use existing TS runner pattern after package inspection); docs `docs/es5/balance-baseline.md`

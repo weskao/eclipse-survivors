@@ -142,6 +142,8 @@
 
 ### S01-10 — Balance configuration & reports
 
+- [x] Offline matched-pair report validates scenario/seed and policy/fixture versions, step and flags, retains error/censored counts and only aggregates metrics measured on both sides (median and p90 delta). Four focused Node tests passed; real engine outputs, CSV export and full CI remain pending. Commit `d442d949`.
+
 **Files/owners:** src/game/balance/index.ts, src/game/config.ts, src/game/balance.test.ts, affected domain JSON and UI consumers (verify exact paths and existing tests at execution HEAD; no unrelated edits).
 **Requirement:** Identify owner per tunable field; existing JSON only as needed; register/typed validation for touched domains, guard tests, same-seed paired report; approved tuning only.
 **Acceptance:** domain JSON equality with BALANCE, complete keys, finite bounds, extraction values equal, UI matches config; N/A for zero/new deltas.

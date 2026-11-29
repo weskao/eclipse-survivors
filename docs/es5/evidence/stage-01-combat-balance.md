@@ -43,6 +43,10 @@ CI extension: [a31875ee](https://github.com/weskao/eclipse-survivors/commit/a318
 
 ## S01-10 — numeric change status
 
+### S01-10 / W00-09/10 — paired reporting (partial)
+Implementation [d442d949](https://github.com/weskao/eclipse-survivors/commit/d442d9492e8a80795ed2817714afdac0a638b2f9). Command `node --test scripts/balance-simulation/report.test.mjs` in isolated Node 22 workspace. RED 3 failed (new function deliberately unimplemented); GREEN 3 passed. Second RED: missing scenario seed incorrectly paired, 1 failed/3 passed. Added validation, final GREEN 4 passed, 0 failed; `node --check scripts/balance-simulation/report.mjs` exit 0. Verified both remote Git blob IDs match tested content before updating branch. Package test command registers the suite. Uses fixture data only, not measured combat; hardware status is explicitly not measured. No runtime or balance values changed. Full pnpm/Vitest unavailable locally (pnpm missing; GitHub hostname not resolvable); Vercel connector returned no teams. No full-suite success claim. Owner requested continued TDD across stages without waiting for CI; later-stage implementation remains dependent on actual Stage 01 results and independent stage boundaries. No new deployment permission.
+
+
 No production balance JSON or gameplay values changed. No before/after DPS, survival, TTK, XP or embers data. No candidate tuning approved or published.
 
 ## Open gates
