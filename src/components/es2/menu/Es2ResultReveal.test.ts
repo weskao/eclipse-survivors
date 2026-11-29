@@ -175,6 +175,13 @@ describe('result reveal and navigation', () => {
       const skip=dialog.querySelector<HTMLButtonElement>('.es2-result-skip')!
       expect(document.activeElement).toBe(dialog)
       expect(skip.tabIndex).toBe(-1)
+      const actions=dialog.querySelectorAll<HTMLButtonElement>('.es2-dialog-actions button')
+      dialog.dispatchEvent(new KeyboardEvent('keydown',{key:'Tab',shiftKey:true,bubbles:true,cancelable:true}))
+      expect(document.activeElement).toBe(actions[1])
+      actions[1]!.dispatchEvent(new KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true}))
+      expect(document.activeElement).toBe(actions[0])
+      actions[0]!.dispatchEvent(new KeyboardEvent('keydown',{key:'Tab',shiftKey:true,bubbles:true,cancelable:true}))
+      expect(document.activeElement).toBe(actions[1])
       const assertRunning=()=>{
         expect(root().hasAttribute('data-result-revealing')).toBe(true)
         expect(outcomeIcon().hasAttribute('data-result-icon-revealing')).toBe(true)

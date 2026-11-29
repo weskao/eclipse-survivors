@@ -13,7 +13,7 @@ const dialog = ref<HTMLElement | null>(null)
 let previousFocus: HTMLElement | null = null
 const focusable = (): HTMLElement[] => Array.from(dialog.value?.querySelectorAll<HTMLElement>(
   'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
-) ?? []).filter(element => element.getAttribute('aria-hidden') !== 'true')
+) ?? []).filter(element => element.tabIndex >= 0 && element.getAttribute('aria-hidden') !== 'true')
 async function focusIn(): Promise<void> {
   previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
   await nextTick()
@@ -49,9 +49,9 @@ function onKeydown(event: KeyboardEvent): void {
     else {
       const first = controls[0]!
       const last = controls[controls.length - 1]!
-      if (event.shiftKey && (document.activeElement === first || !dialog.value?.contains(document.activeElement))) {
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog.value || !dialog.value?.contains(document.activeElement))) {
         event.preventDefault(); last.focus()
-      } else if (!event.shiftKey && (document.activeElement === last || !dialog.value?.contains(document.activeElement))) {
+      } else if (!event.shiftKey && (document.activeElement === last || document.activeElement === dialog.value || !dialog.value?.contains(document.activeElement))) {
         event.preventDefault(); first.focus()
       }
     }
