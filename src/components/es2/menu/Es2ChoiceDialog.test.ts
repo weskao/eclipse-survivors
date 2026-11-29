@@ -405,6 +405,16 @@ it('uses the same instruction for evolution and ordinary upgrade', async () => {
 
 
 describe('reward reveal input protection',()=>{
+  it('preserves the same offer and card DOM when only the presentation artwork changes', async()=>{
+    const items:MenuChoice[]=[{id:'reward',title:'Reward',imageSrc:'animated.webp',evolution:true}]
+    const w=mounted(Es2ChoiceDialog,{active:true,kind:'evolution',items,skipReveal:true})
+    await nextTick()
+    const original=button('reward')
+    await w.setProps({still:true,items:[{...items[0]!,imageSrc:'still.webp'}]})
+    expect(button('reward')).toBe(original)
+    expect(original.querySelector('img')?.getAttribute('src')).toBe('still.webp')
+    expect(dialog().querySelector('[data-es3-reveal]')).toBeNull()
+  })
   it.each(['treasure','evolution','level'] as const)('plays %s to completion before accepting any reward action',async kind=>{
     vi.useFakeTimers()
     const descriptor=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'getAnimations')
