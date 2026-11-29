@@ -17,7 +17,11 @@ describe('isolated result preview',()=>{
       expect(dialog().classList.contains('es2-tone-victory')).toBe(true)
       expect(dialog().querySelectorAll('[data-result-highlight]')).toHaveLength(5)
       const old=dialog()
-      dialog().querySelector<HTMLElement>('.es2-result')!.click()
+      const report=dialog().querySelector<HTMLElement>('.es2-result')!
+      const down=new MouseEvent('pointerdown',{bubbles:true,button:0,detail:1})
+      Object.defineProperty(down,'pointerType',{value:'mouse'})
+      report.dispatchEvent(down)
+      report.dispatchEvent(new MouseEvent('click',{bubbles:true,button:0,detail:1}))
       await nextTick()
       expect(dialog().querySelector('[data-result-revealing]')).toBeNull()
       button('replay').click()

@@ -24,6 +24,14 @@ const value = (id: string) => root().querySelector<HTMLElement>('[data-result-st
 const setup = (victory: boolean, still = false) => mount(Es2Result, { attachTo: document.body,
   props:{active:true,ending:victory?'🏆 遠征勝利！':'💀 冒險結束',summary:'',result:{...run,victory},rewards:{embers:120,newAchievements:[],newCosmetics:[]},still} })
 afterEach(() => { frames.clear(); vi.unstubAllGlobals(); setLocale('zh-TW'); document.body.innerHTML = '' })
+// Older Safari may deliver click as MouseEvent, so test the genuine pointer
+// sequence rather than HTMLElement.click(), which is also used by keyboard activation.
+function pointerClick(el:HTMLElement,pointerType='mouse'){
+  const down=new MouseEvent('pointerdown',{bubbles:true,button:0,detail:1})
+  Object.defineProperty(down,'pointerType',{value:pointerType})
+  el.dispatchEvent(down)
+  el.dispatchEvent(new MouseEvent('click',{bubbles:true,button:0,detail:1}))
+}
 const outcomeIcon = () => document.body.querySelector<HTMLElement>('[data-result-outcome-icon]')!
 describe('result reveal and navigation', () => {
   it.each([true,false])('uses one impact presentation for records, milestones and confirmed unlock rewards (victory=%s)', async victory => {
@@ -51,7 +59,7 @@ describe('result reveal and navigation', () => {
       await advance(100+1800*.80)
       expect(impacts()).toHaveLength(5)
       expect(root().querySelector('[data-result-reward]')?.textContent).toBe('120')
-      root().click();await nextTick()
+      pointerClick(root());await nextTick()
       expect(impacts()).toHaveLength(0)
       expect(special()).toHaveLength(5)
       expect(labels()).toHaveLength(5)
@@ -96,7 +104,7 @@ describe('result reveal and navigation', () => {
       expect(glyph.closest('h2')?.textContent).toContain(victory?'Expedition Victory!':'Expedition Ended')
       expect(glyph.getAttribute('aria-hidden')).toBe('true')
       expect(glyph.getAttribute('data-result-icon-revealing')).toBe('true')
-      root().click(); await nextTick()
+      pointerClick(root()); await nextTick()
       expect(outcomeIcon()).toBe(glyph)
       expect(glyph.hasAttribute('data-result-icon-revealing')).toBe(false)
       await w.setProps({active:false}); await w.setProps({active:true})
@@ -118,7 +126,7 @@ describe('result reveal and navigation', () => {
       expect(Number(value('kills').textContent)).toBeGreaterThan(0)
       expect(Number(value('kills').textContent)).toBeLessThan(960)
       expect(value('first-upgrade').textContent).toMatch(/^\d+s$/)
-      root().click(); await nextTick()
+      pointerClick(root()); await nextTick()
       expect(value('kills').textContent).toBe('960')
       expect(value('damage').textContent).toBe('1,834,502')
       expect(value('first-upgrade').textContent).toBe('8.2s')
@@ -132,6 +140,8 @@ describe('result reveal and navigation', () => {
       document.body.querySelector<HTMLButtonElement>('.es2-dialog-actions .es2-secondary')!.click()
       await nextTick()
       expect(w.emitted('home')).toHaveLength(1)
+      expect(root().hasAttribute('data-result-revealing')).toBe(true)
+      await w.setProps({active:false})
       expect(frames.size).toBe(0)
     } finally {w.unmount()}
   })
@@ -155,6 +165,42 @@ describe('result reveal and navigation', () => {
       expect(damage.textContent).toBe('1,834,502')
       expect(value('damage')).toBe(damage)
       expect(reward.textContent).toBe('120')
+    }finally{w.unmount()}
+  })
+  it.each([true,false])('requires a fresh primary mouse click and ignores keyboard or touch skips (victory=%s)',async victory=>{
+    clock();const w=setup(victory)
+    try{
+      await nextTick();await nextTick()
+      const dialog=document.body.querySelector<HTMLElement>('.es2-dialog-result')!
+      const skip=dialog.querySelector<HTMLButtonElement>('.es2-result-skip')!
+      expect(document.activeElement).toBe(dialog)
+      expect(skip.tabIndex).toBe(-1)
+      const actions=dialog.querySelectorAll<HTMLButtonElement>('.es2-dialog-actions button')
+      dialog.dispatchEvent(new KeyboardEvent('keydown',{key:'Tab',shiftKey:true,bubbles:true,cancelable:true}))
+      expect(document.activeElement).toBe(actions[1])
+      actions[1]!.dispatchEvent(new KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true}))
+      expect(document.activeElement).toBe(actions[0])
+      actions[0]!.dispatchEvent(new KeyboardEvent('keydown',{key:'Tab',shiftKey:true,bubbles:true,cancelable:true}))
+      expect(document.activeElement).toBe(actions[1])
+      const assertRunning=()=>{
+        expect(root().hasAttribute('data-result-revealing')).toBe(true)
+        expect(outcomeIcon().hasAttribute('data-result-icon-revealing')).toBe(true)
+        expect(frames.size).toBeGreaterThan(0)
+      }
+      for(const key of ['Enter',' ']){
+        dialog.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true}))
+        skip.click()
+        root().click()
+        await nextTick();assertRunning()
+      }
+      root().dispatchEvent(new MouseEvent('click',{bubbles:true,detail:1}))
+      await nextTick();assertRunning()
+      pointerClick(root(),'touch');await nextTick();assertRunning()
+      pointerClick(skip,'pen');await nextTick();assertRunning()
+      pointerClick(skip);await nextTick()
+      expect(value('kills').textContent).toBe('960')
+      expect(root().hasAttribute('data-result-revealing')).toBe(false)
+      expect(outcomeIcon().hasAttribute('data-result-icon-revealing')).toBe(false)
     }finally{w.unmount()}
   })
   it('finishes naturally and honors still presentation', async () => {

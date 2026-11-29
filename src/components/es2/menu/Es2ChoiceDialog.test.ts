@@ -115,7 +115,7 @@ describe('ES2 upgrade and reward picker', () => {
   })
 
   it.each(['level', 'evolution', 'treasure'] as const)('does not navigate %s choices with arrow keys', async (kind) => {
-    const wrapper = mounted(Es2ChoiceDialog, { active: true, kind, items: choices })
+    const wrapper = mounted(Es2ChoiceDialog, { active: true, kind, items: choices, skipReveal: true })
     await nextTick(); await nextTick()
     button('bolt').focus()
     for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']) {
@@ -130,7 +130,7 @@ describe('ES2 upgrade and reward picker', () => {
 
   it.each(['level', 'evolution', 'treasure'] as const)(
     'suppresses Space and Enter on focused %s choice buttons without blocking clicks', async (kind) => {
-      const wrapper = mounted(Es2ChoiceDialog, { active: true, kind, items: choices })
+      const wrapper = mounted(Es2ChoiceDialog, { active: true, kind, items: choices, skipReveal: true })
       await nextTick()
       const card = button('bolt')
       card.focus()
@@ -171,7 +171,7 @@ describe('ES2 upgrade and reward picker', () => {
   })
 
   it.each(['level', 'evolution', 'treasure'] as const)('blocks non-numeric keys on %s choices', async (kind) => {
-    const wrapper = mounted(Es2ChoiceDialog, { active: true, kind, items: choices })
+    const wrapper = mounted(Es2ChoiceDialog, { active: true, kind, items: choices, skipReveal: true })
     await nextTick(); await nextTick()
     const card = button('bolt')
     card.focus()
@@ -216,9 +216,9 @@ describe('ES2 upgrade and reward picker', () => {
 
   it('restores focus when the choice dialog closes through its pointer controls', async () => {
     const launch = document.createElement('button'); launch.textContent = 'launch'; document.body.append(launch); launch.focus()
-    const wrapper = mounted(Es2ChoiceDialog, { active: true, kind: 'treasure', items: choices })
+    const wrapper = mounted(Es2ChoiceDialog, { active: true, kind: 'treasure', items: choices, skipReveal: true })
     await nextTick(); await nextTick()
-    expect(dialog().contains(document.activeElement)).toBe(true)
+    expect(document.activeElement).toBe(dialog())
     dialog().querySelector<HTMLButtonElement>('.es2-close')!.click()
     expect(wrapper.emitted('cancel')).toHaveLength(1)
     await wrapper.setProps({ active: false })
@@ -264,7 +264,7 @@ describe('ES2 dialog accessibility', () => {
   })
 })
 
-it('reveals treasure rarity without delaying or duplicating the claim, and supports skipping', async () => {
+it('reveals treasure rarity and permits exactly one claim after explicitly skipping', async () => {
   const wrapper = mounted(Es2ChoiceDialog, { active: true, kind: 'treasure', items: [
     { id: 'cursed', title: 'Cursed relic', rarity: 'legendary', cursed: true },
     { id: 'epic', title: 'Epic relic', rarity: 'epic' },
@@ -401,4 +401,94 @@ it('uses the same instruction for evolution and ordinary upgrade', async () => {
   await wrapper.setProps({ kind: 'level' })
   expect(dialog().querySelector('.es2-hint-text')).not.toBeNull()
   expect(dialog().querySelector('[data-es3-skip-reveal]')).toBeNull()
+})
+
+
+describe('reward reveal input protection',()=>{
+  it.each(['treasure','evolution','level'] as const)('plays %s to completion before accepting any reward action',async kind=>{
+    vi.useFakeTimers()
+    const descriptor=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'getAnimations')
+    Object.defineProperty(HTMLElement.prototype,'getAnimations',{configurable:true,value:undefined})
+    try{
+      const items:MenuChoice[]=[{id:'reward',title:'Reward',rarity:'legendary',evolution:kind!=='treasure'}]
+      const w=mounted(Es2ChoiceDialog,{active:true,kind,items,chestId:1,rerolls:2})
+      await nextTick();await nextTick()
+      const scene=()=>dialog().querySelector('.es2-selection-scene')!
+      expect(scene().getAttribute('aria-busy')).toBe('true')
+      expect(document.activeElement).toBe(dialog())
+      const checkbox=dialog().querySelector<HTMLButtonElement>('[data-es3-skip-reveal]')!
+      expect(checkbox.getAttribute('aria-checked')).toBe('false')
+      for(const [key,code] of [[' ','Space'],['Enter','Enter'],['1','Digit1']]){
+        const event=new KeyboardEvent('keydown',{key,code,bubbles:true,cancelable:true})
+        dialog().dispatchEvent(event)
+        expect(event.defaultPrevented).toBe(true)
+      }
+      button('reward').click()
+      dialog().querySelector<HTMLButtonElement>('.es2-close')?.click()
+      dialog().querySelector<HTMLButtonElement>('[data-es4-reroll]')?.click()
+      dialog().closest('.es2-backdrop')?.dispatchEvent(new Event('pointerdown',{bubbles:true}))
+      expect(w.emitted('choose')).toBeUndefined()
+      expect(w.emitted('cancel')).toBeUndefined()
+      expect(w.emitted('reroll')).toBeUndefined()
+      expect(w.emitted('skipReveal')).toBeUndefined()
+      expect(checkbox.getAttribute('aria-checked')).toBe('false')
+      const duration=kind==='treasure'?1080:900
+      await vi.advanceTimersByTimeAsync(duration-1)
+      press('1')
+      expect(w.emitted('choose')).toBeUndefined()
+      // A press begun during the reveal must not claim the reward when
+      // its release/click arrives after the final animation frame.
+      button('reward').dispatchEvent(new Event('pointerdown',{bubbles:true}))
+      await vi.advanceTimersByTimeAsync(1)
+      await nextTick()
+      expect(scene().getAttribute('aria-busy')).toBe('false')
+      button('reward').click()
+      expect(w.emitted('choose')).toBeUndefined()
+      press('1')
+      expect(w.emitted('choose')).toEqual([['reward']])
+    }finally{
+      if(descriptor)Object.defineProperty(HTMLElement.prototype,'getAnimations',descriptor)
+      else Reflect.deleteProperty(HTMLElement.prototype,'getAnimations')
+      vi.useRealTimers()
+    }
+  })
+  it('waits for actual finite CSS animations, ignores infinite decoration, and restarts identical rerolls',async()=>{
+    const descriptor=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'getAnimations')
+    const ends:Array<()=>void>=[]
+    Object.defineProperty(HTMLElement.prototype,'getAnimations',{configurable:true,value:()=>{
+      const finished=new Promise<void>(resolve=>ends.push(resolve))
+      return [{animationName:'es3-chest-cards-scope',finished},{animationName:'es3-legend-spin',finished:new Promise(()=>{})}]
+    }})
+    try{
+      const w=mounted(Es2ChoiceDialog,{active:true,kind:'treasure',items:[{id:'reward',title:'Reward'}],chestId:1,rerolls:2})
+      await nextTick();await nextTick()
+      const scene=()=>dialog().querySelector('.es2-selection-scene')!
+      const original=scene()
+      expect(ends).toHaveLength(1)
+      expect(scene().getAttribute('aria-busy')).toBe('true')
+      await w.setProps({rerolls:1})
+      expect(scene()).not.toBe(original)
+      expect(ends).toHaveLength(2)
+      ends[0]!();await Promise.resolve();await nextTick()
+      expect(scene().getAttribute('aria-busy')).toBe('true')
+      ends[1]!();await Promise.resolve();await nextTick();await nextTick()
+      expect(scene().getAttribute('aria-busy')).toBe('false')
+      button('reward').click()
+      expect(w.emitted('choose')).toEqual([['reward']])
+    }finally{
+      if(descriptor)Object.defineProperty(HTMLElement.prototype,'getAnimations',descriptor)
+      else Reflect.deleteProperty(HTMLElement.prototype,'getAnimations')
+    }
+  })
+  it('honors an explicitly checked preference immediately without replaying after uncheck',async()=>{
+    const w=mounted(Es2ChoiceDialog,{active:true,kind:'treasure',items:[{id:'reward',title:'Reward'}]})
+    await nextTick()
+    await w.setProps({skipReveal:true})
+    expect(dialog().querySelector('[data-es3-reveal]')).toBeNull()
+    expect(dialog().querySelector('.es2-selection-scene')?.getAttribute('aria-busy')).toBe('false')
+    await w.setProps({skipReveal:false})
+    expect(dialog().querySelector('[data-es3-reveal]')).toBeNull()
+    button('reward').click()
+    expect(w.emitted('choose')).toEqual([['reward']])
+  })
 })
