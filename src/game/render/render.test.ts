@@ -454,7 +454,7 @@ describe('hero foot health bar uses the live renderer cache', () => {
     const fills:{x:number;y:number;width:number;height:number;color:string}[]=[]
     ctx.fillRect=(x,y,width,height)=>fills.push({x,y,width,height,color:String(ctx.fillStyle)})
     const afterEffects='#test-late-effect'
-    assets.content={render:()=>{ctx.fillStyle=afterEffects;ctx.fillRect(0,0,s.W,s.H)}} as NonNullable<typeof assets.content>
+    assets.content={render:()=>{ctx.fillStyle=afterEffects;ctx.fillRect(0,0,s.W,s.H)}} as unknown as NonNullable<typeof assets.content>
     drawFrame(ctx,s,dpr,assets)
     const effect=fills.findIndex(f=>f.color===afterEffects)
     const hp=fills.findIndex(f=>f.color==='#d65854'&&f.height===6)
