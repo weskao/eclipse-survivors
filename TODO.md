@@ -68,28 +68,31 @@ Verified against `06063349438f5ca5dec848afba938643580df6b4`: `src/meta/cosmetics
 - [ ] Wire the committed WebP assets into the actual skill selection cards, reuse the existing shared image mapping, and remove superseded illustration fallbacks and unused assets only after checking all consumers. Keep functional UI icons, accessibility labels, rarity indicators and numerical/text descriptions intact.
 - [ ] Add regression coverage for all eligible upgrade IDs and image mappings, asset decoding, missing-art detection and desktop/mobile portrait/mobile landscape/tablet/foldable layouts in both locales. Verify real in-game level-up selection screenshots and ensure image loading does not introduce layout shifts or gameplay regressions.
 
-### Missing legacy skill illustrations — 10 assets (2026-11-26)
+### Legacy skill illustrations — 10 replacement assets (2026-11-26)
+
+The following checkboxes track delivered static and animated WebP files and verified resolver integration, not final visual/physical-device acceptance. Evidence: [ES4 verification 46248778295 / verify](https://github.com/weskao/eclipse-survivors/actions/runs/46248778295/job/141301935773) at `cbf3b77`.
 
 History audit: commit `2c17c81eb27d1621e57b0be443cf3228276e3e4b` redrew these ten SVGs; the preceding revision also used SVGs, and no corresponding original raster assets were found in the inspected history. Author genuine skill-specific illustrations rather than merely rasterizing the existing SVGs or reusing unrelated artwork. Preserve all existing approved still/animated WebPs.
 
-- [ ] `assets/skill-icons/speed@3x.webp` — movement speed
-- [ ] `assets/skill-icons/haste@3x.webp` — attack speed/cooldown
-- [ ] `assets/skill-icons/maxhp@3x.webp` — maximum health
-- [ ] `assets/skill-icons/magnet@3x.webp` — pickup attraction
-- [ ] `assets/skill-icons/bolt@3x.webp` — lightning bolt
-- [ ] `assets/skill-icons/frozen-thunderstorm@3x.webp` — ice/lightning evolution
-- [ ] `assets/skill-icons/infernal-singularity@3x.webp` — fire/gravity evolution
-- [ ] `assets/skill-icons/apocalypse-rain@3x.webp` — apocalypse rain evolution
-- [ ] `assets/skill-icons/blade-tempest@3x.webp` — blade evolution
-- [ ] `assets/skill-icons/guardian-sanctuary@3x.webp` — defensive evolution
+- [x] `assets/skill-icons/speed@3x.webp` — movement speed
+- [x] `assets/skill-icons/haste@3x.webp` — attack speed/cooldown
+- [x] `assets/skill-icons/maxhp@3x.webp` — maximum health
+- [x] `assets/skill-icons/magnet@3x.webp` — pickup attraction
+- [x] `assets/skill-icons/bolt@3x.webp` — lightning bolt
+- [x] `assets/skill-icons/frozen-thunderstorm@3x.webp` — ice/lightning evolution
+- [x] `assets/skill-icons/infernal-singularity@3x.webp` — fire/gravity evolution
+- [x] `assets/skill-icons/apocalypse-rain@3x.webp` — apocalypse rain evolution
+- [x] `assets/skill-icons/blade-tempest@3x.webp` — blade evolution
+- [x] `assets/skill-icons/guardian-sanctuary@3x.webp` — defensive evolution
 
 **Production and acceptance specification**
 
 - [ ] Author square, native 3× art (1:1 aspect ratio; **384 × 384 px** for a 128 × 128 logical-pixel target, consistent with ES2 weapon/evolution art; existing legacy 96 × 96 logical-pixel / 288 × 288 px WebPs remain unchanged). Do not upscale low-resolution art. Preserve responsive 1× logical presentation; use contain/aspect-ratio-safe scaling without cropping or stretching. Review the actual responsive card sizes, including larger art areas, before approval.
 - [ ] Match existing realistic dark-fantasy skill paintings, with distinct skill silhouettes, readable effects at small sizes, transparent alpha, clean edges, no baked text/rarity borders, no neighboring sprite pixels, and no generic SVG/emoji/CSS substitutes. Review a contact sheet beside approved legacy and ES2 illustrations.
 - [ ] Use the existing mandatory Polytool `towebp` workflow in isolated staging with suitable high quality (prefer `-q 100`); commit genuine encoded WebP only. Verify dimensions, alpha, decoding, unique SHA-256, byte size and provenance. Static WebP is mandatory; if animated art is authored, also supply `<id>@3x-animated.webp` with matching still fallback, native 3× frames and manifest. Do not fabricate animation or require an animated file that does not exist.
-- [ ] Commit assets before consumers. Update `src/game/ui-art.ts` and both the live ES2 choice cards and legacy `LevelUpOverlay.vue` through the shared resolver; preserve existing animated skills, hero-specific art, reduced-motion and still settings. Audit HUD/atlas consumers before changing shared helpers; do not incorrectly mark static-only assets as atlas-backed/animated. No SVG illustration fallback for these ten IDs; leave unrelated functional UI icons and world-space VFX alone.
-- [ ] TDD: replace obsolete SVG expectations in `src/game/skill-art-choice.test.ts` and `src/components/ai-art-integration.test.ts`; cover all ten IDs, actual WebP files, normal/still/reduced-motion sources, rendered card image selection and missing assets. Run RED → GREEN → REFACTOR, `pnpm test`, `pnpm typecheck`, `pnpm build`, `pnpm check-release` and real browser QA on desktop/mobile portrait/landscape/tablet/foldable in en/zh-TW. Mark each asset and acceptance item `[x]` only after its corresponding verification; keep unverified items unchecked.
+- [x] Wire committed still/animated WebP assets through `src/game/ui-art.ts`, live ES2 choice cards and legacy `LevelUpOverlay.vue`; remove all 20 superseded built-in skill/evolution SVGs and format fallback. Preserve HUD atlas, hero-specific art and reduced-motion stills; unrelated functional SVGs and combat VFX unchanged. Verified by the skill-art, animated-skill and AI-art integration regression suites at [ES4 verification 46248778295 / verify](https://github.com/weskao/eclipse-survivors/actions/runs/46248778295/job/141301935773) at `cbf3b77`.
+- [x] Replace obsolete SVG expectations; automated still/animated mapping and missing-image fallback tests pass for the built-in skills, with existing HUD atlas and reduced-motion coverage. `pnpm test`, `pnpm typecheck`, `pnpm build`, and `pnpm check-release` passed at [ES4 verification 46248778295 / verify](https://github.com/weskao/eclipse-survivors/actions/runs/46248778295/job/141301935773) at `cbf3b77`. No claim of a separately executed Vitest RED run.
+- [ ] Complete real in-game browser/device QA of the choice illustrations, native image decode, visual quality and layout across desktop/mobile portrait/mobile landscape/tablet/foldable in en/zh-TW; retain the production art specifications above.
 
 ## ES3 — Combat & Replayability Expansion
 
@@ -267,12 +270,15 @@ No gameplay implementation or asset admission is claimed by the planning checkbo
 - [x] Semantic, bilingual 72-node catalog with validated DAG, price, mastery and art contract.
 - [x] Compact constellation navigation, medallion controls, shared graph and inspector, clear read-only state until real transactions exist (source implemented; runtime QA pending).
 - [x] 72 WebP files present with individual canonical paths and art briefs (repository tree and provenance inventory).
-- [ ] Verify all 72 WebP paths, file hashes, dimensions, alpha and individual briefs against the catalog/provenance with automated tests.
-- [ ] Verify the WebP-only migration (72 temporary files removed, shared HallGrowthBoard and image Shimmer) in CI and real browser/device screenshots; approve the existing art only after visual QA.
-- [ ] Verify all 20 legacy built-in skill/evolution still and animated WebPs after removal of their superseded SVG files and shared format fallback. Preserve HUD atlas and reduced-motion behavior; run regression tests and real browser QA. See [individual image paths and briefs](docs/es4/hall-art-manifest.md).
+- [x] Verify all 72 WebP paths, unique file SHA-256, 192×192 dimensions, encoded alpha and individual briefs against the catalog/provenance with automated tests (`hall-talents.test.ts`, 7 passed). Evidence: [ES4 verification 46248778295 / verify](https://github.com/weskao/eclipse-survivors/actions/runs/46248778295/job/141301935773) at `cbf3b77`.
+- [x] Verify the WebP-only migration: 72 temporary SVG files removed, canonical WebP-only catalog/resolver, shared `HallGrowthBoard` and `vImageShimmer` for original and new Hall nodes. All 72 mappings and loading state covered by `HallTalentExplorer.test.ts` (10 passed), `HallGrowthBoard.completion.test.ts` (9 passed), and `ProgressionPanel.test.ts` (26 passed). Evidence: [ES4 verification 46248778295 / verify](https://github.com/weskao/eclipse-survivors/actions/runs/46248778295/job/141301935773) at `cbf3b77`.
+- [ ] Verify WebP decode, Shimmer, image identity and visual appearance in actual browser/device screenshots; do not infer visual approval from unit tests.
+- [x] Verify all 20 legacy built-in skill/evolution still and animated WebP files (40 files), zero remaining canonical skill SVGs, no SVG format fallback, and preserved HUD atlas/reduced-motion behavior by automated regression. Evidence: [ES4 verification 46248778295 / verify](https://github.com/weskao/eclipse-survivors/actions/runs/46248778295/job/141301935773) at `cbf3b77`.
+- [ ] Verify legacy still/animated image presentation in real browser/device QA. See the [ES4 image paths and briefs](docs/es4/hall-art-manifest.md) for the separate 72-node catalog.
 - [x] Verify the 72 replacement colorful WebPs and updated provenance are pushed (72 file replacements and matching recorded sizes audited on GitHub).
-- [ ] Inspect all 72 colorful WebPs at actual display size and verify full hash/decode/visual acceptance.
-- [ ] Verify production Hall image cache on Chromium/WebKit: old and new nodes share hashed URLs, warm/reopened Hall and reload reuse Cache Storage, a changed image alone downloads again, old hashes are retired, storage failure preserves native Shimmer/load/error, and no other traffic is intercepted. Isolated cache tests passed locally against a simulated no-worker baseline (4 RED, 4 GREEN); full build/device evidence pending.
+- [ ] Inspect all 72 colorful WebPs at actual display size, confirm actual browser decode, correct illustration-to-skill semantics and visual/device acceptance. File hash/header verification is completed above; no manual art approval claimed.
+- [x] Implement production Hall cache-first storage for content-hashed WebP stills; cache tests 4/4 passed (reuse, changed-image invalidation, obsolete hash pruning, isolation, storage failure), and release check confirmed 92 emitted stills (72 ES4 + 20 legacy). Evidence: [ES4 verification 46248778295 / verify](https://github.com/weskao/eclipse-survivors/actions/runs/46248778295/job/141301935773) at `cbf3b77`.
+- [ ] Verify production Hall image cache in actual Chromium/WebKit: warm/reopened Hall and reload reuse Cache Storage, a changed image alone downloads again, old hashes retire, storage failure preserves native Shimmer/load/error, and no other traffic is intercepted.
 - [ ] Real owned/equipped progression, signature/resonance purchase and run effects; enable purchase only after persistence and runtime integration.
 - [ ] Actual responsive matrix, keyboard and touch behavior, motion and audio quality; WebP legibility and CI.
 
@@ -292,9 +298,11 @@ Catalog and WebP source present; full CI and runtime transactions are not yet ve
 ES4 explorer is read-only in normal builds; the isolated unlocked DEV strategy now implements V4 migration, ownership, combat hooks and attunement. Full end-to-end verification and remaining gameplay gaps are still open. The original core research remains active.
 
 ### ES4 continuation checkpoint — 2026-11-27
-- [ ] Fix ES4 typecheck regression in `src/components/es2/progression/HallTalentExplorer.test.ts:19`: Vue Test Utils `get()` return type omits `exists()` (TS2339). Preserve the assertion using an appropriate supported API and rerun the focused suite and typecheck.
+- [x] Resolve the historical ES4 typecheck regression in `HallTalentExplorer.test.ts`; the focused suite (10 tests) and full typecheck pass at [ES4 verification 46248778295 / verify](https://github.com/weskao/eclipse-survivors/actions/runs/46248778295/job/141301935773) at `cbf3b77`.
 - [ ] Reconcile inherited manual production-art gate for shadowblade, spirit-summoner and crimson-paladin; obtain legitimate visual approval, never remove or weaken the blocking test. Separate this from the ES4 functional implementation.
-Baseline evidence: [ES4 verification 45961478312](https://github.com/weskao/eclipse-survivors/actions/runs/45961478312), commit `24d9d07b82fad3f057fb51dccae56084c3f52939`: 255 test files passed, one failed; 2,204 tests passed, one failed, one skipped. Typecheck failed with TS2339. No full CI green claimed. SVG 72/72 present; final WebP 0/72. Preserve the deferred scope above. See the mandatory ES4 references in CLAUDE.md.
+Latest art/code evidence: [ES4 verification 46248778295 / verify](https://github.com/weskao/eclipse-survivors/actions/runs/46248778295/job/141301935773) at `cbf3b77`: 279/279 Vitest files, 2,604 tests passed, 1 skipped; typecheck, production build and release check passed. The separate [Hall browser job](https://github.com/weskao/eclipse-survivors/actions/runs/46248778295/job/141301935968) still fails the isolated V4 purchase-enabled assertion (`false !== true`), so full browser/CI and visual approval remain open.
+
+Historical baseline evidence: [ES4 verification 45961478312](https://github.com/weskao/eclipse-survivors/actions/runs/45961478312), commit `24d9d07b82fad3f057fb51dccae56084c3f52939`: 255 test files passed, one failed; 2,204 tests passed, one failed, one skipped. Typecheck failed with TS2339. No full CI green claimed. SVG 72/72 present; final WebP 0/72. Preserve the deferred scope above. See the mandatory ES4 references in CLAUDE.md.
 
 ### ES4 completed-node visual refinement
 - [x] Shared permanent max-rank crest, full gold bezel, MAX plate and distinct one-rank ownership seal; rank-derived state and bounded final-purchase animation implemented.
