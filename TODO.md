@@ -50,6 +50,14 @@ The three specializations have nominal 448px split cells from ~313px sources; th
 - [ ] Verify native source pixels versus displayed bounding dimensions, transparent source edges, unique authored frames, SHA-256, Polytool WebP conversion, actual mobile texture/memory budgets and full gameplay video evidence; retain manual production-art approval gate.
 - [ ] Run full test/typecheck/build/release verification and desktop, tablet, phone portrait/landscape browser QA. Baseline integration CI: 1954 passed, 27 failed, 1 skipped; dedicated candidate QA: 27 passed; browser smoke failed. Art gate still blocks all three new heroes.
 
+### Native run candidates — batches 78–81 (2026-11-30, QA_PENDING)
+
+- [x] Batch 78: confirm three Crimson Paladin SW WebP candidates A08–A10 (with source WebPs and manifest) at `e2705936`. Manifest remains review-only.
+- [x] Batch 79: maintainer-reported local manifest inventory found 10 Shadowblade SW, 16 Spirit Summoner SW, 10 Crimson Paladin SW and 12 Crimson Paladin N independent entries (48 total; zero approved). This is not visual acceptance.
+- [ ] Batch 79: grouped review-page source implemented in `4ae0feda` with navigation in `177f283b` and test-first commit `a62fcf65`. Verify the four groups in the existing DEV page `src/game/render/es2/hero-candidate-preview.html?runReview=crimson-paladin-SW` (other group IDs: shadowblade-SW, spirit-summoner-SW, crimson-paladin-N). Inspect the real 147px panels, decode, hashes and alpha; automated test execution and browser evidence pending. Existing four-frame SW/N gameplay QA clips remain active in DEV; no independent keyframes are admitted.
+- [ ] Batch 80: select actual alternate-leg contact/passing/flight poses, verify canonical identity and weapon hand, measure stable body scale and per-frame ground anchors (including flight offsets), and establish verified cyclic timing before binding to the existing renderer. Do not infer continuity from manifest IDs or counts.
+- [ ] Batch 81+: author only verified gaps; retain existing safe same-character fallbacks and avoid duplicate or unapproved mirrored exports. Keep source provenance, native resolution, runtime admission, reduced motion, lazy decode and mobile memory checks separate from art approval.
+
 See `docs/es2/hero-native-3x-remaining-2026-11-23.md` for historical source details and `.claude/rules/character-art-3x.md` / `character-directions-atlas.md` for the governing contract. The separate costume work below is not included in base art completion.
 
 ## Hero costume artwork (not complete)
