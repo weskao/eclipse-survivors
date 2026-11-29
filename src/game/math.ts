@@ -15,8 +15,9 @@ export const hash = (x: number, y: number): number => {
 }
 export const easing = (t: number): number => 1 - Math.pow(1 - Math.max(0, Math.min(t, 1)), 3)
 
-/** Small deterministic RNG (mulberry32) for tests. */
+/** Small deterministic RNG (mulberry32) for tests; seeds must be uint32. */
 export function seeded(seed: number): () => number {
+  if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw new RangeError('Expected uint32 seed')
   let a = seed >>> 0
   return () => {
     a = (a + 0x6d2b79f5) >>> 0
