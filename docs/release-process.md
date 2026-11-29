@@ -43,6 +43,7 @@ The project currently uses **B. GitHub Actions** as its only deployment path. Op
 - The [release workflow](../.github/workflows/release.yml) has a deploy job and a dependent Release job. Both jobs check out the event commit.
 - A push to `main` or a manual dispatch runs the deploy job. It runs `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm test`, `pnpm build`, and `pnpm check-release` in order. It checks the built entry point, manifest, icons and screenshots, then uploads and deploys `dist/`. The public URL check requires the game title and a fetchable, non-empty hashed JavaScript bundle referenced by the page.
 - After a successful deployment from a `main` push, the Release job creates the `vX.Y.Z` tag and GitHub Release for the verified commit. It skips an existing Release, stops if `main` has moved before creating a new Release, and stops for manual inspection if the tag exists without a Release. Manual dispatch only redeploys. A `v*` tag does not trigger deployment.
+- After the Release job succeeds (or skips an existing Release), the sync-develop job merges exactly the released `main` commit back into `develop` with `--no-ff` (`Merge branch 'main' into develop (vX.Y.Z)`) and pushes it, retrying if `develop` moves meanwhile. Conflicts are never auto-resolved: the job aborts the merge, lists the conflicting files with local merge commands in the job summary, and fails. The deployed site and Release are unaffected. A maintainer then merges `origin/main` into `develop` locally, keeping both branches' required behavior, runs `make verify` and pushes. A push made with the workflow token does not start CI on `develop`; the next ordinary `develop` push does.
 - The upload-to-deploy handoff waits until the Pages artifact is visible to GitHub Actions. Avoid rerunning an old failed Pages workflow attempt: reruns can create duplicate `github-pages` artifacts. Use a fresh `main` run instead.
 - To redeploy manually: select **Actions → Verify and publish Eclipse Survivors → Run workflow**, and choose the `main` branch.
 
@@ -70,7 +71,8 @@ The release workflow verifies this rule against the latest published GitHub Rele
 3. After the full checks pass, commit the version and changelog updates to `main` when authorized. A regular push to `main` starts the deployment workflow.
 4. For a new version, confirm that both jobs in **Verify and publish Eclipse Survivors** succeeded and that the Release job created the expected tag.
 5. Confirm the new GitHub Release and tag point to the deployed commit. A skipped existing Release still belongs to the commit originally tagged for that version. See [GitHub Releases](https://github.com/weskao/eclipse-survivors/releases).
-6. On desktop and mobile, confirm starting an adventure, movement, the upgrade menu, sound effects, and pause work correctly.
+6. Confirm the sync-develop job merged the release into `develop`. If it failed on conflicts, merge `origin/main` into `develop` locally as its job summary shows.
+7. On desktop and mobile, confirm starting an adventure, movement, the upgrade menu, sound effects, and pause work correctly.
 
 ## Deferred checks (re-check on the next release)
 
