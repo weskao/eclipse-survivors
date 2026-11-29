@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { hasGeneratedSkillArt, resolveSkillChoiceArt } from './ui-art'
+import { readFileSync, readdirSync } from 'node:fs'
+import { hasGeneratedSkillArt, resolveSkillChoiceArt, skillImageSrc, animatedSkillImageSrc } from './ui-art'
+import type { AbilityId } from './types'
 
 describe('all battle skill choice illustrations', () => {
   it('selects the animated 3x painting for each authored weapon and evolution', () => {
@@ -11,7 +13,7 @@ describe('all battle skill choice illustrations', () => {
       expect(resolveSkillChoiceArt(`${kind}:${name}`, undefined, true).imageSrc).toContain(name + '@3x.webp')
     }
   })
-  it('keeps native skill SVG and generated animated icon behavior', () => {
+  it('uses WebP only for built-in still and animated skill artwork', () => {
     expect(resolveSkillChoiceArt('damage', undefined, false).imageSrc).toContain('damage@3x-animated.webp')
     expect(resolveSkillChoiceArt('speed', undefined, false).imageSrc).toContain('speed@3x-animated.webp')
     expect(resolveSkillChoiceArt('speed', undefined, true).imageSrc).toContain('speed@3x.webp')
@@ -47,4 +49,19 @@ describe('all battle skill choice illustrations', () => {
       imageSrc: '/custom-illustration.webp', reducedMotionSrc: '/custom-illustration.webp',
     })
   })
+})
+
+
+it('ships only WebP illustrations for every built-in skill and evolution', () => {
+  const ids = ["apocalypse-rain","blade-tempest","blaze","bolt","chain","damage","frost","frozen-thunderstorm","guardian-sanctuary","haste","heal","infernal-singularity","magnet","maxhp","meteor","multi","orb","shield","speed","vortex"] as const satisfies readonly AbilityId[]
+  expect(readdirSync('assets/skill-icons').filter(name => name.endsWith('.svg'))).toEqual([])
+  for (const id of ids) {
+    expect(skillImageSrc(id)).toBe('./assets/skill-icons/' + id + '@3x.webp')
+    expect(animatedSkillImageSrc(id)).toBe('./assets/skill-icons/' + id + '@3x-animated.webp')
+    for (const path of [skillImageSrc(id), animatedSkillImageSrc(id)]) {
+      const bytes = readFileSync(path)
+      expect(bytes.toString('ascii', 0, 4), id).toBe('RIFF')
+      expect(bytes.toString('ascii', 8, 12), id).toBe('WEBP')
+    }
+  }
 })

@@ -33,15 +33,10 @@ const heroAnimatedChoiceArt: Readonly<Record<string, string>> = {
   'heroes:crimson-vow': heroChoiceAnimated5,
 }
 
-/** Generated 3x artwork for frequently used skills; keep original SVGs for everything else. */
+/** These ten skills share the existing HUD atlas; this is not a file-format test. */
 const generatedIcons = new Set<AbilityId>([
   'damage', 'multi', 'blaze', 'frost', 'chain',
   'vortex', 'meteor', 'orb', 'shield', 'heal',
-])
-
-const additionalIcons = new Set<AbilityId>([
-  'speed', 'haste', 'maxhp', 'magnet', 'bolt', 'frozen-thunderstorm',
-  'infernal-singularity', 'apocalypse-rain', 'blade-tempest', 'guardian-sanctuary',
 ])
 
 export function hasGeneratedSkillArt(id: AbilityId): boolean {
@@ -49,12 +44,12 @@ export function hasGeneratedSkillArt(id: AbilityId): boolean {
 }
 
 export function skillImageSrc(id: AbilityId): string {
-  return `./assets/skill-icons/${id}${(hasGeneratedSkillArt(id) || additionalIcons.has(id)) ? '@3x.webp' : '.svg'}`
+  return `./assets/skill-icons/${id}@3x.webp`
 }
 
 /** Browser-native animated WebP; static art is kept for reduced-motion fallback. */
 export function animatedSkillImageSrc(id: AbilityId): string {
-  return (hasGeneratedSkillArt(id) || additionalIcons.has(id)) ? `./assets/skill-icons/${id}@3x-animated.webp` : skillImageSrc(id)
+  return `./assets/skill-icons/${id}@3x-animated.webp`
 }
 
 /** Canonical ES2 stills remain the source of truth; animated WebP is presentation-only. */
@@ -96,14 +91,11 @@ export function resolveSkillChoiceArt(
   return { imageSrc: still ? reducedMotionSrc : (animated ?? reducedMotionSrc), reducedMotionSrc }
 }
 
-/** Fall back to the still, then the original legacy SVG if an image cannot load. */
-export function fallbackSkillImage(event: Event, id: string, still?: string): void {
+/** Retry the authored still WebP once; never request retired illustrations. */
+export function fallbackSkillImage(event: Event, still?: string): void {
   const img = event.target as HTMLImageElement
   img.parentElement?.querySelector('source')?.remove()
   const current = img.getAttribute('src')
-  if (still && !img.dataset.fallbackStill && current !== still) {
-    img.dataset.fallbackStill = 'true'
-    img.src = still
-  } else if (!id.includes(':') && current !== `./assets/skill-icons/${id}.svg`) img.src = `./assets/skill-icons/${id}.svg`
+  if (still && current !== still) img.src = still
   else img.style.display = 'none'
 }
