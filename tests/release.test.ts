@@ -26,6 +26,17 @@ describe('release metadata', () => {
     expect(workflow).toMatch(/needs:\s*deploy/)
     expect(workflow).toContain('gh release create')
   })
+  it('merges the released main commit back into develop and stops on conflicts', () => {
+    const job = read('.github/workflows/release.yml').split(/^  sync-develop:$/m)[1] ?? ''
+    expect(job).toMatch(/needs:\s*release/)
+    expect(job).toContain("if: github.event_name == 'push'")
+    expect(job).toContain('contents: write')
+    expect(job).toMatch(/git merge --no-ff .*"\$GITHUB_SHA"/)
+    expect(job).toContain('git merge --abort')
+    expect(job).toContain('git push origin HEAD:refs/heads/develop')
+    // Conflicts must reach a human; never pick a side automatically.
+    expect(job).not.toMatch(/-X\s*(ours|theirs)|--strategy-option|checkout --(ours|theirs)|--force/)
+  })
 
 })
 

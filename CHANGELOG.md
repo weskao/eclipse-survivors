@@ -1,3 +1,37 @@
+## [1.3.2] - 2026-11-29
+
+### 🐛 Bug Fixes
+
+- **hud:** Remove decorative hero eyebrow in compact mobile layouts
+- **render:** Restore visible hero foot vitals and damage-only HP
+- **ui:** Preserve reward card identity and correct compact HUD regression fixture
+- **cloud:** Adopt guest progress on first Google login instead of starting at zero
+
+### 💼 Other
+
+- Refresh authentic game icons, social image and gameplay captures
+
+### 📚 Documentation
+
+- Index mandatory dialog animation regression checks
+- **release:** Record owner deferral of hero art review for v1.3.2
+
+### 🧪 Testing
+
+- **render:** Cast fake content registry through unknown to restore typecheck
+## [1.3.1] - 2026-11-29
+
+### 🐛 Bug Fixes
+
+- **result:** Require fresh mouse interaction to skip reveal
+- **dialog:** Keep keyboard focus within tabbable result actions
+- **rewards:** Protect unchecked chest and evolution reveals from premature input
+- **rewards:** Reject presses carried across the final reveal frame
+- **scripts:** Use current lobby and reward-card selectors in brand export
+
+### 💼 Other
+
+- Refresh authentic game icons, social image and gameplay captures
 ## [1.3.0] - 2026-11-29
 
 ### 🚀 功能 (zh-TW)
