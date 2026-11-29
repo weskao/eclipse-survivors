@@ -7,7 +7,8 @@ Dedicated branch: `feature/es4-app-performance-optimization`.
 - [x] Establish [performance roadmap](docs/performance-optimization.md) and [evidence log](docs/performance-optimization-results.md).
 - [x] Implement focused regression-tested bounded tint/particle cache eviction (four retained isolated tests passed).
 - [x] Measure minimap batching and revert it after Chromium pixel differences; keep a pixel-preserving draw optimization open.
-- [x] Enable existing ES3/ES4 verification workflows for this branch.
+- [x] Enable existing ES3/ES4 verification workflows for this branch and configure fixed-SHA baseline browser evidence on the same runner.
+- [x] Cache menu shade gradients; six retained isolated tests passed, eight real Chromium shade cases have zero changed channels.
 - [ ] Complete all remaining roadmap items, including actual browser measurements, Pixi draw calls, simulation, scheduling, asset loading, UI/audio/cloud, full CI and device validation. Do not mark complete until verified.
 
 ## Six-hero base art and animation completion (2026-11-27, QA_PENDING)
