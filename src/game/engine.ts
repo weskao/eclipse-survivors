@@ -109,6 +109,10 @@ export interface Engine extends GameCommands {
   readonly cloudWallet?: {
     select(uid: string | null): boolean
     apply(wallet: CloudWallet, expectedBalance: number, preserveBalance: boolean): boolean
+    /** Guest balance a never-written selected account may adopt on first login, else null. */
+    adoptable(): number | null
+    /** Moves the guest snapshot into the selected account, then empties the guest wallet. */
+    adopt(wallet: CloudWallet): boolean
   }
   readonly contentRegistry: ContentRegistry
   setVisualPresentationPolicy(policy: VisualPresentationPolicy): void
@@ -1279,6 +1283,23 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       apply(wallet: CloudWallet, expectedBalance: number, preserveBalance: boolean) {
         if (!walletAccount || !metaStore) return false
         const result = metaStore.applyCloudWallet(wallet, expectedBalance, preserveBalance)
+        refreshMeta()
+        return result.ok
+      },
+      adoptable() {
+        // Unlocked playtest funds never move into an account wallet.
+        if (!walletAccount || unlockedPlaytest) return null
+        const account = metaStore?.get()
+        if (account?.status !== 'ready' || account.revision !== 0 || account.state?.cloudWallet) return null
+        const guest = createMetaProgressionStore(guestMetaStorage, hall.metaVersion).get()
+        return guest.status === 'ready' && guest.state && (guest.revision > 0 || guest.state.embers > 0) ? guest.state.embers : null
+      },
+      adopt(wallet: CloudWallet) {
+        if (!walletAccount || !metaStore || unlockedPlaytest) return false
+        const guest = createMetaProgressionStore(guestMetaStorage, hall.metaVersion)
+        const result = metaStore.adoptGuest(guest.get(), wallet)
+        // Account first: a failed release leaves a duplicate guest balance, never a loss.
+        if (result.ok) guest.releaseEmbers(wallet.embers)
         refreshMeta()
         return result.ok
       },

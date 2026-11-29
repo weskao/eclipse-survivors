@@ -260,4 +260,33 @@ describe('cloud wallet uses the existing durable v3 writer', () => {
     expect(store.get().state?.embers).toBe(0)
     expect(store.get().state?.cloudWallet).toBeUndefined()
   })
+  it('adopts a full guest snapshot into a fresh account with the first cloud wallet', () => {
+    const guest = createMetaProgressionStore(memoryStorage())
+    expect(guest.settle({ stats: run('guest-run') }).ok).toBe(true)
+    const source = guest.get()
+    const wallet = { embers: source.state!.embers, revision: 1 }
+    const storage = memoryStorage()
+    const account = createMetaProgressionStore(storage)
+    expect(account.adoptGuest(source, wallet).ok).toBe(true)
+    expect(createMetaProgressionStore(storage).get().state).toEqual({ ...source.state, cloudWallet: wallet })
+    expect(account.adoptGuest(source, wallet).ok).toBe(false)
+  })
+  it('rejects adoption into a used account or with a mismatched wallet', () => {
+    const guest = createMetaProgressionStore(memoryStorage())
+    expect(guest.settle({ stats: run('guest-run') }).ok).toBe(true)
+    const source = guest.get()
+    const embers = source.state!.embers
+    expect(createMetaProgressionStore(memoryStorage()).adoptGuest(source, { embers: embers + 1, revision: 1 }).ok).toBe(false)
+    const used = createMetaProgressionStore(memoryStorage())
+    expect(used.settle({ stats: run('account-run') }).ok).toBe(true)
+    expect(used.adoptGuest(source, { embers, revision: 1 }).ok).toBe(false)
+  })
+  it('releases moved guest embers only at the expected balance', () => {
+    const guest = createMetaProgressionStore(memoryStorage())
+    expect(guest.settle({ stats: run('guest-run') }).ok).toBe(true)
+    const before = guest.get().state!
+    expect(guest.releaseEmbers(before.embers + 1).ok).toBe(false)
+    expect(guest.releaseEmbers(before.embers).ok).toBe(true)
+    expect(guest.get().state).toEqual({ ...before, embers: 0 })
+  })
 })

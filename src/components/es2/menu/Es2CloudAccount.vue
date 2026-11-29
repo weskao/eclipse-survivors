@@ -56,7 +56,7 @@ const resultMessage = computed(() => {
   if (props.cloud.busy.value || props.cloud.signingIn.value) return '正在連線 Google 帳號…'
   if (props.cloud.status.value === 'unavailable') return '雲端存檔尚未設定'
   if (props.cloud.status.value === 'error') return 'Google 登入失敗，請重試。'
-  return '訪客餘燼保存在本機；登入後可跨裝置同步帳號餘燼。'
+  return '訪客進度保存在本機；首次登入 Google 時會移入新帳號並跨裝置同步。'
 })
 function activate() {
   if (props.cloud.user.value) open.value = true

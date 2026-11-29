@@ -35,10 +35,12 @@ export function useCloudWallet(engine: Engine, notify?: (notice: AccountNotice) 
     running = true
     status.value = 'syncing'
     try {
-      const result = await client.value.sync(uid, state.cloudWallet ?? null, state.embers, restoreOnly)
+      const result = await client.value.sync(uid, state.cloudWallet ?? null, state.embers, restoreOnly, engine.cloudWallet.adoptable())
       if (disposed || user.value?.uid !== uid || selected !== uid) return
       if (result.kind === 'conflict') { status.value = 'conflict'; return }
-      const applied = engine.cloudWallet.apply(result.wallet, state.embers, result.kind === 'upload')
+      // A failed adopt retries as a plain restore of the uploaded wallet; the guest keeps its copy.
+      const applied = result.kind === 'adopt' ? engine.cloudWallet.adopt(result.wallet)
+        : engine.cloudWallet.apply(result.wallet, state.embers, result.kind === 'upload')
       if (!applied) {
         status.value = 'error'
         if (engine.ui.metaState?.embers !== state.embers) queued = true

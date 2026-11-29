@@ -51,6 +51,10 @@ export interface MetaTransactionResult {
 export interface MetaProgressionStore {
   get(): MetaStoreSnapshot
   applyCloudWallet(wallet: CloudWallet, expectedBalance: number, preserveBalance: boolean): MetaTransactionResult
+  /** First Google login: copy a guest snapshot into this never-written account with its first cloud wallet. */
+  adoptGuest(source: MetaStoreSnapshot, wallet: CloudWallet): MetaTransactionResult
+  /** Zero embers already moved to an account, only if the balance is still `expected`. */
+  releaseEmbers(expected: number): MetaTransactionResult
   settle(receipt: RunReceipt): MetaTransactionResult
   purchaseResearch(id: string): MetaTransactionResult
   purchaseTalent(id: string, hero: string, expectedRank: number): MetaTransactionResult
@@ -241,6 +245,21 @@ export function createMetaProgressionStore(
         return { ok: true, state: next, rewards: [] }
       next.cloudWallet = { ...wallet }
       return commit(current, next, [])
+    },
+    adoptGuest(source, wallet) {
+      const current = load(storage, version)
+      if (version === 4 || current.status !== 'ready' || !current.state) return rejected('blocked', current.state)
+      if (current.revision !== 0 || current.state.cloudWallet) return rejected('ineligible', current.state)
+      if (source.status !== 'ready' || !source.state || !validWallet(wallet) || wallet.embers !== source.state.embers)
+        return rejected('invalid', current.state)
+      return commit({ ...current, legacyProfile: source.legacyProfile }, { ...cloneMetaState(source.state), cloudWallet: { ...wallet } }, [])
+    },
+    releaseEmbers(expected) {
+      const current = load(storage, version)
+      if (current.status !== 'ready' || !current.state) return rejected('blocked', null)
+      if (current.state.embers !== expected) return rejected('ineligible', current.state)
+      if (expected === 0) return { ok: true, state: cloneMetaState(current.state), rewards: [] }
+      return commit(current, { ...cloneMetaState(current.state), embers: 0 }, [])
     },
     settle(receipt) {
       const current = load(storage, version)
