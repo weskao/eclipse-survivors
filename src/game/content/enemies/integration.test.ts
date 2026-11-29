@@ -21,6 +21,24 @@ function frames(bridge: ReturnType<typeof createFactionBridge>, state: GameState
 }
 
 describe('faction runtime integration boundary', () => {
+  it('excludes frontal and armored mitigation from overkill and counts the lethal hit only once', () => {
+    const s = game(), bridge = createFactionBridge({ random: () => 0 })
+    const enemy = bridge.spawn(s, 'shield-guardian', 150, 0, { affix: 'armored' })!
+    enemy.hp = 10
+    enemy.facingX = 1
+    enemy.facingY = 0
+    const weaponHooks: GameHooks = { ...hooks, hallSource: 'weapon' }
+    expect(bridge.hitFaction(s, enemy, 100, 350, 0, weaponHooks)).toBe(10)
+    expect(bridge.hitFaction(s, enemy, 100, 350, 0, weaponHooks)).toBe(0)
+    expect(s.damageDealt).toBe(10)
+    // The existing faction damage routine multiplies armor and frontal shield before applying HP damage.
+    expect(s.combatTelemetry.overkill).toBeCloseTo(9.5)
+    expect(s.combatTelemetry.damageBySource.weapon.effective).toBe(10)
+    expect(s.combatTelemetry.damageBySource.weapon.overkill).toBeCloseTo(9.5)
+    expect(s.kill).toBe(1)
+    expect(s.stars).toHaveLength(1)
+  })
+
   it('supports all ten archetypes without impersonating legacy mobs', () => {
     const s = game(), bridge = createFactionBridge({ random: () => 0.2, lineOfSight: () => true })
     for (const [index, kind] of Object.keys(ENEMY_DEFINITIONS).entries())

@@ -438,6 +438,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 - [ ] S01-03: Hero active skills — Verify six Q damage, CD, range, targets, hit parity, rejection/reset, animation/SFX; preserve original CD initially.
 - [ ] S01-04: Permanent talent audit — Audit 77 nodes/289 ranks, all effects and prerequisites, 2+1+1 attunement, actual UI/runtime parity, legacy/disabled path; preserve legitimate investment.
 - [ ] S01-05: Combat calculation — Reproduce and fix source attribution, crit, DR, heal, shield, invulnerability, cooldown, proc recursion, summon interactions, duplicate multipliers.
+  - [x] Shared outgoing damage telemetry separates effective HP damage and post-mitigation overkill; fixed-size source counters and 120-sample time history now also track actual HP and incoming damage. Isolated Node RED 3 failed → GREEN 3 passed. Legacy/faction integration tests added; full runtime verification pending. Commit `e892c5ef` (module evidence only).
 - [ ] S01-06: Existing build balance — Measure weapon, skill, evolution, relic, contract, hero role and interaction viability; maintain build choice.
 - [ ] S01-07: Existing monster balance — Legacy and faction HP/ATK/speed/attack/recovery/telegraph/spawn/elite/wave pressure; no new identities, affixes or encounters.
 - [ ] S01-08: Existing boss balance — Audit BAL-01 exactly-once mode damage for contact/projectile/area/summon and BAL-02 phase correctness; preserve normal burst skip; legacy + four existing bosses, no mythic.

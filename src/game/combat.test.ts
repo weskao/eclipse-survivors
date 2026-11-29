@@ -195,6 +195,22 @@ describe('dash', () => {
 })
 
 describe('combat fairness regressions', () => {
+  it('records only effective HP damage and separates overkill without duplicate death credit', () => {
+    const { s } = setup()
+    const e = mob(30, 0, { hp: 30 })
+    const hooks: GameHooks = { ...spyHooks(), hallSource: 'basic' }
+    hit(s, e, 100, hooks)
+    hit(s, e, 100, hooks)
+    expect(s.damageDealt).toBe(30)
+    expect(s.combatTelemetry.overkill).toBe(70)
+    expect(s.combatTelemetry.damageBySource.basic).toEqual({ effective: 30, overkill: 70 })
+    expect(s.kill).toBe(1)
+    expect(s.stars).toHaveLength(1)
+    resetRun(s)
+    expect(s.combatTelemetry.overkill).toBe(0)
+    expect(s.combatTelemetry.damageBySource.basic).toEqual({ effective: 0, overkill: 0 })
+  })
+
   it('awards one kill and one XP drop even after repeated lethal hits', () => {
     const { s } = setup()
     const e = mob(30, 0, { hp: 10, type: 'goblin' })
