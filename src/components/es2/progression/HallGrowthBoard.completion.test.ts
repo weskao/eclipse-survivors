@@ -164,3 +164,32 @@ it('does not show decimal digits in a fractional skill tally, but preserves the 
     expect(value().text()).toBe('+8.75%')
   }finally{w.unmount();vi.unstubAllGlobals()}
 })
+
+it.each([undefined,'rank'] as const)('keeps the shared ceremony through a same-rank refresh and replays each committed upgrade (%s)',async talentType=>{
+  vi.useFakeTimers()
+  const make=(rank:number,cost=25)=>node('power',rank,5,{talentType,cost})
+  const child=(locked:boolean)=>node('next',0,5,{locked,requires:[{id:'power',rank:1,title:'Power'}]})
+  const w=mount(HallGrowthBoard,{props:{tree:true,nodes:[make(0),child(true)]}})
+  try{
+    await w.get('[data-hall-confirm]').trigger('click')
+    await w.setProps({nodes:[make(0,30),child(true)]})
+    expect(w.find('[data-hall-upgraded]').exists()).toBe(false)
+    await w.setProps({nodes:[make(1),child(false)]})
+    const effect=w.get('[data-hall-node="power"] .hall-ring [data-hall-upgraded]')
+    expect(effect.attributes('data-ceremony')).toBe('rank')
+    expect(w.get('[data-hall-edge="power:next"]').attributes('data-revealed')).toBe('true')
+    expect(w.get('[data-hall-node="next"]').attributes('data-hall-arrived')).toBe('true')
+    expect(w.get('[data-hall-confirm-fx]').attributes('data-hall-confirm-fx')).toBe('1')
+    const previous=effect.element
+    await w.get('[data-hall-confirm]').trigger('click')
+    await w.setProps({nodes:[make(2),child(false)]})
+    expect(w.get('[data-hall-upgraded]').element).not.toBe(previous)
+    expect(w.get('[data-hall-confirm-fx]').attributes('data-hall-confirm-fx')).toBe('2')
+    expect(w.get('[data-hall-edge="power:next"]').attributes('data-revealed')).toBe('false')
+    await w.setProps({visible:false})
+    expect(w.find('[data-hall-upgraded]').exists()).toBe(false)
+    expect(w.attributes('data-hall-visible')).toBe('false')
+    await w.setProps({visible:true})
+    expect(w.find('[data-hall-upgraded]').exists()).toBe(false)
+  }finally{w.unmount();vi.useRealTimers()}
+})
