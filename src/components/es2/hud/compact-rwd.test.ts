@@ -35,6 +35,22 @@ function render() {
 }
 
 describe('compact portrait combat HUD regression', () => {
+  it('hides only the decorative hero eyebrow in compact layouts without reserving a row or hiding life warnings', async () => {
+    const css = readFileSync(resolve(process.cwd(), 'src/styles/es2/hud.css'), 'utf8')
+    expect(css).toContain('@media (max-width: 700px), (orientation: landscape) and (max-height: 520px) and (max-width: 1100px), (pointer: coarse) and (max-width: 1100px) {\n  .es2-hud__identity > .es2-hud__hero-eyebrow { display: none; }')
+    const wrapper = render()
+    await wrapper.setProps({ hud: { ...emptyHud(), hpPct: 80 } })
+    const identity = wrapper.get('.es2-hud__identity')
+    expect(identity.get('.es2-hud__hero-eyebrow').text()).toBeTruthy()
+    expect(identity.get('strong').text()).toBeTruthy()
+    expect(wrapper.get('.es2-hud__track--health').attributes('aria-valuenow')).toBe('80')
+    expect(wrapper.get('.es2-hud__track--xp').exists()).toBe(true)
+    await wrapper.setProps({ hud: { ...emptyHud(), hpPct: 25 } })
+    expect(identity.find('.es2-hud__hero-eyebrow').exists()).toBe(false)
+    expect(identity.get('[data-es2-life-message]').classes()).not.toContain('es2-hud__hero-eyebrow')
+    expect(identity.get('strong').text()).toBeTruthy()
+  })
+
   it('shows the localized biome and weather while the boss objective is active', async () => {
     const locale = currentLocale.value
     const wrapper = render()

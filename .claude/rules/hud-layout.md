@@ -19,4 +19,5 @@ Extends the always-loaded `ui-responsive-layout.md` for the in-run HUD.
 - On touch tablets up to 1100 CSS px, reuse the same information drawer so the permanent equipment bar never competes with joystick, dash or hero special actions. Pointer-capable desktops retain their full HUD.
 - Do not clone UI projections, notices, timers or simulation systems. Reuse authoritative HUD content and modal components.
 - Respect the configured joystick side and touch scale. Touch targets should reach at least 44 CSS px; the special action stays clear of dash/joystick.
+- Compact phone portrait/landscape and touch-tablet HUD: omit the decorative hero eyebrow “ECLIPSE · 英雄” from layout flow, so name/level, HP and XP move up. Preserve low-health warning text, the portrait, all real vitals and desktop branding. Use the dedicated responsive CSS class, not a blanket hide of shared eyebrow elements.
 - Avoid touching character identity, character assets or combat engine for HUD-only layout changes.
