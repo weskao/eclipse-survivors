@@ -364,3 +364,37 @@ describe('VITE_HERO_DIRECTIONAL_ANIMATIONS migration', () => {
     } finally { vi.unstubAllEnvs() }
   })
 })
+
+describe('Batch 91 SW normal attack migration', () => {
+  it('samples four exact ordered cells with the registered body anchor and never reuses them for Q or another heading', () => {
+    const images: HTMLImageElement[] = []
+    const heroes = loadProductionHeroes(() => {
+      const image = { src: '', complete: true,
+        get naturalWidth() { return this.src.includes('batch-91') ? 1536 : this.src.includes('idle-ready') ? 1792 : 900 },
+        get naturalHeight() { return this.naturalWidth },
+      } as HTMLImageElement
+      images.push(image)
+      return image
+    }, false, false)
+    // Supply an explicitly registered migration URL without requiring a binary
+    // before the manual art import. Use the real renderer and image cache.
+    const hero = heroes['crimson-paladin'] as HTMLImageElement & { qaSWAttackUrl?: string }
+    hero.qaSWAttackUrl = '/crimson-paladin/batch-91/attack-sw-4frames@3x.webp'
+    const draws: unknown[][] = []
+    const ctx = { save: () => {}, restore: () => {}, drawImage: (...args: unknown[]) => draws.push(args) } as unknown as Ctx2D
+    for (let i = 0; i < 4; i++) {
+      draws.length = 0
+      expect(drawProductionHeroFrame(ctx, hero, makeAnim({ pose: 'attack', direction: 3, phase: i / 4 }), 117, 147)).toBe(true)
+      expect(draws).toHaveLength(1)
+      expect(draws[0]?.slice(1, 5)).toEqual([i % 2 * 768, Math.floor(i / 2) * 768, 768, 768])
+      expect(Number(draws[0]?.[5])).toBeCloseTo(-117 * 1.16 * 450 / 627)
+      expect(Number(draws[0]?.[6])).toBeCloseTo(4 - 147 * 710 / 627)
+    }
+    expect(images.filter(x => x.src.includes('batch-91'))).toHaveLength(1)
+    for (const overrides of [{ special: true, pose: 'cast' as const }, { direction: 5 }, { reducedMotion: true }]) {
+      draws.length = 0
+      drawProductionHeroFrame(ctx, hero, makeAnim({ pose: 'attack', direction: 3, ...overrides }), 117, 147)
+      expect((draws[0]?.[0] as HTMLImageElement).src).toContain('idle-ready@3x.webp')
+    }
+  })
+})
