@@ -1,0 +1,232 @@
+{
+  "status": "QA_PENDING",
+  "hero": "crimson-paladin",
+  "heroId": "crimson-paladin",
+  "pose": "run",
+  "direction": "SW",
+  "sourceDirection": "SW",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "completeEightDirections": false,
+  "mirrorAllowed": false,
+  "frameCount": 3,
+  "sourceProvenance": {
+    "referenceCommit": "0633a08f0f452c96a046d004f6f0ed68135c045b",
+    "originalBatch": 82,
+    "referenceConditioningVerified": false,
+    "note": "Canonical and existing battle art reviewed; candidate art only; see per-frame metadata."
+  },
+  "frames": [
+    {
+      "id": "crimson-paladin-run-sw-battle-a13",
+      "sourcePixels": [
+        639,
+        615
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          22,
+          5,
+          630,
+          595
+        ],
+        "coreExtent": [
+          608,
+          590
+        ],
+        "boundaryMaxAlpha": 4
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          86,
+          81,
+          694,
+          671
+        ],
+        "coreExtent": [
+          608,
+          590
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "c4e21b9cba99f27a374d5c9fccc9106a873e2106f1fb037f1fc60d81f8a2ef0d",
+      "outputPngSHA256": "16f4f254490162570f94860c5e1b0b3222f48073a073708be3825fc32fe46921",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        64,
+        76
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "e07c74b2-0908-45c3-ac18-e97055542b1d",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceSheet": "sheet-d-grid.png",
+      "sourceSheetSHA256": "9ab8cc27fd2637e9e126dcb407573d45f230f1720afd122ef7909a69fe2fb77a",
+      "sourceRect": [
+        0,
+        615,
+        639,
+        1230
+      ],
+      "reviewNote": "QA_PENDING: Extended stride; star shield and sword held on canonical sides. Check halo and sword glow, same-leg overlap possible. Direct image conditioning and animation continuity not verified.",
+      "sourceSHA256": "cc2ec8c3dbbc31e27572e53431c1ad8821fffd33ff7f4d9f7edbe711d5a31578",
+      "sourceBytes": 217852,
+      "webpSHA256": "76f9f0f2bad5ac5036e302c99b762d227479d592ed9898369afbf3472a3b367e",
+      "bytes": 218676,
+      "file": "crimson-paladin-run-sw-battle-a13@3x.webp",
+      "sourceFile": "crimson-paladin-run-sw-battle-a13-source.webp"
+    },
+    {
+      "id": "crimson-paladin-run-sw-battle-a14",
+      "sourcePixels": [
+        639,
+        615
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          50,
+          10,
+          622,
+          511
+        ],
+        "coreExtent": [
+          572,
+          501
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          114,
+          86,
+          686,
+          587
+        ],
+        "coreExtent": [
+          572,
+          501
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "29f90f3ff72b80a4acf62d9ee4b9e64da5cb1b85311ac67ad33804730a4fd10f",
+      "outputPngSHA256": "3f07acb991ad070196b2fa28f9762bd319c9329c44c6eb64cf3d0275c1ddcf79",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        64,
+        76
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "e07c74b2-0908-45c3-ac18-e97055542b1d",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceSheet": "sheet-d-grid.png",
+      "sourceSheetSHA256": "9ab8cc27fd2637e9e126dcb407573d45f230f1720afd122ef7909a69fe2fb77a",
+      "sourceRect": [
+        639,
+        615,
+        1278,
+        1230
+      ],
+      "reviewNote": "QA_PENDING: Tucked passing / airborne pose; contact, opposite-foot phase and body scale not verified. Direct image conditioning and animation continuity not verified.",
+      "sourceSHA256": "e23ff67128263affede1b4503a554d86bd416a4cd25aa5a367e3c896f37d46d0",
+      "sourceBytes": 200148,
+      "webpSHA256": "fbc424baf1c930fbd95a86ff27821a2079b11444c824e502ea571ff0c1dac141",
+      "bytes": 201296,
+      "file": "crimson-paladin-run-sw-battle-a14@3x.webp",
+      "sourceFile": "crimson-paladin-run-sw-battle-a14-source.webp"
+    },
+    {
+      "id": "crimson-paladin-run-sw-battle-a15",
+      "sourcePixels": [
+        560,
+        724
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          6,
+          59,
+          551,
+          611
+        ],
+        "coreExtent": [
+          545,
+          552
+        ],
+        "boundaryMaxAlpha": 2
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          110,
+          81,
+          655,
+          633
+        ],
+        "coreExtent": [
+          545,
+          552
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "2bb3826149fb65214df1763d369d5ed49df5d75bf106ac79f274d720b45eb5fe",
+      "outputPngSHA256": "bd3cc535ea319aaa66e13fafe47672b97f276de834838782c2cf9a2e4abfffc2",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        104,
+        22
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "443a2c61-d6ae-49ae-969d-9bb52551ad9d",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceSheet": "sheet-a-strip.png",
+      "sourceSheetSHA256": "f114d1cf5e18b50948b6f3dda56302b79b279ae1cca2231bf619bcfa0333620d",
+      "sourceRect": [
+        1612,
+        0,
+        2172,
+        724
+      ],
+      "reviewNote": "QA_PENDING: Alternative compact passing pose; close left source edge and glow; do not mix variants into a certified cycle. Direct image conditioning and animation continuity not verified.",
+      "sourceSHA256": "085eac4cadb7cfa40b6187ef9d9aa8e53123341ea3e2871140db653c2762f661",
+      "sourceBytes": 169318,
+      "webpSHA256": "1bd68d190fdd637731796d27faef68652e2e5b6246af4d320f48b07f5b577d5a",
+      "bytes": 170002,
+      "file": "crimson-paladin-run-sw-battle-a15@3x.webp",
+      "sourceFile": "crimson-paladin-run-sw-battle-a15-source.webp"
+    }
+  ]
+}

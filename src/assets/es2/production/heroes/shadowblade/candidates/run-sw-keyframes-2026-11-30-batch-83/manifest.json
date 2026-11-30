@@ -1,0 +1,165 @@
+{
+  "status": "QA_PENDING",
+  "hero": "shadowblade",
+  "heroId": "shadowblade",
+  "pose": "run",
+  "direction": "SW",
+  "sourceDirection": "SW",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "completeEightDirections": false,
+  "mirrorAllowed": false,
+  "frameCount": 2,
+  "sourceProvenance": {
+    "referenceCommit": "cae8103d350b58efab54211d5195512bd04773c1",
+    "originalBatch": 83,
+    "referenceConditioningVerified": false,
+    "note": "Canonical and existing battle art reviewed; candidate art only; see per-frame metadata."
+  },
+  "frames": [
+    {
+      "id": "shadowblade-run-sw-battle-a14",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          19,
+          29,
+          1222,
+          1225
+        ],
+        "coreExtent": [
+          1203,
+          1196
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          43,
+          49,
+          716,
+          720
+        ],
+        "coreExtent": [
+          673,
+          671
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "26c1abf1614f70ee4e6036ff1ed457f6bbf0ebc9f6d5b26ae5bd8bd646f6cc18",
+      "outputPngSHA256": "de176bb6a969252d33fcc4f298406754f86c45fa67430e06d942c22c5d076a2b",
+      "resampled": true,
+      "scale": 0.5614035087719298,
+      "resampling": "Lanczos downsample only",
+      "paddingOffset": [
+        32,
+        32
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "b8251918-84b0-4ea5-aa59-2285d278a222",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceSheet": "shadowblade-run-sw-battle-a14.png",
+      "sourceSheetSHA256": "26c1abf1614f70ee4e6036ff1ed457f6bbf0ebc9f6d5b26ae5bd8bd646f6cc18",
+      "sourceRect": [
+        0,
+        0,
+        1254,
+        1254
+      ],
+      "reviewNote": "QA_PENDING: Extended stride; resembles A06, not proven alternate-foot contact. Secondary reference only; hood/pauldron differs. Direct source-image conditioning unverified.",
+      "sourceSHA256": "23761fb6b0eb5dbff72c9494f283b514c80ca545fd631f51a3358989d2fdd85d",
+      "sourceBytes": 442962,
+      "webpSHA256": "e0ed8cbab6e2044554c2dfbae0c232de0358abeff004213487a396a38fa5104e",
+      "bytes": 171866,
+      "file": "shadowblade-run-sw-battle-a14@3x.webp",
+      "sourceFile": "shadowblade-run-sw-battle-a14-source.webp"
+    },
+    {
+      "id": "shadowblade-run-sw-battle-a15",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          17,
+          18,
+          1227,
+          1228
+        ],
+        "coreExtent": [
+          1210,
+          1210
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          42,
+          42,
+          721,
+          721
+        ],
+        "coreExtent": [
+          679,
+          679
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "18ff18d2623a9b957c78347ec4b0eb5fba3591a299fca1177673c76aeb8f180b",
+      "outputPngSHA256": "bf9a71db0f4d76e6c5554c28121bf22a898477311b20e99a5a99fb6193ce060d",
+      "resampled": true,
+      "scale": 0.5614035087719298,
+      "resampling": "Lanczos downsample only",
+      "paddingOffset": [
+        32,
+        32
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "c3378c6e-f13a-49d6-b1f9-2f66befeb3e9",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceSheet": "shadowblade-run-sw-battle-a15.png",
+      "sourceSheetSHA256": "18ff18d2623a9b957c78347ec4b0eb5fba3591a299fca1177673c76aeb8f180b",
+      "sourceRect": [
+        0,
+        0,
+        1254,
+        1254
+      ],
+      "reviewNote": "QA_PENDING: Raised-knee passing reference; priority over A14. Hood, face and pauldron differ; ground contact not verified. Direct source-image conditioning unverified.",
+      "sourceSHA256": "0ee255b138a2c2c33322fc278353d7cc5c373208b97517b0e5387b579b19089f",
+      "sourceBytes": 470666,
+      "webpSHA256": "e3cbd11226f9a5375211879d4c16bd6a9ddef5cd476891a582aa941fa4f74f20",
+      "bytes": 183908,
+      "file": "shadowblade-run-sw-battle-a15@3x.webp",
+      "sourceFile": "shadowblade-run-sw-battle-a15-source.webp"
+    }
+  ]
+}

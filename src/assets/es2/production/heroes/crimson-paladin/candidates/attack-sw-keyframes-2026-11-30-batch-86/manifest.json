@@ -1,0 +1,92 @@
+{
+  "status": "QA_PENDING",
+  "hero": "crimson-paladin",
+  "heroId": "crimson-paladin",
+  "pose": "attack",
+  "direction": "SW",
+  "sourceDirection": "SW",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "completeEightDirections": false,
+  "mirrorAllowed": false,
+  "frameCount": 1,
+  "sourceProvenance": {
+    "referenceCommit": "16e7401b0f295492557c8a213c1f31d28ee39cb7",
+    "originalBatch": 86,
+    "referenceConditioningVerified": false,
+    "note": "Canonical and existing battle art reviewed; candidate art only; see per-frame metadata."
+  },
+  "frames": [
+    {
+      "id": "crimson-paladin-attack-sw-battle-a01",
+      "poseHint": "overhead wind-up",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          107,
+          32,
+          1089,
+          1229
+        ],
+        "coreExtent": [
+          982,
+          1197
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          92,
+          50,
+          643,
+          722
+        ],
+        "coreExtent": [
+          551,
+          672
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "223efbc8f45725f120f06e89274ced8f339966715bece609f5afe8e716e248ee",
+      "outputPngSHA256": "52578ad7b1681d62ee001b09ba9a9f76dffd0b397ac4ddec6675006b26db942f",
+      "resampled": true,
+      "scale": 0.5614035087719298,
+      "paddingOffset": [
+        32,
+        32
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "QA_PENDING: overhead sword anticipation. Canonical left shield/right sword appears retained; exact facial identity, armor, foot anchors, direction and attack continuity require visual QA. No runtime approval.",
+      "generationId": "47bba3c0-ed37-46b6-ba46-dc4f4bf7e184",
+      "referenceBlobs": {
+        "portrait": "40c57775d2e3e61e524d6f86ac2bbf479728e167",
+        "battleAtlas": "8cd5146fb3e80ab66422c0ecc3410387d9e7b8ad",
+        "swRunA08": "bfc1bf6306e20a3b6054fc0fdc639f90dc22e3b4"
+      },
+      "sourceSHA256": "bf7b8f034370d60ff2c9e8d49cfd762587fea406c1d788c4e95e44ecb891c67d",
+      "sourceBytes": 585034,
+      "webpSHA256": "cc28a6a7111e682d23509436511da34d4e6efc275ce5a7eb5f1fe802edf7c6b1",
+      "bytes": 225650,
+      "file": "crimson-paladin-attack-sw-battle-a01@3x.webp",
+      "sourceFile": "crimson-paladin-attack-sw-battle-a01-source.webp"
+    }
+  ]
+}

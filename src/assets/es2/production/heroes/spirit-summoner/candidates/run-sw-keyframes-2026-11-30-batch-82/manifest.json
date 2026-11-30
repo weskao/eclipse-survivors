@@ -1,0 +1,232 @@
+{
+  "status": "QA_PENDING",
+  "hero": "spirit-summoner",
+  "heroId": "spirit-summoner",
+  "pose": "run",
+  "direction": "SW",
+  "sourceDirection": "SW",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "completeEightDirections": false,
+  "mirrorAllowed": false,
+  "frameCount": 3,
+  "sourceProvenance": {
+    "referenceCommit": "0633a08f0f452c96a046d004f6f0ed68135c045b",
+    "originalBatch": 82,
+    "referenceConditioningVerified": false,
+    "note": "Canonical and existing battle art reviewed; candidate art only; see per-frame metadata."
+  },
+  "frames": [
+    {
+      "id": "spirit-summoner-run-sw-battle-a20",
+      "sourcePixels": [
+        639,
+        615
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          19,
+          20,
+          630,
+          593
+        ],
+        "coreExtent": [
+          611,
+          573
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          83,
+          96,
+          694,
+          669
+        ],
+        "coreExtent": [
+          611,
+          573
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "c1285670410d4927eded66bbe05c846b6ad56af733601655dfee46588a021603",
+      "outputPngSHA256": "508695297096320fa9e06a49d8eb2706c47d650ae6dc36f8bbd75d09a5c1f825",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        64,
+        76
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "e07c74b2-0908-45c3-ac18-e97055542b1d",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceSheet": "sheet-d-grid.png",
+      "sourceSheetSHA256": "9ab8cc27fd2637e9e126dcb407573d45f230f1720afd122ef7909a69fe2fb77a",
+      "sourceRect": [
+        0,
+        0,
+        639,
+        615
+      ],
+      "reviewNote": "QA_PENDING: Extended stride; same leading-leg phase may overlap A07. Staff right hand appears preserved; exact staff design and fringe need review. Direct image conditioning and animation continuity not verified.",
+      "sourceSHA256": "f709cb369ddd2f933f4a7f89b84c875bf752512c4b29c7d99137f1b9d04cbf1f",
+      "sourceBytes": 244104,
+      "webpSHA256": "78776337e17243fe7a865e6e7102d1d6cdb86fbeecbfd8d3e76eddd0f3ccb2fa",
+      "bytes": 245382,
+      "file": "spirit-summoner-run-sw-battle-a20@3x.webp",
+      "sourceFile": "spirit-summoner-run-sw-battle-a20-source.webp"
+    },
+    {
+      "id": "spirit-summoner-run-sw-battle-a21",
+      "sourcePixels": [
+        639,
+        615
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          9,
+          27,
+          612,
+          541
+        ],
+        "coreExtent": [
+          603,
+          514
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          73,
+          103,
+          676,
+          617
+        ],
+        "coreExtent": [
+          603,
+          514
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "49960b2446b8d14fe75d238572820779f92717f7c30e83455e82001b58f1fab4",
+      "outputPngSHA256": "7f82f927896db9d91d79e504746884d16dbb81f91d4a568496ca880da0050c09",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        64,
+        76
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "e07c74b2-0908-45c3-ac18-e97055542b1d",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceSheet": "sheet-d-grid.png",
+      "sourceSheetSHA256": "9ab8cc27fd2637e9e126dcb407573d45f230f1720afd122ef7909a69fe2fb77a",
+      "sourceRect": [
+        639,
+        0,
+        1278,
+        615
+      ],
+      "reviewNote": "QA_PENDING: Raised-knee passing / flight candidate; exact opposite-foot contact and cloth alpha unverified. Direct image conditioning and animation continuity not verified.",
+      "sourceSHA256": "a9d96513516b807389003703a977cd2b8b0dfe8b59d375ea3d135fd9897a5453",
+      "sourceBytes": 223830,
+      "webpSHA256": "88b454f0af29d6ac34c7b2ca077198b35240ea50368d5dba3812eb6f478ce82d",
+      "bytes": 225562,
+      "file": "spirit-summoner-run-sw-battle-a21@3x.webp",
+      "sourceFile": "spirit-summoner-run-sw-battle-a21-source.webp"
+    },
+    {
+      "id": "spirit-summoner-run-sw-battle-a22",
+      "sourcePixels": [
+        543,
+        724
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          8,
+          65,
+          527,
+          672
+        ],
+        "coreExtent": [
+          519,
+          607
+        ],
+        "boundaryMaxAlpha": 3
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          120,
+          87,
+          639,
+          694
+        ],
+        "coreExtent": [
+          519,
+          607
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "a2902bea5f449fe3c558e838b5d9e5ee3eb23905b978f14262cd6524b57931a6",
+      "outputPngSHA256": "71253a05f23c179ec5ae93809509078c436d678cd20a535fe7819d685322695d",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        112,
+        22
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "443a2c61-d6ae-49ae-969d-9bb52551ad9d",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceSheet": "sheet-a-strip.png",
+      "sourceSheetSHA256": "f114d1cf5e18b50948b6f3dda56302b79b279ae1cca2231bf619bcfa0333620d",
+      "sourceRect": [
+        0,
+        0,
+        543,
+        724
+      ],
+      "reviewNote": "QA_PENDING: Alternative extended stride, lowered right-hand staff; close source edge and weapon trajectory need review. Direct image conditioning and animation continuity not verified.",
+      "sourceSHA256": "0adc6fa867b3c90bb56ff640b615bb2f6c749c5372d3eb34a0bb3c5bcbbb3020",
+      "sourceBytes": 187256,
+      "webpSHA256": "9ec9f596e8b195c41cc83c25d1c2fd7045337df910a127939f763047cc8536c0",
+      "bytes": 187958,
+      "file": "spirit-summoner-run-sw-battle-a22@3x.webp",
+      "sourceFile": "spirit-summoner-run-sw-battle-a22-source.webp"
+    }
+  ]
+}
