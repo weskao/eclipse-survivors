@@ -1,0 +1,875 @@
+{
+  "schemaVersion": 1,
+  "bossId": "eclipse-seraph",
+  "referenceHead": "d68898f6d0b5e267549c3a6e90619a4a563dbf62",
+  "status": "QA_PENDING",
+  "runtimeReady": false,
+  "native3xApproved": false,
+  "minimumSourceExtentPx": 1898,
+  "frames": [
+    {
+      "bossId": "eclipse-seraph",
+      "id": "seraph-phase2-void-fan-release-study-a",
+      "pose": "attack",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "attack/seraph-phase2-void-fan-release-study-a.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "generationId": "06a002e8-8da0-429e-9943-fbcab7a627d7",
+        "originalPngSha256": "a591b3487df04893e819b9558841a36fbfbc81b114f0edf61a3c553e35178c8b",
+        "stagedPngSha256": "a591b3487df04893e819b9558841a36fbfbc81b114f0edf61a3c553e35178c8b",
+        "canonicalReferenceHead": "d68898f6d0b5e267549c3a6e90619a4a563dbf62",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1313,
+      "cellHeight": 1198,
+      "frameRects": [
+        [
+          0,
+          0,
+          1313,
+          1198
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        656.5,
+        599.0
+      ],
+      "alphaBounds": [
+        8,
+        5,
+        1306,
+        1192
+      ],
+      "alphaAnyBounds": [
+        0,
+        0,
+        1313,
+        1198
+      ],
+      "alphaExtent": [
+        1298,
+        1187
+      ],
+      "actualSourceResolution": [
+        1313,
+        1198
+      ],
+      "originalGeneratedResolution": [
+        1313,
+        1198
+      ],
+      "originalAlpha128Bounds": [
+        8,
+        5,
+        1306,
+        1192
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        0,
+        1313,
+        1198
+      ],
+      "sourceEdgeMargins": [
+        8,
+        5,
+        7,
+        6
+      ],
+      "safeMargin16px": false,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "Fan of luminous feather blades; proposed release. Unmodified original PNG. 1898px native gate unmet. Halo, hood, armor, wings and effects differ from prior artwork; identity, clipping, phase and anchors require visual QA.",
+      "sha256": "5d398834f8da14b32fb9ac06218cb86a87e8934ae1341812a858d304c052416c",
+      "webpCompressedBytes": 867484,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    },
+    {
+      "bossId": "eclipse-seraph",
+      "id": "seraph-phase2-void-fan-release-study-b",
+      "pose": "attack",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "attack/seraph-phase2-void-fan-release-study-b.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "generationId": "fa82876c-f82b-4f5a-a7f9-ec9006258a41",
+        "originalPngSha256": "479795c907ce084cca2d0cb9aa763e5fdd06acc5783cdcf342e20d8f4d070ee1",
+        "stagedPngSha256": "479795c907ce084cca2d0cb9aa763e5fdd06acc5783cdcf342e20d8f4d070ee1",
+        "canonicalReferenceHead": "d68898f6d0b5e267549c3a6e90619a4a563dbf62",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1316,
+      "cellHeight": 1195,
+      "frameRects": [
+        [
+          0,
+          0,
+          1316,
+          1195
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        658.0,
+        597.5
+      ],
+      "alphaBounds": [
+        6,
+        1,
+        1312,
+        1192
+      ],
+      "alphaAnyBounds": [
+        0,
+        0,
+        1316,
+        1195
+      ],
+      "alphaExtent": [
+        1306,
+        1191
+      ],
+      "actualSourceResolution": [
+        1316,
+        1195
+      ],
+      "originalGeneratedResolution": [
+        1316,
+        1195
+      ],
+      "originalAlpha128Bounds": [
+        6,
+        1,
+        1312,
+        1192
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        0,
+        1316,
+        1195
+      ],
+      "sourceEdgeMargins": [
+        6,
+        1,
+        4,
+        3
+      ],
+      "safeMargin16px": false,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "Alternative release, not a consecutive frame. Unmodified original PNG. 1898px native gate unmet. Halo, hood, armor, wings and effects differ from prior artwork; identity, clipping, phase and anchors require visual QA.",
+      "sha256": "fe0bedbfa37ee0c960e09f86fca80f946611a211070f5477cbe9de1541153533",
+      "webpCompressedBytes": 965584,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    },
+    {
+      "bossId": "eclipse-seraph",
+      "id": "seraph-phase2-void-fan-recover-study-a",
+      "pose": "recover",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "recover/seraph-phase2-void-fan-recover-study-a.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "generationId": "358762cc-6725-458e-86de-276800ec5108",
+        "originalPngSha256": "a14eed1ff6943d9d211f8fa898faafab08ec92a85289a9914e7b0f66b38429dc",
+        "stagedPngSha256": "a14eed1ff6943d9d211f8fa898faafab08ec92a85289a9914e7b0f66b38429dc",
+        "canonicalReferenceHead": "d68898f6d0b5e267549c3a6e90619a4a563dbf62",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1313,
+      "cellHeight": 1198,
+      "frameRects": [
+        [
+          0,
+          0,
+          1313,
+          1198
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        656.5,
+        599.0
+      ],
+      "alphaBounds": [
+        10,
+        3,
+        1305,
+        1194
+      ],
+      "alphaAnyBounds": [
+        0,
+        0,
+        1313,
+        1198
+      ],
+      "alphaExtent": [
+        1295,
+        1191
+      ],
+      "actualSourceResolution": [
+        1313,
+        1198
+      ],
+      "originalGeneratedResolution": [
+        1313,
+        1198
+      ],
+      "originalAlpha128Bounds": [
+        10,
+        3,
+        1305,
+        1194
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        0,
+        1313,
+        1198
+      ],
+      "sourceEdgeMargins": [
+        10,
+        3,
+        8,
+        4
+      ],
+      "safeMargin16px": false,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "Lowered hands and fading trails. Unmodified original PNG. 1898px native gate unmet. Halo, hood, armor, wings and effects differ from prior artwork; identity, clipping, phase and anchors require visual QA.",
+      "sha256": "a3f45d08905a10ddd25d8341bb272fa325888b47449ca40e552dfef5be3a998d",
+      "webpCompressedBytes": 764414,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    },
+    {
+      "bossId": "eclipse-seraph",
+      "id": "seraph-phase2-void-fan-windup-study-b",
+      "pose": "windup",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "windup/seraph-phase2-void-fan-windup-study-b.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "generationId": "868e7e1b-afcc-4f2d-9099-cdbc282b4d44",
+        "originalPngSha256": "6f394854b2e6f70afcba8d551414c86772345baf331cb0339dabd4caac39001f",
+        "stagedPngSha256": "6f394854b2e6f70afcba8d551414c86772345baf331cb0339dabd4caac39001f",
+        "canonicalReferenceHead": "d68898f6d0b5e267549c3a6e90619a4a563dbf62",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1313,
+      "cellHeight": 1198,
+      "frameRects": [
+        [
+          0,
+          0,
+          1313,
+          1198
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        656.5,
+        599.0
+      ],
+      "alphaBounds": [
+        16,
+        17,
+        1302,
+        1184
+      ],
+      "alphaAnyBounds": [
+        0,
+        12,
+        1313,
+        1186
+      ],
+      "alphaExtent": [
+        1286,
+        1167
+      ],
+      "actualSourceResolution": [
+        1313,
+        1198
+      ],
+      "originalGeneratedResolution": [
+        1313,
+        1198
+      ],
+      "originalAlpha128Bounds": [
+        16,
+        17,
+        1302,
+        1184
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        12,
+        1313,
+        1186
+      ],
+      "sourceEdgeMargins": [
+        16,
+        17,
+        11,
+        14
+      ],
+      "safeMargin16px": false,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "Alternative windup; fan gathered overhead. Unmodified original PNG. 1898px native gate unmet. Halo, hood, armor, wings and effects differ from prior artwork; identity, clipping, phase and anchors require visual QA.",
+      "sha256": "4a43e0de36f2d3faf2237fb247381043278e8909c1e353f388ea9256ab0c0685",
+      "webpCompressedBytes": 896362,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    },
+    {
+      "bossId": "eclipse-seraph",
+      "id": "seraph-phase2-twilight-ground-windup-study-a",
+      "pose": "windup",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "windup/seraph-phase2-twilight-ground-windup-study-a.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "generationId": "539674c5-6a2b-4eac-99b6-284c33a80978",
+        "originalPngSha256": "3db558f1541baa7d8ac2ab41e270a4b99dcc3dda43763957e6612ad02468a5df",
+        "stagedPngSha256": "3db558f1541baa7d8ac2ab41e270a4b99dcc3dda43763957e6612ad02468a5df",
+        "canonicalReferenceHead": "d68898f6d0b5e267549c3a6e90619a4a563dbf62",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1313,
+      "cellHeight": 1198,
+      "frameRects": [
+        [
+          0,
+          0,
+          1313,
+          1198
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        656.5,
+        599.0
+      ],
+      "alphaBounds": [
+        2,
+        3,
+        1308,
+        1185
+      ],
+      "alphaAnyBounds": [
+        0,
+        0,
+        1313,
+        1198
+      ],
+      "alphaExtent": [
+        1306,
+        1182
+      ],
+      "actualSourceResolution": [
+        1313,
+        1198
+      ],
+      "originalGeneratedResolution": [
+        1313,
+        1198
+      ],
+      "originalAlpha128Bounds": [
+        2,
+        3,
+        1308,
+        1185
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        0,
+        1313,
+        1198
+      ],
+      "sourceEdgeMargins": [
+        2,
+        3,
+        5,
+        13
+      ],
+      "safeMargin16px": false,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "Ground sigil and raised hands. Unmodified original PNG. 1898px native gate unmet. Halo, hood, armor, wings and effects differ from prior artwork; identity, clipping, phase and anchors require visual QA.",
+      "sha256": "67d6aa7fc9542baeadad38b2558fe1a96ba3112120d6325983e3759fcbbd6774",
+      "webpCompressedBytes": 976742,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    },
+    {
+      "bossId": "eclipse-seraph",
+      "id": "seraph-phase2-twilight-ground-windup-study-b",
+      "pose": "windup",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "windup/seraph-phase2-twilight-ground-windup-study-b.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "generationId": "d70db539-e5f9-4ca8-ae34-26974af7d13f",
+        "originalPngSha256": "dbc5d2390715689bda221fdfada221aa2b7635a13d0eafd458da43985808971c",
+        "stagedPngSha256": "dbc5d2390715689bda221fdfada221aa2b7635a13d0eafd458da43985808971c",
+        "canonicalReferenceHead": "d68898f6d0b5e267549c3a6e90619a4a563dbf62",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1315,
+      "cellHeight": 1196,
+      "frameRects": [
+        [
+          0,
+          0,
+          1315,
+          1196
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        657.5,
+        598.0
+      ],
+      "alphaBounds": [
+        10,
+        2,
+        1308,
+        1191
+      ],
+      "alphaAnyBounds": [
+        0,
+        0,
+        1315,
+        1196
+      ],
+      "alphaExtent": [
+        1298,
+        1189
+      ],
+      "actualSourceResolution": [
+        1315,
+        1196
+      ],
+      "originalGeneratedResolution": [
+        1315,
+        1196
+      ],
+      "originalAlpha128Bounds": [
+        10,
+        2,
+        1308,
+        1191
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        0,
+        1315,
+        1196
+      ],
+      "sourceEdgeMargins": [
+        10,
+        2,
+        7,
+        5
+      ],
+      "safeMargin16px": false,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "Alternative windup, not consecutive. Unmodified original PNG. 1898px native gate unmet. Halo, hood, armor, wings and effects differ from prior artwork; identity, clipping, phase and anchors require visual QA.",
+      "sha256": "7a77198bdfc277d4cd6430df98a845414e4cd201c31da37cf6c07b1ef3679325",
+      "webpCompressedBytes": 983400,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    },
+    {
+      "bossId": "eclipse-seraph",
+      "id": "seraph-phase2-twilight-ground-release-study-a",
+      "pose": "attack",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "attack/seraph-phase2-twilight-ground-release-study-a.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "generationId": "e401f8d4-02a1-4506-b9b3-736c88d9e72c",
+        "originalPngSha256": "34644338ad1aeb0d8439df3002256e366743b04570000c1b5a7945b584d578fd",
+        "stagedPngSha256": "34644338ad1aeb0d8439df3002256e366743b04570000c1b5a7945b584d578fd",
+        "canonicalReferenceHead": "d68898f6d0b5e267549c3a6e90619a4a563dbf62",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1454,
+      "cellHeight": 1082,
+      "frameRects": [
+        [
+          0,
+          0,
+          1454,
+          1082
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        727.0,
+        541.0
+      ],
+      "alphaBounds": [
+        10,
+        2,
+        1438,
+        1070
+      ],
+      "alphaAnyBounds": [
+        0,
+        0,
+        1450,
+        1082
+      ],
+      "alphaExtent": [
+        1428,
+        1068
+      ],
+      "actualSourceResolution": [
+        1454,
+        1082
+      ],
+      "originalGeneratedResolution": [
+        1454,
+        1082
+      ],
+      "originalAlpha128Bounds": [
+        10,
+        2,
+        1438,
+        1070
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        0,
+        1450,
+        1082
+      ],
+      "sourceEdgeMargins": [
+        10,
+        2,
+        16,
+        12
+      ],
+      "safeMargin16px": false,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "Ground shockwave; baked effects must not replace gameplay telegraph. Unmodified original PNG. 1898px native gate unmet. Halo, hood, armor, wings and effects differ from prior artwork; identity, clipping, phase and anchors require visual QA.",
+      "sha256": "78f94f26e4d9675cc235b72c535564a7f39d94e12997568747521db8fb478b40",
+      "webpCompressedBytes": 1051790,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    },
+    {
+      "bossId": "eclipse-seraph",
+      "id": "seraph-phase2-twilight-ground-recover-study-a",
+      "pose": "recover",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "recover/seraph-phase2-twilight-ground-recover-study-a.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "generationId": "cda80098-5219-4e77-a030-180f16789bcf",
+        "originalPngSha256": "2840fd3aaa50b3eb81767a0a73f6c83802d90e6296408889d01bc609deb19155",
+        "stagedPngSha256": "2840fd3aaa50b3eb81767a0a73f6c83802d90e6296408889d01bc609deb19155",
+        "canonicalReferenceHead": "d68898f6d0b5e267549c3a6e90619a4a563dbf62",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1313,
+      "cellHeight": 1198,
+      "frameRects": [
+        [
+          0,
+          0,
+          1313,
+          1198
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        656.5,
+        599.0
+      ],
+      "alphaBounds": [
+        14,
+        15,
+        1300,
+        1184
+      ],
+      "alphaAnyBounds": [
+        0,
+        9,
+        1313,
+        1198
+      ],
+      "alphaExtent": [
+        1286,
+        1169
+      ],
+      "actualSourceResolution": [
+        1313,
+        1198
+      ],
+      "originalGeneratedResolution": [
+        1313,
+        1198
+      ],
+      "originalAlpha128Bounds": [
+        14,
+        15,
+        1300,
+        1184
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        9,
+        1313,
+        1198
+      ],
+      "sourceEdgeMargins": [
+        14,
+        15,
+        13,
+        14
+      ],
+      "safeMargin16px": false,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "Fading debris and lowered arms. Unmodified original PNG. 1898px native gate unmet. Halo, hood, armor, wings and effects differ from prior artwork; identity, clipping, phase and anchors require visual QA.",
+      "sha256": "4434e978613d4d7af1bdfb786b4d949fa7493e2d7ea97b55fd7490ca8ec402bb",
+      "webpCompressedBytes": 931850,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    },
+    {
+      "bossId": "eclipse-seraph",
+      "id": "seraph-phase2-idle-study-a",
+      "pose": "idle",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "idle/seraph-phase2-idle-study-a.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "generationId": "e0a87ff8-63d3-4763-8e0f-af5906cf2496",
+        "originalPngSha256": "c98da7593d742826db9e58210fbfb23997cdaf43325186ecd64e201b7389010a",
+        "stagedPngSha256": "c98da7593d742826db9e58210fbfb23997cdaf43325186ecd64e201b7389010a",
+        "canonicalReferenceHead": "d68898f6d0b5e267549c3a6e90619a4a563dbf62",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1313,
+      "cellHeight": 1198,
+      "frameRects": [
+        [
+          0,
+          0,
+          1313,
+          1198
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        656.5,
+        599.0
+      ],
+      "alphaBounds": [
+        31,
+        6,
+        1276,
+        1178
+      ],
+      "alphaAnyBounds": [
+        19,
+        0,
+        1282,
+        1198
+      ],
+      "alphaExtent": [
+        1245,
+        1172
+      ],
+      "actualSourceResolution": [
+        1313,
+        1198
+      ],
+      "originalGeneratedResolution": [
+        1313,
+        1198
+      ],
+      "originalAlpha128Bounds": [
+        31,
+        6,
+        1276,
+        1178
+      ],
+      "originalAlphaAnyBounds": [
+        19,
+        0,
+        1282,
+        1198
+      ],
+      "sourceEdgeMargins": [
+        31,
+        6,
+        37,
+        20
+      ],
+      "safeMargin16px": false,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "Resting wings and open hands; aura remains. Unmodified original PNG. 1898px native gate unmet. Halo, hood, armor, wings and effects differ from prior artwork; identity, clipping, phase and anchors require visual QA.",
+      "sha256": "897a42b0dbac381a3daa0d54e4dcc334548bc743c47da0e96fe1490fbbe7033f",
+      "webpCompressedBytes": 688652,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    },
+    {
+      "bossId": "eclipse-seraph",
+      "id": "seraph-phase2-hurt-study-a",
+      "pose": "hurt",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "hurt/seraph-phase2-hurt-study-a.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "generationId": "218bb6a1-ae6e-422f-b69a-e754dc6485ea",
+        "originalPngSha256": "40d389df9ad8e7d6364d9fc3dc76a150049c458e6ea228f7be07b639baa80034",
+        "stagedPngSha256": "40d389df9ad8e7d6364d9fc3dc76a150049c458e6ea228f7be07b639baa80034",
+        "canonicalReferenceHead": "d68898f6d0b5e267549c3a6e90619a4a563dbf62",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1313,
+      "cellHeight": 1198,
+      "frameRects": [
+        [
+          0,
+          0,
+          1313,
+          1198
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        656.5,
+        599.0
+      ],
+      "alphaBounds": [
+        36,
+        45,
+        1274,
+        1174
+      ],
+      "alphaAnyBounds": [
+        0,
+        29,
+        1297,
+        1198
+      ],
+      "alphaExtent": [
+        1238,
+        1129
+      ],
+      "actualSourceResolution": [
+        1313,
+        1198
+      ],
+      "originalGeneratedResolution": [
+        1313,
+        1198
+      ],
+      "originalAlpha128Bounds": [
+        36,
+        45,
+        1274,
+        1174
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        29,
+        1297,
+        1198
+      ],
+      "sourceEdgeMargins": [
+        36,
+        45,
+        39,
+        24
+      ],
+      "safeMargin16px": true,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "Recoil with hand over damaged chest core. Unmodified original PNG. 1898px native gate unmet. Halo, hood, armor, wings and effects differ from prior artwork; identity, clipping, phase and anchors require visual QA.",
+      "sha256": "af5ce533ed91b8ef2f6b4ac35bf0d8b7e2614af47145f47778751e75d321ab1e",
+      "webpCompressedBytes": 844492,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    }
+  ],
+  "missing": [
+    "Native 3x, phase identity and edge/anchor review; approve coherent sequences before production use",
+    "Phase 2 directional movement and other phase-specific attacks remain to be audited"
+  ]
+}

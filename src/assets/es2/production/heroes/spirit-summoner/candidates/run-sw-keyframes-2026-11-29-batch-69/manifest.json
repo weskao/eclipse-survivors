@@ -1,0 +1,280 @@
+{
+  "status": "QA_PENDING",
+  "hero": "spirit-summoner",
+  "heroId": "spirit-summoner",
+  "pose": "run",
+  "direction": "SW",
+  "sourceDirection": "SW",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "completeEightDirections": false,
+  "mirrorAllowed": false,
+  "frameCount": 4,
+  "sourceProvenance": {
+    "referenceCommit": "9569bd31c09921186f3413ba278f480709220551",
+    "referenceBranch": "feature/es4-adventurer-hall-skill-ecosystem",
+    "portraitPath": "src/assets/es2/production/heroes/spirit-summoner-portrait@3x.webp",
+    "portraitBlob": "a13cba0811ba3f969e29aaa0049f93b5162e0cbb",
+    "battleCandidatePath": "src/assets/es2/production/heroes/spirit-summoner/candidates/run-e-2026-11-26-batch-25/run-e-4frames@3x.webp",
+    "battleCandidateBlob": "55a0122b0719a341433be6b8265869dc271c93c6",
+    "referenceConditioningVerified": false,
+    "reviewedManifests": [
+      "run-sw-keyframes-2026-11-29-batch-64"
+    ],
+    "reviewedCandidateBlobs": [
+      "a7130624166ea443a746089bec99e7a471863cad",
+      "b4ce7a4106a4714f8e9a1304c3e124f5a2b83019"
+    ],
+    "reuseDecision": "Independent SW candidate only; flattened right-hand staff cannot be mirrored from SE without swapping equipment hand. Existing SW candidates preserved. No validated complete cycle."
+  },
+  "frames": [
+    {
+      "id": "spirit-summoner-run-sw-battle-a05",
+      "file": "spirit-summoner-run-sw-battle-a05@3x.webp",
+      "sourceFile": "spirit-summoner-run-sw-battle-a05-source.webp",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          43,
+          12,
+          1231,
+          1242
+        ],
+        "coreExtent": [
+          1188,
+          1230
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          80,
+          64,
+          698,
+          704
+        ],
+        "coreExtent": [
+          618,
+          640
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "a50e03d049cc3ffe25b34da8b6a610cc4bf9d83fd0e4ad32c1ad77fb4576bfa4",
+      "outputPngSHA256": "19a45928d956f52f56b442b2b7f2867a5de9a8268c257dc36a6096da21b58d1e",
+      "resampled": true,
+      "scale": 0.52,
+      "paddingOffset": [
+        58,
+        58
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "e4cf1547-b90a-4c26-80a8-7dcbe7d23734",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "QA_PENDING: visually compared against original portrait and existing battle candidates; direct source-image conditioning unverified. Face, crown, staff, garment and shoe geometry need review. Similar leading-leg phase; not a confirmed transition or continuous cycle. Hair and foot close to original edge; inspect clipping. ",
+      "bytes": 230428,
+      "webpSHA256": "d881164979b7e50fcfd8a2ae873639c4165249449b831befb4885a73ac323fed",
+      "sourceBytes": 685744,
+      "sourceSHA256": "dfc69b5e6dbe21ece0238af340b7ff95cc7099ff865d2bd11ea33d38c5bce310"
+    },
+    {
+      "id": "spirit-summoner-run-sw-battle-a06",
+      "file": "spirit-summoner-run-sw-battle-a06@3x.webp",
+      "sourceFile": "spirit-summoner-run-sw-battle-a06-source.webp",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          62,
+          76,
+          1213,
+          1221
+        ],
+        "coreExtent": [
+          1151,
+          1145
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          90,
+          98,
+          689,
+          693
+        ],
+        "coreExtent": [
+          599,
+          595
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "3f2e7508c0939b38f7f98176066bb0246e420926dd12890e9607e452736538ee",
+      "outputPngSHA256": "91803616438c5ea375457badad70719098cd1d86edbd90919fe07ae024a0497d",
+      "resampled": true,
+      "scale": 0.52,
+      "paddingOffset": [
+        58,
+        58
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "14f5e6c4-bb6b-408d-9b33-07fadc76fd0c",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "QA_PENDING: visually compared against original portrait and existing battle candidates; direct source-image conditioning unverified. Face, crown, staff, garment and shoe geometry need review. Similar leading-leg phase; not a confirmed transition or continuous cycle. ",
+      "bytes": 200464,
+      "webpSHA256": "76b1b43539be1f86f96d377274a24cefe9f2d871ff39fbfab6d47a1dae1109f6",
+      "sourceBytes": 588464,
+      "sourceSHA256": "9fa43bb5ef7148f768513f271ee610bf621eee42b4e04c3df8f93c31ee698404"
+    },
+    {
+      "id": "spirit-summoner-run-sw-battle-a07",
+      "file": "spirit-summoner-run-sw-battle-a07@3x.webp",
+      "sourceFile": "spirit-summoner-run-sw-battle-a07-source.webp",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          61,
+          25,
+          1199,
+          1230
+        ],
+        "coreExtent": [
+          1138,
+          1205
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          90,
+          71,
+          681,
+          698
+        ],
+        "coreExtent": [
+          591,
+          627
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "2313a3772bec01be01f42f12e68bf9cbf3675b3f75bf70d006da0e151d08ab88",
+      "outputPngSHA256": "8721bcc8a6eba93cfcbe59863d65d4b6ec2a4e3603fdbfe3f1892f23206f780b",
+      "resampled": true,
+      "scale": 0.52,
+      "paddingOffset": [
+        58,
+        58
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "50ec1ce6-e51a-4383-83d0-0bb3fa62276d",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "QA_PENDING: visually compared against original portrait and existing battle candidates; direct source-image conditioning unverified. Face, crown, staff, garment and shoe geometry need review. Similar leading-leg phase; not a confirmed transition or continuous cycle. ",
+      "bytes": 214774,
+      "webpSHA256": "2d9c2752e03e574570437202bef0fc7b8a679f00fd315187e7cbf1f65369eb41",
+      "sourceBytes": 635918,
+      "sourceSHA256": "0fb6e6205954bdf91edb168cb57bbb19432c341def41bd431bb5c94c2ebce1be"
+    },
+    {
+      "id": "spirit-summoner-run-sw-battle-a08",
+      "file": "spirit-summoner-run-sw-battle-a08@3x.webp",
+      "sourceFile": "spirit-summoner-run-sw-battle-a08-source.webp",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          40,
+          51,
+          1229,
+          1208
+        ],
+        "coreExtent": [
+          1189,
+          1157
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          79,
+          84,
+          697,
+          686
+        ],
+        "coreExtent": [
+          618,
+          602
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "95e66525d277765358e1486caface9e189f75ea450443e688c95b6474e46a3dd",
+      "outputPngSHA256": "d9cab4a611f8237fb84ef0b8dbee497fdb56fadfe8325128e733e2cb35644cc8",
+      "resampled": true,
+      "scale": 0.52,
+      "paddingOffset": [
+        58,
+        58
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "2470d0be-55df-49f3-bd5b-7078b0956c2c",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "QA_PENDING: visually compared against original portrait and existing battle candidates; direct source-image conditioning unverified. Face, crown, staff, garment and shoe geometry need review. Similar leading-leg phase; not a confirmed transition or continuous cycle. ",
+      "bytes": 213864,
+      "webpSHA256": "8152d39edf762840c0a5e364cb6ef59c55e432af03282f994d7923fe9afad754",
+      "sourceBytes": 638214,
+      "sourceSHA256": "26e7d066af58d428d26b48a66e0bd2fe8921c0e1ce953dd7b4cfa9699c4da3b2"
+    }
+  ]
+}

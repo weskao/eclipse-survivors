@@ -46,6 +46,7 @@ function legacyGroup(id: MobType): MonsterGroup {
     stats: [
       stat('HP', '生命', config.baseHp[id]),
       stat('ATK', '攻擊力', id === 'boss' ? config.bossDamage : config.baseDamage),
+      stat('CDMG', '接觸傷害', config.contactDamage[id]),
       stat('SPD', '移動速度', config.baseSpeed[id]),
       stat('RNG', '攻擊觸發距離', config.ai.near[id]),
     ],
@@ -73,6 +74,7 @@ export function monsterGroups(id: MonsterId): MonsterGroup[] {
     const def = ENEMY_DEFINITIONS[id], skill = factionSkills[id]
     return [{ id, color: def.telegraphColor, stats: [
       stat('HP', '生命', def.hp), stat('ATK', '攻擊力', def.damage),
+      stat('CDMG', '接觸傷害', BALANCE.enemies.contactDamage[id]),
       stat('SPD', '移動速度', def.speed), stat('RNG', '攻擊觸發距離', def.range),
     ], skills: [{ id, title: t(skill.title), icon: enemyDossierArt[`../../../assets/es2/production/skills/enemy-dossier/${id}@3x.webp`] ?? WORLD_ART.enemies[id].telegraph,
       description: t(skill.description), detail: t('蓄力 {seconds} 秒', { seconds: def.windup }) }] }]
@@ -88,6 +90,7 @@ export function monsterGroups(id: MonsterId): MonsterGroup[] {
       stats: [
         stat('HP', '生命', boss.health),
         stat('ATK', '技能基礎傷害範圍', damage.length ? `${Math.min(...damage)}–${Math.max(...damage)}` : '—'),
+        stat('CDMG', '接觸傷害', BALANCE.enemies.contactDamage[boss.id]),
         stat('SPD', '移動速度', BALANCE.bosses.movement[boss.id].speed),
         stat('P', '階段數', boss.phases.length),
       ],

@@ -1,0 +1,147 @@
+{
+  "status": "QA_PENDING",
+  "hero": "crimson-paladin",
+  "heroId": "crimson-paladin",
+  "pose": "run",
+  "direction": "N",
+  "sourceDirection": "N",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "completeEightDirections": false,
+  "mirrorAllowed": false,
+  "frameCount": 2,
+  "sourceProvenance": {
+    "referenceCommit": "d00da652f45356dfaa8758d1a8b53a074bdab9cd",
+    "originalBatch": 81,
+    "referenceConditioningVerified": false,
+    "note": "Canonical and existing battle art reviewed; candidate art only; see per-frame metadata."
+  },
+  "frames": [
+    {
+      "id": "crimson-paladin-run-n-battle-a13",
+      "poseHint": "left extended rear view",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          68,
+          12,
+          1172,
+          1234
+        ],
+        "coreExtent": [
+          1104,
+          1222
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          72,
+          41,
+          688,
+          723
+        ],
+        "coreExtent": [
+          616,
+          682
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "db349948c6aec37b5096e239c90a773d48116a0a7a678218ea7e119c9c62905b",
+      "outputPngSHA256": "5221aee372e0a8368b26334c5d42a5d4d8025bb8ede15cadbc8c3680b85aab43",
+      "resampled": true,
+      "scale": 0.5582137161084529,
+      "paddingOffset": [
+        34,
+        34
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "New visual variant; compare canonical identity and gait; no runtime approval.",
+      "sourceSHA256": "5bd79fa4f24b32d2a5c9526049a82bf0042b1414d54f7896b3134a4043dd96c9",
+      "sourceBytes": 411780,
+      "webpSHA256": "7c86059aef33e179ce260d0ff5e26039f5328d0d2b1e983225117bdb19b8121c",
+      "bytes": 160732,
+      "file": "crimson-paladin-run-n-battle-a13@3x.webp",
+      "sourceFile": "crimson-paladin-run-n-battle-a13-source.webp"
+    },
+    {
+      "id": "crimson-paladin-run-n-battle-a14",
+      "poseHint": "right extended rear view",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          66,
+          12,
+          1181,
+          1235
+        ],
+        "coreExtent": [
+          1115,
+          1223
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          71,
+          40,
+          693,
+          723
+        ],
+        "coreExtent": [
+          622,
+          683
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "875bcff5573dfd5baaf088015cf1452584e313068f9fa16030ce8063f033d80f",
+      "outputPngSHA256": "ed22620a70287d182104829f30c9ca352e03247b90ad61e94c518b03bca1d001",
+      "resampled": true,
+      "scale": 0.5582137161084529,
+      "paddingOffset": [
+        34,
+        34
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "New visual variant; compare canonical identity and gait; no runtime approval.",
+      "sourceSHA256": "0ff0063c310750d142e5b6b2b5378d24e7643d6adf7134b29ef976782e15de59",
+      "sourceBytes": 422082,
+      "webpSHA256": "2539bd52efb4394341a7d47e026736c6d6c4833fa4bf2e5df866ff5a9a72c6c9",
+      "bytes": 163092,
+      "file": "crimson-paladin-run-n-battle-a14@3x.webp",
+      "sourceFile": "crimson-paladin-run-n-battle-a14-source.webp"
+    }
+  ]
+}

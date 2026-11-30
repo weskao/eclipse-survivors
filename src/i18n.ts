@@ -46,6 +46,17 @@ const english = new Map<string, string>([
   ["節點詳情","Node details"],
   ["目前效果","Current effect"],
   ["主動技能","Active Ability"],
+  ["本次遠征技能","Expedition skills"],
+  ["點選圖示查看詳情","Select an icon for details"],
+  ["懸停預覽 · 點選固定","Hover to preview · Click to pin"],
+  ["已固定","Pinned"],
+  ["技能分頁","Skill pages"],
+  ["上一頁技能","Previous skill page"],
+  ["下一頁技能","Next skill page"],
+  ["第 {page} / {total} 頁","Page {page} / {total}"],
+  ["技能詳情","Skill details"],
+  ["關閉技能詳情","Close skill details"],
+  ["{name} · 等級 {level}/{max}","{name} · Level {level}/{max}"],
   ['{value} 次重擲','{value} rerolls'],
   ['{value} 個百分點','{value} percentage points'],
   ["下一階效果","Next rank effect"],
@@ -58,6 +69,7 @@ const english = new Map<string, string>([
   ["距下一級尚需 {xp} XP","{xp} XP to next level"],
   ["升級 · {cost} ✧","Upgrade · {cost} ✧"],
   ["攻擊觸發距離","Attack trigger distance"],
+  ["接觸傷害","Contact damage"],
   ["原始首領","Original boss"],
   ["技能基礎傷害範圍","Base skill damage range"],
   ["階段數","Phases"],
@@ -1157,6 +1169,11 @@ const english = new Map<string, string>([
 , ["立即預覽變更；儲存由遊戲設定整合層處理。","Preview changes immediately; the game settings system handles saving."]
 , ["回復預設","Restore Defaults"]
 , ["搖桿位置","Joystick Position"]
+, ["慣用手","Dominant Hand"]
+, ["右手操作","Right-handed"]
+, ["左手操作","Left-handed"]
+, ["操控與無障礙設定","Controls & Accessibility Settings"]
+, ["操控 · 無障礙","CONTROLS · ACCESSIBILITY"]
 , ["左側","Left"]
 , ["右側","Right"]
 , ["距離","Distance"]

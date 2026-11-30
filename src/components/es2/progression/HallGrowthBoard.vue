@@ -48,6 +48,21 @@ function clearCelebration(){
 }
 watch(()=>props.visible,visible=>{if(!visible)clearCelebration()})
 const isFine = () => typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover) and (pointer: fine)').matches
+// Pointer boundary/move events can be emitted by layout or scroll under a stationary cursor.
+// Track viewport coordinates, not just the event name, before changing a purchase preview.
+let pointerX = NaN, pointerY = NaN
+function rememberPointer(event: PointerEvent): void {
+  if (event.pointerType !== 'mouse') return
+  pointerX = event.clientX; pointerY = event.clientY
+}
+function previewAt(event: PointerEvent): void {
+  if (event.pointerType !== 'mouse' || !isFine()) return
+  if (event.clientX === pointerX && event.clientY === pointerY) return
+  rememberPointer(event)
+  const node = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-hall-node]') : null
+  hovered.value = node?.dataset.hallNode ?? ''
+}
+
 // Completion derives from committed ownership, not price or writability.
 const completion = (node: HallNode) => node.maxRank > 0 && node.rank >= node.maxRank
   ? (node.maxRank === 1 ? 'unlocked' : 'mastered') : 'none'
@@ -121,7 +136,7 @@ watch(() => props.nodes, (nodes, previous) => {
 </script>
 
 <template>
-  <div ref="root" class="hall-growth" :class="{ 'hall-growth--tree': tree }" :data-hall-visible="String(visible)" :data-hall-still="String(!!still)">
+  <div ref="root" @pointerdown.capture="rememberPointer" @pointermove="previewAt" class="hall-growth" :class="{ 'hall-growth--tree': tree }" :data-hall-visible="String(visible)" :data-hall-still="String(!!still)">
     <div class="hall-map">
       <template v-for="(row, rowIndex) in rows" :key="rowIndex">
         <div v-if="tree && rowIndex > 0" class="hall-links" aria-hidden="true">
@@ -136,7 +151,7 @@ watch(() => props.nodes, (nodes, previous) => {
           <article v-for="node in row" :key="node.id" class="hall-node" :data-hall-node="node.id"
             :data-state="hallNodeState(node)" :data-hall-completion="completion(node)"
             :data-talent-type="node.talentType" :data-selected="String(active?.id === node.id)" :data-hall-arrived="String(upgraded?.arrived.includes(node.id) ?? false)"
-            @pointerenter="isFine() && (hovered = node.id)" @pointerleave="hovered === node.id && (hovered = '')">
+            @pointerleave="hovered === node.id && (hovered = '')" @pointercancel="hovered = ''">
             <button type="button" class="hall-inspect" data-ui-sfx="hall-inspect" :data-hall-inspect="node.id"
               :aria-pressed="selectedNode?.id === node.id" @focus="hovered = node.id" @blur="hovered = ''" @click="inspect(node)">
               <span class="hall-ring" role="progressbar" :aria-label="t(node.title)" :aria-valuemin="0" :aria-valuemax="node.maxRank" :aria-valuenow="node.rank"

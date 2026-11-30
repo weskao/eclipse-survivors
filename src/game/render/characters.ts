@@ -1,6 +1,7 @@
 import { TAU } from '../constants'
 import { cosmeticAura } from '../../meta/cosmetics'
 import { BALANCE } from '../config'
+import { sampleHeroImpact } from '../health-impact'
 import { applyBossBodyPose, applyEnemyDeathPose, applyEnemyPose, applyEnemyRecoil, enemyWeight } from './enemy-motion'
 import type { Artwork } from '../art'
 import type { GameState, Hero, Mob } from '../types'
@@ -273,6 +274,7 @@ export function drawCharacter(
   }
   ctx.restore()
   const anim = hero ? sampleHeroAnimation(s, hero, reducedMotion) : null
+  const hurt = hero && s.mode === 'play' ? sampleHeroImpact(hero, s.worldClock) : undefined
   if (hero) {
     const aura = cosmeticAura(s.cosmetic)
     softGlow(ctx, x, y, 72, aura[0]!, reducedMotion ? 0.4 : 0.8)
@@ -298,7 +300,12 @@ export function drawCharacter(
       applyEnemyDeathPose(ctx, mob.type, mob.deathVisual, mob.deathVisualTotal ?? .28, mob.kx, mob.ky)
     }
   }
-  if (hero && hero.inv > 0 && !reducedMotion) ctx.globalAlpha = 0.75
+  if (hero && hero.inv > 0 && !reducedMotion) ctx.globalAlpha = hurt ? 1 : .85
+  // Same body response for every art path; never change gameplay coordinates.
+  if (hurt && !reducedMotion && !reduceFlashing) {
+    ctx.translate(hurt.bodyOffsetX, hurt.bodyOffsetY)
+    if (hurt.progress < .5 && typeof ctx.filter === 'string') ctx.filter = 'sepia(.55) saturate(2.2) hue-rotate(320deg) brightness(1.2)'
+  }
   // Hit tint takes priority over warlock tint, which takes priority over elite.
   // Reuse a 2x bitmap instead of a Canvas CSS filter on every visible enemy.
   const tint = mob?.hit && mob.hit > 0 && !reducedMotion && !reduceFlashing ? 'brightness(1.3) sepia(.25)'
@@ -405,4 +412,19 @@ export function drawCharacter(
       drawEnemyHealthBar(ctx, motion, x, y - sy - 8, sx, mob.elite, reduceFlashing)
     }
   }
+}
+
+/** Local contrast brackets preserve the silhouette, even without animation or filters. */
+export function drawHeroDamageCue(ctx: Ctx2D,x:number,y:number,hurt:NonNullable<ReturnType<typeof sampleHeroImpact>>,quiet:boolean):void {
+  const w=38,top=y-86,bottom=y-14,arm=11
+  ctx.save()
+  ctx.globalAlpha=quiet ? .85 : Math.max(.25,1-hurt.progress)
+  ctx.beginPath()
+  ctx.moveTo(x-w,top+arm);ctx.lineTo(x-w,top);ctx.lineTo(x-w+arm,top)
+  ctx.moveTo(x+w-arm,top);ctx.lineTo(x+w,top);ctx.lineTo(x+w,top+arm)
+  ctx.moveTo(x-w,bottom-arm);ctx.lineTo(x-w,bottom);ctx.lineTo(x-w+arm,bottom)
+  ctx.moveTo(x+w-arm,bottom);ctx.lineTo(x+w,bottom);ctx.lineTo(x+w,bottom-arm)
+  ctx.strokeStyle='#251219';ctx.lineWidth=6;ctx.stroke()
+  ctx.strokeStyle=hurt.severity==='normal'?'#ff777d':'#ffd29c';ctx.lineWidth=3;ctx.stroke()
+  ctx.restore()
 }

@@ -234,4 +234,37 @@ describe('ES2 candidate review inventory', () => {
     expect([...document.querySelectorAll<HTMLCanvasElement>('#grid canvas')].every(c => c.width === 147 && c.height === 147)).toBe(true)
     expect(requestFrame).not.toHaveBeenCalled()
   })
+
+  it.each([
+    ['shadowblade-SW', 'shadowblade · RUN · SW', 10],
+    ['spirit-summoner-SW', 'spirit-summoner · RUN · SW', 16],
+    ['crimson-paladin-SW', 'crimson-paladin · RUN · SW', 10],
+    ['crimson-paladin-N', 'crimson-paladin · RUN · N', 12],
+  ] as const)('opens %s independent candidates without mixing in runtime atlases', async (group, label, minimum) => {
+    vi.resetModules()
+    const previousUrl = window.location.href
+    window.history.replaceState(null, '', '?runReview=' + group)
+    document.body.innerHTML = '<p id="candidate-summary"></p><button id="pause"></button><button id="step-prev"></button><button id="step-next"></button><button id="background-toggle"></button><button id="scale-toggle"></button><output id="frame-status"></output><main id="grid"></main>'
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    const requestFrame = vi.fn(() => 1)
+    vi.stubGlobal('requestAnimationFrame', requestFrame)
+    try {
+      await import('./hero-candidate-preview')
+      const panels = [...document.querySelectorAll<HTMLElement>('#grid article')]
+      expect(panels.length).toBeGreaterThanOrEqual(minimum)
+      expect(panels.every(p => p.dataset.reviewKind === 'pending-keyframe')).toBe(true)
+      expect(panels.every(p => p.querySelector('h2')?.textContent?.startsWith(label))).toBe(true)
+      expect(panels.every(p => p.querySelector('canvas')?.dataset.mirrored === 'false')).toBe(true)
+      expect(document.querySelector('#candidate-summary')?.textContent).toContain('QA_PENDING')
+      expect(document.querySelector('#grid')?.getAttribute('aria-label')).toBe(`${panels.length} candidate review panels`)
+      expect(requestFrame).not.toHaveBeenCalled()
+      if (group === 'crimson-paladin-SW') {
+        for (const id of ['a08', 'a09', 'a10'])
+          expect(panels.some(p => p.dataset.keyframe?.endsWith(id))).toBe(true)
+      }
+    } finally {
+      window.history.replaceState(null, '', previousUrl)
+    }
+  })
+
 })

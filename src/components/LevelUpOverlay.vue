@@ -28,7 +28,7 @@ const rarityLabel = { common: '普通', rare: '稀有', legendary: '傳說' } as
           <span class="portrait skill-sigil" aria-hidden="true">
             <picture v-if="resolveSkillChoiceArt(u.id, u.iconSrc, effect === 'still').imageSrc">
               <source media="(prefers-reduced-motion: reduce)" :srcset="resolveSkillChoiceArt(u.id, u.iconSrc, true).imageSrc" />
-              <img class="skill-art" draggable="false" decoding="async" :src="resolveSkillChoiceArt(u.id, u.iconSrc, effect === 'still').imageSrc" @error="fallbackSkillImage($event, u.id, resolveSkillChoiceArt(u.id, u.iconSrc, true).imageSrc)" alt="" />
+              <img class="skill-art" draggable="false" decoding="async" :src="resolveSkillChoiceArt(u.id, u.iconSrc, effect === 'still').imageSrc" @error="fallbackSkillImage($event, resolveSkillChoiceArt(u.id, u.iconSrc, true).imageSrc)" alt="" />
             </picture>
             <span v-else class="skill-fallback-glyph">{{ u.icon }}</span>
           </span>
