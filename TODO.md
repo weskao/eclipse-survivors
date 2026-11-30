@@ -548,6 +548,8 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 
 ### Stage 07 — Mythic Awakening II
 - [ ] S07-SCOPE: B03/B04, D4–D5 and compatible A01–12; no unimplemented oath; domain ownership, TDD and evidence per roadmap.
+  - [ ] Isolated D3–D5 stat resolver with only A01–03 effective stat oaths, immutable capped combined modifiers and ordinary tier parity; 11 isolated checks passed, real spawn Vitest/CI pending. No UI/settlement or mythic activation.
+  - [ ] B03/B04 mechanics, remaining A04–12, unlock compatibility and actual reward acceptance pending; no public selection until complete.
 - [ ] S07-GATE: Independently release-ready (all applicable verification).
 - [ ] S07-MERGED: Authorized integration and reverify.
 - [ ] S07-PUBLISHED: Authorized deployment/tag/Release.

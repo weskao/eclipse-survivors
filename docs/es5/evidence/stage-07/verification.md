@@ -1,0 +1,3 @@
+# Stage 07 evidence
+
+Base c54928f0133c328ae66fbbe3a2d174ac397f5130 Stage 04 candidate, not accepted. Ruling: implement only three stat oaths as isolated candidates; D3–D5 numbers and cap per design spec, config owner difficulties (same modifier lifecycle). Explicit API validates unlocked tier and rejects Quick/unknown/duplicate/no-op oaths; ordinary D0–D2 selector unchanged. Combined modifiers use additive mode + tier + effective oath, clamp and freeze; eligible reward candidate not connected to wallet. RED missing function, GREEN 11/11 isolated actual function; real spawn Vitest authored, CI pending. Not implemented B03/B04, remaining oath mechanics, unlocks, public UI, settlement or art. No release activation.

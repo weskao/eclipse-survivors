@@ -28,10 +28,36 @@ export function resolveRunConfig(mode: RunModeId, requested: DifficultyId, enabl
   return Object.freeze({ mode, difficulty, modifiers: Object.freeze(modifiers), unscaledModifiers, eligibleRewardBonus: tier.eligibleRewardBonus })
 }
 
-export type RunDifficultyConfig = ReturnType<typeof resolveRunConfig>
+export type RunDifficultyConfig = ReturnType<typeof resolveRunConfig> | ReturnType<typeof resolveMasteryRunConfig>
 export type RunModifiers = Readonly<{ enemyHp: number; enemyDamage: number; spawnFrequency: number; enemySpeed?: number }>
 
 /** No allocations in consumers; use the original static mode config when absent. */
 export function runModifiers(state: Pick<GameState, 'runMode' | 'difficulty'>): RunModifiers {
   return state.difficulty?.modifiers ?? getMode(state.runMode).modifiers
+}
+
+export type MasteryDifficultyId = keyof typeof BALANCE.difficulties.masteryCandidates
+type StatOathId = keyof typeof BALANCE.difficulties.statOathCandidates
+
+/** Isolated mastery candidate only; no UI unlock, mythic activation or wallet settlement. */
+export function resolveMasteryRunConfig(mode: RunModeId, difficulty: MasteryDifficultyId, unlocked: readonly MasteryDifficultyId[], requested: readonly string[]) {
+  const config=BALANCE.difficulties
+  if (!Object.hasOwn(MODES,mode) || mode==='quick' || !Object.hasOwn(config.masteryCandidates,difficulty) || !unlocked.includes(difficulty)) throw new RangeError('Mastery difficulty unavailable')
+  if (new Set(requested).size!==requested.length) throw new RangeError('Duplicate oath')
+  const tier=config.masteryCandidates[difficulty],caps=config.caps,base=getMode(mode).modifiers
+  const raw={enemyHp:tier.enemyHp,enemyDamage:tier.enemyDamage,enemySpeed:tier.enemySpeed,spawnFrequency:tier.spawnFrequency}
+  const modifiers={enemyHp:Math.min(caps.enemyHp,base.enemyHp+raw.enemyHp-1),enemyDamage:Math.min(caps.enemyDamage,base.enemyDamage+raw.enemyDamage-1),enemySpeed:Math.min(caps.enemySpeed,raw.enemySpeed),spawnFrequency:Math.min(caps.spawnFrequency,base.spawnFrequency+raw.spawnFrequency-1)}
+  let points=0
+  for(const id of requested) {
+    if (!Object.hasOwn(config.statOathCandidates,id)) throw new RangeError('Unimplemented oath')
+    const oath=config.statOathCandidates[id as StatOathId]
+    const stat=oath.stat as 'enemyDamage'|'enemyHp'|'enemySpeed'
+    const effective=Math.min(caps[stat],modifiers[stat]+oath.delta)-modifiers[stat]
+    if (effective<=1e-9) throw new RangeError('Oath has no effective modifier')
+    modifiers[stat]+=effective
+    raw[stat]=Math.min(caps[stat],raw[stat]+oath.delta)
+    points+=oath.points
+  }
+  if(points>config.oathPointCap)throw new RangeError('Oath budget exceeded')
+  return Object.freeze({mode,difficulty,modifiers:Object.freeze(modifiers),unscaledModifiers:Object.freeze(raw),oaths:Object.freeze([...requested]),eligibleRewardBonus:Math.min(config.masteryRewardCap,tier.eligibleRewardBonus+points*config.oathRewardPerPoint)})
 }

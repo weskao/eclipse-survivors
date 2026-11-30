@@ -45,6 +45,13 @@ describe('single-source numerical game balance', () => {
       expect(tier.eligibleRewardBonus).toBeLessThanOrEqual(1)
     }
   })
+  it('bounds isolated mastery candidates and stat oath budget', () => {
+    const config=BALANCE.difficulties
+    expect(Object.keys(config.masteryCandidates)).toEqual(['d3','d4','d5'])
+    expect(Object.values(config.statOathCandidates).every(o=>o.points>0 && o.delta>0 && Object.hasOwn(config.caps,o.stat))).toBe(true)
+    expect(config.masteryRewardCap).toBeLessThanOrEqual(1)
+  })
+
   it('keeps all six hero starting stats in one typed configuration', () => {
     for (const id of ['knight', 'ranger', 'wizard'] as const) {
       const expected = BALANCE.heroes.classic[id]

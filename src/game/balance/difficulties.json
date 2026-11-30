@@ -27,5 +27,48 @@
     "enemyDamage": 2,
     "enemySpeed": 1.2,
     "spawnFrequency": 1.75
-  }
+  },
+  "masteryCandidates": {
+    "d3": {
+      "enemyHp": 1.3,
+      "enemyDamage": 1.2,
+      "enemySpeed": 1.05,
+      "spawnFrequency": 1.16,
+      "eligibleRewardBonus": 0.15
+    },
+    "d4": {
+      "enemyHp": 1.5,
+      "enemyDamage": 1.35,
+      "enemySpeed": 1.08,
+      "spawnFrequency": 1.24,
+      "eligibleRewardBonus": 0.25
+    },
+    "d5": {
+      "enemyHp": 1.75,
+      "enemyDamage": 1.5,
+      "enemySpeed": 1.1,
+      "spawnFrequency": 1.32,
+      "eligibleRewardBonus": 0.4
+    }
+  },
+  "statOathCandidates": {
+    "furious-legion": {
+      "stat": "enemyDamage",
+      "delta": 0.15,
+      "points": 1
+    },
+    "night-hunt": {
+      "stat": "enemySpeed",
+      "delta": 0.1,
+      "points": 1
+    },
+    "iron-legion": {
+      "stat": "enemyHp",
+      "delta": 0.15,
+      "points": 1
+    }
+  },
+  "oathRewardPerPoint": 0.03,
+  "oathPointCap": 12,
+  "masteryRewardCap": 0.76
 }
