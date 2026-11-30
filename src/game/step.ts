@@ -12,7 +12,7 @@ import { hasWonRun } from '../meta/modes'
 import { tickWorld } from './events'
 import { resolveObstacleCollision } from './world'
 import { tickEnemies, tickEnemyProjectiles } from './enemies/ai'
-import { minmax } from './math'
+import { advanceRunClock, minmax } from './math'
 import { moveHero } from './movement'
 import { addXp } from './progression'
 import { sceneIndexAt, setScene } from './scene'
@@ -21,7 +21,7 @@ import { tickSpawning } from './spawn'
 import type { GameHooks, GameState, Hero, MoveInput } from './types'
 
 function tickTimers(s: GameState, hero: Hero, dt: number): void {
-  s.time += dt
+  s.time = advanceRunClock(s.time, dt)
   expireKillStreak(s)
   s.worldClock += dt
   hero.attack -= dt

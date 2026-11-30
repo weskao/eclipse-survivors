@@ -1,4 +1,5 @@
 import { getObjectiveMode, type ObjectiveModeId } from '../modes/definitions'
+import { advanceRunClock } from '../../math'
 
 export type ObjectiveStatus = 'active' | 'victory' | 'defeat' | 'withdrawn'
 export type ObjectiveDefeatReason = 'fallen' | 'abandoned' | 'timeout' | 'relic-lost'
@@ -97,7 +98,7 @@ export function advanceObjective(state: ObjectiveState, event: ObjectiveEvent): 
       return { ...state, status: 'withdrawn', defeatReason: 'abandoned' }
     case 'tick': {
       if (!Number.isFinite(event.seconds) || event.seconds <= 0) return state
-      const nextSeconds = state.seconds + event.seconds
+      const nextSeconds = advanceRunClock(state.seconds, event.seconds)
       if (!Number.isFinite(nextSeconds) || nextSeconds > Number.MAX_SAFE_INTEGER) return state
       return finish({ ...state, seconds: nextSeconds })
     }

@@ -27,3 +27,10 @@ export function seeded(seed: number): () => number {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
 }
+
+/** Correct floating-point accumulation at whole-second gates without rounding ordinary steps. */
+export function advanceRunClock(seconds: number, dt: number): number {
+  const next = seconds + dt
+  const whole = Math.round(next)
+  return whole > seconds && Math.abs(next - whole) <= 1e-8 ? whole : next
+}
