@@ -73,6 +73,8 @@ export interface Mob {
   /** One-bit controller cue; renderer animates without changing combat hitboxes. */
   bossMoving?: boolean
   summonedByBoss?: boolean
+  /** Required Chaos Arena cohort; cannot despawn by distance before an actual kill. */
+  objectiveWave?: boolean
 }
 
 export type EnemyAttack = 'pounce' | 'dive' | 'jab' | 'slam' | 'bolt' | 'summon'

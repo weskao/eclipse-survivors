@@ -5,7 +5,7 @@ import { describeWave, type OrdinaryEncounter } from './content/director'
 import { MAX_MOBS, TAU } from './constants'
 import { getMode } from '../meta/modes'
 import { rand, random } from './math'
-import type { GameHooks, GameState, MobType } from './types'
+import type { GameHooks, GameState, Mob, MobType, Point } from './types'
 import { pointIsClear } from './world'
 import type { FactionBridge } from './content/enemies/integration'
 import { ENEMY_DEFINITIONS, type FactionKind } from './content/enemies/definitions'
@@ -19,7 +19,7 @@ const FACTION_COMPOSITIONS: Partial<Record<OrdinaryEncounter, readonly FactionKi
 }
 const BASE_HP: Record<MobType, number> = BALANCE.enemies.baseHp
 
-interface OrdinarySpawn { type: MobType; elite: boolean; angle?: number; rewardXpMultiplier?: number }
+interface OrdinarySpawn { type: MobType; elite: boolean; angle?: number; rewardXpMultiplier?: number; point?: Point; objectiveWave?: boolean; telegraphSeconds?: number }
 
 /** Bounded placement search shared by ordinary and faction waves, including the opening. */
 function clearSpawnPoint(s: GameState, angle: number, radiusX: number, radiusY = radiusX) {
@@ -32,7 +32,7 @@ function clearSpawnPoint(s: GameState, angle: number, radiusX: number, radiusY =
   return null
 }
 
-export function spawnMob(s: GameState, type?: 'boss', otherLiving = 0, planned?: OrdinarySpawn, safePlacement: boolean | 'opening' = false): void {
+export function spawnMob(s: GameState, type?: 'boss', otherLiving = 0, planned?: OrdinarySpawn, safePlacement: boolean | 'opening' = false): Mob | undefined {
   const hero = s.hero
   // Boss spawns even when the normal crowd budget is exhausted.
   if (!hero || s.mobs.length + otherLiving >= MAX_MOBS + (type === 'boss' ? 1 : 0)) return
@@ -45,14 +45,17 @@ export function spawnMob(s: GameState, type?: 'boss', otherLiving = 0, planned?:
   const modifiers = getMode(s.runMode).modifiers
   const hp = Math.round((BASE_HP[t] + lvl * (t === 'boss' ? BALANCE.enemies.bossHpPerLevel : BALANCE.enemies.hpPerLevel)) * (elite ? BALANCE.enemies.eliteHpMultiplier : 1) * modifiers.enemyHp)
   let x = hero.x + Math.cos(a) * r, y = hero.y + Math.sin(a) * r
-  if (planned || safePlacement) {
+  if (planned?.point) {
+    if (!pointIsClear(s.currentScene, planned.point, 32)) return
+    x = planned.point.x; y = planned.point.y
+  } else if (planned || safePlacement) {
     // Keep the existing nearby opening ring; later pulses remain offscreen.
     const distance = safePlacement === 'opening' ? r : Math.max(r, Math.min(1600, Math.hypot(s.W / 2 + 32, s.H / 2 + 32)))
     const point = clearSpawnPoint(s, a, distance)
     if (!point) return
     x = point.x; y = point.y
   }
-  s.mobs.push({
+  const mob: Mob = {
     x,
     y,
     type: t,
@@ -62,6 +65,8 @@ export function spawnMob(s: GameState, type?: 'boss', otherLiving = 0, planned?:
     speed: BALANCE.enemies.baseSpeed[t] + lvl * BALANCE.enemies.speedPerLevel[t],
     dmg: Math.round((t === 'boss' ? BALANCE.enemies.bossDamage : (BALANCE.enemies.baseDamage + lvl * BALANCE.enemies.damagePerLevel) * (elite ? BALANCE.enemies.eliteDamageMultiplier : 1)) * modifiers.enemyDamage),
     elite,
+    ...(planned?.objectiveWave ? { objectiveWave: true } : {}),
+    ...(planned?.telegraphSeconds ? { ai: { state: 'recover' as const, timer: planned.telegraphSeconds, attack: 'pounce' as const, aimX: x, aimY: y, dirX: 0, dirY: 0, cycle: 0 } } : {}),
     ...(planned?.rewardXpMultiplier ? { rewardXpMultiplier: planned.rewardXpMultiplier } : {}),
     phase: rand(0, 8),
     hit: 0,
@@ -69,8 +74,10 @@ export function spawnMob(s: GameState, type?: 'boss', otherLiving = 0, planned?:
     stagger: 0,
     kx: 0,
     ky: 0,
-  })
+  }
+  s.mobs.push(mob)
   if (boss) startBossTiming(s, 'legacy')
+  return mob
 }
 
 export const sceneBonus = (currentScene: number): number => BALANCE.enemies.sceneSpawnBonuses[currentScene] ?? 0
@@ -125,6 +132,8 @@ function factionPulse(s: GameState, factions: FactionBridge, encounter: Ordinary
 
 /** Counts down `spawnT`, spawns the wave (plus a 32%+ extra after 38s) and the boss after 92s. */
 export function tickSpawning(s: GameState, dt: number, hooks: GameHooks, spawnBoss?: (state: GameState, hooks: GameHooks) => void, otherLiving = 0, factions?: FactionBridge): void {
+  // Chaos has an explicit objective-owned cohort scheduler.
+  if (s.runMode === 'chaos-arena') return
   s.spawnT -= dt
   if (s.spawnT <= 0) {
     const wave = describeWave(s.runMode, s.directorSeed, s.time)

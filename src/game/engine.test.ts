@@ -964,3 +964,18 @@ describe('objective gameplay clock integration', () => {
     expect(engine.ui.objectiveProgress?.seconds).toBeCloseTo(s.time)
   })
 })
+
+it('Chaos Arena materializes only one actual required cohort at its first gate', () => {
+  engine.selectRunMode('chaos-arena')
+  engine.start()
+  const s = engine.state
+  s.time = 15
+  engine.advance(.016)
+  const first = s.mobs.filter(m => m.objectiveWave)
+  expect(first.length).toBeGreaterThan(0)
+  expect(first.every(m => m.hp > 0 && m.ai?.state === 'recover')).toBe(true)
+  expect(engine.ui.objectiveProgress?.waves).toBe(0)
+  engine.advance(.016)
+  expect(s.mobs.filter(m => m.objectiveWave)).toEqual(first)
+  expect(s.mobs.some(m => m.type === 'boss')).toBe(false)
+})

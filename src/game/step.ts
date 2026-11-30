@@ -98,7 +98,7 @@ function moveShots(s: GameState, hero: Hero, dt: number, hooks: GameHooks, facti
   // The required boss must never disappear just because the player moved far away.
   s.mobs = s.mobs.filter((e) => {
     if (e.hp <= 0) return false
-    if (e.type === 'boss') return true
+    if (e.type === 'boss' || e.objectiveWave) return true
     const dx = e.x - hero.x, dy = e.y - hero.y
     return dx * dx + dy * dy < 1700 * 1700
   })

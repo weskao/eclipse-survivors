@@ -53,6 +53,8 @@ import { markHeroSpecialAnimation } from './render/animation'
 import { loadWorldRuntimeImages } from './render/es2/production-world'
 import { setScene } from './scene'
 import { spawnOpeningWave, spawnMob } from './spawn'
+import { createWaveDirector, type WaveDirector } from './content/director'
+import { pointIsClear } from './world'
 import { actorPose, createState, currentSceneInfo, resetRun, type Pose } from './state'
 import { step } from './step'
 import { emptyHud, equippedSkillHud, type GameCommands, type UiState } from './store'
@@ -345,6 +347,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let art: Artwork | null = null
   let heroSpecialization: HeroSpecializationAdapter | ClassicHeroActive | null = null
   let objectiveRuntime: ObjectiveRuntime | null = null
+  let chaosDirector: WaveDirector | null = null
+  let nextChaosAttempt = 0
   const arrivalWarning = () => getBossArrivalWarning(s, objectiveRuntime?.snapshot() ?? null,
     bosses ? bossIds[bossSequence % bossIds.length]! : null)
   let worldEvents: LiveWorldEvents | null = null
@@ -635,6 +639,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         if (s.mode === 'play' || s.mode === 'level') end(evaluation.status === 'victory')
       })
       : null
+    chaosDirector = ui.runMode === 'chaos-arena' ? createWaveDirector({ mode: 'chaos-arena', seed: s.directorSeed }) : null
+    nextChaosAttempt = 0
     if (objectiveRuntime) bossSequence = 0
     heroSpecialization = isSpecializationId(s.heroId)
       ? createHeroRosterAdapter(s, s.heroId, heroHooks, random)
@@ -809,9 +815,9 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     step(s, dt, moveVector(keys, stick), hooks, contentRegistry, bossAdapter, factions ?? undefined)
     // Count the simulated frame even if it opened an upgrade/treasure choice.
     // Use the authoritative combat clock, never the paused ambient clock.
-    if (objectiveRuntime && (s.mode === 'play' || s.mode === 'level')) {
+    if (objectiveRuntime && (ui.mode === 'play' || ui.mode === 'level')) {
       objectiveRuntime.tick(s.time - objectiveRuntime.snapshot().seconds, true)
-      if (s.mode === 'level') ui.objectiveProgress = objectiveRuntime.snapshot()
+      if (ui.mode === 'level') ui.objectiveProgress = objectiveRuntime.snapshot()
     }
     if (ui.bossPhaseReveal && (s.time >= ui.bossPhaseReveal.expiresAt || !s.mobs.some(m => m.hp > 0 && m.bossArtId === ui.bossPhaseReveal?.boss))) ui.bossPhaseReveal = null
     if (s.mode !== 'play') return
@@ -826,13 +832,34 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       // The first scheduled boss is a real controller-owned actor. A registered
       // mob death, never a timer or a metadata-only ID, advances the objective.
       // Endless events only advance on a real, committed world interaction.
-      const eventIndex = objectiveRuntime.plan().eventIndex
+      const plan = objectiveRuntime.plan()
+      const eventIndex = plan.eventIndex
       if (eventIndex !== null && worldEvents) {
         const marker = worldEvents.director.active[0]
         if (marker) objectiveRuntime.registerEvent(eventIndex, marker)
       }
-      const stage = objectiveRuntime.plan().bossStage
+      const stage = plan.bossStage
       const hero = s.hero
+      if (chaosDirector && hero && plan.waveIndex !== null && s.time >= nextChaosAttempt) {
+        nextChaosAttempt = s.time + .25
+        const other = factions?.runtime.enemies.length ?? 0
+        const decision = chaosDirector.advance({ timeSeconds: s.time, activeMobs: s.mobs.length + other,
+          hero, viewport: { width: Math.max(1, s.W), height: Math.max(1, s.H) }, completedWaves: objectiveRuntime.snapshot().waves,
+          completedBosses: objectiveRuntime.snapshot().bosses,
+          canSpawnAt: (x, y, radius) => pointIsClear(s.currentScene, { x, y }, Math.max(32, radius)) })
+        if (decision.waveIndex === plan.waveIndex) {
+          const cohort = []
+          for (const request of decision.spawns) {
+            if (request.waveIndex !== plan.waveIndex || request.type === 'boss') continue
+            const actor = spawnMob(s, undefined, other, { type: request.type, elite: request.elite,
+              point: request, objectiveWave: true, telegraphSeconds: request.telegraphSeconds })
+            if (actor) cohort.push(actor)
+          }
+          if (objectiveRuntime.spawnWave(plan.waveIndex, cohort)) {
+            hooks.message('⚠ 混沌競技場 · 第 ' + plan.waveIndex + ' 波')
+          } else chaosDirector.retryWave(plan.waveIndex)
+        }
+      }
       if (stage !== null && hero && bosses) {
         const id = bossIds[(stage - 1) % bossIds.length]!
         const spawned = bosses.spawn(s, id, { x: hero.x + 245, y: hero.y }, hooks)
@@ -1467,6 +1494,9 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       ui.worldEventChoice = null
       ui.worldEventMarkers = []
       worldEvents?.reset()
+      chaosDirector = null
+      objectiveRuntime = null
+      ui.objectiveProgress = null
       heroSpecialization = null
       ui.heroSpecial = null
       syncMenuSelection()
