@@ -979,3 +979,21 @@ it('Chaos Arena materializes only one actual required cohort at its first gate',
   expect(s.mobs.filter(m => m.objectiveWave)).toEqual(first)
   expect(s.mobs.some(m => m.type === 'boss')).toBe(false)
 })
+
+it('Relic Hunt registers an actual collectible only after its readiness gate and credits collision once', () => {
+  engine.selectRunMode('relic-hunt')
+  engine.start()
+  const s = engine.state
+  s.time = 25
+  engine.advance(.016)
+  const pickup = s.events.find(e => e.objectiveRelic === 1)
+  expect(pickup).toBeDefined()
+  expect(engine.ui.objectiveProgress?.relics).toBe(0)
+  s.hero!.x = pickup!.x; s.hero!.y = pickup!.y
+  engine.advance(.016)
+  expect(engine.ui.objectiveProgress?.relics).toBe(1)
+  expect(s.events).not.toContain(pickup)
+  engine.advance(.016)
+  expect(engine.ui.objectiveProgress?.relics).toBe(1)
+  expect(s.mobs.some(m => m.type === 'boss')).toBe(false)
+})

@@ -38,7 +38,7 @@ export function drawMiniMap(p: Ctx2D, s: GameState, art: Artwork): void {
     const y = 55 + (e.y - hero.y) * scale
     if (x < 5 || x > 147 || y < 5 || y > 105) continue
     p.fillStyle = e.kind === 'invasion' ? '#ff8b8b' : e.kind === 'magnet' ? '#8ddfff' : '#ffe4a8'
-    p.fillText(icons[e.kind], x, y + 4)
+    p.fillText(e.objectiveRelic !== undefined ? '◆' : icons[e.kind], x, y + 4)
   }
   for (const e of s.mobs) {
     const x = 76 + (e.x - hero.x) * scale

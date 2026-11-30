@@ -135,7 +135,7 @@ export interface MotionEcho { x: number; y: number; kind: JobId; frame: number; 
 
 export type WorldEventKind = 'chest' | 'shrine' | 'invasion' | 'blessing' | 'bargain' | 'challenge' | 'magnet'
 export type TreasureTier = 'common' | 'rare' | 'epic' | 'legendary' | 'cursed'
-export interface WorldEvent extends Point { id: number; kind: WorldEventKind; expiresAt: number; tier?: TreasureTier; spawnedAt?: number }
+export interface WorldEvent extends Point { id: number; kind: WorldEventKind; expiresAt: number; tier?: TreasureTier; spawnedAt?: number; objectiveRelic?: number }
 
 /** Everything the original kept in IIFE-level `let`s that gameplay and rendering read. */
 export interface GameState {
@@ -227,6 +227,7 @@ export interface GameHooks {
   content?(state: GameState, event: ContentEvent): void
   /** Optional integration bridge: only an accepted chest consumes its serial for relic rewards. */
   openTreasure?(state: GameState, chestId: number, tier?: TreasureTier): boolean
+  collectObjectiveRelic?(pickup: WorldEvent): boolean
   /** Optional per-run combat intercepts, resolved exactly once in legacy hit/damage paths. */
   modifyOutgoingDamage?(amount: number, target?: Pick<Mob, 'hp' | 'max'> & { type?: MobType }, source?: import('./content/meta/hall-runtime').HallDamageSource): number
   /** One-shot metadata from the authoritative outgoing-damage roll. */

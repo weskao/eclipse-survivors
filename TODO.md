@@ -455,7 +455,8 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 - [ ] S01-09: Progression and economy — Measure XP/first upgrade/curve, cost and embers/min including losses; no unapproved cost/reward/schema/currency changes.
   - [x] Fix objective gameplay clock dropping simulated frames that open level/treasure choices; isolated actual engine advance RED 0/0/.125 → GREEN .125/.125/.25. Real engine regression pending.
   - [x] Implement Chaos Arena actual director cohorts and exclusive spawn ownership; isolated source contract RED 3 failed → GREEN 3 passed. Actual engine and browser regression pending.
-  - [ ] Validate all eight Chaos cohorts, final boss, Relic Hunt pickup/integrity evidence and real complete re-screen. No fabricated progress.
+  - [x] Implement real Relic Hunt terrain-placed collision pickup and scene discard/retry; actual pickup loop isolated RED 2 failed / 1 passed → GREEN 3/3. Real runtime and engine tests pending.
+  - [ ] Validate all eight Chaos cohorts, four real Relic Hunt pickups and final bosses; connect actual relic integrity damage and re-screen. No fabricated progress.
   - [x] Correct fixed-step floating-point clock drift at whole-second settlement gates; six isolated duration cases and four boundary checks passed. Integrated objective/mode regression and updated screening evidence pending.
 - [ ] S01-10: Balance configuration & reports — Identify owner per tunable field; existing JSON only as needed; register/typed validation for touched domains, guard tests, same-seed paired report; approved tuning only.
   - [x] Compare downloaded original and repaired 8,100-row artifacts by exact scenario identity and matching policy/config context; 8,024 numeric pairs, 76 recovered errors, no numeric retuning; report linked below. Further anomaly screening and owner review remain open.

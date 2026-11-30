@@ -58,7 +58,7 @@ import { pointIsClear } from './world'
 import { actorPose, createState, currentSceneInfo, resetRun, type Pose } from './state'
 import { step } from './step'
 import { emptyHud, equippedSkillHud, type GameCommands, type UiState } from './store'
-import type { AbilityId, ContentEvent, ContentId, EvolutionId, GameHooks, GameMode, GameState, HeroId, JobId, MoveInput, Point, UpgradeId } from './types'
+import type { AbilityId, ContentEvent, ContentId, EvolutionId, GameHooks, GameMode, GameState, HeroId, JobId, MoveInput, Point, UpgradeId, WorldEvent } from './types'
 
 const TREASURE_AUDIO_TIERS = ['common', 'rare', 'epic', 'legendary', 'cursed'] as const
 
@@ -349,6 +349,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let objectiveRuntime: ObjectiveRuntime | null = null
   let chaosDirector: WaveDirector | null = null
   let nextChaosAttempt = 0
+  let pendingObjectiveRelic: WorldEvent | null = null
+  let nextRelicAttempt = 0
   const arrivalWarning = () => getBossArrivalWarning(s, objectiveRuntime?.snapshot() ?? null,
     bosses ? bossIds[bossSequence % bossIds.length]! : null)
   let worldEvents: LiveWorldEvents | null = null
@@ -421,6 +423,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       ? (state, event) => {
         contentRegistry.emit(state, event, hooks)
         if (state === s) worldEvents?.onContentEvent(event)
+        if (state === s && event.type === 'scene-change' && pendingObjectiveRelic) {
+          objectiveRuntime?.discardRelic(pendingObjectiveRelic)
+          pendingObjectiveRelic = null
+        }
         if (state === s && event.type === 'kill' && event.mob.type === 'boss' && factions) {
           factions.runtime.projectiles.length = 0
           factions.runtime.zones.length = 0
@@ -433,6 +439,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         }
       }
       : undefined,
+    collectObjectiveRelic: pickup => {
+      if (pickup !== pendingObjectiveRelic || !objectiveRuntime?.collectRelic(pickup)) return false
+      pendingObjectiveRelic = null
+      ui.objectiveProgress = objectiveRuntime.snapshot()
+      return true
+    },
     openTreasure: relicsEnabled ? (state, chestId, tier) => {
       const offer = openTreasure(state, chestId, random, undefined, tier)
       if (!offer) return false
@@ -641,6 +653,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       : null
     chaosDirector = ui.runMode === 'chaos-arena' ? createWaveDirector({ mode: 'chaos-arena', seed: s.directorSeed }) : null
     nextChaosAttempt = 0
+    pendingObjectiveRelic = null
+    nextRelicAttempt = 0
     if (objectiveRuntime) bossSequence = 0
     heroSpecialization = isSpecializationId(s.heroId)
       ? createHeroRosterAdapter(s, s.heroId, heroHooks, random)
@@ -840,6 +854,14 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       }
       const stage = plan.bossStage
       const hero = s.hero
+      if (plan.relicIndex !== null && !pendingObjectiveRelic && s.time >= nextRelicAttempt) {
+        nextRelicAttempt = s.time + .25
+        if (trySpawnEvent(s, 'shrine', random, plan.relicIndex)) {
+          const pickup = s.events.at(-1)!
+          if (objectiveRuntime.registerRelic(plan.relicIndex, pickup)) pendingObjectiveRelic = pickup
+          else s.events.pop()
+        }
+      }
       if (chaosDirector && hero && plan.waveIndex !== null && s.time >= nextChaosAttempt) {
         nextChaosAttempt = s.time + .25
         const other = factions?.runtime.enemies.length ?? 0
@@ -1495,6 +1517,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       ui.worldEventMarkers = []
       worldEvents?.reset()
       chaosDirector = null
+      pendingObjectiveRelic = null
       objectiveRuntime = null
       ui.objectiveProgress = null
       heroSpecialization = null
