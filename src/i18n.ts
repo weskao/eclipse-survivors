@@ -8,6 +8,8 @@ export interface LocaleStorage { getItem(key: string): string | null; setItem(ke
 export const LOCALE_STORAGE_KEY = 'eclipse-survivors-locale'
 
 const english = new Map<string, string>([
+  ["英雄試煉 {tier}（測試）","Hero Trial {tier} (preview)"],
+  ["試煉階級","Trial tier"],
   ["重甲攻勢","Armored assault"],
   ["魔物群襲","Swarm assault"],
   ["包圍攻勢","Encirclement"],

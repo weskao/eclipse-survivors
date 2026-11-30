@@ -12,7 +12,7 @@ import { META_V3_HEAD_KEY, META_V3_SLOT_KEYS, META_V4_HEAD_KEY, META_V4_SLOT_KEY
 import type { HeroId } from '../types'
 import { makeFixture, type InvestmentStage } from './fixtures'
 import { driveScreening, type ScreeningPolicy } from './runner'
-import { evaluateHeroTrial, getHeroTrialCriteria } from '../content/objectives/hero-trials'
+import { evaluateHeroTrial, getHeroTrialCriteria, getHeroTrialDefinition, type HeroTrialTier } from '../content/objectives/hero-trials'
 
 // Only replace browser I/O. Combat, progression, UI decisions and receipts are real.
 function memoryStorage(entries: [string, string][] = []) {
@@ -24,7 +24,7 @@ function memoryStorage(entries: [string, string][] = []) {
   }
 }
 
-function startFixture(hero: HeroId, stage: InvestmentStage, mode: RunModeId, seed: number, actualTrial = false) {
+function startFixture(hero: HeroId, stage: InvestmentStage, mode: RunModeId, seed: number, actualTrial = false, tier: HeroTrialTier = 1) {
   const fixture = makeFixture(hero, stage)
   const version = fixture.meta.version
   const head = version === 4 ? META_V4_HEAD_KEY : META_V3_HEAD_KEY
@@ -57,7 +57,7 @@ function startFixture(hero: HeroId, stage: InvestmentStage, mode: RunModeId, see
   engine.state.H = 720
   engine.selectHero(hero)
   engine.selectRunMode(mode)
-  if (actualTrial) expect(engine.startHeroTrial?.()).toBe(true)
+  if (actualTrial) expect(engine.startHeroTrial?.(tier)).toBe(true)
   else engine.start()
   expect(engine.state.heroId).toBe(hero)
   expect(engine.state.runMode).toBe(mode)
@@ -248,6 +248,42 @@ it.skipIf(process.env.ES5_ROLE_SCREENING_HERO !== 'knight')('role evidence scree
       } finally { resetFixture() }
     }
     console.log('Knight guard pair ' + JSON.stringify(pair))
+  }
+}, 25 * 60 * 1000)
+
+// Independent candidate-tier coverage: 2 tiers x 2 legal builds x 3 paired
+// seeds per hero. Same actual entry/receipt path, no unlocked fictitious ranks.
+it.skipIf(!process.env.ES5_ROLE_SCREENING_HERO)('role evidence screening later tiers', () => {
+  const heroId = process.env.ES5_ROLE_SCREENING_HERO as HeroId
+  const output = process.env.ES5_ROLE_SCREENING_OUTPUT! + '.later-tiers.jsonl'
+  const codeSha = process.env.GITHUB_SHA, configSha = process.env.ES5_CONFIG_SHA
+  if (!codeSha || !configSha) throw new Error('Missing pinned later tier context')
+  writeFileSync(output, '')
+  for (const tier of [2,3] as const) for (const stage of ['early','mature'] as const) for (const seed of [1,2,3]) {
+    const id = `hero-trial:${heroId}:${tier}` as const
+    const definition = getHeroTrialDefinition(id)!, criteria = getHeroTrialCriteria(id)!
+    const context = { heroId, tier, stage, seed, codeSha, configSha, definition, criteria, policy: 'expert' }
+    try {
+      const engine = startFixture(heroId, stage, definition.mode, seed, true, tier)
+      const before = structuredClone(engine.ui.metaState)!
+      const result = driveScreening(engine, criteria.timeTargetSeconds, 'expert')
+      const stars = evaluateHeroTrial(id, criteria, engine.ui.runResult, result.telemetry.roleEvents, result.seconds)
+      expect(engine.ui.heroTrialResult?.evaluation ?? null).toEqual(stars)
+      if (stars) {
+        expect(engine.ui.heroTrialResult?.saved).toBe(true)
+        expect(engine.ui.metaState?.heroTrialRecords?.[id]).toEqual({clear:stars.clear,role:stars.role,time:stars.time})
+        expect(engine.ui.rewards?.embers).toBe(0)
+        expect(engine.ui.metaState?.runs).toBe(before.runs)
+        expect(engine.ui.metaState?.embers).toBe(before.embers)
+        expect(engine.ui.metaState?.runIds).toEqual([...before.runIds,stars.runId])
+      } else expect(engine.ui.metaState).toEqual(before)
+      const row = {...context,outcome:result.outcome,seconds:result.seconds,roleEvents:result.telemetry.roleEvents,stars}
+      appendFileSync(output, JSON.stringify(row) + '\n')
+      console.log('Later trial '+JSON.stringify(row))
+    } catch (error) {
+      appendFileSync(output, JSON.stringify({...context,outcome:'error',error:String(error)})+'\n')
+      throw error
+    } finally { resetFixture() }
   }
 }, 25 * 60 * 1000)
 

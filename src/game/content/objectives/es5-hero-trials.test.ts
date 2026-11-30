@@ -1,10 +1,27 @@
 import { describe, expect, it } from 'vitest'
-import { evaluateHeroTrial, FIRST_HERO_TRIALS, mergeTrialStars, type HeroTrialId } from './hero-trials'
+import { evaluateHeroTrial, FIRST_HERO_TRIALS, HERO_TRIAL_IDS, getHeroTrialDefinition, getHeroTrialCriteria, mergeTrialStars, validTrialRecords, type HeroTrialId } from './hero-trials'
+import { MODES } from '../../../meta/modes'
 
 const id = 'hero-trial:knight:1'
 const rule = { roleTarget: 3, timeTargetSeconds: 150 }
 const result = { id: 'run-1', hero: 'knight' as const, victory: true, bossDefeated: true, seconds: 150, remainingHp: 20, monsterKills: { 'infernal-titan': 1 } }
 describe('Hero Trial star evaluation', () => {
+  it('defines all 18 actual tier-specific encounters without changing the first six IDs', () => {
+    expect(HERO_TRIAL_IDS).toHaveLength(18)
+    expect(new Set(HERO_TRIAL_IDS).size).toBe(18)
+    for (const hero of Object.values(FIRST_HERO_TRIALS)) {
+      const definitions = ([1,2,3] as const).map(tier => getHeroTrialDefinition(`hero-trial:${hero}:${tier}`))
+      expect(definitions.map(d => d?.mode)).toEqual(['quick','challenge','standard'])
+      expect(definitions.every(d => d?.hero === hero)).toBe(true)
+      expect(new Set(definitions.map(d => d?.boss)).size).toBe(3)
+      for (const d of definitions) {
+        expect(getHeroTrialCriteria(d!.id)!.timeTargetSeconds).toBeGreaterThanOrEqual(MODES[d!.mode].duration!)
+      }
+    }
+    expect(getHeroTrialDefinition('hero-trial:knight:4' as HeroTrialId)).toBeNull()
+    expect(validTrialRecords({'hero-trial:knight:3': {clear:true,role:false,time:false}})).toBe(true)
+    expect(validTrialRecords({'hero-trial:knight:4': {clear:true,role:false,time:false}})).toBe(false)
+  })
   it('defines exactly six first-tier IDs and rejects foreign or unknown heroes', () => {
     expect(Object.keys(FIRST_HERO_TRIALS)).toHaveLength(6)
     expect(new Set(Object.values(FIRST_HERO_TRIALS)).size).toBe(6)

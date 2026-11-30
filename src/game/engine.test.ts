@@ -7,7 +7,7 @@ import { hit } from './combat'
 import { seeded, setRandom } from './math'
 import { inventorySnapshot } from './content/relics/runtime'
 import { MONSTER_IDS, isNamedBoss } from './monster-catalog'
-import { FIRST_HERO_TRIALS, getHeroTrialEncounter, type HeroTrialId } from './content/objectives/hero-trials'
+import { FIRST_HERO_TRIALS, getHeroTrialEncounter, getHeroTrialDefinition, type HeroTrialId } from './content/objectives/hero-trials'
 import { MODES } from '../meta/modes'
 import * as worldEventRuntime from './content/world-events/runtime'
 import type { GameMode, SfxCue, UpgradeId } from './types'
@@ -804,6 +804,41 @@ describe('isolated Tier I hero trial entry and settlement', () => {
       expect(trial.state.heroTrialEncounter).toBeUndefined()
       trial.state.time = MODES.quick.bossAt - 5
       expect(trial.bossArrivalWarning?.bossId).toBe('abyss-monarch')
+    } finally { vi.unstubAllEnvs() }
+  })
+  it.each([2,3] as const)('starts actual candidate tier %s and returns to the selected ordinary mode', tier => {
+    vi.stubEnv('DEV', true); vi.stubEnv('VITE_ES4_HALL', '1'); vi.stubEnv('VITE_ES2_UNLOCKED', '1'); vi.stubEnv('VITE_ES2_FIREBASE_EMULATOR', '0')
+    try {
+      const trial = createEngine({ audio })
+      trial.state.W = 1280; trial.state.H = 720
+      trial.selectHero('knight'); trial.selectRunMode('endless')
+      expect(trial.startHeroTrial?.(4 as never)).toBe(false)
+      expect(trial.startHeroTrial?.(tier)).toBe(true)
+      const id = `hero-trial:knight:${tier}` as const
+      const definition = getHeroTrialDefinition(id)!
+      expect(trial.ui.heroTrialProgress?.trialId).toBe(id)
+      expect(trial.state.runMode).toBe(definition.mode)
+      expect(trial.state.heroTrialEncounter?.boss).toBe(definition.boss)
+      trial.state.time = MODES[definition.mode].bossAt - 5
+      expect(trial.bossArrivalWarning?.bossId).toBe(definition.boss)
+      trial.state.time = MODES[definition.mode].bossAt + .1
+      trial.state.mobs = []; trial.state.spawnT = 100
+      trial.advance(.016)
+      const boss = trial.state.mobs.find(m => m.bossArtId === definition.boss)!
+      expect(boss).toBeDefined()
+      hit(trial.state, boss, 1e9, { sfx: vi.fn(), message: vi.fn(), offerUpgrades: vi.fn(), end: vi.fn() })
+      trial.state.time = MODES[definition.mode].duration!
+      trial.advance(.016)
+      expect(trial.ui.mode).toBe('result')
+      expect(trial.ui.heroTrialResult).toMatchObject({ saved: true, evaluation: { trialId: id, clear: true, time: true } })
+      expect(trial.ui.metaState?.heroTrialRecords?.[id]?.clear).toBe(true)
+      expect(trial.ui.metaState?.heroTrialRecords?.['hero-trial:knight:1']).toBeUndefined()
+      trial.start()
+      expect(trial.state.runMode).toBe(definition.mode)
+      expect(trial.ui.heroTrialProgress?.trialId).toBe(id)
+      trial.goMenu()
+      expect(trial.ui.runMode).toBe('endless')
+      expect(trial.state.heroTrialEncounter).toBeUndefined()
     } finally { vi.unstubAllEnvs() }
   })
   it('does not expose trial entry in production or manual training', () => {

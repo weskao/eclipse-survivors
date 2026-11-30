@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createMetaState, validateMetaState } from './state'
 import type { RunStats } from '../../../meta/types'
 import type { RunReceipt } from './progression'
-import { getHeroTrialCriteria } from '../objectives/hero-trials'
+import { getHeroTrialCriteria, getHeroTrialDefinition } from '../objectives/hero-trials'
 import { createMetaProgressionStore, META_V3_HEAD_KEY, META_V3_SLOT_KEYS, META_V4_HEAD_KEY, META_V4_SLOT_KEYS } from './store'
 
 function disk() {
@@ -74,6 +74,23 @@ describe('V4 Hall storage', () => {
     expect(reopened.get().state?.runs).toBe(before.runs + 1)
   })
 
+  it('records distinct tier receipts only for their own actual mode and boss', () => {
+    const { storage } = disk()
+    const store = createMetaProgressionStore(storage, 4)
+    const id = 'hero-trial:knight:2'
+    const d = getHeroTrialDefinition(id)!
+    const rule = getHeroTrialCriteria(id)!
+    const stats: RunStats = { id: 'tier2', hero: 'knight', mode: d.mode, victory: true, bossDefeated: true,
+      seconds: rule.timeTargetSeconds, kills: 100, level: 6, damageDealt: 500, damageTaken: 40, remainingHp: 10,
+      enemies: { boss: 1 }, monsterKills: { [d.boss]: 1 }, abilities: ['bolt'] }
+    const receipt: RunReceipt = { stats, heroTrial: { id, roleEvents: rule.roleTarget, elapsedSeconds: stats.seconds } }
+    expect(store.settle({ ...receipt, stats: { ...stats, mode: 'quick' } }).ok).toBe(false)
+    expect(store.settle(receipt).ok).toBe(true)
+    const reopened = createMetaProgressionStore(storage, 4)
+    expect(reopened.get().state?.heroTrialRecords?.[id]).toEqual({clear:true,role:true,time:true})
+    expect(reopened.get().state?.heroTrialRecords?.['hero-trial:knight:1']).toBeUndefined()
+    expect(reopened.settle(receipt)).toMatchObject({ok:false,reason:'duplicate',rewards:[]})
+  })
   it('migrates without touching V3, spends once and survives reload', () => {
     const { storage, map } = disk()
     const before = new Map(map)

@@ -541,7 +541,9 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
   - [x] `4ae5aaf` paired Knight policy results: fixed vs timed 5/15 vs 14/15 role targets, 7 vs 4 clears, 2 vs 4 three stars; actual 300/300 screenings and full CI passed. No tuning changes on this evidence alone.
   - [x] Author six distinct Tier I assault/boss combinations using existing spawn and boss owners; stable warning/spawn/audio identity, no ordinary boss rotation pollution, reset/home isolation and unchanged recovery/actor cap. Bilingual menu preview, actual engine/spawn tests and pinned encounter screening metadata added; latest CI pending.
   - [x] Require the assigned named boss's actual kill evidence at both victory and atomic star evaluation owners; reject missing/wrong/zero/non-finite identity. Isolated evaluation RED 4/6 failed → GREEN 6/6, actual engine regression uses the live spawned boss and real damage owner. Full CI pending.
-  - [ ] Measure authored Tier I encounters and verify exact-head browser/physical device QA; tune/approve role goals, remaining 12 after measurements.
+  - [x] Downloaded all 6 authored Tier I artifacts at `d0107f9` (270 observations + 30 guard comparison runs). 30 wins / 166 losses / 74 censored, 25 three-star. Ranger 0 wins and 14 censored; actual tuning still open. Verify at d0107f9 passed 2,763 tests / 30 skipped.
+  - [x] Add remaining 12 candidate Tier II (actual challenge mode) and Tier III (actual standard endurance) encounters in isolated DEV only, distinct assigned bosses and assault compositions, separate persistent star IDs and mode validation, bilingual tier selection, actual engine/store regressions and 72 extra real screening runs. No new tuning values; thresholds reuse existing role targets and time-star grace. CI pending; not released or approved.
+  - [ ] Measure all 18 candidates, tune/approve role goals and encounter balance; verify actual results and browser/physical device QA.
 - [ ] S06-GATE: Independently release-ready (all applicable verification).
 - [ ] S06-MERGED: Authorized integration and reverify.
 - [ ] S06-PUBLISHED: Authorized deployment/tag/Release.

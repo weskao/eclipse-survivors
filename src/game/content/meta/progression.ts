@@ -1,7 +1,7 @@
 import { BALANCE, researchCost, type ResearchId } from '../../config'
 import hallTuning from '../../balance/hall-effect-tuning.json'
 import type { RunStats } from '../../../meta/types'
-import { evaluateHeroTrial, getHeroTrialCriteria, mergeTrialStars, type HeroTrialEvidence } from '../objectives/hero-trials'
+import { evaluateHeroTrial, getHeroTrialCriteria, getHeroTrialDefinition, mergeTrialStars, type HeroTrialEvidence } from '../objectives/hero-trials'
 import { mergeMonsterKills, validMonsterKills, isNamedBoss, type MonsterId } from '../../monster-catalog'
 import {
   ACHIEVEMENTS, MILESTONES, RESEARCH, STARTING_BONUSES, STARTING_EQUIPMENT,
@@ -124,7 +124,7 @@ export function applyCompletedRun(state: MetaState, receipt: RunReceipt): Progre
   const stats = receipt.stats
   if (receipt.heroTrial !== undefined) {
     const evidence = receipt.heroTrial
-    if (state.version !== 4 || state.cloudWallet || !evidence || stats.mode !== 'quick') return rejected('invalid')
+    if (state.version !== 4 || state.cloudWallet || !evidence || stats.mode !== getHeroTrialDefinition(evidence.id)?.mode) return rejected('invalid')
     const criteria = getHeroTrialCriteria(evidence.id)
     if (!criteria) return rejected('invalid')
     const evaluated = evaluateHeroTrial(evidence.id, criteria, stats, evidence.roleEvents, evidence.elapsedSeconds)

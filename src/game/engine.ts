@@ -27,7 +27,7 @@ import { getBossArrivalWarning, type BossArrivalWarning } from './bosses/countdo
 import { createBossEncounterController } from './content/bosses/controller'
 import { createBossEncounterPack } from './content/packs/bosses'
 import { createObjectiveRuntime, type ObjectiveRuntime } from './content/objectives/runtime'
-import { FIRST_HERO_TRIALS, evaluateHeroTrial, getHeroTrialCriteria, getHeroTrialEncounter, type HeroTrialId } from './content/objectives/hero-trials'
+import { evaluateHeroTrial, getHeroTrialCriteria, getHeroTrialDefinition, getHeroTrialEncounter, type HeroTrialId, type HeroTrialTier } from './content/objectives/hero-trials'
 import { createLiveWorldEvents, type LiveWorldEvents } from './content/world-events/runtime'
 import { createMetaProgressionStore } from './content/meta/store'
 import { hallFeature } from './content/meta/hall-feature'
@@ -112,7 +112,7 @@ declare global {
 
 export interface Engine extends GameCommands {
   /** Explicit isolated DEV training commands; never present in production. */
-  readonly startHeroTrial?: () => boolean
+  readonly startHeroTrial?: (tier?: HeroTrialTier) => boolean
   readonly buildLab?: { configureHall(progress: HallProgress): boolean; upgrade(id: AbilityId): boolean; spawnTarget(type: Exclude<import('./types').MobType, 'boss'> | FactionKind | BossId): boolean; reset(): boolean; finish(): void }
   readonly cloudWallet?: {
     select(uid: string | null): boolean
@@ -662,8 +662,9 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (s.mode === 'result') syncMenuSelection()
     activeTrial = trial
     if (trial) {
-      applyHeroChoice(FIRST_HERO_TRIALS[trial])
-      ui.heroId = s.heroId; ui.choice = s.choice; ui.runMode = 'quick'
+      const definition = getHeroTrialDefinition(trial)!
+      applyHeroChoice(definition.hero)
+      ui.heroId = s.heroId; ui.choice = s.choice; ui.runMode = definition.mode
     }
     ui.heroTrialResult = null
     ui.heroTrialProgress = null
@@ -1552,9 +1553,9 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       return activated
     },
     start: () => start(s.mode === 'result' ? activeTrial : null),
-    ...(trialPreview ? { startHeroTrial() {
+    ...(trialPreview ? { startHeroTrial(tier: HeroTrialTier = 1) {
       if (s.mode !== 'menu' || ui.settingsOpen || metaStore?.get().status !== 'ready') return false
-      const id: HeroTrialId = `hero-trial:${s.heroId}:1`
+      const id: HeroTrialId = `hero-trial:${s.heroId}:${tier}`
       if (!getHeroTrialCriteria(id)) return false
       trialReturnMode = ui.runMode
       start(id)
