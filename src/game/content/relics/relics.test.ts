@@ -249,3 +249,17 @@ it('grants Hall rerolls only to common chests and never duplicates loot', () => 
   expect(openTreasure(s,2,seeded(3),undefined,'rare')).not.toBeNull()
   expect(inventorySnapshot(s).rerolls).toBe(2)
 })
+
+it('records actual HP granted by Tempered Plate and does not revive defeated heroes', () => {
+  const s=setup()
+  const before=s.hero!.hp
+  expect(acquireRelic(s,'relics:tempered-plate')).toBe(true)
+  expect(s.hero!.hp-before).toBe(24)
+  expect(s.combatTelemetry.healing).toBe(24)
+  expect(acquireRelic(s,'relics:dawn-feather')).toBe(true)
+  s.hero!.hp=0
+  tickRelicRecovery(s,.25)
+  expect(s.hero!.hp).toBe(0)
+  expect(s.combatTelemetry.healing).toBe(24)
+  expect(acquireRelic(s,'relics:tempered-plate')).toBe(false)
+})
