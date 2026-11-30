@@ -126,7 +126,7 @@ export function applyCompletedRun(state: MetaState, receipt: RunReceipt): Progre
     const evidence = receipt.heroTrial
     if (state.version !== 4 || state.cloudWallet || !evidence || stats.mode !== 'quick') return rejected('invalid')
     const criteria = getHeroTrialCriteria(evidence.id)
-    if (!criteria || (stats.victory && evidence.elapsedSeconds > criteria.timeTargetSeconds)) return rejected('invalid')
+    if (!criteria) return rejected('invalid')
     const evaluated = evaluateHeroTrial(evidence.id, criteria, stats, evidence.roleEvents, evidence.elapsedSeconds)
     if (!evaluated) return rejected('invalid')
     if (state.runIds.includes(stats.id)) return rejected('duplicate')

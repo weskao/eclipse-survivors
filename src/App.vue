@@ -76,6 +76,7 @@ watch(() => ui.mode, mode => {
 const version = __APP_VERSION__
 const ContentShowcase = import.meta.env.DEV ? defineAsyncComponent(() => import('./components/ContentShowcase.vue')) : null
 const BuildLabControls = import.meta.env.DEV ? defineAsyncComponent(() => import('./components/BuildLabControls.vue')) : null
+const HeroTrialPanel = import.meta.env.DEV ? defineAsyncComponent(() => import('./components/HeroTrialPanel.vue')) : null
 const devShowcase = import.meta.env.DEV && typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('content-showcase') === '1'
 
@@ -220,8 +221,9 @@ onBeforeUnmount(() => {
     :show-hero-low-health-warning="accessibilityPreferences.showHeroLowHealthWarning"
     :health-motion="accessibilityPreferences.reducedMotion"
   >
-    <template v-if="ui.mode === 'play' && ui.objectiveProgress" #mode-progress>
-      <ModeProgress :state="ui.objectiveProgress" />
+    <template v-if="ui.mode === 'play' && (ui.objectiveProgress || ui.heroTrialProgress)" #mode-progress>
+      <component v-if="HeroTrialPanel && ui.heroTrialProgress" :is="HeroTrialPanel" :engine="engine" variant="hud" />
+      <ModeProgress v-else-if="ui.objectiveProgress" :state="ui.objectiveProgress" />
     </template>
   </CombatHud>
   <HeroSpecialAction
@@ -306,7 +308,8 @@ onBeforeUnmount(() => {
     @accessibility="changeAccessibility"
   >
     <template #account><span v-if="engine.buildLab">{{ t("訓練場（無獎勵）") }}</span><Es2CloudAccount v-else :cloud="cloud" :embers="ui.profile.embers" /></template>
-    <template #result-cloud><Es2CloudAccount v-if="!engine.buildLab" :cloud="cloud" :embers="ui.profile.embers" :notice="accountNotice" result /></template>
+    <template v-if="HeroTrialPanel && engine.startHeroTrial" #trial><component :is="HeroTrialPanel" :engine="engine" variant="menu" /></template>
+    <template #result-cloud><component v-if="HeroTrialPanel && ui.heroTrialResult" :is="HeroTrialPanel" :engine="engine" variant="result" /><Es2CloudAccount v-else-if="!engine.buildLab" :cloud="cloud" :embers="ui.profile.embers" :notice="accountNotice" result /></template>
   </Es2MenuSystem>
   <Es2AccountToast v-if="ui.mode === 'menu' && accountNotice" :notice="accountNotice" />
   <PauseOverlay :active="ui.mode === 'paused' && !homeConfirmOpen && !ui.settingsOpen" @resume="engine.togglePause" @leave="requestHome" @settings="engine.openSettings">

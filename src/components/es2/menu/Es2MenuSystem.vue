@@ -112,6 +112,7 @@ function confirmReset(): void { resetOpen.value = false; emit('reset') }
       @select="emit('select', $event)" @select-hero="emit('selectHero', $event)" @mode="emit('mode', $event)" @start="emit('start')"
       @navigate="navigate" @settings="emit('settings')" @enable-audio="emit('enableAudio')">
       <template #account><slot name="account" /></template>
+      <template v-if="$slots.trial" #trial><slot name="trial" /></template>
       <template #archive>
         <Es2Archive v-if="archiveActive" :key="archive" :view="archive === 'main' ? 'progression' : archive" :profile="currentProfile"
           :hero="choice" :hero-id="heroId" :relics="relics" :meta-state="metaState" :meta-status="metaStatus" :training="training"

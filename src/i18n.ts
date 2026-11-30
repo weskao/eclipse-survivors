@@ -8,6 +8,22 @@ export interface LocaleStorage { getItem(key: string): string | null; setItem(ke
 export const LOCALE_STORAGE_KEY = 'eclipse-survivors-locale'
 
 const english = new Map<string, string>([
+  ["英雄試煉 I（測試）","Hero Trial I (preview)"],
+  ["開始英雄試煉","Start Hero Trial"],
+  ["試煉只記錄星級，不提供永久獎勵。","Trials record stars only; no permanent rewards."],
+  ["英雄技巧：{role} {current}/{target}","Role: {role} {current}/{target}"],
+  ["時間目標：{seconds} 秒內通關","Time goal: clear within {seconds}s"],
+  ["抵擋有效攻擊","Guard blocks"],
+  ["命中不同菁英與首領","Distinct priority targets"],
+  ["多目標主動技能傷害","Multi-target active hits"],
+  ["有效突襲目標","Ambush targets"],
+  ["召喚物命中不同目標","Companion targets"],
+  ["實際屏障吸收","Ward absorption"],
+  ["通關星","Clear star"],
+  ["技巧星","Role star"],
+  ["時間星","Time star"],
+  ["星級已記錄","Stars recorded"],
+  ["星級未儲存","Stars not saved"],
   ['訓練配置使用虛擬餘燼，僅於下次訓練生效。', 'Training uses virtual embers and applies only to the next training run.'],
   ['清除訓練技能配置', 'Clear training talent build'],
   ["訓練場（無獎勵）","Build Lab (no rewards)"],

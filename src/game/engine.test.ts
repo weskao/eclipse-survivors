@@ -725,6 +725,59 @@ describe('ES3 live combat soundtrack pressure', () => {
   })
 })
 
+describe('isolated Tier I hero trial entry and settlement', () => {
+  it('uses the selected hero and real quick encounter, settles zero rewards, retries and restores the ordinary mode', () => {
+    vi.stubEnv('DEV', true)
+    vi.stubEnv('VITE_ES4_HALL', '1')
+    vi.stubEnv('VITE_ES2_UNLOCKED', '1')
+    vi.stubEnv('VITE_ES2_FIREBASE_EMULATOR', '0')
+    try {
+      const trial = createEngine({ audio })
+      trial.state.W = 1280; trial.state.H = 720
+      trial.selectHero('ranger')
+      trial.selectRunMode('standard')
+      const before = structuredClone(trial.ui.metaState)!
+      expect(trial.startHeroTrial?.()).toBe(true)
+      expect(trial.state.runMode).toBe('quick')
+      expect(trial.ui.heroTrialProgress).toMatchObject({ trialId: 'hero-trial:ranger:1', roleEvents: 0 })
+      expect(trial.startHeroTrial?.()).toBe(false)
+      trial.togglePause()
+      trial.advance(1)
+      expect(trial.state.time).toBe(0)
+      trial.togglePause()
+      trial.state.time = 181
+      trial.state.bossSpawned = true
+      trial.state.bossDefeated = true
+      trial.state.mobs = []
+      trial.advance(.016)
+      expect(trial.ui.mode).toBe('result')
+      expect(trial.ui.heroTrialResult).toMatchObject({ saved: true, evaluation: { clear: true, time: false } })
+      expect(trial.ui.rewards?.embers).toBe(0)
+      expect(trial.ui.metaState?.embers).toBe(before.embers)
+      expect(trial.ui.metaState?.runs).toBe(before.runs)
+      expect(trial.ui.metaState?.mastery).toEqual(before.mastery)
+      expect(trial.ui.metaState?.heroTrialRecords?.['hero-trial:ranger:1']?.clear).toBe(true)
+      trial.start()
+      expect(trial.ui.heroTrialResult).toBeNull()
+      expect(trial.ui.heroTrialProgress?.trialId).toBe('hero-trial:ranger:1')
+      trial.goMenu()
+      expect(trial.ui.runMode).toBe('standard')
+      expect(trial.ui.heroTrialProgress).toBeNull()
+      trial.start()
+      expect(trial.state.runMode).toBe('standard')
+      expect(trial.ui.heroTrialProgress).toBeNull()
+    } finally { vi.unstubAllEnvs() }
+  })
+  it('does not expose trial entry in production or manual training', () => {
+    vi.stubEnv('DEV', true); vi.stubEnv('VITE_ES4_HALL', '1'); vi.stubEnv('VITE_ES2_UNLOCKED', '1'); vi.stubEnv('VITE_ES2_FIREBASE_EMULATOR', '0')
+    try {
+      expect(createEngine({ audio, buildLab: true }).startHeroTrial).toBeUndefined()
+      vi.stubEnv('DEV', false)
+      expect(createEngine({ audio }).startHeroTrial).toBeUndefined()
+    } finally { vi.unstubAllEnvs() }
+  })
+})
+
 describe('engine victory integration', () => {
   it('keeps playing beyond the deadline until the required boss has been killed', () => {
     engine.start()

@@ -27,6 +27,7 @@ import { getBossArrivalWarning, type BossArrivalWarning } from './bosses/countdo
 import { createBossEncounterController } from './content/bosses/controller'
 import { createBossEncounterPack } from './content/packs/bosses'
 import { createObjectiveRuntime, type ObjectiveRuntime } from './content/objectives/runtime'
+import { FIRST_HERO_TRIALS, evaluateHeroTrial, getHeroTrialCriteria, type HeroTrialId } from './content/objectives/hero-trials'
 import { createLiveWorldEvents, type LiveWorldEvents } from './content/world-events/runtime'
 import { createMetaProgressionStore } from './content/meta/store'
 import { hallFeature } from './content/meta/hall-feature'
@@ -111,6 +112,7 @@ declare global {
 
 export interface Engine extends GameCommands {
   /** Explicit isolated DEV training commands; never present in production. */
+  readonly startHeroTrial?: () => boolean
   readonly buildLab?: { configureHall(progress: HallProgress): boolean; upgrade(id: AbilityId): boolean; spawnTarget(type: Exclude<import('./types').MobType, 'boss'> | FactionKind | BossId): boolean; reset(): boolean; finish(): void }
   readonly cloudWallet?: {
     select(uid: string | null): boolean
@@ -192,6 +194,9 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   const emulator = runtime.mode === 'emulator'
   const hall = hallFeature()
   const buildLab = opts.buildLab === true
+  const trialPreview = hall.playable && !emulator && !opts.profileStore && !buildLab
+  let activeTrial: HeroTrialId | null = null
+  let trialReturnMode: RunModeId | null = null
   let labHall: HallProgress | null = null
   if (buildLab && (!unlockedPlaytest || !hall.playable || emulator || opts.profileStore))
     throw new Error('Build Lab requires isolated DEV Hall storage')
@@ -526,6 +531,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     }
     ui.heroSpecial = heroSpecialization?.snapshot() ?? null
     ui.objectiveProgress = objectiveRuntime?.snapshot() ?? null
+    const criteria = activeTrial ? getHeroTrialCriteria(activeTrial) : null
+    ui.heroTrialProgress = activeTrial && criteria ? { ...criteria, trialId: activeTrial, roleEvents: s.combatTelemetry.roleEvents } : null
     ui.worldEventMarkers = worldEvents?.director.active ?? []
   }
 
@@ -577,6 +584,14 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     let saveWarning = ''
     if (buildLab) {
       ui.rewards = { embers: 0, newAchievements: [], newCosmetics: [] }
+    } else if (activeTrial && metaStore) {
+      const criteria = getHeroTrialCriteria(activeTrial)!
+      const evidence = { id: activeTrial, roleEvents: s.combatTelemetry.roleEvents, elapsedSeconds: s.time }
+      const evaluation = evaluateHeroTrial(activeTrial, criteria, stats, evidence.roleEvents, evidence.elapsedSeconds)
+      const settled = evaluation && runReceiptId ? metaStore.settle({ stats, heroTrial: evidence }) : null
+      ui.heroTrialResult = evaluation ? { evaluation, saved: !!settled?.ok } : null
+      ui.rewards = { embers: 0, newAchievements: [], newCosmetics: [] }
+      if (!settled?.ok) saveWarning = ' · ⚠ 儲存未確認，未發放永久獎勵'
     } else if (metaStore) {
       const before = metaStore.get()
       const modeId = isObjectiveModeId(stats.mode) ? 'modes:' + stats.mode : stats.mode
@@ -637,12 +652,19 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     audio.playSfx('hero-select')
   }
 
-  function start(): void {
-    if (!walletReady()) return
+  function start(trial: HeroTrialId | null = null): void {
+    if (!walletReady() || (trial && (!trialPreview || !getHeroTrialCriteria(trial) || metaStore?.get().status !== 'ready'))) return
     warmBattleRenderer()
     // Account changes at results must not rewrite a completed run. Restore only
     // when the player starts another run or returns to the menu.
     if (s.mode === 'result') syncMenuSelection()
+    activeTrial = trial
+    if (trial) {
+      applyHeroChoice(FIRST_HERO_TRIALS[trial])
+      ui.heroId = s.heroId; ui.choice = s.choice; ui.runMode = 'quick'
+    }
+    ui.heroTrialResult = null
+    ui.heroTrialProgress = null
     ending = false
     ui.bossPhaseReveal = null
     if (buildLab) runReceiptId = null
@@ -1526,7 +1548,15 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       if (activated) hud()
       return activated
     },
-    start,
+    start: () => start(s.mode === 'result' ? activeTrial : null),
+    ...(trialPreview ? { startHeroTrial() {
+      if (s.mode !== 'menu' || ui.settingsOpen || metaStore?.get().status !== 'ready') return false
+      const id: HeroTrialId = `hero-trial:${s.heroId}:1`
+      if (!getHeroTrialCriteria(id)) return false
+      trialReturnMode = ui.runMode
+      start(id)
+      return ui.mode === 'play'
+    } } : {}),
     openWorldEvent,
     chooseWorldEvent,
     closeWorldEvent,
@@ -1579,6 +1609,11 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       ui.objectiveProgress = null
       heroSpecialization = null
       ui.heroSpecial = null
+      activeTrial = null
+      ui.heroTrialProgress = null
+      ui.heroTrialResult = null
+      if (trialReturnMode) s.runMode = trialReturnMode
+      trialReturnMode = null
       syncMenuSelection()
       screen('menu')
     },

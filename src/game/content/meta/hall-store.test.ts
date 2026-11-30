@@ -58,8 +58,10 @@ describe('V4 Hall storage', () => {
     for (const [key,value] of legacy) expect(storage.getItem(key)).toBe(value)
     expect(reopened.settle({ ...receipt, stats: { ...stats, id: 'forged', hero: 'wizard' } }).ok).toBe(false)
     expect(reopened.settle({ ...receipt, stats: { ...stats, id: 'invalid-mode', mode: 'standard' } }).ok).toBe(false)
-    expect(reopened.settle({ ...receipt, stats: { ...stats, id: 'late', seconds: stats.seconds + 1 },
-      heroTrial: { id, roleEvents: 0, elapsedSeconds: stats.seconds + 1 } }).ok).toBe(false)
+    const late = reopened.settle({ ...receipt, stats: { ...stats, id: 'late', hero: 'wizard', seconds: stats.seconds + 1 },
+      heroTrial: { id: 'hero-trial:wizard:1', roleEvents: 0, elapsedSeconds: stats.seconds + 1 } })
+    expect(late.ok).toBe(true)
+    expect(late.state?.heroTrialRecords?.['hero-trial:wizard:1']).toEqual({ clear: true, role: false, time: false })
     expect(validateMetaState({ ...second.state, heroTrialRecords: { [id]: { clear: false, role: true, time: true } } })).toBe(false)
     expect(validateMetaState({ ...second.state, heroTrialRecords: { bogus: { clear: true, role: true, time: true } } })).toBe(false)
     expect(validateMetaState({ ...createMetaState(), heroTrialRecords: second.state?.heroTrialRecords })).toBe(false)
