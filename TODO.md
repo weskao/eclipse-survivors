@@ -519,6 +519,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 
 ### Stage 06 — Hero Trials + Build Lab
 - [ ] S06-SCOPE: M01 six first-tier trials, then remaining 12 as independently complete; M07 isolated reward-free lab; domain ownership, TDD and evidence per roadmap.
+  - [ ] Candidate B: elite contact-only premium 1.25 → 1.10, independent from active ATK; compare pinned trial runs A/B.
   - [x] Post-ES4 role baseline: run 46453374096 at d0b6942, 402/402 valid, all workflows green; Ranger 0/57 and 0/30 paired movement wins. Historical baseline only.
   - [ ] Candidate A: same contact growth 0.5 as Stage 01; re-screen 402 identical trial scenarios and review Ranger viability, do not adjust stars to hide losses.
   - [x] Implement isolated DEV Build Lab engine controls and reward/XP/selection boundaries; actual XP owner isolated RED grants level/XP → GREEN grants neither, normal parity passed. Full engine tests pending.

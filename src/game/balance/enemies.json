@@ -59,7 +59,7 @@
     "eclipse-seraph": 22
   },
   "contactGrowthFactor": 0.5,
-  "contactEliteMultiplier": 1.25,
+  "contactEliteMultiplier": 1.1,
   "contactHeroRadius": 15,
   "baseDamage": 11,
   "damagePerLevel": 2,
