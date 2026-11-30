@@ -1,4 +1,7 @@
 import { expect, it } from 'vitest'
+import { healHero } from '../../combat-telemetry'
+import { applyUpgrade } from '../../progression'
+import { BALANCE } from '../../config'
 import { createContentRegistry } from '../registry'
 import { createHero, createState, resetRun } from '../../state'
 import { seeded } from '../../math'
@@ -287,4 +290,30 @@ it('records only actual positive fractional recovery and never turns curse drain
   cursed.hero!.hp=1.1
   tickRelicRecovery(cursed,.25)
   expect(cursed.hero!.hp).toBe(1)
+})
+
+it('Blood Coin applies its healing penalty once to all shared recovery, including level choices and lifesteal', () => {
+  const s=setup(), hero=s.hero!
+  const penalty=1-(BALANCE.relics.items['blood-coin'].bonuses.healingPenalty)
+  acquireRelic(s,'relics:blood-coin')
+  acquireRelic(s,'relics:vampire-fang')
+  acquireRelic(s,'relics:dawn-feather')
+  hero.hp=20
+  expect(healHero(s,10)).toBeCloseTo(10*penalty)
+  const hooks={sfx(){},message(){},offerUpgrades(){},end(){}}
+  expect(applyUpgrade(s,'maxhp',hooks)).toBe(true)
+  const upgrade=20+(10+BALANCE.skills.statUpgrades.maxHpHealing)*penalty
+  expect(hero.hp).toBeCloseTo(upgrade)
+  tickRelicRecovery(s,.25)
+  const regen=BALANCE.relics.items['dawn-feather'].bonuses.regeneration*.25*penalty
+  expect(hero.hp).toBeCloseTo(upgrade+regen)
+  const mob={type:'slime',hp:0} as never
+  onRelicEvent(s,{type:'hit',mob,damage:100})
+  expect(hero.hp).toBeCloseTo(upgrade+regen+2*penalty)
+  expect(s.combatTelemetry.healing).toBeCloseTo(hero.hp-20)
+  hero.hp=1
+  onRelicEvent(s,{type:'hit',mob,damage:100000})
+  expect(hero.hp).toBeCloseTo(1+hero.max*.08)
+  resetRelics(s)
+  expect(healHero(s,10)).toBeCloseTo(10)
 })
