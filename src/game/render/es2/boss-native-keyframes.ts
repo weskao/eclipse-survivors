@@ -70,6 +70,14 @@ export const BOSS_NATIVE_KEYFRAMES = {
   seraphP2SweepWindup: ['batch-35/eclipse-seraph/windup/seraph-phase2-shadow-sweep-windup-study-a.webp', 1313, 1198, 657.5, 1186],
   seraphP2SweepRelease: ['batch-35/eclipse-seraph/attack/seraph-phase2-shadow-sweep-release-study-a.webp', 1313, 1198, 656, 1189],
   seraphP2SweepRecover: ['batch-35/eclipse-seraph/recover/seraph-phase2-shadow-sweep-recover-study-a.webp', 1312, 1199, 642, 1170],
+  // Batch 36: provisional DEV review poses only; alternative studies are not animation frames.
+  seraphP2VoidRelease: ['batch-36/eclipse-seraph/attack/seraph-phase2-void-fan-release-study-a.webp', 1313, 1198, 657, 1192],
+  seraphP2VoidRecover: ['batch-36/eclipse-seraph/recover/seraph-phase2-void-fan-recover-study-a.webp', 1313, 1198, 657.5, 1194],
+  seraphP2TwilightWindup: ['batch-36/eclipse-seraph/windup/seraph-phase2-twilight-ground-windup-study-a.webp', 1313, 1198, 655, 1185],
+  seraphP2TwilightRelease: ['batch-36/eclipse-seraph/attack/seraph-phase2-twilight-ground-release-study-a.webp', 1454, 1082, 724, 1070],
+  seraphP2TwilightRecover: ['batch-36/eclipse-seraph/recover/seraph-phase2-twilight-ground-recover-study-a.webp', 1313, 1198, 657, 1184],
+  seraphP2Idle: ['batch-36/eclipse-seraph/idle/seraph-phase2-idle-study-a.webp', 1313, 1198, 653.5, 1178],
+  seraphP2Hurt: ['batch-36/eclipse-seraph/hurt/seraph-phase2-hurt-study-a.webp', 1313, 1198, 655, 1174],
   // Not wired: batch-24 frost-glide-key-a (directional move, direction/phase unapproved) and
   // batch-26 titan studies (armor/horn/skirt identity mismatch); both stay QA_PENDING review art.
 } as const
@@ -132,9 +140,20 @@ export function selectBossNativeKeyframe(snapshot: BossSnapshot): NativeBossKeyf
   if (snapshot.id === 'eclipse-seraph') {
     if (motion.phase === 2 && motion.pose === 'transform') return 'seraphAwakeningPhase2'
     if (motion.phase === 2) {
+      if (motion.pose === 'idle') return 'seraphP2Idle'
+      if (motion.pose === 'hurt') return 'seraphP2Hurt'
       if (motion.pose === 'windup') {
         if (snapshot.telegraphs.some(t => t.stage === 'warning' && t.attackId === 'void-fan')) return 'seraphP2VoidWindup'
         if (snapshot.telegraphs.some(t => t.stage === 'warning' && t.attackId === 'shadow-sweep')) return 'seraphP2SweepWindup'
+        if (snapshot.telegraphs.some(t => t.stage === 'warning' && t.attackId === 'twilight-ground')) return 'seraphP2TwilightWindup'
+      }
+      if (snapshot.impacts?.at(-1)?.attackId === 'void-fan') {
+        if (motion.pose === 'attack') return 'seraphP2VoidRelease'
+        if (motion.pose === 'recover') return 'seraphP2VoidRecover'
+      }
+      if (snapshot.impacts?.at(-1)?.attackId === 'twilight-ground') {
+        if (motion.pose === 'attack') return 'seraphP2TwilightRelease'
+        if (motion.pose === 'recover') return 'seraphP2TwilightRecover'
       }
       if (snapshot.impacts?.at(-1)?.attackId === 'shadow-sweep') {
         if (motion.pose === 'attack') return 'seraphP2SweepRelease'
