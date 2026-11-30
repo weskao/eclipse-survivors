@@ -16,7 +16,7 @@
   &nbsp;•&nbsp; <a href="docs/release-process.md">Releases</a>
 </p>
 
-> **Real gameplay images:** All screenshots in this README are captured from the built game (`pnpm build`, output in `dist/`) using a headless browser. The app icon and social preview are composed exclusively from art assets already embedded in the game, rather than unrelated concept images.
+> **Real gameplay images:** All screenshots in this README are captured from the built game (`pnpm build`, output in `dist/`) using a headless browser. The app icon is the owner-approved, ChatGPT-generated six-class eclipse crest; the social preview uses original in-game hero and scene artwork. Neither is a gameplay screenshot.
 
 ## Actual Gameplay Screenshots
 
@@ -86,7 +86,7 @@ The character selection screen shows the **current published version** in its bo
 
 **Android:** Open the website in Chrome, open the browser menu, and choose **Add to Home screen** or **Install app** if available.
 
-The home-screen icon uses the knight sprite from the game. The social preview combines a live gameplay screenshot with the original knight and mage sprites. Both are generated from the game's own assets.
+The home-screen and browser icons use the same text-free six-class eclipse crest (knight, ranger, wizard, shadowblade, spirit summoner and crimson paladin). The canonical 512 × 512 PNG is `assets/icon-512.png`; the exporter only derives smaller and maskable icons from it. The social preview retains the original six-hero Celestial Rift composition.
 
 ## Technology
 
@@ -95,7 +95,7 @@ The home-screen icon uses the knight sprite from the game. The social preview co
 - Static multi-file build with no required runtime CDN or game server
 - Embedded original sound and visual assets, bundled locally by Vite
 - GitHub Pages distribution
-- Mobile app icons and social previews generated from actual in-game character art and gameplay
+- Unified six-class app icon for iOS, Android and browser tabs; social preview from original in-game hero and scene art
 - Automated real-game browser screenshot capture for the README
 
 ## Integration Verification
@@ -143,9 +143,9 @@ src/main.ts                        Vue app entry
 src/game/                          Game engine modules: state, input, math, audio, render (TypeScript)
 src/components/                    Vue 3 UI: menus, HUD and level-up screens
 src/assets/                        Art and music bundled by Vite (for example bgm.mp3)
-assets/icon-192.png                App icon based on the original Crimson Paladin portrait (generated)
+assets/icon-192.png                Android/PWA icon derived from the approved six-class crest
 assets/apple-touch-icon.png        iOS home-screen icon (generated)
-assets/icon-512.png                High-resolution home-screen icon (generated)
+assets/icon-512.png                Canonical approved six-class eclipse crest (512 × 512 PNG)
 assets/icon-maskable-512.png       Android adaptive icon (generated)
 assets/favicon-32.png              Browser tab icon (generated)
 assets/og-cover.png                Social preview: all six original heroes in the Celestial Rift
@@ -160,7 +160,7 @@ docs/release-process.md            Publishing and version guidelines
 
 ## Status and Artwork
 
-Eclipse Survivors is an evolving **playable prototype**. All images displayed above are captured directly from the running game. The installed app icon and share cover use original embedded game sprites; no external fantasy-game screenshots or concept art are presented as gameplay.
+Eclipse Survivors is an evolving **playable prototype**. All images displayed above are captured directly from the running game. The installed app icon is an approved original brand illustration; the share cover uses embedded game artwork. No promotional illustration is presented as gameplay.
 
 ## License
 

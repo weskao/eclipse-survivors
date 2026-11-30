@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export real Eclipse Survivors artwork and gameplay captures, never concept/mockup art."""
+"""Export approved install icons, authentic social art and real gameplay captures."""
 from contextlib import contextmanager
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 ROOT=Path(__file__).resolve().parent.parent
 ASSETS=ROOT/'assets'
+BRAND_ICON=ASSETS/'icon-512.png'
 SRC_ASSETS=ROOT/'src'/'assets'
 DIST=ROOT/'dist'
 ART_NAMES=('knight','ranger','wizard','slime','bat','goblin','golem','boss','ground','courtyard')
@@ -86,35 +87,30 @@ def scene_background(images,size):
     c.alpha_composite(ImageOps.fit(scene,size,method=RESAMPLE))
     return c
 
-def icon512(images):
-    # Crimson Paladin's original 900px illustration is detailed enough for
-    # an identifiable face, silver armor, ruby cloak and gold halo at icon scale.
-    c=scene_background(images,(512,512))
-    c=Image.blend(c,Image.new('RGBA',c.size,(11,9,24,255)),.58)
-    radial_glow(c,(256,180),245,(239,174,93),.58)
-    portrait=images['crimson-paladin']
-    # Crop relative to the canonical square portrait; retain the hero's actual face.
-    w,h=portrait.size
-    portrait=portrait.crop((int(w*.29),0,int(w*.71),int(h*.42)))
-    portrait=ImageOps.fit(portrait,(512,512),method=RESAMPLE)
-    c.alpha_composite(portrait,(0,0))
-    # Lower-edge vignette keeps the character rather than the background dominant.
-    shade=Image.new('RGBA',c.size)
-    d=ImageDraw.Draw(shade)
-    for y in range(410,512):
-        d.line((0,y,512,y),fill=(10,9,21,int(140*(y-410)/102)))
-    c.alpha_composite(shade)
-    return c.convert('RGB')
-
 def maskable_icon(icon):
-    # Separate adaptive Android artwork: important face/halo in central safe zone.
-    base=ImageOps.fit(icon,(512,512),method=RESAMPLE).filter(ImageFilter.GaussianBlur(28))
-    base=Image.blend(base,Image.new('RGB',base.size,(16,11,28)),.58)
-    inset=icon.resize((400,400),RESAMPLE)
-    mask=Image.new('L',(400,400),0)
-    ImageDraw.Draw(mask).ellipse((4,4,396,396),fill=255)
-    base.paste(inset,(56,56),mask.filter(ImageFilter.GaussianBlur(5)))
+    # Preserve all six class emblems; extend the dark backdrop for Android masks.
+    base=Image.blend(icon.filter(ImageFilter.GaussianBlur(36)),Image.new('RGB',(512,512),(12,9,23)),.78)
+    inset=icon.resize((384,384),RESAMPLE)
+    mask=Image.new('L',(384,384),0)
+    ImageDraw.Draw(mask).rectangle((4,4,379,379),fill=255)
+    base.paste(inset,(64,64),mask.filter(ImageFilter.GaussianBlur(3)))
     return base
+
+def render_install_icons(outdir, master_path=BRAND_ICON):
+    # The owner-selected ChatGPT artwork is the canonical compatibility PNG.
+    # Never regenerate the master from a hero portrait or screenshot.
+    outdir=Path(outdir);outdir.mkdir(parents=True,exist_ok=True)
+    master_path=Path(master_path)
+    with Image.open(master_path) as source:
+        if source.size != (512,512) or source.mode != 'RGB':
+            raise ValueError('Approved app icon must be an opaque 512x512 RGB PNG')
+        icon=source.copy()
+    destination=outdir/'icon-512.png'
+    if destination.resolve()!=master_path.resolve():
+        destination.write_bytes(master_path.read_bytes())
+    for size,name in [(32,'favicon-32.png'),(180,'apple-touch-icon.png'),(192,'icon-192.png')]:
+        icon.resize((size,size),RESAMPLE).save(outdir/name,optimize=True)
+    maskable_icon(icon).save(outdir/'icon-maskable-512.png',optimize=True)
 
 def social_cover(images,screenshot=None):
     # The screenshot parameter remains for compatibility with the screenshot exporter.
@@ -170,10 +166,8 @@ def save_social_png(image,path):
 def render_brand_images(screenshot,outdir):
     require_fonts()
     outdir=Path(outdir);outdir.mkdir(parents=True,exist_ok=True)
-    images=get_game_images();icon=icon512(images)
-    for size,name in [(32,'favicon-32.png'),(180,'apple-touch-icon.png'),(192,'icon-192.png'),(512,'icon-512.png')]:
-        icon.resize((size,size),RESAMPLE).save(outdir/name,optimize=True)
-    maskable_icon(icon).save(outdir/'icon-maskable-512.png',optimize=True)
+    render_install_icons(outdir)
+    images=get_game_images()
     save_social_png(social_cover(images,screenshot),outdir/'og-cover.png')
 
 def capture_game(page,filename,upgrade=False):

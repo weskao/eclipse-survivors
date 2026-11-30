@@ -77,6 +77,28 @@ class BrandAssetTests(unittest.TestCase):
                 self.assertLessEqual(x + w, 1200)
                 self.assertLessEqual(y + h, 630)
 
+    def test_install_icons_preserve_the_approved_master(self):
+        """The exporter must never redraw or replace the approved app icon."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            master = root / "icon-512.png"
+            master.write_bytes((ROOT / "assets/icon-512.png").read_bytes())
+            original = master.read_bytes()
+            brand.render_install_icons(root, master_path=master)
+            self.assertEqual(master.read_bytes(), original)
+            with Image.open(master) as source:
+                self.assertEqual(source.size, (512, 512))
+                self.assertEqual(source.mode, "RGB")
+                for name, size in (("favicon-32.png", 32), ("apple-touch-icon.png", 180), ("icon-192.png", 192)):
+                    with self.subTest(asset=name), Image.open(root / name) as output:
+                        self.assertEqual(output.tobytes(), source.resize((size, size), brand.RESAMPLE).tobytes())
+                with Image.open(root / "icon-maskable-512.png") as output:
+                    self.assertEqual(output.size, (512, 512))
+                    self.assertEqual(output.mode, "RGB")
+                    # The central safe area contains the same approved artwork.
+                    self.assertEqual(output.crop((128, 128, 384, 384)).tobytes(),
+                                     source.resize((384, 384), brand.RESAMPLE).crop((64, 64, 320, 320)).tobytes())
+
     def test_outputs_branded_icons_and_social_preview_from_game_art(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
