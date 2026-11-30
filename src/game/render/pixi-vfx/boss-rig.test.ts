@@ -16,8 +16,14 @@ describe('boss rig routing', () => {
     expect(selectBossRig(true, true, snapshot('frost-sovereign'))).toBeNull()
     expect(selectBossRig(true, false, snapshot('frost-sovereign', 1))).toBeNull()
     expect(selectBossRig(true, false, snapshot('frost-sovereign', 3))).toBeNull()
-    for (const id of ['infernal-titan', 'eclipse-seraph'] as const)
-      expect(selectBossRig(true, false, snapshot(id))).toBeNull()
+    expect(selectBossRig(true, false, snapshot('infernal-titan'))).toBe('infernal-titan/phase-2')
+    expect(selectBossRig(false, false, snapshot('infernal-titan'))).toBeNull()
+    expect(selectBossRig(true, true, snapshot('infernal-titan'))).toBeNull()
+    expect(selectBossRig(true, false, snapshot('infernal-titan', 1))).toBeNull()
+    expect(selectBossRig(true, false, snapshot('infernal-titan', 3))).toBeNull()
+    expect(selectBossRig(true, false, { ...snapshot('infernal-titan'), bodyMotion: body('death') })).toBeNull()
+    expect(selectBossRig(true, false, { ...snapshot('infernal-titan'), bodyMotion: body('transform') })).toBeNull()
+    expect(selectBossRig(true, false, snapshot('eclipse-seraph'))).toBeNull()
     expect(selectBossRig(true, false, snapshot('abyss-monarch', 1))).toBeNull()
     expect(selectBossRig(true, false, snapshot('abyss-monarch', 3))).toBeNull()
     expect(selectBossRig(true, false, { ...snapshot(), bodyMotion: body('death') })).toBeNull()
@@ -33,6 +39,13 @@ describe('boss rig routing', () => {
     expect(sampleBossRig(body('attack', 1), 0).cast).toBeCloseTo(1)
     expect(sampleBossRig(body('recover', 0), 0).cast).toBe(1)
     expect(sampleBossRig(body('recover', 1), 0).cast).toBe(0)
+  })
+
+  it('alternates rigid leg swing only during movement', () => {
+    expect(sampleBossRig(body('idle'), .5).stride).toBe(0)
+    expect(sampleBossRig(body('attack'), .5).stride).toBe(0)
+    expect(sampleBossRig(body('move'), Math.PI / 12).stride).toBeCloseTo(.12)
+    expect(sampleBossRig(body('move'), Math.PI / 4).stride).toBeCloseTo(-.12)
   })
 
   it('uses actual facing for movement and a temporary recoil for hurt', () => {

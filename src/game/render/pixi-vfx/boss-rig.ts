@@ -2,8 +2,9 @@ import type { BossBodyMotion, BossSnapshot } from '../../content/bosses/controll
 
 export const ABYSS_RIG_PARTS = ['head', 'torso', 'cloak', 'upper-left', 'fore-left', 'upper-right', 'fore-right', 'crescent', 'orb'] as const
 export const FROST_RIG_PARTS = ['head', 'torso', 'cloak', 'upper-left', 'fore-left', 'upper-right', 'fore-right', 'staff', 'crystal'] as const
-export type BossRigPart = typeof ABYSS_RIG_PARTS[number] | typeof FROST_RIG_PARTS[number]
-export type BossRigId = 'abyss-monarch/phase-2' | 'frost-sovereign/phase-2'
+export const TITAN_RIG_PARTS = ['head', 'torso', 'waist', 'upper-left', 'fore-left', 'upper-right', 'fore-right', 'leg-left', 'leg-right'] as const
+export type BossRigPart = typeof ABYSS_RIG_PARTS[number] | typeof FROST_RIG_PARTS[number] | typeof TITAN_RIG_PARTS[number]
+export type BossRigId = 'abyss-monarch/phase-2' | 'frost-sovereign/phase-2' | 'infernal-titan/phase-2'
 
 /** One routing policy for all Bosses. Unsupported states preserve the existing art. */
 export function selectBossRig(enabled: boolean, reduced: boolean, snapshot: BossSnapshot): BossRigId | null {
@@ -12,6 +13,7 @@ export function selectBossRig(enabled: boolean, reduced: boolean, snapshot: Boss
   if (body.phase !== 2 || body.pose === 'death' || body.pose === 'transform') return null
   if (snapshot.id === 'abyss-monarch') return 'abyss-monarch/phase-2'
   if (snapshot.id === 'frost-sovereign') return 'frost-sovereign/phase-2'
+  if (snapshot.id === 'infernal-titan') return 'infernal-titan/phase-2'
   return null
 }
 
@@ -21,5 +23,6 @@ export function sampleBossRig(body: BossBodyMotion, seconds: number) {
   const clock = Number.isFinite(seconds) ? seconds : 0
   const cast = body.pose === 'windup' ? ease : body.pose === 'attack' ? 1 + Math.sin(p * Math.PI) * .18 : body.pose === 'recover' ? 1 - ease : 0
   const lean = body.pose === 'move' ? (body.facingX ?? 1) * .085 : body.pose === 'hurt' ? -.15 * Math.sin(p * Math.PI) : 0
-  return { cast, lean, bob: Math.sin(clock * 2.2) * .018, cloth: Math.sin(clock * 2.8) * .04, orbit: Math.sin(clock * 1.8) * .06 }
+  const stride = body.pose === 'move' ? Math.sin(clock * 6) * .12 : 0
+  return { cast, lean, stride, bob: Math.sin(clock * 2.2) * .018, cloth: Math.sin(clock * 2.8) * .04, orbit: Math.sin(clock * 1.8) * .06 }
 }

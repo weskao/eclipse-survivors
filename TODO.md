@@ -36,11 +36,15 @@ Target branch: `feature/es4-adventurer-hall-skill-ecosystem`. Check an individua
 
 ### Stage 06 — Infernal Titan
 - [x] Batch 41 review-only ZIP delivered: nine PNG components, provenance, source-edge metadata, README/import.sh/checksums; simulated alpha-preserving WebP preparation passed. Native 3×, knee articulation and live assembly not approved.
-- [ ] Verify Batch 41 remote import and correct joint alignment, segmentation and native detail before promotion.
+- [x] Batch 41 remote inventory and independent binary verification: all nine WebP hashes, byte counts, RIFF dimensions and alpha flags match manifest at `15060d8b`.
+- [x] Implement opt-in Titan P2 rigid rig using shared registry and provisional hip/arm pivots; alternating rigid-leg swing during movement. Full live visual/CI acceptance pending.
+- [ ] Correct joint alignment, cell-edge artifacts, knee segmentation and native detail before promotion.
 - [ ] Author realistic canonical lava-rock armor, core, horns, upper/forearms, hands, thighs and lower legs/feet with joint overlap.
 - [ ] Assemble P1/P2/P3; heavy locomotion, punches, slams, each actual attack, transform and collapse; preserve contact hitbox.
 
 ### Stage 07 — Eclipse Seraph
+- [x] Batch 42 review ZIP delivered: nine transparent PNG parts (head with halo, torso, cloak, upper/forearms, paired whole wings), README/import.sh/checksums; simulated WebP dimensions/alpha verification passed.
+- [ ] Batch 42 remote import, binary verification, isolated halo and segmented wing/cloth refinement; source cell-edge contact, neighboring fringes, 3× density, pivots and live assembly remain QA_PENDING.
 - [ ] Author realistic canonical faceless gold/ivory body, crown, halo, wings, arms and robes; segmented feather and cloth assets.
 - [ ] Assemble P1/P2/P3; wing and robe motion, actual skills, transform and death, with bounded secondary motion.
 

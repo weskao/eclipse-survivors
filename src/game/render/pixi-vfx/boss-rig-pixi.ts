@@ -1,12 +1,13 @@
 import { Container, Sprite, type Texture } from 'pixi.js'
-import { ABYSS_RIG_PARTS, FROST_RIG_PARTS, sampleBossRig, type BossRigPart, type BossRigId } from './boss-rig'
+import { ABYSS_RIG_PARTS, FROST_RIG_PARTS, TITAN_RIG_PARTS, sampleBossRig, type BossRigPart, type BossRigId } from './boss-rig'
 import type { BossBodyMotion } from '../../content/bosses/controller'
 
 // Optional imported review assets. Missing pieces never enter the render path.
-const loaders = import.meta.glob<string>('../../../assets/es2/production/bosses/candidates/rigs/batch-{39,40}/*/phase-2/*.webp', { query: '?url', import: 'default' })
+const loaders = import.meta.glob<string>('../../../assets/es2/production/bosses/candidates/rigs/batch-{39,40,41}/*/phase-2/*.webp', { query: '?url', import: 'default' })
 const registry = {
   'abyss-monarch/phase-2': { batch: 39, parts: ABYSS_RIG_PARTS },
   'frost-sovereign/phase-2': { batch: 40, parts: FROST_RIG_PARTS },
+  'infernal-titan/phase-2': { batch: 41, parts: TITAN_RIG_PARTS },
 } as const
 
 export async function loadBossRigImages(id: BossRigId): Promise<Partial<Record<BossRigPart, HTMLImageElement>> | null> {
@@ -26,6 +27,8 @@ export async function loadBossRigImages(id: BossRigId): Promise<Partial<Record<B
 /** Prototype rigid hierarchy. Cloth skinning and hand sockets still require authored QA. */
 export function createBossRig(id: BossRigId, textures: Partial<Record<BossRigPart, Texture>>) {
   const frost = id === 'frost-sovereign/phase-2'
+  const titan = id === 'infernal-titan/phase-2'
+  const abyss = !frost && !titan
   const root = new Container(), body = new Container()
   root.addChild(body); root.visible = false
   function part(parent: Container, key: BossRigPart, x: number, y: number, height: number, ax = .5, ay = 0): Sprite {
@@ -38,23 +41,26 @@ export function createBossRig(id: BossRigId, textures: Partial<Record<BossRigPar
     parent.addChild(sprite)
     return sprite
   }
-  const cloak = part(body, 'cloak', 0, -.79, .82)
-  const moonLeft = frost ? undefined : part(body, 'crescent', -.31, -.59, .47, .5, .5)
-  const moonRight = frost ? undefined : part(body, 'crescent', .31, -.59, .47, .5, .5)
+  const cloak = titan ? undefined : part(body, 'cloak', 0, -.79, .82)
+  const legLeft = titan ? part(body, 'leg-left', -.15, -.39, .40, .5, .08) : undefined
+  const legRight = titan ? part(body, 'leg-right', .15, -.39, .40, .5, .08) : undefined
+  const moonLeft = abyss ? part(body, 'crescent', -.31, -.59, .47, .5, .5) : undefined
+  const moonRight = abyss ? part(body, 'crescent', .31, -.59, .47, .5, .5) : undefined
   if (moonRight) moonRight.scale.x *= -1 // Symmetric floating ornament only.
-  const orbLeft = frost ? undefined : part(body, 'orb', -.30, -.59, .16, .5, .5)
-  const orbRight = frost ? undefined : part(body, 'orb', .30, -.59, .16, .5, .5)
+  const orbLeft = abyss ? part(body, 'orb', -.30, -.59, .16, .5, .5) : undefined
+  const orbRight = abyss ? part(body, 'orb', .30, -.59, .16, .5, .5) : undefined
   const crystal = frost ? part(body, 'crystal', .29, -.76, .19, .5, .5) : undefined
-  part(body, 'torso', 0, -.68, .69)
-  part(body, 'head', 0, -.96, .35)
+  if (titan) part(body, 'waist', 0, -.43, .23)
+  part(body, 'torso', 0, titan ? -.76 : -.68, titan ? .48 : .69)
+  part(body, 'head', 0, -.96, titan ? .28 : .35)
   const arms = (side: -1 | 1, upper: BossRigPart, fore: BossRigPart) => {
     const shoulder = new Container(), elbow = new Container()
-    shoulder.position.set(side * .19, -.66)
+    shoulder.position.set(side * (titan ? .25 : .19), titan ? -.73 : -.66)
     body.addChild(shoulder)
-    elbow.position.set(side * .07, .17)
+    elbow.position.set(side * (titan ? .09 : .07), titan ? .24 : .17)
     shoulder.addChild(elbow)
-    part(elbow, fore, 0, 0, .25, side < 0 ? .75 : .25, .08)
-    part(shoulder, upper, 0, 0, .29, side < 0 ? .75 : .25, .12)
+    part(elbow, fore, 0, 0, titan ? .34 : .25, side < 0 ? .75 : .25, .08)
+    part(shoulder, upper, 0, 0, titan ? .37 : .29, side < 0 ? .75 : .25, .12)
     return { shoulder, elbow }
   }
   const left = arms(-1, 'upper-left', 'fore-left')
@@ -67,8 +73,12 @@ export function createBossRig(id: BossRigId, textures: Partial<Record<BossRigPar
     pose(motion: BossBodyMotion, clock: number, x: number, y: number, size: number) {
       const p = sampleBossRig(motion, clock)
       root.position.set(x, y); root.scale.set(size)
-      body.position.y = p.bob; body.rotation = p.lean
-      cloak.rotation = p.cloth - p.lean * .3
+      body.position.y = titan ? p.bob * .3 : p.bob; body.rotation = p.lean
+      if (cloak) cloak.rotation = p.cloth - p.lean * .3
+      if (legLeft && legRight) {
+        legLeft.rotation = p.stride
+        legRight.rotation = -p.stride
+      }
       if (moonLeft && moonRight && orbLeft && orbRight) {
         moonLeft.rotation = p.orbit; moonRight.rotation = -p.orbit
         orbLeft.position.y = -.59 + p.orbit * .24; orbRight.position.y = -.59 - p.orbit * .24
