@@ -1,6 +1,7 @@
 // Static checks on the built site (run after `pnpm build`): local-only assets, relative URLs, bundled BGM.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 
 const dist = new URL('../dist/', import.meta.url)
 assert.ok(existsSync(new URL('index.html', dist)), 'dist/index.html missing: run `pnpm build` first')
@@ -16,11 +17,24 @@ assert.doesNotMatch(html, /<(?:script|img|audio|source|link)\b[^>]+(?:src|href)\
 const files = readdirSync(new URL('assets/', dist))
 // QA evidence stays in Git/DEV; neither root statics nor hashed imports may leak.
 const releaseFiles = readdirSync(dist, { recursive: true }).map(file => file.replaceAll('\\', '/'))
+// During the explicit hero migration only, allow the exact bytes of registered
+// four-frame sources. Never allow an arbitrary review image by filename alone.
+const heroRegistry = new URL('../src/game/render/es2/hero-candidate-atlas.ts', import.meta.url)
+const registeredHeroClips = [...readFileSync(heroRegistry, 'utf8').matchAll(/^import \w+ from '(\.\.\/\.\.\/\.\.\/assets\/es2\/production\/heroes\/(?:shadowblade|spirit-summoner|crimson-paladin)\/candidates\/[^'\n]+\/[^'\n]+-4frames@3x\.webp)'$/gm)]
+const digest = file => createHash('sha256').update(readFileSync(file)).digest('hex')
+const migrationHashes = new Set(registeredHeroClips.map(([, path]) => digest(new URL(path, heroRegistry))))
+// Batch 91 is an exact optional provisional asset, absent before manual import.
+const batch91 = new URL('../src/assets/es2/production/heroes/crimson-paladin/candidates/attack-sw-2026-11-30-batch-91/attack-sw-4frames@3x.webp', import.meta.url)
+if (existsSync(batch91)) migrationHashes.add(digest(batch91))
+const isHeroMigrationClip = file => /^assets\/(?:run|attack|special)-(?:east|south|se|sw|w|ne|nw|n)-4frames@3x(?:-[^/]+)?\.webp$/i.test(file)
+
 for (const file of releaseFiles) {
   assert.ok(!/(?:^|\/)imgs(?:[1-9]|10)(?:-[^/]+)?\.(?:png|webp)$/i.test(file)
     && !/(?:^|\/)candidates(?:\/|$)/i.test(file)
     && !/(?:^|\/)(?:result-preview|art-review)(?:\/|$)/i.test(file)
-    && !/(?:^|\/)(?:run|attack|special)-(?:east|south|se|sw|ne|nw|n)-4frames@3x(?:-[^/]+)?\.webp$/i.test(file),
+    && (!/(?:^|\/)(?:run|attack|special)-(?:east|south|se|sw|w|ne|nw|n)-4frames@3x(?:-[^/]+)?\.webp$/i.test(file)
+      || (isHeroMigrationClip(file) && migrationHashes.has(digest(new URL(file, dist)))))
+    && !/(?:^|\/)(?:shadowblade|spirit-summoner|crimson-paladin)-(?:run|attack|special)-[a-z]+-battle-a\d+[^/]*\.webp$/i.test(file),
     'QA-only asset must not ship: ' + file)
 }
 // Identity-mismatched ES3 dissolve sheets are gated on approval; native candidates replace them in play.

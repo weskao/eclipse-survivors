@@ -464,6 +464,7 @@ export function createBossEncounterController(observer: BossEncounterObserver = 
         e.turn = 0
         cancelTransient(e)
         e.recovery = BODY_TRANSFORM_SECONDS
+        e.boss.bodyContactSafeUntil = state.time + BODY_TRANSFORM_SECONDS
         e.transforming = true
         cue(BOSS_DEFINITIONS[e.id].transitionCue)
         notify({ type: 'phase', boss: e.id, phase })

@@ -301,11 +301,12 @@ export function damageHero(s: GameState, n: number, hooks: GameHooks, source?: M
       value: Math.round(actuallyTaken), boss: false, received: true, critical, severity })
   }
   hero.inv = 1
-  if (severity && actuallyTaken > 0) {
+  if (actuallyTaken > 0) {
     const direction = incoming?.angle ?? (source ? Math.atan2(hero.y - source.y, hero.x - source.x) : hero.aimAngle + Math.PI)
-    recordHeroImpact(hero, s.worldClock, direction, severity)
-    emitHitImpact(s, hero.x, hero.y - 22, severity === 'extreme' ? 34 : 24, direction, critical, true)
-  } else impact(s, hero.x, hero.y, 48, '#ff5b69', 1)
+    recordHeroImpact(hero, s.worldClock, direction, severity ?? 'normal')
+    if (severity) emitHitImpact(s, hero.x, hero.y - 22, severity === 'extreme' ? 34 : 24, direction, critical, true)
+    else impact(s, hero.x, hero.y, 48, '#ff5b69', 1)
+  }
   if (shield) {
     impact(s, hero.x, hero.y, 58, '#9ad3ff', 0.4)
     burst(s, hero.x, hero.y, '#bbdcff', 10)
@@ -332,6 +333,7 @@ export function damageHero(s: GameState, n: number, hooks: GameHooks, source?: M
   }
   hooks.sfx(severity === 'extreme' ? 'hurt-extreme' : critical ? 'hurt-critical' : severity === 'heavy' ? 'hurt-heavy' : 'hurt')
   hooks.content?.(s, { type: 'damage', amount: actuallyTaken })
-  hooks.afterDamage?.(actuallyTaken, source)
+  if (incoming?.factionSource) hooks.afterDamage?.(actuallyTaken, source, incoming.factionSource)
+  else hooks.afterDamage?.(actuallyTaken, source)
   if (hero.hp === 0) hooks.end(false)
 }

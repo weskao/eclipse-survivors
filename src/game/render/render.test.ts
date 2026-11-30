@@ -5,7 +5,8 @@ import { createBossEncounterController } from '../content/bosses/controller'
 import { hit } from '../combat'
 import { createFakeCtx, fakeArtwork, fakeCanvasFactory } from './fakes'
 import { createRenderAssets, drawFrame, drawMiniMap } from './index'
-import { drawCharacter } from './characters'
+import { drawCharacter, drawHeroDamageCue } from './characters'
+import { recordHeroImpact, sampleHeroImpact } from '../health-impact'
 import { createFactionBridge } from '../content/enemies/integration'
 import { ENEMY_DEFINITIONS, type FactionKind } from '../content/enemies/definitions'
 import { spawnFactionEnemy } from '../content/enemies/runtime'
@@ -594,4 +595,16 @@ it('keeps living enemy art readable without a bright hit flash when Reduced Flas
   expect(sample(false)).toEqual(['brightness(1.3) sepia(.25)'])
   expect(sample(true)).toEqual(['none'])
   expect(enemy.hit).toBe(.12)
+})
+
+it('draws one high-contrast local hero marker in normal and reduced-flashing modes', () => {
+  const hero={}
+  recordHeroImpact(hero,0,0,'normal')
+  const impact=sampleHeroImpact(hero,0)!
+  for(const quiet of [false,true]){
+    const {ctx,calls}=createFakeCtx()
+    drawHeroDamageCue(ctx,100,100,impact,quiet)
+    expect(calls.filter(c=>c==='stroke')).toHaveLength(2)
+    expect(calls.filter(c=>c==='moveTo')).toHaveLength(4)
+  }
 })

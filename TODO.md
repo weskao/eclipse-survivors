@@ -1,5 +1,13 @@
 # TODO — Eclipse Survivors
 
+## ES4 — Body contact damage and unified hero hurt feedback
+
+- [x] Add explicit contact damage tuning for all catalog identities, shared collision damage and immunity gate.
+- [x] Add bilingual dossier contact damage field, shared by hover and touch detail.
+- [x] Add local body recoil and accessible hit marker for all heroes, without normal-hit camera shake.
+- [x] Initial focused contact, hero feedback, render, step and dossier suites passed on ES4 verification run #46434848779 (281 files / 2685 tests passed, 1 skipped; typecheck failed on a circular balance type, subsequently changed to derive faction keys from raw tuning).
+- [ ] Verify latest full CI including typecheck/build/release, added all-identity/mode/shield and bilingual UI tests; observe baseline RED and verify real mobile/desktop combat readability and tune initial values.
+
 ## Pending artwork — mandatory SVG-to-WebP handoff template
 
 Governing rules: [asset-workflow.md](.claude/rules/asset-workflow.md) and [webp-assets.md](.claude/rules/webp-assets.md). Add a real entry using the following template whenever a new temporary illustration is introduced; this template itself is not an outstanding asset. Reuse the same entry through promotion. Each stage is checked only with evidence. Existing approved WebPs must not be replaced by placeholders.
@@ -57,11 +65,15 @@ The three specializations have nominal 448px split cells from ~313px sources; th
 - [ ] Batch 79: grouped review-page source implemented in `4ae0feda` with navigation in `177f283b` and test-first commit `a62fcf65`. Verify the four groups in the existing DEV page `src/game/render/es2/hero-candidate-preview.html?runReview=crimson-paladin-SW` (other group IDs: shadowblade-SW, spirit-summoner-SW, crimson-paladin-N). Inspect the real 147px panels, decode, hashes and alpha; automated test execution and browser evidence pending. Existing four-frame SW/N gameplay QA clips remain active in DEV; no independent keyframes are admitted.
 - [x] Batch 79: visually inspected all 48 independent GitHub WebPs; selected 25 priority candidates and held 23 without deleting originals. Per-frame reasons, provisional phase references and open gaps: `docs/art-review/hero-batch-80/selection.json` (`8573bd20`). No approval, exact anchor or continuous sequence asserted.
 - [x] Batch 80: record 25 provisional visual head/hip/foot landmarks in `docs/art-review/hero-batch-80/landmarks.json` (`1f773e6f`); these are estimates, not approved ground anchors or verified contact phases.
+- [ ] ES4 hero directional migration: tracked `.env` / `.env.example` default `VITE_HERO_DIRECTIONAL_ANIMATIONS=1`; explicitly registered 27 four-frame clips preferred in DEV and production, missing/unready clip falls back to same-character legacy. `0` disables migration. Renderer, tests and narrow release asset allowlist implemented; full test/build/check-release and desktop/mobile real-game verification pending. Retain `QA_PENDING`; independent keyframes are not admitted by the flag alone. Remove switch after final migration acceptance; keep fallback.
 - [ ] Batch 80: select actual alternate-leg contact/passing/flight poses, verify canonical identity and weapon hand, measure stable body scale and per-frame ground anchors (including flight offsets), and establish verified cyclic timing before binding to the existing renderer. Do not infer continuity from manifest IDs or counts.
 - [ ] Batch 81+: author only verified gaps; retain existing safe same-character fallbacks and avoid duplicate or unapproved mirrored exports. Keep source provenance, native resolution, runtime admission, reduced motion, lazy decode and mobile memory checks separate from art approval.
 - [x] Batches 81–84: confirm 17 additional independent run candidate WebPs and six manifests on `13eb9f3d` after the import staging fix; 65 independent candidates total (15 Shadowblade SW, 19 Spirit Summoner SW, 13 Crimson Paladin SW, 18 Crimson Paladin N), not approved animation frames.
 - [ ] Review the 17 new candidates against the existing 48-frame review, measure actual scale/anchors and verify full gait cycles before changing the battle renderer.
 - [ ] Batch 85: Crimson Paladin SW basic attack remains incomplete. Two generated concept sheets rejected for import (opaque background / core alpha heights 419, 418, 411, 431px below conservative 441px native-detail threshold); four padded review crops are HOLD, not native3x accepted. Other generated results diverged in style or action. Author isolated full-resolution realistic anticipation, strike, follow-through and recovery frames, retain canonical left shield/right sword; do not reflect or activate these drafts.
+- [x] Batch 91: visually review all 12 SW attack candidate PNGs (A01–A12) against the original battle art; shortlist A01 → A06 → A03 → A05, retain other candidates. Verify original PNG hashes against remote manifests, pack translated 768px cells in a 1536px RGBA atlas without resize/reflection, add optional SW normal-attack migration binding and regression coverage.
+- [ ] Batch 91: import the generated atlas WebP and manifest, verify remote hashes, run the renderer in DEV and production, check four-frame timing/identity/anchors at real game size, and complete CI. Provisional migration only; QA_PENDING. Canonical horizontal mid-swing/impact and detailed recovery still need review.
+
 
 See `docs/es2/hero-native-3x-remaining-2026-11-23.md` for historical source details and `.claude/rules/character-art-3x.md` / `character-directions-atlas.md` for the governing contract. The separate costume work below is not included in base art completion.
 
