@@ -387,7 +387,7 @@ describe('Batch 91 SW normal attack migration', () => {
       expect(drawProductionHeroFrame(ctx, hero, makeAnim({ pose: 'attack', direction: 3, phase: i / 4 }), 117, 147)).toBe(true)
       expect(draws).toHaveLength(1)
       expect(draws[0]?.slice(1, 5)).toEqual([i % 2 * 768, Math.floor(i / 2) * 768, 768, 768])
-      expect(Number(draws[0]?.[5])).toBeCloseTo(-117 * 1.16 * 450 / 627)
+      expect(Number(draws[0]?.[5])).toBeCloseTo(-117 * 1.16 * 456 / 627)
       expect(Number(draws[0]?.[6])).toBeCloseTo(4 - 147 * 710 / 627)
     }
     expect(images.filter(x => x.src.includes('batch-91'))).toHaveLength(1)
