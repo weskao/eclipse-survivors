@@ -1,0 +1,49 @@
+name: ES5 paired difficulty screening
+on:
+  push:
+    branches: [feature/es5-stage-02-difficulty-selection]
+    paths:
+      - '.github/workflows/es5-difficulty-screening.yml'
+      - 'src/game/balance/**'
+      - 'src/game/body-contact.ts'
+      - 'src/game/content/difficulty/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: es5-difficulty-screening-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  seed:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Measure 264 matched candidate engine runs
+        env:
+          ES5_DIFFICULTY_SEED: ${{ matrix.seed }}
+          ES5_DIFFICULTY_OUTPUT: artifacts/es5-difficulty/seed-${{ matrix.seed }}.jsonl
+        run: |
+          mkdir -p artifacts/es5-difficulty
+          export ES5_CONFIG_SHA="$(git rev-parse HEAD:src/game/balance)"
+          pnpm exec vitest run src/game/balance-simulation/runner.test.ts -t 'paired difficulty screening shard'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: es5-difficulty-seed-${{ matrix.seed }}
+          path: artifacts/es5-difficulty/seed-*.jsonl
+          if-no-files-found: error
+          retention-days: 30

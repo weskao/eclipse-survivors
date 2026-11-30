@@ -4,7 +4,7 @@ import { MODES } from '../../meta/modes'
 import type { RunModeId } from '../../meta/types'
 import type { AudioSystem } from '../audio/types'
 import { createEngine } from '../engine'
-import type { DifficultyId } from '../content/difficulty/run-config'
+import { difficultyIds, resolveRunConfig, type DifficultyId } from '../content/difficulty/run-config'
 import { seeded, setRandom } from '../math'
 import * as devUnlocked from '../content/meta/dev-unlocked'
 import { HALL_GROUPS } from '../content/meta/hall-talents'
@@ -229,3 +229,64 @@ describe('isolated difficulty engine screening', () => {
     }
   })
 })
+
+
+it('plans exact matched D0/D1/D2 screening across legal Hall builds and all compatible modes', () => {
+  const rows = difficultyScreeningCases(1)
+  expect(rows).toHaveLength(264)
+  expect(new Set(rows.map(row => JSON.stringify(row))).size).toBe(264)
+  expect(rows.filter(row => row.difficulty==='d0')).toHaveLength(48)
+  expect(rows.filter(row => row.difficulty==='d1')).toHaveLength(108)
+  expect(rows.filter(row => row.difficulty==='d2')).toHaveLength(108)
+  for (const row of rows) {
+    expect(row.horizonSeconds).toBe(MODES[row.mode].duration ?? 900)
+    expect(() => resolveRunConfig(row.mode,row.difficulty,true,difficultyIds)).not.toThrow()
+  }
+  expect(() => difficultyScreeningCases(0)).toThrow(RangeError)
+})
+
+/** Offline candidate evidence only. Reuse the actual compatibility resolver and legal V4 fixtures. */
+function difficultyScreeningCases(seed: number) {
+  if (![1,2,3].includes(seed)) throw new RangeError('Expected difficulty screening seed 1–3')
+  const heroes = HALL_GROUPS.filter(group=>group.kind==='hero').map(group=>group.id as HeroId)
+  const modes = Object.keys(MODES) as RunModeId[]
+  return heroes.flatMap(heroId => (['early','mature'] as const).flatMap(stage => modes.flatMap(mode =>
+    difficultyIds.flatMap(difficulty => {
+      try { resolveRunConfig(mode,difficulty,true,difficultyIds) }
+      catch (error) {
+        if (difficulty==='d0' && error instanceof RangeError && error.message==='Difficulty incompatible with mode') return []
+        throw error
+      }
+      return [{heroId,stage,mode,difficulty,seed,policy:'expert' as const,horizonSeconds:MODES[mode].duration??900}]
+    }))))
+}
+
+it.skipIf(!process.env.ES5_DIFFICULTY_SEED)('paired difficulty screening shard', () => {
+  const seed=Number(process.env.ES5_DIFFICULTY_SEED)
+  const output=process.env.ES5_DIFFICULTY_OUTPUT
+  const codeSha=process.env.GITHUB_SHA,configSha=process.env.ES5_CONFIG_SHA
+  if (!output||!codeSha||!configSha) throw new Error('Missing pinned difficulty evidence context')
+  const scenarios=difficultyScreeningCases(seed)
+  writeFileSync(output,'')
+  let measured=0
+  for (const scenario of scenarios) {
+    const context={...scenario,codeSha,configSha,policyVersion:'v1',fixtureVersion:'v1',stepSeconds:1/60}
+    try {
+      const engine=startFixture(scenario.heroId,scenario.stage,scenario.mode,scenario.seed,scenario.difficulty)
+      expect(engine.state.difficulty?.difficulty).toBe(scenario.difficulty)
+      const result=driveScreening(engine,scenario.horizonSeconds,scenario.policy)
+      const metrics={seconds:result.seconds,kills:result.kills,damageDealt:result.damageDealt,damageTaken:result.damageTaken,
+        hp:result.hp,maxHp:result.maxHp,level:result.level,healing:result.telemetry.healing,shieldAbsorbed:result.telemetry.shieldAbsorbed}
+      expect(Number.isFinite(result.seconds)&&result.seconds>0).toBe(true)
+      expect(Number.isFinite(result.damageTaken)&&result.damageTaken>=0).toBe(true)
+      expect(['win','loss','censored']).toContain(result.outcome)
+      appendFileSync(output,JSON.stringify({...context,outcome:result.outcome,metrics})+'\n')
+      measured++
+    } catch(error) {
+      appendFileSync(output,JSON.stringify({...context,outcome:'error',metrics:{},error:String(error)})+'\n')
+      throw error
+    } finally { resetFixture() }
+  }
+  expect(measured).toBe(264)
+  console.log('Measured '+measured+' exact difficulty identities for seed '+seed)
+},45*60*1000)
