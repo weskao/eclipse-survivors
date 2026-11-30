@@ -511,7 +511,9 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
   - [x] Add explicit guarded training reset using the existing run start owner, without settlement; isolated command contract RED 5 failed → GREEN 5/5, actual engine reset regression added; full CI pending.
   - [x] Verify prior isolation, XP suppression and training reset engine tests at `98ef2f9`: 2,722 Vitest passed / 28 skipped; verify and Hall Browser passed (run 46392685575), general CI passed (46392685685). Browser training UI still pending.
   - [x] Extend Build Lab target command to existing faction and named boss catalogs; reuse bounded terrain placement and combat spawn owners. Isolated routing RED 2 failed / 3 passed → GREEN 5/5; actual engine tests added, latest CI pending.
-  - [ ] Verify expanded targets in current real engine, build isolated accessible controls, and implement legal adjustable Hall snapshot; browser training reset and full target coverage remain open.
+  - [x] Expanded target real engine regression passed at `5bae088` (2,723 Vitest passed / 28 skipped; verify job 141762900468). Hall Browser failed on WebKit portrait-320; full gate still open.
+  - [x] Isolate Build Lab audio/accessibility storage and disable auth-only Firebase initialization; actual composition expressions RED 3 failed / 3 passed → GREEN 6/6, engine/App/composable regressions added; current CI pending.
+  - [ ] Build isolated accessible controls and implement legal adjustable Hall snapshot; browser training reset, language preference isolation, and full target coverage remain open.
   - [ ] Implement six actual Tier I Hero Trials with genuine role events; remaining 12 after measurements.
 - [ ] S06-GATE: Independently release-ready (all applicable verification).
 - [ ] S06-MERGED: Authorized integration and reverify.

@@ -72,7 +72,7 @@ const worldMarkerButtons = computed(() => {
 const menuScreen = computed<'menu' | 'level' | 'result' | 'hidden'>(() =>
   ui.mode === 'menu' || ui.mode === 'level' || ui.mode === 'result' ? ui.mode : 'hidden')
 
-const accessibility = createAccessibilityPreferencesController()
+const accessibility = createAccessibilityPreferencesController(engine.buildLab ? null : undefined)
 const accessibilityPreferences = shallowRef<AccessibilityPreferences>(accessibility.current)
 const changeAccessibility = (next: AccessibilityPreferences): void => {
   accessibilityPreferences.value = accessibility.update(next)

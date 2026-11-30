@@ -27,3 +27,5 @@ Security boundary: progress is client-side storage plus the cloud wallet; the DE
 An isolated reward-free Build Lab must not install the interactive world-event director; disabling the legacy `tickWorld` alone does not disable independent encounters and rewards. Preserve normal-engine director initialization and verify both paths in `src/game/engine.test.ts`.
 
 Reward-free training deaths must also suppress XP gem creation at both legacy and faction kill owners, not just block XP grants at collection time; keep actual kill and damage telemetry and ordinary-run drop parity.
+
+Build Lab must pass a null storage boundary to the audio owner and accessibility controller, and skip even auth-only Firebase initialization. Never replace or clear the player's saved audio or accessibility preferences during training; ordinary game persistence remains unchanged.

@@ -1001,6 +1001,31 @@ it('Relic Hunt registers an actual collectible only after its readiness gate and
 
 describe('isolated Stage 06 Build Lab', () => {
   afterEach(() => vi.unstubAllEnvs())
+  it('keeps audio volume changes in memory instead of the ordinary saved settings', () => {
+    vi.stubEnv('DEV', true)
+    vi.stubEnv('VITE_ES4_HALL', '1')
+    vi.stubEnv('VITE_ES2_UNLOCKED', '1')
+    vi.stubEnv('VITE_ES2_FIREBASE_EMULATOR', '0')
+    localStorage.setItem('eclipseMusicVolume', '37')
+    localStorage.setItem('eclipseSfxVolume', '42')
+    try {
+      const lab = createEngine({ buildLab: true })
+      lab.setMusicVolume(65)
+      lab.setSfxVolume(75)
+      expect(lab.ui.musicVolume).toBe(65)
+      expect(lab.ui.sfxVolume).toBe(75)
+      expect(localStorage.getItem('eclipseMusicVolume')).toBe('37')
+      expect(localStorage.getItem('eclipseSfxVolume')).toBe('42')
+      const ordinary = createEngine()
+      expect(ordinary.ui.musicVolume).toBe(37)
+      expect(ordinary.ui.sfxVolume).toBe(42)
+      ordinary.setSfxVolume(55)
+      expect(localStorage.getItem('eclipseSfxVolume')).toBe('55')
+    } finally {
+      localStorage.removeItem('eclipseMusicVolume')
+      localStorage.removeItem('eclipseSfxVolume')
+    }
+  })
   it('rejects production and ordinary engine does not expose training commands', () => {
     expect(engine.buildLab).toBeUndefined()
     vi.stubEnv('DEV', false)

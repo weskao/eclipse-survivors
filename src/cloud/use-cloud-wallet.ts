@@ -7,7 +7,7 @@ type Status = 'unavailable' | 'loading' | 'guest' | 'syncing' | 'synced' | 'erro
 export type AccountNotice = 'success' | 'error'
 export function useCloudWallet(engine: Engine, notify?: (notice: AccountNotice) => void) {
   const runtime = cloudRuntime()
-  const config = runtime.config
+  const config = engine.buildLab ? undefined : runtime.config
   const authOnly = runtime.mode === 'auth-only'
   const status = ref<Status>(config && (engine.cloudWallet || authOnly) ? 'loading' : 'unavailable')
   const user = shallowRef<User | null>(null)

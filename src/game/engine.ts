@@ -238,6 +238,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     id, [1, 2, 3].map(phase => import.meta.env.BASE_URL + 'audio/boss/' + id + '-p' + phase + '.mp3') as [string, string, string],
   ]))
   const audio = opts.audio ?? createAudioSystem({
+    storage: buildLab ? null : undefined,
     bgm: createBgm(BGM_URL),
     menuBgm: createBgm(`${import.meta.env.BASE_URL}audio/eclipse-overture.wav`),
     bossTracks: bossTrackUrls,

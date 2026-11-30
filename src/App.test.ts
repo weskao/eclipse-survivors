@@ -92,6 +92,32 @@ describe('App', () => {
     w.unmount()
   })
 
+  it('does not persist Build Lab accessibility changes to the ordinary profile', async () => {
+    vi.stubEnv('DEV', true)
+    vi.stubEnv('VITE_ES4_HALL', '1')
+    vi.stubEnv('VITE_ES2_UNLOCKED', '1')
+    vi.stubEnv('VITE_ES2_FIREBASE_EMULATOR', '0')
+    const key = 'eclipse-survivors.accessibility.v1'
+    const saved = JSON.stringify({ quality: 'high' })
+    localStorage.setItem(key, saved)
+    try {
+      const engine = { ...createEngine({ buildLab: true }), mount: vi.fn(() => vi.fn()) }
+      const wrapper = mount(App, { props: { engine }, attachTo: document.body })
+      try {
+        engine.openSettings()
+        await nextTick()
+        document.querySelector<HTMLButtonElement>('#es2-quality')!.click()
+        await nextTick()
+        document.querySelector<HTMLElement>('#es2-quality-listbox [data-es2-value="low"]')!.click()
+        await nextTick()
+        expect(document.documentElement.getAttribute('data-es2-quality')).toBe('low')
+        expect(localStorage.getItem(key)).toBe(saved)
+      } finally { wrapper.unmount() }
+    } finally {
+      localStorage.removeItem(key)
+      vi.unstubAllEnvs()
+    }
+  })
   it('applies accessibility preferences to the live page and restores the root on unmount', async () => {
     const engine = { ...createEngine(), mount: vi.fn(() => vi.fn()) }
     const root = document.documentElement
