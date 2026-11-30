@@ -55,7 +55,7 @@ import { setScene } from './scene'
 import { spawnOpeningWave, spawnMob } from './spawn'
 import { actorPose, createState, currentSceneInfo, resetRun, type Pose } from './state'
 import { step } from './step'
-import { emptyHud, equippedSkillHud, type GameCommands, type UiState } from './store'
+import { emptyHud, equippedSkillHud, snapshotResultSkills, type GameCommands, type UiState } from './store'
 import type { AbilityId, ContentEvent, ContentId, EvolutionId, GameHooks, GameMode, GameState, HeroId, JobId, MoveInput, Point, UpgradeId } from './types'
 
 const TREASURE_AUDIO_TIERS = ['common', 'rare', 'epic', 'legendary', 'cursed'] as const
@@ -316,7 +316,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     upgrades: [], specialChoice: null, toastText: '', toastVisible: false, ending: '冒險結束', summary: '', coarsePointer: false,
     runMode: s.runMode, objectiveProgress: null, worldEventMarkers: [], worldEventChoice: null,
     profile: displayProfile(), metaState: metaStore?.get().state ?? null,
-    metaStatus: metaStore?.get().status ?? null, runResult: null, rewards: null,
+    metaStatus: metaStore?.get().status ?? null, runResult: null, resultSkills: [], rewards: null,
   })
   function syncMenuSelection(): void {
     restoreMenuSelection()
@@ -544,6 +544,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         ...(Object.entries(h?.evolutions ?? {}).filter(([, active]) => active).map(([id]) => id as EvolutionId)),
       ],
     }
+    ui.resultSkills = h ? snapshotResultSkills(h, contentRegistry, s) : []
     ui.runResult = stats
     let saveWarning = ''
     if (metaStore) {
@@ -668,6 +669,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     }
     installHallRun(s, hall.snapshot(unlocked, s.heroId))
     ui.runResult = null
+    ui.resultSkills = []
     ui.rewards = null
     ui.specialChoice = null
     keys = {}

@@ -1023,3 +1023,25 @@ it.each(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimso
   expect(hero.vx).toBeGreaterThan(0)
   expect(hero.x).toBeGreaterThan(x)
 })
+
+describe('settled expedition equipment', () => {
+  it('captures the final earned ranks at victory, even before the next HUD refresh, and clears on a new run', () => {
+    engine.selectRunMode('quick')
+    engine.selectHero('knight')
+    engine.start()
+    const s = engine.state
+    s.mobs = []
+    s.hero!.skills.damage = 3
+    s.time = DURATION - .01
+    s.bossSpawned = true
+    s.bossDefeated = true
+    engine.advance(.033)
+    expect(engine.ui.mode).toBe('result')
+    expect(engine.ui.resultSkills).toContainEqual(expect.objectContaining({ id: 'damage', level: 3, description: '所有傷害 +28%' }))
+    const snapshot = engine.ui.resultSkills
+    s.hero!.skills.damage = 5
+    expect(snapshot?.find(skill => skill.id === 'damage')?.level).toBe(3)
+    engine.start()
+    expect(engine.ui.resultSkills).toEqual([])
+  })
+})

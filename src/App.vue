@@ -250,6 +250,7 @@ onBeforeUnmount(() => {
     :ending="ui.ending"
     :summary="ui.summary"
     :run-result="ui.runResult"
+    :result-skills="ui.resultSkills"
     :rewards="ui.rewards"
     :relics="relicCollection"
     :special-choice="ui.specialChoice"

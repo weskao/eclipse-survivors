@@ -17,7 +17,7 @@ const storage = { getItem: () => null, setItem: () => {} }
 afterEach(() => { setLocale('zh-TW', storage); document.body.innerHTML = '' })
 describe('final run skill inspection', () => {
   it.each([true, false])('shows earned skill art, final ranks and Q for victory=%s, with exclusive click details', async victory => {
-    const w = mount(Es2Result, { attachTo: document.body, props: { active: true, still: true, ending: '', summary: '', result: { ...run, victory }, skills } as any })
+    const w = mount(Es2Result, { attachTo: document.body, props: { active: true, still: true, ending: '', summary: '', result: { ...run, victory }, skills } })
     try {
       const root = document.querySelector('.es2-result-skills')!
       expect(root.querySelectorAll('[data-result-skill]')).toHaveLength(3)
@@ -41,12 +41,12 @@ describe('final run skill inspection', () => {
       expect(root.querySelector('[data-result-skill-detail]')).toBeNull()
       await click('damage')
       await w.setProps({ result: { ...run, id: 'result-skills-b' } })
-      expect(root.querySelector('[data-result-skill-detail]')).toBeNull()
+      expect(document.querySelector('.es2-result-skills [data-result-skill-detail]')).toBeNull()
     } finally { w.unmount() }
   })
   it('translates the summary and uses no fictitious equipment for old results', async () => {
     setLocale('en', storage)
-    const w = mount(Es2Result, { attachTo: document.body, props: { active: true, still: true, ending: '', summary: '', result: run, skills: [] } as any })
+    const w = mount(Es2Result, { attachTo: document.body, props: { active: true, still: true, ending: '', summary: '', result: run, skills: [] } })
     try {
       const root = document.querySelector('.es2-result-skills')!
       expect(root.textContent).toContain('Active Ability')
