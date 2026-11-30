@@ -12,13 +12,13 @@ import { BOSS_PACK } from '../packs/bosses'
 import { BOSS_ATTACKS, BOSS_DEFINITIONS, type BossId } from './definitions'
 import { createBossEncounterController, intersectsTelegraph, MAX_BOSS_PROJECTILES } from './controller'
 
-function setup() {
+function setup(sequentialPhases = false) {
   const notices: string[] = []
   const audio: string[] = []
   const controller = createBossEncounterController({
     emit: event => notices.push(event.type),
     cue: id => audio.push(id),
-  })
+  }, { sequentialPhases })
   const state = createState()
   state.mode = 'play'
   state.hero = createHero('knight')
@@ -431,5 +431,38 @@ describe('Boss timing integration', () => {
       spawned: 1, killed: 1, unfinished: 0, killSeconds: 7, phaseSeconds: [3, 0, 4],
     })
     expect(state.combatTelemetry.activeBossTiming).toBeNull()
+  })
+})
+
+describe('Stage 04 isolated ordered phase transitions', () => {
+  it.each(['abyss-monarch','frost-sovereign'] as const)('%s preserves nonlethal burst damage and observes P2 then P3 with bounded recovery', id => {
+    const {state,hooks,controller,notices}=setup(true)
+    const boss=controller.spawn(state,id,{x:170,y:0},hooks)!
+    controller.tick(state,.01,hooks)
+    hit(state,boss,boss.max*.8,hooks)
+    expect(boss.hp).toBeCloseTo(boss.max*.2)
+    controller.tick(state,.01,hooks)
+    expect(controller.hud(state)?.phase).toBe(2)
+    expect(controller.snapshot(state).telegraphs).toHaveLength(0)
+    state.mode='paused'
+    controller.tick(state,10,hooks)
+    expect(controller.hud(state)?.phase).toBe(2)
+    state.mode='play'
+    controller.tick(state,.1,hooks)
+    expect(controller.hud(state)?.phase).toBe(2)
+    controller.tick(state,.8,hooks)
+    expect(controller.hud(state)?.phase).toBe(3)
+    expect(controller.snapshot(state).telegraphs).toHaveLength(0)
+    expect(boss.hp).toBeCloseTo(boss.max*.2)
+    expect(notices.filter(x=>x==='phase')).toHaveLength(2)
+    controller.tick(state,.9,hooks)
+    expect(controller.snapshot(state).telegraphs.length).toBeGreaterThan(0)
+  })
+  it('does not change ordinary boss burst skipping', () => {
+    const {state,hooks,controller}=setup()
+    const boss=controller.spawn(state,'abyss-monarch',{x:170,y:0},hooks)!
+    hit(state,boss,boss.max*.8,hooks)
+    controller.tick(state,.01,hooks)
+    expect(controller.hud(state)?.phase).toBe(3)
   })
 })

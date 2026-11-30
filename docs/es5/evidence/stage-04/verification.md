@@ -1,0 +1,3 @@
+# Stage 04 evidence
+
+Base 66867464cc05d41787e6558fed4282759f8306b8, Stage 02 candidate not release accepted. Ruling: implement isolated nonlethal sequential phase transition before lethal overflow and mythic content; do not expose D3 or claim B01/B02 forms. For opted-in Abyss/Frost only, enter P2 then P3 even after a nonlethal burst across both thresholds, hold each existing 0.85s transformation, clear hazards/audio and retain actual damage. Normal controller unchanged. Actual extracted phase branch RED 3/6 failed → GREEN 6/6; real Vitest authored before code, full verification pending. Lethal overflow and receipt semantics still require integration, unique art/attacks/dossier and device QA absent. No release activation.

@@ -329,7 +329,7 @@ export interface BossEncounterController {
  * Per-engine encounter controller, no global mutable AI and no changes to
  * legacy combat, victory rules, save format, or the integration-owned manifest.
  */
-export function createBossEncounterController(observer: BossEncounterObserver = {}): BossEncounterController {
+export function createBossEncounterController(observer: BossEncounterObserver = {}, options: { readonly sequentialPhases?: boolean } = {}): BossEncounterController {
   let encounter: Encounter | null = null
 
   function notify(event: BossEncounterEvent): void { observer.emit?.(event) }
@@ -457,7 +457,15 @@ export function createBossEncounterController(observer: BossEncounterObserver = 
       e.bodyHold = Math.max(0, e.bodyHold - dt)
       if (e.bodyHold === 0) e.heldBody = undefined
       e.boss.weaknessRemaining = Math.max(0, (e.boss.weaknessRemaining ?? 0) - dt)
-      const phase = phaseFor(e.boss)
+      // Isolated B01/B02 phase-order candidate. Normal encounters retain burst skips.
+      const sequential = options.sequentialPhases && (e.id === 'abyss-monarch' || e.id === 'frost-sovereign')
+      if (sequential && e.transforming && e.recovery > 0) {
+        e.recovery = Math.max(0, e.recovery - dt)
+        if (e.recovery > 0) return
+        e.transforming = false
+      }
+      const targetPhase = phaseFor(e.boss)
+      const phase = sequential && targetPhase > e.phase ? Math.min(targetPhase, e.phase + 1) as 1 | 2 | 3 : targetPhase
       if (phase > e.phase) {
         recordBossPhase(state, e.id, phase)
         e.phase = phase; e.boss.bossPhase = phase
