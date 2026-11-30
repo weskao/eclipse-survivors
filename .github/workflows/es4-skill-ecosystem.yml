@@ -82,11 +82,41 @@ jobs:
           VITE_ES4_HALL=1 VITE_ES2_UNLOCKED=1 pnpm exec vite --host 127.0.0.1 --port 4173 --strictPort > /tmp/es4-hall.log 2>&1 &
           for i in {1..40}; do curl -sf http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           curl -fsS http://127.0.0.1:4173/ >/dev/null
+      - name: Capture runner memory baseline
+        if: matrix.shard != 'gameplay'
+        run: |
+          mkdir -p artifacts/es4-hall-browser
+          {
+            free -h
+            df -h /dev/shm
+            cat /proc/self/cgroup
+            for path in /sys/fs/cgroup/memory.events /sys/fs/cgroup/memory.current /sys/fs/cgroup/memory.max; do
+              if test -r "$path"; then echo "$path"; cat "$path"; fi
+            done
+          } > artifacts/es4-hall-browser/runner-before.txt
       - name: Verify real isolated Hall at representative viewports
         if: matrix.shard != 'gameplay'
         env:
           HALL_QA_SHARD: ${{ matrix.shard }}
+          DEBUG: pw:browser
+          DEBUG_COLORS: '0'
         run: node scripts/es4-hall-browser-qa.mjs
+      - name: Collect crash diagnostics (does not suppress Hall failures)
+        if: failure() && matrix.shard != 'gameplay'
+        run: |
+          mkdir -p artifacts/es4-hall-browser
+          {
+            free -h
+            df -h /dev/shm
+            cat /proc/self/cgroup
+            for path in /sys/fs/cgroup/memory.events /sys/fs/cgroup/memory.current /sys/fs/cgroup/memory.max; do
+              if test -r "$path"; then echo "$path"; cat "$path"; fi
+            done
+            ps -eo pid,ppid,rss,comm --sort=-rss | sed -n '1,25p'
+            echo "Recent kernel memory/process diagnostics (if permitted):"
+            sudo -n dmesg 2>/dev/null | grep -Ei 'out of memory|oom.kill|killed process|segfault|webkit' | tail -n 50 || true
+          } > artifacts/es4-hall-browser/runner-after.txt
+          cat artifacts/es4-hall-browser/runner-after.txt
       - name: Verify controls and result skills
         if: matrix.shard == 'gameplay'
         run: |
