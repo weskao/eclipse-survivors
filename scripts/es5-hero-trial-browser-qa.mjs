@@ -26,6 +26,26 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
         assert.ok(rect.x>=-1 && rect.x+rect.width<=width+1,label+' trial action horizontal bounds')
         const menu=page.locator('[data-trial-variant="menu"]')
         assert.equal(await menu.locator('[data-trial-earned]').count(),3)
+        const tiers=menu.locator('[data-trial-tier]')
+        assert.equal(await tiers.count(),3,label+' three tier actions')
+        for(const tier of [1,2,3]){
+          const option=menu.locator('[data-trial-tier="'+tier+'"]')
+          await option.scrollIntoViewIfNeeded()
+          const bounds=await option.boundingBox()
+          assert.ok(bounds && bounds.width>=43 && bounds.height>=43 && bounds.x>=-1 && bounds.x+bounds.width<=width+1,label+' tier touch bounds '+tier)
+          await activate(option)
+          assert.equal(await option.getAttribute('aria-pressed'),'true')
+          assert.equal(await menu.locator('[data-trial-tier][aria-pressed="true"]').count(),1)
+          assert.ok((await menu.textContent()).includes(String([180,240,510][tier-1])),label+' candidate time '+tier)
+        }
+        // Each browser covers all tier selectors and actually launches a different
+        // tier at each viewport; retain all original drawer and abandonment checks.
+        const tier=width===320?1:width===844?2:3
+        const chosen=menu.locator('[data-trial-tier="'+tier+'"]')
+        await activate(chosen)
+        assert.equal(await chosen.getAttribute('aria-pressed'),'true')
+        const heading=await menu.locator('strong').textContent()
+        await start.scrollIntoViewIfNeeded()
         await page.screenshot({path:dir+'/'+label+'-menu.png'})
         await activate(start)
         const hud=page.locator('[data-trial-variant="hud"]')
@@ -39,6 +59,8 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
         }
         await hud.waitFor({state:'visible'})
         assert.ok((await hud.textContent()).includes(locale==='en-US'?'Time goal':'時間目標'),label+' localized time goal')
+        assert.equal(await hud.locator('strong').textContent(),heading,label+' launched selected tier')
+        assert.ok((await hud.textContent()).includes(String([180,240,510][tier-1])),label+' HUD matches selected tier')
         const hudRect=await hud.boundingBox()
         assert.ok(hudRect && hudRect.x>=-1 && hudRect.x+hudRect.width<=width+1,label+' trial HUD bounds')
         await page.screenshot({path:dir+'/'+label+'-hud.png'})
@@ -57,7 +79,11 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
         await start.waitFor({state:'visible'})
         assert.equal(await menu.locator('[data-trial-earned="true"]').count(),0,label+' abandoned trial has no record')
         assert.deepEqual(errors,[],label)
-        report.push({label,status:'passed'})
+        for(const option of await menu.locator('[data-trial-tier]').all()) {
+          await activate(option)
+          assert.equal(await menu.locator('[data-trial-earned="true"]').count(),0,label+' no stars in any abandoned tier')
+        }
+        report.push({label,tier,status:'passed'})
         await writeFile(dir+'/report.json',JSON.stringify(report,null,2))
       }catch(error){
         console.error('Hero Trial browser failure '+label,await page.evaluate(()=>({mode:window.__test?.mode,infoExpanded:document.querySelector('[data-es2-info-toggle]')?.getAttribute('aria-expanded'),trialVariants:[...document.querySelectorAll('[data-trial-variant]')].map(el=>({variant:el.getAttribute('data-trial-variant'),width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height})),text:document.body.innerText.slice(-1000)})).catch(()=>null),errors)
