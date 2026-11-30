@@ -280,6 +280,24 @@
     [
       "plague-carrier",
       "frost-wraith"
+    ],
+    [
+      "fire-imp",
+      "frost-wraith"
+    ],
+    [
+      "berserker",
+      "crystal-sentinel"
+    ],
+    [
+      "dark-archer",
+      "shadow-assassin"
+    ],
+    [
+      "plague-carrier",
+      "fire-imp",
+      "phantom",
+      "necromancer"
     ]
   ]
 }

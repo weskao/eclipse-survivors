@@ -290,3 +290,19 @@ it('D2 preserves recovery and the existing actor cap', () => {
   expect(bridge.runtime.enemies).toHaveLength(0)
   expect(s.mobs.length).toBe(MAX_MOBS)
 })
+
+it('D2 rotates all eight candidate faction rosters in real spawn pulses without creating extra actors', () => {
+  const rosters=BALANCE.enemies.advancedEncounterRosters
+  expect(rosters).toHaveLength(8)
+  for(let cycle=0;cycle<8;cycle++) {
+    for(let sequence=0;sequence<rosters[cycle]!.length;sequence++) {
+      const s=setup(),bridge=createFactionBridge({random:seeded(10)})
+      s.runMode='endless';s.bossSpawned=true;s.directorSeed=0;s.time=cycle*48+20;s.factionSpawnSequence=sequence
+      s.difficulty=resolveRunConfig('endless','d2',true,['d2'])
+      setRandom(seeded(8))
+      tickSpawning(s,.016,spyHooks(),undefined,0,bridge)
+      expect(bridge.runtime.enemies).toHaveLength(1)
+      expect(bridge.runtime.enemies[0]!.kind).toBe(rosters[cycle]![sequence])
+    }
+  }
+})
