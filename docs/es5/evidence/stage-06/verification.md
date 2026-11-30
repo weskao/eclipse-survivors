@@ -56,3 +56,17 @@ Reuse the existing 270-case screening matrix but invoke startHeroTrial rather th
 
 ## Follow-up — mobile information drawer browser regression
 At `af29487` general CI, actual 270-case Tier I screening and Verify passed (285 files, 2748 passed, 29 skipped). Browser failure: locator resolved to hidden actual trial HUD section, matching intentional collapsed mobile drawer in hud.css and .claude/rules/hud-layout.md. Build Lab 6/6 passed. Fix test to exercise existing accessible info toggle, assert collapsed/expanded/closed states, then actual abandonment. Use #leave (pause dialog action is not a descendant of #paused). Add label, mode, drawer state, trial geometry and page errors to failure log. No gameplay/CSS change or reduced assertion; exact-head browser verification pending.
+
+## Follow-up — actual Tier I artifact analysis (not human success rates)
+Run 46413866068, code `af29487c13637cc719b2df9aa0bdeb7224c964a1`, config tree `1c545746093d7f1a391f970c89cca5a2bf4c8738`. Downloaded six ZIPs (45 rows each), parsed JSONL and checked all SHA fields. 36 wins / 191 losses / 43 censored; 227 saved terminal receipts, 28 three-star runs. Counts use all 45 observations per hero; censored runs are not losses and not settled.
+
+| Hero | Win | Loss | Censored | Saved role star | Three stars | Role count min/median/max |
+|---|---:|---:|---:|---:|---:|---|
+| Knight | 10 | 33 | 2 | 12 | 2 | 0/0/3 |
+| Ranger | 2 | 37 | 6 | 25 | 2 | 0/30/116 |
+| Wizard | 10 | 33 | 2 | 25 | 10 | 2/14/52 |
+| Shadowblade | 4 | 27 | 14 | 13 | 4 | 0/7/26 |
+| Spirit Summoner | 3 | 29 | 13 | 24 | 3 | 8/68/102 |
+| Crimson Paladin | 7 | 32 | 6 | 35 | 7 | 2/4/11 |
+
+Fresh builds cleared 2/54, legacy 6/54, early 5/54, mid 5/54, mature 18/54. Decision: do not infer human rates, expand to tiers II/III, or adjust enemy HP/role thresholds merely from these synthetic results. Knight's periodic Q and simultaneous dash poorly represent active guard timing; add an offline paired alternative recognizing actual visible incoming legacy projectiles and aimed slam windup, avoiding dash during immunity. Same expert policy, 15 stage/seed pairs (30 extra runs) with unchanged real encounter and tuning. Other policies/baseline unchanged; no fake role events. Tests written first; source module absent (RED contract), integrated execution pending. Candidate timing heuristic does not cover all faction or named-boss attacks. CI evidence required before further balance decisions.

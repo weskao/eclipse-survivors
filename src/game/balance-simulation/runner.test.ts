@@ -223,6 +223,32 @@ it.skipIf(!process.env.ES5_ROLE_SCREENING_HERO)('role evidence screening', () =>
   expect(measured).toBe(stages.length * policies.length * seeds.length)
 }, 25 * 60 * 1000)
 
+// Same expert policy, legal fixtures and seeds; vary only the timing of Knight's
+// actual guard and avoid dashing while immune. Do not overwrite the 270 baseline.
+it.skipIf(process.env.ES5_ROLE_SCREENING_HERO !== 'knight')('role evidence screening paired Knight guard', () => {
+  const output = process.env.ES5_ROLE_SCREENING_OUTPUT! + '.guard-policy.jsonl'
+  const codeSha = process.env.GITHUB_SHA, configSha = process.env.ES5_CONFIG_SHA
+  if (!codeSha || !configSha) throw new Error('Missing pinned guard screening context')
+  const criteria = getHeroTrialCriteria('hero-trial:knight:1')!
+  writeFileSync(output, '')
+  for (const stage of ['fresh', 'legacy', 'early', 'mid', 'mature'] as const) for (const seed of [1, 2, 3]) {
+    const pair = []
+    for (const timedKnightGuard of [false, true]) {
+      try {
+        const engine = startFixture('knight', stage, 'quick', seed, true)
+        const result = driveScreening(engine, criteria.timeTargetSeconds, 'expert', timedKnightGuard)
+        const evaluation = evaluateHeroTrial('hero-trial:knight:1', criteria, engine.ui.runResult, result.telemetry.roleEvents, result.seconds)
+        expect(engine.ui.heroTrialResult?.evaluation ?? null).toEqual(evaluation)
+        const row = { stage, seed, codeSha, configSha, timedKnightGuard, outcome: result.outcome, seconds: result.seconds,
+          roleEvents: result.telemetry.roleEvents, specialCasts: result.telemetry.specialCasts, damageTaken: result.damageTaken, stars: evaluation }
+        pair.push(row)
+        appendFileSync(output, JSON.stringify(row) + '\n')
+      } finally { resetFixture() }
+    }
+    console.log('Knight guard pair ' + JSON.stringify(pair))
+  }
+}, 25 * 60 * 1000)
+
 // Actual crash cases from baseline 46357657312 seeds 1–4, not invented fixtures.
 const crashCases = [
   ["crimson-paladin", "early", "boss-rush", "expert", 4, 480],

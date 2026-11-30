@@ -1,5 +1,6 @@
 import type { Engine } from '../engine'
 import { finishBossTiming } from '../combat-telemetry'
+import { knightGuardOpportunity } from './guard-policy'
 
 const FIXED_STEP = 1 / 60
 const POLICIES = {
@@ -11,7 +12,7 @@ export type ScreeningPolicy = keyof typeof POLICIES
 const DIRECTIONS = [{ x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 }]
 
 /** Drive only normal engine commands. Offline policy is synthetic, not a human skill rating. */
-export function driveScreening(engine: Engine, horizonSeconds: number, policy: ScreeningPolicy) {
+export function driveScreening(engine: Engine, horizonSeconds: number, policy: ScreeningPolicy, timedKnightGuard = false) {
   if (!Number.isFinite(horizonSeconds) || horizonSeconds <= 0 || horizonSeconds > 900)
     throw new RangeError('Expected a positive screening horizon <= 900 seconds')
   if (!Object.hasOwn(POLICIES, policy)) throw new RangeError('Unknown screening policy')
@@ -54,8 +55,10 @@ export function driveScreening(engine: Engine, horizonSeconds: number, policy: S
     if (input.moveEvery && steps % input.moveEvery === 0) {
       engine.setStick(DIRECTIONS[Math.floor(steps / input.moveEvery) % DIRECTIONS.length]!)
     }
-    if (steps % input.specialEvery === 0) engine.activateHeroSpecial()
-    if (input.dashEvery && steps % input.dashEvery === 0) engine.dash()
+    if (timedKnightGuard && s.heroId === 'knight') {
+      if (engine.ui.heroSpecial?.cooldown === 0 && knightGuardOpportunity(s)) engine.activateHeroSpecial()
+    } else if (steps % input.specialEvery === 0) engine.activateHeroSpecial()
+    if (input.dashEvery && steps % input.dashEvery === 0 && !(timedKnightGuard && s.heroId === 'knight' && (s.hero?.inv ?? 0) > 0)) engine.dash()
     if (mode() !== 'play') continue
     const before = s.time
     engine.advance(FIXED_STEP)
