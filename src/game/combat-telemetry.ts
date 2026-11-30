@@ -1,3 +1,4 @@
+import { relicHealingMultiplier } from './content/relics/runtime'
 import type { GameState, HeroId } from './types'
 
 export interface CombatSample { seconds: number; xp: number; kills: number; dps: number; enemies: number; killsPerMinute: number; hp: number | null; maxHp: number | null; damageTaken: number; overkill: number }
@@ -59,11 +60,11 @@ export function recordKnightGuardBlock(s: GameState, amount: number): void {
 }
 
 /** Restore only missing HP; never count overheal or revive a defeated hero. */
-export function healHero(s: GameState, amount: number): number {
+export function healHero(s: GameState, amount: number, cap = Infinity): number {
   const hero = s.hero
   if (!hero || hero.hp <= 0 || hero.hp >= hero.max || !Number.isFinite(amount) || amount <= 0) return 0
   const before = hero.hp
-  hero.hp = Math.min(hero.max, before + amount)
+  hero.hp = Math.min(hero.max, before + Math.min(cap, amount * relicHealingMultiplier(s)))
   const restored = hero.hp - before
   s.combatTelemetry.healing += restored
   return restored
