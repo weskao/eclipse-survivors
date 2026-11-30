@@ -223,3 +223,70 @@ describe('commit slot verification', () => {
     expect(result).toMatchObject({ ok: false, reason: 'storage-failure', rewards: [] })
   })
 })
+
+
+describe('cloud wallet uses the existing durable v3 writer', () => {
+  it('restores only the wallet and keeps local research and receipt history', () => {
+    const storage = memoryStorage()
+    const store = createMetaProgressionStore(storage)
+    expect(store.settle({ stats: run('cloud-local-run') }).ok).toBe(true)
+    const before = store.get().state!
+    expect(store.applyCloudWallet({ embers: 250, revision: 2 }, before.embers, false).ok).toBe(true)
+    const after = createMetaProgressionStore(storage).get().state!
+    expect(after).toEqual({ ...before, embers: 250, cloudWallet: { embers: 250, revision: 2 } })
+  })
+  it('acknowledges the uploaded balance without losing a subsequent local transaction', () => {
+    const storage = memoryStorage()
+    const store = createMetaProgressionStore(storage)
+    expect(store.applyCloudWallet({ embers: 100, revision: 1 }, 0, false).ok).toBe(true)
+    expect(store.settle({ stats: run('while-syncing') }).ok).toBe(true)
+    const local = store.get().state!.embers
+    expect(local).toBeGreaterThan(100)
+    expect(store.applyCloudWallet({ embers: 100, revision: 2 }, 100, false).ok).toBe(false)
+    expect(store.applyCloudWallet({ embers: 100, revision: 2 }, 100, true).ok).toBe(true)
+    expect(store.get().state).toMatchObject({ embers: local, cloudWallet: { embers: 100, revision: 2 } })
+  })
+  it('retains the last cloud revision after resetting the local balance', () => {
+    const store = createMetaProgressionStore(memoryStorage())
+    expect(store.applyCloudWallet({ embers: 100, revision: 3 }, 0, false).ok).toBe(true)
+    expect(store.reset().ok).toBe(true)
+    expect(store.get().state).toMatchObject({ embers: 0, cloudWallet: { embers: 100, revision: 3 } })
+  })
+  it('does not acknowledge a failed local cloud restore', () => {
+    const storage = memoryStorage()
+    const store = createMetaProgressionStore(storage)
+    storage.failOn(META_V3_HEAD_KEY)
+    expect(store.applyCloudWallet({ embers: 100, revision: 1 }, 0, false).ok).toBe(false)
+    expect(store.get().state?.embers).toBe(0)
+    expect(store.get().state?.cloudWallet).toBeUndefined()
+  })
+  it('adopts a full guest snapshot into a fresh account with the first cloud wallet', () => {
+    const guest = createMetaProgressionStore(memoryStorage())
+    expect(guest.settle({ stats: run('guest-run') }).ok).toBe(true)
+    const source = guest.get()
+    const wallet = { embers: source.state!.embers, revision: 1 }
+    const storage = memoryStorage()
+    const account = createMetaProgressionStore(storage)
+    expect(account.adoptGuest(source, wallet).ok).toBe(true)
+    expect(createMetaProgressionStore(storage).get().state).toEqual({ ...source.state, cloudWallet: wallet })
+    expect(account.adoptGuest(source, wallet).ok).toBe(false)
+  })
+  it('rejects adoption into a used account or with a mismatched wallet', () => {
+    const guest = createMetaProgressionStore(memoryStorage())
+    expect(guest.settle({ stats: run('guest-run') }).ok).toBe(true)
+    const source = guest.get()
+    const embers = source.state!.embers
+    expect(createMetaProgressionStore(memoryStorage()).adoptGuest(source, { embers: embers + 1, revision: 1 }).ok).toBe(false)
+    const used = createMetaProgressionStore(memoryStorage())
+    expect(used.settle({ stats: run('account-run') }).ok).toBe(true)
+    expect(used.adoptGuest(source, { embers, revision: 1 }).ok).toBe(false)
+  })
+  it('releases moved guest embers only at the expected balance', () => {
+    const guest = createMetaProgressionStore(memoryStorage())
+    expect(guest.settle({ stats: run('guest-run') }).ok).toBe(true)
+    const before = guest.get().state!
+    expect(guest.releaseEmbers(before.embers + 1).ok).toBe(false)
+    expect(guest.releaseEmbers(before.embers).ok).toBe(true)
+    expect(guest.get().state).toEqual({ ...before, embers: 0 })
+  })
+})

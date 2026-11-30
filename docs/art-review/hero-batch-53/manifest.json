@@ -1,0 +1,284 @@
+{
+  "status": "QA_PENDING",
+  "hero": "shadowblade",
+  "heroId": "shadowblade",
+  "pose": "run",
+  "direction": null,
+  "requestedDirection": "SE",
+  "directionVerified": false,
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "mirrorAllowed": false,
+  "frameCount": 5,
+  "sourceProvenance": {
+    "referenceCommit": "1482a3c51e0389d411dfe9c57f1ecb3ff557d872",
+    "battleAssetPath": "src/assets/es2/production/heroes/shadowblade/run-attack@3x.webp",
+    "battleAssetBlob": "9d9092c76653b221151f79308255d04c1fce6b5e",
+    "portraitBlob": "db35701203ff32e2c072b2c8099817ccd3196890",
+    "referenceConditioningVerified": false,
+    "source": "Five recovered image-generation outputs from previous turn; exact per-file generation-ID mapping not verified."
+  },
+  "frames": [
+    {
+      "id": "run-direction-study-a01",
+      "file": "run-direction-study-a01@3x.webp",
+      "sourceFile": "run-direction-study-a01-source.webp",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          17,
+          130,
+          1220,
+          1187
+        ],
+        "coreExtent": [
+          1203,
+          1057
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          49,
+          110,
+          710,
+          692
+        ],
+        "coreExtent": [
+          661,
+          582
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "5fbf3445c40b45b42b81d8246ace8f2be25292e7b77922f34a07821cc3ac776c",
+      "outputPngSHA256": "ae360ecb7b99c2e435bfdf7a2d5548a4981ddda758c78fe01133ca35590bda25",
+      "originalFilename": "\u7d2b\u5f71\u75be\u884c_\u6697\u5203\u843d\u5730\u77ac\u9593.png",
+      "resampled": true,
+      "scale": 0.5502392344497608,
+      "mirror": false,
+      "footAnchor": null,
+      "bytes": 183424,
+      "webpSHA256": "8c8ffff3e8f8cd78ec9e6bd2751ec096087555677f3d399d38afb8033f8f35b2",
+      "sourceBytes": 484436,
+      "sourceSHA256": "9a6a7b3759f8435d087cce6c623975141e26cdcd997e899a2ef8cae03c585f7b"
+    },
+    {
+      "id": "run-direction-study-a02",
+      "file": "run-direction-study-a02@3x.webp",
+      "sourceFile": "run-direction-study-a02-source.webp",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          38,
+          113,
+          1210,
+          1094
+        ],
+        "coreExtent": [
+          1172,
+          981
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          60,
+          101,
+          705,
+          641
+        ],
+        "coreExtent": [
+          645,
+          540
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "2ae0a6b87f315b85794af1d0c7efc543815a17c748648ad400ddbdd7845507d3",
+      "outputPngSHA256": "ccbfdd4401079a39e0308d1d68b4e5795d73334b4ecc586d001c6b9858a2ea41",
+      "originalFilename": "\u7d2b\u7130\u5f71\u5203\u51cc\u7a7a\u75be\u884c.png",
+      "resampled": true,
+      "scale": 0.5502392344497608,
+      "mirror": false,
+      "footAnchor": null,
+      "bytes": 179422,
+      "webpSHA256": "e6aa7e6d1f224e343499bb2c51ab9ad8f7af2da8f57d4b765082ebda33d6f40f",
+      "sourceBytes": 479082,
+      "sourceSHA256": "193cf7f966c71798191fd3035741730c051774cd53e86ce6c2ea9ee16585852f"
+    },
+    {
+      "id": "run-direction-study-a03",
+      "file": "run-direction-study-a03@3x.webp",
+      "sourceFile": "run-direction-study-a03-source.webp",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          24,
+          148,
+          1212,
+          1169
+        ],
+        "coreExtent": [
+          1188,
+          1021
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          52,
+          120,
+          706,
+          682
+        ],
+        "coreExtent": [
+          654,
+          562
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "ce5800dfe4a210176bcc3b459b4b89763b29371db55d81e45dd4ddf8a93ef1d5",
+      "outputPngSHA256": "2a08c987946aeda06dbb074e7bc0909c893e0319c12c22738ee1d00215776087",
+      "originalFilename": "\u7d2b\u7130\u75be\u884c\u7684\u5f71\u5203\u523a\u5ba2.png",
+      "resampled": true,
+      "scale": 0.5502392344497608,
+      "mirror": false,
+      "footAnchor": null,
+      "bytes": 181208,
+      "webpSHA256": "8b19863b4a4d21e4fb13c43bc6f21580ca8604fda1ad6ae652b90c3dfea8954c",
+      "sourceBytes": 485698,
+      "sourceSHA256": "830d5c45a78e161c8442dd3e81f6b2dd726792e96da38094fdefa92f4c6be32a"
+    },
+    {
+      "id": "run-direction-study-a04",
+      "file": "run-direction-study-a04@3x.webp",
+      "sourceFile": "run-direction-study-a04-source.webp",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          49,
+          127,
+          1199,
+          1149
+        ],
+        "coreExtent": [
+          1150,
+          1022
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          66,
+          109,
+          699,
+          671
+        ],
+        "coreExtent": [
+          633,
+          562
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "7df955a60a82873d259cad76ae4006fc8df6099115ea97380b7c57bd258c5f63",
+      "outputPngSHA256": "6971e66b10e8ad1f4df985bb06f3f695c508ffebd9e5bba0c4abdae596b2335b",
+      "originalFilename": "\u7d2b\u7130\u75be\u884c\u7684\u6697\u5f71\u523a\u5ba2.png",
+      "resampled": true,
+      "scale": 0.5502392344497608,
+      "mirror": false,
+      "footAnchor": null,
+      "bytes": 154370,
+      "webpSHA256": "d0b006058f15c982e62617ab3c76184a77f6b94219379916c97b588fe2a5764e",
+      "sourceBytes": 403826,
+      "sourceSHA256": "a692a5dd0658dd9bd7bb416bc17cf981cb34bf883dcddcc53cca5e862f3b5325"
+    },
+    {
+      "id": "run-direction-study-a05",
+      "file": "run-direction-study-a05@3x.webp",
+      "sourceFile": "run-direction-study-a05-source.webp",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          44,
+          105,
+          1212,
+          1178
+        ],
+        "coreExtent": [
+          1168,
+          1073
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          63,
+          97,
+          706,
+          687
+        ],
+        "coreExtent": [
+          643,
+          590
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "495d05059cffcf5984b31beba30f7a07d37b9e1dc47a0fc43b8a640d0a751aad",
+      "outputPngSHA256": "210464d3d30dfb9ff911cf8ebd1408aace1cc26a0702dc844a8c033ac0f5f538",
+      "originalFilename": "\u7d2b\u9727\u75be\u884c\u7684\u6697\u5f71\u523a\u5ba2.png",
+      "resampled": true,
+      "scale": 0.5502392344497608,
+      "mirror": false,
+      "footAnchor": null,
+      "bytes": 174766,
+      "webpSHA256": "7c8006098ca5b2060fa83f6d7d058010eaf7f37b2d3f6246c06e1eae6cd81466",
+      "sourceBytes": 460472,
+      "sourceSHA256": "b4179b218b5f12156f1c66dfe4f54c40a7a4ab7472dd80ece3d49f4e38f56504"
+    }
+  ],
+  "reviewNotes": [
+    "These are direction studies only, not approved sprites. Rear/side-right view does not establish SE (front-right).",
+    "Face covering differs from the canonical uncovered face; upper-arm armor and dagger shape also require visual review.",
+    "Five independent images are not an ordered continuous animation. No runtime integration.",
+    "Original PNGs are retained in the handoff. All normalized PNGs use identical downsampling and transparent padding, no upscaling or mirroring.",
+    "WebP conversion occurs on owner Mac via Polytool."
+  ]
+}

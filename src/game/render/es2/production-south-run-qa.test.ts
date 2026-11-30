@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { drawProductionHeroFrame, loadProductionHeroes, productionHeroSouthRunRect, productionHeroQAEastRect, PRODUCTION_HERO_SOUTH_RUN_SOURCES } from './production-heroes'
-import { HERO_DIAGONAL_RUN_ATLASES, HERO_NORTHERN_RUN_ATLASES } from './hero-candidate-atlas'
+import { HERO_DIAGONAL_RUN_ATLASES, HERO_NORTHERN_RUN_ATLASES, HERO_WEST_RUN_ATLASES } from './hero-candidate-atlas'
 import { sampleHeroAnimation, type HeroAnimation } from '../animation'
 import { createHero, createState } from '../../state'
 import type { Ctx2D } from '../ctx'
@@ -9,7 +9,7 @@ const makeAnim = (overrides: Partial<HeroAnimation> = {}): HeroAnimation => ({
   pose: 'run', direction: 2, frame: 0, count: 10, phase: 0, reducedMotion: false, ...overrides,
 })
 
-describe('three-hero south-run gameplay QA (never default production)', () => {
+describe('three-hero directional animation migration', () => {
   it('uses the three real committed 2x2 WebP candidates, not generated placeholders', () => {
     expect(Object.keys(PRODUCTION_HERO_SOUTH_RUN_SOURCES).sort()).toEqual([
       'crimson-paladin', 'shadowblade', 'spirit-summoner',
@@ -137,8 +137,8 @@ describe('three-hero south-run gameplay QA (never default production)', () => {
       return image
     }, true)
     expect(images).toHaveLength(3)
-    const facing = { NW: 5, N: 6, NE: 7 } as const
-    for (const clip of HERO_NORTHERN_RUN_ATLASES) {
+    const facing = { W: 4, NW: 5, N: 6, NE: 7 } as const
+    for (const clip of [...HERO_NORTHERN_RUN_ATLASES, ...HERO_WEST_RUN_ATLASES]) {
       const calls: unknown[][] = []
       const ctx = { save: () => {}, restore: () => {}, drawImage: (...args: unknown[]) => calls.push(args) } as unknown as Ctx2D
       const count = images.length
@@ -152,13 +152,36 @@ describe('three-hero south-run gameplay QA (never default production)', () => {
     }
   })
 
+  it('uses the batch-14 independent Crimson Paladin W, NE and NW run clips', () => {
+    const paladin = [...HERO_NORTHERN_RUN_ATLASES, ...HERO_WEST_RUN_ATLASES]
+      .filter(clip => clip.hero === 'crimson-paladin')
+    for (const direction of ['W', 'NE', 'NW'] as const) {
+      const clip = paladin.find(c => c.direction === direction)
+      expect(clip?.url, direction).toContain('/run-' + direction.toLowerCase() + '-2026-11-25-batch-14/')
+    }
+  })
+
+  it('explicit directional-only review still excludes East candidates', () => {
+    const heroes = loadProductionHeroes(() => ({ src: '' }) as HTMLImageElement, false)
+    type QA = HTMLImageElement & {
+      qaSouthRunUrl?: string; qaDiagonalSources?: Record<number, unknown>; qaEastSources?: unknown
+    }
+    for (const id of ['shadowblade', 'spirit-summoner', 'crimson-paladin'] as const) {
+      const hero = heroes[id] as QA
+      expect(hero.qaSouthRunUrl, id).toContain('run-south-4frames@3x.webp')
+      expect(hero.qaEastSources, id).toBeUndefined()
+    }
+    expect(Object.keys((heroes['crimson-paladin'] as QA).qaDiagonalSources ?? {}).sort())
+      .toEqual(['1', '3', '4', '5', '6', '7'])
+  })
+
   it('never loads QA images when disabled', () => {
     const images: HTMLImageElement[] = []
     const heroes = loadProductionHeroes(() => {
       const image = { src: '' } as HTMLImageElement
       images.push(image)
       return image
-    }, false)
+    }, false, false)
     expect(images).toHaveLength(3)
     expect((heroes.shadowblade as HTMLImageElement & { qaSouthRunUrl?: string }).qaSouthRunUrl).toBeUndefined()
     expect((heroes.shadowblade as HTMLImageElement & { qaDiagonalSources?: unknown }).qaDiagonalSources).toBeUndefined()
@@ -188,7 +211,7 @@ describe('explicitly permitted horizontal candidate reuse', () => {
     expect(scales).toEqual([[-1, 1]])
   })
 
-  it('does not substitute West attack, special, staff or sword/shield candidates', () => {
+  it('does not mirror East candidates onto the staff or sword/shield West run', () => {
     const images: HTMLImageElement[] = []
     const heroes = loadProductionHeroes(() => {
       const image = { src: '', complete: true,
@@ -205,7 +228,9 @@ describe('explicitly permitted horizontal candidate reuse', () => {
     }
     // Verify the strict resolver also retains its existing East-only default.
     expect(productionHeroQAEastRect(makeAnim({ direction: 4, pose: 'attack' }))).toBeNull()
-    expect(images.every(image => !image.src.includes('/candidates/'))).toBe(true)
+    // Only the Paladin's independently authored West clip may load; never an East reflection.
+    expect(images.filter(image => image.src.includes('/candidates/')).map(image => image.src))
+      .toEqual([HERO_WEST_RUN_ATLASES[0].url])
   })
 })
 
@@ -281,5 +306,95 @@ describe('Shadowblade real-state to Canvas continuity', () => {
     draw(makeAnim({ direction: 0, pose: 'cast', special: true, phase: .4 }), 1.048)
     expect(draws).toHaveLength(1)
     expect((draws[0]?.[0] as HTMLImageElement).src).toContain('special-east-4frames')
+  })
+})
+
+describe('VITE_HERO_DIRECTIONAL_ANIMATIONS migration', () => {
+  it.each([undefined, '1', '0', 'invalid'])('selects registered art or legacy with flag %s', (flag) => {
+    vi.stubEnv('VITE_HERO_DIRECTIONAL_ANIMATIONS', flag)
+    try {
+      const enabled = flag === undefined || flag === '1'
+      const images: HTMLImageElement[] = []
+      const heroes = loadProductionHeroes(() => {
+        const image = { src: '', complete: true,
+          get naturalWidth() { return this.src.includes('/candidates/') ? (this.src.includes('/east-') ? 1408 : 1536) : this.src.includes('idle-ready') ? 1792 : 900 },
+          get naturalHeight() { return this.naturalWidth },
+        } as HTMLImageElement
+        images.push(image)
+        return image
+      })
+      expect(images).toHaveLength(3)
+      const draws: unknown[][] = []
+      const ctx = { save: () => {}, restore: () => {}, drawImage: (...args: unknown[]) => draws.push(args),
+        translate: () => {}, rotate: () => {}, scale: () => {} } as unknown as Ctx2D
+      drawProductionHeroFrame(ctx, heroes['crimson-paladin'], makeAnim({ direction: 3 }), 117, 147)
+      expect((draws[0]?.[0] as HTMLImageElement).src).toContain(enabled ? 'run-sw-4frames@3x.webp' : 'idle-ready@3x.webp')
+      draws.length = 0
+      drawProductionHeroFrame(ctx, heroes['crimson-paladin'], makeAnim({ direction: 0, pose: 'attack' }), 117, 147)
+      expect(images.some(image => image.src.includes('attack-east-4frames'))).toBe(enabled)
+      draws.length = 0
+      drawProductionHeroFrame(ctx, heroes['spirit-summoner'], makeAnim({ direction: 5 }), 117, 147)
+      expect((draws[0]?.[0] as HTMLImageElement).src).toContain('idle-ready@3x.webp')
+      if (!enabled) expect(images.some(image => image.src.includes('/candidates/'))).toBe(false)
+    } finally { vi.unstubAllEnvs() }
+  })
+
+  it('falls back to the legacy same-character guard while the configured clip fails to decode', () => {
+    vi.stubEnv('VITE_HERO_DIRECTIONAL_ANIMATIONS', '1')
+    try {
+      const images: HTMLImageElement[] = []
+      const heroes = loadProductionHeroes(() => {
+        const image = { src: '', complete: true,
+          get naturalWidth() { return this.src.includes('/candidates/') ? 0 : this.src.includes('idle-ready') ? 1792 : 900 },
+          get naturalHeight() { return this.naturalWidth },
+        } as HTMLImageElement
+        images.push(image)
+        return image
+      })
+      const draws: unknown[][] = []
+      const ctx = { save: () => {}, restore: () => {}, translate: () => {}, rotate: () => {}, scale: () => {},
+        drawImage: (...args: unknown[]) => draws.push(args) } as unknown as Ctx2D
+      for (let frame = 0; frame < 3; frame++) {
+        draws.length = 0
+        drawProductionHeroFrame(ctx, heroes['crimson-paladin'], makeAnim({ direction: 3, frame }), 117, 147)
+        expect(draws.length).toBeGreaterThan(0)
+        expect(draws.every(draw => (draw[0] as HTMLImageElement).src.includes('crimson-paladin/idle-ready@3x.webp'))).toBe(true)
+      }
+      expect(images.filter(image => image.src.includes('run-sw-4frames'))).toHaveLength(1)
+    } finally { vi.unstubAllEnvs() }
+  })
+})
+
+describe('Batch 91 SW normal attack migration', () => {
+  it('samples four exact ordered cells with the registered body anchor and never reuses them for Q or another heading', () => {
+    const images: HTMLImageElement[] = []
+    const heroes = loadProductionHeroes(() => {
+      const image = { src: '', complete: true,
+        get naturalWidth() { return this.src.includes('batch-91') ? 1536 : this.src.includes('idle-ready') ? 1792 : 900 },
+        get naturalHeight() { return this.naturalWidth },
+      } as HTMLImageElement
+      images.push(image)
+      return image
+    }, false, false)
+    // Supply an explicitly registered migration URL without requiring a binary
+    // before the manual art import. Use the real renderer and image cache.
+    const hero = heroes['crimson-paladin'] as HTMLImageElement & { qaSWAttackUrl?: string }
+    hero.qaSWAttackUrl = '/crimson-paladin/batch-91/attack-sw-4frames@3x.webp'
+    const draws: unknown[][] = []
+    const ctx = { save: () => {}, restore: () => {}, drawImage: (...args: unknown[]) => draws.push(args) } as unknown as Ctx2D
+    for (let i = 0; i < 4; i++) {
+      draws.length = 0
+      expect(drawProductionHeroFrame(ctx, hero, makeAnim({ pose: 'attack', direction: 3, phase: i / 4 }), 117, 147)).toBe(true)
+      expect(draws).toHaveLength(1)
+      expect(draws[0]?.slice(1, 5)).toEqual([i % 2 * 768, Math.floor(i / 2) * 768, 768, 768])
+      expect(Number(draws[0]?.[5])).toBeCloseTo(-117 * 1.16 * 456 / 627)
+      expect(Number(draws[0]?.[6])).toBeCloseTo(4 - 147 * 710 / 627)
+    }
+    expect(images.filter(x => x.src.includes('batch-91'))).toHaveLength(1)
+    for (const overrides of [{ special: true, pose: 'cast' as const }, { direction: 5 }, { reducedMotion: true }]) {
+      draws.length = 0
+      drawProductionHeroFrame(ctx, hero, makeAnim({ pose: 'attack', direction: 3, ...overrides }), 117, 147)
+      expect((draws[0]?.[0] as HTMLImageElement).src).toContain('idle-ready@3x.webp')
+    }
   })
 })
