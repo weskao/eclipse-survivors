@@ -42,7 +42,8 @@ export function createApexSnapshot(hero: string, budget: number, loadout: ApexLo
 }
 
 /** Isolated daily candidate; date and ruleset identify the same legal virtual build for everyone. */
-export function createDailyApexChallenge(utcDate: string) {
+export function createDailyApexChallenge(utcDate: string, buildVersion: string) {
+  if (typeof buildVersion!=='string' || !buildVersion || buildVersion!==buildVersion.trim()) return null
   if (!/^\d{4}-\d{2}-\d{2}$/.test(utcDate)) return null
   const date = new Date(utcDate + 'T00:00:00Z')
   if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0,10)!==utcDate) return null
@@ -55,5 +56,7 @@ export function createDailyApexChallenge(utcDate: string) {
   const preset = BALANCE.modes.apex.dailyPreset
   const snapshot = createApexSnapshot(hero,preset.budget,{ranks:preset.ranks,universal:[],signature:null,resonance:null})
   if (!snapshot) return null
-  return Object.freeze({utcDate,ruleset,seed,snapshot,recordKey:ruleset+':'+utcDate+':'+hero})
+  const ranks = Object.entries(preset.ranks).sort(([a],[b])=>a<b?-1:a>b?1:0)
+  const recordKey = JSON.stringify([ruleset,utcDate,hero,buildVersion,seed,preset.budget,ranks])
+  return Object.freeze({utcDate,ruleset,buildVersion,seed,snapshot,recordKey})
 }

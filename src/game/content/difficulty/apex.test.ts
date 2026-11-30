@@ -38,18 +38,31 @@ describe('Apex isolated standardized loadout', () => {
 
 describe('UTC daily Apex challenge', () => {
   it('uses a stable dated ruleset and legal fixed loadout without account state', () => {
-    const a=createDailyApexChallenge('2026-12-01')!
-    expect(a).toEqual(createDailyApexChallenge('2026-12-01'))
+    const a=createDailyApexChallenge('2026-12-01','1.3.2')!
+    expect(a).toEqual(createDailyApexChallenge('2026-12-01','1.3.2'))
     expect(a.seed).toBeGreaterThanOrEqual(0)
     expect(a.seed).toBeLessThanOrEqual(0xffffffff)
     expect(a.snapshot.spent).toBe(a.snapshot.budget)
-    expect(a.recordKey).not.toBe(createDailyApexChallenge('2026-12-02')!.recordKey)
-    expect(a.seed).not.toBe(createDailyApexChallenge('2026-12-02')!.seed)
+    expect(a.recordKey).not.toBe(createDailyApexChallenge('2026-12-02','1.3.2')!.recordKey)
+    expect(a.seed).not.toBe(createDailyApexChallenge('2026-12-02','1.3.2')!.seed)
     expect(Object.isFrozen(a)).toBe(true)
     expect(Object.isFrozen(a.snapshot)).toBe(true)
   })
   it('rejects invalid dates and accepts actual UTC leap days', () => {
-    for (const date of ['2026-02-29','2026-13-01','2026-1-01','2026-12-01T00:00:00+08:00','']) expect(createDailyApexChallenge(date)).toBeNull()
-    expect(createDailyApexChallenge('2028-02-29')).not.toBeNull()
+    for (const date of ['2026-02-29','2026-13-01','2026-1-01','2026-12-01T00:00:00+08:00','']) expect(createDailyApexChallenge(date,'1.3.2')).toBeNull()
+    expect(createDailyApexChallenge('2028-02-29','1.3.2')).not.toBeNull()
+  })
+
+  it('partitions records by build without changing the UTC seed or loadout', () => {
+    const a=createDailyApexChallenge('2026-12-01','1.3.2')!
+    const b=createDailyApexChallenge('2026-12-01','1.3.3')!
+    expect(a.seed).toBe(b.seed)
+    expect(a.snapshot).toEqual(b.snapshot)
+    expect(a.recordKey).not.toBe(b.recordKey)
+    expect(a.buildVersion).toBe('1.3.2')
+    expect(JSON.parse(a.recordKey)).toEqual([a.ruleset,a.utcDate,a.snapshot.hero,'1.3.2',a.seed,15,[['insight',5],['power',5],['vitality',5]]])
+  })
+  it('rejects missing or blank build identities rather than sharing old records', () => {
+    for(const version of [undefined,null,'','  ',' 1.3.2 ']) expect(createDailyApexChallenge('2026-12-01',version as string)).toBeNull()
   })
 })
