@@ -43,7 +43,7 @@ export function validTrialRecords(raw: unknown): raw is HeroTrialRecords {
   })
 }
 export interface TrialEvaluation extends TrialStars { readonly trialId: HeroTrialId; readonly runId: string }
-type TrialRun = Pick<RunStats, 'id' | 'hero' | 'specializationId' | 'victory' | 'bossDefeated' | 'seconds' | 'remainingHp'>
+type TrialRun = Pick<RunStats, 'id' | 'hero' | 'specializationId' | 'victory' | 'bossDefeated' | 'seconds' | 'remainingHp' | 'monsterKills'>
 
 /** Evaluate only a completed authoritative run. Criteria are supplied by the owning trial rule. */
 export function evaluateHeroTrial(id: HeroTrialId, criteria: TrialCriteria, run: TrialRun | null, roleEvents: number, elapsedSeconds: number): TrialEvaluation | null {
@@ -54,6 +54,8 @@ export function evaluateHeroTrial(id: HeroTrialId, criteria: TrialCriteria, run:
     || !Number.isFinite(criteria.timeTargetSeconds) || criteria.timeTargetSeconds <= 0
     || !Number.isFinite(elapsedSeconds) || elapsedSeconds < 0 || Math.floor(elapsedSeconds) !== run.seconds
     || !Number.isFinite(run.remainingHp) || run.remainingHp < 0 || (run.victory && (!run.bossDefeated || run.remainingHp <= 0))) return null
+  const defeated = run.monsterKills?.[getHeroTrialEncounter(id)!.boss] ?? 0
+  if (run.victory && (!Number.isSafeInteger(defeated) || defeated <= 0)) return null
   const clear = run.victory
   return Object.freeze({ trialId: id, runId: run.id, clear, role: roleEvents >= criteria.roleTarget,
     time: clear && elapsedSeconds <= criteria.timeTargetSeconds })

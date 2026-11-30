@@ -248,5 +248,6 @@ export function step(s: GameState, dt: number, input: MoveInput, hooks: GameHook
   s.cam.y += (hero.y - s.cam.y) * minmax(dt * 9, 0, 1)
   s.sceneFxClock += dt
   if (s.mode === 'play' && hasWonRun(s.runMode, { seconds: s.time, bossSpawned: s.bossSpawned, bossDefeated: s.bossDefeated })
-    && victoryConditionMet(s, 'boss')) hooks.end(true)
+    && victoryConditionMet(s, 'boss')
+    && (!s.heroTrialEncounter || (s.defeatedBosses?.[s.heroTrialEncounter.boss] ?? 0) > 0)) hooks.end(true)
 }

@@ -3,6 +3,7 @@ import { createEngine, type Engine } from './engine'
 import { createMetaProgressionStore, META_V3_HEAD_KEY, META_V3_SLOT_KEYS } from './content/meta/store'
 import type { AudioSystem } from './audio/types'
 import { DURATION } from './constants'
+import { hit } from './combat'
 import { seeded, setRandom } from './math'
 import { inventorySnapshot } from './content/relics/runtime'
 import { MONSTER_IDS, isNamedBoss } from './monster-catalog'
@@ -751,6 +752,14 @@ describe('isolated Tier I hero trial entry and settlement', () => {
       trial.state.bossSpawned = true
       trial.state.bossDefeated = true
       trial.state.mobs = []
+      trial.advance(.016)
+      expect(trial.ui.mode).toBe('play') // A generic flag is insufficient.
+      trial.state.bossSpawned = false; trial.state.bossDefeated = false
+      trial.state.spawnT = 100
+      trial.advance(.016)
+      const target = trial.state.mobs.find(m => m.bossArtId === 'frost-sovereign')!
+      expect(target).toBeDefined()
+      hit(trial.state, target, 1e9, { sfx: vi.fn(), message: vi.fn(), offerUpgrades: vi.fn(), end: vi.fn() })
       trial.advance(.016)
       expect(trial.ui.mode).toBe('result')
       expect(trial.ui.heroTrialResult).toMatchObject({ saved: true, evaluation: { clear: true, time: false } })

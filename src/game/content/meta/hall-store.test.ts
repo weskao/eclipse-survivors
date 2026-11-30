@@ -32,7 +32,7 @@ describe('V4 Hall storage', () => {
     const rule = getHeroTrialCriteria(id)!
     const stats: RunStats = { id: 'trial-1', hero: 'knight', mode: 'quick', victory: true, bossDefeated: true,
       seconds: Math.floor(rule.timeTargetSeconds), kills: 100, level: 6, damageDealt: 500,
-      damageTaken: 40, remainingHp: 10, enemies: { boss: 1 }, abilities: ['bolt'] }
+      damageTaken: 40, remainingHp: 10, enemies: { boss: 1 }, monsterKills: { 'infernal-titan': 1 }, abilities: ['bolt'] }
     const receipt: RunReceipt = { stats, heroTrial: { id, roleEvents: 0, elapsedSeconds: stats.seconds } }
     const legacy = new Map(map)
     failOn(META_V4_HEAD_KEY)
@@ -58,7 +58,9 @@ describe('V4 Hall storage', () => {
     for (const [key,value] of legacy) expect(storage.getItem(key)).toBe(value)
     expect(reopened.settle({ ...receipt, stats: { ...stats, id: 'forged', hero: 'wizard' } }).ok).toBe(false)
     expect(reopened.settle({ ...receipt, stats: { ...stats, id: 'invalid-mode', mode: 'standard' } }).ok).toBe(false)
-    const late = reopened.settle({ ...receipt, stats: { ...stats, id: 'late', hero: 'wizard', seconds: stats.seconds + 1 },
+    expect(reopened.settle({ ...receipt, stats: { ...stats, id: 'wrong-boss', monsterKills: { 'abyss-monarch': 1 } } }).ok).toBe(false)
+    expect(reopened.get().state?.runIds).not.toContain('wrong-boss')
+    const late = reopened.settle({ ...receipt, stats: { ...stats, id: 'late', hero: 'wizard', seconds: stats.seconds + 1, monsterKills: { 'frost-sovereign': 1 } },
       heroTrial: { id: 'hero-trial:wizard:1', roleEvents: 0, elapsedSeconds: stats.seconds + 1 } })
     expect(late.ok).toBe(true)
     expect(late.state?.heroTrialRecords?.['hero-trial:wizard:1']).toEqual({ clear: true, role: false, time: false })

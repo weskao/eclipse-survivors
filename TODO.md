@@ -537,6 +537,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
   - [x] Add isolated paired Knight guard timing measurement (15 expert seed/build pairs, 30 runs) using actual visible projectile/aimed slam threat, actual Q/dash commands, no artificial hits or gameplay tuning. Add focused policy tests; CI pending.
   - [x] `4ae5aaf` paired Knight policy results: fixed vs timed 5/15 vs 14/15 role targets, 7 vs 4 clears, 2 vs 4 three stars; actual 300/300 screenings and full CI passed. No tuning changes on this evidence alone.
   - [x] Author six distinct Tier I assault/boss combinations using existing spawn and boss owners; stable warning/spawn/audio identity, no ordinary boss rotation pollution, reset/home isolation and unchanged recovery/actor cap. Bilingual menu preview, actual engine/spawn tests and pinned encounter screening metadata added; latest CI pending.
+  - [x] Require the assigned named boss's actual kill evidence at both victory and atomic star evaluation owners; reject missing/wrong/zero/non-finite identity. Isolated evaluation RED 4/6 failed → GREEN 6/6, actual engine regression uses the live spawned boss and real damage owner. Full CI pending.
   - [ ] Measure authored Tier I encounters and verify exact-head browser/physical device QA; tune/approve role goals, remaining 12 after measurements.
 - [ ] S06-GATE: Independently release-ready (all applicable verification).
 - [ ] S06-MERGED: Authorized integration and reverify.

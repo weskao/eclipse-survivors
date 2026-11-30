@@ -555,6 +555,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (s.mode === 'result' || ending) return
     // Objective modes never accept a forged timed-boss victory.
     if (objectiveRuntime && win && objectiveRuntime.snapshot().status !== 'victory') return
+    if (win && s.heroTrialEncounter && !(s.defeatedBosses?.[s.heroTrialEncounter.boss] ?? 0)) return
     ending = true
     if (!win && objectiveRuntime?.snapshot().status === 'active') {
       if (s.hero && s.hero.hp <= 0) objectiveRuntime.heroDefeated(s.hero)
