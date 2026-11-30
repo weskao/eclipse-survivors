@@ -25,6 +25,8 @@ Target branch: `feature/es4-adventurer-hall-skill-ecosystem`. Check an individua
 - [ ] Add reusable hand/weapon/wing sockets, skill-specific curves and motion blending; avoid unnecessary IK or dependencies until justified.
 
 ### Stage 05 — Frost Sovereign
+- [x] Batch 40 review-only delivery: nine separated PNG parts (head, torso, cloak, two upper arms, two forearms, staff, crystal), ZIP/README/import.sh/checksums, source pixels and edge-contact metadata, simulated WebP dimension/alpha verification. No native 3× or runtime approval implied.
+- [ ] Batch 40 remote WebP/manifest import, hash check and assembly/pivot/staff-grip review; three source components have edge contact and need inspection before promotion.
 - [ ] Author realistic, canonical ice-armored hood, torso, cloak, upper/forearms and staff parts (Batch 40 onwards); record native 3× part density and pivots.
 - [ ] Assemble P1/P2/P3, all eight body states and every actual attack; verify staff/hand attachment and ice VFX synchronization.
 
