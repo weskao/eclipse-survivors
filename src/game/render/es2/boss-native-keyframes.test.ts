@@ -25,6 +25,34 @@ describe('DEV Infernal Titan isolated native keyframe review', () => {
     expect(selectBossNativeKeyframe(snapshot('death', 'titan-slam', 'abyss-monarch'))).toBe('abyssDeath')
     expect(selectBossNativeKeyframe({ ...snapshot('death'), bodyMotion: undefined })).toBeNull()
   })
+  it('selects phase two Titan eruption and flame-wave poses without changing other phases', () => {
+    const at = (pose: BossBodyPose, attackId: string, phase: 1 | 2 | 3 = 2): BossSnapshot => {
+      const base = snapshot(pose, attackId)
+      return { ...base, phase, bodyMotion: { ...base.bodyMotion!, phase } }
+    }
+    expect(selectBossNativeKeyframe(at('idle', 'eruption'))).toBe('titanP2Idle')
+    expect(selectBossNativeKeyframe(at('hurt', 'eruption'))).toBe('titanP2Hurt')
+    expect(selectBossNativeKeyframe(at('windup', 'eruption'))).toBe('titanP2EruptionWindup')
+    expect(selectBossNativeKeyframe(at('attack', 'eruption'))).toBe('titanP2EruptionRelease')
+    expect(selectBossNativeKeyframe(at('recover', 'eruption'))).toBe('titanP2EruptionRecover')
+    expect(selectBossNativeKeyframe(at('windup', 'flame-wave'))).toBe('titanP2FlameWindup')
+    expect(selectBossNativeKeyframe(at('attack', 'flame-wave'))).toBe('titanP2FlameRelease')
+    expect(selectBossNativeKeyframe(at('recover', 'flame-wave'))).toBe('titanP2FlameRecover')
+    expect(selectBossNativeKeyframe(at('attack', 'ember-line'))).toBe(null)
+    expect(selectBossNativeKeyframe(at('windup', 'titan-slam'))).toBe('windup')
+    expect(selectBossNativeKeyframe(at('attack', 'eruption', 3))).toBeNull()
+    expect(selectBossNativeKeyframe(at('attack', 'flame-wave', 1))).toBeNull()
+    expect(selectBossNativeKeyframe({ ...at('windup', 'eruption'), telegraphs: [] })).toBeNull()
+    expect(selectBossNativeKeyframe({ ...at('recover', 'flame-wave'), impacts: [] })).toBeNull()
+    const image = { complete: true, naturalWidth: 1122, naturalHeight: 1402 } as HTMLImageElement
+    registerBossNativeKeyframe(image, 'titanP2Idle')
+    const calls: unknown[][] = []
+    const ctx = { drawImage: (...args: unknown[]) => calls.push(args) } as unknown as Ctx2D
+    expect(drawBossNativeKeyframe(ctx, image, at('idle', 'eruption'), 300)).toBe(true)
+    expect(drawBossNativeKeyframe(ctx, image, at('idle', 'eruption'), 300, true)).toBe(false)
+    expect(drawBossNativeKeyframe(ctx, image, at('idle', 'eruption', 3), 300)).toBe(false)
+    expect(calls).toHaveLength(1)
+  })
   it('samples staged death and actual slam candidates at the real encounter progress boundaries', () => {
     const at = (pose: BossBodyPose, progress: number, attackId = 'titan-slam'): BossSnapshot => {
       const state = snapshot(pose, attackId)

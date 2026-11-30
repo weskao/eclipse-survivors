@@ -56,6 +56,15 @@ export const BOSS_NATIVE_KEYFRAMES = {
   // Optional Batch 32 review art: missing assets keep the canonical phase atlas.
   frostPhase2Recover: ['batch-32/frost-sovereign/recover/frost-phase2-ice-fan-recover-study-a.webp', 1348, 1289, 678.5, 1243],
   frostPhase2Idle: ['batch-32/frost-sovereign/idle/frost-phase2-idle-study-a.webp', 1348, 1289, 690.5, 1244],
+  // Batch 34: DEV-only provisional poses; edge/identity and anchor QA remain pending.
+  titanP2Idle: ['batch-34/infernal-titan/idle/titan-phase2-idle-study-a.webp', 1122, 1402, 556, 1332],
+  titanP2Hurt: ['batch-34/infernal-titan/hurt/titan-phase2-hurt-study-a.webp', 1122, 1402, 561.5, 1373],
+  titanP2EruptionWindup: ['batch-34/infernal-titan/windup/titan-phase2-eruption-windup-study-a.webp', 1122, 1402, 561.5, 1358],
+  titanP2EruptionRelease: ['batch-34/infernal-titan/attack/titan-phase2-eruption-release-study-a.webp', 1122, 1402, 559.5, 1262],
+  titanP2EruptionRecover: ['batch-34/infernal-titan/recover/titan-phase2-eruption-recover-study-a.webp', 1122, 1402, 561, 1330],
+  titanP2FlameWindup: ['batch-34/infernal-titan/windup/titan-phase2-flame-wave-windup-study-a.webp', 1122, 1402, 559, 1354],
+  titanP2FlameRelease: ['batch-34/infernal-titan/attack/titan-phase2-flame-wave-release-study-b.webp', 1122, 1402, 563.5, 1373],
+  titanP2FlameRecover: ['batch-34/infernal-titan/recover/titan-phase2-flame-wave-recover-study-a.webp', 1122, 1402, 558.5, 1343],
   // Not wired: batch-24 frost-glide-key-a (directional move, direction/phase unapproved) and
   // batch-26 titan studies (armor/horn/skirt identity mismatch); both stay QA_PENDING review art.
 } as const
@@ -133,6 +142,24 @@ export function selectBossNativeKeyframe(snapshot: BossSnapshot): NativeBossKeyf
     return null
   }
   if (snapshot.id !== 'infernal-titan') return null
+  if (motion.phase === 2) {
+    if (motion.pose === 'idle') return 'titanP2Idle'
+    if (motion.pose === 'hurt') return 'titanP2Hurt'
+    if (motion.pose === 'windup') {
+      const warning = snapshot.telegraphs.find(t => t.stage === 'warning')?.attackId
+      if (warning === 'eruption') return 'titanP2EruptionWindup'
+      if (warning === 'flame-wave') return 'titanP2FlameWindup'
+    }
+    const attackId = snapshot.impacts?.at(-1)?.attackId
+    if (motion.pose === 'attack') {
+      if (attackId === 'eruption') return 'titanP2EruptionRelease'
+      if (attackId === 'flame-wave') return 'titanP2FlameRelease'
+    }
+    if (motion.pose === 'recover') {
+      if (attackId === 'eruption') return 'titanP2EruptionRecover'
+      if (attackId === 'flame-wave') return 'titanP2FlameRecover'
+    }
+  }
   switch (motion.pose) {
     case 'windup': return snapshot.telegraphs.some(t => t.stage === 'warning' && t.attackId === 'titan-slam') ? (motion.progress < .5 ? 'windup' : 'windupB') : null
     case 'attack': return snapshot.impacts?.at(-1)?.attackId === 'titan-slam' ? (motion.progress < .5 ? 'slam' : 'slamB') : null
