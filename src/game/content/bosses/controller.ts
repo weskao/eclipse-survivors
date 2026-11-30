@@ -1,4 +1,4 @@
-import { damageHero } from '../../combat'
+import { damageHero, flushDeferredBossHit } from '../../combat'
 import { recordBossPhase, startBossTiming } from '../../combat-telemetry'
 import { impact, requestCameraKick } from '../../fx'
 import { ATTACK_PRESENTATION } from './attack-presentation'
@@ -409,6 +409,8 @@ export function createBossEncounterController(observer: BossEncounterObserver = 
     if (!e) return
     cancelTransient(e)
     cleanOwnedMinions(e)
+    e.boss.deferredBossHit = undefined
+    e.boss.sequentialPhaseGate = false
     encounter = null
   }
 
@@ -427,6 +429,7 @@ export function createBossEncounterController(observer: BossEncounterObserver = 
         x: point.x, y: point.y, type: 'boss', bossArtId: id,
         hp, max: hp, r: 48, speed: BALANCE.bosses.movement[id].speed * (modifiers.enemySpeed ?? 1), dmg: BALANCE.bosses.contactDamage * modifiers.enemyDamage,
         bossMoving: false,
+        ...(options.sequentialPhases ? { sequentialPhaseGate: true } : {}),
         phase: 0, hit: 0, slow: 0, stagger: 0, kx: 0, ky: 0, bossPhase: 1,
       }
       lockLegacyBrain(boss)
@@ -457,12 +460,16 @@ export function createBossEncounterController(observer: BossEncounterObserver = 
       e.bodyHold = Math.max(0, e.bodyHold - dt)
       if (e.bodyHold === 0) e.heldBody = undefined
       e.boss.weaknessRemaining = Math.max(0, (e.boss.weaknessRemaining ?? 0) - dt)
-      // Isolated B01/B02 phase-order candidate. Normal encounters retain burst skips.
-      const sequential = options.sequentialPhases && (e.id === 'abyss-monarch' || e.id === 'frost-sovereign')
+      // Isolated all-four mythic phase-order candidate. Normal encounters retain burst skips.
+      const sequential = options.sequentialPhases
       if (sequential && e.transforming && e.recovery > 0) {
         e.recovery = Math.max(0, e.recovery - dt)
         if (e.recovery > 0) return
         e.transforming = false
+        if (e.phase === 3) {
+          flushDeferredBossHit(state,e.boss,hooks)
+          if (e.boss.hp <= 0) return
+        }
       }
       const targetPhase = phaseFor(e.boss)
       const phase = sequential && targetPhase > e.phase ? Math.min(targetPhase, e.phase + 1) as 1 | 2 | 3 : targetPhase
@@ -514,6 +521,7 @@ export function createBossEncounterController(observer: BossEncounterObserver = 
         cancelTransient(e)
         cleanOwnedMinions(e)
         e.recovery = 1.4
+        if (event.type === 'run-complete') e.boss.deferredBossHit = undefined
         return
       }
       if (event.type === 'hit' && event.mob === e.boss && e.boss.hp > 0) {

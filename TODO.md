@@ -556,6 +556,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 - [ ] S07-PRODUCTION: Public gameplay verified.
 
 ### Stage 08 — Endgame Expansion
+- [ ] S08-OVERFLOW: Inherit Stage 04 lethal overflow conservation and extend isolated ordered phase gate to all four bosses; actual-source gate RED 2/8 → GREEN 8/8, real controller tests/CI pending. No public mythic form or attacks.
 - [ ] S08-SCOPE: M02 mythic rush, M03 endless abyss, M06 chaos rotation; own receipt rules; domain ownership, TDD and evidence per roadmap.
   - [ ] M03 isolated epoch timeline: exact 180-second boundaries, repeat after 900, simulation pause/reset, capped candidate pressure, real major-event identity checks preserved. Isolated 8/8 GREEN, real runtime CI pending. No public variant or new reward path.
   - [ ] Connect epoch encounters/hazards to actual accepted content, M02 four mythic bosses/intermissions, M06 rotations, real reward receipt and UI/device gates still open.
