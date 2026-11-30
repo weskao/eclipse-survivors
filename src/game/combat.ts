@@ -1,6 +1,6 @@
 // Hits, auto-attack, hero damage and dash (original hit / attack / damageHero / dash).
 import { BALANCE } from './config'
-import { finishBossTiming, recordOutgoingDamage } from './combat-telemetry'
+import { finishBossTiming, recordOutgoingDamage, recordHeroRoleContact, recordKnightGuardBlock } from './combat-telemetry'
 import { hallFeedback, hallBurstProc, hallRangerShot, hallWeaponCast, hallAbsorb, hallAttackRange, hallDamageTaken, hallExtraHit, hallIncoming, hallKill, hallOutgoing, hallSlow, withHallSource } from './content/meta/hall-runtime'
 import { classifyHealthImpact, classifyHeroDamage, markHealthCritical, recordHeroImpact, type IncomingHit } from './health-impact'
 import { BOSS_DEFINITIONS } from './content/bosses/definitions'
@@ -94,6 +94,7 @@ export function hit(s: GameState, e: Mob, d: number, hooks: GameHooks, source: {
   }
   if (critical && dealt > 0) markHealthCritical(e)
   recordOutgoingDamage(s, applied, dealt, hooks.hallSource)
+  if (s.heroId === 'ranger' && (boss || e.elite) && hooks.hallSource !== 'proc') recordHeroRoleContact(s, 'ranger', e, dealt)
   e.hp = Math.max(0, e.hp - applied)
   e.hit = 0.16
   e.stagger = Math.min(0.22, e.stagger + (boss ? 0.04 : 0.12))
@@ -276,7 +277,11 @@ export function victoryConditionMet(
 
 export function damageHero(s: GameState, n: number, hooks: GameHooks, source?: Mob, incoming?: IncomingHit): void {
   const hero = s.hero
-  if (!hero || s.mode !== 'play' || hero.hp <= 0 || hero.inv > 0 || hero.dash > 0 || !Number.isFinite(n) || n <= 0) return
+  if (!hero || s.mode !== 'play' || hero.hp <= 0 || hero.dash > 0 || !Number.isFinite(n) || n <= 0) return
+  if (hero.inv > 0) {
+    if (s.heroId === 'knight' && ((source && source.hp > 0) || incoming?.rank)) recordKnightGuardBlock(s, n)
+    return
+  }
   const rank = incoming?.rank ?? (source ? source.type === 'boss' ? 'boss' : source.elite ? 'elite' : 'ordinary' : undefined)
   const critical = !!rank && (hooks.rollIncomingCritical?.(rank) ?? false)
   const raw = critical && rank ? n * BALANCE.combat.incomingCritical[rank].multiplier : n

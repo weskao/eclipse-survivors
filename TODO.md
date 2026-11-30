@@ -520,7 +520,8 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
   - [x] Route the existing Hall tree purchase/attunement UI to a disposable training projection, using canonical talent validation and virtual embers; clear training build without touching permanent progression. Mounted real App regression added; current CI pending.
   - [x] Add real Build Lab Chromium/WebKit browser gate for representative portrait/landscape/desktop, 19 target buttons, boss spawn/reset, zero reward and no localStorage changes; preserve Hall gate and add crash resource diagnostics. First run pending.
   - [ ] Confirm full target coverage and actual browser results, virtual Hall UI and attunement; resolve WebKit crash using diagnostic evidence.
-  - [ ] Implement six actual Tier I Hero Trials with genuine role events; remaining 12 after measurements.
+  - [x] Add actual owner-derived role evidence for all six heroes: distinct priority targets, multi-target active damage, hostile guard block, ambush, companion damage and actual ward absorption. Weak deduplication resets with the run; no Lab credit or new balance numbers. Isolated helper verified; real owner Vitest pending.
+  - [ ] Integrate the six Tier I Hero Trials with objective lifecycle, independent stars, verified role targets/clear timing and idempotent receipt; remaining 12 after measurements.
 - [ ] S06-GATE: Independently release-ready (all applicable verification).
 - [ ] S06-MERGED: Authorized integration and reverify.
 - [ ] S06-PUBLISHED: Authorized deployment/tag/Release.

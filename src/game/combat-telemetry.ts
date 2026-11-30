@@ -1,4 +1,4 @@
-import type { GameState } from './types'
+import type { GameState, HeroId } from './types'
 
 export interface CombatSample { seconds: number; xp: number; kills: number; dps: number; enemies: number; killsPerMinute: number; hp: number | null; maxHp: number | null; damageTaken: number; overkill: number }
 type DamageSource = import('./content/meta/hall-runtime').HallDamageSource | 'unclassified'
@@ -7,12 +7,12 @@ type BossIdentity = import('./content/bosses/definitions').BossId | 'legacy'
 type BossPhase = 1 | 2 | 3
 interface BossTiming { spawned: number; killed: number; unfinished: number; killSeconds: number; phaseSeconds: [number, number, number] }
 interface ActiveBossTiming { id: BossIdentity; phase: BossPhase; startedAt: number; phaseAt: number }
-export interface CombatTelemetry { xpEarned: number; firstUpgradeAt: number | null; nextSampleAt: number; samples: CombatSample[]; overkill: number; healing: number; shieldAbsorbed: number; specialCasts: number; damageBySource: Record<DamageSource, DamageTotals>; bossTimings: Partial<Record<BossIdentity, BossTiming>>; activeBossTiming: ActiveBossTiming | null }
+export interface CombatTelemetry { xpEarned: number; firstUpgradeAt: number | null; nextSampleAt: number; samples: CombatSample[]; overkill: number; healing: number; shieldAbsorbed: number; specialCasts: number; roleEvents: number; damageBySource: Record<DamageSource, DamageTotals>; bossTimings: Partial<Record<BossIdentity, BossTiming>>; activeBossTiming: ActiveBossTiming | null }
 const INTERVAL = 10
 const MAX_SAMPLES = 120
 export function emptyCombatTelemetry(): CombatTelemetry {
   const zero = (): DamageTotals => ({ effective: 0, overkill: 0 })
-  return { xpEarned: 0, firstUpgradeAt: null, nextSampleAt: INTERVAL, samples: [], overkill: 0, healing: 0, shieldAbsorbed: 0, specialCasts: 0, bossTimings: {}, activeBossTiming: null,
+  return { xpEarned: 0, firstUpgradeAt: null, nextSampleAt: INTERVAL, samples: [], overkill: 0, healing: 0, shieldAbsorbed: 0, specialCasts: 0, roleEvents: 0, bossTimings: {}, activeBossTiming: null,
     damageBySource: { basic: zero(), weapon: zero(), persistent: zero(), summon: zero(), hero: zero(), proc: zero(), unclassified: zero() } }
 }
 
@@ -26,6 +26,36 @@ export function recordOutgoingDamage(s: GameState, potential: number, effective:
   t.overkill += overkill
   totals.effective += effective
   totals.overkill += overkill
+}
+
+// Weak keys keep deduplication per run without retaining defeated actors or adding
+// non-serializable fields to the public telemetry snapshot.
+const roleContacts = new WeakMap<CombatTelemetry, WeakSet<object>>()
+const knightGuards = new WeakMap<CombatTelemetry, { until: number; token: object }>()
+
+/** The real combat owner supplies a unique target or guard/ward identity and accepted effect. */
+export function recordHeroRoleContact(s: GameState, hero: HeroId, target: object, effective: number): boolean {
+  if (s.buildLab || s.mode !== 'play' || s.heroId !== hero || !s.hero || s.hero.hp <= 0
+    || !Number.isFinite(effective) || effective <= 0) return false
+  const telemetry = s.combatTelemetry
+  let seen = roleContacts.get(telemetry)
+  if (!seen) { seen = new WeakSet(); roleContacts.set(telemetry, seen) }
+  if (seen.has(target)) return false
+  seen.add(target)
+  telemetry.roleEvents++
+  return true
+}
+
+export function beginKnightGuard(s: GameState, duration: number): void {
+  if (s.buildLab || s.heroId !== 'knight' || s.mode !== 'play' || !s.hero || s.hero.hp <= 0
+    || s.hero.inv > 0 || s.hero.dash > 0 || !Number.isFinite(duration) || duration <= 0) return
+  knightGuards.set(s.combatTelemetry, { until: s.time + duration, token: {} })
+}
+
+export function recordKnightGuardBlock(s: GameState, amount: number): void {
+  const guard = knightGuards.get(s.combatTelemetry)
+  if (!guard || !s.hero || s.hero.inv <= 0 || s.hero.dash > 0 || s.time >= guard.until) return
+  if (recordHeroRoleContact(s, 'knight', guard.token, amount)) knightGuards.delete(s.combatTelemetry)
 }
 
 /** Restore only missing HP; never count overheal or revive a defeated hero. */

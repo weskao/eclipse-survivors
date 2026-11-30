@@ -1,5 +1,6 @@
 import { BALANCE } from '../../config'
 import { hit, damageHero } from '../../combat'
+import { beginKnightGuard, recordHeroRoleContact } from '../../combat-telemetry'
 import type { GameHooks, GameState, HeroId, JobId, Mob, SfxCue } from '../../types'
 import type { FactionBridge } from '../enemies/integration'
 import { HERO_DEFINITIONS, isSpecializationId, type CastTarget, type HeroSpecializationAdapter } from './index'
@@ -39,7 +40,10 @@ export function createClassicHeroActive(state: GameState, id: JobId, hooks: Game
       if (!alive() || cooldown > 0) return false
       const hero = state.hero!
       cooldown = def.specialCooldown
-      if (config.invSeconds > 0) hero.inv = Math.max(hero.inv, config.invSeconds)
+      if (config.invSeconds > 0) {
+        if (id === 'knight') beginKnightGuard(state, config.invSeconds)
+        hero.inv = Math.max(hero.inv, config.invSeconds)
+      }
       const selected: Candidate[] = []
       const include = (candidate: Candidate) => {
         if (candidate.actor.hp <= 0 || !Number.isFinite(candidate.d) || candidate.d > config.reach ** 2) return
@@ -53,10 +57,14 @@ export function createClassicHeroActive(state: GameState, id: JobId, hooks: Game
       for (const actor of state.mobs) include({ actor, faction: false, d: distance(actor) })
       for (const actor of factions?.factionsInRadius(hero.x, hero.y, config.reach) ?? []) include({ actor, faction: true, d: distance(actor) })
       lastTargets = selected.map(({ actor }) => ({ x: actor.x, y: actor.y }))
+      const damaged: { target: Mob | Faction; effective: number }[] = []
       for (const target of selected) {
+        const before = target.actor.hp
         if (target.faction) factions?.hitFaction(state, target.actor, hero.damage * config.damageMultiplier, hero.x, hero.y, hooks)
         else hit(state, target.actor, hero.damage * config.damageMultiplier, hooks)
+        if (id === 'wizard' && target.actor.hp < before) damaged.push({ target: target.actor, effective: before - target.actor.hp })
       }
+      if (damaged.length > 1) for (const { target, effective } of damaged) recordHeroRoleContact(state, 'wizard', target, effective)
       state.combatTelemetry.specialCasts++
       hooks.sfx(def.audio.special)
       return true

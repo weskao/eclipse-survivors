@@ -1,7 +1,7 @@
 import { damageHero, emitCombatContact, hit, resolveHallBurst } from '../../combat'
 import { hallExtraHit, hallKill, hallOutgoing } from '../meta/hall-runtime'
 import { BALANCE } from '../../config'
-import { recordOutgoingDamage } from '../../combat-telemetry'
+import { recordOutgoingDamage, recordHeroRoleContact } from '../../combat-telemetry'
 import { recordKill } from '../../kill-streak'
 import { compactXpGems } from '../../xp-gems'
 import { burst, pushDamageNumber } from '../../fx'
@@ -125,6 +125,7 @@ export function createFactionBridge(options: FactionBridgeOptions) {
       options.onReward?.(reward)
     }, (potential, effective) => recordOutgoingDamage(state, potential, effective, hooks.hallSource))
     if (applied > 0) {
+      if (state.heroId === 'ranger' && enemy.affix && hooks.hallSource !== 'proc') recordHeroRoleContact(state, 'ranger', enemy, applied)
       if (critical) markHealthCritical(enemy)
       const heavy = enemy.radius >= 24 || !!enemy.affix || classifyHealthImpact(applied / enemy.max) === 'heavy'
       if ((critical || heavy) && state.time - (enemy.lastVisualHoldAt ?? -Infinity) >= BALANCE.combat.hitStopCooldownSeconds) {
