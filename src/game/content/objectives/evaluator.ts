@@ -1,3 +1,4 @@
+import { BALANCE } from '../../config'
 import { getObjectiveMode, type ObjectiveModeId } from '../modes/definitions'
 import { advanceRunClock } from '../../math'
 
@@ -187,7 +188,7 @@ const CHAOS = ['swarm', 'armor', 'berserk'] as const
 const round2 = (n: number): number => Math.round(n * 100) / 100
 
 /** Read once on phase/encounter change, not once per enemy or draw call. */
-export function getObjectiveDifficulty(s: ObjectiveState): ObjectiveDifficulty {
+export function getObjectiveDifficulty(s: ObjectiveState, endlessAbyss = false): ObjectiveDifficulty {
   const def = getObjectiveMode(s.mode)
   const phase = Math.floor(s.seconds / 60)
   const escalation = Math.min(1.8, 1 + phase * 0.05 + (s.bosses + s.waves + s.majorEvents) * 0.035)
@@ -206,10 +207,22 @@ export function getObjectiveDifficulty(s: ObjectiveState): ObjectiveDifficulty {
     if (activeModifier === 'armor') hp *= 1.24
     if (activeModifier === 'berserk') damage *= 1.22
   }
+  if (endlessAbyss && s.mode==='endless-eclipse') {
+    const caps=BALANCE.difficulties.caps
+    return {enemyHp:round2(Math.min(caps.enemyHp,hp)),enemyDamage:round2(Math.min(caps.enemyDamage,damage)),spawnFrequency:round2(Math.min(caps.spawnFrequency,frequency)),activeModifier:describeEndlessEpoch(s.seconds).phase}
+  }
   return {
     enemyHp: round2(Math.min(8, hp)),
     enemyDamage: round2(Math.min(8, damage)),
     spawnFrequency: round2(Math.min(8, frequency)),
     activeModifier,
   }
+}
+
+/** Candidate epoch schedule uses simulation time only and repeats rather than escalating indefinitely. */
+export function describeEndlessEpoch(seconds: number) {
+  if (!Number.isFinite(seconds)||seconds<0||seconds>Number.MAX_SAFE_INTEGER)throw new RangeError('Invalid endless epoch time')
+  const {epochSeconds,phases}=BALANCE.modes.endlessAbyss
+  const index=Math.floor(seconds/epochSeconds)
+  return Object.freeze({index,cycle:Math.floor(index/phases.length),phase:phases[index%phases.length]!,startsAt:index*epochSeconds,endsAt:(index+1)*epochSeconds})
 }

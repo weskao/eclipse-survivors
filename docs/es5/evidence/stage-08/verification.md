@@ -1,0 +1,3 @@
+# Stage 08 evidence
+
+Base d80486b4fbb7371b1ecd4391b4128d44dee028da, unaccepted Stage 07 candidate. M03 first isolated objective-runtime slice: 180s epoch, sequence entry/variants/elites/boss/hazard; cycle starts at 900 rather than unbounded escalation. Existing mode pressure caps from difficulties reused; existing major event receipts still require actual registered object and committed interaction. New timeline is candidate metadata only, not proof of variant/hazard/boss spawning; no public mode or rewards activated. RED missing schedule; actual isolated boundary GREEN 8/8; real runtime Vitest authored before implementation, full CI pending. M02/M06 and actual content integration remain open.

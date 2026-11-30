@@ -2,7 +2,7 @@ import { MAX_MOBS } from '../../constants'
 import type { Mob } from '../../types'
 import { getObjectiveMode, type ObjectiveModeId } from '../modes/definitions'
 import {
-  advanceObjective, createObjectiveState, evaluateObjective, getObjectiveDifficulty,
+  advanceObjective, createObjectiveState, evaluateObjective, getObjectiveDifficulty, describeEndlessEpoch,
   type ObjectiveDifficulty, type ObjectiveEvaluation, type ObjectiveState,
 } from './evaluator'
 
@@ -17,6 +17,7 @@ export interface ObjectiveRuntime {
   snapshot(): ObjectiveState
   evaluate(): ObjectiveEvaluation
   difficulty(): ObjectiveDifficulty
+  epoch(): ReturnType<typeof describeEndlessEpoch> | null
   /** Readiness is NOT spawn/completion. The host must actually create the encounter/item. */
   plan(): ObjectiveSpawnPlan
   /** Only call with active simulation dt. Passing false pauses the entire objective bridge. */
@@ -51,7 +52,10 @@ type Tracked<T> = { readonly index: number; readonly entity: T }
 export function createObjectiveRuntime(
   mode: ObjectiveModeId,
   onComplete?: (state: ObjectiveState, evaluation: ObjectiveEvaluation) => void,
+  options: { readonly endlessAbyss?: boolean } = {},
 ): ObjectiveRuntime {
+  const endlessAbyss=options.endlessAbyss===true
+  if (endlessAbyss&&mode!=='endless-eclipse') throw new RangeError('Endless Abyss requires Endless Eclipse')
   let state = createObjectiveState(mode)
   let playing = true
   let completed = false
@@ -101,7 +105,8 @@ export function createObjectiveRuntime(
   return {
     snapshot: () => state,
     evaluate: () => evaluateObjective(state),
-    difficulty: () => getObjectiveDifficulty(state),
+    difficulty: () => getObjectiveDifficulty(state,endlessAbyss),
+    epoch: () => endlessAbyss ? describeEndlessEpoch(state.seconds) : null,
     plan,
     tick(seconds, isPlaying = true) {
       playing = isPlaying

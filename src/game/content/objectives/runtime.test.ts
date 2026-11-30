@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { BALANCE } from '../../config'
 import type { Mob } from '../../types'
 import { createObjectiveRuntime } from './runtime'
 
@@ -199,4 +200,37 @@ it('discarding a scene-owned uncollected relic retries the same index without gr
   expect(run.collectRelic(old)).toBe(false)
   expect(run.registerRelic(1, replacement)).toBe(true)
   expect(run.collectRelic(replacement)).toBe(true)
+})
+
+describe('isolated Endless Abyss epoch candidate', () => {
+  it('uses exact 180-second phase boundaries, cycles after 900, and freezes while paused', () => {
+    const run=createObjectiveRuntime('endless-eclipse',undefined,{endlessAbyss:true})
+    expect(run.epoch()).toEqual({index:0,cycle:0,phase:'entry',startsAt:0,endsAt:180})
+    for (const phase of ['variants','elites','boss','hazard','entry'] as const) {
+      run.tick(180)
+      expect(run.epoch()?.phase).toBe(phase)
+    }
+    expect(run.epoch()).toEqual({index:5,cycle:1,phase:'entry',startsAt:900,endsAt:1080})
+    run.tick(180,false)
+    expect(run.epoch()?.index).toBe(5)
+    run.reset()
+    expect(run.epoch()?.index).toBe(0)
+  })
+  it('does not admit a candidate on another mode or alter original endless, and bounds late pressure', () => {
+    expect(()=>createObjectiveRuntime('boss-rush',undefined,{endlessAbyss:true})).toThrow()
+    const ordinary=createObjectiveRuntime('endless-eclipse')
+    expect(ordinary.epoch()).toBeNull()
+    const candidate=createObjectiveRuntime('endless-eclipse',undefined,{endlessAbyss:true})
+    candidate.tick(36000);ordinary.tick(36000)
+    expect(candidate.snapshot().status).toBe('active')
+    expect(candidate.difficulty().enemyHp).toBeLessThanOrEqual(BALANCE.difficulties.caps.enemyHp)
+    expect(candidate.difficulty().enemyDamage).toBeLessThanOrEqual(BALANCE.difficulties.caps.enemyDamage)
+    expect(candidate.difficulty().spawnFrequency).toBeLessThanOrEqual(BALANCE.difficulties.caps.spawnFrequency)
+    expect(candidate.plan()).toEqual(ordinary.plan())
+    const event={}
+    expect(candidate.registerEvent(1,event)).toBe(true)
+    expect(candidate.resolveEvent(event,false)).toBe(false)
+    expect(candidate.resolveEvent(event,true)).toBe(true)
+    expect(candidate.resolveEvent(event,true)).toBe(false)
+  })
 })

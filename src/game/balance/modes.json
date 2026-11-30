@@ -125,5 +125,15 @@
       "enemyDamage": 1.24,
       "spawnFrequency": 1.38
     }
+  },
+  "endlessAbyss": {
+    "epochSeconds": 180,
+    "phases": [
+      "entry",
+      "variants",
+      "elites",
+      "boss",
+      "hazard"
+    ]
   }
 }
