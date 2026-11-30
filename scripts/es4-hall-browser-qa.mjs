@@ -9,6 +9,7 @@ const report=[]
 await mkdir(dir,{recursive:true})
 // Use actual touch input for touch contexts; mouse clicks can leave misleading hover state.
 const activate = (locator, touch) => touch ? locator.tap() : locator.click()
+const activateTrial = (locator, touch) => touch ? locator.tap({trial:true}) : locator.click({trial:true})
 async function assertHit(button,label){
   // Sticky archive navigation and the portrait inspector can cover an element
   // that IntersectionObserver considers fully inside the viewport.
@@ -126,10 +127,13 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
         if(await floating.count()){
           const close=floating.locator('[data-hall-close]')
           await assertHit(close,name+'/'+device+'/close')
-          await close.click()
+          await activate(close,touch)
         }
         for(const kind of ['hero','synergy','discipline']){
-          await hall.locator('[data-es4-tree="'+kind+'"]').click()
+          const tab=hall.locator('[data-es4-tree="'+kind+'"]')
+          await assertHit(tab,name+'/'+device+'/'+kind+'/tab')
+          await activate(tab,touch)
+          assert.equal(await tab.getAttribute('aria-selected'),'true',name+'/'+device+'/'+kind+'/selected')
           const first=hall.locator('.hall-inspect').first()
           await assertHit(first,name+'/'+device+'/'+kind)
           if(touch && width<600 && height>width){
@@ -137,9 +141,12 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
             const metrics=await body.evaluate(el=>({height:el.getBoundingClientRect().height,scroll:el.scrollHeight,client:el.clientHeight,overflow:getComputedStyle(el).overflowY}))
             assert.ok(metrics.height<=Math.min(120,height*.2)+1 && metrics.overflow==='auto',name+'/'+device+'/'+kind+' inspector budget '+JSON.stringify(metrics))
           }
-          await first.click({trial:true})
+          await activateTrial(first,touch)
           for (const group of await hall.locator('[data-es4-discipline]').all()) {
-            await group.click()
+            const id=await group.getAttribute('data-es4-discipline')
+            await assertHit(group,name+'/'+device+'/'+kind+'/'+id)
+            await activate(group,touch)
+            assert.equal(await group.getAttribute('aria-selected'),'true',name+'/'+device+'/'+kind+'/'+id+'/selected')
             for (const icon of await hall.locator('.hall-map .hall-inspect img').all()) {
               const result = await icon.evaluate(async img => {
                 await img.decode()

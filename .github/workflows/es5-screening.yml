@@ -30,6 +30,11 @@ jobs:
           node-version: '24'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Replay previously crashing real scenarios
+        if: matrix.seed == 1
+        env:
+          ES5_CRASH_REPLAY: '1'
+        run: pnpm exec vitest run src/game/balance-simulation/runner.test.ts -t 'screening crash replay'
       - name: Execute 810 real engine scenarios
         env:
           ES5_SCREENING_INPUT: artifacts/es5-screening/input.json

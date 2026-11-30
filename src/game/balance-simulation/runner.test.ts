@@ -156,3 +156,40 @@ it.skipIf(!process.env.ES5_SCREENING_INPUT)('full-horizon screening shard', () =
   }
   expect(errors).toBe(0)
 }, 90 * 60 * 1000)
+
+// Actual crash cases from baseline 46357657312 seeds 1–4, not invented fixtures.
+const crashCases = [
+  ["crimson-paladin", "early", "boss-rush", "expert", 4, 480],
+  ["knight", "early", "endless", "expert", 4, 900],
+  ["shadowblade", "early", "quick", "expert", 4, 150],
+  ["shadowblade", "mature", "boss-rush", "experienced", 4, 480],
+  ["spirit-summoner", "mature", "endless", "experienced", 4, 900],
+  ["wizard", "legacy", "standard", "expert", 4, 480],
+  ["wizard", "mature", "boss-rush", "expert", 4, 480],
+  ["crimson-paladin", "fresh", "endless", "experienced", 1, 900],
+  ["knight", "legacy", "boss-rush", "experienced", 1, 480],
+  ["knight", "mid", "endless", "expert", 1, 900],
+  ["shadowblade", "mature", "boss-rush", "expert", 1, 480],
+  ["spirit-summoner", "mature", "cursed-expedition", "expert", 1, 420],
+  ["crimson-paladin", "mature", "challenge", "experienced", 2, 210],
+  ["crimson-paladin", "mature", "endless", "expert", 2, 900],
+  ["knight", "mature", "cursed-expedition", "expert", 2, 420],
+  ["knight", "mature", "standard", "experienced", 2, 480],
+  ["ranger", "mid", "boss-rush", "expert", 2, 480],
+  ["ranger", "mature", "boss-rush", "expert", 2, 480],
+  ["crimson-paladin", "legacy", "cursed-expedition", "expert", 3, 420],
+  ["crimson-paladin", "mature", "endless", "expert", 3, 900],
+  ["ranger", "legacy", "boss-rush", "expert", 3, 480],
+  ["shadowblade", "mid", "boss-rush", "expert", 3, 480],
+  ["spirit-summoner", "early", "standard", "experienced", 3, 480],
+  ["spirit-summoner", "mid", "boss-rush", "expert", 3, 480],
+  ["wizard", "mature", "boss-rush", "experienced", 3, 480],
+  ["wizard", "mature", "quick", "experienced", 3, 150],
+] as const
+describe.skipIf(!process.env.ES5_CRASH_REPLAY)('screening crash replay', () => {
+  it.each(crashCases)('%s/%s/%s/%s seed %i', (hero, stage, mode, policy, seed, horizon) => {
+    const result = driveScreening(startFixture(hero, stage, mode, seed), horizon, policy)
+    expect(['win', 'loss', 'censored']).toContain(result.outcome)
+    expect(Number.isFinite(result.damageDealt)).toBe(true)
+  }, 120_000)
+})

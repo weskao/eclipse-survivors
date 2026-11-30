@@ -436,6 +436,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
   - [x] Implement legal six-hero × five-investment fixtures using actual research, Hall purchase/equip and validation APIs; isolated 30/30 passed; full engine runs remain open.
   - [x] Validate fixed 1/60s real-engine screening driver and 30-case short smoke + deterministic replay on CI: runner 31/31 and fixtures 32/32 passed at `976b2a6`, run 46352161857. Full 8,100-run matrix remains open.
   - [ ] Execute pinned 10-seed × 810-scenario full-horizon screening workflow and verify 8,100 measured rows, no missing/error rows; retain JSON/CSV and per-cell median/p90 evidence. Independent from ordinary latest-HEAD CI.
+  - [ ] Re-screen the fixed SHA including 26 actual crash tuples from first four baseline seed artifacts, boss timing fields and updated projectile collision; preserve both SHA reports separately.
   - [x] Enumerate 8,100 unique screening input tuples in stable order; reject invalid/duplicate seeds and pin 900s endless horizon. Node fixture RED 3 failed → GREEN 3 passed, commit `21ce9dfc`; real engine execution remains open.
   - [x] Existing game `seeded()` rejects out-of-range/noninteger seeds without aliasing; repeatability and original RNG-hook reset verified in isolated Node tests, RED 1 failed / 2 passed → combined GREEN 6 passed, commit `b04b6bd9`. Full engine replay/CI remains open.
 - [ ] S01-03: Hero active skills — Verify six Q damage, CD, range, targets, hit parity, rejection/reset, animation/SFX; preserve original CD initially.
