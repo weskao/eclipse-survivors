@@ -27,7 +27,7 @@ import { getBossArrivalWarning, type BossArrivalWarning } from './bosses/countdo
 import { createBossEncounterController } from './content/bosses/controller'
 import { createBossEncounterPack } from './content/packs/bosses'
 import { createObjectiveRuntime, type ObjectiveRuntime } from './content/objectives/runtime'
-import { evaluateHeroTrial, getHeroTrialCriteria, getHeroTrialDefinition, getHeroTrialEncounter, type HeroTrialId, type HeroTrialTier } from './content/objectives/hero-trials'
+import { evaluateHeroTrial, getHeroTrialCriteria, getHeroTrialDefinition, getHeroTrialEncounter, projectHeroTrialProgress, type HeroTrialId, type HeroTrialTier } from './content/objectives/hero-trials'
 import { createLiveWorldEvents, type LiveWorldEvents } from './content/world-events/runtime'
 import { createMetaProgressionStore } from './content/meta/store'
 import { hallFeature } from './content/meta/hall-feature'
@@ -533,7 +533,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     ui.heroSpecial = heroSpecialization?.snapshot() ?? null
     ui.objectiveProgress = objectiveRuntime?.snapshot() ?? null
     const criteria = activeTrial ? getHeroTrialCriteria(activeTrial) : null
-    ui.heroTrialProgress = activeTrial && criteria ? { ...criteria, trialId: activeTrial, roleEvents: s.combatTelemetry.roleEvents } : null
+    ui.heroTrialProgress = activeTrial && criteria ? projectHeroTrialProgress(activeTrial, criteria, s.combatTelemetry.roleEvents, s.time) : null
     ui.worldEventMarkers = worldEvents?.director.active ?? []
   }
 

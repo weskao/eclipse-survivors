@@ -1,11 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { evaluateHeroTrial, FIRST_HERO_TRIALS, HERO_TRIAL_IDS, getHeroTrialDefinition, getHeroTrialCriteria, mergeTrialStars, validTrialRecords, type HeroTrialId } from './hero-trials'
+import { evaluateHeroTrial, FIRST_HERO_TRIALS, HERO_TRIAL_IDS, getHeroTrialDefinition, getHeroTrialCriteria, projectHeroTrialProgress, mergeTrialStars, validTrialRecords, type HeroTrialId } from './hero-trials'
 import { MODES } from '../../../meta/modes'
 
 const id = 'hero-trial:knight:1'
 const rule = { roleTarget: 3, timeTargetSeconds: 150 }
 const result = { id: 'run-1', hero: 'knight' as const, victory: true, bossDefeated: true, seconds: 150, remainingHp: 20, monsterKills: { 'infernal-titan': 1 } }
 describe('Hero Trial star evaluation', () => {
+  it('projects exact simulation evidence without claiming a time star before clear', () => {
+    const a = projectHeroTrialProgress(id, rule, 0, 0)
+    expect(a).toMatchObject({ roleEvents: 0, roleAchieved: false, remainingSeconds: 150, timeAvailable: true })
+    expect(projectHeroTrialProgress(id, rule, 4, 149.75)).toMatchObject({ roleEvents: 4, roleAchieved: true, remainingSeconds: 1, timeAvailable: true })
+    expect(projectHeroTrialProgress(id, rule, 3, 150)).toMatchObject({ roleAchieved: true, remainingSeconds: 0, timeAvailable: true })
+    expect(projectHeroTrialProgress(id, rule, 3, 150.001)).toMatchObject({ roleAchieved: true, remainingSeconds: 0, timeAvailable: false })
+    expect(projectHeroTrialProgress(id, rule, 3, 150.001)).not.toHaveProperty('time')
+  })
   it('defines all 18 actual tier-specific encounters without changing the first six IDs', () => {
     expect(HERO_TRIAL_IDS).toHaveLength(18)
     expect(new Set(HERO_TRIAL_IDS).size).toBe(18)

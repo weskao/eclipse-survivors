@@ -742,11 +742,12 @@ describe('isolated Tier I hero trial entry and settlement', () => {
       const before = structuredClone(trial.ui.metaState)!
       expect(trial.startHeroTrial?.()).toBe(true)
       expect(trial.state.runMode).toBe('quick')
-      expect(trial.ui.heroTrialProgress).toMatchObject({ trialId: 'hero-trial:ranger:1', roleEvents: 0 })
+      expect(trial.ui.heroTrialProgress).toMatchObject({ trialId: 'hero-trial:ranger:1', roleEvents: 0, roleAchieved: false, remainingSeconds: 180, timeAvailable: true })
       expect(trial.startHeroTrial?.()).toBe(false)
       trial.togglePause()
       trial.advance(1)
       expect(trial.state.time).toBe(0)
+      expect(trial.ui.heroTrialProgress?.remainingSeconds).toBe(180)
       trial.togglePause()
       trial.state.time = 181
       trial.state.bossSpawned = true
@@ -763,6 +764,7 @@ describe('isolated Tier I hero trial entry and settlement', () => {
       trial.advance(.016)
       expect(trial.ui.mode).toBe('result')
       expect(trial.ui.heroTrialResult).toMatchObject({ saved: true, evaluation: { clear: true, time: false } })
+      expect(trial.ui.heroTrialProgress).toMatchObject({ remainingSeconds: 0, timeAvailable: false, roleEvents: 1, roleAchieved: false })
       expect(trial.ui.rewards?.embers).toBe(0)
       expect(trial.ui.metaState?.embers).toBe(before.embers)
       expect(trial.ui.metaState?.runs).toBe(before.runs)
@@ -770,7 +772,7 @@ describe('isolated Tier I hero trial entry and settlement', () => {
       expect(trial.ui.metaState?.heroTrialRecords?.['hero-trial:ranger:1']?.clear).toBe(true)
       trial.start()
       expect(trial.ui.heroTrialResult).toBeNull()
-      expect(trial.ui.heroTrialProgress?.trialId).toBe('hero-trial:ranger:1')
+      expect(trial.ui.heroTrialProgress).toMatchObject({ trialId: 'hero-trial:ranger:1', remainingSeconds: 180, roleEvents: 0, timeAvailable: true })
       trial.goMenu()
       expect(trial.ui.runMode).toBe('standard')
       expect(trial.ui.heroTrialProgress).toBeNull()

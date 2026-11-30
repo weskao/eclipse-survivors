@@ -82,3 +82,6 @@ Downloaded all six artifact ZIPs from run 46418085271 (code d0107f99fbd228a674fc
 
 ## Follow-up — tier selector browser coverage
 Extend existing six real Hero Trial browser cases: all three tier actions have 44px hit targets and exclusive selection; actual launch uses Tier I/II/III on portrait/landscape/desktop respectively in both engines. Assert candidate time targets, matching selected-tier HUD heading, mobile drawer behavior and no earned stars on abandonment across every tier. Preserve original error and screenshot reporting. Exact-head browser CI pending; no actual device claim.
+
+## Follow-up — exact-head tier browser evidence and live trial progress
+`ecfb922` general CI and ecosystem run 46419808597 passed (286 files, 2774 tests/31 skipped, Build Lab 6/6 and Hero Trial 6/6). Earlier 372-case screening partially cancelled, retry requested; no all-pass claim. Add live role count/bar, role achievement, exact gameplay clock remaining window and final elapsed seconds. Preserve independent clear after expiration; UI never awards a time star before settlement, exact equality remains eligible. No new per-frame timer, thresholds, art or runtime rules. Isolated source RED actual old HUD expression had no time/role status; GREEN validates five boundary cases. Actual engine/component/browser tests included, integrated CI pending.

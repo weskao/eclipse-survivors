@@ -67,6 +67,20 @@ export function getHeroTrialEncounter(id: HeroTrialId): HeroTrialEncounter | nul
   return d ? { assault: d.assault, boss: d.boss } : null
 }
 export interface TrialCriteria { readonly roleTarget: number; readonly timeTargetSeconds: number }
+export interface TrialProgress extends TrialCriteria {
+  readonly trialId: HeroTrialId
+  readonly roleEvents: number
+  readonly roleAchieved: boolean
+  readonly remainingSeconds: number
+  readonly timeAvailable: boolean
+  readonly elapsedSeconds: number
+}
+/** Read-only UI projection of the actual gameplay clock; no timers or awards. */
+export function projectHeroTrialProgress(trialId: HeroTrialId, criteria: TrialCriteria, roleEvents: number, elapsedSeconds: number): TrialProgress {
+  return { ...criteria, trialId, roleEvents, roleAchieved: roleEvents >= criteria.roleTarget,
+    remainingSeconds: Math.max(0, Math.ceil(criteria.timeTargetSeconds - elapsedSeconds)),
+    timeAvailable: elapsedSeconds <= criteria.timeTargetSeconds, elapsedSeconds }
+}
 export interface TrialStars { readonly clear: boolean; readonly role: boolean; readonly time: boolean }
 export type HeroTrialRecords = Partial<Record<HeroTrialId, TrialStars>>
 export interface HeroTrialEvidence { readonly id: HeroTrialId; readonly roleEvents: number; readonly elapsedSeconds: number }
