@@ -53,6 +53,10 @@ function recompute(run: RunRelics): void {
 }
 /** Snapshot cached on acquisition; never scans the inventory in the per-hit path. */
 export function relicBonuses(state: GameState): Readonly<RelicBonuses> { return getRun(state).bonuses }
+/** Read the existing cached inventory without allocating for runs that own no relics. */
+export function relicHealingMultiplier(state: GameState): number {
+  return 1 - Math.min(0.95, Math.max(0, runs.get(state)?.bonuses.healingPenalty ?? 0))
+}
 export function hasRelic(state: GameState, id: RelicId): boolean { return getRun(state).inventory.has(id) }
 export function acquireRelic(state: GameState, id: RelicId): boolean {
   const hero = state.hero
@@ -212,7 +216,7 @@ export function tickRelicRecovery(state: GameState, dt: number): void {
   if (!hero || hero.hp <= 0 || !Number.isFinite(dt) || dt <= 0 || state.mode !== 'play') return
   const b = relicBonuses(state)
   const delta = (b.regeneration ?? 0) * Math.min(dt, 0.25)
-  if (delta > 0) healHero(state, delta * (1 - (b.healingPenalty ?? 0)))
+  if (delta > 0) healHero(state, delta)
   else if (delta < 0 && hero.hp > 1) hero.hp = Math.max(1, hero.hp + delta)
 }
 /** Existing ContentPack event callback supports post-hit lifesteal, on-kill healing, and pickups. */
@@ -221,15 +225,13 @@ export function onRelicEvent(state: GameState, event: ContentEvent): void {
   const hero = state.hero
   if (!hero) return
   const b = relicBonuses(state)
-  const recovery = 1 - Math.min(0.95, Math.max(0, b.healingPenalty ?? 0))
   if (event.type === 'hit' && event.damage > 0) {
     // Real dealt damage only; lifesteal capped to 8% max HP per hit.
-    const recovered = Math.min(hero.max * 0.08, event.damage * (b.lifeSteal ?? 0) * recovery)
-    healHero(state, recovered)
+    healHero(state, event.damage * (b.lifeSteal ?? 0), hero.max * 0.08)
   } else if (event.type === 'kill') {
-    healHero(state, (b.healOnKill ?? 0) * recovery)
+    healHero(state, b.healOnKill ?? 0)
   } else if (event.type === 'pickup') {
-    healHero(state, (b.healOnPickup ?? 0) * recovery)
+    healHero(state, b.healOnPickup ?? 0)
   } else if (event.type === 'run-complete') {
     getRun(state).pending = null
   }
