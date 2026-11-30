@@ -4,6 +4,8 @@ on:
     branches: [feature/es5-stage-06-hero-trials]
     paths:
       - '.github/workflows/es5-hero-role-screening.yml'
+      - 'src/game/engine.ts'
+      - 'src/game/content/meta/**'
       - 'src/game/combat-telemetry.ts'
       - 'src/game/combat.ts'
       - 'src/game/content/heroes/**'

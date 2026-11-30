@@ -7,6 +7,7 @@ import { createEngine } from '../engine'
 import { seeded, setRandom } from '../math'
 import * as devUnlocked from '../content/meta/dev-unlocked'
 import { HALL_GROUPS } from '../content/meta/hall-talents'
+import { emptyHall } from '../content/meta/hall-state'
 import { META_V3_HEAD_KEY, META_V3_SLOT_KEYS, META_V4_HEAD_KEY, META_V4_SLOT_KEYS } from '../content/meta/store'
 import type { HeroId } from '../types'
 import { makeFixture, type InvestmentStage } from './fixtures'
@@ -23,7 +24,7 @@ function memoryStorage(entries: [string, string][] = []) {
   }
 }
 
-function startFixture(hero: HeroId, stage: InvestmentStage, mode: RunModeId, seed: number) {
+function startFixture(hero: HeroId, stage: InvestmentStage, mode: RunModeId, seed: number, actualTrial = false) {
   const fixture = makeFixture(hero, stage)
   const version = fixture.meta.version
   const head = version === 4 ? META_V4_HEAD_KEY : META_V3_HEAD_KEY
@@ -38,7 +39,7 @@ function startFixture(hero: HeroId, stage: InvestmentStage, mode: RunModeId, see
   vi.stubGlobal('localStorage', memoryStorage())
   vi.stubEnv('DEV', true)
   vi.stubEnv('VITE_ES2_UNLOCKED', '1')
-  vi.stubEnv('VITE_ES4_HALL', version === 4 ? '1' : '0')
+  vi.stubEnv('VITE_ES4_HALL', version === 4 || actualTrial ? '1' : '0')
   vi.stubEnv('VITE_ES2_FIREBASE_EMULATOR', '0')
   vi.spyOn(devUnlocked, 'createUnlockedPlaytestMetaStorage').mockReturnValue(storage)
   const audio: AudioSystem = {
@@ -51,12 +52,13 @@ function startFixture(hero: HeroId, stage: InvestmentStage, mode: RunModeId, see
   const engine = createEngine({ audio })
   expect(engine.cloudWallet).toBeUndefined()
   expect(engine.ui.metaStatus).toBe('ready')
-  expect(engine.ui.metaState).toEqual(fixture.meta)
+  expect(engine.ui.metaState).toEqual(actualTrial && version === 3 ? { ...fixture.meta, version: 4, hall: emptyHall() } : fixture.meta)
   engine.state.W = 1280
   engine.state.H = 720
   engine.selectHero(hero)
   engine.selectRunMode(mode)
-  engine.start()
+  if (actualTrial) expect(engine.startHeroTrial?.()).toBe(true)
+  else engine.start()
   expect(engine.state.heroId).toBe(hero)
   expect(engine.state.runMode).toBe(mode)
   expect(engine.state.hall?.snapshot.ranks ?? {}).toEqual(fixture.hall.ranks)
@@ -160,9 +162,8 @@ it.skipIf(!process.env.ES5_SCREENING_INPUT)('full-horizon screening shard', () =
   expect(errors).toBe(0)
 }, 90 * 60 * 1000)
 
-// Stage 06 evidence only: the 180-second window is the candidate measurement
-// horizon, not an approved trial duration or goal. Run the existing quick mode,
-// with its real clear rules, rather than creating an unapproved trial ruleset.
+// Stage 06 evidence: exercise the actual isolated Tier I entry and settlement
+// using the existing quick encounter and candidate time-star observation window.
 it.skipIf(!process.env.ES5_ROLE_SCREENING_HERO)('role evidence screening', () => {
   const heroId = process.env.ES5_ROLE_SCREENING_HERO as HeroId
   const output = process.env.ES5_ROLE_SCREENING_OUTPUT
@@ -181,17 +182,32 @@ it.skipIf(!process.env.ES5_ROLE_SCREENING_HERO)('role evidence screening', () =>
   for (const stage of stages) for (const policy of policies) {
     const counts: number[] = []
     for (const seed of seeds) {
-      const context = { heroId, stage, policy, seed, mode, horizonSeconds, codeSha, configSha, criteria }
+      const context = { heroId, stage, policy, seed, mode, horizonSeconds, codeSha, configSha, criteria, trialPath: 'isolated-tier1-preview' }
       try {
-        const engine = startFixture(heroId, stage, mode, seed)
+        const engine = startFixture(heroId, stage, mode, seed, true)
+        const before = structuredClone(engine.ui.metaState)!
         const result = driveScreening(engine, horizonSeconds, policy)
         const roleEvents = result.telemetry.roleEvents
         expect(Number.isSafeInteger(roleEvents) && roleEvents >= 0).toBe(true)
         const stars = evaluateHeroTrial(`hero-trial:${heroId}:1`, criteria, engine.ui.runResult, roleEvents, result.seconds)
-        if (engine.ui.runResult) expect(stars).not.toBeNull()
-        else expect(stars).toBeNull()
+        if (engine.ui.runResult) {
+          expect(stars).not.toBeNull()
+          expect(engine.ui.heroTrialResult).toEqual({ evaluation: stars, saved: true })
+          expect(engine.ui.metaState?.heroTrialRecords?.[`hero-trial:${heroId}:1`]).toEqual({ clear: stars!.clear, role: stars!.role, time: stars!.time })
+          expect(engine.ui.rewards?.embers).toBe(0)
+          expect(engine.ui.metaState?.runIds).toEqual([...before.runIds, engine.ui.runResult.id])
+          expect(engine.ui.metaState?.embers).toBe(before.embers)
+          expect(engine.ui.metaState?.mastery).toEqual(before.mastery)
+          expect(engine.ui.metaState?.discoveries).toEqual(before.discoveries)
+          expect(engine.ui.metaState?.modeRecords).toEqual(before.modeRecords)
+          expect(engine.ui.metaState?.runs).toBe(before.runs)
+        } else {
+          expect(stars).toBeNull()
+          expect(engine.ui.heroTrialResult).toBeNull()
+          expect(engine.ui.metaState).toEqual(before)
+        }
         counts.push(roleEvents)
-        appendFileSync(output, JSON.stringify({ ...context, outcome: result.outcome, seconds: result.seconds, stars,
+        appendFileSync(output, JSON.stringify({ ...context, outcome: result.outcome, seconds: result.seconds, stars, saved: engine.ui.heroTrialResult?.saved ?? false,
           roleEvents, specialCasts: result.telemetry.specialCasts, kills: result.kills,
           damageDealt: result.damageDealt, damageTaken: result.damageTaken, shieldAbsorbed: result.telemetry.shieldAbsorbed }) + '\n')
         measured++

@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { chromium, webkit } from 'playwright'
+
+const target=process.env.PREVIEW_URL??'http://127.0.0.1:4173/'
+const dir='artifacts/es4-hall-browser/hero-trials'
+await mkdir(dir,{recursive:true})
+const report=[]
+for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
+  for(const [width,height,touch,locale] of [[320,640,true,'zh-TW'],[844,390,true,'en-US'],[1440,900,false,'en-US']]){
+    const label=name+'-'+width+'x'+height+'-'+locale
+    const browser=await driver.launch({headless:true,...(name==='chromium'?{args:['--no-sandbox']}:{})})
+    try{
+      const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,hasTouch:touch,isMobile:touch,locale})
+      const page=await context.newPage()
+      const errors=[]
+      page.on('pageerror',error=>errors.push(error.message))
+      const activate=locator=>touch?locator.tap():locator.click()
+      try{
+        await page.goto(target,{waitUntil:'domcontentloaded'})
+        const start=page.locator('[data-hero-trial-start]')
+        await start.waitFor({state:'visible'})
+        await start.scrollIntoViewIfNeeded()
+        const rect=await start.boundingBox()
+        assert.ok(rect && rect.height>=43 && rect.width>=43,label+' trial action touch bounds')
+        assert.ok(rect.x>=-1 && rect.x+rect.width<=width+1,label+' trial action horizontal bounds')
+        const menu=page.locator('[data-trial-variant="menu"]')
+        assert.equal(await menu.locator('[data-trial-earned]').count(),3)
+        await page.screenshot({path:dir+'/'+label+'-menu.png'})
+        await activate(start)
+        const hud=page.locator('[data-trial-variant="hud"]')
+        await hud.waitFor({state:'visible'})
+        assert.ok((await hud.textContent()).includes(locale==='en-US'?'Time goal':'時間目標'),label+' localized time goal')
+        const hudRect=await hud.boundingBox()
+        assert.ok(hudRect && hudRect.x>=-1 && hudRect.x+hudRect.width<=width+1,label+' trial HUD bounds')
+        await page.screenshot({path:dir+'/'+label+'-hud.png'})
+        const home=page.locator('[data-es2-home]')
+        if(await home.isVisible()) await activate(home)
+        else {
+          await activate(page.locator('[data-es2-pause]'))
+          await activate(page.locator('#paused button').filter({hasText:locale==='en-US'?/Return|Leave/:/返回|離開/}).first())
+        }
+        await activate(page.locator('[data-es2-home-accept]'))
+        await start.waitFor({state:'visible'})
+        assert.equal(await menu.locator('[data-trial-earned="true"]').count(),0,label+' abandoned trial has no record')
+        assert.deepEqual(errors,[],label)
+        report.push({label,status:'passed'})
+        await writeFile(dir+'/report.json',JSON.stringify(report,null,2))
+      }catch(error){
+        await page.screenshot({path:dir+'/'+label+'-failure.png'}).catch(()=>{})
+        throw error
+      }finally{await context.close()}
+    }finally{await browser.close()}
+  }
+}
+console.log('PASS '+report.length+' real Hero Trial browser checks')
