@@ -1,15 +1,18 @@
 import type { BossBodyMotion, BossSnapshot } from '../../content/bosses/controller'
 
 export const ABYSS_RIG_PARTS = ['head', 'torso', 'cloak', 'upper-left', 'fore-left', 'upper-right', 'fore-right', 'crescent', 'orb'] as const
-export type BossRigPart = typeof ABYSS_RIG_PARTS[number]
-export type BossRigId = 'abyss-monarch/phase-2'
+export const FROST_RIG_PARTS = ['head', 'torso', 'cloak', 'upper-left', 'fore-left', 'upper-right', 'fore-right', 'staff', 'crystal'] as const
+export type BossRigPart = typeof ABYSS_RIG_PARTS[number] | typeof FROST_RIG_PARTS[number]
+export type BossRigId = 'abyss-monarch/phase-2' | 'frost-sovereign/phase-2'
 
 /** One routing policy for all Bosses. Unsupported states preserve the existing art. */
 export function selectBossRig(enabled: boolean, reduced: boolean, snapshot: BossSnapshot): BossRigId | null {
   const body = snapshot.bodyMotion
   if (!enabled || reduced || !body || !Number.isFinite(body.progress) || body.phase !== snapshot.phase) return null
-  if (snapshot.id !== 'abyss-monarch' || body.phase !== 2 || body.pose === 'death' || body.pose === 'transform') return null
-  return 'abyss-monarch/phase-2'
+  if (body.phase !== 2 || body.pose === 'death' || body.pose === 'transform') return null
+  if (snapshot.id === 'abyss-monarch') return 'abyss-monarch/phase-2'
+  if (snapshot.id === 'frost-sovereign') return 'frost-sovereign/phase-2'
+  return null
 }
 
 export function sampleBossRig(body: BossBodyMotion, seconds: number) {

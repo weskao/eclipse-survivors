@@ -1,29 +1,36 @@
 import { Container, Sprite, type Texture } from 'pixi.js'
-import { ABYSS_RIG_PARTS, sampleBossRig, type BossRigPart } from './boss-rig'
+import { ABYSS_RIG_PARTS, FROST_RIG_PARTS, sampleBossRig, type BossRigPart, type BossRigId } from './boss-rig'
 import type { BossBodyMotion } from '../../content/bosses/controller'
 
 // Optional imported review assets. Missing pieces never enter the render path.
-const loaders = import.meta.glob<string>('../../../assets/es2/production/bosses/candidates/rigs/batch-39/abyss-monarch/phase-2/*.webp', { query: '?url', import: 'default' })
-const base = '../../../assets/es2/production/bosses/candidates/rigs/batch-39/abyss-monarch/phase-2/'
+const loaders = import.meta.glob<string>('../../../assets/es2/production/bosses/candidates/rigs/batch-{39,40}/*/phase-2/*.webp', { query: '?url', import: 'default' })
+const registry = {
+  'abyss-monarch/phase-2': { batch: 39, parts: ABYSS_RIG_PARTS },
+  'frost-sovereign/phase-2': { batch: 40, parts: FROST_RIG_PARTS },
+} as const
 
-export async function loadAbyssRigImages(): Promise<Record<BossRigPart, HTMLImageElement> | null> {
-  if (!ABYSS_RIG_PARTS.every(part => !!loaders[base + part + '.webp'])) return null
-  const entries = await Promise.all(ABYSS_RIG_PARTS.map(async part => {
+export async function loadBossRigImages(id: BossRigId): Promise<Partial<Record<BossRigPart, HTMLImageElement>> | null> {
+  const { batch, parts } = registry[id]
+  const base = '../../../assets/es2/production/bosses/candidates/rigs/batch-' + batch + '/' + id + '/'
+  if (!parts.every(part => !!loaders[base + part + '.webp'])) return null
+  const entries = await Promise.all(parts.map(async part => {
     const image = new Image()
     image.src = await loaders[base + part + '.webp']!()
     await image.decode()
     if (!image.naturalWidth || !image.naturalHeight) throw new Error('Invalid Boss rig part')
     return [part, image] as const
   }))
-  return Object.fromEntries(entries) as Record<BossRigPart, HTMLImageElement>
+  return Object.fromEntries(entries) as Partial<Record<BossRigPart, HTMLImageElement>>
 }
 
 /** Prototype rigid hierarchy. Cloth skinning and hand sockets still require authored QA. */
-export function createAbyssRig(textures: Record<BossRigPart, Texture>) {
+export function createBossRig(id: BossRigId, textures: Partial<Record<BossRigPart, Texture>>) {
+  const frost = id === 'frost-sovereign/phase-2'
   const root = new Container(), body = new Container()
   root.addChild(body); root.visible = false
   function part(parent: Container, key: BossRigPart, x: number, y: number, height: number, ax = .5, ay = 0): Sprite {
-    const texture = textures[key], sprite = new Sprite(texture)
+    const texture = textures[key]!
+    const sprite = new Sprite(texture)
     sprite.anchor.set(ax, ay)
     sprite.position.set(x, y)
     sprite.height = height
@@ -32,11 +39,12 @@ export function createAbyssRig(textures: Record<BossRigPart, Texture>) {
     return sprite
   }
   const cloak = part(body, 'cloak', 0, -.79, .82)
-  const moonLeft = part(body, 'crescent', -.31, -.59, .47, .5, .5)
-  const moonRight = part(body, 'crescent', .31, -.59, .47, .5, .5)
-  moonRight.scale.x *= -1 // Symmetric floating ornament only; no mirrored limbs.
-  const orbLeft = part(body, 'orb', -.30, -.59, .16, .5, .5)
-  const orbRight = part(body, 'orb', .30, -.59, .16, .5, .5)
+  const moonLeft = frost ? undefined : part(body, 'crescent', -.31, -.59, .47, .5, .5)
+  const moonRight = frost ? undefined : part(body, 'crescent', .31, -.59, .47, .5, .5)
+  if (moonRight) moonRight.scale.x *= -1 // Symmetric floating ornament only.
+  const orbLeft = frost ? undefined : part(body, 'orb', -.30, -.59, .16, .5, .5)
+  const orbRight = frost ? undefined : part(body, 'orb', .30, -.59, .16, .5, .5)
+  const crystal = frost ? part(body, 'crystal', .29, -.76, .19, .5, .5) : undefined
   part(body, 'torso', 0, -.68, .69)
   part(body, 'head', 0, -.96, .35)
   const arms = (side: -1 | 1, upper: BossRigPart, fore: BossRigPart) => {
@@ -51,6 +59,9 @@ export function createAbyssRig(textures: Record<BossRigPart, Texture>) {
   }
   const left = arms(-1, 'upper-left', 'fore-left')
   const right = arms(1, 'upper-right', 'fore-right')
+  // The authored diagonal staff is attached to the screen-left hand. Grip pivot is provisional.
+  const staff = frost ? part(left.elbow, 'staff', -.05, .19, .77, .35, .70) : undefined
+  if (staff) staff.rotation = -.48
   return {
     root,
     pose(motion: BossBodyMotion, clock: number, x: number, y: number, size: number) {
@@ -58,8 +69,11 @@ export function createAbyssRig(textures: Record<BossRigPart, Texture>) {
       root.position.set(x, y); root.scale.set(size)
       body.position.y = p.bob; body.rotation = p.lean
       cloak.rotation = p.cloth - p.lean * .3
-      moonLeft.rotation = p.orbit; moonRight.rotation = -p.orbit
-      orbLeft.position.y = -.59 + p.orbit * .24; orbRight.position.y = -.59 - p.orbit * .24
+      if (moonLeft && moonRight && orbLeft && orbRight) {
+        moonLeft.rotation = p.orbit; moonRight.rotation = -p.orbit
+        orbLeft.position.y = -.59 + p.orbit * .24; orbRight.position.y = -.59 - p.orbit * .24
+      }
+      if (crystal) crystal.rotation = p.orbit
       left.shoulder.rotation = p.cast * 1.05; right.shoulder.rotation = -p.cast * 1.05
       left.elbow.rotation = p.cast * .48; right.elbow.rotation = -p.cast * .48
     },

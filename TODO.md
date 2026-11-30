@@ -13,6 +13,7 @@ Target branch: `feature/es4-adventurer-hall-skill-ecosystem`. Check an individua
 - [x] Implement initial Pixi Container/Sprite hierarchy and deterministic idle, move, windup, attack, recover and hurt sampling for Abyss P2; `7ddeb1c1`.
 - [ ] Generalize the rig registry and part/attachment schema across Bosses and phases; one global switch, no Boss-specific switches.
 - [ ] Smooth interruption blending, directional movement, stable anatomical joints and normalized scales; use the authoritative encounter clock, never a second ticker.
+- [x] Add Frost P2 selection cases and repair settings switch regression (previous CI #46488883982 expected seven switches, now eight including the new opt-in). Full suite pending.
 - [ ] Add focused RED/GREEN regression tests for loading, ownership, state transitions, interruption and fallback.
 
 ### Stage 03 — Abyss Monarch
@@ -26,11 +27,15 @@ Target branch: `feature/es4-adventurer-hall-skill-ecosystem`. Check an individua
 
 ### Stage 05 — Frost Sovereign
 - [x] Batch 40 review-only delivery: nine separated PNG parts (head, torso, cloak, two upper arms, two forearms, staff, crystal), ZIP/README/import.sh/checksums, source pixels and edge-contact metadata, simulated WebP dimension/alpha verification. No native 3× or runtime approval implied.
-- [ ] Batch 40 remote WebP/manifest import, hash check and assembly/pivot/staff-grip review; three source components have edge contact and need inspection before promotion.
+- [x] Batch 40 remote inventory: nine WebP paths and manifest confirmed at `5cb43ab4`.
+- [ ] Batch 40 independently recompute hashes and assembly/pivot/staff-grip review; three source components have edge contact and need inspection before promotion.
+- [x] Implement opt-in Frost P2 rigid rig route using shared registry and per-ID lazy cache; staff is a provisional hand attachment. Full CI and live visual verification pending.
 - [ ] Author realistic, canonical ice-armored hood, torso, cloak, upper/forearms and staff parts (Batch 40 onwards); record native 3× part density and pivots.
 - [ ] Assemble P1/P2/P3, all eight body states and every actual attack; verify staff/hand attachment and ice VFX synchronization.
 
 ### Stage 06 — Infernal Titan
+- [x] Batch 41 review-only ZIP delivered: nine PNG components, provenance, source-edge metadata, README/import.sh/checksums; simulated alpha-preserving WebP preparation passed. Native 3×, knee articulation and live assembly not approved.
+- [ ] Verify Batch 41 remote import and correct joint alignment, segmentation and native detail before promotion.
 - [ ] Author realistic canonical lava-rock armor, core, horns, upper/forearms, hands, thighs and lower legs/feet with joint overlap.
 - [ ] Assemble P1/P2/P3; heavy locomotion, punches, slams, each actual attack, transform and collapse; preserve contact hitbox.
 

@@ -7,8 +7,8 @@ import type { BossAttackId } from '../../content/bosses/definitions'
 import { MAX_BOSS_IMPACTS, MAX_BOSS_PROJECTILES } from '../../content/bosses/controller'
 import { impactGeometry, visibleImpact, type ImpactGeometry } from './plan'
 import type { BossRigFrame, HeroVfxFrame, VfxFrame } from './bridge'
-import { ABYSS_RIG_PARTS, selectBossRig, type BossRigPart } from './boss-rig'
-import { createAbyssRig, loadAbyssRigImages } from './boss-rig-pixi'
+import { selectBossRig, type BossRigPart, type BossRigId } from './boss-rig'
+import { createBossRig, loadBossRigImages } from './boss-rig-pixi'
 import { heroSpecialImages } from '../es2/hero-special-vfx'
 import {
   HERO_ART_SLOTS, HERO_MOTE_SLOTS, HERO_TARGET_SLOTS, heroTargetLimit, heroArtPose, heroMoteBudget, heroMotePose, type HeroCast, type HeroPose,
@@ -280,19 +280,22 @@ export async function createPixiBossRenderer(): Promise<PixiBossRenderer> {
     missileLayer.visible=false;impactLayer.visible=false;heroLayer.visible=false;phaseLayer.visible=true
     try {return composite(f)} finally {phaseLayer.visible=false}
   }
-  let rig: ReturnType<typeof createAbyssRig> | undefined
-  let rigRequested = false
+  const rigs = new Map<BossRigId, ReturnType<typeof createBossRig>>()
+  const requestedRigs = new Set<BossRigId>()
   function bossRig(f: BossRigFrame): boolean {
-    if (!selectBossRig(f.policy?.bossSkeletalAnimation === true, f.reduced, f.snapshot) || !prepare(f)) return false
-    if (!rigRequested) {
-      rigRequested = true
-      void loadAbyssRigImages().then(images => {
+    const id = selectBossRig(f.policy?.bossSkeletalAnimation === true, f.reduced, f.snapshot)
+    if (!id || !prepare(f)) return false
+    if (!requestedRigs.has(id)) {
+      requestedRigs.add(id)
+      void loadBossRigImages(id).then(images => {
         if (!images || disposed || lost) return
-        const textures = Object.fromEntries(ABYSS_RIG_PARTS.map(part => [part, texture(images[part])!])) as Record<BossRigPart, Texture>
-        rig = createAbyssRig(textures)
+        const textures = Object.fromEntries(Object.entries(images).map(([part, image]) => [part, texture(image)!])) as Partial<Record<BossRigPart, Texture>>
+        const rig = createBossRig(id, textures)
+        rigs.set(id, rig)
         app.stage.addChild(rig.root)
       }).catch(() => { /* Missing or corrupt assets retain original art. */ })
     }
+    const rig = rigs.get(id)
     if (!rig || !Number.isFinite(f.size) || f.size <= 0) return false
     rig.pose(f.snapshot.bodyMotion!, f.clock, f.x, f.y, f.size)
     missileLayer.visible = false; impactLayer.visible = false; heroLayer.visible = false; phaseLayer.visible = false
