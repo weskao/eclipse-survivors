@@ -29,16 +29,29 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
         await page.screenshot({path:dir+'/'+label+'-menu.png'})
         await activate(start)
         const hud=page.locator('[data-trial-variant="hud"]')
+        await hud.waitFor({state:'attached'})
+        const info=page.locator('[data-es2-info-toggle]')
+        if(await info.isVisible()){
+          assert.equal(await info.getAttribute('aria-expanded'),'false',label+' default collapsed')
+          assert.equal(await hud.isVisible(),false,label+' compact combat view')
+          await activate(info)
+          assert.equal(await info.getAttribute('aria-expanded'),'true',label+' expanded')
+        }
         await hud.waitFor({state:'visible'})
         assert.ok((await hud.textContent()).includes(locale==='en-US'?'Time goal':'時間目標'),label+' localized time goal')
         const hudRect=await hud.boundingBox()
         assert.ok(hudRect && hudRect.x>=-1 && hudRect.x+hudRect.width<=width+1,label+' trial HUD bounds')
         await page.screenshot({path:dir+'/'+label+'-hud.png'})
+        if(await info.isVisible()){
+          await activate(page.locator('[data-es2-info-close]'))
+          assert.equal(await info.getAttribute('aria-expanded'),'false',label+' closed')
+          assert.equal(await hud.isVisible(),false,label+' restored compact view')
+        }
         const home=page.locator('[data-es2-home]')
         if(await home.isVisible()) await activate(home)
         else {
           await activate(page.locator('[data-es2-pause]'))
-          await activate(page.locator('#paused button').filter({hasText:locale==='en-US'?/Return|Leave/:/返回|離開/}).first())
+          await activate(page.locator('#leave'))
         }
         await activate(page.locator('[data-es2-home-accept]'))
         await start.waitFor({state:'visible'})
@@ -47,6 +60,7 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
         report.push({label,status:'passed'})
         await writeFile(dir+'/report.json',JSON.stringify(report,null,2))
       }catch(error){
+        console.error('Hero Trial browser failure '+label,await page.evaluate(()=>({mode:window.__test?.mode,infoExpanded:document.querySelector('[data-es2-info-toggle]')?.getAttribute('aria-expanded'),trialVariants:[...document.querySelectorAll('[data-trial-variant]')].map(el=>({variant:el.getAttribute('data-trial-variant'),width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height})),text:document.body.innerText.slice(-1000)})).catch(()=>null),errors)
         await page.screenshot({path:dir+'/'+label+'-failure.png'}).catch(()=>{})
         throw error
       }finally{await context.close()}
