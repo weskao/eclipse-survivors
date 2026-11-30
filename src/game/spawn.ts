@@ -22,12 +22,12 @@ const BASE_HP: Record<MobType, number> = BALANCE.enemies.baseHp
 interface OrdinarySpawn { type: MobType; elite: boolean; angle?: number; rewardXpMultiplier?: number; point?: Point; objectiveWave?: boolean; telegraphSeconds?: number }
 
 /** Bounded placement search shared by ordinary and faction waves, including the opening. */
-function clearSpawnPoint(s: GameState, angle: number, radiusX: number, radiusY = radiusX) {
+export function clearSpawnPoint(s: GameState, angle: number, radiusX: number, radiusY = radiusX, clearance = 32) {
   const hero = s.hero!
   for (let attempt = 0; attempt < 8; attempt++) {
     const theta = angle + attempt * .71
     const x = hero.x + Math.cos(theta) * radiusX, y = hero.y + Math.sin(theta) * radiusY
-    if (pointIsClear(s.currentScene, { x, y }, 32)) return { x, y }
+    if (pointIsClear(s.currentScene, { x, y }, clearance)) return { x, y }
   }
   return null
 }

@@ -47,12 +47,13 @@ import { addXp, applyUpgrade, pickUpgrades } from './progression'
 import { createRenderAssets, drawFrame, drawMiniMap, preloadCombatArt, type RenderAssets } from './render'
 import { createPixiVfxBridge, type PixiVfxBridge, type PixiVfxStats } from './render/pixi-vfx/bridge'
 import { createFactionBridge } from './content/enemies/integration'
+import { ENEMY_DEFINITIONS, type FactionKind } from './content/enemies/definitions'
 import { loadFactionDeathReviewArt, loadProductionFactionArt } from './render/es2/production-factions'
 import { loadProductionHeroes } from './render/es2/production-heroes'
 import { markHeroSpecialAnimation } from './render/animation'
 import { loadWorldRuntimeImages } from './render/es2/production-world'
 import { setScene } from './scene'
-import { spawnOpeningWave, spawnMob } from './spawn'
+import { spawnOpeningWave, spawnMob, clearSpawnPoint } from './spawn'
 import { createWaveDirector, type WaveDirector } from './content/director'
 import { pointIsClear } from './world'
 import { actorPose, createState, currentSceneInfo, resetRun, type Pose } from './state'
@@ -109,7 +110,7 @@ declare global {
 
 export interface Engine extends GameCommands {
   /** Explicit isolated DEV training commands; never present in production. */
-  readonly buildLab?: { upgrade(id: AbilityId): boolean; spawnTarget(type: Exclude<import('./types').MobType, 'boss'>): boolean; reset(): boolean; finish(): void }
+  readonly buildLab?: { upgrade(id: AbilityId): boolean; spawnTarget(type: Exclude<import('./types').MobType, 'boss'> | FactionKind | BossId): boolean; reset(): boolean; finish(): void }
   readonly cloudWallet?: {
     select(uid: string | null): boolean
     apply(wallet: CloudWallet, expectedBalance: number, preserveBalance: boolean): boolean
@@ -1336,9 +1337,20 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         if (ok) hud()
         return ok
       },
-      spawnTarget(type: Exclude<import('./types').MobType, 'boss'>) {
-        if (s.mode !== 'play' || !s.hero || ui.settingsOpen || !['slime', 'bat', 'goblin', 'golem', 'warlock'].includes(type)) return false
-        return !!spawnMob(s, undefined, factions?.runtime.enemies.length ?? 0, { type, elite: false }, 'opening')
+      spawnTarget(type: Exclude<import('./types').MobType, 'boss'> | FactionKind | BossId) {
+        if (s.mode !== 'play' || !s.hero || ui.settingsOpen) return false
+        if (['slime', 'bat', 'goblin', 'golem', 'warlock'].includes(type))
+          return !!spawnMob(s, undefined, factions?.runtime.enemies.length ?? 0, { type: type as Exclude<import('./types').MobType, 'boss'>, elite: false }, 'opening')
+        const distance = BALANCE.enemies.initialSpawnRadius
+        if (factions && Object.hasOwn(ENEMY_DEFINITIONS, type)) {
+          const point = clearSpawnPoint(s, random() * Math.PI * 2, distance)
+          return !!point && !!factions.spawn(s, type as FactionKind, point.x, point.y)
+        }
+        if (bosses && Object.hasOwn(BOSS_DEFINITIONS, type)) {
+          const point = clearSpawnPoint(s, random() * Math.PI * 2, distance, distance, 48)
+          return !!point && !!bosses.spawn(s, type as BossId, point, hooks)
+        }
+        return false
       },
       reset() {
         if (s.mode !== 'play' || !s.hero || ui.settingsOpen) return false
