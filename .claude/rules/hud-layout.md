@@ -25,3 +25,5 @@ Extends the always-loaded `ui-responsive-layout.md` for the in-run HUD.
 - Avoid touching character identity, character assets or combat engine for HUD-only layout changes.
 
 - Win and defeat reports use the same final equipped-skill snapshot captured at settlement. List only earned ranks with existing still WebP art, rarity and evolution markers, plus the run hero's Q ability (no fabricated rank). Use one click/tap/keyboard-accessible inline detail panel with the canonical localized description; never add a competing modal or scrollport. Keep mobile controls and result action dock accessible, and reset selection per run.
+
+- Result skill inspection: fine mouse hover previews without clicking; click pins until repeated click, explicit close or a different selection. A pinned detail must survive pointer exit, hover on other icons and page changes. Touch uses click/tap only. At most six icons (including Q) per page, at most two rows, single detail panel, no cumulative list height or hover-trigger recentering. Reset on a new run.

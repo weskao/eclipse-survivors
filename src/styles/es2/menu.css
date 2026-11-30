@@ -1088,6 +1088,8 @@
 .es2-dialog-result .es2-result-mode>span:last-child{min-width:0}
 .es2-dialog-result .es2-result-mode-sigil{width:28px;font-size:17px}
 .es2-dialog-result .es2-result-report{display:flex;flex:none;flex-direction:column;justify-content:safe center;gap:clamp(8px,1.5dvh,12px);min-width:0}
+/* A hover detail must not recenter the report and move the trigger out from under the pointer. */
+.es2-dialog-result .es2-result-report:has(.es2-result-skills){justify-content:flex-start}
 .es2-dialog-result .es2-result-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,1dvh,10px);margin:0;text-align:left}
 .es2-dialog-result .es2-result-stats>div{gap:3px;padding:clamp(6px,1.2dvh,12px) clamp(7px,1vw,14px)}
 .es2-dialog-result .es2-result-stats b{font-size:clamp(.95rem,2.2dvh,1.25rem);white-space:nowrap}
