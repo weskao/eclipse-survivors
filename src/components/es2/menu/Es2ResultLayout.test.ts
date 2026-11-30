@@ -58,6 +58,29 @@ describe('expedition result screen fits with overflow fallback', () => {
     wrapper.unmount()
   })
 
+
+  it.each([true, false])('uses the result-only fullscreen backdrop for either outcome (%s)', victory => {
+    const wrapper = mount(Es2Result, {
+      props: { active: true, ending: victory ? '勝利' : '戰敗', summary: '', result: { ...run, victory }, still: true },
+      attachTo: document.body,
+    })
+    try {
+      const panel = document.body.querySelector('.es2-backdrop-result > .es2-dialog-result')
+      expect(panel?.getAttribute('aria-modal')).toBe('true')
+      expect(panel?.querySelector('.es2-dialog-body .es2-result-stats')).not.toBeNull()
+      expect(panel?.querySelectorAll('.es2-dialog-actions button')).toHaveLength(2)
+      expect(panel?.querySelector('.es2-dialog-body .es2-dialog-actions')).toBeNull()
+    } finally { wrapper.unmount() }
+  })
+
+  it('uses the whole mobile viewport with safe-area padding, legible values and fixed actions outside the scrollport', () => {
+    expect(css).toMatch(/\.es2-backdrop-result\{[^}]*padding:0;[^}]*backdrop-filter:none/)
+    expect(css).toMatch(/\.es2-backdrop-result \.es2-dialog-result\{[^}]*width:100%;height:100dvh;max-height:none;[^}]*env\(safe-area-inset-top\)[^}]*env\(safe-area-inset-right\)[^}]*env\(safe-area-inset-bottom\)[^}]*env\(safe-area-inset-left\)/)
+    expect(css).toMatch(/\.es2-backdrop-result \.es2-dialog-result \.es2-result-stats b\{[^}]*font-size:max\(18px,/)
+    expect(css).toMatch(/\.es2-backdrop-result \.es2-dialog-result \.es2-dialog-actions button\{[^}]*min-height:44px/)
+    expect(css).toMatch(/\.es2-backdrop-result \.es2-dialog-result \.es2-result-stats\{[^}]*grid-template-columns:repeat\(auto-fit,minmax/)
+  })
+
   it('allows body scrolling only when content exceeds the available height', () => {
     expect(css).toMatch(/\.es2-dialog-result \.es2-dialog-body\{[^}]*overflow-x:hidden;overflow-y:auto/)
     expect(css).toMatch(/\.es2-dialog-result \.es2-result-hero\{[^}]*flex:1 1 [^;]+;[^}]*min-height:/)
