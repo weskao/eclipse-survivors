@@ -91,6 +91,8 @@ class BrandAssetTests(unittest.TestCase):
                         self.assertEqual(picture.size, size)
                     self.assertGreater((root / name).stat().st_size, 500 if name == "favicon-32.png" else 5000)
                     self.assertEqual(picture.mode, "RGB")
+                    if name == "og-cover.png":
+                        self.assertLessEqual((root / name).stat().st_size, 950_000)
 
 if __name__ == "__main__":
     unittest.main()

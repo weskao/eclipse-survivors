@@ -143,10 +143,12 @@ src/main.ts                        Vue app entry
 src/game/                          Game engine modules: state, input, math, audio, render (TypeScript)
 src/components/                    Vue 3 UI: menus, HUD and level-up screens
 src/assets/                        Art and music bundled by Vite (for example bgm.mp3)
-assets/icon-192.png                App icon based on in-game knight sprite (generated)
+assets/icon-192.png                App icon based on the original Crimson Paladin portrait (generated)
 assets/apple-touch-icon.png        iOS home-screen icon (generated)
 assets/icon-512.png                High-resolution home-screen icon (generated)
-assets/og-cover.png                Social preview: real gameplay and in-game sprites
+assets/icon-maskable-512.png       Android adaptive icon (generated)
+assets/favicon-32.png              Browser tab icon (generated)
+assets/og-cover.png                Social preview: all six original heroes in the Celestial Rift
 assets/screenshots/                Screenshots captured from actual gameplay
 tests/                             Python brand-asset tests + Vitest release checks; other suites beside their source
 scripts/export-brand-assets.py     Generate raster assets and capture screenshots (needs dist/)

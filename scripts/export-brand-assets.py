@@ -6,6 +6,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import os
 import sys
+from io import BytesIO
 import threading
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
@@ -94,9 +95,9 @@ def icon512(images):
     portrait=images['crimson-paladin']
     # Crop relative to the canonical square portrait; retain the hero's actual face.
     w,h=portrait.size
-    portrait=portrait.crop((int(w*.24),0,int(w*.77),int(h*.53)))
-    portrait=ImageOps.fit(portrait,(460,460),method=RESAMPLE)
-    c.alpha_composite(portrait,(26,26))
+    portrait=portrait.crop((int(w*.29),0,int(w*.71),int(h*.42)))
+    portrait=ImageOps.fit(portrait,(512,512),method=RESAMPLE)
+    c.alpha_composite(portrait,(0,0))
     # Lower-edge vignette keeps the character rather than the background dominant.
     shade=Image.new('RGBA',c.size)
     d=ImageDraw.Draw(shade)
@@ -154,6 +155,18 @@ def social_cover(images,screenshot=None):
            anchor='mt',fill=(243,226,201,255),stroke_width=1,stroke_fill=(10,9,21,255))
     return bg.convert('RGB')
 
+def save_social_png(image,path):
+    # Keep the compatibility PNG below 1 MB for chat previews. Only round
+    # colors if truecolor PNG compression alone cannot meet the size budget.
+    for step in (1,4,8,16):
+        candidate=image if step==1 else image.point([min(255,((i+step//2)//step)*step) for i in range(256)]*3)
+        data=BytesIO()
+        candidate.save(data,format='PNG',optimize=True)
+        if data.tell()<=950_000:
+            path.write_bytes(data.getvalue())
+            return
+    raise ValueError('Social preview exceeds the 950 KB budget')
+
 def render_brand_images(screenshot,outdir):
     require_fonts()
     outdir=Path(outdir);outdir.mkdir(parents=True,exist_ok=True)
@@ -161,7 +174,7 @@ def render_brand_images(screenshot,outdir):
     for size,name in [(32,'favicon-32.png'),(180,'apple-touch-icon.png'),(192,'icon-192.png'),(512,'icon-512.png')]:
         icon.resize((size,size),RESAMPLE).save(outdir/name,optimize=True)
     maskable_icon(icon).save(outdir/'icon-maskable-512.png',optimize=True)
-    social_cover(images,screenshot).save(outdir/'og-cover.png',optimize=True)
+    save_social_png(social_cover(images,screenshot),outdir/'og-cover.png')
 
 def capture_game(page,filename,upgrade=False):
     if not (DIST/'index.html').is_file():
