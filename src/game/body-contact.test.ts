@@ -5,6 +5,8 @@ import { MONSTER_IDS, isFactionMonster, isNamedBoss } from './monster-catalog'
 import { createHero, createState } from './state'
 import { createFactionRuntime, spawnFactionEnemy } from './content/enemies/runtime'
 import { getMode, MODES } from '../meta/modes'
+import { difficultyIds, resolveRunConfig } from './content/difficulty/run-config'
+import { ENEMY_DEFINITIONS } from './content/enemies/definitions'
 import type { GameHooks, Mob } from './types'
 
 const hooks: GameHooks = { sfx() {}, message() {}, offerUpgrades() {}, end() {} }
@@ -128,4 +130,25 @@ it('applies the existing shield reduction to contact HP loss', () => {
   const passive=BALANCE.skills.passive
   const expected=BALANCE.enemies.contactDamage.golem*(1-Math.min(passive.shieldReductionCap,2*passive.shieldReductionPerRank))
   expect(hero.max-hero.hp).toBeCloseTo(expected)
+})
+
+// Named bosses use the combined coefficient; faction spawn already includes the tier.
+it.each(['d0','d1','d2'] as const)('applies %s body damage exactly once across compatible modes', difficulty => {
+  for (const mode of Object.values(MODES)) {
+    if (difficulty === 'd0' && !['quick','standard','endless','relic-hunt'].includes(mode.id)) continue
+    const config = resolveRunConfig(mode.id, difficulty, true, difficultyIds)
+    const {s,hero}=setup()
+    s.runMode=mode.id;s.difficulty=config
+    s.mobs.push(mob({type:'boss',bossArtId:'infernal-titan',r:48}))
+    resolveBodyContact(s,hooks)
+    expect(hero.max-hero.hp).toBe(Math.round(BALANCE.enemies.contactDamage['infernal-titan']*config.modifiers.enemyDamage))
+    for (const options of [{}, {affix:'armored' as const}]) {
+      hero.hp=hero.max;hero.inv=0;s.mobs=[]
+      const runtime=createFactionRuntime(config.unscaledModifiers)
+      const actor=spawnFactionEnemy(runtime,'shield-guardian',0,0,options)!
+      const liveScale=actor.damage/ENEMY_DEFINITIONS[actor.kind].damage/config.unscaledModifiers.enemyDamage
+      resolveBodyContact(s,hooks,runtime.enemies)
+      expect(hero.max-hero.hp).toBe(Math.round(BALANCE.enemies.contactDamage[actor.kind]*liveScale*config.modifiers.enemyDamage*(actor.affix?BALANCE.enemies.contactEliteMultiplier:1)))
+    }
+  }
 })
