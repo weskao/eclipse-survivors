@@ -1,11 +1,20 @@
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
+import { readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { freemem, totalmem } from 'node:os'
 import { chromium, webkit } from 'playwright'
 
 const target=process.env.PREVIEW_URL??'http://127.0.0.1:4173/'
 const dir='artifacts/es4-hall-browser'
 const sizes=[['portrait-320',320,640,true],['portrait-390',390,844,true],['landscape-640',640,320,true],['landscape-844',844,390,true],['foldable-540',540,720,true],['tablet-768',768,1024,true],['desktop-1440',1440,900,false]]
 const report=[]
+function resources(){
+  const read=path=>{try{return readFileSync(path,'utf8').trim()}catch{return null}}
+  let processes=null
+  try{processes=execFileSync('ps',['-eo','pid,rss,comm','--sort=-rss'],{encoding:'utf8'}).split('\n').slice(0,16)}catch{}
+  return {freeMemory:freemem(),totalMemory:totalmem(),cgroupMemory:read('/sys/fs/cgroup/memory.current'),cgroupMax:read('/sys/fs/cgroup/memory.max'),cgroupEvents:read('/sys/fs/cgroup/memory.events'),processes}
+}
 await mkdir(dir,{recursive:true})
 // Use actual touch input for touch contexts; mouse clicks can leave misleading hover state.
 const activate = (locator, touch) => touch ? locator.tap() : locator.click()
@@ -30,7 +39,9 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
     try{
       const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,hasTouch:touch,isMobile:touch,locale:'zh-TW'})
       const page=await context.newPage()
-      page.on('crash',()=>console.error('Hall page crashed: '+name+'/'+device))
+      let lastAction='open lobby'
+      const initialResources=resources()
+      page.on('crash',()=>console.error('Hall page crashed: '+name+'/'+device+' '+lastAction))
       try{
         const errors=[]
         page.on('pageerror',e=>errors.push(e.message))
@@ -133,6 +144,7 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
           await activate(close,touch)
         }
         for(const kind of ['hero','synergy','discipline']){
+          lastAction='tree '+kind
           const tab=hall.locator('[data-es4-tree="'+kind+'"]')
           await assertHit(tab,name+'/'+device+'/'+kind+'/tab')
           await activate(tab,touch)
@@ -147,9 +159,12 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
           await activateTrial(first,touch)
           for (const group of await hall.locator('[data-es4-discipline]').all()) {
             const id=await group.getAttribute('data-es4-discipline')
+            lastAction=kind+'/'+id+' before tap'
+            console.log('Hall group: '+name+'/'+device+'/'+lastAction)
             await assertHit(group,name+'/'+device+'/'+kind+'/'+id)
             await activate(group,touch)
             assert.equal(await group.getAttribute('aria-selected'),'true',name+'/'+device+'/'+kind+'/'+id+'/selected')
+            lastAction=kind+'/'+id+' image decode'
             for (const icon of await hall.locator('.hall-map .hall-inspect img').all()) {
               const result = await icon.evaluate(async img => {
                 await img.decode()
@@ -174,6 +189,9 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
         report.push({engine:name,device,width,height,status:'passed'})
         await writeFile(dir+'/report.json',JSON.stringify(report,null,2))
       }catch(error){
+        const diagnostic={engine:name,device,lastAction,initialResources,failedResources:resources(),error:String(error)}
+        console.error('Hall resource diagnostics '+JSON.stringify(diagnostic))
+        await writeFile(dir+'/'+name+'-'+device+'-failure.json',JSON.stringify(diagnostic,null,2))
         // Preserve the exact failing viewport before disposing the page.
         await page.screenshot({path:dir+'/'+name+'-'+device+'-failure.png'}).catch(()=>{})
         console.error('Hall browser failure: '+name+'/'+device)

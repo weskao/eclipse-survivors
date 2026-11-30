@@ -518,7 +518,8 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
   - [x] Add menu-only in-memory Hall configuration command using canonical prerequisite/rank/attunement validation, defensive copy and immutable real run snapshot. Engine regression added; full CI pending.
   - [x] Build Lab entry, control, locale and Hall configuration regressions passed at `9715756` (283 files, 2,730 tests / 28 skipped; verify 141780710898). WebKit portrait-320 crash remains open.
   - [x] Route the existing Hall tree purchase/attunement UI to a disposable training projection, using canonical talent validation and virtual embers; clear training build without touching permanent progression. Mounted real App regression added; current CI pending.
-  - [ ] Confirm full target coverage and real browser training entry/control layout across devices; verify virtual Hall UI and actual attunement through the browser.
+  - [x] Add real Build Lab Chromium/WebKit browser gate for representative portrait/landscape/desktop, 19 target buttons, boss spawn/reset, zero reward and no localStorage changes; preserve Hall gate and add crash resource diagnostics. First run pending.
+  - [ ] Confirm full target coverage and actual browser results, virtual Hall UI and attunement; resolve WebKit crash using diagnostic evidence.
   - [ ] Implement six actual Tier I Hero Trials with genuine role events; remaining 12 after measurements.
 - [ ] S06-GATE: Independently release-ready (all applicable verification).
 - [ ] S06-MERGED: Authorized integration and reverify.
