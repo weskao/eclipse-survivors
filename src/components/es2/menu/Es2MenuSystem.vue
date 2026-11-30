@@ -33,6 +33,7 @@ const props = withDefaults(defineProps<{
   audioUnlocked?: boolean; musicOn?: boolean; sfxOn?: boolean
   musicVolume?: number; sfxVolume?: number
   accessibilityPreferences?: AccessibilityPreferences
+  temporaryLocale?: boolean
   specialChoice?: { kind: 'evolution' | 'treasure'; chestId?:number; rerolls?:number; tier?: import('../../../game/types').TreasureTier; items: readonly MenuChoice[] } | null
   relics?: readonly RelicEntry[]
   notification?: { title: string; message: string } | null
@@ -132,7 +133,7 @@ function confirmReset(): void { resetOpen.value = false; emit('reset') }
     <Es2Message :active="!!notification && !settingsOpen" kind="notification"
       :title="t(notification?.title ?? '')" :message="t(notification?.message ?? '')"
       @confirm="emit('dismissNotification')" @cancel="emit('dismissNotification')" />
-    <Es2Settings :active="settingsOpen && !loading" :upgrade-effect="upgradeEffect" :camera-shake="cameraShake"
+    <Es2Settings :temporary-locale="temporaryLocale" :active="settingsOpen && !loading" :upgrade-effect="upgradeEffect" :camera-shake="cameraShake"
       :hero-hp-bar="heroHpBar" :hero-xp-bar="heroXpBar"
       :music-on="musicOn" :sfx-on="sfxOn" :music-volume="musicVolume" :sfx-volume="sfxVolume"
       :accessibility-preferences="accessibilityPreferences"

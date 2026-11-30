@@ -6,10 +6,11 @@ import Es2Switch from './Es2Switch.vue'
 import { currentLocale, setLocale, t } from '../../../i18n'
 import AccessibilitySettings from '../accessibility/AccessibilitySettings.vue'
 import type { AccessibilityPreferences } from '../../../game/content/accessibility/preferences'
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   active: boolean; upgradeEffect: 'soft' | 'still'; cameraShake: boolean; heroHpBar?: boolean; heroXpBar?: boolean
   musicOn?: boolean; sfxOn?: boolean; musicVolume?: number; sfxVolume?: number
   accessibilityPreferences?: AccessibilityPreferences
+  temporaryLocale?: boolean
 }>(), { musicOn: true, sfxOn: true, musicVolume: 100, sfxVolume: 100, heroHpBar: true, heroXpBar: true })
 const emit = defineEmits<{
   close: []; upgradeEffect: [value: 'soft' | 'still']; cameraShake: [value: boolean]; heroHpBar: [value: boolean]; heroXpBar: [value: boolean]
@@ -20,7 +21,8 @@ const languageOptions = [
   { value: 'zh-TW', label: '繁體中文', lang: 'zh-TW' },
   { value: 'en', label: 'English', lang: 'en' },
 ]
-function changeLanguage(value: string): void { setLocale(value) }
+const temporaryStorage = { getItem: () => null, setItem: () => {} }
+function changeLanguage(value: string): void { setLocale(value, props.temporaryLocale ? temporaryStorage : undefined) }
 function volume(e: Event): number { return Number((e.target as HTMLInputElement).value) }
 </script>
 <template>
@@ -32,7 +34,7 @@ function volume(e: Event): number { return Number((e.target as HTMLInputElement)
           <Es2Select id="es2-language" :label="t('介面語言')" :model-value="currentLocale"
             :options="languageOptions" @update:model-value="changeLanguage" />
         </div>
-        <p class="es2-hint">{{ t('初次使用時依系統語言顯示；手動選擇後將記住此瀏覽器的偏好。') }}</p>
+        <p class="es2-hint">{{ t(temporaryLocale ? '訓練場語言設定只在本次頁面生效。' : '初次使用時依系統語言顯示；手動選擇後將記住此瀏覽器的偏好。') }}</p>
       </section>
       <section :aria-label="t('音訊設定')"><h3>{{ t('音訊') }}</h3>
         <div class="es2-slider-row"><button type="button" :aria-pressed="!musicOn" :aria-label="t(musicOn ? '靜音背景音樂' : '恢復背景音樂')" @click="emit('toggleMusic')"><AudioMuteIcon channel="music" :muted="!musicOn" /></button>

@@ -8,6 +8,15 @@ export interface LocaleStorage { getItem(key: string): string | null; setItem(ke
 export const LOCALE_STORAGE_KEY = 'eclipse-survivors-locale'
 
 const english = new Map<string, string>([
+  ["訓練場（無獎勵）","Build Lab (no rewards)"],
+  ["訓練場語言設定只在本次頁面生效。","Build Lab language changes apply only to this page."],
+  ["訓練控制","Training controls"],
+  ["選擇操作後將繼續戰鬥，不會獲得獎勵。","Selecting an action resumes combat without rewards."],
+  ["測試魔物","Enemy targets"],
+  ["可用技能","Available skills"],
+  ["重置訓練","Reset training"],
+  ["結束訓練","End training"],
+  ["操作未成功，請調整目標或配置。","Action unavailable. Adjust the target or build."],
   ["暗影突襲","Shadow dash"],
   ["迂迴接近後快速突進攻擊。","Strafes before rapidly dashing into attack range."],
   ["死靈召喚","Raise minions"],

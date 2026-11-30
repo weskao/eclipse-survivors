@@ -19,7 +19,7 @@ const releaseFiles = readdirSync(dist, { recursive: true }).map(file => file.rep
 for (const file of releaseFiles) {
   assert.ok(!/(?:^|\/)imgs(?:[1-9]|10)(?:-[^/]+)?\.(?:png|webp)$/i.test(file)
     && !/(?:^|\/)candidates(?:\/|$)/i.test(file)
-    && !/(?:^|\/)(?:result-preview|art-review)(?:\/|$)/i.test(file)
+    && !/(?:^|\/)(?:result-preview|art-review|build-lab)(?:\/|$)/i.test(file)
     && !/(?:^|\/)(?:run|attack|special)-(?:east|south|se|sw|ne|nw|n)-4frames@3x(?:-[^/]+)?\.webp$/i.test(file),
     'QA-only asset must not ship: ' + file)
 }
@@ -38,7 +38,7 @@ assert.ok(files.every(file => !/^(?:infernal-titan-keyframe-candidates-3x2|idle-
 const js = files.filter(f => f.endsWith('.js')).map(f => readFileSync(new URL(`assets/${f}`, dist), 'utf8')).join('\n')
 const css = files.filter(f => f.endsWith('.css')).map(f => readFileSync(new URL(`assets/${f}`, dist), 'utf8')).join('\n')
 for (const marker of ['data-es2-c104-gallery', 'data-es2-world-enemy', 'data-es2-world-boss',
-  'data-es2-world-biome', 'data-es2-world-ui', 'Content pack developer showcase', 'data-result-preview-replay', 'data-es2-ui-art-category']) {
+  'data-es2-world-biome', 'data-es2-world-ui', 'Content pack developer showcase', 'data-result-preview-replay', 'data-es2-ui-art-category', 'data-build-lab-controls']) {
   assert.ok(!js.includes(marker), 'QA-only UI must not ship: ' + marker)
 }
 assert.ok(!css.includes('.es2-c104-source-gallery') && !css.includes('.es2-world-art-grid') && !css.includes('.content-showcase'),

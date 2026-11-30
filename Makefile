@@ -23,7 +23,7 @@ ifdef embers
 dev dev-unlocked phone phone-unlocked: export VITE_ES2_EMBERS := $(embers)
 endif
 
-.PHONY: setup dev dev-art dev-result dev-unlocked test-unlocked phone phone-unlocked build preview run test typecheck check-release verify deploy deploy-pages deploy-netlify help
+.PHONY: setup dev dev-art dev-result dev-build-lab dev-unlocked test-unlocked phone phone-unlocked build preview run test typecheck check-release verify deploy deploy-pages deploy-netlify help
 
 # Install the exact locked dependencies on first use or after a manifest/lockfile change.
 node_modules: package.json pnpm-lock.yaml
@@ -41,6 +41,9 @@ dev-art: node_modules ## Open categorized UI art QA (DEV only, no game save)
 # Standalone, read-only QA entry: no engine, save, emulator or production entry.
 dev-result: node_modules ## Open the real victory/defeat result animation preview with replay
 	$(PNPM) exec vite --host localhost --port $(PORT) --open /tests/es2/result-preview/index.html
+
+dev-build-lab: node_modules ## Open the isolated reward-free DEV Build Lab (no Firebase or saved progression)
+	VITE_ES2_UNLOCKED=1 VITE_ES2_FIREBASE_EMULATOR=0 $(PNPM) exec vite --host localhost --port $(PORT) --open /tests/es5/build-lab/index.html
 
 # Never use the unlocked flag for a production build. Engine guards it with import.meta.env.DEV.
 dev-unlocked: node_modules ## Local playtest with unlocked progression, cosmetics and discoveries (disposable save); embers=N

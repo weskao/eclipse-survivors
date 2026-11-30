@@ -53,6 +53,7 @@ watch(() => ui.mode, mode => {
 })
 const version = __APP_VERSION__
 const ContentShowcase = import.meta.env.DEV ? defineAsyncComponent(() => import('./components/ContentShowcase.vue')) : null
+const BuildLabControls = import.meta.env.DEV ? defineAsyncComponent(() => import('./components/BuildLabControls.vue')) : null
 const devShowcase = import.meta.env.DEV && typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('content-showcase') === '1'
 
@@ -252,6 +253,7 @@ onBeforeUnmount(() => {
     :relics="relicCollection"
     :special-choice="ui.specialChoice"
     :accessibility-preferences="accessibilityPreferences"
+    :temporary-locale="!!engine.buildLab"
     @select="engine.selectJob"
     @select-hero="engine.selectHero"
     @mode="engine.selectRunMode"
@@ -280,11 +282,13 @@ onBeforeUnmount(() => {
     @sfx-volume="engine.setSfxVolume"
     @accessibility="changeAccessibility"
   >
-    <template #account><Es2CloudAccount :cloud="cloud" :embers="ui.profile.embers" /></template>
-    <template #result-cloud><Es2CloudAccount :cloud="cloud" :embers="ui.profile.embers" :notice="accountNotice" result /></template>
+    <template #account><span v-if="engine.buildLab">{{ t("訓練場（無獎勵）") }}</span><Es2CloudAccount v-else :cloud="cloud" :embers="ui.profile.embers" /></template>
+    <template #result-cloud><Es2CloudAccount v-if="!engine.buildLab" :cloud="cloud" :embers="ui.profile.embers" :notice="accountNotice" result /></template>
   </Es2MenuSystem>
   <Es2AccountToast v-if="ui.mode === 'menu' && accountNotice" :notice="accountNotice" />
-  <PauseOverlay :active="ui.mode === 'paused' && !homeConfirmOpen && !ui.settingsOpen" @resume="engine.togglePause" @leave="requestHome" @settings="engine.openSettings" />
+  <PauseOverlay :active="ui.mode === 'paused' && !homeConfirmOpen && !ui.settingsOpen" @resume="engine.togglePause" @leave="requestHome" @settings="engine.openSettings">
+    <component v-if="BuildLabControls && engine.buildLab && ui.mode === 'paused' && !ui.settingsOpen && !homeConfirmOpen" :is="BuildLabControls" :engine="engine" />
+  </PauseOverlay>
   <Es2Dialog :active="homeConfirmOpen" :title="t('返回主選單？')"
     :subtitle="t('戰鬥已暫停。返回主選單將結束本次遠征，未結算的戰鬥進度不會保留。確定要離開嗎？')"
     @cancel="cancelHome">

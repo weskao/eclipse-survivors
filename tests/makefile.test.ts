@@ -15,6 +15,16 @@ describe('Makefile development and release shortcuts', () => {
     expect(make('dev')).not.toContain('VITE_ES2_UNLOCKED=1')
   })
 
+  it('opens the isolated Build Lab only with a DEV unlock and without Firebase emulators', () => {
+    const command = make('dev-build-lab', 'PORT=5174')
+    expect(command).toContain('VITE_ES2_UNLOCKED=1 VITE_ES2_FIREBASE_EMULATOR=0')
+    expect(command).toContain('--open /tests/es5/build-lab/index.html')
+    expect(command).not.toContain('emulators:exec')
+    for (const target of ['dev', 'build', 'deploy']) expect(make(target)).not.toContain('build-lab/index.html')
+    const release = readFileSync(resolve(cwd, 'scripts/check-release.mjs'), 'utf8')
+    expect(release).toContain('result-preview|art-review|build-lab')
+    expect(release).toContain('data-build-lab-controls')
+  })
   it('opens the isolated result animation harness without unlocking or running emulators', () => {
     const command = make('dev-result', 'PORT=5174')
     expect(command).toContain('pnpm exec vite --host localhost --port 5174 --open /tests/es2/result-preview/index.html')
