@@ -943,3 +943,24 @@ it('keeps the dedicated Shadowblade Q cue while damaging an explicit nearby targ
   expect(engine.state.mobs[0]!.hp).toBeLessThan(10000)
   expect(audio.cues).toEqual(['shadowblade-special'])
 })
+
+describe('objective gameplay clock integration', () => {
+  it('counts the frame that opens a level choice, then freezes until actual gameplay resumes', () => {
+    engine.selectRunMode('boss-rush')
+    engine.start()
+    const s = engine.state, hero = s.hero!
+    hero.xp = hero.need - 1
+    s.stars.push({ x: hero.x, y: hero.y, value: 2, t: 0 })
+    engine.advance(.125)
+    expect(s.mode).toBe('level')
+    expect(engine.ui.objectiveProgress?.seconds).toBeCloseTo(s.time)
+    const paused = s.time
+    engine.advance(.125)
+    expect(s.time).toBe(paused)
+    expect(engine.ui.objectiveProgress?.seconds).toBeCloseTo(paused)
+    engine.chooseUpgrade(engine.ui.upgrades[0]!.id)
+    engine.advance(.125)
+    expect(s.time).toBeCloseTo(.25)
+    expect(engine.ui.objectiveProgress?.seconds).toBeCloseTo(s.time)
+  })
+})

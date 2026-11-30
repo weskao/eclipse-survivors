@@ -453,6 +453,8 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
   - [x] BAL-02 remove duplicate named-boss phase updates from legacy AI; isolated RED 8/20 failed, GREEN 20/20 passed; integrated controller tests passed at `976b2a6` (run 46352161857).
   - [x] Add bounded boss phase dwell / TTK aggregate; exact-source Node RED 3 failed → GREEN 3 passed. Integration tests and actual measurements remain open.
 - [ ] S01-09: Progression and economy — Measure XP/first upgrade/curve, cost and embers/min including losses; no unapproved cost/reward/schema/currency changes.
+  - [x] Fix objective gameplay clock dropping simulated frames that open level/treasure choices; isolated actual engine advance RED 0/0/.125 → GREEN .125/.125/.25. Real engine regression pending.
+  - [ ] Complete existing Chaos Arena wave and Relic Hunt pickup evidence integration; current engine only registers bosses and major events, no fabricated progress. Re-screen after real integration.
   - [x] Correct fixed-step floating-point clock drift at whole-second settlement gates; six isolated duration cases and four boundary checks passed. Integrated objective/mode regression and updated screening evidence pending.
 - [ ] S01-10: Balance configuration & reports — Identify owner per tunable field; existing JSON only as needed; register/typed validation for touched domains, guard tests, same-seed paired report; approved tuning only.
   - [x] Compare downloaded original and repaired 8,100-row artifacts by exact scenario identity and matching policy/config context; 8,024 numeric pairs, 76 recovered errors, no numeric retuning; report linked below. Further anomaly screening and owner review remain open.

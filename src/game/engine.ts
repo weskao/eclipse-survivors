@@ -632,7 +632,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     factions?.reset()
     objectiveRuntime = isObjectiveModeId(ui.runMode)
       ? createObjectiveRuntime(ui.runMode, (_state, evaluation) => {
-        if (s.mode === 'play') end(evaluation.status === 'victory')
+        if (s.mode === 'play' || s.mode === 'level') end(evaluation.status === 'victory')
       })
       : null
     if (objectiveRuntime) bossSequence = 0
@@ -807,6 +807,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     s.worldClock += s.mode === 'play' || (s.mode === 'level' && ui.upgradeEffect === 'still') ? 0 : dt * 0.3
     if (s.mode !== 'play') return
     step(s, dt, moveVector(keys, stick), hooks, contentRegistry, bossAdapter, factions ?? undefined)
+    // Count the simulated frame even if it opened an upgrade/treasure choice.
+    // Use the authoritative combat clock, never the paused ambient clock.
+    if (objectiveRuntime && (s.mode === 'play' || s.mode === 'level')) {
+      objectiveRuntime.tick(s.time - objectiveRuntime.snapshot().seconds, true)
+      if (s.mode === 'level') ui.objectiveProgress = objectiveRuntime.snapshot()
+    }
     if (ui.bossPhaseReveal && (s.time >= ui.bossPhaseReveal.expiresAt || !s.mobs.some(m => m.hp > 0 && m.bossArtId === ui.bossPhaseReveal?.boss))) ui.bossPhaseReveal = null
     if (s.mode !== 'play') return
     heroSpecialization?.tick(dt)
@@ -817,8 +823,6 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     // A reward may have opened during this tick; leave the existing score untouched.
     if (s.mode !== 'play') return
     if (objectiveRuntime) {
-      objectiveRuntime.tick(dt, true)
-      if (s.mode !== 'play') return
       // The first scheduled boss is a real controller-owned actor. A registered
       // mob death, never a timer or a metadata-only ID, advances the objective.
       // Endless events only advance on a real, committed world interaction.
