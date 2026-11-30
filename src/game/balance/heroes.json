@@ -8,9 +8,9 @@
       "range": 112
     },
     "ranger": {
-      "hp": 135,
+      "hp": 145,
       "speed": 218,
-      "damage": 22,
+      "damage": 24,
       "delay": 0.36,
       "range": 430
     },
@@ -24,7 +24,7 @@
   },
   "special": {
     "shadowblade": {
-      "hp": 125,
+      "hp": 135,
       "speed": 248,
       "damage": 28,
       "delay": 0.43,

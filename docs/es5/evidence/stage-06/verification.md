@@ -100,3 +100,6 @@ Exact inbound ES4 SHA d0b694224384cbb1eb5a9d3122c4e422bda642e0: role screening 4
 
 ## Contact candidate B — elite-only premium
 After isolated growth candidate A at c4268d3e23aab09f07bdf3957912e3c6d9783500, reduce only enemies.contactEliteMultiplier 1.25 → 1.10 (-12% multiplicative; +25% → +10% extra contact premium). Existing active elite ATK and HP, mode coefficient, base contact and immunity unchanged. Source-body isolated regression: RED 13 failed; GREEN 15/15, all five legacy and ten faction identities. Separate pinned 402-trial screening for this candidate; full acceptance pending.
+
+## Candidate C — focused hero starting stats
+After elite-only candidate B cd565bce029c6e36ba85dbb6990f97bb23c2f113, Ranger HP 135→145 (+7.41%), base damage 22→24 (+9.09%); Shadowblade HP 125→135 (+8%). Actual post-contact role baseline 46453374096: Ranger 0/57 plus paired movement 0/30; role target often met despite loss. Shadowblade has the lowest original HP and melee reach; modest HP buffer rather than general immunity. Preserve movement, attack rate, attack reach, all Q/passive tuning, other heroes, XP and economy. Isolated actual createHero body + JSON assertions RED 4 failed, GREEN 10/10; Vitest config/role guards added. Owner authorized numeric adjustment; candidate needs paired A/B/C screening and human verification; no acceptance or promised win rate.
