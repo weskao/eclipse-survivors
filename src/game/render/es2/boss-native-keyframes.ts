@@ -65,6 +65,11 @@ export const BOSS_NATIVE_KEYFRAMES = {
   titanP2FlameWindup: ['batch-34/infernal-titan/windup/titan-phase2-flame-wave-windup-study-a.webp', 1122, 1402, 559, 1354],
   titanP2FlameRelease: ['batch-34/infernal-titan/attack/titan-phase2-flame-wave-release-study-b.webp', 1122, 1402, 563.5, 1373],
   titanP2FlameRecover: ['batch-34/infernal-titan/recover/titan-phase2-flame-wave-recover-study-a.webp', 1122, 1402, 558.5, 1343],
+  // Batch 35: DEV review only; release B is an alternative, not a sequential frame.
+  seraphP2VoidWindup: ['batch-35/eclipse-seraph/windup/seraph-phase2-void-fan-windup-study-a.webp', 1313, 1198, 655, 1181],
+  seraphP2SweepWindup: ['batch-35/eclipse-seraph/windup/seraph-phase2-shadow-sweep-windup-study-a.webp', 1313, 1198, 657.5, 1186],
+  seraphP2SweepRelease: ['batch-35/eclipse-seraph/attack/seraph-phase2-shadow-sweep-release-study-a.webp', 1313, 1198, 656, 1189],
+  seraphP2SweepRecover: ['batch-35/eclipse-seraph/recover/seraph-phase2-shadow-sweep-recover-study-a.webp', 1312, 1199, 642, 1170],
   // Not wired: batch-24 frost-glide-key-a (directional move, direction/phase unapproved) and
   // batch-26 titan studies (armor/horn/skirt identity mismatch); both stay QA_PENDING review art.
 } as const
@@ -126,6 +131,17 @@ export function selectBossNativeKeyframe(snapshot: BossSnapshot): NativeBossKeyf
   }
   if (snapshot.id === 'eclipse-seraph') {
     if (motion.phase === 2 && motion.pose === 'transform') return 'seraphAwakeningPhase2'
+    if (motion.phase === 2) {
+      if (motion.pose === 'windup') {
+        if (snapshot.telegraphs.some(t => t.stage === 'warning' && t.attackId === 'void-fan')) return 'seraphP2VoidWindup'
+        if (snapshot.telegraphs.some(t => t.stage === 'warning' && t.attackId === 'shadow-sweep')) return 'seraphP2SweepWindup'
+      }
+      if (snapshot.impacts?.at(-1)?.attackId === 'shadow-sweep') {
+        if (motion.pose === 'attack') return 'seraphP2SweepRelease'
+        if (motion.pose === 'recover') return 'seraphP2SweepRecover'
+      }
+      return null
+    }
     if (motion.phase === 3) {
       if (motion.pose === 'death') return 'seraphDeath'
       if (motion.pose === 'idle') return 'seraphIdle'
