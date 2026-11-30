@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { createEngine, type Engine } from './game/engine'
+import { emptyHall, equipHall, purchaseHallTalent } from './game/content/meta/hall-state'
+import type { MetaState } from './game/content/meta/state'
 import { ART_URLS } from './game/art'
 import { WORLD_ART } from './game/render/es2/production-world'
 import { BOSS_DEFINITIONS } from './game/content/bosses/definitions'
@@ -36,6 +38,26 @@ import './ui-fidelity.css'
 const props = defineProps<{ engine?: Engine }>()
 const engine = props.engine ?? createEngine()
 const ui = engine.ui
+// A disposable projection, never written through the progression store.
+const trainingMeta = shallowRef<MetaState | null>(engine.buildLab && ui.metaState ? { ...ui.metaState, hall: emptyHall() } : null)
+function applyTrainingHall(next: MetaState | null): void {
+  if (next?.hall && engine.buildLab?.configureHall(next.hall)) trainingMeta.value = next
+}
+function purchaseTrainingTalent(id: string, rank: number): void {
+  if (!engine.buildLab) { engine.purchaseTalent(id, rank); return }
+  const state = trainingMeta.value
+  if (state) applyTrainingHall(purchaseHallTalent(state, id, ui.heroId, rank))
+}
+function attuneTrainingHall(universal: string[], signature: string | null, resonance: string | null): void {
+  if (!engine.buildLab) { engine.setHallAttunement(universal, signature, resonance); return }
+  const state = trainingMeta.value
+  if (state) applyTrainingHall(equipHall(state, ui.heroId, universal, signature, resonance))
+}
+function resetTrainingHall(): void {
+  if (!engine.buildLab) { engine.resetProgress(); return }
+  if (ui.metaState) applyTrainingHall({ ...ui.metaState, hall: emptyHall() })
+}
+const menuProfile = computed(() => trainingMeta.value ? { ...ui.profile, embers: trainingMeta.value.embers } : ui.profile)
 const accountNotice = ref<AccountNotice | null>(null)
 let accountNoticeTimer: ReturnType<typeof setTimeout> | undefined
 function showAccountNotice(notice: AccountNotice) {
@@ -232,8 +254,8 @@ onBeforeUnmount(() => {
     :hero-id="ui.heroId"
     :run-mode="ui.runMode"
     :version="version"
-    :profile="ui.profile"
-    :meta-state="ui.metaState"
+    :profile="menuProfile"
+    :meta-state="trainingMeta ?? ui.metaState"
     :meta-status="ui.metaStatus"
     :upgrades="ui.upgrades"
     :audio-unlocked="ui.audioUnlocked"
@@ -254,6 +276,7 @@ onBeforeUnmount(() => {
     :special-choice="ui.specialChoice"
     :accessibility-preferences="accessibilityPreferences"
     :temporary-locale="!!engine.buildLab"
+    :training="!!engine.buildLab"
     @select="engine.selectJob"
     @select-hero="engine.selectHero"
     @mode="engine.selectRunMode"
@@ -262,12 +285,12 @@ onBeforeUnmount(() => {
     @special-choose="engine.chooseTreasure"
     @special-cancel="engine.cancelTreasure" @reroll="engine.rerollTreasureChoice"
     @purchase="engine.buyPermanentUpgrade"
-    @research="engine.purchaseResearch" @talent="engine.purchaseTalent" @attune="engine.setHallAttunement"
+    @research="engine.purchaseResearch" @talent="purchaseTrainingTalent" @attune="attuneTrainingHall"
     @equipment="engine.purchaseEquipment"
     @bonus="engine.purchaseBonus"
     @cosmetic="engine.selectCosmetic"
     @enable-audio="engine.enableMenuAudio"
-    @reset="engine.resetProgress"
+    @reset="resetTrainingHall"
     @again="engine.start"
     @home="engine.goMenu"
     @settings="engine.openSettings"

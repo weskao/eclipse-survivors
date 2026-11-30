@@ -8,6 +8,8 @@ export interface LocaleStorage { getItem(key: string): string | null; setItem(ke
 export const LOCALE_STORAGE_KEY = 'eclipse-survivors-locale'
 
 const english = new Map<string, string>([
+  ['訓練配置使用虛擬餘燼，僅於下次訓練生效。', 'Training uses virtual embers and applies only to the next training run.'],
+  ['清除訓練技能配置', 'Clear training talent build'],
   ["訓練場（無獎勵）","Build Lab (no rewards)"],
   ["訓練場語言設定只在本次頁面生效。","Build Lab language changes apply only to this page."],
   ["訓練控制","Training controls"],

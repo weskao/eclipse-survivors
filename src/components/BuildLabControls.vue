@@ -13,7 +13,7 @@ type Lab = NonNullable<Engine['buildLab']>
 type Target = Parameters<Lab['spawnTarget']>[0]
 const group = ref<'targets' | 'skills'>('targets')
 const rejected = ref(false)
-const legacyNames = { slime: '異界史萊姆', bat: '幽暮蝙蝠', goblin: '荒野哥布林', golem: 'Golem', warlock: '深淵術士' }
+const legacyNames = { slime: '異界史萊姆', bat: '幽暮蝙蝠', goblin: '荒野哥布林', golem: '遠古巨像', warlock: '深淵術士' }
 const targets = MONSTER_IDS.filter((id): id is Target => id !== 'boss').map(id => ({
   id, label: isFactionMonster(id) ? ENEMY_DEFINITIONS[id].title : isNamedBoss(id) ? BOSS_DEFINITIONS[id].title : legacyNames[id],
 }))

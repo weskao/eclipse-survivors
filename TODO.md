@@ -516,7 +516,9 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
   - [x] Audio/accessibility/auth isolation regressions passed at `7bcab95` (2,726 Vitest passed / 28 skipped; verify 141772832901); WebKit portrait crash persists, full gate open.
   - [x] Add dedicated `make dev-build-lab` entry and pause controls for existing eligible skills/19 targets/reset/finish; isolate language preference; add release guards and engine/UI regression tests. Source contracts verified; full CI and browser acceptance pending.
   - [x] Add menu-only in-memory Hall configuration command using canonical prerequisite/rank/attunement validation, defensive copy and immutable real run snapshot. Engine regression added; full CI pending.
-  - [ ] Expose legal Hall build adjustments via actual accessible UI; confirm full target coverage and real browser training entry/control layout across devices.
+  - [x] Build Lab entry, control, locale and Hall configuration regressions passed at `9715756` (283 files, 2,730 tests / 28 skipped; verify 141780710898). WebKit portrait-320 crash remains open.
+  - [x] Route the existing Hall tree purchase/attunement UI to a disposable training projection, using canonical talent validation and virtual embers; clear training build without touching permanent progression. Mounted real App regression added; current CI pending.
+  - [ ] Confirm full target coverage and real browser training entry/control layout across devices; verify virtual Hall UI and actual attunement through the browser.
   - [ ] Implement six actual Tier I Hero Trials with genuine role events; remaining 12 after measurements.
 - [ ] S06-GATE: Independently release-ready (all applicable verification).
 - [ ] S06-MERGED: Authorized integration and reverify.

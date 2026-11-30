@@ -7,6 +7,35 @@ import App from './App.vue'
 import { createEngine } from './game/engine'
 
 describe('App', () => {
+  it('uses the existing Hall tree to edit and reset a disposable training configuration', async () => {
+    vi.stubEnv('DEV', true)
+    vi.stubEnv('VITE_ES4_HALL', '1')
+    vi.stubEnv('VITE_ES2_UNLOCKED', '1')
+    vi.stubEnv('VITE_ES2_FIREBASE_EMULATOR', '0')
+    const engine = { ...createEngine({ buildLab: true }), mount: vi.fn(() => vi.fn()) }
+    const original = structuredClone(engine.ui.metaState)
+    const wrapper = mount(App, { props: { engine }, attachTo: document.body })
+    try {
+      await wrapper.get('.es2-hall-links button').trigger('click')
+      await wrapper.get('[data-es4-entry]').trigger('click')
+      await wrapper.get('[data-hall-inspect="offense-edge"]').trigger('click')
+      const confirm = wrapper.get('[data-hall-purchase="offense-edge"]')
+      expect((confirm.element as HTMLButtonElement).disabled).toBe(false)
+      await confirm.trigger('click')
+      expect(engine.ui.metaState).toEqual(original)
+      engine.start()
+      await nextTick()
+      expect(engine.state.hall?.snapshot.ranks['offense-edge']).toBe(1)
+      engine.goMenu()
+      await nextTick()
+      await wrapper.get('.es2-hall-links button').trigger('click')
+      await wrapper.get('[data-lab-hall-reset]').trigger('click')
+      engine.start()
+      expect(engine.state.hall).toBeUndefined()
+      expect(engine.ui.metaState).toEqual(original)
+    } finally { wrapper.unmount(); vi.unstubAllEnvs() }
+  })
+
   it('enters combat without replacing the canvas or restarting the scene fade on pause', async () => {
     const engine = { ...createEngine(), mount: vi.fn(() => vi.fn()) }
     const wrapper = mount(App, { props: { engine }, attachTo: document.body })

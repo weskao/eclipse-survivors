@@ -27,7 +27,7 @@ import type { CardDetail } from './Es2CardDetails.vue'
 import { monsterGroups } from './monster-details'
 const props = defineProps<{
   view: Exclude<MenuView, 'main'>; profile: Profile; hero: JobId; heroId?: HeroId; relics?: readonly RelicEntry[]
-  metaState?: MetaState | null; metaStatus?: 'ready' | 'blocked' | null
+  metaState?: MetaState | null; metaStatus?: 'ready' | 'blocked' | null; training?: boolean
 }>()
 const emit = defineEmits<{
   purchase: [id: PermanentUpgrade]
@@ -129,6 +129,10 @@ const achievementArt: Record<string, string> = {
       <div><b data-es2-archive-count :data-es2-achievement-count="view === 'achievements' ? '' : undefined">{{ collectionProgress.count }} / {{ collectionProgress.total }}</b><small>{{ t(collectionProgress.label) }}</small></div>
     </div>
     <section v-if="view === 'progression'" class="es2-archive-section" :aria-label="t('永久強化')">
+      <div v-if="training" class="es2-hint">
+        <p>{{ t('訓練配置使用虛擬餘燼，僅於下次訓練生效。') }}</p>
+        <button class="es2-secondary" type="button" data-lab-hall-reset @click="emit('reset')">{{ t('清除訓練技能配置') }}</button>
+      </div>
       <ProgressionPanel v-if="metaStatus" embedded :state="metaState ?? emptyMeta" :hero="hero" :hero-id="selectedHeroId"
         :status="metaStatus" @research="emit('research', $event)" @talent="(id,rank)=>emit('talent',id,rank)" @attune="(u,s,r)=>emit('attune',u,s,r)"
         @equipment="emit('equipment', $event)" @bonus="emit('bonus', $event)" />
@@ -158,7 +162,7 @@ const achievementArt: Record<string, string> = {
            </span>
         </button>
       </div>
-      <button class="es2-danger" type="button" @click="emit('reset')">{{ t("重置永久進度…") }}</button>
+      <button v-if="!training" class="es2-danger" type="button" @click="emit('reset')">{{ t("重置永久進度…") }}</button>
     </section>
     <section v-else-if="view === 'relics'" class="es2-archive-section" :aria-label="t('聖物庫')">
       <div v-if="relics?.length" class="es2-archive-grid"><Es2ArchiveCard v-for="relic in relics" :key="relic.id" :class="`es2-rarity-${relic.rarity ?? 'common'}`"

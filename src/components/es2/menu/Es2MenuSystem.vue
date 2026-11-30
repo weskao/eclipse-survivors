@@ -34,6 +34,7 @@ const props = withDefaults(defineProps<{
   musicVolume?: number; sfxVolume?: number
   accessibilityPreferences?: AccessibilityPreferences
   temporaryLocale?: boolean
+  training?: boolean
   specialChoice?: { kind: 'evolution' | 'treasure'; chestId?:number; rerolls?:number; tier?: import('../../../game/types').TreasureTier; items: readonly MenuChoice[] } | null
   relics?: readonly RelicEntry[]
   notification?: { title: string; message: string } | null
@@ -113,10 +114,10 @@ function confirmReset(): void { resetOpen.value = false; emit('reset') }
       <template #account><slot name="account" /></template>
       <template #archive>
         <Es2Archive v-if="archiveActive" :key="archive" :view="archive === 'main' ? 'progression' : archive" :profile="currentProfile"
-          :hero="choice" :hero-id="heroId" :relics="relics" :meta-state="metaState" :meta-status="metaStatus"
+          :hero="choice" :hero-id="heroId" :relics="relics" :meta-state="metaState" :meta-status="metaStatus" :training="training"
           @purchase="emit('purchase', $event)" @cosmetic="(hero, skin) => emit('cosmetic', hero, skin)"
           @research="emit('research', $event)" @talent="(id,rank)=>emit('talent',id,rank)" @attune="(u,s,r)=>emit('attune',u,s,r)" @equipment="emit('equipment', $event)"
-          @bonus="emit('bonus', $event)" @reset="resetOpen = true" />
+          @bonus="emit('bonus', $event)" @reset="training ? emit('reset') : resetOpen = true" />
       </template>
     </Es2MainMenu>
     <Es2ChoiceDialog :active="levelActive" kind="level" :items="levelCards" :still="stillPresentation" :skip-reveal="accessibilityPreferences?.skipRewardReveal"
