@@ -32,6 +32,13 @@ describe('single-source numerical game balance', () => {
     expect(existsSync(resolve(process.cwd(), 'src/game/balance/balance.json'))).toBe(false)
   })
 
+  it('keeps Apex virtual budgets sorted, unique and positive without exposing a new normal mode', () => {
+    const budgets=BALANCE.modes.apex.budgets
+    expect(budgets).toEqual([...new Set(budgets)].sort((a,b)=>a-b))
+    expect(budgets.every(n=>Number.isSafeInteger(n)&&n>0)).toBe(true)
+    expect(Object.hasOwn(MODES,'apex')).toBe(false)
+  })
+
   it('keeps all six hero starting stats in one typed configuration', () => {
     for (const id of ['knight', 'ranger', 'wizard'] as const) {
       const expected = BALANCE.heroes.classic[id]
