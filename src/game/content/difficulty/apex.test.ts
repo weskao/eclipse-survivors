@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BALANCE } from '../../config'
-import { createApexSnapshot } from './apex'
+import { createApexSnapshot, createDailyApexChallenge } from './apex'
 import { createMetaState } from '../meta/state'
 
 const empty = () => ({ ranks: {}, universal: [], signature: null, resonance: null })
@@ -33,5 +33,23 @@ describe('Apex isolated standardized loadout', () => {
     expect(Object.isFrozen(result.research)).toBe(true)
     expect(Object.isFrozen(result.hall.ranks)).toBe(true)
     expect(account).toEqual(before)
+  })
+})
+
+describe('UTC daily Apex challenge', () => {
+  it('uses a stable dated ruleset and legal fixed loadout without account state', () => {
+    const a=createDailyApexChallenge('2026-12-01')!
+    expect(a).toEqual(createDailyApexChallenge('2026-12-01'))
+    expect(a.seed).toBeGreaterThanOrEqual(0)
+    expect(a.seed).toBeLessThanOrEqual(0xffffffff)
+    expect(a.snapshot.spent).toBe(a.snapshot.budget)
+    expect(a.recordKey).not.toBe(createDailyApexChallenge('2026-12-02')!.recordKey)
+    expect(a.seed).not.toBe(createDailyApexChallenge('2026-12-02')!.seed)
+    expect(Object.isFrozen(a)).toBe(true)
+    expect(Object.isFrozen(a.snapshot)).toBe(true)
+  })
+  it('rejects invalid dates and accepts actual UTC leap days', () => {
+    for (const date of ['2026-02-29','2026-13-01','2026-1-01','2026-12-01T00:00:00+08:00','']) expect(createDailyApexChallenge(date)).toBeNull()
+    expect(createDailyApexChallenge('2028-02-29')).not.toBeNull()
   })
 })

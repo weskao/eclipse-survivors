@@ -40,3 +40,20 @@ export function createApexSnapshot(hero: string, budget: number, loadout: ApexLo
   if (loadout.resonance!==null&&!hallTalent(loadout.resonance)?.requires.every(req=>hall.attunement.universal.includes(req.id))) return null
   return Object.freeze({hero,budget,spent,research:Object.freeze({...virtual.research}),hall:resolveHallRunSnapshot(virtual,hero)})
 }
+
+/** Isolated daily candidate; date and ruleset identify the same legal virtual build for everyone. */
+export function createDailyApexChallenge(utcDate: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(utcDate)) return null
+  const date = new Date(utcDate + 'T00:00:00Z')
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0,10)!==utcDate) return null
+  const ruleset = 'apex-daily-v1'
+  let seed = 2166136261
+  for (const c of ruleset + ':' + utcDate) seed = Math.imul(seed ^ c.charCodeAt(0),16777619) >>> 0
+  const heroes = HALL_GROUPS.filter(g=>g.kind==='hero')
+  const hero = heroes[seed % heroes.length]?.id
+  if (!hero) return null
+  const preset = BALANCE.modes.apex.dailyPreset
+  const snapshot = createApexSnapshot(hero,preset.budget,{ranks:preset.ranks,universal:[],signature:null,resonance:null})
+  if (!snapshot) return null
+  return Object.freeze({utcDate,ruleset,seed,snapshot,recordKey:ruleset+':'+utcDate+':'+hero})
+}

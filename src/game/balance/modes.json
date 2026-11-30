@@ -131,6 +131,14 @@
       15,
       30,
       50
-    ]
+    ],
+    "dailyPreset": {
+      "budget": 15,
+      "ranks": {
+        "power": 5,
+        "vitality": 5,
+        "insight": 5
+      }
+    }
   }
 }
