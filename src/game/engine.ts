@@ -27,7 +27,7 @@ import { getBossArrivalWarning, type BossArrivalWarning } from './bosses/countdo
 import { createBossEncounterController } from './content/bosses/controller'
 import { createBossEncounterPack } from './content/packs/bosses'
 import { createObjectiveRuntime, type ObjectiveRuntime } from './content/objectives/runtime'
-import { FIRST_HERO_TRIALS, evaluateHeroTrial, getHeroTrialCriteria, type HeroTrialId } from './content/objectives/hero-trials'
+import { FIRST_HERO_TRIALS, evaluateHeroTrial, getHeroTrialCriteria, getHeroTrialEncounter, type HeroTrialId } from './content/objectives/hero-trials'
 import { createLiveWorldEvents, type LiveWorldEvents } from './content/world-events/runtime'
 import { createMetaProgressionStore } from './content/meta/store'
 import { hallFeature } from './content/meta/hall-feature'
@@ -174,14 +174,15 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   const bossIds = Object.keys(BOSS_DEFINITIONS) as BossId[]
   const factions = requestedPacks.some(pack => pack.id === 'factions') ? createFactionBridge({ random }) : null
   let bossSequence = 0
+  const nextTimedBoss = (state: GameState) => state.heroTrialEncounter?.boss ?? bossIds[bossSequence % bossIds.length]!
   const bossAdapter = bosses ? {
     spawn(state: GameState, hooks: GameHooks): void {
-      const id = bossIds[bossSequence % bossIds.length]!
+      const id = nextTimedBoss(state)
       const hero = state.hero
       if (!hero) return
       const spawned = bosses.spawn(state, id, { x: hero.x + 245, y: hero.y }, hooks)
       if (spawned) {
-        bossSequence++
+        if (!state.heroTrialEncounter) bossSequence++
         hooks.message(`⚠ ${BOSS_DEFINITIONS[id].title} 降臨！`)
       }
     },
@@ -194,7 +195,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   const emulator = runtime.mode === 'emulator'
   const hall = hallFeature()
   const buildLab = opts.buildLab === true
-  const trialPreview = hall.playable && !emulator && !opts.profileStore && !buildLab
+  const trialPreview = hall.playable && !!bosses && !!factions && !emulator && !opts.profileStore && !buildLab
   let activeTrial: HeroTrialId | null = null
   let trialReturnMode: RunModeId | null = null
   let labHall: HallProgress | null = null
@@ -366,7 +367,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let pendingObjectiveRelic: WorldEvent | null = null
   let nextRelicAttempt = 0
   const arrivalWarning = () => getBossArrivalWarning(s, objectiveRuntime?.snapshot() ?? null,
-    bosses ? bossIds[bossSequence % bossIds.length]! : null)
+    bosses ? nextTimedBoss(s) : null)
   let worldEvents: LiveWorldEvents | null = null
   let ending = false
   let lastCritical = false
@@ -678,6 +679,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     ui.worldEventChoice = null
     ui.worldEventMarkers = []
     resetRun(s)
+    if (trial) s.heroTrialEncounter = getHeroTrialEncounter(trial)!
     if (buildLab) s.buildLab = true
     s.directorSeed = Math.floor(random() * 0x100000000)
     lastHapticAt = -Infinity
@@ -737,7 +739,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     audio.setBossWarning?.(null)
     setAdaptiveScore(true) // before wake: never restart the overture
     wakeAudio()
-    if (bosses) audio.prepareBossAttackAudio?.(bossIds[bossSequence % bossIds.length]!)
+    if (bosses) audio.prepareBossAttackAudio?.(nextTimedBoss(s))
     // Initialize exploration only for a new expedition, never on picker close/resume.
     es2Audio?.setScene('exploration')
     screen('play')
@@ -1610,6 +1612,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       heroSpecialization = null
       ui.heroSpecial = null
       activeTrial = null
+      delete s.heroTrialEncounter
       ui.heroTrialProgress = null
       ui.heroTrialResult = null
       if (trialReturnMode) s.runMode = trialReturnMode

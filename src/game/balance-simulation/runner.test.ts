@@ -182,10 +182,12 @@ it.skipIf(!process.env.ES5_ROLE_SCREENING_HERO)('role evidence screening', () =>
   for (const stage of stages) for (const policy of policies) {
     const counts: number[] = []
     for (const seed of seeds) {
-      const context = { heroId, stage, policy, seed, mode, horizonSeconds, codeSha, configSha, criteria, trialPath: 'isolated-tier1-preview' }
+      const context = { heroId, stage, policy, seed, mode, horizonSeconds, codeSha, configSha, criteria, trialPath: 'isolated-tier1-authored-v1' }
       try {
         const engine = startFixture(heroId, stage, mode, seed, true)
         const before = structuredClone(engine.ui.metaState)!
+        const encounter = engine.state.heroTrialEncounter!
+        expect(encounter).toBeDefined()
         const result = driveScreening(engine, horizonSeconds, policy)
         const roleEvents = result.telemetry.roleEvents
         expect(Number.isSafeInteger(roleEvents) && roleEvents >= 0).toBe(true)
@@ -207,7 +209,7 @@ it.skipIf(!process.env.ES5_ROLE_SCREENING_HERO)('role evidence screening', () =>
           expect(engine.ui.metaState).toEqual(before)
         }
         counts.push(roleEvents)
-        appendFileSync(output, JSON.stringify({ ...context, outcome: result.outcome, seconds: result.seconds, stars, saved: engine.ui.heroTrialResult?.saved ?? false,
+        appendFileSync(output, JSON.stringify({ ...context, encounter, outcome: result.outcome, seconds: result.seconds, stars, saved: engine.ui.heroTrialResult?.saved ?? false,
           roleEvents, specialCasts: result.telemetry.specialCasts, kills: result.kills,
           damageDealt: result.damageDealt, damageTaken: result.damageTaken, shieldAbsorbed: result.telemetry.shieldAbsorbed }) + '\n')
         measured++

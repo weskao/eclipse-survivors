@@ -141,6 +141,8 @@ export interface WorldEvent extends Point { id: number; kind: WorldEventKind; ex
 export interface GameState {
   /** Explicit isolated DEV Build Lab only; never persisted. */
   buildLab?: true
+  /** Isolated trial-only run composition; never changes ordinary mode configuration. */
+  heroTrialEncounter?: import('./content/objectives/hero-trials').HeroTrialEncounter
   /** Optional run-owned ES4 modifiers, never persisted. */
   hall?: import('./content/meta/hall-runtime').HallRuntime
   mode: GameMode

@@ -1,6 +1,8 @@
 import type { HeroId } from '../../types'
 import { BALANCE } from '../../config'
 import type { RunStats } from '../../../meta/types'
+import type { OrdinaryEncounter } from '../director'
+import type { BossId } from '../bosses/definitions'
 
 export const FIRST_HERO_TRIALS = Object.freeze({
   'hero-trial:knight:1': 'knight',
@@ -11,6 +13,19 @@ export const FIRST_HERO_TRIALS = Object.freeze({
   'hero-trial:crimson-paladin:1': 'crimson-paladin',
 } as const satisfies Record<`hero-trial:${HeroId}:1`, HeroId>)
 export type HeroTrialId = keyof typeof FIRST_HERO_TRIALS
+export interface HeroTrialEncounter { readonly assault: Exclude<OrdinaryEncounter, 'mixed' | 'recovery'>; readonly boss: BossId }
+/** Candidate authored compositions reuse existing live actors, timings and attack sets. */
+const ENCOUNTERS: Readonly<Record<HeroId, HeroTrialEncounter>> = {
+  knight: { assault: 'titan-march', boss: 'infernal-titan' },
+  ranger: { assault: 'elite-invasion', boss: 'frost-sovereign' },
+  wizard: { assault: 'swarm-rush', boss: 'frost-sovereign' },
+  shadowblade: { assault: 'encirclement', boss: 'eclipse-seraph' },
+  'spirit-summoner': { assault: 'swarm-rush', boss: 'abyss-monarch' },
+  'crimson-paladin': { assault: 'ranged-assault', boss: 'infernal-titan' },
+}
+export function getHeroTrialEncounter(id: HeroTrialId): HeroTrialEncounter | null {
+  return Object.hasOwn(FIRST_HERO_TRIALS, id) ? ENCOUNTERS[FIRST_HERO_TRIALS[id]] : null
+}
 export interface TrialCriteria { readonly roleTarget: number; readonly timeTargetSeconds: number }
 export interface TrialStars { readonly clear: boolean; readonly role: boolean; readonly time: boolean }
 export type HeroTrialRecords = Partial<Record<HeroTrialId, TrialStars>>

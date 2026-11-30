@@ -8,6 +8,13 @@ export interface LocaleStorage { getItem(key: string): string | null; setItem(ke
 export const LOCALE_STORAGE_KEY = 'eclipse-survivors-locale'
 
 const english = new Map<string, string>([
+  ["重甲攻勢","Armored assault"],
+  ["魔物群襲","Swarm assault"],
+  ["包圍攻勢","Encirclement"],
+  ["遠程攻勢","Ranged assault"],
+  ["寶藏攻勢","Treasure assault"],
+  ["星蝕攻勢","Eclipse assault"],
+  ["{assault} · 首領：{boss}","{assault} · Boss: {boss}"],
   ["英雄試煉 I（測試）","Hero Trial I (preview)"],
   ["開始英雄試煉","Start Hero Trial"],
   ["試煉只記錄星級，不提供永久獎勵。","Trials record stars only; no permanent rewards."],

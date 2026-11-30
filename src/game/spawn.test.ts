@@ -6,7 +6,8 @@ import { createFactionBridge } from './content/enemies/integration'
 import { summonBossMinions } from './bosses/phases'
 import { MAX_MOBS } from './constants'
 import { dist, seeded, setRandom } from './math'
-import { createHero, createState } from './state'
+import { createHero, createState, resetRun } from './state'
+import { getHeroTrialEncounter, type HeroTrialId } from './content/objectives/hero-trials'
 import type { GameHooks, GameState } from './types'
 import { nearbyObstacles, pointIsClear } from './world'
 
@@ -96,6 +97,34 @@ describe('tickSpawning', () => {
     expect(hooks.sfx).toHaveBeenCalledTimes(1)
     expect(hooks.sfx).toHaveBeenCalledWith('boss')
     expect(hooks.message).toHaveBeenCalledWith('⚠ 魔王降臨！')
+  })
+})
+
+describe('Tier I authored hero assault compositions', () => {
+  it.each([
+    ['hero-trial:knight:1', ['golem']],
+    ['hero-trial:ranger:1', ['golem', 'goblin']],
+    ['hero-trial:wizard:1', ['slime', 'bat']],
+    ['hero-trial:shadowblade:1', ['goblin']],
+    ['hero-trial:spirit-summoner:1', ['slime', 'bat']],
+    ['hero-trial:crimson-paladin:1', ['slime', 'warlock']],
+  ] as const)('%s routes the real spawn owner to its thematic assault, preserving recovery and cap', (id, kinds) => {
+    const s = setup(), bridge = createFactionBridge({ random: seeded(4) })
+    s.heroTrialEncounter = getHeroTrialEncounter(id as HeroTrialId)!
+    s.time = 20; s.directorSeed = 0; s.bossSpawned = true
+    setRandom(seeded(17))
+    for (let j = 0; j < 8; j++) {
+      s.spawnT = 0; tickSpawning(s, .016, spyHooks(), undefined, bridge.runtime.enemies.length, bridge); s.time += .2
+    }
+    expect(s.mobs.length).toBeGreaterThan(0)
+    expect(s.mobs.every(m => (kinds as readonly string[]).includes(m.type))).toBe(true)
+    if (id === 'hero-trial:ranger:1') expect(s.mobs.every(m => m.elite)).toBe(true)
+    const count = s.mobs.length + bridge.runtime.enemies.length
+    s.time = 42; s.spawnT = 0
+    tickSpawning(s, .016, spyHooks(), undefined, bridge.runtime.enemies.length, bridge)
+    expect(s.mobs.length + bridge.runtime.enemies.length).toBe(count)
+    resetRun(s)
+    expect(s.heroTrialEncounter).toBeUndefined()
   })
 })
 

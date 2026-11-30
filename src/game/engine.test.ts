@@ -6,6 +6,8 @@ import { DURATION } from './constants'
 import { seeded, setRandom } from './math'
 import { inventorySnapshot } from './content/relics/runtime'
 import { MONSTER_IDS, isNamedBoss } from './monster-catalog'
+import { FIRST_HERO_TRIALS, getHeroTrialEncounter, type HeroTrialId } from './content/objectives/hero-trials'
+import { MODES } from '../meta/modes'
 import * as worldEventRuntime from './content/world-events/runtime'
 import type { GameMode, SfxCue, UpgradeId } from './types'
 
@@ -766,6 +768,33 @@ describe('isolated Tier I hero trial entry and settlement', () => {
       trial.start()
       expect(trial.state.runMode).toBe('standard')
       expect(trial.ui.heroTrialProgress).toBeNull()
+    } finally { vi.unstubAllEnvs() }
+  })
+  it.each(Object.entries(FIRST_HERO_TRIALS))('uses the same authored boss for warning, actual spawn and retry: %s', (id, hero) => {
+    vi.stubEnv('DEV', true); vi.stubEnv('VITE_ES4_HALL', '1'); vi.stubEnv('VITE_ES2_UNLOCKED', '1'); vi.stubEnv('VITE_ES2_FIREBASE_EMULATOR', '0')
+    try {
+      const trial = createEngine({ audio })
+      trial.state.W = 1280; trial.state.H = 720
+      trial.selectHero(hero)
+      expect(trial.startHeroTrial?.()).toBe(true)
+      const encounter = getHeroTrialEncounter(id as HeroTrialId)!
+      expect(trial.state.heroTrialEncounter).toEqual(encounter)
+      trial.state.time = MODES.quick.bossAt - 5
+      expect(trial.bossArrivalWarning?.bossId).toBe(encounter.boss)
+      trial.state.time = MODES.quick.bossAt + .1
+      trial.state.mobs = []
+      trial.state.spawnT = 100
+      trial.advance(.016)
+      expect(trial.state.mobs.filter(m => m.type === 'boss').map(m => m.bossArtId)).toEqual([encounter.boss])
+      trial.goMenu()
+      expect(trial.state.heroTrialEncounter).toBeUndefined()
+      expect(trial.startHeroTrial?.()).toBe(true)
+      trial.state.time = MODES.quick.bossAt - 5
+      expect(trial.bossArrivalWarning?.bossId).toBe(encounter.boss)
+      trial.goMenu(); trial.start()
+      expect(trial.state.heroTrialEncounter).toBeUndefined()
+      trial.state.time = MODES.quick.bossAt - 5
+      expect(trial.bossArrivalWarning?.bossId).toBe('abyss-monarch')
     } finally { vi.unstubAllEnvs() }
   })
   it('does not expose trial entry in production or manual training', () => {
