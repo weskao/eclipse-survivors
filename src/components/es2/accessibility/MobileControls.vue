@@ -20,6 +20,7 @@ const usable = computed(() => props.active && !props.blocked)
 const knobTransform = computed(() =>
   'translate(-50%, -50%) translate(' + knob.value.x + 'px,' + knob.value.y + 'px)')
 let activePointer: number | null = null
+let activePointerType = ''
 let captureTarget: Element | null = null
 const floating = shallowRef<{ x: number; y: number; size: number } | null>(null)
 
@@ -27,6 +28,7 @@ function cancelStick(): void {
   if (activePointer === null) return
   const id = activePointer
   activePointer = null
+  activePointerType = ''
   pressed.value = false
   knob.value = { x: 0, y: 0 }
   try { captureTarget?.releasePointerCapture(id) } catch { /* Unsupported or already released */ }
@@ -54,6 +56,7 @@ function downStick(event: PointerEvent): void {
 
 function startStick(event: PointerEvent, target: Element | null): void {
   activePointer = event.pointerId
+  activePointerType = event.pointerType
   captureTarget = target
   pressed.value = true
   try { target?.setPointerCapture(event.pointerId) } catch { /* Still release via global cancellation */ }
@@ -77,6 +80,12 @@ function downCanvas(event: PointerEvent): void {
 function endStick(event: PointerEvent): void {
   if (event.pointerId === activePointer) cancelStick()
 }
+// WebKit can cancel the legacy touch stream too. Never clear another finger
+// while contacts remain; pointercancel supplies the individual pointer identity.
+function onTouchCancel(event: TouchEvent): void {
+  if (activePointerType === 'touch' && !event.touches?.length) cancelStick()
+}
+
 function lostStick(event: PointerEvent): void {
   if (!props.retain) endStick(event)
 }
@@ -133,6 +142,7 @@ onMounted(() => {
   window.addEventListener('pointerup', endStick, true)
   window.addEventListener('pointercancel', endStick, true)
   window.addEventListener('lostpointercapture', lostStick, true)
+  window.addEventListener('touchcancel', onTouchCancel, true)
   document.addEventListener('visibilitychange', onVisibilityChange)
 })
 onBeforeUnmount(() => {
@@ -145,6 +155,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('pointerup', endStick, true)
   window.removeEventListener('pointercancel', endStick, true)
   window.removeEventListener('lostpointercapture', lostStick, true)
+  window.removeEventListener('touchcancel', onTouchCancel, true)
   document.removeEventListener('visibilitychange', onVisibilityChange)
 })
 </script>
@@ -171,6 +182,7 @@ onBeforeUnmount(() => {
       @pointermove="moveStick"
       @pointerup="endStick"
       @pointercancel="endStick"
+      @touchcancel="onTouchCancel"
       @lostpointercapture="lostStick"
     >
       <div class="es2-stick-ring" aria-hidden="true"></div>
