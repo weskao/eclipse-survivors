@@ -42,6 +42,8 @@ export interface SceneDef { name: string; weather: Weather; label: string }
 export type Skills = Partial<Record<UpgradeId, number>>
 
 export interface Hero {
+  /** Run-local healing factor maintained by relic acquisition and reset. */
+  relicHealingMultiplier?: number
   x: number; y: number; hp: number; max: number; level: number; xp: number; need: number
   damage: number; delay: number; speed: number; range: number
   attack: number; inv: number; dash: number; dashCd: number; face: 1 | -1; aimAngle: number
