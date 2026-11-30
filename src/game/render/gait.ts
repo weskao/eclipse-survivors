@@ -92,6 +92,37 @@ export function sampleGait(anim: HeroAnimation, sideView: boolean): GaitPose | n
   return g
 }
 
+/** Conservative joint motion for missing ES4 action sheets. The baked torso,
+ * face and equipment stay one rigid piece; this is not authored attack/death art.
+ * Both feet remain planted: equal thigh/shin lengths and opposite angles.
+ */
+export function sampleHeldHeroPose(anim: HeroAnimation): GaitPose | null {
+  if (anim.reducedMotion || !Number.isFinite(anim.phase)) return null
+  const p = clamp(anim.phase)
+  let bend: number, lean: number
+  const pulse = Math.sin(Math.PI * p)
+  switch (anim.pose) {
+    case 'idle': bend = .08 * pulse; lean = .015 * pulse; break
+    case 'attack':
+    case 'cast': bend = .20 * pulse; lean = .10 * pulse; break
+    case 'hurt': bend = .28 * (1 - p); lean = -.18 * (1 - p); break
+    case 'death': bend = .65 * p; lean = .30 * p; break
+    case 'victory': bend = .12 * pulse; lean = -.04 * pulse; break
+    default: return null
+  }
+  if (bend < 1e-6) return null
+  const g = scratch
+  g.thigh[0] = g.thigh[1] = bend
+  g.knee[0] = g.knee[1] = 2 * bend
+  g.arm[0] = g.arm[1] = 0
+  g.pelvis = (THIGH + SHIN) * (1 - Math.cos(bend))
+  g.lean = lean
+  g.sway = 0
+  g.fx = Math.cos((Number.isFinite(anim.direction) ? anim.direction : 0) * Math.PI / 4)
+  g.depth = 0
+  return g
+}
+
 /** Displacement of a torso point (x, y relative to the feet, y up negative). */
 export function gaitTorsoPoint(g: GaitPose, x: number, y: number, height: number, out: GaitPoint): GaitPoint {
   const r = y + GAIT_HIP * height
