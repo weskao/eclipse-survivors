@@ -45,7 +45,7 @@ import { EVOLUTIONS } from './evolutions'
 import { moveVector, PREVENT_DEFAULT_KEYS, upgradeKeyIndex, type KeyState } from './input'
 import { minmax, random } from './math'
 import { addXp, applyUpgrade, pickUpgrades } from './progression'
-import { createRenderAssets, drawFrame, drawMiniMap, type RenderAssets } from './render'
+import { createRenderAssets, drawFrame, drawMiniMap, preloadCombatArt, type RenderAssets } from './render'
 import { createPixiVfxBridge, type PixiVfxBridge, type PixiVfxStats } from './render/pixi-vfx/bridge'
 import { createFactionBridge } from './content/enemies/integration'
 import { loadFactionDeathReviewArt, loadProductionFactionArt } from './render/es2/production-factions'
@@ -344,6 +344,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let presentationPolicy: VisualPresentationPolicy | null = null
   let lastHapticAt = -Infinity
   let resizeRenderer: () => void = () => {}
+  let warmBattleRenderer: () => void = () => {}
   let art: Artwork | null = null
   let heroSpecialization: HeroSpecializationAdapter | ClassicHeroActive | null = null
   let objectiveRuntime: ObjectiveRuntime | null = null
@@ -613,6 +614,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
 
   function start(): void {
     if (!walletReady()) return
+    warmBattleRenderer()
     // Account changes at results must not rewrite a completed run. Restore only
     // when the player starts another run or returns to the menu.
     if (s.mode === 'result') syncMenuSelection()
@@ -1188,9 +1190,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (!ctx) throw new Error('2D canvas context unavailable')
     const mini = minimap?.getContext('2d') ?? null
     art = loadArtwork()
-    const assets: RenderAssets = createRenderAssets(art)
+    const assets: RenderAssets = createRenderAssets(art, undefined, false)
     assets.pixiVfx = pixiVfx = createPixiVfxBridge()
-    assets.productionHeroes = loadProductionHeroes()
     const bossArtQaId = import.meta.env.DEV && typeof window !== 'undefined'
       ? new URLSearchParams(window.location.search).get('es2BossArtQa') : null
     assets.productionWorld = loadWorldRuntimeImages(
@@ -1201,14 +1202,22 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
           : new URLSearchParams(window.location.search).get('es2BossMotionQa') === '1')
         : false,
     )
-    if (factions) {
-      assets.factions = factions
-      assets.factionArtwork = loadProductionFactionArt()
-      if (import.meta.env.DEV && typeof window !== 'undefined' &&
-          new URLSearchParams(window.location.search).get('es3FactionDeathQa') === '1') {
-        void loadFactionDeathReviewArt(assets.factionArtwork).catch(error => console.warn('Faction death review unavailable', error))
+    if (factions) assets.factions = factions
+    let warmed = false
+    warmBattleRenderer = () => {
+      if (warmed) return
+      warmed = true
+      preloadCombatArt()
+      assets.productionHeroes = loadProductionHeroes()
+      if (factions) {
+        assets.factionArtwork = loadProductionFactionArt()
+        if (import.meta.env.DEV && typeof window !== 'undefined' &&
+            new URLSearchParams(window.location.search).get('es3FactionDeathQa') === '1') {
+          void loadFactionDeathReviewArt(assets.factionArtwork).catch(error => console.warn('Faction death review unavailable', error))
+        }
       }
     }
+    if (s.hero) warmBattleRenderer()
     if (contentRegistry.packs.some(pack => pack.effects?.length)) assets.content = contentRegistry
     if (bosses) assets.bosses = bosses
     assets.cameraShakeEnabled = () => ui.cameraShake
@@ -1250,6 +1259,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       assets.pixiVfx?.dispose()
       if (pixiVfx === assets.pixiVfx) pixiVfx = undefined
       resizeRenderer = () => {}
+      warmBattleRenderer = () => {}
       removeEventListener('resize', resize)
       unlisten()
       delete window.__test

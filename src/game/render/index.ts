@@ -69,15 +69,20 @@ export interface RenderAssets {
   weatherCache?: { ctx: Ctx2D; width: number; height: number; weather: string; gradient: CanvasGradient }
 }
 
-/** Eagerly paint cheap fallback assets once; preference updates are read live. */
-export function createRenderAssets(art: Artwork, makeCanvas: MakeCanvas = domCanvas): RenderAssets {
-  const query = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-    ? window.matchMedia('(prefers-reduced-motion: reduce)')
-    : null
+/** Start combat-only image preloads before the first expedition, not in a frame. */
+export function preloadCombatArt(): void {
   preloadHeroSpecialVfx()
   preloadBossAttackArt()
   preloadEnemyReleaseArt()
   preloadHitImpactArt()
+}
+
+/** Eagerly paint cheap fallback assets once; preference updates are read live. */
+export function createRenderAssets(art: Artwork, makeCanvas: MakeCanvas = domCanvas, preloadCombat = true): RenderAssets {
+  const query = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : null
+  if (preloadCombat) preloadCombatArt()
   return {
     art, sprites: buildSprites(makeCanvas), props: buildProps(makeCanvas),
     heroSheets: createHeroSheets(makeCanvas),

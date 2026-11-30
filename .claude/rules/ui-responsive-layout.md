@@ -60,7 +60,7 @@ These requirements are mandatory for **every** new/edited player-facing feature 
 
 ## Hall tree animation and merge regression gate
 
-- **Stable purchase during scroll:** Hall node hover previews respond to fine-pointer movement, not boundary entry caused by a stationary cursor and a scrolling/reflowing layout. Preserve selected purchase, disabled preview confirmation, pointer leave and keyboard focus behavior; test pointer boundary entry separately from actual movement and keep the real browser hit/activation check.
+- **Stable purchase during scroll:** Hall node hover previews respond to changed fine-pointer viewport coordinates, not pointerenter or same-coordinate pointermove caused by a stationary cursor and a scrolling/reflowing layout. Preserve selected purchase, disabled preview confirmation, pointer leave and keyboard focus behavior; test pointer boundary entry separately from actual movement and keep the real browser hit/activation check.
 
 Mandatory for Core Research, Eclipse Ascendancy, equipment/blessing and legacy growth UI changes, and any merge or conflict resolution touching their shared components, style sheets, rank transactions, feature switches, accessibility policy or animation tests.
 
