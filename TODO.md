@@ -1,5 +1,12 @@
 # TODO — Eclipse Survivors
 
+## ES4 — Experimental Boss skeletal rendering
+
+- [ ] Batch 39 Abyss P2 separated part assets: import PNG-derived WebP, verify joints, identity and native resolution.
+- [ ] One persisted Boss animation switch, centralized renderer routing, and real battle A/B QA for the prototype (CI pending).
+- [ ] Mesh skinning, smooth interruption mixing, authored spell sockets, direction and all three phases; extend to Frost Sovereign, Infernal Titan and Eclipse Seraph.
+- [ ] Confirm reduced-motion fallback, mobile GPU/CPU composite cost, context loss, frame-time/thermal/device evidence before release admission.
+
 ## ES4 — Body contact damage and unified hero hurt feedback
 
 - [x] Add explicit contact damage tuning for all catalog identities, shared collision damage and immunity gate.

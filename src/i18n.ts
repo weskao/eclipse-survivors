@@ -1185,6 +1185,8 @@ const english = new Map<string, string>([
 , ["低","Low"]
 , ["中","Medium"]
 , ["高","High"]
+, ["Boss 骨骼動畫（實驗）","Boss Skeletal Animation (Experimental)"]
+, ["支援的首領使用分層動畫；未支援或載入失敗時保留原圖","Use layered animation for supported bosses; keep original art if unavailable"]
 , ["戰鬥特效強度","Combat VFX Intensity"]
 , ["完整","Full"]
 , ["中等","Medium"]

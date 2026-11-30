@@ -244,7 +244,7 @@ export function drawCharacter(
   e: Hero | Mob, ox: number, oy: number, reducedMotion = false, heroSheets?: HeroSheets,
   tintCache?: MobTintCache,
   productionHeroes?: ProductionHeroArtwork,
-  productionBoss?: { image: HTMLImageElement; phase: 1 | 2 | 3; body?: BossBodyMotion; motion?: { image: HTMLImageElement; snapshot: BossSnapshot } },
+  productionBoss?: { image: HTMLImageElement; phase: 1 | 2 | 3; body?: BossBodyMotion; motion?: { image: HTMLImageElement; snapshot: BossSnapshot }; rig?: (size: number) => boolean },
   healthBars?: WeakMap<HealthBarTarget, HealthBarMotion>, showFullHealthBars = false, reduceFlashing = false,
   enemyDeath?: HTMLImageElement,
 ): void {
@@ -379,8 +379,9 @@ export function drawCharacter(
       // Use the controller's real phase; the original boss sprite remains the decode fallback.
       let painted = false
       if (mob.type === 'boss' && productionBoss) {
-        bossMotionPainted = !!(productionBoss.motion && drawBossAttackReference(ctx, productionBoss.motion.image, productionBoss.motion.snapshot, Math.min(sx, sy), reducedMotion))
-        if (!bossMotionPainted) {
+        const rigPainted = productionBoss.rig?.(Math.min(sx, sy) * bossPhaseVisualScale(productionBoss.phase)) ?? false
+        bossMotionPainted = !rigPainted && !!(productionBoss.motion && drawBossAttackReference(ctx, productionBoss.motion.image, productionBoss.motion.snapshot, Math.min(sx, sy), reducedMotion))
+        if (!rigPainted && !bossMotionPainted) {
           if (productionBoss.body?.phase === productionBoss.phase)
             applyBossBodyPose(ctx, mob.bossArtId, productionBoss.body, reducedMotion)
           painted = drawProductionBossFrame(ctx, productionBoss.image, productionBoss.phase, sx, sy)
