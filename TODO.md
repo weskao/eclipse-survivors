@@ -515,7 +515,8 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
   - [x] Isolate Build Lab audio/accessibility storage and disable auth-only Firebase initialization; actual composition expressions RED 3 failed / 3 passed → GREEN 6/6, engine/App/composable regressions added; current CI pending.
   - [x] Audio/accessibility/auth isolation regressions passed at `7bcab95` (2,726 Vitest passed / 28 skipped; verify 141772832901); WebKit portrait crash persists, full gate open.
   - [x] Add dedicated `make dev-build-lab` entry and pause controls for existing eligible skills/19 targets/reset/finish; isolate language preference; add release guards and engine/UI regression tests. Source contracts verified; full CI and browser acceptance pending.
-  - [ ] Implement legal adjustable Hall snapshot, confirm full target coverage and real browser training entry/control layout across devices.
+  - [x] Add menu-only in-memory Hall configuration command using canonical prerequisite/rank/attunement validation, defensive copy and immutable real run snapshot. Engine regression added; full CI pending.
+  - [ ] Expose legal Hall build adjustments via actual accessible UI; confirm full target coverage and real browser training entry/control layout across devices.
   - [ ] Implement six actual Tier I Hero Trials with genuine role events; remaining 12 after measurements.
 - [ ] S06-GATE: Independently release-ready (all applicable verification).
 - [ ] S06-MERGED: Authorized integration and reverify.

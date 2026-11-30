@@ -31,6 +31,7 @@ import { createLiveWorldEvents, type LiveWorldEvents } from './content/world-eve
 import { createMetaProgressionStore } from './content/meta/store'
 import { hallFeature } from './content/meta/hall-feature'
 import { hallCritBonus, installHallRun } from './content/meta/hall-runtime'
+import { cloneHall, validHall, type HallProgress } from './content/meta/hall-state'
 import { HALL_UPGRADE, hallRankVariant } from './audio/hall-upgrade-sample'
 import { attunementCelebrationVariant, talentCelebrationVariant, researchCelebrationVariant } from './audio/hall-research-cue'
 import { createUnlockedPlaytestMetaStorage, createUnlockedPlaytestProfileStorage } from './content/meta/dev-unlocked'
@@ -110,7 +111,7 @@ declare global {
 
 export interface Engine extends GameCommands {
   /** Explicit isolated DEV training commands; never present in production. */
-  readonly buildLab?: { upgrade(id: AbilityId): boolean; spawnTarget(type: Exclude<import('./types').MobType, 'boss'> | FactionKind | BossId): boolean; reset(): boolean; finish(): void }
+  readonly buildLab?: { configureHall(progress: HallProgress): boolean; upgrade(id: AbilityId): boolean; spawnTarget(type: Exclude<import('./types').MobType, 'boss'> | FactionKind | BossId): boolean; reset(): boolean; finish(): void }
   readonly cloudWallet?: {
     select(uid: string | null): boolean
     apply(wallet: CloudWallet, expectedBalance: number, preserveBalance: boolean): boolean
@@ -191,6 +192,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   const emulator = runtime.mode === 'emulator'
   const hall = hallFeature()
   const buildLab = opts.buildLab === true
+  let labHall: HallProgress | null = null
   if (buildLab && (!unlockedPlaytest || !hall.playable || emulator || opts.profileStore))
     throw new Error('Build Lab requires isolated DEV Hall storage')
   const namespace = emulator ? 'emulator.' + runtime.projectId : 'account'
@@ -702,7 +704,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         }
       }
     }
-    installHallRun(s, hall.snapshot(unlocked, s.heroId))
+    installHallRun(s, hall.snapshot(buildLab && labHall && unlocked ? { ...unlocked, hall: labHall } : unlocked, s.heroId))
     ui.runResult = null
     ui.rewards = null
     ui.specialChoice = null
@@ -1332,6 +1334,13 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
 
   return {
     ...(buildLab ? { buildLab: {
+      configureHall(progress: HallProgress) {
+        if (s.mode !== 'menu' || ui.settingsOpen) return false
+        const saved = metaStore?.get().state
+        if (!saved || saved.version !== 4 || saved.cloudWallet || !validHall(progress, saved)) return false
+        labHall = cloneHall(progress)
+        return true
+      },
       upgrade(id: AbilityId) {
         if (s.mode !== 'play' || !s.hero || ui.settingsOpen) return false
         const ok = applyUpgrade(s, id, hooks, contentRegistry)

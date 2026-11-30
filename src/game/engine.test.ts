@@ -1055,6 +1055,31 @@ describe('isolated Stage 06 Build Lab', () => {
       create.mockRestore()
     }
   })
+  it('validates an independent Hall build before play and applies an immutable snapshot on start/reset', () => {
+    vi.stubEnv('DEV', true)
+    vi.stubEnv('VITE_ES4_HALL', '1')
+    vi.stubEnv('VITE_ES2_UNLOCKED', '1')
+    vi.stubEnv('VITE_ES2_FIREBASE_EMULATOR', '0')
+    const lab = createEngine({ audio, buildLab: true })
+    lab.state.W = 1280; lab.state.H = 720
+    const original = structuredClone(lab.ui.metaState)
+    const empty = { ownership: {}, attunement: { universal: [], hero: {}, resonance: null } }
+    const build = { ...empty, ownership: { 'offense-edge': 2 } }
+    expect(lab.buildLab!.configureHall({ ...empty, ownership: { 'offense-edge': 6 } })).toBe(false)
+    expect(lab.buildLab!.configureHall({ ...empty, ownership: { 'offense-precision': 1 } })).toBe(false)
+    expect(lab.buildLab!.configureHall(build)).toBe(true)
+    build.ownership['offense-edge'] = 5
+    lab.start()
+    expect(lab.state.hall?.snapshot.ranks['offense-edge']).toBe(2)
+    expect(lab.buildLab!.configureHall(empty)).toBe(false)
+    expect(lab.buildLab!.reset()).toBe(true)
+    expect(lab.state.hall?.snapshot.ranks['offense-edge']).toBe(2)
+    lab.goMenu()
+    expect(lab.buildLab!.configureHall(empty)).toBe(true)
+    lab.start()
+    expect(lab.state.hall).toBeUndefined()
+    expect(lab.ui.metaState).toEqual(original)
+  })
   it('resets a training run through the real start path without settlement or saved progression', () => {
     vi.stubEnv('DEV', true)
     vi.stubEnv('VITE_ES4_HALL', '1')
