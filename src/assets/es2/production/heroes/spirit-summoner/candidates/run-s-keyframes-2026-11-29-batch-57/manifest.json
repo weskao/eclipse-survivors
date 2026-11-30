@@ -1,0 +1,274 @@
+{
+  "status": "QA_PENDING",
+  "hero": "spirit-summoner",
+  "heroId": "spirit-summoner",
+  "pose": "run",
+  "direction": "S",
+  "sourceDirection": "S",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "completeEightDirections": false,
+  "mirrorAllowed": false,
+  "frameCount": 4,
+  "sourceProvenance": {
+    "referenceCommit": "b7f399fb818d0d0799280c883348d2ef026ab731",
+    "referenceBranch": "feature/es4-adventurer-hall-skill-ecosystem",
+    "portraitPath": "src/assets/es2/production/heroes/spirit-summoner-portrait@3x.webp",
+    "portraitBlob": "a13cba0811ba3f969e29aaa0049f93b5162e0cbb",
+    "battleCandidatePath": "src/assets/es2/production/heroes/spirit-summoner/candidates/run-e-2026-11-26-batch-25/run-e-4frames@3x.webp",
+    "battleCandidateBlob": "55a0122b0719a341433be6b8265869dc271c93c6",
+    "referenceConditioningVerified": false
+  },
+  "frames": [
+    {
+      "id": "run-south-battle-a01",
+      "file": "run-south-battle-a01@3x.webp",
+      "sourceFile": "run-south-battle-a01-source.webp",
+      "sourcePixels": [
+        1286,
+        1223
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          148,
+          8,
+          1088,
+          1200
+        ],
+        "coreExtent": [
+          940,
+          1192
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          126,
+          70,
+          615,
+          690
+        ],
+        "coreExtent": [
+          489,
+          620
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "94b2618bf0eaea978d700c8e909610b32e0f8541bf76333ed66be4ebfff24ee3",
+      "outputPngSHA256": "2f6401c7720c3040202c6c75faf8b0219e35794aa296715670ae95a08b98be4d",
+      "resampled": true,
+      "scale": 0.52,
+      "paddingOffset": [
+        49,
+        66
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "9211c0ab-cfe6-44de-a43a-8b0eb7828e6e",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "bytes": 185768,
+      "webpSHA256": "5d8f0ec0054b12999618e7aeb7cdadff2ce7a7ab31988be249f5467f1b0429c4",
+      "sourceBytes": 554822,
+      "sourceSHA256": "7b353b95da896f3fa1a858a9b992b484e7c200042e28fb26d251f0eb6df10d27"
+    },
+    {
+      "id": "run-south-battle-a02",
+      "file": "run-south-battle-a02@3x.webp",
+      "sourceFile": "run-south-battle-a02-source.webp",
+      "sourcePixels": [
+        1300,
+        1210
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          54,
+          11,
+          1151,
+          1178
+        ],
+        "coreExtent": [
+          1097,
+          1167
+        ],
+        "boundaryMaxAlpha": 2
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          74,
+          75,
+          644,
+          681
+        ],
+        "coreExtent": [
+          570,
+          606
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "33bc64125a2f3053453ce5eea02dae387ee7460529cf2ed507827446a38a141b",
+      "outputPngSHA256": "cc93e34194cb50234ca129ab7ea7d564874fc3704ef7ff420363242286c9e8df",
+      "resampled": true,
+      "scale": 0.52,
+      "paddingOffset": [
+        46,
+        69
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "a0644d57-ae81-40b7-a168-a06d1368bddd",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "bytes": 207092,
+      "webpSHA256": "0a22bc69be5a9ce0babc7b1ced068b4b535988a017dcf589a7ee2f68470c9874",
+      "sourceBytes": 622664,
+      "sourceSHA256": "f36655e50501584ad20b3dfb6c3acc876b3eeaa3efb829c6007caca03972dcfc"
+    },
+    {
+      "id": "run-south-battle-a03",
+      "file": "run-south-battle-a03@3x.webp",
+      "sourceFile": "run-south-battle-a03-source.webp",
+      "sourcePixels": [
+        1278,
+        1230
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          155,
+          7,
+          1108,
+          1206
+        ],
+        "coreExtent": [
+          953,
+          1199
+        ],
+        "boundaryMaxAlpha": 6
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          132,
+          67,
+          627,
+          692
+        ],
+        "coreExtent": [
+          495,
+          625
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "22473915f6a6a6b00aa7cced56528dca923cb398e16809388efc3a3955d86259",
+      "outputPngSHA256": "55f71303184efab229cb0e1993cfd0bb09d003c5326e6ac5161fac2e2eac8e59",
+      "resampled": true,
+      "scale": 0.52,
+      "paddingOffset": [
+        51,
+        64
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "2cd127cd-398c-4d16-8b40-26c7091005b8",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "bytes": 210514,
+      "webpSHA256": "bbb432e1392d39733ad8e82a73675d5def42de26986db9cd090242f22f9d87f7",
+      "sourceBytes": 644430,
+      "sourceSHA256": "f229a0cb9c611ed60b1a4aceeabd1d0b4150aa75dd7fd732d655c2d943c16203"
+    },
+    {
+      "id": "run-south-battle-a04",
+      "file": "run-south-battle-a04@3x.webp",
+      "sourceFile": "run-south-battle-a04-source.webp",
+      "sourcePixels": [
+        1312,
+        1199
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          100,
+          12,
+          1231,
+          1175
+        ],
+        "coreExtent": [
+          1131,
+          1163
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          95,
+          78,
+          683,
+          683
+        ],
+        "coreExtent": [
+          588,
+          605
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "78fd59b32d1c02c44c5b5f4e24f24c9e5aac029c2ecef18dae32cfdd0d362d05",
+      "outputPngSHA256": "3609f92c7e9bb19ceba68c4a917d235ac5c7672c139d8e2c330ba1f4d41125d9",
+      "resampled": true,
+      "scale": 0.52,
+      "paddingOffset": [
+        43,
+        72
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "b3584bb5-54c4-4d0c-bc51-d0235dea2d76",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "bytes": 224348,
+      "webpSHA256": "ae05f4a62146747b195cdf9e6975d2ef0f2b58c70a289453d56ed9a6443069bb",
+      "sourceBytes": 668864,
+      "sourceSHA256": "7db79a1153e2c81e11bdde511754ad032e562e27cf55f0cd79eff313883f9fc2"
+    }
+  ],
+  "reviewNotes": [
+    "Standalone generated sources; no upscaling or reflection.",
+    "These are alternate candidate poses, not a timed sequence. Staff angle, costume details, direction, and foot anchors require in-game visual review.",
+    "Source boundaries include low-alpha pixels (max 6); no source pixels removed.",
+    "Existing gameplay art remains unchanged."
+  ]
+}

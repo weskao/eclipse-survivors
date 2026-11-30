@@ -8,7 +8,7 @@ import { drawBossImpacts, drawBossTelegraphs, preloadBossAttackArt } from '../co
 import { buildBiomeArt, type BiomeArt } from './biome-art'
 import { currentSceneInfo } from '../state'
 import type { ContentVisualFx, GameState, Hero, Mob } from '../types'
-import { characterOutsideViewport, drawCharacter } from './characters'
+import { characterOutsideViewport, drawCharacter, drawHeroDamageCue } from './characters'
 import type { PixiVfxBridge, VfxFrame } from './pixi-vfx/bridge'
 import type { HeroSpecialKind } from './pixi-vfx/hero-choreography'
 import { runVfxPass } from './pixi-vfx/plan'
@@ -126,7 +126,7 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
   let ox = W * 0.5 - (hero ? s.cam.x : 0)
   let oy = H * 0.53 - (hero ? s.cam.y : 0)
   const heroImpact = hero && s.mode === 'play' ? sampleHeroImpact(hero, s.worldClock) : undefined
-  if (heroImpact && !reduced && assets.cameraShakeEnabled()) {
+  if (heroImpact && heroImpact.severity !== 'normal' && !reduced && assets.cameraShakeEnabled()) {
     ox += heroImpact.offsetX; oy += heroImpact.offsetY
   } else if (hero && s.mode === 'play' && s.cameraKick > 0 && !reduced && assets.cameraShakeEnabled()) {
     // Cap even externally-triggered recoil; avoid high-frequency screen oscillation.
@@ -249,7 +249,7 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
   assets.content?.render(ctx, s, ox, oy, heroOwned)
   if (policy?.showDamageNumbers !== false) drawNumbers(ctx, s, ox, oy, reduced)
   drawVignette(ctx, s)
-  if (heroImpact && !policy?.reduceFlashing && !reduced && (policy?.vfxOpacity ?? 1) > 0) {
+  if (heroImpact && heroImpact.severity !== 'normal' && !policy?.reduceFlashing && !reduced && (policy?.vfxOpacity ?? 1) > 0) {
     const p = heroImpact.progress
     const sideX = Math.cos(heroImpact.angle), sideY = Math.sin(heroImpact.angle)
     const cx = W / 2 - sideX * W * .44, cy = H / 2 - sideY * H * .44
@@ -257,6 +257,7 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
     ctx.strokeStyle = '#ffd49a'; ctx.lineWidth = 2
     ctx.beginPath(); ctx.moveTo(cx - sideY * 18, cy + sideX * 18); ctx.lineTo(cx, cy); ctx.lineTo(cx + sideY * 18, cy - sideX * 18); ctx.stroke(); ctx.restore()
   }
+  if (hero && heroImpact) drawHeroDamageCue(ctx, hero.x+ox, hero.y+oy, heroImpact, reduced || !!policy?.reduceFlashing)
   // The foot readouts are gameplay information: keep them above world/cast VFX.
   drawHeroStatus(ctx, s, hero, ox, oy, reduced, assets.healthBars, policy?.reduceFlashing ?? false, assets.heroHpBarEnabled(), assets.heroXpBarEnabled())
   drawBossPhaseIndicator(ctx, s)

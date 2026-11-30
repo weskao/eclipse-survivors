@@ -1,0 +1,39 @@
+import { BALANCE } from './config'
+import { damageHero } from './combat'
+import { ENEMY_DEFINITIONS } from './content/enemies/definitions'
+import type { FactionEnemy } from './content/enemies/runtime'
+import { getMode } from '../meta/modes'
+import type { GameHooks, GameState, Mob } from './types'
+
+const tuning = BALANCE.enemies
+
+/** One strongest body after active attacks. No scan while immune, no per-actor allocation.
+ * Use gameplay radii, not illustration bounds; reuse the authoritative damage gate. */
+export function resolveBodyContact(s: GameState, hooks: GameHooks, factions?: readonly FactionEnemy[]): void {
+  const hero=s.hero
+  if(!hero || s.mode!=='play' || hero.hp<=0 || hero.inv>0 || hero.dash>0) return
+  let source: Mob | FactionEnemy | undefined
+  let strongest=0
+  const modeDamage=getMode(s.runMode).modifiers.enemyDamage
+  for(const e of s.mobs){
+    if(e.hp<=0 || (e.bodyContactSafeUntil??0)>s.time || (e.weaknessRemaining??0)>0) continue
+    const dx=e.x-hero.x,dy=e.y-hero.y
+    if(dx*dx+dy*dy >= (e.r+tuning.contactHeroRadius)**2) continue
+    const scale=e.bossArtId ? modeDamage : e.dmg/(e.type==='boss'?tuning.bossDamage:tuning.baseDamage)
+    const amount=Math.round(tuning.contactDamage[e.bossArtId??e.type]*scale*(e.elite?tuning.contactEliteMultiplier:1))
+    if(amount>strongest){strongest=amount;source=e}
+  }
+  if(factions) for(const e of factions){
+    if(e.hp<=0 || e.state==='phase') continue
+    const dx=e.x-hero.x,dy=e.y-hero.y
+    if(dx*dx+dy*dy >= (e.radius+tuning.contactHeroRadius)**2) continue
+    const amount=Math.round(tuning.contactDamage[e.kind]*(e.damage/ENEMY_DEFINITIONS[e.kind].damage)*modeDamage*(e.affix?tuning.contactEliteMultiplier:1))
+    if(amount>strongest){strongest=amount;source=e}
+  }
+  if(!source) return
+  if('type' in source) damageHero(s,strongest,hooks,source)
+  else damageHero(s,strongest,hooks,undefined,{
+    rank:source.affix?'elite':'ordinary',contact:true,
+    angle:Math.atan2(hero.y-source.y,hero.x-source.x),factionSource:source,
+  })
+}

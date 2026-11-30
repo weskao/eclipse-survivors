@@ -1,0 +1,221 @@
+{
+  "status": "QA_PENDING",
+  "hero": "shadowblade",
+  "heroId": "shadowblade",
+  "pose": "run",
+  "direction": "SW",
+  "sourceDirection": "SW",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "completeEightDirections": false,
+  "mirrorAllowed": false,
+  "frameCount": 3,
+  "sourceProvenance": {
+    "referenceCommit": "0206ab4337a7d4d45797556aedb2cc6ed5420258",
+    "referenceBranch": "feature/es4-adventurer-hall-skill-ecosystem",
+    "portraitPath": "src/assets/es2/production/heroes/shadowblade-portrait@3x.webp",
+    "portraitBlob": "db35701203ff32e2c072b2c8099817ccd3196890",
+    "battleCandidatePath": "src/assets/es2/production/heroes/shadowblade/candidates/sw-2026-11-24-batch-3/run-sw-4frames@3x.webp",
+    "battleCandidateBlob": "40baad91e930aed5fa4f555c3b1ca947b6389859",
+    "runAttackBlob": "9d9092c76653b221151f79308255d04c1fce6b5e",
+    "referenceConditioningVerified": false,
+    "reviewedManifests": [
+      "sw-2026-11-24-batch-3",
+      "run-sw-keyframes-2026-11-29-batch-68"
+    ]
+  },
+  "frames": [
+    {
+      "id": "shadowblade-run-sw-battle-a08",
+      "file": "shadowblade-run-sw-battle-a08@3x.webp",
+      "sourceFile": "shadowblade-run-sw-battle-a08-source.webp",
+      "sourcePixels": [
+        1312,
+        1199
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          62,
+          22,
+          1299,
+          1178
+        ],
+        "coreExtent": [
+          1237,
+          1156
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          75,
+          83,
+          717,
+          684
+        ],
+        "coreExtent": [
+          642,
+          601
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "100607afd1759e4e1c6943e921bce02e0bd38afa8a3a3fc14c4d4e8ac6a9d33c",
+      "outputPngSHA256": "c910f32478a762e52aef7c490fc24fa8a184fcb50b17ba1e1e9c6970fdbd0257",
+      "resampled": true,
+      "scale": 0.52,
+      "paddingOffset": [
+        43,
+        72
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "001ea4bc-a807-46aa-8ada-56cac7d3eea5",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "Compact bent-knee pose; cape close to right edge; shoulder and hood ornament differ. Original portrait and atlas visually inspected; direct conditioning unverified. No sequence approval.",
+      "bytes": 157814,
+      "webpSHA256": "68f82ea0de242dee968cfab8b9839a116509d739096e816afaac0abcb14d7c44",
+      "sourceBytes": 451868,
+      "sourceSHA256": "9325b8e1b1a5941f41a0df2fa43103f58ce1c22717064e4d34f7c9900e34c62d"
+    },
+    {
+      "id": "shadowblade-run-sw-battle-a09",
+      "file": "shadowblade-run-sw-battle-a09@3x.webp",
+      "sourceFile": "shadowblade-run-sw-battle-a09-source.webp",
+      "sourcePixels": [
+        1312,
+        1199
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          79,
+          37,
+          1228,
+          1145
+        ],
+        "coreExtent": [
+          1149,
+          1108
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          84,
+          91,
+          681,
+          667
+        ],
+        "coreExtent": [
+          597,
+          576
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "788b16fdbb2c6d8e2be9530f6680382f94003d7315e6647f0416851accecc956",
+      "outputPngSHA256": "f3c295e7fc82ad6b3f63a00291b290da74ca0119b7aed3a82856b44c462be520",
+      "resampled": true,
+      "scale": 0.52,
+      "paddingOffset": [
+        43,
+        72
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "5c903221-d1cb-4d3d-9ff9-649b1b15f7a0",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "Compact tucked stride; shield-like pauldron ornament differs; exact leg phase unverified. Original portrait and atlas visually inspected; direct conditioning unverified. No sequence approval.",
+      "bytes": 134616,
+      "webpSHA256": "6ecb8ed6b1ce3452ad09ece0d01a852b68c2840364da313de3b2cbd5f0f2ff41",
+      "sourceBytes": 386862,
+      "sourceSHA256": "8e197ca9d2d02bdd63bc3a8c1b912132c17f719c22d71c0e598dd3e9d42bf727"
+    },
+    {
+      "id": "shadowblade-run-sw-battle-a10",
+      "file": "shadowblade-run-sw-battle-a10@3x.webp",
+      "sourceFile": "shadowblade-run-sw-battle-a10-source.webp",
+      "sourcePixels": [
+        1267,
+        1241
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          31,
+          103,
+          1215,
+          1159
+        ],
+        "coreExtent": [
+          1184,
+          1056
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          72,
+          115,
+          686,
+          663
+        ],
+        "coreExtent": [
+          614,
+          548
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "4ae6e61d4bbe31b230a35d434219ddea5ac52ccbeaf66566dd77a94335f9c3ab",
+      "outputPngSHA256": "5117c12ea2304f49b47ff6a002edd1c22d64fb5dcf4e69e09d3a397720ba20e8",
+      "resampled": true,
+      "scale": 0.52,
+      "paddingOffset": [
+        54,
+        61
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "dbf9fba1-ccb2-4100-96d5-a7af663721b5",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "Both knees bent, feet close together; cape and armor differ; airborne contact not verified. Original portrait and atlas visually inspected; direct conditioning unverified. No sequence approval.",
+      "bytes": 132538,
+      "webpSHA256": "9a743b138358e1fa62ae9c22c6bcb46e89f0f8aa4346a874d76922a01ee15cf7",
+      "sourceBytes": 388242,
+      "sourceSHA256": "c2a0bb5c34ba95a2b9fcd2f6bef4af2acc46bcd3589af3278898a4b7f1e557ea"
+    }
+  ],
+  "reviewNotes": [
+    "Three compact-stride candidates, not a verified continuous sequence.",
+    "Existing original SW atlas remains unchanged; no reflection or runtime wiring.",
+    "Identity, armor, contact anchors and original edge clipping need visual review."
+  ]
+}

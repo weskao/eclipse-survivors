@@ -1,0 +1,158 @@
+{
+  "status": "QA_PENDING",
+  "hero": "crimson-paladin",
+  "heroId": "crimson-paladin",
+  "pose": "run",
+  "direction": "SW",
+  "sourceDirection": "SW",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "completeEightDirections": false,
+  "mirrorAllowed": false,
+  "frameCount": 2,
+  "sourceProvenance": {
+    "referenceCommit": "1f7cdd7d098e365a6de3539ac9e78e58ffebd9b7",
+    "referenceBranch": "feature/es4-adventurer-hall-skill-ecosystem",
+    "portraitPath": "src/assets/es2/production/heroes/crimson-paladin-portrait@3x.webp",
+    "portraitBlob": "40c57775d2e3e61e524d6f86ac2bbf479728e167",
+    "battleCandidatePath": "src/assets/es2/production/heroes/crimson-paladin/candidates/sw-2026-11-24-batch-3/run-sw-4frames@3x.webp",
+    "battleCandidateBlob": "8e7fa85ccb00273772d6d7f52e88e52e0f131e2d",
+    "reviewedCandidateBlobs": [
+      "06f66254430fefe93f03fe84acb17475b0cef372"
+    ],
+    "referenceConditioningVerified": false,
+    "reviewedManifests": [
+      "sw-2026-11-24-batch-3",
+      "run-sw-keyframes-2026-11-30-batch-74"
+    ],
+    "reuseDecision": "Retain existing SW atlas and candidates. SE reflection reverses equipment handedness. These are alternative stride illustrations, not verified missing gait phases."
+  },
+  "frames": [
+    {
+      "id": "crimson-paladin-run-sw-battle-a06",
+      "file": "crimson-paladin-run-sw-battle-a06@3x.webp",
+      "sourceFile": "crimson-paladin-run-sw-battle-a06-source.webp",
+      "sourcePixels": [
+        1194,
+        1317
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          24,
+          11,
+          1177,
+          1251
+        ],
+        "coreExtent": [
+          1153,
+          1240
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          86,
+          47,
+          685,
+          691
+        ],
+        "coreExtent": [
+          599,
+          644
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "805f84aedadca95c5ebee7dd398fa6041be0067bea73c4cfbd03d9dfa4971c24",
+      "outputPngSHA256": "a57ac325ca6e132e302eb99117b5623c25669c88bce8d00ccb1ec0ba508098fe",
+      "resampled": true,
+      "scale": 0.52,
+      "paddingOffset": [
+        73,
+        41
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "9c94f58c-b646-466f-93c4-9d4fa388a771",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "QA_PENDING: A06: upright front stride variation; shield and halo design differ, red hair ribbon absent; source edge glow close to canvas. Direct source conditioning unverified; no verified gait sequence.",
+      "bytes": 202076,
+      "webpSHA256": "2d870cbebbb4da387119566c2b0f9eca4e57aea4d1b94dd422a05cbb9eebe040",
+      "sourceBytes": 598158,
+      "sourceSHA256": "9424e23b2a1b7290cf3ee3f47a6a153bfc123568e07616cadd0c0e034dbe721f"
+    },
+    {
+      "id": "crimson-paladin-run-sw-battle-a07",
+      "file": "crimson-paladin-run-sw-battle-a07@3x.webp",
+      "sourceFile": "crimson-paladin-run-sw-battle-a07-source.webp",
+      "sourcePixels": [
+        1199,
+        1312
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          32,
+          12,
+          1187,
+          1283
+        ],
+        "coreExtent": [
+          1155,
+          1271
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          89,
+          50,
+          689,
+          710
+        ],
+        "coreExtent": [
+          600,
+          660
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "a470128179bcd3ec1c423824e96b1be5dff56eb1798d4251c5479777eb98dbee",
+      "outputPngSHA256": "9877ef2689da10c62135908394809122cb6615573168fb2e922f828f1232e48c",
+      "resampled": true,
+      "scale": 0.52,
+      "paddingOffset": [
+        72,
+        43
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "764912b8-acc6-4404-b8e5-56b80a7f129f",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "QA_PENDING: A07: extended stride variation; similar gait to earlier SW poses; face, armor and halo need review; red hair ribbon absent. Direct source conditioning unverified; no verified gait sequence.",
+      "bytes": 184712,
+      "webpSHA256": "806067f0ce5fff5200e668326c0589d8c40d991a4bf14bcda118b4e22998de3e",
+      "sourceBytes": 558500,
+      "sourceSHA256": "dab66f15b0383a72401e68a233d63dde8859a402ea0aa336192df95f45f83bbc"
+    }
+  ]
+}

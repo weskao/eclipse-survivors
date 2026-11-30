@@ -1,0 +1,171 @@
+{
+  "status": "QA_PENDING",
+  "hero": "crimson-paladin",
+  "heroId": "crimson-paladin",
+  "pose": "attack",
+  "direction": "SW",
+  "sourceDirection": "SW",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "completeEightDirections": false,
+  "mirrorAllowed": false,
+  "frameCount": 2,
+  "sourceProvenance": {
+    "referenceCommit": "5212faa62099e0c6f799c218d68829fb3f2034ad",
+    "originalBatch": 88,
+    "referenceConditioningVerified": false,
+    "note": "Canonical and existing battle art reviewed; candidate art only; see per-frame metadata."
+  },
+  "frames": [
+    {
+      "id": "crimson-paladin-attack-sw-battle-a06",
+      "poseHint": "upper-left extended sword / early swing",
+      "sourcePixels": [
+        1261,
+        1247
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          39,
+          29,
+          1194,
+          1227
+        ],
+        "coreExtent": [
+          1155,
+          1198
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          54,
+          52,
+          698,
+          720
+        ],
+        "coreExtent": [
+          644,
+          668
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "fd97536194a4437ff93bb7177b2d2a23406a61ea7b9ed0a0331e82fb557073c0",
+      "outputPngSHA256": "0ff03e1b988854f5225c6d19eabfa33312fc7c299e540696562af0b1070cd628",
+      "resampled": true,
+      "scale": 0.557403008709422,
+      "resizedPixels": [
+        703,
+        695
+      ],
+      "paddingOffset": [
+        32,
+        36
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "QA_PENDING: upper-left extended sword / early swing; identity, timing, ground anchor and continuous sequence unverified; not runtime approved.",
+      "generationId": "f5150b5c-e39f-4dc3-bd19-8c5de7d40051",
+      "referenceBlobs": {
+        "portrait": "40c57775d2e3e61e524d6f86ac2bbf479728e167",
+        "battleAtlas": "8cd5146fb3e80ab66422c0ecc3410387d9e7b8ad",
+        "attackA01": "a7bdee2265d282e23f1bae965dfb15b4e08f134f",
+        "attackA02": "09830bd55df9fe4e51d13f36f79534697c109572",
+        "attackA05": "444203730865ca14a18dfdddbb60ea6c3279d2fb"
+      },
+      "sourceSHA256": "a032c2dcb1f3057baf913e0638ed54d4ce9c919f790071873f3b6a80905f2a3a",
+      "sourceBytes": 640632,
+      "webpSHA256": "ffaf97ce1ce66a4930b405fc6f1f1f5bb70f21d5ce9d767e1f419097091c31ce",
+      "bytes": 240024,
+      "file": "crimson-paladin-attack-sw-battle-a06@3x.webp",
+      "sourceFile": "crimson-paladin-attack-sw-battle-a06-source.webp"
+    },
+    {
+      "id": "crimson-paladin-attack-sw-battle-a07",
+      "poseHint": "cross-body horizontal blade / recovery reference",
+      "sourcePixels": [
+        1263,
+        1246
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          86,
+          8,
+          1165,
+          1194
+        ],
+        "coreExtent": [
+          1079,
+          1186
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          80,
+          41,
+          681,
+          702
+        ],
+        "coreExtent": [
+          601,
+          661
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "6a7f7a0c88d18c9f94611965565b9c8fb300c88a43b213a620740dcc3d602219",
+      "outputPngSHA256": "fbe703edf4feb9d1ec68340e8e5a182e585eb1d3b7348127ee01cefad16a8de7",
+      "resampled": true,
+      "scale": 0.557403008709422,
+      "resizedPixels": [
+        704,
+        695
+      ],
+      "paddingOffset": [
+        32,
+        36
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "QA_PENDING: cross-body horizontal blade / recovery reference; identity, timing, ground anchor and continuous sequence unverified; not runtime approved.",
+      "generationId": "b60d383a-ad80-4593-9847-8a191072f6b1",
+      "referenceBlobs": {
+        "portrait": "40c57775d2e3e61e524d6f86ac2bbf479728e167",
+        "battleAtlas": "8cd5146fb3e80ab66422c0ecc3410387d9e7b8ad",
+        "attackA01": "a7bdee2265d282e23f1bae965dfb15b4e08f134f",
+        "attackA02": "09830bd55df9fe4e51d13f36f79534697c109572",
+        "attackA05": "444203730865ca14a18dfdddbb60ea6c3279d2fb"
+      },
+      "sourceSHA256": "1379051ca4f12e7ea690accf112b4b5369ebeb55f190dc4cfe4e6966db18408e",
+      "sourceBytes": 647068,
+      "webpSHA256": "707c9c133c38f582d90b9862e767445ce3b10cd6e755a26266c57a0acb0e2e8f",
+      "bytes": 240280,
+      "file": "crimson-paladin-attack-sw-battle-a07@3x.webp",
+      "sourceFile": "crimson-paladin-attack-sw-battle-a07-source.webp"
+    }
+  ]
+}

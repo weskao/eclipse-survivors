@@ -6,6 +6,7 @@ import { resolveSkillChoiceArt } from '../../../game/ui-art'
 import { upgradeStatPreview } from '../../../game/upgrade-preview'
 import { treasureArtUrl } from '../../../game/render/es2/production-world'
 import { RELIC_BY_ID, type RelicId } from '../../../game/content/relics/catalog'
+import type { ResultSkill } from '../../../game/store'
 import type { AbilityId, HeroId, JobId, UpgradeDef } from '../../../game/types'
 import { DEFAULT_ACCESSIBILITY_PREFERENCES, updateAccessibilityPreferences, type AccessibilityPreferences } from '../../../game/content/accessibility/preferences'
 import { emptyProfile } from '../../../meta/profile'
@@ -29,6 +30,7 @@ const props = withDefaults(defineProps<{
   profile?: Profile; metaState?: MetaState | null; metaStatus?: 'ready' | 'blocked' | null
   upgrades?: readonly UpgradeDef[]
   ending?: string; summary?: string; runResult?: RunStats | null; rewards?: RunRewards | null
+  resultSkills?: readonly ResultSkill[]
   settingsOpen?: boolean; upgradeEffect?: 'soft' | 'still'; cameraShake?: boolean; heroHpBar?: boolean; heroXpBar?: boolean
   audioUnlocked?: boolean; musicOn?: boolean; sfxOn?: boolean
   musicVolume?: number; sfxVolume?: number
@@ -123,7 +125,7 @@ function confirmReset(): void { resetOpen.value = false; emit('reset') }
     <Es2ChoiceDialog v-if="specialCards" :active="specialActive" :kind="specialCards.kind" :tier="specialCards.tier" :items="specialCards.items"
       :still="stillPresentation" :skip-reveal="accessibilityPreferences?.skipRewardReveal" @skip-reveal="skipRewardReveal" :chest-id="specialCards.chestId" :rerolls="specialCards.rerolls" @reroll="(id,count)=>emit('reroll',id,count)" @choose="emit('specialChoose', $event)" @cancel="emit('specialCancel')" />
     <Es2Result :active="screen === 'result' && !settingsOpen && !notification && !loading" :ending="ending"
-      :summary="summary" :result="runResult" :rewards="rewards" :still="stillPresentation" @again="emit('again')" @home="emit('home')">
+      :summary="summary" :result="runResult" :skills="resultSkills" :rewards="rewards" :still="stillPresentation" @again="emit('again')" @home="emit('home')">
       <template #cloud><slot name="result-cloud" /></template>
     </Es2Result>
     <Es2Message :active="resetOpen && !settingsOpen" kind="confirmation" :title="t('重置所有遠征紀錄？')"
