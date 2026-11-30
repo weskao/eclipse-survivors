@@ -6,7 +6,10 @@
 - [x] Add bilingual dossier contact damage field, shared by hover and touch detail.
 - [x] Add local body recoil and accessible hit marker for all heroes, without normal-hit camera shake.
 - [x] Initial focused contact, hero feedback, render, step and dossier suites passed on ES4 verification run #46434848779 (281 files / 2685 tests passed, 1 skipped; typecheck failed on a circular balance type, subsequently changed to derive faction keys from raw tuning).
-- [ ] Verify latest full CI including typecheck/build/release, added all-identity/mode/shield and bilingual UI tests; observe baseline RED and verify real mobile/desktop combat readability and tune initial values.
+- [x] All-identity/mode/shield and bilingual dossier regressions plus typecheck/build/release passed on b64e46a7, ES4 run #46453564285 (281 files, 2726 passed, 1 skipped; Hall WebKit landscape failed separately).
+- [x] Browser controls passed at 5 viewports each in Chromium/WebKit on #46453564285.
+- [ ] Latest full CI including Hall hit-target regression, RED/GREEN contact proof and real browser contact/130-mob stress evidence.
+- [ ] Physical iOS/Android browser, battery/thermal/FPS measurements and human six-hero combat balance/readability playtest.
 
 ## Pending artwork — mandatory SVG-to-WebP handoff template
 

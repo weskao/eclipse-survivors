@@ -134,7 +134,8 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
           }
           await first.click({trial:true})
           for (const group of await hall.locator('[data-es4-discipline]').all()) {
-            await group.click()
+            await assertHit(group,name+'/'+device+'/'+kind+' discipline tab')
+            await activate(group,touch)
             for (const icon of await hall.locator('.hall-map .hall-inspect img').all()) {
               const result = await icon.evaluate(async img => {
                 await img.decode()
