@@ -432,7 +432,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
   - [x] Create isolated Stage 01 from ES4 and merge pinned develop without changing upstream refs; see [Stage 01 evidence](docs/es5/evidence/stage-01-combat-balance.md).
 - [ ] S01-01: Combat baseline — Inventory 15 JSON/catalog domains; measure six heroes × five legal investment states × existing modes; record baseline config SHA/hash and telemetry.
   - [x] Record all 15 balance blob hashes and confirm static catalog counts (six heroes, nine modes, 77 nodes / 289 ranks); actual combat measurement remains open.
-- [ ] S01-02: Deterministic simulation — Reuse engine/harness; fixed seed/step/policy, smoke and 8,100 screening matrix (6×5×9×3×10), endless 15-min horizon; record actual coverage/censored runs; do not claim unrun matrix.
+- [x] S01-02: Deterministic simulation — Reuse engine/harness; fixed seed/step/policy, smoke and 8,100 screening matrix (6×5×9×3×10), endless 15-min horizon; record actual coverage/censored runs; do not claim unrun matrix.
   - [x] Implement legal six-hero × five-investment fixtures using actual research, Hall purchase/equip and validation APIs; isolated 30/30 passed; full engine runs remain open.
   - [x] Validate fixed 1/60s real-engine screening driver and 30-case short smoke + deterministic replay on CI: runner 31/31 and fixtures 32/32 passed at `976b2a6`, run 46352161857. Full 8,100-run matrix remains open.
   - [x] Execute pinned 10-seed × 810-scenario full-horizon screening workflow: 8,100/8,100 measured, 0 missing/errors; JSON/CSV/810-cell summary retained in successful run 46361873795 at `c3fe914`.
@@ -459,6 +459,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
   - [x] Offline matched-pair report validates scenario/seed and policy/fixture versions, step and flags, retains error/censored counts and only aggregates metrics measured on both sides (median and p90 delta). Four focused Node tests passed; real engine outputs, CSV export and full CI remain pending. Commit `d442d949`.
 - [ ] S01-11: Full regression — Run focused RED/GREEN/refactor per change, balance.test.ts, make verify and all applicable regressions. Record commands and actual results.
 - [ ] S01-12: Browser/device QA — Real player path, both locales, desktop/tablet/foldable/phone portrait+landscape, numeric UI parity, music continuity, performance and applicable art/device manual gates.
+  - [x] Defer combat-only hero/faction/VFX preloads until actual first expedition; isolated mount RED eager 1/1/1 → GREEN menu 0/0/0, twice warm 1/1/1; real browser and performance measurements pending.
 - [ ] S01-13: Documentation and changelog — Update root TODO IDs, Wave steps and Master references with evidence, bilingual player-visible changelog per release-process; version only coordinated with actual authorized release.
 - [ ] S01-14: Exact HEAD CI — Commit/push only target, check every applicable workflow at exact HEAD; canceled/stale not pass; record blockers and separate Release-ready/Published gates.
   - [ ] Verify repair of baseline CI #46301628873: native @3x run-review filename validation and scroll-stable Hall purchase; rerun full verification on current HEAD. Existing RED confirmed; no GREEN claim yet.
