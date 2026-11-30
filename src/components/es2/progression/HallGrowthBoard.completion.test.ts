@@ -214,6 +214,10 @@ it('keeps the selected purchase stable when scrolling generates pointer boundary
     expect(wrapper.get('[data-hall-confirm]').attributes('disabled')).toBeDefined()
     await second.trigger('pointerleave', { pointerType: 'mouse' })
     expect(wrapper.get('[data-hall-confirm]').attributes('data-hall-purchase')).toBe('first')
+    await second.trigger('pointermove', { pointerType: 'mouse', clientX: 46, clientY: 61 })
+    expect(wrapper.get('[data-hall-confirm]').attributes('data-hall-purchase')).toBe('second')
+    await second.trigger('pointercancel', { pointerType: 'mouse' })
+    expect(wrapper.get('[data-hall-confirm]').attributes('data-hall-purchase')).toBe('first')
     await wrapper.get('[data-hall-confirm]').trigger('click')
     expect(wrapper.emitted('purchase')?.[0]?.[0]).toMatchObject({ id: 'first' })
   } finally {

@@ -115,7 +115,9 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
         assert.equal(await node.getAttribute('aria-pressed'),'true',name+'/'+device+'/edge selection')
         const confirm=hall.locator('[data-hall-confirm]:visible')
         await confirm.waitFor({state:'visible'})
+        if(!touch) await page.locator('.es4-heading').hover()
         await assertHit(confirm,name+'/'+device+'/confirm')
+        assert.equal(await confirm.getAttribute('data-hall-purchase'),'offense-edge',name+'/'+device+'/stationary-pointer scroll preserves selection')
         // Scrolling can move a different talent underneath a stationary desktop pointer.
         // Move to the actual confirmation control just as a player would; hover previews
         // are intentionally non-purchasable, so do not bypass disabled or use force.
