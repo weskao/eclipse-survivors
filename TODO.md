@@ -1,5 +1,12 @@
 # TODO — Eclipse Survivors
 
+## ES4 — Body contact damage and unified hero hurt feedback
+
+- [x] Add explicit contact damage tuning for all catalog identities, shared collision damage and immunity gate.
+- [x] Add bilingual dossier contact damage field, shared by hover and touch detail.
+- [x] Add local body recoil and accessible hit marker for all heroes, without normal-hit camera shake.
+- [ ] Observe RED/GREEN and full CI; verify phase/elite/modifier/reflect regressions, both locales and real mobile/desktop combat readability, then tune initial values.
+
 ## Pending artwork — mandatory SVG-to-WebP handoff template
 
 Governing rules: [asset-workflow.md](.claude/rules/asset-workflow.md) and [webp-assets.md](.claude/rules/webp-assets.md). Add a real entry using the following template whenever a new temporary illustration is introduced; this template itself is not an outstanding asset. Reuse the same entry through promotion. Each stage is checked only with evidence. Existing approved WebPs must not be replaced by placeholders.

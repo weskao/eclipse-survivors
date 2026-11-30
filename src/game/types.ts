@@ -234,6 +234,6 @@ export interface GameHooks {
   /** Authoritative seeded roll for direct enemy attacks only. */
   rollIncomingCritical?(rank: import('./health-impact').IncomingRank): boolean
   mitigateIncomingDamage?(amount: number): number
-  afterDamage?(amount: number, source?: Mob): void
+  afterDamage?(amount: number, source?: Mob, factionSource?: import('./content/enemies/runtime').FactionEnemy): void
   canTargetHero?(): boolean
 }

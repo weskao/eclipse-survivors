@@ -399,15 +399,18 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       if (!relicsEnabled || !s.hero || s.mode !== 'play' || modified <= 0) return modified
       return calculateRelicIncoming(s, modified, random).damage
     },
-    afterDamage: (amount, source) => {
+    afterDamage: (amount, source, factionSource) => {
       heroSpecialization?.afterDamage(amount)
-      if (!relicsEnabled || !source || source.hp <= 0 || !s.hero || s.hero.hp <= 0 ||
+      const attacker = source ?? factionSource
+      if (!relicsEnabled || !attacker || attacker.hp <= 0 || !s.hero || s.hero.hp <= 0 ||
         s.mode !== 'play' || amount <= 0) return
       const reflect = relicBonuses(s).reflect ?? 0
       if (reflect > 0) {
-        // Only the original colliding Mob receives reflected damage.
+        // Only the original colliding actor receives reflected damage.
         // Do not roll relic critical hits a second time for the reflected strike.
-        hit(s, source, amount * reflect, { ...hooks, contactKind: 'hero', modifyOutgoingDamage: undefined, consumeCriticalHit: undefined })
+        const reflectHooks = { ...hooks, contactKind: 'hero' as const, modifyOutgoingDamage: undefined, consumeCriticalHit: undefined }
+        if (source) hit(s, source, amount * reflect, reflectHooks)
+        else if (factionSource) factions?.hitFaction(s, factionSource, amount * reflect, s.hero.x, s.hero.y, reflectHooks)
       }
     },
     canTargetHero: () => heroSpecialization?.canBeTargeted() ?? true,
