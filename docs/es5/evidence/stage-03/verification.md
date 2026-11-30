@@ -1,3 +1,6 @@
 # Stage 03 evidence
 
 Base a08928f9a953985005bdafa65f8a900ca0911117 Stage 02 candidate, not accepted release. Ruling: implement EN01–04 existing-identity composition first, before new variant art, no additional spawn scheduler or public activation. Config owner enemies.advancedEncounterRosters holds four new roster pairs (EN01 support/phantom, EN02 flanks/archers, EN03 shield/backline, EN04 corruption/frost), no numeric attack change. D2 assault only; D1 and opening/recovery unchanged; existing terrain search and faction cap remain authoritative. Test-first isolated actual factionPulse with boundary dependencies RED 2 / 16 failed; GREEN 16/16; full Vitest, exact CI, threat-budget and new enemy art/runtime still pending. Not complete EN01–04 or accepted Stage 03. No public activation.
+
+## Encounter threat budget candidate
+Added the spec's 40-point assault cap, weight classes fodder1/fast2/ranged3/support4/heavy5/elite8 (existing actor IDs explicitly mapped in enemies.json). One D2 per-cycle ledger shared by ordinary and faction scheduler, consumed only on actual insertion. Opening, recovery, bosses, D1 and existing shared actor cap unchanged. Actual isolated spawnMob RED 4/6 → GREEN 6/6; integrated pulse/reset/terrain tests and full CI pending. Candidate values not accepted without paired balance and player QA. New variants/affixes remain open.

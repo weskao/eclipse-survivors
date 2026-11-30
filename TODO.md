@@ -515,6 +515,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 - [ ] S02-PRODUCTION: Public gameplay verified.
 
 ### Stage 03 — Monster Evolution I
+- [ ] S03-THREAT: D2 assault shared 40-point candidate budget; normal and faction accepted spawns consume weight, denied placements/actor cap do not, reset per cycle/run, D1 unchanged. Actual-source isolated RED 4/6 → GREEN 6/6; actual scheduler Vitest and balance screening pending.
 - [ ] S03-SCOPE: E01–05, EL01–04, EN01–04; only complete assets and dossier; domain ownership, TDD and evidence per roadmap.
   - [ ] Inherit fractional relic recovery regression fix from 6f295ea: zero regen and curse drain cannot create HP, positive recovery uses shared accounting. Isolated RED 4/7 failures → GREEN 7/7; branch full CI pending.
   - [ ] EN01–04 candidate faction composition in real D2 assault pulse using authored existing faction identities; preserves D1, recovery, shared cap and one pulse. Isolated actual-source RED 2 failures → GREEN 16/16; actual Vitest/full CI pending.

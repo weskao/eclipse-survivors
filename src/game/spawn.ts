@@ -33,7 +33,7 @@ function clearSpawnPoint(s: GameState, angle: number, radiusX: number, radiusY =
   return null
 }
 
-export function spawnMob(s: GameState, type?: 'boss', otherLiving = 0, planned?: OrdinarySpawn, safePlacement: boolean | 'opening' = false): Mob | undefined {
+export function spawnMob(s: GameState, type?: 'boss', otherLiving = 0, planned?: OrdinarySpawn, safePlacement: boolean | 'opening' = false, threat?: GameState['encounterThreat']): Mob | undefined {
   const hero = s.hero
   // Boss spawns even when the normal crowd budget is exhausted.
   if (!hero || s.mobs.length + otherLiving >= MAX_MOBS + (type === 'boss' ? 1 : 0)) return
@@ -43,6 +43,8 @@ export function spawnMob(s: GameState, type?: 'boss', otherLiving = 0, planned?:
   const t: MobType = boss ? 'boss' : planned?.type ?? (s.time >= BALANCE.enemies.warlockStartTime && random() < BALANCE.enemies.warlockChance ? 'warlock' : random() < 0.43 ? 'slime' : random() < 0.54 ? 'bat' : random() < 0.84 ? 'goblin' : 'golem')
   const lvl = Math.floor(s.time / BALANCE.enemies.levelPeriodSeconds)
   const elite = !boss && (planned?.elite ?? (s.time >= BALANCE.enemies.eliteStartTime && random() < BALANCE.enemies.eliteChance))
+  const cost = threat && !boss ? elite ? BALANCE.enemies.encounterEliteThreat : BALANCE.enemies.encounterThreatWeights[t] : 0
+  if (threat && cost > threat.remaining) return
   const modifiers = runModifiers(s)
   const hp = Math.round((BASE_HP[t] + lvl * (t === 'boss' ? BALANCE.enemies.bossHpPerLevel : BALANCE.enemies.hpPerLevel)) * (elite ? BALANCE.enemies.eliteHpMultiplier : 1) * modifiers.enemyHp)
   let x = hero.x + Math.cos(a) * r, y = hero.y + Math.sin(a) * r
@@ -77,6 +79,7 @@ export function spawnMob(s: GameState, type?: 'boss', otherLiving = 0, planned?:
     ky: 0,
   }
   s.mobs.push(mob)
+  if (threat) threat.remaining -= cost
   if (boss) startBossTiming(s, 'legacy')
   return mob
 }
@@ -116,7 +119,7 @@ export function spawnOpeningWave(s: GameState, factions?: FactionBridge): void {
   }
 }
 
-function factionPulse(s: GameState, factions: FactionBridge, encounter: OrdinaryEncounter, allow: boolean): void {
+function factionPulse(s: GameState, factions: FactionBridge, encounter: OrdinaryEncounter, allow: boolean, threat?: GameState['encounterThreat']): void {
   const window = Math.floor(s.time * (s.difficulty?.unscaledModifiers.spawnFrequency ?? 1) / BALANCE.enemies.factionSpawnInterval)
   if (window <= s.factionSpawnWindow) return
   s.factionSpawnWindow = window
@@ -133,7 +136,11 @@ function factionPulse(s: GameState, factions: FactionBridge, encounter: Ordinary
   const point = clearSpawnPoint(s, sequence * 2.399963229728653, radius)
   if (!point) return
   const affix = encounter === 'elite-invasion' || encounter === 'titan-march' ? factions.chooseAffix() : null
-  factions.spawn(s, roster[sequence % roster.length]!, point.x, point.y, { ...(affix ? {affix} : {}), ...(encounter === 'treasure-rush' ? {rewardXpMultiplier:BALANCE.combat.treasureRushXpMultiplier} : {}) })
+  const kind = roster[sequence % roster.length]!
+  const cost = threat ? affix ? BALANCE.enemies.encounterEliteThreat : BALANCE.enemies.encounterThreatWeights[kind] : 0
+  if (threat && cost > threat.remaining) return
+  const spawned = factions.spawn(s, kind, point.x, point.y, { ...(affix ? {affix} : {}), ...(encounter === 'treasure-rush' ? {rewardXpMultiplier:BALANCE.combat.treasureRushXpMultiplier} : {}) })
+  if (spawned && threat) threat.remaining -= cost
 }
 
 /** Counts down `spawnT`, spawns the wave (plus a 32%+ extra after 38s) and the boss after 92s. */
@@ -144,6 +151,11 @@ export function tickSpawning(s: GameState, dt: number, hooks: GameHooks, spawnBo
   if (s.spawnT <= 0) {
     const wave = describeWave(s.runMode, s.directorSeed, s.time)
     const stage = wave.stage
+    let threat: GameState['encounterThreat']
+    if (s.difficulty?.difficulty === 'd2' && stage === 'assault') {
+      if (s.encounterThreat?.cycle !== wave.cycle) s.encounterThreat = { cycle: wave.cycle, remaining: BALANCE.enemies.encounterThreatBudget }
+      threat = s.encounterThreat
+    }
     const frequency = runModifiers(s).spawnFrequency
     const multiplier = stage === 'assault' ? BALANCE.enemies.assaultIntervalMultiplier * BALANCE.enemies.encounterIntervalMultipliers[wave.encounter]
       : stage === 'reward' ? BALANCE.enemies.rewardIntervalMultiplier : 1
@@ -154,16 +166,16 @@ export function tickSpawning(s: GameState, dt: number, hooks: GameHooks, spawnBo
         const index = Math.floor(s.time / Math.max(s.spawnT, 0.18))
         const plan = encounterSpawn(wave.encounter, index, angle)
         // Keep one clear sector in a pincer; never create a full blocking ring.
-        spawnMob(s, undefined, otherLiving, wave.encounter === 'elite-invasion' ? encounterSpawn(wave.encounter, 0, angle) : plan)
+        spawnMob(s, undefined, otherLiving, wave.encounter === 'elite-invasion' ? encounterSpawn(wave.encounter, 0, angle) : plan, false, threat)
         if (wave.encounter === 'encirclement' || wave.encounter === 'swarm-rush' || (s.time > BALANCE.enemies.extraSpawnAfterSeconds && random() < BALANCE.enemies.extraSpawnChance + sceneBonus(s.currentScene))) {
-          spawnMob(s, undefined, otherLiving, encounterSpawn(wave.encounter, index + 1, angle + Math.PI * 0.5))
+          spawnMob(s, undefined, otherLiving, encounterSpawn(wave.encounter, index + 1, angle + Math.PI * 0.5), false, threat)
         }
       } else {
         spawnMob(s, undefined, otherLiving, undefined, true)
         if (s.time > BALANCE.enemies.extraSpawnAfterSeconds && random() < BALANCE.enemies.extraSpawnChance + sceneBonus(s.currentScene)) spawnMob(s, undefined, otherLiving, undefined, true)
       }
     }
-    if (factions) factionPulse(s, factions, wave.encounter, stage !== 'recovery')
+    if (factions) factionPulse(s, factions, wave.encounter, stage !== 'recovery', threat)
   }
   if (!s.bossSpawned && s.time > getMode(s.runMode).bossAt) {
     if (spawnBoss) spawnBoss(s, hooks)
