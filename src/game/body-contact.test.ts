@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { resolveBodyContact } from './body-contact'
+import { damageHero } from './combat'
 import { BALANCE } from './config'
 import { MONSTER_IDS, isFactionMonster, isNamedBoss } from './monster-catalog'
 import { createHero, createState } from './state'
@@ -128,4 +129,25 @@ it('applies the existing shield reduction to contact HP loss', () => {
   const passive=BALANCE.skills.passive
   const expected=BALANCE.enemies.contactDamage.golem*(1-Math.min(passive.shieldReductionCap,2*passive.shieldReductionPerRank))
   expect(hero.max-hero.hp).toBeCloseTo(expected)
+})
+
+it('attributes effective body HP loss, not active hits, blocked hits or overkill', () => {
+  const {s,hero}=setup()
+  s.mobs.push(mob())
+  const before=hero.hp
+  resolveBodyContact(s,hooks)
+  expect(s.combatTelemetry.bodyContactDamage).toBeCloseTo(before-hero.hp)
+  expect(s.combatTelemetry.bodyContactHits).toBe(1)
+  resolveBodyContact(s,hooks)
+  expect(s.combatTelemetry.bodyContactHits).toBe(1)
+  hero.inv=0
+  damageHero(s,3,hooks)
+  expect(s.combatTelemetry.bodyContactDamage).toBeCloseTo(before-hero.hp-3)
+  hero.inv=0
+  hero.hp=1
+  s.mobs[0]!.x=hero.x;s.mobs[0]!.y=hero.y
+  const previous=s.combatTelemetry.bodyContactDamage
+  resolveBodyContact(s,hooks)
+  expect(s.combatTelemetry.bodyContactDamage).toBeCloseTo(previous+1)
+  expect(s.combatTelemetry.bodyContactHits).toBe(2)
 })

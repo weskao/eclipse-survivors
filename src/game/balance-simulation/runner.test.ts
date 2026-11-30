@@ -86,6 +86,8 @@ describe('real engine offline screening smoke', () => {
       expect(result.seconds).toBeGreaterThan(0)
       expect(Number.isFinite(result.damageDealt)).toBe(true)
       expect(Number.isFinite(result.damageTaken)).toBe(true)
+      expect(result.telemetry.bodyContactDamage).toBeGreaterThanOrEqual(0)
+      expect(result.telemetry.bodyContactDamage).toBeLessThanOrEqual(result.damageTaken + 1e-8)
       expect(result.telemetry.samples.length).toBeLessThanOrEqual(1)
       if (result.outcome === 'censored') {
         expect(result.embers).toBeNull()
@@ -140,6 +142,9 @@ it.skipIf(!process.env.ES5_SCREENING_INPUT)('full-horizon screening shard', () =
         ...bossMetrics,
         seconds, kills: result.kills, dps: result.damageDealt / seconds, killsPerMinute: result.kills * 60 / seconds,
         damageDealt: result.damageDealt, damageTaken: result.damageTaken, overkill: t.overkill, xp: t.xpEarned,
+        bodyContactDamage: t.bodyContactDamage, bodyContactHits: t.bodyContactHits,
+        bodyContactDamagePerMinute: t.bodyContactDamage * 60 / seconds,
+        bodyContactDamageShare: result.damageTaken > 0 ? t.bodyContactDamage / result.damageTaken : 0,
         healing: t.healing, shieldAbsorbed: t.shieldAbsorbed, specialCasts: t.specialCasts,
         firstUpgradeAt: t.firstUpgradeAt, hp: result.hp, maxHp: result.maxHp, level: result.level,
         embers: result.embers, embersPerMinute: result.embers === null ? null : result.embers * 60 / seconds,

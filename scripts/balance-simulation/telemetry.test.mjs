@@ -44,3 +44,17 @@ test('samples retain actual health, damage taken and overkill while remaining bo
   assert.deepEqual(s.combatTelemetry.samples.at(-1), { seconds: 1300, xp: 0, kills: 1, dps: 30 / 1300, enemies: 2, killsPerMinute: 60 / 1300, hp: 80, maxHp: 100, damageTaken: 20, overkill: 70 })
   assert.equal(telemetry.emptyCombatTelemetry().overkill, 0)
 })
+
+test('body contact counts only effective HP lost and never double counts total damage', () => {
+  const s = state()
+  telemetry.recordIncomingDamage(s, 7, true)
+  telemetry.recordIncomingDamage(s, 13, false)
+  telemetry.recordIncomingDamage(s, 2.5, true)
+  for (const value of [0, -1, NaN, Infinity]) telemetry.recordIncomingDamage(s, value, true)
+  assert.equal(s.damageTaken, 22.5)
+  assert.equal(s.combatTelemetry.bodyContactDamage, 9.5)
+  assert.equal(s.combatTelemetry.bodyContactHits, 2)
+  const fresh = telemetry.emptyCombatTelemetry()
+  assert.equal(fresh.bodyContactDamage, 0)
+  assert.equal(fresh.bodyContactHits, 0)
+})

@@ -37,5 +37,17 @@
     "recoveredErrors": 76,
     "candidateErrors": 0,
     "candidateMissing": 0
+  },
+  "contactRebaseline": {
+    "status": "pending",
+    "inboundCodeSha": "7c642fbdd58d663ccaaf5e9e52974f39750e64e6",
+    "priorEvidence": "historical-pre-contact",
+    "candidateNumericChanges": [],
+    "metrics": [
+      "bodyContactDamage",
+      "bodyContactHits",
+      "bodyContactDamagePerMinute",
+      "bodyContactDamageShare"
+    ]
   }
 }

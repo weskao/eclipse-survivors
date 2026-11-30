@@ -31,9 +31,9 @@ export function resolveBodyContact(s: GameState, hooks: GameHooks, factions?: re
     if(amount>strongest){strongest=amount;source=e}
   }
   if(!source) return
-  if('type' in source) damageHero(s,strongest,hooks,source)
+  if('type' in source) damageHero(s,strongest,hooks,source,{bodyContact:true})
   else damageHero(s,strongest,hooks,undefined,{
-    rank:source.affix?'elite':'ordinary',contact:true,
+    rank:source.affix?'elite':'ordinary',contact:true,bodyContact:true,
     angle:Math.atan2(hero.y-source.y,hero.x-source.x),factionSource:source,
   })
 }
