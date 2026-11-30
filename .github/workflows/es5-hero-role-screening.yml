@@ -17,6 +17,7 @@ on:
       - 'src/game/content/meta/**'
       - 'src/game/combat-telemetry.ts'
       - 'src/game/combat.ts'
+      - 'src/game/body-contact.ts'
       - 'src/game/content/heroes/**'
       - 'src/game/content/objectives/hero-trials.ts'
       - 'src/game/content/enemies/**'

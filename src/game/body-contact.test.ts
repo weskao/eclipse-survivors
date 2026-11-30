@@ -129,3 +129,33 @@ it('applies the existing shield reduction to contact HP loss', () => {
   const expected=BALANCE.enemies.contactDamage.golem*(1-Math.min(passive.shieldReductionCap,2*passive.shieldReductionPerRank))
   expect(hero.max-hero.hp).toBeCloseTo(expected)
 })
+
+it.each([false,true])('softens only legacy time-grown contact for elite=%s', elite => {
+  const tuning=BALANCE.enemies
+  expect(tuning.contactGrowthFactor).toBeGreaterThanOrEqual(0)
+  expect(tuning.contactGrowthFactor).toBeLessThan(1)
+  for (const mode of Object.values(MODES)) {
+    for (const level of [0,4,21,40]) {
+      const {s,hero}=setup()
+      s.runMode=mode.id
+      const multiplier=mode.modifiers.enemyDamage*(elite?tuning.eliteDamageMultiplier:1)
+      const initial=Math.round(tuning.baseDamage*multiplier)
+      const attack=Math.round((tuning.baseDamage+level*tuning.damagePerLevel)*multiplier)
+      const actor=mob({type:'golem',elite,dmg:attack})
+      s.mobs.push(actor)
+      resolveBodyContact(s,hooks)
+      const expected=Math.round(tuning.contactDamage.golem*(initial+(attack-initial)*tuning.contactGrowthFactor)/tuning.baseDamage*(elite?tuning.contactEliteMultiplier:1))
+      expect(hero.max-hero.hp).toBe(expected)
+      expect(actor.dmg).toBe(attack)
+    }
+  }
+})
+it('preserves lower live contact attack and legacy boss attack scaling', () => {
+  const {s,hero}=setup()
+  s.mobs.push(mob({type:'golem',dmg:5}))
+  resolveBodyContact(s,hooks)
+  expect(hero.max-hero.hp).toBe(Math.round(BALANCE.enemies.contactDamage.golem*5/BALANCE.enemies.baseDamage))
+  hero.hp=hero.max;hero.inv=0;s.mobs=[mob({type:'boss',dmg:48})]
+  resolveBodyContact(s,hooks)
+  expect(hero.max-hero.hp).toBe(Math.round(BALANCE.enemies.contactDamage.boss*48/BALANCE.enemies.bossDamage))
+})
