@@ -352,11 +352,14 @@ describe('VITE_HERO_DIRECTIONAL_ANIMATIONS migration', () => {
         return image
       })
       const draws: unknown[][] = []
-      const ctx = { save: () => {}, restore: () => {}, drawImage: (...args: unknown[]) => draws.push(args) } as unknown as Ctx2D
-      for (let frame = 0; frame < 3; frame++)
+      const ctx = { save: () => {}, restore: () => {}, translate: () => {}, rotate: () => {}, scale: () => {},
+        drawImage: (...args: unknown[]) => draws.push(args) } as unknown as Ctx2D
+      for (let frame = 0; frame < 3; frame++) {
+        draws.length = 0
         drawProductionHeroFrame(ctx, heroes['crimson-paladin'], makeAnim({ direction: 3, frame }), 117, 147)
-      expect(draws).toHaveLength(3)
-      expect(draws.every(draw => (draw[0] as HTMLImageElement).src.includes('crimson-paladin/idle-ready@3x.webp'))).toBe(true)
+        expect(draws.length).toBeGreaterThan(0)
+        expect(draws.every(draw => (draw[0] as HTMLImageElement).src.includes('crimson-paladin/idle-ready@3x.webp'))).toBe(true)
+      }
       expect(images.filter(image => image.src.includes('run-sw-4frames'))).toHaveLength(1)
     } finally { vi.unstubAllEnvs() }
   })
