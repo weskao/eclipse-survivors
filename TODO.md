@@ -523,6 +523,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 - [ ] S03-PRODUCTION: Public gameplay verified.
 
 ### Stage 04 — Mythic Awakening I
+- [ ] S04-OVERFLOW: Isolated B01/B02 lethal remainder conserved through P2/P3, shared finalized kill/XP/telemetry exactly once, reset cancels pending. Actual hit-path RED 4/11 → GREEN 11/11; controller Vitest and exact CI pending.
 - [ ] S04-SCOPE: B01/B02, D3; mythic forms only in compatible encounters; domain ownership, TDD and evidence per roadmap.
   - [ ] B01/B02 candidate nonlethal burst phase order: P2 then P3, preserve effective HP loss and pause, no stale attacks; isolated RED 3/6 → GREEN 6/6; real controller Vitest/CI pending. Explicit isolated controller option only, no normal change.
   - [ ] Complete lethal overflow conservation and receipt, D3 compatibility/unlock, unique mythic mechanics and authored assets/QA before any public availability.
