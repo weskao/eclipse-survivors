@@ -1,0 +1,55 @@
+name: ES5 post-contact paired report
+on:
+  push:
+    branches: [feature/es5-stage-01-combat-balance]
+    paths: ['.github/workflows/es5-contact-paired-report.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: es5-contact-paired-report-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: es5-screening-report
+          run-id: 46453277084
+          github-token: ${{ github.token }}
+          path: artifacts/contact-paired/baseline
+      - uses: actions/download-artifact@v4
+        with:
+          name: es5-screening-report
+          run-id: 46455330263
+          github-token: ${{ github.token }}
+          path: artifacts/contact-paired/candidate-a
+      - name: Compare exact matched real-engine rows
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node --test scripts/balance-simulation/report.test.mjs
+          node scripts/balance-simulation/screening-cli.mjs compare artifacts/contact-paired/a artifacts/contact-paired/baseline/runs.json artifacts/contact-paired/candidate-a/runs.json
+          node --input-type=module -e 'import fs from "node:fs"; const p=JSON.parse(fs.readFileSync("artifacts/contact-paired/a/comparison.json")); if(p.pairs!==8100||p.measuredPairs!==8100||p.errorPairs!==0||p.baselineCodeSha!=="1b6a6e96a59f838dea9d1ea36268e7acab8f1218"||p.candidateCodeSha!=="447e06d966272131a84682c2db8c5043c9f9df10")throw Error("Wrong paired evidence"); console.log(JSON.stringify({pairs:p.pairs,before:p.beforeOutcomes,after:p.afterOutcomes,metrics:p.metrics}))'
+          if [ "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/46456348564 --jq .conclusion)" = success ]; then
+            gh run download 46456348564 --name es5-screening-report --dir artifacts/contact-paired/candidate-bc
+            node scripts/balance-simulation/screening-cli.mjs compare artifacts/contact-paired/bc artifacts/contact-paired/baseline/runs.json artifacts/contact-paired/candidate-bc/runs.json
+            node --input-type=module -e 'import fs from "node:fs";const p=JSON.parse(fs.readFileSync("artifacts/contact-paired/bc/comparison.json"));if(p.pairs!==8100||p.measuredPairs!==8100||p.errorPairs!==0||p.baselineCodeSha!=="1b6a6e96a59f838dea9d1ea36268e7acab8f1218"||p.candidateCodeSha!=="2172e4eac5d8cd094c7d2147b7b73baedde157ba")throw Error("Wrong combined evidence");console.log(JSON.stringify({pairs:p.pairs,before:p.beforeOutcomes,after:p.afterOutcomes,metrics:p.metrics}))'
+          else
+            echo "Combined candidate is not yet successful; no combined result asserted."
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: es5-contact-paired-comparison
+          path: artifacts/contact-paired/**/comparison.json
+          if-no-files-found: error

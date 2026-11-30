@@ -19,3 +19,6 @@ Owner explicitly authorized reviewing hero, permanent Hall/research, level upgra
 
 ## Verified evidence and regression follow-up
 Run 46453277084 (1b6a6e9) baseline 8100/8100, 528 win/7199 loss/373 censored/0 error; candidate A 46455330263 (447e06d) 8100/8100, 576 win/7029 loss/495 censored/0 error. Both collectors green; matched per-cell metric comparison and acceptance pending. Full verify fcacebb failed three stale hard-coded hero expectations (combat projectile, chain damage, roster HP); update tests to use typed BALANCE while preserving exact candidate assertions in balance.test.ts, role bounds and attack geometry. Actual CI RED observed; GREEN pending. Pinned workflow cancellation RED 2/3 failed, GREEN 3/3 isolated actual source; preserve all three evidence workflows. Hall browser timeout remains pending.
+
+## Pinned artifact comparison
+Use GitHub Actions read-only cross-run artifact downloads, existing comparison CLI and explicit 8100-pair/zero-error/SHA checks. A baseline and candidate reports are complete. Combined candidate included only if original pinned run succeeded; otherwise no combined result asserted. Store actual comparison.json and emit metrics for review. Current paired workflow not yet executed; no paired numeric acceptance claimed.
