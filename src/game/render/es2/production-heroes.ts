@@ -64,6 +64,12 @@ export const PRODUCTION_HERO_SOUTH_RUN_SOURCES: Readonly<Record<SpecializationId
   'crimson-paladin': paladinSouthRun,
 })
 
+// Exact optional migration asset: no file means legacy fallback, not a build error.
+const paladinSWAttack = Object.values(import.meta.glob<string>(
+  '../../../assets/es2/production/heroes/crimson-paladin/candidates/attack-sw-2026-11-30-batch-91/attack-sw-4frames@3x.webp',
+  { eager: true, query: '?url', import: 'default' },
+))[0]
+
 type AtlasWithAction = HTMLImageElement & { actionStrip?: HTMLImageElement }
 /** Facings with an authored 4-frame candidate run clip (S uses qaSouthRunUrl). */
 type RunFacing = 1 | 3 | 4 | 5 | 6 | 7
@@ -74,6 +80,8 @@ type HeroWithMotion = AtlasWithAction & {
   motionAtlasFactory?: () => HTMLImageElement
   poseAtlasSources?: Readonly<Record<PoseSheet, string>>
   poseAtlases?: Partial<Record<PoseSheet, HTMLImageElement>>
+  qaSWAttackUrl?: string
+  qaSWAttackAtlas?: HTMLImageElement
   qaSouthRunUrl?: string
   qaSouthRunAtlas?: HTMLImageElement
   qaDiagonalSources?: Partial<Record<RunFacing, { url: string; footBottoms: readonly number[] }>>
@@ -126,6 +134,8 @@ export function loadProductionHeroes(
         if (clip.hero === id) image.qaDiagonalSources[facingIndex[clip.direction]] = clip
       image.qaDiagonalAtlases = {}
     }
+    if (migration && enableSouthRunQA && id === 'crimson-paladin' && paladinSWAttack)
+      image.qaSWAttackUrl = paladinSWAttack
     // Explicit East run/attack/special migration clips; unsupported facings fall through.
     if (migration && enableSouthRunQA) {
       const east: Partial<Record<'run' | 'attack' | 'special', string>> = {}
@@ -344,7 +354,7 @@ type PoseRect = ReturnType<typeof productionHeroPoseRect>
 /** Approximate feet-to-crown share of a painted 448px cell (held guard art). */
 const HELD_FIGURE = 0.88
 type SmoothFrame = { type: 'atlas'; atlas: HTMLImageElement; rect: PoseRect; anchor: number; anim?: HeroAnimation }
-  | { type: 'candidate'; atlas: HTMLImageElement; rect: { x: number; y: number; size: 704 | 768 }; anchor?: number; mirror?: boolean }
+  | { type: 'candidate'; atlas: HTMLImageElement; rect: { x: number; y: number; size: 704 | 768 }; anchor?: number; anchorX?: number; mirror?: boolean }
   | { type: 'portrait'; atlas: HTMLImageElement; anim: HeroAnimation }
 
 interface PoseTransition {
@@ -410,7 +420,7 @@ function drawSmoothFrame(ctx: Ctx2D, frame: SmoothFrame, width: number, height: 
     ctx.save()
     if (frame.mirror) ctx.scale(-1, 1)
     ctx.drawImage(frame.atlas, frame.rect.x, frame.rect.y, cell, cell,
-      -paintedWidth / 2, 4 - paintedHeight * footBottom / cell, paintedWidth, paintedHeight)
+      -paintedWidth * (frame.anchorX ?? cell / 2) / cell, 4 - paintedHeight * footBottom / cell, paintedWidth, paintedHeight)
     ctx.restore()
   } else {
     // The canonical portrait is a temporary same-character fallback, not
@@ -502,6 +512,23 @@ export function drawProductionHeroFrame(
     // allowlist to staff/sword-shield, attack or special poses without art QA.
     const mirrorEast = hero.heroId === 'shadowblade' && facing === 4 &&
       (anim.pose === 'run' || anim.pose === 'dash')
+    if (hero.heroId === 'crimson-paladin' && hero.qaSWAttackUrl && facing === 3 &&
+      !anim.reducedMotion && !anim.special && (anim.pose === 'attack' || anim.pose === 'cast') &&
+      Number.isFinite(anim.phase)) {
+      let atlas = hero.qaSWAttackAtlas
+      if (!atlas) {
+        atlas = hero.motionAtlasFactory ? hero.motionAtlasFactory() : new Image()
+        hero.qaSWAttackAtlas = atlas
+        atlas.src = hero.qaSWAttackUrl
+      }
+      if (atlas.complete && atlas.naturalWidth === 1536 && atlas.naturalHeight === 1536) {
+        const i = Math.min(3, Math.floor(Math.max(0, Math.min(0.999999, anim.phase)) * 4))
+        drawSmoothedHero(ctx, image, { type: 'candidate', atlas,
+          rect: { x: i % 2 * 768, y: Math.floor(i / 2) * 768, size: 768 },
+          anchor: 710, anchorX: 450 }, anim, width, height, frameTimeSeconds)
+        return true
+      }
+    }
     const eastQA = hero.qaEastSources ? productionHeroQAEastRect(anim, mirrorEast ? 4 : 0) : null
     if (eastQA && hero.qaEastSources?.[eastQA.pose]) {
       const atlases = hero.qaEastAtlases ?? (hero.qaEastAtlases = {})
