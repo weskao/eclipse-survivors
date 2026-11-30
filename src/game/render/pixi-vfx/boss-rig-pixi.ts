@@ -1,13 +1,14 @@
 import { Container, Sprite, type Texture } from 'pixi.js'
-import { ABYSS_RIG_PARTS, FROST_RIG_PARTS, TITAN_RIG_PARTS, sampleBossRig, type BossRigPart, type BossRigId } from './boss-rig'
+import { ABYSS_RIG_PARTS, FROST_RIG_PARTS, TITAN_RIG_PARTS, SERAPH_RIG_PARTS, sampleBossRig, type BossRigPart, type BossRigId } from './boss-rig'
 import type { BossBodyMotion } from '../../content/bosses/controller'
 
 // Optional imported review assets. Missing pieces never enter the render path.
-const loaders = import.meta.glob<string>('../../../assets/es2/production/bosses/candidates/rigs/batch-{39,40,41}/*/phase-2/*.webp', { query: '?url', import: 'default' })
+const loaders = import.meta.glob<string>('../../../assets/es2/production/bosses/candidates/rigs/batch-{39,40,41,42}/*/phase-2/*.webp', { query: '?url', import: 'default' })
 const registry = {
   'abyss-monarch/phase-2': { batch: 39, parts: ABYSS_RIG_PARTS },
   'frost-sovereign/phase-2': { batch: 40, parts: FROST_RIG_PARTS },
   'infernal-titan/phase-2': { batch: 41, parts: TITAN_RIG_PARTS },
+  'eclipse-seraph/phase-2': { batch: 42, parts: SERAPH_RIG_PARTS },
 } as const
 
 export async function loadBossRigImages(id: BossRigId): Promise<Partial<Record<BossRigPart, HTMLImageElement>> | null> {
@@ -28,7 +29,8 @@ export async function loadBossRigImages(id: BossRigId): Promise<Partial<Record<B
 export function createBossRig(id: BossRigId, textures: Partial<Record<BossRigPart, Texture>>) {
   const frost = id === 'frost-sovereign/phase-2'
   const titan = id === 'infernal-titan/phase-2'
-  const abyss = !frost && !titan
+  const seraph = id === 'eclipse-seraph/phase-2'
+  const abyss = id === 'abyss-monarch/phase-2'
   const root = new Container(), body = new Container()
   root.addChild(body); root.visible = false
   function part(parent: Container, key: BossRigPart, x: number, y: number, height: number, ax = .5, ay = 0): Sprite {
@@ -41,6 +43,9 @@ export function createBossRig(id: BossRigId, textures: Partial<Record<BossRigPar
     parent.addChild(sprite)
     return sprite
   }
+  // Whole-wing study parts are behind the torso; no separate halo until the crown is separated.
+  const wingLeft = seraph ? part(body, 'wing-left', -.17, -.73, .65, .86, .14) : undefined
+  const wingRight = seraph ? part(body, 'wing-right', .17, -.73, .65, .14, .14) : undefined
   const cloak = titan ? undefined : part(body, 'cloak', 0, -.79, .82)
   const legLeft = titan ? part(body, 'leg-left', -.15, -.39, .40, .5, .08) : undefined
   const legRight = titan ? part(body, 'leg-right', .15, -.39, .40, .5, .08) : undefined
@@ -75,6 +80,10 @@ export function createBossRig(id: BossRigId, textures: Partial<Record<BossRigPar
       root.position.set(x, y); root.scale.set(size)
       body.position.y = titan ? p.bob * .3 : p.bob; body.rotation = p.lean
       if (cloak) cloak.rotation = p.cloth - p.lean * .3
+      if (wingLeft && wingRight) {
+        wingLeft.rotation = -p.wing
+        wingRight.rotation = p.wing
+      }
       if (legLeft && legRight) {
         legLeft.rotation = p.stride
         legRight.rotation = -p.stride

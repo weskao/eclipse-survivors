@@ -23,7 +23,13 @@ describe('boss rig routing', () => {
     expect(selectBossRig(true, false, snapshot('infernal-titan', 3))).toBeNull()
     expect(selectBossRig(true, false, { ...snapshot('infernal-titan'), bodyMotion: body('death') })).toBeNull()
     expect(selectBossRig(true, false, { ...snapshot('infernal-titan'), bodyMotion: body('transform') })).toBeNull()
-    expect(selectBossRig(true, false, snapshot('eclipse-seraph'))).toBeNull()
+    expect(selectBossRig(true, false, snapshot('eclipse-seraph'))).toBe('eclipse-seraph/phase-2')
+    expect(selectBossRig(false, false, snapshot('eclipse-seraph'))).toBeNull()
+    expect(selectBossRig(true, true, snapshot('eclipse-seraph'))).toBeNull()
+    expect(selectBossRig(true, false, snapshot('eclipse-seraph', 1))).toBeNull()
+    expect(selectBossRig(true, false, snapshot('eclipse-seraph', 3))).toBeNull()
+    expect(selectBossRig(true, false, { ...snapshot('eclipse-seraph'), bodyMotion: body('death') })).toBeNull()
+    expect(selectBossRig(true, false, { ...snapshot('eclipse-seraph'), bodyMotion: body('transform') })).toBeNull()
     expect(selectBossRig(true, false, snapshot('abyss-monarch', 1))).toBeNull()
     expect(selectBossRig(true, false, snapshot('abyss-monarch', 3))).toBeNull()
     expect(selectBossRig(true, false, { ...snapshot(), bodyMotion: body('death') })).toBeNull()
@@ -39,6 +45,18 @@ describe('boss rig routing', () => {
     expect(sampleBossRig(body('attack', 1), 0).cast).toBeCloseTo(1)
     expect(sampleBossRig(body('recover', 0), 0).cast).toBe(1)
     expect(sampleBossRig(body('recover', 1), 0).cast).toBe(0)
+  })
+
+  it('samples bounded Seraph wing rotation continuously through attack transitions', () => {
+    expect(sampleBossRig(body('idle'), 0).wing).toBe(0)
+    expect(sampleBossRig(body('idle'), Math.PI / 4).wing).toBeCloseTo(.055)
+    expect(sampleBossRig(body('windup', 1), 0).wing).toBeCloseTo(.14)
+    expect(sampleBossRig(body('attack', 0), 0).wing).toBeCloseTo(.14)
+    expect(sampleBossRig(body('recover', 0), 0).wing).toBeCloseTo(.14)
+    expect(sampleBossRig(body('recover', 1), 0).wing).toBe(0)
+    for (let i = 0; i <= 100; i++) {
+      expect(Math.abs(sampleBossRig(body('attack', i / 100), i / 10).wing)).toBeLessThanOrEqual(.22)
+    }
   })
 
   it('alternates rigid leg swing only during movement', () => {

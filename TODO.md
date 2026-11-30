@@ -11,7 +11,8 @@ Target branch: `feature/es4-adventurer-hall-skill-ecosystem`. Check an individua
 
 ### Stage 02 — Common animation player
 - [x] Implement initial Pixi Container/Sprite hierarchy and deterministic idle, move, windup, attack, recover and hurt sampling for Abyss P2; `7ddeb1c1`.
-- [ ] Generalize the rig registry and part/attachment schema across Bosses and phases; one global switch, no Boss-specific switches.
+- [x] Shared P2 registry routes all four Boss identities through one global switch and per-ID lazy asset cache; each preserves fallback for disabled/reduced motion and unsupported states.
+- [ ] Extend rig registry/attachment schema to P1/P3 and validate all states; no Boss-specific switches.
 - [ ] Smooth interruption blending, directional movement, stable anatomical joints and normalized scales; use the authoritative encounter clock, never a second ticker.
 - [x] Add Frost P2 selection cases and repair settings switch regression (previous CI #46488883982 expected seven switches, now eight including the new opt-in). Full suite pending.
 - [ ] Add focused RED/GREEN regression tests for loading, ownership, state transitions, interruption and fallback.
@@ -44,7 +45,11 @@ Target branch: `feature/es4-adventurer-hall-skill-ecosystem`. Check an individua
 
 ### Stage 07 — Eclipse Seraph
 - [x] Batch 42 review ZIP delivered: nine transparent PNG parts (head with halo, torso, cloak, upper/forearms, paired whole wings), README/import.sh/checksums; simulated WebP dimensions/alpha verification passed.
-- [ ] Batch 42 remote import, binary verification, isolated halo and segmented wing/cloth refinement; source cell-edge contact, neighboring fringes, 3× density, pivots and live assembly remain QA_PENDING.
+- [x] Batch 42 remote import and independent binary verification: all nine WebP hashes, byte counts, RIFF dimensions and alpha flags match manifest at `cb1960e0`.
+- [x] Implement opt-in Seraph P2 rigid rig using the shared registry and bounded paired wing sampling; four Bosses now have P2 prototype routes. Isolated routing/wing checks passed; CI and live visual QA pending.
+- [x] Deliver Batch 43 review ZIP: five transparent PNG components (halo, paired wing roots and outer wings), original pixel/alpha metadata, README/import.sh/checksums; simulated WebP conversion passed.
+- [ ] Batch 43 remote import and hash verification; separate head from halo, assemble jointed wings, validate pivots and actual native 3× density. Halo touches original top; avoid double halo. Titan knee parts and Abyss cloth still pending.
+- [ ] Batch 42/43 source fringes, pivot alignment, actual native 3× density and live assembly visual approval.
 - [ ] Author realistic canonical faceless gold/ivory body, crown, halo, wings, arms and robes; segmented feather and cloth assets.
 - [ ] Assemble P1/P2/P3; wing and robe motion, actual skills, transform and death, with bounded secondary motion.
 
