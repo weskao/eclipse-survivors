@@ -125,5 +125,12 @@
       "enemyDamage": 1.24,
       "spawnFrequency": 1.38
     }
+  },
+  "apex": {
+    "budgets": [
+      15,
+      30,
+      50
+    ]
   }
 }
