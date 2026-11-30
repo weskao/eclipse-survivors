@@ -3,6 +3,7 @@ import type { JobDef, JobId, MobType, SkillRarity, UpgradeId, WorldEventKind } f
 import type { SpecializationId } from './content/heroes'
 import type { WeaponKey } from './content/weapons/runtime'
 import type { BossId } from './content/bosses/definitions'
+import type { MonsterId } from './monster-catalog'
 import type { ObjectiveModeId } from './content/modes/definitions'
 
 type CombatStats = Pick<JobDef, 'hp' | 'speed' | 'damage' | 'delay' | 'range'>
@@ -20,7 +21,7 @@ export const BALANCE = Object.freeze(tuning satisfies {
   skills: { maxLevels: Record<UpgradeId, number> }
   weapons: { intervals: Record<WeaponKey, number> }
   events: { weights: Record<WorldEventKind, number> }
-  enemies: { baseHp: Record<MobType, number> }
+  enemies: { baseHp: Record<MobType, number>; contactDamage: Record<MonsterId, number> }
   bosses: { health: Record<BossId, number> }
   modes: { objectives: Record<ObjectiveModeId, {
     timeLimitSeconds: number | null; surviveSeconds: number | null

@@ -1202,6 +1202,8 @@
 .es2-monster-dossier h3,.es2-monster-dossier h4{margin:0;color:#ffe4a6;overflow-wrap:anywhere}
 .es2-monster-dossier h3{font-size:1.08em}
 .es2-monster-dossier h4{font-size:.9em;letter-spacing:.03em}
+.es2-monster-dossier .es2-hero-stat-strip{grid-template-columns:repeat(5,minmax(0,1fr))}
+.es2-monster-dossier [data-monster-stat="CDMG"] .es2-hero-stat-value{color:#ffb9ad}
 .es2-monster-stat-name{color:#bfcad3;font-size:.78rem;text-align:center;overflow-wrap:anywhere}
 .es2-monster-dossier .es2-hero-stat-value{min-width:0;overflow-wrap:anywhere}
 .es2-hero-detail-content .es2-monster-note{color:#bfcad3}

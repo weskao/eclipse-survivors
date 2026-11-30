@@ -5,7 +5,7 @@ import { BALANCE } from '../../../game/config'
 import { BOSS_DEFINITIONS } from '../../../game/content/bosses/definitions'
 import Es2CardDetails from './Es2CardDetails.vue'
 import { monsterGroups } from './monster-details'
-import type { MonsterId } from '../../../game/monster-catalog'
+import { MONSTER_IDS, type MonsterId } from '../../../game/monster-catalog'
 
 let wrapper: VueWrapper | undefined
 afterEach(() => { wrapper?.unmount(); wrapper = undefined; vi.unstubAllGlobals(); document.body.innerHTML = '' })
@@ -26,6 +26,7 @@ describe('shared monster dossiers', () => {
     await board.get('article').trigger('pointerover', { pointerType: 'mouse' })
     const tooltip = document.querySelector('[role="tooltip"]')!
     expect(tooltip.querySelector('[data-monster-stat="ATK"]')?.textContent).toContain(String(BALANCE.enemies.baseDamage))
+    expect(tooltip.querySelector('[data-monster-stat="CDMG"]')?.textContent).toContain(String(BALANCE.enemies.contactDamage.slime))
     expect(tooltip.querySelector('[data-monster-skill="pounce"] .es2-active-summary__icon')).not.toBeNull()
     const content = tooltip.querySelector('[data-monster-group="slime"]')?.textContent
     await board.get('button').trigger('click')
@@ -58,4 +59,8 @@ describe('shared monster dossiers', () => {
     expect(new Set(skills.map(skill => skill.icon)).size).toBe(skills.length)
     expect(skills.every(skill => !!skill.icon && !skill.icon.includes('/skill-icons/'))).toBe(true)
   })
+})
+
+it.each(MONSTER_IDS)('exposes the exact configured contact damage for %s', id => {
+  expect(monsterGroups(id)[0]?.stats.find(value=>value.label==='CDMG')?.value).toBe(BALANCE.enemies.contactDamage[id])
 })

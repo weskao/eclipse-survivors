@@ -4,11 +4,12 @@ import { pointIsClear } from '../world'
 import type { GameHooks, GameState, Mob } from '../types'
 
 /** Health thresholds are crossed once; a phase change cancels a pending attack. */
-export function updateBossPhase(_s: GameState, boss: Mob, hooks: GameHooks): 1 | 2 | 3 {
+export function updateBossPhase(s: GameState, boss: Mob, hooks: GameHooks): 1 | 2 | 3 {
   const phase: 1 | 2 | 3 = boss.hp / Math.max(1, boss.max) <= 1 / 3 ? 3
     : boss.hp / Math.max(1, boss.max) <= 2 / 3 ? 2 : 1
   const previous = boss.bossPhase ?? 1
   if (phase > previous && boss.hp > 0) {
+    boss.bodyContactSafeUntil = s.time + 1.2 // existing phase recovery
     boss.ai = {
       state: 'recover', timer: 1.2, attack: 'slam', aimX: boss.x, aimY: boss.y,
       dirX: 0, dirY: 0, cycle: 0,

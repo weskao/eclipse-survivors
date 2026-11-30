@@ -64,6 +64,8 @@ export interface Mob {
   deathVisual?: number
   deathVisualTotal?: number
   weaknessRemaining?: number
+  /** Simulation-time protection during a boss phase transition. */
+  bodyContactSafeUntil?: number
   visualHold?: number
   lastVisualHoldAt?: number
   rewardXpMultiplier?: number
