@@ -45,6 +45,15 @@ describe('single-source numerical game balance', () => {
       expect(HERO_DEFINITIONS[id].stats).toEqual(BALANCE.heroes.special[id])
   })
 
+  it('preserves distinct Ranger and Shadowblade roles while improving starting survival', () => {
+    expect(createHero('ranger')).toMatchObject({ hp: 145, max: 145, damage: 24 })
+    expect(HERO_DEFINITIONS.shadowblade.stats.hp).toBe(135)
+    expect(JOB.ranger.range).toBeGreaterThan(JOB.wizard.range)
+    expect(HERO_DEFINITIONS.shadowblade.stats.speed).toBeGreaterThan(JOB.ranger.speed)
+    expect(JOB.ranger.hp).toBeLessThan(JOB.knight.hp)
+    expect(HERO_DEFINITIONS.shadowblade.stats.hp).toBeLessThan(HERO_DEFINITIONS['crimson-paladin'].stats.hp)
+  })
+
   it('centralizes XP thresholds, rarity weights and the full upgrade level caps', () => {
     expect(createHero('knight').need).toBe(BALANCE.progression.initialXp)
     const state = createState()

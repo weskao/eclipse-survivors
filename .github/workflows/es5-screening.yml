@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-# Candidate A: contact growth 50%; paired against the immutable post-contact baseline.
+# Combined candidate A+B+C; separate B/C role-screening SHAs retained on Stage 06.
 # A baseline measurement belongs to its immutable SHA, not the moving branch.
 concurrency:
   group: es5-screening-${{ github.sha }}

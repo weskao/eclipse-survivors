@@ -56,6 +56,63 @@
         "baselineCodeSha": "1b6a6e96a59f838dea9d1ea36268e7acab8f1218",
         "baselineRun": 46453277084,
         "isolatedCases": 72
+      },
+      {
+        "path": "src/game/balance/enemies.json",
+        "key": "contactEliteMultiplier",
+        "old": 1.25,
+        "new": 1.1,
+        "unit": "contact-only multiplier",
+        "changePercent": -12,
+        "reason": "Reduce compound elite body pressure while retaining active elite ATK and HP",
+        "isolatedTrialCandidateSha": "cd565bce029c6e36ba85dbb6990f97bb23c2f113",
+        "approval": "owner requested implementation",
+        "status": "candidate-paired-screening-pending",
+        "baselineRun": 46453277084,
+        "baselineCodeSha": "447e06d966272131a84682c2db8c5043c9f9df10",
+        "trialHeroCandidateSha": "0ce8a3f309d9eb0cf9112671ffaf14b2faeaef6d"
+      },
+      {
+        "path": "src/game/balance/heroes.json",
+        "key": "classic.ranger.hp",
+        "old": 135,
+        "new": 145,
+        "unit": "HP",
+        "changePercent": 7.4074074074,
+        "reason": "Post-contact role screen 0/57 plus 0/30 tactical runs; modest starting survivability",
+        "approval": "owner requested implementation",
+        "status": "candidate-paired-screening-pending",
+        "baselineRun": 46453277084,
+        "baselineCodeSha": "447e06d966272131a84682c2db8c5043c9f9df10",
+        "trialHeroCandidateSha": "0ce8a3f309d9eb0cf9112671ffaf14b2faeaef6d"
+      },
+      {
+        "path": "src/game/balance/heroes.json",
+        "key": "classic.ranger.damage",
+        "old": 22,
+        "new": 24,
+        "unit": "base ATK",
+        "changePercent": 9.0909090909,
+        "reason": "Improve early single-target clear without changing attack speed, range or Q",
+        "approval": "owner requested implementation",
+        "status": "candidate-paired-screening-pending",
+        "baselineRun": 46453277084,
+        "baselineCodeSha": "447e06d966272131a84682c2db8c5043c9f9df10",
+        "trialHeroCandidateSha": "0ce8a3f309d9eb0cf9112671ffaf14b2faeaef6d"
+      },
+      {
+        "path": "src/game/balance/heroes.json",
+        "key": "special.shadowblade.hp",
+        "old": 125,
+        "new": 135,
+        "unit": "HP",
+        "changePercent": 8,
+        "reason": "Lowest original HP and short melee reach; modest buffer without added invulnerability",
+        "approval": "owner requested implementation",
+        "status": "candidate-paired-screening-pending",
+        "baselineRun": 46453277084,
+        "baselineCodeSha": "447e06d966272131a84682c2db8c5043c9f9df10",
+        "trialHeroCandidateSha": "0ce8a3f309d9eb0cf9112671ffaf14b2faeaef6d"
       }
     ],
     "metrics": [
