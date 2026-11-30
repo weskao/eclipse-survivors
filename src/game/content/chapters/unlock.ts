@@ -30,3 +30,11 @@ export function resolveShatteredHeavenUnlock(
 ): readonly string[] {
   return resolveChapterUnlock(unlocked, predecessor, 'shattered-heaven', clear, receipt, previous, result)
 }
+
+/** Chapter IV may only follow a genuine Shattered Heaven clear. No public integration yet. */
+export function resolveTotalEclipseUnlock(
+  unlocked: readonly string[], clear: ChapterClearContext,
+  receipt: RunReceipt, previous: MetaState, result: MetaTransactionResult,
+): readonly string[] {
+  return resolveChapterUnlock(unlocked, 'shattered-heaven', 'total-eclipse', clear, receipt, previous, result)
+}

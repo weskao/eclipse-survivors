@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { RunStats } from '../../../meta/types'
 import { createMetaProgressionStore } from '../meta/store'
-import { resolveShatteredHeavenUnlock } from './unlock'
+import { resolveShatteredHeavenUnlock, resolveTotalEclipseUnlock } from './unlock'
 
 const run = (id: string, override: Partial<RunStats> = {}): RunStats => ({
   id, mode: 'standard', hero: 'knight', victory: true, seconds: 480, kills: 100,
@@ -50,5 +50,18 @@ describe('Shattered Heaven candidate unlock', () => {
     const next = resolve(f.unlocked, 'existing-chapter', f.clear, f.receipt, f.previous, f.result)
     expect(resolve(next, 'existing-chapter', f.clear, f.receipt, f.previous, f.result)).toEqual(next)
     expect(resolve(f.unlocked, 'existing-chapter', f.clear, f.receipt, f.result.state!, f.result)).toEqual(f.unlocked)
+  })
+})
+
+describe('Total Eclipse candidate unlock', () => {
+  it('requires a completed Chapter III and does not accept a prior chapter replay', () => {
+    const f = fixture()
+    const clear = { ...f.clear, chapterId: 'shattered-heaven' }
+    expect(resolveTotalEclipseUnlock(f.unlocked, clear, f.receipt, f.previous, f.result)).toEqual(f.unlocked)
+    const unlocked = [...f.unlocked, 'shattered-heaven']
+    expect(resolveTotalEclipseUnlock(unlocked, f.clear, f.receipt, f.previous, f.result)).toEqual(unlocked)
+    const next = resolveTotalEclipseUnlock(unlocked, clear, f.receipt, f.previous, f.result)
+    expect(next).toEqual([...unlocked, 'total-eclipse'])
+    expect(resolveTotalEclipseUnlock(next, clear, f.receipt, f.previous, f.result)).toEqual(next)
   })
 })

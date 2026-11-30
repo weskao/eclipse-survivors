@@ -231,3 +231,18 @@ it('prioritizes a due boss even after a huge timestamp skip without conflicting 
   expect(result.spawns.map(s => s.role)).toEqual(['boss'])
   expect(result.events.map(e => e.kind)).toEqual(['boss'])
 })
+
+it('includes live faction actors and reservations in the shared invasion actor budget', () => {
+  const adapter = createWaveEngineAdapter({
+    mode: 'quick', seed: 77,
+    spawn(s, request) { const mob = mobOf(request); s.mobs.push(mob); return mob },
+  })
+  const s = state(92)
+  const otherLivingActors = MAX_MOBS - 2
+  s.mobs.push(mobOf({ type: 'slime', x: 0, y: 0, elite: false } as SpawnRequest))
+  expect(adapter.advance(s, { otherLivingActors, pendingActors: 1 })?.spawns).toEqual([])
+  s.time = 93
+  expect(adapter.advance(s, { otherLivingActors, pendingActors: 0 })?.spawns.filter(m => m.role === 'boss')).toHaveLength(1)
+  expect(s.mobs.length + otherLivingActors).toBe(MAX_MOBS)
+  expect(() => adapter.advance(s, { otherLivingActors: -1 })).toThrow(RangeError)
+})

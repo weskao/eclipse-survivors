@@ -26,6 +26,8 @@ export interface WaveEngineOptions {
 export interface WaveEngineAdvanceOptions {
   readonly canSpawnAt?: WaveFrame['canSpawnAt']
   readonly pendingActors?: number
+  /** Living actors owned by faction/other encounter systems, outside state.mobs. */
+  readonly otherLivingActors?: number
   /** Actual pickup counter from the Relic Hunt objective reducer. */
   readonly completedRelics?: number
 }
@@ -78,13 +80,15 @@ export function createWaveEngineAdapter(options: WaveEngineOptions): WaveEngineA
   ): WaveDecision | null {
     const hero = state.hero
     if (!hero || state.mode !== 'play' || hero.hp <= 0) return null
+    const otherLivingActors = input.otherLivingActors ?? 0
+    if (!Number.isSafeInteger(otherLivingActors) || otherLivingActors < 0) throw new RangeError('Invalid external actor count')
     const legacy = director.mode === 'quick' || director.mode === 'standard' ||
       director.mode === 'endless' || director.mode === 'challenge'
     const frame: WaveFrame = {
       timeSeconds: state.time,
       // Include actors already in the legacy engine array: dead objects may still
       // occupy slots until the shared step cleanup.
-      activeMobs: state.mobs.length,
+      activeMobs: state.mobs.length + otherLivingActors,
       hero: { x: hero.x, y: hero.y },
       viewport: { width: state.W, height: state.H },
       bossSpawned: legacy && state.bossSpawned,
@@ -104,14 +108,14 @@ export function createWaveEngineAdapter(options: WaveEngineOptions): WaveEngineA
     try {
       for (const request of plan.spawns) {
         // Check live array before each callback; other systems share the same cap.
-        if (state.mobs.length + (input.pendingActors ?? 0) >= MAX_MOBS) break
+        if (state.mobs.length + otherLivingActors + (input.pendingActors ?? 0) >= MAX_MOBS) break
         const before = state.mobs.length
         const mob = options.spawn(state, request)
         if (mob && (state.mobs.length !== before + 1 || !state.mobs.includes(mob) ||
             !Number.isFinite(mob.hp) || mob.hp <= 0)) {
           throw new Error('Wave spawn callback must insert exactly one living returned actor')
         }
-        if (state.mobs.length > MAX_MOBS) throw new Error('Shared actor cap exceeded')
+        if (state.mobs.length + otherLivingActors + (input.pendingActors ?? 0) > MAX_MOBS) throw new Error('Shared actor cap exceeded')
         if (!mob) {
           if (state.mobs.length !== before) throw new Error('Rejected wave spawn changed actor count')
           continue

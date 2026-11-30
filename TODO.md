@@ -570,6 +570,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 - [ ] S10-PRODUCTION: Public gameplay verified.
 
 ### Stage 11 — Chapter IV
+- [ ] S11-01: Chapter III-gated candidate unlock and shared invasion actor budget (implementation submitted; exact-head CI and chapter integration pending).
 - [ ] S11-SCOPE: Chapter IV, B06, distinct mechanics, final achievements; domain ownership, TDD and evidence per roadmap.
 - [ ] S11-GATE: Independently release-ready (all applicable verification).
 - [ ] S11-MERGED: Authorized integration and reverify.

@@ -1,7 +1,7 @@
 name: ES4 skill ecosystem verification
 on:
   push:
-    branches: [feature/es4-adventurer-hall-skill-ecosystem, feature/es5-stage-01-combat-balance, feature/es5-stage-10-shattered-heaven]
+    branches: [feature/es4-adventurer-hall-skill-ecosystem, feature/es5-stage-01-combat-balance, feature/es5-stage-10-shattered-heaven, feature/es5-stage-11-total-eclipse]
   workflow_dispatch:
 permissions:
   contents: read
