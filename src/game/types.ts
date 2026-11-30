@@ -139,6 +139,8 @@ export interface WorldEvent extends Point { id: number; kind: WorldEventKind; ex
 
 /** Everything the original kept in IIFE-level `let`s that gameplay and rendering read. */
 export interface GameState {
+  /** Explicit isolated DEV Build Lab only; never persisted. */
+  buildLab?: true
   /** Optional run-owned ES4 modifiers, never persisted. */
   hall?: import('./content/meta/hall-runtime').HallRuntime
   mode: GameMode

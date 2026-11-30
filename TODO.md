@@ -504,6 +504,9 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 
 ### Stage 06 — Hero Trials + Build Lab
 - [ ] S06-SCOPE: M01 six first-tier trials, then remaining 12 as independently complete; M07 isolated reward-free lab; domain ownership, TDD and evidence per roadmap.
+  - [x] Implement isolated DEV Build Lab engine controls and reward/XP/selection boundaries; actual XP owner isolated RED grants level/XP → GREEN grants neither, normal parity passed. Full engine tests pending.
+  - [ ] Verify real Lab engine and build isolated accessible controls; legal adjustable Hall snapshot, training reset and target coverage remain open.
+  - [ ] Implement six actual Tier I Hero Trials with genuine role events; remaining 12 after measurements.
 - [ ] S06-GATE: Independently release-ready (all applicable verification).
 - [ ] S06-MERGED: Authorized integration and reverify.
 - [ ] S06-PUBLISHED: Authorized deployment/tag/Release.

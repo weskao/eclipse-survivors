@@ -10,7 +10,7 @@ import type { AbilityId, ContentId, GameHooks, GameState, Hero, SkillRarity, Upg
 
 export function addXp(s: GameState, n: number, hooks: GameHooks): void {
   const hero = s.hero
-  if (!hero) return
+  if (!hero || s.buildLab) return
   const earned = n * s.xpGainMultiplier
   hero.xp += earned
   s.combatTelemetry.xpEarned += earned

@@ -108,6 +108,8 @@ declare global {
 }
 
 export interface Engine extends GameCommands {
+  /** Explicit isolated DEV training commands; never present in production. */
+  readonly buildLab?: { upgrade(id: AbilityId): boolean; spawnTarget(type: Exclude<import('./types').MobType, 'boss'>): boolean; finish(): void }
   readonly cloudWallet?: {
     select(uid: string | null): boolean
     apply(wallet: CloudWallet, expectedBalance: number, preserveBalance: boolean): boolean
@@ -143,7 +145,7 @@ function createBgm(source: string): HTMLAudioElement {
 
 const pad2 = (n: number): string => String(n).padStart(2, '0')
 
-export function createEngine(opts: { audio?: AudioSystem; profileStore?: ProfileStore; contentPacks?: readonly ContentPack[] } = {}): Engine {
+export function createEngine(opts: { audio?: AudioSystem; profileStore?: ProfileStore; contentPacks?: readonly ContentPack[]; buildLab?: true } = {}): Engine {
   const s = createState()
   const requestedPacks = opts.contentPacks ?? CONTENT_PACKS
   const relicsEnabled = requestedPacks.some(pack => pack.id === 'relics')
@@ -187,6 +189,9 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   const runtime = cloudRuntime()
   const emulator = runtime.mode === 'emulator'
   const hall = hallFeature()
+  const buildLab = opts.buildLab === true
+  if (buildLab && (!unlockedPlaytest || !hall.playable || emulator || opts.profileStore))
+    throw new Error('Build Lab requires isolated DEV Hall storage')
   const namespace = emulator ? 'emulator.' + runtime.projectId : 'account'
   const scopedStorage = (uid: string | null) => {
     if (!uid && !emulator) return undefined
@@ -263,7 +268,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         }
       },
     }) : null
-  const settingsStorage = (() => { try { return localStorage } catch { return null } })()
+  const settingsStorage = buildLab ? null : (() => { try { return localStorage } catch { return null } })()
   type SelectionKey = 'eclipseSelectedHero' | 'eclipseSelectedRunMode'
   const pendingSelectionWrites = new Set<SelectionKey>()
   // A failed write must not replace a newer in-memory choice with stale storage on Home.
@@ -296,7 +301,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   // Restore silently: reopening the page is not a player gesture or a new selection.
   function restoreMenuSelection(): void {
     const hero = readSelection('eclipseSelectedHero', s.heroId)
-    const mode = readSelection('eclipseSelectedRunMode', s.runMode)
+    const mode = buildLab ? 'endless' : readSelection('eclipseSelectedRunMode', s.runMode)
     applyHeroChoice(canSelectHero(hero) ? hero : 'knight')
     s.runMode = isRunModeId(mode) ? mode : 'quick'
   }
@@ -565,7 +570,9 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     }
     ui.runResult = stats
     let saveWarning = ''
-    if (metaStore) {
+    if (buildLab) {
+      ui.rewards = { embers: 0, newAchievements: [], newCosmetics: [] }
+    } else if (metaStore) {
       const before = metaStore.get()
       const modeId = isObjectiveModeId(stats.mode) ? 'modes:' + stats.mode : stats.mode
       const previous = before.state?.modeRecords[modeId]
@@ -633,7 +640,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (s.mode === 'result') syncMenuSelection()
     ending = false
     ui.bossPhaseReveal = null
-    if (metaStore && typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    if (buildLab) runReceiptId = null
+    else if (metaStore && typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
       const entropy = new Uint8Array(16)
       crypto.getRandomValues(entropy)
       runReceiptId = Array.from(entropy, byte => byte.toString(16).padStart(2, '0')).join('')
@@ -643,6 +651,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     ui.worldEventChoice = null
     ui.worldEventMarkers = []
     resetRun(s)
+    if (buildLab) s.buildLab = true
     s.directorSeed = Math.floor(random() * 0x100000000)
     lastHapticAt = -Infinity
     factions?.reset()
@@ -710,7 +719,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     audio.resetBattleClock(0.06)
     message('幽暮之門已開啟')
     setScene(s, 0, false, hooks)
-    spawnOpeningWave(s, factions ?? undefined)
+    if (!buildLab) spawnOpeningWave(s, factions ?? undefined)
     hud()
   }
 
@@ -813,7 +822,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   }
 
   function purchaseHallResearch(id: string, reason: string): void {
-    if (!metaStore) return
+    if (buildLab || !metaStore) return
     const before = metaStore.get().state
     const result = metaStore.purchaseResearch(id)
     finishPurchase(result.ok, reason, researchCelebrationVariant(id, before, result.state))
@@ -1319,6 +1328,19 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     new URLSearchParams(window.location.search).get('content-showcase') === '1'
 
   return {
+    ...(buildLab ? { buildLab: {
+      upgrade(id: AbilityId) {
+        if (s.mode !== 'play' || !s.hero || ui.settingsOpen) return false
+        const ok = applyUpgrade(s, id, hooks, contentRegistry)
+        if (ok) hud()
+        return ok
+      },
+      spawnTarget(type: Exclude<import('./types').MobType, 'boss'>) {
+        if (s.mode !== 'play' || !s.hero || ui.settingsOpen || !['slime', 'bat', 'goblin', 'golem', 'warlock'].includes(type)) return false
+        return !!spawnMob(s, undefined, factions?.runtime.enemies.length ?? 0, { type, elite: false }, 'opening')
+      },
+      finish() { if (s.mode === 'play') end(false) },
+    } } : {}),
     ...(!opts.profileStore && hall.allowsWallet && (!unlockedPlaytest || emulator) ? { cloudWallet: {
       select(uid: string | null) {
         if (s.mode !== 'menu' && s.mode !== 'result') return false
@@ -1387,7 +1409,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     mount,
     enableMenuAudio() { if (s.mode === 'menu' && audio.musicOn) wakeAudio() },
     selectRunMode(mode: RunModeId) {
-      if (s.mode !== 'menu' || !isRunModeId(mode)) return
+      if (buildLab || s.mode !== 'menu' || !isRunModeId(mode)) return
       saveSelection('eclipseSelectedRunMode', mode)
       s.runMode = mode
       if (ui.runMode === mode) return
@@ -1396,6 +1418,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       audio.playSfx('select')
     },
     buyPermanentUpgrade(id: PermanentUpgrade) {
+      if (buildLab) return
       if (s.mode !== 'menu' || !walletReady()) return
       if (metaStore) {
         purchaseHallResearch(id, '永久研究未完成：儲存失敗或條件不足')
@@ -1406,17 +1429,17 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       }
     },
     purchaseResearch(id: string) {
-      if (s.mode !== 'menu' || !walletReady() || !metaStore) return
+      if (buildLab || s.mode !== 'menu' || !walletReady() || !metaStore) return
       purchaseHallResearch(id, '研究未解鎖或儲存失敗')
     },
     purchaseTalent(id: string, expectedRank: number) {
-      if (!metaStore || !hall.canEdit(s.mode, walletAccount)) return
+      if (buildLab || !metaStore || !hall.canEdit(s.mode, walletAccount)) return
       const before=metaStore.get().state
       const result = metaStore.purchaseTalent(id, s.heroId, expectedRank)
       finishPurchase(result.ok, '研究未解鎖或儲存失敗',talentCelebrationVariant(id,s.heroId,before,result.state))
     },
     setHallAttunement(universal: string[], signature: string | null, resonance: string | null) {
-      if (!metaStore || !hall.canEdit(s.mode, walletAccount)) return
+      if (buildLab || !metaStore || !hall.canEdit(s.mode, walletAccount)) return
       const before=metaStore.get().state
       const result = metaStore.setHallAttunement(s.heroId, universal, signature, resonance)
       if (result.ok) {
@@ -1426,14 +1449,15 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       else { message('研究未解鎖或儲存失敗'); audio.playSfx('deny', 1) }
     },
     purchaseEquipment(id: string) {
-      if (s.mode !== 'menu' || !walletReady() || !metaStore) return
+      if (buildLab || s.mode !== 'menu' || !walletReady() || !metaStore) return
       finishPurchase(metaStore.purchaseEquipment(id).ok, '裝備未解鎖或儲存失敗', HALL_UPGRADE.equipment)
     },
     purchaseBonus(id: string) {
-      if (s.mode !== 'menu' || !walletReady() || !metaStore) return
+      if (buildLab || s.mode !== 'menu' || !walletReady() || !metaStore) return
       finishPurchase(metaStore.purchaseBonus(id).ok, '祝福未解鎖或儲存失敗', HALL_UPGRADE.blessing)
     },
     selectCosmetic(hero: JobId, skin: CosmeticId) {
+      if (buildLab) return
       if (s.mode !== 'menu') return
       if (metaStore) {
         const ok = metaStore.selectCosmetic(hero, skin).ok
@@ -1446,6 +1470,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       }
     },
     resetProgress() {
+      if (buildLab) return
       if (s.mode !== 'menu' || !walletReady()) return
       if (metaStore && !metaStore.reset().ok) {
         message('永久資料無法安全重置，原有紀錄已保留')

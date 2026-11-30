@@ -216,7 +216,7 @@ export function step(s: GameState, dt: number, input: MoveInput, hooks: GameHook
   registry?.tick(s, dt, hooks)
   const nextScene = sceneIndexAt(s.time)
   if (nextScene !== s.currentScene) setScene(s, nextScene, true, hooks)
-  tickSpawning(s, dt, hooks, bosses?.spawn, factions?.runtime.enemies.length ?? 0, factions)
+  if (!s.buildLab) tickSpawning(s, dt, hooks, bosses?.spawn, factions?.runtime.enemies.length ?? 0, factions)
   moveHero(s, input, dt, factions?.movementMultiplier ?? 1)
   const free = resolveObstacleCollision(s.currentScene, hero.x, hero.y, 17)
   hero.x = free.x; hero.y = free.y
@@ -238,7 +238,7 @@ export function step(s: GameState, dt: number, input: MoveInput, hooks: GameHook
   moveShots(s, hero, dt, hooks, factions)
   flushKillMilestone(s, hooks)
   collectStars(s, hero, dt, hooks)
-  tickWorld(s, dt, hooks)
+  if (!s.buildLab) tickWorld(s, dt, hooks)
   sampleCombat(s, factions?.runtime.enemies)
   if (hero.hp <= 0 || s.mode !== 'play') return
   if (hero.skills.heal) healHero(s, hero.skills.heal * BALANCE.skills.passive.regenPerRank * dt)
