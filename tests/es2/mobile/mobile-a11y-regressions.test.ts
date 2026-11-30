@@ -60,6 +60,11 @@ describe('mobile input cancellation and focus regressions', () => {
     window.dispatchEvent(new Event('pagehide'))
     expect(wrapper.emitted('stick')?.at(-1)).toEqual([null])
     await pad.trigger('pointerdown', { pointerId: 9, pointerType: 'touch', clientX: 100, clientY: 61 })
+    // Legacy touchcancel is a fallback only when all touch contacts are gone.
+    // While another finger remains, pointercancel identifies its actual owner.
+    const count = wrapper.emitted('stick')!.length
+    pad.element.dispatchEvent(Object.assign(new Event('touchcancel', { bubbles: true }), { touches: [{ identifier: 99 }] }))
+    expect(wrapper.emitted('stick')).toHaveLength(count)
     await pad.trigger('touchcancel')
     expect(wrapper.emitted('stick')?.at(-1)).toEqual([null])
   })

@@ -6,7 +6,7 @@ import AccessibilitySettings from './AccessibilitySettings.vue'
 import { DEFAULT_ACCESSIBILITY_PREFERENCES } from '../../../game/content/accessibility/preferences'
 
 describe('isolated mobile controls', () => {
-  it('releases a touch on cancel, capture loss, resize, blur and disabled overlay', async () => {
+  it('releases a touch on cancel, capture loss, blur and disabled overlay, but not toolbar resize', async () => {
     const w = mount(MobileControls, { props: { active: true, blocked: false, preferences: DEFAULT_ACCESSIBILITY_PREFERENCES } })
     const pad = w.get('[data-testid="es2-stick"]')
     Object.defineProperty(pad.element, 'setPointerCapture', { value: vi.fn(), configurable: true })
@@ -22,9 +22,11 @@ describe('isolated mobile controls', () => {
     await pad.trigger('lostpointercapture', { pointerId: 2 })
     expect(w.emitted('stick')?.at(-1)).toEqual([null])
     await down(3)
+    const beforeResize = w.emitted('stick')?.length
     window.dispatchEvent(new Event('resize'))
     await nextTick()
-    expect(w.emitted('stick')?.at(-1)).toEqual([null])
+    expect(w.emitted('stick')?.length).toBe(beforeResize)
+    await pad.trigger('pointerup', { pointerId: 3 })
     await down(4)
     window.dispatchEvent(new Event('blur'))
     await nextTick()
@@ -140,4 +142,56 @@ describe('accessibility settings', () => {
     expect(w.emitted('update:modelValue')?.at(-1)?.[0]).toMatchObject({ reducedMotion: 'on' })
     w.unmount()
   })
+})
+
+
+describe('battlefield multitouch ownership', () => {
+  it('retains the movement finger through a reward and ignores another finger cancellation', async () => {
+    const w = mount(MobileControls, { attachTo: document.body, props: { active: true, preferences: DEFAULT_ACCESSIBILITY_PREFERENCES } })
+    const pad = w.get('[data-testid="es2-stick"]')
+    Object.defineProperty(pad.element, 'getBoundingClientRect', { value: () => ({ left: 0, top: 0, width: 122, height: 122 }), configurable: true })
+    try {
+      await pad.trigger('pointerdown', { pointerId: 11, pointerType: 'touch', clientX: 110, clientY: 61 })
+      const count = w.emitted('stick')!.length
+      await w.setProps({ blocked: true, retain: true })
+      window.dispatchEvent(new PointerEvent('pointercancel', { pointerId: 12, pointerType: 'touch' }))
+      expect(w.emitted('stick')).toHaveLength(count)
+      await w.setProps({ blocked: false, retain: false })
+      expect(w.emitted('stick')!.at(-1)![0]).toMatchObject({ x: 1 })
+      await w.setProps({ blocked: true, retain: true })
+      window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 11, pointerType: 'touch' }))
+      expect(w.emitted('stick')!.at(-1)).toEqual([null])
+    } finally { w.unmount() }
+  })
+  it('starts movement on the battle canvas, not on unrelated interface buttons', async () => {
+    const w = mount(MobileControls, { attachTo: document.body, props: { active: true, preferences: DEFAULT_ACCESSIBILITY_PREFERENCES } })
+    const canvas = document.createElement('canvas')
+    canvas.id = 'game'
+    const button = document.createElement('button')
+    document.body.append(canvas, button)
+    Object.defineProperty(canvas, 'getBoundingClientRect', { value: () => ({ left: 0, top: 0, width: 400, height: 800 }) })
+    Object.defineProperty(w.get('[data-testid="es2-stick"]').element, 'getBoundingClientRect', { value: () => ({ left: 0, top: 0, width: 122, height: 122 }) })
+    try {
+      button.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 5, pointerType: 'touch', clientX: 300, clientY: 400 }))
+      expect(w.emitted('stick')).toBeUndefined()
+      canvas.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 6, pointerType: 'touch', clientX: 350, clientY: 424 }))
+      expect(w.emitted('stick')?.at(-1)?.[0]).toMatchObject({ x: 1, y: 0 })
+      window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 6, pointerType: 'touch' }))
+      expect(w.emitted('stick')?.at(-1)).toEqual([null])
+    } finally { w.unmount(); canvas.remove(); button.remove() }
+  })
+})
+
+it('switches handedness using the existing stored joystick side and previews all three controls', async () => {
+  const w = mount(AccessibilitySettings, { props: { modelValue: DEFAULT_ACCESSIBILITY_PREFERENCES } })
+  try {
+    expect(w.get('.es2-mobile-preview').attributes('data-side')).toBe('left')
+    expect(w.findAll('.es2-mini-stick, .es2-mini-special, .es2-mini-dash')).toHaveLength(3)
+    await w.get('#es2-side').trigger('click')
+    document.querySelector<HTMLElement>('#es2-side-listbox [data-es2-value="right"]')!.click()
+    const next = w.emitted('update:modelValue')?.at(-1)?.[0] as typeof DEFAULT_ACCESSIBILITY_PREFERENCES
+    expect(next.joystickSide).toBe('right')
+    await w.setProps({ modelValue: next })
+    expect(w.get('.es2-mobile-preview').attributes('data-side')).toBe('right')
+  } finally { w.unmount() }
 })

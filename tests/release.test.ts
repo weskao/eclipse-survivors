@@ -54,7 +54,8 @@ describe('development-only art inspection does not enter release builds', () => 
     expect(archive).not.toContain('data-es2-world-ui')
     expect(archive).toContain('data-es2-achievement-badge')
     expect(read('src/App.vue')).toContain("import.meta.env.DEV ? defineAsyncComponent(() => import('./components/ContentShowcase.vue')) : null")
-    expect(read('src/game/render/es2/production-heroes.ts')).toContain('if (import.meta.env.DEV && enableSouthRunQA)')
+    // Hero migration is now a build-time public feature flag, not archive UI.
+    expect(read('src/game/render/es2/production-heroes.ts')).toContain('VITE_HERO_DIRECTIONAL_ANIMATIONS')
   })
   it('checks raw and hashed review-only assets and gallery code in dist before deployment', () => {
     const checker = read('scripts/check-release.mjs')

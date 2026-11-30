@@ -57,7 +57,7 @@ import { createWaveDirector, type WaveDirector } from './content/director'
 import { pointIsClear } from './world'
 import { actorPose, createState, currentSceneInfo, resetRun, type Pose } from './state'
 import { step } from './step'
-import { emptyHud, equippedSkillHud, type GameCommands, type UiState } from './store'
+import { emptyHud, equippedSkillHud, snapshotResultSkills, type GameCommands, type UiState } from './store'
 import type { AbilityId, ContentEvent, ContentId, EvolutionId, GameHooks, GameMode, GameState, HeroId, JobId, MoveInput, Point, UpgradeId, WorldEvent } from './types'
 
 const TREASURE_AUDIO_TIERS = ['common', 'rare', 'epic', 'legendary', 'cursed'] as const
@@ -318,7 +318,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     upgrades: [], specialChoice: null, toastText: '', toastVisible: false, ending: '冒險結束', summary: '', coarsePointer: false,
     runMode: s.runMode, objectiveProgress: null, worldEventMarkers: [], worldEventChoice: null,
     profile: displayProfile(), metaState: metaStore?.get().state ?? null,
-    metaStatus: metaStore?.get().status ?? null, runResult: null, rewards: null,
+    metaStatus: metaStore?.get().status ?? null, runResult: null, resultSkills: [], rewards: null,
   })
   function syncMenuSelection(): void {
     restoreMenuSelection()
@@ -406,15 +406,18 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       if (!relicsEnabled || !s.hero || s.mode !== 'play' || modified <= 0) return modified
       return calculateRelicIncoming(s, modified, random).damage
     },
-    afterDamage: (amount, source) => {
+    afterDamage: (amount, source, factionSource) => {
       heroSpecialization?.afterDamage(amount)
-      if (!relicsEnabled || !source || source.hp <= 0 || !s.hero || s.hero.hp <= 0 ||
+      const attacker = source ?? factionSource
+      if (!relicsEnabled || !attacker || attacker.hp <= 0 || !s.hero || s.hero.hp <= 0 ||
         s.mode !== 'play' || amount <= 0) return
       const reflect = relicBonuses(s).reflect ?? 0
       if (reflect > 0) {
-        // Only the original colliding Mob receives reflected damage.
+        // Only the original colliding actor receives reflected damage.
         // Do not roll relic critical hits a second time for the reflected strike.
-        hit(s, source, amount * reflect, { ...hooks, contactKind: 'hero', modifyOutgoingDamage: undefined, consumeCriticalHit: undefined })
+        const reflectHooks = { ...hooks, contactKind: 'hero' as const, modifyOutgoingDamage: undefined, consumeCriticalHit: undefined }
+        if (source) hit(s, source, amount * reflect, reflectHooks)
+        else if (factionSource) factions?.hitFaction(s, factionSource, amount * reflect, s.hero.x, s.hero.y, reflectHooks)
       }
     },
     canTargetHero: () => heroSpecialization?.canBeTargeted() ?? true,
@@ -480,7 +483,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (name === 'menu' || (name === 'result' && audio.setResultTheme)) setAdaptiveScore(false)
     else if (name === 'result') setAdaptiveScore(true)
     if (name === 'menu') es2Audio?.setScene('menu')
-    if (name !== 'play') {
+    if (name !== 'play' && name !== 'level') {
       keys = {}
       stick = { x: 0, y: 0 }
     }
@@ -563,6 +566,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         ...(Object.entries(h?.evolutions ?? {}).filter(([, active]) => active).map(([id]) => id as EvolutionId)),
       ],
     }
+    ui.resultSkills = h ? snapshotResultSkills(h, contentRegistry, s) : []
     ui.runResult = stats
     let saveWarning = ''
     if (metaStore) {
@@ -692,6 +696,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     }
     installHallRun(s, hall.snapshot(unlocked, s.heroId))
     ui.runResult = null
+    ui.resultSkills = []
     ui.rewards = null
     ui.specialChoice = null
     keys = {}
@@ -1135,15 +1140,20 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
 
   function listen(win: Window = window): () => void {
     const doc = win.document
-    // Unlocking removes this button, so let its native click land before changing the menu.
-    const isMenuAudioButton = (target: EventTarget | null): boolean =>
-      target instanceof Element && !!target.closest('button[data-es2-audio-unlock]')
+    // Unlocking removes the audio button and can move adjacent lobby header controls.
+    // Wait for their completed native clicks before changing the layout.
+    const deferMenuHeaderWake = (target: EventTarget | null): boolean => {
+      if (!(target instanceof Element)) return false
+      const button = target.closest('button')
+      return !!button && (button.hasAttribute('data-es2-audio-unlock') ||
+        !!button.closest('.es2-top-actions')?.querySelector('[data-es2-audio-unlock]'))
+    }
     const onKeyDown = (e: KeyboardEvent): void => {
       if (ui.settingsOpen) {
         if (e.code === 'Escape') { e.preventDefault(); closeSettings() }
         return
       }
-      if ((e.code === 'Enter' || e.code === 'Space') && isMenuAudioButton(e.target)) return
+      if ((e.code === 'Enter' || e.code === 'Space') && deferMenuHeaderWake(e.target)) return
       if (((s.mode === 'menu' || s.mode === 'result') && (audio.musicOn || audio.sfxOn)) || s.mode === 'play') wakeAudio()
       if (s.mode === 'play' && PREVENT_DEFAULT_KEYS.includes(e.code)) e.preventDefault()
       if (s.mode === 'play') keys[e.code] = true
@@ -1158,6 +1168,13 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         const pick = ui.upgrades[n]
         if (s.mode === 'level' && pick) chooseUpgrade(pick.id)
       }
+    }
+    // Choice dialogs intercept bubbling keydown. Track movement in capture so
+    // a held or newly pressed direction resumes after the frozen reward screen.
+    const onMovementKeyDown = (e: KeyboardEvent): void => {
+      if (s.mode !== 'level' || ui.settingsOpen) return
+      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'].includes(e.code))
+        keys[e.code] = true
     }
     const onKeyUp = (e: KeyboardEvent): void => { keys[e.code] = false }
     const onBlur = (): void => {
@@ -1181,10 +1198,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     // pointerup. Starting resume on touch-down can leave a restricted promise
     // pending before the browser has granted transient user activation.
     const onPointerDown = (e: PointerEvent): void => {
-      if (e.pointerType !== 'touch' && e.pointerType !== 'pen' && !isMenuAudioButton(e.target)) wakeAudio()
+      if (e.pointerType !== 'touch' && e.pointerType !== 'pen' && !deferMenuHeaderWake(e.target)) wakeAudio()
     }
     const onPointerUp = (e: PointerEvent): void => {
-      if ((e.pointerType === 'touch' || e.pointerType === 'pen') && !isMenuAudioButton(e.target)) wakeAudio()
+      if ((e.pointerType === 'touch' || e.pointerType === 'pen') && !deferMenuHeaderWake(e.target)) wakeAudio()
     }
     // Click covers touch, mouse and keyboard activation, including teleported dialogs.
     // Explicitly managed controls already play their semantic cue in the engine.
@@ -1211,7 +1228,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       else audio.playSfx('hover')
     }
     win.addEventListener('keydown', onKeyDown)
-    win.addEventListener('keyup', onKeyUp)
+    win.addEventListener('keydown', onMovementKeyDown, true)
+    win.addEventListener('keyup', onKeyUp, true)
     win.addEventListener('blur', onBlur)
     win.addEventListener('pagehide', onPageHide)
     doc.addEventListener('visibilitychange', onVisibility)
@@ -1221,7 +1239,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     doc.addEventListener('pointerover', onPointerOver)
     return () => {
       win.removeEventListener('keydown', onKeyDown)
-      win.removeEventListener('keyup', onKeyUp)
+      win.removeEventListener('keydown', onMovementKeyDown, true)
+      win.removeEventListener('keyup', onKeyUp, true)
       win.removeEventListener('blur', onBlur)
       win.removeEventListener('pagehide', onPageHide)
       doc.removeEventListener('visibilitychange', onVisibility)

@@ -1088,6 +1088,15 @@
 .es2-dialog-result .es2-result-mode>span:last-child{min-width:0}
 .es2-dialog-result .es2-result-mode-sigil{width:28px;font-size:17px}
 .es2-dialog-result .es2-result-report{display:flex;flex:none;flex-direction:column;justify-content:safe center;gap:clamp(8px,1.5dvh,12px);min-width:0}
+/* A hover detail must not recenter the report or dialog and move the trigger under the pointer. Keep natural content height and the existing body scrollport. */
+.es2-dialog-result .es2-result-report:has(.es2-result-skills){justify-content:flex-start}
+@media (hover:hover) and (pointer:fine) and (min-width:701px) and (min-height:521px){
+  .es2-backdrop-result>.es2-dialog-result:has(.es2-result-skills){
+    --result-top-gap:clamp(0px,calc((100dvh - 740px)/2),100px);
+    align-self:start;margin-block-start:var(--result-top-gap);
+    max-height:calc(100dvh - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)) - var(--result-top-gap));
+  }
+}
 .es2-dialog-result .es2-result-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,1dvh,10px);margin:0;text-align:left}
 .es2-dialog-result .es2-result-stats>div{gap:3px;padding:clamp(6px,1.2dvh,12px) clamp(7px,1vw,14px)}
 .es2-dialog-result .es2-result-stats b{font-size:clamp(.95rem,2.2dvh,1.25rem);white-space:nowrap}
@@ -1202,10 +1211,15 @@
 .es2-monster-dossier h3,.es2-monster-dossier h4{margin:0;color:#ffe4a6;overflow-wrap:anywhere}
 .es2-monster-dossier h3{font-size:1.08em}
 .es2-monster-dossier h4{font-size:.9em;letter-spacing:.03em}
+.es2-monster-dossier .es2-hero-stat-strip{grid-template-columns:repeat(5,minmax(0,1fr))}
+.es2-monster-dossier [data-monster-stat="CDMG"] .es2-hero-stat-value{color:#ffb9ad}
 .es2-monster-stat-name{color:#bfcad3;font-size:.78rem;text-align:center;overflow-wrap:anywhere}
-.es2-monster-dossier .es2-hero-stat-value{min-width:0;overflow-wrap:anywhere}
+.es2-monster-dossier .es2-hero-stat-value{min-width:0;white-space:normal;overflow-wrap:anywhere}
 .es2-hero-detail-content .es2-monster-note{color:#bfcad3}
-@container (max-width: 16rem){
+@container (max-width: 30rem){
+  .es2-monster-dossier .es2-hero-stat-strip{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@container (max-width: 20rem){
   .es2-monster-dossier .es2-hero-stat-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @container (max-width: 9rem){
