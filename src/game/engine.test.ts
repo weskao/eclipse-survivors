@@ -5,6 +5,7 @@ import type { AudioSystem } from './audio/types'
 import { DURATION } from './constants'
 import { seeded, setRandom } from './math'
 import { inventorySnapshot } from './content/relics/runtime'
+import * as worldEventRuntime from './content/world-events/runtime'
 import type { GameMode, SfxCue, UpgradeId } from './types'
 
 class SpyAudio implements AudioSystem {
@@ -1004,6 +1005,30 @@ describe('isolated Stage 06 Build Lab', () => {
     expect(engine.buildLab).toBeUndefined()
     vi.stubEnv('DEV', false)
     expect(() => createEngine({ audio, buildLab: true })).toThrow('isolated DEV Hall storage')
+  })
+  it('does not install the random world-event director in Build Lab but preserves ordinary runs', () => {
+    vi.stubEnv('DEV', true)
+    vi.stubEnv('VITE_ES4_HALL', '1')
+    vi.stubEnv('VITE_ES2_UNLOCKED', '1')
+    vi.stubEnv('VITE_ES2_FIREBASE_EMULATOR', '0')
+    const create = vi.spyOn(worldEventRuntime, 'createLiveWorldEvents')
+    try {
+      const lab = createEngine({ audio, buildLab: true })
+      expect(create).not.toHaveBeenCalled()
+      lab.state.W = 1280; lab.state.H = 720
+      lab.start()
+      lab.advance(.016)
+      expect(lab.ui.worldEventMarkers).toEqual([])
+      expect(lab.ui.worldEventChoice).toBeNull()
+      expect(lab.openWorldEvent('1:1')).toBe(false)
+      lab.goMenu()
+      lab.start()
+      expect(create).not.toHaveBeenCalled()
+      createEngine({ audio })
+      expect(create).toHaveBeenCalledTimes(1)
+    } finally {
+      create.mockRestore()
+    }
   })
   it('uses actual upgrade and spawn owners without changing persistent progression', () => {
     vi.stubEnv('DEV', true)

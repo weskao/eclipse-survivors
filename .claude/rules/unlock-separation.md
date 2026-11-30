@@ -23,3 +23,5 @@ New unlockable content (hero, cosmetic, research, achievement, mode) must also b
 After changing the unlock path, the Makefile targets or the cloud runtime: run `pnpm test`, then check a normal `make dev` still starts locked and `pnpm build && pnpm check-release` passes.
 
 Security boundary: progress is client-side storage plus the cloud wallet; the DEV guard is a guardrail, not purchase enforcement.
+
+An isolated reward-free Build Lab must not install the interactive world-event director; disabling the legacy `tickWorld` alone does not disable independent encounters and rewards. Preserve normal-engine director initialization and verify both paths in `src/game/engine.test.ts`.
