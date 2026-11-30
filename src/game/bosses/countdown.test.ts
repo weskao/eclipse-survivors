@@ -19,6 +19,20 @@ describe('boss arrival warning uses gameplay clocks and actual spawn rules', () 
     expect(getBossArrivalWarning(state, null)).toBeNull()
   })
 
+  it('never predicts automatic boss arrival in manual Build Lab, preserving real endless warnings', () => {
+    const state = createState()
+    state.mode = 'play'
+    state.runMode = 'endless'
+    state.time = 175
+    expect(getBossArrivalWarning(state, null)).toMatchObject({ seconds: 5 })
+    state.buildLab = true
+    expect(getBossArrivalWarning(state, null)).toBeNull()
+    state.time = 181
+    expect(getBossArrivalWarning(state, null)).toBeNull()
+    delete state.buildLab
+    expect(getBossArrivalWarning(state, null)).toMatchObject({ seconds: 0 })
+  })
+
   it('hides for already-spawned/alive encounters and unsupported endless modes', () => {
     const state = createState()
     state.mode = 'play'

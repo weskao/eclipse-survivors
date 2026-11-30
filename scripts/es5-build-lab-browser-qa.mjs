@@ -24,6 +24,21 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
         const hiddenFrames=await page.evaluate(()=>window.__test.frames)
         await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
         assert.equal(await page.evaluate(()=>window.__test.frames),hiddenFrames,label+' no hidden combat draws')
+        if(!touch){
+          await activate(page.locator('.es2-hall-links button').first())
+          await activate(page.locator('[data-es4-entry]'))
+          for(const [id,ranks] of [['offense-edge',2],['offense-precision',3],['offense-momentum',3],['offense-execution',3],['offense-fervor',3],['offense-war-master',1]]){
+            await activate(page.locator('[data-hall-inspect="'+id+'"]'))
+            const purchase=page.locator('[data-hall-purchase="'+id+'"]')
+            for(let i=0;i<ranks;i++) await activate(purchase)
+          }
+          const attune=page.locator('[data-es4-attune="offense-war-master"]')
+          assert.equal(await attune.getAttribute('aria-pressed'),'false')
+          await activate(attune)
+          assert.equal(await attune.getAttribute('aria-pressed'),'true')
+          await page.screenshot({path:dir+'/'+label+'-attunement.png'})
+          await activate(page.locator('[data-es2-return-lobby]'))
+        }
         await activate(page.locator('.es2-start'))
         await page.waitForFunction(previous=>window.__test.frames>previous,hiddenFrames)
         await page.locator('[data-es2-pause]').waitFor({state:'visible'})

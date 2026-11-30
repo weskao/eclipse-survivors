@@ -5,6 +5,7 @@ import type { AudioSystem } from './audio/types'
 import { DURATION } from './constants'
 import { seeded, setRandom } from './math'
 import { inventorySnapshot } from './content/relics/runtime'
+import { MONSTER_IDS, isNamedBoss } from './monster-catalog'
 import * as worldEventRuntime from './content/world-events/runtime'
 import type { GameMode, SfxCue, UpgradeId } from './types'
 
@@ -1129,6 +1130,28 @@ describe('isolated Stage 06 Build Lab', () => {
     expect(lab.state.mobs).toHaveLength(0)
     expect(lab.buildLab!.spawnTarget('frost-sovereign')).toBe(true)
     expect(lab.state.mobs.find(mob => mob.type === 'boss')?.bossArtId).toBe('frost-sovereign')
+    expect(lab.ui.metaState).toEqual(before)
+  })
+  it('spawns every selectable catalog target through the actual training command', () => {
+    vi.stubEnv('DEV', true)
+    vi.stubEnv('VITE_ES4_HALL', '1')
+    vi.stubEnv('VITE_ES2_UNLOCKED', '1')
+    vi.stubEnv('VITE_ES2_FIREBASE_EMULATOR', '0')
+    const lab = createEngine({ audio, buildLab: true })
+    lab.state.W = 1280; lab.state.H = 720
+    const before = structuredClone(lab.ui.metaState)
+    const targets = MONSTER_IDS.filter(id => id !== 'boss')
+    expect(targets).toHaveLength(19)
+    lab.start()
+    for (const id of targets) {
+      expect(lab.buildLab!.spawnTarget(id), id).toBe(true)
+      if (isNamedBoss(id)) expect(lab.state.mobs.some(mob => mob.bossArtId === id), id).toBe(true)
+      expect(lab.buildLab!.reset(), id).toBe(true)
+    }
+    lab.state.time = 175
+    expect(lab.bossArrivalWarning).toBeNull()
+    lab.advance(.016)
+    expect(lab.state.mobs).toHaveLength(0)
     expect(lab.ui.metaState).toEqual(before)
   })
   it('uses actual upgrade and spawn owners without changing persistent progression', () => {
