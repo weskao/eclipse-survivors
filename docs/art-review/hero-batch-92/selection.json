@@ -1,0 +1,267 @@
+{
+  "schemaVersion": 1,
+  "status": "QA_PENDING",
+  "referenceCommit": "8c762b8a1243a93595712c84aeb199dea11b9b37",
+  "priorReview": "docs/art-review/hero-batch-80/selection.json",
+  "scope": "Static visual review of 17 additional WebP run candidates; source hashes recorded from manifests, not recomputed. Existing SW Shadowblade and Paladin, N Paladin atlases and Summoner portrait reviewed; Summoner SW atlas returned no binary payload. Actual 147px browser review and exact anchor/scale measurements remain pending.",
+  "runtimeApplied": false,
+  "continuousSequence": false,
+  "frames": [
+    {
+      "hero": "crimson-paladin",
+      "direction": "N",
+      "id": "crimson-paladin-run-n-battle-a13",
+      "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-n-keyframes-2026-11-30-batch-81/crimson-paladin-run-n-battle-a13@3x.webp",
+      "manifestWebpSHA256": "7c86059aef33e179ce260d0ff5e26039f5328d0d2b1e983225117bdb19b8121c",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "disposition": "HOLD",
+      "note": "Rear kick reference; braided tail, plain cross cloak and exposed upper arms diverge from battle atlas.",
+      "groundAnchor": null,
+      "eligibleForDevWiring": false
+    },
+    {
+      "hero": "crimson-paladin",
+      "direction": "N",
+      "id": "crimson-paladin-run-n-battle-a14",
+      "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-n-keyframes-2026-11-30-batch-81/crimson-paladin-run-n-battle-a14@3x.webp",
+      "manifestWebpSHA256": "2539bd52efb4394341a7d47e026736c6d6c4833fa4bf2e5df866ff5a9a72c6c9",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "disposition": "HOLD",
+      "note": "Opposite rear-kick reference paired with A13; same divergent costume and hair. Do not mix with A15–18.",
+      "groundAnchor": null,
+      "eligibleForDevWiring": false
+    },
+    {
+      "hero": "crimson-paladin",
+      "direction": "N",
+      "id": "crimson-paladin-run-n-battle-a15",
+      "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-n-keyframes-2026-11-30-batch-84/crimson-paladin-run-n-battle-a15@3x.webp",
+      "manifestWebpSHA256": "a9dc83a5aa53d8f9dafc239d592cfd05c0109d250efb655d45af1fc24e5a8179",
+      "sourcePixels": [
+        887,
+        887
+      ],
+      "disposition": "SHORTLIST_QA_PENDING",
+      "note": "Close-leg passing; half-up braid, long auburn hair and left shield/right sword closer to atlas, but silver armor and gold embroidery differ.",
+      "groundAnchor": null,
+      "eligibleForDevWiring": false
+    },
+    {
+      "hero": "crimson-paladin",
+      "direction": "N",
+      "id": "crimson-paladin-run-n-battle-a16",
+      "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-n-keyframes-2026-11-30-batch-84/crimson-paladin-run-n-battle-a16@3x.webp",
+      "manifestWebpSHA256": "85c158fde5d9f1e03b4f33c62973055ece695f10322f2fb54b3fd854d0bcbc54",
+      "sourcePixels": [
+        887,
+        887
+      ],
+      "disposition": "SHORTLIST_QA_PENDING",
+      "note": "Left heel raised, opposite leg down; same visual variant as A15, contact and head/hip scale pending.",
+      "groundAnchor": null,
+      "eligibleForDevWiring": false
+    },
+    {
+      "hero": "crimson-paladin",
+      "direction": "N",
+      "id": "crimson-paladin-run-n-battle-a17",
+      "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-n-keyframes-2026-11-30-batch-84/crimson-paladin-run-n-battle-a17@3x.webp",
+      "manifestWebpSHA256": "fda181fc86ac62516cb87d54b5fb45e37223b2f789ffc9aa2ee0da3222418bf2",
+      "sourcePixels": [
+        887,
+        887
+      ],
+      "disposition": "HOLD",
+      "note": "Near-duplicate close-leg passing versus A15; slight cape/weapon shifts, no distinct confirmed phase.",
+      "groundAnchor": null,
+      "eligibleForDevWiring": false
+    },
+    {
+      "hero": "crimson-paladin",
+      "direction": "N",
+      "id": "crimson-paladin-run-n-battle-a18",
+      "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-n-keyframes-2026-11-30-batch-84/crimson-paladin-run-n-battle-a18@3x.webp",
+      "manifestWebpSHA256": "7d3344e9fa1e09d0673a952a028651e495420450bb435bf7a00204073a25e13e",
+      "sourcePixels": [
+        887,
+        887
+      ],
+      "disposition": "HOLD",
+      "note": "Near-duplicate raised-left-heel phase versus A16; not independent opposite-foot contact.",
+      "groundAnchor": null,
+      "eligibleForDevWiring": false
+    },
+    {
+      "hero": "crimson-paladin",
+      "direction": "SW",
+      "id": "crimson-paladin-run-sw-battle-a13",
+      "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-sw-keyframes-2026-11-30-batch-82/crimson-paladin-run-sw-battle-a13@3x.webp",
+      "manifestWebpSHA256": "76f9f0f2bad5ac5036e302c99b762d227479d592ed9898369afbf3472a3b367e",
+      "sourcePixels": [
+        639,
+        615
+      ],
+      "disposition": "HOLD",
+      "note": "Extended stride overlaps older contact poses; disk halo, lighter front skirt and bright matte around sword differ from battle atlas.",
+      "groundAnchor": null,
+      "eligibleForDevWiring": false
+    },
+    {
+      "hero": "crimson-paladin",
+      "direction": "SW",
+      "id": "crimson-paladin-run-sw-battle-a14",
+      "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-sw-keyframes-2026-11-30-batch-82/crimson-paladin-run-sw-battle-a14@3x.webp",
+      "manifestWebpSHA256": "fbc424baf1c930fbd95a86ff27821a2079b11444c824e502ea571ff0c1dac141",
+      "sourcePixels": [
+        639,
+        615
+      ],
+      "disposition": "SHORTLIST_QA_PENDING",
+      "note": "Tucked passing/flight reference in same variant as A13; disk halo and sword fringe need repair, feet/scale not certified.",
+      "groundAnchor": null,
+      "eligibleForDevWiring": false
+    },
+    {
+      "hero": "crimson-paladin",
+      "direction": "SW",
+      "id": "crimson-paladin-run-sw-battle-a15",
+      "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-sw-keyframes-2026-11-30-batch-82/crimson-paladin-run-sw-battle-a15@3x.webp",
+      "manifestWebpSHA256": "1bd68d190fdd637731796d27faef68652e2e5b6246af4d320f48b07f5b577d5a",
+      "sourcePixels": [
+        560,
+        724
+      ],
+      "disposition": "SHORTLIST_QA_PENDING",
+      "note": "Compact passing pose; closer open halo, red cloak and star shield but ornate shield border and face differ; sword edge residue.",
+      "groundAnchor": null,
+      "eligibleForDevWiring": false
+    },
+    {
+      "hero": "shadowblade",
+      "direction": "SW",
+      "id": "shadowblade-run-sw-battle-a11",
+      "path": "src/assets/es2/production/heroes/shadowblade/candidates/run-sw-keyframes-2026-11-30-batch-81/shadowblade-run-sw-battle-a11@3x.webp",
+      "manifestWebpSHA256": "065c4475c3db1e207cffa608b64221cd78928a2de743a7e37b647ce0152d291f",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "disposition": "HOLD",
+      "note": "Extended stride; crescent shoulder, exposed arms and simplified leather differ from the existing battle atlas.",
+      "groundAnchor": null,
+      "eligibleForDevWiring": false
+    },
+    {
+      "hero": "shadowblade",
+      "direction": "SW",
+      "id": "shadowblade-run-sw-battle-a12",
+      "path": "src/assets/es2/production/heroes/shadowblade/candidates/run-sw-keyframes-2026-11-30-batch-81/shadowblade-run-sw-battle-a12@3x.webp",
+      "manifestWebpSHA256": "0b2a89c046f431e56470ffa735bf3f44da0435b12a1805f517cf79ef6513db72",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "disposition": "HOLD",
+      "note": "Same costume variant as A11; extended opposite-looking stride but cannot certify anatomical contact.",
+      "groundAnchor": null,
+      "eligibleForDevWiring": false
+    },
+    {
+      "hero": "shadowblade",
+      "direction": "SW",
+      "id": "shadowblade-run-sw-battle-a13",
+      "path": "src/assets/es2/production/heroes/shadowblade/candidates/run-sw-keyframes-2026-11-30-batch-81/shadowblade-run-sw-battle-a13@3x.webp",
+      "manifestWebpSHA256": "040b34e0b20da34f4129dcdf291821981476b6a5b6c3d7d4a685e94cdf391f47",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "disposition": "HOLD",
+      "note": "Raised knee, useful pose reference only; same crescent shoulder and bright purple costume.",
+      "groundAnchor": null,
+      "eligibleForDevWiring": false
+    },
+    {
+      "hero": "shadowblade",
+      "direction": "SW",
+      "id": "shadowblade-run-sw-battle-a14",
+      "path": "src/assets/es2/production/heroes/shadowblade/candidates/run-sw-keyframes-2026-11-30-batch-83/shadowblade-run-sw-battle-a14@3x.webp",
+      "manifestWebpSHA256": "e0ed8cbab6e2044554c2dfbae0c232de0358abeff004213487a396a38fa5104e",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "disposition": "HOLD",
+      "note": "Extended stride overlaps A06; prominent silver hood trim and shoulder differ from current battle atlas.",
+      "groundAnchor": null,
+      "eligibleForDevWiring": false
+    },
+    {
+      "hero": "shadowblade",
+      "direction": "SW",
+      "id": "shadowblade-run-sw-battle-a15",
+      "path": "src/assets/es2/production/heroes/shadowblade/candidates/run-sw-keyframes-2026-11-30-batch-83/shadowblade-run-sw-battle-a15@3x.webp",
+      "manifestWebpSHA256": "e3cbd11226f9a5375211879d4c16bd6a9ddef5cd476891a582aa941fa4f74f20",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "disposition": "SHORTLIST_QA_PENDING",
+      "note": "Raised-knee passing reference with paired blades and dark cape; hood/pauldron still differ, verify identity and ground anchor.",
+      "groundAnchor": null,
+      "eligibleForDevWiring": false
+    },
+    {
+      "hero": "spirit-summoner",
+      "direction": "SW",
+      "id": "spirit-summoner-run-sw-battle-a20",
+      "path": "src/assets/es2/production/heroes/spirit-summoner/candidates/run-sw-keyframes-2026-11-30-batch-82/spirit-summoner-run-sw-battle-a20@3x.webp",
+      "manifestWebpSHA256": "78776337e17243fe7a865e6e7102d1d6cdb86fbeecbfd8d3e76eddd0f3ccb2fa",
+      "sourcePixels": [
+        639,
+        615
+      ],
+      "disposition": "HOLD",
+      "note": "Extended stride, staff on intended side and strapped shoes; visible matte/colored residue around hair, cloak and ground; costume differs from portrait.",
+      "groundAnchor": null,
+      "eligibleForDevWiring": false
+    },
+    {
+      "hero": "spirit-summoner",
+      "direction": "SW",
+      "id": "spirit-summoner-run-sw-battle-a21",
+      "path": "src/assets/es2/production/heroes/spirit-summoner/candidates/run-sw-keyframes-2026-11-30-batch-82/spirit-summoner-run-sw-battle-a21@3x.webp",
+      "manifestWebpSHA256": "88b454f0af29d6ac34c7b2ca077198b35240ea50368d5dba3812eb6f478ce82d",
+      "sourcePixels": [
+        639,
+        615
+      ],
+      "disposition": "SHORTLIST_QA_PENDING",
+      "note": "Tucked passing/flight reference, same apparent costume as A20; detached residue under feet and hair/cloth fringe need correction.",
+      "groundAnchor": null,
+      "eligibleForDevWiring": false
+    },
+    {
+      "hero": "spirit-summoner",
+      "direction": "SW",
+      "id": "spirit-summoner-run-sw-battle-a22",
+      "path": "src/assets/es2/production/heroes/spirit-summoner/candidates/run-sw-keyframes-2026-11-30-batch-82/spirit-summoner-run-sw-battle-a22@3x.webp",
+      "manifestWebpSHA256": "9ec9f596e8b195c41cc83c25d1c2fd7045337df910a127939f763047cc8536c0",
+      "sourcePixels": [
+        543,
+        724
+      ],
+      "disposition": "HOLD",
+      "note": "Alternate extended stride, changed bodice/headpiece and lowered staff, edge and matte review needed.",
+      "groundAnchor": null,
+      "eligibleForDevWiring": false
+    }
+  ],
+  "remaining": "No new candidate certified for continuous gameplay. Preserve current atlases; author missing alternating contact/passing/toe-off poses in a consistent costume; verify alpha against light/dark backgrounds, scale, anchors, full loop and real-game captures."
+}
