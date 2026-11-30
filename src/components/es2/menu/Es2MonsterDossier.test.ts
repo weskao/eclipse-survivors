@@ -6,6 +6,7 @@ import { BOSS_DEFINITIONS } from '../../../game/content/bosses/definitions'
 import Es2CardDetails from './Es2CardDetails.vue'
 import { monsterGroups } from './monster-details'
 import { MONSTER_IDS, type MonsterId } from '../../../game/monster-catalog'
+import { currentLocale, setLocale } from '../../../i18n'
 
 let wrapper: VueWrapper | undefined
 afterEach(() => { wrapper?.unmount(); wrapper = undefined; vi.unstubAllGlobals(); document.body.innerHTML = '' })
@@ -63,4 +64,17 @@ describe('shared monster dossiers', () => {
 
 it.each(MONSTER_IDS)('exposes the exact configured contact damage for %s', id => {
   expect(monsterGroups(id)[0]?.stats.find(value=>value.label==='CDMG')?.value).toBe(BALANCE.enemies.contactDamage[id])
+})
+
+it.each([['zh-TW','接觸傷害'],['en','Contact damage']] as const)('renders a localized contact label on the %s touch dossier', async (locale,label) => {
+  const previous=currentLocale.value
+  try {
+    setLocale(locale)
+    const board=setup(false,'infernal-titan')
+    await board.get('button').trigger('click')
+    await nextTick()
+    const field=document.querySelector('[role="dialog"] [data-monster-stat="CDMG"]')
+    expect(field?.textContent).toContain(label)
+    expect(field?.textContent).toContain(String(BALANCE.enemies.contactDamage['infernal-titan']))
+  } finally { setLocale(previous) }
 })

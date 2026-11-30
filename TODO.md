@@ -5,7 +5,8 @@
 - [x] Add explicit contact damage tuning for all catalog identities, shared collision damage and immunity gate.
 - [x] Add bilingual dossier contact damage field, shared by hover and touch detail.
 - [x] Add local body recoil and accessible hit marker for all heroes, without normal-hit camera shake.
-- [ ] Observe RED/GREEN and full CI; verify phase/elite/modifier/reflect regressions, both locales and real mobile/desktop combat readability, then tune initial values.
+- [x] Initial focused contact, hero feedback, render, step and dossier suites passed on ES4 verification run #46434848779 (281 files / 2685 tests passed, 1 skipped; typecheck failed on a circular balance type, subsequently changed to derive faction keys from raw tuning).
+- [ ] Verify latest full CI including typecheck/build/release, added all-identity/mode/shield and bilingual UI tests; observe baseline RED and verify real mobile/desktop combat readability and tune initial values.
 
 ## Pending artwork — mandatory SVG-to-WebP handoff template
 

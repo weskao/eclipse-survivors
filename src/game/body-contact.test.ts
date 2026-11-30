@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { resolveBodyContact } from './body-contact'
 import { BALANCE } from './config'
-import { MONSTER_IDS } from './monster-catalog'
+import { MONSTER_IDS, isFactionMonster, isNamedBoss } from './monster-catalog'
 import { createHero, createState } from './state'
 import { createFactionRuntime, spawnFactionEnemy } from './content/enemies/runtime'
-import { getMode } from '../meta/modes'
+import { getMode, MODES } from '../meta/modes'
 import type { GameHooks, Mob } from './types'
 
 const hooks: GameHooks = { sfx() {}, message() {}, offerUpgrades() {}, end() {} }
@@ -92,4 +92,40 @@ it('passes the real faction attacker to the common post-damage reflection hook',
   resolveBodyContact(s,{...hooks,afterDamage:(_amount,_legacy,faction)=>{reflectedSource=faction}},runtime.enemies)
   expect(hero.hp).toBeLessThan(hero.max)
   expect(reflectedSource).toBe(enemy)
+})
+
+it.each(MONSTER_IDS)('lands the configured base contact damage for %s', id => {
+  const {s,hero}=setup()
+  const runtime=createFactionRuntime()
+  if(isFactionMonster(id)) {
+    expect(spawnFactionEnemy(runtime,id,0,0)).not.toBeNull()
+  } else if(isNamedBoss(id)) {
+    s.mobs.push(mob({type:'boss',bossArtId:id,r:48}))
+  } else {
+    s.mobs.push(mob({type:id,dmg:id==='boss'?BALANCE.enemies.bossDamage:BALANCE.enemies.baseDamage}))
+  }
+  resolveBodyContact(s,hooks,runtime.enemies)
+  expect(hero.hp).toBe(hero.max-BALANCE.enemies.contactDamage[id])
+})
+
+it.each(Object.values(MODES))('honors the $id expedition damage modifier for faction and named boss contact', mode => {
+  for(const kind of ['shield-guardian','infernal-titan'] as const){
+    const {s,hero}=setup()
+    s.runMode=mode.id
+    const runtime=createFactionRuntime()
+    if(kind==='shield-guardian') spawnFactionEnemy(runtime,kind,0,0)
+    else s.mobs.push(mob({type:'boss',bossArtId:kind,r:48}))
+    resolveBodyContact(s,hooks,runtime.enemies)
+    expect(hero.hp).toBe(hero.max-Math.round(BALANCE.enemies.contactDamage[kind]*mode.modifiers.enemyDamage))
+  }
+})
+
+it('applies the existing shield reduction to contact HP loss', () => {
+  const {s,hero}=setup()
+  hero.skills.shield=2
+  s.mobs.push(mob({type:'golem'}))
+  resolveBodyContact(s,hooks)
+  const passive=BALANCE.skills.passive
+  const expected=BALANCE.enemies.contactDamage.golem*(1-Math.min(passive.shieldReductionCap,2*passive.shieldReductionPerRank))
+  expect(hero.max-hero.hp).toBeCloseTo(expected)
 })
