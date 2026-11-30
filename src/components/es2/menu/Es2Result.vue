@@ -10,13 +10,15 @@ import { ACHIEVEMENTS as LEGACY_ACHIEVEMENTS } from '../../../meta/achievements'
 import { COSMETICS } from '../../../meta/cosmetics'
 import type { RunRewards, RunStats } from '../../../meta/types'
 import Es2Dialog from './Es2Dialog.vue'
+import Es2ResultSkills from './Es2ResultSkills.vue'
+import type { ResultSkill } from '../../../game/store'
 import '../../../styles/es2/result-celebration.css'
 import { formatDuration } from './model'
 import { resultTallyValue } from './result-tally'
 import { JOB } from '../../../game/constants'
 import { BALANCE } from '../../../game/config'
 import { HERO_DEFINITIONS } from '../../../game/content/heroes'
-const props = defineProps<{ active: boolean; ending: string; summary: string; result?: RunStats | null; rewards?: RunRewards | null; still?: boolean }>()
+const props = defineProps<{ active: boolean; ending: string; summary: string; result?: RunStats | null; skills?: readonly ResultSkill[]; rewards?: RunRewards | null; still?: boolean }>()
 const emit = defineEmits<{ again: []; home: [] }>()
 const victory = computed(() => props.result?.victory === true)
 // Keep the existing translated title (including any non-result fallback) and animate only its original glyph.
@@ -129,6 +131,7 @@ const presentedReward = computed(() => valuePresentation(preparedReward.value))
       </div>
       <div class="es2-result-report">
         <div class="es2-stat-strip es2-result-stats"><div v-for="(entry,index) in presentedStats" :key="entry.id" v-memo="[entry.text,entry.target,entry.title,entry.label,entry.highlight,entry.impact,index]" :data-result-stat="entry.id" :style="{ '--result-delay': Math.min(index,5)*16 + 'ms' }"><b class="es2-result-number tally-number" :aria-label="entry.target" :data-result-target="entry.target" :data-result-highlight="entry.highlight" :data-result-impact="entry.impact"><span class="es2-result-number-text tally-number-text">{{ entry.text }}</span></b><small>{{ entry.title }}<span v-if="entry.label" class="es2-result-highlight-label" :data-result-highlight-label="entry.highlight">{{ entry.label }}</span></small></div></div>
+        <Es2ResultSkills v-if="result && skills" :key="result.id" :skills="skills" :hero-id="result.specializationId ?? result.hero" />
         <div v-if="rewards" class="es2-reward-strip"><strong>✧ +<span class="es2-result-ember-value es2-result-number tally-number" data-result-reward :aria-label="presentedReward.target" :data-result-target="presentedReward.target" :data-result-highlight="presentedReward.highlight" :data-result-impact="presentedReward.impact"><span class="es2-result-number-text tally-number-text">{{ presentedReward.text }}</span></span> {{ t("暮光餘燼") }}<span v-if="presentedReward.label" class="es2-result-highlight-label" data-result-highlight-label="reward">{{ presentedReward.label }}</span></strong>
           <p v-if="rewards.newAchievements.length" class="es2-reward-group"><small>{{ t("新成就：") }}</small><span v-for="id in rewards.newAchievements" :key="id">{{ t(achievementNames.get(id) ?? id) }}</span></p>
           <p v-if="rewards.newCosmetics.length" class="es2-reward-group"><small>{{ t("新造型：") }}</small><span v-for="id in rewards.newCosmetics" :key="id">{{ t(cosmeticNames.get(id) ?? id) }}</span></p>

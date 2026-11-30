@@ -26,7 +26,7 @@ function update(changes: Partial<AccessibilityPreferences>): void {
   if (!props.disabled) emit('update:modelValue', updateAccessibilityPreferences(props.modelValue as AccessibilityPreferences, changes))
 }
 const sideOptions = computed(() => [
-  { value: 'left', label: t('左側') }, { value: 'right', label: t('右側') },
+  { value: 'left', label: t('右手操作') }, { value: 'right', label: t('左手操作') },
 ])
 const qualityOptions = computed(() => [
   { value: 'auto', label: t('自動') }, { value: 'low', label: t('低') },
@@ -49,10 +49,10 @@ function reset(): void { update({ ...DEFAULT_ACCESSIBILITY_PREFERENCES }) }
 </script>
 
 <template>
-  <section class="es2-settings" :aria-label="t('手機操控與無障礙設定')" :aria-disabled="disabled">
+  <section class="es2-settings" :aria-label="t('操控與無障礙設定')" :aria-disabled="disabled">
     <header class="es2-settings-head">
       <div>
-        <p class="es2-eyebrow">{{ t("MOBILE · ACCESSIBILITY") }}</p>
+        <p class="es2-eyebrow">{{ t("CONTROLS · ACCESSIBILITY") }}</p>
         <h3>{{ t("操控與畫面輔助") }}</h3>
         <p>{{ t("立即預覽變更；儲存由遊戲設定整合層處理。") }}</p>
       </div>
@@ -61,8 +61,8 @@ function reset(): void { update({ ...DEFAULT_ACCESSIBILITY_PREFERENCES }) }
 
     <div class="es2-options">
       <div class="es2-field">
-        <label for="es2-side">{{ t("搖桿位置") }}</label>
-        <Es2Select id="es2-side" :label="t('搖桿位置')" :model-value="modelValue.joystickSide"
+        <label for="es2-side">{{ t("慣用手") }}</label>
+        <Es2Select id="es2-side" :label="t('慣用手')" :model-value="modelValue.joystickSide"
           :options="sideOptions" :disabled="disabled" @update:model-value="selectSide" />
       </div>
       <div class="es2-field">
@@ -128,7 +128,7 @@ function reset(): void { update({ ...DEFAULT_ACCESSIBILITY_PREFERENCES }) }
       <strong>{{ t("即時預覽 ·") }} {{ policy.quality.toUpperCase() }}</strong>
       <div class="es2-mobile-preview" :data-side="modelValue.joystickSide" :style="{ '--es2-mini-scale': modelValue.touchScale }" :aria-label="t('預覽左右控制鈕位置')">
         <span class="es2-mini-stick" aria-hidden="true">◎</span>
-        <span class="es2-mini-dash" aria-hidden="true">✧</span>
+        <div class="es2-mini-actions"><span class="es2-mini-special" aria-hidden="true">Q</span><span class="es2-mini-dash" aria-hidden="true">✧</span></div>
       </div>
       <div class="es2-preview-demo" :style="{ fontSize: 'calc(14px * ' + modelValue.interfaceScale + ')' }">
         <span>♥ HP</span><span>✦ XP</span>
@@ -178,9 +178,10 @@ function reset(): void { update({ ...DEFAULT_ACCESSIBILITY_PREFERENCES }) }
 .es2-mobile-preview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; margin-top: 10px; gap: 20px; }
 .es2-mobile-preview span { min-width: 0; max-width: 100%; display: grid; place-items: center; border: 2px solid #dec28c; border-radius: 50%; background: #30475c; color: #f7e7c3; font-size: 21px; }
 .es2-mini-stick { justify-self: start; grid-column: 1; grid-row: 1; width: calc(54px * var(--es2-mini-scale)); aspect-ratio: 1; }
-.es2-mini-dash { justify-self: end; grid-column: 2; grid-row: 1; width: calc(40px * var(--es2-mini-scale)); aspect-ratio: 1; }
+.es2-mini-actions { display: flex; align-items: end; gap: 5px; justify-self: end; grid-column: 2; grid-row: 1; }
+.es2-mini-special, .es2-mini-dash { width: calc(36px * var(--es2-mini-scale)); aspect-ratio: 1; }
 .es2-mobile-preview[data-side="right"] .es2-mini-stick { grid-column: 2; justify-self: end; }
-.es2-mobile-preview[data-side="right"] .es2-mini-dash { grid-column: 1; justify-self: start; }
+.es2-mobile-preview[data-side="right"] .es2-mini-actions { grid-column: 1; justify-self: start; flex-direction: row-reverse; }
 .es2-preview-demo { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
 .es2-preview-demo span { padding: 5px 8px; border: 1px solid #c1b18b; background: #172638; border-radius: 5px; }
 .es2-preview-demo .es2-preview-damage { color: #ffb89a; font-weight: 900; }

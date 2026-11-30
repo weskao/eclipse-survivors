@@ -82,7 +82,7 @@ const devShowcase = import.meta.env.DEV && typeof location !== 'undefined' &&
 
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas')
 const hudRef = useTemplateRef<InstanceType<typeof CombatHud>>('hud')
-const touchActive = computed(() => ui.mode === 'play' && ui.coarsePointer)
+const touchActive = computed(() => (ui.mode === 'play' || ui.mode === 'level') && ui.coarsePointer)
 const worldMarkerButtons = computed(() => {
   void ui.hud
   return ui.worldEventMarkers.flatMap(event => {
@@ -231,7 +231,8 @@ onBeforeUnmount(() => {
     :hero-id="ui.heroId"
     :snapshot="ui.heroSpecial"
     :joystick-side="accessibilityPreferences.joystickSide"
-    :active="ui.mode === 'play' && !ui.settingsOpen"
+    :touch-scale="accessibilityPreferences.touchScale"
+    :active="ui.mode === 'play' && !ui.settingsOpen && !ui.worldEventChoice"
     @activate="engine.activateHeroSpecial"
   />
   <div v-if="ui.mode === 'play' && !ui.settingsOpen" class="es2-world-markers" :aria-label="t('世界事件標記')">
@@ -246,6 +247,7 @@ onBeforeUnmount(() => {
   <MobileControls
     :active="touchActive"
     :blocked="ui.settingsOpen || ui.mode !== 'play' || !!ui.worldEventChoice"
+    :retain="ui.mode === 'level' && !ui.settingsOpen"
     :preferences="accessibilityPreferences"
     @stick="engine.setStick"
     @dash="engine.dash"
@@ -273,6 +275,7 @@ onBeforeUnmount(() => {
     :ending="ui.ending"
     :summary="ui.summary"
     :run-result="ui.runResult"
+    :result-skills="ui.resultSkills"
     :rewards="ui.rewards"
     :relics="relicCollection"
     :special-choice="ui.specialChoice"

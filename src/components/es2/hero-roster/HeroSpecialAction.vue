@@ -11,7 +11,8 @@ const props = withDefaults(defineProps<{
   snapshot: SpecializationSnapshot
   active?: boolean
   joystickSide?: 'left' | 'right'
-}>(), { active: false, joystickSide: 'left' })
+  touchScale?: number
+}>(), { active: false, joystickSide: 'left', touchScale: 1 })
 const emit = defineEmits<{ activate: [] }>()
 const hero = computed(() => getHeroActiveDefinition(props.heroId))
 const remaining = computed(() => Number.isFinite(props.snapshot.cooldown) ? Math.max(0, props.snapshot.cooldown) : Infinity)
@@ -28,6 +29,22 @@ watch(remaining, (now, was) => {
 watch(() => props.active, active => { if (!active) flourish.value = null })
 
 function trigger(): void { if (ready.value) emit('activate') }
+// Secondary touch/pen contacts may never synthesize a click in WebKit.
+let skipTouchClick = false
+function press(event: PointerEvent): void {
+  skipTouchClick = event.pointerType === 'touch' || event.pointerType === 'pen'
+  if (!skipTouchClick || !ready.value) return
+  event.preventDefault()
+  trigger()
+}
+function click(event: MouseEvent): void {
+  if (skipTouchClick && event.detail > 0) {
+    skipTouchClick = false
+    return
+  }
+  skipTouchClick = false
+  trigger()
+}
 function keydown(event: KeyboardEvent): void {
   if (!ready.value || event.code !== 'KeyQ' || event.repeat || event.isComposing
     || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
@@ -42,11 +59,11 @@ onUnmounted(() => window.removeEventListener('keydown', keydown))
 </script>
 
 <template>
-  <div class="es2-hero-special" :data-hero="heroId" :data-side="joystickSide" :style="heroActiveTheme(heroId)" :aria-label="t('{name} 主動技能', { name: t(hero.label) })">
+  <div class="es2-hero-special" :data-hero="heroId" :data-side="joystickSide" :style="[heroActiveTheme(heroId), { '--es2-action-scale': touchScale }]" :aria-label="t('{name} 主動技能', { name: t(hero.label) })">
     <button type="button" class="es2-hero-special__button" :data-ready="ready ? 'true' : 'false'" :data-flourish="flourish ?? undefined" data-hero-special data-ui-sfx="managed"
       :style="{ '--es2-special-cooldown': (progress / 100).toFixed(3) }"
       aria-keyshortcuts="Q" :aria-label="t(ready ? '{special}，可施放，按 Q' : '{special}，尚未就緒', { special: t(hero.special, hero.specialParams) })"
-      :disabled="!ready" @click="trigger">
+      :disabled="!ready" @pointerdown="press" @click="click">
       <span class="es2-hero-special__content">
         <img data-hero-special-icon class="es2-hero-special__icon" :src="hero.specialIconSrc" alt=""
           width="44" height="44" decoding="async" draggable="false" />
@@ -65,10 +82,12 @@ onUnmounted(() => window.removeEventListener('keydown', keydown))
 </template>
 
 <style scoped>
-.es2-hero-special { position: fixed; right: max(112px, calc(18px + env(safe-area-inset-right))); bottom: calc(26px + env(safe-area-inset-bottom)); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; color: #f7dfb9; }
+.es2-hero-special { position: fixed; right: max(112px, calc(18px + env(safe-area-inset-right))); bottom: calc(26px + env(safe-area-inset-bottom)); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; color: #f7dfb9; pointer-events: none; }
+.es2-hero-special[data-side="right"] { right: auto; left: max(112px, calc(18px + env(safe-area-inset-left))); }
+.es2-hero-special[data-side="right"] .es2-hero-special__statuses { right: auto; left: calc(100% + .45rem); align-items: flex-start; }
 @media (max-width: 760px) { .es2-hero-special { right: max(104px, calc(12px + env(safe-area-inset-right))); bottom: calc(24px + env(safe-area-inset-bottom)); } }
 @media (max-height: 440px) { .es2-hero-special { bottom: max(5px, env(safe-area-inset-bottom)); } }
-.es2-hero-special__button { appearance: none; position: relative; overflow: clip; width: 180px; min-height: 66px; border: 2px solid #daa676; border-radius: 12px; background: #2c1831; color: #fff2d8; font: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation; padding: 6px 10px 10px; display: block; text-align: center; }
+.es2-hero-special__button { appearance: none; position: relative; overflow: clip; width: 180px; min-height: 66px; border: 2px solid #daa676; border-radius: 12px; background: #2c1831; color: #fff2d8; font: inherit; font-weight: 700; cursor: pointer; pointer-events: auto; touch-action: none; padding: 6px 10px 10px; display: block; text-align: center; }
 /* A non-native grid owns the content; button chrome and cooldown fill never participate in layout. */
 .es2-hero-special__content { position: relative; z-index: 1; display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: .5rem; align-items: center; min-height: 44px; }
 .es2-hero-special__button:focus-visible { outline: 3px solid #ffe4a9; outline-offset: 3px; }
@@ -157,8 +176,12 @@ onUnmounted(() => window.removeEventListener('keydown', keydown))
   .es2-hero-special[data-side="right"] .es2-hero-special__statuses { right: auto; left: calc(100% + .45rem); align-items: flex-start; }
   .es2-hero-special__status { font-size: 10px; padding: 2px 5px; }
 }
+@media (pointer: coarse) and (min-width: 761px) and (min-height: 441px) {
+  .es2-hero-special { right: calc(max(12px, env(safe-area-inset-right)) + 82px * var(--es2-action-scale) + 10px); }
+  .es2-hero-special[data-side="right"] { left: calc(max(12px, env(safe-area-inset-left)) + 82px * var(--es2-action-scale) + 10px); }
+}
 @media (orientation: landscape) and (max-height: 440px) {
-  .es2-hero-special { right: max(8px, env(safe-area-inset-right)); bottom: calc(94px + env(safe-area-inset-bottom)); max-width: 100px; }
+  .es2-hero-special { right: max(8px, env(safe-area-inset-right)); bottom: calc(max(94px, min(82px * var(--es2-action-scale), max(44px, 21dvh)) + 13px) + env(safe-area-inset-bottom)); max-width: 100px; }
   .es2-hero-special[data-side="right"] { right: auto; left: max(8px, env(safe-area-inset-left)); }
   .es2-hero-special[data-side="right"] .es2-hero-special__statuses { right: auto; left: calc(100% + .45rem); align-items: flex-start; }
   .es2-hero-special__status { font-size: 10px; padding: 2px 5px; }

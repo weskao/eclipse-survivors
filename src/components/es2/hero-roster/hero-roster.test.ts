@@ -396,3 +396,17 @@ describe('compact hero skill names on phones', () => {
     } finally { setLocale(previous) }
   })
 })
+
+
+describe('multi-touch active skills', () => {
+  it.each(ACTIVE_HERO_IDS)('casts %s on a secondary touch without waiting for a click', async heroId => {
+    const wrapper = render(HeroSpecialAction, { heroId, active: true, snapshot: { cooldown: 0, stealth: 0, barrier: 0, companions: [] } })
+    const button = wrapper.get('[data-hero-special]')
+    await button.trigger('pointerdown', { pointerType: 'touch', pointerId: 2, isPrimary: false })
+    expect(wrapper.emitted('activate')).toHaveLength(1)
+    await button.trigger('click', { detail: 1 })
+    expect(wrapper.emitted('activate')).toHaveLength(1)
+    await button.trigger('click', { detail: 0 })
+    expect(wrapper.emitted('activate')).toHaveLength(2)
+  })
+})
