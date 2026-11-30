@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { MODES } from '../../meta/modes'
 import type { RunModeId } from '../../meta/types'
 import type { AudioSystem } from '../audio/types'
@@ -61,12 +62,13 @@ function startFixture(hero: HeroId, stage: InvestmentStage, mode: RunModeId, see
   return engine
 }
 
-afterEach(() => {
+function resetFixture() {
   setRandom()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   vi.unstubAllEnvs()
-})
+}
+afterEach(resetFixture)
 
 describe('real engine offline screening smoke', () => {
   const heroes = HALL_GROUPS.filter(group => group.kind === 'hero').map(group => group.id as HeroId)
@@ -100,3 +102,45 @@ describe('real engine offline screening smoke', () => {
     expect(run()).toEqual(run())
   })
 })
+
+interface Scenario {
+  heroId: HeroId; stage: InvestmentStage; mode: RunModeId; policy: ScreeningPolicy; seed: number; horizonSeconds: number
+}
+
+// Opt-in offline job: do not burden normal CI or any production bundle.
+it.skipIf(!process.env.ES5_SCREENING_INPUT)('full-horizon screening shard', () => {
+  const input = process.env.ES5_SCREENING_INPUT!
+  const output = process.env.ES5_SCREENING_OUTPUT!
+  const codeSha = process.env.GITHUB_SHA
+  const configSha = process.env.ES5_CONFIG_SHA
+  if (!output || !codeSha || !configSha) throw new Error('Missing pinned screening context')
+  const scenarios = JSON.parse(readFileSync(input, 'utf8')) as Scenario[]
+  if (scenarios.length !== 810) throw new Error('Expected exactly 810 scenarios in one seed shard')
+  writeFileSync(output, '')
+  let errors = 0
+  for (const [index, scenario] of scenarios.entries()) {
+    const context = { ...scenario, codeSha, configSha }
+    try {
+      const engine = startFixture(scenario.heroId, scenario.stage, scenario.mode, scenario.seed)
+      const result = driveScreening(engine, scenario.horizonSeconds, scenario.policy)
+      const t = result.telemetry
+      const seconds = result.seconds
+      if (!Number.isFinite(seconds) || seconds <= 0 || !Number.isFinite(result.damageDealt) || !Number.isFinite(result.damageTaken))
+        throw new Error('Invalid measured combat result')
+      const metrics = {
+        seconds, kills: result.kills, dps: result.damageDealt / seconds, killsPerMinute: result.kills * 60 / seconds,
+        damageDealt: result.damageDealt, damageTaken: result.damageTaken, overkill: t.overkill, xp: t.xpEarned,
+        healing: t.healing, shieldAbsorbed: t.shieldAbsorbed, specialCasts: t.specialCasts,
+        firstUpgradeAt: t.firstUpgradeAt, hp: result.hp, maxHp: result.maxHp, level: result.level,
+        embers: result.embers, embersPerMinute: result.embers === null ? null : result.embers * 60 / seconds,
+        peakSampledEnemies: t.samples.length ? Math.max(...t.samples.map(sample => sample.enemies)) : null,
+      }
+      appendFileSync(output, JSON.stringify({ ...context, outcome: result.outcome, metrics }) + '\n')
+    } catch (error) {
+      errors++
+      appendFileSync(output, JSON.stringify({ ...context, outcome: 'error', metrics: {}, error: String(error) }) + '\n')
+    } finally { resetFixture() }
+    if ((index + 1) % 90 === 0) console.log('Screening seed ' + scenario.seed + ': ' + (index + 1) + '/810, errors=' + errors)
+  }
+  expect(errors).toBe(0)
+}, 90 * 60 * 1000)

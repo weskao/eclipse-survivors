@@ -30,3 +30,17 @@ test('stops cancelling when branch advances during sweep', async () => {
   await cancelStaleRuns(config, { getHead: async () => ++checks <= 2 ? sha : 'newer', listRuns: async () => [run(2), run(3)], cancel: async id => cancelled.push(id) })
   assert.deepEqual(cancelled, [2])
 })
+
+test('pinned ES5 screening evidence survives a newer Stage 01 commit, but ordinary verification is cancelled', async () => {
+  const branch = 'feature/es5-stage-01-combat-balance'
+  const cancelled = []
+  await cancelStaleRuns({ ...config, branch }, {
+    getHead: async () => sha,
+    listRuns: async () => [
+      run(20, { head_branch: branch, path: '.github/workflows/es5-screening.yml', status: 'in_progress' }),
+      run(21, { head_branch: branch, path: '.github/workflows/es4-skill-ecosystem.yml' }),
+    ],
+    cancel: async id => cancelled.push(id),
+  })
+  assert.deepEqual(cancelled, [21])
+})

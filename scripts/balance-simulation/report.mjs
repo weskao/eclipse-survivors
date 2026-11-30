@@ -55,3 +55,44 @@ export function compareRuns(before, after) {
     deviceMetrics: 'not measured',
   }
 }
+
+// Offline single-batch evidence: every expected scenario has one slot, including errors.
+export function summarizeScreening(expected, runs) {
+  const keyOf = row => JSON.stringify(scenarioKeys.map(field => row[field]))
+  const cellOf = row => JSON.stringify(scenarioKeys.slice(0, 4).map(field => row[field]).concat(row.horizonSeconds))
+  const expectedIndex = indexRuns(expected.map(row => ({ ...row, outcome: 'error' }))).index
+  const { index, counts } = indexRuns(runs)
+  const cells = new Map()
+  for (const row of expected) {
+    const key = cellOf(row)
+    if (!cells.has(key)) {
+      const { heroId, stage, mode, policy, horizonSeconds } = row
+      cells.set(key, { heroId, stage, mode, policy, horizonSeconds, expected: 0, measured: 0, missing: 0, outcomes: outcomes(), samples: new Map() })
+    }
+    const cell = cells.get(key)
+    cell.expected++
+    const actual = index.get(keyOf(row))
+    if (!actual) { cell.missing++; continue }
+    cell.outcomes[actual.outcome]++
+    if (actual.outcome === 'error') continue
+    cell.measured++
+    for (const [metric, value] of Object.entries(actual.metrics)) {
+      if (!Number.isFinite(value)) continue
+      if (!cell.samples.has(metric)) cell.samples.set(metric, [])
+      cell.samples.get(metric).push(value)
+    }
+  }
+  for (const key of index.keys()) if (!expectedIndex.has(key)) throw new RangeError('Unexpected scenario')
+  const missing = expectedIndex.size - index.size
+  return {
+    expected: expectedIndex.size, measured: index.size - counts.error, missing, outcomes: counts,
+    complete: missing === 0 && counts.error === 0,
+    cells: [...cells.values()].map(({ samples, ...cell }) => ({
+      ...cell, metrics: Object.fromEntries([...samples].map(([metric, values]) => {
+        const sorted = values.sort((a, b) => a - b)
+        return [metric, { count: sorted.length, median: median(sorted), p90: sorted[Math.ceil(sorted.length * .9) - 1] }]
+      })),
+    })),
+    deviceMetrics: 'not measured',
+  }
+}

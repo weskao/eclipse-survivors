@@ -1,0 +1,80 @@
+name: ES5 pinned balance screening
+on:
+  push:
+    branches: [feature/es5-stage-01-combat-balance]
+    paths: ['.github/workflows/es5-screening.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+# A baseline measurement belongs to its immutable SHA, not the moving branch.
+concurrency:
+  group: es5-screening-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  seed:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        seed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Execute 810 real engine scenarios
+        env:
+          ES5_SCREENING_INPUT: artifacts/es5-screening/input.json
+          ES5_SCREENING_OUTPUT: artifacts/es5-screening/seed-${{ matrix.seed }}.jsonl
+        run: |
+          export ES5_CONFIG_SHA="$(git rev-parse HEAD:src/game/balance)"
+          node scripts/balance-simulation/screening-cli.mjs plan artifacts/es5-screening ${{ matrix.seed }}
+          pnpm exec vitest run src/game/balance-simulation/runner.test.ts -t 'full-horizon screening shard'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: es5-screening-seed-${{ matrix.seed }}
+          path: artifacts/es5-screening/seed-*.jsonl
+          if-no-files-found: error
+          retention-days: 30
+  collect:
+    needs: seed
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: es5-screening-seed-*
+          path: artifacts/es5-screening/shards
+          merge-multiple: true
+      - name: Validate coverage and publish measurements
+        run: |
+          export ES5_CONFIG_SHA="$(git rev-parse HEAD:src/game/balance)"
+          node scripts/balance-simulation/screening-cli.mjs collect artifacts/es5-screening
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: es5-screening-report
+          path: |
+            artifacts/es5-screening/runs.json
+            artifacts/es5-screening/runs.csv
+            artifacts/es5-screening/summary.json
+          if-no-files-found: error
+          retention-days: 30

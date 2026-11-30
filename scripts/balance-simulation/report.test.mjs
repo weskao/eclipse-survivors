@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { compareRuns } from './report.mjs'
+import { compareRuns, summarizeScreening } from './report.mjs'
 
 const context = { policyVersion: 'v1', fixtureVersion: 'v1', stepSeconds: 1 / 60, flags: 'hall-isolated' }
 const row = (seed, outcome, dps = 10) => ({
@@ -42,4 +42,21 @@ test('rejects incomplete scenario identity rather than treating missing values a
   const incomplete = row(1, 'win')
   delete incomplete.seed
   assert.throws(() => compareRuns(batch([incomplete]), batch([incomplete])), RangeError)
+})
+
+test('screening reports missing and errored rows separately and preserves per-cell metrics', () => {
+  const expected = [row(1, 'loss'), row(2, 'loss'), { ...row(1, 'loss'), heroId: 'wizard' }, { ...row(2, 'loss'), heroId: 'wizard' }]
+  const measured = [row(1, 'loss', 10), row(2, 'censored', 30), { ...row(1, 'error'), heroId: 'wizard' }]
+  const report = summarizeScreening(expected, measured)
+  assert.equal(report.expected, 4)
+  assert.equal(report.measured, 2)
+  assert.equal(report.missing, 1)
+  assert.equal(report.outcomes.error, 1)
+  assert.equal(report.complete, false)
+  assert.deepEqual(report.cells[0].metrics.dps, { count: 2, median: 20, p90: 30 })
+  assert.equal(report.cells[1].metrics.dps, undefined)
+  assert.equal(report.cells[1].missing, 1)
+  assert.throws(() => summarizeScreening(expected, [...measured, measured[0]]), RangeError)
+  assert.throws(() => summarizeScreening(expected, [...measured, row(3, 'loss')]), RangeError)
+  assert.equal(summarizeScreening(expected, expected).complete, true)
 })
