@@ -999,10 +999,27 @@ describe('held movement across combat rewards', () => {
     const x = hero.x
     engine.advance(.05)
     expect(hero.x).toBeGreaterThan(x)
+    const speedBeforeRelease = hero.vx
     engine.testApi.level()
     engine.setStick(null)
     engine.chooseUpgrade(engine.ui.upgrades[0]!.id)
     engine.advance(.05)
-    expect(hero.vx).toBeLessThan(hero.speed)
+    expect(hero.vx).toBeLessThan(speedBeforeRelease)
   })
+})
+
+it.each(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'] as const)('casts %s active skill while the hero is moving without clearing input', id => {
+  engine.selectHero(id)
+  engine.start()
+  const s = engine.state, hero = s.hero!
+  s.mobs = []; s.spawnT = 100; s.nextEventAt = Infinity
+  expect(engine.ui.heroId).toBe(id)
+  engine.setStick({ x: 1, y: 0 })
+  engine.advance(.05)
+  expect(hero.vx).toBeGreaterThan(0)
+  expect(engine.activateHeroSpecial()).toBe(true)
+  const x = hero.x
+  engine.advance(.05)
+  expect(hero.vx).toBeGreaterThan(0)
+  expect(hero.x).toBeGreaterThan(x)
 })

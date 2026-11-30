@@ -11,7 +11,8 @@ const props = withDefaults(defineProps<{
   snapshot: SpecializationSnapshot
   active?: boolean
   joystickSide?: 'left' | 'right'
-}>(), { active: false, joystickSide: 'left' })
+  touchScale?: number
+}>(), { active: false, joystickSide: 'left', touchScale: 1 })
 const emit = defineEmits<{ activate: [] }>()
 const hero = computed(() => getHeroActiveDefinition(props.heroId))
 const remaining = computed(() => Number.isFinite(props.snapshot.cooldown) ? Math.max(0, props.snapshot.cooldown) : Infinity)
@@ -58,7 +59,7 @@ onUnmounted(() => window.removeEventListener('keydown', keydown))
 </script>
 
 <template>
-  <div class="es2-hero-special" :data-hero="heroId" :data-side="joystickSide" :style="heroActiveTheme(heroId)" :aria-label="t('{name} 主動技能', { name: t(hero.label) })">
+  <div class="es2-hero-special" :data-hero="heroId" :data-side="joystickSide" :style="[heroActiveTheme(heroId), { '--es2-action-scale': touchScale }]" :aria-label="t('{name} 主動技能', { name: t(hero.label) })">
     <button type="button" class="es2-hero-special__button" :data-ready="ready ? 'true' : 'false'" :data-flourish="flourish ?? undefined" data-hero-special data-ui-sfx="managed"
       :style="{ '--es2-special-cooldown': (progress / 100).toFixed(3) }"
       aria-keyshortcuts="Q" :aria-label="t(ready ? '{special}，可施放，按 Q' : '{special}，尚未就緒', { special: t(hero.special, hero.specialParams) })"
@@ -175,8 +176,12 @@ onUnmounted(() => window.removeEventListener('keydown', keydown))
   .es2-hero-special[data-side="right"] .es2-hero-special__statuses { right: auto; left: calc(100% + .45rem); align-items: flex-start; }
   .es2-hero-special__status { font-size: 10px; padding: 2px 5px; }
 }
+@media (pointer: coarse) and (min-width: 761px) and (min-height: 441px) {
+  .es2-hero-special { right: calc(max(12px, env(safe-area-inset-right)) + 82px * var(--es2-action-scale) + 10px); }
+  .es2-hero-special[data-side="right"] { left: calc(max(12px, env(safe-area-inset-left)) + 82px * var(--es2-action-scale) + 10px); }
+}
 @media (orientation: landscape) and (max-height: 440px) {
-  .es2-hero-special { right: max(8px, env(safe-area-inset-right)); bottom: calc(94px + env(safe-area-inset-bottom)); max-width: 100px; }
+  .es2-hero-special { right: max(8px, env(safe-area-inset-right)); bottom: calc(max(94px, min(82px * var(--es2-action-scale), max(44px, 21dvh)) + 13px) + env(safe-area-inset-bottom)); max-width: 100px; }
   .es2-hero-special[data-side="right"] { right: auto; left: max(8px, env(safe-area-inset-left)); }
   .es2-hero-special[data-side="right"] .es2-hero-special__statuses { right: auto; left: calc(100% + .45rem); align-items: flex-start; }
   .es2-hero-special__status { font-size: 10px; padding: 2px 5px; }

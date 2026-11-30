@@ -6,7 +6,7 @@ import AccessibilitySettings from './AccessibilitySettings.vue'
 import { DEFAULT_ACCESSIBILITY_PREFERENCES } from '../../../game/content/accessibility/preferences'
 
 describe('isolated mobile controls', () => {
-  it('releases a touch on cancel, capture loss, resize, blur and disabled overlay', async () => {
+  it('releases a touch on cancel, capture loss, blur and disabled overlay, but not toolbar resize', async () => {
     const w = mount(MobileControls, { props: { active: true, blocked: false, preferences: DEFAULT_ACCESSIBILITY_PREFERENCES } })
     const pad = w.get('[data-testid="es2-stick"]')
     Object.defineProperty(pad.element, 'setPointerCapture', { value: vi.fn(), configurable: true })
@@ -180,4 +180,18 @@ describe('battlefield multitouch ownership', () => {
       expect(w.emitted('stick')?.at(-1)).toEqual([null])
     } finally { w.unmount(); canvas.remove(); button.remove() }
   })
+})
+
+it('switches handedness using the existing stored joystick side and previews all three controls', async () => {
+  const w = mount(AccessibilitySettings, { props: { modelValue: DEFAULT_ACCESSIBILITY_PREFERENCES } })
+  try {
+    expect(w.get('.es2-mobile-preview').attributes('data-side')).toBe('left')
+    expect(w.findAll('.es2-mini-stick, .es2-mini-special, .es2-mini-dash')).toHaveLength(3)
+    await w.get('#es2-side').trigger('click')
+    document.querySelector<HTMLElement>('#es2-side-listbox [data-es2-value="right"]')!.click()
+    const next = w.emitted('update:modelValue')?.at(-1)?.[0] as typeof DEFAULT_ACCESSIBILITY_PREFERENCES
+    expect(next.joystickSide).toBe('right')
+    await w.setProps({ modelValue: next })
+    expect(w.get('.es2-mobile-preview').attributes('data-side')).toBe('right')
+  } finally { w.unmount() }
 })

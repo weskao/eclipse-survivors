@@ -56,10 +56,13 @@ jobs:
           VITE_ES4_HALL=1 VITE_ES2_UNLOCKED=1 pnpm exec vite --host 127.0.0.1 --port 4173 --strictPort > /tmp/es4-hall.log 2>&1 &
           for i in {1..40}; do curl -sf http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           curl -fsS http://127.0.0.1:4173/ >/dev/null
+          node scripts/es4-controls-browser-qa.mjs
           node scripts/es4-hall-browser-qa.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: es4-hall-browser-evidence
-          path: artifacts/es4-hall-browser/
+          path: |
+            artifacts/es4-hall-browser/
+            artifacts/es4-controls-browser/
           if-no-files-found: warn

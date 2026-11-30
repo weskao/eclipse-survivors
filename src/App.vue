@@ -206,6 +206,7 @@ onBeforeUnmount(() => {
     :hero-id="ui.heroId"
     :snapshot="ui.heroSpecial"
     :joystick-side="accessibilityPreferences.joystickSide"
+    :touch-scale="accessibilityPreferences.touchScale"
     :active="ui.mode === 'play' && !ui.settingsOpen && !ui.worldEventChoice"
     @activate="engine.activateHeroSpecial"
   />

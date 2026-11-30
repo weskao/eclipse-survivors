@@ -21,7 +21,7 @@ const knobTransform = computed(() =>
   'translate(-50%, -50%) translate(' + knob.value.x + 'px,' + knob.value.y + 'px)')
 let activePointer: number | null = null
 let captureTarget: Element | null = null
-const floating = shallowRef<{ x: number; y: number } | null>(null)
+const floating = shallowRef<{ x: number; y: number; size: number } | null>(null)
 
 function cancelStick(): void {
   if (activePointer === null) return
@@ -40,7 +40,7 @@ function moveStick(event: PointerEvent): void {
   event.preventDefault()
   const rect = pad.value.getBoundingClientRect()
   const center = floating.value ?? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
-  const vector = joystickVector(event.clientX - center.x, event.clientY - center.y, rect.width)
+  const vector = joystickVector(event.clientX - center.x, event.clientY - center.y, floating.value?.size ?? rect.width)
   knob.value = { x: vector.knobX, y: vector.knobY }
   emit('stick', { x: vector.x, y: vector.y })
 }
@@ -70,7 +70,7 @@ function downCanvas(event: PointerEvent): void {
   const size = pad.value.getBoundingClientRect().width
   const vector = joystickVector(event.clientX - rect.left - rect.width / 2,
     event.clientY - rect.top - rect.height * 0.53, size)
-  floating.value = { x: event.clientX - vector.knobX, y: event.clientY - vector.knobY }
+  floating.value = { x: event.clientX - vector.knobX, y: event.clientY - vector.knobY, size }
   startStick(event, event.target)
 }
 
@@ -117,7 +117,7 @@ function clickDash(event: MouseEvent): void {
 }
 
 // Browser toolbar resize is not a finger release. Real orientation changes,
- // geometry preferences and navigation still reset ownership.
+// geometry preferences and navigation still reset ownership.
 watch(() => [props.active, props.blocked, props.retain], () => {
   if (!props.active || (props.blocked && !props.retain)) cancelStick()
 }, { flush: 'post' })
@@ -132,6 +132,7 @@ onMounted(() => {
   window.addEventListener('pointermove', moveOutside, true)
   window.addEventListener('pointerup', endStick, true)
   window.addEventListener('pointercancel', endStick, true)
+  window.addEventListener('lostpointercapture', lostStick, true)
   document.addEventListener('visibilitychange', onVisibilityChange)
 })
 onBeforeUnmount(() => {
@@ -143,6 +144,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('pointermove', moveOutside, true)
   window.removeEventListener('pointerup', endStick, true)
   window.removeEventListener('pointercancel', endStick, true)
+  window.removeEventListener('lostpointercapture', lostStick, true)
   document.removeEventListener('visibilitychange', onVisibilityChange)
 })
 </script>
@@ -162,7 +164,7 @@ onBeforeUnmount(() => {
       data-testid="es2-stick"
       class="es2-stick"
       :class="{ pressed, floating: !!floating }"
-      :style="floating ? { left: floating.x + 'px', top: floating.y + 'px' } : undefined"
+      :style="floating ? { left: floating.x + 'px', top: floating.y + 'px', width: floating.size + 'px' } : undefined"
       role="group"
       :aria-label="t('虛擬方向搖桿，鍵盤仍可使用方向鍵或 WASD')"
       @pointerdown="downStick"
@@ -207,7 +209,7 @@ onBeforeUnmount(() => {
   -webkit-touch-callout: none;
 }
 .es2-mobile-controls[data-active="false"] { display: none; }
-.es2-mobile-controls[data-active="false"][data-retain="true"] { display: grid; visibility: hidden; }
+.es2-mobile-controls[data-active="false"][data-retain="true"] { display: grid; opacity: 0; }
 .es2-mobile-controls[data-active="false"][data-retain="true"] > * { pointer-events: none; }
 .es2-stick, .es2-dash {
   box-sizing: border-box;
