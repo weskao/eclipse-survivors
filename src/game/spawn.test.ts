@@ -319,7 +319,7 @@ it('D2 assault spends one shared threat budget on accepted ordinary and faction 
   for(let i=0;i<130;i++){
     s.time=20+i*.075;s.spawnT=0
     tickSpawning(s,.016,spyHooks(),undefined,0,bridge)
-    total+=s.mobs.reduce((sum,m)=>sum+cost(m.type,m.elite),0)
+    total+=s.mobs.reduce((sum,m)=>sum+cost(m.type, !!m.elite),0)
     total+=bridge.runtime.enemies.reduce((sum,e)=>sum+cost(e.kind,!!e.affix),0)
     s.mobs=[];bridge.runtime.enemies.length=0
   }

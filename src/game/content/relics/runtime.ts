@@ -33,7 +33,7 @@ function getRun(state: GameState): RunRelics {
   if (!run) { run = fresh(); runs.set(state, run) }
   return run
 }
-export function resetRelics(state: GameState): void { runs.delete(state) }
+export function resetRelics(state: GameState): void { runs.delete(state); if (state.hero) delete state.hero.relicHealingMultiplier }
 export function inventorySnapshot(state: GameState): Readonly<{ items: readonly { id: RelicId; stacks: number }[];
   capacity: number; rerolls: number; banishes: number; banished: readonly RelicId[]; pending: TreasureOffer | null }> {
   const run = getRun(state)
@@ -53,10 +53,6 @@ function recompute(run: RunRelics): void {
 }
 /** Snapshot cached on acquisition; never scans the inventory in the per-hit path. */
 export function relicBonuses(state: GameState): Readonly<RelicBonuses> { return getRun(state).bonuses }
-/** Read the existing cached inventory without allocating for runs that own no relics. */
-export function relicHealingMultiplier(state: GameState): number {
-  return 1 - Math.min(0.95, Math.max(0, runs.get(state)?.bonuses.healingPenalty ?? 0))
-}
 export function hasRelic(state: GameState, id: RelicId): boolean { return getRun(state).inventory.has(id) }
 export function acquireRelic(state: GameState, id: RelicId): boolean {
   const hero = state.hero
@@ -67,6 +63,7 @@ export function acquireRelic(state: GameState, id: RelicId): boolean {
   if (stacks >= relic.maxStacks || (!stacks && run.inventory.size >= RELIC_CAPACITY)) return false
   run.inventory.set(id, stacks + 1)
   recompute(run)
+  hero.relicHealingMultiplier = 1 - Math.min(0.95, Math.max(0, run.bonuses.healingPenalty ?? 0))
   const bonuses = relic.bonuses
   if (bonuses.damage) hero.damage *= 1 + bonuses.damage
   if (bonuses.speed) hero.speed *= 1 + bonuses.speed
