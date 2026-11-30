@@ -445,6 +445,27 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 
 [Roadmap / Balance ownership / evidence rules](docs/es5/release-stages.md) · [Stage 01 plan](docs/superpowers/plans/2026-11-28-es5-stage-01-combat-balance.md). The following Stage gates are not implementation claims. Wave checkboxes above are aggregate views; keep them open until all mapped work is verified.
 
+
+#### Cross-stage development snapshot — 2026-12-01 (Asia/Taipei)
+
+All eleven dedicated branches exist. This is an evidence index, not acceptance or a merge. Later branches remain isolated candidates until their own prerequisites and all gates are met.
+
+| Stage | Pinned development head | Evidence / outstanding gate |
+|---|---|---|
+| 01 | `6f295ea3` | 2,841 passed; verify green; Hall WebKit timeout; paired 24,300 runs recorded; complete balance acceptance still open. |
+| 02 | `66867464` | Full workflow 46465679782 green; 2,871 passed; production difficulty selector/settlement not accepted. |
+| 03 | `2f6d6c69` | 2,874 passed; verify green; four candidate faction compositions; Hall WebKit failed; new variants/affixes/art pending. |
+| 04 | `c54928f0` | 2,874 passed; verify green; isolated B01/B02 ordered nonlethal phases; lethal overflow/mythic assets pending; Hall WebKit failed. |
+| 05 | `faacc2f1` | 2,875 passed; verify green; eight candidate compositions; new enemy identities/affixes/art and Hall WebKit pending. |
+| 06 | `a9820195` | Full workflow 46465714822 green; 2,897 passed; role balance, actual public integration and acceptance open. |
+| 07 | `62d63363` | Isolated D3–D5/A01–03; prior test suite green but typecheck failed; narrow legacy reward guard and remove unused import; new CI pending. |
+| 08 | `e6a8ed46` | Candidate cyclic epochs only; same typecheck repair; actual encounter mechanics/receipt and new CI pending. |
+| 09 | `8f5f781b` | Full workflow 46465783744 green; 2,846 passed; candidate Apex validator; runtime/daily and acceptance open. |
+| 10 | `a7eb7e07` | Settlement-gated candidate Chapter III unlock; test fixture typecheck correction submitted; actual registry, chapter/B05, art and new CI pending. |
+| 11 | `b9914bf2` | Chapter III-gated Chapter IV candidate and external actor capacity guard; full CI and actual chapter/B06/achievements pending. |
+
+No release gates marked complete. Full browser runs 46465596492, 46465816580, 46466202874 and 46466561097 failed WebKit Hall action/scroll (not a unit-test failure); failed jobs were requested again without weakening the browser assertions. Physical device, manual art/audio and release gates remain open.
+
 ### Stage 01 — Combat Balance & Quality
 - [ ] S01-00: Preflight — Verify accepted ES4 final SHA ancestry of develop, runtime/save/wallet/rollout and all gates. Read latest rules; record baseline; owner authorized creation before G0, which remains open for release.
   - [x] Create isolated Stage 01 from ES4 and merge pinned develop without changing upstream refs; see [Stage 01 evidence](docs/es5/evidence/stage-01-combat-balance.md).
@@ -467,8 +488,8 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 - [ ] S01-CONTACT: Rebaseline after ES4 body contact: paired same-seed hero/mode/investment/policy outcomes, effective body HP damage, hit frequency, damage share; assess melee vs ranged, early/mid/late, elite and Boss risk, then tune JSON with candidate evidence. Historical 8,100 runs are not current balance acceptance. Preserve telegraph and shared immunity; evaluate time growth and elite candidates independently. See [contact reconciliation](docs/es5/release-stages.md#es4-contact-damage--es5-balance-reconciliation-2026-11-30).
   - [x] Exact paired A and A+B+C reports: 46463801573, 8,100 matched rows per comparison, 0 error/missing; 528 → 576 → 596 wins; median body damage/min 70.22 → 65.38 → 63.39. Per-cell review and current-build policy re-screen remain open.
   - [x] Verify full automated pnpm test/typecheck/build/check-release at c9c77ae (142007065233; 2839 tests passed, 28 skipped); Hall browser and newer HEAD still separately gated.
-  - [ ] Correct fractional HP in relic regeneration: no free HP on zero regen; negative curse cannot heal below 1 HP; actual positive recovery uses shared healHero. Isolated actual source RED 4/7 → GREEN 7/7; full CI pending.
-  - [ ] Run cloud paired comparison using exact baseline 46453277084 and A 46455330263 artifacts; require 8,100 matched valid rows and pinned code SHAs. Include combined 46456348564 only once successful; review per-cell and metrics before accepting.
+  - [x] Correct fractional HP in relic regeneration: no free HP on zero regen; negative curse cannot heal below 1 HP; actual positive recovery uses shared healHero. Isolated actual source RED 4/7 failed → GREEN 7/7 passed; verify job 142013275859 at `6f295ea3` passed all 2,841 active tests/typecheck/build/check-release. Hall browser gate remains separate.
+  - [x] Run exact cloud paired comparison of baseline 46453277084, A 46455330263 and combined 46456348564: report 46463801573, 8,100 valid matched rows per comparison, zero missing/error. Per-cell review/acceptance remains open.
   - [x] Measure 8,100/8,100 post-contact baseline at 1b6a6e9 (46453277084), 528 win / 7199 loss / 373 censored / 0 error; candidate A at 447e06d (46455330263), 576 win / 7029 loss / 495 censored / 0 error. Both collectors green; aggregate delta only, paired per-cell comparison remains open.
   - [ ] Compare the complete matched rows for contact HP loss, source DPS, survival and fresh/mature builds; evaluate candidate B/C and targeted build policies before numeric acceptance.
   - [ ] Reverify all exact-HEAD CI after correcting stale Ranger/Shadowblade test expectations and protecting all pinned ES5 evidence workflows; Stage 01 Hall browser timeout remains a separate gate.
