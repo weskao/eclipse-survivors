@@ -27,3 +27,6 @@ Add isolated opt-in real engine full-horizon screening on three pinned seed shar
 
 ## Expanded balance audit — recovery parity
 Reconcile Stage 01 fcacebb798ee458b2515a382040ec187d05b2cb4: max-HP skill and max-HP relic now attribute effective recovery once; defeated heroes cannot recover through relic acquisition or periodic regeneration. Existing living-hero stat amounts, reward weights, permanent talent ranks, and economy unchanged. Isolated source-body RED 3/3 failed → GREEN 3/3 passed; matching Vitest guards added. Pinned prior screening remains historical; current CI verification pending. Further permanent/upgrade/evolution/relic tuning requires actual build evidence rather than blanket buffs.
+
+## Evidence reconciliation
+Run 46456925200 at 36be40f: all three seed jobs green, 792 planned cases completed; artifact comparison pending. Actual verify cbc49f9 RED three stale numeric expectations. Reconcile projectile/chain and roster tests with typed config, keep fixed candidate checks in balance.test.ts. Protect pinned measurement workflows using Stage 01 719909a cancellation regression; full GREEN pending.

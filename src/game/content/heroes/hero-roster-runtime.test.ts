@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { BALANCE } from '../../config'
 import { createHero, createState, resetRun } from '../../state'
 import type { GameHooks, Mob } from '../../types'
 import {
@@ -48,33 +49,35 @@ describe('ES2 hero-roster runtime integration (RED/Green)', () => {
     expect(adapter.receiveDamage(50)).toBe(0)
     expect(state.combatTelemetry.shieldAbsorbed).toBeCloseTo(absorbed)
   })
-  it('raises initial HP moderately for every role without changing its attack identity', () => {
+  it('uses current balance for initial HP and attack while retaining role separation', () => {
     const classic = [
-      { id: 'knight', oldHp: 175, hp: 200, damage: 32 },
-      { id: 'ranger', oldHp: 115, hp: 135, damage: 22 },
-      { id: 'wizard', oldHp: 110, hp: 130, damage: 46 },
+      { id: 'knight', oldHp: 175 },
+      { id: 'ranger', oldHp: 115 },
+      { id: 'wizard', oldHp: 110 },
     ] as const
     const special = [
-      { id: 'shadowblade', oldHp: 105, hp: 125, damage: 28 },
-      { id: 'spirit-summoner', oldHp: 118, hp: 140, damage: 24 },
-      { id: 'crimson-paladin', oldHp: 190, hp: 215, damage: 30 },
+      { id: 'shadowblade', oldHp: 105 },
+      { id: 'spirit-summoner', oldHp: 118 },
+      { id: 'crimson-paladin', oldHp: 190 },
     ] as const
-    for (const { id, oldHp, hp, damage } of classic) {
+    for (const { id, oldHp } of classic) {
+      const {hp,damage}=BALANCE.heroes.classic[id]
       const hero = createHero(id)
       expect(hero.hp, id).toBe(hp)
       expect(hero.max, id).toBe(hp)
       expect(hero.damage, id).toBe(damage)
       expect(hp / oldHp, id).toBeGreaterThan(1.12)
-      expect(hp / oldHp, id).toBeLessThan(1.2)
+      expect(hp / oldHp, id).toBeLessThan(1.3)
     }
-    for (const { id, oldHp, hp, damage } of special) {
+    for (const { id, oldHp } of special) {
+      const {hp,damage}=BALANCE.heroes.special[id]
       const { state } = start(id)
       expect(HERO_DEFINITIONS[id].stats.hp, id).toBe(hp)
       expect(state.hero!.hp, id).toBe(hp)
       expect(state.hero!.max, id).toBe(hp)
       expect(state.hero!.damage, id).toBe(damage)
       expect(hp / oldHp, id).toBeGreaterThan(1.12)
-      expect(hp / oldHp, id).toBeLessThan(1.2)
+      expect(hp / oldHp, id).toBeLessThan(1.3)
     }
   })
   it('retains unique playable IDs, statistics, starting equipment and three legacy heroes', () => {

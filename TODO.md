@@ -491,6 +491,8 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 
 ### Stage 02 — Difficulty Selection
 - [ ] S02-SCOPE: D0–D2, D1 parity, unlock, eligible reward, accessible selector; no future variants; domain ownership, TDD and evidence per roadmap.
+  - [x] Execute 792 paired candidate scenarios at 36be40f (run 46456925200): all three 264-case seed jobs succeeded. Artifact-level comparison and current-HEAD recovery parity remain open.
+  - [ ] Correct obsolete projectile/chain/roster assertions; preserve pinned tier screening across subsequent commits and reverify exact HEAD.
   - [ ] Execute pinned 792 full-horizon D0/D1/D2 real engine runs (three seeds; two legal builds; six heroes; 22 legal mode/tier pairs); compare matched outcomes, HP, damage and recovery; validate all shard artifacts before approving tiers.
   - [ ] Candidates B/C: match Stage 01 elite contact 1.10, Ranger 145 HP/24 ATK, Shadowblade 135 HP; preserve tier coefficients; validate full CI and paired difficulty outcomes.
   - [ ] Candidate A: match Stage 01 legacy contact growth 0.5, preserve D0/D1/D2 combined scaling; verify focused tests and paired tier outcomes.
