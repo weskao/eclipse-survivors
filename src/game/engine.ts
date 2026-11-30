@@ -15,7 +15,7 @@ import { attack, dash as heroDash, hit } from './combat'
 import { clearHeroImpact, healthCriticalVersion, rollIncomingCritical } from './health-impact'
 import { getFiringOrigin } from './weapon-geometry'
 import { BALANCE } from './config'
-import { countLivingEnemies } from './combat-telemetry'
+import { countLivingEnemies, finishBossTiming } from './combat-telemetry'
 import { JOB, SCENE_SECONDS } from './constants'
 import { createContentRegistry, type ContentRegistry } from './content/registry'
 import { createHeroRosterAdapter, HERO_DEFINITIONS, isSpecializationId, type HeroSpecializationAdapter } from './content/heroes'
@@ -525,6 +525,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       if (s.hero && s.hero.hp <= 0) objectiveRuntime.heroDefeated(s.hero)
       else objectiveRuntime.withdraw()
     }
+    const activeBoss = s.combatTelemetry.activeBossTiming
+    if (activeBoss) finishBossTiming(s, activeBoss.id, false)
     hooks.content?.(s, { type: 'run-complete', win })
     const h = s.hero
     const stats: RunStats = {

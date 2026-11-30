@@ -448,6 +448,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 - [ ] S01-08: Existing boss balance — Audit BAL-01 exactly-once mode damage for contact/projectile/area/summon and BAL-02 phase correctness; preserve normal burst skip; legacy + four existing bosses, no mythic.
   - [x] BAL-01 mode scaling repair and isolated function checks (225 attacks + 9 summons); integrated controller tests passed at `976b2a6` (run 46352161857).
   - [x] BAL-02 remove duplicate named-boss phase updates from legacy AI; isolated RED 8/20 failed, GREEN 20/20 passed; integrated controller tests passed at `976b2a6` (run 46352161857).
+  - [x] Add bounded boss phase dwell / TTK aggregate; exact-source Node RED 3 failed → GREEN 3 passed. Integration tests and actual measurements remain open.
 - [ ] S01-09: Progression and economy — Measure XP/first upgrade/curve, cost and embers/min including losses; no unapproved cost/reward/schema/currency changes.
 - [ ] S01-10: Balance configuration & reports — Identify owner per tunable field; existing JSON only as needed; register/typed validation for touched domains, guard tests, same-seed paired report; approved tuning only.
   - [x] Offline matched-pair report validates scenario/seed and policy/fixture versions, step and flags, retains error/censored counts and only aggregates metrics measured on both sides (median and p90 delta). Four focused Node tests passed; real engine outputs, CSV export and full CI remain pending. Commit `d442d949`.

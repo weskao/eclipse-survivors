@@ -1,4 +1,5 @@
 import { damageHero } from '../../combat'
+import { recordBossPhase, startBossTiming } from '../../combat-telemetry'
 import { impact, requestCameraKick } from '../../fx'
 import { ATTACK_PRESENTATION } from './attack-presentation'
 import choreographyProfiles from './choreography.json'
@@ -430,6 +431,7 @@ export function createBossEncounterController(observer: BossEncounterObserver = 
       }
       lockLegacyBrain(boss)
       state.mobs.push(boss)
+      startBossTiming(state, id)
       state.bossSpawned = true
       state.bossDefeated = false
       encounter = {
@@ -457,6 +459,7 @@ export function createBossEncounterController(observer: BossEncounterObserver = 
       e.boss.weaknessRemaining = Math.max(0, (e.boss.weaknessRemaining ?? 0) - dt)
       const phase = phaseFor(e.boss)
       if (phase > e.phase) {
+        recordBossPhase(state, e.id, phase)
         e.phase = phase; e.boss.bossPhase = phase
         e.turn = 0
         cancelTransient(e)

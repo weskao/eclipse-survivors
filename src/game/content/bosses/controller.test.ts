@@ -414,3 +414,22 @@ describe('BAL-02 single phase authority', () => {
     expect(notices.filter(event => event === 'reward')).toHaveLength(1)
   })
 })
+
+describe('Boss timing integration', () => {
+  it.each(Object.keys(BOSS_DEFINITIONS) as BossId[])('%s records actual phase skip and authoritative death with gameplay time', id => {
+    const { state, hooks, controller } = setup()
+    state.time = 10
+    const boss = controller.spawn(state, id, { x: 190, y: 0 }, hooks)!
+    state.time = 13
+    boss.hp = boss.max * .25
+    controller.tick(state, .01, hooks)
+    expect(boss.bossPhase).toBe(3)
+    state.time = 17
+    hit(state, boss, boss.hp, hooks)
+    hit(state, boss, boss.max, hooks)
+    expect(state.combatTelemetry.bossTimings[id]).toEqual({
+      spawned: 1, killed: 1, unfinished: 0, killSeconds: 7, phaseSeconds: [3, 0, 4],
+    })
+    expect(state.combatTelemetry.activeBossTiming).toBeNull()
+  })
+})

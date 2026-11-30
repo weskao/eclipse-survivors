@@ -1,4 +1,5 @@
 import type { Engine } from '../engine'
+import { finishBossTiming } from '../combat-telemetry'
 
 const FIXED_STEP = 1 / 60
 const POLICIES = {
@@ -61,6 +62,8 @@ export function driveScreening(engine: Engine, horizonSeconds: number, policy: S
     steps++
     if (s.time <= before && mode() !== 'result') throw new Error('Screening clock did not advance')
   }
+  const activeBoss = s.combatTelemetry.activeBossTiming
+  if (activeBoss) finishBossTiming(s, activeBoss.id, false)
   const result = engine.ui.runResult
   if (mode() === 'result' && !result) throw new Error('Missing authoritative run result')
   return {

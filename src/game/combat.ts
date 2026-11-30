@@ -1,6 +1,6 @@
 // Hits, auto-attack, hero damage and dash (original hit / attack / damageHero / dash).
 import { BALANCE } from './config'
-import { recordOutgoingDamage } from './combat-telemetry'
+import { finishBossTiming, recordOutgoingDamage } from './combat-telemetry'
 import { hallFeedback, hallBurstProc, hallRangerShot, hallWeaponCast, hallAbsorb, hallAttackRange, hallDamageTaken, hallExtraHit, hallIncoming, hallKill, hallOutgoing, hallSlow, withHallSource } from './content/meta/hall-runtime'
 import { classifyHealthImpact, classifyHeroDamage, markHealthCritical, recordHeroImpact, type IncomingHit } from './health-impact'
 import { BOSS_DEFINITIONS } from './content/bosses/definitions'
@@ -129,6 +129,7 @@ export function hit(s: GameState, e: Mob, d: number, hooks: GameHooks, source: {
     hooks.sfx(boss ? 'bossDefeat' : 'kill')
     if (!boss && e.elite) hooks.contactSfx?.('eliteKill')
     if (boss) {
+      finishBossTiming(s, e.bossArtId ?? 'legacy', true)
       s.bossDefeated = true
       s.enemyShots.length = 0
       hooks.message(identity ? `🏆 ${identity.title} Defeated!` : '🏆 擊敗森林魔王！')

@@ -3,12 +3,16 @@ import type { GameState } from './types'
 export interface CombatSample { seconds: number; xp: number; kills: number; dps: number; enemies: number; killsPerMinute: number; hp: number | null; maxHp: number | null; damageTaken: number; overkill: number }
 type DamageSource = import('./content/meta/hall-runtime').HallDamageSource | 'unclassified'
 interface DamageTotals { effective: number; overkill: number }
-export interface CombatTelemetry { xpEarned: number; firstUpgradeAt: number | null; nextSampleAt: number; samples: CombatSample[]; overkill: number; healing: number; shieldAbsorbed: number; specialCasts: number; damageBySource: Record<DamageSource, DamageTotals> }
+type BossIdentity = import('./content/bosses/definitions').BossId | 'legacy'
+type BossPhase = 1 | 2 | 3
+interface BossTiming { spawned: number; killed: number; unfinished: number; killSeconds: number; phaseSeconds: [number, number, number] }
+interface ActiveBossTiming { id: BossIdentity; phase: BossPhase; startedAt: number; phaseAt: number }
+export interface CombatTelemetry { xpEarned: number; firstUpgradeAt: number | null; nextSampleAt: number; samples: CombatSample[]; overkill: number; healing: number; shieldAbsorbed: number; specialCasts: number; damageBySource: Record<DamageSource, DamageTotals>; bossTimings: Partial<Record<BossIdentity, BossTiming>>; activeBossTiming: ActiveBossTiming | null }
 const INTERVAL = 10
 const MAX_SAMPLES = 120
 export function emptyCombatTelemetry(): CombatTelemetry {
   const zero = (): DamageTotals => ({ effective: 0, overkill: 0 })
-  return { xpEarned: 0, firstUpgradeAt: null, nextSampleAt: INTERVAL, samples: [], overkill: 0, healing: 0, shieldAbsorbed: 0, specialCasts: 0,
+  return { xpEarned: 0, firstUpgradeAt: null, nextSampleAt: INTERVAL, samples: [], overkill: 0, healing: 0, shieldAbsorbed: 0, specialCasts: 0, bossTimings: {}, activeBossTiming: null,
     damageBySource: { basic: zero(), weapon: zero(), persistent: zero(), summon: zero(), hero: zero(), proc: zero(), unclassified: zero() } }
 }
 
@@ -37,6 +41,39 @@ export function healHero(s: GameState, amount: number): number {
 
 export function recordShieldAbsorption(s: GameState, amount: number): void {
   if (Number.isFinite(amount) && amount > 0) s.combatTelemetry.shieldAbsorbed += amount
+}
+
+/** Boss lifecycle events only: no per-tick sampling or actor references. */
+export function startBossTiming(s: GameState, id: BossIdentity): void {
+  const t = s.combatTelemetry
+  if (t.activeBossTiming) finishBossTiming(s, t.activeBossTiming.id, false)
+  const total = t.bossTimings[id] ??= { spawned: 0, killed: 0, unfinished: 0, killSeconds: 0, phaseSeconds: [0, 0, 0] }
+  total.spawned++
+  t.activeBossTiming = { id, phase: 1, startedAt: s.time, phaseAt: s.time }
+}
+
+function accrueBossPhase(s: GameState, active: ActiveBossTiming, total: BossTiming): void {
+  const index = active.phase - 1
+  total.phaseSeconds[index] = (total.phaseSeconds[index] ?? 0) + Math.max(0, s.time - active.phaseAt)
+}
+
+export function recordBossPhase(s: GameState, id: BossIdentity, phase: BossPhase): void {
+  const t = s.combatTelemetry
+  const active = t.activeBossTiming, total = t.bossTimings[id]
+  if (!active || active.id !== id || active.phase === phase || !total) return
+  accrueBossPhase(s, active, total)
+  active.phase = phase
+  active.phaseAt = s.time
+}
+
+export function finishBossTiming(s: GameState, id: BossIdentity, killed: boolean): void {
+  const t = s.combatTelemetry
+  const active = t.activeBossTiming, total = t.bossTimings[id]
+  if (!active || active.id !== id || !total) return
+  accrueBossPhase(s, active, total)
+  if (killed) { total.killed++; total.killSeconds += Math.max(0, s.time - active.startedAt) }
+  else total.unfinished++
+  t.activeBossTiming = null
 }
 
 /** Both actor pools share the same living-pressure definition. */

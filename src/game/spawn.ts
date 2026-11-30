@@ -1,5 +1,6 @@
 // Mob spawning (original spawnMob + the spawn/boss section of update()).
 import { BALANCE } from './config'
+import { startBossTiming } from './combat-telemetry'
 import { describeWave, type OrdinaryEncounter } from './content/director'
 import { MAX_MOBS, TAU } from './constants'
 import { getMode } from '../meta/modes'
@@ -69,6 +70,7 @@ export function spawnMob(s: GameState, type?: 'boss', otherLiving = 0, planned?:
     kx: 0,
     ky: 0,
   })
+  if (boss) startBossTiming(s, 'legacy')
 }
 
 export const sceneBonus = (currentScene: number): number => BALANCE.enemies.sceneSpawnBonuses[currentScene] ?? 0

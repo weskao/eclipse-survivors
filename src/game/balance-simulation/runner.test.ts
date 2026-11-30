@@ -127,7 +127,17 @@ it.skipIf(!process.env.ES5_SCREENING_INPUT)('full-horizon screening shard', () =
       const seconds = result.seconds
       if (!Number.isFinite(seconds) || seconds <= 0 || !Number.isFinite(result.damageDealt) || !Number.isFinite(result.damageTaken))
         throw new Error('Invalid measured combat result')
+      const bossMetrics: Record<string, number | null> = {}
+      for (const [id, boss] of Object.entries(t.bossTimings)) {
+        if (!boss) continue
+        bossMetrics[id + '.spawned'] = boss.spawned
+        bossMetrics[id + '.killed'] = boss.killed
+        bossMetrics[id + '.unfinished'] = boss.unfinished
+        bossMetrics[id + '.meanTtk'] = boss.killed ? boss.killSeconds / boss.killed : null
+        boss.phaseSeconds.forEach((seconds, i) => { bossMetrics[id + '.phase' + (i + 1) + 'Seconds'] = seconds })
+      }
       const metrics = {
+        ...bossMetrics,
         seconds, kills: result.kills, dps: result.damageDealt / seconds, killsPerMinute: result.kills * 60 / seconds,
         damageDealt: result.damageDealt, damageTaken: result.damageTaken, overkill: t.overkill, xp: t.xpEarned,
         healing: t.healing, shieldAbsorbed: t.shieldAbsorbed, specialCasts: t.specialCasts,
