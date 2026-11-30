@@ -58,7 +58,7 @@ export function acquireRelic(state: GameState, id: RelicId): boolean {
   const hero = state.hero
   const relic = RELIC_BY_ID.get(id)
   const run = getRun(state)
-  if (!hero || !relic || run.banished.has(id)) return false
+  if (!hero || hero.hp <= 0 || !relic || run.banished.has(id)) return false
   const stacks = run.inventory.get(id) ?? 0
   if (stacks >= relic.maxStacks || (!stacks && run.inventory.size >= RELIC_CAPACITY)) return false
   run.inventory.set(id, stacks + 1)
@@ -70,7 +70,8 @@ export function acquireRelic(state: GameState, id: RelicId): boolean {
   if (bonuses.maxHp || bonuses.maxHpRate) {
     const oldMax = hero.max
     hero.max = Math.max(1, Math.round((hero.max + (bonuses.maxHp ?? 0)) * (1 + (bonuses.maxHpRate ?? 0))))
-    hero.hp = Math.min(hero.max, Math.max(1, hero.hp + Math.max(0, hero.max - oldMax)))
+    hero.hp = Math.min(hero.max, hero.hp)
+    healHero(state, Math.max(0, hero.max - oldMax))
   }
   return true
 }
@@ -208,7 +209,7 @@ export function relicPickupRadius(state: GameState, radius: number): number {
 /** Bounded periodic recovery; this is an explicit integration hook, not an auto-running ability. */
 export function tickRelicRecovery(state: GameState, dt: number): void {
   const hero = state.hero
-  if (!hero || !Number.isFinite(dt) || dt <= 0 || state.mode !== 'play') return
+  if (!hero || hero.hp <= 0 || !Number.isFinite(dt) || dt <= 0 || state.mode !== 'play') return
   const b = relicBonuses(state)
   const delta = (b.regeneration ?? 0) * Math.min(dt, 0.25)
   const before = hero.hp

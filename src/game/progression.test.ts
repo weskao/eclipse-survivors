@@ -151,3 +151,15 @@ it('emits distinct evolution feedback exactly once on successful transformation'
   expect(hooks.sfx.mock.calls.filter(([cue]) => cue === 'evolution')).toHaveLength(1)
   expect(s.impactWaves).toHaveLength(1)
 })
+
+it('counts max-HP upgrade recovery once, excluding overheal', () => {
+  const {s,hero}=setup()
+  hero.hp=hero.max
+  expect(applyUpgrade(s,'maxhp',spyHooks())).toBe(true)
+  expect(hero.hp).toBe(hero.max)
+  expect(s.combatTelemetry.healing).toBe(40)
+  hero.hp=100
+  expect(applyUpgrade(s,'maxhp',spyHooks())).toBe(true)
+  expect(hero.hp).toBe(160)
+  expect(s.combatTelemetry.healing).toBe(100)
+})
