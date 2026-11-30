@@ -434,7 +434,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
   - [x] Record all 15 balance blob hashes and confirm static catalog counts (six heroes, nine modes, 77 nodes / 289 ranks); actual combat measurement remains open.
 - [ ] S01-02: Deterministic simulation — Reuse engine/harness; fixed seed/step/policy, smoke and 8,100 screening matrix (6×5×9×3×10), endless 15-min horizon; record actual coverage/censored runs; do not claim unrun matrix.
   - [x] Implement legal six-hero × five-investment fixtures using actual research, Hall purchase/equip and validation APIs; isolated 30/30 passed; full engine runs remain open.
-  - [ ] Validate fixed 1/60s real-engine screening driver and 30-case short smoke + deterministic replay on CI; expand only after actual smoke passes. Full 8,100-run matrix remains open.
+  - [x] Validate fixed 1/60s real-engine screening driver and 30-case short smoke + deterministic replay on CI: runner 31/31 and fixtures 32/32 passed at `976b2a6`, run 46352161857. Full 8,100-run matrix remains open.
   - [x] Enumerate 8,100 unique screening input tuples in stable order; reject invalid/duplicate seeds and pin 900s endless horizon. Node fixture RED 3 failed → GREEN 3 passed, commit `21ce9dfc`; real engine execution remains open.
   - [x] Existing game `seeded()` rejects out-of-range/noninteger seeds without aliasing; repeatability and original RNG-hook reset verified in isolated Node tests, RED 1 failed / 2 passed → combined GREEN 6 passed, commit `b04b6bd9`. Full engine replay/CI remains open.
 - [ ] S01-03: Hero active skills — Verify six Q damage, CD, range, targets, hit parity, rejection/reset, animation/SFX; preserve original CD initially.
@@ -445,8 +445,8 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 - [ ] S01-06: Existing build balance — Measure weapon, skill, evolution, relic, contract, hero role and interaction viability; maintain build choice.
 - [ ] S01-07: Existing monster balance — Legacy and faction HP/ATK/speed/attack/recovery/telegraph/spawn/elite/wave pressure; no new identities, affixes or encounters.
 - [ ] S01-08: Existing boss balance — Audit BAL-01 exactly-once mode damage for contact/projectile/area/summon and BAL-02 phase correctness; preserve normal burst skip; legacy + four existing bosses, no mythic.
-  - [x] BAL-01 mode scaling repair and isolated function checks (225 attacks + 9 summons); full integrated verification remains open.
-  - [x] BAL-02 remove duplicate named-boss phase updates from legacy AI; isolated RED 8/20 failed, GREEN 20/20 passed; full controller tests pending.
+  - [x] BAL-01 mode scaling repair and isolated function checks (225 attacks + 9 summons); integrated controller tests passed at `976b2a6` (run 46352161857).
+  - [x] BAL-02 remove duplicate named-boss phase updates from legacy AI; isolated RED 8/20 failed, GREEN 20/20 passed; integrated controller tests passed at `976b2a6` (run 46352161857).
 - [ ] S01-09: Progression and economy — Measure XP/first upgrade/curve, cost and embers/min including losses; no unapproved cost/reward/schema/currency changes.
 - [ ] S01-10: Balance configuration & reports — Identify owner per tunable field; existing JSON only as needed; register/typed validation for touched domains, guard tests, same-seed paired report; approved tuning only.
   - [x] Offline matched-pair report validates scenario/seed and policy/fixture versions, step and flags, retains error/censored counts and only aggregates metrics measured on both sides (median and p90 delta). Four focused Node tests passed; real engine outputs, CSV export and full CI remain pending. Commit `d442d949`.
