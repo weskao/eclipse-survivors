@@ -527,7 +527,9 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
   - [x] Export role-event counts in existing real-engine screening; add isolated six-hero CI measurement matrix (five legal build stages × three policies × three paired seeds, candidate 180s horizon in existing quick mode). Evidence job pending; not a trial acceptance result.
   - [x] Role screening completed 270/270 at `77ffd8f`, workflow 46402849380, all six jobs success. Full Verify 2,738 tests / 29 skipped. Knight measured 0–3 guard events and Paladin 2–11 ward events: universal 15 invalid for these observed proxies; use measured per-role candidates after encounter design/approval.
   - [x] Implement six stable Tier I IDs and independent clear/role/time evaluation against authoritative completed run evidence; reject foreign heroes, invalid clock or false victory, merge stars monotonically without issuing rewards. Isolated actual module test RED missing import → GREEN 13 checks; Vitest and offline proxy star-screening added, CI pending.
-  - [ ] Integrate six Tier I Hero Trials with actual encounter selection, mode lifecycle, approved per-role targets and persistent idempotent receipt; remaining 12 after measurements.
+  - [x] Exact HEAD `92c5338` passed all three workflows: 285 test files, 2,744 passed / 29 skipped, six Build Lab browsers and Hall QA, 270/270 second screening runs. Prior intermittent crash cause remains unconfirmed.
+  - [x] Centralize measured candidate trial criteria under modes.json, add bounded V4-only trial star records and atomic zero-reward settlement using existing receipt ledger; cover replay, failed commit pointer, reload, invalid data, ordinary progression parity. Actual Vitest pending; no real profile/production entry enabled.
+  - [ ] Integrate six Tier I Hero Trials with actual encounter selection, mode lifecycle, approved per-role targets and UI; remaining 12 after measurements.
 - [ ] S06-GATE: Independently release-ready (all applicable verification).
 - [ ] S06-MERGED: Authorized integration and reverify.
 - [ ] S06-PUBLISHED: Authorized deployment/tag/Release.

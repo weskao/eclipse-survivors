@@ -1,4 +1,5 @@
 import type { HeroId } from '../../types'
+import { BALANCE } from '../../config'
 import type { RunStats } from '../../../meta/types'
 
 export const FIRST_HERO_TRIALS = Object.freeze({
@@ -12,6 +13,20 @@ export const FIRST_HERO_TRIALS = Object.freeze({
 export type HeroTrialId = keyof typeof FIRST_HERO_TRIALS
 export interface TrialCriteria { readonly roleTarget: number; readonly timeTargetSeconds: number }
 export interface TrialStars { readonly clear: boolean; readonly role: boolean; readonly time: boolean }
+export type HeroTrialRecords = Partial<Record<HeroTrialId, TrialStars>>
+export interface HeroTrialEvidence { readonly id: HeroTrialId; readonly roleEvents: number; readonly elapsedSeconds: number }
+/** Candidate rules used only by isolated preview and offline screening. */
+export function getHeroTrialCriteria(id: HeroTrialId): TrialCriteria | null {
+  if (!Object.hasOwn(FIRST_HERO_TRIALS, id)) return null
+  return { roleTarget: BALANCE.modes.heroTrials.roleTargets[FIRST_HERO_TRIALS[id]], timeTargetSeconds: BALANCE.modes.heroTrials.timeTargetSeconds }
+}
+export function validTrialRecords(raw: unknown): raw is HeroTrialRecords {
+  return !!raw && typeof raw === 'object' && !Array.isArray(raw) && Object.entries(raw).every(([id, value]) => {
+    if (!Object.hasOwn(FIRST_HERO_TRIALS, id) || !value || typeof value !== 'object' || Array.isArray(value)) return false
+    const stars = value as Record<string, unknown>
+    return Object.keys(stars).length === 3 && ['clear','role','time'].every(key => Object.hasOwn(stars,key) && typeof stars[key] === 'boolean') && (!stars.time || stars.clear === true)
+  })
+}
 export interface TrialEvaluation extends TrialStars { readonly trialId: HeroTrialId; readonly runId: string }
 type TrialRun = Pick<RunStats, 'id' | 'hero' | 'specializationId' | 'victory' | 'bossDefeated' | 'seconds' | 'remainingHp'>
 

@@ -92,7 +92,7 @@ function parseEnvelope(raw: string, revision: number, version: MetaVersion): Env
     // Only malformed selection may be repaired. Invalid ownership is never discarded.
     const candidate = value.state
     if (version === 4 && !validateMetaState(candidate)) {
-      const legacy = { ...candidate, version: 3, hall: undefined }
+      const legacy = { ...candidate, version: 3, hall: undefined, heroTrialRecords: undefined }
       if (!validateMetaState(legacy) || !isObject(candidate.hall)
         || !validHallOwnership(candidate.hall.ownership, legacy)) return null
       candidate.hall = { ownership: candidate.hall.ownership, attunement: normalizeHallAttunement(candidate.hall.attunement, candidate.hall.ownership) }

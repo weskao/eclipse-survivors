@@ -37,6 +37,10 @@
       "spawnFrequency": 1.28
     }
   },
+  "heroTrials": {
+    "timeTargetSeconds": 180,
+    "roleTargets": { "knight": 1, "ranger": 15, "wizard": 12, "shadowblade": 6, "spirit-summoner": 15, "crimson-paladin": 3 }
+  },
   "objectives": {
     "boss-rush": {
       "timeLimitSeconds": 480,

@@ -1,5 +1,5 @@
 import { tuning } from './balance'
-import type { JobDef, JobId, MobType, SkillRarity, UpgradeId, WorldEventKind } from './types'
+import type { HeroId, JobDef, JobId, MobType, SkillRarity, UpgradeId, WorldEventKind } from './types'
 import type { SpecializationId } from './content/heroes'
 import type { WeaponKey } from './content/weapons/runtime'
 import type { BossId } from './content/bosses/definitions'
@@ -22,7 +22,7 @@ export const BALANCE = Object.freeze(tuning satisfies {
   events: { weights: Record<WorldEventKind, number> }
   enemies: { baseHp: Record<MobType, number> }
   bosses: { health: Record<BossId, number>; contactDamage: number; summonDamage: number }
-  modes: { objectives: Record<ObjectiveModeId, {
+  modes: { heroTrials: { timeTargetSeconds: number; roleTargets: Record<HeroId, number> }; objectives: Record<ObjectiveModeId, {
     timeLimitSeconds: number | null; surviveSeconds: number | null
     bossReadySeconds: number[]; relicReadySeconds: number[]
     waveReadySeconds: number[]; majorEventIntervalSeconds: number | null

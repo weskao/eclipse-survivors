@@ -32,6 +32,12 @@ describe('single-source numerical game balance', () => {
     expect(existsSync(resolve(process.cwd(), 'src/game/balance/balance.json'))).toBe(false)
   })
 
+  it('owns six preview trial role targets and the shared candidate deadline in modes.json', () => {
+    const rules = BALANCE.modes.heroTrials
+    expect(Object.keys(rules.roleTargets).sort()).toEqual([...Object.keys(JOB), ...Object.keys(HERO_DEFINITIONS)].sort())
+    expect(Object.values(rules.roleTargets).every(n => Number.isSafeInteger(n) && n > 0)).toBe(true)
+    expect(Number.isFinite(rules.timeTargetSeconds) && rules.timeTargetSeconds >= MODES.quick.duration!).toBe(true)
+  })
   it('keeps all six hero starting stats in one typed configuration', () => {
     for (const id of ['knight', 'ranger', 'wizard'] as const) {
       const expected = BALANCE.heroes.classic[id]

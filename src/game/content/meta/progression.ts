@@ -1,6 +1,7 @@
 import { BALANCE, researchCost, type ResearchId } from '../../config'
 import hallTuning from '../../balance/hall-effect-tuning.json'
 import type { RunStats } from '../../../meta/types'
+import { evaluateHeroTrial, getHeroTrialCriteria, mergeTrialStars, type HeroTrialEvidence } from '../objectives/hero-trials'
 import { mergeMonsterKills, validMonsterKills, isNamedBoss, type MonsterId } from '../../monster-catalog'
 import {
   ACHIEVEMENTS, MILESTONES, RESEARCH, STARTING_BONUSES, STARTING_EQUIPMENT,
@@ -24,6 +25,8 @@ export interface RunReceipt {
   heroId?: string
   /** Captured from the immutable Hall run snapshot at run start. */
   hallEmberBonus?: number
+  /** Explicit preview trial evidence; normal expeditions never set this. */
+  heroTrial?: HeroTrialEvidence
 }
 export interface GrantedReward { type: 'run' | 'achievement' | 'milestone'; id: string; embers: number }
 export interface ProgressResult { accepted: boolean; reason?: 'invalid' | 'duplicate' | 'ledger-full'; state: MetaState; rewards: GrantedReward[] }
@@ -119,6 +122,21 @@ export function applyCompletedRun(state: MetaState, receipt: RunReceipt): Progre
   const rejected = (reason: ProgressResult['reason']): ProgressResult => ({ accepted: false, reason, state, rewards: [] })
   if (!validateMetaState(state) || !isReceiptValid(receipt)) return rejected('invalid')
   const stats = receipt.stats
+  if (receipt.heroTrial !== undefined) {
+    const evidence = receipt.heroTrial
+    if (state.version !== 4 || state.cloudWallet || !evidence || stats.mode !== 'quick') return rejected('invalid')
+    const criteria = getHeroTrialCriteria(evidence.id)
+    if (!criteria || (stats.victory && evidence.elapsedSeconds > criteria.timeTargetSeconds)) return rejected('invalid')
+    const evaluated = evaluateHeroTrial(evidence.id, criteria, stats, evidence.roleEvents, evidence.elapsedSeconds)
+    if (!evaluated) return rejected('invalid')
+    if (state.runIds.includes(stats.id)) return rejected('duplicate')
+    if (state.runIds.length >= MAX_RUN_IDS) return rejected('ledger-full')
+    const next = cloneMetaState(state)
+    const prior = next.heroTrialRecords?.[evaluated.trialId] ?? { clear: false, role: false, time: false }
+    next.heroTrialRecords = { ...next.heroTrialRecords, [evaluated.trialId]: mergeTrialStars(prior, evaluated) }
+    next.runIds.push(stats.id)
+    return validateMetaState(next) ? { accepted: true, state: next, rewards: [] } : rejected('invalid')
+  }
   const hallBonus = receipt.hallEmberBonus ?? 0
   const maxHallBonus = state.version === 4 ? Math.min(hallTuning.emberCap, (state.hall?.ownership['hunt-fortune'] ?? 0) * hallTuning.fortune) : 0
   if (!nonnegative(hallBonus, maxHallBonus)) return rejected('invalid')
