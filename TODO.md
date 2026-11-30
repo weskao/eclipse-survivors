@@ -445,6 +445,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 - [ ] S01-07: Existing monster balance — Legacy and faction HP/ATK/speed/attack/recovery/telegraph/spawn/elite/wave pressure; no new identities, affixes or encounters.
 - [ ] S01-08: Existing boss balance — Audit BAL-01 exactly-once mode damage for contact/projectile/area/summon and BAL-02 phase correctness; preserve normal burst skip; legacy + four existing bosses, no mythic.
   - [x] BAL-01 mode scaling repair and isolated function checks (225 attacks + 9 summons); full integrated verification remains open.
+  - [x] BAL-02 remove duplicate named-boss phase updates from legacy AI; isolated RED 8/20 failed, GREEN 20/20 passed; full controller tests pending.
 - [ ] S01-09: Progression and economy — Measure XP/first upgrade/curve, cost and embers/min including losses; no unapproved cost/reward/schema/currency changes.
 - [ ] S01-10: Balance configuration & reports — Identify owner per tunable field; existing JSON only as needed; register/typed validation for touched domains, guard tests, same-seed paired report; approved tuning only.
   - [x] Offline matched-pair report validates scenario/seed and policy/fixture versions, step and flags, retains error/censored counts and only aggregates metrics measured on both sides (median and p90 delta). Four focused Node tests passed; real engine outputs, CSV export and full CI remain pending. Commit `d442d949`.

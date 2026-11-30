@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { hit, victoryConditionMet } from '../../combat'
 import { BALANCE } from '../../config'
+import { tickEnemies } from '../../enemies/ai'
 import { MODES, getMode } from '../../../meta/modes'
 import type { RunModeId } from '../../../meta/types'
 import { MAX_MOBS } from '../../constants'
@@ -384,5 +385,32 @@ describe('ES3 boss stagger and battlefield cleanse', () => {
     expect(state.shots).toHaveLength(1)
     expect(state.kill).toBe(1)
     expect(state.stars).toHaveLength(1)
+  })
+})
+
+describe('BAL-02 single phase authority', () => {
+  it.each(Object.keys(BOSS_DEFINITIONS) as BossId[])('%s skips phase 2 legitimately and announces phase 3 only once across both tick paths', id => {
+    const { state, hooks, controller, notices } = setup()
+    const boss = controller.spawn(state, id, { x: 190, y: 0 }, hooks)!
+    controller.tick(state, .01, hooks)
+    expect(controller.snapshot(state).telegraphs.length).toBeGreaterThan(0)
+    vi.mocked(hooks.message).mockClear()
+    boss.hp = boss.max * .25
+    tickEnemies(state, .01, hooks)
+    expect(boss.bossPhase).toBe(1)
+    expect(hooks.message).not.toHaveBeenCalled()
+    controller.tick(state, .01, hooks)
+    expect(boss.bossPhase).toBe(3)
+    expect(controller.snapshot(state).telegraphs).toHaveLength(0)
+    expect(notices.filter(event => event === 'phase')).toHaveLength(1)
+    expect(hooks.message).toHaveBeenCalledTimes(1)
+    tickEnemies(state, .01, hooks)
+    controller.tick(state, .01, hooks)
+    expect(notices.filter(event => event === 'phase')).toHaveLength(1)
+    expect(hooks.message).toHaveBeenCalledTimes(1)
+    hit(state, boss, boss.hp, hooks)
+    expect(state.kill).toBe(1)
+    expect(state.stars).toHaveLength(1)
+    expect(notices.filter(event => event === 'reward')).toHaveLength(1)
   })
 })

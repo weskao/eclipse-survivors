@@ -116,7 +116,8 @@ export function tickEnemies(s: GameState, dt: number, hooks: GameHooks): void {
     }
     e.stagger = Math.max(0, e.stagger - dt)
     e.slow = Math.max(0, e.slow - dt)
-    if (e.type === 'boss') updateBossPhase(s, e, hooks)
+    // Named encounters own phase transitions in their controller, ticked after this loop.
+    if (e.type === 'boss' && !e.bossArtId) updateBossPhase(s, e, hooks)
     const ai = brain(e)
     if (ai.releaseFx) ai.releaseFx = Math.max(0, ai.releaseFx - dt)
     if (ai.state === 'recover') {
