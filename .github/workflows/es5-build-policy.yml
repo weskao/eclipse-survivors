@@ -1,0 +1,42 @@
+name: ES5 matched build policy screening
+on:
+  push:
+    branches: [feature/es5-stage-01-combat-balance]
+    paths: ['.github/workflows/es5-build-policy.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: es5-build-policy-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  matched:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: mkdir -p artifacts/es5-build-policy
+      - name: Run matched build choice pairs
+        env:
+          ES5_BUILD_PAIR_SEED: ${{ matrix.seed }}
+          ES5_BUILD_PAIR_OUTPUT: artifacts/es5-build-policy/seed-${{ matrix.seed }}.jsonl
+        run: pnpm exec vitest run src/game/balance-simulation/runner.test.ts -t 'matched adaptive build policy screening'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: es5-build-policy-${{ matrix.seed }}
+          path: artifacts/es5-build-policy/*.jsonl
+          if-no-files-found: error

@@ -9,13 +9,40 @@ const POLICIES = {
   expert: { moveEvery: 120, specialEvery: 60, dashEvery: 120 },
 }
 export type ScreeningPolicy = keyof typeof POLICIES
+export type BuildChoicePolicy = 'first' | 'adaptive'
+
+export function chooseScreeningUpgrade<T extends { id: string; level?: number; isEvolution?: boolean }>(options: readonly T[], hero: {hp:number;max:number}, choice: BuildChoicePolicy): T | undefined {
+  if (choice==='first') return options[0]
+  const low=hero.hp/hero.max<.4
+  const score=(item: T) => {
+    if(low && (item.id==='maxhp'||item.id==='shield'))return 100
+    if(item.isEvolution || item.id.startsWith('evolution2:'))return 90
+    if(low && item.id==='heal')return 80
+    if(item.id==='damage'||item.id==='haste')return 50+(item.level??0)
+    if(item.id==='speed'||item.id==='magnet')return 30
+    return 40+(item.level??0)
+  }
+  return options.reduce<T|undefined>((best,item)=>!best||score(item)>score(best)?item:best,undefined)
+}
+
+export function chooseScreeningRelic<T extends {id:string;cursed:boolean}>(options: readonly T[], hero: {hp:number;max:number}, choice: BuildChoicePolicy): T | undefined {
+  if(choice==='first')return options[0]
+  const safe=options.filter(item=>!item.cursed)
+  if(hero.hp/hero.max<.4){
+    const recovery=['relics:tempered-plate','relics:guardian-sigil','relics:bulwark-ring','relics:dawn-feather','relics:merciful-seed','relics:vampire-fang']
+    return safe.find(item=>recovery.includes(item.id))??safe[0]
+  }
+  return safe[0]
+}
+
 const DIRECTIONS = [{ x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 }]
 
 /** Drive only normal engine commands. Offline policy is synthetic, not a human skill rating. */
-export function driveScreening(engine: Engine, horizonSeconds: number, policy: ScreeningPolicy) {
+export function driveScreening(engine: Engine, horizonSeconds: number, policy: ScreeningPolicy, buildChoice: BuildChoicePolicy = 'first') {
   if (!Number.isFinite(horizonSeconds) || horizonSeconds <= 0 || horizonSeconds > 900)
     throw new RangeError('Expected a positive screening horizon <= 900 seconds')
   if (!Object.hasOwn(POLICIES, policy)) throw new RangeError('Unknown screening policy')
+  if (buildChoice!=='first' && buildChoice!=='adaptive') throw new RangeError('Unknown build choice policy')
   const s = engine.state
   const mode = () => engine.state.mode
   if (mode() !== 'play' || s.time !== 0 || !s.hero) throw new Error('Expected a newly started run')
@@ -32,14 +59,14 @@ export function driveScreening(engine: Engine, horizonSeconds: number, policy: S
       if (++choices > 128) throw new Error('Choice loop exceeded its bound')
       const treasure = engine.ui.specialChoice
       if (treasure) {
-        const item = treasure.items[0]
+        const item = chooseScreeningRelic(treasure.items, s.hero!, buildChoice)
         for (const option of treasure.items) count(offered, option.id)
         if (item) {
           engine.chooseTreasure(item.id)
           if (engine.ui.specialChoice !== treasure) count(chosen, item.id)
         } else engine.cancelTreasure()
       } else {
-        const upgrade = engine.ui.upgrades[0]
+        const upgrade = chooseScreeningUpgrade(engine.ui.upgrades, s.hero!, buildChoice)
         if (!upgrade) throw new Error('Level screen has no available choice')
         for (const option of engine.ui.upgrades) count(offered, option.id)
         const beforeQueue = s.levelQueue

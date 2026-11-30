@@ -10,7 +10,7 @@ import { HALL_GROUPS } from '../content/meta/hall-talents'
 import { META_V3_HEAD_KEY, META_V3_SLOT_KEYS, META_V4_HEAD_KEY, META_V4_SLOT_KEYS } from '../content/meta/store'
 import type { HeroId } from '../types'
 import { makeFixture, type InvestmentStage } from './fixtures'
-import { driveScreening, type ScreeningPolicy } from './runner'
+import { driveScreening, chooseScreeningUpgrade, chooseScreeningRelic, type ScreeningPolicy } from './runner'
 
 // Only replace browser I/O. Combat, progression, UI decisions and receipts are real.
 function memoryStorage(entries: [string, string][] = []) {
@@ -204,3 +204,51 @@ describe.skipIf(!process.env.ES5_CRASH_REPLAY)('screening crash replay', () => {
     expect(Number.isFinite(result.damageDealt)).toBe(true)
   }, 120_000)
 })
+
+describe('adaptive offline build policy (not production auto-selection)',()=>{
+  it('chooses offered healing under pressure, evolution when safe, and retains first policy',()=>{
+    const hero={hp:20,max:100}
+    const options=[{id:'damage',level:2},{id:'shield',level:0},{id:'blade-tempest',isEvolution:true}]
+    expect(chooseScreeningUpgrade(options,hero,'first')?.id).toBe('damage')
+    expect(chooseScreeningUpgrade(options,hero,'adaptive')?.id).toBe('shield')
+    expect(chooseScreeningUpgrade(options,{hp:90,max:100},'adaptive')?.id).toBe('blade-tempest')
+    expect(chooseScreeningUpgrade([],hero,'adaptive')).toBeUndefined()
+  })
+  it('prioritizes a safe defensive relic when injured, never invents choices or forces a curse',()=>{
+    const items=[{id:'relics:blood-coin',cursed:true},{id:'relics:storm-crown',cursed:false},{id:'relics:tempered-plate',cursed:false}]
+    expect(chooseScreeningRelic(items,{hp:20,max:100},'adaptive')?.id).toBe('relics:tempered-plate')
+    expect(chooseScreeningRelic(items.slice(0,1),{hp:20,max:100},'adaptive')).toBeUndefined()
+    expect(chooseScreeningRelic(items,{hp:20,max:100},'first')?.id).toBe('relics:blood-coin')
+  })
+  it('replays a real engine adaptive build deterministically and never claims an unoffered choice',()=>{
+    const run=()=>{const result=driveScreening(startFixture('ranger','early','quick',2),45,'expert','adaptive');resetFixture();return result}
+    const a=run(),b=run()
+    expect(a).toEqual(b)
+    expect(Object.entries(a.build.chosen).every(([id,n])=>n<=(a.build.offered[id]??0))).toBe(true)
+  })
+})
+it.skipIf(!process.env.ES5_BUILD_PAIR_SEED)('matched adaptive build policy screening',()=>{
+  const seed=Number(process.env.ES5_BUILD_PAIR_SEED)
+  const output=process.env.ES5_BUILD_PAIR_OUTPUT
+  if(!Number.isSafeInteger(seed)||seed<1||!output||!process.env.GITHUB_SHA)throw new Error('Missing pinned paired context')
+  writeFileSync(output,'')
+  const heroes=HALL_GROUPS.filter(g=>g.kind==='hero').map(g=>g.id as HeroId)
+  const stages=['early','mature'] as const
+  const modes=Object.keys(MODES) as RunModeId[]
+  let pairs=0,firstWins=0,adaptiveWins=0
+  for(const hero of heroes)for(const stage of stages)for(const mode of modes){
+    const horizon=Math.min(900,MODES[mode].duration??900)
+    const results=[]
+    for(const choice of ['first','adaptive'] as const){
+      try {
+        const result=driveScreening(startFixture(hero,stage,mode,seed),horizon,'expert',choice)
+        results.push({choice,outcome:result.outcome,seconds:result.seconds,kills:result.kills,hp:result.hp,level:result.level,damageDealt:result.damageDealt,damageTaken:result.damageTaken,healing:result.telemetry.healing,bodyContactDamage:result.telemetry.bodyContactDamage,firstUpgradeAt:result.telemetry.firstUpgradeAt,embers:result.embers,build:result.build})
+      } finally {resetFixture()}
+    }
+    firstWins+=Number(results[0]?.outcome==='win');adaptiveWins+=Number(results[1]?.outcome==='win')
+    appendFileSync(output,JSON.stringify({sha:process.env.GITHUB_SHA,seed,hero,stage,mode,horizon,policy:'expert',results})+'\n')
+    pairs++
+  }
+  expect(pairs).toBe(108)
+  console.log(JSON.stringify({seed,pairs,firstWins,adaptiveWins}))
+},90*60*1000)
