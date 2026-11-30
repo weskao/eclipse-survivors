@@ -523,6 +523,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 - [ ] S05-PRODUCTION: Public gameplay verified.
 
 ### Stage 06 — Hero Trials + Build Lab
+- [ ] S06-RECEIPT: Require matching trial mode and minimum real victory time in addition to actual boss identity and hero; preserve role-only stars on legitimate losses. Isolated actual evaluator RED 2/4 → GREEN 4/4; full CI pending.
 - [ ] S06-SCOPE: M01 six first-tier trials, then remaining 12 as independently complete; M07 isolated reward-free lab; domain ownership, TDD and evidence per roadmap.
   - [ ] Inherit fractional relic recovery regression fix from 6f295ea: zero regen and curse drain cannot create HP, positive recovery uses shared accounting. Isolated RED 4/7 failures → GREEN 7/7; branch full CI pending.
   - [x] Candidate B screening 46456034775 at cd565bc: 402/402 valid, zero errors/missing; Ranger 0/57.

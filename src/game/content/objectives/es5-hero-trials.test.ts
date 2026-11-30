@@ -4,7 +4,7 @@ import { MODES } from '../../../meta/modes'
 
 const id = 'hero-trial:knight:1'
 const rule = { roleTarget: 3, timeTargetSeconds: 150 }
-const result = { id: 'run-1', hero: 'knight' as const, victory: true, bossDefeated: true, seconds: 150, remainingHp: 20, monsterKills: { 'infernal-titan': 1 } }
+const result = { id: 'run-1', hero: 'knight' as const, mode: 'quick' as const, victory: true, bossDefeated: true, seconds: 150, remainingHp: 20, monsterKills: { 'infernal-titan': 1 } }
 describe('Hero Trial star evaluation', () => {
   it('projects exact simulation evidence without claiming a time star before clear', () => {
     const a = projectHeroTrialProgress(id, rule, 0, 0)
@@ -66,4 +66,11 @@ describe('Hero Trial star evaluation', () => {
     expect(mergeTrialStars(merged, later)).toEqual(merged)
     expect(mergeTrialStars({ clear: false, role: false, time: false }, later)).toEqual({ clear: false, role: true, time: false })
   })
+})
+
+it('rejects cross-mode or prematurely completed receipts even when the correct boss was killed',()=>{
+  expect(evaluateHeroTrial(id,rule,{...result,mode:'standard'},3,150)).toBeNull()
+  expect(evaluateHeroTrial(id,rule,{...result,seconds:149},3,149)).toBeNull()
+  expect(evaluateHeroTrial(id,rule,{...result,seconds:100,victory:false},3,100)?.role).toBe(true)
+  expect(evaluateHeroTrial(id,rule,result,3,150)?.clear).toBe(true)
 })
