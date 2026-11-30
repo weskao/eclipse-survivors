@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { buildMatrix } from './matrix.mjs'
-import { summarizeScreening } from './report.mjs'
+import { compareRuns, summarizeScreening } from './report.mjs'
 
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'))
 const heroes = readJson('src/game/balance/heroes.json')
@@ -41,4 +41,10 @@ if (command === 'plan') {
   writeFileSync(join(dir, 'runs.csv'), [fields.concat(metrics).map(csv).join(','), ...runs.map(row => fields.map(key => row[key]).concat(metrics.map(key => row.metrics[key])).map(csv).join(','))].join('\n') + '\n')
   console.log(JSON.stringify({ ...context, expected: summary.expected, measured: summary.measured, missing: summary.missing, outcomes: summary.outcomes, complete: summary.complete, deviceMetrics: summary.deviceMetrics }))
   if (!summary.complete) process.exitCode = 1
-} else throw new Error('Expected plan or collect')
+} else if (command === 'compare') {
+  const candidate = process.argv[5]
+  if (!seedArg || !candidate) throw new Error('Specify baseline and candidate runs.json paths')
+  const report = compareRuns(readJson(seedArg), readJson(candidate))
+  writeFileSync(join(dir, 'comparison.json'), JSON.stringify(report, null, 2))
+  console.log(JSON.stringify({ pairs: report.pairs, measuredPairs: report.measuredPairs, errorPairs: report.errorPairs, baselineCodeSha: report.baselineCodeSha, candidateCodeSha: report.candidateCodeSha }))
+} else throw new Error('Expected plan, collect or compare')

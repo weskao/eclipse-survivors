@@ -24,34 +24,56 @@ function median(values) {
   return sorted.length % 2 ? sorted[i] : (sorted[i - 1] + sorted[i]) / 2
 }
 
+function addPairedMetrics(samples, left, right) {
+  for (const [metric, value] of Object.entries(left.metrics)) {
+    const candidate = right.metrics[metric]
+    if (!Number.isFinite(value) || !Number.isFinite(candidate)) continue
+    if (!samples.has(metric)) samples.set(metric, { before: [], after: [], delta: [] })
+    const sample = samples.get(metric)
+    sample.before.push(value)
+    sample.after.push(candidate)
+    sample.delta.push(candidate - value)
+  }
+}
+
+function pairedMetrics(samples) {
+  return Object.fromEntries([...samples].map(([key, sample]) => {
+    const sorted = [...sample.delta].sort((x, y) => x - y)
+    return [key, { count: sorted.length, medianBefore: median(sample.before), medianAfter: median(sample.after), medianDelta: median(sorted), p90Delta: sorted[Math.ceil(sorted.length * 0.9) - 1] }]
+  }))
+}
+
 export function compareRuns(before, after) {
   if (contextKeys.some(key => before[key] == null || before[key] !== after[key]) || !before.configSha || !after.configSha) {
     throw new RangeError('Incompatible simulation context')
   }
   const a = indexRuns(before.runs), b = indexRuns(after.runs)
   if (!a.index.size || a.index.size !== b.index.size) throw new RangeError('Unmatched scenarios')
-  const samples = new Map()
+  const samples = new Map(), cells = new Map()
+  let measuredPairs = 0
   for (const [key, left] of a.index) {
     const right = b.index.get(key)
     if (!right) throw new RangeError('Unmatched scenarios')
+    const { heroId, stage, mode, policy, horizonSeconds } = left
+    const cellKey = JSON.stringify([heroId, stage, mode, policy, horizonSeconds])
+    if (!cells.has(cellKey)) cells.set(cellKey, { heroId, stage, mode, policy, horizonSeconds, pairs: 0, measuredPairs: 0, beforeOutcomes: outcomes(), afterOutcomes: outcomes(), samples: new Map() })
+    const cell = cells.get(cellKey)
+    cell.pairs++
+    cell.beforeOutcomes[left.outcome]++
+    cell.afterOutcomes[right.outcome]++
     if (left.outcome === 'error' || right.outcome === 'error') continue
-    for (const [metric, value] of Object.entries(left.metrics)) {
-      const candidate = right.metrics[metric]
-      if (!Number.isFinite(value) || !Number.isFinite(candidate)) continue
-      if (!samples.has(metric)) samples.set(metric, { before: [], after: [], delta: [] })
-      const sample = samples.get(metric)
-      sample.before.push(value)
-      sample.after.push(candidate)
-      sample.delta.push(candidate - value)
-    }
+    measuredPairs++
+    cell.measuredPairs++
+    addPairedMetrics(samples, left, right)
+    addPairedMetrics(cell.samples, left, right)
   }
   return {
-    baselineSha: before.configSha, candidateSha: after.configSha, pairs: a.index.size,
+    baselineSha: before.configSha, candidateSha: after.configSha,
+    baselineCodeSha: before.codeSha ?? null, candidateCodeSha: after.codeSha ?? null,
+    pairs: a.index.size, measuredPairs, errorPairs: a.index.size - measuredPairs,
     beforeOutcomes: a.counts, afterOutcomes: b.counts,
-    metrics: Object.fromEntries([...samples].map(([key, sample]) => {
-      const sorted = [...sample.delta].sort((x, y) => x - y)
-      return [key, { count: sorted.length, medianBefore: median(sample.before), medianAfter: median(sample.after), medianDelta: median(sorted), p90Delta: sorted[Math.ceil(sorted.length * 0.9) - 1] }]
-    })),
+    metrics: pairedMetrics(samples),
+    cells: [...cells.values()].map(({ samples, ...cell }) => ({ ...cell, errorPairs: cell.pairs - cell.measuredPairs, metrics: pairedMetrics(samples) })),
     deviceMetrics: 'not measured',
   }
 }
