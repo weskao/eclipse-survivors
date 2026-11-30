@@ -524,6 +524,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 
 ### Stage 06 — Hero Trials + Build Lab
 - [ ] S06-SCOPE: M01 six first-tier trials, then remaining 12 as independently complete; M07 isolated reward-free lab; domain ownership, TDD and evidence per roadmap.
+  - [ ] Inherit fractional relic recovery regression fix from 6f295ea: zero regen and curse drain cannot create HP, positive recovery uses shared accounting. Isolated RED 4/7 failures → GREEN 7/7; branch full CI pending.
   - [x] Candidate B screening 46456034775 at cd565bc: 402/402 valid, zero errors/missing; Ranger 0/57.
   - [x] Candidate C screening 46456190848 at 0ce8a3f: 402/402 valid, zero errors/missing; Ranger 1/57 (tier III), tier I/II still zero.
   - [ ] Review matched outcomes and actual selected builds; improve Ranger viability without changing trial criteria; rerun current-HEAD recovery parity and verify full CI.

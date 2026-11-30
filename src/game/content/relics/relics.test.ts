@@ -263,3 +263,28 @@ it('records actual HP granted by Tempered Plate and does not revive defeated her
   expect(s.combatTelemetry.healing).toBe(24)
   expect(acquireRelic(s,'relics:tempered-plate')).toBe(false)
 })
+
+it('does not create free fractional HP when no regeneration is owned', () => {
+  const s=setup()
+  s.hero!.hp=.25
+  tickRelicRecovery(s,.25)
+  expect(s.hero!.hp).toBe(.25)
+  expect(s.combatTelemetry.healing).toBe(0)
+})
+it('records only actual positive fractional recovery and never turns curse drain into healing', () => {
+  const s=setup()
+  acquireRelic(s,'relics:dawn-feather')
+  s.hero!.hp=.25
+  tickRelicRecovery(s,.25)
+  expect(s.hero!.hp).toBeCloseTo(.45)
+  expect(s.combatTelemetry.healing).toBeCloseTo(.2)
+  const cursed=setup()
+  acquireRelic(cursed,'relics:hollow-idol')
+  cursed.hero!.hp=.25
+  tickRelicRecovery(cursed,.25)
+  expect(cursed.hero!.hp).toBe(.25)
+  expect(cursed.combatTelemetry.healing).toBe(0)
+  cursed.hero!.hp=1.1
+  tickRelicRecovery(cursed,.25)
+  expect(cursed.hero!.hp).toBe(1)
+})
