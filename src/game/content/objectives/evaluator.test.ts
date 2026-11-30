@@ -140,3 +140,12 @@ describe('deadline and explicit withdrawal regression', () => {
     }
   })
 })
+
+it.each([['boss-rush', 480], ['relic-hunt', 480], ['cursed-expedition', 420], ['chaos-arena', 330]] as const)('%s times out exactly on its 60 Hz deadline without a completed objective', (mode, duration) => {
+  let s = createObjectiveState(mode)
+  for (let i = 0; i < duration * 60 - 1; i++) s = advanceObjective(s, tick(1 / 60))
+  expect(s.status).toBe('active')
+  s = advanceObjective(s, tick(1 / 60))
+  expect(s.seconds).toBe(duration)
+  expect(s).toMatchObject({ status: 'defeat', defeatReason: 'timeout' })
+})

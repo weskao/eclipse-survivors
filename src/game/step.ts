@@ -12,7 +12,7 @@ import { hasWonRun } from '../meta/modes'
 import { tickWorld } from './events'
 import { resolveObstacleCollision } from './world'
 import { tickEnemies, tickEnemyProjectiles } from './enemies/ai'
-import { minmax } from './math'
+import { advanceRunClock, minmax } from './math'
 import { moveHero } from './movement'
 import { addXp } from './progression'
 import { sceneIndexAt, setScene } from './scene'
@@ -21,7 +21,7 @@ import { tickSpawning } from './spawn'
 import type { GameHooks, GameState, Hero, MoveInput } from './types'
 
 function tickTimers(s: GameState, hero: Hero, dt: number): void {
-  s.time += dt
+  s.time = advanceRunClock(s.time, dt)
   expireKillStreak(s)
   s.worldClock += dt
   hero.attack -= dt
@@ -98,7 +98,7 @@ function moveShots(s: GameState, hero: Hero, dt: number, hooks: GameHooks, facti
   // The required boss must never disappear just because the player moved far away.
   s.mobs = s.mobs.filter((e) => {
     if (e.hp <= 0) return false
-    if (e.type === 'boss') return true
+    if (e.type === 'boss' || e.objectiveWave) return true
     const dx = e.x - hero.x, dy = e.y - hero.y
     return dx * dx + dy * dy < 1700 * 1700
   })

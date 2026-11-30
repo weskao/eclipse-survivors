@@ -54,10 +54,12 @@ import { markHeroSpecialAnimation } from './render/animation'
 import { loadWorldRuntimeImages } from './render/es2/production-world'
 import { setScene } from './scene'
 import { spawnOpeningWave, spawnMob } from './spawn'
+import { createWaveDirector, type WaveDirector } from './content/director'
+import { pointIsClear } from './world'
 import { actorPose, createState, currentSceneInfo, resetRun, type Pose } from './state'
 import { step } from './step'
 import { emptyHud, equippedSkillHud, type GameCommands, type UiState } from './store'
-import type { AbilityId, ContentEvent, ContentId, EvolutionId, GameHooks, GameMode, GameState, HeroId, JobId, MoveInput, Point, UpgradeId } from './types'
+import type { AbilityId, ContentEvent, ContentId, EvolutionId, GameHooks, GameMode, GameState, HeroId, JobId, MoveInput, Point, UpgradeId, WorldEvent } from './types'
 
 const TREASURE_AUDIO_TIERS = ['common', 'rare', 'epic', 'legendary', 'cursed'] as const
 
@@ -348,6 +350,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let art: Artwork | null = null
   let heroSpecialization: HeroSpecializationAdapter | ClassicHeroActive | null = null
   let objectiveRuntime: ObjectiveRuntime | null = null
+  let chaosDirector: WaveDirector | null = null
+  let nextChaosAttempt = 0
+  let pendingObjectiveRelic: WorldEvent | null = null
+  let nextRelicAttempt = 0
   const arrivalWarning = () => getBossArrivalWarning(s, objectiveRuntime?.snapshot() ?? null,
     bosses ? bossIds[bossSequence % bossIds.length]! : null)
   let worldEvents: LiveWorldEvents | null = null
@@ -420,6 +426,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       ? (state, event) => {
         contentRegistry.emit(state, event, hooks)
         if (state === s) worldEvents?.onContentEvent(event)
+        if (state === s && event.type === 'scene-change' && pendingObjectiveRelic) {
+          objectiveRuntime?.discardRelic(pendingObjectiveRelic)
+          pendingObjectiveRelic = null
+        }
         if (state === s && event.type === 'kill' && event.mob.type === 'boss' && factions) {
           factions.runtime.projectiles.length = 0
           factions.runtime.zones.length = 0
@@ -432,6 +442,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         }
       }
       : undefined,
+    collectObjectiveRelic: pickup => {
+      if (pickup !== pendingObjectiveRelic || !objectiveRuntime?.collectRelic(pickup)) return false
+      pendingObjectiveRelic = null
+      ui.objectiveProgress = objectiveRuntime.snapshot()
+      return true
+    },
     openTreasure: relicsEnabled ? (state, chestId, tier) => {
       const offer = openTreasure(state, chestId, random, undefined, tier)
       if (!offer) return false
@@ -638,9 +654,13 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     factions?.reset(difficulty?.unscaledModifiers)
     objectiveRuntime = isObjectiveModeId(ui.runMode)
       ? createObjectiveRuntime(ui.runMode, (_state, evaluation) => {
-        if (s.mode === 'play') end(evaluation.status === 'victory')
+        if (s.mode === 'play' || s.mode === 'level') end(evaluation.status === 'victory')
       })
       : null
+    chaosDirector = ui.runMode === 'chaos-arena' ? createWaveDirector({ mode: 'chaos-arena', seed: s.directorSeed }) : null
+    nextChaosAttempt = 0
+    pendingObjectiveRelic = null
+    nextRelicAttempt = 0
     if (objectiveRuntime) bossSequence = 0
     heroSpecialization = isSpecializationId(s.heroId)
       ? createHeroRosterAdapter(s, s.heroId, heroHooks, random)
@@ -813,6 +833,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     s.worldClock += s.mode === 'play' || (s.mode === 'level' && ui.upgradeEffect === 'still') ? 0 : dt * 0.3
     if (s.mode !== 'play') return
     step(s, dt, moveVector(keys, stick), hooks, contentRegistry, bossAdapter, factions ?? undefined)
+    // Count the simulated frame even if it opened an upgrade/treasure choice.
+    // Use the authoritative combat clock, never the paused ambient clock.
+    if (objectiveRuntime && (ui.mode === 'play' || ui.mode === 'level')) {
+      objectiveRuntime.tick(s.time - objectiveRuntime.snapshot().seconds, true)
+      if (ui.mode === 'level') ui.objectiveProgress = objectiveRuntime.snapshot()
+    }
     if (ui.bossPhaseReveal && (s.time >= ui.bossPhaseReveal.expiresAt || !s.mobs.some(m => m.hp > 0 && m.bossArtId === ui.bossPhaseReveal?.boss))) ui.bossPhaseReveal = null
     if (s.mode !== 'play') return
     heroSpecialization?.tick(dt)
@@ -823,18 +849,45 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     // A reward may have opened during this tick; leave the existing score untouched.
     if (s.mode !== 'play') return
     if (objectiveRuntime) {
-      objectiveRuntime.tick(dt, true)
-      if (s.mode !== 'play') return
       // The first scheduled boss is a real controller-owned actor. A registered
       // mob death, never a timer or a metadata-only ID, advances the objective.
       // Endless events only advance on a real, committed world interaction.
-      const eventIndex = objectiveRuntime.plan().eventIndex
+      const plan = objectiveRuntime.plan()
+      const eventIndex = plan.eventIndex
       if (eventIndex !== null && worldEvents) {
         const marker = worldEvents.director.active[0]
         if (marker) objectiveRuntime.registerEvent(eventIndex, marker)
       }
-      const stage = objectiveRuntime.plan().bossStage
+      const stage = plan.bossStage
       const hero = s.hero
+      if (plan.relicIndex !== null && !pendingObjectiveRelic && s.time >= nextRelicAttempt) {
+        nextRelicAttempt = s.time + .25
+        if (trySpawnEvent(s, 'shrine', random, plan.relicIndex)) {
+          const pickup = s.events.at(-1)!
+          if (objectiveRuntime.registerRelic(plan.relicIndex, pickup)) pendingObjectiveRelic = pickup
+          else s.events.pop()
+        }
+      }
+      if (chaosDirector && hero && plan.waveIndex !== null && s.time >= nextChaosAttempt) {
+        nextChaosAttempt = s.time + .25
+        const other = factions?.runtime.enemies.length ?? 0
+        const decision = chaosDirector.advance({ timeSeconds: s.time, activeMobs: s.mobs.length + other,
+          hero, viewport: { width: Math.max(1, s.W), height: Math.max(1, s.H) }, completedWaves: objectiveRuntime.snapshot().waves,
+          completedBosses: objectiveRuntime.snapshot().bosses,
+          canSpawnAt: (x, y, radius) => pointIsClear(s.currentScene, { x, y }, Math.max(32, radius)) })
+        if (decision.waveIndex === plan.waveIndex) {
+          const cohort = []
+          for (const request of decision.spawns) {
+            if (request.waveIndex !== plan.waveIndex || request.type === 'boss') continue
+            const actor = spawnMob(s, undefined, other, { type: request.type, elite: request.elite,
+              point: request, objectiveWave: true, telegraphSeconds: request.telegraphSeconds })
+            if (actor) cohort.push(actor)
+          }
+          if (objectiveRuntime.spawnWave(plan.waveIndex, cohort)) {
+            hooks.message('⚠ 混沌競技場 · 第 ' + plan.waveIndex + ' 波')
+          } else chaosDirector.retryWave(plan.waveIndex)
+        }
+      }
       if (stage !== null && hero && bosses) {
         const id = bossIds[(stage - 1) % bossIds.length]!
         const spawned = bosses.spawn(s, id, { x: hero.x + 245, y: hero.y }, hooks)
@@ -1469,6 +1522,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       ui.worldEventChoice = null
       ui.worldEventMarkers = []
       worldEvents?.reset()
+      chaosDirector = null
+      pendingObjectiveRelic = null
+      objectiveRuntime = null
+      ui.objectiveProgress = null
       heroSpecialization = null
       ui.heroSpecial = null
       syncMenuSelection()

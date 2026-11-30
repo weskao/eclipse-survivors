@@ -28,7 +28,8 @@ export function rollChestTier(rng: () => number = random): TreasureTier {
 }
 
 /** Bounded placement retries with terrain and occupancy checks. */
-export function trySpawnEvent(s: GameState, kind: WorldEventKind, rng: () => number = random): boolean {
+export function trySpawnEvent(s: GameState, kind: WorldEventKind, rng: () => number = random, objectiveRelic?: number): boolean {
+  if (objectiveRelic !== undefined && (s.runMode !== 'relic-hunt' || kind !== 'shrine')) return false
   const hero = s.hero
   if (!hero || s.events.length >= BALANCE.events.maxActive || (kind === 'bargain' && hero.hp <= BALANCE.events.bargainMinHp)) return false
   const placement = BALANCE.events.legacyPlacement
@@ -39,7 +40,8 @@ export function trySpawnEvent(s: GameState, kind: WorldEventKind, rng: () => num
     if (!pointIsClear(s.currentScene, point, placement.terrainClearance) || !clearApproach(s.currentScene, hero, point)) continue
     if (s.events.some(e => Math.hypot(e.x - point.x, e.y - point.y) < placement.minSeparation)) continue
     if (s.mobs.some(e => e.hp > 0 && Math.hypot(e.x - point.x, e.y - point.y) < e.r + placement.mobClearance)) continue
-    s.events.push({ id: ++s.eventSerial, kind, ...point, expiresAt: s.time + BALANCE.events.lifetime,
+    s.events.push({ id: ++s.eventSerial, kind, ...point, expiresAt: objectiveRelic === undefined ? s.time + BALANCE.events.lifetime : Infinity,
+      ...(objectiveRelic !== undefined ? { objectiveRelic } : {}),
       ...(kind === 'chest' ? { tier: rollChestTier(rng), spawnedAt: s.time } : {}) })
     return true
   }
@@ -117,7 +119,15 @@ export function tickWorld(s: GameState, dt: number, hooks: GameHooks): void {
   }
   for (const event of s.events) {
     if (Math.hypot(event.x - hero.x, event.y - hero.y) > 39) continue
-    if (activateEvent(s, event.kind, hooks, event.id, event.tier)) event.expiresAt = -1
+    if (event.objectiveRelic !== undefined) {
+      // This marker is a required collectible, never a normal healing shrine.
+      const expiry = event.expiresAt
+      event.expiresAt = -1
+      if (hooks.collectObjectiveRelic?.(event)) {
+        hooks.sfx('pickup')
+        hooks.message('✦ 已獲得聖物')
+      } else event.expiresAt = expiry
+    } else if (activateEvent(s, event.kind, hooks, event.id, event.tier)) event.expiresAt = -1
     if (s.mode !== 'play') break
   }
   s.events = s.events.filter(e => e.expiresAt > s.time)

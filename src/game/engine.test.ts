@@ -943,3 +943,57 @@ it('keeps the dedicated Shadowblade Q cue while damaging an explicit nearby targ
   expect(engine.state.mobs[0]!.hp).toBeLessThan(10000)
   expect(audio.cues).toEqual(['shadowblade-special'])
 })
+
+describe('objective gameplay clock integration', () => {
+  it('counts the frame that opens a level choice, then freezes until actual gameplay resumes', () => {
+    engine.selectRunMode('boss-rush')
+    engine.start()
+    const s = engine.state, hero = s.hero!
+    hero.xp = hero.need - 1
+    s.stars.push({ x: hero.x, y: hero.y, value: 2, t: 0 })
+    engine.advance(.125)
+    expect(s.mode).toBe('level')
+    expect(engine.ui.objectiveProgress?.seconds).toBeCloseTo(s.time)
+    const paused = s.time
+    engine.advance(.125)
+    expect(s.time).toBe(paused)
+    expect(engine.ui.objectiveProgress?.seconds).toBeCloseTo(paused)
+    engine.chooseUpgrade(engine.ui.upgrades[0]!.id)
+    engine.advance(.125)
+    expect(s.time).toBeCloseTo(.25)
+    expect(engine.ui.objectiveProgress?.seconds).toBeCloseTo(s.time)
+  })
+})
+
+it('Chaos Arena materializes only one actual required cohort at its first gate', () => {
+  engine.selectRunMode('chaos-arena')
+  engine.start()
+  const s = engine.state
+  s.time = 15
+  engine.advance(.016)
+  const first = s.mobs.filter(m => m.objectiveWave)
+  expect(first.length).toBeGreaterThan(0)
+  expect(first.every(m => m.hp > 0 && m.ai?.state === 'recover')).toBe(true)
+  expect(engine.ui.objectiveProgress?.waves).toBe(0)
+  engine.advance(.016)
+  expect(s.mobs.filter(m => m.objectiveWave)).toEqual(first)
+  expect(s.mobs.some(m => m.type === 'boss')).toBe(false)
+})
+
+it('Relic Hunt registers an actual collectible only after its readiness gate and credits collision once', () => {
+  engine.selectRunMode('relic-hunt')
+  engine.start()
+  const s = engine.state
+  s.time = 25
+  engine.advance(.016)
+  const pickup = s.events.find(e => e.objectiveRelic === 1)
+  expect(pickup).toBeDefined()
+  expect(engine.ui.objectiveProgress?.relics).toBe(0)
+  s.hero!.x = pickup!.x; s.hero!.y = pickup!.y
+  engine.advance(.016)
+  expect(engine.ui.objectiveProgress?.relics).toBe(1)
+  expect(s.events).not.toContain(pickup)
+  engine.advance(.016)
+  expect(engine.ui.objectiveProgress?.relics).toBe(1)
+  expect(s.mobs.some(m => m.type === 'boss')).toBe(false)
+})

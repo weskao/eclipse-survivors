@@ -30,6 +30,8 @@ export interface ObjectiveRuntime {
   defeatMob(actor: Mob): boolean
   /** Invoke after the real pickup was consumed; object identity prevents phantom credits. */
   collectRelic(pickup: object): boolean
+  /** Scene teardown may remove a pending world marker; retry the same index, never credit it. */
+  discardRelic(pickup: object): boolean
   /** Real damage to an already collected protected relic. */
   damageRelic(amount: number): boolean
   /** Only committed world-event transactions count. */
@@ -155,6 +157,11 @@ export function createObjectiveRuntime(
       pendingRelic = null
       collectedRelics.add(pickup)
       return apply({ type: 'relic-collected', index })
+    },
+    discardRelic(pickup) {
+      if (pendingRelic?.entity !== pickup) return false
+      pendingRelic = null
+      return true
     },
     damageRelic(amount) {
       if (!active() || state.mode !== 'relic-hunt' || state.relics === 0

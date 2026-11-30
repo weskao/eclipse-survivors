@@ -186,3 +186,17 @@ describe('lifecycle, replay, difficulty and legacy safety', () => {
     expect(rates.every(rate => rate.enemyHp > 0 && rate.spawnFrequency > 0)).toBe(true)
   })
 })
+
+it('discarding a scene-owned uncollected relic retries the same index without granting progress', () => {
+  const run = createObjectiveRuntime('relic-hunt')
+  run.tick(25)
+  const old = {}, replacement = {}
+  expect(run.registerRelic(1, old)).toBe(true)
+  expect(run.discardRelic({})).toBe(false)
+  expect(run.discardRelic(old)).toBe(true)
+  expect(run.snapshot().relics).toBe(0)
+  expect(run.plan().relicIndex).toBe(1)
+  expect(run.collectRelic(old)).toBe(false)
+  expect(run.registerRelic(1, replacement)).toBe(true)
+  expect(run.collectRelic(replacement)).toBe(true)
+})

@@ -245,3 +245,17 @@ it('makes all fifteen non-boss catalog identities reachable through ordinary pro
   expect([...legacy].sort()).toEqual(LEGACY_MONSTER_IDS.filter(id => id !== 'boss').sort())
   expect([...factions].sort()).toEqual(Object.keys(ENEMY_DEFINITIONS).sort())
 })
+
+it('spawns the exact accepted objective actor and delays aggression', () => {
+  const s = setup()
+  const point = Array.from({ length: 16 }, (_, i) => ({ x: 400 + i * 50, y: 300 })).find(p => pointIsClear(s.currentScene, p, 32))!
+  expect(point).toBeDefined()
+  const actor = spawnMob(s, undefined, 0, { type: 'slime', elite: false, point, objectiveWave: true, telegraphSeconds: 1.2 })
+  expect(actor).toBe(s.mobs[0])
+  expect(actor).toMatchObject({ ...point, objectiveWave: true, ai: { state: 'recover', timer: 1.2 } })
+})
+it('Chaos Arena leaves subsequent waves to its objective scheduler', () => {
+  const s = setup(); s.runMode = 'chaos-arena'; s.time = 15
+  tickSpawning(s, .016, spyHooks())
+  expect(s.mobs).toHaveLength(0)
+})

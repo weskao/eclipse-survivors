@@ -173,3 +173,20 @@ it('uses deterministic chest rarity buckets and passes the advertised tier to th
   expect(openTreasure).toHaveBeenCalledWith(s,1,'legendary')
   expect(s.events).toHaveLength(0)
 })
+
+it('an objective relic is a real collision pickup, not a healing shrine', () => {
+  const s = make(); s.runMode = 'relic-hunt'; s.hero!.hp = 40
+  expect(trySpawnEvent(s, 'shrine', seeded(91), 1)).toBe(true)
+  const pickup = s.events[0]!
+  expect(pickup.expiresAt).toBe(Infinity)
+  const accepted = vi.fn(() => true)
+  const h: GameHooks = { ...hooks(), collectObjectiveRelic: accepted }
+  tickWorld(s, .016, h)
+  expect(accepted).not.toHaveBeenCalled()
+  s.hero!.x = pickup.x; s.hero!.y = pickup.y
+  tickWorld(s, .016, h)
+  tickWorld(s, .016, h)
+  expect(accepted).toHaveBeenCalledExactlyOnceWith(pickup)
+  expect(s.events).not.toContain(pickup)
+  expect(s.hero!.hp).toBe(40)
+})

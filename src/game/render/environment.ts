@@ -99,7 +99,7 @@ export function drawWorldMarkers(ctx: Ctx2D, s: GameState, ox: number, oy: numbe
     const y = e.y + oy
     if (x < -45 || x > s.W + 45 || y < -45 || y > s.H + 45) continue
     const tier = e.kind === 'chest' ? e.tier : undefined
-    const glow = tier ? tierColors[tier] : colors[e.kind]
+    const glow = e.objectiveRelic !== undefined ? '#ffdb86' : tier ? tierColors[tier] : colors[e.kind]
     softGlow(ctx, x, y - 11, 46, glow, .43)
     if (tier && tier !== 'common') {
       ctx.save(); ctx.translate(x, y - 47); ctx.scale(.34, 1.8)
@@ -117,10 +117,10 @@ export function drawWorldMarkers(ctx: Ctx2D, s: GameState, ox: number, oy: numbe
       ctx.drawImage(chest, x - 24, y - 40 - drop, 48, 48)
     } else if (e.kind === 'magnet' && world?.magnet && ready(world.magnet)) {
       ctx.drawImage(world.magnet, x - 24, y - 40, 48, 48)
-    } else ctx.fillText(symbols[e.kind], x, y - 14)
+    } else ctx.fillText(e.objectiveRelic !== undefined ? '◆' : symbols[e.kind], x, y - 14)
     ctx.fillStyle = '#101a23db'; ctx.fillRect(x - 49, y + 11, 98, 20)
     ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = glow
-    ctx.fillText(t(tier ? tierTitles[tier] : titles[e.kind]), x, y + 25)
+    ctx.fillText(t(e.objectiveRelic !== undefined ? '聖物' : tier ? tierTitles[tier] : titles[e.kind]), x, y + 25)
     ctx.restore()
   }
   if (!s.challengePoint) return
