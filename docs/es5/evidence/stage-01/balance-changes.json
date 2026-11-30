@@ -39,7 +39,7 @@
     "candidateMissing": 0
   },
   "contactRebaseline": {
-    "status": "pending",
+    "status": "paired-screening-complete-review-pending",
     "inboundCodeSha": "7c642fbdd58d663ccaaf5e9e52974f39750e64e6",
     "priorEvidence": "historical-pre-contact",
     "candidateNumericChanges": [
@@ -52,7 +52,7 @@
         "changePercent": -50,
         "reason": "Separate time growth of passive body damage from active attacks; preserve opening, elite and mode baseline",
         "approval": "owner requested implementation",
-        "status": "candidate-paired-screening-pending",
+        "status": "candidate-paired-screening-complete-final-acceptance-pending",
         "baselineCodeSha": "1b6a6e96a59f838dea9d1ea36268e7acab8f1218",
         "baselineRun": 46453277084,
         "isolatedCases": 72
@@ -67,7 +67,7 @@
         "reason": "Reduce compound elite body pressure while retaining active elite ATK and HP",
         "isolatedTrialCandidateSha": "cd565bce029c6e36ba85dbb6990f97bb23c2f113",
         "approval": "owner requested implementation",
-        "status": "candidate-paired-screening-pending",
+        "status": "candidate-paired-screening-complete-final-acceptance-pending",
         "baselineRun": 46453277084,
         "baselineCodeSha": "447e06d966272131a84682c2db8c5043c9f9df10",
         "trialHeroCandidateSha": "0ce8a3f309d9eb0cf9112671ffaf14b2faeaef6d"
@@ -81,7 +81,7 @@
         "changePercent": 7.4074074074,
         "reason": "Post-contact role screen 0/57 plus 0/30 tactical runs; modest starting survivability",
         "approval": "owner requested implementation",
-        "status": "candidate-paired-screening-pending",
+        "status": "candidate-paired-screening-complete-final-acceptance-pending",
         "baselineRun": 46453277084,
         "baselineCodeSha": "447e06d966272131a84682c2db8c5043c9f9df10",
         "trialHeroCandidateSha": "0ce8a3f309d9eb0cf9112671ffaf14b2faeaef6d"
@@ -95,7 +95,7 @@
         "changePercent": 9.0909090909,
         "reason": "Improve early single-target clear without changing attack speed, range or Q",
         "approval": "owner requested implementation",
-        "status": "candidate-paired-screening-pending",
+        "status": "candidate-paired-screening-complete-final-acceptance-pending",
         "baselineRun": 46453277084,
         "baselineCodeSha": "447e06d966272131a84682c2db8c5043c9f9df10",
         "trialHeroCandidateSha": "0ce8a3f309d9eb0cf9112671ffaf14b2faeaef6d"
@@ -109,7 +109,7 @@
         "changePercent": 8,
         "reason": "Lowest original HP and short melee reach; modest buffer without added invulnerability",
         "approval": "owner requested implementation",
-        "status": "candidate-paired-screening-pending",
+        "status": "candidate-paired-screening-complete-final-acceptance-pending",
         "baselineRun": 46453277084,
         "baselineCodeSha": "447e06d966272131a84682c2db8c5043c9f9df10",
         "trialHeroCandidateSha": "0ce8a3f309d9eb0cf9112671ffaf14b2faeaef6d"
@@ -120,6 +120,37 @@
       "bodyContactHits",
       "bodyContactDamagePerMinute",
       "bodyContactDamageShare"
-    ]
+    ],
+    "pairedEvidence": {
+      "run": 46463801573,
+      "baselineRun": 46453277084,
+      "candidateARun": 46455330263,
+      "combinedRun": 46456348564,
+      "pairsPerComparison": 8100,
+      "errorPairs": 0,
+      "baseline": {
+        "win": 528,
+        "loss": 7199,
+        "censored": 373
+      },
+      "candidateA": {
+        "win": 576,
+        "loss": 7029,
+        "censored": 495
+      },
+      "combined": {
+        "win": 596,
+        "loss": 6965,
+        "censored": 539
+      },
+      "medianBodyDamagePerMinute": {
+        "before": 70.22138100339993,
+        "after": 63.389231865939465
+      },
+      "medianSeconds": {
+        "before": 86.26666666666665,
+        "after": 92.5333333333333
+      }
+    }
   }
 }

@@ -22,3 +22,6 @@ Run 46453277084 (1b6a6e9) baseline 8100/8100, 528 win/7199 loss/373 censored/0 e
 
 ## Pinned artifact comparison
 Use GitHub Actions read-only cross-run artifact downloads, existing comparison CLI and explicit 8100-pair/zero-error/SHA checks. A baseline and candidate reports are complete. Combined candidate included only if original pinned run succeeded; otherwise no combined result asserted. Store actual comparison.json and emit metrics for review. Current paired workflow not yet executed; no paired numeric acceptance claimed.
+
+## Post-contact matched evidence and fractional recovery
+46463801573 produced two exact 8,100-row comparisons, zero error/missing. Baseline 528/7199/373; A 576/7029/495; combined 596/6965/539 (win/loss/censored). Median body damage/min 70.2214 → 63.3892, median time 86.2667 → 92.5333. Final acceptance/per-cell and build review remain pending. c9c77ae verify job 142007065233 green (2839 passed / 28 skipped), browser separate. Relic recovery bug: old Math.max(1,...) injected fractional HP even without regen and during curse drain. New shared healHero for positive regeneration; drain only when above 1; no change to nonlethal curse policy. Actual-source isolated RED 4/7 failed → GREEN 7/7, new Vitest tests authored first, full CI pending. No numeric reward/rarity change.
