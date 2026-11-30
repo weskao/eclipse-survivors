@@ -193,3 +193,26 @@ it.each([undefined,'rank'] as const)('keeps the shared ceremony through a same-r
     expect(w.find('[data-hall-upgraded]').exists()).toBe(false)
   }finally{w.unmount();vi.useRealTimers()}
 })
+
+it('keeps the selected purchase stable when scrolling generates pointer boundary events; previews actual movement', async () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true }))
+  const wrapper = mount(HallGrowthBoard, { props: { nodes: [node('first', 0), node('second', 0)] } })
+  try {
+    await wrapper.get('[data-hall-inspect="first"]').trigger('click')
+    const second = wrapper.get('[data-hall-node="second"]')
+    // A layout/scroll change can enter a node under a stationary pointer.
+    await second.trigger('pointerenter', { pointerType: 'mouse' })
+    expect(wrapper.get('[data-hall-confirm]').attributes('data-hall-purchase')).toBe('first')
+    expect(wrapper.get('[data-hall-confirm]').attributes('disabled')).toBeUndefined()
+    await second.trigger('pointermove', { pointerType: 'mouse' })
+    expect(wrapper.get('[data-hall-confirm]').attributes('data-hall-purchase')).toBe('second')
+    expect(wrapper.get('[data-hall-confirm]').attributes('disabled')).toBeDefined()
+    await second.trigger('pointerleave', { pointerType: 'mouse' })
+    expect(wrapper.get('[data-hall-confirm]').attributes('data-hall-purchase')).toBe('first')
+    await wrapper.get('[data-hall-confirm]').trigger('click')
+    expect(wrapper.emitted('purchase')?.[0]?.[0]).toMatchObject({ id: 'first' })
+  } finally {
+    wrapper.unmount()
+    vi.unstubAllGlobals()
+  }
+})

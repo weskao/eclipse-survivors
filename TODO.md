@@ -450,6 +450,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 - [ ] S01-12: Browser/device QA — Real player path, both locales, desktop/tablet/foldable/phone portrait+landscape, numeric UI parity, music continuity, performance and applicable art/device manual gates.
 - [ ] S01-13: Documentation and changelog — Update root TODO IDs, Wave steps and Master references with evidence, bilingual player-visible changelog per release-process; version only coordinated with actual authorized release.
 - [ ] S01-14: Exact HEAD CI — Commit/push only target, check every applicable workflow at exact HEAD; canceled/stale not pass; record blockers and separate Release-ready/Published gates.
+  - [ ] Verify repair of baseline CI #46301628873: native @3x run-review filename validation and scroll-stable Hall purchase; rerun full verification on current HEAD. Existing RED confirmed; no GREEN claim yet.
 - [ ] S01-GATE: Release-ready (all required TDD/CI/QA evidence and scope complete).
 - [ ] S01-MERGED: Authorized integration into develop, reverified.
 - [ ] S01-PUBLISHED: Authorized deployment/tag/Release verified.
