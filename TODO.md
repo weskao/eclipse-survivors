@@ -28,7 +28,8 @@ Target branch: `feature/es4-adventurer-hall-skill-ecosystem`. Check an individua
 ### Stage 05 — Frost Sovereign
 - [x] Batch 40 review-only delivery: nine separated PNG parts (head, torso, cloak, two upper arms, two forearms, staff, crystal), ZIP/README/import.sh/checksums, source pixels and edge-contact metadata, simulated WebP dimension/alpha verification. No native 3× or runtime approval implied.
 - [x] Batch 40 remote inventory: nine WebP paths and manifest confirmed at `5cb43ab4`.
-- [ ] Batch 40 independently recompute hashes and assembly/pivot/staff-grip review; three source components have edge contact and need inspection before promotion.
+- [x] Batch 40 independently fetched all nine WebP binaries at `5cb43ab4`; recomputed SHA-256, byte counts, RIFF dimensions and alpha flags, 9/9 matched the manifest.
+- [ ] Batch 40 assembly/pivot/staff-grip visual review; three source components have edge contact and need inspection before promotion.
 - [x] Implement opt-in Frost P2 rigid rig route using shared registry and per-ID lazy cache; staff is a provisional hand attachment. Full CI and live visual verification pending.
 - [ ] Author realistic, canonical ice-armored hood, torso, cloak, upper/forearms and staff parts (Batch 40 onwards); record native 3× part density and pivots.
 - [ ] Assemble P1/P2/P3, all eight body states and every actual attack; verify staff/hand attachment and ice VFX synchronization.
