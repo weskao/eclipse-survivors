@@ -33,7 +33,8 @@ export function healHero(s: GameState, amount: number, cap = Infinity): number {
   const hero = s.hero
   if (!hero || hero.hp <= 0 || hero.hp >= hero.max || !Number.isFinite(amount) || amount <= 0) return 0
   const before = hero.hp
-  hero.hp = Math.min(hero.max, before + Math.min(cap, amount * (hero.relicHealingMultiplier ?? 1)))
+  const oathMultiplier = s.difficulty && 'healingMultiplier' in s.difficulty ? s.difficulty.healingMultiplier : 1
+  hero.hp = Math.min(hero.max, before + Math.min(cap, amount * (hero.relicHealingMultiplier ?? 1)) * oathMultiplier)
   const restored = hero.hp - before
   s.combatTelemetry.healing += restored
   return restored

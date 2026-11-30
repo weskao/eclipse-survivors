@@ -550,7 +550,8 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 - [ ] S07-OVERFLOW: Inherit Stage 04 lethal overflow conservation and extend isolated ordered phase gate to all four bosses; actual-source gate RED 2/8 → GREEN 8/8, real controller tests/CI pending. No public mythic form or attacks.
 - [ ] S07-SCOPE: B03/B04, D4–D5 and compatible A01–12; no unimplemented oath; domain ownership, TDD and evidence per roadmap.
   - [ ] Isolated D3–D5 stat resolver with only A01–03 effective stat oaths, immutable capped combined modifiers and ordinary tier parity; 11 isolated checks passed, real spawn Vitest/CI pending. No UI/settlement or mythic activation.
-  - [ ] B03/B04 mechanics, remaining A04–12, unlock compatibility and actual reward acceptance pending; no public selection until complete.
+  - [ ] A05 Barren Land candidate: immutable two-point snapshot, shared healing owner, relic/cap interactions and D1 parity; isolated Node RED 5 failed → GREEN 7 passed; real Vitest, CI and paired screening pending.
+  - [ ] B03/B04 mechanics, remaining A04/A06–12, unlock compatibility and actual reward acceptance pending; no public selection until complete.
 - [ ] S07-GATE: Independently release-ready (all applicable verification).
 - [ ] S07-MERGED: Authorized integration and reverify.
 - [ ] S07-PUBLISHED: Authorized deployment/tag/Release.

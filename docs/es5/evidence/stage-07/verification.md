@@ -1,3 +1,7 @@
 # Stage 07 evidence
 
 Base c54928f0133c328ae66fbbe3a2d174ac397f5130 Stage 04 candidate, not accepted. Ruling: implement only three stat oaths as isolated candidates; D3–D5 numbers and cap per design spec, config owner difficulties (same modifier lifecycle). Explicit API validates unlocked tier and rejects Quick/unknown/duplicate/no-op oaths; ordinary D0–D2 selector unchanged. Combined modifiers use additive mode + tier + effective oath, clamp and freeze; eligible reward candidate not connected to wallet. RED missing function, GREEN 11/11 isolated actual function; real spawn Vitest authored, CI pending. Not implemented B03/B04, remaining oath mechanics, unlocks, public UI, settlement or art. No release activation.
+
+## A05 — Barren Land (candidate only)
+
+Base `9036f49ca735e6a613f6f43e9cc714205f61025e`. Adds the specified two-point healing oath to the isolated mastery snapshot, with its provisional 0.80 multiplier in `difficulties.json`. Ruling: apply after the existing relic-adjusted per-heal cap, before missing-HP clamp, to prevent capped lifesteal bypass; no changes to damage or blood costs, public selection or wallet. Local Node 22 isolated copies of the two actual functions with Standard-mode/config/state fixtures: 7 cases, RED 5 failed (unsupported oath and ignored healing factor), GREEN 7 passed. This is not the locked Node 24/pnpm Vitest suite. Added real-state Vitest and balance validation; full CI, paired balance screening, artwork/UI, physical QA and release gates remain open. No public activation.

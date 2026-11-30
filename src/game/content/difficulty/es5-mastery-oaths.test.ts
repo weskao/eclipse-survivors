@@ -3,6 +3,7 @@ import { resolveMasteryRunConfig, resolveRunConfig } from './run-config'
 import { createHero, createState } from '../../state'
 import { spawnMob } from '../../spawn'
 import { BALANCE } from '../../config'
+import { healHero } from '../../combat-telemetry'
 
 describe('isolated mastery and effective stat oaths', () => {
   it('rejects locked/quick/unknown/duplicate selections, and never exposes future tiers through the original selector', () => {
@@ -32,5 +33,38 @@ describe('isolated mastery and effective stat oaths', () => {
     expect(Object.isFrozen(config.oaths)).toBe(true)
     expect(Object.isFrozen(config.modifiers)).toBe(true)
     expect(resolveRunConfig('standard','d1',true,['d1']).modifiers.enemyDamage).toBe(1)
+  })
+
+  it('resolves Barren Land once and assigns only its candidate reward points', () => {
+    const selected=['barren-land']
+    const config=resolveMasteryRunConfig('standard','d3',['d3'],selected)
+    selected.length=0
+    expect(config.oaths).toEqual(['barren-land'])
+    expect(config.healingMultiplier).toBe(.8)
+    expect(config.eligibleRewardBonus).toBeCloseTo(.21)
+    expect(Object.isFrozen(config)).toBe(true)
+    expect(()=>resolveMasteryRunConfig('standard','d3',['d3'],['barren-land','barren-land'])).toThrow()
+  })
+  it('applies Barren Land at the shared heal owner and records only restored HP', () => {
+    const s=createState(); const hero=createHero('knight'); s.hero=hero; hero.hp=30
+    s.difficulty=resolveMasteryRunConfig('standard','d3',['d3'],['barren-land'])
+    expect(healHero(s,12)).toBeCloseTo(9.6)
+    expect(hero.hp).toBeCloseTo(39.6)
+    expect(s.combatTelemetry.healing).toBeCloseTo(9.6)
+    hero.relicHealingMultiplier=.5
+    expect(healHero(s,12)).toBeCloseTo(4.8)
+    expect(healHero(s,50,8)).toBeCloseTo(6.4)
+    for(const amount of [-2,0,NaN,Infinity]) expect(healHero(s,amount)).toBe(0)
+    hero.hp=0
+    expect(healHero(s,12)).toBe(0)
+  })
+  it('preserves healing for lower tiers, no oath and absent difficulty', () => {
+    const s=createState(); const hero=createHero('knight'); s.hero=hero; hero.hp=30
+    s.difficulty=resolveMasteryRunConfig('standard','d3',['d3'],[])
+    expect(healHero(s,12)).toBe(12)
+    s.difficulty=resolveRunConfig('standard','d1',true,['d1'])
+    expect(healHero(s,12)).toBe(12)
+    delete s.difficulty
+    expect(healHero(s,12)).toBe(12)
   })
 })

@@ -48,7 +48,13 @@ export function resolveMasteryRunConfig(mode: RunModeId, difficulty: MasteryDiff
   const raw={enemyHp:tier.enemyHp,enemyDamage:tier.enemyDamage,enemySpeed:tier.enemySpeed,spawnFrequency:tier.spawnFrequency}
   const modifiers={enemyHp:Math.min(caps.enemyHp,base.enemyHp+raw.enemyHp-1),enemyDamage:Math.min(caps.enemyDamage,base.enemyDamage+raw.enemyDamage-1),enemySpeed:Math.min(caps.enemySpeed,raw.enemySpeed),spawnFrequency:Math.min(caps.spawnFrequency,base.spawnFrequency+raw.spawnFrequency-1)}
   let points=0
+  let healingMultiplier=1
   for(const id of requested) {
+    if (id==='barren-land') {
+      healingMultiplier=config.healingOathCandidate.multiplier
+      points+=config.healingOathCandidate.points
+      continue
+    }
     if (!Object.hasOwn(config.statOathCandidates,id)) throw new RangeError('Unimplemented oath')
     const oath=config.statOathCandidates[id as StatOathId]
     const stat=oath.stat as 'enemyDamage'|'enemyHp'|'enemySpeed'
@@ -59,5 +65,5 @@ export function resolveMasteryRunConfig(mode: RunModeId, difficulty: MasteryDiff
     points+=oath.points
   }
   if(points>config.oathPointCap)throw new RangeError('Oath budget exceeded')
-  return Object.freeze({mode,difficulty,modifiers:Object.freeze(modifiers),unscaledModifiers:Object.freeze(raw),oaths:Object.freeze([...requested]),eligibleRewardBonus:Math.min(config.masteryRewardCap,tier.eligibleRewardBonus+points*config.oathRewardPerPoint)})
+  return Object.freeze({mode,difficulty,modifiers:Object.freeze(modifiers),unscaledModifiers:Object.freeze(raw),healingMultiplier,oaths:Object.freeze([...requested]),eligibleRewardBonus:Math.min(config.masteryRewardCap,tier.eligibleRewardBonus+points*config.oathRewardPerPoint)})
 }

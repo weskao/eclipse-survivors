@@ -50,6 +50,11 @@ describe('single-source numerical game balance', () => {
     expect(Object.keys(config.masteryCandidates)).toEqual(['d3','d4','d5'])
     expect(Object.values(config.statOathCandidates).every(o=>o.points>0 && o.delta>0 && Object.hasOwn(config.caps,o.stat))).toBe(true)
     expect(config.masteryRewardCap).toBeLessThanOrEqual(1)
+    expect(config.healingOathCandidate.multiplier).toBeGreaterThan(0)
+    expect(config.healingOathCandidate.multiplier).toBeLessThan(1)
+    expect(Number.isInteger(config.healingOathCandidate.points)).toBe(true)
+    expect(config.healingOathCandidate.points).toBeGreaterThan(0)
+    expect(config.healingOathCandidate.points).toBeLessThanOrEqual(config.oathPointCap)
   })
 
   it('keeps all six hero starting stats in one typed configuration', () => {
