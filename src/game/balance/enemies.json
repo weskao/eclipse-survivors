@@ -299,5 +299,25 @@
       "phantom",
       "necromancer"
     ]
-  ]
+  ],
+  "encounterThreatBudget": 40,
+  "encounterEliteThreat": 8,
+  "encounterThreatWeights": {
+    "slime": 1,
+    "bat": 2,
+    "goblin": 1,
+    "golem": 5,
+    "warlock": 3,
+    "boss": 8,
+    "shadow-assassin": 2,
+    "necromancer": 4,
+    "dark-archer": 3,
+    "plague-carrier": 4,
+    "shield-guardian": 5,
+    "phantom": 2,
+    "fire-imp": 2,
+    "frost-wraith": 3,
+    "berserker": 5,
+    "crystal-sentinel": 5
+  }
 }

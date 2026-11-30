@@ -38,7 +38,7 @@ export function resetRun(s: GameState): void {
   s.content = { levels: {}, cooldowns: {}, effects: [] }
   s.mobs = []; s.fallenMobs = []; s.shots = []; s.enemyShots = []; s.stars = []; s.fx = []; s.swipes = []
   s.time = 0; s.kill = 0; s.killStreak = emptyKillStreak(); s.spawnT = 0; s.bossSpawned = false; s.bossDefeated = false
-  s.combatTelemetry = emptyCombatTelemetry(); s.directorSeed = 0; s.factionSpawnWindow = 0; s.factionSpawnSequence = 0
+  s.combatTelemetry = emptyCombatTelemetry(); s.directorSeed = 0; s.factionSpawnWindow = 0; s.factionSpawnSequence = 0; s.encounterThreat = undefined
   s.damageDealt = 0; s.damageTaken = 0; s.xpGainMultiplier = 1; s.pickupGainMultiplier = 1; s.defeatedTypes = {}; s.defeatedBosses = {}
   s.numberFx = []; s.impactWaves = []; s.lightningFx = []; s.motionEchoes = []
   s.cameraKick = 0; s.cameraKickAngle = undefined; s.lastCameraKickAt = -Infinity; s.cam.x = s.cam.y = 0; s.levelQueue = 0; s.currentScene = 0

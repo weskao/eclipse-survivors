@@ -8,7 +8,7 @@ import { BALANCE } from './config'
 import { resolveRunConfig } from './content/difficulty/run-config'
 import { MAX_MOBS } from './constants'
 import { dist, seeded, setRandom } from './math'
-import { createHero, createState } from './state'
+import { createHero, createState, resetRun } from './state'
 import type { GameHooks, GameState } from './types'
 import { nearbyObstacles, pointIsClear } from './world'
 
@@ -305,4 +305,46 @@ it('D2 rotates all eight candidate faction rosters in real spawn pulses without 
       expect(bridge.runtime.enemies[0]!.kind).toBe(rosters[cycle]![sequence])
     }
   }
+})
+
+it('D2 assault spends one shared threat budget on accepted ordinary and faction actors, not on time or kills',()=>{
+  const s=setup(), bridge=createFactionBridge({random:seeded(10)})
+  s.runMode='endless';s.bossSpawned=true;s.directorSeed=0
+  s.difficulty=resolveRunConfig('endless','d2',true,['d2'])
+  const tuning=BALANCE.enemies
+  const weights=tuning.encounterThreatWeights
+  const cost=(id:keyof typeof weights,elite:boolean)=>elite?tuning.encounterEliteThreat:weights[id]
+  let total=0
+  setRandom(seeded(8))
+  for(let i=0;i<130;i++){
+    s.time=20+i*.075;s.spawnT=0
+    tickSpawning(s,.016,spyHooks(),undefined,0,bridge)
+    total+=s.mobs.reduce((sum,m)=>sum+cost(m.type,m.elite),0)
+    total+=bridge.runtime.enemies.reduce((sum,e)=>sum+cost(e.kind,!!e.affix),0)
+    s.mobs=[];bridge.runtime.enemies.length=0
+  }
+  expect(total).toBeGreaterThan(0)
+  expect(total).toBeLessThanOrEqual(tuning.encounterThreatBudget)
+  expect(s.encounterThreat?.remaining).toBe(tuning.encounterThreatBudget-total)
+  expect(s.encounterThreat?.cycle).toBe(0)
+  s.time=68;s.spawnT=0
+  tickSpawning(s,.016,spyHooks(),undefined,0,bridge)
+  expect(s.encounterThreat?.cycle).toBe(1)
+  expect(s.encounterThreat?.remaining).toBeGreaterThan(0)
+  resetRun(s)
+  expect(s.encounterThreat).toBeUndefined()
+})
+it('does not consume threat for a rejected placement or change legacy D1 spawn budget',()=>{
+  const s=setup()
+  const threat={cycle:0,remaining:1}
+  const near=s.hero!
+  expect(spawnMob(s,undefined,0,{type:'golem',elite:false,angle:0},false,threat)).toBeUndefined()
+  expect(threat.remaining).toBe(1)
+  const obstacle=nearbyObstacles(0,near.x,near.y,1000)[0]!
+  expect(spawnMob(s,undefined,0,{type:'slime',elite:false,point:obstacle},false,threat)).toBeUndefined()
+  expect(threat.remaining).toBe(1)
+  expect(spawnMob(s,undefined,0,{type:'slime',elite:false},false,threat)).toBeDefined()
+  expect(threat.remaining).toBe(0)
+  expect(spawnMob(s,undefined,0,{type:'slime',elite:false},false,threat)).toBeUndefined()
+  expect(spawnMob(s,undefined,0,{type:'slime',elite:false})).toBeDefined()
 })

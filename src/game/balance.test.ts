@@ -192,3 +192,10 @@ describe('single-source numerical game balance', () => {
     expect(state.mobs[0]!.max).toBe(BALANCE.enemies.baseHp.boss)
   })
 })
+
+it('covers the full existing enemy catalog with finite candidate encounter threat weights',()=>{
+  const {encounterThreatWeights,encounterThreatBudget,encounterEliteThreat}=BALANCE.enemies
+  expect(Object.keys(encounterThreatWeights).sort()).toEqual([...Object.keys(BALANCE.enemies.baseHp),...Object.keys(BALANCE.enemies.factions)].sort())
+  expect(Object.values(encounterThreatWeights).every(v=>Number.isInteger(v)&&v>0&&v<=encounterEliteThreat)).toBe(true)
+  expect(encounterThreatBudget).toBeGreaterThan(encounterEliteThreat)
+})

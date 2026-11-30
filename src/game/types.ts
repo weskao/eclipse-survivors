@@ -179,6 +179,8 @@ export interface GameState {
   directorSeed: number
   factionSpawnWindow: number
   factionSpawnSequence: number
+  /** Per-assault D2 candidate budget; reset on a new cycle or run. */
+  encounterThreat?: { cycle: number; remaining: number }
   damageDealt: number
   damageTaken: number
   /** Applied once when starting a run; no in-combat config reads. */

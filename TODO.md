@@ -532,6 +532,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 - [ ] S04-PRODUCTION: Public gameplay verified.
 
 ### Stage 05 — Monster Evolution II
+- [ ] S05-THREAT: Inherit shared D2 assault threat budget from Stage 03 (78033c3); eight rosters retained. Exact CI and paired pressure acceptance pending.
 - [ ] S05-SCOPE: E06–10, EL05–08, EN05–08; domain ownership, TDD and evidence per roadmap.
   - [ ] EN05–08 candidate existing-identity faction rosters: fire/ice, heavy, artillery/chaser, mixed; use same live pulse and original cap, not extra spawn loop. Isolated RED 9/18 → GREEN 18/18; full CI and threat budget remain pending.
   - [ ] E06–10 and EL05–08 unique variants/affixes, original assets and real pressure/fairness acceptance pending.
