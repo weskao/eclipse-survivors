@@ -4,18 +4,30 @@ on:
     branches: [feature/es5-stage-06-hero-trials]
     paths:
       - '.github/workflows/es5-hero-role-screening.yml'
+      - 'scripts/balance-simulation/hero-trial-report*.mjs'
       - 'src/game/engine.ts'
+      - 'src/game/state.ts'
+      - 'src/game/step.ts'
+      - 'src/game/spawn.ts'
+      - 'src/game/config.ts'
+      - 'src/meta/modes.ts'
+      - 'src/game/enemies/**'
+      - 'src/game/content/director/**'
+      - 'src/game/content/bosses/**'
       - 'src/game/content/meta/**'
       - 'src/game/combat-telemetry.ts'
       - 'src/game/combat.ts'
       - 'src/game/content/heroes/**'
       - 'src/game/content/objectives/hero-trials.ts'
-      - 'src/game/content/enemies/integration.ts'
+      - 'src/game/content/enemies/**'
       - 'src/game/balance-simulation/**'
       - 'src/game/balance/**'
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: es5-hero-trial-screening-${{ github.sha }}
+  cancel-in-progress: false
 jobs:
   role-evidence:
     runs-on: ubuntu-24.04
@@ -26,6 +38,9 @@ jobs:
         hero: [knight, ranger, wizard, shadowblade, spirit-summoner, crimson-paladin]
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
       - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320
       - uses: actions/setup-node@v4
         with:
@@ -45,4 +60,35 @@ jobs:
         with:
           name: es5-role-screening-${{ matrix.hero }}
           path: artifacts/es5-role-screening/
+          if-no-files-found: error
+  collect:
+    needs: role-evidence
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test scripts/balance-simulation/hero-trial-report.test.mjs
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: es5-role-screening-*
+          path: artifacts/es5-role-screening/shards
+          merge-multiple: true
+      - name: Validate exact coverage and summarize real evidence
+        run: |
+          mkdir -p artifacts/es5-role-screening/shards
+          export ES5_CONFIG_SHA="$(git rev-parse HEAD:src/game/balance)"
+          node scripts/balance-simulation/hero-trial-report-cli.mjs artifacts/es5-role-screening
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: es5-hero-trial-report
+          path: artifacts/es5-role-screening/summary.json
           if-no-files-found: error
