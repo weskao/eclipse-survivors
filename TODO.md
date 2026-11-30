@@ -48,7 +48,10 @@ Target branch: `feature/es4-adventurer-hall-skill-ecosystem`. Check an individua
 - [x] Batch 42 remote import and independent binary verification: all nine WebP hashes, byte counts, RIFF dimensions and alpha flags match manifest at `cb1960e0`.
 - [x] Implement opt-in Seraph P2 rigid rig using the shared registry and bounded paired wing sampling; four Bosses now have P2 prototype routes. Isolated routing/wing checks passed; CI and live visual QA pending.
 - [x] Deliver Batch 43 review ZIP: five transparent PNG components (halo, paired wing roots and outer wings), original pixel/alpha metadata, README/import.sh/checksums; simulated WebP conversion passed.
-- [ ] Batch 43 remote import and hash verification; separate head from halo, assemble jointed wings, validate pivots and actual native 3× density. Halo touches original top; avoid double halo. Titan knee parts and Abyss cloth still pending.
+- [x] Batch 43 remote import and independent binary verification: 5/5 SHA-256, byte counts, RIFF dimensions and alpha flags match at `a0fb70ad`.
+- [x] Implement optional four-piece Seraph wing hierarchy with all-or-nothing loading and original whole-wing fallback; bounded outer flex and shared switch retained. Live joint/pivot QA pending.
+- [x] Deliver Batch 44 review-only ZIP: ten original-pixel transparent PNG parts across all four Bosses; README/import.sh/checksums; simulated conversion and local Git commit/push succeeded.
+- [ ] Batch 44 remote import and binary verification, separate Seraph head/halo, Titan knee articulation, Abyss/Frost cloth refinement and per-part native 3× validation. Preserve original halo until replacement head is verified.
 - [ ] Batch 42/43 source fringes, pivot alignment, actual native 3× density and live assembly visual approval.
 - [ ] Author realistic canonical faceless gold/ivory body, crown, halo, wings, arms and robes; segmented feather and cloth assets.
 - [ ] Assemble P1/P2/P3; wing and robe motion, actual skills, transform and death, with bounded secondary motion.

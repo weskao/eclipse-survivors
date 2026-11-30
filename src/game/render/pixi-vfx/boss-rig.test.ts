@@ -1,12 +1,25 @@
 import { describe, expect, it } from 'vitest'
 import type { BossBodyMotion, BossSnapshot } from '../../content/bosses/controller'
-import { selectBossRig, sampleBossRig } from './boss-rig'
+import { selectBossRig, sampleBossRig, hasSegmentedSeraphWings, SERAPH_SEGMENTED_WINGS } from './boss-rig'
 
 const body = (pose: BossBodyMotion['pose'], progress = 0, phase: 1 | 2 | 3 = 2): BossBodyMotion => ({ pose, progress, phase, x: 0, y: 0 })
 const snapshot = (id: BossSnapshot['id'] = 'abyss-monarch', phase: 1 | 2 | 3 = 2): BossSnapshot =>
   ({ id, phase, bodyMotion: body('idle', 0, phase), telegraphs: [], projectiles: [] })
 
 describe('boss rig routing', () => {
+  it('requires all four wing segments before replacing either original wing', () => {
+    expect(hasSegmentedSeraphWings(() => true)).toBe(true)
+    expect(hasSegmentedSeraphWings(() => false)).toBe(false)
+    for (const missing of SERAPH_SEGMENTED_WINGS) {
+      expect(hasSegmentedSeraphWings(part => part !== missing)).toBe(false)
+    }
+  })
+  it('keeps outer wing flex bounded and continuous across cast boundaries', () => {
+    expect(sampleBossRig(body('windup', 1), 0).outerWing).toBeCloseTo(sampleBossRig(body('attack', 0), 0).outerWing)
+    expect(sampleBossRig(body('attack', 1), 0).outerWing).toBeCloseTo(sampleBossRig(body('recover', 0), 0).outerWing)
+    for (let i = 0; i <= 100; i++) expect(Math.abs(sampleBossRig(body('attack', i / 100), i / 10).outerWing)).toBeLessThanOrEqual(.12)
+  })
+
   it('keeps legacy art unless the single switch, supported phase and motion are all valid', () => {
     expect(selectBossRig(false, false, snapshot())).toBeNull()
     expect(selectBossRig(true, true, snapshot())).toBeNull()

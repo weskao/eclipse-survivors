@@ -1,9 +1,9 @@
 import { Container, Sprite, type Texture } from 'pixi.js'
-import { ABYSS_RIG_PARTS, FROST_RIG_PARTS, TITAN_RIG_PARTS, SERAPH_RIG_PARTS, sampleBossRig, type BossRigPart, type BossRigId } from './boss-rig'
+import { ABYSS_RIG_PARTS, FROST_RIG_PARTS, TITAN_RIG_PARTS, SERAPH_RIG_PARTS, SERAPH_SEGMENTED_WINGS, hasSegmentedSeraphWings, sampleBossRig, type BossRigPart, type BossRigId } from './boss-rig'
 import type { BossBodyMotion } from '../../content/bosses/controller'
 
 // Optional imported review assets. Missing pieces never enter the render path.
-const loaders = import.meta.glob<string>('../../../assets/es2/production/bosses/candidates/rigs/batch-{39,40,41,42}/*/phase-2/*.webp', { query: '?url', import: 'default' })
+const loaders = import.meta.glob<string>('../../../assets/es2/production/bosses/candidates/rigs/batch-{39,40,41,42,43}/*/phase-2/*.webp', { query: '?url', import: 'default' })
 const registry = {
   'abyss-monarch/phase-2': { batch: 39, parts: ABYSS_RIG_PARTS },
   'frost-sovereign/phase-2': { batch: 40, parts: FROST_RIG_PARTS },
@@ -15,13 +15,22 @@ export async function loadBossRigImages(id: BossRigId): Promise<Partial<Record<B
   const { batch, parts } = registry[id]
   const base = '../../../assets/es2/production/bosses/candidates/rigs/batch-' + batch + '/' + id + '/'
   if (!parts.every(part => !!loaders[base + part + '.webp'])) return null
-  const entries = await Promise.all(parts.map(async part => {
+  const load = async (dir: string, part: BossRigPart) => {
     const image = new Image()
-    image.src = await loaders[base + part + '.webp']!()
+    image.src = await loaders[dir + part + '.webp']!()
     await image.decode()
     if (!image.naturalWidth || !image.naturalHeight) throw new Error('Invalid Boss rig part')
     return [part, image] as const
-  }))
+  }
+  const entries = await Promise.all(parts.map(part => load(base, part)))
+  if (id === 'eclipse-seraph/phase-2') {
+    const segmented = '../../../assets/es2/production/bosses/candidates/rigs/batch-43/' + id + '/'
+    if (hasSegmentedSeraphWings(part => !!loaders[segmented + part + '.webp'])) {
+      // Keep both original wings if any optional segment fails to decode.
+      const optional = await Promise.all(SERAPH_SEGMENTED_WINGS.map(part => load(segmented, part))).catch(() => [])
+      entries.push(...optional)
+    }
+  }
   return Object.fromEntries(entries) as Partial<Record<BossRigPart, HTMLImageElement>>
 }
 
@@ -43,9 +52,26 @@ export function createBossRig(id: BossRigId, textures: Partial<Record<BossRigPar
     parent.addChild(sprite)
     return sprite
   }
-  // Whole-wing study parts are behind the torso; no separate halo until the crown is separated.
-  const wingLeft = seraph ? part(body, 'wing-left', -.17, -.73, .65, .86, .14) : undefined
-  const wingRight = seraph ? part(body, 'wing-right', .17, -.73, .65, .14, .14) : undefined
+  // The current crown already includes a halo. Use only the four wing parts from Batch 43.
+  const segmented = seraph && hasSegmentedSeraphWings(key => !!textures[key])
+  const wing = (side: -1 | 1) => {
+    const left = side === -1
+    const joint = new Container()
+    joint.position.set(side * .17, -.73)
+    body.addChild(joint)
+    if (!segmented) {
+      part(joint, left ? 'wing-left' : 'wing-right', 0, 0, .65, left ? .86 : .14, .14)
+      return { joint, outer: undefined }
+    }
+    const outer = new Container()
+    outer.position.set(side * .26, .09)
+    joint.addChild(outer)
+    part(outer, left ? 'wing-outer-left' : 'wing-outer-right', 0, 0, .49, left ? .86 : .14, .12)
+    part(joint, left ? 'wing-root-left' : 'wing-root-right', 0, 0, .30, left ? .88 : .12, .20)
+    return { joint, outer }
+  }
+  const wingLeft = seraph ? wing(-1) : undefined
+  const wingRight = seraph ? wing(1) : undefined
   const cloak = titan ? undefined : part(body, 'cloak', 0, -.79, .82)
   const legLeft = titan ? part(body, 'leg-left', -.15, -.39, .40, .5, .08) : undefined
   const legRight = titan ? part(body, 'leg-right', .15, -.39, .40, .5, .08) : undefined
@@ -81,8 +107,12 @@ export function createBossRig(id: BossRigId, textures: Partial<Record<BossRigPar
       body.position.y = titan ? p.bob * .3 : p.bob; body.rotation = p.lean
       if (cloak) cloak.rotation = p.cloth - p.lean * .3
       if (wingLeft && wingRight) {
-        wingLeft.rotation = -p.wing
-        wingRight.rotation = p.wing
+        wingLeft.joint.rotation = -p.wing
+        wingRight.joint.rotation = p.wing
+        if (wingLeft.outer && wingRight.outer) {
+          wingLeft.outer.rotation = -p.outerWing
+          wingRight.outer.rotation = p.outerWing
+        }
       }
       if (legLeft && legRight) {
         legLeft.rotation = p.stride
