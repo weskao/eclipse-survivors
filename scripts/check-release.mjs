@@ -23,6 +23,9 @@ const heroRegistry = new URL('../src/game/render/es2/hero-candidate-atlas.ts', i
 const registeredHeroClips = [...readFileSync(heroRegistry, 'utf8').matchAll(/^import \w+ from '(\.\.\/\.\.\/\.\.\/assets\/es2\/production\/heroes\/(?:shadowblade|spirit-summoner|crimson-paladin)\/candidates\/[^'\n]+\/[^'\n]+-4frames@3x\.webp)'$/gm)]
 const digest = file => createHash('sha256').update(readFileSync(file)).digest('hex')
 const migrationHashes = new Set(registeredHeroClips.map(([, path]) => digest(new URL(path, heroRegistry))))
+// Batch 91 is an exact optional provisional asset, absent before manual import.
+const batch91 = new URL('../src/assets/es2/production/heroes/crimson-paladin/candidates/attack-sw-2026-11-30-batch-91/attack-sw-4frames@3x.webp', import.meta.url)
+if (existsSync(batch91)) migrationHashes.add(digest(batch91))
 const isHeroMigrationClip = file => /^assets\/(?:run|attack|special)-(?:east|south|se|sw|w|ne|nw|n)-4frames@3x(?:-[^/]+)?\.webp$/i.test(file)
 
 for (const file of releaseFiles) {
