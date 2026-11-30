@@ -24,6 +24,18 @@
       "evidence": "a74020024728c5709ced4541332fe45a1b68ab03"
     }
   ],
-  "measuredRuns": 0,
-  "status": "not-measured"
+  "measuredRuns": 8100,
+  "status": "screening-complete-correctness-only",
+  "pairedEvidence": {
+    "baselineCodeSha": "9a6e0abf888c8c2b3b33230fb87ac42d29829b72",
+    "candidateCodeSha": "c3fe9144f95352f9afd3ff1bf8d8731a03c45189",
+    "configSha": "11c5c49205563b1e922e96e26eff88531f5de498",
+    "baselineRun": 46357657312,
+    "candidateRun": 46361873795,
+    "scenarioPairs": 8100,
+    "measuredPairs": 8024,
+    "recoveredErrors": 76,
+    "candidateErrors": 0,
+    "candidateMissing": 0
+  }
 }

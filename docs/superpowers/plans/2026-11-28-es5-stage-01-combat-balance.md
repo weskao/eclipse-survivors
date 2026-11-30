@@ -207,3 +207,7 @@ Keep status in root TODO; this plan's step evidence is detailed, not an alternat
 ### Implementation progress (not a release gate)
 - Legal offline fixture builder: isolated 30/30 cases passed using the actual pinned Hall and research APIs. Engine execution and complete Vitest remain open.
 - BAL-01: a740200 — isolated 225/225 attack and 9/9 summon checks passed after reproducing missing modifiers. Base values unchanged. Full controller verification and BAL-02 still required.
+
+### Measured screening milestone
+- [x] S01-02 full pinned 8,100-row coverage, 26 regression replays, no missing/error rows (46361873795).
+- [x] S01-10 original/corrected artifact comparison: 8,100 identities, 8,024 numeric pairs, 76 recovered errors; no retuning. Remaining anomaly screening, exact HEAD CI, QA and release gates remain open.

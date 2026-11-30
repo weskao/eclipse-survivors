@@ -23,11 +23,14 @@ async function assertHit(button,label){
   assert.ok(info.height>=43&&info.width>0&&info.left>=-1&&info.right<=info.vw+1&&info.top>=-1&&info.bottom<=info.vh+1&&info.hit,label+': '+JSON.stringify(info))
 }
 for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
-  const browser=await driver.launch({headless:true,...(name==='chromium'?{args:['--no-sandbox']}:{})})
-  try{
-    for(const [device,width,height,touch] of sizes){
+  for(const [device,width,height,touch] of sizes){
+    // Isolate browser lifetime per viewport so a previous context cannot retain resources.
+    const browser=await driver.launch({headless:true,...(name==='chromium'?{args:['--no-sandbox']}:{})})
+    browser.on('disconnected',()=>console.log('Hall browser disconnected: '+name+'/'+device))
+    try{
       const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,hasTouch:touch,isMobile:touch,locale:'zh-TW'})
       const page=await context.newPage()
+      page.on('crash',()=>console.error('Hall page crashed: '+name+'/'+device))
       try{
         const errors=[]
         page.on('pageerror',e=>errors.push(e.message))
@@ -176,7 +179,7 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
         console.error('Hall browser failure: '+name+'/'+device)
         throw error
       }finally{await context.close()}
-    }
-  }finally{await browser.close()}
+    }finally{await browser.close()}
+  }
 }
 console.log('PASS '+report.length+' real application viewport checks')

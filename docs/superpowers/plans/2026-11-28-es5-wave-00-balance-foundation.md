@@ -139,3 +139,7 @@
 - [ ] Produce measured baseline, identify BAL-01–05 and flag confidence limits; owner approves only selected numeric changes. No actual simulation results are assumed in this plan.
 - [ ] Run `make verify`; record exact command status and latest-SHA CI if authorized to push. Capture unresolved manual, asset, data or runtime gates; do not mark the Wave complete unless required gates pass.
 - [ ] Update ES5 section of TODO.md only for evidenced tasks; include baseline and candidate SHA, paired results, flags and open issues. Review spec coverage, named tests, type consistency and dependency contracts before requesting integration.
+
+### Stage 01 measured handoff (partial Wave 00)
+- [x] Task 3 actual headless 8,100-scenario coverage and 26 crash replays: run 46361873795, 0 errors/missing.
+- [x] Task 5 actual matched baseline/corrected artifact comparison: 8,100 identities, 8,024 measured pairs, 76 recovered failures. See Stage 01 evidence. Flagged >=50 seed expansion and manual/device gates remain open.
