@@ -27,9 +27,9 @@ import summonerSpecial from '../../../assets/es2/production/heroes/spirit-summon
 import paladinDirection from '../../../assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'
 import paladinRunAttack from '../../../assets/es2/production/heroes/crimson-paladin/run-attack@3x.webp'
 import paladinSpecial from '../../../assets/es2/production/heroes/crimson-paladin/special@3x.webp'
-const shadowSouthRun = import.meta.env.DEV ? import.meta.env.BASE_URL + 'src/assets/es2/production/heroes/shadowblade/candidates/south-2026-11-24-batch-2/run-south-4frames@3x.webp' : ''
-const summonerSouthRun = import.meta.env.DEV ? import.meta.env.BASE_URL + 'src/assets/es2/production/heroes/spirit-summoner/candidates/south-2026-11-24-mist-repair/run-south-4frames@3x.webp' : ''
-const paladinSouthRun = import.meta.env.DEV ? import.meta.env.BASE_URL + 'src/assets/es2/production/heroes/crimson-paladin/candidates/south-2026-11-24-batch-2/run-south-4frames@3x.webp' : ''
+import shadowSouthRun from '../../../assets/es2/production/heroes/shadowblade/candidates/south-2026-11-24-batch-2/run-south-4frames@3x.webp'
+import summonerSouthRun from '../../../assets/es2/production/heroes/spirit-summoner/candidates/south-2026-11-24-mist-repair/run-south-4frames@3x.webp'
+import paladinSouthRun from '../../../assets/es2/production/heroes/crimson-paladin/candidates/south-2026-11-24-batch-2/run-south-4frames@3x.webp'
 
 /** Full 900×900 3x character illustrations, matching the homepage and HUD. */
 export const PRODUCTION_HERO_SOURCES: Readonly<Record<SpecializationId, string>> = Object.freeze({
@@ -57,7 +57,7 @@ export const PRODUCTION_HERO_POSE_SOURCES: Readonly<Record<SpecializationId, Rea
   'spirit-summoner': { direction: summonerDirection, action: summonerRunAttack, special: summonerSpecial },
   'crimson-paladin': { direction: paladinDirection, action: paladinRunAttack, special: paladinSpecial },
 })
-/** Existing committed four-pose sources; dev-only gameplay QA, never release art. */
+/** Explicitly configured four-pose migration sources; art approval remains independent. */
 export const PRODUCTION_HERO_SOUTH_RUN_SOURCES: Readonly<Record<SpecializationId, string>> = Object.freeze({
   shadowblade: shadowSouthRun,
   'spirit-summoner': summonerSouthRun,
@@ -98,15 +98,18 @@ function loadHeroMotionOnDemand(image: HeroWithMotion): HTMLImageElement | null 
 }
 export type ProductionHeroArtwork = Record<SpecializationId, HTMLImageElement>
 
+/** Temporary Vite migration switch. Missing means new-first; 0/invalid rolls back. */
+function directionalAnimationsEnabled(): boolean {
+  const flag = import.meta.env.VITE_HERO_DIRECTIONAL_ANIMATIONS
+  return flag === undefined || flag === '1'
+}
+
 export function loadProductionHeroes(
   makeImage: () => HTMLImageElement = () => new Image(),
-  enableSouthRunQA = import.meta.env.DEV && typeof window !== 'undefined' &&
-    (new URLSearchParams(window.location.search).get('es2HeroSouthQA') === '1' ||
-      new URLSearchParams(window.location.search).get('es2HeroArtQA') === '1'),
-  // DEV play shows the authored directional run clips (QA_PENDING) instead of the gait
-  // fallback; release builds compile the URLs to '' and keep the gait.
-  enableRunCandidates = import.meta.env.DEV,
+  enableSouthRunQA = directionalAnimationsEnabled(),
+  enableRunCandidates = directionalAnimationsEnabled(),
 ): ProductionHeroArtwork {
+  const migration = directionalAnimationsEnabled()
   const result = {} as ProductionHeroArtwork
   for (const id of Object.keys(PRODUCTION_HERO_SOURCES) as SpecializationId[]) {
     const image = makeImage() as HeroWithMotion
@@ -115,7 +118,7 @@ export function loadProductionHeroes(
     image.poseAtlasSources = PRODUCTION_HERO_POSE_SOURCES[id]
     image.poseAtlases = {}
     image.motionAtlasFactory = makeImage
-    if (import.meta.env.DEV && (enableSouthRunQA || enableRunCandidates)) {
+    if (migration && (enableSouthRunQA || enableRunCandidates)) {
       image.qaSouthRunUrl = PRODUCTION_HERO_SOUTH_RUN_SOURCES[id]
       image.qaDiagonalSources = {}
       const facingIndex = { SE: 1, SW: 3, W: 4, NW: 5, N: 6, NE: 7 } as const
@@ -123,8 +126,8 @@ export function loadProductionHeroes(
         if (clip.hero === id) image.qaDiagonalSources[facingIndex[clip.direction]] = clip
       image.qaDiagonalAtlases = {}
     }
-    // East run/attack/special candidates replace authored 8-frame art: explicit QA only.
-    if (import.meta.env.DEV && enableSouthRunQA) {
+    // Explicit East run/attack/special migration clips; unsupported facings fall through.
+    if (migration && enableSouthRunQA) {
       const east: Partial<Record<'run' | 'attack' | 'special', string>> = {}
       for (const clip of HERO_CANDIDATE_ATLASES)
         if (clip.hero === id && clip.direction === 'E') east[clip.pose] = clip.url
