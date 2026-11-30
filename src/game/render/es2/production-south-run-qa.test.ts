@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { drawProductionHeroFrame, loadProductionHeroes, productionHeroSouthRunRect, productionHeroQAEastRect, PRODUCTION_HERO_SOUTH_RUN_SOURCES } from './production-heroes'
 import { HERO_DIAGONAL_RUN_ATLASES, HERO_NORTHERN_RUN_ATLASES, HERO_WEST_RUN_ATLASES } from './hero-candidate-atlas'
 import { sampleHeroAnimation, type HeroAnimation } from '../animation'
@@ -9,7 +9,7 @@ const makeAnim = (overrides: Partial<HeroAnimation> = {}): HeroAnimation => ({
   pose: 'run', direction: 2, frame: 0, count: 10, phase: 0, reducedMotion: false, ...overrides,
 })
 
-describe('three-hero south-run gameplay QA (never default production)', () => {
+describe('three-hero directional animation migration', () => {
   it('uses the three real committed 2x2 WebP candidates, not generated placeholders', () => {
     expect(Object.keys(PRODUCTION_HERO_SOUTH_RUN_SOURCES).sort()).toEqual([
       'crimson-paladin', 'shadowblade', 'spirit-summoner',
@@ -161,7 +161,7 @@ describe('three-hero south-run gameplay QA (never default production)', () => {
     }
   })
 
-  it('DEV play shows every directional run clip by default, but East candidates stay opt-in', () => {
+  it('explicit directional-only review still excludes East candidates', () => {
     const heroes = loadProductionHeroes(() => ({ src: '' }) as HTMLImageElement, false)
     type QA = HTMLImageElement & {
       qaSouthRunUrl?: string; qaDiagonalSources?: Record<number, unknown>; qaEastSources?: unknown
@@ -306,5 +306,58 @@ describe('Shadowblade real-state to Canvas continuity', () => {
     draw(makeAnim({ direction: 0, pose: 'cast', special: true, phase: .4 }), 1.048)
     expect(draws).toHaveLength(1)
     expect((draws[0]?.[0] as HTMLImageElement).src).toContain('special-east-4frames')
+  })
+})
+
+describe('VITE_HERO_DIRECTIONAL_ANIMATIONS migration', () => {
+  it.each([undefined, '1', '0', 'invalid'])('selects registered art or legacy with flag %s', (flag) => {
+    vi.stubEnv('VITE_HERO_DIRECTIONAL_ANIMATIONS', flag)
+    try {
+      const enabled = flag === undefined || flag === '1'
+      const images: HTMLImageElement[] = []
+      const heroes = loadProductionHeroes(() => {
+        const image = { src: '', complete: true,
+          get naturalWidth() { return this.src.includes('/candidates/') ? (this.src.includes('/east-') ? 1408 : 1536) : this.src.includes('idle-ready') ? 1792 : 900 },
+          get naturalHeight() { return this.naturalWidth },
+        } as HTMLImageElement
+        images.push(image)
+        return image
+      })
+      expect(images).toHaveLength(3)
+      const draws: unknown[][] = []
+      const ctx = { save: () => {}, restore: () => {}, drawImage: (...args: unknown[]) => draws.push(args),
+        translate: () => {}, rotate: () => {}, scale: () => {} } as unknown as Ctx2D
+      drawProductionHeroFrame(ctx, heroes['crimson-paladin'], makeAnim({ direction: 3 }), 117, 147)
+      expect((draws[0]?.[0] as HTMLImageElement).src).toContain(enabled ? 'run-sw-4frames@3x.webp' : 'idle-ready@3x.webp')
+      draws.length = 0
+      drawProductionHeroFrame(ctx, heroes['crimson-paladin'], makeAnim({ direction: 0, pose: 'attack' }), 117, 147)
+      expect(images.some(image => image.src.includes('attack-east-4frames'))).toBe(enabled)
+      draws.length = 0
+      drawProductionHeroFrame(ctx, heroes['spirit-summoner'], makeAnim({ direction: 5 }), 117, 147)
+      expect((draws[0]?.[0] as HTMLImageElement).src).toContain('idle-ready@3x.webp')
+      if (!enabled) expect(images.some(image => image.src.includes('/candidates/'))).toBe(false)
+    } finally { vi.unstubAllEnvs() }
+  })
+
+  it('falls back to the legacy same-character guard while the configured clip fails to decode', () => {
+    vi.stubEnv('VITE_HERO_DIRECTIONAL_ANIMATIONS', '1')
+    try {
+      const images: HTMLImageElement[] = []
+      const heroes = loadProductionHeroes(() => {
+        const image = { src: '', complete: true,
+          get naturalWidth() { return this.src.includes('/candidates/') ? 0 : this.src.includes('idle-ready') ? 1792 : 900 },
+          get naturalHeight() { return this.naturalWidth },
+        } as HTMLImageElement
+        images.push(image)
+        return image
+      })
+      const draws: unknown[][] = []
+      const ctx = { save: () => {}, restore: () => {}, drawImage: (...args: unknown[]) => draws.push(args) } as unknown as Ctx2D
+      for (let frame = 0; frame < 3; frame++)
+        drawProductionHeroFrame(ctx, heroes['crimson-paladin'], makeAnim({ direction: 3, frame }), 117, 147)
+      expect(draws).toHaveLength(3)
+      expect(draws.every(draw => (draw[0] as HTMLImageElement).src.includes('crimson-paladin/idle-ready@3x.webp'))).toBe(true)
+      expect(images.filter(image => image.src.includes('run-sw-4frames'))).toHaveLength(1)
+    } finally { vi.unstubAllEnvs() }
   })
 })
