@@ -74,3 +74,22 @@ describe('body contact damage', () => {
     expect(s.numberFx).toHaveLength(0)
   })
 })
+
+it('scales elite contact from the live attack and the configured contact bonus', () => {
+  const {s,hero}=setup()
+  const enemy=mob({elite:true,dmg:Math.round(BALANCE.enemies.baseDamage*BALANCE.enemies.eliteDamageMultiplier)})
+  s.mobs.push(enemy)
+  resolveBodyContact(s,hooks)
+  const expected=Math.round(BALANCE.enemies.contactDamage.slime*enemy.dmg/BALANCE.enemies.baseDamage*BALANCE.enemies.contactEliteMultiplier)
+  expect(hero.hp).toBe(hero.max-expected)
+})
+
+it('passes the real faction attacker to the common post-damage reflection hook', () => {
+  const {s,hero}=setup()
+  const runtime=createFactionRuntime()
+  const enemy=spawnFactionEnemy(runtime,'shield-guardian',0,0)!
+  let reflectedSource:unknown
+  resolveBodyContact(s,{...hooks,afterDamage:(_amount,_legacy,faction)=>{reflectedSource=faction}},runtime.enemies)
+  expect(hero.hp).toBeLessThan(hero.max)
+  expect(reflectedSource).toBe(enemy)
+})

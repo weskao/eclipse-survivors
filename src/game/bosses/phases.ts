@@ -9,11 +9,11 @@ export function updateBossPhase(s: GameState, boss: Mob, hooks: GameHooks): 1 | 
     : boss.hp / Math.max(1, boss.max) <= 2 / 3 ? 2 : 1
   const previous = boss.bossPhase ?? 1
   if (phase > previous && boss.hp > 0) {
-    boss.bodyContactSafeUntil = s.time + 1.2 // existing phase recovery
     boss.ai = {
       state: 'recover', timer: 1.2, attack: 'slam', aimX: boss.x, aimY: boss.y,
       dirX: 0, dirY: 0, cycle: 0,
     }
+    boss.bodyContactSafeUntil = s.time + boss.ai.timer
     hooks.message(phase === 2 ? '⚠ 魔王第二階段：召喚與地裂！' : '🔥 魔王第三階段：狂怒！')
   }
   boss.bossPhase = phase

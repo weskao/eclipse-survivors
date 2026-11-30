@@ -44,6 +44,7 @@ export function sampleHeroImpact(hero: object, now: number) {
   const kick = tuning.shakePx * Math.cos(p * Math.PI * 2) * (1 - p) ** 2
   const bodyKick = BALANCE.combat.heroHitFeedback.bodyRecoilPx * (1-p)**2
   return { severity: event.severity, angle: event.angle, progress: p,
-    offsetX: Math.cos(event.angle) * kick, offsetY: Math.sin(event.angle) * kick * .75,
+    offsetX: tuning.shakePx === 0 ? 0 : Math.cos(event.angle) * kick,
+    offsetY: tuning.shakePx === 0 ? 0 : Math.sin(event.angle) * kick * .75,
     bodyOffsetX: Math.cos(event.angle) * bodyKick, bodyOffsetY: Math.sin(event.angle) * bodyKick * .75 }
 }
