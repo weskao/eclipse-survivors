@@ -3,6 +3,7 @@ import { relative, resolve } from 'node:path'
 import { defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 import type { Plugin } from 'vite'
+import { hallImageCacheFiles, hallImageCacheSource } from './scripts/hall-image-cache'
 
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }
 
@@ -72,9 +73,19 @@ else if (current.state.embers !== embers) {
   }
 }
 
+// A narrowly scoped cache worker, emitted only for production builds.
+const emitHallImageCache = (): Plugin => ({
+  name: 'hall-image-cache',
+  apply: 'build',
+  enforce: 'post',
+  generateBundle(_, bundle) {
+    this.emitFile({ type: 'asset', fileName: 'hall-image-cache.js', source: hallImageCacheSource(hallImageCacheFiles(bundle)) })
+  },
+})
+
 export default defineConfig({
   base: './',
-  plugins: [vue(), copyRootStatics(), devEmbers()],
+  plugins: [vue(), copyRootStatics(), devEmbers(), emitHallImageCache()],
   define: { __APP_VERSION__: JSON.stringify(version) },
   build: { assetsInlineLimit: 0 },
   test: { environment: 'jsdom', setupFiles: ['./src/test-setup.ts'], include: ['src/**/*.test.ts', 'tests/**/*.test.ts'] },

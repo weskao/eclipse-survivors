@@ -46,14 +46,16 @@ describe('raster spell artwork animation', () => {
     expect(fallback.get('.skill-sigil').text()).toContain('🔥')
   })
 
-  it('falls back to the original SVG if the new image fails to load', async () => {
+  it('falls back once to the still WebP and hides a failed image without requesting SVG', async () => {
     const u: UpgradeDef = { id: 'speed', title: 'Speed', desc: 'Speed', icon: '✶', rarity: 'common', maxLevel: 5 }
     const screen = mount(LevelUpOverlay, { props: { active: true, upgrades: [u] } })
     const img = screen.get('img.skill-art')
     await img.trigger('error')
     expect(img.attributes('src')).toContain('speed@3x.webp')
     await img.trigger('error')
-    expect(img.attributes('src')).toContain('speed.svg')
+    expect(img.attributes('src')).toContain('speed@3x.webp')
+    expect((img.element as HTMLImageElement).style.display).toBe('none')
+    expect(screen.find('picture source').exists()).toBe(false)
   })
 
   it('uses a single animated atlas for the HUD and a static atlas in reduced motion', () => {

@@ -1,0 +1,791 @@
+{
+  "schemaVersion": 1,
+  "bossId": "abyss-monarch",
+  "referenceHead": "33c3a092efac4f76a019a2c10d2ffcf75d5f273d",
+  "status": "QA_PENDING",
+  "runtimeReady": false,
+  "native3xApproved": false,
+  "minimumSourceExtentPx": 1898,
+  "frames": [
+    {
+      "bossId": "abyss-monarch",
+      "id": "abyss-phase2-abyss-summon-windup-study-a",
+      "pose": "windup",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "windup/abyss-phase2-abyss-summon-windup-study-a.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "generationId": "174320c7-0b30-4a91-a288-74711e2970c4",
+        "originalPngSha256": "3b15b5a2c9b6a7ad651c29986ab95d1fb256e0ded62df90901f4383a838d21ad",
+        "stagedPngSha256": "3b15b5a2c9b6a7ad651c29986ab95d1fb256e0ded62df90901f4383a838d21ad",
+        "canonicalReferenceHead": "33c3a092efac4f76a019a2c10d2ffcf75d5f273d",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1312,
+      "cellHeight": 1199,
+      "frameRects": [
+        [
+          0,
+          0,
+          1312,
+          1199
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        656.0,
+        599.5
+      ],
+      "alphaBounds": [
+        100,
+        5,
+        1173,
+        1193
+      ],
+      "alphaAnyBounds": [
+        31,
+        0,
+        1298,
+        1199
+      ],
+      "alphaExtent": [
+        1073,
+        1188
+      ],
+      "actualSourceResolution": [
+        1312,
+        1199
+      ],
+      "originalGeneratedResolution": [
+        1312,
+        1199
+      ],
+      "originalAlpha128Bounds": [
+        100,
+        5,
+        1173,
+        1193
+      ],
+      "originalAlphaAnyBounds": [
+        31,
+        0,
+        1298,
+        1199
+      ],
+      "sourceEdgeMargins": [
+        100,
+        5,
+        139,
+        6
+      ],
+      "safeMargin16px": false,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "Raised hands; twin orbs gathering. Original PNG, no resizing. Native 1898px gate unmet; identity, phase, clipping, anchors and FX require review. Alternatives are not consecutive animation frames.",
+      "sha256": "f6d0ffec0a06f2e2824ae07212cb3953b7b99a5bea9be2ab4eaa56acde351c1b",
+      "webpCompressedBytes": 540822,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    },
+    {
+      "bossId": "abyss-monarch",
+      "id": "abyss-phase2-abyss-summon-windup-study-b",
+      "pose": "windup",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "windup/abyss-phase2-abyss-summon-windup-study-b.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "generationId": "d9ae8374-968d-4a71-bac5-e45acbe38730",
+        "originalPngSha256": "b14ce42bfc1ecc414c5b43f9ecd1a86fbc6bd361aca22a7e612850bf58ff65fa",
+        "stagedPngSha256": "b14ce42bfc1ecc414c5b43f9ecd1a86fbc6bd361aca22a7e612850bf58ff65fa",
+        "canonicalReferenceHead": "33c3a092efac4f76a019a2c10d2ffcf75d5f273d",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1312,
+      "cellHeight": 1199,
+      "frameRects": [
+        [
+          0,
+          0,
+          1312,
+          1199
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        656.0,
+        599.5
+      ],
+      "alphaBounds": [
+        130,
+        7,
+        1179,
+        1190
+      ],
+      "alphaAnyBounds": [
+        0,
+        0,
+        1296,
+        1199
+      ],
+      "alphaExtent": [
+        1049,
+        1183
+      ],
+      "actualSourceResolution": [
+        1312,
+        1199
+      ],
+      "originalGeneratedResolution": [
+        1312,
+        1199
+      ],
+      "originalAlpha128Bounds": [
+        130,
+        7,
+        1179,
+        1190
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        0,
+        1296,
+        1199
+      ],
+      "sourceEdgeMargins": [
+        130,
+        7,
+        133,
+        9
+      ],
+      "safeMargin16px": false,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "Alternative asymmetric raised hands. Original PNG, no resizing. Native 1898px gate unmet; identity, phase, clipping, anchors and FX require review. Alternatives are not consecutive animation frames.",
+      "sha256": "3875e0fe8d95fe61c7f0f780ec31aee4a563d17f742cfd1c4420369ae841fe37",
+      "webpCompressedBytes": 630572,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    },
+    {
+      "bossId": "abyss-monarch",
+      "id": "abyss-phase2-abyss-summon-windup-study-c",
+      "pose": "windup",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "windup/abyss-phase2-abyss-summon-windup-study-c.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "generationId": "787cc1ef-85fe-4ef5-adba-2d28cf060b67",
+        "originalPngSha256": "9803f84970028077ba3eb3b7b69c26bb0e4db20d7d9703015dd082f503f21180",
+        "stagedPngSha256": "9803f84970028077ba3eb3b7b69c26bb0e4db20d7d9703015dd082f503f21180",
+        "canonicalReferenceHead": "33c3a092efac4f76a019a2c10d2ffcf75d5f273d",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1312,
+      "cellHeight": 1199,
+      "frameRects": [
+        [
+          0,
+          0,
+          1312,
+          1199
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        656.0,
+        599.5
+      ],
+      "alphaBounds": [
+        178,
+        5,
+        1118,
+        1179
+      ],
+      "alphaAnyBounds": [
+        0,
+        0,
+        1294,
+        1183
+      ],
+      "alphaExtent": [
+        940,
+        1174
+      ],
+      "actualSourceResolution": [
+        1312,
+        1199
+      ],
+      "originalGeneratedResolution": [
+        1312,
+        1199
+      ],
+      "originalAlpha128Bounds": [
+        178,
+        5,
+        1118,
+        1179
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        0,
+        1294,
+        1183
+      ],
+      "sourceEdgeMargins": [
+        178,
+        5,
+        194,
+        20
+      ],
+      "safeMargin16px": false,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "Alternative with two small palm orbs. Original PNG, no resizing. Native 1898px gate unmet; identity, phase, clipping, anchors and FX require review. Alternatives are not consecutive animation frames.",
+      "sha256": "683921fe31fed5c585938836f4afb37abed4c657ddf554f32aecadd7a0ba6376",
+      "webpCompressedBytes": 562840,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    },
+    {
+      "bossId": "abyss-monarch",
+      "id": "abyss-phase2-abyss-summon-windup-study-d",
+      "pose": "windup",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "windup/abyss-phase2-abyss-summon-windup-study-d.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "generationId": "3a14a76c-e109-489a-9df4-215a3b348929",
+        "originalPngSha256": "d9d16c04d67d52d735b58f3dfc9cc21e38fb448d271c2c59dd1c739ea91810ce",
+        "stagedPngSha256": "d9d16c04d67d52d735b58f3dfc9cc21e38fb448d271c2c59dd1c739ea91810ce",
+        "canonicalReferenceHead": "33c3a092efac4f76a019a2c10d2ffcf75d5f273d",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1312,
+      "cellHeight": 1199,
+      "frameRects": [
+        [
+          0,
+          0,
+          1312,
+          1199
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        656.0,
+        599.5
+      ],
+      "alphaBounds": [
+        13,
+        7,
+        1304,
+        1193
+      ],
+      "alphaAnyBounds": [
+        0,
+        0,
+        1312,
+        1199
+      ],
+      "alphaExtent": [
+        1291,
+        1186
+      ],
+      "actualSourceResolution": [
+        1312,
+        1199
+      ],
+      "originalGeneratedResolution": [
+        1312,
+        1199
+      ],
+      "originalAlpha128Bounds": [
+        13,
+        7,
+        1304,
+        1193
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        0,
+        1312,
+        1199
+      ],
+      "sourceEdgeMargins": [
+        13,
+        7,
+        8,
+        6
+      ],
+      "safeMargin16px": false,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "Alternative with central core and swirling energy; halo differs. Original PNG, no resizing. Native 1898px gate unmet; identity, phase, clipping, anchors and FX require review. Alternatives are not consecutive animation frames.",
+      "sha256": "ce646aafd2071ba7c398628b3e7b26b8eacf2b25bb9b54fedc3f7b9dac4c946a",
+      "webpCompressedBytes": 945548,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    },
+    {
+      "bossId": "abyss-monarch",
+      "id": "abyss-phase2-abyss-summon-release-study-a",
+      "pose": "attack",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "attack/abyss-phase2-abyss-summon-release-study-a.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "generationId": "35890f3d-f615-43ed-bacf-e45f01e06e27",
+        "originalPngSha256": "987eb9f82d0deb589820d5848d7aa1e2cc886b924a5fac687d027ee0bbd2e33f",
+        "stagedPngSha256": "987eb9f82d0deb589820d5848d7aa1e2cc886b924a5fac687d027ee0bbd2e33f",
+        "canonicalReferenceHead": "33c3a092efac4f76a019a2c10d2ffcf75d5f273d",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1312,
+      "cellHeight": 1199,
+      "frameRects": [
+        [
+          0,
+          0,
+          1312,
+          1199
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        656.0,
+        599.5
+      ],
+      "alphaBounds": [
+        53,
+        6,
+        1255,
+        1179
+      ],
+      "alphaAnyBounds": [
+        0,
+        0,
+        1302,
+        1199
+      ],
+      "alphaExtent": [
+        1202,
+        1173
+      ],
+      "actualSourceResolution": [
+        1312,
+        1199
+      ],
+      "originalGeneratedResolution": [
+        1312,
+        1199
+      ],
+      "originalAlpha128Bounds": [
+        53,
+        6,
+        1255,
+        1179
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        0,
+        1302,
+        1199
+      ],
+      "sourceEdgeMargins": [
+        53,
+        6,
+        57,
+        20
+      ],
+      "safeMargin16px": false,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "Outstretched hands and multiple expanding orbs; proposed release. Original PNG, no resizing. Native 1898px gate unmet; identity, phase, clipping, anchors and FX require review. Alternatives are not consecutive animation frames.",
+      "sha256": "a64c1765afa58dd385851a9a69e780eac0680c5a5a966c3cec0eacebee1bd90f",
+      "webpCompressedBytes": 806294,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    },
+    {
+      "bossId": "abyss-monarch",
+      "id": "abyss-phase2-abyss-summon-release-study-b",
+      "pose": "attack",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "attack/abyss-phase2-abyss-summon-release-study-b.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "generationId": "163a2336-bcb9-41ca-a854-97dbc4e179a1",
+        "originalPngSha256": "799ddf1961af3baa7b75f4e2476c8575f4ca021e13081c4093d1b833ebe56e3a",
+        "stagedPngSha256": "799ddf1961af3baa7b75f4e2476c8575f4ca021e13081c4093d1b833ebe56e3a",
+        "canonicalReferenceHead": "33c3a092efac4f76a019a2c10d2ffcf75d5f273d",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1314,
+      "cellHeight": 1197,
+      "frameRects": [
+        [
+          0,
+          0,
+          1314,
+          1197
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        657.0,
+        598.5
+      ],
+      "alphaBounds": [
+        4,
+        2,
+        1310,
+        1191
+      ],
+      "alphaAnyBounds": [
+        0,
+        0,
+        1314,
+        1197
+      ],
+      "alphaExtent": [
+        1306,
+        1189
+      ],
+      "actualSourceResolution": [
+        1314,
+        1197
+      ],
+      "originalGeneratedResolution": [
+        1314,
+        1197
+      ],
+      "originalAlpha128Bounds": [
+        4,
+        2,
+        1310,
+        1191
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        0,
+        1314,
+        1197
+      ],
+      "sourceEdgeMargins": [
+        4,
+        2,
+        4,
+        6
+      ],
+      "safeMargin16px": false,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "Alternative release with central bright orb. Original PNG, no resizing. Native 1898px gate unmet; identity, phase, clipping, anchors and FX require review. Alternatives are not consecutive animation frames.",
+      "sha256": "86ee203b95d0ad9496315dd20231e82740a2bad0488d3676e98e078b38f57fca",
+      "webpCompressedBytes": 995024,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    },
+    {
+      "bossId": "abyss-monarch",
+      "id": "abyss-phase2-abyss-summon-recover-study-a",
+      "pose": "recover",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "recover/abyss-phase2-abyss-summon-recover-study-a.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "generationId": "d7517ff7-aa0d-4e3b-8217-1002bd11ae88",
+        "originalPngSha256": "8c10d9335441c51c55794c2ec839df09c9d7de97ecfc9a3c9d29571bac887b28",
+        "stagedPngSha256": "8c10d9335441c51c55794c2ec839df09c9d7de97ecfc9a3c9d29571bac887b28",
+        "canonicalReferenceHead": "33c3a092efac4f76a019a2c10d2ffcf75d5f273d",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1312,
+      "cellHeight": 1199,
+      "frameRects": [
+        [
+          0,
+          0,
+          1312,
+          1199
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        656.0,
+        599.5
+      ],
+      "alphaBounds": [
+        61,
+        7,
+        1226,
+        1183
+      ],
+      "alphaAnyBounds": [
+        0,
+        0,
+        1274,
+        1199
+      ],
+      "alphaExtent": [
+        1165,
+        1176
+      ],
+      "actualSourceResolution": [
+        1312,
+        1199
+      ],
+      "originalGeneratedResolution": [
+        1312,
+        1199
+      ],
+      "originalAlpha128Bounds": [
+        61,
+        7,
+        1226,
+        1183
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        0,
+        1274,
+        1199
+      ],
+      "sourceEdgeMargins": [
+        61,
+        7,
+        86,
+        16
+      ],
+      "safeMargin16px": false,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "Lowered hands and residual smoke; proposed recovery, halo differs. Original PNG, no resizing. Native 1898px gate unmet; identity, phase, clipping, anchors and FX require review. Alternatives are not consecutive animation frames.",
+      "sha256": "eed4d3e41cc0b6e26c54abc1e16adbdb7fe6a0e9300e421ed835a0a42f12b82e",
+      "webpCompressedBytes": 656620,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    },
+    {
+      "bossId": "abyss-monarch",
+      "id": "abyss-phase2-darkness-field-windup-study-a",
+      "pose": "windup",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "windup/abyss-phase2-darkness-field-windup-study-a.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "generationId": "0074eecf-d566-46a1-8b17-60fafb207ce1",
+        "originalPngSha256": "855e3985e0ca45f986c318cb384ef0575f95f33e4d46269456ab8a457aba595b",
+        "stagedPngSha256": "855e3985e0ca45f986c318cb384ef0575f95f33e4d46269456ab8a457aba595b",
+        "canonicalReferenceHead": "33c3a092efac4f76a019a2c10d2ffcf75d5f273d",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1312,
+      "cellHeight": 1199,
+      "frameRects": [
+        [
+          0,
+          0,
+          1312,
+          1199
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        656.0,
+        599.5
+      ],
+      "alphaBounds": [
+        22,
+        3,
+        1295,
+        1184
+      ],
+      "alphaAnyBounds": [
+        0,
+        0,
+        1298,
+        1199
+      ],
+      "alphaExtent": [
+        1273,
+        1181
+      ],
+      "actualSourceResolution": [
+        1312,
+        1199
+      ],
+      "originalGeneratedResolution": [
+        1312,
+        1199
+      ],
+      "originalAlpha128Bounds": [
+        22,
+        3,
+        1295,
+        1184
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        0,
+        1298,
+        1199
+      ],
+      "sourceEdgeMargins": [
+        22,
+        3,
+        17,
+        15
+      ],
+      "safeMargin16px": false,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "Both hands extended downward; restrained effects. Original PNG, no resizing. Native 1898px gate unmet; identity, phase, clipping, anchors and FX require review. Alternatives are not consecutive animation frames.",
+      "sha256": "f73dfc93d6111e1d4b797c5a6fea24ed97b404149645ce8a0fd75c0870b60886",
+      "webpCompressedBytes": 663390,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    },
+    {
+      "bossId": "abyss-monarch",
+      "id": "abyss-phase2-darkness-field-windup-study-b",
+      "pose": "windup",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "windup/abyss-phase2-darkness-field-windup-study-b.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "generationId": "b45f65dc-6b94-4f2e-b462-c80fa443443a",
+        "originalPngSha256": "1fc5e0e6a26d1e6665b308a4bc941073a3c4a6ea6b764d20a18bfaa1831cab7a",
+        "stagedPngSha256": "1fc5e0e6a26d1e6665b308a4bc941073a3c4a6ea6b764d20a18bfaa1831cab7a",
+        "canonicalReferenceHead": "33c3a092efac4f76a019a2c10d2ffcf75d5f273d",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1312,
+      "cellHeight": 1199,
+      "frameRects": [
+        [
+          0,
+          0,
+          1312,
+          1199
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        656.0,
+        599.5
+      ],
+      "alphaBounds": [
+        10,
+        3,
+        1301,
+        1190
+      ],
+      "alphaAnyBounds": [
+        0,
+        0,
+        1312,
+        1199
+      ],
+      "alphaExtent": [
+        1291,
+        1187
+      ],
+      "actualSourceResolution": [
+        1312,
+        1199
+      ],
+      "originalGeneratedResolution": [
+        1312,
+        1199
+      ],
+      "originalAlpha128Bounds": [
+        10,
+        3,
+        1301,
+        1190
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        0,
+        1312,
+        1199
+      ],
+      "sourceEdgeMargins": [
+        10,
+        3,
+        11,
+        9
+      ],
+      "safeMargin16px": false,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "Alternative with charged ground vortex; baked FX must not replace gameplay telegraph. Original PNG, no resizing. Native 1898px gate unmet; identity, phase, clipping, anchors and FX require review. Alternatives are not consecutive animation frames.",
+      "sha256": "3f186398dd7b0d8eb9f75f03a297276435529371b986537db7151b13611851bc",
+      "webpCompressedBytes": 1059340,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    }
+  ],
+  "missing": [
+    "Darkness Field release/recover",
+    "Phase 2 hurt/idle",
+    "East/West glide",
+    "Native 3x, identity, phase, edge and anchor QA"
+  ]
+}

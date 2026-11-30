@@ -7,6 +7,8 @@ const dir='artifacts/es4-hall-browser'
 const sizes=[['portrait-320',320,640,true],['portrait-390',390,844,true],['landscape-640',640,320,true],['landscape-844',844,390,true],['foldable-540',540,720,true],['tablet-768',768,1024,true],['desktop-1440',1440,900,false]]
 const report=[]
 await mkdir(dir,{recursive:true})
+// Use actual touch input for touch contexts; mouse clicks can leave misleading hover state.
+const activate = (locator, touch) => touch ? locator.tap() : locator.click()
 async function assertHit(button,label){
   // Sticky archive navigation and the portrait inspector can cover an element
   // that IntersectionObserver considers fully inside the viewport.
@@ -24,8 +26,8 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
   try{
     for(const [device,width,height,touch] of sizes){
       const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,hasTouch:touch,isMobile:touch,locale:'zh-TW'})
+      const page=await context.newPage()
       try{
-        const page=await context.newPage()
         const errors=[]
         page.on('pageerror',e=>errors.push(e.message))
         await page.goto(target,{waitUntil:'domcontentloaded'})
@@ -59,6 +61,8 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
         await page.screenshot({path:dir+'/'+name+'-'+device+'-research-routes.png'})
         const coreSelected=await routes.first().evaluate(el=>({color:getComputedStyle(el).color,indicator:getComputedStyle(el,'::after').opacity}))
         assert.equal(coreSelected.indicator,'1',name+'/'+device+'/core selected indicator')
+        const entryName=await page.locator('.hall-growth--tree:visible .hall-map').evaluate(el=>getComputedStyle(el).animationName)
+        assert.match(entryName,/hall-tree-enter/)
         await page.locator('[data-es4-entry]').click()
         assert.deepEqual(await routes.evaluateAll(buttons=>buttons.map(el=>el.getAttribute('aria-pressed'))),['false','true'])
         const ascendancySelected=await routes.last().evaluate(el=>({color:getComputedStyle(el).color,indicator:getComputedStyle(el,'::after').opacity}))
@@ -67,6 +71,7 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
         assert.equal(await routes.first().evaluate(el=>getComputedStyle(el,'::after').opacity),'0')
         await page.screenshot({path:dir+'/'+name+'-'+device+'-ascendancy-selected.png'})
         const hall=page.locator('.es4-constellation')
+        assert.equal(await hall.locator('.hall-map').evaluate(el=>getComputedStyle(el).animationName),entryName)
         if(!touch && await page.evaluate(()=>matchMedia('(hover: hover) and (pointer: fine)').matches)){
           const defense=hall.locator('[data-es4-discipline="defense"]')
           const offense=hall.locator('[data-es4-discipline="offense"]')
@@ -87,13 +92,36 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
         }
         const node=hall.locator('[data-hall-inspect="offense-edge"]')
         await assertHit(node,name+'/'+device+'/edge')
-        await node.click()
-        const confirm=page.locator('[data-hall-confirm]:visible')
+        await activate(node,touch)
+        assert.equal(await node.getAttribute('aria-pressed'),'true',name+'/'+device+'/edge selection')
+        const confirm=hall.locator('[data-hall-confirm]:visible')
         await confirm.waitFor({state:'visible'})
+        // Leave the graph before scrolling to the selected confirmation; a real
+        // pointer move to another node intentionally previews that node.
+        if(!touch) await page.locator('.es4-heading').hover()
         await assertHit(confirm,name+'/'+device+'/confirm')
-        assert.equal(await confirm.isEnabled(),true,'Requires isolated V4 dev-unlocked mode')
-        await confirm.click()
-        await page.locator('[data-hall-upgraded="offense-edge"]').waitFor()
+        assert.equal(await confirm.getAttribute('data-hall-purchase'),'offense-edge',name+'/'+device+'/stationary-pointer scroll preserves selection')
+        if(!touch) await confirm.hover()
+        const purchase=await confirm.getAttribute('data-hall-purchase')
+        const enabled=await confirm.isEnabled()
+        if(purchase!=='offense-edge'||!enabled){
+          const diagnostic=await hall.evaluate(root=>({
+            mode:root.querySelector('.es4-preview')?.textContent,
+            selected:Array.from(root.querySelectorAll('[data-hall-inspect][aria-pressed="true"]')).map(el=>el.getAttribute('data-hall-inspect')),
+            edge:root.querySelector('[data-hall-node="offense-edge"]')?.getAttribute('data-state'),
+            confirm:Array.from(root.querySelectorAll('[data-hall-confirm]')).map(el=>({id:el.getAttribute('data-hall-purchase'),disabled:el.hasAttribute('disabled'),label:el.textContent?.trim()})),
+            preview:!!root.querySelector('[data-es4-route-preview]'),
+          }))
+          console.error('Hall purchase diagnostics '+JSON.stringify({engine:name,device,purchase,enabled,...diagnostic}))
+        }
+        assert.equal(purchase,'offense-edge',name+'/'+device+'/confirmation matches selected node')
+        assert.equal(enabled,true,name+'/'+device+'/Requires isolated V4 dev-unlocked mode')
+        await activate(confirm,touch)
+        await hall.locator('[data-hall-upgraded="offense-edge"]').waitFor()
+        const fx=hall.locator('[data-hall-node="offense-edge"] .hall-ring [data-hall-upgraded]')
+        await fx.waitFor()
+        assert.match(await fx.locator('.hall-wave').first().evaluate(el=>getComputedStyle(el).animationName),/hall-awaken/)
+        assert.match(await confirm.locator('[data-hall-confirm-fx]').evaluate(el=>getComputedStyle(el).animationName),/hall-confirm-pulse/)
         await assertHit(confirm,name+'/'+device+'/after purchase')
         await page.screenshot({path:dir+'/'+name+'-'+device+'-purchase.png'})
         const floating=page.locator('.hall-detail--floating[data-open="true"]')
@@ -137,6 +165,11 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
         assert.deepEqual(errors,[],name+'/'+device)
         report.push({engine:name,device,width,height,status:'passed'})
         await writeFile(dir+'/report.json',JSON.stringify(report,null,2))
+      }catch(error){
+        // Preserve the exact failing viewport before disposing the page.
+        await page.screenshot({path:dir+'/'+name+'-'+device+'-failure.png'}).catch(()=>{})
+        console.error('Hall browser failure: '+name+'/'+device)
+        throw error
       }finally{await context.close()}
     }
   }finally{await browser.close()}

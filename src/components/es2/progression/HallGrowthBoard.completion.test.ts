@@ -164,3 +164,55 @@ it('does not show decimal digits in a fractional skill tally, but preserves the 
     expect(value().text()).toBe('+8.75%')
   }finally{w.unmount();vi.unstubAllGlobals()}
 })
+
+it.each([undefined,'rank'] as const)('keeps the shared ceremony through a same-rank refresh and replays each committed upgrade (%s)',async talentType=>{
+  vi.useFakeTimers()
+  const make=(rank:number,cost=25)=>node('power',rank,5,{talentType,cost})
+  const child=(locked:boolean)=>node('next',0,5,{locked,requires:[{id:'power',rank:1,title:'Power'}]})
+  const w=mount(HallGrowthBoard,{props:{tree:true,nodes:[make(0),child(true)]}})
+  try{
+    await w.get('[data-hall-confirm]').trigger('click')
+    await w.setProps({nodes:[make(0,30),child(true)]})
+    expect(w.find('[data-hall-upgraded]').exists()).toBe(false)
+    await w.setProps({nodes:[make(1),child(false)]})
+    const effect=w.get('[data-hall-node="power"] .hall-ring [data-hall-upgraded]')
+    expect(effect.attributes('data-ceremony')).toBe('rank')
+    expect(w.get('[data-hall-edge="power:next"]').attributes('data-revealed')).toBe('true')
+    expect(w.get('[data-hall-node="next"]').attributes('data-hall-arrived')).toBe('true')
+    expect(w.get('[data-hall-confirm-fx]').attributes('data-hall-confirm-fx')).toBe('1')
+    const previous=effect.element
+    await w.get('[data-hall-confirm]').trigger('click')
+    await w.setProps({nodes:[make(2),child(false)]})
+    expect(w.get('[data-hall-upgraded]').element).not.toBe(previous)
+    expect(w.get('[data-hall-confirm-fx]').attributes('data-hall-confirm-fx')).toBe('2')
+    expect(w.get('[data-hall-edge="power:next"]').attributes('data-revealed')).toBe('false')
+    await w.setProps({visible:false})
+    expect(w.find('[data-hall-upgraded]').exists()).toBe(false)
+    expect(w.attributes('data-hall-visible')).toBe('false')
+    await w.setProps({visible:true})
+    expect(w.find('[data-hall-upgraded]').exists()).toBe(false)
+  }finally{w.unmount();vi.useRealTimers()}
+})
+
+it('does not change the selected confirmation when scroll moves a node under a stationary mouse', async () => {
+  vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true })))
+  const wrapper = mount(HallGrowthBoard, { props: { nodes: [node('power', 0), node('other', 0)] } })
+  try {
+    await wrapper.get('[data-hall-inspect="power"]').trigger('pointerdown', { pointerType: 'mouse', clientX: 40, clientY: 50 })
+    await wrapper.get('[data-hall-inspect="power"]').trigger('click')
+    const other = wrapper.get('[data-hall-node="other"]')
+    const confirm = wrapper.get('[data-hall-confirm]')
+    await other.trigger('pointerenter', { pointerType: 'mouse' })
+    expect(confirm.attributes('data-hall-purchase')).toBe('power')
+    expect(confirm.attributes('disabled')).toBeUndefined()
+    await other.trigger('pointermove', { pointerType: 'mouse', clientX: 40, clientY: 50 })
+    expect(confirm.attributes('data-hall-purchase')).toBe('power')
+    await other.trigger('pointermove', { pointerType: 'mouse', clientX: 45, clientY: 60 })
+    expect(confirm.attributes('data-hall-purchase')).toBe('other')
+    expect(confirm.attributes('disabled')).toBeDefined()
+    await other.trigger('pointerleave', { pointerType: 'mouse' })
+    expect(confirm.attributes('data-hall-purchase')).toBe('power')
+    await confirm.trigger('click')
+    expect(wrapper.emitted('purchase')?.[0]?.[0]).toMatchObject({ id: 'power' })
+  } finally { wrapper.unmount(); vi.unstubAllGlobals() }
+})

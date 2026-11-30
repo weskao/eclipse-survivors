@@ -12,6 +12,9 @@
     button { background: #3d315f; color: white; border: 1px solid #8a7bba; padding: 10px 16px; border-radius: 8px; cursor: pointer; }
     button:focus-visible { outline: 3px solid #f0cb86; outline-offset: 3px; }
     .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    nav.controls { margin: 12px 0; }
+    nav.controls a { color: #e0d5ff; padding: 8px; }
+    nav.controls a:focus-visible { outline: 3px solid #f0cb86; outline-offset: 3px; }
     .controls output { min-width: 84px; color: #f0d6a5; font-variant-numeric: tabular-nums; }
     .grid[data-contrast="light"] canvas { background: repeating-conic-gradient(#fff 0 25%, #dedfe5 0 50%) 50% / 24px 24px; }
     .grid[data-scale="1x"] canvas { width: 147px; max-width: 100%; }
@@ -30,6 +33,13 @@
   <p id="candidate-summary" aria-live="polite">Loading committed candidate inventory…</p>
   <p>These are <strong>real committed local WebP assets</strong>, not gameplay screenshots. QA_PENDING: missing directions, missing unique frames, incomplete native-3× approval and original-edge clipping risks. The production game is unchanged. Pause, step individual frames, inspect on light/dark backgrounds, then switch to 147px game-size display to check alpha fringes and foot alignment.</p>
   <p>Spirit Summoner NW comparison: compare the independent batch-6 source with the horizontally reflected NE source. Both comparison panels are review-only; check staff hand, silhouette and alpha fringes before selecting either for gameplay.</p>
+  <nav class="controls" aria-label="Native run candidate groups">
+    <a href="?">All earlier candidates</a>
+    <a href="?runReview=shadowblade-SW">Shadowblade SW</a>
+    <a href="?runReview=spirit-summoner-SW">Spirit Summoner SW</a>
+    <a href="?runReview=crimson-paladin-SW">Crimson Paladin SW</a>
+    <a href="?runReview=crimson-paladin-N">Crimson Paladin N</a>
+  </nav>
   <div class="controls" role="group" aria-label="Animation frame inspection">
     <button id="pause" type="button" aria-pressed="false">Pause frames</button>
     <button id="step-prev" type="button" aria-label="Previous frame">Previous frame</button>

@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
 import { t } from '../../../i18n'
-import { tallyDisplayValue, useTallyClock } from '../../shared/number-tally'
+import { tallyDisplayValue, tallyStillKey, useTallyClock } from '../../shared/number-tally'
 import { vImageShimmer } from '../../shared/image-shimmer'
 import { hallEdges, hallNodeState, hallRows, type HallNode } from './hall-model'
-const props = withDefaults(defineProps<{ nodes: readonly HallNode[]; writable?: boolean; tree?: boolean; preview?: boolean; navigableRequirements?: boolean }>(), { writable: true, tree: false, preview: false })
+const props = withDefaults(defineProps<{ nodes: readonly HallNode[]; writable?: boolean; tree?: boolean; preview?: boolean; navigableRequirements?: boolean; visible?: boolean }>(), { writable: true, tree: false, preview: false, visible: true })
 const emit = defineEmits<{ purchase: [node: HallNode]; prerequisite: [id: string] }>()
 const root = ref<HTMLElement>()
+const still = inject(tallyStillKey, undefined)
 const selected = ref('')
 const hovered = ref('')
 // Long-form copy folds away only where the dock is compact (CSS); state just records the player's choice.
@@ -38,7 +39,30 @@ let celebrationTimer: ReturnType<typeof setTimeout> | undefined
 onBeforeUnmount(() => clearTimeout(celebrationTimer))
 let request: { id: string; rank: number; time: number } | null = null
 let dispatching = false
+function clearCelebration(){
+  clearTimeout(celebrationTimer)
+  upgraded.value=null
+  request=null
+  finishTally()
+  tally.value=null
+}
+watch(()=>props.visible,visible=>{if(!visible)clearCelebration()})
 const isFine = () => typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover) and (pointer: fine)').matches
+// Pointer boundary/move events can be emitted by layout or scroll under a stationary cursor.
+// Track viewport coordinates, not just the event name, before changing a purchase preview.
+let pointerX = NaN, pointerY = NaN
+function rememberPointer(event: PointerEvent): void {
+  if (event.pointerType !== 'mouse') return
+  pointerX = event.clientX; pointerY = event.clientY
+}
+function previewAt(event: PointerEvent): void {
+  if (event.pointerType !== 'mouse' || !isFine()) return
+  if (event.clientX === pointerX && event.clientY === pointerY) return
+  rememberPointer(event)
+  const node = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-hall-node]') : null
+  hovered.value = node?.dataset.hallNode ?? ''
+}
+
 // Completion derives from committed ownership, not price or writability.
 const completion = (node: HallNode) => node.maxRank > 0 && node.rank >= node.maxRank
   ? (node.maxRank === 1 ? 'unlocked' : 'mastered') : 'none'
@@ -81,12 +105,16 @@ watch(() => props.nodes, (nodes, previous) => {
     upgraded.value = null
     clearTimeout(celebrationTimer)
   }
+  if (request && (Date.now() - request.time >= 2000 || !nodes.some(node => node.id === request?.id))) request = null
   if (!request) {
     if(tally.value&&nodes.find(node=>node.id===tally.value?.id)?.rank!==tally.value.rank){finishTally();tally.value=null}
     return
   }
   const node = nodes.find(item => item.id === request?.id)
-  if (node && node.rank === request.rank + 1 && Date.now() - request.time < 2000) {
+  // A wallet/locale/availability refresh may recreate nodes before the receipt.
+  // Do not consume the purchase request until its authoritative rank changes.
+  if (node?.rank === request.rank) return
+  if (node && node.rank === request.rank + 1 && props.visible && !props.preview) {
     const before=previous.find(item=>item.id===node.id)
     if(!props.preview&&node.id===active.value?.id&&before?.currentTally&&node.currentTally&&before.currentTally.length===node.currentTally.length){
       const from=before.currentTally.map((part,index)=>tally.value?.id===node.id
@@ -108,7 +136,7 @@ watch(() => props.nodes, (nodes, previous) => {
 </script>
 
 <template>
-  <div ref="root" class="hall-growth" :class="{ 'hall-growth--tree': tree }">
+  <div ref="root" @pointerdown.capture="rememberPointer" @pointermove="previewAt" class="hall-growth" :class="{ 'hall-growth--tree': tree }" :data-hall-visible="String(visible)" :data-hall-still="String(!!still)">
     <div class="hall-map">
       <template v-for="(row, rowIndex) in rows" :key="rowIndex">
         <div v-if="tree && rowIndex > 0" class="hall-links" aria-hidden="true">
@@ -123,7 +151,7 @@ watch(() => props.nodes, (nodes, previous) => {
           <article v-for="node in row" :key="node.id" class="hall-node" :data-hall-node="node.id"
             :data-state="hallNodeState(node)" :data-hall-completion="completion(node)"
             :data-talent-type="node.talentType" :data-selected="String(active?.id === node.id)" :data-hall-arrived="String(upgraded?.arrived.includes(node.id) ?? false)"
-            @pointerenter="isFine() && (hovered = node.id)" @pointerleave="hovered === node.id && (hovered = '')">
+            @pointerleave="hovered === node.id && (hovered = '')" @pointercancel="hovered = ''">
             <button type="button" class="hall-inspect" data-ui-sfx="hall-inspect" :data-hall-inspect="node.id"
               :aria-pressed="selectedNode?.id === node.id" @focus="hovered = node.id" @blur="hovered = ''" @click="inspect(node)">
               <span class="hall-ring" role="progressbar" :aria-label="t(node.title)" :aria-valuemin="0" :aria-valuemax="node.maxRank" :aria-valuenow="node.rank"
@@ -134,21 +162,22 @@ watch(() => props.nodes, (nodes, previous) => {
                 <img class="es2-image-round" v-image-shimmer="node.art" :src="node.art" alt="" width="64" height="64" loading="lazy" decoding="async" draggable="false" />
                 <span v-if="completion(node) !== 'none'" class="hall-completion-crest" aria-hidden="true"><i></i></span>
                 <span class="hall-rank">{{ completion(node) === 'mastered' ? 'MAX' : node.rank + ' / ' + node.maxRank }}</span>
-              </span>
-              <strong>{{ t(node.title) }}</strong>
-              <span class="hall-status">{{ node.attunementStatus ?? t(status(node)) }}</span>
-            </button>
-            <span v-if="upgraded?.id === node.id" :key="upgraded.rank" :data-hall-upgraded="node.id" :data-ceremony="node.talentType" :data-milestone="String(upgraded.milestone)" :data-hall-stage="upgraded.rank" :data-hall-route="String(upgraded.arrived.length > 0)" class="hall-upgrade-fx" :style="{ '--hall-fx-scale': 1 + Math.min(5, upgraded.rank) * .08 }" aria-hidden="true">
+                <span v-if="upgraded?.id === node.id" :key="upgraded.rank" :data-hall-upgraded="node.id" :data-ceremony="node.talentType ?? 'rank'" :data-milestone="String(upgraded.milestone)" :data-hall-stage="upgraded.rank" :data-hall-route="String(upgraded.arrived.length > 0)" class="hall-upgrade-fx" :style="{ '--hall-fx-scale': 1 + Math.min(5, upgraded.rank) * .08 }" aria-hidden="true">
               <i class="hall-wave"></i><i class="hall-wave"></i><i class="hall-wave"></i>
               <span class="hall-crown"></span>
               <span v-if="node.talentType && node.talentType !== 'rank'" class="hall-ritual" :data-hall-ritual="node.talentType"><i class="hall-ritual-ray"></i><i class="hall-ritual-ray"></i><i class="hall-ritual-seal"></i></span>
               <span class="hall-particles"><i v-for="index in (upgraded.milestone ? 20 : 8 + Math.min(upgraded.rank, 4) * 2)" :key="index" :style="{ '--angle': index * 360 / (upgraded.milestone ? 20 : 8 + Math.min(upgraded.rank, 4) * 2) + 'deg', '--distance': (index % 3 === 0 ? 62 : 43) + 'px', '--delay': (index % 4) * 24 + 'ms' }"></i></span>
             </span>
+              </span>
+              <strong>{{ t(node.title) }}</strong>
+              <span class="hall-status">{{ node.attunementStatus ?? t(status(node)) }}</span>
+            </button>
+
           </article>
         </div>
       </template>
     </div>
-    <aside v-if="active" class="hall-detail" data-hall-detail :data-hall-detail-completion="completion(active)" :data-rank-complete="String(completion(active) === 'mastered')" :aria-label="t('節點詳情')">
+    <aside v-if="active" class="hall-detail" data-hall-detail :data-hall-detail-upgrading="String(upgraded?.id === active.id)" :data-hall-detail-completion="completion(active)" :data-rank-complete="String(completion(active) === 'mastered')" :aria-label="t('節點詳情')">
       <div class="hall-detail-heading">
         <div class="hall-detail-emblem"><img class="es2-image-round" v-image-shimmer="active.art" :src="active.art" alt="" width="48" height="48" /></div>
         <div class="hall-detail-title">
@@ -159,7 +188,7 @@ watch(() => props.nodes, (nodes, previous) => {
             <span v-if="active.rank === active.maxRank" class="hall-max-label">✦ MAX</span>
           </div>
           <div v-if="active.maxRank > 1" class="hall-detail-pips" aria-hidden="true">
-            <i v-for="rank in active.maxRank" :key="rank" class="hall-detail-pip" :data-filled="String(rank <= active.rank)" :data-next="String(rank === active.rank + 1)"></i>
+            <i v-for="rank in active.maxRank" :key="rank" class="hall-detail-pip" :data-hall-pip-upgraded="String(upgraded?.id === active.id && upgraded.rank === rank)" :data-filled="String(rank <= active.rank)" :data-next="String(rank === active.rank + 1)"></i>
           </div>
         </div>
         <button type="button" class="hall-detail-toggle" data-hall-detail-toggle data-ui-sfx="select" :aria-controls="bodyId"
@@ -242,7 +271,7 @@ watch(() => props.nodes, (nodes, previous) => {
 .hall-ring{transition:--hall-rank-progress .62s cubic-bezier(.17,.76,.23,1),--hall-tip-angle .62s cubic-bezier(.17,.76,.23,1),box-shadow .25s}
 .hall-ring::after{content:'';position:absolute;inset:2px;z-index:5;border-radius:inherit;pointer-events:none;opacity:0;background:linear-gradient(112deg,transparent 31%,#e7c1841a 43%,#fff0c57a 50%,#e7c1841a 57%,transparent 69%);background-size:240% 100%;background-position:130% 0}
 .hall-node[data-selected="true"] .hall-ring{box-shadow:0 0 0 1px #cfa86c,0 0 0 2px #dfbb78,0 0 13px #d7a85b60,inset 0 1px 2px #fff2c0}
-.hall-node:has(.hall-upgrade-fx) .hall-ring::after,.hall-inspect:focus-visible .hall-ring::after{animation:hall-shimmer .8s ease-out both}
+.hall-inspect:focus-visible .hall-ring::after{animation:hall-shimmer .8s ease-out both}
 @media(hover:hover) and (pointer:fine){.hall-inspect:hover .hall-ring::after{animation:hall-shimmer .78s ease-out both}}
 @keyframes hall-shimmer{0%{opacity:0;background-position:130% 0}20%{opacity:.8}80%{opacity:.65}100%{opacity:0;background-position:-45% 0}}
 .hall-edge[data-revealed="true"] i::after{content:'';position:absolute;inset:0;background:#ffdc94;box-shadow:0 0 8px #f6bd73;transform-origin:top left;animation:hall-route-down .32s ease-out both}
@@ -250,12 +279,13 @@ watch(() => props.nodes, (nodes, previous) => {
 .hall-edge[data-revealed="true"] i:nth-child(3)::after{animation-delay:.49s}
 @keyframes hall-route-down{0%{transform:scaleY(0);opacity:.85}75%{opacity:.8}100%{transform:scaleY(1);opacity:0}}
 @keyframes hall-route-across{0%{transform:scaleX(0);opacity:.85}75%{opacity:.8}100%{transform:scaleX(1);opacity:0}}
-.hall-upgrade-fx{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:visible;border-radius:inherit}
-.hall-upgrade-fx::before{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#efc98116 47%,#ffe7a94d 50%,transparent 63%);background-size:240% 100%;animation:hall-shimmer .9s ease-out both}
-.hall-wave{position:absolute;left:50%;top:calc(var(--hall-medallion) / 2 + 5px);width:calc(var(--hall-medallion) * var(--hall-fx-scale,1));aspect-ratio:1;border:2px solid #f7d597;border-radius:50%;transform:translate(-50%,-50%);opacity:0;animation:hall-awaken .75s ease-out both}
+.hall-node:has(.hall-upgrade-fx){z-index:2}
+.hall-upgrade-fx{position:absolute;inset:0;pointer-events:none;z-index:6;overflow:visible;border-radius:inherit}
+.hall-upgrade-fx::before{border-radius:inherit;content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#efc98116 47%,#ffe7a94d 50%,transparent 63%);background-size:240% 100%;animation:hall-shimmer .9s ease-out both}
+.hall-wave{position:absolute;left:50%;top:50%;width:calc(100% * var(--hall-fx-scale,1));aspect-ratio:1;border:2px solid #f7d597;border-radius:50%;transform:translate(-50%,-50%);opacity:0;animation:hall-awaken .75s ease-out both}
 .hall-wave:nth-child(2){animation-delay:.1s;border-color:#b9d3db}
 .hall-wave:nth-child(3){width:28px;animation-delay:.16s;border-style:dotted}
-.hall-particles{position:absolute;left:50%;top:calc(var(--hall-medallion) / 2 + 5px);width:0;height:0}
+.hall-particles{position:absolute;left:50%;top:50%;width:0;height:0}
 .hall-particles i{position:absolute;left:0;top:0;width:3px;height:8px;border-radius:2px;background:#ffe4a5;box-shadow:0 0 6px #e9bb76;opacity:0;animation:hall-spark .68s var(--delay) ease-out both}
 .hall-upgrade-fx[data-milestone="true"] .hall-wave{border-width:3px;animation-duration:1.05s}
 .hall-upgrade-fx[data-milestone="true"] .hall-particles i{width:4px;height:11px;--distance:78px!important;animation-duration:.95s}
@@ -276,7 +306,7 @@ watch(() => props.nodes, (nodes, previous) => {
 @media(orientation:landscape) and (min-width:560px) and (max-height:520px){.hall-growth--tree{--hall-medallion:54px}}
 @media(max-width:739px) and (orientation:portrait){.hall-growth{--hall-medallion:56px;gap:6px}.hall-ring{margin-bottom:4px}.hall-map{padding:6px}.hall-links{height:10px}}
 @media(max-width:360px){.hall-growth{--hall-medallion:56px}.hall-map{padding:6px}.hall-links{height:10px}.hall-row{gap:3px}.hall-detail{padding:10px}.hall-buy{font-size:.78rem}}
-@media(prefers-reduced-motion:reduce){.hall-node[data-hall-arrived="true"] .hall-ring{animation:none!important}.hall-upgrade-fx,.hall-ring::after,.hall-edge i::after{display:none!important}.hall-ring,.hall-edge i{transition:none!important}}
+@media(prefers-reduced-motion:reduce){:global(html:not([data-es2-reduce-motion="false"]) .hall-node[data-hall-arrived="true"] .hall-ring){animation:none!important}:global(html:not([data-es2-reduce-motion="false"]) .hall-upgrade-fx),:global(html:not([data-es2-reduce-motion="false"]) .hall-ring::after),:global(html:not([data-es2-reduce-motion="false"]) .hall-edge i::after){display:none!important}:global(html:not([data-es2-reduce-motion="false"]) .hall-ring),:global(html:not([data-es2-reduce-motion="false"]) .hall-edge i){transition:none!important}}
 :global([data-es2-reduce-motion="true"] .hall-upgrade-fx),
 :global([data-es2-reduce-motion="true"] .hall-ring::after),
 :global([data-es2-reduce-motion="true"] .hall-edge i::after),
@@ -293,8 +323,8 @@ watch(() => props.nodes, (nodes, previous) => {
 .hall-upgrade-fx[data-hall-stage="2"] .hall-wave{border-color:#f5ddaa}
 .hall-upgrade-fx[data-hall-stage="3"] .hall-wave{border-color:#b5d4da;animation-duration:.86s}
 .hall-upgrade-fx[data-hall-stage="4"] .hall-wave{border-color:#ffe6ac;animation-duration:.95s}
-.hall-crown{position:absolute;left:50%;top:calc(var(--hall-medallion) / 2 + 5px);width:calc(var(--hall-medallion) * 1.18);aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(from 12deg,#fff0b7 0deg 1deg,transparent 1deg 30deg);mask:radial-gradient(farthest-side,transparent 74%,#000 76%,#000 94%,transparent 96%);opacity:0;transform:translate(-50%,-50%);animation:hall-crown-in .82s ease-out both}
-.hall-upgrade-fx[data-milestone="true"] .hall-crown{width:calc(var(--hall-medallion) * 1.4);animation-duration:1.22s;background:repeating-conic-gradient(from 0deg,#ffe5a0 0deg 2deg,transparent 2deg 15deg)}
+.hall-crown{position:absolute;left:50%;top:50%;width:118%;aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(from 12deg,#fff0b7 0deg 1deg,transparent 1deg 30deg);mask:radial-gradient(farthest-side,transparent 74%,#000 76%,#000 94%,transparent 96%);opacity:0;transform:translate(-50%,-50%);animation:hall-crown-in .82s ease-out both}
+.hall-upgrade-fx[data-milestone="true"] .hall-crown{width:140%;animation-duration:1.22s;background:repeating-conic-gradient(from 0deg,#ffe5a0 0deg 2deg,transparent 2deg 15deg)}
 @keyframes hall-crown-in{0%{opacity:0;transform:translate(-50%,-50%) rotate(-24deg) scale(.72)}30%{opacity:.84}100%{opacity:0;transform:translate(-50%,-50%) rotate(24deg) scale(1.3)}}
 .hall-node[data-hall-arrived="true"] .hall-ring{animation-duration:.85s}
 .hall-node[data-hall-arrived="true"] .hall-rank{animation:hall-arrival-label .7s .68s ease-out both}
@@ -302,10 +332,10 @@ watch(() => props.nodes, (nodes, previous) => {
 /* Keep the live announcement for assistive technology, never as a grid row.
    Confirmation feedback is a decorative, non-interactive overlay inside the existing button. */
 .hall-announcement{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}
-.hall-confirm-fx{position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 2px #d4f1c5,inset 0 0 14px #9cdbad66;animation:hall-confirm-pulse .65s ease-out both}
+.hall-confirm-fx{position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 2px #e8d49b,inset 0 0 20px #e8c67c99;animation:hall-confirm-pulse .85s ease-out both}
 .hall-confirm-fx[data-milestone="true"]{box-shadow:inset 0 0 0 2px #ffe4a0,inset 0 0 22px #ffce7966;animation-duration:1s}
-@keyframes hall-confirm-pulse{0%{opacity:0}22%{opacity:1}100%{opacity:0}}
-@media(prefers-reduced-motion:reduce){.hall-node[data-hall-arrived="true"] .hall-rank{animation:none!important}.hall-confirm-fx{display:none!important}}
+@keyframes hall-confirm-pulse{0%{opacity:0}18%{opacity:1}42%{opacity:.82}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){:global(html:not([data-es2-reduce-motion="false"]) .hall-node[data-hall-arrived="true"] .hall-rank){animation:none!important}:global(html:not([data-es2-reduce-motion="false"]) .hall-confirm-fx){display:none!important}}
 :global([data-es2-reduce-motion="true"] .hall-node[data-hall-arrived="true"] .hall-rank),
 :global([data-es2-reduce-flashing="true"] .hall-node[data-hall-arrived="true"] .hall-rank){animation:none!important}
 :global([data-es2-reduce-motion="true"] .hall-confirm-fx),
@@ -452,14 +482,14 @@ watch(() => props.nodes, (nodes, previous) => {
 .hall-node[data-hall-completion="mastered"]:has(.hall-upgrade-fx[data-milestone="true"]) .hall-rank{animation:hall-mastered-inscription .52s .64s ease-out both}
 @keyframes hall-mastered-forge{0%{opacity:.25;transform:scale(1.18) rotate(-15deg)}48%{opacity:1;transform:scale(1.04) rotate(0deg);box-shadow:0 0 9px #efd197aa}100%{opacity:1;transform:none}}
 @keyframes hall-mastered-inscription{0%{transform:translateX(-50%) scale(.9);filter:brightness(.9)}45%{transform:translateX(-50%) scale(1.08);filter:brightness(1.12)}100%{transform:translateX(-50%) scale(1);filter:none}}
-@media(prefers-reduced-motion:reduce){.hall-completion-crest,.hall-rank{animation:none!important}}
+@media(prefers-reduced-motion:reduce){:global(html:not([data-es2-reduce-motion="false"]) .hall-completion-crest),:global(html:not([data-es2-reduce-motion="false"]) .hall-rank){animation:none!important}}
 :global([data-es2-reduce-motion="true"] .hall-completion-crest),
 :global([data-es2-reduce-motion="true"] .hall-rank),
 :global([data-es2-reduce-flashing="true"] .hall-completion-crest),
 :global([data-es2-reduce-flashing="true"] .hall-rank){animation:none!important}
 
 /* Three finite silhouettes, sharing the committed purchase event. */
-.hall-ritual{position:absolute;left:50%;top:calc(var(--hall-medallion)/2 + 5px);width:var(--hall-medallion);max-width:100%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
+.hall-ritual{position:absolute;left:50%;top:50%;width:100%;max-width:100%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
 .hall-ritual-ray,.hall-ritual-seal{position:absolute;inset:-12%;opacity:0;display:block}
 .hall-ritual[data-hall-ritual="keystone"] .hall-ritual-ray{border:2px solid #e9b86a;clip-path:polygon(0 0,100% 0,100% 28%,0 28%);animation:hall-forge-ray .7s ease-out both}
 .hall-ritual[data-hall-ritual="keystone"] .hall-ritual-ray:nth-child(2){rotate:180deg}
@@ -474,9 +504,25 @@ watch(() => props.nodes, (nodes, previous) => {
 @keyframes hall-blade-in{0%{opacity:0;transform:translateX(-30px) rotate(-15deg)}45%{opacity:.85}100%{opacity:0;transform:translateX(24px) rotate(12deg)}}
 @keyframes hall-converge{0%{opacity:0;transform:translateX(-45px) scaleX(.6)}35%{opacity:.95}90%{opacity:.7;transform:translateX(0) scaleX(.24)}100%{opacity:0;transform:scaleX(0)}}
 @keyframes hall-seal{0%{opacity:0;scale:.75}35%{opacity:.9}100%{opacity:0;scale:1.55}}
-@media(prefers-reduced-motion:reduce){.hall-ritual{display:none!important}}
+@media(prefers-reduced-motion:reduce){:global(html:not([data-es2-reduce-motion="false"]) .hall-ritual){display:none!important}}
 :global([data-es2-reduce-motion="true"] .hall-ritual),:global([data-es2-reduce-flashing="true"] .hall-ritual){display:none!important}
 .hall-inspect,.hall-ring{box-sizing:border-box}
 .hall-map{isolation:isolate}
 .hall-upgrade-fx,.hall-upgrade-fx *{pointer-events:none}
+
+/* Shared, finite presentation for core and ascendancy; never animate the
+   outer menu or change the size/hitbox of a node. */
+.hall-growth[data-hall-visible="true"] .hall-map{animation:hall-tree-enter .26s ease-out both}
+@keyframes hall-tree-enter{from{opacity:.78}to{opacity:1}}
+.hall-detail[data-hall-detail-upgrading="true"] .hall-detail-emblem,
+.hall-detail[data-hall-detail-upgrading="true"] [data-hall-current]{animation:hall-detail-impact .62s ease-out both}
+.hall-detail-pip[data-hall-pip-upgraded="true"]{animation:hall-detail-impact .62s ease-out both}
+@keyframes hall-detail-impact{0%,100%{filter:none}28%{filter:brightness(1.45) drop-shadow(0 0 4px #f0cf87)}}
+.hall-growth[data-hall-still="true"] :is(.hall-map,.hall-ring,.hall-edge i,.hall-rank,.hall-completion-crest,.hall-detail-emblem,.hall-effect,.hall-detail-pip){animation:none!important;transition:none!important}
+.hall-growth[data-hall-still="true"] :is(.hall-upgrade-fx,.hall-confirm-fx),.hall-growth[data-hall-still="true"] .hall-ring::after,.hall-growth[data-hall-still="true"] .hall-edge i::after{display:none!important;animation:none!important}
+:global([data-es2-reduce-motion="true"] .hall-growth :is(.hall-map,.hall-detail-emblem,.hall-effect,.hall-detail-pip)),
+:global([data-es2-reduce-flashing="true"] .hall-growth :is(.hall-map,.hall-detail-emblem,.hall-effect,.hall-detail-pip)){animation:none!important}
+@media(prefers-reduced-motion:reduce){
+  :global(html:not([data-es2-reduce-motion="false"]) .hall-growth :is(.hall-map,.hall-detail-emblem,.hall-effect,.hall-detail-pip)){animation:none!important}
+}
 </style>

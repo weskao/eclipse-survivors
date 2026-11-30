@@ -1,0 +1,95 @@
+{
+  "status": "QA_PENDING",
+  "hero": "crimson-paladin",
+  "heroId": "crimson-paladin",
+  "pose": "run",
+  "direction": "S",
+  "sourceDirection": "S",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "completeEightDirections": false,
+  "mirrorAllowed": false,
+  "frameCount": 1,
+  "sourceProvenance": {
+    "referenceCommit": "1173dd6db8bd76c995bd344ee94cb353aa5954ed",
+    "referenceBranch": "feature/es4-adventurer-hall-skill-ecosystem",
+    "portraitPath": "src/assets/es2/production/heroes/crimson-paladin-portrait@3x.webp",
+    "portraitBlob": "40c57775d2e3e61e524d6f86ac2bbf479728e167",
+    "battleCandidatePath": "src/assets/es2/production/heroes/crimson-paladin/run-attack@3x.webp",
+    "battleCandidateBlob": "9550f00691d585623a64151c880393723454fe82",
+    "referenceConditioningVerified": false
+  },
+  "frames": [
+    {
+      "id": "run-south-battle-a02",
+      "file": "run-south-battle-a02@3x.webp",
+      "sourceFile": "run-south-battle-a02-source.webp",
+      "sourcePixels": [
+        1285,
+        1224
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          159,
+          42,
+          1021,
+          1161
+        ],
+        "coreExtent": [
+          862,
+          1119
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          133,
+          88,
+          581,
+          669
+        ],
+        "coreExtent": [
+          448,
+          581
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "a21e7da6ee7957bb9ce9505a0fb26a1972f618213fa41408047ed352747020ef",
+      "outputPngSHA256": "a15ca1254c25caef605a0aed6573954ce08a25a72ccb66bcdcdaf790a58597e5",
+      "resampled": true,
+      "scale": 0.52,
+      "paddingOffset": [
+        50,
+        66
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "8d2c7700-551a-4b08-9981-39d5cec33142",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "bytes": 195632,
+      "webpSHA256": "7224aba6def9f071efe09608a76c3f8bffd0ae1ba0a836e69959a3d263914852",
+      "sourceBytes": 594392,
+      "sourceSHA256": "f4f23f42d47316aed00a01668b9ac3983f6cdf122ab7f5e9dd3e42fff4124eeb"
+    }
+  ],
+  "reviewNotes": [
+    "Independent source, downsample only; no mirroring.",
+    "Core halo appears within original canvas; faint glow touches top edge (max alpha 1).",
+    "Same leading-leg stance as Batch 58 is possible; do not claim opposite-leg phase or complete run loop.",
+    "Reference images were visually inspected; exact image-conditioning not verified.",
+    "One source with stray armor fragment and one presentation layout excluded. Existing gameplay art unchanged."
+  ]
+}
