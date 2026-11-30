@@ -1,0 +1,254 @@
+{
+  "status": "QA_PENDING",
+  "hero": "crimson-paladin",
+  "heroId": "crimson-paladin",
+  "pose": "run",
+  "direction": "N",
+  "sourceDirection": "N",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "completeEightDirections": false,
+  "mirrorAllowed": false,
+  "frameCount": 3,
+  "sourceProvenance": {
+    "referenceCommit": "04c314efb18617c57f4e5725987c1d54cef059ce",
+    "referenceBranch": "feature/es4-adventurer-hall-skill-ecosystem",
+    "portraitPath": "src/assets/es2/production/heroes/crimson-paladin-portrait@3x.webp",
+    "portraitBlob": "40c57775d2e3e61e524d6f86ac2bbf479728e167",
+    "battleCandidatePath": "src/assets/es2/production/heroes/crimson-paladin/candidates/n-2026-11-24-batch-4/run-n-4frames@3x.webp",
+    "battleCandidateBlob": "5205ae70fc4e87a33e52f4ff139f8f101d2c623f",
+    "reviewedCandidateBlobs": [
+      "9237309ea21bd2e2063ba113ce0296fc58a44117",
+      "70049ef0612f3b3f8f3805ef78285524b52fc6fa",
+      "9e5f1c8e48420b8c02fcf0196b9d72b841e5cd21",
+      "22fd5287b4451d816b0ab6da4eadbdd2982706b1",
+      "39b8b5cdcf39fef8573c141908959481430cb158",
+      "665d5d40814d563df8bf05e4359acbff4940a78d"
+    ],
+    "reviewedManifests": [
+      "n-2026-11-24-batch-4",
+      "run-n-keyframes-2026-11-30-batch-75"
+    ],
+    "referenceConditioningVerified": false,
+    "reuseDecision": "Keep original north atlas and batch 75 candidates. Opposite support/stride and rear-kick variants for review; no reflection because equipment is asymmetric; no runtime wiring."
+  },
+  "frames": [
+    {
+      "id": "crimson-paladin-run-n-battle-a10",
+      "file": "crimson-paladin-run-n-battle-a10@3x.webp",
+      "sourceFile": "crimson-paladin-run-n-battle-a10-source.webp",
+      "sourcePixels": [
+        724,
+        724
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          66,
+          16,
+          681,
+          706
+        ],
+        "coreExtent": [
+          615,
+          690
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          88,
+          38,
+          703,
+          728
+        ],
+        "coreExtent": [
+          615,
+          690
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "993e0c1d05a4cf01fbd21508ddc1ce20b151acced9bdb90ea62abf9912492db0",
+      "outputPngSHA256": "baec0cdbfd53de38e07db1dabacaac1fbb5315e3a7ab9f317725180a07149c1a",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        22,
+        22
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "08d7c3ca-6cb7-4272-992c-a430760d14ef",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceSheet": "north-passing-set.png",
+      "sourceSheetSHA256": "269c77091b6008290e09a34991e2605c5b4dc4b41566274eacd7090f5c4ecb74",
+      "sourceRect": [
+        0,
+        0,
+        724,
+        724
+      ],
+      "reviewNote": "QA_PENDING: left leg extended, right knee bent (support candidate). Contact phase not verified; armor and cape differ in details. Direct reference conditioning unverified.",
+      "bytes": 195718,
+      "webpSHA256": "565facce6e5b7c532acfd6097e9a4303c50cd16254f6fc2c6e8294433869481a",
+      "sourceBytes": 195394,
+      "sourceSHA256": "d2d967cf2ef29fe00b2e0a4a4204d0fb75f443e8aa7e1faaa0141c8dec3dba58"
+    },
+    {
+      "id": "crimson-paladin-run-n-battle-a11",
+      "file": "crimson-paladin-run-n-battle-a11@3x.webp",
+      "sourceFile": "crimson-paladin-run-n-battle-a11-source.webp",
+      "sourcePixels": [
+        724,
+        724
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          45,
+          17,
+          684,
+          697
+        ],
+        "coreExtent": [
+          639,
+          680
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          67,
+          39,
+          706,
+          719
+        ],
+        "coreExtent": [
+          639,
+          680
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "74f7af0b34c83140d14d4af440234cbf4bccb50d608f0414c716cc228bb2b633",
+      "outputPngSHA256": "cab9416269399dffe70da82561c0d1a42b5444669996903dd9e85cc4a866662c",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        22,
+        22
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "08d7c3ca-6cb7-4272-992c-a430760d14ef",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceSheet": "north-passing-set.png",
+      "sourceSheetSHA256": "269c77091b6008290e09a34991e2605c5b4dc4b41566274eacd7090f5c4ecb74",
+      "sourceRect": [
+        724,
+        0,
+        724,
+        724
+      ],
+      "reviewNote": "QA_PENDING: right leg extended, left knee bent (support candidate). Contact phase not verified; armor and cape differ in details. Direct reference conditioning unverified.",
+      "bytes": 203634,
+      "webpSHA256": "1e8af86bf118f571a02f4eb56384fd28f9a1bcf13bade06e2d26b21731c7ac7e",
+      "sourceBytes": 203696,
+      "sourceSHA256": "a58d55ce6f58e16a35e05badf39d9421e77a3681b849e04e2a5b32c6cf004e60"
+    },
+    {
+      "id": "crimson-paladin-run-n-battle-a12",
+      "file": "crimson-paladin-run-n-battle-a12@3x.webp",
+      "sourceFile": "crimson-paladin-run-n-battle-a12-source.webp",
+      "sourcePixels": [
+        724,
+        724
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          48,
+          14,
+          699,
+          699
+        ],
+        "coreExtent": [
+          651,
+          685
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          70,
+          36,
+          721,
+          721
+        ],
+        "coreExtent": [
+          651,
+          685
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "7d074a7dc58f09492990ddc103bbc90407206fdd83025e0b1eab6f9556a0f9a0",
+      "outputPngSHA256": "3d0b167180b355bf6f532a3c15887ddf7946e6990e132b029ccf1094f7866545",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        22,
+        22
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "08d7c3ca-6cb7-4272-992c-a430760d14ef",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceSheet": "north-passing-set.png",
+      "sourceSheetSHA256": "269c77091b6008290e09a34991e2605c5b4dc4b41566274eacd7090f5c4ecb74",
+      "sourceRect": [
+        1448,
+        0,
+        724,
+        724
+      ],
+      "reviewNote": "QA_PENDING: right foot trailing with sole visible (rear-kick candidate). Contact phase not verified; armor and cape differ in details. Direct reference conditioning unverified.",
+      "bytes": 202448,
+      "webpSHA256": "4ae11ae52522a9f0a45c64e4f595b3ab071962648e66266a7687f76a60395adc",
+      "sourceBytes": 202688,
+      "sourceSHA256": "7a9169b43d3ded767599dc1b5933392a636e7524a2194fbe501d0f35ad09d34c"
+    }
+  ],
+  "reviewNotes": [
+    "Three candidate poses from one new sheet; not an approved cycle.",
+    "Two other generated sheets rejected for background residue.",
+    "Exact identity, timing, support-foot contact, scale and anchors remain unverified. Native 3x remains unverified; no image upscaling.",
+    "Source sheet retained in ZIP; repository receives WebP conversions only."
+  ]
+}

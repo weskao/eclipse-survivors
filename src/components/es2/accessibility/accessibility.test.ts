@@ -6,7 +6,7 @@ import AccessibilitySettings from './AccessibilitySettings.vue'
 import { DEFAULT_ACCESSIBILITY_PREFERENCES } from '../../../game/content/accessibility/preferences'
 
 describe('isolated mobile controls', () => {
-  it('releases a touch on cancel, capture loss, resize, blur and disabled overlay', async () => {
+  it('releases a touch on cancel, capture loss, blur and disabled overlay, but not toolbar resize', async () => {
     const w = mount(MobileControls, { props: { active: true, blocked: false, preferences: DEFAULT_ACCESSIBILITY_PREFERENCES } })
     const pad = w.get('[data-testid="es2-stick"]')
     Object.defineProperty(pad.element, 'setPointerCapture', { value: vi.fn(), configurable: true })
@@ -22,9 +22,11 @@ describe('isolated mobile controls', () => {
     await pad.trigger('lostpointercapture', { pointerId: 2 })
     expect(w.emitted('stick')?.at(-1)).toEqual([null])
     await down(3)
+    const beforeResize = w.emitted('stick')?.length
     window.dispatchEvent(new Event('resize'))
     await nextTick()
-    expect(w.emitted('stick')?.at(-1)).toEqual([null])
+    expect(w.emitted('stick')?.length).toBe(beforeResize)
+    await pad.trigger('pointerup', { pointerId: 3 })
     await down(4)
     window.dispatchEvent(new Event('blur'))
     await nextTick()
@@ -74,6 +76,57 @@ describe('isolated mobile controls', () => {
 })
 
 describe('accessibility settings', () => {
+  it('uses labelled switches for all binary preferences and emits each change once', async () => {
+    const w = mount(AccessibilitySettings, { props: { modelValue: DEFAULT_ACCESSIBILITY_PREFERENCES } })
+    const switches = w.findAll('[role="switch"]')
+    expect(switches).toHaveLength(7)
+    const fields = ['reducedMotion', 'haptics', 'reducedFlashing', 'colorblindIndicators', 'showDamageNumbers', 'showFullEnemyHealthBars', 'showHeroLowHealthWarning'] as const
+    for (const [index, field] of fields.entries()) {
+      const toggle = switches[index]!
+      expect(toggle.attributes('aria-label')).toBeTruthy()
+      expect(toggle.text()).toBe('')
+      const before = toggle.attributes('aria-checked') === 'true'
+      await toggle.trigger('click')
+      expect(w.emitted('update:modelValue')).toHaveLength(index + 1)
+      const next = w.emitted('update:modelValue')?.at(-1)?.[0] as typeof DEFAULT_ACCESSIBILITY_PREFERENCES
+      expect(next[field]).toBe(field === 'reducedMotion' ? (before ? 'off' : 'on') : !before)
+      await w.setProps({ modelValue: next })
+      expect(toggle.attributes('aria-checked')).toBe(String(!before))
+    }
+    await w.setProps({ disabled: true })
+    expect(switches.every(toggle => toggle.attributes('disabled') !== undefined)).toBe(true)
+    await switches[1]!.trigger('click')
+    expect(w.emitted('update:modelValue')).toHaveLength(7)
+    w.unmount()
+  })
+  it('defaults full-health enemy bars off, toggles them and resets to off', async () => {
+    const w = mount(AccessibilitySettings, { props: { modelValue: DEFAULT_ACCESSIBILITY_PREFERENCES } })
+    const toggle = w.get('[data-testid="es2-full-enemy-health-bars"]')
+    expect(toggle.attributes('aria-checked')).toBe('false')
+    await toggle.trigger('click')
+    const next = w.emitted('update:modelValue')?.at(-1)?.[0] as typeof DEFAULT_ACCESSIBILITY_PREFERENCES
+    expect(next.showFullEnemyHealthBars).toBe(true)
+    await w.setProps({ modelValue: next })
+    expect(toggle.attributes('aria-checked')).toBe('true')
+    await toggle.trigger('click')
+    expect(w.emitted('update:modelValue')?.at(-1)?.[0]).toMatchObject({ showFullEnemyHealthBars: false })
+    await w.get('.es2-reset').trigger('click')
+    expect(w.emitted('update:modelValue')?.at(-1)?.[0]).toMatchObject({ showFullEnemyHealthBars: false })
+    w.unmount()
+  })
+  it('defaults hero low-health warnings on, toggles off and restores on reset', async () => {
+    const w = mount(AccessibilitySettings, { props: { modelValue: DEFAULT_ACCESSIBILITY_PREFERENCES } })
+    const toggle = w.get('[data-testid="es2-hero-low-health-warning"]')
+    expect(toggle.attributes('aria-checked')).toBe('true')
+    await toggle.trigger('click')
+    const next = w.emitted('update:modelValue')?.at(-1)?.[0] as typeof DEFAULT_ACCESSIBILITY_PREFERENCES
+    expect(next.showHeroLowHealthWarning).toBe(false)
+    await w.setProps({ modelValue: next })
+    expect(toggle.attributes('aria-checked')).toBe('false')
+    await w.get('.es2-reset').trigger('click')
+    expect(w.emitted('update:modelValue')?.at(-1)?.[0]).toMatchObject({ showHeroLowHealthWarning: true })
+    w.unmount()
+  })
   it('previews options immediately using accessible game controls', async () => {
     const w = mount(AccessibilitySettings, { props: { modelValue: DEFAULT_ACCESSIBILITY_PREFERENCES } })
     expect(w.get('[data-testid="es2-preview"]').attributes('aria-live')).toBe('polite')
@@ -84,9 +137,61 @@ describe('accessibility settings', () => {
     const scale = w.get('[data-testid="es2-ui-scale"]')
     await scale.setValue('1.2')
     expect(w.emitted('update:modelValue')?.at(-1)?.[0]).toMatchObject({ interfaceScale: 1.2 })
-    expect(w.get('[data-testid="es2-motion"]').attributes('aria-pressed')).toBe('false')
+    expect(w.get('[data-testid="es2-motion"]').attributes('aria-checked')).toBe('false')
     await w.get('[data-testid="es2-motion"]').trigger('click')
     expect(w.emitted('update:modelValue')?.at(-1)?.[0]).toMatchObject({ reducedMotion: 'on' })
     w.unmount()
   })
+})
+
+
+describe('battlefield multitouch ownership', () => {
+  it('retains the movement finger through a reward and ignores another finger cancellation', async () => {
+    const w = mount(MobileControls, { attachTo: document.body, props: { active: true, preferences: DEFAULT_ACCESSIBILITY_PREFERENCES } })
+    const pad = w.get('[data-testid="es2-stick"]')
+    Object.defineProperty(pad.element, 'getBoundingClientRect', { value: () => ({ left: 0, top: 0, width: 122, height: 122 }), configurable: true })
+    try {
+      await pad.trigger('pointerdown', { pointerId: 11, pointerType: 'touch', clientX: 110, clientY: 61 })
+      const count = w.emitted('stick')!.length
+      await w.setProps({ blocked: true, retain: true })
+      window.dispatchEvent(new PointerEvent('pointercancel', { pointerId: 12, pointerType: 'touch' }))
+      expect(w.emitted('stick')).toHaveLength(count)
+      await w.setProps({ blocked: false, retain: false })
+      expect(w.emitted('stick')!.at(-1)![0]).toMatchObject({ x: 1 })
+      await w.setProps({ blocked: true, retain: true })
+      window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 11, pointerType: 'touch' }))
+      expect(w.emitted('stick')!.at(-1)).toEqual([null])
+    } finally { w.unmount() }
+  })
+  it('starts movement on the battle canvas, not on unrelated interface buttons', async () => {
+    const w = mount(MobileControls, { attachTo: document.body, props: { active: true, preferences: DEFAULT_ACCESSIBILITY_PREFERENCES } })
+    const canvas = document.createElement('canvas')
+    canvas.id = 'game'
+    const button = document.createElement('button')
+    document.body.append(canvas, button)
+    Object.defineProperty(canvas, 'getBoundingClientRect', { value: () => ({ left: 0, top: 0, width: 400, height: 800 }) })
+    Object.defineProperty(w.get('[data-testid="es2-stick"]').element, 'getBoundingClientRect', { value: () => ({ left: 0, top: 0, width: 122, height: 122 }) })
+    try {
+      button.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 5, pointerType: 'touch', clientX: 300, clientY: 400 }))
+      expect(w.emitted('stick')).toBeUndefined()
+      canvas.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 6, pointerType: 'touch', clientX: 350, clientY: 424 }))
+      expect(w.emitted('stick')?.at(-1)?.[0]).toMatchObject({ x: 1, y: 0 })
+      window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 6, pointerType: 'touch' }))
+      expect(w.emitted('stick')?.at(-1)).toEqual([null])
+    } finally { w.unmount(); canvas.remove(); button.remove() }
+  })
+})
+
+it('switches handedness using the existing stored joystick side and previews all three controls', async () => {
+  const w = mount(AccessibilitySettings, { props: { modelValue: DEFAULT_ACCESSIBILITY_PREFERENCES } })
+  try {
+    expect(w.get('.es2-mobile-preview').attributes('data-side')).toBe('left')
+    expect(w.findAll('.es2-mini-stick, .es2-mini-special, .es2-mini-dash')).toHaveLength(3)
+    await w.get('#es2-side').trigger('click')
+    document.querySelector<HTMLElement>('#es2-side-listbox [data-es2-value="right"]')!.click()
+    const next = w.emitted('update:modelValue')?.at(-1)?.[0] as typeof DEFAULT_ACCESSIBILITY_PREFERENCES
+    expect(next.joystickSide).toBe('right')
+    await w.setProps({ modelValue: next })
+    expect(w.get('.es2-mobile-preview').attributes('data-side')).toBe('right')
+  } finally { w.unmount() }
 })

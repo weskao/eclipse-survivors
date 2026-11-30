@@ -1,0 +1,868 @@
+{
+  "schemaVersion": 1,
+  "bossId": "infernal-titan",
+  "referenceHead": "14e036d0a6a82f33f6ea70d3a345469146cf929d",
+  "status": "QA_PENDING",
+  "runtimeReady": false,
+  "native3xApproved": false,
+  "minimumSourceExtentPx": 1898,
+  "frames": [
+    {
+      "bossId": "infernal-titan",
+      "id": "titan-phase2-idle-study-a",
+      "pose": "idle",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "idle/titan-phase2-idle-study-a.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "originalPngSha256": "d1d8b1a89eb57ce4d074313ce4cd7096a931e961e4438db7e7e300525d624efa",
+        "stagedPngSha256": "d1d8b1a89eb57ce4d074313ce4cd7096a931e961e4438db7e7e300525d624efa",
+        "canonicalReferenceHead": "14e036d0a6a82f33f6ea70d3a345469146cf929d",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1122,
+      "cellHeight": 1402,
+      "frameRects": [
+        [
+          0,
+          0,
+          1122,
+          1402
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        561.0,
+        701.0
+      ],
+      "alphaBounds": [
+        53,
+        66,
+        1059,
+        1332
+      ],
+      "alphaAnyBounds": [
+        0,
+        23,
+        1106,
+        1360
+      ],
+      "alphaExtent": [
+        1006,
+        1266
+      ],
+      "actualSourceResolution": [
+        1122,
+        1402
+      ],
+      "originalGeneratedResolution": [
+        1122,
+        1402
+      ],
+      "originalAlpha128Bounds": [
+        53,
+        66,
+        1059,
+        1332
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        23,
+        1106,
+        1360
+      ],
+      "sourceEdgeMargins": [
+        53,
+        66,
+        63,
+        70
+      ],
+      "safeMargin16px": true,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "P2 idle, clenched fists; phase and skill names are proposed, not approved. Unmodified PNG; no resampling. 1898px gate unmet. Check edges, halo, anchors and identity.",
+      "sha256": "be5580ee851da12d9eb529e84db9dc6f1e18e6187bb031172e15193f003c0400",
+      "webpCompressedBytes": 833040,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    },
+    {
+      "bossId": "infernal-titan",
+      "id": "titan-phase2-eruption-windup-study-a",
+      "pose": "windup",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "windup/titan-phase2-eruption-windup-study-a.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "originalPngSha256": "f06a4ae69c1fc7156914924667fa675f25e359f5a86a3b4375dbee9cb9c7c0b1",
+        "stagedPngSha256": "f06a4ae69c1fc7156914924667fa675f25e359f5a86a3b4375dbee9cb9c7c0b1",
+        "canonicalReferenceHead": "14e036d0a6a82f33f6ea70d3a345469146cf929d",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1122,
+      "cellHeight": 1402,
+      "frameRects": [
+        [
+          0,
+          0,
+          1122,
+          1402
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        561.0,
+        701.0
+      ],
+      "alphaBounds": [
+        19,
+        12,
+        1104,
+        1358
+      ],
+      "alphaAnyBounds": [
+        0,
+        0,
+        1107,
+        1402
+      ],
+      "alphaExtent": [
+        1085,
+        1346
+      ],
+      "actualSourceResolution": [
+        1122,
+        1402
+      ],
+      "originalGeneratedResolution": [
+        1122,
+        1402
+      ],
+      "originalAlpha128Bounds": [
+        19,
+        12,
+        1104,
+        1358
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        0,
+        1107,
+        1402
+      ],
+      "sourceEdgeMargins": [
+        19,
+        12,
+        18,
+        44
+      ],
+      "safeMargin16px": false,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "P2 eruption charge study; phase and skill names are proposed, not approved. Unmodified PNG; no resampling. 1898px gate unmet. Check edges, halo, anchors and identity.",
+      "sha256": "1d85712d85ae5658626b67bb18dcc8908d3850629ddab3d84894264afe2a9bed",
+      "webpCompressedBytes": 1014256,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    },
+    {
+      "bossId": "infernal-titan",
+      "id": "titan-phase2-eruption-release-study-a",
+      "pose": "attack",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "attack/titan-phase2-eruption-release-study-a.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "originalPngSha256": "a79fb96808fca19040760faf31f86b3d64b4bd0b22b7f2bb7fc990add76e811e",
+        "stagedPngSha256": "a79fb96808fca19040760faf31f86b3d64b4bd0b22b7f2bb7fc990add76e811e",
+        "canonicalReferenceHead": "14e036d0a6a82f33f6ea70d3a345469146cf929d",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1122,
+      "cellHeight": 1402,
+      "frameRects": [
+        [
+          0,
+          0,
+          1122,
+          1402
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        561.0,
+        701.0
+      ],
+      "alphaBounds": [
+        11,
+        17,
+        1108,
+        1262
+      ],
+      "alphaAnyBounds": [
+        0,
+        12,
+        1121,
+        1402
+      ],
+      "alphaExtent": [
+        1097,
+        1245
+      ],
+      "actualSourceResolution": [
+        1122,
+        1402
+      ],
+      "originalGeneratedResolution": [
+        1122,
+        1402
+      ],
+      "originalAlpha128Bounds": [
+        11,
+        17,
+        1108,
+        1262
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        12,
+        1121,
+        1402
+      ],
+      "sourceEdgeMargins": [
+        11,
+        17,
+        14,
+        140
+      ],
+      "safeMargin16px": false,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "P2 eruption impact study; phase and skill names are proposed, not approved. Unmodified PNG; no resampling. 1898px gate unmet. Check edges, halo, anchors and identity.",
+      "sha256": "50c2da2b6b9776a2edda654bd81abf8d645b49d8bbf65feb0f402560fa1940fd",
+      "webpCompressedBytes": 1077498,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    },
+    {
+      "bossId": "infernal-titan",
+      "id": "titan-phase2-eruption-recover-study-a",
+      "pose": "recover",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "recover/titan-phase2-eruption-recover-study-a.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "originalPngSha256": "faa1c47cdd5c60cf3e8da557945aa5721cf005835413e51389ece61f24b015ad",
+        "stagedPngSha256": "faa1c47cdd5c60cf3e8da557945aa5721cf005835413e51389ece61f24b015ad",
+        "canonicalReferenceHead": "14e036d0a6a82f33f6ea70d3a345469146cf929d",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1122,
+      "cellHeight": 1402,
+      "frameRects": [
+        [
+          0,
+          0,
+          1122,
+          1402
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        561.0,
+        701.0
+      ],
+      "alphaBounds": [
+        32,
+        20,
+        1090,
+        1330
+      ],
+      "alphaAnyBounds": [
+        0,
+        0,
+        1122,
+        1402
+      ],
+      "alphaExtent": [
+        1058,
+        1310
+      ],
+      "actualSourceResolution": [
+        1122,
+        1402
+      ],
+      "originalGeneratedResolution": [
+        1122,
+        1402
+      ],
+      "originalAlpha128Bounds": [
+        32,
+        20,
+        1090,
+        1330
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        0,
+        1122,
+        1402
+      ],
+      "sourceEdgeMargins": [
+        32,
+        20,
+        32,
+        72
+      ],
+      "safeMargin16px": true,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "P2 post-eruption recovery study; phase and skill names are proposed, not approved. Unmodified PNG; no resampling. 1898px gate unmet. Check edges, halo, anchors and identity.",
+      "sha256": "7e2d124d0ad1d657764b7bbb36f48113fba0194bf42b41009f09a44adb4837cf",
+      "webpCompressedBytes": 979128,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    },
+    {
+      "bossId": "infernal-titan",
+      "id": "titan-phase2-flame-wave-windup-study-a",
+      "pose": "windup",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "windup/titan-phase2-flame-wave-windup-study-a.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "originalPngSha256": "3aee527796f5c95fd8204aba74ebb3daa664d7adb59df9dee906a5d96c79e070",
+        "stagedPngSha256": "3aee527796f5c95fd8204aba74ebb3daa664d7adb59df9dee906a5d96c79e070",
+        "canonicalReferenceHead": "14e036d0a6a82f33f6ea70d3a345469146cf929d",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1122,
+      "cellHeight": 1402,
+      "frameRects": [
+        [
+          0,
+          0,
+          1122,
+          1402
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        561.0,
+        701.0
+      ],
+      "alphaBounds": [
+        9,
+        15,
+        1109,
+        1354
+      ],
+      "alphaAnyBounds": [
+        0,
+        10,
+        1114,
+        1402
+      ],
+      "alphaExtent": [
+        1100,
+        1339
+      ],
+      "actualSourceResolution": [
+        1122,
+        1402
+      ],
+      "originalGeneratedResolution": [
+        1122,
+        1402
+      ],
+      "originalAlpha128Bounds": [
+        9,
+        15,
+        1109,
+        1354
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        10,
+        1114,
+        1402
+      ],
+      "sourceEdgeMargins": [
+        9,
+        15,
+        13,
+        48
+      ],
+      "safeMargin16px": false,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "P2 flame wave windup study; phase and skill names are proposed, not approved. Unmodified PNG; no resampling. 1898px gate unmet. Check edges, halo, anchors and identity.",
+      "sha256": "425ee1ec5ff8d1ad89b64acbd6951b6eaab674a82effc5e48f5c0526f410f2c5",
+      "webpCompressedBytes": 982408,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    },
+    {
+      "bossId": "infernal-titan",
+      "id": "titan-phase2-flame-wave-release-study-b",
+      "pose": "attack",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "attack/titan-phase2-flame-wave-release-study-b.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "originalPngSha256": "978c458866d6266b6aa0327859fedb85c6db4aa997a7b76dad2e2e338fcd65e1",
+        "stagedPngSha256": "978c458866d6266b6aa0327859fedb85c6db4aa997a7b76dad2e2e338fcd65e1",
+        "canonicalReferenceHead": "14e036d0a6a82f33f6ea70d3a345469146cf929d",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1122,
+      "cellHeight": 1402,
+      "frameRects": [
+        [
+          0,
+          0,
+          1122,
+          1402
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        561.0,
+        701.0
+      ],
+      "alphaBounds": [
+        12,
+        20,
+        1115,
+        1373
+      ],
+      "alphaAnyBounds": [
+        0,
+        15,
+        1122,
+        1402
+      ],
+      "alphaExtent": [
+        1103,
+        1353
+      ],
+      "actualSourceResolution": [
+        1122,
+        1402
+      ],
+      "originalGeneratedResolution": [
+        1122,
+        1402
+      ],
+      "originalAlpha128Bounds": [
+        12,
+        20,
+        1115,
+        1373
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        15,
+        1122,
+        1402
+      ],
+      "sourceEdgeMargins": [
+        12,
+        20,
+        7,
+        29
+      ],
+      "safeMargin16px": false,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "P2 flame wave sweep study; phase and skill names are proposed, not approved. Unmodified PNG; no resampling. 1898px gate unmet. Check edges, halo, anchors and identity.",
+      "sha256": "ad1c0916392a512c770c7c803b4e554f6e4d73a64766f4e90123b1e62f892119",
+      "webpCompressedBytes": 979566,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    },
+    {
+      "bossId": "infernal-titan",
+      "id": "titan-phase2-flame-wave-recover-study-a",
+      "pose": "recover",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "recover/titan-phase2-flame-wave-recover-study-a.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "originalPngSha256": "208ff5a6bae090b257ef87d5865f02622c7b1f2e55d6ab8c29434933d79312b8",
+        "stagedPngSha256": "208ff5a6bae090b257ef87d5865f02622c7b1f2e55d6ab8c29434933d79312b8",
+        "canonicalReferenceHead": "14e036d0a6a82f33f6ea70d3a345469146cf929d",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1122,
+      "cellHeight": 1402,
+      "frameRects": [
+        [
+          0,
+          0,
+          1122,
+          1402
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        561.0,
+        701.0
+      ],
+      "alphaBounds": [
+        16,
+        40,
+        1101,
+        1343
+      ],
+      "alphaAnyBounds": [
+        0,
+        19,
+        1118,
+        1402
+      ],
+      "alphaExtent": [
+        1085,
+        1303
+      ],
+      "actualSourceResolution": [
+        1122,
+        1402
+      ],
+      "originalGeneratedResolution": [
+        1122,
+        1402
+      ],
+      "originalAlpha128Bounds": [
+        16,
+        40,
+        1101,
+        1343
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        19,
+        1118,
+        1402
+      ],
+      "sourceEdgeMargins": [
+        16,
+        40,
+        21,
+        59
+      ],
+      "safeMargin16px": true,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "P2 flame wave recovery study; phase and skill names are proposed, not approved. Unmodified PNG; no resampling. 1898px gate unmet. Check edges, halo, anchors and identity.",
+      "sha256": "96399956c600f0f72e8542410eaad2ff4cd01f4f4fa887ed197d9fa2401ebd33",
+      "webpCompressedBytes": 942468,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    },
+    {
+      "bossId": "infernal-titan",
+      "id": "titan-phase2-hurt-study-a",
+      "pose": "hurt",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "hurt/titan-phase2-hurt-study-a.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "originalPngSha256": "e92ecb93c30bdccb7efb74350ffd91210d76aae148d63c40427bb6549f719b04",
+        "stagedPngSha256": "e92ecb93c30bdccb7efb74350ffd91210d76aae148d63c40427bb6549f719b04",
+        "canonicalReferenceHead": "14e036d0a6a82f33f6ea70d3a345469146cf929d",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1122,
+      "cellHeight": 1402,
+      "frameRects": [
+        [
+          0,
+          0,
+          1122,
+          1402
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        561.0,
+        701.0
+      ],
+      "alphaBounds": [
+        24,
+        23,
+        1099,
+        1373
+      ],
+      "alphaAnyBounds": [
+        0,
+        18,
+        1121,
+        1402
+      ],
+      "alphaExtent": [
+        1075,
+        1350
+      ],
+      "actualSourceResolution": [
+        1122,
+        1402
+      ],
+      "originalGeneratedResolution": [
+        1122,
+        1402
+      ],
+      "originalAlpha128Bounds": [
+        24,
+        23,
+        1099,
+        1373
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        18,
+        1121,
+        1402
+      ],
+      "sourceEdgeMargins": [
+        24,
+        23,
+        23,
+        29
+      ],
+      "safeMargin16px": true,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "P2 recoil study; phase and skill names are proposed, not approved. Unmodified PNG; no resampling. 1898px gate unmet. Check edges, halo, anchors and identity.",
+      "sha256": "df2c286a8b6e4d517e3d981a504578f46c663caf6dd55fed0e8a135baa002a59",
+      "webpCompressedBytes": 955680,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    },
+    {
+      "bossId": "infernal-titan",
+      "id": "titan-phase3-collapse-study-a",
+      "pose": "death",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "death/titan-phase3-collapse-study-a.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "originalPngSha256": "f1bcdc57e5643bbca9f440e4a59de958e9b4621bfb792856ab0adf1bd39d91c1",
+        "stagedPngSha256": "f1bcdc57e5643bbca9f440e4a59de958e9b4621bfb792856ab0adf1bd39d91c1",
+        "canonicalReferenceHead": "14e036d0a6a82f33f6ea70d3a345469146cf929d",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1122,
+      "cellHeight": 1402,
+      "frameRects": [
+        [
+          0,
+          0,
+          1122,
+          1402
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        561.0,
+        701.0
+      ],
+      "alphaBounds": [
+        11,
+        55,
+        1116,
+        1323
+      ],
+      "alphaAnyBounds": [
+        0,
+        3,
+        1122,
+        1402
+      ],
+      "alphaExtent": [
+        1105,
+        1268
+      ],
+      "actualSourceResolution": [
+        1122,
+        1402
+      ],
+      "originalGeneratedResolution": [
+        1122,
+        1402
+      ],
+      "originalAlpha128Bounds": [
+        11,
+        55,
+        1116,
+        1323
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        3,
+        1122,
+        1402
+      ],
+      "sourceEdgeMargins": [
+        11,
+        55,
+        6,
+        79
+      ],
+      "safeMargin16px": false,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "P3 collapse study; phase and skill names are proposed, not approved. Unmodified PNG; no resampling. 1898px gate unmet. Check edges, halo, anchors and identity.",
+      "sha256": "55397259f94ccf7646f1534c08709dfdf259f7c430fbc58f9c8f99af9f2143fc",
+      "webpCompressedBytes": 948400,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    },
+    {
+      "bossId": "infernal-titan",
+      "id": "titan-phase3-fragment-study-b",
+      "pose": "death",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "death/titan-phase3-fragment-study-b.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "originalPngSha256": "c8dad5bc0fb8868a102d90a6d280a04c07bfe290ca5c578fb77d38727fe5224f",
+        "stagedPngSha256": "c8dad5bc0fb8868a102d90a6d280a04c07bfe290ca5c578fb77d38727fe5224f",
+        "canonicalReferenceHead": "14e036d0a6a82f33f6ea70d3a345469146cf929d",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1122,
+      "cellHeight": 1402,
+      "frameRects": [
+        [
+          0,
+          0,
+          1122,
+          1402
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        561.0,
+        701.0
+      ],
+      "alphaBounds": [
+        21,
+        27,
+        1101,
+        1368
+      ],
+      "alphaAnyBounds": [
+        0,
+        0,
+        1106,
+        1402
+      ],
+      "alphaExtent": [
+        1080,
+        1341
+      ],
+      "actualSourceResolution": [
+        1122,
+        1402
+      ],
+      "originalGeneratedResolution": [
+        1122,
+        1402
+      ],
+      "originalAlpha128Bounds": [
+        21,
+        27,
+        1101,
+        1368
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        0,
+        1106,
+        1402
+      ],
+      "sourceEdgeMargins": [
+        21,
+        27,
+        21,
+        34
+      ],
+      "safeMargin16px": true,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "P3 fragmentation study; phase and skill names are proposed, not approved. Unmodified PNG; no resampling. 1898px gate unmet. Check edges, halo, anchors and identity.",
+      "sha256": "0a053f928663edaaa1b00432f161fc52eba79380917cc8b2a7004b2c6a501649",
+      "webpCompressedBytes": 1125878,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    }
+  ],
+  "missing": [
+    "native 1898px extent",
+    "canonical identity and phase approval",
+    "foot anchor and timing approval",
+    "browser visual QA",
+    "attack-specific runtime mapping"
+  ]
+}

@@ -1,0 +1,293 @@
+{
+  "status": "QA_PENDING",
+  "hero": "crimson-paladin",
+  "heroId": "crimson-paladin",
+  "pose": "attack",
+  "direction": "SW",
+  "sourceDirection": "SW",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "completeEightDirections": false,
+  "mirrorAllowed": false,
+  "frameCount": 4,
+  "sourceProvenance": {
+    "referenceCommit": "16e7401b0f295492557c8a213c1f31d28ee39cb7",
+    "originalBatch": 87,
+    "referenceConditioningVerified": false,
+    "note": "Canonical and existing battle art reviewed; candidate art only; see per-frame metadata."
+  },
+  "frames": [
+    {
+      "id": "crimson-paladin-attack-sw-battle-a02",
+      "poseHint": "low diagonal slash / extended stance",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          58,
+          101,
+          1202,
+          1221
+        ],
+        "coreExtent": [
+          1144,
+          1120
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          65,
+          89,
+          707,
+          718
+        ],
+        "coreExtent": [
+          642,
+          629
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "8354d3c08088ffdaa4d575dce93198f4d0591b7e5042456ef457141b67c7d638",
+      "outputPngSHA256": "2155db536bd25d819bc6269528433d4a05c304c320a71eb304ee69d16a47b8dd",
+      "resampled": true,
+      "scale": 0.5614035087719298,
+      "paddingOffset": [
+        32,
+        32
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "QA_PENDING: low diagonal slash / extended stance. Prior canonical references inspected in Batch 86; source image conditioning, exact identity, foot anchors, impact timing and sequence continuity unverified. Not approved for runtime.",
+      "generationId": "f871120a-b409-4f07-9f84-22ebd85dff2e",
+      "referenceBlobs": {
+        "portrait": "40c57775d2e3e61e524d6f86ac2bbf479728e167",
+        "battleAtlas": "8cd5146fb3e80ab66422c0ecc3410387d9e7b8ad",
+        "swRunA08": "bfc1bf6306e20a3b6054fc0fdc639f90dc22e3b4"
+      },
+      "sourceSHA256": "578e2c5de6b9e1481f3c7f176bd42e49b9ba54f66b30919df348ec36caf43456",
+      "sourceBytes": 625480,
+      "webpSHA256": "ac99746ad488e8f60ab193f01b70019017bd968a6428c9da158c7ff596162090",
+      "bytes": 239134,
+      "file": "crimson-paladin-attack-sw-battle-a02@3x.webp",
+      "sourceFile": "crimson-paladin-attack-sw-battle-a02-source.webp"
+    },
+    {
+      "id": "crimson-paladin-attack-sw-battle-a03",
+      "poseHint": "deep low slash variant; similar to A02",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          30,
+          75,
+          1214,
+          1223
+        ],
+        "coreExtent": [
+          1184,
+          1148
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          49,
+          75,
+          713,
+          718
+        ],
+        "coreExtent": [
+          664,
+          643
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "a00fe748328b706d1631d328205d02273ad41fc9226720beaf1edbb417df6f4f",
+      "outputPngSHA256": "a90026de44126ab8221d6e783f42b981830441cc3f24e97266bc0102e6167b48",
+      "resampled": true,
+      "scale": 0.5614035087719298,
+      "paddingOffset": [
+        32,
+        32
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "QA_PENDING: deep low slash variant; similar to A02. Prior canonical references inspected in Batch 86; source image conditioning, exact identity, foot anchors, impact timing and sequence continuity unverified. Not approved for runtime.",
+      "generationId": "fd23608a-3ac9-4c78-83cf-4dae361e5c95",
+      "referenceBlobs": {
+        "portrait": "40c57775d2e3e61e524d6f86ac2bbf479728e167",
+        "battleAtlas": "8cd5146fb3e80ab66422c0ecc3410387d9e7b8ad",
+        "swRunA08": "bfc1bf6306e20a3b6054fc0fdc639f90dc22e3b4"
+      },
+      "sourceSHA256": "6ce60051de8b19ff5fdd6ae6651bf1a6922df6ddcb851169f6d6f2e2517505d3",
+      "sourceBytes": 711816,
+      "webpSHA256": "f05d724af02de0dce15b7c44d2bc37f1805c7d2213a87830527e384ecc554ef5",
+      "bytes": 270870,
+      "file": "crimson-paladin-attack-sw-battle-a03@3x.webp",
+      "sourceFile": "crimson-paladin-attack-sw-battle-a03-source.webp"
+    },
+    {
+      "id": "crimson-paladin-attack-sw-battle-a04",
+      "poseHint": "low follow-through variant; similar to A02\u2013A03",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          46,
+          94,
+          1177,
+          1185
+        ],
+        "coreExtent": [
+          1131,
+          1091
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          58,
+          85,
+          693,
+          697
+        ],
+        "coreExtent": [
+          635,
+          612
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "58ca17a908af3a7d84be7bf2236d9fd1e5cea73c3df4a8f70d51434fa8b45a37",
+      "outputPngSHA256": "45e5285cccfa9382ee15e0541d46d93328dfeb95750c45f298b8ae0e4a6752b5",
+      "resampled": true,
+      "scale": 0.5614035087719298,
+      "paddingOffset": [
+        32,
+        32
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "QA_PENDING: low follow-through variant; similar to A02\u2013A03. Prior canonical references inspected in Batch 86; source image conditioning, exact identity, foot anchors, impact timing and sequence continuity unverified. Not approved for runtime.",
+      "generationId": "6c2b353f-6e0a-4c25-8ab1-25c484febc0c",
+      "referenceBlobs": {
+        "portrait": "40c57775d2e3e61e524d6f86ac2bbf479728e167",
+        "battleAtlas": "8cd5146fb3e80ab66422c0ecc3410387d9e7b8ad",
+        "swRunA08": "bfc1bf6306e20a3b6054fc0fdc639f90dc22e3b4"
+      },
+      "sourceSHA256": "38074df3d95b4ab24a72992cae09b969c94e50be7d18534bb8b3b7fddfd456f8",
+      "sourceBytes": 617172,
+      "webpSHA256": "1410b45457bf600d5d78e1613ee3b731c0016b87e06c1a71489ce07bb53ea911",
+      "bytes": 233230,
+      "file": "crimson-paladin-attack-sw-battle-a04@3x.webp",
+      "sourceFile": "crimson-paladin-attack-sw-battle-a04-source.webp"
+    },
+    {
+      "id": "crimson-paladin-attack-sw-battle-a05",
+      "poseHint": "upright guarded recovery reference",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          64,
+          62,
+          1142,
+          1185
+        ],
+        "coreExtent": [
+          1078,
+          1123
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          68,
+          67,
+          673,
+          697
+        ],
+        "coreExtent": [
+          605,
+          630
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "c0ecc8e23e97b7b38400d325877b244eb69176fd2b5dc2d644e58462a854eba4",
+      "outputPngSHA256": "628fd624b56b56009976d1d3307be288dae37a1dd3ff02bf10e6e378f446e3fc",
+      "resampled": true,
+      "scale": 0.5614035087719298,
+      "paddingOffset": [
+        32,
+        32
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "QA_PENDING: upright guarded recovery reference. Prior canonical references inspected in Batch 86; source image conditioning, exact identity, foot anchors, impact timing and sequence continuity unverified. Not approved for runtime.",
+      "generationId": "447693b1-2061-43de-ad59-ed7981be06fa",
+      "referenceBlobs": {
+        "portrait": "40c57775d2e3e61e524d6f86ac2bbf479728e167",
+        "battleAtlas": "8cd5146fb3e80ab66422c0ecc3410387d9e7b8ad",
+        "swRunA08": "bfc1bf6306e20a3b6054fc0fdc639f90dc22e3b4"
+      },
+      "sourceSHA256": "df36c053eb63cba68bd0c791cd9ef53a37f8dd5c0c56def62f0c09a5ed8e7863",
+      "sourceBytes": 539008,
+      "webpSHA256": "d3ad6836ad4ca8b91cbee26a23dd99b5b4072d9ebf2fbb653e843ebd7ee49c85",
+      "bytes": 201478,
+      "file": "crimson-paladin-attack-sw-battle-a05@3x.webp",
+      "sourceFile": "crimson-paladin-attack-sw-battle-a05-source.webp"
+    }
+  ]
+}

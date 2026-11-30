@@ -1,0 +1,93 @@
+{
+  "status": "QA_PENDING",
+  "hero": "crimson-paladin",
+  "heroId": "crimson-paladin",
+  "pose": "run",
+  "direction": "SW",
+  "sourceDirection": "SW",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "completeEightDirections": false,
+  "mirrorAllowed": false,
+  "frameCount": 1,
+  "sourceProvenance": {
+    "referenceCommit": "e0c27ee92b79170518b3dc0301a3096031b2c82f",
+    "referenceBranch": "feature/es4-adventurer-hall-skill-ecosystem",
+    "portraitPath": "src/assets/es2/production/heroes/crimson-paladin-portrait@3x.webp",
+    "portraitBlob": "40c57775d2e3e61e524d6f86ac2bbf479728e167",
+    "battleCandidatePath": "src/assets/es2/production/heroes/crimson-paladin/candidates/sw-2026-11-24-batch-3/manifest.json",
+    "referenceConditioningVerified": false
+  },
+  "frames": [
+    {
+      "id": "crimson-paladin-run-sw-battle-a01",
+      "file": "crimson-paladin-run-sw-battle-a01@3x.webp",
+      "sourceFile": "crimson-paladin-run-sw-battle-a01-source.webp",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          31,
+          23,
+          1216,
+          1227
+        ],
+        "coreExtent": [
+          1185,
+          1204
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          74,
+          70,
+          690,
+          696
+        ],
+        "coreExtent": [
+          616,
+          626
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "ee832f092107e1cf2f834914895542e70d6d8e6546c6a9705a747bc6b90eb0f1",
+      "outputPngSHA256": "c15190072b89d460815d8105780f9ad7b8d8b5b2ca1cb5c4ad67fa253637b855",
+      "resampled": true,
+      "scale": 0.52,
+      "paddingOffset": [
+        58,
+        58
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "b6ef42bb-4f73-4fdb-b781-390a0597cd66",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "Shield color and halo shape differ; red hair ribbon absent; inspect sword glow at edge.",
+      "bytes": 207706,
+      "webpSHA256": "12dfa40b3b33e02664eeb6f3296b2c699c3499347e2b5b07e605d91557a7ec8b",
+      "sourceBytes": 627174,
+      "sourceSHA256": "16213c11d7bdb0e43a3ba93bb3435361b91e489e436ba3b03d4ddef3d031380f"
+    }
+  ],
+  "reviewNotes": [
+    "Independent candidate poses, not a continuous animation.",
+    "Human identity, equipment, direction and anatomical anchors remain unverified.",
+    "Original PNGs are preserved in delivery; repository contains WebP conversions only."
+  ]
+}

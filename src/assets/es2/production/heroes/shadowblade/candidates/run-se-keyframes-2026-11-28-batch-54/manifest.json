@@ -1,0 +1,291 @@
+{
+  "status": "QA_PENDING",
+  "hero": "shadowblade",
+  "heroId": "shadowblade",
+  "pose": "run",
+  "direction": "SE",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "mirrorAllowed": false,
+  "frameCount": 5,
+  "sourceProvenance": {
+    "referenceCommit": "aefc669ac15ce463ddfa28c5851db33b3267a839",
+    "battleAssetPath": "src/assets/es2/production/heroes/shadowblade/run-attack@3x.webp",
+    "battleAssetBlob": "9d9092c76653b221151f79308255d04c1fce6b5e",
+    "inspectedReferencePaths": [
+      "src/assets/es2/production/heroes/shadowblade/run-attack@3x.webp",
+      "src/assets/es2/production/heroes/shadowblade-portrait@3x.webp"
+    ],
+    "portraitBlob": "db35701203ff32e2c072b2c8099817ccd3196890",
+    "referenceConditioningVerified": false,
+    "generationIds": [
+      "18bf3961-a4fd-4f6a-a5e8-2c9ae6b8dfc0",
+      "586367c0-8567-4285-b215-5ade7362f7a0",
+      "059291bf-938e-4f8f-93b1-0be0c24321c3",
+      "f36fe7ab-805f-42b1-a3ef-f0224e7cd8a0",
+      "ce437104-0723-481a-bdb6-44192936436c"
+    ]
+  },
+  "frames": [
+    {
+      "id": "run-southeast-battle-a01",
+      "file": "run-southeast-battle-a01@3x.webp",
+      "sourceFile": "run-southeast-battle-a01-source.webp",
+      "sourcePixels": [
+        1282,
+        1227
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          14,
+          9,
+          1266,
+          1214
+        ],
+        "coreExtent": [
+          1252,
+          1205
+        ],
+        "boundaryMaxAlpha": 2
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          58,
+          70,
+          708,
+          696
+        ],
+        "coreExtent": [
+          650,
+          626
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "25790227e9c4b3f422c54b2f5d36785526fe784e4c0d899ac943007b7921ed58",
+      "outputPngSHA256": "8e6e5f19b5d175ef41ad16b1692fbd92be63d4669149c36e5d513333e7d43aa7",
+      "resampled": true,
+      "scale": 0.52,
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "18bf3961-a4fd-4f6a-a5e8-2c9ae6b8dfc0",
+      "bytes": 182678,
+      "webpSHA256": "143e06475bc99bd9548ad564a2cd0f9531716f4372802330972b169361f7a44a",
+      "sourceBytes": 519180,
+      "sourceSHA256": "a01b88284f4d9e1a3f4b37c9bb64d4a24aa94b055624f530b83830cd95413a31"
+    },
+    {
+      "id": "run-southeast-battle-a02",
+      "file": "run-southeast-battle-a02@3x.webp",
+      "sourceFile": "run-southeast-battle-a02-source.webp",
+      "sourcePixels": [
+        1312,
+        1199
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          20,
+          11,
+          1301,
+          1187
+        ],
+        "coreExtent": [
+          1281,
+          1176
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          54,
+          78,
+          718,
+          689
+        ],
+        "coreExtent": [
+          664,
+          611
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "e7aab3cafcf30fd96b766df09ba7fc9d7589ac1c337bab0575a4bdd2824e70ea",
+      "outputPngSHA256": "2ceb8f6d2c6b2ab4dbf117ca02b219d4ff841e60cbc69d8f7543207a22c290e6",
+      "resampled": true,
+      "scale": 0.52,
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "586367c0-8567-4285-b215-5ade7362f7a0",
+      "bytes": 167892,
+      "webpSHA256": "47d8e38ca3e959fbf92036595c826765f7bf9e4d8a33642a4c67b7080ddf67d4",
+      "sourceBytes": 487974,
+      "sourceSHA256": "01ae7d6c79ef0768ce2afaa53c573fb5a1dea525bc6d38237cbfdc7dcd628bfd"
+    },
+    {
+      "id": "run-southeast-battle-a03",
+      "file": "run-southeast-battle-a03@3x.webp",
+      "sourceFile": "run-southeast-battle-a03-source.webp",
+      "sourcePixels": [
+        1283,
+        1226
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          16,
+          13,
+          1262,
+          1205
+        ],
+        "coreExtent": [
+          1246,
+          1192
+        ],
+        "boundaryMaxAlpha": 4
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          58,
+          72,
+          706,
+          692
+        ],
+        "coreExtent": [
+          648,
+          620
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "baf4e00d3c39351a5530b87067b13a6c5138b22eeb67bb3eff6b299221ebf257",
+      "outputPngSHA256": "1645bc9825993faa8559da2ede400cb6526c06fc178b9acef9f462c562ca1381",
+      "resampled": true,
+      "scale": 0.52,
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "059291bf-938e-4f8f-93b1-0be0c24321c3",
+      "bytes": 186026,
+      "webpSHA256": "0b884c0d289ee3987f8cb4df51e334229a68cbc8432d55407496ce9a25984686",
+      "sourceBytes": 531836,
+      "sourceSHA256": "52800b36c1d4a07982c2682aca5faee5823ba1babe71d00cfefeb9196e00bb31"
+    },
+    {
+      "id": "run-southeast-battle-a04",
+      "file": "run-southeast-battle-a04@3x.webp",
+      "sourceFile": "run-southeast-battle-a04-source.webp",
+      "sourcePixels": [
+        1275,
+        1233
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          28,
+          7,
+          1267,
+          1225
+        ],
+        "coreExtent": [
+          1239,
+          1218
+        ],
+        "boundaryMaxAlpha": 3
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          66,
+          67,
+          711,
+          700
+        ],
+        "coreExtent": [
+          645,
+          633
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "08e574112ae901e0cf1c2335c5cab2c028d6ecc1a13d7eabcce6c3a12a926192",
+      "outputPngSHA256": "2119b59907593a97416cdebee1a567424313dad82342c77fe4a5386d264fd35d",
+      "resampled": true,
+      "scale": 0.52,
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "f36fe7ab-805f-42b1-a3ef-f0224e7cd8a0",
+      "bytes": 189838,
+      "webpSHA256": "7f2e2bf0a6fc54befab0d5931c43bf551059adf8426a0395c04af003b2ac4731",
+      "sourceBytes": 539736,
+      "sourceSHA256": "44615d5603d2c95dd69bb2aa65e61c7cc8f5dc71d151fba0f06cf7910d3f5499"
+    },
+    {
+      "id": "run-southeast-battle-a05",
+      "file": "run-southeast-battle-a05@3x.webp",
+      "sourceFile": "run-southeast-battle-a05-source.webp",
+      "sourcePixels": [
+        1268,
+        1241
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          68,
+          19,
+          1202,
+          1209
+        ],
+        "coreExtent": [
+          1134,
+          1190
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          90,
+          71,
+          679,
+          690
+        ],
+        "coreExtent": [
+          589,
+          619
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "e0c0792d7769e25233ecb780e78a9c2c5c804dc36dea2f8f665fc577cb41b43d",
+      "outputPngSHA256": "baaff3e590b1f2f2174bc725bad226a7cbc857b30cf84bf7072f0df571b3b15f",
+      "resampled": true,
+      "scale": 0.52,
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "ce437104-0723-481a-bdb6-44192936436c",
+      "bytes": 170198,
+      "webpSHA256": "41c28d42ea7fce5bb6d6d4795baabbb4a30deed0d6585efa51233c6ed6d406f2",
+      "sourceBytes": 502018,
+      "sourceSHA256": "22c83109c5989241c0035e08b12be1314e4c9442989693e56c09b929a7bee85c"
+    }
+  ],
+  "reviewNotes": [
+    "Independent front-right SE run pose studies, not a consecutive animation cycle. Same leading leg in several poses.",
+    "Canonical battle atlas and portrait visually inspected: unmasked face restored, dark hood and dual purple blades. Armor and proportions still require exact identity review.",
+    "Common 0.52 Lanczos downsample and transparent padding; no upscaling or mirroring. Low alpha at original boundaries may be clipped glow.",
+    "Do not wire until actual 1x visual QA, direction, anchor, timing, native detail and continuity are validated."
+  ]
+}

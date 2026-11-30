@@ -1,0 +1,156 @@
+{
+  "status": "QA_PENDING",
+  "hero": "shadowblade",
+  "heroId": "shadowblade",
+  "pose": "run",
+  "direction": "SW",
+  "sourceDirection": "SW",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "completeEightDirections": false,
+  "mirrorAllowed": false,
+  "frameCount": 2,
+  "sourceProvenance": {
+    "referenceCommit": "38be1f7030e1ec23f994e8e059dcdf9ac6d5a7ca",
+    "referenceBranch": "feature/es4-adventurer-hall-skill-ecosystem",
+    "portraitPath": "src/assets/es2/production/heroes/shadowblade-portrait@3x.webp",
+    "portraitBlob": "db35701203ff32e2c072b2c8099817ccd3196890",
+    "battleCandidatePath": "src/assets/es2/production/heroes/shadowblade/run-attack@3x.webp",
+    "battleCandidateBlob": "9d9092c76653b221151f79308255d04c1fce6b5e",
+    "referenceConditioningVerified": false,
+    "reviewedManifests": [
+      "sw-2026-11-24-batch-3",
+      "run-sw-keyframes-2026-11-29-batch-61",
+      "run-sw-keyframes-2026-11-29-batch-62",
+      "run-sw-keyframes-2026-11-29-batch-64"
+    ]
+  },
+  "frames": [
+    {
+      "id": "shadowblade-run-sw-battle-a06",
+      "file": "shadowblade-run-sw-battle-a06@3x.webp",
+      "sourceFile": "shadowblade-run-sw-battle-a06-source.webp",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          130,
+          28,
+          1146,
+          1184
+        ],
+        "coreExtent": [
+          1016,
+          1156
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          126,
+          73,
+          654,
+          673
+        ],
+        "coreExtent": [
+          528,
+          600
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "644a42beb124c6f4069adf8883196c91310406b5f08df6cd3e7796a37f891485",
+      "outputPngSHA256": "e9dfadb9ad734a9d0ba788df5be7b227c270fb417e8146f222445a81446adedc",
+      "resampled": true,
+      "scale": 0.52,
+      "paddingOffset": [
+        58,
+        58
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "a710112d-c2e3-487e-b099-c250d6aa5903",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "QA_PENDING: original portrait and existing battle atlas visually inspected before generation; direct reference conditioning unverified. Shoulder armor, dagger details and face need review; both candidates show similar leading-leg phase. No verified alternate-foot transition or complete cycle.",
+      "bytes": 115406,
+      "webpSHA256": "a363bf109bfddae11a7d39a03909b602556f6fb4196bbbcef880a60d92f055bf",
+      "sourceBytes": 327292,
+      "sourceSHA256": "84ee1606491dfadada24509418386e2b2919108f3710315f99ca1fd3d8c752f6"
+    },
+    {
+      "id": "shadowblade-run-sw-battle-a07",
+      "file": "shadowblade-run-sw-battle-a07@3x.webp",
+      "sourceFile": "shadowblade-run-sw-battle-a07-source.webp",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          63,
+          132,
+          1216,
+          1184
+        ],
+        "coreExtent": [
+          1153,
+          1052
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          91,
+          127,
+          688,
+          674
+        ],
+        "coreExtent": [
+          597,
+          547
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "2e6f76879f6b76ff7bf57b409e5a43570ecdf87193b39f0e39848849eef58cbd",
+      "outputPngSHA256": "b31dc02ef4085110c197fa0cf6511d42174e7172861b483d2126499b976787e6",
+      "resampled": true,
+      "scale": 0.52,
+      "paddingOffset": [
+        58,
+        58
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "df54dfca-80f9-43a2-b085-3f5701fdc4be",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "QA_PENDING: original portrait and existing battle atlas visually inspected before generation; direct reference conditioning unverified. Shoulder armor, dagger details and face need review; both candidates show similar leading-leg phase. No verified alternate-foot transition or complete cycle.",
+      "bytes": 119750,
+      "webpSHA256": "f4d8706798027b244b2d86d14f5f198030b34761c29b6c16dc12adb688e13121",
+      "sourceBytes": 335650,
+      "sourceSHA256": "e564b519253a48e0f40eddd2d11f980c8fded861abc30bfcdb81e8284ea2bd31"
+    }
+  ]
+}

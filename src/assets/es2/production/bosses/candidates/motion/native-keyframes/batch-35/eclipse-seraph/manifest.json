@@ -1,0 +1,447 @@
+{
+  "schemaVersion": 1,
+  "bossId": "eclipse-seraph",
+  "referenceHead": "0633a08f0f452c96a046d004f6f0ed68135c045b",
+  "status": "QA_PENDING",
+  "runtimeReady": false,
+  "native3xApproved": false,
+  "minimumSourceExtentPx": 1898,
+  "frames": [
+    {
+      "bossId": "eclipse-seraph",
+      "id": "seraph-phase2-void-fan-windup-study-a",
+      "pose": "windup",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "windup/seraph-phase2-void-fan-windup-study-a.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "generationId": "407f9573-343d-41b0-ad69-79feb273c9b9",
+        "originalPngSha256": "db56c8df869b88895c6ebcd44db38dd08784a4341849472db3b70e6d6c4a1f13",
+        "stagedPngSha256": "db56c8df869b88895c6ebcd44db38dd08784a4341849472db3b70e6d6c4a1f13",
+        "canonicalReferenceHead": "0633a08f0f452c96a046d004f6f0ed68135c045b",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1313,
+      "cellHeight": 1198,
+      "frameRects": [
+        [
+          0,
+          0,
+          1313,
+          1198
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        656.5,
+        599.0
+      ],
+      "alphaBounds": [
+        18,
+        22,
+        1292,
+        1181
+      ],
+      "alphaAnyBounds": [
+        0,
+        0,
+        1302,
+        1198
+      ],
+      "alphaExtent": [
+        1274,
+        1159
+      ],
+      "actualSourceResolution": [
+        1313,
+        1198
+      ],
+      "originalGeneratedResolution": [
+        1313,
+        1198
+      ],
+      "originalAlpha128Bounds": [
+        18,
+        22,
+        1292,
+        1181
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        0,
+        1302,
+        1198
+      ],
+      "sourceEdgeMargins": [
+        18,
+        22,
+        21,
+        17
+      ],
+      "safeMargin16px": true,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "Orb gathered in raised hand; proposed Void Fan windup. Unmodified PNG. 1898px gate unmet; edge, character identity, phase and anchors require visual QA.",
+      "sha256": "b778ca80a58141014c6a60a9f15ddf4dfffcc691674cdde5021b13d2c65c08cc",
+      "webpCompressedBytes": 931974,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    },
+    {
+      "bossId": "eclipse-seraph",
+      "id": "seraph-phase2-shadow-sweep-windup-study-a",
+      "pose": "windup",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "windup/seraph-phase2-shadow-sweep-windup-study-a.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "generationId": "aef010c4-f461-498b-8c3c-507971cd8b4b",
+        "originalPngSha256": "836928ad252642332a23fc451e8613d23458dd551d48af311940811f2f89309e",
+        "stagedPngSha256": "836928ad252642332a23fc451e8613d23458dd551d48af311940811f2f89309e",
+        "canonicalReferenceHead": "0633a08f0f452c96a046d004f6f0ed68135c045b",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1313,
+      "cellHeight": 1198,
+      "frameRects": [
+        [
+          0,
+          0,
+          1313,
+          1198
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        656.5,
+        599.0
+      ],
+      "alphaBounds": [
+        16,
+        8,
+        1299,
+        1186
+      ],
+      "alphaAnyBounds": [
+        0,
+        0,
+        1312,
+        1198
+      ],
+      "alphaExtent": [
+        1283,
+        1178
+      ],
+      "actualSourceResolution": [
+        1313,
+        1198
+      ],
+      "originalGeneratedResolution": [
+        1313,
+        1198
+      ],
+      "originalAlpha128Bounds": [
+        16,
+        8,
+        1299,
+        1186
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        0,
+        1312,
+        1198
+      ],
+      "sourceEdgeMargins": [
+        16,
+        8,
+        14,
+        12
+      ],
+      "safeMargin16px": false,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "Twisted torso and wing; proposed Shadow Sweep windup. Unmodified PNG. 1898px gate unmet; edge, character identity, phase and anchors require visual QA.",
+      "sha256": "23a96d4d8d40fa4b8066395a956b628fd922653a507c9ea13757898c1f69ed8a",
+      "webpCompressedBytes": 781822,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    },
+    {
+      "bossId": "eclipse-seraph",
+      "id": "seraph-phase2-shadow-sweep-release-study-a",
+      "pose": "attack",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "attack/seraph-phase2-shadow-sweep-release-study-a.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "generationId": "9e81e047-ac50-401b-87d5-e79ee6d45fa7",
+        "originalPngSha256": "5defb8fc2b20f92e328db97dec510dafcfb062537021c77b7f4e76e057c6335e",
+        "stagedPngSha256": "5defb8fc2b20f92e328db97dec510dafcfb062537021c77b7f4e76e057c6335e",
+        "canonicalReferenceHead": "0633a08f0f452c96a046d004f6f0ed68135c045b",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1313,
+      "cellHeight": 1198,
+      "frameRects": [
+        [
+          0,
+          0,
+          1313,
+          1198
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        656.5,
+        599.0
+      ],
+      "alphaBounds": [
+        5,
+        3,
+        1307,
+        1189
+      ],
+      "alphaAnyBounds": [
+        0,
+        0,
+        1313,
+        1198
+      ],
+      "alphaExtent": [
+        1302,
+        1186
+      ],
+      "actualSourceResolution": [
+        1313,
+        1198
+      ],
+      "originalGeneratedResolution": [
+        1313,
+        1198
+      ],
+      "originalAlpha128Bounds": [
+        5,
+        3,
+        1307,
+        1189
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        0,
+        1313,
+        1198
+      ],
+      "sourceEdgeMargins": [
+        5,
+        3,
+        6,
+        9
+      ],
+      "safeMargin16px": false,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "Crescent of violet feathers; proposed Shadow Sweep release. Unmodified PNG. 1898px gate unmet; edge, character identity, phase and anchors require visual QA.",
+      "sha256": "2b17f1b34d9f747afeb58a78211ca228032fbc633d02ece67cc7371a62b623aa",
+      "webpCompressedBytes": 894518,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    },
+    {
+      "bossId": "eclipse-seraph",
+      "id": "seraph-phase2-shadow-sweep-release-study-b",
+      "pose": "attack",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "attack/seraph-phase2-shadow-sweep-release-study-b.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "generationId": "1bdd5e50-8ccc-4f39-87f3-50fcf529b85c",
+        "originalPngSha256": "4e8a30d11df86fbfec495119532a04a0506415961faed2105284347a8d194fc0",
+        "stagedPngSha256": "4e8a30d11df86fbfec495119532a04a0506415961faed2105284347a8d194fc0",
+        "canonicalReferenceHead": "0633a08f0f452c96a046d004f6f0ed68135c045b",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1313,
+      "cellHeight": 1198,
+      "frameRects": [
+        [
+          0,
+          0,
+          1313,
+          1198
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        656.5,
+        599.0
+      ],
+      "alphaBounds": [
+        6,
+        7,
+        1308,
+        1192
+      ],
+      "alphaAnyBounds": [
+        0,
+        0,
+        1313,
+        1198
+      ],
+      "alphaExtent": [
+        1302,
+        1185
+      ],
+      "actualSourceResolution": [
+        1313,
+        1198
+      ],
+      "originalGeneratedResolution": [
+        1313,
+        1198
+      ],
+      "originalAlpha128Bounds": [
+        6,
+        7,
+        1308,
+        1192
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        0,
+        1313,
+        1198
+      ],
+      "sourceEdgeMargins": [
+        6,
+        7,
+        5,
+        6
+      ],
+      "safeMargin16px": false,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "Two-handed violet arcs; alternative release, not a sequential frame. Unmodified PNG. 1898px gate unmet; edge, character identity, phase and anchors require visual QA.",
+      "sha256": "a99307bfd106529c4c4ed5da939c9a3851617be28e49cca29b9362e8a6812dc4",
+      "webpCompressedBytes": 995530,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    },
+    {
+      "bossId": "eclipse-seraph",
+      "id": "seraph-phase2-shadow-sweep-recover-study-a",
+      "pose": "recover",
+      "phase": null,
+      "direction": null,
+      "mirrorAllowed": false,
+      "source": "recover/seraph-phase2-shadow-sweep-recover-study-a.webp",
+      "sourceProvenance": {
+        "provider": "OpenAI ImageGen",
+        "generationId": "4870fcf3-f66c-447e-b6b5-b1667c463735",
+        "originalPngSha256": "7586d45afee547363cac331c7743e035ce2c2f39ad239804e20ead7799154496",
+        "stagedPngSha256": "7586d45afee547363cac331c7743e035ce2c2f39ad239804e20ead7799154496",
+        "canonicalReferenceHead": "0633a08f0f452c96a046d004f6f0ed68135c045b",
+        "editOperationVerified": false
+      },
+      "frameCount": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 1312,
+      "cellHeight": 1199,
+      "frameRects": [
+        [
+          0,
+          0,
+          1312,
+          1199
+        ]
+      ],
+      "frameDuration": null,
+      "footAnchor": null,
+      "centerAnchor": [
+        656.0,
+        599.5
+      ],
+      "alphaBounds": [
+        118,
+        18,
+        1166,
+        1170
+      ],
+      "alphaAnyBounds": [
+        0,
+        9,
+        1280,
+        1199
+      ],
+      "alphaExtent": [
+        1048,
+        1152
+      ],
+      "actualSourceResolution": [
+        1312,
+        1199
+      ],
+      "originalGeneratedResolution": [
+        1312,
+        1199
+      ],
+      "originalAlpha128Bounds": [
+        118,
+        18,
+        1166,
+        1170
+      ],
+      "originalAlphaAnyBounds": [
+        0,
+        9,
+        1280,
+        1199
+      ],
+      "sourceEdgeMargins": [
+        118,
+        18,
+        146,
+        29
+      ],
+      "safeMargin16px": true,
+      "native3xApproved": false,
+      "visualQAStatus": "QA_PENDING",
+      "runtimeReady": false,
+      "notes": "Partially folded wings, lowered hands; proposed recovery. Unmodified PNG. 1898px gate unmet; edge, character identity, phase and anchors require visual QA.",
+      "sha256": "d8afad7832a2954e1f819f9a21a66e106747ad463d01bacc6d8cd143453f660a",
+      "webpCompressedBytes": 633858,
+      "encoding": "Local macOS towebp -q 100; WebP header dimensions and alpha flag checked; decoded alpha and visual QA pending"
+    }
+  ],
+  "missing": [
+    "Void Fan release and recover",
+    "Twilight Ground windup/release/recover",
+    "Phase 2 idle/hurt",
+    "Native 3x and browser visual QA"
+  ]
+}
