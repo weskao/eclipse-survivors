@@ -525,7 +525,7 @@ export function drawProductionHeroFrame(
         const i = Math.min(3, Math.floor(Math.max(0, Math.min(0.999999, anim.phase)) * 4))
         drawSmoothedHero(ctx, image, { type: 'candidate', atlas,
           rect: { x: i % 2 * 768, y: Math.floor(i / 2) * 768, size: 768 },
-          anchor: 710, anchorX: 450 }, anim, width, height, frameTimeSeconds)
+          anchor: 710, anchorX: 456 }, anim, width, height, frameTimeSeconds)
         return true
       }
     }
