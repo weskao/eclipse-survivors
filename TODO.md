@@ -495,6 +495,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 
 ### Stage 02 — Difficulty Selection
 - [ ] S02-SCOPE: D0–D2, D1 parity, unlock, eligible reward, accessible selector; no future variants; domain ownership, TDD and evidence per roadmap.
+  - [ ] Inherit fractional relic recovery regression fix from 6f295ea: zero regen and curse drain cannot create HP, positive recovery uses shared accounting. Isolated RED 4/7 failures → GREEN 7/7; branch full CI pending.
   - [x] Execute 792 paired candidate scenarios at 36be40f (run 46456925200): all three 264-case seed jobs succeeded. Artifact-level comparison and current-HEAD recovery parity remain open.
   - [ ] Correct obsolete projectile/chain/roster assertions; preserve pinned tier screening across subsequent commits and reverify exact HEAD.
   - [ ] Execute pinned 792 full-horizon D0/D1/D2 real engine runs (three seeds; two legal builds; six heroes; 22 legal mode/tier pairs); compare matched outcomes, HP, damage and recovery; validate all shard artifacts before approving tiers.
