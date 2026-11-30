@@ -1,6 +1,29 @@
 {
   "baseline": "21ce9dfc83086fa849da2bbd9e9dc28278398aac",
-  "changes": [],
+  "changes": [
+    {
+      "path": "src/game/balance/bosses.json",
+      "key": "contactDamage",
+      "old": 22,
+      "new": 22,
+      "unit": "HP",
+      "changePercent": 0,
+      "reason": "Extract preexisting base literal; apply existing mode damage multiplier exactly once.",
+      "kind": "bug-fix-extraction",
+      "evidence": "a74020024728c5709ced4541332fe45a1b68ab03"
+    },
+    {
+      "path": "src/game/balance/bosses.json",
+      "key": "summonDamage",
+      "old": 11,
+      "new": 11,
+      "unit": "HP",
+      "changePercent": 0,
+      "reason": "Extract preexisting base literal; apply existing mode damage multiplier exactly once.",
+      "kind": "bug-fix-extraction",
+      "evidence": "a74020024728c5709ced4541332fe45a1b68ab03"
+    }
+  ],
   "measuredRuns": 0,
   "status": "not-measured"
 }
