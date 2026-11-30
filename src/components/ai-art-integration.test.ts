@@ -30,12 +30,12 @@ describe('generated WebP art integration', () => {
     expect(1 + atlas.readUIntLE(27, 3)).toBe(288)
   })
 
-  it('uses the new WebP in upgrade cards and keeps the SVG fallback for other skills', () => {
+  it('uses WebP artwork in both original and expanded upgrade cards', () => {
     const upgrades = [UP.find((u) => u.id === 'damage')!, UP.find((u) => u.id === 'speed')!]
     const wrapper = mount(LevelUpOverlay, { props: { active: true, upgrades } })
     expect(wrapper.find('[data-up="damage"] .skill-art').attributes('src')).toContain('damage@3x-animated.webp')
     expect(wrapper.find('[data-up="damage"] source[media="(prefers-reduced-motion: reduce)"]').attributes('srcset')).toContain('damage@3x.webp')
-    expect(wrapper.find('[data-up="speed"] .skill-art').attributes('src')).toContain('speed.svg')
+    expect(wrapper.find('[data-up="speed"] .skill-art').attributes('src')).toContain('speed@3x-animated.webp')
   })
 
   it('renders generated HUD skills from the atlas without fetching duplicate images', () => {
@@ -48,7 +48,7 @@ describe('generated WebP art integration', () => {
       choice: 'knight', musicOn: true, sfxOn: true, toastText: '', toastVisible: false,
     } })
     expect(wrapper.find('[data-skill="frost"] .skill-art').exists()).toBe(false)
-    expect(wrapper.find('[data-skill="speed"] .skill-art').attributes('src')).toContain('speed.svg')
+    expect(wrapper.find('[data-skill="speed"] .skill-art').attributes('src')).toContain('speed@3x.webp')
   })
 
   it('keeps game UI states readable and supports reduced motion and narrow screens', () => {

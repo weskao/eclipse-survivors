@@ -20,7 +20,7 @@ export const BALANCE = Object.freeze(tuning satisfies {
   skills: { maxLevels: Record<UpgradeId, number> }
   weapons: { intervals: Record<WeaponKey, number> }
   events: { weights: Record<WorldEventKind, number> }
-  enemies: { baseHp: Record<MobType, number> }
+  enemies: { baseHp: Record<MobType, number>; contactDamage: Record<MobType | keyof typeof tuning.enemies.factions | BossId, number> }
   bosses: { health: Record<BossId, number> }
   modes: { objectives: Record<ObjectiveModeId, {
     timeLimitSeconds: number | null; surviveSeconds: number | null

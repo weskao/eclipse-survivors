@@ -1,0 +1,274 @@
+{
+  "status": "QA_PENDING",
+  "hero": "crimson-paladin",
+  "heroId": "crimson-paladin",
+  "pose": "attack",
+  "direction": "SW",
+  "sourceDirection": "SW",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "completeEightDirections": false,
+  "mirrorAllowed": false,
+  "frameCount": 3,
+  "sourceProvenance": {
+    "referenceCommit": "d97776a785ebe34e202e84c772811bee88f7c421",
+    "originalBatch": 89,
+    "referenceConditioningVerified": false,
+    "note": "Canonical and existing battle art reviewed; candidate art only; see per-frame metadata."
+  },
+  "frames": [
+    {
+      "id": "crimson-paladin-attack-sw-battle-a08",
+      "poseHint": "horizontal leftward sword extension / strike reference",
+      "sourcePixels": [
+        780,
+        724
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          17,
+          13,
+          737,
+          713
+        ],
+        "coreExtent": [
+          720,
+          700
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          22,
+          46,
+          721,
+          724
+        ],
+        "coreExtent": [
+          699,
+          678
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "c1b76738600903dfbc30fdd4e8afbeec9c22c18d4c9d5a67077793b68f01e226",
+      "outputPngSHA256": "c80c6f29da059c569878ad5652916508d5808ca339960831a3ce0b95c30da3bd",
+      "resampled": true,
+      "scale": 0.97,
+      "resizedPixels": [
+        757,
+        702
+      ],
+      "paddingOffset": [
+        5,
+        33
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "QA_PENDING: horizontal leftward sword extension / strike reference; costume drape and camera differ slightly from A01\u2013A07; exact identity, contact timing and anchors require real-game review. No runtime approval.",
+      "generationId": "e00b5ea2-63ff-4d3b-a3d0-4be16b85ba94",
+      "referenceBlobs": {
+        "portrait": "40c57775d2e3e61e524d6f86ac2bbf479728e167",
+        "battleAtlas": "8cd5146fb3e80ab66422c0ecc3410387d9e7b8ad",
+        "attackA01": "a7bdee2265d282e23f1bae965dfb15b4e08f134f",
+        "attackA05": "444203730865ca14a18dfdddbb60ea6c3279d2fb"
+      },
+      "originalSheetPixels": [
+        2172,
+        724
+      ],
+      "originalSheetPngSHA256": "4a3e174e0872afb987b8afa6e5ea18946dc0e7ffd97aad5be1438690bbb43afa",
+      "sourceRect": [
+        0,
+        0,
+        780,
+        724
+      ],
+      "sourceSHA256": "83019afee311ca5a28666227028b2a921ef3da9e972de0e1aa8b6bf9aaace4c0",
+      "sourceBytes": 203452,
+      "webpSHA256": "05c2345816eb729b9c789b549891c372b91345aba14fc0db75532eed8d58c3e0",
+      "bytes": 195974,
+      "file": "crimson-paladin-attack-sw-battle-a08@3x.webp",
+      "sourceFile": "crimson-paladin-attack-sw-battle-a08-source.webp"
+    },
+    {
+      "id": "crimson-paladin-attack-sw-battle-a09",
+      "poseHint": "diagonal cross-body sword return / recovery reference",
+      "sourcePixels": [
+        670,
+        724
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          50,
+          12,
+          569,
+          713
+        ],
+        "coreExtent": [
+          519,
+          701
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          108,
+          45,
+          611,
+          725
+        ],
+        "coreExtent": [
+          503,
+          680
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "2603bbb940be0c963970fbaa24093d2cad44029f6c6899f00cc636e33e54cdf1",
+      "outputPngSHA256": "e3dd741ad07e284723b19ad8e44b8f1af776c6da05fc98c291e8777a86800339",
+      "resampled": true,
+      "scale": 0.97,
+      "resizedPixels": [
+        650,
+        702
+      ],
+      "paddingOffset": [
+        59,
+        33
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "QA_PENDING: diagonal cross-body sword return / recovery reference; costume drape and camera differ slightly from A01\u2013A07; exact identity, contact timing and anchors require real-game review. No runtime approval.",
+      "generationId": "e00b5ea2-63ff-4d3b-a3d0-4be16b85ba94",
+      "referenceBlobs": {
+        "portrait": "40c57775d2e3e61e524d6f86ac2bbf479728e167",
+        "battleAtlas": "8cd5146fb3e80ab66422c0ecc3410387d9e7b8ad",
+        "attackA01": "a7bdee2265d282e23f1bae965dfb15b4e08f134f",
+        "attackA05": "444203730865ca14a18dfdddbb60ea6c3279d2fb"
+      },
+      "originalSheetPixels": [
+        2172,
+        724
+      ],
+      "originalSheetPngSHA256": "4a3e174e0872afb987b8afa6e5ea18946dc0e7ffd97aad5be1438690bbb43afa",
+      "sourceRect": [
+        780,
+        0,
+        670,
+        724
+      ],
+      "sourceSHA256": "84ea9a14453e2d8b226d383b50a5eb9889388373381b67e16fd2ce1c01e8a74c",
+      "sourceBytes": 184794,
+      "webpSHA256": "4d60b65933b74f1324761659331ca31938a9628ca304521547d27362ca70fec0",
+      "bytes": 178460,
+      "file": "crimson-paladin-attack-sw-battle-a09@3x.webp",
+      "sourceFile": "crimson-paladin-attack-sw-battle-a09-source.webp"
+    },
+    {
+      "id": "crimson-paladin-attack-sw-battle-a10",
+      "poseHint": "upright raised sword guard / final recovery reference",
+      "sourcePixels": [
+        722,
+        724
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          89,
+          12,
+          550,
+          713
+        ],
+        "coreExtent": [
+          461,
+          701
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          120,
+          44,
+          568,
+          724
+        ],
+        "coreExtent": [
+          448,
+          680
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "39e086ae6118a937cb691d93e5cf7bb0c206a0efb9815e141529b0e19e0cf0d8",
+      "outputPngSHA256": "c5cb23f51ea6595ccb3bc90cf38c38fea2568f7e4b60fb1c56a1d4b34c4db9d6",
+      "resampled": true,
+      "scale": 0.97,
+      "resizedPixels": [
+        700,
+        702
+      ],
+      "paddingOffset": [
+        34,
+        33
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "QA_PENDING: upright raised sword guard / final recovery reference; costume drape and camera differ slightly from A01\u2013A07; exact identity, contact timing and anchors require real-game review. No runtime approval.",
+      "generationId": "e00b5ea2-63ff-4d3b-a3d0-4be16b85ba94",
+      "referenceBlobs": {
+        "portrait": "40c57775d2e3e61e524d6f86ac2bbf479728e167",
+        "battleAtlas": "8cd5146fb3e80ab66422c0ecc3410387d9e7b8ad",
+        "attackA01": "a7bdee2265d282e23f1bae965dfb15b4e08f134f",
+        "attackA05": "444203730865ca14a18dfdddbb60ea6c3279d2fb"
+      },
+      "originalSheetPixels": [
+        2172,
+        724
+      ],
+      "originalSheetPngSHA256": "4a3e174e0872afb987b8afa6e5ea18946dc0e7ffd97aad5be1438690bbb43afa",
+      "sourceRect": [
+        1450,
+        0,
+        722,
+        724
+      ],
+      "sourceSHA256": "a34923b9c28e7469515cc44cd584234d0fff0ce5cf73c9dd705aa3f9cd5323fb",
+      "sourceBytes": 187216,
+      "webpSHA256": "e4c2626bcb372fc5443db7f6481b96e05406d88d6c7e9427e0c179c0d58ffd02",
+      "bytes": 180316,
+      "file": "crimson-paladin-attack-sw-battle-a10@3x.webp",
+      "sourceFile": "crimson-paladin-attack-sw-battle-a10-source.webp"
+    }
+  ]
+}

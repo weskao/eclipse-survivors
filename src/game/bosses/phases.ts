@@ -1,9 +1,10 @@
 import { MAX_MOBS } from '../constants'
 import { dist } from '../math'
+import { pointIsClear } from '../world'
 import type { GameHooks, GameState, Mob } from '../types'
 
 /** Health thresholds are crossed once; a phase change cancels a pending attack. */
-export function updateBossPhase(_s: GameState, boss: Mob, hooks: GameHooks): 1 | 2 | 3 {
+export function updateBossPhase(s: GameState, boss: Mob, hooks: GameHooks): 1 | 2 | 3 {
   const phase: 1 | 2 | 3 = boss.hp / Math.max(1, boss.max) <= 1 / 3 ? 3
     : boss.hp / Math.max(1, boss.max) <= 2 / 3 ? 2 : 1
   const previous = boss.bossPhase ?? 1
@@ -12,6 +13,7 @@ export function updateBossPhase(_s: GameState, boss: Mob, hooks: GameHooks): 1 |
       state: 'recover', timer: 1.2, attack: 'slam', aimX: boss.x, aimY: boss.y,
       dirX: 0, dirY: 0, cycle: 0,
     }
+    boss.bodyContactSafeUntil = s.time + boss.ai.timer
     hooks.message(phase === 2 ? '⚠ 魔王第二階段：召喚與地裂！' : '🔥 魔王第三階段：狂怒！')
   }
   boss.bossPhase = phase
@@ -19,10 +21,10 @@ export function updateBossPhase(_s: GameState, boss: Mob, hooks: GameHooks): 1 |
 }
 
 /** Only six living summoned minions at a time, with deterministic safe placement. */
-export function summonBossMinions(s: GameState, boss: Mob): void {
+export function summonBossMinions(s: GameState, boss: Mob, otherActors = 0): void {
   if (!s.hero || boss.hp <= 0 || boss.type !== 'boss') return
   const living = s.mobs.filter(m => m.summonedByBoss && m.hp > 0).length
-  const count = Math.min(2, 6 - living, MAX_MOBS - s.mobs.length)
+  const count = Math.min(2, 6 - living, MAX_MOBS - s.mobs.length - otherActors)
   for (let i = 0; i < count; i++) {
     const angle = (living + i) * 2.399963229728653
     let x = boss.x + Math.cos(angle) * 145
@@ -35,6 +37,7 @@ export function summonBossMinions(s: GameState, boss: Mob): void {
       x = hero.x + (d ? dx / safe : 1) * 135
       y = hero.y + (d ? dy / safe : 0) * 135
     }
+    if (!pointIsClear(s.currentScene, { x, y }, 22)) continue
     s.mobs.push({
       x, y, type: 'goblin', hp: 55, max: 55, r: 20, speed: 75, dmg: 11,
       phase: 0, hit: 0, slow: 0, stagger: 0, kx: 0, ky: 0, summonedByBoss: true,

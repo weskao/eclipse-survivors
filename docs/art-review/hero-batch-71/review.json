@@ -1,0 +1,109 @@
+{
+  "batch": 71,
+  "status": "REJECTED",
+  "hero": "crimson-paladin",
+  "pose": "run",
+  "direction": "N",
+  "referenceCommit": "22a19085918978c7c2d5b347d7017057cbe9b9ac",
+  "referenceBranch": "feature/es4-adventurer-hall-skill-ecosystem",
+  "references": [
+    {
+      "path": "src/assets/es2/production/heroes/crimson-paladin-portrait@3x.webp",
+      "blob": "40c57775d2e3e61e524d6f86ac2bbf479728e167"
+    },
+    {
+      "path": "src/assets/es2/production/heroes/crimson-paladin/run-attack@3x.webp",
+      "blob": "9550f00691d585623a64151c880393723454fe82"
+    },
+    {
+      "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/n-2026-11-24-batch-4/run-n-4frames@3x.webp",
+      "blob": "5205ae70fc4e87a33e52f4ff139f8f101d2c623f"
+    }
+  ],
+  "referenceConditioningVerified": false,
+  "generatedCount": 7,
+  "retainedCount": 6,
+  "acceptedCount": 0,
+  "runtimeApplied": false,
+  "sequenceComplete": false,
+  "existingNorthAtlasFrames": 4,
+  "existingNorthIndependentCandidates": 3,
+  "missingOriginal": {
+    "generationId": "40a673f2-07cc-40ac-8b67-6c4d4fc98524",
+    "reason": "North-facing output displayed but its filename was overwritten by the last Shadowblade output. Rejected due to visible added halo, edge clipping and stylized armor; independent bytes unavailable."
+  },
+  "frames": [
+    {
+      "file": "rejected/01-summoner-wrong-hero.png",
+      "generationId": "22f996cd-452e-48cf-adb0-bf626ee8e272",
+      "pixels": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "sha256": "a58a4462c662ee0b82a30da39f623084feb64f89ef01da279e9eb20a2d4ffb67",
+      "status": "REJECTED",
+      "reason": "Wrong hero and direction; stylized face."
+    },
+    {
+      "file": "rejected/02-paladin-sw-stylized.png",
+      "generationId": "2db041f1-70fd-42ca-8589-c31793640228",
+      "pixels": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "sha256": "859aa764fb8ef7c3364038db068856db7412e8064905bceaf8c4fc72ae5fc4fc",
+      "status": "REJECTED",
+      "reason": "SW instead of N; stylized proportions; source edge glow."
+    },
+    {
+      "file": "rejected/04-shadowblade-wrong-hero.png",
+      "generationId": "4450d9c6-774a-4a92-a370-2d3b6f629dcd",
+      "pixels": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "sha256": "b21aefe616d62a91e9490be8127713a4e439ab4eae546cc20394b6f5f035ac82",
+      "status": "REJECTED",
+      "reason": "Wrong hero and direction; stylized costume."
+    },
+    {
+      "file": "rejected/05-summoner-wrong-hero.png",
+      "generationId": "a2a4a7f3-4d28-46db-bc96-6fc6e5e52ebe",
+      "pixels": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "sha256": "be6ce3c276d9e7c65073771eed561661a981397ca0cf673cb489d1300f806202",
+      "status": "REJECTED",
+      "reason": "Wrong hero and direction; stylized proportions."
+    },
+    {
+      "file": "rejected/06-paladin-sw-stylized.png",
+      "generationId": "59768191-e2c5-408b-9c78-86829f1a0ae7",
+      "pixels": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "sha256": "e9992f961d36903369df5cfe2fcca1e093d01651316a6cc1f9f45b01dfec3f35",
+      "status": "REJECTED",
+      "reason": "Wrong direction, stylized face and cropped halo."
+    },
+    {
+      "file": "rejected/07-shadowblade-wrong-hero.png",
+      "generationId": "1f030fcd-ca22-4e1b-a1e0-5a93a72661ad",
+      "pixels": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "sha256": "49cfa5b83666d300cc29dca300227844e67f59cb8cfac4fdccac842541eadd64",
+      "status": "REJECTED",
+      "reason": "Wrong hero and direction. This filename replaced the earlier north-facing output."
+    }
+  ]
+}

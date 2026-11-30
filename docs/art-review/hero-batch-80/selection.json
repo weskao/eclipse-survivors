@@ -1,0 +1,576 @@
+{
+  "schemaVersion": 1,
+  "status": "QA_PENDING",
+  "referenceCommit": "d00da652f45356dfaa8758d1a8b53a074bdab9cd",
+  "scope": "48 independent candidate WebPs visually inspected; no production approval",
+  "runtimeApplied": false,
+  "continuousSequence": false,
+  "anchorPolicy": "Use body landmarks and projected ground, not alpha bbox bottom; flight retains vertical displacement. Never infer anchor from cape, staff, sword or effect.",
+  "groups": [
+    {
+      "hero": "shadowblade",
+      "direction": "SW",
+      "targetFrames": 10,
+      "verifiedCycleFrames": 0,
+      "sequenceComplete": false,
+      "preferredPhaseReferences": {
+        "4": "passing-opposite-leg",
+        "6": "extended-stride",
+        "8": "compression-passing",
+        "10": "flight-reference"
+      },
+      "gaps": [
+        "Opposite-foot extended contact with A06-consistent hood, armor and daggers.",
+        "Opposite-leg passing and toe-off; matching torso scale and cape motion."
+      ],
+      "frames": [
+        {
+          "id": "shadowblade-run-sw-battle-a01",
+          "path": "src/assets/es2/production/heroes/shadowblade/candidates/run-sw-keyframes-2026-11-29-batch-61/shadowblade-run-sw-battle-a01@3x.webp",
+          "disposition": "HOLD",
+          "note": "Strongly purple outfit; extended stride overlaps A06.",
+          "phase": null,
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "shadowblade-run-sw-battle-a02",
+          "path": "src/assets/es2/production/heroes/shadowblade/candidates/run-sw-keyframes-2026-11-29-batch-62/shadowblade-run-sw-battle-a02@3x.webp",
+          "disposition": "HOLD",
+          "note": "Hood ornament/pauldron different; extended stride backup.",
+          "phase": null,
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "shadowblade-run-sw-battle-a03",
+          "path": "src/assets/es2/production/heroes/shadowblade/candidates/run-sw-keyframes-2026-11-29-batch-62/shadowblade-run-sw-battle-a03@3x.webp",
+          "disposition": "HOLD",
+          "note": "Similar leading leg, facial/armor drift.",
+          "phase": null,
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "shadowblade-run-sw-battle-a04",
+          "path": "src/assets/es2/production/heroes/shadowblade/candidates/run-sw-keyframes-2026-11-29-batch-62/shadowblade-run-sw-battle-a04@3x.webp",
+          "disposition": "SHORTLIST_QA_PENDING",
+          "note": "Raised knee and opposite planted leg; useful passing reference, gold hood trim differs.",
+          "phase": "passing-opposite-leg",
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "shadowblade-run-sw-battle-a05",
+          "path": "src/assets/es2/production/heroes/shadowblade/candidates/run-sw-keyframes-2026-11-29-batch-64/shadowblade-run-sw-battle-a05@3x.webp",
+          "disposition": "HOLD",
+          "note": "Source right-edge clipping risk; shoulder and dagger differ.",
+          "phase": null,
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "shadowblade-run-sw-battle-a06",
+          "path": "src/assets/es2/production/heroes/shadowblade/candidates/run-sw-keyframes-2026-11-29-batch-68/shadowblade-run-sw-battle-a06@3x.webp",
+          "disposition": "SHORTLIST_QA_PENDING",
+          "note": "Dark hood, twin daggers and purple gem closest to canonical; long stride.",
+          "phase": "extended-stride",
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "shadowblade-run-sw-battle-a07",
+          "path": "src/assets/es2/production/heroes/shadowblade/candidates/run-sw-keyframes-2026-11-29-batch-68/shadowblade-run-sw-battle-a07@3x.webp",
+          "disposition": "HOLD",
+          "note": "Similar stride to A06, altered body scale and dagger size.",
+          "phase": null,
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "shadowblade-run-sw-battle-a08",
+          "path": "src/assets/es2/production/heroes/shadowblade/candidates/run-sw-keyframes-2026-11-29-batch-72/shadowblade-run-sw-battle-a08@3x.webp",
+          "disposition": "SHORTLIST_QA_PENDING",
+          "note": "Compact passing candidate; oversized hood ornament and shoulder, scale check.",
+          "phase": "compression-passing",
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "shadowblade-run-sw-battle-a09",
+          "path": "src/assets/es2/production/heroes/shadowblade/candidates/run-sw-keyframes-2026-11-29-batch-72/shadowblade-run-sw-battle-a09@3x.webp",
+          "disposition": "HOLD",
+          "note": "Close to A08; alternate hood ornament and similar tucked pose.",
+          "phase": null,
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "shadowblade-run-sw-battle-a10",
+          "path": "src/assets/es2/production/heroes/shadowblade/candidates/run-sw-keyframes-2026-11-29-batch-72/shadowblade-run-sw-battle-a10@3x.webp",
+          "disposition": "SHORTLIST_QA_PENDING",
+          "note": "Both knees bent; potential flight reference, no contact inferred.",
+          "phase": "flight-reference",
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        }
+      ]
+    },
+    {
+      "hero": "spirit-summoner",
+      "direction": "SW",
+      "targetFrames": 10,
+      "verifiedCycleFrames": 0,
+      "sequenceComplete": false,
+      "preferredPhaseReferences": {
+        "2": "raised-knee-reference",
+        "3": "extended-stride-reference",
+        "7": "extended-stride-reference",
+        "8": "extended-stride-alternative",
+        "13": "compression",
+        "14": "passing",
+        "15": "flight",
+        "16": "extended-stride"
+      },
+      "gaps": [
+        "Opposite-leg long stride, passing and push-off consistent with one chosen costume/staff group.",
+        "Clean alpha/matte repair or re-authoring of batch 73; do not mix variants A/B."
+      ],
+      "frames": [
+        {
+          "id": "spirit-summoner-run-sw-battle-a01",
+          "path": "src/assets/es2/production/heroes/spirit-summoner/candidates/run-sw-keyframes-2026-11-29-batch-61/spirit-summoner-run-sw-battle-a01@3x.webp",
+          "disposition": "HOLD",
+          "note": "Boots and short outfit diverge from canonical portrait.",
+          "phase": null,
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "spirit-summoner-run-sw-battle-a02",
+          "path": "src/assets/es2/production/heroes/spirit-summoner/candidates/run-sw-keyframes-2026-11-29-batch-64/spirit-summoner-run-sw-battle-a02@3x.webp",
+          "disposition": "SHORTLIST_QA_PENDING",
+          "note": "Raised knee; strapped shoes, staff and floral crown; outfit variant.",
+          "phase": "raised-knee-reference",
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "spirit-summoner-run-sw-battle-a03",
+          "path": "src/assets/es2/production/heroes/spirit-summoner/candidates/run-sw-keyframes-2026-11-29-batch-64/spirit-summoner-run-sw-battle-a03@3x.webp",
+          "disposition": "SHORTLIST_QA_PENDING",
+          "note": "Long stride with sandals; same batch as A02, use as reference.",
+          "phase": "extended-stride-reference",
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "spirit-summoner-run-sw-battle-a04",
+          "path": "src/assets/es2/production/heroes/spirit-summoner/candidates/run-sw-keyframes-2026-11-29-batch-64/spirit-summoner-run-sw-battle-a04@3x.webp",
+          "disposition": "HOLD",
+          "note": "Similar long stride to A03, changed hand/cape trajectory.",
+          "phase": null,
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "spirit-summoner-run-sw-battle-a05",
+          "path": "src/assets/es2/production/heroes/spirit-summoner/candidates/run-sw-keyframes-2026-11-29-batch-69/spirit-summoner-run-sw-battle-a05@3x.webp",
+          "disposition": "HOLD",
+          "note": "Similar contact silhouette to A07; fringe and edge risk.",
+          "phase": null,
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "spirit-summoner-run-sw-battle-a06",
+          "path": "src/assets/es2/production/heroes/spirit-summoner/candidates/run-sw-keyframes-2026-11-29-batch-69/spirit-summoner-run-sw-battle-a06@3x.webp",
+          "disposition": "HOLD",
+          "note": "Similar contact, less matching floral crown and staff.",
+          "phase": null,
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "spirit-summoner-run-sw-battle-a07",
+          "path": "src/assets/es2/production/heroes/spirit-summoner/candidates/run-sw-keyframes-2026-11-29-batch-69/spirit-summoner-run-sw-battle-a07@3x.webp",
+          "disposition": "SHORTLIST_QA_PENDING",
+          "note": "Long stride, right-hand staff, strapped shoes; preserve reference.",
+          "phase": "extended-stride-reference",
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "spirit-summoner-run-sw-battle-a08",
+          "path": "src/assets/es2/production/heroes/spirit-summoner/candidates/run-sw-keyframes-2026-11-29-batch-69/spirit-summoner-run-sw-battle-a08@3x.webp",
+          "disposition": "SHORTLIST_QA_PENDING",
+          "note": "Long stride alternate, staff/crown detail differs from A07.",
+          "phase": "extended-stride-alternative",
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "spirit-summoner-run-sw-battle-a09",
+          "path": "src/assets/es2/production/heroes/spirit-summoner/candidates/run-sw-keyframes-2026-11-30-batch-73/spirit-summoner-run-sw-battle-a09@3x.webp",
+          "disposition": "HOLD",
+          "note": "Variant A: compact compression; visible pale/fringe regions need repair; not chosen over B.",
+          "phase": null,
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "spirit-summoner-run-sw-battle-a10",
+          "path": "src/assets/es2/production/heroes/spirit-summoner/candidates/run-sw-keyframes-2026-11-30-batch-73/spirit-summoner-run-sw-battle-a10@3x.webp",
+          "disposition": "HOLD",
+          "note": "Variant A: passing; visible fringe needs repair; not chosen over B.",
+          "phase": null,
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "spirit-summoner-run-sw-battle-a11",
+          "path": "src/assets/es2/production/heroes/spirit-summoner/candidates/run-sw-keyframes-2026-11-30-batch-73/spirit-summoner-run-sw-battle-a11@3x.webp",
+          "disposition": "HOLD",
+          "note": "Variant A: tucked flight; visible fringe needs repair; not chosen over B.",
+          "phase": null,
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "spirit-summoner-run-sw-battle-a12",
+          "path": "src/assets/es2/production/heroes/spirit-summoner/candidates/run-sw-keyframes-2026-11-30-batch-73/spirit-summoner-run-sw-battle-a12@3x.webp",
+          "disposition": "HOLD",
+          "note": "Variant A: extended stride; visible fringe needs repair; not chosen over B.",
+          "phase": null,
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "spirit-summoner-run-sw-battle-a13",
+          "path": "src/assets/es2/production/heroes/spirit-summoner/candidates/run-sw-keyframes-2026-11-30-batch-73/spirit-summoner-run-sw-battle-a13@3x.webp",
+          "disposition": "SHORTLIST_QA_PENDING",
+          "note": "Variant B compression; same costume group A13–A16, visible fringe requires repair.",
+          "phase": "compression",
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "spirit-summoner-run-sw-battle-a14",
+          "path": "src/assets/es2/production/heroes/spirit-summoner/candidates/run-sw-keyframes-2026-11-30-batch-73/spirit-summoner-run-sw-battle-a14@3x.webp",
+          "disposition": "SHORTLIST_QA_PENDING",
+          "note": "Variant B raised knee; visible fringe requires repair.",
+          "phase": "passing",
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "spirit-summoner-run-sw-battle-a15",
+          "path": "src/assets/es2/production/heroes/spirit-summoner/candidates/run-sw-keyframes-2026-11-30-batch-73/spirit-summoner-run-sw-battle-a15@3x.webp",
+          "disposition": "SHORTLIST_QA_PENDING",
+          "note": "Variant B tucked flight; visible fringe requires repair.",
+          "phase": "flight",
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "spirit-summoner-run-sw-battle-a16",
+          "path": "src/assets/es2/production/heroes/spirit-summoner/candidates/run-sw-keyframes-2026-11-30-batch-73/spirit-summoner-run-sw-battle-a16@3x.webp",
+          "disposition": "SHORTLIST_QA_PENDING",
+          "note": "Variant B long stride; visible fringe requires repair.",
+          "phase": "extended-stride",
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        }
+      ]
+    },
+    {
+      "hero": "crimson-paladin",
+      "direction": "SW",
+      "targetFrames": 10,
+      "verifiedCycleFrames": 0,
+      "sequenceComplete": false,
+      "preferredPhaseReferences": {
+        "5": "passing-reference",
+        "6": "extended-stride-reference",
+        "8": "passing",
+        "9": "extended-stride",
+        "10": "flight"
+      },
+      "gaps": [
+        "Opposite-foot extended contact and toe-off matching A08–A10 face, star shield and halo.",
+        "Alternate-leg passing and stable sword glow/anchor."
+      ],
+      "frames": [
+        {
+          "id": "crimson-paladin-run-sw-battle-a01",
+          "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-sw-keyframes-2026-11-29-batch-61/crimson-paladin-run-sw-battle-a01@3x.webp",
+          "disposition": "HOLD",
+          "note": "Blond hair and silver shield deviate from battle source.",
+          "phase": null,
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "crimson-paladin-run-sw-battle-a02",
+          "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-sw-keyframes-2026-11-29-batch-65/crimson-paladin-run-sw-battle-a02@3x.webp",
+          "disposition": "HOLD",
+          "note": "Blond hair, changed breastplate and sun shield.",
+          "phase": null,
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "crimson-paladin-run-sw-battle-a03",
+          "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-sw-keyframes-2026-11-29-batch-66/crimson-paladin-run-sw-battle-a03@3x.webp",
+          "disposition": "HOLD",
+          "note": "Lighter hair and different shield; original source edge risk.",
+          "phase": null,
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "crimson-paladin-run-sw-battle-a04",
+          "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-sw-keyframes-2026-11-29-batch-70/crimson-paladin-run-sw-battle-a04@3x.webp",
+          "disposition": "HOLD",
+          "note": "Auburn hair closer; strong haze around sword/halo, source edge risk.",
+          "phase": null,
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "crimson-paladin-run-sw-battle-a05",
+          "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-sw-keyframes-2026-11-30-batch-74/crimson-paladin-run-sw-battle-a05@3x.webp",
+          "disposition": "SHORTLIST_QA_PENDING",
+          "note": "Compact passing pose, red hair and star shield closer; smaller body scale.",
+          "phase": "passing-reference",
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "crimson-paladin-run-sw-battle-a06",
+          "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-sw-keyframes-2026-11-30-batch-76/crimson-paladin-run-sw-battle-a06@3x.webp",
+          "disposition": "SHORTLIST_QA_PENDING",
+          "note": "Long stride, red hair and star shield; distinct halo and body scale.",
+          "phase": "extended-stride-reference",
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "crimson-paladin-run-sw-battle-a07",
+          "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-sw-keyframes-2026-11-30-batch-76/crimson-paladin-run-sw-battle-a07@3x.webp",
+          "disposition": "HOLD",
+          "note": "Similar leading leg to A06; alternative armor/cape.",
+          "phase": null,
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "crimson-paladin-run-sw-battle-a08",
+          "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-sw-keyframes-2026-11-30-batch-78/crimson-paladin-run-sw-battle-a08@3x.webp",
+          "disposition": "SHORTLIST_QA_PENDING",
+          "note": "Batch 78 passing; same visual group A08–A10; check sword glow.",
+          "phase": "passing",
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "crimson-paladin-run-sw-battle-a09",
+          "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-sw-keyframes-2026-11-30-batch-78/crimson-paladin-run-sw-battle-a09@3x.webp",
+          "disposition": "SHORTLIST_QA_PENDING",
+          "note": "Batch 78 extended stride; same group, leading leg differs from A08.",
+          "phase": "extended-stride",
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "crimson-paladin-run-sw-battle-a10",
+          "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-sw-keyframes-2026-11-30-batch-78/crimson-paladin-run-sw-battle-a10@3x.webp",
+          "disposition": "SHORTLIST_QA_PENDING",
+          "note": "Batch 78 flight reference; both knees tucked, never snap feet to ground.",
+          "phase": "flight",
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        }
+      ]
+    },
+    {
+      "hero": "crimson-paladin",
+      "direction": "N",
+      "targetFrames": 10,
+      "verifiedCycleFrames": 0,
+      "sequenceComplete": false,
+      "preferredPhaseReferences": {
+        "4": "right-leg-extended",
+        "5": "left-leg-extended",
+        "6": "flight",
+        "8": "rear-kick-reference",
+        "9": "flight-alternative",
+        "10": "left-leg-extended",
+        "11": "right-leg-extended",
+        "12": "rear-kick"
+      },
+      "gaps": [
+        "Matching left/right passing, compression and toe-off poses within one selected rear design.",
+        "Verify actual support and flight offsets; no halo needed for rear facing as original N atlas has none."
+      ],
+      "frames": [
+        {
+          "id": "crimson-paladin-run-n-battle-a01",
+          "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-n-keyframes-2026-11-29-batch-61/crimson-paladin-run-n-battle-a01@3x.webp",
+          "disposition": "HOLD",
+          "note": "Blond hair and halo differ from original rear battle atlas.",
+          "phase": null,
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "crimson-paladin-run-n-battle-a02",
+          "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-n-keyframes-2026-11-29-batch-61/crimson-paladin-run-n-battle-a02@3x.webp",
+          "disposition": "HOLD",
+          "note": "Blond hair, silver shield and halo differ.",
+          "phase": null,
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "crimson-paladin-run-n-battle-a03",
+          "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-n-keyframes-2026-11-29-batch-62/crimson-paladin-run-n-battle-a03@3x.webp",
+          "disposition": "HOLD",
+          "note": "Nearly same phase as A01, blond hair and halo; source edge risk.",
+          "phase": null,
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "crimson-paladin-run-n-battle-a04",
+          "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-n-keyframes-2026-11-30-batch-75/crimson-paladin-run-n-battle-a04@3x.webp",
+          "disposition": "SHORTLIST_QA_PENDING",
+          "note": "Copper braid, left shield/right sword, no halo matches rear orientation; right leg trailing/extended.",
+          "phase": "right-leg-extended",
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "crimson-paladin-run-n-battle-a05",
+          "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-n-keyframes-2026-11-30-batch-75/crimson-paladin-run-n-battle-a05@3x.webp",
+          "disposition": "SHORTLIST_QA_PENDING",
+          "note": "Opposite leg extended; same batch-75 variant as A04.",
+          "phase": "left-leg-extended",
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "crimson-paladin-run-n-battle-a06",
+          "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-n-keyframes-2026-11-30-batch-75/crimson-paladin-run-n-battle-a06@3x.webp",
+          "disposition": "SHORTLIST_QA_PENDING",
+          "note": "Both knees bent; cape extends below feet so alpha-bottom is not ground.",
+          "phase": "flight",
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "crimson-paladin-run-n-battle-a07",
+          "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-n-keyframes-2026-11-30-batch-75/crimson-paladin-run-n-battle-a07@3x.webp",
+          "disposition": "HOLD",
+          "note": "Similar long stride to A05/A08; cape and shoulder change.",
+          "phase": null,
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "crimson-paladin-run-n-battle-a08",
+          "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-n-keyframes-2026-11-30-batch-75/crimson-paladin-run-n-battle-a08@3x.webp",
+          "disposition": "SHORTLIST_QA_PENDING",
+          "note": "Opposite-leg rear kick candidate, compare with A04/A05.",
+          "phase": "rear-kick-reference",
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "crimson-paladin-run-n-battle-a09",
+          "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-n-keyframes-2026-11-30-batch-75/crimson-paladin-run-n-battle-a09@3x.webp",
+          "disposition": "SHORTLIST_QA_PENDING",
+          "note": "Compact flight, feet tucked; cape not ground anchor.",
+          "phase": "flight-alternative",
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "crimson-paladin-run-n-battle-a10",
+          "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-n-keyframes-2026-11-30-batch-77/crimson-paladin-run-n-battle-a10@3x.webp",
+          "disposition": "SHORTLIST_QA_PENDING",
+          "note": "Batch 77 left extended/right raised, distinct support reference.",
+          "phase": "left-leg-extended",
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "crimson-paladin-run-n-battle-a11",
+          "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-n-keyframes-2026-11-30-batch-77/crimson-paladin-run-n-battle-a11@3x.webp",
+          "disposition": "SHORTLIST_QA_PENDING",
+          "note": "Batch 77 opposite leg extended/left raised; pair with A10.",
+          "phase": "right-leg-extended",
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        },
+        {
+          "id": "crimson-paladin-run-n-battle-a12",
+          "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-n-keyframes-2026-11-30-batch-77/crimson-paladin-run-n-battle-a12@3x.webp",
+          "disposition": "SHORTLIST_QA_PENDING",
+          "note": "Batch 77 rear kick, visible sole; contact unverified.",
+          "phase": "rear-kick",
+          "groundAnchor": null,
+          "bodyScale": null,
+          "eligibleForDevWiring": false
+        }
+      ]
+    }
+  ]
+}
