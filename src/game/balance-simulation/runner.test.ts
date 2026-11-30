@@ -86,6 +86,8 @@ describe('real engine offline screening smoke', () => {
       expect(result.seconds).toBeGreaterThan(0)
       expect(Number.isFinite(result.damageDealt)).toBe(true)
       expect(Number.isFinite(result.damageTaken)).toBe(true)
+      expect(Number.isSafeInteger(result.telemetry.roleEvents)).toBe(true)
+      expect(result.telemetry.roleEvents).toBeGreaterThanOrEqual(0)
       expect(result.telemetry.samples.length).toBeLessThanOrEqual(1)
       if (result.outcome === 'censored') {
         expect(result.embers).toBeNull()
@@ -140,7 +142,7 @@ it.skipIf(!process.env.ES5_SCREENING_INPUT)('full-horizon screening shard', () =
         ...bossMetrics,
         seconds, kills: result.kills, dps: result.damageDealt / seconds, killsPerMinute: result.kills * 60 / seconds,
         damageDealt: result.damageDealt, damageTaken: result.damageTaken, overkill: t.overkill, xp: t.xpEarned,
-        healing: t.healing, shieldAbsorbed: t.shieldAbsorbed, specialCasts: t.specialCasts,
+        healing: t.healing, shieldAbsorbed: t.shieldAbsorbed, specialCasts: t.specialCasts, roleEvents: t.roleEvents,
         firstUpgradeAt: t.firstUpgradeAt, hp: result.hp, maxHp: result.maxHp, level: result.level,
         embers: result.embers, embersPerMinute: result.embers === null ? null : result.embers * 60 / seconds,
         peakSampledEnemies: t.samples.length ? Math.max(...t.samples.map(sample => sample.enemies)) : null,
@@ -156,6 +158,47 @@ it.skipIf(!process.env.ES5_SCREENING_INPUT)('full-horizon screening shard', () =
   }
   expect(errors).toBe(0)
 }, 90 * 60 * 1000)
+
+// Stage 06 evidence only: the 180-second window is the candidate measurement
+// horizon, not an approved trial duration or goal. Run the existing quick mode,
+// with its real clear rules, rather than creating an unapproved trial ruleset.
+it.skipIf(!process.env.ES5_ROLE_SCREENING_HERO)('role evidence screening', () => {
+  const heroId = process.env.ES5_ROLE_SCREENING_HERO as HeroId
+  const output = process.env.ES5_ROLE_SCREENING_OUTPUT
+  const codeSha = process.env.GITHUB_SHA
+  const configSha = process.env.ES5_CONFIG_SHA
+  if (!HALL_GROUPS.some(group => group.kind === 'hero' && group.id === heroId) || !output || !codeSha || !configSha)
+    throw new Error('Missing pinned role screening context')
+  const stages = ['fresh', 'legacy', 'early', 'mid', 'mature'] as const
+  const policies = ['casual', 'experienced', 'expert'] as const
+  const seeds = [1, 2, 3]
+  const mode = 'quick', horizonSeconds = 180
+  writeFileSync(output, '')
+  let measured = 0
+  for (const stage of stages) for (const policy of policies) {
+    const counts: number[] = []
+    for (const seed of seeds) {
+      const context = { heroId, stage, policy, seed, mode, horizonSeconds, codeSha, configSha }
+      try {
+        const result = driveScreening(startFixture(heroId, stage, mode, seed), horizonSeconds, policy)
+        const roleEvents = result.telemetry.roleEvents
+        expect(Number.isSafeInteger(roleEvents) && roleEvents >= 0).toBe(true)
+        counts.push(roleEvents)
+        appendFileSync(output, JSON.stringify({ ...context, outcome: result.outcome, seconds: result.seconds,
+          roleEvents, specialCasts: result.telemetry.specialCasts, kills: result.kills,
+          damageDealt: result.damageDealt, damageTaken: result.damageTaken, shieldAbsorbed: result.telemetry.shieldAbsorbed }) + '\n')
+        measured++
+      } catch (error) {
+        appendFileSync(output, JSON.stringify({ ...context, outcome: 'error', error: String(error) }) + '\n')
+        throw error
+      } finally { resetFixture() }
+    }
+    const sorted = [...counts].sort((a, b) => a - b)
+    console.log('Role screening ' + JSON.stringify({ heroId, stage, policy, seeds, counts,
+      min: sorted[0], median: sorted[1], max: sorted[2], codeSha, configSha }))
+  }
+  expect(measured).toBe(stages.length * policies.length * seeds.length)
+}, 25 * 60 * 1000)
 
 // Actual crash cases from baseline 46357657312 seeds 1–4, not invented fixtures.
 const crashCases = [

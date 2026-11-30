@@ -1,0 +1,45 @@
+name: ES5 Hero Trial role screening
+on:
+  push:
+    branches: [feature/es5-stage-06-hero-trials]
+    paths:
+      - '.github/workflows/es5-hero-role-screening.yml'
+      - 'src/game/combat-telemetry.ts'
+      - 'src/game/combat.ts'
+      - 'src/game/content/heroes/**'
+      - 'src/game/content/enemies/integration.ts'
+      - 'src/game/balance-simulation/**'
+      - 'src/game/balance/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  role-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        hero: [knight, ranger, wizard, shadowblade, spirit-summoner, crimson-paladin]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Measure actual role evidence from legal builds and paired seeds
+        env:
+          ES5_ROLE_SCREENING_HERO: ${{ matrix.hero }}
+          ES5_ROLE_SCREENING_OUTPUT: artifacts/es5-role-screening/${{ matrix.hero }}.jsonl
+        run: |
+          mkdir -p artifacts/es5-role-screening
+          export ES5_CONFIG_SHA="$(git rev-parse HEAD:src/game/balance)"
+          pnpm exec vitest run src/game/balance-simulation/runner.test.ts -t 'role evidence screening'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: es5-role-screening-${{ matrix.hero }}
+          path: artifacts/es5-role-screening/
+          if-no-files-found: error

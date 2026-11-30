@@ -519,8 +519,10 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
   - [x] Build Lab entry, control, locale and Hall configuration regressions passed at `9715756` (283 files, 2,730 tests / 28 skipped; verify 141780710898). WebKit portrait-320 crash remains open.
   - [x] Route the existing Hall tree purchase/attunement UI to a disposable training projection, using canonical talent validation and virtual embers; clear training build without touching permanent progression. Mounted real App regression added; current CI pending.
   - [x] Add real Build Lab Chromium/WebKit browser gate for representative portrait/landscape/desktop, 19 target buttons, boss spawn/reset, zero reward and no localStorage changes; preserve Hall gate and add crash resource diagnostics. First run pending.
-  - [ ] Confirm full target coverage and actual browser results, virtual Hall UI and attunement; resolve WebKit crash using diagnostic evidence.
+  - [x] Prior full CI passed at `8a46d99`: 2,731 tests / 28 skipped, 6 Build Lab browser checks and Hall Browser passed (run 46401252024); prior intermittent crash root cause remains unconfirmed.
+  - [ ] Confirm full target coverage, real browser attunement and device layout; monitor intermittent WebKit crash using diagnostic evidence.
   - [x] Add actual owner-derived role evidence for all six heroes: distinct priority targets, multi-target active damage, hostile guard block, ambush, companion damage and actual ward absorption. Weak deduplication resets with the run; no Lab credit or new balance numbers. Isolated helper verified; real owner Vitest pending.
+  - [x] Export role-event counts in existing real-engine screening; add isolated six-hero CI measurement matrix (five legal build stages × three policies × three paired seeds, candidate 180s horizon in existing quick mode). Evidence job pending; not a trial acceptance result.
   - [ ] Integrate the six Tier I Hero Trials with objective lifecycle, independent stars, verified role targets/clear timing and idempotent receipt; remaining 12 after measurements.
 - [ ] S06-GATE: Independently release-ready (all applicable verification).
 - [ ] S06-MERGED: Authorized integration and reverify.
