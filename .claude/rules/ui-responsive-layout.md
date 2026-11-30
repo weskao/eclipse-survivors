@@ -50,6 +50,8 @@ These requirements are mandatory for **every** new/edited player-facing feature 
 
 - Animated intermediate numeric text must use whole numbers only via the shared tally display logic; retain exact fractional values at rest, including percentage and time units. Do not round persisted values, costs or actual combat data.
 
+- **Handheld battle results:** render victory and defeat as a viewport-filling safe-area result screen in portrait and short landscape, retaining the shared modal focus and reveal contract. Use stacked portrait and side-by-side landscape layouts; default stat values at least 18 CSS px, labels at least 12 CSS px, 44 px minimum actions outside the scrollport. Prefer vertical scrolling to shrinking stats or portraits, retain save warnings, rewards and translated labels, and keep desktop dialog behavior unchanged. Verify both outcomes and large values at 320×640, 375×812, 640×320, 812×375 and 125% interface scale.
+
 ## Dialog animation regression gate
 
 - **Reward reveal input gate:** an unchecked treasure/evolution reveal must complete its actual finite CSS animations before cards, number shortcuts, rerolls, settings or dismissal can interrupt it. Ignore infinite decorative effects when waiting; cancel obsolete waits when the offer changes or closes (including identical IDs after reroll). Only checking the persisted skip checkbox or the existing accessibility still policy may remove the reveal early. Unchecking must not replay the current reveal. Focus the choice container, not a combat-sensitive action, and retain the ordinary no-reveal level-up path. Never claim a reward from an input received while its reveal was playing.
