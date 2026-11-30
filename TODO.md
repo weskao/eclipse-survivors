@@ -548,6 +548,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 ### Stage 09 — Apex Trials
 - [ ] S09-SCOPE: M04/M05, AT01–04 phased by actual dependencies; local fair records first; domain ownership, TDD and evidence per roadmap.
   - [ ] AT04 daily record identity: separate builds and fixed loadouts with same UTC seed; isolated RED 3 failed → GREEN 5 passed, full Vitest/CI and actual local records integration pending.
+  - [ ] AT04 isolated local personal best storage: versioned daily/build/loadout key and guest/account namespace, validation, no wallet mutation, storage error handling; local Node RED missing module → GREEN 5/5; actual catalog/account Vitest and run-host integration pending.
   - [ ] Inherit fractional relic recovery regression fix from 6f295ea: zero regen and curse drain cannot create HP, positive recovery uses shared accounting. Isolated RED 4/7 failures → GREEN 7/7; branch full CI pending.
   - [ ] AT01 virtual ranks, shared Hall prerequisites/attunement, configured 15/30/50 budgets and immutable detached snapshots implemented; actual-source isolated tests passed, full CI and engine integration remain open.
   - [ ] Connect isolated engine run kind, accessible loadout UI, no-wallet/no-settlement acceptance and versioned local records; keep AT02/03/04 absent until separately verified.
