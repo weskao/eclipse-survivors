@@ -58,6 +58,7 @@
     "infernal-titan": 25,
     "eclipse-seraph": 22
   },
+  "contactGrowthFactor": 0.5,
   "contactEliteMultiplier": 1.25,
   "contactHeroRadius": 15,
   "baseDamage": 11,

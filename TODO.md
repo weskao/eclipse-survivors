@@ -491,6 +491,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 
 ### Stage 02 — Difficulty Selection
 - [ ] S02-SCOPE: D0–D2, D1 parity, unlock, eligible reward, accessible selector; no future variants; domain ownership, TDD and evidence per roadmap.
+  - [ ] Candidate A: match Stage 01 legacy contact growth 0.5, preserve D0/D1/D2 combined scaling; verify focused tests and paired tier outcomes.
   - [x] Implement isolated D0–D2 candidate modifier resolver and registered balance domain; isolated RED 6 failed → GREEN 6 passed; resolver 13/13 and actual consumer tests passed at b009b9f (run 46368835357).
   - [x] Implement candidate-only DEV engine snapshot and legacy/faction/Boss/summon spawn and attack consumers. Faction spawn isolated RED 2 failed / 1 passed → GREEN 3/3; actual actor tests 3/3 and runner 34/34 passed at b009b9f.
   - [x] Actual seeded D1 parity, D0/D2 opening actor smoke and production rejection passed at b009b9f.

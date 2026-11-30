@@ -152,3 +152,25 @@ it.each(['d0','d1','d2'] as const)('applies %s body damage exactly once across c
     }
   }
 })
+
+it.each(['d0','d1','d2'] as const)('softens only positive legacy contact growth at %s', difficulty => {
+  const tuning=BALANCE.enemies
+  expect(tuning.contactGrowthFactor).toBeGreaterThanOrEqual(0)
+  expect(tuning.contactGrowthFactor).toBeLessThan(1)
+  for(const mode of Object.values(MODES)) {
+    if(difficulty==='d0'&&!['quick','standard','endless','relic-hunt'].includes(mode.id)) continue
+    const config=resolveRunConfig(mode.id,difficulty,true,difficultyIds)
+    for(const elite of [false,true]) for(const level of [0,4,21,40]) {
+      const {s,hero}=setup()
+      s.runMode=mode.id;s.difficulty=config
+      const multiplier=config.modifiers.enemyDamage*(elite?tuning.eliteDamageMultiplier:1)
+      const initial=Math.round(tuning.baseDamage*multiplier)
+      const attack=Math.round((tuning.baseDamage+level*tuning.damagePerLevel)*multiplier)
+      const actor=mob({type:'golem',elite,dmg:attack})
+      s.mobs.push(actor)
+      resolveBodyContact(s,hooks)
+      expect(hero.max-hero.hp).toBe(Math.round(tuning.contactDamage.golem*(initial+(attack-initial)*tuning.contactGrowthFactor)/tuning.baseDamage*(elite?tuning.contactEliteMultiplier:1)))
+      expect(actor.dmg).toBe(attack)
+    }
+  }
+})
