@@ -123,7 +123,7 @@ watch(() => props.nodes, (nodes, previous) => {
           <article v-for="node in row" :key="node.id" class="hall-node" :data-hall-node="node.id"
             :data-state="hallNodeState(node)" :data-hall-completion="completion(node)"
             :data-talent-type="node.talentType" :data-selected="String(active?.id === node.id)" :data-hall-arrived="String(upgraded?.arrived.includes(node.id) ?? false)"
-            @pointerenter="isFine() && (hovered = node.id)" @pointerleave="hovered === node.id && (hovered = '')">
+            @pointermove="isFine() && $event.pointerType === 'mouse' && (hovered = node.id)" @pointerleave="hovered === node.id && (hovered = '')" @pointercancel="hovered = ''">
             <button type="button" class="hall-inspect" data-ui-sfx="hall-inspect" :data-hall-inspect="node.id"
               :aria-pressed="selectedNode?.id === node.id" @focus="hovered = node.id" @blur="hovered = ''" @click="inspect(node)">
               <span class="hall-ring" role="progressbar" :aria-label="t(node.title)" :aria-valuemin="0" :aria-valuemax="node.maxRank" :aria-valuenow="node.rank"

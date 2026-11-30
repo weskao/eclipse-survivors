@@ -164,3 +164,24 @@ it('does not show decimal digits in a fractional skill tally, but preserves the 
     expect(value().text()).toBe('+8.75%')
   }finally{w.unmount();vi.unstubAllGlobals()}
 })
+
+
+it('does not change the selected confirmation when scroll moves a node under a stationary mouse', async () => {
+  vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true })))
+  const wrapper = mount(HallGrowthBoard, { props: { nodes: [node('power', 0), node('other', 0)] } })
+  try {
+    await wrapper.get('[data-hall-inspect="power"]').trigger('click')
+    const other = wrapper.get('[data-hall-node="other"]')
+    const confirm = wrapper.get('[data-hall-confirm]')
+    await other.trigger('pointerenter', { pointerType: 'mouse' })
+    expect(confirm.attributes('data-hall-purchase')).toBe('power')
+    expect(confirm.attributes('disabled')).toBeUndefined()
+    await other.trigger('pointermove', { pointerType: 'mouse' })
+    expect(confirm.attributes('data-hall-purchase')).toBe('other')
+    expect(confirm.attributes('disabled')).toBeDefined()
+    await other.trigger('pointerleave', { pointerType: 'mouse' })
+    expect(confirm.attributes('data-hall-purchase')).toBe('power')
+    await confirm.trigger('click')
+    expect(wrapper.emitted('purchase')).toEqual([[node('power', 0)]])
+  } finally { wrapper.unmount(); vi.unstubAllGlobals() }
+})
