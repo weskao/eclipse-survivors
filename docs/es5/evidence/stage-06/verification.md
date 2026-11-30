@@ -8,3 +8,6 @@ At `f940d95b80049762a1ffcb933831cc50da10fbb5`, [run 46384613025](https://github.
 
 ## Follow-up — reward-free target deaths
 The prior XP grant guard did not prevent target deaths from creating XP gems (and potentially dispatching pickup effects). Guard both authoritative kill drop owners (`combat.ts`, faction `integration.ts`) at the existing drop site; keep damage, kill count, presentation and ordinary rewards. Actual drop-expression isolated checks RED 2 failed / 2 passed (both Lab cases spawned one gem), GREEN 4/4 (Lab zero; ordinary one). Added actual hit/kill Vitest regressions for both actor pools; full current-HEAD CI pending. No numeric changes, no additional loop or dependency.
+
+## Follow-up — explicit training reset
+M07 exposes a guarded reset command only on a live, unblocked training run. It calls the existing start/resetRun path, not settlement, so no extra reset system or reward writer. Isolated actual command contract RED 5 failed (missing command) → GREEN 5/5 (one live start, four rejected states). Added real engine regression for menu/paused rejection, selected hero retention, upgrade and actor clearing, zero clock and unchanged meta/settlement. Full CI/browser pending. No numerical changes.

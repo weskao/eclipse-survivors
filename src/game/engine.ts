@@ -109,7 +109,7 @@ declare global {
 
 export interface Engine extends GameCommands {
   /** Explicit isolated DEV training commands; never present in production. */
-  readonly buildLab?: { upgrade(id: AbilityId): boolean; spawnTarget(type: Exclude<import('./types').MobType, 'boss'>): boolean; finish(): void }
+  readonly buildLab?: { upgrade(id: AbilityId): boolean; spawnTarget(type: Exclude<import('./types').MobType, 'boss'>): boolean; reset(): boolean; finish(): void }
   readonly cloudWallet?: {
     select(uid: string | null): boolean
     apply(wallet: CloudWallet, expectedBalance: number, preserveBalance: boolean): boolean
@@ -1339,6 +1339,11 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       spawnTarget(type: Exclude<import('./types').MobType, 'boss'>) {
         if (s.mode !== 'play' || !s.hero || ui.settingsOpen || !['slime', 'bat', 'goblin', 'golem', 'warlock'].includes(type)) return false
         return !!spawnMob(s, undefined, factions?.runtime.enemies.length ?? 0, { type, elite: false }, 'opening')
+      },
+      reset() {
+        if (s.mode !== 'play' || !s.hero || ui.settingsOpen) return false
+        start()
+        return true
       },
       finish() { if (s.mode === 'play') end(false) },
     } } : {}),

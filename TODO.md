@@ -508,7 +508,8 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
   - [x] Prior Build Lab engine tests passed at `f940d95` (run 46384613025, verify: 2,718 passed / 28 skipped); Hall Browser failed WebKit desktop, so release gate remains open.
   - [x] Prevent random interactive world-event director installation in Build Lab; actual initialization expression isolated RED 1 failed / 1 passed → GREEN 2/2. Real engine regression added; current-HEAD CI pending.
   - [x] Suppress XP drop creation in both authoritative legacy/faction kill owners while preserving damage, kill telemetry and ordinary rewards; isolated actual drop expressions RED 2 failed / 2 passed → GREEN 4/4; full combat/engine regression pending.
-  - [ ] Verify current real Lab engine and build isolated accessible controls; legal adjustable Hall snapshot, training reset and target coverage remain open.
+  - [x] Add explicit guarded training reset using the existing run start owner, without settlement; isolated command contract RED 5 failed → GREEN 5/5, actual engine reset regression added; full CI pending.
+  - [ ] Verify current real Lab engine and build isolated accessible controls; legal adjustable Hall snapshot and expanded target coverage remain open; verify training reset through actual engine and browser.
   - [ ] Implement six actual Tier I Hero Trials with genuine role events; remaining 12 after measurements.
 - [ ] S06-GATE: Independently release-ready (all applicable verification).
 - [ ] S06-MERGED: Authorized integration and reverify.
