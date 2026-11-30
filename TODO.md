@@ -6,7 +6,10 @@
 - [x] Add bilingual dossier contact damage field, shared by hover and touch detail.
 - [x] Add local body recoil and accessible hit marker for all heroes, without normal-hit camera shake.
 - [x] Initial focused contact, hero feedback, render, step and dossier suites passed on ES4 verification run #46434848779 (281 files / 2685 tests passed, 1 skipped; typecheck failed on a circular balance type, subsequently changed to derive faction keys from raw tuning).
-- [ ] Verify latest full CI including typecheck/build/release, added all-identity/mode/shield and bilingual UI tests; observe baseline RED and verify real mobile/desktop combat readability and tune initial values.
+- [x] All-identity/mode/shield and bilingual dossier regressions plus typecheck/build/release passed on b64e46a7, ES4 run #46453564285 (281 files, 2726 passed, 1 skipped; Hall WebKit landscape failed separately).
+- [x] Browser controls passed at 5 viewports each in Chromium/WebKit on #46453564285.
+- [ ] Latest full CI including Hall hit-target regression, RED/GREEN contact proof and real browser contact/130-mob stress evidence.
+- [ ] Physical iOS/Android browser, battery/thermal/FPS measurements and human six-hero combat balance/readability playtest.
 
 ## Pending artwork — mandatory SVG-to-WebP handoff template
 
@@ -461,6 +464,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
   - [x] Shared outgoing damage telemetry separates effective HP damage and post-mitigation overkill; fixed-size source counters and 120-sample time history now also track actual HP and incoming damage. Isolated Node RED 3 failed → GREEN 3 passed. Legacy/faction integration tests added; full runtime verification pending. Commit `e892c5ef` (module evidence only).
 - [ ] S01-06: Existing build balance — Measure weapon, skill, evolution, relic, contract, hero role and interaction viability; maintain build choice.
   - [x] Repair AoE iteration after boss-owned summon removal; actual isolated source RED reproduced original TypeError, GREEN retains correct three targets and excludes removed summon; integration and re-screening pending.
+- [ ] S01-CONTACT: Rebaseline all existing heroes/builds/modes after ES4 body contact; measure effective contact damage, hit frequency, share and outcome; evaluate time growth and contact-only elite candidates separately, preserve telegraph and shared immunity, record paired evidence before accepting numeric changes. See [contact reconciliation](docs/es5/release-stages.md#es4-contact-damage--es5-balance-reconciliation-2026-11-30).
 - [ ] S01-07: Existing monster balance — Legacy and faction HP/ATK/speed/attack/recovery/telegraph/spawn/elite/wave pressure; no new identities, affixes or encounters.
   - [x] Fix legacy enemy projectile expiry sweep: isolated actual function RED 3 failed / 1 passed → GREEN 4 passed; integrated tests pending.
 - [ ] S01-08: Existing boss balance — Audit BAL-01 exactly-once mode damage for contact/projectile/area/summon and BAL-02 phase correctness; preserve normal burst skip; legacy + four existing bosses, no mythic.
@@ -491,6 +495,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 
 ### Stage 02 — Difficulty Selection
 - [ ] S02-SCOPE: D0–D2, D1 parity, unlock, eligible reward, accessible selector; no future variants; domain ownership, TDD and evidence per roadmap.
+  - [ ] Reverify named boss/faction body scaling, D1 parity and D0/D2 outcomes against the post-contact Stage 01 baseline.
 - [ ] S02-GATE: Independently release-ready (all applicable verification).
 - [ ] S02-MERGED: Authorized integration and reverify.
 - [ ] S02-PUBLISHED: Authorized deployment/tag/Release.
@@ -570,6 +575,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
   - [x] Add paired Ranger movement screening (15 legal stage/seed pairs, 30 additional observations). Use existing terrain collision and real input commands to keep range, retreat from legacy threats and collect nearby XP, no changes to actual gameplay or numeric balance. Extend aggregate gate to 402. Focused policy/collector regressions added; current CI pending.
   - [x] Add collapsible Build Lab combat measurements (actual clock, effective damage, average DPS, kills, damage taken, effective heal/shield absorption, overkill, casts) using existing bounded telemetry without extra frame work, rewards or writes. Test actual damage owner, pause/reset and six browser cases; current CI pending.
   - [ ] Tune/approve role goals and encounter balance; verify current exact-head results and physical device QA.
+  - [ ] Re-screen all 18 trials after inbound ES4 contact, including Ranger spacing and Shadowblade melee survival; review thresholds and Build Lab incoming-pressure evidence.
 - [ ] S06-GATE: Independently release-ready (all applicable verification).
 - [ ] S06-MERGED: Authorized integration and reverify.
 - [ ] S06-PUBLISHED: Authorized deployment/tag/Release.

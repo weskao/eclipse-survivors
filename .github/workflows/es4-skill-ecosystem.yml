@@ -28,6 +28,28 @@ jobs:
         run: python3 scripts/test_es2_candidate_assets.py
       - name: Verify nine authored hero pose candidates and source QA
         run: node scripts/verify-es2-candidate-pose-art.mjs
+      - name: Observe contact regression RED then GREEN against the same test
+        shell: bash
+        run: |
+          trap 'git restore --source=HEAD -- src/game/step.ts' EXIT
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('src/game/step.ts')
+          source = p.read_text()
+          line = '  resolveBodyContact(s, hooks, factions?.runtime.enemies)\n'
+          assert source.count(line) == 1, 'Contact integration changed; update the regression proof'
+          p.write_text(source.replace(line, ''))
+          PY
+          set +e
+          NO_COLOR=1 pnpm exec vitest run src/game/step.test.ts -t 'takes body contact damage before the enemy finishes its warning' > /tmp/es4-contact-red.log 2>&1
+          result=$?
+          set -e
+          cat /tmp/es4-contact-red.log
+          test "$result" -eq 1
+          grep -F 'AssertionError' /tmp/es4-contact-red.log
+          grep -F '1 failed' /tmp/es4-contact-red.log
+          git restore --source=HEAD -- src/game/step.ts
+          pnpm exec vitest run src/game/step.test.ts -t 'takes body contact damage before the enemy finishes its warning'
       - run: pnpm test
       - run: pnpm typecheck
         if: success() || failure()
@@ -64,6 +86,11 @@ jobs:
           node scripts/es4-hall-browser-qa.mjs || hall_status=$?
           test "${lab_status:-0}" -eq 0 && test "${trial_status:-0}" -eq 0 && test "${hall_status:-0}" -eq 0
           node scripts/es4-result-skills-browser-qa.mjs
+      - name: Contact damage and real browser stress evidence (independent of Hall result)
+        if: success() || failure()
+        run: |
+          curl -fsS http://127.0.0.1:4173/ >/dev/null
+          PREVIEW_URL=http://127.0.0.1:4173/ node scripts/es4-contact-browser-qa.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -72,4 +99,5 @@ jobs:
             artifacts/es4-hall-browser/
             artifacts/es4-controls-browser/
             artifacts/es4-result-skills-browser/
+            artifacts/es4-contact-browser/
           if-no-files-found: warn
