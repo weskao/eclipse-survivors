@@ -1,3 +1,4 @@
+import { BALANCE } from '../../config'
 import type { RunReceipt } from '../meta/progression'
 import type { MetaState } from '../meta/state'
 import type { MetaTransactionResult } from '../meta/store'
@@ -16,7 +17,9 @@ export function resolveChapterUnlock(
 ): readonly string[] {
   if (!unlocked.includes(predecessor) || unlocked.includes(target) || clear.chapterId !== predecessor ||
       clear.kind !== 'normal' || clear.isolated || !['d1','d2','d3','d4','d5'].includes(clear.difficulty) ||
-      receipt.stats.mode !== 'standard' || !receipt.stats.victory || !receipt.stats.bossDefeated ||
+      receipt.stats.mode !== 'standard' || (receipt.modeId ?? receipt.stats.mode) !== 'standard' ||
+      !Number.isFinite(receipt.stats.seconds) || receipt.stats.seconds < BALANCE.modes.classic.standard.duration ||
+      !receipt.stats.victory || !receipt.stats.bossDefeated ||
       !result.ok || !result.state || previous.runIds.includes(receipt.stats.id) ||
       !result.state.runIds.includes(receipt.stats.id) || result.state.runs !== previous.runs + 1 ||
       result.state.wins !== previous.wins + 1 || result.state.bossWins !== previous.bossWins + 1) return unlocked

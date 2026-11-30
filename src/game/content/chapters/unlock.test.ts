@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { BALANCE } from '../../config'
+import type { RunReceipt } from '../meta/progression'
 import type { RunStats } from '../../../meta/types'
 import { createMetaProgressionStore } from '../meta/store'
 import { resolveShatteredHeavenUnlock, resolveTotalEclipseUnlock, type ChapterClearContext } from './unlock'
@@ -8,14 +10,14 @@ const run = (id: string, override: Partial<RunStats> = {}): RunStats => ({
   level: 10, damageDealt: 1000, damageTaken: 20, remainingHp: 90,
   bossDefeated: true, enemies: { slime: 100 }, abilities: ['bolt'], ...override,
 })
-function fixture() {
+function fixture(override: Partial<RunStats> = {}, modeId?: string) {
   const data = new Map<string, string>()
   const store = createMetaProgressionStore({
     getItem: key => data.get(key) ?? null,
     setItem: (key, value) => { data.set(key, value) },
   })
-  const stats = run('chapter-clear')
-  const receipt = { stats }
+  const stats = run('chapter-clear', override)
+  const receipt: RunReceipt = { stats, ...(modeId === undefined ? {} : { modeId }) }
   const previous = store.get().state!
   const result = store.settle(receipt)
   const clear: ChapterClearContext = { chapterId: 'existing-chapter', difficulty: 'd1', kind: 'normal', isolated: false }
@@ -64,4 +66,39 @@ describe('Total Eclipse candidate unlock', () => {
     expect(next).toEqual([...unlocked, 'total-eclipse'])
     expect(resolveTotalEclipseUnlock(next, clear, f.receipt, f.previous, f.result)).toEqual(next)
   })
+})
+
+describe('authoritative chapter clear duration and settled mode', () => {
+  it('does not unlock for premature Standard victory receipts accepted by the store', () => {
+    for (const seconds of [0, BALANCE.modes.classic.standard.duration - 1]) {
+      const f = fixture({ seconds })
+      expect(f.result.ok).toBe(true)
+      expect(resolveShatteredHeavenUnlock(f.unlocked, 'existing-chapter', f.clear, f.receipt, f.previous, f.result)).toBe(f.unlocked)
+    }
+  })
+  it('rejects different settled mode IDs and non-finite times', () => {
+    const f = fixture({}, 'challenge')
+    expect(f.result.ok).toBe(true)
+    expect(resolveShatteredHeavenUnlock(f.unlocked, 'existing-chapter', f.clear, f.receipt, f.previous, f.result)).toBe(f.unlocked)
+    const valid = fixture()
+    const receipt = { ...valid.receipt, stats: { ...valid.receipt.stats, seconds: Infinity } }
+    expect(resolveShatteredHeavenUnlock(valid.unlocked, 'existing-chapter', valid.clear, receipt, valid.previous, valid.result)).toBe(valid.unlocked)
+  })
+  it('allows exact or later configured Standard completion and legacy mode fallback', () => {
+    for (const [seconds, modeId] of [[BALANCE.modes.classic.standard.duration, 'standard'], [BALANCE.modes.classic.standard.duration + 1, undefined]] as const) {
+      const f = fixture({ seconds }, modeId)
+      expect(f.result.ok).toBe(true)
+      expect(resolveShatteredHeavenUnlock(f.unlocked, 'existing-chapter', f.clear, f.receipt, f.previous, f.result)).toEqual([...f.unlocked, 'shattered-heaven'])
+    }
+  })
+})
+
+
+it('Chapter IV also rejects premature and differently settled Chapter III clears', () => {
+  for (const f of [fixture({ seconds: BALANCE.modes.classic.standard.duration - 1 }), fixture({}, 'challenge')]) {
+    expect(f.result.ok).toBe(true)
+    const unlocked = [...f.unlocked, 'shattered-heaven']
+    const clear = { ...f.clear, chapterId: 'shattered-heaven' }
+    expect(resolveTotalEclipseUnlock(unlocked, clear, f.receipt, f.previous, f.result)).toBe(unlocked)
+  }
 })
