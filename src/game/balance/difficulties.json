@@ -72,6 +72,10 @@
     "multiplier": 0.8,
     "points": 2
   },
+  "rerollOathCandidate": {
+    "reduction": 1,
+    "points": 2
+  },
   "oathRewardPerPoint": 0.03,
   "oathPointCap": 12,
   "masteryRewardCap": 0.76

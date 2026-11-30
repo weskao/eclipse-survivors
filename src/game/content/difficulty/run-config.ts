@@ -49,7 +49,13 @@ export function resolveMasteryRunConfig(mode: RunModeId, difficulty: MasteryDiff
   const modifiers={enemyHp:Math.min(caps.enemyHp,base.enemyHp+raw.enemyHp-1),enemyDamage:Math.min(caps.enemyDamage,base.enemyDamage+raw.enemyDamage-1),enemySpeed:Math.min(caps.enemySpeed,raw.enemySpeed),spawnFrequency:Math.min(caps.spawnFrequency,base.spawnFrequency+raw.spawnFrequency-1)}
   let points=0
   let healingMultiplier=1
+  let ordinaryRerollReduction=0
   for(const id of requested) {
+    if (id==='broken-pact') {
+      ordinaryRerollReduction=config.rerollOathCandidate.reduction
+      points+=config.rerollOathCandidate.points
+      continue
+    }
     if (id==='barren-land') {
       healingMultiplier=config.healingOathCandidate.multiplier
       points+=config.healingOathCandidate.points
@@ -65,5 +71,5 @@ export function resolveMasteryRunConfig(mode: RunModeId, difficulty: MasteryDiff
     points+=oath.points
   }
   if(points>config.oathPointCap)throw new RangeError('Oath budget exceeded')
-  return Object.freeze({mode,difficulty,modifiers:Object.freeze(modifiers),unscaledModifiers:Object.freeze(raw),healingMultiplier,oaths:Object.freeze([...requested]),eligibleRewardBonus:Math.min(config.masteryRewardCap,tier.eligibleRewardBonus+points*config.oathRewardPerPoint)})
+  return Object.freeze({mode,difficulty,modifiers:Object.freeze(modifiers),unscaledModifiers:Object.freeze(raw),healingMultiplier,ordinaryRerollReduction,oaths:Object.freeze([...requested]),eligibleRewardBonus:Math.min(config.masteryRewardCap,tier.eligibleRewardBonus+points*config.oathRewardPerPoint)})
 }

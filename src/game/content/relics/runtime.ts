@@ -34,11 +34,15 @@ function getRun(state: GameState): RunRelics {
   return run
 }
 export function resetRelics(state: GameState): void { runs.delete(state); if (state.hero) delete state.hero.relicHealingMultiplier }
+function availableRerolls(state: GameState, run: RunRelics, ordinary: boolean): number {
+  const reduction = ordinary && state.difficulty && 'ordinaryRerollReduction' in state.difficulty ? state.difficulty.ordinaryRerollReduction : 0
+  return Math.max(0, run.rerolls + hallChestRerolls(state, ordinary) - reduction)
+}
 export function inventorySnapshot(state: GameState): Readonly<{ items: readonly { id: RelicId; stacks: number }[];
   capacity: number; rerolls: number; banishes: number; banished: readonly RelicId[]; pending: TreasureOffer | null }> {
   const run = getRun(state)
   return { items: Array.from(run.inventory, ([id, stacks]) => ({ id, stacks })), capacity: RELIC_CAPACITY,
-    rerolls: run.rerolls + hallChestRerolls(state, !run.pending?.tier || run.pending.tier === 'common'), banishes: run.banishes, banished: [...run.banished],
+    rerolls: availableRerolls(state, run, !run.pending?.tier || run.pending.tier === 'common'), banishes: run.banishes, banished: [...run.banished],
     pending: run.pending ? { ...run.pending, options: [...run.pending.options] } : null }
 }
 function recompute(run: RunRelics): void {
@@ -136,7 +140,7 @@ export function rerollTreasure(state: GameState, chestId: number, rng: () => num
   const run = getRun(state)
   if (!run.pending || run.pending.chestId !== chestId) return null
   const ordinary = !run.pending.tier || run.pending.tier === 'common'
-  if (run.rerolls + hallChestRerolls(state, ordinary) <= 0) return null
+  if (availableRerolls(state, run, ordinary) <= 0) return null
   const old = new Set(run.pending.options)
   // Prefer new choices; if all remaining items are already shown, a reroll is not charged.
   const options = weightedOptions(run, rng, old, run.pending.tier)

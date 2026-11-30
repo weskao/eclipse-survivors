@@ -55,6 +55,11 @@ describe('single-source numerical game balance', () => {
     expect(Number.isInteger(config.healingOathCandidate.points)).toBe(true)
     expect(config.healingOathCandidate.points).toBeGreaterThan(0)
     expect(config.healingOathCandidate.points).toBeLessThanOrEqual(config.oathPointCap)
+    expect(Number.isSafeInteger(config.rerollOathCandidate.reduction)).toBe(true)
+    expect(config.rerollOathCandidate.reduction).toBeGreaterThan(0)
+    expect(Number.isSafeInteger(config.rerollOathCandidate.points)).toBe(true)
+    expect(config.rerollOathCandidate.points).toBeGreaterThan(0)
+    expect(config.rerollOathCandidate.points).toBeLessThanOrEqual(config.oathPointCap)
   })
 
   it('keeps all six hero starting stats in one typed configuration', () => {
