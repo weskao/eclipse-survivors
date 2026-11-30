@@ -90,6 +90,19 @@ describe('attack', () => {
 })
 
 describe('hit', () => {
+  it('retains Build Lab kill feedback and damage without spawning XP rewards', () => {
+    const { s } = setup()
+    s.buildLab = true
+    const e = mob(30, 40, { type: 'goblin', hp: 10 })
+    s.mobs.push(e)
+    const hooks = spyHooks()
+    hit(s, e, 20, hooks)
+    expect(e.hp).toBe(0)
+    expect(s.kill).toBe(1)
+    expect(s.damageDealt).toBe(10)
+    expect(s.stars).toHaveLength(0)
+    expect(hooks.sfx).toHaveBeenCalledWith('kill')
+  })
   it('kills a goblin into a 5-xp star with sfx kill', () => {
     const { s } = setup()
     const e = mob(30, 40, { type: 'goblin', hp: 10 })

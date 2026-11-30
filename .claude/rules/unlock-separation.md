@@ -25,3 +25,5 @@ After changing the unlock path, the Makefile targets or the cloud runtime: run `
 Security boundary: progress is client-side storage plus the cloud wallet; the DEV guard is a guardrail, not purchase enforcement.
 
 An isolated reward-free Build Lab must not install the interactive world-event director; disabling the legacy `tickWorld` alone does not disable independent encounters and rewards. Preserve normal-engine director initialization and verify both paths in `src/game/engine.test.ts`.
+
+Reward-free training deaths must also suppress XP gem creation at both legacy and faction kill owners, not just block XP grants at collection time; keep actual kill and damage telemetry and ordinary-run drop parity.

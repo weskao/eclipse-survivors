@@ -21,6 +21,16 @@ function frames(bridge: ReturnType<typeof createFactionBridge>, state: GameState
 }
 
 describe('faction runtime integration boundary', () => {
+  it('retains Build Lab faction kills and damage without spawning XP rewards', () => {
+    const s = game(), bridge = createFactionBridge({ random: () => 0 })
+    s.buildLab = true
+    const enemy = bridge.spawn(s, 'berserker', 150, 0)!
+    enemy.hp = 10
+    expect(bridge.hitFaction(s, enemy, 100, 0, 0, hooks)).toBe(10)
+    expect(s.kill).toBe(1)
+    expect(s.damageDealt).toBe(10)
+    expect(s.stars).toHaveLength(0)
+  })
   it('excludes frontal and armored mitigation from overkill and counts the lethal hit only once', () => {
     const s = game(), bridge = createFactionBridge({ random: () => 0 })
     const enemy = bridge.spawn(s, 'shield-guardian', 150, 0, { affix: 'armored' })!
