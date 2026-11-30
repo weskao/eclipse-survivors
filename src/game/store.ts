@@ -54,6 +54,16 @@ export function equippedSkillHud(hero: Hero, registry?: ContentRegistry, state?:
   return [...passive, ...evolved, ...custom]
 }
 
+/** Final equipment is captured once at settlement, never inferred from account unlocks. */
+export interface ResultSkill extends HudSkill { description?: string }
+
+export function snapshotResultSkills(hero: Hero, registry: ContentRegistry, state: GameState): ResultSkill[] {
+  return equippedSkillHud(hero, registry, state).map(skill => ({
+    ...skill,
+    description: registry.getAbility(skill.id)?.desc ?? UP.find(def => def.id === skill.id)?.desc ??
+      EVOLUTIONS.find(def => def.id === skill.id)?.desc,
+  }))
+}
 
 /** Pre-formatted HUD text/percentages, rebuilt by the engine at the original 8 Hz `hud()` cadence. */
 export interface HudView {
@@ -131,6 +141,7 @@ export interface UiState {
   metaState: MetaState | null
   metaStatus: 'ready' | 'blocked' | null
   runResult: RunStats | null
+  resultSkills?: readonly ResultSkill[]
   rewards: RunRewards | null
   /** `(pointer:coarse)` matched: show touch controls while playing. */
   coarsePointer: boolean

@@ -1,6 +1,7 @@
 // Static checks on the built site (run after `pnpm build`): local-only assets, relative URLs, bundled BGM.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 
 const dist = new URL('../dist/', import.meta.url)
 assert.ok(existsSync(new URL('index.html', dist)), 'dist/index.html missing: run `pnpm build` first')
@@ -16,11 +17,24 @@ assert.doesNotMatch(html, /<(?:script|img|audio|source|link)\b[^>]+(?:src|href)\
 const files = readdirSync(new URL('assets/', dist))
 // QA evidence stays in Git/DEV; neither root statics nor hashed imports may leak.
 const releaseFiles = readdirSync(dist, { recursive: true }).map(file => file.replaceAll('\\', '/'))
+// During the explicit hero migration only, allow the exact bytes of registered
+// four-frame sources. Never allow an arbitrary review image by filename alone.
+const heroRegistry = new URL('../src/game/render/es2/hero-candidate-atlas.ts', import.meta.url)
+const registeredHeroClips = [...readFileSync(heroRegistry, 'utf8').matchAll(/^import \w+ from '(\.\.\/\.\.\/\.\.\/assets\/es2\/production\/heroes\/(?:shadowblade|spirit-summoner|crimson-paladin)\/candidates\/[^'\n]+\/[^'\n]+-4frames@3x\.webp)'$/gm)]
+const digest = file => createHash('sha256').update(readFileSync(file)).digest('hex')
+const migrationHashes = new Set(registeredHeroClips.map(([, path]) => digest(new URL(path, heroRegistry))))
+// Batch 91 is an exact optional provisional asset, absent before manual import.
+const batch91 = new URL('../src/assets/es2/production/heroes/crimson-paladin/candidates/attack-sw-2026-11-30-batch-91/attack-sw-4frames@3x.webp', import.meta.url)
+if (existsSync(batch91)) migrationHashes.add(digest(batch91))
+const isHeroMigrationClip = file => /^assets\/(?:run|attack|special)-(?:east|south|se|sw|w|ne|nw|n)-4frames@3x(?:-[^/]+)?\.webp$/i.test(file)
+
 for (const file of releaseFiles) {
   assert.ok(!/(?:^|\/)imgs(?:[1-9]|10)(?:-[^/]+)?\.(?:png|webp)$/i.test(file)
     && !/(?:^|\/)candidates(?:\/|$)/i.test(file)
     && !/(?:^|\/)(?:result-preview|art-review)(?:\/|$)/i.test(file)
-    && !/(?:^|\/)(?:run|attack|special)-(?:east|south|se|sw|ne|nw|n)-4frames@3x(?:-[^/]+)?\.webp$/i.test(file),
+    && (!/(?:^|\/)(?:run|attack|special)-(?:east|south|se|sw|w|ne|nw|n)-4frames@3x(?:-[^/]+)?\.webp$/i.test(file)
+      || (isHeroMigrationClip(file) && migrationHashes.has(digest(new URL(file, dist)))))
+    && !/(?:^|\/)(?:shadowblade|spirit-summoner|crimson-paladin)-(?:run|attack|special)-[a-z]+-battle-a\d+[^/]*\.webp$/i.test(file),
     'QA-only asset must not ship: ' + file)
 }
 // Identity-mismatched ES3 dissolve sheets are gated on approval; native candidates replace them in play.
@@ -66,4 +80,19 @@ const manifestUrl = new URL(manifestHref, dist)
 for (const { src } of JSON.parse(readFileSync(manifestUrl, 'utf8')).icons) {
   assert.ok(existsSync(new URL(src, manifestUrl)), `manifest icon ${src} does not resolve next to ${manifestHref}`)
 }
+// Ensure the emitted cache allowlist really covers the production Hall art.
+const hallWorker = readFileSync(new URL('hall-image-cache.js', dist), 'utf8')
+const hallCacheFiles = JSON.parse(hallWorker.match(/^const assetFiles = (\[.*\]);$/m)?.[1] ?? '[]')
+const hallCatalog = JSON.parse(readFileSync(new URL('../src/game/balance/hall-talents.json', import.meta.url), 'utf8')).talents
+assert.equal(new Set(hallCacheFiles).size, hallCacheFiles.length, 'duplicate cache URL')
+assert.ok(hallCacheFiles.every(path => /^assets\/[^/]+\.webp$/.test(path) && existsSync(new URL(path, dist))), 'cache must contain only emitted local WebP')
+const expectedHall = hallCatalog.map(node => node.id)
+const expectedLegacy = ['damage', 'maxhp', 'orb', 'magnet', 'blaze', 'shield', 'multi', 'bolt']
+const isHashedIcon = (path, id) => path.startsWith('assets/' + id + '@3x-') && path.endsWith('.webp')
+for (const id of expectedLegacy) assert.ok(hallCacheFiles.some(path => isHashedIcon(path, id)), 'missing cached legacy skill: ' + id)
+const emittedHall = expectedHall.filter(id => files.some(file => isHashedIcon('assets/' + file, id)))
+// A deliberately disabled release may tree-shake the complete ES4 view.
+assert.ok(emittedHall.length === 0 || emittedHall.length === 72, 'partial ES4 art bundle')
+for (const id of emittedHall) assert.ok(hallCacheFiles.some(path => isHashedIcon(path, id)), 'missing cached Hall skill: ' + id)
+console.log('Hall image cache allowlist: ' + hallCacheFiles.length + ' emitted stills')
 console.log('Release checks passed: relative module entry, version label, local art + mp3, no remote URLs, manifest + icons.')

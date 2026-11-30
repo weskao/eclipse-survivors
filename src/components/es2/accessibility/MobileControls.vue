@@ -7,8 +7,10 @@ import { joystickVector } from '../../../game/content/accessibility/joystick'
 const props = withDefaults(defineProps<{
   active: boolean
   blocked?: boolean
+  /** Keep an existing movement contact during a frozen reward picker. */
+  retain?: boolean
   preferences: Readonly<AccessibilityPreferences>
-}>(), { blocked: false })
+}>(), { blocked: false, retain: false })
 const emit = defineEmits<{ stick: [value: { x: number; y: number } | null]; dash: [] }>()
 
 const pad = shallowRef<HTMLDivElement | null>(null)
@@ -18,22 +20,29 @@ const usable = computed(() => props.active && !props.blocked)
 const knobTransform = computed(() =>
   'translate(-50%, -50%) translate(' + knob.value.x + 'px,' + knob.value.y + 'px)')
 let activePointer: number | null = null
+let activePointerType = ''
+let captureTarget: Element | null = null
+const floating = shallowRef<{ x: number; y: number; size: number } | null>(null)
 
 function cancelStick(): void {
   if (activePointer === null) return
   const id = activePointer
   activePointer = null
+  activePointerType = ''
   pressed.value = false
   knob.value = { x: 0, y: 0 }
-  try { pad.value?.releasePointerCapture(id) } catch { /* Unsupported or already released */ }
+  try { captureTarget?.releasePointerCapture(id) } catch { /* Unsupported or already released */ }
+  captureTarget = null
+  floating.value = null
   emit('stick', null)
 }
 
 function moveStick(event: PointerEvent): void {
-  if (!usable.value || event.pointerId !== activePointer || !pad.value) return
+  if ((!usable.value && !props.retain) || event.pointerId !== activePointer || !pad.value) return
   event.preventDefault()
   const rect = pad.value.getBoundingClientRect()
-  const vector = joystickVector(event.clientX - rect.left - rect.width / 2, event.clientY - rect.top - rect.height / 2, rect.width)
+  const center = floating.value ?? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+  const vector = joystickVector(event.clientX - center.x, event.clientY - center.y, floating.value?.size ?? rect.width)
   knob.value = { x: vector.knobX, y: vector.knobY }
   emit('stick', { x: vector.x, y: vector.y })
 }
@@ -42,14 +51,43 @@ function downStick(event: PointerEvent): void {
   if (!usable.value || activePointer !== null || (event.pointerType === 'mouse' && event.button !== 0)) return
   event.preventDefault()
   event.stopPropagation()
+  startStick(event, pad.value)
+}
+
+function startStick(event: PointerEvent, target: Element | null): void {
   activePointer = event.pointerId
+  activePointerType = event.pointerType
+  captureTarget = target
   pressed.value = true
-  try { pad.value?.setPointerCapture(event.pointerId) } catch { /* Still release via global cancellation */ }
+  try { target?.setPointerCapture(event.pointerId) } catch { /* Still release via global cancellation */ }
   moveStick(event)
+}
+
+// Start anywhere on the unobstructed combat canvas. Offset the floating pad
+// toward the screen centre so a held tap immediately moves in that direction.
+function downCanvas(event: PointerEvent): void {
+  if (!usable.value || activePointer !== null || !pad.value ||
+    (event.pointerType !== 'touch' && event.pointerType !== 'pen') ||
+    !(event.target instanceof HTMLCanvasElement) || event.target.id !== 'game') return
+  const rect = event.target.getBoundingClientRect()
+  const size = pad.value.getBoundingClientRect().width
+  const vector = joystickVector(event.clientX - rect.left - rect.width / 2,
+    event.clientY - rect.top - rect.height * 0.53, size)
+  floating.value = { x: event.clientX - vector.knobX, y: event.clientY - vector.knobY, size }
+  startStick(event, event.target)
 }
 
 function endStick(event: PointerEvent): void {
   if (event.pointerId === activePointer) cancelStick()
+}
+// WebKit can cancel the legacy touch stream too. Never clear another finger
+// while contacts remain; pointercancel supplies the individual pointer identity.
+function onTouchCancel(event: TouchEvent): void {
+  if (activePointerType === 'touch' && !event.touches?.length) cancelStick()
+}
+
+function lostStick(event: PointerEvent): void {
+  if (!props.retain) endStick(event)
 }
 
 // Pointer capture can fail in embedded browsers; keep dragging and release outside the pad.
@@ -69,10 +107,11 @@ function triggerDash(): void {
 // A second thumb held on the joystick is not guaranteed a synthesized click on iOS.
 let skipTouchClick = false
 function pressDash(event: PointerEvent): void {
-  if (event.pointerType !== 'touch') {
+  if (event.pointerType !== 'touch' && event.pointerType !== 'pen') {
     skipTouchClick = false
     return
   }
+  event.preventDefault()
   skipTouchClick = true
   triggerDash()
 }
@@ -86,31 +125,37 @@ function clickDash(event: MouseEvent): void {
   triggerDash() // Native mouse, keyboard (detail=0), and assistive technology.
 }
 
-/** Resizing and navigating away always neutralize the previous input. */
-watch(() => [
-  props.active, props.blocked, props.preferences.touchScale,
-  props.preferences.joystickSide, props.preferences.joystickBottom,
-], cancelStick, { flush: 'sync' })
+// Browser toolbar resize is not a finger release. Real orientation changes,
+// geometry preferences and navigation still reset ownership.
+watch(() => [props.active, props.blocked, props.retain], () => {
+  if (!props.active || (props.blocked && !props.retain)) cancelStick()
+}, { flush: 'post' })
+watch(() => [props.preferences.touchScale, props.preferences.joystickSide,
+  props.preferences.joystickBottom], cancelStick, { flush: 'sync' })
 
 onMounted(() => {
   window.addEventListener('blur', cancelStick)
-  window.addEventListener('resize', cancelStick)
   window.addEventListener('orientationchange', cancelStick)
   window.addEventListener('pagehide', cancelStick)
-  window.addEventListener('pointermove', moveOutside)
-  window.addEventListener('pointerup', endStick)
-  window.addEventListener('pointercancel', endStick)
+  window.addEventListener('pointerdown', downCanvas, true)
+  window.addEventListener('pointermove', moveOutside, true)
+  window.addEventListener('pointerup', endStick, true)
+  window.addEventListener('pointercancel', endStick, true)
+  window.addEventListener('lostpointercapture', lostStick, true)
+  window.addEventListener('touchcancel', onTouchCancel, true)
   document.addEventListener('visibilitychange', onVisibilityChange)
 })
 onBeforeUnmount(() => {
   cancelStick()
   window.removeEventListener('blur', cancelStick)
-  window.removeEventListener('resize', cancelStick)
   window.removeEventListener('orientationchange', cancelStick)
   window.removeEventListener('pagehide', cancelStick)
-  window.removeEventListener('pointermove', moveOutside)
-  window.removeEventListener('pointerup', endStick)
-  window.removeEventListener('pointercancel', endStick)
+  window.removeEventListener('pointerdown', downCanvas, true)
+  window.removeEventListener('pointermove', moveOutside, true)
+  window.removeEventListener('pointerup', endStick, true)
+  window.removeEventListener('pointercancel', endStick, true)
+  window.removeEventListener('lostpointercapture', lostStick, true)
+  window.removeEventListener('touchcancel', onTouchCancel, true)
   document.removeEventListener('visibilitychange', onVisibilityChange)
 })
 </script>
@@ -119,6 +164,7 @@ onBeforeUnmount(() => {
   <div
     class="es2-mobile-controls"
     :data-active="usable"
+    :data-retain="active && retain"
     :data-side="preferences.joystickSide"
     :style="{ '--es2-touch-scale': preferences.touchScale, '--es2-stick-offset': preferences.joystickBottom + 'px' }"
     :aria-hidden="!usable"
@@ -128,15 +174,16 @@ onBeforeUnmount(() => {
       ref="pad"
       data-testid="es2-stick"
       class="es2-stick"
-      :class="{ pressed }"
+      :class="{ pressed, floating: !!floating }"
+      :style="floating ? { left: floating.x + 'px', top: floating.y + 'px', width: floating.size + 'px' } : undefined"
       role="group"
       :aria-label="t('虛擬方向搖桿，鍵盤仍可使用方向鍵或 WASD')"
       @pointerdown="downStick"
       @pointermove="moveStick"
       @pointerup="endStick"
       @pointercancel="endStick"
-      @touchcancel="cancelStick"
-      @lostpointercapture="endStick"
+      @touchcancel="onTouchCancel"
+      @lostpointercapture="lostStick"
     >
       <div class="es2-stick-ring" aria-hidden="true"></div>
       <div class="es2-stick-knob" aria-hidden="true" :style="{ transform: knobTransform }"></div>
@@ -174,6 +221,8 @@ onBeforeUnmount(() => {
   -webkit-touch-callout: none;
 }
 .es2-mobile-controls[data-active="false"] { display: none; }
+.es2-mobile-controls[data-active="false"][data-retain="true"] { display: grid; opacity: 0; }
+.es2-mobile-controls[data-active="false"][data-retain="true"] > * { pointer-events: none; }
 .es2-stick, .es2-dash {
   box-sizing: border-box;
   touch-action: none;
@@ -194,6 +243,7 @@ onBeforeUnmount(() => {
   cursor: grab;
   transform: translateY(calc(24px - var(--es2-stick-offset)));
 }
+.es2-stick.floating { position: fixed; transform: translate(-50%, -50%); }
 .es2-stick.pressed {
   border-color: #fff2cb;
   background: radial-gradient(circle, #4b6480e8, #152139eb 76%);
