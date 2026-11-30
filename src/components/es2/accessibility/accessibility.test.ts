@@ -141,3 +141,41 @@ describe('accessibility settings', () => {
     w.unmount()
   })
 })
+
+
+describe('battlefield multitouch ownership', () => {
+  it('retains the movement finger through a reward and ignores another finger cancellation', async () => {
+    const w = mount(MobileControls, { attachTo: document.body, props: { active: true, preferences: DEFAULT_ACCESSIBILITY_PREFERENCES } })
+    const pad = w.get('[data-testid="es2-stick"]')
+    Object.defineProperty(pad.element, 'getBoundingClientRect', { value: () => ({ left: 0, top: 0, width: 122, height: 122 }), configurable: true })
+    try {
+      await pad.trigger('pointerdown', { pointerId: 11, pointerType: 'touch', clientX: 110, clientY: 61 })
+      const count = w.emitted('stick')!.length
+      await w.setProps({ blocked: true, retain: true })
+      window.dispatchEvent(new PointerEvent('pointercancel', { pointerId: 12, pointerType: 'touch' }))
+      expect(w.emitted('stick')).toHaveLength(count)
+      await w.setProps({ blocked: false, retain: false })
+      expect(w.emitted('stick')!.at(-1)![0]).toMatchObject({ x: 1 })
+      await w.setProps({ blocked: true, retain: true })
+      window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 11, pointerType: 'touch' }))
+      expect(w.emitted('stick')!.at(-1)).toEqual([null])
+    } finally { w.unmount() }
+  })
+  it('starts movement on the battle canvas, not on unrelated interface buttons', async () => {
+    const w = mount(MobileControls, { attachTo: document.body, props: { active: true, preferences: DEFAULT_ACCESSIBILITY_PREFERENCES } })
+    const canvas = document.createElement('canvas')
+    canvas.id = 'game'
+    const button = document.createElement('button')
+    document.body.append(canvas, button)
+    Object.defineProperty(canvas, 'getBoundingClientRect', { value: () => ({ left: 0, top: 0, width: 400, height: 800 }) })
+    Object.defineProperty(w.get('[data-testid="es2-stick"]').element, 'getBoundingClientRect', { value: () => ({ left: 0, top: 0, width: 122, height: 122 }) })
+    try {
+      button.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 5, pointerType: 'touch', clientX: 300, clientY: 400 }))
+      expect(w.emitted('stick')).toBeUndefined()
+      canvas.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 6, pointerType: 'touch', clientX: 350, clientY: 424 }))
+      expect(w.emitted('stick')?.at(-1)?.[0]).toMatchObject({ x: 1, y: 0 })
+      window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 6, pointerType: 'touch' }))
+      expect(w.emitted('stick')?.at(-1)).toEqual([null])
+    } finally { w.unmount(); canvas.remove(); button.remove() }
+  })
+})

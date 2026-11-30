@@ -943,3 +943,66 @@ it('keeps the dedicated Shadowblade Q cue while damaging an explicit nearby targ
   expect(engine.state.mobs[0]!.hp).toBeLessThan(10000)
   expect(audio.cues).toEqual(['shadowblade-special'])
 })
+
+
+describe('held movement across combat rewards', () => {
+  it.each(['level', 'chest', 'legendary'] as const)('resumes held keyboard direction after %s without another keydown', kind => {
+    const stop = engine.listen(window)
+    try {
+      engine.start()
+      const s = engine.state, hero = s.hero!
+      s.mobs = []; s.spawnT = 100; s.nextEventAt = Infinity
+      key('KeyD')
+      if (kind === 'level') engine.testApi.level()
+      else {
+        s.events = [{ id: 1, kind: 'chest', tier: kind === 'legendary' ? 'legendary' : 'common', x: hero.x, y: hero.y, expiresAt: s.time + 30 }]
+        engine.advance(.016)
+      }
+      expect(engine.ui.mode).toBe('level')
+      const x = hero.x
+      engine.advance(.05)
+      expect(hero.x).toBe(x)
+      if (kind === 'level') engine.chooseUpgrade(engine.ui.upgrades[0]!.id)
+      else engine.chooseTreasure(engine.ui.specialChoice!.items[0]!.id)
+      engine.advance(.05)
+      expect(hero.x).toBeGreaterThan(x)
+    } finally { stop() }
+  })
+  it('does not resume a direction released during a reward, but tracks a new direction pressed inside it', () => {
+    const stop = engine.listen(window)
+    const block = (event: KeyboardEvent) => event.stopImmediatePropagation()
+    document.addEventListener('keydown', block)
+    try {
+      engine.start()
+      const s = engine.state, hero = s.hero!
+      s.mobs = []; s.spawnT = 100
+      key('KeyD')
+      engine.testApi.level()
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyD' }))
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyA', bubbles: true }))
+      engine.chooseUpgrade(engine.ui.upgrades[0]!.id)
+      const x = hero.x
+      engine.advance(.05)
+      expect(hero.x).toBeLessThan(x)
+    } finally { document.removeEventListener('keydown', block); stop() }
+  })
+  it('retains a held stick through queued level choices and respects release during the picker', () => {
+    engine.start()
+    const s = engine.state, hero = s.hero!
+    s.mobs = []; s.spawnT = 100
+    engine.setStick({ x: 1, y: 0 })
+    engine.testApi.level()
+    engine.testApi.level()
+    engine.chooseUpgrade(engine.ui.upgrades[0]!.id)
+    expect(engine.ui.mode).toBe('level')
+    engine.chooseUpgrade(engine.ui.upgrades[0]!.id)
+    const x = hero.x
+    engine.advance(.05)
+    expect(hero.x).toBeGreaterThan(x)
+    engine.testApi.level()
+    engine.setStick(null)
+    engine.chooseUpgrade(engine.ui.upgrades[0]!.id)
+    engine.advance(.05)
+    expect(hero.vx).toBeLessThan(hero.speed)
+  })
+})
