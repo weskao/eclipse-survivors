@@ -1,0 +1,154 @@
+{
+  "status": "QA_PENDING",
+  "hero": "crimson-paladin",
+  "heroId": "crimson-paladin",
+  "pose": "run",
+  "direction": "N",
+  "sourceDirection": "N",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "completeEightDirections": false,
+  "mirrorAllowed": false,
+  "frameCount": 2,
+  "sourceProvenance": {
+    "referenceCommit": "e0c27ee92b79170518b3dc0301a3096031b2c82f",
+    "referenceBranch": "feature/es4-adventurer-hall-skill-ecosystem",
+    "portraitPath": "src/assets/es2/production/heroes/crimson-paladin-portrait@3x.webp",
+    "portraitBlob": "40c57775d2e3e61e524d6f86ac2bbf479728e167",
+    "battleCandidatePath": "src/assets/es2/production/heroes/crimson-paladin/candidates/n-2026-11-24-batch-4/manifest.json",
+    "referenceConditioningVerified": false
+  },
+  "frames": [
+    {
+      "id": "crimson-paladin-run-n-battle-a01",
+      "file": "crimson-paladin-run-n-battle-a01@3x.webp",
+      "sourceFile": "crimson-paladin-run-n-battle-a01-source.webp",
+      "sourcePixels": [
+        1091,
+        1441
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          13,
+          6,
+          1066,
+          1428
+        ],
+        "coreExtent": [
+          1053,
+          1422
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          128,
+          42,
+          634,
+          724
+        ],
+        "coreExtent": [
+          506,
+          682
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "4cac3493e0932a34e134c4cca706ac15e9320f5035e3176e9e6e0ca93d9c8154",
+      "outputPngSHA256": "4b870e4c3d4c53c40958a52143c079803a2e31f3acb902a7730164fa4f916fd9",
+      "resampled": true,
+      "scale": 0.48,
+      "paddingOffset": [
+        122,
+        38
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "49433a1a-4d14-46d4-b051-619b9714d0c5",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "Halo and sword glow close to original edges; inspect clipping.",
+      "bytes": 158004,
+      "webpSHA256": "1156e2880ca1115440480cdae4481a9b93b6dc4d93fbac22748232df6680b44b",
+      "sourceBytes": 548884,
+      "sourceSHA256": "422e9ac6c8543d5efd7aad1e05f51c338ace32d536497befb13696430756cba5"
+    },
+    {
+      "id": "crimson-paladin-run-n-battle-a02",
+      "file": "crimson-paladin-run-n-battle-a02@3x.webp",
+      "sourceFile": "crimson-paladin-run-n-battle-a02-source.webp",
+      "sourcePixels": [
+        1086,
+        1448
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          17,
+          13,
+          1055,
+          1422
+        ],
+        "coreExtent": [
+          1038,
+          1409
+        ],
+        "boundaryMaxAlpha": 16
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          131,
+          43,
+          629,
+          719
+        ],
+        "coreExtent": [
+          498,
+          676
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "9ec6f89b6708ecb4ea3214ad380bf0b8f34106a9dd237f65f08cdbac348b6aad",
+      "outputPngSHA256": "340ca5887ae28f16862efc8c3f8cee58e126cccbe47c8bb98f95fadc76c477c2",
+      "resampled": true,
+      "scale": 0.48,
+      "paddingOffset": [
+        123,
+        36
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "2ac2ae0f-a420-45de-8bbf-6dc33f23c796",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "Red hair ribbon absent; shield face differs; halo and sword glow near edges.",
+      "bytes": 177172,
+      "webpSHA256": "62e8abad7191b5578199e6515889fe42bd5ed00a4f28ebfe986d1220368d48c6",
+      "sourceBytes": 603526,
+      "sourceSHA256": "cbf1d10dcaa2bb7c328ad48377aea50aa9531375796b64c98acd225fab38154e"
+    }
+  ],
+  "reviewNotes": [
+    "Independent candidate poses, not a continuous animation.",
+    "Human identity, equipment, direction and anatomical anchors remain unverified.",
+    "Original PNGs are preserved in delivery; repository contains WebP conversions only."
+  ]
+}

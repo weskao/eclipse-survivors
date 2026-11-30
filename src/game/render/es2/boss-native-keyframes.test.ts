@@ -25,6 +25,34 @@ describe('DEV Infernal Titan isolated native keyframe review', () => {
     expect(selectBossNativeKeyframe(snapshot('death', 'titan-slam', 'abyss-monarch'))).toBe('abyssDeath')
     expect(selectBossNativeKeyframe({ ...snapshot('death'), bodyMotion: undefined })).toBeNull()
   })
+  it('selects phase two Titan eruption and flame-wave poses without changing other phases', () => {
+    const at = (pose: BossBodyPose, attackId: string, phase: 1 | 2 | 3 = 2): BossSnapshot => {
+      const base = snapshot(pose, attackId)
+      return { ...base, phase, bodyMotion: { ...base.bodyMotion!, phase } }
+    }
+    expect(selectBossNativeKeyframe(at('idle', 'eruption'))).toBe('titanP2Idle')
+    expect(selectBossNativeKeyframe(at('hurt', 'eruption'))).toBe('titanP2Hurt')
+    expect(selectBossNativeKeyframe(at('windup', 'eruption'))).toBe('titanP2EruptionWindup')
+    expect(selectBossNativeKeyframe(at('attack', 'eruption'))).toBe('titanP2EruptionRelease')
+    expect(selectBossNativeKeyframe(at('recover', 'eruption'))).toBe('titanP2EruptionRecover')
+    expect(selectBossNativeKeyframe(at('windup', 'flame-wave'))).toBe('titanP2FlameWindup')
+    expect(selectBossNativeKeyframe(at('attack', 'flame-wave'))).toBe('titanP2FlameRelease')
+    expect(selectBossNativeKeyframe(at('recover', 'flame-wave'))).toBe('titanP2FlameRecover')
+    expect(selectBossNativeKeyframe(at('attack', 'ember-line'))).toBe(null)
+    expect(selectBossNativeKeyframe(at('windup', 'titan-slam'))).toBe('windup')
+    expect(selectBossNativeKeyframe(at('attack', 'eruption', 3))).toBeNull()
+    expect(selectBossNativeKeyframe(at('attack', 'flame-wave', 1))).toBeNull()
+    expect(selectBossNativeKeyframe({ ...at('windup', 'eruption'), telegraphs: [] })).toBeNull()
+    expect(selectBossNativeKeyframe({ ...at('recover', 'flame-wave'), impacts: [] })).toBeNull()
+    const image = { complete: true, naturalWidth: 1122, naturalHeight: 1402 } as HTMLImageElement
+    registerBossNativeKeyframe(image, 'titanP2Idle')
+    const calls: unknown[][] = []
+    const ctx = { drawImage: (...args: unknown[]) => calls.push(args) } as unknown as Ctx2D
+    expect(drawBossNativeKeyframe(ctx, image, at('idle', 'eruption'), 300)).toBe(true)
+    expect(drawBossNativeKeyframe(ctx, image, at('idle', 'eruption'), 300, true)).toBe(false)
+    expect(drawBossNativeKeyframe(ctx, image, at('idle', 'eruption', 3), 300)).toBe(false)
+    expect(calls).toHaveLength(1)
+  })
   it('samples staged death and actual slam candidates at the real encounter progress boundaries', () => {
     const at = (pose: BossBodyPose, progress: number, attackId = 'titan-slam'): BossSnapshot => {
       const state = snapshot(pose, attackId)
@@ -356,7 +384,7 @@ describe('DEV Infernal Titan isolated native keyframe review', () => {
     })
     const state = at(1)
     expect(selectBossNativeKeyframe(state)).toBe('seraphHurt')
-    expect(selectBossNativeKeyframe(at(2))).toBeNull()
+    expect(selectBossNativeKeyframe(at(2))).toBe('seraphP2Hurt')
     expect(selectBossNativeKeyframe(at(3))).toBeNull()
     expect(selectBossNativeKeyframe({ ...state, bodyMotion: { ...state.bodyMotion!, progress: NaN } })).toBeNull()
     expect(selectBossNativeKeyframe({ ...state, bodyMotion: { ...state.bodyMotion!, pose: 'idle' } })).toBeNull()
@@ -407,6 +435,61 @@ describe('DEV Infernal Titan isolated native keyframe review', () => {
       expect(calls).toHaveLength(1)
     }
   })
+  it('selects Batch 35 Seraph phase two poses only for matching warnings and impacts', () => {
+    const at = (pose: BossBodyPose, attackId: string, phase: 1 | 2 | 3): BossSnapshot => {
+      const base = snapshot(pose, attackId, 'eclipse-seraph')
+      return { ...base, phase, bodyMotion: { ...base.bodyMotion!, phase } }
+    }
+    expect(selectBossNativeKeyframe(at('windup', 'void-fan', 2))).toBe('seraphP2VoidWindup')
+    expect(selectBossNativeKeyframe(at('windup', 'shadow-sweep', 2))).toBe('seraphP2SweepWindup')
+    expect(selectBossNativeKeyframe(at('attack', 'shadow-sweep', 2))).toBe('seraphP2SweepRelease')
+    expect(selectBossNativeKeyframe(at('recover', 'shadow-sweep', 2))).toBe('seraphP2SweepRecover')
+    expect(selectBossNativeKeyframe(at('attack', 'void-fan', 2))).toBe('seraphP2VoidRelease')
+    expect(selectBossNativeKeyframe(at('recover', 'void-fan', 2))).toBe('seraphP2VoidRecover')
+    expect(selectBossNativeKeyframe(at('windup', 'twilight-ground', 2))).toBe('seraphP2TwilightWindup')
+    expect(selectBossNativeKeyframe(at('attack', 'light-ring', 2))).toBe(null)
+    expect(selectBossNativeKeyframe(at('windup', 'shadow-sweep', 1))).toBe(null)
+    expect(selectBossNativeKeyframe(at('attack', 'shadow-sweep', 3))).toBe(null)
+    expect(selectBossNativeKeyframe(at('windup', 'light-ring', 1))).toBe('seraphWindup')
+    expect(selectBossNativeKeyframe({ ...at('windup', 'shadow-sweep', 2), telegraphs: [] })).toBeNull()
+    expect(selectBossNativeKeyframe({ ...at('recover', 'shadow-sweep', 2), impacts: [] })).toBeNull()
+    const image = { complete: true, naturalWidth: 1312, naturalHeight: 1199 } as HTMLImageElement
+    registerBossNativeKeyframe(image, 'seraphP2SweepRecover')
+    const calls: unknown[][] = []
+    const ctx = { drawImage: (...args: unknown[]) => calls.push(args) } as unknown as Ctx2D
+    expect(drawBossNativeKeyframe(ctx, image, at('recover', 'shadow-sweep', 2), 300)).toBe(true)
+    expect(drawBossNativeKeyframe(ctx, image, at('recover', 'shadow-sweep', 2), 300, true)).toBe(false)
+    expect(drawBossNativeKeyframe(ctx, image, at('recover', 'void-fan', 2), 300)).toBe(false)
+    expect(calls).toHaveLength(1)
+  })
+  it('selects Batch 36 phase two Seraph review poses and preserves unrelated fallbacks', () => {
+    const at = (pose: BossBodyPose, attackId: string, phase: 1 | 2 | 3): BossSnapshot => {
+      const base = snapshot(pose, attackId, 'eclipse-seraph')
+      return { ...base, phase, bodyMotion: { ...base.bodyMotion!, phase } }
+    }
+    expect(selectBossNativeKeyframe(at('attack', 'void-fan', 2))).toBe('seraphP2VoidRelease')
+    expect(selectBossNativeKeyframe(at('recover', 'void-fan', 2))).toBe('seraphP2VoidRecover')
+    expect(selectBossNativeKeyframe(at('windup', 'twilight-ground', 2))).toBe('seraphP2TwilightWindup')
+    expect(selectBossNativeKeyframe(at('attack', 'twilight-ground', 2))).toBe('seraphP2TwilightRelease')
+    expect(selectBossNativeKeyframe(at('recover', 'twilight-ground', 2))).toBe('seraphP2TwilightRecover')
+    expect(selectBossNativeKeyframe(at('idle', 'light-ring', 2))).toBe('seraphP2Idle')
+    expect(selectBossNativeKeyframe(at('hurt', 'light-ring', 2))).toBe('seraphP2Hurt')
+    expect(selectBossNativeKeyframe(at('attack', 'light-ring', 2))).toBe(null)
+    expect(selectBossNativeKeyframe(at('attack', 'void-fan', 1))).toBe(null)
+    expect(selectBossNativeKeyframe(at('attack', 'twilight-ground', 3))).toBe(null)
+    expect(selectBossNativeKeyframe(at('recover', 'shadow-sweep', 2))).toBe('seraphP2SweepRecover')
+    expect(selectBossNativeKeyframe(at('windup', 'void-fan', 2))).toBe('seraphP2VoidWindup')
+    expect(selectBossNativeKeyframe({ ...at('windup', 'twilight-ground', 2), telegraphs: [] })).toBeNull()
+    expect(selectBossNativeKeyframe({ ...at('recover', 'void-fan', 2), impacts: [] })).toBeNull()
+    const image = { complete: true, naturalWidth: 1313, naturalHeight: 1198 } as HTMLImageElement
+    registerBossNativeKeyframe(image, 'seraphP2Hurt')
+    const calls: unknown[][] = []
+    const ctx = { drawImage: (...args: unknown[]) => calls.push(args) } as unknown as Ctx2D
+    expect(drawBossNativeKeyframe(ctx, image, at('hurt', 'light-ring', 2), 300)).toBe(true)
+    expect(drawBossNativeKeyframe(ctx, image, at('hurt', 'light-ring', 2), 300, true)).toBe(false)
+    expect(drawBossNativeKeyframe(ctx, image, at('hurt', 'light-ring', 3), 300)).toBe(false)
+    expect(calls).toHaveLength(1)
+  })
   it('reviews Batch 23 Seraph recovery, eclipse idle and ascension only in their intended states', () => {
     const at = (pose: BossBodyPose, phase: 1 | 2 | 3, attackId = 'light-ring'): BossSnapshot => {
       const base = snapshot(pose, attackId, 'eclipse-seraph')
@@ -422,7 +505,7 @@ describe('DEV Infernal Titan isolated native keyframe review', () => {
     expect(selectBossNativeKeyframe({ ...recover, impacts: [] })).toBeNull()
     expect(selectBossNativeKeyframe(at('recover', 2))).toBeNull()
     expect(selectBossNativeKeyframe(at('idle', 1))).toBeNull()
-    expect(selectBossNativeKeyframe(at('idle', 2))).toBeNull()
+    expect(selectBossNativeKeyframe(at('idle', 2))).toBe('seraphP2Idle')
     expect(selectBossNativeKeyframe(at('transform', 2))).toBe('seraphAwakeningPhase2')
     for (const [key, state, w, h, dx, dy] of [
       ['seraphRecover', recover, 1197, 1452, -147.25, -344.5],
@@ -564,7 +647,7 @@ describe('DEV Infernal Titan isolated native keyframe review', () => {
     const optional = import.meta.glob('../../../assets/es2/production/bosses/candidates/motion/native-keyframes/{batch-12,batch-32}/*/**/*.webp')
     const present = (path: string) => !/^batch-(12|32)\//.test(path) || Object.hasOwn(optional, '../../../assets/es2/production/bosses/candidates/motion/native-keyframes/' + path)
     const seraph = loadWorldRuntimeImages(makeImage, 'eclipse-seraph', 'native')
-    const seraphKeys = (['seraphWindup', 'seraphRelease', 'seraphHurt', 'seraphDeath', 'seraphMove', 'seraphMoveB', 'seraphRecover', 'seraphIdle', 'seraphAscension', 'seraphAwakeningPhase2'] as const).filter(key => present(BOSS_NATIVE_KEYFRAMES[key][0]))
+    const seraphKeys = (['seraphWindup', 'seraphRelease', 'seraphHurt', 'seraphDeath', 'seraphMove', 'seraphMoveB', 'seraphRecover', 'seraphIdle', 'seraphAscension', 'seraphAwakeningPhase2', 'seraphP2VoidWindup', 'seraphP2SweepWindup', 'seraphP2SweepRelease', 'seraphP2SweepRecover', 'seraphP2VoidRelease', 'seraphP2VoidRecover', 'seraphP2TwilightWindup', 'seraphP2TwilightRelease', 'seraphP2TwilightRecover', 'seraphP2Idle', 'seraphP2Hurt'] as const).filter(key => present(BOSS_NATIVE_KEYFRAMES[key][0]))
     expect(Object.keys(seraph.bossNativeKeyframes ?? {})).toEqual(seraphKeys)
     await vi.waitFor(() => {
       for (const key of seraphKeys)

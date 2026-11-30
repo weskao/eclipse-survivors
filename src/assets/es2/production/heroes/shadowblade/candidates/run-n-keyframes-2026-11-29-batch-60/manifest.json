@@ -1,0 +1,335 @@
+{
+  "status": "QA_PENDING",
+  "hero": "shadowblade",
+  "heroId": "shadowblade",
+  "pose": "run",
+  "direction": "N",
+  "sourceDirection": "N",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "completeEightDirections": false,
+  "mirrorAllowed": false,
+  "frameCount": 5,
+  "sourceProvenance": {
+    "referenceCommit": "ecd9e9bfd31cd30e75d73ce97b424631fdc9d7b3",
+    "referenceBranch": "feature/es4-adventurer-hall-skill-ecosystem",
+    "portraitPath": "src/assets/es2/production/heroes/shadowblade-portrait@3x.webp",
+    "portraitBlob": "db35701203ff32e2c072b2c8099817ccd3196890",
+    "battleCandidatePath": "src/assets/es2/production/heroes/shadowblade/run-attack@3x.webp",
+    "battleCandidateBlob": "9d9092c76653b221151f79308255d04c1fce6b5e",
+    "referenceConditioningVerified": false
+  },
+  "frames": [
+    {
+      "id": "run-north-battle-a01",
+      "file": "run-north-battle-a01@3x.webp",
+      "sourceFile": "run-north-battle-a01-source.webp",
+      "sourcePixels": [
+        1130,
+        1392
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          39,
+          15,
+          1066,
+          1364
+        ],
+        "coreExtent": [
+          1027,
+          1349
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          121,
+          44,
+          632,
+          718
+        ],
+        "coreExtent": [
+          511,
+          674
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "ecf5c8a8a26bb0ac7213348ec6264008f18bb0433495e5bbd7c6d878694eff2f",
+      "outputPngSHA256": "d5335cbaf81990a1d85c18e70b693c9fba5358b8b0be88af2e619dc1fb3996a8",
+      "resampled": true,
+      "scale": 0.5,
+      "paddingOffset": [
+        101,
+        36
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "867bb11f-4ad3-4af2-9a44-bda1dfdcd82b",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "bytes": 142514,
+      "webpSHA256": "579e5d090cb77fb93edd7bcf090d2b7bba9fcf3163b4b6b07fb8c33192a12023",
+      "sourceBytes": 437030,
+      "sourceSHA256": "2658620f716a9b0b7061f9a93a1e06aec37bd0b7422ea4b0e34ac7293888f3a7"
+    },
+    {
+      "id": "run-north-battle-a02",
+      "file": "run-north-battle-a02@3x.webp",
+      "sourceFile": "run-north-battle-a02-source.webp",
+      "sourcePixels": [
+        1187,
+        1326
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          148,
+          20,
+          1080,
+          1300
+        ],
+        "coreExtent": [
+          932,
+          1280
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          161,
+          62,
+          628,
+          702
+        ],
+        "coreExtent": [
+          467,
+          640
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "e5340b84eab3e0af5f7337110cbbc76d4caae615f4b5555eac79a22436ca3f64",
+      "outputPngSHA256": "51243d8deef70fdc984d0978131fb0a1c37628b726432a8e4064cdbaf2059cca",
+      "resampled": true,
+      "scale": 0.5,
+      "paddingOffset": [
+        87,
+        52
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "73605d95-5abf-4de6-88a2-4d437c215b7a",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "bytes": 137960,
+      "webpSHA256": "eee989edd01031d8cd223621e7c9e32512f778a75366ea346036a77feb1cc8fe",
+      "sourceBytes": 439640,
+      "sourceSHA256": "10f44f57bd0fc136328b5491e113e627d84be5361ebebed0999a65b9d5619a2b"
+    },
+    {
+      "id": "run-north-battle-a03",
+      "file": "run-north-battle-a03@3x.webp",
+      "sourceFile": "run-north-battle-a03-source.webp",
+      "sourcePixels": [
+        1199,
+        1312
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          107,
+          10,
+          1107,
+          1295
+        ],
+        "coreExtent": [
+          1000,
+          1285
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          137,
+          61,
+          637,
+          703
+        ],
+        "coreExtent": [
+          500,
+          642
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "9448343980e16eb621c8d83ed0fd74d9de2bd7cd685f48d757c43a09e048af2c",
+      "outputPngSHA256": "566b635be2862492bca27c52acf255e8b32d7f433468776f47024efd33fc10ce",
+      "resampled": true,
+      "scale": 0.5,
+      "paddingOffset": [
+        84,
+        56
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "b937c126-79a7-46c6-af94-4c97914b5d4b",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "bytes": 134056,
+      "webpSHA256": "dba267c1ecf96efa76e14c4ab8ca6a93f1f33612f34b693bf2fd79ae89f9b376",
+      "sourceBytes": 412844,
+      "sourceSHA256": "dbe12185787d04567fe17f62c14947d1b53555a3dda98b52069fcc887eba2a82"
+    },
+    {
+      "id": "run-north-battle-a04",
+      "file": "run-north-battle-a04@3x.webp",
+      "sourceFile": "run-north-battle-a04-source.webp",
+      "sourcePixels": [
+        1133,
+        1388
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          22,
+          21,
+          1112,
+          1309
+        ],
+        "coreExtent": [
+          1090,
+          1288
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          113,
+          48,
+          656,
+          692
+        ],
+        "coreExtent": [
+          543,
+          644
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "edb4b532757cff210aaae865f97996ab55496d75a8dccd504739a8fd02fdb144",
+      "outputPngSHA256": "7b07d28814278047284a607e3ee66500372735d02a969dd1fd9c7036802660fa",
+      "resampled": true,
+      "scale": 0.5,
+      "paddingOffset": [
+        101,
+        37
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "4af97d9f-67fc-4309-b66f-a3edfcf2913d",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "bytes": 144264,
+      "webpSHA256": "17277c2edf6ac1be93208294cc2353841619f665c25c60e8d0d65ce924b5cec8",
+      "sourceBytes": 447000,
+      "sourceSHA256": "61df2a9bad4c17e4bd7fa8e11893f6c392bdbc928fb92c2571d9224e7affad8c"
+    },
+    {
+      "id": "run-north-battle-a05",
+      "file": "run-north-battle-a05@3x.webp",
+      "sourceFile": "run-north-battle-a05-source.webp",
+      "sourcePixels": [
+        1137,
+        1383
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          111,
+          30,
+          1078,
+          1356
+        ],
+        "coreExtent": [
+          967,
+          1326
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          155,
+          53,
+          638,
+          717
+        ],
+        "coreExtent": [
+          483,
+          664
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "7bf23874244579c92146089b17acbd624bece54c32fa79cdb8c701c665c2f4c1",
+      "outputPngSHA256": "2ea2952cf56cb2a307967f1ca81f45b81e702a6fc2be92d9ff43a9f7d820301d",
+      "resampled": true,
+      "scale": 0.5,
+      "paddingOffset": [
+        100,
+        38
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "62dbd1ae-624c-4355-8270-8c8f3aab16b9",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "bytes": 139010,
+      "webpSHA256": "5283e7ab833d44acca36e97f00a2809b836dbb1db1bc21d124b11a15eb39fa98",
+      "sourceBytes": 438938,
+      "sourceSHA256": "721f927ac0d1f8121f370801d4bcda99c604fc309f70ac4af0045cf6afec2716"
+    }
+  ],
+  "reviewNotes": [
+    "Five independent generated images, visually compared to portrait and battle atlas; exact conditioning not verified.",
+    "Uniform 0.50 downsampling, no mirroring or enlargement.",
+    "Cloak shape, shoulder armor, dagger geometry and camera angle vary; some poses similar. Not an approved sequence.",
+    "Very faint source alpha may touch canvas edge; output is padded. Anatomical foot anchors and phase order unverified.",
+    "Existing runtime assets unchanged."
+  ]
+}

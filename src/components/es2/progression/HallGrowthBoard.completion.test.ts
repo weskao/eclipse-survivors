@@ -193,3 +193,26 @@ it.each([undefined,'rank'] as const)('keeps the shared ceremony through a same-r
     expect(w.find('[data-hall-upgraded]').exists()).toBe(false)
   }finally{w.unmount();vi.useRealTimers()}
 })
+
+it('does not change the selected confirmation when scroll moves a node under a stationary mouse', async () => {
+  vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true })))
+  const wrapper = mount(HallGrowthBoard, { props: { nodes: [node('power', 0), node('other', 0)] } })
+  try {
+    await wrapper.get('[data-hall-inspect="power"]').trigger('pointerdown', { pointerType: 'mouse', clientX: 40, clientY: 50 })
+    await wrapper.get('[data-hall-inspect="power"]').trigger('click')
+    const other = wrapper.get('[data-hall-node="other"]')
+    const confirm = wrapper.get('[data-hall-confirm]')
+    await other.trigger('pointerenter', { pointerType: 'mouse' })
+    expect(confirm.attributes('data-hall-purchase')).toBe('power')
+    expect(confirm.attributes('disabled')).toBeUndefined()
+    await other.trigger('pointermove', { pointerType: 'mouse', clientX: 40, clientY: 50 })
+    expect(confirm.attributes('data-hall-purchase')).toBe('power')
+    await other.trigger('pointermove', { pointerType: 'mouse', clientX: 45, clientY: 60 })
+    expect(confirm.attributes('data-hall-purchase')).toBe('other')
+    expect(confirm.attributes('disabled')).toBeDefined()
+    await other.trigger('pointerleave', { pointerType: 'mouse' })
+    expect(confirm.attributes('data-hall-purchase')).toBe('power')
+    await confirm.trigger('click')
+    expect(wrapper.emitted('purchase')?.[0]?.[0]).toMatchObject({ id: 'power' })
+  } finally { wrapper.unmount(); vi.unstubAllGlobals() }
+})

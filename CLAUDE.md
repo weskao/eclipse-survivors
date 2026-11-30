@@ -55,7 +55,7 @@ Each requirement lives in exactly one file, never a copy here and in a rule. Rul
 | Directional or animated character art: facings, mirror reuse, atlases (§3, §4) | `.claude/rules/character-directions-atlas.md` |
 | Knight/ranger/wizard sprites, rigid weapons, held projectiles, body atlas | `.claude/rules/hero-weapon-rendering.md` |
 | Raster image generation or delivery (Polytool `towebp`, WebP only) | `.claude/rules/webp-assets.md` |
-| Images: commit real asset files first, code consumer second | `.claude/rules/asset-workflow.md` |
+| New artwork: temporary SVG first, TODO production brief, shared asset binding, final WebP migration and cleanup | `.claude/rules/asset-workflow.md` |
 | **Every homepage image** (including new image consumers): shared size/shape-matched shimmer, native load/error, no legacy expedition glyph | `.claude/rules/hero-lobby.md` — Shared homepage image loading |
 | BOSS CRUD: original score, phase music, per-attack cinematic SFX | `.claude/rules/boss-music-production.md` |
 | BOSS arrival countdown UI, BOSS phase body size | `.claude/rules/boss-visuals.md` |
@@ -95,7 +95,7 @@ make verify   # pnpm test, pnpm typecheck, pnpm build, pnpm check-release, on th
 
 ## Mandatory active skill for every playable hero
 
-Every current or newly added playable hero must define one distinct active skill from day one. Reuse `getHeroActiveDefinition`, engine `activateHeroSpecial`, shared hero selection card, detail surface and `HeroSpecialAction` (Q / touch / cooldown / ready and cast transitions). Keep identity and save compatibility; externalize balance values; validate normal and faction enemies via authoritative hit paths. Require a dedicated role-specific 3× WebP icon, bounded GPU choreography and Canvas fallback, reduced motion/flashing, one original reproducible cinematic SFX via the shared audio owner, bilingual descriptions, success/rejection/cooldown/pause/reset tests, and desktop/mobile gameplay visual/audio QA. Never mark art or audio QA complete without actual inspection. Do not duplicate UI or introduce a new audio/rendering loop.
+Every current or newly added playable hero must define one distinct active skill from day one. Reuse `getHeroActiveDefinition`, engine `activateHeroSpecial`, shared hero selection card, detail surface and `HeroSpecialAction` (Q / touch / cooldown / ready and cast transitions). Keep identity and save compatibility; externalize balance values; validate normal and faction enemies via authoritative hit paths. Require a dedicated role-specific 3× WebP icon for final acceptance (new art begins with the temporary SVG workflow in `.claude/rules/asset-workflow.md`), bounded GPU choreography and Canvas fallback, reduced motion/flashing, one original reproducible cinematic SFX via the shared audio owner, bilingual descriptions, success/rejection/cooldown/pause/reset tests, and desktop/mobile gameplay visual/audio QA. Never mark art or audio QA complete without actual inspection. Do not duplicate UI or introduce a new audio/rendering loop.
 
 ## CI concurrency
 
@@ -103,7 +103,7 @@ Latest branch commit wins: `.github/workflows/ci.yml` cancels unfinished push/di
 
 ## Shared character and monster dossiers
 
-Hero, monster and boss information surfaces must use `Es2DetailSurface`, `Es2StatStrip` and `Es2SkillSummary` rather than duplicate their markup or styles. Keep desktop hover and the explicit info button on touch content-equivalent. Read monster and boss stats/attack phases from authoritative balance and encounter definitions; retain existing discovery semantics, identify unscaled values, and use the matching authored skill image (an SVG is acceptable until dedicated production art exists). Preserve bilingual content and add a regression test for both interaction modes and distinct boss attack artwork.
+Hero, monster and boss information surfaces must use `Es2DetailSurface`, `Es2StatStrip` and `Es2SkillSummary` rather than duplicate their markup or styles. Keep desktop hover and the explicit info button on touch content-equivalent. Read monster and boss stats/attack phases from authoritative balance and encounter definitions; retain existing discovery semantics, identify unscaled values, and use the matching authored skill image (new artwork follows the temporary SVG and TODO workflow in `.claude/rules/asset-workflow.md`). Preserve bilingual content and add a regression test for both interaction modes and distinct boss attack artwork.
 
 ### Monster / Boss encyclopedia completeness (mandatory)
 - Every playable combat enemy and Boss must be registered automatically from the authoritative legacy, faction and boss definitions. New IDs must ship with localized dossier text, real combat artwork/atlas frame, base stats, attacks, skill art and discovery regression coverage; no separate hand-maintained roster of expanded actors.

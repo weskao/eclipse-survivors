@@ -1,0 +1,91 @@
+{
+  "batch": 67,
+  "status": "REJECTED",
+  "referenceCommit": "dfff39057c0b4ba7a94945fec4e02b3ea4a545e8",
+  "targetBranch": "feature/es4-adventurer-hall-skill-ecosystem",
+  "referenceConditioningVerified": false,
+  "generatedResults": 8,
+  "retainedRejectedPngs": 7,
+  "acceptedFrames": 0,
+  "runtimeApplied": false,
+  "unavailableResult": "First Spirit Summoner result had an extra foot; its filename was overwritten by a later result.",
+  "frames": [
+    {
+      "file": "rejected/01-paladin-no-halo.png",
+      "sourceName": "a_highly_detailed_realistic_fantasy_game_characte.png",
+      "pixels": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "sha256": "e36b82f46ec3b58f9820d51ce4f4b1ec86e5988d0fef6dc53cb9f7dc6189b1d5",
+      "reason": "非本輪指定英雄，且缺原版光環及紅髮帶。"
+    },
+    {
+      "file": "rejected/02-summoner-teal.png",
+      "sourceName": "a_high_detail_fantasy_game_character_illustration.png",
+      "pixels": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "sha256": "bd895de36794dbf40df3c6b7780e7fbdce595e94160dcfa79ba93312245d413b",
+      "reason": "白花冠、青綠色服裝與法杖造型偏離原版。"
+    },
+    {
+      "file": "rejected/03-paladin-laurel.png",
+      "sourceName": "a_high_detail_fantasy_game_style_character_illustr.png",
+      "pixels": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "sha256": "2b2cfc0b702a3147f3b7a810a6f16ed1394f66a11e2195c45d128d8a2f5504d1",
+      "reason": "非本輪指定英雄，髮飾、鎧甲及盾徽不同。"
+    },
+    {
+      "file": "rejected/04-summoner-white-flower.png",
+      "sourceName": "a_high_detail_fantasy_digital_illustration_on_a_tr.png",
+      "pixels": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "sha256": "1f3ff37f6b38230433c0c462cc58dabf304e8771389bf0e0181fc9d8ac8808f0",
+      "reason": "白花冠、鞋及法杖偏離原版。"
+    },
+    {
+      "file": "rejected/05-shadowblade-hood-down.png",
+      "sourceName": "a_highly_detailed_realistic_fantasy_game_style_ch.png",
+      "pixels": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "sha256": "74ef98ea4dd09c4a88df7650ced4ab843cd48b11f99b28e3cb6e984e67f9daa1",
+      "reason": "非本輪指定英雄，兜帽未戴上，新增臉部疤痕。"
+    },
+    {
+      "file": "rejected/06-summoner-purple.png",
+      "sourceName": "a_detailed_fantasy_game_style_character_illustrati.png",
+      "pixels": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "sha256": "ce1cd76a62423754db9bec3a6dddc501cb75b6fc87e95db3c15860891eb7cd14",
+      "reason": "紫白服裝、白花冠及鞋偏離原版。"
+    },
+    {
+      "file": "rejected/07-paladin-missing-halo.png",
+      "sourceName": "a_high_detail_fantasy_game_style_illustration_on_a.png",
+      "pixels": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "sha256": "4cac9b4b10ab6f01dd5d715dbeed51aafe5ba9acfbdf825f161d48f672d9ba7d",
+      "reason": "非本輪指定英雄，光環缺失及裝備偏差。"
+    }
+  ]
+}

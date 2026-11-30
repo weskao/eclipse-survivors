@@ -30,7 +30,7 @@ describe('generated WebP art integration', () => {
     expect(1 + atlas.readUIntLE(27, 3)).toBe(288)
   })
 
-  it('uses the new WebP in upgrade cards and keeps the SVG fallback for other skills', () => {
+  it('uses WebP artwork in both original and expanded upgrade cards', () => {
     const upgrades = [UP.find((u) => u.id === 'damage')!, UP.find((u) => u.id === 'speed')!]
     const wrapper = mount(LevelUpOverlay, { props: { active: true, upgrades } })
     expect(wrapper.find('[data-up="damage"] .skill-art').attributes('src')).toContain('damage@3x-animated.webp')

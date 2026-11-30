@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import ModeChooser from './ModeChooser.vue'
 import { getLocale, setLocale, t } from '../../../i18n'
-import { nextTick } from 'vue'
+import { Fragment, defineComponent, h, nextTick } from 'vue'
 import Es2ModeSigil from './Es2ModeSigil.vue'
 import Es2ModeHotBadge from './Es2ModeHotBadge.vue'
 import Es2ModeDuration from './Es2ModeDuration.vue'
@@ -43,6 +43,22 @@ describe('shared HOT expedition badge', () => {
     expect(badge.find('canvas').exists()).toBe(false)
     await wrapper.setProps({ hot: false })
     expect(wrapper.find('[data-es2-mode-hot]').exists()).toBe(false)
+  })
+
+  it('paints a realistic gradient flame with unique per-badge gradient ids and a bounded base glow', () => {
+    const wrapper = mount(defineComponent({ render: () => h(Fragment, [h(Es2ModeHotBadge, { hot: true }), h(Es2ModeHotBadge, { hot: true })]) }))
+    wrappers.push(wrapper)
+    const ids = wrapper.findAll('svg.es2-mode-hot-fire').flatMap(svg => {
+      const defined = svg.findAll('radialGradient, linearGradient').map(g => g.attributes('id'))
+      const fills = [...svg.findAll('.es2-mode-hot-flame'), svg.get('.es2-mode-hot-glow')].map(node => node.attributes('fill'))
+      for (const fill of fills) expect(defined).toContain(/^url\(#(.+)\)$/.exec(fill ?? '')?.[1])
+      return defined
+    })
+    expect(ids.length).toBeGreaterThanOrEqual(8)
+    expect(new Set(ids).size).toBe(ids.length)
+    const css = readFileSync(resolve('src/components/es2/modes/Es2ModeHotBadge.vue'), 'utf8')
+    expect(css).toMatch(/:is\(\.es2-mode-hot-flame,\.es2-mode-hot-ember,\.es2-mode-hot-glow\)\s*\{\s*animation:none/)
+    expect(css).toMatch(/\.es2-mode-hot-glow\s*\{\s*display:none/)
   })
 
   it('currently marks only boss rush without changing selection', async () => {
