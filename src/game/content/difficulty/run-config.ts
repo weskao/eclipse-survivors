@@ -7,7 +7,7 @@ export type DifficultyId = 'd0' | 'd1' | 'd2'
 export const difficultyIds = ['d0', 'd1', 'd2'] as const
 const adventurerModes: readonly RunModeId[] = ['quick', 'standard', 'endless', 'relic-hunt']
 
-/** Stage 02 candidate only. No engine, wallet or player UI consumes this yet. */
+/** Stage 02 candidate only. Consumed by isolated screening, not production selection or wallet. */
 export function resolveRunConfig(mode: RunModeId, requested: DifficultyId, enabled: boolean, unlocked: readonly DifficultyId[]) {
   if (!Object.hasOwn(MODES, mode)) throw new RangeError('Unknown expedition mode')
   const difficulty = enabled ? requested : 'd1'

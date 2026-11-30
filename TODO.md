@@ -480,7 +480,8 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
   - [x] Implement candidate-only DEV engine snapshot and legacy/faction/Boss/summon spawn and attack consumers. Faction spawn isolated RED 2 failed / 1 passed → GREEN 3/3; actual actor tests 3/3 and runner 34/34 passed at b009b9f.
   - [x] Actual seeded D1 parity, D0/D2 opening actor smoke and production rejection passed at b009b9f.
   - [ ] Verify objective/director coverage, paired full candidate measurements and selector integration; do not enable production.
-  - [ ] Implement accepted-receipt unlock and eligible base-only settlement after save/wallet review; no production schema or rollout changes yet.
+  - [x] Implement isolated committed-receipt D2 unlock policy and base-only bonus preview, sharing original run base formula. Isolated RED 6 failed → GREEN 6/6; actual store integration tests added.
+  - [ ] Integrate unlock persistence and eligible reward settlement only after save/wallet review and numeric approval; preview is not a payout.
   - [ ] Pair actual candidate runs against Stage 01 and obtain numeric approval before enabling; verify bilingual responsive selector and real device gates.
 - [ ] S02-GATE: Independently release-ready (all applicable verification).
 - [ ] S02-MERGED: Authorized integration and reverify.

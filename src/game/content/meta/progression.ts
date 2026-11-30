@@ -114,6 +114,13 @@ function modeRecord(previous: ModeRecord | undefined, run: RunStats): ModeRecord
   }
 }
 
+export function runBaseEmbers(stats: RunStats): number {
+  const rawBase = Math.floor(stats.kills / BALANCE.meta.runRewards.killDivisor)
+    + Math.floor(stats.seconds / BALANCE.meta.runRewards.secondsDivisor)
+    + (stats.victory ? BALANCE.meta.runRewards.victoryEmbers : 0)
+  return Math.floor(rawBase * BALANCE.meta.runRewards.baseMultiplier)
+}
+
 /** Atomic, side-effect-free settlement. Call only once for the authoritative completed run. */
 export function applyCompletedRun(state: MetaState, receipt: RunReceipt): ProgressResult {
   const rejected = (reason: ProgressResult['reason']): ProgressResult => ({ accepted: false, reason, state, rewards: [] })
@@ -148,10 +155,7 @@ export function applyCompletedRun(state: MetaState, receipt: RunReceipt): Progre
   dedupe(next.cosmetics, receipt.cosmeticIds ?? [])
   if (Object.values(next.discoveries).some(ids => ids.length > MAX_DISCOVERIES)
     || next.cosmetics.length > 1024 || Object.keys(next.modeRecords).length > 256) return rejected('invalid')
-  const rawBase = Math.floor(stats.kills / BALANCE.meta.runRewards.killDivisor)
-    + Math.floor(stats.seconds / BALANCE.meta.runRewards.secondsDivisor)
-    + (stats.victory ? BALANCE.meta.runRewards.victoryEmbers : 0)
-  const base = Math.floor(rawBase * BALANCE.meta.runRewards.baseMultiplier)
+  const base = runBaseEmbers(stats)
   const research = RESEARCH.find(x => x.id === 'ember-study')
   const bonus = Math.floor(base * ((research?.benefitPerRank ?? 0) * (next.research['ember-study'] ?? 0)))
   const rewards: GrantedReward[] = [{ type: 'run', id: stats.id, embers: base + bonus + Math.floor(base * hallBonus) }]
