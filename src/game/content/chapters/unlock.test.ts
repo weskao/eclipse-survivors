@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { RunStats } from '../../../meta/types'
 import { createMetaProgressionStore } from '../meta/store'
-import { resolveShatteredHeavenUnlock } from './unlock'
+import { resolveShatteredHeavenUnlock, type ChapterClearContext } from './unlock'
 
 const run = (id: string, override: Partial<RunStats> = {}): RunStats => ({
   id, mode: 'standard', hero: 'knight', victory: true, seconds: 480, kills: 100,
@@ -18,7 +18,7 @@ function fixture() {
   const receipt = { stats }
   const previous = store.get().state!
   const result = store.settle(receipt)
-  const clear = { chapterId: 'existing-chapter', difficulty: 'd1', kind: 'normal', isolated: false } as const
+  const clear: ChapterClearContext = { chapterId: 'existing-chapter', difficulty: 'd1', kind: 'normal', isolated: false }
   const unlocked = ['existing-chapter', 'older-chapter']
   return { store, receipt, previous, result, clear, unlocked }
 }
@@ -36,9 +36,9 @@ describe('Shattered Heaven candidate unlock', () => {
       resolveShatteredHeavenUnlock(f.unlocked, 'existing-chapter', clear, receipt, f.previous, result)
     expect(call(f.clear, f.receipt, f.store.settle(f.receipt))).toEqual(f.unlocked)
     expect(call(f.clear, f.receipt, { ok: false, rewards: [], state: null })).toEqual(f.unlocked)
-    expect(call({ ...f.clear, chapterId: 'older-chapter' } as typeof f.clear)).toEqual(f.unlocked)
+    expect(call({ ...f.clear, chapterId: 'older-chapter' })).toEqual(f.unlocked)
     for (const change of [{ kind: 'trial' }, { isolated: true }, { difficulty: 'd0' }]) {
-      expect(call({ ...f.clear, ...change } as typeof f.clear)).toEqual(f.unlocked)
+      expect(call({ ...f.clear, ...change })).toEqual(f.unlocked)
     }
     expect(call(f.clear, { stats: run('unsettled') })).toEqual(f.unlocked)
     expect(call(f.clear, { stats: run('chapter-clear', { victory: false }) })).toEqual(f.unlocked)
