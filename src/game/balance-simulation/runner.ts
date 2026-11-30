@@ -1,5 +1,6 @@
 import type { Engine } from '../engine'
 import { finishBossTiming } from '../combat-telemetry'
+import { inventorySnapshot } from '../content/relics/runtime'
 
 const FIXED_STEP = 1 / 60
 const POLICIES = {
@@ -21,6 +22,9 @@ export function driveScreening(engine: Engine, horizonSeconds: number, policy: S
   const input = POLICIES[policy]
   const limit = Math.ceil(horizonSeconds / FIXED_STEP)
   let steps = 0
+  const offered: Record<string, number> = {}
+  const chosen: Record<string, number> = {}
+  const count = (counts: Record<string, number>, id: string) => { counts[id] = (counts[id] ?? 0) + 1 }
   while (steps < limit && mode() !== 'result') {
     // Resolve only real offered choices, without consuming gameplay time.
     let choices = 0
@@ -29,12 +33,18 @@ export function driveScreening(engine: Engine, horizonSeconds: number, policy: S
       const treasure = engine.ui.specialChoice
       if (treasure) {
         const item = treasure.items[0]
-        if (item) engine.chooseTreasure(item.id)
-        else engine.cancelTreasure()
+        for (const option of treasure.items) count(offered, option.id)
+        if (item) {
+          engine.chooseTreasure(item.id)
+          if (engine.ui.specialChoice !== treasure) count(chosen, item.id)
+        } else engine.cancelTreasure()
       } else {
         const upgrade = engine.ui.upgrades[0]
         if (!upgrade) throw new Error('Level screen has no available choice')
+        for (const option of engine.ui.upgrades) count(offered, option.id)
+        const beforeQueue = s.levelQueue
         engine.chooseUpgrade(upgrade.id)
+        if (s.levelQueue < beforeQueue) count(chosen, upgrade.id)
       }
     }
     if (mode() === 'result') break
@@ -73,6 +83,13 @@ export function driveScreening(engine: Engine, horizonSeconds: number, policy: S
     hp: s.hero?.hp ?? null, maxHp: s.hero?.max ?? null,
     level: s.hero?.level ?? null,
     embers: mode() === 'result' ? engine.ui.rewards?.embers ?? null : null,
+    build: {
+      offered, chosen,
+      permanentRanks: { ...s.hall?.snapshot.ranks },
+      skills: { ...s.hero?.skills }, content: { ...s.content.levels },
+      evolutions: { ...s.hero?.evolutions },
+      relics: inventorySnapshot(s).items,
+    },
     telemetry: JSON.parse(JSON.stringify(s.combatTelemetry)) as typeof s.combatTelemetry,
   }
 }

@@ -86,6 +86,9 @@ describe('real engine offline screening smoke', () => {
       expect(result.seconds).toBeGreaterThan(0)
       expect(Number.isFinite(result.damageDealt)).toBe(true)
       expect(Number.isFinite(result.damageTaken)).toBe(true)
+      expect(Object.entries(result.build.chosen).every(([id,n])=>n>0 && n<=(result.build.offered[id]??0))).toBe(true)
+      expect(result.build.permanentRanks).toEqual(engine.state.hall?.snapshot.ranks ?? {})
+      expect(result.build.skills).toEqual(engine.state.hero?.skills ?? {})
       expect(result.telemetry.bodyContactDamage).toBeGreaterThanOrEqual(0)
       expect(result.telemetry.bodyContactDamage).toBeLessThanOrEqual(result.damageTaken + 1e-8)
       expect(result.telemetry.samples.length).toBeLessThanOrEqual(1)
@@ -140,6 +143,9 @@ it.skipIf(!process.env.ES5_SCREENING_INPUT)('full-horizon screening shard', () =
       }
       const metrics = {
         ...bossMetrics,
+        buildOffered: Object.values(result.build.offered).reduce((sum,n)=>sum+n,0),
+        buildChosen: Object.values(result.build.chosen).reduce((sum,n)=>sum+n,0),
+        relicStacks: result.build.relics.reduce((sum,item)=>sum+item.stacks,0),
         seconds, kills: result.kills, dps: result.damageDealt / seconds, killsPerMinute: result.kills * 60 / seconds,
         damageDealt: result.damageDealt, damageTaken: result.damageTaken, overkill: t.overkill, xp: t.xpEarned,
         bodyContactDamage: t.bodyContactDamage, bodyContactHits: t.bodyContactHits,
@@ -150,7 +156,7 @@ it.skipIf(!process.env.ES5_SCREENING_INPUT)('full-horizon screening shard', () =
         embers: result.embers, embersPerMinute: result.embers === null ? null : result.embers * 60 / seconds,
         peakSampledEnemies: t.samples.length ? Math.max(...t.samples.map(sample => sample.enemies)) : null,
       }
-      appendFileSync(output, JSON.stringify({ ...context, outcome: result.outcome, metrics }) + '\n')
+      appendFileSync(output, JSON.stringify({ ...context, outcome: result.outcome, metrics, build: result.build }) + '\n')
     } catch (error) {
       errors++
       const diagnostic = error instanceof Error ? error.stack ?? error.message : String(error)

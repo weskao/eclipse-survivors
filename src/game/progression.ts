@@ -125,7 +125,7 @@ export function applyUpgrade(s: GameState, id: AbilityId, hooks: GameHooks, regi
       if (id === 'multi') hero.range *= BALANCE.skills.statUpgrades.multiRangeMultiplier
       if (id === 'maxhp') {
         hero.max += BALANCE.skills.statUpgrades.maxHpAdded
-        hero.hp = Math.min(hero.max, hero.hp + BALANCE.skills.statUpgrades.maxHpHealing)
+        healHero(s, BALANCE.skills.statUpgrades.maxHpHealing)
       }
       if (id === 'shield') healHero(s, BALANCE.skills.statUpgrades.shieldHealing)
       const msg = MESSAGES[up.id]
