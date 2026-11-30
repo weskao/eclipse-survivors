@@ -8,6 +8,12 @@ export interface LocaleStorage { getItem(key: string): string | null; setItem(ke
 export const LOCALE_STORAGE_KEY = 'eclipse-survivors-locale'
 
 const english = new Map<string, string>([
+  ["戰鬥測量","Combat measurements"],
+  ["測試時間（秒）","Test time (seconds)"],
+  ["實際恢復生命","Effective healing"],
+  ["實際護盾吸收","Effective shield absorption"],
+  ["溢出傷害","Overkill damage"],
+  ["主動技能施放","Active skill casts"],
   ["時間星剩餘 {seconds} 秒","Time star: {seconds}s left"],
   ["時間星已超時，仍可通關","Time star expired; clear still possible"],
   ["實際用時 {seconds} 秒","Actual time: {seconds}s"],

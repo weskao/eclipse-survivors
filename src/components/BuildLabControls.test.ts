@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createEngine } from '../game/engine'
+import { hit } from '../game/combat'
 import BuildLabControls from './BuildLabControls.vue'
 
 afterEach(() => vi.unstubAllEnvs())
@@ -17,14 +18,31 @@ describe('DEV training controls', () => {
     const wrapper = mount(BuildLabControls, { props: { engine } })
     try {
       expect(wrapper.findAll('[data-lab-target]')).toHaveLength(19)
+      const metric = (id: string) => Number(wrapper.get('[data-lab-metric="'+id+'"]').attributes('data-value'))
+      expect(metric('damage')).toBe(0)
+      expect(metric('dps')).toBe(0)
       await wrapper.get('[data-lab-target="abyss-monarch"]').trigger('click')
       expect(engine.ui.mode).toBe('play')
       expect(engine.state.mobs.some(mob => mob.bossArtId === 'abyss-monarch')).toBe(true)
+      // Use the existing hit owner and simulated clock, not fabricated telemetry.
+      engine.advance(.1)
+      const boss = engine.state.mobs.find(mob => mob.bossArtId === 'abyss-monarch')!
+      hit(engine.state,boss,1e9,{sfx:vi.fn(),message:vi.fn(),offerUpgrades:vi.fn(),end:vi.fn()})
       engine.togglePause()
+      await wrapper.vm.$nextTick()
+      expect(metric('damage')).toBe(engine.state.damageDealt)
+      expect(metric('overkill')).toBeGreaterThan(0)
+      expect(metric('dps')).toBeCloseTo(engine.state.damageDealt/engine.state.time)
+      expect(metric('kills')).toBeGreaterThan(0)
+      const before = metric('time')
+      engine.advance(1)
+      expect(metric('time')).toBe(before)
       await wrapper.get('[data-lab-reset]').trigger('click')
       expect(engine.state.mobs).toHaveLength(0)
       expect(engine.ui.runResult).toBeNull()
       engine.togglePause()
+      await wrapper.vm.$nextTick()
+      for (const id of ['time','damage','dps','kills','taken','healing','shield','overkill','casts']) expect(metric(id),id).toBe(0)
       await wrapper.get('[data-lab-finish]').trigger('click')
       expect(engine.ui.mode).toBe('result')
       expect(engine.ui.rewards?.embers).toBe(0)
