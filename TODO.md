@@ -451,6 +451,7 @@ G0 prerequisite: use the single G0 checkbox in the ES5 Wave section above; no du
 - [ ] S01-04: Permanent talent audit — Audit 77 nodes/289 ranks, all effects and prerequisites, 2+1+1 attunement, actual UI/runtime parity, legacy/disabled path; preserve legitimate investment.
 - [ ] S01-05: Combat calculation — Reproduce and fix source attribution, crit, DR, heal, shield, invulnerability, cooldown, proc recursion, summon interactions, duplicate multipliers.
 - [ ] S01-06: Existing build balance — Measure weapon, skill, evolution, relic, contract, hero role and interaction viability; maintain build choice.
+- [ ] S01-CONTACT: Rebaseline all existing heroes/builds/modes after ES4 body contact; measure effective contact damage, hit frequency, share and outcome; evaluate time growth and contact-only elite candidates separately, preserve telegraph and shared immunity, record paired evidence before accepting numeric changes. See [contact reconciliation](docs/es5/release-stages.md#es4-contact-damage--es5-balance-reconciliation-2026-11-30).
 - [ ] S01-07: Existing monster balance — Legacy and faction HP/ATK/speed/attack/recovery/telegraph/spawn/elite/wave pressure; no new identities, affixes or encounters.
 - [ ] S01-08: Existing boss balance — Audit BAL-01 exactly-once mode damage for contact/projectile/area/summon and BAL-02 phase correctness; preserve normal burst skip; legacy + four existing bosses, no mythic.
 - [ ] S01-09: Progression and economy — Measure XP/first upgrade/curve, cost and embers/min including losses; no unapproved cost/reward/schema/currency changes.
@@ -466,6 +467,7 @@ G0 prerequisite: use the single G0 checkbox in the ES5 Wave section above; no du
 
 ### Stage 02 — Difficulty Selection
 - [ ] S02-SCOPE: D0–D2, D1 parity, unlock, eligible reward, accessible selector; no future variants; domain ownership, TDD and evidence per roadmap.
+  - [ ] Reverify named boss/faction body scaling, D1 parity and D0/D2 outcomes against the post-contact Stage 01 baseline.
 - [ ] S02-GATE: Independently release-ready (all applicable verification).
 - [ ] S02-MERGED: Authorized integration and reverify.
 - [ ] S02-PUBLISHED: Authorized deployment/tag/Release.
@@ -494,6 +496,7 @@ G0 prerequisite: use the single G0 checkbox in the ES5 Wave section above; no du
 
 ### Stage 06 — Hero Trials + Build Lab
 - [ ] S06-SCOPE: M01 six first-tier trials, then remaining 12 as independently complete; M07 isolated reward-free lab; domain ownership, TDD and evidence per roadmap.
+  - [ ] Re-screen all 18 trials after inbound ES4 contact, including Ranger spacing and Shadowblade melee survival; review thresholds and Build Lab incoming-pressure evidence.
 - [ ] S06-GATE: Independently release-ready (all applicable verification).
 - [ ] S06-MERGED: Authorized integration and reverify.
 - [ ] S06-PUBLISHED: Authorized deployment/tag/Release.
