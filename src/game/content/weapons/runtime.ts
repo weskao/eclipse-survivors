@@ -130,9 +130,12 @@ export function area(context: ContentContext, x: number, y: number, radius: numb
   let actual = 0
   const state = context.state, factions = context.hooks.factions?.()
   const authored = factions?.runtime.enemies
-  const count = state.mobs.length
+  // A kill may replace the mob array (boss-owned summon cleanup). Keep the original order.
+  const mobs = state.mobs
+  const count = mobs.length
   for (let i = 0; i < count + (authored?.length ?? 0); i++) {
-    const e = i < count ? state.mobs[i]! : authored![i-count]!
+    const e = i < count ? mobs[i]! : authored![i-count]!
+    if (!e || (i < count && state.mobs !== mobs && !state.mobs.includes(mobs[i]!))) continue
     if ('state' in e && e.state === 'phase') continue
     if (e.hp <= 0) continue
     const dx = e.x - x, dy = e.y - y, reach = radius + targetRadius(e)

@@ -148,7 +148,9 @@ it.skipIf(!process.env.ES5_SCREENING_INPUT)('full-horizon screening shard', () =
       appendFileSync(output, JSON.stringify({ ...context, outcome: result.outcome, metrics }) + '\n')
     } catch (error) {
       errors++
-      appendFileSync(output, JSON.stringify({ ...context, outcome: 'error', metrics: {}, error: String(error) }) + '\n')
+      const diagnostic = error instanceof Error ? error.stack ?? error.message : String(error)
+      console.error('Screening scenario error ' + JSON.stringify(scenario) + '\n' + diagnostic)
+      appendFileSync(output, JSON.stringify({ ...context, outcome: 'error', metrics: {}, error: diagnostic }) + '\n')
     } finally { resetFixture() }
     if ((index + 1) % 90 === 0) console.log('Screening seed ' + scenario.seed + ': ' + (index + 1) + '/810, errors=' + errors)
   }

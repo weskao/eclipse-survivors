@@ -8,7 +8,7 @@ import { createHero, createState, resetRun } from '../../state'
 import { BALANCE } from '../../config'
 import { UP } from '../../constants'
 import { installHallRun } from '../meta/hall-runtime'
-import { runtimeOf } from './runtime'
+import { area, runtimeOf } from './runtime'
 import type { GameHooks, GameState, JobId, Mob } from '../../types'
 
 const hooks: GameHooks = {
@@ -332,4 +332,23 @@ it('grants Soulward at wolf creation and does not refresh it on bites', () => {
   advance(s,registry,15)
   expect(s.hall!.soulwardUntil).toBe(expiry)
   expect(s.damageDealt).toBeGreaterThan(0)
+})
+
+it('area damage survives boss-owned summon removal without skipping survivors or rewarding removed actors', () => {
+  const s = createState(); s.mode = 'play'; s.hero = createHero('knight')
+  const boss = mob(30, 0, 10, 'boss'), summon = mob(40, 0, 10), survivor = mob(50, 0, 20)
+  summon.summonedByBoss = true
+  s.mobs.push(boss, summon, survivor)
+  const factions = createFactionBridge({random: seeded(3)})
+  const faction = factions.spawn(s, 'berserker', 75, 0)!
+  faction.hp = faction.max = 20
+  const h: GameHooks = { ...hooks, factions: () => factions, content: (_state, event) => {
+    if (event.type === 'kill' && event.mob === boss) s.mobs = s.mobs.filter(m => m !== summon)
+  } }
+  expect(area({state: s, hooks: h, random: seeded(4), addEffect: () => false}, 0, 0, 100, 10)).toBeCloseTo(30)
+  expect(s.mobs).not.toContain(summon)
+  expect(summon.hp).toBe(10)
+  expect(survivor.hp).toBe(10)
+  expect(faction.hp).toBe(10)
+  expect(s.kill).toBe(1)
 })
