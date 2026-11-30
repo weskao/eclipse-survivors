@@ -105,6 +105,31 @@ describe('enemy AI', () => {
     tickEnemyProjectiles(s, 0.2, h)
     expect(s.enemyShots).toHaveLength(0)
   })
+  it('checks a projectile final valid travel segment before expiring it', () => {
+    const s = setup(), h = hooks()
+    s.hero!.x = 40
+    const shot = { x: 0, y: 0, vx: 400, vy: 0, radius: 4, damage: 10, life: .1 }
+    s.enemyShots.push(shot)
+    const hp = s.hero!.hp
+    tickEnemyProjectiles(s, .4, h)
+    expect(s.hero!.hp).toBe(hp - 10)
+    expect(shot.x).toBeCloseTo(40)
+    expect(s.enemyShots).toHaveLength(0)
+    expect(s.damageTaken).toBe(10)
+  })
+  it('cannot strike beyond expiry or move a previously expired projectile', () => {
+    const s = setup(), h = hooks()
+    s.hero!.x = 160
+    const shot = { x: 0, y: 0, vx: 400, vy: 0, radius: 4, damage: 10, life: .1 }
+    const expired = { ...shot, x: 160, life: 0 }
+    s.enemyShots.push(shot, expired)
+    tickEnemyProjectiles(s, .4, h)
+    expect(s.hero!.hp).toBe(s.hero!.max)
+    expect(shot.x).toBeCloseTo(40)
+    expect(expired.x).toBe(160)
+    expect(s.enemyShots).toHaveLength(0)
+    expect(s.damageTaken).toBe(0)
+  })
   it('dying during a telegraph cancels all queued attacks', () => {
     const s = setup(), h = hooks(), e = enemy('golem', 85)
     s.mobs.push(e)

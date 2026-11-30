@@ -176,14 +176,16 @@ export function tickEnemyProjectiles(s: GameState, dt: number, hooks: GameHooks)
   const hero = s.hero
   if (!hero) return
   for (const p of s.enemyShots) {
+    if (p.life <= 0) continue
     const x = p.x, y = p.y
-    p.x += p.vx * dt
-    p.y += p.vy * dt
-    p.life -= dt
+    const activeDt = Math.min(dt, p.life)
+    p.x += p.vx * activeDt
+    p.y += p.vy * activeDt
+    p.life -= activeDt
     const dx = p.x - x, dy = p.y - y
     const dot = dx * dx + dy * dy
     const t = Math.max(0, Math.min(1, ((hero.x - x) * dx + (hero.y - y) * dy) / Math.max(0.0001, dot)))
-    if (p.life > 0 && hero.hp > 0 && dist(hero.x - (x + dx * t), hero.y - (y + dy * t)) < p.radius + AI.projectileContactMargin) {
+    if (hero.hp > 0 && dist(hero.x - (x + dx * t), hero.y - (y + dy * t)) < p.radius + AI.projectileContactMargin) {
       damageHero(s, p.damage, hooks, undefined, { rank: p.attackRank, angle: Math.atan2(p.vy, p.vx) })
       p.life = 0
     }

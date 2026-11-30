@@ -445,6 +445,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
   - [x] Shared outgoing damage telemetry separates effective HP damage and post-mitigation overkill; fixed-size source counters and 120-sample time history now also track actual HP and incoming damage. Isolated Node RED 3 failed → GREEN 3 passed. Legacy/faction integration tests added; full runtime verification pending. Commit `e892c5ef` (module evidence only).
 - [ ] S01-06: Existing build balance — Measure weapon, skill, evolution, relic, contract, hero role and interaction viability; maintain build choice.
 - [ ] S01-07: Existing monster balance — Legacy and faction HP/ATK/speed/attack/recovery/telegraph/spawn/elite/wave pressure; no new identities, affixes or encounters.
+  - [x] Fix legacy enemy projectile expiry sweep: isolated actual function RED 3 failed / 1 passed → GREEN 4 passed; integrated tests pending.
 - [ ] S01-08: Existing boss balance — Audit BAL-01 exactly-once mode damage for contact/projectile/area/summon and BAL-02 phase correctness; preserve normal burst skip; legacy + four existing bosses, no mythic.
   - [x] BAL-01 mode scaling repair and isolated function checks (225 attacks + 9 summons); integrated controller tests passed at `976b2a6` (run 46352161857).
   - [x] BAL-02 remove duplicate named-boss phase updates from legacy AI; isolated RED 8/20 failed, GREEN 20/20 passed; integrated controller tests passed at `976b2a6` (run 46352161857).
