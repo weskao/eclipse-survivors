@@ -65,7 +65,8 @@ describe('authoritative critical feedback', () => {
     const hero = s.hero!
     damageHero(s, hero.max * 0.08, baseHooks())
     expect(s.cameraKick).toBe(0)
-    expect(sampleHeroImpact(hero, s.worldClock)).toBeUndefined()
+    expect(sampleHeroImpact(hero, s.worldClock)).toMatchObject({ severity: 'normal', offsetX: 0, offsetY: 0 })
+    expect(Math.abs(sampleHeroImpact(hero, s.worldClock)!.bodyOffsetX)).toBeGreaterThan(0)
     expect(s.numberFx.at(-1)).toMatchObject({ received: true, value: Math.round(hero.max * 0.08) })
     hero.inv = 0
     damageHero(s, hero.max * 0.3, baseHooks())
@@ -157,4 +158,12 @@ describe('authoritative critical feedback', () => {
     expect(reduced.calls).not.toContain('scale')
     expect(reduced.calls.filter(x => x === 'translate')).toHaveLength(1)
   })
+})
+
+it.each(['knight','ranger','wizard','shadowblade','spirit-summoner','crimson-paladin'] as const)('records a short body cue for %s even on an ordinary hit', id => {
+  const s=createState(); resetRun(s); s.heroId=id; s.mode='play'
+  const hero=s.hero!
+  damageHero(s,5,baseHooks())
+  expect(sampleHeroImpact(hero,s.worldClock)?.severity).toBe('normal')
+  expect(sampleHeroImpact(hero,s.worldClock+1)).toBeUndefined()
 })

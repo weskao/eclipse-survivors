@@ -12,7 +12,7 @@ export function healthCriticalVersion(target: object): number { return criticalV
 
 export type IncomingRank = keyof typeof BALANCE.combat.incomingCritical
 export type HeroDamageSeverity = HealthImpact | 'extreme'
-export interface IncomingHit { rank?: IncomingRank; angle?: number; contact?: boolean }
+export interface IncomingHit { rank?: IncomingRank; angle?: number; contact?: boolean; factionSource?: import('./content/enemies/runtime').FactionEnemy }
 
 /** Only direct hostile attacks call this. The engine injects its seeded RNG. */
 export function rollIncomingCritical(rank: IncomingRank, rng: () => number): boolean {
@@ -29,8 +29,9 @@ export function classifyHeroDamage(lossFraction: number, critical = false): Hero
 
 // One short, directional recoil per landed hit, independent of persistent low-HP warning.
 // Weak ownership keeps reset/new-run state clean without another ticking effect pool.
-const heroImpacts = new WeakMap<object, { at: number; angle: number; severity: HeroDamageSeverity }>()
-export function recordHeroImpact(hero: object, at: number, angle: number, severity: HeroDamageSeverity): void {
+type HeroImpactTier = HeroDamageSeverity | 'normal'
+const heroImpacts = new WeakMap<object, { at: number; angle: number; severity: HeroImpactTier }>()
+export function recordHeroImpact(hero: object, at: number, angle: number, severity: HeroImpactTier): void {
   heroImpacts.set(hero, { at, angle: Number.isFinite(angle) ? angle : 0, severity })
 }
 export function clearHeroImpact(hero: object): void { heroImpacts.delete(hero) }
@@ -41,6 +42,9 @@ export function sampleHeroImpact(hero: object, now: number) {
   const p = (now - event.at) / tuning.seconds
   if (p < 0 || p >= 1) return undefined
   const kick = tuning.shakePx * Math.cos(p * Math.PI * 2) * (1 - p) ** 2
+  const bodyKick = BALANCE.combat.heroHitFeedback.bodyRecoilPx * (1-p)**2
   return { severity: event.severity, angle: event.angle, progress: p,
-    offsetX: Math.cos(event.angle) * kick, offsetY: Math.sin(event.angle) * kick * .75 }
+    offsetX: tuning.shakePx === 0 ? 0 : Math.cos(event.angle) * kick,
+    offsetY: tuning.shakePx === 0 ? 0 : Math.sin(event.angle) * kick * .75,
+    bodyOffsetX: Math.cos(event.angle) * bodyKick, bodyOffsetY: Math.sin(event.angle) * bodyKick * .75 }
 }

@@ -1,0 +1,156 @@
+{
+  "status": "QA_PENDING",
+  "hero": "spirit-summoner",
+  "heroId": "spirit-summoner",
+  "pose": "run",
+  "direction": "SE",
+  "sourceDirection": "SE",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "completeEightDirections": false,
+  "mirrorAllowed": false,
+  "frameCount": 2,
+  "sourceProvenance": {
+    "referenceCommit": "4d406a63ebc159c5e24d0579fd39e079e29022d6",
+    "referenceBranch": "feature/es4-adventurer-hall-skill-ecosystem",
+    "portraitPath": "src/assets/es2/production/heroes/spirit-summoner-portrait@3x.webp",
+    "portraitBlob": "a13cba0811ba3f969e29aaa0049f93b5162e0cbb",
+    "battleCandidatePath": "src/assets/es2/production/heroes/spirit-summoner/candidates/run-e-2026-11-26-batch-25/run-e-4frames@3x.webp",
+    "battleCandidateBlob": "55a0122b0719a341433be6b8265869dc271c93c6",
+    "referenceConditioningVerified": false
+  },
+  "frames": [
+    {
+      "id": "run-southeast-battle-a01",
+      "file": "run-southeast-battle-a01@3x.webp",
+      "sourceFile": "run-southeast-battle-a01-source.webp",
+      "sourcePixels": [
+        1312,
+        1199
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          92,
+          26,
+          1221,
+          1166
+        ],
+        "coreExtent": [
+          1129,
+          1140
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          91,
+          86,
+          677,
+          678
+        ],
+        "coreExtent": [
+          586,
+          592
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "2309c788d283bee429f4f0a744d068f4e0b7356d98f5f377b64a72a5fc1f5137",
+      "outputPngSHA256": "ad36bc985bf75f0aeed9c0586ceaa39d8f326b5c58911d7bf983a489c6f7dcd0",
+      "resampled": true,
+      "scale": 0.52,
+      "paddingOffset": [
+        43,
+        72
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "b93d66e7-0c40-408e-8267-870b70dac153",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "bytes": 240572,
+      "webpSHA256": "62d7f1adcfa109f1103c4052b5f37c44a3bc261d96d1e7abd873ebd2a11b128b",
+      "sourceBytes": 725826,
+      "sourceSHA256": "85248fb38df0b63eaf5fa2600772991486a324534521f4900915eb313533a939"
+    },
+    {
+      "id": "run-southeast-battle-a02",
+      "file": "run-southeast-battle-a02@3x.webp",
+      "sourceFile": "run-southeast-battle-a02-source.webp",
+      "sourcePixels": [
+        1284,
+        1225
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          15,
+          10,
+          1264,
+          1197
+        ],
+        "coreExtent": [
+          1249,
+          1187
+        ],
+        "boundaryMaxAlpha": 2
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          58,
+          70,
+          708,
+          687
+        ],
+        "coreExtent": [
+          650,
+          617
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "a940953d51caf624ebf8c34fdf51d3854f57aff830f849f9905dc9cf7fd44974",
+      "outputPngSHA256": "5d7dc2833166111127d9645685d85cc9339fc0c0d6cd0e21e5a4da9141ebc9ab",
+      "resampled": true,
+      "scale": 0.52,
+      "paddingOffset": [
+        50,
+        65
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "3aa9692b-5540-4da9-9dee-edb325e71167",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "bytes": 239830,
+      "webpSHA256": "6f6c5d97a2e3ae7edb8077ca1cc116da7ef10523eb3141af779da2de4a537a61",
+      "sourceBytes": 713672,
+      "sourceSHA256": "0c4fe426071c948296787e3238a56ddd9e4b6821696ebaa2abcd4239ee6ad5ac"
+    }
+  ],
+  "encoding": "Owner local Polytool towebp -q 100 -c; no pixel-exact promise",
+  "reviewNotes": [
+    "Two distinct candidate illustrations, similar forward stride; not a complete cycle.",
+    "Right-hand staff and face/costume require in-game comparison; staff trajectory differs between candidates.",
+    "Low alpha touches original canvas edge; no core pixels touch it. Padding does not recover clipped detail.",
+    "Source downscaled at common 0.52 ratio, no upscaling/mirroring; 768 output does not itself prove native detail at actual gameplay size.",
+    "No runtime changes."
+  ]
+}

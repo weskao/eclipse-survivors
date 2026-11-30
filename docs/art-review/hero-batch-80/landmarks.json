@@ -1,0 +1,410 @@
+{
+  "shadowblade-SW": {
+    "a04": {
+      "head": [
+        300,
+        225
+      ],
+      "hip": [
+        345,
+        390
+      ],
+      "foot": [
+        367,
+        690
+      ],
+      "phase": "contact",
+      "provenance": "visual estimate from displayed 768px WebP; not verified pixel measurement or physical contact"
+    },
+    "a06": {
+      "head": [
+        280,
+        215
+      ],
+      "hip": [
+        325,
+        379
+      ],
+      "foot": [
+        250,
+        670
+      ],
+      "phase": "contact",
+      "provenance": "visual estimate from displayed 768px WebP; not verified pixel measurement or physical contact"
+    },
+    "a08": {
+      "head": [
+        266,
+        240
+      ],
+      "hip": [
+        344,
+        420
+      ],
+      "foot": [
+        325,
+        682
+      ],
+      "phase": "contact",
+      "provenance": "visual estimate from displayed 768px WebP; not verified pixel measurement or physical contact"
+    },
+    "a10": {
+      "head": [
+        270,
+        252
+      ],
+      "hip": [
+        330,
+        423
+      ],
+      "foot": [
+        385,
+        664
+      ],
+      "phase": "flight",
+      "provenance": "visual estimate from displayed 768px WebP; not verified pixel measurement or physical contact"
+    }
+  },
+  "spirit-summoner-SW": {
+    "a02": {
+      "head": [
+        281,
+        178
+      ],
+      "hip": [
+        374,
+        375
+      ],
+      "foot": [
+        532,
+        685
+      ],
+      "phase": "contact",
+      "provenance": "visual estimate from displayed 768px WebP; not verified pixel measurement or physical contact"
+    },
+    "a03": {
+      "head": [
+        280,
+        170
+      ],
+      "hip": [
+        342,
+        374
+      ],
+      "foot": [
+        222,
+        699
+      ],
+      "phase": "contact",
+      "provenance": "visual estimate from displayed 768px WebP; not verified pixel measurement or physical contact"
+    },
+    "a07": {
+      "head": [
+        280,
+        217
+      ],
+      "hip": [
+        350,
+        398
+      ],
+      "foot": [
+        236,
+        698
+      ],
+      "phase": "contact",
+      "provenance": "visual estimate from displayed 768px WebP; not verified pixel measurement or physical contact"
+    },
+    "a08": {
+      "head": [
+        291,
+        213
+      ],
+      "hip": [
+        361,
+        402
+      ],
+      "foot": [
+        254,
+        685
+      ],
+      "phase": "contact",
+      "provenance": "visual estimate from displayed 768px WebP; not verified pixel measurement or physical contact"
+    },
+    "a13": {
+      "head": [
+        300,
+        211
+      ],
+      "hip": [
+        350,
+        412
+      ],
+      "foot": [
+        400,
+        678
+      ],
+      "phase": "contact",
+      "provenance": "visual estimate from displayed 768px WebP; not verified pixel measurement or physical contact"
+    },
+    "a14": {
+      "head": [
+        301,
+        214
+      ],
+      "hip": [
+        350,
+        410
+      ],
+      "foot": [
+        448,
+        682
+      ],
+      "phase": "contact",
+      "provenance": "visual estimate from displayed 768px WebP; not verified pixel measurement or physical contact"
+    },
+    "a15": {
+      "head": [
+        300,
+        208
+      ],
+      "hip": [
+        345,
+        416
+      ],
+      "foot": [
+        413,
+        630
+      ],
+      "phase": "flight",
+      "provenance": "visual estimate from displayed 768px WebP; not verified pixel measurement or physical contact"
+    },
+    "a16": {
+      "head": [
+        300,
+        211
+      ],
+      "hip": [
+        350,
+        412
+      ],
+      "foot": [
+        346,
+        695
+      ],
+      "phase": "contact",
+      "provenance": "visual estimate from displayed 768px WebP; not verified pixel measurement or physical contact"
+    }
+  },
+  "crimson-paladin-SW": {
+    "a05": {
+      "head": [
+        330,
+        211
+      ],
+      "hip": [
+        369,
+        386
+      ],
+      "foot": [
+        435,
+        650
+      ],
+      "phase": "contact",
+      "provenance": "visual estimate from displayed 768px WebP; not verified pixel measurement or physical contact"
+    },
+    "a06": {
+      "head": [
+        329,
+        170
+      ],
+      "hip": [
+        366,
+        375
+      ],
+      "foot": [
+        395,
+        690
+      ],
+      "phase": "contact",
+      "provenance": "visual estimate from displayed 768px WebP; not verified pixel measurement or physical contact"
+    },
+    "a08": {
+      "head": [
+        357,
+        184
+      ],
+      "hip": [
+        370,
+        388
+      ],
+      "foot": [
+        412,
+        683
+      ],
+      "phase": "contact",
+      "provenance": "visual estimate from displayed 768px WebP; not verified pixel measurement or physical contact"
+    },
+    "a09": {
+      "head": [
+        357,
+        184
+      ],
+      "hip": [
+        370,
+        388
+      ],
+      "foot": [
+        264,
+        716
+      ],
+      "phase": "contact",
+      "provenance": "visual estimate from displayed 768px WebP; not verified pixel measurement or physical contact"
+    },
+    "a10": {
+      "head": [
+        357,
+        184
+      ],
+      "hip": [
+        370,
+        388
+      ],
+      "foot": [
+        475,
+        562
+      ],
+      "phase": "flight",
+      "provenance": "visual estimate from displayed 768px WebP; not verified pixel measurement or physical contact"
+    }
+  },
+  "crimson-paladin-N": {
+    "a04": {
+      "head": [
+        380,
+        70
+      ],
+      "hip": [
+        385,
+        335
+      ],
+      "foot": [
+        371,
+        732
+      ],
+      "phase": "contact",
+      "provenance": "visual estimate from displayed 768px WebP; not verified pixel measurement or physical contact"
+    },
+    "a05": {
+      "head": [
+        380,
+        70
+      ],
+      "hip": [
+        382,
+        335
+      ],
+      "foot": [
+        365,
+        732
+      ],
+      "phase": "contact",
+      "provenance": "visual estimate from displayed 768px WebP; not verified pixel measurement or physical contact"
+    },
+    "a06": {
+      "head": [
+        380,
+        70
+      ],
+      "hip": [
+        382,
+        335
+      ],
+      "foot": [
+        350,
+        547
+      ],
+      "phase": "flight",
+      "provenance": "visual estimate from displayed 768px WebP; not verified pixel measurement or physical contact"
+    },
+    "a08": {
+      "head": [
+        400,
+        75
+      ],
+      "hip": [
+        401,
+        333
+      ],
+      "foot": [
+        365,
+        711
+      ],
+      "phase": "contact",
+      "provenance": "visual estimate from displayed 768px WebP; not verified pixel measurement or physical contact"
+    },
+    "a09": {
+      "head": [
+        400,
+        75
+      ],
+      "hip": [
+        401,
+        333
+      ],
+      "foot": [
+        375,
+        537
+      ],
+      "phase": "flight",
+      "provenance": "visual estimate from displayed 768px WebP; not verified pixel measurement or physical contact"
+    },
+    "a10": {
+      "head": [
+        375,
+        74
+      ],
+      "hip": [
+        386,
+        340
+      ],
+      "foot": [
+        360,
+        728
+      ],
+      "phase": "contact",
+      "provenance": "visual estimate from displayed 768px WebP; not verified pixel measurement or physical contact"
+    },
+    "a11": {
+      "head": [
+        375,
+        74
+      ],
+      "hip": [
+        392,
+        338
+      ],
+      "foot": [
+        384,
+        720
+      ],
+      "phase": "contact",
+      "provenance": "visual estimate from displayed 768px WebP; not verified pixel measurement or physical contact"
+    },
+    "a12": {
+      "head": [
+        375,
+        74
+      ],
+      "hip": [
+        390,
+        339
+      ],
+      "foot": [
+        412,
+        721
+      ],
+      "phase": "contact",
+      "provenance": "visual estimate from displayed 768px WebP; not verified pixel measurement or physical contact"
+    }
+  }
+}

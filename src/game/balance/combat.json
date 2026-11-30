@@ -76,6 +76,8 @@
     }
   },
   "heroHitFeedback": {
+    "normal": { "shakePx": 0, "seconds": 0.28 },
+    "bodyRecoilPx": 5,
     "heavyLossFraction": 0.22,
     "extremeLossFraction": 0.35,
     "heavy": {

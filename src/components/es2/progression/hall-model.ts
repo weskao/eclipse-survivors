@@ -1,5 +1,4 @@
 import { t } from '../../../i18n'
-import { skillImageSrc } from '../../../game/ui-art'
 import { getResearchStates, getEquipmentStates, getBonusStates } from '../../../game/content/meta/progression'
 import type { MetaState } from '../../../game/content/meta/state'
 import type { Profile } from '../../../meta/types'
@@ -38,7 +37,11 @@ const icons: Record<string, AbilityId> = {
   'knight-aegis': 'shield', 'ranger-quiver': 'multi', 'wizard-focus': 'bolt',
   'ember-spark': 'orb', 'wanderer-kit': 'magnet', 'guardian-vow': 'maxhp',
 }
-const art = (id: string) => skillImageSrc(icons[id] ?? 'shield')
+// Same authored stills as the original skill cards, now with Vite content hashes.
+const legacyStills = import.meta.glob<string>('/assets/skill-icons/*@3x.webp', {
+  eager: true, query: '?url', import: 'default',
+})
+const art = (id: string) => legacyStills['/assets/skill-icons/' + icons[id] + '@3x.webp'] ?? ''
 const effectPart = (rank:number,perRank:number,flat:boolean):HallNumericValue=>({
   value:Number((rank*perRank*(flat?1:100)).toFixed(2)),precision:2,
   format:value=>'+'+value+(flat?'':'%'),

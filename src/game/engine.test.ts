@@ -642,6 +642,32 @@ describe('keyboard and focus', () => {
     }
   })
 
+  it.each([
+    ['mouse', new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' })],
+    ['touch', new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch' })],
+    ['pen', new PointerEvent('pointerup', { bubbles: true, pointerType: 'pen' })],
+    ['Space', new KeyboardEvent('keydown', { bubbles: true, code: 'Space' })],
+    ['Enter', new KeyboardEvent('keydown', { bubbles: true, code: 'Enter' })],
+  ])('keeps lobby settings in place until the %s click completes', (_, event) => {
+    const header = document.createElement('div')
+    header.className = 'es2-top-actions'
+    const settings = document.createElement('button')
+    settings.dataset.es2Settings = ''
+    const unlock = document.createElement('button')
+    unlock.dataset.es2AudioUnlock = ''
+    header.append(settings, unlock)
+    document.body.append(header)
+    settings.addEventListener('click', engine.openSettings)
+    try {
+      settings.dispatchEvent(event)
+      expect(engine.ui.audioUnlocked).toBe(false)
+      settings.click()
+      expect(engine.ui.audioUnlocked).toBe(true)
+      expect(engine.ui.settingsOpen).toBe(true)
+      expect(audio.cues).toEqual(['ui'])
+    } finally { header.remove() }
+  })
+
   it('recovers from completed tab clicks even when a context already exists', () => {
     const button = document.createElement('button')
     button.dataset.uiSfx = 'select'
@@ -942,4 +968,106 @@ it('keeps the dedicated Shadowblade Q cue while damaging an explicit nearby targ
   expect(engine.activateHeroSpecial()).toBe(true)
   expect(engine.state.mobs[0]!.hp).toBeLessThan(10000)
   expect(audio.cues).toEqual(['shadowblade-special'])
+})
+
+
+describe('held movement across combat rewards', () => {
+  it.each(['level', 'chest', 'legendary'] as const)('resumes held keyboard direction after %s without another keydown', kind => {
+    const stop = engine.listen(window)
+    try {
+      engine.start()
+      const s = engine.state, hero = s.hero!
+      s.mobs = []; s.spawnT = 100; s.nextEventAt = Infinity
+      key('KeyD')
+      if (kind === 'level') engine.testApi.level()
+      else {
+        s.events = [{ id: 1, kind: 'chest', tier: kind === 'legendary' ? 'legendary' : 'common', x: hero.x, y: hero.y, expiresAt: s.time + 30 }]
+        engine.advance(.016)
+      }
+      expect(engine.ui.mode).toBe('level')
+      const x = hero.x
+      engine.advance(.05)
+      expect(hero.x).toBe(x)
+      if (kind === 'level') engine.chooseUpgrade(engine.ui.upgrades[0]!.id)
+      else engine.chooseTreasure(engine.ui.specialChoice!.items[0]!.id)
+      engine.advance(.05)
+      expect(hero.x).toBeGreaterThan(x)
+    } finally { stop() }
+  })
+  it('does not resume a direction released during a reward, but tracks a new direction pressed inside it', () => {
+    const stop = engine.listen(window)
+    const block = (event: KeyboardEvent) => event.stopImmediatePropagation()
+    document.addEventListener('keydown', block)
+    try {
+      engine.start()
+      const s = engine.state, hero = s.hero!
+      s.mobs = []; s.spawnT = 100
+      key('KeyD')
+      engine.testApi.level()
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyD' }))
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyA', bubbles: true }))
+      engine.chooseUpgrade(engine.ui.upgrades[0]!.id)
+      const x = hero.x
+      engine.advance(.05)
+      expect(hero.x).toBeLessThan(x)
+    } finally { document.removeEventListener('keydown', block); stop() }
+  })
+  it('retains a held stick through queued level choices and respects release during the picker', () => {
+    engine.start()
+    const s = engine.state, hero = s.hero!
+    s.mobs = []; s.spawnT = 100
+    engine.setStick({ x: 1, y: 0 })
+    engine.testApi.level()
+    engine.testApi.level()
+    engine.chooseUpgrade(engine.ui.upgrades[0]!.id)
+    expect(engine.ui.mode).toBe('level')
+    engine.chooseUpgrade(engine.ui.upgrades[0]!.id)
+    const x = hero.x
+    engine.advance(.05)
+    expect(hero.x).toBeGreaterThan(x)
+    const speedBeforeRelease = hero.vx
+    engine.testApi.level()
+    engine.setStick(null)
+    engine.chooseUpgrade(engine.ui.upgrades[0]!.id)
+    engine.advance(.05)
+    expect(hero.vx).toBeLessThan(speedBeforeRelease)
+  })
+})
+
+it.each(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'] as const)('casts %s active skill while the hero is moving without clearing input', id => {
+  engine.selectHero(id)
+  engine.start()
+  const s = engine.state, hero = s.hero!
+  s.mobs = []; s.spawnT = 100; s.nextEventAt = Infinity
+  expect(engine.ui.heroId).toBe(id)
+  engine.setStick({ x: 1, y: 0 })
+  engine.advance(.05)
+  expect(hero.vx).toBeGreaterThan(0)
+  expect(engine.activateHeroSpecial()).toBe(true)
+  const x = hero.x
+  engine.advance(.05)
+  expect(hero.vx).toBeGreaterThan(0)
+  expect(hero.x).toBeGreaterThan(x)
+})
+
+describe('settled expedition equipment', () => {
+  it('captures the final earned ranks at victory, even before the next HUD refresh, and clears on a new run', () => {
+    engine.selectRunMode('quick')
+    engine.selectHero('knight')
+    engine.start()
+    const s = engine.state
+    s.mobs = []
+    s.hero!.skills.damage = 3
+    s.time = DURATION - .01
+    s.bossSpawned = true
+    s.bossDefeated = true
+    engine.advance(.033)
+    expect(engine.ui.mode).toBe('result')
+    expect(engine.ui.resultSkills).toContainEqual(expect.objectContaining({ id: 'damage', level: 3, description: '所有傷害 +28%' }))
+    const snapshot = engine.ui.resultSkills
+    s.hero!.skills.damage = 5
+    expect(snapshot?.find(skill => skill.id === 'damage')?.level).toBe(3)
+    engine.start()
+    expect(engine.ui.resultSkills).toEqual([])
+  })
 })

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { step } from './step'
 import { hit } from './combat'
+import { BALANCE } from './config'
 import { DURATION } from './constants'
 import { seeded, setRandom } from './math'
 import { createHero, createState } from './state'
@@ -82,7 +83,7 @@ describe('step', () => {
   it('mobs approach and warn before a contact strike', () => {
     const { s, hero } = setup()
     const far = mob(100, 0, { speed: 77 })
-    const touching = mob(0, 20)
+    const touching = mob(0, 40) // in attack range, outside the body hitbox
     s.mobs.push(far, touching)
     const hooks = spyHooks()
     step(s, 0.1, still, hooks)
@@ -377,4 +378,12 @@ describe('ES3 multikill feedback', () => {
     step(s, 0.016, still, hooks)
     expect(hooks.sfx.mock.calls.filter(([cue]) => cue === 'massKill')).toHaveLength(1)
   })
+})
+
+it('takes body contact damage before the enemy finishes its warning', () => {
+  const {s,hero}=setup()
+  s.mobs.push(mob(0,20))
+  step(s,.016,still,spyHooks())
+  expect(hero.hp).toBe(hero.max-BALANCE.enemies.contactDamage.slime)
+  expect(hero.inv).toBe(1)
 })

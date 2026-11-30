@@ -1,0 +1,638 @@
+{
+  "status": "QA_PENDING",
+  "hero": "spirit-summoner",
+  "heroId": "spirit-summoner",
+  "pose": "run",
+  "direction": "SW",
+  "sourceDirection": "SW",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "completeEightDirections": false,
+  "mirrorAllowed": false,
+  "frameCount": 8,
+  "maxDisplayCSSPixelsReference": 147,
+  "sourceProvenance": {
+    "referenceCommit": "b36f61d79bea8bbf4dc3aa701314251fc36d17b5",
+    "referenceBranch": "feature/es4-adventurer-hall-skill-ecosystem",
+    "portraitPath": "src/assets/es2/production/heroes/spirit-summoner-portrait@3x.webp",
+    "portraitBlob": "a13cba0811ba3f969e29aaa0049f93b5162e0cbb",
+    "battleCandidatePath": "src/assets/es2/production/heroes/spirit-summoner/candidates/run-e-2026-11-26-batch-25/run-e-4frames@3x.webp",
+    "battleCandidateBlob": "55a0122b0719a341433be6b8265869dc271c93c6",
+    "reviewedCandidateBlobs": [
+      "8820908c10126d8b6e0e20b6e343185be27d00ba"
+    ],
+    "swAtlasBlob": "795fd1bed875af17efd5a97e26a64f6527540fbe",
+    "swAtlasImageRead": false,
+    "referenceConditioningVerified": false,
+    "reuseDecision": "Right-hand staff prohibits unverified SE reflection. Preserve existing SW candidates; new poses for review only.",
+    "sourceSheets": [
+      {
+        "file": "spirit-summoner-sw-variant-a-source.png",
+        "sha256": "73f1167645e756db42ad9df2a811b4be8ca2471fc681a6c3bee566fb8d99f6f6",
+        "size": [
+          2172,
+          724
+        ],
+        "generationId": "44000ac5-6eeb-46c3-a331-90bd76230ea2",
+        "grid": [
+          4,
+          1
+        ]
+      },
+      {
+        "file": "spirit-summoner-sw-variant-b-source.png",
+        "sha256": "aa71d45163b0c8b6323c403cbe8d7626ac93070e7280540bfb4b796d7d90061c",
+        "size": [
+          2172,
+          724
+        ],
+        "generationId": "9a9d89bd-2b58-4071-97c8-48660f815bfe",
+        "grid": [
+          4,
+          1
+        ]
+      }
+    ]
+  },
+  "frames": [
+    {
+      "id": "spirit-summoner-run-sw-battle-a09",
+      "file": "spirit-summoner-run-sw-battle-a09@3x.webp",
+      "sourceFile": "spirit-summoner-run-sw-battle-a09-source.webp",
+      "sourcePixels": [
+        543,
+        724
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          21,
+          47,
+          509,
+          624
+        ],
+        "coreExtent": [
+          488,
+          577
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          133,
+          69,
+          621,
+          646
+        ],
+        "coreExtent": [
+          488,
+          577
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "071159da5421c947ffa02cd40faa38cdf33c270405738a69ed0876acd8e4e074",
+      "outputPngSHA256": "438347de9964fbd9285a0fbb9d2de3433109eb62fea05ee81ea955914d33f400",
+      "sourceSheetSHA256": "73f1167645e756db42ad9df2a811b4be8ca2471fc681a6c3bee566fb8d99f6f6",
+      "sourceSheetCellRect": [
+        0,
+        0,
+        543,
+        724
+      ],
+      "sourceSheetVariant": "A",
+      "sourceSheetFile": "spirit-summoner-sw-variant-a-source.png",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        112,
+        22
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "44000ac5-6eeb-46c3-a331-90bd76230ea2",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "bent-knee compression / feet close; unverified phase and identity. Variant A; do not concatenate variants into a sequence. No direct source-image conditioning verified. Source sheet crop kept without interpolation; crown, staff, costume and anatomy require QA.",
+      "sourceCoreMinPixelsPer147DisplayPixel": 3.32,
+      "bytes": 218132,
+      "webpSHA256": "cd7c9b5f169d6828411be4a9479745daed8d43018b6704c71499bf7ad1d0f8a9",
+      "sourceBytes": 217200,
+      "sourceSHA256": "17d1c46847678b8d05790b12e294d8d05589a984f5a44802ea82247d333793a6"
+    },
+    {
+      "id": "spirit-summoner-run-sw-battle-a10",
+      "file": "spirit-summoner-run-sw-battle-a10@3x.webp",
+      "sourceFile": "spirit-summoner-run-sw-battle-a10-source.webp",
+      "sourcePixels": [
+        543,
+        724
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          21,
+          28,
+          512,
+          655
+        ],
+        "coreExtent": [
+          491,
+          627
+        ],
+        "boundaryMaxAlpha": 2
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          133,
+          50,
+          624,
+          677
+        ],
+        "coreExtent": [
+          491,
+          627
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "efaebb8c3dab9b582ad8ac132f30f400d9df81d7a3adc2758bf14f98b001d15e",
+      "outputPngSHA256": "b01216df0f370367d625a23c27e540f5f6ac76bc1062e04dddc3e6e87b8cb052",
+      "sourceSheetSHA256": "73f1167645e756db42ad9df2a811b4be8ca2471fc681a6c3bee566fb8d99f6f6",
+      "sourceSheetCellRect": [
+        543,
+        0,
+        543,
+        724
+      ],
+      "sourceSheetVariant": "A",
+      "sourceSheetFile": "spirit-summoner-sw-variant-a-source.png",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        112,
+        22
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "44000ac5-6eeb-46c3-a331-90bd76230ea2",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "raised-knee passing pose; unverified phase and identity. Variant A; do not concatenate variants into a sequence. No direct source-image conditioning verified. Source sheet crop kept without interpolation; crown, staff, costume and anatomy require QA.",
+      "sourceCoreMinPixelsPer147DisplayPixel": 3.34,
+      "bytes": 225344,
+      "webpSHA256": "7acb678c2b9d49610dd7fe8b70d714d458bfa5f1cd5985ce79befdb228f9846f",
+      "sourceBytes": 224560,
+      "sourceSHA256": "669a9d555c9188d721040d4cc315ab9e456a47cd0619e752962fc6b5514e44c2"
+    },
+    {
+      "id": "spirit-summoner-run-sw-battle-a11",
+      "file": "spirit-summoner-run-sw-battle-a11@3x.webp",
+      "sourceFile": "spirit-summoner-run-sw-battle-a11-source.webp",
+      "sourcePixels": [
+        543,
+        724
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          21,
+          33,
+          518,
+          596
+        ],
+        "coreExtent": [
+          497,
+          563
+        ],
+        "boundaryMaxAlpha": 2
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          133,
+          55,
+          630,
+          618
+        ],
+        "coreExtent": [
+          497,
+          563
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "e8626f9c8165f5905d5d2a290285cea6e2347c6ba97baed84015c6abb8fa6acd",
+      "outputPngSHA256": "456ea6bbffc3788ee85af06147c8f6de0a05f8196940109c81724711a804e5c7",
+      "sourceSheetSHA256": "73f1167645e756db42ad9df2a811b4be8ca2471fc681a6c3bee566fb8d99f6f6",
+      "sourceSheetCellRect": [
+        1086,
+        0,
+        543,
+        724
+      ],
+      "sourceSheetVariant": "A",
+      "sourceSheetFile": "spirit-summoner-sw-variant-a-source.png",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        112,
+        22
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "44000ac5-6eeb-46c3-a331-90bd76230ea2",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "compact airborne pose; unverified phase and identity. Variant A; do not concatenate variants into a sequence. No direct source-image conditioning verified. Source sheet crop kept without interpolation; crown, staff, costume and anatomy require QA.",
+      "sourceCoreMinPixelsPer147DisplayPixel": 3.381,
+      "bytes": 217028,
+      "webpSHA256": "888476813d47effa4a6639fd9d508c5468825bbe8b7ab08c0dae31fbde34aa91",
+      "sourceBytes": 216302,
+      "sourceSHA256": "c0feac314035c15930f8248027b5d9b5958577eaa737e1ba2523a8e29a12d713"
+    },
+    {
+      "id": "spirit-summoner-run-sw-battle-a12",
+      "file": "spirit-summoner-run-sw-battle-a12@3x.webp",
+      "sourceFile": "spirit-summoner-run-sw-battle-a12-source.webp",
+      "sourcePixels": [
+        543,
+        724
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          21,
+          39,
+          518,
+          673
+        ],
+        "coreExtent": [
+          497,
+          634
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          133,
+          61,
+          630,
+          695
+        ],
+        "coreExtent": [
+          497,
+          634
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "6966705fab099c9cbd77019d90040e3127d1f1e02824fca6dd3ca7b08b768550",
+      "outputPngSHA256": "84b697d895ab0966f439b0ac6b5b867dfebd9a04aabaf7fc998945ce300b34a0",
+      "sourceSheetSHA256": "73f1167645e756db42ad9df2a811b4be8ca2471fc681a6c3bee566fb8d99f6f6",
+      "sourceSheetCellRect": [
+        1629,
+        0,
+        543,
+        724
+      ],
+      "sourceSheetVariant": "A",
+      "sourceSheetFile": "spirit-summoner-sw-variant-a-source.png",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        112,
+        22
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "44000ac5-6eeb-46c3-a331-90bd76230ea2",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "extended stride candidate; unverified phase and identity. Variant A; do not concatenate variants into a sequence. No direct source-image conditioning verified. Source sheet crop kept without interpolation; crown, staff, costume and anatomy require QA.",
+      "sourceCoreMinPixelsPer147DisplayPixel": 3.381,
+      "bytes": 218000,
+      "webpSHA256": "75ce9e15a4bca35e7b33713ae6d49288c885980244c3ecff69594c116c11fbb8",
+      "sourceBytes": 216752,
+      "sourceSHA256": "53f09b87eb388f88227ba29c763b42eec3c7973e3fbd1c6b3ada3664282267c7"
+    },
+    {
+      "id": "spirit-summoner-run-sw-battle-a13",
+      "file": "spirit-summoner-run-sw-battle-a13@3x.webp",
+      "sourceFile": "spirit-summoner-run-sw-battle-a13-source.webp",
+      "sourcePixels": [
+        543,
+        724
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          21,
+          58,
+          510,
+          656
+        ],
+        "coreExtent": [
+          489,
+          598
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          133,
+          80,
+          622,
+          678
+        ],
+        "coreExtent": [
+          489,
+          598
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "1a670226e8519c9053fa3792354b0e19568b033b354538a2a8aed00a41ad240f",
+      "outputPngSHA256": "75dcc9b7763abb967dc34bf4d67979041195fe23fe515cae7d31c533e8f8772a",
+      "sourceSheetSHA256": "aa71d45163b0c8b6323c403cbe8d7626ac93070e7280540bfb4b796d7d90061c",
+      "sourceSheetCellRect": [
+        0,
+        0,
+        543,
+        724
+      ],
+      "sourceSheetVariant": "B",
+      "sourceSheetFile": "spirit-summoner-sw-variant-b-source.png",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        112,
+        22
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "9a9d89bd-2b58-4071-97c8-48660f815bfe",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "bent-knee compression / feet close; unverified phase and identity. Variant B; do not concatenate variants into a sequence. No direct source-image conditioning verified. Source sheet crop kept without interpolation; crown, staff, costume and anatomy require QA.",
+      "sourceCoreMinPixelsPer147DisplayPixel": 3.327,
+      "bytes": 205624,
+      "webpSHA256": "acb6c5e601044f0beee6d82142be26489eaeba8b1c9918f10b4fd5f9a0fd8db6",
+      "sourceBytes": 204496,
+      "sourceSHA256": "f3a5e0f6338e3b6eb01b32c59d4cefbff083cf95273368aeea06d056d19c7ac2"
+    },
+    {
+      "id": "spirit-summoner-run-sw-battle-a14",
+      "file": "spirit-summoner-run-sw-battle-a14@3x.webp",
+      "sourceFile": "spirit-summoner-run-sw-battle-a14-source.webp",
+      "sourcePixels": [
+        543,
+        724
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          14,
+          57,
+          513,
+          661
+        ],
+        "coreExtent": [
+          499,
+          604
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          126,
+          79,
+          625,
+          683
+        ],
+        "coreExtent": [
+          499,
+          604
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "69f8b6d59e4d930c9acc6c8a9e895fdc708427933f9c21d30a2bfa640ddb419a",
+      "outputPngSHA256": "ff95246ce243ce4af5064eedb1b2d24fa2837a70814ba49b2b999be501149c70",
+      "sourceSheetSHA256": "aa71d45163b0c8b6323c403cbe8d7626ac93070e7280540bfb4b796d7d90061c",
+      "sourceSheetCellRect": [
+        543,
+        0,
+        543,
+        724
+      ],
+      "sourceSheetVariant": "B",
+      "sourceSheetFile": "spirit-summoner-sw-variant-b-source.png",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        112,
+        22
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "9a9d89bd-2b58-4071-97c8-48660f815bfe",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "raised-knee passing pose; unverified phase and identity. Variant B; do not concatenate variants into a sequence. No direct source-image conditioning verified. Source sheet crop kept without interpolation; crown, staff, costume and anatomy require QA.",
+      "sourceCoreMinPixelsPer147DisplayPixel": 3.395,
+      "bytes": 205434,
+      "webpSHA256": "d91dc6cca46d5a516072f5e1dc751cf365a0b0a8671d9cb0ce4eea789a5e08e3",
+      "sourceBytes": 204896,
+      "sourceSHA256": "85987d7094dca073df5d1e9f1e26e16750c92d50aef5ef35288e6d45a6b2f900"
+    },
+    {
+      "id": "spirit-summoner-run-sw-battle-a15",
+      "file": "spirit-summoner-run-sw-battle-a15@3x.webp",
+      "sourceFile": "spirit-summoner-run-sw-battle-a15-source.webp",
+      "sourcePixels": [
+        543,
+        724
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          21,
+          56,
+          513,
+          609
+        ],
+        "coreExtent": [
+          492,
+          553
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          133,
+          78,
+          625,
+          631
+        ],
+        "coreExtent": [
+          492,
+          553
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "179d178b7cb3fa1d493ec9f91af8319371661f819e668d08829036c16a7a9eb6",
+      "outputPngSHA256": "e13780db429b8027add66910cba4e1a203147cf1e03c1874f48cfbc23080cfcc",
+      "sourceSheetSHA256": "aa71d45163b0c8b6323c403cbe8d7626ac93070e7280540bfb4b796d7d90061c",
+      "sourceSheetCellRect": [
+        1086,
+        0,
+        543,
+        724
+      ],
+      "sourceSheetVariant": "B",
+      "sourceSheetFile": "spirit-summoner-sw-variant-b-source.png",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        112,
+        22
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "9a9d89bd-2b58-4071-97c8-48660f815bfe",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "compact airborne pose; unverified phase and identity. Variant B; do not concatenate variants into a sequence. No direct source-image conditioning verified. Source sheet crop kept without interpolation; crown, staff, costume and anatomy require QA.",
+      "sourceCoreMinPixelsPer147DisplayPixel": 3.347,
+      "bytes": 200568,
+      "webpSHA256": "ee3021f6d55b581291d9c8de1b9d104bd196f28ec2c0b607376965b76564e0f9",
+      "sourceBytes": 200224,
+      "sourceSHA256": "0a64f6879dadfdd86e37474ba5b83628672ffbae2b711eb632bcc9308a975dbb"
+    },
+    {
+      "id": "spirit-summoner-run-sw-battle-a16",
+      "file": "spirit-summoner-run-sw-battle-a16@3x.webp",
+      "sourceFile": "spirit-summoner-run-sw-battle-a16-source.webp",
+      "sourcePixels": [
+        543,
+        724
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          22,
+          54,
+          514,
+          671
+        ],
+        "coreExtent": [
+          492,
+          617
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          134,
+          76,
+          626,
+          693
+        ],
+        "coreExtent": [
+          492,
+          617
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "634af61858d6a49c0ce61a668d502dbc62a270817a8506b6550513c9a736e9c6",
+      "outputPngSHA256": "bee32f866817fd12cad7a4ede8b967736c0c35a371f40c3beec635a22b029839",
+      "sourceSheetSHA256": "aa71d45163b0c8b6323c403cbe8d7626ac93070e7280540bfb4b796d7d90061c",
+      "sourceSheetCellRect": [
+        1629,
+        0,
+        543,
+        724
+      ],
+      "sourceSheetVariant": "B",
+      "sourceSheetFile": "spirit-summoner-sw-variant-b-source.png",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        112,
+        22
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "9a9d89bd-2b58-4071-97c8-48660f815bfe",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "extended stride candidate; unverified phase and identity. Variant B; do not concatenate variants into a sequence. No direct source-image conditioning verified. Source sheet crop kept without interpolation; crown, staff, costume and anatomy require QA.",
+      "sourceCoreMinPixelsPer147DisplayPixel": 3.347,
+      "bytes": 200238,
+      "webpSHA256": "839e48ea3ec5f7bf2cc3aa0b48bd7a0cc77074b8a2f1fe081192ed9ec1d38f6a",
+      "sourceBytes": 199718,
+      "sourceSHA256": "f5abdd8393b009305fb87193c41d2917b53370a8895fd4e8077fd090f146bd02"
+    }
+  ],
+  "reviewNotes": [
+    "Two alternative 4-frame source sheets, not 8 consecutive poses.",
+    "Source cells 543x724, no upscaling. 768 canvas is padding only.",
+    "Native 3x identity and in-game visual acceptance remain unverified.",
+    "Source sheets included in ZIP only; converted individual source crops and padded frames enter candidate directory.",
+    "No runtime, portrait, or release changes."
+  ]
+}
