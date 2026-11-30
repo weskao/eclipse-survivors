@@ -55,3 +55,75 @@ describe('final run skill inspection', () => {
     } finally { w.unmount() }
   })
 })
+
+function pointer(el: Element, type: 'pointerenter' | 'pointerleave', pointerType = 'mouse') {
+  const event = new MouseEvent(type)
+  Object.defineProperty(event, 'pointerType', { value: pointerType })
+  el.dispatchEvent(event)
+}
+
+describe('desktop preview and bounded equipment pages', () => {
+  it.each([true, false])('previews, pins, changes and unpins without hover overriding the pin (victory=%s)', async victory => {
+    const w = mount(Es2Result, { attachTo: document.body, props: { active: true, still: true, ending: '', summary: '', result: { ...run, victory }, skills } })
+    try {
+      const root = document.querySelector('.es2-result-skills')!
+      const damage = root.querySelector<HTMLButtonElement>('[data-result-skill="damage"]')!
+      const frost = root.querySelector<HTMLButtonElement>('[data-result-skill="frost"]')!
+      const detail = () => root.querySelector('[data-result-skill-detail]')
+      pointer(damage, 'pointerenter')
+      await nextTick()
+      expect(detail()?.textContent).toContain('銳利祝福')
+      expect(detail()?.getAttribute('data-pinned')).not.toBe('true')
+      pointer(root, 'pointerleave')
+      await nextTick()
+      expect(detail()).toBeNull()
+      pointer(damage, 'pointerenter')
+      damage.click()
+      await nextTick()
+      expect(detail()?.getAttribute('data-pinned')).toBe('true')
+      pointer(frost, 'pointerenter')
+      pointer(root, 'pointerleave')
+      await nextTick()
+      expect(detail()?.textContent).toContain('銳利祝福')
+      frost.click()
+      await nextTick()
+      expect(detail()?.textContent).toContain('寒霜新星')
+      frost.click()
+      await nextTick()
+      expect(detail()).toBeNull()
+      pointer(damage, 'pointerenter', 'touch')
+      await nextTick()
+      expect(detail()).toBeNull()
+      pointer(damage, 'pointerenter')
+      await nextTick()
+      expect(detail()?.textContent).toContain('銳利祝福')
+      detail()!.querySelector('button')!.click()
+      await nextTick()
+      expect(detail()).toBeNull()
+    } finally { w.unmount() }
+  })
+
+  it('renders at most six icons per page, including Q, and keeps pinned details across pages', async () => {
+    const more = (['speed', 'haste', 'maxhp', 'multi', 'orb', 'shield', 'heal'] as const).map(id => ({ ...skills[0]!, id, title: id }))
+    const w = mount(Es2Result, { attachTo: document.body, props: { active: true, still: true, ending: '', summary: '', result: run, skills: [...skills, ...more] } })
+    try {
+      const root = document.querySelector('.es2-result-skills')!
+      const ids = () => Array.from(root.querySelectorAll('[data-result-skill]'), el => el.getAttribute('data-result-skill'))
+      const button = (direction: string) => root.querySelector<HTMLButtonElement>('[data-result-skill-' + direction + ']')!
+      expect(ids()).toEqual(['hero-active', 'damage', 'frost', 'speed', 'haste', 'maxhp'])
+      expect(button('prev').disabled).toBe(true)
+      root.querySelector<HTMLButtonElement>('[data-result-skill="damage"]')!.click()
+      button('next').click()
+      await nextTick()
+      expect(ids()).toEqual(['multi', 'orb', 'shield', 'heal'])
+      expect(root.querySelector('[data-result-skill-detail]')?.textContent).toContain('銳利祝福')
+      expect(button('next').disabled).toBe(true)
+      button('prev').click()
+      await nextTick()
+      expect(ids()).toHaveLength(6)
+      await w.setProps({ result: { ...run, id: 'result-skills-next' } })
+      expect(document.querySelector('.es2-result-skills [data-result-skill-detail]')).toBeNull()
+      expect(document.querySelector('[data-result-skill="hero-active"]')).not.toBeNull()
+    } finally { w.unmount() }
+  })
+})
