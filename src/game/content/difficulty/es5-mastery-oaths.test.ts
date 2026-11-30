@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { resolveMasteryRunConfig, resolveRunConfig } from './run-config'
 import { createHero, createState } from '../../state'
 import { spawnMob } from '../../spawn'
