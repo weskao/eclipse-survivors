@@ -50,7 +50,14 @@ export function resolveMasteryRunConfig(mode: RunModeId, difficulty: MasteryDiff
   let points=0
   let healingMultiplier=1
   let ordinaryRerollReduction=0
+  let bloodMoonHorde=false
   for(const id of requested) {
+    if (id==='blood-moon-horde') {
+      if (mode==='chaos-arena' || mode==='boss-rush') throw new RangeError('Oath incompatible with mode')
+      bloodMoonHorde=true
+      points+=config.bloodMoonOathCandidate.points
+      continue
+    }
     if (id==='broken-pact') {
       ordinaryRerollReduction=config.rerollOathCandidate.reduction
       points+=config.rerollOathCandidate.points
@@ -71,5 +78,5 @@ export function resolveMasteryRunConfig(mode: RunModeId, difficulty: MasteryDiff
     points+=oath.points
   }
   if(points>config.oathPointCap)throw new RangeError('Oath budget exceeded')
-  return Object.freeze({mode,difficulty,modifiers:Object.freeze(modifiers),unscaledModifiers:Object.freeze(raw),healingMultiplier,ordinaryRerollReduction,oaths:Object.freeze([...requested]),eligibleRewardBonus:Math.min(config.masteryRewardCap,tier.eligibleRewardBonus+points*config.oathRewardPerPoint)})
+  return Object.freeze({mode,difficulty,modifiers:Object.freeze(modifiers),unscaledModifiers:Object.freeze(raw),healingMultiplier,ordinaryRerollReduction,bloodMoonHorde,oaths:Object.freeze([...requested]),eligibleRewardBonus:Math.min(config.masteryRewardCap,tier.eligibleRewardBonus+points*config.oathRewardPerPoint)})
 }

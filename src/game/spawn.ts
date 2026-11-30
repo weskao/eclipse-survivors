@@ -139,6 +139,8 @@ export function tickSpawning(s: GameState, dt: number, hooks: GameHooks, spawnBo
   if (s.spawnT <= 0) {
     const wave = describeWave(s.runMode, s.directorSeed, s.time)
     const stage = wave.stage
+    // Replace the scheduled swarm cohort, not its spawn count or cadence.
+    const encounter = stage === 'assault' && wave.encounter === 'swarm-rush' && s.difficulty && 'bloodMoonHorde' in s.difficulty && s.difficulty.bloodMoonHorde ? 'elite-invasion' : wave.encounter
     const frequency = runModifiers(s).spawnFrequency
     const multiplier = stage === 'assault' ? BALANCE.enemies.assaultIntervalMultiplier * BALANCE.enemies.encounterIntervalMultipliers[wave.encounter]
       : stage === 'reward' ? BALANCE.enemies.rewardIntervalMultiplier : 1
@@ -147,18 +149,18 @@ export function tickSpawning(s: GameState, dt: number, hooks: GameHooks, spawnBo
       if (stage === 'assault') {
         const angle = rand(0, TAU)
         const index = Math.floor(s.time / Math.max(s.spawnT, 0.18))
-        const plan = encounterSpawn(wave.encounter, index, angle)
+        const plan = encounterSpawn(encounter, index, angle)
         // Keep one clear sector in a pincer; never create a full blocking ring.
-        spawnMob(s, undefined, otherLiving, wave.encounter === 'elite-invasion' ? encounterSpawn(wave.encounter, 0, angle) : plan)
+        spawnMob(s, undefined, otherLiving, encounter === 'elite-invasion' ? encounterSpawn(encounter, 0, angle) : plan)
         if (wave.encounter === 'encirclement' || wave.encounter === 'swarm-rush' || (s.time > BALANCE.enemies.extraSpawnAfterSeconds && random() < BALANCE.enemies.extraSpawnChance + sceneBonus(s.currentScene))) {
-          spawnMob(s, undefined, otherLiving, encounterSpawn(wave.encounter, index + 1, angle + Math.PI * 0.5))
+          spawnMob(s, undefined, otherLiving, encounterSpawn(encounter, index + 1, angle + Math.PI * 0.5))
         }
       } else {
         spawnMob(s, undefined, otherLiving, undefined, true)
         if (s.time > BALANCE.enemies.extraSpawnAfterSeconds && random() < BALANCE.enemies.extraSpawnChance + sceneBonus(s.currentScene)) spawnMob(s, undefined, otherLiving, undefined, true)
       }
     }
-    if (factions) factionPulse(s, factions, wave.encounter, stage !== 'recovery')
+    if (factions) factionPulse(s, factions, encounter, stage !== 'recovery')
   }
   if (!s.bossSpawned && s.time > getMode(s.runMode).bossAt) {
     if (spawnBoss) spawnBoss(s, hooks)

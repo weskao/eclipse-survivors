@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { sceneBonus, spawnInterval, spawnMob, spawnOpeningWave, tickSpawning } from './spawn'
+import { resolveMasteryRunConfig } from './content/difficulty/run-config'
 import { ENEMY_DEFINITIONS } from './content/enemies/definitions'
 import { LEGACY_MONSTER_IDS } from './monster-catalog'
 import { createFactionBridge } from './content/enemies/integration'
@@ -258,4 +259,42 @@ it('Chaos Arena leaves subsequent waves to its objective scheduler', () => {
   const s = setup(); s.runMode = 'chaos-arena'; s.time = 15
   tickSpawning(s, .016, spyHooks())
   expect(s.mobs).toHaveLength(0)
+})
+
+describe('A04 Blood Moon Horde candidate', () => {
+  function run(oath: boolean, time = 20, seed = 0) {
+    const s=setup()
+    s.runMode='endless'; s.directorSeed=seed; s.bossSpawned=true; s.time=time; s.spawnT=0
+    s.difficulty=resolveMasteryRunConfig('endless','d3',['d3'],oath?['blood-moon-horde']:[])
+    const bridge=createFactionBridge({random:seeded(8)})
+    setRandom(seeded(12))
+    tickSpawning(s,.016,spyHooks(),undefined,0,bridge)
+    return {s,bridge}
+  }
+  it('replaces a scheduled swarm pulse for both actor owners, keeping cadence and population',()=>{
+    const a=run(false), b=run(true)
+    expect(a.s.mobs.length).toBeGreaterThan(0)
+    expect(b.s.mobs).toHaveLength(a.s.mobs.length)
+    expect(b.s.spawnT).toBe(a.s.spawnT)
+    expect(a.s.mobs.every(m=>!m.elite&&['slime','bat'].includes(m.type))).toBe(true)
+    expect(b.s.mobs.every(m=>m.elite&&['golem','goblin'].includes(m.type))).toBe(true)
+    expect(a.bridge.runtime.enemies).toHaveLength(1)
+    expect(b.bridge.runtime.enemies).toHaveLength(1)
+    expect(['shield-guardian','berserker']).toContain(b.bridge.runtime.enemies[0]!.kind)
+  })
+  it('does not replace other encounters or recovery',()=>{
+    const a=run(false,20,2),b=run(true,20,2)
+    expect(b.s.mobs).toEqual(a.s.mobs)
+    expect(run(true,42).s.mobs).toHaveLength(0)
+  })
+  it('only awards candidate points for compatible modes, and rejects duplicates',()=>{
+    const a=resolveMasteryRunConfig('standard','d3',['d3'],[])
+    const b=resolveMasteryRunConfig('standard','d3',['d3'],['blood-moon-horde'])
+    expect(b.bloodMoonHorde).toBe(true)
+    expect(b.modifiers).toEqual(a.modifiers)
+    expect(b.eligibleRewardBonus).toBeCloseTo(.21)
+    for(const mode of ['boss-rush','chaos-arena'] as const)
+      expect(()=>resolveMasteryRunConfig(mode,'d3',['d3'],['blood-moon-horde'])).toThrow()
+    expect(()=>resolveMasteryRunConfig('standard','d3',['d3'],['blood-moon-horde','blood-moon-horde'])).toThrow()
+  })
 })

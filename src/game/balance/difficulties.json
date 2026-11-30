@@ -76,6 +76,9 @@
     "reduction": 1,
     "points": 2
   },
+  "bloodMoonOathCandidate": {
+    "points": 2
+  },
   "oathRewardPerPoint": 0.03,
   "oathPointCap": 12,
   "masteryRewardCap": 0.76

@@ -60,6 +60,9 @@ describe('single-source numerical game balance', () => {
     expect(Number.isSafeInteger(config.rerollOathCandidate.points)).toBe(true)
     expect(config.rerollOathCandidate.points).toBeGreaterThan(0)
     expect(config.rerollOathCandidate.points).toBeLessThanOrEqual(config.oathPointCap)
+    expect(Number.isSafeInteger(config.bloodMoonOathCandidate.points)).toBe(true)
+    expect(config.bloodMoonOathCandidate.points).toBeGreaterThan(0)
+    expect(config.bloodMoonOathCandidate.points).toBeLessThanOrEqual(config.oathPointCap)
   })
 
   it('keeps all six hero starting stats in one typed configuration', () => {
