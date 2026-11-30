@@ -519,6 +519,7 @@ No release gates marked complete. Full browser runs 46465596492, 46465816580, 46
   - [x] Guard Hall purchase selection from stationary same-coordinate pointermove (not only pointerenter); isolated handler regression RED stationary failed, GREEN stationary/movement/leave passed; real component/browser CI pending.
   - [x] Defer combat-only hero/faction/VFX preloads until actual first expedition; isolated mount RED eager 1/1/1 → GREEN menu 0/0/0, twice warm 1/1/1; real browser and performance measurements pending.
 - [ ] S01-13: Documentation and changelog — Update root TODO IDs, Wave steps and Master references with evidence, bilingual player-visible changelog per release-process; version only coordinated with actual authorized release.
+  - [x] Matched build-policy screening: 324 pairs / 648 battles, all three seed jobs passed (#46475784087). Results require review before numeric changes.
 - [ ] S01-14: Exact HEAD CI — Commit/push only target, check every applicable workflow at exact HEAD; canceled/stale not pass; record blockers and separate Release-ready/Published gates.
   - [ ] Verify repair of baseline CI #46301628873: native @3x run-review filename validation and scroll-stable Hall purchase; rerun full verification on current HEAD. Existing RED confirmed; no GREEN claim yet.
 - [ ] S01-GATE: Release-ready (all required TDD/CI/QA evidence and scope complete).

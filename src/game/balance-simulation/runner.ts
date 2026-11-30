@@ -25,7 +25,7 @@ export function chooseScreeningUpgrade<T extends { id: string; level?: number; i
   return options.reduce<T|undefined>((best,item)=>!best||score(item)>score(best)?item:best,undefined)
 }
 
-export function chooseScreeningRelic<T extends {id:string;cursed:boolean}>(options: readonly T[], hero: {hp:number;max:number}, choice: BuildChoicePolicy): T | undefined {
+export function chooseScreeningRelic<T extends {id:string;cursed?:boolean}>(options: readonly T[], hero: {hp:number;max:number}, choice: BuildChoicePolicy): T | undefined {
   if(choice==='first')return options[0]
   const safe=options.filter(item=>!item.cursed)
   if(hero.hp/hero.max<.4){
