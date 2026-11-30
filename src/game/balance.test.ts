@@ -18,10 +18,10 @@ import { spawnInterval, spawnMob } from './spawn'
 const hooks = { sfx: vi.fn(), message: vi.fn(), offerUpgrades: vi.fn(), end: vi.fn() }
 
 describe('single-source numerical game balance', () => {
-  it('loads all fourteen independent domain JSON files including Hall without losing legacy domains', () => {
+  it('loads all fifteen independent domain JSON files including Hall and candidate difficulty without losing legacy domains', () => {
     const domains = [
       'world', 'heroes', 'progression', 'skills', 'weapons', 'events', 'enemies',
-      'combat', 'evolutions', 'modes', 'bosses', 'relics', 'meta', 'hall',
+      'combat', 'evolutions', 'modes', 'bosses', 'relics', 'meta', 'hall', 'difficulties',
     ] as const
     expect(Object.keys(BALANCE).sort()).toEqual([...domains].sort())
     for (const domain of domains) {
@@ -32,6 +32,19 @@ describe('single-source numerical game balance', () => {
     expect(existsSync(resolve(process.cwd(), 'src/game/balance/balance.json'))).toBe(false)
   })
 
+  it('contains only Stage 02 difficulty candidates with finite positive coefficients within caps', () => {
+    const { tiers, caps } = BALANCE.difficulties
+    expect(Object.keys(tiers)).toEqual(['d0', 'd1', 'd2'])
+    for (const tier of Object.values(tiers)) {
+      for (const key of Object.keys(caps) as Array<keyof typeof caps>) {
+        expect(Number.isFinite(tier[key])).toBe(true)
+        expect(tier[key]).toBeGreaterThan(0)
+        expect(tier[key]).toBeLessThanOrEqual(caps[key])
+      }
+      expect(tier.eligibleRewardBonus).toBeGreaterThanOrEqual(0)
+      expect(tier.eligibleRewardBonus).toBeLessThanOrEqual(1)
+    }
+  })
   it('keeps all six hero starting stats in one typed configuration', () => {
     for (const id of ['knight', 'ranger', 'wizard'] as const) {
       const expected = BALANCE.heroes.classic[id]

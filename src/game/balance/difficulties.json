@@ -1,0 +1,31 @@
+{
+  "tiers": {
+    "d0": {
+      "enemyHp": 0.85,
+      "enemyDamage": 0.8,
+      "enemySpeed": 0.95,
+      "spawnFrequency": 0.9,
+      "eligibleRewardBonus": 0
+    },
+    "d1": {
+      "enemyHp": 1,
+      "enemyDamage": 1,
+      "enemySpeed": 1,
+      "spawnFrequency": 1,
+      "eligibleRewardBonus": 0
+    },
+    "d2": {
+      "enemyHp": 1.15,
+      "enemyDamage": 1.1,
+      "enemySpeed": 1,
+      "spawnFrequency": 1.08,
+      "eligibleRewardBonus": 0.08
+    }
+  },
+  "caps": {
+    "enemyHp": 2.3,
+    "enemyDamage": 2,
+    "enemySpeed": 1.2,
+    "spawnFrequency": 1.75
+  }
+}

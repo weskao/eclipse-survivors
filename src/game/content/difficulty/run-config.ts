@@ -1,0 +1,26 @@
+import { BALANCE } from '../../config'
+import { getMode, MODES } from '../../../meta/modes'
+import type { RunModeId } from '../../../meta/types'
+
+export type DifficultyId = 'd0' | 'd1' | 'd2'
+export const difficultyIds = ['d0', 'd1', 'd2'] as const
+const adventurerModes: readonly RunModeId[] = ['quick', 'standard', 'endless', 'relic-hunt']
+
+/** Stage 02 candidate only. No engine, wallet or player UI consumes this yet. */
+export function resolveRunConfig(mode: RunModeId, requested: DifficultyId, enabled: boolean, unlocked: readonly DifficultyId[]) {
+  if (!Object.hasOwn(MODES, mode)) throw new RangeError('Unknown expedition mode')
+  const difficulty = enabled ? requested : 'd1'
+  if (!difficultyIds.includes(difficulty)) throw new RangeError('Unknown difficulty')
+  if (enabled && !unlocked.includes(difficulty)) throw new RangeError('Difficulty locked')
+  if (difficulty === 'd0' && !adventurerModes.includes(mode)) throw new RangeError('Difficulty incompatible with mode')
+  const base = getMode(mode).modifiers
+  const tier = BALANCE.difficulties.tiers[difficulty]
+  const caps = BALANCE.difficulties.caps
+  const modifiers = difficulty === 'd1' ? { ...base, enemySpeed: 1 } : {
+    enemyHp: Math.min(caps.enemyHp, base.enemyHp + tier.enemyHp - 1),
+    enemyDamage: Math.min(caps.enemyDamage, base.enemyDamage + tier.enemyDamage - 1),
+    spawnFrequency: Math.min(caps.spawnFrequency, base.spawnFrequency + tier.spawnFrequency - 1),
+    enemySpeed: Math.min(caps.enemySpeed, tier.enemySpeed),
+  }
+  return Object.freeze({ mode, difficulty, modifiers: Object.freeze(modifiers), eligibleRewardBonus: tier.eligibleRewardBonus })
+}
