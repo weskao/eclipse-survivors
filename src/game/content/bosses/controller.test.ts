@@ -435,7 +435,7 @@ describe('Boss timing integration', () => {
 })
 
 describe('Stage 04 isolated ordered phase transitions', () => {
-  it.each(['abyss-monarch','frost-sovereign'] as const)('%s preserves nonlethal burst damage and observes P2 then P3 with bounded recovery', id => {
+  it.each(Object.keys(BOSS_DEFINITIONS) as BossId[])('%s preserves nonlethal burst damage and observes P2 then P3 with bounded recovery', id => {
     const {state,hooks,controller,notices}=setup(true)
     const boss=controller.spawn(state,id,{x:170,y:0},hooks)!
     controller.tick(state,.01,hooks)
@@ -464,5 +464,55 @@ describe('Stage 04 isolated ordered phase transitions', () => {
     hit(state,boss,boss.max*.8,hooks)
     controller.tick(state,.01,hooks)
     expect(controller.hud(state)?.phase).toBe(3)
+  })
+})
+
+describe('Stage 04 lethal overflow conservation',()=>{
+  it.each(Object.keys(BOSS_DEFINITIONS) as BossId[])('%s defers only lethal remainder until both phase transitions and settles exactly once',id=>{
+    const {state,hooks,controller,notices}=setup(true)
+    const boss=controller.spawn(state,id,{x:170,y:0},hooks)!
+    const max=boss.max
+    const modified=vi.fn((amount:number)=>amount*2)
+    const hitHooks={...hooks,modifyOutgoingDamage:modified,hallSource:'basic' as const}
+    hit(state,boss,max*.75,hitHooks)
+    expect(boss.hp).toBe(1)
+    expect(state.kill).toBe(0)
+    expect(state.damageDealt).toBeCloseTo(max-1)
+    expect(state.stars).toHaveLength(0)
+    hit(state,boss,max,hitHooks)
+    expect(modified).toHaveBeenCalledTimes(1)
+    controller.tick(state,.01,hooks)
+    expect(controller.hud(state)?.phase).toBe(2)
+    state.mode='paused';controller.tick(state,10,hooks)
+    expect(state.kill).toBe(0)
+    state.mode='play';controller.tick(state,.9,hooks)
+    expect(controller.hud(state)?.phase).toBe(3)
+    expect(state.kill).toBe(0)
+    controller.tick(state,.9,hooks)
+    expect(boss.hp).toBe(0)
+    expect(state.kill).toBe(1)
+    expect(state.stars).toHaveLength(1)
+    expect(state.damageDealt).toBeCloseTo(max)
+    expect(state.combatTelemetry.overkill).toBeCloseTo(max*.5)
+    expect(state.combatTelemetry.damageBySource.basic.effective).toBeCloseTo(max)
+    expect(notices.filter(n=>n==='phase')).toHaveLength(2)
+    expect(notices.filter(n=>n==='reward')).toHaveLength(1)
+    controller.tick(state,10,hooks)
+    hit(state,boss,max,hooks)
+    expect(state.kill).toBe(1)
+  })
+  it('does not defer ordinary bosses or reward a discarded pending encounter',()=>{
+    const normal=setup()
+    const boss=normal.controller.spawn(normal.state,'abyss-monarch',{x:170,y:0},normal.hooks)!
+    hit(normal.state,boss,boss.max,normal.hooks)
+    expect(normal.state.kill).toBe(1)
+    const candidate=setup(true)
+    const pending=candidate.controller.spawn(candidate.state,'abyss-monarch',{x:170,y:0},candidate.hooks)!
+    hit(candidate.state,pending,pending.max,candidate.hooks)
+    candidate.controller.reset(candidate.state)
+    candidate.controller.tick(candidate.state,10,candidate.hooks)
+    expect(candidate.state.kill).toBe(0)
+    expect(candidate.state.stars).toHaveLength(0)
+    expect(pending.deferredBossHit).toBeUndefined()
   })
 })

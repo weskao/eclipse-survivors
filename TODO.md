@@ -547,6 +547,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 - [ ] S06-PRODUCTION: Public gameplay verified.
 
 ### Stage 07 — Mythic Awakening II
+- [ ] S07-OVERFLOW: Inherit Stage 04 lethal overflow conservation and extend isolated ordered phase gate to all four bosses; actual-source gate RED 2/8 → GREEN 8/8, real controller tests/CI pending. No public mythic form or attacks.
 - [ ] S07-SCOPE: B03/B04, D4–D5 and compatible A01–12; no unimplemented oath; domain ownership, TDD and evidence per roadmap.
   - [ ] Isolated D3–D5 stat resolver with only A01–03 effective stat oaths, immutable capped combined modifiers and ordinary tier parity; 11 isolated checks passed, real spawn Vitest/CI pending. No UI/settlement or mythic activation.
   - [ ] B03/B04 mechanics, remaining A04–12, unlock compatibility and actual reward acceptance pending; no public selection until complete.

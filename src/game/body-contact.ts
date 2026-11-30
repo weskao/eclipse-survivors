@@ -18,7 +18,7 @@ export function resolveBodyContact(s: GameState, hooks: GameHooks, factions?: re
   // Faction attack damage already contains the tier; apply the combined contact coefficient once.
   const factionModeDamage=modeDamage/(s.difficulty?.unscaledModifiers.enemyDamage??1)
   for(const e of s.mobs){
-    if(e.hp<=0 || (e.bodyContactSafeUntil??0)>s.time || (e.weaknessRemaining??0)>0) continue
+    if(e.hp<=0 || e.deferredBossHit || (e.bodyContactSafeUntil??0)>s.time || (e.weaknessRemaining??0)>0) continue
     const dx=e.x-hero.x,dy=e.y-hero.y
     if(dx*dx+dy*dy >= (e.r+tuning.contactHeroRadius)**2) continue
     // Only soften positive time-grown attack increments, preserving initial mode/elite pressure.

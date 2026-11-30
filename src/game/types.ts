@@ -66,6 +66,9 @@ export interface Mob {
   weaknessRemaining?: number
   /** Simulation-time protection during a boss phase transition. */
   bodyContactSafeUntil?: number
+  /** Candidate mythic-only terminal phase gate; no save or runtime flags in ordinary bosses. */
+  sequentialPhaseGate?: boolean
+  deferredBossHit?: { amount: number; raw: number; critical: boolean; source: Point | null; kind?: ContactKind; hallSource?: GameHooks['hallSource'] }
   visualHold?: number
   lastVisualHoldAt?: number
   rewardXpMultiplier?: number
