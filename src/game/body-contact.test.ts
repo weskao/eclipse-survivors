@@ -174,3 +174,15 @@ it.each(['d0','d1','d2'] as const)('softens only positive legacy contact growth 
     }
   }
 })
+
+it('keeps the additional elite contact premium at ten percent, independently of active ATK', () => {
+  const tuning=BALANCE.enemies
+  expect(tuning.contactEliteMultiplier).toBe(1.1)
+  const {s,hero}=setup()
+  const attack=Math.round(tuning.baseDamage*tuning.eliteDamageMultiplier)
+  const actor=mob({type:'golem',elite:true,dmg:attack})
+  s.mobs.push(actor)
+  resolveBodyContact(s,hooks)
+  expect(hero.max-hero.hp).toBe(Math.round(tuning.contactDamage.golem*attack/tuning.baseDamage*1.1))
+  expect(actor.dmg).toBe(attack)
+})

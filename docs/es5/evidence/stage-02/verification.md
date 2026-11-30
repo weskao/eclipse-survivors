@@ -18,3 +18,6 @@ Inbound 767005f9e294894f07220e7de45896ac2df24c37: named boss body damage bypasse
 
 ## Contact-growth candidate A
 Reconcile Stage 01 candidate 447e06d966272131a84682c2db8c5043c9f9df10 without replacing the Stage 02 combined coefficient. enemies.contactGrowthFactor = 0.5 (previous effective 1). Apply only positive live legacy attack increments; initial damage, elite multiplier, named boss/faction behavior and active attack remain unchanged. Source-body isolation RED 30 failures, GREEN 40/40, actual Vitest tier/mode coverage added. Candidate not yet release accepted; compare new D0/D1/D2 outcome evidence with Stage 01 same-config paired results.
+
+## Candidate B/C parity with Stage 01
+Match Stage 01 candidate 2172e4eac5d8cd094c7d2147b7b73baedde157ba: contact-only elite multiplier 1.25→1.10; Ranger HP 135→145 and ATK 22→24; Shadowblade HP 125→135. No active enemy ATK, HP, mode/difficulty coefficient, attack range, speed, Q, XP or reward changes. Isolated numeric guard RED 4 failures, GREEN 12/12; Vitest integration guards for contact and hero creation added. Stage 06 separates B/C screening; Stage 01 full combined matrix is pending. D0/D1/D2 scaling must stay compatible; candidate acceptance not claimed.
