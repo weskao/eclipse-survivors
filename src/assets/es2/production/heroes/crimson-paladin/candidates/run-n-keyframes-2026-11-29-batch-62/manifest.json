@@ -1,0 +1,96 @@
+{
+  "status": "QA_PENDING",
+  "hero": "crimson-paladin",
+  "heroId": "crimson-paladin",
+  "pose": "run",
+  "direction": "N",
+  "sourceDirection": "N",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "completeEightDirections": false,
+  "mirrorAllowed": false,
+  "frameCount": 1,
+  "sourceProvenance": {
+    "referenceCommit": "3b052172125815812043b56c3a87b38534c6a5d7",
+    "referenceBranch": "feature/es4-adventurer-hall-skill-ecosystem",
+    "portraitPath": "src/assets/es2/production/heroes/crimson-paladin-portrait@3x.webp",
+    "portraitBlob": "40c57775d2e3e61e524d6f86ac2bbf479728e167",
+    "battleCandidatePath": "src/assets/es2/production/heroes/crimson-paladin/run-attack@3x.webp",
+    "referenceConditioningVerified": false,
+    "battleCandidateBlob": "9550f00691d585623a64151c880393723454fe82"
+  },
+  "frames": [
+    {
+      "id": "crimson-paladin-run-n-battle-a03",
+      "file": "crimson-paladin-run-n-battle-a03@3x.webp",
+      "sourceFile": "crimson-paladin-run-n-battle-a03-source.webp",
+      "sourcePixels": [
+        1089,
+        1444
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          11,
+          1,
+          1074,
+          1405
+        ],
+        "coreExtent": [
+          1063,
+          1404
+        ],
+        "boundaryMaxAlpha": 6
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          127,
+          38,
+          638,
+          711
+        ],
+        "coreExtent": [
+          511,
+          673
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "1c51bc69af8304fc7f36220e9432e6d7b8ee06b372cb8890c7ff86c8a3176702",
+      "outputPngSHA256": "55f5b7cf50aff234c98099f4f55abd8dd50cad5c076c37eecc03589d3590c3d2",
+      "resampled": true,
+      "scale": 0.48,
+      "paddingOffset": [
+        122,
+        37
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "d59cadc6-b6b4-4e7e-89e4-9c051fbdac58",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "Halo core begins 1 pixel from top; possible source clipping; verify before runtime.",
+      "bytes": 157730,
+      "webpSHA256": "43e68a552045a2dfe678d5cb70584a2e5816f57fd8a4552ac9d13ff18d9c6971",
+      "sourceBytes": 541998,
+      "sourceSHA256": "3b032c2b2f6448c27884e41294c7710a33c92cbad2d289f19a04efd4504cfbb8"
+    }
+  ],
+  "reviewNotes": [
+    "Independent candidate poses, not a continuous animation.",
+    "Human identity, equipment, direction and anatomical anchors remain unverified.",
+    "Original PNGs are preserved in delivery; repository contains WebP conversions only.",
+    "Source alpha touches or approaches the edge; inspect original clipping.",
+    "No certified gait phase or contact anchor; no runtime wiring."
+  ]
+}

@@ -1,0 +1,251 @@
+{
+  "status": "QA_PENDING",
+  "hero": "crimson-paladin",
+  "heroId": "crimson-paladin",
+  "pose": "run",
+  "direction": "SW",
+  "sourceDirection": "SW",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "completeEightDirections": false,
+  "mirrorAllowed": false,
+  "frameCount": 3,
+  "sourceProvenance": {
+    "referenceCommit": "b3efb4c551908c2396dff806a200beaee19706f7",
+    "referenceBranch": "feature/es4-adventurer-hall-skill-ecosystem",
+    "portraitPath": "src/assets/es2/production/heroes/crimson-paladin-portrait@3x.webp",
+    "portraitBlob": "40c57775d2e3e61e524d6f86ac2bbf479728e167",
+    "battleCandidatePath": "src/assets/es2/production/heroes/crimson-paladin/candidates/sw-2026-11-24-batch-3/run-sw-4frames@3x.webp",
+    "battleCandidateBlob": "8e7fa85ccb00273772d6d7f52e88e52e0f131e2d",
+    "reviewedCandidateBlobs": [
+      "06f66254430fefe93f03fe84acb17475b0cef372",
+      "a88fc0c370719097d5d127baa15cc07ffb551e3f",
+      "31780799555df99d31695fdaf8ae4d4b97e64300"
+    ],
+    "reviewedManifests": [
+      "sw-2026-11-24-batch-3",
+      "run-sw-keyframes-2026-11-30-batch-76"
+    ],
+    "referenceConditioningVerified": false,
+    "reuseDecision": "Keep original SW atlas. Independent facing required because reflection reverses sword and shield. New passing and tucked gait candidates; no runtime activation."
+  },
+  "frames": [
+    {
+      "id": "crimson-paladin-run-sw-battle-a08",
+      "file": "crimson-paladin-run-sw-battle-a08@3x.webp",
+      "sourceFile": "crimson-paladin-run-sw-battle-a08-source.webp",
+      "sourcePixels": [
+        724,
+        724
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          37,
+          13,
+          701,
+          661
+        ],
+        "coreExtent": [
+          664,
+          648
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          59,
+          35,
+          723,
+          683
+        ],
+        "coreExtent": [
+          664,
+          648
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "14c02d6267d05f6186a4339b7f4e583e032e76864a9ee90e4d5fdb40921a5a50",
+      "outputPngSHA256": "f252d347a421cf3b40ba497820bfc4da9f7bb6d454f3db68d24ca2051122c2a3",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        22,
+        22
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "62603228-7fb2-4697-b147-0d64469f9ddd",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceSheet": "southwest-passing-set.png",
+      "sourceSheetSHA256": "228d39931dfb6103d5dc849c6babe0ce2ad6bf2c1ec6b0c6c941a20b65ac90a5",
+      "sourceRect": [
+        0,
+        0,
+        724,
+        724
+      ],
+      "reviewNote": "QA_PENDING: Bent knee / passing pose candidate. Exact identity, armor/halo, ground contact, direct image conditioning and cycle continuity unverified. Source edge alpha <=2.",
+      "bytes": 219352,
+      "webpSHA256": "e1527d80fb58eeb135da6a67ec84678b943f121e976333f01fa6e45eedf7837d",
+      "sourceBytes": 217664,
+      "sourceSHA256": "c771ca0a41b29cf957016ad23333f5f01a951fba65933dafe97841174a9abf71"
+    },
+    {
+      "id": "crimson-paladin-run-sw-battle-a09",
+      "file": "crimson-paladin-run-sw-battle-a09@3x.webp",
+      "sourceFile": "crimson-paladin-run-sw-battle-a09-source.webp",
+      "sourcePixels": [
+        724,
+        724
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          34,
+          14,
+          699,
+          696
+        ],
+        "coreExtent": [
+          665,
+          682
+        ],
+        "boundaryMaxAlpha": 2
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          56,
+          36,
+          721,
+          718
+        ],
+        "coreExtent": [
+          665,
+          682
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "c246dfb87e556f410b64d543f1c282019a5c1ed4733374dda869b633e76c8bfd",
+      "outputPngSHA256": "f2b076c640f34046cac398c15e997ead7396267b5cc3c274cc876383d0c8e8e7",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        22,
+        22
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "62603228-7fb2-4697-b147-0d64469f9ddd",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceSheet": "southwest-passing-set.png",
+      "sourceSheetSHA256": "228d39931dfb6103d5dc849c6babe0ce2ad6bf2c1ec6b0c6c941a20b65ac90a5",
+      "sourceRect": [
+        724,
+        0,
+        724,
+        724
+      ],
+      "reviewNote": "QA_PENDING: Extended stride candidate. Exact identity, armor/halo, ground contact, direct image conditioning and cycle continuity unverified. Source edge alpha <=2.",
+      "bytes": 237234,
+      "webpSHA256": "bcb63a30c39fddece214d715b11d01c1c99f79093f58c6d7b5fbf7b27468b20a",
+      "sourceBytes": 237540,
+      "sourceSHA256": "800869d2b0f9711b32d13e958c8c6eab8599a231f7b6dd90c8fc32b2a995f4b7"
+    },
+    {
+      "id": "crimson-paladin-run-sw-battle-a10",
+      "file": "crimson-paladin-run-sw-battle-a10@3x.webp",
+      "sourceFile": "crimson-paladin-run-sw-battle-a10-source.webp",
+      "sourcePixels": [
+        724,
+        724
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          35,
+          14,
+          711,
+          562
+        ],
+        "coreExtent": [
+          676,
+          548
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          57,
+          36,
+          733,
+          584
+        ],
+        "coreExtent": [
+          676,
+          548
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "64fa2a88ea4d9678ebd4b359089107ba1c62cad32c1b791b8068dd4308da22e2",
+      "outputPngSHA256": "643dc7498a035a684974d6d01e39929ace3b0290abad3e8892f232dba1182d09",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        22,
+        22
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "62603228-7fb2-4697-b147-0d64469f9ddd",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceSheet": "southwest-passing-set.png",
+      "sourceSheetSHA256": "228d39931dfb6103d5dc849c6babe0ce2ad6bf2c1ec6b0c6c941a20b65ac90a5",
+      "sourceRect": [
+        1448,
+        0,
+        724,
+        724
+      ],
+      "reviewNote": "QA_PENDING: Both knees tucked / airborne candidate. Exact identity, armor/halo, ground contact, direct image conditioning and cycle continuity unverified. Source edge alpha <=2.",
+      "bytes": 214448,
+      "webpSHA256": "7cc748f3d42cef9675e159ab8b111217a04aa315109862fad3a06020ac926a90",
+      "sourceBytes": 214600,
+      "sourceSHA256": "6336e14fec39d25fec2ad7dfc038d308d89b259fd3e0c0ba6200934655573683"
+    }
+  ],
+  "reviewNotes": [
+    "Three new poses from one sheet, not a certified sequence.",
+    "Second generated sheet rejected: background alpha minimum 179.",
+    "Exact identity, scale, anchors, timing and native 3x acceptance remain unverified. No interpolation or mirroring.",
+    "Original sheet stays in ZIP; repository receives only converted WebPs and manifest."
+  ]
+}

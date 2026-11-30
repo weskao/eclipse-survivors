@@ -1,0 +1,208 @@
+{
+  "status": "QA_PENDING",
+  "hero": "shadowblade",
+  "heroId": "shadowblade",
+  "pose": "run",
+  "direction": "SW",
+  "sourceDirection": "SW",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "completeEightDirections": false,
+  "mirrorAllowed": false,
+  "frameCount": 3,
+  "sourceProvenance": {
+    "referenceCommit": "d00da652f45356dfaa8758d1a8b53a074bdab9cd",
+    "originalBatch": 81,
+    "referenceConditioningVerified": false,
+    "note": "Canonical and existing battle art reviewed; candidate art only; see per-frame metadata."
+  },
+  "frames": [
+    {
+      "id": "shadowblade-run-sw-battle-a11",
+      "poseHint": "extended stride",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          46,
+          30,
+          1237,
+          1236
+        ],
+        "coreExtent": [
+          1191,
+          1206
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          60,
+          51,
+          724,
+          724
+        ],
+        "coreExtent": [
+          664,
+          673
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "c57d5e72c95ae7b297b4666399a9a6a18966733e966877b8ee5ffae73c4e109a",
+      "outputPngSHA256": "64ce1843d78a2e099c0a5a09da7f476da80f5440aa87bb72a05577de283a1e1e",
+      "resampled": true,
+      "scale": 0.5582137161084529,
+      "paddingOffset": [
+        34,
+        34
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "New visual variant; compare canonical identity and gait; no runtime approval.",
+      "sourceSHA256": "899a3b68cbf6eb617f416af72d1017664778da1d63dc56d25e32a176fef56c15",
+      "sourceBytes": 422426,
+      "webpSHA256": "065c4475c3db1e207cffa608b64221cd78928a2de743a7e37b647ce0152d291f",
+      "bytes": 165716,
+      "file": "shadowblade-run-sw-battle-a11@3x.webp",
+      "sourceFile": "shadowblade-run-sw-battle-a11-source.webp"
+    },
+    {
+      "id": "shadowblade-run-sw-battle-a12",
+      "poseHint": "opposite support / long swing",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          43,
+          27,
+          1236,
+          1221
+        ],
+        "coreExtent": [
+          1193,
+          1194
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          58,
+          49,
+          724,
+          716
+        ],
+        "coreExtent": [
+          666,
+          667
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "c65e8ed8601a6cedc17552ff32ef1ffb70a34f9f137c32b686bdc87d60ff9cf2",
+      "outputPngSHA256": "fb4c59dbff2f295ae1ea35da1605197cb5ca0d1578874116dceb37c84743fa08",
+      "resampled": true,
+      "scale": 0.5582137161084529,
+      "paddingOffset": [
+        34,
+        34
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "New visual variant; compare canonical identity and gait; no runtime approval.",
+      "sourceSHA256": "20315466a487a5510f7c9ee5468b204dba127a1853cadfd8b122fd056a13b27f",
+      "sourceBytes": 436784,
+      "webpSHA256": "0b2a89c046f431e56470ffa735bf3f44da0435b12a1805f517cf79ef6513db72",
+      "bytes": 173390,
+      "file": "shadowblade-run-sw-battle-a12@3x.webp",
+      "sourceFile": "shadowblade-run-sw-battle-a12-source.webp"
+    },
+    {
+      "id": "shadowblade-run-sw-battle-a13",
+      "poseHint": "raised-knee passing",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          130,
+          26,
+          1215,
+          1239
+        ],
+        "coreExtent": [
+          1085,
+          1213
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          106,
+          49,
+          712,
+          725
+        ],
+        "coreExtent": [
+          606,
+          676
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "7e694b313de12bb401ede253dccef06fafb626a39318a1644be3c675ba09db37",
+      "outputPngSHA256": "78cedb1312bcf8a9ce6475fc7221f25027c0b6fa21eb9d62f57e5edaaf8cef0d",
+      "resampled": true,
+      "scale": 0.5582137161084529,
+      "paddingOffset": [
+        34,
+        34
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "New visual variant; compare canonical identity and gait; no runtime approval.",
+      "sourceSHA256": "011fb5e3e3e444c8f6cd7753b2fbec2dce1cf64fd7f019019f514aa045a99bcd",
+      "sourceBytes": 389500,
+      "webpSHA256": "040b34e0b20da34f4129dcdf291821981476b6a5b6c3d7d4a685e94cdf391f47",
+      "bytes": 155188,
+      "file": "shadowblade-run-sw-battle-a13@3x.webp",
+      "sourceFile": "shadowblade-run-sw-battle-a13-source.webp"
+    }
+  ]
+}

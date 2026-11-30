@@ -1,0 +1,305 @@
+{
+  "status": "QA_PENDING",
+  "hero": "crimson-paladin",
+  "heroId": "crimson-paladin",
+  "pose": "run",
+  "direction": "N",
+  "sourceDirection": "N",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "completeEightDirections": false,
+  "mirrorAllowed": false,
+  "frameCount": 4,
+  "sourceProvenance": {
+    "referenceCommit": "cae8103d350b58efab54211d5195512bd04773c1",
+    "originalBatch": 84,
+    "referenceConditioningVerified": false,
+    "note": "Canonical and existing battle art reviewed; candidate art only; see per-frame metadata."
+  },
+  "frames": [
+    {
+      "id": "crimson-paladin-run-n-battle-a15",
+      "sourcePixels": [
+        887,
+        887
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          54,
+          46,
+          813,
+          846
+        ],
+        "coreExtent": [
+          759,
+          800
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          75,
+          68,
+          677,
+          704
+        ],
+        "coreExtent": [
+          602,
+          636
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "a023371eb15c23522b91b507275a76d7accf6e8d966ba43be6910665cb95ae8c",
+      "outputPngSHA256": "77fe9876bfeb2ed00a5e2a776404d78f50c85c8f45baa11c2cff425878e9a215",
+      "resampled": true,
+      "scale": 0.7936865839909808,
+      "resampling": "Lanczos downsample only",
+      "paddingOffset": [
+        32,
+        32
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "d2ae0e19-d22b-41a7-a18d-7ca5f58217dd",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceSheet": "rear-variant-1.png",
+      "sourceSheetSHA256": "d412501e870c67fb1279b38d682bda5c82b9e9262e2074b8bb60566d31b99138",
+      "sourceRect": [
+        0,
+        0,
+        887,
+        887
+      ],
+      "reviewNote": "QA_PENDING: close-leg passing/transition reference. Same rear-facing equipment orientation; exact anatomy, ground contact, visual identity and continuity unverified. Direct source conditioning unverified.",
+      "sourceSHA256": "ecbed626b73593b9692da535943e5f459bab117e8ce8ac9e93da635ac24e0d39",
+      "sourceBytes": 230336,
+      "webpSHA256": "a9dc83a5aa53d8f9dafc239d592cfd05c0109d250efb655d45af1fc24e5a8179",
+      "bytes": 159572,
+      "file": "crimson-paladin-run-n-battle-a15@3x.webp",
+      "sourceFile": "crimson-paladin-run-n-battle-a15-source.webp"
+    },
+    {
+      "id": "crimson-paladin-run-n-battle-a16",
+      "sourcePixels": [
+        887,
+        887
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          84,
+          42,
+          824,
+          840
+        ],
+        "coreExtent": [
+          740,
+          798
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          99,
+          65,
+          686,
+          699
+        ],
+        "coreExtent": [
+          587,
+          634
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "6a1fa9d1b4a006220fca4f906a5d64157ecb16e4007168cea82dff0e43eae7ad",
+      "outputPngSHA256": "ddc2498f11e7ebbda0e63258152afde8cdc7c830a536c11dc7e15a739b75dee6",
+      "resampled": true,
+      "scale": 0.7936865839909808,
+      "resampling": "Lanczos downsample only",
+      "paddingOffset": [
+        32,
+        32
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "d2ae0e19-d22b-41a7-a18d-7ca5f58217dd",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceSheet": "rear-variant-1.png",
+      "sourceSheetSHA256": "d412501e870c67fb1279b38d682bda5c82b9e9262e2074b8bb60566d31b99138",
+      "sourceRect": [
+        887,
+        0,
+        1774,
+        887
+      ],
+      "reviewNote": "QA_PENDING: raised left boot/rear-kick reference; may overlap earlier A11. Same rear-facing equipment orientation; exact anatomy, ground contact, visual identity and continuity unverified. Direct source conditioning unverified.",
+      "sourceSHA256": "1a573888e4e8eaab502291c1ee58744701d882fb75a83eda9f125fc6b2431bf5",
+      "sourceBytes": 218744,
+      "webpSHA256": "85c158fde5d9f1e03b4f33c62973055ece695f10322f2fb54b3fd854d0bcbc54",
+      "bytes": 151608,
+      "file": "crimson-paladin-run-n-battle-a16@3x.webp",
+      "sourceFile": "crimson-paladin-run-n-battle-a16-source.webp"
+    },
+    {
+      "id": "crimson-paladin-run-n-battle-a17",
+      "sourcePixels": [
+        887,
+        887
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          74,
+          43,
+          810,
+          843
+        ],
+        "coreExtent": [
+          736,
+          800
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          90,
+          66,
+          674,
+          701
+        ],
+        "coreExtent": [
+          584,
+          635
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "adfff98a31bbdd0198f25ff72d0142f7716db18501723879ca41c49fe1c8edee",
+      "outputPngSHA256": "7ba4d5a00ae94879d62ce8bf8afdbcc94cf78720cf363ca071a3f30e8d21f269",
+      "resampled": true,
+      "scale": 0.7936865839909808,
+      "resampling": "Lanczos downsample only",
+      "paddingOffset": [
+        32,
+        32
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "67161ae9-065d-426e-b84f-a8d45957870c",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceSheet": "rear-variant-2.png",
+      "sourceSheetSHA256": "a120a3927fd839c08c6ba1bccb3f8ed121d86eada97cabd11345524a7280f858",
+      "sourceRect": [
+        0,
+        0,
+        887,
+        887
+      ],
+      "reviewNote": "QA_PENDING: close-leg passing/transition reference. Same rear-facing equipment orientation; exact anatomy, ground contact, visual identity and continuity unverified. Direct source conditioning unverified.",
+      "sourceSHA256": "9aac25f8f82b738f96c8c305efccc12acd0b5dd38e8f32841d108f159feeb583",
+      "sourceBytes": 214670,
+      "webpSHA256": "fda181fc86ac62516cb87d54b5fb45e37223b2f789ffc9aa2ee0da3222418bf2",
+      "bytes": 149310,
+      "file": "crimson-paladin-run-n-battle-a17@3x.webp",
+      "sourceFile": "crimson-paladin-run-n-battle-a17-source.webp"
+    },
+    {
+      "id": "crimson-paladin-run-n-battle-a18",
+      "sourcePixels": [
+        887,
+        887
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          54,
+          39,
+          812,
+          828
+        ],
+        "coreExtent": [
+          758,
+          789
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          75,
+          63,
+          676,
+          689
+        ],
+        "coreExtent": [
+          601,
+          626
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "c65ef95b68ce1f7c24de5cfae611c8cae973396e577bf849950c405ff197f3dd",
+      "outputPngSHA256": "3c145bcd3c669e4579947df501058eb9374360a4e01c0b1303f0cd6318248823",
+      "resampled": true,
+      "scale": 0.7936865839909808,
+      "resampling": "Lanczos downsample only",
+      "paddingOffset": [
+        32,
+        32
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "67161ae9-065d-426e-b84f-a8d45957870c",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceSheet": "rear-variant-2.png",
+      "sourceSheetSHA256": "a120a3927fd839c08c6ba1bccb3f8ed121d86eada97cabd11345524a7280f858",
+      "sourceRect": [
+        887,
+        0,
+        1774,
+        887
+      ],
+      "reviewNote": "QA_PENDING: raised left boot/rear-kick reference; may overlap earlier A11. Same rear-facing equipment orientation; exact anatomy, ground contact, visual identity and continuity unverified. Direct source conditioning unverified.",
+      "sourceSHA256": "81c66eb4b836a9139cf3c2a596955d8f4b87a873c499e12177b4c32b38648bf3",
+      "sourceBytes": 212358,
+      "webpSHA256": "7d3344e9fa1e09d0673a952a028651e495420450bb435bf7a00204073a25e13e",
+      "bytes": 147888,
+      "file": "crimson-paladin-run-n-battle-a18@3x.webp",
+      "sourceFile": "crimson-paladin-run-n-battle-a18-source.webp"
+    }
+  ]
+}

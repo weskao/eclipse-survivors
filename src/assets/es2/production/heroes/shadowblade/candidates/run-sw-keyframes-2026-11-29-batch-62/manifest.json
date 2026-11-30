@@ -1,0 +1,218 @@
+{
+  "status": "QA_PENDING",
+  "hero": "shadowblade",
+  "heroId": "shadowblade",
+  "pose": "run",
+  "direction": "SW",
+  "sourceDirection": "SW",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "completeEightDirections": false,
+  "mirrorAllowed": false,
+  "frameCount": 3,
+  "sourceProvenance": {
+    "referenceCommit": "3b052172125815812043b56c3a87b38534c6a5d7",
+    "referenceBranch": "feature/es4-adventurer-hall-skill-ecosystem",
+    "portraitPath": "src/assets/es2/production/heroes/shadowblade-portrait@3x.webp",
+    "portraitBlob": "db35701203ff32e2c072b2c8099817ccd3196890",
+    "battleCandidatePath": "src/assets/es2/production/heroes/shadowblade/run-attack@3x.webp",
+    "referenceConditioningVerified": false,
+    "battleCandidateBlob": "9d9092c76653b221151f79308255d04c1fce6b5e"
+  },
+  "frames": [
+    {
+      "id": "shadowblade-run-sw-battle-a02",
+      "file": "shadowblade-run-sw-battle-a02@3x.webp",
+      "sourceFile": "shadowblade-run-sw-battle-a02-source.webp",
+      "sourcePixels": [
+        1312,
+        1199
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          125,
+          17,
+          1301,
+          1177
+        ],
+        "coreExtent": [
+          1176,
+          1160
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          109,
+          81,
+          719,
+          684
+        ],
+        "coreExtent": [
+          610,
+          603
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "b3846af520988c0ab0f8b83f34876988ab0486900e652a65f7f60562f5909585",
+      "outputPngSHA256": "2deed2ca3f930a16cb1e2e12b38907b67c5931c2f57dbb64e1bfbfb187953285",
+      "resampled": true,
+      "scale": 0.52,
+      "paddingOffset": [
+        43,
+        72
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "6c79527b-6d0c-48bb-a461-5ca3222ba3c1",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "Cape, dagger and armor details differ; verify pose and edge clipping.",
+      "bytes": 147020,
+      "webpSHA256": "25d9dc764b25d08f97e082a05183af247fd26a867272d8409658cbb6cc43e910",
+      "sourceBytes": 428434,
+      "sourceSHA256": "05bf8555ad520eb863d6e748b0abb9068e95a98739f984c4bc3c6f1e32cc3890"
+    },
+    {
+      "id": "shadowblade-run-sw-battle-a03",
+      "file": "shadowblade-run-sw-battle-a03@3x.webp",
+      "sourceFile": "shadowblade-run-sw-battle-a03-source.webp",
+      "sourcePixels": [
+        1274,
+        1235
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          83,
+          5,
+          1266,
+          1219
+        ],
+        "coreExtent": [
+          1183,
+          1214
+        ],
+        "boundaryMaxAlpha": 7
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          97,
+          66,
+          710,
+          697
+        ],
+        "coreExtent": [
+          613,
+          631
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "7480ae8ba2587e1e4d06975b9dc04b76d3e7bcde4cc7c43e4413e5d2a03860a9",
+      "outputPngSHA256": "848dc645b326ab235cde6b9459627c57a7783d39c7f412d37c9c1c4a7b800edb",
+      "resampled": true,
+      "scale": 0.52,
+      "paddingOffset": [
+        53,
+        63
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "39f8a41a-df89-4254-885c-7f428e0bd964",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "Cape, dagger and armor details differ; verify pose and edge clipping.",
+      "bytes": 159150,
+      "webpSHA256": "ed52e498aaf7b7b44d04c314067a689ef616b7e14c7b8f46a662da923f758ccb",
+      "sourceBytes": 464532,
+      "sourceSHA256": "c7af3165f0082b72fdf7f77b953353b1f53a03536a6d685b0aaa2474a372284a"
+    },
+    {
+      "id": "shadowblade-run-sw-battle-a04",
+      "file": "shadowblade-run-sw-battle-a04@3x.webp",
+      "sourceFile": "shadowblade-run-sw-battle-a04-source.webp",
+      "sourcePixels": [
+        1292,
+        1217
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          17,
+          30,
+          1279,
+          1205
+        ],
+        "coreExtent": [
+          1262,
+          1175
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          58,
+          83,
+          713,
+          694
+        ],
+        "coreExtent": [
+          655,
+          611
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "7411624a6846169a01a57dbecfef88754be84c77dcbf42869e6f62aca9c43a7e",
+      "outputPngSHA256": "891e83f262701aaa06a16440f8cfb0e2a7c9e2ad5af18cfe94aefe2238b5d78d",
+      "resampled": true,
+      "scale": 0.52,
+      "paddingOffset": [
+        48,
+        67
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "generationId": "d9abefdb-fc6e-4743-bf1a-ad038261f688",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "reviewNote": "Cape, dagger and armor details differ; verify pose and edge clipping.",
+      "bytes": 167612,
+      "webpSHA256": "6df2bad7734f88660b135bda9eef10353db42ce3d454036dfcc2d8a153f0bc4e",
+      "sourceBytes": 504476,
+      "sourceSHA256": "7e64a46b0a660f5a541a207e0de5946f29840cc07c1625c157dd8ecae68a7f81"
+    }
+  ],
+  "reviewNotes": [
+    "Independent candidate poses, not a continuous animation.",
+    "Human identity, equipment, direction and anatomical anchors remain unverified.",
+    "Original PNGs are preserved in delivery; repository contains WebP conversions only.",
+    "Source alpha touches or approaches the edge; inspect original clipping.",
+    "No certified gait phase or contact anchor; no runtime wiring."
+  ]
+}

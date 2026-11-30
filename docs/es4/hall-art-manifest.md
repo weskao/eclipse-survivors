@@ -2,6 +2,14 @@
 
 All 72 canonical 192×192 transparent WebP files are the runtime assets (3× for 64px). Checkboxes track per-image visual/device acceptance; file provenance is recorded in [hall-art-provenance.json](hall-art-provenance.json). The old temporary art is retired. Keep the stable paths and individual briefs.
 
+## Delivery and automated verification
+
+- [x] All 72 colorful replacement WebPs committed in `b7f399f` and mapped to canonical runtime paths.
+- [x] Automated catalog, unique SHA-256, 192×192 WebP header, encoded alpha, provenance and all 72 rendered source mappings verified by [ES4 verification 46248778295 / verify](https://github.com/weskao/eclipse-survivors/actions/runs/46248778295/job/141301935773) at `cbf3b77`. No temporary Hall SVG assets or format fallback remain.
+- [ ] Actual browser decode and per-image visual/device acceptance. The individual 72 checkboxes below intentionally remain open until reviewed at game display size; uploaded/automated verification is not visual approval.
+
+## Individual visual acceptance
+
 - [ ] **鋒刃鍛造 / Forged Edge** — `src/assets/es4/hall/offense-edge@3x.webp`
   - Brief: Single tempered sword with a sharpened silver edge. Original Eclipse Survivors dark-fantasy icon; Warfare palette #cf8275, engraved metal and restrained highlights, strong silhouette, centered on transparent background, no lettering, no outer progress ring. 192×192 at 3× for 64px display.
 - [ ] **銳眼 / Keen Eye** — `src/assets/es4/hall/offense-precision@3x.webp`

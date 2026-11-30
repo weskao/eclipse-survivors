@@ -143,7 +143,7 @@ export function applyCompletedRun(state: MetaState, receipt: RunReceipt): Progre
   dedupe(next.discoveries.weapons, [...fromAbilities.filter(id => !LEGACY_EVOLUTIONS.includes(id) && (LEGACY_WEAPONS.includes(id) || id.includes(':'))), ...(receipt.weaponIds ?? [])])
   dedupe(next.discoveries.evolutions, [...fromAbilities.filter(id => LEGACY_EVOLUTIONS.includes(id)), ...(receipt.evolutionIds ?? [])])
   dedupe(next.discoveries.relics, receipt.relicIds ?? [])
-  const exactBosses = Object.entries(stats.monsterKills ?? {}).filter(([id, count]) => count > 0 && isNamedBoss(id as MonsterId)).map(([id]) => 'bosses:' + id)
+  const exactBosses = Object.entries(stats.monsterKills ?? {}).filter(([id, count]) => (count ?? 0) > 0 && isNamedBoss(id as MonsterId)).map(([id]) => 'bosses:' + id)
   dedupe(next.discoveries.bosses, receipt.bossIds ?? (stats.monsterKills ? [...exactBosses, ...((stats.monsterKills.boss ?? 0) > 0 ? ['bosses:legacy-boss'] : [])] : stats.bossDefeated ? ['bosses:legacy-boss'] : []))
   dedupe(next.cosmetics, receipt.cosmeticIds ?? [])
   if (Object.values(next.discoveries).some(ids => ids.length > MAX_DISCOVERIES)

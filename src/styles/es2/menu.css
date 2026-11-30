@@ -1088,6 +1088,15 @@
 .es2-dialog-result .es2-result-mode>span:last-child{min-width:0}
 .es2-dialog-result .es2-result-mode-sigil{width:28px;font-size:17px}
 .es2-dialog-result .es2-result-report{display:flex;flex:none;flex-direction:column;justify-content:safe center;gap:clamp(8px,1.5dvh,12px);min-width:0}
+/* A hover detail must not recenter the report or dialog and move the trigger under the pointer. Keep natural content height and the existing body scrollport. */
+.es2-dialog-result .es2-result-report:has(.es2-result-skills){justify-content:flex-start}
+@media (hover:hover) and (pointer:fine) and (min-width:701px) and (min-height:521px){
+  .es2-backdrop-result>.es2-dialog-result:has(.es2-result-skills){
+    --result-top-gap:clamp(0px,calc((100dvh - 740px)/2),100px);
+    align-self:start;margin-block-start:var(--result-top-gap);
+    max-height:calc(100dvh - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)) - var(--result-top-gap));
+  }
+}
 .es2-dialog-result .es2-result-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,1dvh,10px);margin:0;text-align:left}
 .es2-dialog-result .es2-result-stats>div{gap:3px;padding:clamp(6px,1.2dvh,12px) clamp(7px,1vw,14px)}
 .es2-dialog-result .es2-result-stats b{font-size:clamp(.95rem,2.2dvh,1.25rem);white-space:nowrap}
@@ -1143,6 +1152,58 @@
   .es2-dialog-result .es2-result-cloud button{min-height:44px;padding:.3rem .8rem}
 }
 
+
+/* Handheld results are a dedicated viewport-sized screen, not a compressed
+   floating card. Reuse the modal's focus trap, tally and action slots. */
+@media (max-width:700px),(orientation:landscape) and (max-height:520px),(pointer:coarse) and (max-width:1023px){
+  .es2-backdrop-result{padding:0;background:#0a121c;backdrop-filter:none}
+  .es2-backdrop-result .es2-dialog-result{
+    width:100%;height:100dvh;max-height:none;min-width:0;border:0;border-radius:0;box-shadow:none;animation:none;
+    padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+    background:radial-gradient(ellipse at 50% 0%,#63503255,transparent 55%),linear-gradient(160deg,#15283a,#0a121c 72%);
+  }
+  .es2-backdrop-result .es2-dialog-result.es2-tone-defeat{background:radial-gradient(ellipse at 50% 0%,#743f4655,transparent 55%),linear-gradient(160deg,#222333,#0a121c 72%)}
+  .es2-backdrop-result .es2-dialog-result::before{display:none}
+  .es2-backdrop-result .es2-dialog-header{margin-bottom:8px;gap:8px;align-items:center}
+  .es2-backdrop-result .es2-dialog-header h2{margin:0 0 4px;font-size:max(22px,calc(1.5rem * var(--es2-ui-scale,1)));line-height:1.2}
+  .es2-backdrop-result .es2-dialog-header p{display:block;font-size:max(12px,calc(.8rem * var(--es2-ui-scale,1)));line-height:1.35;overflow-wrap:anywhere}
+  .es2-backdrop-result .es2-dialog-header .es2-eyebrow{display:none}
+  .es2-backdrop-result .es2-dialog-result .es2-dialog-body{padding:3px 0 8px}
+  .es2-backdrop-result .es2-dialog-result .es2-result{gap:12px}
+  .es2-backdrop-result .es2-dialog-result .es2-result-banner{flex:1 0 auto;min-width:0;gap:6px;padding:10px;border-radius:10px}
+  .es2-backdrop-result .es2-dialog-result .es2-result-hero{flex:1 1 0;min-height:clamp(120px,24dvh,270px)}
+  .es2-backdrop-result .es2-dialog-result .es2-result-status{font-size:max(14px,calc(.875rem * var(--es2-ui-scale,1)));line-height:1.25;letter-spacing:.06em}
+  .es2-backdrop-result .es2-dialog-result .es2-result-mode{font-size:max(13px,calc(.85rem * var(--es2-ui-scale,1)))}
+  .es2-backdrop-result .es2-dialog-result .es2-result-mode-sigil{width:28px}
+  .es2-backdrop-result .es2-dialog-result .es2-result-report{justify-content:flex-start;gap:10px}
+  .es2-backdrop-result .es2-dialog-result .es2-result-stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(8.5rem * var(--es2-ui-scale,1))),1fr));gap:8px}
+  .es2-backdrop-result .es2-dialog-result .es2-result-stats>div{
+    flex-direction:column;align-items:stretch;justify-content:center;gap:5px;padding:9px 8px;
+    min-height:66px;border:1px solid #a6b3c12e;border-radius:8px;background-color:#0e1b2b;
+  }
+  .es2-backdrop-result .es2-dialog-result .es2-result-stats b{font-size:max(18px,calc(1.125rem * var(--es2-ui-scale,1)));line-height:1.2;text-align:left;white-space:nowrap;transform-origin:left center}
+  .es2-backdrop-result .es2-dialog-result .es2-result-stats small{font-size:max(12px,calc(.78rem * var(--es2-ui-scale,1)));line-height:1.3;overflow-wrap:anywhere}
+  .es2-backdrop-result .es2-dialog-result .es2-result-highlight-label{font-size:max(11px,calc(.7rem * var(--es2-ui-scale,1)));white-space:normal}
+  .es2-backdrop-result .es2-dialog-result .es2-reward-strip{flex-direction:column;gap:7px;padding:12px 8px;border-radius:10px}
+  .es2-backdrop-result .es2-dialog-result .es2-reward-strip strong{font-size:max(15px,calc(.95rem * var(--es2-ui-scale,1)))}
+  .es2-backdrop-result .es2-dialog-result .es2-reward-strip .es2-result-ember-value{font-size:max(22px,calc(1.5rem * var(--es2-ui-scale,1)))}
+  .es2-backdrop-result .es2-dialog-result .es2-reward-group{display:flex}
+  .es2-backdrop-result .es2-dialog-result .es2-reward-group :is(small,span){font-size:max(12px,calc(.75rem * var(--es2-ui-scale,1)))}
+  .es2-backdrop-result .es2-dialog-result .es2-result-cloud{font-size:max(12px,calc(.8rem * var(--es2-ui-scale,1)))}
+  .es2-backdrop-result .es2-dialog-result .es2-dialog-actions{flex:0 0 auto;gap:8px;margin-top:0;padding-top:8px}
+  .es2-backdrop-result .es2-dialog-result .es2-dialog-actions button{flex:1 1 0;min-width:0;min-height:44px;padding:8px 6px;font-size:max(14px,calc(.9rem * var(--es2-ui-scale,1)));overflow-wrap:anywhere}
+}
+@media (max-width:700px) and (orientation:portrait),(pointer:coarse) and (max-width:1023px) and (orientation:portrait){
+  .es2-backdrop-result .es2-dialog-result .es2-result{display:flex;flex-direction:column}
+}
+@media (orientation:landscape) and (max-height:520px),(pointer:coarse) and (max-width:1023px) and (orientation:landscape){
+  .es2-backdrop-result .es2-dialog-result .es2-result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr);grid-template-rows:minmax(min-content,1fr);align-items:start;gap:10px}
+  .es2-backdrop-result .es2-dialog-result .es2-result-banner{align-self:start}
+  .es2-backdrop-result .es2-dialog-result .es2-result-hero{min-height:clamp(100px,38dvh,240px)}
+  .es2-backdrop-result .es2-dialog-result .es2-dialog-header>div:first-child{display:block}
+  .es2-backdrop-result .es2-dialog-result .es2-dialog-actions button{flex:0 1 220px}
+}
+
 /* Monster dossiers share the hero stat tiles and the existing scrollable detail surface. */
 .es2-menu [data-es2-archive-page="monsters"] .es2-card-info-trigger{display:grid}
 .es2-menu [data-es2-archive-page="monsters"] .es2-context-card>strong{padding-inline-end:25px}
@@ -1150,10 +1211,15 @@
 .es2-monster-dossier h3,.es2-monster-dossier h4{margin:0;color:#ffe4a6;overflow-wrap:anywhere}
 .es2-monster-dossier h3{font-size:1.08em}
 .es2-monster-dossier h4{font-size:.9em;letter-spacing:.03em}
+.es2-monster-dossier .es2-hero-stat-strip{grid-template-columns:repeat(5,minmax(0,1fr))}
+.es2-monster-dossier [data-monster-stat="CDMG"] .es2-hero-stat-value{color:#ffb9ad}
 .es2-monster-stat-name{color:#bfcad3;font-size:.78rem;text-align:center;overflow-wrap:anywhere}
-.es2-monster-dossier .es2-hero-stat-value{min-width:0;overflow-wrap:anywhere}
+.es2-monster-dossier .es2-hero-stat-value{min-width:0;white-space:normal;overflow-wrap:anywhere}
 .es2-hero-detail-content .es2-monster-note{color:#bfcad3}
-@container (max-width: 16rem){
+@container (max-width: 30rem){
+  .es2-monster-dossier .es2-hero-stat-strip{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@container (max-width: 20rem){
   .es2-monster-dossier .es2-hero-stat-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @container (max-width: 9rem){
