@@ -1302,9 +1302,13 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       const dt = last ? Math.min((t - last) / 1000, 0.033) : 0
       last = t
       advance(dt)
-      frameDrawn++
-      drawFrame(ctx, s, dpr, assets)
-      if (s.hero && mini && frameDrawn % 7 === 0) drawMiniMap(mini, s, assets)
+      // The ES2 lobby/Hall has an opaque fullscreen background. Never paint
+      // an invisible battlefield there; audio and the existing rAF stay live.
+      if (s.mode !== 'menu') {
+        frameDrawn++
+        drawFrame(ctx, s, dpr, assets)
+        if (s.hero && mini && frameDrawn % 7 === 0) drawMiniMap(mini, s, assets)
+      }
       if (es2Audio && adaptiveScoreActive) es2Audio.tick(s.mode)
       else audio.tick(s.mode)
       raf = requestAnimationFrame(frame)

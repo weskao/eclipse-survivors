@@ -57,6 +57,10 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
             if(await archive.getAttribute('data-es2-archive-page')==='progression')break
           }
         }
+        // A real browser must not continuously paint the hidden battlefield.
+        const hiddenFrames=await page.evaluate(()=>window.__test.frames)
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
+        assert.equal(await page.evaluate(()=>window.__test.frames),hiddenFrames,name+'/'+device+'/no hidden combat draws')
         const routes=page.locator('.hall-research-nav button')
         assert.equal(await routes.count(),2)
         for(let i=0;i<2;i++) await assertHit(routes.nth(i),name+'/'+device+'/research route '+i)
