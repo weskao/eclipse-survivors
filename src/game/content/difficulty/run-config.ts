@@ -1,6 +1,7 @@
 import { BALANCE } from '../../config'
 import { getMode, MODES } from '../../../meta/modes'
 import type { RunModeId } from '../../../meta/types'
+import type { GameState } from '../../types'
 
 export type DifficultyId = 'd0' | 'd1' | 'd2'
 export const difficultyIds = ['d0', 'd1', 'd2'] as const
@@ -22,5 +23,15 @@ export function resolveRunConfig(mode: RunModeId, requested: DifficultyId, enabl
     spawnFrequency: Math.min(caps.spawnFrequency, base.spawnFrequency + tier.spawnFrequency - 1),
     enemySpeed: Math.min(caps.enemySpeed, tier.enemySpeed),
   }
-  return Object.freeze({ mode, difficulty, modifiers: Object.freeze(modifiers), eligibleRewardBonus: tier.eligibleRewardBonus })
+  // Historically unscaled faction actors retain their D1 baseline; apply tier increments only.
+  const unscaledModifiers = Object.freeze({ enemyHp: tier.enemyHp, enemyDamage: tier.enemyDamage, enemySpeed: tier.enemySpeed, spawnFrequency: tier.spawnFrequency })
+  return Object.freeze({ mode, difficulty, modifiers: Object.freeze(modifiers), unscaledModifiers, eligibleRewardBonus: tier.eligibleRewardBonus })
+}
+
+export type RunDifficultyConfig = ReturnType<typeof resolveRunConfig>
+export type RunModifiers = Readonly<{ enemyHp: number; enemyDamage: number; spawnFrequency: number; enemySpeed?: number }>
+
+/** No allocations in consumers; use the original static mode config when absent. */
+export function runModifiers(state: Pick<GameState, 'runMode' | 'difficulty'>): RunModifiers {
+  return state.difficulty?.modifiers ?? getMode(state.runMode).modifiers
 }

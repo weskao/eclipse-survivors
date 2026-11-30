@@ -168,6 +168,8 @@ export interface GameState {
   bossSpawned: boolean
   bossDefeated: boolean
   runMode: RunModeId
+  /** Present only in the isolated Stage 02 screening path. */
+  difficulty?: import('./content/difficulty/run-config').RunDifficultyConfig
   cosmetic: CosmeticId
   combatTelemetry: import('./combat-telemetry').CombatTelemetry
   directorSeed: number

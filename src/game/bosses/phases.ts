@@ -1,7 +1,7 @@
 import { MAX_MOBS } from '../constants'
 import { recordBossPhase } from '../combat-telemetry'
 import { BALANCE } from '../config'
-import { getMode } from '../../meta/modes'
+import { runModifiers } from '../content/difficulty/run-config'
 import { dist } from '../math'
 import { pointIsClear } from '../world'
 import type { GameHooks, GameState, Mob } from '../types'
@@ -28,7 +28,9 @@ export function summonBossMinions(s: GameState, boss: Mob, otherActors = 0): voi
   if (!s.hero || boss.hp <= 0 || boss.type !== 'boss') return
   const living = s.mobs.filter(m => m.summonedByBoss && m.hp > 0).length
   const count = Math.min(2, 6 - living, MAX_MOBS - s.mobs.length - otherActors)
-  const damage = BALANCE.bosses.summonDamage * getMode(s.runMode).modifiers.enemyDamage
+  const damage = BALANCE.bosses.summonDamage * runModifiers(s).enemyDamage
+  const hp = Math.round(55 * (s.difficulty?.unscaledModifiers.enemyHp ?? 1))
+  const speed = 75 * (s.difficulty?.unscaledModifiers.enemySpeed ?? 1)
   for (let i = 0; i < count; i++) {
     const angle = (living + i) * 2.399963229728653
     let x = boss.x + Math.cos(angle) * 145
@@ -43,7 +45,7 @@ export function summonBossMinions(s: GameState, boss: Mob, otherActors = 0): voi
     }
     if (!pointIsClear(s.currentScene, { x, y }, 22)) continue
     s.mobs.push({
-      x, y, type: 'goblin', hp: 55, max: 55, r: 20, speed: 75, dmg: damage,
+      x, y, type: 'goblin', hp, max: hp, r: 20, speed, dmg: damage,
       phase: 0, hit: 0, slow: 0, stagger: 0, kx: 0, ky: 0, summonedByBoss: true,
     })
   }

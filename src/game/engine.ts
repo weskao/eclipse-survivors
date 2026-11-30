@@ -4,6 +4,7 @@ import { cloudRuntime } from '../cloud/cloud-runtime'
 import type { CloudWallet } from '../cloud/wallet-policy'
 import { createProfileStore, type ProfileStore } from '../meta/profile'
 import { MODES, isObjectiveModeId } from '../meta/modes'
+import { difficultyIds, resolveRunConfig, type DifficultyId } from './content/difficulty/run-config'
 import type { RunStats, RunModeId, PermanentUpgrade, CosmeticId } from '../meta/types'
 import { loadArtwork, BGM_URL, type Artwork } from './art'
 import { mergeMonsterKills, runMonsterKills } from './monster-catalog'
@@ -141,7 +142,7 @@ function createBgm(source: string): HTMLAudioElement {
 
 const pad2 = (n: number): string => String(n).padStart(2, '0')
 
-export function createEngine(opts: { audio?: AudioSystem; profileStore?: ProfileStore; contentPacks?: readonly ContentPack[] } = {}): Engine {
+export function createEngine(opts: { audio?: AudioSystem; profileStore?: ProfileStore; contentPacks?: readonly ContentPack[]; screeningDifficulty?: DifficultyId } = {}): Engine {
   const s = createState()
   const requestedPacks = opts.contentPacks ?? CONTENT_PACKS
   const relicsEnabled = requestedPacks.some(pack => pack.id === 'relics')
@@ -185,6 +186,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   const runtime = cloudRuntime()
   const emulator = runtime.mode === 'emulator'
   const hall = hallFeature()
+  if (opts.screeningDifficulty !== undefined && (!unlockedPlaytest || !hall.playable || emulator || opts.profileStore))
+    throw new Error('Difficulty screening requires isolated DEV Hall storage')
   const namespace = emulator ? 'emulator.' + runtime.projectId : 'account'
   const scopedStorage = (uid: string | null) => {
     if (!uid && !emulator) return undefined
@@ -613,6 +616,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     // Account changes at results must not rewrite a completed run. Restore only
     // when the player starts another run or returns to the menu.
     if (s.mode === 'result') syncMenuSelection()
+    // Explicit offline screening can evaluate locked candidate tiers without changing player unlocks.
+    const difficulty = opts.screeningDifficulty === undefined ? undefined : resolveRunConfig(ui.runMode, opts.screeningDifficulty, true, difficultyIds)
     ending = false
     ui.bossPhaseReveal = null
     if (metaStore && typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
@@ -625,9 +630,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     ui.worldEventChoice = null
     ui.worldEventMarkers = []
     resetRun(s)
+    if (difficulty) s.difficulty = difficulty
     s.directorSeed = Math.floor(random() * 0x100000000)
     lastHapticAt = -Infinity
-    factions?.reset()
+    factions?.reset(difficulty?.unscaledModifiers)
     objectiveRuntime = isObjectiveModeId(ui.runMode)
       ? createObjectiveRuntime(ui.runMode, (_state, evaluation) => {
         if (s.mode === 'play') end(evaluation.status === 'victory')

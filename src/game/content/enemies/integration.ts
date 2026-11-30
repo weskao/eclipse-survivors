@@ -1,6 +1,7 @@
 import { damageHero, emitCombatContact, hit, resolveHallBurst } from '../../combat'
 import { hallExtraHit, hallKill, hallOutgoing } from '../meta/hall-runtime'
 import { BALANCE } from '../../config'
+import type { RunModifiers } from '../difficulty/run-config'
 import { recordOutgoingDamage } from '../../combat-telemetry'
 import { recordKill } from '../../kill-streak'
 import { compactXpGems } from '../../xp-gems'
@@ -54,8 +55,8 @@ export function createFactionBridge(options: FactionBridgeOptions) {
   let defeated: Partial<Record<FactionKind, number>> = {}
   const statuses: Partial<Record<StatusKind, StatusEntry>> = {}
 
-  function reset(): void {
-    runtime = createFactionRuntime()
+  function reset(modifiers?: RunModifiers): void {
+    runtime = createFactionRuntime(modifiers)
     defeated = {}
     for (const kind of STATUS_KINDS) delete statuses[kind]
   }

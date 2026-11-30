@@ -470,7 +470,8 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 ### Stage 02 — Difficulty Selection
 - [ ] S02-SCOPE: D0–D2, D1 parity, unlock, eligible reward, accessible selector; no future variants; domain ownership, TDD and evidence per roadmap.
   - [x] Implement isolated D0–D2 candidate modifier resolver and registered balance domain; isolated RED 6 failed → GREEN 6 passed. Actual Vitest/CI and consumer integration remain open.
-  - [ ] Wire validated snapshot into actual engine spawn/attack/director and isolated menu; keep feature off and D1 parity.
+  - [x] Implement candidate-only DEV engine snapshot and legacy/faction/Boss/summon spawn and attack consumers. Faction spawn isolated RED 2 failed / 1 passed → GREEN 3/3; integrated tests added.
+  - [ ] Verify actual D1 engine parity, candidate smoke, objective/director coverage and selector integration; do not enable production.
   - [ ] Implement accepted-receipt unlock and eligible base-only settlement after save/wallet review; no production schema or rollout changes yet.
   - [ ] Pair actual candidate runs against Stage 01 and obtain numeric approval before enabling; verify bilingual responsive selector and real device gates.
 - [ ] S02-GATE: Independently release-ready (all applicable verification).

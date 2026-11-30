@@ -4,6 +4,7 @@ import { startBossTiming } from './combat-telemetry'
 import { describeWave, type OrdinaryEncounter } from './content/director'
 import { MAX_MOBS, TAU } from './constants'
 import { getMode } from '../meta/modes'
+import { runModifiers } from './content/difficulty/run-config'
 import { rand, random } from './math'
 import type { GameHooks, GameState, MobType } from './types'
 import { pointIsClear } from './world'
@@ -42,7 +43,7 @@ export function spawnMob(s: GameState, type?: 'boss', otherLiving = 0, planned?:
   const t: MobType = boss ? 'boss' : planned?.type ?? (s.time >= BALANCE.enemies.warlockStartTime && random() < BALANCE.enemies.warlockChance ? 'warlock' : random() < 0.43 ? 'slime' : random() < 0.54 ? 'bat' : random() < 0.84 ? 'goblin' : 'golem')
   const lvl = Math.floor(s.time / BALANCE.enemies.levelPeriodSeconds)
   const elite = !boss && (planned?.elite ?? (s.time >= BALANCE.enemies.eliteStartTime && random() < BALANCE.enemies.eliteChance))
-  const modifiers = getMode(s.runMode).modifiers
+  const modifiers = runModifiers(s)
   const hp = Math.round((BASE_HP[t] + lvl * (t === 'boss' ? BALANCE.enemies.bossHpPerLevel : BALANCE.enemies.hpPerLevel)) * (elite ? BALANCE.enemies.eliteHpMultiplier : 1) * modifiers.enemyHp)
   let x = hero.x + Math.cos(a) * r, y = hero.y + Math.sin(a) * r
   if (planned || safePlacement) {
@@ -59,7 +60,7 @@ export function spawnMob(s: GameState, type?: 'boss', otherLiving = 0, planned?:
     hp,
     max: hp,
     r: t === 'boss' ? 48 : t === 'golem' ? 30 : t === 'warlock' ? 22 : t === 'goblin' ? 20 : 18,
-    speed: BALANCE.enemies.baseSpeed[t] + lvl * BALANCE.enemies.speedPerLevel[t],
+    speed: (BALANCE.enemies.baseSpeed[t] + lvl * BALANCE.enemies.speedPerLevel[t]) * (modifiers.enemySpeed ?? 1),
     dmg: Math.round((t === 'boss' ? BALANCE.enemies.bossDamage : (BALANCE.enemies.baseDamage + lvl * BALANCE.enemies.damagePerLevel) * (elite ? BALANCE.enemies.eliteDamageMultiplier : 1)) * modifiers.enemyDamage),
     elite,
     ...(planned?.rewardXpMultiplier ? { rewardXpMultiplier: planned.rewardXpMultiplier } : {}),
@@ -109,7 +110,7 @@ export function spawnOpeningWave(s: GameState, factions?: FactionBridge): void {
 }
 
 function factionPulse(s: GameState, factions: FactionBridge, encounter: OrdinaryEncounter, allow: boolean): void {
-  const window = Math.floor(s.time / BALANCE.enemies.factionSpawnInterval)
+  const window = Math.floor(s.time * (s.difficulty?.unscaledModifiers.spawnFrequency ?? 1) / BALANCE.enemies.factionSpawnInterval)
   if (window <= s.factionSpawnWindow) return
   s.factionSpawnWindow = window
   const hero = s.hero
@@ -129,7 +130,7 @@ export function tickSpawning(s: GameState, dt: number, hooks: GameHooks, spawnBo
   if (s.spawnT <= 0) {
     const wave = describeWave(s.runMode, s.directorSeed, s.time)
     const stage = wave.stage
-    const frequency = getMode(s.runMode).modifiers.spawnFrequency
+    const frequency = runModifiers(s).spawnFrequency
     const multiplier = stage === 'assault' ? BALANCE.enemies.assaultIntervalMultiplier * BALANCE.enemies.encounterIntervalMultipliers[wave.encounter]
       : stage === 'reward' ? BALANCE.enemies.rewardIntervalMultiplier : 1
     s.spawnT = Math.max(BALANCE.enemies.intervalFloor / frequency, spawnInterval(s.time, s.currentScene, frequency) * multiplier)

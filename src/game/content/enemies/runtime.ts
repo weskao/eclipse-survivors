@@ -1,4 +1,5 @@
 import { BALANCE } from '../../config'
+import type { RunModifiers } from '../difficulty/run-config'
 import { ENEMY_DEFINITIONS, type FactionAffix, type FactionKind } from './definitions'
 
 export const MAX_FACTION_ENEMIES = 130
@@ -60,6 +61,7 @@ export interface FactionZone {
 }
 
 export interface FactionRuntime {
+  readonly modifiers?: RunModifiers
   enemies: FactionEnemy[]
   fallen: FactionEnemy[]
   projectiles: FactionProjectile[]
@@ -102,8 +104,8 @@ export interface FactionArena {
   onTelegraph?(enemy: FactionEnemy): void
 }
 
-export function createFactionRuntime(): FactionRuntime {
-  return { enemies: [], fallen: [], projectiles: [], zones: [], nextId: 1, legacyMobCount: 0 }
+export function createFactionRuntime(modifiers?: RunModifiers): FactionRuntime {
+  return { enemies: [], fallen: [], projectiles: [], zones: [], nextId: 1, legacyMobCount: 0, ...(modifiers ? { modifiers } : {}) }
 }
 
 /** Spawn is explicit: ContentPack registration never calls this function. */
@@ -118,10 +120,10 @@ export function spawnFactionEnemy(
   const def = ENEMY_DEFINITIONS[kind]
   if (!def) return null
   const elite = !!options.affix
-  const max = Math.round(def.hp * (elite ? 1.7 : 1))
+  const max = Math.round(def.hp * (elite ? 1.7 : 1) * (runtime.modifiers?.enemyHp ?? 1))
   const enemy: FactionEnemy = {
     id: runtime.nextId++, kind, x, y, hp: max, max,
-    radius: def.radius, speed: def.speed, damage: Math.round(def.damage * (elite ? 1.2 : 1)),
+    radius: def.radius, speed: def.speed * (runtime.modifiers?.enemySpeed ?? 1), damage: Math.round(def.damage * (elite ? 1.2 : 1) * (runtime.modifiers?.enemyDamage ?? 1)),
     affix: options.affix, summonedBy: options.summonedBy, rewardXpMultiplier:options.rewardXpMultiplier,
     summonsMade: 0, state: 'approach', timer: 0, phaseCooldown: 0, cycle: 0,
     aimX: x, aimY: y, facingX: -1, facingY: 0, hitThisAttack: false,

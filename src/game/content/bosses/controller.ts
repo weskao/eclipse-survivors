@@ -6,7 +6,7 @@ import choreographyProfiles from './choreography.json'
 import { BALANCE } from '../../config'
 import { summonBossMinions } from '../../bosses/phases'
 import { MAX_MOBS } from '../../constants'
-import { getMode } from '../../../meta/modes'
+import { runModifiers } from '../difficulty/run-config'
 import type { ContentEvent, GameHooks, GameState, Mob, Point } from '../../types'
 import { BOSS_ATTACKS, BOSS_DEFINITIONS, type BossAttack, type BossAttackId, type BossCueId, type BossId, type BossShape } from './definitions'
 
@@ -217,7 +217,7 @@ function pursueHero(e: Encounter, dt: number): void {
   const speed = e.boss.speed * BALANCE.bosses.phaseMovementMultipliers[e.phase - 1]! * slowed * staggered
   const toward = Math.min(Math.max(0, distance - motion.standoff), speed * dt)
   const orbit = toward === 0 && motion.orbitSpeed > 0
-    ? motion.orbitSpeed * dt * (e.turn % 2 ? 1 : -1) * slowed * staggered : 0
+    ? motion.orbitSpeed * (e.state.difficulty?.modifiers.enemySpeed ?? 1) * dt * (e.turn % 2 ? 1 : -1) * slowed * staggered : 0
   if (toward === 0 && orbit === 0) return
   const stepX = dx / distance * toward - dy / distance * orbit
   const stepY = dy / distance * toward + dx / distance * orbit
@@ -231,7 +231,7 @@ function pursueHero(e: Encounter, dt: number): void {
 function makeTelegraphs(e: Encounter, id: BossAttackId, hero: Point, color: string): BossTelegraph[] {
   const attack: BossAttack = BOSS_ATTACKS[id]
   const targetAngle = Math.atan2(hero.y - e.boss.y, hero.x - e.boss.x)
-  const damage = attack.damage * getMode(e.state.runMode).modifiers.enemyDamage
+  const damage = attack.damage * runModifiers(e.state).enemyDamage
   const count = attack.kind === 'projectile' ? attack.count ?? 1 : 1
   const list: BossTelegraph[] = []
   for (let i = 0; i < count; i++) {
@@ -421,11 +421,11 @@ export function createBossEncounterController(observer: BossEncounterObserver = 
         || state.mobs.some(m => m.type === 'boss' && m.hp > 0)) return null
       const definition = BOSS_DEFINITIONS[id]
       if (!definition) return null
-      const modifiers = getMode(state.runMode).modifiers
+      const modifiers = runModifiers(state)
       const hp = Math.round(definition.health * modifiers.enemyHp)
       const boss: Mob = {
         x: point.x, y: point.y, type: 'boss', bossArtId: id,
-        hp, max: hp, r: 48, speed: BALANCE.bosses.movement[id].speed, dmg: BALANCE.bosses.contactDamage * modifiers.enemyDamage,
+        hp, max: hp, r: 48, speed: BALANCE.bosses.movement[id].speed * (modifiers.enemySpeed ?? 1), dmg: BALANCE.bosses.contactDamage * modifiers.enemyDamage,
         bossMoving: false,
         phase: 0, hit: 0, slow: 0, stagger: 0, kx: 0, ky: 0, bossPhase: 1,
       }

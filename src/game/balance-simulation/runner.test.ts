@@ -4,6 +4,7 @@ import { MODES } from '../../meta/modes'
 import type { RunModeId } from '../../meta/types'
 import type { AudioSystem } from '../audio/types'
 import { createEngine } from '../engine'
+import type { DifficultyId } from '../content/difficulty/run-config'
 import { seeded, setRandom } from '../math'
 import * as devUnlocked from '../content/meta/dev-unlocked'
 import { HALL_GROUPS } from '../content/meta/hall-talents'
@@ -22,7 +23,7 @@ function memoryStorage(entries: [string, string][] = []) {
   }
 }
 
-function startFixture(hero: HeroId, stage: InvestmentStage, mode: RunModeId, seed: number) {
+function startFixture(hero: HeroId, stage: InvestmentStage, mode: RunModeId, seed: number, screeningDifficulty?: DifficultyId) {
   const fixture = makeFixture(hero, stage)
   const version = fixture.meta.version
   const head = version === 4 ? META_V4_HEAD_KEY : META_V3_HEAD_KEY
@@ -47,7 +48,7 @@ function startFixture(hero: HeroId, stage: InvestmentStage, mode: RunModeId, see
     setMusicVolume() {}, setSfxVolume() {}, dispose() {},
   }
   setRandom(seeded(seed))
-  const engine = createEngine({ audio })
+  const engine = createEngine({ audio, screeningDifficulty })
   expect(engine.cloudWallet).toBeUndefined()
   expect(engine.ui.metaStatus).toBe('ready')
   expect(engine.ui.metaState).toEqual(fixture.meta)
@@ -192,4 +193,39 @@ describe.skipIf(!process.env.ES5_CRASH_REPLAY)('screening crash replay', () => {
     expect(['win', 'loss', 'censored']).toContain(result.outcome)
     expect(Number.isFinite(result.damageDealt)).toBe(true)
   }, 120_000)
+})
+
+// Candidate-only: same real engine and seed, disposable V4 storage, no renderer or wallet.
+describe('isolated difficulty engine screening', () => {
+  it('refuses an explicit candidate without isolated Hall DEV', () => {
+    vi.stubEnv('DEV', false)
+    expect(() => createEngine({ screeningDifficulty: 'd2' })).toThrow('isolated DEV Hall storage')
+  })
+  it('D1 opening actors and gameplay retain legacy parity', () => {
+    const baseline = startFixture('knight', 'early', 'quick', 29)
+    const snapshot = baseline.state.mobs.map(m => ({ type: m.type, hp: m.hp, damage: m.dmg, speed: m.speed, x: m.x, y: m.y }))
+    const result = driveScreening(baseline, 10, 'experienced')
+    resetFixture()
+    const candidate = startFixture('knight', 'early', 'quick', 29, 'd1')
+    expect(candidate.state.mobs.map(m => ({ type: m.type, hp: m.hp, damage: m.dmg, speed: m.speed, x: m.x, y: m.y }))).toEqual(snapshot)
+    expect(driveScreening(candidate, 10, 'experienced')).toEqual(result)
+  })
+  it('D0 and D2 alter actual opening HP and attack only once', () => {
+    const baseline = startFixture('knight', 'early', 'quick', 37)
+    const actors = baseline.state.mobs.map(m => ({ type: m.type, hp: m.hp, damage: m.dmg, speed: m.speed }))
+    expect(actors.length).toBeGreaterThan(0)
+    for (const tier of ['d0', 'd2'] as const) {
+      resetFixture()
+      const engine = startFixture('knight', 'early', 'quick', 37, tier)
+      expect(engine.cloudWallet).toBeUndefined()
+      expect(engine.state.difficulty?.difficulty).toBe(tier)
+      expect(Object.isFrozen(engine.state.difficulty?.modifiers)).toBe(true)
+      expect(engine.state.mobs.map(m => m.type)).toEqual(actors.map(m => m.type))
+      engine.state.mobs.forEach((m, i) => {
+        expect(m.hp).toBe(Math.round(actors[i]!.hp * (tier === 'd0' ? .85 : 1.15)))
+        expect(m.dmg).toBe(Math.round(actors[i]!.damage * (tier === 'd0' ? .8 : 1.1)))
+        expect(m.speed).toBeCloseTo(actors[i]!.speed * (tier === 'd0' ? .95 : 1))
+      })
+    }
+  })
 })
