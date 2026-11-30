@@ -21,7 +21,7 @@ export const BALANCE = Object.freeze(tuning satisfies {
   weapons: { intervals: Record<WeaponKey, number> }
   events: { weights: Record<WorldEventKind, number> }
   enemies: { baseHp: Record<MobType, number> }
-  bosses: { health: Record<BossId, number> }
+  bosses: { health: Record<BossId, number>; contactDamage: number; summonDamage: number }
   modes: { objectives: Record<ObjectiveModeId, {
     timeLimitSeconds: number | null; surviveSeconds: number | null
     bossReadySeconds: number[]; relicReadySeconds: number[]

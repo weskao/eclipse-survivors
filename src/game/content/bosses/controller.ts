@@ -230,6 +230,7 @@ function pursueHero(e: Encounter, dt: number): void {
 function makeTelegraphs(e: Encounter, id: BossAttackId, hero: Point, color: string): BossTelegraph[] {
   const attack: BossAttack = BOSS_ATTACKS[id]
   const targetAngle = Math.atan2(hero.y - e.boss.y, hero.x - e.boss.x)
+  const damage = attack.damage * getMode(e.state.runMode).modifiers.enemyDamage
   const count = attack.kind === 'projectile' ? attack.count ?? 1 : 1
   const list: BossTelegraph[] = []
   for (let i = 0; i < count; i++) {
@@ -246,7 +247,7 @@ function makeTelegraphs(e: Encounter, id: BossAttackId, hero: Point, color: stri
       length: attack.length ?? 0,
       angle,
       safeAngle,
-      damage: attack.damage,
+      damage,
       color,
       harmless: attack.kind === 'summon',
     })
@@ -372,7 +373,7 @@ export function createBossEncounterController(observer: BossEncounterObserver = 
         const speed = attack.speed ?? 220
         e.projectiles.push({
           attackId: windup.attackId, x: t.x, y: t.y, vx: Math.cos(t.angle) * speed, vy: Math.sin(t.angle) * speed,
-          radius: attack.radius, damage: attack.damage,
+          radius: attack.radius, damage: t.damage,
           life: t.length / speed, color: t.color,
         })
       }
@@ -419,10 +420,11 @@ export function createBossEncounterController(observer: BossEncounterObserver = 
         || state.mobs.some(m => m.type === 'boss' && m.hp > 0)) return null
       const definition = BOSS_DEFINITIONS[id]
       if (!definition) return null
-      const hp = Math.round(definition.health * getMode(state.runMode).modifiers.enemyHp)
+      const modifiers = getMode(state.runMode).modifiers
+      const hp = Math.round(definition.health * modifiers.enemyHp)
       const boss: Mob = {
         x: point.x, y: point.y, type: 'boss', bossArtId: id,
-        hp, max: hp, r: 48, speed: BALANCE.bosses.movement[id].speed, dmg: 22,
+        hp, max: hp, r: 48, speed: BALANCE.bosses.movement[id].speed, dmg: BALANCE.bosses.contactDamage * modifiers.enemyDamage,
         bossMoving: false,
         phase: 0, hit: 0, slow: 0, stagger: 0, kx: 0, ky: 0, bossPhase: 1,
       }

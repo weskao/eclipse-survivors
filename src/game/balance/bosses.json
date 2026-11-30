@@ -1,4 +1,6 @@
 {
+  "contactDamage": 22,
+  "summonDamage": 11,
   "health": {
     "abyss-monarch": 2600,
     "frost-sovereign": 2800,

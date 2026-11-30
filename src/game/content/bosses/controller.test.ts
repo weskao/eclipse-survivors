@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import { hit, victoryConditionMet } from '../../combat'
+import { BALANCE } from '../../config'
+import { MODES, getMode } from '../../../meta/modes'
+import type { RunModeId } from '../../../meta/types'
 import { MAX_MOBS } from '../../constants'
 import { createContentRegistry } from '../registry'
 import { createHero, createState } from '../../state'
@@ -26,6 +29,37 @@ function setup() {
 }
 
 describe('independent premium boss content', () => {
+  it.each(Object.keys(MODES) as RunModeId[])('%s applies existing enemy damage scaling exactly once to boss melee, projectile and zone damage', mode => {
+    const multiplier = getMode(mode).modifiers.enemyDamage
+    const titan = setup()
+    titan.state.runMode = mode
+    const boss = titan.controller.spawn(titan.state, 'infernal-titan', { x: 140, y: 0 }, titan.hooks)!
+    expect(boss.dmg).toBeCloseTo(BALANCE.bosses.contactDamage * multiplier)
+    titan.controller.tick(titan.state, .01, titan.hooks)
+    const slam = BOSS_ATTACKS['titan-slam']
+    expect(titan.controller.snapshot(titan.state).telegraphs[0]!.damage).toBeCloseTo(slam.damage * multiplier)
+    titan.controller.tick(titan.state, slam.windup + .01, titan.hooks)
+    expect(titan.state.damageTaken).toBeCloseTo(slam.damage * multiplier)
+
+    const abyss = setup()
+    abyss.state.runMode = mode
+    abyss.controller.spawn(abyss.state, 'abyss-monarch', { x: 160, y: 0 }, abyss.hooks)
+    abyss.state.hero!.inv = 100
+    abyss.controller.tick(abyss.state, .01, abyss.hooks)
+    const fan = BOSS_ATTACKS['shadow-fan']
+    expect(abyss.controller.snapshot(abyss.state).telegraphs.every(t => Math.abs(t.damage - fan.damage * multiplier) < 1e-6)).toBe(true)
+    abyss.controller.tick(abyss.state, fan.windup + .01, abyss.hooks)
+    const projectiles = abyss.controller.snapshot(abyss.state).projectiles
+    expect(projectiles.length).toBeGreaterThan(0)
+    for (const projectile of projectiles) expect(projectile.damage).toBeCloseTo(fan.damage * multiplier)
+    abyss.controller.tick(abyss.state, fan.recover + .01, abyss.hooks)
+    const field = BOSS_ATTACKS['darkness-field']
+    const warning = abyss.controller.snapshot(abyss.state).telegraphs.find(t => t.attackId === 'darkness-field')
+    expect(warning?.damage).toBeCloseTo(field.damage * multiplier)
+    abyss.controller.tick(abyss.state, field.windup + .01, abyss.hooks)
+    const active = abyss.controller.snapshot(abyss.state).telegraphs.find(t => t.attackId === 'darkness-field' && t.stage === 'active')
+    expect(active?.damage).toBeCloseTo(field.damage * multiplier)
+  })
   it('registers all four bosses with unique namespaced effects without changing the default pack manifest', () => {
     const names = Object.keys(BOSS_DEFINITIONS) as BossId[]
     expect(names).toHaveLength(4)
@@ -118,12 +152,14 @@ describe('independent premium boss content', () => {
 
   it('limits summoned minions at both the boss cap and total mob budget', () => {
     const { state, hooks, controller } = setup()
+    state.runMode = 'challenge'
     const boss = controller.spawn(state, 'abyss-monarch', { x: 180, y: 0 }, hooks)!
     boss.hp = boss.max * 0.6
     state.hero!.inv = 1_000 // deterministic survival during this isolated AI test
     for (let i = 0; i < 450; i++) controller.tick(state, 0.1, hooks)
     const minions = state.mobs.filter(m => m.summonedByBoss && m.hp > 0)
     expect(minions.length).toBeGreaterThan(0)
+    for (const minion of minions) expect(minion.dmg).toBeCloseTo(BALANCE.bosses.summonDamage * getMode(state.runMode).modifiers.enemyDamage)
     expect(minions.length).toBeLessThanOrEqual(6)
     expect(state.mobs.length).toBeLessThanOrEqual(MAX_MOBS + 1)
     // The cap is on LIVING minions: a cleared wave must allow new summons.
