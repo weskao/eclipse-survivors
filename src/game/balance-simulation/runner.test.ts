@@ -11,6 +11,7 @@ import { META_V3_HEAD_KEY, META_V3_SLOT_KEYS, META_V4_HEAD_KEY, META_V4_SLOT_KEY
 import type { HeroId } from '../types'
 import { makeFixture, type InvestmentStage } from './fixtures'
 import { driveScreening, type ScreeningPolicy } from './runner'
+import { evaluateHeroTrial } from '../content/objectives/hero-trials'
 
 // Only replace browser I/O. Combat, progression, UI decisions and receipts are real.
 function memoryStorage(entries: [string, string][] = []) {
@@ -173,18 +174,26 @@ it.skipIf(!process.env.ES5_ROLE_SCREENING_HERO)('role evidence screening', () =>
   const policies = ['casual', 'experienced', 'expert'] as const
   const seeds = [1, 2, 3]
   const mode = 'quick', horizonSeconds = 180
+  // Measurement candidates only, derived from the previous 270 quick-mode
+  // proxy runs. Not shipped balance rules or approved trial thresholds.
+  const candidateRoleTargets: Record<HeroId, number> = { knight: 1, ranger: 15, wizard: 12, shadowblade: 6, 'spirit-summoner': 15, 'crimson-paladin': 3 }
+  const criteria = { roleTarget: candidateRoleTargets[heroId], timeTargetSeconds: horizonSeconds }
   writeFileSync(output, '')
   let measured = 0
   for (const stage of stages) for (const policy of policies) {
     const counts: number[] = []
     for (const seed of seeds) {
-      const context = { heroId, stage, policy, seed, mode, horizonSeconds, codeSha, configSha }
+      const context = { heroId, stage, policy, seed, mode, horizonSeconds, codeSha, configSha, criteria }
       try {
-        const result = driveScreening(startFixture(heroId, stage, mode, seed), horizonSeconds, policy)
+        const engine = startFixture(heroId, stage, mode, seed)
+        const result = driveScreening(engine, horizonSeconds, policy)
         const roleEvents = result.telemetry.roleEvents
         expect(Number.isSafeInteger(roleEvents) && roleEvents >= 0).toBe(true)
+        const stars = evaluateHeroTrial(`hero-trial:${heroId}:1`, criteria, engine.ui.runResult, roleEvents, result.seconds)
+        if (engine.ui.runResult) expect(stars).not.toBeNull()
+        else expect(stars).toBeNull()
         counts.push(roleEvents)
-        appendFileSync(output, JSON.stringify({ ...context, outcome: result.outcome, seconds: result.seconds,
+        appendFileSync(output, JSON.stringify({ ...context, outcome: result.outcome, seconds: result.seconds, stars,
           roleEvents, specialCasts: result.telemetry.specialCasts, kills: result.kills,
           damageDealt: result.damageDealt, damageTaken: result.damageTaken, shieldAbsorbed: result.telemetry.shieldAbsorbed }) + '\n')
         measured++

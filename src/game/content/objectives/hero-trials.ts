@@ -1,0 +1,35 @@
+import type { HeroId } from '../../types'
+import type { RunStats } from '../../../meta/types'
+
+export const FIRST_HERO_TRIALS = Object.freeze({
+  'hero-trial:knight:1': 'knight',
+  'hero-trial:ranger:1': 'ranger',
+  'hero-trial:wizard:1': 'wizard',
+  'hero-trial:shadowblade:1': 'shadowblade',
+  'hero-trial:spirit-summoner:1': 'spirit-summoner',
+  'hero-trial:crimson-paladin:1': 'crimson-paladin',
+} as const satisfies Record<`hero-trial:${HeroId}:1`, HeroId>)
+export type HeroTrialId = keyof typeof FIRST_HERO_TRIALS
+export interface TrialCriteria { readonly roleTarget: number; readonly timeTargetSeconds: number }
+export interface TrialStars { readonly clear: boolean; readonly role: boolean; readonly time: boolean }
+export interface TrialEvaluation extends TrialStars { readonly trialId: HeroTrialId; readonly runId: string }
+type TrialRun = Pick<RunStats, 'id' | 'hero' | 'specializationId' | 'victory' | 'bossDefeated' | 'seconds' | 'remainingHp'>
+
+/** Evaluate only a completed authoritative run. Criteria are supplied by the owning trial rule. */
+export function evaluateHeroTrial(id: HeroTrialId, criteria: TrialCriteria, run: TrialRun | null, roleEvents: number, elapsedSeconds: number): TrialEvaluation | null {
+  if (!Object.hasOwn(FIRST_HERO_TRIALS, id) || !run || (run.specializationId ?? run.hero) !== FIRST_HERO_TRIALS[id]
+    || typeof run.id !== 'string' || !run.id || run.id.length >= 128
+    || typeof run.victory !== 'boolean' || typeof run.bossDefeated !== 'boolean'
+    || !Number.isSafeInteger(roleEvents) || roleEvents < 0 || !Number.isSafeInteger(criteria.roleTarget) || criteria.roleTarget <= 0
+    || !Number.isFinite(criteria.timeTargetSeconds) || criteria.timeTargetSeconds <= 0
+    || !Number.isFinite(elapsedSeconds) || elapsedSeconds < 0 || Math.floor(elapsedSeconds) !== run.seconds
+    || !Number.isFinite(run.remainingHp) || run.remainingHp < 0 || (run.victory && (!run.bossDefeated || run.remainingHp <= 0))) return null
+  const clear = run.victory
+  return Object.freeze({ trialId: id, runId: run.id, clear, role: roleEvents >= criteria.roleTarget,
+    time: clear && elapsedSeconds <= criteria.timeTargetSeconds })
+}
+
+/** Monotone star merge for a single trial record; persistence/receipt ownership stays external. */
+export function mergeTrialStars(previous: TrialStars, next: TrialStars): TrialStars {
+  return { clear: previous.clear || next.clear, role: previous.role || next.role, time: previous.time || next.time }
+}

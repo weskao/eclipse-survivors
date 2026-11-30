@@ -7,6 +7,7 @@ on:
       - 'src/game/combat-telemetry.ts'
       - 'src/game/combat.ts'
       - 'src/game/content/heroes/**'
+      - 'src/game/content/objectives/hero-trials.ts'
       - 'src/game/content/enemies/integration.ts'
       - 'src/game/balance-simulation/**'
       - 'src/game/balance/**'
