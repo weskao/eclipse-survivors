@@ -22,9 +22,11 @@ describe('isolated mobile controls', () => {
     await pad.trigger('lostpointercapture', { pointerId: 2 })
     expect(w.emitted('stick')?.at(-1)).toEqual([null])
     await down(3)
+    const beforeResize = w.emitted('stick')?.length
     window.dispatchEvent(new Event('resize'))
     await nextTick()
-    expect(w.emitted('stick')?.at(-1)).toEqual([null])
+    expect(w.emitted('stick')?.length).toBe(beforeResize)
+    await pad.trigger('pointerup', { pointerId: 3 })
     await down(4)
     window.dispatchEvent(new Event('blur'))
     await nextTick()

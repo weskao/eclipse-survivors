@@ -463,7 +463,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (name === 'menu' || (name === 'result' && audio.setResultTheme)) setAdaptiveScore(false)
     else if (name === 'result') setAdaptiveScore(true)
     if (name === 'menu') es2Audio?.setScene('menu')
-    if (name !== 'play') {
+    if (name !== 'play' && name !== 'level') {
       keys = {}
       stick = { x: 0, y: 0 }
     }
@@ -1102,6 +1102,13 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         if (s.mode === 'level' && pick) chooseUpgrade(pick.id)
       }
     }
+    // Choice dialogs intercept bubbling keydown. Track movement in capture so
+    // a held or newly pressed direction resumes after the frozen reward screen.
+    const onMovementKeyDown = (e: KeyboardEvent): void => {
+      if (s.mode !== 'level' || ui.settingsOpen) return
+      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'].includes(e.code))
+        keys[e.code] = true
+    }
     const onKeyUp = (e: KeyboardEvent): void => { keys[e.code] = false }
     const onBlur = (): void => {
       // Release held controls without changing the player's pause state.
@@ -1154,7 +1161,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       else audio.playSfx('hover')
     }
     win.addEventListener('keydown', onKeyDown)
-    win.addEventListener('keyup', onKeyUp)
+    win.addEventListener('keydown', onMovementKeyDown, true)
+    win.addEventListener('keyup', onKeyUp, true)
     win.addEventListener('blur', onBlur)
     win.addEventListener('pagehide', onPageHide)
     doc.addEventListener('visibilitychange', onVisibility)
@@ -1164,7 +1172,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     doc.addEventListener('pointerover', onPointerOver)
     return () => {
       win.removeEventListener('keydown', onKeyDown)
-      win.removeEventListener('keyup', onKeyUp)
+      win.removeEventListener('keydown', onMovementKeyDown, true)
+      win.removeEventListener('keyup', onKeyUp, true)
       win.removeEventListener('blur', onBlur)
       win.removeEventListener('pagehide', onPageHide)
       doc.removeEventListener('visibilitychange', onVisibility)
