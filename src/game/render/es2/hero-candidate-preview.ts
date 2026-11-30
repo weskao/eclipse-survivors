@@ -154,7 +154,7 @@ if (runReview && runReviewGroups.includes(runReview)) {
     const direction = manifest.direction?.toUpperCase()
     if (hero + '-' + direction !== runReview || !direction || !hero || !folder) continue
     for (const key of manifest.frames) {
-      if (typeof key?.file !== 'string' || !/^[\w.-]+\.webp$/.test(key.file)) continue
+      if (typeof key?.file !== 'string' || !/^[\w.-]+(?:@3x)?\.webp$/.test(key.file)) continue
       previewClips.push({
         hero, pose: 'run', direction, cellPixels: 768, reviewKind: 'pending-keyframe',
         folder, keyframe: typeof key.id === 'string' ? key.id : key.file,
