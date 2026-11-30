@@ -106,3 +106,6 @@ After elite-only candidate B cd565bce029c6e36ba85dbb6990f97bb23c2f113, Ranger HP
 
 ## Expanded balance audit — recovery parity
 Reconcile Stage 01 fcacebb798ee458b2515a382040ec187d05b2cb4 and Stage 02 cbc49f963005a25d34f02145ba21d86ae4d1d3b4: max-HP skill and max-HP relic now attribute effective recovery once; defeated heroes cannot recover through relic acquisition or periodic regeneration. Existing living-hero stat amounts, reward weights, permanent talent ranks and economy unchanged. Stage 06 actual-source isolation RED 3/3 failed → GREEN 3/3 passed before commit; matching Vitest guards added. Preserve Build Lab progression isolation. Pinned previous role evidence remains historical; current CI verification pending. Further permanent/upgrade/evolution/relic tuning depends on measured build evidence.
+
+## Evidence reconciliation
+B run 46456034775 at cd565bc and C run 46456190848 at 0ce8a3f each completed 402/402 valid, no errors/missing. Ranger 0/57 → 1/57, still 0/45 tier I and 0/6 tier II. Actual verify 3f4840c RED three stale numeric assertions; update projectile/chain/roster tests to typed config while keeping candidate checks and role bounds. Preserve pinned evidence workflow via 719909a; full GREEN pending. No release acceptance.

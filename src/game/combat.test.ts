@@ -53,16 +53,16 @@ describe('attack', () => {
     expect(hero.face).toBe(-1)
   })
   it.each([
-    ['ranger', 540, 'arrow', 5, 1.2, 22],
-    ['wizard', 340, 'magic', 9, 1.7, 46],
-  ] as const)('%s fires a projectile at %s px/s', (job, speed, kind, r, life, d) => {
+    ['ranger', 540, 'arrow', 5, 1.2],
+    ['wizard', 340, 'magic', 9, 1.7],
+  ] as const)('%s fires a projectile at %s px/s', (job, speed, kind, r, life) => {
     const { s } = setup(job)
     s.mobs.push(mob(100, 0))
     const hooks = spyHooks()
     attack(s, hooks)
     expect(s.shots).toHaveLength(1)
     const shot = s.shots[0]!
-    expect(shot).toMatchObject({ ...getFiringOrigin(job, 1), kind, r, life, d })
+    expect(shot).toMatchObject({ ...getFiringOrigin(job, 1), kind, r, life, d: BALANCE.heroes.classic[job].damage })
     expect(Math.hypot(shot.vx, shot.vy)).toBeCloseTo(speed)
     expect(shot.vy).toBeGreaterThan(0)
     expect(hooks.sfx).toHaveBeenCalledWith(job)
@@ -83,7 +83,7 @@ describe('attack', () => {
     attack(s, hooks)
     expect(hero.chainCd).toBeCloseTo(2.55)
     expect(s.lightningFx).toHaveLength(1)
-    expect(mobs[0]!.hp).toBeCloseTo(100 - 22 * 0.84)
+    expect(mobs[0]!.hp).toBeCloseTo(100 - hero.damage * (BALANCE.skills.passive.chainDamageBase + BALANCE.skills.passive.chainDamagePerRank))
     expect(mobs.slice(1).every(m => m.hp === 100)).toBe(true)
     expect(hooks.sfx).toHaveBeenCalledWith('chain')
   })

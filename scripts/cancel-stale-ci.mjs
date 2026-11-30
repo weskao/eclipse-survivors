@@ -14,7 +14,7 @@ export async function cancelStaleRuns({ repo, branch, sha, runId }, { getHead, l
         run.head_branch !== branch || run.head_repository?.full_name !== repo ||
         !active.includes(run.status) || !['push', 'workflow_dispatch'].includes(run.event) ||
         run.path?.split('@')[0] === '.github/workflows/release.yml' ||
-        (branch === 'feature/es5-stage-01-combat-balance' && run.path?.split('@')[0] === '.github/workflows/es5-screening.yml')) continue
+        ['.github/workflows/es5-screening.yml', '.github/workflows/es5-difficulty-screening.yml', '.github/workflows/es5-hero-role-screening.yml'].includes(run.path?.split('@')[0])) continue
     // A delayed/obsolete sweep must not cancel any newer branch work.
     if (await getHead() !== sha) break
     await cancel(run.id)
