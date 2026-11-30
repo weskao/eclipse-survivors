@@ -642,6 +642,32 @@ describe('keyboard and focus', () => {
     }
   })
 
+  it.each([
+    ['mouse', new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' })],
+    ['touch', new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch' })],
+    ['pen', new PointerEvent('pointerup', { bubbles: true, pointerType: 'pen' })],
+    ['Space', new KeyboardEvent('keydown', { bubbles: true, code: 'Space' })],
+    ['Enter', new KeyboardEvent('keydown', { bubbles: true, code: 'Enter' })],
+  ])('keeps lobby settings in place until the %s click completes', (_, event) => {
+    const header = document.createElement('div')
+    header.className = 'es2-top-actions'
+    const settings = document.createElement('button')
+    settings.dataset.es2Settings = ''
+    const unlock = document.createElement('button')
+    unlock.dataset.es2AudioUnlock = ''
+    header.append(settings, unlock)
+    document.body.append(header)
+    settings.addEventListener('click', engine.openSettings)
+    try {
+      settings.dispatchEvent(event)
+      expect(engine.ui.audioUnlocked).toBe(false)
+      settings.click()
+      expect(engine.ui.audioUnlocked).toBe(true)
+      expect(engine.ui.settingsOpen).toBe(true)
+      expect(audio.cues).toEqual(['ui'])
+    } finally { header.remove() }
+  })
+
   it('recovers from completed tab clicks even when a context already exists', () => {
     const button = document.createElement('button')
     button.dataset.uiSfx = 'select'
