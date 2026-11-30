@@ -2,7 +2,7 @@ import { MAX_MOBS } from '../../constants'
 import type { Mob } from '../../types'
 import { getObjectiveMode, type ObjectiveModeId } from '../modes/definitions'
 import {
-  advanceObjective, createObjectiveState, evaluateObjective, getObjectiveDifficulty, describeEndlessEpoch,
+  advanceObjective, createObjectiveState, evaluateObjective, getObjectiveDifficulty, describeEndlessEpoch, describeChaosRotation,
   type ObjectiveDifficulty, type ObjectiveEvaluation, type ObjectiveState,
 } from './evaluator'
 
@@ -18,6 +18,7 @@ export interface ObjectiveRuntime {
   evaluate(): ObjectiveEvaluation
   difficulty(): ObjectiveDifficulty
   epoch(): ReturnType<typeof describeEndlessEpoch> | null
+  rotation(): ReturnType<typeof describeChaosRotation> | null
   /** Readiness is NOT spawn/completion. The host must actually create the encounter/item. */
   plan(): ObjectiveSpawnPlan
   /** Only call with active simulation dt. Passing false pauses the entire objective bridge. */
@@ -52,9 +53,14 @@ type Tracked<T> = { readonly index: number; readonly entity: T }
 export function createObjectiveRuntime(
   mode: ObjectiveModeId,
   onComplete?: (state: ObjectiveState, evaluation: ObjectiveEvaluation) => void,
-  options: { readonly endlessAbyss?: boolean } = {},
+  options: { readonly endlessAbyss?: boolean; readonly chaosRotationSeed?: number } = {},
 ): ObjectiveRuntime {
   const endlessAbyss=options.endlessAbyss===true
+  const chaosRotationSeed=options.chaosRotationSeed
+  if (chaosRotationSeed !== undefined) {
+    if (mode !== 'chaos-arena') throw new RangeError('Chaos Rotation requires Chaos Arena')
+    describeChaosRotation(0,chaosRotationSeed)
+  }
   if (endlessAbyss&&mode!=='endless-eclipse') throw new RangeError('Endless Abyss requires Endless Eclipse')
   let state = createObjectiveState(mode)
   let playing = true
@@ -105,8 +111,9 @@ export function createObjectiveRuntime(
   return {
     snapshot: () => state,
     evaluate: () => evaluateObjective(state),
-    difficulty: () => getObjectiveDifficulty(state,endlessAbyss),
+    difficulty: () => getObjectiveDifficulty(state,endlessAbyss,chaosRotationSeed),
     epoch: () => endlessAbyss ? describeEndlessEpoch(state.seconds) : null,
+    rotation: () => chaosRotationSeed !== undefined && state.status === 'active' ? describeChaosRotation(state.seconds,chaosRotationSeed) : null,
     plan,
     tick(seconds, isPlaying = true) {
       playing = isPlaying

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { BALANCE } from '../../config'
 import type { Mob } from '../../types'
 import { createObjectiveRuntime } from './runtime'
+import { describeChaosRotation } from './evaluator'
 
 const mob = (type: Mob['type'] = 'boss') => ({ type, hp: 100, max: 100 }) as Mob
 const kill = (runtime: ReturnType<typeof createObjectiveRuntime>, enemy: Mob) => {
@@ -232,5 +233,59 @@ describe('isolated Endless Abyss epoch candidate', () => {
     expect(candidate.resolveEvent(event,false)).toBe(false)
     expect(candidate.resolveEvent(event,true)).toBe(true)
     expect(candidate.resolveEvent(event,true)).toBe(false)
+  })
+})
+
+describe('isolated M06 Chaos Rotation candidate', () => {
+  it('previews a deterministic upcoming rule and applies the same active rule at exact boundaries',()=>{
+    const run=createObjectiveRuntime('chaos-arena',undefined,{chaosRotationSeed:0})
+    expect(run.rotation()).toEqual({index:0,active:'swarm',next:'armor',startsAt:0,endsAt:60})
+    expect(run.difficulty().activeModifier).toBe('swarm')
+    run.tick(59)
+    expect(run.rotation()?.next).toBe('armor')
+    run.tick(1,false)
+    expect(run.rotation()?.active).toBe('swarm')
+    run.tick(1)
+    expect(run.rotation()?.active).toBe('armor')
+    expect(run.difficulty().activeModifier).toBe('armor')
+    run.tick(60)
+    expect(run.rotation()?.active).toBe('berserk')
+    run.tick(60)
+    expect(run.rotation()?.active).toBe('swarm')
+    expect(run.snapshot().waves).toBe(0)
+    expect(run.plan().bossStage).toBeNull()
+    run.withdraw()
+    expect(run.rotation()).toBeNull()
+    run.reset()
+    expect(run.rotation()?.index).toBe(0)
+  })
+  it('does not change the original wave-driven modifier or objective receipts',()=>{
+    const original=createObjectiveRuntime('chaos-arena')
+    const candidate=createObjectiveRuntime('chaos-arena',undefined,{chaosRotationSeed:0})
+    for(const run of [original,candidate]) {
+      run.tick(60)
+      const actor=mob('slime')
+      expect(run.spawnWave(1,[actor])).toBe(true)
+      expect(kill(run,actor)).toBe(true)
+      const second=mob('slime')
+      expect(run.spawnWave(2,[second])).toBe(true)
+      expect(kill(run,second)).toBe(true)
+    }
+    expect(original.rotation()).toBeNull()
+    expect(original.difficulty().activeModifier).toBe('berserk')
+    expect(candidate.difficulty().activeModifier).toBe('armor')
+    expect(candidate.snapshot()).toEqual(original.snapshot())
+    expect(candidate.plan()).toEqual(original.plan())
+    expect(candidate.evaluate()).toEqual(original.evaluate())
+  })
+  it('validates seed, mode and time and freezes previews',()=>{
+    expect(Number.isSafeInteger(BALANCE.modes.chaosRotation.intervalSeconds)).toBe(true)
+    expect(BALANCE.modes.chaosRotation.intervalSeconds).toBeGreaterThan(0)
+    expect(describeChaosRotation(0,1).active).toBe('armor')
+    expect(describeChaosRotation(0,-1).active).toBe('berserk')
+    expect(Object.isFrozen(describeChaosRotation(60,1))).toBe(true)
+    for(const seed of [NaN,Infinity,1.5]) expect(()=>createObjectiveRuntime('chaos-arena',undefined,{chaosRotationSeed:seed})).toThrow()
+    for(const time of [-1,NaN,Infinity]) expect(()=>describeChaosRotation(time,0)).toThrow()
+    expect(()=>createObjectiveRuntime('boss-rush',undefined,{chaosRotationSeed:0})).toThrow()
   })
 })

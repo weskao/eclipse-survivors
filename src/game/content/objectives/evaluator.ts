@@ -188,7 +188,8 @@ const CHAOS = ['swarm', 'armor', 'berserk'] as const
 const round2 = (n: number): number => Math.round(n * 100) / 100
 
 /** Read once on phase/encounter change, not once per enemy or draw call. */
-export function getObjectiveDifficulty(s: ObjectiveState, endlessAbyss = false): ObjectiveDifficulty {
+export function getObjectiveDifficulty(s: ObjectiveState, endlessAbyss = false, chaosRotationSeed?: number): ObjectiveDifficulty {
+  if (chaosRotationSeed !== undefined && s.mode !== 'chaos-arena') throw new RangeError('Chaos Rotation requires Chaos Arena')
   const def = getObjectiveMode(s.mode)
   const phase = Math.floor(s.seconds / 60)
   const escalation = Math.min(1.8, 1 + phase * 0.05 + (s.bosses + s.waves + s.majorEvents) * 0.035)
@@ -202,7 +203,7 @@ export function getObjectiveDifficulty(s: ObjectiveState, endlessAbyss = false):
     if (activeModifier === 'nightfall') hp *= 1.2
     if (activeModifier === 'frenzy') frequency *= 1.2
   } else if (s.mode === 'chaos-arena') {
-    activeModifier = CHAOS[s.waves % CHAOS.length]!
+    activeModifier = chaosRotationSeed === undefined ? CHAOS[s.waves % CHAOS.length]! : describeChaosRotation(s.seconds,chaosRotationSeed).active
     if (activeModifier === 'swarm') frequency *= 1.22
     if (activeModifier === 'armor') hp *= 1.24
     if (activeModifier === 'berserk') damage *= 1.22
@@ -225,4 +226,13 @@ export function describeEndlessEpoch(seconds: number) {
   const {epochSeconds,phases}=BALANCE.modes.endlessAbyss
   const index=Math.floor(seconds/epochSeconds)
   return Object.freeze({index,cycle:Math.floor(index/phases.length),phase:phases[index%phases.length]!,startsAt:index*epochSeconds,endsAt:(index+1)*epochSeconds})
+}
+
+/** Candidate uses the existing mutually exclusive modifiers, seeded once for the run. */
+export function describeChaosRotation(seconds: number, seed: number) {
+  if (!Number.isFinite(seconds) || seconds < 0 || seconds > Number.MAX_SAFE_INTEGER || !Number.isSafeInteger(seed)) throw new RangeError('Invalid chaos rotation')
+  const interval=BALANCE.modes.chaosRotation.intervalSeconds
+  const index=Math.floor(seconds/interval)
+  const slot=((seed%CHAOS.length+CHAOS.length)%CHAOS.length+index%CHAOS.length)%CHAOS.length
+  return Object.freeze({index,active:CHAOS[slot]!,next:CHAOS[(slot+1)%CHAOS.length]!,startsAt:index*interval,endsAt:(index+1)*interval})
 }

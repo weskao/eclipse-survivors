@@ -1,3 +1,7 @@
 # Stage 08 evidence
 
 Base d80486b4fbb7371b1ecd4391b4128d44dee028da, unaccepted Stage 07 candidate. M03 first isolated objective-runtime slice: 180s epoch, sequence entry/variants/elites/boss/hazard; cycle starts at 900 rather than unbounded escalation. Existing mode pressure caps from difficulties reused; existing major event receipts still require actual registered object and committed interaction. New timeline is candidate metadata only, not proof of variant/hazard/boss spawning; no public mode or rewards activated. RED missing schedule; actual isolated boundary GREEN 8/8; real runtime Vitest authored before implementation, full CI pending. M02/M06 and actual content integration remain open.
+
+## M06 — Chaos Rotation candidate
+
+Base `a31e97b1143ee1bd937e2c230508a404d8c82c3d`, prior full verification #46478788859 passed. Ruling: keep the existing three mutually exclusive Chaos modifiers and their multipliers; optional isolated seed selects starting modifier, candidate 60-second simulation-clock boundaries provide active/next preview and share the exact rule with objective difficulty. Ordinary Chaos remains wave-driven; pause/reset, real wave/boss receipts, account/loadout and settlement contracts unchanged. No new numeric multiplier, no public mode, no UI or live engine activation. Local Node 22.16.0 extracted real objective difficulty evaluator with config fixtures: RED four failed (missing rotation and wave-based selection), GREEN four passed. Real runtime lifecycle and receipt tests added. Full CI and fairness screening pending.

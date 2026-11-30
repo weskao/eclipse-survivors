@@ -126,6 +126,9 @@
       "spawnFrequency": 1.38
     }
   },
+  "chaosRotation": {
+    "intervalSeconds": 60
+  },
   "endlessAbyss": {
     "epochSeconds": 180,
     "phases": [
