@@ -251,6 +251,29 @@ it.skipIf(process.env.ES5_ROLE_SCREENING_HERO !== 'knight')('role evidence scree
   }
 }, 25 * 60 * 1000)
 
+// Matched Ranger Tier I comparison: only movement changes; same Q/dash,
+ // legal builds, seeds, actual encounter and receipt owner.
+it.skipIf(process.env.ES5_ROLE_SCREENING_HERO !== 'ranger')('role evidence screening paired Ranger movement', () => {
+  const output = process.env.ES5_ROLE_SCREENING_OUTPUT! + '.ranger-policy.jsonl'
+  const codeSha = process.env.GITHUB_SHA, configSha = process.env.ES5_CONFIG_SHA
+  if (!codeSha || !configSha) throw new Error('Missing pinned Ranger screening context')
+  const id = 'hero-trial:ranger:1', criteria = getHeroTrialCriteria(id)!
+  writeFileSync(output, '')
+  for (const stage of ['fresh','legacy','early','mid','mature'] as const) for (const seed of [1,2,3]) {
+    for (const tacticalRanger of [false,true]) {
+      try {
+        const engine = startFixture('ranger',stage,'quick',seed,true)
+        const result = driveScreening(engine,criteria.timeTargetSeconds,'expert',false,tacticalRanger)
+        const stars = evaluateHeroTrial(id,criteria,engine.ui.runResult,result.telemetry.roleEvents,result.seconds)
+        expect(engine.ui.heroTrialResult?.evaluation ?? null).toEqual(stars)
+        if (stars) expect(engine.ui.heroTrialResult?.saved).toBe(true)
+        appendFileSync(output,JSON.stringify({stage,seed,codeSha,configSha,tacticalRanger,outcome:result.outcome,
+          seconds:result.seconds,roleEvents:result.telemetry.roleEvents,kills:result.kills,level:result.level,damageDealt:result.damageDealt,damageTaken:result.damageTaken,stars})+'\n')
+      } finally { resetFixture() }
+    }
+  }
+}, 25 * 60 * 1000)
+
 // Independent candidate-tier coverage: 2 tiers x 2 legal builds x 3 paired
 // seeds per hero. Same actual entry/receipt path, no unlocked fictitious ranks.
 it.skipIf(!process.env.ES5_ROLE_SCREENING_HERO)('role evidence screening later tiers', () => {

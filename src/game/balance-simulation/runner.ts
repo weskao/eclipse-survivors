@@ -1,6 +1,8 @@
 import type { Engine } from '../engine'
 import { finishBossTiming } from '../combat-telemetry'
 import { knightGuardOpportunity } from './guard-policy'
+import { rangerMove } from './ranger-policy'
+import { clearApproach } from '../world'
 
 const FIXED_STEP = 1 / 60
 const POLICIES = {
@@ -12,7 +14,7 @@ export type ScreeningPolicy = keyof typeof POLICIES
 const DIRECTIONS = [{ x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 }]
 
 /** Drive only normal engine commands. Offline policy is synthetic, not a human skill rating. */
-export function driveScreening(engine: Engine, horizonSeconds: number, policy: ScreeningPolicy, timedKnightGuard = false) {
+export function driveScreening(engine: Engine, horizonSeconds: number, policy: ScreeningPolicy, timedKnightGuard = false, tacticalRanger = false) {
   if (!Number.isFinite(horizonSeconds) || horizonSeconds <= 0 || horizonSeconds > 900)
     throw new RangeError('Expected a positive screening horizon <= 900 seconds')
   if (!Object.hasOwn(POLICIES, policy)) throw new RangeError('Unknown screening policy')
@@ -52,7 +54,12 @@ export function driveScreening(engine: Engine, horizonSeconds: number, policy: S
       if (engine.ui.worldEventChoice) engine.closeWorldEvent()
     }
     if (mode() !== 'play') continue
-    if (input.moveEvery && steps % input.moveEvery === 0) {
+    if (tacticalRanger && s.heroId === 'ranger' && s.hero) {
+      if (steps % 12 === 0) {
+        const hero = s.hero
+        engine.setStick(rangerMove(hero,s.mobs,s.stars,p=>clearApproach(s.currentScene,hero,p)))
+      }
+    } else if (input.moveEvery && steps % input.moveEvery === 0) {
       engine.setStick(DIRECTIONS[Math.floor(steps / input.moveEvery) % DIRECTIONS.length]!)
     }
     if (timedKnightGuard && s.heroId === 'knight') {

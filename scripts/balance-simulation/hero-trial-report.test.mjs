@@ -3,19 +3,21 @@ import { test } from 'node:test'
 import { trialMatrix, collectTrialEvidence } from './hero-trial-report.mjs'
 
 const context = { codeSha: 'code', configSha: 'config' }
-const rows = () => trialMatrix().map(({ kind, hero, tier, stage, seed, policy, timedKnightGuard }) => ({
-  kind, hero, row: { ...context, heroId: hero, tier, stage, seed, policy, timedKnightGuard,
+const rows = () => trialMatrix().map(({ kind, hero, tier, stage, seed, policy, timedKnightGuard, tacticalRanger }) => ({
+  kind, hero, row: { ...context, heroId: hero, tier, stage, seed, policy, timedKnightGuard, tacticalRanger,
     outcome: 'censored', stars: null, roleEvents: 0 }
 }))
-test('requires the exact 372 observations including all later tiers and guard pairs', () => {
+test('requires the exact 402 observations including later tiers and both paired policies', () => {
   const data = rows()
   const result = collectTrialEvidence(data, context)
-  assert.equal(result.expected, 372)
-  assert.equal(result.valid, 372)
+  assert.equal(result.expected, 402)
+  assert.equal(result.valid, 402)
   assert.equal(result.ok, true)
   assert.equal(result.groups['knight:1'].censored, 45)
   assert.equal(result.groups['knight:guard'].censored, 30)
   assert.equal(result.groups['ranger:3'].censored, 6)
+  assert.equal(result.groups['ranger:movement-false'].censored, 15)
+  assert.equal(result.groups['ranger:movement-true'].censored, 15)
   assert.equal(collectTrialEvidence(data.slice(1), context).ok, false)
   assert.equal(collectTrialEvidence([...data, data[0]], context).ok, false)
 })
