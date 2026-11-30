@@ -1,11 +1,63 @@
 # TODO — Eclipse Survivors
 
-## ES4 — Experimental Boss skeletal rendering
+## ES4 — Boss skeletal animation roadmap (all four Bosses; QA_PENDING)
 
-- [ ] Batch 39 Abyss P2 separated part assets: import PNG-derived WebP, verify joints, identity and native resolution.
-- [ ] One persisted Boss animation switch, centralized renderer routing, and real battle A/B QA for the prototype (CI pending).
-- [ ] Mesh skinning, smooth interruption mixing, authored spell sockets, direction and all three phases; extend to Frost Sovereign, Infernal Titan and Eclipse Seraph.
-- [ ] Confirm reduced-motion fallback, mobile GPU/CPU composite cost, context loss, frame-time/thermal/device evidence before release admission.
+Target branch: `feature/es4-adventurer-hall-skill-ecosystem`. Check an individual task immediately after it is actually completed and record its commit, CI run or visual/device evidence. Never check an entire stage because a candidate asset, prototype or isolated test exists. Preserve all existing TODO sections.
+
+### Stage 01 — Shared switch and routing
+- [x] Add one persisted opt-in `bossSkeletalAnimation` switch (default off), bilingual settings and shared presentation-policy routing; implementation `7ddeb1c1`.
+- [x] Implement classic fallback for disabled switch, reduced motion, unsupported rig/phase, missing textures and GPU failure; implementation `7ddeb1c1` (runtime browser QA separately pending).
+- [ ] Verify immediate toggling, saved-setting migration/reset, all four Boss identities, no double body draw, and unchanged simulation/attack timing in real battles.
+
+### Stage 02 — Common animation player
+- [x] Implement initial Pixi Container/Sprite hierarchy and deterministic idle, move, windup, attack, recover and hurt sampling for Abyss P2; `7ddeb1c1`.
+- [ ] Generalize the rig registry and part/attachment schema across Bosses and phases; one global switch, no Boss-specific switches.
+- [ ] Smooth interruption blending, directional movement, stable anatomical joints and normalized scales; use the authoritative encounter clock, never a second ticker.
+- [ ] Add focused RED/GREEN regression tests for loading, ownership, state transitions, interruption and fallback.
+
+### Stage 03 — Abyss Monarch
+- [x] Deliver and import Batch 39 nine PNG-derived WebP parts and manifest; remote tree `29cca540` contains all nine, QA_PENDING.
+- [ ] Recompute hashes/decode dimensions, inspect assembled P2 character against the canonical battle phase; correct seams, pivots, scale and native 3× source density.
+- [ ] Author and validate P1/P3 rigs and phase-specific attachments; implement all actual phase-specific attack motions, transform and death.
+
+### Stage 04 — Mesh and secondary motion
+- [ ] Add bounded cloth mesh deformation and weights; prevent stretched seams, detached joints and unstable silhouettes.
+- [ ] Add reusable hand/weapon/wing sockets, skill-specific curves and motion blending; avoid unnecessary IK or dependencies until justified.
+
+### Stage 05 — Frost Sovereign
+- [ ] Author realistic, canonical ice-armored hood, torso, cloak, upper/forearms and staff parts (Batch 40 onwards); record native 3× part density and pivots.
+- [ ] Assemble P1/P2/P3, all eight body states and every actual attack; verify staff/hand attachment and ice VFX synchronization.
+
+### Stage 06 — Infernal Titan
+- [ ] Author realistic canonical lava-rock armor, core, horns, upper/forearms, hands, thighs and lower legs/feet with joint overlap.
+- [ ] Assemble P1/P2/P3; heavy locomotion, punches, slams, each actual attack, transform and collapse; preserve contact hitbox.
+
+### Stage 07 — Eclipse Seraph
+- [ ] Author realistic canonical faceless gold/ivory body, crown, halo, wings, arms and robes; segmented feather and cloth assets.
+- [ ] Assemble P1/P2/P3; wing and robe motion, actual skills, transform and death, with bounded secondary motion.
+
+### Stage 08 — All Bosses / all phases
+- [ ] Complete 4 Bosses × 3 phases × 8 body states (idle/move/windup/attack/recover/hurt/transform/death) with per-skill choreography from encounter definitions, valid transitions and phase attachments.
+- [ ] Keep original approved art and selected native frames as fallback/special poses; do not treat a pose study as a completed animation.
+
+### Stage 09 — VFX integration
+- [ ] Attach visuals to calibrated hand/staff/core sockets; keep authoritative warning geometry, release timing, damage and collisions unchanged.
+- [ ] Verify depth order, alpha, phase/death transitions, pause/resume, reduced flashing and reduced motion.
+
+### Stage 10 — Performance and device quality
+- [ ] Reuse existing Pixi context and game frame loop; measure extra composite cost, texture memory, frame-time p95/p99 and bounded allocation; avoid per-frame uploads.
+- [ ] Test quality levels, 130-enemy stress, context loss, resize, disposal, mobile portrait/landscape; physical iOS/Android FPS, battery and thermal A/B.
+
+### Stage 11 — Verification and release
+- [ ] Run focused and full Vitest, typecheck, build, release check and ES4 CI; fix regressions; verify real battle A/B captures on desktop and mobile.
+- [ ] Human art/animation acceptance of all required parts and motions; only then promote approved rig assets or change default. Keep unverified assets QA_PENDING.
+
+### Recurring asset handoff and hero Batch 91 follow-up
+- [ ] Confirm Crimson Paladin Batch 91 atlas and manifest at `src/assets/es2/production/heroes/crimson-paladin/candidates/attack-sw-2026-11-30-batch-91/`; missing in tree `29cca540`, despite existing optional loader. Verify actual hashes and four-frame timing before checking this item.
+- [x] Hero Batch 92 review record exists at `docs/art-review/hero-batch-92/selection.json` (6 shortlist / 11 hold, no runtime approval); source tree `29cca540`.
+- [ ] Hero Batch 93: verify shortlisted candidates against the exact 147px battle art, measure ground anchors, scale and contact/flight, recompute hashes and integrate only complete accepted cycles.
+
+For every new batch: inspect the canonical **in-battle** portrait/atlas and existing candidates before drawing; preserve realistic premium fantasy rendering (not anime, pixel, flat/vector or cartoon), original anatomy, equipment, proportions, palette and handedness. Prefer genuinely independent transparent 3× PNG components/frames, multiple characters per batch when identity permits; use actual maximum per-part displayed dimensions to determine native 3×. No resampling or duplicate poses to satisfy a count. Record provenance, pixel sizes, alpha, anchors and QA status. Deliver PNGs, README.md, import.sh and checksums in a ZIP; the script must use the user's `towebp`, target ES4, verify output, commit/push safely, and keep Terminal open. Supply `eval "$(unzip -p "$HOME/Downloads/<batch>.zip" import.sh)"`. Continue independent code/tests while assets are pending; after each import verify remote files and immediately update the applicable checkboxes only on evidence.
 
 ## ES4 — Body contact damage and unified hero hurt feedback
 
