@@ -434,6 +434,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
   - [x] Record all 15 balance blob hashes and confirm static catalog counts (six heroes, nine modes, 77 nodes / 289 ranks); actual combat measurement remains open.
 - [ ] S01-02: Deterministic simulation — Reuse engine/harness; fixed seed/step/policy, smoke and 8,100 screening matrix (6×5×9×3×10), endless 15-min horizon; record actual coverage/censored runs; do not claim unrun matrix.
   - [x] Implement legal six-hero × five-investment fixtures using actual research, Hall purchase/equip and validation APIs; isolated 30/30 passed; full engine runs remain open.
+  - [ ] Validate fixed 1/60s real-engine screening driver and 30-case short smoke + deterministic replay on CI; expand only after actual smoke passes. Full 8,100-run matrix remains open.
   - [x] Enumerate 8,100 unique screening input tuples in stable order; reject invalid/duplicate seeds and pin 900s endless horizon. Node fixture RED 3 failed → GREEN 3 passed, commit `21ce9dfc`; real engine execution remains open.
   - [x] Existing game `seeded()` rejects out-of-range/noninteger seeds without aliasing; repeatability and original RNG-hook reset verified in isolated Node tests, RED 1 failed / 2 passed → combined GREEN 6 passed, commit `b04b6bd9`. Full engine replay/CI remains open.
 - [ ] S01-03: Hero active skills — Verify six Q damage, CD, range, targets, hit parity, rejection/reset, animation/SFX; preserve original CD initially.
