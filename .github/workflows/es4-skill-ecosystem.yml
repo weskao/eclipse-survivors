@@ -58,6 +58,7 @@ jobs:
           curl -fsS http://127.0.0.1:4173/ >/dev/null
           node scripts/es4-controls-browser-qa.mjs
           node scripts/es4-hall-browser-qa.mjs
+          node scripts/es4-result-skills-browser-qa.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -65,4 +66,5 @@ jobs:
           path: |
             artifacts/es4-hall-browser/
             artifacts/es4-controls-browser/
+            artifacts/es4-result-skills-browser/
           if-no-files-found: warn
