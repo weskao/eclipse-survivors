@@ -4,6 +4,8 @@ import { ENEMY_DEFINITIONS } from './content/enemies/definitions'
 import { LEGACY_MONSTER_IDS } from './monster-catalog'
 import { createFactionBridge } from './content/enemies/integration'
 import { summonBossMinions } from './bosses/phases'
+import { BALANCE } from './config'
+import { resolveRunConfig } from './content/difficulty/run-config'
 import { MAX_MOBS } from './constants'
 import { dist, seeded, setRandom } from './math'
 import { createHero, createState } from './state'
@@ -258,4 +260,33 @@ it('Chaos Arena leaves subsequent waves to its objective scheduler', () => {
   const s = setup(); s.runMode = 'chaos-arena'; s.time = 15
   tickSpawning(s, .016, spyHooks())
   expect(s.mobs).toHaveLength(0)
+})
+
+it('D2 rotates four distinct authored faction compositions in the live assault pulse while D1 stays unchanged', () => {
+  const expected = BALANCE.enemies.advancedEncounterRosters
+  for (const difficulty of ['d1','d2'] as const) {
+    for (let cycle=0;cycle<4;cycle++) {
+      const s=setup(), bridge=createFactionBridge({random:seeded(10)})
+      s.runMode='endless';s.bossSpawned=true;s.directorSeed=0;s.time=cycle*48+20
+      s.difficulty=resolveRunConfig('endless',difficulty,true,['d1','d2'])
+      setRandom(seeded(8))
+      tickSpawning(s,.016,spyHooks(),undefined,0,bridge)
+      expect(bridge.runtime.enemies).toHaveLength(1)
+      expect(bridge.runtime.enemies[0]!.kind).toBe(difficulty==='d2'?expected[cycle]![0]:['fire-imp','shadow-assassin','shield-guardian','dark-archer'][cycle])
+      s.time+=BALANCE.enemies.factionSpawnInterval+1;s.spawnT=0
+      tickSpawning(s,.016,spyHooks(),undefined,bridge.runtime.enemies.length,bridge)
+      expect(bridge.runtime.enemies.length).toBeLessThanOrEqual(2)
+    }
+  }
+})
+it('D2 preserves recovery and the existing actor cap', () => {
+  const s=setup(), bridge=createFactionBridge({random:seeded(10)})
+  s.runMode='endless';s.bossSpawned=true;s.difficulty=resolveRunConfig('endless','d2',true,['d2'])
+  setRandom(seeded(8));s.time=42;tickSpawning(s,.016,spyHooks(),undefined,0,bridge)
+  expect(bridge.runtime.enemies).toHaveLength(0)
+  s.time=68;s.spawnT=0
+  while(s.mobs.length<MAX_MOBS)spawnMob(s)
+  tickSpawning(s,.016,spyHooks(),undefined,0,bridge)
+  expect(bridge.runtime.enemies).toHaveLength(0)
+  expect(s.mobs.length).toBe(MAX_MOBS)
 })

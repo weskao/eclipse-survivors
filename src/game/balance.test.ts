@@ -45,6 +45,13 @@ describe('single-source numerical game balance', () => {
       expect(tier.eligibleRewardBonus).toBeLessThanOrEqual(1)
     }
   })
+  it('validates the four D2 faction compositions against the existing catalog', () => {
+    const rosters=BALANCE.enemies.advancedEncounterRosters
+    expect(rosters).toHaveLength(4)
+    expect(new Set(rosters.map(r=>r.join(':'))).size).toBe(4)
+    expect(rosters.every(r=>r.length===2 && r.every(id=>Object.hasOwn(ENEMY_DEFINITIONS,id)))).toBe(true)
+  })
+
   it('keeps all six hero starting stats in one typed configuration', () => {
     for (const id of ['knight', 'ranger', 'wizard'] as const) {
       const expected = BALANCE.heroes.classic[id]

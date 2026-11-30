@@ -122,7 +122,12 @@ function factionPulse(s: GameState, factions: FactionBridge, encounter: Ordinary
   s.factionSpawnWindow = window
   const hero = s.hero
   if (!allow || !hero || factions.availableSpawnSlots(s) === 0) return
-  const roster = FACTION_COMPOSITIONS[encounter] ?? FACTION_IDS
+  // D2 candidate uses existing authored identities and the same pulse budget.
+  const wave = s.difficulty?.difficulty === 'd2' ? describeWave(s.runMode, s.directorSeed, s.time) : null
+  const advanced = BALANCE.enemies.advancedEncounterRosters
+  const roster: readonly FactionKind[] = wave?.stage === 'assault'
+    ? advanced[((wave.cycle + s.directorSeed) % advanced.length + advanced.length) % advanced.length]! as FactionKind[]
+    : FACTION_COMPOSITIONS[encounter] ?? FACTION_IDS
   const sequence = s.factionSpawnSequence++
   const radius = Math.min(1600, Math.max(320, Math.hypot(s.W / 2 + 36, s.H / 2 + 36)))
   const point = clearSpawnPoint(s, sequence * 2.399963229728653, radius)
