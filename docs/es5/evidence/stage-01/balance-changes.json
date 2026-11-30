@@ -42,7 +42,22 @@
     "status": "pending",
     "inboundCodeSha": "7c642fbdd58d663ccaaf5e9e52974f39750e64e6",
     "priorEvidence": "historical-pre-contact",
-    "candidateNumericChanges": [],
+    "candidateNumericChanges": [
+      {
+        "path": "src/game/balance/enemies.json",
+        "key": "contactGrowthFactor",
+        "old": 1,
+        "new": 0.5,
+        "unit": "fraction of positive live attack increment",
+        "changePercent": -50,
+        "reason": "Separate time growth of passive body damage from active attacks; preserve opening, elite and mode baseline",
+        "approval": "owner requested implementation",
+        "status": "candidate-paired-screening-pending",
+        "baselineCodeSha": "1b6a6e96a59f838dea9d1ea36268e7acab8f1218",
+        "baselineRun": 46453277084,
+        "isolatedCases": 72
+      }
+    ],
     "metrics": [
       "bodyContactDamage",
       "bodyContactHits",

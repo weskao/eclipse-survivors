@@ -462,6 +462,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 - [ ] S01-06: Existing build balance — Measure weapon, skill, evolution, relic, contract, hero role and interaction viability; maintain build choice.
   - [x] Repair AoE iteration after boss-owned summon removal; actual isolated source RED reproduced original TypeError, GREEN retains correct three targets and excludes removed summon; integration and re-screening pending.
 - [ ] S01-CONTACT: Rebaseline after ES4 body contact: paired same-seed hero/mode/investment/policy outcomes, effective body HP damage, hit frequency, damage share; assess melee vs ranged, early/mid/late, elite and Boss risk, then tune JSON with candidate evidence. Historical 8,100 runs are not current balance acceptance.
+  - [ ] Candidate A: implement 50% positive legacy contact growth, preserve opening/elite/mode and active attack, run same-seed paired screening against 46453277084; isolated formula regression passed, full CI pending.
 - [ ] S01-07: Existing monster balance — Legacy and faction HP/ATK/speed/attack/recovery/telegraph/spawn/elite/wave pressure; no new identities, affixes or encounters.
   - [x] Fix legacy enemy projectile expiry sweep: isolated actual function RED 3 failed / 1 passed → GREEN 4 passed; integrated tests pending.
 - [ ] S01-08: Existing boss balance — Audit BAL-01 exactly-once mode damage for contact/projectile/area/summon and BAL-02 phase correctness; preserve normal burst skip; legacy + four existing bosses, no mythic.

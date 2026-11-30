@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-# Rebaseline after ES4 contact-damage integration; include contact-specific incoming HP metrics.
+# Candidate A: contact growth 50%; paired against the immutable post-contact baseline.
 # A baseline measurement belongs to its immutable SHA, not the moving branch.
 concurrency:
   group: es5-screening-${{ github.sha }}
