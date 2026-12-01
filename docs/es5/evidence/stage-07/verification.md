@@ -55,3 +55,8 @@ Base 00d57ca1cf6d37a78cbebd883b84a0e71546b6ae; original controller blob b0f6dedc
 ## Live isolated mastery screening entry
 
 Port Stage 04 0575c84f engine, store and UI blobs only where exact original blobs match Stage 07. Parent c88d26c8 verify 142777590142 passed 2914 tests/29 skipped, controller 73/73, but browser large shard was cancelled. Local Node 22.16.0 test-first host eligibility helper with config/resolver fixtures RED 3 failed → GREEN 3/3. Actual Stage 07 Vitest tests cover compatible tier/boss, unsupported oath, fixed Standard live encounter with selected D4 Titan and Barren Land, single health scaling and zero settlement. Explicit unlocked Hall DEV only via engine request or VITE_ES5_MASTERY_TIER/BOSS/OATHS. Existing boss forms only; no claim of new mythic attacks, art, audio, balance or production approval. Full CI pending.
+
+
+## Distinct mastery candidate patterns and elemental attack audio
+
+Port source-verified AT03 geometry (Node RED 4 failed → GREEN 4/4, exact blob 2e0286ac, actual Stage 09 Vitest 4/4 at 5376ac0) and original PCM generator (Node RED 5 failed → GREEN 5/5, exact blob 645ca3aa; strict TS passed). Existing audio files had byte-identical pre-port ancestors. Actual Stage 07 controller regressions written first. Explicit mastery host only: B01–B04 use distinct phase warning geometry and matching original warning/release audio; no new health coefficient, preserve existing mastery base, tier caps, sequential phase rules and oath semantics. Ordinary attack banks and original boss tests unchanged. New named final mythic mechanics and original form-specific art remain unapproved; not a final ES5 art/attack/physical-device acceptance or public release. Current full CI pending.

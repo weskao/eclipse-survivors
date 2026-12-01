@@ -13,13 +13,13 @@ import { BOSS_PACK } from '../packs/bosses'
 import { BOSS_ATTACKS, BOSS_DEFINITIONS, type BossId } from './definitions'
 import { createBossEncounterController, intersectsTelegraph, MAX_BOSS_PROJECTILES } from './controller'
 
-function setup(sequentialPhases = false, masteryHealthCandidate = false) {
+function setup(sequentialPhases = false, masteryHealthCandidate = false, mythicPatterns = false) {
   const notices: string[] = []
   const audio: string[] = []
   const controller = createBossEncounterController({
     emit: event => notices.push(event.type),
     cue: id => audio.push(id),
-  }, { sequentialPhases, masteryHealthCandidate })
+  }, { sequentialPhases, masteryHealthCandidate, mythicPatterns })
   const state = createState()
   state.mode = 'play'
   state.hero = createHero('knight')
@@ -560,5 +560,24 @@ describe('Explicit mastery boss base-health screening candidate', () => {
     expect(controller.spawn(state,'infernal-titan',{x:100,y:0},hooks)).toBeNull()
     expect(controller.spawn(state,'eclipse-seraph',{x:100,y:0},hooks)).toBeNull()
     expect(state.mobs).toHaveLength(0);expect(state.bossSpawned).toBe(false)
+  })
+})
+
+describe('Stage 07 explicit mastery pattern candidate',()=>{
+  it.each([['abyss-monarch','d3','darkness-field',2],['frost-sovereign','d3','rotating-shelter',1],['infernal-titan','d4','titan-slam',1],['eclipse-seraph','d5','seraph-finale',1]] as const)('%s uses distinct geometry only in the explicit mastery host',(id,tier,attack,count)=>{
+    const {state,hooks,controller}=setup(true,true,true)
+    state.runMode='standard';state.difficulty=resolveMasteryRunConfig('standard',tier,[tier],[])
+    const boss=controller.spawn(state,id,{x:180,y:0},hooks)!
+    expect(boss.max).toBe(Math.round(BALANCE.bosses.masteryHealthCandidate[id]*state.difficulty.modifiers.enemyHp))
+    controller.tick(state,.01,hooks)
+    const warning=controller.snapshot(state).telegraphs
+    expect(warning).toHaveLength(count)
+    expect(warning.every(t=>t.attackId===attack&&t.stage==='warning')).toBe(true)
+    controller.tick(state,1,hooks)
+    expect(controller.snapshot(state).telegraphs.every(t=>t.stage==='warning')).toBe(true)
+    const ordinary=setup()
+    ordinary.controller.spawn(ordinary.state,id,{x:180,y:0},ordinary.hooks)
+    ordinary.controller.tick(ordinary.state,.01,ordinary.hooks)
+    expect(ordinary.controller.snapshot(ordinary.state).telegraphs[0]?.attackId).toBe(BOSS_DEFINITIONS[id].phases[0][0])
   })
 })

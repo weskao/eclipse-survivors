@@ -2,6 +2,8 @@ import type { AudioContextLike, BufferLike, BufferSourceLike, GainLike, Oscillat
 import type { BossAttackId, BossId } from '../content/bosses/definitions'
 import { ATTACK_PRESENTATION, RELEASE_DURATION, RELEASE_OFFSET, type BossAttackStage } from '../content/bosses/attack-presentation'
 
+import { renderMythicAttack } from './mythic-attack-sample'
+
 type Voice = { source: Pick<BufferSourceLike | OscillatorLike, 'stop'>; end: number; stage: BossAttackStage }
 type Load = (url: string, ctx: AudioContextLike) => Promise<BufferLike | null>
 /** One active bank, one warning and at most two release tails. No render-frame work. */
@@ -14,6 +16,7 @@ export function createBossAttackAudio(
   let loadedContext: AudioContextLike | null = null
   let bank: BufferLike | null = null
   let version = 0
+  const mythicSamples = new Map<string, BufferLike>()
   const voices: Voice[] = []
   function cancel(stage?: BossAttackStage): void {
     const now = context()?.currentTime ?? 0
@@ -29,7 +32,7 @@ export function createBossAttackAudio(
     const ctx = context()
     if (id === selected && ctx === loadedContext) return
     cancel()
-    selected = id; loadedContext = ctx; bank = null
+    selected = id; loadedContext = ctx; bank = null; mythicSamples.clear()
     const token = ++version
     if (!id || !ctx || (!load && (!ctx.decodeAudioData || typeof fetch !== 'function'))) return
     const url = import.meta.env.BASE_URL + 'audio/boss/attacks/' + id + '.wav'
@@ -40,7 +43,7 @@ export function createBossAttackAudio(
       if (version === token && context() === ctx) bank = buffer
     }).catch(() => { /* immediate fallback; no delayed playback */ })
   }
-  function play(id: BossAttackId, stage: BossAttackStage): void {
+  function play(id: BossAttackId, stage: BossAttackStage, mythic?: { phase: 1 | 2 | 3; warningSeconds: number }): void {
     const ctx = context(), bus = destination()
     if (!ctx || ctx.state !== 'running' || !bus || !enabled()) return
     const profile = ATTACK_PRESENTATION[id]
@@ -51,6 +54,26 @@ export function createBossAttackAudio(
     if (stage === 'release' && voices.length >= 2) {
       const old = voices.shift()!
       try { old.source.stop(now) } catch { /* already ended */ }
+    }
+    if (mythic) {
+      const duration = stage === 'release' ? RELEASE_DURATION : mythic.warningSeconds
+      if (Number.isFinite(duration) && duration > 0 && duration <= 2) {
+        try {
+          const key = mythic.phase + ':' + stage + ':' + duration
+          let buffer = mythicSamples.get(key)
+          if (!buffer) {
+            const pcm = renderMythicAttack(profile.boss, mythic.phase, stage, ctx.sampleRate, duration)
+            buffer = ctx.createBuffer(1, pcm.length, ctx.sampleRate)
+            buffer.getChannelData(0).set(pcm)
+            mythicSamples.set(key, buffer)
+          }
+          const source = ctx.createBufferSource()
+          source.buffer = buffer; source.loop = false; source.connect(bus)
+          source.start(now); source.stop(now + duration)
+          voices.push({ source, end: now + duration, stage })
+          return
+        } catch { /* retain ordinary attack bank or finite fallback */ }
+      }
     }
     const offset = profile.offset + (stage === 'release' ? RELEASE_OFFSET : 0)
     const duration = stage === 'release' ? RELEASE_DURATION : profile.windup

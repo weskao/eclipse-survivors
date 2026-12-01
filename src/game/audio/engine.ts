@@ -468,7 +468,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
       cinematic.warning(seconds)
     },
     prepareBossAttackAudio(id) { bossAttacks.prepare(id) },
-    playBossAttack(id, stage) { bossAttacks.play(id, stage) },
+    playBossAttack(id, stage, mythic) { bossAttacks.play(id, stage, mythic) },
     cancelBossAttackAudio() { bossAttacks.cancel() },
     playSfx(cue, milestone) {
       const ctx = running()
