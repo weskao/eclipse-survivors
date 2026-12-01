@@ -124,7 +124,8 @@ export function spawnFactionEnemy(
   if (!Number.isFinite(x) || !Number.isFinite(y) || runtime.enemies.length + runtime.legacyMobCount >= MAX_FACTION_ENEMIES) return null
   const def = ENEMY_DEFINITIONS[kind]
   if (!def || (options.affix === 'revenge' && !BALANCE.enemies.revengeCandidate.kinds.includes(kind))
-    || (options.affix === 'erosion' && !BALANCE.enemies.erosionCandidate.kinds.includes(kind))) return null
+    || (options.affix === 'erosion' && !BALANCE.enemies.erosionCandidate.kinds.includes(kind))
+    || (options.affix === 'quake' && kind !== 'berserker')) return null
   const elite = !!options.affix
   const max = Math.round(def.hp * (elite ? 1.7 : 1) * (runtime.modifiers?.enemyHp ?? 1))
   const enemy: FactionEnemy = {
@@ -259,8 +260,12 @@ function move(e: FactionEnemy, hero: FactionArena['hero'], dt: number): void {
 }
 
 export function factionWindupSeconds(e: FactionEnemy): number {
+  if (e.affix === 'quake') return BALANCE.enemies.quakeCandidate.windupSeconds
   return ENEMY_DEFINITIONS[e.kind].windup * (e.affix === 'swift' && e.swiftPhase === undefined ? 0.8 : 1)
 }
+
+/** Same candidate geometry for the authoritative hit and warning overlay. */
+export function factionBerserkerRadius(e: FactionEnemy): number { return e.affix === 'quake' ? BALANCE.enemies.quakeCandidate.radius : e.radius + 47 }
 
 function telegraph(a: FactionArena, e: FactionEnemy): void {
   const dx = a.hero.x - e.x, dy = a.hero.y - e.y
@@ -322,7 +327,7 @@ function fireAttack(a: FactionArena, e: FactionEnemy): void {
       if (squared(hero.x - e.x, hero.y - e.y) <= (e.radius + 50) ** 2) hitHero(a, e)
       break
     case 'berserker':
-      if (squared(hero.x - e.x, hero.y - e.y) <= (e.radius + 47) ** 2) hitHero(a, e)
+      if (squared(hero.x - e.x, hero.y - e.y) <= factionBerserkerRadius(e) ** 2) hitHero(a, e)
       break
     case 'phantom':
       if (squared(hero.x - e.x, hero.y - e.y) <= (e.radius + 48) ** 2) hitHero(a, e)

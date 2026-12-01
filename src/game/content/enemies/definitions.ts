@@ -65,7 +65,7 @@ export const ENEMY_DEFINITIONS = {
 } as const
 
 export type FactionKind = keyof typeof ENEMY_DEFINITIONS
-export type FactionAffix = 'armored' | 'explosive' | 'swift' | 'vampiric' | 'frozen' | 'arcane' | 'revenge' | 'erosion'
+export type FactionAffix = 'armored' | 'explosive' | 'swift' | 'vampiric' | 'frozen' | 'arcane' | 'revenge' | 'erosion' | 'quake'
 export const ELITE_AFFIXES: readonly FactionAffix[] = [
   'armored', 'explosive', 'swift', 'vampiric', 'frozen', 'arcane',
 ]

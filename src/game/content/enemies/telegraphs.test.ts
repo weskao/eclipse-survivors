@@ -47,3 +47,13 @@ describe('faction Canvas 2D telegraph adapter', () => {
     expect(reduced.arc).toHaveBeenCalled()
   })
 })
+
+it('draws the same 90px quake warning radius even with reduced motion',()=>{
+  const runtime=createFactionRuntime()
+  const e=spawnFactionEnemy(runtime,'berserker',100,80,{affix:'quake'})!
+  e.state='windup';e.timer=1
+  const before=JSON.stringify(runtime),canvas=mockCanvas()
+  drawFactionTelegraphs(canvas as unknown as CanvasRenderingContext2D,runtime,0,0,true)
+  expect(canvas.arc).toHaveBeenCalledWith(100,80,90,0,Math.PI*2)
+  expect(JSON.stringify(runtime)).toBe(before)
+})

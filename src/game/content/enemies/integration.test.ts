@@ -356,3 +356,14 @@ describe('EL06 Erosion integration',()=>{
     expect(bridge.movementMultiplier).toBe(1)
   })
 })
+
+it('allows explicit Quake only for D2 berserkers without changing random selection',()=>{
+  const s=game(),bridge=createFactionBridge({random:()=>.99})
+  expect(ELITE_AFFIXES).not.toContain('quake')
+  expect(bridge.spawn(s,'berserker',100,0,{affix:'quake'})).toBeNull()
+  s.runMode='standard'
+  s.difficulty=resolveRunConfig('standard','d2',true,['d0','d1','d2'])
+  expect(bridge.spawn(s,'berserker',100,0,{affix:'quake'})?.affix).toBe('quake')
+  expect(bridge.spawn(s,'phantom',100,0,{affix:'quake'})).toBeNull()
+  expect(bridge.chooseAffix()).toBe('arcane')
+})

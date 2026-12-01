@@ -315,6 +315,10 @@
     "speedMultiplier": 0.9,
     "kinds": ["dark-archer"]
   },
+  "quakeCandidate": {
+    "windupSeconds": 1,
+    "radius": 90
+  },
   "encounterThreatBudget": 40,
   "encounterEliteThreat": 8,
   "encounterThreatWeights": {

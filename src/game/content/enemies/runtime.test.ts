@@ -407,3 +407,38 @@ describe('EL06 isolated Erosion projectile',()=>{
     expect(spawnFactionEnemy(createFactionRuntime(),'frost-wraith',0,0,{affix:'erosion'})).toBeNull()
   })
 })
+
+describe('EL07 isolated Quake candidate',()=>{
+  it('warns for a full second before one radial hit and keeps the ordinary radius',()=>{
+    for(const [affix,distance,expected] of [['quake',80,1],['quake',91,0],[undefined,80,0]] as const){
+      const r=createFactionRuntime(),e=spawnFactionEnemy(r,'berserker',0,0,{affix})!
+      e.speed=0
+      const hero={x:50,y:0};let hits=0
+      const a={...arena(r,hero),onHeroDamage:(damage:number,hit:{attackRank?:string})=>{
+        expect(damage).toBe(e.damage);expect(hit.attackRank).toBe(affix?'elite':'ordinary');hits++;return true
+      }}
+      tickFactionEnemies(a,.01)
+      expect(e.state).toBe('windup')
+      expect(e.timer).toBe(affix==='quake'?1:.55)
+      hero.x=distance
+      if(affix==='quake'){
+        for(let i=0;i<59;i++)tickFactionEnemies(a,1/60)
+        expect(hits).toBe(0)
+        tickFactionEnemies(a,1/60)
+      }else tickFactionEnemies(a,.55)
+      expect(hits).toBe(expected)
+      expect(e.state).toBe('recover')
+      tickFactionEnemies(a,.2)
+      expect(hits).toBe(expected)
+    }
+  })
+  it('cancels a wall-hidden quake and rejects incompatible actor kinds',()=>{
+    const r=createFactionRuntime(),e=spawnFactionEnemy(r,'berserker',0,0,{affix:'quake'})!
+    e.state='windup';e.timer=1
+    let hits=0
+    tickFactionEnemies({...arena(r),lineOfSight:()=>false,onHeroDamage:()=>{hits++;return true}},1)
+    expect(hits).toBe(0)
+    expect(e.state).toBe('recover')
+    expect(spawnFactionEnemy(r,'phantom',0,0,{affix:'quake'})).toBeNull()
+  })
+})

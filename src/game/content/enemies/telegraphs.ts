@@ -1,5 +1,5 @@
 import { ENEMY_DEFINITIONS } from './definitions'
-import type { FactionRuntime } from './runtime'
+import { factionBerserkerRadius, type FactionRuntime } from './runtime'
 import { drawZoneMotes } from '../../render/energy-art'
 import { drawEnemyRelease, drawEnemyZone } from '../../render/enemy-motion'
 
@@ -20,7 +20,7 @@ export function drawFactionTelegraphs(
     if (enemy.hp <= 0) continue
     if ((enemy.releaseFx ?? 0) > 0 && enemy.kind !== 'fire-imp' && enemy.kind !== 'plague-carrier') {
       const beam = enemy.kind === 'crystal-sentinel'
-      const size = beam ? 400 : enemy.kind === 'necromancer' ? 220 : enemy.kind === 'dark-archer' || enemy.kind === 'frost-wraith' ? 64 : (enemy.radius + 50) * 2
+      const size = beam ? 400 : enemy.kind === 'necromancer' ? 220 : enemy.kind === 'dark-archer' || enemy.kind === 'frost-wraith' ? 64 : enemy.affix === 'quake' ? factionBerserkerRadius(enemy) * 2 : (enemy.radius + 50) * 2
       drawEnemyRelease(ctx, enemy.kind, enemy.x + ox, enemy.y + oy, Math.atan2(enemy.facingY, enemy.facingX), size, beam ? 68 : size, enemy.releaseFx!, reduced, width, height)
     }
     if (enemy.state !== 'windup' && enemy.state !== 'attack') continue
@@ -41,7 +41,7 @@ export function drawFactionTelegraphs(
       const radius = enemy.kind === 'fire-imp' ? 82
         : enemy.kind === 'plague-carrier' ? 75
           : enemy.kind === 'shield-guardian' ? enemy.radius + 50
-            : enemy.kind === 'berserker' ? enemy.radius + 47
+            : enemy.kind === 'berserker' ? factionBerserkerRadius(enemy)
               : enemy.kind === 'phantom' ? enemy.radius + 48
                 : enemy.kind === 'necromancer' ? 110 : enemy.radius + 45
       const aimed = enemy.kind === 'fire-imp' || enemy.kind === 'plague-carrier'
