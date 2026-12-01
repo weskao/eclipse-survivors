@@ -199,3 +199,13 @@ it('covers the full existing enemy catalog with finite candidate encounter threa
   expect(Object.values(encounterThreatWeights).every(v=>Number.isInteger(v)&&v>0&&v<=encounterEliteThreat)).toBe(true)
   expect(encounterThreatBudget).toBeGreaterThan(encounterEliteThreat)
 })
+
+
+it('bounds the EL05 Swift candidate to a finite burst window',()=>{
+  const rule=BALANCE.enemies.swiftCandidate
+  expect(Number.isFinite(rule.periodSeconds)).toBe(true)
+  expect(rule.activeSeconds).toBeGreaterThan(0)
+  expect(rule.activeSeconds).toBeLessThan(rule.periodSeconds)
+  expect(Number.isFinite(rule.speedMultiplier)).toBe(true)
+  expect(rule.speedMultiplier).toBeGreaterThan(1)
+})

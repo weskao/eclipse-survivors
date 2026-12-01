@@ -300,6 +300,11 @@
       "necromancer"
     ]
   ],
+  "swiftCandidate": {
+    "periodSeconds": 8,
+    "activeSeconds": 2,
+    "speedMultiplier": 1.1
+  },
   "encounterThreatBudget": 40,
   "encounterEliteThreat": 8,
   "encounterThreatWeights": {

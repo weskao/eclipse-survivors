@@ -11,3 +11,7 @@ Latest pre-change HEAD c012cc7, run #46478680934 attempt 4: verify passed, Hall 
 ## Verified candidate implementation at 396bb61
 
 Full CI #46562528721 succeeded: verify 142353339674 (286 Vitest files, 2879 tests passed, 29 skipped, typecheck/build/release checks), all five browser/gameplay jobs passed. Check the existing-identity EN05–08 candidate and Hall portability subtasks only. Threat budget paired pressure acceptance, new enemy/elite identities, authored assets and release gates remain open. This documentation follow-up changes no runtime or workflow.
+
+## EL05 Swift candidate
+
+Parent 5b6c6fd full #46563429784 succeeded. Ruling: isolated D2 existing Swift elite roll replaces old continuous +45% movement and shortened tell with the proposed +10% approach speed for the final 2s of each 8s cycle. The same runtime/renderer windup helper preserves legacy timing outside the candidate and retains original warning duration for candidate. No new actors, random rolls, attacks or reward changes; no change to ordinary actors, other affixes or D1. Test-first JS isolate with exact movement/telegraph bodies, actual advanceRunClock and tick phase slice: RED 3 failed / 2 passed; GREEN 5/5. Actual actor, bridge and balance Vitest tests added. Candidate-specific art/cue, paired pressure measurement, full exact CI and public acceptance remain open.

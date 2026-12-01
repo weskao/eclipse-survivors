@@ -1,4 +1,5 @@
 import { BALANCE } from '../../config'
+import { advanceRunClock } from '../../math'
 import type { RunModifiers } from '../difficulty/run-config'
 import { ENEMY_DEFINITIONS, type FactionAffix, type FactionKind } from './definitions'
 
@@ -20,6 +21,8 @@ export interface FactionEnemy {
   speed: number
   damage: number
   affix?: FactionAffix
+  /** Bounded phase for the isolated D2 Swift candidate. */
+  swiftPhase?: number
   summonedBy?: number
   rewardXpMultiplier?: number
   summonsMade: number
@@ -114,7 +117,7 @@ export function spawnFactionEnemy(
   kind: FactionKind,
   x: number,
   y: number,
-  options: { affix?: FactionAffix; summonedBy?: number; rewardXpMultiplier?:number } = {},
+  options: { affix?: FactionAffix; summonedBy?: number; rewardXpMultiplier?:number; periodicSwift?: boolean } = {},
 ): FactionEnemy | null {
   if (!Number.isFinite(x) || !Number.isFinite(y) || runtime.enemies.length + runtime.legacyMobCount >= MAX_FACTION_ENEMIES) return null
   const def = ENEMY_DEFINITIONS[kind]
@@ -124,6 +127,7 @@ export function spawnFactionEnemy(
   const enemy: FactionEnemy = {
     id: runtime.nextId++, kind, x, y, hp: max, max,
     radius: def.radius, speed: def.speed * (runtime.modifiers?.enemySpeed ?? 1), damage: Math.round(def.damage * (elite ? 1.2 : 1) * (runtime.modifiers?.enemyDamage ?? 1)),
+    ...(options.periodicSwift && options.affix === 'swift' ? { swiftPhase: 0 } : {}),
     affix: options.affix, summonedBy: options.summonedBy, rewardXpMultiplier:options.rewardXpMultiplier,
     summonsMade: 0, state: 'approach', timer: 0, phaseCooldown: 0, cycle: 0,
     aimX: x, aimY: y, facingX: -1, facingY: 0, hitThisAttack: false,
@@ -234,7 +238,8 @@ function move(e: FactionEnemy, hero: FactionArena['hero'], dt: number): void {
   e.facingX = dirX; e.facingY = dirY
   const kind = e.kind
   const rage = kind === 'berserker' && e.hp <= e.max * 0.5 ? 1.75 : 1
-  const swift = e.affix === 'swift' ? 1.45 : 1
+  const rule = BALANCE.enemies.swiftCandidate
+  const swift = e.swiftPhase !== undefined ? (e.swiftPhase >= rule.periodSeconds - rule.activeSeconds ? rule.speedMultiplier : 1) : e.affix === 'swift' ? 1.45 : 1
   const step = Math.min(length, e.speed * rage * swift * ((e.slow ?? 0) > 0 ? BALANCE.enemies.ai.slowedSpeedMultiplier : 1) * dt)
   let toward = 1, strafe = 0
   if (kind === 'shadow-assassin') { toward = 0.6; strafe = e.cycle % 2 ? -1.05 : 1.05 }
@@ -246,8 +251,11 @@ function move(e: FactionEnemy, hero: FactionArena['hero'], dt: number): void {
   e.y += (dirY * toward + dirX * strafe) * step
 }
 
+export function factionWindupSeconds(e: FactionEnemy): number {
+  return ENEMY_DEFINITIONS[e.kind].windup * (e.affix === 'swift' && e.swiftPhase === undefined ? 0.8 : 1)
+}
+
 function telegraph(a: FactionArena, e: FactionEnemy): void {
-  const def = ENEMY_DEFINITIONS[e.kind]
   const dx = a.hero.x - e.x, dy = a.hero.y - e.y
   const length = Math.max(0.001, Math.sqrt(squared(dx, dy)))
   e.facingX = dx / length
@@ -255,7 +263,7 @@ function telegraph(a: FactionArena, e: FactionEnemy): void {
   e.aimX = a.hero.x; e.aimY = a.hero.y
   e.state = 'windup'
   e.releaseFx = 0
-  e.timer = def.windup * (e.affix === 'swift' ? 0.8 : 1)
+  e.timer = factionWindupSeconds(e)
   e.cycle++
   a.onTelegraph?.(e)
 }
@@ -396,6 +404,7 @@ export function tickFactionEnemies(a: FactionArena, dt: number): void {
   for (let i = 0; i < count; i++) {
     const e = r.enemies[i]!
     if (!e || e.hp <= 0) continue
+    if (e.swiftPhase !== undefined) e.swiftPhase = advanceRunClock(e.swiftPhase, dt) % BALANCE.enemies.swiftCandidate.periodSeconds
     e.phaseCooldown = Math.max(0, e.phaseCooldown - dt)
     if (e.slow) e.slow = Math.max(0, e.slow - dt)
     if (e.orbCooldown) e.orbCooldown = Math.max(0, e.orbCooldown - dt)

@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { createContentRegistry } from '../registry'
 import { ENEMY_FACTIONS_PACK } from '../packs/enemies'
 import { ENEMY_DEFINITIONS } from './definitions'
+import { BALANCE } from '../../config'
 import {
   createFactionRuntime, spawnFactionEnemy, tickFactionEnemies,
-  damageFactionEnemy, cleanupFactionEnemies,
+  damageFactionEnemy, cleanupFactionEnemies, factionWindupSeconds,
   type FactionArena, type FactionRuntime,
 } from './runtime'
 
@@ -291,4 +292,42 @@ it('preserves faction corpse identity and uses a longer elite dissolve without c
   expect(r.fallen).toEqual([normal,elite])
   tickFactionEnemies(arena(r), .31)
   expect(r.fallen).toEqual([elite])
+})
+
+
+describe('EL05 periodic Swift isolated candidate',()=>{
+  it('boosts approach speed for only the active interval and preserves the full authored tell',()=>{
+    const r=createFactionRuntime(),e=spawnFactionEnemy(r,'plague-carrier',1000,0,{affix:'swift',periodicSwift:true})!
+    const a=arena(r),rule=BALANCE.enemies.swiftCandidate
+    e.speed=100
+    tickFactionEnemies(a,.05)
+    expect(e.x).toBeCloseTo(995)
+    e.speed=0
+    advance(a,Math.round((rule.periodSeconds-rule.activeSeconds)/.05)-1)
+    e.speed=100
+    const before=e.x
+    tickFactionEnemies(a,.05)
+    expect(before-e.x).toBeCloseTo(5*rule.speedMultiplier)
+    e.speed=0
+    advance(a,Math.round(rule.activeSeconds/.05)-1)
+    expect(e.swiftPhase).toBe(0)
+    e.speed=100
+    const after=e.x
+    tickFactionEnemies(a,.05)
+    expect(after-e.x).toBeCloseTo(5)
+    e.x=100;e.speed=0
+    tickFactionEnemies(a,.05)
+    expect(e.state).toBe('windup')
+    expect(e.timer).toBe(ENEMY_DEFINITIONS[e.kind].windup)
+    expect(factionWindupSeconds(e)).toBe(e.timer)
+  })
+  it('preserves legacy Swift movement and tell, and ignores candidate flag for non-swift actors',()=>{
+    const r=createFactionRuntime(),legacy=spawnFactionEnemy(r,'plague-carrier',1000,0,{affix:'swift'})!
+    legacy.speed=100
+    tickFactionEnemies(arena(r),.05)
+    expect(legacy.x).toBeCloseTo(992.75)
+    expect(factionWindupSeconds(legacy)).toBeCloseTo(ENEMY_DEFINITIONS[legacy.kind].windup*.8)
+    expect(legacy.swiftPhase).toBeUndefined()
+    expect(spawnFactionEnemy(r,'plague-carrier',1000,0,{affix:'armored',periodicSwift:true})!.swiftPhase).toBeUndefined()
+  })
 })

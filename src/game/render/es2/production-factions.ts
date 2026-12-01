@@ -3,7 +3,7 @@ import { applyEnemyDeathPose, applyEnemyPose, applyEnemyRecoil, enemyWeight } fr
 import { ENEMY_DEFINITIONS, type FactionKind } from '../../content/enemies/definitions'
 import assassinMasterUrl from '../../../assets/es2/production/enemies/masters/shadow-assassin-6-poses-3x2-master-1536x1024.webp?url'
 import frostWraithMasterUrl from '../../../assets/es2/production/enemies/masters/frost-wraith-6poses-3x2-master-1536x1024.png?url'
-import { factionPoseFrame, type FactionRuntime } from '../../content/enemies/runtime'
+import { factionPoseFrame, factionWindupSeconds, type FactionRuntime } from '../../content/enemies/runtime'
 import type { GameState } from '../../types'
 import { WORLD_ART } from './production-world'
 import { drawFactionTelegraphs } from '../../content/enemies/telegraphs'
@@ -136,8 +136,7 @@ export function drawLiveFactionArt(
       applyEnemyDeathPose(ctx, enemy.kind, enemy.deathVisual ?? 0, enemy.deathVisualTotal ?? .28, enemy.hitX ?? 0, enemy.hitY ?? 0)
     } else {
       const weight = enemyWeight(enemy.kind)
-      const def = ENEMY_DEFINITIONS[enemy.kind]
-      const remaining = enemy.state === 'windup' ? enemy.timer / (def.windup * (enemy.affix === 'swift' ? 0.8 : 1))
+      const remaining = enemy.state === 'windup' ? enemy.timer / factionWindupSeconds(enemy)
         : enemy.state === 'attack' ? enemy.timer / 0.34 : (enemy.releaseFx ?? 0) / 0.32
       applyEnemyPose(ctx, enemy.state, remaining, enemy.facingX, enemy.facingY, weight, reducedMotion)
       applyEnemyRecoil(ctx, enemy.hitTime ?? 0, enemy.hitX ?? 0, enemy.hitY ?? 0, weight, reducedMotion)
