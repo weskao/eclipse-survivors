@@ -92,3 +92,7 @@ Parent 3d1a6bc5. Test-first local Node 22.16.0 copied original recordApexPersona
 ## AT03 original elemental warning/release audio
 
 Local Node v22.16.0 actual standalone PCM generator RED 5 failed (silent baseline) → GREEN 5/5, strict TypeScript passed, exact sample source blob 645ca3aa517bc592325dbb976e6e0ab4b404923d. 24 distinct boss/phase/stage combinations, deterministic independent of gameplay RNG, finite nonzero waveform, peak .48/.72 and zero endpoints. Added actual Vitest PCM and FakeAudioContext regression before integrating. Pass the authoritative controller warning duration and phase into existing bounded boss voice owner; one active boss cache and existing cancel/mute/pause/phase lifecycle, no extra concurrent layer or audio dependency. Ordinary bank behavior preserved. Subjective audio and iOS/Android playback verification remain open. Full new-head CI pending.
+
+
+## Original isolated mode music
+Base 197a91d1c6a2c75b10334baab97eb112991ef5f5. Actual theme table RED 4 missing → GREEN 4/4 distinct 16-note motifs; extracted authoritative scene selector GREEN 7/7. Existing shared score scheduler owns timing, crossfade, mute and lifecycle. Engine selects actual active trial, lab or Apex ruleset; boss theme retains priority, ordinary mode unchanged. Added actual score Vitest; exact-head CI, listening/mix and physical device QA pending. Procedural originals, not recorded orchestral tracks.

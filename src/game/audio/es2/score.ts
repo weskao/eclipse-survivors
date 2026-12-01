@@ -7,6 +7,7 @@ import type { ToneFn } from '../music'
  */
 export const ES2_SCENES = [
   'menu', 'exploration', 'combat', 'battle', 'elite', 'boss', 'victory', 'defeat',
+  'apex-fair', 'apex-hero', 'apex-mythic', 'apex-daily',
 ] as const
 export type Es2Scene = typeof ES2_SCENES[number]
 
@@ -45,6 +46,22 @@ const THEMES: Record<Es2Scene, Theme> = {
   boss: {
     melody: [60, 63, 67, 66, 63, 60, 58, 54, 60, 65, 68, 67, 65, 63, 58, null],
     roots: [36, 39, 34, 38], beat: 0.205, wave: 'sawtooth', pressure: 3,
+  },
+  'apex-fair': {
+    melody: [64,67,71,74,71,67,64,62,65,69,72,76,72,69,65,null],
+    roots: [40,45,41,43], beat: 0.32, wave: 'triangle', pressure: 1,
+  },
+  'apex-hero': {
+    melody: [69,72,76,79,76,74,72,69,67,71,74,77,76,72,69,null],
+    roots: [45,43,40,48], beat: 0.28, wave: 'triangle', pressure: 2,
+  },
+  'apex-mythic': {
+    melody: [54,57,61,66,64,61,57,54,55,59,62,67,65,62,59,null],
+    roots: [30,35,33,37], beat: 0.39, wave: 'sawtooth', pressure: 2,
+  },
+  'apex-daily': {
+    melody: [71,74,77,74,72,69,67,null,70,73,76,79,76,73,70,null],
+    roots: [47,42,45,40], beat: 0.26, wave: 'triangle', pressure: 2,
   },
   victory: {
     melody: [72, 76, 79, 84, 83, 79, 76, 72, 74, 77, 81, 84, 88, 84, 79, 72],
@@ -156,5 +173,17 @@ export function createEs2Score(): Es2Score {
       disposed = true
       previous = null
     },
+  }
+}
+
+
+export function trialScoreScene(phase: 'boss' | 'combat' | 'calm', ruleset?: string): Es2Scene {
+  if (phase === 'boss') return 'boss'
+  switch (ruleset) {
+    case 'apex-fair-v1': return 'apex-fair'
+    case 'apex-hero-v1': return 'apex-hero'
+    case 'apex-mythic-v1': return 'apex-mythic'
+    case 'apex-daily-v1': return 'apex-daily'
+    default: return phase === 'combat' ? 'combat' : 'exploration'
   }
 }
