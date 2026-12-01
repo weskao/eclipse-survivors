@@ -136,6 +136,7 @@ export interface FactionArena {
   onHeroDamage(damage: number, hit: FactionHit): boolean
   /** Optional cue for telegraphs; renderers may also inspect state, aim and zones directly. */
   onTelegraph?(enemy: FactionEnemy): void
+  onAttackRelease?(enemy: FactionEnemy): void
   /** Presentation-only release, including misses; expires with the authoritative zone. */
   onZoneBurst?(zone: FactionZone): void
 }
@@ -446,7 +447,7 @@ function tickZones(a: FactionArena, dt: number, existingZones: number): void {
       zone.tick -= dt
       if (zone.tick <= 0) {
         zone.tick = zone.interval
-        if (zone.singleBurst && zone.kind === 'fire-imp' && zone.attackRank === 'ordinary') a.onZoneBurst?.(zone)
+        if (zone.singleBurst && zone.attackRank === 'ordinary' && (zone.kind === 'fire-imp' || zone.status === 'frost-slow')) a.onZoneBurst?.(zone)
         if ((zone.endX !== undefined && zone.endY !== undefined ? distanceToSegmentSquared(a.hero.x,a.hero.y,zone.x,zone.y,zone.endX-zone.x,zone.endY-zone.y) : squared(zone.x - a.hero.x, zone.y - a.hero.y)) <= (zone.radius + 15) ** 2
           && (!a.lineOfSight || a.lineOfSight(zone.x, zone.y, a.hero.x, a.hero.y))) {
           a.onHeroDamage(zone.damage, {
@@ -517,6 +518,7 @@ export function tickFactionEnemies(a: FactionArena, dt: number): void {
       e.timer -= dt
       if (e.timer <= 0) {
         e.releaseFx = 0.32
+        a.onAttackRelease?.(e)
         if (e.ragePending) { e.rageArmed = true; e.ragePending = false }
         if (e.kind === 'shadow-assassin') {
           e.state = 'attack'; e.timer = 0.34; e.hitThisAttack = false

@@ -437,3 +437,34 @@ it('replaces eligible same-role actors only in explicit D2 screening, without co
   const baseline=createFactionBridge({random})
   expect(baseline.spawn(s,'fire-imp',100,0)?.variant).toBeUndefined()
 })
+
+
+it('emits variant warning and release once from simulation and freezes cues during pause',()=>{
+  const s=game(),bridge=createFactionBridge({random:()=>.4,lineOfSight:()=>true})
+  s.difficulty=resolveRunConfig('standard','d2',true,['d2'])
+  const actor=bridge.spawn(s,'crystal-sentinel',s.hero!.x+200,s.hero!.y,{variant:'astral-artillery'})!
+  actor.speed=0
+  const calls: unknown[][]=[]
+  const cueHooks={...hooks,sfx:(...args: Parameters<GameHooks['sfx']>)=>{calls.push(args)}}
+  bridge.tick(s,.01,cueHooks)
+  expect(calls.filter(x=>x[0]==='es5-variant-warning')).toEqual([['es5-variant-warning',9]])
+  s.mode='paused';bridge.tick(s,2,cueHooks);s.mode='play'
+  expect(calls.filter(x=>x[0]==='es5-variant-release')).toHaveLength(0)
+  bridge.tick(s,2,cueHooks)
+  expect(calls.filter(x=>x[0]==='es5-variant-release')).toEqual([['es5-variant-release',9]])
+})
+it('emits Molten Bomber impact audio at the delayed explosion, not at arming',()=>{
+  const s=game(),bridge=createFactionBridge({random:()=>.4,lineOfSight:()=>true})
+  s.difficulty=resolveRunConfig('standard','d2',true,['d2'])
+  const actor=bridge.spawn(s,'fire-imp',s.hero!.x+100,s.hero!.y,{variant:'molten-bomber'})!
+  actor.speed=0
+  const calls: unknown[][]=[]
+  const cueHooks={...hooks,sfx:(...args: Parameters<GameHooks['sfx']>)=>{calls.push(args)}}
+  actor.state='windup';actor.timer=.01;actor.aimX=s.hero!.x;actor.aimY=s.hero!.y
+  bridge.tick(s,.02,cueHooks)
+  expect(calls.filter(x=>x[0]==='es5-variant-release')).toHaveLength(0)
+  bridge.tick(s,.99,cueHooks)
+  expect(calls.filter(x=>x[0]==='es5-variant-release')).toHaveLength(0)
+  bridge.tick(s,.01,cueHooks)
+  expect(calls.filter(x=>x[0]==='es5-variant-release')).toEqual([['es5-variant-release',6]])
+})

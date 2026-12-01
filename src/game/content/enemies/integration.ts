@@ -1,3 +1,4 @@
+import { variantCueIndex } from '../../audio/es5-variant-sfx'
 import { damageHero, emitCombatContact, hit, resolveHallBurst } from '../../combat'
 import { hallExtraHit, hallKill, hallOutgoing } from '../meta/hall-runtime'
 import { BALANCE } from '../../config'
@@ -293,8 +294,21 @@ export function createFactionBridge(options: FactionBridgeOptions) {
         ? options.lineOfSight(state.currentScene, x, y, toX, toY)
         : clearApproach(state.currentScene, { x, y }, { x: toX, y: toY }, 0),
       onHeroDamage: (damage, info) => receiveDamage(state, damage, info, hooks),
-      onTelegraph: options.onTelegraph,
-      onZoneBurst: zone => impact(state, zone.x, zone.y, zone.radius * 2, '#ff956f'),
+      onTelegraph: enemy => {
+        options.onTelegraph?.(enemy)
+        const index = variantCueIndex(enemy.variant)
+        if (index >= 0) hooks.sfx('es5-variant-warning', index)
+      },
+      onAttackRelease: enemy => {
+        if (enemy.variant === 'molten-bomber' || enemy.variant === 'frost-weaver') return
+        const index = variantCueIndex(enemy.variant)
+        if (index >= 0) hooks.sfx('es5-variant-release', index)
+      },
+      onZoneBurst: zone => {
+        const id = zone.status === 'frost-slow' ? 'frost-weaver' : 'molten-bomber'
+        hooks.sfx('es5-variant-release', variantCueIndex(id))
+        if (zone.kind === 'fire-imp') impact(state, zone.x, zone.y, zone.radius * 2, '#ff956f')
+      },
     }, dt)
     // Terrain collision is separate from AI: draw culling cannot disable it.
     for (const enemy of runtime.enemies) {

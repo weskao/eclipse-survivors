@@ -78,3 +78,7 @@ Base `fc19851fbabb213826c0803a26f537a3cfbadd06`. Extracted actual telegraph/rele
 ## Explicit seeded variant screening
 
 Base `77de97e100fc3de817caf63991b4f8a7623f02d4`. Existing extracted spawn bridge RED 1 failed / 2 passed → GREEN 3/3 for explicit D2 replacement, D1 parity and elite exclusion. Actual pure resolver (annotations removed) verified all five identities, zero/full shares, 1,000 deterministic draws per base at 25% (observed 256/1000), invalid seeds. `createEngine({ screeningDifficulty: 'd2', screeningVariantShare: ... })` is restricted by existing isolated DEV Hall guard, no new public selector or persistent save changes. No global RNG draw, actor-cap or threat-budget increase; accepted nextId keys replacement and denied spawns do not advance it. Default undefined/zero keeps all previous play. Added Vitest and actual bridge guard regressions; full CI and art/paired acceptance pending.
+
+
+## Original variant audio
+Port identical stable cue palette from Stage 03 1fa97937da17e905c38263532199d9f30b9f8916. Before implementation, no variant-specific tone routing. Isolated palette GREEN 3/3 on shared actual source; actual bridge and fake audio tests added, including delayed E07 release. No extra context/music track, rate limits shared. Full CI and audible QA pending.
