@@ -494,6 +494,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 - [ ] S01-PRODUCTION: Actual public gameplay verified on desktop/mobile.
 
 ### Stage 02 — Difficulty Selection
+- [ ] Hostile faction final-lifetime collision parity: port Stage 03 ed1e8283 regression to identical projectile function; extracted RED 2 failed / 4 passed → GREEN 6/6, actual runtime Vitest/CI and renewed paired balance evidence pending.
 - [ ] S02-SCOPE: D0–D2, D1 parity, unlock, eligible reward, accessible selector; no future variants; domain ownership, TDD and evidence per roadmap.
   - [x] Inherit fractional relic recovery regression fix from 6f295ea: zero regen and curse drain cannot create HP, positive recovery uses shared accounting. Isolated RED 4/7 failures → GREEN 7/7; full CI #46478556201 at 09e38a4 passed.
   - [x] Execute 792 paired candidate scenarios at 36be40f (run 46456925200): all three 264-case seed jobs succeeded. Artifact-level comparison and current-HEAD recovery parity remain open.
