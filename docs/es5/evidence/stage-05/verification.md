@@ -44,3 +44,8 @@ Erosion at 9267ad6832e8992193d28df9c31819e00f7556fd: ecosystem #46625771438 all 
 ## Hostile faction projectile final lifetime
 
 Base f3404a31af1b66a1e519bcacdbc5496b02d059ed, original runtime blob 142c9213654205abdd3f64c47eceebd020674bc7. The old check tested remaining lifetime after subtracting dt, dropping the last physically traversed segment even if the projectile crossed a hero. Use the already-clamped positive travel interval for the swept collision; preserve LOS, damage/status, source, one-shot cleanup and no extension beyond lifetime. Local Node 22.16.0 --experimental-strip-types --test ran the extracted actual collision function and segment helper with minimal actor fixtures and the current erosion duration config fixture: RED 3 failed / 4 passed → GREEN 7/7. Actual runtime Vitest cases added; full CI pending. No balance coefficients changed. Increased real collision pressure from formerly missed terminal shots must be included in paired screening.
+
+
+## Boss zone lifetime boundary
+
+Base bfe017c5df521540a8702700f90e164c6c7cec64; original controller blob 3449c4289456397f0aa0b4bf4274daf0817587a0. Port the Stage 01 0a498c3a exact shared hazard-function fix and real Darkness Field controller regression without changing stage-specific mechanics. Local extracted actual function with strike fixture: RED 2 failed / 3 passed → GREEN 5/5. Strictly pre-expiry scheduled pulses only, including valid terminal pulses; preserve cadence and one pulse per tick. Actual integrated Vitest and full CI pending; no balance or release acceptance.
