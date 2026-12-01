@@ -139,3 +139,20 @@ Per-hero wins (57 base cases each): Knight 3/4/5/5, Ranger 0/0/0/1, Wizard 10/12
 ## Instrumented legal build and choice evidence
 
 Base b841b28ff6f8af6f770f3a4486deb0e1a795d862; actual old runner.ts Git blob 64790cfcfb6660b31a83c800dd1efeb3920d9e1f matched local copy. Write two tests first against real driveScreening body and a minimal command-owner fixture (no actual combat dependencies): RED 2 missing trace/build assertions, GREEN 2/2; new runner blob 2de9e86aac9846d86931360d349e24585c385a8c. Record offered IDs, selected command (or cancellation) and UI-owner observed acceptance only when the offline driver processes a choice; preserve order, policy, seed, inputs and step loop. Capture a detached final actual skill/evolution/content/relic snapshot once at observation end. Add diagnostics to all four JSONL writers (Tier I, guard pairs, movement pairs, later tiers): final HP/max HP/level/kills, outgoing damage attribution, total incoming damage, effective healing/shield absorption, boss timings. Incoming source breakdown is not available and is not invented. Real engine regression uses testApi.level during the first simulated tick solely to guarantee a legal offered choice, not in the actual 402 measurements. All production engine code, trial criteria, RNG and balance unchanged. Current-head full suite and 402-case screening pending; no fairness claim or new checkbox until verified.
+
+## Exact-head instrumentation and diagnostic artifact verification
+
+At ffc2c0d6015bd178d6738a481f3a1244f7981d39, general #46603943340, ecosystem #46603944026, role screening #46603943389 succeeded. Verify job 142491836258: runner.test.ts 32 passed / 31 skipped; overall 290 files, 2900 passed / 32 skipped; typecheck/build/release and Hall browser passed. Screening collector 142492596536 confirms 402/402 valid, no missing/errors; config dbb9891d9e908c63e78159630b79d7def9dfae8e.
+
+Downloaded all six actual ZIP artifacts (15465466049,15465226521,15464907692,15464528324,15464373701,15464274027), 14 JSONL files. Independently validated 402 unique identities, code/config SHA, selected IDs present in actual offers, chronological in-run choice times, detached final-build structures, nonnegative measured HP/damage/healing/level and effective outgoing source totals equal total damage dealt. 3255 accepted upgrade choices, 168 accepted treasure choices, 582 accepted event choices and 7 rejected event choices. No fabricated incoming-damage source categories. All base hero cases 57 per hero, excluding 60 paired controls:
+
+| Hero | Win | Loss | Censored | Boss timing exists | Median elapsed seconds |
+|---|---:|---:|---:|---:|---:|
+| Knight | 5 | 42 | 10 | 29 | 98.10 |
+| Ranger | 1 | 53 | 3 | 12 | 73.65 |
+| Wizard | 12 | 42 | 3 | 28 | 115.55 |
+| Shadowblade | 5 | 35 | 17 | 34 | 143.73 |
+| Spirit Summoner | 3 | 35 | 19 | 31 | 150.00 |
+| Crimson Paladin | 8 | 39 | 10 | 32 | 106.37 |
+
+Ranger Tier I: 45 rows, 0 wins, 42 losses, 3 censored; median 72.37s, 11 boss timing records, 236 accepted upgrades, 63 offers include heal/shield/maxhp and 30 selected one of these. Tier II: 6 losses, zero boss timing, median 77.53s. Tier III: 1 win, 5 losses; one boss timing record, median 125.37s. Paired movement 30/30 losses. This suggests investigating early survival and legal selection strategy rather than assuming insufficient boss DPS. Existing offline first-offer choice policy is synthetic; not evidence of human player choice or sufficient reason to change global balance. Mark instrumentation only. No new tuning, actual incoming damage attribution and final fairness remain open.
