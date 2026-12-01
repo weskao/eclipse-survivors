@@ -30,3 +30,7 @@ Reconcile Stage 01 fcacebb798ee458b2515a382040ec187d05b2cb4: max-HP skill and ma
 
 ## Evidence reconciliation
 Run 46456925200 at 36be40f: all three seed jobs green, 792 planned cases completed; artifact comparison pending. Actual verify cbc49f9 RED three stale numeric expectations. Reconcile projectile/chain and roster tests with typed config, keep fixed candidate checks in balance.test.ts. Protect pinned measurement workflows using Stage 01 719909a cancellation regression; full GREEN pending.
+
+## Candidate reward preview mode identity
+
+Parent 09e38a4 full CI #46478556201 passed. Found that previewDifficultyBonus validated stats.mode but not the mode ID supplied to the durable settlement. Use existing isObjectiveModeId to derive the same namespaced objective mode as engine settlement; classic mode fallback preserved. Test-first JS isolate with exact committed/preview/runBaseEmbers bodies and actual balance JSON: RED 3 mismatched or raw objective cases returned 5 instead of 0; GREEN 6/6. Real store-backed tests added. No wallet payout, storage migration, difficulty numeric change or public selection. Full exact CI pending.

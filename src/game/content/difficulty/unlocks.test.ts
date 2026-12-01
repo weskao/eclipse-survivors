@@ -54,3 +54,33 @@ describe('candidate difficulty settlement boundaries', () => {
     expect(store.get()).toEqual(before)
   })
 })
+
+
+describe('difficulty bonus preview settlement mode boundary',()=>{
+  it('rejects a real committed transaction settled under another classic mode',()=>{
+    const {store,receipt}=setup()
+    receipt.modeId='challenge'
+    const result=store.settle(receipt)
+    expect(result.ok).toBe(true)
+    expect(previewDifficultyBonus(d2,receipt,result)).toBe(0)
+  })
+  it('uses the canonical namespaced objective mode and rejects other objective receipts',()=>{
+    for(const [modeId,expected] of [['modes:boss-rush',5],['modes:relic-hunt',0]] as const){
+      const {store,receipt}=setup()
+      receipt.stats.mode='boss-rush';receipt.modeId=modeId
+      const config=resolveRunConfig('boss-rush','d2',true,['d0','d1','d2'])
+      const result=store.settle(receipt)
+      expect(result.ok).toBe(true)
+      expect(previewDifficultyBonus(config,receipt,result)).toBe(expected)
+    }
+  })
+  it('retains explicit classic mode and legacy receipt fallback',()=>{
+    for(const modeId of ['standard',undefined]){
+      const {store,receipt}=setup()
+      if(modeId)receipt.modeId=modeId
+      const result=store.settle(receipt)
+      expect(result.ok).toBe(true)
+      expect(previewDifficultyBonus(d2,receipt,result)).toBe(5)
+    }
+  })
+})

@@ -1,5 +1,5 @@
 import { BALANCE } from '../../config'
-import { getMode } from '../../../meta/modes'
+import { getMode, isObjectiveModeId } from '../../../meta/modes'
 import { runBaseEmbers, type RunReceipt } from '../meta/progression'
 import type { MetaTransactionResult } from '../meta/store'
 import type { DifficultyId, RunDifficultyConfig } from './run-config'
@@ -31,7 +31,8 @@ export function resolveDifficultyUnlocks(previous: readonly DifficultyId[], conf
 
 /** Offline preview only. Never mutate a save or multiply the already-settled total. */
 export function previewDifficultyBonus(config: RunDifficultyConfig, receipt: RunReceipt, result: MetaTransactionResult): number {
-  if (!committed(receipt, result) || result.state?.cloudWallet || config.mode !== receipt.stats.mode
+  const settledMode = isObjectiveModeId(config.mode) ? 'modes:' + config.mode : config.mode
+  if ((receipt.modeId ?? receipt.stats.mode) !== settledMode || !committed(receipt, result) || result.state?.cloudWallet || config.mode !== receipt.stats.mode
     || !Object.hasOwn(BALANCE.difficulties.tiers, config.difficulty)) return 0
   const base = runBaseEmbers(receipt.stats)
   return Number.isSafeInteger(base) && base >= 0

@@ -495,7 +495,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 
 ### Stage 02 — Difficulty Selection
 - [ ] S02-SCOPE: D0–D2, D1 parity, unlock, eligible reward, accessible selector; no future variants; domain ownership, TDD and evidence per roadmap.
-  - [ ] Inherit fractional relic recovery regression fix from 6f295ea: zero regen and curse drain cannot create HP, positive recovery uses shared accounting. Isolated RED 4/7 failures → GREEN 7/7; branch full CI pending.
+  - [x] Inherit fractional relic recovery regression fix from 6f295ea: zero regen and curse drain cannot create HP, positive recovery uses shared accounting. Isolated RED 4/7 failures → GREEN 7/7; full CI #46478556201 at 09e38a4 passed.
   - [x] Execute 792 paired candidate scenarios at 36be40f (run 46456925200): all three 264-case seed jobs succeeded. Artifact-level comparison and current-HEAD recovery parity remain open.
   - [ ] Correct obsolete projectile/chain/roster assertions; preserve pinned tier screening across subsequent commits and reverify exact HEAD.
   - [ ] Execute pinned 792 full-horizon D0/D1/D2 real engine runs (three seeds; two legal builds; six heroes; 22 legal mode/tier pairs); compare matched outcomes, HP, damage and recovery; validate all shard artifacts before approving tiers.
@@ -507,6 +507,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
   - [ ] Verify objective/director coverage, paired full candidate measurements and selector integration; do not enable production.
   - [ ] Revalidate body contact after ES4 inbound: combined mode/tier coefficient once for named bosses and faction bodies, D1 parity, normal/elite coverage; isolated source regression passed, full Vitest and new paired screening pending.
   - [x] Implement isolated committed-receipt D2 unlock policy and base-only bonus preview, sharing original run base formula. Isolated RED 6 failed → GREEN 6/6; actual store integration tests added.
+  - [ ] Difficulty bonus preview: require matching canonical settled mode, including namespaced objective IDs; actual extracted RED 3 failed → GREEN 6/6; real store-backed Vitest and exact CI pending.
   - [ ] Integrate unlock persistence and eligible reward settlement only after save/wallet review and numeric approval; preview is not a payout.
   - [ ] Pair actual candidate runs against Stage 01 and obtain numeric approval before enabling; verify bilingual responsive selector and real device gates.
   - [ ] Reverify named boss/faction body scaling, D1 parity and D0/D2 outcomes against the post-contact Stage 01 baseline.
