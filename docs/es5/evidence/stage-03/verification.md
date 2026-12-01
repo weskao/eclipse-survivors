@@ -8,3 +8,7 @@ Added the spec's 40-point assault cap, weight classes fodder1/fast2/ranged3/supp
 ## EL01 Ironwall candidate
 
 Parent 1d218b5 full #46478587341 succeeded. Ruling: within isolated D2 screening, the existing armored faction roll may replace the continuous DR with periodic 25% DR (active last 2s of each 6s period), with no additional actor, random roll or affix stack. Exclude shield-guardian and phantom from the replacement to preserve innate defense/phase contracts. Existing elite classification, art and reward remain; identity and explicit active cue need authored UI/art before public use. Keep D0/D1 legacy behavior. Bounded per-actor phase advances only on live simulation ticks. Test-first JS isolate using exact spawn/damage bodies, tick phase slice, actual advanceRunClock and faction config fixtures: RED 2 failed (6.5 instead of expected 10/7.5), 3 passed; GREEN 5/5. Real actor/bridge Vitest and balance invariants added. Full CI, fairness screening, distinct visual cue and release acceptance pending. No public rollout or wallet change.
+
+## Native Hall matrix and EL01 verification
+
+At 98dd31f, run #46574844871 verify job 142394648391 succeeded including the new actual Ironwall tests. Hall job 142394648022 crashed native Linux WebKit desktop-1440. Port exact native matrix and unchanged Hall script transformation proven at Stage 08 74cdb54 (#46574453107), retaining Stage 03 verify job, trigger, contact harness, all 14 viewport assertions and Linux gameplay. All browser scripts and harness checked. New HEAD CI pending; no claim of Linux WPE root cause.
