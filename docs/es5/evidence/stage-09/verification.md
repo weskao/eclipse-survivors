@@ -31,3 +31,7 @@ Base 858c445e full #46575481732 passed. Ruling: use a provisional 15-point prese
 
 At 9e0a41743c303a3d007308b46a8071a7db90a8ee general #46581504951 and ecosystem #46581504966 passed. Verify 142416949359: apex.test.ts 11/11, 285 files / 2859 Vitest passed / 28 skipped; typecheck, build, release check and five Hall/gameplay shards successful. Check isolated AT02 only.
 AT03 reuses the approved-for-screening AT02 15-point candidate with no additional tuning, and requires an own key of canonical BOSS_DEFINITIONS. Host selects fixed hero, boss and seed; key includes separate AT03 ruleset, boss and complete existing fixed build identity. No actual mythic encounter activation or settlement. Local Node 22.16.0 node --test: RED 3 failed (missing factory assertion) → GREEN 3/3 using exact new function with types removed, original AT02 function and minimal catalog/snapshot fixtures. Actual catalog-backed Vitest adds three tests; full CI pending. No claim of mythic form readiness, actual fixed run fairness, persistence or UI acceptance.
+
+## AT03 exact-head catalog verification
+
+At 68c463b9773e20456a0b5e05bfaf9e3b511d476b, general #46587736810 and ecosystem #46587736834 succeeded. Verify job 142437642664: apex.test.ts 14/14, 285 files / 2862 passed / 28 skipped; typecheck, build, release check and all five Hall/gameplay shards succeeded. Mark isolated AT03 identity/preset only. Actual mythic combat, host, UI, no-wallet settlement, balance and physical devices remain open. Documentation-only follow-up.
