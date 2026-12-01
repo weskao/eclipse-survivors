@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BALANCE } from '../../config'
-import { createApexSnapshot, createDailyApexChallenge, createHeroApexChallenge } from './apex'
+import { createApexSnapshot, createDailyApexChallenge, createHeroApexChallenge, createMythicApexChallenge } from './apex'
 import { createMetaState } from '../meta/state'
 
 const empty = () => ({ ranks: {}, universal: [], signature: null, resonance: null })
@@ -92,5 +92,37 @@ describe('AT02 fixed hero Apex challenge', () => {
     for (const hero of ['unknown','__proto__','constructor']) expect(createHeroApexChallenge(hero,42,'1.3.2')).toBeNull()
     for (const seed of [-1,0x100000000,1.5,NaN,Infinity]) expect(createHeroApexChallenge('ranger',seed,'1.3.2')).toBeNull()
     for (const version of ['',' ',' 1.3.2 ']) expect(createHeroApexChallenge('ranger',42,version)).toBeNull()
+  })
+})
+
+describe('AT03 fixed mythic Apex challenge', () => {
+  const bosses=['abyss-monarch','frost-sovereign','infernal-titan','eclipse-seraph']
+  it('requires a named boss and the fixed immutable hero preset for each encounter', () => {
+    for (const boss of bosses) {
+      const a=createMythicApexChallenge(boss,'ranger',42,'1.3.2')!
+      expect(a.bossId).toBe(boss)
+      expect(a.ruleset).toBe('apex-mythic-v1')
+      expect(a.snapshot).toEqual(createHeroApexChallenge('ranger',42,'1.3.2')!.snapshot)
+      expect(a.snapshot.spent).toBe(15)
+      expect(Object.isFrozen(a)).toBe(true)
+      expect(Object.isFrozen(a.snapshot.hall.ranks)).toBe(true)
+    }
+  })
+  it('partitions records by boss, hero, seed and build, separately from AT02 and AT04', () => {
+    const a=createMythicApexChallenge(bosses[0]!,'ranger',42,'1.3.2')!
+    expect(a).toEqual(createMythicApexChallenge(bosses[0]!,'ranger',42,'1.3.2'))
+    const keys=[...bosses.map(b=>createMythicApexChallenge(b,'ranger',42,'1.3.2')!.recordKey),
+      createMythicApexChallenge(bosses[0]!,'knight',42,'1.3.2')!.recordKey,
+      createMythicApexChallenge(bosses[0]!,'ranger',43,'1.3.2')!.recordKey,
+      createMythicApexChallenge(bosses[0]!,'ranger',42,'1.3.3')!.recordKey,
+      createHeroApexChallenge('ranger',42,'1.3.2')!.recordKey,
+      createDailyApexChallenge('2026-12-01','1.3.2')!.recordKey]
+    expect(new Set(keys).size).toBe(9)
+  })
+  it('rejects foreign boss identities and invalid heroes, seeds and versions', () => {
+    for (const boss of ['unknown','__proto__','constructor',null]) expect(createMythicApexChallenge(boss as string,'ranger',42,'1.3.2')).toBeNull()
+    expect(createMythicApexChallenge(bosses[0]!,'unknown',42,'1.3.2')).toBeNull()
+    expect(createMythicApexChallenge(bosses[0]!,'ranger',-1,'1.3.2')).toBeNull()
+    expect(createMythicApexChallenge(bosses[0]!,'ranger',42,' ')).toBeNull()
   })
 })

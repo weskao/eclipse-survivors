@@ -1,4 +1,5 @@
 import { BALANCE } from '../../config'
+import { BOSS_DEFINITIONS } from '../bosses/definitions'
 import { HALL_GROUPS, hallTalent } from '../meta/hall-talents'
 import { RESEARCH } from '../meta/catalog'
 import { createMetaState } from '../meta/state'
@@ -74,4 +75,14 @@ export function createHeroApexChallenge(hero: string, seed: number, buildVersion
   const ruleset = 'apex-hero-v1'
   const recordKey = JSON.stringify([ruleset,hero,buildVersion,seed,preset.budget,Object.entries(ranks).sort(([a],[b])=>a<b?-1:a>b?1:0)])
   return Object.freeze({ruleset,buildVersion,seed,snapshot,recordKey})
+}
+
+/** AT03 isolated candidate: the host must still supply the real mythic encounter. */
+export function createMythicApexChallenge(bossId: string, hero: string, seed: number, buildVersion: string) {
+  if (typeof bossId!=='string' || !Object.hasOwn(BOSS_DEFINITIONS,bossId)) return null
+  const fixed = createHeroApexChallenge(hero,seed,buildVersion)
+  if (!fixed) return null
+  const ruleset = 'apex-mythic-v1'
+  const recordKey = JSON.stringify([ruleset,bossId,fixed.recordKey])
+  return Object.freeze({...fixed,bossId,ruleset,recordKey})
 }
