@@ -1,5 +1,6 @@
 import { ENEMY_DEFINITIONS } from './definitions'
 import type { FactionRuntime } from './runtime'
+import { activeSoulLink } from './soul-link'
 import { drawZoneMotes } from '../../render/energy-art'
 import { drawEnemyRelease, drawEnemyZone } from '../../render/enemy-motion'
 
@@ -54,6 +55,17 @@ export function drawFactionTelegraphs(
       continue
     }
     ctx.stroke()
+  }
+  const link = activeSoulLink(runtime)
+  if (link) {
+    const x = link.target.x + ox, y = link.target.y + oy, radius = link.target.radius + 8
+    if (visible(x, y, radius)) {
+      ctx.strokeStyle = '#9dd9ee'
+      ctx.globalAlpha = 0.85
+      ctx.beginPath()
+      ctx.arc(x, y, radius, 0, Math.PI * 2)
+      ctx.stroke()
+    }
   }
   // Zones remain visible while armed and after activation until their finite lifetime ends.
   for (const zone of runtime.zones) {

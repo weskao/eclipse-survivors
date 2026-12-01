@@ -1,5 +1,6 @@
 import { BALANCE } from '../../config'
 import { advanceRunClock } from '../../math'
+import { absorbSoulLink, grantSoulLink, tickSoulLink, type SoulLink } from './soul-link'
 import type { RunModifiers } from '../difficulty/run-config'
 import { ENEMY_DEFINITIONS, type FactionAffix, type FactionKind } from './definitions'
 
@@ -69,6 +70,7 @@ export interface FactionRuntime {
   fallen: FactionEnemy[]
   projectiles: FactionProjectile[]
   zones: FactionZone[]
+  soulLink?: SoulLink
   nextId: number
   /** Set from GameState.mobs.length when the legacy and faction simulations coexist. */
   legacyMobCount: number
@@ -121,7 +123,8 @@ export function spawnFactionEnemy(
 ): FactionEnemy | null {
   if (!Number.isFinite(x) || !Number.isFinite(y) || runtime.enemies.length + runtime.legacyMobCount >= MAX_FACTION_ENEMIES) return null
   const def = ENEMY_DEFINITIONS[kind]
-  if (!def || (options.affix === 'fury' && !BALANCE.enemies.furyCandidate.kinds.includes(kind))) return null
+  if (!def || (options.affix === 'fury' && !BALANCE.enemies.furyCandidate.kinds.includes(kind)) ||
+      (options.affix === 'soul-link' && kind !== 'necromancer')) return null
   const elite = !!options.affix
   const max = Math.round(def.hp * (elite ? 1.7 : 1) * (runtime.modifiers?.enemyHp ?? 1))
   const enemy: FactionEnemy = {
@@ -216,7 +219,8 @@ export function damageFactionEnemy(
     const length = Math.sqrt(squared(dx, dy))
     if (length > 0 && (dx * e.facingX + dy * e.facingY) / length > 0.35) multiplier *= 0.3
   }
-  const potential = damage * multiplier
+  const potential = absorbSoulLink(runtime, e, damage * multiplier)
+  if (potential <= 0) return 0
   const actual = Math.min(e.hp, potential)
   e.hp = Math.max(0, e.hp - actual)
   const dx = e.x - sourceX, dy = e.y - sourceY
@@ -285,7 +289,11 @@ function summon(r: FactionRuntime, e: FactionEnemy, hero: FactionArena['hero']):
       x = hero.x + (distance > 0.001 ? dx / distance : 1) * 120
       y = hero.y + (distance > 0.001 ? dy / distance : 0) * 120
     }
-    if (spawnFactionEnemy(r, 'shadow-assassin', x, y, { summonedBy: e.id })) e.summonsMade++
+    const spawned = spawnFactionEnemy(r, 'shadow-assassin', x, y, { summonedBy: e.id })
+    if (spawned) {
+      e.summonsMade++
+      if (e.affix === 'soul-link') grantSoulLink(r, e, spawned, BALANCE.enemies.soulLinkCandidate)
+    }
   }
 }
 
@@ -401,6 +409,7 @@ function recoveryAfterAttack(e: FactionEnemy): number {
 export function tickFactionEnemies(a: FactionArena, dt: number): void {
   if (!Number.isFinite(dt) || dt <= 0) return
   const { runtime: r, hero } = a
+  if (r.soulLink) tickSoulLink(r, dt)
   let fallenWrite = 0
   for (const e of r.fallen) {
     e.deathVisual = Math.max(0, (e.deathVisual ?? 0) - dt)

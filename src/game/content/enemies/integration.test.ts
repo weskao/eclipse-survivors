@@ -299,3 +299,14 @@ it('allows explicit Fury candidate spawning only in D2 without changing the lega
   expect(bridge.spawn(s,'necromancer',100,0,{affix:'fury'})).toBeNull()
   expect(bridge.chooseAffix()).toBe('arcane')
 })
+
+it('accepts explicit Soul-link only on D2 necromancers without altering the random affix pool',()=>{
+  const s=game(),bridge=createFactionBridge({random:()=>.99})
+  expect(ELITE_AFFIXES).not.toContain('soul-link')
+  expect(bridge.spawn(s,'necromancer',150,0,{affix:'soul-link'})).toBeNull()
+  s.runMode='standard'
+  s.difficulty=resolveRunConfig('standard','d2',true,['d0','d1','d2'])
+  expect(bridge.spawn(s,'necromancer',150,0,{affix:'soul-link'})?.affix).toBe('soul-link')
+  expect(bridge.spawn(s,'shield-guardian',150,0,{affix:'soul-link'})).toBeNull()
+  expect(bridge.chooseAffix()).toBe('arcane')
+})

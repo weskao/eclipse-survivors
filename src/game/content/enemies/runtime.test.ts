@@ -355,3 +355,60 @@ describe('EL02 isolated Fury candidate attack cycle', () => {
     expect(r.nextId).toBe(1)
   })
 })
+
+describe('EL03 isolated Soul-link summon shield', () => {
+  it('shields one real summon, consumes the shield before HP, and never duplicates the reward', () => {
+    const r=createFactionRuntime(), e=spawnFactionEnemy(r,'necromancer',150,0,{affix:'soul-link'})!
+    e.state='windup';e.timer=.01
+    tickFactionEnemies(arena(r),.01)
+    const summons=r.enemies.filter(actor=>actor.summonedBy===e.id)
+    expect(summons).toHaveLength(2)
+    const target=summons[0]!, other=summons[1]!
+    expect(r.soulLink?.target).toBe(target)
+    expect(r.soulLink?.hp).toBeCloseTo(13.6)
+    const hp=target.hp
+    const damage:number[][]=[], rewards:unknown[]=[]
+    const onDamage=(p:number,a:number)=>damage.push([p,a])
+    expect(damageFactionEnemy(r,target,5,0,0,undefined,onDamage)).toBe(0)
+    expect(target.hp).toBe(hp)
+    expect(damage).toHaveLength(0)
+    expect(damageFactionEnemy(r,other,5,0,0)).toBe(5)
+    expect(damageFactionEnemy(r,target,10,0,0,undefined,onDamage)).toBeCloseTo(1.4)
+    expect(damage[0]?.[0]).toBeCloseTo(1.4)
+    expect(damage[0]?.[1]).toBeCloseTo(1.4)
+    expect(r.soulLink).toBeUndefined()
+    damageFactionEnemy(r,target,1000,0,0,x=>rewards.push(x))
+    damageFactionEnemy(r,target,1000,0,0,x=>rewards.push(x))
+    expect(rewards).toHaveLength(1)
+  })
+  it('never stacks two casters, expires at 3s, and breaks when the caster dies', () => {
+    const r=createFactionRuntime(), a=spawnFactionEnemy(r,'necromancer',150,0,{affix:'soul-link'})!, b=spawnFactionEnemy(r,'necromancer',180,0,{affix:'soul-link'})!
+    for(const e of [a,b]){e.state='windup';e.timer=.01}
+    tickFactionEnemies(arena(r),.01)
+    expect(r.soulLink?.source).toBe(a)
+    expect(r.enemies.filter(e=>e.summonedBy===b.id)).toHaveLength(2)
+    const target=r.soulLink!.target
+    for(const e of r.enemies){e.state='recover';e.timer=10;e.speed=0}
+    for(let i=0;i<179;i++)tickFactionEnemies(arena(r),1/60)
+    expect(r.soulLink?.target).toBe(target)
+    tickFactionEnemies(arena(r),1/60)
+    expect(r.soulLink).toBeUndefined()
+    // New summons from a later cast can gain a shield; the previous targets cannot refresh it.
+    b.state='windup';b.timer=.01
+    tickFactionEnemies(arena(r),.01)
+    expect(r.soulLink?.source).toBe(b)
+    const linked=r.soulLink!.target
+    damageFactionEnemy(r,b,1000,0,0)
+    expect(damageFactionEnemy(r,linked,5,0,0)).toBe(5)
+    tickFactionEnemies(arena(r),.01)
+    expect(r.soulLink).toBeUndefined()
+  })
+  it('does not change ordinary necromancer summons or accept incompatible affix actors', () => {
+    const r=createFactionRuntime(),e=spawnFactionEnemy(r,'necromancer',150,0)!
+    e.state='windup';e.timer=.01
+    tickFactionEnemies(arena(r),.01)
+    expect(r.enemies).toHaveLength(3)
+    expect(r.soulLink).toBeUndefined()
+    expect(spawnFactionEnemy(r,'shield-guardian',0,0,{affix:'soul-link'})).toBeNull()
+  })
+})

@@ -292,6 +292,11 @@
     "attackRateMultiplier": 1.15,
     "kinds": ["dark-archer", "fire-imp", "crystal-sentinel"]
   },
+  "soulLinkCandidate": {
+    "fraction": 0.2,
+    "maxShield": 20,
+    "durationSeconds": 3
+  },
   "encounterThreatBudget": 40,
   "encounterEliteThreat": 8,
   "encounterThreatWeights": {

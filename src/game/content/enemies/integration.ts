@@ -74,7 +74,7 @@ export function createFactionBridge(options: FactionBridgeOptions) {
 
   function spawn(state: GameState, kind: FactionKind, x: number, y: number,
     config: { affix?: FactionAffix; rewardXpMultiplier?:number } = {}): FactionEnemy | null {
-    if (state.mode !== 'play' || !state.hero || (config.affix === 'fury' && state.difficulty?.difficulty !== 'd2')) return null
+    if (state.mode !== 'play' || !state.hero || ((config.affix === 'fury' || config.affix === 'soul-link') && state.difficulty?.difficulty !== 'd2')) return null
     syncBudget(state)
     // D2 is currently reachable only through the isolated screening owner.
     return spawnFactionEnemy(runtime, kind, x, y, state.difficulty?.difficulty === 'd2' && config.affix === 'armored' ? { ...config, ironwall: true } : config)
