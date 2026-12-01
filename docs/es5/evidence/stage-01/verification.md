@@ -39,3 +39,7 @@ Exact parent fb5f1b3 full #46478491900 attempt 3 succeeded: verify job 142108220
 ## Stage 01 native Hall matrix portability
 
 At c41b983521d26fd55bf4d065517f4d674b8ecbc2 #46577559586 verify 142403753610 succeeded, Hall 142403754007 failed with native Linux WebKit desktop-1440 page crash in activate at line 124; controls and contact checks passed. Reuse exact selector, test and Hall runner script blobs from Stage 07 1304037e (#46577484549 all green), and replace only Hall workflow job, preserving Stage 01 trigger, verify and pinned screen workflows. Actual local Node 22.16.0 node --test es4-hall-browser-matrix.test.mjs against an adapter of original nested enumeration: RED 2 failed / 1 passed (shards duplicate all cases, unknown shard ignored); exact selector GREEN 3/3, both local Git blob hashes matched remote (713d991d487d4602e887d2761b98a8200ccd46d5, a52f4599a46cbca6cc3f37a2f6d947d191cc066d). No viewport, assertion, timeout or runtime change. Current full CI and Linux WPE root cause remain open; macOS native validation is not physical iOS device QA.
+
+## Exact-head isolated candidate verification
+
+At 249e79f12bef14e9bcd74392303307c2d4f5caea, ecosystem #46581235270, verify 142416030051: 283 test files, 2845 Vitest passed, 29 skipped; typecheck/build/release checks and all browser jobs succeeded. Mark the native Hall portability subtask verified. No claim that the Linux WPE root cause was fixed. Remaining gameplay scope, balance and physical-device/release gates stay open. Documentation-only follow-up.

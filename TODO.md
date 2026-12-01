@@ -521,7 +521,7 @@ No Stage release gates are marked complete. Do not interpret a green build or sy
 - [ ] S01-13: Documentation and changelog — Update root TODO IDs, Wave steps and Master references with evidence, bilingual player-visible changelog per release-process; version only coordinated with actual authorized release.
   - [x] Matched build-policy screening: 324 pairs / 648 battles, all three seed jobs passed (#46475784087). Results require review before numeric changes.
 - [ ] S01-14: Exact HEAD CI — Commit/push only target, check every applicable workflow at exact HEAD; canceled/stale not pass; record blockers and separate Release-ready/Published gates.
-  - [ ] Native Hall CI portability: Stage 01 #46577559586 verify passed, Linux WebKit desktop page crashed. Reuse Stage 07's fully green native matrix (#46577484549), original 14 Hall assertions and Linux gameplay/contact retained; local isolated old enumeration RED 2 failed / 1 passed → exact selector GREEN 3/3; current full CI pending.
+  - [x] Native Hall CI portability: Stage 01 #46577559586 verify passed, Linux WebKit desktop page crashed. Reuse Stage 07's fully green native matrix (#46577484549), original 14 Hall assertions and Linux gameplay/contact retained; local isolated old enumeration RED 2 failed / 1 passed → exact selector GREEN 3/3;  Full native matrix and gameplay passed at 249e79f1 (#46581235270), all six jobs.
   - [ ] Verify repair of baseline CI #46301628873: native @3x run-review filename validation and scroll-stable Hall purchase; rerun full verification on current HEAD. Existing RED confirmed; no GREEN claim yet.
 - [ ] S01-GATE: Release-ready (all required TDD/CI/QA evidence and scope complete).
 - [ ] S01-MERGED: Authorized integration into develop, reverified.
