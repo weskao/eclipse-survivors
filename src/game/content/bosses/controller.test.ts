@@ -12,13 +12,13 @@ import { BOSS_PACK } from '../packs/bosses'
 import { BOSS_ATTACKS, BOSS_DEFINITIONS, type BossId } from './definitions'
 import { createBossEncounterController, intersectsTelegraph, MAX_BOSS_PROJECTILES } from './controller'
 
-function setup() {
+function setup(mythicBoss?: BossId) {
   const notices: string[] = []
   const audio: string[] = []
   const controller = createBossEncounterController({
     emit: event => notices.push(event.type),
     cue: id => audio.push(id),
-  })
+  }, { mythicBoss })
   const state = createState()
   state.mode = 'play'
   state.hero = createHero('knight')
@@ -452,5 +452,61 @@ describe('Boss timing integration', () => {
       spawned: 1, killed: 1, unfinished: 0, killSeconds: 7, phaseSeconds: [3, 0, 4],
     })
     expect(state.combatTelemetry.activeBossTiming).toBeNull()
+  })
+})
+
+
+describe('AT03 mythic duel encounter', () => {
+  it.each([['abyss-monarch',3100,'darkness-field','circle',2],['frost-sovereign',3300,'rotating-shelter','arena',1],['infernal-titan',4000,'titan-slam','circle',1],['eclipse-seraph',3600,'seraph-finale','ring',1]] as const)('%s uses authored trial HP and distinct first warning', (id,hp,attack,shape,count) => {
+    const {state,hooks,controller} = setup(id)
+    state.runMode = 'standard'
+    const other = Object.keys(BOSS_DEFINITIONS).find(b => b !== id) as BossId
+    expect(controller.spawn(state,other,{x:180,y:0},hooks)).toBeNull()
+    const boss=controller.spawn(state,id,{x:180,y:0},hooks)!
+    expect(boss.max).toBe(hp)
+    expect(boss.sequentialPhaseGate).toBe(true)
+    controller.tick(state,.01,hooks)
+    const warning=controller.snapshot(state).telegraphs
+    expect(warning).toHaveLength(count)
+    expect(warning.every(t=>t.attackId===attack&&t.shape===shape&&t.stage==='warning')).toBe(true)
+    state.hero!.inv=100
+    controller.tick(state,1,hooks)
+    expect(controller.snapshot(state).telegraphs.every(t=>t.stage==='warning')).toBe(true)
+    controller.tick(state,1,hooks)
+    expect(controller.snapshot(state).telegraphs.some(t=>t.stage==='warning')).toBe(false)
+  })
+  it('retains both ordered transitions and the exact lethal remainder, once only',()=>{
+    const {state,hooks,controller,notices}=setup('infernal-titan')
+    state.runMode='standard'
+    const boss=controller.spawn(state,'infernal-titan',{x:180,y:0},hooks)!
+    hit(state,boss,boss.max*2,hooks)
+    expect(boss.hp).toBe(1)
+    expect(state.kill).toBe(0)
+    controller.tick(state,.01,hooks)
+    expect(controller.snapshot(state).phase).toBe(2)
+    state.mode='paused';controller.tick(state,10,hooks)
+    expect(state.kill).toBe(0)
+    state.mode='play';controller.tick(state,.9,hooks)
+    expect(controller.snapshot(state).phase).toBe(3)
+    controller.tick(state,.9,hooks)
+    expect(boss.hp).toBe(0)
+    expect(state.kill).toBe(1)
+    expect(state.stars).toHaveLength(1)
+    expect(notices.filter(n=>n==='reward')).toHaveLength(1)
+    expect(state.damageDealt).toBeCloseTo(4000)
+  })
+  it('alternates Titan body and target warnings with a fresh tell before the second hit',()=>{
+    const {state,hooks,controller}=setup('infernal-titan')
+    state.runMode='standard'
+    const boss=controller.spawn(state,'infernal-titan',{x:180,y:0},hooks)!
+    const hero=state.hero!;hero.x=0;hero.y=0;hero.inv=100
+    controller.tick(state,.01,hooks)
+    expect(controller.snapshot(state).telegraphs[0]?.x).toBe(boss.x)
+    controller.tick(state,1.8,hooks)
+    controller.tick(state,1.4,hooks)
+    const second=controller.snapshot(state).telegraphs[0]!
+    expect(second.stage).toBe('warning')
+    expect(second.x).toBe(hero.x)
+    expect(second.y).toBe(hero.y)
   })
 })

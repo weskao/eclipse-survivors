@@ -68,6 +68,9 @@ export interface Mob {
   weaknessRemaining?: number
   /** Simulation-time protection during a boss phase transition. */
   bodyContactSafeUntil?: number
+  /** AT03 only: conserve a lethal remainder until both ordered phase transitions finish. */
+  sequentialPhaseGate?: boolean
+  deferredBossHit?: { amount: number; raw: number; critical: boolean; source: Point | null; kind?: ContactKind; hallSource?: GameHooks['hallSource'] }
   visualHold?: number
   lastVisualHoldAt?: number
   rewardXpMultiplier?: number

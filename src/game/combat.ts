@@ -9,7 +9,7 @@ import { burst, impact, emitHitImpact, pushDamageNumber, pushEcho, requestCamera
 import { getFiringOrigin } from './weapon-geometry'
 import { dist, rand } from './math'
 import { DASH_COOLDOWN, DURATION } from './constants'
-import type { ContactKind, GameHooks, GameState, Hero, Mob } from './types'
+import type { ContactKind, GameHooks, GameState, Hero, Mob, Point } from './types'
 import type { FactionBridge } from './content/enemies/integration'
 import type { FactionEnemy } from './content/enemies/runtime'
 
@@ -78,12 +78,36 @@ export function resolveHallBurst(s: GameState, target: CombatTarget, amount: num
 }
 export function hit(s: GameState, e: Mob, d: number, hooks: GameHooks, source: {x:number; y:number} | null = s.hero, kind: ContactKind | undefined = hooks.contactKind): void {
   const hero = s.hero
-  if (!hero || e.hp <= 0 || !Number.isFinite(d) || d <= 0) return
+  if (!hero || e.deferredBossHit || e.hp <= 0 || !Number.isFinite(d) || d <= 0) return
   const talentDamage = hallOutgoing(s, d, e, hooks.hallSource)
   const modified = hooks.modifyOutgoingDamage?.(talentDamage, e, hooks.hallSource) ?? talentDamage
   const applied = modified * (e.type === 'boss' && (e.weaknessRemaining ?? 0) > 0 ? BALANCE.bosses.weaknessDamageMultiplier : 1)
   if (!Number.isFinite(applied) || applied <= 0) return
   const critical = hooks.consumeCriticalHit?.() ?? false
+  let immediate = applied
+  if (e.sequentialPhaseGate && applied >= e.hp) {
+    // Hold at most one effective HP only until the bounded final phase transition.
+    immediate = Math.max(0, e.hp - Math.min(1, e.hp))
+    e.deferredBossHit = { amount: applied - immediate, raw: d, critical: immediate === 0 && critical, source: source ? {x:source.x,y:source.y} : null, kind, hallSource: hooks.hallSource }
+  }
+  if (immediate <= 0) return
+  applyResolvedHit(s,e,d,immediate,critical,hooks,source,kind)
+  resolveHallBurst(s,e,d,hooks)
+  const extra = hallExtraHit(s, d, hooks.hallSource)
+  if (extra > 0 && e.hp > 0) hit(s, e, extra, { ...hooks, hallSource: 'proc', modifyOutgoingDamage: undefined, consumeCriticalHit: undefined }, source, kind)
+}
+
+/** The already-modified remainder uses the same authoritative hit/kill path; never reroll or proc twice. */
+export function flushDeferredBossHit(s: GameState, e: Mob, hooks: GameHooks): void {
+  const pending = e.deferredBossHit
+  e.deferredBossHit = undefined
+  e.sequentialPhaseGate = false
+  if (!pending || !s.hero || s.hero.hp <= 0 || s.mode !== 'play' || e.hp <= 0) return
+  applyResolvedHit(s,e,pending.raw,pending.amount,pending.critical,{...hooks,hallSource:pending.hallSource},pending.source,pending.kind)
+}
+
+function applyResolvedHit(s: GameState, e: Mob, d: number, applied: number, critical: boolean, hooks: GameHooks, source: Point | null, kind: ContactKind | undefined): void {
+  const hero=s.hero!
   const boss = e.type === 'boss'
   const dealt = Math.min(e.hp, applied)
   const heavy = boss || e.type === 'golem' || !!e.elite || classifyHealthImpact(dealt / e.max) === 'heavy'
@@ -138,9 +162,6 @@ export function hit(s: GameState, e: Mob, d: number, hooks: GameHooks, source: {
     // Observers see a fully finalized kill, including the boss flag and spawned XP.
     hooks.content?.(s, { type: 'kill', mob: e, damage: dealt })
   }
-  resolveHallBurst(s,e,d,hooks)
-  const extra = hallExtraHit(s, d, hooks.hallSource)
-  if (extra > 0 && e.hp > 0) hit(s, e, extra, { ...hooks, hallSource: 'proc', modifyOutgoingDamage: undefined, consumeCriticalHit: undefined }, source, kind)
 }
 
 export function dash(s: GameState, hooks: GameHooks): void {

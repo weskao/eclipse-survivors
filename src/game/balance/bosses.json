@@ -283,5 +283,91 @@
       "innerRadius": 170,
       "damage": 22
     }
+  },
+  "mythicTrial": {
+    "timeLimitSeconds": 480,
+    "minimumWindup": 1.5,
+    "bosses": {
+      "abyss-monarch": {
+        "health": 3100,
+        "phases": [
+          {
+            "attack": "darkness-field",
+            "pattern": "cluster",
+            "offset": 145
+          },
+          {
+            "attack": "darkness-field",
+            "pattern": "cluster",
+            "offset": 160
+          },
+          {
+            "attack": "abyss-collapse",
+            "pattern": "sector",
+            "offset": 0.7853981633974483
+          }
+        ]
+      },
+      "frost-sovereign": {
+        "health": 3300,
+        "phases": [
+          {
+            "attack": "rotating-shelter",
+            "pattern": "sector",
+            "offset": 0.7853981633974483
+          },
+          {
+            "attack": "frost-patch",
+            "pattern": "cluster",
+            "offset": 150
+          },
+          {
+            "attack": "rotating-shelter",
+            "pattern": "sector",
+            "offset": 1.0471975511965976
+          }
+        ]
+      },
+      "infernal-titan": {
+        "health": 4000,
+        "phases": [
+          {
+            "attack": "titan-slam",
+            "pattern": "double-slam",
+            "offset": 0
+          },
+          {
+            "attack": "eruption",
+            "pattern": "cluster",
+            "offset": 170
+          },
+          {
+            "attack": "titan-rage",
+            "pattern": "double-slam",
+            "offset": 0
+          }
+        ]
+      },
+      "eclipse-seraph": {
+        "health": 3600,
+        "phases": [
+          {
+            "attack": "seraph-finale",
+            "pattern": "alternating-ring",
+            "offset": 0
+          },
+          {
+            "attack": "light-ring",
+            "pattern": "alternating-ring",
+            "offset": 0
+          },
+          {
+            "attack": "seraph-finale",
+            "pattern": "alternating-ring",
+            "offset": 0
+          }
+        ]
+      }
+    }
   }
 }
