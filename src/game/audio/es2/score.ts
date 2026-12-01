@@ -7,6 +7,7 @@ import type { ToneFn } from '../music'
  */
 export const ES2_SCENES = [
   'menu', 'exploration', 'combat', 'battle', 'elite', 'boss', 'victory', 'defeat',
+  'hero-trial', 'build-lab',
 ] as const
 export type Es2Scene = typeof ES2_SCENES[number]
 
@@ -45,6 +46,14 @@ const THEMES: Record<Es2Scene, Theme> = {
   boss: {
     melody: [60, 63, 67, 66, 63, 60, 58, 54, 60, 65, 68, 67, 65, 63, 58, null],
     roots: [36, 39, 34, 38], beat: 0.205, wave: 'sawtooth', pressure: 3,
+  },
+  'hero-trial': {
+    melody: [67,70,74,70,65,69,72,69,67,72,76,74,70,67,65,null],
+    roots: [43,46,48,41], beat: 0.3, wave: 'triangle', pressure: 2,
+  },
+  'build-lab': {
+    melody: [60,64,67,null,62,65,69,null,64,67,71,null,62,64,60,null],
+    roots: [36,43,41,38], beat: 0.56, wave: 'sine', pressure: 0,
   },
   victory: {
     melody: [72, 76, 79, 84, 83, 79, 76, 72, 74, 77, 81, 84, 88, 84, 79, 72],
@@ -157,4 +166,10 @@ export function createEs2Score(): Es2Score {
       previous = null
     },
   }
+}
+
+
+export function trialScoreScene(phase: 'boss' | 'combat' | 'calm', trial: boolean, lab: boolean): Es2Scene {
+  if (phase === 'boss') return 'boss'
+  return lab ? 'build-lab' : trial ? 'hero-trial' : phase === 'combat' ? 'combat' : 'exploration'
 }

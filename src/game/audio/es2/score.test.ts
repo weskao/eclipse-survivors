@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ToneFn } from '../music'
-import { createEs2Score, ES2_SCENES } from './score'
+import { createEs2Score, ES2_SCENES, trialScoreScene } from './score'
 
 type Note = { midi: number; at: number; duration: number; gain: number; bus: string }
 const recording = () => {
@@ -12,8 +12,8 @@ const recording = () => {
 }
 
 describe('original adaptive score', () => {
-  it('covers all eight moods with distinct deterministic phrases', () => {
-    expect(ES2_SCENES).toEqual(['menu', 'exploration', 'combat', 'battle', 'elite', 'boss', 'victory', 'defeat'])
+  it('covers all 10 moods with distinct deterministic phrases', () => {
+    expect(ES2_SCENES).toEqual(['menu', 'exploration', 'combat', 'battle', 'elite', 'boss', 'victory', 'defeat', 'hero-trial', 'build-lab'])
     const openings = ES2_SCENES.map(scene => {
       const { notes, tone } = recording()
       const score = createEs2Score()
@@ -84,4 +84,13 @@ describe('original adaptive score', () => {
     score.schedule(0.5, tone, 0.4)
     expect(notes.every(n => n.gain <= 0.14 * 0.4)).toBe(true)
   })
+})
+
+
+it('selects only the active trial score, preserves normal play and prioritizes a live boss', () => {
+  expect(trialScoreScene("boss", true, true)).toBe("boss")
+  expect(trialScoreScene("combat", true, false)).toBe("hero-trial")
+  expect(trialScoreScene("calm", false, true)).toBe("build-lab")
+  expect(trialScoreScene("combat", false, false)).toBe("combat")
+  expect(trialScoreScene("calm", false, false)).toBe("exploration")
 })

@@ -181,3 +181,7 @@ At 3b17b59fd6feadb4cd9da316c451aa3405b80dd6, general #46646875360 and full ecosy
 ## Boss zone lifetime boundary
 
 Base 213e11bdd58bf92876d20c3259b6fd290b9656c3; original controller blob 2a9d94af2f0b68dc066a930bd74a97486ab4c918. Port the Stage 01 0a498c3a exact shared hazard-function fix and real Darkness Field controller regression without changing stage-specific mechanics. Local extracted actual function with strike fixture: RED 2 failed / 3 passed → GREEN 5/5. Strictly pre-expiry scheduled pulses only, including valid terminal pulses; preserve cadence and one pulse per tick. Actual integrated Vitest and full CI pending; no balance or release acceptance.
+
+
+## Original isolated mode music
+Base f5027cde4c87eb9090162045d78d2abf38679224. Actual theme table RED 2 missing → GREEN 2/2 distinct 16-note motifs; extracted authoritative scene selector GREEN 5/5. Existing shared score scheduler owns timing, crossfade, mute and lifecycle. Engine selects actual active trial, lab or Apex ruleset; boss theme retains priority, ordinary mode unchanged. Added actual score Vitest; exact-head CI, listening/mix and physical device QA pending. Procedural originals, not recorded orchestral tracks.
