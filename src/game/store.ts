@@ -133,6 +133,8 @@ export interface UiState {
   ending: string
   summary: string
   runMode: RunModeId
+  /** Present only in explicitly isolated Stage 02 playtests. */
+  previewDifficulty?: import('./content/difficulty/run-config').DifficultyId
   /** Only actual objective-runtime evidence; null for original four modes. */
   objectiveProgress: ObjectiveState | null
   worldEventMarkers: readonly ActiveWorldEvent[]

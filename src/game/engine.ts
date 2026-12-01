@@ -4,7 +4,7 @@ import { cloudRuntime } from '../cloud/cloud-runtime'
 import type { CloudWallet } from '../cloud/wallet-policy'
 import { createProfileStore, type ProfileStore } from '../meta/profile'
 import { MODES, isObjectiveModeId } from '../meta/modes'
-import { difficultyIds, resolveRunConfig, type DifficultyId } from './content/difficulty/run-config'
+import { difficultyIds, resolveDifficultyPreview, resolveRunConfig, type DifficultyId } from './content/difficulty/run-config'
 import type { RunStats, RunModeId, PermanentUpgrade, CosmeticId } from '../meta/types'
 import { loadArtwork, BGM_URL, type Artwork } from './art'
 import { mergeMonsterKills, runMonsterKills } from './monster-catalog'
@@ -117,6 +117,8 @@ export interface Engine extends GameCommands {
     /** Moves the guest snapshot into the selected account, then empties the guest wallet. */
     adopt(wallet: CloudWallet): boolean
   }
+  /** Isolated candidate selection only; absent in ordinary builds. */
+  selectDifficulty?(difficulty: DifficultyId): void
   readonly contentRegistry: ContentRegistry
   setVisualPresentationPolicy(policy: VisualPresentationPolicy): void
   /** Only active in development with ?content-showcase=1. */
@@ -190,6 +192,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   const hall = hallFeature()
   if (opts.screeningDifficulty !== undefined && (!unlockedPlaytest || !hall.playable || emulator || opts.profileStore))
     throw new Error('Difficulty screening requires isolated DEV Hall storage')
+  const difficultyPreview = import.meta.env.VITE_ES5_ASCENSION === '1' && unlockedPlaytest && hall.playable && !emulator && !opts.profileStore && opts.screeningDifficulty === undefined
   const namespace = emulator ? 'emulator.' + runtime.projectId : 'account'
   const scopedStorage = (uid: string | null) => {
     if (!uid && !emulator) return undefined
@@ -319,6 +322,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     musicVolume: audio.musicVolume, sfxVolume: audio.sfxVolume,
     settingsOpen: false, upgradeEffect: initialEffect, cameraShake: initialShake, heroHpBar: initialHpBar, heroXpBar: initialXpBar, hud: emptyHud(),
     upgrades: [], specialChoice: null, toastText: '', toastVisible: false, ending: '冒險結束', summary: '', coarsePointer: false,
+    ...(difficultyPreview ? { previewDifficulty: 'd1' as const } : {}),
     runMode: s.runMode, objectiveProgress: null, worldEventMarkers: [], worldEventChoice: null,
     profile: displayProfile(), metaState: metaStore?.get().state ?? null,
     metaStatus: metaStore?.get().status ?? null, runResult: null, resultSkills: [], rewards: null,
@@ -572,7 +576,9 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     ui.resultSkills = h ? snapshotResultSkills(h, contentRegistry, s) : []
     ui.runResult = stats
     let saveWarning = ''
-    if (metaStore) {
+    if (difficultyPreview) {
+      ui.rewards = { embers: 0, newAchievements: [], newCosmetics: [] }
+    } else if (metaStore) {
       const before = metaStore.get()
       const modeId = isObjectiveModeId(stats.mode) ? 'modes:' + stats.mode : stats.mode
       const previous = before.state?.modeRecords[modeId]
@@ -639,7 +645,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     // when the player starts another run or returns to the menu.
     if (s.mode === 'result') syncMenuSelection()
     // Explicit offline screening can evaluate locked candidate tiers without changing player unlocks.
-    const difficulty = opts.screeningDifficulty === undefined ? undefined : resolveRunConfig(ui.runMode, opts.screeningDifficulty, true, difficultyIds)
+    const difficulty = difficultyPreview && ui.previewDifficulty !== undefined
+      ? resolveDifficultyPreview(ui.runMode, ui.previewDifficulty)
+      : opts.screeningDifficulty === undefined ? undefined : resolveRunConfig(ui.runMode, opts.screeningDifficulty, true, difficultyIds)
+    if (difficultyPreview && !difficulty) return
     ending = false
     ui.bossPhaseReveal = null
     if (metaStore && typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
@@ -1411,6 +1420,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     listen,
     mount,
     enableMenuAudio() { if (s.mode === 'menu' && audio.musicOn) wakeAudio() },
+    ...(difficultyPreview ? { selectDifficulty(difficulty: DifficultyId) {
+      if (s.mode !== 'menu' || ui.previewDifficulty === difficulty || !resolveDifficultyPreview(ui.runMode, difficulty)) return
+      ui.previewDifficulty = difficulty
+      wakeAudio()
+      audio.playSfx('select')
+    } } : {}),
     selectRunMode(mode: RunModeId) {
       if (s.mode !== 'menu' || !isRunModeId(mode)) return
       saveSelection('eclipseSelectedRunMode', mode)

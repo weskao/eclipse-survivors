@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { getMode, MODES } from '../../../meta/modes'
 import type { RunModeId } from '../../../meta/types'
-import { resolveRunConfig, type DifficultyId } from './run-config'
+import { resolveDifficultyPreview, resolveRunConfig, type DifficultyId } from './run-config'
 
 const initial = ['d0', 'd1'] as const
 const all = ['d0', 'd1', 'd2'] as const
@@ -40,5 +40,34 @@ describe('Stage 02 candidate difficulty snapshot', () => {
     expect(Object.isFrozen(run)).toBe(true)
     expect(Object.isFrozen(run.modifiers)).toBe(true)
     expect(getMode('quick').modifiers.enemyHp).toBe(1)
+  })
+})
+
+describe('isolated player difficulty preview', () => {
+  it('matches the real resolver for all 22 compatible pairs', () => {
+    let count = 0
+    for (const mode of Object.keys(MODES) as RunModeId[]) {
+      for (const tier of all) {
+        let expected
+        try { expected = resolveRunConfig(mode, tier, true, all) } catch { continue }
+        expect(resolveDifficultyPreview(mode, tier)).toEqual(expected)
+        count++
+      }
+    }
+    expect(count).toBe(22)
+  })
+  it.each(['challenge', 'boss-rush', 'endless-eclipse', 'cursed-expedition', 'chaos-arena'] as const)('rejects incompatible D0 %s without a fallback', mode => {
+    expect(resolveDifficultyPreview(mode, 'd0')).toBeNull()
+  })
+  it('rejects unknown modes and tiers', () => {
+    expect(resolveDifficultyPreview('unknown' as RunModeId, 'd1')).toBeNull()
+    expect(resolveDifficultyPreview('quick', 'd3' as DifficultyId)).toBeNull()
+  })
+  it('returns an immutable candidate snapshot', () => {
+    const preview = resolveDifficultyPreview('quick', 'd2')!
+    expect(preview.difficulty).toBe('d2')
+    expect(Object.isFrozen(preview)).toBe(true)
+    expect(Object.isFrozen(preview.modifiers)).toBe(true)
+    expect(preview.modifiers.enemyHp).toBeCloseTo(1.15)
   })
 })

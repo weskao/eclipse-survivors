@@ -1125,3 +1125,58 @@ describe('settled expedition equipment', () => {
     expect(engine.ui.resultSkills).toEqual([])
   })
 })
+
+describe('Stage 02 isolated player difficulty preview', () => {
+  function preview() {
+    vi.stubEnv('DEV', true)
+    vi.stubEnv('VITE_ES2_UNLOCKED', '1')
+    vi.stubEnv('VITE_ES4_HALL', '1')
+    vi.stubEnv('VITE_ES5_ASCENSION', '1')
+    return createEngine({ audio: new SpyAudio() })
+  }
+  it('does not expose candidate tiers outside the explicit unlocked DEV preview', () => {
+    vi.stubEnv('VITE_ES5_ASCENSION', '1')
+    vi.stubEnv('DEV', false)
+    try {
+      const instance = createEngine({ audio: new SpyAudio() })
+      expect(instance.ui.previewDifficulty).toBeUndefined()
+      instance.selectDifficulty?.('d2')
+      expect(instance.ui.previewDifficulty).toBeUndefined()
+    } finally { vi.unstubAllEnvs() }
+  })
+  it('uses the selected tier in live gameplay, rejects incompatible starts and keeps an active snapshot immutable', () => {
+    const instance = preview()
+    try {
+      expect(instance.cloudWallet).toBeUndefined()
+      expect(instance.ui.previewDifficulty).toBe('d1')
+      instance.selectRunMode('quick')
+      instance.selectDifficulty?.('d0')
+      instance.selectRunMode('challenge')
+      instance.start()
+      expect(instance.state.mode).toBe('menu')
+      expect(instance.ui.previewDifficulty).toBe('d0')
+      instance.selectDifficulty?.('d2')
+      instance.start()
+      expect(instance.state.mode).toBe('play')
+      expect(instance.state.difficulty?.difficulty).toBe('d2')
+      const snapshot = instance.state.difficulty
+      instance.selectDifficulty?.('d1')
+      expect(instance.state.difficulty).toBe(snapshot)
+      expect(instance.ui.previewDifficulty).toBe('d2')
+    } finally { vi.unstubAllEnvs() }
+  })
+  it('does not settle candidate expeditions or change the disposable profile', () => {
+    const instance = preview()
+    try {
+      instance.selectRunMode('quick')
+      instance.selectDifficulty?.('d2')
+      const before = instance.ui.metaState
+      instance.start()
+      instance.state.hero!.hp = 0
+      instance.advance(.016)
+      expect(instance.state.mode).toBe('result')
+      expect(instance.ui.metaState).toEqual(before)
+      expect(instance.ui.rewards).toEqual({ embers: 0, newAchievements: [], newCosmetics: [] })
+    } finally { vi.unstubAllEnvs() }
+  })
+})

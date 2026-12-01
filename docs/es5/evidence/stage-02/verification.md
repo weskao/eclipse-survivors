@@ -59,3 +59,8 @@ D0→D1 common-mode pairs 144: wins 21→15, losses 101→113, censored 22→16;
 ## Boss zone lifetime boundary
 
 Base 1c9d628d7ea4debf0c76f92a7ab4897689ca3228; original controller blob 3449c4289456397f0aa0b4bf4274daf0817587a0. Port the Stage 01 0a498c3a exact shared hazard-function fix and real Darkness Field controller regression without changing stage-specific mechanics. Local extracted actual function with strike fixture: RED 2 failed / 3 passed → GREEN 5/5. Strictly pre-expiry scheduled pulses only, including valid terminal pulses; preserve cadence and one pulse per tick. Actual integrated Vitest and full CI pending; no balance or release acceptance.
+
+
+## Isolated player difficulty candidate entry
+
+Parent 255ded842f5c04eea685e8a26372606d89a8961c. Exact parent run-config blob 0221f7cda3a9731243e725359fd0e1fed3ef6480 verified locally. Node 22.16.0 type stripping with pinned resolver and fixture coefficients: RED 4 missing preview cases → GREEN 4/4, all 22 compatible pairs, five incompatible pairs, invalid IDs, immutable result. Isolated TypeScript strict check passed. Integrated engine and actual Vitest resolver tests added; full CI pending. Explicit VITE_ES5_ASCENSION=1 + unlocked Hall DEV, not emulator, legacy injection or fixed screening, is required. Default D1. All three candidate tiers are inspectable as a reward-free playtest, not a legitimate unlock. Changing mode retains a now-incompatible selection and refuses start rather than silently changing tier. Preview runs do not settle into either account or disposable progression. Fixed offline screening remains unchanged. No release flag, numeric tuning, production reward, entitlement, or device acceptance. UI integration is separate.

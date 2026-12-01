@@ -35,3 +35,9 @@ export type RunModifiers = Readonly<{ enemyHp: number; enemyDamage: number; spaw
 export function runModifiers(state: Pick<GameState, 'runMode' | 'difficulty'>): RunModifiers {
   return state.difficulty?.modifiers ?? getMode(state.runMode).modifiers
 }
+
+/** Candidate playtest only: all authored tiers may be inspected, never a production entitlement. */
+export function resolveDifficultyPreview(mode: RunModeId, difficulty: DifficultyId): RunDifficultyConfig | null {
+  try { return resolveRunConfig(mode, difficulty, true, difficultyIds) }
+  catch (error) { if (error instanceof RangeError) return null; throw error }
+}
