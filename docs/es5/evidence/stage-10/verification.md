@@ -11,3 +11,7 @@ At parent `0f29bd0`, isolated extracted actual `resolveChapterUnlock` admitted p
 ## Hall CI portability remediation
 
 Pre-change e0adc0d: #46498139829 attempt 2 verify succeeded; Hall failed on WebKit desktop native page crash (job 142351460510). Stage 11 0abd2ed #46498212917 attempt 2 passed all six jobs with native macOS WebKit Hall shards and Linux gameplay. Port that exact Hall matrix/selector/test and minimal script transform (byte equal); preserve Stage 10 triggers, verify job, all 14 Hall checks, Linux gameplay/contact and package tests. No weakened assertions or timeout. Linux WPE-specific crash root cause still open. Current exact-head CI pending.
+
+## Verified Chapter III guard and browser matrix at ffe493e
+
+Full CI #46563160588 succeeded: verify 142355484216 (284 Vitest files, 2848 passed, 28 skipped, typecheck/build/check-release), all five native Hall/Linux gameplay jobs passed. Mark the exact receipt guard and portability subtasks, not Chapter III host integration, map, B05, art, device or release acceptance. Documentation follow-up changes no runtime or workflow.
