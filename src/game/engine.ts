@@ -4,6 +4,9 @@ import { cloudRuntime } from '../cloud/cloud-runtime'
 import type { CloudWallet } from '../cloud/wallet-policy'
 import { createProfileStore, type ProfileStore } from '../meta/profile'
 import { MODES, isObjectiveModeId } from '../meta/modes'
+import { createFairApexChallenge, type ApexLoadout } from './content/difficulty/apex'
+import { readApexPersonalBest, recordApexPersonalBest } from '../meta/apex-records'
+import type { RunBest } from '../meta/types'
 import type { RunStats, RunModeId, PermanentUpgrade, CosmeticId } from '../meta/types'
 import { loadArtwork, BGM_URL, type Artwork } from './art'
 import { mergeMonsterKills, runMonsterKills } from './monster-catalog'
@@ -42,7 +45,7 @@ import { burst, impact } from './fx'
 import { emitCombatVfx, followHeroSpecialFx } from './content/packs/combat-vfx'
 import { EVOLUTIONS } from './evolutions'
 import { moveVector, PREVENT_DEFAULT_KEYS, upgradeKeyIndex, type KeyState } from './input'
-import { minmax, random } from './math'
+import { minmax, random, seeded, withRandom } from './math'
 import { addXp, applyUpgrade, pickUpgrades } from './progression'
 import { createRenderAssets, drawFrame, drawMiniMap, preloadCombatArt, type RenderAssets } from './render'
 import { createPixiVfxBridge, type PixiVfxBridge, type PixiVfxStats } from './render/pixi-vfx/bridge'
@@ -107,7 +110,19 @@ declare global {
   interface Window { __test?: TestApi }
 }
 
+export interface ApexHostInput {
+  readonly hero: HeroId
+  readonly budget: number
+  readonly seed: number
+  readonly buildVersion: string
+  readonly loadout: ApexLoadout
+  /** Host supplies the active local guest/account scope; never inferred from wallet. */
+  readonly recordStorage?: Pick<Storage, 'getItem' | 'setItem'>
+}
+
 export interface Engine extends GameCommands {
+  readonly apexChallenge?: NonNullable<ReturnType<typeof createFairApexChallenge>>
+  readonly apexPersonalBest?: RunBest | null
   readonly cloudWallet?: {
     select(uid: string | null): boolean
     apply(wallet: CloudWallet, expectedBalance: number, preserveBalance: boolean): boolean
@@ -143,7 +158,7 @@ function createBgm(source: string): HTMLAudioElement {
 
 const pad2 = (n: number): string => String(n).padStart(2, '0')
 
-export function createEngine(opts: { audio?: AudioSystem; profileStore?: ProfileStore; contentPacks?: readonly ContentPack[] } = {}): Engine {
+export function createEngine(opts: { audio?: AudioSystem; profileStore?: ProfileStore; contentPacks?: readonly ContentPack[]; apex?: ApexHostInput } = {}): Engine {
   const s = createState()
   const requestedPacks = opts.contentPacks ?? CONTENT_PACKS
   const relicsEnabled = requestedPacks.some(pack => pack.id === 'relics')
@@ -187,6 +202,17 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   const runtime = cloudRuntime()
   const emulator = runtime.mode === 'emulator'
   const hall = hallFeature()
+  if (opts.apex && (!unlockedPlaytest || !hall.playable || emulator || opts.profileStore || opts.contentPacks))
+    throw new Error('Apex requires isolated DEV Hall storage and canonical content')
+  const apex = opts.apex ? createFairApexChallenge(opts.apex.hero, opts.apex.budget, opts.apex.seed, opts.apex.buildVersion, opts.apex.loadout) : null
+  if (opts.apex && !apex) throw new Error('Invalid Apex challenge')
+  const recordStorage = opts.apex?.recordStorage
+  let apexBest = apex && recordStorage ? readApexPersonalBest(recordStorage, apex) : null
+  let apexRng = apex ? seeded(apex.seed) : null
+  function scoped<Args extends unknown[], Result>(action: (...args: Args) => Result): (...args: Args) => Result {
+    if (!apex) return action
+    return (...args) => withRandom(apexRng!, () => action(...args))
+  }
   const namespace = emulator ? 'emulator.' + runtime.projectId : 'account'
   const scopedStorage = (uid: string | null) => {
     if (!uid && !emulator) return undefined
@@ -263,7 +289,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         }
       },
     }) : null
-  const settingsStorage = (() => { try { return localStorage } catch { return null } })()
+  const settingsStorage = apex ? null : (() => { try { return localStorage } catch { return null } })()
   type SelectionKey = 'eclipseSelectedHero' | 'eclipseSelectedRunMode'
   const pendingSelectionWrites = new Set<SelectionKey>()
   // A failed write must not replace a newer in-memory choice with stale storage on Home.
@@ -295,6 +321,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   }
   // Restore silently: reopening the page is not a player gesture or a new selection.
   function restoreMenuSelection(): void {
+    if (apex) {
+      if (!canSelectHero(apex.snapshot.hero)) throw new Error('Invalid Apex hero')
+      applyHeroChoice(apex.snapshot.hero)
+      s.runMode = 'standard'
+      return
+    }
     const hero = readSelection('eclipseSelectedHero', s.heroId)
     const mode = readSelection('eclipseSelectedRunMode', s.runMode)
     applyHeroChoice(canSelectHero(hero) ? hero : 'knight')
@@ -569,7 +601,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     ui.resultSkills = h ? snapshotResultSkills(h, contentRegistry, s) : []
     ui.runResult = stats
     let saveWarning = ''
-    if (metaStore) {
+    if (apex) {
+      ui.rewards = { embers: 0, newAchievements: [], newCosmetics: [] }
+      if (recordStorage) apexBest = recordApexPersonalBest(recordStorage, apex, stats).best
+    } else if (metaStore) {
       const before = metaStore.get()
       const modeId = isObjectiveModeId(stats.mode) ? 'modes:' + stats.mode : stats.mode
       const previous = before.state?.modeRecords[modeId]
@@ -619,7 +654,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   }
 
   function selectHero(id: HeroId): void {
-    if (s.mode !== 'menu' || !canSelectHero(id)) return
+    if (apex || s.mode !== 'menu' || !canSelectHero(id)) return
     applyHeroChoice(id)
     ui.heroId = s.heroId
     ui.choice = s.choice
@@ -637,7 +672,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (s.mode === 'result') syncMenuSelection()
     ending = false
     ui.bossPhaseReveal = null
-    if (metaStore && typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    if (apex) runReceiptId = null
+    else if (metaStore && typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
       const entropy = new Uint8Array(16)
       crypto.getRandomValues(entropy)
       runReceiptId = Array.from(entropy, byte => byte.toString(16).padStart(2, '0')).join('')
@@ -647,7 +683,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     ui.worldEventChoice = null
     ui.worldEventMarkers = []
     resetRun(s)
-    s.directorSeed = Math.floor(random() * 0x100000000)
+    s.directorSeed = apex?.seed ?? Math.floor(random() * 0x100000000)
+    if (apex) { s.worldClock = 0; s.sceneFxClock = 0; lastCritical = false }
     lastHapticAt = -Infinity
     factions?.reset()
     objectiveRuntime = isObjectiveModeId(ui.runMode)
@@ -659,7 +696,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     nextChaosAttempt = 0
     pendingObjectiveRelic = null
     nextRelicAttempt = 0
-    if (objectiveRuntime) bossSequence = 0
+    if (apex || objectiveRuntime) bossSequence = 0
     heroSpecialization = isSpecializationId(s.heroId)
       ? createHeroRosterAdapter(s, s.heroId, heroHooks, random)
       : createClassicHeroActive(s, s.heroId, heroHooks, factions)
@@ -670,8 +707,9 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     s.runMode = ui.runMode
     s.cosmetic = displayProfile().equippedCosmetics[s.choice]
     const saved = metaStore?.get()
-    const unlocked = saved?.status === 'ready' ? saved.state : null
-    const permanent = metaStore
+    const unlocked = !apex && saved?.status === 'ready' ? saved.state : null
+    const research = apex?.snapshot.research ?? unlocked?.research
+    const permanent = apex ? { power: research?.power ?? 0, vitality: research?.vitality ?? 0 } : metaStore
       ? { power: unlocked?.research.power ?? 0, vitality: unlocked?.research.vitality ?? 0 }
       : profileStore.get().upgrades
     if (s.hero) {
@@ -680,12 +718,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       s.hero.damage *= 1 + BALANCE.meta.research.power.benefitPerRank * permanent.power
       s.hero.max += bonusHp
       s.hero.hp += bonusHp
-      if (unlocked) {
-        const bonuses = unlocked.bonuses
+      if (unlocked || apex) {
+        const bonuses = unlocked?.bonuses ?? []
         const startBonuses = BALANCE.meta.startingBonuses
-        s.xpGainMultiplier = 1 + (unlocked.research.insight ?? 0) * BALANCE.meta.research.insight.benefitPerRank
+        s.xpGainMultiplier = 1 + (research?.insight ?? 0) * BALANCE.meta.research.insight.benefitPerRank
           + (bonuses.includes('ember-spark') ? startBonuses['ember-spark'].bonus : 0)
-        s.pickupGainMultiplier = 1 + (unlocked.research.scavenging ?? 0) * BALANCE.meta.research.scavenging.benefitPerRank
+        s.pickupGainMultiplier = 1 + (research?.scavenging ?? 0) * BALANCE.meta.research.scavenging.benefitPerRank
           + (bonuses.includes('wanderer-kit') ? startBonuses['wanderer-kit'].bonus : 0)
         if (bonuses.includes('guardian-vow')) {
           const extra = Math.round(s.hero.max * startBonuses['guardian-vow'].bonus)
@@ -694,7 +732,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         }
       }
     }
-    installHallRun(s, hall.snapshot(unlocked, s.heroId))
+    installHallRun(s, apex?.snapshot.hall ?? hall.snapshot(unlocked, s.heroId))
     ui.runResult = null
     ui.resultSkills = []
     ui.rewards = null
@@ -961,9 +999,9 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     get audio() { return audio.unlocked },
     get music() { return audio.musicOn },
     get time() { return s.time },
-    level() { if (s.hero) addXp(s, s.hero.need, hooks) },
+    level() { if (!apex && s.hero) addXp(s, s.hero.need, hooks) },
     prepareEvolution(id: EvolutionId) {
-      if (!s.hero || s.mode !== 'play') return
+      if (apex || !s.hero || s.mode !== 'play') return
       const evo = EVOLUTIONS.find(e => e.id === id)
       if (!evo) return
       for (const required of evo.requires) {
@@ -983,6 +1021,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     },
     get hp() { return s.hero?.hp },
     previewLowHealth(percent: number) {
+      if (apex) return
       const params = import.meta.env.DEV && typeof window !== 'undefined'
         ? new URLSearchParams(window.location.search) : null
       if (params?.get('showcase') !== '1' || params.get('lowHpQa') !== '1' ||
@@ -1014,7 +1053,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       }
     },
     previewBiome(index: number) {
-      if (window.location.search.indexOf('showcase=1') < 0 || s.mode !== 'play' ||
+      if (apex || window.location.search.indexOf('showcase=1') < 0 || s.mode !== 'play' ||
           !s.hero || !Number.isInteger(index) || index < 0 || index > 3) return
       s.hero.x = 0; s.hero.y = 0; s.hero.hp = s.hero.max; s.hero.inv = 0; s.hero.need = 99999
       s.hero.attack = 0.45
@@ -1030,6 +1069,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       hud()
     },
     prepareHeroActiveVideo() {
+      if (apex) return false
       const hero = s.hero
       if (!import.meta.env.DEV || typeof window === 'undefined' ||
           new URLSearchParams(window.location.search).get('heroActiveVideoQa') !== '1' ||
@@ -1057,6 +1097,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       return s.mobs.length === 8
     },
     prepareHeroArtEastAttack() {
+      if (apex) return false
       const hero = s.hero
       if (!import.meta.env.DEV || typeof window === 'undefined' ||
           new URLSearchParams(window.location.search).get('es2HeroArtQA') !== '1' ||
@@ -1081,6 +1122,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       return hero.strike > 0 && Math.abs(hero.aimAngle) < Math.PI / 8
     },
     forceAttack() {
+      if (apex) return
       const hero = s.hero
       if (!hero) return
       hero.strike = 0.29
@@ -1088,7 +1130,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       impact(s, hero.x + 80, hero.y, 45)
     },
     captureBossPhase(phase: 2 | 3) {
-      if (!import.meta.env.DEV || typeof window === 'undefined' || !s.hero || s.mode !== 'play' || !bosses) return false
+      if (apex || !import.meta.env.DEV || typeof window === 'undefined' || !s.hero || s.mode !== 'play' || !bosses) return false
       const params = new URLSearchParams(window.location.search)
       if (params.get('showcase') !== '1' || params.get('bossPhaseVideoQa') !== '1' || (phase !== 2 && phase !== 3)) return false
       const boss = s.mobs.find(m => m.type === 'boss' && m.hp > 0 && m.bossArtId === params.get('es2BossArtQa'))
@@ -1103,6 +1145,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       return boss.bossPhase === phase
     },
     showcaseBoss(phase: 1 | 2 | 3 = 1) {
+      if (apex) return
       const hero = s.hero
       if (!hero || s.mode !== 'play' || ![1, 2, 3].includes(phase)) return
       // Only explicit Vite DEV art QA may select a specific real encounter.
@@ -1158,15 +1201,15 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       if (s.mode === 'play' && PREVENT_DEFAULT_KEYS.includes(e.code)) e.preventDefault()
       if (s.mode === 'play') keys[e.code] = true
       if (e.repeat) return
-      if (e.code === 'Space' && s.mode === 'play') heroDash(s, hooks)
+      if (e.code === 'Space' && s.mode === 'play') gameplay.dash()
       if (e.code === 'KeyP' || e.code === 'Escape') togglePause()
       const n = upgradeKeyIndex(e.code)
       if (s.mode === 'level' && ui.specialChoice) {
         const choice = ui.specialChoice.items[n]
-        if (choice) chooseTreasure(choice.id)
+        if (choice) gameplay.chooseTreasure(choice.id)
       } else {
         const pick = ui.upgrades[n]
-        if (s.mode === 'level' && pick) chooseUpgrade(pick.id)
+        if (s.mode === 'level' && pick) gameplay.chooseUpgrade(pick.id)
       }
     }
     // Choice dialogs intercept bubbling keydown. Track movement in capture so
@@ -1306,7 +1349,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     const frame = (t: number): void => {
       const dt = last ? Math.min((t - last) / 1000, 0.033) : 0
       last = t
-      advance(dt)
+      gameplay.advance(dt)
       frameDrawn++
       drawFrame(ctx, s, dpr, assets)
       if (s.hero && mini && frameDrawn % 7 === 0) drawMiniMap(mini, s, assets)
@@ -1334,10 +1377,22 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     }
   }
 
-  const devShowcase = (): boolean => import.meta.env.DEV && typeof window !== 'undefined' &&
+  const devShowcase = (): boolean => !apex && import.meta.env.DEV && typeof window !== 'undefined' &&
     new URLSearchParams(window.location.search).get('content-showcase') === '1'
 
+  const gameplay = {
+    advance: scoped(advance),
+    start: scoped(start),
+    chooseUpgrade: scoped(chooseUpgrade),
+    chooseTreasure: scoped(chooseTreasure),
+    cancelTreasure: scoped(cancelTreasure),
+    rerollTreasureChoice: scoped(rerollTreasureChoice),
+    openWorldEvent: scoped(openWorldEvent),
+    chooseWorldEvent: scoped(chooseWorldEvent),
+    dash: scoped(() => heroDash(s, hooks)),
+  }
   return {
+    ...(apex ? { apexChallenge: apex, get apexPersonalBest() { return apexBest } } : {}),
     ...(!opts.profileStore && hall.allowsWallet && (!unlockedPlaytest || emulator) ? { cloudWallet: {
       select(uid: string | null) {
         if (s.mode !== 'menu' && s.mode !== 'result') return false
@@ -1401,12 +1456,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     state: s,
     get bossArrivalWarning() { return arrivalWarning() },
     testApi,
-    advance,
+    advance: gameplay.advance,
     listen,
     mount,
     enableMenuAudio() { if (s.mode === 'menu' && audio.musicOn) wakeAudio() },
     selectRunMode(mode: RunModeId) {
-      if (s.mode !== 'menu' || !isRunModeId(mode)) return
+      if (apex || s.mode !== 'menu' || !isRunModeId(mode)) return
       saveSelection('eclipseSelectedRunMode', mode)
       s.runMode = mode
       if (ui.runMode === mode) return
@@ -1415,7 +1470,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       audio.playSfx('select')
     },
     buyPermanentUpgrade(id: PermanentUpgrade) {
-      if (s.mode !== 'menu' || !walletReady()) return
+      if (apex || s.mode !== 'menu' || !walletReady()) return
       if (metaStore) {
         purchaseHallResearch(id, '永久研究未完成：儲存失敗或條件不足')
       } else {
@@ -1425,17 +1480,17 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       }
     },
     purchaseResearch(id: string) {
-      if (s.mode !== 'menu' || !walletReady() || !metaStore) return
+      if (apex || s.mode !== 'menu' || !walletReady() || !metaStore) return
       purchaseHallResearch(id, '研究未解鎖或儲存失敗')
     },
     purchaseTalent(id: string, expectedRank: number) {
-      if (!metaStore || !hall.canEdit(s.mode, walletAccount)) return
+      if (apex || !metaStore || !hall.canEdit(s.mode, walletAccount)) return
       const before=metaStore.get().state
       const result = metaStore.purchaseTalent(id, s.heroId, expectedRank)
       finishPurchase(result.ok, '研究未解鎖或儲存失敗',talentCelebrationVariant(id,s.heroId,before,result.state))
     },
     setHallAttunement(universal: string[], signature: string | null, resonance: string | null) {
-      if (!metaStore || !hall.canEdit(s.mode, walletAccount)) return
+      if (apex || !metaStore || !hall.canEdit(s.mode, walletAccount)) return
       const before=metaStore.get().state
       const result = metaStore.setHallAttunement(s.heroId, universal, signature, resonance)
       if (result.ok) {
@@ -1445,15 +1500,15 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       else { message('研究未解鎖或儲存失敗'); audio.playSfx('deny', 1) }
     },
     purchaseEquipment(id: string) {
-      if (s.mode !== 'menu' || !walletReady() || !metaStore) return
+      if (apex || s.mode !== 'menu' || !walletReady() || !metaStore) return
       finishPurchase(metaStore.purchaseEquipment(id).ok, '裝備未解鎖或儲存失敗', HALL_UPGRADE.equipment)
     },
     purchaseBonus(id: string) {
-      if (s.mode !== 'menu' || !walletReady() || !metaStore) return
+      if (apex || s.mode !== 'menu' || !walletReady() || !metaStore) return
       finishPurchase(metaStore.purchaseBonus(id).ok, '祝福未解鎖或儲存失敗', HALL_UPGRADE.blessing)
     },
     selectCosmetic(hero: JobId, skin: CosmeticId) {
-      if (s.mode !== 'menu') return
+      if (apex || s.mode !== 'menu') return
       if (metaStore) {
         const ok = metaStore.selectCosmetic(hero, skin).ok
         if (ok) { refreshMeta(); audio.playSfx('select') }
@@ -1465,7 +1520,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       }
     },
     resetProgress() {
-      if (s.mode !== 'menu' || !walletReady()) return
+      if (apex || s.mode !== 'menu' || !walletReady()) return
       if (metaStore && !metaStore.reset().ok) {
         message('永久資料無法安全重置，原有紀錄已保留')
         return
@@ -1476,7 +1531,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     },
     selectJob(job: JobId) { selectHero(job) },
     selectHero,
-    activateHeroSpecial() {
+    activateHeroSpecial: scoped(() => {
       if (s.mode !== 'play' || ui.settingsOpen || !heroSpecialization) return false
       const activated = heroSpecialization.activate()
       if (activated && s.hero) {
@@ -1487,17 +1542,23 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       }
       if (activated) hud()
       return activated
+    }),
+    start() {
+      if (apex) {
+        if (s.mode !== 'menu' && s.mode !== 'result') return
+        apexRng = seeded(apex.seed)
+      }
+      gameplay.start()
     },
-    start,
-    openWorldEvent,
-    chooseWorldEvent,
+    openWorldEvent: gameplay.openWorldEvent,
+    chooseWorldEvent: gameplay.chooseWorldEvent,
     closeWorldEvent,
-    chooseUpgrade,
-    chooseTreasure,
-    cancelTreasure,
-    rerollTreasureChoice,
+    chooseUpgrade: gameplay.chooseUpgrade,
+    chooseTreasure: gameplay.chooseTreasure,
+    cancelTreasure: gameplay.cancelTreasure,
+    rerollTreasureChoice: gameplay.rerollTreasureChoice,
     togglePause,
-    dash: () => heroDash(s, hooks),
+    dash: gameplay.dash,
     toggleMusic() {
       ui.musicOn = audio.toggleMusic(s.mode)
       ui.audioUnlocked = audio.unlocked

@@ -34,3 +34,10 @@ export function advanceRunClock(seconds: number, dt: number): number {
   const whole = Math.round(next)
   return whole > seconds && Math.abs(next - whole) <= 1e-8 ? whole : next
 }
+
+/** Scope synchronous gameplay to a run-owned RNG, restoring the caller even on failure. */
+export function withRandom<T>(rng: () => number, action: () => T): T {
+  const previous = source
+  source = rng
+  try { return action() } finally { source = previous }
+}

@@ -3,7 +3,10 @@ import { createEngine, type Engine } from './engine'
 import { createMetaProgressionStore, META_V3_HEAD_KEY, META_V3_SLOT_KEYS } from './content/meta/store'
 import type { AudioSystem } from './audio/types'
 import { DURATION } from './constants'
-import { seeded, setRandom } from './math'
+import { random, seeded, setRandom } from './math'
+import { BALANCE } from './config'
+import { JOB } from './constants'
+import { readApexPersonalBest } from '../meta/apex-records'
 import { inventorySnapshot } from './content/relics/runtime'
 import type { GameMode, SfxCue, UpgradeId } from './types'
 
@@ -1123,5 +1126,107 @@ describe('settled expedition equipment', () => {
     expect(snapshot?.find(skill => skill.id === 'damage')?.level).toBe(3)
     engine.start()
     expect(engine.ui.resultSkills).toEqual([])
+  })
+})
+
+describe('AT01 isolated fair expedition host', () => {
+  const loadout = { ranks: { power: 2, vitality: 1 }, universal: [], signature: null, resonance: null }
+  const config = { hero: 'ranger' as const, budget: 15, seed: 42, buildVersion: 'test-build', loadout }
+  function enableApex() {
+    vi.stubEnv('DEV', true)
+    vi.stubEnv('VITE_ES4_HALL', '1')
+    vi.stubEnv('VITE_ES2_UNLOCKED', '1')
+  }
+  function build(apex = config) {
+    const instance = createEngine({ audio: new SpyAudio(), apex })
+    instance.state.W = 1280
+    instance.state.H = 720
+    return instance
+  }
+  it('requires isolated unlocked Hall DEV and validates raw loadouts before a run', () => {
+    vi.stubEnv('DEV', false)
+    try {
+      expect(() => build()).toThrow('isolated DEV Hall storage')
+      enableApex()
+      expect(() => build({ ...config, budget: -1 })).toThrow('Invalid Apex challenge')
+      expect(() => build({ ...config, loadout: { ...loadout, ranks: { power: 99, vitality: 1 } } })).toThrow('Invalid Apex challenge')
+    } finally { vi.unstubAllEnvs() }
+  })
+  it('locks hero and rules, installs virtual research and blocks progression edits', () => {
+    enableApex()
+    try {
+      const instance = build()
+      const before = structuredClone(instance.ui.metaState)
+      const selection = localStorage.getItem('eclipseSelectedHero')
+      expect(instance.cloudWallet).toBeUndefined()
+      expect(instance.apexChallenge?.snapshot.hero).toBe('ranger')
+      instance.selectHero('knight')
+      instance.selectRunMode('endless')
+      instance.purchaseResearch('power')
+      instance.purchaseTalent('offense-edge', 0)
+      instance.resetProgress()
+      expect(instance.ui.metaState).toEqual(before)
+      expect(localStorage.getItem('eclipseSelectedHero')).toBe(selection)
+      expect(instance.ui.heroId).toBe('ranger')
+      expect(instance.ui.runMode).toBe('standard')
+      instance.start()
+      expect(instance.state.directorSeed).toBe(42)
+      expect(instance.state.hero!.damage).toBeCloseTo(JOB.ranger.damage * (1 + 2 * BALANCE.meta.research.power.benefitPerRank))
+      expect(instance.state.hero!.max).toBe(JOB.ranger.hp + BALANCE.meta.research.vitality.benefitPerRank)
+      expect(instance.state.xpGainMultiplier).toBe(1)
+      expect(instance.state.pickupGainMultiplier).toBe(1)
+      const need = instance.state.hero!.xp
+      instance.testApi.level()
+      expect(instance.state.hero!.xp).toBe(need)
+    } finally { vi.unstubAllEnvs() }
+  })
+  it('replays the same opening and fixed input sequence across independent engines and retry', () => {
+    enableApex()
+    try {
+      const a = build(), b = build()
+      const actors = (instance: Engine) => instance.state.mobs.map(({ x, y, type, hp, dmg, speed }) => ({ x, y, type, hp, dmg, speed }))
+      setRandom(() => .5)
+      a.start()
+      const opening = actors(a)
+      setRandom(() => .9)
+      b.start()
+      expect(actors(b)).toEqual(opening)
+      expect(random()).toBe(.9)
+      for (let i = 0; i < 120; i++) {
+        a.advance(1 / 60)
+        b.advance(1 / 60)
+      }
+      expect(actors(a)).toEqual(actors(b))
+      expect(a.state.hero!.hp).toBe(b.state.hero!.hp)
+      expect(a.state.kill).toBe(b.state.kill)
+      expect(random()).toBe(.9)
+      a.goMenu()
+      a.start()
+      expect(actors(a)).toEqual(opening)
+    } finally { vi.unstubAllEnvs() }
+  })
+  it('records actual result in the supplied local scope, never settles ordinary progression or records an abandoned run', () => {
+    enableApex()
+    try {
+      const data = new Map<string, string>()
+      const recordStorage = { getItem: (key: string) => data.get(key) ?? null, setItem: (key: string, value: string) => { data.set(key, value) } }
+      const instance = createEngine({ audio: new SpyAudio(), apex: { ...config, recordStorage } })
+      instance.state.W = 1280
+      instance.state.H = 720
+      const before = structuredClone(instance.ui.metaState)
+      instance.start()
+      instance.goMenu()
+      expect(data.size).toBe(0)
+      instance.start()
+      instance.state.hero!.hp = 0
+      instance.advance(.016)
+      expect(instance.state.mode).toBe('result')
+      expect(instance.ui.metaState).toEqual(before)
+      expect(instance.ui.rewards).toEqual({ embers: 0, newAchievements: [], newCosmetics: [] })
+      expect(data.size).toBe(1)
+      expect(readApexPersonalBest(recordStorage, instance.apexChallenge!)).toMatchObject({ kills: instance.state.kill, victory: false })
+      expect(instance.apexPersonalBest?.kills).toBe(instance.state.kill)
+      expect([...data.keys()][0]).toContain('eclipse-survivors.apex-local.v1:')
+    } finally { vi.unstubAllEnvs() }
   })
 })
