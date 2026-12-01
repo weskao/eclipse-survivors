@@ -29,3 +29,7 @@ At `3e2d2e2d89e07c2cce5d39f30e0a56f2b952f0a4`, #46575429623 verify succeeded (14
 ## Native Hall matrix verification at 1304037e
 
 General CI #46577484644 and ecosystem #46577484549 succeeded at `1304037e2d26d58923b97616fdfda4057f773a25`; all six jobs passed (hall-browser (webkit-portrait, macos-15) 142403632139; hall-browser (webkit-landscape, macos-15) 142403632395; verify 142403632460; hall-browser (gameplay, ubuntu-24.04) 142403632483; hall-browser (chromium, ubuntu-24.04) 142403632559; hall-browser (webkit-large, macos-15) 142403632600). Mark only native portability verification; WPE-specific crash root cause, actual mythic gameplay, oath fairness and physical-device gates remain open. Documentation-only follow-up, no runtime or workflow change; its new HEAD is independently verified by CI.
+
+## Exact-head four-boss isolated overflow verification
+
+At f41f1fdfe9a05382cd8d7667d1abcd95bd50edde, ecosystem #46581615738, verify 142417308131: 287 files, 2898 Vitest passed, 29 skipped; typecheck/build/release checks and all five browser/gameplay shards succeeded. controller.test.ts (64 tests) includes isolated ordered phase and lethal overflow describe blocks. Check only the isolated overflow contract, not live mythic forms or boss encounter activation. Remaining combat integration, fairness, assets and physical-device/release gates stay open. Documentation-only follow-up.

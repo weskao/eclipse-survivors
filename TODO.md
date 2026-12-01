@@ -547,7 +547,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 - [ ] S06-PRODUCTION: Public gameplay verified.
 
 ### Stage 07 — Mythic Awakening II
-- [ ] S07-OVERFLOW: Inherit Stage 04 lethal overflow conservation and extend isolated ordered phase gate to all four bosses; actual-source gate RED 2/8 → GREEN 8/8, real controller tests/CI pending. No public mythic form or attacks.
+- [x] S07-OVERFLOW: Inherit Stage 04 lethal overflow conservation and extend isolated ordered phase gate to all four bosses; actual-source gate RED 2/8 → GREEN 8/8,  No public mythic form or attacks. Real controller.test.ts (64 tests) and full CI #46581615738 passed at f41f1fdf; actual mythic content/host remains open.
 - [ ] S07-SCOPE: B03/B04, D4–D5 and compatible A01–12; no unimplemented oath; domain ownership, TDD and evidence per roadmap.
   - [x] Isolated D3–D5 stat resolver with only A01–03 effective stat oaths, immutable capped combined modifiers and ordinary tier parity; 11 isolated checks passed, real spawn Vitest and full CI #46562974636 at b951987 passed. No UI/settlement or mythic activation.
   - [x] A05 Barren Land candidate: immutable two-point snapshot, shared healing owner, relic/cap interactions and D1 parity; isolated Node RED 5 failed → GREEN 7 passed; real Vitest and full CI #46562974636 at b951987 passed; paired screening pending.
