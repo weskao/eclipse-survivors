@@ -1,4 +1,5 @@
 import { BALANCE } from '../../config'
+import { advanceRunClock } from '../../math'
 import type { RunModifiers } from '../difficulty/run-config'
 import { ENEMY_DEFINITIONS, type FactionAffix, type FactionKind } from './definitions'
 
@@ -20,6 +21,8 @@ export interface FactionEnemy {
   speed: number
   damage: number
   affix?: FactionAffix
+  /** Defined only for the isolated D2 periodic armor candidate. */
+  ironwallPhase?: number
   summonedBy?: number
   rewardXpMultiplier?: number
   summonsMade: number
@@ -114,7 +117,7 @@ export function spawnFactionEnemy(
   kind: FactionKind,
   x: number,
   y: number,
-  options: { affix?: FactionAffix; summonedBy?: number; rewardXpMultiplier?:number } = {},
+  options: { affix?: FactionAffix; summonedBy?: number; rewardXpMultiplier?:number; ironwall?: boolean } = {},
 ): FactionEnemy | null {
   if (!Number.isFinite(x) || !Number.isFinite(y) || runtime.enemies.length + runtime.legacyMobCount >= MAX_FACTION_ENEMIES) return null
   const def = ENEMY_DEFINITIONS[kind]
@@ -124,6 +127,7 @@ export function spawnFactionEnemy(
   const enemy: FactionEnemy = {
     id: runtime.nextId++, kind, x, y, hp: max, max,
     radius: def.radius, speed: def.speed * (runtime.modifiers?.enemySpeed ?? 1), damage: Math.round(def.damage * (elite ? 1.2 : 1) * (runtime.modifiers?.enemyDamage ?? 1)),
+    ...(options.ironwall && options.affix === 'armored' && kind !== 'shield-guardian' && kind !== 'phantom' ? { ironwallPhase: 0 } : {}),
     affix: options.affix, summonedBy: options.summonedBy, rewardXpMultiplier:options.rewardXpMultiplier,
     summonsMade: 0, state: 'approach', timer: 0, phaseCooldown: 0, cycle: 0,
     aimX: x, aimY: y, facingX: -1, facingY: 0, hitThisAttack: false,
@@ -188,6 +192,12 @@ export function factionPoseFrame(e: FactionEnemy, clock: number): number {
     : e.state === 'recover' ? ((e.releaseFx ?? 0) > .16 ? 3 : 4) : (Math.floor(clock * 6 + e.id) & 1)
 }
 
+/** The presentation and damage owners can read the exact same bounded phase. */
+export function isIronwallActive(enemy: FactionEnemy): boolean {
+  const rule = BALANCE.enemies.ironwallCandidate
+  return enemy.ironwallPhase !== undefined && enemy.ironwallPhase >= rule.periodSeconds - rule.activeSeconds
+}
+
 /** Damage accounting lives here, not in legacy hit(); reward ownership stays with integration. */
 export function damageFactionEnemy(
   runtime: FactionRuntime,
@@ -200,7 +210,7 @@ export function damageFactionEnemy(
 ): number {
   if (e.hp <= 0 || e.state === 'phase' || !Number.isFinite(damage) || damage <= 0) return 0
   if (!Number.isFinite(sourceX) || !Number.isFinite(sourceY)) return 0
-  let multiplier = e.affix === 'armored' ? 0.65 : 1
+  let multiplier = e.ironwallPhase !== undefined ? (isIronwallActive(e) ? BALANCE.enemies.ironwallCandidate.damageMultiplier : 1) : e.affix === 'armored' ? 0.65 : 1
   if (e.kind === 'shield-guardian') {
     const dx = sourceX - e.x, dy = sourceY - e.y
     const length = Math.sqrt(squared(dx, dy))
@@ -396,6 +406,7 @@ export function tickFactionEnemies(a: FactionArena, dt: number): void {
   for (let i = 0; i < count; i++) {
     const e = r.enemies[i]!
     if (!e || e.hp <= 0) continue
+    if (e.ironwallPhase !== undefined) e.ironwallPhase = advanceRunClock(e.ironwallPhase, dt) % BALANCE.enemies.ironwallCandidate.periodSeconds
     e.phaseCooldown = Math.max(0, e.phaseCooldown - dt)
     if (e.slow) e.slow = Math.max(0, e.slow - dt)
     if (e.orbCooldown) e.orbCooldown = Math.max(0, e.orbCooldown - dt)

@@ -4,6 +4,7 @@ import { createHero, createState } from '../../state'
 import type { GameHooks, GameState, Mob, Shot } from '../../types'
 import { ENEMY_DEFINITIONS, ELITE_AFFIXES } from './definitions'
 import { createFactionBridge } from './integration'
+import { resolveRunConfig } from '../difficulty/run-config'
 import { healthCriticalVersion } from '../../health-impact'
 
 const hooks: GameHooks = {
@@ -269,4 +270,21 @@ it('resolves both actors crossed by a piercing arrow in the same swept segment',
   expect(second.hp).toBeLessThan(hp)
   expect(shot.life).toBe(0)
   expect(bridge.resolveShot(s,shot,hooks,{x:0,y:0})).toBeNull()
+})
+
+
+it('selects the Ironwall candidate only through D2 armored faction spawning and preserves one reward',()=>{
+  const s=game(),bridge=createFactionBridge({random:()=>0})
+  const legacy=bridge.spawn(s,'dark-archer',100,0,{affix:'armored'})!
+  expect(legacy.ironwallPhase).toBeUndefined()
+  s.runMode='standard'
+  s.difficulty=resolveRunConfig('standard','d2',true,['d0','d1','d2'])
+  const elite=bridge.spawn(s,'dark-archer',100,0,{affix:'armored'})!
+  expect(elite.ironwallPhase).toBe(0)
+  expect(bridge.spawn(s,'dark-archer',100,0,{affix:'swift'})!.ironwallPhase).toBeUndefined()
+  expect(bridge.hitFaction(s,elite,10,200,0,hooks)).toBeCloseTo(10)
+  expect(bridge.hitFaction(s,elite,1000,200,0,hooks)).toBeGreaterThan(0)
+  expect(bridge.hitFaction(s,elite,1000,200,0,hooks)).toBe(0)
+  expect(s.kill).toBe(1)
+  expect(s.stars).toHaveLength(1)
 })

@@ -282,6 +282,11 @@
       "frost-wraith"
     ]
   ],
+  "ironwallCandidate": {
+    "periodSeconds": 6,
+    "activeSeconds": 2,
+    "damageMultiplier": 0.75
+  },
   "encounterThreatBudget": 40,
   "encounterEliteThreat": 8,
   "encounterThreatWeights": {

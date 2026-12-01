@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { createContentRegistry } from '../registry'
 import { ENEMY_FACTIONS_PACK } from '../packs/enemies'
 import { ENEMY_DEFINITIONS } from './definitions'
+import { BALANCE } from '../../config'
 import {
   createFactionRuntime, spawnFactionEnemy, tickFactionEnemies,
-  damageFactionEnemy, cleanupFactionEnemies,
+  damageFactionEnemy, cleanupFactionEnemies, isIronwallActive,
   type FactionArena, type FactionRuntime,
 } from './runtime'
 
@@ -291,4 +292,34 @@ it('preserves faction corpse identity and uses a longer elite dissolve without c
   expect(r.fallen).toEqual([normal,elite])
   tickFactionEnemies(arena(r), .31)
   expect(r.fallen).toEqual([elite])
+})
+
+
+describe('EL01 isolated periodic Ironwall candidate', () => {
+  it('opens a vulnerable window then reduces damage only in its bounded active phase',()=>{
+    const rule=BALANCE.enemies.ironwallCandidate
+    const r=createFactionRuntime(),e=spawnFactionEnemy(r,'dark-archer',900,0,{affix:'armored',ironwall:true})!
+    e.speed=0
+    const a=arena(r)
+    expect(isIronwallActive(e)).toBe(false)
+    expect(damageFactionEnemy(r,e,10,1000,0)).toBeCloseTo(10)
+    const frames=Math.round((rule.periodSeconds-rule.activeSeconds)/.05)
+    advance(a,frames)
+    expect(isIronwallActive(e)).toBe(true)
+    expect(damageFactionEnemy(r,e,10,1000,0)).toBeCloseTo(10*rule.damageMultiplier)
+    advance(a,Math.round(rule.activeSeconds/.05))
+    expect(isIronwallActive(e)).toBe(false)
+    expect(damageFactionEnemy(r,e,10,1000,0)).toBeCloseTo(10)
+    expect(e.ironwallPhase).toBe(0)
+  })
+  it('preserves old armor and excludes ordinary actors and conflicting innate defenses',()=>{
+    const r=createFactionRuntime()
+    const legacy=spawnFactionEnemy(r,'dark-archer',900,0,{affix:'armored'})!
+    expect(legacy.ironwallPhase).toBeUndefined()
+    expect(damageFactionEnemy(r,legacy,10,1000,0)).toBeCloseTo(6.5)
+    const ordinary=spawnFactionEnemy(r,'dark-archer',900,0,{ironwall:true})!
+    expect(ordinary.ironwallPhase).toBeUndefined()
+    for(const kind of ['shield-guardian','phantom'] as const)
+      expect(spawnFactionEnemy(r,kind,900,0,{affix:'armored',ironwall:true})!.ironwallPhase).toBeUndefined()
+  })
 })

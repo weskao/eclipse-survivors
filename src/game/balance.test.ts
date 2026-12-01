@@ -199,3 +199,13 @@ it('covers the full existing enemy catalog with finite candidate encounter threa
   expect(Object.values(encounterThreatWeights).every(v=>Number.isInteger(v)&&v>0&&v<=encounterEliteThreat)).toBe(true)
   expect(encounterThreatBudget).toBeGreaterThan(encounterEliteThreat)
 })
+
+
+it('bounds the EL01 Ironwall candidate by a nonzero vulnerable interval and damage multiplier', () => {
+  const rule = BALANCE.enemies.ironwallCandidate
+  expect(Number.isFinite(rule.periodSeconds)).toBe(true)
+  expect(rule.activeSeconds).toBeGreaterThan(0)
+  expect(rule.activeSeconds).toBeLessThan(rule.periodSeconds)
+  expect(rule.damageMultiplier).toBeGreaterThan(0)
+  expect(rule.damageMultiplier).toBeLessThan(1)
+})
