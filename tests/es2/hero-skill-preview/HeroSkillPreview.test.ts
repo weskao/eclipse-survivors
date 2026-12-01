@@ -15,6 +15,9 @@ describe('hero skill DEV preview', () => {
     } finally { w.unmount() }
   })
   it('exposes an isolated make target', () => {
-    expect(readFileSync('Makefile', 'utf8')).toContain('dev-hero-skills: node_modules')
+    const makefile = readFileSync('Makefile', 'utf8')
+    const recipe = makefile.match(/^dev-hero-skills: node_modules[^\n]*\n\t([^\n]+)/m)?.[1]
+    // Keep the same supported Vite CLI options as dev-result; no version-specific lock flags.
+    expect(recipe).toBe('$(PNPM) exec vite --host localhost --port $(PORT) --open /tests/es2/hero-skill-preview/index.html')
   })
 })

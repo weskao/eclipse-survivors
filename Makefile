@@ -43,7 +43,7 @@ dev-result: node_modules ## Open the real victory/defeat result animation previe
 	$(PNPM) exec vite --host localhost --port $(PORT) --open /tests/es2/result-preview/index.html
 
 dev-hero-skills: node_modules ## Preview all six hero skill artworks in the real level-up dialog and Q HUD (DEV only)
-	$(PNPM) exec vite --host localhost --port $(PORT) --bypass-lock --open /tests/es2/hero-skill-preview/index.html
+	$(PNPM) exec vite --host localhost --port $(PORT) --open /tests/es2/hero-skill-preview/index.html
 
 # Never use the unlocked flag for a production build. Engine guards it with import.meta.env.DEV.
 dev-unlocked: node_modules ## Local playtest with unlocked progression, cosmetics and discoveries (disposable save); embers=N
