@@ -7,3 +7,7 @@ Inherited D2 shared threat budget from Stage 03 commit 78033c3; eight rosters re
 ## Hall CI portability remediation
 
 Latest pre-change HEAD c012cc7, run #46478680934 attempt 4: verify passed, Hall WebKit desktop page crashed (job 142116080992). The same Hall assertions and native macOS WebKit matrix passed all six jobs on Stage 11 0abd2ed, run #46498212917 attempt 2. Port only the tested Hall workflow tail, exact matrix selector/test, and minimal script transform (byte-equal to tested Stage 11 script); preserve Stage 05 branch triggers, verify job, package tests, Linux gameplay/contact checks, all 14 Hall viewports and assertions. No timeout increase or suppressed failure. Existing WPE-specific crash remains unroot-caused; macOS is the native WebKit validation environment. Full Stage 05 exact-head verification pending.
+
+## Verified candidate implementation at 396bb61
+
+Full CI #46562528721 succeeded: verify 142353339674 (286 Vitest files, 2879 tests passed, 29 skipped, typecheck/build/release checks), all five browser/gameplay jobs passed. Check the existing-identity EN05–08 candidate and Hall portability subtasks only. Threat budget paired pressure acceptance, new enemy/elite identities, authored assets and release gates remain open. This documentation follow-up changes no runtime or workflow.
