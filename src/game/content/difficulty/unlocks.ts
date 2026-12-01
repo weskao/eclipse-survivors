@@ -4,8 +4,11 @@ import { runBaseEmbers, type RunReceipt } from '../meta/progression'
 import type { MetaTransactionResult } from '../meta/store'
 import type { DifficultyId, RunDifficultyConfig } from './run-config'
 
-const initial: readonly DifficultyId[] = Object.freeze(['d0', 'd1'])
-const veteran: readonly DifficultyId[] = Object.freeze(['d0', 'd1', 'd2'])
+type UnlockableDifficultyId = DifficultyId | 'd3'
+
+const initial: readonly UnlockableDifficultyId[] = Object.freeze(['d0', 'd1'])
+const veteran: readonly UnlockableDifficultyId[] = Object.freeze(['d0', 'd1', 'd2'])
+const nightmare: readonly UnlockableDifficultyId[] = Object.freeze(['d0', 'd1', 'd2', 'd3'])
 
 type RunOrigin = 'expedition' | 'screening' | 'trial'
 
@@ -17,16 +20,18 @@ function committed(receipt: RunReceipt, result: MetaTransactionResult): boolean 
 }
 
 /** Candidate policy; previous unlocks must be validated and scoped to the same account. */
-export function resolveDifficultyUnlocks(previous: readonly DifficultyId[], config: RunDifficultyConfig,
-  receipt: RunReceipt, result: MetaTransactionResult, origin: RunOrigin): readonly DifficultyId[] {
-  if (previous.includes('d2')) return veteran
+export function resolveDifficultyUnlocks(previous: readonly UnlockableDifficultyId[], config: RunDifficultyConfig,
+  receipt: RunReceipt, result: MetaTransactionResult, origin: RunOrigin): readonly UnlockableDifficultyId[] {
+  const hasVeteran = previous.includes('d2')
+  if (hasVeteran && previous.includes('d3')) return nightmare
+  const current = hasVeteran ? veteran : initial
   const stats = receipt.stats
-  if (origin !== 'expedition' || config.difficulty !== 'd1' || config.mode !== 'standard'
+  if (origin !== 'expedition' || config.difficulty !== (hasVeteran ? 'd2' : 'd1') || config.mode !== 'standard'
     || stats.mode !== 'standard' || (receipt.modeId ?? stats.mode) !== 'standard'
     || !stats.victory || !stats.bossDefeated || !Number.isFinite(stats.seconds)
     || stats.seconds < (getMode('standard').duration ?? Infinity)
-    || !committed(receipt, result) || !(result.state?.modeRecords.standard?.wins)) return initial
-  return veteran
+    || !committed(receipt, result) || !(result.state?.modeRecords.standard?.wins)) return current
+  return hasVeteran ? nightmare : veteran
 }
 
 /** Offline preview only. Never mutate a save or multiply the already-settled total. */

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createMetaProgressionStore } from '../meta/store'
 import type { RunReceipt } from '../meta/progression'
-import { resolveRunConfig } from './run-config'
+import { resolveRunConfig, resolveMasteryRunConfig } from './run-config'
 import { previewDifficultyBonus, resolveDifficultyUnlocks } from './unlocks'
 
 function setup() {
@@ -52,5 +52,36 @@ describe('candidate difficulty settlement boundaries', () => {
     expect(previewDifficultyBonus(d2, receipt, result)).toBe(5)
     expect(previewDifficultyBonus(d2, receipt, store.settle(receipt))).toBe(0)
     expect(store.get()).toEqual(before)
+  })
+})
+
+describe('isolated D3 committed Standard-clear unlock candidate', () => {
+  const veteran = ['d0','d1','d2'] as const
+  const nightmare = ['d0','d1','d2','d3'] as const
+  it('advances only from a committed D2 Standard clear with the prerequisite unlock', () => {
+    const { store, receipt } = setup()
+    const result = store.settle(receipt)
+    expect(result.ok).toBe(true)
+    expect(resolveDifficultyUnlocks(veteran,d2,receipt,result,'expedition')).toEqual(nightmare)
+    expect(resolveDifficultyUnlocks(initial,d2,receipt,result,'expedition')).toEqual(initial)
+    expect(resolveDifficultyUnlocks(veteran,d1,receipt,result,'expedition')).toEqual(veteran)
+    expect(resolveDifficultyUnlocks(veteran,d2,receipt,result,'screening')).toEqual(veteran)
+    expect(resolveDifficultyUnlocks(veteran,d2,receipt,result,'trial')).toEqual(veteran)
+    expect(resolveDifficultyUnlocks(veteran,d2,receipt,store.settle(receipt),'expedition')).toEqual(veteran)
+  })
+  it('does not grant D3 for incomplete or mismatched receipts, and preserves existing D3', () => {
+    for (const patch of [{seconds:479},{seconds:NaN},{seconds:Infinity},{victory:false},{bossDefeated:false},{mode:'quick' as const}]) {
+      const {store,receipt}=setup()
+      const result=store.settle(receipt)
+      Object.assign(receipt.stats,patch)
+      expect(resolveDifficultyUnlocks(veteran,d2,receipt,result,'expedition')).toEqual(veteran)
+    }
+    const {store,receipt}=setup()
+    const result=store.settle(receipt)
+    expect(resolveDifficultyUnlocks(veteran,d2,{...receipt,modeId:'quick'},result,'expedition')).toEqual(veteran)
+    const retained=resolveDifficultyUnlocks(nightmare,d2,receipt,result,'trial')
+    expect(retained).toEqual(nightmare)
+    expect(Object.isFrozen(retained)).toBe(true)
+    expect(previewDifficultyBonus(resolveMasteryRunConfig('standard','d3',['d3']),receipt,result)).toBe(0)
   })
 })
