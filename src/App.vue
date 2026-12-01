@@ -123,7 +123,7 @@ const combatFeed = computed<CombatHudFeed>(() => {
     ? engine.bossArrivalWarning : null
   return {
     boss: boss ? {
-      name: boss.bossArtId ? BOSS_DEFINITIONS[boss.bossArtId].title : '首領',
+      name: boss.bossArtId ? (engine.apexChallenge && 'bossId' in engine.apexChallenge ? t('神話 · {boss}', { boss: t(BOSS_DEFINITIONS[boss.bossArtId].title) }) : BOSS_DEFINITIONS[boss.bossArtId].title) : '首領',
       phase: boss.bossPhase, totalPhases: 3,
       ...(offscreen ? { offscreen: {
         ...offscreen,
@@ -286,6 +286,7 @@ onBeforeUnmount(() => {
     <template #account><Es2CloudAccount :cloud="cloud" :embers="ui.profile.embers" /></template>
     <template #result-cloud>
       <div v-if="engine.apexChallenge" data-es5-apex-result role="status">
+        <strong v-if="'bossId' in engine.apexChallenge">{{ t('神話 · {boss}', { boss: t(BOSS_DEFINITIONS[engine.apexChallenge.bossId].title) }) }}</strong>
         <strong>{{ t('個人最佳紀錄') }}</strong>
         <p v-if="engine.apexPersonalBest">{{ t('擊敗 {kills} · 存活 {seconds} 秒', { kills: engine.apexPersonalBest.kills, seconds: engine.apexPersonalBest.seconds }) }}</p>
         <p v-else>{{ t('尚無已保存紀錄') }}</p>

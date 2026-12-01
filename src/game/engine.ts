@@ -154,6 +154,19 @@ function createBgm(source: string): HTMLAudioElement {
 const pad2 = (n: number): string => String(n).padStart(2, '0')
 
 export function createEngine(opts: { audio?: AudioSystem; profileStore?: ProfileStore; contentPacks?: readonly ContentPack[]; apex?: ApexHostInput } = {}): Engine {
+  // The unlocked mode exists only in Vite dev, and uses disposable saves.
+  // Even a build with VITE_ES2_UNLOCKED=1 cannot enable it in production.
+  const unlockedPlaytest = import.meta.env.DEV && import.meta.env.VITE_ES2_UNLOCKED === '1'
+  const runtime = cloudRuntime()
+  const emulator = runtime.mode === 'emulator'
+  const hall = hallFeature()
+  if (opts.apex && (!unlockedPlaytest || !hall.playable || emulator || opts.profileStore || opts.contentPacks))
+    throw new Error('Apex requires isolated DEV Hall storage and canonical content')
+  const apex = opts.apex ? createApexHostChallenge(opts.apex) : null
+  if (opts.apex && !apex) throw new Error('Invalid Apex challenge')
+  const mythic = apex && 'bossId' in apex ? apex : null
+  let mythicBossActor: import('./types').Mob | null = null
+  let mythicCleared = false
   const s = createState()
   const requestedPacks = opts.contentPacks ?? CONTENT_PACKS
   const relicsEnabled = requestedPacks.some(pack => pack.id === 'relics')
@@ -170,12 +183,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         audio.playBossAttack?.(event.attack, event.type === 'warning' ? 'warning' : 'release')
     },
     cancelAttackAudio: () => audio.cancelBossAttackAudio?.(),
-  }) : null
+  }, mythic ? { mythicBoss: mythic.bossId } : {}) : null
   const contentRegistry = createContentRegistry(
     bosses ? requestedPacks.map(pack => pack.id === 'bosses' ? createBossEncounterPack(bosses) : pack) : requestedPacks,
     random,
   )
-  const bossIds = Object.keys(BOSS_DEFINITIONS) as BossId[]
+  const bossIds = mythic ? [mythic.bossId] : Object.keys(BOSS_DEFINITIONS) as BossId[]
   const factions = requestedPacks.some(pack => pack.id === 'factions') ? createFactionBridge({ random }) : null
   let bossSequence = 0
   const bossAdapter = bosses ? {
@@ -191,16 +204,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     },
     tick(state: GameState, dt: number, hooks: GameHooks): void { bosses.tick(state, dt, hooks) },
   } : undefined
-  // The unlocked mode exists only in Vite dev, and uses disposable saves.
-  // Even a build with VITE_ES2_UNLOCKED=1 cannot enable it in production.
-  const unlockedPlaytest = import.meta.env.DEV && import.meta.env.VITE_ES2_UNLOCKED === '1'
-  const runtime = cloudRuntime()
-  const emulator = runtime.mode === 'emulator'
-  const hall = hallFeature()
-  if (opts.apex && (!unlockedPlaytest || !hall.playable || emulator || opts.profileStore || opts.contentPacks))
-    throw new Error('Apex requires isolated DEV Hall storage and canonical content')
-  const apex = opts.apex ? createApexHostChallenge(opts.apex) : null
-  if (opts.apex && !apex) throw new Error('Invalid Apex challenge')
+
   const recordStorage = opts.apex?.recordStorage
   let apexBest = apex && recordStorage ? readApexPersonalBest(recordStorage, apex) : null
   let apexRng = apex ? seeded(apex.seed) : null
@@ -378,7 +382,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let nextChaosAttempt = 0
   let pendingObjectiveRelic: WorldEvent | null = null
   let nextRelicAttempt = 0
-  const arrivalWarning = () => getBossArrivalWarning(s, objectiveRuntime?.snapshot() ?? null,
+  const arrivalWarning = () => mythic ? null : getBossArrivalWarning(s, objectiveRuntime?.snapshot() ?? null,
     bosses ? bossIds[bossSequence % bossIds.length]! : null)
   let worldEvents: LiveWorldEvents | null = null
   let ending = false
@@ -463,6 +467,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         }
         // Only an actual finalized kill can advance an objective. The existing
         // boss controller gets first chance to account for its original XP/reward.
+        if (state === s && event.type === 'kill' && mythicBossActor === event.mob && event.mob.hp <= 0) mythicCleared = true
         if (state === s && event.type === 'kill' && objectiveRuntime) {
           objectiveRuntime.defeatMob(event.mob)
           // The controller retains the defeated pose and accepts the next scheduled boss.
@@ -489,7 +494,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
 
   // All 12 world events use the existing HP/XP, relic and combat writers.
   // The adapter owns the per-run transaction ledger, never another game loop.
-  worldEvents = createLiveWorldEvents(s, hooks, { random, otherActors: () => factions?.runtime.enemies.length ?? 0 })
+  worldEvents = mythic ? null : createLiveWorldEvents(s, hooks, { random, otherActors: () => factions?.runtime.enemies.length ?? 0 })
 
   // Special attacks and companion hits already own their damage; do not apply the normal
   // attack critical/modifier hook a second time when they call legacy hit().
@@ -565,6 +570,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
 
   function end(win: boolean): void {
     if (s.mode === 'result' || ending) return
+    if (mythic && win && (!mythicCleared || !s.hero || s.hero.hp <= 0 || s.time > BALANCE.bosses.mythicTrial.timeLimitSeconds)) return
     // Objective modes never accept a forged timed-boss victory.
     if (objectiveRuntime && win && objectiveRuntime.snapshot().status !== 'victory') return
     ending = true
@@ -585,7 +591,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       xpEarned: Math.round(s.combatTelemetry.xpEarned), firstUpgradeSeconds: s.combatTelemetry.firstUpgradeAt ?? undefined,
       kills: s.kill, level: h?.level ?? 1, remainingHp: Math.max(0, Math.ceil(h?.hp ?? 0)),
       damageDealt: Math.round(s.damageDealt), damageTaken: Math.round(s.damageTaken),
-      bossDefeated: s.bossDefeated, enemies: { ...s.defeatedTypes },
+      bossDefeated: mythic ? mythicCleared : s.bossDefeated, enemies: { ...s.defeatedTypes },
       monsterKills: runMonsterKills(s.defeatedTypes, factions?.defeated ?? {}, s.defeatedBosses ?? {}),
       abilities: [
         ...(Object.keys(h?.skills ?? {}) as UpgradeId[]),
@@ -678,6 +684,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     ui.worldEventChoice = null
     ui.worldEventMarkers = []
     resetRun(s)
+    mythicBossActor = null; mythicCleared = false
+    if (mythic) s.apexMythicTrial = true
     s.directorSeed = apex?.seed ?? Math.floor(random() * 0x100000000)
     if (apex) { s.worldClock = 0; s.sceneFxClock = 0; lastCritical = false }
     lastHapticAt = -Infinity
@@ -748,7 +756,11 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     audio.resetBattleClock(0.06)
     message('幽暮之門已開啟')
     setScene(s, 0, false, hooks)
-    spawnOpeningWave(s, factions ?? undefined)
+    if (mythic) {
+      const hero = s.hero!
+      mythicBossActor = bosses?.spawn(s, mythic.bossId, { x: hero.x + 245, y: hero.y }, hooks) ?? null
+      if (!mythicBossActor) { screen('menu'); throw new Error('Mythic encounter failed to spawn') }
+    } else spawnOpeningWave(s, factions ?? undefined)
     hud()
   }
 
@@ -864,7 +876,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     // Preserve gentle ambient life by default; keep the upgrade backdrop fully still when requested.
     s.worldClock += s.mode === 'play' || (s.mode === 'level' && ui.upgradeEffect === 'still') ? 0 : dt * 0.3
     if (s.mode !== 'play') return
+    if (mythic && mythicCleared) { end(s.time <= BALANCE.bosses.mythicTrial.timeLimitSeconds); return }
     step(s, dt, moveVector(keys, stick), hooks, contentRegistry, bossAdapter, factions ?? undefined)
+    if (mythic && !ending && (mythicCleared || s.time >= BALANCE.bosses.mythicTrial.timeLimitSeconds)) {
+      end(mythicCleared && s.time <= BALANCE.bosses.mythicTrial.timeLimitSeconds)
+      return
+    }
     // Count the simulated frame even if it opened an upgrade/treasure choice.
     // Use the authoritative combat clock, never the paused ambient clock.
     if (objectiveRuntime && (ui.mode === 'play' || ui.mode === 'level')) {
@@ -1592,6 +1609,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       ui.worldEventChoice = null
       ui.worldEventMarkers = []
       worldEvents?.reset()
+      if (mythic) { bosses?.reset(s); mythicBossActor = null; mythicCleared = false }
       chaosDirector = null
       pendingObjectiveRelic = null
       objectiveRuntime = null

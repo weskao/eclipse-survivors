@@ -173,6 +173,7 @@ describe('isolated playable Apex host category dispatch', () => {
     expect(createApexHostChallenge({ kind: 'hero', hero: 'ranger', seed: 42, buildVersion: version })).toEqual(createHeroApexChallenge('ranger', 42, version))
     expect(createApexHostChallenge({ kind: 'daily', utcDate: '2026-12-02', buildVersion: version })).toEqual(createDailyApexChallenge('2026-12-02', version))
     expect(createApexHostChallenge({ hero: 'ranger', budget: 15, seed: 42, buildVersion: version, loadout: empty() })).toEqual(createFairApexChallenge('ranger', 15, 42, version, empty()))
-    expect(createApexHostChallenge({ kind: 'mythic' } as never)).toBeNull()
+    expect(createApexHostChallenge({ kind: 'mythic', bossId: 'infernal-titan', hero: 'ranger', seed: 42, buildVersion: version })).toEqual(createMythicApexChallenge('infernal-titan','ranger',42,version))
+    expect(createApexHostChallenge({ kind: 'mythic', bossId: 'constructor', hero: 'ranger', seed: 42, buildVersion: version })).toBeNull()
   })
 })

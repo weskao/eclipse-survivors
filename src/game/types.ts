@@ -174,6 +174,8 @@ export interface GameState {
   kill: number
   killStreak: import('./kill-streak').KillStreak
   spawnT: number
+  /** Isolated AT03 direct duel; no ordinary wave, scene transition or timed Standard victory. */
+  apexMythicTrial?: true
   bossSpawned: boolean
   bossDefeated: boolean
   runMode: RunModeId

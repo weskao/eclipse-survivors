@@ -1,5 +1,5 @@
 import { BALANCE } from '../../config'
-import { BOSS_DEFINITIONS } from '../bosses/definitions'
+import { BOSS_DEFINITIONS, type BossId } from '../bosses/definitions'
 import { HALL_GROUPS, hallTalent } from '../meta/hall-talents'
 import { RESEARCH } from '../meta/catalog'
 import { createMetaState } from '../meta/state'
@@ -77,14 +77,14 @@ export function createHeroApexChallenge(hero: string, seed: number, buildVersion
   return Object.freeze({ruleset,buildVersion,seed,snapshot,recordKey})
 }
 
-/** AT03 isolated candidate: the host must still supply the real mythic encounter. */
+/** AT03 fixed virtual build and named dedicated duel identity. */
 export function createMythicApexChallenge(bossId: string, hero: string, seed: number, buildVersion: string) {
   if (typeof bossId!=='string' || !Object.hasOwn(BOSS_DEFINITIONS,bossId)) return null
   const fixed = createHeroApexChallenge(hero,seed,buildVersion)
   if (!fixed) return null
   const ruleset = 'apex-mythic-v1'
   const recordKey = JSON.stringify([ruleset,bossId,fixed.recordKey])
-  return Object.freeze({...fixed,bossId,ruleset,recordKey})
+  return Object.freeze({...fixed,bossId:bossId as BossId,ruleset,recordKey})
 }
 
 /** AT01 candidate: validated virtual build and a canonical local record identity. */
@@ -104,11 +104,13 @@ export type ApexHostRequest =
   | { kind?: 'fair'; hero: string; budget: number; seed: number; buildVersion: string; loadout: ApexLoadout }
   | { kind: 'hero'; hero: string; seed: number; buildVersion: string }
   | { kind: 'daily'; utcDate: string; buildVersion: string }
+  | { kind: 'mythic'; bossId: string; hero: string; seed: number; buildVersion: string }
 
 export function createApexHostChallenge(request: ApexHostRequest) {
   switch (request.kind) {
     case 'daily': return createDailyApexChallenge(request.utcDate, request.buildVersion)
     case 'hero': return createHeroApexChallenge(request.hero, request.seed, request.buildVersion)
+    case 'mythic': return createMythicApexChallenge(request.bossId, request.hero, request.seed, request.buildVersion)
     case 'fair': case undefined: return createFairApexChallenge(request.hero, request.budget, request.seed, request.buildVersion, request.loadout)
     default: return null
   }

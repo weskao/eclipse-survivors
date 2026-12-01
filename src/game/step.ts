@@ -215,9 +215,11 @@ export function step(s: GameState, dt: number, input: MoveInput, hooks: GameHook
   tickTimers(s, hero, dt)
   tickHall(s, dt, wasDashing && hero.dash <= 0)
   registry?.tick(s, dt, hooks)
-  const nextScene = sceneIndexAt(s.time)
-  if (nextScene !== s.currentScene) setScene(s, nextScene, true, hooks)
-  tickSpawning(s, dt, hooks, bosses?.spawn, factions?.runtime.enemies.length ?? 0, factions)
+  if (!s.apexMythicTrial) {
+    const nextScene = sceneIndexAt(s.time)
+    if (nextScene !== s.currentScene) setScene(s, nextScene, true, hooks)
+    tickSpawning(s, dt, hooks, bosses?.spawn, factions?.runtime.enemies.length ?? 0, factions)
+  }
   moveHero(s, input, dt, factions?.movementMultiplier ?? 1)
   const free = resolveObstacleCollision(s.currentScene, hero.x, hero.y, 17)
   hero.x = free.x; hero.y = free.y
@@ -240,7 +242,7 @@ export function step(s: GameState, dt: number, input: MoveInput, hooks: GameHook
   moveShots(s, hero, dt, hooks, factions)
   flushKillMilestone(s, hooks)
   collectStars(s, hero, dt, hooks)
-  tickWorld(s, dt, hooks)
+  if (!s.apexMythicTrial) tickWorld(s, dt, hooks)
   sampleCombat(s, factions?.runtime.enemies)
   if (hero.hp <= 0 || s.mode !== 'play') return
   if (hero.skills.heal) healHero(s, hero.skills.heal * BALANCE.skills.passive.regenPerRank * dt)
@@ -249,6 +251,6 @@ export function step(s: GameState, dt: number, input: MoveInput, hooks: GameHook
   s.cam.x += (hero.x - s.cam.x) * minmax(dt * 9, 0, 1)
   s.cam.y += (hero.y - s.cam.y) * minmax(dt * 9, 0, 1)
   s.sceneFxClock += dt
-  if (s.mode === 'play' && hasWonRun(s.runMode, { seconds: s.time, bossSpawned: s.bossSpawned, bossDefeated: s.bossDefeated })
+  if (!s.apexMythicTrial && s.mode === 'play' && hasWonRun(s.runMode, { seconds: s.time, bossSpawned: s.bossSpawned, bossDefeated: s.bossDefeated })
     && victoryConditionMet(s, 'boss')) hooks.end(true)
 }

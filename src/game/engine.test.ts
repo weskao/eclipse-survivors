@@ -1258,3 +1258,76 @@ describe('AT02 and AT04 fixed Apex expedition hosts', () => {
     } finally { vi.unstubAllEnvs() }
   })
 })
+
+
+describe('AT03 live mythic duel', () => {
+  function enable() {
+    vi.stubEnv('DEV',true);vi.stubEnv('VITE_ES4_HALL','1');vi.stubEnv('VITE_ES2_UNLOCKED','1')
+  }
+  it.each([['abyss-monarch',3100],['frost-sovereign',3300],['infernal-titan',4000],['eclipse-seraph',3600]] as const)('starts only the selected %s and preserves all normal progression', (bossId,hp)=>{
+    enable()
+    try {
+      const engine=createEngine({audio:new SpyAudio(),apex:{kind:'mythic',bossId,hero:'knight',seed:42,buildVersion:'test'}})
+      engine.state.W=1280;engine.state.H=720
+      const before=structuredClone(engine.ui.metaState)
+      engine.start()
+      expect(engine.state.mobs).toHaveLength(1)
+      expect(engine.state.mobs[0]).toMatchObject({type:'boss',bossArtId:bossId,max:hp,sequentialPhaseGate:true})
+      expect(engine.state.bossSpawned).toBe(true)
+      expect(engine.cloudWallet).toBeUndefined()
+      expect(engine.apexChallenge?.ruleset).toBe('apex-mythic-v1')
+      engine.state.hero!.inv=100
+      for(let i=0;i<20;i++) engine.advance(.033)
+      expect(engine.state.mobs).toHaveLength(1)
+      expect(engine.ui.metaState).toEqual(before)
+      engine.goMenu();engine.start()
+      expect(engine.state.mobs).toHaveLength(1)
+      expect(engine.state.mobs[0]?.max).toBe(hp)
+    } finally {vi.unstubAllEnvs()}
+  })
+  it('requires the controller-owned boss kill, finishes without a survival wait and records exactly once',()=>{
+    enable()
+    try {
+      const data=new Map<string,string>()
+      const recordStorage={getItem:(key:string)=>data.get(key)??null,setItem:(key:string,value:string)=>{data.set(key,value)}}
+      const engine=createEngine({audio:new SpyAudio(),apex:{kind:'mythic',bossId:'infernal-titan',hero:'knight',seed:42,buildVersion:'test',recordStorage}})
+      const before=structuredClone(engine.ui.metaState)
+      engine.state.W=1280;engine.state.H=720
+      engine.start();engine.goMenu();expect(data.size).toBe(0)
+      engine.start()
+      const s=engine.state,hero=s.hero!,boss=s.mobs[0]!
+      hero.inv=100
+      s.bossDefeated=true
+      hero.attack=10
+      engine.advance(.016)
+      expect(s.mode).toBe('play');expect(data.size).toBe(0)
+      s.bossDefeated=false
+      boss.x=hero.x+25;boss.y=hero.y
+      hero.damage=100000;hero.attack=0
+      engine.advance(.016)
+      expect(s.mode).toBe('play')
+      expect(boss.hp).toBe(1)
+      for(let i=0;i<90&&s.mode==='play';i++) engine.advance(.033)
+      expect(s.mode).toBe('result')
+      expect(engine.ui.runResult).toMatchObject({victory:true,bossDefeated:true,kills:1})
+      expect(engine.ui.runResult!.seconds).toBeLessThan(480)
+      expect(engine.ui.rewards).toEqual({embers:0,newAchievements:[],newCosmetics:[]})
+      expect(engine.ui.metaState).toEqual(before)
+      expect(readApexPersonalBest(recordStorage,engine.apexChallenge!)).toMatchObject({victory:true,kills:1})
+      expect(data.size).toBe(1)
+      engine.advance(.033);expect(s.kill).toBe(1)
+    } finally {vi.unstubAllEnvs()}
+  })
+  it('ends on the real simulation time limit without a phantom victory',()=>{
+    enable()
+    try {
+      const engine=createEngine({audio:new SpyAudio(),apex:{kind:'mythic',bossId:'frost-sovereign',hero:'knight',seed:42,buildVersion:'test'}})
+      engine.state.W=1280;engine.state.H=720;engine.start()
+      const s=engine.state;s.hero!.inv=100;s.hero!.attack=10
+      s.time=479.99
+      engine.advance(.033)
+      expect(s.mode).toBe('result')
+      expect(engine.ui.runResult).toMatchObject({victory:false,bossDefeated:false})
+    } finally {vi.unstubAllEnvs()}
+  })
+})

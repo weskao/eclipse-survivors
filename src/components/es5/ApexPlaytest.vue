@@ -3,6 +3,7 @@ import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import App from '../../App.vue'
 import { createEngine, type Engine } from '../../game/engine'
 import { BALANCE } from '../../game/config'
+import { BOSS_DEFINITIONS, type BossId } from '../../game/content/bosses/definitions'
 import { createApexHostChallenge, createApexSnapshot, type ApexHostRequest, type ApexLoadout } from '../../game/content/difficulty/apex'
 import { HALL_GROUPS, HALL_TALENTS, hallTalent } from '../../game/content/meta/hall-talents'
 import { RESEARCH } from '../../game/content/meta/catalog'
@@ -11,7 +12,9 @@ import { readApexPersonalBest } from '../../meta/apex-records'
 import { getLocale, t } from '../../i18n'
 
 const active = shallowRef<Engine | null>(null)
-const kind = ref<'fair' | 'hero' | 'daily'>('fair')
+const kind = ref<'fair' | 'hero' | 'mythic' | 'daily'>('fair')
+const bossId = ref<BossId>('abyss-monarch')
+const mythicBosses = Object.values(BOSS_DEFINITIONS)
 const hero = ref('knight')
 const budgets = BALANCE.modes.apex.budgets
 const budget = ref(budgets[0]!)
@@ -24,7 +27,7 @@ const build = shallowRef<ApexLoadout>(empty())
 const revision = ref(0)
 const error = ref('')
 const recordStorage = (() => { try { return accountStorage(localStorage, 'guest', 'es5.stage09.apex') } catch { return undefined } })()
-const categories = [{ id: 'fair', label: '公平遠征' }, { id: 'hero', label: '固定英雄試煉' }, { id: 'daily', label: '每日試煉' }] as const
+const categories = [{ id: 'fair', label: '公平遠征' }, { id: 'hero', label: '固定英雄試煉' }, { id: 'mythic', label: '神話首領試煉' }, { id: 'daily', label: '每日試煉' }] as const
 const heroes = HALL_GROUPS.filter(g => g.kind === 'hero')
 const groups = computed(() => HALL_GROUPS.filter(g => g.kind !== 'hero' || g.id === hero.value))
 const nodes = computed(() => group.value === 'core'
@@ -33,6 +36,7 @@ const nodes = computed(() => group.value === 'core'
 const request = computed<ApexHostRequest>(() => kind.value === 'daily'
   ? { kind: 'daily', utcDate: date.value, buildVersion: __APP_VERSION__ }
   : kind.value === 'hero' ? { kind: 'hero', hero: hero.value, seed, buildVersion: __APP_VERSION__ }
+  : kind.value === 'mythic' ? { kind: 'mythic', bossId: bossId.value, hero: hero.value, seed, buildVersion: __APP_VERSION__ }
   : { kind: 'fair', hero: hero.value, budget: budget.value, seed, buildVersion: __APP_VERSION__, loadout: build.value })
 const challenge = computed(() => createApexHostChallenge(request.value))
 const best = computed(() => { void revision.value; return challenge.value && recordStorage ? readApexPersonalBest(recordStorage, challenge.value) : null })
@@ -90,6 +94,13 @@ watch(() => active.value?.ui.mode, (mode, previous) => {
         <div class="apex-buttons">
           <button v-for="item in heroes" :key="item.id" type="button" :data-apex-hero="item.id" :aria-pressed="hero === item.id" @click="chooseHero(item.id)">{{ getLocale() === 'en' ? item.nameEn : item.name }}</button>
         </div>
+      </template>
+      <template v-if="kind === 'mythic'">
+        <h2>{{ t('選擇神話首領') }}</h2>
+        <div class="apex-buttons" role="group" :aria-label="t('選擇神話首領')">
+          <button v-for="boss in mythicBosses" :key="boss.id" type="button" :data-apex-boss="boss.id" :aria-pressed="bossId === boss.id" @click="bossId = boss.id">{{ t(boss.title) }}</button>
+        </div>
+        <p>{{ t('固定配裝 · 直接對戰 · 三階段 · {seconds} 秒內擊敗首領', { seconds: BALANCE.bosses.mythicTrial.timeLimitSeconds }) }}</p>
       </template>
       <template v-if="kind === 'fair'">
         <h2>{{ t('虛擬配裝預算') }}</h2>
