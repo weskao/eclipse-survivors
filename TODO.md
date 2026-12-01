@@ -61,7 +61,8 @@ Target branch: `feature/es4-adventurer-hall-skill-ecosystem`. Check an individua
 - [x] Batch 45 remote WebP-only import at `c8557f42`: ten WebP, four manifests, zero PNG. Independently recomputed all ten SHA-256 hashes, byte counts, RIFF dimensions and alpha flags; all matched.
 - [ ] Batch 45 remaining P1/P3 parts and phase-specific art/anchor validation. Three source-edge contacts; no incomplete phase activation.
 - [x] Batch 46 review ZIP delivered: twelve transparent original-pixel PNG parts for Titan and Seraph P1/P3, four manifests, README/import.sh/checksums. Both destructive and non-destructive converter simulations completed local Git commit/push, twelve WebP and zero PNG.
-- [ ] Batch 46 remote import and binary verification; confirm native 3× density, cutout fringes, pivots and remaining phase-specific body/limb attachments. Do not duplicate the embedded Titan core or enable incomplete rigs.
+- [x] Batch 46 remote WebP-only import at `79b43446`: twelve WebP, four manifests, zero added PNG. Independently fetched all twelve binaries; SHA-256, byte counts, RIFF dimensions and alpha flags matched the manifest for every part.
+- [ ] Batch 46 visual assembly and native 3× density: inspect cutout fringes, pivots, canonical phase identity and remaining phase-specific body/limb attachments. Do not duplicate the embedded Titan core or enable incomplete rigs.
 - [ ] Batch 42/43 source fringes, pivot alignment, actual native 3× density and live assembly visual approval.
 - [ ] Author realistic canonical faceless gold/ivory body, crown, halo, wings, arms and robes; segmented feather and cloth assets.
 - [ ] Assemble P1/P2/P3; wing and robe motion, actual skills, transform and death, with bounded secondary motion.
