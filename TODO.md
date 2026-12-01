@@ -546,6 +546,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 - [ ] S08-PRODUCTION: Public gameplay verified.
 
 ### Stage 09 — Apex Trials
+- [ ] Hostile faction final-lifetime collision parity: port Stage 03 ed1e8283 regression to byte-identical projectile function; extracted RED 2 failed / 4 passed → GREEN 6/6, actual runtime Vitest/CI and renewed paired balance evidence pending.
 - [ ] S09-SCOPE: M04/M05, AT01–04 phased by actual dependencies; local fair records first; domain ownership, TDD and evidence per roadmap.
   - [ ] Apex local record durable acknowledgement: require exact readback before claiming saved; no-op/corrupt/read-error regression RED 3 failed / 1 passed → GREEN 4/4, actual catalog-backed Vitest and full CI pending.
   - [x] AT04 daily record identity: separate builds and fixed loadouts with same UTC seed; isolated RED 3 failed → GREEN 5 passed, full Vitest/CI #46563662412 at dcc9890 passed; run-host integration remains open.
