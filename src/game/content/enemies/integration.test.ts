@@ -390,3 +390,13 @@ it('emits one bounded world impact for a Molten Bomber release without requiring
   bridge.tick(s, .05, hooks)
   expect(s.impactWaves).toHaveLength(1)
 })
+
+
+it.each([['berserker','ragebreaker'],['crystal-sentinel','astral-artillery']] as const)('restricts %s variant to explicit D2 spawning', (kind,variant) => {
+  const s=game(), bridge=createFactionBridge({random:()=>.85})
+  expect(bridge.spawn(s,kind,100,0,{variant})).toBeNull()
+  s.difficulty=resolveRunConfig('standard','d2',true,['d0','d1','d2'])
+  bridge.reset(s.difficulty.unscaledModifiers)
+  expect(bridge.spawn(s,kind,100,0,{variant})).toMatchObject({variant})
+  expect(bridge.spawnRandom(s,200,0)?.variant).toBeUndefined()
+})

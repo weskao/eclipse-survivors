@@ -63,3 +63,8 @@ Base `b93c6034568bf9ba188530df25fa595af5617ad8`. Local actual spawn/release func
 ## E07 release motion feedback
 
 Base `17783c8e764ec3ae0c683bb816165bcf45c086c3`. Real tickZones body with isolated callbacks: RED 3 failed / 1 passed → GREEN 4/4 (hit, evasion, wall, unrelated elite). One presentation-only callback at the existing single-burst expiry, independent of damage success; no additional per-frame effect pool, asset allocation, timer or renderer. Integration reuses the bounded 37-entry impact queue and existing 0.38s Canvas motion; existing zone owns the prior warning. No new camera shake, particle spam or collision change. Added actual runtime/bridge Vitest; exact-head CI, representative Canvas counts, real browser and device acceptance remain pending.
+
+
+## E09/E10 isolated candidate mechanics and warnings
+
+Base `6f05288b0848988b01c7204b67a15bc819ec2615`. Actual extracted spawn/windup/movement functions: RED 5 failed / 2 passed → GREEN 7/7. E09 HP150/ATK22, original low-health speed multiplier only after completing a visible 1s warning; no arm from short normal tell or cancellation. E10 HP190/ATK26, original 1.2s windup/2s recovery and exact 400px/34px beam capsule; candidate warning shows collision width with one stroke, restores context state, culls before drawing. Shared candidate table and independent base contact 10/12 preserve original roles. Isolated explicit D2 only; full runtime/bridge/render tests added, not locally executed. Dedicated art/cues, paired numbers, actual seeded replacement, real browser and device acceptance remain pending.

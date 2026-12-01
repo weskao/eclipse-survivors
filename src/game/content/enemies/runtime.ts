@@ -6,6 +6,14 @@ import { ENEMY_DEFINITIONS, type FactionAffix, type FactionKind } from './defini
 export const MAX_FACTION_ENEMIES = 130
 export const MAX_FACTION_PROJECTILES = 100
 export const MAX_FACTION_ZONES = 64
+export const FACTION_BEAM_LENGTH = 400
+export const FACTION_BEAM_HALF_WIDTH = 34
+export const FACTION_VARIANT_RULES = {
+  'molten-bomber': { base: 'fire-imp', ...BALANCE.enemies.moltenBomberCandidate },
+  'ragebreaker': { base: 'berserker', ...BALANCE.enemies.ragebreakerCandidate },
+  'astral-artillery': { base: 'crystal-sentinel', ...BALANCE.enemies.astralArtilleryCandidate },
+} as const
+export type FactionVariant = keyof typeof FACTION_VARIANT_RULES
 
 export type FactionAiState = 'approach' | 'phase' | 'windup' | 'attack' | 'recover'
 export type FactionStatus = 'poison' | 'freeze' | 'burn' | 'erosion' | undefined
@@ -21,8 +29,10 @@ export interface FactionEnemy {
   speed: number
   damage: number
   affix?: FactionAffix
-  /** E07 isolated candidate only; no random spawn or public catalog admission. */
-  variant?: 'molten-bomber'
+  /** Isolated candidates only; no random spawn or public catalog admission. */
+  variant?: FactionVariant
+  ragePending?: boolean
+  rageArmed?: boolean
   /** Bounded phase for the isolated D2 Swift candidate. */
   swiftPhase?: number
   summonedBy?: number
@@ -124,15 +134,15 @@ export function spawnFactionEnemy(
   kind: FactionKind,
   x: number,
   y: number,
-  options: { affix?: FactionAffix; summonedBy?: number; rewardXpMultiplier?:number; periodicSwift?: boolean; variant?: 'molten-bomber' } = {},
+  options: { affix?: FactionAffix; summonedBy?: number; rewardXpMultiplier?:number; periodicSwift?: boolean; variant?: FactionVariant } = {},
 ): FactionEnemy | null {
   if (!Number.isFinite(x) || !Number.isFinite(y) || runtime.enemies.length + runtime.legacyMobCount >= MAX_FACTION_ENEMIES) return null
   const def = ENEMY_DEFINITIONS[kind]
   if (!def || (options.affix === 'revenge' && !BALANCE.enemies.revengeCandidate.kinds.includes(kind))
     || (options.affix === 'erosion' && !BALANCE.enemies.erosionCandidate.kinds.includes(kind))
     || (options.affix === 'quake' && kind !== 'berserker')) return null
-  if (options.variant !== undefined && (options.variant !== 'molten-bomber' || kind !== 'fire-imp' || options.affix !== undefined || options.summonedBy !== undefined)) return null
-  const variant = options.variant === 'molten-bomber' ? BALANCE.enemies.moltenBomberCandidate : undefined
+  const variant = options.variant && Object.hasOwn(FACTION_VARIANT_RULES, options.variant) ? FACTION_VARIANT_RULES[options.variant] : undefined
+  if (options.variant !== undefined && (!variant || variant.base !== kind || options.affix !== undefined || options.summonedBy !== undefined)) return null
   const elite = !!options.affix
   const max = Math.round((variant?.hp ?? def.hp) * (elite ? 1.7 : 1) * (runtime.modifiers?.enemyHp ?? 1))
   const enemy: FactionEnemy = {
@@ -253,7 +263,7 @@ function move(e: FactionEnemy, hero: FactionArena['hero'], dt: number): void {
   const dirX = dx / length, dirY = dy / length
   e.facingX = dirX; e.facingY = dirY
   const kind = e.kind
-  const rage = kind === 'berserker' && e.hp <= e.max * 0.5 ? 1.75 : 1
+  const rage = kind === 'berserker' && e.hp <= e.max * 0.5 && (e.variant !== 'ragebreaker' || e.rageArmed) ? 1.75 : 1
   const rule = BALANCE.enemies.swiftCandidate
   const swift = e.swiftPhase !== undefined ? (e.swiftPhase >= rule.periodSeconds - rule.activeSeconds ? rule.speedMultiplier : 1) : e.affix === 'swift' ? 1.45 : 1
   const step = Math.min(length, e.speed * rage * swift * ((e.slow ?? 0) > 0 ? BALANCE.enemies.ai.slowedSpeedMultiplier : 1) * dt)
@@ -268,6 +278,7 @@ function move(e: FactionEnemy, hero: FactionArena['hero'], dt: number): void {
 }
 
 export function factionWindupSeconds(e: FactionEnemy): number {
+  if (e.variant === 'ragebreaker' && e.hp <= e.max * .5) return BALANCE.enemies.ragebreakerCandidate.windupSeconds
   if (e.affix === 'quake') return BALANCE.enemies.quakeCandidate.windupSeconds
   return ENEMY_DEFINITIONS[e.kind].windup * (e.affix === 'swift' && e.swiftPhase === undefined ? 0.8 : 1)
 }
@@ -284,6 +295,7 @@ function telegraph(a: FactionArena, e: FactionEnemy): void {
   e.state = 'windup'
   e.releaseFx = 0
   e.timer = factionWindupSeconds(e)
+  if (e.variant === 'ragebreaker') e.ragePending = e.hp <= e.max * .5
   e.cycle++
   a.onTelegraph?.(e)
 }
@@ -330,8 +342,8 @@ function fireAttack(a: FactionArena, e: FactionEnemy): void {
       break
     case 'crystal-sentinel': {
       // Lock aim before the long warning; a moving hero can evade this line.
-      const dx = e.facingX * 400, dy = e.facingY * 400
-      if (distanceToSegmentSquared(hero.x, hero.y, e.x, e.y, dx, dy) <= 34 * 34) hitHero(a, e)
+      const dx = e.facingX * FACTION_BEAM_LENGTH, dy = e.facingY * FACTION_BEAM_LENGTH
+      if (distanceToSegmentSquared(hero.x, hero.y, e.x, e.y, dx, dy) <= FACTION_BEAM_HALF_WIDTH ** 2) hitHero(a, e)
       break
     }
     case 'shield-guardian':
@@ -470,11 +482,13 @@ export function tickFactionEnemies(a: FactionArena, dt: number): void {
     if (e.state === 'windup') {
       // Never finish an offscreen or occluded windup without a visible fair attack.
       if (!visibleToHero(a, e) || !hasSight(a, e)) {
+        if (e.ragePending) e.ragePending = false
         e.state = 'recover'; e.timer = 0.4; continue
       }
       e.timer -= dt
       if (e.timer <= 0) {
         e.releaseFx = 0.32
+        if (e.ragePending) { e.rageArmed = true; e.ragePending = false }
         if (e.kind === 'shadow-assassin') {
           e.state = 'attack'; e.timer = 0.34; e.hitThisAttack = false
         } else {

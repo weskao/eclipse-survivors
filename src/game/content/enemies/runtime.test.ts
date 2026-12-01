@@ -540,3 +540,54 @@ it.each([[0, true, 1], [200, true, 0], [0, false, 0]] as const)('emits one Molte
   expect(releases).toEqual([82])
   expect(r.zones).toHaveLength(0)
 })
+
+
+describe('E09 Ragebreaker / E10 Astral Artillery', () => {
+  it('requires a complete low-health warning before the movement boost', () => {
+    const r=createFactionRuntime(), e=spawnFactionEnemy(r,'berserker',400,0,{variant:'ragebreaker'})!
+    expect(e).toMatchObject({hp:150,damage:22,variant:'ragebreaker'})
+    const hero={x:0,y:0}, a=arena(r,hero)
+    e.hp=60
+    tickFactionEnemies(a,1)
+    expect(e.x).toBe(295)
+    e.x=60; e.speed=0
+    tickFactionEnemies(a,.01)
+    expect(e).toMatchObject({state:'windup',timer:1,ragePending:true})
+    tickFactionEnemies(a,.99)
+    expect(e.rageArmed).toBeFalsy()
+    tickFactionEnemies(a,.02)
+    expect(e.rageArmed).toBe(true)
+    e.state='approach'; e.x=400; e.speed=105
+    tickFactionEnemies(a,1)
+    expect(e.x).toBeCloseTo(216.25)
+  })
+  it('does not arm rage from a normal windup or a cancelled warning', () => {
+    const r=createFactionRuntime(), e=spawnFactionEnemy(r,'berserker',60,0,{variant:'ragebreaker'})!
+    e.speed=0
+    const a={...arena(r),lineOfSight:()=>true}
+    tickFactionEnemies(a,.01)
+    expect(e.timer).toBe(.55)
+    e.hp=60
+    tickFactionEnemies(a,.56)
+    expect(e.rageArmed).toBeFalsy()
+    e.state='approach'
+    tickFactionEnemies(a,.01)
+    a.lineOfSight=()=>false
+    tickFactionEnemies(a,1)
+    expect(e.rageArmed).toBeFalsy()
+  })
+  it.each([[0,1],[35,0]] as const)('keeps artillery beam locked with 34px collision half-width at y=%s', (y,count) => {
+    const r=createFactionRuntime(), e=spawnFactionEnemy(r,'crystal-sentinel',0,0,{variant:'astral-artillery'})!
+    expect(e).toMatchObject({hp:190,damage:26,variant:'astral-artillery'})
+    const hero={x:200,y:0}, hits:number[]=[]
+    const a={...arena(r,hero),onHeroDamage:(damage:number)=>{hits.push(damage);return true}}
+    e.speed=0
+    tickFactionEnemies(a,.01)
+    expect(e.timer).toBe(1.2)
+    hero.y=y
+    tickFactionEnemies(a,1.21)
+    expect(hits).toEqual(count?[26]:[])
+    expect(e).toMatchObject({state:'recover',timer:2})
+    expect(spawnFactionEnemy(r,'phantom',0,0,{variant:'astral-artillery'})).toBeNull()
+  })
+})

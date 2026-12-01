@@ -195,3 +195,12 @@ it('uses independent E07 base contact damage without dividing by the legacy Fire
   resolveBodyContact(s,hooks,runtime.enemies)
   expect(hero.hp).toBe(hero.max-BALANCE.enemies.moltenBomberCandidate.contactDamage)
 })
+
+
+it.each([['berserker','ragebreaker',10],['crystal-sentinel','astral-artillery',12]] as const)('uses independent %s contact damage', (kind,variant,damage) => {
+  const {s,hero}=setup()
+  const runtime=createFactionRuntime()
+  expect(spawnFactionEnemy(runtime,kind,0,0,{variant})).not.toBeNull()
+  resolveBodyContact(s,hooks,runtime.enemies)
+  expect(hero.hp).toBe(hero.max-damage)
+})

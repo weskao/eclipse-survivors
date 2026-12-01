@@ -57,3 +57,17 @@ it('draws the same 90px quake warning radius even with reduced motion',()=>{
   expect(canvas.arc).toHaveBeenCalledWith(100,80,90,0,Math.PI*2)
   expect(JSON.stringify(runtime)).toBe(before)
 })
+
+
+it('draws artillery with the actual beam width and restores the following warning width', () => {
+  const r=createFactionRuntime()
+  const e=spawnFactionEnemy(r,'crystal-sentinel',100,100,{variant:'astral-artillery'})!
+  e.state='windup'; e.facingX=1; e.facingY=0
+  const archer=spawnFactionEnemy(r,'dark-archer',80,80)!
+  archer.state='windup'; archer.aimX=100; archer.aimY=120
+  const ctx=mockCanvas(), widths:number[]=[]
+  ctx.stroke.mockImplementation(()=>{widths.push(ctx.lineWidth)})
+  drawFactionTelegraphs(ctx as unknown as CanvasRenderingContext2D,r,0,0,true,600,600)
+  expect(widths).toEqual([68,3])
+  expect(ctx.lineTo).toHaveBeenCalledWith(500,100)
+})

@@ -345,5 +345,7 @@
     "contactDamage": 8,
     "delaySeconds": 1,
     "radius": 82
-  }
+  },
+  "ragebreakerCandidate": { "hp": 150, "damage": 22, "contactDamage": 10, "windupSeconds": 1 },
+  "astralArtilleryCandidate": { "hp": 190, "damage": 26, "contactDamage": 12 }
 }

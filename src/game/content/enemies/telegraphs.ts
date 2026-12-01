@@ -1,5 +1,5 @@
 import { ENEMY_DEFINITIONS } from './definitions'
-import { factionBerserkerRadius, type FactionRuntime } from './runtime'
+import { FACTION_BEAM_LENGTH, FACTION_BEAM_HALF_WIDTH, factionBerserkerRadius, type FactionRuntime } from './runtime'
 import { drawZoneMotes } from '../../render/energy-art'
 import { drawEnemyRelease, drawEnemyZone } from '../../render/enemy-motion'
 
@@ -20,16 +20,26 @@ export function drawFactionTelegraphs(
     if (enemy.hp <= 0) continue
     if ((enemy.releaseFx ?? 0) > 0 && enemy.kind !== 'fire-imp' && enemy.kind !== 'plague-carrier') {
       const beam = enemy.kind === 'crystal-sentinel'
-      const size = beam ? 400 : enemy.kind === 'necromancer' ? 220 : enemy.kind === 'dark-archer' || enemy.kind === 'frost-wraith' ? 64 : enemy.affix === 'quake' ? factionBerserkerRadius(enemy) * 2 : (enemy.radius + 50) * 2
-      drawEnemyRelease(ctx, enemy.kind, enemy.x + ox, enemy.y + oy, Math.atan2(enemy.facingY, enemy.facingX), size, beam ? 68 : size, enemy.releaseFx!, reduced, width, height)
+      const size = beam ? FACTION_BEAM_LENGTH : enemy.kind === 'necromancer' ? 220 : enemy.kind === 'dark-archer' || enemy.kind === 'frost-wraith' ? 64 : enemy.affix === 'quake' ? factionBerserkerRadius(enemy) * 2 : (enemy.radius + 50) * 2
+      drawEnemyRelease(ctx, enemy.kind, enemy.x + ox, enemy.y + oy, Math.atan2(enemy.facingY, enemy.facingX), size, beam ? FACTION_BEAM_HALF_WIDTH * 2 : size, enemy.releaseFx!, reduced, width, height)
     }
     if (enemy.state !== 'windup' && enemy.state !== 'attack') continue
-    ctx.strokeStyle = ENEMY_DEFINITIONS[enemy.kind].telegraphColor
+    ctx.strokeStyle = enemy.ragePending ? '#ffb276' : ENEMY_DEFINITIONS[enemy.kind].telegraphColor
     ctx.beginPath()
     if (enemy.kind === 'crystal-sentinel') {
       // The beam uses the direction locked at windup, never the live hero position.
-      ctx.moveTo(enemy.x + ox, enemy.y + oy)
-      ctx.lineTo(enemy.x + enemy.facingX * 400 + ox, enemy.y + enemy.facingY * 400 + oy)
+      const x = enemy.x + ox, y = enemy.y + oy
+      const tx = x + enemy.facingX * FACTION_BEAM_LENGTH, ty = y + enemy.facingY * FACTION_BEAM_LENGTH
+      if (enemy.variant === 'astral-artillery') {
+        const radius = FACTION_BEAM_HALF_WIDTH
+        if (Math.max(x,tx) < -radius || Math.min(x,tx) > width+radius || Math.max(y,ty) < -radius || Math.min(y,ty) > height+radius) continue
+        const cap = ctx.lineCap
+        ctx.lineCap = 'round'; ctx.lineWidth = radius * 2; ctx.globalAlpha = reduced ? .38 : .24 + .14 * (1-Math.min(1,enemy.timer / 1.2))
+        ctx.moveTo(x,y); ctx.lineTo(tx,ty); ctx.stroke()
+        ctx.lineCap = cap; ctx.lineWidth = 3; ctx.globalAlpha = .7
+        continue
+      }
+      ctx.moveTo(x,y); ctx.lineTo(tx,ty)
     } else if (enemy.kind === 'shadow-assassin' || enemy.kind === 'dark-archer' || enemy.kind === 'frost-wraith') {
       // Aimed missile and dash warnings follow their locked direction instead of an unrelated circle.
       const x = enemy.x + ox, y = enemy.y + oy
