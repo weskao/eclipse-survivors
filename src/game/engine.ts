@@ -857,7 +857,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   function refreshEndgameDifficulty(): void {
     if (!endgameActive || !objectiveRuntime) return
     const next = objectiveRuntime.difficulty(), previous = s.endgameModifiers
-    if (previous && previous.enemyHp === next.enemyHp && previous.enemyDamage === next.enemyDamage && previous.spawnFrequency === next.spawnFrequency && previous.activeModifier === next.activeModifier) return
+    if (previous && previous.enemyHp === next.enemyHp && previous.enemyDamage === next.enemyDamage && previous.spawnFrequency === next.spawnFrequency && previous.activeModifier === next.activeModifier && previous.nextModifier === next.nextModifier && previous.nextModifierAt === next.nextModifierAt) return
     s.endgameModifiers = Object.freeze(next)
     ui.endgamePreview = s.endgameModifiers
   }

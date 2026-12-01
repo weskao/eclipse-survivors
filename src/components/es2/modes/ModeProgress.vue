@@ -9,6 +9,13 @@ const props = defineProps<{ state: ObjectiveState; preview?: ObjectiveDifficulty
 const rule = computed(() => getObjectiveMode(props.state.mode))
 const result = computed(() => evaluateObjective(props.state))
 const difficulty = computed(() => props.preview ?? getObjectiveDifficulty(props.state))
+const chaosLabels: Readonly<Record<string, string>> = { swarm: '蜂擁', armor: '鐵甲', berserk: '狂暴' }
+const mutationLabel = (id: string) => t(props.state.mode === 'chaos-arena' ? chaosLabels[id] ?? id : id)
+const upcoming = computed(() => {
+  const { nextModifier, nextModifierAt } = props.preview ?? {}
+  if (props.state.mode !== 'chaos-arena' || props.state.status !== 'active' || !nextModifier || nextModifierAt === undefined || nextModifierAt <= props.state.seconds) return null
+  return { modifier: mutationLabel(nextModifier), seconds: Math.ceil(nextModifierAt - props.state.seconds) }
+})
 const outcome = computed(() => props.state.status === 'victory' ? '挑戰勝利'
   : props.state.status === 'withdrawn' ? '主動撤退'
   : props.state.status === 'defeat' ? '挑戰失敗'
@@ -36,7 +43,8 @@ const progressLabel = computed(() => result.value.progress.required === null
     </div>
     <div class="es2-mode-progress-extra">
       <small v-if="state.mode === 'relic-hunt'">{{ t("聖物完整度") }} {{ state.relicIntegrity }}%</small>
-      <small v-if="difficulty.activeModifier">{{ t("目前異變：") }}{{ t(difficulty.activeModifier) }}</small>
+      <small v-if="difficulty.activeModifier">{{ t("目前異變：") }}{{ mutationLabel(difficulty.activeModifier) }}</small>
+      <small v-if="upcoming" data-es5-next-rotation aria-live="off">{{ t('下個異變：{name} · {seconds} 秒後', {name: upcoming.modifier, seconds: upcoming.seconds}) }}</small>
       <small v-if="preview" data-es5-endgame-preview>{{ t('候選終局試玩 · 無永久獎勵') }} · {{ t('生命 {hp}% · 傷害 {damage}% · 生成 {spawn}%', {hp: Math.round(preview.enemyHp*100), damage:Math.round(preview.enemyDamage*100), spawn:Math.round(preview.spawnFrequency*100)}) }}</small>
       <small v-if="state.status !== 'active' && !preview">{{ t("預估餘燼：") }}{{ result.rewards.embers }}</small>
     </div>
@@ -67,5 +75,6 @@ const progressLabel = computed(() => result.value.progress.required === null
 }
 .es2-mode-progress-extra { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.45rem; }
 .es2-mode-progress-extra small { color: #d2c0b2; }
+[data-es5-next-rotation] { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .es2-mode-progress * { transition: none; animation: none; } }
 </style>

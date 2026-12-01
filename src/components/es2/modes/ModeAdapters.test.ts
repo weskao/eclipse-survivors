@@ -365,3 +365,26 @@ it('displays the actual live rotation modifier and reward-free candidate notice'
   await wrapper.setProps({preview:undefined})
   expect(wrapper.find('[data-es5-endgame-preview]').exists()).toBe(false)
 })
+
+
+it('shows the exact upcoming Chaos mutation in both languages and hides stale or terminal notices', async () => {
+  const state = { ...createObjectiveState('chaos-arena'), seconds: 59.1 }
+  const preview = { enemyHp: 1.56, enemyDamage: 1.24, spawnFrequency: 1.38, activeModifier: 'armor', nextModifier: 'berserk', nextModifierAt: 60 }
+  const wrapper = mount(ModeProgress, { props: { state, preview } })
+  wrappers.push(wrapper)
+  const locale = getLocale()
+  try {
+    setLocale('zh-TW')
+    await nextTick()
+    expect(wrapper.get('[data-es5-next-rotation]').text()).toContain('狂暴 · 1 秒後')
+    setLocale('en')
+    await nextTick()
+    expect(wrapper.get('[data-es5-next-rotation]').text()).toContain('Berserk · 1s')
+    await wrapper.setProps({ state: { ...state, seconds: 60 } })
+    expect(wrapper.find('[data-es5-next-rotation]').exists()).toBe(false)
+    await wrapper.setProps({ state: { ...state, status: 'defeat' } })
+    expect(wrapper.find('[data-es5-next-rotation]').exists()).toBe(false)
+    await wrapper.setProps({ state, preview: undefined })
+    expect(wrapper.find('[data-es5-next-rotation]').exists()).toBe(false)
+  } finally { setLocale(locale) }
+})

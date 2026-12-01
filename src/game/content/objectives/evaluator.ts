@@ -48,6 +48,8 @@ export interface ObjectiveDifficulty {
   readonly spawnFrequency: number
   /** The integration owner applies the corresponding combat/world effect. */
   readonly activeModifier: string | null
+  readonly nextModifier?: string
+  readonly nextModifierAt?: number
 }
 
 export function createObjectiveState(mode: ObjectiveModeId): ObjectiveState {
@@ -197,13 +199,21 @@ export function getObjectiveDifficulty(s: ObjectiveState, endlessAbyss = false, 
   let damage = def.enemyDamage * escalation
   let frequency = def.spawnFrequency * escalation
   let activeModifier: string | null = null
+  let nextRotation: { nextModifier: string; nextModifierAt: number } | undefined
   if (s.mode === 'cursed-expedition') {
     activeModifier = CURSES[phase % CURSES.length]!
     if (activeModifier === 'blood-price') damage *= 1.2
     if (activeModifier === 'nightfall') hp *= 1.2
     if (activeModifier === 'frenzy') frequency *= 1.2
   } else if (s.mode === 'chaos-arena') {
-    activeModifier = chaosRotationSeed === undefined ? CHAOS[s.waves % CHAOS.length]! : describeChaosRotation(s.seconds,chaosRotationSeed).active
+    if (chaosRotationSeed === undefined) activeModifier = CHAOS[s.waves % CHAOS.length]!
+    else {
+      const rotation = describeChaosRotation(s.seconds, chaosRotationSeed)
+      activeModifier = rotation.active
+      if (s.status === 'active' && rotation.endsAt < (def.timeLimitSeconds ?? Infinity)) {
+        nextRotation = { nextModifier: rotation.next, nextModifierAt: rotation.endsAt }
+      }
+    }
     if (activeModifier === 'swarm') frequency *= 1.22
     if (activeModifier === 'armor') hp *= 1.24
     if (activeModifier === 'berserk') damage *= 1.22
@@ -217,6 +227,7 @@ export function getObjectiveDifficulty(s: ObjectiveState, endlessAbyss = false, 
     enemyDamage: round2(Math.min(8, damage)),
     spawnFrequency: round2(Math.min(8, frequency)),
     activeModifier,
+    ...nextRotation,
   }
 }
 
