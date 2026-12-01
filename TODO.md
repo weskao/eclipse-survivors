@@ -547,13 +547,13 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 
 ### Stage 09 — Apex Trials
 - [ ] S09-SCOPE: M04/M05, AT01–04 phased by actual dependencies; local fair records first; domain ownership, TDD and evidence per roadmap.
-  - [ ] AT04 daily record identity: separate builds and fixed loadouts with same UTC seed; isolated RED 3 failed → GREEN 5 passed, full Vitest/CI and actual local records integration pending.
-  - [ ] AT04 isolated local personal best storage: versioned daily/build/loadout key and guest/account namespace, validation, no wallet mutation, storage error handling; local Node RED missing module → GREEN 5/5; actual catalog/account Vitest and run-host integration pending.
-  - [ ] Inherit fractional relic recovery regression fix from 6f295ea: zero regen and curse drain cannot create HP, positive recovery uses shared accounting. Isolated RED 4/7 failures → GREEN 7/7; branch full CI pending.
-  - [ ] AT01 virtual ranks, shared Hall prerequisites/attunement, configured 15/30/50 budgets and immutable detached snapshots implemented; actual-source isolated tests passed, full CI and engine integration remain open.
+  - [x] AT04 daily record identity: separate builds and fixed loadouts with same UTC seed; isolated RED 3 failed → GREEN 5 passed, full Vitest/CI #46563662412 at dcc9890 passed; run-host integration remains open.
+  - [x] AT04 isolated local personal best storage: versioned daily/build/loadout key and guest/account namespace, validation, no wallet mutation, storage error handling; local Node RED missing module → GREEN 5/5; actual catalog/account Vitest and full CI #46563662412 passed; run-host integration pending.
+  - [x] Inherit fractional relic recovery regression fix from 6f295ea: zero regen and curse drain cannot create HP, positive recovery uses shared accounting. Isolated RED 4/7 failures → GREEN 7/7; full CI #46563662412 at dcc9890 passed.
+  - [x] AT01 virtual ranks, shared Hall prerequisites/attunement, configured 15/30/50 budgets and immutable detached snapshots implemented; actual-source isolated tests passed, full CI #46563662412 passed; engine integration remains open.
   - [ ] Connect isolated engine run kind, accessible loadout UI, no-wallet/no-settlement acceptance and versioned local records; keep AT02/03/04 absent until separately verified.
   - [x] Implement isolated UTC daily challenge date/seed/ruleset and legal fixed virtual preset; isolated date/seed RED/GREEN passed. Full integrated Vitest and real daily run/persistence remain pending.
-  - [ ] Hall CI portability: native WebKit matrix proven on Stage 11, all 14 viewport assertions and Linux gameplay/contact unchanged; Stage 09 exact CI pending; missing contact browser script/harness ported from verified Stage 11 after gameplay job RED.
+  - [x] Hall CI portability: native WebKit matrix proven on Stage 11, all 14 viewport assertions and Linux gameplay/contact unchanged; Stage 09 full CI #46563662412 at dcc9890 passed all six jobs after porting missing contact browser script/harness; Linux WPE root cause remains open.
 - [ ] S09-GATE: Independently release-ready (all applicable verification).
 - [ ] S09-MERGED: Authorized integration and reverify.
 - [ ] S09-PUBLISHED: Authorized deployment/tag/Release.

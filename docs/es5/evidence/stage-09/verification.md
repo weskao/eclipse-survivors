@@ -18,3 +18,7 @@ Pre-change e50b8a1: #46495341898 attempt 2 verify succeeded; Hall failed on WebK
 
 
 Follow-up: #46563104348 passed verify and all four Hall shards, but gameplay contact evidence failed because the Stage 09 branch did not previously contain the contact browser script or HTML harness. Port both exact files from verified Stage 11 0abd2ed; all imported runtime modules compared identical blobs, including contact, rendering, hero assets, performance and accessibility modules. Keep contact assertions and original controls/result/Hall coverage; no skip. Reverify exact HEAD.
+
+## Verified isolated Apex candidates at dcc9890
+
+Full CI #46563662412 succeeded: verify 142357149470 (285 Vitest files, 2856 passed, 28 skipped; typecheck/build/check-release), all five native Hall and Linux gameplay jobs passed, including the previously missing contact browser harness. Mark only the isolated snapshot, record identity/storage, inherited recovery fix and Hall portability subtasks. Actual run-host isolation/settlement, AT02/03, UI, paired fairness, physical devices and release acceptance remain open. Documentation-only follow-up changes no runtime or workflow.
