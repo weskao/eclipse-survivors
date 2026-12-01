@@ -20,7 +20,7 @@
 - A new character must never draw the former hero's portrait, animations or weapon as an implicit loading fallback. Use a named, clearly documented same-character fallback (such as their full-resolution idle art).
 
 
-**Destructive converter safety:** `towebp` may delete the input PNG after conversion. Verify ZIP checksums first, retain an untouched `png/` tree, and execute `towebp -q 100` only in a separate copied conversion tree. Generate manifests from verified PNG originals and converted WebP outputs. Every importer regression test must include a converter that deletes its input PNGs and validate the full local Git commit/push flow. Never mark remote import complete before fetching the actual remote files.
+**Destructive converter safety / WebP-only handoff:** `towebp` may delete its input PNG after conversion. Verify ZIP checksums and all source PNG manifest hashes before conversion, then run `towebp -q 100` in the extracted temporary PNG folders. No duplicate PNG tree is needed. Validate WebP dimensions, alpha and output hashes independently after conversion, generate manifests using the verified source metadata, and commit/push only the new WebP and manifest files. Delete remaining temporary PNGs and staging on exit; do not remove unrelated repository PNGs or the downloaded ZIP automatically. Test both destructive and non-destructive converter behavior and the full local Git commit/push flow. Never mark remote import complete before fetching the actual remote files.
 
 ## 3–4. Direction, animation and atlas layout
 

@@ -52,6 +52,7 @@ Target branch: `feature/es4-adventurer-hall-skill-ecosystem`. Check an individua
 - [x] Implement optional four-piece Seraph wing hierarchy with all-or-nothing loading and original whole-wing fallback; bounded outer flex and shared switch retained. Live joint/pivot QA pending.
 - [x] Deliver Batch 44 review-only ZIP: ten original-pixel transparent PNG parts across all four Bosses; README/import.sh/checksums; simulated conversion and local Git commit/push succeeded.
 - [x] Repair Batch 44 importer for destructive `towebp`: preserve verified PNGs, convert copies in a separate directory, validate ten WebP and four manifests, and verify simulated local Git commit/push. User macOS retry and remote import remain pending.
+- [x] Batch 44 WebP-only importer: verify source hashes before conversion, convert in place in staging, remove remaining temporary PNGs; both destructive and non-destructive simulated converter cases passed with 10 WebP, 4 manifests, zero PNG and matching local test remote HEAD. Actual macOS import pending.
 - [ ] Batch 44 remote import and binary verification, separate Seraph head/halo, Titan knee articulation, Abyss/Frost cloth refinement and per-part native 3× validation. Preserve original halo until replacement head is verified.
 - [ ] Batch 42/43 source fringes, pivot alignment, actual native 3× density and live assembly visual approval.
 - [ ] Author realistic canonical faceless gold/ivory body, crown, halo, wings, arms and robes; segmented feather and cloth assets.
