@@ -185,3 +185,15 @@ describe('single-source numerical game balance', () => {
     expect(state.mobs[0]!.max).toBe(BALANCE.enemies.baseHp.boss)
   })
 })
+
+it('bounds the isolated D3 candidate with the existing shared difficulty caps', () => {
+  const tier = BALANCE.difficulties.masteryCandidates.d3
+  const caps = BALANCE.difficulties.caps
+  for (const key of ['enemyHp','enemyDamage','enemySpeed','spawnFrequency'] as const) {
+    expect(Number.isFinite(tier[key])).toBe(true)
+    expect(tier[key]).toBeGreaterThan(0)
+    expect(tier[key]).toBeLessThanOrEqual(caps[key])
+  }
+  expect(tier.eligibleRewardBonus).toBeGreaterThan(0)
+  expect(tier.eligibleRewardBonus).toBeLessThan(1)
+})

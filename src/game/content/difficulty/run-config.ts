@@ -16,22 +16,39 @@ export function resolveRunConfig(mode: RunModeId, requested: DifficultyId, enabl
   if (difficulty === 'd0' && !adventurerModes.includes(mode)) throw new RangeError('Difficulty incompatible with mode')
   const base = getMode(mode).modifiers
   const tier = BALANCE.difficulties.tiers[difficulty]
-  const caps = BALANCE.difficulties.caps
-  const modifiers = difficulty === 'd1' ? { ...base, enemySpeed: 1 } : {
-    enemyHp: Math.min(caps.enemyHp, base.enemyHp + tier.enemyHp - 1),
-    enemyDamage: Math.min(caps.enemyDamage, base.enemyDamage + tier.enemyDamage - 1),
-    spawnFrequency: Math.min(caps.spawnFrequency, base.spawnFrequency + tier.spawnFrequency - 1),
-    enemySpeed: Math.min(caps.enemySpeed, tier.enemySpeed),
-  }
+  const modifiers = difficulty === 'd1' ? { ...base, enemySpeed: 1 } : combineTier(base, tier)
   // Historically unscaled faction actors retain their D1 baseline; apply tier increments only.
   const unscaledModifiers = Object.freeze({ enemyHp: tier.enemyHp, enemyDamage: tier.enemyDamage, enemySpeed: tier.enemySpeed, spawnFrequency: tier.spawnFrequency })
   return Object.freeze({ mode, difficulty, modifiers: Object.freeze(modifiers), unscaledModifiers, eligibleRewardBonus: tier.eligibleRewardBonus })
 }
 
-export type RunDifficultyConfig = ReturnType<typeof resolveRunConfig>
+export type RunDifficultyConfig = ReturnType<typeof resolveRunConfig> | ReturnType<typeof resolveMasteryRunConfig>
 export type RunModifiers = Readonly<{ enemyHp: number; enemyDamage: number; spawnFrequency: number; enemySpeed?: number }>
 
 /** No allocations in consumers; use the original static mode config when absent. */
 export function runModifiers(state: Pick<GameState, 'runMode' | 'difficulty'>): RunModifiers {
   return state.difficulty?.modifiers ?? getMode(state.runMode).modifiers
+}
+
+function combineTier(base: RunModifiers, tier: { enemyHp: number; enemyDamage: number; spawnFrequency: number; enemySpeed: number }) {
+  const caps = BALANCE.difficulties.caps
+  return {
+    enemyHp: Math.min(caps.enemyHp, base.enemyHp + tier.enemyHp - 1),
+    enemyDamage: Math.min(caps.enemyDamage, base.enemyDamage + tier.enemyDamage - 1),
+    spawnFrequency: Math.min(caps.spawnFrequency, base.spawnFrequency + tier.spawnFrequency - 1),
+    enemySpeed: Math.min(caps.enemySpeed, tier.enemySpeed),
+  }
+}
+
+export type MasteryDifficultyId = keyof typeof BALANCE.difficulties.masteryCandidates
+
+/** Isolated D3 candidate only; no public launch, oath activation or wallet settlement. */
+export function resolveMasteryRunConfig(mode: RunModeId, difficulty: MasteryDifficultyId, unlocked: readonly MasteryDifficultyId[], requested: readonly string[] = []) {
+  const config = BALANCE.difficulties
+  if (!Object.hasOwn(MODES, mode) || mode === 'quick' || !Object.hasOwn(config.masteryCandidates, difficulty) || !unlocked.includes(difficulty)) throw new RangeError('Mastery difficulty unavailable')
+  if (requested.length) throw new RangeError('Unimplemented oath')
+  const tier = config.masteryCandidates[difficulty]
+  const modifiers = combineTier(getMode(mode).modifiers, tier)
+  const unscaledModifiers = Object.freeze({ enemyHp: tier.enemyHp, enemyDamage: tier.enemyDamage, enemySpeed: tier.enemySpeed, spawnFrequency: tier.spawnFrequency })
+  return Object.freeze({ mode, difficulty, modifiers: Object.freeze(modifiers), unscaledModifiers, eligibleRewardBonus: tier.eligibleRewardBonus })
 }
