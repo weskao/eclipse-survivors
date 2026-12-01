@@ -24,7 +24,7 @@ const cards = computed<MenuChoice[]>(() => {
   const art = resolveHeroActiveArt(heroId.value, skill.specialIconSrc)
   const activeCard: MenuChoice = { id: 'preview:hero-active', title: skill.special.split('：')[0]!, description: skill.special, rarity: 'rare', imageSrc: still.value ? art.reducedMotionSrc : art.imageSrc, reducedMotionSrc: art.reducedMotionSrc }
   const owned = isSpecializationId(heroId.value) ? HERO_DEFINITIONS[heroId.value] : undefined
-  const choices: MenuChoice[] = owned ? HERO_SPECIALIZATIONS_PACK.abilities.filter(a => a.id === owned.startingAbility || a.id === owned.progressionAbility).map(a => ({
+  const choices: MenuChoice[] = owned ? (HERO_SPECIALIZATIONS_PACK.abilities ?? []).filter(a => a.id === owned.startingAbility || a.id === owned.progressionAbility).map(a => ({
     id: a.id, title: a.title, description: a.desc, rarity: a.rarity, level: 1, maxLevel: a.maxLevel, ...resolveSkillChoiceArt(a.id, a.iconSrc, still.value),
   })) : []
   const ordinary = UP.slice(0, 2).map(a => ({ id: a.id, title: a.title, description: a.desc, rarity: a.rarity, level: 1, maxLevel: a.maxLevel, ...resolveSkillChoiceArt(a.id, undefined, still.value) }))

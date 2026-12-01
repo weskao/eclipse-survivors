@@ -261,6 +261,9 @@ Verified against `06063349438f5ca5dec848afba938643580df6b4`: `src/meta/cosmetics
 
 ### Six-hero active and specialization art — transparent animated upgrade variants (2026-12-02, QA_PENDING)
 
+Import evidence: `838c95ce` contains all 18 original-derived cutout WebP files and the nine-entry manifest. All nine animated file sizes are within 1,200,000 bytes (largest 1,150,296). User observed the intended resolver RED locally before import. Test expansion `cf1a73c`; runtime integration `aaa6e17` routes hero choice cards and all six Q controls through the cutout resolver; the DEV-only `make dev-hero-skills` preview uses the production choice dialog and Q control. Result skill selection now uses transparent button/detail surfaces, with icon-only selection/focus cues. Source audit and upload verified; full RED/GREEN, browser QA, individual frame appearance and physical-device acceptance remain pending. The imported animation uses the existing source animation, not newly authored motion. No main/develop merge.
+
+
 Source audit at `75bdde02b725dd6b3113e811726117c81aa4a46a`: the three classic Q skills currently reuse weapon stills in `src/game/content/heroes/classic-active.ts`; the three ES2 hero Q skills reuse their starting-skill stills in `src/game/content/heroes/index.ts`. `src/game/ui-art.ts` already resolves still/animated variants for six ES2 starting/progression IDs, and the existing hero-choice manifest records 384×384, 12 frames at 100 ms but pending visual QA. Direct inspection of the nine original stills shows rectangular dark painted backgrounds on the ES2 six and residual light background on the classic weapon reference art. A WebP alpha flag alone is not proof of a clean cutout.
 
 | Hero / source stem relative to `src/assets/es2/production/` | Active skill / choice reference |
