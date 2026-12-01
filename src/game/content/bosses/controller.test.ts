@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { hit, victoryConditionMet } from '../../combat'
 import { BALANCE } from '../../config'
+import { resolveMasteryRunConfig, resolveRunConfig } from '../difficulty/run-config'
 import { tickEnemies } from '../../enemies/ai'
 import { MODES, getMode } from '../../../meta/modes'
 import type { RunModeId } from '../../../meta/types'
@@ -12,13 +13,13 @@ import { BOSS_PACK } from '../packs/bosses'
 import { BOSS_ATTACKS, BOSS_DEFINITIONS, type BossId } from './definitions'
 import { createBossEncounterController, intersectsTelegraph, MAX_BOSS_PROJECTILES } from './controller'
 
-function setup(sequentialPhases = false) {
+function setup(sequentialPhases = false, masteryHealthCandidate = false) {
   const notices: string[] = []
   const audio: string[] = []
   const controller = createBossEncounterController({
     emit: event => notices.push(event.type),
     cue: id => audio.push(id),
-  }, { sequentialPhases })
+  }, { sequentialPhases, masteryHealthCandidate })
   const state = createState()
   state.mode = 'play'
   state.hero = createHero('knight')
@@ -514,5 +515,29 @@ describe('Stage 04 lethal overflow conservation',()=>{
     expect(candidate.state.kill).toBe(0)
     expect(candidate.state.stars).toHaveLength(0)
     expect(pending.deferredBossHit).toBeUndefined()
+  })
+})
+
+describe('Explicit mastery boss base-health screening candidate', () => {
+  it('does not change ordinary boss HP even with a mastery difficulty snapshot',()=>{
+    const {state,hooks,controller}=setup();state.runMode='standard';state.difficulty=resolveMasteryRunConfig('standard', 'd3', ['d3'])
+    expect(controller.spawn(state,'abyss-monarch',{x:100,y:0},hooks)?.max).toBe(3380)
+  })
+  it.each([['abyss-monarch','standard',4030],['frost-sovereign','cursed-expedition',5676]] as const)('replaces the %s base once in %s', (id,mode,hp)=>{
+    const {state,hooks,controller}=setup(true,true);state.runMode=mode;state.difficulty=resolveMasteryRunConfig(mode,'d3',['d3'])
+    const boss=controller.spawn(state,id,{x:100,y:0},hooks)!
+    expect(boss.hp).toBe(hp);expect(boss.max).toBe(hp);expect(boss.bossArtId).toBe(id)
+  })
+  it('rejects missing, lower-tier and mismatched snapshots without spawning or recording a boss',()=>{
+    const {state,hooks,controller}=setup(true,true);state.runMode='standard'
+    expect(controller.spawn(state,'abyss-monarch',{x:100,y:0},hooks)).toBeNull()
+    state.difficulty=resolveRunConfig('standard','d2',true,['d2'])
+    expect(controller.spawn(state,'abyss-monarch',{x:100,y:0},hooks)).toBeNull()
+    state.difficulty=resolveMasteryRunConfig('challenge', 'd3', ['d3'])
+    expect(controller.spawn(state,'abyss-monarch',{x:100,y:0},hooks)).toBeNull()
+    state.difficulty=resolveMasteryRunConfig('standard', 'd3', ['d3'])
+    expect(controller.spawn(state,'infernal-titan',{x:100,y:0},hooks)).toBeNull()
+    expect(controller.spawn(state,'eclipse-seraph',{x:100,y:0},hooks)).toBeNull()
+    expect(state.mobs).toHaveLength(0);expect(state.bossSpawned).toBe(false)
   })
 })

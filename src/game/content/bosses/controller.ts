@@ -329,7 +329,7 @@ export interface BossEncounterController {
  * Per-engine encounter controller, no global mutable AI and no changes to
  * legacy combat, victory rules, save format, or the integration-owned manifest.
  */
-export function createBossEncounterController(observer: BossEncounterObserver = {}, options: { readonly sequentialPhases?: boolean } = {}): BossEncounterController {
+export function createBossEncounterController(observer: BossEncounterObserver = {}, options: { readonly sequentialPhases?: boolean; readonly masteryHealthCandidate?: boolean } = {}): BossEncounterController {
   let encounter: Encounter | null = null
 
   function notify(event: BossEncounterEvent): void { observer.emit?.(event) }
@@ -424,7 +424,13 @@ export function createBossEncounterController(observer: BossEncounterObserver = 
       const definition = BOSS_DEFINITIONS[id]
       if (!definition) return null
       const modifiers = runModifiers(state)
-      const hp = Math.round(definition.health * modifiers.enemyHp)
+      let baseHealth = definition.health
+      // Explicit screening-only candidate; normal boss identity and attack set remain unchanged.
+      if (options.masteryHealthCandidate) {
+        if (state.difficulty?.difficulty !== 'd3' || state.difficulty.mode !== state.runMode || state.runMode === 'quick' || (id !== 'abyss-monarch' && id !== 'frost-sovereign')) return null
+        baseHealth = BALANCE.bosses.masteryHealthCandidate[id]
+      }
+      const hp = Math.round(baseHealth * modifiers.enemyHp)
       const boss: Mob = {
         x: point.x, y: point.y, type: 'boss', bossArtId: id,
         hp, max: hp, r: 48, speed: BALANCE.bosses.movement[id].speed * (modifiers.enemySpeed ?? 1), dmg: BALANCE.bosses.contactDamage * modifiers.enemyDamage,

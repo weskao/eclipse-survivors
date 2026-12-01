@@ -22,7 +22,7 @@ export const BALANCE = Object.freeze(tuning satisfies {
   weapons: { intervals: Record<WeaponKey, number> }
   events: { weights: Record<WorldEventKind, number> }
   enemies: { baseHp: Record<MobType, number>; contactDamage: Record<MobType | keyof typeof tuning.enemies.factions | BossId, number> }
-  bosses: { health: Record<BossId, number>; contactDamage: number; summonDamage: number }
+  bosses: { masteryHealthCandidate: Record<'abyss-monarch' | 'frost-sovereign', number>; health: Record<BossId, number>; contactDamage: number; summonDamage: number }
   modes: { objectives: Record<ObjectiveModeId, {
     timeLimitSeconds: number | null; surviveSeconds: number | null
     bossReadySeconds: number[]; relicReadySeconds: number[]
