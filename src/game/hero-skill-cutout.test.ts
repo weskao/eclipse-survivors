@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import HeroSpecialAction from '../components/es2/hero-roster/HeroSpecialAction.vue'
 import { resolveSkillChoiceArt } from './ui-art'
 import HeroActiveSummary from '../components/es2/hero-roster/HeroActiveSummary.vue'
 import LevelUpOverlay from '../components/LevelUpOverlay.vue'
@@ -62,6 +64,26 @@ describe('transparent animated hero skill cards', () => {
           }
           expect(frames).toBe(12)
         }
+      }
+    }
+  })
+  it('uses hero-specific static cutouts in the live Q control', () => {
+    for (const heroId of heroes) {
+      const wrapper = mount(HeroSpecialAction, { props: { heroId, active: true, snapshot: { cooldown: 0, stealth: 0, barrier: 0, companions: [] } } })
+      expect(wrapper.get('[data-hero-special-icon]').attributes('src')).toContain(heroId + '-special@3x-cutout.webp')
+      wrapper.unmount()
+    }
+  })
+  it('matches the uploaded manifest sizes and hashes', () => {
+    const root = 'src/assets/es2/production/heroes/'
+    const manifest = JSON.parse(readFileSync(root + 'hero-skill-cutout-manifest.json', 'utf8'))
+    expect(manifest.assets).toHaveLength(9)
+    for (const asset of manifest.assets) {
+      for (const kind of ['still', 'animated']) {
+        const bytes = readFileSync(root + asset[kind])
+        expect(bytes.length).toBe(asset[kind + 'Bytes'])
+        expect(createHash('sha256').update(bytes).digest('hex')).toBe(asset[kind + 'Sha256'])
+        if (kind === 'animated') expect(bytes.length).toBeLessThanOrEqual(1_200_000)
       }
     }
   })
