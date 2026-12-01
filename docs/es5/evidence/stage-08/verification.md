@@ -13,3 +13,7 @@ Parent 4aa8596: full verify succeeded at #46497377651, Hall WebKit failed separa
 ## Verified isolated M02/M03/M06 candidates at e3436c4
 
 Full CI #46562375172 succeeded, verify 142352950962 (288 Vitest files, 2898 tests passed, 29 skipped; typecheck/build/release checks successful) and Hall 142352950515 successful. Check isolated runtime slices only. Host and actual mythic combat/intermission effects, real epoch mechanics, UI, paired fairness and public reward/release acceptance remain open. Documentation follow-up changes no runtime or workflow.
+
+## Hall portability remediation
+
+At 0b052ab, #46563483572 verify passed; Hall native Linux WebKit tablet-768 crashed (job 142356555980) after documentation-only change. Port the identical tested Stage 11 native WebKit matrix, selector, and tests; Stage 05, 09, 10 and 11 already passed their respective native matrices. Confirmed contact browser script and HTML harness, controls and result scripts exist in Stage 08 before port. Preserve branch triggers, verify job, all 14 Hall checks and Linux gameplay/contact. No game code, timeouts or assertions altered. Linux WPE root cause remains open; exact new-head CI pending.

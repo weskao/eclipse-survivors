@@ -59,7 +59,16 @@ jobs:
         if: success() || failure()
 
   hall-browser:
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { shard: chromium, runner: ubuntu-24.04 }
+          - { shard: webkit-portrait, runner: macos-15 }
+          - { shard: webkit-landscape, runner: macos-15 }
+          - { shard: webkit-large, runner: macos-15 }
+          - { shard: gameplay, runner: ubuntu-24.04 }
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -72,24 +81,80 @@ jobs:
       - name: Install isolated browser tools
         run: |
           npm install --prefix .. --no-save --package-lock=false playwright@1.56.1
-          ../node_modules/.bin/playwright install --with-deps chromium webkit
-      - name: Verify real isolated Hall at representative viewports
+          if [[ "$RUNNER_OS" == 'macOS' ]]; then
+            ../node_modules/.bin/playwright install webkit
+          else
+            ../node_modules/.bin/playwright install --with-deps chromium webkit
+          fi
+      - name: Start isolated application
         run: |
           VITE_ES4_HALL=1 VITE_ES2_UNLOCKED=1 pnpm exec vite --host 127.0.0.1 --port 4173 --strictPort > /tmp/es4-hall.log 2>&1 &
           for i in {1..40}; do curl -sf http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           curl -fsS http://127.0.0.1:4173/ >/dev/null
+      - name: Capture runner memory baseline
+        if: matrix.shard != 'gameplay'
+        run: |
+          mkdir -p artifacts/es4-hall-browser
+          {
+            if [[ "$RUNNER_OS" == 'macOS' ]]; then
+              sysctl hw.memsize
+              vm_stat
+            else
+              free -h
+              df -h /dev/shm
+              cat /proc/self/cgroup
+              for path in /sys/fs/cgroup/memory.events /sys/fs/cgroup/memory.current /sys/fs/cgroup/memory.max; do
+                if test -r "$path"; then echo "$path"; cat "$path"; fi
+              done
+            fi
+          } > artifacts/es4-hall-browser/runner-before.txt
+      - name: Verify real isolated Hall at representative viewports
+        if: matrix.shard != 'gameplay'
+        env:
+          HALL_QA_SHARD: ${{ matrix.shard }}
+          DEBUG: pw:browser
+          DEBUG_COLORS: '0'
+        run: node scripts/es4-hall-browser-qa.mjs
+      - name: Collect crash diagnostics (does not suppress Hall failures)
+        if: failure() && matrix.shard != 'gameplay'
+        run: |
+          mkdir -p artifacts/es4-hall-browser
+          {
+            if [[ "$RUNNER_OS" == 'macOS' ]]; then
+              sysctl hw.memsize
+              vm_stat
+            else
+              free -h
+              df -h /dev/shm
+              cat /proc/self/cgroup
+              for path in /sys/fs/cgroup/memory.events /sys/fs/cgroup/memory.current /sys/fs/cgroup/memory.max; do
+                if test -r "$path"; then echo "$path"; cat "$path"; fi
+              done
+            fi
+            if [[ "$RUNNER_OS" == 'macOS' ]]; then
+              ps -axo pid,ppid,rss,comm | sort -k3,3nr | sed -n '1,25p'
+              ls -lt "$HOME/Library/Logs/DiagnosticReports" 2>/dev/null | sed -n '1,25p' || true
+            else
+              ps -eo pid,ppid,rss,comm --sort=-rss | sed -n '1,25p'
+              echo "Recent kernel memory/process diagnostics (if permitted):"
+              sudo -n dmesg 2>/dev/null | grep -Ei 'out of memory|oom.kill|killed process|segfault|webkit' | tail -n 50 || true
+            fi
+          } > artifacts/es4-hall-browser/runner-after.txt
+          cat artifacts/es4-hall-browser/runner-after.txt
+      - name: Verify controls and result skills
+        if: matrix.shard == 'gameplay'
+        run: |
           node scripts/es4-controls-browser-qa.mjs
-          node scripts/es4-hall-browser-qa.mjs
           node scripts/es4-result-skills-browser-qa.mjs
       - name: Contact damage and real browser stress evidence (independent of Hall result)
-        if: success() || failure()
+        if: (success() || failure()) && matrix.shard == 'gameplay'
         run: |
           curl -fsS http://127.0.0.1:4173/ >/dev/null
           PREVIEW_URL=http://127.0.0.1:4173/ node scripts/es4-contact-browser-qa.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: es4-hall-browser-evidence
+          name: es4-hall-browser-evidence-${{ matrix.shard }}
           path: |
             artifacts/es4-hall-browser/
             artifacts/es4-controls-browser/

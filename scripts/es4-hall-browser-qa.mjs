@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium, webkit } from 'playwright'
+import { hallBrowserCases } from './es4-hall-browser-matrix.mjs'
 
 const target=process.env.PREVIEW_URL??'http://127.0.0.1:4173/'
 const dir='artifacts/es4-hall-browser'
-const sizes=[['portrait-320',320,640,true],['portrait-390',390,844,true],['landscape-640',640,320,true],['landscape-844',844,390,true],['foldable-540',540,720,true],['tablet-768',768,1024,true],['desktop-1440',1440,900,false]]
+const cases=hallBrowserCases(process.env.HALL_QA_SHARD??'all')
 const report=[]
 await mkdir(dir,{recursive:true})
 // Use actual touch input for touch contexts; mouse clicks can leave misleading hover state.
@@ -22,8 +23,8 @@ async function assertHit(button,label){
   })
   assert.ok(info.height>=43&&info.width>0&&info.left>=-1&&info.right<=info.vw+1&&info.top>=-1&&info.bottom<=info.vh+1&&info.hit,label+': '+JSON.stringify(info))
 }
-for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
-  for(const [device,width,height,touch] of sizes){
+for(const [name,device,width,height,touch] of cases){
+    const driver=name==='chromium'?chromium:webkit
     // Isolate browser lifetime per viewport so a previous context cannot retain resources.
     const browser=await driver.launch({headless:true,...(name==='chromium'?{args:['--no-sandbox']}:{})})
     browser.on('disconnected',()=>console.log('Hall browser disconnected: '+name+'/'+device))
@@ -182,6 +183,6 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
         throw error
       }finally{await context.close()}
     }finally{await browser.close()}
-  }
 }
+assert.equal(report.length,cases.length)
 console.log('PASS '+report.length+' real application viewport checks')
