@@ -28,3 +28,7 @@ At 7bdd6f779011d25b9ee44f98e2b3267c744935ea, ecosystem #46655584422 passed all s
 ## Boss zone lifetime boundary
 
 Base 671f07fab09bb1270cb4ca1dc4027ede72a2d368; original controller blob 2a9d94af2f0b68dc066a930bd74a97486ab4c918. Port the Stage 01 0a498c3a exact shared hazard-function fix and real Darkness Field controller regression without changing stage-specific mechanics. Local extracted actual function with strike fixture: RED 2 failed / 3 passed → GREEN 5/5. Strictly pre-expiry scheduled pulses only, including valid terminal pulses; preserve cadence and one pulse per tick. Actual integrated Vitest and full CI pending; no balance or release acceptance.
+
+
+## Chapter original audio review
+Base de4fac4d78c172fb30ed596db901da9101b369d6. Missing chapter score/cue entries RED 9 → actual table/finite phrase checks GREEN 9/9; all opening phrases distinct, including legacy. Four original chapter/Boss P1-P3 motifs and 5 original cue phrases. Added scheduler and tone-table Vitest, responsive local gesture-only review page `tests/es5/chapter-iv-audio/index.html`, one existing audio context, independent volumes, no account storage, cancel RAF/interrupt on hidden, dispose on pagehide. These authored audio candidates are listenable in the isolated preview; gameplay binding intentionally remains open until actual chapter/B05/B06 runtime and original art are implemented/approved. Full exact-head CI, audible mix and device QA pending.

@@ -7,6 +7,7 @@ import type { ToneFn } from '../music'
  */
 export const ES2_SCENES = [
   'menu', 'exploration', 'combat', 'battle', 'elite', 'boss', 'victory', 'defeat',
+  'total-eclipse', 'chapter-eclipse-devourer-1', 'chapter-eclipse-devourer-2', 'chapter-eclipse-devourer-3',
 ] as const
 export type Es2Scene = typeof ES2_SCENES[number]
 
@@ -45,6 +46,22 @@ const THEMES: Record<Es2Scene, Theme> = {
   boss: {
     melody: [60, 63, 67, 66, 63, 60, 58, 54, 60, 65, 68, 67, 65, 63, 58, null],
     roots: [36, 39, 34, 38], beat: 0.205, wave: 'sawtooth', pressure: 3,
+  },
+  'total-eclipse': {
+    melody: [59,62,66,69,67,66,62,null,57,61,64,67,66,64,61,null],
+    roots: [35,39,33,37], beat: 0.43, wave: 'triangle', pressure: 1,
+  },
+  'chapter-eclipse-devourer-1': {
+    melody: [53,56,60,65,63,60,56,53,55,59,62,67,65,62,57,null],
+    roots: [29,32,34,27], beat: 0.32, wave: 'triangle', pressure: 2,
+  },
+  'chapter-eclipse-devourer-2': {
+    melody: [55,58,62,67,65,62,58,55,57,61,64,69,67,64,59,null],
+    roots: [31,34,36,29], beat: 0.282, wave: 'sawtooth', pressure: 3,
+  },
+  'chapter-eclipse-devourer-3': {
+    melody: [58,61,65,70,68,65,61,58,60,64,67,72,70,67,62,null],
+    roots: [34,37,39,32], beat: 0.243, wave: 'sawtooth', pressure: 3,
   },
   victory: {
     melody: [72, 76, 79, 84, 83, 79, 76, 72, 74, 77, 81, 84, 88, 84, 79, 72],
