@@ -4,24 +4,25 @@ import { t, formatNumber } from '../../../i18n'
 import { difficultyIds, resolveDifficultyPreview, type DifficultyId } from '../../../game/content/difficulty/run-config'
 import type { RunModeId } from '../../../meta/types'
 
-const props = defineProps<{ mode: RunModeId; value: DifficultyId }>()
+const props = defineProps<{ mode: RunModeId; value: DifficultyId; unlocked?: readonly DifficultyId[] }>()
 const emit = defineEmits<{ select: [difficulty: DifficultyId] }>()
 const labels = { d0: 'D0 · 旅人', d1: 'D1 · 遠征', d2: 'D2 · 精英' } as const
-const options = computed(() => difficultyIds.map(id => ({ id, available: resolveDifficultyPreview(props.mode, id) !== null })))
-const selected = computed(() => resolveDifficultyPreview(props.mode, props.value))
+const options = computed(() => difficultyIds.map(id => ({ id, compatible: resolveDifficultyPreview(props.mode, id) !== null, locked: props.unlocked !== undefined && !props.unlocked.includes(id) })))
+const selected = computed(() => props.unlocked !== undefined && !props.unlocked.includes(props.value) ? null : resolveDifficultyPreview(props.mode, props.value))
 const percent = (value: number) => formatNumber(Math.round(value * 100))
 </script>
 
 <template>
   <section class="es5-difficulty-preview" data-es5-difficulty-preview :aria-label="t('難度試玩')">
-    <h3>{{ t('難度試玩') }}</h3>
-    <p data-es5-preview-notice>{{ t('候選規則 · 不發放永久獎勵') }}</p>
+    <h3>{{ t(unlocked ? '遠征難度' : '難度試玩') }}</h3>
+    <p data-es5-preview-notice>{{ t(unlocked ? '本機獨立進度 · 完成 D1 標準遠征解鎖 D2' : '候選規則 · 不發放永久獎勵') }}</p>
     <div class="es5-difficulty-options" role="group" :aria-label="t('選擇試玩難度')">
       <button v-for="option in options" :key="option.id" type="button" data-ui-sfx="managed"
-        :data-es5-difficulty="option.id" :disabled="!option.available" :aria-pressed="value === option.id"
+        :data-es5-difficulty="option.id" :disabled="!option.compatible || option.locked" :aria-pressed="value === option.id"
         @click="emit('select', option.id)">
         {{ t(labels[option.id]) }}
-        <small v-if="!option.available">{{ t('不相容') }}</small>
+        <small v-if="option.locked">{{ t('尚未解鎖') }}</small>
+        <small v-else-if="!option.compatible">{{ t('不相容') }}</small>
       </button>
     </div>
     <div v-if="selected" class="es5-difficulty-modifiers" data-es5-modifiers aria-live="polite">

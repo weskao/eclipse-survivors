@@ -10,6 +10,8 @@ export interface ModeRecord { runs: number; wins: number; bestKills: number; bes
 export interface MetaState {
   version: 3 | 4
   hall?: HallProgress
+  /** Optional local V4 entitlement, granted only by committed D1 Standard completion. */
+  difficultyVeteranUnlocked?: true
   embers: number
   /** Local-only acknowledged cloud balance; never part of the uploaded document beyond its two fields. */
   cloudWallet?: CloudWallet
@@ -78,6 +80,7 @@ export function validateMetaState(raw: unknown): raw is MetaState {
     || raw.wins > raw.runs || !isObj(raw.research) || !isObj(raw.mastery)
     || !isObj(raw.discoveries) || !isObj(raw.modeRecords)
     || !uniqueStrings(raw.runIds, MAX_RUN_IDS, isRunId)) return false
+  if (raw.difficultyVeteranUnlocked !== undefined && (raw.version !== 4 || raw.difficultyVeteranUnlocked !== true)) return false
   // Narrow once outside closures: TypeScript does not retain indexed property guards in callbacks.
   const research = raw.research as Record<string, unknown>
   const mastery = raw.mastery as Record<string, unknown>

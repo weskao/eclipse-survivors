@@ -1,5 +1,6 @@
 import { BALANCE, researchCost, type ResearchId } from '../../config'
 import hallTuning from '../../balance/hall-effect-tuning.json'
+import { resolveDifficultySettlement, type DifficultyId } from '../difficulty/run-config'
 import type { RunStats } from '../../../meta/types'
 import { mergeMonsterKills, validMonsterKills, isNamedBoss, type MonsterId } from '../../monster-catalog'
 import {
@@ -24,6 +25,8 @@ export interface RunReceipt {
   heroId?: string
   /** Captured from the immutable Hall run snapshot at run start. */
   hallEmberBonus?: number
+  /** Set only by the local difficulty run host from its immutable run snapshot. */
+  difficulty?: DifficultyId
 }
 export interface GrantedReward { type: 'run' | 'achievement' | 'milestone'; id: string; embers: number }
 export interface ProgressResult { accepted: boolean; reason?: 'invalid' | 'duplicate' | 'ledger-full'; state: MetaState; rewards: GrantedReward[] }
@@ -156,9 +159,13 @@ export function applyCompletedRun(state: MetaState, receipt: RunReceipt): Progre
   if (Object.values(next.discoveries).some(ids => ids.length > MAX_DISCOVERIES)
     || next.cosmetics.length > 1024 || Object.keys(next.modeRecords).length > 256) return rejected('invalid')
   const base = runBaseEmbers(stats)
+  const difficulty = receipt.difficulty === undefined ? undefined : state.version === 4
+    ? resolveDifficultySettlement(state, stats, mode, receipt.difficulty, base) : null
+  if (difficulty === null) return rejected('invalid')
+  if (difficulty?.unlockVeteran) next.difficultyVeteranUnlocked = true
   const research = RESEARCH.find(x => x.id === 'ember-study')
   const bonus = Math.floor(base * ((research?.benefitPerRank ?? 0) * (next.research['ember-study'] ?? 0)))
-  const rewards: GrantedReward[] = [{ type: 'run', id: stats.id, embers: base + bonus + Math.floor(base * hallBonus) }]
+  const rewards: GrantedReward[] = [{ type: 'run', id: stats.id, embers: base + bonus + Math.floor(base * hallBonus) + (difficulty?.bonus ?? 0) }]
   // Evaluate in catalog order. A cosmetic unlocked here can satisfy a later collection achievement.
   for (const entry of ACHIEVEMENTS) {
     if (next.achievements.includes(entry.id) || !achievementEligible(entry.id, next, receipt)) continue

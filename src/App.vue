@@ -233,6 +233,7 @@ onBeforeUnmount(() => {
     :hero-id="ui.heroId"
     :run-mode="ui.runMode"
     :preview-difficulty="ui.previewDifficulty"
+    :difficulty-unlocks="ui.difficultyUnlocks"
     :version="version"
     :profile="ui.profile"
     :meta-state="ui.metaState"

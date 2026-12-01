@@ -192,7 +192,13 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   const hall = hallFeature()
   if (opts.screeningDifficulty !== undefined && (!unlockedPlaytest || !hall.playable || emulator || opts.profileStore))
     throw new Error('Difficulty screening requires isolated DEV Hall storage')
-  const difficultyPreview = import.meta.env.VITE_ES5_ASCENSION === '1' && unlockedPlaytest && hall.playable && !emulator && !opts.profileStore && opts.screeningDifficulty === undefined
+  const difficultyEnabled = unlockedPlaytest && hall.playable && !emulator && !opts.profileStore && opts.screeningDifficulty === undefined
+  const difficultyPreview = difficultyEnabled && import.meta.env.VITE_ES5_ASCENSION === '1'
+  const difficultyProgression = difficultyEnabled && import.meta.env.VITE_ES5_ASCENSION === '2'
+  const difficultySelection = difficultyPreview || difficultyProgression
+  const difficultyStorage = difficultyProgression ? (() => {
+    try { return accountStorage(localStorage, 'guest', 'es5.stage02.difficulty') } catch { return null }
+  })() : null
   const namespace = emulator ? 'emulator.' + runtime.projectId : 'account'
   const scopedStorage = (uid: string | null) => {
     if (!uid && !emulator) return undefined
@@ -200,8 +206,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   }
   // Unlocked test profiles remain in memory even when authenticated. A dedicated
   // demo project owns their test currency; live phone sign-in is identity-only.
-  const guestProfileStorage = unlockedPlaytest ? createUnlockedPlaytestProfileStorage() : scopedStorage(null)
-  const guestMetaStorage = unlockedPlaytest ? createUnlockedPlaytestMetaStorage(undefined, hall.playable) : scopedStorage(null)
+  const guestProfileStorage = difficultyProgression ? difficultyStorage : unlockedPlaytest ? createUnlockedPlaytestProfileStorage() : scopedStorage(null)
+  const guestMetaStorage = difficultyProgression ? difficultyStorage : unlockedPlaytest ? createUnlockedPlaytestMetaStorage(undefined, hall.playable) : scopedStorage(null)
   const unlockedAccounts = new Map<string, { profile: ReturnType<typeof createUnlockedPlaytestProfileStorage>; meta: ReturnType<typeof createUnlockedPlaytestMetaStorage> }>()
   let profileStore = opts.profileStore ?? createProfileStore(guestProfileStorage)
   // Injected legacy stores are retained for existing compatibility tests.
@@ -269,7 +275,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         }
       },
     }) : null
-  const settingsStorage = (() => { try { return localStorage } catch { return null } })()
+  const settingsStorage = difficultyProgression ? difficultyStorage : (() => { try { return localStorage } catch { return null } })()
   type SelectionKey = 'eclipseSelectedHero' | 'eclipseSelectedRunMode'
   const pendingSelectionWrites = new Set<SelectionKey>()
   // A failed write must not replace a newer in-memory choice with stale storage on Home.
@@ -317,12 +323,17 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (settingsStorage?.getItem('eclipseHeroHpBar') === 'off') initialHpBar = false
     if (settingsStorage?.getItem('eclipseHeroXpBar') === 'off') initialXpBar = false
   } catch { /* private browsing may block settings */ }
+  const unlockedDifficultyIds = (): readonly DifficultyId[] => {
+    const snapshot = metaStore?.get()
+    return snapshot?.status !== 'ready' ? [] : snapshot.state?.difficultyVeteranUnlocked ? difficultyIds : ['d0', 'd1']
+  }
   const ui = shallowReactive<UiState>({
     bossPhaseReveal: null, mode: 'menu', choice: s.choice, heroId: s.heroId, heroSpecial: null, musicOn: audio.musicOn, audioUnlocked: audio.unlocked, sfxOn: audio.sfxOn,
     musicVolume: audio.musicVolume, sfxVolume: audio.sfxVolume,
     settingsOpen: false, upgradeEffect: initialEffect, cameraShake: initialShake, heroHpBar: initialHpBar, heroXpBar: initialXpBar, hud: emptyHud(),
     upgrades: [], specialChoice: null, toastText: '', toastVisible: false, ending: '冒險結束', summary: '', coarsePointer: false,
-    ...(difficultyPreview ? { previewDifficulty: 'd1' as const } : {}),
+    ...(difficultySelection ? { previewDifficulty: 'd1' as const } : {}),
+    ...(difficultyProgression ? { difficultyUnlocks: unlockedDifficultyIds() } : {}),
     runMode: s.runMode, objectiveProgress: null, worldEventMarkers: [], worldEventChoice: null,
     profile: displayProfile(), metaState: metaStore?.get().state ?? null,
     metaStatus: metaStore?.get().status ?? null, runResult: null, resultSkills: [], rewards: null,
@@ -338,6 +349,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     ui.metaState = snapshot?.state ?? null
     ui.metaStatus = snapshot?.status ?? null
     ui.profile = displayProfile()
+    if (difficultyProgression) {
+      ui.difficultyUnlocks = unlockedDifficultyIds()
+      if (!ui.difficultyUnlocks.includes(ui.previewDifficulty ?? 'd1')) ui.previewDifficulty = 'd1'
+    }
   }
   let resumeAfterSettings = false
   let toastTimer = 0
@@ -589,6 +604,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
           heroId: stats.specializationId ? 'heroes:' + stats.specializationId : stats.hero,
           relicIds: inventorySnapshot(s).items.map(item => item.id),
           hallEmberBonus: s.hall?.ember,
+          ...(difficultyProgression ? { difficulty: s.difficulty?.difficulty } : {}),
         }) : null
       const previousCosmetics = new Set(before.state?.cosmetics ?? [])
       ui.rewards = {
@@ -639,16 +655,17 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   }
 
   function start(): void {
-    if (!walletReady()) return
+    if (!walletReady() || (difficultyProgression && s.mode !== 'menu' && s.mode !== 'result')) return
+    if (difficultyProgression) refreshMeta()
     warmBattleRenderer()
     // Account changes at results must not rewrite a completed run. Restore only
     // when the player starts another run or returns to the menu.
     if (s.mode === 'result') syncMenuSelection()
     // Explicit offline screening can evaluate locked candidate tiers without changing player unlocks.
-    const difficulty = difficultyPreview && ui.previewDifficulty !== undefined
+    const difficulty = difficultySelection && ui.previewDifficulty !== undefined
       ? resolveDifficultyPreview(ui.runMode, ui.previewDifficulty)
       : opts.screeningDifficulty === undefined ? undefined : resolveRunConfig(ui.runMode, opts.screeningDifficulty, true, difficultyIds)
-    if (difficultyPreview && !difficulty) return
+    if (difficultySelection && (!difficulty || (difficultyProgression && !unlockedDifficultyIds().includes(difficulty.difficulty)))) return
     ending = false
     ui.bossPhaseReveal = null
     if (metaStore && typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
@@ -1420,8 +1437,9 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     listen,
     mount,
     enableMenuAudio() { if (s.mode === 'menu' && audio.musicOn) wakeAudio() },
-    ...(difficultyPreview ? { selectDifficulty(difficulty: DifficultyId) {
-      if (s.mode !== 'menu' || ui.previewDifficulty === difficulty || !resolveDifficultyPreview(ui.runMode, difficulty)) return
+    ...(difficultySelection ? { selectDifficulty(difficulty: DifficultyId) {
+      if (s.mode !== 'menu' || ui.previewDifficulty === difficulty || !resolveDifficultyPreview(ui.runMode, difficulty)
+        || (difficultyProgression && !unlockedDifficultyIds().includes(difficulty))) return
       ui.previewDifficulty = difficulty
       wakeAudio()
       audio.playSfx('select')

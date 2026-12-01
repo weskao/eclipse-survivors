@@ -1187,3 +1187,40 @@ describe('Stage 02 isolated player difficulty preview', () => {
     } finally { vi.unstubAllEnvs() }
   })
 })
+
+
+describe('Stage 02 persistent local progression mode', () => {
+  it('unlocks D2 via the real Standard completion path and reloads only the dedicated save', () => {
+    vi.stubEnv('DEV', true)
+    vi.stubEnv('VITE_ES2_UNLOCKED', '1')
+    vi.stubEnv('VITE_ES4_HALL', '1')
+    vi.stubEnv('VITE_ES5_ASCENSION', '2')
+    const prefix = 'eclipse-survivors.es5.stage02.difficulty.guest:'
+    const clean = () => { for (const key of Object.keys(localStorage)) if (key.startsWith(prefix)) localStorage.removeItem(key) }
+    clean()
+    try {
+      const ordinary = localStorage.getItem(META_V3_HEAD_KEY)
+      const instance = createEngine({ audio: new SpyAudio() })
+      expect(instance.cloudWallet).toBeUndefined()
+      expect(instance.ui.difficultyUnlocks).toEqual(['d0', 'd1'])
+      instance.selectHero('knight')
+      instance.selectRunMode('standard')
+      instance.selectDifficulty?.('d2')
+      expect(instance.ui.previewDifficulty).toBe('d1')
+      instance.start()
+      instance.state.mobs = []
+      instance.state.time = 479.99
+      instance.state.bossSpawned = true
+      instance.state.bossDefeated = true
+      instance.advance(.033)
+      expect(instance.state.mode).toBe('result')
+      expect(instance.ui.metaState?.difficultyVeteranUnlocked).toBe(true)
+      expect(instance.ui.rewards!.embers).toBeGreaterThan(0)
+      const restored = createEngine({ audio: new SpyAudio() })
+      expect(restored.ui.difficultyUnlocks).toEqual(['d0', 'd1', 'd2'])
+      restored.selectDifficulty?.('d2')
+      expect(restored.ui.previewDifficulty).toBe('d2')
+      expect(localStorage.getItem(META_V3_HEAD_KEY)).toBe(ordinary)
+    } finally { clean(); vi.unstubAllEnvs() }
+  })
+})

@@ -27,7 +27,7 @@ import type { DifficultyId } from '../../../game/content/difficulty/run-config'
 
 const props = withDefaults(defineProps<{
   screen: 'menu' | 'level' | 'result' | 'hidden'
-  choice: JobId; heroId?: HeroId; runMode: RunModeId; version: string; previewDifficulty?: DifficultyId
+  choice: JobId; heroId?: HeroId; runMode: RunModeId; version: string; previewDifficulty?: DifficultyId; difficultyUnlocks?: readonly DifficultyId[]
   profile?: Profile; metaState?: MetaState | null; metaStatus?: 'ready' | 'blocked' | null
   upgrades?: readonly UpgradeDef[]
   ending?: string; summary?: string; runResult?: RunStats | null; rewards?: RunRewards | null
@@ -110,7 +110,7 @@ function confirmReset(): void { resetOpen.value = false; emit('reset') }
 <template>
   <div class="es2-system" :class="{ 'es2-system-still': stillPresentation }">
     <Es2MainMenu v-if="screen === 'menu' && !loading" :choice="choice" :hero-id="heroId" :run-mode="runMode" :version="version"
-      :profile="currentProfile" :needs-audio-unlock="musicOn && !audioUnlocked" :archive-view="archive" :preview-difficulty="previewDifficulty"
+      :profile="currentProfile" :needs-audio-unlock="musicOn && !audioUnlocked" :archive-view="archive" :preview-difficulty="previewDifficulty" :difficulty-unlocks="difficultyUnlocks"
       @select="emit('select', $event)" @select-hero="emit('selectHero', $event)" @mode="emit('mode', $event)" @difficulty="emit('difficulty', $event)" @start="emit('start')"
       @navigate="navigate" @settings="emit('settings')" @enable-audio="emit('enableAudio')">
       <template #account><slot name="account" /></template>

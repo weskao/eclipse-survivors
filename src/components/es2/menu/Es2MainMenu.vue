@@ -24,7 +24,7 @@ import { modeDurationLabel } from '../modes/mode-duration'
 import { modeIds, MODES, getModeBrief } from '../../../meta/modes'
 import type { Profile, RunModeId } from '../../../meta/types'
 import type { MenuView } from './model'
-const props = withDefaults(defineProps<{ choice: JobId; heroId?: HeroId; runMode: RunModeId; version: string; profile?: Profile; needsAudioUnlock?: boolean; archiveView?: MenuView; previewDifficulty?: DifficultyId }>(), { archiveView: 'main' })
+const props = withDefaults(defineProps<{ choice: JobId; heroId?: HeroId; runMode: RunModeId; version: string; profile?: Profile; needsAudioUnlock?: boolean; archiveView?: MenuView; previewDifficulty?: DifficultyId; difficultyUnlocks?: readonly DifficultyId[] }>(), { archiveView: 'main' })
 const titleParts = computed(() => t('暮境遠征').toUpperCase().split(' '))
 const biomeScenes = [
   'blood-moon-cathedral', 'cursed-forest', 'abyssal-necropolis', 'celestial-rift',
@@ -56,10 +56,10 @@ const detailStats = computed(() => detailClassic.value ? JOB[detailClassic.value
 const detailName = computed(() => detailClassic.value?.name ?? detailSpecialization.value?.label ?? '')
 const detailRole = computed(() => detailClassic.value?.role ?? detailSpecialization.value?.subtitle ?? '')
 const selectedMode = computed(() => MODES[props.runMode])
-const incompatiblePreview = computed(() => props.previewDifficulty !== undefined && !resolveDifficultyPreview(props.runMode, props.previewDifficulty))
+const incompatiblePreview = computed(() => props.previewDifficulty !== undefined && (!resolveDifficultyPreview(props.runMode, props.previewDifficulty) || (props.difficultyUnlocks !== undefined && !props.difficultyUnlocks.includes(props.previewDifficulty))))
 const previewStatus = computed(() => props.previewDifficulty === undefined ? '' : incompatiblePreview.value
   ? t('{tier} · 此難度不適用目前遠征', { tier: props.previewDifficulty.toUpperCase() })
-  : t('{tier} · 難度試玩', { tier: props.previewDifficulty.toUpperCase() }))
+  : t(props.difficultyUnlocks ? '{tier} · 遠征難度' : '{tier} · 難度試玩', { tier: props.previewDifficulty.toUpperCase() }))
 const modeTitle = computed(() => t(selectedMode.value.label).split(' · ')[0]!)
 const modeBrief = computed(() => t(getModeBrief(props.runMode)))
 const modeDuration = computed(() => modeDurationLabel(selectedMode.value.duration))
@@ -134,7 +134,7 @@ const moveHero = (event: KeyboardEvent, id: JobId): void => { void moveHeroSelec
             <HeroRoster :selected-id="heroId ?? choice" @select="selectSpecialization" @details="heroDetails.openModal($event)" />
           </section>
           <section v-show="page === 'modes'" id="es2ExpeditionPage" class="es2-mode-section" aria-labelledby="es2ModeTitle">
-            <Es2DifficultyPreview v-if="previewDifficulty" :mode="runMode" :value="previewDifficulty" @select="emit('difficulty', $event)" />
+            <Es2DifficultyPreview v-if="previewDifficulty" :mode="runMode" :value="previewDifficulty" :unlocked="difficultyUnlocks" @select="emit('difficulty', $event)" />
             <ModeChooser :value="runMode" :visible="page === 'modes' && archiveView === 'main'" @select="emit('mode', $event)" />
           </section>
         </div>

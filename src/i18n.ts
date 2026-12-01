@@ -9,6 +9,9 @@ export const LOCALE_STORAGE_KEY = 'eclipse-survivors-locale'
 
 const english = new Map<string, string>([
   ["難度試玩","Difficulty playtest"],
+  ["遠征難度","Expedition difficulty"],
+  ["本機獨立進度 · 完成 D1 標準遠征解鎖 D2","Isolated local progression · Clear D1 Standard to unlock D2"],
+  ["{tier} · 遠征難度","{tier} · Expedition difficulty"],
   ["選擇試玩難度","Choose playtest difficulty"],
   ["候選規則 · 不發放永久獎勵","Candidate rules · No permanent rewards"],
   ["D0 · 旅人","D0 · Adventurer"],

@@ -1,6 +1,6 @@
 import { BALANCE } from '../../config'
-import { getMode, MODES } from '../../../meta/modes'
-import type { RunModeId } from '../../../meta/types'
+import { getMode, isObjectiveModeId, MODES } from '../../../meta/modes'
+import type { RunModeId, RunStats } from '../../../meta/types'
 import type { GameState } from '../../types'
 
 export type DifficultyId = 'd0' | 'd1' | 'd2'
@@ -40,4 +40,20 @@ export function runModifiers(state: Pick<GameState, 'runMode' | 'difficulty'>): 
 export function resolveDifficultyPreview(mode: RunModeId, difficulty: DifficultyId): RunDifficultyConfig | null {
   try { return resolveRunConfig(mode, difficulty, true, difficultyIds) }
   catch (error) { if (error instanceof RangeError) return null; throw error }
+}
+
+
+/** Resolve the local normal-run difficulty grant inside the original atomic receipt. */
+export function resolveDifficultySettlement(state: { difficultyVeteranUnlocked?: true; cloudWallet?: unknown },
+  stats: RunStats, modeId: string, difficulty: DifficultyId, base: number) {
+  if (state.cloudWallet || modeId !== (isObjectiveModeId(stats.mode) ? 'modes:' + stats.mode : stats.mode)) return null
+  if (!Number.isSafeInteger(base) || base < 0) return null
+  try {
+    const config = resolveRunConfig(stats.mode, difficulty, true, state.difficultyVeteranUnlocked ? difficultyIds : ['d0', 'd1'])
+    return {
+      unlockVeteran: !state.difficultyVeteranUnlocked && config.difficulty === 'd1' && stats.mode === 'standard'
+        && stats.victory && stats.bossDefeated && Number.isFinite(stats.seconds) && stats.seconds >= (getMode('standard').duration ?? Infinity),
+      bonus: Math.floor(base * config.eligibleRewardBonus),
+    }
+  } catch (error) { if (error instanceof RangeError) return null; throw error }
 }
