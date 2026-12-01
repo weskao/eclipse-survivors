@@ -338,21 +338,21 @@ describe('Ranger survival build screening policy',()=>{
   })
 })
 
-// Additional matched cases reuse the existing expert fixed-movement observations as control.
+// Matched survival-build cases reuse both fixed and tactical movement controls.
 it.skipIf(process.env.ES5_ROLE_SCREENING_HERO!=='ranger')('role evidence screening Ranger survival build',()=>{
   const output=process.env.ES5_ROLE_SCREENING_OUTPUT!+'.ranger-build.jsonl'
   const codeSha=process.env.GITHUB_SHA, configSha=process.env.ES5_CONFIG_SHA
   if(!codeSha||!configSha)throw new Error('Missing pinned Ranger build screening context')
   const id='hero-trial:ranger:1',criteria=getHeroTrialCriteria(id)!
   writeFileSync(output,'')
-  for(const stage of ['fresh','legacy','early','mid','mature'] as const) for(const seed of [1,2,3]){
+  for(const stage of ['fresh','legacy','early','mid','mature'] as const) for(const seed of [1,2,3]) for(const combined of [false,true]){
     try{
       const engine=startFixture('ranger',stage,'quick',seed,true)
-      const result=driveScreening(engine,criteria.timeTargetSeconds,'expert',false,false,true)
+      const result=driveScreening(engine,criteria.timeTargetSeconds,'expert',false,combined,true)
       const stars=evaluateHeroTrial(id,criteria,engine.ui.runResult,result.telemetry.roleEvents,result.seconds)
       expect(engine.ui.heroTrialResult?.evaluation??null).toEqual(stars)
       if(stars)expect(engine.ui.heroTrialResult?.saved).toBe(true)
-      appendFileSync(output,JSON.stringify({heroId:'ranger',stage,seed,policy:'expert',codeSha,configSha,survivalRanger:true,outcome:result.outcome,
+      appendFileSync(output,JSON.stringify({heroId:'ranger',stage,seed,policy:'expert',codeSha,configSha,survivalRanger:true,...(combined?{tacticalRanger:true}:{}),outcome:result.outcome,
         seconds:result.seconds,roleEvents:result.telemetry.roleEvents,stars,diagnostics:trialDiagnostics(result)})+'\n')
     }finally{resetFixture()}
   }

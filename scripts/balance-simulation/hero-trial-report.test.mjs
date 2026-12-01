@@ -7,11 +7,11 @@ const rows = () => trialMatrix().map(({ kind, hero, tier, stage, seed, policy, t
   kind, hero, row: { ...context, heroId: hero, tier, stage, seed, policy, timedKnightGuard, tacticalRanger, survivalRanger,
     outcome: 'censored', stars: null, roleEvents: 0, seconds: 180 }
 }))
-test('requires the exact 417 observations including later tiers and all paired policies', () => {
+test('requires the exact 432 observations including later tiers and all paired policies', () => {
   const data = rows()
   const result = collectTrialEvidence(data, context)
-  assert.equal(result.expected, 417)
-  assert.equal(result.valid, 417)
+  assert.equal(result.expected, 432)
+  assert.equal(result.valid, 432)
   assert.equal(result.ok, true)
   assert.equal(result.groups['knight:1'].censored, 45)
   assert.equal(result.groups['knight:guard'].censored, 30)
@@ -19,6 +19,7 @@ test('requires the exact 417 observations including later tiers and all paired p
   assert.equal(result.groups['ranger:movement-false'].censored, 15)
   assert.equal(result.groups['ranger:movement-true'].censored, 15)
   assert.equal(result.groups['ranger:build-survival'].censored,15)
+  assert.equal(result.groups['ranger:build-combined'].censored,15)
   assert.equal(collectTrialEvidence(data.slice(1), context).ok, false)
   assert.equal(collectTrialEvidence([...data, data[0]], context).ok, false)
 })
@@ -42,7 +43,7 @@ test('keeps censored separate from losses and accepts only consistent stars', ()
 
 test('matches 15 survival candidates to existing fixed movement controls and rejects invalid candidate evidence',()=>{
   const cases=trialMatrix()
-  const candidate=cases.filter(c=>c.kind==='ranger-build')
+  const candidate=cases.filter(c=>c.kind==='ranger-build'&&!c.tacticalRanger)
   const control=cases.filter(c=>c.kind==='ranger-move'&&!c.tacticalRanger)
   assert.equal(candidate.length,15)
   assert.deepEqual(candidate.map(({stage,seed})=>[stage,seed]),control.map(({stage,seed})=>[stage,seed]))
@@ -60,7 +61,18 @@ test('rejects missing, negative or non-finite elapsed seconds in every screening
       entry.row.seconds = seconds
       const result = collectTrialEvidence(data, context)
       assert.equal(result.ok, false, `${kind}: ${String(seconds)}`)
-      assert.equal(result.valid, 416)
+      assert.equal(result.valid, 431)
     }
   }
+})
+
+test('requires all 15 combined movement and survival build cases with exact paired controls',()=>{
+  const cases=trialMatrix(),candidate=cases.filter(c=>c.kind==='ranger-build'&&c.tacticalRanger===true)
+  const control=cases.filter(c=>c.kind==='ranger-move'&&c.tacticalRanger===true)
+  assert.equal(candidate.length,15)
+  assert.deepEqual(candidate.map(({stage,seed})=>[stage,seed]),control.map(({stage,seed})=>[stage,seed]))
+  const data=rows(),i=data.findIndex(x=>x.kind==='ranger-build'&&x.row.tacticalRanger===true)
+  assert.equal(collectTrialEvidence(data.filter((_,j)=>i!==j),context).ok,false)
+  data[i].row.tacticalRanger=undefined
+  assert.equal(collectTrialEvidence(data,context).ok,false)
 })

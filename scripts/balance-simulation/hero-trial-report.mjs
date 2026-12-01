@@ -14,8 +14,8 @@ export function trialMatrix() {
     cases.push({kind:'guard',hero:'knight',tier:1,stage,policy:'expert',seed,timedKnightGuard})
   for (const stage of STAGES) for (const seed of SEEDS) for (const tacticalRanger of [false,true])
     cases.push({kind:'ranger-move',hero:'ranger',tier:1,stage,policy:'expert',seed,tacticalRanger})
-  for (const stage of STAGES) for (const seed of SEEDS)
-    cases.push({kind:'ranger-build',hero:'ranger',tier:1,stage,policy:'expert',seed,survivalRanger:true})
+  for (const stage of STAGES) for (const seed of SEEDS) for (const combined of [false,true])
+    cases.push({kind:'ranger-build',hero:'ranger',tier:1,stage,policy:'expert',seed,survivalRanger:true,...(combined?{tacticalRanger:true}:{})})
   return cases
 }
 const key = c => JSON.stringify([c.kind,c.hero,c.tier,c.stage,c.policy,c.seed,c.timedKnightGuard ?? null,c.tacticalRanger ?? null,c.survivalRanger ?? null])
@@ -34,7 +34,7 @@ export function collectTrialEvidence(entries, context) {
         typeof stars.runId!=='string' || !stars.runId || typeof stars.clear!=='boolean' || typeof stars.role!=='boolean' || typeof stars.time!=='boolean'
         || stars.clear!==(row.outcome==='win') || (stars.time&&!stars.clear))) {errors.push('Invalid evidence: '+identity);continue}
     seen.add(identity)
-    const group = groups[hero+':'+(kind==='guard'?'guard':kind==='ranger-move'?'movement-'+String(c.tacticalRanger):kind==='ranger-build'?'build-survival':c.tier)] ??= {win:0,loss:0,censored:0,role:0,three:0}
+    const group = groups[hero+':'+(kind==='guard'?'guard':kind==='ranger-move'?'movement-'+String(c.tacticalRanger):kind==='ranger-build'?(c.tacticalRanger?'build-combined':'build-survival'):c.tier)] ??= {win:0,loss:0,censored:0,role:0,three:0}
     group[row.outcome]++
     if(stars?.role) group.role++
     if(stars?.clear&&stars.role&&stars.time) group.three++
