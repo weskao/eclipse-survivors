@@ -15,3 +15,7 @@ Run #46493749683: verify, Chromium, WebKit portrait and gameplay passed; WebKit 
 ## Standard clear receipt guard
 
 Carry the shared Chapter III unlock correction from Stage 10 `e0adc0d` into both chapter gates, with added Chapter IV regression. Identical actual shared function extracted in local Node 22 RED 4 failed / 2 passed → GREEN 6/6 for early, non-finite and mismatched mode; actual store-backed Vitest for both wrappers and exact CI pending. Finite duration comes from canonical Standard mode config; legacy modeId fallback preserved. No wallet, save schema or public launch change.
+
+## Verified candidate acceptance at 0abd2ed
+
+Full workflow #46498212917 attempt 2 succeeded: verify job 142351415089 (284 Vitest files, 2851 passed, 28 skipped; typecheck, build, release check successful), native macOS WebKit portrait, landscape and large shards, Linux Chromium Hall and Linux gameplay all successful. Mark only the chapter receipt guard and browser matrix subtasks checked; chapter mechanics, actual host integration, art, physical device acceptance and release gates remain open. Linux WPE-native crash root cause is not claimed fixed. Documentation-only follow-up does not change code or workflow; its own HEAD verification remains separate.

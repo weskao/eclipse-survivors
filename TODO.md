@@ -571,9 +571,9 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 
 ### Stage 11 — Chapter IV
 - [ ] S11-01: Chapter III-gated candidate unlock and shared invasion actor budget (implementation submitted; exact-head CI and chapter integration pending).
-  - [ ] Require finite canonical Standard duration and matching settled-mode ID for both chapter unlocks; shared actual-source isolated RED 4/6 failed → GREEN 6/6, both wrapper Vitest and exact CI pending.
+  - [x] Require finite canonical Standard duration and matching settled-mode ID for both chapter unlocks; isolated RED 4/6 failed → GREEN 6/6; both wrapper Vitest and full CI at 0abd2ed (#46498212917 attempt 2) passed. Host integration remains open.
 - [ ] S11-SCOPE: Chapter IV, B06, distinct mechanics, final achievements; domain ownership, TDD and evidence per roadmap.
-  - [ ] Hall CI process isolation: preserve all 14 engine/viewport checks across fresh runners, separate gameplay coverage; selection RED 2 failed → GREEN 3 passed. Native WPE invalid opcode at 5b60454 (#46495023485); macOS WebKit Hall comparison added, Linux gameplay retained. Browser OS matrix RED 1 → GREEN 1; native result pending, Linux-specific root cause open.
+  - [x] Hall CI process isolation: preserve all 14 engine/viewport checks across fresh runners, separate gameplay coverage; selection RED 2 failed → GREEN 3 passed. At 0abd2ed (#46498212917 attempt 2), all native WebKit Hall, Linux Chromium and gameplay jobs passed; Linux WPE-specific root cause and physical device QA remain open.
 - [ ] S11-GATE: Independently release-ready (all applicable verification).
 - [ ] S11-MERGED: Authorized integration and reverify.
 - [ ] S11-PUBLISHED: Authorized deployment/tag/Release.
