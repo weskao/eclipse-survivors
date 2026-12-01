@@ -556,6 +556,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 - [ ] S07-PRODUCTION: Public gameplay verified.
 
 ### Stage 08 — Endgame Expansion
+- [ ] Hostile faction final-lifetime collision parity: port Stage 03 ed1e8283 regression to byte-identical projectile function; extracted RED 2 failed / 4 passed → GREEN 6/6, actual runtime Vitest/CI and renewed paired balance evidence pending.
 - [x] S08-OVERFLOW: Inherit Stage 04 lethal overflow conservation and extend isolated ordered phase gate to all four bosses; actual-source gate RED 2/8 → GREEN 8/8,  No public mythic form or attacks. Real controller.test.ts (64 tests) and full CI #46575618370 passed at 100f0950; actual mythic content/host remains open.
 - [ ] S08-SCOPE: M02 mythic rush, M03 endless abyss, M06 chaos rotation; own receipt rules; domain ownership, TDD and evidence per roadmap.
   - [x] M03 isolated epoch timeline: exact 180-second boundaries, repeat after 900, simulation pause/reset, capped candidate pressure, real major-event identity checks preserved. Isolated 8/8 GREEN; full CI #46562375172 at e3436c4 passed. No public variant or new reward path.
