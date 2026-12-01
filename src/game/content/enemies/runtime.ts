@@ -5,6 +5,8 @@ import { absorbSoulLink, grantSoulLink, tickSoulLink, type SoulLink } from './so
 import type { RunModifiers } from '../difficulty/run-config'
 import { ENEMY_DEFINITIONS, type FactionAffix, type FactionKind } from './definitions'
 
+/** Shared front guard geometry: damage and its warning must agree. */
+export const FACTION_FRONT_GUARD_DOT = .35
 export const MAX_FACTION_ENEMIES = 130
 export const MAX_FACTION_PROJECTILES = 100
 export const MAX_FACTION_ZONES = 64
@@ -224,7 +226,7 @@ export function damageFactionEnemy(
   if (e.kind === 'shield-guardian') {
     const dx = sourceX - e.x, dy = sourceY - e.y
     const length = Math.sqrt(squared(dx, dy))
-    if (length > 0 && (dx * e.facingX + dy * e.facingY) / length > 0.35) {
+    if (length > 0 && (dx * e.facingX + dy * e.facingY) / length > FACTION_FRONT_GUARD_DOT) {
       multiplier *= e.variant === 'spellguard' ? (isIronwallActive(e) ? BALANCE.enemies.ironwallCandidate.damageMultiplier : 1) : 0.3
     }
   }

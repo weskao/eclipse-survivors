@@ -47,3 +47,22 @@ describe('faction Canvas 2D telegraph adapter', () => {
     expect(reduced.arc).toHaveBeenCalled()
   })
 })
+
+
+it.each([[4, 100, 1, false, true], [4, 100, -1, true, true], [3.99, 100, 1, false, false], [4, 1000, 1, false, false]] as const)('draws only an active visible frontal Spellguard arc: %s/%s/%s/%s', (phase, x, facingX, reduced, visible) => {
+  const runtime = createFactionRuntime()
+  const guard = spawnFactionEnemy(runtime, 'shield-guardian', x, 100, { variant: 'spellguard' })!
+  guard.ironwallPhase = phase; guard.facingX = facingX; guard.facingY = 0
+  const before = JSON.stringify(runtime)
+  const canvas = mockCanvas()
+  drawFactionTelegraphs(canvas as unknown as CanvasRenderingContext2D, runtime, 0, 0, reduced, 300, 300)
+  expect(canvas.arc).toHaveBeenCalledTimes(visible ? 1 : 0)
+  if (visible) {
+    const facing = Math.atan2(0, facingX)
+    const half = Math.acos(.35)
+    expect(canvas.arc).toHaveBeenCalledWith(x, 100, 36, facing - half, facing + half)
+  }
+  expect(JSON.stringify(runtime)).toBe(before)
+  expect(canvas.save).toHaveBeenCalledTimes(1)
+  expect(canvas.restore).toHaveBeenCalledTimes(1)
+})

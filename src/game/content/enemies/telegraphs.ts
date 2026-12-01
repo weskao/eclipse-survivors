@@ -1,9 +1,11 @@
 import { BALANCE } from '../../config'
 import { ENEMY_DEFINITIONS } from './definitions'
-import type { FactionRuntime } from './runtime'
+import { FACTION_FRONT_GUARD_DOT, isIronwallActive, type FactionRuntime } from './runtime'
 import { activeSoulLink } from './soul-link'
 import { drawZoneMotes } from '../../render/energy-art'
 import { drawEnemyRelease, drawEnemyZone } from '../../render/enemy-motion'
+
+const frontHalfAngle = Math.acos(FACTION_FRONT_GUARD_DOT)
 
 /**
  * Read-only Canvas 2D warning overlay for the integration-owned renderer.
@@ -20,6 +22,16 @@ export function drawFactionTelegraphs(
   ctx.globalAlpha = 0.7
   for (const enemy of runtime.enemies) {
     if (enemy.hp <= 0) continue
+    if (enemy.variant === 'spellguard' && enemy.ironwallPhase !== undefined && isIronwallActive(enemy)) {
+      const x = enemy.x + ox, y = enemy.y + oy, radius = enemy.radius + 8
+      if (visible(x, y, radius)) {
+        const facing = Math.atan2(enemy.facingY, enemy.facingX)
+        ctx.strokeStyle = '#9dd9ee'
+        ctx.globalAlpha = reduced ? .85 : .65 + .2 * Math.min(1, (BALANCE.enemies.ironwallCandidate.periodSeconds - enemy.ironwallPhase) / .25)
+        ctx.beginPath(); ctx.arc(x, y, radius, facing - frontHalfAngle, facing + frontHalfAngle); ctx.stroke()
+        ctx.globalAlpha = .7
+      }
+    }
     if ((enemy.releaseFx ?? 0) > 0 && enemy.kind !== 'fire-imp' && enemy.kind !== 'plague-carrier' && enemy.affix !== 'frost') {
       const beam = enemy.kind === 'crystal-sentinel'
       const size = beam ? 400 : enemy.kind === 'necromancer' ? 220 : enemy.kind === 'dark-archer' || enemy.kind === 'frost-wraith' ? 64 : (enemy.radius + 50) * 2
