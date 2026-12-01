@@ -306,8 +306,9 @@ function advanceProjectiles(e: Encounter, dt: number, hooks: GameHooks): void {
 function advanceHazards(e: Encounter, dt: number, hooks: GameHooks): void {
   for (const h of e.hazards) {
     // A stationary zone has a warning and a visible 0.8-second damage pulse.
+    const livePulse = h.remaining > 0 && h.pulse < h.remaining
     h.pulse -= dt
-    if (h.pulse <= 0 && h.remaining > 0) {
+    if (h.pulse <= 0 && livePulse) {
       strike(e.state, h.telegraph, hooks, false)
       h.pulse = 0.8
     }

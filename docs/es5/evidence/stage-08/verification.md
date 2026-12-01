@@ -33,3 +33,8 @@ Base ef4d0930c3626a79cfbc5a2e431465df6974ba13; original mythic-rush.ts blob e23d
 ## Exact-head candidate verification
 
 At a60fe522e47a1027de9a704b888c428f3df0a400, ecosystem #46596039355 verify 142465286915: 288 Vitest files, 2900 passed / 29 skipped, typecheck/build/release check and all five Hall/gameplay jobs succeeded. mythic-rush.test.ts 8/8. Actual host-owned effects and settlement are not implemented by this fix. Mark only this isolated subtask; actual content, paired balance, physical devices and release gates stay open. Documentation-only follow-up.
+
+
+## Boss zone lifetime boundary
+
+Base 2616d16d8e3df08c59714ed8757eaafb388df4b8; original controller blob c01d3a30c2eada1bfedee382987a0b6c7c1682c2. Port the Stage 01 0a498c3a exact shared hazard-function fix and real Darkness Field controller regression without changing stage-specific mechanics. Local extracted actual function with strike fixture: RED 2 failed / 3 passed → GREEN 5/5. Strictly pre-expiry scheduled pulses only, including valid terminal pulses; preserve cadence and one pulse per tick. Actual integrated Vitest and full CI pending; no balance or release acceptance.

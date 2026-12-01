@@ -141,6 +141,27 @@ describe('independent premium boss content', () => {
     expect(state.damageTaken).toBeGreaterThan(0)
   })
 
+  it.each([{ remaining: .2, hit: false }, { remaining: .9, hit: true }])('resolves zone pulses only before expiry ($remaining seconds remaining)', ({ remaining, hit }) => {
+    const { state, hooks, controller } = setup()
+    controller.spawn(state, 'abyss-monarch', { x: 160, y: 0 }, hooks)
+    const hero = state.hero!
+    hero.inv = 100
+    const fan = BOSS_ATTACKS['shadow-fan']
+    const field = BOSS_ATTACKS['darkness-field']
+    controller.tick(state, .01, hooks)
+    controller.tick(state, fan.windup + .01, hooks)
+    controller.tick(state, fan.recover + .01, hooks)
+    controller.tick(state, field.windup + .01, hooks)
+    controller.tick(state, field.duration! - remaining, hooks)
+    const zone = controller.snapshot(state).telegraphs.find(t => t.attackId === 'darkness-field' && t.stage === 'active')!
+    expect(zone).toBeDefined()
+    hero.x = zone.x; hero.y = zone.y; hero.inv = 0
+    const before = state.damageTaken
+    controller.tick(state, .8, hooks)
+    if (hit) expect(state.damageTaken).toBeGreaterThan(before)
+    else expect(state.damageTaken).toBe(before)
+  })
+
   it('bounds active projectiles even over repeated attacks and applies swept hits only once', () => {
     const { state, hooks, controller } = setup()
     controller.spawn(state, 'abyss-monarch', { x: 160, y: 0 }, hooks)
