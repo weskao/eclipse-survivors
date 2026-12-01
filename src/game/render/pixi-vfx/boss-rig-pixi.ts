@@ -1,5 +1,5 @@
 import { Container, Sprite, type Texture } from 'pixi.js'
-import { ABYSS_RIG_PARTS, FROST_RIG_PARTS, TITAN_RIG_PARTS, SERAPH_RIG_PARTS, SERAPH_SEGMENTED_WINGS, hasSegmentedSeraphWings, TITAN_SEGMENTED_LEGS, ABYSS_CLOTH_PARTS, SERAPH_HALO_PARTS, hasRigParts, sampleBossRig, type BossRigPart, type BossRigId } from './boss-rig'
+import { ABYSS_RIG_PARTS, FROST_RIG_PARTS, TITAN_RIG_PARTS, SERAPH_RIG_PARTS, SERAPH_SEGMENTED_WINGS, hasSegmentedSeraphWings, TITAN_SEGMENTED_LEGS, ABYSS_CLOTH_PARTS, SERAPH_HALO_PARTS, hasRigParts, createBossRigPoseSampler, type BossRigPart, type BossRigId } from './boss-rig'
 import type { BossBodyMotion } from '../../content/bosses/controller'
 
 // Optional imported review assets. Missing pieces never enter the render path.
@@ -133,10 +133,11 @@ export function createBossRig(id: BossRigId, textures: Partial<Record<BossRigPar
   // The authored diagonal staff is attached to the screen-left hand. Grip pivot is provisional.
   const staff = frost ? part(left.elbow, 'staff', -.05, .19, .77, .35, .70) : undefined
   if (staff) staff.rotation = -.48
+  const samplePose = createBossRigPoseSampler()
   return {
     root,
     pose(motion: BossBodyMotion, clock: number, x: number, y: number, size: number) {
-      const p = sampleBossRig(motion, clock)
+      const p = samplePose(motion, clock)
       root.position.set(x, y); root.scale.set(size)
       body.position.y = titan ? p.bob * .3 : p.bob; body.rotation = p.lean
       if (cloak) cloak.rotation = p.cloth - p.lean * .3

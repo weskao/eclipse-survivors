@@ -13,7 +13,8 @@ Target branch: `feature/es4-adventurer-hall-skill-ecosystem`. Check an individua
 - [x] Implement initial Pixi Container/Sprite hierarchy and deterministic idle, move, windup, attack, recover and hurt sampling for Abyss P2; `7ddeb1c1`.
 - [x] Shared P2 registry routes all four Boss identities through one global switch and per-ID lazy asset cache; each preserves fallback for disabled/reduced motion and unsupported states.
 - [ ] Extend rig registry/attachment schema to P1/P3 and validate all states; no Boss-specific switches.
-- [ ] Smooth interruption blending, directional movement, stable anatomical joints and normalized scales; use the authoritative encounter clock, never a second ticker.
+- [x] Implement per-rig 100ms visual-only crossfade on body-pose transitions; reset across clock rewind or gaps above 250ms; isolated interruption and steady-state regression checks passed. No second ticker.
+- [ ] Validate interruption blending in real battles, directional movement, stable anatomical joints and normalized scales; use the authoritative encounter clock.
 - [x] Add Frost P2 selection cases and repair settings switch regression (previous CI #46488883982 expected seven switches, now eight including the new opt-in). Full suite pending.
 - [ ] Add focused RED/GREEN regression tests for loading, ownership, state transitions, interruption and fallback.
 
@@ -57,7 +58,10 @@ Target branch: `feature/es4-adventurer-hall-skill-ecosystem`. Check an individua
 - [x] Implement optional atomic Seraph head/halo pair with original head fallback, articulated Titan hip/knee parts and original legs fallback, Abyss split robe and Frost/Seraph cloak replacement. Experimental opt-in only; isolated group and motion checks passed.
 - [ ] Batch 44 assembled live visual QA: knee/foot contact, robe overlap, halo placement and source-edge artifacts; verify native per-part 3× density and mesh deformation before promotion.
 - [x] Batch 45 review ZIP delivered: ten transparent phase attachment PNGs (Abyss P1/P3 and Frost P1/P3), four manifests, README/import.sh/checksums. Both destructive and non-destructive simulated converter + local Git push passed with zero committed PNG.
-- [ ] Batch 45 remote import, binary integrity, remaining P1/P3 parts and phase-specific art/anchor validation. Three source-edge contacts; no incomplete phase activation.
+- [x] Batch 45 remote WebP-only import at `c8557f42`: ten WebP, four manifests, zero PNG. Independently recomputed all ten SHA-256 hashes, byte counts, RIFF dimensions and alpha flags; all matched.
+- [ ] Batch 45 remaining P1/P3 parts and phase-specific art/anchor validation. Three source-edge contacts; no incomplete phase activation.
+- [x] Batch 46 review ZIP delivered: twelve transparent original-pixel PNG parts for Titan and Seraph P1/P3, four manifests, README/import.sh/checksums. Both destructive and non-destructive converter simulations completed local Git commit/push, twelve WebP and zero PNG.
+- [ ] Batch 46 remote import and binary verification; confirm native 3× density, cutout fringes, pivots and remaining phase-specific body/limb attachments. Do not duplicate the embedded Titan core or enable incomplete rigs.
 - [ ] Batch 42/43 source fringes, pivot alignment, actual native 3× density and live assembly visual approval.
 - [ ] Author realistic canonical faceless gold/ivory body, crown, halo, wings, arms and robes; segmented feather and cloth assets.
 - [ ] Assemble P1/P2/P3; wing and robe motion, actual skills, transform and death, with bounded secondary motion.

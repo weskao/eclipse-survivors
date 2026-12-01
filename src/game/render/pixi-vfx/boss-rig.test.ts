@@ -1,12 +1,36 @@
 import { describe, expect, it } from 'vitest'
 import type { BossBodyMotion, BossSnapshot } from '../../content/bosses/controller'
-import { selectBossRig, sampleBossRig, hasSegmentedSeraphWings, SERAPH_SEGMENTED_WINGS, TITAN_SEGMENTED_LEGS, ABYSS_CLOTH_PARTS, SERAPH_HALO_PARTS, hasRigParts } from './boss-rig'
+import { selectBossRig, sampleBossRig, hasSegmentedSeraphWings, SERAPH_SEGMENTED_WINGS, TITAN_SEGMENTED_LEGS, ABYSS_CLOTH_PARTS, SERAPH_HALO_PARTS, hasRigParts, createBossRigPoseSampler } from './boss-rig'
 
 const body = (pose: BossBodyMotion['pose'], progress = 0, phase: 1 | 2 | 3 = 2): BossBodyMotion => ({ pose, progress, phase, x: 0, y: 0 })
 const snapshot = (id: BossSnapshot['id'] = 'abyss-monarch', phase: 1 | 2 | 3 = 2): BossSnapshot =>
   ({ id, phase, bodyMotion: body('idle', 0, phase), telegraphs: [], projectiles: [] })
 
 describe('boss rig routing', () => {
+  it('blends interrupted visual poses without changing steady-state sampling or carrying across clock resets', () => {
+    const sample = createBossRigPoseSampler()
+    expect(sample(body('attack', 0), 1).cast).toBe(1)
+    expect(sample(body('hurt', .5), 1.016).cast).toBe(1)
+    const mid = sample(body('hurt', .5), 1.066)
+    expect(mid.cast).toBeGreaterThan(0)
+    expect(mid.cast).toBeLessThan(1)
+    expect(sample(body('hurt', .5), 1.13).cast).toBe(0)
+    expect(sample(body('idle'), 2).cast).toBe(0)
+    expect(sample(body('attack', 0), .5).cast).toBe(1)
+    const steady = createBossRigPoseSampler()
+    expect(steady(body('windup', .5), 0).cast).toBeCloseTo(.5)
+    expect(steady(body('windup', .75), .016).cast).toBeCloseTo(.84375)
+  })
+  it('starts another interruption from the last displayed pose and keeps paused samples stable', () => {
+    const sample = createBossRigPoseSampler()
+    sample(body('attack', 0), 1)
+    sample(body('hurt', .5), 1.016)
+    const mid = sample(body('hurt', .5), 1.066)
+    const next = sample(body('move'), 1.066)
+    expect(next.cast).toBeCloseTo(mid.cast)
+    expect(sample(body('move'), 1.066)).toEqual(next)
+  })
+
   it('replaces each optional attachment group only when every member is available', () => {
     for (const group of [TITAN_SEGMENTED_LEGS, ABYSS_CLOTH_PARTS, SERAPH_HALO_PARTS]) {
       expect(hasRigParts(group, () => true)).toBe(true)

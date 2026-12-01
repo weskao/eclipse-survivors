@@ -42,3 +42,43 @@ export function sampleBossRig(body: BossBodyMotion, seconds: number) {
   const kneeRight = Math.max(0, -stride / .12) * .18
   return { cast, lean, stride, kneeLeft, kneeRight, wing, outerWing, bob: Math.sin(clock * 2.2) * .018, cloth: Math.sin(clock * 2.8) * .04, orbit: Math.sin(clock * 1.8) * .06 }
 }
+
+type RigPose = ReturnType<typeof sampleBossRig>
+
+/** One short visual-only crossfade per rig. No simulation or ticker ownership. */
+export function createBossRigPoseSampler() {
+  let previous: RigPose | undefined
+  let previousPose: BossBodyMotion['pose'] | undefined
+  let from: RigPose | undefined
+  let start = 0
+  let lastClock = NaN
+  return (body: BossBodyMotion, seconds: number) => {
+    const target = sampleBossRig(body, seconds)
+    const elapsed = seconds - lastClock
+    if (!Number.isFinite(elapsed) || elapsed < 0 || elapsed > .25) {
+      from = undefined
+    } else if (previous && previousPose !== body.pose) {
+      from = previous
+      start = seconds
+    }
+    previousPose = body.pose
+    lastClock = seconds
+    if (from) {
+      const t = Math.max(0, Math.min(1, (seconds - start) / .10))
+      if (t >= 1) from = undefined
+      else {
+        const blend = t * t * (3 - 2 * t)
+        const mix = (a: number, b: number) => a + (b - a) * blend
+        target.cast = mix(from.cast, target.cast)
+        target.lean = mix(from.lean, target.lean)
+        target.stride = mix(from.stride, target.stride)
+        target.kneeLeft = mix(from.kneeLeft, target.kneeLeft)
+        target.kneeRight = mix(from.kneeRight, target.kneeRight)
+        target.wing = mix(from.wing, target.wing)
+        target.outerWing = mix(from.outerWing, target.outerWing)
+      }
+    }
+    previous = target
+    return target
+  }
+}
