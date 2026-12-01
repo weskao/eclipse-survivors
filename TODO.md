@@ -549,11 +549,11 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 ### Stage 07 — Mythic Awakening II
 - [ ] S07-OVERFLOW: Inherit Stage 04 lethal overflow conservation and extend isolated ordered phase gate to all four bosses; actual-source gate RED 2/8 → GREEN 8/8, real controller tests/CI pending. No public mythic form or attacks.
 - [ ] S07-SCOPE: B03/B04, D4–D5 and compatible A01–12; no unimplemented oath; domain ownership, TDD and evidence per roadmap.
-  - [ ] Isolated D3–D5 stat resolver with only A01–03 effective stat oaths, immutable capped combined modifiers and ordinary tier parity; 11 isolated checks passed, real spawn Vitest/CI pending. No UI/settlement or mythic activation.
-  - [ ] A05 Barren Land candidate: immutable two-point snapshot, shared healing owner, relic/cap interactions and D1 parity; isolated Node RED 5 failed → GREEN 7 passed; real Vitest, CI and paired screening pending.
+  - [x] Isolated D3–D5 stat resolver with only A01–03 effective stat oaths, immutable capped combined modifiers and ordinary tier parity; 11 isolated checks passed, real spawn Vitest and full CI #46562974636 at b951987 passed. No UI/settlement or mythic activation.
+  - [x] A05 Barren Land candidate: immutable two-point snapshot, shared healing owner, relic/cap interactions and D1 parity; isolated Node RED 5 failed → GREEN 7 passed; real Vitest and full CI #46562974636 at b951987 passed; paired screening pending.
   - [x] A06 Broken Pact candidate: one fewer ordinary reroll, same display/action allowance, special tiers and Hall ownership preserved; isolated RED 4 failed → GREEN 8 passed; full CI #46494484300 at d4e5cd0 passed (candidate only, paired screening/public activation pending).
   - [x] A04 Blood Moon Horde candidate: replaces scheduled swarm composition without increasing count or cadence; legacy/faction, mode and duplicate guards. Isolated RED 4 failed → GREEN 6 passed; full CI #46496746900 at e160880 passed; UI/paired screening remains open.
-  - [ ] A11 Chaos Gate candidate: one extra distinct challenge marker per run within current event budget, no extra scheduler, compatible standard/endless/challenge only. Isolated source RED 2/5 → GREEN 5/5; actual runtime Vitest/CI and paired balance pending.
+  - [x] A11 Chaos Gate candidate: one extra distinct challenge marker per run within current event budget, no extra scheduler, compatible standard/endless/challenge only. Isolated source RED 2/5 → GREEN 5/5; actual runtime Vitest and full CI #46562974636 at b951987 passed; paired balance pending.
   - [ ] B03/B04 mechanics, remaining A07–10/A12, unlock compatibility and actual reward acceptance pending; no public selection until complete.
 - [ ] S07-GATE: Independently release-ready (all applicable verification).
 - [ ] S07-MERGED: Authorized integration and reverify.

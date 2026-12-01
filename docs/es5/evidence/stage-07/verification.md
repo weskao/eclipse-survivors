@@ -17,3 +17,7 @@ Base `d4e5cd02d8c4a223ff237e97f7299bf20f0edef7` full verification run #464944843
 ## A11 Chaos Gate (isolated candidate)
 
 A04 parent e160880 passed full #46496746900. A11 three provisional oath points; compatible Standard, Endless, Challenge only, reject objective-mode overlap until tested. At an accepted ordinary world-event pulse, attempt at most one extra challenge-capable distinct marker per run, only when capacity and no pending objective permit; reuse existing placement, marker budget and choice/receipt owner. Failed placement is retryable on a later normal pulse, reset clears the extra marker allowance, scene change does not renew it. No extra timer, auto reward or permanent wallet change. Actual source spawn and scheduler-tail extracted into JS isolate with real event settings and deterministic fixture event definitions: RED 2 failed/3 passed, GREEN 5/5. Full director and live-state Vitest plus balance assertions added; native game CI pending. Reward points are candidate only; actual pressure and no-effect cases need paired acceptance.
+
+## Verified A01–06 and A11 candidates at b951987
+
+Full verification #46562974636 succeeded: verify 142354847314 (287 files, 2898 Vitest passed, 29 skipped, typecheck/build/check-release) and Hall succeeded. Mark the existing stat resolver, A05 and A11 isolated implementation subtasks; A04 and A06 previously checked. No claim of paired fairness, A07–10/A12, mythic combat, UI, actual rewards or physical device acceptance. This documentation-only follow-up changes no runtime or workflow.
