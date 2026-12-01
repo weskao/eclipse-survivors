@@ -28,3 +28,8 @@ Base 263eb5070699103474822500bd1b741a4fc57107. Ruling: use a Standard D2 clear a
 ## Explicit mastery base-health screening candidate
 
 Base 7285164ec1cdd4d1655f21ba9d5fb99e2a92ea32; original controller blob 63274b15444169633d1f13170eb090090ae5a5dc. B01 3100 and B02 3300 at D3 from the existing design spec, centralized in bosses.json. Replace base before existing combined multiplier once. An explicit controller screening option is required; reject absent/lower/incompatible/mismatched mode snapshot, not a silent ordinary spawn. No change to ordinary controller, identity, attacks or public mode. Local Node 22.16.0 --experimental-strip-types --test with extracted actual spawn HP calculation and minimal configuration/mode fixtures: RED 3 failed / 1 passed → GREEN 4/4. Actual controller integration regressions added; full CI pending. Candidate numerical balance, real distinct attacks/art/cues and release gates remain open. The option alone does not represent a mythic form.
+
+
+## Boss zone lifetime boundary
+
+Base 5578161d501c5686af8bc87a0499fb2ab636c818; original controller blob fca624b4fbda90e0beff55e21d214e3582cb35ef. Port the Stage 01 0a498c3a exact shared hazard-function fix and real Darkness Field controller regression without changing stage-specific mechanics. Local extracted actual function with strike fixture: RED 2 failed / 3 passed → GREEN 5/5. Strictly pre-expiry scheduled pulses only, including valid terminal pulses; preserve cadence and one pulse per tick. Actual integrated Vitest and full CI pending; no balance or release acceptance.
