@@ -29,6 +29,7 @@ export function collectTrialEvidence(entries, context) {
     const stars = row.stars
     if (row.codeSha!==context.codeSha || row.configSha!==context.configSha || (kind!=='guard' && kind!=='ranger-move' && row.heroId!==hero)
       || !['win','loss','censored'].includes(row.outcome) || !Number.isSafeInteger(row.roleEvents) || row.roleEvents<0
+      || !Number.isFinite(row.seconds) || row.seconds<0
       || (row.outcome==='censored' ? stars!==null : !stars || stars.trialId!==`hero-trial:${hero}:${c.tier}` ||
         typeof stars.runId!=='string' || !stars.runId || typeof stars.clear!=='boolean' || typeof stars.role!=='boolean' || typeof stars.time!=='boolean'
         || stars.clear!==(row.outcome==='win') || (stars.time&&!stars.clear))) {errors.push('Invalid evidence: '+identity);continue}

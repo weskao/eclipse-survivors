@@ -5,7 +5,7 @@ import { trialMatrix, collectTrialEvidence } from './hero-trial-report.mjs'
 const context = { codeSha: 'code', configSha: 'config' }
 const rows = () => trialMatrix().map(({ kind, hero, tier, stage, seed, policy, timedKnightGuard, tacticalRanger, survivalRanger }) => ({
   kind, hero, row: { ...context, heroId: hero, tier, stage, seed, policy, timedKnightGuard, tacticalRanger, survivalRanger,
-    outcome: 'censored', stars: null, roleEvents: 0 }
+    outcome: 'censored', stars: null, roleEvents: 0, seconds: 180 }
 }))
 test('requires the exact 417 observations including later tiers and all paired policies', () => {
   const data = rows()
@@ -51,4 +51,16 @@ test('matches 15 survival candidates to existing fixed movement controls and rej
   assert.equal(collectTrialEvidence([...data,data[i]],context).ok,false)
   data[i].row.survivalRanger=false
   assert.equal(collectTrialEvidence(data,context).ok,false)
+})
+
+test('rejects missing, negative or non-finite elapsed seconds in every screening group', () => {
+  for (const kind of ['first','later','guard','ranger-move','ranger-build']) {
+    for (const seconds of [undefined, null, -1, NaN, Infinity, '180']) {
+      const data = rows(), entry = data.find(x => x.kind === kind)
+      entry.row.seconds = seconds
+      const result = collectTrialEvidence(data, context)
+      assert.equal(result.ok, false, `${kind}: ${String(seconds)}`)
+      assert.equal(result.valid, 416)
+    }
+  }
 })
