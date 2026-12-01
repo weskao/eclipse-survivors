@@ -21,3 +21,7 @@ At 0b052ab, #46563483572 verify passed; Hall native Linux WebKit tablet-768 cras
 ## Native matrix acceptance at 74cdb54
 
 Full CI #46574453107 succeeded: verify 142393326272 and all five browser/gameplay shards (142393325874, 142393326075, 142393326121, 142393326193, 142393326279) passed. Mark only the CI portability subtask checked. Actual M02/M03/M06 integration, fairness, art/device and release acceptance remain open. Documentation follow-up changes no runtime/workflow.
+
+## Exact-head four-boss isolated overflow verification
+
+At 100f0950f039d48555e00ab486ab9215a69a40cf, ecosystem #46575618370, verify 142397229604: 288 files, 2898 Vitest passed, 29 skipped; typecheck/build/release checks and all five browser/gameplay shards succeeded. controller.test.ts (64 tests) includes isolated ordered phase and lethal overflow describe blocks. Check only the isolated overflow contract, not live mythic forms or boss encounter activation. Remaining combat integration, fairness, assets and physical-device/release gates stay open. Documentation-only follow-up.
