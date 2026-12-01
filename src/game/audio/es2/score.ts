@@ -7,6 +7,7 @@ import type { ToneFn } from '../music'
  */
 export const ES2_SCENES = [
   'menu', 'exploration', 'combat', 'battle', 'elite', 'boss', 'victory', 'defeat',
+  'mythic-abyss-monarch-1', 'mythic-abyss-monarch-2', 'mythic-abyss-monarch-3', 'mythic-frost-sovereign-1', 'mythic-frost-sovereign-2', 'mythic-frost-sovereign-3', 'mythic-infernal-titan-1', 'mythic-infernal-titan-2', 'mythic-infernal-titan-3', 'mythic-eclipse-seraph-1', 'mythic-eclipse-seraph-2', 'mythic-eclipse-seraph-3',
 ] as const
 export type Es2Scene = typeof ES2_SCENES[number]
 
@@ -45,6 +46,54 @@ const THEMES: Record<Es2Scene, Theme> = {
   boss: {
     melody: [60, 63, 67, 66, 63, 60, 58, 54, 60, 65, 68, 67, 65, 63, 58, null],
     roots: [36, 39, 34, 38], beat: 0.205, wave: 'sawtooth', pressure: 3,
+  },
+  'mythic-abyss-monarch-1': {
+    melody: [57,60,64,63,60,57,55,51,57,62,65,64,62,60,55,null],
+    roots: [33,36,31,35], beat: 0.34, wave: 'triangle', pressure: 2,
+  },
+  'mythic-abyss-monarch-2': {
+    melody: [59,62,66,65,62,59,57,53,59,64,67,66,64,62,57,null],
+    roots: [35,38,33,37], beat: 0.299, wave: 'triangle', pressure: 3,
+  },
+  'mythic-abyss-monarch-3': {
+    melody: [62,65,69,68,65,62,60,56,62,67,70,69,67,65,60,null],
+    roots: [38,41,36,40], beat: 0.258, wave: 'triangle', pressure: 3,
+  },
+  'mythic-frost-sovereign-1': {
+    melody: [73,76,79,83,81,79,76,72,74,77,81,84,81,77,74,null],
+    roots: [49,41,43,47], beat: 0.39, wave: 'sine', pressure: 2,
+  },
+  'mythic-frost-sovereign-2': {
+    melody: [75,78,81,85,83,81,78,74,76,79,83,86,83,79,76,null],
+    roots: [51,43,45,49], beat: 0.343, wave: 'sine', pressure: 3,
+  },
+  'mythic-frost-sovereign-3': {
+    melody: [78,81,84,88,86,84,81,77,79,82,86,89,86,82,79,null],
+    roots: [54,46,48,52], beat: 0.296, wave: 'sine', pressure: 3,
+  },
+  'mythic-infernal-titan-1': {
+    melody: [48,51,55,58,57,55,51,48,50,53,57,60,58,55,50,null],
+    roots: [28,31,33,30], beat: 0.32, wave: 'sawtooth', pressure: 2,
+  },
+  'mythic-infernal-titan-2': {
+    melody: [50,53,57,60,59,57,53,50,52,55,59,62,60,57,52,null],
+    roots: [30,33,35,32], beat: 0.282, wave: 'sawtooth', pressure: 3,
+  },
+  'mythic-infernal-titan-3': {
+    melody: [53,56,60,63,62,60,56,53,55,58,62,65,63,60,55,null],
+    roots: [33,36,38,35], beat: 0.243, wave: 'sawtooth', pressure: 3,
+  },
+  'mythic-eclipse-seraph-1': {
+    melody: [62,66,69,73,72,69,66,62,64,67,71,74,73,71,67,null],
+    roots: [39,42,45,37], beat: 0.37, wave: 'triangle', pressure: 2,
+  },
+  'mythic-eclipse-seraph-2': {
+    melody: [64,68,71,75,74,71,68,64,66,69,73,76,75,73,69,null],
+    roots: [41,44,47,39], beat: 0.326, wave: 'triangle', pressure: 3,
+  },
+  'mythic-eclipse-seraph-3': {
+    melody: [67,71,74,78,77,74,71,67,69,72,76,79,78,76,72,null],
+    roots: [44,47,50,42], beat: 0.281, wave: 'triangle', pressure: 3,
   },
   victory: {
     melody: [72, 76, 79, 84, 83, 79, 76, 72, 74, 77, 81, 84, 88, 84, 79, 72],
@@ -157,4 +206,11 @@ export function createEs2Score(): Es2Score {
       previous = null
     },
   }
+}
+
+
+export function mythicScoreScene(enabled: boolean, boss: string | undefined, phase: number): Es2Scene | undefined {
+  if (!enabled || !boss || !Number.isInteger(phase) || phase < 1 || phase > 3) return undefined
+  const scene = `mythic-${boss}-${phase}`
+  return ES2_SCENES.includes(scene as Es2Scene) ? scene as Es2Scene : undefined
 }
