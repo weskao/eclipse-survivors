@@ -77,3 +77,20 @@ describe('isolated M02 Mythic Rush candidate',()=>{
     }
   })
 })
+
+describe('M02 intermission terminal-state precedence',()=>{
+  for(const terminal of ['withdrawn','defeat'] as const) {
+    it('does not acknowledge a choice if its host commit ends the run: '+terminal,()=>{
+      const {run:r,ready}=fixture();r.tick(300)
+      const a=ready(ids[0]);expect(r.registerBoss(a)).toBe(true);a.hp=0;expect(r.defeatMob(a)).toBe(true)
+      expect(r.chooseIntermission('heal',()=>{
+        if(terminal==='withdrawn') r.withdraw()
+        else r.heroDefeated({hp:0})
+        return true
+      })).toBe(false)
+      expect(r.snapshot()).toMatchObject({status:terminal,clears:1,intermission:false})
+      expect(r.nextBoss()).toBeNull()
+      expect(r.chooseIntermission('heal',()=>true)).toBe(false)
+    })
+  }
+})

@@ -49,7 +49,7 @@ export function createMythicRushRuntime(isMythicActor: (actor: Mob) => boolean) 
       if (status !== 'active' || !intermission || choosing || !['heal','upgrade','relic'].includes(kind)) return false
       choosing = true
       try {
-        if (commit({kind, healMissingFraction: kind === 'heal' ? rule.healMissingFraction : 0}) !== true) return false
+        if (commit({kind, healMissingFraction: kind === 'heal' ? rule.healMissingFraction : 0}) !== true || !intermission) return false
         intermission = false; return true
       } catch { return false } finally { choosing = false }
     },
