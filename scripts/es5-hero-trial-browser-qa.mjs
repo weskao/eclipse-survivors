@@ -28,6 +28,12 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
         assert.equal(await menu.locator('[data-trial-earned]').count(),3)
         const tiers=menu.locator('[data-trial-tier]')
         assert.equal(await tiers.count(),3,label+' three tier actions')
+        assert.deepEqual(await menu.locator('[data-trial-tier-stars]').allTextContents(),['★ 0/3','★ 0/3','★ 0/3'],label+' visible individual tier history')
+        for(const option of await tiers.all()) {
+          const metrics=await option.locator('[data-trial-tier-stars]').evaluate(el=>({size:parseFloat(getComputedStyle(el).fontSize),width:el.getBoundingClientRect().width,parent:el.parentElement.getBoundingClientRect().width}))
+          assert.ok(metrics.size>=11 && metrics.width<=metrics.parent,label+' readable tier history '+JSON.stringify(metrics))
+          assert.ok((await option.getAttribute('aria-label')).includes('0/3'),label+' accessible tier history')
+        }
         for(const tier of [1,2,3]){
           const option=menu.locator('[data-trial-tier="'+tier+'"]')
           await option.scrollIntoViewIfNeeded()

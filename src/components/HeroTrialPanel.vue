@@ -5,29 +5,38 @@ import { HERO_TRIAL_TIERS, getHeroTrialCriteria, getHeroTrialDefinition, type He
 import type { HeroId } from '../game/types'
 import { BOSS_DEFINITIONS } from '../game/content/bosses/definitions'
 import { t } from '../i18n'
+import { resolveTrialPanelId, trialStarsEarned } from './hero-trial-panel-model'
 const props = defineProps<{ engine: Engine; variant: 'menu' | 'hud' | 'result' }>()
 const ui = props.engine.ui
 const empty: TrialStars = { clear: false, role: false, time: false }
 const selectedTier = ref<HeroTrialTier>(1)
-const id = computed<HeroTrialId>(() => ui.heroTrialProgress?.trialId ?? ui.heroTrialResult?.evaluation.trialId ?? `hero-trial:${ui.heroId}:${selectedTier.value}`)
+const id = computed(() => resolveTrialPanelId(props.variant, ui.heroId, selectedTier.value, ui.heroTrialProgress?.trialId, ui.heroTrialResult?.evaluation.trialId))
 const criteria = computed(() => getHeroTrialCriteria(id.value))
 const encounter = computed(() => getHeroTrialDefinition(id.value))
 const tierLabels = { 1: 'I', 2: 'II', 3: 'III' } as const
+const tiers = computed(() => HERO_TRIAL_TIERS.map(tier => ({ tier, label: tierLabels[tier], earned: trialStarsEarned(ui.metaState?.heroTrialRecords?.[`hero-trial:${ui.heroId}:${tier}` as HeroTrialId]) })))
 const heading = computed(() => t('英雄試煉 {tier}（測試）', { tier: tierLabels[encounter.value?.tier ?? 1] }))
 const assaultLabels = { 'titan-march': '重甲攻勢', 'elite-invasion': '菁英入侵', 'swarm-rush': '魔物群襲', encirclement: '包圍攻勢', 'ranged-assault': '遠程攻勢', 'treasure-rush': '寶藏攻勢', 'eclipse-surge': '星蝕攻勢' } as const
 const labels: Record<HeroId, string> = { knight: '抵擋有效攻擊', ranger: '命中不同菁英與首領', wizard: '多目標主動技能傷害', shadowblade: '有效突襲目標', 'spirit-summoner': '召喚物命中不同目標', 'crimson-paladin': '實際屏障吸收' }
 const role = computed(() => labels[encounter.value?.hero ?? ui.heroId])
-const progress = computed(() => props.variant === 'menu' ? null : ui.heroTrialProgress)
+const progress = computed(() => props.variant !== 'menu' && ui.heroTrialProgress?.trialId === id.value ? ui.heroTrialProgress : null)
 const stars = computed(() => props.variant === 'result' ? ui.heroTrialResult?.evaluation ?? empty : ui.metaState?.heroTrialRecords?.[id.value] ?? empty)
 const entries = computed(() => [{ label: '通關星', earned: stars.value.clear }, { label: '技巧星', earned: stars.value.role }, { label: '時間星', earned: stars.value.time }])
 </script>
 <template>
   <section v-if="criteria" data-hero-trial-preview :data-trial-variant="variant" class="trial-panel" :aria-label="heading">
-    <strong>{{ heading }}</strong>
+    <header class="trial-heading">
+      <strong>{{ heading }}</strong>
+      <span v-if="variant === 'result'" class="trial-total" :aria-label="t('已取得 {earned}/3 顆星', { earned: trialStarsEarned(stars) })"><span aria-hidden="true">★</span> {{ trialStarsEarned(stars) }}/3</span>
+    </header>
     <div v-if="variant === 'menu'" class="trial-tiers" role="group" :aria-label="t('試煉階級')">
-      <button v-for="tier in HERO_TRIAL_TIERS" :key="tier" type="button" class="es2-secondary" :data-trial-tier="tier" :aria-pressed="selectedTier === tier" @click="selectedTier = tier">{{ tierLabels[tier] }}</button>
+      <button v-for="option in tiers" :key="option.tier" type="button" class="es2-secondary" :data-trial-tier="option.tier" :aria-pressed="selectedTier === option.tier" :aria-label="t('試煉 {tier}：{earned}/3 顆星', { tier: option.label, earned: option.earned })" @click="selectedTier = option.tier">
+        <span class="trial-tier-name">{{ option.label }}</span>
+        <span class="trial-tier-stars" data-trial-tier-stars aria-hidden="true">★ {{ option.earned }}/3</span>
+      </button>
     </div>
-    <small>{{ t('英雄技巧：{role} {current}/{target}', { role: t(role), current: progress?.roleEvents ?? 0, target: criteria.roleTarget }) }}</small>
+    <small v-if="variant === 'menu'">{{ t('英雄技巧：{role}（目標 {target}）', { role: t(role), target: criteria.roleTarget }) }}</small>
+    <small v-else>{{ t('英雄技巧：{role} {current}/{target}', { role: t(role), current: progress?.roleEvents ?? 0, target: criteria.roleTarget }) }}</small>
     <progress v-if="variant === 'hud' && progress" class="trial-progress" data-trial-role-progress :aria-label="t(role)" :max="criteria.roleTarget" :value="Math.min(progress.roleEvents, criteria.roleTarget)" />
     <small>{{ t('時間目標：{seconds} 秒內通關', { seconds: criteria.timeTargetSeconds }) }}</small>
     <template v-if="progress">
@@ -48,15 +57,26 @@ const entries = computed(() => [{ label: '通關星', earned: stars.value.clear 
 </template>
 <style scoped>
 .trial-panel{display:grid;gap:.25rem;min-width:0;max-width:100%;padding:.5rem .65rem;border:1px solid #bc9e6855;border-radius:8px;background:#152030;color:#f4e1ba;overflow-wrap:anywhere}
-.trial-panel small{line-height:1.35;color:#c8ced5}
-.trial-progress{width:100%;height:.4rem;accent-color:#eac88a}
+.trial-heading{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-width:0}
+.trial-heading strong{font-size:clamp(.85rem,2vw,1rem);line-height:1.35}
+.trial-total{flex-shrink:0;color:#ffe2a2;font-size:.85rem;font-variant-numeric:tabular-nums}
+.trial-panel small{font-size:max(11px,.75rem);line-height:1.4;color:#c8ced5}
+.trial-progress{width:100%;height:.5rem;accent-color:#eac88a}
 .trial-panel [data-time-available="false"]{color:#ffb0a8}
 .trial-panel [data-trial-role-achieved]{color:#b9e5ce}
 .trial-panel button{min-height:44px;width:100%;white-space:normal}
 .trial-tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}
-.trial-tiers button[aria-pressed="true"]{border-color:#eac88a;color:#fff0cc}
+.trial-tiers button{display:grid;place-content:center;justify-items:center;gap:.1rem;padding:.35rem .25rem;min-width:0;border:1px solid #8d806444;background:#202c3b;cursor:pointer}
+.trial-tier-name{font-size:.95rem;font-weight:700;line-height:1.15}
+.trial-tier-stars{color:#c6b28a;font-size:max(11px,.72rem);font-variant-numeric:tabular-nums;white-space:nowrap}
+.trial-tiers button[aria-pressed="true"]{border-color:#eac88a;color:#fff0cc;background:#453b2b;box-shadow:inset 0 -2px #eac88a}
+.trial-tiers button[aria-pressed="true"] .trial-tier-stars{color:#ffe2a2}
+.trial-panel button:focus-visible{outline:2px solid #ffe2a2;outline-offset:2px}
+@media(hover:hover) and (pointer:fine){.trial-tiers button:hover{border-color:#eac88a;background:#354050}}
 .trial-stars{display:flex;gap:.5rem;flex-wrap:wrap;font-size:.8rem}
 .trial-stars span[data-trial-earned="true"]{color:#ffe2a2}
 .trial-stars span[data-trial-earned="false"]{color:#aeb8c5}
-.trial-panel[data-trial-variant="hud"]{font-size:.75rem;gap:.15rem}
+.trial-panel[data-trial-variant="menu"] [data-hero-trial-start]{background:#55442b;border:1px solid #eac88a;color:#fff0cc;font-weight:700;cursor:pointer}
+@media(hover:hover) and (pointer:fine){.trial-panel[data-trial-variant="menu"] [data-hero-trial-start]:hover{background:#6b5434}}
+.trial-panel[data-trial-variant="hud"]{font-size:max(11px,.75rem);gap:.2rem}
 </style>
