@@ -7,6 +7,7 @@ import type { ToneFn } from '../music'
  */
 export const ES2_SCENES = [
   'menu', 'exploration', 'combat', 'battle', 'elite', 'boss', 'victory', 'defeat',
+  'intermission', 'abyss-endless', 'chaos',
 ] as const
 export type Es2Scene = typeof ES2_SCENES[number]
 
@@ -45,6 +46,18 @@ const THEMES: Record<Es2Scene, Theme> = {
   boss: {
     melody: [60, 63, 67, 66, 63, 60, 58, 54, 60, 65, 68, 67, 65, 63, 58, null],
     roots: [36, 39, 34, 38], beat: 0.205, wave: 'sawtooth', pressure: 3,
+  },
+  intermission: {
+    melody: [62, 65, 69, null, 72, 69, 65, 62, 64, 67, 71, null, 69, 65, 62, null],
+    roots: [38, 41, 43, 36], beat: 0.54, wave: 'sine', pressure: 0,
+  },
+  'abyss-endless': {
+    melody: [58, 62, 65, 62, 57, 60, 65, null, 58, 63, 67, 65, 62, 58, 55, null],
+    roots: [34, 39, 41, 33], beat: 0.31, wave: 'triangle', pressure: 2,
+  },
+  chaos: {
+    melody: [68, 71, 75, 78, 74, 71, 67, null, 68, 73, 77, 75, 70, 67, 63, null],
+    roots: [44, 37, 42, 39], beat: 0.23, wave: 'sawtooth', pressure: 2,
   },
   victory: {
     melody: [72, 76, 79, 84, 83, 79, 76, 72, 74, 77, 81, 84, 88, 84, 79, 72],

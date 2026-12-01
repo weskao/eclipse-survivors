@@ -482,6 +482,11 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     ...hooks, modifyOutgoingDamage: undefined, consumeCriticalHit: undefined, mitigateIncomingDamage: undefined, afterDamage: undefined,
   }
 
+  // Intermission is a reward modal: gameplay stays paused, only the soundtrack uses the picker mode.
+  function audioMode(name: GameMode): GameMode {
+    return name === 'paused' && ui.mythicRush?.intermission ? 'level' : name
+  }
+
   function screen(name: GameMode): void {
     // A level-up freezes gameplay: discard pending hit recoil before the picker opens.
     if (name === 'level') s.cameraKick = 0
@@ -491,7 +496,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (name !== 'play') ui.bossPhaseReveal = null
     ui.coarsePointer = typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches
     // Switch back to the host after entering the title screen so the battle track stays paused.
-    audio.onScreen(name)
+    if (name === 'paused' && ui.mythicRush?.intermission) {
+      audio.setBossTheme?.(null); audio.setBossWarning?.(null)
+      setAdaptiveScore(true)
+      es2Audio?.setScene('intermission')
+    }
+    audio.onScreen(audioMode(name))
     if (name === 'menu' || (name === 'result' && audio.setResultTheme)) setAdaptiveScore(false)
     else if (name === 'result') setAdaptiveScore(true)
     if (name === 'menu') es2Audio?.setScene('menu')
@@ -738,7 +748,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     wakeAudio()
     if (bosses) audio.prepareBossAttackAudio?.(bossIds[bossSequence % bossIds.length]!)
     // Initialize exploration only for a new expedition, never on picker close/resume.
-    es2Audio?.setScene('exploration')
+    es2Audio?.setScene(endgameActive && s.runMode === 'chaos-arena' ? 'chaos' : endgameActive && s.runMode === 'endless-eclipse' ? 'abyss-endless' : 'exploration')
     screen('play')
     hooks.content?.(s, { type: 'start' })
     audio.playSfx('start')
@@ -876,7 +886,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       return false
     }))
     if(!accepted)return false
-    ui.mythicRush=rush.snapshot();screen('play');audio.playSfx('upgrade');hud();return true
+    ui.mythicRush=rush.snapshot();es2Audio?.setScene('exploration');screen('play');audio.playSfx('upgrade');hud();return true
   }
 
   function advance(dt: number): void {
@@ -978,7 +988,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       setAdaptiveScore(
         !(liveBoss && audio.setBossTheme) && !(upcoming && audio.setBossWarning),
       )
-      es2Audio?.setScene(phase === 'boss' ? 'boss' : phase === 'combat' ? 'combat' : 'exploration')
+      es2Audio?.setScene(phase === 'boss' ? 'boss' : endgameActive && s.runMode === 'chaos-arena' ? 'chaos' : endgameActive && s.runMode === 'endless-eclipse' ? 'abyss-endless' : phase === 'combat' ? 'combat' : 'exploration')
     }
     if (toastTimer > 0) {
       toastTimer -= dt
@@ -1379,8 +1389,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       frameDrawn++
       drawFrame(ctx, s, dpr, assets)
       if (s.hero && mini && frameDrawn % 7 === 0) drawMiniMap(mini, s, assets)
-      if (es2Audio && adaptiveScoreActive) es2Audio.tick(s.mode)
-      else audio.tick(s.mode)
+      if (es2Audio && adaptiveScoreActive) es2Audio.tick(audioMode(s.mode))
+      else audio.tick(audioMode(s.mode))
       raf = requestAnimationFrame(frame)
     }
     resizeRenderer = resize
@@ -1569,7 +1579,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     togglePause,
     dash: () => heroDash(s, hooks),
     toggleMusic() {
-      ui.musicOn = audio.toggleMusic(s.mode)
+      ui.musicOn = audio.toggleMusic(audioMode(s.mode))
       ui.audioUnlocked = audio.unlocked
       ui.musicVolume = audio.musicVolume
     },

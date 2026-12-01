@@ -1178,7 +1178,8 @@ describe('M02 isolated four mythic boss rush host',()=>{
   it('requires four real ordered kills, pauses between them and grants only one committed choice',()=>{
     vi.stubEnv('DEV',true);vi.stubEnv('VITE_ES4_HALL','1');vi.stubEnv('VITE_ES2_UNLOCKED','1');vi.stubEnv('VITE_ES5_ENDGAME','1')
     try{
-      const instance=createEngine({audio:new SpyAudio()})
+      const rushAudio=new SpyAudio()
+      const instance=createEngine({audio:rushAudio})
       instance.state.W=1280;instance.state.H=720
       instance.selectRunMode('boss-rush');instance.selectHero('knight')
       const before=structuredClone(instance.ui.metaState)
@@ -1206,6 +1207,7 @@ describe('M02 isolated four mythic boss rush host',()=>{
         expect(s.stars).toHaveLength(0)
         if(i===3)break
         expect(s.mode).toBe('paused')
+        expect(rushAudio.screens.at(-1)).toBe('level')
         const at=s.time,hp=hero.hp
         instance.togglePause();instance.advance(20);expect(s.time).toBe(at)
         const kind=i===0?'heal':i===1?'upgrade':'relic'
@@ -1213,6 +1215,7 @@ describe('M02 isolated four mythic boss rush host',()=>{
         if(i===0)expect(hero.hp).toBeGreaterThan(hp)
         expect(instance.chooseMythicIntermission?.(kind)).toBe(false)
         expect(s.mode).toBe('play')
+        expect(rushAudio.screens.at(-1)).toBe('play')
       }
       expect(s.mode).toBe('result')
       expect(instance.ui.mythicRush).toMatchObject({clears:4,status:'victory'})

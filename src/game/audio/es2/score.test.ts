@@ -12,8 +12,8 @@ const recording = () => {
 }
 
 describe('original adaptive score', () => {
-  it('covers all eight moods with distinct deterministic phrases', () => {
-    expect(ES2_SCENES).toEqual(['menu', 'exploration', 'combat', 'battle', 'elite', 'boss', 'victory', 'defeat'])
+  it('covers all eleven moods with distinct deterministic phrases', () => {
+    expect(ES2_SCENES).toEqual(['menu', 'exploration', 'combat', 'battle', 'elite', 'boss', 'victory', 'defeat', 'intermission', 'abyss-endless', 'chaos'])
     const openings = ES2_SCENES.map(scene => {
       const { notes, tone } = recording()
       const score = createEs2Score()
@@ -84,4 +84,15 @@ describe('original adaptive score', () => {
     score.schedule(0.5, tone, 0.4)
     expect(notes.every(n => n.gain <= 0.14 * 0.4)).toBe(true)
   })
+})
+
+
+it.each(['intermission','abyss-endless','chaos'] as const)('scores %s with bounded music-only scheduling and no duplicate beat',scene=>{
+  const {notes,tone}=recording(),score=createEs2Score()
+  score.change(scene,0);score.schedule(0,tone,1)
+  const n=notes.length
+  expect(n).toBeGreaterThan(0)
+  expect(notes.every(note=>note.bus==='music'&&Number.isFinite(note.midi)&&note.gain<=.14)).toBe(true)
+  score.schedule(.01,tone,1);expect(notes).toHaveLength(n)
+  score.schedule(100,tone,1);expect(notes.length-n).toBeLessThanOrEqual(20)
 })
