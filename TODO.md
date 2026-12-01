@@ -563,6 +563,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 
 ### Stage 10 — Chapter III
 - [ ] S10-01: Candidate settlement-gated chapter unlock contract (implemented; full CI and host integration pending).
+  - [ ] Require matching committed run reward for chapter unlock; isolated actual-source Node RED 3 failed / 1 passed → GREEN 4/4 on shared contract; store-backed Vitest and exact-head CI pending.
 - [ ] S10-SCOPE: Chapter III, B05, semi-open unlock, own art and mechanics; domain ownership, TDD and evidence per roadmap.
 - [ ] S10-GATE: Independently release-ready (all applicable verification).
 - [ ] S10-MERGED: Authorized integration and reverify.

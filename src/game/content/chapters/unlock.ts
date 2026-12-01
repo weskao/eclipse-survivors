@@ -20,7 +20,8 @@ export function resolveChapterUnlock(
       receipt.stats.mode !== 'standard' || (receipt.modeId ?? receipt.stats.mode) !== 'standard' ||
       !Number.isFinite(receipt.stats.seconds) || receipt.stats.seconds < BALANCE.modes.classic.standard.duration ||
       !receipt.stats.victory || !receipt.stats.bossDefeated ||
-      !result.ok || !result.state || previous.runIds.includes(receipt.stats.id) ||
+      !result.ok || !result.state || !result.rewards.some(reward => reward.type === 'run' && reward.id === receipt.stats.id) ||
+      previous.runIds.includes(receipt.stats.id) ||
       !result.state.runIds.includes(receipt.stats.id) || result.state.runs !== previous.runs + 1 ||
       result.state.wins !== previous.wins + 1 || result.state.bossWins !== previous.bossWins + 1) return unlocked
   return [...unlocked, target]
