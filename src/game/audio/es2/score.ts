@@ -7,6 +7,7 @@ import type { ToneFn } from '../music'
  */
 export const ES2_SCENES = [
   'menu', 'exploration', 'combat', 'battle', 'elite', 'boss', 'victory', 'defeat',
+  'shattered-heaven', 'chapter-celestial-archon-1', 'chapter-celestial-archon-2', 'chapter-celestial-archon-3',
 ] as const
 export type Es2Scene = typeof ES2_SCENES[number]
 
@@ -45,6 +46,22 @@ const THEMES: Record<Es2Scene, Theme> = {
   boss: {
     melody: [60, 63, 67, 66, 63, 60, 58, 54, 60, 65, 68, 67, 65, 63, 58, null],
     roots: [36, 39, 34, 38], beat: 0.205, wave: 'sawtooth', pressure: 3,
+  },
+  'shattered-heaven': {
+    melody: [66,69,72,76,74,72,69,null,67,71,74,77,76,74,71,null],
+    roots: [41,45,43,40], beat: 0.48, wave: 'sine', pressure: 0,
+  },
+  'chapter-celestial-archon-1': {
+    melody: [74,78,81,85,83,81,78,74,76,79,83,86,83,79,76,null],
+    roots: [46,42,44,47], beat: 0.38, wave: 'triangle', pressure: 2,
+  },
+  'chapter-celestial-archon-2': {
+    melody: [76,80,83,87,85,83,80,76,78,81,85,88,85,81,78,null],
+    roots: [48,44,46,49], beat: 0.334, wave: 'sawtooth', pressure: 3,
+  },
+  'chapter-celestial-archon-3': {
+    melody: [79,83,86,90,88,86,83,79,81,84,88,91,88,84,81,null],
+    roots: [51,47,49,52], beat: 0.289, wave: 'sawtooth', pressure: 3,
   },
   victory: {
     melody: [72, 76, 79, 84, 83, 79, 76, 72, 74, 77, 81, 84, 88, 84, 79, 72],

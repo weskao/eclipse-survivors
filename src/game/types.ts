@@ -21,6 +21,7 @@ export type ContactSfxCue = 'hitNormal' | 'hitHeavy' | 'hitCritical' | 'hitEleme
 
 /** Shared gameplay and UI SFX cues, including hero-specific active skills. */
 export type SfxCue =
+  | 'chapter-inversion' | 'chapter-rift-warning' | 'chapter-rift-release' | 'chapter-altar' | 'chapter-seal' | 'archon-warning' | 'archon-release'
   | 'ui' | 'hover' | 'select' | 'hero-select' | 'start' | 'pause' | 'resume' | 'upgrade' | 'level' | 'dash'
   | 'knight' | 'ranger' | 'wizard' | 'chain' | 'kill' | 'killStreak' | 'massKill' | 'boss' | 'bossStagger' | 'bossDefeat' | 'boss-phase-2' | 'boss-phase-3' | 'hurt' | 'hurt-heavy' | 'hurt-critical' | 'hurt-extreme' | 'pickup' | 'pickupBurst' | 'evolution'
   | ContactSfxCue | 'treasureReveal' | 'treasureClaim' | 'legendaryReveal' | 'legendaryClaim'

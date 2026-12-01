@@ -100,7 +100,7 @@ export function createEs2AudioAdapter({ audio, now, tone, isRunning }: Es2AudioO
       if (at === null) return
       scene = next
       score.change(next, at)
-      audio.setCombatIntensity(next === 'boss' ? 'boss' : next === 'combat' || next === 'battle' || next === 'elite' ? 'combat' : 'calm')
+      audio.setCombatIntensity(next === 'boss' || next.startsWith('chapter-celestial-archon-') ? 'boss' : next === 'combat' || next === 'battle' || next === 'elite' ? 'combat' : 'calm')
     },
     wakeFromGesture: wake,
     interrupt() {

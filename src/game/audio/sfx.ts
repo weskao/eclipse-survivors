@@ -5,6 +5,13 @@ export type SfxTone = readonly [number, number, number, number, OscillatorType]
 
 /** Minimum seconds between two plays of the same cue (original `sfxCooldown`). */
 export const SFX_COOLDOWN: Record<SfxCue, number> = {
+  'chapter-inversion': .35,
+  'chapter-rift-warning': .35,
+  'chapter-rift-release': .35,
+  'chapter-altar': .35,
+  'chapter-seal': .35,
+  'archon-warning': .35,
+  'archon-release': .35,
   ui: 0.07, hover: 0.15, select: 0.09, 'hero-select': .26, start: 0.4, pause: 0.2, resume: 0.2, upgrade: 0.1, level: 0.26,
   dash: 0.28, knight: 0.12, ranger: 0.1, wizard: 0.15, chain: 0.23, kill: 0.14, killStreak: 0.65, massKill: 0.65, boss: 0.8, bossStagger: 0.8, bossDefeat: 0.8, 'boss-phase-2': .8, 'boss-phase-3': .8,
   treasureReveal: .35, treasureClaim: .35, legendaryReveal: .6, legendaryClaim: .3,
@@ -15,6 +22,13 @@ export const SFX_COOLDOWN: Record<SfxCue, number> = {
 }
 
 export const SFX_CUES: Record<SfxCue, readonly SfxTone[]> = {
+  'chapter-inversion': [[54,0,0.26,0.04,"triangle"],[78,0.08,0.24,0.03,"sine"],[66,0.2,0.33,0.02,"triangle"]],
+  'chapter-rift-warning': [[42,0,0.26,0.04,"triangle"],[66,0.08,0.24,0.03,"sine"],[81,0.2,0.33,0.02,"triangle"]],
+  'chapter-rift-release': [[31,0,0.32,0.065,"sawtooth"],[55,0.035,0.22,0.04,"triangle"],[79,0.1,0.3,0.025,"sine"]],
+  'chapter-altar': [[52,0,0.26,0.04,"triangle"],[64,0.08,0.24,0.03,"sine"],[76,0.2,0.33,0.02,"triangle"]],
+  'chapter-seal': [[60,0,0.26,0.04,"triangle"],[67,0.08,0.24,0.03,"sine"],[84,0.2,0.33,0.02,"triangle"]],
+  'archon-warning': [[46,0,0.26,0.04,"triangle"],[70,0.08,0.24,0.03,"sine"],[82,0.2,0.33,0.02,"triangle"]],
+  'archon-release': [[34,0,0.32,0.065,"sawtooth"],[58,0.035,0.22,0.04,"triangle"],[85,0.1,0.3,0.025,"sine"]],
   ui: [[72, 0, 0.07, 0.02, 'sine']],
   hover: [[79, 0, 0.06, 0.012, 'sine']],
   select: [[64, 0, 0.13, 0.057, 'triangle'], [76, 0.06, 0.18, 0.039, 'sine']],

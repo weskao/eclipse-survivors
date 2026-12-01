@@ -12,8 +12,8 @@ const recording = () => {
 }
 
 describe('original adaptive score', () => {
-  it('covers all eight moods with distinct deterministic phrases', () => {
-    expect(ES2_SCENES).toEqual(['menu', 'exploration', 'combat', 'battle', 'elite', 'boss', 'victory', 'defeat'])
+  it('covers all twelve moods with distinct deterministic phrases', () => {
+    expect(ES2_SCENES).toEqual(['menu', 'exploration', 'combat', 'battle', 'elite', 'boss', 'victory', 'defeat', 'shattered-heaven', 'chapter-celestial-archon-1', 'chapter-celestial-archon-2', 'chapter-celestial-archon-3'])
     const openings = ES2_SCENES.map(scene => {
       const { notes, tone } = recording()
       const score = createEs2Score()
