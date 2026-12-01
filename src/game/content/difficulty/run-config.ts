@@ -2,6 +2,7 @@ import { BALANCE } from '../../config'
 import { getMode, MODES } from '../../../meta/modes'
 import type { RunModeId } from '../../../meta/types'
 import type { GameState } from '../../types'
+import type { BossId } from '../bosses/definitions'
 
 export type DifficultyId = 'd0' | 'd1' | 'd2'
 export const difficultyIds = ['d0', 'd1', 'd2'] as const
@@ -93,4 +94,12 @@ export function resolveMasteryRunConfig(mode: RunModeId, difficulty: MasteryDiff
   }
   if(points>config.oathPointCap)throw new RangeError('Oath budget exceeded')
   return Object.freeze({mode,difficulty,modifiers:Object.freeze(modifiers),unscaledModifiers:Object.freeze(raw),healingMultiplier,ordinaryRerollReduction,bloodMoonHorde,chaosGate,eternalHunter,oaths:Object.freeze([...requested]),eligibleRewardBonus:Math.min(config.masteryRewardCap,tier.eligibleRewardBonus+points*config.oathRewardPerPoint)})
+}
+
+/** Isolated Standard encounter host: no unsupported boss/tier fallback. */
+export function resolveMasteryScreening(difficulty: MasteryDifficultyId, bossId: BossId, oaths: readonly string[] = []) {
+  if (!Object.hasOwn(BALANCE.bosses.masteryHealthCandidate, bossId) || (difficulty === 'd3' && bossId !== 'abyss-monarch' && bossId !== 'frost-sovereign')) return null
+  try {
+    return Object.freeze({ bossId, run: resolveMasteryRunConfig('standard', difficulty, [difficulty], oaths) })
+  } catch (error) { if (error instanceof RangeError) return null; throw error }
 }

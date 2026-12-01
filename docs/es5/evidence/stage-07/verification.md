@@ -50,3 +50,8 @@ Base 8afebbcf776eb5ff545541cca8f621b9554470a9; original controller blob c01d3a30
 ## Boss zone lifetime boundary
 
 Base 00d57ca1cf6d37a78cbebd883b84a0e71546b6ae; original controller blob b0f6dedcbbb8f1feb79c25c0a158a5ef4aff93ef. Port the Stage 01 0a498c3a exact shared hazard-function fix and real Darkness Field controller regression without changing stage-specific mechanics. Local extracted actual function with strike fixture: RED 2 failed / 3 passed → GREEN 5/5. Strictly pre-expiry scheduled pulses only, including valid terminal pulses; preserve cadence and one pulse per tick. Actual integrated Vitest and full CI pending; no balance or release acceptance.
+
+
+## Live isolated mastery screening entry
+
+Port Stage 04 0575c84f engine, store and UI blobs only where exact original blobs match Stage 07. Parent c88d26c8 verify 142777590142 passed 2914 tests/29 skipped, controller 73/73, but browser large shard was cancelled. Local Node 22.16.0 test-first host eligibility helper with config/resolver fixtures RED 3 failed → GREEN 3/3. Actual Stage 07 Vitest tests cover compatible tier/boss, unsupported oath, fixed Standard live encounter with selected D4 Titan and Barren Land, single health scaling and zero settlement. Explicit unlocked Hall DEV only via engine request or VITE_ES5_MASTERY_TIER/BOSS/OATHS. Existing boss forms only; no claim of new mythic attacks, art, audio, balance or production approval. Full CI pending.

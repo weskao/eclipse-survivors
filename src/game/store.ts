@@ -133,6 +133,7 @@ export interface UiState {
   ending: string
   summary: string
   runMode: RunModeId
+  masteryPreview?: Readonly<{ difficulty: import('./content/difficulty/run-config').MasteryDifficultyId; bossId: import('./content/bosses/definitions').BossId }>
   /** Only actual objective-runtime evidence; null for original four modes. */
   objectiveProgress: ObjectiveState | null
   worldEventMarkers: readonly ActiveWorldEvent[]

@@ -1,3 +1,4 @@
+import { resolveMasteryScreening } from './run-config'
 import { describe, expect, it } from 'vitest'
 import { getMode, MODES } from '../../../meta/modes'
 import type { RunModeId } from '../../../meta/types'
@@ -40,5 +41,16 @@ describe('Stage 02 candidate difficulty snapshot', () => {
     expect(Object.isFrozen(run)).toBe(true)
     expect(Object.isFrozen(run.modifiers)).toBe(true)
     expect(getMode('quick').modifiers.enemyHp).toBe(1)
+  })
+})
+
+describe('isolated Stage 07 Standard mastery screening host', () => {
+  it('accepts only authored tier/boss and oath combinations', () => {
+    expect(resolveMasteryScreening('d3','abyss-monarch')?.run.mode).toBe('standard')
+    expect(resolveMasteryScreening('d3','infernal-titan')).toBeNull()
+    expect(resolveMasteryScreening('d3','constructor' as never)).toBeNull()
+    expect(resolveMasteryScreening('d4','infernal-titan',['barren-land'])?.bossId).toBe('infernal-titan')
+    expect(resolveMasteryScreening('d4','infernal-titan',['unknown'])).toBeNull()
+    expect(resolveMasteryScreening('d5','eclipse-seraph')?.run.difficulty).toBe('d5')
   })
 })

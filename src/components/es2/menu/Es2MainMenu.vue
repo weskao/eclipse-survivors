@@ -16,13 +16,15 @@ import HeroActiveSummary from '../hero-roster/HeroActiveSummary.vue'
 import Es2DetailSurface from './Es2DetailSurface.vue'
 import { useHoverDetails } from './useHoverDetails'
 import ModeChooser from '../modes/ModeChooser.vue'
+import { BOSS_DEFINITIONS } from '../../../game/content/bosses/definitions'
+import type { UiState } from '../../../game/store'
 import Es2ModeSigil from '../modes/Es2ModeSigil.vue'
 import Es2ModeDuration from '../modes/Es2ModeDuration.vue'
 import { modeDurationLabel } from '../modes/mode-duration'
 import { modeIds, MODES, getModeBrief } from '../../../meta/modes'
 import type { Profile, RunModeId } from '../../../meta/types'
 import type { MenuView } from './model'
-const props = withDefaults(defineProps<{ choice: JobId; heroId?: HeroId; runMode: RunModeId; version: string; profile?: Profile; needsAudioUnlock?: boolean; archiveView?: MenuView }>(), { archiveView: 'main' })
+const props = withDefaults(defineProps<{ choice: JobId; heroId?: HeroId; runMode: RunModeId; version: string; profile?: Profile; needsAudioUnlock?: boolean; archiveView?: MenuView; masteryPreview?: UiState['masteryPreview'] }>(), { archiveView: 'main' })
 const titleParts = computed(() => t('暮境遠征').toUpperCase().split(' '))
 const biomeScenes = [
   'blood-moon-cathedral', 'cursed-forest', 'abyssal-necropolis', 'celestial-rift',
@@ -128,7 +130,8 @@ const moveHero = (event: KeyboardEvent, id: JobId): void => { void moveHeroSelec
             <HeroRoster :selected-id="heroId ?? choice" @select="selectSpecialization" @details="heroDetails.openModal($event)" />
           </section>
           <section v-show="page === 'modes'" id="es2ExpeditionPage" class="es2-mode-section" aria-labelledby="es2ModeTitle">
-            <ModeChooser :value="runMode" :visible="page === 'modes' && archiveView === 'main'" @select="emit('mode', $event)" />
+            <div v-if="masteryPreview" class="es2-warning" role="status" style="padding:12px;overflow-wrap:anywhere">{{ t('高難度首領試玩 · 固定標準遠征 · 不發放永久獎勵') }} · {{ masteryPreview.difficulty.toUpperCase() }} · {{ t(BOSS_DEFINITIONS[masteryPreview.bossId].title) }}</div>
+            <ModeChooser v-else :value="runMode" :visible="page === 'modes' && archiveView === 'main'" @select="emit('mode', $event)" />
           </section>
         </div>
         <slot v-if="archiveView !== 'main'" name="archive" />
@@ -147,6 +150,7 @@ const moveHero = (event: KeyboardEvent, id: JobId): void => { void moveHeroSelec
             <span class="es2-expedition-kicker">{{ t('目前遠征') }}</span>
             <strong class="es2-expedition-name">{{ modeTitle }}</strong>
             <Es2ModeDuration class="es2-expedition-duration" :duration="selectedMode.duration" compact />
+            <small v-if="masteryPreview" style="color:var(--es2-gold);overflow-wrap:anywhere">{{ masteryPreview.difficulty.toUpperCase() }} · {{ t('首領試玩') }}</small>
             <span class="es2-expedition-meta">
               <span class="es2-expedition-description" data-es2-mode-summary>{{ modeBrief }}</span>
             </span>

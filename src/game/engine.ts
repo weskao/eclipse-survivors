@@ -4,7 +4,7 @@ import { cloudRuntime } from '../cloud/cloud-runtime'
 import type { CloudWallet } from '../cloud/wallet-policy'
 import { createProfileStore, type ProfileStore } from '../meta/profile'
 import { MODES, isObjectiveModeId } from '../meta/modes'
-import { difficultyIds, resolveRunConfig, type DifficultyId } from './content/difficulty/run-config'
+import { difficultyIds, resolveMasteryScreening, resolveRunConfig, type DifficultyId, type MasteryDifficultyId } from './content/difficulty/run-config'
 import type { RunStats, RunModeId, PermanentUpgrade, CosmeticId } from '../meta/types'
 import { loadArtwork, BGM_URL, type Artwork } from './art'
 import { mergeMonsterKills, runMonsterKills } from './monster-catalog'
@@ -144,7 +144,23 @@ function createBgm(source: string): HTMLAudioElement {
 
 const pad2 = (n: number): string => String(n).padStart(2, '0')
 
-export function createEngine(opts: { audio?: AudioSystem; profileStore?: ProfileStore; contentPacks?: readonly ContentPack[]; screeningDifficulty?: DifficultyId } = {}): Engine {
+export function createEngine(opts: { audio?: AudioSystem; profileStore?: ProfileStore; contentPacks?: readonly ContentPack[]; screeningDifficulty?: DifficultyId; masteryScreening?: { difficulty: MasteryDifficultyId; bossId: BossId; oaths?: readonly string[] } } = {}): Engine {
+  // The unlocked mode exists only in Vite dev, and uses disposable saves.
+  // Even a build with VITE_ES2_UNLOCKED=1 cannot enable it in production.
+  const unlockedPlaytest = import.meta.env.DEV && import.meta.env.VITE_ES2_UNLOCKED === '1'
+  const runtime = cloudRuntime()
+  const emulator = runtime.mode === 'emulator'
+  const hall = hallFeature()
+  if (opts.screeningDifficulty !== undefined && (!unlockedPlaytest || !hall.playable || emulator || opts.profileStore))
+    throw new Error('Difficulty screening requires isolated DEV Hall storage')
+  const requestedMastery = opts.masteryScreening ?? (import.meta.env.DEV && import.meta.env.VITE_ES5_MASTERY_TIER
+    ? { difficulty: import.meta.env.VITE_ES5_MASTERY_TIER as MasteryDifficultyId,
+      bossId: (import.meta.env.VITE_ES5_MASTERY_BOSS || 'abyss-monarch') as BossId,
+      oaths: (import.meta.env.VITE_ES5_MASTERY_OATHS || '').split(',').map((id: string) => id.trim()).filter(Boolean) } : undefined)
+  if (requestedMastery && (!unlockedPlaytest || !hall.playable || emulator || opts.profileStore || opts.contentPacks || opts.screeningDifficulty !== undefined))
+    throw new Error('Mastery screening requires isolated DEV Hall storage and canonical content')
+  const mastery = requestedMastery ? resolveMasteryScreening(requestedMastery.difficulty, requestedMastery.bossId, requestedMastery.oaths) : null
+  if (requestedMastery && !mastery) throw new Error('Invalid mastery screening')
   const s = createState()
   const requestedPacks = opts.contentPacks ?? CONTENT_PACKS
   const relicsEnabled = requestedPacks.some(pack => pack.id === 'relics')
@@ -161,12 +177,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         audio.playBossAttack?.(event.attack, event.type === 'warning' ? 'warning' : 'release')
     },
     cancelAttackAudio: () => audio.cancelBossAttackAudio?.(),
-  }) : null
+  }, mastery ? { sequentialPhases: true, masteryHealthCandidate: true } : {}) : null
   const contentRegistry = createContentRegistry(
     bosses ? requestedPacks.map(pack => pack.id === 'bosses' ? createBossEncounterPack(bosses) : pack) : requestedPacks,
     random,
   )
-  const bossIds = Object.keys(BOSS_DEFINITIONS) as BossId[]
+  const bossIds = mastery ? [mastery.bossId] : Object.keys(BOSS_DEFINITIONS) as BossId[]
   const factions = requestedPacks.some(pack => pack.id === 'factions') ? createFactionBridge({ random }) : null
   let bossSequence = 0
   const bossAdapter = bosses ? {
@@ -182,14 +198,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     },
     tick(state: GameState, dt: number, hooks: GameHooks): void { bosses.tick(state, dt, hooks) },
   } : undefined
-  // The unlocked mode exists only in Vite dev, and uses disposable saves.
-  // Even a build with VITE_ES2_UNLOCKED=1 cannot enable it in production.
-  const unlockedPlaytest = import.meta.env.DEV && import.meta.env.VITE_ES2_UNLOCKED === '1'
-  const runtime = cloudRuntime()
-  const emulator = runtime.mode === 'emulator'
-  const hall = hallFeature()
-  if (opts.screeningDifficulty !== undefined && (!unlockedPlaytest || !hall.playable || emulator || opts.profileStore))
-    throw new Error('Difficulty screening requires isolated DEV Hall storage')
+
   const namespace = emulator ? 'emulator.' + runtime.projectId : 'account'
   const scopedStorage = (uid: string | null) => {
     if (!uid && !emulator) return undefined
@@ -266,7 +275,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         }
       },
     }) : null
-  const settingsStorage = (() => { try { return localStorage } catch { return null } })()
+  const settingsStorage = mastery ? null : (() => { try { return localStorage } catch { return null } })()
   type SelectionKey = 'eclipseSelectedHero' | 'eclipseSelectedRunMode'
   const pendingSelectionWrites = new Set<SelectionKey>()
   // A failed write must not replace a newer in-memory choice with stale storage on Home.
@@ -301,7 +310,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     const hero = readSelection('eclipseSelectedHero', s.heroId)
     const mode = readSelection('eclipseSelectedRunMode', s.runMode)
     applyHeroChoice(canSelectHero(hero) ? hero : 'knight')
-    s.runMode = isRunModeId(mode) ? mode : 'quick'
+    s.runMode = mastery ? 'standard' : isRunModeId(mode) ? mode : 'quick'
   }
   restoreMenuSelection()
   let initialEffect: 'soft' | 'still' = 'soft'
@@ -319,6 +328,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     musicVolume: audio.musicVolume, sfxVolume: audio.sfxVolume,
     settingsOpen: false, upgradeEffect: initialEffect, cameraShake: initialShake, heroHpBar: initialHpBar, heroXpBar: initialXpBar, hud: emptyHud(),
     upgrades: [], specialChoice: null, toastText: '', toastVisible: false, ending: '冒險結束', summary: '', coarsePointer: false,
+    ...(mastery ? { masteryPreview: { difficulty: mastery.run.difficulty, bossId: mastery.bossId } } : {}),
     runMode: s.runMode, objectiveProgress: null, worldEventMarkers: [], worldEventChoice: null,
     profile: displayProfile(), metaState: metaStore?.get().state ?? null,
     metaStatus: metaStore?.get().status ?? null, runResult: null, resultSkills: [], rewards: null,
@@ -572,7 +582,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     ui.resultSkills = h ? snapshotResultSkills(h, contentRegistry, s) : []
     ui.runResult = stats
     let saveWarning = ''
-    if (metaStore) {
+    if (mastery) { ui.rewards = { embers: 0, newAchievements: [], newCosmetics: [] } }
+    else if (metaStore) {
       const before = metaStore.get()
       const modeId = isObjectiveModeId(stats.mode) ? 'modes:' + stats.mode : stats.mode
       const previous = before.state?.modeRecords[modeId]
@@ -633,13 +644,13 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   }
 
   function start(): void {
-    if (!walletReady()) return
+    if (!walletReady() || (mastery && s.mode !== 'menu' && s.mode !== 'result')) return
     warmBattleRenderer()
     // Account changes at results must not rewrite a completed run. Restore only
     // when the player starts another run or returns to the menu.
     if (s.mode === 'result') syncMenuSelection()
     // Explicit offline screening can evaluate locked candidate tiers without changing player unlocks.
-    const difficulty = opts.screeningDifficulty === undefined ? undefined : resolveRunConfig(ui.runMode, opts.screeningDifficulty, true, difficultyIds)
+    const difficulty = mastery?.run ?? (opts.screeningDifficulty === undefined ? undefined : resolveRunConfig(ui.runMode, opts.screeningDifficulty, true, difficultyIds))
     ending = false
     ui.bossPhaseReveal = null
     if (metaStore && typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
@@ -665,7 +676,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     nextChaosAttempt = 0
     pendingObjectiveRelic = null
     nextRelicAttempt = 0
-    if (objectiveRuntime) bossSequence = 0
+    if (mastery || objectiveRuntime) bossSequence = 0
     heroSpecialization = isSpecializationId(s.heroId)
       ? createHeroRosterAdapter(s, s.heroId, heroHooks, random)
       : createClassicHeroActive(s, s.heroId, heroHooks, factions)
@@ -1412,7 +1423,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     mount,
     enableMenuAudio() { if (s.mode === 'menu' && audio.musicOn) wakeAudio() },
     selectRunMode(mode: RunModeId) {
-      if (s.mode !== 'menu' || !isRunModeId(mode)) return
+      if (mastery || s.mode !== 'menu' || !isRunModeId(mode)) return
       saveSelection('eclipseSelectedRunMode', mode)
       s.runMode = mode
       if (ui.runMode === mode) return
