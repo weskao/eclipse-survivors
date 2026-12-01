@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BALANCE } from '../../config'
-import { createApexSnapshot, createDailyApexChallenge, createHeroApexChallenge, createMythicApexChallenge } from './apex'
+import { createApexSnapshot, createDailyApexChallenge, createHeroApexChallenge, createMythicApexChallenge, createFairApexChallenge } from './apex'
 import { createMetaState } from '../meta/state'
 
 const empty = () => ({ ranks: {}, universal: [], signature: null, resonance: null })
@@ -124,5 +124,44 @@ describe('AT03 fixed mythic Apex challenge', () => {
     expect(createMythicApexChallenge(bosses[0]!,'unknown',42,'1.3.2')).toBeNull()
     expect(createMythicApexChallenge(bosses[0]!,'ranger',-1,'1.3.2')).toBeNull()
     expect(createMythicApexChallenge(bosses[0]!,'ranger',42,' ')).toBeNull()
+  })
+})
+
+describe('AT01 fair Apex challenge identity', () => {
+  it('canonicalizes rank order and valid zero entries', () => {
+    const a=createFairApexChallenge('ranger',15,42,'1.3.2',{...empty(),ranks:{power:2,vitality:1}})!
+    const b=createFairApexChallenge('ranger',15,42,'1.3.2',{...empty(),ranks:{vitality:1,insight:0,power:2}})!
+    expect(a.recordKey).toBe(b.recordKey)
+    expect(JSON.parse(a.recordKey)).toEqual(['apex-fair-v1','ranger','1.3.2',42,15,[['power',2],['vitality',1]],[],null,null])
+  })
+  it('partitions hero, budget, seed, build, ranks and attuned signature, without changing account state', () => {
+    const ranks={power:2}, account=createMetaState(), before=structuredClone(account)
+    const a=createFairApexChallenge('ranger',15,42,'1.3.2',{...empty(),ranks})!
+    ranks.power=3
+    expect(a.snapshot.research.power).toBe(2)
+    expect(Object.isFrozen(a)).toBe(true)
+    const others=[
+      createFairApexChallenge('knight',15,42,'1.3.2',{...empty(),ranks:{power:2}})!,
+      createFairApexChallenge('ranger',30,42,'1.3.2',{...empty(),ranks:{power:2}})!,
+      createFairApexChallenge('ranger',15,43,'1.3.2',{...empty(),ranks:{power:2}})!,
+      createFairApexChallenge('ranger',15,42,'1.3.3',{...empty(),ranks:{power:2}})!,
+      createFairApexChallenge('ranger',15,42,'1.3.2',{...empty(),ranks})!,
+    ]
+    expect(new Set([a,...others].map(v=>v.recordKey)).size).toBe(6)
+    const legal={...empty(),ranks:{'ranger-aim':2,'ranger-mark':3,'ranger-piercing-moon':1}}
+    const equipped=createFairApexChallenge('ranger',15,42,'1.3.2',{...legal,signature:'ranger-piercing-moon'})!
+    const unequipped=createFairApexChallenge('ranger',15,42,'1.3.2',legal)!
+    expect(equipped.recordKey).not.toBe(unequipped.recordKey)
+    expect(equipped.snapshot.hall.ranks['ranger-piercing-moon']).toBe(1)
+    expect(unequipped.snapshot.hall.ranks['ranger-piercing-moon']).toBeUndefined()
+    expect(account).toEqual(before)
+  })
+  it('rejects invalid seed, build, budget, hero and loadout through the actual snapshot owner', () => {
+    for (const seed of [-1,1.5,Infinity,0x100000000]) expect(createFairApexChallenge('ranger',15,seed,'1.3.2',empty())).toBeNull()
+    expect(createFairApexChallenge('ranger',15,42,' ',empty())).toBeNull()
+    expect(createFairApexChallenge('unknown',15,42,'1.3.2',empty())).toBeNull()
+    expect(createFairApexChallenge('ranger',16,42,'1.3.2',empty())).toBeNull()
+    expect(createFairApexChallenge('ranger',15,42,'1.3.2',{...empty(),ranks:{power:-1}})).toBeNull()
+    expect(createFairApexChallenge('ranger',15,42,'1.3.2',{...empty(),ranks:{'knight-discipline':1}})).toBeNull()
   })
 })

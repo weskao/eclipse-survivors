@@ -86,3 +86,15 @@ export function createMythicApexChallenge(bossId: string, hero: string, seed: nu
   const recordKey = JSON.stringify([ruleset,bossId,fixed.recordKey])
   return Object.freeze({...fixed,bossId,ruleset,recordKey})
 }
+
+/** AT01 candidate: validated virtual build and a canonical local record identity. */
+export function createFairApexChallenge(hero: string, budget: number, seed: number, buildVersion: string, loadout: ApexLoadout) {
+  if (typeof buildVersion!=='string' || !buildVersion || buildVersion!==buildVersion.trim()) return null
+  if (!Number.isSafeInteger(seed) || seed<0 || seed>0xffffffff) return null
+  const snapshot = createApexSnapshot(hero,budget,loadout)
+  if (!snapshot) return null
+  const ruleset = 'apex-fair-v1'
+  const ranks = Object.entries(loadout.ranks).filter(([,rank])=>rank>0).sort(([a],[b])=>a<b?-1:a>b?1:0)
+  const recordKey = JSON.stringify([ruleset,hero,buildVersion,seed,budget,ranks,[...loadout.universal].sort(),loadout.signature,loadout.resonance])
+  return Object.freeze({ruleset,buildVersion,seed,snapshot,recordKey})
+}

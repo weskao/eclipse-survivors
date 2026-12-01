@@ -1,7 +1,7 @@
 import type { RunBest } from './types'
-import type { createDailyApexChallenge } from '../game/content/difficulty/apex'
+import type { createDailyApexChallenge, createHeroApexChallenge, createMythicApexChallenge, createFairApexChallenge } from '../game/content/difficulty/apex'
 
-type Challenge = NonNullable<ReturnType<typeof createDailyApexChallenge>>
+type Challenge = NonNullable<ReturnType<typeof createDailyApexChallenge | typeof createHeroApexChallenge | typeof createMythicApexChallenge | typeof createFairApexChallenge>>
 type RecordStorage = Pick<Storage, 'getItem' | 'setItem'>
 type WriteResult = { status: 'saved' | 'unchanged' | 'invalid' | 'unavailable'; best: RunBest | null }
 const keyFor = (challenge: Challenge) => 'eclipse-survivors.apex-local.v1:' + challenge.recordKey
