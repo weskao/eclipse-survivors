@@ -553,6 +553,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
   - [ ] AT01 virtual ranks, shared Hall prerequisites/attunement, configured 15/30/50 budgets and immutable detached snapshots implemented; actual-source isolated tests passed, full CI and engine integration remain open.
   - [ ] Connect isolated engine run kind, accessible loadout UI, no-wallet/no-settlement acceptance and versioned local records; keep AT02/03/04 absent until separately verified.
   - [x] Implement isolated UTC daily challenge date/seed/ruleset and legal fixed virtual preset; isolated date/seed RED/GREEN passed. Full integrated Vitest and real daily run/persistence remain pending.
+  - [ ] Hall CI portability: native WebKit matrix proven on Stage 11, all 14 viewport assertions and Linux gameplay/contact unchanged; Stage 09 exact CI pending.
 - [ ] S09-GATE: Independently release-ready (all applicable verification).
 - [ ] S09-MERGED: Authorized integration and reverify.
 - [ ] S09-PUBLISHED: Authorized deployment/tag/Release.
