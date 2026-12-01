@@ -444,3 +444,16 @@ describe('incoming enemy critical hits and hero reaction', () => {
   })
 })
 
+
+
+it('M02 counts genuine kills and defeat feedback without ordinary XP drops', () => {
+  const { s } = setup()
+  s.mythicRush = true
+  const hooks = spyHooks()
+  const e = mob(30, 40, { type: 'boss', hp: 10 })
+  hit(s, e, 20, hooks)
+  expect(s.kill).toBe(1)
+  expect(s.bossDefeated).toBe(true)
+  expect(s.stars).toHaveLength(0)
+  expect(hooks.sfx).toHaveBeenCalledWith('bossDefeat')
+})

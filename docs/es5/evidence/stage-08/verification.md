@@ -53,3 +53,8 @@ Local Node v22.16.0 reward writer RED 2 failed / 2 passed → GREEN 4/4 and stri
 ## Live M06 next-mutation advance notice
 
 Base `54da3cb271eab7a314f603abce448f04c138dc00`. The existing seeded `describeChaosRotation` is the single owner of active/next mutation and boundary. Local actual evaluator/rotation bodies with exact modes JSON and annotations removed: RED 2 failed / 3 passed; GREEN 5/5 (initial notice, exact boundary, final interval, terminal, legacy absence). The preview is exposed in the existing difficulty snapshot, refreshed when its deadline changes, and shown using bilingual compact HUD copy and simulation-clock seconds. No new timers, extra combat modifier, save or balance changes. Added evaluator and Vue regression cases; integrated Vitest/typecheck/build and real viewport/player acceptance pending. The original public mode behavior and permanent settlement remain unchanged.
+
+
+## M02 intermission versus XP choice collision
+
+Base `d2f400480dfc0ab86e10c204a0136d99c80fdd37`; exact-head ecosystem #46709359706 verify #142864290118 RED: engine.test.ts expected paused, received level after a real boss kill; typecheck TS2741 missing activeModifier in run-config fixture. Candidate decision: M02 uses only the three committed intermission choices for progression (no ordinary XP drops or XP level-ups, including summons); retain kill count, damage and defeat cues. Add direct progression/combat regressions and strengthen the existing four-real-kill host test without relaxing its pause assertion. Extracted actual addXp body with minimal fixture: RED 1 failed / 1 passed → GREEN 2/2. Ordinary modes unchanged; repair the required snapshot field. Full exact-head CI and player/balance approval pending.

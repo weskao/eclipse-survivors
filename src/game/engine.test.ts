@@ -1201,6 +1201,9 @@ describe('M02 isolated four mythic boss rush host',()=>{
         expect(boss.hp).toBe(1)
         for(let n=0;n<100&&s.mode==='play';n++)instance.advance(.033)
         expect(instance.ui.mythicRush?.clears).toBe(i+1)
+        expect(s.levelQueue).toBe(0)
+        expect(hero.level).toBe(1)
+        expect(s.stars).toHaveLength(0)
         if(i===3)break
         expect(s.mode).toBe('paused')
         const at=s.time,hp=hero.hp

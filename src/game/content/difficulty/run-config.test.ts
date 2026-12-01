@@ -44,7 +44,7 @@ describe('Stage 02 candidate difficulty snapshot', () => {
 })
 
 it('uses an absolute live endgame snapshot without multiplying the mode baseline again',()=>{
-  const live={enemyHp:1.56,enemyDamage:1.24,spawnFrequency:1.38}
+  const live={enemyHp:1.56,enemyDamage:1.24,spawnFrequency:1.38,activeModifier:'armor'}
   expect(runModifiers({runMode:'chaos-arena',endgameModifiers:live})).toBe(live)
   const fixed=resolveRunConfig('chaos-arena','d2',true,all)
   expect(runModifiers({runMode:'chaos-arena',difficulty:fixed})).toBe(fixed.modifiers)

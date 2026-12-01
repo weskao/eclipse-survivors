@@ -147,7 +147,7 @@ function applyResolvedHit(s: GameState, e: Mob, d: number, applied: number, crit
       counts[e.bossArtId] = (counts[e.bossArtId] ?? 0) + 1
     }
     const value = boss ? BALANCE.combat.killXp.boss : e.type === 'golem' ? BALANCE.combat.killXp.golem : e.type === 'goblin' ? BALANCE.combat.killXp.goblin : BALANCE.combat.killXp.default
-    s.stars.push({ x: e.x, y: e.y, value: Math.round(value * (e.rewardXpMultiplier ?? 1)), t: rand(0, 6) })
+    if (!s.mythicRush) s.stars.push({ x: e.x, y: e.y, value: Math.round(value * (e.rewardXpMultiplier ?? 1)), t: rand(0, 6) })
     const identity = boss && e.bossArtId ? BOSS_DEFINITIONS[e.bossArtId] : undefined
     burst(s, e.x, e.y, boss ? (identity?.color ?? '#ffae83') : e.elite ? '#dab0ff' : e.type === 'golem' ? '#e3bc92' : e.type === 'bat' ? '#a99ce0' : '#8cebbf', boss ? 35 : e.elite ? 18 : 11)
     hooks.sfx(boss ? 'bossDefeat' : 'kill')

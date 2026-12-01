@@ -116,7 +116,7 @@ export function createFactionBridge(options: FactionBridgeOptions) {
       hallKill(state, reward.elite)
       defeated[reward.kind] = (defeated[reward.kind] ?? 0) + 1
       // The legacy XP collection path owns level progression; never award XP twice.
-      state.stars.push({ x: reward.x, y: reward.y, value: reward.xp, t: 0 })
+      if (!state.mythicRush) state.stars.push({ x: reward.x, y: reward.y, value: reward.xp, t: 0 })
       if (state.stars.length > BALANCE.combat.starKeepLimit) compactXpGems(state.stars)
       burst(state, reward.x, reward.y, reward.elite ? '#dab0ff' : ENEMY_DEFINITIONS[reward.kind].telegraphColor, reward.elite ? 18 : 8)
       hooks.sfx('kill')
