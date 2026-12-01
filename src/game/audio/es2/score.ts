@@ -6,7 +6,7 @@ import type { ToneFn } from '../music'
  * The host audio engine owns the AudioContext, tone generator and volume bus.
  */
 export const ES2_SCENES = [
-  'menu', 'exploration', 'combat', 'battle', 'elite', 'boss', 'victory', 'defeat',
+  'menu', 'exploration', 'combat', 'battle', 'elite', 'boss', 'victory', 'defeat', 'adventurer', 'veteran',
 ] as const
 export type Es2Scene = typeof ES2_SCENES[number]
 
@@ -46,6 +46,8 @@ const THEMES: Record<Es2Scene, Theme> = {
     melody: [60, 63, 67, 66, 63, 60, 58, 54, 60, 65, 68, 67, 65, 63, 58, null],
     roots: [36, 39, 34, 38], beat: 0.205, wave: 'sawtooth', pressure: 3,
   },
+  'adventurer': { melody: [65,69,72,74,72,69,67,null,65,67,71,74,72,69,65,null], roots: [37,41,43,40], beat: 0.52, wave: 'sine', pressure: 0 },
+  'veteran': { melody: [63,67,70,74,72,70,67,65,63,68,72,75,72,68,65,null], roots: [39,42,45,36], beat: 0.29, wave: 'triangle', pressure: 2 },
   victory: {
     melody: [72, 76, 79, 84, 83, 79, 76, 72, 74, 77, 81, 84, 88, 84, 79, 72],
     roots: [48, 53, 55, 48], beat: 0.29, wave: 'triangle', pressure: 0, oneShot: true,
@@ -157,4 +159,12 @@ export function createEs2Score(): Es2Score {
       previous = null
     },
   }
+}
+
+
+export function difficultyScoreScene(phase: 'calm' | 'combat' | 'boss', difficulty?: string): Es2Scene {
+  if (phase === 'boss') return 'boss'
+  if (difficulty === 'd0') return 'adventurer'
+  if (difficulty === 'd2') return 'veteran'
+  return phase === 'combat' ? 'combat' : 'exploration'
 }

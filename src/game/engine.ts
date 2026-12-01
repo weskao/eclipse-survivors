@@ -11,6 +11,7 @@ import { mergeMonsterKills, runMonsterKills } from './monster-catalog'
 import { createAudioSystem } from './audio/engine'
 import { BOSS_PHASE_PALETTE } from './audio/boss-phase-sample'
 import { createEs2AudioAdapter } from './audio/es2/adapter'
+import { difficultyScoreScene } from './audio/es2/score'
 import type { AudioSystem } from './audio/types'
 import { attack, dash as heroDash, hit } from './combat'
 import { clearHeroImpact, healthCriticalVersion, rollIncomingCritical } from './health-impact'
@@ -740,7 +741,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     wakeAudio()
     if (bosses) audio.prepareBossAttackAudio?.(bossIds[bossSequence % bossIds.length]!)
     // Initialize exploration only for a new expedition, never on picker close/resume.
-    es2Audio?.setScene('exploration')
+    es2Audio?.setScene(difficultyScoreScene('calm', s.difficulty?.difficulty))
     screen('play')
     hooks.content?.(s, { type: 'start' })
     audio.playSfx('start')
@@ -941,7 +942,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       setAdaptiveScore(
         !(liveBoss && audio.setBossTheme) && !(upcoming && audio.setBossWarning),
       )
-      es2Audio?.setScene(phase === 'boss' ? 'boss' : phase === 'combat' ? 'combat' : 'exploration')
+      es2Audio?.setScene(difficultyScoreScene(phase, s.difficulty?.difficulty))
     }
     if (toastTimer > 0) {
       toastTimer -= dt
@@ -1442,7 +1443,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         || (difficultyProgression && !unlockedDifficultyIds().includes(difficulty))) return
       ui.previewDifficulty = difficulty
       wakeAudio()
-      audio.playSfx('select')
+      audio.playSfx(`difficulty-${difficulty}`)
     } } : {}),
     selectRunMode(mode: RunModeId) {
       if (s.mode !== 'menu' || !isRunModeId(mode)) return

@@ -1224,3 +1224,15 @@ describe('Stage 02 persistent local progression mode', () => {
     } finally { clean(); vi.unstubAllEnvs() }
   })
 })
+
+
+it('plays a distinct tier selection cue only for a valid changed difficulty',()=>{
+  vi.stubEnv('DEV',true);vi.stubEnv('VITE_ES2_UNLOCKED','1');vi.stubEnv('VITE_ES4_HALL','1');vi.stubEnv('VITE_ES5_ASCENSION','1')
+  try {
+    const audio=new SpyAudio(),instance=createEngine({audio})
+    instance.selectRunMode('quick');audio.cues.length=0
+    instance.selectDifficulty?.('d0');instance.selectDifficulty?.('d0');instance.selectDifficulty?.('d1');instance.selectDifficulty?.('d2')
+    expect(audio.cues).toEqual(['difficulty-d0','difficulty-d1','difficulty-d2'])
+    instance.start();audio.cues.length=0;instance.selectDifficulty?.('d1');expect(audio.cues).toEqual([])
+  } finally {vi.unstubAllEnvs()}
+})

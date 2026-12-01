@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ToneFn } from '../music'
-import { createEs2Score, ES2_SCENES } from './score'
+import { createEs2Score, ES2_SCENES, difficultyScoreScene } from './score'
 
 type Note = { midi: number; at: number; duration: number; gain: number; bus: string }
 const recording = () => {
@@ -12,8 +12,8 @@ const recording = () => {
 }
 
 describe('original adaptive score', () => {
-  it('covers all eight moods with distinct deterministic phrases', () => {
-    expect(ES2_SCENES).toEqual(['menu', 'exploration', 'combat', 'battle', 'elite', 'boss', 'victory', 'defeat'])
+  it('covers all ten moods with distinct deterministic phrases', () => {
+    expect(ES2_SCENES).toEqual(['menu', 'exploration', 'combat', 'battle', 'elite', 'boss', 'victory', 'defeat', 'adventurer', 'veteran'])
     const openings = ES2_SCENES.map(scene => {
       const { notes, tone } = recording()
       const score = createEs2Score()
@@ -84,4 +84,14 @@ describe('original adaptive score', () => {
     score.schedule(0.5, tone, 0.4)
     expect(notes.every(n => n.gain <= 0.14 * 0.4)).toBe(true)
   })
+})
+
+
+it('keeps D1 and ordinary boss music unchanged, and scores explicit D0/D2 runs',()=>{
+  expect(difficultyScoreScene('calm', 'd0')).toBe('adventurer')
+  expect(difficultyScoreScene('combat', 'd2')).toBe('veteran')
+  expect(difficultyScoreScene('boss', 'd2')).toBe('boss')
+  expect(difficultyScoreScene('calm', 'd1')).toBe('exploration')
+  expect(difficultyScoreScene('combat', 'd1')).toBe('combat')
+  expect(difficultyScoreScene('calm', undefined)).toBe('exploration')
 })

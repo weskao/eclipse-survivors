@@ -5,6 +5,7 @@ export type SfxTone = readonly [number, number, number, number, OscillatorType]
 
 /** Minimum seconds between two plays of the same cue (original `sfxCooldown`). */
 export const SFX_COOLDOWN: Record<SfxCue, number> = {
+  'difficulty-d0': .18, 'difficulty-d1': .18, 'difficulty-d2': .18,
   ui: 0.07, hover: 0.15, select: 0.09, 'hero-select': .26, start: 0.4, pause: 0.2, resume: 0.2, upgrade: 0.1, level: 0.26,
   dash: 0.28, knight: 0.12, ranger: 0.1, wizard: 0.15, chain: 0.23, kill: 0.14, killStreak: 0.65, massKill: 0.65, boss: 0.8, bossStagger: 0.8, bossDefeat: 0.8, 'boss-phase-2': .8, 'boss-phase-3': .8,
   treasureReveal: .35, treasureClaim: .35, legendaryReveal: .6, legendaryClaim: .3,
@@ -15,6 +16,9 @@ export const SFX_COOLDOWN: Record<SfxCue, number> = {
 }
 
 export const SFX_CUES: Record<SfxCue, readonly SfxTone[]> = {
+  'difficulty-d0': [[67,0,.16,.035,'sine'],[74,.065,.24,.025,'triangle']],
+  'difficulty-d1': [[55,0,.18,.04,'triangle'],[67,.07,.22,.03,'sine']],
+  'difficulty-d2': [[40,0,.23,.05,'triangle'],[64,.05,.18,.033,'sawtooth'],[76,.12,.26,.024,'sine']],
   ui: [[72, 0, 0.07, 0.02, 'sine']],
   hover: [[79, 0, 0.06, 0.012, 'sine']],
   select: [[64, 0, 0.13, 0.057, 'triangle'], [76, 0.06, 0.18, 0.039, 'sine']],

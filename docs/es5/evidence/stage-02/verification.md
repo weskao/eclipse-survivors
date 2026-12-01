@@ -84,3 +84,7 @@ Parent 91ddc8ca full #46686638005 all six jobs succeeded; previous preview and r
 ## Exact-head persistent local difficulty verification
 
 At code HEAD 697eb5b087ad8acf0a16293a8444202ef887e5d4, ordinary CI #46689571940, all 6 ecosystem jobs #46689571876 and all 3 paired screening jobs #46689571887 completed successfully. Verify 142792909329: 287 files, 2897 passed/29 skipped; real engine 118 tests, atomic meta store 21, resolver 21. This verifies persistent isolated local D2 grant and reward tests in addition to previous bilingual candidate UI, not production save/wallet or numeric approval. The pinned screening run succeeded; matched artifact outcomes/current release acceptance must still be inspected. Mark only original narrow assertion and exact-code-HEAD CI subtask. Documentation-only new HEAD needs its own CI; no approval or payout flag change.
+
+
+## Original difficulty selection and expedition audio
+Base 4cf75ccedc142610f43c562f4ca22f477786a78d. Actual existing scene dispatch behavior RED 2 failed / 4 passed → extracted revised selector GREEN 6/6. D0 calm and D2 veteran original themes use the immutable selected run snapshot; D1, normal host and sampled live boss score remain unchanged. Three bounded tier-selection cues replace the generic cue on successful changed selection, not locked/repeated/in-run input. Shared existing audio owner, no new context or timers. Added actual score and engine Vitest; exact-head CI, listening and physical QA pending.
