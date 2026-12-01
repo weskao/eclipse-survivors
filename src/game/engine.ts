@@ -16,7 +16,7 @@ import { attack, dash as heroDash, hit } from './combat'
 import { clearHeroImpact, healthCriticalVersion, rollIncomingCritical } from './health-impact'
 import { getFiringOrigin } from './weapon-geometry'
 import { BALANCE } from './config'
-import { countLivingEnemies, finishBossTiming } from './combat-telemetry'
+import { countLivingEnemies, finishBossTiming, healHero } from './combat-telemetry'
 import { JOB, SCENE_SECONDS } from './constants'
 import { createContentRegistry, type ContentRegistry } from './content/registry'
 import { createHeroRosterAdapter, HERO_DEFINITIONS, isSpecializationId, type HeroSpecializationAdapter } from './content/heroes'
@@ -27,6 +27,8 @@ import { BOSS_DEFINITIONS, type BossId } from './content/bosses/definitions'
 import { getBossArrivalWarning, type BossArrivalWarning } from './bosses/countdown'
 import { createBossEncounterController } from './content/bosses/controller'
 import { createBossEncounterPack } from './content/packs/bosses'
+import { createMythicRushRuntime } from './content/objectives/mythic-rush'
+import { commitRushReward, type RushReward } from './content/objectives/mythic-rush-reward'
 import { createObjectiveRuntime, type ObjectiveRuntime } from './content/objectives/runtime'
 import { createLiveWorldEvents, type LiveWorldEvents } from './content/world-events/runtime'
 import { createMetaProgressionStore } from './content/meta/store'
@@ -37,7 +39,7 @@ import { attunementCelebrationVariant, talentCelebrationVariant, researchCelebra
 import { createUnlockedPlaytestMetaStorage, createUnlockedPlaytestProfileStorage } from './content/meta/dev-unlocked'
 import type { ContentPack } from './content/contracts'
 import { RELIC_BY_ID, type RelicId } from './content/relics/catalog'
-import { calculateRelicAttack, calculateRelicIncoming, claimTreasure, declineTreasure, inventorySnapshot, openTreasure, rerollTreasure, relicBonuses, tickRelicRecovery } from './content/relics/runtime'
+import { acquireRelic, calculateRelicAttack, calculateRelicIncoming, claimTreasure, declineTreasure, inventorySnapshot, openTreasure, rerollTreasure, relicBonuses, tickRelicRecovery } from './content/relics/runtime'
 import { trySpawnEvent } from './events'
 import { burst, impact } from './fx'
 import { emitCombatVfx, followHeroSpecialFx } from './content/packs/combat-vfx'
@@ -158,7 +160,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         hud()
       } else if (event.type === 'death') ui.bossPhaseReveal = null
       else if (event.type === 'warning' || event.type === 'attack')
-        audio.playBossAttack?.(event.attack, event.type === 'warning' ? 'warning' : 'release')
+        audio.playBossAttack?.(event.attack, event.type === 'warning' ? 'warning' : 'release', event.warningSeconds===undefined?undefined:{phase:event.phase,warningSeconds:event.warningSeconds})
     },
     cancelAttackAudio: () => audio.cancelBossAttackAudio?.(),
   }) : null
@@ -352,11 +354,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let art: Artwork | null = null
   let heroSpecialization: HeroSpecializationAdapter | ClassicHeroActive | null = null
   let objectiveRuntime: ObjectiveRuntime | null = null
+  let rush: ReturnType<typeof createMythicRushRuntime> | null = null
   let chaosDirector: WaveDirector | null = null
   let nextChaosAttempt = 0
   let pendingObjectiveRelic: WorldEvent | null = null
   let nextRelicAttempt = 0
-  const arrivalWarning = () => getBossArrivalWarning(s, objectiveRuntime?.snapshot() ?? null,
+  const arrivalWarning = () => rush ? null : getBossArrivalWarning(s, objectiveRuntime?.snapshot() ?? null,
     bosses ? bossIds[bossSequence % bossIds.length]! : null)
   let worldEvents: LiveWorldEvents | null = null
   let ending = false
@@ -441,6 +444,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         }
         // Only an actual finalized kill can advance an objective. The existing
         // boss controller gets first chance to account for its original XP/reward.
+        if (state === s && event.type === 'kill' && rush) {
+          rush.tick(s.time-rush.snapshot().seconds)
+          rush.defeatMob(event.mob)
+        }
         if (state === s && event.type === 'kill' && objectiveRuntime) {
           objectiveRuntime.defeatMob(event.mob)
           // The controller retains the defeated pose and accepts the next scheduled boss.
@@ -524,6 +531,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     }
     ui.heroSpecial = heroSpecialization?.snapshot() ?? null
     ui.objectiveProgress = objectiveRuntime?.snapshot() ?? null
+    ui.mythicRush = rush?.snapshot()
     ui.worldEventMarkers = worldEvents?.director.active ?? []
   }
 
@@ -545,6 +553,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (s.mode === 'result' || ending) return
     // Objective modes never accept a forged timed-boss victory.
     if (objectiveRuntime && win && objectiveRuntime.snapshot().status !== 'victory') return
+    if (rush && win && rush.snapshot().status !== 'victory') return
+    if (rush && !win && rush.snapshot().status==='active') {
+      if (s.hero && s.hero.hp<=0) rush.heroDefeated(s.hero)
+      else rush.withdraw()
+    }
+    ui.mythicRush=rush?.snapshot()
     ending = true
     if (!win && objectiveRuntime?.snapshot().status === 'active') {
       if (s.hero && s.hero.hp <= 0) objectiveRuntime.heroDefeated(s.hero)
@@ -655,13 +669,16 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     ui.worldEventChoice = null
     ui.worldEventMarkers = []
     resetRun(s)
-    endgameActive = endgameEnabled && (ui.runMode === 'endless-eclipse' || ui.runMode === 'chaos-arena')
+    endgameActive = endgameEnabled && (ui.runMode === 'endless-eclipse' || ui.runMode === 'chaos-arena' || ui.runMode === 'boss-rush')
+    rush=endgameActive&&ui.runMode==='boss-rush'?createMythicRushRuntime(actor=>actor.mythicTrialActor===true):null
+    if(rush)s.mythicRush=true
+    ui.mythicRush=rush?.snapshot()
     ui.endgamePreview = undefined
     if (difficulty) s.difficulty = difficulty
     s.directorSeed = Math.floor(random() * 0x100000000)
     lastHapticAt = -Infinity
     factions?.reset(difficulty?.unscaledModifiers)
-    objectiveRuntime = isObjectiveModeId(ui.runMode)
+    objectiveRuntime = !rush && isObjectiveModeId(ui.runMode)
       ? createObjectiveRuntime(ui.runMode, (_state, evaluation) => {
         if (s.mode === 'play' || s.mode === 'level') end(evaluation.status === 'victory')
       }, endgameActive ? { endlessAbyss: ui.runMode === 'endless-eclipse', chaosRotationSeed: ui.runMode === 'chaos-arena' ? s.directorSeed : undefined } : {})
@@ -670,7 +687,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     nextChaosAttempt = 0
     pendingObjectiveRelic = null
     nextRelicAttempt = 0
-    if (objectiveRuntime) bossSequence = 0
+    if (rush || objectiveRuntime) bossSequence = 0
     heroSpecialization = isSpecializationId(s.heroId)
       ? createHeroRosterAdapter(s, s.heroId, heroHooks, random)
       : createClassicHeroActive(s, s.heroId, heroHooks, factions)
@@ -727,7 +744,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     audio.resetBattleClock(0.06)
     message('幽暮之門已開啟')
     setScene(s, 0, false, hooks)
-    spawnOpeningWave(s, factions ?? undefined)
+    if(!rush)spawnOpeningWave(s, factions ?? undefined)
     hud()
   }
 
@@ -789,6 +806,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   }
 
   function togglePause(): void {
+    if(rush?.snapshot().intermission)return
     if (s.mode === 'play') {
       audio.playSfx('pause')
       screen('paused')
@@ -844,6 +862,22 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     ui.endgamePreview = s.endgameModifiers
   }
 
+  function chooseMythicIntermission(kind: RushReward): boolean {
+    const hero=s.hero
+    if(!rush||!hero||s.mode!=='paused')return false
+    const accepted=rush.chooseIntermission(kind,request=>commitRushReward(kind,request.healMissingFraction,hero,n=>healHero(s,n),()=>{
+      const choice=pickUpgrades(hero,random,contentRegistry,s)[0]
+      return !!choice&&applyUpgrade(s,choice.id,hooks,contentRegistry)
+    },()=>{
+      const pool=[...RELIC_BY_ID.values()].filter(relic=>!relic.cursed)
+      const start=Math.floor(random()*pool.length)
+      for(let i=0;i<pool.length;i++)if(acquireRelic(s,pool[(start+i)%pool.length]!.id))return true
+      return false
+    }))
+    if(!accepted)return false
+    ui.mythicRush=rush.snapshot();screen('play');audio.playSfx('upgrade');hud();return true
+  }
+
   function advance(dt: number): void {
     // Event choices are deliberate atomic transactions; gameplay cannot run
     // underneath the modal, even when the underlying screen is still 'play'.
@@ -851,7 +885,19 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     // Preserve gentle ambient life by default; keep the upgrade backdrop fully still when requested.
     s.worldClock += s.mode === 'play' || (s.mode === 'level' && ui.upgradeEffect === 'still') ? 0 : dt * 0.3
     if (s.mode !== 'play') return
+    if(rush?.snapshot().intermission){ui.mythicRush=rush.snapshot();screen('paused');hud();return}
     step(s, dt, moveVector(keys, stick), hooks, contentRegistry, bossAdapter, factions ?? undefined)
+    if(rush&&!ending){
+      rush.tick(s.time-rush.snapshot().seconds)
+      const snapshot=rush.snapshot();ui.mythicRush=snapshot
+      if(snapshot.status==='victory'||snapshot.status==='defeat'){end(snapshot.status==='victory');return}
+      if(snapshot.intermission&&s.mode==='play'){screen('paused');hud();return}
+      const id=rush.nextBoss(),hero=s.hero
+      if(id&&hero&&bosses&&s.mode==='play'){
+        const actor=bosses.spawn(s,id,{x:hero.x+245,y:hero.y},hooks)
+        if(actor&&rush.registerBoss(actor))bossSequence++
+      }
+    }
     // Count the simulated frame even if it opened an upgrade/treasure choice.
     // Use the authoritative combat clock, never the paused ambient clock.
     if (objectiveRuntime && (ui.mode === 'play' || ui.mode === 'level')) {
@@ -865,7 +911,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (heroSpecialization?.id === 'crimson-paladin' && s.hero && s.content.effects.length) {
       followHeroSpecialFx(s.content.effects, 'hero-crimson-paladin', s.hero.x, s.hero.y, heroSpecialization.snapshot().barrier > 0)
     }
-    worldEvents?.tick()
+    if(!rush)worldEvents?.tick()
     // A reward may have opened during this tick; leave the existing score untouched.
     if (s.mode !== 'play') return
     if (objectiveRuntime) {
@@ -1511,6 +1557,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       return activated
     },
     start,
+    chooseMythicIntermission,
     openWorldEvent,
     chooseWorldEvent,
     closeWorldEvent,
@@ -1557,6 +1604,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       ui.worldEventChoice = null
       ui.worldEventMarkers = []
       worldEvents?.reset()
+      if(rush){rush.withdraw();bosses?.reset(s);rush=null;ui.mythicRush=undefined}
       chaosDirector = null
       pendingObjectiveRelic = null
       objectiveRuntime = null

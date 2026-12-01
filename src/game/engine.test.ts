@@ -1173,3 +1173,49 @@ describe('Stage 08 isolated live endgame candidate',()=>{
     try{const instance=createEngine({audio:new SpyAudio()});instance.selectRunMode('chaos-arena');instance.start();expect(instance.state.endgameModifiers).toBeUndefined()}finally{vi.unstubAllEnvs()}
   })
 })
+
+describe('M02 isolated four mythic boss rush host',()=>{
+  it('requires four real ordered kills, pauses between them and grants only one committed choice',()=>{
+    vi.stubEnv('DEV',true);vi.stubEnv('VITE_ES4_HALL','1');vi.stubEnv('VITE_ES2_UNLOCKED','1');vi.stubEnv('VITE_ES5_ENDGAME','1')
+    try{
+      const instance=createEngine({audio:new SpyAudio()})
+      instance.state.W=1280;instance.state.H=720
+      instance.selectRunMode('boss-rush');instance.selectHero('knight')
+      const before=structuredClone(instance.ui.metaState)
+      instance.start()
+      const s=instance.state,hero=s.hero!
+      expect(s.mobs).toHaveLength(0)
+      expect(instance.ui.mythicRush?.clears).toBe(0)
+      expect(instance.chooseMythicIntermission?.('heal')).toBe(false)
+      hero.inv=1000
+      for(const [i,id] of ['abyss-monarch','frost-sovereign','infernal-titan','eclipse-seraph'].entries()){
+        s.time=[25,70,125,185][i]!
+        instance.advance(.033)
+        const boss=s.mobs.find(m=>m.hp>0&&m.type==='boss')!
+        expect(boss.bossArtId).toBe(id)
+        expect(boss.mythicTrialActor).toBe(true)
+        expect(s.mobs.filter(m=>m.hp>0&&m.type==='boss')).toHaveLength(1)
+        hero.hp=hero.max/2;hero.inv=1000;hero.damage=100000;hero.attack=0
+        boss.x=hero.x+25;boss.y=hero.y
+        instance.advance(.016)
+        expect(boss.hp).toBe(1)
+        for(let n=0;n<100&&s.mode==='play';n++)instance.advance(.033)
+        expect(instance.ui.mythicRush?.clears).toBe(i+1)
+        if(i===3)break
+        expect(s.mode).toBe('paused')
+        const at=s.time,hp=hero.hp
+        instance.togglePause();instance.advance(20);expect(s.time).toBe(at)
+        const kind=i===0?'heal':i===1?'upgrade':'relic'
+        expect(instance.chooseMythicIntermission?.(kind)).toBe(true)
+        if(i===0)expect(hero.hp).toBeGreaterThan(hp)
+        expect(instance.chooseMythicIntermission?.(kind)).toBe(false)
+        expect(s.mode).toBe('play')
+      }
+      expect(s.mode).toBe('result')
+      expect(instance.ui.mythicRush).toMatchObject({clears:4,status:'victory'})
+      expect(instance.ui.runResult).toMatchObject({victory:true,kills:4})
+      expect(instance.ui.rewards).toEqual({embers:0,newAchievements:[],newCosmetics:[]})
+      expect(instance.ui.metaState).toEqual(before)
+    }finally{vi.unstubAllEnvs()}
+  })
+})

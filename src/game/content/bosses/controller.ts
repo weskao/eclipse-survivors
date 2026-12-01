@@ -1,4 +1,5 @@
 import { damageHero, flushDeferredBossHit } from '../../combat'
+import { trialGeometry, type MythicPatternRule } from './mythic-trial-pattern'
 import { recordBossPhase, startBossTiming } from '../../combat-telemetry'
 import { impact, requestCameraKick } from '../../fx'
 import { ATTACK_PRESENTATION } from './attack-presentation'
@@ -56,7 +57,7 @@ export interface BossImpact extends BossTelegraph {
 export interface BossFinishFrame { readonly at: number; readonly cue: BossCueId; readonly vfx: string }
 export type BossEncounterEvent =
   | { readonly type: 'intro' | 'phase' | 'death'; readonly boss: BossId; readonly phase: 1 | 2 | 3 }
-  | { readonly type: 'warning' | 'attack'; readonly boss: BossId; readonly phase: 1 | 2 | 3; readonly attack: BossAttackId }
+  | { readonly type: 'warning' | 'attack'; readonly boss: BossId; readonly phase: 1 | 2 | 3; readonly attack: BossAttackId; readonly warningSeconds?: number }
   | { readonly type: 'reward'; readonly boss: BossId; readonly phase: 1 | 2 | 3; readonly existingCombatXp: 45 }
   | { readonly type: 'finale'; readonly boss: BossId; readonly phase: 3; readonly frames: readonly BossFinishFrame[] }
 
@@ -100,7 +101,7 @@ export interface BossHud {
   readonly hpPercent: number
 }
 
-interface Windup { readonly attackId: BossAttackId; readonly telegraphs: BossTelegraph[]; remaining: number }
+interface Windup { readonly attackId: BossAttackId; readonly telegraphs: BossTelegraph[]; readonly duration: number; remaining: number }
 interface Hazard { readonly telegraph: BossTelegraph; remaining: number; pulse: number }
 interface MutableImpact { readonly telegraph: BossTelegraph; life: number; readonly max: number }
 interface MutableProjectile {
@@ -171,7 +172,7 @@ function bodyMotion(e: Encounter): BossBodyMotion | undefined {
   if ((e.boss.weaknessRemaining ?? 0) > 0) return frame('hurt', 1 - e.boss.weaknessRemaining! / BALANCE.bosses.weaknessSeconds)
   if (e.bodyHold > 0 && e.heldBody) return frame(e.heldBody.pose, e.heldBody.progress, e.heldBody.facingX)
   if (e.windup)
-    return frame('windup', 1 - e.windup.remaining / BOSS_ATTACKS[e.windup.attackId].windup)
+    return frame('windup', 1 - e.windup.remaining / e.windup.duration)
   const impact = e.impacts[e.impacts.length - 1]
   // Longer cosmetic tails must not hold the actor in its old attack pose.
   if (impact && impact.max > 0 && impact.max - impact.life < 0.56) {
@@ -351,7 +352,7 @@ export function createBossEncounterController(observer: BossEncounterObserver = 
       // A volley has one launch accent, not one full overlay per projectile.
       if (attack.kind === 'projectile') break
     }
-    notify({ type: 'attack', boss: e.id, phase: e.phase, attack: windup.attackId })
+    notify({ type: 'attack', boss: e.id, phase: e.phase, attack: windup.attackId, ...(e.boss.mythicTrialActor ? { warningSeconds: windup.duration } : {}) })
     // Exactly one major release nudge, never per projectile or hazard tick.
     const shake = ATTACK_PRESENTATION[windup.attackId].shake
     if (shake > 0) requestCameraKick(e.state, shake)
@@ -393,16 +394,16 @@ export function createBossEncounterController(observer: BossEncounterObserver = 
   function warn(e: Encounter): void {
     const definition = BOSS_DEFINITIONS[e.id]
     const attacks = definition.phases[e.phase - 1]
-    const attackId = attacks[e.turn % attacks.length]!
-    e.turn++
+    const rule = e.boss.mythicTrialActor ? BALANCE.bosses.mythicTrial.bosses[e.id].phases[e.phase-1] as MythicPatternRule & {attack:BossAttackId} : undefined
+    const turn=e.turn++
+    const attackId = rule?.attack ?? attacks[turn % attacks.length]!
     e.poiseDamage = 0
     const hero = e.state.hero!
     const attack: BossAttack = BOSS_ATTACKS[attackId]
-    e.windup = {
-      attackId, remaining: attack.windup,
-      telegraphs: makeTelegraphs(e, attackId, hero, definition.color),
-    }
-    notify({ type: 'warning', boss: e.id, phase: e.phase, attack: attackId })
+    const duration=rule?Math.max(attack.windup,BALANCE.bosses.mythicTrial.minimumWindup):attack.windup
+    const base=makeTelegraphs(e,attackId,hero,definition.color)
+    e.windup={attackId,duration,remaining:duration,telegraphs:rule?trialGeometry(base,rule,turn,hero,e.boss):base}
+    notify({type:'warning',boss:e.id,phase:e.phase,attack:attackId,...(rule?{warningSeconds:duration}:{})})
   }
 
   function reset(state: GameState): void {
@@ -425,12 +426,14 @@ export function createBossEncounterController(observer: BossEncounterObserver = 
       const definition = BOSS_DEFINITIONS[id]
       if (!definition) return null
       const modifiers = runModifiers(state)
-      const hp = Math.round(definition.health * modifiers.enemyHp)
+      const mythic=state.mythicRush===true && state.runMode==='boss-rush'
+      const hp = Math.round((mythic?BALANCE.bosses.mythicTrial.bosses[id].health:definition.health) * modifiers.enemyHp)
       const boss: Mob = {
         x: point.x, y: point.y, type: 'boss', bossArtId: id,
         hp, max: hp, r: 48, speed: BALANCE.bosses.movement[id].speed * (modifiers.enemySpeed ?? 1), dmg: BALANCE.bosses.contactDamage * modifiers.enemyDamage,
         bossMoving: false,
-        ...(options.sequentialPhases ? { sequentialPhaseGate: true } : {}),
+        ...(options.sequentialPhases || mythic ? { sequentialPhaseGate: true } : {}),
+        ...(mythic ? { mythicTrialActor: true as const } : {}),
         phase: 0, hit: 0, slow: 0, stagger: 0, kx: 0, ky: 0, bossPhase: 1,
       }
       lockLegacyBrain(boss)
@@ -462,7 +465,7 @@ export function createBossEncounterController(observer: BossEncounterObserver = 
       if (e.bodyHold === 0) e.heldBody = undefined
       e.boss.weaknessRemaining = Math.max(0, (e.boss.weaknessRemaining ?? 0) - dt)
       // Isolated all-four mythic phase-order candidate. Normal encounters retain burst skips.
-      const sequential = options.sequentialPhases
+      const sequential = options.sequentialPhases || e.boss.mythicTrialActor
       if (sequential && e.transforming && e.recovery > 0) {
         e.recovery = Math.max(0, e.recovery - dt)
         if (e.recovery > 0) return
@@ -572,7 +575,7 @@ export function createBossEncounterController(observer: BossEncounterObserver = 
         bodyMotion: bodyMotion(e),
         telegraphs: [
           ...(e.windup?.telegraphs.map(t => ({ ...t, stage: 'warning' as const,
-            progress: Math.max(0, Math.min(1, 1 - e.windup!.remaining / BOSS_ATTACKS[e.windup!.attackId].windup)),
+            progress: Math.max(0, Math.min(1, 1 - e.windup!.remaining / e.windup!.duration)),
           })) ?? []),
           ...e.hazards.map(h => ({ ...h.telegraph, stage: 'active' as const,
             progress: Math.max(0, Math.min(1, 1 - h.remaining / Math.max(0.01, BOSS_ATTACKS[h.telegraph.attackId as BossAttackId].duration ?? 2))),

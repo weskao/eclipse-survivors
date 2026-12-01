@@ -70,6 +70,7 @@ export interface Mob {
   bodyContactSafeUntil?: number
   /** Candidate mythic-only terminal phase gate; no save or runtime flags in ordinary bosses. */
   sequentialPhaseGate?: boolean
+  mythicTrialActor?: true
   deferredBossHit?: { amount: number; raw: number; critical: boolean; source: Point | null; kind?: ContactKind; hallSource?: GameHooks['hallSource'] }
   visualHold?: number
   lastVisualHoldAt?: number
@@ -180,6 +181,7 @@ export interface GameState {
   /** Present only in the isolated Stage 02 screening path. */
   difficulty?: import('./content/difficulty/run-config').RunDifficultyConfig
   endgameModifiers?: import('./content/objectives/evaluator').ObjectiveDifficulty
+  mythicRush?: true
   cosmetic: CosmeticId
   combatTelemetry: import('./combat-telemetry').CombatTelemetry
   directorSeed: number

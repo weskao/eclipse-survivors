@@ -136,6 +136,7 @@ export interface UiState {
   /** Only actual objective-runtime evidence; null for original four modes. */
   objectiveProgress: ObjectiveState | null
   endgamePreview?: import('./content/objectives/evaluator').ObjectiveDifficulty
+  mythicRush?: ReturnType<ReturnType<typeof import('./content/objectives/mythic-rush').createMythicRushRuntime>['snapshot']>
   worldEventMarkers: readonly ActiveWorldEvent[]
   worldEventChoice: { event: ActiveWorldEvent; options: readonly WorldEventOption[]; feedback: string | null } | null
   profile: Profile
@@ -153,6 +154,7 @@ export interface GameCommands {
   selectHero(hero: HeroId): void
   activateHeroSpecial(): boolean
   start(): void
+  chooseMythicIntermission?(kind: import('./content/objectives/mythic-rush-reward').RushReward): boolean
   openWorldEvent(id: string): boolean
   chooseWorldEvent(eventId: string, choiceId: string): void
   closeWorldEvent(): void

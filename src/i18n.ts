@@ -8,6 +8,13 @@ export interface LocaleStorage { getItem(key: string): string | null; setItem(ke
 export const LOCALE_STORAGE_KEY = 'eclipse-survivors-locale'
 
 const english = new Map<string, string>([
+  ["神話連戰","Mythic Rush"],
+  ["首領戰間休整","Boss intermission"],
+  ["選擇一項獎勵，再繼續戰鬥","Choose one reward before continuing"],
+  ["恢復最多 20% 已損生命","Recover up to 20% of missing HP"],
+  ["隨機合法升級","Random eligible upgrade"],
+  ["隨機合法聖物","Random eligible relic"],
+  ["返回大廳","Return to lobby"],
   ["候選終局試玩 · 無永久獎勵","Candidate endgame · No permanent rewards"],
   ["生命 {hp}% · 傷害 {damage}% · 生成 {spawn}%","HP {hp}% · Damage {damage}% · Spawn {spawn}%"],
   ["暗影突襲","Shadow dash"],

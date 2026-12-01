@@ -50,7 +50,7 @@ export interface AudioSystem {
   /** Set the real upcoming-boss countdown, or null when none is scheduled. */
   setBossWarning?(seconds: number | null): void
   prepareBossAttackAudio?(id: BossId | null): void
-  playBossAttack?(id: BossAttackId, stage: BossAttackStage): void
+  playBossAttack?(id: BossAttackId, stage: BossAttackStage, mythic?: { phase: 1 | 2 | 3; warningSeconds: number }): void
   cancelBossAttackAudio?(): void
   playSfx(cue: SfxCue, milestone?: number): void
   /** Original `music()`, called once per animation frame with the current mode. */
