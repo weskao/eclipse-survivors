@@ -287,6 +287,11 @@
     "activeSeconds": 2,
     "damageMultiplier": 0.75
   },
+  "furyCandidate": {
+    "hpThreshold": 0.4,
+    "attackRateMultiplier": 1.15,
+    "kinds": ["dark-archer", "fire-imp", "crystal-sentinel"]
+  },
   "encounterThreatBudget": 40,
   "encounterEliteThreat": 8,
   "encounterThreatWeights": {

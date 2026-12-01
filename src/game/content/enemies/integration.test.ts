@@ -288,3 +288,14 @@ it('selects the Ironwall candidate only through D2 armored faction spawning and 
   expect(s.kill).toBe(1)
   expect(s.stars).toHaveLength(1)
 })
+
+it('allows explicit Fury candidate spawning only in D2 without changing the legacy random pool',()=>{
+  const s=game(),bridge=createFactionBridge({random:()=>.99})
+  expect(ELITE_AFFIXES).not.toContain('fury')
+  expect(bridge.spawn(s,'dark-archer',100,0,{affix:'fury'})).toBeNull()
+  s.runMode='standard'
+  s.difficulty=resolveRunConfig('standard','d2',true,['d0','d1','d2'])
+  expect(bridge.spawn(s,'dark-archer',100,0,{affix:'fury'})?.affix).toBe('fury')
+  expect(bridge.spawn(s,'necromancer',100,0,{affix:'fury'})).toBeNull()
+  expect(bridge.chooseAffix()).toBe('arcane')
+})

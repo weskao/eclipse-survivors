@@ -323,3 +323,35 @@ describe('EL01 isolated periodic Ironwall candidate', () => {
       expect(spawnFactionEnemy(r,kind,900,0,{affix:'armored',ironwall:true})!.ironwallPhase).toBeUndefined()
   })
 })
+
+describe('EL02 isolated Fury candidate attack cycle', () => {
+  it('preserves full warning and shortens only recovery below 40 percent HP', () => {
+    for (const kind of ['dark-archer','fire-imp','crystal-sentinel'] as const) {
+      const r=createFactionRuntime(), e=spawnFactionEnemy(r,kind,50,0,{affix:'fury'})!
+      const def=ENEMY_DEFINITIONS[kind]
+      e.speed=0; e.hp=e.max*.39
+      const a=arena(r)
+      tickFactionEnemies(a,.01)
+      expect(e.state).toBe('windup')
+      expect(e.timer).toBe(def.windup)
+      tickFactionEnemies(a,def.windup)
+      expect(e.state).toBe('recover')
+      expect(e.timer+def.windup).toBeCloseTo((def.windup+def.recover)/1.15,10)
+    }
+  })
+  it('keeps exact threshold, full HP and ordinary/legacy elite attack recovery unchanged', () => {
+    for (const [affix,fraction] of [['fury',.4],['fury',1],[undefined,.39],['vampiric',.39],['armored',.39]] as const) {
+      const r=createFactionRuntime(),e=spawnFactionEnemy(r,'dark-archer',50,0,{affix})!
+      e.hp=e.max*fraction; e.state='windup'; e.timer=.01
+      tickFactionEnemies(arena(r),.01)
+      expect(e.timer).toBe(ENEMY_DEFINITIONS['dark-archer'].recover)
+    }
+  })
+  it('rejects incompatible actor kinds without consuming a spawn slot', () => {
+    const r=createFactionRuntime()
+    for (const kind of ['necromancer','shadow-assassin','phantom','berserker','shield-guardian','frost-wraith','plague-carrier'] as const)
+      expect(spawnFactionEnemy(r,kind,100,0,{affix:'fury'})).toBeNull()
+    expect(r.enemies).toHaveLength(0)
+    expect(r.nextId).toBe(1)
+  })
+})

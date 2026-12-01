@@ -209,3 +209,17 @@ it('bounds the EL01 Ironwall candidate by a nonzero vulnerable interval and dama
   expect(rule.damageMultiplier).toBeGreaterThan(0)
   expect(rule.damageMultiplier).toBeLessThan(1)
 })
+
+it('bounds the EL02 Fury candidate and preserves positive recovery for each compatible actor',()=>{
+  const rule=BALANCE.enemies.furyCandidate
+  expect(rule.hpThreshold).toBeGreaterThan(0)
+  expect(rule.hpThreshold).toBeLessThan(1)
+  expect(rule.attackRateMultiplier).toBeGreaterThan(1)
+  expect(new Set(rule.kinds).size).toBe(rule.kinds.length)
+  expect(rule.kinds.length).toBeGreaterThan(0)
+  for(const kind of rule.kinds) {
+    expect(Object.hasOwn(ENEMY_DEFINITIONS,kind)).toBe(true)
+    const def=ENEMY_DEFINITIONS[kind as keyof typeof ENEMY_DEFINITIONS]
+    expect((def.windup+def.recover)/rule.attackRateMultiplier-def.windup).toBeGreaterThan(0)
+  }
+})

@@ -121,7 +121,7 @@ export function spawnFactionEnemy(
 ): FactionEnemy | null {
   if (!Number.isFinite(x) || !Number.isFinite(y) || runtime.enemies.length + runtime.legacyMobCount >= MAX_FACTION_ENEMIES) return null
   const def = ENEMY_DEFINITIONS[kind]
-  if (!def) return null
+  if (!def || (options.affix === 'fury' && !BALANCE.enemies.furyCandidate.kinds.includes(kind))) return null
   const elite = !!options.affix
   const max = Math.round(def.hp * (elite ? 1.7 : 1) * (runtime.modifiers?.enemyHp ?? 1))
   const enemy: FactionEnemy = {
@@ -389,6 +389,14 @@ function tickZones(a: FactionArena, dt: number): void {
   zones.length = write
 }
 
+/** EL02: only shorten recovery, never the committed attack warning. */
+function recoveryAfterAttack(e: FactionEnemy): number {
+  const def = ENEMY_DEFINITIONS[e.kind]
+  const rule = BALANCE.enemies.furyCandidate
+  if (e.affix !== 'fury' || !rule.kinds.includes(e.kind) || e.hp >= e.max * rule.hpThreshold) return def.recover
+  return Math.max(0, (def.windup + def.recover) / rule.attackRateMultiplier - def.windup)
+}
+
 /** Independent, allocation-light FSM. Run from the integration owner's fixed simulation tick. */
 export function tickFactionEnemies(a: FactionArena, dt: number): void {
   if (!Number.isFinite(dt) || dt <= 0) return
@@ -446,7 +454,7 @@ export function tickFactionEnemies(a: FactionArena, dt: number): void {
         } else {
           fireAttack(a, e)
           e.state = 'recover'
-          e.timer = ENEMY_DEFINITIONS[e.kind].recover
+          e.timer = recoveryAfterAttack(e)
         }
       }
       continue
