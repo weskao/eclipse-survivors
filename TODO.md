@@ -523,7 +523,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 - [ ] S05-PRODUCTION: Public gameplay verified.
 
 ### Stage 06 — Hero Trials + Build Lab
-- [ ] Hostile faction final-lifetime collision parity: port Stage 03 ed1e8283 regression to identical projectile function; extracted RED 2 failed / 4 passed → GREEN 6/6, actual runtime Vitest/CI and renewed 432-row screening pending.
+- [x] Hostile faction final-lifetime collision parity: port Stage 03 ed1e8283 regression to identical projectile function; extracted RED 2 failed / 4 passed → GREEN 6/6, runtime Vitest 29/29, full ecosystem #46659517306 at 55ba5d09 passed (2908 tests); actual screening #46659517212 passed 432/432 with identical aggregate outcomes; trial fairness remains open.
 - [x] S06-RECEIPT: Require matching trial mode and minimum real victory time in addition to actual boss identity and hero; preserve role-only stars on legitimate losses. Isolated actual evaluator RED 2/4 → GREEN 4/4; full CI #46478703754 at d4883194 passed.
 - [ ] S06-SCOPE: M01 six first-tier trials, then remaining 12 as independently complete; M07 isolated reward-free lab; domain ownership, TDD and evidence per roadmap.
   - [x] Inherit fractional relic recovery regression fix from 6f295ea: zero regen and curse drain cannot create HP, positive recovery uses shared accounting. Isolated RED 4/7 failures → GREEN 7/7; full CI #46478703754 at d4883194 passed.
