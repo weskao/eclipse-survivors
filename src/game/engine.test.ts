@@ -1218,8 +1218,14 @@ describe('AT01 isolated fair expedition host', () => {
       instance.goMenu()
       expect(data.size).toBe(0)
       instance.start()
-      instance.state.hero!.hp = 0
-      instance.advance(.016)
+      const hero = instance.state.hero!
+      hero.hp = 1
+      hero.inv = 0
+      hero.dash = 0
+      instance.state.mobs = [{ x: hero.x, y: hero.y, type: 'slime', hp: 30, max: 30, r: 18, speed: 0, dmg: 50, phase: 0, hit: 0, slow: 0, stagger: 0, kx: 0, ky: 0, ai: { state: 'attack', timer: 0.1, attack: 'pounce', aimX: hero.x, aimY: hero.y, dirX: 0, dirY: 0, cycle: 0 } }]
+      hero.attack = 10
+      instance.advance(0.016)
+      expect(instance.state.damageTaken).toBeGreaterThan(0)
       expect(instance.state.mode).toBe('result')
       expect(instance.ui.metaState).toEqual(before)
       expect(instance.ui.rewards).toEqual({ embers: 0, newAchievements: [], newCosmetics: [] })
