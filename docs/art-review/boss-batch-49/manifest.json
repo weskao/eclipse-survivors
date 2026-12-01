@@ -1,0 +1,56 @@
+{
+  "batch": "49",
+  "focus": "Frost Sovereign P3 full ice wings and wing-root joint review",
+  "referenceSource": "src/assets/es2/production/bosses/candidates/frost-sovereign-phases-native3x-QA-PENDING.webp",
+  "phaseCellPixels": [
+    756,
+    756
+  ],
+  "files": [
+    {
+      "file": "frost-p3-cloak-ice-trail-sample.png",
+      "sha256": "aaf259a7d5a2b5eadb5d1e3dc13c77ebf40a850b8c4fd1a025948a798efd63ee",
+      "bytes": 580693
+    },
+    {
+      "file": "frost-p3-halo-top-sample.png",
+      "sha256": "9434f0d1f7ce847033b9ad052b4812d09734b630b6666796858c63d160721928",
+      "bytes": 65010
+    },
+    {
+      "file": "frost-p3-wing-left-root-sample.png",
+      "sha256": "c638b237d018a695a1349edcad58add299e11a89e4e44a1cf5a978e2a8ba0c21",
+      "bytes": 93956
+    },
+    {
+      "file": "frost-p3-wing-left-visible-sample.png",
+      "sha256": "c7dda3fc7a7c125fb1be2a6263961bf330df37032ec3295663c3ebecb6cece37",
+      "bytes": 165272
+    },
+    {
+      "file": "frost-p3-wing-right-root-sample.png",
+      "sha256": "3846fb82a7aa9b8a83d7d07389b8580320ec3fa96c05157560fa8aff50e3fe5f",
+      "bytes": 98483
+    },
+    {
+      "file": "frost-p3-wing-right-visible-sample.png",
+      "sha256": "2b28859e84f4d4f7dce3eaa08f77950bc64fd8df82009d0064b432ed4c66cc8f",
+      "bytes": 148073
+    },
+    {
+      "file": "frost-sovereign-phase-1-full.png",
+      "sha256": "3bf8f356a125a7d16a4341db3aa2dee5ea36c0679fb646b77188b5900c60ccf7",
+      "bytes": 476915
+    },
+    {
+      "file": "frost-sovereign-phase-2-full.png",
+      "sha256": "e768c9690ed16ae0c7e8d2e263b3e8936f2bbaee01c8c502d469e096da1e66df",
+      "bytes": 644680
+    },
+    {
+      "file": "frost-sovereign-phase-3-full.png",
+      "sha256": "0cab01ae8894b8100eea7c4fb673d0befe17cf87db0f927c79d8db12ed39c6b0",
+      "bytes": 1032036
+    }
+  ]
+}
