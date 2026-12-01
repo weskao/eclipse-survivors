@@ -1,0 +1,110 @@
+{
+  "batch": 50,
+  "boss": "frost-sovereign",
+  "phase": 3,
+  "status": "QA_PENDING",
+  "runtimeApplied": false,
+  "native3x": "UNVERIFIED",
+  "sourceSheetPixels": [
+    1774,
+    887
+  ],
+  "sourceSheetSHA256": "5283f86da4c5430b37bdc8cb9675893c24a2710a5af88dd1d686451962b47477",
+  "references": {
+    "src/assets/es2/production/bosses/frost-sovereign-phases@3x.webp": "ca359ab9098eb6b7b2e6b7e53e8623c9dc2e4a52",
+    "src/assets/es2/production/bosses/candidates/frost-sovereign-phases-native3x-QA-PENDING.webp": "39a2917e5e049b1e70ab093a21e811d268b5d9fd",
+    "src/assets/es2/production/bosses/candidates/sources/frost-sovereign-master@source.webp": "7565a0008c04f90a1f0610e604f82ee26807defc"
+  },
+  "notes": "Generated wing pair only. Separate screen-side cutouts, no resizing or programmatic mirroring. Main connected alpha >128 retained plus 3px fringe; minor detached pixels removed. No high-alpha edge contact on source. Silhouette clipping and artistic seams still require review. Whole wings include integrated mounts, not separately authored root joints. Provisional pivot and scale.",
+  "parts": [
+    {
+      "id": "wing-left",
+      "file": "wing-left.webp",
+      "sourcePixels": [
+        853,
+        902
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        841,
+        890
+      ],
+      "sourceHalf": [
+        0,
+        0,
+        887,
+        887
+      ],
+      "crop": [
+        4,
+        5,
+        833,
+        883
+      ],
+      "discardedNonzeroAlphaPixels": 23960,
+      "pivot": [
+        0.91,
+        0.44
+      ],
+      "pngSHA256": "b61bb083f05fd42fdde48697eaacfff5b98bbb46071846cb2679a100112074c4",
+      "size": [
+        853,
+        902
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "bytes": 314922,
+      "sha256": "0e0a1d132b67b55a61cc27a0ca5eba8501fd9ce2ce02f27ab6fceb732f4895cd",
+      "sourcePNG": "wing-left.png",
+      "sourcePNGSHA256": "b61bb083f05fd42fdde48697eaacfff5b98bbb46071846cb2679a100112074c4"
+    },
+    {
+      "id": "wing-right",
+      "file": "wing-right.webp",
+      "sourcePixels": [
+        853,
+        902
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        841,
+        890
+      ],
+      "sourceHalf": [
+        887,
+        0,
+        1774,
+        887
+      ],
+      "crop": [
+        55,
+        5,
+        884,
+        883
+      ],
+      "discardedNonzeroAlphaPixels": 24499,
+      "pivot": [
+        0.09,
+        0.44
+      ],
+      "pngSHA256": "1142e433a1d47efaddce2e530a8cf47a6cd3cd5a3b849700855781c0e7def1e3",
+      "size": [
+        853,
+        902
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "bytes": 313716,
+      "sha256": "2125ee66909995e14527c674eec9db168f6c44d787bab1d22e4aa1990522c544",
+      "sourcePNG": "wing-right.png",
+      "sourcePNGSHA256": "1142e433a1d47efaddce2e530a8cf47a6cd3cd5a3b849700855781c0e7def1e3"
+    }
+  ],
+  "format": "WebP-only"
+}
