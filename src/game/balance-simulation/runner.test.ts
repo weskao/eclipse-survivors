@@ -7,6 +7,7 @@ import { createEngine } from '../engine'
 import { seeded, setRandom } from '../math'
 import * as devUnlocked from '../content/meta/dev-unlocked'
 import { HALL_GROUPS } from '../content/meta/hall-talents'
+import { inventorySnapshot } from '../content/relics/runtime'
 import { emptyHall } from '../content/meta/hall-state'
 import { META_V3_HEAD_KEY, META_V3_SLOT_KEYS, META_V4_HEAD_KEY, META_V4_SLOT_KEYS } from '../content/meta/store'
 import type { HeroId } from '../types'
@@ -102,6 +103,27 @@ describe('real engine offline screening smoke', () => {
     },
   )
 
+  it('records the actual offered upgrade, accepted selection and detached final build', () => {
+    const engine = startFixture('ranger', 'early', 'quick', 9127, true)
+    const advance = engine.advance.bind(engine)
+    let offered: string[] = []
+    vi.spyOn(engine, 'advance').mockImplementation(dt => {
+      advance(dt)
+      if (!offered.length && engine.state.mode === 'play') {
+        engine.testApi.level()
+        offered = engine.ui.upgrades.map(option => option.id)
+      }
+    })
+    const result = driveScreening(engine, 2, 'casual')
+    expect(offered.length).toBeGreaterThan(0)
+    expect(result.choiceTrace[0]).toMatchObject({kind:'upgrade',offered,selected:offered[0],accepted:true})
+    expect(result.build.skills).toEqual(engine.state.hero!.skills)
+    expect(result.build.evolutions).toEqual(engine.state.hero!.evolutions)
+    expect(result.build.contentLevels).toEqual(engine.state.content.levels)
+    expect(result.build.relics).toEqual(inventorySnapshot(engine.state).items)
+    expect(result.build.skills).not.toBe(engine.state.hero!.skills)
+    expect(result.build.contentLevels).not.toBe(engine.state.content.levels)
+  })
   it('same seed, configuration and policy reproduce identical gameplay measurements', () => {
     const run = () => driveScreening(startFixture('knight', 'early', 'quick', 9127), 10, 'experienced')
     expect(run()).toEqual(run())
@@ -162,6 +184,17 @@ it.skipIf(!process.env.ES5_SCREENING_INPUT)('full-horizon screening shard', () =
   expect(errors).toBe(0)
 }, 90 * 60 * 1000)
 
+/** Offline-only evidence from the actual engine, not new combat counters or a payout. */
+function trialDiagnostics(result: ReturnType<typeof driveScreening>) {
+  return {
+    build: result.build, choiceTrace: result.choiceTrace,
+    hp: result.hp, maxHp: result.maxHp, level: result.level, kills: result.kills,
+    damageDealt: result.damageDealt, damageTaken: result.damageTaken,
+    healing: result.telemetry.healing, shieldAbsorbed: result.telemetry.shieldAbsorbed,
+    outgoingDamageBySource: result.telemetry.damageBySource, bossTimings: result.telemetry.bossTimings,
+  }
+}
+
 // Stage 06 evidence: exercise the actual isolated Tier I entry and settlement
 // using the existing quick encounter and candidate time-star observation window.
 it.skipIf(!process.env.ES5_ROLE_SCREENING_HERO)('role evidence screening', () => {
@@ -211,7 +244,7 @@ it.skipIf(!process.env.ES5_ROLE_SCREENING_HERO)('role evidence screening', () =>
         counts.push(roleEvents)
         appendFileSync(output, JSON.stringify({ ...context, encounter, outcome: result.outcome, seconds: result.seconds, stars, saved: engine.ui.heroTrialResult?.saved ?? false,
           roleEvents, specialCasts: result.telemetry.specialCasts, kills: result.kills,
-          damageDealt: result.damageDealt, damageTaken: result.damageTaken, shieldAbsorbed: result.telemetry.shieldAbsorbed }) + '\n')
+          damageDealt: result.damageDealt, damageTaken: result.damageTaken, shieldAbsorbed: result.telemetry.shieldAbsorbed, diagnostics: trialDiagnostics(result) }) + '\n')
         measured++
       } catch (error) {
         appendFileSync(output, JSON.stringify({ ...context, outcome: 'error', error: String(error) }) + '\n')
@@ -242,7 +275,7 @@ it.skipIf(process.env.ES5_ROLE_SCREENING_HERO !== 'knight')('role evidence scree
         const evaluation = evaluateHeroTrial('hero-trial:knight:1', criteria, engine.ui.runResult, result.telemetry.roleEvents, result.seconds)
         expect(engine.ui.heroTrialResult?.evaluation ?? null).toEqual(evaluation)
         const row = { stage, seed, codeSha, configSha, timedKnightGuard, outcome: result.outcome, seconds: result.seconds,
-          roleEvents: result.telemetry.roleEvents, specialCasts: result.telemetry.specialCasts, damageTaken: result.damageTaken, stars: evaluation }
+          roleEvents: result.telemetry.roleEvents, specialCasts: result.telemetry.specialCasts, damageTaken: result.damageTaken, stars: evaluation, diagnostics: trialDiagnostics(result) }
         pair.push(row)
         appendFileSync(output, JSON.stringify(row) + '\n')
       } finally { resetFixture() }
@@ -268,7 +301,7 @@ it.skipIf(process.env.ES5_ROLE_SCREENING_HERO !== 'ranger')('role evidence scree
         expect(engine.ui.heroTrialResult?.evaluation ?? null).toEqual(stars)
         if (stars) expect(engine.ui.heroTrialResult?.saved).toBe(true)
         appendFileSync(output,JSON.stringify({stage,seed,codeSha,configSha,tacticalRanger,outcome:result.outcome,
-          seconds:result.seconds,roleEvents:result.telemetry.roleEvents,kills:result.kills,level:result.level,damageDealt:result.damageDealt,damageTaken:result.damageTaken,stars})+'\n')
+          seconds:result.seconds,roleEvents:result.telemetry.roleEvents,kills:result.kills,level:result.level,damageDealt:result.damageDealt,damageTaken:result.damageTaken,stars,diagnostics:trialDiagnostics(result)})+'\n')
       } finally { resetFixture() }
     }
   }
@@ -300,7 +333,7 @@ it.skipIf(!process.env.ES5_ROLE_SCREENING_HERO)('role evidence screening later t
         expect(engine.ui.metaState?.embers).toBe(before.embers)
         expect(engine.ui.metaState?.runIds).toEqual([...before.runIds,stars.runId])
       } else expect(engine.ui.metaState).toEqual(before)
-      const row = {...context,outcome:result.outcome,seconds:result.seconds,roleEvents:result.telemetry.roleEvents,stars}
+      const row = {...context,outcome:result.outcome,seconds:result.seconds,roleEvents:result.telemetry.roleEvents,stars,diagnostics:trialDiagnostics(result)}
       appendFileSync(output, JSON.stringify(row) + '\n')
       console.log('Later trial '+JSON.stringify(row))
     } catch (error) {

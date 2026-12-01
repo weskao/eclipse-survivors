@@ -3,6 +3,7 @@ import { finishBossTiming } from '../combat-telemetry'
 import { knightGuardOpportunity } from './guard-policy'
 import { rangerMove } from './ranger-policy'
 import { clearApproach } from '../world'
+import { inventorySnapshot } from '../content/relics/runtime'
 
 const FIXED_STEP = 1 / 60
 const POLICIES = {
@@ -23,6 +24,7 @@ export function driveScreening(engine: Engine, horizonSeconds: number, policy: S
   if (mode() !== 'play' || s.time !== 0 || !s.hero) throw new Error('Expected a newly started run')
   const input = POLICIES[policy]
   const limit = Math.ceil(horizonSeconds / FIXED_STEP)
+  const choiceTrace: { seconds: number; kind: 'upgrade' | 'treasure' | 'event'; offered: string[]; selected: string | null; accepted: boolean }[] = []
   let steps = 0
   while (steps < limit && mode() !== 'result') {
     // Resolve only real offered choices, without consuming gameplay time.
@@ -32,12 +34,17 @@ export function driveScreening(engine: Engine, horizonSeconds: number, policy: S
       const treasure = engine.ui.specialChoice
       if (treasure) {
         const item = treasure.items[0]
+        const offered = treasure.items.map(item => item.id)
         if (item) engine.chooseTreasure(item.id)
         else engine.cancelTreasure()
+        choiceTrace.push({seconds:s.time,kind:'treasure',offered,selected:item?.id ?? null,accepted:engine.ui.specialChoice !== treasure})
       } else {
-        const upgrade = engine.ui.upgrades[0]
+        const options = engine.ui.upgrades
+        const upgrade = options[0]
         if (!upgrade) throw new Error('Level screen has no available choice')
+        const offered = options.map(option => option.id)
         engine.chooseUpgrade(upgrade.id)
+        choiceTrace.push({seconds:s.time,kind:'upgrade',offered,selected:upgrade.id,accepted:mode() !== 'level' || engine.ui.upgrades !== options})
       }
     }
     if (mode() === 'result') break
@@ -50,7 +57,9 @@ export function driveScreening(engine: Engine, horizonSeconds: number, policy: S
     const event = engine.ui.worldEventChoice
     if (event) {
       const option = event.options.find(choice => choice.available)
+      const offered = event.options.filter(choice => choice.available).map(choice => choice.id)
       if (option) engine.chooseWorldEvent(event.event.id, option.id)
+      choiceTrace.push({seconds:s.time,kind:'event',offered,selected:option?.id ?? null,accepted:!!option && engine.ui.worldEventChoice === null})
       if (engine.ui.worldEventChoice) engine.closeWorldEvent()
     }
     if (mode() !== 'play') continue
@@ -83,6 +92,8 @@ export function driveScreening(engine: Engine, horizonSeconds: number, policy: S
     hp: s.hero?.hp ?? null, maxHp: s.hero?.max ?? null,
     level: s.hero?.level ?? null,
     embers: mode() === 'result' ? engine.ui.rewards?.embers ?? null : null,
+    choiceTrace,
+    build: {skills:{...s.hero?.skills},evolutions:{...s.hero?.evolutions},contentLevels:{...s.content.levels},relics:inventorySnapshot(s).items.map(item=>({...item}))},
     telemetry: JSON.parse(JSON.stringify(s.combatTelemetry)) as typeof s.combatTelemetry,
   }
 }
