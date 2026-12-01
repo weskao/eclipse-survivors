@@ -73,3 +73,8 @@ Base `6f05288b0848988b01c7204b67a15bc819ec2615`. Actual extracted spawn/windup/m
 ## E06/E08 isolated phase step and frost path
 
 Base `fc19851fbabb213826c0803a26f537a3cfbadd06`. Extracted actual telegraph/release and zone-tick branches: RED 4 failed / 3 passed → GREEN 7/7. E06 HP58/ATK15, 0.65s visible locked step, max60px, stops48px from original aim, no phase immunity; blocked path stays put. E08 HP78/ATK12, locked 260px path, provisional 24px half-width, 1s complete warning, single ordinary hit and 15% slow capped at 2s; no multiplier stacking, freeze takes precedence. Shared zone cap and one visible Canvas capsule stroke, no new renderer/queue. Contact bases 6/4 preserve original roles. Actual runtime/bridge/telegraph Vitest added; complete suite, art/cues, catalog, seeded production admission and device validation pending. Geometry and phase step are provisional decisions.
+
+
+## Explicit seeded variant screening
+
+Base `77de97e100fc3de817caf63991b4f8a7623f02d4`. Existing extracted spawn bridge RED 1 failed / 2 passed → GREEN 3/3 for explicit D2 replacement, D1 parity and elite exclusion. Actual pure resolver (annotations removed) verified all five identities, zero/full shares, 1,000 deterministic draws per base at 25% (observed 256/1000), invalid seeds. `createEngine({ screeningDifficulty: 'd2', screeningVariantShare: ... })` is restricted by existing isolated DEV Hall guard, no new public selector or persistent save changes. No global RNG draw, actor-cap or threat-budget increase; accepted nextId keys replacement and denied spawns do not advance it. Default undefined/zero keeps all previous play. Added Vitest and actual bridge guard regressions; full CI and art/paired acceptance pending.

@@ -144,7 +144,7 @@ function createBgm(source: string): HTMLAudioElement {
 
 const pad2 = (n: number): string => String(n).padStart(2, '0')
 
-export function createEngine(opts: { audio?: AudioSystem; profileStore?: ProfileStore; contentPacks?: readonly ContentPack[]; screeningDifficulty?: DifficultyId } = {}): Engine {
+export function createEngine(opts: { audio?: AudioSystem; profileStore?: ProfileStore; contentPacks?: readonly ContentPack[]; screeningDifficulty?: DifficultyId; screeningVariantShare?: number } = {}): Engine {
   const s = createState()
   const requestedPacks = opts.contentPacks ?? CONTENT_PACKS
   const relicsEnabled = requestedPacks.some(pack => pack.id === 'relics')
@@ -167,7 +167,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     random,
   )
   const bossIds = Object.keys(BOSS_DEFINITIONS) as BossId[]
-  const factions = requestedPacks.some(pack => pack.id === 'factions') ? createFactionBridge({ random }) : null
+  const factions = requestedPacks.some(pack => pack.id === 'factions') ? createFactionBridge({ random, candidateVariantShare: opts.screeningVariantShare }) : null
   let bossSequence = 0
   const bossAdapter = bosses ? {
     spawn(state: GameState, hooks: GameHooks): void {
@@ -188,6 +188,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   const runtime = cloudRuntime()
   const emulator = runtime.mode === 'emulator'
   const hall = hallFeature()
+  if (opts.screeningVariantShare !== undefined && (opts.screeningDifficulty !== 'd2' || !Number.isFinite(opts.screeningVariantShare) || opts.screeningVariantShare < 0 || opts.screeningVariantShare > 1))
+    throw new Error('Variant screening requires D2 and a finite share between zero and one')
   if (opts.screeningDifficulty !== undefined && (!unlockedPlaytest || !hall.playable || emulator || opts.profileStore))
     throw new Error('Difficulty screening requires isolated DEV Hall storage')
   const namespace = emulator ? 'emulator.' + runtime.projectId : 'account'
