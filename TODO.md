@@ -467,7 +467,7 @@ All eleven dedicated branches exist. This is an evidence index, not acceptance o
 No Stage release gates are marked complete. Do not interpret a green build or synthetic screening as player balance, public integration or release readiness. Native macOS WebKit Hall verification retains all 14 engine/viewport assertions and separate Linux gameplay/contact checks; Linux WPE crash root cause and physical device, manual art/audio gates remain open. No PR, merge into develop/main, force push or deployment.
 
 ### Stage 01 — Combat Balance & Quality
-- [ ] Hostile faction final-lifetime collision parity: port Stage 03 ed1e8283 regression to the identical projectile function; extracted RED 2 failed / 4 passed → GREEN 6/6, actual runtime Vitest/CI and renewed paired balance evidence pending.
+- [x] Hostile faction final-lifetime collision parity: port Stage 03 ed1e8283 regression to the identical projectile function; extracted RED 2 failed / 4 passed → GREEN 6/6, runtime Vitest 29/29, full ecosystem #46659377486 at 9a37c62d passed (2848 tests); paired balance acceptance remains open.
 - [ ] S01-00: Preflight — Verify accepted ES4 final SHA ancestry of develop, runtime/save/wallet/rollout and all gates. Read latest rules; record baseline; owner authorized creation before G0, which remains open for release.
   - [x] Create isolated Stage 01 from ES4 and merge pinned develop without changing upstream refs; see [Stage 01 evidence](docs/es5/evidence/stage-01-combat-balance.md).
 - [ ] S01-01: Combat baseline — Inventory 15 JSON/catalog domains; measure six heroes × five legal investment states × existing modes; record baseline config SHA/hash and telemetry.
