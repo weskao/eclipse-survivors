@@ -4,6 +4,7 @@ import { nextTick, type Component } from 'vue'
 import Es2ChoiceDialog from './Es2ChoiceDialog.vue'
 import Es2Dialog from './Es2Dialog.vue'
 import { CHOICE_ARM_MS, type MenuChoice } from './model'
+import { resolveSkillChoiceArt } from '../../../game/ui-art'
 import { setLocale } from '../../../i18n'
 import { heroMasteryPreview } from '../../../game/content/heroes/mastery-preview'
 
@@ -55,6 +56,28 @@ describe('ES2 upgrade and reward picker', () => {
     } finally {
       clock.mockRestore()
     }
+  })
+
+  it('loads animated art for all six specialization cards and restores it after a failed source or still-mode change', async () => {
+    const ids = ['heroes:shadow-daggers', 'heroes:shadow-precision', 'heroes:spirit-orb', 'heroes:spirit-bond', 'heroes:crimson-guard', 'heroes:crimson-vow'] as const
+    const offers = (still = false): MenuChoice[] => ids.map(id => ({ id, title: id, ...resolveSkillChoiceArt(id, undefined, still) }))
+    const wrapper = mounted(Es2ChoiceDialog, { active: true, kind: 'level', items: offers() })
+    await nextTick()
+    for (const id of ids) {
+      expect(button(id).querySelector('img')?.getAttribute('src')).toContain('@3x-cutout-animated.webp')
+      expect(button(id).querySelector('source')?.getAttribute('srcset')).toContain('@3x-cutout.webp')
+    }
+    const image = button(ids[0]).querySelector('img')!
+    image.dispatchEvent(new Event('error'))
+    image.dispatchEvent(new Event('error'))
+    expect(image.style.display).toBe('none')
+    await wrapper.setProps({ items: offers(true), still: true })
+    expect(button(ids[0]).querySelector('img')?.style.display).not.toBe('none')
+    await wrapper.setProps({ items: offers(), still: false })
+    expect(button(ids[0]).querySelector('img')?.getAttribute('src')).toContain('@3x-cutout-animated.webp')
+    expect(button(ids[0]).querySelector('source')).not.toBeNull()
+    await wrapper.setProps({ active: false })
+    expect(document.querySelector('[data-choice] img')).toBeNull()
   })
 
   it('renders real mastery comparisons on the mastery card only', async () => {

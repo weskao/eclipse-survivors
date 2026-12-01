@@ -264,6 +264,8 @@ Verified against `06063349438f5ca5dec848afba938643580df6b4`: `src/meta/cosmetics
 
 ### Six-hero active and specialization art — transparent animated upgrade variants (2026-12-02, QA_PENDING)
 
+Animation refresh follow-up: all six ES2 choice IDs already resolve to animated WebP by default; add actual dialog regression for animation, static fallback, remount after image error and close. New generated motion candidates are pending native source resolution and identity/visual review; do not mark approved or replace Ranger with Spirit Summoner. Ranger (second hero) needs its own brighter spectral-arrow animation and matching HUD still; keep shared spectral-bow weapon art unchanged.
+
 Import evidence: `838c95ce` contains all 18 original-derived cutout WebP files and the nine-entry manifest. All nine animated file sizes are within 1,200,000 bytes (largest 1,150,296). User observed the intended resolver RED locally before import. Test expansion `cf1a73c`; runtime integration `aaa6e17` routes hero choice cards and all six Q controls through the cutout resolver; the DEV-only `make dev-hero-skills` preview uses the production choice dialog and Q control. Result skill selection now uses transparent button/detail surfaces, with icon-only selection/focus cues. Source audit and upload verified; full RED/GREEN, browser QA, individual frame appearance and physical-device acceptance remain pending. The imported animation uses the existing source animation, not newly authored motion. No main/develop merge.
 
 
