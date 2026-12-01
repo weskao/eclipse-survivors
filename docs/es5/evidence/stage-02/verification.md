@@ -34,3 +34,7 @@ Run 46456925200 at 36be40f: all three seed jobs green, 792 planned cases complet
 ## Candidate reward preview mode identity
 
 Parent 09e38a4 full CI #46478556201 passed. Found that previewDifficultyBonus validated stats.mode but not the mode ID supplied to the durable settlement. Use existing isObjectiveModeId to derive the same namespaced objective mode as engine settlement; classic mode fallback preserved. Test-first JS isolate with exact committed/preview/runBaseEmbers bodies and actual balance JSON: RED 3 mismatched or raw objective cases returned 5 instead of 0; GREEN 6/6. Real store-backed tests added. No wallet payout, storage migration, difficulty numeric change or public selection. Full exact CI pending.
+
+## Native Hall matrix and reward preview verification
+
+At 8158f80, run #46575045481 verify job 142395314269 succeeded including actual store-backed bonus guard. Hall job 142395313940 crashed native Linux WebKit landscape-844. Port exact native matrix and unchanged Hall script transformation proven at Stage 08 74cdb54 (#46574453107), retaining Stage 02 verify job, trigger, contact harness, all 14 viewport assertions and Linux gameplay. All four dependency scripts and harness checked. New HEAD CI pending; no claim of Linux WPE root cause.

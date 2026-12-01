@@ -511,6 +511,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
   - [ ] Integrate unlock persistence and eligible reward settlement only after save/wallet review and numeric approval; preview is not a payout.
   - [ ] Pair actual candidate runs against Stage 01 and obtain numeric approval before enabling; verify bilingual responsive selector and real device gates.
   - [ ] Reverify named boss/faction body scaling, D1 parity and D0/D2 outcomes against the post-contact Stage 01 baseline.
+  - [ ] Hall CI portability: verified native macOS WebKit matrix, all 14 Hall checks and Linux gameplay/contact retained; Stage 02 exact-head CI pending.
 - [ ] S02-GATE: Independently release-ready (all applicable verification).
 - [ ] S02-MERGED: Authorized integration and reverify.
 - [ ] S02-PUBLISHED: Authorized deployment/tag/Release.
