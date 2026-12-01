@@ -546,9 +546,9 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 - [ ] S08-PRODUCTION: Public gameplay verified.
 
 ### Stage 09 — Apex Trials
-- [ ] Hostile faction final-lifetime collision parity: port Stage 03 ed1e8283 regression to byte-identical projectile function; extracted RED 2 failed / 4 passed → GREEN 6/6, actual runtime Vitest/CI and renewed paired balance evidence pending.
+- [x] Hostile faction final-lifetime collision parity: port Stage 03 ed1e8283 regression to byte-identical projectile function; extracted RED 2 failed / 4 passed → GREEN 6/6, runtime Vitest 29/29, full ecosystem #46660545498 at cc9c86f7 passed (2870 tests); paired balance acceptance remains open.
 - [ ] S09-SCOPE: M04/M05, AT01–04 phased by actual dependencies; local fair records first; domain ownership, TDD and evidence per roadmap.
-  - [ ] Apex local record durable acknowledgement: require exact readback before claiming saved; no-op/corrupt/read-error regression RED 3 failed / 1 passed → GREEN 4/4, actual catalog-backed Vitest and full CI pending.
+  - [x] Apex local record durable acknowledgement: require exact readback before claiming saved; no-op/corrupt/read-error regression RED 3 failed / 1 passed → GREEN 4/4, actual catalog-backed apex-records.test.ts 2/2 and full ecosystem #46660545498 at cc9c86f7 passed; host integration remains open.
   - [x] AT04 daily record identity: separate builds and fixed loadouts with same UTC seed; isolated RED 3 failed → GREEN 5 passed, full Vitest/CI #46563662412 at dcc9890 passed; run-host integration remains open.
   - [x] AT04 isolated local personal best storage: versioned daily/build/loadout key and guest/account namespace, validation, no wallet mutation, storage error handling; local Node RED missing module → GREEN 5/5; actual catalog/account Vitest and full CI #46563662412 passed; run-host integration pending.
   - [x] Inherit fractional relic recovery regression fix from 6f295ea: zero regen and curse drain cannot create HP, positive recovery uses shared accounting. Isolated RED 4/7 failures → GREEN 7/7; full CI #46563662412 at dcc9890 passed.
