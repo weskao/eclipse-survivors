@@ -338,5 +338,12 @@
     "frost-wraith": 3,
     "berserker": 5,
     "crystal-sentinel": 5
+  },
+  "moltenBomberCandidate": {
+    "hp": 52,
+    "damage": 16,
+    "contactDamage": 8,
+    "delaySeconds": 1,
+    "radius": 82
   }
 }

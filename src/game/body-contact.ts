@@ -33,7 +33,8 @@ export function resolveBodyContact(s: GameState, hooks: GameHooks, factions?: re
     if(e.hp<=0 || e.state==='phase') continue
     const dx=e.x-hero.x,dy=e.y-hero.y
     if(dx*dx+dy*dy >= (e.radius+tuning.contactHeroRadius)**2) continue
-    const amount=Math.round(tuning.contactDamage[e.kind]*(e.damage/ENEMY_DEFINITIONS[e.kind].damage)*factionModeDamage*(e.affix?tuning.contactEliteMultiplier:1))
+    const variant=e.variant==='molten-bomber'?tuning.moltenBomberCandidate:undefined
+    const amount=Math.round((variant?.contactDamage??tuning.contactDamage[e.kind])*(e.damage/(variant?.damage??ENEMY_DEFINITIONS[e.kind].damage))*factionModeDamage*(e.affix?tuning.contactEliteMultiplier:1))
     if(amount>strongest){strongest=amount;source=e}
   }
   if(!source) return

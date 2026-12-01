@@ -367,3 +367,13 @@ it('allows explicit Quake only for D2 berserkers without changing random selecti
   expect(bridge.spawn(s,'phantom',100,0,{affix:'quake'})).toBeNull()
   expect(bridge.chooseAffix()).toBe('arcane')
 })
+
+
+it('admits the explicit Molten Bomber candidate only in isolated D2 and never via random spawn', () => {
+  const s = game(), bridge = createFactionBridge({ random: () => .65 })
+  expect(bridge.spawn(s, 'fire-imp', 100, 0, { variant: 'molten-bomber' })).toBeNull()
+  s.difficulty = resolveRunConfig('standard', 'd2', true, ['d0', 'd1', 'd2'])
+  bridge.reset(s.difficulty.unscaledModifiers)
+  expect(bridge.spawn(s, 'fire-imp', 100, 0, { variant: 'molten-bomber' })).toMatchObject({ variant: 'molten-bomber' })
+  expect(bridge.spawnRandom(s, 200, 0)?.variant).toBeUndefined()
+})

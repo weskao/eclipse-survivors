@@ -488,3 +488,38 @@ describe('Faction projectile final lifetime collision', () => {
     }
   })
 })
+
+
+describe('E07 isolated Molten Bomber', () => {
+  it('has distinct candidate stats and rejects incompatible base or affix combinations', () => {
+    const r = createFactionRuntime()
+    const variant = spawnFactionEnemy(r, 'fire-imp', 100, 0, { variant: 'molten-bomber' })!
+    expect(variant).toMatchObject({ variant: 'molten-bomber', hp: 52, max: 52, damage: 16, speed: ENEMY_DEFINITIONS['fire-imp'].speed })
+    expect(spawnFactionEnemy(r, 'phantom', 100, 0, { variant: 'molten-bomber' })).toBeNull()
+    expect(spawnFactionEnemy(r, 'fire-imp', 100, 0, { variant: 'molten-bomber', affix: 'explosive' })).toBeNull()
+    expect(spawnFactionEnemy(r, 'fire-imp', 100, 0, { variant: 'molten-bomber', summonedBy: 99 })).toBeNull()
+    expect(spawnFactionEnemy(r, 'fire-imp', 100, 0)).toMatchObject({ hp: 44, damage: 14 })
+  })
+  it.each([[0, true, 1], [98, true, 0], [0, false, 0]] as const)('locks a full one-second warning and consumes one burst at distance %s, clear %s', (distance, clear, count) => {
+    const r = createFactionRuntime()
+    const actor = spawnFactionEnemy(r, 'fire-imp', 100, 0, { variant: 'molten-bomber' })!
+    const hero = { x: 0, y: 0 }
+    const hits: unknown[] = []
+    const a = { ...arena(r, hero), lineOfSight: () => true, onHeroDamage: (damage: number, hit: unknown) => { hits.push({ damage, hit }); return true } }
+    actor.state = 'windup'; actor.timer = .01; actor.aimX = 0; actor.aimY = 0
+    tickFactionEnemies(a, .4)
+    expect(r.zones).toHaveLength(1)
+    expect(r.zones[0]).toMatchObject({ x: 0, y: 0, delay: 1, life: 1, radius: 82, singleBurst: true, attackRank: 'ordinary' })
+    expect(hits).toHaveLength(0)
+    hero.x = distance
+    a.lineOfSight = () => clear
+    for (let i = 0; i < 59; i++) tickFactionEnemies(a, 1 / 60)
+    expect(hits).toHaveLength(0)
+    tickFactionEnemies(a, 1 / 60)
+    expect(hits).toHaveLength(count)
+    if (count) expect(hits[0]).toEqual({ damage: 16, hit: { kind: 'fire-imp', sourceId: actor.id, attackRank: 'ordinary' } })
+    expect(r.zones).toHaveLength(0)
+    tickFactionEnemies(a, .1)
+    expect(hits).toHaveLength(count)
+  })
+})

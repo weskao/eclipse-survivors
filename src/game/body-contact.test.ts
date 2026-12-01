@@ -186,3 +186,12 @@ it('keeps the additional elite contact premium at ten percent, independently of 
   expect(hero.max-hero.hp).toBe(Math.round(tuning.contactDamage.golem*attack/tuning.baseDamage*1.1))
   expect(actor.dmg).toBe(attack)
 })
+
+
+it('uses independent E07 base contact damage without dividing by the legacy Fire Imp attack', () => {
+  const {s,hero}=setup()
+  const runtime=createFactionRuntime()
+  expect(spawnFactionEnemy(runtime,'fire-imp',0,0,{variant:'molten-bomber'})).not.toBeNull()
+  resolveBodyContact(s,hooks,runtime.enemies)
+  expect(hero.hp).toBe(hero.max-BALANCE.enemies.moltenBomberCandidate.contactDamage)
+})

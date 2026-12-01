@@ -21,6 +21,8 @@ export interface FactionEnemy {
   speed: number
   damage: number
   affix?: FactionAffix
+  /** E07 isolated candidate only; no random spawn or public catalog admission. */
+  variant?: 'molten-bomber'
   /** Bounded phase for the isolated D2 Swift candidate. */
   swiftPhase?: number
   summonedBy?: number
@@ -61,8 +63,9 @@ export interface FactionZone {
   x: number; y: number; radius: number
   damage: number; life: number; delay: number; interval: number; tick: number
   status: FactionStatus; sourceId: number; kind: FactionKind
-  /** Isolated EL08 warning; expires on its first burst attempt. */
+  /** Isolated one-shot warning; expires on its first burst attempt. */
   singleBurst?: true
+  attackRank?: 'ordinary' | 'elite'
 }
 
 export interface FactionRuntime {
@@ -119,19 +122,22 @@ export function spawnFactionEnemy(
   kind: FactionKind,
   x: number,
   y: number,
-  options: { affix?: FactionAffix; summonedBy?: number; rewardXpMultiplier?:number; periodicSwift?: boolean } = {},
+  options: { affix?: FactionAffix; summonedBy?: number; rewardXpMultiplier?:number; periodicSwift?: boolean; variant?: 'molten-bomber' } = {},
 ): FactionEnemy | null {
   if (!Number.isFinite(x) || !Number.isFinite(y) || runtime.enemies.length + runtime.legacyMobCount >= MAX_FACTION_ENEMIES) return null
   const def = ENEMY_DEFINITIONS[kind]
   if (!def || (options.affix === 'revenge' && !BALANCE.enemies.revengeCandidate.kinds.includes(kind))
     || (options.affix === 'erosion' && !BALANCE.enemies.erosionCandidate.kinds.includes(kind))
     || (options.affix === 'quake' && kind !== 'berserker')) return null
+  if (options.variant !== undefined && (options.variant !== 'molten-bomber' || kind !== 'fire-imp' || options.affix !== undefined || options.summonedBy !== undefined)) return null
+  const variant = options.variant === 'molten-bomber' ? BALANCE.enemies.moltenBomberCandidate : undefined
   const elite = !!options.affix
-  const max = Math.round(def.hp * (elite ? 1.7 : 1) * (runtime.modifiers?.enemyHp ?? 1))
+  const max = Math.round((variant?.hp ?? def.hp) * (elite ? 1.7 : 1) * (runtime.modifiers?.enemyHp ?? 1))
   const enemy: FactionEnemy = {
     id: runtime.nextId++, kind, x, y, hp: max, max,
-    radius: def.radius, speed: def.speed * (runtime.modifiers?.enemySpeed ?? 1), damage: Math.round(def.damage * (elite ? 1.2 : 1) * (runtime.modifiers?.enemyDamage ?? 1)),
+    radius: def.radius, speed: def.speed * (runtime.modifiers?.enemySpeed ?? 1), damage: Math.round((variant?.damage ?? def.damage) * (elite ? 1.2 : 1) * (runtime.modifiers?.enemyDamage ?? 1)),
     ...(options.periodicSwift && options.affix === 'swift' ? { swiftPhase: 0 } : {}),
+    ...(variant ? { variant: options.variant } : {}),
     affix: options.affix, summonedBy: options.summonedBy, rewardXpMultiplier:options.rewardXpMultiplier,
     summonsMade: 0, state: 'approach', timer: 0, phaseCooldown: 0, cycle: 0,
     aimX: x, aimY: y, facingX: -1, facingY: 0, hitThisAttack: false,
@@ -173,7 +179,7 @@ function addZone(
 ): void {
   if (r.zones.length >= MAX_FACTION_ZONES) return
   r.zones.push({ x, y, radius, damage, life, delay, interval: 0.65, tick: 0,
-    status, sourceId: e.id, kind: e.kind, ...(singleBurst ? {singleBurst:true} as const : {}) })
+    status, sourceId: e.id, kind: e.kind, ...(singleBurst ? { singleBurst: true, attackRank: e.affix ? 'elite' : 'ordinary' } as const : {}) })
 }
 
 function addProjectile(
@@ -315,7 +321,10 @@ function fireAttack(a: FactionArena, e: FactionEnemy): void {
       addZone(r, e, e.aimX, e.aimY, 75, e.damage, 'poison', 0.25, 2.7)
       break
     case 'fire-imp':
-      addZone(r, e, e.aimX, e.aimY, 82, e.damage, 'burn', 0.3, 0.95)
+      if (e.variant === 'molten-bomber') {
+        const rule = BALANCE.enemies.moltenBomberCandidate
+        addZone(r, e, e.aimX, e.aimY, rule.radius, e.damage, undefined, rule.delaySeconds, rule.delaySeconds, true)
+      } else addZone(r, e, e.aimX, e.aimY, 82, e.damage, 'burn', 0.3, 0.95)
       break
     case 'crystal-sentinel': {
       // Lock aim before the long warning; a moving hero can evade this line.
@@ -399,7 +408,7 @@ function tickZones(a: FactionArena, dt: number, existingZones: number): void {
           a.onHeroDamage(zone.damage, {
             kind: zone.kind,
             sourceId: zone.sourceId,
-            ...(zone.singleBurst ? { attackRank: 'elite' } as const : {}),
+            ...(zone.singleBurst ? { attackRank: zone.attackRank ?? 'elite' } as const : {}),
             ...(zone.status ? { status: zone.status, duration: zone.status === 'poison' ? 2 : 1.2 } : {}),
           })
         }

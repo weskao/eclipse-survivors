@@ -228,3 +228,12 @@ it('bounds the EL06 candidate slow and its compatible projectile owner',()=>{
   expect(rule.kinds).toEqual(['dark-archer'])
   for(const kind of rule.kinds) expect(Object.hasOwn(ENEMY_DEFINITIONS,kind)).toBe(true)
 })
+
+
+it('keeps the E07 candidate stats and readable warning in its owning balance domain', () => {
+  const rule = BALANCE.enemies.moltenBomberCandidate
+  expect(rule).toMatchObject({ hp: 52, damage: 16, delaySeconds: 1 })
+  expect(rule.contactDamage).toBeGreaterThan(0)
+  expect(rule.radius).toBeGreaterThan(0)
+  expect(Object.values(rule).every(Number.isFinite)).toBe(true)
+})
