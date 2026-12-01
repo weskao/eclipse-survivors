@@ -400,3 +400,26 @@ it.each([['berserker','ragebreaker'],['crystal-sentinel','astral-artillery']] as
   expect(bridge.spawn(s,kind,100,0,{variant})).toMatchObject({variant})
   expect(bridge.spawnRandom(s,200,0)?.variant).toBeUndefined()
 })
+
+
+it('applies frost slow at 15% without stacking or surviving a reset',()=>{
+  const s=game(),bridge=createFactionBridge({random:()=>.4,lineOfSight:()=>true})
+  const hero=s.hero!
+  const strike=(status:'frost-slow'|'erosion'|'freeze')=>{
+    hero.inv=0
+    bridge.runtime.projectiles.push({x:hero.x,y:hero.y,vx:0,vy:0,radius:7,damage:1,life:1,sourceId:99,kind:'frost-wraith',status})
+    bridge.tick(s,.01,hooks)
+  }
+  strike('frost-slow')
+  expect(bridge.movementMultiplier).toBe(.85)
+  expect(bridge.statuses['frost-slow']?.remaining).toBe(2)
+  strike('erosion')
+  expect(bridge.movementMultiplier).toBe(.85)
+  strike('freeze')
+  expect(bridge.movementMultiplier).toBe(.6)
+  expect(bridge.statuses['frost-slow']).toBeUndefined()
+  strike('frost-slow')
+  expect(bridge.statuses['frost-slow']).toBeUndefined()
+  bridge.reset()
+  expect(bridge.movementMultiplier).toBe(1)
+})

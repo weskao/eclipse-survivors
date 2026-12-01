@@ -1,3 +1,4 @@
+import { BALANCE } from '../../config'
 import { ENEMY_DEFINITIONS } from './definitions'
 import { FACTION_BEAM_LENGTH, FACTION_BEAM_HALF_WIDTH, factionBerserkerRadius, type FactionRuntime } from './runtime'
 import { drawZoneMotes } from '../../render/energy-art'
@@ -40,6 +41,11 @@ export function drawFactionTelegraphs(
         continue
       }
       ctx.moveTo(x,y); ctx.lineTo(tx,ty)
+    } else if (enemy.variant === 'frost-weaver') {
+      const rule = BALANCE.enemies.frostWeaverCandidate
+      const x=enemy.x+ox,y=enemy.y+oy,tx=x+enemy.facingX*rule.length,ty=y+enemy.facingY*rule.length
+      if (Math.max(x,tx)<-rule.radius || Math.min(x,tx)>width+rule.radius || Math.max(y,ty)<-rule.radius || Math.min(y,ty)>height+rule.radius) continue
+      ctx.moveTo(x,y);ctx.lineTo(tx,ty)
     } else if (enemy.kind === 'shadow-assassin' || enemy.kind === 'dark-archer' || enemy.kind === 'frost-wraith') {
       // Aimed missile and dash warnings follow their locked direction instead of an unrelated circle.
       const x = enemy.x + ox, y = enemy.y + oy
@@ -54,7 +60,7 @@ export function drawFactionTelegraphs(
             : enemy.kind === 'berserker' ? factionBerserkerRadius(enemy)
               : enemy.kind === 'phantom' ? enemy.radius + 48
                 : enemy.kind === 'necromancer' ? 110 : enemy.radius + 45
-      const aimed = enemy.kind === 'fire-imp' || enemy.kind === 'plague-carrier'
+      const aimed = enemy.kind === 'fire-imp' || enemy.kind === 'plague-carrier' || enemy.variant === 'void-walker'
       const x = (aimed ? enemy.aimX : enemy.x) + ox
       const y = (aimed ? enemy.aimY : enemy.y) + oy
       if (!visible(x, y, radius)) continue
@@ -67,7 +73,17 @@ export function drawFactionTelegraphs(
   }
   // Zones remain visible while armed and after activation until their finite lifetime ends.
   for (const zone of runtime.zones) {
-    if (zone.life <= 0 || !visible(zone.x + ox, zone.y + oy, zone.radius)) continue
+    if (zone.life <= 0) continue
+    if (zone.endX !== undefined && zone.endY !== undefined) {
+      const x=zone.x+ox,y=zone.y+oy,tx=zone.endX+ox,ty=zone.endY+oy,r=zone.radius
+      if (Math.max(x,tx)<-r || Math.min(x,tx)>width+r || Math.max(y,ty)<-r || Math.min(y,ty)>height+r) continue
+      const cap=ctx.lineCap
+      ctx.lineCap='round';ctx.lineWidth=r*2;ctx.strokeStyle='#83defc';ctx.globalAlpha=reduced?.45:.3+.15*(1-Math.min(1,zone.delay/BALANCE.enemies.frostWeaverCandidate.warningSeconds))
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(tx,ty);ctx.stroke()
+      ctx.lineWidth=3;ctx.lineCap=cap;ctx.globalAlpha=.7
+      continue
+    }
+    if (!visible(zone.x + ox, zone.y + oy, zone.radius)) continue
     ctx.strokeStyle = zone.status === 'freeze' ? '#83defc'
       : zone.status === 'poison' ? '#b4ed64' : '#ff956f'
     ctx.globalAlpha = zone.delay > 0 ? 0.85 : 0.5

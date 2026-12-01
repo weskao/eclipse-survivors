@@ -71,3 +71,16 @@ it('draws artillery with the actual beam width and restores the following warnin
   expect(widths).toEqual([68,3])
   expect(ctx.lineTo).toHaveBeenCalledWith(500,100)
 })
+
+
+it('renders a visible icy path using one locked capsule stroke in reduced motion',()=>{
+  const r=createFactionRuntime()
+  r.zones.push({x:20,y:50,endX:280,endY:50,radius:24,damage:12,life:1,delay:1,interval:.65,tick:0,sourceId:99,kind:'frost-wraith',status:'frost-slow',singleBurst:true})
+  const ctx=mockCanvas(),widths:number[]=[]
+  ctx.stroke.mockImplementation(()=>{widths.push(ctx.lineWidth)})
+  drawFactionTelegraphs(ctx as unknown as CanvasRenderingContext2D,r,0,0,true,300,300)
+  expect(ctx.moveTo).toHaveBeenCalledWith(20,50)
+  expect(ctx.lineTo).toHaveBeenCalledWith(280,50)
+  expect(widths).toEqual([48])
+  expect(ctx.lineWidth).toBe(3)
+})

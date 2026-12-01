@@ -18,7 +18,7 @@ import {
 } from './runtime'
 
 const KINDS = Object.keys(ENEMY_DEFINITIONS) as FactionKind[]
-const STATUS_KINDS = ['poison', 'freeze', 'burn', 'erosion'] as const
+const STATUS_KINDS = ['poison', 'freeze', 'burn', 'erosion', 'frost-slow'] as const
 type StatusKind = typeof STATUS_KINDS[number]
 type StatusEntry = { remaining: number; tick: number }
 
@@ -242,7 +242,11 @@ export function createFactionBridge(options: FactionBridgeOptions) {
         if (!statuses.freeze) statuses.erosion = { remaining: BALANCE.enemies.erosionCandidate.durationSeconds, tick: 0 }
         return true
       }
-      if (info.status === 'freeze') delete statuses.erosion
+      if (info.status === 'frost-slow') {
+        if (!statuses.freeze) statuses['frost-slow'] = { remaining: BALANCE.enemies.frostWeaverCandidate.slowSeconds, tick: 0 }
+        return true
+      }
+      if (info.status === 'freeze') { delete statuses.erosion; delete statuses['frost-slow'] }
       const existing = statuses[info.status]
       statuses[info.status] = { remaining: Math.max(existing?.remaining ?? 0, info.duration), tick: existing?.tick ?? 0.65 }
     }
@@ -253,9 +257,9 @@ export function createFactionBridge(options: FactionBridgeOptions) {
     for (const kind of STATUS_KINDS) {
       const effect = statuses[kind]
       if (!effect) continue
-      if (kind === 'erosion') {
+      if (kind === 'erosion' || kind === 'frost-slow') {
         effect.remaining = Math.max(0, -advanceRunClock(-effect.remaining, dt))
-        if (effect.remaining <= 0) delete statuses.erosion
+        if (effect.remaining <= 0) delete statuses[kind]
         continue
       }
       effect.remaining -= dt
@@ -299,7 +303,7 @@ export function createFactionBridge(options: FactionBridgeOptions) {
     get runtime() { return runtime },
     get defeated() { return defeated as Readonly<Partial<Record<FactionKind, number>>> },
     get statuses() { return statuses as Readonly<Partial<Record<StatusKind, StatusEntry>>> },
-    get movementMultiplier() { return statuses.freeze ? 0.6 : statuses.erosion ? BALANCE.enemies.erosionCandidate.speedMultiplier : 1 },
+    get movementMultiplier() { return statuses.freeze ? 0.6 : statuses['frost-slow'] ? BALANCE.enemies.frostWeaverCandidate.speedMultiplier : statuses.erosion ? BALANCE.enemies.erosionCandidate.speedMultiplier : 1 },
     reset, spawn, spawnRandom, availableSpawnSlots, chooseKind, chooseAffix, tick,
     hitFaction, shotContact, resolveShot, nearestFaction, nearestTarget, factionsInRadius,
   }

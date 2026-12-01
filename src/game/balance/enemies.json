@@ -347,5 +347,7 @@
     "radius": 82
   },
   "ragebreakerCandidate": { "hp": 150, "damage": 22, "contactDamage": 10, "windupSeconds": 1 },
-  "astralArtilleryCandidate": { "hp": 190, "damage": 26, "contactDamage": 12 }
+  "astralArtilleryCandidate": { "hp": 190, "damage": 26, "contactDamage": 12 },
+  "voidWalkerCandidate": { "hp": 58, "damage": 15, "contactDamage": 6, "windupSeconds": 0.65, "stepDistance": 60, "stopDistance": 48 },
+  "frostWeaverCandidate": { "hp": 78, "damage": 12, "contactDamage": 4, "length": 260, "radius": 24, "warningSeconds": 1, "slowSeconds": 2, "speedMultiplier": 0.85 }
 }

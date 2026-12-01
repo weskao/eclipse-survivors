@@ -591,3 +591,46 @@ describe('E09 Ragebreaker / E10 Astral Artillery', () => {
     expect(spawnFactionEnemy(r,'phantom',0,0,{variant:'astral-artillery'})).toBeNull()
   })
 })
+
+
+describe('E06 Void Walker and E08 Frost Weaver', () => {
+  it('uses a visible locked phase step without becoming immune', () => {
+    const r=createFactionRuntime(),e=spawnFactionEnemy(r,'phantom',0,0,{variant:'void-walker'})!
+    expect(e).toMatchObject({hp:58,damage:15,variant:'void-walker'})
+    e.speed=0
+    const hero={x:100,y:0},hits:number[]=[]
+    const a={...arena(r,hero),onHeroDamage:(n:number)=>{hits.push(n);return true}}
+    tickFactionEnemies(a,.01)
+    expect(e).toMatchObject({state:'windup',timer:.65,aimX:52,aimY:0})
+    expect(damageFactionEnemy(r,e,1,0,0)).toBe(1)
+    hero.y=100
+    tickFactionEnemies(a,.66)
+    expect(e).toMatchObject({x:52,y:0,state:'recover'})
+    expect(hits).toEqual([])
+  })
+  it('does not move through a blocked phase step',()=>{
+    const r=createFactionRuntime(),e=spawnFactionEnemy(r,'phantom',0,0,{variant:'void-walker'})!
+    e.speed=0
+    const a={...arena(r,{x:100,y:0}),lineOfSight:(_x:number,_y:number,tx:number)=>tx!==52}
+    tickFactionEnemies(a,.01);tickFactionEnemies(a,.66)
+    expect(e.x).toBe(0)
+    expect(e.state).toBe('recover')
+  })
+  it.each([[0,1],[40,0]] as const)('locks one frost path and applies a single bounded slow at y=%s', (y,count) => {
+    const r=createFactionRuntime(),e=spawnFactionEnemy(r,'frost-wraith',0,0,{variant:'frost-weaver'})!
+    expect(e).toMatchObject({hp:78,damage:12,variant:'frost-weaver'})
+    e.speed=0
+    const hero={x:200,y:0}, hits:unknown[]=[]
+    const a={...arena(r,hero),onHeroDamage:(n:number,hit:unknown)=>{hits.push({n,hit});return true}}
+    tickFactionEnemies(a,.01)
+    hero.x=130;hero.y=y
+    tickFactionEnemies(a,.76)
+    expect(r.zones[0]).toMatchObject({x:0,y:0,endX:260,endY:0,delay:1,life:1,radius:24,status:'frost-slow'})
+    tickFactionEnemies(a,.99)
+    expect(hits).toEqual([])
+    tickFactionEnemies(a,.01)
+    expect(hits).toHaveLength(count)
+    if(count) expect(hits[0]).toMatchObject({n:12,hit:{status:'frost-slow',duration:2,attackRank:'ordinary'}})
+    expect(r.zones).toHaveLength(0)
+  })
+})

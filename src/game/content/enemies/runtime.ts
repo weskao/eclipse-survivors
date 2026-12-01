@@ -10,13 +10,15 @@ export const FACTION_BEAM_LENGTH = 400
 export const FACTION_BEAM_HALF_WIDTH = 34
 export const FACTION_VARIANT_RULES = {
   'molten-bomber': { base: 'fire-imp', ...BALANCE.enemies.moltenBomberCandidate },
+  'void-walker': { base: 'phantom', ...BALANCE.enemies.voidWalkerCandidate },
+  'frost-weaver': { base: 'frost-wraith', ...BALANCE.enemies.frostWeaverCandidate },
   'ragebreaker': { base: 'berserker', ...BALANCE.enemies.ragebreakerCandidate },
   'astral-artillery': { base: 'crystal-sentinel', ...BALANCE.enemies.astralArtilleryCandidate },
 } as const
 export type FactionVariant = keyof typeof FACTION_VARIANT_RULES
 
 export type FactionAiState = 'approach' | 'phase' | 'windup' | 'attack' | 'recover'
-export type FactionStatus = 'poison' | 'freeze' | 'burn' | 'erosion' | undefined
+export type FactionStatus = 'poison' | 'freeze' | 'burn' | 'erosion' | 'frost-slow' | undefined
 
 export interface FactionEnemy {
   id: number
@@ -71,6 +73,7 @@ export interface FactionProjectile {
 
 export interface FactionZone {
   x: number; y: number; radius: number
+  endX?: number; endY?: number
   damage: number; life: number; delay: number; interval: number; tick: number
   status: FactionStatus; sourceId: number; kind: FactionKind
   /** Isolated one-shot warning; expires on its first burst attempt. */
@@ -278,6 +281,7 @@ function move(e: FactionEnemy, hero: FactionArena['hero'], dt: number): void {
 }
 
 export function factionWindupSeconds(e: FactionEnemy): number {
+  if (e.variant === 'void-walker') return BALANCE.enemies.voidWalkerCandidate.windupSeconds
   if (e.variant === 'ragebreaker' && e.hp <= e.max * .5) return BALANCE.enemies.ragebreakerCandidate.windupSeconds
   if (e.affix === 'quake') return BALANCE.enemies.quakeCandidate.windupSeconds
   return ENEMY_DEFINITIONS[e.kind].windup * (e.affix === 'swift' && e.swiftPhase === undefined ? 0.8 : 1)
@@ -292,6 +296,11 @@ function telegraph(a: FactionArena, e: FactionEnemy): void {
   e.facingX = dx / length
   e.facingY = dy / length
   e.aimX = a.hero.x; e.aimY = a.hero.y
+  if (e.variant === 'void-walker') {
+    const rule = BALANCE.enemies.voidWalkerCandidate
+    const step = Math.min(rule.stepDistance, Math.max(0, length - rule.stopDistance))
+    e.aimX = e.x + e.facingX * step; e.aimY = e.y + e.facingY * step
+  }
   e.state = 'windup'
   e.releaseFx = 0
   e.timer = factionWindupSeconds(e)
@@ -329,7 +338,10 @@ function fireAttack(a: FactionArena, e: FactionEnemy): void {
       addProjectile(r, e, 0, 215, e.affix === 'erosion' ? 'erosion' : undefined)
       break
     case 'frost-wraith':
-      addProjectile(r, e, 0, 195, 'freeze')
+      if (e.variant === 'frost-weaver') {
+        const rule = BALANCE.enemies.frostWeaverCandidate
+        if (r.zones.length < MAX_FACTION_ZONES) r.zones.push({ x:e.x,y:e.y,endX:e.x+e.facingX*rule.length,endY:e.y+e.facingY*rule.length,radius:rule.radius,damage:e.damage,life:rule.warningSeconds,delay:rule.warningSeconds,interval:.65,tick:0,status:'frost-slow',sourceId:e.id,kind:e.kind,singleBurst:true,attackRank:'ordinary' })
+      } else addProjectile(r, e, 0, 195, 'freeze')
       break
     case 'plague-carrier':
       addZone(r, e, e.aimX, e.aimY, 75, e.damage, 'poison', 0.25, 2.7)
@@ -353,7 +365,11 @@ function fireAttack(a: FactionArena, e: FactionEnemy): void {
       if (squared(hero.x - e.x, hero.y - e.y) <= factionBerserkerRadius(e) ** 2) hitHero(a, e)
       break
     case 'phantom':
-      if (squared(hero.x - e.x, hero.y - e.y) <= (e.radius + 48) ** 2) hitHero(a, e)
+      if (e.variant === 'void-walker') {
+        if (a.lineOfSight && !a.lineOfSight(e.x,e.y,e.aimX,e.aimY)) break
+        e.x=e.aimX; e.y=e.aimY
+      }
+      if (squared(hero.x - e.x, hero.y - e.y) <= (e.radius + 48) ** 2 && (e.variant !== 'void-walker' || hasSight(a,e))) hitHero(a, e)
       break
     case 'shadow-assassin':
       break
@@ -418,13 +434,13 @@ function tickZones(a: FactionArena, dt: number, existingZones: number): void {
       if (zone.tick <= 0) {
         zone.tick = zone.interval
         if (zone.singleBurst && zone.kind === 'fire-imp' && zone.attackRank === 'ordinary') a.onZoneBurst?.(zone)
-        if (squared(zone.x - a.hero.x, zone.y - a.hero.y) <= (zone.radius + 15) ** 2
+        if ((zone.endX !== undefined && zone.endY !== undefined ? distanceToSegmentSquared(a.hero.x,a.hero.y,zone.x,zone.y,zone.endX-zone.x,zone.endY-zone.y) : squared(zone.x - a.hero.x, zone.y - a.hero.y)) <= (zone.radius + 15) ** 2
           && (!a.lineOfSight || a.lineOfSight(zone.x, zone.y, a.hero.x, a.hero.y))) {
           a.onHeroDamage(zone.damage, {
             kind: zone.kind,
             sourceId: zone.sourceId,
             ...(zone.singleBurst ? { attackRank: zone.attackRank ?? 'elite' } as const : {}),
-            ...(zone.status ? { status: zone.status, duration: zone.status === 'poison' ? 2 : 1.2 } : {}),
+            ...(zone.status ? { status: zone.status, duration: zone.status === 'frost-slow' ? BALANCE.enemies.frostWeaverCandidate.slowSeconds : zone.status === 'poison' ? 2 : 1.2 } : {}),
           })
         }
       }
@@ -515,7 +531,7 @@ export function tickFactionEnemies(a: FactionArena, dt: number): void {
       continue
     }
     const def = ENEMY_DEFINITIONS[e.kind]
-    if (e.kind === 'phantom' && e.phaseCooldown === 0
+    if (e.kind === 'phantom' && e.variant !== 'void-walker' && e.phaseCooldown === 0
       && squared(hero.x - e.x, hero.y - e.y) < 170 * 170) {
       e.state = 'phase'; e.timer = 0.65; e.phaseCooldown = 4.5
       continue

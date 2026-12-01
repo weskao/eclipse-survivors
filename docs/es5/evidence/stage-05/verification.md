@@ -68,3 +68,8 @@ Base `17783c8e764ec3ae0c683bb816165bcf45c086c3`. Real tickZones body with isolat
 ## E09/E10 isolated candidate mechanics and warnings
 
 Base `6f05288b0848988b01c7204b67a15bc819ec2615`. Actual extracted spawn/windup/movement functions: RED 5 failed / 2 passed → GREEN 7/7. E09 HP150/ATK22, original low-health speed multiplier only after completing a visible 1s warning; no arm from short normal tell or cancellation. E10 HP190/ATK26, original 1.2s windup/2s recovery and exact 400px/34px beam capsule; candidate warning shows collision width with one stroke, restores context state, culls before drawing. Shared candidate table and independent base contact 10/12 preserve original roles. Isolated explicit D2 only; full runtime/bridge/render tests added, not locally executed. Dedicated art/cues, paired numbers, actual seeded replacement, real browser and device acceptance remain pending.
+
+
+## E06/E08 isolated phase step and frost path
+
+Base `fc19851fbabb213826c0803a26f537a3cfbadd06`. Extracted actual telegraph/release and zone-tick branches: RED 4 failed / 3 passed → GREEN 7/7. E06 HP58/ATK15, 0.65s visible locked step, max60px, stops48px from original aim, no phase immunity; blocked path stays put. E08 HP78/ATK12, locked 260px path, provisional 24px half-width, 1s complete warning, single ordinary hit and 15% slow capped at 2s; no multiplier stacking, freeze takes precedence. Shared zone cap and one visible Canvas capsule stroke, no new renderer/queue. Contact bases 6/4 preserve original roles. Actual runtime/bridge/telegraph Vitest added; complete suite, art/cues, catalog, seeded production admission and device validation pending. Geometry and phase step are provisional decisions.
