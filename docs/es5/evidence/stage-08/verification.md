@@ -29,3 +29,7 @@ At 100f0950f039d48555e00ab486ab9215a69a40cf, ecosystem #46575618370, verify 1423
 ## M02 intermission terminal-state precedence regression
 
 Base ef4d0930c3626a79cfbc5a2e431465df6974ba13; original mythic-rush.ts blob e23deb45ccd6b18cdae18714b3a96db84c804e3e. A synchronous host callback can call withdraw() or heroDefeated() and then return true; the original method reports a successful intermission despite the terminated run. Both terminal paths clear intermission via the existing finish owner. Recheck intermission after callback success, without changing terminal status or rolling back host side effects. Local Node v22.16.0 --experimental-strip-types --test, exact source verified by git hash-object, substituted only imported balance config with actual values, actual advanceRunClock and type-only dependencies: RED 2 assertion failures / 2 passes; GREEN 4/4 (ordinary successful and rejected choice regressions). New source blob 5aec5907c9fefa33d583778a88eeca3c3bb42252. Added two real Vitest cases; full CI pending. Actual mythic host integration remains open.
+
+## Exact-head candidate verification
+
+At a60fe522e47a1027de9a704b888c428f3df0a400, ecosystem #46596039355 verify 142465286915: 288 Vitest files, 2900 passed / 29 skipped, typecheck/build/release check and all five Hall/gameplay jobs succeeded. mythic-rush.test.ts 8/8. Actual host-owned effects and settlement are not implemented by this fix. Mark only this isolated subtask; actual content, paired balance, physical devices and release gates stay open. Documentation-only follow-up.
