@@ -166,6 +166,30 @@ describe('deterministic actor state machines', () => {
     }, 0.5)
     expect(taken).toBe(0)
   })
+
+  it.each([
+    { kind: 'plague-carrier' as const, delay: .25, life: 2.7, status: 'poison' },
+    { kind: 'fire-imp' as const, delay: .3, life: .95, status: 'burn' },
+  ])('preserves the full $kind zone warning when released in a long tick', ({ kind, delay, life, status }) => {
+    const r = createFactionRuntime()
+    const enemy = spawnFactionEnemy(r, kind, 90, 0)!
+    enemy.state = 'windup'; enemy.timer = .01; enemy.aimX = 0; enemy.aimY = 0
+    r.zones.push({ x: 0, y: 0, radius: 75, damage: 10, life: .1, delay: 0,
+      interval: .65, tick: 0, status: 'burn', sourceId: 999, kind: 'fire-imp' })
+    const hits: string[] = []
+    const a = { ...arena(r), onHeroDamage: (_: number, hit: { status?: string }) => {
+      hits.push(hit.status ?? ''); return true
+    } }
+    tickFactionEnemies(a, .4)
+    expect(hits).toEqual([])
+    expect(r.zones).toHaveLength(1)
+    expect(r.zones[0]).toMatchObject({ delay, life, sourceId: enemy.id })
+    tickFactionEnemies(a, .2)
+    expect(hits).toEqual([])
+    tickFactionEnemies(a, .2)
+    expect(hits).toEqual([status])
+  })
+
   it('delayed hazards do not damage through a wall', () => {
     const r = createFactionRuntime()
     r.zones.push({

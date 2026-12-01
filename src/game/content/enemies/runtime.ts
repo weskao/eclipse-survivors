@@ -393,9 +393,13 @@ function tickZones(a: FactionArena, dt: number, existingZones: number): void {
   let write = 0
   for (let i = 0; i < zones.length; i++) {
     const zone = zones[i]!
+    // An attack released in this step has not elapsed any of its warning yet.
+    if (i >= existingZones) {
+      if (zone.life > 0) zones[write++] = zone
+      continue
+    }
     if (zone.frostBurst) {
-      // Newly armed warnings must receive a full simulation interval before ticking.
-      if (i < existingZones && advanceFrostZone(zone, dt)) hitZone(a, zone)
+      if (advanceFrostZone(zone, dt)) hitZone(a, zone)
       if (zone.life > 0) zones[write++] = zone
       continue
     }
