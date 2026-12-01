@@ -126,6 +126,11 @@
       "spawnFrequency": 1.38
     }
   },
+  "mythicRush": {
+    "bossReadySeconds": [25, 70, 125, 185],
+    "timeLimitSeconds": 480,
+    "healMissingFraction": 0.2
+  },
   "chaosRotation": {
     "intervalSeconds": 60
   },

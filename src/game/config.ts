@@ -23,7 +23,7 @@ export const BALANCE = Object.freeze(tuning satisfies {
   events: { weights: Record<WorldEventKind, number> }
   enemies: { baseHp: Record<MobType, number>; contactDamage: Record<MobType | keyof typeof tuning.enemies.factions | BossId, number> }
   bosses: { health: Record<BossId, number>; contactDamage: number; summonDamage: number }
-  modes: { chaosRotation: { intervalSeconds: number }; objectives: Record<ObjectiveModeId, {
+  modes: { mythicRush: { bossReadySeconds: number[]; timeLimitSeconds: number; healMissingFraction: number }; chaosRotation: { intervalSeconds: number }; objectives: Record<ObjectiveModeId, {
     timeLimitSeconds: number | null; surviveSeconds: number | null
     bossReadySeconds: number[]; relicReadySeconds: number[]
     waveReadySeconds: number[]; majorEventIntervalSeconds: number | null

@@ -192,3 +192,13 @@ describe('single-source numerical game balance', () => {
     expect(state.mobs[0]!.max).toBe(BALANCE.enemies.baseHp.boss)
   })
 })
+
+
+it('bounds the separate Mythic Rush candidate readiness and intermission values', () => {
+  const rule = BALANCE.modes.mythicRush
+  expect(rule.bossReadySeconds).toHaveLength(4)
+  expect(rule.bossReadySeconds.every((at,index)=>Number.isFinite(at)&&at>0&&at<rule.timeLimitSeconds&&(index===0||at>rule.bossReadySeconds[index-1]!))).toBe(true)
+  expect(Number.isFinite(rule.timeLimitSeconds)).toBe(true)
+  expect(rule.healMissingFraction).toBeGreaterThan(0)
+  expect(rule.healMissingFraction).toBeLessThan(1)
+})
