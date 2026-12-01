@@ -49,3 +49,7 @@ Base f3404a31af1b66a1e519bcacdbc5496b02d059ed, original runtime blob 142c9213654
 ## Boss zone lifetime boundary
 
 Base bfe017c5df521540a8702700f90e164c6c7cec64; original controller blob 3449c4289456397f0aa0b4bf4274daf0817587a0. Port the Stage 01 0a498c3a exact shared hazard-function fix and real Darkness Field controller regression without changing stage-specific mechanics. Local extracted actual function with strike fixture: RED 2 failed / 3 passed → GREEN 5/5. Strictly pre-expiry scheduled pulses only, including valid terminal pulses; preserve cadence and one pulse per tick. Actual integrated Vitest and full CI pending; no balance or release acceptance.
+
+## Faction zone release-step warning boundary
+
+Base `b166113f57c0c635897d22627673b5afa90db8f0`. Ordinary fire/poison zones previously aged during the same tick that released them, allowing an immediate hit on a long step. Extracted actual `tickZones` body (TypeScript annotations removed; hit callback fixture): RED 2 failed / 1 passed → GREEN 3/3, covering new warning/lifetime, existing damage, and mixed expired/new compaction. Added real runtime Vitest cases for both enemy identities and updated the scoped performance rule. Snapshot zone count before actor updates and retain in-place compaction; no new allocations, damage tuning or render work. Full Vitest, exact-head CI, paired pressure and player/device acceptance pending.

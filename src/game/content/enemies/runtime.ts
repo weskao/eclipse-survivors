@@ -373,11 +373,16 @@ function tickProjectiles(a: FactionArena, dt: number): void {
   projectiles.length = write
 }
 
-function tickZones(a: FactionArena, dt: number): void {
+function tickZones(a: FactionArena, dt: number, existingZones: number): void {
   const zones = a.runtime.zones
   let write = 0
   for (let i = 0; i < zones.length; i++) {
     const zone = zones[i]!
+    // An attack released in this step has not elapsed any of its warning yet.
+    if (i >= existingZones) {
+      if (zone.life > 0) zones[write++] = zone
+      continue
+    }
     if (zone.singleBurst) {
       zone.delay = Math.max(0, -advanceRunClock(-zone.delay, dt))
       zone.life = zone.delay
@@ -419,6 +424,7 @@ export function tickFactionEnemies(a: FactionArena, dt: number): void {
     r.legacyMobCount = Math.max(0, Math.floor(a.legacyMobCount))
   // Snapshot length: necromancer summons start acting on the following tick.
   const count = r.enemies.length
+  const existingZones = r.zones.length
   for (let i = 0; i < count; i++) {
     const e = r.enemies[i]!
     if (!e || e.hp <= 0) continue
@@ -496,7 +502,7 @@ export function tickFactionEnemies(a: FactionArena, dt: number): void {
       && hasSight(a, e)) telegraph(a, e)
   }
   tickProjectiles(a, dt)
-  tickZones(a, dt)
+  tickZones(a, dt, existingZones)
 }
 
 /** Integrator invokes after resolving damage and on run reset to release per-run memory. */
