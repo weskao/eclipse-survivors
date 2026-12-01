@@ -19,3 +19,8 @@ Full CI #46563160588 succeeded: verify 142355484216 (284 Vitest files, 2848 pass
 ## Verified matching committed run reward
 
 At 1fd645582cf399ebe6323d4bfb68d216856633d7, ecosystem #46655381644 passed all six jobs; verify: 284 Vitest files, 2849 passed, 28 skipped; chapter unlock tests 7/7. Exact matching reward ID/type required; zero-valued run reward remains valid. Mark only this guard, not the chapter host, artwork, combat or release gates. Documentation-only follow-up.
+
+
+## Boss zone lifetime boundary
+
+Base ce484ca4a66dc71662a136a2ae065ea637b3b00b; original controller blob 2a9d94af2f0b68dc066a930bd74a97486ab4c918. Port the Stage 01 0a498c3a exact shared hazard-function fix and real Darkness Field controller regression without changing stage-specific mechanics. Local extracted actual function with strike fixture: RED 2 failed / 3 passed → GREEN 5/5. Strictly pre-expiry scheduled pulses only, including valid terminal pulses; preserve cadence and one pulse per tick. Actual integrated Vitest and full CI pending; no balance or release acceptance.
