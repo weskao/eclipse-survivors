@@ -109,3 +109,7 @@ Reconcile Stage 01 fcacebb798ee458b2515a382040ec187d05b2cb4 and Stage 02 cbc49f9
 
 ## Evidence reconciliation
 B run 46456034775 at cd565bc and C run 46456190848 at 0ce8a3f each completed 402/402 valid, no errors/missing. Ranger 0/57 → 1/57, still 0/45 tier I and 0/6 tier II. Actual verify 3f4840c RED three stale numeric assertions; update projectile/chain/roster tests to typed config while keeping candidate checks and role bounds. Preserve pinned evidence workflow via 719909a; full GREEN pending. No release acceptance.
+
+## Exact-head role re-screen and regression verification
+
+At `d4883194b9c08b95ad3d6163cbb21eba78302f42`, CI #46478703153, ecosystem #46478703754 and role screening #46478703099 succeeded. Collector job 142061305794 reported expected=402, valid=402, missing=[], errors=[], config SHA dbb9891d9e908c63e78159630b79d7def9dfae8e. Ranger tier I 0 win/42 loss/3 censored, tier II 0/6/0, tier III 1/5/0; separate movement policies each 0/15/0. All six tier-II groups have zero wins, with censored cases separate (Knight 1, Shadowblade 3, Summoner 3, Wizard 1). Preserve current trial criteria: next compare actual legal builds, encounter timing and role-specific pressure before numerical tuning. This synthetic screen is not a player win rate. Mark receipt guard, fractional recovery regression and screening execution only; real host/selector, balance and physical device gates remain open. Documentation-only follow-up; its own exact-head verification is separate.
