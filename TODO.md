@@ -51,6 +51,7 @@ Target branch: `feature/es4-adventurer-hall-skill-ecosystem`. Check an individua
 - [x] Batch 43 remote import and independent binary verification: 5/5 SHA-256, byte counts, RIFF dimensions and alpha flags match at `a0fb70ad`.
 - [x] Implement optional four-piece Seraph wing hierarchy with all-or-nothing loading and original whole-wing fallback; bounded outer flex and shared switch retained. Live joint/pivot QA pending.
 - [x] Deliver Batch 44 review-only ZIP: ten original-pixel transparent PNG parts across all four Bosses; README/import.sh/checksums; simulated conversion and local Git commit/push succeeded.
+- [x] Repair Batch 44 importer for destructive `towebp`: preserve verified PNGs, convert copies in a separate directory, validate ten WebP and four manifests, and verify simulated local Git commit/push. User macOS retry and remote import remain pending.
 - [ ] Batch 44 remote import and binary verification, separate Seraph head/halo, Titan knee articulation, Abyss/Frost cloth refinement and per-part native 3× validation. Preserve original halo until replacement head is verified.
 - [ ] Batch 42/43 source fringes, pivot alignment, actual native 3× density and live assembly visual approval.
 - [ ] Author realistic canonical faceless gold/ivory body, crown, halo, wings, arms and robes; segmented feather and cloth assets.
@@ -69,6 +70,7 @@ Target branch: `feature/es4-adventurer-hall-skill-ecosystem`. Check an individua
 - [ ] Test quality levels, 130-enemy stress, context loss, resize, disposal, mobile portrait/landscape; physical iOS/Android FPS, battery and thermal A/B.
 
 ### Stage 11 — Verification and release
+- [x] Fix stale install-manifest metadata assertion from CI #46498090978: allow numeric cache-busting query on the exact relative manifest path; preserve the approved icon update and release path checks. Isolated assertion validated; full CI rerun pending.
 - [ ] Run focused and full Vitest, typecheck, build, release check and ES4 CI; fix regressions; verify real battle A/B captures on desktop and mobile.
 - [ ] Human art/animation acceptance of all required parts and motions; only then promote approved rig assets or change default. Keep unverified assets QA_PENDING.
 

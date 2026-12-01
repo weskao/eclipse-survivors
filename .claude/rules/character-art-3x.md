@@ -19,6 +19,9 @@
 - Female characters retain identifiable facial features and appropriate feminine silhouette/armor tailoring **without compromising believable combat equipment**. Never redraw a female character as someone else when changing direction or performing attacks.
 - A new character must never draw the former hero's portrait, animations or weapon as an implicit loading fallback. Use a named, clearly documented same-character fallback (such as their full-resolution idle art).
 
+
+**Destructive converter safety:** `towebp` may delete the input PNG after conversion. Verify ZIP checksums first, retain an untouched `png/` tree, and execute `towebp -q 100` only in a separate copied conversion tree. Generate manifests from verified PNG originals and converted WebP outputs. Every importer regression test must include a converter that deletes its input PNGs and validate the full local Git commit/push flow. Never mark remote import complete before fetching the actual remote files.
+
 ## 3–4. Direction, animation and atlas layout
 
 §3 (direction order, five-source-first policy, asymmetric facing exception, horizontal reuse) and §4 (atlas splitting, gutters, deterministic layout) live in `character-directions-atlas.md`, with the current ES2 hero transition status. Read it before ordering, generating, mirroring, packing or wiring any directional or animated character art.
