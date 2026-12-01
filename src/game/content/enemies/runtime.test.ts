@@ -384,3 +384,26 @@ describe('EL08 isolated Revenge death burst', () => {
     expect(spawnFactionEnemy(ordinary,'fire-imp',0,0,{affix:'revenge'})).toBeNull()
   })
 })
+
+describe('EL06 isolated Erosion projectile',()=>{
+  it('keeps the archer tell and ordinary arrow geometry, applying the status only to the candidate',()=>{
+    for(const affix of [undefined,'erosion'] as const) {
+      const r=createFactionRuntime(),e=spawnFactionEnemy(r,'dark-archer',300,0,{affix})!
+      const hits: unknown[]=[]
+      const a={...arena(r),onHeroDamage:(damage:number,info:unknown)=>{hits.push({damage,info});return true}}
+      e.speed=0
+      tickFactionEnemies(a,.01)
+      expect(e.state).toBe('windup')
+      expect(e.timer).toBe(ENEMY_DEFINITIONS['dark-archer'].windup)
+      tickFactionEnemies(a,e.timer)
+      expect(r.projectiles).toHaveLength(1)
+      expect(r.projectiles[0]).toMatchObject({radius:7,damage:e.damage,status:affix})
+      expect(Math.hypot(r.projectiles[0]!.vx,r.projectiles[0]!.vy)).toBeCloseTo(215)
+      expect(hits).toHaveLength(0)
+      tickFactionEnemies(a,.9)
+      expect(hits).toHaveLength(1)
+      expect(hits[0]).toMatchObject({damage:e.damage,info:affix?{status:'erosion',duration:2}: {kind:'dark-archer'}})
+    }
+    expect(spawnFactionEnemy(createFactionRuntime(),'frost-wraith',0,0,{affix:'erosion'})).toBeNull()
+  })
+})

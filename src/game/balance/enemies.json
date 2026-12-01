@@ -310,6 +310,11 @@
     "radius": 75,
     "kinds": ["berserker", "crystal-sentinel"]
   },
+  "erosionCandidate": {
+    "durationSeconds": 2,
+    "speedMultiplier": 0.9,
+    "kinds": ["dark-archer"]
+  },
   "encounterThreatBudget": 40,
   "encounterEliteThreat": 8,
   "encounterThreatWeights": {

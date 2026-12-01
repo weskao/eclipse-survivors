@@ -292,3 +292,67 @@ it('accepts explicit Revenge only for compatible D2 actors without changing rand
   expect(bridge.spawn(s,'fire-imp',100,0,{affix:'revenge'})).toBeNull()
   expect(bridge.chooseAffix()).toBe('arcane')
 })
+
+describe('EL06 Erosion integration',()=>{
+  function fixture() {
+    const s=game(),bridge=createFactionBridge({random:()=>.99,lineOfSight:()=>true})
+    s.hero!.x=s.hero!.y=0
+    const strike=(status:'erosion'|'freeze')=>{
+      s.hero!.inv=0
+      bridge.runtime.projectiles.push({x:0,y:0,vx:0,vy:0,radius:7,damage:1,life:1,sourceId:99,kind:status==='freeze'?'frost-wraith':'dark-archer',status})
+      bridge.tick(s,.01,hooks)
+    }
+    return {s,bridge,strike}
+  }
+  it('allows only explicit compatible D2 candidate spawns, leaving the legacy random pool intact',()=>{
+    const {s,bridge}=fixture()
+    expect(ELITE_AFFIXES).not.toContain('erosion')
+    expect(bridge.spawn(s,'dark-archer',300,0,{affix:'erosion'})).toBeNull()
+    s.runMode='standard'
+    s.difficulty=resolveRunConfig('standard','d2',true,['d0','d1','d2'])
+    expect(bridge.spawn(s,'dark-archer',300,0,{affix:'erosion'})?.affix).toBe('erosion')
+    expect(bridge.spawn(s,'frost-wraith',300,0,{affix:'erosion'})).toBeNull()
+    expect(bridge.chooseAffix()).toBe('arcane')
+  })
+  it('refreshes one 10% slow for two seconds without DoT and pauses/resets with the run',()=>{
+    const {s,bridge,strike}=fixture()
+    strike('erosion')
+    expect(bridge.movementMultiplier).toBe(.9)
+    bridge.tick(s,1,hooks)
+    strike('erosion')
+    expect(bridge.statuses.erosion?.remaining).toBe(2)
+    expect(bridge.movementMultiplier).toBe(.9)
+    const hp=s.hero!.hp
+    s.mode='paused'
+    bridge.tick(s,5,hooks)
+    expect(bridge.statuses.erosion?.remaining).toBe(2)
+    s.mode='play'
+    for(let i=0;i<119;i++) bridge.tick(s,1/60,hooks)
+    expect(bridge.movementMultiplier).toBe(.9)
+    bridge.tick(s,1/60,hooks)
+    expect(bridge.movementMultiplier).toBe(1)
+    expect(s.hero!.hp).toBe(hp)
+    strike('erosion')
+    bridge.reset()
+    expect(bridge.statuses).toEqual({})
+  })
+  it('never stacks slow with freeze or queues slow behind freeze',()=>{
+    const {s,bridge,strike}=fixture()
+    strike('erosion')
+    strike('freeze')
+    expect(bridge.movementMultiplier).toBe(.6)
+    expect(bridge.statuses.erosion).toBeUndefined()
+    strike('erosion')
+    expect(bridge.statuses.erosion).toBeUndefined()
+    bridge.tick(s,1.3,hooks)
+    expect(bridge.movementMultiplier).toBe(1)
+  })
+  it('does not install erosion when a projectile is blocked by immunity',()=>{
+    const {s,bridge}=fixture()
+    s.hero!.inv=5
+    bridge.runtime.projectiles.push({x:0,y:0,vx:0,vy:0,radius:7,damage:10,life:1,sourceId:99,kind:'dark-archer',status:'erosion'})
+    bridge.tick(s,.01,hooks)
+    expect(bridge.statuses.erosion).toBeUndefined()
+    expect(bridge.movementMultiplier).toBe(1)
+  })
+})

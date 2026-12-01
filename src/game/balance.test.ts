@@ -220,3 +220,11 @@ it('keeps the Revenge candidate warning bounded, visible and on compatible catal
   expect(new Set(rule.kinds).size).toBe(rule.kinds.length)
   for(const kind of rule.kinds) expect(Object.hasOwn(ENEMY_DEFINITIONS,kind)).toBe(true)
 })
+
+it('bounds the EL06 candidate slow and its compatible projectile owner',()=>{
+  const rule=BALANCE.enemies.erosionCandidate
+  expect(rule.durationSeconds).toBe(2)
+  expect(rule.speedMultiplier).toBe(.9)
+  expect(rule.kinds).toEqual(['dark-archer'])
+  for(const kind of rule.kinds) expect(Object.hasOwn(ENEMY_DEFINITIONS,kind)).toBe(true)
+})

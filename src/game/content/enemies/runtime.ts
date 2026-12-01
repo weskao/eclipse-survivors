@@ -8,7 +8,7 @@ export const MAX_FACTION_PROJECTILES = 100
 export const MAX_FACTION_ZONES = 64
 
 export type FactionAiState = 'approach' | 'phase' | 'windup' | 'attack' | 'recover'
-export type FactionStatus = 'poison' | 'freeze' | 'burn' | undefined
+export type FactionStatus = 'poison' | 'freeze' | 'burn' | 'erosion' | undefined
 
 export interface FactionEnemy {
   id: number
@@ -123,7 +123,8 @@ export function spawnFactionEnemy(
 ): FactionEnemy | null {
   if (!Number.isFinite(x) || !Number.isFinite(y) || runtime.enemies.length + runtime.legacyMobCount >= MAX_FACTION_ENEMIES) return null
   const def = ENEMY_DEFINITIONS[kind]
-  if (!def || (options.affix === 'revenge' && !BALANCE.enemies.revengeCandidate.kinds.includes(kind))) return null
+  if (!def || (options.affix === 'revenge' && !BALANCE.enemies.revengeCandidate.kinds.includes(kind))
+    || (options.affix === 'erosion' && !BALANCE.enemies.erosionCandidate.kinds.includes(kind))) return null
   const elite = !!options.affix
   const max = Math.round(def.hp * (elite ? 1.7 : 1) * (runtime.modifiers?.enemyHp ?? 1))
   const enemy: FactionEnemy = {
@@ -300,7 +301,7 @@ function fireAttack(a: FactionArena, e: FactionEnemy): void {
       summon(r, e, hero)
       break
     case 'dark-archer':
-      addProjectile(r, e, 0, 215, undefined)
+      addProjectile(r, e, 0, 215, e.affix === 'erosion' ? 'erosion' : undefined)
       break
     case 'frost-wraith':
       addProjectile(r, e, 0, 195, 'freeze')
@@ -352,7 +353,7 @@ function tickProjectiles(a: FactionArena, dt: number): void {
       const landed = a.onHeroDamage(p.damage, {
         kind: p.kind,
         sourceId: p.sourceId, attackRank: p.attackRank, angle: Math.atan2(p.vy, p.vx),
-        ...(p.status ? { status: p.status, duration: 1.2 } : {}),
+        ...(p.status ? { status: p.status, duration: p.status === 'erosion' ? BALANCE.enemies.erosionCandidate.durationSeconds : 1.2 } : {}),
       })
       if (landed) {
         // A rare hit may look up its source; never scan all enemies per projectile/frame.
