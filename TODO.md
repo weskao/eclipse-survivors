@@ -53,7 +53,11 @@ Target branch: `feature/es4-adventurer-hall-skill-ecosystem`. Check an individua
 - [x] Deliver Batch 44 review-only ZIP: ten original-pixel transparent PNG parts across all four Bosses; README/import.sh/checksums; simulated conversion and local Git commit/push succeeded.
 - [x] Repair Batch 44 importer for destructive `towebp`: preserve verified PNGs, convert copies in a separate directory, validate ten WebP and four manifests, and verify simulated local Git commit/push. User macOS retry and remote import remain pending.
 - [x] Batch 44 WebP-only importer: verify source hashes before conversion, convert in place in staging, remove remaining temporary PNGs; both destructive and non-destructive simulated converter cases passed with 10 WebP, 4 manifests, zero PNG and matching local test remote HEAD. Actual macOS import pending.
-- [ ] Batch 44 remote import and binary verification, separate Seraph head/halo, Titan knee articulation, Abyss/Frost cloth refinement and per-part native 3× validation. Preserve original halo until replacement head is verified.
+- [x] Batch 44 WebP-only remote import at `a31c4503`: ten WebP, four manifests, zero PNG. Independently recomputed all ten SHA-256 hashes, byte counts, dimensions and alpha flags; all matched.
+- [x] Implement optional atomic Seraph head/halo pair with original head fallback, articulated Titan hip/knee parts and original legs fallback, Abyss split robe and Frost/Seraph cloak replacement. Experimental opt-in only; isolated group and motion checks passed.
+- [ ] Batch 44 assembled live visual QA: knee/foot contact, robe overlap, halo placement and source-edge artifacts; verify native per-part 3× density and mesh deformation before promotion.
+- [x] Batch 45 review ZIP delivered: ten transparent phase attachment PNGs (Abyss P1/P3 and Frost P1/P3), four manifests, README/import.sh/checksums. Both destructive and non-destructive simulated converter + local Git push passed with zero committed PNG.
+- [ ] Batch 45 remote import, binary integrity, remaining P1/P3 parts and phase-specific art/anchor validation. Three source-edge contacts; no incomplete phase activation.
 - [ ] Batch 42/43 source fringes, pivot alignment, actual native 3× density and live assembly visual approval.
 - [ ] Author realistic canonical faceless gold/ivory body, crown, halo, wings, arms and robes; segmented feather and cloth assets.
 - [ ] Assemble P1/P2/P3; wing and robe motion, actual skills, transform and death, with bounded secondary motion.

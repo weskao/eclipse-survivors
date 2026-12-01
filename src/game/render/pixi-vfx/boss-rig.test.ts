@@ -1,12 +1,27 @@
 import { describe, expect, it } from 'vitest'
 import type { BossBodyMotion, BossSnapshot } from '../../content/bosses/controller'
-import { selectBossRig, sampleBossRig, hasSegmentedSeraphWings, SERAPH_SEGMENTED_WINGS } from './boss-rig'
+import { selectBossRig, sampleBossRig, hasSegmentedSeraphWings, SERAPH_SEGMENTED_WINGS, TITAN_SEGMENTED_LEGS, ABYSS_CLOTH_PARTS, SERAPH_HALO_PARTS, hasRigParts } from './boss-rig'
 
 const body = (pose: BossBodyMotion['pose'], progress = 0, phase: 1 | 2 | 3 = 2): BossBodyMotion => ({ pose, progress, phase, x: 0, y: 0 })
 const snapshot = (id: BossSnapshot['id'] = 'abyss-monarch', phase: 1 | 2 | 3 = 2): BossSnapshot =>
   ({ id, phase, bodyMotion: body('idle', 0, phase), telegraphs: [], projectiles: [] })
 
 describe('boss rig routing', () => {
+  it('replaces each optional attachment group only when every member is available', () => {
+    for (const group of [TITAN_SEGMENTED_LEGS, ABYSS_CLOTH_PARTS, SERAPH_HALO_PARTS]) {
+      expect(hasRigParts(group, () => true)).toBe(true)
+      for (const missing of group) expect(hasRigParts(group, part => part !== missing)).toBe(false)
+    }
+  })
+  it('samples independent alternating knee flex only in locomotion', () => {
+    expect(sampleBossRig(body('idle'), 0).kneeLeft).toBe(0)
+    expect(sampleBossRig(body('attack', .5), 0).kneeLeft).toBe(0)
+    expect(sampleBossRig(body('move'), Math.PI / 12).kneeLeft).toBeCloseTo(.18)
+    expect(sampleBossRig(body('move'), Math.PI / 12).kneeRight).toBeCloseTo(0)
+    expect(sampleBossRig(body('move'), Math.PI / 4).kneeLeft).toBeCloseTo(0)
+    expect(sampleBossRig(body('move'), Math.PI / 4).kneeRight).toBeCloseTo(.18)
+  })
+
   it('requires all four wing segments before replacing either original wing', () => {
     expect(hasSegmentedSeraphWings(() => true)).toBe(true)
     expect(hasSegmentedSeraphWings(() => false)).toBe(false)

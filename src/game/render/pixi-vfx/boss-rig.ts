@@ -8,7 +8,13 @@ export const SERAPH_SEGMENTED_WINGS = ['wing-root-left', 'wing-root-right', 'win
 export function hasSegmentedSeraphWings(has: (part: typeof SERAPH_SEGMENTED_WINGS[number]) => boolean): boolean {
   return SERAPH_SEGMENTED_WINGS.every(has)
 }
-export type BossRigPart = typeof ABYSS_RIG_PARTS[number] | typeof FROST_RIG_PARTS[number] | typeof TITAN_RIG_PARTS[number] | typeof SERAPH_RIG_PARTS[number] | typeof SERAPH_SEGMENTED_WINGS[number]
+export const TITAN_SEGMENTED_LEGS = ['thigh-left', 'thigh-right', 'shin-foot-left', 'shin-foot-right'] as const
+export const ABYSS_CLOTH_PARTS = ['cloak-back', 'robe-left', 'robe-right'] as const
+export const SERAPH_HALO_PARTS = ['head-no-halo', 'halo'] as const
+export function hasRigParts(parts: readonly BossRigPart[], has: (part: BossRigPart) => boolean): boolean {
+  return parts.every(has)
+}
+export type BossRigPart = typeof ABYSS_RIG_PARTS[number] | typeof FROST_RIG_PARTS[number] | typeof TITAN_RIG_PARTS[number] | typeof SERAPH_RIG_PARTS[number] | typeof SERAPH_SEGMENTED_WINGS[number] | typeof TITAN_SEGMENTED_LEGS[number] | typeof ABYSS_CLOTH_PARTS[number] | typeof SERAPH_HALO_PARTS[number] | 'robe-back'
 export type BossRigId = 'abyss-monarch/phase-2' | 'frost-sovereign/phase-2' | 'infernal-titan/phase-2' | 'eclipse-seraph/phase-2'
 
 /** One routing policy for all Bosses. Unsupported states preserve the existing art. */
@@ -32,5 +38,7 @@ export function sampleBossRig(body: BossBodyMotion, seconds: number) {
   const stride = body.pose === 'move' ? Math.sin(clock * 6) * .12 : 0
   const wing = Math.sin(clock * 2) * .055 + Math.min(1, cast) * .14
   const outerWing = Math.sin(clock * 2 - .45) * .045 + Math.min(1, cast) * .065
-  return { cast, lean, stride, wing, outerWing, bob: Math.sin(clock * 2.2) * .018, cloth: Math.sin(clock * 2.8) * .04, orbit: Math.sin(clock * 1.8) * .06 }
+  const kneeLeft = Math.max(0, stride / .12) * .18
+  const kneeRight = Math.max(0, -stride / .12) * .18
+  return { cast, lean, stride, kneeLeft, kneeRight, wing, outerWing, bob: Math.sin(clock * 2.2) * .018, cloth: Math.sin(clock * 2.8) * .04, orbit: Math.sin(clock * 1.8) * .06 }
 }
