@@ -310,3 +310,14 @@ it('accepts explicit Soul-link only on D2 necromancers without altering the rand
   expect(bridge.spawn(s,'shield-guardian',150,0,{affix:'soul-link'})).toBeNull()
   expect(bridge.chooseAffix()).toBe('arcane')
 })
+
+it('allows explicit Frost candidate only on D2 frost wraiths without changing random affixes',()=>{
+  const s=game(),bridge=createFactionBridge({random:()=>.99})
+  expect(ELITE_AFFIXES).not.toContain('frost')
+  expect(bridge.spawn(s,'frost-wraith',150,0,{affix:'frost'})).toBeNull()
+  s.runMode='standard'
+  s.difficulty=resolveRunConfig('standard','d2',true,['d0','d1','d2'])
+  expect(bridge.spawn(s,'frost-wraith',150,0,{affix:'frost'})?.affix).toBe('frost')
+  expect(bridge.spawn(s,'necromancer',150,0,{affix:'frost'})).toBeNull()
+  expect(bridge.chooseAffix()).toBe('arcane')
+})

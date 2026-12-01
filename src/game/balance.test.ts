@@ -223,3 +223,11 @@ it('bounds the EL02 Fury candidate and preserves positive recovery for each comp
     expect((def.windup+def.recover)/rule.attackRateMultiplier-def.windup).toBeGreaterThan(0)
   }
 })
+
+it('requires a finite positive EL04 Frost radius and at least one second warning', () => {
+  const rule = BALANCE.enemies.frostCandidate
+  expect(Number.isFinite(rule.radius)).toBe(true)
+  expect(rule.radius).toBeGreaterThan(0)
+  expect(Number.isFinite(rule.warningSeconds)).toBe(true)
+  expect(rule.warningSeconds).toBeGreaterThanOrEqual(1)
+})

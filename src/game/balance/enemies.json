@@ -297,6 +297,10 @@
     "maxShield": 20,
     "durationSeconds": 3
   },
+  "frostCandidate": {
+    "radius": 75,
+    "warningSeconds": 1
+  },
   "encounterThreatBudget": 40,
   "encounterEliteThreat": 8,
   "encounterThreatWeights": {

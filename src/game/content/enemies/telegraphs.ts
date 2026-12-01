@@ -1,3 +1,4 @@
+import { BALANCE } from '../../config'
 import { ENEMY_DEFINITIONS } from './definitions'
 import type { FactionRuntime } from './runtime'
 import { activeSoulLink } from './soul-link'
@@ -19,7 +20,7 @@ export function drawFactionTelegraphs(
   ctx.globalAlpha = 0.7
   for (const enemy of runtime.enemies) {
     if (enemy.hp <= 0) continue
-    if ((enemy.releaseFx ?? 0) > 0 && enemy.kind !== 'fire-imp' && enemy.kind !== 'plague-carrier') {
+    if ((enemy.releaseFx ?? 0) > 0 && enemy.kind !== 'fire-imp' && enemy.kind !== 'plague-carrier' && enemy.affix !== 'frost') {
       const beam = enemy.kind === 'crystal-sentinel'
       const size = beam ? 400 : enemy.kind === 'necromancer' ? 220 : enemy.kind === 'dark-archer' || enemy.kind === 'frost-wraith' ? 64 : (enemy.radius + 50) * 2
       drawEnemyRelease(ctx, enemy.kind, enemy.x + ox, enemy.y + oy, Math.atan2(enemy.facingY, enemy.facingX), size, beam ? 68 : size, enemy.releaseFx!, reduced, width, height)
@@ -31,6 +32,11 @@ export function drawFactionTelegraphs(
       // The beam uses the direction locked at windup, never the live hero position.
       ctx.moveTo(enemy.x + ox, enemy.y + oy)
       ctx.lineTo(enemy.x + enemy.facingX * 400 + ox, enemy.y + enemy.facingY * 400 + oy)
+    } else if (enemy.affix === 'frost') {
+      const radius = BALANCE.enemies.frostCandidate.radius
+      const x = enemy.aimX + ox, y = enemy.aimY + oy
+      if (!visible(x, y, radius)) continue
+      ctx.arc(x, y, radius, 0, Math.PI * 2)
     } else if (enemy.kind === 'shadow-assassin' || enemy.kind === 'dark-archer' || enemy.kind === 'frost-wraith') {
       // Aimed missile and dash warnings follow their locked direction instead of an unrelated circle.
       const x = enemy.x + ox, y = enemy.y + oy

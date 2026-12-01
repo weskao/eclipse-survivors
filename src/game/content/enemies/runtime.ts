@@ -1,5 +1,6 @@
 import { BALANCE } from '../../config'
 import { advanceRunClock } from '../../math'
+import { armFrostZone, advanceFrostZone } from './frost-zone'
 import { absorbSoulLink, grantSoulLink, tickSoulLink, type SoulLink } from './soul-link'
 import type { RunModifiers } from '../difficulty/run-config'
 import { ENEMY_DEFINITIONS, type FactionAffix, type FactionKind } from './definitions'
@@ -62,6 +63,7 @@ export interface FactionZone {
   x: number; y: number; radius: number
   damage: number; life: number; delay: number; interval: number; tick: number
   status: FactionStatus; sourceId: number; kind: FactionKind
+  frostBurst?: true
 }
 
 export interface FactionRuntime {
@@ -124,7 +126,8 @@ export function spawnFactionEnemy(
   if (!Number.isFinite(x) || !Number.isFinite(y) || runtime.enemies.length + runtime.legacyMobCount >= MAX_FACTION_ENEMIES) return null
   const def = ENEMY_DEFINITIONS[kind]
   if (!def || (options.affix === 'fury' && !BALANCE.enemies.furyCandidate.kinds.includes(kind)) ||
-      (options.affix === 'soul-link' && kind !== 'necromancer')) return null
+      (options.affix === 'soul-link' && kind !== 'necromancer') ||
+      (options.affix === 'frost' && kind !== 'frost-wraith')) return null
   const elite = !!options.affix
   const max = Math.round(def.hp * (elite ? 1.7 : 1) * (runtime.modifiers?.enemyHp ?? 1))
   const enemy: FactionEnemy = {
@@ -235,6 +238,9 @@ export function damageFactionEnemy(
     onReward?.({ kind: e.kind, x: e.x, y: e.y,
       xp: Math.round(def.xp * (e.affix ? 1.7 : 1) * (e.rewardXpMultiplier ?? 1)), elite: !!e.affix })
     if (e.affix === 'explosive') addZone(runtime, e, e.x, e.y, 75, e.damage, 'burn', 0.45, 0.8)
+    if (e.affix === 'frost') for (const zone of runtime.zones) {
+      if (zone.frostBurst && zone.sourceId === e.id) zone.life = 0
+    }
     if (e.affix === 'frozen') addZone(runtime, e, e.x, e.y, 75, e.damage * 0.4, 'freeze', 0.4, 1.3)
   }
   onDamage?.(potential, actual)
@@ -307,7 +313,8 @@ function fireAttack(a: FactionArena, e: FactionEnemy): void {
       addProjectile(r, e, 0, 215, undefined)
       break
     case 'frost-wraith':
-      addProjectile(r, e, 0, 195, 'freeze')
+      if (e.affix === 'frost') armFrostZone(r, e, BALANCE.enemies.frostCandidate, MAX_FACTION_ZONES)
+      else addProjectile(r, e, 0, 195, 'freeze')
       break
     case 'plague-carrier':
       addZone(r, e, e.aimX, e.aimY, 75, e.damage, 'poison', 0.25, 2.7)
@@ -371,25 +378,34 @@ function tickProjectiles(a: FactionArena, dt: number): void {
   projectiles.length = write
 }
 
-function tickZones(a: FactionArena, dt: number): void {
+function hitZone(a: FactionArena, zone: FactionZone): void {
+  if (squared(zone.x - a.hero.x, zone.y - a.hero.y) <= (zone.radius + 15) ** 2
+    && (!a.lineOfSight || a.lineOfSight(zone.x, zone.y, a.hero.x, a.hero.y))) {
+    a.onHeroDamage(zone.damage, {
+      kind: zone.kind, sourceId: zone.sourceId,
+      ...(zone.status ? { status: zone.status, duration: zone.status === 'poison' ? 2 : 1.2 } : {}),
+    })
+  }
+}
+
+function tickZones(a: FactionArena, dt: number, existingZones: number): void {
   const zones = a.runtime.zones
   let write = 0
   for (let i = 0; i < zones.length; i++) {
     const zone = zones[i]!
+    if (zone.frostBurst) {
+      // Newly armed warnings must receive a full simulation interval before ticking.
+      if (i < existingZones && advanceFrostZone(zone, dt)) hitZone(a, zone)
+      if (zone.life > 0) zones[write++] = zone
+      continue
+    }
     zone.life -= dt
     zone.delay -= dt
     if (zone.life > 0 && zone.delay <= 0) {
       zone.tick -= dt
       if (zone.tick <= 0) {
         zone.tick = zone.interval
-        if (squared(zone.x - a.hero.x, zone.y - a.hero.y) <= (zone.radius + 15) ** 2
-          && (!a.lineOfSight || a.lineOfSight(zone.x, zone.y, a.hero.x, a.hero.y))) {
-          a.onHeroDamage(zone.damage, {
-            kind: zone.kind,
-            sourceId: zone.sourceId,
-            ...(zone.status ? { status: zone.status, duration: zone.status === 'poison' ? 2 : 1.2 } : {}),
-          })
-        }
+        hitZone(a, zone)
       }
     }
     if (zone.life > 0) zones[write++] = zone
@@ -420,6 +436,7 @@ export function tickFactionEnemies(a: FactionArena, dt: number): void {
     r.legacyMobCount = Math.max(0, Math.floor(a.legacyMobCount))
   // Snapshot length: necromancer summons start acting on the following tick.
   const count = r.enemies.length
+  const existingZones = r.zones.length
   for (let i = 0; i < count; i++) {
     const e = r.enemies[i]!
     if (!e || e.hp <= 0) continue
@@ -497,7 +514,7 @@ export function tickFactionEnemies(a: FactionArena, dt: number): void {
       && hasSight(a, e)) telegraph(a, e)
   }
   tickProjectiles(a, dt)
-  tickZones(a, dt)
+  tickZones(a, dt, existingZones)
 }
 
 /** Integrator invokes after resolving damage and on run reset to release per-run memory. */

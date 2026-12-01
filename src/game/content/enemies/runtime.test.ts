@@ -412,3 +412,45 @@ describe('EL03 isolated Soul-link summon shield', () => {
     expect(spawnFactionEnemy(r,'shield-guardian',0,0,{affix:'soul-link'})).toBeNull()
   })
 })
+
+describe('EL04 isolated Frost candidate', () => {
+  it('arms one locked circle, never adds a projectile and hits at most once after a full warning', () => {
+    const r=createFactionRuntime(), e=spawnFactionEnemy(r,'frost-wraith',150,0,{affix:'frost'})!
+    const second=spawnFactionEnemy(r,'frost-wraith',180,0,{affix:'frost'})!
+    const hits: unknown[]=[]
+    const a={...arena(r),onHeroDamage:(damage:number,hit:unknown)=>{hits.push({damage,hit});return false}}
+    for(const actor of [e,second]){actor.state='windup';actor.timer=.01;actor.aimX=0;actor.aimY=0}
+    tickFactionEnemies(a,.01)
+    expect(r.projectiles).toHaveLength(0)
+    expect(r.zones).toHaveLength(1)
+    expect(r.zones[0]).toMatchObject({x:0,y:0,radius:75,delay:1,sourceId:e.id,frostBurst:true})
+    for(const actor of [e,second]){actor.state='recover';actor.timer=10}
+    advance(a,19);expect(hits).toHaveLength(0)
+    tickFactionEnemies(a,.05)
+    expect(hits).toEqual([{damage:e.damage,hit:{kind:'frost-wraith',sourceId:e.id,status:'freeze',duration:1.2}}])
+    expect(r.zones).toHaveLength(0)
+    advance(a,20);expect(hits).toHaveLength(1)
+  })
+  it('consumes the warning on a miss, wall or death, and preserves ordinary frost projectile attacks',()=>{
+    for(const cause of ['miss','wall','death'] as const) {
+      const r=createFactionRuntime(),e=spawnFactionEnemy(r,'frost-wraith',150,0,{affix:'frost'})!
+      let hits=0, sight=true
+      const a={...arena(r),lineOfSight:()=>sight,onHeroDamage:()=>{hits++;return true}}
+      e.state='windup';e.timer=.01
+      // Aim at the original hero location instead of the spawn position.
+      e.aimX=0;e.aimY=0
+      tickFactionEnemies(a,.01);expect(r.zones).toHaveLength(1)
+      e.state='recover';e.timer=10
+      if(cause==='miss') a.hero.x=200
+      if(cause==='wall') sight=false
+      if(cause==='death') damageFactionEnemy(r,e,1e6,0,0)
+      tickFactionEnemies(a,2)
+      expect(hits).toBe(0);expect(r.zones).toHaveLength(0)
+    }
+    const r=createFactionRuntime(), e=spawnFactionEnemy(r,'frost-wraith',150,0)!
+    e.state='windup';e.timer=.01;e.aimX=0;e.aimY=0
+    tickFactionEnemies(arena(r),.01)
+    expect(r.projectiles).toHaveLength(1);expect(r.zones).toHaveLength(0)
+    expect(spawnFactionEnemy(r,'necromancer',150,0,{affix:'frost'})).toBeNull()
+  })
+})
