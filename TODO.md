@@ -523,6 +523,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 - [ ] S03-PRODUCTION: Public gameplay verified.
 
 ### Stage 04 — Mythic Awakening I
+- [ ] Hostile faction final-lifetime collision parity: port Stage 03 ed1e8283 regression to identical projectile function; extracted RED 2 failed / 4 passed → GREEN 6/6, actual runtime Vitest/CI and renewed paired balance evidence pending.
 - [x] S04-OVERFLOW: Isolated B01/B02 lethal remainder conserved through P2/P3, shared finalized kill/XP/telemetry exactly once, reset cancels pending. Actual hit-path RED 4/11 → GREEN 11/11;  Actual controller Vitest (60 tests) and full CI #46478615483 passed at 679b7541; isolated candidate only.
 - [ ] S04-SCOPE: B01/B02, D3; mythic forms only in compatible encounters; domain ownership, TDD and evidence per roadmap.
   - [ ] Explicit B01/B02 D3 mastery HP screening: replace ordinary base with spec candidate before combined mode/tier scaling, reject missing/lower/mismatched snapshots, no public variant or attack change; isolated spawn calculation RED 3 failed / 1 passed → GREEN 4/4, actual controller Vitest and CI pending.
