@@ -427,7 +427,7 @@ export function createBossEncounterController(observer: BossEncounterObserver = 
       let baseHealth = definition.health
       // Explicit screening-only candidate; normal boss identity and attack set remain unchanged.
       if (options.masteryHealthCandidate) {
-        if (state.difficulty?.difficulty !== 'd3' || state.difficulty.mode !== state.runMode || state.runMode === 'quick' || (id !== 'abyss-monarch' && id !== 'frost-sovereign')) return null
+        if (state.difficulty?.difficulty !== 'd3' || state.runMode === 'quick' || state.difficulty.mode !== state.runMode || (id !== 'abyss-monarch' && id !== 'frost-sovereign')) return null
         baseHealth = BALANCE.bosses.masteryHealthCandidate[id]
       }
       const hp = Math.round(baseHealth * modifiers.enemyHp)
