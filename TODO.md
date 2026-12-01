@@ -507,11 +507,12 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
   - [ ] Verify objective/director coverage, paired full candidate measurements and selector integration; do not enable production.
   - [ ] Revalidate body contact after ES4 inbound: combined mode/tier coefficient once for named bosses and faction bodies, D1 parity, normal/elite coverage; isolated source regression passed, full Vitest and new paired screening pending.
   - [x] Implement isolated committed-receipt D2 unlock policy and base-only bonus preview, sharing original run base formula. Isolated RED 6 failed → GREEN 6/6; actual store integration tests added.
-  - [ ] Difficulty bonus preview: require matching canonical settled mode, including namespaced objective IDs; actual extracted RED 3 failed → GREEN 6/6; real store-backed Vitest and exact CI pending.
+  - [x] Difficulty bonus preview: require matching canonical settled mode, including namespaced objective IDs; actual extracted RED 3 failed → GREEN 6/6; real store-backed Vitest and full CI #46575917945 at dce2499b passed.
   - [ ] Integrate unlock persistence and eligible reward settlement only after save/wallet review and numeric approval; preview is not a payout.
   - [ ] Pair actual candidate runs against Stage 01 and obtain numeric approval before enabling; verify bilingual responsive selector and real device gates.
   - [ ] Reverify named boss/faction body scaling, D1 parity and D0/D2 outcomes against the post-contact Stage 01 baseline.
-  - [ ] Hall CI portability: verified native macOS WebKit matrix, all 14 Hall checks and Linux gameplay/contact retained; Stage 02 exact-head CI pending.
+  - [x] Hall CI portability: full native macOS WebKit matrix and Linux gameplay/contact passed at dce2499b (#46575917945), all 14 Hall checks retained.
+  - [x] Repeat matched tier screen at 8158f80 (#46575045496): three seed jobs each measured 264 exact identities, total 792; artifact-level outcome comparison and numerical acceptance remain open.
 - [ ] S02-GATE: Independently release-ready (all applicable verification).
 - [ ] S02-MERGED: Authorized integration and reverify.
 - [ ] S02-PUBLISHED: Authorized deployment/tag/Release.
