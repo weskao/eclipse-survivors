@@ -69,3 +69,8 @@ Parent 255ded842f5c04eea685e8a26372606d89a8961c. Exact parent run-config blob 02
 ## Candidate selector UI
 
 Connected App → existing menu system → hero lobby's expedition page → engine command. The selector is absent in ordinary builds; shows only three authored candidate tiers, localized modifier values from the real resolver, no permanent payout notice, and incompatible states. Existing mode selection is preserved, including when an incompatible tier blocks start; no silent fallback. Native button Enter/Space and Tab operation, 44px minimum touch area, existing palette, no dependency; selected action plays exactly the existing managed engine selection cue. Actual Vue tests added before implementation; unavailable local Vue/Vitest dependencies mean their RED/GREEN and viewport evidence must be checked in Actions, not inferred. No production unlock/bonus, art, physical device or release acceptance.
+
+
+## Terminal receipt test fixture correction
+
+Actual CI #46685160797 verify 142777323199: 286 files passed, 1 failed; 2893 tests passed, 1 failed, 29 skipped. The new isolated selector and live tier-selection tests passed. Directly assigning HP=0 does not trigger the central damage owner's end(false); the damage gate intentionally refuses already dead actors. Reuse the existing engine test's real overlapping lethal slime pounce, starting from 1 HP with no invulnerability/dash. Assert actual damageTaken plus terminal result, zero rewards and unchanged progression; retain local record and abandonment assertions where applicable. No production change or weaker assertions. Exact new HEAD full CI remains pending.
