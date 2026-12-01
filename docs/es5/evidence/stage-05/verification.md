@@ -15,3 +15,7 @@ Full CI #46562528721 succeeded: verify 142353339674 (286 Vitest files, 2879 test
 ## EL05 Swift candidate
 
 Parent 5b6c6fd full #46563429784 succeeded. Ruling: isolated D2 existing Swift elite roll replaces old continuous +45% movement and shortened tell with the proposed +10% approach speed for the final 2s of each 8s cycle. The same runtime/renderer windup helper preserves legacy timing outside the candidate and retains original warning duration for candidate. No new actors, random rolls, attacks or reward changes; no change to ordinary actors, other affixes or D1. Test-first JS isolate with exact movement/telegraph bodies, actual advanceRunClock and tick phase slice: RED 3 failed / 2 passed; GREEN 5/5. Actual actor, bridge and balance Vitest tests added. Candidate-specific art/cue, paired pressure measurement, full exact CI and public acceptance remain open.
+
+## Exact-head spawn and browser verification
+
+At 61de9b5d2c903f88b392808ab74c272e5ce6c2d3, ecosystem #46575295199, verify 142396151164: 286 files, 2883 Vitest passed, 29 skipped; typecheck/build/release checks and six browser/verify jobs succeeded. The actual spawn test file contains shared accepted-spawn budget and rejected-placement regression tests, all passed. All eight candidate rosters also tested. Paired balance acceptance, unique monster/affix art and actual release scope remain open; no change to gameplay or workflow in this documentation follow-up.
