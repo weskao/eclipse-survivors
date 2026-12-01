@@ -17,3 +17,7 @@ Full CI #46562375172 succeeded, verify 142352950962 (288 Vitest files, 2898 test
 ## Hall portability remediation
 
 At 0b052ab, #46563483572 verify passed; Hall native Linux WebKit tablet-768 crashed (job 142356555980) after documentation-only change. Port the identical tested Stage 11 native WebKit matrix, selector, and tests; Stage 05, 09, 10 and 11 already passed their respective native matrices. Confirmed contact browser script and HTML harness, controls and result scripts exist in Stage 08 before port. Preserve branch triggers, verify job, all 14 Hall checks and Linux gameplay/contact. No game code, timeouts or assertions altered. Linux WPE root cause remains open; exact new-head CI pending.
+
+## Native matrix acceptance at 74cdb54
+
+Full CI #46574453107 succeeded: verify 142393326272 and all five browser/gameplay shards (142393325874, 142393326075, 142393326121, 142393326193, 142393326279) passed. Mark only the CI portability subtask checked. Actual M02/M03/M06 integration, fairness, art/device and release acceptance remain open. Documentation follow-up changes no runtime/workflow.
