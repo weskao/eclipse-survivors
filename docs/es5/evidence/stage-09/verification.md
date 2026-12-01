@@ -47,3 +47,8 @@ At ff904b9e0f1cd8a61b90b388c8075d08a790c534, general #46594515620 and ecosystem 
 ## Apex local record durable acknowledgement
 
 Base 2c003f6851189c5bc3b0e68c27ef1a63dc00d6d1; actual original source blob 9b7c4737ca3fcc3aa2259fb7ff73f83baea8ee1e. Storage adapters can silently ignore, corrupt or fail to read back writes; verify exact serialized bytes before returning saved. Preserve last observed valid record on failure and report unavailable (not a rollback guarantee). Local Node 22.16.0 --experimental-strip-types --test with exact source and storage fixtures: RED 3 failed / 1 passed → GREEN 4/4; new blob 4a36bdcae9cd7cc09ac930c2af8bf01fe7892acd. Real catalog-backed Vitest added. No wallet, public ranking or new persistence scope. Full CI and run-host integration pending.
+
+
+## Boss zone lifetime boundary
+
+Base 285c1f052e39bdc4c5269c0c1450b3d34fcb29fe; original controller blob 2a9d94af2f0b68dc066a930bd74a97486ab4c918. Port the Stage 01 0a498c3a exact shared hazard-function fix and real Darkness Field controller regression without changing stage-specific mechanics. Local extracted actual function with strike fixture: RED 2 failed / 3 passed → GREEN 5/5. Strictly pre-expiry scheduled pulses only, including valid terminal pulses; preserve cadence and one pulse per tick. Actual integrated Vitest and full CI pending; no balance or release acceptance.
