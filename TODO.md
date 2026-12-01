@@ -562,6 +562,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 - [ ] S09-PRODUCTION: Public gameplay verified.
 
 ### Stage 10 — Chapter III
+- [ ] Hostile faction final-lifetime collision parity: port Stage 03 ed1e8283 regression to byte-identical projectile function; extracted RED 2 failed / 4 passed → GREEN 6/6, actual runtime Vitest/CI and renewed paired balance evidence pending.
 - [ ] S10-01: Candidate settlement-gated chapter unlock contract (implemented; full CI and host integration pending).
   - [x] Require matching committed run reward for chapter unlock; isolated actual-source Node RED 3 failed / 1 passed → GREEN 4/4 on shared contract; store-backed Vitest 7/7, full ecosystem #46655381644 at 1fd64558 all six jobs passed. Host integration remains open.
   - [x] Reject premature, non-finite or mismatched settled-mode chapter clear receipts; actual-source isolated RED 4/6 failed → GREEN 6/6, actual store-backed Vitest and full CI #46563160588 at ffe493e passed; host integration open.
