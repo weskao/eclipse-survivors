@@ -357,7 +357,7 @@ function tickProjectiles(a: FactionArena, dt: number): void {
     const travel = Math.min(dt, Math.max(0, p.life))
     const dx = p.vx * travel, dy = p.vy * travel
     p.x += dx; p.y += dy; p.life -= dt
-    if (p.life > 0 && distanceToSegmentSquared(a.hero.x, a.hero.y, x, y, dx, dy) <= (p.radius + 15) ** 2
+    if (travel > 0 && distanceToSegmentSquared(a.hero.x, a.hero.y, x, y, dx, dy) <= (p.radius + 15) ** 2
       && (!a.lineOfSight || a.lineOfSight(x, y, a.hero.x, a.hero.y))) {
       // The parent may already be dead; projectiles still deliver their own locked payload.
       const landed = a.onHeroDamage(p.damage, {
