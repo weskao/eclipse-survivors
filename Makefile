@@ -23,7 +23,7 @@ ifdef embers
 dev dev-unlocked phone phone-unlocked: export VITE_ES2_EMBERS := $(embers)
 endif
 
-.PHONY: setup dev dev-art dev-result dev-unlocked test-unlocked phone phone-unlocked build preview run test typecheck check-release verify deploy deploy-pages deploy-netlify help
+.PHONY: setup dev dev-art dev-result dev-unlocked test-unlocked phone phone-unlocked build preview run test typecheck check-release verify deploy deploy-pages deploy-netlify brand-icons help
 
 # Install the exact locked dependencies on first use or after a manifest/lockfile change.
 node_modules: package.json pnpm-lock.yaml
@@ -109,6 +109,9 @@ NETLIFY_SITE ?= eclipse-survivors.netlify.app
 NETLIFY_GATE := $(if $(filter 1,$(skip_tests)),typecheck build check-release,verify)
 deploy-netlify: $(NETLIFY_GATE) ## Verify, then deploy local dist/ to Netlify production; skip_tests=1
 	$(PNPM) --package=netlify-cli@27.19.0 dlx netlify deploy --prod --dir dist --site $(NETLIFY_SITE) --message "$$(git rev-parse --short HEAD)"
+
+brand-icons: ## Regenerate all platform icons
+	uv run --no-project --with Pillow==11.1.0 python -c 'import runpy; from pathlib import Path; runpy.run_path("scripts/export-brand-assets.py")["render_install_icons"](Path("assets"))'
 
 help: ## List available commands
 	@awk -F':.*## ' '/^[a-z-]+:.*## /{printf "  %-16s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
