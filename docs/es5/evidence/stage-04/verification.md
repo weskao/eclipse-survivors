@@ -4,3 +4,7 @@ Base 66867464cc05d41787e6558fed4282759f8306b8, Stage 02 candidate not release ac
 
 ## Lethal overflow candidate
 Opted-in Abyss/Frost only. Lethal post-modifier hit initially applies effective HP minus at most 1; one bounded pending resolved remainder (including overkill and source) is finalized through the same hit/kill owner after P2 then P3 transformation. No modifier/critical reroll or second Hall proc; pending actor has no body contact. Reset/run completion discard unresolved remainder without reward. Ordinary encounters unchanged. Isolated actual hit/kill path RED 4/11 → GREEN 11/11; integrated controller tests and full CI pending. New mythic attacks, art, difficulty launch remain unimplemented.
+
+## Exact-head isolated candidate verification
+
+At 679b7541c1894efe1add2168f00a4995e94980d5, ecosystem #46478615483, verify 142092007419: 286 test files, 2878 Vitest passed, 29 skipped; typecheck/build/release checks and all browser jobs succeeded. Controller.test.ts (60 tests) includes the isolated ordered phase and lethal overflow describe blocks. Mark these isolated contracts verified, not mythic encounter content. Remaining gameplay scope, balance and physical-device/release gates stay open. Documentation-only follow-up.
