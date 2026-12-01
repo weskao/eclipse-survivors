@@ -7,3 +7,7 @@
 ## Standard clear receipt guard
 
 At parent `0f29bd0`, isolated extracted actual `resolveChapterUnlock` admitted premature (479s, 0s), non-finite and mismatched settled-mode receipts; local Node 22 RED 4 failed / 2 passed → GREEN 6/6 after requiring finite time >= canonical Standard duration and matching the store's effective mode ID. Existing fallback without modeId remains supported. Actual store-backed Vitest added; full CI pending. No change to wallet, save schema or public launch. Prior parent full CI #46478844174 passed.
+
+## Hall CI portability remediation
+
+Pre-change e0adc0d: #46498139829 attempt 2 verify succeeded; Hall failed on WebKit desktop native page crash (job 142351460510). Stage 11 0abd2ed #46498212917 attempt 2 passed all six jobs with native macOS WebKit Hall shards and Linux gameplay. Port that exact Hall matrix/selector/test and minimal script transform (byte equal); preserve Stage 10 triggers, verify job, all 14 Hall checks, Linux gameplay/contact and package tests. No weakened assertions or timeout. Linux WPE-specific crash root cause still open. Current exact-head CI pending.
