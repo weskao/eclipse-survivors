@@ -174,10 +174,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         hud()
       } else if (event.type === 'death') ui.bossPhaseReveal = null
       else if (event.type === 'warning' || event.type === 'attack')
-        audio.playBossAttack?.(event.attack, event.type === 'warning' ? 'warning' : 'release')
+        audio.playBossAttack?.(event.attack, event.type === 'warning' ? 'warning' : 'release',event.warningSeconds===undefined?undefined:{phase:event.phase,warningSeconds:event.warningSeconds})
     },
     cancelAttackAudio: () => audio.cancelBossAttackAudio?.(),
-  }, mastery ? { sequentialPhases: true, masteryHealthCandidate: true } : {}) : null
+  }, mastery ? { sequentialPhases: true, masteryHealthCandidate: true, mythicPatterns: true } : {}) : null
   const contentRegistry = createContentRegistry(
     bosses ? requestedPacks.map(pack => pack.id === 'bosses' ? createBossEncounterPack(bosses) : pack) : requestedPacks,
     random,

@@ -56,3 +56,31 @@ describe('boss attack sound banks', () => {
     expect(ctx.sources).toHaveLength(2)
   })
 })
+
+
+it('plays one dedicated mythic PCM per event, cancels on pause/mute, and reuses the active boss cache', async () => {
+  const ctx = new FakeAudioContext()
+  const bgm = { paused: true, currentTime: 0, volume: 0, play() {}, pause() {} }
+  const audio = createAudioSystem({ bgm, createContext: () => ctx, storage: null, loadBossSfx: async () => ctx.createBuffer(1,48000*26,48000) })
+  audio.wake(); audio.onScreen('play')
+  audio.playBossAttack?.('darkness-field','warning',{phase:2,warningSeconds:1.5})
+  expect(ctx.sources).toHaveLength(1)
+  expect(ctx.sources[0]!.buffer!.duration).toBe(1.5)
+  expect(ctx.sources[0]!.offset).toBe(0)
+  expect(ctx.sources[0]!.buffer!.data.some(n=>Math.abs(n)>.2)).toBe(true)
+  ctx.currentTime=.5
+  audio.playBossAttack?.('darkness-field','release',{phase:2,warningSeconds:1.5})
+  expect(ctx.sources).toHaveLength(2)
+  expect(ctx.sources[0]!.stoppedAt).toBe(.5)
+  expect(ctx.sources[1]!.buffer!.duration).toBe(1.25)
+  audio.onScreen('paused')
+  expect(ctx.sources[1]!.stoppedAt).toBe(.5)
+  audio.playBossAttack?.('darkness-field','warning',{phase:2,warningSeconds:1.5})
+  expect(ctx.sources).toHaveLength(2)
+  audio.onScreen('play')
+  audio.playBossAttack?.('darkness-field','warning',{phase:2,warningSeconds:1.5})
+  expect(ctx.sources).toHaveLength(3)
+  expect(ctx.sources[2]!.buffer).toBe(ctx.sources[0]!.buffer)
+  audio.setSfxVolume(0)
+  expect(ctx.sources[2]!.stoppedAt).toBe(.5)
+})
