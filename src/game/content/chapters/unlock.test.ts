@@ -80,3 +80,15 @@ describe('authoritative chapter clear duration and settled mode', () => {
     }
   })
 })
+
+
+it('requires the matching committed run reward, not just a matching state snapshot', () => {
+  const f = fixture()
+  const valid = f.result.rewards.find(reward => reward.type === 'run' && reward.id === f.receipt.stats.id)!
+  expect(valid).toBeDefined()
+  for (const rewards of [[], [{ ...valid, id: 'unrelated-run' }], [{ ...valid, type: 'achievement' as const }]]) {
+    const result = { ...f.result, rewards }
+    expect(resolveShatteredHeavenUnlock(f.unlocked, 'existing-chapter', f.clear, f.receipt, f.previous, result)).toBe(f.unlocked)
+  }
+  expect(resolveShatteredHeavenUnlock(f.unlocked, 'existing-chapter', f.clear, f.receipt, f.previous, { ...f.result, rewards: [{ ...valid, embers: 0 }] })).toEqual([...f.unlocked, 'shattered-heaven'])
+})
