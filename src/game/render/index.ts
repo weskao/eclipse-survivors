@@ -1,3 +1,4 @@
+import type { HeroSkeleton } from './hero-skeleton'
 import { t } from '../../i18n'
 import type { Artwork } from '../art'
 import type { ContentRegistry } from '../content/registry'
@@ -49,6 +50,7 @@ export interface RenderAssets {
   art: Artwork
   sprites: Record<string, HTMLCanvasElement>
   heroSheets: HeroSheets
+  heroSkeleton?: HeroSkeleton
   productionHeroes?: ProductionHeroArtwork
   productionWorld?: WorldRuntimeImages
   factions?: FactionBridge
@@ -156,6 +158,7 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
     ctx.fillText(t(scene.name) + ' · ' + t(scene.label), W / 2, 34)
     ctx.restore()
   }
+  if (!hero || reduced) assets.heroSkeleton?.clear()
   if (!hero) {
     const shadow = ctx.createRadialGradient(W / 2, H * 0.49, 55, W / 2, H * 0.49, Math.max(W, H) * 0.76)
     shadow.addColorStop(0, '#090f1207'); shadow.addColorStop(1, '#03070ab8')
@@ -215,7 +218,7 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
           motion: boss.hp > 0 && bossSnapshot && bossSnapshot.id === bossId && motionReference?.id === bossId ? { image: motionReference.image, snapshot: bossSnapshot } : undefined }
       : undefined
     drawCharacter(ctx, s, assets.art, assets.sprites, obj, ox, oy, reduced, assets.heroSheets, assets.mobTint, assets.productionHeroes, liveBossArt, assets.healthBars, showFullHealthBars, policy?.reduceFlashing ?? false,
-      'type' in obj ? assets.productionWorld?.enemyDeaths?.[obj.type] : undefined)
+      'type' in obj ? assets.productionWorld?.enemyDeaths?.[obj.type] : undefined, assets.heroSkeleton)
   }
   // Dead mobs are excluded from depthOrder. Only explicit DEV review may paint a death reference.
   const deathReference = motionReference

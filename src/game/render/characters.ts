@@ -11,6 +11,7 @@ import { sampleWeaponRig } from './weapon-rig'
 import { gaitPoint, sampleGait, type GaitPoint } from './gait'
 import { drawLoadedProjectile, drawRigidWeapon, getRigidWeaponLayers, type RigidWeaponLayers } from './rigid-weapons'
 import type { HeroSheets } from './hero-sheets'
+import type { HeroSkeleton } from './hero-skeleton'
 import { drawProductionHeroFrame, productionHeroMotionReady, productionHeroPoseReady, productionHeroUsesPoseSheets, type ProductionHeroArtwork } from './es2/production-heroes'
 import { isSpecializationId } from '../content/heroes'
 import { BOSS_BASE_DRAW_PX, bossPhaseVisualScale, bossFrameLayout, drawProductionBossFrame, drawEs3EnemyDeath } from './es2/production-world'
@@ -247,6 +248,7 @@ export function drawCharacter(
   productionBoss?: { image: HTMLImageElement; phase: 1 | 2 | 3; body?: BossBodyMotion; motion?: { image: HTMLImageElement; snapshot: BossSnapshot }; rig?: (size: number) => boolean },
   healthBars?: WeakMap<HealthBarTarget, HealthBarMotion>, showFullHealthBars = false, reduceFlashing = false,
   enemyDeath?: HTMLImageElement,
+  skeleton?: HeroSkeleton,
 ): void {
   const { W, H } = s
   const mob = 'type' in e ? e : null
@@ -303,6 +305,10 @@ export function drawCharacter(
   if (hurt && !reducedMotion && !reduceFlashing) {
     ctx.translate(hurt.bodyOffsetX, hurt.bodyOffsetY)
     if (hurt.progress < .5 && typeof ctx.filter === 'string') ctx.filter = 'sepia(.55) saturate(2.2) hue-rotate(320deg) brightness(1.2)'
+  }
+  if (hero && anim && !reducedMotion && skeleton?.draw(ctx, s.heroId, anim, s.worldClock)) {
+    ctx.restore()
+    return
   }
   // Hit tint takes priority over warlock tint, which takes priority over elite.
   // Reuse a 2x bitmap instead of a Canvas CSS filter on every visible enemy.

@@ -58,11 +58,11 @@ const clamp = (v: number): number => Math.max(0, Math.min(1, v))
  * rig (mirrored by its caller); otherwise the travel octant sets the axis.
  * The result is a shared scratch object: read it before the next call.
  */
-export function sampleGait(anim: HeroAnimation, sideView: boolean): GaitPose | null {
+export function sampleGait(anim: HeroAnimation, sideView: boolean, continuous = false): GaitPose | null {
   if (anim.reducedMotion || (anim.pose !== 'run' && anim.pose !== 'dash')) return null
   const g = scratch
   if (anim.pose === 'run') {
-    const cycle = anim.frame / Math.max(1, anim.count)
+    const cycle = continuous ? clamp(anim.phase) : anim.frame / Math.max(1, anim.count)
     for (let i = 0; i < 2; i++) {
       const q = (cycle + i * 0.5) % 1
       // q = 0 heel strike, 0–0.5 stance (leg sweeps back), 0.5–1 swing.

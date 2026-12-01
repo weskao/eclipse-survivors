@@ -1,5 +1,31 @@
 # TODO — Eclipse Survivors
 
+## ES4 — Hero skeletal animation (QA_PENDING)
+
+Target `feature/es4-adventurer-hall-skill-ecosystem`. Production acceptance requires
+the exact hero and facing, native 3× detail, complete motion and real Battle Scene
+evidence. Existing Canvas weapons, sprite atlases and portraits remain the fallback.
+
+- [x] Trace and visually compare all six canonical battle sources at baseline `ad612673`: the original class WebPs and the active specialization idle/guard atlas cells.
+- [x] Verify tracked review batches 97–100 and 102 against metadata: 74 RGBA WebPs match byte counts, dimensions and SHA-256, with 21 passing review tests. Both historical Batch 101 local archives pass ZIP integrity; their candidate redraws have no runtime approval.
+- [x] Identify the native density gaps: legacy Knight 340×345, Ranger 336×390 and Wizard 327×390 fail at least one nominal 3× display axis. Existing 448px specialization cells were resized from ~313px source art.
+- [x] Add a joint hierarchy with parent-relative transforms, ordered paint, rigid children, continuous gait sampling and 100ms interrupted-pose blending; focused rig and gait tests pass.
+- [x] Route the selected hero to one body owner in the actual renderer and preserve reduced-motion and same-character fallback; six RED/GREEN renderer regressions pass.
+- [ ] Author and verify missing overlap, equipment and all required native 3× directional parts. Record alpha, pivots, source hashes, exact handedness and max display envelope per part.
+- [ ] Validate a complete Knight rig in battle across all eight directions and all required animation states.
+- [ ] Validate a complete Ranger rig in battle across all eight directions and all required animation states.
+- [ ] Validate a complete Wizard rig in battle across all eight directions and all required animation states.
+- [ ] Validate a complete Shadowblade rig in battle across all eight directions and all required animation states.
+- [ ] Validate a complete Spirit Summoner rig in battle across all eight directions and all required animation states.
+- [ ] Validate a complete Crimson Paladin rig in battle across all eight directions and all required animation states.
+- [ ] Verify per-hero weapon/shield grip, aiming and projectile release, all six Q sequences, movement, anticipation, execution, recovery, hurt/knockback, death and victory with unchanged simulation.
+- [ ] Verify parts, direction handoffs, ground contacts and secondary clothing motion at actual battle scale, including interruption, safe atlas fallback and deliberate failure.
+- [ ] Verify cleanup through restart, hero switch, reduced motion, unmount, and context failure. Check texture reuse, draw calls, memory and sustained browser frame time versus the existing renderer.
+- [ ] Inspect Chromium and WebKit desktop, tablet, mobile portrait and landscape across quality presets and Reduced Motion.
+- [ ] Run the full test, typecheck, build, release and browser verification for the integrated revision. Inspect the matching GitHub CI result, including WebKit Hall.
+- [ ] Verify physical iOS and Android controls, art, safe areas, audio continuity, sustained FPS, peak/retained memory, thermal and battery behavior.
+- [ ] Promote only fully accepted native art, exact facings and complete poses to the production registry.
+
 ## ES4 — Boss skeletal animation roadmap (all four Bosses; QA_PENDING)
 
 Target branch: `feature/es4-adventurer-hall-skill-ecosystem`. Check an individual task immediately after it is actually completed and record its commit, CI run or visual/device evidence. Never check an entire stage because a candidate asset, prototype or isolated test exists. Preserve all existing TODO sections.

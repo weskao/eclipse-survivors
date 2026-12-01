@@ -1,0 +1,231 @@
+import type { HeroId } from '../types'
+import type { HeroAnimation, HeroPose } from './animation'
+import type { Ctx2D } from './ctx'
+import { sampleGait, type GaitPose } from './gait'
+
+type Point = readonly [number, number]
+type Rect = readonly [number, number, number, number]
+type Joint = 'torso' | 'head' | 'cloth' | 'weapon-arm' | 'forearm' | 'weapon' | 'thigh' | 'shin' | 'foot'
+interface Bone {
+  /** Parent and rest pivot in the untrimmed canonical reference image. */
+  readonly parent: number
+  readonly role: Joint
+  readonly pivot: Point
+  readonly rect?: Rect
+  readonly origin?: Point
+  readonly side?: 0 | 1
+  readonly motion?: number
+}
+
+export interface HeroRigClip {
+  readonly hero: HeroId
+  readonly direction: number
+  readonly approval: 'QA_PENDING' | 'APPROVED'
+  readonly native3x: boolean
+  readonly url: string
+  readonly atlas: Point
+  readonly display: Point
+  readonly reference: Point
+  readonly anchor: Point
+  readonly poses: readonly HeroPose[]
+  /** Paint order is independent of the hierarchy solve order. */
+  readonly bones: readonly Bone[]
+}
+
+type Transform = { x: number; y: number; rotation: number }
+
+function prepare(clip: HeroRigClip) {
+  const { bones, atlas: [width, height] } = clip
+  if (!bones.length || bones.length > 32 || !clip.url || clip.direction < 0 || clip.direction > 7 ||
+    !Number.isInteger(clip.direction) || width > 1024 || height > 1024 || !clip.anchor.every(Number.isFinite) ||
+    ![...clip.atlas, ...clip.display, ...clip.reference].every(n => Number.isFinite(n) && n > 0) ||
+    clip.bones.every(bone => !bone.rect)) return null
+  const visited = new Uint8Array(bones.length)
+  const order: number[] = []
+  function visit(index: number): boolean {
+    const bone = bones[index]
+    if (!bone || visited[index] === 1) return false
+    if (visited[index] === 2) return true
+    if (!bone.pivot.every(Number.isFinite) || !Number.isFinite(bone.motion ?? 1) ||
+      !Number.isInteger(bone.parent) || bone.parent < -1) return false
+    if (bone.rect) {
+      const [x, y, w, h] = bone.rect
+      if (!bone.origin?.every(Number.isFinite) || !bone.rect.every(Number.isInteger) ||
+        x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > width || y + h > height) return false
+    }
+    visited[index] = 1
+    if (bone.parent !== -1 && !visit(bone.parent)) return false
+    visited[index] = 2
+    order.push(index)
+    return true
+  }
+  if (!bones.every((_, i) => visit(i))) return null
+  return { clip, order }
+}
+
+function localAngle(bone: Bone, anim: HeroAnimation, gait: GaitPose | null, travel: number): number {
+  const p = anim.phase
+  const pulse = Math.sin(Math.PI * p)
+  const i = bone.side ?? 0
+  const action = anim.pose === 'attack' || anim.pose === 'cast'
+    ? anim.special ? pulse : anim.actionStage === 'release' ? .65 + .35 * Math.min(1, p / .22) : (1 - p) / .78
+    : anim.pose === 'idle' || anim.pose === 'run'
+      ? anim.actionStage === 'windup' ? -.28 : anim.actionStage === 'hold' ? -.4 : 0
+      : 0
+  const recoil = anim.pose === 'hurt' ? 1 - p : 0
+  const collapse = anim.pose === 'death' ? p : 0
+  const cheer = anim.pose === 'victory' ? pulse : 0
+  const breathe = anim.pose === 'idle' ? Math.sin(p * 2 * Math.PI) : 0
+  switch (bone.role) {
+    case 'torso': return travel * ((gait?.lean ?? 0) + action * .08 - recoil * .17 + collapse * .4 - cheer * .06)
+    case 'head': return -travel * ((gait?.lean ?? 0) * .45 + action * .06 + breathe * .02)
+    case 'cloth': return travel * (gait ? gait.thigh[i] * .21 : breathe * .04 + action * .12)
+    case 'weapon-arm': return travel * ((gait?.arm[i] ?? 0) * .60 + action * .29 + recoil * .12 - cheer * .22)
+    case 'forearm': return travel * ((gait?.arm[i] ?? 0) * .21 + action * .36 + recoil * .08)
+    case 'thigh': return -travel * ((gait?.thigh[i] ?? 0) + collapse * .38)
+    case 'shin': return travel * ((gait?.knee[i] ?? 0) + collapse * .73)
+    case 'foot': return travel * ((gait?.thigh[i] ?? 0) - (gait?.knee[i] ?? 0))
+    case 'weapon': return 0
+  }
+}
+
+const travelAxes = [1, .8, .65, -.8, -1, -.8, .65, .8]
+function activePose(anim: HeroAnimation) {
+  if (anim.special) return 'special'
+  if ((anim.pose === 'idle' || anim.pose === 'run') && (anim.actionStage === 'windup' || anim.actionStage === 'hold')) {
+    return anim.actionStage
+  }
+  return anim.pose
+}
+
+function createPlayer(clip: HeroRigClip, order: readonly number[]) {
+  const { bones } = clip
+  const world: Transform[] = bones.map(() => ({ x: 0, y: 0, rotation: 0 }))
+  const angles = new Float64Array(bones.length)
+  const from = new Float64Array(bones.length)
+  const travel = travelAxes[clip.direction]!
+  const sx = clip.display[0] / clip.reference[0], sy = clip.display[1] / clip.reference[1]
+  let lastClock = NaN
+  let start = -Infinity
+  let previousPose: ReturnType<typeof activePose>
+
+  function paint(ctx: Ctx2D, image: HTMLImageElement, anim: HeroAnimation, clock: number): void {
+    const pose = activePose(anim)
+    if (!Number.isFinite(lastClock) || clock < lastClock || clock - lastClock > .25) start = -Infinity
+    else if (pose !== previousPose) {
+      from.set(angles)
+      start = clock
+    }
+    lastClock = clock
+    previousPose = pose
+    const phase = Math.max(0, Math.min(1, (clock - start) / .10))
+    const blend = phase * phase * (3 - 2 * phase)
+    const gait = sampleGait(anim, false, true)
+    let contact = -Infinity
+    let restContact = -Infinity
+    for (const i of order) {
+      const bone = bones[i]!
+      const frame = world[i]!
+      const target = localAngle(bone, anim, gait, travel) * (bone.motion ?? 1)
+      const angle = from[i]! + (target - from[i]!) * blend
+      angles[i] = angle
+      const parent = world[bone.parent]
+      if (parent) {
+        const base = bones[bone.parent]!.pivot
+        const dx = bone.pivot[0] - base[0], dy = bone.pivot[1] - base[1]
+        const c = Math.cos(parent.rotation), s = Math.sin(parent.rotation)
+        frame.x = parent.x + c * dx - s * dy
+        frame.y = parent.y + s * dx + c * dy
+        frame.rotation = parent.rotation + angle
+      } else {
+        frame.x = bone.pivot[0]
+        frame.y = bone.pivot[1]
+        frame.rotation = angle
+      }
+      if (bone.role === 'foot') {
+        contact = Math.max(contact, frame.y)
+        restContact = Math.max(restContact, bone.pivot[1])
+      }
+    }
+    const groundCorrection = Number.isFinite(contact) ? restContact - contact : 0
+    ctx.save()
+    ctx.translate(-clip.anchor[0] * sx, 4 - (clip.anchor[1] - groundCorrection) * sy)
+    ctx.scale(sx, sy)
+    for (let i = 0; i < bones.length; i++) {
+      const { rect, origin, pivot } = bones[i]!
+      if (!rect || !origin) continue
+      const frame = world[i]!
+      const [x, y, w, h] = rect
+      ctx.save()
+      ctx.translate(frame.x, frame.y)
+      ctx.rotate(frame.rotation)
+      ctx.drawImage(image, x, y, w, h, origin[0] - pivot[0], origin[1] - pivot[1], w, h)
+      ctx.restore()
+    }
+    ctx.restore()
+  }
+  return { paint, reset: () => { lastClock = NaN } }
+}
+
+export function createHeroSkeleton(
+  clips: readonly HeroRigClip[],
+  allowReview = false,
+  makeImage = () => new Image(),
+) {
+  const registry = new Map<HeroId, Map<number, NonNullable<ReturnType<typeof prepare>>>>()
+  for (const clip of clips) {
+    if (clip.approval === 'APPROVED') {
+      if (!clip.native3x || clip.reference.some((n, i) => n < clip.display[i]! * 3)) continue
+    } else if (!allowReview || clip.approval !== 'QA_PENDING') continue
+    const prepared = prepare(clip)
+    if (!prepared) continue
+    const directions = registry.get(clip.hero) ?? new Map()
+    directions.set(clip.direction, prepared)
+    registry.set(clip.hero, directions)
+  }
+  const cache = new Map<number, { image: HTMLImageElement; player: ReturnType<typeof createPlayer> }>()
+  let previousHero: HeroId | undefined
+  let previousDirection: number | undefined
+  let lastClock = NaN
+  function clear() {
+    for (const { image } of cache.values()) image.src = ''
+    cache.clear()
+    previousHero = undefined
+    previousDirection = undefined
+    lastClock = NaN
+  }
+  return {
+    clear,
+    draw(ctx: Ctx2D, hero: HeroId, anim: HeroAnimation, clock: number): boolean {
+      if (hero !== previousHero || clock < lastClock || anim.reducedMotion) clear()
+      if (anim.reducedMotion || !Number.isFinite(clock) || !Number.isFinite(anim.phase)) return false
+      previousHero = hero
+      lastClock = clock
+      const ready = registry.get(hero)?.get(anim.direction)
+      if (!ready || !ready.clip.poses.includes(anim.pose)) {
+        previousDirection = undefined
+        return false
+      }
+      let entry = cache.get(anim.direction)
+      if (!entry) {
+        if (cache.size === 3) {
+          const oldest = cache.keys().next().value!
+          cache.get(oldest)!.image.src = ''
+          cache.delete(oldest)
+        }
+        const image = makeImage()
+        image.src = ready.clip.url
+        entry = { image, player: createPlayer(ready.clip, ready.order) }
+        cache.set(anim.direction, entry)
+      }
+      const { image } = entry
+      if (!image.complete || image.naturalWidth !== ready.clip.atlas[0] || image.naturalHeight !== ready.clip.atlas[1]) return false
+      // A different authored silhouette starts a new pose rather than mixing two bodies.
+      if (previousDirection !== anim.direction) entry.player.reset()
+      previousDirection = anim.direction
+      entry.player.paint(ctx, image, anim, clock)
+      return true
+    },
+  }
+}
+export type HeroSkeleton = ReturnType<typeof createHeroSkeleton>
