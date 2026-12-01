@@ -34,7 +34,9 @@ export function recordApexPersonalBest(storage: RecordStorage, challenge: Challe
   if (best && (candidate.kills < best.kills || (candidate.kills === best.kills && candidate.seconds <= best.seconds)))
     return { status: 'unchanged', best }
   try {
-    storage.setItem(key, JSON.stringify(candidate))
+    const bytes = JSON.stringify(candidate)
+    storage.setItem(key, bytes)
+    if (storage.getItem(key) !== bytes) return { status: 'unavailable', best }
     return { status: 'saved', best: candidate }
   } catch { return { status: 'unavailable', best } }
 }
