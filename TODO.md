@@ -555,6 +555,8 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
   - [x] A04 Blood Moon Horde candidate: replaces scheduled swarm composition without increasing count or cadence; legacy/faction, mode and duplicate guards. Isolated RED 4 failed → GREEN 6 passed; full CI #46496746900 at e160880 passed; UI/paired screening remains open.
   - [x] A11 Chaos Gate candidate: one extra distinct challenge marker per run within current event budget, no extra scheduler, compatible standard/endless/challenge only. Isolated source RED 2/5 → GREEN 5/5; actual runtime Vitest and full CI #46562974636 at b951987 passed; paired balance pending.
   - [ ] B03/B04 mechanics, remaining A07–10/A12, unlock compatibility and actual reward acceptance pending; no public selection until complete.
+  - [x] Port Hall matrix from verified Stage 02 dce2499b: actual original unsharded enumeration isolated RED 2 failed / 1 passed → exact port GREEN 3/3, both tested file blob hashes matched; 14 original checks retained.
+  - [ ] Confirm complete exact-head native Hall and gameplay CI after portability port; Linux WPE crash root cause and physical-device gates remain open.
 - [ ] S07-GATE: Independently release-ready (all applicable verification).
 - [ ] S07-MERGED: Authorized integration and reverify.
 - [ ] S07-PUBLISHED: Authorized deployment/tag/Release.
