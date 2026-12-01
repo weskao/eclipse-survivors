@@ -547,6 +547,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 - [ ] S06-PRODUCTION: Public gameplay verified.
 
 ### Stage 07 — Mythic Awakening II
+- [ ] Hostile faction final-lifetime collision parity: port Stage 03 ed1e8283 regression to byte-identical projectile function; extracted RED 2 failed / 4 passed → GREEN 6/6, actual runtime Vitest/CI and renewed paired balance evidence pending.
 - [x] S07-OVERFLOW: Inherit Stage 04 lethal overflow conservation and extend isolated ordered phase gate to all four bosses; actual-source gate RED 2/8 → GREEN 8/8,  No public mythic form or attacks. Real controller.test.ts (64 tests) and full CI #46581615738 passed at f41f1fdf; actual mythic content/host remains open.
 - [ ] S07-SCOPE: B03/B04, D4–D5 and compatible A01–12; no unimplemented oath; domain ownership, TDD and evidence per roadmap.
   - [ ] Explicit B01/B02 D3+, B03/B04 D4–5 mastery HP screening: replace ordinary base with spec candidate before combined mode/tier scaling, reject missing/lower/mismatched snapshots, no public variant or attack change; isolated spawn calculation RED 4 failed / 1 passed → GREEN 5/5, actual controller Vitest and CI pending.
