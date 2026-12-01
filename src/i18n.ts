@@ -8,6 +8,20 @@ export interface LocaleStorage { getItem(key: string): string | null; setItem(ke
 export const LOCALE_STORAGE_KEY = 'eclipse-survivors-locale'
 
 const english = new Map<string, string>([
+  ["難度試玩","Difficulty playtest"],
+  ["選擇試玩難度","Choose playtest difficulty"],
+  ["候選規則 · 不發放永久獎勵","Candidate rules · No permanent rewards"],
+  ["D0 · 旅人","D0 · Adventurer"],
+  ["D1 · 遠征","D1 · Expedition"],
+  ["D2 · 精英","D2 · Veteran"],
+  ["不相容","Incompatible"],
+  ["魔物生命 {value}%","Enemy HP {value}%"],
+  ["魔物傷害 {value}%","Enemy damage {value}%"],
+  ["魔物速度 {value}%","Enemy speed {value}%"],
+  ["生成頻率 {value}%","Spawn frequency {value}%"],
+  ["此難度不適用目前遠征","This difficulty is incompatible with the current expedition"],
+  ["{tier} · 此難度不適用目前遠征","{tier} · This difficulty is incompatible with the current expedition"],
+  ["{tier} · 難度試玩","{tier} · Difficulty playtest"],
   ["暗影突襲","Shadow dash"],
   ["迂迴接近後快速突進攻擊。","Strafes before rapidly dashing into attack range."],
   ["死靈召喚","Raise minions"],

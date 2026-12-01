@@ -23,10 +23,11 @@ import Es2Message from './Es2Message.vue'
 import Es2Loading from './Es2Loading.vue'
 import { abilityChoiceId } from './model'
 import type { MenuChoice, MenuView, RelicEntry } from './model'
+import type { DifficultyId } from '../../../game/content/difficulty/run-config'
 
 const props = withDefaults(defineProps<{
   screen: 'menu' | 'level' | 'result' | 'hidden'
-  choice: JobId; heroId?: HeroId; runMode: RunModeId; version: string
+  choice: JobId; heroId?: HeroId; runMode: RunModeId; version: string; previewDifficulty?: DifficultyId
   profile?: Profile; metaState?: MetaState | null; metaStatus?: 'ready' | 'blocked' | null
   upgrades?: readonly UpgradeDef[]
   ending?: string; summary?: string; runResult?: RunStats | null; rewards?: RunRewards | null
@@ -46,6 +47,7 @@ const props = withDefaults(defineProps<{
 })
 const emit = defineEmits<{
   select: [job: JobId]; selectHero: [hero: HeroId]; mode: [mode: RunModeId]; start: []; choose: [id: AbilityId]
+  difficulty: [difficulty: DifficultyId]
   specialChoose: [id: string]; specialCancel: []; reroll: [chestId:number, expectedRerolls:number]
   purchase: [upgrade: PermanentUpgrade]; cosmetic: [hero: JobId, skin: CosmeticId]
   research: [id: string]; equipment: [id: string]; bonus: [id: string]
@@ -108,8 +110,8 @@ function confirmReset(): void { resetOpen.value = false; emit('reset') }
 <template>
   <div class="es2-system" :class="{ 'es2-system-still': stillPresentation }">
     <Es2MainMenu v-if="screen === 'menu' && !loading" :choice="choice" :hero-id="heroId" :run-mode="runMode" :version="version"
-      :profile="currentProfile" :needs-audio-unlock="musicOn && !audioUnlocked" :archive-view="archive"
-      @select="emit('select', $event)" @select-hero="emit('selectHero', $event)" @mode="emit('mode', $event)" @start="emit('start')"
+      :profile="currentProfile" :needs-audio-unlock="musicOn && !audioUnlocked" :archive-view="archive" :preview-difficulty="previewDifficulty"
+      @select="emit('select', $event)" @select-hero="emit('selectHero', $event)" @mode="emit('mode', $event)" @difficulty="emit('difficulty', $event)" @start="emit('start')"
       @navigate="navigate" @settings="emit('settings')" @enable-audio="emit('enableAudio')">
       <template #account><slot name="account" /></template>
       <template #archive>

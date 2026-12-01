@@ -16,13 +16,15 @@ import HeroActiveSummary from '../hero-roster/HeroActiveSummary.vue'
 import Es2DetailSurface from './Es2DetailSurface.vue'
 import { useHoverDetails } from './useHoverDetails'
 import ModeChooser from '../modes/ModeChooser.vue'
+import Es2DifficultyPreview from '../modes/Es2DifficultyPreview.vue'
+import { resolveDifficultyPreview, type DifficultyId } from '../../../game/content/difficulty/run-config'
 import Es2ModeSigil from '../modes/Es2ModeSigil.vue'
 import Es2ModeDuration from '../modes/Es2ModeDuration.vue'
 import { modeDurationLabel } from '../modes/mode-duration'
 import { modeIds, MODES, getModeBrief } from '../../../meta/modes'
 import type { Profile, RunModeId } from '../../../meta/types'
 import type { MenuView } from './model'
-const props = withDefaults(defineProps<{ choice: JobId; heroId?: HeroId; runMode: RunModeId; version: string; profile?: Profile; needsAudioUnlock?: boolean; archiveView?: MenuView }>(), { archiveView: 'main' })
+const props = withDefaults(defineProps<{ choice: JobId; heroId?: HeroId; runMode: RunModeId; version: string; profile?: Profile; needsAudioUnlock?: boolean; archiveView?: MenuView; previewDifficulty?: DifficultyId }>(), { archiveView: 'main' })
 const titleParts = computed(() => t('暮境遠征').toUpperCase().split(' '))
 const biomeScenes = [
   'blood-moon-cathedral', 'cursed-forest', 'abyssal-necropolis', 'celestial-rift',
@@ -32,7 +34,7 @@ const sceneIllustration = computed(() => {
   return WORLD_ART.biomes[biomeScenes[index % biomeScenes.length]!].scene
 })
 const emit = defineEmits<{
-  select: [hero: JobId]; selectHero: [hero: HeroId]; mode: [mode: RunModeId]; start: []; navigate: [view: MenuView]; settings: []; enableAudio: []
+  select: [hero: JobId]; selectHero: [hero: HeroId]; mode: [mode: RunModeId]; difficulty: [difficulty: DifficultyId]; start: []; navigate: [view: MenuView]; settings: []; enableAudio: []
 }>()
 const heroes: readonly { id: JobId; name: string; role: string }[] = [
   { id: 'knight', name: '曙鋼騎士', role: '重甲反擊 · 近戰爆發' },
@@ -54,6 +56,10 @@ const detailStats = computed(() => detailClassic.value ? JOB[detailClassic.value
 const detailName = computed(() => detailClassic.value?.name ?? detailSpecialization.value?.label ?? '')
 const detailRole = computed(() => detailClassic.value?.role ?? detailSpecialization.value?.subtitle ?? '')
 const selectedMode = computed(() => MODES[props.runMode])
+const incompatiblePreview = computed(() => props.previewDifficulty !== undefined && !resolveDifficultyPreview(props.runMode, props.previewDifficulty))
+const previewStatus = computed(() => props.previewDifficulty === undefined ? '' : incompatiblePreview.value
+  ? t('{tier} · 此難度不適用目前遠征', { tier: props.previewDifficulty.toUpperCase() })
+  : t('{tier} · 難度試玩', { tier: props.previewDifficulty.toUpperCase() }))
 const modeTitle = computed(() => t(selectedMode.value.label).split(' · ')[0]!)
 const modeBrief = computed(() => t(getModeBrief(props.runMode)))
 const modeDuration = computed(() => modeDurationLabel(selectedMode.value.duration))
@@ -128,6 +134,7 @@ const moveHero = (event: KeyboardEvent, id: JobId): void => { void moveHeroSelec
             <HeroRoster :selected-id="heroId ?? choice" @select="selectSpecialization" @details="heroDetails.openModal($event)" />
           </section>
           <section v-show="page === 'modes'" id="es2ExpeditionPage" class="es2-mode-section" aria-labelledby="es2ModeTitle">
+            <Es2DifficultyPreview v-if="previewDifficulty" :mode="runMode" :value="previewDifficulty" @select="emit('difficulty', $event)" />
             <ModeChooser :value="runMode" :visible="page === 'modes' && archiveView === 'main'" @select="emit('mode', $event)" />
           </section>
         </div>
@@ -140,13 +147,14 @@ const moveHero = (event: KeyboardEvent, id: JobId): void => { void moveHeroSelec
           data-es2-expedition-navigation data-es2-expedition-summary :data-run-mode="runMode" :data-es2-mode-theme="runMode"
           :aria-controls="page === 'heroes' ? 'es2ExpeditionPage' : 'es2HeroPage'"
           :title="expeditionActionTitle"
-          :aria-label="`${expeditionActionLabel} — ${expeditionActionTitle} · ${modeTitle} ${modeDuration} · ${modeBrief}`"
+          :aria-label="`${expeditionActionLabel} — ${expeditionActionTitle} · ${modeTitle} ${modeDuration} · ${modeBrief}${previewStatus ? ` · ${previewStatus}` : ''}`"
           data-ui-sfx="select" @click="toggleExpeditionPage">
           <Es2ModeSigil :mode="runMode" class="es2-expedition-sigil" />
           <span class="es2-mobile-selected-mode" aria-live="polite">
             <span class="es2-expedition-kicker">{{ t('目前遠征') }}</span>
             <strong class="es2-expedition-name">{{ modeTitle }}</strong>
             <Es2ModeDuration class="es2-expedition-duration" :duration="selectedMode.duration" compact />
+            <small v-if="previewStatus" data-es5-preview-status style="color:var(--es2-gold);font-size:max(11px,.75rem);overflow-wrap:anywhere">{{ previewStatus }}</small>
             <span class="es2-expedition-meta">
               <span class="es2-expedition-description" data-es2-mode-summary>{{ modeBrief }}</span>
             </span>
@@ -156,7 +164,7 @@ const moveHero = (event: KeyboardEvent, id: JobId): void => { void moveHeroSelec
             <span class="es2-expedition-change-arrow" aria-hidden="true">{{ page === 'heroes' ? '›' : '‹' }}</span>
           </span>
         </button>
-        <button class="es2-primary es2-start es2-portal-start" type="button" data-ui-sfx="managed" @click="emit('start')">
+        <button class="es2-primary es2-start es2-portal-start" type="button" data-ui-sfx="managed" :disabled="incompatiblePreview" @click="emit('start')">
           <span class="es2-portal-sheen" aria-hidden="true"></span>
           <span class="es2-portal-decoration" data-es2-portal-decoration aria-hidden="true"><span class="es2-portal-core">✦</span></span>
           <span class="es2-portal-label">{{ t("踏入幽暮之門") }}</span>
