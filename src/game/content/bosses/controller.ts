@@ -428,7 +428,7 @@ export function createBossEncounterController(observer: BossEncounterObserver = 
       // Explicit screening-only candidate; normal boss identity and attack set remain unchanged.
       if (options.masteryHealthCandidate) {
         const tier = state.difficulty?.difficulty
-        if ((tier !== 'd3' && tier !== 'd4' && tier !== 'd5') || state.difficulty?.mode !== state.runMode || state.runMode === 'quick' || (tier === 'd3' && id !== 'abyss-monarch' && id !== 'frost-sovereign')) return null
+        if ((tier !== 'd3' && tier !== 'd4' && tier !== 'd5') || state.runMode === 'quick' || state.difficulty?.mode !== state.runMode || (tier === 'd3' && id !== 'abyss-monarch' && id !== 'frost-sovereign')) return null
         baseHealth = BALANCE.bosses.masteryHealthCandidate[id]
       }
       const hp = Math.round(baseHealth * modifiers.enemyHp)
