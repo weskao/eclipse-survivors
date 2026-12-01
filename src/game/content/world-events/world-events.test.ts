@@ -281,3 +281,49 @@ it('uses the same Hall pickup modifier in the legacy transaction adapter', () =>
   expect(commit(tx)).toBe(true)
   expect(s.hero.hp).toBeCloseTo(31)
 })
+
+
+describe('A11 Chaos Gate candidate on the shared event scheduler', () => {
+  function candidate() {
+    let index=0
+    const random=()=>[0,0,0,.5,0,.5,.5][index++%7]!
+    return createWorldEventDirector({random,commit:()=>true})
+  }
+  it('adds exactly one distinct challenge marker using the existing placement and cooldown',()=>{
+    const d=candidate(),w=world()
+    w.time=BALANCE.events.firstSpawnAt
+    d.tick(w,true)
+    expect(d.active).toHaveLength(2)
+    expect(d.active[0]!.kind).not.toBe(d.active[1]!.kind)
+    expect(WORLD_EVENT_DEFINITIONS.find(def=>def.id===d.active[1]!.kind)?.choices.some(choice=>!!choice.objective)).toBe(true)
+    w.time+=BALANCE.events.interactive.spawnIntervalBase+BALANCE.events.interactive.spawnIntervalVariation
+    w.hero.x=1000
+    d.tick(w,true)
+    expect(d.active).toHaveLength(3)
+    d.reset()
+    w.time=BALANCE.events.firstSpawnAt;w.hero.x=0
+    // Fresh seeded instance below verifies deterministic first pulse; reset must clear the used flag.
+    expect(d.active).toHaveLength(0)
+    const replay=candidate();replay.tick(w,true);expect(replay.active).toHaveLength(2)
+  })
+  it('keeps ordinary runs unchanged and rejects extra creation on blocked placement',()=>{
+    const d=candidate(),w=world();w.time=BALANCE.events.firstSpawnAt
+    d.tick(w);expect(d.active).toHaveLength(1)
+    const blocked=candidate(),v=world();v.time=w.time;v.canPlace=()=>false
+    blocked.tick(v,true);expect(blocked.active).toHaveLength(0)
+  })
+  it('does not exceed the existing marker cap or add a second challenge while one is pending',()=>{
+    const d=candidate(),w=world()
+    for(const [kind,x,y] of [
+      ['events:wandering-merchant',240,0],['events:cursed-altar',-240,0],['events:divine-shrine',0,250],
+    ] as const) expect(d.spawn(kind,w,{x,y})).not.toBeNull()
+    w.hero.x=1000;w.time=BALANCE.events.firstSpawnAt
+    d.tick(w,true);expect(d.active).toHaveLength(BALANCE.events.interactive.maxActive)
+    const pending=candidate(),v=world()
+    const event=pending.spawn('events:elite-hunt',v,{x:240,y:0})!
+    v.hero.x=240;expect(pending.choose(event.id,'hunt',v)).toBe('applied')
+    v.time=BALANCE.events.firstSpawnAt;pending.tick(v,true)
+    expect(pending.objectives).toHaveLength(1)
+    expect(pending.active).toHaveLength(1)
+  })
+})

@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
+import { resolveMasteryRunConfig } from '../difficulty/run-config'
 import { installHallRun } from '../meta/hall-runtime'
+import { seeded } from '../../math'
 import { MAX_MOBS } from '../../constants'
 import { createHero, createState, resetRun } from '../../state'
 import { RELICS } from '../relics/catalog'
@@ -331,4 +333,26 @@ it('applies Hunt Sustain to a claimed fountain once, not to paid merchant healin
   const merchant=spawn('events:wandering-merchant')
   expect(live.choose(merchant.id,'restock')).toBe('applied')
   expect(state.hero!.hp).toBeCloseTo(173.5)
+})
+
+
+it('Chaos Gate is opt-in via the immutable compatible mastery snapshot',()=>{
+  const noOath=resolveMasteryRunConfig('standard','d3',['d3'],[])
+  const oath=resolveMasteryRunConfig('standard','d3',['d3'],['chaos-gate'])
+  expect(noOath.chaosGate).toBe(false)
+  expect(oath.chaosGate).toBe(true)
+  expect(oath.eligibleRewardBonus).toBeCloseTo(.24)
+  expect(oath.modifiers).toEqual(noOath.modifiers)
+  for(const mode of ['boss-rush','chaos-arena','relic-hunt','endless-eclipse','cursed-expedition'] as const)
+    expect(()=>resolveMasteryRunConfig(mode,'d3',['d3'],['chaos-gate'])).toThrow()
+  expect(()=>resolveMasteryRunConfig('standard','d3',['d3'],['chaos-gate','chaos-gate'])).toThrow()
+  function run(enabled:boolean,seed:number) {
+    const {state,actions}=setup();state.runMode='standard';state.difficulty=enabled?oath:noOath
+    const live=createLiveWorldEvents(state,actions,{random:seeded(seed)})
+    state.time=3;live.tick()
+    return live.director.active
+  }
+  const paired=Array.from({length:32},(_,seed)=>[run(false,seed),run(true,seed)] as const)
+  expect(paired.every(([normal,extra])=>normal.length<=1&&extra.length<=2)).toBe(true)
+  expect(paired.some(([normal,extra])=>normal.length===1&&extra.length===2&&normal[0]!.kind===extra[0]!.kind)).toBe(true)
 })

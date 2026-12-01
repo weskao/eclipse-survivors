@@ -336,7 +336,8 @@ export function createLiveWorldEvents(
         buffs.delete(key)
       }
     }
-    director.tick(createLegacyEventWorld(state))
+    const extraEvent = state.difficulty && 'chaosGate' in state.difficulty && state.difficulty.chaosGate
+    director.tick(createLegacyEventWorld(state), extraEvent === true)
   }
 
   function reset(): void {

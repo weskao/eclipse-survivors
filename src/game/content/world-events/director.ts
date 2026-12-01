@@ -28,6 +28,7 @@ interface PendingObjective extends Omit<ActiveWorldObjective, 'count'> {
 export function createWorldEventDirector({ commit, random = gameRandom }: WorldEventDirectorOptions) {
   let generation = 0
   let serial = 0
+  let extraEventSpawned = false
   let nextAt = BALANCE.events.firstSpawnAt
   let lastBiome: EventWorld['biome'] | undefined
   let lastKind: WorldEventId | undefined
@@ -44,6 +45,7 @@ export function createWorldEventDirector({ commit, random = gameRandom }: WorldE
   function reset(): void {
     generation++
     serial = 0
+    extraEventSpawned = false
     nextAt = BALANCE.events.firstSpawnAt
     lastBiome = undefined
     lastKind = undefined
@@ -158,7 +160,7 @@ export function createWorldEventDirector({ commit, random = gameRandom }: WorldE
     }
   }
 
-  function tick(world: EventWorld): void {
+  function tick(world: EventWorld, extraEvent = false): void {
     if (!world.playing || !world.hero || world.hero.hp <= 0 ||
       !Number.isFinite(world.time) || !Number.isFinite(world.hero.x) ||
       !Number.isFinite(world.hero.y) || !Number.isFinite(world.hero.hp) ||
@@ -202,12 +204,19 @@ export function createWorldEventDirector({ commit, random = gameRandom }: WorldE
 
     if (processedObjective || world.time < nextAt || active.length >= SETTINGS.maxActive) return
     nextAt = world.time + SETTINGS.spawnIntervalBase + roll() * SETTINGS.spawnIntervalVariation
+    if (!spawnScheduled(world)) return
+    if (extraEvent && !extraEventSpawned && pending.length === 0 && active.length < SETTINGS.maxActive)
+      extraEventSpawned = spawnScheduled(world, true)
+  }
+
+  function spawnScheduled(world: EventWorld, challengeOnly = false): boolean {
     const available = WORLD_EVENT_DEFINITIONS.filter(def =>
-      def.id !== lastKind && !active.some(event => event.kind === def.id))
+      def.id !== lastKind && !active.some(event => event.kind === def.id)
+      && (!challengeOnly || def.choices.some(choice => !!choice.objective)))
     // Prefer unseen kinds across the run; keep the roll seeded and never duplicate a live marker kind.
     const unseen = available.filter(def => !seenKinds.has(def.id))
     const candidates = unseen.length ? unseen : available
-    if (!candidates.length) return
+    if (!candidates.length) return false
     const definition = candidates[Math.floor(roll() * candidates.length)]!
     for (let i = 0; i < SPAWN_ATTEMPTS; i++) {
       const candidate = spawn(definition.id, world)
@@ -215,9 +224,10 @@ export function createWorldEventDirector({ commit, random = gameRandom }: WorldE
         if (seenKinds.size === DEFINITIONS.size) seenKinds.clear()
         seenKinds.add(definition.id)
         lastKind = definition.id
-        break
+        return true
       }
     }
+    return false
   }
 
   return {

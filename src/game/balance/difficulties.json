@@ -79,6 +79,9 @@
   "bloodMoonOathCandidate": {
     "points": 2
   },
+  "chaosGateOathCandidate": {
+    "points": 3
+  },
   "oathRewardPerPoint": 0.03,
   "oathPointCap": 12,
   "masteryRewardCap": 0.76
