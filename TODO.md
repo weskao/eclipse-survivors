@@ -21,6 +21,7 @@ Target branch: `feature/es4-adventurer-hall-skill-ecosystem`. Check an individua
 ### Stage 03 — Abyss Monarch
 - [x] Deliver and import Batch 39 nine PNG-derived WebP parts and manifest; remote tree `29cca540` contains all nine, QA_PENDING.
 - [ ] Recompute hashes/decode dimensions, inspect assembled P2 character against the canonical battle phase; correct seams, pivots, scale and native 3× source density.
+  - 2026-12-01 independent Batch 39 binary audit at `6626bf2a`: fetched all nine WebP files, recomputed SHA-256 against manifest (SHA-256 implementation checked with the standard abc vector), matched file bytes and RIFF dimensions/alpha flags 9/9. Inspected the nine isolated parts and four canonical battle phase atlases; possible colored edge artifacts, assembled joint alignment and actual native 3× display density remain unverified. Keep this item unchecked until assembly and corrections are verified.
 - [ ] Author and validate P1/P3 rigs and phase-specific attachments; implement all actual phase-specific attack motions, transform and death.
 
 ### Stage 04 — Mesh and secondary motion
