@@ -62,3 +62,8 @@ Parent 7f68a46721704cfd940bba3599c0659499eec1ca. Exact math source blob 43dac7ed
 ## Terminal receipt test fixture correction
 
 Stage 02's actual CI #46685160797 identified the same invalid test setup in the newly added AT01 receipt test. Directly assigning HP=0 does not trigger the central damage owner's end(false); the damage gate intentionally refuses already dead actors. Reuse the existing engine test's real overlapping lethal slime pounce, starting from 1 HP with no invulnerability/dash. Assert actual damageTaken plus terminal result, zero rewards and unchanged progression; retain local record and abandonment assertions where applicable. No production change or weaker assertions. Exact new HEAD full CI remains pending.
+
+
+## Live personal-best getter regression
+
+Exact parent fecf7ddb CI #46686651344 job 142782531915: 2877 passed, 1 failed, 28 skipped. Actual defeat, storage write, and readback passed; only live instance.apexPersonalBest remained undefined. Object spread eagerly read the conditional getter at object creation. Move the getter onto the returned engine itself; ordinary instances return undefined, isolated records remain live. Existing failing integration assertion retained without modification. Full new SHA CI pending.

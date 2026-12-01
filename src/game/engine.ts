@@ -1392,7 +1392,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     dash: scoped(() => heroDash(s, hooks)),
   }
   return {
-    ...(apex ? { apexChallenge: apex, get apexPersonalBest() { return apexBest } } : {}),
+    ...(apex ? { apexChallenge: apex } : {}),
+    get apexPersonalBest() { return apex ? apexBest : undefined },
     ...(!opts.profileStore && hall.allowsWallet && (!unlockedPlaytest || emulator) ? { cloudWallet: {
       select(uid: string | null) {
         if (s.mode !== 'menu' && s.mode !== 'result') return false
