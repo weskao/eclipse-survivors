@@ -1,36 +1,24 @@
-import type { AbilityId } from './types'
-import shadowSpecialIcon from '../assets/es2/production/heroes/shadowblade-special@3x.webp'
-import summonerSpecialIcon from '../assets/es2/production/heroes/spirit-summoner-special@3x.webp'
-import paladinSpecialIcon from '../assets/es2/production/heroes/crimson-paladin-special@3x.webp'
-import shadowMastery from '../assets/es2/production/heroes/shadowblade-precision@3x.webp'
-import spiritMastery from '../assets/es2/production/heroes/spirit-summoner-bond@3x.webp'
-import paladinMastery from '../assets/es2/production/heroes/crimson-paladin-vow@3x.webp'
+import type { AbilityId, HeroId } from './types'
 
-import heroChoiceAnimated0 from '../assets/es2/production/heroes/shadowblade-special@3x-animated.webp'
-import heroChoiceAnimated1 from '../assets/es2/production/heroes/shadowblade-precision@3x-animated.webp'
-import heroChoiceAnimated2 from '../assets/es2/production/heroes/spirit-summoner-special@3x-animated.webp'
-import heroChoiceAnimated3 from '../assets/es2/production/heroes/spirit-summoner-bond@3x-animated.webp'
-import heroChoiceAnimated4 from '../assets/es2/production/heroes/crimson-paladin-special@3x-animated.webp'
-import heroChoiceAnimated5 from '../assets/es2/production/heroes/crimson-paladin-vow@3x-animated.webp'
-
-/** Hero starting skills and passive rank-ups share their authored identity. */
-const heroChoiceArt: Readonly<Record<string, string>> = {
-  'heroes:shadow-daggers': shadowSpecialIcon,
-  'heroes:shadow-precision': shadowMastery,
-  'heroes:spirit-orb': summonerSpecialIcon,
-  'heroes:spirit-bond': spiritMastery,
-  'heroes:crimson-guard': paladinSpecialIcon,
-  'heroes:crimson-vow': paladinMastery,
+// Shared original-art cutouts; URL imports do not decode images or start animations.
+const heroCutouts = import.meta.glob('../assets/es2/production/heroes/*@3x-cutout*.webp', {
+  eager: true, query: '?url', import: 'default',
+}) as Record<string, string>
+const heroChoiceStems: Readonly<Record<string, string>> = {
+  'heroes:shadow-daggers': 'shadowblade-special',
+  'heroes:shadow-precision': 'shadowblade-precision',
+  'heroes:spirit-orb': 'spirit-summoner-special',
+  'heroes:spirit-bond': 'spirit-summoner-bond',
+  'heroes:crimson-guard': 'crimson-paladin-special',
+  'heroes:crimson-vow': 'crimson-paladin-vow',
 }
-
-
-const heroAnimatedChoiceArt: Readonly<Record<string, string>> = {
-  'heroes:shadow-daggers': heroChoiceAnimated0,
-  'heroes:shadow-precision': heroChoiceAnimated1,
-  'heroes:spirit-orb': heroChoiceAnimated2,
-  'heroes:spirit-bond': heroChoiceAnimated3,
-  'heroes:crimson-guard': heroChoiceAnimated4,
-  'heroes:crimson-vow': heroChoiceAnimated5,
+function cutoutArt(stem: string, animated: boolean): string | undefined {
+  return heroCutouts[`../assets/es2/production/heroes/${stem}@3x-cutout${animated ? '-animated' : ''}.webp`]
+}
+export function resolveHeroActiveArt(id: HeroId, suppliedSrc: string) {
+  const stem = `${id}-special`
+  const reducedMotionSrc = cutoutArt(stem, false) ?? suppliedSrc
+  return { imageSrc: cutoutArt(stem, true) ?? reducedMotionSrc, reducedMotionSrc }
 }
 
 /** These ten skills share the existing HUD atlas; this is not a file-format test. */
@@ -84,9 +72,10 @@ export function resolveSkillChoiceArt(
   id: AbilityId, suppliedSrc?: string, still = false,
 ): { imageSrc?: string; reducedMotionSrc?: string } {
   const builtIn = !id.includes(':')
-  const reducedMotionSrc = stillEs2ImageSrc(id) ?? heroChoiceArt[id] ?? suppliedSrc ??
+  const stem = heroChoiceStems[id]
+  const reducedMotionSrc = (stem ? cutoutArt(stem, false) : undefined) ?? stillEs2ImageSrc(id) ?? suppliedSrc ??
     (builtIn ? skillImageSrc(id) : undefined)
-  const animated = animatedEs2ImageSrc(id) ?? heroAnimatedChoiceArt[id] ??
+  const animated = (stem ? cutoutArt(stem, true) : undefined) ?? animatedEs2ImageSrc(id) ??
     (builtIn ? animatedSkillImageSrc(id) : undefined)
   return { imageSrc: still ? reducedMotionSrc : (animated ?? reducedMotionSrc), reducedMotionSrc }
 }
