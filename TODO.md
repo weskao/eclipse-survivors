@@ -223,6 +223,29 @@ Verified against `06063349438f5ca5dec848afba938643580df6b4`: `src/meta/cosmetics
 - [ ] Make the three specialization lobby cards reflect the equipped cosmetic immediately; keep their own canonical portraits and selection state, shared visual component/style and only the selected hero's prominent gold glow. Use the same authoritative equipped-cosmetic resolver for all six heroes.
 - [ ] For each of the six costumes, demonstrate an actual outfit change (not merely aura, whole-character tint, or a different preview thumbnail) in the cosmetic picker, lobby, hero details, loading/result portraits, HUD wherever hero art is displayed, and live battle through idle, movement, dash, attack, active skill, hurt, death and victory; switch back to default and verify save/reload and account changes. Verify correct assets, unchanged combat stats/physics, locked equip denial, and independent hero ownership with no cross-hero bleed. Keep all individual entries unchecked until actual assets, runtime integration and regression/browser QA have passed.
 
+### Six-hero active and specialization art — transparent animated upgrade variants (2026-12-02, QA_PENDING)
+
+Source audit at `75bdde02b725dd6b3113e811726117c81aa4a46a`: the three classic Q skills currently reuse weapon stills in `src/game/content/heroes/classic-active.ts`; the three ES2 hero Q skills reuse their starting-skill stills in `src/game/content/heroes/index.ts`. `src/game/ui-art.ts` already resolves still/animated variants for six ES2 starting/progression IDs, and the existing hero-choice manifest records 384×384, 12 frames at 100 ms but pending visual QA. Direct inspection of the nine original stills shows rectangular dark painted backgrounds on the ES2 six and residual light background on the classic weapon reference art. A WebP alpha flag alone is not proof of a clean cutout.
+
+| Hero / source stem relative to `src/assets/es2/production/` | Active skill / choice reference |
+| --- | --- |
+| `weapons/holy-lance` | Knight — 曙鋼裂地 |
+| `weapons/spectral-bow` | Ranger — 星痕穿矢 |
+| `weapons/gravity-orbs` | Wizard — 虛空坍縮 |
+| `heroes/shadowblade-special` | Shadowblade — 影襲 / heroes:shadow-daggers |
+| `heroes/shadowblade-precision` | heroes:shadow-precision |
+| `heroes/spirit-summoner-special` | Spirit Summoner — 靈潮集結 / heroes:spirit-orb |
+| `heroes/spirit-summoner-bond` | heroes:spirit-bond |
+| `heroes/crimson-paladin-special` | Crimson Paladin — 血誓屏障 / heroes:crimson-guard |
+| `heroes/crimson-paladin-vow` | heroes:crimson-vow |
+
+- [ ] Inspect the canonical original still, existing animation and applicable in-battle/portrait art for each hero. Audit any additional actual hero specialization choice IDs; preserve original subject, silhouette, weapons, realistic dark-fantasy style and palette. Keep ordinary shared weapon art unchanged.
+- [ ] Produce genuine 3× transparent PNG stills and native animated source frames for all six Q skills and the three separately authored ES2 progression choices. For existing ES2 images retain the illustrated subject and skill effects, removing the opaque scenery/rectangular background. The three classic Q skills need dedicated hero-owned variants rather than overwriting shared weapon files. Use proposed 384×384, 12×100 ms seamless loops unless the actual display size demands larger native frames. Animate skill-specific energy, blade afterimages, spectral projectiles, spirits and barriers; not merely a full-tile opacity pulse. Verify every frame has real transparent exterior and no matte fringe on light/dark cards.
+- [ ] Convert with the existing local `towebp` staging workflow and encode animated WebP using the verified PNG frames. Preserve original full paintings for other consumers; proposed upgrade stems are `<hero-or-mastery>@3x-cutout.webp` and `<hero-or-mastery>@3x-cutout-animated.webp`. Record actual dimensions, duration, frame count, source/output hashes, file sizes and QA status in the owning art manifest; no fabricated provenance or approval.
+- [ ] TDD: cover six distinct active definitions, existing six ES2 choice IDs and every additional actual specialization choice ID, correct animated/still selection in the actual ES2 and legacy level-up paths, reduced-motion/still setting, alpha/animation checks and no shared-weapon or cross-hero regression. Observe RED before implementing and GREEN afterward. Use `src/game/ui-art.ts`, `LevelUpOverlay.vue`, `Es2ChoiceCards.vue`, `HeroActiveSummary.vue` and existing active-definition registry as applicable; do not invent new playable upgrade choices or alter combat mechanics.
+- [ ] Display true cutout animations on the upgrade cards with contain sizing and card-owned background; reuse existing shimmer/image lifecycle and static reduced-motion fallbacks. Only animate relevant visible UI; stop hidden animation, keep battle Q HUD still where needed for performance, avoid new draw calls/timers/dependencies, and preserve keyboard/touch controls.
+- [ ] Verify actual browser decoding and side-by-side original/cutout visual QA on desktop, iOS and Android portrait/landscape, layout, memory/lifecycle and CI/typecheck/build. Mark each checkbox only after its evidence exists.
+
 ## Skill level-up choice card artwork (not complete)
 
 - [ ] Audit every item displayed in the in-combat skill level-up selection screen, including weapons, passive skills, hero passive upgrades, evolutions and other eligible upgrade choices. Inventory all items that do not already use actual WebP artwork, including SVG icons, inline SVG, CSS-drawn or Canvas-drawn illustrations, emoji, text-only placeholders and fallback glyphs.
