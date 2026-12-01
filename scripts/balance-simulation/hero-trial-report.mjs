@@ -14,14 +14,16 @@ export function trialMatrix() {
     cases.push({kind:'guard',hero:'knight',tier:1,stage,policy:'expert',seed,timedKnightGuard})
   for (const stage of STAGES) for (const seed of SEEDS) for (const tacticalRanger of [false,true])
     cases.push({kind:'ranger-move',hero:'ranger',tier:1,stage,policy:'expert',seed,tacticalRanger})
+  for (const stage of STAGES) for (const seed of SEEDS)
+    cases.push({kind:'ranger-build',hero:'ranger',tier:1,stage,policy:'expert',seed,survivalRanger:true})
   return cases
 }
-const key = c => JSON.stringify([c.kind,c.hero,c.tier,c.stage,c.policy,c.seed,c.timedKnightGuard ?? null,c.tacticalRanger ?? null])
+const key = c => JSON.stringify([c.kind,c.hero,c.tier,c.stage,c.policy,c.seed,c.timedKnightGuard ?? null,c.tacticalRanger ?? null,c.survivalRanger ?? null])
 export function collectTrialEvidence(entries, context) {
   const expected = new Map(trialMatrix().map(c=>[key(c),c]))
   const seen = new Set(), errors = [], groups = {}
   for (const {kind,hero,row} of entries) {
-    const c = {kind,hero,tier:kind==='later'?row.tier:1,stage:row.stage,policy:kind==='guard'||kind==='ranger-move'?'expert':row.policy,seed:row.seed,timedKnightGuard:row.timedKnightGuard,tacticalRanger:row.tacticalRanger}
+    const c = {kind,hero,tier:kind==='later'?row.tier:1,stage:row.stage,policy:kind==='guard'||kind==='ranger-move'?'expert':row.policy,seed:row.seed,timedKnightGuard:row.timedKnightGuard,tacticalRanger:row.tacticalRanger,survivalRanger:row.survivalRanger}
     const identity = key(c)
     if (!expected.has(identity) || seen.has(identity)) {errors.push('Unexpected or duplicate: '+identity);continue}
     const stars = row.stars
@@ -31,7 +33,7 @@ export function collectTrialEvidence(entries, context) {
         typeof stars.runId!=='string' || !stars.runId || typeof stars.clear!=='boolean' || typeof stars.role!=='boolean' || typeof stars.time!=='boolean'
         || stars.clear!==(row.outcome==='win') || (stars.time&&!stars.clear))) {errors.push('Invalid evidence: '+identity);continue}
     seen.add(identity)
-    const group = groups[hero+':'+(kind==='guard'?'guard':kind==='ranger-move'?'movement-'+String(c.tacticalRanger):c.tier)] ??= {win:0,loss:0,censored:0,role:0,three:0}
+    const group = groups[hero+':'+(kind==='guard'?'guard':kind==='ranger-move'?'movement-'+String(c.tacticalRanger):kind==='ranger-build'?'build-survival':c.tier)] ??= {win:0,loss:0,censored:0,role:0,three:0}
     group[row.outcome]++
     if(stars?.role) group.role++
     if(stars?.clear&&stars.role&&stars.time) group.three++

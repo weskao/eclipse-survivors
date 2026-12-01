@@ -2,6 +2,7 @@ import type { Engine } from '../engine'
 import { finishBossTiming } from '../combat-telemetry'
 import { knightGuardOpportunity } from './guard-policy'
 import { rangerMove } from './ranger-policy'
+import { rangerSurvivalUpgrade } from './ranger-build-policy'
 import { clearApproach } from '../world'
 import { inventorySnapshot } from '../content/relics/runtime'
 
@@ -15,7 +16,7 @@ export type ScreeningPolicy = keyof typeof POLICIES
 const DIRECTIONS = [{ x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 }]
 
 /** Drive only normal engine commands. Offline policy is synthetic, not a human skill rating. */
-export function driveScreening(engine: Engine, horizonSeconds: number, policy: ScreeningPolicy, timedKnightGuard = false, tacticalRanger = false) {
+export function driveScreening(engine: Engine, horizonSeconds: number, policy: ScreeningPolicy, timedKnightGuard = false, tacticalRanger = false, survivalRanger = false) {
   if (!Number.isFinite(horizonSeconds) || horizonSeconds <= 0 || horizonSeconds > 900)
     throw new RangeError('Expected a positive screening horizon <= 900 seconds')
   if (!Object.hasOwn(POLICIES, policy)) throw new RangeError('Unknown screening policy')
@@ -40,7 +41,7 @@ export function driveScreening(engine: Engine, horizonSeconds: number, policy: S
         choiceTrace.push({seconds:s.time,kind:'treasure',offered,selected:item?.id ?? null,accepted:engine.ui.specialChoice !== treasure})
       } else {
         const options = engine.ui.upgrades
-        const upgrade = options[0]
+        const upgrade = survivalRanger && s.heroId === 'ranger' ? rangerSurvivalUpgrade(options) : options[0]
         if (!upgrade) throw new Error('Level screen has no available choice')
         const offered = options.map(option => option.id)
         engine.chooseUpgrade(upgrade.id)

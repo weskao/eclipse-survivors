@@ -13,6 +13,7 @@ import { META_V3_HEAD_KEY, META_V3_SLOT_KEYS, META_V4_HEAD_KEY, META_V4_SLOT_KEY
 import type { HeroId } from '../types'
 import { makeFixture, type InvestmentStage } from './fixtures'
 import { driveScreening, type ScreeningPolicy } from './runner'
+import { rangerSurvivalUpgrade } from './ranger-build-policy'
 import { evaluateHeroTrial, getHeroTrialCriteria, getHeroTrialDefinition, type HeroTrialTier } from '../content/objectives/hero-trials'
 
 // Only replace browser I/O. Combat, progression, UI decisions and receipts are real.
@@ -306,6 +307,56 @@ it.skipIf(process.env.ES5_ROLE_SCREENING_HERO !== 'ranger')('role evidence scree
     }
   }
 }, 25 * 60 * 1000)
+
+describe('Ranger survival build screening policy',()=>{
+  it('chooses only actual offers, prioritizing max HP, shield and regeneration',()=>{
+    const options=[{id:'damage'},{id:'heal'},{id:'shield'}]
+    expect(rangerSurvivalUpgrade(options)).toBe(options[2])
+    expect(rangerSurvivalUpgrade([{id:'shield'},{id:'maxhp'}])?.id).toBe('maxhp')
+    expect(rangerSurvivalUpgrade([{id:'damage'},{id:'heal'}])?.id).toBe('heal')
+    expect(rangerSurvivalUpgrade(options.slice(0,1))).toBe(options[0])
+    expect(rangerSurvivalUpgrade([])).toBeUndefined()
+  })
+  it('uses only the actual engine offers and keeps ordinary first-offer decisions for non-Ranger runs',()=>{
+    for (const hero of ['ranger','knight'] as const) {
+      const engine=startFixture(hero,'early','quick',9127,true)
+      const advance=engine.advance.bind(engine)
+      let offered:string[]=[]
+      vi.spyOn(engine,'advance').mockImplementation(dt=>{
+        advance(dt)
+        if(!offered.length && engine.state.mode==='play'){
+          engine.testApi.level()
+          offered=engine.ui.upgrades.map(option=>option.id)
+        }
+      })
+      const result=driveScreening(engine,2,'casual',false,false,true)
+      expect(offered.length).toBeGreaterThan(0)
+      const expected=hero==='ranger'?['maxhp','shield','heal'].find(id=>offered.includes(id))??offered[0]:offered[0]
+      expect(result.choiceTrace[0]).toMatchObject({kind:'upgrade',offered,selected:expected,accepted:true})
+      resetFixture()
+    }
+  })
+})
+
+// Additional matched cases reuse the existing expert fixed-movement observations as control.
+it.skipIf(process.env.ES5_ROLE_SCREENING_HERO!=='ranger')('role evidence screening Ranger survival build',()=>{
+  const output=process.env.ES5_ROLE_SCREENING_OUTPUT!+'.ranger-build.jsonl'
+  const codeSha=process.env.GITHUB_SHA, configSha=process.env.ES5_CONFIG_SHA
+  if(!codeSha||!configSha)throw new Error('Missing pinned Ranger build screening context')
+  const id='hero-trial:ranger:1',criteria=getHeroTrialCriteria(id)!
+  writeFileSync(output,'')
+  for(const stage of ['fresh','legacy','early','mid','mature'] as const) for(const seed of [1,2,3]){
+    try{
+      const engine=startFixture('ranger',stage,'quick',seed,true)
+      const result=driveScreening(engine,criteria.timeTargetSeconds,'expert',false,false,true)
+      const stars=evaluateHeroTrial(id,criteria,engine.ui.runResult,result.telemetry.roleEvents,result.seconds)
+      expect(engine.ui.heroTrialResult?.evaluation??null).toEqual(stars)
+      if(stars)expect(engine.ui.heroTrialResult?.saved).toBe(true)
+      appendFileSync(output,JSON.stringify({heroId:'ranger',stage,seed,policy:'expert',codeSha,configSha,survivalRanger:true,outcome:result.outcome,
+        seconds:result.seconds,roleEvents:result.telemetry.roleEvents,stars,diagnostics:trialDiagnostics(result)})+'\n')
+    }finally{resetFixture()}
+  }
+},25*60*1000)
 
 // Independent candidate-tier coverage: 2 tiers x 2 legal builds x 3 paired
 // seeds per hero. Same actual entry/receipt path, no unlocked fictitious ranks.
