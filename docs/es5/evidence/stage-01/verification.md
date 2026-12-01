@@ -31,3 +31,7 @@ The existing catalog says healing -50%, but non-relic upgrade, Hall, evolution a
 
 ## Matched build policy sensitivity
 Prior 8,100 matrices always chose first offered item. Added an explicit offline adaptive policy, default first policy unchanged, real engine commands only. Under low HP prioritize maxHP/shield, then evolutions, then healing; avoid cursed relics and use offered survival relics while injured. Policy heuristics are synthetic, not player-facing tuning or human win-rate claims. Isolated actual selector RED 4/7 → GREEN 7/7. Actual deterministic real-engine smoke and pinned 324-pair workflow (648 runs) submitted, pending results. No change to runtime balance JSON.
+
+## Verified Stage 01 shared recovery and matched build screen
+
+Exact parent fb5f1b3 full #46478491900 attempt 3 succeeded: verify job 142108220512, 283 Vitest files, 2845 passed, 29 skipped; relics/remediation/live-host tests, typecheck/build/check-release and Hall passed. The earlier matched-policy run #46475784087 succeeded on all three seeds; log summaries 108 pairs each, first/adaptive wins 12/16, 13/18, 16/17 = 41/51 of 324 per policy. Artifacts 15406156276, 15406110463, 15406046299 uploaded. Check measurement execution and shared Blood Coin correctness only; current-HEAD paired artifact review, numerical acceptance, G0, actual skill/hero/talent and physical-device gates remain open. This documentation follow-up changes no runtime or workflow.
