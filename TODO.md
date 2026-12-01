@@ -448,23 +448,23 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 
 #### Cross-stage development snapshot — 2026-12-01 (Asia/Taipei)
 
-All eleven dedicated branches exist. This is an evidence index, not acceptance or a merge. Later branches remain isolated candidates until their own prerequisites and all gates are met.
+All eleven dedicated branches exist. This is an evidence index, not acceptance or a merge. Later branches remain isolated candidates until their own prerequisites and all gates are met. The pinned code heads below have independent CI evidence; subsequent documentation-only heads require their own CI.
 
 | Stage | Pinned development head | Evidence / outstanding gate |
 |---|---|---|
-| 01 | `6f295ea3` | 2,841 passed; verify green; Hall WebKit timeout; paired 24,300 runs recorded; complete balance acceptance still open. |
-| 02 | `66867464` | Full workflow 46465679782 green; 2,871 passed; production difficulty selector/settlement not accepted. |
-| 03 | `2f6d6c69` | 2,874 passed; verify green; four candidate faction compositions; Hall WebKit failed; new variants/affixes/art pending. |
-| 04 | `c54928f0` | 2,874 passed; verify green; isolated B01/B02 ordered nonlethal phases; lethal overflow/mythic assets pending; Hall WebKit failed. |
-| 05 | `faacc2f1` | 2,875 passed; verify green; eight candidate compositions; new enemy identities/affixes/art and Hall WebKit pending. |
-| 06 | `a9820195` | Full workflow 46465714822 green; 2,897 passed; role balance, actual public integration and acceptance open. |
-| 07 | `62d63363` | Isolated D3–D5/A01–03; prior test suite green but typecheck failed; narrow legacy reward guard and remove unused import; new CI pending. |
-| 08 | `e6a8ed46` | Candidate cyclic epochs only; same typecheck repair; actual encounter mechanics/receipt and new CI pending. |
-| 09 | `8f5f781b` | Full workflow 46465783744 green; 2,846 passed; candidate Apex validator; runtime/daily and acceptance open. |
-| 10 | `a7eb7e07` | Settlement-gated candidate Chapter III unlock; test fixture typecheck correction submitted; actual registry, chapter/B05, art and new CI pending. |
-| 11 | `b9914bf2` | Chapter III-gated Chapter IV candidate and external actor capacity guard; full CI and actual chapter/B06/achievements pending. |
+| 01 | `8102bf41` | CI #46575736342 and ecosystem #46575736295 green; 24,300 contact screen rows and 324 matched build pairs recorded; per-cell, talent/build balance and G0 remain open. |
+| 02 | `dce2499b` | CI #46575917931 and full native matrix #46575917945 green; #46575045496 at 8158f80 measured 792 cases; public selector/settlement and paired fairness open. Evidence follow-up 4c33e961. |
+| 03 | `b44390dc` | CI #46575991981 and ecosystem #46575991971 green; EN01–04 existing-identity composition and EL01 candidate; new enemy identities/remaining affixes/art pending. |
+| 04 | `679b7541` | CI #46478615376 and ecosystem #46478615483 green; isolated B01/B02 ordered and lethal-overflow phases; unique attacks, mythic forms, art and D3 host integration pending. |
+| 05 | `61de9b5d` | CI #46575295238 and ecosystem #46575295199 green; EN05–08 and EL05 candidates; remaining affixes, new actors and art pending. |
+| 06 | `d4883194` | CI #46478703153, ecosystem #46478703754 and 402-case role screen #46478703099 green; Ranger 1/57 and 0/30 paired movement wins; all six tier-II groups zero wins; public trials/lab and fairness open. Evidence follow-up 990a2975. |
+| 07 | `8a7b48f6` | Prior #46575429623 verify passed, Linux WebKit portrait page crashed; port tested native matrix, isolated RED 2 failed → GREEN 3/3, general CI #46577165258 green, ecosystem pending. Evidence follow-up 1304037e. B03/B04, A07–10/A12 and public activation open. |
+| 08 | `100f0950` | CI #46575618364 and ecosystem #46575618370 green; isolated M02/M03/M06 runtimes; actual mythic encounters, epochs, UI and settlement open. |
+| 09 | `858c445e` | CI #46575481855 and ecosystem #46575481732 green; isolated Apex snapshot, record identity/storage; actual run host, AT02/03, UI and fairness open. |
+| 10 | `eaab1677` | CI #46575525003 and ecosystem #46575524942 green; validated Chapter III receipt guard; actual registry, chapter, B05 and art pending. |
+| 11 | `ba0c7043` | CI #46563249917 and ecosystem #46563250049 green; Chapter IV receipt guard and actor cap candidate; actual chapter, B06 and achievements pending. |
 
-No release gates marked complete. Full browser runs 46465596492, 46465816580, 46466202874 and 46466561097 failed WebKit Hall action/scroll (not a unit-test failure); failed jobs were requested again without weakening the browser assertions. Physical device, manual art/audio and release gates remain open.
+No Stage release gates are marked complete. Do not interpret a green build or synthetic screening as player balance, public integration or release readiness. Native macOS WebKit Hall verification retains all 14 engine/viewport assertions and separate Linux gameplay/contact checks; Linux WPE crash root cause and physical device, manual art/audio gates remain open. No PR, merge into develop/main, force push or deployment.
 
 ### Stage 01 — Combat Balance & Quality
 - [ ] S01-00: Preflight — Verify accepted ES4 final SHA ancestry of develop, runtime/save/wallet/rollout and all gates. Read latest rules; record baseline; owner authorized creation before G0, which remains open for release.
