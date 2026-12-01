@@ -1,0 +1,22 @@
+# ES4 Hero skeletal art review
+
+Every atlas here is `QA_PENDING`. The live production renderer keeps its existing assets. The review entry point is the real Vite development Battle Scene at `/?es4HeroRigQa=1` with `VITE_HERO_DIRECTIONAL_ANIMATIONS=1`. Select the matching hero in the normal menu. Only the exact listed facing and idle pose can claim the body draw. Windup, hold, movement, dash, attack, cast, Q, hurt, death and victory use the existing sprite paths. Reduced Motion, failed or wrong-sized decode, and missing or unsupported clips also use those paths. Combat logic continues to own timing, damage, hitboxes, equipment effects and projectiles.
+
+| Hero | Review idle facings | Calibrated maximum display | Canonical source |
+| --- | --- | --- | --- |
+| Knight | E | 108 × 134 | `src/assets/knight.webp`, 340 × 345 |
+| Ranger | E | 111 × 144 | `src/assets/ranger.webp`, 336 × 390 |
+| Wizard | E | 117 × 147 | `src/assets/wizard.webp`, 327 × 390 |
+| Shadowblade | E, S | 125.28 × 140.7 | Its active `idle-ready@3x.webp` |
+| Spirit Summoner | E, S | 135.72 × 147 | Its active `idle-ready@3x.webp` |
+| Crimson Paladin | E, S, W, N | 125.28 × 140.7 | Its active `idle-ready@3x.webp` |
+
+The classic E labels preserve the existing unreflected three-quarter draw. Specialization facings are partitioned from their authored 448 × 448 idle cells with no new mirroring or resizing. Earlier source records put the specialization native content near 313 px before enlargement. Each assembled reference fails the native-art requirement and carries `native3x: false`. Eleven packed atlases were staged as RGBA and converted with bare `towebp`. Its local default quality 75 changes color encoding. The reconstructed rest-frame alpha matched the canonical sources exactly after conversion, with a transparent 4 px atlas gutter.
+
+Direction indices follow `E, SE, S, SW, W, NW, N, NE`. In each manifest, `display` is the in-game width and height, `reference` is the source reference canvas, and `anchor` is its battle ground point. `bones` is paint order. A bone's `parent` is a zero-based index, or `-1` for a root. `pivot` and `origin` are in untrimmed reference pixels, while `rect` is its rectangle inside the packed WebP. Transform solving follows parent order independently. A bone without a rectangle can carry a hand socket, hidden joint, or calibrated ground contact. `side` selects the per-side gait phase. `motion` limits how far an individual cut can turn without exposing an unpainted seam. Named weapons and shields stay on their source sides, and the Ranger and Wizard held-effect crops stay separate from the idle bones.
+
+The six WebPs in `overlap-materials/` are crops from two native ImageGen sheets. Their manifest pins both canonical and generated source provenance, the crop and display envelope, staging PNG hashes, and WebP dimensions, size, SHA-256 and exact decoded alpha. They retain the original authored pixel density. The proposed 40 px maximum is provisional and these swatches remain outside the runtime registry until fitted to a specific joint. Broad shoulder and torso generations were rejected after comparison at battle size because they altered armor, silhouette and engraving details.
+
+Batches 97–100 and 102 pass the historical binary inventory checks. Batch 101's local archives also passed ZIP verification. Those batches contain archival or incompatible sources, unverified anatomical sides, or missing joint overlap. Batch 91's provisional Paladin SW attack is a separate four-frame migration and supplies no skeletal idle or articulated overlap art.
+
+The review path reuses Battle's Canvas depth sort, animation clock and fallbacks. It opens a texture only for the selected hero and the requested supported facing, holds at most three facing images, and drops them for a different hero, clock rewind, menu, Reduced Motion or unmount. For production promotion, verify native authorship at three times the actual maximum drawn size, validate all articulated states in Battle, and register only the accepted artwork. Keep its same-hero fallback available.

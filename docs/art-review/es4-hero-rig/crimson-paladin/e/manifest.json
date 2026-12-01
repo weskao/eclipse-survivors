@@ -1,0 +1,349 @@
+{
+  "hero": "crimson-paladin",
+  "direction": 0,
+  "approval": "QA_PENDING",
+  "native3x": false,
+  "atlas": [
+    768,
+    539
+  ],
+  "display": [
+    125.28,
+    140.7
+  ],
+  "reference": [
+    448,
+    448
+  ],
+  "anchor": [
+    224,
+    424
+  ],
+  "poses": [
+    "idle"
+  ],
+  "bones": [
+    {
+      "name": "cape-trail",
+      "parent": 9,
+      "role": "cloth",
+      "pivot": [
+        215,
+        165
+      ],
+      "side": 0,
+      "motion": 0.12,
+      "origin": [
+        45,
+        141
+      ],
+      "rect": [
+        288,
+        4,
+        181,
+        250
+      ]
+    },
+    {
+      "name": "far-thigh",
+      "parent": 9,
+      "role": "thigh",
+      "pivot": [
+        264,
+        247
+      ],
+      "side": 1,
+      "motion": 0.08,
+      "origin": [
+        244,
+        225
+      ],
+      "rect": [
+        292,
+        414,
+        37,
+        84
+      ]
+    },
+    {
+      "name": "far-shin",
+      "parent": 1,
+      "role": "shin",
+      "pivot": [
+        251,
+        320
+      ],
+      "side": 1,
+      "motion": 0.07,
+      "origin": [
+        232,
+        297
+      ],
+      "rect": [
+        415,
+        414,
+        41,
+        75
+      ]
+    },
+    {
+      "name": "far-boot",
+      "parent": 2,
+      "role": "foot",
+      "pivot": [
+        255,
+        412
+      ],
+      "side": 1,
+      "motion": 0.05,
+      "origin": [
+        233,
+        363
+      ],
+      "rect": [
+        523,
+        414,
+        55,
+        57
+      ]
+    },
+    {
+      "name": "shield-upper-socket",
+      "parent": 9,
+      "role": "weapon-arm",
+      "pivot": [
+        275,
+        148
+      ],
+      "side": 1,
+      "motion": 0
+    },
+    {
+      "name": "shield-forearm-socket",
+      "parent": 4,
+      "role": "forearm",
+      "pivot": [
+        288,
+        181
+      ],
+      "side": 1,
+      "motion": 0
+    },
+    {
+      "name": "near-thigh",
+      "parent": 9,
+      "role": "thigh",
+      "pivot": [
+        240,
+        246
+      ],
+      "side": 0,
+      "motion": 0.08,
+      "origin": [
+        197,
+        227
+      ],
+      "rect": [
+        164,
+        414,
+        62,
+        104
+      ]
+    },
+    {
+      "name": "near-shin",
+      "parent": 6,
+      "role": "shin",
+      "pivot": [
+        227,
+        320
+      ],
+      "side": 0,
+      "motion": 0.07,
+      "origin": [
+        196,
+        298
+      ],
+      "rect": [
+        234,
+        414,
+        50,
+        89
+      ]
+    },
+    {
+      "name": "near-boot",
+      "parent": 7,
+      "role": "foot",
+      "pivot": [
+        231,
+        422
+      ],
+      "side": 0,
+      "motion": 0.05,
+      "origin": [
+        202,
+        375
+      ],
+      "rect": [
+        586,
+        414,
+        64,
+        53
+      ]
+    },
+    {
+      "name": "body",
+      "parent": -1,
+      "role": "torso",
+      "pivot": [
+        243,
+        228
+      ],
+      "motion": 0.16,
+      "origin": [
+        45,
+        20
+      ],
+      "rect": [
+        4,
+        4,
+        276,
+        402
+      ]
+    },
+    {
+      "name": "hair-head-halo",
+      "parent": 9,
+      "role": "head",
+      "pivot": [
+        246,
+        111
+      ],
+      "motion": 0.12,
+      "origin": [
+        119,
+        23
+      ],
+      "rect": [
+        4,
+        414,
+        152,
+        121
+      ]
+    },
+    {
+      "name": "sword-upper",
+      "parent": 9,
+      "role": "weapon-arm",
+      "pivot": [
+        248,
+        138
+      ],
+      "side": 0,
+      "motion": 0.1,
+      "origin": [
+        209,
+        118
+      ],
+      "rect": [
+        337,
+        414,
+        70,
+        83
+      ]
+    },
+    {
+      "name": "sword-forearm",
+      "parent": 11,
+      "role": "forearm",
+      "pivot": [
+        225,
+        198
+      ],
+      "side": 0,
+      "motion": 0.1,
+      "origin": [
+        192,
+        180
+      ],
+      "rect": [
+        464,
+        414,
+        51,
+        62
+      ]
+    },
+    {
+      "name": "sword",
+      "parent": 12,
+      "role": "weapon",
+      "pivot": [
+        204,
+        246
+      ],
+      "origin": [
+        140,
+        228
+      ],
+      "rect": [
+        477,
+        4,
+        87,
+        197
+      ]
+    },
+    {
+      "name": "shield",
+      "parent": 5,
+      "role": "weapon",
+      "pivot": [
+        296,
+        199
+      ],
+      "origin": [
+        277,
+        123
+      ],
+      "rect": [
+        572,
+        4,
+        44,
+        167
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp",
+    "sourceSha256": "cadbe2a37e42ab4f24fd8e43511f4992244528ca19ed7cc485f8bca204600588",
+    "sourceDimensions": [
+      1792,
+      1792
+    ],
+    "canonicalCell": [
+      0,
+      0,
+      448,
+      448
+    ],
+    "effectiveSourceCellPxApprox": 313,
+    "sourceNote": "Canonical active idle frame. Existing frame was interpolated before partition. No new resizing, mirroring or generated pixels.",
+    "stagedPngSha256": "d4a4457d693cb301005c4c7a460e2c99e61fcab66232d1378236859792ed482f",
+    "atlasSha256": "3a9f98c8c80e3b70b35067b02058dbc47602a123925fe8ec6deaafdfc437c31a",
+    "alphaSha256": "05c92b369a87f6aac7e3b47c6048ae1c95e7cefa351bd511001dbe5c9239b62d",
+    "alphaBounds": [
+      4,
+      4,
+      650,
+      535
+    ],
+    "bytes": 39552,
+    "encoder": "towebp (bare command, default quality 75, lossy RGB, exact decoded alpha)",
+    "gutter": 4,
+    "decodedBytesRgba8": 1655808,
+    "limits": [
+      "Original sword and shield are separately attached and preserve physical handedness. The shield covers the left arm, so its shoulder and forearm are stationary sockets.",
+      "Rest-pose partition, not approved movement or replacement production art."
+    ]
+  }
+}

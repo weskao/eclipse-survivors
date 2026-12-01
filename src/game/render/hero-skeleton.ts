@@ -5,6 +5,7 @@ import { sampleGait, type GaitPose } from './gait'
 
 type Point = readonly [number, number]
 type Rect = readonly [number, number, number, number]
+type RigPose = HeroPose | 'special' | 'windup' | 'hold'
 type Joint = 'torso' | 'head' | 'cloth' | 'weapon-arm' | 'forearm' | 'weapon' | 'thigh' | 'shin' | 'foot'
 interface Bone {
   /** Parent and rest pivot in the untrimmed canonical reference image. */
@@ -27,7 +28,7 @@ export interface HeroRigClip {
   readonly display: Point
   readonly reference: Point
   readonly anchor: Point
-  readonly poses: readonly HeroPose[]
+  readonly poses: readonly RigPose[]
   /** Paint order is independent of the hierarchy solve order. */
   readonly bones: readonly Bone[]
 }
@@ -90,7 +91,7 @@ function localAngle(bone: Bone, anim: HeroAnimation, gait: GaitPose | null, trav
 }
 
 const travelAxes = [1, .8, .65, -.8, -1, -.8, .65, .8]
-function activePose(anim: HeroAnimation) {
+function activePose(anim: HeroAnimation): RigPose {
   if (anim.special) return 'special'
   if ((anim.pose === 'idle' || anim.pose === 'run') && (anim.actionStage === 'windup' || anim.actionStage === 'hold')) {
     return anim.actionStage
@@ -202,7 +203,7 @@ export function createHeroSkeleton(
       previousHero = hero
       lastClock = clock
       const ready = registry.get(hero)?.get(anim.direction)
-      if (!ready || !ready.clip.poses.includes(anim.pose)) {
+      if (!ready || !ready.clip.poses.includes(activePose(anim))) {
         previousDirection = undefined
         return false
       }
@@ -221,7 +222,11 @@ export function createHeroSkeleton(
       const { image } = entry
       if (!image.complete || image.naturalWidth !== ready.clip.atlas[0] || image.naturalHeight !== ready.clip.atlas[1]) return false
       // A different authored silhouette starts a new pose rather than mixing two bodies.
-      if (previousDirection !== anim.direction) entry.player.reset()
+      if (previousDirection !== anim.direction) {
+        entry.player.reset()
+        cache.delete(anim.direction)
+        cache.set(anim.direction, entry)
+      }
       previousDirection = anim.direction
       entry.player.paint(ctx, image, anim, clock)
       return true

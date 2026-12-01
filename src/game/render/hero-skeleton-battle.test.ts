@@ -11,6 +11,7 @@ describe('battle hero body ownership', () => {
     const s = createState()
     s.heroId = hero
     s.hero = createHero(s.choice)
+    s.hero.attack = s.hero.delay
     s.mode = 'play'
     s.W = 800; s.H = 600
     const art = fakeArtwork(true)
@@ -46,6 +47,13 @@ describe('battle hero body ownership', () => {
 
     assets.prefersReducedMotion = () => true
     draw.mockClear()
+    drawFrame(ctx, s, 1, assets)
+    expect(draw).not.toHaveBeenCalled()
+    expect(clear).toHaveBeenCalledTimes(1)
+
+    assets.prefersReducedMotion = () => false
+    s.mode = 'menu'
+    clear.mockClear()
     drawFrame(ctx, s, 1, assets)
     expect(draw).not.toHaveBeenCalled()
     expect(clear).toHaveBeenCalledTimes(1)

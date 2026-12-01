@@ -108,7 +108,7 @@ function loadHeroMotionOnDemand(image: HeroWithMotion): HTMLImageElement | null 
 export type ProductionHeroArtwork = Record<SpecializationId, HTMLImageElement>
 
 /** Temporary Vite migration switch. Missing means new-first; 0/invalid rolls back. */
-function directionalAnimationsEnabled(): boolean {
+export function directionalAnimationsEnabled(): boolean {
   const flag = import.meta.env.VITE_HERO_DIRECTIONAL_ANIMATIONS
   return flag === undefined || flag === '1'
 }

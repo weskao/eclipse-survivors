@@ -33,6 +33,8 @@ describe('hero skeleton body pass', () => {
     expect(rig.draw(ctx, 'shadowblade', { ...anim, direction: 4 }, 0)).toBe(false)
     expect(rig.draw(ctx, 'shadowblade', { ...anim, pose: 'death' }, 0)).toBe(false)
     expect(rig.draw(ctx, 'shadowblade', { ...anim, reducedMotion: true }, 0)).toBe(false)
+    expect(rig.draw(ctx, 'shadowblade', { ...anim, actionStage: 'hold' }, 0)).toBe(false)
+    expect(rig.draw(ctx, 'shadowblade', { ...anim, pose: 'attack', special: true }, 0)).toBe(false)
     expect(factory).not.toHaveBeenCalled()
   })
 
@@ -83,5 +85,25 @@ describe('hero skeleton body pass', () => {
     const rig = createHeroSkeleton([{ ...clip, bones: clip.bones.map(bone => ({ ...bone, parent: 0 })) }], true, factory)
     expect(rig.draw(createFakeCtx().ctx, 'shadowblade', anim, 0)).toBe(false)
     expect(factory).not.toHaveBeenCalled()
+  })
+
+  it('keeps the three most recently drawn atlases and releases them on hero change or clock rewind', () => {
+    const images: ReturnType<typeof createImage>['image'][] = []
+    const ctx = createFakeCtx().ctx
+    const clips = [0, 1, 2, 3].map(direction => ({ ...clip, direction, url: `/${direction}.webp` }))
+    const rig = createHeroSkeleton(clips, true, () => {
+      const { image, factory } = createImage()
+      Object.assign(image, { complete: true, naturalWidth: 64, naturalHeight: 64 })
+      images.push(image)
+      return factory()
+    })
+    for (const direction of [0, 1, 2, 0, 3]) {
+      expect(rig.draw(ctx, 'shadowblade', { ...anim, direction }, 2)).toBe(true)
+    }
+    expect(images.map(image => image.src)).toEqual(['/0.webp', '', '/2.webp', '/3.webp'])
+    expect(rig.draw(ctx, 'shadowblade', { ...anim, direction: 0 }, 1)).toBe(true)
+    expect(images.map(image => image.src)).toEqual(['', '', '', '', '/0.webp'])
+    expect(rig.draw(ctx, 'knight', anim, 2)).toBe(false)
+    expect(images.every(image => image.src === '')).toBe(true)
   })
 })

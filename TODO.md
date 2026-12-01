@@ -11,6 +11,15 @@ evidence. Existing Canvas weapons, sprite atlases and portraits remain the fallb
 - [x] Identify the native density gaps: legacy Knight 340×345, Ranger 336×390 and Wizard 327×390 fail at least one nominal 3× display axis. Existing 448px specialization cells were resized from ~313px source art.
 - [x] Add a joint hierarchy with parent-relative transforms, ordered paint, rigid children, continuous gait sampling and 100ms interrupted-pose blending; focused rig and gait tests pass.
 - [x] Route the selected hero to one body owner in the actual renderer and preserve reduced-motion and same-character fallback; six RED/GREEN renderer regressions pass.
+- [x] Mount the review registry behind DEV, `es4HeroRigQa=1` and the directional migration switch. Ignore late imports after unmount. Release builds exclude the review query and atlases.
+- [x] Verify the Knight canonical E idle partition, sword/shield sides, ground contacts and RGBA atlas fingerprint. `QA_PENDING`.
+- [x] Verify the Ranger canonical E idle partition, bow socket, separate held projectile and RGBA atlas fingerprint. `QA_PENDING`.
+- [x] Verify the Wizard canonical E idle partition, staff socket, separate held effect and RGBA atlas fingerprint. `QA_PENDING`.
+- [x] Verify the Shadowblade canonical E and S idle partitions, dagger sides, ground contacts and RGBA atlas fingerprints. `QA_PENDING`.
+- [x] Verify the Spirit Summoner canonical E and S idle partitions, staff-facing occlusion, ground contacts and RGBA atlas fingerprints. `QA_PENDING`.
+- [x] Verify the Crimson Paladin canonical E, S, W and N idle partitions, anatomical right sword and left shield, direction-specific occlusion and RGBA atlas fingerprints. `QA_PENDING`.
+- [x] Generate six hidden-material swatches against the exact canonical battle sources, process with bare `towebp`, and verify native crop dimensions, decoded alpha, source and output hashes. Kept as uncalibrated `QA_PENDING` source material.
+- [x] Bound the selected hero's cache to three facing atlases and verify least-recently-used eviction, cleanup on clock rewind/hero switch and suppression in the menu with RED/GREEN regressions.
 - [ ] Author and verify missing overlap, equipment and all required native 3× directional parts. Record alpha, pivots, source hashes, exact handedness and max display envelope per part.
 - [ ] Validate a complete Knight rig in battle across all eight directions and all required animation states.
 - [ ] Validate a complete Ranger rig in battle across all eight directions and all required animation states.
@@ -129,6 +138,7 @@ Target branch: `feature/es4-adventurer-hall-skill-ecosystem`. Check an individua
 - [ ] Human art/animation acceptance of all required parts and motions; only then promote approved rig assets or change default. Keep unverified assets QA_PENDING.
 
 ### Recurring asset handoff and hero Batch 91 follow-up
+- [x] Verify that the optional Crimson Paladin Batch 91 atlas and manifest now exist in the tracked tree and that the atlas matches its manifest SHA-256. Four-frame Battle Scene timing and identity remain open below.
 - [ ] Confirm Crimson Paladin Batch 91 atlas and manifest at `src/assets/es2/production/heroes/crimson-paladin/candidates/attack-sw-2026-11-30-batch-91/`; missing in tree `29cca540`, despite existing optional loader. Verify actual hashes and four-frame timing before checking this item.
 - [x] Hero Batch 92 review record exists at `docs/art-review/hero-batch-92/selection.json` (6 shortlist / 11 hold, no runtime approval); source tree `29cca540`.
 - [ ] Hero Batch 93: verify shortlisted candidates against the exact 147px battle art, measure ground anchors, scale and contact/flight, recompute hashes and integrate only complete accepted cycles.
