@@ -63,9 +63,12 @@ describe('documented ES4 hero rig assets', () => {
     }
     const { provenance, integrity } = clip
     const source = provenance.source ?? provenance.canonicalWebp!
-    expect(source).toBe(['knight', 'ranger', 'wizard'].includes(clip.hero)
-      ? `src/assets/${clip.hero}.webp`
-      : `src/assets/es2/production/heroes/${clip.hero}/idle-ready@3x.webp`)
+    const northRun = file === 'shadowblade/n/manifest.json'
+    expect(source).toBe(northRun
+      ? 'src/assets/es2/production/heroes/shadowblade/candidates/n-2026-11-24-batch-5/source.webp'
+      : ['knight', 'ranger', 'wizard'].includes(clip.hero)
+        ? `src/assets/${clip.hero}.webp`
+        : `src/assets/es2/production/heroes/${clip.hero}/idle-ready@3x.webp`)
     expect(hash(readFileSync(source))).toBe(provenance.sourceSha256 ?? provenance.canonicalSha256)
     if (provenance.canonicalCell) {
       const [x, y, width, height] = provenance.canonicalCell
@@ -75,7 +78,17 @@ describe('documented ES4 hero rig assets', () => {
     }
     expect(clip.approval).toBe('QA_PENDING')
     expect(clip.native3x).toBe(false)
-    expect(clip.poses).toEqual(['idle'])
+    expect(clip.poses).toEqual(northRun ? ['run'] : ['idle'])
+    if (northRun) {
+      expect(clip.hero).toBe('shadowblade')
+      expect(clip.direction).toBe(6)
+      expect(clip.bones).toHaveLength(13)
+      expect(clip.bones.filter(bone => bone.role === 'cloth')).toHaveLength(1)
+      expect(clip.bones.filter(bone => bone.role === 'forearm')).toHaveLength(2)
+      expect(clip.bones.filter(bone => bone.role === 'shin')).toHaveLength(2)
+      expect(clip.atlas.every(size => size <= 1024)).toBe(true)
+      expect(clip.reference).toEqual([930, 1045])
+    }
     expect(clip.atlas[0] * clip.atlas[1] * 4).toBe(integrity?.decodedAtlasBytes ?? provenance.decodedBytesRgba8)
     expect(integrity?.decodedAlphaSha256 ?? provenance.alphaSha256).toMatch(hexDigest)
     checkWebp(join(root, dirname(file), 'hero-rig-atlas.webp'), clip.atlas,

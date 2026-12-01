@@ -1,6 +1,6 @@
 # ES4 Hero skeletal art review
 
-Every atlas here is `QA_PENDING`. The live production renderer keeps its existing assets. The review entry point is the real Vite development Battle Scene at `/?es4HeroRigQa=1` with `VITE_HERO_DIRECTIONAL_ANIMATIONS=1`. Select the matching hero in the normal menu. Only the exact listed facing and idle pose can claim the body draw. Windup, hold, movement, dash, attack, cast, Q, hurt, death and victory use the existing sprite paths. Reduced Motion, failed or wrong-sized decode, and missing or unsupported clips also use those paths. Combat logic continues to own timing, damage, hitboxes, equipment effects and projectiles.
+Every atlas here is `QA_PENDING`. The live production renderer keeps its existing assets. The review entry point is the real Vite development Battle Scene at `/?es4HeroRigQa=1` with `VITE_HERO_DIRECTIONAL_ANIMATIONS=1`. Select the matching hero in the normal menu. Only exact registered facing and pose can claim the body draw. Eleven canonical idle clips remain review-only. Batch 103 additionally registers Shadowblade N ordinary run only. All other movement, windup, hold, dash, attack, cast, Q, hurt, death and victory use existing sprite paths. Reduced Motion, failed or wrong-sized decode, and missing or unsupported clips also use those paths. Combat logic continues to own timing, damage, hitboxes, equipment effects and projectiles.
 
 | Hero | Review idle facings | Calibrated maximum display | Canonical source |
 | --- | --- | --- | --- |
@@ -20,3 +20,7 @@ The six WebPs in `overlap-materials/` are crops from two native ImageGen sheets.
 Batches 97–100 and 102 pass the historical binary inventory checks. Batch 101's local archives also passed ZIP verification. Those batches contain archival or incompatible sources, unverified anatomical sides, or missing joint overlap. Batch 91's provisional Paladin SW attack is a separate four-frame migration and supplies no skeletal idle or articulated overlap art.
 
 The review path reuses Battle's Canvas depth sort, animation clock and fallbacks. It opens a texture only for the selected hero and the requested supported facing, holds at most three facing images, and drops them for a different hero, clock rewind, menu, Reduced Motion or unmount. For production promotion, verify native authorship at three times the actual maximum drawn size, validate all articulated states in Battle, and register only the accepted artwork. Keep its same-hero fallback available.
+
+## Batch 103 — Shadowblade N run review
+
+The `shadowblade/n/` clip packs 13 native-pixel partitions from the prior locally imported six-piece redraw into one atlas. The original north run source remains the visual reference. The wider back and independent cape are requested changes; anatomy, occlusion overlap, hand sockets, in-game visual matching and motion approval remain pending. This is a generated-art candidate, not a canonical pixel reconstruction or production promotion. The existing development query and fallback rules remain unchanged; no additional ticker or rendering framework is introduced.
