@@ -1,0 +1,127 @@
+{
+  "status": "QA_PENDING",
+  "batch": 50,
+  "boss": "frost-sovereign",
+  "phase": 1,
+  "rigId": "frost-sovereign/phase-1",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "563fb769b4c4f35e79b0af3abe7a5741f8b2c20c",
+  "sourceGenerationId": "a66f1a02-47e2-4e97-9f25-35478d2747de",
+  "sourceSheetPixels": [
+    1536,
+    1024
+  ],
+  "sourceSheetSHA256": "1fe5b46162c46393aaeb8eb6edf2f66cd8a650e22d841ed6b8620c4789caba72",
+  "notes": "Original-pixel isolated component, 3 px alpha fringe, 12 px guard; screen-relative left/right; no upscaling. Arm source sheet labels excluded. Pivot, visual identity, joint overlap, actual maximum display envelope and native 3x pending. Do not auto-activate.",
+  "parts": [
+    {
+      "id": "upper-left",
+      "file": "upper-left.webp",
+      "png": "upper-left.png",
+      "sourcePixels": [
+        165,
+        229
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        153,
+        217
+      ],
+      "crop": [
+        205,
+        276,
+        346,
+        481
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "4b24895e809fc67ce7e702d7a46c63d844a61f1266850fb2c74624b9ec98a4a6",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 10268,
+      "webpSHA256": "fb67d8def14390b338ffeff57deee1dc1c3ef9db4139776e8a018422c6c73036"
+    },
+    {
+      "id": "upper-right",
+      "file": "upper-right.webp",
+      "png": "upper-right.png",
+      "sourcePixels": [
+        163,
+        228
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        151,
+        216
+      ],
+      "crop": [
+        369,
+        276,
+        508,
+        480
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "947b93f94befbfbdf4a3f1a90f4a3ee1e14c3e335a85cbb735c6fd6b9b48d9a9",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 10324,
+      "webpSHA256": "a3d7f8a6af19c8804a6802b62ccbc3c7343fedfd35eb8984b5a3fa3e39788a8b"
+    },
+    {
+      "id": "fore-left",
+      "file": "fore-left.webp",
+      "png": "fore-left.png",
+      "sourcePixels": [
+        153,
+        237
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        141,
+        225
+      ],
+      "crop": [
+        535,
+        277,
+        664,
+        490
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "89488c48bd8c91921e4eab699da1e038bc76bcc58345ca2192b2ecd150bfbdf6",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 9584,
+      "webpSHA256": "18eeb5b4b8e8e948b2d5d9d26734bf6a6762c7f94732b16cabdae21e2409eb23"
+    },
+    {
+      "id": "fore-right",
+      "file": "fore-right.webp",
+      "png": "fore-right.png",
+      "sourcePixels": [
+        185,
+        238
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        173,
+        226
+      ],
+      "crop": [
+        676,
+        277,
+        837,
+        491
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "78dc9e98a8948372f11184b4e53a5988d9c8c9362823e8f4021252a439aee587",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 10638,
+      "webpSHA256": "416f104476aebb0b444b75bd820ff91c2ff269d6f66269323f98bc5337d301bc"
+    }
+  ]
+}
