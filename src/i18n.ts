@@ -9,6 +9,14 @@ export const LOCALE_STORAGE_KEY = 'eclipse-survivors-locale'
 
 const english = new Map<string, string>([
   ["神話連戰","Mythic Rush"],
+  ["休養","Recover"],
+  ["強化","Enhance"],
+  ["下一位首領：{name}","Next boss: {name}"],
+  ["連戰已擊敗","Defeated"],
+  ["連戰下一位","Next"],
+  ["連戰待挑戰","Pending"],
+  ["此獎勵目前無法領取，請選擇其他項目。","This reward is unavailable. Choose another."],
+  ["神話連戰僅透過戰間獎勵成長，不發放永久獎勵。","Mythic Rush progression comes only from intermission rewards. No permanent rewards."],
   ["首領戰間休整","Boss intermission"],
   ["選擇一項獎勵，再繼續戰鬥","Choose one reward before continuing"],
   ["恢復最多 20% 已損生命","Recover up to 20% of missing HP"],

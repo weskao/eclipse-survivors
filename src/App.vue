@@ -16,6 +16,7 @@ import Es2Dialog from './components/es2/menu/Es2Dialog.vue'
 import { t, applyDocumentLocale } from './i18n'
 import HeroSpecialAction from './components/es2/hero-roster/HeroSpecialAction.vue'
 import ModeProgress from './components/es2/modes/ModeProgress.vue'
+import MythicRushIntermission from './components/es2/modes/MythicRushIntermission.vue'
 import WorldEventPanel from './components/es2/world-event-ui/WorldEventPanel.vue'
 import type { CombatHudActions, CombatHudFeed } from './components/es2/hud/model'
 import Es2MenuSystem from './components/es2/menu/Es2MenuSystem.vue'
@@ -288,16 +289,7 @@ onBeforeUnmount(() => {
     <template #result-cloud><Es2CloudAccount :cloud="cloud" :embers="ui.profile.embers" :notice="accountNotice" result /></template>
   </Es2MenuSystem>
   <Es2AccountToast v-if="ui.mode === 'menu' && accountNotice" :notice="accountNotice" />
-  <div v-if="ui.mode==='paused' && ui.mythicRush?.intermission && !ui.settingsOpen" class="es5-rush-overlay" role="dialog" aria-modal="true" :aria-label="t('首領戰間休整')">
-    <section class="es5-rush-choices">
-      <h2>{{ t('首領戰間休整') }} · {{ui.mythicRush.clears}}/4</h2>
-      <p>{{t('選擇一項獎勵，再繼續戰鬥')}}</p>
-      <button type="button" data-ui-sfx="managed" :disabled="ui.hud.hpPct>=100" @click="engine.chooseMythicIntermission?.('heal')">{{t('恢復最多 20% 已損生命')}}</button>
-      <button type="button" data-ui-sfx="managed" @click="engine.chooseMythicIntermission?.('upgrade')">{{t('隨機合法升級')}}</button>
-      <button type="button" data-ui-sfx="managed" @click="engine.chooseMythicIntermission?.('relic')">{{t('隨機合法聖物')}}</button>
-      <button type="button" data-ui-sfx="managed" @click="engine.goMenu()">{{t('返回大廳')}}</button>
-    </section>
-  </div>
+  <MythicRushIntermission v-if="ui.mode==='paused' && ui.mythicRush?.intermission && !ui.settingsOpen" :clears="ui.mythicRush.clears" :hp-pct="ui.hud.hpPct" :choose="engine.chooseMythicIntermission" @leave="engine.goMenu()" />
   <PauseOverlay :active="ui.mode === 'paused' && !ui.mythicRush?.intermission && !homeConfirmOpen && !ui.settingsOpen" @resume="engine.togglePause" @leave="requestHome" @settings="engine.openSettings" />
   <Es2Dialog :active="homeConfirmOpen" :title="t('返回主選單？')"
     :subtitle="t('戰鬥已暫停。返回主選單將結束本次遠征，未結算的戰鬥進度不會保留。確定要離開嗎？')"
@@ -313,9 +305,6 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .es5-rush-progress{padding:10px;border:1px solid #b99c729e;border-radius:10px;background:#201a2ad9;color:#f4e8d8;overflow-wrap:anywhere}
-.es5-rush-overlay{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;overflow:auto;background:#08101cda}
-.es5-rush-choices{width:min(100%,440px);display:grid;gap:10px;padding:20px;max-height:100%;overflow:auto;background:#172235;color:#f5e9d3;border:1px solid #b99c72;border-radius:16px;box-sizing:border-box}
-.es5-rush-choices h2,.es5-rush-choices p{margin:0;overflow-wrap:anywhere}.es5-rush-choices button{min-height:44px;border:1px solid #b99c72;border-radius:8px;background:#29384e;color:inherit;padding:8px;cursor:pointer}.es5-rush-choices button:disabled{opacity:.5;cursor:not-allowed}.es5-rush-choices button:focus-visible{outline:2px solid #e9c17c;outline-offset:2px}
 
  .es2-world-markers { position: fixed; inset: 0; z-index: 9; pointer-events: none; }
 .es2-world-marker { position: absolute; transform: translate(-50%, -50%); pointer-events: auto;

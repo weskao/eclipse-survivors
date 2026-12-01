@@ -58,3 +58,8 @@ Base `54da3cb271eab7a314f603abce448f04c138dc00`. The existing seeded `describeCh
 ## M02 intermission versus XP choice collision
 
 Base `d2f400480dfc0ab86e10c204a0136d99c80fdd37`; exact-head ecosystem #46709359706 verify #142864290118 RED: engine.test.ts expected paused, received level after a real boss kill; typecheck TS2741 missing activeModifier in run-config fixture. Candidate decision: M02 uses only the three committed intermission choices for progression (no ordinary XP drops or XP level-ups, including summons); retain kill count, damage and defeat cues. Add direct progression/combat regressions and strengthen the existing four-real-kill host test without relaxing its pause assertion. Extracted actual addXp body with minimal fixture: RED 1 failed / 1 passed → GREEN 2/2. Ordinary modes unchanged; repair the required snapshot field. Full exact-head CI and player/balance approval pending.
+
+
+## M02 shared intermission UI and motion
+
+Base `d7ac14d04b884685bf284ec33a5637743fd9c0ca`. Replace bespoke modal with shared Es2Dialog for focus and dismissal policy. The ordered boss progression uses the immutable runtime order, real HP controls heal availability, reward failures stay visible, and all new text is bilingual. Responsive 3-card rewards adapt to stacked compact portrait and short landscape. Finite CSS opacity/transform/seal animations reuse the global accessibility policy, no animation loop, renderer, listener or dependency added by the component. Added component Vitest before wiring; full component RED/GREEN and viewport screenshot verification not executed locally (connector-only environment). Do not claim visual acceptance until real browser evidence.

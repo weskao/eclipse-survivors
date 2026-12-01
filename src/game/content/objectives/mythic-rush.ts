@@ -3,7 +3,8 @@ import { advanceRunClock } from '../../math'
 import type { Mob } from '../../types'
 import type { BossId } from '../bosses/definitions'
 
-const order: readonly BossId[] = ['abyss-monarch','frost-sovereign','infernal-titan','eclipse-seraph']
+export const MYTHIC_RUSH_ORDER: readonly BossId[] = Object.freeze(['abyss-monarch','frost-sovereign','infernal-titan','eclipse-seraph'] as const)
+const order = MYTHIC_RUSH_ORDER
 type Choice = 'heal' | 'upgrade' | 'relic'
 type Status = 'active' | 'victory' | 'defeat' | 'withdrawn'
 
