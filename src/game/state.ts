@@ -34,6 +34,7 @@ export function createHero(job: JobId): Hero {
 export function resetRun(s: GameState): void {
   delete s.hall
   delete s.difficulty
+  delete s.endgameModifiers
   s.hero = createHero(s.choice)
   s.content = { levels: {}, cooldowns: {}, effects: [] }
   s.mobs = []; s.fallenMobs = []; s.shots = []; s.enemyShots = []; s.stars = []; s.fx = []; s.swipes = []

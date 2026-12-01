@@ -356,3 +356,12 @@ describe('shared expedition art contract', () => {
     expect(wrapper.get('[data-mode="quick"] .es2-mode-sigil img').attributes('src')).toContain('quick@3x.webp')
   })
 })
+
+it('displays the actual live rotation modifier and reward-free candidate notice',async()=>{
+  const wrapper=mount(ModeProgress,{props:{state:createObjectiveState('chaos-arena'),preview:{enemyHp:1.56,enemyDamage:1.24,spawnFrequency:1.38,activeModifier:'armor'}}})
+  wrappers.push(wrapper)
+  expect(wrapper.get('[data-es5-endgame-preview]').text()).toContain('156%')
+  expect(wrapper.get('[data-es5-endgame-preview]').text()).toContain('124%')
+  await wrapper.setProps({preview:undefined})
+  expect(wrapper.find('[data-es5-endgame-preview]').exists()).toBe(false)
+})

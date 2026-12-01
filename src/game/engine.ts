@@ -190,6 +190,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   const hall = hallFeature()
   if (opts.screeningDifficulty !== undefined && (!unlockedPlaytest || !hall.playable || emulator || opts.profileStore))
     throw new Error('Difficulty screening requires isolated DEV Hall storage')
+  const endgameEnabled = import.meta.env.VITE_ES5_ENDGAME === '1' && unlockedPlaytest && hall.playable && !emulator && !opts.profileStore && !opts.contentPacks && opts.screeningDifficulty === undefined
+  let endgameActive = false
   const namespace = emulator ? 'emulator.' + runtime.projectId : 'account'
   const scopedStorage = (uid: string | null) => {
     if (!uid && !emulator) return undefined
@@ -572,7 +574,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     ui.resultSkills = h ? snapshotResultSkills(h, contentRegistry, s) : []
     ui.runResult = stats
     let saveWarning = ''
-    if (metaStore) {
+    if (endgameActive) { ui.rewards = { embers: 0, newAchievements: [], newCosmetics: [] } }
+    else if (metaStore) {
       const before = metaStore.get()
       const modeId = isObjectiveModeId(stats.mode) ? 'modes:' + stats.mode : stats.mode
       const previous = before.state?.modeRecords[modeId]
@@ -652,6 +655,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     ui.worldEventChoice = null
     ui.worldEventMarkers = []
     resetRun(s)
+    endgameActive = endgameEnabled && (ui.runMode === 'endless-eclipse' || ui.runMode === 'chaos-arena')
+    ui.endgamePreview = undefined
     if (difficulty) s.difficulty = difficulty
     s.directorSeed = Math.floor(random() * 0x100000000)
     lastHapticAt = -Infinity
@@ -659,7 +664,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     objectiveRuntime = isObjectiveModeId(ui.runMode)
       ? createObjectiveRuntime(ui.runMode, (_state, evaluation) => {
         if (s.mode === 'play' || s.mode === 'level') end(evaluation.status === 'victory')
-      })
+      }, endgameActive ? { endlessAbyss: ui.runMode === 'endless-eclipse', chaosRotationSeed: ui.runMode === 'chaos-arena' ? s.directorSeed : undefined } : {})
       : null
     chaosDirector = ui.runMode === 'chaos-arena' ? createWaveDirector({ mode: 'chaos-arena', seed: s.directorSeed }) : null
     nextChaosAttempt = 0
@@ -674,6 +679,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (heroSpecialization) pixiVfx?.warm()
     hooks.content?.(s, { type: 'reset' })
     s.runMode = ui.runMode
+    refreshEndgameDifficulty()
     s.cosmetic = displayProfile().equippedCosmetics[s.choice]
     const saved = metaStore?.get()
     const unlocked = saved?.status === 'ready' ? saved.state : null
@@ -830,6 +836,14 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     finishPurchase(result.ok, reason, researchCelebrationVariant(id, before, result.state))
   }
 
+  function refreshEndgameDifficulty(): void {
+    if (!endgameActive || !objectiveRuntime) return
+    const next = objectiveRuntime.difficulty(), previous = s.endgameModifiers
+    if (previous && previous.enemyHp === next.enemyHp && previous.enemyDamage === next.enemyDamage && previous.spawnFrequency === next.spawnFrequency && previous.activeModifier === next.activeModifier) return
+    s.endgameModifiers = Object.freeze(next)
+    ui.endgamePreview = s.endgameModifiers
+  }
+
   function advance(dt: number): void {
     // Event choices are deliberate atomic transactions; gameplay cannot run
     // underneath the modal, even when the underlying screen is still 'play'.
@@ -842,6 +856,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     // Use the authoritative combat clock, never the paused ambient clock.
     if (objectiveRuntime && (ui.mode === 'play' || ui.mode === 'level')) {
       objectiveRuntime.tick(s.time - objectiveRuntime.snapshot().seconds, true)
+      refreshEndgameDifficulty()
       if (ui.mode === 'level') ui.objectiveProgress = objectiveRuntime.snapshot()
     }
     if (ui.bossPhaseReveal && (s.time >= ui.bossPhaseReveal.expiresAt || !s.mobs.some(m => m.hp > 0 && m.bossArtId === ui.bossPhaseReveal?.boss))) ui.bossPhaseReveal = null
@@ -879,6 +894,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         const decision = chaosDirector.advance({ timeSeconds: s.time, activeMobs: s.mobs.length + other,
           hero, viewport: { width: Math.max(1, s.W), height: Math.max(1, s.H) }, completedWaves: objectiveRuntime.snapshot().waves,
           completedBosses: objectiveRuntime.snapshot().bosses,
+          ...(endgameActive && s.endgameModifiers ? { cohortMultiplier: s.endgameModifiers.spawnFrequency / MODES['chaos-arena'].modifiers.spawnFrequency } : {}),
           canSpawnAt: (x, y, radius) => pointIsClear(s.currentScene, { x, y }, Math.max(32, radius)) })
         if (decision.waveIndex === plan.waveIndex) {
           const cohort = []
@@ -1545,6 +1561,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       pendingObjectiveRelic = null
       objectiveRuntime = null
       ui.objectiveProgress = null
+      ui.endgamePreview = undefined
+      endgameActive = false
       heroSpecialization = null
       ui.heroSpecial = null
       syncMenuSelection()

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { getMode, MODES } from '../../../meta/modes'
 import type { RunModeId } from '../../../meta/types'
-import { resolveRunConfig, type DifficultyId } from './run-config'
+import { resolveRunConfig, runModifiers, type DifficultyId } from './run-config'
 
 const initial = ['d0', 'd1'] as const
 const all = ['d0', 'd1', 'd2'] as const
@@ -41,4 +41,12 @@ describe('Stage 02 candidate difficulty snapshot', () => {
     expect(Object.isFrozen(run.modifiers)).toBe(true)
     expect(getMode('quick').modifiers.enemyHp).toBe(1)
   })
+})
+
+it('uses an absolute live endgame snapshot without multiplying the mode baseline again',()=>{
+  const live={enemyHp:1.56,enemyDamage:1.24,spawnFrequency:1.38}
+  expect(runModifiers({runMode:'chaos-arena',endgameModifiers:live})).toBe(live)
+  const fixed=resolveRunConfig('chaos-arena','d2',true,all)
+  expect(runModifiers({runMode:'chaos-arena',difficulty:fixed})).toBe(fixed.modifiers)
+  expect(runModifiers({runMode:'chaos-arena'})).toBe(getMode('chaos-arena').modifiers)
 })

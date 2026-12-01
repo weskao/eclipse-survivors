@@ -38,3 +38,8 @@ At a60fe522e47a1027de9a704b888c428f3df0a400, ecosystem #46596039355 verify 14246
 ## Boss zone lifetime boundary
 
 Base 2616d16d8e3df08c59714ed8757eaafb388df4b8; original controller blob c01d3a30c2eada1bfedee382987a0b6c7c1682c2. Port the Stage 01 0a498c3a exact shared hazard-function fix and real Darkness Field controller regression without changing stage-specific mechanics. Local extracted actual function with strike fixture: RED 2 failed / 3 passed → GREEN 5/5. Strictly pre-expiry scheduled pulses only, including valid terminal pulses; preserve cadence and one pulse per tick. Actual integrated Vitest and full CI pending; no balance or release acceptance.
+
+
+## Live M03/M06 isolated stat and rotation host slice
+
+Local Node v22.16.0 exact runModifiers body with mode fixture: RED 1 failed / 2 passed → GREEN 3/3. Actual engine, resolver and Vue regressions written first; full Vitest pending. Opt-in unlocked Hall DEV VITE_ES5_ENDGAME=1 only on selected Endless Eclipse or Chaos Arena, excluding screening tier, custom profile/content and emulator. Real objective clock and seeded rotation feed absolute legacy spawn and boss modifiers (no second mode multiplier); new ordinary actor HP/ATK/frequency, future boss attacks and bounded Chaos cohort counts read the live snapshot. Existing living actors' HP is never reset. Current mutation and actual stat snapshot displayed, permanent payout disabled; other modes unchanged. Faction active attack scaling remains original; new distinct epoch encounter/hazard content, M02 mythic rush, separate records/receipt, full browser/device and paired balance acceptance remain open. No release/production activation.

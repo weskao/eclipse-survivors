@@ -3,12 +3,12 @@ import { t } from '../../../i18n'
 import { computed } from 'vue'
 import Es2ModeSigil from './Es2ModeSigil.vue'
 import { getObjectiveMode } from '../../../game/content/modes/definitions'
-import { evaluateObjective, getObjectiveDifficulty, type ObjectiveState } from '../../../game/content/objectives/evaluator'
+import { evaluateObjective, getObjectiveDifficulty, type ObjectiveState, type ObjectiveDifficulty } from '../../../game/content/objectives/evaluator'
 
-const props = defineProps<{ state: ObjectiveState }>()
+const props = defineProps<{ state: ObjectiveState; preview?: ObjectiveDifficulty }>()
 const rule = computed(() => getObjectiveMode(props.state.mode))
 const result = computed(() => evaluateObjective(props.state))
-const difficulty = computed(() => getObjectiveDifficulty(props.state))
+const difficulty = computed(() => props.preview ?? getObjectiveDifficulty(props.state))
 const outcome = computed(() => props.state.status === 'victory' ? '挑戰勝利'
   : props.state.status === 'withdrawn' ? '主動撤退'
   : props.state.status === 'defeat' ? '挑戰失敗'
@@ -37,7 +37,8 @@ const progressLabel = computed(() => result.value.progress.required === null
     <div class="es2-mode-progress-extra">
       <small v-if="state.mode === 'relic-hunt'">{{ t("聖物完整度") }} {{ state.relicIntegrity }}%</small>
       <small v-if="difficulty.activeModifier">{{ t("目前異變：") }}{{ t(difficulty.activeModifier) }}</small>
-      <small v-if="state.status !== 'active'">{{ t("預估餘燼：") }}{{ result.rewards.embers }}</small>
+      <small v-if="preview" data-es5-endgame-preview>{{ t('候選終局試玩 · 無永久獎勵') }} · {{ t('生命 {hp}% · 傷害 {damage}% · 生成 {spawn}%', {hp: Math.round(preview.enemyHp*100), damage:Math.round(preview.enemyDamage*100), spawn:Math.round(preview.spawnFrequency*100)}) }}</small>
+      <small v-if="state.status !== 'active' && !preview">{{ t("預估餘燼：") }}{{ result.rewards.embers }}</small>
     </div>
   </section>
 </template>

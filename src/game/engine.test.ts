@@ -1,3 +1,6 @@
+import { spawnMob as spawnEndgameMob } from './spawn'
+import { BALANCE as ENDGAME_BALANCE } from './config'
+import { getObjectiveDifficulty as expectedEndgameDifficulty } from './content/objectives/evaluator'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createEngine, type Engine } from './engine'
 import { createMetaProgressionStore, META_V3_HEAD_KEY, META_V3_SLOT_KEYS } from './content/meta/store'
@@ -1123,5 +1126,50 @@ describe('settled expedition equipment', () => {
     expect(snapshot?.find(skill => skill.id === 'damage')?.level).toBe(3)
     engine.start()
     expect(engine.ui.resultSkills).toEqual([])
+  })
+})
+
+describe('Stage 08 isolated live endgame candidate',()=>{
+  it.each(['chaos-arena','endless-eclipse'] as const)('applies %s absolute dynamic stats to actual new actors and never settles',mode=>{
+    vi.stubEnv('DEV',true);vi.stubEnv('VITE_ES4_HALL','1');vi.stubEnv('VITE_ES2_UNLOCKED','1');vi.stubEnv('VITE_ES5_ENDGAME','1')
+    try {
+      const instance=createEngine({audio:new SpyAudio()})
+      instance.state.W=1280;instance.state.H=720
+      instance.selectRunMode(mode);instance.selectHero('knight')
+      const before=structuredClone(instance.ui.metaState)
+      instance.start()
+      const s=instance.state,hero=s.hero!
+      expect(instance.cloudWallet).toBeUndefined()
+      const initial=expectedEndgameDifficulty(instance.ui.objectiveProgress!,mode==='endless-eclipse',mode==='chaos-arena'?s.directorSeed:undefined)
+      expect(s.endgameModifiers).toEqual(initial)
+      expect(instance.ui.endgamePreview).toEqual(initial)
+      s.mobs=[]
+      const old=spawnEndgameMob(s,undefined,0,{type:'slime',elite:false})!
+      const hp=old.max
+      hero.inv=100;hero.attack=10
+      s.time=mode==='endless-eclipse'?180:60
+      instance.advance(.033)
+      const current=s.endgameModifiers!
+      expect(current.activeModifier).not.toBe(initial.activeModifier)
+      const fresh=spawnEndgameMob(s,undefined,0,{type:'slime',elite:false})!
+      expect(fresh.max).toBe(Math.round((ENDGAME_BALANCE.enemies.baseHp.slime+Math.floor(s.time/ENDGAME_BALANCE.enemies.levelPeriodSeconds)*ENDGAME_BALANCE.enemies.hpPerLevel)*current.enemyHp))
+      expect(old.max).toBe(hp)
+      instance.togglePause();const paused=s.endgameModifiers
+      instance.advance(10);expect(s.endgameModifiers).toBe(paused)
+      instance.togglePause()
+      hero.hp=1;hero.inv=0;hero.dash=0;hero.attack=10
+      s.mobs=[{x:hero.x,y:hero.y,type:'slime',hp:30,max:30,r:18,speed:0,dmg:50,phase:0,hit:0,slow:0,stagger:0,kx:0,ky:0,ai:{state:'attack',timer:.1,attack:'pounce',aimX:hero.x,aimY:hero.y,dirX:0,dirY:0,cycle:0}}]
+      instance.advance(.016)
+      expect(s.mode).toBe('result')
+      expect(instance.ui.metaState).toEqual(before)
+      expect(instance.ui.rewards).toEqual({embers:0,newAchievements:[],newCosmetics:[]})
+      instance.goMenu();instance.selectRunMode('quick');instance.start()
+      expect(s.endgameModifiers).toBeUndefined()
+      expect(instance.ui.endgamePreview).toBeUndefined()
+    }finally{vi.unstubAllEnvs()}
+  })
+  it('keeps the normal mode unchanged without explicit opt-in',()=>{
+    vi.stubEnv('VITE_ES5_ENDGAME','0')
+    try{const instance=createEngine({audio:new SpyAudio()});instance.selectRunMode('chaos-arena');instance.start();expect(instance.state.endgameModifiers).toBeUndefined()}finally{vi.unstubAllEnvs()}
   })
 })

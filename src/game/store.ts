@@ -135,6 +135,7 @@ export interface UiState {
   runMode: RunModeId
   /** Only actual objective-runtime evidence; null for original four modes. */
   objectiveProgress: ObjectiveState | null
+  endgamePreview?: import('./content/objectives/evaluator').ObjectiveDifficulty
   worldEventMarkers: readonly ActiveWorldEvent[]
   worldEventChoice: { event: ActiveWorldEvent; options: readonly WorldEventOption[]; feedback: string | null } | null
   profile: Profile

@@ -179,6 +179,7 @@ export interface GameState {
   runMode: RunModeId
   /** Present only in the isolated Stage 02 screening path. */
   difficulty?: import('./content/difficulty/run-config').RunDifficultyConfig
+  endgameModifiers?: import('./content/objectives/evaluator').ObjectiveDifficulty
   cosmetic: CosmeticId
   combatTelemetry: import('./combat-telemetry').CombatTelemetry
   directorSeed: number

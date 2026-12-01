@@ -198,7 +198,7 @@ onBeforeUnmount(() => {
     :health-motion="accessibilityPreferences.reducedMotion"
   >
     <template v-if="ui.mode === 'play' && ui.objectiveProgress" #mode-progress>
-      <ModeProgress :state="ui.objectiveProgress" />
+      <ModeProgress :state="ui.objectiveProgress" :preview="ui.endgamePreview" />
     </template>
   </CombatHud>
   <HeroSpecialAction

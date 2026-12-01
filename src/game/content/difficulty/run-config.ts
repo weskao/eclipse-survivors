@@ -32,8 +32,8 @@ export type RunDifficultyConfig = ReturnType<typeof resolveRunConfig> | ReturnTy
 export type RunModifiers = Readonly<{ enemyHp: number; enemyDamage: number; spawnFrequency: number; enemySpeed?: number }>
 
 /** No allocations in consumers; use the original static mode config when absent. */
-export function runModifiers(state: Pick<GameState, 'runMode' | 'difficulty'>): RunModifiers {
-  return state.difficulty?.modifiers ?? getMode(state.runMode).modifiers
+export function runModifiers(state: Pick<GameState, 'runMode' | 'difficulty' | 'endgameModifiers'>): RunModifiers {
+  return state.endgameModifiers ?? state.difficulty?.modifiers ?? getMode(state.runMode).modifiers
 }
 
 export type MasteryDifficultyId = keyof typeof BALANCE.difficulties.masteryCandidates

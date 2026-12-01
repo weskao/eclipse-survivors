@@ -122,6 +122,8 @@ export interface WaveFrame {
   readonly activeWave?: boolean
   /** Reserved but not yet fully materialized actors (telegraphs/spawn queues). */
   readonly pendingActors?: number
+  /** Explicit isolated Chaos candidate: relative cohort count, still capped by shared actor budget. */
+  readonly cohortMultiplier?: number
   readonly playing?: boolean
   /** Reject walls, hazards, blocked terrain or other gameplay restrictions. */
   readonly canSpawnAt?: (x: number, y: number, radius: number) => boolean
@@ -301,6 +303,7 @@ export function createWaveDirector(opts: { mode: WaveModeId; seed: number }): Wa
   function advance(frame: WaveFrame): WaveDecision {
     const t = frame.timeSeconds
     validTime(t)
+    if (frame.cohortMultiplier !== undefined && (!Number.isFinite(frame.cohortMultiplier) || frame.cohortMultiplier <= 0 || mode !== 'chaos-arena')) throw new RangeError('Invalid cohort multiplier')
     if (t < lastTime) throw new RangeError('Wave time cannot move backwards; call reset()')
     if (!Number.isInteger(frame.activeMobs) || frame.activeMobs < 0 ||
         ![frame.hero.x, frame.hero.y, frame.viewport.width, frame.viewport.height].every(Number.isFinite) ||
@@ -374,7 +377,7 @@ export function createWaveDirector(opts: { mode: WaveModeId; seed: number }): Wa
         const nextWave = (frame.completedWaves ?? 0) + 1
         if (nextWave <= waveTimes.length && t >= waveTimes[nextWave - 1]! &&
             !frame.activeWave && lastChaosWave !== nextWave && available > 0) {
-          const count = Math.min(6 + Math.floor(nextWave / 2), MAX_SPAWN_BUDGET, available)
+          const count = Math.min(Math.max(1, Math.round((6 + Math.floor(nextWave / 2)) * (frame.cohortMultiplier ?? 1))), MAX_SPAWN_BUDGET, available)
           const pattern = PATTERNS[(nextWave - 1 + (seed % 3) + 3) % 3]!
           for (let i = 0; i < count; i++) {
             const enemy = composition(pattern, nextWave, i, wave.danger)

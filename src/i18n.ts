@@ -8,6 +8,8 @@ export interface LocaleStorage { getItem(key: string): string | null; setItem(ke
 export const LOCALE_STORAGE_KEY = 'eclipse-survivors-locale'
 
 const english = new Map<string, string>([
+  ["候選終局試玩 · 無永久獎勵","Candidate endgame · No permanent rewards"],
+  ["生命 {hp}% · 傷害 {damage}% · 生成 {spawn}%","HP {hp}% · Damage {damage}% · Spawn {spawn}%"],
   ["暗影突襲","Shadow dash"],
   ["迂迴接近後快速突進攻擊。","Strafes before rapidly dashing into attack range."],
   ["死靈召喚","Raise minions"],
