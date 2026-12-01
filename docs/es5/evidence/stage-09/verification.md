@@ -15,3 +15,6 @@ Base `5a5f70e939d71a9e3123108033ed10ebe8ff2ff5`. Uses a versioned key per exact 
 ## Hall CI portability remediation
 
 Pre-change e50b8a1: #46495341898 attempt 2 verify succeeded; Hall failed on WebKit desktop native page crash (job 142351443855). Stage 11 0abd2ed #46498212917 attempt 2 passed all six jobs with native macOS WebKit Hall shards and Linux gameplay. Port that exact Hall matrix/selector/test and minimal script transform (byte equal); preserve Stage 09 triggers, verify job, all 14 Hall checks, Linux gameplay/contact and package tests. No weakened assertions or timeout. Linux WPE-specific crash root cause still open. Current exact-head CI pending.
+
+
+Follow-up: #46563104348 passed verify and all four Hall shards, but gameplay contact evidence failed because the Stage 09 branch did not previously contain the contact browser script or HTML harness. Port both exact files from verified Stage 11 0abd2ed; all imported runtime modules compared identical blobs, including contact, rendering, hero assets, performance and accessibility modules. Keep contact assertions and original controls/result/Hall coverage; no skip. Reverify exact HEAD.
