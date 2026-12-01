@@ -15,3 +15,7 @@ Pre-change e0adc0d: #46498139829 attempt 2 verify succeeded; Hall failed on WebK
 ## Verified Chapter III guard and browser matrix at ffe493e
 
 Full CI #46563160588 succeeded: verify 142355484216 (284 Vitest files, 2848 passed, 28 skipped, typecheck/build/check-release), all five native Hall/Linux gameplay jobs passed. Mark the exact receipt guard and portability subtasks, not Chapter III host integration, map, B05, art, device or release acceptance. Documentation follow-up changes no runtime or workflow.
+
+## Verified matching committed run reward
+
+At 1fd645582cf399ebe6323d4bfb68d216856633d7, ecosystem #46655381644 passed all six jobs; verify: 284 Vitest files, 2849 passed, 28 skipped; chapter unlock tests 7/7. Exact matching reward ID/type required; zero-valued run reward remains valid. Mark only this guard, not the chapter host, artwork, combat or release gates. Documentation-only follow-up.
