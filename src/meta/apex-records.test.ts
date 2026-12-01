@@ -36,3 +36,25 @@ it('requires exact persisted bytes before acknowledging a local personal best',(
     if(kind==='normal')expect(readApexPersonalBest(storage,challenge)).toEqual(next)
   }
 })
+
+
+describe('AT03 actual duel personal best ordering',()=>{
+  const win={kills:1,seconds:100,level:1,victory:true}
+  const loss={kills:2,seconds:300,level:1,victory:false}
+  const memory=()=>{const data=new Map<string,string>();return {getItem:(k:string)=>data.get(k)??null,setItem:(k:string,v:string)=>{data.set(k,v)}}}
+  it('keeps a victory above any failed attempt, and the fastest win above slower clears',()=>{
+    const storage=memory(),challenge=createMythicApexChallenge('abyss-monarch','ranger',42,'test')!
+    expect(recordApexPersonalBest(storage,challenge,loss).status).toBe('saved')
+    expect(recordApexPersonalBest(storage,challenge,win)).toEqual({status:'saved',best:win})
+    expect(recordApexPersonalBest(storage,challenge,loss)).toEqual({status:'unchanged',best:win})
+    const fast={...win,seconds:80}
+    expect(recordApexPersonalBest(storage,challenge,fast)).toEqual({status:'saved',best:fast})
+    expect(recordApexPersonalBest(storage,challenge,{...win,kills:10,seconds:200})).toEqual({status:'unchanged',best:fast})
+    expect(readApexPersonalBest(storage,challenge)).toEqual(fast)
+  })
+  it('keeps other modes on the original kills-first comparator',()=>{
+    const storage=memory(),challenge=createHeroApexChallenge('ranger',42,'test')!
+    recordApexPersonalBest(storage,challenge,win)
+    expect(recordApexPersonalBest(storage,challenge,loss)).toEqual({status:'saved',best:loss})
+  })
+})

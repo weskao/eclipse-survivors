@@ -532,6 +532,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (!hero) return
     const sc = currentSceneInfo(s)
     const sceneTitle = `${sc.name} · ${sc.label}`
+    const displaySeconds = mythic ? Math.ceil(Math.max(0, BALANCE.bosses.mythicTrial.timeLimitSeconds - s.time)) : Math.floor(s.time)
     const boss = s.mobs.find(e => e.type === 'boss' && e.hp > 0)
     const xpPct = minmax(hero.xp / hero.need * 100, 0, 100)
     ui.hud = {
@@ -542,11 +543,11 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       xpPct,
       kill: s.kill,
       combo: s.killStreak.current > 1 ? { count: s.killStreak.current } : undefined,
-      timer: `${pad2(Math.floor(s.time / 60))}:${pad2(Math.floor(s.time % 60))}`,
+      timer: `${pad2(Math.floor(displaySeconds / 60))}:${pad2(displaySeconds % 60)}`,
       bossPct: boss ? Math.max(0, boss.hp / boss.max * 100) : null,
       bossCriticalVersion: boss ? healthCriticalVersion(boss) : 0,
       sceneTitle,
-      quest: boss ? `最終決戰 · ${sc.name}` : sceneTitle,
+      quest: mythic ? '神話試煉 · 剩餘時間' : boss ? `最終決戰 · ${sc.name}` : sceneTitle,
       skills: equippedSkillHud(hero, contentRegistry, s),
     }
     ui.heroSpecial = heroSpecialization?.snapshot() ?? null

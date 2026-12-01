@@ -1274,6 +1274,7 @@ describe('AT03 live mythic duel', () => {
       expect(engine.state.mobs).toHaveLength(1)
       expect(engine.state.mobs[0]).toMatchObject({type:'boss',bossArtId:bossId,max:hp,sequentialPhaseGate:true})
       expect(engine.state.bossSpawned).toBe(true)
+      expect(engine.ui.hud.timer).toBe('08:00')
       expect(engine.cloudWallet).toBeUndefined()
       expect(engine.apexChallenge?.ruleset).toBe('apex-mythic-v1')
       engine.state.hero!.inv=100
@@ -1330,4 +1331,22 @@ describe('AT03 live mythic duel', () => {
       expect(engine.ui.runResult).toMatchObject({victory:false,bossDefeated:false})
     } finally {vi.unstubAllEnvs()}
   })
+})
+
+
+it('AT03 shows the remaining simulation clock and freezes it on pause',()=>{
+  vi.stubEnv('DEV',true);vi.stubEnv('VITE_ES4_HALL','1');vi.stubEnv('VITE_ES2_UNLOCKED','1')
+  try {
+    const engine=createEngine({audio:new SpyAudio(),apex:{kind:'mythic',bossId:'frost-sovereign',hero:'knight',seed:42,buildVersion:'test'}})
+    engine.state.W=1280;engine.state.H=720;engine.start()
+    engine.state.hero!.inv=100
+    for(let i=0;i<40;i++)engine.advance(.033)
+    expect(engine.ui.hud.timer).toBe('07:59')
+    const before=engine.ui.hud.timer
+    engine.togglePause();engine.advance(10)
+    expect(engine.ui.hud.timer).toBe(before)
+    engine.togglePause()
+    for(let i=0;i<34;i++)engine.advance(.033)
+    expect(engine.ui.hud.timer).toBe('07:58')
+  }finally{vi.unstubAllEnvs()}
 })

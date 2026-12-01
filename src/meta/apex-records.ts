@@ -30,9 +30,13 @@ export function recordApexPersonalBest(storage: RecordStorage, challenge: Challe
   try { best = decodeBest(storage.getItem(key)) } catch { return { status: 'unavailable', best: null } }
   const candidate = parseBest(result)
   if (!candidate) return { status: 'invalid', best }
-  // Candidate ranking follows the existing profile's kills-first, longer-survival tie-break.
-  if (best && (candidate.kills < best.kills || (candidate.kills === best.kills && candidate.seconds <= best.seconds)))
-    return { status: 'unchanged', best }
+  // A named duel is a speed-clear challenge, not an ordinary survival leaderboard.
+  if (best) {
+    const improves = challenge.ruleset === 'apex-mythic-v1' && (candidate.victory || best.victory)
+      ? candidate.victory && (!best.victory || candidate.seconds < best.seconds)
+      : candidate.kills > best.kills || (candidate.kills === best.kills && candidate.seconds > best.seconds)
+    if (!improves) return { status: 'unchanged', best }
+  }
   try {
     const bytes = JSON.stringify(candidate)
     storage.setItem(key, bytes)

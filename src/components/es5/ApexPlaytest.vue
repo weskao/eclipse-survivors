@@ -123,7 +123,7 @@ watch(() => active.value?.ui.mode, (mode, previous) => {
         <strong>{{ challenge.ruleset }}</strong><span>Seed {{ challenge.seed }} · v{{ challenge.buildVersion }}</span>
         <span>{{ heroes.find(h => h.id === challenge?.snapshot.hero)?.[getLocale() === 'en' ? 'nameEn' : 'name'] }} · {{ challenge.snapshot.spent }}/{{ challenge.snapshot.budget }}</span>
         <span v-if="kind === 'daily'">{{ date }} UTC</span>
-        <span>{{ t('個人最佳紀錄') }}: {{ best ? best.kills + ' · ' + best.seconds + 's' : '—' }}</span>
+        <span>{{ t('個人最佳紀錄') }}: {{ best ? (kind === 'mythic' ? t(best.victory ? '最快通關 {seconds} 秒' : '最長生存 {seconds} 秒', { seconds: best.seconds }) : best.kills + ' · ' + best.seconds + 's') : '—' }}</span>
       </div>
       <p v-if="error" role="alert">{{ error }}</p>
       <button class="apex-launch" data-apex-launch type="button" :disabled="!challenge" @click="launch">{{ t('踏入幽暮之門') }}</button>

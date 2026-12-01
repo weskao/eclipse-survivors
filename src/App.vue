@@ -288,7 +288,8 @@ onBeforeUnmount(() => {
       <div v-if="engine.apexChallenge" data-es5-apex-result role="status">
         <strong v-if="'bossId' in engine.apexChallenge">{{ t('神話 · {boss}', { boss: t(BOSS_DEFINITIONS[engine.apexChallenge.bossId].title) }) }}</strong>
         <strong>{{ t('個人最佳紀錄') }}</strong>
-        <p v-if="engine.apexPersonalBest">{{ t('擊敗 {kills} · 存活 {seconds} 秒', { kills: engine.apexPersonalBest.kills, seconds: engine.apexPersonalBest.seconds }) }}</p>
+        <p v-if="engine.apexPersonalBest && 'bossId' in engine.apexChallenge">{{ t(engine.apexPersonalBest.victory ? '最快通關 {seconds} 秒' : '最長生存 {seconds} 秒', { seconds: engine.apexPersonalBest.seconds }) }}</p>
+        <p v-else-if="engine.apexPersonalBest">{{ t('擊敗 {kills} · 存活 {seconds} 秒', { kills: engine.apexPersonalBest.kills, seconds: engine.apexPersonalBest.seconds }) }}</p>
         <p v-else>{{ t('尚無已保存紀錄') }}</p>
         <small>{{ t('獨立試煉 · 不發放永久獎勵') }}</small>
       </div>

@@ -82,3 +82,8 @@ Parent 30c97903 verify job 142795811088 succeeded: 2882 passed/28 skipped; AT01/
 ## AT03 player-facing direct duel
 
 Parent 813d911c. Test-first actual constructor, component and engine regressions authored; full local Vitest unavailable. Four selectable canonical boss identities, fixed validated hero preset, run-owned seed, direct one-boss opening, no ordinary waves, scene progression or random world events; existing Canvas and normal combat pipeline. Real controller-owned kill identity (not the bossDefeated flag) finishes the duel immediately; simulation-time 480s loss, no progression/normal receipts, no wallet, separate versioned local record. Retry resets actor and RNG; abandonment clears transient state and records nothing. Actual new-HEAD complete Vitest/Typecheck/Build/browser matrix pending. UI uses original assets/cues; new boss form art and full authored ES5 mythic mechanics remain outstanding. No public activation, no main/develop modifications.
+
+
+## AT03 duel timer and local ranking semantics
+
+Parent 3d1a6bc5. Test-first local Node 22.16.0 copied original recordApexPersonalBest body with structural fixtures: RED 3 failed / 1 passed → GREEN 4/4. A successful named boss kill outranks any loss; fastest successful clear wins, not farming kills or taking longer. Other challenge rulesets retain original kills-first/survival behavior; exact readback and separate local keys unchanged. Added actual catalog-backed Vitest and engine pause-clock tests. AT03 HUD uses remaining simulation time, initially 08:00; other modes keep elapsed timer. Display fastest clear or longest survival in launcher/result. This local comparator is a deliberate candidate decision, not a public ranking or anti-cheat system. Exact-head CI pending.

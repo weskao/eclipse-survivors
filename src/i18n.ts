@@ -8,6 +8,9 @@ export interface LocaleStorage { getItem(key: string): string | null; setItem(ke
 export const LOCALE_STORAGE_KEY = 'eclipse-survivors-locale'
 
 const english = new Map<string, string>([
+  ["神話試煉 · 剩餘時間","Mythic trial · Time remaining"],
+  ["最快通關 {seconds} 秒","Fastest clear: {seconds}s"],
+  ["最長生存 {seconds} 秒","Longest survival: {seconds}s"],
   ["神話首領試煉","Mythic Boss Trial"],
   ["選擇神話首領","Choose a Mythic Boss"],
   ["固定配裝 · 直接對戰 · 三階段 · {seconds} 秒內擊敗首領","Fixed loadout · Direct duel · Three phases · Defeat the boss within {seconds}s"],
