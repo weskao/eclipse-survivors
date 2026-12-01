@@ -36,6 +36,11 @@ describe('single-source numerical game balance', () => {
     const budgets=BALANCE.modes.apex.budgets
     expect(budgets).toEqual([...new Set(budgets)].sort((a,b)=>a-b))
     expect(budgets.every(n=>Number.isSafeInteger(n)&&n>0)).toBe(true)
+    const preset=BALANCE.modes.apex.heroPreset
+    expect(budgets).toContain(preset.budget)
+    expect(Object.keys(preset.roots).sort()).toEqual(['crimson-paladin','knight','ranger','shadowblade','spirit-summoner','wizard'])
+    expect(new Set(Object.values(preset.roots)).size).toBe(6)
+    expect(Object.values(preset.ranks).reduce((sum,rank)=>sum+rank,0)+preset.rootRank).toBe(preset.budget)
     expect(Object.hasOwn(MODES,'apex')).toBe(false)
   })
 

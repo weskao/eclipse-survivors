@@ -60,3 +60,18 @@ export function createDailyApexChallenge(utcDate: string, buildVersion: string) 
   const recordKey = JSON.stringify([ruleset,utcDate,hero,buildVersion,seed,preset.budget,ranks])
   return Object.freeze({utcDate,ruleset,buildVersion,seed,snapshot,recordKey})
 }
+
+/** AT02 isolated candidate. The host selects the published seed; no loadout input or account mutation. */
+export function createHeroApexChallenge(hero: string, seed: number, buildVersion: string) {
+  if (typeof buildVersion!=='string' || !buildVersion || buildVersion!==buildVersion.trim()) return null
+  if (!Number.isSafeInteger(seed) || seed<0 || seed>0xffffffff) return null
+  const preset = BALANCE.modes.apex.heroPreset
+  if (!Object.hasOwn(preset.roots,hero)) return null
+  const root = preset.roots[hero as keyof typeof preset.roots]
+  const ranks = {...preset.ranks,[root]:preset.rootRank}
+  const snapshot = createApexSnapshot(hero,preset.budget,{ranks,universal:[],signature:null,resonance:null})
+  if (!snapshot) return null
+  const ruleset = 'apex-hero-v1'
+  const recordKey = JSON.stringify([ruleset,hero,buildVersion,seed,preset.budget,Object.entries(ranks).sort(([a],[b])=>a<b?-1:a>b?1:0)])
+  return Object.freeze({ruleset,buildVersion,seed,snapshot,recordKey})
+}

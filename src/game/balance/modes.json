@@ -139,6 +139,22 @@
         "vitality": 5,
         "insight": 5
       }
+    },
+    "heroPreset": {
+      "budget": 15,
+      "ranks": {
+        "power": 5,
+        "vitality": 5
+      },
+      "rootRank": 5,
+      "roots": {
+        "knight": "knight-discipline",
+        "ranger": "ranger-aim",
+        "wizard": "wizard-study",
+        "shadowblade": "shadowblade-blade",
+        "spirit-summoner": "spirit-summoner-pact",
+        "crimson-paladin": "crimson-paladin-oath"
+      }
     }
   }
 }

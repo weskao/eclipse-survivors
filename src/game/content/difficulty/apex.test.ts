@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BALANCE } from '../../config'
-import { createApexSnapshot, createDailyApexChallenge } from './apex'
+import { createApexSnapshot, createDailyApexChallenge, createHeroApexChallenge } from './apex'
 import { createMetaState } from '../meta/state'
 
 const empty = () => ({ ranks: {}, universal: [], signature: null, resonance: null })
@@ -64,5 +64,33 @@ describe('UTC daily Apex challenge', () => {
   })
   it('rejects missing or blank build identities rather than sharing old records', () => {
     for(const version of [undefined,null,'','  ',' 1.3.2 ']) expect(createDailyApexChallenge('2026-12-01',version as string)).toBeNull()
+  })
+})
+
+describe('AT02 fixed hero Apex challenge', () => {
+  it('uses exactly the matching hero root and a detached immutable fixed build for all six heroes', () => {
+    const preset=BALANCE.modes.apex.heroPreset
+    for (const [hero,root] of Object.entries(preset.roots)) {
+      const result=createHeroApexChallenge(hero,42,'1.3.2')!
+      expect(result.snapshot.spent).toBe(preset.budget)
+      expect(result.snapshot.research).toMatchObject(preset.ranks)
+      expect({...result.snapshot.hall.ranks}).toEqual({[root]:preset.rootRank})
+      expect(Object.isFrozen(result)).toBe(true)
+      expect(Object.isFrozen(result.snapshot.hall.ranks)).toBe(true)
+    }
+  })
+  it('partitions records by hero, seed and build while preserving the same fixed loadout', () => {
+    const a=createHeroApexChallenge('ranger',42,'1.3.2')!
+    expect(a).toEqual(createHeroApexChallenge('ranger',42,'1.3.2'))
+    const b=createHeroApexChallenge('ranger',43,'1.3.2')!
+    expect(b.snapshot).toEqual(a.snapshot)
+    for (const other of [b,createHeroApexChallenge('knight',42,'1.3.2')!,createHeroApexChallenge('ranger',42,'1.3.3')!])
+      expect(other.recordKey).not.toBe(a.recordKey)
+    expect(a.recordKey).not.toBe(createDailyApexChallenge('2026-12-01','1.3.2')!.recordKey)
+  })
+  it('rejects invalid heroes, seeds and build identities', () => {
+    for (const hero of ['unknown','__proto__','constructor']) expect(createHeroApexChallenge(hero,42,'1.3.2')).toBeNull()
+    for (const seed of [-1,0x100000000,1.5,NaN,Infinity]) expect(createHeroApexChallenge('ranger',seed,'1.3.2')).toBeNull()
+    for (const version of ['',' ',' 1.3.2 ']) expect(createHeroApexChallenge('ranger',42,version)).toBeNull()
   })
 })
