@@ -41,3 +41,7 @@ Base 84e2944a25c7312b2e46e22a34f71dacab1118b6. Two-point candidate in standard/e
 ## Exact-head candidate verification
 
 At d38824dd08b61db201ccd7fb0bb6897216b01699, ecosystem #46596469688 verify 142466717095: 287 Vitest files, 2902 passed / 29 skipped, typecheck/build/release check and all five Hall/gameplay jobs succeeded. spawn.test.ts 27/27, es5-mastery-oaths.test.ts 7/7, balance.test.ts 13/13. Nominal share only, accepted-spawn share and fairness not established. Mark only this isolated subtask; actual content, paired balance, physical devices and release gates stay open. Documentation-only follow-up.
+
+## Explicit mastery base-health screening candidate
+
+Base 8afebbcf776eb5ff545541cca8f621b9554470a9; original controller blob c01d3a30c2eada1bfedee382987a0b6c7c1682c2. B01 3100, B02 3300 at D3–5 and B03 4000, B04 3600 at D4–5 from the existing design spec, centralized in bosses.json. Replace base before existing combined multiplier once. An explicit controller screening option is required; reject absent/lower/incompatible/mismatched mode snapshot, not a silent ordinary spawn. No change to ordinary controller, identity, attacks or public mode. Local Node 22.16.0 --experimental-strip-types --test with extracted actual spawn HP calculation and minimal configuration/mode fixtures: RED 4 failed / 1 passed → GREEN 5/5. Actual controller integration regressions added; full CI pending. Candidate numerical balance, real distinct attacks/art/cues and release gates remain open. The option alone does not represent a mythic form.

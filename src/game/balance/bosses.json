@@ -7,6 +7,12 @@
     "infernal-titan": 3300,
     "eclipse-seraph": 3000
   },
+  "masteryHealthCandidate": {
+    "abyss-monarch": 3100,
+    "frost-sovereign": 3300,
+    "infernal-titan": 4000,
+    "eclipse-seraph": 3600
+  },
   "movement": {
     "abyss-monarch": {
       "speed": 100,
