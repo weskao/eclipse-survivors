@@ -33,6 +33,8 @@ Target branch: `feature/es4-adventurer-hall-skill-ecosystem`. Check an individua
 - [x] Batch 40 remote inventory: nine WebP paths and manifest confirmed at `5cb43ab4`.
 - [x] Batch 40 independently fetched all nine WebP binaries at `5cb43ab4`; recomputed SHA-256, byte counts, RIFF dimensions and alpha flags, 9/9 matched the manifest.
 - [ ] Batch 40 assembly/pivot/staff-grip visual review; three source components have edge contact and need inspection before promotion.
+- [x] Frost P3 dedicated review batches 49/50 (separate from `candidates/rigs/batch-49` and `batch-50`): remote migration commit `32b48580` contains nine migrated review WebPs and two new 853×902 ice wing WebPs under `docs/art-review/`. Owner's macOS audit confirmed 9/9 + 2/2 WebPs, including decoded dimensions, SHA-256, bytes and alpha bounds; prepare tests 5/5 and joint tests 3/3 passed. Re-running the original one-time migration is unnecessary; existing manifest guard correctly refuses a second migration.
+- [ ] Frost P3 wing root separation, canonical shoulder/back overlap, assembled silhouette and native 3× display-density/live motion QA. Whole wing mounts and preview pivots remain provisional; no runtime activation.
 - [x] Implement opt-in Frost P2 rigid rig route using shared registry and per-ID lazy cache; staff is a provisional hand attachment. Full CI and live visual verification pending.
 - [ ] Author realistic, canonical ice-armored hood, torso, cloak, upper/forearms and staff parts (Batch 40 onwards); record native 3× part density and pivots.
 - [ ] Assemble P1/P2/P3, all eight body states and every actual attack; verify staff/hand attachment and ice VFX synchronization.
