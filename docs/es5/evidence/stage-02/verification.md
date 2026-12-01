@@ -54,3 +54,8 @@ Downloaded all three GitHub Actions ZIPs from #46575045496 (artifact IDs 1545266
 | D2 | 324 | 41 | 264 | 19 | 218.89 |
 
 D0→D1 common-mode pairs 144: wins 21→15, losses 101→113, censored 22→16; paired median damage/min delta +34.49, healing/min -6.34, seconds -13.97. D1→D2 pairs 324: wins 41→41, losses 258→264, censored 25→19; paired median damage/min delta +20.78, healing/min +1.90, seconds -6.71. Censored is not victory or defeat. D0 pooled data not directly comparable with D1/D2 because of different eligible modes. Hero D1→D2 wins (54 rows each): Knight 7→9, Ranger 8→4, Wizard 8→12, Shadowblade 3→5, Spirit Summoner 10→8, Crimson Paladin 5→3. Pressure generally rises but outcome monotonicity and role fairness not established. No extrapolation to human win rates. Keep numerical acceptance, full current-HEAD screen, Stage 01 matched comparison, actual selector/settlement and device gates open. Do not buff or nerf from pooled outcomes alone.
+
+
+## Boss zone lifetime boundary
+
+Base 1c9d628d7ea4debf0c76f92a7ab4897689ca3228; original controller blob 3449c4289456397f0aa0b4bf4274daf0817587a0. Port the Stage 01 0a498c3a exact shared hazard-function fix and real Darkness Field controller regression without changing stage-specific mechanics. Local extracted actual function with strike fixture: RED 2 failed / 3 passed → GREEN 5/5. Strictly pre-expiry scheduled pulses only, including valid terminal pulses; preserve cadence and one pulse per tick. Actual integrated Vitest and full CI pending; no balance or release acceptance.
