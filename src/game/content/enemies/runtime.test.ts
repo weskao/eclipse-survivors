@@ -442,3 +442,25 @@ describe('EL07 isolated Quake candidate',()=>{
     expect(spawnFactionEnemy(r,'phantom',0,0,{affix:'quake'})).toBeNull()
   })
 })
+
+describe('Faction projectile final lifetime collision', () => {
+  it.each([.1,.2])('resolves the final swept segment exactly once at dt %s', dt => {
+    const r=createFactionRuntime(),hits: unknown[]=[]
+    const a={...arena(r,{x:50,y:0}),onHeroDamage:(damage:number,hit:unknown)=>{hits.push({damage,hit});return true}}
+    r.projectiles.push({x:0,y:0,vx:500,vy:0,life:.1,radius:7,damage:12,kind:'dark-archer',sourceId:99,attackRank:'elite',status:'erosion'})
+    tickFactionEnemies(a,dt)
+    expect(hits).toEqual([{damage:12,hit:{kind:'dark-archer',sourceId:99,attackRank:'elite',angle:0,status:'erosion',duration:2}}])
+    expect(r.projectiles).toHaveLength(0)
+    tickFactionEnemies(a,dt)
+    expect(hits).toHaveLength(1)
+  })
+  it('rejects expired projectiles, targets beyond the last segment and wall-blocked hits',()=>{
+    for(const [life,x,visible] of [[0,0,true],[.1,100,true],[.1,50,false]] as const){
+      const r=createFactionRuntime();let hits=0
+      const a={...arena(r,{x,y:0}),lineOfSight:()=>visible,onHeroDamage:()=>{hits++;return true}}
+      r.projectiles.push({x:0,y:0,vx:500,vy:0,life,radius:7,damage:12,kind:'dark-archer',sourceId:99,status:undefined})
+      tickFactionEnemies(a,.2)
+      expect(hits).toBe(0);expect(r.projectiles).toHaveLength(0)
+    }
+  })
+})
