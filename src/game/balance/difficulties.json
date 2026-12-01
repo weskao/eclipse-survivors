@@ -82,6 +82,12 @@
   "chaosGateOathCandidate": {
     "points": 3
   },
+  "eternalHunterOathCandidate": {
+    "points": 2,
+    "periodPulses": 10,
+    "maxShare": 0.5,
+    "pursuitKinds": ["shadow-assassin", "phantom"]
+  },
   "oathRewardPerPoint": 0.03,
   "oathPointCap": 12,
   "masteryRewardCap": 0.76

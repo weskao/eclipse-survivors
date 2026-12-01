@@ -116,6 +116,20 @@ export function spawnOpeningWave(s: GameState, factions?: FactionBridge): void {
   }
 }
 
+/** A08 candidate: replace one scheduled slot per eligible complete roster period. */
+export function selectPursuitPulseKind(roster: readonly FactionKind[], sequence: number, enabled: boolean): FactionKind {
+  const rule = BALANCE.difficulties.eternalHunterOathCandidate
+  const base = roster[sequence % roster.length]!
+  if (!enabled) return base
+  const slot = sequence % rule.periodPulses
+  if (rule.periodPulses % roster.length !== 0 || slot >= roster.length) return base
+  const replacement = roster.findIndex(kind => !rule.pursuitKinds.includes(kind))
+  if (slot !== replacement) return base
+  const share = roster.filter(kind => rule.pursuitKinds.includes(kind)).length / roster.length
+  if (share + 1 / rule.periodPulses > rule.maxShare) return base
+  return rule.pursuitKinds[0] as FactionKind
+}
+
 function factionPulse(s: GameState, factions: FactionBridge, encounter: OrdinaryEncounter, allow: boolean): void {
   const window = Math.floor(s.time * (s.difficulty?.unscaledModifiers.spawnFrequency ?? 1) / BALANCE.enemies.factionSpawnInterval)
   if (window <= s.factionSpawnWindow) return
@@ -128,7 +142,8 @@ function factionPulse(s: GameState, factions: FactionBridge, encounter: Ordinary
   const point = clearSpawnPoint(s, sequence * 2.399963229728653, radius)
   if (!point) return
   const affix = encounter === 'elite-invasion' || encounter === 'titan-march' ? factions.chooseAffix() : null
-  factions.spawn(s, roster[sequence % roster.length]!, point.x, point.y, { ...(affix ? {affix} : {}), ...(encounter === 'treasure-rush' ? {rewardXpMultiplier:BALANCE.combat.treasureRushXpMultiplier} : {}) })
+  const pursuit = s.difficulty && 'eternalHunter' in s.difficulty && s.difficulty.eternalHunter
+  factions.spawn(s, selectPursuitPulseKind(roster, sequence, pursuit === true), point.x, point.y, { ...(affix ? {affix} : {}), ...(encounter === 'treasure-rush' ? {rewardXpMultiplier:BALANCE.combat.treasureRushXpMultiplier} : {}) })
 }
 
 /** Counts down `spawnT`, spawns the wave (plus a 32%+ extra after 38s) and the boss after 92s. */

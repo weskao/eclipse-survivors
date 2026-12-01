@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { sceneBonus, spawnInterval, spawnMob, spawnOpeningWave, tickSpawning } from './spawn'
+import { sceneBonus, spawnInterval, spawnMob, spawnOpeningWave, tickSpawning, selectPursuitPulseKind } from './spawn'
 import { resolveMasteryRunConfig } from './content/difficulty/run-config'
 import { ENEMY_DEFINITIONS } from './content/enemies/definitions'
 import { LEGACY_MONSTER_IDS } from './monster-catalog'
@@ -296,5 +296,42 @@ describe('A04 Blood Moon Horde candidate', () => {
     for(const mode of ['boss-rush','chaos-arena'] as const)
       expect(()=>resolveMasteryRunConfig(mode,'d3',['d3'],['blood-moon-horde'])).toThrow()
     expect(()=>resolveMasteryRunConfig('standard','d3',['d3'],['blood-moon-horde','blood-moon-horde'])).toThrow()
+  })
+})
+
+describe('A08 Eternal Hunter candidate', () => {
+  it('replaces exactly one eligible slot in ten and preserves rosters already at or above the cap',()=>{
+    const kinds=['shadow-assassin','phantom']
+    const count=(xs:readonly string[])=>xs.filter(x=>kinds.includes(x)).length
+    const plan=(roster:Parameters<typeof selectPursuitPulseKind>[0], enabled:boolean, start=0)=>Array.from({length:10},(_,i)=>selectPursuitPulseKind(roster,start+i,enabled))
+    const ranged=['dark-archer','frost-wraith'] as const
+    expect(count(plan(ranged,false))).toBe(0)
+    expect(count(plan(ranged,true))).toBe(1)
+    expect(plan(ranged,true).filter((kind,i)=>kind!==plan(ranged,false)[i])).toHaveLength(1)
+    const mixed=Object.keys(ENEMY_DEFINITIONS) as (keyof typeof ENEMY_DEFINITIONS)[]
+    expect(count(plan(mixed,false))).toBe(2)
+    expect(count(plan(mixed,true))).toBe(3)
+    expect(count(plan(mixed,true,10))).toBe(3)
+    for(const roster of [['phantom','dark-archer'],['phantom','shadow-assassin'],['fire-imp','frost-wraith','dark-archer']] as const)
+      expect(plan(roster,true)).toEqual(plan(roster,false))
+  })
+  it('uses the real faction pulse without changing cadence, ordinary mobs or population',()=>{
+    function run(enabled:boolean,sequence:number) {
+      const s=setup();s.runMode='endless';s.bossSpawned=true;s.time=3*48+20;s.spawnT=0;s.factionSpawnSequence=sequence
+      s.difficulty=resolveMasteryRunConfig('endless','d3',['d3'],enabled?['eternal-hunter']:[])
+      const bridge=createFactionBridge({random:seeded(8)})
+      setRandom(seeded(12))
+      tickSpawning(s,.016,spyHooks(),undefined,0,bridge)
+      expect(bridge.runtime.enemies).toHaveLength(1)
+      return {kind:bridge.runtime.enemies[0]!.kind,mobs:s.mobs,timer:s.spawnT}
+    }
+    let added=0
+    for(let sequence=0;sequence<10;sequence++){
+      const a=run(false,sequence),b=run(true,sequence)
+      expect(b.mobs).toEqual(a.mobs)
+      expect(b.timer).toBe(a.timer)
+      if(a.kind!==b.kind){expect(b.kind).toBe('shadow-assassin');added++}
+    }
+    expect(added).toBe(1)
   })
 })

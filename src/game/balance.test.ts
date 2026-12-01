@@ -208,3 +208,14 @@ describe('single-source numerical game balance', () => {
     expect(state.mobs[0]!.max).toBe(BALANCE.enemies.baseHp.boss)
   })
 })
+
+it('bounds Eternal Hunter candidate pursuit selection with known catalog actors',()=>{
+  const rule=BALANCE.difficulties.eternalHunterOathCandidate
+  expect(Number.isSafeInteger(rule.periodPulses)).toBe(true)
+  expect(rule.periodPulses).toBeGreaterThan(0)
+  expect(rule.maxShare).toBeGreaterThanOrEqual(1/rule.periodPulses)
+  expect(rule.maxShare).toBeLessThanOrEqual(.5)
+  expect(rule.pursuitKinds.length).toBeGreaterThan(0)
+  expect(new Set(rule.pursuitKinds).size).toBe(rule.pursuitKinds.length)
+  for(const kind of rule.pursuitKinds)expect(Object.hasOwn(ENEMY_DEFINITIONS,kind)).toBe(true)
+})

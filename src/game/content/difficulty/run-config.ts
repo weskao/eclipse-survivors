@@ -52,7 +52,14 @@ export function resolveMasteryRunConfig(mode: RunModeId, difficulty: MasteryDiff
   let ordinaryRerollReduction=0
   let bloodMoonHorde=false
   let chaosGate=false
+  let eternalHunter=false
   for(const id of requested) {
+    if (id==='eternal-hunter') {
+      if (mode!=='standard' && mode!=='endless' && mode!=='challenge') throw new RangeError('Oath incompatible with mode')
+      eternalHunter=true
+      points+=config.eternalHunterOathCandidate.points
+      continue
+    }
     if (id==='chaos-gate') {
       if (mode!=='standard' && mode!=='endless' && mode!=='challenge') throw new RangeError('Oath incompatible with mode')
       chaosGate=true
@@ -85,5 +92,5 @@ export function resolveMasteryRunConfig(mode: RunModeId, difficulty: MasteryDiff
     points+=oath.points
   }
   if(points>config.oathPointCap)throw new RangeError('Oath budget exceeded')
-  return Object.freeze({mode,difficulty,modifiers:Object.freeze(modifiers),unscaledModifiers:Object.freeze(raw),healingMultiplier,ordinaryRerollReduction,bloodMoonHorde,chaosGate,oaths:Object.freeze([...requested]),eligibleRewardBonus:Math.min(config.masteryRewardCap,tier.eligibleRewardBonus+points*config.oathRewardPerPoint)})
+  return Object.freeze({mode,difficulty,modifiers:Object.freeze(modifiers),unscaledModifiers:Object.freeze(raw),healingMultiplier,ordinaryRerollReduction,bloodMoonHorde,chaosGate,eternalHunter,oaths:Object.freeze([...requested]),eligibleRewardBonus:Math.min(config.masteryRewardCap,tier.eligibleRewardBonus+points*config.oathRewardPerPoint)})
 }

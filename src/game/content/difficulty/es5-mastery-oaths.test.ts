@@ -68,3 +68,15 @@ describe('isolated mastery and effective stat oaths', () => {
     expect(healHero(s,12)).toBe(12)
   })
 })
+
+it('resolves Eternal Hunter only in compatible mastery modes with two candidate points',()=>{
+  const a=resolveMasteryRunConfig('standard','d3',['d3'],[])
+  const b=resolveMasteryRunConfig('standard','d3',['d3'],['eternal-hunter'])
+  expect(b.eternalHunter).toBe(true)
+  expect(a.eternalHunter).toBe(false)
+  expect(b.modifiers).toEqual(a.modifiers)
+  expect(b.eligibleRewardBonus).toBeCloseTo(.21)
+  for(const mode of ['boss-rush','chaos-arena','relic-hunt','cursed-expedition','endless-eclipse'] as const)
+    expect(()=>resolveMasteryRunConfig(mode,'d3',['d3'],['eternal-hunter'])).toThrow()
+  expect(()=>resolveMasteryRunConfig('standard','d3',['d3'],['eternal-hunter','eternal-hunter'])).toThrow()
+})
