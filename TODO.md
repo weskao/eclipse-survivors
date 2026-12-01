@@ -527,7 +527,7 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 - [ ] S04-SCOPE: B01/B02, D3; mythic forms only in compatible encounters; domain ownership, TDD and evidence per roadmap.
   - [x] B01/B02 candidate nonlethal burst phase order: P2 then P3, preserve effective HP loss and pause, no stale attacks; isolated RED 3/6 → GREEN 6/6;  Explicit isolated controller option only, no normal change. Actual controller Vitest and full CI #46478615483 passed; actual mythic content/host remains open.
   - [ ] Complete lethal overflow conservation and receipt, D3 compatibility/unlock, unique mythic mechanics and authored assets/QA before any public availability.
-  - [ ] Native Hall CI portability: Stage 04 #46587892134 verify passed, Linux WebKit desktop page crashed. Port Stage 01's successful native matrix #46587878267, all 14 Hall and Linux gameplay/contact cases retained; local Node RED 2 failed / 1 passed → GREEN 3/3. Exact new-head CI pending.
+  - [x] Native Hall CI portability: Stage 04 #46587892134 verify passed, Linux WebKit desktop page crashed. Port Stage 01's successful native matrix #46587878267, all 14 Hall and Linux gameplay/contact cases retained; isolated RED 2 failed / 1 passed → GREEN 3/3. All six jobs passed at 6aada8b7 (#46589721759); Linux WPE root cause and physical-device QA remain open.
 - [ ] S04-GATE: Independently release-ready (all applicable verification).
 - [ ] S04-MERGED: Authorized integration and reverify.
 - [ ] S04-PUBLISHED: Authorized deployment/tag/Release.
