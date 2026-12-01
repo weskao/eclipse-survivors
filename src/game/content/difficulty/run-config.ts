@@ -2,6 +2,7 @@ import { BALANCE } from '../../config'
 import { getMode, MODES } from '../../../meta/modes'
 import type { RunModeId } from '../../../meta/types'
 import type { GameState } from '../../types'
+import type { BossId } from '../bosses/definitions'
 
 export type DifficultyId = 'd0' | 'd1' | 'd2'
 export const difficultyIds = ['d0', 'd1', 'd2'] as const
@@ -51,4 +52,13 @@ export function resolveMasteryRunConfig(mode: RunModeId, difficulty: MasteryDiff
   const modifiers = combineTier(getMode(mode).modifiers, tier)
   const unscaledModifiers = Object.freeze({ enemyHp: tier.enemyHp, enemyDamage: tier.enemyDamage, enemySpeed: tier.enemySpeed, spawnFrequency: tier.spawnFrequency })
   return Object.freeze({ mode, difficulty, modifiers: Object.freeze(modifiers), unscaledModifiers, eligibleRewardBonus: tier.eligibleRewardBonus })
+}
+
+
+/** Isolated Standard encounter host: no unsupported boss/tier fallback. */
+export function resolveMasteryScreening(difficulty: MasteryDifficultyId, bossId: BossId, oaths: readonly string[] = []) {
+  if (!Object.hasOwn(BALANCE.bosses.masteryHealthCandidate, bossId) || (difficulty === 'd3' && bossId !== 'abyss-monarch' && bossId !== 'frost-sovereign')) return null
+  try {
+    return Object.freeze({ bossId, run: resolveMasteryRunConfig('standard', difficulty, [difficulty], oaths) })
+  } catch (error) { if (error instanceof RangeError) return null; throw error }
 }

@@ -1,3 +1,4 @@
+import { resolveMasteryScreening } from './run-config'
 import { describe, expect, it } from 'vitest'
 import { getMode, MODES } from '../../../meta/modes'
 import type { RunModeId } from '../../../meta/types'
@@ -68,5 +69,17 @@ describe('Stage 04 isolated D3 mastery difficulty', () => {
     expect(() => resolveMasteryRunConfig('standard', 'd4' as MasteryDifficultyId, ['d4' as MasteryDifficultyId])).toThrow(RangeError)
     expect(() => resolveMasteryRunConfig('unknown' as RunModeId, 'd3', ['d3'])).toThrow(RangeError)
     expect(() => resolveMasteryRunConfig('standard', 'd3', ['d3'], ['iron-legion'])).toThrow(RangeError)
+  })
+})
+
+
+describe('isolated Stage 04 Standard mastery screening host', () => {
+  it('accepts only authored tier/boss and oath combinations', () => {
+    expect(resolveMasteryScreening('d3','abyss-monarch')?.run.mode).toBe('standard')
+    expect(resolveMasteryScreening('d3','infernal-titan')).toBeNull()
+    expect(resolveMasteryScreening('d3','constructor' as never)).toBeNull()
+    expect(resolveMasteryScreening('d3','frost-sovereign',[])?.bossId).toBe('frost-sovereign')
+    expect(resolveMasteryScreening('d3','frost-sovereign',['unknown'])).toBeNull()
+    expect(resolveMasteryScreening('d4' as never,'frost-sovereign')).toBeNull()
   })
 })

@@ -8,6 +8,8 @@ export interface LocaleStorage { getItem(key: string): string | null; setItem(ke
 export const LOCALE_STORAGE_KEY = 'eclipse-survivors-locale'
 
 const english = new Map<string, string>([
+  ["高難度首領試玩 · 固定標準遠征 · 不發放永久獎勵","Mastery boss preview · Fixed Standard expedition · No permanent rewards"],
+  ["首領試玩","Boss playtest"],
   ["暗影突襲","Shadow dash"],
   ["迂迴接近後快速突進攻擊。","Strafes before rapidly dashing into attack range."],
   ["死靈召喚","Raise minions"],

@@ -1,3 +1,5 @@
+import { MODES as MASTERY_MODES } from '../meta/modes'
+import { BALANCE as MASTERY_BALANCE } from './config'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createEngine, type Engine } from './engine'
 import { createMetaProgressionStore, META_V3_HEAD_KEY, META_V3_SLOT_KEYS } from './content/meta/store'
@@ -1123,5 +1125,46 @@ describe('settled expedition equipment', () => {
     expect(snapshot?.find(skill => skill.id === 'damage')?.level).toBe(3)
     engine.start()
     expect(engine.ui.resultSkills).toEqual([])
+  })
+})
+
+
+describe('Stage 04 isolated live mastery encounter', () => {
+  it('rejects normal production and incompatible boss selection', () => {
+    vi.stubEnv('DEV', false)
+    try {
+      expect(() => createEngine({ audio: new SpyAudio(), masteryScreening: { difficulty: 'd3', bossId: 'frost-sovereign' } })).toThrow('Mastery screening requires')
+      vi.stubEnv('DEV', true); vi.stubEnv('VITE_ES4_HALL','1'); vi.stubEnv('VITE_ES2_UNLOCKED','1')
+      expect(() => createEngine({ audio: new SpyAudio(), masteryScreening: { difficulty: 'd3', bossId: 'infernal-titan' } })).toThrow('Invalid mastery screening')
+    } finally { vi.unstubAllEnvs() }
+  })
+  it('launches the actual authored boss with mastery health exactly once and no settlement', () => {
+    vi.stubEnv('DEV', true); vi.stubEnv('VITE_ES4_HALL','1'); vi.stubEnv('VITE_ES2_UNLOCKED','1')
+    try {
+      const instance = createEngine({ audio: new SpyAudio(), masteryScreening: { difficulty: 'd3', bossId: 'frost-sovereign', oaths: [] } })
+      instance.state.W = 1280; instance.state.H = 720
+      const before = instance.ui.metaState
+      expect(instance.cloudWallet).toBeUndefined()
+      expect(instance.ui.runMode).toBe('standard')
+      instance.selectRunMode('quick')
+      expect(instance.ui.runMode).toBe('standard')
+      instance.selectHero('knight')
+      instance.start()
+      const s = instance.state
+      expect(s.difficulty?.difficulty).toBe('d3')
+      s.mobs = []
+      s.time = MASTERY_MODES.standard.bossAt! - .01
+      instance.advance(.033)
+      const boss = s.mobs.find(m => m.bossArtId === 'frost-sovereign')
+      expect(boss?.max).toBe(Math.round(MASTERY_BALANCE.bosses.masteryHealthCandidate['frost-sovereign'] * s.difficulty!.modifiers.enemyHp))
+      expect(boss?.sequentialPhaseGate).toBe(true)
+      const hero = s.hero!
+      hero.hp = 1; hero.inv = 0; hero.dash = 0; hero.attack = 10
+      s.mobs = [{ x: hero.x, y: hero.y, type: 'slime', hp: 30, max: 30, r: 18, speed: 0, dmg: 50, phase: 0, hit: 0, slow: 0, stagger: 0, kx: 0, ky: 0, ai: { state: 'attack', timer: 0.1, attack: 'pounce', aimX: hero.x, aimY: hero.y, dirX: 0, dirY: 0, cycle: 0 } }]
+      instance.advance(.016)
+      expect(instance.state.mode).toBe('result')
+      expect(instance.ui.metaState).toEqual(before)
+      expect(instance.ui.rewards).toEqual({ embers: 0, newAchievements: [], newCosmetics: [] })
+    } finally { vi.unstubAllEnvs() }
   })
 })
