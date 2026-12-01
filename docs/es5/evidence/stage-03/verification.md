@@ -44,3 +44,8 @@ Base 26ea71dbf9505df22f29c79a46b49ea6221d7a46, original runtime blob 7c898329d15
 ## Exact-head Frost and hostile projectile verification
 
 At ed1e8283466b92c2160a671efe53b29a7af0c64c, ordinary CI #46658337244 and ecosystem #46658337435 succeeded; verify 142680769076: 286 test files, 2898 passed / 29 skipped, runtime 39/39, integration 22/22, balance 16/16, typecheck/build/release check; all five browser/gameplay shards passed. Parent #46653144156 originally had two cancelled macOS jobs (verify passed), retry requested; use the newer exact-head all-six success. Check only the isolated EL04 and projectile collision implementation; no claim of candidate numerical fairness, random pool activation, dedicated cues or release. Documentation-only follow-up.
+
+
+## Boss zone lifetime boundary
+
+Base 880640e6b3dacce547711f89762719db19503d1a; original controller blob 3449c4289456397f0aa0b4bf4274daf0817587a0. Port the Stage 01 0a498c3a exact shared hazard-function fix and real Darkness Field controller regression without changing stage-specific mechanics. Local extracted actual function with strike fixture: RED 2 failed / 3 passed → GREEN 5/5. Strictly pre-expiry scheduled pulses only, including valid terminal pulses; preserve cadence and one pulse per tick. Actual integrated Vitest and full CI pending; no balance or release acceptance.
