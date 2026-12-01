@@ -530,10 +530,10 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
   - [x] Candidate B screening 46456034775 at cd565bc: 402/402 valid, zero errors/missing; Ranger 0/57.
   - [x] Candidate C screening 46456190848 at 0ce8a3f: 402/402 valid, zero errors/missing; Ranger 1/57 (tier III), tier I/II still zero.
   - [ ] Review matched outcomes and actual selected builds; improve Ranger viability without changing trial criteria; rerun current-HEAD recovery parity and verify full CI.
-  - [ ] Candidate C: Ranger 145 HP / 24 ATK; Shadowblade 135 HP; compare identical 402 cases against candidate B, retain distinct combat roles and trial criteria.
-  - [ ] Candidate B: elite contact-only premium 1.25 → 1.10, independent from active ATK; compare pinned trial runs A/B.
+  - [x] Candidate C: Ranger 145 HP / 24 ATK; Shadowblade 135 HP; actual 402/402 B/C matched artifact rows verified (#46456034775 / #46456190848), base clears 33→35; Ranger 0→1 and Shadowblade 4→5, trial criteria unchanged. Final role fairness and numeric acceptance open.
+  - [x] Candidate B: elite contact-only premium 1.25 → 1.10, independent from active ATK; actual 402/402 A/B matched artifact rows verified (#46455627387 / #46456034775), base clears 31→33. Numeric acceptance open.
   - [x] Post-ES4 role baseline: run 46453374096 at d0b6942, 402/402 valid, all workflows green; Ranger 0/57 and 0/30 paired movement wins. Historical baseline only.
-  - [ ] Candidate A: same contact growth 0.5 as Stage 01; re-screen 402 identical trial scenarios and review Ranger viability, do not adjust stars to hide losses.
+  - [x] Candidate A: same contact growth 0.5 as Stage 01; actual 402/402 matched baseline/A rows verified (#46453374096 / #46455627387); base clears 29→31, Ranger remains 0/57. No changed star criteria. Isolated candidate comparison only; numerical acceptance open.
   - [x] Implement isolated DEV Build Lab engine controls and reward/XP/selection boundaries; actual XP owner isolated RED grants level/XP → GREEN grants neither, normal parity passed. Full engine tests pending.
   - [x] Prior Build Lab engine tests passed at `f940d95` (run 46384613025, verify: 2,718 passed / 28 skipped); Hall Browser failed WebKit desktop, so release gate remains open.
   - [x] Prevent random interactive world-event director installation in Build Lab; actual initialization expression isolated RED 1 failed / 1 passed → GREEN 2/2. Real engine regression added; current-HEAD CI pending.

@@ -113,3 +113,26 @@ B run 46456034775 at cd565bc and C run 46456190848 at 0ce8a3f each completed 402
 ## Exact-head role re-screen and regression verification
 
 At `d4883194b9c08b95ad3d6163cbb21eba78302f42`, CI #46478703153, ecosystem #46478703754 and role screening #46478703099 succeeded. Collector job 142061305794 reported expected=402, valid=402, missing=[], errors=[], config SHA dbb9891d9e908c63e78159630b79d7def9dfae8e. Ranger tier I 0 win/42 loss/3 censored, tier II 0/6/0, tier III 1/5/0; separate movement policies each 0/15/0. All six tier-II groups have zero wins, with censored cases separate (Knight 1, Shadowblade 3, Summoner 3, Wizard 1). Preserve current trial criteria: next compare actual legal builds, encounter timing and role-specific pressure before numerical tuning. This synthetic screen is not a player win rate. Mark receipt guard, fractional recovery regression and screening execution only; real host/selector, balance and physical device gates remain open. Documentation-only follow-up; its own exact-head verification is separate.
+
+## Actual matched role screening artifact comparison: baseline / A / B / C
+
+Retrieved all six hero shard ZIPs for each of four pinned runs; used the exact existing collector source (git blob 369dc69b059c5b4bc5839ae95bd6718bb9bc5b70, verified locally by git hash-object), plus independent offline pairing by filename, stage, policy, seed, tier and movement/guard option. Every batch has 402/402 valid rows, no missing/errors/duplicates and finite positive seconds. All 402 scenario identities, criteria, encounter, definition, trial path, mode and horizon fields (where present) match across each consecutive pair. Duplicate artifact names from earlier job attempts were not merged; the selected six ZIPs in each batch have the matching code/config SHAs.
+
+| Batch | Run | Code SHA | Config SHA | ZIP artifact IDs |
+|---|---|---|---|---|
+| Post-contact baseline | 46453374096 | d0b694224384cbb1eb5a9d3122c4e422bda642e0 | d85a9cb2c1adc874c98b890868d3db6af5b02fe2 | 15395530985,15395300789,15395220728,15395027427,15394409716,15394009417 |
+| A growth | 46455627387 | c4268d3e23aab09f07bdf3957912e3c6d9783500 | f2ad8a966b5fec44695cb01153013e10e9cf1fd8 | 15396391590,15395856895,15395533066,15395307315,15395299686,15395238682 |
+| B elite contact | 46456034775 | cd565bce029c6e36ba85dbb6990f97bb23c2f113 | 59f3f0796c820c8deb42bfcc294248b3d7ab1302 | 15397487399,15397405414,15396872262,15396357155,15395908307,15395397623 |
+| C starting stats | 46456190848 | 0ce8a3f309d9eb0cf9112671ffaf14b2faeaef6d | dbb9891d9e908c63e78159630b79d7def9dfae8e | 15397575596,15397360895,15397021719,15396937516,15396897779,15396827665 |
+
+Ordinary trial matrix excludes the 60 separately paired guard/movement observations:
+
+| Batch | Win | Loss | Censored | Rows |
+|---|---:|---:|---:|---:|
+| Baseline | 29 | 261 | 52 | 342 |
+| A | 31 | 250 | 61 | 342 |
+| B | 33 | 245 | 64 | 342 |
+| C | 35 | 243 | 64 | 342 |
+
+Per-hero wins (57 base cases each): Knight 3/4/5/5, Ranger 0/0/0/1, Wizard 10/12/12/12, Shadowblade 5/4/4/5, Spirit Summoner 4/4/4/4, Crimson Paladin 7/7/8/8. On B→C, Ranger's paired median elapsed-time delta +4.52s, role-event delta +5; absolute median seconds 67.93→73.65; role stars 43→46. Shadowblade paired median elapsed delta 0s; one additional clear and role star. Ranger separately paired movement variants both still zero wins: fixed median 67.93→72.37s, tactical 41.65→42.90s (15 cases each; paired medians +2.68s and +2.17s). All 342 base transitions inspected; A adds five loss→win but loses one win→loss and two win→censored; B adds two loss→win; C adds one loss→win and one censored→win. Keep censored separate; synthetic data is not player win rate. A old ecosystem run was cancelled, not a full acceptance; later exact d4883194 run passed current candidate balance/role screening and ecosystem. Verified actual commit diffs only change A growth, B elite contact and C named hero starting stats, with unchanged trial criteria. Current branch config retains all three candidate values. Mark candidate comparison subtasks, not final approval. No new runtime or tuning change. Selected build paths and actual incoming damage sources are not present for every trial row; further instrumented review and current-HEAD recovery/fairness acceptance remain open.
+
