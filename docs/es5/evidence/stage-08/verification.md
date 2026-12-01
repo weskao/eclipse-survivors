@@ -9,3 +9,7 @@ Base `a31e97b1143ee1bd937e2c230508a404d8c82c3d`, prior full verification #464787
 ## M02 isolated Mythic Rush receipt contract
 
 Parent 4aa8596: full verify succeeded at #46497377651, Hall WebKit failed separately. Ruling: separate four-name candidate runtime, explicit host-owned mythic identity predicate, actor identity and actual depleted HP required, no concurrent pending boss; reuse simulation clock. Provisional schedule in modes.mythicRush (25/70/125/185s, 480s limit, 20% missing HP heal request); readiness times reuse first four existing gate timings pending paired acceptance, no changes to original five gates. Intermission freezes clock and accepts one committed choice, failed effects can retry; callback owns atomic effect, no reward, wallet, host registration, mythic content or public rollout. Local Node 22.16.0 RED 0/5 (candidate module absent, expected missing function errors) → GREEN 5/5 using exact runtime body with config, actor and advanceRunClock fixtures; real Vitest and balance invariants added, full CI pending. Candidate not actual mythic boss encounter integration.
+
+## Verified isolated M02/M03/M06 candidates at e3436c4
+
+Full CI #46562375172 succeeded, verify 142352950962 (288 Vitest files, 2898 tests passed, 29 skipped; typecheck/build/release checks successful) and Hall 142352950515 successful. Check isolated runtime slices only. Host and actual mythic combat/intermission effects, real epoch mechanics, UI, paired fairness and public reward/release acceptance remain open. Documentation follow-up changes no runtime or workflow.
