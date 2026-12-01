@@ -331,3 +331,56 @@ describe('EL05 periodic Swift isolated candidate',()=>{
     expect(spawnFactionEnemy(r,'plague-carrier',1000,0,{affix:'armored',periodicSwift:true})!.swiftPhase).toBeUndefined()
   })
 })
+
+describe('EL08 isolated Revenge death burst', () => {
+  it('creates one warning and lands exactly one elite hit at the fixed-step boundary', () => {
+    const r=createFactionRuntime(), e=spawnFactionEnemy(r,'berserker',0,0,{affix:'revenge'})!
+    const hits: unknown[]=[], rewards: unknown[]=[]
+    const a={...arena(r),onHeroDamage:(damage:number,hit:unknown)=>{hits.push({damage,hit});return true}}
+    damageFactionEnemy(r,e,e.max,0,0,reward=>rewards.push(reward))
+    damageFactionEnemy(r,e,e.max,0,0,reward=>rewards.push(reward))
+    expect(rewards).toHaveLength(1)
+    expect(r.zones).toHaveLength(1)
+    expect(r.zones[0]).toMatchObject({delay:1,life:1,radius:75,singleBurst:true})
+    for(let i=0;i<59;i++) tickFactionEnemies(a,1/60)
+    expect(hits).toHaveLength(0)
+    tickFactionEnemies(a,1/60)
+    expect(hits).toEqual([{damage:e.damage,hit:{kind:e.kind,sourceId:e.id,attackRank:'elite'}}])
+    expect(r.zones).toHaveLength(0)
+    tickFactionEnemies(a,2)
+    expect(hits).toHaveLength(1)
+  })
+  it('consumes a large-frame burst on range or wall miss and never hits nearby enemy actors', () => {
+    for(const [hero,clear,want] of [[{x:0,y:0},true,1],[{x:91,y:0},true,0],[{x:0,y:0},false,0]] as const) {
+      const r=createFactionRuntime(),e=spawnFactionEnemy(r,'berserker',0,0,{affix:'revenge'})!
+      const other=spawnFactionEnemy(r,'crystal-sentinel',10,0,{affix:'revenge'})!
+      other.state='recover';other.timer=10
+      const hp=other.hp
+      let hits=0
+      const a={...arena(r,hero),lineOfSight:()=>clear,onHeroDamage:()=>{hits++;return true}}
+      damageFactionEnemy(r,e,e.max,0,0)
+      tickFactionEnemies(a,2)
+      expect(hits).toBe(want)
+      expect(other.hp).toBe(hp)
+      expect(r.zones).toHaveLength(0)
+    }
+  })
+  it('preserves legacy explosive behavior and the shared zone cap', () => {
+    const r=createFactionRuntime(), ex=spawnFactionEnemy(r,'fire-imp',0,0,{affix:'explosive'})!
+    damageFactionEnemy(r,ex,ex.max,0,0)
+    expect(r.zones[0]).toMatchObject({delay:.45,status:'burn'})
+    expect(r.zones[0]!.singleBurst).toBeUndefined()
+    const full=createFactionRuntime()
+    let rewards=0
+    for(let i=0;i<65;i++) {
+      const e=spawnFactionEnemy(full,'berserker',0,0,{affix:'revenge'})!
+      damageFactionEnemy(full,e,e.max,0,0,()=>{rewards++})
+    }
+    expect(full.zones).toHaveLength(64)
+    expect(rewards).toBe(65)
+    const ordinary=createFactionRuntime(),e=spawnFactionEnemy(ordinary,'berserker',0,0)!
+    damageFactionEnemy(ordinary,e,e.max,0,0)
+    expect(ordinary.zones).toHaveLength(0)
+    expect(spawnFactionEnemy(ordinary,'fire-imp',0,0,{affix:'revenge'})).toBeNull()
+  })
+})

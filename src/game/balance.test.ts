@@ -209,3 +209,14 @@ it('bounds the EL05 Swift candidate to a finite burst window',()=>{
   expect(Number.isFinite(rule.speedMultiplier)).toBe(true)
   expect(rule.speedMultiplier).toBeGreaterThan(1)
 })
+
+it('keeps the Revenge candidate warning bounded, visible and on compatible catalog actors',()=>{
+  const rule=BALANCE.enemies.revengeCandidate
+  expect(Number.isFinite(rule.delaySeconds)).toBe(true)
+  expect(rule.delaySeconds).toBeGreaterThanOrEqual(1)
+  expect(Number.isFinite(rule.radius)).toBe(true)
+  expect(rule.radius).toBeGreaterThan(0)
+  expect(rule.kinds.length).toBeGreaterThan(0)
+  expect(new Set(rule.kinds).size).toBe(rule.kinds.length)
+  for(const kind of rule.kinds) expect(Object.hasOwn(ENEMY_DEFINITIONS,kind)).toBe(true)
+})

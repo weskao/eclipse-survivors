@@ -281,3 +281,14 @@ it('selects the periodic Swift only for D2 swift faction spawns',()=>{
   expect(bridge.spawn(s,'plague-carrier',100,0,{affix:'swift'})!.swiftPhase).toBe(0)
   expect(bridge.spawn(s,'plague-carrier',100,0,{affix:'armored'})!.swiftPhase).toBeUndefined()
 })
+
+it('accepts explicit Revenge only for compatible D2 actors without changing random affixes',()=>{
+  const s=game(),bridge=createFactionBridge({random:()=>.99})
+  expect(ELITE_AFFIXES).not.toContain('revenge')
+  expect(bridge.spawn(s,'berserker',100,0,{affix:'revenge'})).toBeNull()
+  s.runMode='standard'
+  s.difficulty=resolveRunConfig('standard','d2',true,['d0','d1','d2'])
+  expect(bridge.spawn(s,'berserker',100,0,{affix:'revenge'})?.affix).toBe('revenge')
+  expect(bridge.spawn(s,'fire-imp',100,0,{affix:'revenge'})).toBeNull()
+  expect(bridge.chooseAffix()).toBe('arcane')
+})

@@ -61,6 +61,8 @@ export interface FactionZone {
   x: number; y: number; radius: number
   damage: number; life: number; delay: number; interval: number; tick: number
   status: FactionStatus; sourceId: number; kind: FactionKind
+  /** Isolated EL08 warning; expires on its first burst attempt. */
+  singleBurst?: true
 }
 
 export interface FactionRuntime {
@@ -121,7 +123,7 @@ export function spawnFactionEnemy(
 ): FactionEnemy | null {
   if (!Number.isFinite(x) || !Number.isFinite(y) || runtime.enemies.length + runtime.legacyMobCount >= MAX_FACTION_ENEMIES) return null
   const def = ENEMY_DEFINITIONS[kind]
-  if (!def) return null
+  if (!def || (options.affix === 'revenge' && !BALANCE.enemies.revengeCandidate.kinds.includes(kind))) return null
   const elite = !!options.affix
   const max = Math.round(def.hp * (elite ? 1.7 : 1) * (runtime.modifiers?.enemyHp ?? 1))
   const enemy: FactionEnemy = {
@@ -165,11 +167,11 @@ function hitHero(a: FactionArena, e: FactionEnemy, damage = e.damage, status?: E
 
 function addZone(
   r: FactionRuntime, e: FactionEnemy, x: number, y: number, radius: number,
-  damage: number, status: FactionStatus, delay = 0.3, life = 2,
+  damage: number, status: FactionStatus, delay = 0.3, life = 2, singleBurst = false,
 ): void {
   if (r.zones.length >= MAX_FACTION_ZONES) return
   r.zones.push({ x, y, radius, damage, life, delay, interval: 0.65, tick: 0,
-    status, sourceId: e.id, kind: e.kind })
+    status, sourceId: e.id, kind: e.kind, ...(singleBurst ? {singleBurst:true} as const : {}) })
 }
 
 function addProjectile(
@@ -224,6 +226,10 @@ export function damageFactionEnemy(
     const def = ENEMY_DEFINITIONS[e.kind]
     onReward?.({ kind: e.kind, x: e.x, y: e.y,
       xp: Math.round(def.xp * (e.affix ? 1.7 : 1) * (e.rewardXpMultiplier ?? 1)), elite: !!e.affix })
+    if (e.affix === 'revenge') {
+      const rule = BALANCE.enemies.revengeCandidate
+      addZone(runtime, e, e.x, e.y, rule.radius, e.damage, undefined, rule.delaySeconds, rule.delaySeconds, true)
+    }
     if (e.affix === 'explosive') addZone(runtime, e, e.x, e.y, 75, e.damage, 'burn', 0.45, 0.8)
     if (e.affix === 'frozen') addZone(runtime, e, e.x, e.y, 75, e.damage * 0.4, 'freeze', 0.4, 1.3)
   }
@@ -366,9 +372,14 @@ function tickZones(a: FactionArena, dt: number): void {
   let write = 0
   for (let i = 0; i < zones.length; i++) {
     const zone = zones[i]!
-    zone.life -= dt
-    zone.delay -= dt
-    if (zone.life > 0 && zone.delay <= 0) {
+    if (zone.singleBurst) {
+      zone.delay = Math.max(0, -advanceRunClock(-zone.delay, dt))
+      zone.life = zone.delay
+    } else {
+      zone.life -= dt
+      zone.delay -= dt
+    }
+    if ((zone.singleBurst || zone.life > 0) && zone.delay <= 0) {
       zone.tick -= dt
       if (zone.tick <= 0) {
         zone.tick = zone.interval
@@ -377,6 +388,7 @@ function tickZones(a: FactionArena, dt: number): void {
           a.onHeroDamage(zone.damage, {
             kind: zone.kind,
             sourceId: zone.sourceId,
+            ...(zone.singleBurst ? { attackRank: 'elite' } as const : {}),
             ...(zone.status ? { status: zone.status, duration: zone.status === 'poison' ? 2 : 1.2 } : {}),
           })
         }
