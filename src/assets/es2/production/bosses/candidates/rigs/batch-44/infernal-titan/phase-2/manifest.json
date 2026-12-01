@@ -1,0 +1,124 @@
+{
+  "status": "QA_PENDING",
+  "rigId": "infernal-titan/phase-2",
+  "boss": "infernal-titan",
+  "phase": 2,
+  "batch": 44,
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "experimentalOptIn": true,
+  "sourceSheetPixels": [
+    1254,
+    1254
+  ],
+  "sourceSheetSHA256": "04636c158c983da541f58ca4ddb1bfc81049dc13041c083b28e3cfbc3977236b",
+  "sourceGenerationId": "cad148ca-5969-4456-8d93-ed815ec548e7",
+  "reference": "src/assets/es2/production/bosses/infernal-titan-phases@3x.webp at a0fb70ad815c6833b24b2fe2d32fdc708d08f841",
+  "notes": "Realistic part studies; connected alpha component >32 with 4px fringe, 12px transparent padding; no resampling. Pivots, anatomy, source edge contact, joints and 3x display density require visual QA. Screen-side naming provisional.",
+  "parts": [
+    {
+      "id": "thigh-left",
+      "file": "thigh-left.webp",
+      "png": "thigh-left.png",
+      "sourceCrop": [
+        148,
+        2,
+        528,
+        556
+      ],
+      "sourcePixels": [
+        404,
+        578
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        392,
+        566
+      ],
+      "sourceEdgeContact": [],
+      "pngSHA256": "ad0d0f8da108fb4862bddb7b916880be98dcc7f34ee41ad8054f1e6cf529486d",
+      "native3x": "UNVERIFIED",
+      "bytes": 120764,
+      "webpSHA256": "b2129e7590cec9c30c291f15fa428c7479997abb91528b52d25058cd882f057c"
+    },
+    {
+      "id": "thigh-right",
+      "file": "thigh-right.webp",
+      "png": "thigh-right.png",
+      "sourceCrop": [
+        724,
+        3,
+        1098,
+        556
+      ],
+      "sourcePixels": [
+        398,
+        577
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        386,
+        565
+      ],
+      "sourceEdgeContact": [],
+      "pngSHA256": "20d6de58e38f73d6e1a426deca8765597933ba9988a4f66a132644a8fe6531b5",
+      "native3x": "UNVERIFIED",
+      "bytes": 122738,
+      "webpSHA256": "6578bba57c889ff62e29e5a010fe4bfc119cd25e5cde2593822ba3da9dd802b6"
+    },
+    {
+      "id": "shin-foot-left",
+      "file": "shin-foot-left.webp",
+      "png": "shin-foot-left.png",
+      "sourceCrop": [
+        99,
+        598,
+        492,
+        1235
+      ],
+      "sourcePixels": [
+        417,
+        661
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        405,
+        649
+      ],
+      "sourceEdgeContact": [],
+      "pngSHA256": "2603e91324b360ea4ce581988fa284986c425b007c00c756069ffa3cf739fe7a",
+      "native3x": "UNVERIFIED",
+      "bytes": 142374,
+      "webpSHA256": "37e4dd25a3cf78fe624f7a30c5bcb24a677b1d3fab62f5ebe593e5b33822abf6"
+    },
+    {
+      "id": "shin-foot-right",
+      "file": "shin-foot-right.webp",
+      "png": "shin-foot-right.png",
+      "sourceCrop": [
+        763,
+        596,
+        1157,
+        1235
+      ],
+      "sourcePixels": [
+        418,
+        663
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        406,
+        651
+      ],
+      "sourceEdgeContact": [],
+      "pngSHA256": "2459bce669ff58b76ac940482113f8f26c1c078581b176025139268aba82da32",
+      "native3x": "UNVERIFIED",
+      "bytes": 143626,
+      "webpSHA256": "83ce4088299c78707c3106a257aeea9394abeb32e962d47e86d4be0e6961f708"
+    }
+  ]
+}
