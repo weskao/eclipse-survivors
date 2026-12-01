@@ -495,7 +495,7 @@ No Stage release gates are marked complete. Do not interpret a green build or sy
   - [x] Run exact cloud paired comparison of baseline 46453277084, A 46455330263 and combined 46456348564: report 46463801573, 8,100 valid matched rows per comparison, zero missing/error. Per-cell review/acceptance remains open.
   - [x] Measure 8,100/8,100 post-contact baseline at 1b6a6e9 (46453277084), 528 win / 7199 loss / 373 censored / 0 error; candidate A at 447e06d (46455330263), 576 win / 7029 loss / 495 censored / 0 error. Both collectors green; aggregate delta only, paired per-cell comparison remains open.
   - [ ] Compare the complete matched rows for contact HP loss, source DPS, survival and fresh/mature builds; evaluate candidate B/C and targeted build policies before numeric acceptance.
-  - [ ] Reverify all exact-HEAD CI after correcting stale Ranger/Shadowblade test expectations and protecting all pinned ES5 evidence workflows; Stage 01 Hall browser timeout remains a separate gate.
+  - [x] Reverify all exact-HEAD CI after correcting stale Ranger/Shadowblade test expectations and protecting all pinned ES5 evidence workflows; code HEAD 0a498c3a, CI #46671633111 and all six ecosystem jobs #46671633078 succeeded after reruns. This historical regression gate does not waive G0 or later exact-HEAD validation.
   - [ ] Reconcile permanent talent, upgrade, chest/relic and evolution balance: effective recovery accounting fixed, offline build offers/accepted picks and final ranks/stacks added; validate tests and measured build outcomes before further changes.
   - [ ] Candidates B/C: elite contact 1.25→1.10; Ranger HP 135→145 and ATK 22→24; Shadowblade HP 125→135. Combined 8,100-case screen; separate Stage 06 A/B/C comparison; full acceptance pending.
   - [ ] Candidate A: implement 50% positive legacy contact growth, preserve opening/elite/mode and active attack, run same-seed paired screening against 46453277084; isolated formula regression passed, full CI pending.
@@ -523,7 +523,7 @@ No Stage release gates are marked complete. Do not interpret a green build or sy
   - [x] Matched build-policy screening: 324 pairs / 648 battles, all three seed jobs passed (#46475784087). Results require review before numeric changes.
 - [ ] S01-14: Exact HEAD CI — Commit/push only target, check every applicable workflow at exact HEAD; canceled/stale not pass; record blockers and separate Release-ready/Published gates.
   - [x] Native Hall CI portability: Stage 01 #46577559586 verify passed, Linux WebKit desktop page crashed. Reuse Stage 07's fully green native matrix (#46577484549), original 14 Hall assertions and Linux gameplay/contact retained; local isolated old enumeration RED 2 failed / 1 passed → exact selector GREEN 3/3;  Full native matrix and gameplay passed at 249e79f1 (#46581235270), all six jobs.
-  - [ ] Verify repair of baseline CI #46301628873: native @3x run-review filename validation and scroll-stable Hall purchase; rerun full verification on current HEAD. Existing RED confirmed; no GREEN claim yet.
+  - [x] Verify repair of baseline CI #46301628873: native @3x run-review filename validation and scroll-stable Hall purchase; verify 142802001746 and Chromium/WebKit viewport jobs at code HEAD 0a498c3a succeeded (2850 tests, 29 skipped; 14 real viewport checks).
 - [ ] S01-GATE: Release-ready (all required TDD/CI/QA evidence and scope complete).
 - [ ] S01-MERGED: Authorized integration into develop, reverified.
 - [ ] S01-PUBLISHED: Authorized deployment/tag/Release verified.
