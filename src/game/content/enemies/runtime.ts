@@ -11,6 +11,14 @@ export const MAX_FACTION_ENEMIES = 130
 export const MAX_FACTION_PROJECTILES = 100
 export const MAX_FACTION_ZONES = 64
 
+/** Explicit candidate identities, sharing one validated base/stat owner. */
+export const FACTION_VARIANT_RULES = {
+  'spellguard': { base: 'shield-guardian', ...BALANCE.enemies.spellguardCandidate },
+  'night-sniper': { base: 'dark-archer', ...BALANCE.enemies.nightSniperCandidate },
+  'corruption-apostle': { base: 'plague-carrier', ...BALANCE.enemies.corruptionApostleCandidate },
+} as const
+export type FactionVariant = keyof typeof FACTION_VARIANT_RULES
+
 export type FactionAiState = 'approach' | 'phase' | 'windup' | 'attack' | 'recover'
 export type FactionStatus = 'poison' | 'freeze' | 'burn' | undefined
 
@@ -25,8 +33,8 @@ export interface FactionEnemy {
   speed: number
   damage: number
   affix?: FactionAffix
-  /** E05 isolated candidate only; not admitted to normal/random spawning. */
-  variant?: 'spellguard'
+  /** Isolated candidates only; not admitted to normal/random spawning. */
+  variant?: FactionVariant
   /** Shared bounded armor clock for EL01 and E05. */
   ironwallPhase?: number
   summonedBy?: number
@@ -125,21 +133,21 @@ export function spawnFactionEnemy(
   kind: FactionKind,
   x: number,
   y: number,
-  options: { affix?: FactionAffix; summonedBy?: number; rewardXpMultiplier?:number; ironwall?: boolean; variant?: 'spellguard' } = {},
+  options: { affix?: FactionAffix; summonedBy?: number; rewardXpMultiplier?:number; ironwall?: boolean; variant?: FactionVariant } = {},
 ): FactionEnemy | null {
   if (!Number.isFinite(x) || !Number.isFinite(y) || runtime.enemies.length + runtime.legacyMobCount >= MAX_FACTION_ENEMIES) return null
   const def = ENEMY_DEFINITIONS[kind]
   if (!def || (options.affix === 'fury' && !BALANCE.enemies.furyCandidate.kinds.includes(kind)) ||
       (options.affix === 'soul-link' && kind !== 'necromancer') ||
       (options.affix === 'frost' && kind !== 'frost-wraith')) return null
-  if (options.variant !== undefined && (options.variant !== 'spellguard' || kind !== 'shield-guardian' || options.affix !== undefined || options.summonedBy !== undefined)) return null
-  const variant = options.variant === 'spellguard' ? BALANCE.enemies.spellguardCandidate : undefined
+  const variant = options.variant && Object.hasOwn(FACTION_VARIANT_RULES, options.variant) ? FACTION_VARIANT_RULES[options.variant] : undefined
+  if (options.variant !== undefined && (!variant || variant.base !== kind || options.affix !== undefined || options.summonedBy !== undefined)) return null
   const elite = !!options.affix
   const max = Math.round((variant?.hp ?? def.hp) * (elite ? 1.7 : 1) * (runtime.modifiers?.enemyHp ?? 1))
   const enemy: FactionEnemy = {
     id: runtime.nextId++, kind, x, y, hp: max, max,
     radius: def.radius, speed: def.speed * (runtime.modifiers?.enemySpeed ?? 1), damage: Math.round((variant?.damage ?? def.damage) * (elite ? 1.2 : 1) * (runtime.modifiers?.enemyDamage ?? 1)),
-    ...(variant ? { variant: options.variant, ironwallPhase: 0 } : options.ironwall && options.affix === 'armored' && kind !== 'shield-guardian' && kind !== 'phantom' ? { ironwallPhase: 0 } : {}),
+    ...(variant ? { variant: options.variant, ...(options.variant === 'spellguard' ? { ironwallPhase: 0 } : {}) } : options.ironwall && options.affix === 'armored' && kind !== 'shield-guardian' && kind !== 'phantom' ? { ironwallPhase: 0 } : {}),
     affix: options.affix, summonedBy: options.summonedBy, rewardXpMultiplier:options.rewardXpMultiplier,
     summonsMade: 0, state: 'approach', timer: 0, phaseCooldown: 0, cycle: 0,
     aimX: x, aimY: y, facingX: -1, facingY: 0, hitThisAttack: false,
@@ -325,7 +333,10 @@ function fireAttack(a: FactionArena, e: FactionEnemy): void {
       else addProjectile(r, e, 0, 195, 'freeze')
       break
     case 'plague-carrier':
-      addZone(r, e, e.aimX, e.aimY, 75, e.damage, 'poison', 0.25, 2.7)
+      if (e.variant === 'corruption-apostle') {
+        const rule = BALANCE.enemies.corruptionApostleCandidate
+        addZone(r, e, e.aimX, e.aimY, rule.radius, e.damage, 'poison', rule.warningSeconds, rule.lifetimeSeconds)
+      } else addZone(r, e, e.aimX, e.aimY, 75, e.damage, 'poison', 0.25, 2.7)
       break
     case 'fire-imp':
       addZone(r, e, e.aimX, e.aimY, 82, e.damage, 'burn', 0.3, 0.95)

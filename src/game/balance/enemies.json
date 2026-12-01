@@ -325,5 +325,7 @@
     "hp": 200,
     "damage": 22,
     "contactDamage": 11
-  }
+  },
+  "nightSniperCandidate": { "hp": 68, "damage": 14, "contactDamage": 4 },
+  "corruptionApostleCandidate": { "hp": 105, "damage": 8, "contactDamage": 5, "radius": 75, "warningSeconds": 1, "lifetimeSeconds": 3.45 }
 }

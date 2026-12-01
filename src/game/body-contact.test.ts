@@ -195,3 +195,12 @@ it('uses independent E05 base contact damage without inheriting the active attac
   resolveBodyContact(s,hooks,runtime.enemies)
   expect(hero.hp).toBe(hero.max-BALANCE.enemies.spellguardCandidate.contactDamage)
 })
+
+
+it.each([['dark-archer','night-sniper',4],['plague-carrier','corruption-apostle',5]] as const)('preserves independent %s contact tuning', (kind, variant, damage) => {
+  const {s,hero}=setup()
+  const runtime=createFactionRuntime()
+  expect(spawnFactionEnemy(runtime,kind,0,0,{variant})).not.toBeNull()
+  resolveBodyContact(s,hooks,runtime.enemies)
+  expect(hero.hp).toBe(hero.max-damage)
+})

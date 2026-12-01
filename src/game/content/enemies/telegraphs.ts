@@ -38,7 +38,7 @@ export function drawFactionTelegraphs(
       drawEnemyRelease(ctx, enemy.kind, enemy.x + ox, enemy.y + oy, Math.atan2(enemy.facingY, enemy.facingX), size, beam ? 68 : size, enemy.releaseFx!, reduced, width, height)
     }
     if (enemy.state !== 'windup' && enemy.state !== 'attack') continue
-    ctx.strokeStyle = ENEMY_DEFINITIONS[enemy.kind].telegraphColor
+    ctx.strokeStyle = enemy.variant === 'night-sniper' ? '#e5bcff' : ENEMY_DEFINITIONS[enemy.kind].telegraphColor
     ctx.beginPath()
     if (enemy.kind === 'crystal-sentinel') {
       // The beam uses the direction locked at windup, never the live hero position.
@@ -58,7 +58,7 @@ export function drawFactionTelegraphs(
       ctx.lineTo(tx, ty)
     } else {
       const radius = enemy.kind === 'fire-imp' ? 82
-        : enemy.kind === 'plague-carrier' ? 75
+        : enemy.kind === 'plague-carrier' ? (enemy.variant === 'corruption-apostle' ? BALANCE.enemies.corruptionApostleCandidate.radius : 75)
           : enemy.kind === 'shield-guardian' ? enemy.radius + 50
             : enemy.kind === 'berserker' ? enemy.radius + 47
               : enemy.kind === 'phantom' ? enemy.radius + 48

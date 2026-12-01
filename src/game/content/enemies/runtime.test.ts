@@ -535,3 +535,39 @@ describe('E05 isolated Spellguard', () => {
     expect(damageFactionEnemy(r, legacy, 40, 100, 0)).toBe(12)
   })
 })
+
+
+describe('E03 Night Sniper and E04 Corruption Apostle candidates', () => {
+  it('keeps the sniper projectile aimed at the original warning point', () => {
+    const r = createFactionRuntime(), e = spawnFactionEnemy(r, 'dark-archer', 250, 0, { variant: 'night-sniper' })!
+    expect(e).toMatchObject({ variant: 'night-sniper', hp: 68, damage: 14 })
+    e.speed = 0
+    const hero = { x: 0, y: 0 }, a = arena(r, hero)
+    tickFactionEnemies(a, .01)
+    expect(e.state).toBe('windup')
+    expect(e.timer).toBe(.65)
+    hero.y = 100
+    tickFactionEnemies(a, .65)
+    expect(r.projectiles).toHaveLength(1)
+    expect(r.projectiles[0]).toMatchObject({ vx: -215, vy: expect.closeTo(0), damage: 14 })
+    expect(spawnFactionEnemy(r, 'phantom', 0, 0, { variant: 'night-sniper' })).toBeNull()
+    expect(spawnFactionEnemy(r, 'dark-archer', 0, 0)).toMatchObject({ hp: 59, damage: 12 })
+  })
+  it('keeps the full one-second infection warning and the locked zone position', () => {
+    const r = createFactionRuntime(), e = spawnFactionEnemy(r, 'plague-carrier', 110, 0, { variant: 'corruption-apostle' })!
+    expect(e).toMatchObject({ variant: 'corruption-apostle', hp: 105, damage: 8 })
+    const hero = { x: 0, y: 0 }, hits: number[] = []
+    const a = { ...arena(r, hero), onHeroDamage: (damage: number) => { hits.push(damage); return true } }
+    e.state = 'windup'; e.timer = .01; e.aimX = 0; e.aimY = 0
+    tickFactionEnemies(a, .4)
+    expect(r.zones[0]).toMatchObject({ x: 0, y: 0, radius: 75, delay: 1, life: 3.45, status: 'poison' })
+    tickFactionEnemies(a, .99)
+    expect(hits).toEqual([])
+    tickFactionEnemies(a, .02)
+    expect(hits).toEqual([8])
+    hero.y = 200
+    tickFactionEnemies(a, .7)
+    expect(hits).toEqual([8])
+    expect(spawnFactionEnemy(r, 'plague-carrier', 0, 0, { variant: 'corruption-apostle', affix: 'armored' })).toBeNull()
+  })
+})

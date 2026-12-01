@@ -331,3 +331,13 @@ it('admits the explicit Spellguard candidate only through D2 and never via rando
   expect(bridge.spawn(s, 'shield-guardian', 100, 0, { variant: 'spellguard' })).toMatchObject({ variant: 'spellguard' })
   expect(bridge.spawnRandom(s, 200, 0)?.variant).toBeUndefined()
 })
+
+
+it.each([['dark-archer','night-sniper'],['plague-carrier','corruption-apostle']] as const)('restricts %s variant to explicit D2 spawning', (kind, variant) => {
+  const s = game(), bridge = createFactionBridge({ random: () => .25 })
+  expect(bridge.spawn(s, kind, 100, 0, { variant })).toBeNull()
+  s.difficulty = resolveRunConfig('standard', 'd2', true, ['d0', 'd1', 'd2'])
+  bridge.reset(s.difficulty.unscaledModifiers)
+  expect(bridge.spawn(s, kind, 100, 0, { variant })).toMatchObject({ variant })
+  expect(bridge.spawnRandom(s, 200, 0)?.variant).toBeUndefined()
+})

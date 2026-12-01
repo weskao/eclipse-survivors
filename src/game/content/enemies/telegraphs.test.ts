@@ -66,3 +66,17 @@ it.each([[4, 100, 1, false, true], [4, 100, -1, true, true], [3.99, 100, 1, fals
   expect(canvas.save).toHaveBeenCalledTimes(1)
   expect(canvas.restore).toHaveBeenCalledTimes(1)
 })
+
+
+it('draws the sniper locked aim and infection radius without additional warning strokes', () => {
+  const runtime = createFactionRuntime()
+  const sniper = spawnFactionEnemy(runtime,'dark-archer',250,100,{variant:'night-sniper'})!
+  const apostle = spawnFactionEnemy(runtime,'plague-carrier',100,100,{variant:'corruption-apostle'})!
+  for (const e of [sniper,apostle]) { e.state='windup'; e.aimX=50; e.aimY=60 }
+  const canvas=mockCanvas()
+  drawFactionTelegraphs(canvas as unknown as CanvasRenderingContext2D,runtime,0,0,true,500,500)
+  expect(canvas.moveTo).toHaveBeenCalledWith(250,100)
+  expect(canvas.lineTo).toHaveBeenCalledWith(50,60)
+  expect(canvas.arc).toHaveBeenCalledWith(50,60,75,0,Math.PI*2)
+  expect(canvas.stroke).toHaveBeenCalledTimes(2)
+})
