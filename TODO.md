@@ -515,13 +515,13 @@ G0 release prerequisite: use the single G0 checkbox in the ES5 Wave section abov
 - [ ] S02-PRODUCTION: Public gameplay verified.
 
 ### Stage 03 — Monster Evolution I
-- [ ] S03-THREAT: D2 assault shared 40-point candidate budget; normal and faction accepted spawns consume weight, denied placements/actor cap do not, reset per cycle/run, D1 unchanged. Actual-source isolated RED 4/6 → GREEN 6/6; actual scheduler Vitest and balance screening pending.
+- [ ] S03-THREAT: D2 assault shared 40-point candidate budget; normal and faction accepted spawns consume weight, denied placements/actor cap do not, reset per cycle/run, D1 unchanged. Actual-source isolated RED 4/6 → GREEN 6/6;  Actual spawn.test.ts (26 tests) and full CI #46575991971 passed; paired pressure acceptance remains open.
 - [ ] S03-SCOPE: E01–05, EL01–04, EN01–04; only complete assets and dossier; domain ownership, TDD and evidence per roadmap.
   - [x] Inherit fractional relic recovery regression fix from 6f295ea: zero regen and curse drain cannot create HP, positive recovery uses shared accounting. Isolated RED 4/7 failures → GREEN 7/7; full CI #46478587341 at 1d218b5 passed.
   - [x] EN01–04 candidate faction composition in real D2 assault pulse using authored existing faction identities; preserves D1, recovery, shared cap and one pulse. Isolated RED 2 failures → GREEN 16/16; full CI #46478587341 at 1d218b5 passed. Unique variants and paired acceptance pending.
   - [ ] EL01 Ironwall isolated D2 candidate: periodic 25% DR, 2s in each 6s cycle, no stacked permanent armor; actual extracted spawn/damage/clock RED 2 failed → GREEN 5/5, real runtime/bridge tests and CI pending. Art/cue and paired fairness remain open.
   - [ ] Implement full threat-budget allocation and distinct E01–05/EL02–04 variants, original art/audio/dossier and verified contact pressure. No placeholders or public activation.
-  - [ ] Hall CI portability: verified native macOS WebKit matrix, all 14 Hall checks and Linux gameplay/contact retained; Stage 03 exact-head CI pending.
+  - [x] Hall CI portability: verified native macOS WebKit matrix, all 14 Hall checks and Linux gameplay/contact retained;  All six jobs passed at b44390dc (#46575991971).
 - [ ] S03-GATE: Independently release-ready (all applicable verification).
 - [ ] S03-MERGED: Authorized integration and reverify.
 - [ ] S03-PUBLISHED: Authorized deployment/tag/Release.

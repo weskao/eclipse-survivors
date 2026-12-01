@@ -12,3 +12,7 @@ Parent 1d218b5 full #46478587341 succeeded. Ruling: within isolated D2 screening
 ## Native Hall matrix and EL01 verification
 
 At 98dd31f, run #46574844871 verify job 142394648391 succeeded including the new actual Ironwall tests. Hall job 142394648022 crashed native Linux WebKit desktop-1440. Port exact native matrix and unchanged Hall script transformation proven at Stage 08 74cdb54 (#46574453107), retaining Stage 03 verify job, trigger, contact harness, all 14 viewport assertions and Linux gameplay. All browser scripts and harness checked. New HEAD CI pending; no claim of Linux WPE root cause.
+
+## Exact-head spawn and browser verification
+
+At b44390dc3b2c61bf0e76ccb5e99a32044dc8131a, ecosystem #46575991971, verify 142398479029: 286 files, 2882 Vitest passed, 29 skipped; typecheck/build/release checks and six browser/verify jobs succeeded. The actual spawn test file contains shared accepted-spawn budget and rejected-placement regression tests, all passed. Mark only the native Hall portability subtask checked. Paired balance acceptance, unique monster/affix art and actual release scope remain open; no change to gameplay or workflow in this documentation follow-up.
