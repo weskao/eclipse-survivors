@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BALANCE } from '../../config'
-import { createApexSnapshot, createDailyApexChallenge, createHeroApexChallenge, createMythicApexChallenge, createFairApexChallenge } from './apex'
+import { createApexHostChallenge, createApexSnapshot, createDailyApexChallenge, createHeroApexChallenge, createMythicApexChallenge, createFairApexChallenge } from './apex'
 import { createMetaState } from '../meta/state'
 
 const empty = () => ({ ranks: {}, universal: [], signature: null, resonance: null })
@@ -163,5 +163,16 @@ describe('AT01 fair Apex challenge identity', () => {
     expect(createFairApexChallenge('ranger',16,42,'1.3.2',empty())).toBeNull()
     expect(createFairApexChallenge('ranger',15,42,'1.3.2',{...empty(),ranks:{power:-1}})).toBeNull()
     expect(createFairApexChallenge('ranger',15,42,'1.3.2',{...empty(),ranks:{'knight-discipline':1}})).toBeNull()
+  })
+})
+
+
+describe('isolated playable Apex host category dispatch', () => {
+  it('uses the canonical fixed hero and UTC daily rules instead of a caller-supplied loadout', () => {
+    const version = 'test-build'
+    expect(createApexHostChallenge({ kind: 'hero', hero: 'ranger', seed: 42, buildVersion: version })).toEqual(createHeroApexChallenge('ranger', 42, version))
+    expect(createApexHostChallenge({ kind: 'daily', utcDate: '2026-12-02', buildVersion: version })).toEqual(createDailyApexChallenge('2026-12-02', version))
+    expect(createApexHostChallenge({ hero: 'ranger', budget: 15, seed: 42, buildVersion: version, loadout: empty() })).toEqual(createFairApexChallenge('ranger', 15, 42, version, empty()))
+    expect(createApexHostChallenge({ kind: 'mythic' } as never)).toBeNull()
   })
 })

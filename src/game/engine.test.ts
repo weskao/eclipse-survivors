@@ -1236,3 +1236,25 @@ describe('AT01 isolated fair expedition host', () => {
     } finally { vi.unstubAllEnvs() }
   })
 })
+
+
+describe('AT02 and AT04 fixed Apex expedition hosts', () => {
+  it.each([{ kind: 'hero', hero: 'ranger', seed: 42, buildVersion: 'test' }, { kind: 'daily', utcDate: '2026-12-02', buildVersion: 'test' }] as const)('installs the canonical fixed challenge for $kind', apex => {
+    vi.stubEnv('DEV', true)
+    vi.stubEnv('VITE_ES4_HALL', '1')
+    vi.stubEnv('VITE_ES2_UNLOCKED', '1')
+    try {
+      const instance = createEngine({ audio: new SpyAudio(), apex })
+      const challenge = instance.apexChallenge!
+      expect(challenge.ruleset).toBe(apex.kind === 'hero' ? 'apex-hero-v1' : 'apex-daily-v1')
+      expect(instance.ui.heroId).toBe(challenge.snapshot.hero)
+      expect(instance.cloudWallet).toBeUndefined()
+      instance.state.W = 1280; instance.state.H = 720
+      instance.start()
+      expect(instance.state.mode).toBe('play')
+      expect(instance.state.directorSeed).toBe(challenge.seed)
+      expect(instance.state.heroId).toBe(challenge.snapshot.hero)
+      if (apex.kind === 'hero') expect(instance.state.hall?.snapshot.ranks).toEqual(challenge.snapshot.hall.ranks)
+    } finally { vi.unstubAllEnvs() }
+  })
+})

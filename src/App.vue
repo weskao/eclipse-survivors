@@ -53,7 +53,7 @@ watch(() => ui.mode, mode => {
 })
 const version = __APP_VERSION__
 const ContentShowcase = import.meta.env.DEV ? defineAsyncComponent(() => import('./components/ContentShowcase.vue')) : null
-const devShowcase = import.meta.env.DEV && typeof location !== 'undefined' &&
+const devShowcase = !engine.apexChallenge && import.meta.env.DEV && typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('content-showcase') === '1'
 
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas')
@@ -72,7 +72,7 @@ const worldMarkerButtons = computed(() => {
 const menuScreen = computed<'menu' | 'level' | 'result' | 'hidden'>(() =>
   ui.mode === 'menu' || ui.mode === 'level' || ui.mode === 'result' ? ui.mode : 'hidden')
 
-const accessibility = createAccessibilityPreferencesController()
+const accessibility = createAccessibilityPreferencesController(engine.apexChallenge ? null : undefined)
 const accessibilityPreferences = shallowRef<AccessibilityPreferences>(accessibility.current)
 const changeAccessibility = (next: AccessibilityPreferences): void => {
   accessibilityPreferences.value = accessibility.update(next)
@@ -284,7 +284,15 @@ onBeforeUnmount(() => {
     @accessibility="changeAccessibility"
   >
     <template #account><Es2CloudAccount :cloud="cloud" :embers="ui.profile.embers" /></template>
-    <template #result-cloud><Es2CloudAccount :cloud="cloud" :embers="ui.profile.embers" :notice="accountNotice" result /></template>
+    <template #result-cloud>
+      <div v-if="engine.apexChallenge" data-es5-apex-result role="status">
+        <strong>{{ t('個人最佳紀錄') }}</strong>
+        <p v-if="engine.apexPersonalBest">{{ t('擊敗 {kills} · 存活 {seconds} 秒', { kills: engine.apexPersonalBest.kills, seconds: engine.apexPersonalBest.seconds }) }}</p>
+        <p v-else>{{ t('尚無已保存紀錄') }}</p>
+        <small>{{ t('獨立試煉 · 不發放永久獎勵') }}</small>
+      </div>
+      <Es2CloudAccount v-else :cloud="cloud" :embers="ui.profile.embers" :notice="accountNotice" result />
+    </template>
   </Es2MenuSystem>
   <Es2AccountToast v-if="ui.mode === 'menu' && accountNotice" :notice="accountNotice" />
   <PauseOverlay :active="ui.mode === 'paused' && !homeConfirmOpen && !ui.settingsOpen" @resume="engine.togglePause" @leave="requestHome" @settings="engine.openSettings" />

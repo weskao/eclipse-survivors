@@ -4,7 +4,7 @@ import { cloudRuntime } from '../cloud/cloud-runtime'
 import type { CloudWallet } from '../cloud/wallet-policy'
 import { createProfileStore, type ProfileStore } from '../meta/profile'
 import { MODES, isObjectiveModeId } from '../meta/modes'
-import { createFairApexChallenge, type ApexLoadout } from './content/difficulty/apex'
+import { createApexHostChallenge, type ApexHostRequest } from './content/difficulty/apex'
 import { readApexPersonalBest, recordApexPersonalBest } from '../meta/apex-records'
 import type { RunBest } from '../meta/types'
 import type { RunStats, RunModeId, PermanentUpgrade, CosmeticId } from '../meta/types'
@@ -110,18 +110,13 @@ declare global {
   interface Window { __test?: TestApi }
 }
 
-export interface ApexHostInput {
-  readonly hero: HeroId
-  readonly budget: number
-  readonly seed: number
-  readonly buildVersion: string
-  readonly loadout: ApexLoadout
+export type ApexHostInput = ApexHostRequest & {
   /** Host supplies the active local guest/account scope; never inferred from wallet. */
   readonly recordStorage?: Pick<Storage, 'getItem' | 'setItem'>
 }
 
 export interface Engine extends GameCommands {
-  readonly apexChallenge?: NonNullable<ReturnType<typeof createFairApexChallenge>>
+  readonly apexChallenge?: NonNullable<ReturnType<typeof createApexHostChallenge>>
   readonly apexPersonalBest?: RunBest | null
   readonly cloudWallet?: {
     select(uid: string | null): boolean
@@ -204,7 +199,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   const hall = hallFeature()
   if (opts.apex && (!unlockedPlaytest || !hall.playable || emulator || opts.profileStore || opts.contentPacks))
     throw new Error('Apex requires isolated DEV Hall storage and canonical content')
-  const apex = opts.apex ? createFairApexChallenge(opts.apex.hero, opts.apex.budget, opts.apex.seed, opts.apex.buildVersion, opts.apex.loadout) : null
+  const apex = opts.apex ? createApexHostChallenge(opts.apex) : null
   if (opts.apex && !apex) throw new Error('Invalid Apex challenge')
   const recordStorage = opts.apex?.recordStorage
   let apexBest = apex && recordStorage ? readApexPersonalBest(recordStorage, apex) : null

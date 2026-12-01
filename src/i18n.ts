@@ -8,6 +8,17 @@ export interface LocaleStorage { getItem(key: string): string | null; setItem(ke
 export const LOCALE_STORAGE_KEY = 'eclipse-survivors-locale'
 
 const english = new Map<string, string>([
+  ["巔峰試煉","Apex Trials"],
+  ["公平遠征","Fair Expedition"],
+  ["固定英雄試煉","Fixed Hero Trial"],
+  ["每日試煉","Daily Trial"],
+  ["虛擬配裝預算","Virtual Loadout Budget"],
+  ["更換英雄或預算會重置配裝","Changing hero or budget resets the loadout"],
+  ["技能分類","Talent Category"],
+  ["獨立試煉 · 不發放永久獎勵","Isolated trial · No permanent rewards"],
+  ["尚無已保存紀錄","No saved record yet"],
+  ["無法啟動試煉","Unable to start trial"],
+  ["擊敗 {kills} · 存活 {seconds} 秒","{kills} kills · {seconds}s survived"],
   ["暗影突襲","Shadow dash"],
   ["迂迴接近後快速突進攻擊。","Strafes before rapidly dashing into attack range."],
   ["死靈召喚","Raise minions"],

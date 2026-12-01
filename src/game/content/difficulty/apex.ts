@@ -98,3 +98,18 @@ export function createFairApexChallenge(hero: string, budget: number, seed: numb
   const recordKey = JSON.stringify([ruleset,hero,buildVersion,seed,budget,ranks,[...loadout.universal].sort(),loadout.signature,loadout.resonance])
   return Object.freeze({ruleset,buildVersion,seed,snapshot,recordKey})
 }
+
+
+export type ApexHostRequest =
+  | { kind?: 'fair'; hero: string; budget: number; seed: number; buildVersion: string; loadout: ApexLoadout }
+  | { kind: 'hero'; hero: string; seed: number; buildVersion: string }
+  | { kind: 'daily'; utcDate: string; buildVersion: string }
+
+export function createApexHostChallenge(request: ApexHostRequest) {
+  switch (request.kind) {
+    case 'daily': return createDailyApexChallenge(request.utcDate, request.buildVersion)
+    case 'hero': return createHeroApexChallenge(request.hero, request.seed, request.buildVersion)
+    case 'fair': case undefined: return createFairApexChallenge(request.hero, request.budget, request.seed, request.buildVersion, request.loadout)
+    default: return null
+  }
+}

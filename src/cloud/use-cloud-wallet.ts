@@ -8,7 +8,7 @@ export type AccountNotice = 'success' | 'error'
 export function useCloudWallet(engine: Engine, notify?: (notice: AccountNotice) => void) {
   const runtime = cloudRuntime()
   const config = runtime.config
-  const authOnly = runtime.mode === 'auth-only'
+  const authOnly = runtime.mode === 'auth-only' && !engine.apexChallenge
   const status = ref<Status>(config && (engine.cloudWallet || authOnly) ? 'loading' : 'unavailable')
   const user = shallowRef<User | null>(null)
   const client = shallowRef<ReturnType<typeof createCloudClient> | null>(null)

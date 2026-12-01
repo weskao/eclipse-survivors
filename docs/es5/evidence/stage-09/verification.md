@@ -67,3 +67,8 @@ Stage 02's actual CI #46685160797 identified the same invalid test setup in the 
 ## Live personal-best getter regression
 
 Exact parent fecf7ddb CI #46686651344 job 142782531915: 2877 passed, 1 failed, 28 skipped. Actual defeat, storage write, and readback passed; only live instance.apexPersonalBest remained undefined. Object spread eagerly read the conditional getter at object creation. Move the getter onto the returned engine itself; ordinary instances return undefined, isolated records remain live. Existing failing integration assertion retained without modification. Full new SHA CI pending.
+
+
+## AT01/AT02/AT04 player launcher and host dispatch
+
+Local Node 22.16.0 test-first route dispatcher with constructor fixtures: RED 4 missing assertions, GREEN 4/4. Added actual constructor and engine Vitest before integration and UI tests; full project CI pending. Explicit VITE_ES5_APEX=1 + unlocked Hall DEV routes to the launcher; normal builds and emulator unchanged. Real shared engine runs Standard candidate for AT01 flexible 15/30/50 budget and all legal research/Hall groups, AT02 fixed hero, AT04 UTC daily. Candidate seed 42 for fair/hero, daily uses existing derived UTC seed; not production competitive rules. Rank/attunement changes use existing validation, 2+1+1 restrictions and no wallet. Dedicated local best scope, visible result, no cloud auth initialization for Apex, isolated accessibility settings. AT03 intentionally absent until genuine mythic encounter host exists; no public ranking, numeric approval or physical-device acceptance. Existing viewport/variable-frame caveat remains.
