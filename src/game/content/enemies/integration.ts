@@ -12,7 +12,7 @@ import type { GameHooks, GameState, Mob, Shot } from '../../types'
 import { ELITE_AFFIXES, ENEMY_DEFINITIONS, type FactionAffix, type FactionKind } from './definitions'
 import {
   cleanupFactionEnemies, createFactionRuntime, damageFactionEnemy, factionPoseFrame,
-  spawnFactionEnemy, tickFactionEnemies,
+  spawnFactionEnemy, tickFactionEnemies, resolveVariant,
   type FactionEnemy, type FactionHit, type FactionReward, type FactionVariant,
 } from './runtime'
 
@@ -24,6 +24,8 @@ type StatusEntry = { remaining: number; tick: number }
 export interface FactionBridgeOptions {
   /** Supply the game's seeded simulation RNG. No random global is used. */
   random: () => number
+  /** Explicit offline D2 experiment only; absent in all normal hosts. */
+  candidateVariantShare?: number
   onReward?(reward: FactionReward): void
   onHit?(enemy: FactionEnemy, applied: number): void
   onTelegraph?(enemy: FactionEnemy): void
@@ -75,6 +77,10 @@ export function createFactionBridge(options: FactionBridgeOptions) {
   function spawn(state: GameState, kind: FactionKind, x: number, y: number,
     config: { affix?: FactionAffix; rewardXpMultiplier?:number; variant?: FactionVariant } = {}): FactionEnemy | null {
     if (state.mode !== 'play' || !state.hero || ((config.variant !== undefined || config.affix === 'fury' || config.affix === 'soul-link' || config.affix === 'frost') && state.difficulty?.difficulty !== 'd2')) return null
+    if (state.difficulty?.difficulty === 'd2' && options.candidateVariantShare && !config.affix && config.variant === undefined) {
+      const variant = resolveVariant(kind, state.directorSeed ^ Math.imul(runtime.nextId, 0x9e3779b1), options.candidateVariantShare)
+      if (variant) config = { ...config, variant }
+    }
     syncBudget(state)
     // D2 is currently reachable only through the isolated screening owner.
     return spawnFactionEnemy(runtime, kind, x, y, state.difficulty?.difficulty === 'd2' && config.affix === 'armored' ? { ...config, ironwall: true } : config)

@@ -78,3 +78,8 @@ Base `6e6e8a74a4e0350a873372af6fb907d2ba9d58fa`. Extracted actual shield module 
 ## E01 isolated flank dash and warning parity
 
 Base `3eeee69f08f0b0b2b57db2778b8a9b4a028b4d84`. Actual extracted telegraph and attack branch: RED 3 failed → GREEN 3/3 (reachable endpoint, bounded long frame, wall rejection). Candidate HP82/ATK18, existing flank/0.55s warning/300px-s speed/0.34s dash and 0.85s recovery, independent contact base 7. Locks reachable endpoint rather than overpromising range, rejects obstructed movement or hit, uses original warning and release renderer. Shared explicit D2-only candidate table; no art, audio, random admission or paired balance claim. Full runtime/render CI pending.
+
+
+## Explicit seeded variant screening
+
+Base `97195b3745f7982d8e72005c7d721b10338058d1`. Existing extracted spawn bridge RED 1 failed / 2 passed → GREEN 3/3 for explicit D2 replacement, D1 parity and elite exclusion. Actual pure resolver (annotations removed) verified all five identities, zero/full shares, 1,000 deterministic draws per base at 25% (observed 256/1000), invalid seeds. `createEngine({ screeningDifficulty: 'd2', screeningVariantShare: ... })` is restricted by existing isolated DEV Hall guard, no new public selector or persistent save changes. No global RNG draw, actor-cap or threat-budget increase; accepted nextId keys replacement and denied spawns do not advance it. Default undefined/zero keeps all previous play. Added Vitest and actual bridge guard regressions; full CI and art/paired acceptance pending.

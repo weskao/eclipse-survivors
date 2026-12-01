@@ -341,3 +341,17 @@ it.each([['dark-archer','night-sniper'],['plague-carrier','corruption-apostle']]
   expect(bridge.spawn(s, kind, 100, 0, { variant })).toMatchObject({ variant })
   expect(bridge.spawnRandom(s, 200, 0)?.variant).toBeUndefined()
 })
+
+
+it('replaces eligible same-role actors only in explicit D2 screening, without consuming the gameplay RNG', () => {
+  const s=game(), random=()=>{throw Error('explicit spawn must not consume random')}
+  const bridge=createFactionBridge({random,candidateVariantShare:1})
+  s.difficulty=resolveRunConfig('standard','d1',true,['d1','d2'])
+  expect(bridge.spawn(s,'dark-archer',100,0)?.variant).toBeUndefined()
+  s.difficulty=resolveRunConfig('standard','d2',true,['d1','d2'])
+  bridge.reset(s.difficulty.unscaledModifiers)
+  expect(bridge.spawn(s,'dark-archer',100,0)).toMatchObject({kind:'dark-archer',variant:'night-sniper'})
+  expect(bridge.spawn(s,'dark-archer',100,0,{affix:'armored'})?.variant).toBeUndefined()
+  const baseline=createFactionBridge({random})
+  expect(baseline.spawn(s,'dark-archer',100,0)?.variant).toBeUndefined()
+})

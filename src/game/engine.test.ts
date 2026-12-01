@@ -1125,3 +1125,10 @@ describe('settled expedition equipment', () => {
     expect(engine.ui.resultSkills).toEqual([])
   })
 })
+
+
+it('rejects variant screening without a valid explicit D2 configuration',()=>{
+  expect(()=>createEngine({screeningVariantShare:1})).toThrow('Variant screening requires D2')
+  expect(()=>createEngine({screeningDifficulty:'d1',screeningVariantShare:1})).toThrow('Variant screening requires D2')
+  expect(()=>createEngine({screeningDifficulty:'d2',screeningVariantShare:2})).toThrow('Variant screening requires D2')
+})

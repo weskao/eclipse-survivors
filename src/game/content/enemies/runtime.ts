@@ -20,6 +20,19 @@ export const FACTION_VARIANT_RULES = {
   'corruption-apostle': { base: 'plague-carrier', ...BALANCE.enemies.corruptionApostleCandidate },
 } as const
 export type FactionVariant = keyof typeof FACTION_VARIANT_RULES
+const VARIANT_BY_BASE = Object.fromEntries(Object.entries(FACTION_VARIANT_RULES).map(([variant, rule]) => [rule.base, variant])) as Partial<Record<FactionKind, FactionVariant>>
+
+/** Stable replacement draw, independent of the shared gameplay RNG. Zero share keeps the base. */
+export function resolveVariant(base: FactionKind, seed: number, advancedShare: number): FactionVariant | undefined {
+  if (!Number.isSafeInteger(seed) || !Number.isFinite(advancedShare) || advancedShare <= 0 || advancedShare > 1) return undefined
+  const variant = VARIANT_BY_BASE[base]
+  if (!variant) return undefined
+  let hash = seed >>> 0
+  hash = Math.imul(hash ^ (hash >>> 16), 0x7feb352d)
+  hash = Math.imul(hash ^ (hash >>> 15), 0x846ca68b)
+  hash = (hash ^ (hash >>> 16)) >>> 0
+  return hash / 0x100000000 < advancedShare ? variant : undefined
+}
 
 export type FactionAiState = 'approach' | 'phase' | 'windup' | 'attack' | 'recover'
 export type FactionStatus = 'poison' | 'freeze' | 'burn' | undefined
