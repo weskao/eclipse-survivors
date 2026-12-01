@@ -11,6 +11,7 @@ import { mergeMonsterKills, runMonsterKills } from './monster-catalog'
 import { createAudioSystem } from './audio/engine'
 import { BOSS_PHASE_PALETTE } from './audio/boss-phase-sample'
 import { createEs2AudioAdapter } from './audio/es2/adapter'
+import { mythicScoreScene } from './audio/es2/score'
 import type { AudioSystem } from './audio/types'
 import { attack, dash as heroDash, hit } from './combat'
 import { clearHeroImpact, healthCriticalVersion, rollIncomingCritical } from './health-impact'
@@ -917,16 +918,17 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (Math.floor(s.time * 4) !== Math.floor((s.time - dt) * 4)) {
       const liveBoss = s.mobs.find(m => m.type === 'boss' && m.hp > 0)
       const upcoming = arrivalWarning()
-      audio.setBossWarning?.(upcoming?.seconds ?? null)
+      const mythicMusic = es2Audio && !adaptiveScoreFailed ? mythicScoreScene(!!mastery, liveBoss?.bossArtId, liveBoss?.bossPhase ?? 1) : undefined
+      audio.setBossWarning?.(mythicMusic ? null : upcoming?.seconds ?? null)
       if (liveBoss?.bossArtId) audio.prepareBossAttackAudio?.(liveBoss.bossArtId)
       else if (upcoming?.bossId && bosses) audio.prepareBossAttackAudio?.(upcoming.bossId)
-      audio.setBossTheme?.(liveBoss ? (liveBoss.bossArtId ?? 'abyss-monarch') : null, liveBoss?.bossPhase ?? 1)
+      audio.setBossTheme?.(liveBoss && !mythicMusic ? (liveBoss.bossArtId ?? 'abyss-monarch') : null, liveBoss?.bossPhase ?? 1)
       const phase = liveBoss ? 'boss' : countLivingEnemies(s.mobs, factions?.runtime.enemies) >= 16 ? 'combat' : 'calm'
       audio.setCombatIntensity(phase)
       setAdaptiveScore(
-        !(liveBoss && audio.setBossTheme) && !(upcoming && audio.setBossWarning),
+        !!mythicMusic || (!(liveBoss && audio.setBossTheme) && !(upcoming && audio.setBossWarning)),
       )
-      es2Audio?.setScene(phase === 'boss' ? 'boss' : phase === 'combat' ? 'combat' : 'exploration')
+      es2Audio?.setScene(mythicMusic ?? (phase === 'boss' ? 'boss' : phase === 'combat' ? 'combat' : 'exploration'))
     }
     if (toastTimer > 0) {
       toastTimer -= dt

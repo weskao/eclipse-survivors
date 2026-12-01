@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ToneFn } from '../music'
-import { createEs2Score, ES2_SCENES } from './score'
+import { createEs2Score, ES2_SCENES, mythicScoreScene } from './score'
 
 type Note = { midi: number; at: number; duration: number; gain: number; bus: string }
 const recording = () => {
@@ -12,8 +12,8 @@ const recording = () => {
 }
 
 describe('original adaptive score', () => {
-  it('covers all eight moods with distinct deterministic phrases', () => {
-    expect(ES2_SCENES).toEqual(['menu', 'exploration', 'combat', 'battle', 'elite', 'boss', 'victory', 'defeat'])
+  it('covers all 14 moods with distinct deterministic phrases', () => {
+    expect(ES2_SCENES).toEqual(['menu', 'exploration', 'combat', 'battle', 'elite', 'boss', 'victory', 'defeat', 'mythic-abyss-monarch-1', 'mythic-abyss-monarch-2', 'mythic-abyss-monarch-3', 'mythic-frost-sovereign-1', 'mythic-frost-sovereign-2', 'mythic-frost-sovereign-3'])
     const openings = ES2_SCENES.map(scene => {
       const { notes, tone } = recording()
       const score = createEs2Score()
@@ -84,4 +84,22 @@ describe('original adaptive score', () => {
     score.schedule(0.5, tone, 0.4)
     expect(notes.every(n => n.gain <= 0.14 * 0.4)).toBe(true)
   })
+})
+
+
+it('selects an authored mythic phase only for an explicitly enabled encounter',()=>{
+  expect(mythicScoreScene(true, 'abyss-monarch', 1)).toBe('mythic-abyss-monarch-1')
+  expect(mythicScoreScene(false, 'abyss-monarch', 1)).toBeUndefined()
+  expect(mythicScoreScene(true, 'abyss-monarch', 2)).toBe('mythic-abyss-monarch-2')
+  expect(mythicScoreScene(false, 'abyss-monarch', 2)).toBeUndefined()
+  expect(mythicScoreScene(true, 'abyss-monarch', 3)).toBe('mythic-abyss-monarch-3')
+  expect(mythicScoreScene(false, 'abyss-monarch', 3)).toBeUndefined()
+  expect(mythicScoreScene(true, 'frost-sovereign', 1)).toBe('mythic-frost-sovereign-1')
+  expect(mythicScoreScene(false, 'frost-sovereign', 1)).toBeUndefined()
+  expect(mythicScoreScene(true, 'frost-sovereign', 2)).toBe('mythic-frost-sovereign-2')
+  expect(mythicScoreScene(false, 'frost-sovereign', 2)).toBeUndefined()
+  expect(mythicScoreScene(true, 'frost-sovereign', 3)).toBe('mythic-frost-sovereign-3')
+  expect(mythicScoreScene(false, 'frost-sovereign', 3)).toBeUndefined()
+  expect(mythicScoreScene(true, 'unknown', 1)).toBeUndefined()
+  expect(mythicScoreScene(true, 'abyss-monarch', 4)).toBeUndefined()
 })
