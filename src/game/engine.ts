@@ -180,7 +180,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         hud()
       } else if (event.type === 'death') ui.bossPhaseReveal = null
       else if (event.type === 'warning' || event.type === 'attack')
-        audio.playBossAttack?.(event.attack, event.type === 'warning' ? 'warning' : 'release')
+        audio.playBossAttack?.(event.attack, event.type === 'warning' ? 'warning' : 'release', event.warningSeconds === undefined ? undefined : { phase: event.phase, warningSeconds: event.warningSeconds })
     },
     cancelAttackAudio: () => audio.cancelBossAttackAudio?.(),
   }, mythic ? { mythicBoss: mythic.bossId } : {}) : null

@@ -57,7 +57,7 @@ export interface BossImpact extends BossTelegraph {
 export interface BossFinishFrame { readonly at: number; readonly cue: BossCueId; readonly vfx: string }
 export type BossEncounterEvent =
   | { readonly type: 'intro' | 'phase' | 'death'; readonly boss: BossId; readonly phase: 1 | 2 | 3 }
-  | { readonly type: 'warning' | 'attack'; readonly boss: BossId; readonly phase: 1 | 2 | 3; readonly attack: BossAttackId }
+  | { readonly type: 'warning' | 'attack'; readonly boss: BossId; readonly phase: 1 | 2 | 3; readonly attack: BossAttackId; readonly warningSeconds?: number }
   | { readonly type: 'reward'; readonly boss: BossId; readonly phase: 1 | 2 | 3; readonly existingCombatXp: 45 }
   | { readonly type: 'finale'; readonly boss: BossId; readonly phase: 3; readonly frames: readonly BossFinishFrame[] }
 
@@ -353,7 +353,7 @@ export function createBossEncounterController(observer: BossEncounterObserver = 
       // A volley has one launch accent, not one full overlay per projectile.
       if (attack.kind === 'projectile') break
     }
-    notify({ type: 'attack', boss: e.id, phase: e.phase, attack: windup.attackId })
+    notify({ type: 'attack', boss: e.id, phase: e.phase, attack: windup.attackId, ...(mythic ? { warningSeconds: windup.duration } : {}) })
     // Exactly one major release nudge, never per projectile or hazard tick.
     const shake = ATTACK_PRESENTATION[windup.attackId].shake
     if (shake > 0) requestCameraKick(e.state, shake)
@@ -406,7 +406,7 @@ export function createBossEncounterController(observer: BossEncounterObserver = 
     e.windup = { attackId, duration, remaining: duration,
       telegraphs: rule ? trialGeometry(base, rule, turn, hero, e.boss) : base,
     }
-    notify({ type: 'warning', boss: e.id, phase: e.phase, attack: attackId })
+    notify({ type: 'warning', boss: e.id, phase: e.phase, attack: attackId, ...(mythic ? { warningSeconds: duration } : {}) })
   }
 
   function reset(state: GameState): void {

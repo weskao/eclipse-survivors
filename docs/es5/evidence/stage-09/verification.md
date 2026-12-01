@@ -87,3 +87,8 @@ Parent 813d911c. Test-first actual constructor, component and engine regressions
 ## AT03 duel timer and local ranking semantics
 
 Parent 3d1a6bc5. Test-first local Node 22.16.0 copied original recordApexPersonalBest body with structural fixtures: RED 3 failed / 1 passed → GREEN 4/4. A successful named boss kill outranks any loss; fastest successful clear wins, not farming kills or taking longer. Other challenge rulesets retain original kills-first/survival behavior; exact readback and separate local keys unchanged. Added actual catalog-backed Vitest and engine pause-clock tests. AT03 HUD uses remaining simulation time, initially 08:00; other modes keep elapsed timer. Display fastest clear or longest survival in launcher/result. This local comparator is a deliberate candidate decision, not a public ranking or anti-cheat system. Exact-head CI pending.
+
+
+## AT03 original elemental warning/release audio
+
+Local Node v22.16.0 actual standalone PCM generator RED 5 failed (silent baseline) → GREEN 5/5, strict TypeScript passed, exact sample source blob 645ca3aa517bc592325dbb976e6e0ab4b404923d. 24 distinct boss/phase/stage combinations, deterministic independent of gameplay RNG, finite nonzero waveform, peak .48/.72 and zero endpoints. Added actual Vitest PCM and FakeAudioContext regression before integrating. Pass the authoritative controller warning duration and phase into existing bounded boss voice owner; one active boss cache and existing cancel/mute/pause/phase lifecycle, no extra concurrent layer or audio dependency. Ordinary bank behavior preserved. Subjective audio and iOS/Android playback verification remain open. Full new-head CI pending.
