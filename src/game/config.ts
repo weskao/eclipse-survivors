@@ -21,7 +21,7 @@ export const BALANCE = Object.freeze(tuning satisfies {
   skills: { maxLevels: Record<UpgradeId, number> }
   weapons: { intervals: Record<WeaponKey, number> }
   events: { weights: Record<WorldEventKind, number> }
-  enemies: { frostCandidate: { radius: number; warningSeconds: number }; soulLinkCandidate: { fraction: number; maxShield: number; durationSeconds: number }; furyCandidate: { hpThreshold: number; attackRateMultiplier: number; kinds: readonly string[] }; ironwallCandidate: { periodSeconds: number; activeSeconds: number; damageMultiplier: number }; baseHp: Record<MobType, number>; contactDamage: Record<MobType | keyof typeof tuning.enemies.factions | BossId, number> }
+  enemies: { spellguardCandidate: { hp: number; damage: number; contactDamage: number }; frostCandidate: { radius: number; warningSeconds: number }; soulLinkCandidate: { fraction: number; maxShield: number; durationSeconds: number }; furyCandidate: { hpThreshold: number; attackRateMultiplier: number; kinds: readonly string[] }; ironwallCandidate: { periodSeconds: number; activeSeconds: number; damageMultiplier: number }; baseHp: Record<MobType, number>; contactDamage: Record<MobType | keyof typeof tuning.enemies.factions | BossId, number> }
   bosses: { health: Record<BossId, number>; contactDamage: number; summonDamage: number }
   modes: { objectives: Record<ObjectiveModeId, {
     timeLimitSeconds: number | null; surviveSeconds: number | null

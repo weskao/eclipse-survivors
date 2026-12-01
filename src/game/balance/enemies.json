@@ -320,5 +320,10 @@
     "frost-wraith": 3,
     "berserker": 5,
     "crystal-sentinel": 5
+  },
+  "spellguardCandidate": {
+    "hp": 200,
+    "damage": 22,
+    "contactDamage": 11
   }
 }

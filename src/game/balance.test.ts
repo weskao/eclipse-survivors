@@ -231,3 +231,11 @@ it('requires a finite positive EL04 Frost radius and at least one second warning
   expect(Number.isFinite(rule.warningSeconds)).toBe(true)
   expect(rule.warningSeconds).toBeGreaterThanOrEqual(1)
 })
+
+
+it('keeps the E05 candidate stats in its owning balance domain', () => {
+  const rule = BALANCE.enemies.spellguardCandidate
+  expect(rule).toMatchObject({ hp: 200, damage: 22 })
+  expect(rule.contactDamage).toBeGreaterThan(0)
+  expect(Object.values(rule).every(Number.isFinite)).toBe(true)
+})

@@ -321,3 +321,13 @@ it('allows explicit Frost candidate only on D2 frost wraiths without changing ra
   expect(bridge.spawn(s,'necromancer',150,0,{affix:'frost'})).toBeNull()
   expect(bridge.chooseAffix()).toBe('arcane')
 })
+
+
+it('admits the explicit Spellguard candidate only through D2 and never via random spawn', () => {
+  const s = game(), bridge = createFactionBridge({ random: () => .4 })
+  expect(bridge.spawn(s, 'shield-guardian', 100, 0, { variant: 'spellguard' })).toBeNull()
+  s.difficulty = resolveRunConfig('standard', 'd2', true, ['d0', 'd1', 'd2'])
+  bridge.reset(s.difficulty.unscaledModifiers)
+  expect(bridge.spawn(s, 'shield-guardian', 100, 0, { variant: 'spellguard' })).toMatchObject({ variant: 'spellguard' })
+  expect(bridge.spawnRandom(s, 200, 0)?.variant).toBeUndefined()
+})

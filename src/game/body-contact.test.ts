@@ -186,3 +186,12 @@ it('keeps the additional elite contact premium at ten percent, independently of 
   expect(hero.max-hero.hp).toBe(Math.round(tuning.contactDamage.golem*attack/tuning.baseDamage*1.1))
   expect(actor.dmg).toBe(attack)
 })
+
+
+it('uses independent E05 base contact damage without inheriting the active attack increase', () => {
+  const {s,hero}=setup()
+  const runtime=createFactionRuntime()
+  expect(spawnFactionEnemy(runtime,'shield-guardian',0,0,{variant:'spellguard'})).not.toBeNull()
+  resolveBodyContact(s,hooks,runtime.enemies)
+  expect(hero.hp).toBe(hero.max-BALANCE.enemies.spellguardCandidate.contactDamage)
+})

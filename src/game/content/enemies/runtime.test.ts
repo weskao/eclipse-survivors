@@ -500,3 +500,38 @@ describe('Faction projectile final lifetime collision', () => {
     }
   })
 })
+
+
+describe('E05 isolated Spellguard', () => {
+  it('uses separate candidate stats and rejects invalid variant combinations', () => {
+    const r = createFactionRuntime()
+    expect(spawnFactionEnemy(r, 'shield-guardian', 100, 0, { variant: 'spellguard' })).toMatchObject({ variant: 'spellguard', hp: 200, max: 200, damage: 22, ironwallPhase: 0 })
+    expect(spawnFactionEnemy(r, 'phantom', 100, 0, { variant: 'spellguard' })).toBeNull()
+    expect(spawnFactionEnemy(r, 'shield-guardian', 100, 0, { variant: 'spellguard', affix: 'armored' })).toBeNull()
+    expect(spawnFactionEnemy(r, 'shield-guardian', 100, 0, { variant: 'spellguard', summonedBy: 1 })).toBeNull()
+    expect(spawnFactionEnemy(r, 'shield-guardian', 100, 0)).toMatchObject({ hp: 175, damage: 20 })
+  })
+  it('shares the six-second clock and mitigates only frontal hits in the final two seconds', () => {
+    const r = createFactionRuntime(), actor = spawnFactionEnemy(r, 'shield-guardian', 0, 0, { variant: 'spellguard' })!
+    const a = arena(r, { x: 1000, y: 0 })
+    actor.speed = 0
+    const hitFrom = (x: number) => {
+      actor.hp = actor.max
+      actor.facingX = 1; actor.facingY = 0
+      return damageFactionEnemy(r, actor, 40, x, 0)
+    }
+    expect(hitFrom(100)).toBe(40)
+    tickFactionEnemies(a, 3.9)
+    expect(isIronwallActive(actor)).toBe(false)
+    tickFactionEnemies(a, .1)
+    expect(isIronwallActive(actor)).toBe(true)
+    expect(hitFrom(100)).toBe(30)
+    expect(hitFrom(-100)).toBe(40)
+    tickFactionEnemies(a, 2)
+    expect(isIronwallActive(actor)).toBe(false)
+    expect(hitFrom(100)).toBe(40)
+    const legacy = spawnFactionEnemy(r, 'shield-guardian', 0, 0)!
+    legacy.facingX = 1; legacy.facingY = 0
+    expect(damageFactionEnemy(r, legacy, 40, 100, 0)).toBe(12)
+  })
+})
