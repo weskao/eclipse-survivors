@@ -43,3 +43,8 @@ At c41b983521d26fd55bf4d065517f4d674b8ecbc2 #46577559586 verify 142403753610 suc
 ## Exact-head isolated candidate verification
 
 At 249e79f12bef14e9bcd74392303307c2d4f5caea, ecosystem #46581235270, verify 142416030051: 283 test files, 2845 Vitest passed, 29 skipped; typecheck/build/release checks and all browser jobs succeeded. Mark the native Hall portability subtask verified. No claim that the Linux WPE root cause was fixed. Remaining gameplay scope, balance and physical-device/release gates stay open. Documentation-only follow-up.
+
+
+## Boss zone lifetime boundary
+
+Base 0df86dcba82a6f3a5962201ea6a83d7358edc300; original controller blob 2a9d94af2f0b68dc066a930bd74a97486ab4c918. The same zone pulse owner previously subtracted the entire dt before checking whether the scheduled pulse occurred during the zone's lifetime. A pulse at or beyond expiry could hit despite being outside the visible danger window. Use the existing half-open lifetime: remaining > 0 and scheduled pulse strictly before expiry; retain the initial live pulse, existing 0.8s cadence, one pulse per tick and valid final pulses. Local Node 22.16.0 --experimental-strip-types --test against the exact extracted advanceHazards function with a strike fixture: RED 2 failed / 3 passed; GREEN 5/5. Added real controller regression with active Darkness Field, invulnerability removed only for terminal tick, and positive in-lifetime control. No tuning, release, or scope acceptance; integrated Vitest and full CI remain pending.
