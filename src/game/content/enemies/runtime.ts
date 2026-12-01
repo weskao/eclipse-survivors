@@ -1,7 +1,7 @@
 import { BALANCE } from '../../config'
 import { advanceRunClock } from '../../math'
 import { armFrostZone, advanceFrostZone } from './frost-zone'
-import { absorbSoulLink, grantSoulLink, tickSoulLink, type SoulLink } from './soul-link'
+import { absorbSoulLink, grantSoulLink, grantPriestLinks, tickSoulLink, type SoulLink } from './soul-link'
 import type { RunModifiers } from '../difficulty/run-config'
 import { ENEMY_DEFINITIONS, type FactionAffix, type FactionKind } from './definitions'
 
@@ -14,6 +14,7 @@ export const MAX_FACTION_ZONES = 64
 /** Explicit candidate identities, sharing one validated base/stat owner. */
 export const FACTION_VARIANT_RULES = {
   'spellguard': { base: 'shield-guardian', ...BALANCE.enemies.spellguardCandidate },
+  'abyss-priest': { base: 'necromancer', ...BALANCE.enemies.abyssPriestCandidate },
   'night-sniper': { base: 'dark-archer', ...BALANCE.enemies.nightSniperCandidate },
   'corruption-apostle': { base: 'plague-carrier', ...BALANCE.enemies.corruptionApostleCandidate },
 } as const
@@ -85,6 +86,7 @@ export interface FactionRuntime {
   projectiles: FactionProjectile[]
   zones: FactionZone[]
   soulLink?: SoulLink
+  priestLinks?: SoulLink[]
   nextId: number
   /** Set from GameState.mobs.length when the legacy and faction simulations coexist. */
   legacyMobCount: number
@@ -323,7 +325,8 @@ function fireAttack(a: FactionArena, e: FactionEnemy): void {
   const r = a.runtime, hero = a.hero
   switch (e.kind) {
     case 'necromancer':
-      summon(r, e, hero)
+      if (e.variant === 'abyss-priest') grantPriestLinks(r, e, BALANCE.enemies.abyssPriestCandidate)
+      else summon(r, e, hero)
       break
     case 'dark-archer':
       addProjectile(r, e, 0, 215, undefined)
@@ -439,6 +442,7 @@ function tickZones(a: FactionArena, dt: number, existingZones: number): void {
 /** EL02: only shorten recovery, never the committed attack warning. */
 function recoveryAfterAttack(e: FactionEnemy): number {
   const def = ENEMY_DEFINITIONS[e.kind]
+  if (e.variant === 'abyss-priest') return BALANCE.enemies.abyssPriestCandidate.periodSeconds - def.windup
   const rule = BALANCE.enemies.furyCandidate
   if (e.affix !== 'fury' || !rule.kinds.includes(e.kind) || e.hp >= e.max * rule.hpThreshold) return def.recover
   return Math.max(0, (def.windup + def.recover) / rule.attackRateMultiplier - def.windup)
@@ -448,7 +452,7 @@ function recoveryAfterAttack(e: FactionEnemy): number {
 export function tickFactionEnemies(a: FactionArena, dt: number): void {
   if (!Number.isFinite(dt) || dt <= 0) return
   const { runtime: r, hero } = a
-  if (r.soulLink) tickSoulLink(r, dt)
+  if (r.soulLink || r.priestLinks?.length) tickSoulLink(r, dt)
   let fallenWrite = 0
   for (const e of r.fallen) {
     e.deathVisual = Math.max(0, (e.deathVisual ?? 0) - dt)

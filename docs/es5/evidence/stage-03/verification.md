@@ -68,3 +68,8 @@ Base `b00856d6448c972595675132354bd5c491f110db`. Extracted actual telegraph func
 ## E03/E04 isolated candidate mechanics
 
 Base `3384ca5cdd7ce46671741c138c87961b49698875`. Actual extracted spawn/release functions with faction balance JSON and callback fixtures: RED 2 failed / 3 passed → GREEN 5/5. Shared explicit variant base/stat table, no normal/random admission; no affix stacking. E03 HP68/ATK14 uses original locked arrow trajectory, warning length and range, distinct warning color; E04 HP105/ATK8 retains original 75px radius and 2.45s active poison duration after a full 1s tell. Contact bases 4/5 retain original roles; provisional numbers. Added runtime, contact, bridge and telegraph regressions. No new draw stroke, resource or timer. Full CI, unique authored art/cues/dossier, actual seeded replacement and paired pressure/device acceptance pending.
+
+
+## E02 isolated support and shield feedback
+
+Base `6e6e8a74a4e0350a873372af6fb907d2ba9d58fa`. Extracted actual shield module with direct actor fixtures: RED 3 failed → GREEN 3/3 (three bounded recipients, nonstacking, expiry/dead caster). Candidate HP120/ATK7, 10% recipient max HP, three seconds, eight-second cast period, original 280px range, independent contact base 3. Arena-wide three-recipient cap and deterministic actor order are conservative provisional choices. Replaces that variant's summons, never stacks with EL03 on the same recipient. One existing Canvas warning and one visible-only ring per live link; bounded shield array, expiry compaction, no added renderer. Runtime and renderer Vitest added, full CI, art/audio, catalog and real-device validation remain pending.

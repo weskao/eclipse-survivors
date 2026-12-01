@@ -571,3 +571,39 @@ describe('E03 Night Sniper and E04 Corruption Apostle candidates', () => {
     expect(spawnFactionEnemy(r, 'plague-carrier', 0, 0, { variant: 'corruption-apostle', affix: 'armored' })).toBeNull()
   })
 })
+
+
+describe('E02 isolated Abyss Priest support', () => {
+  it('shields at most three nearby allies for three seconds and never stacks', () => {
+    const r=createFactionRuntime(), priest=spawnFactionEnemy(r,'necromancer',150,0,{variant:'abyss-priest'})!
+    expect(priest).toMatchObject({hp:120,damage:7,variant:'abyss-priest'})
+    const allies=[160,170,180,190,600].map(x=>spawnFactionEnemy(r,'dark-archer',x,0)!)
+    for(const e of allies){e.speed=0;e.state='recover';e.timer=20}
+    const a=arena(r)
+    priest.state='windup';priest.timer=.95
+    tickFactionEnemies(a,.96)
+    expect(priest.summonsMade).toBe(0)
+    expect(priest.timer).toBeCloseTo(7.05)
+    expect(r.priestLinks?.map(l=>l.target)).toEqual(allies.slice(0,3))
+    expect(r.priestLinks?.every(l=>l.remaining===3)).toBe(true)
+    expect(damageFactionEnemy(r,allies[0]!,10,0,0)).toBeCloseTo(4.1)
+    expect(damageFactionEnemy(r,allies[3]!,10,0,0)).toBe(10)
+    expect(damageFactionEnemy(r,allies[4]!,10,0,0)).toBe(10)
+    tickFactionEnemies(a,3)
+    expect(r.priestLinks).toHaveLength(0)
+    expect(damageFactionEnemy(r,allies[1]!,10,0,0)).toBe(10)
+  })
+  it('removes protection immediately when its caster dies', () => {
+    const r=createFactionRuntime(),p=spawnFactionEnemy(r,'necromancer',100,0,{variant:'abyss-priest'})!
+    const ally=spawnFactionEnemy(r,'dark-archer',110,0)!
+    ally.state='recover';ally.timer=20
+    p.state='windup';p.timer=.01
+    const a=arena(r)
+    tickFactionEnemies(a,.02)
+    expect(r.priestLinks).toHaveLength(1)
+    damageFactionEnemy(r,p,1000,0,0)
+    expect(damageFactionEnemy(r,ally,10,0,0)).toBe(10)
+    tickFactionEnemies(a,.01)
+    expect(r.priestLinks).toHaveLength(0)
+  })
+})

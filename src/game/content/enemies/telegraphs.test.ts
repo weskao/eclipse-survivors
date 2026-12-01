@@ -80,3 +80,19 @@ it('draws the sniper locked aim and infection radius without additional warning 
   expect(canvas.arc).toHaveBeenCalledWith(50,60,75,0,Math.PI*2)
   expect(canvas.stroke).toHaveBeenCalledTimes(2)
 })
+
+
+it('draws a priest shield only for a living visible protected ally', () => {
+  const r=createFactionRuntime()
+  const p=spawnFactionEnemy(r,'necromancer',50,50,{variant:'abyss-priest'})!
+  const target=spawnFactionEnemy(r,'dark-archer',100,100)!
+  r.priestLinks=[{source:p,target,hp:5.9,remaining:3}]
+  const ctx=mockCanvas()
+  drawFactionTelegraphs(ctx as unknown as CanvasRenderingContext2D,r,0,0,true,300,300)
+  expect(ctx.arc).toHaveBeenCalledWith(100,100,27,0,Math.PI*2)
+  expect(ctx.stroke).toHaveBeenCalledTimes(1)
+  p.hp=0
+  const dead=mockCanvas()
+  drawFactionTelegraphs(dead as unknown as CanvasRenderingContext2D,r,0,0,true,300,300)
+  expect(dead.stroke).not.toHaveBeenCalled()
+})

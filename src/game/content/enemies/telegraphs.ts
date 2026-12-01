@@ -1,7 +1,7 @@
 import { BALANCE } from '../../config'
 import { ENEMY_DEFINITIONS } from './definitions'
 import { FACTION_FRONT_GUARD_DOT, isIronwallActive, type FactionRuntime } from './runtime'
-import { activeSoulLink } from './soul-link'
+import { activeSoulLink, isLiveSoulLink } from './soul-link'
 import { drawZoneMotes } from '../../render/energy-art'
 import { drawEnemyRelease, drawEnemyZone } from '../../render/enemy-motion'
 
@@ -62,7 +62,7 @@ export function drawFactionTelegraphs(
           : enemy.kind === 'shield-guardian' ? enemy.radius + 50
             : enemy.kind === 'berserker' ? enemy.radius + 47
               : enemy.kind === 'phantom' ? enemy.radius + 48
-                : enemy.kind === 'necromancer' ? 110 : enemy.radius + 45
+                : enemy.kind === 'necromancer' ? (enemy.variant === 'abyss-priest' ? BALANCE.enemies.abyssPriestCandidate.radius : 110) : enemy.radius + 45
       const aimed = enemy.kind === 'fire-imp' || enemy.kind === 'plague-carrier'
       const x = (aimed ? enemy.aimX : enemy.x) + ox
       const y = (aimed ? enemy.aimY : enemy.y) + oy
@@ -84,6 +84,14 @@ export function drawFactionTelegraphs(
       ctx.arc(x, y, radius, 0, Math.PI * 2)
       ctx.stroke()
     }
+  }
+  if (runtime.priestLinks) for (const shield of runtime.priestLinks) {
+    if (!isLiveSoulLink(shield)) continue
+    const x = shield.target.x + ox, y = shield.target.y + oy, radius = shield.target.radius + 8
+    if (!visible(x, y, radius)) continue
+    ctx.strokeStyle = '#9dd9ee'
+    ctx.globalAlpha = reduced ? .85 : .55 + .3 * Math.min(1, shield.remaining / .3)
+    ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.stroke()
   }
   // Zones remain visible while armed and after activation until their finite lifetime ends.
   for (const zone of runtime.zones) {
