@@ -137,6 +137,7 @@ export interface FactionArena {
   onHeroDamage(damage: number, hit: FactionHit): boolean
   /** Optional cue for telegraphs; renderers may also inspect state, aim and zones directly. */
   onTelegraph?(enemy: FactionEnemy): void
+  onAttackRelease?(enemy: FactionEnemy): void
 }
 
 export function createFactionRuntime(modifiers?: RunModifiers): FactionRuntime {
@@ -521,6 +522,7 @@ export function tickFactionEnemies(a: FactionArena, dt: number): void {
       e.timer -= dt
       if (e.timer <= 0) {
         e.releaseFx = 0.32
+        a.onAttackRelease?.(e)
         if (e.kind === 'shadow-assassin') {
           e.state = 'attack'; e.timer = e.variant === 'phantom-hunter' ? BALANCE.enemies.phantomHunterCandidate.dashSeconds : .34; e.hitThisAttack = false
         } else {

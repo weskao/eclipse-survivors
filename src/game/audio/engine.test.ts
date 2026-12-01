@@ -1328,3 +1328,19 @@ describe('opt-in DEV result audio diagnostics', () => {
     } finally { audio.dispose(); log.mockRestore() }
   })
 })
+
+
+it('plays bounded variant cue phrases on the shared SFX bus, not music, and respects mute',()=>{
+  const audio=make();audio.wake();audio.onScreen('play')
+  const count=ctx.oscillators.length,plays=bgm.playCalls
+  audio.playSfx('es5-variant-warning',2)
+  expect(ctx.oscillators.length-count).toBe(3)
+  audio.playSfx('es5-variant-warning',0)
+  expect(ctx.oscillators.length-count).toBe(3)
+  audio.playSfx('es5-variant-release',2)
+  expect(ctx.oscillators.length-count).toBe(6)
+  audio.setSfxVolume(0);ctx.currentTime+=1
+  audio.playSfx('es5-variant-warning',0)
+  expect(ctx.oscillators.length-count).toBe(6)
+  expect(bgm.playCalls).toBe(plays)
+})

@@ -355,3 +355,21 @@ it('replaces eligible same-role actors only in explicit D2 screening, without co
   const baseline=createFactionBridge({random})
   expect(baseline.spawn(s,'dark-archer',100,0)?.variant).toBeUndefined()
 })
+
+
+it('emits variant warning and release exactly once from live simulation and no cue for an interrupted attack',()=>{
+  const s=game(),bridge=createFactionBridge({random:()=>.4,lineOfSight:()=>true})
+  s.difficulty=resolveRunConfig('standard','d2',true,['d2'])
+  const actor=bridge.spawn(s,'dark-archer',s.hero!.x+200,s.hero!.y,{variant:'night-sniper'})!
+  actor.speed=0
+  const calls: unknown[][]=[]
+  const cueHooks={...hooks,sfx:(...args: Parameters<GameHooks['sfx']>)=>{calls.push(args)}}
+  bridge.tick(s,.01,cueHooks)
+  expect(calls.filter(x=>x[0]==='es5-variant-warning')).toEqual([['es5-variant-warning',2]])
+  s.mode='paused';bridge.tick(s,2,cueHooks);s.mode='play'
+  expect(calls.filter(x=>x[0]==='es5-variant-release')).toHaveLength(0)
+  bridge.tick(s,2,cueHooks)
+  expect(calls.filter(x=>x[0]==='es5-variant-release')).toEqual([['es5-variant-release',2]])
+  bridge.tick(s,.01,cueHooks)
+  expect(calls.filter(x=>x[0]==='es5-variant-release')).toHaveLength(1)
+})

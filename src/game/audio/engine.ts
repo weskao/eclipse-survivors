@@ -8,6 +8,7 @@ import { createEs2Score } from './es2/score'
 import type { BossId } from '../content/bosses/definitions'
 import { ATTACK_PRESENTATION } from '../content/bosses/attack-presentation'
 import { createBossAttackAudio } from './boss-attacks'
+import { variantTones } from './es5-variant-sfx'
 import { NOISE_CUES, SFX_COOLDOWN, SFX_CUES, milestoneTones, treasureTones, treasureClaimTones } from './sfx'
 import { isHurtCue, renderHurtSample, type HurtCue } from './hurt-samples'
 import { hallCueKey, renderHallCue, type HallCue } from './hall-upgrade-sample'
@@ -574,7 +575,9 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
           return
         } catch { /* fall back to the bounded original cue */ }
       }
-      const tones = milestone === undefined ? SFX_CUES[cue]
+      const tones = cue === 'es5-variant-warning' || cue === 'es5-variant-release'
+        ? variantTones(cue === 'es5-variant-warning' ? 'warning' : 'release', milestone ?? -1)
+        : milestone === undefined ? SFX_CUES[cue]
         : cue === 'killStreak' ? milestoneTones(milestone)
         : cue === 'treasureReveal' ? treasureTones(milestone)
         : cue === 'treasureClaim' ? treasureClaimTones(milestone) : SFX_CUES[cue]

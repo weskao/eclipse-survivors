@@ -83,3 +83,8 @@ Base `3eeee69f08f0b0b2b57db2778b8a9b4a028b4d84`. Actual extracted telegraph and 
 ## Explicit seeded variant screening
 
 Base `97195b3745f7982d8e72005c7d721b10338058d1`. Existing extracted spawn bridge RED 1 failed / 2 passed → GREEN 3/3 for explicit D2 replacement, D1 parity and elite exclusion. Actual pure resolver (annotations removed) verified all five identities, zero/full shares, 1,000 deterministic draws per base at 25% (observed 256/1000), invalid seeds. `createEngine({ screeningDifficulty: 'd2', screeningVariantShare: ... })` is restricted by existing isolated DEV Hall guard, no new public selector or persistent save changes. No global RNG draw, actor-cap or threat-budget increase; accepted nextId keys replacement and denied spawns do not advance it. Default undefined/zero keeps all previous play. Added Vitest and actual bridge guard regressions; full CI and art/paired acceptance pending.
+
+
+## Original E01–E10 warning/release sound palette
+
+Base `ef9999191ff54ff54bd9a637eef4190004b30e1c`. Missing palette RED (no variant cue path), actual generated tone-table function checks GREEN 3/3 (20 distinct finite bounded phrases, unknown silent). Two dedicated shared SFX keys use the existing volume, rate and voice budget; only explicit candidate actors emit them on the real simulation warning/release callbacks. E07/E08 release at the armed zone burst, not the earlier cast. Paused and cancelled attacks do not release; no music ownership change, second context, new audio file, loop or dependency. Added Vitest palette, FakeAudioContext and bridge regressions before wiring. Full CI and actual audible mixing/device QA pending; these are short original synthesized motifs rather than recorded orchestral/Foley assets.
