@@ -96,3 +96,14 @@ it('draws a priest shield only for a living visible protected ally', () => {
   drawFactionTelegraphs(dead as unknown as CanvasRenderingContext2D,r,0,0,true,300,300)
   expect(dead.stroke).not.toHaveBeenCalled()
 })
+
+
+it('shows only the authoritative Phantom Hunter dash endpoint', () => {
+  const r=createFactionRuntime(),e=spawnFactionEnemy(r,'shadow-assassin',100,100,{variant:'phantom-hunter'})!
+  e.state='windup';e.aimX=202;e.aimY=100
+  const ctx=mockCanvas()
+  drawFactionTelegraphs(ctx as unknown as CanvasRenderingContext2D,r,0,0,true,300,300)
+  expect(ctx.moveTo).toHaveBeenCalledWith(100,100)
+  expect(ctx.lineTo).toHaveBeenCalledWith(202,100)
+  expect(ctx.stroke).toHaveBeenCalledTimes(1)
+})

@@ -38,7 +38,7 @@ export function drawFactionTelegraphs(
       drawEnemyRelease(ctx, enemy.kind, enemy.x + ox, enemy.y + oy, Math.atan2(enemy.facingY, enemy.facingX), size, beam ? 68 : size, enemy.releaseFx!, reduced, width, height)
     }
     if (enemy.state !== 'windup' && enemy.state !== 'attack') continue
-    ctx.strokeStyle = enemy.variant === 'night-sniper' ? '#e5bcff' : ENEMY_DEFINITIONS[enemy.kind].telegraphColor
+    ctx.strokeStyle = enemy.variant === 'night-sniper' ? '#e5bcff' : enemy.variant === 'phantom-hunter' ? '#c4a9ff' : ENEMY_DEFINITIONS[enemy.kind].telegraphColor
     ctx.beginPath()
     if (enemy.kind === 'crystal-sentinel') {
       // The beam uses the direction locked at windup, never the live hero position.

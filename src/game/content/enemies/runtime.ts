@@ -14,6 +14,7 @@ export const MAX_FACTION_ZONES = 64
 /** Explicit candidate identities, sharing one validated base/stat owner. */
 export const FACTION_VARIANT_RULES = {
   'spellguard': { base: 'shield-guardian', ...BALANCE.enemies.spellguardCandidate },
+  'phantom-hunter': { base: 'shadow-assassin', ...BALANCE.enemies.phantomHunterCandidate },
   'abyss-priest': { base: 'necromancer', ...BALANCE.enemies.abyssPriestCandidate },
   'night-sniper': { base: 'dark-archer', ...BALANCE.enemies.nightSniperCandidate },
   'corruption-apostle': { base: 'plague-carrier', ...BALANCE.enemies.corruptionApostleCandidate },
@@ -291,6 +292,11 @@ function telegraph(a: FactionArena, e: FactionEnemy): void {
   e.facingX = dx / length
   e.facingY = dy / length
   e.aimX = a.hero.x; e.aimY = a.hero.y
+  if (e.variant === 'phantom-hunter') {
+    const rule = BALANCE.enemies.phantomHunterCandidate
+    const reach = Math.min(length, rule.dashSpeed * rule.dashSeconds)
+    e.aimX = e.x + e.facingX * reach; e.aimY = e.y + e.facingY * reach
+  }
   e.state = 'windup'
   e.releaseFx = 0
   e.timer = def.windup * (e.affix === 'swift' ? 0.8 : 1)
@@ -503,7 +509,7 @@ export function tickFactionEnemies(a: FactionArena, dt: number): void {
       if (e.timer <= 0) {
         e.releaseFx = 0.32
         if (e.kind === 'shadow-assassin') {
-          e.state = 'attack'; e.timer = 0.34; e.hitThisAttack = false
+          e.state = 'attack'; e.timer = e.variant === 'phantom-hunter' ? BALANCE.enemies.phantomHunterCandidate.dashSeconds : .34; e.hitThisAttack = false
         } else {
           fireAttack(a, e)
           e.state = 'recover'
@@ -517,9 +523,12 @@ export function tickFactionEnemies(a: FactionArena, dt: number): void {
       const ox = e.x, oy = e.y
       const dx = e.aimX - e.x, dy = e.aimY - e.y
       const len = Math.max(0.001, Math.sqrt(squared(dx, dy)))
-      const step = Math.min(len, 300 * dt)
-      e.x += dx / len * step; e.y += dy / len * step
-      if (!e.hitThisAttack && distanceToSegmentSquared(hero.x, hero.y, ox, oy, e.x - ox, e.y - oy) <= (e.radius + 15) ** 2) {
+      const candidate = e.variant === 'phantom-hunter' ? BALANCE.enemies.phantomHunterCandidate : undefined
+      const step = Math.min(len, candidate ? candidate.dashSpeed * Math.min(dt, Math.max(0, e.timer)) : 300 * dt)
+      const nextX = e.x + dx / len * step, nextY = e.y + dy / len * step
+      if (candidate && a.lineOfSight && !a.lineOfSight(ox, oy, nextX, nextY)) { e.state = 'recover'; e.timer = .85; continue }
+      e.x = nextX; e.y = nextY
+      if (!e.hitThisAttack && distanceToSegmentSquared(hero.x, hero.y, ox, oy, e.x - ox, e.y - oy) <= (e.radius + 15) ** 2 && (!candidate || !a.lineOfSight || a.lineOfSight(ox, oy, hero.x, hero.y))) {
         hitHero(a, e)
         e.hitThisAttack = true
       }

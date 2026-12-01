@@ -328,5 +328,6 @@
   },
   "nightSniperCandidate": { "hp": 68, "damage": 14, "contactDamage": 4 },
   "corruptionApostleCandidate": { "hp": 105, "damage": 8, "contactDamage": 5, "radius": 75, "warningSeconds": 1, "lifetimeSeconds": 3.45 },
-  "abyssPriestCandidate": { "hp": 120, "damage": 7, "contactDamage": 3, "fraction": 0.1, "durationSeconds": 3, "periodSeconds": 8, "radius": 280, "maxRecipients": 3 }
+  "abyssPriestCandidate": { "hp": 120, "damage": 7, "contactDamage": 3, "fraction": 0.1, "durationSeconds": 3, "periodSeconds": 8, "radius": 280, "maxRecipients": 3 },
+  "phantomHunterCandidate": { "hp": 82, "damage": 18, "contactDamage": 7, "dashSpeed": 300, "dashSeconds": 0.34 }
 }

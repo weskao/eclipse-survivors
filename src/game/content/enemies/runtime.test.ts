@@ -607,3 +607,33 @@ describe('E02 isolated Abyss Priest support', () => {
     expect(r.priestLinks).toHaveLength(0)
   })
 })
+
+
+describe('E01 isolated Phantom Hunter', () => {
+  it('locks its visible flank dash to the reachable endpoint even on a long frame', () => {
+    const r=createFactionRuntime(), e=spawnFactionEnemy(r,'shadow-assassin',0,0,{variant:'phantom-hunter'})!
+    expect(e).toMatchObject({hp:82,damage:18,variant:'phantom-hunter'})
+    e.speed=0
+    const hero={x:170,y:0}, hits:number[]=[]
+    const a={...arena(r,hero),onHeroDamage:(n:number)=>{hits.push(n);return true}}
+    tickFactionEnemies(a,.01)
+    expect(e.timer).toBe(.55)
+    expect(e.aimX).toBeCloseTo(102)
+    tickFactionEnemies(a,.56)
+    expect(e.state).toBe('attack')
+    tickFactionEnemies(a,1)
+    expect(e.x).toBeCloseTo(102)
+    expect(e.state).toBe('recover')
+    expect(hits).toEqual([])
+  })
+  it('does not tunnel through walls or hit through a blocked segment', () => {
+    const r=createFactionRuntime(),e=spawnFactionEnemy(r,'shadow-assassin',0,0,{variant:'phantom-hunter'})!
+    e.speed=0
+    const a={...arena(r,{x:60,y:0}),lineOfSight:()=>true,onHeroDamage:()=>{throw Error('blocked dash must not hit')}}
+    tickFactionEnemies(a,.01);tickFactionEnemies(a,.56)
+    a.lineOfSight=()=>false
+    tickFactionEnemies(a,.2)
+    expect(e.x).toBe(0)
+    expect(e.state).toBe('recover')
+  })
+})
