@@ -377,3 +377,16 @@ it('admits the explicit Molten Bomber candidate only in isolated D2 and never vi
   expect(bridge.spawn(s, 'fire-imp', 100, 0, { variant: 'molten-bomber' })).toMatchObject({ variant: 'molten-bomber' })
   expect(bridge.spawnRandom(s, 200, 0)?.variant).toBeUndefined()
 })
+
+
+it('emits one bounded world impact for a Molten Bomber release without requiring a hit', () => {
+  const s = game(), bridge = createFactionBridge({ random: () => .4, lineOfSight: () => false })
+  bridge.runtime.zones.push({ x: 120, y: 40, radius: 82, damage: 16, life: 1, delay: 1, interval: .65, tick: 0, kind: 'fire-imp', sourceId: 1, singleBurst: true, attackRank: 'ordinary', status: undefined })
+  bridge.tick(s, .99, hooks)
+  expect(s.impactWaves).toHaveLength(0)
+  bridge.tick(s, .01, hooks)
+  expect(s.impactWaves).toHaveLength(1)
+  expect(s.impactWaves[0]).toMatchObject({ x: 120, y: 40, size: 164, color: '#ff956f', life: .38 })
+  bridge.tick(s, .05, hooks)
+  expect(s.impactWaves).toHaveLength(1)
+})

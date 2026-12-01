@@ -6,7 +6,7 @@ import type { RunModifiers } from '../difficulty/run-config'
 import { recordOutgoingDamage } from '../../combat-telemetry'
 import { recordKill } from '../../kill-streak'
 import { compactXpGems } from '../../xp-gems'
-import { burst, pushDamageNumber } from '../../fx'
+import { burst, impact, pushDamageNumber } from '../../fx'
 import { classifyHealthImpact, markHealthCritical } from '../../health-impact'
 import { clearApproach, resolveObstacleCollision } from '../../world'
 import type { GameHooks, GameState, Mob, Shot } from '../../types'
@@ -284,6 +284,7 @@ export function createFactionBridge(options: FactionBridgeOptions) {
         : clearApproach(state.currentScene, { x, y }, { x: toX, y: toY }, 0),
       onHeroDamage: (damage, info) => receiveDamage(state, damage, info, hooks),
       onTelegraph: options.onTelegraph,
+      onZoneBurst: zone => impact(state, zone.x, zone.y, zone.radius * 2, '#ff956f'),
     }, dt)
     // Terrain collision is separate from AI: draw culling cannot disable it.
     for (const enemy of runtime.enemies) {

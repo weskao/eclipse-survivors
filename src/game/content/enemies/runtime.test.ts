@@ -523,3 +523,20 @@ describe('E07 isolated Molten Bomber', () => {
     expect(hits).toHaveLength(count)
   })
 })
+
+
+it.each([[0, true, 1], [200, true, 0], [0, false, 0]] as const)('emits one Molten Bomber release even on evasion or obstruction: %s/%s', (x, clear, count) => {
+  const r = createFactionRuntime()
+  const releases: number[] = []
+  let hits = 0
+  const a = { ...arena(r, { x, y: 0 }), lineOfSight: () => clear, onHeroDamage: () => { hits++; return true }, onZoneBurst: (zone: { radius: number }) => { releases.push(zone.radius) } }
+  r.zones.push({ x: 0, y: 0, radius: 82, damage: 16, life: 1, delay: 1, interval: .65, tick: 0, kind: 'fire-imp', sourceId: 1, singleBurst: true, attackRank: 'ordinary', status: undefined })
+  tickFactionEnemies(a, .99)
+  expect(releases).toEqual([])
+  tickFactionEnemies(a, .01)
+  expect(releases).toEqual([82])
+  expect(hits).toBe(count)
+  tickFactionEnemies(a, 1)
+  expect(releases).toEqual([82])
+  expect(r.zones).toHaveLength(0)
+})

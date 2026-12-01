@@ -110,6 +110,8 @@ export interface FactionArena {
   onHeroDamage(damage: number, hit: FactionHit): boolean
   /** Optional cue for telegraphs; renderers may also inspect state, aim and zones directly. */
   onTelegraph?(enemy: FactionEnemy): void
+  /** Presentation-only release, including misses; expires with the authoritative zone. */
+  onZoneBurst?(zone: FactionZone): void
 }
 
 export function createFactionRuntime(modifiers?: RunModifiers): FactionRuntime {
@@ -403,6 +405,7 @@ function tickZones(a: FactionArena, dt: number, existingZones: number): void {
       zone.tick -= dt
       if (zone.tick <= 0) {
         zone.tick = zone.interval
+        if (zone.singleBurst && zone.kind === 'fire-imp' && zone.attackRank === 'ordinary') a.onZoneBurst?.(zone)
         if (squared(zone.x - a.hero.x, zone.y - a.hero.y) <= (zone.radius + 15) ** 2
           && (!a.lineOfSight || a.lineOfSight(zone.x, zone.y, a.hero.x, a.hero.y))) {
           a.onHeroDamage(zone.damage, {
