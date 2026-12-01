@@ -19,3 +19,7 @@ Carry the shared Chapter III unlock correction from Stage 10 `e0adc0d` into both
 ## Verified candidate acceptance at 0abd2ed
 
 Full workflow #46498212917 attempt 2 succeeded: verify job 142351415089 (284 Vitest files, 2851 passed, 28 skipped; typecheck, build, release check successful), native macOS WebKit portrait, landscape and large shards, Linux Chromium Hall and Linux gameplay all successful. Mark only the chapter receipt guard and browser matrix subtasks checked; chapter mechanics, actual host integration, art, physical device acceptance and release gates remain open. Linux WPE-native crash root cause is not claimed fixed. Documentation-only follow-up does not change code or workflow; its own HEAD verification remains separate.
+
+## Verified matching committed run reward
+
+At 7bdd6f779011d25b9ee44f98e2b3267c744935ea, ecosystem #46655584422 passed all six jobs; verify: 284 Vitest files, 2852 passed, 28 skipped; chapter unlock tests 9/9. Exact matching reward ID/type required; zero-valued run reward remains valid. Mark only this guard, not the chapter host, artwork, combat or release gates. Documentation-only follow-up.
