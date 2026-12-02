@@ -405,7 +405,15 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
     }
     // Inspect redirects before the browser sees them. Some browser engines
     // only invoke a route's handler for the initial URL of a redirect chain.
-    const response = await route.fetch({ maxRedirects: 0 })
+    const deadRoute = error => closingContext || !browser.isConnected() ||
+      /Target (?:page, context or browser )?(?:has been )?closed|Target crashed|Request context disposed/i.test(String(error))
+    let response
+    try {
+      response = await route.fetch({ maxRedirects: 0 })
+    } catch (error) {
+      if (deadRoute(error)) return
+      throw error
+    }
     try {
       const redirect = response.headers().location
       if (response.status() >= 300 && response.status() < 400 && redirect) {
@@ -421,8 +429,7 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
         // A delayed local asset can outlive a closing/crashed Playwright
         // context. Leave the guard active through teardown; do not turn a
         // disposal-only rejection into an uncaught process failure.
-        if (!closingContext && browser.isConnected() &&
-            !/Target (?:page, context or browser )?(?:has been )?closed|Target crashed/i.test(String(error))) throw error
+        if (!deadRoute(error)) throw error
       }
     }
   })
@@ -793,7 +800,10 @@ const failures = []
 for (const engine of engines) for (const device of devices) {
   const driver = { chromium, webkit }[engine]
   assert.ok(driver, `Unknown browser ${engine}`)
-  const browser = await driver.launch({ headless: true, ...(engine === 'chromium' ? { args: ['--no-sandbox'] } : {}) })
+  const args = ['--no-sandbox']
+  const lowMemory = engine === 'chromium' && process.env.ES4_HERO_RIG_LOW_MEMORY === '1'
+  if (lowMemory) args.push('--disable-gpu', '--disable-accelerated-2d-canvas', '--disable-dev-shm-usage', '--renderer-process-limit=2')
+  const browser = await driver.launch({ headless: true, ...(engine === 'chromium' ? { args } : {}) })
   try {
     for (const hero of heroes) {
       const clips = [...manifests.values()].filter(clip => clip.hero === hero)
@@ -847,7 +857,9 @@ for (const engine of engines) for (const device of devices) {
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 await writeFile(reportPath, JSON.stringify({
   revision: git('rev-parse', 'HEAD'), workingTree: git('status', '--short', '--untracked-files=no'),
-  host: `${platform()} ${release()}`, target: target.href, mode, results, failures,
+  host: `${platform()} ${release()}`, target: target.href, mode,
+  chromiumSoftwareProfile: process.env.ES4_HERO_RIG_LOW_MEMORY === '1',
+  results, failures,
 }, null, 2) + '\n')
 assert.equal(failures.length, 0, `${failures.length} browser cases failed. See ${reportPath}`)
 assert.ok(results.length, `No browser cases matched the selected facing/pose. See ${reportPath}`)

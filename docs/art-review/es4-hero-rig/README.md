@@ -85,7 +85,7 @@ All 48 exact idle facings now pass native 3× calibrated crop checks, including 
 | --- | --- | --- |
 | Knight | E, SE, S, SW, W, NW, N, NE | E, NE |
 | Ranger | E, SE, S, SW, W, NW, N, NE | SE, S, W |
-| Wizard | E, SE, S, SW, W, NW, N, NE | SE |
+| Wizard | E, SE, S, SW, W, NW, N, NE | E, SE |
 | Shadowblade | E, SE, S, SW, W, NW, N, NE | SE |
 | Spirit Summoner | E, SE, S, SW, W, NW, N, NE | SE |
 | Crimson Paladin | E, SE, S, SW, W, NW, N, NE | SE, W |
@@ -109,3 +109,5 @@ The coverage reporter `scripts/es4-hero-rig-coverage.mjs` reads only active exac
 Knight E and Ranger S add two more independently authored basic and Q facings. The existing native atlases, ordinary run and idle art are unchanged. Guarded desktop and portrait Battle cases verified real basic damage/projectile or swipe, native skill effect/cooldown, and exact idle recovery. Basic and Q cover 9/48 each after this increment.
 
 Crimson Paladin W adds native sword strike and Holy Bulwark brace with the left sunburst and the anatomically right sword, preserving its native atlas and prior run. Actual guarded desktop and portrait verified both registered moves, exact idle, real damage or barrier/cooldown, and same-hero fallback. Basic and Q now each cover 10/48 in development review.
+
+Wizard E adds independently authored basic cast and Void Collapse with real right-hand staff support and free left-hand gestures. All four guarded desktop/portrait action checks passed with live damage, authoritative Q effect/cooldown and exact idle before and after. The original atlas and E idle/run geometry and curves are unchanged. Basic and Q now each cover 11/48 in development review. The optional Chromium software profile is for resource-constrained QA only and does not change checked Canvas/input/effect assertions or production rendering.
