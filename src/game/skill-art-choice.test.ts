@@ -28,8 +28,8 @@ describe('all battle skill choice illustrations', () => {
       for (const id of [starting, progression]) {
         const art = resolveSkillChoiceArt(`heroes:${id}`, undefined, false)
         const stem = `${hero}-${id === starting ? 'special' : mastery}@3x`
-        expect(art.imageSrc).toContain(stem + '-animated.webp')
-        expect(art.reducedMotionSrc).toContain(stem + '.webp')
+        expect(art.imageSrc).toContain(stem + '-cutout-animated.webp')
+        expect(art.reducedMotionSrc).toContain(stem + '-cutout.webp')
         expect(resolveSkillChoiceArt(`heroes:${id}`, undefined, true).imageSrc).toBe(art.reducedMotionSrc)
       }
     }

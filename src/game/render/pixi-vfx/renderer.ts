@@ -6,7 +6,9 @@ import { bossMaterialKind, bossVfxImages } from '../../content/bosses/render'
 import type { BossAttackId } from '../../content/bosses/definitions'
 import { MAX_BOSS_IMPACTS, MAX_BOSS_PROJECTILES } from '../../content/bosses/controller'
 import { impactGeometry, visibleImpact, type ImpactGeometry } from './plan'
-import type { HeroVfxFrame, VfxFrame } from './bridge'
+import type { BossRigFrame, HeroVfxFrame, VfxFrame } from './bridge'
+import { selectBossRig, type BossRigPart, type BossRigId } from './boss-rig'
+import { createBossRig, loadBossRigImages } from './boss-rig-pixi'
 import { heroSpecialImages } from '../es2/hero-special-vfx'
 import {
   HERO_ART_SLOTS, HERO_MOTE_SLOTS, HERO_TARGET_SLOTS, heroTargetLimit, heroArtPose, heroMoteBudget, heroMotePose, type HeroCast, type HeroPose,
@@ -15,7 +17,7 @@ import { choreography, particlePose, particleFrame, releaseEnvelope, type Partic
 
 export interface PixiBossRenderer {
   projectiles(frame: VfxFrame): boolean; impacts(frame: VfxFrame): boolean; lastReleaseIds(): readonly BossAttackId[]
-  heroSpecial(frame: HeroVfxFrame): boolean; bossPhase(frame: VfxFrame): boolean; dispose(): void
+  heroSpecial(frame: HeroVfxFrame): boolean; bossPhase(frame: VfxFrame): boolean; bossRig?(frame: BossRigFrame): boolean; dispose(): void
 }
 type Surface = Pick<VfxFrame, 'ctx' | 'width' | 'height' | 'dpr'>
 // Bound the caster and distant arrow impacts, including their trailing sprites.
@@ -123,13 +125,13 @@ export async function createPixiBossRenderer(): Promise<PixiBossRenderer> {
     }
     return true
   }
-  function composite(f: Surface): boolean {
+  function composite(f: Surface, dx = 0, dy = 0): boolean {
     if (lost || disposed) return false
     app.render()
     if (lost) return false
     // A single composite per nonempty pass preserves existing Canvas z-order and damage text.
     // No getImageData/readPixels. Browser may still synchronize GPU/CPU; measure on real devices.
-    f.ctx.drawImage(canvas, 0, 0, f.width, f.height)
+    f.ctx.drawImage(canvas, dx, dy, f.width, f.height)
     return true
   }
   function projectiles(f: VfxFrame): boolean {
@@ -278,7 +280,29 @@ export async function createPixiBossRenderer(): Promise<PixiBossRenderer> {
     missileLayer.visible=false;impactLayer.visible=false;heroLayer.visible=false;phaseLayer.visible=true
     try {return composite(f)} finally {phaseLayer.visible=false}
   }
-  return { bossPhase, projectiles, impacts: release, lastReleaseIds: () => lastReleaseIds, heroSpecial, dispose() {
+  const rigs = new Map<BossRigId, ReturnType<typeof createBossRig>>()
+  const requestedRigs = new Set<BossRigId>()
+  function bossRig(f: BossRigFrame): boolean {
+    const id = selectBossRig(f.policy?.bossSkeletalAnimation === true, f.reduced, f.snapshot)
+    if (!id || !prepare(f)) return false
+    if (!requestedRigs.has(id)) {
+      requestedRigs.add(id)
+      void loadBossRigImages(id).then(images => {
+        if (!images || disposed || lost) return
+        const textures = Object.fromEntries(Object.entries(images).map(([part, image]) => [part, texture(image)!])) as Partial<Record<BossRigPart, Texture>>
+        const rig = createBossRig(id, textures)
+        rigs.set(id, rig)
+        app.stage.addChild(rig.root)
+      }).catch(() => { /* Missing or corrupt assets retain original art. */ })
+    }
+    const rig = rigs.get(id)
+    if (!rig || !Number.isFinite(f.size) || f.size <= 0) return false
+    rig.pose(f.snapshot.bodyMotion!, f.clock, f.x, f.y, f.size)
+    missileLayer.visible = false; impactLayer.visible = false; heroLayer.visible = false; phaseLayer.visible = false
+    rig.root.visible = true
+    try { return composite(f, -f.x, -f.y) } finally { rig.root.visible = false }
+  }
+  return { bossRig, bossPhase, projectiles, impacts: release, lastReleaseIds: () => lastReleaseIds, heroSpecial, dispose() {
     if (disposed) return
     disposed = true
     canvas.removeEventListener('webglcontextlost', onLost)

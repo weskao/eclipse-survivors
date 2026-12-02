@@ -1,0 +1,47 @@
+{
+  "status": "QA_PENDING",
+  "batch": 59,
+  "boss": "infernal-titan",
+  "phase": 3,
+  "rigId": "infernal-titan/phase-3",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "f992b9929ffc22d9d2e93e131f6ad3ef7245feaf",
+  "notes": "Independent rear lava ring study. Original pixel crop, connected alpha cleanup, 12px guard; no resizing. Do not overlay a ring already embedded in a head or torso.",
+  "parts": [
+    {
+      "id": "halo",
+      "file": "halo.webp",
+      "png": "halo.png",
+      "sourcePixels": [
+        937,
+        887
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        925,
+        875
+      ],
+      "crop": [
+        848,
+        13,
+        1761,
+        876
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "50763ffe8e7a943bd111fa38a102637c6c11f2f243f9594ef3db4e839c3c0825",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "8427f26b-304c-4f3e-8bad-1495a3ee053c",
+      "sourceSheetPixels": [
+        1774,
+        887
+      ],
+      "sourceSheetSHA256": "153b3706887ac28c3d1836c30ca5878bdbee45f5322971cb00492e95c349b682",
+      "reviewNotes": "Separate rear ring, provisional center and scale; compare to canonical phase silhouette before activation.",
+      "bytes": 148356,
+      "webpSHA256": "54e3f02affd7ac8415d9820741d52bdd9822c348be63f632e61d455f69711dee"
+    }
+  ]
+}

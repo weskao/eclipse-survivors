@@ -1,0 +1,52 @@
+{
+  "status": "QA_PENDING",
+  "batch": 48,
+  "boss": "frost-sovereign",
+  "phase": 3,
+  "rigId": "frost-sovereign/phase-3",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "sourceGenerationId": "adb90262-96bb-4957-9ce9-01a1dc322397",
+  "sourceSheetPixels": [
+    1254,
+    1254
+  ],
+  "sourceSheetSHA256": "323bcdd68a1f1488686342ae9328d39c9ac8065b7c00e9880d6b800b52d91846",
+  "canonicalRef": "a1ba21fa42ab67286b3e092b6bb77dc56ffb2d2b",
+  "notes": "Higher-resolution torso study; native source pixels only; largest solid-alpha component plus three-pixel alpha fringe, 12 px guard. Integrated cloth/pauldrons may overlap existing rig parts. Source-cell edge contact and visual joint/identity QA remain pending; no runtime approval. Supersedes no assets automatically.",
+  "parts": [
+    {
+      "id": "torso",
+      "file": "torso.webp",
+      "png": "torso.png",
+      "sourcePixels": [
+        477,
+        647
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        465,
+        635
+      ],
+      "sourceCell": [
+        627,
+        627,
+        1254,
+        1254
+      ],
+      "crop": [
+        711,
+        627,
+        1164,
+        1250
+      ],
+      "sourceSolidEdgeContact": true,
+      "pngSHA256": "d0009f18433697499d0e1897c172cbed3cba4f379927d0522881eb981ff68b64",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 97752,
+      "webpSHA256": "8fdcef70396d1010d76689b5f631c5725b70e55edf8de895ea3234c2a98e3790"
+    }
+  ]
+}

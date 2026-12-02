@@ -1,0 +1,263 @@
+{
+  "status": "QA_PENDING",
+  "rigId": "frost-sovereign/phase-2",
+  "boss": "frost-sovereign",
+  "phase": 2,
+  "batch": 40,
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "sourceSheetPixels": [
+    1222,
+    1287
+  ],
+  "sourceSheetSHA256": "037b52f493f0cff6886063aa0595e2efff0def1285f9a025dd7c5538395892d4",
+  "sourceGenerationId": "bd120c99-a084-42ec-b4df-725b5681a948",
+  "referenceCommit": "29cca54067d174e6bf414920bab8affd8bf97233",
+  "referencePath": "src/assets/es2/production/bosses/frost-sovereign-phases@3x.webp",
+  "notes": "Nine isolated components from one realistic fantasy part sheet; largest connected alpha regions only, no resizing; 12px added transparent guard. Low-alpha disconnected fringe excluded; source edge contact recorded. Pivots, assembled identity, seams, staff grip and native 3x density pending. Not wired into runtime.",
+  "parts": [
+    {
+      "id": "head",
+      "file": "head.webp",
+      "png": "head.png",
+      "sourceCrop": [
+        63,
+        19,
+        372,
+        428
+      ],
+      "sourcePixels": [
+        333,
+        433
+      ],
+      "alphaBounds": [
+        16,
+        17,
+        316,
+        411
+      ],
+      "pngSHA256": "4cbff668471d5f7fe47fa857d5b60d7cca6b79bad3ac84456a7fc7247f797352",
+      "native3x": "UNVERIFIED",
+      "sourceEdgeContact": false,
+      "pivot": null,
+      "bytes": 86550,
+      "webpSHA256": "bb547bb4ad0e2563a9defa7097e2b7dd75d1d8e32f933f8bfb890a74a9641ea7"
+    },
+    {
+      "id": "torso",
+      "file": "torso.webp",
+      "png": "torso.png",
+      "sourceCrop": [
+        423,
+        0,
+        826,
+        481
+      ],
+      "sourcePixels": [
+        427,
+        505
+      ],
+      "alphaBounds": [
+        31,
+        21,
+        403,
+        468
+      ],
+      "pngSHA256": "ac5dde46c849791ad45ae47dd1ec3a68f1ac2e33fb804991518bf9d45e2626d4",
+      "native3x": "UNVERIFIED",
+      "sourceEdgeContact": true,
+      "pivot": null,
+      "bytes": 121092,
+      "webpSHA256": "df61b5de9b8b1d83e8ec21df40c41fbf32ccc1b37aafaf196fbd843841fa1bdb"
+    },
+    {
+      "id": "cloak",
+      "file": "cloak.webp",
+      "png": "cloak.png",
+      "sourceCrop": [
+        859,
+        0,
+        1222,
+        459
+      ],
+      "sourcePixels": [
+        387,
+        483
+      ],
+      "alphaBounds": [
+        32,
+        18,
+        368,
+        459
+      ],
+      "pngSHA256": "f80214b063ecd4802a0a0bb9c78bbbf5e1120bad8f29c19cea71db2b11cba8fc",
+      "native3x": "UNVERIFIED",
+      "sourceEdgeContact": true,
+      "pivot": null,
+      "bytes": 107458,
+      "webpSHA256": "37082dfe0d176198ee7aa56b7f1b24e63a5fcb29b825f138080b3b8f18a95d51"
+    },
+    {
+      "id": "upper-left",
+      "file": "upper-left.webp",
+      "png": "upper-left.png",
+      "sourceCrop": [
+        43,
+        445,
+        341,
+        858
+      ],
+      "sourcePixels": [
+        322,
+        437
+      ],
+      "alphaBounds": [
+        26,
+        19,
+        304,
+        419
+      ],
+      "pngSHA256": "e42aabac0cb31f8ed51b8b1a48d4153afc55da32a6ccaf53d929ccad3683a1f3",
+      "native3x": "UNVERIFIED",
+      "sourceEdgeContact": false,
+      "pivot": null,
+      "bytes": 76320,
+      "webpSHA256": "a97f2b0a9ce77decec749fda81d9ecf8ce58d6536fddf4ee83e2a08c4b161f0e"
+    },
+    {
+      "id": "fore-left",
+      "file": "fore-left.webp",
+      "png": "fore-left.png",
+      "sourceCrop": [
+        483,
+        465,
+        735,
+        834
+      ],
+      "sourcePixels": [
+        276,
+        393
+      ],
+      "alphaBounds": [
+        20,
+        23,
+        260,
+        371
+      ],
+      "pngSHA256": "7f5158fd0b5d5f95e6e7dc63e64fdf61113c99af8f1dd0ba4eae46691b97b968",
+      "native3x": "UNVERIFIED",
+      "sourceEdgeContact": false,
+      "pivot": null,
+      "bytes": 48350,
+      "webpSHA256": "3f55559c84e0a5bde7d3a9c3a2be1c3cef6bb9cd32b8b766f08d8100bab60577"
+    },
+    {
+      "id": "upper-right",
+      "file": "upper-right.webp",
+      "png": "upper-right.png",
+      "sourceCrop": [
+        930,
+        459,
+        1196,
+        870
+      ],
+      "sourcePixels": [
+        290,
+        435
+      ],
+      "alphaBounds": [
+        21,
+        24,
+        273,
+        416
+      ],
+      "pngSHA256": "f576aef6b8b93de87dd83e26b83e039528f9944d522c9d20ac5f329502abc593",
+      "native3x": "UNVERIFIED",
+      "sourceEdgeContact": false,
+      "pivot": null,
+      "bytes": 71626,
+      "webpSHA256": "e7821684751d3c0bc5afd8cac363f28d7d36eeca5535f60a6a18e8fee95e805b"
+    },
+    {
+      "id": "fore-right",
+      "file": "fore-right.webp",
+      "png": "fore-right.png",
+      "sourceCrop": [
+        93,
+        883,
+        357,
+        1271
+      ],
+      "sourcePixels": [
+        288,
+        412
+      ],
+      "alphaBounds": [
+        20,
+        19,
+        262,
+        398
+      ],
+      "pngSHA256": "ebb54f261e38f25f9b7ec81f4209f4eb9e5a69e75681e37606aa04614e61bd4c",
+      "native3x": "UNVERIFIED",
+      "sourceEdgeContact": false,
+      "pivot": null,
+      "bytes": 47586,
+      "webpSHA256": "87758c40bb578e83acab36b00bd39f67d7cf59d1ddc3073f64be8b0be5f6c861"
+    },
+    {
+      "id": "staff",
+      "file": "staff.webp",
+      "png": "staff.png",
+      "sourceCrop": [
+        467,
+        816,
+        758,
+        1287
+      ],
+      "sourcePixels": [
+        315,
+        495
+      ],
+      "alphaBounds": [
+        38,
+        16,
+        293,
+        474
+      ],
+      "pngSHA256": "791282d14b2a5d47734d0370a81a155f7e1f99b68af4b64bd6dbb492fc7a91f0",
+      "native3x": "UNVERIFIED",
+      "sourceEdgeContact": true,
+      "pivot": null,
+      "bytes": 59022,
+      "webpSHA256": "610fc64696bafde04b9942b40d4fb4644e4d881f27b46781739f0cab830ecef8"
+    },
+    {
+      "id": "crystal",
+      "file": "crystal.webp",
+      "png": "crystal.png",
+      "sourceCrop": [
+        928,
+        916,
+        1150,
+        1253
+      ],
+      "sourcePixels": [
+        246,
+        361
+      ],
+      "alphaBounds": [
+        18,
+        15,
+        230,
+        341
+      ],
+      "pngSHA256": "41d8020c3c9c0d181779d42cee0a563481eff8fdcf9388f2cc1c52cf6e344eaf",
+      "native3x": "UNVERIFIED",
+      "sourceEdgeContact": false,
+      "pivot": null,
+      "bytes": 54562,
+      "webpSHA256": "e9f99a9f0d2f02fb27ef4eafa6839ef2339e441a001ff0dcae692486549c8f43"
+    }
+  ]
+}

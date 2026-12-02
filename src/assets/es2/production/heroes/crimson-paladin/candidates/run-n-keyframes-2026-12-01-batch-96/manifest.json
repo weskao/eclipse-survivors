@@ -1,0 +1,305 @@
+{
+  "status": "QA_PENDING",
+  "hero": "crimson-paladin",
+  "heroId": "crimson-paladin",
+  "pose": "run",
+  "direction": "N",
+  "sourceDirection": "N",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "completeEightDirections": false,
+  "mirrorAllowed": false,
+  "frameCount": 4,
+  "sourceProvenance": {
+    "referenceCommit": "9a2a4a0a04ea70529dfa7f70b48510d311b26119",
+    "originalBatch": 96,
+    "referenceConditioningVerified": false,
+    "referenceGitBlob": "bf48f89c0ea34cd5caca09030f3248f789cc8479",
+    "referencePath": "src/assets/es2/production/heroes/crimson-paladin-8dir@3x.webp",
+    "additionalReferenceGitBlob": "5c1b75842b2eb5e7a3847240981a55986ced226c",
+    "additionalReferencePath": "src/assets/es2/production/heroes/crimson-paladin/candidates/n-2026-11-24-batch-4/source.webp",
+    "note": "Original north source decoded RGBA and archived 8dir WebP reviewed; both archived WebP Git blob hashes match remote. Exact current runtime north atlas was not retrieved. New candidates remain subject to identity, anatomical anchor, native detail and gait/loop QA."
+  },
+  "frames": [
+    {
+      "id": "crimson-paladin-run-n-battle-a19",
+      "sourcePixels": [
+        627,
+        627
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          137,
+          14,
+          561,
+          615
+        ],
+        "coreExtent": [
+          424,
+          601
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          207,
+          84,
+          631,
+          685
+        ],
+        "coreExtent": [
+          424,
+          601
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "d640786ff9ec5e5b201253290a7e23d1f174dc710dfdb2e33158890c5752ab9b",
+      "outputPngSHA256": "908ae64ec0850538d02cb13f8080eb0cae85be8f84b31cb658e980f09c9b5c6a",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        70,
+        70
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceRect": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "sourceSheet": "original-sheet.png",
+      "sourceSheetSHA256": "a88eb04592cacb4b93290bd1e6ac1e7c09a462045c3e5d795816a3203dfd40c2",
+      "generationId": "fb35d5e4-ab94-4b52-a410-721b60971f91",
+      "reviewNote": "Rear extended foot, verify anatomical contact; QA_PENDING; no runtime wiring.",
+      "sourceSHA256": "47e25dc20a64d6d1c850e547864b022a655d90d9c757011f9ad938a34d11ae99",
+      "sourceBytes": 147064,
+      "webpSHA256": "53823962c24840541edbba5389d7dba82ffa5daac2ad1393d547135669565872",
+      "bytes": 147024,
+      "file": "crimson-paladin-run-n-battle-a19@3x.webp",
+      "sourceFile": "crimson-paladin-run-n-battle-a19-source.webp"
+    },
+    {
+      "id": "crimson-paladin-run-n-battle-a20",
+      "sourcePixels": [
+        627,
+        627
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          142,
+          11,
+          552,
+          530
+        ],
+        "coreExtent": [
+          410,
+          519
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          212,
+          81,
+          622,
+          600
+        ],
+        "coreExtent": [
+          410,
+          519
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "bf1d5896d7b5fb92a8b288453c8aa5a5d199658b1963f4fe9b19d39a4640b949",
+      "outputPngSHA256": "fcef788610ad252c017fcf2947fe502ed3cb1040bd9722a00079bdc7f48ef0d6",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        70,
+        70
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceRect": [
+        627,
+        0,
+        1254,
+        627
+      ],
+      "sourceSheet": "original-sheet.png",
+      "sourceSheetSHA256": "a88eb04592cacb4b93290bd1e6ac1e7c09a462045c3e5d795816a3203dfd40c2",
+      "generationId": "fb35d5e4-ab94-4b52-a410-721b60971f91",
+      "reviewNote": "Rear compact stride, verify flight and scale; QA_PENDING; no runtime wiring.",
+      "sourceSHA256": "4e4f9b98aa3a474760983265d6d816fe14e3833b15cbb47843c83602935f424d",
+      "sourceBytes": 133062,
+      "webpSHA256": "98727fd65389a4d2cf834f49191bdf2b0f3bed14d7713b05c410a6ecfd169312",
+      "bytes": 134164,
+      "file": "crimson-paladin-run-n-battle-a20@3x.webp",
+      "sourceFile": "crimson-paladin-run-n-battle-a20-source.webp"
+    },
+    {
+      "id": "crimson-paladin-run-n-battle-a21",
+      "sourcePixels": [
+        627,
+        627
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          141,
+          13,
+          565,
+          610
+        ],
+        "coreExtent": [
+          424,
+          597
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          211,
+          83,
+          635,
+          680
+        ],
+        "coreExtent": [
+          424,
+          597
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "ccb1a0703c37df4bd93a9ade31e35b74ec05f4009570ca273f4750d0a376ea5c",
+      "outputPngSHA256": "b3621d8735abe8834ba043995da2abcd6a44e26f083f4b8a6de4dcd6df32fcd3",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        70,
+        70
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceRect": [
+        0,
+        627,
+        627,
+        1254
+      ],
+      "sourceSheet": "original-sheet.png",
+      "sourceSheetSHA256": "a88eb04592cacb4b93290bd1e6ac1e7c09a462045c3e5d795816a3203dfd40c2",
+      "generationId": "fb35d5e4-ab94-4b52-a410-721b60971f91",
+      "reviewNote": "Rear extended alternate variant, verify actual alternating leg; QA_PENDING; no runtime wiring.",
+      "sourceSHA256": "32863f13f540f7124c2950e24a8c1eac995af84296f4f57a3631e43446e628f5",
+      "sourceBytes": 143406,
+      "webpSHA256": "e962c50268eb1b99269fa011ef5be1bb9cde98944de42f818da061f27794a5fe",
+      "bytes": 144014,
+      "file": "crimson-paladin-run-n-battle-a21@3x.webp",
+      "sourceFile": "crimson-paladin-run-n-battle-a21-source.webp"
+    },
+    {
+      "id": "crimson-paladin-run-n-battle-a22",
+      "sourcePixels": [
+        627,
+        627
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          141,
+          12,
+          559,
+          561
+        ],
+        "coreExtent": [
+          418,
+          549
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          211,
+          82,
+          629,
+          631
+        ],
+        "coreExtent": [
+          418,
+          549
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "5c3502c5b529122ba17ca49005f694e1e163fd7894b7bc91ef93d93bcab66ee3",
+      "outputPngSHA256": "5b1cf5789c4237c80473c80abcd6dee9644441f9eae43cf7c81cf0a19ad1958a",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        70,
+        70
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceRect": [
+        627,
+        627,
+        1254,
+        1254
+      ],
+      "sourceSheet": "original-sheet.png",
+      "sourceSheetSHA256": "a88eb04592cacb4b93290bd1e6ac1e7c09a462045c3e5d795816a3203dfd40c2",
+      "generationId": "fb35d5e4-ab94-4b52-a410-721b60971f91",
+      "reviewNote": "Rear lifted heel variant, verify stance and recovery; QA_PENDING; no runtime wiring.",
+      "sourceSHA256": "a3315f09307d9acd63d2925798a387268a0ed6c6996cf8efd5839981b3fcbeb1",
+      "sourceBytes": 134836,
+      "webpSHA256": "bf3d5b97bb974b42d3dff19b22e04e97de1012b1b76ee5e8690fa494e37ec05e",
+      "bytes": 134944,
+      "file": "crimson-paladin-run-n-battle-a22@3x.webp",
+      "sourceFile": "crimson-paladin-run-n-battle-a22-source.webp"
+    }
+  ]
+}

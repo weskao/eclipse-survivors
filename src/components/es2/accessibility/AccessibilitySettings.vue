@@ -92,6 +92,10 @@ function reset(): void { update({ ...DEFAULT_ACCESSIBILITY_PREFERENCES }) }
 
     <div class="es2-switches">
       <div class="es2-switch-row">
+        <div><strong>{{ t("Boss 骨骼動畫（實驗）") }}</strong><small>{{ t("支援的首領使用分層動畫；未支援或載入失敗時保留原圖") }}</small></div>
+        <Es2Switch data-testid="es2-boss-skeletal-animation" :disabled="disabled" :checked="modelValue.bossSkeletalAnimation" :label="t('Boss 骨骼動畫（實驗）')" @toggle="update({ bossSkeletalAnimation: !modelValue.bossSkeletalAnimation })" />
+      </div>
+      <div class="es2-switch-row">
         <div><strong>{{ t("減少動態") }}</strong><small>{{ t("減少 UI 移動與過渡動畫") }}</small></div>
         <div class="es2-switch-group" role="group" :aria-label="t('減少動態')">
           <Es2Switch data-testid="es2-motion" :disabled="disabled" :checked="policy.reduceMotion" :label="t('減少動態')" @toggle="update({ reducedMotion: policy.reduceMotion ? 'off' : 'on' })" />

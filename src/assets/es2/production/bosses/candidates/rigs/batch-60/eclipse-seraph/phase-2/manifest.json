@@ -1,0 +1,47 @@
+{
+  "status": "QA_PENDING",
+  "batch": 60,
+  "boss": "eclipse-seraph",
+  "phase": 2,
+  "rigId": "eclipse-seraph/phase-2",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "0c4a66f0ad7dba871ef9fae40c6f5c4d542e7e52",
+  "notes": "Original-pixel cloth study, connected-alpha selection and 12px guard; no resizing. No production activation.",
+  "parts": [
+    {
+      "id": "robe-front",
+      "file": "robe-front.webp",
+      "png": "robe-front.png",
+      "sourcePixels": [
+        354,
+        661
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        342,
+        649
+      ],
+      "crop": [
+        181,
+        7,
+        511,
+        644
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "cb35f3f08e9ceaa872562b2cf84cc1abc5047b37f26603d697471a7d8eb4c8c6",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "d80edd75-9348-4578-bd69-dbf7cf83aa06",
+      "sourceSheetPixels": [
+        1199,
+        1312
+      ],
+      "sourceSheetSHA256": "a383641d9aaa3f8379ed275e817e7935b7796465829e71458305232668eabf3a",
+      "reviewNotes": "Provisional cloth/ice drape. Verify against canonical silhouette; do not overlay a complete existing robe.",
+      "bytes": 51582,
+      "webpSHA256": "4ecd9554fdec134b53f007f13e88165c8b6c186ed7b6e87e88292ad69ce4d742"
+    }
+  ]
+}

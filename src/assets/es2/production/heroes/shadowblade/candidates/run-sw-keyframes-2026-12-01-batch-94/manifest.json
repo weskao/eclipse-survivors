@@ -1,0 +1,303 @@
+{
+  "status": "QA_PENDING",
+  "hero": "shadowblade",
+  "heroId": "shadowblade",
+  "pose": "run",
+  "direction": "SW",
+  "sourceDirection": "SW",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "completeEightDirections": false,
+  "mirrorAllowed": false,
+  "frameCount": 4,
+  "sourceProvenance": {
+    "referenceCommit": "0d7e36c5489fc0757a4fefa3f6eb738a0358526d",
+    "originalBatch": 94,
+    "referenceConditioningVerified": false,
+    "referenceGitBlob": "d4dfde72069486a830204e93b8734faf355d7184",
+    "referencePath": "src/assets/es2/production/heroes/shadowblade-run-attack@3x.webp",
+    "note": "Exact legacy battle atlas independently matched to prior archived WebP and visually reviewed; SW direction-specific runtime binary not retrieved; new candidate drawing only, reference conditioning and gait/identity not certified."
+  },
+  "frames": [
+    {
+      "id": "shadowblade-run-sw-battle-a16",
+      "sourcePixels": [
+        627,
+        627
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          58,
+          20,
+          594,
+          609
+        ],
+        "coreExtent": [
+          536,
+          589
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          128,
+          90,
+          664,
+          679
+        ],
+        "coreExtent": [
+          536,
+          589
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "bc93c0b015cd5673d34b43bb632d81c00e5d9f6512714689249587d8af54969a",
+      "outputPngSHA256": "26cd21977645ad732c57e31e429fa30c1f08f42c6ea9829e6f1a36384129e930",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        70,
+        70
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceRect": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "sourceSheet": "original-sheet.png",
+      "sourceSheetSHA256": "73a15e1a3cadc5734a147290fd9254a47f280c9ab52afe2041b1623790a52056",
+      "generationId": "ec3800be-efaa-49fd-b2c6-a5de33bb8367",
+      "reviewNote": "QA_PENDING: extended stride reference; compare armor coverage, scarf, dagger grip, direction, contact/flight and exact runtime scale. No wiring.",
+      "sourceSHA256": "dcbed5c6675ca3e2485dfabd5bb23fa4fbc1895ec7537123e79e40ab4d7f7b1c",
+      "sourceBytes": 125022,
+      "webpSHA256": "0b13c2245b298afd1cd7db71e2f4e226660656849462e472d164567582cc0913",
+      "bytes": 125648,
+      "file": "shadowblade-run-sw-battle-a16@3x.webp",
+      "sourceFile": "shadowblade-run-sw-battle-a16-source.webp"
+    },
+    {
+      "id": "shadowblade-run-sw-battle-a17",
+      "sourcePixels": [
+        627,
+        627
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          50,
+          22,
+          561,
+          566
+        ],
+        "coreExtent": [
+          511,
+          544
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          120,
+          92,
+          631,
+          636
+        ],
+        "coreExtent": [
+          511,
+          544
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "e2b84add6fea0875ee7a19a628b582ccb7f52cfa84eb1af350ffbfa749d1eeed",
+      "outputPngSHA256": "002ceaffe6f2c7d16a87c751e7fe7b9654026a4824ffef21239e940b5680c07c",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        70,
+        70
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceRect": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "sourceSheet": "original-sheet.png",
+      "sourceSheetSHA256": "73a15e1a3cadc5734a147290fd9254a47f280c9ab52afe2041b1623790a52056",
+      "generationId": "ec3800be-efaa-49fd-b2c6-a5de33bb8367",
+      "reviewNote": "QA_PENDING: compact raised-knee reference; compare armor coverage, scarf, dagger grip, direction, contact/flight and exact runtime scale. No wiring.",
+      "sourceSHA256": "2a04d1bd0a69e3fbb3076ed4f12d9c697cc72fcfac36acac43f38147d1c3a100",
+      "sourceBytes": 118024,
+      "webpSHA256": "3130e891c137a9700ea374b96f3658932ec54feedb80565f1b699e208c5423d0",
+      "bytes": 118944,
+      "file": "shadowblade-run-sw-battle-a17@3x.webp",
+      "sourceFile": "shadowblade-run-sw-battle-a17-source.webp"
+    },
+    {
+      "id": "shadowblade-run-sw-battle-a18",
+      "sourcePixels": [
+        627,
+        627
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          70,
+          11,
+          602,
+          607
+        ],
+        "coreExtent": [
+          532,
+          596
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          140,
+          81,
+          672,
+          677
+        ],
+        "coreExtent": [
+          532,
+          596
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "b287ac5151b02fdf8ce771aaf82df69f29fa8ebd623f12c148af8b783e06d85e",
+      "outputPngSHA256": "bdf7005601f7ee0f9beb6f949e56de1dfb4602cefc3c98962c525f199f874299",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        70,
+        70
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceRect": [
+        0,
+        627,
+        627,
+        627
+      ],
+      "sourceSheet": "original-sheet.png",
+      "sourceSheetSHA256": "73a15e1a3cadc5734a147290fd9254a47f280c9ab52afe2041b1623790a52056",
+      "generationId": "ec3800be-efaa-49fd-b2c6-a5de33bb8367",
+      "reviewNote": "QA_PENDING: extended stride reference (possible same-leg duplicate of A16); compare armor coverage, scarf, dagger grip, direction, contact/flight and exact runtime scale. No wiring.",
+      "sourceSHA256": "9e3923239c59f4a7ab89198590d464c0e3deb2793ac783fdadd3b51c445e7771",
+      "sourceBytes": 127970,
+      "webpSHA256": "77d0ddf5e1b9138d84074a28fea27c0c7981233a7af0ca7a18bbc92ff0679e12",
+      "bytes": 128710,
+      "file": "shadowblade-run-sw-battle-a18@3x.webp",
+      "sourceFile": "shadowblade-run-sw-battle-a18-source.webp"
+    },
+    {
+      "id": "shadowblade-run-sw-battle-a19",
+      "sourcePixels": [
+        627,
+        627
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          43,
+          22,
+          584,
+          578
+        ],
+        "coreExtent": [
+          541,
+          556
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          113,
+          92,
+          654,
+          648
+        ],
+        "coreExtent": [
+          541,
+          556
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "f0121becf4f4e92359fd4685b153c5e868f480dceeb4d77936dd6cc7466ad869",
+      "outputPngSHA256": "7fda97925f2498c5dddd76830a67b2c837407c705bb2c3b73a9f076c5aa21f1c",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        70,
+        70
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceRect": [
+        627,
+        627,
+        627,
+        627
+      ],
+      "sourceSheet": "original-sheet.png",
+      "sourceSheetSHA256": "73a15e1a3cadc5734a147290fd9254a47f280c9ab52afe2041b1623790a52056",
+      "generationId": "ec3800be-efaa-49fd-b2c6-a5de33bb8367",
+      "reviewNote": "QA_PENDING: compact stride reference (possible same-leg duplicate of A17); compare armor coverage, scarf, dagger grip, direction, contact/flight and exact runtime scale. No wiring.",
+      "sourceSHA256": "c452b3032fa0813cee3fa475bff19b6245d11a89aa5434ae20f15816ab0caa92",
+      "sourceBytes": 126596,
+      "webpSHA256": "957910f3a378e817b3820bb975439441c2dadab8b7c74e61560f71ee20aae237",
+      "bytes": 127262,
+      "file": "shadowblade-run-sw-battle-a19@3x.webp",
+      "sourceFile": "shadowblade-run-sw-battle-a19-source.webp"
+    }
+  ]
+}

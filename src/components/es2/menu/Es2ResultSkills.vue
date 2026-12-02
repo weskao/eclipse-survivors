@@ -4,7 +4,7 @@ import { t } from '../../../i18n'
 import type { ResultSkill } from '../../../game/store'
 import type { HeroId } from '../../../game/types'
 import { getHeroActiveDefinition } from '../../../game/content/heroes/classic-active'
-import { resolveSkillChoiceArt } from '../../../game/ui-art'
+import { resolveHeroActiveArt, resolveSkillChoiceArt } from '../../../game/ui-art'
 import { vImageShimmer } from '../../shared/image-shimmer'
 import HeroActiveSummary from '../hero-roster/HeroActiveSummary.vue'
 
@@ -16,6 +16,7 @@ const selected = computed(() => pinned.value ?? preview.value)
 const PAGE_SIZE = 6
 const page = ref(0)
 const activeSkill = computed(() => getHeroActiveDefinition(props.heroId))
+const activeArt = computed(() => resolveHeroActiveArt(props.heroId, activeSkill.value.specialIconSrc))
 const entries = computed(() => props.skills.filter(skill => skill.level > 0).map(skill => ({
   ...skill, image: resolveSkillChoiceArt(skill.id, skill.iconSrc, true).imageSrc,
 })))
@@ -59,7 +60,7 @@ watch(entries, list => {
         :aria-label="t('{name} 主動技能', { name: t(activeSkill.label) })"
         :aria-expanded="selected === 'hero-active'" :aria-controls="selected === 'hero-active' ? detailId : undefined"
         :aria-pressed="pinned === 'hero-active'" @pointerenter="previewSkill($event, 'hero-active')" @click="toggle('hero-active')">
-        <span class="es2-result-skill-icon"><img v-image-shimmer="activeSkill.specialIconSrc" :src="activeSkill.specialIconSrc" alt="" decoding="async" draggable="false" /><b>Q</b></span>
+        <span class="es2-result-skill-icon"><img v-image-shimmer="activeArt.reducedMotionSrc" :src="activeArt.reducedMotionSrc" alt="" decoding="async" draggable="false" /><b>Q</b></span>
         <span class="es2-result-skill-name">{{ t('主動技能') }}</span>
       </button>
       <button v-for="skill in visibleSkills" :key="skill.id" type="button" class="es2-result-skill"
@@ -121,7 +122,7 @@ watch(entries, list => {
 .es2-result-skill-pages button:disabled{opacity:.35;cursor:default}
 .es2-result-skill-pages button:focus-visible,.es2-result-skill-detail-head button:focus-visible{outline:2px solid #fff0c7;outline-offset:2px}
 .es2-result-skill-pinned{display:inline-block;margin-inline-start:5px;color:#ffe4a7;font-size:.72rem;font-weight:600}
-.es2-result-skill{display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;min-height:44px;padding:0;border:0;background:none;color:#eee6d6;cursor:pointer;touch-action:manipulation;--skill-edge:#b7a58a}
+.es2-result-skill{display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;min-height:44px;padding:0;border:0;background:none;color:#eee6d6;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;--skill-edge:#b7a58a}
 .es2-result-skill[data-rarity="rare"]{--skill-edge:#8ac4f4}
 .es2-result-skill[data-rarity="legendary"]{--skill-edge:#f4c368}
 .es2-result-skill[data-rarity="active"]{--skill-edge:#c6a2f4}
@@ -134,14 +135,18 @@ watch(entries, list => {
 .es2-result-skill-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:.72rem;line-height:1.25;max-width:100%;overflow-wrap:anywhere}
 .es2-result-skill-grid[data-paged] .es2-result-skill-name{min-height:2.5em}
 .es2-result-skill[aria-expanded="true"] .es2-result-skill-icon{outline:2px solid #ffe0a5;outline-offset:2px;box-shadow:0 0 10px #e3c18750}
-.es2-result-skill:focus-visible{outline:2px solid #fff0c7;outline-offset:3px;border-radius:8px}
+.es2-result-skill:focus-visible{outline:none}
+.es2-result-skill:focus-visible .es2-result-skill-icon{outline:2px solid #fff0c7;outline-offset:3px}
+.es2-result-skill:is(:active,[aria-pressed="true"]){background:transparent}
 @media(hover:hover) and (pointer:fine){
   .es2-result-skill:hover .es2-result-skill-icon{border-color:#fff0ce;filter:brightness(1.12)}
   .es2-result-skill-touch-hint{display:none}
   .es2-result-skill-mouse-hint{display:inline}
 }
 .es2-result-skill[aria-pressed="true"] .es2-result-skill-icon{border-color:#ffe0a5;outline-style:double;outline-width:3px}
-.es2-result-skill-detail{margin-top:10px;padding:9px 10px;border:1px solid #d5b77b66;border-radius:8px;background:#172437;min-width:0;text-align:start}
+.es2-result-skill-detail{margin-top:10px;padding:9px 10px;border:0;border-top:1px solid #d5b77b66;border-radius:0;background:transparent;min-width:0;text-align:start}
+.es2-result-skill-detail :deep(.es2-active-summary){border:0;background:transparent;box-shadow:none}
+.es2-result-skill-detail :deep(.es2-active-summary__cooldown){background:transparent}
 .es2-result-skill-detail-head{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#f0d6a4;font-size:.8rem}
 .es2-result-skill-detail-head button{width:44px;height:44px;flex:none;border:0;background:transparent;color:#f0d6a4;font-size:1.4rem;cursor:pointer}
 .es2-result-skill-detail-main{display:flex;align-items:center;gap:10px}

@@ -1,0 +1,100 @@
+{
+  "status": "QA_PENDING",
+  "rigId": "abyss-monarch/phase-1",
+  "boss": "abyss-monarch",
+  "phase": 1,
+  "batch": 45,
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "experimentalOptIn": true,
+  "sourceSheetPixels": [
+    1536,
+    1024
+  ],
+  "sourceSheetSHA256": "3b958930f7ef26931b65ebdc0a4b45d9f904b733b57ac8e21dc3bb287c45caf1",
+  "sourceGenerationId": "29375fe2-9be7-49cb-b473-26d374e90ef6",
+  "reference": "src/assets/es2/production/bosses/abyss-monarch-phases@3x.webp at a31c4503aad1a5f8857dc117f4348020c12c646f",
+  "notes": "Phase attachment concept candidates, not complete rigs; original pixels only, dominant alpha component with 4px fringe and 12px padding. Check source-edge contact, anatomy, pivots, left/right orientation and native 3x density before promotion. No runtime activation.",
+  "parts": [
+    {
+      "id": "halo",
+      "file": "halo.webp",
+      "png": "halo.png",
+      "sourceCrop": [
+        12,
+        1,
+        553,
+        480
+      ],
+      "sourcePixels": [
+        565,
+        503
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        553,
+        491
+      ],
+      "sourceEdgeContact": [],
+      "pngSHA256": "6123e5089c5ce61e5fd5ddc3a2d40806fd08126ab3450a43dcc9c378ede68bf9",
+      "native3x": "UNVERIFIED",
+      "bytes": 117858,
+      "webpSHA256": "9686b6f6967278f28b77a2e3f2ad5914b7db39f13a768a8562d7409c9e0367ca"
+    },
+    {
+      "id": "head",
+      "file": "head.webp",
+      "png": "head.png",
+      "sourceCrop": [
+        578,
+        0,
+        945,
+        477
+      ],
+      "sourcePixels": [
+        391,
+        501
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        379,
+        489
+      ],
+      "sourceEdgeContact": [
+        "top"
+      ],
+      "pngSHA256": "5fe05e1da44678707aa7eca956ebaa51b2587af8c4561d92865dc82cc2798100",
+      "native3x": "UNVERIFIED",
+      "bytes": 91240,
+      "webpSHA256": "875186cb2a37582bd70f65225948ece40214192f8dc2c4785e285bbb8731c200"
+    },
+    {
+      "id": "cloak-back",
+      "file": "cloak-back.webp",
+      "png": "cloak-back.png",
+      "sourceCrop": [
+        1022,
+        6,
+        1528,
+        493
+      ],
+      "sourcePixels": [
+        530,
+        511
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        518,
+        499
+      ],
+      "sourceEdgeContact": [],
+      "pngSHA256": "4cc367791a6f6e979ca036a3da14550052a26039b4a48e84e8d00cf5639b2f40",
+      "native3x": "UNVERIFIED",
+      "bytes": 118454,
+      "webpSHA256": "5157199073056d0ce1cb888fefef22f0c52d6eb4ad786fb3474cfc1bb5a48467"
+    }
+  ]
+}
