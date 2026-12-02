@@ -82,3 +82,7 @@ Base `77de97e100fc3de817caf63991b4f8a7623f02d4`. Existing extracted spawn bridge
 
 ## Original variant audio
 Port identical stable cue palette from Stage 03 1fa97937da17e905c38263532199d9f30b9f8916. Before implementation, no variant-specific tone routing. Isolated palette GREEN 3/3 on shared actual source; actual bridge and fake audio tests added, including delayed E07 release. No extra context/music track, rate limits shared. Full CI and audible QA pending.
+
+
+## Audio compatibility regression follow-up
+Exact-head full CI RED on 0c2e43bc76d34458386f53776cc848a0babd4f58. Preserve exact legacy cooldown fixture; explicitly assert new extension cooldowns and, where applicable, every dynamic variant phrase instead of requiring a static fallback. Isolated actual table check RED → GREEN; full suite rerun pending. No production cue values changed.
