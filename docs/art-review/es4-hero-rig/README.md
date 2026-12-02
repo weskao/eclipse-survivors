@@ -83,8 +83,8 @@ All 48 exact idle facings now pass native 3× calibrated crop checks, including 
 
 | Hero | Ordinary run | Basic attack / cast and Q |
 | --- | --- | --- |
-| Knight | E, SE, S, SW, W, NW, N, NE | NE |
-| Ranger | E, SE, S, SW, W, NW, N, NE | SE, W |
+| Knight | E, SE, S, SW, W, NW, N, NE | E, NE |
+| Ranger | E, SE, S, SW, W, NW, N, NE | SE, S, W |
 | Wizard | E, SE, S, SW, W, NW, N, NE | SE |
 | Shadowblade | E, SE, S, SW, W, NW, N, NE | SE |
 | Spirit Summoner | E, SE, S, SW, W, NW, N, NE | SE |
@@ -105,3 +105,5 @@ All 48 exact facing slots across all six heroes now have both native 3× idle an
 Knight NE also has verified hurt, death and victory, adding to its idle, run, dash, basic attack and Q. Real guarded cases checked damage and recoil, surviving idle recovery, zero-HP defeat Canvas, and a legitimate Quick boss kill and victory Canvas beneath the result UI. The DEV fixture uses the original spawning/combat/outcome paths, does not award test progression, and has no production path. All other directional actions, windup/hold coverage and full production acceptance remain open.
 
 The coverage reporter `scripts/es4-hero-rig-coverage.mjs` reads only active exact manifest/atlas pairs and can generate JSON or the Traditional Chinese progress table without counting art candidates, placeholder fallback, or production activation.
+
+Knight E and Ranger S add two more independently authored basic and Q facings. The existing native atlases, ordinary run and idle art are unchanged. Guarded desktop and portrait Battle cases verified real basic damage/projectile or swipe, native skill effect/cooldown, and exact idle recovery. Basic and Q cover 9/48 each after this increment.
