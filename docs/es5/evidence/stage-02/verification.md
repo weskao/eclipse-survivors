@@ -88,3 +88,7 @@ At code HEAD 697eb5b087ad8acf0a16293a8444202ef887e5d4, ordinary CI #46689571940,
 
 ## Original difficulty selection and expedition audio
 Base 4cf75ccedc142610f43c562f4ca22f477786a78d. Actual existing scene dispatch behavior RED 2 failed / 4 passed → extracted revised selector GREEN 6/6. D0 calm and D2 veteran original themes use the immutable selected run snapshot; D1, normal host and sampled live boss score remain unchanged. Three bounded tier-selection cues replace the generic cue on successful changed selection, not locked/repeated/in-run input. Shared existing audio owner, no new context or timers. Added actual score and engine Vitest; exact-head CI, listening and physical QA pending.
+
+
+## Audio compatibility regression follow-up
+Full CI RED on c1d8b6ff57718cda463d5a8a8075a89b672c5c6b: legacy exact cooldown fixture omitted new explicit ES5 keys. Preserved exact legacy fixture, explicitly assert extension cooldown values. Isolated check executed against actual cooldown table: prior fixture fails, updated exact partition passes. No production sound values changed. Exact-head full CI pending.
