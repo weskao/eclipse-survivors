@@ -40,6 +40,8 @@ it.each([
     if (available) {
       expect(api.stageBossRigCandidateQa('eclipse-seraph', 1)).toBe(true)
       expect(api.stageBossRigCandidateQa('eclipse-seraph', 3)).toBe(true)
+      expect(api.stageBossRigCandidateQa('abyss-monarch', 1)).toBe(true)
+      expect(api.stageBossRigCandidateQa('abyss-monarch', 3)).toBe(true)
       for (const id of ['abyss-monarch', 'frost-sovereign', 'infernal-titan', 'eclipse-seraph'] as const) {
         for (const phase of [1, 2, 3] as const) {
           expect(api.stageBossRigQa(id, phase)).toBe(true)
@@ -49,6 +51,7 @@ it.each([
     } else {
       expect(api.stageBossRigQa('eclipse-seraph', 1)).toBe(false)
       expect(api.stageBossRigCandidateQa('eclipse-seraph', 1)).toBe(false)
+      expect(api.stageBossRigCandidateQa('abyss-monarch', 1)).toBe(false)
     }
     // Staging alone cannot claim a painted render frame.
     expect(api.bossRigQa).toBeNull()

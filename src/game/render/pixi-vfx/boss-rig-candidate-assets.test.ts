@@ -1,24 +1,25 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import type { BossSnapshot } from '../../content/bosses/controller'
-import { loadBossRigCandidateImages, SERAPH_CANDIDATE_PARTS, SERAPH_CANDIDATE_RECIPES } from './boss-rig-candidate-assets'
-import { selectBossRigForFrame, type BossRigCandidateId } from './boss-rig'
+import { ABYSS_CANDIDATE_PARTS, ABYSS_CANDIDATE_P3_ORNAMENTS, ABYSS_CANDIDATE_RECIPES, loadBossRigCandidateImages, SERAPH_CANDIDATE_PARTS, SERAPH_CANDIDATE_RECIPES } from './boss-rig-candidate-assets'
+import { isAbyssBossRigCandidate, selectBossRigForFrame, type AbyssBossRigCandidateId, type BossRigCandidateId, type SeraphBossRigCandidateId } from './boss-rig'
 
 const base = '../../../assets/es2/production/bosses/candidates/rigs'
-const candidateIds: readonly BossRigCandidateId[] = ['eclipse-seraph/phase-1', 'eclipse-seraph/phase-3']
+const candidateIds: readonly SeraphBossRigCandidateId[] = ['eclipse-seraph/phase-1', 'eclipse-seraph/phase-3']
 const pathFor = (batch: number, id: BossRigCandidateId, leaf: string) => base + '/batch-' + batch + '/' + id + '/' + leaf
 
+const abyssIds: readonly AbyssBossRigCandidateId[] = ['abyss-monarch/phase-1', 'abyss-monarch/phase-3']
+
 function sourceFixture(id: BossRigCandidateId) {
-  const recipe = SERAPH_CANDIDATE_RECIPES[id]
+  const recipe = isAbyssBossRigCandidate(id) ? ABYSS_CANDIDATE_RECIPES[id] : SERAPH_CANDIDATE_RECIPES[id]
   const images: Record<string, () => Promise<string>> = {}
   const manifests: Record<string, () => Promise<unknown>> = {}
   const data = new Map<number, { batch: number; status: string; phase: number; boss: string; rigId: string; parts: Array<{ id: string; file: string; sourcePixels: number[] }> }>()
-  for (const key of SERAPH_CANDIDATE_PARTS) {
-    const batch = recipe.batches[key]
+  for (const [key, batch] of Object.entries(recipe.batches)) {
     const file = key + '.webp'
     images[pathFor(batch, id, file)] = async () => file
     let manifest = data.get(batch)
     if (!manifest) {
-      manifest = { batch, status: 'QA_PENDING', phase: recipe.phase, boss: 'eclipse-seraph', rigId: id, parts: [] }
+      manifest = { batch, status: 'QA_PENDING', phase: recipe.phase, boss: recipe.boss, rigId: id, parts: [] }
       data.set(batch, manifest)
       manifests[pathFor(batch, id, 'manifest.json')] = async () => manifest
     }
@@ -49,6 +50,25 @@ it.each(candidateIds)('does not silently substitute the old Batch 47 robe: %s', 
   source.images[pathFor(47, id, file)] = source.images[pinned]!
   source.manifests[pathFor(47, id, 'manifest.json')] = async () => ({ ...source.data.get(73), batch: 47 })
   delete source.images[pinned]
+  expect(await loadBossRigCandidateImages(id, source)).toBeNull()
+  expect(source.createImage).not.toHaveBeenCalled()
+})
+
+it.each(abyssIds)('only permits complete phase-specific Abyss parts: %s', async id => {
+  const source = sourceFixture(id)
+  const expected = id === 'abyss-monarch/phase-3'
+    ? [...ABYSS_CANDIDATE_PARTS, ...ABYSS_CANDIDATE_P3_ORNAMENTS] : [...ABYSS_CANDIDATE_PARTS]
+  const selected = await loadBossRigCandidateImages(id, source)
+  expect(Object.keys(selected ?? {}).sort()).toEqual(expected.sort())
+  expect(source.createImage).toHaveBeenCalledTimes(expected.length)
+  expect(ABYSS_CANDIDATE_RECIPES[id].batches['cloak-back']).toBe(45)
+})
+
+it('does not substitute a missing Abyss P3 crescent with its mirror or a P2 part', async () => {
+  const id = 'abyss-monarch/phase-3'
+  const source = sourceFixture(id)
+  delete source.images[pathFor(55, id, 'crescent-right.webp')]
+  source.images[base + '/batch-39/abyss-monarch/phase-2/crescent.webp'] = async () => 'crescent.webp'
   expect(await loadBossRigCandidateImages(id, source)).toBeNull()
   expect(source.createImage).not.toHaveBeenCalled()
 })
@@ -95,7 +115,11 @@ it('requires a matching explicit DEV preview; ordinary settings do not route to 
   expect(selectBossRigForFrame(false, false, snapshot, p1)).toBe(p1)
   expect(selectBossRigForFrame(false, true, snapshot, p1)).toBeNull()
   expect(selectBossRigForFrame(true, false, snapshot, p3)).toBeNull()
-  expect(selectBossRigForFrame(true, false, { ...snapshot, id: 'abyss-monarch' }, p1)).toBeNull()
+  const abyss = { ...snapshot, id: 'abyss-monarch' } as const
+  expect(selectBossRigForFrame(true, false, abyss, p1)).toBeNull()
+  expect(selectBossRigForFrame(false, false, abyss, 'abyss-monarch/phase-1')).toBe('abyss-monarch/phase-1')
+  expect(selectBossRigForFrame(true, false, abyss)).toBeNull()
+  expect(selectBossRigForFrame(true, false, snapshot, 'abyss-monarch/phase-1')).toBeNull()
   for (const pose of ['transform', 'death'] as const) {
     expect(selectBossRigForFrame(true, false, { ...snapshot, bodyMotion: { ...snapshot.bodyMotion!, pose } }, p1)).toBeNull()
   }

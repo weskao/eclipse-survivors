@@ -15,25 +15,35 @@ export const SERAPH_HALO_PARTS = ['head-no-halo', 'halo'] as const
 export function hasRigParts(parts: readonly BossRigPart[], has: (part: BossRigPart) => boolean): boolean {
   return parts.every(has)
 }
-export type BossRigPart = typeof ABYSS_RIG_PARTS[number] | typeof FROST_RIG_PARTS[number] | typeof TITAN_RIG_PARTS[number] | typeof SERAPH_RIG_PARTS[number] | typeof SERAPH_SEGMENTED_WINGS[number] | typeof TITAN_SEGMENTED_LEGS[number] | typeof ABYSS_CLOTH_PARTS[number] | typeof SERAPH_HALO_PARTS[number] | 'robe-back'
+export type BossRigPart = typeof ABYSS_RIG_PARTS[number] | typeof FROST_RIG_PARTS[number] | typeof TITAN_RIG_PARTS[number] | typeof SERAPH_RIG_PARTS[number] | typeof SERAPH_SEGMENTED_WINGS[number] | typeof TITAN_SEGMENTED_LEGS[number] | typeof ABYSS_CLOTH_PARTS[number] | typeof SERAPH_HALO_PARTS[number] | 'robe-back' | 'crescent-left' | 'crescent-right'
 export type BossRigId = 'abyss-monarch/phase-2' | 'frost-sovereign/phase-2' | 'infernal-titan/phase-2' | 'eclipse-seraph/phase-2'
-export type BossRigCandidateId = 'eclipse-seraph/phase-1' | 'eclipse-seraph/phase-3'
+export type SeraphBossRigCandidateId = 'eclipse-seraph/phase-1' | 'eclipse-seraph/phase-3'
+export type AbyssBossRigCandidateId = 'abyss-monarch/phase-1' | 'abyss-monarch/phase-3'
+export type BossRigCandidateId = SeraphBossRigCandidateId | AbyssBossRigCandidateId
 export type BossRigRenderId = BossRigId | BossRigCandidateId
 
-export function isBossRigCandidate(id: BossRigRenderId): id is BossRigCandidateId {
+export function bossRigCandidateIdFor(boss: BossSnapshot['id'], phase: BossSnapshot['phase']): BossRigCandidateId | null {
+  if ((boss !== 'eclipse-seraph' && boss !== 'abyss-monarch') || (phase !== 1 && phase !== 3)) return null
+  return `${boss}/phase-${phase}`
+}
+export function isSeraphBossRigCandidate(id: BossRigRenderId): id is SeraphBossRigCandidateId {
   return id === 'eclipse-seraph/phase-1' || id === 'eclipse-seraph/phase-3'
+}
+export function isAbyssBossRigCandidate(id: BossRigRenderId): id is AbyssBossRigCandidateId {
+  return id === 'abyss-monarch/phase-1' || id === 'abyss-monarch/phase-3'
+}
+export function isBossRigCandidate(id: BossRigRenderId): id is BossRigCandidateId {
+  return isSeraphBossRigCandidate(id) || isAbyssBossRigCandidate(id)
 }
 
 export function selectBossRigCandidate(
   requested: BossRigCandidateId | undefined, reduced: boolean, snapshot: BossSnapshot,
 ): BossRigCandidateId | null {
   const body = snapshot.bodyMotion
-  if (!import.meta.env.DEV || !requested || reduced || snapshot.id !== 'eclipse-seraph' ||
+  if (!import.meta.env.DEV || !requested || reduced ||
       !body || !Number.isFinite(body.progress) || body.phase !== snapshot.phase ||
       body.pose === 'death' || body.pose === 'transform') return null
-  const expected = snapshot.phase === 1 ? 'eclipse-seraph/phase-1'
-    : snapshot.phase === 3 ? 'eclipse-seraph/phase-3' : null
-  return expected === requested ? requested : null
+  return bossRigCandidateIdFor(snapshot.id, snapshot.phase) === requested ? requested : null
 }
 
 /** Explicit DEV candidate selection is never inferred from the persisted preference. */

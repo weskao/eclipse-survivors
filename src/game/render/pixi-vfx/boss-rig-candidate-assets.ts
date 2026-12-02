@@ -1,37 +1,66 @@
-import { SERAPH_HALO_PARTS, SERAPH_SEGMENTED_WINGS, type BossRigCandidateId, type BossRigPart } from './boss-rig'
+import { ABYSS_CLOTH_PARTS, SERAPH_HALO_PARTS, SERAPH_SEGMENTED_WINGS, type BossRigCandidateId, type BossRigPart, type SeraphBossRigCandidateId } from './boss-rig'
 
 // On-demand DEV module. The production P2 loader neither knows these recipes nor
 // imports their paths. The phase-specific studies are not production-approved.
 const base = '../../../assets/es2/production/bosses/candidates/rigs'
 const manifests = import.meta.glob<unknown>(
-  '../../../assets/es2/production/bosses/candidates/rigs/batch-{49,54,55,57,70,73}/eclipse-seraph/phase-{1,3}/manifest.json',
+  [
+    '../../../assets/es2/production/bosses/candidates/rigs/batch-{49,54,55,57,70,73}/eclipse-seraph/phase-{1,3}/manifest.json',
+    '../../../assets/es2/production/bosses/candidates/rigs/batch-{45,48,55,58,64,65,66}/abyss-monarch/phase-{1,3}/manifest.json',
+  ],
   { import: 'default' },
 )
 const images = import.meta.glob<string>(
-  '../../../assets/es2/production/bosses/candidates/rigs/batch-{49,54,55,57,70,73}/eclipse-seraph/phase-{1,3}/*.webp',
+  [
+    '../../../assets/es2/production/bosses/candidates/rigs/batch-{49,54,55,57,70,73}/eclipse-seraph/phase-{1,3}/*.webp',
+    '../../../assets/es2/production/bosses/candidates/rigs/batch-{45,48,55,58,64,65,66}/abyss-monarch/phase-{1,3}/*.webp',
+  ],
   { query: '?url', import: 'default' },
 )
 const armParts = ['upper-left', 'fore-left', 'upper-right', 'fore-right'] as const
 export const SERAPH_CANDIDATE_PARTS = ['torso', 'robe-back', ...SERAPH_HALO_PARTS, ...SERAPH_SEGMENTED_WINGS, ...armParts] as const
-type CandidatePart = typeof SERAPH_CANDIDATE_PARTS[number]
+export const ABYSS_CANDIDATE_PARTS = ['head', 'halo', 'torso', ...ABYSS_CLOTH_PARTS, ...armParts] as const
+export const ABYSS_CANDIDATE_P3_ORNAMENTS = ['crescent-left', 'crescent-right', 'orb'] as const
+type SeraphPart = typeof SERAPH_CANDIDATE_PARTS[number]
+type AbyssPart = typeof ABYSS_CANDIDATE_PARTS[number]
+type AbyssOrnament = typeof ABYSS_CANDIDATE_P3_ORNAMENTS[number]
 type CandidateImages = Partial<Record<BossRigPart, HTMLImageElement>>
-interface CandidateRecipe {
+interface CandidateRecipe<Part extends BossRigPart> {
   readonly status: 'QA_PENDING'
+  readonly boss: 'eclipse-seraph' | 'abyss-monarch'
   readonly phase: 1 | 3
-  readonly batches: Readonly<Record<CandidatePart, number>>
+  readonly batches: Readonly<Record<Part, number>>
 }
-export const SERAPH_CANDIDATE_RECIPES: Readonly<Record<BossRigCandidateId, CandidateRecipe>> = {
-  'eclipse-seraph/phase-1': { status: 'QA_PENDING', phase: 1, batches: {
+export const SERAPH_CANDIDATE_RECIPES: Readonly<Record<SeraphBossRigCandidateId, CandidateRecipe<SeraphPart>>> = {
+  'eclipse-seraph/phase-1': { status: 'QA_PENDING', boss: 'eclipse-seraph', phase: 1, batches: {
     torso: 49, 'robe-back': 73, 'head-no-halo': 57, halo: 57,
     'wing-root-left': 54, 'wing-root-right': 54, 'wing-outer-left': 54, 'wing-outer-right': 54,
     'upper-left': 70, 'fore-left': 70, 'upper-right': 70, 'fore-right': 70,
   } },
-  'eclipse-seraph/phase-3': { status: 'QA_PENDING', phase: 3, batches: {
+  'eclipse-seraph/phase-3': { status: 'QA_PENDING', boss: 'eclipse-seraph', phase: 3, batches: {
     torso: 49, 'robe-back': 73, 'head-no-halo': 54, halo: 54,
     'wing-root-left': 55, 'wing-root-right': 55, 'wing-outer-left': 55, 'wing-outer-right': 55,
     'upper-left': 70, 'fore-left': 70, 'upper-right': 70, 'fore-right': 70,
   } },
 }
+
+// Do not give phase one phase-two effects. Phase three requires its own paired
+// crescents and orb; no available P2 ornament or mirrored half is substituted.
+export const ABYSS_CANDIDATE_RECIPES: Readonly<{
+  'abyss-monarch/phase-1': CandidateRecipe<AbyssPart>
+  'abyss-monarch/phase-3': CandidateRecipe<AbyssPart | AbyssOrnament>
+}> = {
+  'abyss-monarch/phase-1': { status: 'QA_PENDING', boss: 'abyss-monarch', phase: 1, batches: {
+    head: 45, halo: 45, torso: 48, 'cloak-back': 45, 'robe-left': 58, 'robe-right': 58,
+    'upper-left': 65, 'fore-left': 65, 'upper-right': 65, 'fore-right': 65,
+  } },
+  'abyss-monarch/phase-3': { status: 'QA_PENDING', boss: 'abyss-monarch', phase: 3, batches: {
+    head: 45, halo: 45, torso: 48, 'cloak-back': 45, 'robe-left': 58, 'robe-right': 58,
+    'upper-left': 66, 'fore-left': 66, 'upper-right': 66, 'fore-right': 66,
+    'crescent-left': 55, 'crescent-right': 55, orb: 64,
+  } },
+}
+const recipes = { ...SERAPH_CANDIDATE_RECIPES, ...ABYSS_CANDIDATE_RECIPES }
 
 interface LoaderInputs {
   manifests: Record<string, () => Promise<unknown>>
@@ -47,12 +76,11 @@ export async function loadBossRigCandidateImages(
   inputs: LoaderInputs = { manifests, images, createImage: () => new Image() },
 ): Promise<CandidateImages | null> {
   if (!import.meta.env.DEV) return null
-  const recipe = SERAPH_CANDIDATE_RECIPES[id]
-  if (!recipe || !Object.hasOwn(SERAPH_CANDIDATE_RECIPES, id)) return null
+  const recipe = recipes[id]
+  if (!recipe || !Object.hasOwn(recipes, id)) return null
   try {
     const source = (batch: number) => base + '/batch-' + batch + '/' + id + '/'
-    const pinned = SERAPH_CANDIDATE_PARTS.map(part => {
-      const batch = recipe.batches[part]
+    const pinned = (Object.entries(recipe.batches) as [BossRigPart, number][]).map(([part, batch]) => {
       const path = source(batch)
       return { part, batch, file: part + '.webp', path }
     })
@@ -60,7 +88,7 @@ export async function loadBossRigCandidateImages(
     const loadedManifests = new Map(await Promise.all([...new Set(pinned.map(p => p.batch))].map(async batch => {
       const manifest = object(await inputs.manifests[source(batch) + 'manifest.json']!())
       if (!manifest || manifest.status !== recipe.status || manifest.rigId !== id || manifest.phase !== recipe.phase ||
-          manifest.boss !== 'eclipse-seraph' || manifest.batch !== batch || !Array.isArray(manifest.parts))
+          manifest.boss !== recipe.boss || manifest.batch !== batch || !Array.isArray(manifest.parts))
         throw new Error('Invalid candidate manifest')
       return [batch, manifest.parts] as const
     })))

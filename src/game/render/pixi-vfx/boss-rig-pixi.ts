@@ -1,7 +1,8 @@
 import { Container, Sprite, type Texture } from 'pixi.js'
-import { ABYSS_RIG_PARTS, FROST_RIG_PARTS, TITAN_RIG_PARTS, SERAPH_RIG_PARTS, SERAPH_SEGMENTED_WINGS, hasSegmentedSeraphWings, TITAN_SEGMENTED_LEGS, ABYSS_CLOTH_PARTS, SERAPH_HALO_PARTS, hasRigParts, createBossRigPoseSampler, isBossRigCandidate, type BossRigPart, type BossRigId, type BossRigRenderId } from './boss-rig'
+import { ABYSS_RIG_PARTS, FROST_RIG_PARTS, TITAN_RIG_PARTS, SERAPH_RIG_PARTS, SERAPH_SEGMENTED_WINGS, hasSegmentedSeraphWings, TITAN_SEGMENTED_LEGS, ABYSS_CLOTH_PARTS, SERAPH_HALO_PARTS, hasRigParts, createBossRigPoseSampler, isAbyssBossRigCandidate, isSeraphBossRigCandidate, type BossRigPart, type BossRigId, type BossRigRenderId } from './boss-rig'
 import type { BossBodyMotion } from '../../content/bosses/controller'
 import { SERAPH_CANDIDATE_ARMS, SERAPH_CANDIDATE_WINGS } from './boss-rig-seraph-layout'
+import { ABYSS_CANDIDATE_ARMS } from './boss-rig-abyss-layout'
 
 // Optional imported review assets. Missing pieces never enter the render path.
 const loaders = import.meta.glob<string>('../../../assets/es2/production/bosses/candidates/rigs/batch-{39,40,41,42,43,44}/*/phase-2/*.webp', { query: '?url', import: 'default' })
@@ -53,10 +54,14 @@ export async function loadBossRigImages(id: BossRigId): Promise<Partial<Record<B
 export function createBossRig(id: BossRigRenderId, textures: Partial<Record<BossRigPart, Texture>>) {
   const frost = id === 'frost-sovereign/phase-2'
   const titan = id === 'infernal-titan/phase-2'
-  const seraph = id === 'eclipse-seraph/phase-2' || isBossRigCandidate(id)
-  const abyss = id === 'abyss-monarch/phase-2'
-  const candidateId = import.meta.env.DEV && isBossRigCandidate(id) ? id : undefined
-  const candidateArms = candidateId ? SERAPH_CANDIDATE_ARMS[candidateId] : undefined
+  const seraphCandidate = import.meta.env.DEV && isSeraphBossRigCandidate(id) ? id : undefined
+  const abyssCandidate = import.meta.env.DEV && isAbyssBossRigCandidate(id) ? id : undefined
+  const abyssFinal = abyssCandidate === 'abyss-monarch/phase-3'
+  const abyssPrototype = id === 'abyss-monarch/phase-2'
+  const seraph = id === 'eclipse-seraph/phase-2' || !!seraphCandidate
+  const abyss = abyssPrototype || !!abyssCandidate
+  const candidateArms = seraphCandidate ? SERAPH_CANDIDATE_ARMS[seraphCandidate]
+    : abyssCandidate ? ABYSS_CANDIDATE_ARMS[abyssCandidate] : undefined
   const root = new Container(), body = new Container()
   root.addChild(body); root.visible = false
   function part(parent: Container, key: BossRigPart, x: number, y: number, height: number, ax = .5, ay = 0): Sprite {
@@ -83,7 +88,7 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
     const outer = new Container()
     const rootKey = left ? 'wing-root-left' : 'wing-root-right'
     const outerKey = left ? 'wing-outer-left' : 'wing-outer-right'
-    const artPivot = candidateId && SERAPH_CANDIDATE_WINGS[candidateId][left ? 0 : 1]
+    const artPivot = seraphCandidate && SERAPH_CANDIDATE_WINGS[seraphCandidate][left ? 0 : 1]
     joint.addChild(outer)
     if (artPivot) {
       const rootHeight = .30
@@ -106,9 +111,10 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
   const wingRight = seraph ? wing(1) : undefined
   const splitCloth = abyss && hasRigParts(ABYSS_CLOTH_PARTS, key => !!textures[key])
   const cloakKey = splitCloth || (frost && textures['cloak-back']) ? 'cloak-back' : seraph && textures['robe-back'] ? 'robe-back' : 'cloak'
+  const abyssHalo = abyssCandidate ? part(body, 'halo', 0, -.82, abyssFinal ? .57 : .53, .5, .5) : undefined
   const cloak = titan ? undefined : part(body, cloakKey, 0, -.79, .82)
-  const robeLeft = splitCloth ? part(body, 'robe-left', -.14, -.55, .55, .45, .08) : undefined
-  const robeRight = splitCloth ? part(body, 'robe-right', .14, -.55, .55, .55, .08) : undefined
+  const robeLeft = splitCloth ? part(body, 'robe-left', -.14, abyssCandidate ? -.51 : -.55, .55, .45, .08) : undefined
+  const robeRight = splitCloth ? part(body, 'robe-right', .14, abyssCandidate ? -.51 : -.55, .55, .55, .08) : undefined
   const splitLegs = titan && hasRigParts(TITAN_SEGMENTED_LEGS, key => !!textures[key])
   const leg = (side: -1 | 1) => {
     const left = side === -1
@@ -124,11 +130,15 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
   }
   const legLeft = titan ? leg(-1) : undefined
   const legRight = titan ? leg(1) : undefined
-  const moonLeft = abyss ? part(body, 'crescent', -.31, -.59, .47, .5, .5) : undefined
-  const moonRight = abyss ? part(body, 'crescent', .31, -.59, .47, .5, .5) : undefined
-  if (moonRight) moonRight.scale.x *= -1 // Symmetric floating ornament only.
-  const orbLeft = abyss ? part(body, 'orb', -.30, -.59, .16, .5, .5) : undefined
-  const orbRight = abyss ? part(body, 'orb', .30, -.59, .16, .5, .5) : undefined
+  const moonY = abyssFinal ? -.55 : -.59
+  const moonLeft = abyssPrototype || abyssFinal
+    ? part(body, abyssFinal ? 'crescent-left' : 'crescent', abyssFinal ? -.40 : -.31, moonY, abyssFinal ? .49 : .47, .5, .5) : undefined
+  const moonRight = abyssPrototype || abyssFinal
+    ? part(body, abyssFinal ? 'crescent-right' : 'crescent', abyssFinal ? .40 : .31, moonY, abyssFinal ? .49 : .47, .5, .5) : undefined
+  if (moonRight && abyssPrototype) moonRight.scale.x *= -1 // P2 uses one symmetric ornament.
+  const orbY = abyssFinal ? -.59 : moonY
+  const orbLeft = abyssPrototype || abyssFinal ? part(body, 'orb', abyssFinal ? -.38 : -.30, orbY, abyssFinal ? .10 : .16, .5, .5) : undefined
+  const orbRight = abyssPrototype || abyssFinal ? part(body, 'orb', abyssFinal ? .38 : .30, orbY, abyssFinal ? .10 : .16, .5, .5) : undefined
   const crystal = frost ? part(body, 'crystal', .29, -.76, .19, .5, .5) : undefined
   if (titan) part(body, 'waist', 0, -.43, .23)
   part(body, 'torso', 0, titan ? -.76 : -.68, titan ? .48 : .69)
@@ -138,11 +148,11 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
   part(body, splitHalo ? 'head-no-halo' : 'head', 0, -.96, titan ? .28 : .35)
   const arms = (side: -1 | 1, upper: BossRigPart, fore: BossRigPart) => {
     const shoulder = new Container(), elbow = new Container()
-    shoulder.position.set(side * (titan ? .25 : .19), titan ? -.73 : -.66)
+    shoulder.position.set(side * (titan ? .25 : abyssCandidate ? .17 : .19), titan ? -.73 : -.66)
     body.addChild(shoulder)
     const artPivot = candidateArms?.[side < 0 ? 0 : 1]
     if (artPivot) {
-      const upperHeight = .29
+      const upperHeight = abyssCandidate ? .28 : .29
       const upperTexture = textures[upper]!
       const upperWidth = upperHeight * upperTexture.width / upperTexture.height
       elbow.position.set(
@@ -150,7 +160,7 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
         (artPivot.elbow[1] - artPivot.shoulder[1]) * upperHeight,
       )
       shoulder.addChild(elbow)
-      part(elbow, fore, 0, 0, .25, ...artPivot.foreRoot)
+      part(elbow, fore, 0, 0, abyssCandidate ? .24 : .25, ...artPivot.foreRoot)
       part(shoulder, upper, 0, 0, upperHeight, ...artPivot.shoulder)
     } else {
       elbow.position.set(side * (titan ? .09 : .07), titan ? .24 : .17)
@@ -178,6 +188,7 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
         robeRight.rotation = -p.cloth * 1.4 - p.lean * .3
       }
       if (halo) halo.rotation = p.orbit
+      if (abyssHalo) abyssHalo.rotation = p.orbit * .60
       if (wingLeft && wingRight) {
         wingLeft.joint.rotation = -p.wing
         wingRight.joint.rotation = p.wing
@@ -196,7 +207,7 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
       }
       if (moonLeft && moonRight && orbLeft && orbRight) {
         moonLeft.rotation = p.orbit; moonRight.rotation = -p.orbit
-        orbLeft.position.y = -.59 + p.orbit * .24; orbRight.position.y = -.59 - p.orbit * .24
+        orbLeft.position.y = orbY + p.orbit * .24; orbRight.position.y = orbY - p.orbit * .24
       }
       if (crystal) crystal.rotation = p.orbit
       left.shoulder.rotation = p.leftShoulder; right.shoulder.rotation = p.rightShoulder

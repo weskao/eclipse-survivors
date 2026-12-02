@@ -53,6 +53,10 @@ watch(() => ui.mode, mode => {
 })
 const version = __APP_VERSION__
 const ContentShowcase = import.meta.env.DEV ? defineAsyncComponent(() => import('./components/ContentShowcase.vue')) : null
+const BossRigReviewPanel = import.meta.env.DEV
+  ? defineAsyncComponent(() => import('./components/BossRigReviewPanel.vue')) : null
+const devBossRigReview = import.meta.env.DEV && typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('es4HeroRigQa') === '1'
 const devShowcase = import.meta.env.DEV && typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('content-showcase') === '1'
 
@@ -297,6 +301,8 @@ onBeforeUnmount(() => {
       <button type="button" data-es2-home-accept data-ui-sfx="managed" class="es2-secondary es2-home-exit" @click="confirmHome">{{ t('結束遠征並返回') }}</button>
     </template>
   </Es2Dialog>
+  <component v-if="devBossRigReview && BossRigReviewPanel && ui.mode === 'play' && !ui.settingsOpen"
+    :is="BossRigReviewPanel" :engine="engine" />
   <component v-if="devShowcase && ContentShowcase" :is="ContentShowcase" :engine="engine" />
 </template>
 

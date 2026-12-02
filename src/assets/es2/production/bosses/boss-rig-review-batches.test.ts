@@ -73,6 +73,8 @@ const densityCases = [
   [72, 'eclipse-seraph', 2, [['torso', .69]]],
   [73, 'eclipse-seraph', 1, [['robe-back', .82]]],
   [73, 'eclipse-seraph', 3, [['robe-back', .82]]],
+  [74, 'infernal-titan', 1, [['waist', .30]]],
+  [74, 'infernal-titan', 3, [['waist', .40]]],
 ] as const
 
 describe('boss original-resolution part density screens', () => {

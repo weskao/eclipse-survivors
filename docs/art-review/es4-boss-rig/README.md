@@ -6,6 +6,12 @@ renderer actually painted the body. It also checks the shared opt-in setting, Re
 Motion and same-boss classic fallback. The URL and instrumentation do not approve
 an asset or enable the feature for normal players.
 
+In the DEV Battle Scene, open **Boss rig QA** to select the boss and phase.
+**Classic / current settings** keeps the normal rules; **Preview candidate rig**
+is enabled only for wired candidate phases. The panel shows which body renderer
+actually drew the current frame. Without the exact query it is absent, and it
+does not ship in a production build.
+
 ## Runtime routing baseline
 
 | Boss | P1 | P2, opt-in and working GPU | P3 |
@@ -56,6 +62,21 @@ The same-boss classic fallback still took over when the new required robe
 failed to load. This DEV finding is limited to the inspected poses and does
 not cover every skill, physical display or phase transition.
 
+## Abyss P1/P3: separate battle candidate preview
+
+Both candidate recipes use distinct phase artwork and calibrated upper-arm
+and forearm hinge anchors. P1 has no extra floating crescents; the P3
+ornaments use separately pinned P3 sources behind the arms. Desktop and
+390 × 844 real battle renders cover movement, windup, release and recovery;
+classic restaging, reduced motion and a failing required P3 crescent were
+checked. A narrow portrait can crop the P3 right crescent at the viewport edge.
+
+These are QA_PENDING. The sampled limbs appear connected, but the P3 crescent
+art is more plated than the canonical visual effect, and the old back cloak,
+P3 torso and P3 crescents still have nominal density gaps. Transform and
+death remain classic. Do not infer approval for all geometry or animation
+from the successful capture matrix.
+
 ## Candidate art and next gate
 
 - Batch 69 Frost P3 has four WebP attachments with matching SHA-256, decoded
@@ -82,6 +103,10 @@ not cover every skill, physical display or phase transition.
   (1011/1072 px of source alpha height). The silhouette aspect differs from
   the softer Batch 47 predecessors by under 3%, with no interpolation or
   replacement of phase-specific material.
+- Batch 74 adds two phase-specific Titan waist candidates. P1 avoids a
+  second molten core at the hip. P3 deliberately includes a taller molten
+  front drape instead of the short original candidate waist. They still
+  need in-game hip, knee and foot clearance checks before wiring.
 - Existing P1/P3 art is spread across independently authored batches. Identical
   part names do not imply compatible seams, scale or handedness. For example,
   the older Seraph P1/P3 arms have only 108–184 × 212–225 authored alpha pixels.
