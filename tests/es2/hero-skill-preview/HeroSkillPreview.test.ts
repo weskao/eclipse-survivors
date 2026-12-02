@@ -16,6 +16,50 @@ describe('hero skill DEV preview', () => {
       expect(document.querySelector('[data-choice="heroes:shadow-precision"] img')?.getAttribute('src')).toContain('shadowblade-precision@3x-cutout-animated.webp')
     } finally { w.unmount() }
   })
+  it('previews real mastery ranks from zero to max without inventing a fourth upgrade', async () => {
+    const w = mount(HeroSkillPreview, { attachTo: document.body })
+    try {
+      await w.get('[data-preview-hero]').setValue('shadowblade')
+      await w.get('[data-preview-stage]').setValue('mastery')
+      for (const rank of [0, 1, 2, 3]) {
+        await w.get('[data-preview-rank]').setValue(String(rank))
+        await w.get('[data-preview-upgrade]').trigger('click')
+        const card = document.querySelector<HTMLButtonElement>('[data-choice="heroes:shadow-precision"]')!
+        expect(card.querySelector('img')?.getAttribute('src')).toContain('shadowblade-precision@3x-cutout-animated.webp')
+        if (rank < 3) {
+          expect(card.textContent).toContain(`Lv.${rank} → ${rank + 1} / 3`)
+          expect(card.querySelector('.es2-mastery-stat')).not.toBeNull()
+          expect(card.disabled).toBe(false)
+        } else {
+          expect(card.textContent).toContain('MAX')
+          expect(card.disabled).toBe(true)
+          expect(card.querySelector('.es2-mastery-stat')).toBeNull()
+        }
+        document.querySelector<HTMLButtonElement>('.es2-dialog-settings')!.click()
+        await w.vm.$nextTick()
+      }
+    } finally { w.unmount() }
+  })
+  it('labels classic mastery as preview-only and separates active and mastery views', async () => {
+    const w = mount(HeroSkillPreview, { attachTo: document.body })
+    try {
+      for (const id of ['knight', 'ranger', 'wizard']) {
+        await w.get('[data-preview-hero]').setValue(id)
+        await w.get('[data-preview-stage]').setValue('mastery')
+        expect(w.get('[data-preview-mastery-status]').text()).toContain('美術預覽')
+        await w.get('[data-preview-upgrade]').trigger('click')
+        const card = document.querySelector(`[data-choice="preview:${id}-mastery"]`)!
+        expect(card).not.toBeNull()
+        expect(card.querySelector('.es2-mastery-stat')).toBeNull()
+        expect(document.querySelector('[data-choice="preview:hero-active"]')).toBeNull()
+        document.querySelector<HTMLButtonElement>('.es2-dialog-settings')!.click()
+        await w.vm.$nextTick()
+      }
+      await w.get('[data-preview-stage]').setValue('active')
+      await w.get('[data-preview-upgrade]').trigger('click')
+      expect(document.querySelector('[data-choice="preview:hero-active"] img')?.getAttribute('src')).toContain('wizard-special@3x-cutout-animated.webp')
+    } finally { w.unmount() }
+  })
   it('the installed Vite CLI exposes the parallel dev-server flag', () => {
     const help = execFileSync(process.execPath, [resolve('node_modules/vite/bin/vite.js'), '--help'], { encoding: 'utf8' })
     expect(help).toContain('--bypass-lock')

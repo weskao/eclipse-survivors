@@ -43,7 +43,7 @@ dev-art: node_modules ## Open categorized UI art QA (DEV only, no game save)
 dev-result: node_modules ## Open the real victory/defeat result animation preview with replay
 	$(PNPM) exec vite --host localhost --port $(PORT) --bypass-lock --open /tests/es2/result-preview/index.html
 
-dev-hero-skills: node_modules ## Preview all six hero skill artworks in the real level-up dialog and Q HUD (DEV only)
+dev-hero-skills: node_modules ## Preview all six heroes, mastery ranks, level-up stages and Q HUD (DEV only)
 	$(PNPM) exec vite --host localhost --port $(PORT) --bypass-lock --open /tests/es2/hero-skill-preview/index.html
 
 # Never use the unlocked flag for a production build. Engine guards it with import.meta.env.DEV.
