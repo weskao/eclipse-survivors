@@ -151,6 +151,15 @@ describe('documented ES4 hero rig assets', () => {
       expect(provenance.sourceDimensions).toEqual([1792, 1792])
     }
     expect(clip.approval).toBe('QA_PENDING')
+    if (clip.poses.includes('windup') && clip.poses.includes('hold')) {
+      const prepared = clip.bones.filter(bone => bone.angles?.windup || bone.angles?.hold)
+      expect(prepared.length).toBeGreaterThan(0)
+      for (const bone of prepared) {
+        expect(bone.angles?.windup).toBeDefined()
+        expect(bone.angles?.hold).toBeDefined()
+        expect(bone.angles!.windup!.at(-1)?.[1]).toBe(bone.angles!.hold![0]![1])
+      }
+    }
     if (provenance.packer) checkGeneratedClip(clip, provenance)
     else {
       expect(clip.native3x).toBe(false)

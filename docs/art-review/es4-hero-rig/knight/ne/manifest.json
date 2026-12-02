@@ -23,7 +23,9 @@
     "dash",
     "hurt",
     "death",
-    "victory"
+    "victory",
+    "windup",
+    "hold"
   ],
   "asset": "hero-rig-atlas.webp",
   "bones": [
@@ -230,6 +232,42 @@
           [
             1,
             0.032
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.25,
+            0.008
+          ],
+          [
+            0.5,
+            0.025
+          ],
+          [
+            0.75,
+            0.041
+          ],
+          [
+            1,
+            0.053
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.053
+          ],
+          [
+            0.52,
+            0.05795
+          ],
+          [
+            1,
+            0.062
           ]
         ]
       },
@@ -441,6 +479,42 @@
             1,
             0.039
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.25,
+            0.036
+          ],
+          [
+            0.5,
+            0.074
+          ],
+          [
+            0.75,
+            0.1
+          ],
+          [
+            1,
+            0.12
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.12
+          ],
+          [
+            0.52,
+            0.12605
+          ],
+          [
+            1,
+            0.131
+          ]
         ]
       },
       "origin": [
@@ -620,6 +694,42 @@
           [
             1,
             -0.021
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.25,
+            -0.036
+          ],
+          [
+            0.5,
+            -0.053
+          ],
+          [
+            0.75,
+            -0.075
+          ],
+          [
+            1,
+            -0.085
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            -0.085
+          ],
+          [
+            0.52,
+            -0.08775
+          ],
+          [
+            1,
+            -0.09
           ]
         ]
       },
@@ -831,6 +941,42 @@
             1,
             -0.022
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.25,
+            -0.023
+          ],
+          [
+            0.5,
+            -0.05
+          ],
+          [
+            0.75,
+            -0.073
+          ],
+          [
+            1,
+            -0.092
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            -0.092
+          ],
+          [
+            0.52,
+            -0.09805
+          ],
+          [
+            1,
+            -0.103
+          ]
         ]
       },
       "origin": [
@@ -1010,6 +1156,42 @@
           [
             1,
             0.015
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.25,
+            0.019
+          ],
+          [
+            0.5,
+            0.034
+          ],
+          [
+            0.75,
+            0.05
+          ],
+          [
+            1,
+            0.061
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.061
+          ],
+          [
+            0.52,
+            0.06375
+          ],
+          [
+            1,
+            0.066
           ]
         ]
       },
@@ -1247,6 +1429,42 @@
             1,
             0.015
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.25,
+            0.022
+          ],
+          [
+            0.5,
+            0.057
+          ],
+          [
+            0.75,
+            0.081
+          ],
+          [
+            1,
+            0.097
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.097
+          ],
+          [
+            0.52,
+            0.10305
+          ],
+          [
+            1,
+            0.108
+          ]
         ]
       },
       "origin": [
@@ -1482,6 +1700,42 @@
           [
             1,
             -0.025
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.25,
+            -0.017
+          ],
+          [
+            0.5,
+            -0.033
+          ],
+          [
+            0.75,
+            -0.048
+          ],
+          [
+            1,
+            -0.056
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            -0.056
+          ],
+          [
+            0.52,
+            -0.060950000000000004
+          ],
+          [
+            1,
+            -0.065
           ]
         ]
       },
@@ -1719,6 +1973,42 @@
             1,
             0.085
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.25,
+            0.042
+          ],
+          [
+            0.5,
+            0.075
+          ],
+          [
+            0.75,
+            0.108
+          ],
+          [
+            1,
+            0.13
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.13
+          ],
+          [
+            0.52,
+            0.13165000000000002
+          ],
+          [
+            1,
+            0.133
+          ]
         ]
       },
       "origin": [
@@ -1955,6 +2245,42 @@
             1,
             0.06
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.25,
+            0.031
+          ],
+          [
+            0.5,
+            0.052
+          ],
+          [
+            0.75,
+            0.073
+          ],
+          [
+            1,
+            0.086
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.086
+          ],
+          [
+            0.52,
+            0.08764999999999999
+          ],
+          [
+            1,
+            0.089
+          ]
         ]
       },
       "origin": [
@@ -2190,6 +2516,42 @@
           [
             1,
             -0.75
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.25,
+            0.08
+          ],
+          [
+            0.5,
+            0.15
+          ],
+          [
+            0.75,
+            0.24
+          ],
+          [
+            1,
+            0.29
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.29
+          ],
+          [
+            0.52,
+            0.30319999999999997
+          ],
+          [
+            1,
+            0.314
           ]
         ]
       },
@@ -2467,6 +2829,42 @@
             1,
             -0.92
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.25,
+            0.095
+          ],
+          [
+            0.5,
+            0.19
+          ],
+          [
+            0.75,
+            0.27
+          ],
+          [
+            1,
+            0.33
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.33
+          ],
+          [
+            0.52,
+            0.34650000000000003
+          ],
+          [
+            1,
+            0.36
+          ]
         ]
       },
       "origin": [
@@ -2541,7 +2939,7 @@
       345
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Batch 113. OpenAI ImageGen directional body source 5c37334a-f5d6-42f4-8119-0b91c91b7e72 SHA-256 63d8318eac97988b4854616670b9369bc904f19add597f460171f6ac67fd9dd3; rigid longsword source 579fb300-9c91-4878-90b3-299299aa2444 SHA-256 695c4bdd040b3589321df988adf5f753622265f877fb77149a055d3c04de40c3. Exact project Battle sprite was supplied as identity reference. Original-pixel isolated crops, disconnected faint speckles outside silhouette removed without resampling. Independently generated NE and NW body views. Anatomical right grip. Knight NE running review: original-pixel plate joints split at each knee with a small shared band, with a calf/boot children and per-foot ground contacts. Sword stays rigid in the anatomical right grip. Phase offsets are sampled from actual Battle motion; no combat or fallback changes. Idiomatic idle and ordinary run only; not production-approved. Basic NE sword strike is visually authored to follow existing release/recovery phases; no projectile, damage, input, hitbox or special mechanics altered. The NE Earthrend crouch and recovery use the active skill's real visual age. Native skill execution, cooldown, area effects, invulnerability and damage are not authored by the rig. Northeast dash silhouette has an independently authored crouch, forward torso lean, split knees, and cape follow-through; actual hit immunity, velocity and VFX are game-owned. Authored NE mounted hit recoil and separately staged defeat collapse, with shoulder reaction, layered cape, knee flex and fixed anatomical right sword; canonical damage, immunity, recoil vector and defeat outcome own simulation. A distinct NE victory salute raises the right sword and maintains grounded knees after the actual boss objective and victory result. Visual pose only; reward, kill and outcome rules stay game-owned.",
+    "sourceNote": "Batch 113. OpenAI ImageGen directional body source 5c37334a-f5d6-42f4-8119-0b91c91b7e72 SHA-256 63d8318eac97988b4854616670b9369bc904f19add597f460171f6ac67fd9dd3; rigid longsword source 579fb300-9c91-4878-90b3-299299aa2444 SHA-256 695c4bdd040b3589321df988adf5f753622265f877fb77149a055d3c04de40c3. Exact project Battle sprite was supplied as identity reference. Original-pixel isolated crops, disconnected faint speckles outside silhouette removed without resampling. Independently generated NE and NW body views. Anatomical right grip. Knight NE running review: original-pixel plate joints split at each knee with a small shared band, with a calf/boot children and per-foot ground contacts. Sword stays rigid in the anatomical right grip. Phase offsets are sampled from actual Battle motion; no combat or fallback changes. Idiomatic idle and ordinary run only; not production-approved. Basic NE sword strike is visually authored to follow existing release/recovery phases; no projectile, damage, input, hitbox or special mechanics altered. The NE Earthrend crouch and recovery use the active skill's real visual age. Native skill execution, cooldown, area effects, invulnerability and damage are not authored by the rig. Northeast dash silhouette has an independently authored crouch, forward torso lean, split knees, and cape follow-through; actual hit immunity, velocity and VFX are game-owned. Authored NE mounted hit recoil and separately staged defeat collapse, with shoulder reaction, layered cape, knee flex and fixed anatomical right sword; canonical damage, immunity, recoil vector and defeat outcome own simulation. A distinct NE victory salute raises the right sword and maintains grounded knees after the actual boss objective and victory result. Visual pose only; reward, kill and outcome rules stay game-owned. NE native attack preparation: a distinct guarded rear-quarter sword draw and fixed-weight ready hold use actual time remaining before the game-owned swing. Stage endpoints join; sword, feet, and cape are independent. No loaded attack graphic and no changes to swing timing/force/shots.",
     "authoredBodyBounds": [
       19.28828828828829,
       23.10220994475138,
