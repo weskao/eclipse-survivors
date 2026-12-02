@@ -91,7 +91,7 @@ function finish(s: ObjectiveState): ObjectiveState {
 }
 
 /** Pure reducer: same state + event always yields same result. All terminal states are final. */
-export function advanceObjective(state: ObjectiveState, event: ObjectiveEvent): ObjectiveState {
+export function advanceObjective(state: ObjectiveState, event: ObjectiveEvent, endlessAbyss = false): ObjectiveState {
   if (state.status !== 'active') return state
   const rule = getObjectiveMode(state.mode)
   switch (event.type) {
@@ -107,6 +107,10 @@ export function advanceObjective(state: ObjectiveState, event: ObjectiveEvent): 
     }
     case 'boss-defeated': {
       const stage = state.bosses + 1
+      if (endlessAbyss && state.mode==='endless-eclipse') {
+        const firstBossAt=BALANCE.modes.endlessAbyss.phases.indexOf('boss')*BALANCE.modes.endlessAbyss.epochSeconds
+        return Number.isSafeInteger(event.stage)&&event.stage===stage&&state.seconds>=firstBossAt ? {...state,bosses:stage} : state
+      }
       if (!validIndex(event.stage, stage, rule.bossReadySeconds[state.bosses], state.seconds)) return state
       if (state.mode === 'relic-hunt' && state.relics !== rule.relicReadySeconds.length) return state
       if (state.mode === 'chaos-arena' && state.waves !== rule.waveReadySeconds.length) return state

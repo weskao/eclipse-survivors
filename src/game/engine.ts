@@ -360,7 +360,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let pendingObjectiveRelic: WorldEvent | null = null
   let nextRelicAttempt = 0
   const arrivalWarning = () => rush ? null : getBossArrivalWarning(s, objectiveRuntime?.snapshot() ?? null,
-    bosses ? bossIds[bossSequence % bossIds.length]! : null)
+    bosses ? bossIds[bossSequence % bossIds.length]! : null, objectiveRuntime?.nextEndlessBossAt() ?? null)
   let worldEvents: LiveWorldEvents | null = null
   let ending = false
   let lastCritical = false

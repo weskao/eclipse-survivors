@@ -1,4 +1,5 @@
 import { MAX_MOBS } from '../../constants'
+import { BALANCE } from '../../config'
 import type { Mob } from '../../types'
 import { getObjectiveMode, type ObjectiveModeId } from '../modes/definitions'
 import {
@@ -19,6 +20,7 @@ export interface ObjectiveRuntime {
   difficulty(): ObjectiveDifficulty
   epoch(): ReturnType<typeof describeEndlessEpoch> | null
   rotation(): ReturnType<typeof describeChaosRotation> | null
+  nextEndlessBossAt(): number | null
   /** Readiness is NOT spawn/completion. The host must actually create the encounter/item. */
   plan(): ObjectiveSpawnPlan
   /** Only call with active simulation dt. Passing false pauses the entire objective bridge. */
@@ -66,6 +68,8 @@ export function createObjectiveRuntime(
   let playing = true
   let completed = false
   let pendingBoss: Tracked<Mob> | null = null
+  let lastEndlessBossEpoch = -1
+  let endlessBosses = new WeakSet<Mob>()
   let pendingRelic: Tracked<object> | null = null
   let pendingWave: { readonly index: number; readonly remaining: Set<Mob> } | null = null
   let pendingEvent: Tracked<object> | null = null
@@ -75,7 +79,7 @@ export function createObjectiveRuntime(
   function active(): boolean { return playing && state.status === 'active' }
 
   function apply(event: Parameters<typeof advanceObjective>[1]): boolean {
-    const next = advanceObjective(state, event)
+    const next = advanceObjective(state, event, endlessAbyss)
     if (next === state) return false
     state = next
     if (!completed && state.status !== 'active') {
@@ -91,6 +95,16 @@ export function createObjectiveRuntime(
       ? count + 1 : null
   }
 
+  /** One boss per compatible epoch, no catch-up or separate timers. */
+  function nextEndlessBossAt(): number | null {
+    if(!endlessAbyss||state.status!=='active'||pendingBoss)return null
+    const {epochSeconds,phases}=BALANCE.modes.endlessAbyss
+    const current=Math.floor(state.seconds/epochSeconds)
+    const target=current-current%phases.length+phases.indexOf('boss')
+    const next=current>target||lastEndlessBossEpoch===target?target+phases.length:target
+    return next*epochSeconds
+  }
+
   function plan(): ObjectiveSpawnPlan {
     const def = getObjectiveMode(mode)
     const relicIndex = mode === 'relic-hunt'
@@ -99,7 +113,8 @@ export function createObjectiveRuntime(
       ? nextReady(def.waveReadySeconds, state.waves, pendingWave !== null) : null
     const prerequisites = (mode !== 'relic-hunt' || state.relics === def.relicReadySeconds.length)
       && (mode !== 'chaos-arena' || state.waves === def.waveReadySeconds.length)
-    const bossStage = prerequisites
+    const epochBossAt=nextEndlessBossAt()
+    const bossStage = endlessAbyss ? epochBossAt!==null&&state.seconds>=epochBossAt ? state.bosses+1 : null : prerequisites
       ? nextReady(def.bossReadySeconds, state.bosses, pendingBoss !== null) : null
     const interval = def.majorEventIntervalSeconds
     const eventIndex = state.status === 'active' && mode === 'endless-eclipse'
@@ -115,6 +130,7 @@ export function createObjectiveRuntime(
     epoch: () => endlessAbyss ? describeEndlessEpoch(state.seconds) : null,
     rotation: () => chaosRotationSeed !== undefined && state.status === 'active' ? describeChaosRotation(state.seconds,chaosRotationSeed) : null,
     plan,
+    nextEndlessBossAt,
     tick(seconds, isPlaying = true) {
       playing = isPlaying
       if (active()) apply({ type: 'tick', seconds })
@@ -122,6 +138,11 @@ export function createObjectiveRuntime(
     spawnBoss(stage, actor) {
       if (!active() || plan().bossStage !== stage || actor?.type !== 'boss'
         || !Number.isFinite(actor.hp) || actor.hp <= 0) return false
+      if(endlessAbyss){
+        if(endlessBosses.has(actor))return false
+        endlessBosses.add(actor)
+        lastEndlessBossEpoch=Math.floor(state.seconds/BALANCE.modes.endlessAbyss.epochSeconds)
+      }
       pendingBoss = { index: stage, entity: actor }
       return true
     },
@@ -199,6 +220,8 @@ export function createObjectiveRuntime(
       playing = true
       completed = false
       pendingBoss = null
+      lastEndlessBossEpoch = -1
+      endlessBosses = new WeakSet<Mob>()
       pendingWave = null
       pendingRelic = null
       pendingEvent = null

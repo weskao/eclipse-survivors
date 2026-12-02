@@ -1225,3 +1225,24 @@ describe('M02 isolated four mythic boss rush host',()=>{
     }finally{vi.unstubAllEnvs()}
   })
 })
+
+it('spawns the actual isolated M03 boss at the first boss epoch, without a second boss in that epoch',()=>{
+  vi.stubEnv('DEV',true);vi.stubEnv('VITE_ES4_HALL','1');vi.stubEnv('VITE_ES2_UNLOCKED','1');vi.stubEnv('VITE_ES5_ENDGAME','1')
+  try{
+    const instance=createEngine({audio:new SpyAudio()})
+    instance.selectRunMode('endless-eclipse')
+    instance.start()
+    const s=instance.state
+    s.W=1280;s.H=720;s.mobs=[];s.spawnT=100;s.hero!.inv=100;s.hero!.attack=100
+    s.time=539
+    instance.advance(.01)
+    expect(s.mobs.filter(m=>m.type==='boss')).toHaveLength(0)
+    s.time=540
+    instance.advance(.01)
+    const boss=s.mobs.find(m=>m.type==='boss')
+    expect(boss?.bossArtId).toBe('abyss-monarch')
+    instance.advance(.01)
+    expect(s.mobs.filter(m=>m.type==='boss')).toHaveLength(1)
+    expect(instance.ui.objectiveProgress?.status).toBe('active')
+  }finally{vi.unstubAllEnvs()}
+})
