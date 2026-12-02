@@ -76,8 +76,11 @@ Desktop and portrait movement, windup, release and recovery were re-captured.
 The updated mantle follows the body without an obvious new seam in these
 samples; aborting the required new torso still paints the original atlas.
 
-These are QA_PENDING. The P3 crescents are more plated than the canonical
-effect and retain nominal density gaps. Transform and death remain classic. Do not infer approval for all geometry or animation
+Batch 78 replaces the earlier plated P3 crescents with separate slender
+magic ribbons matching the canonical phase silhouette. Both are native
+original crops with exact decoded alpha. The DEV loader requires the pair,
+never reflects or substitutes one of them.
+These are QA_PENDING; transform and death remain classic. Do not infer approval for all geometry or animation
 from the successful capture matrix.
 
 ## Titan P1/P3: separate battle candidate preview

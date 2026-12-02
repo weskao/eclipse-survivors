@@ -6,7 +6,7 @@ const base = '../../../assets/es2/production/bosses/candidates/rigs'
 const manifests = import.meta.glob<unknown>(
   [
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{49,54,55,57,70,73}/eclipse-seraph/phase-{1,3}/manifest.json',
-    '../../../assets/es2/production/bosses/candidates/rigs/batch-{45,48,55,58,64,65,66,75}/abyss-monarch/phase-{1,3}/manifest.json',
+    '../../../assets/es2/production/bosses/candidates/rigs/batch-{45,48,58,64,65,66,75,78}/abyss-monarch/phase-{1,3}/manifest.json',
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{46,50,51,52,53,59,74}/infernal-titan/phase-{1,3}/manifest.json',
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{45,48,54,55,56,60,62,68,69,76,77}/frost-sovereign/phase-{1,3}/manifest.json',
   ],
@@ -15,7 +15,7 @@ const manifests = import.meta.glob<unknown>(
 const images = import.meta.glob<string>(
   [
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{49,54,55,57,70,73}/eclipse-seraph/phase-{1,3}/*.webp',
-    '../../../assets/es2/production/bosses/candidates/rigs/batch-{45,48,55,58,64,65,66,75}/abyss-monarch/phase-{1,3}/*.webp',
+    '../../../assets/es2/production/bosses/candidates/rigs/batch-{45,48,58,64,65,66,75,78}/abyss-monarch/phase-{1,3}/*.webp',
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{46,50,51,52,53,59,74}/infernal-titan/phase-{1,3}/*.webp',
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{45,48,54,55,56,60,62,68,69,76,77}/frost-sovereign/phase-{1,3}/*.webp',
   ],
@@ -70,7 +70,7 @@ export const ABYSS_CANDIDATE_RECIPES: Readonly<{
   'abyss-monarch/phase-3': { status: 'QA_PENDING', boss: 'abyss-monarch', phase: 3, batches: {
     head: 45, halo: 45, torso: 75, 'cloak-back': 75, 'robe-left': 58, 'robe-right': 58,
     'upper-left': 66, 'fore-left': 66, 'upper-right': 66, 'fore-right': 66,
-    'crescent-left': 55, 'crescent-right': 55, orb: 64,
+    'crescent-left': 78, 'crescent-right': 78, orb: 64,
   } },
 }
 // Batch 46 torso owns the visible center core; never overlay its separate core

@@ -74,7 +74,7 @@ it.each(abyssIds)('only permits complete phase-specific Abyss parts: %s', async 
 it('does not substitute a missing Abyss P3 crescent with its mirror or a P2 part', async () => {
   const id = 'abyss-monarch/phase-3'
   const source = sourceFixture(id)
-  delete source.images[pathFor(55, id, 'crescent-right.webp')]
+  delete source.images[pathFor(ABYSS_CANDIDATE_RECIPES[id].batches['crescent-right'], id, 'crescent-right.webp')]
   source.images[base + '/batch-39/abyss-monarch/phase-2/crescent.webp'] = async () => 'crescent.webp'
   expect(await loadBossRigCandidateImages(id, source)).toBeNull()
   expect(source.createImage).not.toHaveBeenCalled()
