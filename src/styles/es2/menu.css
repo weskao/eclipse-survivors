@@ -13,7 +13,7 @@
 .es2-secondary:hover:not(:disabled){background:#2a3c4e}
 .es2-danger,.es2-danger-filled{border:1px solid #aa7470;border-radius:8px;padding:.7rem 1rem;min-height:44px;color:#ffbaac!important;background:transparent}
 .es2-danger-filled{background:#74383d}
-.es2-menu{position:fixed;inset:0;z-index:210;display:flex;flex-direction:column;height:100%;height:100dvh;overflow:hidden;background:var(--es2-bg)}
+.es2-menu{position:fixed;inset:0;z-index:210;display:flex;flex-direction:column;height:100%;height:100dvh;height:var(--es2-lobby-viewport-height,100dvh);overflow:hidden;background:var(--es2-bg)}
 .es2-menu-scroll{position:relative;flex:1 1 0;min-width:0;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 .es2-menu-backdrop{position:absolute;inset:0;pointer-events:none;overflow:hidden;background:#0a121d}
 .es2-menu-backdrop img{width:100%;height:100%;object-fit:cover;opacity:.16;filter:brightness(.55) saturate(.7)}
@@ -512,7 +512,7 @@
 }
 @media (max-width: 999px) and (orientation: portrait){
   .es2-hero-section,.es2-mode-section{grid-template-columns:minmax(0,1fr);gap:8px}
-  .es2-menu .es2-hero-card img,.es2-menu .es2-hero-section .es2-roster__portrait{max-height:clamp(100px,calc((100dvh - var(--es2-action-bar-height,112px) - 300px) / 2),300px);padding:10px 2px 0}
+  .es2-menu .es2-hero-card img,.es2-menu .es2-hero-section .es2-roster__portrait{max-height:clamp(100px,calc((var(--es2-lobby-viewport-height,100dvh) - var(--es2-action-bar-height,112px) - 300px) / 2),300px);padding:10px 2px 0}
 }
 @media (max-width: 700px), (orientation: landscape) and (max-height: 520px){
   .es2-menu-scroll{padding:max(7px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left))}
@@ -544,7 +544,7 @@
   .es2-menu-brand h1{font-size:1.1rem}
   .es2-menu .es2-hall-links button{flex-direction:row;gap:4px}
   .es2-hero-section>.es2-section-heading{display:none}
-  .es2-menu .es2-hero-card img,.es2-menu .es2-hero-section .es2-roster__portrait{max-height:clamp(60px,calc(100dvh - var(--es2-action-bar-height,90px) - 180px),180px);padding:10px 3px 0}
+  .es2-menu .es2-hero-card img,.es2-menu .es2-hero-section .es2-roster__portrait{max-height:clamp(60px,calc(var(--es2-lobby-viewport-height,100dvh) - var(--es2-action-bar-height,90px) - 180px),180px);padding:10px 3px 0}
   .es2-menu-action-bar{align-items:center;gap:8px;padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}
   .es2-menu-actions{gap:5px}
 }
@@ -743,9 +743,15 @@
 @media(orientation:landscape) and (max-height:520px){
   .es2-menu .es2-expedition-sigil{width:36px;font-size:20px}
   :root{--es2-mode-card-sigil-size:30px}
-  .es2-menu .es2-menu-action-bar{padding-block:4px max(4px,env(safe-area-inset-bottom))}
-  .es2-menu .es2-expedition-change{max-width:25%}
+  /* Compact, aligned touch targets; let localized or enlarged text grow naturally. */
+  .es2-menu .es2-menu-action-bar{padding-block:2px max(2px,env(safe-area-inset-bottom))}
+  .es2-menu .es2-expedition-change{max-width:25%;padding-block:3px}
+  .es2-menu .es2-expedition-brief{min-height:44px;padding-block:3px;gap:6px}
+  .es2-menu .es2-expedition-meta{margin-top:1px;line-height:1.2}
   .es2-menu .es2-portal-start{padding-inline:calc(var(--es2-dock-tip) + 6px)}
+  .es2-menu .es2-portal-start{min-height:44px;padding-block:3px;gap:8px}
+  .es2-menu .es2-portal-decoration{flex-basis:24px;width:24px;height:28px}
+  .es2-menu .es2-portal-core{font-size:15px}
 }
 /* Small landscape phones: a two-line gate label buys the brief room; the floor keeps the zh-TW label on one line. */
 @media(orientation:landscape) and (max-height:520px) and (max-width:700px){

@@ -66,6 +66,25 @@ function toggleExpeditionPage(): void {
   page.value = page.value === 'heroes' ? 'modes' : 'heroes'
   void nextTick(() => { if (menu.value) menu.value.scrollTop = 0 })
 }
+const lobby = useTemplateRef('lobby')
+// Mobile browser chrome can change the visible viewport before CSS dvh catches up.
+// Only the mounted lobby owns this listener; pinch zoom retains native CSS sizing.
+watchPostEffect(onCleanup => {
+  const root = lobby.value
+  const viewport = window.visualViewport
+  if (!root || !viewport) return
+  const sync = () => {
+    const height = viewport.scale === 1 && Number.isFinite(viewport.height) && viewport.height > 0
+      ? Math.floor(viewport.height) + 'px' : ''
+    const property = '--es2-lobby-viewport-height'
+    if (root.style.getPropertyValue(property) === height) return
+    if (height) root.style.setProperty(property, height)
+    else root.style.removeProperty(property)
+  }
+  sync()
+  viewport.addEventListener('resize', sync)
+  onCleanup(() => viewport.removeEventListener('resize', sync))
+})
 const menu = useTemplateRef('menu')
 watch(() => props.archiveView, async () => {
   heroDetails.clear()
@@ -98,7 +117,7 @@ const classicIds = heroes.map(hero => hero.id)
 const moveHero = (event: KeyboardEvent, id: JobId): void => { void moveHeroSelection(event, id, classicIds, selectClassic) }
 </script>
 <template>
-  <main class="es2-menu" :class="{ 'es2-menu--archive': archiveView !== 'main' }" :data-es2-menu-page="page"
+  <main ref="lobby" class="es2-menu" :class="{ 'es2-menu--archive': archiveView !== 'main' }" :data-es2-menu-page="page"
     :aria-label="t('Eclipse Survivors 主選單')">
     <div class="es2-menu-backdrop" aria-hidden="true"><img v-image-shimmer="ART_URLS.courtyard" :src="ART_URLS.courtyard" alt="" /><img v-image-shimmer="sceneIllustration" class="es2-menu-scene" :src="sceneIllustration" data-es2-biome-scene alt="" decoding="async" /></div>
     <div ref="menu" class="es2-menu-scroll">
