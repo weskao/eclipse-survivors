@@ -85,7 +85,7 @@ All 48 exact idle facings now pass native 3× calibrated crop checks, including 
 | --- | --- | --- |
 | Knight | E, SE, S, SW, W, NW, N, NE | E, SE, S, SW, W, NE |
 | Ranger | E, SE, S, SW, W, NW, N, NE | E, SE, S, SW, W, N |
-| Wizard | E, SE, S, SW, W, NW, N, NE | E, SE, S, W |
+| Wizard | E, SE, S, SW, W, NW, N, NE | E, SE, S, SW, W, N |
 | Shadowblade | E, SE, S, SW, W, NW, N, NE | E, SE, S |
 | Spirit Summoner | E, SE, S, SW, W, NW, N, NE | E, SE, S |
 | Crimson Paladin | E, SE, S, SW, W, NW, N, NE | SE, S, W, N |
@@ -155,3 +155,5 @@ Spirit Summoner S basic cast and Spirit Rally use the original anatomical right-
 Knight SE and SW have independently chambered right-hand sword attacks and planted Earthrend strikes on the original native directional rigs. Guarded desktop and portrait Battle verified both exact body owners, genuine damage and Q effects, idle recovery, and same-hero NW fallback. Exact basic and Q now each cover 24/48 in development review.
 
 Ranger exact SW and N basic releases and Startrace skills preserve the original left bow grip; the obscured far draw hand stays behind the original cape in the N facing. Desktop and portrait confirm true arrow release, cooldown, damage, skill effects and idle recovery. Knight W now has exact defeat settling and held on zero HP, plus an exact full victory-loop wrap on genuine Quick boss victory. Same-hero unsupported controls passed in the respective review scenes. Native atlas bytes unchanged. Exact basic and Q now 26/48 each; defeat and victory 3/48 each.
+
+Wizard adds exact SW/N basic and Void Collapse with original staff and separate free hand, preserving directional occlusion. Its W now uses exact settled defeat and a distinct victory loop, without replacing earlier W cast, Q or hurt. Native review ownership, real combat/outcomes, idle or terminal stability, full victory wrap, and unsupported same-hero controls passed guarded desktop and portrait. Exact basic and Q are 28/48 each; defeat and victory 4/48 each. No production enablement.
