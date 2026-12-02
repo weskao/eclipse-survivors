@@ -1,27 +1,34 @@
 {
   "scale": 3,
-  "provenance": "Mixed original-derived and generated cutouts; see per-entry provenance and QA.",
+  "provenance": "Mixed original-derived, enhanced and generated cutouts; per-entry QA_PENDING.",
   "assets": [
     {
       "stem": "knight-special",
-      "source": "weapons/holy-lance",
-      "sourceStillSha256": "0a8cc6c0494d726498e46c164c703d13f3cff2aa8ca279045c3ef915422e8e46",
-      "sourceAnimatedSha256": "75bf3307faf04a712978c80f68ee2d50e25114c7fc17c9af368d3a5c7b0d9224",
-      "maskSha256": "01bea34ff09117af744ca4eb1ebdc2a46977cbe64b2d51249764de460e3c1485",
-      "stillPngSha256": "e5a79c4ded00db5cf0abcbf62730b0b7221cc0560dc73feb289956505aaea344",
+      "source": "Generated non-character classic hero skill emblem, not original-derived",
+      "sourceStillSha256": "e948dfaa7f987cd3ce01cb9c62fe93ea5c2368c61b00eec613ec20d1782836ea",
+      "sourceAnimatedSha256": "747bbea867e0bfb49016ef789bec6ead60656d04a76863f6c67dd19832606b28",
+      "stillSourceDimensions": [
+        1254,
+        1254
+      ],
+      "sourceDimensions": [
+        362,
+        362
+      ],
+      "stillPngSha256": "8e174f2447c90f8c7cb8c8c46fef85b2f6c96221317321db1efba626e03c09a2",
       "framePngSha256": [
-        "0b2918e5157dc787580dc0a4bd87722590a7d1cd6e0587482a03a17dfae22cf5",
-        "991b8eec397f932b76d2d6024f4971edb4fcec6111074e409a44b6fecb1aa22f",
-        "b360fb6cf7d8868ea17ff1c44a7d4584c87d62e58b4a5c1c9ab62b0cf3ddde13",
-        "7d26403fe5c38cf904468152a3471f2d45cbd582f90d5d14307facf5616d6f8e",
-        "e3197eaba2ab3638a8f52c95a6782e005ec8d489e8d77ea0785bd8c726e169ab",
-        "fa44a806713b417419208f12fedb601bd88e548258fb1d6abc38565bff3199bf",
-        "1eabdec880231de6ace1d75bba10b5322364a20d8e8f0179bb93b80d60a28081",
-        "47f2555f5b06b2e30ed22a7efb41c0c721cc4b1eca0d1a3184394680ac647365",
-        "0f9111816fed7c4c53ac75e95b5e662126c48b88851718acf692f466c6728827",
-        "fbb0dc33e9f17177fc6997bd094f84cea12e7c4c28e0a98dd7290b4aa05c1a04",
-        "3106320e1fefe22242024286efee284c588d211f13db6e2a7324daf1301f6142",
-        "6680347525421c7d4a47c84451a80d73523841a2b5933ee33d391d360881f0e8"
+        "2fec90a2ad4da2cf0cf3a2cc8841545ef849516ad5306a1d48741528c75ef8a5",
+        "c1d5494c3f752f207095fdc069da598ad299983db2d70d8008304c7e6fb74770",
+        "745211016a2f726df8aa1d746042ac09a65181fbc28016f3db07ccc2bfb387e8",
+        "934107e2f268b30c6d9d000f49de38aca7238cd0098bc1c6a77fa9483718bd82",
+        "0e2dce7e8c871ab5eb7d9376ca5c28eba7fdd85bdc3ce9f538c7dd98abc7bb33",
+        "c98da457b1071d620f07ec8b3f3e6fb0489e57c17820e2156864bf8ac41e0bbf",
+        "a4159cdb5352d2f61f1e4cbf929a7ea28f071a30c1af4e706341b64a2241df61",
+        "9784e3ad5d71b00eac00b05dd2b51e1edccf20a04dece6eacd43ce6127f70d27",
+        "ee92b344be62c9b01e102a48f964df71ab8dffd432a15eb604617d34a942e14e",
+        "20fa09c6159ef29820d767e6f47ab5913080fcb449aa2e25e79917388b274744",
+        "866994d8304a036875afef1ac397e756d4846376dbbb3483e4166b3c87cb6c8a",
+        "6d26f4298ebc317dc7f59085163110795aa6d3f347da8c8fe9225340bc506544"
       ],
       "durations": [
         100,
@@ -37,7 +44,12 @@
         100,
         100
       ],
-      "issues": [],
+      "native3x": false,
+      "qaStatus": "QA_PENDING",
+      "generator": "Image generation, 12-frame GIF and separate high-resolution still PNG",
+      "issues": [
+        "Native animation source 362x362, padded to 384x384 without enlargement; GIF palette and binary alpha limitations; in-game native 3x visual acceptance pending."
+      ],
       "dimensions": [
         384,
         384
@@ -45,33 +57,47 @@
       "frames": 12,
       "still": "knight-special@3x-cutout.webp",
       "animated": "knight-special@3x-cutout-animated.webp",
-      "stillSha256": "e89da5693ef803323bc7d901c325bf3d5294aa19eecfb34cbd653acdd27d521b",
-      "animatedSha256": "6c1ba7c7ec129def956f84e26ee687baac59622c93c3574ba8bccd06dfd537f3",
-      "stillBytes": 34158,
-      "animatedBytes": 290976,
+      "stillSha256": "f92dd1aa40d1b03923c46a70962131a5c2aa961b7cb9b8e22fe44f5be560d538",
+      "animatedSha256": "fa02ffc860ae54707e0073e96624e1c27b6e6f42f52a89b3b5db63aa5ec1b7de",
+      "stillBytes": 44266,
+      "animatedBytes": 138080,
       "animationQuality": 85,
-      "approval": "Operator accepted local preview; in-game QA pending"
+      "processing": "Aspect-preserving downsample/padding; shield only uses common crop and interpolation; GIF-derived animation.",
+      "approval": "Operator selected generated candidate; QA_PENDING, not native-3x approval",
+      "previousOriginalSource": {
+        "source": "weapons/holy-lance",
+        "sourceStillSha256": "0a8cc6c0494d726498e46c164c703d13f3cff2aa8ca279045c3ef915422e8e46",
+        "sourceAnimatedSha256": "75bf3307faf04a712978c80f68ee2d50e25114c7fc17c9af368d3a5c7b0d9224",
+        "maskSha256": "01bea34ff09117af744ca4eb1ebdc2a46977cbe64b2d51249764de460e3c1485"
+      }
     },
     {
       "stem": "ranger-special",
-      "source": "weapons/spectral-bow",
-      "sourceStillSha256": "1c076b5bce4893301941ee5d8aa4583d994f4ad0da0cf6e43752607b729af3ed",
-      "sourceAnimatedSha256": "5d0444886b615405746e5d0c198fe93e285167be7855f6edb3c6a6eb28e24751",
-      "maskSha256": "d6a62d501100111f87eb5b9dbaea308ba22568d0406cc090ed3b0b5aa8170081",
-      "stillPngSha256": "ef3273491871ce3a3a0aac21730fbe9578bea00d9113e71f8b10235092b52bc0",
+      "source": "Generated non-character classic hero skill emblem, not original-derived",
+      "sourceStillSha256": "1f7b1b7dc3aa119734f3d451ccbd529274c3a73a27d30c8806632f625fbdaf9c",
+      "sourceAnimatedSha256": "c680739dd063ef83da6406183bde346ff5f8355646b3d81714ff56753d371e8b",
+      "stillSourceDimensions": [
+        1254,
+        1254
+      ],
+      "sourceDimensions": [
+        362,
+        362
+      ],
+      "stillPngSha256": "1b1c7d9ee624ed12d4a926860a1091ea42dddfc617673aa6741ed76a1425a8f3",
       "framePngSha256": [
-        "c697f0e0945badd05bd6fc98265f532e1f9482315945aa4b0acfe052cc111626",
-        "73b6c72d9214fa8d3292b3e605906b5588d3a8804f5b10ba214c22c7e5b24f42",
-        "5adb847b59759c800dc342e7794e6d6bef141c6adee5ba7b10d7add211e058ae",
-        "e6df534692448160b72a16c3ecc2edc32a629fc548deecac5d270b7ad61f71af",
-        "5a88d51b3db2056db74b04dff5efe85a6d29869312ce0e2999e46adab8ece860",
-        "25a3f9a80ad770ff6d759218698836aa0b73571164e4888b6571a91644153cc4",
-        "470cb0009d44c697c4e477a08647b495668ce9550fe9e80ca49373d073c92ae3",
-        "703e0a37e3d40d54c86ccee91c797fc8c466860063e6a09dc8e32e15bc96e725",
-        "6c743e7f3cef5985038024b98bd91e2ceb663cc4fdd4172b624000bdef39bffb",
-        "55d5e83d6a27338befc6ee5843b87c239247a5db4297f4ffbc9f27090db584d2",
-        "755a053d32f626a9e70761f062feb625b0d67d2f9b3f1baa82182ccd01bc67d5",
-        "bebe9f383909ba6060264bac639d8dce1f91830f5469e07a2b868bd730aa70bd"
+        "5029e98ead9db3f45e9ec0a42ba13773697911c7290ba22a3b169b8af5c32f44",
+        "23aa4f8d4f4171c4e2ef784feae84e932746df1127ef0238a83e79200352c06f",
+        "8ebfb25a86f0d5e4ddcaa3d128fa6ae778b1e80e0fbc9b779e11391a2ec65d1a",
+        "ed99f64a58040ef068927b8a68e0f87c19b7480204c924bb72810d2b62abbfba",
+        "b1bb4130feeb3360c08df3690ef478a642e882970c44e9132e22dfdf2f16569a",
+        "c4356e43061bd007c814d9a04b6ee5bbd22f6291e2e861e6281d8ffe47046425",
+        "9256ae67366c6d010b128399ee128b9aedcb407e72a2c6985ff6349ade037ac8",
+        "5323fbbfd2457fbbae0b1028742c0deeb3daace554b8de21f46c200ab48a1293",
+        "ab0ec86c65fb3b1fc27d575bfd4cecf247fd250e761565742bc4f506df8e0b9a",
+        "a4a9397e5d5386c7230c803865df4f46d428f50f052172e16e4ecb096294d274",
+        "97df2de357fcb35a03e108a5c4ec97043eb2c1e6446a9d88e2d5dc9443f860a8",
+        "0d8ea65ba007929546163d2fca54db6e0feb59f1e737826104fe1bd1c92c168c"
       ],
       "durations": [
         100,
@@ -87,7 +113,12 @@
         100,
         100
       ],
-      "issues": [],
+      "native3x": false,
+      "qaStatus": "QA_PENDING",
+      "generator": "Image generation, 12-frame GIF and separate high-resolution still PNG",
+      "issues": [
+        "Native animation source 362x362, padded to 384x384 without enlargement; GIF palette and binary alpha limitations; in-game native 3x visual acceptance pending."
+      ],
       "dimensions": [
         384,
         384
@@ -95,33 +126,47 @@
       "frames": 12,
       "still": "ranger-special@3x-cutout.webp",
       "animated": "ranger-special@3x-cutout-animated.webp",
-      "stillSha256": "e00edf1c90eca3d4317c58ee16e2f97c142ab6a41b9889c2fe51a746b52841c5",
-      "animatedSha256": "0bd1e03351f3441d6234d8ed9dc5d0872261c36c8e7058f87daec0d7024a2a4e",
-      "stillBytes": 16618,
-      "animatedBytes": 196102,
+      "stillSha256": "4be369f9ac1ad56cd7373eac164e43ecee1925e737169032d6459caab19b5c41",
+      "animatedSha256": "cb97da1772a4c0c9e8962c4a45b79018b4023f4c6ad8ee58472050d31ab84b35",
+      "stillBytes": 72576,
+      "animatedBytes": 207040,
       "animationQuality": 85,
-      "approval": "Operator accepted local preview; in-game QA pending"
+      "processing": "Aspect-preserving downsample/padding; shield only uses common crop and interpolation; GIF-derived animation.",
+      "approval": "Operator selected generated candidate; QA_PENDING, not native-3x approval",
+      "previousOriginalSource": {
+        "source": "weapons/spectral-bow",
+        "sourceStillSha256": "1c076b5bce4893301941ee5d8aa4583d994f4ad0da0cf6e43752607b729af3ed",
+        "sourceAnimatedSha256": "5d0444886b615405746e5d0c198fe93e285167be7855f6edb3c6a6eb28e24751",
+        "maskSha256": "d6a62d501100111f87eb5b9dbaea308ba22568d0406cc090ed3b0b5aa8170081"
+      }
     },
     {
       "stem": "wizard-special",
-      "source": "weapons/gravity-orbs",
-      "sourceStillSha256": "348b33695e737204c7136beacf1537554ca0c53ca5b992c4bff995104d9456c0",
-      "sourceAnimatedSha256": "9913a456dd34b38fc53e84846e08091f06bf04fcf332a667e0ac97c08a7bad66",
-      "maskSha256": "0709c0c52efd6c5dda31f1869147f63cc0db0323ee8f17e463ddbe3799b76180",
-      "stillPngSha256": "cb4c553276cd260dc57827c950a4859da7ef92b3ba175887f384f26eb3ab1c40",
+      "source": "Generated non-character classic hero skill emblem, not original-derived",
+      "sourceStillSha256": "046b05f7b24eb828e1cc027d57ffb53b73e68509301995db07c2ed0182fdf4e1",
+      "sourceAnimatedSha256": "e0e3f861192d3cd9dc7c31ccf9b7a898d42a68e3a4407fef9b209aa3cea5b936",
+      "stillSourceDimensions": [
+        1254,
+        1254
+      ],
+      "sourceDimensions": [
+        362,
+        362
+      ],
+      "stillPngSha256": "a1f2e4dfef0622457d7b2f20601fb4cf14d55ad495b006220b6310e4aee2a849",
       "framePngSha256": [
-        "78af332355e5887362b1ac4dfe2facb292cbef63bd2364ecad14a5db0dfe26b8",
-        "d44eae70b7020cc480e6cb63bef0afb7445ed386b4eaa6b57b3c3d8093175b7b",
-        "c76fedada55c99e14ff3a7e939372d3d8ae88f5cc544f56fb48aa212ab68c092",
-        "9de84dd4a73259f88da04f9da4226012a283839a118f60e67882fa3ddb505a3a",
-        "88a560ed5da416067b55af18db3c81ca973a4cd5ad11df29a2beef4c8f23a528",
-        "ac427a10537394b215a861a0798c7fb486fd62c772cbdf3bb1be630369816124",
-        "dcd3f3bce83b260ba556811b15365f08a6cead2f90a5f81b7bf2930485be1b4f",
-        "21816290616e157092423d6b4ddd1a07b64978b75a50f9b88c7c2414b2be0758",
-        "deb5c94b47d53e1e1dc35b42f430ac6ab1dbdbdb5688f4fa133b1269a657a0ec",
-        "1665c2865cc6815223b4b01e2bb25601e6125f57e124bbba741fb4fb9d6edc34",
-        "b64b41d465e63b835ec9e27acdea2c970b6240ab3490c5f09944c3fec8cf2b9e",
-        "913357c11b52af57936997cff2e1ad0cc5010c5d7a8c52194d72344be4040734"
+        "6f8120e72785105fbc53ae3aef6b24950673a5466541148df6614310f13cbf22",
+        "595989e7b1a411a329d004779109988a1029517e025a0c875940bc0beefa46c7",
+        "9bf338b32528bd59cc190c985624183316beadf7897f342027428388f09c6e04",
+        "78bbadf80eac3ff9270be951e1ff17168e7f3c2c87fae91c4636c320bd255260",
+        "262816bdda0930b21b8de36888dcc41ef306529cb115330d393338b7e010bb03",
+        "ab9f8dd3faf93309e8de6eacaed4002127078d6a9fddfcf8f1ff856a20b71545",
+        "346b80e35c3893fe281394d014a9fc4260bb89b765897c677d35961cfebfb0dd",
+        "1090294f92e2f9d692bedb7399ee7e1c2bb5365458da225380298176a2fb8a92",
+        "30150a12f9c3817b1d8ba20ca59527c8e5d8fef271f48e2f43c54dbe05842dcd",
+        "22b5ed9b02f13a1dfb9464ca415c17e786e96b749080c132163c500b108ead3f",
+        "886b3254cc240b14f6d0fcf4f8439716677c17bce3c77d725a24ca9fcf44fca1",
+        "49f1fb647464312b66f3151eb5da46079e81660bccd01a4a05ad4904b78e014a"
       ],
       "durations": [
         100,
@@ -137,7 +182,12 @@
         100,
         100
       ],
-      "issues": [],
+      "native3x": false,
+      "qaStatus": "QA_PENDING",
+      "generator": "Image generation, 12-frame GIF and separate high-resolution still PNG",
+      "issues": [
+        "Native animation source 362x362, padded to 384x384 without enlargement; GIF palette and binary alpha limitations; in-game native 3x visual acceptance pending."
+      ],
       "dimensions": [
         384,
         384
@@ -145,12 +195,19 @@
       "frames": 12,
       "still": "wizard-special@3x-cutout.webp",
       "animated": "wizard-special@3x-cutout-animated.webp",
-      "stillSha256": "f46e5454c077469304cf1dbb2cd050113acbbd6a323c730a7e3b2d8857a01e0e",
-      "animatedSha256": "8a084bb752378e1b3b884b4ef089e3fd7f42d464544c3ca9a320cf1da42bc0bb",
-      "stillBytes": 22286,
-      "animatedBytes": 282702,
+      "stillSha256": "760e24466af7e3c263764499d89f1b7df077f65056c0e88591b80fd94d411bc4",
+      "animatedSha256": "90f1f5ad6a902afc86a28c53edc7bd39b801a45758f8030864b4699dfa1948e3",
+      "stillBytes": 38200,
+      "animatedBytes": 194756,
       "animationQuality": 85,
-      "approval": "Operator accepted local preview; in-game QA pending"
+      "processing": "Aspect-preserving downsample/padding; shield only uses common crop and interpolation; GIF-derived animation.",
+      "approval": "Operator selected generated candidate; QA_PENDING, not native-3x approval",
+      "previousOriginalSource": {
+        "source": "weapons/gravity-orbs",
+        "sourceStillSha256": "348b33695e737204c7136beacf1537554ca0c53ca5b992c4bff995104d9456c0",
+        "sourceAnimatedSha256": "9913a456dd34b38fc53e84846e08091f06bf04fcf332a667e0ac97c08a7bad66",
+        "maskSha256": "0709c0c52efd6c5dda31f1869147f63cc0db0323ee8f17e463ddbe3799b76180"
+      }
     },
     {
       "stem": "shadowblade-special",
@@ -187,7 +244,9 @@
         100,
         100
       ],
-      "issues": [],
+      "issues": [
+        "Original illustration retained; localized procedural energy overlay, not newly authored character poses. Original native resolution and in-game visual QA pending."
+      ],
       "dimensions": [
         384,
         384
@@ -196,11 +255,20 @@
       "still": "shadowblade-special@3x-cutout.webp",
       "animated": "shadowblade-special@3x-cutout-animated.webp",
       "stillSha256": "dab3a3b71873f64b60f5315490324249a9be1c4c972ca2a0f1afc578ce2ead20",
-      "animatedSha256": "d58495a7eb98b34ab820a433643b32064db7feed96eb60ad5ef535716ddb4865",
+      "animatedSha256": "ade1289852b018eb905a2f35ce1eb127b44a718be5fca957762e33d7d526b773",
       "stillBytes": 71828,
-      "animatedBytes": 920238,
+      "animatedBytes": 917276,
       "animationQuality": 85,
-      "approval": "Operator accepted local preview; in-game QA pending"
+      "approval": "Operator selected original-preserving variant; QA_PENDING",
+      "animationEnhancement": "original-energy-sweep-v1",
+      "animationInputSha256": "d58495a7eb98b34ab820a433643b32064db7feed96eb60ad5ef535716ddb4865",
+      "sourceDimensions": [
+        384,
+        384
+      ],
+      "native3x": false,
+      "qaStatus": "QA_PENDING",
+      "processing": "Existing 12 decoded WebP frames; localized color-sensitive rotating energy sweep and orbiting motes; original alpha and static bytes preserved."
     },
     {
       "stem": "shadowblade-precision",
@@ -237,7 +305,9 @@
         100,
         100
       ],
-      "issues": [],
+      "issues": [
+        "Original illustration retained; localized procedural energy overlay, not newly authored character poses. Original native resolution and in-game visual QA pending."
+      ],
       "dimensions": [
         384,
         384
@@ -246,11 +316,20 @@
       "still": "shadowblade-precision@3x-cutout.webp",
       "animated": "shadowblade-precision@3x-cutout-animated.webp",
       "stillSha256": "9569f0a81df4d094dde6a99b21c727dbbce3cc6cc894d4cb4982e2a3aa7ac7ea",
-      "animatedSha256": "a40e6376f257cd6ec1e887d71f724b4af19c8142690f5899647db3baa5891dc7",
+      "animatedSha256": "1f36d6aaa6cf5d4109d8182d079c51259271d5ead119926e861c075bd71b27c7",
       "stillBytes": 62440,
-      "animatedBytes": 790546,
+      "animatedBytes": 787828,
       "animationQuality": 85,
-      "approval": "Operator accepted local preview; in-game QA pending"
+      "approval": "Operator selected original-preserving variant; QA_PENDING",
+      "animationEnhancement": "original-energy-sweep-v1",
+      "animationInputSha256": "a40e6376f257cd6ec1e887d71f724b4af19c8142690f5899647db3baa5891dc7",
+      "sourceDimensions": [
+        384,
+        384
+      ],
+      "native3x": false,
+      "qaStatus": "QA_PENDING",
+      "processing": "Existing 12 decoded WebP frames; localized color-sensitive rotating energy sweep and orbiting motes; original alpha and static bytes preserved."
     },
     {
       "stem": "spirit-summoner-special",
@@ -287,7 +366,9 @@
         100,
         100
       ],
-      "issues": [],
+      "issues": [
+        "Original illustration retained; localized procedural energy overlay, not newly authored character poses. Original native resolution and in-game visual QA pending."
+      ],
       "dimensions": [
         384,
         384
@@ -296,11 +377,20 @@
       "still": "spirit-summoner-special@3x-cutout.webp",
       "animated": "spirit-summoner-special@3x-cutout-animated.webp",
       "stillSha256": "caa8139d1753f0efe3a76e29bb395c883a0ad540cb0d5d0484c50d941894e656",
-      "animatedSha256": "0471994a6c340c790d0e3318d6536c3158318b43b707cd878d187717acca151d",
+      "animatedSha256": "61a694a1efa7f7ceaa47ed51a121e66ad6270db8e8ec87fbc55d48a8352f781d",
       "stillBytes": 82742,
-      "animatedBytes": 1060406,
+      "animatedBytes": 1059358,
       "animationQuality": 85,
-      "approval": "Operator accepted local preview; in-game QA pending"
+      "approval": "Operator selected original-preserving variant; QA_PENDING",
+      "animationEnhancement": "original-energy-sweep-v1",
+      "animationInputSha256": "0471994a6c340c790d0e3318d6536c3158318b43b707cd878d187717acca151d",
+      "sourceDimensions": [
+        384,
+        384
+      ],
+      "native3x": false,
+      "qaStatus": "QA_PENDING",
+      "processing": "Existing 12 decoded WebP frames; localized color-sensitive rotating energy sweep and orbiting motes; original alpha and static bytes preserved."
     },
     {
       "stem": "spirit-summoner-bond",
@@ -337,7 +427,9 @@
         100,
         100
       ],
-      "issues": [],
+      "issues": [
+        "Original illustration retained; localized procedural energy overlay, not newly authored character poses. Original native resolution and in-game visual QA pending."
+      ],
       "dimensions": [
         384,
         384
@@ -346,11 +438,20 @@
       "still": "spirit-summoner-bond@3x-cutout.webp",
       "animated": "spirit-summoner-bond@3x-cutout-animated.webp",
       "stillSha256": "f142a90aa9d9cb13b2b0c5c75de1dda0e6ac9ca87e8828a639440d53b8885681",
-      "animatedSha256": "70d7d65f8cd9e949dbe779e949954633702581359b0d6fdfbad6740819e8833e",
+      "animatedSha256": "c296737965e6af99238b3cf0856e50bd20c9e966b305d05fec7601a023dd6ae6",
       "stillBytes": 74244,
-      "animatedBytes": 970848,
+      "animatedBytes": 970516,
       "animationQuality": 85,
-      "approval": "Operator accepted local preview; in-game QA pending"
+      "approval": "Operator selected original-preserving variant; QA_PENDING",
+      "animationEnhancement": "original-energy-sweep-v1",
+      "animationInputSha256": "70d7d65f8cd9e949dbe779e949954633702581359b0d6fdfbad6740819e8833e",
+      "sourceDimensions": [
+        384,
+        384
+      ],
+      "native3x": false,
+      "qaStatus": "QA_PENDING",
+      "processing": "Existing 12 decoded WebP frames; localized color-sensitive rotating energy sweep and orbiting motes; original alpha and static bytes preserved."
     },
     {
       "stem": "crimson-paladin-special",
