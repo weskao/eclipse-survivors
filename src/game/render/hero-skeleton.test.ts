@@ -159,7 +159,7 @@ describe('hero skeleton body pass', () => {
     function pose() {
       rotate.mockClear()
       const sample = sampleHeroAnimation(state, hero)
-      expect(rig.draw(ctx, 'shadowblade', sample, state.worldClock)).toBe(true)
+      expect(rig.draw(ctx, 'shadowblade', { ...sample, actionPhase: .99 }, state.worldClock)).toBe(true)
       const [arm, torso, weapon] = rotate.mock.calls.map(([angle]) => angle)
       expect(weapon).toBeCloseTo(arm!)
       return { sample, localArm: arm! - torso!, torso: torso! }
@@ -184,6 +184,49 @@ describe('hero skeleton body pass', () => {
     expect(actual.sample).toMatchObject({ pose: 'cast', special: true })
     expect(actual.sample.phase).toBeCloseTo(.5)
     expect(actual.localArm).toBeCloseTo(-.5)
+  })
+
+  it('plays one-shot prep from cooldown phase and never blends a single-frame hold away', () => {
+    const { image, factory } = createImage()
+    Object.assign(image, { complete: true, naturalWidth: 64, naturalHeight: 64 })
+    const ctx = createFakeCtx().ctx
+    const rotate = vi.spyOn(ctx, 'rotate')
+    const bones: HeroRigClip['bones'] = clip.bones.map((bone, i) => ({ ...bone, motion: 0, ...(i === 0 ? { angles: {
+      windup: [[0, .05], [1, .45]], hold: [[0, .45], [1, .72]], attack: [[0, -.3], [1, -.3]],
+    } } : {}) }))
+    const rig = createHeroSkeleton([{ ...clip, poses: [...clip.poses, 'windup', 'hold'], bones }], true, factory)
+    const angle = (clock: number, next: Partial<HeroAnimation> = {}) => {
+      rotate.mockClear()
+      expect(rig.draw(ctx, 'shadowblade', { ...anim, phase: .89, ...next }, clock)).toBe(true)
+      return rotate.mock.calls[0]![0]
+    }
+    expect(angle(0)).toBe(0)
+    expect(angle(.012, { actionStage: 'windup', actionPhase: .25 })).toBe(0)
+    expect(angle(.024, { actionStage: 'windup', actionPhase: .5 })).toBeCloseTo(.125)
+    expect(angle(.036, { actionStage: 'windup', actionPhase: .8 })).toBeCloseTo(.37)
+    // A 30ms hold can yield just this one sample before release. It owns the pose immediately.
+    expect(angle(.043, { actionStage: 'hold', actionPhase: .5 })).toBeCloseTo(.585)
+    const release = { pose: 'attack', actionStage: 'release', phase: .1 } as const
+    expect(angle(.050, release)).toBeCloseTo(.585)
+    expect(angle(.066, release)).toBeCloseTo(.1425)
+    expect(angle(.082, release)).toBeCloseTo(-.3)
+  })
+
+  it('does not load or substitute idle/run phase for an unowned or malformed prep sample', () => {
+    const { image, factory } = createImage()
+    Object.assign(image, { complete: true, naturalWidth: 64, naturalHeight: 64 })
+    const ctx = createFakeCtx().ctx
+    const [first, ...rest] = clip.bones
+    const part: NonNullable<typeof first> = { ...first!, angles: { hold: [[0, .2], [1, .6]] } }
+    const rig = createHeroSkeleton([{ ...clip, poses: [...clip.poses, 'hold'], bones: [part, ...rest] }], true, factory)
+    for (const actionPhase of [undefined, NaN, Infinity, -Infinity, -.01, 1.01]) {
+      expect(rig.draw(ctx, 'shadowblade', { ...anim, phase: .33, actionStage: 'hold', actionPhase }, 0)).toBe(false)
+    }
+    expect(rig.draw(ctx, 'shadowblade', { ...anim, actionStage: 'windup', actionPhase: .1 }, 0)).toBe(false)
+    expect(rig.draw(ctx, 'shadowblade', { ...anim, actionStage: 'hold', actionPhase: .1, reducedMotion: true }, 0)).toBe(false)
+    expect(factory).not.toHaveBeenCalled()
+    expect(rig.draw(ctx, 'shadowblade', { ...anim, actionStage: 'hold', actionPhase: 0 }, 0)).toBe(true)
+    expect(factory).toHaveBeenCalledTimes(1)
   })
 
   it('blends authored poses from the last visible transform, but not across a legacy fallback', () => {
