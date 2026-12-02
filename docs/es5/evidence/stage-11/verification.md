@@ -32,3 +32,7 @@ Base 671f07fab09bb1270cb4ca1dc4027ede72a2d368; original controller blob 2a9d94af
 
 ## Chapter original audio review
 Base de4fac4d78c172fb30ed596db901da9101b369d6. Missing chapter score/cue entries RED 9 → actual table/finite phrase checks GREEN 9/9; all opening phrases distinct, including legacy. Four original chapter/Boss P1-P3 motifs and 5 original cue phrases. Added scheduler and tone-table Vitest, responsive local gesture-only review page `tests/es5/chapter-iv-audio/index.html`, one existing audio context, independent volumes, no account storage, cancel RAF/interrupt on hidden, dispose on pagehide. These authored audio candidates are listenable in the isolated preview; gameplay binding intentionally remains open until actual chapter/B05/B06 runtime and original art are implemented/approved. Full exact-head CI, audible mix and device QA pending.
+
+
+## Audio compatibility regression follow-up
+Full CI RED on 77438b55153238d7b8c39c4a2f232d4bfd9e2c90. Exact legacy cooldown fixture retained; explicitly assert new chapter cue cooldowns. Isolated actual table check RED → GREEN; full suite rerun pending. No production audio values changed.
