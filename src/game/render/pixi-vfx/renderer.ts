@@ -305,7 +305,18 @@ export async function createPixiBossRenderer(): Promise<PixiBossRenderer> {
     rig.pose(f.snapshot.bodyMotion!, f.clock, f.x, f.y, f.size)
     missileLayer.visible = false; impactLayer.visible = false; heroLayer.visible = false; phaseLayer.visible = false
     rig.root.visible = true
-    try { return composite(f, -f.x, -f.y) } finally { rig.root.visible = false }
+    try {
+      const painted = composite(f, -f.x, -f.y)
+      if (import.meta.env.DEV && painted && f.candidateQa && f.reportPaintTop) {
+        // The body is already drawn: QA bounds failure must never force an
+        // additional classic draw. Bounds use CSS coordinates, not device pixels.
+        try {
+          const top = rig.root.getBounds().minY - f.y
+          if (Number.isFinite(top)) f.reportPaintTop(top)
+        } catch { /* Use the classic HUD anchor if diagnostic bounds are unavailable. */ }
+      }
+      return painted
+    } finally { rig.root.visible = false }
   }
   return { bossRig, bossPhase, projectiles, impacts: release, lastReleaseIds: () => lastReleaseIds, heroSpecial, dispose() {
     if (disposed) return

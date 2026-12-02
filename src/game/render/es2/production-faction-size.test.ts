@@ -158,6 +158,33 @@ describe('BOSS world-sprite hierarchy (visuals only)', () => {
     }
   })
 
+  it('anchors only a painted DEV candidate health bar above the measured body', () => {
+    const state = createState()
+    state.W = 800
+    state.H = 600
+    const boss: Mob = {
+      x: 0, y: 0, type: 'boss', bossArtId: 'eclipse-seraph', bossPhase: 3,
+      hp: 100, max: 200, r: 48, speed: 100, dmg: 10,
+      phase: 0, hit: 0, slow: 0, stagger: 0, kx: 0, ky: 0,
+    }
+    const art = fakeArtwork(true)
+    const atlas = loaded(192, 3)
+    const positions = (available: boolean, top?: number) => {
+      const { ctx } = createFakeCtx()
+      const backings: number[] = []
+      ctx.fillRect = (_x, y) => { if (ctx.fillStyle === '#08070de8') backings.push(y) }
+      drawCharacter(ctx, state, art, {}, boss, 400, 300, false,
+        undefined, undefined, undefined, { image: atlas, phase: 3,
+          rig: () => available, qaRigPaintTop: () => top }, undefined, true)
+      return backings
+    }
+    expect(positions(true, -210)).toEqual([60]) // origin - body height - gap - bezel
+    expect(positions(true, -300)).toEqual([]) // no local bar over a cropped candidate head
+    expect(positions(false, -300)).toEqual(positions(false)) // classic fallback unchanged
+    expect(positions(false)).toHaveLength(1)
+    expect(positions(true, NaN)).toEqual(positions(true))
+  })
+
   it('enlarges the legacy BOSS art fallback by the same ratio without touching its hitbox', () => {
     const state = createState()
     state.W = 800

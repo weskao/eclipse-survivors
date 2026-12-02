@@ -14,6 +14,8 @@ export interface VfxFrame {
 export interface BossRigFrame extends VfxFrame {
   x: number; y: number; size: number; clock: number
   candidateQa?: BossRigCandidateId
+  /** DEV candidate only: CSS pixels relative to the painted boss origin. */
+  reportPaintTop?: (localTop: number) => void
 }
 export interface PixiVfxStats { status: 'idle' | 'loading' | 'ready' | 'fallback' | 'disposed'; projectilePasses: number; releasePasses: number; heroPasses: number; phasePasses?: number; fallbackPasses: number; attackIds: readonly string[] }
 export interface PixiVfxBridge {

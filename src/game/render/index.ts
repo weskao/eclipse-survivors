@@ -232,11 +232,15 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
     const candidateQa = import.meta.env.DEV && boss && assets.bossRigCandidateQa?.(boss)
       || undefined
     const candidateForPhase = candidateQa === (bossId + '/phase-' + phase) ? candidateQa : undefined
+    let candidatePaintTop: number | undefined
     const liveBossArt = boss && bossImage && phase
       ? { image: bossImage, phase,
           body: boss.hp > 0 && bossSnapshot?.id === bossId ? bossSnapshot.bodyMotion : undefined,
           rig: (policy?.bossSkeletalAnimation || candidateForPhase) && boss.hp > 0 && !reduced && vfxFrame && bossSnapshot?.id === bossId && assets.pixiVfx?.bossRig
-            ? (size: number) => assets.pixiVfx!.bossRig!({ ...vfxFrame, x: boss.x + ox, y: boss.y + oy, size, clock: s.worldClock, candidateQa: candidateForPhase }) : undefined,
+            ? (size: number) => assets.pixiVfx!.bossRig!({ ...vfxFrame, x: boss.x + ox, y: boss.y + oy, size, clock: s.worldClock, candidateQa: candidateForPhase,
+                reportPaintTop: import.meta.env.DEV && candidateForPhase ? top => { candidatePaintTop = top } : undefined,
+              }) : undefined,
+          qaRigPaintTop: import.meta.env.DEV && candidateForPhase ? () => candidatePaintTop : undefined,
           motion: boss.hp > 0 && bossSnapshot && bossSnapshot.id === bossId && motionReference?.id === bossId ? { image: motionReference.image, snapshot: bossSnapshot } : undefined,
           reportRenderer: import.meta.env.DEV && assets.bossRigQa && boss.hp > 0 && bossSnapshot?.id === bossId
             ? (renderer: BossBodyRenderer, rigDrawSizePx?: number) => {

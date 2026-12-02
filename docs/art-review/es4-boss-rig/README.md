@@ -103,6 +103,15 @@ connected; P3 extends near the portrait edge and HP/effects can obscure some
 details. The ice wing span remains shorter than the canonical illustration.
 Keep QA_PENDING until full animation, density and look acceptance.
 
+## Unobstructed DEV face/halo review
+
+An actually painted candidate positions its local HP bar above the live
+Pixi artwork bounds rather than the classic sheet's head-height heuristic.
+If there is no safe vertical room, the local bar stays out of the actor and
+the standard boss HUD still shows health. All four P3 candidate bodies painted
+with an overhead bar at 1× desktop CSS coordinates. Failed or unsupported rigs
+and the release player presentation retain their original health anchors.
+
 ## Real phase-change fallback
 
 All four bosses were transformed on the same living encounter through
