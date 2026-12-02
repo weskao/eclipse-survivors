@@ -87,8 +87,8 @@ All 48 exact idle facings now pass native 3× calibrated crop checks, including 
 | Ranger | E, SE, S, SW, W, NW, N, NE | E, SE, S, W |
 | Wizard | E, SE, S, SW, W, NW, N, NE | E, SE, S, W |
 | Shadowblade | E, SE, S, SW, W, NW, N, NE | E, SE, S |
-| Spirit Summoner | E, SE, S, SW, W, NW, N, NE | E, SE |
-| Crimson Paladin | E, SE, S, SW, W, NW, N, NE | SE, S, W |
+| Spirit Summoner | E, SE, S, SW, W, NW, N, NE | E, SE, S |
+| Crimson Paladin | E, SE, S, SW, W, NW, N, NE | SE, S, W, N |
 
 Guarded real desktop keyboard and portrait game controls verified the listed action integration: exact-direction native body ownership, real projectile/swipe or Q effects including damage or barrier/cooldown, and return to the correct idle route. The fixture and read-only telemetry are DEV-only, and the browser harness blocks requests outside the local test origin. Unsupported states and directions preserve existing same-hero animation. All eight directions for non-idle actions, device/release approval and production activation remain open.
 
@@ -149,3 +149,5 @@ Ranger E now uses exact native left-bow basic release and a separately keyed Sta
 Wizard W now uses exact native basic cast and Q while preserving previously verified west hurt. Desktop and portrait guarded the real magic projectile, Q area effect, damage, recovery and same-hero SW fallback. The right-hand staff remains on the original grip; the separately articulated open left palm leads the two distinct motions. Basic and Q each now cover 19/48.
 
 Ranger NW now shows exact native defeat and victory. Both desktop and portrait proved real zero-HP defeat settling at phase 1 and holding through three stable Canvas paints, a real Quick boss kill with a complete victory-loop wrap, and same-hero E outcome fallback. The battle QA runner now supports exact per-hero facing matrices, preserves per-case evidence, and retries one browser transport closure in a fresh process without suppressing assertion failures or allowing external network access. Shadowblade S adds distinct exact dagger basic and Q; real effects, stealth, damage, idle recovery and SW controls passed both devices. Development review totals: basic and Q 20/48 each; death and victory 2/48 each.
+
+Spirit Summoner S basic cast and Spirit Rally use the original anatomical right-hand staff; Paladin N basic and Holy Bulwark preserve the original rear-cloak sword occlusion and left shield. Guarded desktop and portrait Battle passed original projectiles, skill effects, real damage or barrier, idle recovery, and same-hero SW/E unsupported controls. Existing north hurt remains unchanged. Exact native basic and Q are 22/48 each in review.
