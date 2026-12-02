@@ -1,0 +1,98 @@
+{
+  "status": "QA_PENDING",
+  "rigId": "infernal-titan/phase-3",
+  "boss": "infernal-titan",
+  "phase": 3,
+  "batch": 46,
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "experimentalOptIn": true,
+  "sourceSheetPixels": [
+    1536,
+    1024
+  ],
+  "sourceSheetSHA256": "ae3807b037e03a4be891abbc72d023e08a7260d20275b360abe015f3f40aa475",
+  "sourceGenerationId": "9213a7b9-c33a-43da-b3de-0818e94b24ce",
+  "reference": "src/assets/es2/production/bosses/infernal-titan-phases@3x.webp at c8557f42a1c41f8ec2bf8f21364705130ac2b300",
+  "notes": "Phase attachment candidates only; original pixels, dominant alpha component at threshold 64 plus six-pixel fringe, 12px transparent padding. Review cutout edges, anatomy, pivots, handedness, density and canonical identity. Titan torsos already include a core: do not overlay standalone core without calibrated replacement. No runtime activation.",
+  "parts": [
+    {
+      "id": "head",
+      "file": "head.webp",
+      "png": "head.png",
+      "sourceCrop": [
+        13,
+        497,
+        510,
+        996
+      ],
+      "sourcePixels": [
+        521,
+        523
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        509,
+        511
+      ],
+      "sourceEdgeContact": [],
+      "pngSHA256": "32f7e5538d9987ade901e376d2b26509867b64e022c59881aa66a946d66c3834",
+      "native3x": "UNVERIFIED",
+      "bytes": 126714,
+      "webpSHA256": "dfb38a5038820597d9629509392e7b841d46f60bfd69a4ea4b759740d2aed87c"
+    },
+    {
+      "id": "torso",
+      "file": "torso.webp",
+      "png": "torso.png",
+      "sourceCrop": [
+        545,
+        497,
+        1092,
+        1012
+      ],
+      "sourcePixels": [
+        571,
+        539
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        559,
+        527
+      ],
+      "sourceEdgeContact": [],
+      "pngSHA256": "96ce29cb4f4f3f4a7cd7b9f093f3d89b2505231ce3433da0d708f2fc0eed7b67",
+      "native3x": "UNVERIFIED",
+      "bytes": 167376,
+      "webpSHA256": "bfb34c3fba254df64a2b054d6eeb21c312c56521182c791aa285dec087806d67"
+    },
+    {
+      "id": "core",
+      "file": "core.webp",
+      "png": "core.png",
+      "sourceCrop": [
+        1126,
+        548,
+        1508,
+        951
+      ],
+      "sourcePixels": [
+        406,
+        427
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        394,
+        415
+      ],
+      "sourceEdgeContact": [],
+      "pngSHA256": "fb943286e3c3ea30d4f1d4cf51f56f3eccb80c1c3ffffae7ae5b7b42db6e865e",
+      "native3x": "UNVERIFIED",
+      "bytes": 87094,
+      "webpSHA256": "55fceb31839094ffea952586347d741f6dab3afd9d42396fa3645e2128987935"
+    }
+  ]
+}

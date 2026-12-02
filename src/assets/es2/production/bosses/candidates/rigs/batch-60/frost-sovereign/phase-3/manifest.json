@@ -1,0 +1,115 @@
+{
+  "status": "QA_PENDING",
+  "batch": 60,
+  "boss": "frost-sovereign",
+  "phase": 3,
+  "rigId": "frost-sovereign/phase-3",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "0c4a66f0ad7dba871ef9fae40c6f5c4d542e7e52",
+  "notes": "Original-pixel cloth study, connected-alpha selection and 12px guard; no resizing. No production activation.",
+  "parts": [
+    {
+      "id": "robe-front",
+      "file": "robe-front.webp",
+      "png": "robe-front.png",
+      "sourcePixels": [
+        331,
+        656
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        319,
+        644
+      ],
+      "crop": [
+        690,
+        8,
+        997,
+        640
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "81c453c94acf470df15e6800629db3a68145dd0c85c2327eaaf0a8e2eea994a6",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "d80edd75-9348-4578-bd69-dbf7cf83aa06",
+      "sourceSheetPixels": [
+        1199,
+        1312
+      ],
+      "sourceSheetSHA256": "a383641d9aaa3f8379ed275e817e7935b7796465829e71458305232668eabf3a",
+      "reviewNotes": "Provisional cloth/ice drape. Verify against canonical silhouette; do not overlay a complete existing robe.",
+      "bytes": 50338,
+      "webpSHA256": "4c3b7a4dbe372ad029327b877be2966280ac923d9b2f72161b997d895058eb81"
+    },
+    {
+      "id": "robe-left",
+      "file": "robe-left.webp",
+      "png": "robe-left.png",
+      "sourcePixels": [
+        518,
+        673
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        506,
+        661
+      ],
+      "crop": [
+        25,
+        650,
+        519,
+        1299
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "411e58fb6a730d2a06c6f7e6a25ddcdfc448768ea6615df41de0a6d1b4337421",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "d80edd75-9348-4578-bd69-dbf7cf83aa06",
+      "sourceSheetPixels": [
+        1199,
+        1312
+      ],
+      "sourceSheetSHA256": "a383641d9aaa3f8379ed275e817e7935b7796465829e71458305232668eabf3a",
+      "reviewNotes": "Provisional cloth/ice drape. Verify against canonical silhouette; do not overlay a complete existing robe.",
+      "bytes": 54888,
+      "webpSHA256": "917768449ef1bbc00aeb53f523e220ee63eaebf07c21dc42363226d0b7a4ee78"
+    },
+    {
+      "id": "robe-right",
+      "file": "robe-right.webp",
+      "png": "robe-right.png",
+      "sourcePixels": [
+        536,
+        667
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        524,
+        655
+      ],
+      "crop": [
+        676,
+        649,
+        1188,
+        1292
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "a4b194503b59d909cee1e2ad5ba4d9664d00ed3915138e83d6b2c50fad7fbc95",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "d80edd75-9348-4578-bd69-dbf7cf83aa06",
+      "sourceSheetPixels": [
+        1199,
+        1312
+      ],
+      "sourceSheetSHA256": "a383641d9aaa3f8379ed275e817e7935b7796465829e71458305232668eabf3a",
+      "reviewNotes": "Provisional cloth/ice drape. Verify against canonical silhouette; do not overlay a complete existing robe.",
+      "bytes": 57450,
+      "webpSHA256": "6986c87a424be4152dc69f24b7eeded629236cf3182000fda7dba235c8b67407"
+    }
+  ]
+}

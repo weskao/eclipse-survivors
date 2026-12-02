@@ -1,0 +1,298 @@
+{
+  "status": "QA_PENDING",
+  "rigId": "abyss-monarch/phase-2",
+  "boss": "abyss-monarch",
+  "phase": 2,
+  "batch": 39,
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "experimentalOptIn": true,
+  "sourceSheetPixels": [
+    1254,
+    1254
+  ],
+  "sourceSheetSHA256": "32440ae579db5249da81bb6e649ef539af103c9f57566a9681d610cae2ab3aa0",
+  "sourceGenerationId": "6aa25a40-e901-460e-bd2e-8deccf591b3d",
+  "notes": "Nine isolated components cropped from a single authored part sheet, not animation cells; no resizing, 12px transparent guard. Identity, joints, alignment, actual 3x density and release admission pending. Crescent symmetric attachment reused by mirroring, arms separately authored.",
+  "parts": [
+    {
+      "id": "head",
+      "file": "head.webp",
+      "png": "head.png",
+      "sourceCell": [
+        0,
+        0,
+        418,
+        418
+      ],
+      "crop": [
+        58,
+        6,
+        369,
+        411
+      ],
+      "sourcePixels": [
+        335,
+        429
+      ],
+      "alphaBounds": [
+        21,
+        22,
+        313,
+        407
+      ],
+      "pngSHA256": "4fdc545b8020a365b93f4308bae9d6e58331816449cfd24b61549abaa6a08d89",
+      "native3x": "UNVERIFIED",
+      "bytes": 77546,
+      "webpSHA256": "404f66e6a593a5ee047912cf40404951168dc24ab2a261ed6e3d0dcde2097c2a"
+    },
+    {
+      "id": "torso",
+      "file": "torso.webp",
+      "png": "torso.png",
+      "sourceCell": [
+        418,
+        0,
+        418,
+        418
+      ],
+      "crop": [
+        17,
+        5,
+        398,
+        415
+      ],
+      "sourcePixels": [
+        405,
+        434
+      ],
+      "alphaBounds": [
+        22,
+        21,
+        384,
+        413
+      ],
+      "pngSHA256": "705f62b2fcc3440e359c1eb3ebe7fa4424f682ab1a269582955d8876c2b13e24",
+      "native3x": "UNVERIFIED",
+      "bytes": 98578,
+      "webpSHA256": "cc0e84423e8a05f4256d0176a854e91997c5c5b4480346ff57a7427eca619446"
+    },
+    {
+      "id": "cloak",
+      "file": "cloak.webp",
+      "png": "cloak.png",
+      "sourceCell": [
+        836,
+        0,
+        418,
+        418
+      ],
+      "crop": [
+        13,
+        5,
+        410,
+        416
+      ],
+      "sourcePixels": [
+        421,
+        435
+      ],
+      "alphaBounds": [
+        21,
+        20,
+        399,
+        414
+      ],
+      "pngSHA256": "16eeec4d3356629e0d40c7f1b05a44d30f4564a1c30434bf1241eee819bf10f3",
+      "native3x": "UNVERIFIED",
+      "bytes": 88748,
+      "webpSHA256": "5806cc1c8347e51959f3d8b3786b56320e9c4492976374cfb2d8cdfdbff31f69"
+    },
+    {
+      "id": "upper-left",
+      "file": "upper-left.webp",
+      "png": "upper-left.png",
+      "sourceCell": [
+        0,
+        418,
+        418,
+        418
+      ],
+      "crop": [
+        69,
+        9,
+        329,
+        414
+      ],
+      "sourcePixels": [
+        284,
+        429
+      ],
+      "alphaBounds": [
+        22,
+        21,
+        263,
+        407
+      ],
+      "pngSHA256": "594bafdd69f06f3bac02ed9431823c4a89079c1dbf8c9733196f717d4dd2e105",
+      "native3x": "UNVERIFIED",
+      "bytes": 55020,
+      "webpSHA256": "e3181155d00c5591e3e73a2d43f421347c056b76e5100ee2ede3bd41261c92fa"
+    },
+    {
+      "id": "fore-left",
+      "file": "fore-left.webp",
+      "png": "fore-left.png",
+      "sourceCell": [
+        418,
+        418,
+        418,
+        418
+      ],
+      "crop": [
+        75,
+        10,
+        325,
+        403
+      ],
+      "sourcePixels": [
+        274,
+        417
+      ],
+      "alphaBounds": [
+        23,
+        23,
+        253,
+        395
+      ],
+      "pngSHA256": "8c1cb9be5779153021bd06650904abd0da5b255f530c84d4a3c7501e338eab6b",
+      "native3x": "UNVERIFIED",
+      "bytes": 48746,
+      "webpSHA256": "935838dfbde27bcd85f7217a27fb0b02e1386b93ee490d5ef270d1c5d246c033"
+    },
+    {
+      "id": "upper-right",
+      "file": "upper-right.webp",
+      "png": "upper-right.png",
+      "sourceCell": [
+        836,
+        418,
+        418,
+        418
+      ],
+      "crop": [
+        85,
+        9,
+        346,
+        412
+      ],
+      "sourcePixels": [
+        285,
+        427
+      ],
+      "alphaBounds": [
+        23,
+        22,
+        263,
+        405
+      ],
+      "pngSHA256": "f57b26559b13e525211cef13e3cac9c5cf1a3426cb2d8f3bba90545beac8a767",
+      "native3x": "UNVERIFIED",
+      "bytes": 56866,
+      "webpSHA256": "943104e1c84fd7220ac829e4444955b25f43d6abb33c1f16740d1ffaab4c30d0"
+    },
+    {
+      "id": "fore-right",
+      "file": "fore-right.webp",
+      "png": "fore-right.png",
+      "sourceCell": [
+        0,
+        836,
+        418,
+        418
+      ],
+      "crop": [
+        92,
+        10,
+        354,
+        413
+      ],
+      "sourcePixels": [
+        286,
+        427
+      ],
+      "alphaBounds": [
+        21,
+        21,
+        263,
+        405
+      ],
+      "pngSHA256": "e71e4874be15f52fa288ee10e2fd12b81432532915755d07357ce4c63e2d8b31",
+      "native3x": "UNVERIFIED",
+      "bytes": 52454,
+      "webpSHA256": "44bb5e11eecdfaa2483460e6fec8f9c7d54f5b2df18904473e2d988824bf1fee"
+    },
+    {
+      "id": "crescent",
+      "file": "crescent.webp",
+      "png": "crescent.png",
+      "sourceCell": [
+        418,
+        836,
+        418,
+        418
+      ],
+      "crop": [
+        20,
+        9,
+        398,
+        406
+      ],
+      "sourcePixels": [
+        402,
+        421
+      ],
+      "alphaBounds": [
+        22,
+        21,
+        379,
+        398
+      ],
+      "pngSHA256": "4ab99e1e4a8aa4f4fb0ea51bed50f2f6650caa9f0feeecca0e04339387fd89b9",
+      "native3x": "UNVERIFIED",
+      "bytes": 70306,
+      "webpSHA256": "034f6ecf9c3742fc6bd1dcae71736cb32f44634c08977a8b66dcf0a7f974eb20"
+    },
+    {
+      "id": "orb",
+      "file": "orb.webp",
+      "png": "orb.png",
+      "sourceCell": [
+        836,
+        836,
+        418,
+        418
+      ],
+      "crop": [
+        66,
+        72,
+        325,
+        328
+      ],
+      "sourcePixels": [
+        283,
+        280
+      ],
+      "alphaBounds": [
+        23,
+        21,
+        260,
+        259
+      ],
+      "pngSHA256": "40b6375a5517228e6a936feed52e00bc3017b585d9ca2c7b205fbcf6d9ea7ed9",
+      "native3x": "UNVERIFIED",
+      "bytes": 44906,
+      "webpSHA256": "6ec5a983b7b78acb625eba15a4663c2722484e4f2c677db4fc9d48cc9c2b066b"
+    }
+  ]
+}

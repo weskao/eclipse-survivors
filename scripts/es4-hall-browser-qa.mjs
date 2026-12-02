@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { freemem, totalmem } from 'node:os'
 import { chromium, webkit } from 'playwright'
+import { runHallProfiles } from './hall-profile-runner.mjs'
 
 const target=process.env.PREVIEW_URL??'http://127.0.0.1:4173/'
 const dir='artifacts/es4-hall-browser'
@@ -32,11 +33,8 @@ async function assertHit(button,label){
   assert.ok(info.height>=43&&info.width>0&&info.left>=-1&&info.right<=info.vw+1&&info.top>=-1&&info.bottom<=info.vh+1&&info.hit,label+': '+JSON.stringify(info))
 }
 for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
-  for(const [device,width,height,touch] of sizes){
-    // Isolate browser lifetime per viewport so a previous context cannot retain resources.
-    const browser=await driver.launch({headless:true,...(name==='chromium'?{args:['--no-sandbox']}:{})})
+  await runHallProfiles(driver,{headless:true,...(name==='chromium'?{args:['--no-sandbox']}:{})},sizes,async(browser,[device,width,height,touch])=>{
     browser.on('disconnected',()=>console.log('Hall browser disconnected: '+name+'/'+device))
-    try{
       const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,hasTouch:touch,isMobile:touch,locale:'zh-TW'})
       const page=await context.newPage()
       let lastAction='open lobby'
@@ -141,6 +139,10 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
         await fx.waitFor()
         assert.match(await fx.locator('.hall-wave').first().evaluate(el=>getComputedStyle(el).animationName),/hall-awaken/)
         assert.match(await confirm.locator('[data-hall-confirm-fx]').evaluate(el=>getComputedStyle(el).animationName),/hall-confirm-pulse/)
+        const fx=hall.locator('[data-hall-node="offense-edge"] .hall-ring [data-hall-upgraded]')
+        await fx.waitFor()
+        assert.match(await fx.locator('.hall-wave').first().evaluate(el=>getComputedStyle(el).animationName),/hall-awaken/)
+        assert.match(await confirm.locator('[data-hall-confirm-fx]').evaluate(el=>getComputedStyle(el).animationName),/hall-confirm-pulse/)
         await assertHit(confirm,name+'/'+device+'/after purchase')
         await page.screenshot({path:dir+'/'+name+'-'+device+'-purchase.png'})
         const floating=page.locator('.hall-detail--floating[data-open="true"]')
@@ -203,7 +205,6 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
         console.error('Hall browser failure: '+name+'/'+device)
         throw error
       }finally{await context.close()}
-    }finally{await browser.close()}
-  }
+  })
 }
 console.log('PASS '+report.length+' real application viewport checks')

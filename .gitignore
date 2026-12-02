@@ -10,3 +10,5 @@ public/audio/eclipse-overture.wav
 .env.local
 .env.*.local
 .firebase/
+# Local browser-QA captures written by scripts/*-browser-qa.mjs and similar.
+/artifacts/

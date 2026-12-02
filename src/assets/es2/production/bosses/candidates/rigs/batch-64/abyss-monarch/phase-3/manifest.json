@@ -1,0 +1,47 @@
+{
+  "status": "QA_PENDING",
+  "batch": 64,
+  "boss": "abyss-monarch",
+  "phase": 3,
+  "rigId": "abyss-monarch/phase-3",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "d5e330259796e9a75fef72eada8b438425d91019",
+  "notes": "RGB checkerboard removal; approximate soft alpha from luminance/saturation; plume color and transparency require review. No resizing. Alternate part only, never overlay the prior part.",
+  "parts": [
+    {
+      "id": "orb",
+      "file": "orb.webp",
+      "png": "orb.png",
+      "sourcePixels": [
+        589,
+        543
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        577,
+        531
+      ],
+      "crop": [
+        1095,
+        208,
+        1660,
+        727
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "ba7149a89f442de1f1ac2cf9e08090fd53ab1b33e3e0f7ba8849a208f95826c2",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "149072a3-bb86-4e02-847c-0d107c8a2f9f",
+      "sourceSheetPixels": [
+        1774,
+        887
+      ],
+      "sourceSheetSHA256": "e0f7d982d8cdb22716e7d068b122f4f8201761edd2925ad967cb74369d6172a6",
+      "reviewNotes": "RGB checkerboard removal; approximate soft alpha from luminance/saturation; plume color and transparency require review.",
+      "bytes": 55586,
+      "webpSHA256": "b98ae736f917f97feb82433511317cd83a0f8578c6d144c9ab5643eaff109c67"
+    }
+  ]
+}

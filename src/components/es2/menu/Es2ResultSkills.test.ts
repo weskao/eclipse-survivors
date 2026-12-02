@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { setLocale, t } from '../../../i18n'
@@ -126,4 +127,11 @@ describe('desktop preview and bounded equipment pages', () => {
       expect(document.querySelector('[data-result-skill="hero-active"]')).not.toBeNull()
     } finally { w.unmount() }
   })
+})
+
+it('keeps result selection paint on the skill icon and removes the filled detail surface', () => {
+  const source = readFileSync('src/components/es2/menu/Es2ResultSkills.vue', 'utf8')
+  expect(source).toMatch(/\.es2-result-skill\{[^}]*-webkit-tap-highlight-color:transparent/)
+  expect(source).toMatch(/\.es2-result-skill-detail\{[^}]*background:transparent/)
+  expect(source).toMatch(/\.es2-result-skill:focus-visible \.es2-result-skill-icon/)
 })

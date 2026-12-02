@@ -25,7 +25,7 @@ function select(item: MenuChoice): void {
       @click="select(item)">
       <span v-if="item.rarity === 'legendary'" class="es3-legend-frame" data-es3-legend-frame aria-hidden="true"></span>
       <div class="es2-card-art">
-        <picture v-if="item.imageSrc">
+        <picture v-if="item.imageSrc" :key="`${item.imageSrc}|${item.reducedMotionSrc ?? ''}`">
           <source v-if="item.reducedMotionSrc" media="(prefers-reduced-motion: reduce)" :srcset="item.reducedMotionSrc" />
           <img :src="item.imageSrc" @error="fallbackSkillImage($event, item.reducedMotionSrc)" :alt="t('{name} 插畫', { name: t(item.title) })" loading="lazy" decoding="async" draggable="false" />
         </picture>

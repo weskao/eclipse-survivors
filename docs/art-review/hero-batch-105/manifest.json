@@ -1,0 +1,438 @@
+{
+  "batch": 105,
+  "hero": "spirit-summoner",
+  "status": "QA_PENDING",
+  "native3x": false,
+  "references": [
+    {
+      "path": "src/assets/es2/production/heroes/spirit-summoner/candidates/n-2026-11-24-batch-4/run-n-4frames@3x.webp",
+      "gitBlob": "8e7c86c746c9691524178ed22a1e5d9a17b55a84"
+    },
+    {
+      "path": "src/assets/es2/production/heroes/spirit-summoner/candidates/nw-2026-11-25-batch-12/run-nw-4frames@3x.webp",
+      "gitBlob": "3ec435fcd992b842f371dba0cbc842fd33d06188"
+    }
+  ],
+  "generatedSource": {
+    "file": "source-sheet.png",
+    "sha256": "ebcfd3ca236e4fc67060e4acc6c626179b68d1f0c2c8af3e745d05a9b62cf3fa",
+    "dimensions": [
+      1199,
+      1312
+    ],
+    "alphaCleanup": "zero alpha <= 2 only; no resampling; 12px transparent padding"
+  },
+  "limits": [
+    "North candidate parts only. A/B anatomical sides not verified.",
+    "Staff shape and armor details differ from canonical; do not replace the existing weapon.",
+    "No calibrated pivots or display envelope; no production registration.",
+    "NE reference could not be decoded; NW redraw rejected."
+  ],
+  "parts": [
+    {
+      "id": "hair-crown",
+      "file": "n-hair-crown.webp",
+      "direction": "N",
+      "source": {
+        "size": [
+          382,
+          442
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          370,
+          430
+        ],
+        "alphaSha256": "9ba788c405f93947d280e9980d81f09309592e0a978a06f40f714d42fb127851",
+        "sha256": "83ccadf97439e88262e52a011d1958f25d11c914ce13068477db734377100675",
+        "bytes": 246080
+      },
+      "sourceCrop": [
+        29,
+        15,
+        387,
+        433
+      ],
+      "native3x": false,
+      "status": "QA_PENDING",
+      "pivot": null,
+      "maximumDisplay": null,
+      "webp": {
+        "size": [
+          382,
+          442
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          370,
+          430
+        ],
+        "alphaSha256": "9ba788c405f93947d280e9980d81f09309592e0a978a06f40f714d42fb127851",
+        "sha256": "a0337a8331648a02f9c116a2ef75845bdcf594a63a232d4b73ff00bed888028d",
+        "bytes": 51022
+      }
+    },
+    {
+      "id": "torso-underlay",
+      "file": "n-torso-underlay.webp",
+      "direction": "N",
+      "source": {
+        "size": [
+          276,
+          411
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          264,
+          399
+        ],
+        "alphaSha256": "49a41d0564bb84338d276165c34faf134c12bc42ddc209829570f564418b8f28",
+        "sha256": "08a3f2c8512d0fbd1ce591d786b30ae094551c1c86af8274d781dc2e60ed24d5",
+        "bytes": 159244
+      },
+      "sourceCrop": [
+        474,
+        21,
+        726,
+        408
+      ],
+      "native3x": false,
+      "status": "QA_PENDING",
+      "pivot": null,
+      "maximumDisplay": null,
+      "webp": {
+        "size": [
+          276,
+          411
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          264,
+          399
+        ],
+        "alphaSha256": "49a41d0564bb84338d276165c34faf134c12bc42ddc209829570f564418b8f28",
+        "sha256": "b2b5f5a0fb7ca91f42ed5b341e650d7da1bccd7efe502bc7db89df7b496f61eb",
+        "bytes": 27560
+      }
+    },
+    {
+      "id": "outer-skirt",
+      "file": "n-outer-skirt.webp",
+      "direction": "N",
+      "source": {
+        "size": [
+          391,
+          411
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          379,
+          399
+        ],
+        "alphaSha256": "8abe5f0f17e8fa7d47c518dd6dcd50199b4d4e0982386f7742b0eee0fe1f504f",
+        "sha256": "04e93eaa45c57006ce96afc00838c2bb212ea2da556048e397b3dd55833471fc",
+        "bytes": 257409
+      },
+      "sourceCrop": [
+        814,
+        28,
+        1181,
+        415
+      ],
+      "native3x": false,
+      "status": "QA_PENDING",
+      "pivot": null,
+      "maximumDisplay": null,
+      "webp": {
+        "size": [
+          391,
+          411
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          379,
+          399
+        ],
+        "alphaSha256": "8abe5f0f17e8fa7d47c518dd6dcd50199b4d4e0982386f7742b0eee0fe1f504f",
+        "sha256": "7a8878e1ccaf6eb72f32e289eeee557b98bfef80d549e74a7495ce2ea38d6735",
+        "bytes": 43046
+      }
+    },
+    {
+      "id": "inner-skirt",
+      "file": "n-inner-skirt.webp",
+      "direction": "N",
+      "source": {
+        "size": [
+          389,
+          378
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          377,
+          366
+        ],
+        "alphaSha256": "6243ed471e126490780ee5a16ce87ec575da9e6b78ba2702c804d369e742fba7",
+        "sha256": "ca778e5283a10291387b4ef679f74074bc13f766c419ad5477b65713a013ffc3",
+        "bytes": 218834
+      },
+      "sourceCrop": [
+        19,
+        463,
+        384,
+        817
+      ],
+      "native3x": false,
+      "status": "QA_PENDING",
+      "pivot": null,
+      "maximumDisplay": null,
+      "webp": {
+        "size": [
+          389,
+          378
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          377,
+          366
+        ],
+        "alphaSha256": "6243ed471e126490780ee5a16ce87ec575da9e6b78ba2702c804d369e742fba7",
+        "sha256": "4e42ce9c487179d7adb8461907a91ffb99f5601ebe94e6c23e675c8f1b934ff4",
+        "bytes": 33514
+      }
+    },
+    {
+      "id": "sleeve-arm-a",
+      "file": "n-sleeve-arm-a.webp",
+      "direction": "N",
+      "source": {
+        "size": [
+          250,
+          384
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          238,
+          372
+        ],
+        "alphaSha256": "3a879bbdde7cab6afe13e46d5271faf655b759af53e0ac300fb6139e1afb42de",
+        "sha256": "27be7e218911a1fac1cce3840cac03e1a246bcf7c2d62b3c94ebca585ffa64c7",
+        "bytes": 112799
+      },
+      "sourceCrop": [
+        506,
+        459,
+        732,
+        819
+      ],
+      "native3x": false,
+      "status": "QA_PENDING",
+      "pivot": null,
+      "maximumDisplay": null,
+      "webp": {
+        "size": [
+          250,
+          384
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          238,
+          372
+        ],
+        "alphaSha256": "3a879bbdde7cab6afe13e46d5271faf655b759af53e0ac300fb6139e1afb42de",
+        "sha256": "2a24ef2451ca4187eb4cc1df20373412a50aee5e969c23aa3c66a4e45d7bfbf5",
+        "bytes": 23492
+      }
+    },
+    {
+      "id": "sleeve-arm-b",
+      "file": "n-sleeve-arm-b.webp",
+      "direction": "N",
+      "source": {
+        "size": [
+          261,
+          374
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          249,
+          362
+        ],
+        "alphaSha256": "27a6a764b20508183f7f3bcec8c44b806cb63265d068f78753012b503a8de3d1",
+        "sha256": "450e4c93e60a40c5fb6fb2b87465ee8ee5e0d5c30afbe2b048573e79e9744718",
+        "bytes": 114576
+      },
+      "sourceCrop": [
+        837,
+        465,
+        1074,
+        815
+      ],
+      "native3x": false,
+      "status": "QA_PENDING",
+      "pivot": null,
+      "maximumDisplay": null,
+      "webp": {
+        "size": [
+          261,
+          374
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          249,
+          362
+        ],
+        "alphaSha256": "27a6a764b20508183f7f3bcec8c44b806cb63265d068f78753012b503a8de3d1",
+        "sha256": "5dc46bf3e8045ae55d41f35a016ff3fbee10d34096d924f64c5831c899c619d0",
+        "bytes": 23600
+      }
+    },
+    {
+      "id": "leg-a",
+      "file": "n-leg-a.webp",
+      "direction": "N",
+      "source": {
+        "size": [
+          161,
+          463
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          149,
+          451
+        ],
+        "alphaSha256": "90bece436cd601748fc71d85d9df10731ad64835b79bac3ac7cc66335fc55e85",
+        "sha256": "9747c97103fbf8e328e8e0fc58dcc0a9bc536df9d86604f209a014aed1bc18d6",
+        "bytes": 96810
+      },
+      "sourceCrop": [
+        139,
+        847,
+        276,
+        1286
+      ],
+      "native3x": false,
+      "status": "QA_PENDING",
+      "pivot": null,
+      "maximumDisplay": null,
+      "webp": {
+        "size": [
+          161,
+          463
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          149,
+          451
+        ],
+        "alphaSha256": "90bece436cd601748fc71d85d9df10731ad64835b79bac3ac7cc66335fc55e85",
+        "sha256": "0c354a8dcbf1f918cc1d86351d0dbbb8ac592063988265f50a62f0a74eb0f821",
+        "bytes": 17868
+      }
+    },
+    {
+      "id": "leg-b",
+      "file": "n-leg-b.webp",
+      "direction": "N",
+      "source": {
+        "size": [
+          161,
+          463
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          149,
+          451
+        ],
+        "alphaSha256": "bed37c0a99046ccf4eb0b800a9157ae06db7d985a00559b49de727db5e6b6135",
+        "sha256": "96f76149b1500e1c9f993be712c02b0ce74bcb6920e2a82ab15215ff81d32142",
+        "bytes": 99271
+      },
+      "sourceCrop": [
+        522,
+        847,
+        659,
+        1286
+      ],
+      "native3x": false,
+      "status": "QA_PENDING",
+      "pivot": null,
+      "maximumDisplay": null,
+      "webp": {
+        "size": [
+          161,
+          463
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          149,
+          451
+        ],
+        "alphaSha256": "bed37c0a99046ccf4eb0b800a9157ae06db7d985a00559b49de727db5e6b6135",
+        "sha256": "dfd5db9dc319ad8f95be8934fe10bc2a7f134628b380a80337b7edbf37b768de",
+        "bytes": 18004
+      }
+    },
+    {
+      "id": "staff-candidate",
+      "file": "n-staff-candidate.webp",
+      "direction": "N",
+      "source": {
+        "size": [
+          191,
+          481
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          179,
+          469
+        ],
+        "alphaSha256": "14176ff8841e866ef7ec3a3c614dbb889cd3da68d20d4b6ad14950c04a444d35",
+        "sha256": "88ae6ac0984ab820abd0fcef567676f7154c495a162d472b51cbea5a23570a62",
+        "bytes": 92960
+      },
+      "sourceCrop": [
+        907,
+        835,
+        1074,
+        1292
+      ],
+      "native3x": false,
+      "status": "QA_PENDING",
+      "pivot": null,
+      "maximumDisplay": null,
+      "webp": {
+        "size": [
+          191,
+          481
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          179,
+          469
+        ],
+        "alphaSha256": "14176ff8841e866ef7ec3a3c614dbb889cd3da68d20d4b6ad14950c04a444d35",
+        "sha256": "af3cf9987fc01865952736389dfdeb66aa6cc106cce1e80e9a465ff912af502c",
+        "bytes": 27464
+      }
+    }
+  ]
+}

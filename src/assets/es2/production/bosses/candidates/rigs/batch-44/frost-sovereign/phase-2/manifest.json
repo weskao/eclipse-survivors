@@ -1,0 +1,46 @@
+{
+  "status": "QA_PENDING",
+  "rigId": "frost-sovereign/phase-2",
+  "boss": "frost-sovereign",
+  "phase": 2,
+  "batch": 44,
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "experimentalOptIn": true,
+  "sourceSheetPixels": [
+    1536,
+    1024
+  ],
+  "sourceSheetSHA256": "30bb045b8d466ee22e60a37d84999efc2d891ea47f569c8147d2863d9cac358c",
+  "sourceGenerationId": "173f6317-c82d-4582-b250-83f4d8827999",
+  "reference": "src/assets/es2/production/bosses/frost-sovereign-phases@3x.webp at a0fb70ad815c6833b24b2fe2d32fdc708d08f841",
+  "notes": "Realistic part studies; connected alpha component >32 with 4px fringe, 12px transparent padding; no resampling. Pivots, anatomy, source edge contact, joints and 3x display density require visual QA. Screen-side naming provisional.",
+  "parts": [
+    {
+      "id": "cloak-back",
+      "file": "cloak-back.webp",
+      "png": "cloak-back.png",
+      "sourceCrop": [
+        737,
+        1,
+        1127,
+        331
+      ],
+      "sourcePixels": [
+        414,
+        354
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        402,
+        342
+      ],
+      "sourceEdgeContact": [],
+      "pngSHA256": "8dcea2f5db23eb38f259ae2ece5d2f9f03ec23558cdb382e568c44523d4d92d5",
+      "native3x": "UNVERIFIED",
+      "bytes": 84132,
+      "webpSHA256": "73b496a8d104d9b6f518e348f289d15590622d2a1bf6883e16102074bb339c08"
+    }
+  ]
+}

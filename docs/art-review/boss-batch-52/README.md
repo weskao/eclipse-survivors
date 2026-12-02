@@ -1,0 +1,5 @@
+# ES4 Boss Rig — Batch 52
+
+Infernal Titan phase 3, realistic volcanic rock, bronze armor, magma fissures. Two generated leg candidates split into thigh and shin/foot, plus a separately generated visual-only ring. Original P3 master and source sheets are in the ZIP reference folder only. No resampling or programmatic mirroring. Rigid split is reversible at rest; joint overlap and anatomical alignment require human review, as do fringes, source clipping, native 3x display density and full-body composition. All assets QA_PENDING. The ring is decorative, not a damage zone. No battle runtime or hitbox changes.
+
+Import from repo root on feature/es4-adventurer-hall-skill-ecosystem using /bin/bash -c "$(/usr/bin/unzip -p "$HOME/Downloads/es4-boss-rig-batch-52-titan-joints.zip" import.sh)". Requires python3 with Pillow, node, git, local towebp. Uses staging copies so destructive converters are safe. Only validated WebP and review code enter Git. Script refuses dirty worktrees and existing target directory. Preview: /docs/art-review/boss-batch-52/preview.html on Vite. Test: node --test joint.test.mjs; python3 audit.py.
