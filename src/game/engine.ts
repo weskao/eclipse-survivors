@@ -11,8 +11,8 @@ import { createAudioSystem } from './audio/engine'
 import { BOSS_PHASE_PALETTE } from './audio/boss-phase-sample'
 import { createEs2AudioAdapter } from './audio/es2/adapter'
 import type { AudioSystem } from './audio/types'
-import { attack, dash as heroDash, hit } from './combat'
-import { clearHeroImpact, healthCriticalVersion, rollIncomingCritical } from './health-impact'
+import { attack, damageHero, dash as heroDash, hit } from './combat'
+import { clearHeroImpact, healthCriticalVersion, rollIncomingCritical, sampleHeroImpact } from './health-impact'
 import { getFiringOrigin } from './weapon-geometry'
 import { BALANCE } from './config'
 import { countLivingEnemies, finishBossTiming } from './combat-telemetry'
@@ -53,8 +53,8 @@ import { loadFactionDeathReviewArt, loadProductionFactionArt } from './render/es
 import { directionalAnimationsEnabled, loadProductionHeroes } from './render/es2/production-heroes'
 import { markHeroSpecialAnimation, type HeroAnimation, type HeroPose } from './render/animation'
 import { loadWorldRuntimeImages } from './render/es2/production-world'
-import { setScene } from './scene'
-import { spawnOpeningWave, spawnMob } from './spawn'
+import { sceneIndexAt, setScene } from './scene'
+import { spawnOpeningWave, spawnMob, tickSpawning } from './spawn'
 import { createWaveDirector, type WaveDirector } from './content/director'
 import { pointIsClear } from './world'
 import { actorPose, createState, currentSceneInfo, resetRun, type Pose } from './state'
@@ -66,6 +66,7 @@ import type { AbilityId, ContentEvent, ContentId, EvolutionId, GameHooks, GameMo
 const TREASURE_AUDIO_TIERS = ['common', 'rare', 'epic', 'legendary', 'cursed'] as const
 
 type HeroRigActionMode = 'basic' | 'special'
+type HeroRigImpactMode = 'hurt' | 'death'
 interface HeroRigActionSnapshot {
   readonly pose: HeroPose | 'special'
   readonly direction: number
@@ -77,6 +78,14 @@ interface HeroRigActionSnapshot {
   readonly enemies: number
   readonly damageDealt: number
   readonly damageDelta: number
+  readonly damageTakenDelta: number
+  /** Screen-space recoil octant, opposite the staged contact source. */
+  readonly impactDirection: number | null
+  readonly impactActive: boolean
+  readonly outcome: 'victory' | 'defeat' | null
+  readonly bossDefeated: boolean
+  readonly resultKills: number | null
+  readonly victoryEffectActive: boolean
   readonly targetHp: number
   readonly specialCooldown: number
   readonly barrier: number
@@ -128,6 +137,10 @@ export interface TestApi {
   prepareHeroActiveVideo(): boolean
   /** DEV review only: aim an ordinary strike, or arrange a target for normal Q/HUD input. */
   prepareHeroRigAction(direction: number, mode: HeroRigActionMode): boolean
+  /** DEV review only: deliver real hostile damage after the staged exact-facing strike recovers. */
+  prepareHeroRigImpact(direction: number, mode: HeroRigImpactMode): boolean
+  /** DEV review only: stage Quick's real timed boss and start its finishing strike. */
+  prepareHeroRigVictory(direction: number): boolean
   /** Read-only, live combat facts for the staged review scenario. */
   readonly heroRigAction: HeroRigActionSnapshot | null
   /** Browser-capture scenario, isolated from normal play. */
@@ -385,6 +398,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let heroSpecialization: HeroSpecializationAdapter | ClassicHeroActive | null = null
   let heroRigActionReview: {
     hero: Hero; target: Mob; mode: HeroRigActionMode; baselineDamage: number; specialAt?: number
+    impact?: { at: number; baselineDamageTaken: number; direction: number }
+    victory?: { at?: number }
   } | null = null
   let objectiveRuntime: ObjectiveRuntime | null = null
   let chaosDirector: WaveDirector | null = null
@@ -610,7 +625,13 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     ui.resultSkills = h ? snapshotResultSkills(h, contentRegistry, s) : []
     ui.runResult = stats
     let saveWarning = ''
-    if (chapterScreening) {
+    const victoryReview = import.meta.env.DEV && heroRigActionReview && heroRigActionReview.hero === h && heroRigActionReview.victory
+    if (victoryReview) {
+      // Keep the real result and effects; a time-seeded QA run must never
+      // generate persisted records, rewards, or a wallet settlement.
+      if (win) victoryReview.at = s.worldClock
+      ui.rewards = null
+    } else if (chapterScreening) {
       delete s.chapterWorld
       ui.rewards={embers:0,newAchievements:[],newCosmetics:[]}
     } else if (metaStore) {
@@ -645,7 +666,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     } else {
       ui.rewards = profileStore.recordRun(stats)
     }
-    refreshMeta()
+    if (!victoryReview) refreshMeta()
     const outcome = win ? 'victory' : 'defeat'
     // Enter results and release the adaptive battle score before selecting the
     // terminal theme. Start its first scheduling pass without waiting for rendering.
@@ -1048,7 +1069,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     get vfxCount() { return s.impactWaves.length + s.lightningFx.length + s.swipes.length + s.fx.length },
     get frames() { return frameDrawn },
     get heroRigAction(): HeroRigActionSnapshot | null {
-      if (!import.meta.env.DEV || !heroRigActionQaEnabled() || s.mode !== 'play') return null
+      if (!import.meta.env.DEV || !heroRigActionQaEnabled() || (s.mode !== 'play' && s.mode !== 'result')) return null
       const review = heroRigActionReview
       const hero = s.hero
       if (!review || !hero || review.hero !== hero) return null
@@ -1056,14 +1077,20 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       // Do not sample the renderer here: that would update its pose history on
       // every browser poll. Observe actual strike/cast timing without writes.
       const specialElapsed = s.worldClock - (review.specialAt ?? -Infinity)
-      const special = hero.hp > 0 && specialElapsed >= 0 && specialElapsed < 0.56
+      const special = s.mode === 'play' && hero.hp > 0 && specialElapsed >= 0 && specialElapsed < 0.56
+      const outcome = s.mode === 'result' && ui.runResult ? ui.runResult.victory ? 'victory' : 'defeat' : null
       const pose = special ? 'special' : hero.hp <= 0 ? 'death'
-        : hero.dash > 0 ? 'dash' : hero.inv > 0.45 ? 'hurt'
+        : outcome === 'victory' ? 'victory' : hero.dash > 0 ? 'dash' : hero.inv > 0.45 ? 'hurt'
           : hero.strike > 0 ? s.choice === 'wizard' ? 'cast' : 'attack'
             : hero.moveAmount > 0.15 ? 'run' : 'idle'
       const striking = pose === 'attack' || pose === 'cast'
+      const impactElapsed = review.impact ? s.worldClock - review.impact.at : 0
+      const celebrationElapsed = review.victory?.at === undefined ? 0 : s.worldClock - review.victory.at
       const phase = special ? actionClamp(specialElapsed / 0.56)
-        : striking ? actionClamp((1 - actionClamp(hero.strike / 0.29) - 0.10) / 0.90) : 0
+        : striking ? actionClamp((1 - actionClamp(hero.strike / 0.29) - 0.10) / 0.90)
+          : pose === 'hurt' ? actionClamp(1 - hero.inv / 0.8)
+            : pose === 'death' ? actionClamp(impactElapsed / 0.8)
+              : pose === 'victory' ? (Math.max(0, celebrationElapsed) / 1.2) % 1 : 0
       const direction = pose === 'run' && hero.vx * hero.vx + hero.vy * hero.vy > 1
         ? actionOctant(Math.atan2(hero.vy, hero.vx)) : actionOctant(hero.aimAngle)
       return {
@@ -1075,6 +1102,13 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         enemies: countLivingEnemies(s.mobs, factions?.runtime.enemies),
         damageDealt: s.damageDealt,
         damageDelta: s.damageDealt - review.baselineDamage,
+        damageTakenDelta: review.impact ? s.damageTaken - review.impact.baselineDamageTaken : 0,
+        impactDirection: review.impact?.direction ?? null,
+        impactActive: !!review.impact && !!sampleHeroImpact(hero, s.worldClock),
+        outcome,
+        bossDefeated: s.bossDefeated,
+        resultKills: outcome ? ui.runResult?.kills ?? null : null,
+        victoryEffectActive: s.content.effects.some(effect => effect.id === 'combat-vfx:victory-finish'),
         targetHp: review.target.hp,
         specialCooldown: active?.cooldown ?? 0,
         barrier: active?.barrier ?? 0,
@@ -1191,6 +1225,95 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       heroRigActionReview = { hero, target, mode, baselineDamage: mode === 'basic' ? before : s.damageDealt }
       hud()
       return true
+    },
+    prepareHeroRigImpact(direction, mode) {
+      if (!import.meta.env.DEV || !heroRigActionQaEnabled() || s.mode !== 'play' || ui.worldEventChoice || ui.settingsOpen ||
+          !Number.isInteger(direction) || direction < 0 || direction > 7 || (mode !== 'hurt' && mode !== 'death')) return false
+      const review = heroRigActionReview
+      const hero = s.hero
+      if (!review || !hero || review.hero !== hero || !s.mobs.includes(review.target) || review.target.hp <= 0 ||
+          hero.hp <= 0 || hero.inv > 0 || hero.dash > 0 || hero.strike > 0 || hero.moveAmount > 0.15 ||
+          actionOctant(hero.aimAngle) !== direction) return false
+
+      // The original QA target now lands one hit from the exact facing. Do
+      // not bypass invulnerability/mitigation or set HP, pose, or outcome.
+      const angle = direction * Math.PI / 4
+      const point = [72, 88, 56].map(distance => ({
+        x: hero.x + Math.cos(angle) * distance, y: hero.y + Math.sin(angle) * distance,
+      })).find(candidate => {
+        const p = resolveObstacleCollision(s.currentScene, candidate.x, candidate.y, 18)
+        return Math.hypot(p.x - candidate.x, p.y - candidate.y) < 0.01
+      })
+      if (!point) return false
+      review.target.x = point.x
+      review.target.y = point.y
+      const baselineDamageTaken = s.damageTaken
+      const at = s.worldClock
+      const amount = mode === 'hurt' ? Math.min(24, hero.hp * 0.15) : hero.hp * 16
+      let impact: ReturnType<typeof sampleHeroImpact>
+      damageHero(s, amount, {
+        ...hooks,
+        afterDamage(taken, source, factionSource) {
+          // The normal defeat screen deliberately clears recoil. Observe it
+          // before the canonical damage routine delivers its real end event.
+          impact = sampleHeroImpact(hero, at)
+          hooks.afterDamage?.(taken, source, factionSource)
+        },
+      }, review.target)
+      if (!impact || s.damageTaken <= baselineDamageTaken) return false
+      review.impact = { at, baselineDamageTaken, direction: actionOctant(impact.angle) }
+      if (s.mode === 'play') hud()
+      return mode === 'hurt' ? hero.hp > 0 : hero.hp <= 0 && ui.runResult?.victory === false
+    },
+    prepareHeroRigVictory(direction) {
+      if (!import.meta.env.DEV || !heroRigActionQaEnabled() || s.mode !== 'play' || s.runMode !== 'quick' ||
+          objectiveRuntime || walletAccount || ui.worldEventChoice || ui.settingsOpen ||
+          s.bossSpawned || s.bossDefeated || s.mobs.some(mob => mob.type === 'boss') ||
+          !Number.isInteger(direction) || direction < 0 || direction > 7) return false
+      const hero = s.hero
+      const review = heroRigActionReview
+      if (!hero || !review || review.hero !== hero || review.victory || hero.hp <= 0 || hero.inv > 0 ||
+          hero.dash > 0 || hero.strike > 0 || hero.moveAmount > 0.15 || actionOctant(hero.aimAngle) !== direction) return false
+
+      // Stage only the elapsed Quick-run limit and target. The regular spawner
+      // must mark a genuine boss, combat must kill it, and the next ordinary
+      // step must satisfy the original victory rules.
+      const time = Math.max(s.time, MODES.quick.duration ?? 0, BALANCE.world.duration)
+      const scene = sceneIndexAt(time)
+      const angle = direction * Math.PI / 4
+      const forward = { x: Math.cos(angle), y: Math.sin(angle) }
+      const grip = s.choice === 'knight' ? { x: 0, y: 0 } : getFiringOrigin(s.choice, forward.x < -0.5 ? -1 : 1)
+      const safeHero = resolveObstacleCollision(scene, hero.x, hero.y, 17)
+      if (Math.hypot(safeHero.x - hero.x, safeHero.y - hero.y) >= 0.01) return false
+      const point = [86, 100, 112, 74, 128].map(distance => ({
+        x: hero.x + grip.x + forward.x * distance, y: hero.y + grip.y + forward.y * distance,
+      })).find(candidate => {
+        const safe = resolveObstacleCollision(scene, candidate.x, candidate.y, 48 * 0.65)
+        return Math.hypot(candidate.x - hero.x, candidate.y - hero.y) < hero.range + 48 &&
+          Math.hypot(safe.x - candidate.x, safe.y - candidate.y) < 0.01
+      })
+      if (!point) return false
+
+      review.victory = {}
+      review.mode = 'basic'
+      review.baselineDamage = s.damageDealt
+      s.time = time
+      if (scene !== s.currentScene) setScene(s, scene, false, hooks)
+      s.mobs = []; s.enemyShots = []; s.shots = []; s.swipes = []
+      factions?.reset()
+      s.spawnT = Math.max(s.spawnT, 10)
+      hero.need = Math.max(hero.need, 10000)
+      tickSpawning(s, 0, hooks, bossAdapter?.spawn, factions?.runtime.enemies.length ?? 0, factions ?? undefined)
+      const boss = s.mobs.find(mob => mob.type === 'boss' && mob.hp > 0)
+      if (!boss || !s.bossSpawned) return false
+      review.target = boss
+      boss.x = point.x
+      boss.y = point.y
+      boss.speed = 0
+      boss.hp = Math.min(boss.hp, 1)
+      hero.attack = Math.max(hero.attack, 2)
+      attack(s, hooks, factions ?? undefined)
+      return hero.strike > 0 && actionOctant(hero.aimAngle) === direction
     },
     prepareHeroArtEastAttack() {
       const hero = s.hero
