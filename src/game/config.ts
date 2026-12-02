@@ -20,7 +20,7 @@ export const BALANCE = Object.freeze(tuning satisfies {
   progression: { rarityWeights: Record<SkillRarity, number> }
   skills: { maxLevels: Record<UpgradeId, number> }
   weapons: { intervals: Record<WeaponKey, number> }
-  events: { weights: Record<WorldEventKind, number> }
+  events: { weights: Record<WorldEventKind, number>; shatteredHeavenCandidate: { altarHpCost:number; altarXpReward:number; altarXpCost:number; altarHeal:number; sealGuardianCount:number; sealSeconds:number; sealXpReward:number } }
   enemies: { baseHp: Record<MobType, number>; contactDamage: Record<MobType | keyof typeof tuning.enemies.factions | BossId, number> }
   bosses: { health: Record<BossId, number>; contactDamage: number; summonDamage: number }
   modes: { objectives: Record<ObjectiveModeId, {

@@ -8,7 +8,7 @@ import { acquireRelic, inventorySnapshot } from '../relics/runtime'
 import { createLegacyEventWorld } from './adapters'
 import { WORLD_EVENT_DEFINITIONS, validEffects } from './definitions'
 import { createWorldEventDirector } from './director'
-import type { WorldEventEffect, WorldEventTransaction } from './types'
+import type { WorldEventDefinition, WorldEventEffect, WorldEventTransaction } from './types'
 
 const INTERACTION_RADIUS_SQUARED = 64 * 64
 const HISTORY_LIMIT = 256
@@ -30,6 +30,7 @@ export interface LiveWorldEventsOptions {
   readonly random?: () => number
   /** Other live faction actors count against the same 130-actor limit. */
   readonly otherActors?: () => number
+  readonly definitions?: readonly WorldEventDefinition[]
 }
 
 interface TimedBuff {
@@ -93,6 +94,7 @@ function makeMob(kind: string, x: number, y: number): Mob {
 export function createLiveWorldEvents(
   state: GameState, hooks: GameHooks, options: LiveWorldEventsOptions = {},
 ) {
+  const definitions = options.definitions ?? WORLD_EVENT_DEFINITIONS
   let tagged = new WeakMap<Mob, string>()
   const spawned = new Set<Mob>()
   let scene = state.currentScene
@@ -265,7 +267,7 @@ export function createLiveWorldEvents(
     }
     try {
       hooks.sfx(tx.audioCue)
-      const event = WORLD_EVENT_DEFINITIONS.find(def => def.id === tx.kind)
+      const event = definitions.find(def => def.id === tx.kind)
       const action = event?.choices.find(choice => choice.id === tx.choiceId)
       hooks.message('✦ ' + (event?.title ?? 'World Event') + ' · ' + (action?.title ?? 'Reward Claimed'))
       hooks.content?.(state, { type: 'pickup', kind: 'world' })
@@ -275,11 +277,11 @@ export function createLiveWorldEvents(
     return true
   }
 
-  const director = createWorldEventDirector({ commit, random: options.random })
+  const director = createWorldEventDirector({ commit, random: options.random, definitions })
 
   function optionsFor(eventId: string): readonly WorldEventOption[] {
     const marker = director.active.find(e => e.id === eventId)
-    const definition = marker && WORLD_EVENT_DEFINITIONS.find(def => def.id === marker.kind)
+    const definition = marker && definitions.find(def => def.id === marker.kind)
     if (!marker || !definition || !state.hero) return []
     const world = createLegacyEventWorld(state)
     const dx = marker.x - world.hero.x, dy = marker.y - world.hero.y

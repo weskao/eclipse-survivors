@@ -49,6 +49,15 @@
     "approachClearance": 28,
     "legacyMarkerClearance": 48
   },
+  "shatteredHeavenCandidate": {
+    "altarHpCost": 14,
+    "altarXpReward": 24,
+    "altarXpCost": 12,
+    "altarHeal": 36,
+    "sealGuardianCount": 3,
+    "sealSeconds": 18,
+    "sealXpReward": 36
+  },
   "legacyPlacement": {
     "minRadius": 220,
     "minExtraRadius": 190,

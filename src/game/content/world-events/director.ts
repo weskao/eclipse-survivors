@@ -6,7 +6,6 @@ import type {
   WorldEventDirectorOptions, WorldEventId, WorldEventObjectiveDef, WorldEventTransaction,
 } from './types'
 
-const DEFINITIONS = new Map(WORLD_EVENT_DEFINITIONS.map(def => [def.id, def]))
 const SETTINGS = BALANCE.events.interactive
 const REACH = 64
 const SPAWN_ATTEMPTS = BALANCE.events.placementRetries
@@ -25,7 +24,8 @@ interface PendingObjective extends Omit<ActiveWorldObjective, 'count'> {
  * keyboard and touch; integration decides how to display the available options.
  * No GameState mutation and no unbounded per-frame scans live here.
  */
-export function createWorldEventDirector({ commit, random = gameRandom }: WorldEventDirectorOptions) {
+export function createWorldEventDirector({ commit, random = gameRandom, definitions = WORLD_EVENT_DEFINITIONS }: WorldEventDirectorOptions) {
+  const DEFINITIONS = new Map(definitions.map(def => [def.id, def]))
   let generation = 0
   let serial = 0
   let nextAt = BALANCE.events.firstSpawnAt
@@ -202,7 +202,7 @@ export function createWorldEventDirector({ commit, random = gameRandom }: WorldE
 
     if (processedObjective || world.time < nextAt || active.length >= SETTINGS.maxActive) return
     nextAt = world.time + SETTINGS.spawnIntervalBase + roll() * SETTINGS.spawnIntervalVariation
-    const available = WORLD_EVENT_DEFINITIONS.filter(def =>
+    const available = definitions.filter(def =>
       def.id !== lastKind && !active.some(event => event.kind === def.id))
     // Prefer unseen kinds across the run; keep the roll seeded and never duplicate a live marker kind.
     const unseen = available.filter(def => !seenKinds.has(def.id))

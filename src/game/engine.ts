@@ -29,6 +29,7 @@ import { createBossEncounterController } from './content/bosses/controller'
 import { createBossEncounterPack } from './content/packs/bosses'
 import { createObjectiveRuntime, type ObjectiveRuntime } from './content/objectives/runtime'
 import { createLiveWorldEvents, type LiveWorldEvents } from './content/world-events/runtime'
+import { CHAPTER_III_EVENT_DEFINITIONS, WORLD_EVENT_DEFINITIONS } from './content/world-events/definitions'
 import { createMetaProgressionStore } from './content/meta/store'
 import { hallFeature } from './content/meta/hall-feature'
 import { hallCritBonus, installHallRun } from './content/meta/hall-runtime'
@@ -465,7 +466,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
 
   // All 12 world events use the existing HP/XP, relic and combat writers.
   // The adapter owns the per-run transaction ledger, never another game loop.
-  worldEvents = createLiveWorldEvents(s, hooks, { random, otherActors: () => factions?.runtime.enemies.length ?? 0 })
+  worldEvents = createLiveWorldEvents(s, hooks, { random, otherActors: () => factions?.runtime.enemies.length ?? 0,
+    definitions: chapterScreening ? [...WORLD_EVENT_DEFINITIONS, ...CHAPTER_III_EVENT_DEFINITIONS] : undefined })
 
   // Special attacks and companion hits already own their damage; do not apply the normal
   // attack critical/modifier hook a second time when they call legacy hit().

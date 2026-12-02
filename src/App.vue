@@ -65,8 +65,10 @@ const worldMarkerButtons = computed(() => {
     const state = engine.state
     const x = event.x - state.cam.x + state.W * 0.5
     const y = event.y - state.cam.y + state.H * 0.53
+    const altar = event.kind === 'events:soul-altar', seal = event.kind === 'events:heaven-seal'
     return x >= 20 && x <= state.W - 20 && y >= 80 && y <= state.H - 25
-      ? [{ event, left: (x / state.W * 100) + '%', top: (y / state.H * 100) + '%' }] : []
+      ? [{ event, label: altar ? t('靈魂祭壇') : seal ? t('天界封印') : event.kind.slice(7),
+          glyph: altar ? '◈' : seal ? '✥' : '✧', left: (x / state.W * 100) + '%', top: (y / state.H * 100) + '%' }] : []
   })
 })
 const menuScreen = computed<'menu' | 'level' | 'result' | 'hidden'>(() =>
@@ -213,8 +215,8 @@ onBeforeUnmount(() => {
   <div v-if="ui.mode === 'play' && !ui.settingsOpen" class="es2-world-markers" :aria-label="t('世界事件標記')">
     <button v-for="marker in worldMarkerButtons" :key="marker.event.id" type="button"
       class="es2-world-marker" data-ui-sfx="managed" :style="{ left: marker.left, top: marker.top }"
-      :aria-label="t('互動世界事件 {kind}', { kind: marker.event.kind.slice(7) })"
-      @click="engine.openWorldEvent(marker.event.id)">✧</button>
+      :aria-label="t('互動世界事件 {kind}', { kind: marker.label })"
+      @click="engine.openWorldEvent(marker.event.id)">{{ marker.glyph }}</button>
   </div>
   <WorldEventPanel :event="ui.worldEventChoice?.event ?? null"
     :options="ui.worldEventChoice?.options ?? []" :feedback="ui.worldEventChoice?.feedback"

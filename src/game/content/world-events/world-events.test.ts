@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createWorldEventDirector } from './director'
 import { installHallRun } from '../meta/hall-runtime'
 import { BALANCE } from '../../config'
-import { WORLD_EVENT_DEFINITIONS } from './definitions'
+import { WORLD_EVENT_DEFINITIONS, CHAPTER_III_EVENT_DEFINITIONS } from './definitions'
 import { WORLD_EVENTS_PACK } from '../packs/events'
 import { createContentRegistry } from '../registry'
 import { createHero, createState, resetRun } from '../../state'
@@ -280,4 +280,77 @@ it('uses the same Hall pickup modifier in the legacy transaction adapter', () =>
   expect(commit(tx)).toBe(true)
   expect(commit(tx)).toBe(true)
   expect(s.hero.hp).toBeCloseTo(31)
+})
+
+describe('Chapter III candidate event pool', () => {
+  const rules = BALANCE.events.shatteredHeavenCandidate
+  const chapterSetup = () => {
+    const applied: WorldEventTransaction[] = []
+    const director = createWorldEventDirector({
+      random: seeded(42), definitions: [...WORLD_EVENT_DEFINITIONS, ...CHAPTER_III_EVENT_DEFINITIONS],
+      commit(tx) { applied.push(tx); return true },
+    })
+    return { director, applied, w: world() }
+  }
+  it('does not admit chapter events in the ordinary host', () => {
+    const { director } = setup()
+    const w = world()
+    expect(director.spawn('events:soul-altar', w, point)).toBeNull()
+    expect(director.spawn('events:heaven-seal', w, point)).toBeNull()
+  })
+  it('requires affordable soul offerings and commits costs and rewards once', () => {
+    const { director, applied, w } = chapterSetup()
+    const marker = director.spawn('events:soul-altar', w, point)!
+    expect(marker).not.toBeNull()
+    near(w)
+    w.hero.hp = rules.altarHpCost
+    expect(director.choose(marker.id, 'offer-soul', w)).toBe('unavailable')
+    w.hero.hp = rules.altarHpCost + 1
+    expect(director.choose(marker.id, 'offer-soul', w)).toBe('applied')
+    expect(director.choose(marker.id, 'offer-soul', w)).toBe('unavailable')
+    expect(applied).toHaveLength(1)
+    expect(applied[0]!.effects).toEqual([
+      { type: 'health-cost', amount: rules.altarHpCost }, { type: 'xp', amount: rules.altarXpReward },
+    ])
+  })
+  it('requires unique tagged guardian deaths before paying the seal objective once', () => {
+    const { director, applied, w } = chapterSetup()
+    const marker = director.spawn('events:heaven-seal', w, point)!
+    expect(marker).not.toBeNull()
+    near(w)
+    expect(director.choose(marker.id, 'break-seal', w)).toBe('applied')
+    expect(applied[0]!.effects).toEqual([{ type: 'encounter', id: 'events:vault-guards', count: rules.sealGuardianCount }])
+    const mob = {}
+    director.reportKill(false, marker.id, 1, mob)
+    director.reportKill(false, marker.id, 1, mob)
+    director.reportKill(false, 'foreign', 1, {})
+    expect(director.objectives[0]!.count).toBe(1)
+    w.time = 1
+    director.tick(w)
+    expect(applied).toHaveLength(1)
+    for (let i = 1; i < rules.sealGuardianCount; i++) director.reportKill(false, marker.id, 1, {})
+    director.tick(w)
+    director.tick(w)
+    expect(applied).toHaveLength(2)
+    expect(applied[1]!.effects).toEqual([{ type: 'xp', amount: rules.sealXpReward }])
+    expect(director.objectives).toHaveLength(0)
+  })
+  it('admits both chapter events with the bounded seeded scheduler', () => {
+    const { director, w } = chapterSetup()
+    const seen = new Set<string>()
+    for (let time = 0; time <= 400; time++) {
+      w.time = time
+      director.tick(w)
+      for (const event of director.active) seen.add(event.kind)
+      expect(director.active.length).toBeLessThanOrEqual(BALANCE.events.interactive.maxActive)
+    }
+    expect(seen.has('events:soul-altar')).toBe(true)
+    expect(seen.has('events:heaven-seal')).toBe(true)
+  })
+  it('validates candidate event tuning', () => {
+    expect(Object.values(rules).every(value => Number.isFinite(value) && value > 0)).toBe(true)
+    expect(Number.isSafeInteger(rules.sealGuardianCount)).toBe(true)
+    expect(rules.sealGuardianCount).toBeLessThanOrEqual(6)
+    expect(rules.sealSeconds).toBeLessThanOrEqual(60)
+  })
 })

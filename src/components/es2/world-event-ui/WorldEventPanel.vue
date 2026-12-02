@@ -2,7 +2,7 @@
 import { t } from '../../../i18n'
 import { computed, nextTick, ref, watch } from 'vue'
 import Es2Dialog from '../menu/Es2Dialog.vue'
-import { WORLD_EVENT_DEFINITIONS } from '../../../game/content/world-events/definitions'
+import { findWorldEventDefinition } from '../../../game/content/world-events/definitions'
 import type { WorldEventOption } from '../../../game/content/world-events/runtime'
 import type { ActiveWorldEvent } from '../../../game/content/world-events/types'
 
@@ -15,7 +15,7 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{ choose: [eventId: string, choiceId: string]; close: [] }>()
 const submitting = ref(false)
 const title = computed(() =>
-  WORLD_EVENT_DEFINITIONS.find(def => def.id === props.event?.kind)?.title ?? 'World Event')
+  findWorldEventDefinition(props.event?.kind)?.title ?? 'World Event')
 
 watch(() => [props.event?.id, props.feedback], () => { submitting.value = false })
 

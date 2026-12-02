@@ -5,7 +5,8 @@ import { createHero, createState, resetRun } from '../../state'
 import { RELICS } from '../relics/catalog'
 import { acquireRelic, inventorySnapshot } from '../relics/runtime'
 import { createLegacyEventWorld } from './adapters'
-import { WORLD_EVENT_DEFINITIONS } from './definitions'
+import { WORLD_EVENT_DEFINITIONS, CHAPTER_III_EVENT_DEFINITIONS } from './definitions'
+import { BALANCE } from '../../config'
 import { createLiveWorldEvents } from './runtime'
 import type { GameHooks } from '../../types'
 
@@ -331,4 +332,53 @@ it('applies Hunt Sustain to a claimed fountain once, not to paid merchant healin
   const merchant=spawn('events:wandering-merchant')
   expect(live.choose(merchant.id,'restock')).toBe('applied')
   expect(state.hero!.hp).toBeCloseTo(173.5)
+})
+
+describe('Chapter III live event screening', () => {
+  const rules = BALANCE.events.shatteredHeavenCandidate
+  const chapterSetup = () => {
+    const { state, actions } = setup()
+    const live = createLiveWorldEvents(state, actions, {
+      random: () => 0.5, definitions: [...WORLD_EVENT_DEFINITIONS, ...CHAPTER_III_EVENT_DEFINITIONS],
+    })
+    return { state, actions, live }
+  }
+  it('spends actual run XP and restores HP through the soul altar once', () => {
+    const { state, actions, live } = chapterSetup()
+    state.hero!.hp = 100
+    const marker = live.director.spawn('events:soul-altar', createLegacyEventWorld(state), { x: 0, y: 0 })!
+    expect(marker).not.toBeNull()
+    const xp = state.hero!.xp
+    expect(live.options(marker.id).find(c => c.id === 'restore-soul')?.available).toBe(true)
+    expect(live.choose(marker.id, 'restore-soul')).toBe('applied')
+    expect(state.hero!.xp).toBe(xp - rules.altarXpCost)
+    expect(state.hero!.hp).toBe(100 + rules.altarHeal)
+    expect(live.choose(marker.id, 'restore-soul')).toBe('unavailable')
+    expect(actions.sfx).toHaveBeenCalledWith('chapter-altar')
+  })
+  it('spawns real tagged guardians and ignores unrelated or repeated deaths', () => {
+    const { state, live } = chapterSetup()
+    const marker = live.director.spawn('events:heaven-seal', createLegacyEventWorld(state), { x: 0, y: 0 })!
+    expect(marker).not.toBeNull()
+    expect(live.choose(marker.id, 'break-seal')).toBe('applied')
+    expect(state.mobs).toHaveLength(rules.sealGuardianCount)
+    const guardians = [...state.mobs]
+    const unrelated = { ...guardians[0]!, hp: 0 }
+    state.mobs.push(unrelated)
+    live.onContentEvent({ type: 'kill', mob: unrelated, damage: 10 })
+    expect(live.director.objectives[0]?.count).toBe(0)
+    guardians[0]!.hp = 0
+    live.onContentEvent({ type: 'kill', mob: guardians[0]!, damage: 10 })
+    live.onContentEvent({ type: 'kill', mob: guardians[0]!, damage: 10 })
+    expect(live.director.objectives[0]?.count).toBe(1)
+    for (const mob of guardians.slice(1)) {
+      mob.hp = 0
+      live.onContentEvent({ type: 'kill', mob, damage: 10 })
+    }
+    live.tick()
+    expect(live.director.objectives).toHaveLength(0)
+    const after = { level: state.hero!.level, xp: state.hero!.xp }
+    live.tick()
+    expect({ level: state.hero!.level, xp: state.hero!.xp }).toEqual(after)
+  })
 })
