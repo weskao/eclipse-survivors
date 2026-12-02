@@ -19,7 +19,9 @@
     "idle",
     "special",
     "attack",
-    "run"
+    "run",
+    "windup",
+    "hold"
   ],
   "asset": "hero-rig-atlas.webp",
   "bones": [
@@ -106,6 +108,46 @@
           [
             1.0,
             0.047
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.18,
+            0.018
+          ],
+          [
+            0.43,
+            0.038
+          ],
+          [
+            0.74,
+            0.067
+          ],
+          [
+            1,
+            0.086
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.086
+          ],
+          [
+            0.38,
+            0.106
+          ],
+          [
+            0.76,
+            0.11
+          ],
+          [
+            1,
+            0.124
           ]
         ]
       },
@@ -223,6 +265,46 @@
             1.0,
             0.2
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.18,
+            0.011
+          ],
+          [
+            0.43,
+            -0.014
+          ],
+          [
+            0.74,
+            -0.048
+          ],
+          [
+            1,
+            -0.065
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            -0.065
+          ],
+          [
+            0.38,
+            -0.084
+          ],
+          [
+            0.76,
+            -0.089
+          ],
+          [
+            1,
+            -0.08
+          ]
         ]
       },
       "origin": [
@@ -338,6 +420,46 @@
           [
             1.0,
             0.25
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.18,
+            -0.008
+          ],
+          [
+            0.43,
+            0.015
+          ],
+          [
+            0.74,
+            0.045
+          ],
+          [
+            1,
+            0.06
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.06
+          ],
+          [
+            0.38,
+            0.069
+          ],
+          [
+            0.76,
+            0.076
+          ],
+          [
+            1,
+            0.078
           ]
         ]
       },
@@ -455,6 +577,46 @@
             1.0,
             -0.25
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.18,
+            -0.011
+          ],
+          [
+            0.43,
+            0.008
+          ],
+          [
+            0.74,
+            0.025
+          ],
+          [
+            1,
+            0.046
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.046
+          ],
+          [
+            0.38,
+            0.058
+          ],
+          [
+            0.76,
+            0.063
+          ],
+          [
+            1,
+            0.049
+          ]
         ]
       },
       "origin": [
@@ -570,6 +732,46 @@
           [
             1.0,
             -0.025
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.18,
+            0.014
+          ],
+          [
+            0.43,
+            -0.019
+          ],
+          [
+            0.74,
+            -0.048
+          ],
+          [
+            1,
+            -0.073
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            -0.073
+          ],
+          [
+            0.38,
+            -0.088
+          ],
+          [
+            0.76,
+            -0.092
+          ],
+          [
+            1,
+            -0.088
           ]
         ]
       },
@@ -687,6 +889,46 @@
             1.0,
             0.05
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.18,
+            -0.018
+          ],
+          [
+            0.43,
+            -0.041
+          ],
+          [
+            0.74,
+            -0.066
+          ],
+          [
+            1,
+            -0.092
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            -0.092
+          ],
+          [
+            0.38,
+            -0.106
+          ],
+          [
+            0.76,
+            -0.099
+          ],
+          [
+            1,
+            -0.077
+          ]
         ]
       },
       "origin": [
@@ -802,6 +1044,46 @@
           [
             1.0,
             -0.023
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.18,
+            0.008
+          ],
+          [
+            0.43,
+            0.039
+          ],
+          [
+            0.74,
+            0.058
+          ],
+          [
+            1,
+            0.084
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.084
+          ],
+          [
+            0.38,
+            0.097
+          ],
+          [
+            0.76,
+            0.102
+          ],
+          [
+            1,
+            0.099
           ]
         ]
       }
@@ -984,6 +1266,46 @@
             1.0,
             0.045
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.18,
+            -0.006
+          ],
+          [
+            0.43,
+            -0.027
+          ],
+          [
+            0.74,
+            -0.047
+          ],
+          [
+            1,
+            -0.057
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            -0.057
+          ],
+          [
+            0.38,
+            -0.063
+          ],
+          [
+            0.76,
+            -0.06
+          ],
+          [
+            1,
+            -0.05
+          ]
         ]
       },
       "origin": [
@@ -1099,6 +1421,46 @@
           [
             1.0,
             -0.128
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.18,
+            0.034
+          ],
+          [
+            0.43,
+            0.104
+          ],
+          [
+            0.74,
+            0.189
+          ],
+          [
+            1,
+            0.229
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.229
+          ],
+          [
+            0.38,
+            0.245
+          ],
+          [
+            0.76,
+            0.243
+          ],
+          [
+            1,
+            0.231
           ]
         ]
       },
@@ -1256,6 +1618,46 @@
             1.0,
             -0.065
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.18,
+            0.021
+          ],
+          [
+            0.43,
+            0.065
+          ],
+          [
+            0.74,
+            0.092
+          ],
+          [
+            1,
+            0.108
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.108
+          ],
+          [
+            0.38,
+            0.124
+          ],
+          [
+            0.76,
+            0.12
+          ],
+          [
+            1,
+            0.108
+          ]
         ]
       },
       "origin": [
@@ -1372,6 +1774,46 @@
             1.0,
             -0.015
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.18,
+            0.009
+          ],
+          [
+            0.43,
+            0.02
+          ],
+          [
+            0.74,
+            0.032
+          ],
+          [
+            1,
+            0.044
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.044
+          ],
+          [
+            0.38,
+            0.052
+          ],
+          [
+            0.76,
+            0.051
+          ],
+          [
+            1,
+            0.04
+          ]
         ]
       },
       "origin": [
@@ -1413,7 +1855,49 @@
         354
       ],
       "side": 0,
-      "motion": 0
+      "motion": 0,
+      "angles": {
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.18,
+            0
+          ],
+          [
+            0.43,
+            0.013
+          ],
+          [
+            0.74,
+            0.021
+          ],
+          [
+            1,
+            0.023
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.023
+          ],
+          [
+            0.38,
+            0.025
+          ],
+          [
+            0.76,
+            0.025
+          ],
+          [
+            1,
+            0.02
+          ]
+        ]
+      }
     },
     {
       "name": "shield-grip",
@@ -1424,7 +1908,49 @@
         318
       ],
       "side": 1,
-      "motion": 0
+      "motion": 0,
+      "angles": {
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.18,
+            0.004
+          ],
+          [
+            0.43,
+            0.024
+          ],
+          [
+            0.74,
+            0.047
+          ],
+          [
+            1,
+            0.064
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.064
+          ],
+          [
+            0.38,
+            0.073
+          ],
+          [
+            0.76,
+            0.063
+          ],
+          [
+            1,
+            0.035
+          ]
+        ]
+      }
     },
     {
       "name": "right-contact",
@@ -1457,7 +1983,7 @@
       1792
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Independently generated OpenAI ImageGen SE body sheet 4781bcd6-c427-4c67-8ef9-857ce85725ad PNG SHA-256 b3c51829084fa194a7772469da8a3a367500ad90c473007873e5ba219b5dbc83, dimensions 1268×1241. Exact canonical active Battle idle cell from src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp supplied as reference. Native unchanged source pixels inside isolated silhouette crops; stray alpha outside each component removed. Anatomical right sword, left shield. B110 independent right sword paladin-nw-sword.webp WebP SHA-256 af33db4b2e2812697a819a2d5f0b046c541bf4337d79d53ecbe41ddf1985ab44, turned without interpolation; left gold sunburst uses native region (1030, 0, 1536, 510) from existing OpenAI ImageGen equipment sheet 4d3c5d45-8001-4ede-a6a4-b6131a963d78 PNG SHA-256 9f3564c7b03479bd18e71b357a89e5415a4dda29351d27f34765fc5492c72fc8. Idle art retained. Each native original knee is partitioned at the armor seam with an opaque-only overlap and original rest alpha. Grip and shoulder overlays remain review-only. Direction not mirrored. Authored SE Q brace, hold, yield and return track references the canonical SE guard silhouette and existing Batch 20 brace flow. Anatomical left shield remains attached and angled forward, anatomical right sword trails; native body atlas includes no custom or baked gameplay effects. Independent sword-front ordinary attack track from right-hand draw through release to guard with shield counterbalance. Independently authored SE ordinary run retains the identical painted atlas, old brace/basic motion tracks and unchanged idle, adding an alternating near/far ankle swing with cloth, right sword and left shield counter-thrust.",
+    "sourceNote": "Independently generated OpenAI ImageGen SE body sheet 4781bcd6-c427-4c67-8ef9-857ce85725ad PNG SHA-256 b3c51829084fa194a7772469da8a3a367500ad90c473007873e5ba219b5dbc83, dimensions 1268×1241. Exact canonical active Battle idle cell from src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp supplied as reference. Native unchanged source pixels inside isolated silhouette crops; stray alpha outside each component removed. Anatomical right sword, left shield. B110 independent right sword paladin-nw-sword.webp WebP SHA-256 af33db4b2e2812697a819a2d5f0b046c541bf4337d79d53ecbe41ddf1985ab44, turned without interpolation; left gold sunburst uses native region (1030, 0, 1536, 510) from existing OpenAI ImageGen equipment sheet 4d3c5d45-8001-4ede-a6a4-b6131a963d78 PNG SHA-256 9f3564c7b03479bd18e71b357a89e5415a4dda29351d27f34765fc5492c72fc8. Idle art retained. Each native original knee is partitioned at the armor seam with an opaque-only overlap and original rest alpha. Grip and shoulder overlays remain review-only. Direction not mirrored. Authored SE Q brace, hold, yield and return track references the canonical SE guard silhouette and existing Batch 20 brace flow. Anatomical left shield remains attached and angled forward, anatomical right sword trails; native body atlas includes no custom or baked gameplay effects. Independent sword-front ordinary attack track from right-hand draw through release to guard with shield counterbalance. Independently authored SE ordinary run retains the identical painted atlas, old brace/basic motion tracks and unchanged idle, adding an alternating near/far ankle swing with cloth, right sword and left shield counter-thrust. Exact SE ordinary preparation draws the anatomical right sword rearward through its shoulder, elbow and grip, with the low left sunburst counterguard and planted support. Brief hold joins the windup endpoint exactly. This is separate from Holy Bulwark Q; no strike, barrier or effects are baked in. Prior atlas and tracks remain.",
     "authoredBodyBounds": [
       84.07673860911271,
       19.69077306733167,

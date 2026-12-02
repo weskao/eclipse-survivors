@@ -19,7 +19,8 @@
     "idle",
     "run",
     "special",
-    "attack"
+    "attack",
+    "dash"
   ],
   "asset": "hero-rig-atlas.webp",
   "bones": [
@@ -102,6 +103,36 @@
           [
             0.71,
             -0.043
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "dash": [
+          [
+            0,
+            -0.064
+          ],
+          [
+            0.105,
+            -0.18
+          ],
+          [
+            0.29,
+            -0.25
+          ],
+          [
+            0.49,
+            -0.22
+          ],
+          [
+            0.68,
+            -0.12
+          ],
+          [
+            0.86,
+            -0.032
           ],
           [
             1,
@@ -223,6 +254,36 @@
             1,
             0
           ]
+        ],
+        "dash": [
+          [
+            0,
+            0.019
+          ],
+          [
+            0.105,
+            -0.035
+          ],
+          [
+            0.29,
+            -0.055
+          ],
+          [
+            0.49,
+            0.085
+          ],
+          [
+            0.68,
+            0.21
+          ],
+          [
+            0.86,
+            0.115
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -339,6 +400,36 @@
             1,
             0
           ]
+        ],
+        "dash": [
+          [
+            0,
+            -0.071
+          ],
+          [
+            0.105,
+            -0.18
+          ],
+          [
+            0.29,
+            -0.266
+          ],
+          [
+            0.49,
+            -0.27
+          ],
+          [
+            0.68,
+            -0.2
+          ],
+          [
+            0.86,
+            -0.08
+          ],
+          [
+            1,
+            0
+          ]
         ]
       }
     },
@@ -421,6 +512,36 @@
           [
             0.71,
             0.09
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "dash": [
+          [
+            0,
+            -0.033
+          ],
+          [
+            0.105,
+            -0.095
+          ],
+          [
+            0.29,
+            -0.165
+          ],
+          [
+            0.49,
+            -0.164
+          ],
+          [
+            0.68,
+            -0.123
+          ],
+          [
+            0.86,
+            -0.037
           ],
           [
             1,
@@ -581,6 +702,36 @@
             1,
             0
           ]
+        ],
+        "dash": [
+          [
+            0,
+            0.095
+          ],
+          [
+            0.105,
+            0.405
+          ],
+          [
+            0.29,
+            0.66
+          ],
+          [
+            0.49,
+            0.49
+          ],
+          [
+            0.68,
+            0.31
+          ],
+          [
+            0.86,
+            0.105
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -692,6 +843,36 @@
           [
             0.71,
             -0.073
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "dash": [
+          [
+            0,
+            -0.081
+          ],
+          [
+            0.105,
+            -0.155
+          ],
+          [
+            0.29,
+            -0.18
+          ],
+          [
+            0.49,
+            -0.04
+          ],
+          [
+            0.68,
+            0.09
+          ],
+          [
+            0.86,
+            0.058
           ],
           [
             1,
@@ -813,6 +994,36 @@
             1,
             0
           ]
+        ],
+        "dash": [
+          [
+            0,
+            -0.1
+          ],
+          [
+            0.105,
+            -0.25
+          ],
+          [
+            0.29,
+            -0.355
+          ],
+          [
+            0.49,
+            -0.31
+          ],
+          [
+            0.68,
+            -0.235
+          ],
+          [
+            0.86,
+            -0.1
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -924,6 +1135,36 @@
           [
             0.71,
             -0.038
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "dash": [
+          [
+            0,
+            -0.08
+          ],
+          [
+            0.105,
+            -0.224
+          ],
+          [
+            0.29,
+            -0.365
+          ],
+          [
+            0.49,
+            -0.333
+          ],
+          [
+            0.68,
+            -0.244
+          ],
+          [
+            0.86,
+            -0.11
           ],
           [
             1,
@@ -1045,6 +1286,36 @@
             1,
             0
           ]
+        ],
+        "dash": [
+          [
+            0,
+            0.035
+          ],
+          [
+            0.105,
+            0.22
+          ],
+          [
+            0.29,
+            0.318
+          ],
+          [
+            0.49,
+            0.265
+          ],
+          [
+            0.68,
+            0.169
+          ],
+          [
+            0.86,
+            0.055
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -1156,6 +1427,36 @@
           [
             0.71,
             -0.01
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "dash": [
+          [
+            0,
+            0.015
+          ],
+          [
+            0.105,
+            0.07
+          ],
+          [
+            0.29,
+            0.15
+          ],
+          [
+            0.49,
+            0.185
+          ],
+          [
+            0.68,
+            0.105
+          ],
+          [
+            0.86,
+            0.031
           ],
           [
             1,
@@ -1342,6 +1643,36 @@
             1,
             0
           ]
+        ],
+        "dash": [
+          [
+            0,
+            0.035
+          ],
+          [
+            0.105,
+            0.09
+          ],
+          [
+            0.29,
+            0.127
+          ],
+          [
+            0.49,
+            0.12
+          ],
+          [
+            0.68,
+            0.105
+          ],
+          [
+            0.86,
+            0.052
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -1383,7 +1714,39 @@
         353
       ],
       "side": 0,
-      "motion": 0
+      "motion": 0,
+      "angles": {
+        "dash": [
+          [
+            0,
+            0
+          ],
+          [
+            0.105,
+            -0.024
+          ],
+          [
+            0.29,
+            -0.23
+          ],
+          [
+            0.49,
+            -0.194
+          ],
+          [
+            0.68,
+            -0.094
+          ],
+          [
+            0.86,
+            0.014
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
     },
     {
       "name": "shield-grip",
@@ -1394,7 +1757,39 @@
         311
       ],
       "side": 1,
-      "motion": 0
+      "motion": 0,
+      "angles": {
+        "dash": [
+          [
+            0,
+            0
+          ],
+          [
+            0.105,
+            0.045
+          ],
+          [
+            0.29,
+            0.055
+          ],
+          [
+            0.49,
+            0.038
+          ],
+          [
+            0.68,
+            0.02
+          ],
+          [
+            0.86,
+            0.013
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
     },
     {
       "name": "right-contact",
@@ -1427,7 +1822,7 @@
       1792
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Independently generated OpenAI ImageGen W body sheet 391cbdae-711b-4abb-9132-bf37321295a7 PNG SHA-256 b268feaf652bfc21087719526952dae5f987432c561debb7f13d2d43026cdff1, dimensions 1263×1245. Exact canonical active Battle idle cell from src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp supplied as reference. Native unchanged source pixels inside isolated silhouette crops; stray alpha outside each component removed. Anatomical right sword, left shield. B110 independent right sword paladin-nw-sword.webp WebP SHA-256 af33db4b2e2812697a819a2d5f0b046c541bf4337d79d53ecbe41ddf1985ab44, turned without interpolation; left gold sunburst uses native region (507, 0, 1029, 510) from existing OpenAI ImageGen equipment sheet 4d3c5d45-8001-4ede-a6a4-b6131a963d78 PNG SHA-256 9f3564c7b03479bd18e71b357a89e5415a4dda29351d27f34765fc5492c72fc8. Idle silhouette retained. Knees separated only at the original armor seam with 20-pixel opaque-only overlap and unchanged original rest alpha. Direction not mirrored. Authored exact W ordinary run with independent knee/hip and shoulder/forearm loop tracks, unchanged anatomical left sunburst/right sword, shin-parented fixed foot contacts and no baked effects. Exact west side profile alternates the near and far stance/swing through separated bent knees and horizontal stride with the cape trailing. Art and motion remain QA_PENDING. Authored an independently keyed exact W ordinary right-hand sword draw, side release and recovery, plus separate left-hand Holy Bulwark brace, cover, yield and return. Left sunburst remains a rigid socket; far right pommel remains in the original W silhouette behind near shield or plate when its hand is occluded. Braced foreleg extends around native knee seam and rear ankle remains grounded. W guard art referenced src/assets/es2/production/heroes/crimson-paladin/candidates/special-w-keyframes-2026-11-27-batch-39/barrier-guard-identity-b-source.webp SHA-256 2dbbb9d16207dfe87a8c6dc2ff6c028f0004eea7d633971af1f0e12149301307. Unchanged painted atlas/idle/run; runtime owns real effect, cooldown, swipe and damage. No custom or baked gameplay effects.",
+    "sourceNote": "Independently generated OpenAI ImageGen W body sheet 391cbdae-711b-4abb-9132-bf37321295a7 PNG SHA-256 b268feaf652bfc21087719526952dae5f987432c561debb7f13d2d43026cdff1, dimensions 1263×1245. Exact canonical active Battle idle cell from src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp supplied as reference. Native unchanged source pixels inside isolated silhouette crops; stray alpha outside each component removed. Anatomical right sword, left shield. B110 independent right sword paladin-nw-sword.webp WebP SHA-256 af33db4b2e2812697a819a2d5f0b046c541bf4337d79d53ecbe41ddf1985ab44, turned without interpolation; left gold sunburst uses native region (507, 0, 1029, 510) from existing OpenAI ImageGen equipment sheet 4d3c5d45-8001-4ede-a6a4-b6131a963d78 PNG SHA-256 9f3564c7b03479bd18e71b357a89e5415a4dda29351d27f34765fc5492c72fc8. Idle silhouette retained. Knees separated only at the original armor seam with 20-pixel opaque-only overlap and unchanged original rest alpha. Direction not mirrored. Authored exact W ordinary run with independent knee/hip and shoulder/forearm loop tracks, unchanged anatomical left sunburst/right sword, shin-parented fixed foot contacts and no baked effects. Exact west side profile alternates the near and far stance/swing through separated bent knees and horizontal stride with the cape trailing. Art and motion remain QA_PENDING. Authored an independently keyed exact W ordinary right-hand sword draw, side release and recovery, plus separate left-hand Holy Bulwark brace, cover, yield and return. Left sunburst remains a rigid socket; far right pommel remains in the original W silhouette behind near shield or plate when its hand is occluded. Braced foreleg extends around native knee seam and rear ankle remains grounded. W guard art referenced src/assets/es2/production/heroes/crimson-paladin/candidates/special-w-keyframes-2026-11-27-batch-39/barrier-guard-identity-b-source.webp SHA-256 2dbbb9d16207dfe87a8c6dc2ff6c028f0004eea7d633971af1f0e12149301307. Unchanged painted atlas/idle/run; runtime owns real effect, cooldown, swipe and damage. No custom or baked gameplay effects. Exact W dash is a leftward armored lunge with low anatomical-left sunburst, far right sword counterweight, split leg push-off and planted recovery, and trailing native cape. Independent game-owned movement, invulnerability and effects remain unchanged, and prior atlas, idle, run, basic and Q are intact.",
     "authoredBodyBounds": [
       182.05737704918033,
       19.77237851662404,
