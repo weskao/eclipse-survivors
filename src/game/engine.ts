@@ -48,7 +48,7 @@ import { addXp, applyUpgrade, pickUpgrades } from './progression'
 import { createRenderAssets, drawFrame, drawMiniMap, preloadCombatArt, type RenderAssets } from './render'
 import { createPixiVfxBridge, type PixiVfxBridge, type PixiVfxStats } from './render/pixi-vfx/bridge'
 import { createFactionBridge } from './content/enemies/integration'
-import { loadFactionDeathReviewArt, loadProductionFactionArt } from './render/es2/production-factions'
+import { loadFactionDeathReviewArt, loadFactionVariantReviewArt, loadProductionFactionArt } from './render/es2/production-factions'
 import { directionalAnimationsEnabled, loadProductionHeroes } from './render/es2/production-heroes'
 import { markHeroSpecialAnimation, sampleHeroAttackPrep, type HeroAnimation, type HeroPose } from './render/animation'
 import { loadWorldRuntimeImages } from './render/es2/production-world'
@@ -1591,6 +1591,9 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       assets.productionHeroes = loadProductionHeroes()
       if (factions) {
         assets.factionArtwork = loadProductionFactionArt()
+        if (unlockedPlaytest && opts.screeningVariantShare) {
+          void loadFactionVariantReviewArt(assets.factionArtwork).catch(error => console.warn('Faction variant review unavailable', error))
+        }
         if (import.meta.env.DEV && typeof window !== 'undefined' &&
             new URLSearchParams(window.location.search).get('es3FactionDeathQa') === '1') {
           void loadFactionDeathReviewArt(assets.factionArtwork).catch(error => console.warn('Faction death review unavailable', error))
