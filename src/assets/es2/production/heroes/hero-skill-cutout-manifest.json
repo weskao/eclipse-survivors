@@ -211,25 +211,27 @@
     },
     {
       "stem": "shadowblade-special",
-      "source": "heroes/shadowblade-special",
-      "sourceStillSha256": "faa3fd1226c9ce85beff357cedb3fe071968a740bfc94f30c01c79618b622fc9",
-      "sourceAnimatedSha256": "0fb322876e8151991190d9466cf7dbe9bb4cffb423f276b1cac877f48830c171",
-      "maskSha256": "07777b45e1de61e75316a9544c9bb51ae38623823e9d870a888bd81b92b76979",
-      "stillPngSha256": "acda16ae3bda54e39fd2bddfe0ef1d69f88ad2c990ae978de9a3bbca111a4874",
-      "framePngSha256": [
-        "498202d9e1c6a354721000af00e753afbec2a8d219c2bac177f080026fc01054",
-        "853b3187962a9c10d6f4f5a613565bf2051fe70c7fd9981a0b80da1f6d810c1e",
-        "9fa16cc65aede387e1275c80b0f300a8bb871e3d69acbd31c8b454635c2386e4",
-        "9a50b142d97472388a28e171537580cc41f77fcfd9912a42ac2a28138b9bbbdc",
-        "c7d58b063195a67458443bc1e2f4698655cd0c82563dff7d1d9d4b4b03ab840d",
-        "2046c57077ded352f3642d42110c4224cb480828fae32b9ea4c0cfc16443621e",
-        "a92cdbabc0b22d9c359f87d1d0231f9c5044ac6e49f740a085e8d155b61e9a64",
-        "58c96c2468d2bd606622f0fd9f03e61f78087c8c726d4f59a95b5dcda679e3ec",
-        "cab96e580d8d3995057431949e6291d3d9971f1a71bff94b3b8afcaeaf7aaec9",
-        "c34a61c6d13edc157db144d045fe0bcb4a770f8ea46d40befa9ba592dcf20f2f",
-        "5fd070fee487ee0634843d04b562005d8408c2f4fa1b758bc6cc9ec07d0e29a6",
-        "76992ae3f49c2e7bfe14c12be36c6f82b3abba2dd4de863399229c9dfc02fe2f"
+      "sourceFormat": "GIF",
+      "sourceSha256": "0f8422acd87d105cf5d62046a87534ef0e924547582439cda9d7d21d9490a859",
+      "sourceDimensions": [
+        313,
+        418
       ],
+      "framePngSha256": [
+        "12095fc0855c17d6942f35e9332bf6ac70c85737f79746219852eb44ce36b324",
+        "a11bd46d15ca6beeef36ab0d4c57085f6aea7a214ddc7dcee187eca487b01d0a",
+        "658effb155de3609ebe8c884d6bd9086ac017ec5af8d020316011ce893604858",
+        "a9134c1e49ddcfb1dc9531e2227b5ff6b54f2029402af1825e78bba535343b84",
+        "2560f5cc1dca45214811c68ba9b6dd9f7f0b940c319c7ccf33f18fed92c24815",
+        "733d38e42e7c8f30622fb874bb54ad43b933e6dce3a3c66a99763eea5ba6edf4",
+        "2e0753f295768995ad537dd5ad210fc2e1bb3f1ffe5530735c43d23e6fd9f491",
+        "8661c3f93bed322fa647c0498063fa0aa3acd62cc46dbf5bb867accfab18fad4",
+        "edc113ff38b9dfd523de111dc8fdbe531d8cccc504a1668011b61e7ede3a0b3f",
+        "7f5fe2062a52c5145e0efca38321bf64b944639932e862253c558bb3ec33955b",
+        "55a7cd258632da135ca42b26d41403ba8f9325777ff56843412b205072e425b1",
+        "8d3146295760f4e220d99957cc17a4d14d1f480a99be932687854b74da2c9fa9"
+      ],
+      "stillPngSha256": "658effb155de3609ebe8c884d6bd9086ac017ec5af8d020316011ce893604858",
       "durations": [
         100,
         100,
@@ -244,9 +246,17 @@
         100,
         100
       ],
-      "issues": [
-        "Original illustration retained; localized procedural energy overlay, not newly authored character poses. Original native resolution and in-game visual QA pending."
+      "stillFrame": 2,
+      "native3x": false,
+      "qaStatus": "QA_PENDING",
+      "stillSourceDimensions": [
+        313,
+        418
       ],
+      "issues": [
+        "GIF-derived candidate; original character appearance and native 3x in-game QA pending."
+      ],
+      "source": "Generated skill illustration candidate, not an exact original-derived redraw",
       "dimensions": [
         384,
         384
@@ -254,43 +264,43 @@
       "frames": 12,
       "still": "shadowblade-special@3x-cutout.webp",
       "animated": "shadowblade-special@3x-cutout-animated.webp",
-      "stillSha256": "dab3a3b71873f64b60f5315490324249a9be1c4c972ca2a0f1afc578ce2ead20",
-      "animatedSha256": "ade1289852b018eb905a2f35ce1eb127b44a718be5fca957762e33d7d526b773",
-      "stillBytes": 71828,
-      "animatedBytes": 917276,
+      "stillSha256": "25b7183136410a3580366f27ee0c07e1fdf67c7328f477ed181365bdcbf1f77a",
+      "animatedSha256": "fda3f6969dc165c519deb336b732c605a19df0da12f5bbcef75609a52bbf5309",
+      "stillBytes": 20134,
+      "animatedBytes": 317556,
       "animationQuality": 85,
-      "approval": "Operator selected original-preserving variant; QA_PENDING",
-      "animationEnhancement": "original-energy-sweep-v1",
-      "animationInputSha256": "d58495a7eb98b34ab820a433643b32064db7feed96eb60ad5ef535716ddb4865",
-      "sourceDimensions": [
-        384,
-        384
-      ],
-      "native3x": false,
-      "qaStatus": "QA_PENDING",
-      "processing": "Existing 12 decoded WebP frames; localized color-sensitive rotating energy sweep and orbiting motes; original alpha and static bytes preserved."
+      "processing": "Aspect-preserving downsample/padding; shield only uses common crop and interpolation; GIF-derived animation.",
+      "approval": "Operator selected generated candidate; QA_PENDING, not native-3x approval",
+      "previousOriginalSource": {
+        "source": "heroes/shadowblade-special",
+        "sourceStillSha256": "faa3fd1226c9ce85beff357cedb3fe071968a740bfc94f30c01c79618b622fc9",
+        "sourceAnimatedSha256": "0fb322876e8151991190d9466cf7dbe9bb4cffb423f276b1cac877f48830c171",
+        "maskSha256": "07777b45e1de61e75316a9544c9bb51ae38623823e9d870a888bd81b92b76979"
+      }
     },
     {
       "stem": "shadowblade-precision",
-      "source": "heroes/shadowblade-precision",
-      "sourceStillSha256": "ae86f62e170d493cbf08de646aec4cb2aaca5abb6389c2ec2f224b53443ea386",
-      "sourceAnimatedSha256": "542edfe04e81b0a4760023991590bef70446c2a1a25e2ecffba6bc35f7eceac1",
-      "maskSha256": "0d016c3a1ff99cfad128545e62f57a504c005be46df0282131cd95b1e360cb23",
-      "stillPngSha256": "d660b83c4dedc8f7055a6b7f4e43cc636ff5de808210ca58ddf65d4673b48b25",
-      "framePngSha256": [
-        "9b035d6091cd0da3e690b0e4a2634ecfebfb4a6e27e91799586be25004ab891f",
-        "1cc06806589c8efb1c9331dc29283dbf03fc46348b4921e3e371fcaf8980354e",
-        "c18aea8aafe4d10162da365932be88fdea8c1af321911fa8d1c5f32acfcac900",
-        "24f3142b91154fddad8b95bd7fd948458cf88a13d9c8c1534f81042d920c4a13",
-        "7f84c3425165f010379ce84e6018abbd119756c799d4e713c0ccc2e1ab934317",
-        "c3e2c42e116869d16558e0a2c80f0eac40110e618a30fe2d524f970d71387759",
-        "c95c2e107a4966e37638914066b5eaaaa7107914bcb62edde62434e2a4279a98",
-        "fe6c1b0ae14c5cf7c2d4ec7674a8ad93e24ed37cfae4f3d2bcbcec5d4759420e",
-        "21e320103fabf38a78cfb2f6104f4975d067fccbab570fbbf7c090f83f27adea",
-        "a356bc9896b5e9c0953f73165ede4e8005f8b7ae11121f706e39f5dc2eff7962",
-        "5e913b6fc9a6bf997e6e47d67c3d2d9d7ae3b125cc4b10d4b6b0db1fc6de44e0",
-        "4502a9d7db3634e046b4c76f94fd80d9d98e0b66fe0f7dd212c91b4f7b2a2cdd"
+      "sourceFormat": "GIF",
+      "sourceSha256": "6e72570e5226a7c7eee7fea023eda2c00ab578e2f73dd577fdc824b8e8ba746c",
+      "sourceDimensions": [
+        314,
+        418
       ],
+      "framePngSha256": [
+        "2c2b38dc724e7028c75c13bc6fa0c6e167480710ecbef236f50350e3916d43b5",
+        "ab6cdf05c0c5dde0381fa5c92b50cd1bfc501a37593162f8e35a8356d70058af",
+        "7e4d7cd4a1f368db2d4909858585e1e072eb254acfcb86b574b34c6e91dad1f3",
+        "b667349fe1c4f0c78927e81b1e4163de3215af93cb3b176f78a8d3a069ac191b",
+        "8d8ac84c519c8e19cec535066f3c64ef88c597187d89d20eef76bc1fee6617f7",
+        "37df300832527e8b8e7a26b412813b352a5dc6e6f97937aa512655c2a7b6a1ca",
+        "bc5bac65395a01076cd7cf49b5e1cd7e464488f603b01101b6caf3c4598bd274",
+        "caff85ea1524574e72c0f4763757b86fcb9fddc53eaa9a14e7277faa2a1b4fdc",
+        "8468a1dc22a931f5b922e13c964580e1c289c5980c6e1af049b289dac5b29ade",
+        "de0541745f4cb0757028f3383e1f7a3354169fe911f307366d5256e101ee5aef",
+        "40bfc80bf42e0bb18b9eaf4f664fac69a8dbd79289145d9dcc2aa37a2ed23a15",
+        "7a1f64d06aeb159631c933b763b274bc740493866afaec9d16f1e14b50f51e41"
+      ],
+      "stillPngSha256": "7e4d7cd4a1f368db2d4909858585e1e072eb254acfcb86b574b34c6e91dad1f3",
       "durations": [
         100,
         100,
@@ -305,9 +315,17 @@
         100,
         100
       ],
-      "issues": [
-        "Original illustration retained; localized procedural energy overlay, not newly authored character poses. Original native resolution and in-game visual QA pending."
+      "stillFrame": 2,
+      "native3x": false,
+      "qaStatus": "QA_PENDING",
+      "stillSourceDimensions": [
+        314,
+        418
       ],
+      "issues": [
+        "GIF-derived candidate; original character appearance and native 3x in-game QA pending."
+      ],
+      "source": "Generated skill illustration candidate, not an exact original-derived redraw",
       "dimensions": [
         384,
         384
@@ -315,43 +333,43 @@
       "frames": 12,
       "still": "shadowblade-precision@3x-cutout.webp",
       "animated": "shadowblade-precision@3x-cutout-animated.webp",
-      "stillSha256": "9569f0a81df4d094dde6a99b21c727dbbce3cc6cc894d4cb4982e2a3aa7ac7ea",
-      "animatedSha256": "1f36d6aaa6cf5d4109d8182d079c51259271d5ead119926e861c075bd71b27c7",
-      "stillBytes": 62440,
-      "animatedBytes": 787828,
+      "stillSha256": "2fa9fe2f08e86cc26319ba2595eff0c9b8fb2fa8eb051cd6299073a84892b8f4",
+      "animatedSha256": "bb824dbe71fdc7f6ee20ff811410a8c065eb985d6c87a76c0f84060118488d8c",
+      "stillBytes": 20158,
+      "animatedBytes": 310288,
       "animationQuality": 85,
-      "approval": "Operator selected original-preserving variant; QA_PENDING",
-      "animationEnhancement": "original-energy-sweep-v1",
-      "animationInputSha256": "a40e6376f257cd6ec1e887d71f724b4af19c8142690f5899647db3baa5891dc7",
-      "sourceDimensions": [
-        384,
-        384
-      ],
-      "native3x": false,
-      "qaStatus": "QA_PENDING",
-      "processing": "Existing 12 decoded WebP frames; localized color-sensitive rotating energy sweep and orbiting motes; original alpha and static bytes preserved."
+      "processing": "Aspect-preserving downsample/padding; shield only uses common crop and interpolation; GIF-derived animation.",
+      "approval": "Operator selected generated candidate; QA_PENDING, not native-3x approval",
+      "previousOriginalSource": {
+        "source": "heroes/shadowblade-precision",
+        "sourceStillSha256": "ae86f62e170d493cbf08de646aec4cb2aaca5abb6389c2ec2f224b53443ea386",
+        "sourceAnimatedSha256": "542edfe04e81b0a4760023991590bef70446c2a1a25e2ecffba6bc35f7eceac1",
+        "maskSha256": "0d016c3a1ff99cfad128545e62f57a504c005be46df0282131cd95b1e360cb23"
+      }
     },
     {
       "stem": "spirit-summoner-special",
-      "source": "heroes/spirit-summoner-special",
-      "sourceStillSha256": "cfd3d983b14f0563bb4102ccd3024fd86e774d6eda1a5b2c8f7bbbb6cc56533f",
-      "sourceAnimatedSha256": "fc3bd45f8d32a6e9734f906ae74f6c110adb86fd7118ca111c4ab2498e8ba8dc",
-      "maskSha256": "cc643cf4e578f5dcf94e21d8930d7cf6b159d919d92e8003c1a73851097aa344",
-      "stillPngSha256": "0858d6196470bfbfde952509d0e557e2fb4076e5d12aaba54122ce133b8a3ba8",
-      "framePngSha256": [
-        "6883de2153bbb589b70a0a4216c648c1ee3a13393520a62d503126d0eb1d1573",
-        "e2cd3df325850988c9b998c671c3d55bedfa92dd5a2a06a90f3f3304b8a36cbb",
-        "045427d4faefdaeab6fb193087ba5720d0a596f35504001f4b34d3fc688fc9ea",
-        "c7dbaeca0e633119f1c41920d02d68313c6ce18079750716a1f98eb6cdd17547",
-        "4f8cf9960dba4a711064ef9699b709fc025f82b2c5aa19ecaf586f3c8a5bf3f3",
-        "df3d9532b477ea82acd59bc5750c66590a3695ce17a9ac6156b48d9e0f4f9971",
-        "7de53fe316184db1281508cc5f425cd946ebf6a0d69fac2137f7b5deb782f526",
-        "e92113b1c51ad473724f056dfe0e954df71ed0a96875a80597ff27bd033ff5d3",
-        "644ac5448319b988f51d77f067f0b490ea357acab2f50c3a7b97e43a1f14057d",
-        "c28bf7127a5e734da872d52a534997cf6d6338e4f349fcd636a5f73a3a05028c",
-        "3841ff594226d5c68f91dcfd5d2f354ca215981d965014b617ea941c659d07a0",
-        "1a7648fa97511578b5b8cb1e85240d49dbac050de9686ecea4ec1470a0d13611"
+      "sourceFormat": "GIF",
+      "sourceSha256": "0dcd8e0c6e916b54f68fc6ca213c364ec3b3b6183dd68d12708f84594b295918",
+      "sourceDimensions": [
+        316,
+        418
       ],
+      "framePngSha256": [
+        "93db8a3e64af9d9b76d56dbfa0d9736408a01fb65ceb2e496d8cec0692fd8adf",
+        "ac941b121235a0d3913ab328b03d6b7d3026e706a6e855bec953a1dca314acde",
+        "e95608ecd0a9eea6ad634c6b052d62ea8cbf5ad870b9187e32d9b8334cef316b",
+        "c24692f6a43903b6e2933cb4b711c6db977a90aaca9f861c3a7917aff4b95622",
+        "c53d82f342febc1c25db75c6fde6b8ed87e2763bf775087b891be6b7411bb96a",
+        "68a7a1fc3dc6d9917dad9f590f9c3647bcc4795018046d482f9c583834cb5099",
+        "15809e913dafe924e9aebf92368c484f4a405046a33dee748dc91c466da06a18",
+        "887adb9a00ba35c11bc6d3a0b63f2b1cdff658e1d389d74db8cfa47345bfb6ed",
+        "f272944e293c9b868b91cd1509751b019ec2f2f0129c15998dad7701d4d8ac01",
+        "df9fb367171d47f2c6e998f129d8435ce15cb3f6ee79ea094350120000968f07",
+        "1d42fb0eed75b77dccc631965c0e70bc78b2f4aa2fea4c412b4ca4e4d0a2a836",
+        "9dc945d02657d0cb93975f42cc4f92a86a6c9e0797aa153d3231df323366cbc0"
+      ],
+      "stillPngSha256": "e95608ecd0a9eea6ad634c6b052d62ea8cbf5ad870b9187e32d9b8334cef316b",
       "durations": [
         100,
         100,
@@ -366,9 +384,17 @@
         100,
         100
       ],
-      "issues": [
-        "Original illustration retained; localized procedural energy overlay, not newly authored character poses. Original native resolution and in-game visual QA pending."
+      "stillFrame": 2,
+      "native3x": false,
+      "qaStatus": "QA_PENDING",
+      "stillSourceDimensions": [
+        316,
+        418
       ],
+      "issues": [
+        "GIF-derived candidate; original character appearance and native 3x in-game QA pending."
+      ],
+      "source": "Generated skill illustration candidate, not an exact original-derived redraw",
       "dimensions": [
         384,
         384
@@ -376,43 +402,43 @@
       "frames": 12,
       "still": "spirit-summoner-special@3x-cutout.webp",
       "animated": "spirit-summoner-special@3x-cutout-animated.webp",
-      "stillSha256": "caa8139d1753f0efe3a76e29bb395c883a0ad540cb0d5d0484c50d941894e656",
-      "animatedSha256": "61a694a1efa7f7ceaa47ed51a121e66ad6270db8e8ec87fbc55d48a8352f781d",
-      "stillBytes": 82742,
-      "animatedBytes": 1059358,
+      "stillSha256": "c7df94b07e840259bdae73b3b2c7c71aa47ecd7006869005efb9d1ddfd6544bd",
+      "animatedSha256": "280face96e8f63ea1b9dc1d9bcbf4a720f4eaae7b672572ee9342a6f87594b7f",
+      "stillBytes": 28138,
+      "animatedBytes": 450942,
       "animationQuality": 85,
-      "approval": "Operator selected original-preserving variant; QA_PENDING",
-      "animationEnhancement": "original-energy-sweep-v1",
-      "animationInputSha256": "0471994a6c340c790d0e3318d6536c3158318b43b707cd878d187717acca151d",
-      "sourceDimensions": [
-        384,
-        384
-      ],
-      "native3x": false,
-      "qaStatus": "QA_PENDING",
-      "processing": "Existing 12 decoded WebP frames; localized color-sensitive rotating energy sweep and orbiting motes; original alpha and static bytes preserved."
+      "processing": "Aspect-preserving downsample/padding; shield only uses common crop and interpolation; GIF-derived animation.",
+      "approval": "Operator selected generated candidate; QA_PENDING, not native-3x approval",
+      "previousOriginalSource": {
+        "source": "heroes/spirit-summoner-special",
+        "sourceStillSha256": "cfd3d983b14f0563bb4102ccd3024fd86e774d6eda1a5b2c8f7bbbb6cc56533f",
+        "sourceAnimatedSha256": "fc3bd45f8d32a6e9734f906ae74f6c110adb86fd7118ca111c4ab2498e8ba8dc",
+        "maskSha256": "cc643cf4e578f5dcf94e21d8930d7cf6b159d919d92e8003c1a73851097aa344"
+      }
     },
     {
       "stem": "spirit-summoner-bond",
-      "source": "heroes/spirit-summoner-bond",
-      "sourceStillSha256": "5e0bf99422cec4ef6ef63733a9dab8ae60f9fff006c7c18644c33fe8960be644",
-      "sourceAnimatedSha256": "da2e86b29f85cea94af91e5679cc043a2a1f683ebf06331840a3af066e67b9e8",
-      "maskSha256": "676680e1bc38a5b9c764b3e7871eb946c63ca48b396d62b912c423aea0347250",
-      "stillPngSha256": "8130159e5131df59be8babd712a453b994713b9ee79626b308c333d2aafe706a",
-      "framePngSha256": [
-        "c81a2e2d478837319c983f3ae17d2ae97d89ffd54b3ae05fc24a2df1e5c62669",
-        "d0c6e86291d38feab5d0d9beb53bf17f4b83e0d57a2d39ae21dee900493f9b45",
-        "e07715aea489db1d9557cb6f3fb33c582dae3f455dfa4028a0802c9109cce701",
-        "40b91bc7ec8c3771c2ae3872d5f115f347ccb9dccb4c135d93ad4e3c505a266c",
-        "9cdbceaf29f470a89fd440dbbed09b56fe11d7d8964b46f05018565aa58c1d40",
-        "4dcfb3437ab5e2930178964dbf544b9712c19e5218c68e754f563a5dfc3db1aa",
-        "e81e446f74ad8338412cc60d64ebfa8e3d1f54e6de67c57a19371933b8a992b0",
-        "bfb02d2b4a002cb8369cffdc572e72e9e50b601cb272357cff1ac0f9e89abfc5",
-        "4e7015af42f2f24cf1df549b7b87a29bf1939c09777d449c5574ac2d83ac6334",
-        "1c5fd154465e18e39cacce01cff01a0850e997721fc7830a99a1369c985f23dc",
-        "c98e86a470c3d648e13be8b478d5f12e1ff86742d15d2cba8909ac19d8cb492b",
-        "512577841f0555387b70a3cb2598db071ecd1c330d3e351571b1dfb9a22bd019"
+      "sourceFormat": "GIF",
+      "sourceSha256": "7b0c17a5f88f6de9a254e4a15142dcdc97ca15a24bde4bf0780c8d9408d3d632",
+      "sourceDimensions": [
+        313,
+        418
       ],
+      "framePngSha256": [
+        "5b4be8e64561144087fe020de4412ed4af99a362c5d1f0713806d30d077a0d8a",
+        "0333462966447333c4bae31e981bef41e24969050c77d3432ea737e5cbf3a5fd",
+        "dcbdd1db60e03c82ae3225dd3d98c02851adc198b41d91929786b5d72e40af87",
+        "4660aae0e0bee8895f40e2092cfcb11de9defe162a6c4d3e1d3259af8621ae05",
+        "099016832a33db6d133b23cfae74d85a806bcc591e9a1ac19d31074c7ff3dba8",
+        "fe50452e417c703f758eac36908db832dc14f27dbd974b0f2ee1062e269142f0",
+        "db3fcf06f71e4926c004cc7b9051c5f261420311947426bf5ca82946a57e6772",
+        "8fcba91eecd1ad13ef0ef1e637878d4787e994dc3a330b92de7974de4b3ba031",
+        "885e1a67931b956088315cdbcad7957d749a5a6b82568eb427b41272d33c5579",
+        "f1ba72b221a598af426511d0063d2b0c7125826069d85955b179a1fd080ad427",
+        "022e001842664cb5ea77844161b644beabc9c2a1cb7641046efe9a32a949fc53",
+        "fff3cf76c918d1ea5355b2ddefe0844667ff71fd37a89151a97aad7b49b504c7"
+      ],
+      "stillPngSha256": "dcbdd1db60e03c82ae3225dd3d98c02851adc198b41d91929786b5d72e40af87",
       "durations": [
         100,
         100,
@@ -427,9 +453,17 @@
         100,
         100
       ],
-      "issues": [
-        "Original illustration retained; localized procedural energy overlay, not newly authored character poses. Original native resolution and in-game visual QA pending."
+      "stillFrame": 2,
+      "native3x": false,
+      "qaStatus": "QA_PENDING",
+      "stillSourceDimensions": [
+        313,
+        418
       ],
+      "issues": [
+        "GIF-derived candidate; original character appearance and native 3x in-game QA pending."
+      ],
+      "source": "Generated skill illustration candidate, not an exact original-derived redraw",
       "dimensions": [
         384,
         384
@@ -437,21 +471,19 @@
       "frames": 12,
       "still": "spirit-summoner-bond@3x-cutout.webp",
       "animated": "spirit-summoner-bond@3x-cutout-animated.webp",
-      "stillSha256": "f142a90aa9d9cb13b2b0c5c75de1dda0e6ac9ca87e8828a639440d53b8885681",
-      "animatedSha256": "c296737965e6af99238b3cf0856e50bd20c9e966b305d05fec7601a023dd6ae6",
-      "stillBytes": 74244,
-      "animatedBytes": 970516,
+      "stillSha256": "ebb0d160134f53b71df71c44c3349a9df28373176252a32b961a61fc128221b0",
+      "animatedSha256": "4c4d5996c9e51ef4891109bb351ff71cd1679499efaf834bd27b7322451d581c",
+      "stillBytes": 23978,
+      "animatedBytes": 381394,
       "animationQuality": 85,
-      "approval": "Operator selected original-preserving variant; QA_PENDING",
-      "animationEnhancement": "original-energy-sweep-v1",
-      "animationInputSha256": "70d7d65f8cd9e949dbe779e949954633702581359b0d6fdfbad6740819e8833e",
-      "sourceDimensions": [
-        384,
-        384
-      ],
-      "native3x": false,
-      "qaStatus": "QA_PENDING",
-      "processing": "Existing 12 decoded WebP frames; localized color-sensitive rotating energy sweep and orbiting motes; original alpha and static bytes preserved."
+      "processing": "Aspect-preserving downsample/padding; shield only uses common crop and interpolation; GIF-derived animation.",
+      "approval": "Operator selected generated candidate; QA_PENDING, not native-3x approval",
+      "previousOriginalSource": {
+        "source": "heroes/spirit-summoner-bond",
+        "sourceStillSha256": "5e0bf99422cec4ef6ef63733a9dab8ae60f9fff006c7c18644c33fe8960be644",
+        "sourceAnimatedSha256": "da2e86b29f85cea94af91e5679cc043a2a1f683ebf06331840a3af066e67b9e8",
+        "maskSha256": "676680e1bc38a5b9c764b3e7871eb946c63ca48b396d62b912c423aea0347250"
+      }
     },
     {
       "stem": "crimson-paladin-special",
