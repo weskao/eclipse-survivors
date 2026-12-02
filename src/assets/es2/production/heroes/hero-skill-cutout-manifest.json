@@ -298,27 +298,24 @@
     },
     {
       "stem": "shadowblade-precision",
+      "source": "New generated mastery illustration; visually based on existing hero skill motifs, not an exact original-derived redraw",
       "sourceFormat": "GIF",
-      "sourceSha256": "6e72570e5226a7c7eee7fea023eda2c00ab578e2f73dd577fdc824b8e8ba746c",
+      "sourceSha256": "4906950456bca6d89e43d9873e1a5a7f03bde6a3bcb1bc9d1cd5856f0d474d23",
       "sourceDimensions": [
-        314,
-        418
+        362,
+        362
       ],
-      "framePngSha256": [
-        "2c2b38dc724e7028c75c13bc6fa0c6e167480710ecbef236f50350e3916d43b5",
-        "ab6cdf05c0c5dde0381fa5c92b50cd1bfc501a37593162f8e35a8356d70058af",
-        "7e4d7cd4a1f368db2d4909858585e1e072eb254acfcb86b574b34c6e91dad1f3",
-        "b667349fe1c4f0c78927e81b1e4163de3215af93cb3b176f78a8d3a069ac191b",
-        "8d8ac84c519c8e19cec535066f3c64ef88c597187d89d20eef76bc1fee6617f7",
-        "37df300832527e8b8e7a26b412813b352a5dc6e6f97937aa512655c2a7b6a1ca",
-        "bc5bac65395a01076cd7cf49b5e1cd7e464488f603b01101b6caf3c4598bd274",
-        "caff85ea1524574e72c0f4763757b86fcb9fddc53eaa9a14e7277faa2a1b4fdc",
-        "8468a1dc22a931f5b922e13c964580e1c289c5980c6e1af049b289dac5b29ade",
-        "de0541745f4cb0757028f3383e1f7a3354169fe911f307366d5256e101ee5aef",
-        "40bfc80bf42e0bb18b9eaf4f664fac69a8dbd79289145d9dcc2aa37a2ed23a15",
-        "7a1f64d06aeb159631c933b763b274bc740493866afaec9d16f1e14b50f51e41"
+      "stillSourceDimensions": [
+        362,
+        362
       ],
-      "stillPngSha256": "7e4d7cd4a1f368db2d4909858585e1e072eb254acfcb86b574b34c6e91dad1f3",
+      "dimensions": [
+        384,
+        384
+      ],
+      "scale": 3,
+      "native3x": false,
+      "frames": 12,
       "durations": [
         100,
         100,
@@ -333,37 +330,35 @@
         100,
         100
       ],
-      "stillFrame": 2,
-      "native3x": false,
-      "qaStatus": "QA_PENDING",
-      "stillSourceDimensions": [
-        314,
-        418
+      "framePngSha256": [
+        "25feb91edd8c2533ab78fd81a435cf473697af4e57e9fd709888e908523397a0",
+        "b7ef22a392d694cae3358547662c32e8605a855ca02adbb561c6192556839553",
+        "29e6f4a05d54432d5231eb3f9b54b644c9c405003f4c90809e3bc9ba5c34ca78",
+        "5a07c3c57eb41206fa846fd2143149c854356f1dfb6d32d5b30e0cf9a33c2c8e",
+        "528a285c32e39b9a033e33655b4395e371f432fa7076f9c3527c4dd6903e77a9",
+        "83efa40e04c9b21b5826c888d0f607f3d83217c0a2971609c973ef40220be2f4",
+        "373f0843909a42a362a95e75a124d69b9fcc9e540bb7e5ca2ea39ff0e493dea9",
+        "6b9bd6cd80ad248c92d995ee085f510c98c903e7c1ccc0d8d4c2ec29f187c0f2",
+        "d8a170ffd703c043a560aaab189c3c03fdaad41dc16453bf065ac248525bf495",
+        "af313e588ecae12ea9cb5a8cd93d14bf1072d954c78a7822cfeef70cd3734cd5",
+        "ba76ae6cdf24e9f6720017600f29c2e3adcd764fe0d3c7047edb94d2a12a1bed",
+        "292fb11409c77e6a41be4d226e4039e5d25d07185e8f33978e51476a8791a3e2"
       ],
-      "issues": [
-        "GIF-derived candidate; original character appearance and native 3x in-game QA pending."
-      ],
-      "source": "Generated skill illustration candidate, not an exact original-derived redraw",
-      "dimensions": [
-        384,
-        384
-      ],
-      "frames": 12,
+      "stillPngSha256": "6b9bd6cd80ad248c92d995ee085f510c98c903e7c1ccc0d8d4c2ec29f187c0f2",
+      "representativeFrame": 7,
       "still": "shadowblade-precision@3x-cutout.webp",
       "animated": "shadowblade-precision@3x-cutout-animated.webp",
-      "stillSha256": "2fa9fe2f08e86cc26319ba2595eff0c9b8fb2fa8eb051cd6299073a84892b8f4",
-      "animatedSha256": "bb824dbe71fdc7f6ee20ff811410a8c065eb985d6c87a76c0f84060118488d8c",
-      "stillBytes": 20158,
-      "animatedBytes": 310288,
-      "animationQuality": 85,
-      "processing": "Aspect-preserving downsample/padding; shield only uses common crop and interpolation; GIF-derived animation.",
-      "approval": "Operator selected generated candidate; QA_PENDING, not native-3x approval",
-      "previousOriginalSource": {
-        "source": "heroes/shadowblade-precision",
-        "sourceStillSha256": "ae86f62e170d493cbf08de646aec4cb2aaca5abb6389c2ec2f224b53443ea386",
-        "sourceAnimatedSha256": "542edfe04e81b0a4760023991590bef70446c2a1a25e2ecffba6bc35f7eceac1",
-        "maskSha256": "0d016c3a1ff99cfad128545e62f57a504c005be46df0282131cd95b1e360cb23"
-      }
+      "stillSha256": "2c360b70a84b26ca383093de7cf676717f716069db0fda486027a090d3ea8ee8",
+      "animatedSha256": "d6f1a8745a3bc51c7af3e3489840075ce1e07a5e746c47542b6be6bab7b3b1f0",
+      "stillBytes": 49794,
+      "animatedBytes": 347022,
+      "animationQuality": 88,
+      "qaStatus": "QA_PENDING",
+      "issues": [
+        "Source GIF is palette-quantized; source frames below 384 px and resized to runtime 3x envelope. Visual identity and loop QA pending."
+      ],
+      "processing": "GIF decode; uniform fit to transparent 384px canvas; WebP encode; peak frame still",
+      "approval": "Candidate for operator visual QA; not native-3x approval"
     },
     {
       "stem": "spirit-summoner-special",
@@ -436,27 +431,24 @@
     },
     {
       "stem": "spirit-summoner-bond",
+      "source": "New generated mastery illustration; visually based on existing hero skill motifs, not an exact original-derived redraw",
       "sourceFormat": "GIF",
-      "sourceSha256": "7b0c17a5f88f6de9a254e4a15142dcdc97ca15a24bde4bf0780c8d9408d3d632",
+      "sourceSha256": "a520470467e0288ac157bfc513bf8c2dd22c9b37afca3cb71ad5bcaa0eb56fef",
       "sourceDimensions": [
-        313,
-        418
+        362,
+        362
       ],
-      "framePngSha256": [
-        "5b4be8e64561144087fe020de4412ed4af99a362c5d1f0713806d30d077a0d8a",
-        "0333462966447333c4bae31e981bef41e24969050c77d3432ea737e5cbf3a5fd",
-        "dcbdd1db60e03c82ae3225dd3d98c02851adc198b41d91929786b5d72e40af87",
-        "4660aae0e0bee8895f40e2092cfcb11de9defe162a6c4d3e1d3259af8621ae05",
-        "099016832a33db6d133b23cfae74d85a806bcc591e9a1ac19d31074c7ff3dba8",
-        "fe50452e417c703f758eac36908db832dc14f27dbd974b0f2ee1062e269142f0",
-        "db3fcf06f71e4926c004cc7b9051c5f261420311947426bf5ca82946a57e6772",
-        "8fcba91eecd1ad13ef0ef1e637878d4787e994dc3a330b92de7974de4b3ba031",
-        "885e1a67931b956088315cdbcad7957d749a5a6b82568eb427b41272d33c5579",
-        "f1ba72b221a598af426511d0063d2b0c7125826069d85955b179a1fd080ad427",
-        "022e001842664cb5ea77844161b644beabc9c2a1cb7641046efe9a32a949fc53",
-        "fff3cf76c918d1ea5355b2ddefe0844667ff71fd37a89151a97aad7b49b504c7"
+      "stillSourceDimensions": [
+        362,
+        362
       ],
-      "stillPngSha256": "dcbdd1db60e03c82ae3225dd3d98c02851adc198b41d91929786b5d72e40af87",
+      "dimensions": [
+        384,
+        384
+      ],
+      "scale": 3,
+      "native3x": false,
+      "frames": 12,
       "durations": [
         100,
         100,
@@ -471,37 +463,35 @@
         100,
         100
       ],
-      "stillFrame": 2,
-      "native3x": false,
-      "qaStatus": "QA_PENDING",
-      "stillSourceDimensions": [
-        313,
-        418
+      "framePngSha256": [
+        "4b4334e89cd6e6edaf5a1da4fd280f1c7d78c1c1dcc7077f1896fcd4f05cef80",
+        "4de3fa90f4603a6982bebc2d1adb4920a60e5ec4ec8100ca2aa7030c85bdeb10",
+        "a56e49a0565fb2bf1570d9c3dd959b5a32ba2a67b91936a2b93feaf1fd88225e",
+        "7ed67c7d51ecd07a42d716037f6c67d8ca670718f734906f31a2d225e6bcf13d",
+        "af7d44438d64220c869c39f184c62ad0a29a1483f841d166227545387d32022c",
+        "cae40de94fc8382e99dcd20ce1d70002b81a3ae8cb8ea0252096cc54d8544df2",
+        "28364ae3589dbc5c7c88b6af632b25dabfd7b78e3ce9e2aee3c9899291c0ae56",
+        "d1907bf9b88da178623830b28d6c02e09d4cc18d35d2562ed481fbc38637e367",
+        "96a32f7afdb3e94a4adf878203fa70401d0f331b207b71bf935c19c2084a3fb3",
+        "0211fab764314aecc6231c44a79799c9dff1e64c6f426b823930ee8f9c019fab",
+        "483a841cd9a89bf78de0498db020ad3ccd40258f20036e3997cd3fdd910524ad",
+        "d8b5606465d810c82ed631a68e710678b86446b8ce9f564a893eb06a74aee9aa"
       ],
-      "issues": [
-        "GIF-derived candidate; original character appearance and native 3x in-game QA pending."
-      ],
-      "source": "Generated skill illustration candidate, not an exact original-derived redraw",
-      "dimensions": [
-        384,
-        384
-      ],
-      "frames": 12,
+      "stillPngSha256": "28364ae3589dbc5c7c88b6af632b25dabfd7b78e3ce9e2aee3c9899291c0ae56",
+      "representativeFrame": 6,
       "still": "spirit-summoner-bond@3x-cutout.webp",
       "animated": "spirit-summoner-bond@3x-cutout-animated.webp",
-      "stillSha256": "ebb0d160134f53b71df71c44c3349a9df28373176252a32b961a61fc128221b0",
-      "animatedSha256": "4c4d5996c9e51ef4891109bb351ff71cd1679499efaf834bd27b7322451d581c",
-      "stillBytes": 23978,
-      "animatedBytes": 381394,
-      "animationQuality": 85,
-      "processing": "Aspect-preserving downsample/padding; shield only uses common crop and interpolation; GIF-derived animation.",
-      "approval": "Operator selected generated candidate; QA_PENDING, not native-3x approval",
-      "previousOriginalSource": {
-        "source": "heroes/spirit-summoner-bond",
-        "sourceStillSha256": "5e0bf99422cec4ef6ef63733a9dab8ae60f9fff006c7c18644c33fe8960be644",
-        "sourceAnimatedSha256": "da2e86b29f85cea94af91e5679cc043a2a1f683ebf06331840a3af066e67b9e8",
-        "maskSha256": "676680e1bc38a5b9c764b3e7871eb946c63ca48b396d62b912c423aea0347250"
-      }
+      "stillSha256": "349cb9a80b39f417ed0b1480d6c09baab5cc359cdd6bba57cbf8fb305943e8fa",
+      "animatedSha256": "5c82be08dd89a36251055ae9b9cf6433196a6968f3ff4e2533e0c2bd65f6395c",
+      "stillBytes": 60012,
+      "animatedBytes": 504702,
+      "animationQuality": 88,
+      "qaStatus": "QA_PENDING",
+      "issues": [
+        "Source GIF is palette-quantized; source frames below 384 px and resized to runtime 3x envelope. Visual identity and loop QA pending."
+      ],
+      "processing": "GIF decode; uniform fit to transparent 384px canvas; WebP encode; peak frame still",
+      "approval": "Candidate for operator visual QA; not native-3x approval"
     },
     {
       "stem": "crimson-paladin-special",
@@ -574,32 +564,24 @@
     },
     {
       "stem": "crimson-paladin-vow",
-      "source": "generated non-character crimson vow emblem, not original-derived",
-      "sourceAnimatedSha256": "ec8f75f4b08c88ace66faf90ff2d2d9d8a503ae03c29a74befb3ff284a13c6de",
-      "sourceStillSha256": "125da4c44442a9379adbaa85793fa2bfa9c8fe283ec1b2b94ed24ddba24f68ab",
-      "stillSourceDimensions": [
-        362,
-        362
-      ],
+      "source": "New generated mastery illustration; visually based on existing hero skill motifs, not an exact original-derived redraw",
+      "sourceFormat": "GIF",
+      "sourceSha256": "733fa6d2c0c5bcf21c706c44998cf38e17b2b10a404357b142fa8258f810a436",
       "sourceDimensions": [
-        362,
-        362
+        358,
+        358
       ],
-      "stillPngSha256": "125da4c44442a9379adbaa85793fa2bfa9c8fe283ec1b2b94ed24ddba24f68ab",
-      "framePngSha256": [
-        "171bf7d147d3eda811a88eb733fad2823b996d942776c7adfbf389c558b2e60b",
-        "9206fce27c3a896ccaf02854e918f57df538ac957351ac7c029598d087e1a031",
-        "91d501e739a9b94487679946c037e86636bf5512d2dff6d640cd83f5683e1398",
-        "125da4c44442a9379adbaa85793fa2bfa9c8fe283ec1b2b94ed24ddba24f68ab",
-        "1fafdd3db996f7b1c30488cd96ffe91f23c50b3785abe94b77423859d777d764",
-        "030d84120d4b09ff713bf00989b1fc584d0259c2901a08e10717530d1ef34921",
-        "a61287cf1e4f7a1ec5faf59c82d285452d8de2c7d95ba915e3429e94694bd355",
-        "77cd335f90f46571bd3c669615db4a8e9cd5946b21fb2611de596bbc2a19db08",
-        "2331f2de6786fad95b4b5baf4daf8c0a2bccc5af57535a5fd44cb0e142ebe53a",
-        "f078e91fe34cc914e506de334481027f1aacf417d75f1f7f90f4339d791f50dc",
-        "88567e3a1ed5edb9826eaa86e5359e9d1dcf72d2a4a9fa360336b2ed90e21973",
-        "a9d361299dd95bd325474c6d9fcb687c61dd8f8f1239fc90bd33fdf5981d50a5"
+      "stillSourceDimensions": [
+        358,
+        358
       ],
+      "dimensions": [
+        384,
+        384
+      ],
+      "scale": 3,
+      "native3x": false,
+      "frames": 12,
       "durations": [
         100,
         100,
@@ -614,33 +596,35 @@
         100,
         100
       ],
-      "native3x": false,
-      "qaStatus": "QA_PENDING",
-      "generator": "image generation, 12-frame GIF",
-      "stillSourceFrame": 3,
-      "issues": [
-        "Native source 362x362; padded to 384x384 without upscaling. GIF palette and binary alpha limitations; native 3x and in-game QA pending."
+      "framePngSha256": [
+        "b374a319f2546974bcd7de48bb33c9cacfda8b5fb16e2ffe47056e8761b9cf8a",
+        "d9116839a20565c72cc71f040c88755069f7c8003cbc99ac02c8556ebc20735e",
+        "0db1bf778139eaabf6a365e69bea598d1c02dd2a78c3f3eaade14c73aa85e4aa",
+        "dc659c674588574afc90e82bceaec807155bf517351e86d535a43b55174a47e5",
+        "437efcedc8f55c9678ba6a741383d35dde2fc22bfed59ad4045c7b9fa7837eb4",
+        "17e4ac59e2abdf2b1128bcc4be6466a9a82bae03a67230bbc146a664f12f957f",
+        "e3f8544f29b8807f9c3aed6e12ace4a4d746f510a508ea4f6321f35373d7a370",
+        "037ed90f4af417383354c3a7ee256ee7a5601c0817b968840891305684524653",
+        "7ebc7145351863a7f45724e02cce6350654bd4b7c5dd2deae0fa99d736da161c",
+        "c6abf3cde98bf1a99a1b5a716c5d642b333fa09a9f3883170d4e1ed509c1b39a",
+        "075b29e33722ccf5c81d2d67406ba915ce0e0a02226a6b51acee38960554bcb7",
+        "bbd330fb638f58aec7581b95aedf0d30a05e7a470844ed98093079cc59c2cde2"
       ],
-      "dimensions": [
-        384,
-        384
-      ],
-      "frames": 12,
+      "stillPngSha256": "e3f8544f29b8807f9c3aed6e12ace4a4d746f510a508ea4f6321f35373d7a370",
+      "representativeFrame": 6,
       "still": "crimson-paladin-vow@3x-cutout.webp",
       "animated": "crimson-paladin-vow@3x-cutout-animated.webp",
-      "stillSha256": "0c94b6d7661d0e7ad130797efca491c21c8ee5297c5850279cba357a1e3f0127",
-      "animatedSha256": "31f0c2ef5d2aa5f459b858c0ea2c68587fead1f0f69994e2a7322af42218c366",
-      "stillBytes": 10874,
-      "animatedBytes": 171752,
-      "animationQuality": 85,
-      "processing": "native 362x362 frames centered on transparent 384x384 canvas without resampling; GIF palette/alpha source",
-      "approval": "Operator opted into candidate; QA_PENDING, not native-3x approval",
-      "previousOriginalSource": {
-        "source": "heroes/crimson-paladin-vow",
-        "sourceStillSha256": "19f4c948a22f02ae91b09efcd115a18ccb7e864da26c170de55d3b646c36283a",
-        "sourceAnimatedSha256": "cc27b07161b4e3f99e09b654301deb5db459bbc2fe00a04969781e132e6a1479",
-        "maskSha256": "64ea91f34359db3a3f8858bf700114373193deb206221742ff11bfac7c9bf108"
-      }
+      "stillSha256": "9d5a941ea306504d71f505f43af173a28ed5ab0794c9620054f44bd3b1bdcd47",
+      "animatedSha256": "abb84ce1e21d06626953ce3ddcbcdf8df9a783608c4b3c7f13040205c924d713",
+      "stillBytes": 55878,
+      "animatedBytes": 527498,
+      "animationQuality": 88,
+      "qaStatus": "QA_PENDING",
+      "issues": [
+        "Source GIF is palette-quantized; source frames below 384 px and resized to runtime 3x envelope. Visual identity and loop QA pending."
+      ],
+      "processing": "GIF decode; uniform fit to transparent 384px canvas; WebP encode; peak frame still",
+      "approval": "Candidate for operator visual QA; not native-3x approval"
     }
   ]
 }

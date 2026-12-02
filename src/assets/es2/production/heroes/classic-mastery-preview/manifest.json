@@ -1,12 +1,21 @@
 {
   "scale": 3,
   "usage": "DEV_ONLY",
-  "provenance": "Existing hero-specific cutouts composited with new transparent effect layers. Not independently painted character keyframes.",
+  "provenance": "New generated classic mastery candidate illustrations; no gameplay registration.",
   "assets": [
     {
       "stem": "knight-mastery",
-      "source": "Original knight-special@3x-cutout.webp + skill-specific composited raster VFX",
-      "sourceStillSha256": "d12e2f9a428e5d1780546c3cb934794122898cf738879c29a2cfbe2117d5de64",
+      "source": "New generated mastery illustration; visually based on existing hero skill motifs, not an exact original-derived redraw",
+      "sourceFormat": "GIF",
+      "sourceSha256": "20e07703fccc70ca32b59498673e46007ce621dd71cbff8deae3ce41f52d366f",
+      "sourceDimensions": [
+        358,
+        357
+      ],
+      "stillSourceDimensions": [
+        358,
+        357
+      ],
       "dimensions": [
         384,
         384
@@ -29,34 +38,48 @@
         100
       ],
       "framePngSha256": [
-        "55c207eee23979653b8893181ecd8a547a0fafbe1834152924a5ccf95ab4f20e",
-        "4d866defe6ad9e64b082ffe27a80a0d0393d640aabb506bc3435a5885815bc31",
-        "cdc2865e2a70c3a13e12d3b7615293a00c97afc6cc42e1974586c17a00367279",
-        "34d18f4f37fe6661cf8626775201e21c904ecc66f369a6685b385a990f7552f8",
-        "ec8d469ac9cf564035e83f4d52c9f1b7acad5f2eedb8d5abab09d048a9594597",
-        "71a19149900bf3ad46ae9cebd6b704e169edf26f15e7447c1c8969fed59c75bc",
-        "083c9c959f8ca82134d882a88c4981f2e1bf335869cf9ec1837641dc637e9cd0",
-        "972049f51a65f3560001b9c9dc1510a6531673cf1faf145706f1212f24cfb21f",
-        "880b2152a51b5672919d012ce72eb7cdf29de0a2a7cb144c91f314f17d866fd9",
-        "1936e27d7ddfbe9cc2664eb639a79ea69ddc93910a7e65b14cddc251385680c3",
-        "481987c94abdefa6307aeb3592998b8acc6b3c79ff3914645f9240badb153d00",
-        "1250d3e53aca47e80f484bb048838f93fc41f688a944fff573b5bf5ede061c4c"
+        "c27d9950e518b52a560f7db178e06b9b96c5fa6fbb96538a1e9022278b465030",
+        "fbfa44b78729bf68824f112f8d849a363afbbe128e79d0abd7732d6bb9f65de1",
+        "8426d4e9ba2fe10155b0663a327172d67a499c94ebdf2bcc5f26b4934d9ea4be",
+        "c993e971919548c3c80f80f6aa01b4ac90e0b5af147b5fd72078a947f17e52d2",
+        "4b053de5d3bdf44a33eefdab14c89cc1d1171aaa50210ba06d832dcddd9c7a2d",
+        "9b8362fb07b50d8270778e85418391e54f564d77aaf32f1af9c95f6956266d92",
+        "6a55a4eda6d2e698669ebfa66148539334065ffb831ab3ae547a97a11e0a2904",
+        "0f3780e3b083b3541be33580b291012f3425011f220058101cdffeb07a0f726b",
+        "7a183f5d02a7969f8ae2f114856907742ee3fa4cd9e75da267b7b6857dd1bf6b",
+        "abb6a280b483004fec15f456b651b065e015409b897faa5ef62b0fbffb8c808b",
+        "0fd9778e9154afcedf2e357dc353b9d343e9c5a4b4189582f9291b006ea08220",
+        "ff9c0ee0268b6da1d96b0147b79742a92e3638d99137aab766ef843aeddc620b"
       ],
-      "stillPngSha256": "55c207eee23979653b8893181ecd8a547a0fafbe1834152924a5ccf95ab4f20e",
+      "stillPngSha256": "6a55a4eda6d2e698669ebfa66148539334065ffb831ab3ae547a97a11e0a2904",
+      "representativeFrame": 6,
       "still": "knight-mastery@3x-cutout.webp",
       "animated": "knight-mastery@3x-cutout-animated.webp",
-      "stillBytes": 138514,
-      "animatedBytes": 595936,
-      "stillSha256": "0b26f424617341e90439c309d8c18fa9b93bf748662db606e7d2500bf1525070",
-      "animatedSha256": "e6a3b2023f06eb1f2143aad298054409f4f66a542bf0f93a3f798b27ccd5133f",
-      "animationQuality": 85,
+      "stillSha256": "970b56fa90288847963e998b883559fe650adbc9a2e851215e7e887fac233a5e",
+      "animatedSha256": "253bd0f9d96d1c1da56ab236f8d85462fde5f6fe180af78beb4715c62f8b26fa",
+      "stillBytes": 56870,
+      "animatedBytes": 503176,
+      "animationQuality": 88,
       "qaStatus": "QA_PENDING",
-      "approval": "DEV preview only; original-derived compositing; in-game visual QA pending"
+      "issues": [
+        "Source GIF is palette-quantized; source frames below 384 px and resized to runtime 3x envelope. Visual identity and loop QA pending."
+      ],
+      "processing": "GIF decode; uniform fit to transparent 384px canvas; WebP encode; peak frame still",
+      "approval": "Candidate for operator visual QA; not native-3x approval"
     },
     {
       "stem": "ranger-mastery",
-      "source": "Original ranger-special@3x-cutout.webp + skill-specific composited raster VFX",
-      "sourceStillSha256": "415caeb635756509fe515b2bf2695db476561d984611abbd5c63acb03a257ebc",
+      "source": "New generated mastery illustration; visually based on existing hero skill motifs, not an exact original-derived redraw",
+      "sourceFormat": "GIF",
+      "sourceSha256": "c25f0fb62a3b46d94295a35c4e8b13fc8eac6545dd49bb4378b60840540ea5d0",
+      "sourceDimensions": [
+        362,
+        362
+      ],
+      "stillSourceDimensions": [
+        362,
+        362
+      ],
       "dimensions": [
         384,
         384
@@ -79,34 +102,48 @@
         100
       ],
       "framePngSha256": [
-        "53cca34a6e6c7b519597345fce2e6e05e15de6f0ade41eb2f3c213cf77d0f151",
-        "defb5eefdfc994d5027a1801b83e0530e2993e623346f8082ecda6d293d67676",
-        "074b316dc67430587ddbab6fbbdd0d7f27703072e5bd6ae6b89b7d3886a8e33b",
-        "ab5aebf8749ef1d2d9778d83554d280ab68c98abb805f71a87d97e4c5ae88f2e",
-        "89ab72e5ae296da365a53ca21a82100b03bd79d9183c0d739168667d2f8c48f9",
-        "6cfd6a3ea742b01dd6ecff7964d1f9ea8a1f3c88198ed6abb67dcf6383f2936c",
-        "eba815b8004bd3521bc800ef79f92ce29b9f8f1665d921413cac5af0a578825b",
-        "32c7bf197b22460eb6b30d788fdb42706a34336362c26fa02806f31a565d892d",
-        "4f3d2fc5d7f9f13423fbc63b2bf57119d8c0769735d5c393a2a0be61a14881b6",
-        "8bd91feea02572000ab59c3b86998dc2ef7e28cedb7d4d639a4ec6deeb3cbc90",
-        "abef205c8f528ad6f92964eb2e38827e425144686dd876c629646df9df1e2881",
-        "b6c4a37b84de097c0cf58f790d017b2cb86cc365c9151abd6877acbc28802813"
+        "112f96cd618412ea40a739e468d6122dffc9a58eb0858ab4883e91d69f3c1eb3",
+        "b6e1282918dddb93caee3ee82e83bcc8f42705ff2099d5a8fe443b38b767d7ca",
+        "2db5f729cbf5943b4e6f40b7ea6ac6e04e5adedd8ad53feb1183055cf433a7f3",
+        "283c1b9613d03541d153a36101e29c0b2543962a09367153b7225259685fca79",
+        "f34699c39ddfae3460c83347d50e05c1f8a97a3291e234c14932f2b63d180c34",
+        "e5e9a4ba10200ffb8203304fe9542b89d724124381c96aba03c74c3457fd23ba",
+        "40057e67978bd1ecef3edafc695f852f8800c13707e5b819096badc3ffd28d8a",
+        "f04ca322093d8de054be5a9afd48b3c591f3c23e22a85fa9294fb91b9299981c",
+        "310dc600af53a22daae180224a443796a7b8a67a444489c616c2904c095470bb",
+        "5db09a9c1c05ddf66ac93399a49198217162b87946ad122578dd6917667332f1",
+        "e250bbc1c296f7edf70b4d646f2118d7364848dd37502f20d725d7eae764af67",
+        "25a7b7030bfaf10e92b7204039927e6c99dc1c7c28ce3fcdbf6928e75cb01255"
       ],
-      "stillPngSha256": "53cca34a6e6c7b519597345fce2e6e05e15de6f0ade41eb2f3c213cf77d0f151",
+      "stillPngSha256": "40057e67978bd1ecef3edafc695f852f8800c13707e5b819096badc3ffd28d8a",
+      "representativeFrame": 6,
       "still": "ranger-mastery@3x-cutout.webp",
       "animated": "ranger-mastery@3x-cutout-animated.webp",
-      "stillBytes": 194190,
-      "animatedBytes": 797742,
-      "stillSha256": "f1482ae84320e6befc4340710939401b8c074d682266484b59c938e26d08fbe3",
-      "animatedSha256": "eed7a40c4b01e8eaa74272501871b0038aac22f0483a649f3bf3600cca9d0f4f",
-      "animationQuality": 85,
+      "stillSha256": "60a6a70a48f1d38579b85552d1e9a00d7308a5ccf6a3cf2cd6b16ce45ac387c8",
+      "animatedSha256": "8e0b0f810a84a526d2901e0a47ac98565c9170b30381e8a585467194a029076c",
+      "stillBytes": 63576,
+      "animatedBytes": 565422,
+      "animationQuality": 88,
       "qaStatus": "QA_PENDING",
-      "approval": "DEV preview only; original-derived compositing; in-game visual QA pending"
+      "issues": [
+        "Source GIF is palette-quantized; source frames below 384 px and resized to runtime 3x envelope. Visual identity and loop QA pending."
+      ],
+      "processing": "GIF decode; uniform fit to transparent 384px canvas; WebP encode; peak frame still",
+      "approval": "Candidate for operator visual QA; not native-3x approval"
     },
     {
       "stem": "wizard-mastery",
-      "source": "Original wizard-special@3x-cutout.webp + skill-specific composited raster VFX",
-      "sourceStillSha256": "62fa2147d14071904bb45af3d62dd71d7a64e714872033a1ee130db92a2b0f25",
+      "source": "New generated mastery illustration; visually based on existing hero skill motifs, not an exact original-derived redraw",
+      "sourceFormat": "GIF",
+      "sourceSha256": "a02580622dca4720b6bab4c6d5e67f16e9a47ef7d0aca13f7ccc3a42d678c441",
+      "sourceDimensions": [
+        362,
+        362
+      ],
+      "stillSourceDimensions": [
+        362,
+        362
+      ],
       "dimensions": [
         384,
         384
@@ -129,29 +166,35 @@
         100
       ],
       "framePngSha256": [
-        "2e5c9bacda0e89c497f9028841617136b700c9c09c7ce58f4688f791c7904921",
-        "65171ee6c70e9cbf26e0196c77d95c2cfb4a6d4b4f5ae596a4bdace3d158399a",
-        "51ff7597dc02c60bb50a383acbee2edf6a7f991af7f51eb1e9286f0be1ec1a2c",
-        "78f087137b33d12b311873b766f1e50ba5d5f5fce65a4db9e7ff82bd36f3e089",
-        "bb5ea572df04f6e7c9548d830ed0f2eb9eaaa08e2cc9bf3f407da08ee57f2793",
-        "33990d8fe8f099eff94eb443821e942a59fd082736e2482a3857cb431e660b87",
-        "e8cd83ade6b87fb01cd78c5b52c37e15c3b21c7172b73c18f9ca53c429ad13ad",
-        "77dc6408fb816144c2e90f82bd296f8a6a958132d474b2a5b5cd23cdaa8dfbad",
-        "d7b6541590d0e615699030e0ddb8fb197c08e077ab76e598735f01a9bff913cd",
-        "468c30f377f3fe1e647496015e6afa5879dc11ac7eaf91f3514ca603ebf43d5e",
-        "820dd1c39f03c1447a66a5e8e9c8c140d54f17d3ed97c5390fc01dbf192f9619",
-        "006019b657aba1edbf071efd0fc1aad26dd9ed0e2ece7195cb0b2cf556590872"
+        "79eccb08dc37066153dcc87605d2e9e8a0581d0c6f9df4ef4dc5c937e7c5368d",
+        "a5a61a636f3b1795a86bf75fcf5a23c5ac758a245b1c82ca1a67ef25849526c9",
+        "78e1837b87ee7e976f81f9f527e16029a8b56547690a3fb2d981f912e4823a13",
+        "4d8d2bd44f821256fe453d4057233afe770f520c1a206d5514f6b0c077ec9026",
+        "96870972be778e94192dae2f78f5bd9025fca63e8e3237d810613a3ccfb6c024",
+        "2d40f191ddfa9771808333848f3172414a2b3676d7953a76739ea666983393c0",
+        "148dab191bee5ddc481af8e8cbace8e25f04f0286990b93c03f6be08e59e20f7",
+        "974432d18104674abbd00b4451ef7b67d600de963c294467a6642ea470dffbf6",
+        "626b07f0b53f603270916266c3c775db7736f8efb5afc4684d5582b6d444526f",
+        "bd1c9d62a9a7fadf300052f1c618b66c40c45616838b66f5c88051055d8ba5fc",
+        "dec1c5cb52f181e2319b35ceb30d908455bf786d67dade890410fe6a1052894a",
+        "3c0c00f5d675b90417e8ccaaccf96d8b2911052fb7dadd1e08dacc77ce08829b"
       ],
-      "stillPngSha256": "2e5c9bacda0e89c497f9028841617136b700c9c09c7ce58f4688f791c7904921",
+      "stillPngSha256": "148dab191bee5ddc481af8e8cbace8e25f04f0286990b93c03f6be08e59e20f7",
+      "representativeFrame": 6,
       "still": "wizard-mastery@3x-cutout.webp",
       "animated": "wizard-mastery@3x-cutout-animated.webp",
-      "stillBytes": 157842,
-      "animatedBytes": 542986,
-      "stillSha256": "4623e9a61923fa8e520506f46339917d648d99a3fe71c2ec7da5af6b7ada5965",
-      "animatedSha256": "7a28f701f12e5a0ddf1e5e5533ac7ad132fcb0b354827e4d8be4b6cb311e8893",
-      "animationQuality": 85,
+      "stillSha256": "8155cb88c1be15ffd077876f7532477cf7272b732af033fbb9efbae722f28f92",
+      "animatedSha256": "5f54fac05aea3cb08950fb353504102e152bfbcdc87b328f1f34f8050edc6dcb",
+      "stillBytes": 105360,
+      "animatedBytes": 845910,
+      "animationQuality": 88,
       "qaStatus": "QA_PENDING",
-      "approval": "DEV preview only; original-derived compositing; in-game visual QA pending"
+      "issues": [
+        "Source GIF is palette-quantized; source frames below 384 px and resized to runtime 3x envelope. Visual identity and loop QA pending.",
+        "White matte estimated and removed; soft edge QA pending."
+      ],
+      "processing": "GIF decode; white matte removal; uniform fit to transparent 384px canvas; WebP encode; peak frame still",
+      "approval": "Candidate for operator visual QA; not native-3x approval"
     }
   ]
 }
