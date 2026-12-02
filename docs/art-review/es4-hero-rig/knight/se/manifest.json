@@ -4,15 +4,15 @@
   "approval": "QA_PENDING",
   "native3x": true,
   "display": [
-    108,
-    134
+    110,
+    140
   ],
   "reference": [
     420,
     520
   ],
   "anchor": [
-    217,
+    217.0,
     500
   ],
   "poses": [
@@ -85,7 +85,7 @@
           ],
           [
             0.087,
-            0.024
+            0.02382
           ],
           [
             0.173,
@@ -417,7 +417,7 @@
           ],
           [
             0.087,
-            0.022
+            0.01948
           ],
           [
             0.173,
@@ -749,7 +749,7 @@
           ],
           [
             0.087,
-            0.079
+            0.07072
           ],
           [
             0.173,
@@ -1081,7 +1081,7 @@
           ],
           [
             0.087,
-            -0.079
+            -0.07306
           ],
           [
             0.173,
@@ -1413,7 +1413,7 @@
           ],
           [
             0.087,
-            -0.01
+            -0.0073
           ],
           [
             0.173,
@@ -1745,7 +1745,7 @@
           ],
           [
             0.087,
-            -0.019
+            -0.02008
           ],
           [
             0.173,
@@ -2077,7 +2077,7 @@
           ],
           [
             0.087,
-            0.01
+            0.00838
           ],
           [
             0.173,
@@ -2409,7 +2409,7 @@
           ],
           [
             0.087,
-            -0.085
+            -0.06682
           ],
           [
             0.173,
@@ -2741,7 +2741,7 @@
           ],
           [
             0.087,
-            0.17
+            0.1565
           ],
           [
             0.173,
@@ -3073,7 +3073,7 @@
           ],
           [
             0.087,
-            0.054
+            0.05004
           ],
           [
             0.173,
@@ -3405,7 +3405,7 @@
           ],
           [
             0.087,
-            -0.021
+            -0.01956
           ],
           [
             0.173,
@@ -3737,7 +3737,7 @@
           ],
           [
             0.087,
-            -0.34
+            -0.3022
           ],
           [
             0.173,
@@ -4069,7 +4069,7 @@
           ],
           [
             0.087,
-            -0.153
+            -0.15462
           ],
           [
             0.173,
@@ -4401,7 +4401,7 @@
           ],
           [
             0.087,
-            -0.43
+            -0.3796
           ],
           [
             0.173,
@@ -4693,8 +4693,8 @@
       "parent": 4,
       "role": "foot",
       "pivot": [
-        165,
-        499
+        156.843,
+        497.5197
       ],
       "side": 0,
       "motion": 0
@@ -4704,8 +4704,8 @@
       "parent": 1,
       "role": "foot",
       "pivot": [
-        273,
-        495
+        291.2269,
+        492.6846
       ],
       "side": 1,
       "motion": 0
@@ -4719,7 +4719,7 @@
       345
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Independently authored OpenAI ImageGen SE body atlas 01bbe390-44af-4b02-987b-b61f60bc7618 SHA-256 ca674049f3355406f573b8b4adc9c8a9a2d53a3830921a4466b6303e0c6b49d4; existing anatomical-right rigid longsword from Batch 113 (579fb300-9c91-4878-90b3-299299aa2444, no reflection). Exact project Battle sprite and in-Battle screenshot used as identity and scale references. Native-pixel RGBA isolated body crops; disconnected faint alpha debris removed with no source resampling. Original body and rest placement retained; each existing leg now has independent thigh, shin and boot crops (eight source pixels of overlap per seam edge), with fitted knee/ankle pairs and per-boot ground contacts. Authored rightward three-quarter stride and graded diagonal trailing-leg recovery in eight looping phase samples. Rigid sword stabilizes in the same anatomical-right hand. No combat pose or simulation change. QA_PENDING, visual promotion not approved.",
+    "sourceNote": "Independently authored OpenAI ImageGen SE body atlas 01bbe390-44af-4b02-987b-b61f60bc7618 SHA-256 ca674049f3355406f573b8b4adc9c8a9a2d53a3830921a4466b6303e0c6b49d4; existing anatomical-right rigid longsword from Batch 113 (579fb300-9c91-4878-90b3-299299aa2444, no reflection). Exact project Battle sprite and in-Battle screenshot used as identity and scale references. Native-pixel RGBA isolated body crops; disconnected faint alpha debris removed with no source resampling. Original body and rest placement retained; each existing leg now has independent thigh, shin and boot crops (eight source pixels of overlap per seam edge), with fitted knee/ankle pairs and per-boot ground contacts. Authored rightward three-quarter stride and graded diagonal trailing-leg recovery in eight looping phase samples. Rigid sword stabilizes in the same anatomical-right hand. No combat pose or simulation change. QA_PENDING, visual promotion not approved. Natural Battle calibration: painted boot-sole contacts, direction-specific body footprint and continuous held-to-release hand posture calibrated in the exact native pixels. Original atlas and anatomical equipment bindings retained; no effects or gameplay authored.",
     "authoredBodyBounds": [
       80.60714285714286,
       24.30275229357798,
@@ -4727,8 +4727,8 @@
       498.1723300970874
     ],
     "minimumNative3xReference": [
-      324,
-      402
+      330,
+      420
     ],
     "gutter": 4,
     "artReview": "Native-size RGBA crops, no resampling. Upstream authorship, in-game identity, joint motion and production approval not certified.",

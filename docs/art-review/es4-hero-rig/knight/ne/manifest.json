@@ -4,15 +4,15 @@
   "approval": "QA_PENDING",
   "native3x": true,
   "display": [
-    108,
-    134
+    109,
+    140
   ],
   "reference": [
     420,
     520
   ],
   "anchor": [
-    213,
+    213.0,
     502
   ],
   "poses": [
@@ -65,11 +65,11 @@
         "attack": [
           [
             0,
-            0.024
+            0.062
           ],
           [
             0.1,
-            0.095
+            0.08672
           ],
           [
             0.22,
@@ -181,27 +181,27 @@
           ],
           [
             0.12,
-            0.19
+            0.1842
           ],
           [
             0.27,
-            0.26
+            0.231
           ],
           [
             0.45,
-            0.32
+            0.1982
           ],
           [
             0.68,
-            0.21
+            -0.0191
           ],
           [
             0.85,
-            0.14
+            -0.16
           ],
           [
             1,
-            0.13
+            -0.16
           ]
         ],
         "victory": [
@@ -427,27 +427,27 @@
           ],
           [
             0.12,
-            0.16
+            0.1544
           ],
           [
             0.27,
-            0.24
+            0.212
           ],
           [
             0.45,
-            0.43
+            0.3124
           ],
           [
             0.68,
-            0.58
+            0.3588
           ],
           [
             0.85,
-            0.66
+            0.38
           ],
           [
             1,
-            0.66
+            0.38
           ]
         ],
         "victory": [
@@ -514,6 +514,24 @@
           [
             1,
             0.131
+          ]
+        ],
+        "attack": [
+          [
+            0,
+            0.131
+          ],
+          [
+            0.13,
+            0.05895
+          ],
+          [
+            0.24,
+            0
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -643,27 +661,27 @@
           ],
           [
             0.12,
-            -0.12
+            -0.118
           ],
           [
             0.27,
-            -0.16
+            -0.15
           ],
           [
             0.45,
-            -0.24
+            -0.198
           ],
           [
             0.68,
-            -0.3
+            -0.221
           ],
           [
             0.85,
-            -0.34
+            -0.25
           ],
           [
             1,
-            -0.35
+            -0.25
           ]
         ],
         "victory": [
@@ -730,6 +748,24 @@
           [
             1,
             -0.09
+          ]
+        ],
+        "attack": [
+          [
+            0,
+            -0.09
+          ],
+          [
+            0.13,
+            -0.0405
+          ],
+          [
+            0.24,
+            0
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -889,27 +925,27 @@
           ],
           [
             0.12,
-            -0.19
+            -0.1826
           ],
           [
             0.27,
-            -0.32
+            -0.283
           ],
           [
             0.45,
-            -0.5
+            -0.3446
           ],
           [
             0.68,
-            -0.64
+            -0.3477
           ],
           [
             0.85,
-            -0.69
+            -0.32
           ],
           [
             1,
-            -0.69
+            -0.32
           ]
         ],
         "victory": [
@@ -976,6 +1012,24 @@
           [
             1,
             -0.103
+          ]
+        ],
+        "attack": [
+          [
+            0,
+            -0.103
+          ],
+          [
+            0.13,
+            -0.04635
+          ],
+          [
+            0.24,
+            0
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -1105,27 +1159,27 @@
           ],
           [
             0.12,
-            0.22
+            0.2064
           ],
           [
             0.27,
-            0.29
+            0.222
           ],
           [
             0.45,
-            0.35
+            0.0644
           ],
           [
             0.68,
-            0.38
+            -0.1572
           ],
           [
             0.85,
-            0.39
+            -0.29
           ],
           [
             1,
-            0.39
+            -0.29
           ]
         ],
         "victory": [
@@ -1192,6 +1246,24 @@
           [
             1,
             0.066
+          ]
+        ],
+        "attack": [
+          [
+            0,
+            0.066
+          ],
+          [
+            0.13,
+            0.0297
+          ],
+          [
+            0.24,
+            0
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -1261,11 +1333,11 @@
         "attack": [
           [
             0,
-            -0.055
+            0.108
           ],
           [
             0.1,
-            -0.085
+            -0.01462
           ],
           [
             0.22,
@@ -1377,27 +1449,27 @@
           ],
           [
             0.12,
-            0.25
+            0.2568
           ],
           [
             0.27,
-            0.46
+            0.494
           ],
           [
             0.45,
-            0.73
+            0.8728
           ],
           [
             0.68,
-            0.93
+            1.1986
           ],
           [
             0.85,
-            1.04
+            1.4
           ],
           [
             1,
-            1.06
+            1.4
           ]
         ],
         "victory": [
@@ -1533,11 +1605,11 @@
         "attack": [
           [
             0,
-            0.02
+            -0.065
           ],
           [
             0.1,
-            0.05
+            0.0059
           ],
           [
             0.22,
@@ -1649,27 +1721,27 @@
           ],
           [
             0.12,
-            -0.13
+            -0.1312
           ],
           [
             0.27,
-            -0.17
+            -0.176
           ],
           [
             0.45,
-            -0.2
+            -0.2252
           ],
           [
             0.68,
-            -0.16
+            -0.2074
           ],
           [
             0.85,
-            -0.11
+            -0.16
           ],
           [
             1,
-            -0.1
+            -0.16
           ]
         ],
         "victory": [
@@ -1805,11 +1877,11 @@
         "attack": [
           [
             0,
-            0.04
+            0.133
           ],
           [
             0.1,
-            0.1
+            0.11368
           ],
           [
             0.22,
@@ -2077,11 +2149,11 @@
         "attack": [
           [
             0,
-            0.015
+            0.089
           ],
           [
             0.1,
-            0.05
+            0.06764
           ],
           [
             0.22,
@@ -2349,11 +2421,11 @@
         "attack": [
           [
             0,
-            -0.88
+            0.314
           ],
           [
             0.1,
-            -1.06
+            -0.58336
           ],
           [
             0.22,
@@ -2465,27 +2537,27 @@
           ],
           [
             0.12,
-            -0.24
+            -0.23916
           ],
           [
             0.27,
-            -0.29
+            -0.2858
           ],
           [
             0.45,
-            -0.34
+            -0.32236
           ],
           [
             0.68,
-            -0.37
+            -0.33682
           ],
           [
             0.85,
-            -0.36
+            -0.318
           ],
           [
             1,
-            -0.36
+            -0.318
           ]
         ],
         "victory": [
@@ -2661,11 +2733,11 @@
         "attack": [
           [
             0,
-            -0.74
+            0.36
           ],
           [
             0.1,
-            -1.04
+            -0.5396
           ],
           [
             0.22,
@@ -2777,27 +2849,27 @@
           ],
           [
             0.12,
-            0.12
+            0.11882
           ],
           [
             0.27,
-            0.28
+            0.2741
           ],
           [
             0.45,
-            0.44
+            0.41522
           ],
           [
             0.68,
-            0.53
+            0.48339
           ],
           [
             0.85,
-            0.51
+            0.441
           ],
           [
             1,
-            0.5
+            0.441
           ]
         ],
         "victory": [
@@ -2913,8 +2985,8 @@
       "parent": 3,
       "role": "foot",
       "pivot": [
-        252,
-        501
+        223.5809,
+        500.2481
       ],
       "side": 0,
       "motion": 0
@@ -2924,8 +2996,8 @@
       "parent": 1,
       "role": "foot",
       "pivot": [
-        187,
-        491
+        164.7405,
+        491.7123
       ],
       "side": 1,
       "motion": 0
@@ -2939,7 +3011,7 @@
       345
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Batch 113. OpenAI ImageGen directional body source 5c37334a-f5d6-42f4-8119-0b91c91b7e72 SHA-256 63d8318eac97988b4854616670b9369bc904f19add597f460171f6ac67fd9dd3; rigid longsword source 579fb300-9c91-4878-90b3-299299aa2444 SHA-256 695c4bdd040b3589321df988adf5f753622265f877fb77149a055d3c04de40c3. Exact project Battle sprite was supplied as identity reference. Original-pixel isolated crops, disconnected faint speckles outside silhouette removed without resampling. Independently generated NE and NW body views. Anatomical right grip. Knight NE running review: original-pixel plate joints split at each knee with a small shared band, with a calf/boot children and per-foot ground contacts. Sword stays rigid in the anatomical right grip. Phase offsets are sampled from actual Battle motion; no combat or fallback changes. Idiomatic idle and ordinary run only; not production-approved. Basic NE sword strike is visually authored to follow existing release/recovery phases; no projectile, damage, input, hitbox or special mechanics altered. The NE Earthrend crouch and recovery use the active skill's real visual age. Native skill execution, cooldown, area effects, invulnerability and damage are not authored by the rig. Northeast dash silhouette has an independently authored crouch, forward torso lean, split knees, and cape follow-through; actual hit immunity, velocity and VFX are game-owned. Authored NE mounted hit recoil and separately staged defeat collapse, with shoulder reaction, layered cape, knee flex and fixed anatomical right sword; canonical damage, immunity, recoil vector and defeat outcome own simulation. A distinct NE victory salute raises the right sword and maintains grounded knees after the actual boss objective and victory result. Visual pose only; reward, kill and outcome rules stay game-owned. NE native attack preparation: a distinct guarded rear-quarter sword draw and fixed-weight ready hold use actual time remaining before the game-owned swing. Stage endpoints join; sword, feet, and cape are independent. No loaded attack graphic and no changes to swing timing/force/shots.",
+    "sourceNote": "Batch 113. OpenAI ImageGen directional body source 5c37334a-f5d6-42f4-8119-0b91c91b7e72 SHA-256 63d8318eac97988b4854616670b9369bc904f19add597f460171f6ac67fd9dd3; rigid longsword source 579fb300-9c91-4878-90b3-299299aa2444 SHA-256 695c4bdd040b3589321df988adf5f753622265f877fb77149a055d3c04de40c3. Exact project Battle sprite was supplied as identity reference. Original-pixel isolated crops, disconnected faint speckles outside silhouette removed without resampling. Independently generated NE and NW body views. Anatomical right grip. Knight NE running review: original-pixel plate joints split at each knee with a small shared band, with a calf/boot children and per-foot ground contacts. Sword stays rigid in the anatomical right grip. Phase offsets are sampled from actual Battle motion; no combat or fallback changes. Idiomatic idle and ordinary run only; not production-approved. Basic NE sword strike is visually authored to follow existing release/recovery phases; no projectile, damage, input, hitbox or special mechanics altered. The NE Earthrend crouch and recovery use the active skill's real visual age. Native skill execution, cooldown, area effects, invulnerability and damage are not authored by the rig. Northeast dash silhouette has an independently authored crouch, forward torso lean, split knees, and cape follow-through; actual hit immunity, velocity and VFX are game-owned. Authored NE mounted hit recoil and separately staged defeat collapse, with shoulder reaction, layered cape, knee flex and fixed anatomical right sword; canonical damage, immunity, recoil vector and defeat outcome own simulation. A distinct NE victory salute raises the right sword and maintains grounded knees after the actual boss objective and victory result. Visual pose only; reward, kill and outcome rules stay game-owned. NE native attack preparation: a distinct guarded rear-quarter sword draw and fixed-weight ready hold use actual time remaining before the game-owned swing. Stage endpoints join; sword, feet, and cape are independent. No loaded attack graphic and no changes to swing timing/force/shots. Natural Battle calibration: painted boot-sole contacts, direction-specific body footprint and continuous held-to-release hand posture calibrated in the exact native pixels. Original atlas and anatomical equipment bindings retained; no effects or gameplay authored. Final defeat rebalanced to lower the head and armor toward the painted sole plane with a settled, nonlooping endpoint.",
     "authoredBodyBounds": [
       19.28828828828829,
       23.10220994475138,
@@ -2947,8 +3019,8 @@
       501.0769230769231
     ],
     "minimumNative3xReference": [
-      324,
-      402
+      327,
+      420
     ],
     "gutter": 4,
     "artReview": "Native-size RGBA crops, no resampling. Upstream authorship, in-game identity, joint motion and production approval not certified."

@@ -4,15 +4,15 @@
   "approval": "QA_PENDING",
   "native3x": true,
   "display": [
-    125.28,
-    140.7
+    123,
+    137
   ],
   "reference": [
     600,
     630
   ],
   "anchor": [
-    298,
+    298.0,
     600
   ],
   "poses": [
@@ -65,11 +65,11 @@
         "attack": [
           [
             0,
-            0
+            -0.041
           ],
           [
             0.13,
-            -0.022
+            -0.0382
           ],
           [
             0.31,
@@ -341,11 +341,11 @@
         "attack": [
           [
             0,
-            0
+            -0.046
           ],
           [
             0.13,
-            -0.018
+            -0.03186
           ],
           [
             0.31,
@@ -617,11 +617,11 @@
         "attack": [
           [
             0,
-            0
+            -0.037
           ],
           [
             0.13,
-            -0.022
+            -0.03154
           ],
           [
             0.31,
@@ -893,11 +893,11 @@
         "attack": [
           [
             0,
-            0
+            0.031
           ],
           [
             0.13,
-            0.012
+            0.02118
           ],
           [
             0.31,
@@ -1169,11 +1169,11 @@
         "attack": [
           [
             0,
-            0
+            -0.037
           ],
           [
             0.13,
-            -0.013
+            -0.0265
           ],
           [
             0.31,
@@ -1445,11 +1445,11 @@
         "attack": [
           [
             0,
-            0
+            0.05
           ],
           [
             0.13,
-            0.035
+            0.04796
           ],
           [
             0.31,
@@ -1721,11 +1721,11 @@
         "attack": [
           [
             0,
-            0
+            0.18
           ],
           [
             0.13,
-            0.13
+            0.1615
           ],
           [
             0.31,
@@ -2069,11 +2069,11 @@
         "attack": [
           [
             0,
-            0
+            0.19
           ],
           [
             0.13,
-            0.15
+            0.1842
           ],
           [
             0.31,
@@ -2345,11 +2345,11 @@
         "attack": [
           [
             0,
-            0
+            -0.038
           ],
           [
             0.13,
-            -0.025
+            -0.03508
           ],
           [
             0.31,
@@ -2621,11 +2621,11 @@
         "attack": [
           [
             0,
-            0
+            0.059
           ],
           [
             0.13,
-            0.05
+            0.0608
           ],
           [
             0.31,
@@ -2908,11 +2908,11 @@
         "attack": [
           [
             0,
-            0
+            -0.031
           ],
           [
             0.13,
-            -0.015
+            -0.02616
           ],
           [
             0.31,
@@ -3162,11 +3162,11 @@
         "attack": [
           [
             0,
-            0
+            0.207
           ],
           [
             0.13,
-            0.15
+            0.19572
           ],
           [
             0.31,
@@ -3387,11 +3387,11 @@
         "attack": [
           [
             0,
-            0
+            -0.038
           ],
           [
             0.13,
-            -0.025
+            -0.03508
           ],
           [
             0.31,
@@ -3603,8 +3603,8 @@
       "parent": 2,
       "role": "foot",
       "pivot": [
-        242,
-        599
+        227.2382,
+        599.9674
       ],
       "side": 0,
       "motion": 0
@@ -3614,8 +3614,8 @@
       "parent": 4,
       "role": "foot",
       "pivot": [
-        358,
-        598
+        375.5179,
+        599.5163
       ],
       "side": 1,
       "motion": 0
@@ -3629,7 +3629,7 @@
       1792
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Independently generated OpenAI ImageGen S body sheet 4f8aaba6-4f9c-476f-bed1-1b25168f6457 PNG SHA-256 0ad7d5432711bbb540b336769d90d5c190561387faed512ba6d9679d5cbf8b04, dimensions 1254×1254. Exact canonical active Battle idle cell from src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp supplied as reference. Native unchanged source pixels inside isolated silhouette crops; stray alpha outside each component removed. Anatomical right sword, left shield. B110 independent right sword paladin-nw-sword.webp WebP SHA-256 af33db4b2e2812697a819a2d5f0b046c541bf4337d79d53ecbe41ddf1985ab44, turned without interpolation; left gold sunburst uses native region (0, 0, 506, 510) from existing OpenAI ImageGen equipment sheet 4d3c5d45-8001-4ede-a6a4-b6131a963d78 PNG SHA-256 9f3564c7b03479bd18e71b357a89e5415a4dda29351d27f34765fc5492c72fc8. Idle silhouette retained. Knees separated only at the original armor seam with 20-pixel opaque-only overlap and unchanged original rest alpha. Direction not mirrored. Authored exact S ordinary run only with independent knee/hip and shoulder/forearm loop tracks, unchanged anatomical left sunburst/right sword, shin-parented fixed foot contacts and no baked effects. Frontal S movement intentionally foreshortens the stepping legs with opposing knee lifts and slight lateral support transfer. Art and motion remain QA_PENDING. Exact S basic uses a right sword anticipation, cross-front release and anchored recovery balanced by the left sunburst. The separate Holy Bulwark Q is a front shield-cover brace with planted support and right blade counterweight, using the active identity and B40 barrier-brace identity source. No baked effects or gameplay changes; native atlas and idle/run remain unchanged.",
+    "sourceNote": "Independently generated OpenAI ImageGen S body sheet 4f8aaba6-4f9c-476f-bed1-1b25168f6457 PNG SHA-256 0ad7d5432711bbb540b336769d90d5c190561387faed512ba6d9679d5cbf8b04, dimensions 1254×1254. Exact canonical active Battle idle cell from src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp supplied as reference. Native unchanged source pixels inside isolated silhouette crops; stray alpha outside each component removed. Anatomical right sword, left shield. B110 independent right sword paladin-nw-sword.webp WebP SHA-256 af33db4b2e2812697a819a2d5f0b046c541bf4337d79d53ecbe41ddf1985ab44, turned without interpolation; left gold sunburst uses native region (0, 0, 506, 510) from existing OpenAI ImageGen equipment sheet 4d3c5d45-8001-4ede-a6a4-b6131a963d78 PNG SHA-256 9f3564c7b03479bd18e71b357a89e5415a4dda29351d27f34765fc5492c72fc8. Idle silhouette retained. Knees separated only at the original armor seam with 20-pixel opaque-only overlap and unchanged original rest alpha. Direction not mirrored. Authored exact S ordinary run only with independent knee/hip and shoulder/forearm loop tracks, unchanged anatomical left sunburst/right sword, shin-parented fixed foot contacts and no baked effects. Frontal S movement intentionally foreshortens the stepping legs with opposing knee lifts and slight lateral support transfer. Art and motion remain QA_PENDING. Exact S basic uses a right sword anticipation, cross-front release and anchored recovery balanced by the left sunburst. The separate Holy Bulwark Q is a front shield-cover brace with planted support and right blade counterweight, using the active identity and B40 barrier-brace identity source. No baked effects or gameplay changes; native atlas and idle/run remain unchanged. Natural Battle calibration: painted boot-sole contacts, direction-specific body footprint and continuous held-to-release hand posture calibrated in the exact native pixels. Original atlas and anatomical equipment bindings retained; no effects or gameplay authored.",
     "authoredBodyBounds": [
       77.28368794326241,
       18.0,
@@ -3637,8 +3637,8 @@
       601.0921052631579
     ],
     "minimumNative3xReference": [
-      376,
-      423
+      369,
+      411
     ],
     "gutter": 4,
     "artReview": "Native-size RGBA crops, no resampling. Upstream authorship, in-game identity, joint motion and production approval not certified.",

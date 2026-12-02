@@ -4,15 +4,15 @@
   "approval": "QA_PENDING",
   "native3x": true,
   "display": [
-    108,
-    134
+    109,
+    141
   ],
   "reference": [
     420,
     520
   ],
   "anchor": [
-    212,
+    212.0,
     501
   ],
   "poses": [
@@ -81,11 +81,11 @@
         "attack": [
           [
             0,
-            0.02
+            -0.055
           ],
           [
             0.1,
-            0.061
+            0.02302
           ],
           [
             0.22,
@@ -577,6 +577,24 @@
             1,
             0.006
           ]
+        ],
+        "attack": [
+          [
+            0,
+            -0.007
+          ],
+          [
+            0.13,
+            -0.00315
+          ],
+          [
+            0.24,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -661,11 +679,11 @@
         "attack": [
           [
             0,
-            -0.034
+            0.052
           ],
           [
             0.1,
-            -0.066
+            -0.02604
           ],
           [
             0.22,
@@ -985,11 +1003,11 @@
         "attack": [
           [
             0,
-            0.023
+            -0.067
           ],
           [
             0.1,
-            0.047
+            0.00632
           ],
           [
             0.22,
@@ -1481,6 +1499,24 @@
             1,
             0.004
           ]
+        ],
+        "attack": [
+          [
+            0,
+            0.027
+          ],
+          [
+            0.13,
+            0.01215
+          ],
+          [
+            0.24,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -1770,6 +1806,24 @@
           [
             1,
             0.013
+          ]
+        ],
+        "attack": [
+          [
+            0,
+            -0.06
+          ],
+          [
+            0.13,
+            -0.027
+          ],
+          [
+            0.24,
+            0
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -2061,6 +2115,24 @@
             1,
             -0.018
           ]
+        ],
+        "attack": [
+          [
+            0,
+            0.069
+          ],
+          [
+            0.13,
+            0.03105
+          ],
+          [
+            0.24,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -2145,11 +2217,11 @@
         "attack": [
           [
             0,
-            0.045
+            -0.081
           ],
           [
             0.1,
-            0.08
+            0.02132
           ],
           [
             0.22,
@@ -2469,11 +2541,11 @@
         "attack": [
           [
             0,
-            -0.018
+            0.034
           ],
           [
             0.1,
-            -0.045
+            -0.01728
           ],
           [
             0.22,
@@ -2793,11 +2865,11 @@
         "attack": [
           [
             0,
-            -0.24
+            0.283
           ],
           [
             0.1,
-            -0.29
+            -0.09092
           ],
           [
             0.22,
@@ -3117,11 +3189,11 @@
         "attack": [
           [
             0,
-            0.11
+            -0.078
           ],
           [
             0.1,
-            0.155
+            0.07202
           ],
           [
             0.22,
@@ -3441,11 +3513,11 @@
         "attack": [
           [
             0,
-            0.095
+            1.101
           ],
           [
             0.1,
-            0.15
+            0.49056
           ],
           [
             0.22,
@@ -3765,11 +3837,11 @@
         "attack": [
           [
             0,
-            -0.335
+            0.55
           ],
           [
             0.1,
-            -0.443
+            -0.07238
           ],
           [
             0.22,
@@ -4089,11 +4161,11 @@
         "attack": [
           [
             0,
-            0.075
+            0.158
           ],
           [
             0.1,
-            0.135
+            0.14238
           ],
           [
             0.22,
@@ -4377,8 +4449,8 @@
       "parent": 1,
       "role": "foot",
       "pivot": [
-        172,
-        501
+        162.6433,
+        499.3405
       ],
       "side": 0,
       "motion": 0
@@ -4388,8 +4460,8 @@
       "parent": 4,
       "role": "foot",
       "pivot": [
-        255,
-        491
+        265.64,
+        487.9779
       ],
       "side": 1,
       "motion": 0
@@ -4403,7 +4475,7 @@
       345
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Independently authored OpenAI ImageGen S body atlas eb6f6c93-da51-4cc1-a879-d08177c76856 SHA-256 a5c56e73ebe5c8687fc122708556f1e6b25630fa302036fa28d821d125f00235; existing anatomical-right rigid longsword from Batch 113 (579fb300-9c91-4878-90b3-299299aa2444, no reflection). Exact project Battle sprite and in-Battle screenshot used as identity and scale references. Native-pixel RGBA isolated body crops; disconnected faint alpha debris removed with no source resampling. Original body and rest placement retained; each existing leg now has independent thigh, shin and boot crops (eight source pixels of overlap per seam edge), with fitted knee/ankle pairs and per-boot ground contacts. Authored front-facing alternation and compact outward recovery in eight looping phase samples. Rigid sword stabilizes in the same anatomical-right hand. No combat pose or simulation change. QA_PENDING, visual promotion not approved. Independently authored exact south ordinary sword strike and Earthrend: the right hand swings into the front lane, then the distinct Q raises and drops the original sword while both separated knees brace. Existing game combat, damage, timing, effects and any fallback remain unchanged; existing atlas, idle and run are preserved.",
+    "sourceNote": "Independently authored OpenAI ImageGen S body atlas eb6f6c93-da51-4cc1-a879-d08177c76856 SHA-256 a5c56e73ebe5c8687fc122708556f1e6b25630fa302036fa28d821d125f00235; existing anatomical-right rigid longsword from Batch 113 (579fb300-9c91-4878-90b3-299299aa2444, no reflection). Exact project Battle sprite and in-Battle screenshot used as identity and scale references. Native-pixel RGBA isolated body crops; disconnected faint alpha debris removed with no source resampling. Original body and rest placement retained; each existing leg now has independent thigh, shin and boot crops (eight source pixels of overlap per seam edge), with fitted knee/ankle pairs and per-boot ground contacts. Authored front-facing alternation and compact outward recovery in eight looping phase samples. Rigid sword stabilizes in the same anatomical-right hand. No combat pose or simulation change. QA_PENDING, visual promotion not approved. Independently authored exact south ordinary sword strike and Earthrend: the right hand swings into the front lane, then the distinct Q raises and drops the original sword while both separated knees brace. Existing game combat, damage, timing, effects and any fallback remain unchanged; existing atlas, idle and run are preserved. Natural Battle calibration: painted boot-sole contacts, direction-specific body footprint and continuous held-to-release hand posture calibrated in the exact native pixels. Original atlas and anatomical equipment bindings retained; no effects or gameplay authored.",
     "authoredBodyBounds": [
       48.82808022922636,
       26.72594752186589,
@@ -4411,8 +4483,8 @@
       500.031746031746
     ],
     "minimumNative3xReference": [
-      324,
-      402
+      327,
+      423
     ],
     "gutter": 4,
     "artReview": "Native-size RGBA crops, no resampling. Upstream authorship, in-game identity, joint motion and production approval not certified.",

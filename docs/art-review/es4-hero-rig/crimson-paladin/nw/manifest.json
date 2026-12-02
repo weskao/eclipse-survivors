@@ -4,16 +4,16 @@
   "approval": "QA_PENDING",
   "native3x": true,
   "display": [
-    125.28,
-    140.7
+    112,
+    151
   ],
   "reference": [
     630,
     610
   ],
   "anchor": [
-    249,
-    553
+    288.375,
+    555
   ],
   "poses": [
     "idle",
@@ -65,11 +65,11 @@
         "attack": [
           [
             0,
-            0
+            -0.019
           ],
           [
             0.09,
-            -0.014
+            -0.04748
           ],
           [
             0.23,
@@ -341,11 +341,11 @@
         "attack": [
           [
             0,
-            0
+            0.023
           ],
           [
             0.09,
-            0.022
+            0.0436
           ],
           [
             0.23,
@@ -689,11 +689,11 @@
         "attack": [
           [
             0,
-            0
+            -0.041
           ],
           [
             0.09,
-            -0.04
+            -0.01066
           ],
           [
             0.23,
@@ -936,11 +936,11 @@
         "attack": [
           [
             0,
-            0
+            -0.088
           ],
           [
             0.09,
-            -0.09
+            -0.01548
           ],
           [
             0.23,
@@ -1183,11 +1183,11 @@
         "attack": [
           [
             0,
-            0
+            0.024
           ],
           [
             0.09,
-            0.02
+            0.05744
           ],
           [
             0.23,
@@ -1339,27 +1339,27 @@
           ],
           [
             0.12,
-            0.06
+            0.05786
           ],
           [
             0.27,
-            0.13
+            0.1193
           ],
           [
             0.45,
-            0.232
+            0.18706
           ],
           [
             0.67,
-            0.398
+            0.31347
           ],
           [
             0.85,
-            0.567
+            0.46
           ],
           [
             1,
-            0.567
+            0.46
           ]
         ],
         "victory": [
@@ -1459,11 +1459,11 @@
         "attack": [
           [
             0,
-            0
+            -0.038
           ],
           [
             0.09,
-            -0.038
+            -0.05726
           ],
           [
             0.23,
@@ -1615,27 +1615,27 @@
           ],
           [
             0.12,
-            -0.023
+            -0.02848
           ],
           [
             0.27,
-            0.002
+            -0.0254
           ],
           [
             0.45,
-            0.119
+            0.00392
           ],
           [
             0.67,
-            0.349
+            0.13254
           ],
           [
             0.85,
-            0.584
+            0.31
           ],
           [
             1,
-            0.584
+            0.31
           ]
         ],
         "victory": [
@@ -1735,11 +1735,11 @@
         "attack": [
           [
             0,
-            0
+            0.065
           ],
           [
             0.09,
-            0.06
+            0.0321
           ],
           [
             0.23,
@@ -1891,27 +1891,27 @@
           ],
           [
             0.12,
-            -0.162
+            -0.16292
           ],
           [
             0.27,
-            -0.356
+            -0.3606
           ],
           [
             0.45,
-            -0.687
+            -0.70632
           ],
           [
             0.67,
-            -1.022
+            -1.05834
           ],
           [
             0.85,
-            -1.354
+            -1.4
           ],
           [
             1,
-            -1.354
+            -1.4
           ]
         ],
         "victory": [
@@ -2011,11 +2011,11 @@
         "attack": [
           [
             0,
-            0
+            -0.018
           ],
           [
             0.09,
-            -0.06
+            -0.06252
           ],
           [
             0.23,
@@ -2167,27 +2167,27 @@
           ],
           [
             0.12,
-            0.07
+            0.06352
           ],
           [
             0.27,
-            0.155
+            0.1226
           ],
           [
             0.45,
-            0.318
+            0.18192
           ],
           [
             0.67,
-            0.516
+            0.26004
           ],
           [
             0.85,
-            0.884
+            0.56
           ],
           [
             1,
-            0.884
+            0.56
           ]
         ],
         "victory": [
@@ -2287,11 +2287,11 @@
         "attack": [
           [
             0,
-            0
+            -0.019
           ],
           [
             0.09,
-            0.045
+            0.0027
           ],
           [
             0.23,
@@ -2563,11 +2563,11 @@
         "attack": [
           [
             0,
-            0
+            0.031
           ],
           [
             0.09,
-            0.025
+            0.0286
           ],
           [
             0.23,
@@ -2850,11 +2850,11 @@
         "attack": [
           [
             0,
-            0
+            -0.026
           ],
           [
             0.09,
-            -0.022
+            -0.01012
           ],
           [
             0.23,
@@ -3006,27 +3006,27 @@
           ],
           [
             0.12,
-            0.049
+            0.04224
           ],
           [
             0.27,
-            0.069
+            0.0352
           ],
           [
             0.45,
-            0.094
+            -0.04796
           ],
           [
             0.67,
-            0.113
+            -0.15402
           ],
           [
             0.85,
-            0.158
+            -0.18
           ],
           [
             1,
-            0.158
+            -0.18
           ]
         ],
         "victory": [
@@ -3104,11 +3104,11 @@
         "attack": [
           [
             0,
-            0
+            -0.064
           ],
           [
             0.09,
-            -0.068
+            -0.05
           ],
           [
             0.23,
@@ -3260,27 +3260,27 @@
           ],
           [
             0.12,
-            -0.049
+            -0.04806
           ],
           [
             0.27,
-            -0.08
+            -0.0753
           ],
           [
             0.45,
-            -0.152
+            -0.13226
           ],
           [
             0.67,
-            -0.226
+            -0.18887
           ],
           [
             0.85,
-            -0.302
+            -0.255
           ],
           [
             1,
-            -0.302
+            -0.255
           ]
         ],
         "victory": [
@@ -3329,11 +3329,11 @@
         "attack": [
           [
             0,
-            0
+            -0.228
           ],
           [
             0.09,
-            -0.26
+            -0.07208
           ],
           [
             0.23,
@@ -3485,27 +3485,27 @@
           ],
           [
             0.12,
-            0.066
+            0.0566
           ],
           [
             0.27,
-            0.124
+            0.077
           ],
           [
             0.45,
-            0.189
+            -0.0084
           ],
           [
             0.67,
-            0.245
+            -0.1263
           ],
           [
             0.85,
-            0.27
+            -0.2
           ],
           [
             1,
-            0.27
+            -0.2
           ]
         ],
         "victory": [
@@ -3545,8 +3545,8 @@
       "parent": 6,
       "role": "foot",
       "pivot": [
-        211,
-        548
+        237.7851,
+        553.3156
       ],
       "side": 0,
       "motion": 0
@@ -3556,8 +3556,8 @@
       "parent": 1,
       "role": "foot",
       "pivot": [
-        333,
-        543
+        358.1621,
+        546.5934
       ],
       "side": 1,
       "motion": 0
@@ -3571,7 +3571,7 @@
       1792
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Candidate art from Crimson Paladin NW Batch 109 with canonical NW idle-cell and Batch 45 NW a01 reference. Original sunburst shield taken from native reference. Preview only: left shield draws over near arm; right sword rotates 180° without interpolation and draws behind body. Exact NW idle art is retained; both forearms and the far upper arm use occluded transform sockets rather than newly painted limbs.  Batch 109/110 source WebP SHA-256 by bone: body 42ae2f3029d70ddb242cb71896134f847989e24f5a65d580a315f5f918b90902, head 0dd841ede6ce8f054cceaa90dd9281e1d827117a014b6d06418b2a76e7f390f2, cape b376afed84c2790e2625c8ba4483ea7c0c2b475fca20e8ee547e3a0e75e68b5c, near-upper 263ff70d69078df1d186f91f76d6d583be34b7ec8455a8efdb582c5bf13a8ae0, near-leg d711ae4643e7c3ff1d85a0b204532e015d37a65bb70e655875e7f7b6ae284779, far-leg f587dd40a608377f109d3debdcdb6949ba0c1829c33acdba06dd8f06ed114288, sword af33db4b2e2812697a819a2d5f0b046c541bf4337d79d53ecbe41ddf1985ab44. Shield is a native-size masked crop (150×285,source offset 76,153) of the exact Batch 45 NW a01 source sprite; no resampling, canonical gold sunburst preserved. Source WebP SHA-256: f9dad114eb387c20e922f5b3524fe26d9693e11f76666f226227dc98ab5d35d8. Ordinary-run review revisits the original NW a01 gait reference. Native leg crops partition at the dark knee seam (near source x82 y148, far x126 y154), preserving rest alpha and using a 12-pixel opaque-only seam overlap. Independent hip and knee articulation alternates contact sockets. Left shield and right sword follow their original sockets; head leads slightly and cloak swings. Both forearms remain occluded. Only idle and ordinary run are registered; motion and silhouettes remain QA_PENDING.",
+    "sourceNote": "Candidate art from Crimson Paladin NW Batch 109 with canonical NW idle-cell and Batch 45 NW a01 reference. Original sunburst shield taken from native reference. Preview only: left shield draws over near arm; right sword rotates 180° without interpolation and draws behind body. Exact NW idle art is retained; both forearms and the far upper arm use occluded transform sockets rather than newly painted limbs.  Batch 109/110 source WebP SHA-256 by bone: body 42ae2f3029d70ddb242cb71896134f847989e24f5a65d580a315f5f918b90902, head 0dd841ede6ce8f054cceaa90dd9281e1d827117a014b6d06418b2a76e7f390f2, cape b376afed84c2790e2625c8ba4483ea7c0c2b475fca20e8ee547e3a0e75e68b5c, near-upper 263ff70d69078df1d186f91f76d6d583be34b7ec8455a8efdb582c5bf13a8ae0, near-leg d711ae4643e7c3ff1d85a0b204532e015d37a65bb70e655875e7f7b6ae284779, far-leg f587dd40a608377f109d3debdcdb6949ba0c1829c33acdba06dd8f06ed114288, sword af33db4b2e2812697a819a2d5f0b046c541bf4337d79d53ecbe41ddf1985ab44. Shield is a native-size masked crop (150×285,source offset 76,153) of the exact Batch 45 NW a01 source sprite; no resampling, canonical gold sunburst preserved. Source WebP SHA-256: f9dad114eb387c20e922f5b3524fe26d9693e11f76666f226227dc98ab5d35d8. Ordinary-run review revisits the original NW a01 gait reference. Native leg crops partition at the dark knee seam (near source x82 y148, far x126 y154), preserving rest alpha and using a 12-pixel opaque-only seam overlap. Independent hip and knee articulation alternates contact sockets. Left shield and right sword follow their original sockets; head leads slightly and cloak swings. Both forearms remain occluded. Only idle and ordinary run are registered; motion and silhouettes remain QA_PENDING. Natural Battle calibration: painted boot-sole contacts, direction-specific body footprint and continuous held-to-release hand posture calibrated in the exact native pixels. Original atlas and anatomical equipment bindings retained; no effects or gameplay authored. Final defeat rebalanced to lower the head and armor toward the painted sole plane with a settled, nonlooping endpoint.",
     "authoredBodyBounds": [
       159.0,
       51.632603406326034,
@@ -3579,8 +3579,8 @@
       554.502427184466
     ],
     "minimumNative3xReference": [
-      376,
-      423
+      336,
+      453
     ],
     "gutter": 4,
     "artReview": "Native-size RGBA crops, no resampling. Upstream authorship, in-game identity, joint motion and production approval not certified.",

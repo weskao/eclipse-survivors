@@ -4,15 +4,15 @@
   "approval": "QA_PENDING",
   "native3x": true,
   "display": [
-    125.28,
-    140.7
+    112,
+    136
   ],
   "reference": [
     600,
     630
   ],
   "anchor": [
-    270,
+    280.7143,
     608
   ],
   "poses": [
@@ -65,11 +65,11 @@
         "attack": [
           [
             0,
-            0
+            -0.061
           ],
           [
             0.085,
-            -0.06
+            -0.07494
           ],
           [
             0.225,
@@ -341,11 +341,11 @@
         "attack": [
           [
             0,
-            0
+            -0.05
           ],
           [
             0.085,
-            -0.058
+            0.00572
           ],
           [
             0.225,
@@ -603,11 +603,11 @@
           ],
           [
             0.5,
-            -0.255
+            -0.40800000000000003
           ],
           [
             0.75,
-            -0.29
+            -0.43999999999999995
           ],
           [
             1.0,
@@ -617,11 +617,11 @@
         "attack": [
           [
             0,
-            0
+            0.048
           ],
           [
             0.085,
-            0.055
+            0.01144
           ],
           [
             0.225,
@@ -893,11 +893,11 @@
         "attack": [
           [
             0,
-            0
+            0.031
           ],
           [
             0.085,
-            0.038
+            -0.01276
           ],
           [
             0.225,
@@ -1147,11 +1147,11 @@
         "run": [
           [
             0.0,
-            -0.255
+            -0.405
           ],
           [
             0.25,
-            -0.29
+            -0.45999999999999996
           ],
           [
             0.5,
@@ -1163,17 +1163,17 @@
           ],
           [
             1.0,
-            -0.255
+            -0.405
           ]
         ],
         "attack": [
           [
             0,
-            0
+            -0.031
           ],
           [
             0.085,
-            -0.036
+            -0.00576
           ],
           [
             0.225,
@@ -1445,11 +1445,11 @@
         "attack": [
           [
             0,
-            0
+            0.577
           ],
           [
             0.085,
-            0.72
+            0.63972
           ],
           [
             0.225,
@@ -1721,11 +1721,11 @@
         "attack": [
           [
             0,
-            0
+            0.047
           ],
           [
             0.085,
-            0.05
+            0.01904
           ],
           [
             0.225,
@@ -2004,11 +2004,11 @@
         "attack": [
           [
             0,
-            0
+            0.145
           ],
           [
             0.085,
-            0.14
+            0.1202
           ],
           [
             0.225,
@@ -2135,11 +2135,11 @@
         "attack": [
           [
             0,
-            0
+            0.951
           ],
           [
             0.085,
-            0.99
+            0.84996
           ],
           [
             0.225,
@@ -2411,11 +2411,11 @@
         "attack": [
           [
             0,
-            0
+            0.073
           ],
           [
             0.085,
-            0.074
+            0.08102
           ],
           [
             0.225,
@@ -2687,11 +2687,11 @@
         "attack": [
           [
             0,
-            0
+            0.031
           ],
           [
             0.085,
-            0.032
+            0.03848
           ],
           [
             0.225,
@@ -2974,11 +2974,11 @@
         "attack": [
           [
             0,
-            0
+            -0.029
           ],
           [
             0.085,
-            -0.034
+            -0.01402
           ],
           [
             0.225,
@@ -3228,11 +3228,11 @@
         "attack": [
           [
             0,
-            0
+            0.221
           ],
           [
             0.085,
-            0.2
+            0.07796
           ],
           [
             0.225,
@@ -3453,11 +3453,11 @@
         "attack": [
           [
             0,
-            0
+            -0.118
           ],
           [
             0.085,
-            -0.12
+            -0.10848
           ],
           [
             0.225,
@@ -3669,8 +3669,8 @@
       "parent": 2,
       "role": "foot",
       "pivot": [
-        192,
-        601
+        192.2541,
+        601.8106
       ],
       "side": 0,
       "motion": 0
@@ -3680,8 +3680,8 @@
       "parent": 4,
       "role": "foot",
       "pivot": [
-        307,
-        609
+        324.6328,
+        607.3232
       ],
       "side": 1,
       "motion": 0
@@ -3695,7 +3695,7 @@
       1792
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Independently generated OpenAI ImageGen SW body sheet 647e6b7c-947f-408f-954f-119a1937f993 PNG SHA-256 1009900ce91dac8b659c67101b0dda28c66f55f959f452d074434b8686160704, dimensions 1261×1247. Exact canonical active Battle idle cell from src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp supplied as reference. Native unchanged source pixels inside isolated silhouette crops; stray alpha outside each component removed. Anatomical right sword, left shield. B110 independent right sword paladin-nw-sword.webp WebP SHA-256 af33db4b2e2812697a819a2d5f0b046c541bf4337d79d53ecbe41ddf1985ab44, turned without interpolation; left gold sunburst uses native region (0, 0, 506, 510) from existing OpenAI ImageGen equipment sheet 4d3c5d45-8001-4ede-a6a4-b6131a963d78 PNG SHA-256 9f3564c7b03479bd18e71b357a89e5415a4dda29351d27f34765fc5492c72fc8. Idle silhouette retained. Knees separated only at the original armor seam with 20-pixel opaque-only overlap and unchanged original rest alpha. Direction not mirrored. Authored exact SW ordinary run only with independent knee/hip and shoulder/forearm loop tracks, unchanged anatomical left shield/right sword, shin-parented fixed foot contacts and no baked effects. Exact southwest front three-quarter pose shows alternating diagonal stride and unreversed left shield on the near arm. Art and motion remain QA_PENDING. Independently keyed exact-southwest ordinary right sword attack with an elevated anticipation and southwest down-forward edge release, guided by the southwest Batch 86 and 87 originals. Separate Holy Bulwark Q draws the anatomical-left gold sunburst up into the frontal brace with folded support and right sword counterweight, then relaxes to identical native rest. Existing native parts, stance and run are unchanged. No baked swipe, Barrier, cooldown, gameplay damage or other effects.",
+    "sourceNote": "Independently generated OpenAI ImageGen SW body sheet 647e6b7c-947f-408f-954f-119a1937f993 PNG SHA-256 1009900ce91dac8b659c67101b0dda28c66f55f959f452d074434b8686160704, dimensions 1261×1247. Exact canonical active Battle idle cell from src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp supplied as reference. Native unchanged source pixels inside isolated silhouette crops; stray alpha outside each component removed. Anatomical right sword, left shield. B110 independent right sword paladin-nw-sword.webp WebP SHA-256 af33db4b2e2812697a819a2d5f0b046c541bf4337d79d53ecbe41ddf1985ab44, turned without interpolation; left gold sunburst uses native region (0, 0, 506, 510) from existing OpenAI ImageGen equipment sheet 4d3c5d45-8001-4ede-a6a4-b6131a963d78 PNG SHA-256 9f3564c7b03479bd18e71b357a89e5415a4dda29351d27f34765fc5492c72fc8. Idle silhouette retained. Knees separated only at the original armor seam with 20-pixel opaque-only overlap and unchanged original rest alpha. Direction not mirrored. Authored exact SW ordinary run only with independent knee/hip and shoulder/forearm loop tracks, unchanged anatomical left shield/right sword, shin-parented fixed foot contacts and no baked effects. Exact southwest front three-quarter pose shows alternating diagonal stride and unreversed left shield on the near arm. Art and motion remain QA_PENDING. Independently keyed exact-southwest ordinary right sword attack with an elevated anticipation and southwest down-forward edge release, guided by the southwest Batch 86 and 87 originals. Separate Holy Bulwark Q draws the anatomical-left gold sunburst up into the frontal brace with folded support and right sword counterweight, then relaxes to identical native rest. Existing native parts, stance and run are unchanged. No baked swipe, Barrier, cooldown, gameplay damage or other effects. Natural Battle calibration: painted boot-sole contacts, direction-specific body footprint and continuous held-to-release hand posture calibrated in the exact native pixels. Original atlas and anatomical equipment bindings retained; no effects or gameplay authored.",
     "authoredBodyBounds": [
       135.86075949367088,
       19.841823056300267,
@@ -3703,8 +3703,8 @@
       607.3576309794988
     ],
     "minimumNative3xReference": [
-      376,
-      423
+      336,
+      408
     ],
     "gutter": 4,
     "artReview": "Native-size RGBA crops, no resampling. Upstream authorship, in-game identity, joint motion and production approval not certified.",

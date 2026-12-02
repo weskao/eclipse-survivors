@@ -5,14 +5,14 @@
   "native3x": true,
   "display": [
     108,
-    134
+    141
   ],
   "reference": [
     420,
     520
   ],
   "anchor": [
-    210,
+    210.0,
     501
   ],
   "poses": [
@@ -81,11 +81,11 @@
         "attack": [
           [
             0,
-            0.031
+            0.083
           ],
           [
             0.085,
-            0.071
+            0.08432
           ],
           [
             0.17,
@@ -417,11 +417,11 @@
         "attack": [
           [
             0,
-            0.018
+            -0.039
           ],
           [
             0.085,
-            0.022
+            0.00292
           ],
           [
             0.17,
@@ -715,49 +715,49 @@
         "run": [
           [
             0,
-            0.245
+            0.219
           ],
           [
             0.125,
-            0.345
+            0.266
           ],
           [
             0.25,
-            0.36
+            0.301
           ],
           [
             0.375,
-            0.22
+            0.199
           ],
           [
             0.5,
-            0.09
+            0.095
           ],
           [
             0.625,
-            0.03
+            0.048
           ],
           [
             0.75,
-            0.085
+            0.087
           ],
           [
             0.875,
-            0.165
+            0.159
           ],
           [
             1,
-            0.245
+            0.219
           ]
         ],
         "attack": [
           [
             0,
-            -0.012
+            0.052
           ],
           [
             0.085,
-            -0.024
+            0.00066
           ],
           [
             0.17,
@@ -1089,11 +1089,11 @@
         "attack": [
           [
             0,
-            -0.025
+            -0.016
           ],
           [
             0.085,
-            -0.047
+            -0.03746
           ],
           [
             0.17,
@@ -1425,11 +1425,11 @@
         "attack": [
           [
             0,
-            -0.071
+            0.065
           ],
           [
             0.085,
-            -0.101
+            -0.04682
           ],
           [
             0.17,
@@ -1727,31 +1727,31 @@
           ],
           [
             0.125,
-            0.045
+            0.047
           ],
           [
             0.25,
-            0.075
+            0.073
           ],
           [
             0.375,
-            0.285
+            0.225
           ],
           [
             0.5,
-            0.515
+            0.359
           ],
           [
             0.625,
-            0.515
+            0.395
           ],
           [
             0.75,
-            0.335
+            0.291
           ],
           [
             0.875,
-            0.21
+            0.193
           ],
           [
             1,
@@ -1761,11 +1761,11 @@
         "attack": [
           [
             0,
-            0.048
+            -0.046
           ],
           [
             0.085,
-            0.065
+            0.02846
           ],
           [
             0.17,
@@ -2071,19 +2071,19 @@
           ],
           [
             0.375,
-            -0.045
+            -0.035
           ],
           [
             0.5,
-            0.075
+            0.046
           ],
           [
             0.625,
-            0.095
+            0.068
           ],
           [
             0.75,
-            -0.005
+            0.003
           ],
           [
             0.875,
@@ -2097,11 +2097,11 @@
         "attack": [
           [
             0,
-            0.003
+            0.023
           ],
           [
             0.085,
-            0.02
+            0.0236
           ],
           [
             0.17,
@@ -2433,11 +2433,11 @@
         "attack": [
           [
             0,
-            0.036
+            -0.114
           ],
           [
             0.085,
-            0.077
+            0.01436
           ],
           [
             0.17,
@@ -2769,11 +2769,11 @@
         "attack": [
           [
             0,
-            -0.081
+            -0.104
           ],
           [
             0.085,
-            -0.144
+            -0.13824
           ],
           [
             0.17,
@@ -3105,11 +3105,11 @@
         "attack": [
           [
             0,
-            0.084
+            0.102
           ],
           [
             0.085,
-            0.13
+            0.12604
           ],
           [
             0.17,
@@ -3441,11 +3441,11 @@
         "attack": [
           [
             0,
-            -0.026
+            0.042
           ],
           [
             0.085,
-            -0.047
+            -0.02072
           ],
           [
             0.17,
@@ -3787,11 +3787,11 @@
         "attack": [
           [
             0,
-            -0.296
+            -1.007
           ],
           [
             0.085,
-            -0.027
+            -0.33012
           ],
           [
             0.17,
@@ -4123,11 +4123,11 @@
         "attack": [
           [
             0,
-            -0.54
+            -0.487
           ],
           [
             0.085,
-            -0.61
+            -0.56752
           ],
           [
             0.17,
@@ -4459,11 +4459,11 @@
         "attack": [
           [
             0,
-            -0.68
+            -0.524
           ],
           [
             0.085,
-            -0.86
+            -0.76424
           ],
           [
             0.17,
@@ -4759,8 +4759,8 @@
       "parent": 3,
       "role": "foot",
       "pivot": [
-        157,
-        430
+        159.6618,
+        428.5452
       ],
       "side": 0,
       "motion": 0
@@ -4770,8 +4770,8 @@
       "parent": 6,
       "role": "foot",
       "pivot": [
-        308,
-        502
+        307.1079,
+        500.0167
       ],
       "side": 1,
       "motion": 0
@@ -4785,7 +4785,7 @@
       345
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "OpenAI ImageGen remake of the legacy unreflected E three-quarter Battle sprite (not a side-profile): body source da221cc8-f6d2-454e-8aea-8e20b4648a7a SHA-256 cf8eea2ee007b45145cef1c81a7fb46b614d492fe3ea9dba619ae843d5711812; existing rigid longsword from Batch 113 (579fb300-9c91-4878-90b3-299299aa2444, same non-reflected blade) hangs down-left from anatomical-right socket as in canonical Battle sprite. Exact project Battle sprite plus in-Battle screenshot supplied as references. Native-pixel isolated RGBA crops, with eight pixels of overlap on each side of the knee and ankle cuts. No source resampling or mirroring, idle retained. Ordinary east-running loops articulated across both hips/knees/ankles with counter-swinging arms and grounded contact correction. The longest leg is the camera-near plant leg; the short screen-far leg stays visibly foreshortened. The rigid sword keyframes compensate arm swing without changing right-hand attachment. No changes to other states, attacks or gameplay. Review-only, production approval pending. The E ordinary sword action uses a horizontal release arc with opposite-arm counterbalance and returns to the unchanged right-hand carry. E Earthrend Q uses a separate high lift into a planted downward blade slam timed to the existing quake pulse, then recovers. Original right-hand grip and native art stay attached without new textures, cloned sword, altered damage, or baked impact effects. Only the normal combat simulation creates attack hits, swipes, Earthrend effects and cooldowns.",
+    "sourceNote": "OpenAI ImageGen remake of the legacy unreflected E three-quarter Battle sprite (not a side-profile): body source da221cc8-f6d2-454e-8aea-8e20b4648a7a SHA-256 cf8eea2ee007b45145cef1c81a7fb46b614d492fe3ea9dba619ae843d5711812; existing rigid longsword from Batch 113 (579fb300-9c91-4878-90b3-299299aa2444, same non-reflected blade) hangs down-left from anatomical-right socket as in canonical Battle sprite. Exact project Battle sprite plus in-Battle screenshot supplied as references. Native-pixel isolated RGBA crops, with eight pixels of overlap on each side of the knee and ankle cuts. No source resampling or mirroring, idle retained. Ordinary east-running loops articulated across both hips/knees/ankles with counter-swinging arms and grounded contact correction. The longest leg is the camera-near plant leg; the short screen-far leg stays visibly foreshortened. The rigid sword keyframes compensate arm swing without changing right-hand attachment. No changes to other states, attacks or gameplay. Review-only, production approval pending. The E ordinary sword action uses a horizontal release arc with opposite-arm counterbalance and returns to the unchanged right-hand carry. E Earthrend Q uses a separate high lift into a planted downward blade slam timed to the existing quake pulse, then recovers. Original right-hand grip and native art stay attached without new textures, cloned sword, altered damage, or baked impact effects. Only the normal combat simulation creates attack hits, swipes, Earthrend effects and cooldowns. Natural Battle calibration: painted boot-sole contacts, direction-specific body footprint and continuous held-to-release hand posture calibrated in the exact native pixels. Original atlas and anatomical equipment bindings retained; no effects or gameplay authored.",
     "authoredBodyBounds": [
       79.0,
       14.178885630498534,
@@ -4794,7 +4794,7 @@
     ],
     "minimumNative3xReference": [
       324,
-      402
+      423
     ],
     "gutter": 4,
     "artReview": "Native-size RGBA crops, no resampling. Upstream authorship, in-game identity, joint motion and production approval not certified.",

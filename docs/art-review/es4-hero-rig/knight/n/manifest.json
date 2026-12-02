@@ -4,15 +4,15 @@
   "approval": "QA_PENDING",
   "native3x": true,
   "display": [
-    108,
-    134
+    111,
+    142
   ],
   "reference": [
     450,
     535
   ],
   "anchor": [
-    225,
+    225.0,
     516
   ],
   "poses": [
@@ -85,7 +85,7 @@
           ],
           [
             0.081,
-            -0.017
+            -0.0152
           ],
           [
             0.162,
@@ -417,7 +417,7 @@
           ],
           [
             0.081,
-            -0.055
+            -0.0496
           ],
           [
             0.162,
@@ -749,7 +749,7 @@
           ],
           [
             0.081,
-            0.044
+            0.04166
           ],
           [
             0.162,
@@ -1081,7 +1081,7 @@
           ],
           [
             0.081,
-            0.022
+            0.01912
           ],
           [
             0.162,
@@ -1413,7 +1413,7 @@
           ],
           [
             0.081,
-            0.071
+            0.06128
           ],
           [
             0.162,
@@ -1745,7 +1745,7 @@
           ],
           [
             0.081,
-            -0.043
+            -0.04066
           ],
           [
             0.162,
@@ -2077,7 +2077,7 @@
           ],
           [
             0.081,
-            0.032
+            0.02966
           ],
           [
             0.162,
@@ -2409,7 +2409,7 @@
           ],
           [
             0.081,
-            0.028
+            0.02224
           ],
           [
             0.162,
@@ -2741,7 +2741,7 @@
           ],
           [
             0.081,
-            0.138
+            0.12936
           ],
           [
             0.162,
@@ -3073,7 +3073,7 @@
           ],
           [
             0.081,
-            -0.24
+            -0.2301
           ],
           [
             0.162,
@@ -3405,7 +3405,7 @@
           ],
           [
             0.081,
-            -0.099
+            -0.09234
           ],
           [
             0.162,
@@ -3737,7 +3737,7 @@
           ],
           [
             0.081,
-            -0.894
+            -0.81714
           ],
           [
             0.162,
@@ -4069,7 +4069,7 @@
           ],
           [
             0.081,
-            -0.66
+            -0.61608
           ],
           [
             0.162,
@@ -4412,7 +4412,7 @@
           ],
           [
             0.081,
-            -0.025
+            -0.02428
           ],
           [
             0.162,
@@ -4693,8 +4693,8 @@
       "parent": 0,
       "role": "foot",
       "pivot": [
-        183,
-        516
+        178.0632,
+        514.0092
       ],
       "side": 1,
       "motion": 0
@@ -4704,8 +4704,8 @@
       "parent": 3,
       "role": "foot",
       "pivot": [
-        270,
-        515
+        271.6307,
+        512.6011
       ],
       "side": 0,
       "motion": 0
@@ -4719,7 +4719,7 @@
       345
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Exact rear-facing independently generated OpenAI ImageGen source b54a04c4-dcf5-4c81-973f-804e9e4ca85e PNG SHA-256 9b0f5c1f914e49a10a2cb4584504e0fee1cb3215933a9283c53f4c3321085c78; source sheet reference was canonical src/assets/knight.webp. Batch 110 rear-quarter art is not reused as exact north. Native unchanged pixels from segmented part crops with stray alpha removed outside the isolated silhouette; right forearm transposed 90 degrees without interpolation. Same compact Batch 113 longsword as Knight NE/NW: staged PNG SHA-256 deb5a4b30d132eccb85dcb605d59564a3f4bd19d663e90c9c34b68c3c1a32956. Anatomical right-hand sword, original-pixel shoulder overlap crop above the occluding cape. Original body and rest placement retained; each existing leg now has independent thigh, shin and boot crops (eight source pixels of overlap per seam edge), with fitted knee/ankle pairs and per-boot ground contacts. Authored northward exact-rear heel alternation with restrained lateral knee recovery under the original cape in eight looping phase samples. Rigid sword stabilizes in the same anatomical-right hand. No combat pose or simulation change. QA_PENDING, visual promotion not approved.",
+    "sourceNote": "Exact rear-facing independently generated OpenAI ImageGen source b54a04c4-dcf5-4c81-973f-804e9e4ca85e PNG SHA-256 9b0f5c1f914e49a10a2cb4584504e0fee1cb3215933a9283c53f4c3321085c78; source sheet reference was canonical src/assets/knight.webp. Batch 110 rear-quarter art is not reused as exact north. Native unchanged pixels from segmented part crops with stray alpha removed outside the isolated silhouette; right forearm transposed 90 degrees without interpolation. Same compact Batch 113 longsword as Knight NE/NW: staged PNG SHA-256 deb5a4b30d132eccb85dcb605d59564a3f4bd19d663e90c9c34b68c3c1a32956. Anatomical right-hand sword, original-pixel shoulder overlap crop above the occluding cape. Original body and rest placement retained; each existing leg now has independent thigh, shin and boot crops (eight source pixels of overlap per seam edge), with fitted knee/ankle pairs and per-boot ground contacts. Authored northward exact-rear heel alternation with restrained lateral knee recovery under the original cape in eight looping phase samples. Rigid sword stabilizes in the same anatomical-right hand. No combat pose or simulation change. QA_PENDING, visual promotion not approved. Natural Battle calibration: painted boot-sole contacts, direction-specific body footprint and continuous held-to-release hand posture calibrated in the exact native pixels. Original atlas and anatomical equipment bindings retained; no effects or gameplay authored.",
     "authoredBodyBounds": [
       40.96078431372549,
       33.79347826086956,
@@ -4727,8 +4727,8 @@
       514.4385542168675
     ],
     "minimumNative3xReference": [
-      324,
-      402
+      333,
+      426
     ],
     "gutter": 4,
     "artReview": "Native-size RGBA crops, no resampling. Upstream authorship, in-game identity, joint motion and production approval not certified.",

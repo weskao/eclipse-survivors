@@ -4,15 +4,15 @@
   "approval": "QA_PENDING",
   "native3x": true,
   "display": [
-    125.28,
-    140.7
+    105,
+    138
   ],
   "reference": [
     600,
     630
   ],
   "anchor": [
-    263,
+    285.8571,
     599
   ],
   "poses": [
@@ -91,11 +91,11 @@
         "attack": [
           [
             0,
-            0
+            0.065
           ],
           [
             0.1,
-            0.055
+            0.0145
           ],
           [
             0.23,
@@ -367,11 +367,11 @@
         "attack": [
           [
             0,
-            0
+            -0.053
           ],
           [
             0.1,
-            -0.04
+            -0.0022
           ],
           [
             0.23,
@@ -643,11 +643,11 @@
         "attack": [
           [
             0,
-            0
+            -0.194
           ],
           [
             0.1,
-            -0.205
+            -0.12526
           ],
           [
             0.23,
@@ -890,11 +890,11 @@
         "attack": [
           [
             0,
-            0
+            -0.188
           ],
           [
             0.1,
-            -0.214
+            -0.12652
           ],
           [
             0.23,
@@ -1122,7 +1122,7 @@
           ],
           [
             0.1,
-            -0.165
+            -0.0111
           ],
           [
             0.23,
@@ -1235,11 +1235,11 @@
         "attack": [
           [
             0,
-            0
+            -0.075
           ],
           [
             0.1,
-            -0.064
+            -0.00856
           ],
           [
             0.23,
@@ -1511,11 +1511,11 @@
         "attack": [
           [
             0,
-            0
+            0.064
           ],
           [
             0.1,
-            0.05
+            0.00104
           ],
           [
             0.23,
@@ -1787,11 +1787,11 @@
         "attack": [
           [
             0,
-            0
+            0.039
           ],
           [
             0.1,
-            0.02
+            0.00794
           ],
           [
             0.23,
@@ -2063,11 +2063,11 @@
         "attack": [
           [
             0,
-            0
+            0.057
           ],
           [
             0.1,
-            0.044
+            0.02492
           ],
           [
             0.23,
@@ -2339,11 +2339,11 @@
         "attack": [
           [
             0,
-            0
+            -0.023
           ],
           [
             0.1,
-            -0.018
+            0.00054
           ],
           [
             0.23,
@@ -2615,11 +2615,11 @@
         "attack": [
           [
             0,
-            0
+            0.048
           ],
           [
             0.1,
-            0.025
+            0.01744
           ],
           [
             0.23,
@@ -2873,7 +2873,7 @@
           ],
           [
             0.1,
-            0
+            -0.00936
           ],
           [
             0.23,
@@ -2956,11 +2956,11 @@
         "attack": [
           [
             0,
-            0
+            -0.028
           ],
           [
             0.1,
-            -0.016
+            -0.0088
           ],
           [
             0.23,
@@ -3340,6 +3340,24 @@
             1,
             0.606
           ]
+        ],
+        "attack": [
+          [
+            0,
+            -0.603
+          ],
+          [
+            0.13,
+            -0.27135
+          ],
+          [
+            0.24,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       }
     },
@@ -3513,6 +3531,24 @@
             1,
             0.027
           ]
+        ],
+        "attack": [
+          [
+            0,
+            -0.039
+          ],
+          [
+            0.13,
+            -0.01755
+          ],
+          [
+            0.24,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       }
     },
@@ -3521,8 +3557,8 @@
       "parent": 1,
       "role": "foot",
       "pivot": [
-        301,
-        594
+        283.7333,
+        593.5838
       ],
       "side": 0,
       "motion": 0
@@ -3532,8 +3568,8 @@
       "parent": 6,
       "role": "foot",
       "pivot": [
-        242,
-        598
+        244.3525,
+        595.7974
       ],
       "side": 1,
       "motion": 0
@@ -3547,7 +3583,7 @@
       1792
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Independently generated OpenAI ImageGen W body sheet 391cbdae-711b-4abb-9132-bf37321295a7 PNG SHA-256 b268feaf652bfc21087719526952dae5f987432c561debb7f13d2d43026cdff1, dimensions 1263×1245. Exact canonical active Battle idle cell from src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp supplied as reference. Native unchanged source pixels inside isolated silhouette crops; stray alpha outside each component removed. Anatomical right sword, left shield. B110 independent right sword paladin-nw-sword.webp WebP SHA-256 af33db4b2e2812697a819a2d5f0b046c541bf4337d79d53ecbe41ddf1985ab44, turned without interpolation; left gold sunburst uses native region (507, 0, 1029, 510) from existing OpenAI ImageGen equipment sheet 4d3c5d45-8001-4ede-a6a4-b6131a963d78 PNG SHA-256 9f3564c7b03479bd18e71b357a89e5415a4dda29351d27f34765fc5492c72fc8. Idle silhouette retained. Knees separated only at the original armor seam with 20-pixel opaque-only overlap and unchanged original rest alpha. Direction not mirrored. Authored exact W ordinary run with independent knee/hip and shoulder/forearm loop tracks, unchanged anatomical left sunburst/right sword, shin-parented fixed foot contacts and no baked effects. Exact west side profile alternates the near and far stance/swing through separated bent knees and horizontal stride with the cape trailing. Art and motion remain QA_PENDING. Authored an independently keyed exact W ordinary right-hand sword draw, side release and recovery, plus separate left-hand Holy Bulwark brace, cover, yield and return. Left sunburst remains a rigid socket; far right pommel remains in the original W silhouette behind near shield or plate when its hand is occluded. Braced foreleg extends around native knee seam and rear ankle remains grounded. W guard art referenced src/assets/es2/production/heroes/crimson-paladin/candidates/special-w-keyframes-2026-11-27-batch-39/barrier-guard-identity-b-source.webp SHA-256 2dbbb9d16207dfe87a8c6dc2ff6c028f0004eea7d633971af1f0e12149301307. Unchanged painted atlas/idle/run; runtime owns real effect, cooldown, swipe and damage. No custom or baked gameplay effects. Exact W dash is a leftward armored lunge with low anatomical-left sunburst, far right sword counterweight, split leg push-off and planted recovery, and trailing native cape. Independent game-owned movement, invulnerability and effects remain unchanged, and prior atlas, idle, run, basic and Q are intact.",
+    "sourceNote": "Independently generated OpenAI ImageGen W body sheet 391cbdae-711b-4abb-9132-bf37321295a7 PNG SHA-256 b268feaf652bfc21087719526952dae5f987432c561debb7f13d2d43026cdff1, dimensions 1263×1245. Exact canonical active Battle idle cell from src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp supplied as reference. Native unchanged source pixels inside isolated silhouette crops; stray alpha outside each component removed. Anatomical right sword, left shield. B110 independent right sword paladin-nw-sword.webp WebP SHA-256 af33db4b2e2812697a819a2d5f0b046c541bf4337d79d53ecbe41ddf1985ab44, turned without interpolation; left gold sunburst uses native region (507, 0, 1029, 510) from existing OpenAI ImageGen equipment sheet 4d3c5d45-8001-4ede-a6a4-b6131a963d78 PNG SHA-256 9f3564c7b03479bd18e71b357a89e5415a4dda29351d27f34765fc5492c72fc8. Idle silhouette retained. Knees separated only at the original armor seam with 20-pixel opaque-only overlap and unchanged original rest alpha. Direction not mirrored. Authored exact W ordinary run with independent knee/hip and shoulder/forearm loop tracks, unchanged anatomical left sunburst/right sword, shin-parented fixed foot contacts and no baked effects. Exact west side profile alternates the near and far stance/swing through separated bent knees and horizontal stride with the cape trailing. Art and motion remain QA_PENDING. Authored an independently keyed exact W ordinary right-hand sword draw, side release and recovery, plus separate left-hand Holy Bulwark brace, cover, yield and return. Left sunburst remains a rigid socket; far right pommel remains in the original W silhouette behind near shield or plate when its hand is occluded. Braced foreleg extends around native knee seam and rear ankle remains grounded. W guard art referenced src/assets/es2/production/heroes/crimson-paladin/candidates/special-w-keyframes-2026-11-27-batch-39/barrier-guard-identity-b-source.webp SHA-256 2dbbb9d16207dfe87a8c6dc2ff6c028f0004eea7d633971af1f0e12149301307. Unchanged painted atlas/idle/run; runtime owns real effect, cooldown, swipe and damage. No custom or baked gameplay effects. Exact W dash is a leftward armored lunge with low anatomical-left sunburst, far right sword counterweight, split leg push-off and planted recovery, and trailing native cape. Independent game-owned movement, invulnerability and effects remain unchanged, and prior atlas, idle, run, basic and Q are intact. Natural Battle calibration: painted boot-sole contacts, direction-specific body footprint and continuous held-to-release hand posture calibrated in the exact native pixels. Original atlas and anatomical equipment bindings retained; no effects or gameplay authored.",
     "authoredBodyBounds": [
       182.05737704918033,
       19.77237851662404,
@@ -3555,8 +3591,8 @@
       596.3881278538813
     ],
     "minimumNative3xReference": [
-      376,
-      423
+      315,
+      414
     ],
     "gutter": 4,
     "artReview": "Native-size RGBA crops, no resampling. Upstream authorship, in-game identity, joint motion and production approval not certified.",
