@@ -17,7 +17,8 @@
   ],
   "poses": [
     "idle",
-    "run"
+    "run",
+    "dash"
   ],
   "asset": "hero-rig-atlas.webp",
   "bones": [
@@ -68,6 +69,36 @@
           [
             1,
             -0.12
+          ]
+        ],
+        "dash": [
+          [
+            0,
+            0
+          ],
+          [
+            0.13,
+            0.15
+          ],
+          [
+            0.31,
+            0.36
+          ],
+          [
+            0.47,
+            0.48
+          ],
+          [
+            0.62,
+            0.33
+          ],
+          [
+            0.78,
+            0.1
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -149,6 +180,36 @@
             1,
             -0.07
           ]
+        ],
+        "dash": [
+          [
+            0,
+            0
+          ],
+          [
+            0.13,
+            -0.05
+          ],
+          [
+            0.31,
+            -0.09
+          ],
+          [
+            0.47,
+            -0.12
+          ],
+          [
+            0.62,
+            -0.38
+          ],
+          [
+            0.78,
+            -0.26
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -228,6 +289,36 @@
           [
             1,
             0.08
+          ]
+        ],
+        "dash": [
+          [
+            0,
+            0
+          ],
+          [
+            0.13,
+            -0.24
+          ],
+          [
+            0.31,
+            -0.73
+          ],
+          [
+            0.47,
+            -1.21
+          ],
+          [
+            0.62,
+            -0.81
+          ],
+          [
+            0.78,
+            -0.3
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -309,6 +400,36 @@
             1,
             0.06
           ]
+        ],
+        "dash": [
+          [
+            0,
+            0
+          ],
+          [
+            0.13,
+            0.07
+          ],
+          [
+            0.31,
+            0.12
+          ],
+          [
+            0.47,
+            0.16
+          ],
+          [
+            0.62,
+            1.04
+          ],
+          [
+            0.78,
+            0.6
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -388,6 +509,36 @@
           [
             1,
             0.035
+          ]
+        ],
+        "dash": [
+          [
+            0,
+            0
+          ],
+          [
+            0.13,
+            0.12
+          ],
+          [
+            0.31,
+            0.36
+          ],
+          [
+            0.47,
+            0.53
+          ],
+          [
+            0.62,
+            0.47
+          ],
+          [
+            0.78,
+            0.15
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -469,6 +620,36 @@
             1,
             -0.03
           ]
+        ],
+        "dash": [
+          [
+            0,
+            0
+          ],
+          [
+            0.13,
+            -0.11
+          ],
+          [
+            0.31,
+            -0.14
+          ],
+          [
+            0.47,
+            -0.18
+          ],
+          [
+            0.62,
+            -0.54
+          ],
+          [
+            0.78,
+            -0.34
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -548,6 +729,36 @@
           [
             1,
             0.02
+          ]
+        ],
+        "dash": [
+          [
+            0,
+            0
+          ],
+          [
+            0.13,
+            -0.027
+          ],
+          [
+            0.31,
+            -0.043
+          ],
+          [
+            0.47,
+            -0.063
+          ],
+          [
+            0.62,
+            -0.046
+          ],
+          [
+            0.78,
+            0.02
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -629,6 +840,36 @@
             1,
             -0.06
           ]
+        ],
+        "dash": [
+          [
+            0,
+            0
+          ],
+          [
+            0.13,
+            0.071
+          ],
+          [
+            0.31,
+            0.198
+          ],
+          [
+            0.47,
+            0.259
+          ],
+          [
+            0.62,
+            0.286
+          ],
+          [
+            0.78,
+            0.175
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -708,6 +949,36 @@
           [
             1,
             -0.01
+          ]
+        ],
+        "dash": [
+          [
+            0,
+            0
+          ],
+          [
+            0.13,
+            0.021
+          ],
+          [
+            0.31,
+            0.037
+          ],
+          [
+            0.47,
+            0.052
+          ],
+          [
+            0.62,
+            0.04
+          ],
+          [
+            0.78,
+            -0.018
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -789,6 +1060,36 @@
             1,
             0.085
           ]
+        ],
+        "dash": [
+          [
+            0,
+            0
+          ],
+          [
+            0.13,
+            -0.13
+          ],
+          [
+            0.31,
+            -0.27
+          ],
+          [
+            0.47,
+            -0.35
+          ],
+          [
+            0.62,
+            -0.26
+          ],
+          [
+            0.78,
+            -0.11
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -869,6 +1170,36 @@
             1,
             -0.014
           ]
+        ],
+        "dash": [
+          [
+            0,
+            0
+          ],
+          [
+            0.13,
+            0.12
+          ],
+          [
+            0.31,
+            0.19
+          ],
+          [
+            0.47,
+            0.26
+          ],
+          [
+            0.62,
+            0.35
+          ],
+          [
+            0.78,
+            0.19
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -931,6 +1262,36 @@
             1,
             0.22
           ]
+        ],
+        "dash": [
+          [
+            0,
+            0
+          ],
+          [
+            0.13,
+            0.097
+          ],
+          [
+            0.31,
+            0.18
+          ],
+          [
+            0.47,
+            0.24
+          ],
+          [
+            0.62,
+            0.17
+          ],
+          [
+            0.78,
+            0.08
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -992,6 +1353,36 @@
           [
             1,
             -0.22
+          ]
+        ],
+        "dash": [
+          [
+            0,
+            0
+          ],
+          [
+            0.13,
+            -0.075
+          ],
+          [
+            0.31,
+            -0.14
+          ],
+          [
+            0.47,
+            -0.23
+          ],
+          [
+            0.62,
+            -0.26
+          ],
+          [
+            0.78,
+            -0.12
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -1073,6 +1464,36 @@
             1,
             -0.05
           ]
+        ],
+        "dash": [
+          [
+            0,
+            0
+          ],
+          [
+            0.13,
+            -0.13
+          ],
+          [
+            0.31,
+            -0.25
+          ],
+          [
+            0.47,
+            -0.32
+          ],
+          [
+            0.62,
+            -0.22
+          ],
+          [
+            0.78,
+            -0.11
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -1152,6 +1573,36 @@
           [
             1,
             -0.076
+          ]
+        ],
+        "dash": [
+          [
+            0,
+            0
+          ],
+          [
+            0.13,
+            0.074
+          ],
+          [
+            0.31,
+            0.13
+          ],
+          [
+            0.47,
+            0.19
+          ],
+          [
+            0.62,
+            0.25
+          ],
+          [
+            0.78,
+            0.15
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -1238,7 +1689,7 @@
       1792
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Pure NORTH native Shadowblade against exact active rear idle and actual north run sources. Separately authored head, back coat, upper/lower arms, glove-mounted twin daggers and paired thighs, shins, boots. Independently authored visual gait angle tracks follow normalized engine phase; both heels use attached floor contacts. No reflection, source scaling, physics or gameplay changes. Review only, no claim of final art approval.",
+    "sourceNote": "Pure NORTH native Shadowblade against exact active rear idle and actual north run sources. Separately authored head, back coat, upper/lower arms, glove-mounted twin daggers and paired thighs, shins, boots. Independently authored visual gait angle tracks follow normalized engine phase; both heels use attached floor contacts. No reflection, source scaling, physics or gameplay changes. Review only, no claim of final art approval. Exact straight-rear dash tucks both independent violet blades with alternating knee folds and long planted support, and delayed asymmetric cape recoil. Uses native north-travel dash clock, controls and separate game effects; no mirror, existing artwork, idle or run changes.",
     "authoredBodyBounds": [
       59.14624505928854,
       15.10655737704918,
