@@ -7,6 +7,7 @@ const manifests = import.meta.glob<unknown>(
   [
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{49,54,55,57,70,73}/eclipse-seraph/phase-{1,3}/manifest.json',
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{45,48,58,64,65,66,75,78}/abyss-monarch/phase-{1,3}/manifest.json',
+    '../../../assets/es2/production/bosses/candidates/rigs/batch-{71,72}/abyss-monarch/phase-2/manifest.json',
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{46,50,51,52,53,59,74}/infernal-titan/phase-{1,3}/manifest.json',
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{45,48,54,55,56,60,62,68,69,76,77}/frost-sovereign/phase-{1,3}/manifest.json',
   ],
@@ -16,6 +17,7 @@ const images = import.meta.glob<string>(
   [
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{49,54,55,57,70,73}/eclipse-seraph/phase-{1,3}/*.webp',
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{45,48,58,64,65,66,75,78}/abyss-monarch/phase-{1,3}/*.webp',
+    '../../../assets/es2/production/bosses/candidates/rigs/batch-{71,72}/abyss-monarch/phase-2/*.webp',
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{46,50,51,52,53,59,74}/infernal-titan/phase-{1,3}/*.webp',
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{45,48,54,55,56,60,62,68,69,76,77}/frost-sovereign/phase-{1,3}/*.webp',
   ],
@@ -41,7 +43,7 @@ type CandidateImages = Partial<Record<BossRigPart, HTMLImageElement>>
 interface CandidateRecipe<Part extends BossRigPart> {
   readonly status: 'QA_PENDING'
   readonly boss: 'eclipse-seraph' | 'abyss-monarch' | 'infernal-titan' | 'frost-sovereign'
-  readonly phase: 1 | 3
+  readonly phase: 1 | 2 | 3
   readonly batches: Readonly<Record<Part, number>>
 }
 export const SERAPH_CANDIDATE_RECIPES: Readonly<Record<SeraphBossRigCandidateId, CandidateRecipe<SeraphPart>>> = {
@@ -123,6 +125,27 @@ export async function loadBossRigCandidateImages(
   if (!import.meta.env.DEV) return null
   const recipe = recipes[id]
   if (!recipe || !Object.hasOwn(recipes, id)) return null
+  return loadPinnedParts(id, recipe, inputs)
+}
+
+const artRecipe = { status: 'QA_PENDING', boss: 'abyss-monarch', phase: 2,
+  batches: { 'cloak-back': 71, torso: 72 },
+} as const satisfies CandidateRecipe<'cloak-back' | 'torso'>
+
+/** Require both replacements and the original articulated side robes. */
+export async function loadAbyssP2ArtQa(
+  original: CandidateImages | null,
+  inputs: LoaderInputs = { manifests, images, createImage: () => new Image() },
+): Promise<CandidateImages | null> {
+  if (!import.meta.env.DEV || !original?.['robe-left'] || !original['robe-right']) return null
+  const replacements = await loadPinnedParts('abyss-monarch/phase-2', artRecipe, inputs)
+  return replacements ? { ...original, ...replacements } : null
+}
+
+async function loadPinnedParts(
+  id: string, recipe: Omit<CandidateRecipe<never>, 'batches'> & { readonly batches: Partial<Record<BossRigPart, number>> },
+  inputs: LoaderInputs,
+): Promise<CandidateImages | null> {
   try {
     const source = (batch: number) => base + '/batch-' + batch + '/' + id + '/'
     const pinned = (Object.entries(recipe.batches) as [BossRigPart, number][]).map(([part, batch]) => {

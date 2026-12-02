@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import type { BossSnapshot } from '../../content/bosses/controller'
-import { ABYSS_CANDIDATE_PARTS, ABYSS_CANDIDATE_P3_ORNAMENTS, ABYSS_CANDIDATE_RECIPES, FROST_CANDIDATE_PARTS, FROST_CANDIDATE_P3_ORNAMENTS, FROST_CANDIDATE_RECIPES, loadBossRigCandidateImages, SERAPH_CANDIDATE_PARTS, SERAPH_CANDIDATE_RECIPES, TITAN_CANDIDATE_PARTS, TITAN_CANDIDATE_RECIPES } from './boss-rig-candidate-assets'
+import { ABYSS_CANDIDATE_PARTS, ABYSS_CANDIDATE_P3_ORNAMENTS, ABYSS_CANDIDATE_RECIPES, FROST_CANDIDATE_PARTS, FROST_CANDIDATE_P3_ORNAMENTS, FROST_CANDIDATE_RECIPES, loadAbyssP2ArtQa, loadBossRigCandidateImages, SERAPH_CANDIDATE_PARTS, SERAPH_CANDIDATE_RECIPES, TITAN_CANDIDATE_PARTS, TITAN_CANDIDATE_RECIPES } from './boss-rig-candidate-assets'
 import { isAbyssBossRigCandidate, isFrostBossRigCandidate, isTitanBossRigCandidate, selectBossRigForFrame, type AbyssBossRigCandidateId, type BossRigCandidateId, type FrostBossRigCandidateId, type SeraphBossRigCandidateId, type TitanBossRigCandidateId } from './boss-rig'
 import { FROST_CANDIDATE_LAYOUT, frostArtworkOffset, frostHeldStaffLocalRotation } from './boss-rig-frost-layout'
 
@@ -195,4 +195,43 @@ it('requires a matching explicit DEV preview; ordinary settings do not route to 
   const source = sourceFixture(p1!)
   expect(await loadBossRigCandidateImages(p1!, source)).toBeNull()
   expect(source.createImage).not.toHaveBeenCalled()
+})
+
+it('pins both Abyss P2 replacements atomically without touching the prototype', async () => {
+  const id = 'abyss-monarch/phase-2'
+  const paths = ['/batch-71/' + id + '/cloak-back.webp', '/batch-72/' + id + '/torso.webp']
+  const fake = (src = '') => ({ src, naturalWidth: 64, naturalHeight: 128, decode: async () => {} }) as HTMLImageElement
+  const original = { 'robe-left': fake('left'), 'robe-right': fake('right'), torso: fake('old') }
+  const sources = {
+    createImage: () => fake(),
+    images: Object.fromEntries(paths.map(path => [base + path, async () => path])),
+    manifests: Object.fromEntries(paths.map((path, index) => [base + path.replace(/[^/]+$/, 'manifest.json'),
+      async () => ({ status: 'QA_PENDING', phase: 2, batch: 71 + index, boss: 'abyss-monarch', rigId: id,
+        parts: [{ id: index ? 'torso' : 'cloak-back', file: index ? 'torso.webp' : 'cloak-back.webp', sourcePixels: [64, 128] }],
+      })])),
+  }
+  const variants = await loadAbyssP2ArtQa(original, sources)
+  expect(variants?.torso?.src).toBe(paths[1])
+  expect(variants?.['cloak-back']?.src).toBe(paths[0])
+  expect(variants?.['robe-left']).toBe(original['robe-left'])
+  expect(original.torso.src).toBe('old')
+  expect(await loadAbyssP2ArtQa({ ...original, 'robe-left': undefined }, sources)).toBeNull()
+  delete sources.images[base + paths[1]]
+  expect(await loadAbyssP2ArtQa(original, sources)).toBeNull()
+  vi.stubEnv('DEV', false)
+  expect(await loadAbyssP2ArtQa(original, sources)).toBeNull()
+})
+
+it('opts in the Abyss P2 material preview only on its normal moving body', () => {
+  const s = { id: 'abyss-monarch', phase: 2, bodyMotion: { pose: 'move', phase: 2, progress: .4 } } as BossSnapshot
+  const select = (state = s, reduced = false, qa = true) =>
+    selectBossRigForFrame(false, reduced, state, undefined, false, undefined, undefined, qa)
+  expect(select()).toBe('abyss-monarch/phase-2')
+  expect(select(s, false, false)).toBeNull()
+  expect(select(s, true)).toBeNull()
+  expect(select({ ...s, id: 'eclipse-seraph' })).toBeNull()
+  expect(select({ ...s, bodyMotion: { ...s.bodyMotion!, pose: 'death' } })).toBeNull()
+  expect(select({ ...s, bodyMotion: { ...s.bodyMotion!, pose: 'transform' } })).toBeNull()
+  vi.stubEnv('DEV', false)
+  expect(select()).toBeNull()
 })

@@ -66,9 +66,11 @@ export function selectBossRigCandidate(
 
 /** Explicit DEV candidate selection is never inferred from the persisted preference. */
 export function selectBossRigForFrame(
-  enabled: boolean, reduced: boolean, snapshot: BossSnapshot, candidate?: BossRigCandidateId, finalTransformQa = false, defeatRigQa?: BossRigRenderId, entryTransformQa?: BossRigId | false,
+  enabled: boolean, reduced: boolean, snapshot: BossSnapshot, candidate?: BossRigCandidateId, finalTransformQa = false, defeatRigQa?: BossRigRenderId, entryTransformQa?: BossRigId | false, abyssP2ArtQa = false,
 ): BossRigRenderId | null {
   const body = snapshot.bodyMotion
+  if (import.meta.env.DEV && abyssP2ArtQa)
+    return snapshot.id === 'abyss-monarch' && snapshot.phase === 2 ? selectBossRig(true, reduced, snapshot) : null
   if (import.meta.env.DEV && !reduced && defeatRigQa && body?.pose === 'death' &&
       body.phase === snapshot.phase && defeatRigQa === bossRigPhaseIdFor(snapshot.id, snapshot.phase) &&
       Number.isFinite(body.progress) && body.progress >= 0 && body.progress <= 1) return defeatRigQa

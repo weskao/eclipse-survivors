@@ -281,13 +281,18 @@ export async function createPixiBossRenderer(): Promise<PixiBossRenderer> {
     missileLayer.visible=false;impactLayer.visible=false;heroLayer.visible=false;phaseLayer.visible=true
     try {return composite(f)} finally {phaseLayer.visible=false}
   }
-  const rigs = new Map<BossRigRenderId, ReturnType<typeof createBossRig>>()
-  const requestedRigs = new Set<BossRigRenderId>()
-  function requestRig(id: BossRigRenderId): boolean {
+  type RigCacheKey = BossRigRenderId | 'abyss-p2-art-qa'
+  const rigs = new Map<RigCacheKey, ReturnType<typeof createBossRig>>()
+  const requestedRigs = new Set<RigCacheKey>()
+  function requestRig(id: BossRigRenderId, artQa = false): boolean {
+    const key: RigCacheKey = artQa ? 'abyss-p2-art-qa' : id
     if (lost || disposed) return false
-    if (!requestedRigs.has(id)) {
-      requestedRigs.add(id)
-      const loading = isBossRigCandidate(id)
+    if (!requestedRigs.has(key)) {
+      requestedRigs.add(key)
+      const loading = import.meta.env.DEV && artQa && id === 'abyss-monarch/phase-2'
+        ? Promise.all([import('./boss-rig-candidate-assets'), loadBossRigImages(id)])
+          .then(([module, images]) => module.loadAbyssP2ArtQa(images))
+        : isBossRigCandidate(id)
         ? import.meta.env.DEV
           ? import('./boss-rig-candidate-assets').then(module => module.loadBossRigCandidateImages(id))
           : Promise.resolve(null)
@@ -295,24 +300,25 @@ export async function createPixiBossRenderer(): Promise<PixiBossRenderer> {
       void loading.then(images => {
         if (!images || disposed || lost) return
         const textures = Object.fromEntries(Object.entries(images).map(([part, image]) => [part, texture(image)!])) as Partial<Record<BossRigPart, Texture>>
-        const rig = createBossRig(id, textures)
-        rigs.set(id, rig)
+        const rig = createBossRig(id, textures, artQa)
+        rigs.set(key, rig)
         app.stage.addChild(rig.root)
       }).catch(() => { /* Missing or corrupt assets retain original art. */ })
     }
-    return rigs.has(id)
+    return rigs.has(key)
   }
   function bossRig(f: BossRigFrame): boolean {
-    const id = selectBossRigForFrame(f.policy?.bossSkeletalAnimation === true, f.reduced, f.snapshot, f.candidateQa, f.finalTransformQa, f.defeatRigQa, f.entryTransformQa)
-    if (!id || !prepare(f) || !requestRig(id)) return false
-    const rig = rigs.get(id)
+    const artQa = import.meta.env.DEV && f.abyssP2ArtQa === true
+    const id = selectBossRigForFrame(f.policy?.bossSkeletalAnimation === true, f.reduced, f.snapshot, f.candidateQa, f.finalTransformQa, f.defeatRigQa, f.entryTransformQa, artQa)
+    if (!id || !prepare(f) || !requestRig(id, artQa)) return false
+    const rig = rigs.get(artQa ? 'abyss-p2-art-qa' : id)
     if (!rig || !Number.isFinite(f.size) || f.size <= 0) return false
     rig.pose(f.snapshot.bodyMotion!, f.clock, f.x, f.y, f.size)
     missileLayer.visible = false; impactLayer.visible = false; heroLayer.visible = false; phaseLayer.visible = false
     rig.root.visible = true
     try {
       const painted = composite(f, -f.x, -f.y)
-      if (import.meta.env.DEV && painted && (f.candidateQa || f.entryTransformQa) && f.reportPaintTop) {
+      if (import.meta.env.DEV && painted && (f.candidateQa || f.entryTransformQa || artQa) && f.reportPaintTop) {
         // The body is already drawn: QA bounds failure must never force an
         // additional classic draw. Bounds use CSS coordinates, not device pixels.
         try {
