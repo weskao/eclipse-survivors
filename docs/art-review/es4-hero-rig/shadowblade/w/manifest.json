@@ -18,7 +18,9 @@
   "poses": [
     "idle",
     "run",
-    "hurt"
+    "hurt",
+    "death",
+    "victory"
   ],
   "asset": "hero-rig-atlas.webp",
   "bones": [
@@ -103,6 +105,66 @@
           [
             1,
             0
+          ]
+        ],
+        "death": [
+          [
+            0,
+            -0.04
+          ],
+          [
+            0.12,
+            -0.1
+          ],
+          [
+            0.27,
+            -0.14
+          ],
+          [
+            0.45,
+            0.02
+          ],
+          [
+            0.66,
+            0.22
+          ],
+          [
+            0.83,
+            0.45
+          ],
+          [
+            1,
+            0.45
+          ]
+        ],
+        "victory": [
+          [
+            0,
+            0.058
+          ],
+          [
+            0.12,
+            0.12
+          ],
+          [
+            0.27,
+            0.187
+          ],
+          [
+            0.45,
+            0.165
+          ],
+          [
+            0.66,
+            0.102
+          ],
+          [
+            0.83,
+            0.063
+          ],
+          [
+            1,
+            0.058
           ]
         ]
       },
@@ -218,6 +280,66 @@
             1,
             0
           ]
+        ],
+        "death": [
+          [
+            0,
+            -0.11
+          ],
+          [
+            0.12,
+            -0.26
+          ],
+          [
+            0.27,
+            -0.45
+          ],
+          [
+            0.45,
+            -0.54
+          ],
+          [
+            0.66,
+            -0.49
+          ],
+          [
+            0.83,
+            -0.43
+          ],
+          [
+            1,
+            -0.43
+          ]
+        ],
+        "victory": [
+          [
+            0,
+            -0.02
+          ],
+          [
+            0.12,
+            -0.033
+          ],
+          [
+            0.27,
+            -0.06
+          ],
+          [
+            0.45,
+            -0.085
+          ],
+          [
+            0.66,
+            -0.064
+          ],
+          [
+            0.83,
+            -0.027
+          ],
+          [
+            1,
+            -0.02
+          ]
         ]
       },
       "origin": [
@@ -331,6 +453,66 @@
           [
             1,
             0
+          ]
+        ],
+        "death": [
+          [
+            0,
+            0.065
+          ],
+          [
+            0.12,
+            0.16
+          ],
+          [
+            0.27,
+            0.34
+          ],
+          [
+            0.45,
+            0.72
+          ],
+          [
+            0.66,
+            0.92
+          ],
+          [
+            0.83,
+            0.95
+          ],
+          [
+            1,
+            0.95
+          ]
+        ],
+        "victory": [
+          [
+            0,
+            0.014
+          ],
+          [
+            0.12,
+            0.046
+          ],
+          [
+            0.27,
+            0.083
+          ],
+          [
+            0.45,
+            0.119
+          ],
+          [
+            0.66,
+            0.09
+          ],
+          [
+            0.83,
+            0.027
+          ],
+          [
+            1,
+            0.014
           ]
         ]
       },
@@ -446,6 +628,66 @@
             1,
             0
           ]
+        ],
+        "death": [
+          [
+            0,
+            -0.07
+          ],
+          [
+            0.12,
+            -0.13
+          ],
+          [
+            0.27,
+            -0.23
+          ],
+          [
+            0.45,
+            -0.54
+          ],
+          [
+            0.66,
+            -0.77
+          ],
+          [
+            0.83,
+            -1.26
+          ],
+          [
+            1,
+            -1.26
+          ]
+        ],
+        "victory": [
+          [
+            0,
+            0.023
+          ],
+          [
+            0.12,
+            0.034
+          ],
+          [
+            0.27,
+            0.04
+          ],
+          [
+            0.45,
+            0.039
+          ],
+          [
+            0.66,
+            0.027
+          ],
+          [
+            0.83,
+            0.024
+          ],
+          [
+            1,
+            0.023
+          ]
         ]
       },
       "origin": [
@@ -559,6 +801,66 @@
           [
             1,
             0
+          ]
+        ],
+        "death": [
+          [
+            0,
+            -0.06
+          ],
+          [
+            0.12,
+            -0.11
+          ],
+          [
+            0.27,
+            -0.18
+          ],
+          [
+            0.45,
+            -0.38
+          ],
+          [
+            0.66,
+            -0.53
+          ],
+          [
+            0.83,
+            -0.61
+          ],
+          [
+            1,
+            -0.61
+          ]
+        ],
+        "victory": [
+          [
+            0,
+            0.04
+          ],
+          [
+            0.12,
+            0.08
+          ],
+          [
+            0.27,
+            0.12
+          ],
+          [
+            0.45,
+            0.13
+          ],
+          [
+            0.66,
+            0.093
+          ],
+          [
+            0.83,
+            0.051
+          ],
+          [
+            1,
+            0.04
           ]
         ]
       },
@@ -674,6 +976,66 @@
             1,
             0
           ]
+        ],
+        "death": [
+          [
+            0,
+            0.03
+          ],
+          [
+            0.12,
+            0.14
+          ],
+          [
+            0.27,
+            0.29
+          ],
+          [
+            0.45,
+            0.51
+          ],
+          [
+            0.66,
+            0.58
+          ],
+          [
+            0.83,
+            0.64
+          ],
+          [
+            1,
+            0.64
+          ]
+        ],
+        "victory": [
+          [
+            0,
+            -0.03
+          ],
+          [
+            0.12,
+            -0.07
+          ],
+          [
+            0.27,
+            -0.13
+          ],
+          [
+            0.45,
+            -0.14
+          ],
+          [
+            0.66,
+            -0.11
+          ],
+          [
+            0.83,
+            -0.048
+          ],
+          [
+            1,
+            -0.03
+          ]
         ]
       },
       "origin": [
@@ -787,6 +1149,66 @@
           [
             1,
             0
+          ]
+        ],
+        "death": [
+          [
+            0,
+            -0.03
+          ],
+          [
+            0.12,
+            -0.13
+          ],
+          [
+            0.27,
+            -0.23
+          ],
+          [
+            0.45,
+            -0.52
+          ],
+          [
+            0.66,
+            -0.68
+          ],
+          [
+            0.83,
+            -1.04
+          ],
+          [
+            1,
+            -1.04
+          ]
+        ],
+        "victory": [
+          [
+            0,
+            -0.033
+          ],
+          [
+            0.12,
+            -0.046
+          ],
+          [
+            0.27,
+            -0.07
+          ],
+          [
+            0.45,
+            -0.086
+          ],
+          [
+            0.66,
+            -0.066
+          ],
+          [
+            0.83,
+            -0.045
+          ],
+          [
+            1,
+            -0.033
           ]
         ]
       },
@@ -902,6 +1324,66 @@
             1,
             0
           ]
+        ],
+        "death": [
+          [
+            0,
+            -0.06
+          ],
+          [
+            0.12,
+            -0.2
+          ],
+          [
+            0.27,
+            -0.36
+          ],
+          [
+            0.45,
+            -0.49
+          ],
+          [
+            0.66,
+            -0.62
+          ],
+          [
+            0.83,
+            -0.68
+          ],
+          [
+            1,
+            -0.68
+          ]
+        ],
+        "victory": [
+          [
+            0,
+            -0.21
+          ],
+          [
+            0.12,
+            -0.24
+          ],
+          [
+            0.27,
+            -0.31
+          ],
+          [
+            0.45,
+            -0.36
+          ],
+          [
+            0.66,
+            -0.29
+          ],
+          [
+            0.83,
+            -0.225
+          ],
+          [
+            1,
+            -0.21
+          ]
         ]
       },
       "origin": [
@@ -1007,6 +1489,66 @@
             1,
             0
           ]
+        ],
+        "death": [
+          [
+            0,
+            -0.02
+          ],
+          [
+            0.12,
+            -0.06
+          ],
+          [
+            0.27,
+            -0.11
+          ],
+          [
+            0.45,
+            -0.16
+          ],
+          [
+            0.66,
+            -0.2
+          ],
+          [
+            0.83,
+            -0.21
+          ],
+          [
+            1,
+            -0.21
+          ]
+        ],
+        "victory": [
+          [
+            0,
+            -0.05
+          ],
+          [
+            0.12,
+            -0.08
+          ],
+          [
+            0.27,
+            -0.11
+          ],
+          [
+            0.45,
+            -0.1
+          ],
+          [
+            0.66,
+            -0.07
+          ],
+          [
+            0.83,
+            -0.051
+          ],
+          [
+            1,
+            -0.05
+          ]
         ]
       }
     },
@@ -1091,6 +1633,66 @@
           [
             1,
             0
+          ]
+        ],
+        "death": [
+          [
+            0,
+            0.04
+          ],
+          [
+            0.12,
+            0.075
+          ],
+          [
+            0.27,
+            0.087
+          ],
+          [
+            0.45,
+            0.013
+          ],
+          [
+            0.66,
+            -0.13
+          ],
+          [
+            0.83,
+            -0.2
+          ],
+          [
+            1,
+            -0.2
+          ]
+        ],
+        "victory": [
+          [
+            0,
+            0.105
+          ],
+          [
+            0.12,
+            0.13
+          ],
+          [
+            0.27,
+            0.19
+          ],
+          [
+            0.45,
+            0.24
+          ],
+          [
+            0.66,
+            0.175
+          ],
+          [
+            0.83,
+            0.12
+          ],
+          [
+            1,
+            0.105
           ]
         ]
       },
@@ -1206,6 +1808,66 @@
             1,
             0
           ]
+        ],
+        "death": [
+          [
+            0,
+            0.08
+          ],
+          [
+            0.12,
+            0.28
+          ],
+          [
+            0.27,
+            0.52
+          ],
+          [
+            0.45,
+            0.88
+          ],
+          [
+            0.66,
+            1.23
+          ],
+          [
+            0.83,
+            1.37
+          ],
+          [
+            1,
+            1.37
+          ]
+        ],
+        "victory": [
+          [
+            0,
+            -0.035
+          ],
+          [
+            0.12,
+            -0.09
+          ],
+          [
+            0.27,
+            -0.13
+          ],
+          [
+            0.45,
+            -0.1
+          ],
+          [
+            0.66,
+            -0.052
+          ],
+          [
+            0.83,
+            -0.035
+          ],
+          [
+            1,
+            -0.035
+          ]
         ]
       },
       "origin": [
@@ -1319,6 +1981,66 @@
           [
             1,
             0
+          ]
+        ],
+        "death": [
+          [
+            0,
+            -0.045
+          ],
+          [
+            0.12,
+            -0.09
+          ],
+          [
+            0.27,
+            -0.12
+          ],
+          [
+            0.45,
+            -0.12
+          ],
+          [
+            0.66,
+            -0.09
+          ],
+          [
+            0.83,
+            -0.05
+          ],
+          [
+            1,
+            -0.05
+          ]
+        ],
+        "victory": [
+          [
+            0,
+            0.048
+          ],
+          [
+            0.12,
+            0.11
+          ],
+          [
+            0.27,
+            0.155
+          ],
+          [
+            0.45,
+            0.13
+          ],
+          [
+            0.66,
+            0.075
+          ],
+          [
+            0.83,
+            0.049
+          ],
+          [
+            1,
+            0.048
           ]
         ]
       },
@@ -1434,6 +2156,66 @@
             1,
             0
           ]
+        ],
+        "death": [
+          [
+            0,
+            -0.09
+          ],
+          [
+            0.12,
+            -0.18
+          ],
+          [
+            0.27,
+            -0.27
+          ],
+          [
+            0.45,
+            -0.25
+          ],
+          [
+            0.66,
+            -0.14
+          ],
+          [
+            0.83,
+            -0.05
+          ],
+          [
+            1,
+            -0.05
+          ]
+        ],
+        "victory": [
+          [
+            0,
+            0.93
+          ],
+          [
+            0.12,
+            1.11
+          ],
+          [
+            0.27,
+            1.3
+          ],
+          [
+            0.45,
+            1.37
+          ],
+          [
+            0.66,
+            1.24
+          ],
+          [
+            0.83,
+            1
+          ],
+          [
+            1,
+            0.93
+          ]
         ]
       },
       "origin": [
@@ -1539,6 +2321,66 @@
             1,
             0
           ]
+        ],
+        "death": [
+          [
+            0,
+            0.03
+          ],
+          [
+            0.12,
+            0.07
+          ],
+          [
+            0.27,
+            0.13
+          ],
+          [
+            0.45,
+            0.2
+          ],
+          [
+            0.66,
+            0.33
+          ],
+          [
+            0.83,
+            0.43
+          ],
+          [
+            1,
+            0.43
+          ]
+        ],
+        "victory": [
+          [
+            0,
+            -0.29
+          ],
+          [
+            0.12,
+            -0.32
+          ],
+          [
+            0.27,
+            -0.38
+          ],
+          [
+            0.45,
+            -0.38
+          ],
+          [
+            0.66,
+            -0.35
+          ],
+          [
+            0.83,
+            -0.31
+          ],
+          [
+            1,
+            -0.29
+          ]
         ]
       }
     },
@@ -1623,6 +2465,66 @@
           [
             1,
             0
+          ]
+        ],
+        "death": [
+          [
+            0,
+            -0.12
+          ],
+          [
+            0.12,
+            -0.24
+          ],
+          [
+            0.27,
+            -0.27
+          ],
+          [
+            0.45,
+            -0.17
+          ],
+          [
+            0.66,
+            -0.08
+          ],
+          [
+            0.83,
+            -0.02
+          ],
+          [
+            1,
+            -0.02
+          ]
+        ],
+        "victory": [
+          [
+            0,
+            0.97
+          ],
+          [
+            0.12,
+            1.12
+          ],
+          [
+            0.27,
+            1.3
+          ],
+          [
+            0.45,
+            1.32
+          ],
+          [
+            0.66,
+            1.17
+          ],
+          [
+            0.83,
+            1.02
+          ],
+          [
+            1,
+            0.97
           ]
         ]
       },
@@ -1981,7 +2883,9 @@
     },
     "runReview": "Trusted directional run only; articulated thigh→shin→boot→ground-contact chains and individually keyed nine-phase stride, shoulders and cape. Separate native violet daggers maintain their two distinct grip parents. No reflection, engine effects or action mechanics altered.",
     "preHurtManifestSha256": "5f0587840c25fda4de05a6416fa012edeb3aab46c4f28bcc02b598a318fe26fe",
-    "hurtReview": "Exact west-facing recoil from the incoming west hit: torso and hood move screen-right while both original violet blades stay on their separate gauntlet sockets, the near arm trails, and feet articulate a recovery brace under the drifting cape. Recoil is non-looping and returns to neutral no later than render phase 0.4375 (invulnerability passes 0.45 s); all keys remain neutral afterward. No baked flash, VFX or gameplay changes. Existing native atlas and idle/run tracks are unchanged. QA_PENDING."
+    "hurtReview": "Exact west-facing recoil from the incoming west hit: torso and hood move screen-right while both original violet blades stay on their separate gauntlet sockets, the near arm trails, and feet articulate a recovery brace under the drifting cape. Recoil is non-looping and returns to neutral no later than render phase 0.4375 (invulnerability passes 0.45 s); all keys remain neutral afterward. No baked flash, VFX or gameplay changes. Existing native atlas and idle/run tracks are unchanged. QA_PENDING.",
+    "preOutcomeManifestSha256": "fff5ea269bac2a14ee4e8ecc7395ace9ed30613f5f2a2360b3df55c648f394a8",
+    "outcomeReview": "Exact west-facing native Shadowblade defeat settles diagonally toward the rear, with a folded trailing cape, limp guard and folded articulated leg support. The two final phase keys hold the settled KO. Victory is a restrained, looping near-hand violet blade salute with a low far-hand guard and independent cape follow-through. The original separate dagger grips, native art, idle, run and hurt remain unchanged. No baked FX, changed timers or gameplay outcome changes. QA_PENDING."
   },
   "atlas": [
     1094,
