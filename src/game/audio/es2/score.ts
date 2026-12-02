@@ -49,7 +49,7 @@ const THEMES: Record<Es2Scene, Theme> = {
   },
   'apex-fair': {
     melody: [64,67,71,74,71,67,64,62,65,69,72,76,72,69,65,null],
-    roots: [40,45,41,43], beat: 0.32, wave: 'triangle', pressure: 1,
+    roots: [41,45,41,43], beat: 0.32, wave: 'triangle', pressure: 1,
   },
   'apex-hero': {
     melody: [69,72,76,79,76,74,72,69,67,71,74,77,76,72,69,null],

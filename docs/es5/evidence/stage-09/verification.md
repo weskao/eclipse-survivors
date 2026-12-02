@@ -96,3 +96,7 @@ Local Node v22.16.0 actual standalone PCM generator RED 5 failed (silent baselin
 
 ## Original isolated mode music
 Base 197a91d1c6a2c75b10334baab97eb112991ef5f5. Actual theme table RED 4 missing → GREEN 4/4 distinct 16-note motifs; extracted authoritative scene selector GREEN 7/7. Existing shared score scheduler owns timing, crossfade, mute and lifecycle. Engine selects actual active trial, lab or Apex ruleset; boss theme retains priority, ordinary mode unchanged. Added actual score Vitest; exact-head CI, listening/mix and physical device QA pending. Procedural originals, not recorded orchestral tracks.
+
+
+## Distinct opening regression
+Exact-head CI RED (11/12 distinct openings) on 52c6c0d89684dfba7361e197fa0177332fd39aef. Changed only first bass root of apex-fair to differentiate actual scheduled downbeat. Executed original opening signature assertion against actual theme table RED 11/12 → GREEN 12/12; existing exact Vitest remains unchanged. Full CI pending.
