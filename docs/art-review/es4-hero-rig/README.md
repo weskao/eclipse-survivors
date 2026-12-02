@@ -24,3 +24,7 @@ The review path reuses Battle's Canvas depth sort, animation clock and fallbacks
 ## Batch 103 — Shadowblade N run review
 
 The `shadowblade/n/` clip packs 13 native-pixel partitions from the prior locally imported six-piece redraw into one atlas. The original north run source remains the visual reference. The wider back and independent cape are requested changes; anatomy, occlusion overlap, hand sockets, in-game visual matching and motion approval remain pending. This is a generated-art candidate, not a canonical pixel reconstruction or production promotion. The existing development query and fallback rules remain unchanged; no additional ticker or rendering framework is introduced.
+
+## Shadowblade N male redraw replacement
+
+The owner-selected rear-view male redraw replaces the Batch 103 review atlas, preserving 13 bones, the existing north-run route and QA_PENDING status. The independent cape, broad shoulder silhouette and both dagger grips are retained. No production promotion. Native density, occlusion and actual gait remain pending visual QA.

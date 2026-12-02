@@ -4,8 +4,8 @@
   "approval": "QA_PENDING",
   "native3x": false,
   "atlas": [
-    993,
-    995
+    1009,
+    1021
   ],
   "display": [
     125.28,
@@ -17,7 +17,7 @@
   ],
   "anchor": [
     465,
-    989
+    960
   ],
   "poses": [
     "run"
@@ -25,480 +25,402 @@
   "bones": [
     {
       "name": "left-thigh",
-      "parent": 10,
+      "parent": 6,
       "role": "thigh",
       "pivot": [
-        404,
-        542
+        421,
+        515
       ],
-      "motion": 0.16,
       "origin": [
-        327,
-        502
+        357,
+        500
       ],
-      "sourcePart": "leg-screen-left",
+      "rect": [
+        436,
+        626,
+        129,
+        212
+      ],
+      "motion": 0.1,
       "sourceCrop": [
-        14,
-        12,
-        171,
-        250
+        324,
+        551,
+        453,
+        763
       ],
       "authoredPixels": [
-        157,
-        238
+        129,
+        212
       ],
-      "partPngSha256": "cb8b52061245155484d932f138f21f172e6c98b65436b5abca3e902e57f732bb",
-      "proposedDisplayEnvelope": [
-        21.15,
-        32.04
+      "side": 0
+    },
+    {
+      "name": "right-thigh",
+      "parent": 6,
+      "role": "thigh",
+      "pivot": [
+        556,
+        515
       ],
-      "side": 0,
+      "origin": [
+        491,
+        500
+      ],
       "rect": [
-        832,
-        4,
-        157,
-        238
-      ]
+        537,
+        276,
+        130,
+        210
+      ],
+      "motion": 0.1,
+      "sourceCrop": [
+        994,
+        552,
+        1124,
+        762
+      ],
+      "authoredPixels": [
+        130,
+        210
+      ],
+      "side": 1
     },
     {
       "name": "left-shin",
       "parent": 0,
       "role": "shin",
       "pivot": [
-        404,
-        740
+        405,
+        690
       ],
-      "motion": 0.13,
       "origin": [
-        325,
-        740
+        353,
+        675
       ],
-      "sourcePart": "leg-screen-left",
-      "sourceCrop": [
-        12,
-        250,
-        105,
-        370
-      ],
-      "authoredPixels": [
-        93,
-        120
-      ],
-      "partPngSha256": "ed8e187cbb8de849adc10d6fac7ab00377d5ab4efd7500890b29059df5fbcf6f",
-      "proposedDisplayEnvelope": [
-        12.53,
-        16.16
-      ],
-      "side": 0,
       "rect": [
-        560,
-        498,
-        93,
-        120
-      ]
-    },
-    {
-      "name": "left-boot",
-      "parent": 1,
-      "role": "foot",
-      "pivot": [
-        404,
-        989
+        901,
+        4,
+        104,
+        210
       ],
       "motion": 0.1,
-      "origin": [
-        349,
-        860
-      ],
-      "sourcePart": "leg-screen-left",
       "sourceCrop": [
-        36,
-        370,
-        110,
-        499
+        309,
+        766,
+        413,
+        976
       ],
       "authoredPixels": [
-        74,
-        129
+        104,
+        210
       ],
-      "partPngSha256": "6d6667e4af8f249d5aa1dd120ceb8bccd7309f6352a932c0b525609b5f556745",
-      "proposedDisplayEnvelope": [
-        9.97,
-        17.37
-      ],
-      "side": 0,
-      "rect": [
-        4,
-        862,
-        74,
-        129
-      ]
-    },
-    {
-      "name": "right-thigh",
-      "parent": 10,
-      "role": "thigh",
-      "pivot": [
-        570,
-        532
-      ],
-      "motion": 0.16,
-      "origin": [
-        487,
-        492
-      ],
-      "sourcePart": "leg-screen-right",
-      "sourceCrop": [
-        12,
-        12,
-        178,
-        250
-      ],
-      "authoredPixels": [
-        166,
-        238
-      ],
-      "partPngSha256": "20aa769d0827bdbe5160f257b6cf6e2470c3a2eb0d004082be92db0bdb73abef",
-      "proposedDisplayEnvelope": [
-        22.36,
-        32.04
-      ],
-      "side": 1,
-      "rect": [
-        210,
-        476,
-        166,
-        238
-      ]
+      "side": 0
     },
     {
       "name": "right-shin",
-      "parent": 3,
+      "parent": 1,
       "role": "shin",
       "pivot": [
-        570,
-        730
+        550,
+        690
       ],
-      "motion": 0.13,
       "origin": [
-        536,
-        730
+        498,
+        675
       ],
-      "sourcePart": "leg-screen-right",
+      "rect": [
+        901,
+        222,
+        104,
+        210
+      ],
+      "motion": 0.1,
       "sourceCrop": [
-        61,
-        250,
-        149,
-        370
+        1037,
+        766,
+        1141,
+        976
       ],
       "authoredPixels": [
-        88,
-        120
+        104,
+        210
       ],
-      "partPngSha256": "05a329a41d90616f31d7d7d2b10ceebad9d771e0f802056412f81e0da9f28da5",
-      "proposedDisplayEnvelope": [
-        11.85,
-        16.16
+      "side": 1
+    },
+    {
+      "name": "left-boot",
+      "parent": 2,
+      "role": "foot",
+      "pivot": [
+        404,
+        960
       ],
-      "side": 1,
+      "origin": [
+        353,
+        885
+      ],
       "rect": [
-        661,
-        498,
-        88,
-        120
-      ]
+        116,
+        938,
+        103,
+        79
+      ],
+      "motion": 0.06,
+      "sourceCrop": [
+        292,
+        976,
+        395,
+        1055
+      ],
+      "authoredPixels": [
+        103,
+        79
+      ],
+      "side": 0
     },
     {
       "name": "right-boot",
-      "parent": 4,
+      "parent": 3,
       "role": "foot",
       "pivot": [
-        570,
-        975
+        550,
+        959
       ],
-      "motion": 0.1,
       "origin": [
-        548,
-        850
-      ],
-      "sourcePart": "leg-screen-right",
-      "sourceCrop": [
-        73,
-        370,
-        151,
-        495
-      ],
-      "authoredPixels": [
-        78,
-        125
-      ],
-      "partPngSha256": "52ff78a8ef8e4428644efe1806abef0adc5dc2bf189a53f750320a7db3030978",
-      "proposedDisplayEnvelope": [
-        10.51,
-        16.83
-      ],
-      "side": 1,
-      "rect": [
-        86,
-        862,
-        78,
-        125
-      ]
-    },
-    {
-      "name": "left-upper",
-      "parent": 10,
-      "role": "weapon-arm",
-      "pivot": [
-        310,
-        230
-      ],
-      "motion": 0.16,
-      "origin": [
-        178,
-        190
-      ],
-      "sourcePart": "arm-screen-left",
-      "sourceCrop": [
-        108,
-        12,
-        303,
-        205
-      ],
-      "authoredPixels": [
-        195,
-        193
-      ],
-      "partPngSha256": "7c8a7de8ea00c0638832cad8eff880379caf3534d491189ba67c678e974c1eed",
-      "proposedDisplayEnvelope": [
-        26.27,
-        25.99
-      ],
-      "side": 0,
-      "rect": [
-        210,
-        722,
-        195,
-        193
-      ]
-    },
-    {
-      "name": "left-forearm-grip",
-      "parent": 6,
-      "role": "forearm",
-      "pivot": [
-        225,
-        383
-      ],
-      "motion": 0.13,
-      "origin": [
-        82,
-        383
-      ],
-      "sourcePart": "arm-screen-left",
-      "sourceCrop": [
-        12,
-        205,
-        226,
-        462
-      ],
-      "authoredPixels": [
-        214,
-        257
-      ],
-      "partPngSha256": "8cbd4a8339b9af529ce1be7dfc55dc3d55cab302b14fa82ad1bd8ff556d8c914",
-      "proposedDisplayEnvelope": [
-        28.83,
-        34.6
-      ],
-      "side": 0,
-      "rect": [
-        772,
-        336,
-        214,
-        257
-      ]
-    },
-    {
-      "name": "right-upper",
-      "parent": 10,
-      "role": "weapon-arm",
-      "pivot": [
-        616,
-        230
-      ],
-      "motion": 0.16,
-      "origin": [
-        558,
-        190
-      ],
-      "sourcePart": "arm-screen-right",
-      "sourceCrop": [
-        12,
-        12,
-        180,
-        205
-      ],
-      "authoredPixels": [
-        168,
-        193
-      ],
-      "partPngSha256": "451d48acd07910830577ef60e22f5c11fea264be061965224779ee4f552013d2",
-      "proposedDisplayEnvelope": [
-        22.63,
-        25.99
-      ],
-      "side": 1,
-      "rect": [
-        384,
         498,
-        168,
-        193
-      ]
-    },
-    {
-      "name": "right-forearm-grip",
-      "parent": 8,
-      "role": "forearm",
-      "pivot": [
-        681,
-        383
+        885
       ],
-      "motion": 0.13,
-      "origin": [
-        620,
-        383
-      ],
-      "sourcePart": "arm-screen-right",
-      "sourceCrop": [
-        74,
-        205,
-        272,
-        458
-      ],
-      "authoredPixels": [
-        198,
-        253
-      ],
-      "partPngSha256": "dc8b281a85753f9d4beae2b36c04555a2c4593a033e716492520d06f4a27c64d",
-      "proposedDisplayEnvelope": [
-        26.67,
-        34.06
-      ],
-      "side": 1,
       "rect": [
         4,
-        601,
-        198,
-        253
-      ]
+        938,
+        104,
+        78
+      ],
+      "motion": 0.06,
+      "sourceCrop": [
+        1053,
+        976,
+        1157,
+        1054
+      ],
+      "authoredPixels": [
+        104,
+        78
+      ],
+      "side": 1
     },
     {
       "name": "torso",
       "parent": -1,
       "role": "torso",
       "pivot": [
-        463,
-        482
+        465,
+        515
       ],
-      "motion": 0.2,
       "origin": [
         290,
-        196
-      ],
-      "sourcePart": "hood-torso",
-      "sourceCrop": [
-        12,
-        166,
-        359,
-        490
-      ],
-      "authoredPixels": [
-        347,
-        324
-      ],
-      "partPngSha256": "a06c3ff215f84b250b0563b0d72afad4910e5d54443920c30b5be4d9ad47f714",
-      "proposedDisplayEnvelope": [
-        46.74,
-        43.62
+        282
       ],
       "rect": [
-        477,
+        537,
         4,
-        347,
-        324
+        356,
+        264
+      ],
+      "motion": 0.06,
+      "sourceCrop": [
+        546,
+        200,
+        902,
+        464
+      ],
+      "authoredPixels": [
+        356,
+        264
       ]
     },
     {
       "name": "cape",
-      "parent": 10,
+      "parent": 6,
       "role": "cloth",
       "pivot": [
         465,
-        211
+        310
       ],
-      "motion": 0.16,
       "origin": [
-        232,
-        175
-      ],
-      "sourcePart": "cape",
-      "sourceCrop": [
-        12,
-        12,
-        477,
-        476
-      ],
-      "authoredPixels": [
-        465,
-        464
-      ],
-      "partPngSha256": "732123c34ee339033274f6ad3c972816838b1678c701069ee3ecbab525b3d769",
-      "proposedDisplayEnvelope": [
-        62.64,
-        62.47
+        207,
+        283
       ],
       "rect": [
         4,
         4,
-        465,
-        464
+        525,
+        614
+      ],
+      "motion": 0.1,
+      "sourceCrop": [
+        457,
+        472,
+        982,
+        1086
+      ],
+      "authoredPixels": [
+        525,
+        614
       ]
     },
     {
-      "name": "hood",
-      "parent": 10,
-      "role": "head",
+      "name": "left-upper",
+      "parent": 6,
+      "role": "weapon-arm",
       "pivot": [
-        463,
-        196
+        302,
+        330
       ],
-      "motion": 0.08,
       "origin": [
-        324,
-        42
-      ],
-      "sourcePart": "hood-torso",
-      "sourceCrop": [
-        46,
-        12,
-        333,
-        166
-      ],
-      "authoredPixels": [
-        287,
-        154
-      ],
-      "partPngSha256": "c6e44195ad890b842cc199f63a245ffd1cf2c1ff736e8985205914b784f0d1d5",
-      "proposedDisplayEnvelope": [
-        38.66,
-        20.73
+        242,
+        315
       ],
       "rect": [
-        477,
-        336,
-        287,
-        154
+        874,
+        440,
+        120,
+        178
+      ],
+      "motion": 0.1,
+      "sourceCrop": [
+        359,
+        182,
+        479,
+        360
+      ],
+      "authoredPixels": [
+        120,
+        178
+      ],
+      "side": 0
+    },
+    {
+      "name": "right-upper",
+      "parent": 6,
+      "role": "weapon-arm",
+      "pivot": [
+        640,
+        330
+      ],
+      "origin": [
+        579,
+        315
+      ],
+      "rect": [
+        675,
+        490,
+        123,
+        175
+      ],
+      "motion": 0.1,
+      "sourceCrop": [
+        969,
+        185,
+        1092,
+        360
+      ],
+      "authoredPixels": [
+        123,
+        175
+      ],
+      "side": 1
+    },
+    {
+      "name": "left-forearm-grip",
+      "parent": 8,
+      "role": "forearm",
+      "pivot": [
+        289,
+        463
+      ],
+      "origin": [
+        106,
+        443
+      ],
+      "rect": [
+        220,
+        626,
+        208,
+        303
+      ],
+      "motion": 0.1,
+      "sourceCrop": [
+        176,
+        334,
+        384,
+        637
+      ],
+      "authoredPixels": [
+        208,
+        303
+      ],
+      "side": 0
+    },
+    {
+      "name": "right-forearm-grip",
+      "parent": 9,
+      "role": "forearm",
+      "pivot": [
+        655,
+        463
+      ],
+      "origin": [
+        630,
+        443
+      ],
+      "rect": [
+        4,
+        626,
+        208,
+        304
+      ],
+      "motion": 0.1,
+      "sourceCrop": [
+        1064,
+        333,
+        1272,
+        637
+      ],
+      "authoredPixels": [
+        208,
+        304
+      ],
+      "side": 1
+    },
+    {
+      "name": "hood",
+      "parent": 6,
+      "role": "head",
+      "pivot": [
+        465,
+        301
+      ],
+      "origin": [
+        373,
+        125
+      ],
+      "rect": [
+        675,
+        276,
+        191,
+        206
+      ],
+      "motion": 0.06,
+      "sourceCrop": [
+        628,
+        0,
+        819,
+        206
+      ],
+      "authoredPixels": [
+        191,
+        206
       ]
     }
   ],
@@ -509,72 +431,21 @@
       1254,
       1254
     ],
-    "stagedPngSha256": "a98b3f8c73e15191c6f64c64cb73c51b9e40bb45ff9751b2ecc7534614fc5cad",
-    "priorParts": [
-      {
-        "id": "leg-screen-left",
-        "pngSHA256": "fda017247b45308d873782c08efe39037370ca537acb1518cdfce6ed02370374",
-        "pixels": [
-          183,
-          511
-        ],
-        "alphaSHA256": "3e41cda3760b2d0ba946a54a9dfafeeb7d8a50fa4463e51688f8c20081091a7c"
-      },
-      {
-        "id": "leg-screen-right",
-        "pngSHA256": "321393a4b34516be983559fa341df43916fd0b79ee5d65d77a94948c691869f2",
-        "pixels": [
-          190,
-          507
-        ],
-        "alphaSHA256": "fc3ef391c8ce9e407713bb52ce1e2d6b341b7628e54c825642452c5a5777a596"
-      },
-      {
-        "id": "arm-screen-left",
-        "pngSHA256": "05a879776ac86b229895d209abc98e3b86ed2a923deba0c9247ca98aeadfd547",
-        "pixels": [
-          315,
-          474
-        ],
-        "alphaSHA256": "5c9903a8127ad55dc925284548f865acbd864b529e306ee8afbfcb297d84ca52"
-      },
-      {
-        "id": "arm-screen-right",
-        "pngSHA256": "f1a0e3fb6f2ee7e8f8f607b0ce0e4dacac15a44040601058b9b548f2ad8af9af",
-        "pixels": [
-          284,
-          470
-        ],
-        "alphaSHA256": "15f3eb59bce3cb3d85e3ea49e99ed7d10432627289bce6164ba135097327bead"
-      },
-      {
-        "id": "hood-torso",
-        "pngSHA256": "f27a5913e60101eb13e6486975383b689de50396fb171408184d76f301705e9b",
-        "pixels": [
-          371,
-          502
-        ],
-        "alphaSHA256": "20aa6dfc3303f0bfdfca8fd89a1793f0905b49379b90cac2f58e14f1636b6952"
-      },
-      {
-        "id": "cape",
-        "pngSHA256": "cfbac21c3814a2d43920d25e10cf7039f2e12e6409b099fff77446f1bebb11c7",
-        "pixels": [
-          489,
-          488
-        ],
-        "alphaSHA256": "d1652e313962fe862fc37febd38148ce49f8218352cb0550bca62072d64a25a4"
-      }
+    "generatedSheetSha256": "8f6753de4b01598f91fded2d1c32f08210ae0850c88b1c74d2d4e81777ad7e31",
+    "generatedSheetDimensions": [
+      1448,
+      1086
     ],
-    "sourceNote": "Manual native pixel partition and fit of previously delivered north redraw, not canonical pixel reconstruction. No new generated art or resizing.",
-    "limits": [
-      "Provisional joint cuts and paint order; no hidden joint overlap, no true depth foreshortening, blades baked into forearms.",
-      "QA_PENDING development run only; native3x false until actual in-battle envelope/identity approved."
-    ],
+    "stagedPngSha256": "2bbdeb3fe6d76f9903f798815a59176451467db9587c7c13ced4fd5c15e8f03d",
+    "sourceNote": "User-selected male north layered redraw; alpha fringes assigned to nearest authored component within 5px. No interpolation or mirroring. Rest fit is provisional.",
     "gutter": 4,
-    "atlasSha256": "4529566fa7c694da30de0335614da44f8e539407d4f50c52c2534f90334fee50",
-    "bytes": 74962,
-    "alphaSha256": "e91cc43080605476215a0ad4d040157c8e97b8c0644da844ae598855c93632d0",
-    "decodedBytesRgba8": 3952140
+    "limits": [
+      "Unapproved joint overlap and silhouette; weapons baked into forearms; production fallback unchanged."
+    ],
+    "atlasSha256": "746287e6b3d1fd0c7943a3c061196ffdeddff13b51fc989a32126c2f946f76b5",
+    "bytes": 183588,
+    "alphaSha256": "20b22a175ad0355ef11783ca7a08e60f15f5c458b9606524f2fea6a6bee1647f",
+    "decodedBytesRgba8": 4120756,
+    "encoder": "local bare towebp"
   }
 }
