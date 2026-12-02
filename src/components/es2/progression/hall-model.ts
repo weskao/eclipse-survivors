@@ -57,7 +57,7 @@ export function researchHallNodes(state: MetaState): HallNode[] {
     const flat = node.benefit === 'hpFlat'
     const requires = (node.requires ?? []).map(req => ({ ...req, title: research.find(entry => entry.id === req.id)?.title ?? req.id }))
     return {
-      id: node.id, kind: 'research', title: node.title, art: art(node.id),
+      id: node.id, kind: 'research', talentType: 'rank', title: node.title, art: art(node.id),
       description: t(node.description, { value: Number((node.benefitPerRank * (flat ? 1 : 100)).toFixed(2)) }),
       rank: node.rank, maxRank: node.maxRank, cost: node.nextCost, locked: node.locked, canBuy: node.canBuy,
       requires, requirements: requires.map(req => t(req.title) + ' · Lv. ' + req.rank),

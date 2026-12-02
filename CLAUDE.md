@@ -46,6 +46,7 @@ Each requirement lives in exactly one file, never a copy here and in a rule. Rul
 | Combat HUD, information drawer, touch controls | `.claude/rules/hud-layout.md` |
 | Settings, menus, dropdowns, dialogs, pickers (no native browser UI) | `.claude/rules/no-native-ui.md` |
 | **Animated dialogs, reward/result reveals and input/focus changes** | [`.claude/rules/ui-responsive-layout.md` — Dialog animation regression gate](.claude/rules/ui-responsive-layout.md#dialog-animation-regression-gate) |
+| **Adventurer Hall skill-tree motion, research/upgrade feedback, and merges affecting these paths** | [`.claude/rules/ui-responsive-layout.md` — Hall tree animation and merge regression gate](.claude/rules/ui-responsive-layout.md#hall-tree-animation-and-merge-regression-gate) |
 | Visible text, ARIA/`alt` labels, reward names (`en` / `zh-TW`) | `.claude/rules/bilingual-copy.md` |
 | Any audio-affecting UI, lobby / in-battle input, audio unlock / gesture recovery, BGM continuity, victory/defeat result music, performance, music transition, hero active skill SFX | `.claude/rules/ui-audio.md` |
 | Any gameplay number, including 「永久強化」/暮光餘燼 | `.claude/rules/game-balance-config.md` |
