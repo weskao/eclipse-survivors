@@ -1,0 +1,98 @@
+{
+  "status": "QA_PENDING",
+  "rigId": "eclipse-seraph/phase-1",
+  "boss": "eclipse-seraph",
+  "phase": 1,
+  "batch": 46,
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "experimentalOptIn": true,
+  "sourceSheetPixels": [
+    1536,
+    1024
+  ],
+  "sourceSheetSHA256": "e881d9a3ce405ec9318c5dfba521e80aa9c0de571aa86c3e1234af191f4a6440",
+  "sourceGenerationId": "07314865-a7a8-448b-99c6-5055320e910c",
+  "reference": "src/assets/es2/production/bosses/eclipse-seraph-phases@3x.webp at c8557f42a1c41f8ec2bf8f21364705130ac2b300",
+  "notes": "Phase attachment candidates only; original pixels, dominant alpha component at threshold 64 plus six-pixel fringe, 12px transparent padding. Review cutout edges, anatomy, pivots, handedness, density and canonical identity. Titan torsos already include a core: do not overlay standalone core without calibrated replacement. No runtime activation.",
+  "parts": [
+    {
+      "id": "head",
+      "file": "head.webp",
+      "png": "head.png",
+      "sourceCrop": [
+        6,
+        495,
+        304,
+        972
+      ],
+      "sourcePixels": [
+        322,
+        501
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        310,
+        489
+      ],
+      "sourceEdgeContact": [],
+      "pngSHA256": "c401c253c383c5bd47b21c7cdc6e59656f3a2cea7170fd7e731d4f0561c4d17b",
+      "native3x": "UNVERIFIED",
+      "bytes": 79984,
+      "webpSHA256": "14b4af356554f10fede0df4182fdaf6ec4be3ca50fa4c451a3efaa235e441104"
+    },
+    {
+      "id": "wing-left",
+      "file": "wing-left.webp",
+      "png": "wing-left.png",
+      "sourceCrop": [
+        270,
+        500,
+        486,
+        969
+      ],
+      "sourcePixels": [
+        240,
+        493
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        228,
+        481
+      ],
+      "sourceEdgeContact": [],
+      "pngSHA256": "1970ac2be766853791d465dbc28be56b0925eada770e71277646f9947ede2e49",
+      "native3x": "UNVERIFIED",
+      "bytes": 56050,
+      "webpSHA256": "af48cd58ba5d6c878751cdc72fd85f697477988a6e465a88327fe37579579fdf"
+    },
+    {
+      "id": "wing-right",
+      "file": "wing-right.webp",
+      "png": "wing-right.png",
+      "sourceCrop": [
+        497,
+        501,
+        718,
+        970
+      ],
+      "sourcePixels": [
+        245,
+        493
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        233,
+        481
+      ],
+      "sourceEdgeContact": [],
+      "pngSHA256": "be61e59b98b0f6768705392448f4ca0eb846822d3f921fd06842d12fe049e678",
+      "native3x": "UNVERIFIED",
+      "bytes": 57172,
+      "webpSHA256": "3be60ff2cdb291637913d8a0eb6f3f4d26bda48d03ce39b2202fb03debd35d9d"
+    }
+  ]
+}

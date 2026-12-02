@@ -1,0 +1,427 @@
+{
+  "batch": 102,
+  "status": "QA_PENDING",
+  "runtimeApplied": false,
+  "rigComplete": false,
+  "sourceReferences": [
+    {
+      "hero": "shadowblade",
+      "referencePath": "src/assets/es2/production/heroes/shadowblade-8dir@3x.webp",
+      "referenceGitBlob": "a202733d03034e225614c7e40aabf0191cf7eade",
+      "historicalComparison": "reference/shadowblade-S-historical.png",
+      "historicalComparisonSHA256": "c3bede4da1931c470e28099755a8e4ccaacdf1be51a4a357f123e685bb0f066a"
+    },
+    {
+      "hero": "spirit-summoner",
+      "referencePath": "src/assets/es2/production/heroes/spirit-summoner-8dir@3x.webp",
+      "referenceGitBlob": "0bb61b8dad57d0dec967acac3b71700c74418a6d",
+      "historicalComparison": "reference/spirit-summoner-S-historical.png",
+      "historicalComparisonSHA256": "bd6445538900c4050d416f47aa0a6144a5fe6685b375b7e06dbf3ebe9cd8ea41"
+    },
+    {
+      "hero": "crimson-paladin",
+      "referencePath": "src/assets/es2/production/heroes/crimson-paladin-8dir@3x.webp",
+      "referenceGitBlob": "bf48f89c0ea34cd5caca09030f3248f789cc8479",
+      "historicalComparison": "reference/crimson-paladin-N-historical.png",
+      "historicalComparisonSHA256": "31d03528338d9c2211a849680676cc6c88cf2bc197ad03b5f45023b3238412a9"
+    }
+  ],
+  "arms": [
+    {
+      "id": "shadowblade-arm-a",
+      "hero": "shadowblade",
+      "source": "reference/shadowblade-arm-a.png",
+      "sourceSHA256": "6b76ceafd28aface7fe64d49f16a02c04ba232321f797d1d32cec1ae6fc8ad93",
+      "sourcePixels": [
+        1086,
+        1448
+      ],
+      "direction": "UNVERIFIED",
+      "handedness": "UNVERIFIED",
+      "elbow": [
+        440,
+        740
+      ],
+      "pivotVerified": false,
+      "status": "QA_PENDING",
+      "parts": [
+        {
+          "id": "upper",
+          "png": "shadowblade-arm-a-upper.png",
+          "file": "shadowblade-arm-a-upper.webp",
+          "size": [
+            1057,
+            745
+          ],
+          "origin": [
+            21,
+            7
+          ],
+          "nativeCorePixels": [
+            598,
+            674
+          ],
+          "pngSHA256": "4083318deb01415c0ea7b92d52120e33c0e73323e35f793b2718f5e4fc0cce40",
+          "native3x": false,
+          "status": "QA_PENDING",
+          "pivotVerified": false,
+          "webpSHA256": "0626537b8b0f80a6b9b29e034d6210fe2e5bd536ac8faf58d3d55ed2e8b80872",
+          "bytes": 60098
+        },
+        {
+          "id": "forearm-hand",
+          "png": "shadowblade-arm-a-forearm-hand.png",
+          "file": "shadowblade-arm-a-forearm-hand.webp",
+          "size": [
+            1054,
+            706
+          ],
+          "origin": [
+            0,
+            728
+          ],
+          "nativeCorePixels": [
+            598,
+            648
+          ],
+          "pngSHA256": "59a4b04aacef482635055eddf3f286aaab0904780b7f01bdf2826f433cab87e7",
+          "native3x": false,
+          "status": "QA_PENDING",
+          "pivotVerified": false,
+          "webpSHA256": "230e6a1221beef0dad9b5000be9d921dfbd98c259331a2f821e8274fecb76a5f",
+          "bytes": 45252
+        }
+      ]
+    },
+    {
+      "id": "shadowblade-arm-b",
+      "hero": "shadowblade",
+      "source": "reference/shadowblade-arm-b.png",
+      "sourceSHA256": "b45e71de2e044381bb0830d3defcbf24c5791c8fa301cdaefdb9c9e48979ea75",
+      "sourcePixels": [
+        1086,
+        1448
+      ],
+      "direction": "UNVERIFIED",
+      "handedness": "UNVERIFIED",
+      "elbow": [
+        265,
+        780
+      ],
+      "pivotVerified": false,
+      "status": "QA_PENDING",
+      "parts": [
+        {
+          "id": "upper",
+          "png": "shadowblade-arm-b-upper.png",
+          "file": "shadowblade-arm-b-upper.webp",
+          "size": [
+            1051,
+            792
+          ],
+          "origin": [
+            0,
+            0
+          ],
+          "nativeCorePixels": [
+            452,
+            720
+          ],
+          "pngSHA256": "e4ff07897d4de32d8eae0e29077502238c8a173cc6d549c38e68158555248c13",
+          "native3x": false,
+          "status": "QA_PENDING",
+          "pivotVerified": false,
+          "webpSHA256": "9605a31303264b27785d02f917a6f808aae94b45b77ccdf26a5824c136af2176",
+          "bytes": 63308
+        },
+        {
+          "id": "forearm-hand",
+          "png": "shadowblade-arm-b-forearm-hand.png",
+          "file": "shadowblade-arm-b-forearm-hand.webp",
+          "size": [
+            1028,
+            655
+          ],
+          "origin": [
+            46,
+            768
+          ],
+          "nativeCorePixels": [
+            770,
+            625
+          ],
+          "pngSHA256": "0701c41e41148724a0dd75905d2fe61d3f70864dbd87a2906316251dc4ff4cb3",
+          "native3x": false,
+          "status": "QA_PENDING",
+          "pivotVerified": false,
+          "webpSHA256": "3da2e831f38ebfdc6e1536254e578ffdaca95767f3339ed2a03220b41cfc24a9",
+          "bytes": 58350
+        }
+      ]
+    },
+    {
+      "id": "spirit-summoner-arm-a",
+      "hero": "spirit-summoner",
+      "source": "reference/spirit-summoner-arm-a.png",
+      "sourceSHA256": "14a9c6e6a406bb84156d1fb12a3efb208b8406fcaa7018e3e91cf52a3bafd06f",
+      "sourcePixels": [
+        1086,
+        1448
+      ],
+      "direction": "UNVERIFIED",
+      "handedness": "UNVERIFIED",
+      "elbow": [
+        365,
+        790
+      ],
+      "pivotVerified": false,
+      "status": "QA_PENDING",
+      "parts": [
+        {
+          "id": "upper",
+          "png": "spirit-summoner-arm-a-upper.png",
+          "file": "spirit-summoner-arm-a-upper.webp",
+          "size": [
+            343,
+            1060
+          ],
+          "origin": [
+            34,
+            236
+          ],
+          "nativeCorePixels": [
+            316,
+            513
+          ],
+          "pngSHA256": "2475a803e646f9f6978a3a51902bc7e208cd5a72fd890a522325245b9ffa8cef",
+          "native3x": false,
+          "status": "QA_PENDING",
+          "pivotVerified": false,
+          "webpSHA256": "7fd623ec11007e21324f189e697c1a2b97d20a60fc828fa941007ea429cb8da3",
+          "bytes": 39634
+        },
+        {
+          "id": "forearm-hand",
+          "png": "spirit-summoner-arm-a-forearm-hand.png",
+          "file": "spirit-summoner-arm-a-forearm-hand.webp",
+          "size": [
+            729,
+            1082
+          ],
+          "origin": [
+            353,
+            16
+          ],
+          "nativeCorePixels": [
+            664,
+            298
+          ],
+          "pngSHA256": "b66ebe56905375e786ff5e801ad572d29ac9343623a155da29eddacb465b029a",
+          "native3x": false,
+          "status": "QA_PENDING",
+          "pivotVerified": false,
+          "webpSHA256": "493bb3c7eb11bab57cbe62ec898d1b494cb91f7c9c74208f37ca90bf16641d57",
+          "bytes": 43164
+        }
+      ]
+    },
+    {
+      "id": "spirit-summoner-arm-b",
+      "hero": "spirit-summoner",
+      "source": "reference/spirit-summoner-arm-b.png",
+      "sourceSHA256": "bdb8357d3d27abd2c9c7211b587a0ff32edb352acfa3fc5ef7cb8c8e4a4f3f12",
+      "sourcePixels": [
+        1086,
+        1448
+      ],
+      "direction": "UNVERIFIED",
+      "handedness": "UNVERIFIED",
+      "elbow": [
+        350,
+        820
+      ],
+      "pivotVerified": false,
+      "status": "QA_PENDING",
+      "parts": [
+        {
+          "id": "upper",
+          "png": "spirit-summoner-arm-b-upper.png",
+          "file": "spirit-summoner-arm-b-upper.webp",
+          "size": [
+            362,
+            1355
+          ],
+          "origin": [
+            0,
+            65
+          ],
+          "nativeCorePixels": [
+            319,
+            577
+          ],
+          "pngSHA256": "1325a7f9601c53315f54b26d1f8db2de2548e721b6b596dfdac1a1c3b040debb",
+          "native3x": false,
+          "status": "QA_PENDING",
+          "pivotVerified": false,
+          "webpSHA256": "f3ca443f38888db7d693f824addd29bee38a04196b5d9bbaffe10b280aadb154",
+          "bytes": 41102
+        },
+        {
+          "id": "forearm-hand",
+          "png": "spirit-summoner-arm-b-forearm-hand.png",
+          "file": "spirit-summoner-arm-b-forearm-hand.webp",
+          "size": [
+            746,
+            1308
+          ],
+          "origin": [
+            338,
+            140
+          ],
+          "nativeCorePixels": [
+            687,
+            323
+          ],
+          "pngSHA256": "4f657263187a2ceb0eba820946d54b6e2f4ec8ad8054b87d9f39e00003d45957",
+          "native3x": false,
+          "status": "QA_PENDING",
+          "pivotVerified": false,
+          "webpSHA256": "a24f19693da10c8d4bcefdf796a4e1a5ac7d8575b4ca72cb6039232a3e24dd9c",
+          "bytes": 43338
+        }
+      ]
+    },
+    {
+      "id": "crimson-paladin-arm-a",
+      "hero": "crimson-paladin",
+      "source": "reference/crimson-paladin-arm-a.png",
+      "sourceSHA256": "cbdcbca37142a0df9596242e7993134a583675d3eb6dd88e2b396013d07e0644",
+      "sourcePixels": [
+        1086,
+        1448
+      ],
+      "direction": "UNVERIFIED",
+      "handedness": "UNVERIFIED",
+      "elbow": [
+        560,
+        660
+      ],
+      "pivotVerified": false,
+      "status": "QA_PENDING",
+      "parts": [
+        {
+          "id": "upper",
+          "png": "crimson-paladin-arm-a-upper.png",
+          "file": "crimson-paladin-arm-a-upper.webp",
+          "size": [
+            1029,
+            656
+          ],
+          "origin": [
+            0,
+            16
+          ],
+          "nativeCorePixels": [
+            505,
+            630
+          ],
+          "pngSHA256": "5217249d67eb149d7a1e9945d0b8f620faec8bdf118c513704bc1baf8ec88469",
+          "native3x": false,
+          "status": "QA_PENDING",
+          "pivotVerified": false,
+          "webpSHA256": "2b672513c0ac6a85c545ee3cbedae6a7a21d52bbae9493e07dccaf73d2491a9a",
+          "bytes": 61084
+        },
+        {
+          "id": "forearm-hand",
+          "png": "crimson-paladin-arm-a-forearm-hand.png",
+          "file": "crimson-paladin-arm-a-forearm-hand.webp",
+          "size": [
+            967,
+            800
+          ],
+          "origin": [
+            60,
+            648
+          ],
+          "nativeCorePixels": [
+            434,
+            611
+          ],
+          "pngSHA256": "b70ee62084701a405ec617f8ec1c9acf022de1d4bc4cbc7cefd2b310675a7248",
+          "native3x": false,
+          "status": "QA_PENDING",
+          "pivotVerified": false,
+          "webpSHA256": "aae2a80b01a9e3a7ca63234f37ca71502166cef0c11316aa4b73e229249ddf56",
+          "bytes": 49260
+        }
+      ]
+    },
+    {
+      "id": "crimson-paladin-arm-b",
+      "hero": "crimson-paladin",
+      "source": "reference/crimson-paladin-arm-b.png",
+      "sourceSHA256": "853559d4a980bb3078e5637c0c9d68392e79f24ba5cdaad071674a688f9d82c5",
+      "sourcePixels": [
+        1086,
+        1448
+      ],
+      "direction": "UNVERIFIED",
+      "handedness": "UNVERIFIED",
+      "elbow": [
+        480,
+        760
+      ],
+      "pivotVerified": false,
+      "status": "QA_PENDING",
+      "parts": [
+        {
+          "id": "upper",
+          "png": "crimson-paladin-arm-b-upper.png",
+          "file": "crimson-paladin-arm-b-upper.webp",
+          "size": [
+            781,
+            699
+          ],
+          "origin": [
+            173,
+            73
+          ],
+          "nativeCorePixels": [
+            441,
+            672
+          ],
+          "pngSHA256": "15b00ed209176de6d468ff8ec86e13389689bbdd01c3d4533b1973abf9514053",
+          "native3x": false,
+          "status": "QA_PENDING",
+          "pivotVerified": false,
+          "webpSHA256": "8bdd29556600f88e9b96ac87c42acfaefa89e695eea487d84c77ea98c9656a94",
+          "bytes": 61108
+        },
+        {
+          "id": "forearm-hand",
+          "png": "crimson-paladin-arm-b-forearm-hand.png",
+          "file": "crimson-paladin-arm-b-forearm-hand.webp",
+          "size": [
+            988,
+            678
+          ],
+          "origin": [
+            86,
+            748
+          ],
+          "nativeCorePixels": [
+            545,
+            567
+          ],
+          "pngSHA256": "5c2a02ba863e12b1904efe8dccabee028d0145d275a8917fc6e38361e1aeade2",
+          "native3x": false,
+          "status": "QA_PENDING",
+          "pivotVerified": false,
+          "webpSHA256": "9c5733ac815af8862201f2ca1d111e51b95ea42d570628ed161fae650dde813b",
+          "bytes": 48442
+        }
+      ]
+    }
+  ]
+}

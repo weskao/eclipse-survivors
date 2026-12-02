@@ -1,0 +1,178 @@
+{
+  "status": "QA_PENDING",
+  "batch": 51,
+  "boss": "infernal-titan",
+  "phase": 3,
+  "rigId": "infernal-titan/phase-3",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "a235d79f954eec7e6efad05e6c136d95246429e3",
+  "notes": "Original pixels; dominant connected alpha region with 3 px fringe and 12 px guard; screen-relative left/right. No resizing. Waist and front robe are isolated review alternatives; do not stack over integrated clothing. Pivot, density, geometry and visual QA pending.",
+  "parts": [
+    {
+      "id": "thigh-left",
+      "file": "thigh-left.webp",
+      "png": "thigh-left.png",
+      "sourcePixels": [
+        370,
+        577
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        358,
+        565
+      ],
+      "crop": [
+        199,
+        6,
+        545,
+        559
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "1505909225ad222a94923f5c87250cb59d2149ed33521c7f217aa637c85de34c",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "94873a58-ff4b-4811-909b-03c84bf364ca",
+      "sourceSheetPixels": [
+        1312,
+        1199
+      ],
+      "sourceSheetSHA256": "f50c49e4927656f2778280491522579e5884cacee61587b402c8ad0ffd278895",
+      "bytes": 46098,
+      "webpSHA256": "46d6eb874cf80d101d0756c905bab362edc8e1a4b9dc88d8a24a402ac90a48f2"
+    },
+    {
+      "id": "thigh-right",
+      "file": "thigh-right.webp",
+      "png": "thigh-right.png",
+      "sourcePixels": [
+        368,
+        575
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        356,
+        563
+      ],
+      "crop": [
+        769,
+        6,
+        1113,
+        557
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "6cb125c14695d42b51242f83f479705a0f67ebdc1d1c03ec1c915c26d9ab442e",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "94873a58-ff4b-4811-909b-03c84bf364ca",
+      "sourceSheetPixels": [
+        1312,
+        1199
+      ],
+      "sourceSheetSHA256": "f50c49e4927656f2778280491522579e5884cacee61587b402c8ad0ffd278895",
+      "bytes": 46830,
+      "webpSHA256": "7328cab53daffe696b1b5492679a83bf3390566a05ea1cf0155d9df558598f61"
+    },
+    {
+      "id": "shin-foot-left",
+      "file": "shin-foot-left.webp",
+      "png": "shin-foot-left.png",
+      "sourcePixels": [
+        354,
+        645
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        342,
+        633
+      ],
+      "crop": [
+        164,
+        571,
+        494,
+        1192
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "3bb28e1e1423ea439d63d08a04f891cb831bf2ffdba4401f32f560c7cec4f35d",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "94873a58-ff4b-4811-909b-03c84bf364ca",
+      "sourceSheetPixels": [
+        1312,
+        1199
+      ],
+      "sourceSheetSHA256": "f50c49e4927656f2778280491522579e5884cacee61587b402c8ad0ffd278895",
+      "bytes": 47220,
+      "webpSHA256": "2f71533abdf0c64b1f5239c5aac16558c2f2e6e0419937c1afd4b09ba32fa8e3"
+    },
+    {
+      "id": "shin-foot-right",
+      "file": "shin-foot-right.webp",
+      "png": "shin-foot-right.png",
+      "sourcePixels": [
+        358,
+        642
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        346,
+        630
+      ],
+      "crop": [
+        813,
+        575,
+        1147,
+        1193
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "4db0d8fea87747cb32a8122caebdb64c215ffaa4e54db34de1c3b31681125b6e",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "94873a58-ff4b-4811-909b-03c84bf364ca",
+      "sourceSheetPixels": [
+        1312,
+        1199
+      ],
+      "sourceSheetSHA256": "f50c49e4927656f2778280491522579e5884cacee61587b402c8ad0ffd278895",
+      "bytes": 48752,
+      "webpSHA256": "f69364aa823a936f189f0ecfbfaf3768dd152f72e98b95649f42140bae0a7810"
+    },
+    {
+      "id": "waist",
+      "file": "waist.webp",
+      "png": "waist.png",
+      "sourcePixels": [
+        325,
+        265
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        313,
+        253
+      ],
+      "crop": [
+        789,
+        470,
+        1090,
+        711
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "fa1a83051a616a578ad4a8caec93f6cdd295ec0d37abb06c9c01ea3fe6a241a2",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "e7c1bb99-e077-4f57-8c69-80ae714cc84d",
+      "sourceSheetPixels": [
+        1536,
+        1024
+      ],
+      "sourceSheetSHA256": "34ccb719d7c43594fec9493ea05295c572c2b40524758f6bd2960b99d86b2d96",
+      "bytes": 27324,
+      "webpSHA256": "cc8a32aca8d0f4b153194978936167677bac4dbe06fb1d9f3b9d867f0f586cb1"
+    }
+  ]
+}

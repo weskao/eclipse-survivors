@@ -1,0 +1,149 @@
+{
+  "status": "QA_PENDING",
+  "batch": 52,
+  "boss": "infernal-titan",
+  "phase": 3,
+  "rigId": "infernal-titan/phase-3",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "9d28fa38e08951fb38d0fe72a05831a3d25bfad8",
+  "notes": "Original pixels, dominant connected alpha >128 plus 3px fringe, 12px guard. Screen-relative left/right. No resizing. Wing root candidates include integrated outer ice blades, not approved isolated pivots. Halo and robe require canonical silhouette and overlap review; do not double-draw. All pivots, native 3x envelope and assembly pending.",
+  "parts": [
+    {
+      "id": "upper-left",
+      "file": "upper-left.webp",
+      "png": "upper-left.png",
+      "sourcePixels": [
+        491,
+        586
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        479,
+        574
+      ],
+      "crop": [
+        94,
+        7,
+        561,
+        569
+      ],
+      "sourceSolidEdgeContact": false,
+      "manualAlphaCleanup": "foreign white blob above rock ridge",
+      "pngSHA256": "2958f5e0a3e9fe657b64be81f8bc53315d9fcdf52cb766fdb7032f379aa07115",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "b376db46-d7a9-49e8-b6d3-cbb9083a2d73",
+      "sourceSheetPixels": [
+        1312,
+        1199
+      ],
+      "sourceSheetSHA256": "9ce037b196a01fdd0a678015a24ab35501c59dd6989f1aade3ceec41df843bbc",
+      "bytes": 63898,
+      "webpSHA256": "3d8c0270a16584a5d106220c97562cf09cf75fe961931d7440a1d2482f5b61fa"
+    },
+    {
+      "id": "upper-right",
+      "file": "upper-right.webp",
+      "png": "upper-right.png",
+      "sourcePixels": [
+        495,
+        583
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        483,
+        571
+      ],
+      "crop": [
+        750,
+        6,
+        1221,
+        565
+      ],
+      "sourceSolidEdgeContact": false,
+      "manualAlphaCleanup": null,
+      "pngSHA256": "30d26911c8101948d41f6254aa94e50dfd9a236581d2d880544d8cc05783703a",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "b376db46-d7a9-49e8-b6d3-cbb9083a2d73",
+      "sourceSheetPixels": [
+        1312,
+        1199
+      ],
+      "sourceSheetSHA256": "9ce037b196a01fdd0a678015a24ab35501c59dd6989f1aade3ceec41df843bbc",
+      "bytes": 64602,
+      "webpSHA256": "e6aa631446c027f43629452cfae6b9daa0c738e398a2049ffb5ab6d0ab97a702"
+    },
+    {
+      "id": "fore-left",
+      "file": "fore-left.webp",
+      "png": "fore-left.png",
+      "sourcePixels": [
+        398,
+        662
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        386,
+        650
+      ],
+      "crop": [
+        140,
+        530,
+        514,
+        1168
+      ],
+      "sourceSolidEdgeContact": false,
+      "manualAlphaCleanup": null,
+      "pngSHA256": "8e6eac08b96d5d8b737bbe61c6006c1e291e7c1f9ceef1de7f1597994ad9b75d",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "b376db46-d7a9-49e8-b6d3-cbb9083a2d73",
+      "sourceSheetPixels": [
+        1312,
+        1199
+      ],
+      "sourceSheetSHA256": "9ce037b196a01fdd0a678015a24ab35501c59dd6989f1aade3ceec41df843bbc",
+      "bytes": 62994,
+      "webpSHA256": "8f11f585327c603e460b247e29031ca141fd8da5f052b72a5ba2bed50ca1948d"
+    },
+    {
+      "id": "fore-right",
+      "file": "fore-right.webp",
+      "png": "fore-right.png",
+      "sourcePixels": [
+        413,
+        663
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        401,
+        651
+      ],
+      "crop": [
+        776,
+        533,
+        1165,
+        1172
+      ],
+      "sourceSolidEdgeContact": false,
+      "manualAlphaCleanup": null,
+      "pngSHA256": "abc5c630e636282f1ac0567f933a1a57a1f4e7502740c74409012589d2937e50",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "b376db46-d7a9-49e8-b6d3-cbb9083a2d73",
+      "sourceSheetPixels": [
+        1312,
+        1199
+      ],
+      "sourceSheetSHA256": "9ce037b196a01fdd0a678015a24ab35501c59dd6989f1aade3ceec41df843bbc",
+      "bytes": 63960,
+      "webpSHA256": "2bf5b8694a8bb00ea6c7090c34cc750ad3d4d97f2c56a47616118f5a9462a0e1"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "status": "QA_PENDING",
+  "batch": 56,
+  "boss": "frost-sovereign",
+  "phase": 3,
+  "rigId": "frost-sovereign/phase-3",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "e5e1e487f820dba04d941a36bb6a3c12e405d101",
+  "notes": "Original pixels; dominant connected alpha >128 plus 3px fringe, alpha <32 removed; 12px transparent guard. No resizing. Review-only.",
+  "parts": [
+    {
+      "id": "crystal",
+      "file": "crystal.webp",
+      "png": "crystal.png",
+      "sourcePixels": [
+        349,
+        564
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        337,
+        552
+      ],
+      "crop": [
+        620,
+        456,
+        945,
+        996
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "08efc4baf0014e4345d2909e15c5f2042dbf8b35e5275ec1ffc70f8fea720be3",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "f712f5e6-4d18-4c25-809c-1d0edd8424f6",
+      "sourceSheetPixels": [
+        1024,
+        1536
+      ],
+      "sourceSheetSHA256": "9f2cbf11f70f9da5a9c7740221a0a3cd2330e47e41f5010c165672d62862c80d",
+      "reviewNotes": "Floating crystal study; detached shards and broad generated glow removed. Use only after comparing with P3 canonical visual; not a gameplay mechanic.",
+      "bytes": 35224,
+      "webpSHA256": "2e0e940722d69824099247a5e8b7dc6e7fd7c9f93c96a0fe903f8bebcd668cf2"
+    }
+  ]
+}

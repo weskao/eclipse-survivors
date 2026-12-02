@@ -222,7 +222,8 @@ describe('ES2 main menu integration adapter', () => {
     expect(image.getAttribute('src')).toContain('solar-tempest@3x-animated.webp')
     expect(image.closest('picture')?.querySelector('source')?.getAttribute('srcset')).toContain('solar-tempest@3x.webp')
     await wrapper.setProps({ upgradeEffect: 'still' })
-    expect(image.getAttribute('src')).toContain('solar-tempest@3x.webp')
+    const stillImage = find('[data-choice="evolution2:solar-tempest"] .es2-card-art img') as HTMLImageElement
+    expect(stillImage.getAttribute('src')).toContain('solar-tempest@3x.webp')
   })
 
   it('uses animated skill art normally and still art for accessibility preferences', async () => {

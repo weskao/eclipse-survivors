@@ -1,0 +1,81 @@
+{
+  "status": "QA_PENDING",
+  "batch": 55,
+  "boss": "abyss-monarch",
+  "phase": 3,
+  "rigId": "abyss-monarch/phase-3",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "ad61267370bfb08cf7009f628e52476c0527080c",
+  "notes": "Original pixels; dominant connected alpha >128 plus 3px fringe, 12px guard. Screen-relative sides. No resizing. Candidate-only; canonical silhouette, native density, pivot and assembled review pending.",
+  "parts": [
+    {
+      "id": "crescent-left",
+      "file": "crescent-left.webp",
+      "png": "crescent-left.png",
+      "sourcePixels": [
+        289,
+        434
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        277,
+        422
+      ],
+      "crop": [
+        41,
+        12,
+        306,
+        422
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "21f6a0216c7210ff4e466224c032882e6c87786e9a10ae90c5491266ded560d8",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "4def8bd8-eb41-4a31-aa59-21bfb3ee453f",
+      "sourceSheetPixels": [
+        1536,
+        1024
+      ],
+      "sourceSheetSHA256": "d0161d7e7d4794704c2e7faf345c2899dc18d65df9e08a522efc5d234d3b61d7",
+      "reviewNotes": "Alternate floating crescent, screen-relative side. Compare shape and placement to canonical phase 3 orbiting ornaments; not an approved weapon socket.",
+      "bytes": 20756,
+      "webpSHA256": "083864cd21390b9cf448d5ec10f09bb9ba51a026590dfeb75b95ff7f2326fab2"
+    },
+    {
+      "id": "crescent-right",
+      "file": "crescent-right.webp",
+      "png": "crescent-right.png",
+      "sourcePixels": [
+        288,
+        434
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        276,
+        422
+      ],
+      "crop": [
+        347,
+        12,
+        611,
+        422
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "333f4225df061fd018bc04e06c0df86848a20e190b70554c5d54a6f287548fe5",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "4def8bd8-eb41-4a31-aa59-21bfb3ee453f",
+      "sourceSheetPixels": [
+        1536,
+        1024
+      ],
+      "sourceSheetSHA256": "d0161d7e7d4794704c2e7faf345c2899dc18d65df9e08a522efc5d234d3b61d7",
+      "reviewNotes": "Alternate floating crescent, screen-relative side. Compare shape and placement to canonical phase 3 orbiting ornaments; not an approved weapon socket.",
+      "bytes": 20012,
+      "webpSHA256": "95c3429c6d4d8c9fb31973dc3a897debae1f46ba1f527e5d0ae8a402405dbcc4"
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import type { SpecializationSnapshot } from '../../../game/content/heroes'
 import { getHeroActiveDefinition } from '../../../game/content/heroes/classic-active'
 import type { HeroId } from '../../../game/types'
 import { heroActiveTheme } from './active-presentation'
+import { resolveHeroActiveArt } from '../../../game/ui-art'
 
 const props = withDefaults(defineProps<{
   heroId: HeroId
@@ -15,6 +16,7 @@ const props = withDefaults(defineProps<{
 }>(), { active: false, joystickSide: 'left', touchScale: 1 })
 const emit = defineEmits<{ activate: [] }>()
 const hero = computed(() => getHeroActiveDefinition(props.heroId))
+const activeArt = computed(() => resolveHeroActiveArt(props.heroId, hero.value.specialIconSrc))
 const remaining = computed(() => Number.isFinite(props.snapshot.cooldown) ? Math.max(0, props.snapshot.cooldown) : Infinity)
 const ready = computed(() => props.active && remaining.value === 0)
 const progress = computed(() => Number.isFinite(remaining.value)
@@ -65,7 +67,7 @@ onUnmounted(() => window.removeEventListener('keydown', keydown))
       aria-keyshortcuts="Q" :aria-label="t(ready ? '{special}，可施放，按 Q' : '{special}，尚未就緒', { special: t(hero.special, hero.specialParams) })"
       :disabled="!ready" @pointerdown="press" @click="click">
       <span class="es2-hero-special__content">
-        <img data-hero-special-icon class="es2-hero-special__icon" :src="hero.specialIconSrc" alt=""
+        <img data-hero-special-icon class="es2-hero-special__icon" :src="activeArt.reducedMotionSrc" alt=""
           width="44" height="44" decoding="async" draggable="false" />
         <span class="es2-hero-special__name">{{ t(hero.special.split('：')[0]) }}</span>
         <span class="es2-hero-special__hint">{{ ready ? t('Q · 施放') : active && Number.isFinite(remaining) ? remaining.toFixed(1) + 's' : t('不可施放') }}</span>

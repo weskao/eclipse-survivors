@@ -1,0 +1,451 @@
+{
+  "hero": "shadowblade",
+  "direction": 6,
+  "approval": "QA_PENDING",
+  "native3x": false,
+  "atlas": [
+    1009,
+    1021
+  ],
+  "display": [
+    125.28,
+    140.7
+  ],
+  "reference": [
+    930,
+    1045
+  ],
+  "anchor": [
+    465,
+    960
+  ],
+  "poses": [
+    "run"
+  ],
+  "bones": [
+    {
+      "name": "left-thigh",
+      "parent": 6,
+      "role": "thigh",
+      "pivot": [
+        421,
+        515
+      ],
+      "origin": [
+        357,
+        500
+      ],
+      "rect": [
+        436,
+        626,
+        129,
+        212
+      ],
+      "motion": 0.1,
+      "sourceCrop": [
+        324,
+        551,
+        453,
+        763
+      ],
+      "authoredPixels": [
+        129,
+        212
+      ],
+      "side": 0
+    },
+    {
+      "name": "right-thigh",
+      "parent": 6,
+      "role": "thigh",
+      "pivot": [
+        556,
+        515
+      ],
+      "origin": [
+        491,
+        500
+      ],
+      "rect": [
+        537,
+        276,
+        130,
+        210
+      ],
+      "motion": 0.1,
+      "sourceCrop": [
+        994,
+        552,
+        1124,
+        762
+      ],
+      "authoredPixels": [
+        130,
+        210
+      ],
+      "side": 1
+    },
+    {
+      "name": "left-shin",
+      "parent": 0,
+      "role": "shin",
+      "pivot": [
+        405,
+        690
+      ],
+      "origin": [
+        353,
+        675
+      ],
+      "rect": [
+        901,
+        4,
+        104,
+        210
+      ],
+      "motion": 0.1,
+      "sourceCrop": [
+        309,
+        766,
+        413,
+        976
+      ],
+      "authoredPixels": [
+        104,
+        210
+      ],
+      "side": 0
+    },
+    {
+      "name": "right-shin",
+      "parent": 1,
+      "role": "shin",
+      "pivot": [
+        550,
+        690
+      ],
+      "origin": [
+        498,
+        675
+      ],
+      "rect": [
+        901,
+        222,
+        104,
+        210
+      ],
+      "motion": 0.1,
+      "sourceCrop": [
+        1037,
+        766,
+        1141,
+        976
+      ],
+      "authoredPixels": [
+        104,
+        210
+      ],
+      "side": 1
+    },
+    {
+      "name": "left-boot",
+      "parent": 2,
+      "role": "foot",
+      "pivot": [
+        404,
+        960
+      ],
+      "origin": [
+        353,
+        885
+      ],
+      "rect": [
+        116,
+        938,
+        103,
+        79
+      ],
+      "motion": 0.06,
+      "sourceCrop": [
+        292,
+        976,
+        395,
+        1055
+      ],
+      "authoredPixels": [
+        103,
+        79
+      ],
+      "side": 0
+    },
+    {
+      "name": "right-boot",
+      "parent": 3,
+      "role": "foot",
+      "pivot": [
+        550,
+        959
+      ],
+      "origin": [
+        498,
+        885
+      ],
+      "rect": [
+        4,
+        938,
+        104,
+        78
+      ],
+      "motion": 0.06,
+      "sourceCrop": [
+        1053,
+        976,
+        1157,
+        1054
+      ],
+      "authoredPixels": [
+        104,
+        78
+      ],
+      "side": 1
+    },
+    {
+      "name": "torso",
+      "parent": -1,
+      "role": "torso",
+      "pivot": [
+        465,
+        515
+      ],
+      "origin": [
+        290,
+        282
+      ],
+      "rect": [
+        537,
+        4,
+        356,
+        264
+      ],
+      "motion": 0.06,
+      "sourceCrop": [
+        546,
+        200,
+        902,
+        464
+      ],
+      "authoredPixels": [
+        356,
+        264
+      ]
+    },
+    {
+      "name": "cape",
+      "parent": 6,
+      "role": "cloth",
+      "pivot": [
+        465,
+        310
+      ],
+      "origin": [
+        207,
+        283
+      ],
+      "rect": [
+        4,
+        4,
+        525,
+        614
+      ],
+      "motion": 0.1,
+      "sourceCrop": [
+        457,
+        472,
+        982,
+        1086
+      ],
+      "authoredPixels": [
+        525,
+        614
+      ]
+    },
+    {
+      "name": "left-upper",
+      "parent": 6,
+      "role": "weapon-arm",
+      "pivot": [
+        302,
+        330
+      ],
+      "origin": [
+        242,
+        315
+      ],
+      "rect": [
+        874,
+        440,
+        120,
+        178
+      ],
+      "motion": 0.1,
+      "sourceCrop": [
+        359,
+        182,
+        479,
+        360
+      ],
+      "authoredPixels": [
+        120,
+        178
+      ],
+      "side": 0
+    },
+    {
+      "name": "right-upper",
+      "parent": 6,
+      "role": "weapon-arm",
+      "pivot": [
+        640,
+        330
+      ],
+      "origin": [
+        579,
+        315
+      ],
+      "rect": [
+        675,
+        490,
+        123,
+        175
+      ],
+      "motion": 0.1,
+      "sourceCrop": [
+        969,
+        185,
+        1092,
+        360
+      ],
+      "authoredPixels": [
+        123,
+        175
+      ],
+      "side": 1
+    },
+    {
+      "name": "left-forearm-grip",
+      "parent": 8,
+      "role": "forearm",
+      "pivot": [
+        289,
+        463
+      ],
+      "origin": [
+        106,
+        443
+      ],
+      "rect": [
+        220,
+        626,
+        208,
+        303
+      ],
+      "motion": 0.1,
+      "sourceCrop": [
+        176,
+        334,
+        384,
+        637
+      ],
+      "authoredPixels": [
+        208,
+        303
+      ],
+      "side": 0
+    },
+    {
+      "name": "right-forearm-grip",
+      "parent": 9,
+      "role": "forearm",
+      "pivot": [
+        655,
+        463
+      ],
+      "origin": [
+        630,
+        443
+      ],
+      "rect": [
+        4,
+        626,
+        208,
+        304
+      ],
+      "motion": 0.1,
+      "sourceCrop": [
+        1064,
+        333,
+        1272,
+        637
+      ],
+      "authoredPixels": [
+        208,
+        304
+      ],
+      "side": 1
+    },
+    {
+      "name": "hood",
+      "parent": 6,
+      "role": "head",
+      "pivot": [
+        465,
+        301
+      ],
+      "origin": [
+        373,
+        125
+      ],
+      "rect": [
+        675,
+        276,
+        191,
+        206
+      ],
+      "motion": 0.06,
+      "sourceCrop": [
+        628,
+        0,
+        819,
+        206
+      ],
+      "authoredPixels": [
+        191,
+        206
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "src/assets/es2/production/heroes/shadowblade/candidates/n-2026-11-24-batch-5/source.webp",
+    "sourceSha256": "7ec309f5247b8cee9932de86e43a137824bca08f82df2bf932672c7f8e5a7b40",
+    "sourceDimensions": [
+      1254,
+      1254
+    ],
+    "generatedSheetSha256": "8f6753de4b01598f91fded2d1c32f08210ae0850c88b1c74d2d4e81777ad7e31",
+    "generatedSheetDimensions": [
+      1448,
+      1086
+    ],
+    "stagedPngSha256": "2bbdeb3fe6d76f9903f798815a59176451467db9587c7c13ced4fd5c15e8f03d",
+    "sourceNote": "User-selected male north layered redraw; alpha fringes assigned to nearest authored component within 5px. No interpolation or mirroring. Rest fit is provisional.",
+    "gutter": 4,
+    "limits": [
+      "Unapproved joint overlap and silhouette; weapons baked into forearms; production fallback unchanged."
+    ],
+    "atlasSha256": "746287e6b3d1fd0c7943a3c061196ffdeddff13b51fc989a32126c2f946f76b5",
+    "bytes": 183588,
+    "alphaSha256": "20b22a175ad0355ef11783ca7a08e60f15f5c458b9606524f2fea6a6bee1647f",
+    "decodedBytesRgba8": 4120756,
+    "encoder": "local bare towebp"
+  }
+}

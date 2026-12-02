@@ -1,0 +1,255 @@
+{
+  "hero": "shadowblade",
+  "direction": "S",
+  "referencePath": "src/assets/es2/production/heroes/shadowblade/candidates/south-2026-11-24-batch-2/run-south-4frames@3x.webp",
+  "referenceGitBlob": "ad3fdc25e48b2da516a831c4310c5824333a3e46",
+  "referenceCommit": "87a9e98773f85c5fbf75a3ee01b2313a5aa28a7e",
+  "referenceRole": "provisional south runtime atlas",
+  "referencePng": "reference/shadowblade/S.png",
+  "referencePngSHA256": "c3bede4da1931c470e28099755a8e4ccaacdf1be51a4a357f123e685bb0f066a",
+  "sourceFrameRect": [
+    0,
+    0,
+    768,
+    768
+  ],
+  "sourceFrameSize": [
+    768,
+    768
+  ],
+  "maxReviewFrameCSSPixels": 147,
+  "resampled": false,
+  "native3x": "unverified; source pixels retained; per-part runtime envelope pending",
+  "maskPolicy": "Exact visible pixel partitions; no underpaint, no certified joints; RGB source reconstructed where alpha > 0",
+  "rigComplete": false,
+  "runtimeApplied": false,
+  "approved": false,
+  "parts": [
+    {
+      "id": "hood-head",
+      "origin": [
+        334,
+        99
+      ],
+      "size": [
+        134,
+        148
+      ],
+      "pivotWorld": [
+        403,
+        217
+      ],
+      "pivotLocal": [
+        69,
+        118
+      ],
+      "pivotVerified": false,
+      "pngSHA256": "440518101b3de4ceaac45e202d1f9ac3ae0718c6514d14717b8e74b4a85773cd",
+      "underpaintRequired": true,
+      "file": "hood-head.webp",
+      "webpSHA256": "97cf15a9f6365d5418197a0333bfe5c7e95b60ec5b23378f9a71b6e0c7ee42d0",
+      "bytes": 11530
+    },
+    {
+      "id": "dagger-screen-left",
+      "origin": [
+        201,
+        353
+      ],
+      "size": [
+        56,
+        147
+      ],
+      "pivotWorld": [
+        242,
+        369
+      ],
+      "pivotLocal": [
+        41,
+        16
+      ],
+      "pivotVerified": false,
+      "pngSHA256": "76130ef09f3d81a0769a33ca02b5c04121bcbbf7237ff4d6066b2d47f322c4b6",
+      "underpaintRequired": true,
+      "file": "dagger-screen-left.webp",
+      "webpSHA256": "13c5087a567be0642c8ffef25adf756254bcda0f5218ce0f9cb6258a3a64c510",
+      "bytes": 7602
+    },
+    {
+      "id": "dagger-screen-right",
+      "origin": [
+        542,
+        351
+      ],
+      "size": [
+        60,
+        145
+      ],
+      "pivotWorld": [
+        554,
+        366
+      ],
+      "pivotLocal": [
+        12,
+        15
+      ],
+      "pivotVerified": false,
+      "pngSHA256": "80517dae6eb513ee21939991334c5c9c0730c9c837849f5c44b44cf40b8474bd",
+      "underpaintRequired": true,
+      "file": "dagger-screen-right.webp",
+      "webpSHA256": "569763d7cbcae833e94057690a3c9b2257b930d7b5d5f76db7030e01cbc760e0",
+      "bytes": 6980
+    },
+    {
+      "id": "arm-screen-left-visible",
+      "origin": [
+        216,
+        184
+      ],
+      "size": [
+        116,
+        186
+      ],
+      "pivotWorld": [
+        300,
+        215
+      ],
+      "pivotLocal": [
+        84,
+        31
+      ],
+      "pivotVerified": false,
+      "pngSHA256": "bd818974cb94a59a38ba5e93cb27640161cfbbfebbd5a0687d764f53d9eb1bb0",
+      "underpaintRequired": true,
+      "file": "arm-screen-left-visible.webp",
+      "webpSHA256": "e6dc80b8d4aa22706ff6d6d220c72f48009c255326e1a9b0b12f35f6dca2d142",
+      "bytes": 9886
+    },
+    {
+      "id": "arm-screen-right-visible",
+      "origin": [
+        463,
+        169
+      ],
+      "size": [
+        115,
+        201
+      ],
+      "pivotWorld": [
+        489,
+        213
+      ],
+      "pivotLocal": [
+        26,
+        44
+      ],
+      "pivotVerified": false,
+      "pngSHA256": "1f5ae8c73fb925fcd5d63287476202a415e8b95df83a09696a34d60cac19d2ab",
+      "underpaintRequired": true,
+      "file": "arm-screen-right-visible.webp",
+      "webpSHA256": "14aa1519082a34171cf49d58ece7742da244b28fe4fb90b09e3fe2c154e917eb",
+      "bytes": 10906
+    },
+    {
+      "id": "cloak-screen-left-visible",
+      "origin": [
+        147,
+        229
+      ],
+      "size": [
+        191,
+        244
+      ],
+      "pivotWorld": [
+        289,
+        240
+      ],
+      "pivotLocal": [
+        142,
+        11
+      ],
+      "pivotVerified": false,
+      "pngSHA256": "ac14f0a8102703fe8df77d64df8fd5788b29d478f514ec09dce571017b419a07",
+      "underpaintRequired": true,
+      "file": "cloak-screen-left-visible.webp",
+      "webpSHA256": "a2c6b6e1b16c6ba7f0de0215db11eb0fcbe7ef5956b654b1705d65191263b630",
+      "bytes": 17520
+    },
+    {
+      "id": "leg-screen-left-visible",
+      "origin": [
+        339,
+        348
+      ],
+      "size": [
+        92,
+        313
+      ],
+      "pivotWorld": [
+        376,
+        372
+      ],
+      "pivotLocal": [
+        37,
+        24
+      ],
+      "pivotVerified": false,
+      "pngSHA256": "d1915138888cc71e74768b8ef858249c649d146d84f761ab52cd30a24b762644",
+      "underpaintRequired": true,
+      "file": "leg-screen-left-visible.webp",
+      "webpSHA256": "95a9aabbfd8897b9c5ecfc223e344ab460db69e7168694972060d8cbaebeb039",
+      "bytes": 17884
+    },
+    {
+      "id": "leg-screen-right-visible",
+      "origin": [
+        404,
+        345
+      ],
+      "size": [
+        77,
+        147
+      ],
+      "pivotWorld": [
+        440,
+        370
+      ],
+      "pivotLocal": [
+        36,
+        25
+      ],
+      "pivotVerified": false,
+      "pngSHA256": "3d7ada9982c622b2e7820c244f39598fea1501effb3546bd7514d34dc220c0f7",
+      "underpaintRequired": true,
+      "file": "leg-screen-right-visible.webp",
+      "webpSHA256": "6a12b74132be92c263f6b723b00db46574394eb1dd63ea136ee48fec9cb90d36",
+      "bytes": 6032
+    },
+    {
+      "id": "torso-remainder",
+      "origin": [
+        83,
+        78
+      ],
+      "size": [
+        608,
+        613
+      ],
+      "pivotWorld": [
+        384,
+        384
+      ],
+      "pivotLocal": [
+        301,
+        306
+      ],
+      "pivotVerified": false,
+      "pngSHA256": "c04094ff657376519d3c4d7bfae7dda5fc2169ca38cc5225a0f00aa42ed29a56",
+      "underpaintRequired": true,
+      "file": "torso-remainder.webp",
+      "webpSHA256": "c6bddf374f32347ec76c591d280afb28252c4254b1eac6b4c27d590e2d8a4263",
+      "bytes": 55650
+    }
+  ],
+  "status": "QA_PENDING"
+}

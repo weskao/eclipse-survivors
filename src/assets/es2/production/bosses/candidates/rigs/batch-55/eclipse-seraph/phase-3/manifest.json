@@ -1,0 +1,153 @@
+{
+  "status": "QA_PENDING",
+  "batch": 55,
+  "boss": "eclipse-seraph",
+  "phase": 3,
+  "rigId": "eclipse-seraph/phase-3",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "ad61267370bfb08cf7009f628e52476c0527080c",
+  "notes": "Original pixels; dominant connected alpha >128 plus 3px fringe, 12px guard. Screen-relative sides. No resizing. Candidate-only; canonical silhouette, native density, pivot and assembled review pending.",
+  "parts": [
+    {
+      "id": "wing-root-left",
+      "file": "wing-root-left.webp",
+      "png": "wing-root-left.png",
+      "sourcePixels": [
+        354,
+        440
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        342,
+        428
+      ],
+      "crop": [
+        233,
+        23,
+        563,
+        439
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "56e9c212b86a91778282ebe0e444480b298fe5398857fee1d8f1b15002f90d95",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "abe1677a-a01d-4e64-986e-96abae3b1b7c",
+      "sourceSheetPixels": [
+        1312,
+        1199
+      ],
+      "sourceSheetSHA256": "200328d531d5b6968b8d14f19d62a46c193c725debc82514d84809c4a146271b",
+      "reviewNotes": "P3 separated proximal/outer feather candidate. Cleaned weak and saturated fringe outside the solid component. Gold mount overlap, feather tips, pivots and canonical silhouette require assembly review.",
+      "alphaCleanup": "dominant connected alpha >128 plus up to 3px fringe; alpha<32 and saturated red/yellow exterior fringe removed",
+      "bytes": 33446,
+      "webpSHA256": "eb6ac148195b75ea80d208effdd10b124c1f056a28a6289ea2c43be476fd11aa"
+    },
+    {
+      "id": "wing-root-right",
+      "file": "wing-root-right.webp",
+      "png": "wing-root-right.png",
+      "sourcePixels": [
+        354,
+        440
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        342,
+        428
+      ],
+      "crop": [
+        750,
+        22,
+        1080,
+        438
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "1b5d0b90a6deed8c9db4769d2be481861dc46c5c7d1f496039302c6981285efb",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "abe1677a-a01d-4e64-986e-96abae3b1b7c",
+      "sourceSheetPixels": [
+        1312,
+        1199
+      ],
+      "sourceSheetSHA256": "200328d531d5b6968b8d14f19d62a46c193c725debc82514d84809c4a146271b",
+      "reviewNotes": "P3 separated proximal/outer feather candidate. Cleaned weak and saturated fringe outside the solid component. Gold mount overlap, feather tips, pivots and canonical silhouette require assembly review.",
+      "alphaCleanup": "dominant connected alpha >128 plus up to 3px fringe; alpha<32 and saturated red/yellow exterior fringe removed",
+      "bytes": 33908,
+      "webpSHA256": "3cc6d33e47f2da27255f6a4d35cf83de0368696b31d68fdef7300be72ef0cb6b"
+    },
+    {
+      "id": "wing-outer-left",
+      "file": "wing-outer-left.webp",
+      "png": "wing-outer-left.png",
+      "sourcePixels": [
+        597,
+        742
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        585,
+        730
+      ],
+      "crop": [
+        24,
+        455,
+        597,
+        1173
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "3d714354abfded7d218d0f6b298e784596ed9e0631547b76be3ac0e68e9bcd9f",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "abe1677a-a01d-4e64-986e-96abae3b1b7c",
+      "sourceSheetPixels": [
+        1312,
+        1199
+      ],
+      "sourceSheetSHA256": "200328d531d5b6968b8d14f19d62a46c193c725debc82514d84809c4a146271b",
+      "reviewNotes": "P3 separated proximal/outer feather candidate. Cleaned weak and saturated fringe outside the solid component. Gold mount overlap, feather tips, pivots and canonical silhouette require assembly review.",
+      "alphaCleanup": "dominant connected alpha >128 plus up to 3px fringe; alpha<32 and saturated red/yellow exterior fringe removed",
+      "bytes": 78268,
+      "webpSHA256": "4d4f10f378f5b247e69cca8aa0bd26ec58835a74ab598d8569920359dd39ef36"
+    },
+    {
+      "id": "wing-outer-right",
+      "file": "wing-outer-right.webp",
+      "png": "wing-outer-right.png",
+      "sourcePixels": [
+        596,
+        743
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        584,
+        731
+      ],
+      "crop": [
+        716,
+        456,
+        1288,
+        1175
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "d7c9eb400bfb80c21bb1c4c5164710fbf6dcdd5bb8c0cfd667e1c5f02f494ffe",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "abe1677a-a01d-4e64-986e-96abae3b1b7c",
+      "sourceSheetPixels": [
+        1312,
+        1199
+      ],
+      "sourceSheetSHA256": "200328d531d5b6968b8d14f19d62a46c193c725debc82514d84809c4a146271b",
+      "reviewNotes": "P3 separated proximal/outer feather candidate. Cleaned weak and saturated fringe outside the solid component. Gold mount overlap, feather tips, pivots and canonical silhouette require assembly review.",
+      "alphaCleanup": "dominant connected alpha >128 plus up to 3px fringe; alpha<32 and saturated red/yellow exterior fringe removed",
+      "bytes": 78332,
+      "webpSHA256": "b57010a9692336e27b7af45982f848b24efa23797cff341e5c734382ba5291e0"
+    }
+  ]
+}
