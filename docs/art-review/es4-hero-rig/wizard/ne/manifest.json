@@ -17,7 +17,8 @@
   ],
   "poses": [
     "idle",
-    "run"
+    "run",
+    "dash"
   ],
   "asset": "hero-rig-atlas.webp",
   "bones": [
@@ -68,6 +69,32 @@
           [
             1,
             0.033
+          ]
+        ],
+        "dash": [
+          [
+            0,
+            0
+          ],
+          [
+            0.2,
+            0.044
+          ],
+          [
+            0.42,
+            0.083
+          ],
+          [
+            0.59,
+            0.108
+          ],
+          [
+            0.77,
+            0.059
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -149,6 +176,32 @@
             1,
             0.085
           ]
+        ],
+        "dash": [
+          [
+            0,
+            0
+          ],
+          [
+            0.2,
+            0.025
+          ],
+          [
+            0.42,
+            0.062
+          ],
+          [
+            0.59,
+            0.083
+          ],
+          [
+            0.77,
+            0.044
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -228,6 +281,32 @@
           [
             1,
             -0.17
+          ]
+        ],
+        "dash": [
+          [
+            0,
+            0
+          ],
+          [
+            0.2,
+            0.025
+          ],
+          [
+            0.42,
+            0.071
+          ],
+          [
+            0.59,
+            0.098
+          ],
+          [
+            0.77,
+            0.05
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -309,6 +388,32 @@
             1,
             0.25
           ]
+        ],
+        "dash": [
+          [
+            0,
+            0
+          ],
+          [
+            0.2,
+            -0.008
+          ],
+          [
+            0.42,
+            -0.029
+          ],
+          [
+            0.59,
+            -0.037
+          ],
+          [
+            0.77,
+            -0.024
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -388,6 +493,32 @@
           [
             1,
             0.16
+          ]
+        ],
+        "dash": [
+          [
+            0,
+            0
+          ],
+          [
+            0.2,
+            -0.082
+          ],
+          [
+            0.42,
+            -0.151
+          ],
+          [
+            0.59,
+            -0.18
+          ],
+          [
+            0.77,
+            -0.105
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -469,6 +600,32 @@
             1,
             0.017
           ]
+        ],
+        "dash": [
+          [
+            0,
+            0
+          ],
+          [
+            0.2,
+            0.053
+          ],
+          [
+            0.42,
+            0.098
+          ],
+          [
+            0.59,
+            0.116
+          ],
+          [
+            0.77,
+            0.063
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -548,6 +705,32 @@
           [
             1,
             -0.01
+          ]
+        ],
+        "dash": [
+          [
+            0,
+            0
+          ],
+          [
+            0.2,
+            -0.024
+          ],
+          [
+            0.42,
+            -0.05
+          ],
+          [
+            0.59,
+            -0.067
+          ],
+          [
+            0.77,
+            -0.035
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -629,6 +812,32 @@
             1,
             -0.105
           ]
+        ],
+        "dash": [
+          [
+            0,
+            0
+          ],
+          [
+            0.2,
+            0.048
+          ],
+          [
+            0.42,
+            0.089
+          ],
+          [
+            0.59,
+            0.113
+          ],
+          [
+            0.77,
+            0.059
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -709,6 +918,32 @@
             1,
             0.04
           ]
+        ],
+        "dash": [
+          [
+            0,
+            0
+          ],
+          [
+            0.2,
+            0.025
+          ],
+          [
+            0.42,
+            0.064
+          ],
+          [
+            0.59,
+            0.085
+          ],
+          [
+            0.77,
+            0.042
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -788,6 +1023,32 @@
           [
             1,
             0.042
+          ]
+        ],
+        "dash": [
+          [
+            0,
+            0
+          ],
+          [
+            0.2,
+            0.028
+          ],
+          [
+            0.42,
+            0.058
+          ],
+          [
+            0.59,
+            0.069
+          ],
+          [
+            0.77,
+            0.042
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -949,6 +1210,32 @@
             1,
             0.014
           ]
+        ],
+        "dash": [
+          [
+            0,
+            0
+          ],
+          [
+            0.2,
+            0.019
+          ],
+          [
+            0.42,
+            0.039
+          ],
+          [
+            0.59,
+            0.046
+          ],
+          [
+            0.77,
+            0.028
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -989,7 +1276,35 @@
         397,
         235
       ],
-      "motion": 0
+      "motion": 0,
+      "angles": {
+        "dash": [
+          [
+            0,
+            0
+          ],
+          [
+            0.2,
+            -0.1
+          ],
+          [
+            0.42,
+            -0.195
+          ],
+          [
+            0.59,
+            -0.231
+          ],
+          [
+            0.77,
+            -0.133
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
     },
     {
       "name": "l-foot-ground",
@@ -1020,7 +1335,7 @@
       390
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Independent NE art generated against exact original Battle wizard source. ImageGen fce90882-a9f5-4f96-a56c-74e24a3da25d; SHA-256 10fea187f0ad73c64055e904e14952b194b7338301beaf759fdc8e0bb2d9eeef. Gear uses compact original-reference staff from Wizard N review (ImageGen ae536c11-a1e0-4db6-94df-a2cfff8ca04f); input SHA-256 f4daef15f9e7f71aae2c44fa46dd4c09acc7c23709ea2f2c7b5791aac30796dc. Authored original-pixel isolated crops; tones unaltered, faint isolated matte noise outside silhouettes removed without resampling. Rigid gear in anatomical right grip. NE ordinary run keyframed in the game-clock phase on separate native source knee/lower-leg segments. Knee laps use original pixels, fully hidden by the upper armor in original idle. Counter-rotated rigid staff remains upright and its original anatomical right grip moves with the right wrist. No sprite mirroring or combat changes. Idle and ordinary run are review-only; other poses retain the live same-hero fallback.",
+    "sourceNote": "Independent NE art generated against exact original Battle wizard source. ImageGen fce90882-a9f5-4f96-a56c-74e24a3da25d; SHA-256 10fea187f0ad73c64055e904e14952b194b7338301beaf759fdc8e0bb2d9eeef. Gear uses compact original-reference staff from Wizard N review (ImageGen ae536c11-a1e0-4db6-94df-a2cfff8ca04f); input SHA-256 f4daef15f9e7f71aae2c44fa46dd4c09acc7c23709ea2f2c7b5791aac30796dc. Authored original-pixel isolated crops; tones unaltered, faint isolated matte noise outside silhouettes removed without resampling. Rigid gear in anatomical right grip. NE ordinary run keyframed in the game-clock phase on separate native source knee/lower-leg segments. Knee laps use original pixels, fully hidden by the upper armor in original idle. Counter-rotated rigid staff remains upright and its original anatomical right grip moves with the right wrist. No sprite mirroring or combat changes. Idle and ordinary run are review-only; other poses retain the live same-hero fallback. Exact NE dash leans hood and torso into travel, anatomical right knee leading and opposite heel peeling back while the cape trails left shoulder. Counter-rotation keeps native staff upright in its right socket. Dash velocity and effects remain game-owned, and original atlas/idle/run remain.",
     "authoredBodyBounds": [
       20.86,
       14.270408163265307,
