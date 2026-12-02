@@ -3,7 +3,7 @@ import { applyEnemyDeathPose, applyEnemyPose, applyEnemyRecoil, enemyWeight } fr
 import { ENEMY_DEFINITIONS, type FactionKind } from '../../content/enemies/definitions'
 import assassinMasterUrl from '../../../assets/es2/production/enemies/masters/shadow-assassin-6-poses-3x2-master-1536x1024.webp?url'
 import frostWraithMasterUrl from '../../../assets/es2/production/enemies/masters/frost-wraith-6poses-3x2-master-1536x1024.png?url'
-import { factionPoseFrame, type FactionRuntime } from '../../content/enemies/runtime'
+import { FACTION_VARIANT_RULES, factionPoseFrame, type FactionRuntime } from '../../content/enemies/runtime'
 import type { GameState } from '../../types'
 import { WORLD_ART } from './production-world'
 import { drawFactionTelegraphs } from '../../content/enemies/telegraphs'
@@ -11,7 +11,7 @@ import type { Ctx2D } from '../ctx'
 import { drawEnemyHealthBar, sampleHealthBar, shouldShowHealthBar, type HealthBarMotion, type HealthBarTarget } from '../health-bars'
 import { type ProjectileSprites, type ProjectileArtId } from '../projectile-art'
 
-export type FactionArtwork = Record<FactionKind, { body: HTMLImageElement; telegraph: HTMLImageElement; highResBody?: HTMLImageElement; death?: HTMLImageElement }>
+export type FactionArtwork = Record<FactionKind, { body: HTMLImageElement; telegraph: HTMLImageElement; variantBody?: HTMLImageElement; highResBody?: HTMLImageElement; death?: HTMLImageElement }>
 
 /** Only existing authentic 512px 3×2 source grids: never upscale undersized strips. */
 export const FACTION_MASTER_URLS: Readonly<Partial<Record<FactionKind, string>>> = {
@@ -38,7 +38,11 @@ export const FACTION_VISUAL_SIZE: Readonly<Record<FactionKind, number>> = {
 
 /** Bounds computed once rather than scanning sizes in the hot draw loop. */
 /** One decode per art asset on game mount, no new Image allocations in the rAF loop. */
-export function loadProductionFactionArt(makeImage: () => HTMLImageElement = () => new Image()): FactionArtwork {
+const variantUrls = import.meta.glob<string>('../../../assets/es5/batch-05/*@3x.webp', {
+  eager: true, query: '?url', import: 'default',
+})
+
+export function loadProductionFactionArt(makeImage: () => HTMLImageElement = () => new Image(), includeVariants = false): FactionArtwork {
   const out = {} as FactionArtwork
   for (const kind of Object.keys(ENEMY_DEFINITIONS) as FactionKind[]) {
     const body = makeImage()
@@ -52,6 +56,15 @@ export function loadProductionFactionArt(makeImage: () => HTMLImageElement = () 
       highResBody.src = authoredMasterUrl
       out[kind] = { body, telegraph, highResBody }
     } else out[kind] = { body, telegraph }
+  }
+  if (includeVariants) {
+    for (const [id, rule] of Object.entries(FACTION_VARIANT_RULES)) {
+      const url = variantUrls[`../../../assets/es5/batch-05/${id}@3x.webp`]
+      if (!url) continue
+      const image = makeImage()
+      image.src = url
+      out[rule.base].variantBody = image
+    }
   }
   return out
 }
@@ -106,10 +119,12 @@ export function drawLiveFactionArt(
     if (x + half < -24 || x - half > width + 24 ||
         y + 5 < -24 || y - size + 5 > height + 24) continue
     const pair = images[enemy.kind]
-    const body = pair?.body
-    const master = pair?.highResBody
+    const variant = enemy.variant ? pair?.variantBody : undefined
+    const useVariant = ready(variant, 6)
+    const body = useVariant ? variant : pair?.body
+    const master = useVariant ? undefined : pair?.highResBody
     const masterReady = !!master?.complete && master.naturalWidth === 1536 && master.naturalHeight === 1024
-    const death = pair?.death
+    const death = useVariant ? undefined : pair?.death
     if (dying && death?.complete && death.naturalWidth === 1254 && death.naturalHeight === 1254) {
       const total = enemy.deathVisualTotal ?? .28
       const remaining = enemy.deathVisual ?? 0

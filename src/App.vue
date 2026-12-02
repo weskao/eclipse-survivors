@@ -34,7 +34,9 @@ import './settings.css'
 import './ui-fidelity.css'
 
 const props = defineProps<{ engine?: Engine }>()
-const engine = props.engine ?? createEngine()
+const screenVariants = import.meta.env.DEV && import.meta.env.VITE_ES2_UNLOCKED === '1'
+  && new URLSearchParams(window.location.search).get('es5Variants') === '1'
+const engine = props.engine ?? createEngine(screenVariants ? { screeningDifficulty: 'd2', screeningVariantShare: 1 } : {})
 const ui = engine.ui
 const accountNotice = ref<AccountNotice | null>(null)
 let accountNoticeTimer: ReturnType<typeof setTimeout> | undefined

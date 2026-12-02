@@ -1590,7 +1590,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       preloadCombatArt()
       assets.productionHeroes = loadProductionHeroes()
       if (factions) {
-        assets.factionArtwork = loadProductionFactionArt()
+        assets.factionArtwork = loadProductionFactionArt(undefined, !!opts.screeningVariantShare)
         if (import.meta.env.DEV && typeof window !== 'undefined' &&
             new URLSearchParams(window.location.search).get('es3FactionDeathQa') === '1') {
           void loadFactionDeathReviewArt(assets.factionArtwork).catch(error => console.warn('Faction death review unavailable', error))

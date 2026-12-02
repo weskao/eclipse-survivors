@@ -305,3 +305,22 @@ it('does not preload review textures on the default path', () => {
   expect(Object.values(art).every(pair => !pair.death)).toBe(true)
   expect(assigned).toHaveLength(22)
 })
+
+it('draws the evolved strip for a D2 variant and its base master for an ordinary actor', () => {
+  const state = createState()
+  resetRun(state)
+  const runtime = createFactionRuntime()
+  state.W = 900
+  state.H = 600
+  const kind = 'shadow-assassin'
+  spawnFactionEnemy(runtime, kind, 100, 100, { variant: 'phantom-hunter' })
+  spawnFactionEnemy(runtime, kind, 150, 100)
+  const variant = loaded(2628, 438)
+  const master = loaded(1536, 1024)
+  const art = { [kind]: { body: loaded(576, 96), telegraph: loaded(96, 96), variantBody: variant, highResBody: master } }
+  const { ctx } = createFakeCtx()
+  const drawn: unknown[] = []
+  ctx.drawImage = image => { drawn.push(image) }
+  expect(drawLiveFactionArt(ctx, state, runtime, art, 0, 0)).toBe(2)
+  expect(drawn).toEqual([variant, master])
+})
