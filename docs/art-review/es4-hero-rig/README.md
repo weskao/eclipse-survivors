@@ -243,3 +243,19 @@ Exact native Battle verification: death: ranger W, wizard SW; victory: ranger W.
 Exact native Battle verification: death: shadowblade SW, spirit-summoner W; victory: shadowblade SW, spirit-summoner W, wizard SW. Exact desktop and portrait atlas and motion fingerprints matched; timing, gameplay and holder identity preserved. No production promotion. Current review coverage: idle 48/48, run 48/48, basic 48/48, special 48/48, windup 48/48, hold 48/48, dash 48/48, hurt 48/48, death 47/48, victory 47/48.
 
 Exact native Battle verification: death: crimson-paladin W; victory: crimson-paladin W. Exact desktop and portrait atlas and motion fingerprints matched; timing, gameplay and holder identity preserved. No production promotion. Current review coverage: idle 48/48, run 48/48, basic 48/48, special 48/48, windup 48/48, hold 48/48, dash 48/48, hurt 48/48, death 48/48, victory 48/48.
+
+## All 480 exact development Battle slots verified
+
+At `d86c846e`, all six heroes have the original Battle character identity across eight exact directions and ten native 3× states (idle, run, basic attack/cast, Q, dash, hurt, defeat, victory, windup and hold). All 480 are included in the active development review registry and were guarded in desktop and portrait Battle. Review executes the real scene input and rendering paths, not a reconstructed sprite demo. The table excludes fallback frames.
+
+| 英雄 | 原生待機 | 跑步 | 普攻／施法 | Q 技能 | 衝刺 | 受傷 | 死亡 | 勝利 | 蓄力 | 架勢 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 騎士 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 |
+| 遊俠 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 |
+| 法師 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 |
+| 影刃行者 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 |
+| 靈魂召喚師 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 |
+| 赤紅聖騎士 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 |
+| **合計** | 48/48 | 48/48 | 48/48 | 48/48 | 48/48 | 48/48 | 48/48 | 48/48 | 48/48 | 48/48 |
+
+Production remains off and uses the original validated sprite fallback. This milestone does not waive the physical iOS/Android review, per-file artwork limits, the explicit approved allowlist, or the remaining integrated CI and runtime checks in the project TODO.

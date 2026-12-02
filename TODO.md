@@ -23,13 +23,13 @@ evidence. Existing Canvas weapons, sprite atlases and portraits remain the fallb
 - [x] Register and verify native 3× idle and ordinary runs for all eight facings of all six heroes in guarded development Battle Scene desktop and portrait cases.
 - [x] Register and verify all 48 exact native basic attack/cast directions and all 48 Q directions in guarded desktop and portrait Battle Scene.
 - [x] Wire an empty, default-off approved native registry separately from DEV review, with full-hero admission and an opt-in 12 MiB aggregate decoded texture reservation. This does not approve any art or change the per-file release limit.
-- [ ] Author and verify missing overlap, equipment and all required native 3× directional parts for remaining action poses. Record alpha, pivots, source hashes, exact handedness and max display envelope per part.
-- [ ] Validate a complete Knight rig in battle across all eight directions and all required animation states.
-- [ ] Validate a complete Ranger rig in battle across all eight directions and all required animation states.
-- [ ] Validate a complete Wizard rig in battle across all eight directions and all required animation states.
-- [ ] Validate a complete Shadowblade rig in battle across all eight directions and all required animation states.
-- [ ] Validate a complete Spirit Summoner rig in battle across all eight directions and all required animation states.
-- [ ] Validate a complete Crimson Paladin rig in battle across all eight directions and all required animation states.
+- [x] Integrate the exact native 3× authored art and all 480 required hero/facing/motion combinations in guarded development Battle Scene; preserve canonical identity, part pivots, exact atlas checksums, handedness and original gameplay effects. See `docs/art-review/es4-hero-rig/README.md` at `d86c846e`.
+- [x] Validate the complete Knight rig across all eight directions and all ten native motion states in desktop and portrait development Battle Scene. Review evidence: `d86c846e`; no production promotion.
+- [x] Validate the complete Ranger rig across all eight directions and all ten native motion states in desktop and portrait development Battle Scene. Review evidence: `d86c846e`; no production promotion.
+- [x] Validate the complete Wizard rig across all eight directions and all ten native motion states in desktop and portrait development Battle Scene. Review evidence: `d86c846e`; no production promotion.
+- [x] Validate the complete Shadowblade rig across all eight directions and all ten native motion states in desktop and portrait development Battle Scene. Review evidence: `d86c846e`; no production promotion.
+- [x] Validate the complete Spirit Summoner rig across all eight directions and all ten native motion states in desktop and portrait development Battle Scene. Review evidence: `d86c846e`; no production promotion.
+- [x] Validate the complete Crimson Paladin rig across all eight directions and all ten native motion states in desktop and portrait development Battle Scene. Review evidence: `d86c846e`; no production promotion.
 - [ ] Verify per-hero weapon/shield grip, aiming and projectile release, all six Q sequences, movement, anticipation, execution, recovery, hurt/knockback, death and victory with unchanged simulation.
 - [ ] Verify parts, direction handoffs, ground contacts and secondary clothing motion at actual battle scale, including interruption, safe atlas fallback and deliberate failure.
 - [ ] Verify cleanup through restart, hero switch, reduced motion, unmount, and context failure. Check texture reuse, draw calls, memory and sustained browser frame time versus the existing renderer.
