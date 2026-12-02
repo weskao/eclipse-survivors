@@ -187,3 +187,5 @@ A separate, default-off production flag and an explicitly empty approved-only im
 Knight S/W, Ranger S/W, and Wizard SE/W add six independently authored exact native preparation pairs. Guarded desktop and portrait prove correct body ownership in both stages and the original first release and target damage, with no early effects. Prior art and gameplay unchanged. Exact windup/hold 18/48 each in review.
 
 Shadowblade S/SW, Spirit Summoner E/W, and Crimson Paladin W/N add six exact preparation pairs. Real desktop and portrait observe each actual windup and hold followed by the correct first attack and target hit. Original effects, cooldown, dagger/staff/sword/shield roles, and earlier outcomes are unchanged. Exact native windup and hold now each cover 24/48 in development review.
+
+Spirit Summoner S victory and Crimson Paladin S defeat/victory complete the first expanded outcome wave. A fresh portrait rerun after a browser transport closure proved the original Quick victory loop and stable zero-HP state with the same pinned textures/tracks. Earlier combat, dash, hurt and prep remain intact. Exact native defeat and victory 13/48 each in review.
