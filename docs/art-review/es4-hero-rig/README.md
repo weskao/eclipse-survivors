@@ -83,13 +83,15 @@ All 48 exact idle facings now pass native 3× calibrated crop checks, including 
 
 | Hero | Ordinary run | Basic attack / cast and Q |
 | --- | --- | --- |
-| Knight | E, SE, S, NE | NE |
-| Ranger | E, S, NE | SE |
-| Wizard | S, W, NE | SE |
-| Shadowblade | N | SE |
-| Spirit Summoner | SE | SE |
-| Crimson Paladin | S, W, NW | SE |
+| Knight | E, SE, S, SW, W, NE | NE |
+| Ranger | E, S, SW, NW, NE | SE |
+| Wizard | S, SW, W, NW, NE | SE |
+| Shadowblade | NW, N, NE | SE |
+| Spirit Summoner | SE, W, N | SE |
+| Crimson Paladin | E, S, W, NW, N | SE |
 
 Guarded real desktop keyboard and portrait game controls verified the listed action integration: exact-direction native body ownership, real projectile/swipe or Q effects including damage or barrier/cooldown, and return to the correct idle route. The fixture and read-only telemetry are DEV-only, and the browser harness blocks requests outside the local test origin. Unsupported states and directions preserve existing same-hero animation. All eight directions for non-idle actions, device/release approval and production activation remain open.
 
 Eight additional ordinary run facings are now registered and verified in guarded desktop and portrait Chromium: Knight S/SE, Ranger E/S, Wizard S/W, and Crimson Paladin S/W. The run matrix is 15/48. Each split keeps source art native and verified at rest, adds separate knee motion, and retains held equipment and same-hero fallback.
+
+Twelve further ordinary run facings are verified in the guarded desktop and portrait Battle Scene, taking the exact run matrix to 27/48. Knight NE adds an authored dash verified with real desktop Space and portrait touch, independent game velocity increase and dash effect, and same-hero fallback for unsupported directions. The browser harness now checks these dash transfers and keeps local-origin isolation active until test context teardown. No changes to production routes.

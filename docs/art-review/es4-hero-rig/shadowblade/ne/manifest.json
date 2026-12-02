@@ -16,13 +16,14 @@
     531
   ],
   "poses": [
-    "idle"
+    "idle",
+    "run"
   ],
   "asset": "hero-rig-atlas.webp",
   "bones": [
     {
-      "name": "far-leg",
-      "parent": 2,
+      "name": "far-thigh",
+      "parent": 6,
       "role": "thigh",
       "pivot": [
         227,
@@ -30,6 +31,46 @@
       ],
       "side": 1,
       "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            0.28
+          ],
+          [
+            0.125,
+            0.17
+          ],
+          [
+            0.25,
+            -0.03
+          ],
+          [
+            0.375,
+            -0.2
+          ],
+          [
+            0.5,
+            -0.29
+          ],
+          [
+            0.625,
+            -0.16
+          ],
+          [
+            0.75,
+            0.032
+          ],
+          [
+            0.875,
+            0.2
+          ],
+          [
+            1,
+            0.28
+          ]
+        ]
+      },
       "origin": [
         166.0,
         297.0
@@ -38,31 +79,191 @@
         0,
         0,
         196,
-        587
+        341
       ],
       "authoredPixels": [
         196,
-        587
+        341
       ],
-      "sourcePngSha256": "88f857a0ecd43fbcd1c3a3f441a925cb7af44cd25587e6eee1932144142bf1a5",
+      "sourcePngSha256": "bb5e9469b4347d2a5ac8402e6969a4dc11bfd6c3539a941ef81d5c1680ffd67d",
       "sourcePngDimensions": [
         196,
-        587
+        342
       ],
       "drawSize": [
         103.0,
-        230.00000000000003
+        133.6115843270869
       ],
       "rect": [
-        944,
-        504,
+        686,
+        383,
         196,
-        587
+        341
       ]
     },
     {
-      "name": "near-leg",
-      "parent": 2,
+      "name": "far-shin",
+      "parent": 0,
+      "role": "shin",
+      "pivot": [
+        209.355,
+        424.342
+      ],
+      "side": 1,
+      "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            0.15
+          ],
+          [
+            0.125,
+            -0.05
+          ],
+          [
+            0.25,
+            -0.06
+          ],
+          [
+            0.375,
+            0.01
+          ],
+          [
+            0.5,
+            0.075
+          ],
+          [
+            0.625,
+            0.15
+          ],
+          [
+            0.75,
+            0.26
+          ],
+          [
+            0.875,
+            0.27
+          ],
+          [
+            1,
+            0.15
+          ]
+        ]
+      },
+      "origin": [
+        173.35714285714286,
+        416.11413969335604
+      ],
+      "sourceCrop": [
+        14,
+        0,
+        151,
+        130
+      ],
+      "authoredPixels": [
+        137,
+        130
+      ],
+      "sourcePngSha256": "1d2d6e690b17b854fdfa02cfa0ee6d59d3ac1fb49ca866caaef41cbd21f64719",
+      "sourcePngDimensions": [
+        196,
+        147
+      ],
+      "drawSize": [
+        71.99489795918367,
+        50.93696763202726
+      ],
+      "rect": [
+        508,
+        951,
+        137,
+        130
+      ]
+    },
+    {
+      "name": "far-boot",
+      "parent": 1,
+      "role": "foot",
+      "pivot": [
+        210.143,
+        467.051
+      ],
+      "side": 1,
+      "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            -0.28
+          ],
+          [
+            0.125,
+            -0.13
+          ],
+          [
+            0.25,
+            0.019
+          ],
+          [
+            0.375,
+            0.09
+          ],
+          [
+            0.5,
+            0.15
+          ],
+          [
+            0.625,
+            0.045
+          ],
+          [
+            0.75,
+            -0.15
+          ],
+          [
+            0.875,
+            -0.24
+          ],
+          [
+            1,
+            -0.28
+          ]
+        ]
+      },
+      "origin": [
+        182.81632653061223,
+        459.2146507666099
+      ],
+      "sourceCrop": [
+        32,
+        0,
+        190,
+        173
+      ],
+      "authoredPixels": [
+        158,
+        173
+      ],
+      "sourcePngSha256": "040e3f7d9c12554a7e5fe1f4ca48cccb6e8f72a0efa90535701b783c9942ac4c",
+      "sourcePngDimensions": [
+        196,
+        173
+      ],
+      "drawSize": [
+        83.03061224489795,
+        67.78534923339012
+      ],
+      "rect": [
+        674,
+        900,
+        158,
+        173
+      ]
+    },
+    {
+      "name": "near-thigh",
+      "parent": 6,
       "role": "thigh",
       "pivot": [
         308,
@@ -70,6 +271,46 @@
       ],
       "side": 0,
       "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            -0.32
+          ],
+          [
+            0.125,
+            -0.22
+          ],
+          [
+            0.25,
+            -0.03
+          ],
+          [
+            0.375,
+            0.18
+          ],
+          [
+            0.5,
+            0.32
+          ],
+          [
+            0.625,
+            0.24
+          ],
+          [
+            0.75,
+            0.04
+          ],
+          [
+            0.875,
+            -0.19
+          ],
+          [
+            1,
+            -0.32
+          ]
+        ]
+      },
       "origin": [
         263.0,
         272.0
@@ -77,27 +318,187 @@
       "sourceCrop": [
         0,
         0,
-        301,
-        572
+        209,
+        322
       ],
       "authoredPixels": [
-        301,
-        572
+        209,
+        322
       ],
-      "sourcePngSha256": "7b5e3e2906aa08951252d25f01a4db617a5fdcabe9e7d1d23e583155e78302d5",
+      "sourcePngSha256": "5a8309c4e7fe0ec2e39e839b061fb31f1a0fc406268f8e53c6bb95da0f900359",
       "sourcePngDimensions": [
         301,
-        572
+        324
       ],
       "drawSize": [
-        126.0,
-        256.0
+        87.48837209302326,
+        144.1118881118881
       ],
       "rect": [
-        635,
-        504,
+        890,
+        383,
+        209,
+        322
+      ]
+    },
+    {
+      "name": "near-shin",
+      "parent": 3,
+      "role": "shin",
+      "pivot": [
+        309.047,
+        409.399
+      ],
+      "side": 0,
+      "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            0.06
+          ],
+          [
+            0.125,
+            0.13
+          ],
+          [
+            0.25,
+            0.3
+          ],
+          [
+            0.375,
+            0.34
+          ],
+          [
+            0.5,
+            0.15
+          ],
+          [
+            0.625,
+            -0.01
+          ],
+          [
+            0.75,
+            -0.025
+          ],
+          [
+            0.875,
+            0.01
+          ],
+          [
+            1,
+            0.06
+          ]
+        ]
+      },
+      "origin": [
+        273.4651162790698,
+        400.8951048951049
+      ],
+      "sourceCrop": [
+        25,
+        2,
+        196,
+        147
+      ],
+      "authoredPixels": [
+        171,
+        145
+      ],
+      "sourcePngSha256": "b905f67abeaac4bcd1a3e7760d16a76ecbdd86d400a95a41e3d93c1cf1accb6e",
+      "sourcePngDimensions": [
         301,
-        572
+        155
+      ],
+      "drawSize": [
+        71.58139534883722,
+        64.8951048951049
+      ],
+      "rect": [
+        329,
+        951,
+        171,
+        145
+      ]
+    },
+    {
+      "name": "near-boot",
+      "parent": 4,
+      "role": "foot",
+      "pivot": [
+        318.047,
+        461.762
+      ],
+      "side": 0,
+      "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            0.15
+          ],
+          [
+            0.125,
+            0.08
+          ],
+          [
+            0.25,
+            -0.2
+          ],
+          [
+            0.375,
+            -0.31
+          ],
+          [
+            0.5,
+            -0.26
+          ],
+          [
+            0.625,
+            -0.15
+          ],
+          [
+            0.75,
+            -0.055
+          ],
+          [
+            0.875,
+            0.055
+          ],
+          [
+            1,
+            0.15
+          ]
+        ]
+      },
+      "origin": [
+        293.13953488372096,
+        456.3916083916084
+      ],
+      "sourceCrop": [
+        72,
+        8,
+        301,
+        168
+      ],
+      "authoredPixels": [
+        229,
+        160
+      ],
+      "sourcePngSha256": "4dff95c0a3333b448af886a3fff584fb2e2910c0a52f28243c0f823e0bad04c0",
+      "sourcePngDimensions": [
+        301,
+        168
+      ],
+      "drawSize": [
+        95.86046511627907,
+        71.60839160839161
+      ],
+      "rect": [
+        674,
+        732,
+        229,
+        160
       ]
     },
     {
@@ -110,6 +511,46 @@
       ],
       "side": 0,
       "motion": 0.12,
+      "angles": {
+        "run": [
+          [
+            0,
+            0.06
+          ],
+          [
+            0.125,
+            0.09
+          ],
+          [
+            0.25,
+            0.11
+          ],
+          [
+            0.375,
+            0.1
+          ],
+          [
+            0.5,
+            0.07
+          ],
+          [
+            0.625,
+            0.045
+          ],
+          [
+            0.75,
+            0.035
+          ],
+          [
+            0.875,
+            0.045
+          ],
+          [
+            1,
+            0.06
+          ]
+        ]
+      },
       "origin": [
         179.0,
         15.0
@@ -134,15 +575,15 @@
         288.0
       ],
       "rect": [
+        380,
         4,
-        383,
         298,
         394
       ]
     },
     {
       "name": "cape",
-      "parent": 2,
+      "parent": 6,
       "role": "cloth",
       "pivot": [
         270,
@@ -150,6 +591,46 @@
       ],
       "side": 1,
       "motion": 0.15,
+      "angles": {
+        "run": [
+          [
+            0,
+            -0.09
+          ],
+          [
+            0.125,
+            -0.14
+          ],
+          [
+            0.25,
+            -0.16
+          ],
+          [
+            0.375,
+            -0.1
+          ],
+          [
+            0.5,
+            -0.07
+          ],
+          [
+            0.625,
+            -0.1
+          ],
+          [
+            0.75,
+            -0.14
+          ],
+          [
+            0.875,
+            -0.12
+          ],
+          [
+            1,
+            -0.09
+          ]
+        ]
+      },
       "origin": [
         8.0,
         62.0
@@ -174,15 +655,15 @@
         415.0
       ],
       "rect": [
-        310,
-        4,
+        329,
+        504,
         337,
         439
       ]
     },
     {
       "name": "near-upper",
-      "parent": 2,
+      "parent": 6,
       "role": "weapon-arm",
       "pivot": [
         307,
@@ -190,6 +671,46 @@
       ],
       "side": 0,
       "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            0.1
+          ],
+          [
+            0.125,
+            0.18
+          ],
+          [
+            0.25,
+            0.2
+          ],
+          [
+            0.375,
+            0.14
+          ],
+          [
+            0.5,
+            0.05
+          ],
+          [
+            0.625,
+            -0.09
+          ],
+          [
+            0.75,
+            -0.13
+          ],
+          [
+            0.875,
+            -0.04
+          ],
+          [
+            1,
+            0.1
+          ]
+        ]
+      },
       "origin": [
         261.0,
         98.0
@@ -214,7 +735,7 @@
         163.0
       ],
       "rect": [
-        655,
+        4,
         4,
         368,
         492
@@ -222,7 +743,7 @@
     },
     {
       "name": "near-dagger",
-      "parent": 7,
+      "parent": 11,
       "role": "weapon",
       "pivot": [
         357,
@@ -254,7 +775,7 @@
         135.0
       ],
       "rect": [
-        4,
+        686,
         4,
         298,
         371
@@ -262,7 +783,7 @@
     },
     {
       "name": "near-forearm",
-      "parent": 4,
+      "parent": 8,
       "role": "forearm",
       "pivot": [
         338,
@@ -270,6 +791,46 @@
       ],
       "side": 0,
       "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            -0.08
+          ],
+          [
+            0.125,
+            -0.11
+          ],
+          [
+            0.25,
+            -0.15
+          ],
+          [
+            0.375,
+            -0.065
+          ],
+          [
+            0.5,
+            0.02
+          ],
+          [
+            0.625,
+            0.035
+          ],
+          [
+            0.75,
+            0.04
+          ],
+          [
+            0.875,
+            -0.035
+          ],
+          [
+            1,
+            -0.08
+          ]
+        ]
+      },
       "origin": [
         311.0,
         204.0
@@ -294,15 +855,15 @@
         111.0
       ],
       "rect": [
-        310,
-        451,
+        4,
+        504,
         317,
         468
       ]
     },
     {
       "name": "near-dagger-grip",
-      "parent": 6,
+      "parent": 10,
       "role": "weapon",
       "pivot": [
         357,
@@ -313,7 +874,7 @@
     },
     {
       "name": "far-upper",
-      "parent": 2,
+      "parent": 6,
       "role": "weapon-arm",
       "pivot": [
         253,
@@ -324,7 +885,7 @@
     },
     {
       "name": "far-forearm",
-      "parent": 8,
+      "parent": 12,
       "role": "forearm",
       "pivot": [
         252,
@@ -335,7 +896,7 @@
     },
     {
       "name": "far-dagger-grip",
-      "parent": 9,
+      "parent": 13,
       "role": "weapon",
       "pivot": [
         236,
@@ -346,7 +907,7 @@
     },
     {
       "name": "near-ground",
-      "parent": 1,
+      "parent": 5,
       "role": "foot",
       "pivot": [
         343,
@@ -357,7 +918,7 @@
     },
     {
       "name": "far-ground",
-      "parent": 0,
+      "parent": 2,
       "role": "foot",
       "pivot": [
         224,
@@ -375,12 +936,12 @@
       1792
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Shadowblade NE idle. Independent B104 hood + torso and cape retained against exact canonical rear-diagonal Battle Scene cell. Native replacement articulated arm and planted boots correct the running-heel candidates. Canonical role handedness is preserved; the far arm and dagger are intentionally behind the cape, with transform-only sockets. QA_PENDING, no gait or aura approval.",
+    "sourceNote": "Shadowblade NE original independently authored facing and idle art reused without reflection or repaint. Native knee, shin and boot layers retain covered seam overlap; non-identical authored leg, cape and glove angle tracks cycle over the engine-owned ordinary run phase. Visible single near dagger follows the original glove, opposite grip and blade remain behind the back cloak. No combat or motion outside this exact direction/pose is implied.",
     "authoredBodyBounds": [
       11.373887240356083,
       17.19289340101523,
       396.186119873817,
-      526.6573426573427
+      526.6573426573426
     ],
     "minimumNative3xReference": [
       376,
@@ -389,7 +950,7 @@
     "gutter": 4,
     "artReview": "Native-size RGBA crops, no resampling. Upstream authorship, in-game identity, joint motion and production approval not certified.",
     "sourceInputs": {
-      "far-leg": {
+      "far-thigh": {
         "generationId": "7669f66f-1e90-4756-9edc-98b3197cd441",
         "sheetSha256": "fcb5f2a8c33de04764dead3e5119776c16695a5575fe22361953d36d67ca7f93",
         "sheetDimensions": [
@@ -400,11 +961,41 @@
           110,
           647,
           306,
+          989
+        ],
+        "processing": "Native integer crop, isolated low-alpha residues removed without resampling. Integer native knee/ankle partition with retained opaque-only hidden cuff overlap, no scaling."
+      },
+      "far-shin": {
+        "generationId": "7669f66f-1e90-4756-9edc-98b3197cd441",
+        "sheetSha256": "fcb5f2a8c33de04764dead3e5119776c16695a5575fe22361953d36d67ca7f93",
+        "sheetDimensions": [
+          1254,
+          1254
+        ],
+        "sheetCrop": [
+          110,
+          951,
+          306,
+          1098
+        ],
+        "processing": "Native integer crop, isolated low-alpha residues removed without resampling. Integer native knee/ankle partition with retained opaque-only hidden cuff overlap, no scaling."
+      },
+      "far-boot": {
+        "generationId": "7669f66f-1e90-4756-9edc-98b3197cd441",
+        "sheetSha256": "fcb5f2a8c33de04764dead3e5119776c16695a5575fe22361953d36d67ca7f93",
+        "sheetDimensions": [
+          1254,
+          1254
+        ],
+        "sheetCrop": [
+          110,
+          1061,
+          306,
           1234
         ],
-        "processing": "Native integer crop, isolated low-alpha residues removed without resampling."
+        "processing": "Native integer crop, isolated low-alpha residues removed without resampling. Integer native knee/ankle partition with retained opaque-only hidden cuff overlap, no scaling."
       },
-      "near-leg": {
+      "near-thigh": {
         "generationId": "7669f66f-1e90-4756-9edc-98b3197cd441",
         "sheetSha256": "fcb5f2a8c33de04764dead3e5119776c16695a5575fe22361953d36d67ca7f93",
         "sheetDimensions": [
@@ -415,9 +1006,39 @@
           878,
           15,
           1179,
+          339
+        ],
+        "processing": "Native integer crop, isolated low-alpha residues removed without resampling. Integer native knee/ankle partition with retained opaque-only hidden cuff overlap, no scaling."
+      },
+      "near-shin": {
+        "generationId": "7669f66f-1e90-4756-9edc-98b3197cd441",
+        "sheetSha256": "fcb5f2a8c33de04764dead3e5119776c16695a5575fe22361953d36d67ca7f93",
+        "sheetDimensions": [
+          1254,
+          1254
+        ],
+        "sheetCrop": [
+          878,
+          301,
+          1179,
+          456
+        ],
+        "processing": "Native integer crop, isolated low-alpha residues removed without resampling. Integer native knee/ankle partition with retained opaque-only hidden cuff overlap, no scaling."
+      },
+      "near-boot": {
+        "generationId": "7669f66f-1e90-4756-9edc-98b3197cd441",
+        "sheetSha256": "fcb5f2a8c33de04764dead3e5119776c16695a5575fe22361953d36d67ca7f93",
+        "sheetDimensions": [
+          1254,
+          1254
+        ],
+        "sheetCrop": [
+          878,
+          419,
+          1179,
           587
         ],
-        "processing": "Native integer crop, isolated low-alpha residues removed without resampling."
+        "processing": "Native integer crop, isolated low-alpha residues removed without resampling. Integer native knee/ankle partition with retained opaque-only hidden cuff overlap, no scaling."
       },
       "body": {
         "reviewWebp": "docs/art-review/hero-batch-104/ne-hood-torso.webp",
@@ -508,25 +1129,38 @@
       448
     ],
     "weaponHandedness": "Independent anatomically right near dagger in visible glove socket from the exact rear diagonal. Far dagger and forearm do not paint, matching canonical cape occlusion, but retain joints.",
-    "restReview": "Only idle is registered. B104 hood and torso remain fused; far arm, clothing overlaps during turning, explicit weapon glow overlays and all locomotion/action pose claims remain unverified."
+    "preRunIdleAtlasSha256": "4b4d3f323786ab6e3ef9ed16cfd75fa75449890e0a93af0028abbc1b0f3eea53",
+    "referenceRun": {
+      "atlas": {
+        "path": "src/assets/es2/production/heroes/shadowblade/candidates/ne-2026-11-24-batch-4/run-ne-4frames@3x.webp",
+        "sha256": "ac6c213b88b6e56baa2c9045d0cb035e6f74410fb137164536f20167203cd3b1",
+        "pixels": [
+          1536,
+          1536
+        ]
+      },
+      "role": "Exact-direction motion timing and palette reference. Runtime atlas still retains the original approved idle cape occlusion."
+    },
+    "restReconstruction": "Each original full leg reproduced the exact alpha and visible RGBA of its set of new native layers at rest before encoding. Underlap is kept only in fully opaque source areas. Original geometry, colors, weapon and hood retain the approved idle character identity.",
+    "runReview": "Motion remains a development review. Explicit independent thigh→shin→boot→ground-contact bones, authored cycle at 9 normalized phases. Leg and cape follow actual directional input; offhand cloth occlusion remains. Unsupported directions and action still fall back."
   },
   "atlas": [
-    1144,
-    1095
+    1103,
+    1100
   ],
   "integrity": {
     "conversion": "Polytool bare towebp (lossy color, exact decoded alpha)",
-    "stagingPngSha256": "32e281f11443ea44eb0ad0ad04fab558937f0f04304c22985010a932b6c3f62b",
+    "stagingPngSha256": "8869e5f2d12e166e4abe1681fccad924af572b7e36b05bae4134842d699df86f",
     "rgbaMode": "RGBA",
     "alphaBounds": [
       4,
       4,
-      1140,
-      1091
+      1099,
+      1096
     ],
-    "decodedAlphaSha256": "91804d7442c381538275341ad2ad53e54d75c8c330598431699bda429da7f905",
-    "decodedAtlasBytes": 5010720,
-    "webpSha256": "4b4d3f323786ab6e3ef9ed16cfd75fa75449890e0a93af0028abbc1b0f3eea53",
-    "webpBytes": 211864
+    "decodedAlphaSha256": "89cec4fd974ce660334006c021984faecde0c1ff76fc61043df2fb34e69e0fcb",
+    "decodedAtlasBytes": 4853200,
+    "webpSha256": "2e65ca32cd11f294fc950ffb5df404b313a71415a2bd07e05b411886e319177d",
+    "webpBytes": 212294
   }
 }

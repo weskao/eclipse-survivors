@@ -19,7 +19,8 @@
     "idle",
     "run",
     "attack",
-    "special"
+    "special",
+    "dash"
   ],
   "asset": "hero-rig-atlas.webp",
   "bones": [
@@ -102,6 +103,36 @@
           [
             0.72,
             0.026
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "dash": [
+          [
+            0,
+            0.12
+          ],
+          [
+            0.12,
+            0.22
+          ],
+          [
+            0.28,
+            0.34
+          ],
+          [
+            0.47,
+            0.37
+          ],
+          [
+            0.68,
+            0.24
+          ],
+          [
+            0.85,
+            0.091
           ],
           [
             1,
@@ -197,6 +228,36 @@
             1,
             0
           ]
+        ],
+        "dash": [
+          [
+            0,
+            0.18
+          ],
+          [
+            0.12,
+            0.34
+          ],
+          [
+            0.28,
+            0.42
+          ],
+          [
+            0.47,
+            0.37
+          ],
+          [
+            0.68,
+            0.23
+          ],
+          [
+            0.85,
+            0.075
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -282,6 +343,36 @@
           [
             0.72,
             -0.016
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "dash": [
+          [
+            0,
+            -0.1
+          ],
+          [
+            0.12,
+            -0.19
+          ],
+          [
+            0.28,
+            -0.31
+          ],
+          [
+            0.47,
+            -0.26
+          ],
+          [
+            0.68,
+            -0.15
+          ],
+          [
+            0.85,
+            -0.047
           ],
           [
             1,
@@ -377,6 +468,36 @@
             1,
             0
           ]
+        ],
+        "dash": [
+          [
+            0,
+            -0.11
+          ],
+          [
+            0.12,
+            -0.16
+          ],
+          [
+            0.28,
+            -0.27
+          ],
+          [
+            0.47,
+            -0.29
+          ],
+          [
+            0.68,
+            -0.18
+          ],
+          [
+            0.85,
+            -0.06
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -462,6 +583,36 @@
           [
             0.72,
             0.01
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "dash": [
+          [
+            0,
+            0.15
+          ],
+          [
+            0.12,
+            0.24
+          ],
+          [
+            0.28,
+            0.28
+          ],
+          [
+            0.47,
+            0.25
+          ],
+          [
+            0.68,
+            0.16
+          ],
+          [
+            0.85,
+            0.07
           ],
           [
             1,
@@ -583,6 +734,36 @@
             1,
             0
           ]
+        ],
+        "dash": [
+          [
+            0,
+            0.12
+          ],
+          [
+            0.12,
+            0.17
+          ],
+          [
+            0.28,
+            0.21
+          ],
+          [
+            0.47,
+            0.2
+          ],
+          [
+            0.68,
+            0.14
+          ],
+          [
+            0.85,
+            0.055
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -694,6 +875,36 @@
           [
             0.72,
             -0.01
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "dash": [
+          [
+            0,
+            -0.036
+          ],
+          [
+            0.12,
+            -0.058
+          ],
+          [
+            0.28,
+            -0.081
+          ],
+          [
+            0.47,
+            -0.085
+          ],
+          [
+            0.68,
+            -0.06
+          ],
+          [
+            0.85,
+            -0.023
           ],
           [
             1,
@@ -815,6 +1026,36 @@
             1,
             0
           ]
+        ],
+        "dash": [
+          [
+            0,
+            0.23
+          ],
+          [
+            0.12,
+            0.31
+          ],
+          [
+            0.28,
+            0.32
+          ],
+          [
+            0.47,
+            0.28
+          ],
+          [
+            0.68,
+            0.19
+          ],
+          [
+            0.85,
+            0.07
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -931,6 +1172,36 @@
             1,
             0
           ]
+        ],
+        "dash": [
+          [
+            0,
+            0.08
+          ],
+          [
+            0.12,
+            0.13
+          ],
+          [
+            0.28,
+            0.18
+          ],
+          [
+            0.47,
+            0.17
+          ],
+          [
+            0.68,
+            0.09
+          ],
+          [
+            0.85,
+            0.035
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -1042,6 +1313,36 @@
           [
             0.72,
             -0.018
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "dash": [
+          [
+            0,
+            -0.12
+          ],
+          [
+            0.12,
+            -0.17
+          ],
+          [
+            0.28,
+            -0.19
+          ],
+          [
+            0.47,
+            -0.18
+          ],
+          [
+            0.68,
+            -0.12
+          ],
+          [
+            0.85,
+            -0.035
           ],
           [
             1,
@@ -1203,6 +1504,36 @@
             1,
             0
           ]
+        ],
+        "dash": [
+          [
+            0,
+            -0.09
+          ],
+          [
+            0.12,
+            -0.08
+          ],
+          [
+            0.28,
+            -0.068
+          ],
+          [
+            0.47,
+            -0.075
+          ],
+          [
+            0.68,
+            -0.06
+          ],
+          [
+            0.85,
+            -0.024
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -1277,7 +1608,7 @@
       345
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Batch 113. OpenAI ImageGen directional body source 5c37334a-f5d6-42f4-8119-0b91c91b7e72 SHA-256 63d8318eac97988b4854616670b9369bc904f19add597f460171f6ac67fd9dd3; rigid longsword source 579fb300-9c91-4878-90b3-299299aa2444 SHA-256 695c4bdd040b3589321df988adf5f753622265f877fb77149a055d3c04de40c3. Exact project Battle sprite was supplied as identity reference. Original-pixel isolated crops, disconnected faint speckles outside silhouette removed without resampling. Independently generated NE and NW body views. Anatomical right grip. Knight NE running review: original-pixel plate joints split at each knee with a small shared band, with a calf/boot children and per-foot ground contacts. Sword stays rigid in the anatomical right grip. Phase offsets are sampled from actual Battle motion; no combat or fallback changes. Idiomatic idle and ordinary run only; not production-approved. Basic NE sword strike is visually authored to follow existing release/recovery phases; no projectile, damage, input, hitbox or special mechanics altered. The NE Earthrend crouch and recovery use the active skill's real visual age. Native skill execution, cooldown, area effects, invulnerability and damage are not authored by the rig.",
+    "sourceNote": "Batch 113. OpenAI ImageGen directional body source 5c37334a-f5d6-42f4-8119-0b91c91b7e72 SHA-256 63d8318eac97988b4854616670b9369bc904f19add597f460171f6ac67fd9dd3; rigid longsword source 579fb300-9c91-4878-90b3-299299aa2444 SHA-256 695c4bdd040b3589321df988adf5f753622265f877fb77149a055d3c04de40c3. Exact project Battle sprite was supplied as identity reference. Original-pixel isolated crops, disconnected faint speckles outside silhouette removed without resampling. Independently generated NE and NW body views. Anatomical right grip. Knight NE running review: original-pixel plate joints split at each knee with a small shared band, with a calf/boot children and per-foot ground contacts. Sword stays rigid in the anatomical right grip. Phase offsets are sampled from actual Battle motion; no combat or fallback changes. Idiomatic idle and ordinary run only; not production-approved. Basic NE sword strike is visually authored to follow existing release/recovery phases; no projectile, damage, input, hitbox or special mechanics altered. The NE Earthrend crouch and recovery use the active skill's real visual age. Native skill execution, cooldown, area effects, invulnerability and damage are not authored by the rig. Northeast dash silhouette has an independently authored crouch, forward torso lean, split knees, and cape follow-through; actual hit immunity, velocity and VFX are game-owned.",
     "authoredBodyBounds": [
       19.28828828828829,
       23.10220994475138,

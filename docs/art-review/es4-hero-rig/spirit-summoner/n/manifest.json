@@ -16,13 +16,14 @@
     493
   ],
   "poses": [
-    "idle"
+    "idle",
+    "run"
   ],
   "asset": "hero-rig-atlas.webp",
   "bones": [
     {
       "name": "right-leg",
-      "parent": 4,
+      "parent": 6,
       "role": "thigh",
       "pivot": [
         240,
@@ -30,6 +31,46 @@
       ],
       "side": 0,
       "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            0.06
+          ],
+          [
+            0.125,
+            0.156
+          ],
+          [
+            0.25,
+            0.218
+          ],
+          [
+            0.375,
+            0.175
+          ],
+          [
+            0.5,
+            0.022
+          ],
+          [
+            0.625,
+            -0.072
+          ],
+          [
+            0.75,
+            -0.19
+          ],
+          [
+            0.875,
+            -0.087
+          ],
+          [
+            1,
+            0.06
+          ]
+        ]
+      },
       "origin": [
         216.0,
         244.0
@@ -38,11 +79,11 @@
         12,
         12,
         149,
-        451
+        243
       ],
       "authoredPixels": [
         137,
-        439
+        231
       ],
       "sourcePngSha256": "7c497d7e80978393efe490ac290196a19345cc9b88036818cf6620d90e938c62",
       "sourcePngDimensions": [
@@ -51,18 +92,98 @@
       ],
       "drawSize": [
         68.0,
-        247.0
+        129.97038724373576
       ],
       "rect": [
-        4,
-        4,
+        569,
+        761,
         137,
-        439
+        231
+      ]
+    },
+    {
+      "name": "right-shin",
+      "parent": 0,
+      "role": "shin",
+      "pivot": [
+        251,
+        363
+      ],
+      "side": 0,
+      "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            -0.084
+          ],
+          [
+            0.125,
+            0.012
+          ],
+          [
+            0.25,
+            0.19
+          ],
+          [
+            0.375,
+            0.329
+          ],
+          [
+            0.5,
+            0.386
+          ],
+          [
+            0.625,
+            0.27
+          ],
+          [
+            0.75,
+            0.13
+          ],
+          [
+            0.875,
+            -0.014
+          ],
+          [
+            1,
+            -0.084
+          ]
+        ]
+      },
+      "origin": [
+        224.43795620437956,
+        351.4646924829157
+      ],
+      "sourceCrop": [
+        29,
+        203,
+        121,
+        451
+      ],
+      "authoredPixels": [
+        92,
+        248
+      ],
+      "sourcePngSha256": "7c497d7e80978393efe490ac290196a19345cc9b88036818cf6620d90e938c62",
+      "sourcePngDimensions": [
+        161,
+        463
+      ],
+      "drawSize": [
+        45.66423357664234,
+        139.53530751708428
+      ],
+      "rect": [
+        370,
+        761,
+        92,
+        248
       ]
     },
     {
       "name": "left-leg",
-      "parent": 4,
+      "parent": 6,
       "role": "thigh",
       "pivot": [
         189,
@@ -70,6 +191,46 @@
       ],
       "side": 1,
       "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            0.022
+          ],
+          [
+            0.125,
+            -0.072
+          ],
+          [
+            0.25,
+            -0.19
+          ],
+          [
+            0.375,
+            -0.087
+          ],
+          [
+            0.5,
+            0.06
+          ],
+          [
+            0.625,
+            0.156
+          ],
+          [
+            0.75,
+            0.218
+          ],
+          [
+            0.875,
+            0.175
+          ],
+          [
+            1,
+            0.022
+          ]
+        ]
+      },
       "origin": [
         165.0,
         242.0
@@ -78,11 +239,11 @@
         12,
         12,
         149,
-        451
+        243
       ],
       "authoredPixels": [
         137,
-        439
+        231
       ],
       "sourcePngSha256": "1a3bf7990206dc4394bc808198b1dcdf91407a8f39da813588b5cefd4826c5d4",
       "sourcePngDimensions": [
@@ -91,18 +252,98 @@
       ],
       "drawSize": [
         68.0,
-        250.0
+        131.5489749430524
       ],
       "rect": [
-        4,
-        451,
+        714,
+        761,
         137,
-        439
+        231
+      ]
+    },
+    {
+      "name": "left-shin",
+      "parent": 2,
+      "role": "shin",
+      "pivot": [
+        200,
+        362
+      ],
+      "side": 1,
+      "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            0.386
+          ],
+          [
+            0.125,
+            0.27
+          ],
+          [
+            0.25,
+            0.13
+          ],
+          [
+            0.375,
+            -0.014
+          ],
+          [
+            0.5,
+            -0.084
+          ],
+          [
+            0.625,
+            0.012
+          ],
+          [
+            0.75,
+            0.19
+          ],
+          [
+            0.875,
+            0.329
+          ],
+          [
+            1,
+            0.386
+          ]
+        ]
+      },
+      "origin": [
+        182.86861313868613,
+        350.76993166287014
+      ],
+      "sourceCrop": [
+        48,
+        203,
+        139,
+        451
+      ],
+      "authoredPixels": [
+        91,
+        248
+      ],
+      "sourcePngSha256": "1a3bf7990206dc4394bc808198b1dcdf91407a8f39da813588b5cefd4826c5d4",
+      "sourcePngDimensions": [
+        161,
+        463
+      ],
+      "drawSize": [
+        45.167883211678834,
+        141.23006833712984
+      ],
+      "rect": [
+        470,
+        761,
+        91,
+        248
       ]
     },
     {
       "name": "inner-skirt",
-      "parent": 4,
+      "parent": 6,
       "role": "cloth",
       "pivot": [
         222,
@@ -110,6 +351,46 @@
       ],
       "side": 0,
       "motion": 0.14,
+      "angles": {
+        "run": [
+          [
+            0,
+            -0.045
+          ],
+          [
+            0.125,
+            -0.019
+          ],
+          [
+            0.25,
+            0.058
+          ],
+          [
+            0.375,
+            0.102
+          ],
+          [
+            0.5,
+            0.073
+          ],
+          [
+            0.625,
+            0.013
+          ],
+          [
+            0.75,
+            -0.061
+          ],
+          [
+            0.875,
+            -0.096
+          ],
+          [
+            1,
+            -0.045
+          ]
+        ]
+      },
       "origin": [
         25.0,
         213.0
@@ -134,7 +415,7 @@
         279.0
       ],
       "rect": [
-        515,
+        370,
         399,
         365,
         354
@@ -142,7 +423,7 @@
     },
     {
       "name": "outer-skirt",
-      "parent": 4,
+      "parent": 6,
       "role": "cloth",
       "pivot": [
         229,
@@ -150,6 +431,46 @@
       ],
       "side": 0,
       "motion": 0.18,
+      "angles": {
+        "run": [
+          [
+            0,
+            -0.08
+          ],
+          [
+            0.125,
+            -0.015
+          ],
+          [
+            0.25,
+            0.069
+          ],
+          [
+            0.375,
+            0.144
+          ],
+          [
+            0.5,
+            0.12
+          ],
+          [
+            0.625,
+            0.04
+          ],
+          [
+            0.75,
+            -0.067
+          ],
+          [
+            0.875,
+            -0.133
+          ],
+          [
+            1,
+            -0.08
+          ]
+        ]
+      },
       "origin": [
         25.0,
         198.0
@@ -174,7 +495,7 @@
         281.0
       ],
       "rect": [
-        349,
+        204,
         4,
         367,
         387
@@ -190,6 +511,46 @@
       ],
       "side": 0,
       "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            0.016
+          ],
+          [
+            0.125,
+            0.03
+          ],
+          [
+            0.25,
+            0.045
+          ],
+          [
+            0.375,
+            0.038
+          ],
+          [
+            0.5,
+            0.018
+          ],
+          [
+            0.625,
+            -0.012
+          ],
+          [
+            0.75,
+            -0.028
+          ],
+          [
+            0.875,
+            -0.009
+          ],
+          [
+            1,
+            0.016
+          ]
+        ]
+      },
       "origin": [
         148.0,
         81.0
@@ -214,7 +575,7 @@
         237.0
       ],
       "rect": [
-        724,
+        579,
         4,
         252,
         387
@@ -222,7 +583,7 @@
     },
     {
       "name": "left-upper",
-      "parent": 4,
+      "parent": 6,
       "role": "weapon-arm",
       "pivot": [
         186,
@@ -230,6 +591,46 @@
       ],
       "side": 1,
       "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            0.037
+          ],
+          [
+            0.125,
+            0.06
+          ],
+          [
+            0.25,
+            0.035
+          ],
+          [
+            0.375,
+            -0.01
+          ],
+          [
+            0.5,
+            -0.057
+          ],
+          [
+            0.625,
+            -0.08
+          ],
+          [
+            0.75,
+            -0.062
+          ],
+          [
+            0.875,
+            -0.013
+          ],
+          [
+            1,
+            0.037
+          ]
+        ]
+      },
       "origin": [
         51.0,
         125.0
@@ -254,15 +655,15 @@
         213.0
       ],
       "rect": [
-        515,
-        761,
+        743,
+        399,
         237,
         350
       ]
     },
     {
       "name": "right-upper",
-      "parent": 4,
+      "parent": 6,
       "role": "weapon-arm",
       "pivot": [
         264,
@@ -270,6 +671,46 @@
       ],
       "side": 0,
       "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            -0.05
+          ],
+          [
+            0.125,
+            -0.072
+          ],
+          [
+            0.25,
+            -0.059
+          ],
+          [
+            0.375,
+            -0.018
+          ],
+          [
+            0.5,
+            0.022
+          ],
+          [
+            0.625,
+            0.049
+          ],
+          [
+            0.75,
+            0.064
+          ],
+          [
+            0.875,
+            0.014
+          ],
+          [
+            1,
+            -0.05
+          ]
+        ]
+      },
       "origin": [
         251.0,
         128.0
@@ -294,15 +735,15 @@
         210.0
       ],
       "rect": [
-        888,
-        399,
+        839,
+        4,
         205,
         360
       ]
     },
     {
       "name": "head",
-      "parent": 4,
+      "parent": 6,
       "role": "head",
       "pivot": [
         225,
@@ -310,6 +751,46 @@
       ],
       "side": 0,
       "motion": 0.1,
+      "angles": {
+        "run": [
+          [
+            0,
+            -0.01
+          ],
+          [
+            0.125,
+            -0.014
+          ],
+          [
+            0.25,
+            -0.025
+          ],
+          [
+            0.375,
+            -0.019
+          ],
+          [
+            0.5,
+            -0.009
+          ],
+          [
+            0.625,
+            0.013
+          ],
+          [
+            0.75,
+            0.023
+          ],
+          [
+            0.875,
+            0.012
+          ],
+          [
+            1,
+            -0.01
+          ]
+        ]
+      },
       "origin": [
         104.0,
         12.0
@@ -334,7 +815,7 @@
         277.0
       ],
       "rect": [
-        149,
+        4,
         436,
         358,
         418
@@ -342,7 +823,7 @@
     },
     {
       "name": "staff-shaft",
-      "parent": 10,
+      "parent": 12,
       "role": "weapon",
       "pivot": [
         378,
@@ -374,15 +855,15 @@
         181.20231213872833
       ],
       "rect": [
-        760,
-        761,
+        988,
+        372,
         51,
         272
       ]
     },
     {
       "name": "staff-crown",
-      "parent": 10,
+      "parent": 12,
       "role": "weapon",
       "pivot": [
         378,
@@ -414,7 +895,7 @@
         282.46242774566474
       ],
       "rect": [
-        149,
+        4,
         4,
         192,
         424
@@ -422,7 +903,7 @@
     },
     {
       "name": "right-grip",
-      "parent": 6,
+      "parent": 8,
       "role": "weapon",
       "pivot": [
         378,
@@ -430,6 +911,46 @@
       ],
       "side": 0,
       "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            0.025
+          ],
+          [
+            0.125,
+            0.043
+          ],
+          [
+            0.25,
+            0.053
+          ],
+          [
+            0.375,
+            0.032
+          ],
+          [
+            0.5,
+            -0.02
+          ],
+          [
+            0.625,
+            -0.053
+          ],
+          [
+            0.75,
+            -0.047
+          ],
+          [
+            0.875,
+            -0.019
+          ],
+          [
+            1,
+            0.025
+          ]
+        ]
+      },
       "origin": [
         363.0,
         277.0
@@ -454,15 +975,15 @@
         50.72727272727273
       ],
       "rect": [
-        984,
         4,
+        862,
         109,
         186
       ]
     },
     {
       "name": "right-leg-plant",
-      "parent": 0,
+      "parent": 1,
       "role": "foot",
       "pivot": [
         253,
@@ -473,7 +994,7 @@
     },
     {
       "name": "left-leg-plant",
-      "parent": 1,
+      "parent": 3,
       "role": "foot",
       "pivot": [
         202,
@@ -491,12 +1012,12 @@
       1792
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Batch 105 source 48b426afe809f0c4e88584e8053480280ebda596: docs/art-review/hero-batch-105/n-leg-a.webp SHA-256 0c354a8dcbf1f918cc1d86351d0dbbb8ac592063988265f50a62f0a74eb0f821; docs/art-review/hero-batch-105/n-leg-b.webp SHA-256 dfd5db9dc319ad8f95be8934fe10bc2a7f134628b380a80337b7edbf37b768de; docs/art-review/hero-batch-105/n-inner-skirt.webp SHA-256 4e42ce9c487179d7adb8461907a91ffb99f5601ebe94e6c23e675c8f1b934ff4; docs/art-review/hero-batch-105/n-outer-skirt.webp SHA-256 7a8878e1ccaf6eb72f32e289eeee557b98bfef80d549e74a7495ce2ea38d6735; docs/art-review/hero-batch-105/n-torso-underlay.webp SHA-256 b2b5f5a0fb7ca91f42ed5b341e650d7da1bccd7efe502bc7db89df7b496f61eb; docs/art-review/hero-batch-105/n-sleeve-arm-b.webp SHA-256 5dc46bf3e8045ae55d41f35a016ff3fbee10d34096d924f64c5831c899c619d0; docs/art-review/hero-batch-105/n-sleeve-arm-a.webp SHA-256 2a24ef2451ca4187eb4cc1df20373412a50aee5e969c23aa3c66a4e45d7bfbf5; docs/art-review/hero-batch-105/n-hair-crown.webp SHA-256 a0337a8331648a02f9c116a2ef75845bdcf594a63a232d4b73ff00bed888028d. Existing exact N/NE production idle cell used as identity reference.  Faithful alpha when decoding audited source WebPs to RGBA; hand opened art from the N/NE source sleeve is removed only under its closed grip correction. No resampling or mirroring of atlas sources. Existing matching cold-blue staff source b2be6990-2f54-4561-b3b9-aef73a3caf0a SHA-256 24a7d32d630f5450fa4d5f3874f9651d3d4afe549d2c26d422c9897e6109940d split at a concealed four-pixel overlap with both pieces driven by the anatomical right-hand socket. Independent canonical-reference correction cutouts a0582778-7eee-4c95-a43a-c058e27fb4d3 SHA-256 b875128bb8bc248074965aa6adc85ea33e98adfb04ce50069c1ddafd45a63c11; alpha isolated from original pixels, no interpolation.  Idle exact-facing QA only. Companion and combat effects remain external. Existing Battle renderer owns damage, casts, and gameplay.",
+    "sourceNote": "Batch 105 source 48b426afe809f0c4e88584e8053480280ebda596: docs/art-review/hero-batch-105/n-leg-a.webp SHA-256 0c354a8dcbf1f918cc1d86351d0dbbb8ac592063988265f50a62f0a74eb0f821; docs/art-review/hero-batch-105/n-leg-b.webp SHA-256 dfd5db9dc319ad8f95be8934fe10bc2a7f134628b380a80337b7edbf37b768de; docs/art-review/hero-batch-105/n-inner-skirt.webp SHA-256 4e42ce9c487179d7adb8461907a91ffb99f5601ebe94e6c23e675c8f1b934ff4; docs/art-review/hero-batch-105/n-outer-skirt.webp SHA-256 7a8878e1ccaf6eb72f32e289eeee557b98bfef80d549e74a7495ce2ea38d6735; docs/art-review/hero-batch-105/n-torso-underlay.webp SHA-256 b2b5f5a0fb7ca91f42ed5b341e650d7da1bccd7efe502bc7db89df7b496f61eb; docs/art-review/hero-batch-105/n-sleeve-arm-b.webp SHA-256 5dc46bf3e8045ae55d41f35a016ff3fbee10d34096d924f64c5831c899c619d0; docs/art-review/hero-batch-105/n-sleeve-arm-a.webp SHA-256 2a24ef2451ca4187eb4cc1df20373412a50aee5e969c23aa3c66a4e45d7bfbf5; docs/art-review/hero-batch-105/n-hair-crown.webp SHA-256 a0337a8331648a02f9c116a2ef75845bdcf594a63a232d4b73ff00bed888028d. Existing exact N/NE production idle cell used as identity reference.  Faithful alpha when decoding audited source WebPs to RGBA; hand opened art from the N/NE source sleeve is removed only under its closed grip correction. No resampling or mirroring of atlas sources. Existing matching cold-blue staff source b2be6990-2f54-4561-b3b9-aef73a3caf0a SHA-256 24a7d32d630f5450fa4d5f3874f9651d3d4afe549d2c26d422c9897e6109940d split at a concealed four-pixel overlap with both pieces driven by the anatomical right-hand socket. Independent canonical-reference correction cutouts a0582778-7eee-4c95-a43a-c058e27fb4d3 SHA-256 b875128bb8bc248074965aa6adc85ea33e98adfb04ce50069c1ddafd45a63c11; alpha isolated from original pixels, no interpolation.  Idle exact-facing QA only. Companion and combat effects remain external. Existing Battle renderer owns damage, casts, and gameplay. Exact ordinary N running rehearsed against the authored legacy movement study src/assets/es2/production/heroes/spirit-summoner/candidates/n-2026-11-24-batch-4/source.webp SHA-256 4c200b78650a87079ab0c723e498c95089043dfe2074a64c616b969d50e7d33a. Both original native legs are independently divided at knee centers with 32–40 corresponding source-pixel overlap under the forward lace or drape. Two alternating nine-key local hip/knee/cloth curves and native heel contact sockets follow the engine gait phase, with head compensation and a loose right-gripped crystalline rod. All existing idle art stays native and pixel-aligned. No companion, aura, or baked weapon effect. Combat and other poses continue to use existing fallback.",
     "authoredBodyBounds": [
       28.37808219178082,
       12.66267942583732,
       442.71117166212537,
-      490.8610478359909
+      490.86104783599086
     ],
     "minimumNative3xReference": [
       408,
@@ -506,22 +1027,22 @@
     "artReview": "Native-size RGBA crops, no resampling. Upstream authorship, in-game identity, joint motion and production approval not certified."
   },
   "atlas": [
-    1097,
-    1115
+    1048,
+    1052
   ],
   "integrity": {
     "conversion": "Polytool bare towebp (lossy color, exact decoded alpha)",
-    "stagingPngSha256": "90d4a830e58d511995bd5313aa734cfdea37a1d8ac15c3c1e961051e34cdc541",
+    "stagingPngSha256": "21b75588441f2a40f3f063f8711750ab1b8da246ee66733a046275a69dfb1195",
     "rgbaMode": "RGBA",
     "alphaBounds": [
       4,
       4,
-      1093,
-      1111
+      1044,
+      1048
     ],
-    "decodedAlphaSha256": "2a2ea38b590e99886bb4b6418b8bfbd5b0726ce65f1058102ed086e4f657dc2b",
-    "decodedAtlasBytes": 4892620,
-    "webpSha256": "c988b2ddb030a4956df75161fc9295789f69c4dd1406e2958bdb121d14d361f8",
-    "webpBytes": 267960
+    "decodedAlphaSha256": "b5cf16173190beca18bb880bfaf9fcb356cb72c24c8b92b5751a7f409e6c783b",
+    "decodedAtlasBytes": 4409984,
+    "webpSha256": "e1b6a64b2dd32e61f63efd2f893ea14f5758302bfcd244cef1cf16880e7ef68a",
+    "webpBytes": 270478
   }
 }

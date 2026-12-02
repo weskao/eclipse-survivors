@@ -23,13 +23,13 @@ const output = `artifacts/es4-hero-rig-browser/${mode}`
 const engines = (process.env.ES4_HERO_RIG_ENGINES ?? 'chromium,webkit').split(',')
 const onlyFacings = process.env.ES4_HERO_RIG_FACINGS?.toLowerCase().split(',')
 const onlyPoses = process.env.ES4_HERO_RIG_POSES?.toLowerCase().split(',')
-const actionPoses = ['attack', 'cast', 'special']
+const actionPoses = ['attack', 'cast', 'special', 'dash']
 const reviewPoses = ['idle', 'run', ...actionPoses]
 const actionFallbackOnly = process.env.ES4_HERO_RIG_ACTION_FALLBACK === '1'
 assert.ok(!onlyPoses || (mode === 'review' && onlyPoses.every(pose => reviewPoses.includes(pose))),
-  'ES4_HERO_RIG_POSES must select idle, run, attack, cast and/or special in review mode')
+  'ES4_HERO_RIG_POSES must select idle, run, attack, cast, special and/or dash in review mode')
 assert.ok(!actionFallbackOnly || (onlyPoses?.length && onlyPoses.every(pose => actionPoses.includes(pose))),
-  'ES4_HERO_RIG_ACTION_FALLBACK=1 requires explicit attack, cast and/or special pose filters')
+  'ES4_HERO_RIG_ACTION_FALLBACK=1 requires explicit attack, cast, special and/or dash pose filters')
 const reportSuffix = [process.env.ES4_HERO_RIG_ENGINES, process.env.ES4_HERO_RIG_DEVICE, process.env.ES4_HERO_RIG_HERO,
   process.env.ES4_HERO_RIG_FACINGS, process.env.ES4_HERO_RIG_POSES, actionFallbackOnly && 'action-fallback']
   .filter(Boolean).map(value => value.replaceAll(',', '-')).join('-')
@@ -111,15 +111,16 @@ function observeCanvas({ hero, classic, quality, noWebgl, combat }) {
           ? (Math.round(Math.atan2(velocity.y, velocity.x) * 4 / Math.PI) + 8) % 8 : null
         const snapshot = combat ? window.__test.heroRigAction : null
         const shotKind = hero === 'ranger' ? 'arrow' : ['wizard', 'spirit-summoner'].includes(hero) ? 'magic' : null
-        const action = snapshot && { ...snapshot, effect: snapshot.pose === 'special'
-          ? snapshot.specialCooldown > 0 && snapshot.specialEffects.includes(`combat-vfx:hero-${hero}`)
+        const action = snapshot && { ...snapshot, effect: snapshot.pose === 'dash' ? direction !== null
+          : snapshot.pose === 'special' ? snapshot.specialCooldown > 0 && snapshot.specialEffects.includes(`combat-vfx:hero-${hero}`)
           : snapshot.pose === 'attack' || snapshot.pose === 'cast'
             ? shotKind ? snapshot.shots.some(shot => shot.kind === shotKind && shot.direction === snapshot.direction)
               : snapshot.swipes.some(swipe => swipe.direction === snapshot.direction) && snapshot.damageDelta > 0
             : false }
 
         draw = { at: performance.now(), count: 0, rig: [], fallback: [],
-          pose: action?.pose ?? window.__test.pose, direction, action }
+          pose: action?.pose ?? window.__test.pose, direction, action,
+          speed: velocity ? Math.hypot(velocity.x, velocity.y) : 0, vfx: window.__test.vfxCount }
         renders.set(frame, draw)
         if (renders.size > 120) renders.delete(renders.keys().next().value)
       }
@@ -157,8 +158,9 @@ async function holdDirection(page, [keys, dx, dy], touch) {
     // Send concurrently so the diagonal does not spend a browser round trip
     // with only one key held when releasing.
     await Promise.all(keys.map(key => page.keyboard.down(key)))
-    return async () => {
-      await Promise.all(keys.map(key => page.keyboard.up(key)))
+    return {
+      release: async () => { await Promise.all(keys.map(key => page.keyboard.up(key))) },
+      pressDash: () => page.keyboard.press('Space'),
     }
   }
   const bounds = await page.locator('[data-testid="es2-stick"]').boundingBox()
@@ -169,20 +171,34 @@ async function holdDirection(page, [keys, dx, dy], touch) {
   const context = page.context()
   if (context.browser()?.browserType().name() === 'chromium') {
     const session = await context.newCDPSession(page)
-    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
-    return async () => {
-      try {
-        await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-      } finally {
-        await session.detach()
-      }
+    const stick = { x, y, id: 0 }
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [stick] })
+    return {
+      pressDash: async () => {
+        const box = await page.locator('[data-testid="es2-dash"]').boundingBox()
+        assert.ok(box, 'on-screen dash control is unavailable')
+        // Keep the joystick's first native touch held and add a second
+        // thumb; the game's dash control fires on its trusted pointerdown.
+        const second = { x: box.x + box.width / 2, y: box.y + box.height / 2, id: 1 }
+        await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [stick, second] })
+      },
+      release: async () => {
+        try {
+          await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+        } finally {
+          await session.detach()
+        }
+      },
     }
   }
   // Playwright WebKit only exposes tap, not a sustained touch. Use trusted
   // Playwright pointer input on the same visible joystick at mobile size.
   await page.mouse.move(x, y)
   await page.mouse.down()
-  return () => page.mouse.up()
+  return {
+    release: () => page.mouse.up(),
+    pressDash: () => page.locator('[data-testid="es2-dash"]').tap(),
+  }
 }
 
 async function move(page, direction, touch, during) {
@@ -190,7 +206,7 @@ async function move(page, direction, touch, during) {
   const [, dx, dy] = input
   const before = await page.evaluate(() => window.__test?.position)
   assert.ok(before, 'hero position unavailable before directional input')
-  const release = await holdDirection(page, input, touch)
+  const held = await holdDirection(page, input, touch)
   try {
     await page.waitForFunction(({ before, dx, dy, direction }) => {
       const at = window.__test?.position
@@ -199,9 +215,9 @@ async function move(page, direction, touch, during) {
         (Math.round(Math.atan2(velocity.y, velocity.x) * 4 / Math.PI) + 8) % 8 === direction &&
         (!dx || dx * (at.x - before.x) > 8) && (!dy || dy * (at.y - before.y) > 8)
     }, { before, dx, dy, direction }, { timeout: 5000 })
-    await during?.()
+    await during?.(held)
   } finally {
-    await release()
+    await held.release()
   }
 }
 
@@ -209,7 +225,8 @@ async function waitForPaint(page, after, { path, pose, direction, combat = false
   const match = await page.waitForFunction(({ path, pose, direction, after, combat, stateDirection }) =>
     [...window.__heroRigQa.renders].find(([id, draw]) => id > after && (!pose || draw.pose === pose) &&
       (stateDirection === undefined || draw.action?.direction === stateDirection) &&
-      (combat ? draw.action?.direction === direction && draw.action.effect : direction === undefined || draw.direction === direction) &&
+      (combat ? draw.action?.effect && (pose === 'dash' ? draw.direction : draw.action.direction) === direction
+        : direction === undefined || draw.direction === direction) &&
       (path ? draw.rig.some(part => part.src.endsWith(path)) : draw.fallback.length && !draw.rig.length)),
   { path, pose, direction, after, combat, stateDirection }, { timeout })
   try {
@@ -228,7 +245,7 @@ async function captureFrame(page, { path, pose, combat, direction, after = 0, ar
         const frame = window.__test.frames
         const draw = window.__heroRigQa.renders.get(frame)
         if (frame > after && draw && (!pose || draw.pose === pose) &&
-            (!combat || draw.action?.direction === direction && draw.action.effect) &&
+            (!combat || draw.action?.effect && (pose === 'dash' ? draw.direction : draw.action.direction) === direction) &&
             (path ? draw.rig.some(part => part.src.endsWith(path)) : draw.fallback.length && !draw.rig.length)) {
           draw.capture = true
           const screenshot = document.createElement('canvas')
@@ -352,6 +369,7 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
   })
   // Asset verification is self-contained. Keep analytics, cloud sync and
   // every other third-party service outside the browser test boundary.
+  let closingContext = false
   await context.route('**/*', async route => {
     const url = new URL(route.request().url())
     if (url.origin !== target.origin) {
@@ -370,7 +388,15 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
       }
       return await route.fulfill({ response })
     } finally {
-      await response.dispose()
+      try {
+        await response.dispose()
+      } catch (error) {
+        // A delayed local asset can outlive a closing/crashed Playwright
+        // context. Leave the guard active through teardown; do not turn a
+        // disposal-only rejection into an uncaught process failure.
+        if (!closingContext && browser.isConnected() &&
+            !/Target (?:page, context or browser )?(?:has been )?closed|Target crashed/i.test(String(error))) throw error
+      }
     }
   })
   await context.routeWebSocket('**/*', socket => {
@@ -423,7 +449,35 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
     let runIdleFallback = null
     let idleOwnership
     let actionOutcome
-    if (combat) {
+    let dashBaseline
+    if (pose === 'dash') {
+      stage = 'move to the pre-dash facing'
+      await move(page, manifest.direction, touch)
+      stage = 'isolate real target before dash'
+      assert.equal(await page.evaluate(direction => window.__test.prepareHeroRigAction(direction, 'special'), manifest.direction), true)
+      const before = await waitForIdle(manifest.direction)
+      stage = 'hold exact travel and use the actual dash control'
+      await move(page, manifest.direction, touch, async ({ pressDash }) => {
+        dashBaseline = await page.evaluate(() => {
+          const { x, y } = window.__test.velocity
+          return { frame: window.__test.frames, speed: Math.hypot(x, y), vfx: window.__test.vfxCount }
+        })
+        const criteria = { path, pose, combat, direction: manifest.direction }
+        await captureFrame(page, { ...criteria, after: dashBaseline.frame, arm: true })
+        await pressDash()
+        await waitForPaint(page, dashBaseline.frame, criteria)
+        const shot = await page.evaluate(() => window.__heroRigQa.pendingCapture)
+        // Keep both controls in their real active state across the short dash.
+        await page.waitForFunction(({ frame, direction }) => [...window.__heroRigQa.renders].filter(([id, draw]) =>
+          id > frame && draw.pose === 'dash' && draw.direction === direction).length >= 3,
+        { frame: dashBaseline.frame, direction: manifest.direction }, { timeout: 4000 })
+        captured = { shot, data: await sample(page, dashBaseline.frame, undefined, true) }
+      })
+      stage = 'verify dash recovery to exact idle'
+      const after = await waitForIdle(manifest.direction)
+      idleOwnership = { before, after }
+      actionOutcome = await page.evaluate(() => window.__test.heroRigAction)
+    } else if (combat) {
       const stageAction = async () => {
         const staged = await page.evaluate(({ direction, pose }) =>
           window.__test.prepareHeroRigAction(direction, pose === 'special' ? 'special' : 'basic'),
@@ -492,7 +546,8 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
     assert.deepEqual(data.canvas, [Math.round(width * canvasDpr), Math.round(height * canvasDpr)], label)
     assert.ok(data.recent.length >= (combat ? 2 : pose === 'run' ? minimumRunPaints : 12),
       `${label} yielded too few battle frames`)
-    const selected = combat ? data.recent.filter(draw => draw.pose === pose && draw.action?.direction === manifest.direction) : data.recent
+    const selected = combat ? data.recent.filter(draw => draw.pose === pose &&
+      (pose === 'dash' ? draw.direction : draw.action?.direction) === manifest.direction) : data.recent
     const painted = selected.filter(draw => draw.rig.length)
     const fallback = selected.filter(draw => draw.fallback.length)
     let actionEvidence
@@ -515,7 +570,14 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
         specialEffects: [...new Set(live.flatMap(draw => draw.action.specialEffects))],
         cooldown: Math.max(...live.map(draw => draw.action.specialCooldown)),
       }
-      assert.ok(actionEvidence.phaseSamples >= 2, `${label} did not progress through the real action phase`)
+      if (pose === 'dash') {
+        const dashSpeed = Math.max(...live.map(draw => draw.speed))
+        const dashVfx = Math.max(...live.map(draw => draw.vfx))
+        assert.ok(dashSpeed > dashBaseline.speed * 1.25, `${label} did not accelerate during the real dash`)
+        assert.ok(dashVfx > dashBaseline.vfx, `${label} did not emit independent dash VFX`)
+        actionEvidence = { frames: live.length, ownedEffectFrames: owners.length, dashSpeed, dashVfx,
+          preDashSpeed: dashBaseline.speed, preDashVfx: dashBaseline.vfx, dashControl: touch ? 'HUD' : 'Space' }
+      } else assert.ok(actionEvidence.phaseSamples >= 2, `${label} did not progress through the real action phase`)
       // Check every observed rig-painted frame before and after the action,
       // not only the one captured for the report.
       for (const draw of data.recent.filter(draw => draw.rig.length)) assertRigPaint(draw, hero, label)
@@ -589,6 +651,7 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
     })).catch(() => ({ pageClosed: page.isClosed() }))
     throw new Error(`${error.message}\n${JSON.stringify({ stage, requests, errors, blockedOrigins: [...blockedOrigins].sort(), ...diagnostics })}`, { cause: error })
   } finally {
+    closingContext = true
     if (browser.isConnected()) await context.close()
   }
 }
@@ -611,7 +674,7 @@ for (const engine of engines) for (const device of devices) {
           .map(pose => ['rig', clip, pose])) : [['fallback']]
       if (mode === 'review') {
         const baseAction = ['wizard', 'spirit-summoner'].includes(hero) ? 'cast' : 'attack'
-        const verifyFallback = actionFallbackOnly ? onlyPoses.filter(pose => pose === 'special' || pose === baseAction)
+        const verifyFallback = actionFallbackOnly ? onlyPoses.filter(pose => pose === 'special' || pose === 'dash' || pose === baseAction)
           : [...new Set(cases.map(([, , pose]) => pose).filter(pose => actionPoses.includes(pose)))]
         for (const pose of verifyFallback) {
           const unsupported = octants.flatMap((facing, direction) =>
