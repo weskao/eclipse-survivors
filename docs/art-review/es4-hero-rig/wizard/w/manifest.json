@@ -17,7 +17,8 @@
   ],
   "poses": [
     "idle",
-    "run"
+    "run",
+    "hurt"
   ],
   "asset": "hero-rig-atlas.webp",
   "bones": [
@@ -68,6 +69,36 @@
           [
             1,
             -0.034
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            0.058
+          ],
+          [
+            0.075,
+            0.068
+          ],
+          [
+            0.17,
+            0.046
+          ],
+          [
+            0.285,
+            0.019
+          ],
+          [
+            0.385,
+            0
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -149,6 +180,36 @@
             1,
             -0.082
           ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.026
+          ],
+          [
+            0.075,
+            -0.028
+          ],
+          [
+            0.17,
+            -0.018
+          ],
+          [
+            0.285,
+            -0.007
+          ],
+          [
+            0.385,
+            0
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -228,6 +289,36 @@
           [
             1,
             0.18
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.103
+          ],
+          [
+            0.075,
+            -0.085
+          ],
+          [
+            0.17,
+            -0.057
+          ],
+          [
+            0.285,
+            -0.024
+          ],
+          [
+            0.385,
+            0
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -309,6 +400,36 @@
             1,
             -0.244
           ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.05
+          ],
+          [
+            0.075,
+            -0.043
+          ],
+          [
+            0.17,
+            -0.027
+          ],
+          [
+            0.285,
+            -0.009
+          ],
+          [
+            0.385,
+            0
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -388,6 +509,36 @@
           [
             1,
             -0.173
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.079
+          ],
+          [
+            0.075,
+            -0.067
+          ],
+          [
+            0.17,
+            -0.038
+          ],
+          [
+            0.285,
+            -0.014
+          ],
+          [
+            0.385,
+            0
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -469,6 +620,36 @@
             1,
             -0.019
           ]
+        ],
+        "hurt": [
+          [
+            0,
+            0.151
+          ],
+          [
+            0.075,
+            0.13
+          ],
+          [
+            0.17,
+            0.085
+          ],
+          [
+            0.285,
+            0.034
+          ],
+          [
+            0.385,
+            0
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -548,6 +729,36 @@
           [
             1,
             0.011
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.083
+          ],
+          [
+            0.075,
+            -0.069
+          ],
+          [
+            0.17,
+            -0.041
+          ],
+          [
+            0.285,
+            -0.018
+          ],
+          [
+            0.385,
+            0
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -629,6 +840,36 @@
             1,
             0.086
           ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.105
+          ],
+          [
+            0.075,
+            -0.112
+          ],
+          [
+            0.17,
+            -0.074
+          ],
+          [
+            0.285,
+            -0.029
+          ],
+          [
+            0.385,
+            0
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -709,6 +950,36 @@
             1,
             -0.043
           ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.153
+          ],
+          [
+            0.075,
+            -0.132
+          ],
+          [
+            0.17,
+            -0.086
+          ],
+          [
+            0.285,
+            -0.027
+          ],
+          [
+            0.385,
+            0
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -788,6 +1059,36 @@
           [
             1,
             -0.037
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.061
+          ],
+          [
+            0.075,
+            -0.052
+          ],
+          [
+            0.17,
+            -0.035
+          ],
+          [
+            0.285,
+            -0.013
+          ],
+          [
+            0.385,
+            0
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -949,6 +1250,36 @@
             1,
             -0.018
           ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.045
+          ],
+          [
+            0.075,
+            -0.04
+          ],
+          [
+            0.17,
+            -0.023
+          ],
+          [
+            0.285,
+            -0.009
+          ],
+          [
+            0.385,
+            0
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -989,7 +1320,39 @@
         110,
         309
       ],
-      "motion": 0
+      "motion": 0,
+      "angles": {
+        "hurt": [
+          [
+            0,
+            -0.045
+          ],
+          [
+            0.075,
+            -0.038
+          ],
+          [
+            0.17,
+            -0.027
+          ],
+          [
+            0.285,
+            -0.012
+          ],
+          [
+            0.385,
+            0
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
     },
     {
       "name": "l-foot-ground",
@@ -1020,7 +1383,7 @@
       390
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Independent W art generated against exact original Battle wizard source. ImageGen aaf24dae-73ae-4b0f-b6b2-9bdac5aa682b; SHA-256 5ce214a07717b22a47d15718dbfdc910291750d88dd349c65500a93ae0a3b7b7. Gear uses compact original-reference staff from Wizard N review (ImageGen ae536c11-a1e0-4db6-94df-a2cfff8ca04f); input SHA-256 f4daef15f9e7f71aae2c44fa46dd4c09acc7c23709ea2f2c7b5791aac30796dc. Authored original-pixel isolated crops; tones unaltered, faint isolated matte noise outside silhouettes removed without resampling. Rigid gear in anatomical right grip. W ordinary run has a left-leading side-profile drive with opposed hip and calf phases; no facing reflection. Each separately articulated native shin retains an opaque original-pixel overlap hidden under the knee armor at idle. Rigid right-hand staff is counter-rotated against the same wrist/upper-arm/torso transform to preserve its prior pitch. No source resampling or combat state changes. Idle / ordinary run exact-facing QA_PENDING; other poses use the established fallback.",
+    "sourceNote": "Independent W art generated against exact original Battle wizard source. ImageGen aaf24dae-73ae-4b0f-b6b2-9bdac5aa682b; SHA-256 5ce214a07717b22a47d15718dbfdc910291750d88dd349c65500a93ae0a3b7b7. Gear uses compact original-reference staff from Wizard N review (ImageGen ae536c11-a1e0-4db6-94df-a2cfff8ca04f); input SHA-256 f4daef15f9e7f71aae2c44fa46dd4c09acc7c23709ea2f2c7b5791aac30796dc. Authored original-pixel isolated crops; tones unaltered, faint isolated matte noise outside silhouettes removed without resampling. Rigid gear in anatomical right grip. W ordinary run has a left-leading side-profile drive with opposed hip and calf phases; no facing reflection. Each separately articulated native shin retains an opaque original-pixel overlap hidden under the knee armor at idle. Rigid right-hand staff is counter-rotated against the same wrist/upper-arm/torso transform to preserve its prior pitch. No source resampling or combat state changes. Exact W hurt recoils away from a west-side hit; the hood and free shoulder compress above a brief split-heel brace, with cape drag and a stabilized right-hand staff. The tracks reach neutral before the live 0.4375 exit phase. Existing idle/run tracks, atlas, and gear are unchanged. Damage and impact effects remain game-owned. Idle, run and hurt are exact-facing QA_PENDING; other poses keep the established fallback.",
     "authoredBodyBounds": [
       65.48580441640378,
       11.201511335012594,

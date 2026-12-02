@@ -131,3 +131,5 @@ Shadowblade N adds exact native dash, verified with real keyboard and portrait H
 Knight W adds exact native hurt recoil to the original sword rig. Guarded desktop and touch Battle tests delivered actual damage from the west, observed keyed recoil frames, and proved surviving idle recovery and the same-hero E hurt fallback. Knight W settles by the actual 0.4375 hurt exit; no invulnerability, impact effects, or atlas changes. Exact hurt is now 2/48.
 
 Crimson Paladin W adds exact dash, preserving the right-hand sword and anatomical left shield through actual desktop/portrait movement, Battle effects and idle recovery. Crimson Paladin SE adds exact windup and hold into the original release and a real target hit. Guarded same-hero E controls passed for dash and prep. Dash, windup and hold are now 4/48 each.
+
+Wizard W adds exact native hurt recoil with original staff grip, tested against genuine directional damage, surviving idle recovery, and guarded same-hero E fallback on desktop and portrait. Exact hurt is now 3/48. Previous atlas and combat behavior remain unchanged.
