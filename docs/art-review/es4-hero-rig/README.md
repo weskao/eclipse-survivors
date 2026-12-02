@@ -259,3 +259,7 @@ At `d86c846e`, all six heroes have the original Battle character identity across
 | **合計** | 48/48 | 48/48 | 48/48 | 48/48 | 48/48 | 48/48 | 48/48 | 48/48 | 48/48 | 48/48 |
 
 Production remains off and uses the original validated sprite fallback. This milestone does not waive the physical iOS/Android review, per-file artwork limits, the explicit approved allowlist, or the remaining integrated CI and runtime checks in the project TODO.
+
+## Natural-motion art and animation follow-up
+
+This follow-up uses the ordinary Battle body as the visual reference. It is separate from the 480-slot functional registration above. Shadowblade: distinct forward and chambered daggers, joined windup/hold/release, contained west/rear stab, and a weight-bearing south dash. At the SE Q crest, measured knife-tip motion separated about 69° instead of 2°. Actual desktop Chromium reused the live Battle inputs and damage/VFX for E and SE basic+Q and S dash; 112 asset/renderer tests passed. Native atlas pixels and ordinary/production sprite paths were unchanged by this slice. Other directions were visually reviewed offline; this is not cross-device final art approval.
