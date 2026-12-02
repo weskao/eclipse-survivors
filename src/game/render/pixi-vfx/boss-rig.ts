@@ -17,6 +17,31 @@ export function hasRigParts(parts: readonly BossRigPart[], has: (part: BossRigPa
 }
 export type BossRigPart = typeof ABYSS_RIG_PARTS[number] | typeof FROST_RIG_PARTS[number] | typeof TITAN_RIG_PARTS[number] | typeof SERAPH_RIG_PARTS[number] | typeof SERAPH_SEGMENTED_WINGS[number] | typeof TITAN_SEGMENTED_LEGS[number] | typeof ABYSS_CLOTH_PARTS[number] | typeof SERAPH_HALO_PARTS[number] | 'robe-back'
 export type BossRigId = 'abyss-monarch/phase-2' | 'frost-sovereign/phase-2' | 'infernal-titan/phase-2' | 'eclipse-seraph/phase-2'
+export type BossRigCandidateId = 'eclipse-seraph/phase-1' | 'eclipse-seraph/phase-3'
+export type BossRigRenderId = BossRigId | BossRigCandidateId
+
+export function isBossRigCandidate(id: BossRigRenderId): id is BossRigCandidateId {
+  return id === 'eclipse-seraph/phase-1' || id === 'eclipse-seraph/phase-3'
+}
+
+export function selectBossRigCandidate(
+  requested: BossRigCandidateId | undefined, reduced: boolean, snapshot: BossSnapshot,
+): BossRigCandidateId | null {
+  const body = snapshot.bodyMotion
+  if (!import.meta.env.DEV || !requested || reduced || snapshot.id !== 'eclipse-seraph' ||
+      !body || !Number.isFinite(body.progress) || body.phase !== snapshot.phase ||
+      body.pose === 'death' || body.pose === 'transform') return null
+  const expected = snapshot.phase === 1 ? 'eclipse-seraph/phase-1'
+    : snapshot.phase === 3 ? 'eclipse-seraph/phase-3' : null
+  return expected === requested ? requested : null
+}
+
+/** Explicit DEV candidate selection is never inferred from the persisted preference. */
+export function selectBossRigForFrame(
+  enabled: boolean, reduced: boolean, snapshot: BossSnapshot, candidate?: BossRigCandidateId,
+): BossRigRenderId | null {
+  return selectBossRigCandidate(candidate, reduced, snapshot) ?? selectBossRig(enabled, reduced, snapshot)
+}
 
 /** One routing policy for all Bosses. Unsupported states preserve the existing art. */
 export function selectBossRig(enabled: boolean, reduced: boolean, snapshot: BossSnapshot): BossRigId | null {

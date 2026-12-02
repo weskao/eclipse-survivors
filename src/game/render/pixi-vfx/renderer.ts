@@ -7,7 +7,7 @@ import type { BossAttackId } from '../../content/bosses/definitions'
 import { MAX_BOSS_IMPACTS, MAX_BOSS_PROJECTILES } from '../../content/bosses/controller'
 import { impactGeometry, visibleImpact, type ImpactGeometry } from './plan'
 import type { BossRigFrame, HeroVfxFrame, VfxFrame } from './bridge'
-import { selectBossRig, type BossRigPart, type BossRigId } from './boss-rig'
+import { isBossRigCandidate, selectBossRigForFrame, type BossRigPart, type BossRigRenderId } from './boss-rig'
 import { createBossRig, loadBossRigImages } from './boss-rig-pixi'
 import { heroSpecialImages } from '../es2/hero-special-vfx'
 import {
@@ -280,14 +280,19 @@ export async function createPixiBossRenderer(): Promise<PixiBossRenderer> {
     missileLayer.visible=false;impactLayer.visible=false;heroLayer.visible=false;phaseLayer.visible=true
     try {return composite(f)} finally {phaseLayer.visible=false}
   }
-  const rigs = new Map<BossRigId, ReturnType<typeof createBossRig>>()
-  const requestedRigs = new Set<BossRigId>()
+  const rigs = new Map<BossRigRenderId, ReturnType<typeof createBossRig>>()
+  const requestedRigs = new Set<BossRigRenderId>()
   function bossRig(f: BossRigFrame): boolean {
-    const id = selectBossRig(f.policy?.bossSkeletalAnimation === true, f.reduced, f.snapshot)
+    const id = selectBossRigForFrame(f.policy?.bossSkeletalAnimation === true, f.reduced, f.snapshot, f.candidateQa)
     if (!id || !prepare(f)) return false
     if (!requestedRigs.has(id)) {
       requestedRigs.add(id)
-      void loadBossRigImages(id).then(images => {
+      const loading = isBossRigCandidate(id)
+        ? import.meta.env.DEV
+          ? import('./boss-rig-candidate-assets').then(module => module.loadBossRigCandidateImages(id))
+          : Promise.resolve(null)
+        : loadBossRigImages(id)
+      void loading.then(images => {
         if (!images || disposed || lost) return
         const textures = Object.fromEntries(Object.entries(images).map(([part, image]) => [part, texture(image)!])) as Partial<Record<BossRigPart, Texture>>
         const rig = createBossRig(id, textures)

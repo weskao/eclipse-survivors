@@ -32,6 +32,23 @@ torso, cloak, and staff heights require source heights of about 592, 703,
 and 660 pixels respectively. Final acceptance uses per-part alpha bounds
 and the maximum actual live display envelope, not this preliminary calculation.
 
+## Seraph P1/P3: separate battle candidate preview
+
+The exact query still leaves ordinary fights unchanged. The explicit QA staging
+action selects one Seraph candidate for that one test encounter. Each candidate
+requires all 12 phase-specific layers and valid manifest metadata and decoded
+sizes. It never substitutes a different phase or paints a partial assembly.
+The production build does not include these preview textures.
+
+Raw 1× desktop gameplay captures cover movement, windup, release and recovery
+for both candidates. Tuning corrected a floating P1 elbow and a visible P3
+wing-root seam from the initial pass. The checked clips retain phase identity
+and use the real battle timing. Reduced Motion, missing required images and
+switching back to normal staging preserve the classic atlas. These captures
+are not final visual approval: attack effects cover some arm details, the HP bar
+can cover the halo and the current P1/P3 rear robe is still visibly low-detail.
+Transform and death currently use the original presentation path.
+
 ## Candidate art and next gate
 
 - Batch 69 Frost P3 has four WebP attachments with matching SHA-256, decoded

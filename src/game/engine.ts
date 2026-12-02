@@ -46,6 +46,7 @@ import { minmax, random } from './math'
 import { addXp, applyUpgrade, pickUpgrades } from './progression'
 import { createRenderAssets, drawFrame, drawMiniMap, type BossRigQaFrame, type RenderAssets } from './render'
 import { createPixiVfxBridge, type PixiVfxBridge, type PixiVfxStats } from './render/pixi-vfx/bridge'
+import type { BossRigCandidateId } from './render/pixi-vfx/boss-rig'
 import { createFactionBridge } from './content/enemies/integration'
 import { loadFactionDeathReviewArt, loadProductionFactionArt } from './render/es2/production-factions'
 import { directionalAnimationsEnabled, loadProductionHeroes } from './render/es2/production-heroes'
@@ -134,6 +135,8 @@ export interface TestApi {
   readonly bossPreview: { id: BossId | null; phase: 1 | 2 | 3 | null }
   /** DEV opt-in only: stage the actual encounter without replacing the canonical art. */
   stageBossRigQa(id: BossId, phase: 1 | 2 | 3): boolean
+  /** DEV opt-in only: request the unapproved Seraph candidate for this staged encounter. */
+  stageBossRigCandidateQa(id: BossId, phase: 1 | 3): boolean
   /** DEV opt-in only: receipt from the current frame's actual body paint. */
   readonly bossRigQa: (BossRigQaFrame & { readonly frame: number }) | null
   /** Dev capture reads which real boss attack is currently telegraphing. */
@@ -399,6 +402,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let frameDrawn = 0
   let pixiVfx: PixiVfxBridge | undefined
   let bossRigQaFrame: TestApi['bossRigQa'] = null
+  let bossRigCandidateQa: { id: BossRigCandidateId; boss: Mob } | null = null
   let presentationPolicy: VisualPresentationPolicy | null = null
   let lastHapticAt = -Infinity
   let resizeRenderer: () => void = () => {}
@@ -1381,6 +1385,13 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       const boss = stageShowcaseBoss(phase, id)
       return boss?.bossArtId === id && boss.bossPhase === phase
     },
+    stageBossRigCandidateQa(id, phase) {
+      if (!bossRigQaEnabled() || !bosses || id !== 'eclipse-seraph' || (phase !== 1 && phase !== 3)) return false
+      const boss = stageShowcaseBoss(phase, id)
+      if (!boss || boss.bossArtId !== id || boss.bossPhase !== phase) return false
+      bossRigCandidateQa = { id: phase === 1 ? 'eclipse-seraph/phase-1' : 'eclipse-seraph/phase-3', boss }
+      return true
+    },
     showcaseBoss(phase = 1) {
       // Only explicit Vite DEV art QA may select a specific real encounter.
       // Production gameplay and the original generic showcase remain unchanged.
@@ -1396,6 +1407,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   function stageShowcaseBoss(phase: 1 | 2 | 3, qaBossId: BossId | null): Mob | undefined {
     const hero = s.hero
     if (!hero || s.mode !== 'play' || ![1, 2, 3].includes(phase)) return
+    bossRigCandidateQa = null
     // The default camera follows the hero. Place QA actors inside the real
     // 236px visual bounds, including short landscape viewports.
     const bossOffsetX = qaBossId ? Math.min(165, s.W * 0.16) : 165
@@ -1542,7 +1554,11 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     art = loadArtwork()
     const assets: RenderAssets = createRenderAssets(art)
     assets.pixiVfx = pixiVfx = createPixiVfxBridge()
-    if (bossRigQaEnabled()) assets.bossRigQa = frame => { bossRigQaFrame = { ...frame, frame: frameDrawn } }
+    if (bossRigQaEnabled()) {
+      assets.bossRigQa = frame => { bossRigQaFrame = { ...frame, frame: frameDrawn } }
+      assets.bossRigCandidateQa = boss => bossRigCandidateQa?.boss === boss && bossRigQaEnabled()
+        ? bossRigCandidateQa.id : undefined
+    }
     assets.productionHeroes = loadProductionHeroes()
     let unmounted = false
     if (import.meta.env.DEV && directionalAnimationsEnabled() &&
@@ -1625,6 +1641,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       removeEventListener('resize', resize)
       unlisten()
       bossRigQaFrame = null
+      bossRigCandidateQa = null
       delete window.__test
       es2Audio?.dispose()
       audio.dispose()

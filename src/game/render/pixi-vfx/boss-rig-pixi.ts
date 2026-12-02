@@ -1,6 +1,7 @@
 import { Container, Sprite, type Texture } from 'pixi.js'
-import { ABYSS_RIG_PARTS, FROST_RIG_PARTS, TITAN_RIG_PARTS, SERAPH_RIG_PARTS, SERAPH_SEGMENTED_WINGS, hasSegmentedSeraphWings, TITAN_SEGMENTED_LEGS, ABYSS_CLOTH_PARTS, SERAPH_HALO_PARTS, hasRigParts, createBossRigPoseSampler, type BossRigPart, type BossRigId } from './boss-rig'
+import { ABYSS_RIG_PARTS, FROST_RIG_PARTS, TITAN_RIG_PARTS, SERAPH_RIG_PARTS, SERAPH_SEGMENTED_WINGS, hasSegmentedSeraphWings, TITAN_SEGMENTED_LEGS, ABYSS_CLOTH_PARTS, SERAPH_HALO_PARTS, hasRigParts, createBossRigPoseSampler, isBossRigCandidate, type BossRigPart, type BossRigId, type BossRigRenderId } from './boss-rig'
 import type { BossBodyMotion } from '../../content/bosses/controller'
+import { SERAPH_CANDIDATE_ARMS, SERAPH_CANDIDATE_WINGS } from './boss-rig-seraph-layout'
 
 // Optional imported review assets. Missing pieces never enter the render path.
 const loaders = import.meta.glob<string>('../../../assets/es2/production/bosses/candidates/rigs/batch-{39,40,41,42,43,44}/*/phase-2/*.webp', { query: '?url', import: 'default' })
@@ -49,11 +50,13 @@ export async function loadBossRigImages(id: BossRigId): Promise<Partial<Record<B
 }
 
 /** Prototype rigid hierarchy. Cloth skinning and hand sockets still require authored QA. */
-export function createBossRig(id: BossRigId, textures: Partial<Record<BossRigPart, Texture>>) {
+export function createBossRig(id: BossRigRenderId, textures: Partial<Record<BossRigPart, Texture>>) {
   const frost = id === 'frost-sovereign/phase-2'
   const titan = id === 'infernal-titan/phase-2'
-  const seraph = id === 'eclipse-seraph/phase-2'
+  const seraph = id === 'eclipse-seraph/phase-2' || isBossRigCandidate(id)
   const abyss = id === 'abyss-monarch/phase-2'
+  const candidateId = import.meta.env.DEV && isBossRigCandidate(id) ? id : undefined
+  const candidateArms = candidateId ? SERAPH_CANDIDATE_ARMS[candidateId] : undefined
   const root = new Container(), body = new Container()
   root.addChild(body); root.visible = false
   function part(parent: Container, key: BossRigPart, x: number, y: number, height: number, ax = .5, ay = 0): Sprite {
@@ -78,10 +81,25 @@ export function createBossRig(id: BossRigId, textures: Partial<Record<BossRigPar
       return { joint, outer: undefined }
     }
     const outer = new Container()
-    outer.position.set(side * .26, .09)
+    const rootKey = left ? 'wing-root-left' : 'wing-root-right'
+    const outerKey = left ? 'wing-outer-left' : 'wing-outer-right'
+    const artPivot = candidateId && SERAPH_CANDIDATE_WINGS[candidateId][left ? 0 : 1]
     joint.addChild(outer)
-    part(outer, left ? 'wing-outer-left' : 'wing-outer-right', 0, 0, .49, left ? .86 : .14, .12)
-    part(joint, left ? 'wing-root-left' : 'wing-root-right', 0, 0, .30, left ? .88 : .12, .20)
+    if (artPivot) {
+      const rootHeight = .30
+      const texture = textures[rootKey]!
+      const rootWidth = rootHeight * texture.width / texture.height
+      outer.position.set(
+        (artPivot.distalHinge[0] - artPivot.backRoot[0]) * rootWidth,
+        (artPivot.distalHinge[1] - artPivot.backRoot[1]) * rootHeight,
+      )
+      part(outer, outerKey, 0, 0, .49, ...artPivot.outerRoot)
+      part(joint, rootKey, 0, 0, rootHeight, ...artPivot.backRoot)
+    } else {
+      outer.position.set(side * .26, .09)
+      part(outer, outerKey, 0, 0, .49, left ? .86 : .14, .12)
+      part(joint, rootKey, 0, 0, .30, left ? .88 : .12, .20)
+    }
     return { joint, outer }
   }
   const wingLeft = seraph ? wing(-1) : undefined
@@ -122,10 +140,24 @@ export function createBossRig(id: BossRigId, textures: Partial<Record<BossRigPar
     const shoulder = new Container(), elbow = new Container()
     shoulder.position.set(side * (titan ? .25 : .19), titan ? -.73 : -.66)
     body.addChild(shoulder)
-    elbow.position.set(side * (titan ? .09 : .07), titan ? .24 : .17)
-    shoulder.addChild(elbow)
-    part(elbow, fore, 0, 0, titan ? .34 : .25, side < 0 ? .75 : .25, .08)
-    part(shoulder, upper, 0, 0, titan ? .37 : .29, side < 0 ? .75 : .25, .12)
+    const artPivot = candidateArms?.[side < 0 ? 0 : 1]
+    if (artPivot) {
+      const upperHeight = .29
+      const upperTexture = textures[upper]!
+      const upperWidth = upperHeight * upperTexture.width / upperTexture.height
+      elbow.position.set(
+        (artPivot.elbow[0] - artPivot.shoulder[0]) * upperWidth,
+        (artPivot.elbow[1] - artPivot.shoulder[1]) * upperHeight,
+      )
+      shoulder.addChild(elbow)
+      part(elbow, fore, 0, 0, .25, ...artPivot.foreRoot)
+      part(shoulder, upper, 0, 0, upperHeight, ...artPivot.shoulder)
+    } else {
+      elbow.position.set(side * (titan ? .09 : .07), titan ? .24 : .17)
+      shoulder.addChild(elbow)
+      part(elbow, fore, 0, 0, titan ? .34 : .25, side < 0 ? .75 : .25, .08)
+      part(shoulder, upper, 0, 0, titan ? .37 : .29, side < 0 ? .75 : .25, .12)
+    }
     return { shoulder, elbow }
   }
   const left = arms(-1, 'upper-left', 'fore-left')

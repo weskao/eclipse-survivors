@@ -5,7 +5,7 @@ import type { ContentRegistry } from '../content/registry'
 import type { VisualPresentationPolicy } from '../content/accessibility/presentation'
 import type { BossBodyPose, BossEncounterController } from '../content/bosses/controller'
 import type { BossId } from '../content/bosses/definitions'
-import { selectBossRig } from './pixi-vfx/boss-rig'
+import { selectBossRigForFrame, type BossRigCandidateId } from './pixi-vfx/boss-rig'
 import type { FactionBridge } from '../content/enemies/integration'
 import { drawBossImpacts, drawBossTelegraphs, preloadBossAttackArt } from '../content/bosses/render'
 import { buildBiomeArt, type BiomeArt } from './biome-art'
@@ -52,7 +52,7 @@ export interface BossRigQaFrame {
   readonly renderer: BossBodyRenderer
   /** Nominal CSS-pixel scale supplied to the Pixi rig, not its alpha bounds. */
   readonly rigDrawSizePx: number | null
-  readonly availability: 'phase-2-prototype' | 'not-wired'
+  readonly availability: 'phase-2-prototype' | 'not-wired' | 'candidate-qa-pending'
   readonly enabled: boolean
   readonly reduced: boolean
   readonly eligible: boolean
@@ -60,6 +60,7 @@ export interface BossRigQaFrame {
 
 export interface RenderAssets {
   bossRigQa?: (frame: BossRigQaFrame) => void
+  bossRigCandidateQa?: (boss: Mob) => BossRigCandidateId | undefined
   content?: ContentRegistry
   presentation?: () => VisualPresentationPolicy | null
   bosses?: BossEncounterController
@@ -228,18 +229,21 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
     const bossId = boss?.bossArtId ?? (boss?.hp && bossSnapshot?.id || undefined)
     const phase = boss?.bossPhase ?? bossSnapshot?.phase
     const bossImage = bossId && assets.productionWorld?.bosses[bossId]
+    const candidateQa = import.meta.env.DEV && boss && assets.bossRigCandidateQa?.(boss)
+      || undefined
+    const candidateForPhase = candidateQa === (bossId + '/phase-' + phase) ? candidateQa : undefined
     const liveBossArt = boss && bossImage && phase
       ? { image: bossImage, phase,
           body: boss.hp > 0 && bossSnapshot?.id === bossId ? bossSnapshot.bodyMotion : undefined,
-          rig: policy?.bossSkeletalAnimation && boss.hp > 0 && !reduced && vfxFrame && bossSnapshot?.id === bossId && assets.pixiVfx?.bossRig
-            ? (size: number) => assets.pixiVfx!.bossRig!({ ...vfxFrame, x: boss.x + ox, y: boss.y + oy, size, clock: s.worldClock }) : undefined,
+          rig: (policy?.bossSkeletalAnimation || candidateForPhase) && boss.hp > 0 && !reduced && vfxFrame && bossSnapshot?.id === bossId && assets.pixiVfx?.bossRig
+            ? (size: number) => assets.pixiVfx!.bossRig!({ ...vfxFrame, x: boss.x + ox, y: boss.y + oy, size, clock: s.worldClock, candidateQa: candidateForPhase }) : undefined,
           motion: boss.hp > 0 && bossSnapshot && bossSnapshot.id === bossId && motionReference?.id === bossId ? { image: motionReference.image, snapshot: bossSnapshot } : undefined,
           reportRenderer: import.meta.env.DEV && assets.bossRigQa && boss.hp > 0 && bossSnapshot?.id === bossId
             ? (renderer: BossBodyRenderer, rigDrawSizePx?: number) => {
                 const enabled = policy?.bossSkeletalAnimation === true
                 assets.bossRigQa!({ id: bossId, phase, renderer, rigDrawSizePx: rigDrawSizePx ?? null, pose: bossSnapshot.bodyMotion?.pose ?? null,
-                  availability: phase === 2 ? 'phase-2-prototype' : 'not-wired', enabled, reduced,
-                  eligible: !!selectBossRig(enabled, reduced, bossSnapshot) })
+                  availability: candidateForPhase ? 'candidate-qa-pending' : phase === 2 ? 'phase-2-prototype' : 'not-wired', enabled, reduced,
+                  eligible: !!selectBossRigForFrame(enabled, reduced, bossSnapshot, candidateForPhase) })
               }
             : undefined }
       : undefined

@@ -5,7 +5,7 @@ import type { PixiBossRenderer } from './renderer'
 import type { ContentVisualFx } from '../../types'
 import type { HeroSpecialKind } from './hero-choreography'
 import { activeBossPhase } from './boss-phase-choreography'
-import { selectBossRig } from './boss-rig'
+import { selectBossRigForFrame, type BossRigCandidateId } from './boss-rig'
 
 export interface VfxFrame {
   ctx: Ctx2D; snapshot: BossSnapshot; ox: number; oy: number; width: number; height: number; dpr: number
@@ -13,6 +13,7 @@ export interface VfxFrame {
 }
 export interface BossRigFrame extends VfxFrame {
   x: number; y: number; size: number; clock: number
+  candidateQa?: BossRigCandidateId
 }
 export interface PixiVfxStats { status: 'idle' | 'loading' | 'ready' | 'fallback' | 'disposed'; projectilePasses: number; releasePasses: number; heroPasses: number; phasePasses?: number; fallbackPasses: number; attackIds: readonly string[] }
 export interface PixiVfxBridge {
@@ -97,7 +98,7 @@ export function createPixiVfxBridge(): PixiVfxBridge {
     } catch { return fail() }
   }
   const bossRig = (frame: BossRigFrame): boolean => {
-    if (disposed || failed || !selectBossRig(frame.policy?.bossSkeletalAnimation === true, frame.reduced, frame.snapshot)) return false
+    if (disposed || failed || !selectBossRigForFrame(frame.policy?.bossSkeletalAnimation === true, frame.reduced, frame.snapshot, frame.candidateQa)) return false
     if (!renderer) { ensure(); return false }
     try { return renderer.bossRig?.(frame) ?? false } catch { return fail() }
   }
