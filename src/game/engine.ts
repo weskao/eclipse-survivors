@@ -51,7 +51,7 @@ import { createPixiVfxBridge, type PixiVfxBridge, type PixiVfxStats } from './re
 import { createFactionBridge } from './content/enemies/integration'
 import { loadFactionDeathReviewArt, loadProductionFactionArt } from './render/es2/production-factions'
 import { directionalAnimationsEnabled, loadProductionHeroes } from './render/es2/production-heroes'
-import { markHeroSpecialAnimation } from './render/animation'
+import { markHeroSpecialAnimation, type HeroAnimation, type HeroPose } from './render/animation'
 import { loadWorldRuntimeImages } from './render/es2/production-world'
 import { setScene } from './scene'
 import { spawnOpeningWave, spawnMob } from './spawn'
@@ -60,9 +60,38 @@ import { pointIsClear } from './world'
 import { actorPose, createState, currentSceneInfo, resetRun, type Pose } from './state'
 import { step } from './step'
 import { emptyHud, equippedSkillHud, snapshotResultSkills, type GameCommands, type UiState } from './store'
-import type { AbilityId, ContentEvent, ContentId, EvolutionId, GameHooks, GameMode, GameState, HeroId, JobId, MoveInput, Point, UpgradeId, WorldEvent } from './types'
+import { resolveObstacleCollision } from './world'
+import type { AbilityId, ContentEvent, ContentId, EvolutionId, GameHooks, GameMode, GameState, Hero, HeroId, JobId, Mob, MoveInput, Point, Shot, UpgradeId, WorldEvent } from './types'
 
 const TREASURE_AUDIO_TIERS = ['common', 'rare', 'epic', 'legendary', 'cursed'] as const
+
+type HeroRigActionMode = 'basic' | 'special'
+interface HeroRigActionSnapshot {
+  readonly pose: HeroPose | 'special'
+  readonly direction: number
+  readonly phase: number
+  readonly actionStage: HeroAnimation['actionStage']
+  readonly shots: ReadonlyArray<Point & { kind: Shot['kind']; direction: number }>
+  readonly swipes: ReadonlyArray<{ direction: number }>
+  readonly specialEffects: readonly string[]
+  readonly enemies: number
+  readonly damageDealt: number
+  readonly damageDelta: number
+  readonly targetHp: number
+  readonly specialCooldown: number
+  readonly barrier: number
+  readonly stealth: number
+  readonly companions: readonly string[]
+}
+
+function heroRigActionQaEnabled(): boolean {
+  if (!import.meta.env.DEV || typeof window === 'undefined') return false
+  const params = new URLSearchParams(window.location.search)
+  return params.get('es4HeroRigQa') === '1' && params.get('es4HeroRigActionQa') === '1'
+}
+
+const actionOctant = (angle: number): number => (Math.round(angle / (Math.PI / 4)) + 8) % 8
+const actionClamp = (value: number): number => Math.max(0, Math.min(1, value))
 
 /** Debug/automation API kept name-for-name from the original (`scripts/export-brand-assets.py` uses it). */
 export interface TestApi {
@@ -97,6 +126,10 @@ export interface TestApi {
   prepareHeroArtEastAttack(): boolean
   /** DEV-only capture setup, uses genuine spawned enemies and ordinary Q input. */
   prepareHeroActiveVideo(): boolean
+  /** DEV review only: aim an ordinary strike, or arrange a target for normal Q/HUD input. */
+  prepareHeroRigAction(direction: number, mode: HeroRigActionMode): boolean
+  /** Read-only, live combat facts for the staged review scenario. */
+  readonly heroRigAction: HeroRigActionSnapshot | null
   /** Browser-capture scenario, isolated from normal play. */
   showcaseBoss(phase?: 1 | 2 | 3): void
   /** DEV capture only: trigger the real HP-based phase change on the same living boss. */
@@ -360,6 +393,9 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let warmBattleRenderer: () => void = () => {}
   let art: Artwork | null = null
   let heroSpecialization: HeroSpecializationAdapter | ClassicHeroActive | null = null
+  let heroRigActionReview: {
+    hero: Hero; target: Mob; mode: HeroRigActionMode; baselineDamage: number; specialAt?: number
+  } | null = null
   let objectiveRuntime: ObjectiveRuntime | null = null
   let chaosDirector: WaveDirector | null = null
   let nextChaosAttempt = 0
@@ -665,6 +701,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     ui.worldEventMarkers = []
     resetRun(s)
     if (difficulty) s.difficulty = difficulty
+    if (import.meta.env.DEV) heroRigActionReview = null
     s.directorSeed = Math.floor(random() * 0x100000000)
     lastHapticAt = -Infinity
     factions?.reset(difficulty?.unscaledModifiers)
@@ -1019,6 +1056,41 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     get attackAnimation() { return !!s.hero && s.hero.strike > 0 },
     get vfxCount() { return s.impactWaves.length + s.lightningFx.length + s.swipes.length + s.fx.length },
     get frames() { return frameDrawn },
+    get heroRigAction(): HeroRigActionSnapshot | null {
+      if (!import.meta.env.DEV || !heroRigActionQaEnabled() || s.mode !== 'play') return null
+      const review = heroRigActionReview
+      const hero = s.hero
+      if (!review || !hero || review.hero !== hero) return null
+      const active = heroSpecialization?.snapshot()
+      // Do not sample the renderer here: that would update its pose history on
+      // every browser poll. Observe actual strike/cast timing without writes.
+      const specialElapsed = s.worldClock - (review.specialAt ?? -Infinity)
+      const special = hero.hp > 0 && specialElapsed >= 0 && specialElapsed < 0.56
+      const pose = special ? 'special' : hero.hp <= 0 ? 'death'
+        : hero.dash > 0 ? 'dash' : hero.inv > 0.45 ? 'hurt'
+          : hero.strike > 0 ? s.choice === 'wizard' ? 'cast' : 'attack'
+            : hero.moveAmount > 0.15 ? 'run' : 'idle'
+      const striking = pose === 'attack' || pose === 'cast'
+      const phase = special ? actionClamp(specialElapsed / 0.56)
+        : striking ? actionClamp((1 - actionClamp(hero.strike / 0.29) - 0.10) / 0.90) : 0
+      const direction = pose === 'run' && hero.vx * hero.vx + hero.vy * hero.vy > 1
+        ? actionOctant(Math.atan2(hero.vy, hero.vx)) : actionOctant(hero.aimAngle)
+      return {
+        pose, direction, phase,
+        actionStage: (special || striking) ? phase < 0.22 ? 'release' : 'recover' : 'none',
+        shots: s.shots.map(({ kind, x, y, vx, vy }) => ({ kind, x, y, direction: actionOctant(Math.atan2(vy, vx)) })),
+        swipes: s.swipes.map(({ a }) => ({ direction: actionOctant(a) })),
+        specialEffects: s.content.effects.filter(effect => effect.id.startsWith('combat-vfx:hero-')).map(effect => effect.id),
+        enemies: countLivingEnemies(s.mobs, factions?.runtime.enemies),
+        damageDealt: s.damageDealt,
+        damageDelta: s.damageDealt - review.baselineDamage,
+        targetHp: review.target.hp,
+        specialCooldown: active?.cooldown ?? 0,
+        barrier: active?.barrier ?? 0,
+        stealth: active?.stealth ?? 0,
+        companions: active?.companions.slice() ?? [],
+      }
+    },
     get pixiVfx() { return pixiVfx?.stats() },
     get scene() { return currentSceneInfo(s).name },
     get bossPreview() {
@@ -1074,6 +1146,60 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       }
       hud()
       return s.mobs.length === 8
+    },
+    prepareHeroRigAction(direction, mode) {
+      const hero = s.hero
+      if (!import.meta.env.DEV || !heroRigActionQaEnabled() || s.mode !== 'play' ||
+          !hero || !heroSpecialization || hero.hp <= 0 || hero.dash > 0 || ui.worldEventChoice || ui.settingsOpen ||
+          !Number.isInteger(direction) || direction < 0 || direction > 7 ||
+          (mode !== 'basic' && mode !== 'special') ||
+          (mode === 'special' && heroSpecialization.snapshot().cooldown > 0)) return false
+
+      const angle = direction * Math.PI / 4
+      const forward = { x: Math.cos(angle), y: Math.sin(angle) }
+      const ranged = s.choice !== 'knight'
+      // The ranged combat path aims from the actual horizontal grip, not the
+      // actor feet. Cardinal N/S deliberately choose the screen-right grip.
+      const grip = ranged ? getFiringOrigin(s.choice, forward.x < -0.5 ? -1 : 1) : { x: 0, y: 0 }
+      const distances = ranged ? mode === 'special' ? [96, 112, 80, 128] : [112, 128, 96, 144, 80]
+        : [72, 86, 60, 98]
+      const point = distances.map(distance => ({
+        x: hero.x + grip.x + forward.x * distance,
+        y: hero.y + grip.y + forward.y * distance,
+      })).find(candidate => {
+        const p = resolveObstacleCollision(s.currentScene, candidate.x, candidate.y, 18)
+        return Math.hypot(p.x - candidate.x, p.y - candidate.y) < 0.01
+      })
+      if (!point) return false
+
+      // Stage one genuine stationary training target and isolate the brief test.
+      // Hit detection, projectile creation, damage, pose and Q remain game-owned.
+      heroRigActionReview = null
+      s.mobs = []; s.enemyShots = []; s.shots = []; s.swipes = []
+      s.content.effects = s.content.effects.filter(effect => !effect.id.startsWith('combat-vfx:hero-'))
+      factions?.reset()
+      s.spawnT = Math.max(s.spawnT, 10)
+      hero.inv = 0
+      spawnMob(s, undefined, 0, { angle, type: 'slime', elite: false })
+      const target = s.mobs[0]
+      if (!target) return false
+      target.x = point.x; target.y = point.y
+      target.speed = 0; target.dmg = 0
+      target.hp = target.max = Math.max(target.hp, hero.damage * 20)
+      target.ai = { state: 'recover', timer: 5, attack: 'pounce', aimX: point.x, aimY: point.y, dirX: 0, dirY: 0, cycle: 0 }
+
+      const before = s.damageDealt
+      attack(s, hooks, factions ?? undefined)
+      if (hero.strike <= 0 || actionOctant(hero.aimAngle) !== direction) return false
+      if (mode === 'special') {
+        // In-flight priming shots must not be mistaken for the upcoming Q's
+        // damage; any immediate melee damage is excluded from its baseline.
+        s.shots = []; s.swipes = []
+      }
+      hero.attack = Math.max(hero.attack, 2)
+      heroRigActionReview = { hero, target, mode, baselineDamage: mode === 'basic' ? before : s.damageDealt }
+      hud()
+      return true
     },
     prepareHeroArtEastAttack() {
       const hero = s.hero
@@ -1506,9 +1632,16 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     selectHero,
     activateHeroSpecial() {
       if (s.mode !== 'play' || ui.settingsOpen || !heroSpecialization) return false
+      const actionReview = import.meta.env.DEV && heroRigActionReview?.hero === s.hero &&
+        heroRigActionReview.mode === 'special' ? heroRigActionReview : null
+      const damageBeforeCast = actionReview ? s.damageDealt : 0
       const activated = heroSpecialization.activate()
       if (activated && s.hero) {
         markHeroSpecialAnimation(s.hero, s.worldClock)
+        if (actionReview) {
+          actionReview.baselineDamage = damageBeforeCast
+          actionReview.specialAt = s.worldClock
+        }
         // Snapshot the authoritative cast position; a dash/movement cannot drag the effect.
         emitCombatVfx(effect => contentRegistry.addEffect(s, effect),
           `hero-${heroSpecialization.id}`, s.hero.x, s.hero.y, { targets: heroSpecialization.castTargets() })
