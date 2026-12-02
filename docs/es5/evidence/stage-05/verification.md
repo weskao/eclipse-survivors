@@ -86,3 +86,7 @@ Port identical stable cue palette from Stage 03 1fa97937da17e905c38263532199d9f3
 
 ## Audio compatibility regression follow-up
 Exact-head full CI RED on 0c2e43bc76d34458386f53776cc848a0babd4f58. Preserve exact legacy cooldown fixture; explicitly assert new extension cooldowns and, where applicable, every dynamic variant phrase instead of requiring a static fallback. Isolated actual table check RED → GREEN; full suite rerun pending. No production cue values changed.
+
+
+## Distinct variant death sound
+Port exact tested shared palette from Stage03 5360e2b44657b3711b9a2254626fc36a0ccfee16 (isolated actual table 20/30 → 30/30 distinct bounded phrases). Added bridge Molten Bomber lethal/repeated-hit regression before wiring; candidate death replaces ordinary kill cue, preserving existing reward/counter paths. Extended exact cooldown fixture, no new dependencies or audio owner. Exact-head full CI pending.

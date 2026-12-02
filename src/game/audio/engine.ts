@@ -575,8 +575,8 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
           return
         } catch { /* fall back to the bounded original cue */ }
       }
-      const tones = cue === 'es5-variant-warning' || cue === 'es5-variant-release'
-        ? variantTones(cue === 'es5-variant-warning' ? 'warning' : 'release', milestone ?? -1)
+      const tones = cue === 'es5-variant-warning' || cue === 'es5-variant-release' || cue === 'es5-variant-death'
+        ? variantTones(cue === 'es5-variant-warning' ? 'warning' : cue === 'es5-variant-release' ? 'release' : 'death', milestone ?? -1)
         : milestone === undefined ? SFX_CUES[cue]
         : cue === 'killStreak' ? milestoneTones(milestone)
         : cue === 'treasureReveal' ? treasureTones(milestone)
