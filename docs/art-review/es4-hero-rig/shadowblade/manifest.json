@@ -19,7 +19,9 @@
     "idle",
     "run",
     "attack",
-    "special"
+    "special",
+    "windup",
+    "hold"
   ],
   "asset": "hero-rig-atlas.webp",
   "bones": [
@@ -138,6 +140,42 @@
           [
             1,
             0
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.21,
+            -0.03
+          ],
+          [
+            0.48,
+            -0.065
+          ],
+          [
+            0.74,
+            -0.109
+          ],
+          [
+            1,
+            -0.149
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            -0.149
+          ],
+          [
+            0.5,
+            -0.1386
+          ],
+          [
+            1,
+            -0.133
           ]
         ]
       },
@@ -287,6 +325,42 @@
             1,
             0
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.21,
+            -0.042
+          ],
+          [
+            0.48,
+            -0.102
+          ],
+          [
+            0.74,
+            -0.165
+          ],
+          [
+            1,
+            -0.21
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            -0.21
+          ],
+          [
+            0.5,
+            -0.1983
+          ],
+          [
+            1,
+            -0.192
+          ]
         ]
       },
       "origin": [
@@ -434,6 +508,42 @@
           [
             1,
             0
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.21,
+            0.056
+          ],
+          [
+            0.48,
+            0.133
+          ],
+          [
+            0.74,
+            0.195
+          ],
+          [
+            1,
+            0.253
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.253
+          ],
+          [
+            0.5,
+            0.24
+          ],
+          [
+            1,
+            0.233
           ]
         ]
       },
@@ -583,6 +693,42 @@
             1,
             0
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.21,
+            -0.011
+          ],
+          [
+            0.48,
+            -0.035
+          ],
+          [
+            0.74,
+            -0.086
+          ],
+          [
+            1,
+            -0.103
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            -0.103
+          ],
+          [
+            0.5,
+            -0.09715
+          ],
+          [
+            1,
+            -0.094
+          ]
         ]
       },
       "origin": [
@@ -730,6 +876,42 @@
           [
             1,
             0
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.21,
+            0.041
+          ],
+          [
+            0.48,
+            0.102
+          ],
+          [
+            0.74,
+            0.151
+          ],
+          [
+            1,
+            0.19
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.19
+          ],
+          [
+            0.5,
+            0.18025
+          ],
+          [
+            1,
+            0.175
           ]
         ]
       },
@@ -879,6 +1061,42 @@
             1,
             0
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.21,
+            -0.053
+          ],
+          [
+            0.48,
+            -0.12
+          ],
+          [
+            0.74,
+            -0.17
+          ],
+          [
+            1,
+            -0.245
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            -0.245
+          ],
+          [
+            0.5,
+            -0.23135
+          ],
+          [
+            1,
+            -0.224
+          ]
         ]
       },
       "origin": [
@@ -1026,6 +1244,42 @@
           [
             1,
             0
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.21,
+            0.019
+          ],
+          [
+            0.48,
+            0.047
+          ],
+          [
+            0.74,
+            0.092
+          ],
+          [
+            1,
+            0.114
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.114
+          ],
+          [
+            0.5,
+            0.10815
+          ],
+          [
+            1,
+            0.105
           ]
         ]
       },
@@ -1175,6 +1429,42 @@
             1,
             0
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.21,
+            0.012
+          ],
+          [
+            0.48,
+            0.032
+          ],
+          [
+            0.74,
+            0.061
+          ],
+          [
+            1,
+            0.077
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.077
+          ],
+          [
+            0.5,
+            0.0653
+          ],
+          [
+            1,
+            0.059
+          ]
         ]
       },
       "origin": [
@@ -1322,6 +1612,42 @@
           [
             1,
             0
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.21,
+            -0.018
+          ],
+          [
+            0.48,
+            -0.033
+          ],
+          [
+            0.74,
+            -0.047
+          ],
+          [
+            1,
+            -0.065
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            -0.065
+          ],
+          [
+            0.5,
+            -0.0546
+          ],
+          [
+            1,
+            -0.049
           ]
         ]
       },
@@ -1471,6 +1797,42 @@
             1,
             0
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.21,
+            -0.031
+          ],
+          [
+            0.48,
+            -0.08
+          ],
+          [
+            0.74,
+            -0.132
+          ],
+          [
+            1,
+            -0.182
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            -0.182
+          ],
+          [
+            0.5,
+            -0.19825
+          ],
+          [
+            1,
+            -0.207
+          ]
         ]
       },
       "origin": [
@@ -1610,6 +1972,42 @@
             1,
             0
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.21,
+            0.051
+          ],
+          [
+            0.48,
+            0.093
+          ],
+          [
+            0.74,
+            0.13
+          ],
+          [
+            1,
+            0.199
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.199
+          ],
+          [
+            0.5,
+            0.1834
+          ],
+          [
+            1,
+            0.175
+          ]
         ]
       }
     },
@@ -1728,6 +2126,42 @@
           [
             1,
             0
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.21,
+            -0.061
+          ],
+          [
+            0.48,
+            -0.125
+          ],
+          [
+            0.74,
+            -0.203
+          ],
+          [
+            1,
+            -0.28
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            -0.28
+          ],
+          [
+            0.5,
+            -0.2579
+          ],
+          [
+            1,
+            -0.246
           ]
         ]
       },
@@ -1877,6 +2311,42 @@
             1,
             0
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.21,
+            0.057
+          ],
+          [
+            0.48,
+            0.1
+          ],
+          [
+            0.74,
+            0.18
+          ],
+          [
+            1,
+            0.25
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.25
+          ],
+          [
+            0.5,
+            0.2253
+          ],
+          [
+            1,
+            0.212
+          ]
         ]
       },
       "origin": [
@@ -2016,6 +2486,42 @@
             1,
             0
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.21,
+            -0.044
+          ],
+          [
+            0.48,
+            -0.099
+          ],
+          [
+            0.74,
+            -0.15
+          ],
+          [
+            1,
+            -0.2
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            -0.2
+          ],
+          [
+            0.5,
+            -0.18375
+          ],
+          [
+            1,
+            -0.175
+          ]
         ]
       }
     },
@@ -2134,6 +2640,42 @@
           [
             1,
             0
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.21,
+            0.14
+          ],
+          [
+            0.48,
+            0.28
+          ],
+          [
+            0.74,
+            0.45
+          ],
+          [
+            1,
+            0.62
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.62
+          ],
+          [
+            0.5,
+            0.58815
+          ],
+          [
+            1,
+            0.571
           ]
         ]
       },
@@ -2469,7 +3011,17 @@
     "runReview": "Nine phase keys driven by trusted game movement; separate thigh→shin→boot chains and attached ground contacts. E leans right with a longer runner stride; S retains frontal heading and separate left/right weight shifts. Unsupported actions and Reduced Motion preserve original fallback. QA_PENDING.",
     "preActionManifestSha256": "93bbc95cb7a852233462ed21bd0f74f561617bef614dbde5448019a0e868480b",
     "preActionAtlasSha256": "9cfa2c8126452f4675cc386ef446285e5d45dc7d0943aff370233d4387a50ac7",
-    "actionReview": "Exact front-facing south native rig: the basic strike leads with the right dagger across center and uses a delayed left counter-cut; the Q shadow strike crouches into a simultaneous twin high guard and opens through two separated violet arcs. Widened knee and boot support, hood counter-rotation and delayed cape recovery distinguish Q from the ordinary release. Both original blades retain their anatomical grip chains. No new/mirrored art or baked effect. Existing damage, stealth, cooldown, owned VFX, idle and run stay unchanged. QA_PENDING."
+    "actionReview": "Exact front-facing south native rig: the basic strike leads with the right dagger across center and uses a delayed left counter-cut; the Q shadow strike crouches into a simultaneous twin high guard and opens through two separated violet arcs. Widened knee and boot support, hood counter-rotation and delayed cape recovery distinguish Q from the ordinary release. Both original blades retain their anatomical grip chains. No new/mirrored art or baked effect. Existing damage, stealth, cooldown, owned VFX, idle and run stay unchanged. QA_PENDING.",
+    "verifiedPoseDeltas": [
+      {
+        "poses": [
+          "windup",
+          "hold"
+        ],
+        "authoringCandidateSha256": "07a6ec88d3c2e985d41a14360df47379c70748f14cc343aa3e7738ca879f588e",
+        "evidence": "Both exact native WebKit profiles observed the real windup, hold, no early effects, first release and target damage."
+      }
+    ]
   },
   "atlas": [
     1022,
