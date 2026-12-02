@@ -16,6 +16,10 @@ in the reference canvas). Optional drawSize is the untrimmed crop's intended
 image fields for transform-only sockets. An optional atlasLayout object maps
 each painted bone's name to [x,y], the top-left of its trimmed pixels (not the
 gutter). Omit atlasLayout to use automatic placement.
+An optional angles object on a bone maps a declared clip pose to 2–16
+[phase, local radians] keys, ordered from phase 0 to 1 with rotations in
+[-pi/2, pi/2]. Loops must end at their starting angle. Missing tracks keep
+the renderer's procedural motion; authored tracks start from the rest angle.
 Input sources must be genuinely authored at their native dimensions. This
 tool proves its own no-resampling and measured density, not upstream authorship
 or artistic approval. No runtime art is enabled outside the review route.
@@ -42,6 +46,7 @@ GUTTER = 4
 FACING = ("e", "se", "s", "sw", "w", "nw", "n", "ne")
 ROLES = {"torso", "head", "cloth", "weapon-arm", "forearm", "weapon", "thigh", "shin", "foot"}
 POSES = {"idle", "run", "attack", "cast", "dash", "hurt", "death", "victory", "special", "windup", "hold"}
+LOOPING_POSES = {"idle", "run", "victory", "windup", "hold"}
 DISPLAY = {
     "knight": [108, 134],
     "ranger": [111, 144],
@@ -80,6 +85,23 @@ def canonical_source(hero):
     if hero in ("knight", "ranger", "wizard"):
         return f"src/assets/{hero}.webp"
     return f"src/assets/es2/production/heroes/{hero}/idle-ready@3x.webp"
+
+
+def check_angles(tracks, poses, name):
+    demand(isinstance(tracks, dict), f"{name}: angles must map declared poses to keyframes")
+    for pose, keys in tracks.items():
+        label = f"{name}.angles.{pose}"
+        demand(pose in poses, f"{label}: pose is not declared by the clip")
+        demand(isinstance(keys, list) and 2 <= len(keys) <= 16, f"{label}: expected 2–16 keyframes")
+        previous = -1
+        for key in keys:
+            phase, radians = pair(key, label)
+            demand(0 <= phase <= 1 and phase > previous, f"{label}: phases must increase strictly within 0–1")
+            demand(abs(radians) <= math.pi / 2, f"{label}: radians must be within ±pi/2")
+            previous = phase
+        demand(keys[0][0] == 0 and keys[-1][0] == 1, f"{label}: first and last phases must be 0 and 1")
+        if pose in LOOPING_POSES:
+            demand(keys[0][1] == keys[-1][1], f"{label}: looping track must end at its starting angle")
 
 
 def prepare(spec, directory, repo):
@@ -126,7 +148,7 @@ def prepare(spec, directory, repo):
     occupied = []
     for idx, item in enumerate(inputs):
         name = names[idx]
-        demand(set(item) <= {"name", "parent", "role", "pivot", "origin", "image", "crop", "drawSize", "side", "motion"},
+        demand(set(item) <= {"name", "parent", "role", "pivot", "origin", "image", "crop", "drawSize", "side", "motion", "angles"},
                f"{name}: unexpected bone fields")
         demand("parent" in item, f"{name}: parent is required (use null for the root)")
         parent = item["parent"]
@@ -147,6 +169,9 @@ def prepare(spec, directory, repo):
         if "motion" in item:
             demand(number(item["motion"]) and 0 <= item["motion"] <= 1, f"{name}: motion must be 0–1")
             bone["motion"] = item["motion"]
+        if "angles" in item:
+            check_angles(item["angles"], poses, name)
+            bone["angles"] = item["angles"]
         if "image" in item:
             demand(isinstance(item["image"], str) and item["image"], f"{name}: image must be a PNG path")
             origin = pair(item.get("origin"), f"{name}: origin")

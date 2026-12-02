@@ -6,6 +6,7 @@ import { sampleGait, type GaitPose } from './gait'
 type Point = readonly [number, number]
 type Rect = readonly [number, number, number, number]
 type RigPose = HeroPose | 'special' | 'windup' | 'hold'
+type AngularTrack = ReadonlyArray<readonly [phase: number, radians: number]>
 type Joint = 'torso' | 'head' | 'cloth' | 'weapon-arm' | 'forearm' | 'weapon' | 'thigh' | 'shin' | 'foot'
 interface Bone {
   /** Parent and rest pivot in the untrimmed canonical reference image. */
@@ -18,6 +19,8 @@ interface Bone {
   readonly origin?: Point
   readonly side?: 0 | 1
   readonly motion?: number
+  /** Authored local offsets from rest, sampled at the game's actual visual phase. */
+  readonly angles?: Readonly<Partial<Record<RigPose, AngularTrack>>>
 }
 
 export interface HeroRigClip {
@@ -36,6 +39,43 @@ export interface HeroRigClip {
 }
 
 type Transform = { x: number; y: number; rotation: number }
+type PreparedAngles = ReadonlyMap<RigPose, ReadonlyArray<Float64Array | undefined>>
+const rigPoses = new Set<RigPose>(['idle', 'run', 'attack', 'cast', 'dash', 'hurt', 'death', 'victory',
+  'special', 'windup', 'hold'])
+// Windup/hold use the game's underlying run/idle phase, which may also wrap.
+const loopingPoses = new Set<RigPose>(['idle', 'run', 'victory', 'windup', 'hold'])
+
+function prepareAngularTrack(value: unknown, pose: RigPose): Float64Array | undefined {
+  if (!Array.isArray(value) || value.length < 2 || value.length > 16) return
+  const keys = new Float64Array(value.length * 2)
+  for (let i = 0; i < value.length; i++) {
+    const key: unknown = value[i]
+    if (!Array.isArray(key) || key.length !== 2) return
+    const [phase, radians] = key
+    if (!Number.isFinite(phase) || phase < 0 || phase > 1 || (i > 0 && phase <= keys[(i - 1) * 2]!) ||
+      !Number.isFinite(radians) || Math.abs(radians) > Math.PI / 2) return
+    keys[i * 2] = phase
+    keys[i * 2 + 1] = radians
+  }
+  if (keys[0] !== 0 || keys[keys.length - 2] !== 1 ||
+      (loopingPoses.has(pose) && keys[1] !== keys[keys.length - 1])) return
+  return keys
+}
+
+function sampleAngularTrack(keys: Float64Array, phase: number): number {
+  if (phase <= 0) return keys[1]!
+  if (phase >= 1) return keys[keys.length - 1]!
+  let low = 0, high = keys.length / 2 - 1
+  while (high - low > 1) {
+    const mid = (low + high) >> 1
+    if (keys[mid * 2]! <= phase) low = mid
+    else high = mid
+  }
+  const left = low * 2, right = high * 2
+  const t = (phase - keys[left]!) / (keys[right]! - keys[left]!)
+  const start = keys[left + 1]!, end = keys[right + 1]!
+  return start + (end - start) * t
+}
 
 function prepare(clip: HeroRigClip) {
   const { bones, atlas: [width, height] } = clip
@@ -48,9 +88,13 @@ function prepare(clip: HeroRigClip) {
     !Number.isInteger(width) || !Number.isInteger(height) || !clip.anchor.every(Number.isFinite) ||
     ![...clip.atlas, ...clip.display, ...clip.reference].every(n => Number.isFinite(n) && n > 0) ||
     clip.bones.every(bone => !bone.rect)) return null
+  if (!Array.isArray(clip.poses) || clip.poses.length === 0) return null
+  const poses = new Set<RigPose>(clip.poses)
+  if (poses.size !== clip.poses.length || [...poses].some(pose => !rigPoses.has(pose))) return null
   const sx = clip.display[0] / clip.reference[0], sy = clip.display[1] / clip.reference[1]
   const visited = new Uint8Array(bones.length)
   const order: number[] = []
+  const angles = new Map<RigPose, Array<Float64Array | undefined>>()
   function visit(index: number): boolean {
     const bone = bones[index]
     if (!bone || visited[index] === 1) return false
@@ -67,6 +111,18 @@ function prepare(clip: HeroRigClip) {
       const [drawWidth, drawHeight] = bone.drawSize ?? [w, h]
       if (clip.native3x && (w < 3 * (drawWidth * sx) || h < 3 * (drawHeight * sy))) return false
     }
+    if (bone.angles !== undefined) {
+      if (!bone.angles || typeof bone.angles !== 'object' || Array.isArray(bone.angles)) return false
+      for (const [pose, track] of Object.entries(bone.angles)) {
+        const key = pose as RigPose
+        if (!poses.has(key)) return false
+        const prepared = prepareAngularTrack(track, key)
+        if (!prepared) return false
+        let byBone = angles.get(key)
+        if (!byBone) angles.set(key, byBone = new Array<Float64Array | undefined>(bones.length))
+        byBone[index] = prepared
+      }
+    }
     visited[index] = 1
     if (bone.parent !== -1 && !visit(bone.parent)) return false
     visited[index] = 2
@@ -74,7 +130,7 @@ function prepare(clip: HeroRigClip) {
     return true
   }
   if (!bones.every((_, i) => visit(i))) return null
-  return { clip, order }
+  return { clip, order, angles }
 }
 
 function localAngle(bone: Bone, anim: HeroAnimation, gait: GaitPose | null, travel: number): number {
@@ -112,7 +168,7 @@ function activePose(anim: HeroAnimation): RigPose {
   return anim.pose
 }
 
-function createPlayer(clip: HeroRigClip, order: readonly number[]) {
+function createPlayer(clip: HeroRigClip, order: readonly number[], authoredAngles: PreparedAngles) {
   const { bones } = clip
   const world: Transform[] = bones.map(() => ({ x: 0, y: 0, rotation: 0 }))
   const angles = new Float64Array(bones.length)
@@ -134,13 +190,15 @@ function createPlayer(clip: HeroRigClip, order: readonly number[]) {
     previousPose = pose
     const phase = Math.max(0, Math.min(1, (clock - start) / .10))
     const blend = phase * phase * (3 - 2 * phase)
+    const tracks = authoredAngles.get(pose)
     const gait = sampleGait(anim, false, true)
     let contact = -Infinity
     let restContact = -Infinity
     for (const i of order) {
       const bone = bones[i]!
       const frame = world[i]!
-      const target = localAngle(bone, anim, gait, travel) * (bone.motion ?? 1)
+      const track = tracks?.[i]
+      const target = track ? sampleAngularTrack(track, anim.phase) : localAngle(bone, anim, gait, travel) * (bone.motion ?? 1)
       const angle = from[i]! + (target - from[i]!) * blend
       angles[i] = angle
       const parent = world[bone.parent]
@@ -212,7 +270,10 @@ export function createHeroSkeleton(
     clear,
     draw(ctx: Ctx2D, hero: HeroId, anim: HeroAnimation, clock: number): boolean {
       if (hero !== previousHero || clock < lastClock || anim.reducedMotion) clear()
-      if (anim.reducedMotion || !Number.isFinite(clock) || !Number.isFinite(anim.phase)) return false
+      if (anim.reducedMotion || !Number.isFinite(clock) || !Number.isFinite(anim.phase)) {
+        previousDirection = undefined
+        return false
+      }
       previousHero = hero
       lastClock = clock
       const ready = registry.get(hero)?.get(anim.direction)
@@ -229,12 +290,15 @@ export function createHeroSkeleton(
         }
         const image = makeImage()
         image.src = ready.clip.url
-        entry = { image, player: createPlayer(ready.clip, ready.order) }
+        entry = { image, player: createPlayer(ready.clip, ready.order, ready.angles) }
         cache.set(anim.direction, entry)
       }
       const { image } = entry
-      if (!image.complete || image.naturalWidth !== ready.clip.atlas[0] || image.naturalHeight !== ready.clip.atlas[1]) return false
-      // A different authored silhouette starts a new pose rather than mixing two bodies.
+      if (!image.complete || image.naturalWidth !== ready.clip.atlas[0] || image.naturalHeight !== ready.clip.atlas[1]) {
+        previousDirection = undefined
+        return false
+      }
+      // A different silhouette or the legacy fallback starts a fresh pose, not a blend across bodies.
       if (previousDirection !== anim.direction) {
         entry.player.reset()
         cache.delete(anim.direction)

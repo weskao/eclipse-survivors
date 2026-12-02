@@ -1,0 +1,532 @@
+{
+  "hero": "shadowblade",
+  "direction": 5,
+  "approval": "QA_PENDING",
+  "native3x": true,
+  "display": [
+    125.28,
+    140.7
+  ],
+  "reference": [
+    510,
+    545
+  ],
+  "anchor": [
+    255,
+    531
+  ],
+  "poses": [
+    "idle"
+  ],
+  "asset": "hero-rig-atlas.webp",
+  "bones": [
+    {
+      "name": "far-leg",
+      "parent": 2,
+      "role": "thigh",
+      "pivot": [
+        277,
+        324
+      ],
+      "side": 1,
+      "motion": 0,
+      "origin": [
+        246.0,
+        300.0
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        202,
+        571
+      ],
+      "authoredPixels": [
+        202,
+        571
+      ],
+      "sourcePngSha256": "a3425f24a9a40017341a53b8b81e8d9f1b64adf80dce1e8cce84eb623a5c356d",
+      "sourcePngDimensions": [
+        202,
+        571
+      ],
+      "drawSize": [
+        105.0,
+        225.0
+      ],
+      "rect": [
+        4,
+        4,
+        202,
+        571
+      ]
+    },
+    {
+      "name": "near-leg",
+      "parent": 2,
+      "role": "thigh",
+      "pivot": [
+        194,
+        311
+      ],
+      "side": 0,
+      "motion": 0,
+      "origin": [
+        118.0,
+        270.0
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        250,
+        563
+      ],
+      "authoredPixels": [
+        250,
+        563
+      ],
+      "sourcePngSha256": "2a2127b2d2bedd0e5b00dbbb5c9a1cc4340c6c522b331218d0912fd809790944",
+      "sourcePngDimensions": [
+        250,
+        563
+      ],
+      "drawSize": [
+        127.0,
+        259.0
+      ],
+      "rect": [
+        214,
+        4,
+        250,
+        563
+      ]
+    },
+    {
+      "name": "body",
+      "parent": -1,
+      "role": "torso",
+      "pivot": [
+        220,
+        273
+      ],
+      "side": 0,
+      "motion": 0.12,
+      "origin": [
+        147.0,
+        14.0
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        297,
+        392
+      ],
+      "authoredPixels": [
+        297,
+        392
+      ],
+      "sourcePngSha256": "172e5117bf030fc11f203bd01106a00ec3edea1bf6470f1a92230f05fb192008",
+      "sourcePngDimensions": [
+        297,
+        392
+      ],
+      "drawSize": [
+        186.0,
+        289.0
+      ],
+      "rect": [
+        769,
+        4,
+        297,
+        392
+      ]
+    },
+    {
+      "name": "cape",
+      "parent": 2,
+      "role": "cloth",
+      "pivot": [
+        244,
+        106
+      ],
+      "side": 1,
+      "motion": 0.15,
+      "origin": [
+        96.0,
+        61.0
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        332,
+        449
+      ],
+      "authoredPixels": [
+        332,
+        449
+      ],
+      "sourcePngSha256": "594fc6aea992459abf8c3784192e55bf405c1c192f52a09d98c93a16fe9e27ed",
+      "sourcePngDimensions": [
+        332,
+        449
+      ],
+      "drawSize": [
+        401.0,
+        416.0
+      ],
+      "rect": [
+        308,
+        575,
+        332,
+        449
+      ]
+    },
+    {
+      "name": "near-upper",
+      "parent": 2,
+      "role": "weapon-arm",
+      "pivot": [
+        190,
+        147
+      ],
+      "side": 0,
+      "motion": 0,
+      "origin": [
+        124.0,
+        101.0
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        296,
+        481
+      ],
+      "authoredPixels": [
+        296,
+        481
+      ],
+      "sourcePngSha256": "8df36bd3a6c2472fb89165405875dccc4f5f9f4cb185702162b040ac5cb0d587",
+      "sourcePngDimensions": [
+        296,
+        481
+      ],
+      "drawSize": [
+        102.0,
+        155.0
+      ],
+      "rect": [
+        4,
+        583,
+        296,
+        481
+      ]
+    },
+    {
+      "name": "near-dagger",
+      "parent": 7,
+      "role": "weapon",
+      "pivot": [
+        157,
+        291
+      ],
+      "side": 0,
+      "motion": 0,
+      "origin": [
+        65.0,
+        268.0
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        304,
+        376
+      ],
+      "authoredPixels": [
+        304,
+        376
+      ],
+      "sourcePngSha256": "9c067b71eac112a814c2c0142d440aa5659fa599e9ed57bdd7ee18780964e21c",
+      "sourcePngDimensions": [
+        304,
+        376
+      ],
+      "drawSize": [
+        105.99999999999999,
+        136.0
+      ],
+      "rect": [
+        769,
+        404,
+        304,
+        376
+      ]
+    },
+    {
+      "name": "near-forearm",
+      "parent": 4,
+      "role": "forearm",
+      "pivot": [
+        169,
+        228
+      ],
+      "side": 0,
+      "motion": 0,
+      "origin": [
+        108.0,
+        203.0
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        289,
+        418
+      ],
+      "authoredPixels": [
+        289,
+        418
+      ],
+      "sourcePngSha256": "269f26b78f12585096eba8bb534bb6c09254d079435a7a901ae3d7a6b41b9332",
+      "sourcePngDimensions": [
+        289,
+        418
+      ],
+      "drawSize": [
+        85.0,
+        112.0
+      ],
+      "rect": [
+        472,
+        4,
+        289,
+        418
+      ]
+    },
+    {
+      "name": "near-dagger-grip",
+      "parent": 6,
+      "role": "weapon",
+      "pivot": [
+        157,
+        291
+      ],
+      "side": 0,
+      "motion": 0
+    },
+    {
+      "name": "far-upper",
+      "parent": 2,
+      "role": "weapon-arm",
+      "pivot": [
+        248,
+        150
+      ],
+      "side": 1,
+      "motion": 0
+    },
+    {
+      "name": "far-forearm",
+      "parent": 8,
+      "role": "forearm",
+      "pivot": [
+        254,
+        230
+      ],
+      "side": 1,
+      "motion": 0
+    },
+    {
+      "name": "far-dagger-grip",
+      "parent": 9,
+      "role": "weapon",
+      "pivot": [
+        271,
+        307
+      ],
+      "side": 1,
+      "motion": 0
+    },
+    {
+      "name": "near-ground",
+      "parent": 1,
+      "role": "foot",
+      "pivot": [
+        164,
+        527
+      ],
+      "side": 0,
+      "motion": 0
+    },
+    {
+      "name": "far-ground",
+      "parent": 0,
+      "role": "foot",
+      "pivot": [
+        287,
+        524
+      ],
+      "side": 1,
+      "motion": 0
+    }
+  ],
+  "provenance": {
+    "canonicalWebp": "src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp",
+    "canonicalSha256": "31d59cd698560cda6a3913b58b8ae6e0ffb9cf99043028b77a7d8b68cca94a45",
+    "sourceDimensions": [
+      1792,
+      1792
+    ],
+    "packer": "es4-hero-rig-pack-v1",
+    "sourceNote": "Shadowblade NW idle. Independent B104 hood + torso and cape retained against exact canonical rear-diagonal Battle Scene cell. Native replacement articulated arm and planted boots correct the running-heel candidates. Canonical role handedness is preserved; the far arm and dagger are intentionally behind the cape, with transform-only sockets. QA_PENDING, no gait or aura approval.",
+    "authoredBodyBounds": [
+      99.62349397590361,
+      16.211734693877553,
+      493.3765060240964,
+      527.619893428064
+    ],
+    "minimumNative3xReference": [
+      376,
+      423
+    ],
+    "gutter": 4,
+    "artReview": "Native-size RGBA crops, no resampling. Upstream authorship, in-game identity, joint motion and production approval not certified.",
+    "sourceInputs": {
+      "far-leg": {
+        "generationId": "d9da2488-ec3b-45fe-b382-23f25d0ba351",
+        "sheetSha256": "258ba3afbbbce814f1778ca0a15e8bf8bf3a90ae952b5f0f9535ef944f15463b",
+        "sheetDimensions": [
+          1254,
+          1254
+        ],
+        "sheetCrop": [
+          112,
+          659,
+          314,
+          1230
+        ],
+        "processing": "Native integer crop, isolated low-alpha residues removed without resampling."
+      },
+      "near-leg": {
+        "generationId": "d9da2488-ec3b-45fe-b382-23f25d0ba351",
+        "sheetSha256": "258ba3afbbbce814f1778ca0a15e8bf8bf3a90ae952b5f0f9535ef944f15463b",
+        "sheetDimensions": [
+          1254,
+          1254
+        ],
+        "sheetCrop": [
+          903,
+          33,
+          1153,
+          596
+        ],
+        "processing": "Native integer crop, isolated low-alpha residues removed without resampling."
+      },
+      "body": {
+        "reviewWebp": "docs/art-review/hero-batch-104/nw-hood-torso.webp",
+        "reviewWebpSha256": "35b018985d259fdcfa2823fd44ef2c335cee3746269ba22cb80eb70f4ecf74b1",
+        "sourcePngSha256": "07cdd2d4498dab31ad5636ee43af84868c6757f900af71c28aa030b97bc94283",
+        "sourcePngDimensions": [
+          321,
+          416
+        ],
+        "batchSourceSheetSha256": "7efde516d47304d5ea350c0048595db70c5ce17d4b7cf2d5fdfe8a708e8800c8",
+        "sourceCrop": [
+          12,
+          12,
+          309,
+          404
+        ],
+        "processing": "Existing WebP decoded to RGBA PNG, with exact alpha/size check and integer transparent-trim only.",
+        "reviewCommit": "55014eb7"
+      },
+      "cape": {
+        "reviewWebp": "docs/art-review/hero-batch-104/nw-cape.webp",
+        "reviewWebpSha256": "ca2b66daa11a1ca432e561e6b15b41a4459e13269e33cbb02b4f0c34a32ef62f",
+        "sourcePngSha256": "99b4cdc80c24ee946865af0b1f51f2c374ca72bcadf4272a64439e2646f0d0a9",
+        "sourcePngDimensions": [
+          356,
+          473
+        ],
+        "batchSourceSheetSha256": "7efde516d47304d5ea350c0048595db70c5ce17d4b7cf2d5fdfe8a708e8800c8",
+        "sourceCrop": [
+          12,
+          12,
+          344,
+          461
+        ],
+        "processing": "Existing WebP decoded to RGBA PNG, with exact alpha/size check and integer transparent-trim only.",
+        "reviewCommit": "55014eb7"
+      },
+      "near-upper": {
+        "generationId": "d9da2488-ec3b-45fe-b382-23f25d0ba351",
+        "sheetSha256": "258ba3afbbbce814f1778ca0a15e8bf8bf3a90ae952b5f0f9535ef944f15463b",
+        "sheetDimensions": [
+          1254,
+          1254
+        ],
+        "sheetCrop": [
+          86,
+          84,
+          382,
+          565
+        ],
+        "processing": "Native integer crop, isolated low-alpha residues removed without resampling."
+      },
+      "near-dagger": {
+        "generationId": "b2be6990-2f54-4561-b3b9-aef73a3caf0a",
+        "sheetSha256": "24a7d32d630f5450fa4d5f3874f9651d3d4afe549d2c26d422c9897e6109940d",
+        "sheetDimensions": [
+          2172,
+          724
+        ],
+        "sheetCrop": [
+          354,
+          183,
+          658,
+          559
+        ],
+        "processing": "Native integer crop, isolated low-alpha residues removed without resampling."
+      },
+      "near-forearm": {
+        "generationId": "d9da2488-ec3b-45fe-b382-23f25d0ba351",
+        "sheetSha256": "258ba3afbbbce814f1778ca0a15e8bf8bf3a90ae952b5f0f9535ef944f15463b",
+        "sheetDimensions": [
+          1254,
+          1254
+        ],
+        "sheetCrop": [
+          506,
+          123,
+          795,
+          541
+        ],
+        "processing": "Native integer crop, isolated low-alpha residues removed without resampling."
+      }
+    },
+    "canonicalDrawReferenceCell": [
+      448,
+      448,
+      448,
+      448
+    ],
+    "weaponHandedness": "Independent anatomically left near dagger in visible glove socket from the exact rear diagonal. Far dagger and forearm do not paint, matching canonical cape occlusion, but retain joints.",
+    "restReview": "Only idle is registered. B104 hood and torso remain fused; far arm, clothing overlaps during turning, explicit weapon glow overlays and all locomotion/action pose claims remain unverified."
+  },
+  "atlas": [
+    1077,
+    1068
+  ],
+  "integrity": {
+    "conversion": "Polytool bare towebp (lossy color, exact decoded alpha)",
+    "stagingPngSha256": "0e1da46287970e2e5c0f97b0fe1d1e12c2399caee0665b5490337f079ad81433",
+    "rgbaMode": "RGBA",
+    "alphaBounds": [
+      4,
+      4,
+      1073,
+      1064
+    ],
+    "decodedAlphaSha256": "182f7d31f1be72a29033a4e18a332e0a9ba25b57724a09693d01831543934f29",
+    "decodedAtlasBytes": 4600944,
+    "webpSha256": "5e0143cab9fafbbe145448e84c8705df2b8f44801a217cf73f826759c53bf008",
+    "webpBytes": 193834
+  }
+}

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { HeroAnimation } from './animation'
+import { createHero, createState } from '../state'
+import { markHeroSpecialAnimation, sampleHeroAnimation, type HeroAnimation } from './animation'
 import { createHeroSkeleton, type HeroRigClip } from './hero-skeleton'
 import { createFakeCtx } from './fakes'
 
@@ -138,6 +139,99 @@ describe('hero skeleton body pass', () => {
     rig.draw(ctx, 'shadowblade', { ...anim, pose: 'hurt' }, .06)
     expect(rotate.mock.calls.map(([angle]) => angle)).toEqual(angles)
     expect(translate.mock.calls).toEqual(sockets)
+  })
+
+  it('samples authored attack and Q angles on the engine phase and preserves untracked motion', () => {
+    const { image, factory } = createImage()
+    Object.assign(image, { complete: true, naturalWidth: 64, naturalHeight: 64 })
+    const ctx = createFakeCtx().ctx
+    const rotate = vi.spyOn(ctx, 'rotate')
+    const bones: HeroRigClip['bones'] = clip.bones.map((bone, i) => i === 0 ? { ...bone, motion: 0, angles: {
+      attack: [[0, -.4], [.2, .6], [1, .2]], special: [[0, .1], [.5, -.5], [1, .3]],
+    } } : bone)
+    const hero = createHero('knight')
+    const state = createState()
+    state.hero = hero
+    state.mode = 'play'
+    state.heroId = 'shadowblade'
+    hero.aimAngle = Math.PI / 2
+    const rig = createHeroSkeleton([{ ...clip, poses: [...clip.poses, 'special'], bones }], true, factory)
+    function pose() {
+      rotate.mockClear()
+      const sample = sampleHeroAnimation(state, hero)
+      expect(rig.draw(ctx, 'shadowblade', sample, state.worldClock)).toBe(true)
+      const [arm, torso, weapon] = rotate.mock.calls.map(([angle]) => angle)
+      expect(weapon).toBeCloseTo(arm!)
+      return { sample, localArm: arm! - torso!, torso: torso! }
+    }
+    hero.strike = .29 * (1 - .10 - .90 * .10)
+    let actual = pose()
+    expect(actual.sample).toMatchObject({ pose: 'attack', actionStage: 'release' })
+    expect(actual.sample.phase).toBeCloseTo(.1)
+    expect(actual.localArm).toBeCloseTo(.1)
+    expect(actual.torso).toBeCloseTo(.65 * (.65 + .35 * .1 / .22) * .08)
+
+    state.worldClock = .04
+    hero.strike = .29 * (1 - .10 - .90 * .60)
+    actual = pose()
+    expect(actual.sample).toMatchObject({ pose: 'attack', actionStage: 'recover' })
+    expect(actual.sample.phase).toBeCloseTo(.6)
+    expect(actual.localArm).toBeCloseTo(.4)
+
+    markHeroSpecialAnimation(hero, 10)
+    state.worldClock = 10.28
+    actual = pose()
+    expect(actual.sample).toMatchObject({ pose: 'cast', special: true })
+    expect(actual.sample.phase).toBeCloseTo(.5)
+    expect(actual.localArm).toBeCloseTo(-.5)
+  })
+
+  it('blends authored poses from the last visible transform, but not across a legacy fallback', () => {
+    const { image, factory } = createImage()
+    Object.assign(image, { complete: true, naturalWidth: 64, naturalHeight: 64 })
+    const ctx = createFakeCtx().ctx
+    const rotate = vi.spyOn(ctx, 'rotate')
+    const bones: HeroRigClip['bones'] = clip.bones.map((bone, i) => ({ ...bone, motion: 0, ...(i === 0 ? { angles: {
+      idle: [[0, 0], [1, 0]], attack: [[0, .8], [1, .8]], hurt: [[0, -1], [1, -1]],
+    } } : {}) }))
+    const rig = createHeroSkeleton([{ ...clip, bones }], true, factory)
+    const sampleAngle = (pose: HeroAnimation['pose'], clock: number) => {
+      rotate.mockClear()
+      expect(rig.draw(ctx, 'shadowblade', { ...anim, pose, phase: .5 }, clock)).toBe(true)
+      return rotate.mock.calls[0]![0]
+    }
+    expect(sampleAngle('idle', 0)).toBe(0)
+    expect(sampleAngle('attack', .01)).toBe(0)
+    expect(sampleAngle('attack', .06)).toBeCloseTo(.4)
+    expect(sampleAngle('hurt', .06)).toBeCloseTo(.4)
+    expect(sampleAngle('hurt', .11)).toBeCloseTo(-.3)
+    expect(rig.draw(ctx, 'shadowblade', { ...anim, pose: 'cast', special: true }, .12)).toBe(false)
+    expect(sampleAngle('attack', .13)).toBeCloseTo(.8)
+    expect(sampleAngle('hurt', .14)).toBeCloseTo(.8)
+    image.complete = false
+    expect(rig.draw(ctx, 'shadowblade', { ...anim, pose: 'hurt' }, .15)).toBe(false)
+    image.complete = true
+    expect(sampleAngle('hurt', .16)).toBeCloseTo(-1)
+    expect(factory).toHaveBeenCalledTimes(1)
+  })
+
+  it('rejects invalid or unsupported authored tracks before loading and keeps the legacy path', () => {
+    const { factory } = createImage()
+    const ctx = createFakeCtx().ctx
+    const [first, ...rest] = clip.bones
+    const badTracks: unknown[] = [
+      null, [], { attack: [[0, 0], [1, 0], [1, 0]] }, { attack: [[0, 0], [.2, 0], [.1, 0], [1, 0]] },
+      { attack: [[.1, 0], [1, 0]] }, { attack: [[0, 0], [.9, 0]] }, { attack: [[0, 0], [1, 2]] },
+      { attack: [[0, NaN], [1, 0]] }, { attack: [[0, 0], [1, Infinity]] }, { attack: [[0, 0, 0], [1, 0]] },
+      { attack: Array.from({ length: 17 }, (_, i) => [i / 16, 0]) },
+      { idle: [[0, 0], [1, .1]] }, { special: [[0, 0], [1, 0]] }, { nope: [[0, 0], [1, 0]] },
+    ]
+    for (const data of badTracks) {
+      const badPart = { ...first!, angles: data as NonNullable<typeof first>['angles'] }
+      const rig = createHeroSkeleton([{ ...clip, bones: [badPart, ...rest] }], true, factory)
+      expect(rig.draw(ctx, 'shadowblade', anim, 0)).toBe(false)
+    }
+    expect(factory).not.toHaveBeenCalled()
   })
 
   it('rejects cyclic chains before requesting images', () => {

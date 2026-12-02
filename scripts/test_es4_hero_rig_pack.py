@@ -200,6 +200,44 @@ class HeroRigPackerTests(unittest.TestCase):
                 self.assertIn(expected, result.stderr)
                 self.assertFalse(output.exists())
 
+    def test_records_bounded_pose_tracks_without_modifying_crops_or_procedural_motion(self):
+        self.spec["poses"] = ["idle", "attack", "special"]
+        keys = {"idle": [[0, 0], [.5, .04], [1, 0]], "attack": [[0, -.4], [.2, .5], [1, .1]],
+                "special": [[0, .1], [1, -.1]]}
+        self.spec["bones"][0].update(angles=keys, motion=.17)
+        result, output = self.invoke()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["poses"], self.spec["poses"])
+        self.assertEqual(manifest["bones"][0]["angles"], keys)
+        self.assertEqual(manifest["bones"][0]["motion"], .17)
+        self.assertEqual(manifest["bones"][0]["authoredPixels"], [93, 89])
+        self.assertNotIn("angles", manifest["bones"][1])
+
+    def test_rejects_invalid_pose_tracks_before_packing(self):
+        self.spec["poses"] = ["idle", "attack"]
+        cases = [
+            (None, "angles must map declared poses"),
+            ({"run": [[0, 0], [1, 0]]}, "pose is not declared"),
+            ({"attack": [[0, 0]]}, "expected 2–16 keyframes"),
+            ({"attack": [[i / 16, 0] for i in range(17)]}, "expected 2–16 keyframes"),
+            ({"attack": [[0, 0], [0, .1], [1, 0]]}, "phases must increase strictly"),
+            ({"attack": [[0, 0], [1.2, 0]]}, "phases must increase strictly"),
+            ({"attack": [[.1, 0], [1, 0]]}, "phases must be 0 and 1"),
+            ({"attack": [[0, 0], [1, True]]}, "expected two valid coordinates"),
+            ({"attack": [[0, 0], [1, float('inf')]]}, "expected two valid coordinates"),
+            ({"attack": [[0, 0], [1, 0, 0]]}, "expected two valid coordinates"),
+            ({"attack": [[0, 0], [1, 1.6]]}, "radians must be within"),
+            ({"idle": [[0, 0], [1, .3]]}, "looping track must end at its starting angle"),
+        ]
+        for angles, expected in cases:
+            with self.subTest(angles=angles):
+                self.spec["bones"][0]["angles"] = angles
+                result, output = self.invoke()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(expected, result.stderr)
+                self.assertFalse(output.exists())
+
     @unittest.skipUnless(REAL_CONVERTER, "requires actual project towebp and cwebp on PATH")
     def test_actual_polytool_cli_and_exact_roundtrip(self):
         result, output = self.invoke(real=True)
