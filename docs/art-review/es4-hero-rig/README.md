@@ -135,3 +135,5 @@ Crimson Paladin W adds exact dash, preserving the right-hand sword and anatomica
 Wizard W adds exact native hurt recoil with original staff grip, tested against genuine directional damage, surviving idle recovery, and guarded same-hero E fallback on desktop and portrait. Exact hurt is now 3/48. Previous atlas and combat behavior remain unchanged.
 
 Knight NW adds exact directional dash in guarded desktop and portrait Battle using real keyboard and touch input; expected travel, original effects, idle recovery, and same-hero E fallback passed. Exact dash is now 5/48.
+
+Spirit Summoner SE now has exact native windup and hold, verified in desktop and portrait Battle with the original wisp present. The guarded fixture uses a safe same-octant target beyond wisp range and observes the first real projectile through its target hit even when the next normal cooldown begins. Same-hero E fallback passed. No cooldown, invulnerability, gameplay effects or atlas bytes were changed. Exact windup and hold are now 5/48 each.

@@ -71,7 +71,7 @@ interface HeroRigActionSnapshot {
   readonly actionStage: HeroAnimation['actionStage']
   /** Present only during real windup or hold of a staged natural attack cycle. */
   readonly actionPhase?: number
-  readonly shots: ReadonlyArray<Point & { kind: Shot['kind']; direction: number }>
+  readonly shots: ReadonlyArray<Point & { kind: Shot['kind']; direction: number; traceId?: number }>
   readonly swipes: ReadonlyArray<{ direction: number }>
   readonly specialEffects: readonly string[]
   readonly enemies: number
@@ -396,6 +396,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let heroSpecialization: HeroSpecializationAdapter | ClassicHeroActive | null = null
   let heroRigActionReview: {
     hero: Hero; target: Mob; mode: HeroRigReviewMode; baselineDamage: number; specialAt?: number
+    cycleShots?: { ids: WeakMap<Shot, number>; next: number }
     impact?: { at: number; baselineDamageTaken: number; direction: number }
     victory?: { at?: number }
   } | null = null
@@ -972,7 +973,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         !hero || !heroSpecialization || hero.hp <= 0 || hero.dash > 0 || ui.worldEventChoice || ui.settingsOpen ||
         !Number.isInteger(direction) || direction < 0 || direction > 7 ||
         (mode === 'special' && heroSpecialization.snapshot().cooldown > 0) ||
-        (mode === 'cycle' && (walletAccount !== null || hero.inv > 0))) return false
+        (mode === 'cycle' && (walletAccount !== null || hero.inv > 0.45))) return false
 
     const angle = direction * Math.PI / 4
     const forward = { x: Math.cos(angle), y: Math.sin(angle) }
@@ -985,16 +986,28 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     // Keep the Summoner's real companion active but put the target just
     // outside its reach. Solve each standoff on the actual firing-grip ray,
     // so an unrelated wisp hit cannot masquerade as the pending basic cast.
-    const dot = grip.x * forward.x + grip.y * forward.y
-    const gripSquared = grip.x ** 2 + grip.y ** 2
-    const distances = summonRange
-      ? [12, 19, 7, 23, 31, 36].map(margin => Math.sqrt((summonRange + margin) ** 2 - gripSquared + dot ** 2) - dot)
-      : ranged ? mode !== 'basic' ? [96, 112, 80, 128] : [112, 128, 96, 144, 80] : [72, 86, 60, 98]
-    const point = distances.map(distance => ({
-      x: hero.x + grip.x + forward.x * distance,
-      y: hero.y + grip.y + forward.y * distance,
-    })).find(candidate => {
-      const p = resolveObstacleCollision(s.currentScene, candidate.x, candidate.y, 18)
+    const points = summonRange
+      ? [0, .11, -.11, .22, -.22, .31, -.31].flatMap(offset => {
+        const ray = { x: Math.cos(angle + offset), y: Math.sin(angle + offset) }
+        return ([1, -1] as const).flatMap(face => {
+          const origin = getFiringOrigin(s.choice, face)
+          const projection = origin.x * ray.x + origin.y * ray.y
+          const squared = origin.x ** 2 + origin.y ** 2
+          return [12, 19, 7, 23, 31, 36].flatMap(margin => {
+            const distance = Math.sqrt((summonRange + margin) ** 2 - squared + projection ** 2) - projection
+            const x = origin.x + ray.x * distance
+            // Match the real attack's left/right grip decision, including N/S.
+            return (x >= 0 ? 1 : -1) === face
+              ? [{ x: hero.x + x, y: hero.y + origin.y + ray.y * distance }] : []
+          })
+        })
+      })
+      : (ranged ? mode !== 'basic' ? [96, 112, 80, 128] : [112, 128, 96, 144, 80] : [72, 86, 60, 98])
+        .map(distance => ({ x: hero.x + grip.x + forward.x * distance, y: hero.y + grip.y + forward.y * distance }))
+    // Prefer the original exact ray; sweep only within the same octant when a
+    // long-standoff landing point is blocked by a real Battle obstacle.
+    const point = points.find(candidate => {
+      const p = resolveObstacleCollision(s.currentScene, candidate.x, candidate.y, summonRange ? 23 : 18)
       return (!summonRange || Math.hypot(candidate.x - hero.x, candidate.y - hero.y) < hero.range + 18) &&
         Math.hypot(p.x - candidate.x, p.y - candidate.y) < 0.01
     })
@@ -1045,7 +1058,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     // Initialize the same full cooldown that step() sets after any real
     // attack. From here, only the game loop counts down and fires.
     hero.attack = mode === 'cycle' ? hero.delay * hallAttackDelay(s) : Math.max(hero.attack, 2)
-    heroRigActionReview = { hero, target, mode, baselineDamage: mode === 'basic' ? before : s.damageDealt }
+    heroRigActionReview = { hero, target, mode, baselineDamage: mode === 'basic' ? before : s.damageDealt,
+      ...(mode === 'cycle' ? { cycleShots: { ids: new WeakMap(), next: 0 } } : {}) }
     hud()
     return true
   }
@@ -1126,7 +1140,14 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         pose, direction, phase,
         actionStage: (special || striking) ? phase < 0.22 ? 'release' : 'recover' : prep?.stage ?? 'none',
         ...(prep && prep.stage !== 'none' ? { actionPhase: prep.phase } : {}),
-        shots: s.shots.map(({ kind, x, y, vx, vy }) => ({ kind, x, y, direction: actionOctant(Math.atan2(vy, vx)) })),
+        shots: s.shots.map(shot => {
+          const { kind, x, y, vx, vy } = shot
+          const trace = review.cycleShots
+          let traceId = trace?.ids.get(shot)
+          if (trace && traceId === undefined) { traceId = ++trace.next; trace.ids.set(shot, traceId) }
+          return { kind, x, y, direction: actionOctant(Math.atan2(vy, vx)),
+            ...(traceId === undefined ? {} : { traceId }) }
+        }),
         swipes: s.swipes.map(({ a }) => ({ direction: actionOctant(a) })),
         specialEffects: s.content.effects.filter(effect => effect.id.startsWith('combat-vfx:hero-')).map(effect => effect.id),
         enemies: countLivingEnemies(s.mobs, factions?.runtime.enemies),

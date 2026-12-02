@@ -19,7 +19,9 @@
     "idle",
     "run",
     "cast",
-    "special"
+    "special",
+    "windup",
+    "hold"
   ],
   "asset": "hero-rig-atlas.webp",
   "bones": [
@@ -130,6 +132,62 @@
           [
             1,
             0
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.14,
+            0.048
+          ],
+          [
+            0.32,
+            0.103
+          ],
+          [
+            0.51,
+            0.121
+          ],
+          [
+            0.69,
+            0.107
+          ],
+          [
+            0.87,
+            0.089
+          ],
+          [
+            1,
+            0.078
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.078
+          ],
+          [
+            0.17,
+            0.078
+          ],
+          [
+            0.36,
+            0.079
+          ],
+          [
+            0.6,
+            0.079
+          ],
+          [
+            0.83,
+            0.08
+          ],
+          [
+            1,
+            0.08
           ]
         ]
       },
@@ -271,6 +329,62 @@
             1,
             0
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.14,
+            0.011
+          ],
+          [
+            0.32,
+            0.023
+          ],
+          [
+            0.51,
+            0.031
+          ],
+          [
+            0.69,
+            0.032
+          ],
+          [
+            0.87,
+            0.03
+          ],
+          [
+            1,
+            0.026
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.026
+          ],
+          [
+            0.17,
+            0.026
+          ],
+          [
+            0.36,
+            0.027
+          ],
+          [
+            0.6,
+            0.027
+          ],
+          [
+            0.83,
+            0.028
+          ],
+          [
+            1,
+            0.028
+          ]
         ]
       },
       "origin": [
@@ -410,6 +524,62 @@
           [
             1,
             0
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.14,
+            0.018
+          ],
+          [
+            0.32,
+            0.039
+          ],
+          [
+            0.51,
+            0.051
+          ],
+          [
+            0.69,
+            0.049
+          ],
+          [
+            0.87,
+            0.043
+          ],
+          [
+            1,
+            0.038
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.038
+          ],
+          [
+            0.17,
+            0.038
+          ],
+          [
+            0.36,
+            0.039
+          ],
+          [
+            0.6,
+            0.039
+          ],
+          [
+            0.83,
+            0.04
+          ],
+          [
+            1,
+            0.04
           ]
         ]
       },
@@ -591,6 +761,62 @@
             1,
             0
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.14,
+            0.009
+          ],
+          [
+            0.32,
+            0.023
+          ],
+          [
+            0.51,
+            0.035
+          ],
+          [
+            0.69,
+            0.029
+          ],
+          [
+            0.87,
+            0.022
+          ],
+          [
+            1,
+            0.015
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.015
+          ],
+          [
+            0.17,
+            0.015
+          ],
+          [
+            0.36,
+            0.014
+          ],
+          [
+            0.6,
+            0.013
+          ],
+          [
+            0.83,
+            0.013
+          ],
+          [
+            1,
+            0.012
+          ]
         ]
       }
     },
@@ -701,6 +927,62 @@
           [
             1,
             0
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.14,
+            0.01
+          ],
+          [
+            0.32,
+            0.024
+          ],
+          [
+            0.51,
+            0.033
+          ],
+          [
+            0.69,
+            0.037
+          ],
+          [
+            0.87,
+            0.033
+          ],
+          [
+            1,
+            0.027
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.027
+          ],
+          [
+            0.17,
+            0.027
+          ],
+          [
+            0.36,
+            0.027
+          ],
+          [
+            0.6,
+            0.027
+          ],
+          [
+            0.83,
+            0.027
+          ],
+          [
+            1,
+            0.027
           ]
         ]
       },
@@ -841,6 +1123,62 @@
           [
             1,
             0
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.14,
+            0.016
+          ],
+          [
+            0.32,
+            0.031
+          ],
+          [
+            0.51,
+            0.046
+          ],
+          [
+            0.69,
+            0.044
+          ],
+          [
+            0.87,
+            0.038
+          ],
+          [
+            1,
+            0.034
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.034
+          ],
+          [
+            0.17,
+            0.034
+          ],
+          [
+            0.36,
+            0.034
+          ],
+          [
+            0.6,
+            0.035
+          ],
+          [
+            0.83,
+            0.035
+          ],
+          [
+            1,
+            0.035
           ]
         ]
       },
@@ -1022,6 +1360,62 @@
             1,
             0
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.14,
+            -0.013
+          ],
+          [
+            0.32,
+            -0.026
+          ],
+          [
+            0.51,
+            -0.039
+          ],
+          [
+            0.69,
+            -0.034
+          ],
+          [
+            0.87,
+            -0.029
+          ],
+          [
+            1,
+            -0.021
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            -0.021
+          ],
+          [
+            0.17,
+            -0.021
+          ],
+          [
+            0.36,
+            -0.02
+          ],
+          [
+            0.6,
+            -0.018
+          ],
+          [
+            0.83,
+            -0.017
+          ],
+          [
+            1,
+            -0.016
+          ]
         ]
       }
     },
@@ -1132,6 +1526,62 @@
           [
             1,
             0
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.14,
+            -0.036
+          ],
+          [
+            0.32,
+            -0.062
+          ],
+          [
+            0.51,
+            -0.047
+          ],
+          [
+            0.69,
+            -0.014
+          ],
+          [
+            0.87,
+            0.044
+          ],
+          [
+            1,
+            0.077
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.077
+          ],
+          [
+            0.17,
+            0.078
+          ],
+          [
+            0.36,
+            0.081
+          ],
+          [
+            0.6,
+            0.084
+          ],
+          [
+            0.83,
+            0.087
+          ],
+          [
+            1,
+            0.09
           ]
         ]
       },
@@ -1273,6 +1723,62 @@
             1,
             0
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.14,
+            0.016
+          ],
+          [
+            0.32,
+            0.027
+          ],
+          [
+            0.51,
+            0.012
+          ],
+          [
+            0.69,
+            -0.014
+          ],
+          [
+            0.87,
+            -0.028
+          ],
+          [
+            1,
+            -0.043
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            -0.043
+          ],
+          [
+            0.17,
+            -0.042
+          ],
+          [
+            0.36,
+            -0.041
+          ],
+          [
+            0.6,
+            -0.039
+          ],
+          [
+            0.83,
+            -0.037
+          ],
+          [
+            1,
+            -0.035
+          ]
         ]
       },
       "origin": [
@@ -1413,6 +1919,62 @@
             1,
             0
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.14,
+            0.035
+          ],
+          [
+            0.32,
+            0.073
+          ],
+          [
+            0.51,
+            0.047
+          ],
+          [
+            0.69,
+            -0.019
+          ],
+          [
+            0.87,
+            -0.105
+          ],
+          [
+            1,
+            -0.168
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            -0.168
+          ],
+          [
+            0.17,
+            -0.17
+          ],
+          [
+            0.36,
+            -0.174
+          ],
+          [
+            0.6,
+            -0.18
+          ],
+          [
+            0.83,
+            -0.186
+          ],
+          [
+            1,
+            -0.19
+          ]
         ]
       },
       "origin": [
@@ -1552,6 +2114,62 @@
           [
             1,
             0
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.14,
+            0.042
+          ],
+          [
+            0.32,
+            0.076
+          ],
+          [
+            0.51,
+            0.023
+          ],
+          [
+            0.69,
+            -0.072
+          ],
+          [
+            0.87,
+            -0.142
+          ],
+          [
+            1,
+            -0.155
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            -0.155
+          ],
+          [
+            0.17,
+            -0.156
+          ],
+          [
+            0.36,
+            -0.159
+          ],
+          [
+            0.6,
+            -0.162
+          ],
+          [
+            0.83,
+            -0.165
+          ],
+          [
+            1,
+            -0.168
           ]
         ]
       },
@@ -1773,6 +2391,62 @@
             1,
             0
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.14,
+            0.028
+          ],
+          [
+            0.32,
+            0.065
+          ],
+          [
+            0.51,
+            0.1
+          ],
+          [
+            0.69,
+            0.147
+          ],
+          [
+            0.87,
+            0.195
+          ],
+          [
+            1,
+            0.229
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.229
+          ],
+          [
+            0.17,
+            0.23
+          ],
+          [
+            0.36,
+            0.232
+          ],
+          [
+            0.6,
+            0.235
+          ],
+          [
+            0.83,
+            0.238
+          ],
+          [
+            1,
+            0.24
+          ]
         ]
       },
       "origin": [
@@ -1912,6 +2586,62 @@
           [
             1,
             0
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.14,
+            -0.045
+          ],
+          [
+            0.32,
+            -0.085
+          ],
+          [
+            0.51,
+            -0.125
+          ],
+          [
+            0.69,
+            -0.153
+          ],
+          [
+            0.87,
+            -0.139
+          ],
+          [
+            1,
+            -0.116
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            -0.116
+          ],
+          [
+            0.17,
+            -0.115
+          ],
+          [
+            0.36,
+            -0.114
+          ],
+          [
+            0.6,
+            -0.112
+          ],
+          [
+            0.83,
+            -0.11
+          ],
+          [
+            1,
+            -0.108
           ]
         ]
       },
@@ -2053,6 +2783,62 @@
             1,
             0
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.14,
+            -0.072
+          ],
+          [
+            0.32,
+            -0.168
+          ],
+          [
+            0.51,
+            -0.163
+          ],
+          [
+            0.69,
+            -0.08
+          ],
+          [
+            0.87,
+            -0.017
+          ],
+          [
+            1,
+            0.033
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.033
+          ],
+          [
+            0.17,
+            0.036
+          ],
+          [
+            0.36,
+            0.041
+          ],
+          [
+            0.6,
+            0.048
+          ],
+          [
+            0.83,
+            0.055
+          ],
+          [
+            1,
+            0.06
+          ]
         ]
       }
     },
@@ -2087,7 +2873,7 @@
       1792
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Independent ImageGen crops 1bf44ef9-273a-425b-95c0-011949d315d7 SHA-256 02f68c179deb0d0c78d8ab2a2efe77eab0942f6ad41f31b90e763ebc84edb307 and icy-blue staff prop b2be6990-2f54-4561-b3b9-aef73a3caf0a SHA-256 24a7d32d630f5450fa4d5f3874f9651d3d4afe549d2c26d422c9897e6109940d; exact in-game SE cell of src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp used as the character and prop identity reference. Original-pixel isolation of native-alpha sources; draw sizing is runtime only. Anatomically right staff and left open casting hand. The same unscaled staff source is stored as crown and shaft crops with a 4 px overlap concealed by the closed grip; both remain rigid children of the same socket. The stationary leg layers are split at overlapping cuts behind the torso train where the seams are fully covered. No companion, projectile, or extra glow baked into the body. Exact-facing idle and ordinary run Battle review only, no gameplay change. A verified 4 px padded deterministic bottom-left layout preserves both cropped textures and the fixed memory cap. The run uses matched SE authored source poses (src/assets/es2/production/heroes/spirit-summoner/candidates/run-se-keyframes-2026-11-29-batch-55/run-southeast-battle-a01-source.webp SHA-256 85248fb38df0b63eaf5fa2600772991486a324534521f4900915eb313533a939; src/assets/es2/production/heroes/spirit-summoner/candidates/run-se-keyframes-2026-11-29-batch-55/run-southeast-battle-a02-source.webp SHA-256 0c4fe426071c948296787e3238a56ddd9e4b6821696ebaa2abcd4239ee6ad5ac) as silhouette/joint references. The near and far ankles are separated at the sewn drape using native-alpha cuts and guarded native-pixel overlap across the upper knee and inner hem. Independent nine-point cyclic hip, knee, arm and sleeve angles drive a real two-step alternation. Invisible foot anchors follow each shin for ground contact; both cold-blue staff layers remain rigidly attached to the original right grip. Native dimensions and the complete prior idle silhouette are retained. Windup, hold, dash, hurt, death and victory stay on the existing same-hero fallback. Basic cast and Q are distinct right-staff / free-left-hand angular choreographies at the exact SE view, using existing east action studies for staff, palm and shoulder pose reference only (src/assets/es2/production/heroes/spirit-summoner/candidates/attack-e-keyframes-2026-11-26-batch-28/cast-release-key-a-source.webp SHA-256 7e87c88b0ddbb8b3cc601cf322c4b5dbd4cc2106d39b691074e07d82c395a47a; src/assets/es2/production/heroes/spirit-summoner/candidates/attack-e-keyframes-2026-11-27-batch-31/cast-windup-identity-b-source.webp SHA-256 6d2557b2e0dc0b02cb736e8b4e39dfc6193f1612545c93324fd18299784e3888; src/assets/es2/production/heroes/spirit-summoner/candidates/special-e-keyframes-2026-11-27-batch-35/summon-recovery-identity-a-source.webp SHA-256 2c77da26fbecc2daa84125d06bdd2c06aef58f0d26b76d46234c1b5f2252d7bc; src/assets/es2/production/heroes/spirit-summoner/candidates/special-e-keyframes-2026-11-27-batch-36/summon-release-identity-a-source.webp SHA-256 eb66e861e362087d8d7309ccf901ddacaf9483c935ae27cf1ab71c2fd839edc5; src/assets/es2/production/heroes/spirit-summoner/candidates/special-e-keyframes-2026-11-27-batch-38/summon-forward-identity-b-source.webp SHA-256 db2e7df24ce89c0c740a8059ae623ce253fd534166ac16f89edecfa0162b8a50); no source image mirrored, moved into this atlas, or used as VFX. Basic cast is a short forward release and settled recovery. Special has a broader two-arm summon lift, elevated head and delayed cloth settle. The regular Cast clock and Q phase map are authoritative. Independent arcane projectile, physical hit, guardian effect, cooldown and damage remain in Battle; no particles, orb, companion or cloth overlays are baked into these tracks. Unsupported directions and unregistered poses continue to fall back.",
+    "sourceNote": "Independent ImageGen crops 1bf44ef9-273a-425b-95c0-011949d315d7 SHA-256 02f68c179deb0d0c78d8ab2a2efe77eab0942f6ad41f31b90e763ebc84edb307 and icy-blue staff prop b2be6990-2f54-4561-b3b9-aef73a3caf0a SHA-256 24a7d32d630f5450fa4d5f3874f9651d3d4afe549d2c26d422c9897e6109940d; exact in-game SE cell of src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp used as the character and prop identity reference. Original-pixel isolation of native-alpha sources; draw sizing is runtime only. Anatomically right staff and left open casting hand. The same unscaled staff source is stored as crown and shaft crops with a 4 px overlap concealed by the closed grip; both remain rigid children of the same socket. The stationary leg layers are split at overlapping cuts behind the torso train where the seams are fully covered. No companion, projectile, or extra glow baked into the body. Exact-facing idle and ordinary run Battle review only, no gameplay change. A verified 4 px padded deterministic bottom-left layout preserves both cropped textures and the fixed memory cap. The run uses matched SE authored source poses (src/assets/es2/production/heroes/spirit-summoner/candidates/run-se-keyframes-2026-11-29-batch-55/run-southeast-battle-a01-source.webp SHA-256 85248fb38df0b63eaf5fa2600772991486a324534521f4900915eb313533a939; src/assets/es2/production/heroes/spirit-summoner/candidates/run-se-keyframes-2026-11-29-batch-55/run-southeast-battle-a02-source.webp SHA-256 0c4fe426071c948296787e3238a56ddd9e4b6821696ebaa2abcd4239ee6ad5ac) as silhouette/joint references. The near and far ankles are separated at the sewn drape using native-alpha cuts and guarded native-pixel overlap across the upper knee and inner hem. Independent nine-point cyclic hip, knee, arm and sleeve angles drive a real two-step alternation. Invisible foot anchors follow each shin for ground contact; both cold-blue staff layers remain rigidly attached to the original right grip. Native dimensions and the complete prior idle silhouette are retained. Dash, hurt, death and victory stay on the existing same-hero fallback. Basic cast and Q are distinct right-staff / free-left-hand angular choreographies at the exact SE view, using existing east action studies for staff, palm and shoulder pose reference only (src/assets/es2/production/heroes/spirit-summoner/candidates/attack-e-keyframes-2026-11-26-batch-28/cast-release-key-a-source.webp SHA-256 7e87c88b0ddbb8b3cc601cf322c4b5dbd4cc2106d39b691074e07d82c395a47a; src/assets/es2/production/heroes/spirit-summoner/candidates/attack-e-keyframes-2026-11-27-batch-31/cast-windup-identity-b-source.webp SHA-256 6d2557b2e0dc0b02cb736e8b4e39dfc6193f1612545c93324fd18299784e3888; src/assets/es2/production/heroes/spirit-summoner/candidates/special-e-keyframes-2026-11-27-batch-35/summon-recovery-identity-a-source.webp SHA-256 2c77da26fbecc2daa84125d06bdd2c06aef58f0d26b76d46234c1b5f2252d7bc; src/assets/es2/production/heroes/spirit-summoner/candidates/special-e-keyframes-2026-11-27-batch-36/summon-release-identity-a-source.webp SHA-256 eb66e861e362087d8d7309ccf901ddacaf9483c935ae27cf1ab71c2fd839edc5; src/assets/es2/production/heroes/spirit-summoner/candidates/special-e-keyframes-2026-11-27-batch-38/summon-forward-identity-b-source.webp SHA-256 db2e7df24ce89c0c740a8059ae623ce253fd534166ac16f89edecfa0162b8a50); no source image mirrored, moved into this atlas, or used as VFX. Basic cast is a short forward release and settled recovery. Special has a broader two-arm summon lift, elevated head and delayed cloth settle. The regular Cast clock and Q phase map are authoritative. Independent arcane projectile, physical hit, guardian effect, cooldown and damage remain in Battle; no particles, orb, companion or cloth overlays are baked into these tracks. Unsupported directions and unregistered poses continue to fall back. SE natural windup is a one-shot counterload of the anatomically right icy staff: the crown draws back while the free left hand gathers, then reopens toward the actual SE cast line. Hold is a short braced alignment, never a loop or a release. Each active joint matches windup endpoint to hold entry and hold exit to the verified SE basic-cast entry; the rigid staff layers share a single right-grip transform throughout. The real cooldown, underlying locomotion phase and projectile launch rules are unchanged. No companions, premature bolt, glow or particles are included in the pose. Native atlas, idle/run/cast/Q tracks, alpha and ground sockets are unchanged. Windup and hold remain QA_PENDING.",
     "authoredBodyBounds": [
       16.070588235294117,
       11.610837438423646,

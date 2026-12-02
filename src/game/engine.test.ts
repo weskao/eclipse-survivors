@@ -911,9 +911,9 @@ describe('guarded hero rig action QA', () => {
       vi.stubEnv('DEV', false)
       try { expect(engine.testApi.prepareHeroRigAttackCycle(4)).toBe(false) }
       finally { vi.unstubAllEnvs() }
-      hero.inv = 0.2
+      hero.inv = 0.8
       expect(engine.testApi.prepareHeroRigAttackCycle(4)).toBe(false)
-      expect(hero.inv).toBe(0.2)
+      expect(hero.inv).toBe(0.8)
       hero.inv = 0
       engine.togglePause()
       expect(engine.testApi.prepareHeroRigAttackCycle(4)).toBe(false)
@@ -1004,6 +1004,35 @@ describe('guarded hero rig action QA', () => {
         expect(distance).toBeLessThan(hero.range + target.r)
         expect(engine.testApi.heroRigAction).toMatchObject({ direction, companions: ['wisp'], shots: [], damageDelta: 0 })
       }
+    })
+  })
+
+  it('tracks the real first long-range QA projectile across the next preparation', () => {
+    qaUrl(flags, () => {
+      engine.selectHero('spirit-summoner')
+      engine.selectRunMode('standard')
+      engine.start()
+      expect(engine.testApi.prepareHeroRigAttackCycle(1)).toBe(true)
+      const read = () => engine.testApi.heroRigAction!
+      const baselineHp = read().targetHp
+      const next = () => engine.advance(1 / 120)
+      for (let i = 0; i < 160 && !read().shots.length; i++) next()
+      const first = read().shots[0]!
+      expect(first).toMatchObject({ direction: 1, kind: 'magic', traceId: 1 })
+      let laterPrepWhileInFlight = false
+      for (let i = 0; i < 160 && read().shots.some(shot => shot.traceId === first.traceId); i++) {
+        const frame = read()
+        if (frame.actionStage === 'windup') laterPrepWhileInFlight = true
+        expect(frame.targetHp).toBe(baselineHp)
+        expect(frame.damageDelta).toBe(0)
+        next()
+      }
+      const resolved = read()
+      expect(laterPrepWhileInFlight).toBe(true)
+      expect(resolved.shots.some(shot => shot.traceId === first.traceId)).toBe(false)
+      expect(resolved.shots[0]?.traceId).toBeGreaterThan(first.traceId!)
+      expect(resolved.targetHp).toBeLessThan(baselineHp)
+      expect(resolved.damageDelta).toBeGreaterThan(0)
     })
   })
 

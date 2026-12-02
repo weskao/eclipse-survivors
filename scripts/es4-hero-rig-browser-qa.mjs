@@ -140,11 +140,13 @@ function observeCanvas({ hero, classic, quality, noWebgl, combat, impact, victor
         const cycle = window.__heroRigQa.attackCycle
         if (cycle?.active && action) {
           // Later drawImage calls complete this Canvas frame object.
-          if (prep && cycle.released) cycle.nextCycle = frame
-          else if (prep || !cycle.released && action.effect && action.actionStage === 'release' &&
-              (draw.pose === 'attack' || draw.pose === 'cast')) {
+          if (!cycle.released && (prep || action.effect && action.actionStage === 'release' &&
+              (draw.pose === 'attack' || draw.pose === 'cast'))) {
             cycle.frames.push({ frame, draw })
-            if (!prep) cycle.released = true
+            if (!prep) {
+              cycle.released = true
+              cycle.projectiles = action.shots.map(shot => shot.traceId)
+            }
           }
         }
         renders.set(frame, draw)
@@ -317,8 +319,12 @@ async function captureAttackCycle(page, direction, pose, path) {
         capturedAt = frame
       }
       const action = window.__test.heroRigAction
-      if (cycle.nextCycle) stop('A second attack cycle began before the original release and hit were verified')
-      else if (cycle.released && action?.damageDelta > 0) {
+      // A long-range projectile can still be in flight when the next cooldown
+      // enters windup. Finish on the original shot's disappearance and the
+      // canonical target's HP loss, not on a later release's visuals.
+      const firstResolved = cycle.projectiles?.every(id => Number.isInteger(id) &&
+        !action?.shots.some(shot => shot.traceId === id))
+      if (cycle.released && firstResolved && action?.damageDelta > 0) {
         if (!capture) stop('No exact Canvas paint for the requested preparation stage')
         else stop(null, { frames: cycle.frames, baselineHp: cycle.baselineHp,
           action, capturedAt, shot: capture.toDataURL() })
@@ -330,13 +336,16 @@ async function captureAttackCycle(page, direction, pose, path) {
         requestAnimationFrame(next)
       }
     }
-    // Arm before the fixture; neither clock nor release are overridden.
-    requestAnimationFrame(next)
-    if (!window.__test.prepareHeroRigAttackCycle(direction)) {
-      stop('Could not stage the canonical attack preparation fixture')
-      return
+    // Wait for naturally expiring pre-fixture invulnerability. Losing health
+    // on the way to the intended facing must not require rewriting that state.
+    const stage = () => {
+      if (window.__test.prepareHeroRigAttackCycle(direction)) {
+        cycle.baselineHp = window.__test.heroRigAction?.targetHp
+        requestAnimationFrame(next)
+      } else if (performance.now() < deadline - 4500) requestAnimationFrame(stage)
+      else stop('Could not stage the canonical attack preparation fixture')
     }
-    cycle.baselineHp = window.__test.heroRigAction?.targetHp
+    stage()
   }), { direction, pose, path })
 }
 
