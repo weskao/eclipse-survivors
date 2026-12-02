@@ -42,10 +42,10 @@ describe('isolated A07 / A10 environment oaths', () => {
     expect(rule.radius + 17).toBeLessThan(172 * rule.warningSeconds)
     s.time = circle.releaseAt
     tickOathWorld(s, hooks, 17)
-    expect(s.damageTaken).toBeCloseTo(rule.damage * s.difficulty.modifiers.enemyDamage)
+    expect(s.damageTaken).toBeCloseTo(rule.damage * s.difficulty!.modifiers.enemyDamage)
     s.hero!.inv = 0
     tickOathWorld(s, hooks, 17)
-    expect(s.damageTaken).toBeCloseTo(rule.damage * s.difficulty.modifiers.enemyDamage)
+    expect(s.damageTaken).toBeCloseTo(rule.damage * s.difficulty!.modifiers.enemyDamage)
   })
   it('uses the same corruption ring for warning and hit, rejects expired hits and never overlaps boss combat', () => {
     const { s, hooks, rule } = setup('eclipse-corruption')
@@ -83,5 +83,19 @@ describe('isolated A07 / A10 environment oaths', () => {
     expect(s.oathWorld!.nextAt).toBe(s.time + rule.firstWarningAt)
     resetRun(s)
     expect(s.oathWorld).toBeUndefined()
+  })
+  it('keeps a safe central pocket if a full-circle warning cannot be escaped at current movement speed', () => {
+    const { s, hooks, rule } = setup('soul-sanctum')
+    tickOathWorld(s, hooks, 17)
+    s.time = rule.firstWarningAt
+    tickOathWorld(s, hooks, 17)
+    s.hero!.speed = 1
+    s.time = s.oathWorld!.nextAt
+    tickOathWorld(s, hooks, 17)
+    const h = s.oathWorld!.hazard!
+    expect(h.innerRadius).toBe(rule.innerRadius)
+    s.time = h.releaseAt
+    tickOathWorld(s, hooks, 17)
+    expect(s.damageTaken).toBe(0)
   })
 })

@@ -2,6 +2,7 @@ import { BALANCE } from '../../config'
 import { damageHero } from '../../combat'
 import type { GameHooks, GameState } from '../../types'
 import { runModifiers } from './run-config'
+import { clearApproach, pointIsClear, radialPoint } from '../../world'
 
 type EnvironmentOath = 'soul-sanctum' | 'eclipse-corruption'
 export interface OathHazard {
@@ -16,6 +17,18 @@ const rules = BALANCE.difficulties.environmentOathCandidates
 export function oathHazardContains(h: OathHazard, x: number, y: number, padding: number): boolean {
   const d2 = (x-h.x)**2+(y-h.y)**2
   return d2 <= (h.radius+padding)**2 && (h.innerRadius===0 || d2 >= Math.max(0,h.innerRadius-padding)**2)
+}
+
+/** Only on circle warning creation: at most eight cached terrain queries. */
+function hasCircleEscape(s: GameState, actorRadius: number, radius: number, seconds: number): boolean {
+  const hero=s.hero!
+  const reach=radius+actorRadius+1
+  if (hero.speed*seconds<reach) return false
+  for(let i=0;i<8;i++){
+    const target=radialPoint(hero,i/8,reach)
+    if(pointIsClear(s.currentScene,target,actorRadius)&&clearApproach(s.currentScene,hero,target,actorRadius))return true
+  }
+  return false
 }
 
 /** One run-owned warning; no additional actor scan, timer, listener or catch-up attacks. */
@@ -41,7 +54,7 @@ export function tickOathWorld(s: GameState, hooks: GameHooks, actorRadius: numbe
   if (s.mode!=='play' || hero.hp<=0) return
   if(h && now>=h.clearAt)w.hazard=undefined
   if(w.hazard || now<w.nextAt)return
-  const ring=kind==='eclipse-corruption'||w.cycle%2===0
+  const ring=kind==='eclipse-corruption'||w.cycle%2===0||!hasCircleEscape(s,actorRadius,rule.radius,rule.warningSeconds)
   w.cycle++
   const releaseAt=now+rule.warningSeconds
   w.hazard={x:hero.x,y:hero.y,radius:rule.radius,innerRadius:ring?rule.innerRadius:0,start:now,releaseAt,clearAt:releaseAt+rule.releaseVisualSeconds,released:false}
