@@ -78,6 +78,7 @@ jobs:
           VITE_ES4_HALL=1 VITE_ES2_UNLOCKED=1 VITE_ES2_FIREBASE_EMULATOR=0 pnpm exec vite --host 127.0.0.1 --port 4173 --strictPort > /tmp/es4-hall.log 2>&1 &
           for i in {1..40}; do curl -sf http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           curl -fsS http://127.0.0.1:4173/ >/dev/null
+          node scripts/es4-lobby-viewport-browser-qa.mjs
           node scripts/es4-controls-browser-qa.mjs
           if [ "$GITHUB_REF_NAME" = 'feature/es5-stage-06-hero-trials' ]; then
             node scripts/es5-build-lab-browser-qa.mjs || lab_status=$?
@@ -96,6 +97,7 @@ jobs:
         with:
           name: es4-hall-browser-evidence
           path: |
+            artifacts/es4-lobby-viewport-browser/
             artifacts/es4-hall-browser/
             artifacts/es4-controls-browser/
             artifacts/es4-result-skills-browser/
