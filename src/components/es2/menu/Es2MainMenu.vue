@@ -68,6 +68,40 @@ function toggleExpeditionPage(): void {
   page.value = page.value === 'heroes' ? 'modes' : 'heroes'
   void nextTick(() => { if (menu.value) menu.value.scrollTop = 0 })
 }
+const lobby = useTemplateRef('lobby')
+// Browser-owned chrome is not DOM: follow the geometry exposed by the browser,
+// and let CSS env() independently handle the current device/edge-to-edge inset.
+watchPostEffect(onCleanup => {
+  const root = lobby.value
+  const viewport = window.visualViewport
+  if (!root || !viewport) return
+  const set = (property: string, value: string) => {
+    if (root.style.getPropertyValue(property) === value) return
+    if (value) root.style.setProperty(property, value)
+    else root.style.removeProperty(property)
+  }
+  const sync = () => {
+    const valid = viewport.scale === 1 && Number.isFinite(viewport.height) &&
+      viewport.height > 0 && Number.isFinite(viewport.offsetTop)
+    // Round both edges inward so the dock never falls into a fractional occlusion.
+    const top = Math.max(0, Math.ceil(viewport.offsetTop))
+    const height = Math.floor(viewport.offsetTop + viewport.height) - top
+    const usable = valid && height > 0
+    set('--es2-lobby-viewport-top', usable ? top + 'px' : '')
+    set('--es2-lobby-viewport-height', usable ? height + 'px' : '')
+  }
+  sync()
+  viewport.addEventListener('resize', sync)
+  viewport.addEventListener('scroll', sync)
+  window.addEventListener('resize', sync)
+  window.addEventListener('pageshow', sync)
+  onCleanup(() => {
+    viewport.removeEventListener('resize', sync)
+    viewport.removeEventListener('scroll', sync)
+    window.removeEventListener('resize', sync)
+    window.removeEventListener('pageshow', sync)
+  })
+})
 const menu = useTemplateRef('menu')
 watch(() => props.archiveView, async () => {
   heroDetails.clear()
@@ -100,7 +134,7 @@ const classicIds = heroes.map(hero => hero.id)
 const moveHero = (event: KeyboardEvent, id: JobId): void => { void moveHeroSelection(event, id, classicIds, selectClassic) }
 </script>
 <template>
-  <main class="es2-menu" :class="{ 'es2-menu--archive': archiveView !== 'main' }" :data-es2-menu-page="page"
+  <main ref="lobby" class="es2-menu" :class="{ 'es2-menu--archive': archiveView !== 'main' }" :data-es2-menu-page="page"
     :aria-label="t('Eclipse Survivors 主選單')">
     <div class="es2-menu-backdrop" aria-hidden="true"><img v-image-shimmer="ART_URLS.courtyard" :src="ART_URLS.courtyard" alt="" /><img v-image-shimmer="sceneIllustration" class="es2-menu-scene" :src="sceneIllustration" data-es2-biome-scene alt="" decoding="async" /></div>
     <div ref="menu" class="es2-menu-scroll">
