@@ -86,7 +86,7 @@ All 48 exact idle facings now pass native 3× calibrated crop checks, including 
 | Knight | E, SE, S, SW, W, NW, N, NE | E, S, W, NE |
 | Ranger | E, SE, S, SW, W, NW, N, NE | E, SE, S, W |
 | Wizard | E, SE, S, SW, W, NW, N, NE | E, SE, S, W |
-| Shadowblade | E, SE, S, SW, W, NW, N, NE | E, SE |
+| Shadowblade | E, SE, S, SW, W, NW, N, NE | E, SE, S |
 | Spirit Summoner | E, SE, S, SW, W, NW, N, NE | E, SE |
 | Crimson Paladin | E, SE, S, SW, W, NW, N, NE | SE, S, W |
 
@@ -147,3 +147,5 @@ Crimson Paladin N adds exact native hurt: rear-cloak follow-through and independ
 Ranger E now uses exact native left-bow basic release and a separately keyed Startrace Q. Guarded desktop and portrait Battle demonstrated the original arrow, real hit, Q effect/cooldown, idle recovery and same-hero SW fallback. Only native angular tracks changed. Basic and Q each now cover 18/48.
 
 Wizard W now uses exact native basic cast and Q while preserving previously verified west hurt. Desktop and portrait guarded the real magic projectile, Q area effect, damage, recovery and same-hero SW fallback. The right-hand staff remains on the original grip; the separately articulated open left palm leads the two distinct motions. Basic and Q each now cover 19/48.
+
+Ranger NW now shows exact native defeat and victory. Both desktop and portrait proved real zero-HP defeat settling at phase 1 and holding through three stable Canvas paints, a real Quick boss kill with a complete victory-loop wrap, and same-hero E outcome fallback. The battle QA runner now supports exact per-hero facing matrices, preserves per-case evidence, and retries one browser transport closure in a fresh process without suppressing assertion failures or allowing external network access. Shadowblade S adds distinct exact dagger basic and Q; real effects, stealth, damage, idle recovery and SW controls passed both devices. Development review totals: basic and Q 20/48 each; death and victory 2/48 each.

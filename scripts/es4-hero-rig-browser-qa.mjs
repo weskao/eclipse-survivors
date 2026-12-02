@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
+import { appendFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { platform, release } from 'node:os'
 import { posix } from 'node:path'
 import { chromium, webkit } from 'playwright'
@@ -32,8 +32,24 @@ assert.ok(!onlyPoses || (mode === 'review' && onlyPoses.every(pose => reviewPose
   'ES4_HERO_RIG_POSES must select idle, run, attack, cast, special, dash, hurt, death, victory, windup and/or hold in review mode')
 assert.ok(!actionFallbackOnly || (onlyPoses?.length && onlyPoses.every(pose => actionPoses.includes(pose))),
   'ES4_HERO_RIG_ACTION_FALLBACK=1 requires explicit attack, cast, special, dash, hurt, death, victory, windup and/or hold pose filters')
+// Pin one or more exact facings for each named hero in a single browser session.
+const allHeroes = ['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin']
+const matrix = process.env.ES4_HERO_RIG_MATRIX?.toLowerCase()
+const matrixFacings = new Map()
+if (matrix) {
+  assert.ok(mode === 'review' && !onlyFacings && !process.env.ES4_HERO_RIG_HERO &&
+    !actionFallbackOnly && onlyPoses?.length, 'A review matrix requires explicit poses and replaces individual facing/hero filters')
+  for (const entry of matrix.split(',')) {
+    const [hero, facings, extra] = entry.split(':')
+    const facingList = facings?.split('+') ?? []
+    assert.ok(!extra && allHeroes.includes(hero) && !matrixFacings.has(hero) &&
+      facingList.length && new Set(facingList).size === facingList.length &&
+      facingList.every(facing => /^(e|se|s|sw|w|nw|n|ne)$/.test(facing)), 'Invalid review matrix entry: ' + entry)
+    matrixFacings.set(hero, facingList)
+  }
+}
 const reportSuffix = [process.env.ES4_HERO_RIG_ENGINES, process.env.ES4_HERO_RIG_DEVICE, process.env.ES4_HERO_RIG_HERO,
-  process.env.ES4_HERO_RIG_FACINGS, process.env.ES4_HERO_RIG_POSES, actionFallbackOnly && 'action-fallback']
+  process.env.ES4_HERO_RIG_FACINGS, process.env.ES4_HERO_RIG_POSES, matrix && matrix.replace(/[+:]/g, '-'), actionFallbackOnly && 'action-fallback']
   .filter(Boolean).map(value => value.replaceAll(',', '-')).join('-')
 const reportPath = `${output}/report${reportSuffix ? '-' + reportSuffix : ''}.json`
 const devices = [
@@ -43,8 +59,8 @@ const devices = [
   { name: 'landscape', width: 874, height: 402, quality: 'medium', dpr: 2, touch: true },
   { name: 'tablet', width: 768, height: 1024, quality: 'high', dpr: 2, touch: true },
 ].filter(device => !process.env.ES4_HERO_RIG_DEVICE || device.name === process.env.ES4_HERO_RIG_DEVICE)
-const heroes = ['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin']
-  .filter(hero => !process.env.ES4_HERO_RIG_HERO || hero === process.env.ES4_HERO_RIG_HERO)
+const heroes = allHeroes.filter(hero => matrix ? matrixFacings.has(hero)
+  : !process.env.ES4_HERO_RIG_HERO || hero === process.env.ES4_HERO_RIG_HERO)
 assert.ok(devices.length && heroes.length)
 await mkdir(output, { recursive: true })
 const manifestDirectory = 'docs/art-review/es4-hero-rig'
@@ -191,7 +207,9 @@ async function holdDirection(page, [keys, dx, dy], touch) {
       pressDash: () => page.keyboard.press('Space'),
     }
   }
-  const bounds = await page.locator('[data-testid="es2-stick"]').boundingBox()
+  const stickControl = page.locator('[data-testid="es2-stick"]')
+  await stickControl.waitFor({ state: 'visible', timeout: 12000 })
+  const bounds = await stickControl.boundingBox({ timeout: 12000 })
   assert.ok(bounds, 'on-screen movement control is unavailable')
   const radius = Math.min(bounds.width, bounds.height) * .38 / Math.hypot(dx, dy)
   const x = bounds.x + bounds.width / 2 + dx * radius
@@ -242,7 +260,7 @@ async function move(page, direction, touch, during) {
       return at && velocity && window.__test.pose === 'run' && Math.hypot(velocity.x, velocity.y) > 1 &&
         (Math.round(Math.atan2(velocity.y, velocity.x) * 4 / Math.PI) + 8) % 8 === direction &&
         (!dx || dx * (at.x - before.x) > 8) && (!dy || dy * (at.y - before.y) > 8)
-    }, { before, dx, dy, direction }, { timeout: 5000 })
+    }, { before, dx, dy, direction }, { timeout: 12000 })
     await during?.(held)
   } finally {
     await held.release()
@@ -480,12 +498,20 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
     // only invoke a route's handler for the initial URL of a redirect chain.
     const deadRoute = error => closingContext || !browser.isConnected() ||
       /Target (?:page, context or browser )?(?:has been )?closed|Target crashed|Request context disposed/i.test(String(error))
+    const rejectLocal = async error => {
+      if (deadRoute(error)) return
+      errors.push(`Loopback asset ${url.pathname}: ${error.message}`)
+      try { await route.abort('failed') } catch (abortError) {
+        if (!deadRoute(abortError)) errors.push(String(abortError))
+      }
+    }
     let response
     try {
-      response = await route.fetch({ maxRedirects: 0 })
+      // Retry only a transient loopback connection reset. Never follow a redirect.
+      response = await route.fetch({ maxRedirects: 0, maxRetries: 1 })
     } catch (error) {
-      if (deadRoute(error)) return
-      throw error
+      await rejectLocal(error)
+      return
     }
     try {
       const redirect = response.headers().location
@@ -495,6 +521,8 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
         return await route.abort('blockedbyclient')
       }
       return await route.fulfill({ response })
+    } catch (error) {
+      await rejectLocal(error)
     } finally {
       try {
         await response.dispose()
@@ -502,7 +530,7 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
         // A delayed local asset can outlive a closing/crashed Playwright
         // context. Leave the guard active through teardown; do not turn a
         // disposal-only rejection into an uncaught process failure.
-        if (!deadRoute(error)) throw error
+        if (!deadRoute(error)) errors.push(String(error))
       }
     }
   })
@@ -534,7 +562,9 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
     const stageBattle = async () => {
       if (mode === 'review') assert.equal(await page.evaluate(() => window.__test.prepareHeroActiveVideo()), true)
     }
-    await stageBattle()
+    // Combat scenarios stage their own canonical target after trusted movement;
+    // the ambient visual showcase swarm is only useful to locomotion reviews.
+    if (!combat) await stageBattle()
     const path = expectRig ? manifest.urlPath : undefined
     const idleManifest = combat ? [...manifests.values()].find(clip =>
       clip.hero === hero && clip.direction === manifest.direction && clip.poses.includes('idle')) : undefined
@@ -559,6 +589,7 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
     let dashBaseline
     let impactBaseline
     let finalImpactHp
+    let resultMotion
     let attackCycle
     if (preparation) {
       stage = 'move with real controls to the exact attack preparation facing'
@@ -603,6 +634,21 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
       idleOwnership = { before, after: null }
       actionOutcome = await page.evaluate(() => window.__test.heroRigAction)
       captured = { shot, data: await sample(page, baseline.frame, undefined, true) }
+      stage = 'verify that the victory phase completes and repeats'
+      const wrap = await page.waitForFunction(({ after, dir, path }) => {
+        const samples = [...window.__heroRigQa.renders].filter(([id, draw]) => id > after &&
+          draw.pose === 'victory' && draw.action?.direction === dir && draw.action.effect &&
+          (path ? draw.rig.some(part => part.src.endsWith(path)) && !draw.fallback.length
+            : draw.fallback.length && !draw.rig.length))
+        for (let i = 1; i < samples.length; i++) {
+          const previous = samples[i - 1][1].action.phase
+          const current = samples[i][1].action.phase
+          if (previous >= .90 && current <= .10) return { before: previous, after: current }
+        }
+        return false
+      }, { after: baseline.frame, dir: manifest.direction, path }, { timeout: 15000 })
+      resultMotion = { wrap: await wrap.jsonValue() }
+      await wrap.dispose()
     } else if (impact) {
       stage = 'move to the pre-impact facing'
       await move(page, manifest.direction, touch)
@@ -636,6 +682,22 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
       actionOutcome = await page.evaluate(() => window.__test.heroRigAction)
       finalImpactHp = await page.evaluate(() => window.__test.hp)
       captured = { shot, data: await sample(page, impactBaseline.frame, undefined, true) }
+      if (impact === 'death') {
+        stage = 'verify the exact defeat pose settles and holds'
+        const stable = await page.waitForFunction(({ after, dir, path }) => {
+          const samples = [...window.__heroRigQa.renders].filter(([id, draw]) => id > after &&
+            draw.pose === 'death' && draw.action?.direction === dir && draw.action.effect && draw.action.phase === 1 &&
+            (path ? draw.rig.some(part => part.src.endsWith(path)) && !draw.fallback.length
+              : draw.fallback.length && !draw.rig.length))
+          if (samples.length < 3) return false
+          const last = samples.slice(-3)
+          const signature = draw => draw.rig.map(part => part.angle.toFixed(4)).join(',')
+          return last.every(([, draw]) => signature(draw) === signature(last[0][1]))
+            ? { phase: 1, settledFrames: last.map(([id]) => id) } : false
+        }, { after: impactBaseline.frame, dir: manifest.direction, path }, { timeout: 15000 })
+        resultMotion = { defeat: await stable.jsonValue() }
+        await stable.dispose()
+      }
     } else if (pose === 'dash') {
       stage = 'move to the pre-dash facing'
       await move(page, manifest.direction, touch)
@@ -675,12 +737,12 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
       // For Q the existing fixture primes aim through a real attack and
       // isolates one stationary target. Let that priming attack recover
       // first, then observe exact idle independently of auto-aiming mobs.
-      if (pose === 'special') {
-        stage = 'prepare real Q target'
-        await stageAction()
-      }
+      stage = 'prime exact aim before real action'
+      if (pose === 'special') await stageAction()
+      else assert.equal(await page.evaluate(direction => window.__test.prepareHeroRigAction(direction, 'special'),
+        manifest.direction), true, label + " failed to aim-prime the canonical idle")
       stage = 'verify pre-action idle'
-      const before = await waitForIdle(pose === 'special' ? manifest.direction : undefined)
+      const before = await waitForIdle(manifest.direction)
       const action = page.locator(`.es2-hero-special[data-hero="${hero}"] [data-hero-special]`)
       if (pose === 'special') assert.equal(await action.getAttribute('data-ready'), 'true', `${label} Q not ready`)
       stage = 'armed real action capture'
@@ -907,6 +969,7 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
       rigDecodedBytes: data.decoded.reduce((sum, [, [width, height]]) => sum + width * height * 4, 0),
       frameTiming: combat ? undefined : frameTimes(data.recent),
       runFallback, runIdleFallback, idleOwnership, motionFrames, motionSamples, actionEvidence,
+      ...(resultMotion ? { resultMotion } : {}),
       input: touch ? engine === 'chromium' ? 'touch joystick' : 'pointer joystick' : 'keyboard',
       blockedOrigins: [...blockedOrigins].sort(), switching,
     }
@@ -919,31 +982,47 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
     throw new Error(`${error.message}\n${JSON.stringify({ stage, requests, errors, blockedOrigins: [...blockedOrigins].sort(), ...diagnostics })}`, { cause: error })
   } finally {
     closingContext = true
-    if (browser.isConnected()) await context.close()
+    if (browser.isConnected()) await context.close().catch(error => { if (!rendererClosed(error)) throw error })
   }
 }
 
 const results = []
 const failures = []
+const transientFailures = []
+const caseJournal = reportPath.replace(/\.json$/, '-cases.jsonl')
+const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
+const revision = git('rev-parse', 'HEAD')
+const workingTree = git('status', '--short', '--untracked-files=no')
+await writeFile(caseJournal, JSON.stringify({ revision, workingTree, target: target.href, mode }) + '\n')
+const logCase = entry => appendFile(caseJournal, JSON.stringify(entry) + '\n')
+const rendererClosed = error => /Target (?:page, context or browser )?(?:has been )?closed|Target crashed|Browser closed|Connection closed|ECONNRESET/i.test(String(error.message).split('\n')[0])
 for (const engine of engines) for (const device of devices) {
   const driver = { chromium, webkit }[engine]
   assert.ok(driver, `Unknown browser ${engine}`)
   const args = ['--no-sandbox']
   const lowMemory = engine === 'chromium' && process.env.ES4_HERO_RIG_LOW_MEMORY === '1'
   if (lowMemory) args.push('--disable-gpu', '--disable-accelerated-2d-canvas', '--disable-dev-shm-usage', '--renderer-process-limit=2')
-  const browser = await driver.launch({ headless: true, ...(engine === 'chromium' ? { args } : {}) })
+  const launch = () => driver.launch({ headless: true, ...(engine === 'chromium' ? { args } : {}) })
+  let browser
   try {
     for (const hero of heroes) {
       const clips = [...manifests.values()].filter(clip => clip.hero === hero)
       const primary = clips.find(clip => clip.primary && clip.poses.includes('idle'))
       if (mode === 'review') assert.ok(primary, `No primary idle review manifest for ${hero}`)
-      const selectedClips = clips.filter(clip => !onlyFacings || onlyFacings.includes(octants[clip.direction]))
+      const selectedFacings = matrixFacings.get(hero) ?? onlyFacings
+      const selectedClips = clips.filter(clip => !selectedFacings || selectedFacings.includes(octants[clip.direction]))
+      const baseAction = ['wizard', 'spirit-summoner'].includes(hero) ? 'cast' : 'attack'
+      if (matrix) for (const facing of selectedFacings) {
+        const selected = selectedClips.find(clip => octants[clip.direction] === facing)
+        const required = onlyPoses.filter(pose => !['cast', 'attack'].includes(pose) || pose === baseAction)
+        assert.ok(required.length && required.every(pose => selected?.poses.includes(pose)),
+          'Missing exact review pose for ' + hero + ':' + facing + ' (' + required.join(', ') + ')')
+      }
       const cases = mode === 'review' ? selectedClips.flatMap(clip =>
         (onlyPoses ?? reviewPoses).filter(pose => !actionFallbackOnly && clip.poses.includes(pose) &&
           (onlyFacings || onlyPoses || device.name === 'desktop' || clip === primary || pose !== 'idle'))
           .map(pose => ['rig', clip, pose])) : [['fallback']]
       if (mode === 'review') {
-        const baseAction = ['wizard', 'spirit-summoner'].includes(hero) ? 'cast' : 'attack'
         const verifyFallback = actionFallbackOnly ? onlyPoses.filter(pose => pose === 'special' || pose === 'dash' || pose === 'victory' ||
           impactPoses.includes(pose) || preparationPoses.includes(pose) || pose === baseAction)
           : [...new Set(cases.map(([, , pose]) => pose).filter(pose => actionPoses.includes(pose)))]
@@ -956,9 +1035,9 @@ for (const engine of engines) for (const device of devices) {
           }
         }
       }
-      if (mode === 'review' && (onlyFacings || onlyPoses)) {
+      if (mode === 'review' && (selectedFacings || onlyPoses)) {
         // A pose may legitimately be present for only some selected heroes.
-        if (process.env.ES4_HERO_RIG_HERO || (onlyFacings && !onlyPoses)) {
+        if (matrix || process.env.ES4_HERO_RIG_HERO || (onlyFacings && !onlyPoses)) {
           assert.ok(cases.length, `No requested review facing/pose for ${hero}`)
         }
       }
@@ -967,27 +1046,47 @@ for (const engine of engines) for (const device of devices) {
         if (hero === 'knight') cases.push(['no-webgl', primary, 'idle'], ['no-opt-in', primary, 'idle'])
       }
       for (const [kind, manifest, pose] of cases) {
-        try {
-          const result = await runBattle(browser, engine, device, hero, kind, manifest, pose)
-          results.push(result)
-          console.log('PASS', result.label, result.rigFrames, 'rig frames', result.fallbackFrames, 'fallback frames')
-        } catch (error) {
-          const label = battleLabel(engine, device, hero, kind, manifest, pose)
-          failures.push({ label, error: error.message })
-          console.error('FAIL', label, error.message)
+        const label = battleLabel(engine, device, hero, kind, manifest, pose)
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            if (!browser?.isConnected()) browser = await launch()
+            const result = await runBattle(browser, engine, device, hero, kind, manifest, pose)
+            results.push(result)
+            await logCase({ result, attempt })
+            console.log('PASS', result.label, result.rigFrames, 'rig frames', result.fallbackFrames, 'fallback frames')
+            break
+          } catch (error) {
+            if (!attempt && (rendererClosed(error) || browser && !browser.isConnected())) {
+              const transient = { label, error: error.message }
+              transientFailures.push(transient)
+              await logCase({ transient })
+              console.warn('RETRY', label, 'after transient browser/transport closure')
+              await browser?.close().catch(() => {})
+              browser = undefined
+            } else {
+              const failure = { label, error: error.message }
+              failures.push(failure)
+              await logCase({ failure, attempt })
+              console.error('FAIL', label, error.message)
+              break
+            }
+          } finally {
+            // Keep large review matrices independent at process level as
+            // well as context level; release native textures between cases.
+            if (matrix && browser) { await browser.close().catch(() => {}); browser = undefined }
+          }
         }
       }
     }
   } finally {
-    await browser.close()
+    await browser?.close().catch(() => {})
   }
 }
-const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 await writeFile(reportPath, JSON.stringify({
-  revision: git('rev-parse', 'HEAD'), workingTree: git('status', '--short', '--untracked-files=no'),
+  revision, workingTree,
   host: `${platform()} ${release()}`, target: target.href, mode,
   chromiumSoftwareProfile: process.env.ES4_HERO_RIG_LOW_MEMORY === '1',
-  results, failures,
+  results, failures, transientFailures,
 }, null, 2) + '\n')
 assert.equal(failures.length, 0, `${failures.length} browser cases failed. See ${reportPath}`)
 assert.ok(results.length, `No browser cases matched the selected facing/pose. See ${reportPath}`)
