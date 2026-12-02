@@ -1,0 +1,149 @@
+{
+  "status": "QA_PENDING",
+  "batch": 66,
+  "boss": "abyss-monarch",
+  "phase": 3,
+  "rigId": "abyss-monarch/phase-3",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "4571aacb4194aa17e2049aae53d9db12c74701c5",
+  "notes": "Alternative attachments; do not overlay prior versions. Staff grip and arm lengths require assembly review.",
+  "parts": [
+    {
+      "id": "upper-left",
+      "file": "upper-left.webp",
+      "png": "upper-left.png",
+      "sourcePixels": [
+        490,
+        653
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        478,
+        641
+      ],
+      "crop": [
+        127,
+        7,
+        593,
+        636
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "0c614338516f3832a27f28bedfe59b86a1affb8827d4f46aecc0216b5a5e29e9",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "bc5e8e24-ba9c-4125-a21d-ab833a2364d2",
+      "sourceSheetPixels": [
+        1254,
+        1254
+      ],
+      "sourceSheetSHA256": "396a045dab533c9d4c4e96830653f8aeb93da52baf84b6a854451f15f65f4f1b",
+      "reviewNotes": "Alternative P3 attachment; connected alpha >=128, 2px fringe >=96; no interpolation. Canonical silhouette, joints, fringe and density unapproved.",
+      "bytes": 53108,
+      "webpSHA256": "a28dc14c8770a8c23a57ca7702ae57af6d947b6c8bf62d0ae8f6f28a4ff00597"
+    },
+    {
+      "id": "upper-right",
+      "file": "upper-right.webp",
+      "png": "upper-right.png",
+      "sourcePixels": [
+        490,
+        666
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        478,
+        654
+      ],
+      "crop": [
+        665,
+        4,
+        1131,
+        646
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "1ae3fd2c98d28bc52e2b4c88e9c49e754df96b20b71ca9acb6c0bbfdcc5051d9",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "bc5e8e24-ba9c-4125-a21d-ab833a2364d2",
+      "sourceSheetPixels": [
+        1254,
+        1254
+      ],
+      "sourceSheetSHA256": "396a045dab533c9d4c4e96830653f8aeb93da52baf84b6a854451f15f65f4f1b",
+      "reviewNotes": "Alternative P3 attachment; connected alpha >=128, 2px fringe >=96; no interpolation. Canonical silhouette, joints, fringe and density unapproved.",
+      "bytes": 52742,
+      "webpSHA256": "7285c70cb9533fcc03d414268a4fb90706b89ea982634ea62026a09b9ef3b14b"
+    },
+    {
+      "id": "fore-left",
+      "file": "fore-left.webp",
+      "png": "fore-left.png",
+      "sourcePixels": [
+        472,
+        631
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        460,
+        619
+      ],
+      "crop": [
+        102,
+        632,
+        550,
+        1239
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "43b320739cb2c7e42e0e58d5d4bd96bc8ecde5b39a25a78c5c7869be68f2e5be",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "bc5e8e24-ba9c-4125-a21d-ab833a2364d2",
+      "sourceSheetPixels": [
+        1254,
+        1254
+      ],
+      "sourceSheetSHA256": "396a045dab533c9d4c4e96830653f8aeb93da52baf84b6a854451f15f65f4f1b",
+      "reviewNotes": "Alternative P3 attachment; connected alpha >=128, 2px fringe >=96; no interpolation. Canonical silhouette, joints, fringe and density unapproved.",
+      "bytes": 34938,
+      "webpSHA256": "31a2ab8a04af5361acf0722ae6f501901083ff25e4726a2c771cdb8b357f755c"
+    },
+    {
+      "id": "fore-right",
+      "file": "fore-right.webp",
+      "png": "fore-right.png",
+      "sourcePixels": [
+        471,
+        635
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        459,
+        623
+      ],
+      "crop": [
+        693,
+        635,
+        1140,
+        1246
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "67b6cdba6c04b48e02659cb0dfc76b2be4b27e3e40991e86492f4d922ff61f01",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "bc5e8e24-ba9c-4125-a21d-ab833a2364d2",
+      "sourceSheetPixels": [
+        1254,
+        1254
+      ],
+      "sourceSheetSHA256": "396a045dab533c9d4c4e96830653f8aeb93da52baf84b6a854451f15f65f4f1b",
+      "reviewNotes": "Alternative P3 attachment; connected alpha >=128, 2px fringe >=96; no interpolation. Canonical silhouette, joints, fringe and density unapproved.",
+      "bytes": 35254,
+      "webpSHA256": "fa72c30ab86fbcf148e2e7b2c6f3ddef9ce5a9da7bb4cdccac2b27ca4bec4813"
+    }
+  ]
+}
