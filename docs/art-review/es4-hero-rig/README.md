@@ -84,7 +84,7 @@ All 48 exact idle facings now pass native 3× calibrated crop checks, including 
 | Hero | Ordinary run | Basic attack / cast and Q |
 | --- | --- | --- |
 | Knight | E, SE, S, SW, W, NW, N, NE | E, SE, S, SW, W, NW, N, NE |
-| Ranger | E, SE, S, SW, W, NW, N, NE | E, SE, S, SW, W, N |
+| Ranger | E, SE, S, SW, W, NW, N, NE | E, SE, S, SW, W, NW, N, NE |
 | Wizard | E, SE, S, SW, W, NW, N, NE | E, SE, S, SW, W, N |
 | Shadowblade | E, SE, S, SW, W, NW, N, NE | E, SE, S, SW, NE |
 | Spirit Summoner | E, SE, S, SW, W, NW, N, NE | E, SE, S, SW, W |
@@ -167,3 +167,5 @@ Paladin E/SW basic and Holy Bulwark preserve its original right sword and left s
 Each hero adds an independently keyed native preparation pair: Knight E, Ranger E, Wizard S, Shadowblade E, Spirit Summoner S, and Crimson Paladin S. Both WebKit desktop and portrait observed the exact windup and hold in natural order, no early effects or damage, and the original first release and target hit. The original atlas, prior actions, and cooldown rules remain unchanged. Same-hero unsupported controls were separately validated for every hero on this runtime. Exact windup and hold now each cover 12/48 in review.
 
 Knight N/NW exact sword basics and Earthrend preserve the original anatomical right grip, rear cloak and NW dash. The original release, skill effect and damage, idle return, and exact pinned native body owner were observed in both desktop and portrait Battle. Actual same-hero unsupported controls on earlier shards and deliberate decode/accessibility fallback remain. Knight is now the first 8/8 basic and Q hero; overall native basic and Q 36/48 each in development review.
+
+Ranger NW and NE now have individually keyed basic release and Startrace Q with original anatomical left bow and true opposite draw hand. Both profiles verify real arrow and side-specific damage/effect, recovery, and matching atlas/track hashes, while NW defeat, victory and hurt are preserved. Ranger now has 8/8 exact basic/Q; total exact native basic/Q 38/48 each in development review.
