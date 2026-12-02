@@ -13,7 +13,9 @@ image (RGBA PNG relative to the spec), crop ([left,top,right,bottom] in that
 image; defaults to the full image), and origin ([x,y] of the untrimmed crop
 in the reference canvas). Optional drawSize is the untrimmed crop's intended
 [width,height] in reference units, distinct from source pixels. Omit these
-image fields for transform-only sockets.
+image fields for transform-only sockets. An optional atlasLayout object maps
+each painted bone's name to [x,y], the top-left of its trimmed pixels (not the
+gutter). Omit atlasLayout to use automatic placement.
 Input sources must be genuinely authored at their native dimensions. This
 tool proves its own no-resampling and measured density, not upstream authorship
 or artistic approval. No runtime art is enabled outside the review route.
@@ -83,7 +85,7 @@ def canonical_source(hero):
 def prepare(spec, directory, repo):
     demand(isinstance(spec, dict), "spec must be a JSON object")
     demand(set(spec) <= {"hero", "direction", "canonicalSource", "reference", "display",
-                         "anchor", "poses", "sourceNote", "bones", "approval"},
+                         "anchor", "poses", "sourceNote", "bones", "approval", "atlasLayout"},
            "unexpected top-level fields; native density cannot be overridden")
     demand(spec.get("approval", "QA_PENDING") == "QA_PENDING", "packer only writes QA_PENDING art")
     hero = spec.get("hero")
@@ -219,16 +221,24 @@ def prepare(spec, directory, repo):
     return manifest, fragments
 
 
-def layout(fragments, limit, height_first=False):
+def layout(fragments, limit, strategy="longest"):
     """Deterministic MaxRects layout with a 4px transparent gutter on each side."""
     free = [(0, 0, limit, limit)]
     positions = {}
-    order = sorted(fragments, key=lambda i: (
-        (-fragments[i].height, -fragments[i].width, i) if height_first else
-        (-max(fragments[i].size), -math.prod(fragments[i].size), i)))
+    def sort_key(index):
+        width, height = fragments[index].size
+        longest, area = max(width, height), width * height
+        if strategy == "height":
+            return -height, -width, index
+        if strategy == "balance":
+            # Place wide horizontal pieces earlier; they otherwise strand tall gaps.
+            return 5 * height - 3 * width, -longest, -area, index
+        return -longest, -area, index
+
+    order = sorted(fragments, key=sort_key)
     def score(dw, dh):
         sides = min(dw, dh), max(dw, dh)
-        return sides[::-1] if height_first else sides
+        return sides[::-1] if strategy == "height" else sides
     for index in order:
         width, height = fragments[index].size
         w, h = width + 2 * GUTTER, height + 2 * GUTTER
@@ -264,15 +274,38 @@ def layout(fragments, limit, height_first=False):
     return size, positions
 
 
-def pack(fragments):
-    candidates = [result for limit in (1024, *range(1040, ATLAS_SIZE + 1, 16))
-                  if (result := layout(fragments, limit)) and math.prod(result[0]) * 4 <= MAX_RGBA_BYTES]
-    if not candidates:
-        candidates = [result for limit in (1024, *range(1040, ATLAS_SIZE + 1, 16))
-                      if (result := layout(fragments, limit, height_first=True))
-                      and math.prod(result[0]) * 4 <= MAX_RGBA_BYTES]
-    demand(bool(candidates), f"atlas exceeds review {ATLAS_SIZE}×{ATLAS_SIZE}/5 MiB budget; never shrink source art")
-    size, positions = min(candidates, key=lambda entry: (math.prod(entry[0]), max(entry[0])))
+def explicit_layout(request, fragments, bones):
+    painted = {bones[index]["name"]: index for index in fragments}
+    demand(isinstance(request, dict) and request.keys() == painted.keys(),
+           "atlasLayout must contain exactly all painted bone names")
+    positions = {}
+    for name, index in painted.items():
+        x, y = pair(request[name], f"atlasLayout.{name}", integer)
+        demand(min(x, y) >= GUTTER, f"atlasLayout.{name}: at least {GUTTER}px perimeter gutter is required")
+        w, h = fragments[index].size
+        demand(x + w + GUTTER <= ATLAS_SIZE and y + h + GUTTER <= ATLAS_SIZE,
+               f"atlasLayout.{name}: atlas exceeds review {ATLAS_SIZE}×{ATLAS_SIZE} limit including the perimeter gutter")
+        gap = 2 * GUTTER
+        for previous, (a, b, aw, bh) in positions.items():
+            demand(x + w + gap <= a or a + aw + gap <= x or y + h + gap <= b or b + bh + gap <= y,
+                   f"atlasLayout.{name}: must have {gap}px separation from {bones[previous]['name']}")
+        positions[index] = [x, y, w, h]
+    size = tuple(max(rect[axis] + rect[axis + 2] + GUTTER for rect in positions.values()) for axis in (0, 1))
+    demand(math.prod(size) * 4 <= MAX_RGBA_BYTES, "atlasLayout exceeds 5 MiB decoded RGBA budget")
+    return size, positions
+
+
+def pack(fragments, placement=None):
+    if placement is None:
+        for strategy in ("longest", "height", "balance"):
+            candidates = [result for limit in (1024, *range(1040, ATLAS_SIZE + 1, 16))
+                          if (result := layout(fragments, limit, strategy))
+                          and math.prod(result[0]) * 4 <= MAX_RGBA_BYTES]
+            if candidates:
+                break
+        demand(bool(candidates), f"atlas exceeds review {ATLAS_SIZE}×{ATLAS_SIZE}/5 MiB budget; never shrink source art")
+        placement = min(candidates, key=lambda entry: (math.prod(entry[0]), max(entry[0])))
+    size, positions = placement
     atlas = Image.new("RGBA", size)
     for index, (x, y, _, _) in positions.items():
         atlas.paste(fragments[index], (x, y))
@@ -281,8 +314,14 @@ def pack(fragments):
 
 def build(spec_path, output, repo=ROOT):
     demand(not output.exists(), f"output already exists: {output}")
-    manifest, fragments = prepare(json.loads(spec_path.read_text(encoding="utf-8")), spec_path.parent, repo)
-    atlas, positions = pack(fragments)
+    spec = json.loads(spec_path.read_text(encoding="utf-8"))
+    manifest, fragments = prepare(spec, spec_path.parent, repo)
+    if "atlasLayout" in spec:
+        placement = explicit_layout(spec["atlasLayout"], fragments, manifest["bones"])
+        manifest["provenance"]["atlasLayout"] = "explicit"
+        atlas, positions = pack(fragments, placement)
+    else:
+        atlas, positions = pack(fragments)
     manifest["atlas"] = list(atlas.size)
     for index, rect in positions.items():
         manifest["bones"][index]["rect"] = rect

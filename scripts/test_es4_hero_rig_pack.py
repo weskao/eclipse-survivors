@@ -2,6 +2,7 @@
 
 import copy
 import hashlib
+import importlib.util
 import json
 from io import BytesIO
 import os
@@ -143,6 +144,58 @@ class HeroRigPackerTests(unittest.TestCase):
                 spec = copy.deepcopy(self.spec)
                 modify(spec)
                 result, output = self.invoke(spec)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(expected, result.stderr)
+                self.assertFalse(output.exists())
+
+    def test_packs_mixed_aspect_native_fragments_within_review_budget(self):
+        spec = importlib.util.spec_from_file_location("hero_rig_packer", SCRIPT)
+        packer = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(packer)
+        sizes = [(409, 442), (218, 431), (181, 439), (168, 297), (298, 371),
+                 (120, 351), (283, 421), (297, 366), (183, 311), (304, 376), (145, 327)]
+        fragments = {i: Image.new("RGBA", size, (120, 25, 80, 255)) for i, size in enumerate(sizes)}
+        atlas, rects = packer.pack(fragments)
+        again, same = packer.pack(fragments)
+        self.assertEqual(rects, same)
+        self.assertEqual(atlas.tobytes(), again.tobytes())
+        self.assertLessEqual(max(atlas.size), packer.ATLAS_SIZE)
+        self.assertLessEqual(atlas.width * atlas.height * 4, packer.MAX_RGBA_BYTES)
+        self.assertEqual([tuple(rects[i][2:]) for i in fragments], sizes)
+
+    def test_explicit_layout_preserves_trimmed_rects_and_alpha(self):
+        self.spec["atlasLayout"] = {"body": [4, 4], "arm": [347, 4]}
+        first, a = self.invoke(out="a", real=bool(REAL_CONVERTER))
+        self.check_output(first, a)
+        manifest = json.loads((a / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["atlas"], [444, 453])
+        self.assertEqual(manifest["provenance"]["atlasLayout"], "explicit")
+        self.assertEqual([bone.get("rect") for bone in manifest["bones"]],
+                         [[347, 4, 93, 89], [4, 4, 335, 445], None])
+        self.spec["atlasLayout"] = dict(reversed(list(self.spec["atlasLayout"].items())))
+        repeat, b = self.invoke(out="b", real=bool(REAL_CONVERTER))
+        self.check_output(repeat, b)
+        for name in ("manifest.json", "hero-rig-atlas.webp"):
+            self.assertEqual((a / name).read_bytes(), (b / name).read_bytes())
+
+    def test_explicit_layout_rejects_invalid_names_offsets_and_gutters(self):
+        cases = [
+            ({"body": [4, 4]}, "exactly all painted bone names"),
+            ({"body": [4, 4], "arm": [347, 4], "contact": [440, 4]}, "exactly all painted bone names"),
+            (None, "exactly all painted bone names"),
+            ({"body": [4, 4], "arm": [347.5, 4]}, "expected two valid coordinates"),
+            ({"body": [4, 4], "arm": [347, True]}, "expected two valid coordinates"),
+            ({"body": [3, 4], "arm": [347, 4]}, "4px perimeter gutter"),
+            ({"body": [4, 4], "arm": [346, 4]}, "8px separation"),
+            ({"body": [4, 4], "arm": [338, 4]}, "8px separation"),
+            ({"body": [814, 4], "arm": [4, 4]}, "1152×1152 limit"),
+            ({"body": [4, 704], "arm": [4, 4]}, "1152×1152 limit"),
+            ({"body": [813, 703], "arm": [4, 4]}, "5 MiB decoded RGBA budget"),
+        ]
+        for layout, expected in cases:
+            with self.subTest(layout=layout):
+                self.spec["atlasLayout"] = layout
+                result, output = self.invoke()
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn(expected, result.stderr)
                 self.assertFalse(output.exists())

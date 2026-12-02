@@ -4,11 +4,11 @@ Every atlas here is `QA_PENDING`. The live production renderer keeps its existin
 
 | Hero | Review idle facings | Calibrated maximum display | Canonical source |
 | --- | --- | --- | --- |
-| Knight | E, NE, NW | 108 × 134 | `src/assets/knight.webp`, 340 × 345 |
+| Knight | E, NW, N, NE | 108 × 134 | `src/assets/knight.webp`, 340 × 345 |
 | Ranger | E, N | 111 × 144 | `src/assets/ranger.webp`, 336 × 390 |
 | Wizard | E, N | 117 × 147 | `src/assets/wizard.webp`, 327 × 390 |
-| Shadowblade | E, S | 125.28 × 140.7 | Its active `idle-ready@3x.webp` |
-| Spirit Summoner | E, S | 135.72 × 147 | Its active `idle-ready@3x.webp` |
+| Shadowblade | E, SE, S | 125.28 × 140.7 | Its active `idle-ready@3x.webp` |
+| Spirit Summoner | E, SE, S | 135.72 × 147 | Its active `idle-ready@3x.webp` |
 | Crimson Paladin | E, S, W, NW, N | 125.28 × 140.7 | Its active `idle-ready@3x.webp` |
 
 The classic E labels preserve the existing unreflected three-quarter draw. Specialization facings are partitioned from their authored 448 × 448 idle cells with no new mirroring or resizing. Earlier source records put the specialization native content near 313 px before enlargement. Those eleven canonical source partitions fail the native-art requirement and carry `native3x: false`. Eleven packed atlases were staged as RGBA and converted with bare `towebp`. Its local default quality 75 changes color encoding. The reconstructed rest-frame alpha matched the canonical sources exactly after conversion, with a transparent 4 px atlas gutter.
@@ -47,4 +47,14 @@ Desktop Chromium Battle QA passed for E, NE and NW Canvas ownership, exact part 
 
 These three are exact-facing idle review routes only. Co-located manifests record per-layer hashes, calibrated display geometry and source provenance. The integrated rigs do not replace uploaded candidate files or alter combat behavior. Unregistered motion, missing data and Reduced Motion retain same-hero fallback.
 
-Actual Chromium Battle Scene: exact N for Ranger/Wizard and NW for Crimson Paladin passed on desktop keyboard and portrait joystick. The runtime registered 17 of 48 distinct hero/facing slots for review at this revision (16 idle and one run); no slot is production-approved.
+Actual Chromium Battle Scene: exact N for Ranger/Wizard and NW for Crimson Paladin passed on desktop keyboard and portrait joystick. This stage brought the count to 17 of 48 review slots.
+
+## Additional native idle rigs — Knight N, Shadowblade SE, Spirit Summoner SE
+
+- **Knight N:** exact rear facing against the original Knight identity. The earlier Batch 110 was a rear quarter and remains a candidate rather than being relabeled. Independent blue cape and anatomical right-hand sword.
+- **Shadowblade SE:** exact canonical southeast cut with independently authored violet daggers for the two grips, preserving the asymmetric pauldron and cloak. No separate aura in the idle atlas.
+- **Spirit Summoner SE:** exact canonical southeast silhouette with icy staff in the right hand, casting hand free, and no companion effect baked into the body. Padded explicit atlas placement separates staff and leg fragments along hidden seams without resampling.
+
+The registry now covers 20 of 48 distinct hero/facing slots in development review: 19 idle clips and one Shadowblade N run. All remain `QA_PENDING`. Unsupported actions, unregistered facings and image failures retain the existing same-character paths.
+
+Chromium Battle QA passed for all three exact new idle facings with desktop keys and portrait joystick input. Without matching motion, the existing same-character animation paints the body.
