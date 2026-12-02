@@ -1026,6 +1026,155 @@ describe('guarded hero rig action QA', () => {
     })
   })
 
+  it('guards impact QA and never bypasses live strike, mode or invulnerability', () => {
+    engine.selectHero('knight')
+    engine.selectRunMode('standard')
+    engine.start()
+    const hero = engine.state.hero!
+    const hp = hero.hp
+    expect(engine.testApi.prepareHeroRigImpact(4, 'hurt')).toBe(false)
+    qaUrl(flags, () => {
+      expect(engine.testApi.prepareHeroRigImpact(4, 'hurt')).toBe(false)
+      expect(engine.testApi.prepareHeroRigAction(4, 'special')).toBe(true)
+      expect(engine.testApi.prepareHeroRigImpact(4, 'hurt')).toBe(false)
+      for (let i = 0; i < 25; i++) engine.advance(1 / 60)
+      expect(engine.testApi.prepareHeroRigImpact(8, 'hurt')).toBe(false)
+      expect(engine.testApi.prepareHeroRigImpact(0, 'hurt')).toBe(false)
+      hero.inv = 0.2
+      expect(engine.testApi.prepareHeroRigImpact(4, 'death')).toBe(false)
+      expect(hero.inv).toBe(0.2)
+      hero.inv = 0
+      engine.togglePause()
+      expect(engine.testApi.prepareHeroRigImpact(4, 'hurt')).toBe(false)
+      engine.togglePause()
+      vi.stubEnv('DEV', false)
+      try {
+        expect(engine.testApi.prepareHeroRigImpact(4, 'hurt')).toBe(false)
+        expect(engine.testApi.heroRigAction).toBeNull()
+      } finally { vi.unstubAllEnvs() }
+    })
+    qaUrl('?es4HeroRigQa=1', () => expect(engine.testApi.prepareHeroRigImpact(4, 'hurt')).toBe(false))
+    expect(hero.hp).toBe(hp)
+    expect(engine.state.damageTaken).toBe(0)
+  })
+
+  it.each([0, 1, 2, 3, 4, 5, 6, 7])('lands canonical hurt and restores idle in octant %i', direction => {
+    qaUrl(flags, () => {
+      engine.selectHero('ranger')
+      engine.selectRunMode('standard')
+      engine.start()
+      expect(engine.testApi.prepareHeroRigAction(direction, 'special')).toBe(true)
+      for (let i = 0; i < 25; i++) engine.advance(1 / 60)
+      const hero = engine.state.hero!
+      const hp = hero.hp
+      const taken = engine.state.damageTaken
+      expect(engine.testApi.heroRigAction?.pose).toBe('idle')
+      expect(engine.testApi.prepareHeroRigImpact(direction, 'hurt')).toBe(true)
+      const snapshot = engine.testApi.heroRigAction!
+      expect(snapshot).toMatchObject({ pose: 'hurt', direction, impactDirection: (direction + 4) % 8,
+        impactActive: true, outcome: null, phase: 0 })
+      expect(hp - hero.hp).toBeCloseTo(snapshot.damageTakenDelta)
+      expect(engine.state.damageTaken - taken).toBeCloseTo(snapshot.damageTakenDelta)
+      expect(snapshot.damageTakenDelta).toBeGreaterThan(0)
+      expect(engine.state.mode).toBe('play')
+      expect(engine.testApi.heroRigAction).toEqual(snapshot)
+      for (let i = 0; i < 20; i++) engine.advance(1 / 60)
+      expect(engine.testApi.heroRigAction!.phase).toBeGreaterThan(0)
+      for (let i = 0; i < 43; i++) engine.advance(1 / 60)
+      expect(engine.testApi.heroRigAction).toMatchObject({ pose: 'idle', direction, impactActive: false,
+        impactDirection: (direction + 4) % 8, damageTakenDelta: snapshot.damageTakenDelta })
+    })
+  })
+
+  it('retains actual lethal impact and defeat evidence over the real result transition', () => {
+    qaUrl(flags, () => {
+      engine.selectHero('wizard')
+      engine.selectRunMode('standard')
+      engine.start()
+      expect(engine.testApi.prepareHeroRigAction(5, 'special')).toBe(true)
+      for (let i = 0; i < 25; i++) engine.advance(1 / 60)
+      const hp = engine.state.hero!.hp
+      expect(engine.testApi.prepareHeroRigImpact(5, 'death')).toBe(true)
+      expect(engine.state.hero!.hp).toBe(0)
+      expect(engine.state.mode).toBe('result')
+      expect(engine.ui.runResult).toMatchObject({ victory: false, remainingHp: 0, damageTaken: Math.round(hp) })
+      expect(audio.resultThemes.at(-1)).toBe('defeat')
+      const snapshot = engine.testApi.heroRigAction!
+      expect(snapshot).toMatchObject({ pose: 'death', direction: 5, phase: 0, damageTakenDelta: hp,
+        impactDirection: 1, impactActive: false, outcome: 'defeat' })
+      for (let i = 0; i < 12; i++) engine.advance(1 / 60)
+      expect(engine.testApi.heroRigAction!.phase).toBeGreaterThan(snapshot.phase)
+      expect(engine.testApi.prepareHeroRigImpact(5, 'death')).toBe(false)
+      engine.start()
+      expect(engine.testApi.heroRigAction).toBeNull()
+    })
+  })
+
+  it('guards victory QA outside a correctly staged Quick DEV run', () => {
+    engine.selectHero('knight')
+    engine.selectRunMode('standard')
+    engine.start()
+    qaUrl(flags, () => {
+      expect(engine.testApi.prepareHeroRigAction(4, 'special')).toBe(true)
+      for (let i = 0; i < 25; i++) engine.advance(1 / 60)
+      const time = engine.state.time
+      expect(engine.testApi.prepareHeroRigVictory(4)).toBe(false)
+      expect(engine.state.time).toBe(time)
+      expect(engine.state.bossSpawned).toBe(false)
+    })
+    expect(engine.testApi.prepareHeroRigVictory(4)).toBe(false)
+  })
+
+  it.each([
+    ['knight', 0], ['ranger', 5], ['wizard', 1],
+    ['shadowblade', 6], ['spirit-summoner', 3], ['crimson-paladin', 7],
+  ] as const)('stages %s in octant %i, then uses the real final-boss Quick win without settlement', (hero, direction) => {
+    qaUrl(flags, () => {
+      engine.selectHero(hero)
+      engine.selectRunMode('quick')
+      engine.start()
+      expect(engine.testApi.prepareHeroRigVictory(direction)).toBe(false)
+      expect(engine.testApi.prepareHeroRigAction(direction, 'special')).toBe(true)
+      expect(engine.testApi.prepareHeroRigVictory(direction)).toBe(false)
+      for (let i = 0; i < 25; i++) engine.advance(1 / 60)
+      expect(engine.testApi.prepareHeroRigVictory((direction + 1) % 8)).toBe(false)
+      vi.stubEnv('DEV', false)
+      try { expect(engine.testApi.prepareHeroRigVictory(direction)).toBe(false) }
+      finally { vi.unstubAllEnvs() }
+
+      const writes = vi.spyOn(Storage.prototype, 'setItem')
+      try {
+        expect(engine.testApi.prepareHeroRigVictory(direction)).toBe(true)
+        expect(engine.state.mode).toBe('play')
+        expect(engine.ui.runResult).toBeNull()
+        const boss = engine.state.mobs.find(mob => mob.type === 'boss')
+        expect(boss).toBeDefined()
+        expect(engine.state.bossSpawned).toBe(true)
+        expect(engine.state.time).toBeGreaterThanOrEqual(DURATION)
+        const projectile = engine.testApi.heroRigAction!.shots[0]
+        if (engine.state.choice !== 'knight') {
+          expect(boss!.hp).toBe(1)
+          expect(projectile?.direction).toBe(direction)
+        }
+        for (let i = 0; i < 60 && engine.state.mode === 'play'; i++) engine.advance(1 / 60)
+        expect(engine.state.mode).toBe('result')
+        expect(boss!.hp).toBe(0)
+        expect(engine.state.bossDefeated).toBe(true)
+        expect(engine.ui.runResult).toMatchObject({ victory: true, mode: 'quick', bossDefeated: true, kills: 1 })
+        expect(engine.ui.rewards).toBeNull()
+        expect(writes).not.toHaveBeenCalled()
+        expect(audio.resultThemes.at(-1)).toBe('victory')
+        const result = engine.testApi.heroRigAction!
+        expect(result).toMatchObject({ pose: 'victory', outcome: 'victory', direction, targetHp: 0,
+          bossDefeated: true, resultKills: 1, victoryEffectActive: true })
+        expect(result.damageDelta).toBeGreaterThan(0)
+        for (let i = 0; i < 12; i++) engine.advance(1 / 60)
+        expect(engine.testApi.heroRigAction!.phase).toBeGreaterThan(result.phase)
+        expect(engine.testApi.prepareHeroRigVictory(direction)).toBe(false)
+      } finally { writes.mockRestore() }
+    })
+  })
+
   it.each(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'] as const)(
     'does not cast the %s special until the usual ability command', hero => {
       qaUrl(flags, () => {
