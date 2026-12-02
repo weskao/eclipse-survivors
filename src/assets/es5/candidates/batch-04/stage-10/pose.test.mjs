@@ -22,3 +22,35 @@ test('loop repeats, phases preserve bones, death clamps and invalid clips reject
  const a=sampleRig(rig,'idle',0,1),b=sampleRig(rig,'idle',0,3);assert.deepEqual(a.bones,b.bones);assert.ok(b.halo.alpha>a.halo.alpha);
  assert.equal(sampleRig(rig,'die',99,1).alpha,0);assert.throws(()=>sampleRig(rig,'unknown',0,1));
 });
+
+function localPoint(parent, child) {
+ const dx=child.x-parent.x,dy=child.y-parent.y;
+ const c=Math.cos(parent.rotation),s=Math.sin(parent.rotation);
+ return {x:dx*c+dy*s,y:-dx*s+dy*c};
+}
+function close(actual,expected){assert.ok(Math.abs(actual-expected)<1e-9,`expected ${expected}, received ${actual}`);}
+
+test('thigh joints stay attached to the torso through recoil and death',()=>{
+ const rest=sampleRig(rig,'idle',0,1).bones;
+ for(const clip of ['attack','hit','die']){
+  const bones=sampleRig(rig,clip,rig.clips[clip].duration*.55,1).bones;
+  for(const leg of ['leg-left','leg-right']){
+   const a=localPoint(rest.body,rest[leg]);
+   const b=localPoint(bones.body,bones[leg]);
+   close(b.x,a.x);close(b.y,a.y);
+  }
+ }
+});
+
+test('alternating movement folds only the swinging leg without opening either hip joint',()=>{
+ const rest=sampleRig(rig,'idle',0,1).bones;
+ for(const [time,swing,planted] of [[.2,'leg-left','leg-right'],[.6,'leg-right','leg-left']]){
+  const bones=sampleRig(rig,'move',time,1).bones;
+  for(const leg of [swing,planted]){
+   const a=localPoint(rest.body,rest[leg]),b=localPoint(bones.body,bones[leg]);
+   close(b.x,a.x);close(b.y,a.y);
+  }
+  assert.ok(Math.abs(bones[swing].rotation-bones.body.rotation)>.05);
+  close(bones[planted].rotation,bones.body.rotation);
+ }
+});

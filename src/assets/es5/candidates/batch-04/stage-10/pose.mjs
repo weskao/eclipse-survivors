@@ -5,7 +5,8 @@ export function sampleRig(rig,clip,seconds,phase){
  const u=c.loop?(time%c.duration)/c.duration:Math.min(1,time/c.duration),wave=Math.sin(u*Math.PI*2),pulse=Math.sin(u*Math.PI);
  const offsets={};const move=(id,x=0,y=0,rotation=0)=>offsets[id]={x,y,rotation};
  if(clip==='idle'){move('body',0,-3*wave,.018*wave);move('cloak-light',0,0,.045*wave);move('cloak-dark',0,0,-.045*wave);move('head',0,0,-.025*wave);move('upper-left',0,0,-.04*wave);move('upper-right',0,0,.04*wave)}
- if(clip==='move'){move('body',0,-3*Math.abs(wave),.035*wave);move('leg-left',0,-7*Math.max(0,wave),.12*wave);move('leg-right',0,-7*Math.max(0,-wave),-.12*wave);move('upper-left',0,0,-.14*wave);move('upper-right',0,0,.14*wave);move('cloak-light',0,0,.09*wave);move('cloak-dark',0,0,-.09*wave)}
+ // From fixed hip pivots: one leg advances while the other remains at its stance angle.
+ if(clip==='move'){move('body',0,-3*Math.abs(wave),.035*wave);move('leg-left',0,0,.16*Math.max(0,wave));move('leg-right',0,0,.16*Math.max(0,-wave));move('upper-left',0,0,-.14*wave);move('upper-right',0,0,.14*wave);move('cloak-light',0,0,.09*wave);move('cloak-dark',0,0,-.09*wave)}
  if(clip==='attack'){move('body',4*pulse,-2*pulse,.12*pulse);move('upper-right',0,0,-.9*pulse);move('fore-right',0,0,-.45*pulse);move('upper-left',0,0,.18*pulse)}
  if(clip==='skill'){move('body',0,-9*pulse,0);move('upper-left',0,0,.8*pulse);move('upper-right',0,0,-.8*pulse);move('fore-left',0,0,.35*pulse);move('fore-right',0,0,-.35*pulse);move('cloak-light',0,0,.13*pulse);move('cloak-dark',0,0,-.13*pulse)}
  if(clip==='hit'){move('body',-7*pulse,0,-.1*pulse);move('head',0,0,-.12*pulse)}

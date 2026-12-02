@@ -34,7 +34,7 @@ export function sampleBossRig(body: BossBodyMotion, seconds: number) {
   const ease = p * p * (3 - 2 * p)
   const clock = Number.isFinite(seconds) ? seconds : 0
   const cast = body.pose === 'windup' ? ease : body.pose === 'attack' ? 1 + Math.sin(p * Math.PI) * .18 : body.pose === 'recover' ? 1 - ease : 0
-  const lean = body.pose === 'move' ? (body.facingX ?? 1) * .085 : body.pose === 'hurt' ? -.15 * Math.sin(p * Math.PI) : 0
+  const lean = body.pose === 'move' ? (body.facingX ?? 0) * .085 : body.pose === 'hurt' ? -.15 * Math.sin(p * Math.PI) : 0
   const stride = body.pose === 'move' ? Math.sin(clock * 6) * .12 : 0
   const wing = Math.sin(clock * 2) * .055 + Math.min(1, cast) * .14
   const outerWing = Math.sin(clock * 2 - .45) * .045 + Math.min(1, cast) * .065
@@ -44,12 +44,18 @@ export function sampleBossRig(body: BossBodyMotion, seconds: number) {
 }
 
 type RigPose = ReturnType<typeof sampleBossRig>
+const RIG_BLEND_SECONDS = .10
+const blendProgress = (seconds: number, start: number) => Math.max(0, Math.min(1, (seconds - start) / RIG_BLEND_SECONDS))
+const smoothstep = (t: number) => t * t * (3 - 2 * t)
 
 /** One short visual-only crossfade per rig. No simulation or ticker ownership. */
 export function createBossRigPoseSampler() {
   let previous: RigPose | undefined
   let previousPose: BossBodyMotion['pose'] | undefined
   let from: RigPose | undefined
+  let previousFacing: BossBodyMotion['facingX']
+  let turnFrom: number | undefined
+  let turnStart = 0
   let start = 0
   let lastClock = NaN
   return (body: BossBodyMotion, seconds: number) => {
@@ -57,17 +63,24 @@ export function createBossRigPoseSampler() {
     const elapsed = seconds - lastClock
     if (!Number.isFinite(elapsed) || elapsed < 0 || elapsed > .25) {
       from = undefined
+      turnFrom = undefined
     } else if (previous && previousPose !== body.pose) {
       from = previous
       start = seconds
+      turnFrom = undefined
+    } else if (previous && body.pose === 'move' && previousFacing !== body.facingX) {
+      // Redirect upper-body lean from the rendered turn without restarting the gait.
+      turnFrom = previous.lean
+      turnStart = seconds
     }
     previousPose = body.pose
+    previousFacing = body.facingX
     lastClock = seconds
     if (from) {
-      const t = Math.max(0, Math.min(1, (seconds - start) / .10))
+      const t = blendProgress(seconds, start)
       if (t >= 1) from = undefined
       else {
-        const blend = t * t * (3 - 2 * t)
+        const blend = smoothstep(t)
         const mix = (a: number, b: number) => a + (b - a) * blend
         target.cast = mix(from.cast, target.cast)
         target.lean = mix(from.lean, target.lean)
@@ -77,6 +90,11 @@ export function createBossRigPoseSampler() {
         target.wing = mix(from.wing, target.wing)
         target.outerWing = mix(from.outerWing, target.outerWing)
       }
+    }
+    if (turnFrom !== undefined) {
+      const t = blendProgress(seconds, turnStart)
+      if (t >= 1) turnFrom = undefined
+      else target.lean = turnFrom + (target.lean - turnFrom) * smoothstep(t)
     }
     previous = target
     return target

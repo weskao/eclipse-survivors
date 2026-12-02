@@ -37,15 +37,15 @@
     },
     {
       "id": "leg-left",
-      "parent": "root",
+      "parent": "body",
       "x": -22,
-      "y": -94
+      "y": 16
     },
     {
       "id": "leg-right",
-      "parent": "root",
+      "parent": "body",
       "x": 22,
-      "y": -94
+      "y": 16
     },
     {
       "id": "head",
