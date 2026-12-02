@@ -16,17 +16,18 @@
     494
   ],
   "poses": [
-    "idle"
+    "idle",
+    "run"
   ],
   "asset": "hero-rig-atlas.webp",
   "bones": [
     {
-      "name": "right-leg",
-      "parent": 3,
-      "role": "thigh",
+      "name": "right-shin",
+      "parent": 12,
+      "role": "shin",
       "pivot": [
-        218,
-        273
+        231,
+        367
       ],
       "side": 0,
       "motion": 0,
@@ -58,15 +59,55 @@
         833,
         119,
         199
-      ]
+      ],
+      "angles": {
+        "run": [
+          [
+            0,
+            -0.038
+          ],
+          [
+            0.125,
+            0.012
+          ],
+          [
+            0.25,
+            -0.077
+          ],
+          [
+            0.375,
+            -0.197
+          ],
+          [
+            0.5,
+            -0.325
+          ],
+          [
+            0.625,
+            -0.348
+          ],
+          [
+            0.75,
+            -0.234
+          ],
+          [
+            0.875,
+            -0.105
+          ],
+          [
+            1,
+            -0.038
+          ]
+        ]
+      }
     },
     {
-      "name": "left-leg",
-      "parent": 3,
-      "role": "thigh",
+      "name": "left-shin",
+      "parent": 13,
+      "role": "shin",
       "pivot": [
-        252,
-        262
+        248,
+        361
       ],
       "side": 1,
       "motion": 0,
@@ -98,7 +139,47 @@
         833,
         121,
         205
-      ]
+      ],
+      "angles": {
+        "run": [
+          [
+            0,
+            -0.325
+          ],
+          [
+            0.125,
+            -0.348
+          ],
+          [
+            0.25,
+            -0.234
+          ],
+          [
+            0.375,
+            -0.105
+          ],
+          [
+            0.5,
+            -0.038
+          ],
+          [
+            0.625,
+            0.012
+          ],
+          [
+            0.75,
+            -0.077
+          ],
+          [
+            0.875,
+            -0.197
+          ],
+          [
+            1,
+            -0.325
+          ]
+        ]
+      }
     },
     {
       "name": "shared-skirt",
@@ -138,7 +219,47 @@
         570,
         498,
         512
-      ]
+      ],
+      "angles": {
+        "run": [
+          [
+            0,
+            -0.112
+          ],
+          [
+            0.125,
+            -0.145
+          ],
+          [
+            0.25,
+            -0.181
+          ],
+          [
+            0.375,
+            -0.161
+          ],
+          [
+            0.5,
+            -0.061
+          ],
+          [
+            0.625,
+            -0.012
+          ],
+          [
+            0.75,
+            -0.086
+          ],
+          [
+            0.875,
+            -0.132
+          ],
+          [
+            1,
+            -0.112
+          ]
+        ]
+      }
     },
     {
       "name": "torso",
@@ -178,7 +299,47 @@
         4,
         261,
         477
-      ]
+      ],
+      "angles": {
+        "run": [
+          [
+            0,
+            -0.074
+          ],
+          [
+            0.125,
+            -0.095
+          ],
+          [
+            0.25,
+            -0.109
+          ],
+          [
+            0.375,
+            -0.086
+          ],
+          [
+            0.5,
+            -0.064
+          ],
+          [
+            0.625,
+            -0.084
+          ],
+          [
+            0.75,
+            -0.102
+          ],
+          [
+            0.875,
+            -0.081
+          ],
+          [
+            1,
+            -0.074
+          ]
+        ]
+      }
     },
     {
       "name": "left-upper",
@@ -218,7 +379,47 @@
         494,
         347,
         469
-      ]
+      ],
+      "angles": {
+        "run": [
+          [
+            0,
+            -0.036
+          ],
+          [
+            0.125,
+            -0.062
+          ],
+          [
+            0.25,
+            -0.041
+          ],
+          [
+            0.375,
+            0.005
+          ],
+          [
+            0.5,
+            0.061
+          ],
+          [
+            0.625,
+            0.079
+          ],
+          [
+            0.75,
+            0.033
+          ],
+          [
+            0.875,
+            -0.008
+          ],
+          [
+            1,
+            -0.036
+          ]
+        ]
+      }
     },
     {
       "name": "staff-shaft",
@@ -338,7 +539,47 @@
         4,
         300,
         482
-      ]
+      ],
+      "angles": {
+        "run": [
+          [
+            0,
+            0.042
+          ],
+          [
+            0.125,
+            0.075
+          ],
+          [
+            0.25,
+            0.061
+          ],
+          [
+            0.375,
+            0.027
+          ],
+          [
+            0.5,
+            -0.04
+          ],
+          [
+            0.625,
+            -0.061
+          ],
+          [
+            0.75,
+            -0.042
+          ],
+          [
+            0.875,
+            0.008
+          ],
+          [
+            1,
+            0.042
+          ]
+        ]
+      }
     },
     {
       "name": "head",
@@ -378,7 +619,47 @@
         4,
         469,
         558
-      ]
+      ],
+      "angles": {
+        "run": [
+          [
+            0,
+            0.029
+          ],
+          [
+            0.125,
+            0.048
+          ],
+          [
+            0.25,
+            0.055
+          ],
+          [
+            0.375,
+            0.045
+          ],
+          [
+            0.5,
+            0.024
+          ],
+          [
+            0.625,
+            0.033
+          ],
+          [
+            0.75,
+            0.052
+          ],
+          [
+            0.875,
+            0.041
+          ],
+          [
+            1,
+            0.029
+          ]
+        ]
+      }
     },
     {
       "name": "right-grip",
@@ -389,7 +670,47 @@
         245
       ],
       "side": 0,
-      "motion": 0
+      "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            -0.029
+          ],
+          [
+            0.125,
+            -0.058
+          ],
+          [
+            0.25,
+            -0.036
+          ],
+          [
+            0.375,
+            -0.018
+          ],
+          [
+            0.5,
+            0.045
+          ],
+          [
+            0.625,
+            0.084
+          ],
+          [
+            0.75,
+            0.074
+          ],
+          [
+            0.875,
+            0.009
+          ],
+          [
+            1,
+            -0.029
+          ]
+        ]
+      }
     },
     {
       "name": "right-leg-plant",
@@ -412,6 +733,108 @@
       ],
       "side": 1,
       "motion": 0
+    },
+    {
+      "name": "right-leg",
+      "parent": 3,
+      "role": "thigh",
+      "pivot": [
+        218,
+        273
+      ],
+      "side": 0,
+      "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            0.172
+          ],
+          [
+            0.125,
+            0.202
+          ],
+          [
+            0.25,
+            0.169
+          ],
+          [
+            0.375,
+            0.05
+          ],
+          [
+            0.5,
+            -0.095
+          ],
+          [
+            0.625,
+            -0.166
+          ],
+          [
+            0.75,
+            -0.126
+          ],
+          [
+            0.875,
+            0.035
+          ],
+          [
+            1,
+            0.172
+          ]
+        ]
+      }
+    },
+    {
+      "name": "left-leg",
+      "parent": 3,
+      "role": "thigh",
+      "pivot": [
+        252,
+        262
+      ],
+      "side": 1,
+      "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            -0.095
+          ],
+          [
+            0.125,
+            -0.166
+          ],
+          [
+            0.25,
+            -0.126
+          ],
+          [
+            0.375,
+            0.035
+          ],
+          [
+            0.5,
+            0.172
+          ],
+          [
+            0.625,
+            0.202
+          ],
+          [
+            0.75,
+            0.169
+          ],
+          [
+            0.875,
+            0.05
+          ],
+          [
+            1,
+            -0.095
+          ]
+        ]
+      }
     }
   ],
   "provenance": {
@@ -422,7 +845,7 @@
       1792
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Batch 106 source 9c4df71ca232693b48738d1295cd70eb75b5e: docs/art-review/hero-batch-106/nw-torso-underlay.webp SHA-256 2a9853d4a0b94b48d179d17b6a048d83a4b7626986d532a9184016173c4b754f; docs/art-review/hero-batch-106/nw-sleeve-arm-a.webp SHA-256 d74615fb2c4b5b86aa06a65bf47f0b39dc6f1c41d4abf5817bf40892d29b693e; docs/art-review/hero-batch-106/nw-sleeve-arm-b.webp SHA-256 0aa52e8b15d211c5c4060a70f902685b501e1c0a6745c104cc967544a07e7608; docs/art-review/hero-batch-106/nw-hair-crown.webp SHA-256 0771e16e6db310674afc0f9dd0eca480f748376316c8553aad933a69ceafc94d; docs/art-review/hero-batch-106/nw-inner-skirt.webp SHA-256 1df156e434eeca4bdb696f746725d76716cda115d77acefb66336a16f4c1e288; docs/art-review/hero-batch-106/nw-outer-skirt.webp SHA-256 c988222bfd1141704b8bed305af2018a6be66a0b6dcfa0b81ec7f8b66ca113e4. Existing production NW atlas cell depicts the opposite-facing rear profile; its identity/materials and the independently authored project NW idle candidate (idle-nw-2026-11-25-batch-16) are the reference. Batch 106 artwork preserves true NW without mirroring.  Faithful alpha when decoding audited source WebPs to RGBA; hand opened art from the N/NE source sleeve is removed only under its closed grip correction. No resampling or mirroring of atlas sources. Existing matching cold-blue staff source b2be6990-2f54-4561-b3b9-aef73a3caf0a SHA-256 24a7d32d630f5450fa4d5f3874f9651d3d4afe549d2c26d422c9897e6109940d split at a concealed four-pixel overlap with both pieces driven by the anatomical right-hand socket. Two overlapping stationary skirt layers are combined at 1:1 native texels under the same idle cloth bone; upper leg crops covered by the sewn robe train are omitted. No longer pose or run registration. Independent canonical-reference correction cutouts a0582778-7eee-4c95-a43a-c058e27fb4d3 SHA-256 b875128bb8bc248074965aa6adc85ea33e98adfb04ce50069c1ddafd45a63c11; alpha isolated from original pixels, no interpolation.  Idle exact-facing QA only. Companion and combat effects remain external. Existing Battle renderer owns damage, casts, and gameplay.",
+    "sourceNote": "Batch 106 source 9c4df71ca232693b48738d1295cd70eb75b5e: docs/art-review/hero-batch-106/nw-torso-underlay.webp SHA-256 2a9853d4a0b94b48d179d17b6a048d83a4b7626986d532a9184016173c4b754f; docs/art-review/hero-batch-106/nw-sleeve-arm-a.webp SHA-256 d74615fb2c4b5b86aa06a65bf47f0b39dc6f1c41d4abf5817bf40892d29b693e; docs/art-review/hero-batch-106/nw-sleeve-arm-b.webp SHA-256 0aa52e8b15d211c5c4060a70f902685b501e1c0a6745c104cc967544a07e7608; docs/art-review/hero-batch-106/nw-hair-crown.webp SHA-256 0771e16e6db310674afc0f9dd0eca480f748376316c8553aad933a69ceafc94d; docs/art-review/hero-batch-106/nw-inner-skirt.webp SHA-256 1df156e434eeca4bdb696f746725d76716cda115d77acefb66336a16f4c1e288; docs/art-review/hero-batch-106/nw-outer-skirt.webp SHA-256 c988222bfd1141704b8bed305af2018a6be66a0b6dcfa0b81ec7f8b66ca113e4. Existing production NW atlas cell depicts the opposite-facing rear profile; its identity/materials and the independently authored project NW idle candidate (idle-nw-2026-11-25-batch-16) are the reference. Batch 106 artwork preserves true NW without mirroring.  Faithful alpha when decoding audited source WebPs to RGBA; hand opened art from the N/NE source sleeve is removed only under its closed grip correction. No resampling or mirroring of atlas sources. Existing matching cold-blue staff source b2be6990-2f54-4561-b3b9-aef73a3caf0a SHA-256 24a7d32d630f5450fa4d5f3874f9651d3d4afe549d2c26d422c9897e6109940d split at a concealed four-pixel overlap with both pieces driven by the anatomical right-hand socket. Two overlapping stationary skirt layers are combined at 1:1 native texels under the same idle cloth bone; upper leg crops covered by the sewn robe train are omitted. No longer pose or run registration. Independent canonical-reference correction cutouts a0582778-7eee-4c95-a43a-c058e27fb4d3 SHA-256 b875128bb8bc248074965aa6adc85ea33e98adfb04ce50069c1ddafd45a63c11; alpha isolated from original pixels, no interpolation.  Idle exact-facing QA only. Companion and combat effects remain external. Existing Battle renderer owns damage, casts, and gameplay. Exact NW ordinary gait calibrated from the independently authored project movement study src/assets/es2/production/heroes/spirit-summoner/candidates/nw-2026-11-25-batch-12/source.webp SHA-256 b1240aa79a91f4addddcf144e9533a3e69dee160919be2f9e7db3b46b5880e07. Native visible lower leg crops follow separate knee and hidden hip transforms behind the layered robe. Staff and both source cuts remain rigidly attached to the anatomical right hand; the skirt follows a lagged rotation. Original idle atlas and image geometry are unchanged. No baked companion or new battle mechanics.",
     "authoredBodyBounds": [
       15.365461847389557,
       14.935483870967742,
