@@ -18,7 +18,8 @@
   "poses": [
     "idle",
     "attack",
-    "special"
+    "special",
+    "run"
   ],
   "asset": "hero-rig-atlas.webp",
   "bones": [
@@ -99,6 +100,44 @@
           [
             1,
             0
+          ]
+        ],
+        "run": [
+          [
+            0,
+            -0.107
+          ],
+          [
+            0.125,
+            -0.152
+          ],
+          [
+            0.25,
+            -0.168
+          ],
+          [
+            0.375,
+            -0.146
+          ],
+          [
+            0.5,
+            -0.081
+          ],
+          [
+            0.625,
+            -0.115
+          ],
+          [
+            0.75,
+            -0.143
+          ],
+          [
+            0.875,
+            -0.131
+          ],
+          [
+            1,
+            -0.107
           ]
         ]
       },
@@ -210,6 +249,44 @@
             1,
             0
           ]
+        ],
+        "run": [
+          [
+            0,
+            0.29
+          ],
+          [
+            0.125,
+            0.18
+          ],
+          [
+            0.25,
+            -0.028
+          ],
+          [
+            0.375,
+            -0.21
+          ],
+          [
+            0.5,
+            -0.313
+          ],
+          [
+            0.625,
+            -0.221
+          ],
+          [
+            0.75,
+            -0.034
+          ],
+          [
+            0.875,
+            0.193
+          ],
+          [
+            1,
+            0.29
+          ]
         ]
       },
       "origin": [
@@ -319,6 +396,44 @@
           [
             1,
             0
+          ]
+        ],
+        "run": [
+          [
+            0,
+            0.404
+          ],
+          [
+            0.125,
+            0.36
+          ],
+          [
+            0.25,
+            0.242
+          ],
+          [
+            0.375,
+            0.137
+          ],
+          [
+            0.5,
+            0.112
+          ],
+          [
+            0.625,
+            0.154
+          ],
+          [
+            0.75,
+            0.272
+          ],
+          [
+            0.875,
+            0.391
+          ],
+          [
+            1,
+            0.404
           ]
         ]
       },
@@ -430,6 +545,44 @@
             1,
             0
           ]
+        ],
+        "run": [
+          [
+            0,
+            -0.384
+          ],
+          [
+            0.125,
+            -0.303
+          ],
+          [
+            0.25,
+            -0.164
+          ],
+          [
+            0.375,
+            -0.04
+          ],
+          [
+            0.5,
+            0.16
+          ],
+          [
+            0.625,
+            0.11
+          ],
+          [
+            0.75,
+            -0.051
+          ],
+          [
+            0.875,
+            -0.236
+          ],
+          [
+            1,
+            -0.384
+          ]
         ]
       },
       "origin": [
@@ -539,6 +692,44 @@
           [
             1,
             0
+          ]
+        ],
+        "run": [
+          [
+            0,
+            -0.32
+          ],
+          [
+            0.125,
+            -0.22
+          ],
+          [
+            0.25,
+            -0.045
+          ],
+          [
+            0.375,
+            0.18
+          ],
+          [
+            0.5,
+            0.32
+          ],
+          [
+            0.625,
+            0.251
+          ],
+          [
+            0.75,
+            0.046
+          ],
+          [
+            0.875,
+            -0.19
+          ],
+          [
+            1,
+            -0.32
           ]
         ]
       },
@@ -650,6 +841,44 @@
             1,
             0
           ]
+        ],
+        "run": [
+          [
+            0,
+            0.123
+          ],
+          [
+            0.125,
+            0.14
+          ],
+          [
+            0.25,
+            0.245
+          ],
+          [
+            0.375,
+            0.39
+          ],
+          [
+            0.5,
+            0.449
+          ],
+          [
+            0.625,
+            0.354
+          ],
+          [
+            0.75,
+            0.196
+          ],
+          [
+            0.875,
+            0.13
+          ],
+          [
+            1,
+            0.123
+          ]
         ]
       },
       "origin": [
@@ -760,6 +989,44 @@
             1,
             0
           ]
+        ],
+        "run": [
+          [
+            0,
+            0.13
+          ],
+          [
+            0.125,
+            0.033
+          ],
+          [
+            0.25,
+            -0.16
+          ],
+          [
+            0.375,
+            -0.317
+          ],
+          [
+            0.5,
+            -0.414
+          ],
+          [
+            0.625,
+            -0.354
+          ],
+          [
+            0.75,
+            -0.227
+          ],
+          [
+            0.875,
+            -0.072
+          ],
+          [
+            1,
+            0.13
+          ]
         ]
       },
       "origin": [
@@ -869,6 +1136,44 @@
           [
             1,
             0
+          ]
+        ],
+        "run": [
+          [
+            0,
+            -0.257
+          ],
+          [
+            0.125,
+            -0.18
+          ],
+          [
+            0.25,
+            -0.058
+          ],
+          [
+            0.375,
+            0.145
+          ],
+          [
+            0.5,
+            0.226
+          ],
+          [
+            0.625,
+            0.157
+          ],
+          [
+            0.75,
+            0.053
+          ],
+          [
+            0.875,
+            -0.12
+          ],
+          [
+            1,
+            -0.257
           ]
         ]
       },
@@ -1090,6 +1395,44 @@
             1,
             0
           ]
+        ],
+        "run": [
+          [
+            0,
+            -0.269
+          ],
+          [
+            0.125,
+            -0.284
+          ],
+          [
+            0.25,
+            -0.215
+          ],
+          [
+            0.375,
+            -0.142
+          ],
+          [
+            0.5,
+            -0.117
+          ],
+          [
+            0.625,
+            -0.119
+          ],
+          [
+            0.75,
+            -0.133
+          ],
+          [
+            0.875,
+            -0.203
+          ],
+          [
+            1,
+            -0.269
+          ]
         ]
       },
       "origin": [
@@ -1199,6 +1542,44 @@
           [
             1,
             0
+          ]
+        ],
+        "run": [
+          [
+            0,
+            0.088
+          ],
+          [
+            0.125,
+            0.115
+          ],
+          [
+            0.25,
+            0.144
+          ],
+          [
+            0.375,
+            0.137
+          ],
+          [
+            0.5,
+            0.09
+          ],
+          [
+            0.625,
+            0.106
+          ],
+          [
+            0.75,
+            0.132
+          ],
+          [
+            0.875,
+            0.12
+          ],
+          [
+            1,
+            0.088
           ]
         ]
       },
@@ -1310,6 +1691,44 @@
             1,
             0
           ]
+        ],
+        "run": [
+          [
+            0,
+            -0.077
+          ],
+          [
+            0.125,
+            -0.091
+          ],
+          [
+            0.25,
+            -0.108
+          ],
+          [
+            0.375,
+            -0.098
+          ],
+          [
+            0.5,
+            -0.075
+          ],
+          [
+            0.625,
+            -0.089
+          ],
+          [
+            0.75,
+            -0.105
+          ],
+          [
+            0.875,
+            -0.086
+          ],
+          [
+            1,
+            -0.077
+          ]
         ]
       },
       "origin": [
@@ -1419,6 +1838,44 @@
           [
             1,
             0
+          ]
+        ],
+        "run": [
+          [
+            0,
+            0.21
+          ],
+          [
+            0.125,
+            0.183
+          ],
+          [
+            0.25,
+            0.065
+          ],
+          [
+            0.375,
+            -0.119
+          ],
+          [
+            0.5,
+            -0.245
+          ],
+          [
+            0.625,
+            -0.194
+          ],
+          [
+            0.75,
+            -0.057
+          ],
+          [
+            0.875,
+            0.128
+          ],
+          [
+            1,
+            0.21
           ]
         ]
       },
@@ -1639,6 +2096,44 @@
           [
             1,
             0
+          ]
+        ],
+        "run": [
+          [
+            0,
+            -0.16
+          ],
+          [
+            0.125,
+            -0.13
+          ],
+          [
+            0.25,
+            -0.12
+          ],
+          [
+            0.375,
+            -0.194
+          ],
+          [
+            0.5,
+            -0.27
+          ],
+          [
+            0.625,
+            -0.29
+          ],
+          [
+            0.75,
+            -0.257
+          ],
+          [
+            0.875,
+            -0.183
+          ],
+          [
+            1,
+            -0.16
           ]
         ]
       },
@@ -2005,7 +2500,21 @@
         ]
       }
     ],
-    "actionReview": "Basic uses a close lead-dagger release followed by offhand recovery. Q starts in a deeper closed guard, bursts into paired slashes, then reopens toward the exact native idle. Tracks sample existing action phase; engine owns all damage, guard cooldown, stealth/targeting and purple VFX. No new baked aura, no added damage or texture for effects. Exact SE only; QA_PENDING."
+    "actionReview": "Basic uses a close lead-dagger release followed by offhand recovery. Q starts in a deeper closed guard, bursts into paired slashes, then reopens toward the exact native idle. Tracks sample existing action phase; engine owns all damage, guard cooldown, stealth/targeting and purple VFX. No new baked aura, no added damage or texture for effects. Exact SE only; QA_PENDING.",
+    "preRunAtlasSha256": "e733d34ba30f507406515dab91c3e1be5e3be7d16b714ba181c1eb4d1b91c1da",
+    "preservedActions": "Existing attack and Q special angular tracks, shapes, layout, paint order and WebP bytes unchanged; ordinary run keys appended only to their exact existing names.",
+    "referenceRun": {
+      "atlas": {
+        "path": "src/assets/es2/production/heroes/shadowblade/candidates/se-2026-11-24-batch-3/run-se-4frames@3x.webp",
+        "sha256": "911f1b238e8baeed0c28615e56f80aac0d4d3848ce2dd5af059bc3df85e1c71e",
+        "pixels": [
+          1536,
+          1536
+        ]
+      },
+      "role": "Exact-direction locomotion art as pose/identity guide; current rig uses independently painted original-angle pixels."
+    },
+    "runReview": "Trusted directional run only; articulated thigh→shin→boot→ground-contact chains and individually keyed nine-phase stride, shoulders and cape. Separate native violet daggers maintain their two distinct grip parents. No reflection, engine effects or action mechanics altered."
   },
   "atlas": [
     1124,
