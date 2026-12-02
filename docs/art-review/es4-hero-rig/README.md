@@ -84,7 +84,7 @@ All 48 exact idle facings now pass native 3× calibrated crop checks, including 
 | Hero | Ordinary run | Basic attack / cast and Q |
 | --- | --- | --- |
 | Knight | E, SE, S, SW, W, NW, N, NE | E, S, W, NE |
-| Ranger | E, SE, S, SW, W, NW, N, NE | SE, S, W |
+| Ranger | E, SE, S, SW, W, NW, N, NE | E, SE, S, W |
 | Wizard | E, SE, S, SW, W, NW, N, NE | E, SE, S |
 | Shadowblade | E, SE, S, SW, W, NW, N, NE | E, SE |
 | Spirit Summoner | E, SE, S, SW, W, NW, N, NE | E, SE |
@@ -143,3 +143,5 @@ Ranger now uses exact W dash and SE preparation; desktop and portrait tests veri
 Knight W adds its exact westward basic sword thrust and planted Earthrend Q: live desktop/portrait verified their original effects, damage, recovery to grounded idle, and unsupported SE controls. Spirit Summoner now has exact NW dash and NE hurt; Ranger adds exact NW hurt. Live Battle input, effects, survival and E fallback passed across desktop and portrait. All registered active native poses are now tested through the renderer's registry and actual body paint admission so an invalid pose cannot silently remove an entire exact-facing atlas. Totals: basic and Q 17/48 each; dash 7/48; hurt 6/48.
 
 Crimson Paladin N adds exact native hurt: rear-cloak follow-through and independently held shield and sword. Actual damage, preserving survival, settled recovery, and same-hero E fallback passed guarded WebKit desktop and portrait. All heroes now have at least one exact native hurt direction, 7/48 total. Production remains unchanged.
+
+Ranger E now uses exact native left-bow basic release and a separately keyed Startrace Q. Guarded desktop and portrait Battle demonstrated the original arrow, real hit, Q effect/cooldown, idle recovery and same-hero SW fallback. Only native angular tracks changed. Basic and Q each now cover 18/48.

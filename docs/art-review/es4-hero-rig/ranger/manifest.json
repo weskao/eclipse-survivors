@@ -17,7 +17,9 @@
   ],
   "poses": [
     "idle",
-    "run"
+    "run",
+    "attack",
+    "special"
   ],
   "asset": "hero-rig-atlas.webp",
   "bones": [
@@ -68,6 +70,74 @@
           [
             1,
             -0.055
+          ]
+        ],
+        "attack": [
+          [
+            0,
+            -0.026
+          ],
+          [
+            0.13,
+            -0.047
+          ],
+          [
+            0.23,
+            -0.051
+          ],
+          [
+            0.38,
+            -0.031
+          ],
+          [
+            0.58,
+            -0.012
+          ],
+          [
+            0.79,
+            0.005
+          ],
+          [
+            1,
+            0.0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            -0.041
+          ],
+          [
+            0.09,
+            -0.069
+          ],
+          [
+            0.18,
+            -0.102
+          ],
+          [
+            0.32,
+            -0.114
+          ],
+          [
+            0.47,
+            -0.097
+          ],
+          [
+            0.66,
+            -0.064
+          ],
+          [
+            0.83,
+            -0.029
+          ],
+          [
+            0.93,
+            -0.01
+          ],
+          [
+            1,
+            0.0
           ]
         ]
       },
@@ -189,6 +259,74 @@
             1,
             0.18
           ]
+        ],
+        "attack": [
+          [
+            0,
+            -0.012
+          ],
+          [
+            0.13,
+            -0.025
+          ],
+          [
+            0.23,
+            -0.035
+          ],
+          [
+            0.38,
+            -0.022
+          ],
+          [
+            0.58,
+            -0.013
+          ],
+          [
+            0.79,
+            -0.005
+          ],
+          [
+            1,
+            0.0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            -0.023
+          ],
+          [
+            0.09,
+            -0.039
+          ],
+          [
+            0.18,
+            -0.053
+          ],
+          [
+            0.32,
+            -0.059
+          ],
+          [
+            0.47,
+            -0.045
+          ],
+          [
+            0.66,
+            -0.026
+          ],
+          [
+            0.83,
+            -0.011
+          ],
+          [
+            0.93,
+            -0.004
+          ],
+          [
+            1,
+            0.0
+          ]
         ]
       },
       "origin": [
@@ -268,6 +406,74 @@
           [
             1,
             -0.29
+          ]
+        ],
+        "attack": [
+          [
+            0,
+            0.003
+          ],
+          [
+            0.13,
+            0.011
+          ],
+          [
+            0.23,
+            0.015
+          ],
+          [
+            0.38,
+            0.006
+          ],
+          [
+            0.58,
+            0.002
+          ],
+          [
+            0.79,
+            0.0
+          ],
+          [
+            1,
+            0.0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0.062
+          ],
+          [
+            0.09,
+            0.086
+          ],
+          [
+            0.18,
+            0.102
+          ],
+          [
+            0.32,
+            0.096
+          ],
+          [
+            0.47,
+            0.072
+          ],
+          [
+            0.66,
+            0.037
+          ],
+          [
+            0.83,
+            0.016
+          ],
+          [
+            0.93,
+            0.004
+          ],
+          [
+            1,
+            0.0
           ]
         ]
       },
@@ -349,6 +555,74 @@
             1,
             0.08
           ]
+        ],
+        "attack": [
+          [
+            0,
+            -0.004
+          ],
+          [
+            0.13,
+            -0.012
+          ],
+          [
+            0.23,
+            -0.016
+          ],
+          [
+            0.38,
+            -0.012
+          ],
+          [
+            0.58,
+            -0.006
+          ],
+          [
+            0.79,
+            -0.003
+          ],
+          [
+            1,
+            0.0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            -0.021
+          ],
+          [
+            0.09,
+            -0.037
+          ],
+          [
+            0.18,
+            -0.059
+          ],
+          [
+            0.32,
+            -0.066
+          ],
+          [
+            0.47,
+            -0.05
+          ],
+          [
+            0.66,
+            -0.03
+          ],
+          [
+            0.83,
+            -0.008
+          ],
+          [
+            0.93,
+            -0.003
+          ],
+          [
+            1,
+            0.0
+          ]
         ]
       },
       "origin": [
@@ -428,6 +702,74 @@
           [
             1,
             0.3
+          ]
+        ],
+        "attack": [
+          [
+            0,
+            -0.014
+          ],
+          [
+            0.13,
+            -0.027
+          ],
+          [
+            0.23,
+            -0.031
+          ],
+          [
+            0.38,
+            -0.022
+          ],
+          [
+            0.58,
+            -0.013
+          ],
+          [
+            0.79,
+            -0.006
+          ],
+          [
+            1,
+            0.0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            -0.067
+          ],
+          [
+            0.09,
+            -0.093
+          ],
+          [
+            0.18,
+            -0.127
+          ],
+          [
+            0.32,
+            -0.133
+          ],
+          [
+            0.47,
+            -0.098
+          ],
+          [
+            0.66,
+            -0.054
+          ],
+          [
+            0.83,
+            -0.017
+          ],
+          [
+            0.93,
+            -0.004
+          ],
+          [
+            1,
+            0.0
           ]
         ]
       },
@@ -509,6 +851,74 @@
             1,
             0.03
           ]
+        ],
+        "attack": [
+          [
+            0,
+            0.03
+          ],
+          [
+            0.13,
+            0.072
+          ],
+          [
+            0.23,
+            0.077
+          ],
+          [
+            0.38,
+            0.053
+          ],
+          [
+            0.58,
+            0.026
+          ],
+          [
+            0.79,
+            0.007
+          ],
+          [
+            1,
+            0.0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            -0.048
+          ],
+          [
+            0.09,
+            -0.028
+          ],
+          [
+            0.18,
+            0.038
+          ],
+          [
+            0.32,
+            0.079
+          ],
+          [
+            0.47,
+            0.054
+          ],
+          [
+            0.66,
+            0.016
+          ],
+          [
+            0.83,
+            -0.009
+          ],
+          [
+            0.93,
+            -0.003
+          ],
+          [
+            1,
+            0.0
+          ]
         ]
       },
       "origin": [
@@ -589,6 +999,74 @@
             1,
             -0.015
           ]
+        ],
+        "attack": [
+          [
+            0,
+            -0.03
+          ],
+          [
+            0.13,
+            -0.048
+          ],
+          [
+            0.23,
+            -0.049
+          ],
+          [
+            0.38,
+            -0.034
+          ],
+          [
+            0.58,
+            -0.013
+          ],
+          [
+            0.79,
+            -0.002
+          ],
+          [
+            1,
+            0.0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            -0.052
+          ],
+          [
+            0.09,
+            -0.084
+          ],
+          [
+            0.18,
+            -0.115
+          ],
+          [
+            0.32,
+            -0.11
+          ],
+          [
+            0.47,
+            -0.072
+          ],
+          [
+            0.66,
+            -0.025
+          ],
+          [
+            0.83,
+            0.003
+          ],
+          [
+            0.93,
+            0.002
+          ],
+          [
+            1,
+            0.0
+          ]
         ]
       },
       "origin": [
@@ -668,6 +1146,74 @@
           [
             1,
             0.07
+          ]
+        ],
+        "attack": [
+          [
+            0,
+            0.162664
+          ],
+          [
+            0.13,
+            0.066908
+          ],
+          [
+            0.23,
+            0.045557
+          ],
+          [
+            0.38,
+            0.094773
+          ],
+          [
+            0.58,
+            0.134514
+          ],
+          [
+            0.79,
+            0.081997
+          ],
+          [
+            1,
+            0.0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0.211916
+          ],
+          [
+            0.09,
+            0.023118
+          ],
+          [
+            0.18,
+            -0.11061
+          ],
+          [
+            0.32,
+            -0.103916
+          ],
+          [
+            0.47,
+            -0.061149
+          ],
+          [
+            0.66,
+            0.046081
+          ],
+          [
+            0.83,
+            0.082519
+          ],
+          [
+            0.93,
+            0.032958
+          ],
+          [
+            1,
+            0.0
           ]
         ]
       },
@@ -789,6 +1335,74 @@
             1,
             0.025
           ]
+        ],
+        "attack": [
+          [
+            0,
+            -0.931738
+          ],
+          [
+            0.13,
+            -1.024803
+          ],
+          [
+            0.23,
+            -0.981406
+          ],
+          [
+            0.38,
+            -0.821787
+          ],
+          [
+            0.58,
+            -0.563706
+          ],
+          [
+            0.79,
+            -0.255549
+          ],
+          [
+            1,
+            0.0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            -0.952705
+          ],
+          [
+            0.09,
+            -0.966577
+          ],
+          [
+            0.18,
+            -0.939401
+          ],
+          [
+            0.32,
+            -0.952397
+          ],
+          [
+            0.47,
+            -0.866507
+          ],
+          [
+            0.66,
+            -0.667306
+          ],
+          [
+            0.83,
+            -0.346968
+          ],
+          [
+            0.93,
+            -0.1085
+          ],
+          [
+            1,
+            0.0
+          ]
         ]
       },
       "origin": [
@@ -868,6 +1482,74 @@
           [
             1,
             -0.17
+          ]
+        ],
+        "attack": [
+          [
+            0,
+            -0.625144
+          ],
+          [
+            0.13,
+            -0.476676
+          ],
+          [
+            0.23,
+            -0.270455
+          ],
+          [
+            0.38,
+            -0.014727
+          ],
+          [
+            0.58,
+            0.083377
+          ],
+          [
+            0.79,
+            0.048441
+          ],
+          [
+            1,
+            0.0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            -0.818597
+          ],
+          [
+            0.09,
+            -0.904948
+          ],
+          [
+            0.18,
+            -0.764705
+          ],
+          [
+            0.32,
+            -0.295964
+          ],
+          [
+            0.47,
+            -0.237996
+          ],
+          [
+            0.66,
+            -0.03565
+          ],
+          [
+            0.83,
+            0.048014
+          ],
+          [
+            0.93,
+            0.019603
+          ],
+          [
+            1,
+            0.0
           ]
         ]
       },
@@ -949,6 +1631,74 @@
             1,
             0.06
           ]
+        ],
+        "attack": [
+          [
+            0,
+            -0.912813
+          ],
+          [
+            0.13,
+            -1.012257
+          ],
+          [
+            0.23,
+            -1.038802
+          ],
+          [
+            0.38,
+            -0.878058
+          ],
+          [
+            0.58,
+            -0.586345
+          ],
+          [
+            0.79,
+            -0.226244
+          ],
+          [
+            1,
+            0.0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            -0.905013
+          ],
+          [
+            0.09,
+            -0.937588
+          ],
+          [
+            0.18,
+            -1.240465
+          ],
+          [
+            0.32,
+            -1.385736
+          ],
+          [
+            0.47,
+            -1.165939
+          ],
+          [
+            0.66,
+            -0.844147
+          ],
+          [
+            0.83,
+            -0.396539
+          ],
+          [
+            0.93,
+            -0.113737
+          ],
+          [
+            1,
+            0.0
+          ]
         ]
       },
       "origin": [
@@ -1028,6 +1778,74 @@
             1,
             -0.125
           ]
+        ],
+        "attack": [
+          [
+            0,
+            0.764073
+          ],
+          [
+            0.13,
+            0.920895
+          ],
+          [
+            0.23,
+            0.878848
+          ],
+          [
+            0.38,
+            0.689014
+          ],
+          [
+            0.58,
+            0.413191
+          ],
+          [
+            0.79,
+            0.170552
+          ],
+          [
+            1,
+            0.0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0.883789
+          ],
+          [
+            0.09,
+            1.131459
+          ],
+          [
+            0.18,
+            1.250011
+          ],
+          [
+            0.32,
+            1.182312
+          ],
+          [
+            0.47,
+            1.046656
+          ],
+          [
+            0.66,
+            0.701225
+          ],
+          [
+            0.83,
+            0.315449
+          ],
+          [
+            0.93,
+            0.088543
+          ],
+          [
+            1,
+            0.0
+          ]
         ]
       }
     },
@@ -1060,7 +1878,7 @@
       390
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Independent E art generated against exact original Battle ranger source. ImageGen 53fcfcea-3d22-45f2-8a1d-2fa97c9b359a; SHA-256 254bcf891c2dee5097b56f16677766cc530e1ea631475a72c29d0d2bf325a3e0. Gear uses native Battle bow source docs/art-review/hero-batch-111/ranger-n-bow.webp from verified Batch 111 ad335c16 and original-pixel upper quiver crop from Batch 111 SHA-256 ee26a4652c0cfa98cdbcc313d10683de067653925c5ac80864ee0b32de7ad109; input SHA-256 8ae9175f2e134aa45c5901ee4e6c6b15e2b1271e3bd6dcd3e8ba9ef0758899c6. Authored original-pixel isolated crops; tones unaltered, faint isolated matte noise outside silhouettes removed without resampling. Rigid gear in anatomical left grip. No extras or motion claims. Articulated E ordinary run: original knee/calf overlap without resampling; bow pitch counter-rotates via the anatomical-left grip, not via game state. Real input gait phase and ground contacts; no action or production change.",
+    "sourceNote": "Independent E art generated against exact original Battle ranger source. ImageGen 53fcfcea-3d22-45f2-8a1d-2fa97c9b359a; SHA-256 254bcf891c2dee5097b56f16677766cc530e1ea631475a72c29d0d2bf325a3e0. Gear uses native Battle bow source docs/art-review/hero-batch-111/ranger-n-bow.webp from verified Batch 111 ad335c16 and original-pixel upper quiver crop from Batch 111 SHA-256 ee26a4652c0cfa98cdbcc313d10683de067653925c5ac80864ee0b32de7ad109; input SHA-256 8ae9175f2e134aa45c5901ee4e6c6b15e2b1271e3bd6dcd3e8ba9ef0758899c6. Authored original-pixel isolated crops; tones unaltered, faint isolated matte noise outside silhouettes removed without resampling. Rigid gear in anatomical left grip. No extras or motion claims. Articulated E ordinary run: original knee/calf overlap without resampling; bow pitch counter-rotates via the anatomical-left grip, not via game state. Real input gait phase and ground contacts; no action or production change. Independently keyed exact E basic bow release and 星痕穿矢 Q: the same anatomical left grip lifts the original bow to the eastern sightline, while the right draw hand snaps back and lowers after the single early release. Q uses a higher lift and broader braced stance, followed by one distinct release accent and an extended cape/boot recovery. The game owns each arrow, trail, target, hit and cooldown; no ammunition, FX or mirrored art is baked into these tracks. Existing native-pixel atlas, idle and run trajectories are unchanged. Review only.",
     "authoredBodyBounds": [
       19.315649867374006,
       14.13138686131387,
