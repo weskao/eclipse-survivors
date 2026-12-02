@@ -1,0 +1,253 @@
+{
+  "batch": 111,
+  "status": "QA_PENDING",
+  "source_commit": "6492f1a60884f62558a65461a34f0aece2ec2801",
+  "reference_blobs": {
+    "src/assets/ranger.webp": "972eb1ef6cc652e90ae196e4caf350ea5c08c9c9",
+    "docs/art-review/es4-hero-rig/ranger/manifest.json": "4ba3e9a5aa13f009e95e2aa3b4b1cf3ed778b642"
+  },
+  "native_pixels": true,
+  "native3x_verified": false,
+  "source_sheets": [
+    {
+      "file": "source/ranger-n-native-sheet.png",
+      "sha256": "dc90f97e4e7da96047f8e46cd8d95a1dcec0183fbfc801a34b07d7c4e3e4f9a2",
+      "size": [
+        1285,
+        1224
+      ],
+      "generation_id": "8e70acde-a628-42a7-a0e0-d560a20ed2f5"
+    },
+    {
+      "file": "source/ranger-equipment-native-sheet.png",
+      "sha256": "8b674c0203b6d5894efabaf9169f5beedccd1c754d61236e71991bcf0b183109",
+      "size": [
+        1536,
+        1024
+      ],
+      "generation_id": "3755a41f-d723-4a36-95c2-259c1dbbda20"
+    }
+  ],
+  "assets": [
+    {
+      "file": "ranger-n-head-quiver.png",
+      "size": [
+        368,
+        426
+      ],
+      "sha256": "a48385873a27d6577398fd750e371291ddbca87b1788f699ba0d1df4f932e8ac",
+      "hero": "ranger",
+      "direction_candidate": "N",
+      "source_sheet": "ranger-n-native-sheet.png",
+      "source_crop": [
+        0,
+        0,
+        430,
+        410
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "ranger-n-head-quiver.webp",
+      "webp_sha256": "e07bf4e75a2fe136d9f9e8bc94df2f96c864071a5a6f6b04bc6b230e1063c596"
+    },
+    {
+      "file": "ranger-n-torso-underlay.png",
+      "size": [
+        317,
+        411
+      ],
+      "sha256": "c60ec41136fa70b9d2adf76611a13dd9b1dffd2fa2bc248eb93a3df0879d8799",
+      "hero": "ranger",
+      "direction_candidate": "N",
+      "source_sheet": "ranger-n-native-sheet.png",
+      "source_crop": [
+        430,
+        0,
+        850,
+        410
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "ranger-n-torso-underlay.webp",
+      "webp_sha256": "c5e53258e134ab41901205eacdecbb171c1cbaecfc62038f91e63d4115830065"
+    },
+    {
+      "file": "ranger-n-cape.png",
+      "size": [
+        424,
+        422
+      ],
+      "sha256": "78333e5ec997805ffd80a59f38c943773610a08110a0259edfaa95c76effdfbf",
+      "hero": "ranger",
+      "direction_candidate": "N",
+      "source_sheet": "ranger-n-native-sheet.png",
+      "source_crop": [
+        850,
+        0,
+        1285,
+        410
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "ranger-n-cape.webp",
+      "webp_sha256": "d924f38eaa3e8f488ea46a0ef802a464772d9e9dc397f09318ec78a9a69da4d2"
+    },
+    {
+      "file": "ranger-n-upper-arm-a.png",
+      "size": [
+        223,
+        366
+      ],
+      "sha256": "e9e461cfac3342f760cad9116e5f11adaa6ac764214c0c282d8e6d051ec63a36",
+      "hero": "ranger",
+      "direction_candidate": "N",
+      "source_sheet": "ranger-n-native-sheet.png",
+      "source_crop": [
+        0,
+        410,
+        430,
+        780
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "ranger-n-upper-arm-a.webp",
+      "webp_sha256": "4f5672bc94be8cc0c6b1fa84bf82a79369d1c990c764652ea3222fff43e07450"
+    },
+    {
+      "file": "ranger-n-forearm-a.png",
+      "size": [
+        337,
+        372
+      ],
+      "sha256": "2a77054199b9ddb8a3e68021760fe073bfecb205f2364f03e283e2c0dfc6e071",
+      "hero": "ranger",
+      "direction_candidate": "N",
+      "source_sheet": "ranger-n-native-sheet.png",
+      "source_crop": [
+        430,
+        410,
+        850,
+        780
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "ranger-n-forearm-a.webp",
+      "webp_sha256": "22a3b44513a3a7409306c8759786c419e84bf554130db9bffd3c8cc70000f583"
+    },
+    {
+      "file": "ranger-n-upper-arm-b.png",
+      "size": [
+        276,
+        369
+      ],
+      "sha256": "29cfcfd3fbdf76f7da8f046e6d809a6af6271ef951a2dc032cd9d36c753484ef",
+      "hero": "ranger",
+      "direction_candidate": "N",
+      "source_sheet": "ranger-n-native-sheet.png",
+      "source_crop": [
+        850,
+        410,
+        1285,
+        780
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "ranger-n-upper-arm-b.webp",
+      "webp_sha256": "fad4780e7ab4713935b53cab534bd254352a62847858f4d32f42764970e6f041"
+    },
+    {
+      "file": "ranger-n-forearm-b.png",
+      "size": [
+        299,
+        392
+      ],
+      "sha256": "7548b1b13c6041b2df7e82b1a677d7921869fe6b1866d66b7009a01c85fbcd97",
+      "hero": "ranger",
+      "direction_candidate": "N",
+      "source_sheet": "ranger-n-native-sheet.png",
+      "source_crop": [
+        0,
+        780,
+        430,
+        1224
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "ranger-n-forearm-b.webp",
+      "webp_sha256": "6b004dae00cc80fd874efd2f8b16905761d350610f940a019533a32f63123e4a"
+    },
+    {
+      "file": "ranger-n-leg-a.png",
+      "size": [
+        232,
+        454
+      ],
+      "sha256": "df1c4bc24d971ea2aee73426625c5c3f5388b5f4ead185cf8f52109d190323d8",
+      "hero": "ranger",
+      "direction_candidate": "N",
+      "source_sheet": "ranger-n-native-sheet.png",
+      "source_crop": [
+        430,
+        780,
+        850,
+        1224
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "ranger-n-leg-a.webp",
+      "webp_sha256": "996dd0041f49fdbb475a0cc545063f9d4f6118c85202e3f3ccbf99d868f8fd4d"
+    },
+    {
+      "file": "ranger-n-leg-b.png",
+      "size": [
+        282,
+        452
+      ],
+      "sha256": "b24a8d9f724a0b4172b1b9d0a3b437cd3ce1e4dc6f5c493478e678127525e02a",
+      "hero": "ranger",
+      "direction_candidate": "N",
+      "source_sheet": "ranger-n-native-sheet.png",
+      "source_crop": [
+        850,
+        780,
+        1285,
+        1224
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "ranger-n-leg-b.webp",
+      "webp_sha256": "9793966668c977410988d4134b0881930ef53f1755d77927f0b4eaf22b5435ef"
+    },
+    {
+      "file": "ranger-n-quiver.png",
+      "size": [
+        159,
+        421
+      ],
+      "sha256": "32219e3e8e24db2f37e454e805cfe3d9bc52ea9aab488158756ed6df28cf2c9a",
+      "hero": "ranger",
+      "direction_candidate": "N",
+      "source_sheet": "ranger-equipment-native-sheet.png",
+      "source_crop": [
+        1150,
+        0,
+        1320,
+        420
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "ranger-n-quiver.webp",
+      "webp_sha256": "ee26a4652c0cfa98cdbcc313d10683de067653925c5ac80864ee0b32de7ad109"
+    },
+    {
+      "file": "ranger-n-bow.png",
+      "size": [
+        205,
+        704
+      ],
+      "sha256": "9126c30c9b27df8c37815adda544abf384d19ae7f557a9a96d1ca53156c29373",
+      "hero": "ranger",
+      "direction_candidate": "N",
+      "source_sheet": "ranger-equipment-native-sheet.png",
+      "source_crop": [
+        1320,
+        0,
+        1536,
+        710
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "ranger-n-bow.webp",
+      "webp_sha256": "8ae9175f2e134aa45c5901ee4e6c6b15e2b1271e3bd6dcd3e8ba9ef0758899c6"
+    }
+  ]
+}
