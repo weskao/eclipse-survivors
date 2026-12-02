@@ -13,6 +13,8 @@ const output = process.env.BOSS_RIG_QA_OUTPUT ?? 'artifacts/es4-boss-rig-death'
 const selected = process.env.BOSS_RIG_QA_ID ? [process.env.BOSS_RIG_QA_ID] : bosses
 const phases = process.env.BOSS_RIG_QA_PHASE ? [Number(process.env.BOSS_RIG_QA_PHASE)] : [1, 2, 3]
 const expectedRenderer = process.env.BOSS_RIG_QA_EXPECT_DEATH_RENDERER ?? 'phase-atlas'
+const unavailable = process.env.BOSS_RIG_QA_DEATH_MISSING === '1'
+if (expectedRenderer === 'pixi-rig' || unavailable) target.searchParams.set('es4BossDefeatRigQa', '1')
 const viewportName = process.env.BOSS_RIG_QA_VIEWPORT ?? 'desktop'
 const viewports = { desktop: { width: 1440, height: 900 }, portrait: { width: 390, height: 844 } }
 assert.ok(selected.every(id => bosses.includes(id)), 'Unrecognized boss ID')
@@ -40,6 +42,7 @@ async function battle(reduced, url = target) {
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
     await page.route('**/*', route => new URL(route.request().url()).origin === target.origin ? route.continue() : route.abort())
+    if (unavailable) await page.route('**/candidates/rigs/**/phase-3/*.webp', route => route.abort())
     await page.goto(url.href, { waitUntil: 'domcontentloaded' })
     await page.locator('.es2-start').click({ timeout: 30000 })
     await page.waitForFunction(() => window.__test?.mode === 'play', null, { timeout: 30000 })
@@ -62,11 +65,11 @@ async function capture(id, phase, reduced) {
       if (!staged) throw new Error(`Could not stage ${id} phase ${phase}`)
       return api.frames
     }, { id, phase, reduced })
-    const alive = await page.waitForFunction(({ id, phase, before, reduced }) => {
+    const alive = await page.waitForFunction(({ id, phase, before, reduced, unavailable }) => {
       const f = window.__test?.bossRigQa
       return f?.id === id && f.phase === phase && f.frame > before && f.pose && !['transform', 'death'].includes(f.pose)
-        && f.renderer === (reduced ? 'phase-atlas' : 'pixi-rig') ? f : null
-    }, { id, phase, before, reduced }, { timeout: 35000 }).then(handle => handle.jsonValue())
+        && f.renderer === (reduced || unavailable ? 'phase-atlas' : 'pixi-rig') ? f : null
+    }, { id, phase, before, reduced, unavailable }, { timeout: 35000 }).then(handle => handle.jsonValue())
     await page.waitForFunction(({ id, phase }) => {
       const state = window.__test?.bossRigDeathQa
       return state?.id === id && state.phase === phase && !state.defeated && state.telegraphs > 0

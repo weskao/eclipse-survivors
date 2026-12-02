@@ -64,6 +64,7 @@ export interface RenderAssets {
   bossRigCandidateQa?: (boss: Mob) => BossRigCandidateId | undefined
   bossRigFinalTransitionQa?: WeakMap<Mob, boolean>
   bossRigDeathQa?: (boss: Mob) => boolean
+  bossRigFinalDefeatQa?: { lastPaint: WeakMap<Mob, number>; choice: WeakMap<Mob, boolean> }
   content?: ContentRegistry
   presentation?: () => VisualPresentationPolicy | null
   bosses?: BossEncounterController
@@ -217,6 +218,10 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
     const x = mob.x + ox, y = mob.y + oy
     if (mob.hp > 0 && !characterOutsideViewport(x, y, W, H, mob.type === 'boss')) objects.push(mob)
   }
+  const defeatReview = import.meta.env.DEV ? assets.bossRigFinalDefeatQa : undefined
+  if (reduced && defeatReview) for (const mob of s.fallenMobs) {
+    if (assets.bossRigDeathQa?.(mob)) defeatReview.choice.set(mob, false)
+  }
   if (!reduced) for (const mob of s.fallenMobs) {
     const x = mob.x + ox, y = mob.y + oy
     if (mob.deathVisual && x >= -180 && x <= W + 180 && y >= -240 && y <= H + 220) objects.push(mob)
@@ -256,12 +261,26 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
       }
     }
     const deathReceipt = import.meta.env.DEV && boss && boss.hp <= 0 && !!boss.deathVisual && assets.bossRigDeathQa?.(boss)
+    let finalDefeatQa = false
+    const deathProgress = deathReceipt && boss ? Math.max(0, Math.min(1,
+      1 - (boss.deathVisual ?? 0) / (boss.deathVisualTotal ?? .7))) : null
+    if (defeatReview && deathReceipt && boss) {
+      const last = defeatReview.lastPaint.get(boss)
+      const elapsed = last === undefined ? Infinity : s.worldClock - last
+      if (!defeatReview.choice.has(boss)) defeatReview.choice.set(boss, phase === 3 &&
+        !!candidateForPhase && elapsed >= 0 && elapsed <= .25 && bossSnapshot?.id === bossId &&
+        bossSnapshot?.bodyMotion?.pose === 'death' &&
+        assets.pixiVfx?.prepareBossRigCandidate?.(candidateForPhase) === true)
+      finalDefeatQa = defeatReview.choice.get(boss) === true
+    }
+    const defeatSnapshot = finalDefeatQa && bossSnapshot?.bodyMotion && deathProgress !== null ?
+      { ...bossSnapshot, bodyMotion: { ...bossSnapshot.bodyMotion, progress: deathProgress } } : undefined
     let candidatePaintTop: number | undefined
     const liveBossArt = boss && bossImage && phase
       ? { image: bossImage, phase,
           body: boss.hp > 0 && bossSnapshot?.id === bossId ? bossSnapshot.bodyMotion : undefined,
-          rig: (policy?.bossSkeletalAnimation || candidateForPhase) && boss.hp > 0 && !reduced && vfxFrame && bossSnapshot?.id === bossId && assets.pixiVfx?.bossRig
-            ? (size: number) => assets.pixiVfx!.bossRig!({ ...vfxFrame, x: boss.x + ox, y: boss.y + oy, size, clock: s.worldClock, candidateQa: candidateForPhase, finalTransformQa,
+          rig: (policy?.bossSkeletalAnimation || candidateForPhase) && (boss.hp > 0 || finalDefeatQa) && !reduced && vfxFrame && bossSnapshot?.id === bossId && assets.pixiVfx?.bossRig
+            ? (size: number) => assets.pixiVfx!.bossRig!({ ...vfxFrame, snapshot: defeatSnapshot ?? vfxFrame.snapshot, x: boss.x + ox, y: boss.y + oy, size, clock: s.worldClock, candidateQa: candidateForPhase, finalTransformQa, finalDefeatQa,
                 reportPaintTop: import.meta.env.DEV && candidateForPhase ? top => { candidatePaintTop = top } : undefined,
               }) : undefined,
           qaRigPaintTop: import.meta.env.DEV && candidateForPhase ? () => candidatePaintTop : undefined,
@@ -269,12 +288,13 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
           reportRenderer: import.meta.env.DEV && assets.bossRigQa && bossId && (deathReceipt || (boss.hp > 0 && bossSnapshot?.id === bossId))
             ? (renderer: BossBodyRenderer, rigDrawSizePx?: number) => {
                 const enabled = policy?.bossSkeletalAnimation === true
+                if (defeatReview && boss.hp > 0 && phase === 3 && candidateForPhase && renderer === 'pixi-rig')
+                  defeatReview.lastPaint.set(boss, s.worldClock)
                 const body = bossSnapshot?.bodyMotion
                 assets.bossRigQa!({ id: bossId, phase, renderer, rigDrawSizePx: rigDrawSizePx ?? null,
-                  pose: deathReceipt ? 'death' : body?.pose ?? null, progress: deathReceipt
-                    ? 1 - (boss.deathVisual ?? 0) / (boss.deathVisualTotal ?? .7) : body?.progress ?? null,
+                  pose: deathReceipt ? 'death' : body?.pose ?? null, progress: deathReceipt ? deathProgress : body?.progress ?? null,
                   availability: candidateForPhase ? 'candidate-qa-pending' : phase === 2 ? 'phase-2-prototype' : 'not-wired', enabled, reduced,
-                  eligible: !deathReceipt && !!bossSnapshot && !!selectBossRigForFrame(enabled, reduced, bossSnapshot, candidateForPhase, finalTransformQa) })
+                  eligible: (!deathReceipt || finalDefeatQa) && !!bossSnapshot && !!selectBossRigForFrame(enabled, reduced, defeatSnapshot ?? bossSnapshot, candidateForPhase, finalTransformQa, finalDefeatQa) })
               }
             : undefined }
       : undefined

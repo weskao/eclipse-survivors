@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { BossSnapshot } from '../../content/bosses/controller'
 import { bossRigCandidateIdFor, selectBossRigForFrame } from './boss-rig'
-import { sampleFinalTransform } from './boss-rig-final-transform'
+import { sampleFinalDefeat, sampleFinalTransform } from './boss-rig-final-transform'
 
 const ids = ['abyss-monarch','frost-sovereign','infernal-titan','eclipse-seraph'] as const
 describe('experimental incoming final-phase boss motion', () => {
@@ -21,5 +21,20 @@ describe('experimental incoming final-phase boss motion', () => {
     expect(Object.values(sampleFinalTransform(candidate, 1)).every(v => Math.abs(v) < 1e-8)).toBe(true)
     expect(sampleFinalTransform(candidate, .5).shoulder).toBeGreaterThan(0)
     expect(sampleFinalTransform(candidate, .999).shoulder).toBeLessThan(.00001)
+  })
+})
+
+describe('experimental final-phase defeat', () => {
+  it.each(ids)('explicitly preserves the same %s P3 identity as it settles', id => {
+    const candidate = bossRigCandidateIdFor(id, 3)!
+    const s = { id, phase: 3, bodyMotion: { phase: 3, pose: 'death', progress: .5 } } as BossSnapshot
+    expect(selectBossRigForFrame(true, false, s, candidate, true)).toBeNull()
+    expect(selectBossRigForFrame(false, false, s, candidate, false, true)).toBe(candidate)
+    expect(selectBossRigForFrame(false, true, s, candidate, false, true)).toBeNull()
+    expect(selectBossRigForFrame(false, false, { ...s, phase: 2 }, candidate, false, true)).toBeNull()
+    expect(selectBossRigForFrame(false, false, { ...s, bodyMotion: { ...s.bodyMotion!, progress: NaN } }, candidate, false, true)).toBeNull()
+    expect(Object.values(sampleFinalDefeat(candidate, 0)).every(v => Math.abs(v) < 1e-8)).toBe(true)
+    expect(sampleFinalDefeat(candidate, .5).rise).toBeGreaterThan(0)
+    expect(sampleFinalDefeat(candidate, .5).rise).toBeLessThan(sampleFinalDefeat(candidate, 1).rise)
   })
 })

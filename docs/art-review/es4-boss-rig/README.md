@@ -145,9 +145,18 @@ classic. These are `QA_PENDING` and not a production or full motion approval.
 
 A separate DEV death fixture drives the ordinary combat hit path on the exact
 staged actor. It does not synthesize a pose or bypass defeat effects and
-cleanup. The checked Abyss P3 scenario still paints its own classic phase atlas,
-then expires; reduced motion omits the fallen-body visual as before.
-Articulated death remains a distinct open task.
+cleanup. With the defeat preview off, the checked Abyss P3 scenario still paints its
+own classic phase atlas, then expires. A third, separate DEV flag allows the
+four candidate P3 bodies to animate on defeat only if that exact actor's rig
+painted immediately before the hit. The first-frame choice stays stable;
+unloaded rigs and unrelated deaths use the original presentation. Reduced
+motion omits the fallen body, and cannot cause a late skeletal pop-in if
+changed during the same defeat.
+
+The existing corpse lifetime and fade remain authoritative. Connected arm,
+wing, knee and accessory adjustments ease into that timing with no duplicate
+body. P1/P2 defeat and normal player settings retain their original paths.
+P3 is candidate motion, not release acceptance.
 
 ## Candidate art and next gate
 

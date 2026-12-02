@@ -1392,6 +1392,9 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       if (!bossRigDeathQaEnabled() || !bosses || s.mode !== 'play' || !s.hero ||
           !boss || boss.bossArtId !== id || boss.bossPhase !== phase ||
           !s.mobs.includes(boss) || boss.hp <= 0) return false
+      // Isolate the short capture from the XP selection dialog on narrow screens
+      // without preventing the ordinary XP reward or changing the combat path.
+      s.hero.need = Math.max(s.hero.need, 10000)
       // Use the real kill path so rewards, shot cleanup and timers are exercised.
       hit(s, boss, Math.max(boss.max, boss.hp) * 10, hooks)
       return boss.hp === 0
@@ -1590,7 +1593,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     assets.pixiVfx = pixiVfx = createPixiVfxBridge()
     if (bossRigQaEnabled()) {
       if (new URLSearchParams(window.location.search).get('es4BossTransformQa') === '1') assets.bossRigFinalTransitionQa = new WeakMap()
-      if (bossRigDeathQaEnabled()) assets.bossRigDeathQa = boss => bossRigDeathActorQa === boss && bossRigDeathQaEnabled()
+      if (bossRigDeathQaEnabled()) {
+        assets.bossRigDeathQa = boss => bossRigDeathActorQa === boss && bossRigDeathQaEnabled()
+        if (new URLSearchParams(window.location.search).get('es4BossDefeatRigQa') === '1') {
+          assets.bossRigFinalDefeatQa = { lastPaint: new WeakMap(), choice: new WeakMap() }
+        }
+      }
       assets.bossRigQa = frame => { bossRigQaFrame = { ...frame, frame: frameDrawn } }
       assets.bossRigCandidateQa = boss => bossRigCandidateQa?.boss === boss && bossRigQaEnabled()
         ? bossRigCandidateQa.id : undefined
