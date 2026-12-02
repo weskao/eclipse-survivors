@@ -1,0 +1,2124 @@
+{
+  "hero": "spirit-summoner",
+  "direction": 1,
+  "approval": "QA_PENDING",
+  "native3x": true,
+  "display": [
+    135.72,
+    147
+  ],
+  "reference": [
+    466,
+    508
+  ],
+  "anchor": [
+    234,
+    498
+  ],
+  "poses": [
+    "idle",
+    "run",
+    "cast",
+    "special"
+  ],
+  "asset": "hero-rig-atlas.webp",
+  "bones": [
+    {
+      "name": "cape",
+      "parent": 9,
+      "role": "cloth",
+      "pivot": [
+        240,
+        153
+      ],
+      "side": 0,
+      "motion": 0.16,
+      "angles": {
+        "run": [
+          [
+            0,
+            0.142
+          ],
+          [
+            0.125,
+            0.158
+          ],
+          [
+            0.25,
+            0.178
+          ],
+          [
+            0.375,
+            0.213
+          ],
+          [
+            0.5,
+            0.19
+          ],
+          [
+            0.625,
+            0.171
+          ],
+          [
+            0.75,
+            0.163
+          ],
+          [
+            0.875,
+            0.151
+          ],
+          [
+            1,
+            0.142
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            0.08
+          ],
+          [
+            0.08,
+            0.117
+          ],
+          [
+            0.2,
+            0.151
+          ],
+          [
+            0.36,
+            0.188
+          ],
+          [
+            0.54,
+            0.134
+          ],
+          [
+            0.74,
+            0.074
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0.071
+          ],
+          [
+            0.12,
+            0.15
+          ],
+          [
+            0.26,
+            0.239
+          ],
+          [
+            0.42,
+            0.263
+          ],
+          [
+            0.58,
+            0.218
+          ],
+          [
+            0.78,
+            0.132
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "origin": [
+        13.0,
+        125.0
+      ],
+      "sourceCrop": [
+        11,
+        4,
+        436,
+        411
+      ],
+      "authoredPixels": [
+        425,
+        407
+      ],
+      "sourcePngSha256": "5aed7dcfbb6dc3f6a1bf03fbfe96ec9c4e8f3850c10cba9cfa3ed64089b010cf",
+      "sourcePngDimensions": [
+        444,
+        423
+      ],
+      "drawSize": [
+        434.99999999999994,
+        364.0
+      ],
+      "rect": [
+        4,
+        4,
+        425,
+        407
+      ]
+    },
+    {
+      "name": "right-leg-hem",
+      "parent": 4,
+      "role": "cloth",
+      "pivot": [
+        211,
+        268
+      ],
+      "side": 0,
+      "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            0.025
+          ],
+          [
+            0.125,
+            0.047
+          ],
+          [
+            0.25,
+            0.083
+          ],
+          [
+            0.375,
+            0.11
+          ],
+          [
+            0.5,
+            0.088
+          ],
+          [
+            0.625,
+            0.061
+          ],
+          [
+            0.75,
+            0.052
+          ],
+          [
+            0.875,
+            0.036
+          ],
+          [
+            1,
+            0.025
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            0.028
+          ],
+          [
+            0.08,
+            0.048
+          ],
+          [
+            0.2,
+            0.075
+          ],
+          [
+            0.36,
+            0.09
+          ],
+          [
+            0.54,
+            0.065
+          ],
+          [
+            0.74,
+            0.04
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0.045
+          ],
+          [
+            0.12,
+            0.073
+          ],
+          [
+            0.26,
+            0.118
+          ],
+          [
+            0.42,
+            0.142
+          ],
+          [
+            0.58,
+            0.11
+          ],
+          [
+            0.78,
+            0.061
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "origin": [
+        145.0,
+        323.7613636363636
+      ],
+      "sourceCrop": [
+        10,
+        132,
+        242,
+        417
+      ],
+      "authoredPixels": [
+        232,
+        285
+      ],
+      "sourcePngSha256": "a22e88182765d13f29bd3bb1f7dc887c16d15783688fd2a3a4ada90ec2a0c9c4",
+      "sourcePngDimensions": [
+        295,
+        453
+      ],
+      "drawSize": [
+        126.23529411764704,
+        152.2159090909091
+      ],
+      "rect": [
+        677,
+        423,
+        232,
+        285
+      ]
+    },
+    {
+      "name": "right-shin",
+      "parent": 4,
+      "role": "shin",
+      "pivot": [
+        243,
+        392
+      ],
+      "side": 0,
+      "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            0.285
+          ],
+          [
+            0.125,
+            0.32
+          ],
+          [
+            0.25,
+            0.241
+          ],
+          [
+            0.375,
+            0.165
+          ],
+          [
+            0.5,
+            0.074
+          ],
+          [
+            0.625,
+            0.047
+          ],
+          [
+            0.75,
+            0.115
+          ],
+          [
+            0.875,
+            0.22
+          ],
+          [
+            1,
+            0.285
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            0.04
+          ],
+          [
+            0.08,
+            0.071
+          ],
+          [
+            0.2,
+            0.096
+          ],
+          [
+            0.36,
+            0.08
+          ],
+          [
+            0.54,
+            0.051
+          ],
+          [
+            0.74,
+            0.024
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0.021
+          ],
+          [
+            0.12,
+            0.041
+          ],
+          [
+            0.26,
+            0.062
+          ],
+          [
+            0.42,
+            0.057
+          ],
+          [
+            0.58,
+            0.042
+          ],
+          [
+            0.78,
+            0.019
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "origin": [
+        222.26470588235293,
+        383.0454545454545
+      ],
+      "sourceCrop": [
+        152,
+        243,
+        282,
+        447
+      ],
+      "authoredPixels": [
+        130,
+        204
+      ],
+      "sourcePngSha256": "518983f904b7f5a30819c9e1943d1ec0cf7c29b64fc44b5f6dbc462dc3006632",
+      "sourcePngDimensions": [
+        295,
+        453
+      ],
+      "drawSize": [
+        70.73529411764706,
+        108.95454545454545
+      ],
+      "rect": [
+        968,
+        141,
+        130,
+        204
+      ]
+    },
+    {
+      "name": "right-leg-underlay",
+      "parent": 4,
+      "role": "thigh",
+      "pivot": [
+        211,
+        268
+      ],
+      "side": 0,
+      "motion": 0,
+      "origin": [
+        201.58823529411765,
+        257.0
+      ],
+      "sourceCrop": [
+        114,
+        7,
+        247,
+        136
+      ],
+      "authoredPixels": [
+        133,
+        129
+      ],
+      "sourcePngSha256": "b7b8d092d59cf8bde74a7394bcba263df1eb41b83cdaee4a58e6eaf03cfc7090",
+      "sourcePngDimensions": [
+        295,
+        453
+      ],
+      "drawSize": [
+        72.36764705882352,
+        68.89772727272727
+      ],
+      "rect": [
+        968,
+        4,
+        133,
+        129
+      ]
+    },
+    {
+      "name": "right-leg",
+      "parent": 9,
+      "role": "thigh",
+      "pivot": [
+        211,
+        268
+      ],
+      "side": 0,
+      "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            0.235
+          ],
+          [
+            0.125,
+            0.15
+          ],
+          [
+            0.25,
+            -0.092
+          ],
+          [
+            0.375,
+            -0.235
+          ],
+          [
+            0.5,
+            -0.185
+          ],
+          [
+            0.625,
+            -0.061
+          ],
+          [
+            0.75,
+            0.125
+          ],
+          [
+            0.875,
+            0.248
+          ],
+          [
+            1,
+            0.235
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            0.012
+          ],
+          [
+            0.08,
+            0.029
+          ],
+          [
+            0.2,
+            0.049
+          ],
+          [
+            0.36,
+            0.04
+          ],
+          [
+            0.54,
+            0.027
+          ],
+          [
+            0.74,
+            0.011
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0.041
+          ],
+          [
+            0.12,
+            0.072
+          ],
+          [
+            0.26,
+            0.09
+          ],
+          [
+            0.42,
+            0.084
+          ],
+          [
+            0.58,
+            0.059
+          ],
+          [
+            0.78,
+            0.027
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "name": "left-leg-hem",
+      "parent": 8,
+      "role": "cloth",
+      "pivot": [
+        256,
+        268
+      ],
+      "side": 1,
+      "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            0.088
+          ],
+          [
+            0.125,
+            0.061
+          ],
+          [
+            0.25,
+            0.052
+          ],
+          [
+            0.375,
+            0.036
+          ],
+          [
+            0.5,
+            0.025
+          ],
+          [
+            0.625,
+            0.047
+          ],
+          [
+            0.75,
+            0.083
+          ],
+          [
+            0.875,
+            0.11
+          ],
+          [
+            1,
+            0.088
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            0.027
+          ],
+          [
+            0.08,
+            0.044
+          ],
+          [
+            0.2,
+            0.069
+          ],
+          [
+            0.36,
+            0.083
+          ],
+          [
+            0.54,
+            0.063
+          ],
+          [
+            0.74,
+            0.036
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0.031
+          ],
+          [
+            0.12,
+            0.063
+          ],
+          [
+            0.26,
+            0.107
+          ],
+          [
+            0.42,
+            0.121
+          ],
+          [
+            0.58,
+            0.095
+          ],
+          [
+            0.78,
+            0.055
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "origin": [
+        200.0,
+        318.5034324942792
+      ],
+      "sourceCrop": [
+        6,
+        121,
+        346,
+        425
+      ],
+      "authoredPixels": [
+        340,
+        304
+      ],
+      "sourcePngSha256": "3ae8ebecfe67278a3b16aff62c29b476c252e6ba6ee17377d9e0dbe8923cc6d4",
+      "sourcePngDimensions": [
+        356,
+        448
+      ],
+      "drawSize": [
+        174.0,
+        169.04347826086956
+      ],
+      "rect": [
+        4,
+        833,
+        340,
+        304
+      ]
+    },
+    {
+      "name": "left-shin",
+      "parent": 8,
+      "role": "shin",
+      "pivot": [
+        270,
+        366
+      ],
+      "side": 1,
+      "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            0.074
+          ],
+          [
+            0.125,
+            0.047
+          ],
+          [
+            0.25,
+            0.115
+          ],
+          [
+            0.375,
+            0.22
+          ],
+          [
+            0.5,
+            0.285
+          ],
+          [
+            0.625,
+            0.32
+          ],
+          [
+            0.75,
+            0.241
+          ],
+          [
+            0.875,
+            0.165
+          ],
+          [
+            1,
+            0.074
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            0.035
+          ],
+          [
+            0.08,
+            0.061
+          ],
+          [
+            0.2,
+            0.083
+          ],
+          [
+            0.36,
+            0.075
+          ],
+          [
+            0.54,
+            0.047
+          ],
+          [
+            0.74,
+            0.021
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0.017
+          ],
+          [
+            0.12,
+            0.033
+          ],
+          [
+            0.26,
+            0.059
+          ],
+          [
+            0.42,
+            0.051
+          ],
+          [
+            0.58,
+            0.037
+          ],
+          [
+            0.78,
+            0.017
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "origin": [
+        249.64117647058822,
+        350.19908466819226
+      ],
+      "sourceCrop": [
+        103,
+        178,
+        192,
+        442
+      ],
+      "authoredPixels": [
+        89,
+        264
+      ],
+      "sourcePngSha256": "3de8dd2a1c4d17b9e812620d6d8b4a98b3f939f564e5dc27826394fe0814150f",
+      "sourcePngDimensions": [
+        356,
+        448
+      ],
+      "drawSize": [
+        45.54705882352941,
+        146.80091533180777
+      ],
+      "rect": [
+        919,
+        864,
+        89,
+        264
+      ]
+    },
+    {
+      "name": "left-leg-underlay",
+      "parent": 8,
+      "role": "thigh",
+      "pivot": [
+        256,
+        268
+      ],
+      "side": 1,
+      "motion": 0,
+      "origin": [
+        245.54705882352943,
+        254.0
+      ],
+      "sourceCrop": [
+        95,
+        5,
+        225,
+        125
+      ],
+      "authoredPixels": [
+        130,
+        120
+      ],
+      "sourcePngSha256": "854f39b8ac9e1516d32856d438566f5fbcc89aa6f6859a249bdb5910794f5592",
+      "sourcePngDimensions": [
+        356,
+        448
+      ],
+      "drawSize": [
+        66.52941176470588,
+        66.72768878718536
+      ],
+      "rect": [
+        919,
+        736,
+        130,
+        120
+      ]
+    },
+    {
+      "name": "left-leg",
+      "parent": 9,
+      "role": "thigh",
+      "pivot": [
+        256,
+        268
+      ],
+      "side": 1,
+      "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            -0.185
+          ],
+          [
+            0.125,
+            -0.061
+          ],
+          [
+            0.25,
+            0.125
+          ],
+          [
+            0.375,
+            0.248
+          ],
+          [
+            0.5,
+            0.235
+          ],
+          [
+            0.625,
+            0.15
+          ],
+          [
+            0.75,
+            -0.092
+          ],
+          [
+            0.875,
+            -0.235
+          ],
+          [
+            1,
+            -0.185
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            -0.016
+          ],
+          [
+            0.08,
+            -0.033
+          ],
+          [
+            0.2,
+            -0.057
+          ],
+          [
+            0.36,
+            -0.047
+          ],
+          [
+            0.54,
+            -0.026
+          ],
+          [
+            0.74,
+            -0.012
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            -0.049
+          ],
+          [
+            0.12,
+            -0.079
+          ],
+          [
+            0.26,
+            -0.098
+          ],
+          [
+            0.42,
+            -0.089
+          ],
+          [
+            0.58,
+            -0.062
+          ],
+          [
+            0.78,
+            -0.025
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "name": "torso",
+      "parent": -1,
+      "role": "torso",
+      "pivot": [
+        235,
+        241
+      ],
+      "side": 0,
+      "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            0.09
+          ],
+          [
+            0.125,
+            0.098
+          ],
+          [
+            0.25,
+            0.108
+          ],
+          [
+            0.375,
+            0.093
+          ],
+          [
+            0.5,
+            0.082
+          ],
+          [
+            0.625,
+            0.091
+          ],
+          [
+            0.75,
+            0.105
+          ],
+          [
+            0.875,
+            0.1
+          ],
+          [
+            1,
+            0.09
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            0.09
+          ],
+          [
+            0.08,
+            0.14
+          ],
+          [
+            0.2,
+            0.19
+          ],
+          [
+            0.36,
+            0.16
+          ],
+          [
+            0.54,
+            0.101
+          ],
+          [
+            0.74,
+            0.052
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0.035
+          ],
+          [
+            0.12,
+            0.065
+          ],
+          [
+            0.26,
+            0.098
+          ],
+          [
+            0.42,
+            0.115
+          ],
+          [
+            0.58,
+            0.083
+          ],
+          [
+            0.78,
+            0.041
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "origin": [
+        162.0,
+        120.0
+      ],
+      "sourceCrop": [
+        8,
+        2,
+        301,
+        413
+      ],
+      "authoredPixels": [
+        293,
+        411
+      ],
+      "sourcePngSha256": "6cfe04bad10761fac4f0e4c6ca3929890090bde2277d0756aebf13cb598754cc",
+      "sourcePngDimensions": [
+        314,
+        425
+      ],
+      "drawSize": [
+        162.99999999999997,
+        218.0
+      ],
+      "rect": [
+        437,
+        4,
+        293,
+        411
+      ]
+    },
+    {
+      "name": "head",
+      "parent": 9,
+      "role": "head",
+      "pivot": [
+        242,
+        149
+      ],
+      "side": 0,
+      "motion": 0.12,
+      "angles": {
+        "run": [
+          [
+            0,
+            -0.027
+          ],
+          [
+            0.125,
+            -0.037
+          ],
+          [
+            0.25,
+            -0.046
+          ],
+          [
+            0.375,
+            -0.038
+          ],
+          [
+            0.5,
+            -0.023
+          ],
+          [
+            0.625,
+            -0.032
+          ],
+          [
+            0.75,
+            -0.041
+          ],
+          [
+            0.875,
+            -0.035
+          ],
+          [
+            1,
+            -0.027
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            -0.035
+          ],
+          [
+            0.08,
+            -0.06
+          ],
+          [
+            0.2,
+            -0.07
+          ],
+          [
+            0.36,
+            -0.052
+          ],
+          [
+            0.54,
+            -0.031
+          ],
+          [
+            0.74,
+            -0.013
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            -0.046
+          ],
+          [
+            0.12,
+            -0.097
+          ],
+          [
+            0.26,
+            -0.142
+          ],
+          [
+            0.42,
+            -0.134
+          ],
+          [
+            0.58,
+            -0.091
+          ],
+          [
+            0.78,
+            -0.044
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "origin": [
+        57.0,
+        10.0
+      ],
+      "sourceCrop": [
+        13,
+        4,
+        393,
+        410
+      ],
+      "authoredPixels": [
+        380,
+        406
+      ],
+      "sourcePngSha256": "9ecd180854b4f551a550a0bf5b2b93df5cb9ec892fe661c2aa4e750cf0288ecc",
+      "sourcePngDimensions": [
+        401,
+        418
+      ],
+      "drawSize": [
+        222.00000000000003,
+        218.0
+      ],
+      "rect": [
+        4,
+        419,
+        380,
+        406
+      ]
+    },
+    {
+      "name": "right-upper",
+      "parent": 9,
+      "role": "weapon-arm",
+      "pivot": [
+        183,
+        151
+      ],
+      "side": 0,
+      "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            -0.11
+          ],
+          [
+            0.125,
+            -0.144
+          ],
+          [
+            0.25,
+            -0.129
+          ],
+          [
+            0.375,
+            -0.055
+          ],
+          [
+            0.5,
+            0.01
+          ],
+          [
+            0.625,
+            0.052
+          ],
+          [
+            0.75,
+            0.004
+          ],
+          [
+            0.875,
+            -0.062
+          ],
+          [
+            1,
+            -0.11
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            -0.19
+          ],
+          [
+            0.08,
+            -0.248
+          ],
+          [
+            0.2,
+            -0.323
+          ],
+          [
+            0.36,
+            -0.286
+          ],
+          [
+            0.54,
+            -0.167
+          ],
+          [
+            0.74,
+            -0.077
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            -0.144
+          ],
+          [
+            0.12,
+            -0.229
+          ],
+          [
+            0.26,
+            -0.297
+          ],
+          [
+            0.42,
+            -0.28
+          ],
+          [
+            0.58,
+            -0.197
+          ],
+          [
+            0.78,
+            -0.101
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "origin": [
+        112.0,
+        140.0
+      ],
+      "sourceCrop": [
+        8,
+        10,
+        230,
+        371
+      ],
+      "authoredPixels": [
+        222,
+        361
+      ],
+      "sourcePngSha256": "cf7b78c8726a36dcf814b0f086f80fe5564c4ae191e8caa6fd0c8463323538ef",
+      "sourcePngDimensions": [
+        239,
+        379
+      ],
+      "drawSize": [
+        98.0,
+        149.0
+      ],
+      "rect": [
+        738,
+        4,
+        222,
+        361
+      ]
+    },
+    {
+      "name": "left-upper",
+      "parent": 9,
+      "role": "weapon-arm",
+      "pivot": [
+        306,
+        151
+      ],
+      "side": 1,
+      "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            0.04
+          ],
+          [
+            0.125,
+            -0.028
+          ],
+          [
+            0.25,
+            -0.113
+          ],
+          [
+            0.375,
+            -0.151
+          ],
+          [
+            0.5,
+            -0.109
+          ],
+          [
+            0.625,
+            -0.043
+          ],
+          [
+            0.75,
+            0.019
+          ],
+          [
+            0.875,
+            0.066
+          ],
+          [
+            1,
+            0.04
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            -0.168
+          ],
+          [
+            0.08,
+            -0.261
+          ],
+          [
+            0.2,
+            -0.372
+          ],
+          [
+            0.36,
+            -0.301
+          ],
+          [
+            0.54,
+            -0.177
+          ],
+          [
+            0.74,
+            -0.084
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            -0.192
+          ],
+          [
+            0.12,
+            -0.365
+          ],
+          [
+            0.26,
+            -0.565
+          ],
+          [
+            0.42,
+            -0.526
+          ],
+          [
+            0.58,
+            -0.382
+          ],
+          [
+            0.78,
+            -0.186
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "origin": [
+        289.0,
+        146.0
+      ],
+      "sourceCrop": [
+        10,
+        9,
+        224,
+        362
+      ],
+      "authoredPixels": [
+        214,
+        353
+      ],
+      "sourcePngSha256": "a712fafe5f06e35f984e8cdac3bbe8117ba7f1339358fef3fad12154d1c186d6",
+      "sourcePngDimensions": [
+        234,
+        371
+      ],
+      "drawSize": [
+        94.0,
+        147.0
+      ],
+      "rect": [
+        697,
+        716,
+        214,
+        353
+      ]
+    },
+    {
+      "name": "staff-shaft",
+      "parent": 17,
+      "role": "weapon",
+      "pivot": [
+        63,
+        252
+      ],
+      "side": 0,
+      "motion": 0,
+      "origin": [
+        52.234375,
+        253.93208092485548
+      ],
+      "sourceCrop": [
+        91,
+        363,
+        142,
+        704
+      ],
+      "authoredPixels": [
+        51,
+        341
+      ],
+      "sourcePngSha256": "3068d9b0c7f2d71da68b0254f9fbb76efd32a78b2cb724265569e3ce577726f1",
+      "sourcePngDimensions": [
+        215,
+        715
+      ],
+      "drawSize": [
+        24.703125,
+        234.0679190751445
+      ],
+      "rect": [
+        1057,
+        736,
+        51,
+        341
+      ]
+    },
+    {
+      "name": "staff-crown",
+      "parent": 17,
+      "role": "weapon",
+      "pivot": [
+        63,
+        252
+      ],
+      "side": 0,
+      "motion": 0,
+      "origin": [
+        13.0,
+        13.0
+      ],
+      "sourceCrop": [
+        10,
+        12,
+        202,
+        367
+      ],
+      "authoredPixels": [
+        192,
+        355
+      ],
+      "sourcePngSha256": "3068d9b0c7f2d71da68b0254f9fbb76efd32a78b2cb724265569e3ce577726f1",
+      "sourcePngDimensions": [
+        215,
+        715
+      ],
+      "drawSize": [
+        93.0,
+        243.6777456647399
+      ],
+      "rect": [
+        919,
+        373,
+        192,
+        355
+      ]
+    },
+    {
+      "name": "right-forearm",
+      "parent": 11,
+      "role": "forearm",
+      "pivot": [
+        163,
+        279
+      ],
+      "side": 0,
+      "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            0.043
+          ],
+          [
+            0.125,
+            0.03
+          ],
+          [
+            0.25,
+            0.063
+          ],
+          [
+            0.375,
+            0.122
+          ],
+          [
+            0.5,
+            0.145
+          ],
+          [
+            0.625,
+            0.117
+          ],
+          [
+            0.75,
+            0.067
+          ],
+          [
+            0.875,
+            0.042
+          ],
+          [
+            1,
+            0.043
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            0.24
+          ],
+          [
+            0.08,
+            0.354
+          ],
+          [
+            0.2,
+            0.472
+          ],
+          [
+            0.36,
+            0.422
+          ],
+          [
+            0.54,
+            0.275
+          ],
+          [
+            0.74,
+            0.13
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0.224
+          ],
+          [
+            0.12,
+            0.436
+          ],
+          [
+            0.26,
+            0.566
+          ],
+          [
+            0.42,
+            0.535
+          ],
+          [
+            0.58,
+            0.389
+          ],
+          [
+            0.78,
+            0.205
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "origin": [
+        48.0,
+        241.0
+      ],
+      "sourceCrop": [
+        9,
+        8,
+        286,
+        313
+      ],
+      "authoredPixels": [
+        277,
+        305
+      ],
+      "sourcePngSha256": "be581a69f49dad0c02ecc65f82e0f5becbd791ae5ad52d3900e1870a4f666649",
+      "sourcePngDimensions": [
+        295,
+        326
+      ],
+      "drawSize": [
+        137.0,
+        143.0
+      ],
+      "rect": [
+        392,
+        423,
+        277,
+        305
+      ]
+    },
+    {
+      "name": "left-forearm",
+      "parent": 12,
+      "role": "forearm",
+      "pivot": [
+        357,
+        278
+      ],
+      "side": 1,
+      "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            -0.061
+          ],
+          [
+            0.125,
+            -0.12
+          ],
+          [
+            0.25,
+            -0.176
+          ],
+          [
+            0.375,
+            -0.163
+          ],
+          [
+            0.5,
+            -0.094
+          ],
+          [
+            0.625,
+            -0.041
+          ],
+          [
+            0.75,
+            -0.032
+          ],
+          [
+            0.875,
+            -0.047
+          ],
+          [
+            1,
+            -0.061
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            -0.108
+          ],
+          [
+            0.08,
+            -0.17
+          ],
+          [
+            0.2,
+            -0.254
+          ],
+          [
+            0.36,
+            -0.21
+          ],
+          [
+            0.54,
+            -0.143
+          ],
+          [
+            0.74,
+            -0.073
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            -0.151
+          ],
+          [
+            0.12,
+            -0.315
+          ],
+          [
+            0.26,
+            -0.458
+          ],
+          [
+            0.42,
+            -0.421
+          ],
+          [
+            0.58,
+            -0.309
+          ],
+          [
+            0.78,
+            -0.151
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "origin": [
+        326.0,
+        235.0
+      ],
+      "sourceCrop": [
+        9,
+        15,
+        346,
+        327
+      ],
+      "authoredPixels": [
+        337,
+        312
+      ],
+      "sourcePngSha256": "8f97b4be7a0e9bb526607446baf2b4df96bf482c2b45c595f5d01031ad616aae",
+      "sourcePngDimensions": [
+        358,
+        341
+      ],
+      "drawSize": [
+        125.99999999999999,
+        117.0
+      ],
+      "rect": [
+        352,
+        833,
+        337,
+        312
+      ]
+    },
+    {
+      "name": "right-grip",
+      "parent": 15,
+      "role": "weapon",
+      "pivot": [
+        63,
+        252
+      ],
+      "side": 0,
+      "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            -0.126
+          ],
+          [
+            0.125,
+            -0.154
+          ],
+          [
+            0.25,
+            -0.202
+          ],
+          [
+            0.375,
+            -0.192
+          ],
+          [
+            0.5,
+            -0.143
+          ],
+          [
+            0.625,
+            -0.118
+          ],
+          [
+            0.75,
+            -0.11
+          ],
+          [
+            0.875,
+            -0.111
+          ],
+          [
+            1,
+            -0.126
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            0.06
+          ],
+          [
+            0.08,
+            0.108
+          ],
+          [
+            0.2,
+            0.151
+          ],
+          [
+            0.36,
+            0.117
+          ],
+          [
+            0.54,
+            0.052
+          ],
+          [
+            0.74,
+            0.021
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            -0.092
+          ],
+          [
+            0.12,
+            -0.21
+          ],
+          [
+            0.26,
+            -0.285
+          ],
+          [
+            0.42,
+            -0.254
+          ],
+          [
+            0.58,
+            -0.176
+          ],
+          [
+            0.78,
+            -0.087
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "name": "right-plant",
+      "parent": 2,
+      "role": "foot",
+      "pivot": [
+        256,
+        489
+      ],
+      "side": 0,
+      "motion": 0
+    },
+    {
+      "name": "left-plant",
+      "parent": 6,
+      "role": "foot",
+      "pivot": [
+        287,
+        497
+      ],
+      "side": 1,
+      "motion": 0
+    }
+  ],
+  "provenance": {
+    "canonicalWebp": "src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp",
+    "canonicalSha256": "97fc013924c35f5a7157f0cf1cf3b6ecf6f0340fa4e2063e63de4354a7727e7c",
+    "sourceDimensions": [
+      1792,
+      1792
+    ],
+    "packer": "es4-hero-rig-pack-v1",
+    "sourceNote": "Independent ImageGen crops 1bf44ef9-273a-425b-95c0-011949d315d7 SHA-256 02f68c179deb0d0c78d8ab2a2efe77eab0942f6ad41f31b90e763ebc84edb307 and icy-blue staff prop b2be6990-2f54-4561-b3b9-aef73a3caf0a SHA-256 24a7d32d630f5450fa4d5f3874f9651d3d4afe549d2c26d422c9897e6109940d; exact in-game SE cell of src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp used as the character and prop identity reference. Original-pixel isolation of native-alpha sources; draw sizing is runtime only. Anatomically right staff and left open casting hand. The same unscaled staff source is stored as crown and shaft crops with a 4 px overlap concealed by the closed grip; both remain rigid children of the same socket. The stationary leg layers are split at overlapping cuts behind the torso train where the seams are fully covered. No companion, projectile, or extra glow baked into the body. Exact-facing idle and ordinary run Battle review only, no gameplay change. A verified 4 px padded deterministic bottom-left layout preserves both cropped textures and the fixed memory cap. The run uses matched SE authored source poses (src/assets/es2/production/heroes/spirit-summoner/candidates/run-se-keyframes-2026-11-29-batch-55/run-southeast-battle-a01-source.webp SHA-256 85248fb38df0b63eaf5fa2600772991486a324534521f4900915eb313533a939; src/assets/es2/production/heroes/spirit-summoner/candidates/run-se-keyframes-2026-11-29-batch-55/run-southeast-battle-a02-source.webp SHA-256 0c4fe426071c948296787e3238a56ddd9e4b6821696ebaa2abcd4239ee6ad5ac) as silhouette/joint references. The near and far ankles are separated at the sewn drape using native-alpha cuts and guarded native-pixel overlap across the upper knee and inner hem. Independent nine-point cyclic hip, knee, arm and sleeve angles drive a real two-step alternation. Invisible foot anchors follow each shin for ground contact; both cold-blue staff layers remain rigidly attached to the original right grip. Native dimensions and the complete prior idle silhouette are retained. Windup, hold, dash, hurt, death and victory stay on the existing same-hero fallback. Basic cast and Q are distinct right-staff / free-left-hand angular choreographies at the exact SE view, using existing east action studies for staff, palm and shoulder pose reference only (src/assets/es2/production/heroes/spirit-summoner/candidates/attack-e-keyframes-2026-11-26-batch-28/cast-release-key-a-source.webp SHA-256 7e87c88b0ddbb8b3cc601cf322c4b5dbd4cc2106d39b691074e07d82c395a47a; src/assets/es2/production/heroes/spirit-summoner/candidates/attack-e-keyframes-2026-11-27-batch-31/cast-windup-identity-b-source.webp SHA-256 6d2557b2e0dc0b02cb736e8b4e39dfc6193f1612545c93324fd18299784e3888; src/assets/es2/production/heroes/spirit-summoner/candidates/special-e-keyframes-2026-11-27-batch-35/summon-recovery-identity-a-source.webp SHA-256 2c77da26fbecc2daa84125d06bdd2c06aef58f0d26b76d46234c1b5f2252d7bc; src/assets/es2/production/heroes/spirit-summoner/candidates/special-e-keyframes-2026-11-27-batch-36/summon-release-identity-a-source.webp SHA-256 eb66e861e362087d8d7309ccf901ddacaf9483c935ae27cf1ab71c2fd839edc5; src/assets/es2/production/heroes/spirit-summoner/candidates/special-e-keyframes-2026-11-27-batch-38/summon-forward-identity-b-source.webp SHA-256 db2e7df24ce89c0c740a8059ae623ce253fd534166ac16f89edecfa0162b8a50); no source image mirrored, moved into this atlas, or used as VFX. Basic cast is a short forward release and settled recovery. Special has a broader two-arm summon lift, elevated head and delayed cloth settle. The regular Cast clock and Q phase map are authoritative. Independent arcane projectile, physical hit, guardian effect, cooldown and damage remain in Battle; no particles, orb, companion or cloth overlays are baked into these tracks. Unsupported directions and unregistered poses continue to fall back.",
+    "authoredBodyBounds": [
+      16.070588235294117,
+      11.610837438423646,
+      450.8783382789317,
+      495.3318077803204
+    ],
+    "minimumNative3xReference": [
+      408,
+      441
+    ],
+    "gutter": 4,
+    "artReview": "Native-size RGBA crops, no resampling. Upstream authorship, in-game identity, joint motion and production approval not certified.",
+    "atlasLayout": "explicit"
+  },
+  "atlas": [
+    1115,
+    1149
+  ],
+  "integrity": {
+    "conversion": "Polytool bare towebp (lossy color, exact decoded alpha)",
+    "stagingPngSha256": "810c95038dac60296290fe24c125d09c0e571f2a295370f39064352f01efe1b2",
+    "rgbaMode": "RGBA",
+    "alphaBounds": [
+      4,
+      4,
+      1111,
+      1145
+    ],
+    "decodedAlphaSha256": "a723726c87574cf06d6eb4aa7b780a47b438008dfc6f45b14b7bfd8e4d5eb09a",
+    "decodedAtlasBytes": 5124540,
+    "webpSha256": "d57066468956abb5c6965d3a3e0c598f8c1dbdd084e92a1669bcab720f187f4c",
+    "webpBytes": 317116
+  }
+}

@@ -1,0 +1,5 @@
+# Hero Batch 112 — Wizard N review
+
+12 independent transparent PNG candidates: nine rear-quarter body parts, staff, magic orb and magic ring. Reference: src/assets/wizard.webp, pinned in manifest. Realistic purple robe, silver-lavender hair, antique gold trim. Original generated pixel density; no scaling. Component isolation removed unrelated pixels and added 12 px transparent padding. Native 3x at actual runtime size, direction fit, joints, weapons/hand sockets, effects appearance and art approval remain QA_PENDING. Do not add to runtime registry until approved. The staff differs from original crown geometry; ring is an optional effect candidate, not a new game mechanic.
+
+Run import.sh from the ES4 branch with Python/Pillow and bare towebp available. ZIP defaults to ~/Downloads/es4-heroes-batch-112-wizard-n-review.zip; override B112_ZIP. Converts each PNG in isolated staging, checks exact alpha, commits only docs/art-review/hero-batch-112, pushes without force. No changes to production rendering. If reference blobs differ, stop and review.

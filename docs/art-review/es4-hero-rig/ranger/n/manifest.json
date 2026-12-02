@@ -1,0 +1,581 @@
+{
+  "hero": "ranger",
+  "direction": 6,
+  "approval": "QA_PENDING",
+  "native3x": true,
+  "display": [
+    111,
+    144
+  ],
+  "reference": [
+    455,
+    561
+  ],
+  "anchor": [
+    227,
+    554
+  ],
+  "poses": [
+    "idle"
+  ],
+  "asset": "hero-rig-atlas.webp",
+  "bones": [
+    {
+      "name": "r-leg",
+      "parent": 3,
+      "role": "thigh",
+      "pivot": [
+        279,
+        349
+      ],
+      "side": 1,
+      "motion": 0.24,
+      "origin": [
+        247.0,
+        305.0
+      ],
+      "sourceCrop": [
+        34,
+        0,
+        176,
+        534
+      ],
+      "authoredPixels": [
+        142,
+        534
+      ],
+      "sourcePngSha256": "bae19b6b83a73af2b199c28be12aa6fdb85739077a2d47376e11b9640f53c1b7",
+      "sourcePngDimensions": [
+        195,
+        547
+      ],
+      "drawSize": [
+        68.0,
+        239.0
+      ],
+      "rect": [
+        193,
+        4,
+        142,
+        534
+      ]
+    },
+    {
+      "name": "l-leg",
+      "parent": 3,
+      "role": "thigh",
+      "pivot": [
+        206,
+        350
+      ],
+      "side": 0,
+      "motion": 0.24,
+      "origin": [
+        170.0,
+        312.0
+      ],
+      "sourceCrop": [
+        23,
+        0,
+        166,
+        533
+      ],
+      "authoredPixels": [
+        143,
+        533
+      ],
+      "sourcePngSha256": "48f9dc1df520eb41a3ccb6562991be5f15ce76c733bc0db22208d518ecf1712c",
+      "sourcePngDimensions": [
+        188,
+        547
+      ],
+      "drawSize": [
+        69.0,
+        243.0
+      ],
+      "rect": [
+        343,
+        4,
+        143,
+        533
+      ]
+    },
+    {
+      "name": "r-upper",
+      "parent": 3,
+      "role": "weapon-arm",
+      "pivot": [
+        287,
+        166
+      ],
+      "side": 1,
+      "motion": 0.12,
+      "origin": [
+        266.0,
+        152.0
+      ],
+      "sourceCrop": [
+        32,
+        12,
+        209,
+        122
+      ],
+      "authoredPixels": [
+        177,
+        110
+      ],
+      "sourcePngSha256": "73f081695d935b598d4e73750062740562cf687909d3b3089de0ef91471b942c",
+      "sourcePngDimensions": [
+        276,
+        369
+      ],
+      "drawSize": [
+        71.15577889447236,
+        39.0
+      ],
+      "rect": [
+        677,
+        820,
+        177,
+        110
+      ]
+    },
+    {
+      "name": "torso",
+      "parent": -1,
+      "role": "torso",
+      "pivot": [
+        220,
+        280
+      ],
+      "motion": 0.1,
+      "origin": [
+        146.0,
+        130.0
+      ],
+      "sourceCrop": [
+        26,
+        14,
+        352,
+        542
+      ],
+      "authoredPixels": [
+        326,
+        528
+      ],
+      "sourcePngSha256": "faccb3a95e8562944bc4938758a1663a0eaf33e79b32c29a30b3067050b45a5d",
+      "sourcePngDimensions": [
+        369,
+        549
+      ],
+      "drawSize": [
+        155.0,
+        218.0
+      ],
+      "rect": [
+        343,
+        545,
+        326,
+        528
+      ]
+    },
+    {
+      "name": "cape",
+      "parent": 3,
+      "role": "cloth",
+      "pivot": [
+        202,
+        156
+      ],
+      "motion": 0.07,
+      "origin": [
+        173.0,
+        119.0
+      ],
+      "sourceCrop": [
+        12,
+        12,
+        412,
+        410
+      ],
+      "authoredPixels": [
+        400,
+        398
+      ],
+      "sourcePngSha256": "77ae2550bca762cd67670227875a20259fe554ccc1b40b4746e819af7e16e286",
+      "sourcePngDimensions": [
+        424,
+        422
+      ],
+      "drawSize": [
+        263.0,
+        273.0
+      ],
+      "rect": [
+        677,
+        414,
+        400,
+        398
+      ]
+    },
+    {
+      "name": "l-upper",
+      "parent": 3,
+      "role": "weapon-arm",
+      "pivot": [
+        178,
+        171
+      ],
+      "side": 0,
+      "motion": 0.12,
+      "origin": [
+        133.0,
+        157.0
+      ],
+      "sourceCrop": [
+        12,
+        12,
+        211,
+        354
+      ],
+      "authoredPixels": [
+        199,
+        342
+      ],
+      "sourcePngSha256": "1db0e041f4887a5b219e7fde70d349975b22524b5793d9630260346f78b9ba3f",
+      "sourcePngDimensions": [
+        223,
+        366
+      ],
+      "drawSize": [
+        78.0,
+        112.0
+      ],
+      "rect": [
+        846,
+        4,
+        199,
+        342
+      ]
+    },
+    {
+      "name": "bow",
+      "parent": 9,
+      "role": "weapon",
+      "pivot": [
+        62,
+        347
+      ],
+      "side": 0,
+      "motion": 0,
+      "origin": [
+        29.0,
+        181.0
+      ],
+      "sourceCrop": [
+        12,
+        12,
+        193,
+        692
+      ],
+      "authoredPixels": [
+        181,
+        680
+      ],
+      "sourcePngSha256": "453c8902c386fbcf9bc537307fbc6247a226c958d7ee79ea6e373240d34e5f90",
+      "sourcePngDimensions": [
+        205,
+        704
+      ],
+      "drawSize": [
+        102.0,
+        362.0
+      ],
+      "rect": [
+        4,
+        4,
+        181,
+        680
+      ]
+    },
+    {
+      "name": "l-forearm",
+      "parent": 5,
+      "role": "forearm",
+      "pivot": [
+        162,
+        246
+      ],
+      "side": 0,
+      "motion": 0.08,
+      "origin": [
+        37.0,
+        225.0
+      ],
+      "sourceCrop": [
+        12,
+        12,
+        287,
+        380
+      ],
+      "authoredPixels": [
+        275,
+        368
+      ],
+      "sourcePngSha256": "4528547080e99db9788d52ad8213459f30361e06dbebbca0ed65636f8a78f66d",
+      "sourcePngDimensions": [
+        299,
+        392
+      ],
+      "drawSize": [
+        149.0,
+        145.0
+      ],
+      "rect": [
+        4,
+        692,
+        275,
+        368
+      ]
+    },
+    {
+      "name": "head",
+      "parent": 3,
+      "role": "head",
+      "pivot": [
+        187,
+        146
+      ],
+      "motion": 0.04,
+      "origin": [
+        130.0,
+        32.0
+      ],
+      "sourceCrop": [
+        12,
+        12,
+        356,
+        414
+      ],
+      "authoredPixels": [
+        344,
+        402
+      ],
+      "sourcePngSha256": "f8e14cebe8f1dcda631cfd2e76d3cf5965a2963c4d0b8b675680d01c3513b957",
+      "sourcePngDimensions": [
+        368,
+        426
+      ],
+      "drawSize": [
+        156.0,
+        173.0
+      ],
+      "rect": [
+        494,
+        4,
+        344,
+        402
+      ]
+    },
+    {
+      "name": "l-bow-grip",
+      "parent": 7,
+      "role": "weapon",
+      "pivot": [
+        62,
+        347
+      ],
+      "side": 0,
+      "motion": 0
+    },
+    {
+      "name": "r-forearm",
+      "parent": 2,
+      "role": "forearm",
+      "pivot": [
+        328,
+        226
+      ],
+      "side": 1,
+      "motion": 0
+    },
+    {
+      "name": "l-ground",
+      "parent": 1,
+      "role": "foot",
+      "pivot": [
+        207,
+        554
+      ],
+      "side": 0,
+      "motion": 0
+    },
+    {
+      "name": "r-ground",
+      "parent": 0,
+      "role": "foot",
+      "pivot": [
+        280,
+        543
+      ],
+      "side": 1,
+      "motion": 0
+    }
+  ],
+  "provenance": {
+    "canonicalWebp": "src/assets/ranger.webp",
+    "canonicalSha256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
+    "sourceDimensions": [
+      336,
+      390
+    ],
+    "packer": "es4-hero-rig-pack-v1",
+    "sourceNote": "Reviewed exact canonical Battle sprite src/assets/ranger.webp. Batch 111 source docs/art-review/hero-batch-111/manifest.json from ad335c16. Each imported original WebP was verified against its manifest, then decoded to PNG without resizing or modifying alpha; runtime-only calibrated draw sizes. No duplicate quiver and no horizontal reflection. Generated correction parts replace the three-quarter torso and profile boots with pure rear views; retained crops were not resampled. Far forearm is fully occluded at idle; transform only. Bow socket is on the anatomical left (screen-left at north), consistent with the canonical battle sprite. North idle only: knee joints and motion are not verified.",
+    "authoredBodyBounds": [
+      39.167272727272724,
+      33.72139303482587,
+      434.0275,
+      553.6322701688555
+    ],
+    "minimumNative3xReference": [
+      333,
+      432
+    ],
+    "gutter": 4,
+    "artReview": "Native-size RGBA crops, no resampling. Upstream authorship, in-game identity, joint motion and production approval not certified.",
+    "sourceInputs": {
+      "r-leg": {
+        "generationId": "40988cd1-e8db-4bea-bde8-228a802fda07",
+        "sheetSha256": "f53e0eb7269e73f5d4c6ca81850ae20914cca08de6f47fa882e8d9b583cea46f",
+        "sheetDimensions": [
+          1536,
+          1024
+        ],
+        "sheetCrop": [
+          715,
+          0,
+          857,
+          534
+        ],
+        "processing": "Native integer crop; isolated low-alpha residues removed without resampling."
+      },
+      "l-leg": {
+        "generationId": "40988cd1-e8db-4bea-bde8-228a802fda07",
+        "sheetSha256": "f53e0eb7269e73f5d4c6ca81850ae20914cca08de6f47fa882e8d9b583cea46f",
+        "sheetDimensions": [
+          1536,
+          1024
+        ],
+        "sheetCrop": [
+          1173,
+          0,
+          1316,
+          533
+        ],
+        "processing": "Native integer crop; isolated low-alpha residues removed without resampling."
+      },
+      "r-upper": {
+        "reviewWebp": "docs/art-review/hero-batch-111/ranger-n-upper-arm-b.webp",
+        "reviewWebpSha256": "fad4780e7ab4713935b53cab534bd254352a62847858f4d32f42764970e6f041",
+        "reviewCommit": "ad335c16",
+        "sourcePngSha256": "29cfcfd3fbdf76f7da8f046e6d809a6af6271ef951a2dc032cd9d36c753484ef",
+        "sourcePngDimensions": [
+          276,
+          369
+        ],
+        "processing": "Decoded RGBA PNG without resizing or altering pixels before integer crop."
+      },
+      "torso": {
+        "generationId": "40988cd1-e8db-4bea-bde8-228a802fda07",
+        "sheetSha256": "f53e0eb7269e73f5d4c6ca81850ae20914cca08de6f47fa882e8d9b583cea46f",
+        "sheetDimensions": [
+          1536,
+          1024
+        ],
+        "sheetCrop": [
+          142,
+          14,
+          468,
+          542
+        ],
+        "processing": "Native integer crop; isolated low-alpha residues removed without resampling."
+      },
+      "cape": {
+        "reviewWebp": "docs/art-review/hero-batch-111/ranger-n-cape.webp",
+        "reviewWebpSha256": "d924f38eaa3e8f488ea46a0ef802a464772d9e9dc397f09318ec78a9a69da4d2",
+        "reviewCommit": "ad335c16",
+        "sourcePngSha256": "78333e5ec997805ffd80a59f38c943773610a08110a0259edfaa95c76effdfbf",
+        "sourcePngDimensions": [
+          424,
+          422
+        ],
+        "processing": "Decoded RGBA PNG without resizing or altering pixels before integer crop."
+      },
+      "l-upper": {
+        "reviewWebp": "docs/art-review/hero-batch-111/ranger-n-upper-arm-a.webp",
+        "reviewWebpSha256": "4f5672bc94be8cc0c6b1fa84bf82a79369d1c990c764652ea3222fff43e07450",
+        "reviewCommit": "ad335c16",
+        "sourcePngSha256": "e9e461cfac3342f760cad9116e5f11adaa6ac764214c0c282d8e6d051ec63a36",
+        "sourcePngDimensions": [
+          223,
+          366
+        ],
+        "processing": "Decoded RGBA PNG without resizing or altering pixels before integer crop."
+      },
+      "bow": {
+        "reviewWebp": "docs/art-review/hero-batch-111/ranger-n-bow.webp",
+        "reviewWebpSha256": "8ae9175f2e134aa45c5901ee4e6c6b15e2b1271e3bd6dcd3e8ba9ef0758899c6",
+        "reviewCommit": "ad335c16",
+        "sourcePngSha256": "9126c30c9b27df8c37815adda544abf384d19ae7f557a9a96d1ca53156c29373",
+        "sourcePngDimensions": [
+          205,
+          704
+        ],
+        "processing": "Decoded RGBA PNG without resizing or altering pixels before integer crop."
+      },
+      "l-forearm": {
+        "reviewWebp": "docs/art-review/hero-batch-111/ranger-n-forearm-b.webp",
+        "reviewWebpSha256": "6b004dae00cc80fd874efd2f8b16905761d350610f940a019533a32f63123e4a",
+        "reviewCommit": "ad335c16",
+        "sourcePngSha256": "7548b1b13c6041b2df7e82b1a677d7921869fe6b1866d66b7009a01c85fbcd97",
+        "sourcePngDimensions": [
+          299,
+          392
+        ],
+        "processing": "Decoded RGBA PNG without resizing or altering pixels before integer crop."
+      },
+      "head": {
+        "reviewWebp": "docs/art-review/hero-batch-111/ranger-n-head-quiver.webp",
+        "reviewWebpSha256": "e07bf4e75a2fe136d9f9e8bc94df2f96c864071a5a6f6b04bc6b230e1063c596",
+        "reviewCommit": "ad335c16",
+        "sourcePngSha256": "a48385873a27d6577398fd750e371291ddbca87b1788f699ba0d1df4f932e8ac",
+        "sourcePngDimensions": [
+          368,
+          426
+        ],
+        "processing": "Decoded RGBA PNG without resizing or altering pixels before integer crop."
+      }
+    },
+    "occlusion": "The right forearm is fully under the cape; the right shoulder crop preserves the 2–3px overlap visible at game size. Original uploaded right arm and alternate quiver remain in Batch 111 as source candidates.",
+    "weaponHandedness": "Independent bow in anatomical left hand, screen-left in N facing. The head layer contains the only quiver."
+  },
+  "atlas": [
+    1081,
+    1077
+  ],
+  "integrity": {
+    "conversion": "Polytool bare towebp (lossy color, exact decoded alpha)",
+    "stagingPngSha256": "f695578849632c1d2cb1478170f21f4e865f973a17be2915ed11727319b6b440",
+    "rgbaMode": "RGBA",
+    "alphaBounds": [
+      4,
+      4,
+      1077,
+      1073
+    ],
+    "decodedAlphaSha256": "e693020408a3556f497b0709c73d99622929c3c6d4e041be2e9aedc1cb043ef9",
+    "decodedAtlasBytes": 4656948,
+    "webpSha256": "ba2931966b3d15852ca0da31503f3598f525e68433bb6bdd2123f8ab597bcc5c",
+    "webpBytes": 220840
+  }
+}

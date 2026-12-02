@@ -844,6 +844,78 @@ describe('hero art capture East encounter', () => {
   })
 })
 
+describe('guarded hero rig action QA', () => {
+  const flags = '?es4HeroRigQa=1&es4HeroRigActionQa=1'
+
+  function qaUrl(url: string, run: () => void): void {
+    const old = window.location.href
+    try {
+      window.history.replaceState(null, '', url)
+      run()
+    } finally { window.history.replaceState(null, '', old) }
+  }
+
+  it('does not expose a staged action without both DEV flags or for invalid input', () => {
+    engine.selectHero('knight')
+    engine.start()
+    const targets = engine.state.mobs.slice()
+    qaUrl('?es4HeroRigQa=1', () => expect(engine.testApi.prepareHeroRigAction(4, 'basic')).toBe(false))
+    qaUrl(flags, () => {
+      expect(engine.testApi.prepareHeroRigAction(8, 'basic')).toBe(false)
+      vi.stubEnv('DEV', false)
+      try { expect(engine.testApi.prepareHeroRigAction(4, 'basic')).toBe(false) }
+      finally { vi.unstubAllEnvs() }
+    })
+    expect(engine.testApi.heroRigAction).toBeNull()
+    expect(engine.state.mobs).toEqual(targets)
+  })
+
+  it.each([
+    ['knight', 'swipes', 'attack'],
+    ['ranger', 'shots', 'attack'],
+    ['wizard', 'shots', 'cast'],
+  ] as const)('stages actual %s attacks in all eight octants', (hero, evidence, pose) => {
+    qaUrl(flags, () => {
+      engine.selectHero(hero)
+      engine.start()
+      for (let direction = 0; direction < 8; direction++) {
+        expect(engine.testApi.prepareHeroRigAction(direction, 'basic')).toBe(true)
+        const before = engine.state.damageDealt
+        const snapshot = engine.testApi.heroRigAction!
+        expect(snapshot).toMatchObject({ pose, direction, phase: 0, actionStage: 'release' })
+        expect(snapshot[evidence][0]?.direction).toBe(direction)
+        expect(engine.testApi.heroRigAction).toEqual(snapshot)
+        expect(engine.state.damageDealt).toBe(before)
+        if (evidence === 'swipes') expect(snapshot.damageDelta).toBeGreaterThan(0)
+      }
+      if (evidence === 'shots') {
+        for (let i = 0; i < 12; i++) engine.advance(1 / 60)
+        for (let i = 0; i < 24 && engine.testApi.heroRigAction!.damageDelta <= 0; i++) engine.advance(1 / 60)
+        expect(engine.testApi.heroRigAction!.damageDelta).toBeGreaterThan(0)
+      }
+    })
+  })
+
+  it.each(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'] as const)(
+    'does not cast the %s special until the usual ability command', hero => {
+      qaUrl(flags, () => {
+        engine.selectHero(hero)
+        engine.start()
+        expect(engine.testApi.prepareHeroRigAction(6, 'special')).toBe(true)
+        const staged = engine.testApi.heroRigAction!
+        expect(staged).toMatchObject({ direction: 6, shots: [], swipes: [], specialEffects: [], specialCooldown: 0, damageDelta: 0 })
+        expect(engine.activateHeroSpecial()).toBe(true)
+        const cast = engine.testApi.heroRigAction!
+        expect(cast).toMatchObject({ pose: 'special', direction: 6, phase: 0, actionStage: 'release',
+          specialEffects: [`combat-vfx:hero-${hero}`] })
+        expect(cast.specialCooldown).toBeGreaterThan(0)
+        if (hero === 'crimson-paladin') expect(cast.barrier).toBeGreaterThan(0)
+        else expect(cast.damageDelta).toBeGreaterThan(0)
+      })
+    },
+  )
+})
+
 describe('hero active skill audio', () => {
   it.each([
     ['shadowblade', 'shadowblade-special'],
