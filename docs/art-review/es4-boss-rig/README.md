@@ -152,6 +152,14 @@ incoming P2 body, including the staff grip, wing roots and floating ornaments.
 This does not certify P2 texture density or final seam quality, and does not
 change the persisted P2 preference in a normal game.
 
+The independent DEV hurt fixture (`es4BossHurtQa=1` plus main rig QA)
+uses one ordinary nonlethal hit on an explicitly staged P1/P2 actor while
+idle or moving. For the fast chained Titan P2, it uses a real poise break
+after attack release. The test collects actual painted hurt and recovery frames
+on the same actor and phase; it does not substitute poses, force artwork or
+cross an HP threshold. Reduced motion retains the classic phase atlas.
+This checks hit-path continuity, not final motion or texture acceptance.
+
 A separate DEV death fixture drives the ordinary combat hit path on the exact
 staged actor. It does not synthesize a pose or bypass defeat effects and
 cleanup. With the defeat preview off, the checked Abyss P3 scenario still paints its
