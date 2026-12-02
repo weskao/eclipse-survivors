@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { createEngine, type Engine } from './game/engine'
+import { factionPreviewOptions } from './game/content/enemies/variant-preview'
 import { ART_URLS } from './game/art'
 import { WORLD_ART } from './game/render/es2/production-world'
 import { BOSS_DEFINITIONS } from './game/content/bosses/definitions'
@@ -34,7 +35,8 @@ import './settings.css'
 import './ui-fidelity.css'
 
 const props = defineProps<{ engine?: Engine }>()
-const engine = props.engine ?? createEngine()
+const engine = props.engine ?? createEngine(import.meta.env.DEV && typeof window !== 'undefined'
+  ? factionPreviewOptions(window.location.search) : undefined)
 const ui = engine.ui
 const accountNotice = ref<AccountNotice | null>(null)
 let accountNoticeTimer: ReturnType<typeof setTimeout> | undefined

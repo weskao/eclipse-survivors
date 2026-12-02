@@ -1,0 +1,501 @@
+{
+  "schemaVersion": 1,
+  "status": "QA_PENDING",
+  "assets": {
+    "frost-weaver": {
+      "base": "frost-wraith",
+      "source": {
+        "method": "OpenAI image generation; integer crop and horizontal reassembly, no resampling",
+        "dimensions": [
+          1536,
+          1024
+        ],
+        "sha256": "8135d918396bb87670606593f2ce14dd8364e0a9453d3d5d057a7cf61d76475b",
+        "reference": "src/assets/es2/production/enemies/frost-wraith-body@3x.webp",
+        "referenceSha256": "d7043cca5de7e9677d4085f928d46362cdc1325cc72feaab7b642ad957116639"
+      },
+      "runtime": {
+        "file": "frost-weaver@3x.webp",
+        "dimensions": [
+          2988,
+          498
+        ],
+        "sha256": "3f1965d604096ec06baa98d676bb6846c46649f36d4a377c9661439a8a6027cc",
+        "bytes": 538796,
+        "encoding": "weskao/polytool 6.1.0 towebp -c -q 92 with libwebp 1.5.0; verified decoded alpha"
+      },
+      "logicalSize": [
+        166,
+        166
+      ],
+      "nativeCell": [
+        498,
+        498
+      ],
+      "anchor": [
+        249,
+        498
+      ],
+      "runtimeFootOffsetY": 5,
+      "alphaBoundsThreshold": 128,
+      "frames": [
+        {
+          "pose": "approach-0",
+          "sourceRect": [
+            7,
+            7,
+            498,
+            498
+          ],
+          "rect": [
+            0,
+            0,
+            498,
+            498
+          ],
+          "alphaBounds": [
+            109,
+            19,
+            429,
+            458
+          ]
+        },
+        {
+          "pose": "approach-1",
+          "sourceRect": [
+            519,
+            7,
+            498,
+            498
+          ],
+          "rect": [
+            498,
+            0,
+            498,
+            498
+          ],
+          "alphaBounds": [
+            70,
+            20,
+            421,
+            450
+          ]
+        },
+        {
+          "pose": "windup",
+          "sourceRect": [
+            1031,
+            7,
+            498,
+            498
+          ],
+          "rect": [
+            996,
+            0,
+            498,
+            498
+          ],
+          "alphaBounds": [
+            67,
+            20,
+            422,
+            459
+          ]
+        },
+        {
+          "pose": "attack",
+          "sourceRect": [
+            7,
+            519,
+            498,
+            498
+          ],
+          "rect": [
+            1494,
+            0,
+            498,
+            498
+          ],
+          "alphaBounds": [
+            42,
+            22,
+            466,
+            458
+          ]
+        },
+        {
+          "pose": "late-recovery",
+          "sourceRect": [
+            519,
+            519,
+            498,
+            498
+          ],
+          "rect": [
+            1992,
+            0,
+            498,
+            498
+          ],
+          "alphaBounds": [
+            66,
+            22,
+            444,
+            450
+          ]
+        },
+        {
+          "pose": "phase",
+          "sourceRect": [
+            1031,
+            519,
+            498,
+            498
+          ],
+          "rect": [
+            2490,
+            0,
+            498,
+            498
+          ],
+          "alphaBounds": [
+            111,
+            26,
+            389,
+            419
+          ]
+        }
+      ]
+    },
+    "molten-bomber": {
+      "base": "fire-imp",
+      "source": {
+        "method": "OpenAI image generation; integer crop and horizontal reassembly, no resampling",
+        "dimensions": [
+          1536,
+          1024
+        ],
+        "sha256": "78bc53996a0a86869f67fb6c7fd86e8943e9852ef7a05726b430f4981f5246c5",
+        "reference": "src/assets/es2/production/enemies/fire-imp-body@3x.webp",
+        "referenceSha256": "51c566c3709fc3312f91c21ee9a89589e03afb617f4c7ea318866f7c7811fcce"
+      },
+      "runtime": {
+        "file": "molten-bomber@3x.webp",
+        "dimensions": [
+          2556,
+          426
+        ],
+        "sha256": "4902f6965e977672aea1e7025aa91047d273b810b637df328c6c3a28670d4afd",
+        "bytes": 423344,
+        "encoding": "weskao/polytool 6.1.0 towebp -c -q 92 with libwebp 1.5.0; verified decoded alpha"
+      },
+      "logicalSize": [
+        142,
+        142
+      ],
+      "nativeCell": [
+        426,
+        426
+      ],
+      "anchor": [
+        213,
+        426
+      ],
+      "runtimeFootOffsetY": 5,
+      "alphaBoundsThreshold": 128,
+      "frames": [
+        {
+          "pose": "approach-0",
+          "sourceRect": [
+            43,
+            25,
+            426,
+            426
+          ],
+          "rect": [
+            0,
+            0,
+            426,
+            426
+          ],
+          "alphaBounds": [
+            43,
+            96,
+            376,
+            409
+          ]
+        },
+        {
+          "pose": "approach-1",
+          "sourceRect": [
+            555,
+            25,
+            426,
+            426
+          ],
+          "rect": [
+            426,
+            0,
+            426,
+            426
+          ],
+          "alphaBounds": [
+            37,
+            80,
+            391,
+            408
+          ]
+        },
+        {
+          "pose": "windup",
+          "sourceRect": [
+            1067,
+            25,
+            426,
+            426
+          ],
+          "rect": [
+            852,
+            0,
+            426,
+            426
+          ],
+          "alphaBounds": [
+            38,
+            76,
+            360,
+            407
+          ]
+        },
+        {
+          "pose": "attack",
+          "sourceRect": [
+            43,
+            537,
+            426,
+            426
+          ],
+          "rect": [
+            1278,
+            0,
+            426,
+            426
+          ],
+          "alphaBounds": [
+            52,
+            78,
+            376,
+            402
+          ]
+        },
+        {
+          "pose": "late-recovery",
+          "sourceRect": [
+            555,
+            537,
+            426,
+            426
+          ],
+          "rect": [
+            1704,
+            0,
+            426,
+            426
+          ],
+          "alphaBounds": [
+            36,
+            90,
+            391,
+            402
+          ]
+        },
+        {
+          "pose": "phase",
+          "sourceRect": [
+            1067,
+            537,
+            426,
+            426
+          ],
+          "rect": [
+            2130,
+            0,
+            426,
+            426
+          ],
+          "alphaBounds": [
+            41,
+            89,
+            379,
+            402
+          ]
+        }
+      ]
+    },
+    "void-walker": {
+      "base": "phantom",
+      "source": {
+        "method": "OpenAI image generation; integer crop and horizontal reassembly, no resampling",
+        "dimensions": [
+          1536,
+          1024
+        ],
+        "sha256": "696ba638d4204310e44ec08430d4d54499dd6c0c443a281ababa547436646145",
+        "reference": "src/assets/es2/production/enemies/phantom-body@3x.webp",
+        "referenceSha256": "e2c8a22041edd7ed7df7d70ddb02536a0f06b55ff7bd5379aa6e178ecb572998"
+      },
+      "runtime": {
+        "file": "void-walker@3x.webp",
+        "dimensions": [
+          2736,
+          456
+        ],
+        "sha256": "610dd5fc402c0503e5a01d3297ec525d4d6382f3d56e217a70e19180b4a18e1a",
+        "bytes": 441628,
+        "encoding": "weskao/polytool 6.1.0 towebp -c -q 92 with libwebp 1.5.0; verified decoded alpha"
+      },
+      "logicalSize": [
+        152,
+        152
+      ],
+      "nativeCell": [
+        456,
+        456
+      ],
+      "anchor": [
+        228,
+        456
+      ],
+      "runtimeFootOffsetY": 5,
+      "alphaBoundsThreshold": 128,
+      "frames": [
+        {
+          "pose": "approach-0",
+          "sourceRect": [
+            28,
+            28,
+            456,
+            456
+          ],
+          "rect": [
+            0,
+            0,
+            456,
+            456
+          ],
+          "alphaBounds": [
+            52,
+            21,
+            401,
+            442
+          ]
+        },
+        {
+          "pose": "approach-1",
+          "sourceRect": [
+            540,
+            28,
+            456,
+            456
+          ],
+          "rect": [
+            456,
+            0,
+            456,
+            456
+          ],
+          "alphaBounds": [
+            52,
+            21,
+            408,
+            440
+          ]
+        },
+        {
+          "pose": "windup",
+          "sourceRect": [
+            1052,
+            28,
+            456,
+            456
+          ],
+          "rect": [
+            912,
+            0,
+            456,
+            456
+          ],
+          "alphaBounds": [
+            45,
+            21,
+            398,
+            437
+          ]
+        },
+        {
+          "pose": "attack",
+          "sourceRect": [
+            28,
+            540,
+            456,
+            456
+          ],
+          "rect": [
+            1368,
+            0,
+            456,
+            456
+          ],
+          "alphaBounds": [
+            42,
+            17,
+            434,
+            436
+          ]
+        },
+        {
+          "pose": "late-recovery",
+          "sourceRect": [
+            540,
+            540,
+            456,
+            456
+          ],
+          "rect": [
+            1824,
+            0,
+            456,
+            456
+          ],
+          "alphaBounds": [
+            57,
+            19,
+            406,
+            434
+          ]
+        },
+        {
+          "pose": "phase",
+          "sourceRect": [
+            1052,
+            540,
+            456,
+            456
+          ],
+          "rect": [
+            2280,
+            0,
+            456,
+            456
+          ],
+          "alphaBounds": [
+            59,
+            19,
+            410,
+            440
+          ]
+        }
+      ]
+    }
+  }
+}

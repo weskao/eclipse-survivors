@@ -305,3 +305,40 @@ it('does not preload review textures on the default path', () => {
   expect(Object.values(art).every(pair => !pair.death)).toBe(true)
   expect(assigned).toHaveLength(22)
 })
+
+it('draws candidate Frost Weaver with exact 3× battle cells and leaves the ordinary Frost Wraith on its master', () => {
+  const state = createState()
+  resetRun(state)
+  state.W = 900; state.H = 600
+  const runtime = createFactionRuntime()
+  const kind = 'frost-wraith'
+  const evolved = spawnFactionEnemy(runtime, kind, 100, 100, { variant: 'frost-weaver' })!
+  evolved.state = 'attack'
+  spawnFactionEnemy(runtime, kind, 150, 100)
+  const variant = loaded(2988, 498), master = loaded(1536, 1024)
+  const art = { [kind]: { body: loaded(1368, 228), telegraph: loaded(0, 0), variantBody: variant, highResBody: master } }
+  const { ctx } = createFakeCtx()
+  const drawn: unknown[][] = []
+  ctx.drawImage = (...args: unknown[]) => { drawn.push(args) }
+  expect(drawLiveFactionArt(ctx, state, runtime, art, 0, 0)).toBe(2)
+  expect(drawn.map(args => args[0])).toEqual([variant, master])
+  expect(drawn[0]?.slice(1)).toEqual([1494, 0, 498, 498, -83, -161, 166, 166])
+})
+
+it('keeps the base master during variant decode failure or when native source dimensions are too small', () => {
+  const state = createState()
+  resetRun(state)
+  state.W = 900; state.H = 600
+  const runtime = createFactionRuntime()
+  const kind = 'frost-wraith'
+  spawnFactionEnemy(runtime, kind, 100, 100, { variant: 'frost-weaver' })
+  const master = loaded(1536, 1024)
+  const { ctx } = createFakeCtx()
+  for (const variantBody of [loaded(2976, 496), loaded(0, 0)]) {
+    const art = { [kind]: { body: loaded(1368, 228), telegraph: loaded(0, 0), variantBody, highResBody: master } }
+    const drawn: unknown[] = []
+    ctx.drawImage = image => { drawn.push(image) }
+    expect(drawLiveFactionArt(ctx, state, runtime, art, 0, 0)).toBe(1)
+    expect(drawn).toEqual([master])
+  }
+})
