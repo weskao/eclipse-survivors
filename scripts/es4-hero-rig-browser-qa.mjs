@@ -23,13 +23,14 @@ const output = `artifacts/es4-hero-rig-browser/${mode}`
 const engines = (process.env.ES4_HERO_RIG_ENGINES ?? 'chromium,webkit').split(',')
 const onlyFacings = process.env.ES4_HERO_RIG_FACINGS?.toLowerCase().split(',')
 const onlyPoses = process.env.ES4_HERO_RIG_POSES?.toLowerCase().split(',')
-const actionPoses = ['attack', 'cast', 'special', 'dash']
+const impactPoses = ['hurt', 'death']
+const actionPoses = ['attack', 'cast', 'special', 'dash', ...impactPoses, 'victory']
 const reviewPoses = ['idle', 'run', ...actionPoses]
 const actionFallbackOnly = process.env.ES4_HERO_RIG_ACTION_FALLBACK === '1'
 assert.ok(!onlyPoses || (mode === 'review' && onlyPoses.every(pose => reviewPoses.includes(pose))),
-  'ES4_HERO_RIG_POSES must select idle, run, attack, cast, special and/or dash in review mode')
+  'ES4_HERO_RIG_POSES must select idle, run, attack, cast, special, dash, hurt, death and/or victory in review mode')
 assert.ok(!actionFallbackOnly || (onlyPoses?.length && onlyPoses.every(pose => actionPoses.includes(pose))),
-  'ES4_HERO_RIG_ACTION_FALLBACK=1 requires explicit attack, cast, special and/or dash pose filters')
+  'ES4_HERO_RIG_ACTION_FALLBACK=1 requires explicit attack, cast, special, dash, hurt, death and/or victory pose filters')
 const reportSuffix = [process.env.ES4_HERO_RIG_ENGINES, process.env.ES4_HERO_RIG_DEVICE, process.env.ES4_HERO_RIG_HERO,
   process.env.ES4_HERO_RIG_FACINGS, process.env.ES4_HERO_RIG_POSES, actionFallbackOnly && 'action-fallback']
   .filter(Boolean).map(value => value.replaceAll(',', '-')).join('-')
@@ -58,7 +59,7 @@ if (mode === 'review') {
   }
 }
 
-function observeCanvas({ hero, classic, quality, noWebgl, combat }) {
+function observeCanvas({ hero, classic, quality, noWebgl, combat, impact, victory }) {
   localStorage.setItem('eclipse-survivors.accessibility.v1', JSON.stringify({ quality, skipRewardReveal: true }))
   if (noWebgl) {
     const getContext = HTMLCanvasElement.prototype.getContext
@@ -102,25 +103,37 @@ function observeCanvas({ hero, classic, quality, noWebgl, combat }) {
   CanvasRenderingContext2D.prototype.drawImage = function (image, ...rect) {
     const src = image.currentSrc || image.src || lineage.get(image) || ''
     if (isFallback(src) && this.canvas.id !== 'game') lineage.set(this.canvas, src)
-    const frame = window.__test?.frames
-    if (frame && window.__test.mode === 'play' && this.canvas.id === 'game') {
+    const api = window.__test
+    const frame = api?.frames
+    // A genuinely completed run keeps painting the Battle Canvas below the
+    // result dialog. Observe that Canvas only for the requested result cases.
+    if (frame && this.canvas.id === 'game' &&
+        (api.mode === 'play' || ((impact === 'death' || victory) && api.mode === 'result'))) {
       let draw = renders.get(frame)
       if (!draw) {
-        const velocity = window.__test.velocity
+        const velocity = api.velocity
         const direction = velocity && Math.hypot(velocity.x, velocity.y) > 1
           ? (Math.round(Math.atan2(velocity.y, velocity.x) * 4 / Math.PI) + 8) % 8 : null
-        const snapshot = combat ? window.__test.heroRigAction : null
+        const snapshot = combat ? api.heroRigAction : null
         const shotKind = hero === 'ranger' ? 'arrow' : ['wizard', 'spirit-summoner'].includes(hero) ? 'magic' : null
+        const exactImpact = snapshot && snapshot.damageTakenDelta > 0 &&
+          snapshot.impactDirection === (snapshot.direction + 4) % 8
         const action = snapshot && { ...snapshot, effect: snapshot.pose === 'dash' ? direction !== null
           : snapshot.pose === 'special' ? snapshot.specialCooldown > 0 && snapshot.specialEffects.includes(`combat-vfx:hero-${hero}`)
+          : snapshot.pose === 'hurt' ? !!exactImpact && api.mode === 'play' && api.hp > 0
+          : snapshot.pose === 'death' ? !!exactImpact && api.mode === 'result' && api.hp === 0 && snapshot.outcome === 'defeat'
+          : snapshot.pose === 'victory' ? api.mode === 'result' && api.hp > 0 && snapshot.outcome === 'victory' &&
+              snapshot.bossDefeated && snapshot.resultKills > 0 && snapshot.targetHp === 0 &&
+              snapshot.damageDelta > 0 && snapshot.victoryEffectActive
           : snapshot.pose === 'attack' || snapshot.pose === 'cast'
             ? shotKind ? snapshot.shots.some(shot => shot.kind === shotKind && shot.direction === snapshot.direction)
               : snapshot.swipes.some(swipe => swipe.direction === snapshot.direction) && snapshot.damageDelta > 0
             : false }
 
         draw = { at: performance.now(), count: 0, rig: [], fallback: [],
-          pose: action?.pose ?? window.__test.pose, direction, action,
-          speed: velocity ? Math.hypot(velocity.x, velocity.y) : 0, vfx: window.__test.vfxCount }
+          pose: action?.pose ?? api.pose, direction, action,
+          hp: impact || victory ? api.hp : undefined, mode: impact || victory ? api.mode : undefined,
+          speed: velocity ? Math.hypot(velocity.x, velocity.y) : 0, vfx: api.vfxCount }
         renders.set(frame, draw)
         if (renders.size > 120) renders.delete(renders.keys().next().value)
       }
@@ -293,7 +306,7 @@ function frameTimes(draws) {
   return { samples: times.length, p50Ms: percentile(.50), p95Ms: percentile(.95), fps: Math.round(10000 / average) / 10 }
 }
 
-async function startBattle(page, hero, touch) {
+async function startBattle(page, hero, touch, quick = false) {
   const start = page.locator('.es2-start')
   await start.waitFor({ state: 'visible', timeout: 30000 })
   const card = page.locator(`button[data-hero="${hero}"], button[data-hero-id="${hero}"]`)
@@ -301,6 +314,18 @@ async function startBattle(page, hero, touch) {
   if (touch) await card.tap()
   else await card.click()
   assert.equal(await card.getAttribute('aria-pressed'), 'true', hero)
+  if (quick) {
+    const mode = page.locator('[data-mode="quick"]')
+    const board = page.locator('[data-es2-expedition-navigation]')
+    if (!await mode.isVisible()) {
+      if (touch) await board.tap()
+      else await board.click()
+    }
+    if (touch) await mode.tap()
+    else await mode.click()
+    assert.equal(await mode.getAttribute('aria-checked'), 'true', 'normal Quick mode selection')
+    assert.equal(await board.getAttribute('data-run-mode'), 'quick', 'Quick mode in expedition summary')
+  }
   if (touch) await start.tap()
   else await start.click()
   await page.waitForFunction(() => window.__test?.mode === 'play', null, { timeout: 30000 })
@@ -358,6 +383,8 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
   const reduced = kind === 'reduced'
   const expectRig = kind === 'rig' || kind === 'no-webgl'
   const combat = actionPoses.includes(pose)
+  const impact = impactPoses.includes(pose) ? pose : undefined
+  const victory = pose === 'victory'
   const label = battleLabel(engine, device, hero, kind, manifest, pose)
   const requests = []
   const errors = []
@@ -414,14 +441,14 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
   if (kind === 'failed') await page.route('**/hero-rig-atlas.webp', route => route.abort())
   try {
     await page.addInitScript(observeCanvas, {
-      hero, quality, classic: ['knight', 'ranger', 'wizard'].includes(hero), noWebgl: kind === 'no-webgl', combat,
+      hero, quality, classic: ['knight', 'ranger', 'wizard'].includes(hero), noWebgl: kind === 'no-webgl', combat, impact, victory,
     })
     const url = new URL(target)
     if (kind === 'no-opt-in') url.searchParams.delete('es4HeroRigQa')
     await page.goto(url.href, { waitUntil: 'domcontentloaded' })
     await page.locator('.es2-start').waitFor({ state: 'visible', timeout: 30000 })
     assert.deepEqual(requests, [], `${label} loaded rig images in the menu`)
-    await startBattle(page, hero, touch)
+    await startBattle(page, hero, touch, victory)
     assert.equal(await page.locator('#game').count(), 1)
     // Select each authored direction through ordinary desktop or joystick input.
     const stageBattle = async () => {
@@ -450,7 +477,77 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
     let idleOwnership
     let actionOutcome
     let dashBaseline
-    if (pose === 'dash') {
+    let impactBaseline
+    let finalImpactHp
+    if (victory) {
+      stage = 'move to the exact pre-victory facing'
+      await move(page, manifest.direction, touch)
+      stage = 'isolate the real target and confirm exact idle before victory'
+      assert.equal(await page.evaluate(direction => window.__test.prepareHeroRigAction(direction, 'special'), manifest.direction), true)
+      const before = await waitForIdle(manifest.direction)
+      const baseline = await page.evaluate(() => ({
+        frame: window.__test.frames, mode: window.__test.mode, hp: window.__test.hp,
+        bossDefeated: window.__test.heroRigAction?.bossDefeated, outcome: window.__test.heroRigAction?.outcome,
+      }))
+      assert.ok(baseline.mode === 'play' && baseline.hp > 0 && baseline.bossDefeated === false && baseline.outcome === null,
+        `${label} had a pre-existing result or defeated boss`)
+      stage = 'arm Canvas and stage the real final boss attack'
+      const criteria = { path, pose, combat, direction: manifest.direction }
+      await captureFrame(page, { ...criteria, after: baseline.frame, arm: true })
+      assert.equal(await page.evaluate(direction => window.__test.prepareHeroRigVictory(direction), manifest.direction), true,
+        `${label} could not stage the genuine Quick victory scenario`)
+      await waitForPaint(page, baseline.frame, criteria)
+      const shot = await page.evaluate(() => window.__heroRigQa.pendingCapture)
+      stage = 'confirm the real Quick-mode victory result and Canvas motion'
+      const result = page.locator('.es2-result.es2-result--victory')
+      await result.waitFor({ state: 'visible' })
+      assert.equal(await result.locator('.es2-result-mode').getAttribute('data-es2-mode-theme'), 'quick', label)
+      await result.locator('[data-es2-victory-celebration]').waitFor({ state: 'attached' })
+      const progressed = await page.waitForFunction(({ after, dir, path }) => {
+        const paints = [...window.__heroRigQa.renders].filter(([id, draw]) => id > after &&
+          draw.pose === 'victory' && draw.action?.direction === dir && draw.action.effect &&
+          (path ? draw.rig.some(part => part.src.endsWith(path)) : draw.fallback.length && !draw.rig.length))
+        return new Set(paints.map(([, draw]) => draw.action.phase.toFixed(4))).size >= 3 &&
+          (!path || new Set(paints.map(([, draw]) => draw.rig.map(part => part.angle.toFixed(4)).join(','))).size >= 2)
+      }, { after: baseline.frame, dir: manifest.direction, path }, { timeout: 8000 })
+      await progressed.dispose()
+      idleOwnership = { before, after: null }
+      actionOutcome = await page.evaluate(() => window.__test.heroRigAction)
+      captured = { shot, data: await sample(page, baseline.frame, undefined, true) }
+    } else if (impact) {
+      stage = 'move to the pre-impact facing'
+      await move(page, manifest.direction, touch)
+      stage = 'isolate the real impact source and confirm exact idle'
+      assert.equal(await page.evaluate(direction => window.__test.prepareHeroRigAction(direction, 'special'), manifest.direction), true)
+      const before = await waitForIdle(manifest.direction)
+      impactBaseline = await page.evaluate(() => ({ frame: window.__test.frames, hp: window.__test.hp }))
+      assert.ok(Number.isFinite(impactBaseline.hp) && impactBaseline.hp > 0, `${label} started without a living actor`)
+      stage = 'arm capture and apply the real incoming hit'
+      const criteria = { path, pose, combat, direction: manifest.direction }
+      await captureFrame(page, { ...criteria, after: impactBaseline.frame, arm: true })
+      assert.equal(await page.evaluate(({ direction, impact }) => window.__test.prepareHeroRigImpact(direction, impact),
+        { direction: manifest.direction, impact }), true, `${label} failed to apply the guarded incoming hit`)
+      await waitForPaint(page, impactBaseline.frame, criteria)
+      const shot = await page.evaluate(() => window.__heroRigQa.pendingCapture)
+      if (impact === 'hurt') {
+        stage = 'confirm survival and exact idle recovery'
+        const after = await waitForIdle(manifest.direction)
+        idleOwnership = { before, after }
+      } else {
+        stage = 'confirm real defeat and progressing death paints'
+        await page.locator('.es2-result:not(.es2-result--victory)').waitFor({ state: 'visible' })
+        const progressed = await page.waitForFunction(({ after, direction }) => {
+          const sameDeath = [...window.__heroRigQa.renders].filter(([id, draw]) => id > after &&
+            draw.pose === 'death' && draw.action?.direction === direction && draw.action.effect)
+          return new Set(sameDeath.map(([, draw]) => draw.action.phase.toFixed(4))).size >= 2
+        }, { after: impactBaseline.frame, direction: manifest.direction }, { timeout: 7000 })
+        await progressed.dispose()
+        idleOwnership = { before, after: null }
+      }
+      actionOutcome = await page.evaluate(() => window.__test.heroRigAction)
+      finalImpactHp = await page.evaluate(() => window.__test.hp)
+      captured = { shot, data: await sample(page, impactBaseline.frame, undefined, true) }
+    } else if (pose === 'dash') {
       stage = 'move to the pre-dash facing'
       await move(page, manifest.direction, touch)
       stage = 'isolate real target before dash'
@@ -570,7 +667,40 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
         specialEffects: [...new Set(live.flatMap(draw => draw.action.specialEffects))],
         cooldown: Math.max(...live.map(draw => draw.action.specialCooldown)),
       }
-      if (pose === 'dash') {
+      if (victory) {
+        assert.ok(actionOutcome.outcome === 'victory' && actionOutcome.bossDefeated && actionOutcome.targetHp === 0 &&
+          actionOutcome.damageDelta > 0 && actionOutcome.resultKills > 0 && actionOutcome.victoryEffectActive &&
+          live.every(draw => draw.mode === 'result' && draw.hp > 0),
+        `${label} never observed a genuine boss kill and Quick victory`)
+        const angleSamples = expectRig ? new Set(owners.map(draw => draw.rig.map(part => part.angle.toFixed(4)).join(','))).size : null
+        assert.ok(actionEvidence.phaseSamples >= 3 && (!expectRig || angleSamples >= 2),
+          `${label} did not progress through actual victory paints`)
+        actionEvidence = { frames: live.length, ownedEffectFrames: owners.length, phaseSamples: actionEvidence.phaseSamples,
+          angleSamples, mode: 'quick', outcome: actionOutcome.outcome, bossDefeated: actionOutcome.bossDefeated,
+          bossHp: actionOutcome.targetHp, resultKills: actionOutcome.resultKills, damageDelta: actionOutcome.damageDelta,
+          victoryEffectActive: actionOutcome.victoryEffectActive }
+      } else if (impact) {
+        const damage = actionOutcome.damageTakenDelta
+        const expectedRecoil = (manifest.direction + 4) % 8
+        assert.ok(impactBaseline.hp - finalImpactHp > 0 && Number.isFinite(damage) &&
+          Math.abs((impactBaseline.hp - finalImpactHp) - damage) < 1e-7, `${label} did not lose real HP from the hit`)
+        assert.ok(live.every(draw => draw.action.impactDirection === expectedRecoil &&
+          draw.action.damageTakenDelta > 0), `${label} did not observe the exact incoming recoil`)
+        assert.ok(actionEvidence.phaseSamples >= 2, `${label} did not progress through its real impact pose`)
+        const activeFrames = live.filter(draw => draw.action.impactActive).length
+        if (impact === 'hurt') {
+          assert.ok(finalImpactHp > 0 && actionOutcome.pose === 'idle' && actionOutcome.outcome === null &&
+            live.every(draw => draw.hp > 0 && draw.mode === 'play') && activeFrames > 0,
+          `${label} did not react to the real hit and recover alive`)
+        } else {
+          assert.ok(finalImpactHp === 0 && actionOutcome.outcome === 'defeat' &&
+            live.every(draw => draw.hp === 0 && draw.mode === 'result' && draw.action.outcome === 'defeat'),
+          `${label} did not render a genuine zero-HP defeat`)
+        }
+        actionEvidence = { frames: live.length, ownedEffectFrames: owners.length, phaseSamples: actionEvidence.phaseSamples,
+          hpBefore: impactBaseline.hp, hpAfter: finalImpactHp, damageTaken: damage, recoilDirection: expectedRecoil,
+          activeImpactFrames: activeFrames, outcome: actionOutcome.outcome }
+      } else if (pose === 'dash') {
         const dashSpeed = Math.max(...live.map(draw => draw.speed))
         const dashVfx = Math.max(...live.map(draw => draw.vfx))
         assert.ok(dashSpeed > dashBaseline.speed * 1.25, `${label} did not accelerate during the real dash`)
@@ -623,7 +753,9 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
       if (expectRig || kind === 'failed') assert.ok(requests.includes(manifest.urlPath), `${label} never requested the selected atlas`)
       assert.equal(new Set(requests).size, requests.length, `${label} requested an atlas repeatedly`)
       assert.ok(requests.every(path => manifests.get(path)?.hero === hero), `${label} requested another hero's atlas`)
-      assert.ok(initialization.every(change => !change.load || change.mode === 'play'), `${label} loaded an atlas outside battle`)
+      assert.ok(initialization.every(change => !change.load || change.mode === 'play' ||
+        ((impact === 'death' || victory) && change.mode === 'result' && expectRig && change.load.endsWith(path))),
+      `${label} loaded an atlas outside battle or its canonical result`)
     } else {
       assert.deepEqual(requests, [], `${label} unexpectedly requested a rig image`)
       assert.deepEqual(initialization, [], `${label} unexpectedly initialized a rig image`)
@@ -674,7 +806,8 @@ for (const engine of engines) for (const device of devices) {
           .map(pose => ['rig', clip, pose])) : [['fallback']]
       if (mode === 'review') {
         const baseAction = ['wizard', 'spirit-summoner'].includes(hero) ? 'cast' : 'attack'
-        const verifyFallback = actionFallbackOnly ? onlyPoses.filter(pose => pose === 'special' || pose === 'dash' || pose === baseAction)
+        const verifyFallback = actionFallbackOnly ? onlyPoses.filter(pose => pose === 'special' || pose === 'dash' || pose === 'victory' ||
+          impactPoses.includes(pose) || pose === baseAction)
           : [...new Set(cases.map(([, , pose]) => pose).filter(pose => actionPoses.includes(pose)))]
         for (const pose of verifyFallback) {
           const unsupported = octants.flatMap((facing, direction) =>
