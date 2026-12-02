@@ -88,3 +88,7 @@ Base `97195b3745f7982d8e72005c7d721b10338058d1`. Existing extracted spawn bridge
 ## Original E01–E10 warning/release sound palette
 
 Base `ef9999191ff54ff54bd9a637eef4190004b30e1c`. Missing palette RED (no variant cue path), actual generated tone-table function checks GREEN 3/3 (20 distinct finite bounded phrases, unknown silent). Two dedicated shared SFX keys use the existing volume, rate and voice budget; only explicit candidate actors emit them on the real simulation warning/release callbacks. E07/E08 release at the armed zone burst, not the earlier cast. Paused and cancelled attacks do not release; no music ownership change, second context, new audio file, loop or dependency. Added Vitest palette, FakeAudioContext and bridge regressions before wiring. Full CI and actual audible mixing/device QA pending; these are short original synthesized motifs rather than recorded orchestral/Foley assets.
+
+
+## Audio compatibility regression follow-up
+Full CI RED on 1fa97937da17e905c38263532199d9f30b9f8916: legacy exact cooldown fixture omitted new explicit ES5 keys; dynamic variant routes have intentionally empty static fallback table. Preserved exact legacy fixture, explicitly assert extension cooldown values and all ten warning/release phrases per dynamic key while retaining nonempty static tone assertion for every other cue. Isolated check executed against actual cooldown table: prior fixture fails, updated exact partition passes. No production sound values changed. Exact-head full CI pending.
