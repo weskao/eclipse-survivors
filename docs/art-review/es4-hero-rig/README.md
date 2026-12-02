@@ -1,6 +1,6 @@
 # ES4 Hero skeletal art review
 
-Every atlas here is `QA_PENDING`. The live production renderer keeps its existing assets. The review entry point is the real Vite development Battle Scene at `/?es4HeroRigQa=1` with `VITE_HERO_DIRECTIONAL_ANIMATIONS=1`. Select the matching hero in the normal menu. Only exact registered facing and pose can claim the body draw. All idle clips in this document remain review-only. Ordinary run is currently registered for Knight E/NE, Shadowblade N, Wizard NE, and Crimson Paladin NW. All other movement, windup, hold, dash, attack, cast, Q, hurt, death and victory use existing sprite paths. Reduced Motion, failed or wrong-sized decode, and missing or unsupported clips also use those paths. Combat logic continues to own timing, damage, hitboxes, equipment effects and projectiles.
+Every atlas here is `QA_PENDING`. The live production renderer keeps its existing assets. The review entry point is the real Vite development Battle Scene at `/?es4HeroRigQa=1` with `VITE_HERO_DIRECTIONAL_ANIMATIONS=1`. Select the matching hero in the normal menu. Only exact registered facing and pose can claim the body draw. All idle clips in this document remain review-only. See the coverage milestone below for registered ordinary run, basic attack/cast and Q. All other movement, windup, hold, dash, attack, cast, Q, hurt, death and victory use existing sprite paths. Reduced Motion, failed or wrong-sized decode, and missing or unsupported clips also use those paths. Combat logic continues to own timing, damage, hitboxes, equipment effects and projectiles.
 
 | Hero | Review idle facings | Calibrated maximum display | Canonical source |
 | --- | --- | --- | --- |
@@ -73,6 +73,21 @@ Knight NE adds ordinary running to its existing idle. Segmented knees and shins 
 
 ## All eight idle facings for all six heroes
 
-Ranger S/SW/W/NW, Wizard S/SW/W/NW, Shadowblade SW/W, and Spirit Summoner SW/W fill the last 12 idle facing gaps. Shadowblade N was upgraded from the earlier run-only review source to one native atlas with exact idle and a verified articulated rear run. All 48 hero/facing slots now support idle in the development Battle Scene. The prior Knight/Ranger/Wizard E, Crimson Paladin E/S/W/N and Spirit Summoner E/S legacy rigs were also replaced and checked. The two Shadowblade E/S legacy plates are the remaining idle density upgrades at this commit.
+Ranger S/SW/W/NW, Wizard S/SW/W/NW, Shadowblade SW/W, and Spirit Summoner SW/W fill the last 12 idle facing gaps. Shadowblade N was upgraded from the earlier run-only review source to one native atlas with exact idle and a verified articulated rear run. All 48 hero/facing slots now support idle in the development Battle Scene. The prior Knight/Ranger/Wizard E, Crimson Paladin E/S/W/N and Spirit Summoner E/S legacy rigs were also replaced and checked. At that milestone the two Shadowblade E/S legacy plates still awaited a native density upgrade.
 
 The new Knight E, Wizard NE and Crimson Paladin NW authored runs preserve grip, knee articulation and existing idle/fallback. Guarded real desktop and portrait Chromium verified these and the Shadowblade N replacement. These atlas routes remain QA_PENDING, not production approval or complete action coverage.
+
+## Native-idle and first action milestone (QA_PENDING)
+
+All 48 exact idle facings now pass native 3× calibrated crop checks, including the new independent Shadowblade E/S art. For the first time each of the six heroes also has at least one authored ordinary run, real basic attack/cast and real Q registered in the development Battle Scene:
+
+| Hero | Ordinary run | Basic attack / cast and Q |
+| --- | --- | --- |
+| Knight | E, NE | NE |
+| Ranger | NE | SE |
+| Wizard | NE | SE |
+| Shadowblade | N | SE |
+| Spirit Summoner | SE | SE |
+| Crimson Paladin | NW | SE |
+
+Guarded real desktop keyboard and portrait game controls verified the listed action integration: exact-direction native body ownership, real projectile/swipe or Q effects including damage or barrier/cooldown, and return to the correct idle route. The fixture and read-only telemetry are DEV-only, and the browser harness blocks requests outside the local test origin. Unsupported states and directions preserve existing same-hero animation. All eight directions for non-idle actions, device/release approval and production activation remain open.

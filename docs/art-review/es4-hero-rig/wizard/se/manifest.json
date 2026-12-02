@@ -16,7 +16,9 @@
     530
   ],
   "poses": [
-    "idle"
+    "idle",
+    "cast",
+    "special"
   ],
   "asset": "hero-rig-atlas.webp",
   "bones": [
@@ -58,7 +60,61 @@
         424,
         410,
         405
-      ]
+      ],
+      "angles": {
+        "cast": [
+          [
+            0,
+            -0.045
+          ],
+          [
+            0.1,
+            -0.07
+          ],
+          [
+            0.22,
+            -0.055
+          ],
+          [
+            0.43,
+            0.045
+          ],
+          [
+            0.69,
+            0.02
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            -0.05
+          ],
+          [
+            0.1,
+            -0.09
+          ],
+          [
+            0.22,
+            -0.14
+          ],
+          [
+            0.43,
+            -0.086
+          ],
+          [
+            0.69,
+            0.014
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
     },
     {
       "name": "l-leg",
@@ -178,7 +234,61 @@
         4,
         268,
         410
-      ]
+      ],
+      "angles": {
+        "cast": [
+          [
+            0,
+            0.035
+          ],
+          [
+            0.1,
+            0.065
+          ],
+          [
+            0.22,
+            0.067
+          ],
+          [
+            0.43,
+            0.05
+          ],
+          [
+            0.69,
+            0.02
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            -0.06
+          ],
+          [
+            0.1,
+            -0.1
+          ],
+          [
+            0.22,
+            -0.088
+          ],
+          [
+            0.43,
+            -0.051
+          ],
+          [
+            0.69,
+            -0.012
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
     },
     {
       "name": "head",
@@ -218,7 +328,61 @@
         4,
         351,
         405
-      ]
+      ],
+      "angles": {
+        "cast": [
+          [
+            0,
+            -0.02
+          ],
+          [
+            0.1,
+            -0.035
+          ],
+          [
+            0.22,
+            -0.042
+          ],
+          [
+            0.43,
+            -0.031
+          ],
+          [
+            0.69,
+            -0.016
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0.1
+          ],
+          [
+            0.1,
+            0.16
+          ],
+          [
+            0.22,
+            0.105
+          ],
+          [
+            0.43,
+            0.043
+          ],
+          [
+            0.69,
+            0.015
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
     },
     {
       "name": "l-upper",
@@ -258,7 +422,61 @@
         417,
         248,
         360
-      ]
+      ],
+      "angles": {
+        "cast": [
+          [
+            0,
+            0.11
+          ],
+          [
+            0.1,
+            0.2
+          ],
+          [
+            0.22,
+            0.22
+          ],
+          [
+            0.43,
+            0.14
+          ],
+          [
+            0.69,
+            0.07
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            -0.16
+          ],
+          [
+            0.1,
+            -0.24
+          ],
+          [
+            0.22,
+            -0.28
+          ],
+          [
+            0.43,
+            -0.17
+          ],
+          [
+            0.69,
+            -0.052
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
     },
     {
       "name": "l-fore",
@@ -298,7 +516,61 @@
         837,
         355,
         238
-      ]
+      ],
+      "angles": {
+        "cast": [
+          [
+            0,
+            0.12
+          ],
+          [
+            0.1,
+            0.21
+          ],
+          [
+            0.22,
+            0.18
+          ],
+          [
+            0.43,
+            0.1
+          ],
+          [
+            0.69,
+            0.045
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            -0.12
+          ],
+          [
+            0.1,
+            -0.2
+          ],
+          [
+            0.22,
+            -0.23
+          ],
+          [
+            0.43,
+            -0.13
+          ],
+          [
+            0.69,
+            -0.047
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
     },
     {
       "name": "r-upper",
@@ -338,7 +610,61 @@
         417,
         250,
         361
-      ]
+      ],
+      "angles": {
+        "cast": [
+          [
+            0,
+            -0.025
+          ],
+          [
+            0.1,
+            -0.06
+          ],
+          [
+            0.22,
+            -0.06
+          ],
+          [
+            0.43,
+            -0.04
+          ],
+          [
+            0.69,
+            -0.01
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0.08
+          ],
+          [
+            0.1,
+            0.11
+          ],
+          [
+            0.22,
+            0.12
+          ],
+          [
+            0.43,
+            0.07
+          ],
+          [
+            0.69,
+            0.02
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
     },
     {
       "name": "prop",
@@ -418,7 +744,61 @@
         837,
         269,
         206
-      ]
+      ],
+      "angles": {
+        "cast": [
+          [
+            0,
+            -0.025
+          ],
+          [
+            0.1,
+            -0.03
+          ],
+          [
+            0.22,
+            -0.035
+          ],
+          [
+            0.43,
+            -0.02
+          ],
+          [
+            0.69,
+            -0.004
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0.023
+          ],
+          [
+            0.1,
+            0.039
+          ],
+          [
+            0.22,
+            0.059
+          ],
+          [
+            0.43,
+            0.035
+          ],
+          [
+            0.69,
+            0.01
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
     },
     {
       "name": "gear-grip",
@@ -428,7 +808,61 @@
         204,
         308
       ],
-      "motion": 0
+      "motion": 0,
+      "angles": {
+        "cast": [
+          [
+            0,
+            0.015
+          ],
+          [
+            0.1,
+            0.025
+          ],
+          [
+            0.22,
+            0.028
+          ],
+          [
+            0.43,
+            0.01
+          ],
+          [
+            0.69,
+            -0.006
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            -0.017
+          ],
+          [
+            0.1,
+            -0.034
+          ],
+          [
+            0.22,
+            -0.044
+          ],
+          [
+            0.43,
+            -0.023
+          ],
+          [
+            0.69,
+            -0.007
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
     },
     {
       "name": "l-foot-ground",
@@ -459,7 +893,7 @@
       390
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Independent SE art generated against exact original Battle wizard source. ImageGen 1d7d83f9-eb71-48c0-8a81-c7ec80e4c440; SHA-256 e065649080efb7d08b4e7719c8ccaa00dc02403054c3dff9ab2db7f76f2e02d2. Gear uses compact original-reference staff from Wizard N review (ImageGen ae536c11-a1e0-4db6-94df-a2cfff8ca04f); input SHA-256 f4daef15f9e7f71aae2c44fa46dd4c09acc7c23709ea2f2c7b5791aac30796dc. Authored original-pixel isolated crops; tones unaltered, faint isolated matte noise outside silhouettes removed without resampling. Rigid gear in anatomical right grip. No extras or motion claims.",
+    "sourceNote": "Independent SE art generated against exact original Battle wizard source. ImageGen 1d7d83f9-eb71-48c0-8a81-c7ec80e4c440; SHA-256 e065649080efb7d08b4e7719c8ccaa00dc02403054c3dff9ab2db7f76f2e02d2. Gear uses compact original-reference staff from Wizard N review (ImageGen ae536c11-a1e0-4db6-94df-a2cfff8ca04f); input SHA-256 f4daef15f9e7f71aae2c44fa46dd4c09acc7c23709ea2f2c7b5791aac30796dc. Authored original-pixel isolated crops; tones unaltered, faint isolated matte noise outside silhouettes removed without resampling. Rigid gear in anatomical right grip. No extras or motion claims. Authored exact SE basic cast uses the live cast phase, with the near staff held upright and open left hand following the native projectile release. No effects are baked into the atlas and combat timing or damage is unchanged. Independently authored SE Void Collapse opens the left casting hand and leans into the existing area burst, with the right staff seated through recovery and no pre-painted skill effects. Real Q timing and damage are unchanged.",
     "authoredBodyBounds": [
       25.0,
       15.170370370370371,

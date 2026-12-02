@@ -100,6 +100,9 @@ describe('documented ES4 hero rig assets', () => {
       manifests.map(file => join(dirname(file), 'hero-rig-atlas.webp')).sort(),
     )
     const covered = new Set<string>()
+    const authoredRuns = new Set<string>()
+    const authoredBasics = new Set<string>()
+    const authoredSpecials = new Set<string>()
     const facings = new Set<string>()
     for (const file of manifests) {
       const clip = JSON.parse(readFileSync(join(root, file), 'utf8')) as HeroRigClip
@@ -109,10 +112,20 @@ describe('documented ES4 hero rig assets', () => {
       expect(facing).toBeDefined()
       if (folder !== 'manifest.json') expect(facing).toBe(folder)
       expect(facings.has(`${clip.hero}/${facing}`)).toBe(false)
+      expect(clip.poses).toContain('idle')
+      expect(clip.native3x).toBe(true)
+      if (clip.poses.includes('run')) authoredRuns.add(clip.hero)
+      const basicPose = clip.hero === 'wizard' || clip.hero === 'spirit-summoner' ? 'cast' : 'attack'
+      if (clip.poses.includes(basicPose)) authoredBasics.add(clip.hero)
+      if (clip.poses.includes('special')) authoredSpecials.add(clip.hero)
       covered.add(clip.hero)
       facings.add(`${clip.hero}/${facing}`)
     }
     expect([...covered].sort()).toEqual(heroIds)
+    expect(facings.size).toBe(heroIds.length * 8)
+    expect([...authoredRuns].sort()).toEqual(heroIds)
+    expect([...authoredBasics].sort()).toEqual(heroIds)
+    expect([...authoredSpecials].sort()).toEqual(heroIds)
   })
 
   it.each(manifests)('verifies canonical provenance and atlas fingerprint for %s', file => {

@@ -15,16 +15,23 @@ const target = new URL(process.env.PREVIEW_URL ?? 'http://127.0.0.1:4178/')
 assert.ok(['http:', 'https:'].includes(target.protocol) && ['127.0.0.1', 'localhost', '[::1]'].includes(target.hostname),
   'Battle QA requires a loopback PREVIEW_URL; live services are out of scope')
 target.searchParams.set('es4HeroRigQa', '1')
-if (mode === 'review') target.searchParams.set('heroActiveVideoQa', '1')
+if (mode === 'review') {
+  target.searchParams.set('heroActiveVideoQa', '1')
+  target.searchParams.set('es4HeroRigActionQa', '1')
+}
 const output = `artifacts/es4-hero-rig-browser/${mode}`
 const engines = (process.env.ES4_HERO_RIG_ENGINES ?? 'chromium,webkit').split(',')
 const onlyFacings = process.env.ES4_HERO_RIG_FACINGS?.toLowerCase().split(',')
 const onlyPoses = process.env.ES4_HERO_RIG_POSES?.toLowerCase().split(',')
-const reviewPoses = ['idle', 'run']
+const actionPoses = ['attack', 'cast', 'special']
+const reviewPoses = ['idle', 'run', ...actionPoses]
+const actionFallbackOnly = process.env.ES4_HERO_RIG_ACTION_FALLBACK === '1'
 assert.ok(!onlyPoses || (mode === 'review' && onlyPoses.every(pose => reviewPoses.includes(pose))),
-  'ES4_HERO_RIG_POSES must select idle and/or run in review mode')
+  'ES4_HERO_RIG_POSES must select idle, run, attack, cast and/or special in review mode')
+assert.ok(!actionFallbackOnly || (onlyPoses?.length && onlyPoses.every(pose => actionPoses.includes(pose))),
+  'ES4_HERO_RIG_ACTION_FALLBACK=1 requires explicit attack, cast and/or special pose filters')
 const reportSuffix = [process.env.ES4_HERO_RIG_ENGINES, process.env.ES4_HERO_RIG_DEVICE, process.env.ES4_HERO_RIG_HERO,
-  process.env.ES4_HERO_RIG_FACINGS, process.env.ES4_HERO_RIG_POSES]
+  process.env.ES4_HERO_RIG_FACINGS, process.env.ES4_HERO_RIG_POSES, actionFallbackOnly && 'action-fallback']
   .filter(Boolean).map(value => value.replaceAll(',', '-')).join('-')
 const reportPath = `${output}/report${reportSuffix ? '-' + reportSuffix : ''}.json`
 const devices = [
@@ -45,13 +52,13 @@ if (mode === 'review') {
     if (!entry.endsWith('manifest.json')) continue
     const path = `${manifestDirectory}/${entry}`
     const manifest = JSON.parse(await readFile(path, 'utf8'))
-    if (!manifest.poses?.some(pose => reviewPoses.includes(pose))) continue
+    if (!manifest.poses?.length) continue
     const urlPath = `/${posix.dirname(path)}/hero-rig-atlas.webp`
     manifests.set(urlPath, { ...manifest, urlPath, primary: !entry.slice(0, -'/manifest.json'.length).includes('/') })
   }
 }
 
-function observeCanvas({ hero, classic, quality, noWebgl }) {
+function observeCanvas({ hero, classic, quality, noWebgl, combat }) {
   localStorage.setItem('eclipse-survivors.accessibility.v1', JSON.stringify({ quality, skipRewardReveal: true }))
   if (noWebgl) {
     const getContext = HTMLCanvasElement.prototype.getContext
@@ -102,7 +109,17 @@ function observeCanvas({ hero, classic, quality, noWebgl }) {
         const velocity = window.__test.velocity
         const direction = velocity && Math.hypot(velocity.x, velocity.y) > 1
           ? (Math.round(Math.atan2(velocity.y, velocity.x) * 4 / Math.PI) + 8) % 8 : null
-        draw = { at: performance.now(), count: 0, rig: [], fallback: [], pose: window.__test.pose, direction }
+        const snapshot = combat ? window.__test.heroRigAction : null
+        const shotKind = hero === 'ranger' ? 'arrow' : ['wizard', 'spirit-summoner'].includes(hero) ? 'magic' : null
+        const action = snapshot && { ...snapshot, effect: snapshot.pose === 'special'
+          ? snapshot.specialCooldown > 0 && snapshot.specialEffects.includes(`combat-vfx:hero-${hero}`)
+          : snapshot.pose === 'attack' || snapshot.pose === 'cast'
+            ? shotKind ? snapshot.shots.some(shot => shot.kind === shotKind && shot.direction === snapshot.direction)
+              : snapshot.swipes.some(swipe => swipe.direction === snapshot.direction) && snapshot.damageDelta > 0
+            : false }
+
+        draw = { at: performance.now(), count: 0, rig: [], fallback: [],
+          pose: action?.pose ?? window.__test.pose, direction, action }
         renders.set(frame, draw)
         if (renders.size > 120) renders.delete(renders.keys().next().value)
       }
@@ -188,12 +205,13 @@ async function move(page, direction, touch, during) {
   }
 }
 
-async function waitForPaint(page, after, { path, pose, direction, timeout = 8000 } = {}) {
-  const match = await page.waitForFunction(({ path, pose, direction, after }) => [...window.__heroRigQa.renders].find(([id, draw]) =>
-    id > after && (!pose || draw.pose === pose) && (direction === undefined || draw.direction === direction) && (path
-      ? draw.rig.some(part => part.src.endsWith(path))
-      : draw.fallback.length && !draw.rig.length)),
-  { path, pose, direction, after }, { timeout })
+async function waitForPaint(page, after, { path, pose, direction, combat = false, stateDirection, timeout = 8000 } = {}) {
+  const match = await page.waitForFunction(({ path, pose, direction, after, combat, stateDirection }) =>
+    [...window.__heroRigQa.renders].find(([id, draw]) => id > after && (!pose || draw.pose === pose) &&
+      (stateDirection === undefined || draw.action?.direction === stateDirection) &&
+      (combat ? draw.action?.direction === direction && draw.action.effect : direction === undefined || draw.direction === direction) &&
+      (path ? draw.rig.some(part => part.src.endsWith(path)) : draw.fallback.length && !draw.rig.length)),
+  { path, pose, direction, after, combat, stateDirection }, { timeout })
   try {
     return (await match.jsonValue())[1]
   } finally {
@@ -201,31 +219,39 @@ async function waitForPaint(page, after, { path, pose, direction, timeout = 8000
   }
 }
 
-async function captureFrame(page, { path, pose }) {
-  return page.evaluate(({ path, pose }) => new Promise((resolve, reject) => {
-    const deadline = performance.now() + 4000
-    const nextFrame = () => {
-      const canvas = document.querySelector('#game')
-      const draw = window.__heroRigQa.renders.get(window.__test.frames)
-      if (draw && (!pose || draw.pose === pose) && (path ? draw.rig.some(part => part.src.endsWith(path)) : draw.fallback.length && !draw.rig.length)) {
-        draw.capture = true
-        const screenshot = document.createElement('canvas')
-        screenshot.width = Math.round(canvas.getBoundingClientRect().width)
-        screenshot.height = Math.round(canvas.getBoundingClientRect().height)
-        screenshot.getContext('2d').drawImage(canvas, 0, 0, screenshot.width, screenshot.height)
-        resolve(screenshot.toDataURL())
-      } else if (performance.now() < deadline) requestAnimationFrame(nextFrame)
-      else reject(new Error('No matching Battle Scene frame available for screenshot'))
-    }
-    nextFrame()
-  }), { path, pose })
+async function captureFrame(page, { path, pose, combat, direction, after = 0, arm = false }) {
+  return page.evaluate(({ path, pose, combat, direction, after, arm }) => {
+    const capture = new Promise((resolve, reject) => {
+      const deadline = performance.now() + (arm ? 10000 : 4000)
+      const nextFrame = () => {
+        const canvas = document.querySelector('#game')
+        const frame = window.__test.frames
+        const draw = window.__heroRigQa.renders.get(frame)
+        if (frame > after && draw && (!pose || draw.pose === pose) &&
+            (!combat || draw.action?.direction === direction && draw.action.effect) &&
+            (path ? draw.rig.some(part => part.src.endsWith(path)) : draw.fallback.length && !draw.rig.length)) {
+          draw.capture = true
+          const screenshot = document.createElement('canvas')
+          screenshot.width = Math.round(canvas.getBoundingClientRect().width)
+          screenshot.height = Math.round(canvas.getBoundingClientRect().height)
+          screenshot.getContext('2d').drawImage(canvas, 0, 0, screenshot.width, screenshot.height)
+          resolve(screenshot.toDataURL())
+        } else if (performance.now() < deadline) requestAnimationFrame(nextFrame)
+        else reject(new Error('No matching Battle Scene frame available for screenshot'))
+      }
+      nextFrame()
+    })
+    if (!arm) return capture
+    window.__heroRigQa.pendingCapture = capture
+    void capture.catch(() => {}) // Queried after the real action has been triggered.
+  }, { path, pose, combat, direction, after, arm })
 }
 
 const minimumRunPaints = 4
-async function sample(page, after, run) {
+async function sample(page, after, run, combat) {
   // Keep motion evidence and idle frame-timing samples separate. A long run
   // lets ordinary combat aim relatch the facing before the release check.
-  await page.waitForFunction(({ after, run, minimumRunPaints }) => !run ? window.__test.frames > after + 24
+  if (!combat) await page.waitForFunction(({ after, run, minimumRunPaints }) => !run ? window.__test.frames > after + 24
     : [...window.__heroRigQa.renders].filter(([id, draw]) =>
       id > after && draw.pose === 'run' && draw.direction === run.direction &&
       draw.rig.some(part => part.src.endsWith(run.path))).length >= minimumRunPaints,
@@ -295,7 +321,7 @@ async function exerciseSwitching(page, hero) {
 
 const octants = ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne']
 function battleLabel(engine, device, hero, kind, manifest, pose) {
-  return [engine, device.name, hero, kind, pose === 'run' && pose, manifest && octants[manifest.direction]]
+  return [engine, device.name, hero, kind, pose !== 'idle' && pose, manifest && octants[manifest.direction]]
     .filter(Boolean).join('-')
 }
 
@@ -314,6 +340,7 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
   const { width, height, quality, dpr, touch } = device
   const reduced = kind === 'reduced'
   const expectRig = kind === 'rig' || kind === 'no-webgl'
+  const combat = actionPoses.includes(pose)
   const label = battleLabel(engine, device, hero, kind, manifest, pose)
   const requests = []
   const errors = []
@@ -361,7 +388,7 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
   if (kind === 'failed') await page.route('**/hero-rig-atlas.webp', route => route.abort())
   try {
     await page.addInitScript(observeCanvas, {
-      hero, quality, classic: ['knight', 'ranger', 'wizard'].includes(hero), noWebgl: kind === 'no-webgl',
+      hero, quality, classic: ['knight', 'ranger', 'wizard'].includes(hero), noWebgl: kind === 'no-webgl', combat,
     })
     const url = new URL(target)
     if (kind === 'no-opt-in') url.searchParams.delete('es4HeroRigQa')
@@ -376,7 +403,9 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
     }
     await stageBattle()
     const path = expectRig ? manifest.urlPath : undefined
-    const idlePath = manifest?.poses.includes('idle') ? path : undefined
+    const idleManifest = combat ? [...manifests.values()].find(clip =>
+      clip.hero === hero && clip.direction === manifest.direction && clip.poses.includes('idle')) : undefined
+    const idlePath = combat ? idleManifest?.urlPath : manifest?.poses.includes('idle') ? path : undefined
     const capture = async () => {
       const startFrame = await page.evaluate(() => window.__test.frames - 1)
       await waitForPaint(page, startFrame, { path, pose, direction: pose === 'run' ? manifest.direction : undefined })
@@ -384,16 +413,58 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
       const run = pose === 'run' ? { path, direction: manifest.direction } : undefined
       return { shot, data: await sample(page, startFrame, run) }
     }
-    const waitForIdle = async () => {
+    const waitForIdle = async stateDirection => {
       const after = await page.evaluate(() => window.__test.frames)
-      const idle = await waitForPaint(page, after, { path: idlePath, pose: 'idle' })
+      const idle = await waitForPaint(page, after, { path: idlePath, pose: 'idle', stateDirection })
       if (idlePath) assertRigPaint(idle, hero, label)
       return idle.rig.length
     }
     let captured
     let runIdleFallback = null
     let idleOwnership
-    if (pose === 'run') {
+    let actionOutcome
+    if (combat) {
+      const stageAction = async () => {
+        const staged = await page.evaluate(({ direction, pose }) =>
+          window.__test.prepareHeroRigAction(direction, pose === 'special' ? 'special' : 'basic'),
+        { direction: manifest.direction, pose })
+        assert.equal(staged, true, `${label} failed to stage its real action`)
+      }
+      stage = 'move to the pre-action facing'
+      await move(page, manifest.direction, touch)
+      // For Q the existing fixture primes aim through a real attack and
+      // isolates one stationary target. Let that priming attack recover
+      // first, then observe exact idle independently of auto-aiming mobs.
+      if (pose === 'special') {
+        stage = 'prepare real Q target'
+        await stageAction()
+      }
+      stage = 'verify pre-action idle'
+      const before = await waitForIdle(pose === 'special' ? manifest.direction : undefined)
+      const action = page.locator(`.es2-hero-special[data-hero="${hero}"] [data-hero-special]`)
+      if (pose === 'special') assert.equal(await action.getAttribute('data-ready'), 'true', `${label} Q not ready`)
+      stage = 'armed real action capture'
+      const startFrame = await page.evaluate(() => window.__test.frames)
+      const criteria = { path, pose, combat, direction: manifest.direction }
+      await captureFrame(page, { ...criteria, after: startFrame, arm: true })
+      if (pose !== 'special') await stageAction()
+      if (pose === 'special') {
+        if (touch) await action.tap()
+        else await page.keyboard.press('KeyQ')
+        await page.waitForFunction(() => document.querySelector('[data-hero-special]')?.getAttribute('data-ready') === 'false')
+      }
+      const shot = await page.evaluate(() => window.__heroRigQa.pendingCapture)
+      await waitForPaint(page, startFrame, criteria)
+      stage = 'verify recovery to idle'
+      const after = await waitForIdle(manifest.direction)
+      idleOwnership = { before, after }
+      if (pose !== 'special') {
+        stage = 'verify real target damage'
+        await page.waitForFunction(() => window.__test.heroRigAction?.damageDelta > 0, null, { timeout: 3000 })
+      }
+      actionOutcome = await page.evaluate(() => window.__test.heroRigAction)
+      captured = { shot, data: await sample(page, startFrame, undefined, true) }
+    } else if (pose === 'run') {
       // Point the hero first, then observe the exact facing at rest, held in
       // motion, and back at rest. Only registered states may own the body.
       stage = 'point toward run facing'
@@ -419,9 +490,36 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
     assert.equal(data.reduced, String(reduced), label)
     const canvasDpr = Math.min(dpr, { low: 1, medium: 1.5, high: 2 }[quality])
     assert.deepEqual(data.canvas, [Math.round(width * canvasDpr), Math.round(height * canvasDpr)], label)
-    assert.ok(data.recent.length >= (pose === 'run' ? minimumRunPaints : 12), `${label} yielded too few battle frames`)
-    const painted = data.recent.filter(draw => draw.rig.length)
-    const fallback = data.recent.filter(draw => draw.fallback.length)
+    assert.ok(data.recent.length >= (combat ? 2 : pose === 'run' ? minimumRunPaints : 12),
+      `${label} yielded too few battle frames`)
+    const selected = combat ? data.recent.filter(draw => draw.pose === pose && draw.action?.direction === manifest.direction) : data.recent
+    const painted = selected.filter(draw => draw.rig.length)
+    const fallback = selected.filter(draw => draw.fallback.length)
+    let actionEvidence
+    if (combat) {
+      const live = selected.filter(draw => draw.action.effect)
+      assert.ok(live.length >= 2, `${label} had too few exact action frames with an independent combat effect`)
+      const owners = expectRig ? live.filter(draw => draw.rig.length) : live.filter(draw => draw.fallback.length && !draw.rig.length)
+      assert.ok(owners.length >= 1, `${label} used the wrong body owner while combat ran`)
+      actionEvidence = {
+        frames: live.length, ownedEffectFrames: owners.length,
+        phaseSamples: new Set(live.map(draw => draw.action.phase.toFixed(4))).size,
+        actionStages: [...new Set(live.map(draw => draw.action.actionStage))],
+        maxShots: Math.max(...live.map(draw => draw.action.shots.length)),
+        maxSwipes: Math.max(...live.map(draw => draw.action.swipes.length)),
+        damageDelta: actionOutcome.damageDelta,
+        targetHp: actionOutcome.targetHp,
+        barrier: actionOutcome.barrier,
+        stealth: actionOutcome.stealth,
+        companions: actionOutcome.companions,
+        specialEffects: [...new Set(live.flatMap(draw => draw.action.specialEffects))],
+        cooldown: Math.max(...live.map(draw => draw.action.specialCooldown)),
+      }
+      assert.ok(actionEvidence.phaseSamples >= 2, `${label} did not progress through the real action phase`)
+      // Check every observed rig-painted frame before and after the action,
+      // not only the one captured for the report.
+      for (const draw of data.recent.filter(draw => draw.rig.length)) assertRigPaint(draw, hero, label)
+    }
     let runFallback = null
     let motionFrames = 0
     let motionSamples = 0
@@ -443,9 +541,9 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
       }
       // Verify unsupported run fallback without assuming a specific facing
       // always uses it; authored run clips may be registered in any octant.
-      const unsupported = [4, 0, 1, 2, 3, 5, 6, 7].find(direction =>
+      const unsupported = !combat && [4, 0, 1, 2, 3, 5, 6, 7].find(direction =>
         ![...manifests.values()].some(clip => clip.hero === hero && clip.direction === direction && clip.poses.includes('run')))
-      if (unsupported !== undefined) {
+      if (typeof unsupported === 'number') {
         stage = 'unsupported run fallback'
         await stageBattle()
         await move(page, unsupported, touch, async () => {
@@ -459,8 +557,8 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
       assert.equal(painted.length, 0, `${label} unexpectedly painted the rig`)
     }
     const initialization = await page.evaluate(() => window.__heroRigQa.changes)
-    if (expectRig || kind === 'failed') {
-      assert.ok(requests.includes(manifest.urlPath), `${label} never requested the selected atlas`)
+    if (expectRig || kind === 'failed' || combat) {
+      if (expectRig || kind === 'failed') assert.ok(requests.includes(manifest.urlPath), `${label} never requested the selected atlas`)
       assert.equal(new Set(requests).size, requests.length, `${label} requested an atlas repeatedly`)
       assert.ok(requests.every(path => manifests.get(path)?.hero === hero), `${label} requested another hero's atlas`)
       assert.ok(initialization.every(change => !change.load || change.mode === 'play'), `${label} loaded an atlas outside battle`)
@@ -478,13 +576,15 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
       fallbackSources: [...new Set(fallback.flatMap(draw => draw.fallback))],
       rigDrawsPerFrame: [...new Set(painted.map(draw => draw.rig.length))],
       rigDecodedBytes: data.decoded.reduce((sum, [, [width, height]]) => sum + width * height * 4, 0),
-      frameTiming: frameTimes(data.recent), runFallback, runIdleFallback, idleOwnership, motionFrames, motionSamples,
+      frameTiming: combat ? undefined : frameTimes(data.recent),
+      runFallback, runIdleFallback, idleOwnership, motionFrames, motionSamples, actionEvidence,
       input: touch ? engine === 'chromium' ? 'touch joystick' : 'pointer joystick' : 'keyboard',
       blockedOrigins: [...blockedOrigins].sort(), switching,
     }
   } catch (error) {
     const diagnostics = await page.evaluate(() => ({
       mode: window.__test?.mode, pose: window.__test?.pose, time: window.__test?.time, hp: window.__test?.hp,
+      action: window.__test?.heroRigAction,
       images: window.__heroRigQa?.changes, lastPaint: [...(window.__heroRigQa?.renders ?? [])].at(-1)?.[1]?.rig[0]?.src,
     })).catch(() => ({ pageClosed: page.isClosed() }))
     throw new Error(`${error.message}\n${JSON.stringify({ stage, requests, errors, blockedOrigins: [...blockedOrigins].sort(), ...diagnostics })}`, { cause: error })
@@ -506,9 +606,22 @@ for (const engine of engines) for (const device of devices) {
       if (mode === 'review') assert.ok(primary, `No primary idle review manifest for ${hero}`)
       const selectedClips = clips.filter(clip => !onlyFacings || onlyFacings.includes(octants[clip.direction]))
       const cases = mode === 'review' ? selectedClips.flatMap(clip =>
-        (onlyPoses ?? reviewPoses).filter(pose => clip.poses.includes(pose) &&
-          (onlyFacings || onlyPoses || device.name === 'desktop' || clip === primary || pose === 'run'))
+        (onlyPoses ?? reviewPoses).filter(pose => !actionFallbackOnly && clip.poses.includes(pose) &&
+          (onlyFacings || onlyPoses || device.name === 'desktop' || clip === primary || pose !== 'idle'))
           .map(pose => ['rig', clip, pose])) : [['fallback']]
+      if (mode === 'review') {
+        const baseAction = ['wizard', 'spirit-summoner'].includes(hero) ? 'cast' : 'attack'
+        const verifyFallback = actionFallbackOnly ? onlyPoses.filter(pose => pose === 'special' || pose === baseAction)
+          : [...new Set(cases.map(([, , pose]) => pose).filter(pose => actionPoses.includes(pose)))]
+        for (const pose of verifyFallback) {
+          const unsupported = octants.flatMap((facing, direction) =>
+            ((!actionFallbackOnly || !onlyFacings || onlyFacings.includes(facing)) &&
+              !clips.some(clip => clip.direction === direction && clip.poses.includes(pose))) ? [direction] : [])
+          for (const direction of actionFallbackOnly && onlyFacings ? unsupported : unsupported.slice(0, 1)) {
+            cases.push(['action-fallback', { hero, direction, poses: [] }, pose])
+          }
+        }
+      }
       if (mode === 'review' && (onlyFacings || onlyPoses)) {
         // A pose may legitimately be present for only some selected heroes.
         if (process.env.ES4_HERO_RIG_HERO || (onlyFacings && !onlyPoses)) {
