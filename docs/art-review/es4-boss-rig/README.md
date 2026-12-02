@@ -46,8 +46,15 @@ wing-root seam from the initial pass. The checked clips retain phase identity
 and use the real battle timing. Reduced Motion, missing required images and
 switching back to normal staging preserve the classic atlas. These captures
 are not final visual approval: attack effects cover some arm details, the HP bar
-can cover the halo and the current P1/P3 rear robe is still visibly low-detail.
+can cover the halo, and narrow portrait framing can crop a wing at the viewport edge.
 Transform and death currently use the original presentation path.
+
+Rechecked those four poses per phase at desktop and 390 × 844 with the
+new phase-specific Batch 73 rear robes. In the captured poses the back layer
+stays behind the torso and follows the actor without an obvious new seam.
+The same-boss classic fallback still took over when the new required robe
+failed to load. This DEV finding is limited to the inspected poses and does
+not cover every skill, physical display or phase transition.
 
 ## Candidate art and next gate
 
@@ -67,6 +74,14 @@ Transform and death currently use the original presentation path.
   They are not runtime replacements yet. Keep their independent robe/wing
   layers and re-check the assembled silhouette, overlap and flex before
   choosing whether to use them.
+- Batch 72 provides four matching higher-resolution P2 review parts: torsos
+  for Abyss, Frost, and Seraph, and Frost's complete staff. Each passes the
+  appropriate nominal source-height screen. Their production route is not
+  changed; test shoulder overlap and re-fit the actual hand grip before use.
+- Batch 73 supplies two matching Seraph rear cloth layers for P1/P3
+  (1011/1072 px of source alpha height). The silhouette aspect differs from
+  the softer Batch 47 predecessors by under 3%, with no interpolation or
+  replacement of phase-specific material.
 - Existing P1/P3 art is spread across independently authored batches. Identical
   part names do not imply compatible seams, scale or handedness. For example,
   the older Seraph P1/P3 arms have only 108–184 × 212–225 authored alpha pixels.

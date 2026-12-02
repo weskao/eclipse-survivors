@@ -4,11 +4,11 @@ import { SERAPH_HALO_PARTS, SERAPH_SEGMENTED_WINGS, type BossRigCandidateId, typ
 // imports their paths. The phase-specific studies are not production-approved.
 const base = '../../../assets/es2/production/bosses/candidates/rigs'
 const manifests = import.meta.glob<unknown>(
-  '../../../assets/es2/production/bosses/candidates/rigs/batch-{47,49,54,55,57,70}/eclipse-seraph/phase-{1,3}/manifest.json',
+  '../../../assets/es2/production/bosses/candidates/rigs/batch-{49,54,55,57,70,73}/eclipse-seraph/phase-{1,3}/manifest.json',
   { import: 'default' },
 )
 const images = import.meta.glob<string>(
-  '../../../assets/es2/production/bosses/candidates/rigs/batch-{47,49,54,55,57,70}/eclipse-seraph/phase-{1,3}/*.webp',
+  '../../../assets/es2/production/bosses/candidates/rigs/batch-{49,54,55,57,70,73}/eclipse-seraph/phase-{1,3}/*.webp',
   { query: '?url', import: 'default' },
 )
 const armParts = ['upper-left', 'fore-left', 'upper-right', 'fore-right'] as const
@@ -22,12 +22,12 @@ interface CandidateRecipe {
 }
 export const SERAPH_CANDIDATE_RECIPES: Readonly<Record<BossRigCandidateId, CandidateRecipe>> = {
   'eclipse-seraph/phase-1': { status: 'QA_PENDING', phase: 1, batches: {
-    torso: 49, 'robe-back': 47, 'head-no-halo': 57, halo: 57,
+    torso: 49, 'robe-back': 73, 'head-no-halo': 57, halo: 57,
     'wing-root-left': 54, 'wing-root-right': 54, 'wing-outer-left': 54, 'wing-outer-right': 54,
     'upper-left': 70, 'fore-left': 70, 'upper-right': 70, 'fore-right': 70,
   } },
   'eclipse-seraph/phase-3': { status: 'QA_PENDING', phase: 3, batches: {
-    torso: 49, 'robe-back': 47, 'head-no-halo': 54, halo: 54,
+    torso: 49, 'robe-back': 73, 'head-no-halo': 54, halo: 54,
     'wing-root-left': 55, 'wing-root-right': 55, 'wing-outer-left': 55, 'wing-outer-right': 55,
     'upper-left': 70, 'fore-left': 70, 'upper-right': 70, 'fore-right': 70,
   } },

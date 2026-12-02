@@ -38,6 +38,19 @@ it.each(candidateIds)('decodes a complete, explicitly pinned phase recipe atomic
   expect(Object.keys(selected ?? {}).sort()).toEqual([...SERAPH_CANDIDATE_PARTS].sort())
   expect(source.createImage).toHaveBeenCalledTimes(SERAPH_CANDIDATE_PARTS.length)
   expect(SERAPH_CANDIDATE_RECIPES[id].batches['fore-right']).toBe(70)
+  expect(SERAPH_CANDIDATE_RECIPES[id].batches['robe-back']).toBe(73)
+  expect(selected?.['robe-back']?.src).toBe('robe-back.webp')
+})
+
+it.each(candidateIds)('does not silently substitute the old Batch 47 robe: %s', async id => {
+  const source = sourceFixture(id)
+  const file = 'robe-back.webp'
+  const pinned = pathFor(73, id, file)
+  source.images[pathFor(47, id, file)] = source.images[pinned]!
+  source.manifests[pathFor(47, id, 'manifest.json')] = async () => ({ ...source.data.get(73), batch: 47 })
+  delete source.images[pinned]
+  expect(await loadBossRigCandidateImages(id, source)).toBeNull()
+  expect(source.createImage).not.toHaveBeenCalled()
 })
 
 it('rejects missing files, wrong phase manifests, duplicate layers, corrupt files, and mismatched pixels', async () => {
