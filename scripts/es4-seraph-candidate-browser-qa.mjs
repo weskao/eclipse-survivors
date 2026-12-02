@@ -9,8 +9,7 @@ const profiles = {
   'eclipse-seraph': { slug: 'seraph', label: 'Seraph', missingPhase: 1,
     required: phase => '/batch-73/eclipse-seraph/phase-' + phase + '/robe-back.webp' },
   'abyss-monarch': { slug: 'abyss', label: 'Abyss Monarch', missingPhase: 3,
-    required: phase => phase === 1 ? '/batch-45/abyss-monarch/phase-1/cloak-back.webp'
-      : '/batch-55/abyss-monarch/phase-3/crescent-left.webp' },
+    required: phase => '/batch-75/abyss-monarch/phase-' + phase + '/' + (phase === 1 ? 'cloak-back.webp' : 'torso.webp') },
   'infernal-titan': { slug: 'titan', label: 'Infernal Titan', missingPhase: 3, stepAfterCast: true,
     required: phase => '/batch-74/infernal-titan/phase-' + phase + '/waist.webp' },
   'frost-sovereign': { slug: 'frost', label: 'Frost Sovereign', missingPhase: 3,

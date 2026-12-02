@@ -71,10 +71,13 @@ ornaments use separately pinned P3 sources behind the arms. Desktop and
 classic restaging, reduced motion and a failing required P3 crescent were
 checked. A narrow portrait can crop the P3 right crescent at the viewport edge.
 
-These are QA_PENDING. The sampled limbs appear connected, but the P3 crescent
-art is more plated than the canonical visual effect, and the old back cloak,
-P3 torso and P3 crescents still have nominal density gaps. Transform and
-death remain classic. Do not infer approval for all geometry or animation
+The DEV recipes now pin Batch 75 for both rear cloaks and the P3 torso.
+Desktop and portrait movement, windup, release and recovery were re-captured.
+The updated mantle follows the body without an obvious new seam in these
+samples; aborting the required new torso still paints the original atlas.
+
+These are QA_PENDING. The P3 crescents are more plated than the canonical
+effect and retain nominal density gaps. Transform and death remain classic. Do not infer approval for all geometry or animation
 from the successful capture matrix.
 
 ## Titan P1/P3: separate battle candidate preview
@@ -153,7 +156,8 @@ transformation and death animation remain open.
 - Batch 75 reauthors Abyss P1/P3 back cloaks and P3 torso, and Batch 76
   reauthors two Frost P1/P3 back cloaks against the actual phase art.
   These pass preliminary original-alpha height and exact decoded-alpha
-  checks, but are not installed in the live prototypes by these imports.
+  checks. Both batches are pinned only in the explicit P1/P3 DEV previews,
+  not in the production or ordinary opt-in prototypes.
 - Batch 77 adds two faced hoods and four independent greaves for Frost P1/P3.
   Material, handedness, source alpha, dimensions and SHA-256 are recorded per
   phase. The two DEV recipes pin these exact sources, not the faceless studies.

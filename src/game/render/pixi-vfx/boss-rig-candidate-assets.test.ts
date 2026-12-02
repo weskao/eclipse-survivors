@@ -67,7 +67,8 @@ it.each(abyssIds)('only permits complete phase-specific Abyss parts: %s', async 
   const selected = await loadBossRigCandidateImages(id, source)
   expect(Object.keys(selected ?? {}).sort()).toEqual(expected.sort())
   expect(source.createImage).toHaveBeenCalledTimes(expected.length)
-  expect(ABYSS_CANDIDATE_RECIPES[id].batches['cloak-back']).toBe(45)
+  expect(ABYSS_CANDIDATE_RECIPES[id].batches['cloak-back']).toBe(75)
+  expect(ABYSS_CANDIDATE_RECIPES[id].batches.torso).toBe(id === 'abyss-monarch/phase-3' ? 75 : 48)
 })
 
 it('does not substitute a missing Abyss P3 crescent with its mirror or a P2 part', async () => {
