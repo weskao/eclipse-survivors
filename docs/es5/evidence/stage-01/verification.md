@@ -57,3 +57,9 @@ At 0a498c3a3955cb578959595d25644452c0ab6785, ordinary CI #46671633111 completed 
 
 ## Finite audio graph lifetime
 Base 95f750ade62220727df786cfe86e492fadf0097e. Added fake-context regression before changing graph lifetime. Extracted actual tone allocator + cleanup helper: RED source/gain remained connected, GREEN both disconnected, shared bus retained, handler cleared. Existing PCM cache retained for reuse; transient oscillator/gain, noise/filter/gain and finite Foley/Hall/hero sample nodes disconnect on ended without extra timers. Full Vitest/typecheck and long-run device memory QA pending.
+
+## Classic Q real-hit audio ownership
+
+Baseline `e2752bdb06335508df2f04537c38f1d764ad3170`. The six-hero host test now puts a living target in reach and checks authoritative damage (Paladin is a ward, not an immediate strike). Before the change, Knight, Ranger and Wizard each played the dedicated preloaded sample **and** synthesized generic contact, RED 3 failed / 24 passed. Suppress the generic contact hook only inside classic active casts, sharing the specialization cast policy, without changing damage numbers, selected actors, cooldown, hit VFX or normal attack audio. Focused `pnpm exec vitest run src/game/audio/es2/host-integration.test.ts src/game/hero-live-integration.test.ts src/game/render/es2/hero-special-vfx.test.ts`: 56 passed. Manual listening and other S01-03 checks remain open.
+
+Local Chromium (headless cloud, not physical hardware) exercised real Start → Battle Scene → Q in desktop 1440×900 keyboard and mobile 320×640 touch emulation. Q was activated while moving, retained the expected cooldown, and survived reward-screen input hold/release. Screenshots were captured. Additional local viewport runs were interrupted by the browser/server process, so those cases and native WebKit are not claimed for this revision.
