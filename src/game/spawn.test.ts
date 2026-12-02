@@ -259,3 +259,23 @@ it('Chaos Arena leaves subsequent waves to its objective scheduler', () => {
   tickSpawning(s, .016, spyHooks())
   expect(s.mobs).toHaveLength(0)
 })
+
+
+describe('M03 live epoch compositions', () => {
+  it.each([[265, ['slime', 'warlock'], false], [445, ['goblin', 'golem'], true]] as const)('routes candidate assault at %s through the existing spawn owner', (time, types, elite) => {
+    const s=setup(); s.runMode='endless-eclipse'; s.time=time; s.directorSeed=0
+    s.endgameModifiers={enemyHp:1, enemyDamage:1, spawnFrequency:1, activeModifier:'entry'}
+    setRandom(seeded(42)); tickSpawning(s,.016,spyHooks())
+    expect(s.mobs.length).toBeGreaterThan(0)
+    expect(s.mobs.every(m=>types.some(type=>type===m.type)&&!!m.elite===elite)).toBe(true)
+  })
+  it('leaves the original endless assault and recovery intact without another spawn loop', () => {
+    const original=setup(); original.runMode='endless-eclipse'; original.time=265
+    setRandom(seeded(42)); tickSpawning(original,.016,spyHooks())
+    expect(original.mobs.length).toBeGreaterThan(0)
+    expect(original.mobs.every(m=>m.type==='golem')).toBe(true)
+    const s=setup(); s.runMode='endless-eclipse'; s.time=290
+    s.endgameModifiers={enemyHp:1,enemyDamage:1,spawnFrequency:1,activeModifier:'variants'}
+    setRandom(seeded(42)); tickSpawning(s,.016,spyHooks()); expect(s.mobs).toHaveLength(0)
+  })
+})
