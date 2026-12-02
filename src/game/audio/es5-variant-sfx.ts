@@ -12,6 +12,9 @@ const warnings: readonly (readonly SfxTone[])[] = PALETTE.map(([low, high, inter
 const releases: readonly (readonly SfxTone[])[] = PALETTE.map(([low, high, interval, wave]) => [
   [low-12,0,.23,.053,'triangle'], [high,0,.13,.035,wave], [high-interval,.065,.24,.022,'sine'],
 ])
-export function variantTones(stage: 'warning' | 'release', index: number): readonly SfxTone[] {
-  return (stage === 'warning' ? warnings : releases)[index] ?? []
+const deaths: readonly (readonly SfxTone[])[] = PALETTE.map(([low, high, interval, wave]) => [
+  [high,0,.09,.036,wave], [low,.035,.16,.042,'triangle'], [low-interval,.12,.23,.024,'sine'],
+])
+export function variantTones(stage: 'warning' | 'release' | 'death', index: number): readonly SfxTone[] {
+  return (stage === 'warning' ? warnings : stage === 'release' ? releases : deaths)[index] ?? []
 }

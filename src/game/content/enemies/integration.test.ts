@@ -373,3 +373,17 @@ it('emits variant warning and release exactly once from live simulation and no c
   bridge.tick(s,.01,cueHooks)
   expect(calls.filter(x=>x[0]==='es5-variant-release')).toHaveLength(1)
 })
+
+
+it('uses a single variant death cue instead of ordinary kill audio and never repeats a settled kill',()=>{
+  const s=game(),bridge=createFactionBridge({random:()=>.4,lineOfSight:()=>true})
+  s.difficulty=resolveRunConfig('standard','d2',true,['d2'])
+  const actor=bridge.spawn(s,'dark-archer',150,0,{variant:'night-sniper'})!
+  const calls: unknown[][]=[]
+  const cueHooks={...hooks,sfx:(...args: Parameters<GameHooks['sfx']>)=>{calls.push(args)}}
+  bridge.hitFaction(s,actor,10000,0,0,cueHooks)
+  bridge.hitFaction(s,actor,10000,0,0,cueHooks)
+  expect(s.kill).toBe(1)
+  expect(calls.filter(x=>x[0]==='es5-variant-death')).toEqual([['es5-variant-death',2]])
+  expect(calls.filter(x=>x[0]==='kill')).toHaveLength(0)
+})

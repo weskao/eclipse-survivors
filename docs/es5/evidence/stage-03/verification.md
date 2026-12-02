@@ -92,3 +92,7 @@ Base `ef9999191ff54ff54bd9a637eef4190004b30e1c`. Missing palette RED (no variant
 
 ## Audio compatibility regression follow-up
 Full CI RED on 1fa97937da17e905c38263532199d9f30b9f8916: legacy exact cooldown fixture omitted new explicit ES5 keys; dynamic variant routes have intentionally empty static fallback table. Preserved exact legacy fixture, explicitly assert extension cooldown values and all ten warning/release phrases per dynamic key while retaining nonempty static tone assertion for every other cue. Isolated check executed against actual cooldown table: prior fixture fails, updated exact partition passes. No production sound values changed. Exact-head full CI pending.
+
+
+## Distinct variant death sound
+Base bea500e14c8b6d4b53408f66a072471248aa13ca. Test-first expanded phrase contract and added actual bridge kill idempotency regression. Actual extracted palette RED 20/30 distinct → GREEN 30/30, finite bounded 3-tone phrases. Uses real reward callback closure and replaces ordinary kill cue for candidate variants, never layers both, preserves legacy XP/kill/elite bookkeeping. Shared cooldown and audio bus, no extra dependencies. Full exact-head CI pending.

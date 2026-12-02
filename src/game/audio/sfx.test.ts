@@ -4,7 +4,7 @@ import type { SfxCue } from '../types'
 import { NOISE_CUES, SFX_COOLDOWN, SFX_CUES, milestoneTones, treasureTones } from './sfx'
 
 // Copied from the original game.js `sfxCooldown` table.
-const ORIGINAL_COOLDOWN: Record<Exclude<SfxCue, 'hero-select' | 'treasureReveal' | 'treasureClaim' | 'legendaryReveal' | 'legendaryClaim' | 'hitNormal' | 'hitHeavy' | 'hitCritical' | 'hitElemental' | 'hitEvolved' | 'hitHero' | 'eliteKill' | 'bossStagger' | 'boss-phase-2' | 'boss-phase-3' | 'pickupBurst' | 'evolution' | 'killStreak' | 'massKill' | 'deny' | 'hurt-heavy' | 'hurt-critical' | 'hurt-extreme' | 'shadowblade-special' | 'spirit-summoner-special' | 'crimson-paladin-special' | 'crimson-paladin-retribution' | 'knight-special' | 'ranger-special' | 'wizard-special' | 'es5-variant-warning' | 'es5-variant-release'>, number> = {
+const ORIGINAL_COOLDOWN: Record<Exclude<SfxCue, 'hero-select' | 'treasureReveal' | 'treasureClaim' | 'legendaryReveal' | 'legendaryClaim' | 'hitNormal' | 'hitHeavy' | 'hitCritical' | 'hitElemental' | 'hitEvolved' | 'hitHero' | 'eliteKill' | 'bossStagger' | 'boss-phase-2' | 'boss-phase-3' | 'pickupBurst' | 'evolution' | 'killStreak' | 'massKill' | 'deny' | 'hurt-heavy' | 'hurt-critical' | 'hurt-extreme' | 'shadowblade-special' | 'spirit-summoner-special' | 'crimson-paladin-special' | 'crimson-paladin-retribution' | 'knight-special' | 'ranger-special' | 'wizard-special' | 'es5-variant-warning' | 'es5-variant-release' | 'es5-variant-death'>, number> = {
   ui: 0.07, hover: 0.15, select: 0.09, start: 0.4, pause: 0.2, resume: 0.2, upgrade: 0.1, level: 0.26,
   dash: 0.28, knight: 0.12, ranger: 0.1, wizard: 0.15, chain: 0.23, kill: 0.14, boss: 0.8, bossDefeat: 0.8,
   hurt: 0.28, pickup: 0.16, scene: 0.45, victory: 1, defeat: 1, bolt: 0.3, frost: 0.5, meteor: 0.45, vortex: 0.5,
@@ -12,12 +12,12 @@ const ORIGINAL_COOLDOWN: Record<Exclude<SfxCue, 'hero-select' | 'treasureReveal'
 
 describe('sfx tables', () => {
   it('cooldowns match game.js', () => {
-    const { treasureReveal, treasureClaim, legendaryReveal, legendaryClaim, hitNormal, hitHeavy, hitCritical, hitElemental, hitEvolved, hitHero, eliteKill, deny, 'hero-select': heroSelect, 'hurt-heavy': heavy, 'hurt-critical': critical, 'hurt-extreme': extreme, killStreak, massKill, pickupBurst, evolution, bossStagger, 'boss-phase-2': p2, 'boss-phase-3': p3, 'shadowblade-special': shadow, 'spirit-summoner-special': spirit, 'crimson-paladin-special': paladin, 'crimson-paladin-retribution': retribution, 'knight-special': knight, 'ranger-special': ranger, 'wizard-special': wizard, 'es5-variant-warning': extension0, 'es5-variant-release': extension1, ...legacy } = SFX_COOLDOWN
+    const { treasureReveal, treasureClaim, legendaryReveal, legendaryClaim, hitNormal, hitHeavy, hitCritical, hitElemental, hitEvolved, hitHero, eliteKill, deny, 'hero-select': heroSelect, 'hurt-heavy': heavy, 'hurt-critical': critical, 'hurt-extreme': extreme, killStreak, massKill, pickupBurst, evolution, bossStagger, 'boss-phase-2': p2, 'boss-phase-3': p3, 'shadowblade-special': shadow, 'spirit-summoner-special': spirit, 'crimson-paladin-special': paladin, 'crimson-paladin-retribution': retribution, 'knight-special': knight, 'ranger-special': ranger, 'wizard-special': wizard, 'es5-variant-warning': extension0, 'es5-variant-release': extension1, 'es5-variant-death': extension2, ...legacy } = SFX_COOLDOWN
     expect([heavy, critical, extreme]).toEqual([.34, .39, .48])
     expect([shadow, spirit, paladin, retribution]).toEqual([0.55, 0.9, 0.75, 0.6])
     expect([knight, ranger, wizard]).toEqual([.65, .55, .8])
     expect(legacy).toEqual(ORIGINAL_COOLDOWN)
-    expect([extension0, extension1]).toEqual([0.35,0.25])
+    expect([extension0, extension1, extension2]).toEqual([.35,.25,.3])
     expect(deny).toBe(0.22)
     expect(treasureReveal).toBeGreaterThan(0)
     expect(treasureClaim).toBeGreaterThan(0)
@@ -48,10 +48,10 @@ describe('sfx tables', () => {
     const cues = Object.keys(SFX_COOLDOWN) as SfxCue[]
     expect(Object.keys(SFX_CUES).sort()).toEqual([...cues].sort())
     for (const cue of cues) {
-      if (cue === 'es5-variant-warning' || cue === 'es5-variant-release') {
+      if (cue === 'es5-variant-warning' || cue === 'es5-variant-release' || cue === 'es5-variant-death') {
         expect(SFX_CUES[cue]).toEqual([])
         for (let index = 0; index < 10; index++) {
-          expect(variantTones(cue === 'es5-variant-warning' ? 'warning' : 'release', index)).toHaveLength(3)
+          expect(variantTones(cue === 'es5-variant-warning' ? 'warning' : cue === 'es5-variant-release' ? 'release' : 'death', index)).toHaveLength(3)
         }
       } else expect(SFX_CUES[cue].length).toBeGreaterThan(0)
     }

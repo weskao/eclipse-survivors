@@ -5,7 +5,7 @@ export type SfxTone = readonly [number, number, number, number, OscillatorType]
 
 /** Minimum seconds between two plays of the same cue (original `sfxCooldown`). */
 export const SFX_COOLDOWN: Record<SfxCue, number> = {
-  'es5-variant-warning': .35, 'es5-variant-release': .25,
+  'es5-variant-warning': .35, 'es5-variant-release': .25, 'es5-variant-death': .3,
   ui: 0.07, hover: 0.15, select: 0.09, 'hero-select': .26, start: 0.4, pause: 0.2, resume: 0.2, upgrade: 0.1, level: 0.26,
   dash: 0.28, knight: 0.12, ranger: 0.1, wizard: 0.15, chain: 0.23, kill: 0.14, killStreak: 0.65, massKill: 0.65, boss: 0.8, bossStagger: 0.8, bossDefeat: 0.8, 'boss-phase-2': .8, 'boss-phase-3': .8,
   treasureReveal: .35, treasureClaim: .35, legendaryReveal: .6, legendaryClaim: .3,
@@ -16,7 +16,7 @@ export const SFX_COOLDOWN: Record<SfxCue, number> = {
 }
 
 export const SFX_CUES: Record<SfxCue, readonly SfxTone[]> = {
-  'es5-variant-warning': [], 'es5-variant-release': [],
+  'es5-variant-warning': [], 'es5-variant-release': [], 'es5-variant-death': [],
   ui: [[72, 0, 0.07, 0.02, 'sine']],
   hover: [[79, 0, 0.06, 0.012, 'sine']],
   select: [[64, 0, 0.13, 0.057, 'triangle'], [76, 0.06, 0.18, 0.039, 'sine']],
