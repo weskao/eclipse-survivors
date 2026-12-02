@@ -423,24 +423,31 @@
     },
     {
       "stem": "crimson-paladin-vow",
-      "source": "heroes/crimson-paladin-vow",
-      "sourceStillSha256": "19f4c948a22f02ae91b09efcd115a18ccb7e864da26c170de55d3b646c36283a",
-      "sourceAnimatedSha256": "cc27b07161b4e3f99e09b654301deb5db459bbc2fe00a04969781e132e6a1479",
-      "maskSha256": "64ea91f34359db3a3f8858bf700114373193deb206221742ff11bfac7c9bf108",
-      "stillPngSha256": "43833e972d66778e515dbba7e65fe7aab0573a6ad86c8db32b04343d5492f170",
+      "source": "generated non-character crimson vow emblem, not original-derived",
+      "sourceAnimatedSha256": "ec8f75f4b08c88ace66faf90ff2d2d9d8a503ae03c29a74befb3ff284a13c6de",
+      "sourceStillSha256": "125da4c44442a9379adbaa85793fa2bfa9c8fe283ec1b2b94ed24ddba24f68ab",
+      "stillSourceDimensions": [
+        362,
+        362
+      ],
+      "sourceDimensions": [
+        362,
+        362
+      ],
+      "stillPngSha256": "125da4c44442a9379adbaa85793fa2bfa9c8fe283ec1b2b94ed24ddba24f68ab",
       "framePngSha256": [
-        "0d345bb45f6932625f4d3a0f9f97f14b3e8d2559c4a4f359bc75f8db7adde311",
-        "64fb094b74fd607ed810842c50ef502e38c9f441a4ea647d47c6f1c10b6de721",
-        "b7a85551c95db1fdeedc13df526016c18eabaf55014d83bd302b8425b9f76b3f",
-        "4f185f27a1aa5a0fbe50fcda066e14a1b39bc524ed4f56c299a1c203d7ea1046",
-        "a636cfc92f00c830d221075e18dec9128f9fa4829549076cdab8dcf62f4fe1b8",
-        "26960fa3d639ddda315e62cf195c99946f6719c8ee3a1afe0b47ca0ef41436a2",
-        "fc7a7cb28d2232162d270b62157d072fbfeb5c4de39b234176c995201615a1c7",
-        "aac7e752f945d1e555077caf7e4be00a572461c71da776bb6ab5f96f9f58a4f6",
-        "0e5b51b965083087fda56708bd540bfb09b8c81292eec3f69844ce9844ae267f",
-        "b186e7d26f170af86bb1d16cbe4904ab4cf85acf0efc03542edbcea185982934",
-        "b5c878b2fe5cf6a78a4e574409ee20ff0d1cb0dbf636718e47fd459df6913a5a",
-        "6f0634b70eea76196784d30e979332e901db98b9151b0a431b310b36c925368e"
+        "171bf7d147d3eda811a88eb733fad2823b996d942776c7adfbf389c558b2e60b",
+        "9206fce27c3a896ccaf02854e918f57df538ac957351ac7c029598d087e1a031",
+        "91d501e739a9b94487679946c037e86636bf5512d2dff6d640cd83f5683e1398",
+        "125da4c44442a9379adbaa85793fa2bfa9c8fe283ec1b2b94ed24ddba24f68ab",
+        "1fafdd3db996f7b1c30488cd96ffe91f23c50b3785abe94b77423859d777d764",
+        "030d84120d4b09ff713bf00989b1fc584d0259c2901a08e10717530d1ef34921",
+        "a61287cf1e4f7a1ec5faf59c82d285452d8de2c7d95ba915e3429e94694bd355",
+        "77cd335f90f46571bd3c669615db4a8e9cd5946b21fb2611de596bbc2a19db08",
+        "2331f2de6786fad95b4b5baf4daf8c0a2bccc5af57535a5fd44cb0e142ebe53a",
+        "f078e91fe34cc914e506de334481027f1aacf417d75f1f7f90f4339d791f50dc",
+        "88567e3a1ed5edb9826eaa86e5359e9d1dcf72d2a4a9fa360336b2ed90e21973",
+        "a9d361299dd95bd325474c6d9fcb687c61dd8f8f1239fc90bd33fdf5981d50a5"
       ],
       "durations": [
         100,
@@ -456,7 +463,13 @@
         100,
         100
       ],
-      "issues": [],
+      "native3x": false,
+      "qaStatus": "QA_PENDING",
+      "generator": "image generation, 12-frame GIF",
+      "stillSourceFrame": 3,
+      "issues": [
+        "Native source 362x362; padded to 384x384 without upscaling. GIF palette and binary alpha limitations; native 3x and in-game QA pending."
+      ],
       "dimensions": [
         384,
         384
@@ -464,12 +477,19 @@
       "frames": 12,
       "still": "crimson-paladin-vow@3x-cutout.webp",
       "animated": "crimson-paladin-vow@3x-cutout-animated.webp",
-      "stillSha256": "a1aba3dc74f55391fd674eba2bc6689c80f940e7b8944ba79d7f9bec56825f18",
-      "animatedSha256": "ebf8a01d61bc9ae0946ab4ab5176d4c3857d4a82ccb4600ab99ede521e79c199",
-      "stillBytes": 37084,
-      "animatedBytes": 511944,
+      "stillSha256": "0c94b6d7661d0e7ad130797efca491c21c8ee5297c5850279cba357a1e3f0127",
+      "animatedSha256": "31f0c2ef5d2aa5f459b858c0ea2c68587fead1f0f69994e2a7322af42218c366",
+      "stillBytes": 10874,
+      "animatedBytes": 171752,
       "animationQuality": 85,
-      "approval": "Operator accepted local preview; in-game QA pending"
+      "processing": "native 362x362 frames centered on transparent 384x384 canvas without resampling; GIF palette/alpha source",
+      "approval": "Operator opted into candidate; QA_PENDING, not native-3x approval",
+      "previousOriginalSource": {
+        "source": "heroes/crimson-paladin-vow",
+        "sourceStillSha256": "19f4c948a22f02ae91b09efcd115a18ccb7e864da26c170de55d3b646c36283a",
+        "sourceAnimatedSha256": "cc27b07161b4e3f99e09b654301deb5db459bbc2fe00a04969781e132e6a1479",
+        "maskSha256": "64ea91f34359db3a3f8858bf700114373193deb206221742ff11bfac7c9bf108"
+      }
     }
   ]
 }
