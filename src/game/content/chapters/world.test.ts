@@ -50,4 +50,17 @@ describe('WLD01/WLD02 isolated chapter world',()=>{
     expect(state.chapterWorld!.hazard!.releaseAt).toBeCloseTo(100+rule.warningSeconds)
     expect(state.damageTaken).toBe(0);expect(hooks.sfx).toHaveBeenCalledTimes(1)
   })
+  it('discards expired warnings without unseen damage or a stale release cue',()=>{
+    const {state,hooks}=setup();state.time=rule.firstWarningAt
+    tickChapterWorld(state,hooks,17)
+    const h=state.chapterWorld!.hazard!
+    state.time=h.clearAt;tickChapterWorld(state,hooks,17)
+    expect(state.damageTaken).toBe(0)
+    expect(state.chapterWorld!.hazard).toBeUndefined()
+    expect(hooks.sfx).toHaveBeenCalledTimes(1)
+    state.time=state.chapterWorld!.nextAt+rule.periodSeconds
+    tickChapterWorld(state,hooks,17)
+    expect(state.chapterWorld!.hazard!.start).toBe(state.time)
+    expect(state.damageTaken).toBe(0)
+  })
 })

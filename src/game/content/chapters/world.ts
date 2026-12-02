@@ -27,7 +27,7 @@ export function tickChapterWorld(state: GameState,hooks: GameHooks,actorRadius:n
   if(!world||!hero||state.mode!=='play'||hero.hp<=0||!Number.isFinite(state.time))return
   const now=state.time
   const hazard=world.hazard
-  if(hazard&&!hazard.released&&now>=hazard.releaseAt){
+  if(hazard&&!hazard.released&&now>=hazard.releaseAt&&now<hazard.clearAt){
     hazard.released=true
     if(hazard.kind==='rift')hooks.sfx('chapter-rift-release')
     if(chapterHazardContains(hazard,hero.x,hero.y,actorRadius))damageHero(state,rule.damage[hazard.kind],hooks)
