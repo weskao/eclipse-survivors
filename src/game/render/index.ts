@@ -5,7 +5,7 @@ import type { ContentRegistry } from '../content/registry'
 import type { VisualPresentationPolicy } from '../content/accessibility/presentation'
 import type { BossBodyPose, BossEncounterController } from '../content/bosses/controller'
 import type { BossId } from '../content/bosses/definitions'
-import { selectBossRigForFrame, type BossRigCandidateId } from './pixi-vfx/boss-rig'
+import { bossRigCandidateIdFor, selectBossRigForFrame, type BossRigCandidateId } from './pixi-vfx/boss-rig'
 import type { FactionBridge } from '../content/enemies/integration'
 import { drawBossImpacts, drawBossTelegraphs, preloadBossAttackArt } from '../content/bosses/render'
 import { buildBiomeArt, type BiomeArt } from './biome-art'
@@ -49,6 +49,7 @@ export interface BossRigQaFrame {
   readonly id: BossId
   readonly phase: 1 | 2 | 3
   readonly pose: BossBodyPose | null
+  readonly progress: number | null
   readonly renderer: BossBodyRenderer
   /** Nominal CSS-pixel scale supplied to the Pixi rig, not its alpha bounds. */
   readonly rigDrawSizePx: number | null
@@ -61,6 +62,8 @@ export interface BossRigQaFrame {
 export interface RenderAssets {
   bossRigQa?: (frame: BossRigQaFrame) => void
   bossRigCandidateQa?: (boss: Mob) => BossRigCandidateId | undefined
+  bossRigFinalTransitionQa?: WeakMap<Mob, boolean>
+  bossRigDeathQa?: (boss: Mob) => boolean
   content?: ContentRegistry
   presentation?: () => VisualPresentationPolicy | null
   bosses?: BossEncounterController
@@ -231,23 +234,47 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
     const bossImage = bossId && assets.productionWorld?.bosses[bossId]
     const candidateQa = import.meta.env.DEV && boss && assets.bossRigCandidateQa?.(boss)
       || undefined
-    const candidateForPhase = candidateQa === (bossId + '/phase-' + phase) ? candidateQa : undefined
+    let candidateForPhase = candidateQa === (bossId + '/phase-' + phase) ? candidateQa : undefined
+    let finalTransformQa = false
+    // Only an explicitly staged P1 encounter can opt into the P3 choreography.
+    // Latch the choice on the first P3 frame: a late texture cannot replace a
+    // visible classic transition halfway through or pop in just after it.
+    const review = import.meta.env.DEV ? assets.bossRigFinalTransitionQa : undefined
+    const finalCandidate = review && boss && bossSnapshot?.id === bossId &&
+      candidateQa === bossRigCandidateIdFor(bossId ?? null, 1) ? bossRigCandidateIdFor(bossId ?? null, 3) : null
+    if (review && boss && finalCandidate) {
+      if (phase === 1 || phase === 2) {
+        if (!reduced) assets.pixiVfx?.prepareBossRigCandidate?.(finalCandidate)
+      } else if (phase === 3) {
+        if (reduced) review.set(boss, false)
+        if (!review.has(boss)) review.set(boss, bossSnapshot?.bodyMotion?.pose === 'transform' &&
+          assets.pixiVfx?.prepareBossRigCandidate?.(finalCandidate) === true)
+        if (review.get(boss)) {
+          candidateForPhase = finalCandidate
+          finalTransformQa = true
+        }
+      }
+    }
+    const deathReceipt = import.meta.env.DEV && boss && boss.hp <= 0 && !!boss.deathVisual && assets.bossRigDeathQa?.(boss)
     let candidatePaintTop: number | undefined
     const liveBossArt = boss && bossImage && phase
       ? { image: bossImage, phase,
           body: boss.hp > 0 && bossSnapshot?.id === bossId ? bossSnapshot.bodyMotion : undefined,
           rig: (policy?.bossSkeletalAnimation || candidateForPhase) && boss.hp > 0 && !reduced && vfxFrame && bossSnapshot?.id === bossId && assets.pixiVfx?.bossRig
-            ? (size: number) => assets.pixiVfx!.bossRig!({ ...vfxFrame, x: boss.x + ox, y: boss.y + oy, size, clock: s.worldClock, candidateQa: candidateForPhase,
+            ? (size: number) => assets.pixiVfx!.bossRig!({ ...vfxFrame, x: boss.x + ox, y: boss.y + oy, size, clock: s.worldClock, candidateQa: candidateForPhase, finalTransformQa,
                 reportPaintTop: import.meta.env.DEV && candidateForPhase ? top => { candidatePaintTop = top } : undefined,
               }) : undefined,
           qaRigPaintTop: import.meta.env.DEV && candidateForPhase ? () => candidatePaintTop : undefined,
           motion: boss.hp > 0 && bossSnapshot && bossSnapshot.id === bossId && motionReference?.id === bossId ? { image: motionReference.image, snapshot: bossSnapshot } : undefined,
-          reportRenderer: import.meta.env.DEV && assets.bossRigQa && boss.hp > 0 && bossSnapshot?.id === bossId
+          reportRenderer: import.meta.env.DEV && assets.bossRigQa && bossId && (deathReceipt || (boss.hp > 0 && bossSnapshot?.id === bossId))
             ? (renderer: BossBodyRenderer, rigDrawSizePx?: number) => {
                 const enabled = policy?.bossSkeletalAnimation === true
-                assets.bossRigQa!({ id: bossId, phase, renderer, rigDrawSizePx: rigDrawSizePx ?? null, pose: bossSnapshot.bodyMotion?.pose ?? null,
+                const body = bossSnapshot?.bodyMotion
+                assets.bossRigQa!({ id: bossId, phase, renderer, rigDrawSizePx: rigDrawSizePx ?? null,
+                  pose: deathReceipt ? 'death' : body?.pose ?? null, progress: deathReceipt
+                    ? 1 - (boss.deathVisual ?? 0) / (boss.deathVisualTotal ?? .7) : body?.progress ?? null,
                   availability: candidateForPhase ? 'candidate-qa-pending' : phase === 2 ? 'phase-2-prototype' : 'not-wired', enabled, reduced,
-                  eligible: !!selectBossRigForFrame(enabled, reduced, bossSnapshot, candidateForPhase) })
+                  eligible: !deathReceipt && !!bossSnapshot && !!selectBossRigForFrame(enabled, reduced, bossSnapshot, candidateForPhase, finalTransformQa) })
               }
             : undefined }
       : undefined

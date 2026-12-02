@@ -7,7 +7,7 @@ import type { BossAttackId } from '../../content/bosses/definitions'
 import { MAX_BOSS_IMPACTS, MAX_BOSS_PROJECTILES } from '../../content/bosses/controller'
 import { impactGeometry, visibleImpact, type ImpactGeometry } from './plan'
 import type { BossRigFrame, HeroVfxFrame, VfxFrame } from './bridge'
-import { isBossRigCandidate, selectBossRigForFrame, type BossRigPart, type BossRigRenderId } from './boss-rig'
+import { isBossRigCandidate, selectBossRigForFrame, type BossRigPart, type BossRigCandidateId, type BossRigRenderId } from './boss-rig'
 import { createBossRig, loadBossRigImages } from './boss-rig-pixi'
 import { heroSpecialImages } from '../es2/hero-special-vfx'
 import {
@@ -18,6 +18,7 @@ import { choreography, particlePose, particleFrame, releaseEnvelope, type Partic
 export interface PixiBossRenderer {
   projectiles(frame: VfxFrame): boolean; impacts(frame: VfxFrame): boolean; lastReleaseIds(): readonly BossAttackId[]
   heroSpecial(frame: HeroVfxFrame): boolean; bossPhase(frame: VfxFrame): boolean; bossRig?(frame: BossRigFrame): boolean; dispose(): void
+  prepareBossRigCandidate(id: BossRigCandidateId): boolean
 }
 type Surface = Pick<VfxFrame, 'ctx' | 'width' | 'height' | 'dpr'>
 // Bound the caster and distant arrow impacts, including their trailing sprites.
@@ -282,9 +283,8 @@ export async function createPixiBossRenderer(): Promise<PixiBossRenderer> {
   }
   const rigs = new Map<BossRigRenderId, ReturnType<typeof createBossRig>>()
   const requestedRigs = new Set<BossRigRenderId>()
-  function bossRig(f: BossRigFrame): boolean {
-    const id = selectBossRigForFrame(f.policy?.bossSkeletalAnimation === true, f.reduced, f.snapshot, f.candidateQa)
-    if (!id || !prepare(f)) return false
+  function requestRig(id: BossRigRenderId): boolean {
+    if (lost || disposed) return false
     if (!requestedRigs.has(id)) {
       requestedRigs.add(id)
       const loading = isBossRigCandidate(id)
@@ -300,6 +300,11 @@ export async function createPixiBossRenderer(): Promise<PixiBossRenderer> {
         app.stage.addChild(rig.root)
       }).catch(() => { /* Missing or corrupt assets retain original art. */ })
     }
+    return rigs.has(id)
+  }
+  function bossRig(f: BossRigFrame): boolean {
+    const id = selectBossRigForFrame(f.policy?.bossSkeletalAnimation === true, f.reduced, f.snapshot, f.candidateQa, f.finalTransformQa)
+    if (!id || !prepare(f) || !requestRig(id)) return false
     const rig = rigs.get(id)
     if (!rig || !Number.isFinite(f.size) || f.size <= 0) return false
     rig.pose(f.snapshot.bodyMotion!, f.clock, f.x, f.y, f.size)
@@ -318,7 +323,7 @@ export async function createPixiBossRenderer(): Promise<PixiBossRenderer> {
       return painted
     } finally { rig.root.visible = false }
   }
-  return { bossRig, bossPhase, projectiles, impacts: release, lastReleaseIds: () => lastReleaseIds, heroSpecial, dispose() {
+  return { bossRig, bossPhase, prepareBossRigCandidate: (id: BossRigCandidateId) => import.meta.env.DEV && requestRig(id), projectiles, impacts: release, lastReleaseIds: () => lastReleaseIds, heroSpecial, dispose() {
     if (disposed) return
     disposed = true
     canvas.removeEventListener('webglcontextlost', onLost)

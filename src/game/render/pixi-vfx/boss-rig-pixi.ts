@@ -1,5 +1,6 @@
 import { Container, Sprite, type Texture } from 'pixi.js'
 import { ABYSS_RIG_PARTS, FROST_RIG_PARTS, TITAN_RIG_PARTS, SERAPH_RIG_PARTS, SERAPH_SEGMENTED_WINGS, hasSegmentedSeraphWings, TITAN_SEGMENTED_LEGS, ABYSS_CLOTH_PARTS, SERAPH_HALO_PARTS, hasRigParts, createBossRigPoseSampler, isAbyssBossRigCandidate, isFrostBossRigCandidate, isSeraphBossRigCandidate, isTitanBossRigCandidate, type BossRigPart, type BossRigId, type BossRigRenderId } from './boss-rig'
+import { sampleFinalTransform } from './boss-rig-final-transform'
 import type { BossBodyMotion } from '../../content/bosses/controller'
 import { SERAPH_CANDIDATE_ARMS, SERAPH_CANDIDATE_WINGS } from './boss-rig-seraph-layout'
 import { ABYSS_CANDIDATE_ARMS } from './boss-rig-abyss-layout'
@@ -240,6 +241,18 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
     root,
     pose(motion: BossBodyMotion, clock: number, x: number, y: number, size: number) {
       const p = samplePose(motion, clock)
+      const reveal = import.meta.env.DEV && motion.pose === 'transform' ? sampleFinalTransform(id, motion.progress) : undefined
+      if (reveal) {
+        p.bob += reveal.rise
+        p.lean += reveal.lean
+        p.leftShoulder -= reveal.shoulder
+        p.rightShoulder += reveal.shoulder
+        p.leftElbow -= reveal.elbow
+        p.rightElbow += reveal.elbow
+        p.kneeLeft += reveal.knee
+        p.kneeRight += reveal.knee
+        p.orbit += reveal.orbit
+      }
       root.position.set(x, y); root.scale.set(size)
       body.position.y = titan ? p.bob * .3 : p.bob; body.rotation = p.lean
       if (cloak) cloak.rotation = p.cloth - p.lean * .3
@@ -263,15 +276,15 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
         frostFootRight.position.y = frostShoeY - Math.max(0, -p.stride) * .075
       }
       if (iceWingLeft && iceWingRight) {
-        iceWingLeft.joint.rotation = -p.wing * .18
-        iceWingRight.joint.rotation = p.wing * .18
+        iceWingLeft.joint.rotation = -p.wing * .18 - (reveal?.wing ?? 0)
+        iceWingRight.joint.rotation = p.wing * .18 + (reveal?.wing ?? 0)
         iceWingLeft.outer.rotation = -p.outerWing * .14
         iceWingRight.outer.rotation = p.outerWing * .14
       }
       if (titanLayout && waist) waist.rotation = p.cloth * .35 - p.stride * .15
       if (wingLeft && wingRight) {
-        wingLeft.joint.rotation = -p.wing
-        wingRight.joint.rotation = p.wing
+        wingLeft.joint.rotation = -p.wing - (reveal?.wing ?? 0)
+        wingRight.joint.rotation = p.wing + (reveal?.wing ?? 0)
         if (wingLeft.outer && wingRight.outer) {
           wingLeft.outer.rotation = -p.outerWing
           wingRight.outer.rotation = p.outerWing

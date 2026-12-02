@@ -15,16 +15,21 @@ const browser = await chromium.launch({
   ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
 })
 const results = []
+const experimental = process.env.BOSS_RIG_TRANSFORM_QA === '1'
+const missing = process.env.BOSS_RIG_TRANSFORM_MISSING === '1'
+const portrait = process.env.BOSS_RIG_QA_VIEWPORT === 'portrait'
 await mkdir(output, { recursive: true })
 try {
   for (const id of targets) {
-    const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' })
+    const page = await browser.newPage({ viewport: portrait ? { width: 390, height: 844 } : { width: 1440, height: 900 }, reducedMotion: 'no-preference' })
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
     await page.route('**/*', route => new URL(route.request().url()).origin === base.origin ? route.continue() : route.abort())
     const url = new URL(base)
     for (const [key, value] of Object.entries({ showcase: '1', es2BossArtQa: id, bossPhaseVideoQa: '1', es4HeroRigQa: '1' }))
       url.searchParams.set(key, value)
+    if (experimental) url.searchParams.set('es4BossTransformQa', '1')
+    if (missing) await page.route('**/candidates/rigs/**/phase-3/*.webp', route => route.abort())
     try {
       await page.goto(url.href, { waitUntil: 'domcontentloaded' })
       await page.locator('.es2-start').click({ timeout: 30000 })
@@ -42,21 +47,34 @@ try {
           const f = window.__test?.bossRigQa
           return f?.id === id && f.phase === phase && f.pose === 'transform' ? f : null
         }, { id, phase }, { timeout: 8000 }).then(h => h.jsonValue())
-        assert.equal(transform.renderer, 'phase-atlas', 'Transform should paint the same Boss phase atlas')
-        assert.equal(transform.eligible, false, 'Previous phase layers must not claim the transition')
+        const expected = experimental && !missing && phase === 3 ? 'pixi-rig' : 'phase-atlas'
+        assert.equal(transform.renderer, expected)
+        assert.equal(transform.eligible, expected === 'pixi-rig')
+        let sample
+        if (expected === 'pixi-rig') {
+          sample = await page.waitForFunction(({ id, phase }) => {
+            const f = window.__test?.bossRigQa
+            if (f?.id !== id || f.phase !== phase || f.pose !== 'transform' ||
+                f.progress < .35 || f.progress > .7 || f.renderer !== 'pixi-rig') return null
+            const canvas = document.querySelector('canvas')
+            return { receipt: f, png: canvas?.toDataURL('image/png') }
+          }, { id, phase }, { timeout: 5000 }).then(h => h.jsonValue())
+          assert.ok(sample.png?.startsWith('data:image/png;base64,'))
+          await writeFile(output + '/' + id + '-phase-3-reveal.png', Buffer.from(sample.png.split(',')[1], 'base64'))
+        }
         const steady = await page.waitForFunction(({ id, phase, frame }) => {
           const f = window.__test?.bossRigQa
           return f?.id === id && f.phase === phase && f.frame > frame && f.pose && f.pose !== 'transform' ? f : null
         }, { id, phase, frame: transform.frame }, { timeout: 25000 }).then(h => h.jsonValue())
-        assert.equal(steady.renderer, 'phase-atlas', 'Preview must not silently activate a different phase')
-        phases.push({ phase, transform, steady })
+        assert.equal(steady.renderer, expected, 'The first-frame renderer choice must survive into the steady pose')
+        phases.push({ phase, transform, steady, sample: sample?.receipt })
       }
       assert.deepEqual(errors, [])
       results.push({ id, first, phases })
-      console.log(`PASS: ${id} held canonical render ownership through real P1→P2→P3 transitions`)
+      console.log(`PASS: ${id} preserved the configured render path through real P1→P2→P3 thresholds`)
     } finally { await page.close() }
   }
   await writeFile(output + '/evidence.json', JSON.stringify({
-    status: 'QA_PENDING', description: 'Real encounter HP transitions and canonical fallback only, not articulated transform approval.', results,
+    status: 'QA_PENDING', description: 'Real encounter HP transitions. A render receipt is not visual approval.', experimental, missing, portrait, results,
   }, null, 2) + '\n')
 } finally { await browser.close() }

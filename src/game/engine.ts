@@ -104,6 +104,10 @@ function bossRigQaEnabled(): boolean {
     new URLSearchParams(window.location.search).get('es4HeroRigQa') === '1'
 }
 
+function bossRigDeathQaEnabled(): boolean {
+  return bossRigQaEnabled() && new URLSearchParams(window.location.search).get('es4BossDeathQa') === '1'
+}
+
 const actionOctant = (angle: number): number => (Math.round(angle / (Math.PI / 4)) + 8) % 8
 const actionClamp = (value: number): number => Math.max(0, Math.min(1, value))
 
@@ -137,6 +141,9 @@ export interface TestApi {
   stageBossRigQa(id: BossId, phase: 1 | 2 | 3): boolean
   /** DEV opt-in only: request a pinned, unapproved candidate for this staged encounter. */
   stageBossRigCandidateQa(id: BossId, phase: 1 | 3): boolean
+  captureBossRigDeathQa(id: BossId, phase: 1 | 2 | 3): boolean
+  readonly bossRigDeathQa: { id: BossId; phase: 1 | 2 | 3; defeated: boolean; visualActive: boolean;
+    telegraphs: number; projectiles: number; progress: number } | null
   /** DEV opt-in only: receipt from the current frame's actual body paint. */
   readonly bossRigQa: (BossRigQaFrame & { readonly frame: number }) | null
   /** Dev capture reads which real boss attack is currently telegraphing. */
@@ -403,6 +410,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let pixiVfx: PixiVfxBridge | undefined
   let bossRigQaFrame: TestApi['bossRigQa'] = null
   let bossRigCandidateQa: { id: BossRigCandidateId; boss: Mob } | null = null
+  let bossRigDeathActorQa: Mob | undefined
   let presentationPolicy: VisualPresentationPolicy | null = null
   let lastHapticAt = -Infinity
   let resizeRenderer: () => void = () => {}
@@ -1379,11 +1387,33 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       hud()
       return boss.bossPhase === phase
     },
+    captureBossRigDeathQa(id, phase) {
+      const boss = bossRigDeathActorQa
+      if (!bossRigDeathQaEnabled() || !bosses || s.mode !== 'play' || !s.hero ||
+          !boss || boss.bossArtId !== id || boss.bossPhase !== phase ||
+          !s.mobs.includes(boss) || boss.hp <= 0) return false
+      // Use the real kill path so rewards, shot cleanup and timers are exercised.
+      hit(s, boss, Math.max(boss.max, boss.hp) * 10, hooks)
+      return boss.hp === 0
+    },
+    get bossRigDeathQa() {
+      const boss = bossRigDeathActorQa
+      if (!bossRigDeathQaEnabled() || !boss?.bossArtId || !boss.bossPhase || !bosses) return null
+      const state = bosses.snapshot(s)
+      const total = boss.deathVisualTotal ?? .7
+      return { id: boss.bossArtId, phase: boss.bossPhase, defeated: boss.hp <= 0,
+        visualActive: s.fallenMobs.includes(boss) && (boss.deathVisual ?? 0) > 0,
+        telegraphs: state.id === boss.bossArtId ? state.telegraphs.length : 0,
+        projectiles: state.id === boss.bossArtId ? state.projectiles.length : 0,
+        progress: boss.hp > 0 ? 0 : 1 - (boss.deathVisual ?? 0) / total }
+    },
     get bossRigQa() { return bossRigQaEnabled() && bossRigQaFrame?.frame === frameDrawn ? bossRigQaFrame : null },
     stageBossRigQa(id, phase) {
       if (!bossRigQaEnabled() || !bosses || !Object.hasOwn(BOSS_DEFINITIONS, id)) return false
       const boss = stageShowcaseBoss(phase, id)
-      return boss?.bossArtId === id && boss.bossPhase === phase
+      if (boss?.bossArtId !== id || boss.bossPhase !== phase) return false
+      if (bossRigDeathQaEnabled()) bossRigDeathActorQa = boss
+      return true
     },
     stageBossRigCandidateQa(id, phase) {
       if (!bossRigQaEnabled() || !bosses) return false
@@ -1392,6 +1422,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       const boss = stageShowcaseBoss(phase, id)
       if (!boss || boss.bossArtId !== id || boss.bossPhase !== phase) return false
       bossRigCandidateQa = { id: candidate, boss }
+      if (bossRigDeathQaEnabled()) bossRigDeathActorQa = boss
       return true
     },
     showcaseBoss(phase = 1) {
@@ -1410,6 +1441,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     const hero = s.hero
     if (!hero || s.mode !== 'play' || ![1, 2, 3].includes(phase)) return
     bossRigCandidateQa = null
+    bossRigDeathActorQa = undefined
     // The default camera follows the hero. Place QA actors inside the real
     // 236px visual bounds, including short landscape viewports.
     const bossOffsetX = qaBossId ? Math.min(165, s.W * 0.16) : 165
@@ -1557,6 +1589,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     const assets: RenderAssets = createRenderAssets(art)
     assets.pixiVfx = pixiVfx = createPixiVfxBridge()
     if (bossRigQaEnabled()) {
+      if (new URLSearchParams(window.location.search).get('es4BossTransformQa') === '1') assets.bossRigFinalTransitionQa = new WeakMap()
+      if (bossRigDeathQaEnabled()) assets.bossRigDeathQa = boss => bossRigDeathActorQa === boss && bossRigDeathQaEnabled()
       assets.bossRigQa = frame => { bossRigQaFrame = { ...frame, frame: frameDrawn } }
       assets.bossRigCandidateQa = boss => bossRigCandidateQa?.boss === boss && bossRigQaEnabled()
         ? bossRigCandidateQa.id : undefined
@@ -1644,6 +1678,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       unlisten()
       bossRigQaFrame = null
       bossRigCandidateQa = null
+      bossRigDeathActorQa = undefined
       delete window.__test
       es2Audio?.dispose()
       audio.dispose()

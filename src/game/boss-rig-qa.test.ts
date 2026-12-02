@@ -64,3 +64,32 @@ it.each([
   }
   expect(window.__test).toBeUndefined()
 })
+
+it.each([
+  [true, '?es4HeroRigQa=1&es4BossDeathQa=1', true],
+  [true, '?es4HeroRigQa=1', false],
+  [true, '?es4BossDeathQa=1', false],
+  [false, '?es4HeroRigQa=1&es4BossDeathQa=1', false],
+])('isolates real combat defeat to the staged DEV actor (%s, %s)', (dev, query, available) => {
+  vi.stubEnv('DEV', dev)
+  history.replaceState(null, '', '/' + query)
+  const engine = createEngine()
+  const unmount = engine.mount(document.createElement('canvas'), null)
+  try {
+    const api = window.__test!
+    engine.start()
+    expect(api.bossRigDeathQa).toBeNull()
+    expect(api.captureBossRigDeathQa('abyss-monarch', 3)).toBe(false)
+    api.stageBossRigQa('abyss-monarch', 3)
+    expect(api.captureBossRigDeathQa('abyss-monarch', 1)).toBe(false)
+    expect(api.captureBossRigDeathQa('frost-sovereign', 3)).toBe(false)
+    expect(api.captureBossRigDeathQa('abyss-monarch', 3)).toBe(available)
+    expect(api.captureBossRigDeathQa('abyss-monarch', 3)).toBe(false)
+    if (available) {
+      expect(api.bossRigDeathQa).toMatchObject({
+        id: 'abyss-monarch', phase: 3, defeated: true, visualActive: true, telegraphs: 0, projectiles: 0,
+      })
+      expect(api.bossRigQa).toBeNull() // Defeat is not a claim of an actual body draw.
+    } else expect(api.bossRigDeathQa).toBeNull()
+  } finally { unmount() }
+})

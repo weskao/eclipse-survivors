@@ -126,6 +126,29 @@ same-boss phase atlas painted each transformation without automatically
 carrying old test-only layers into the next phase. Authored skeletal
 transformation and death animation remain open.
 
+## Experimental incoming P3 motion and real defeat QA
+
+A separate DEV transform flag is available alongside Boss Rig QA. Only an
+explicitly staged P1 actor can opt in. The same encounter pre-warms its P3
+candidate while it lives in P1/P2. P2 entry remains the classic transition.
+At the very first P3 frame, the renderer commits to the ready P3 candidate or
+to the classic atlas; a late decode cannot pop into this encounter. If
+reduced motion is on, the existing classic presentation stays in control.
+
+The P3 candidate uses a short connected joint motion over the existing
+controller transition. Titan coils at the knees, Frost and Seraph open their
+own wings, and Abyss lifts its own orbits. Shoulder and elbow curves return
+to neutral at the end. All four real P1 → P2 → P3 captures exercised the
+incoming body in desktop and 390px portrait; some wide parts still get
+cropped in portrait. The disabled and required-texture-blocked cases stayed
+classic. These are `QA_PENDING` and not a production or full motion approval.
+
+A separate DEV death fixture drives the ordinary combat hit path on the exact
+staged actor. It does not synthesize a pose or bypass defeat effects and
+cleanup. The checked Abyss P3 scenario still paints its own classic phase atlas,
+then expires; reduced motion omits the fallen-body visual as before.
+Articulated death remains a distinct open task.
+
 ## Candidate art and next gate
 
 - Batch 69 Frost P3 has four WebP attachments with matching SHA-256, decoded
