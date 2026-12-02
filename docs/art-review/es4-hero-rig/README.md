@@ -1,6 +1,6 @@
 # ES4 Hero skeletal art review
 
-Every atlas here is `QA_PENDING`. The live production renderer keeps its existing assets. The review entry point is the real Vite development Battle Scene at `/?es4HeroRigQa=1` with `VITE_HERO_DIRECTIONAL_ANIMATIONS=1`. Select the matching hero in the normal menu. Only exact registered facing and pose can claim the body draw. All idle clips in this document remain review-only. See the coverage milestone below for registered ordinary run, basic attack/cast and Q. All other movement, windup, hold, dash, attack, cast, Q, hurt, death and victory use existing sprite paths. Reduced Motion, failed or wrong-sized decode, and missing or unsupported clips also use those paths. Combat logic continues to own timing, damage, hitboxes, equipment effects and projectiles.
+Every atlas here is `QA_PENDING`. The live production renderer keeps its existing assets. The review entry point is the real Vite development Battle Scene at `/?es4HeroRigQa=1` with `VITE_HERO_DIRECTIONAL_ANIMATIONS=1`. Select the matching hero in the normal menu. Only exact registered facing and pose can claim the body draw. All idle clips in this document remain review-only. See the coverage milestone below for registered ordinary run, basic attack/cast and Q. All missing directional poses use existing sprite paths; review coverage below distinguishes the exact accepted slots. Reduced Motion, failed or wrong-sized decode, and missing or unsupported clips also use those paths. Combat logic continues to own timing, damage, hitboxes, equipment effects and projectiles.
 
 | Hero | Review idle facings | Calibrated maximum display | Canonical source |
 | --- | --- | --- | --- |
@@ -127,3 +127,5 @@ Wizard E now also uses exact windup and hold in guarded WebKit desktop and portr
 Crimson Paladin S now has exact basic release and Q with their existing gameplay effects. Shadowblade SE now has exact windup and hold, tested under stricter monotonic-phase and no-early-special-effects assertions. Both additions passed live guarded WebKit desktop and portrait cases and the same-hero E fallback controls. Exact windup and hold coverage is now 3/48 each.
 
 Shadowblade N adds exact native dash, verified with real keyboard and portrait HUD dash input, travel in the native octant, original dash effects, return to idle, and same-hero E fallback. Exact dash coverage is now 3/48.
+
+Knight W adds exact native hurt recoil to the original sword rig. Guarded desktop and touch Battle tests delivered actual damage from the west, observed keyed recoil frames, and proved surviving idle recovery and the same-hero E hurt fallback. Knight W settles by the actual 0.4375 hurt exit; no invulnerability, impact effects, or atlas changes. Exact hurt is now 2/48.
