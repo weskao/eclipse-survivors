@@ -83,15 +83,31 @@ All 48 exact idle facings now pass native 3× calibrated crop checks, including 
 
 | Hero | Ordinary run | Basic attack / cast and Q |
 | --- | --- | --- |
-| Knight | E, SE, S, SW, W, NE | NE |
-| Ranger | E, S, SW, NW, NE | SE |
-| Wizard | S, SW, W, NW, NE | SE |
-| Shadowblade | NW, N, NE | SE |
-| Spirit Summoner | SE, W, N | SE |
-| Crimson Paladin | E, S, W, NW, N | SE |
+| Knight | E, SE, S, SW, W, NW, N, NE | E, NE |
+| Ranger | E, SE, S, SW, W, NW, N, NE | SE, S, W |
+| Wizard | E, SE, S, SW, W, NW, N, NE | E, SE |
+| Shadowblade | E, SE, S, SW, W, NW, N, NE | SE |
+| Spirit Summoner | E, SE, S, SW, W, NW, N, NE | SE |
+| Crimson Paladin | E, SE, S, SW, W, NW, N, NE | SE, W |
 
 Guarded real desktop keyboard and portrait game controls verified the listed action integration: exact-direction native body ownership, real projectile/swipe or Q effects including damage or barrier/cooldown, and return to the correct idle route. The fixture and read-only telemetry are DEV-only, and the browser harness blocks requests outside the local test origin. Unsupported states and directions preserve existing same-hero animation. All eight directions for non-idle actions, device/release approval and production activation remain open.
 
 Eight additional ordinary run facings are now registered and verified in guarded desktop and portrait Chromium: Knight S/SE, Ranger E/S, Wizard S/W, and Crimson Paladin S/W. The run matrix is 15/48. Each split keeps source art native and verified at rest, adds separate knee motion, and retains held equipment and same-hero fallback.
 
 Twelve further ordinary run facings are verified in the guarded desktop and portrait Battle Scene, taking the exact run matrix to 27/48. Knight NE adds an authored dash verified with real desktop Space and portrait touch, independent game velocity increase and dash effect, and same-hero fallback for unsupported directions. The browser harness now checks these dash transfers and keeps local-origin isolation active until test context teardown. No changes to production routes.
+
+Fourteen more native run facings passed guarded desktop and portrait Chromium. Exact running now covers 41/48, including every facing for Knight, Ranger and Crimson Paladin. Ranger W also has independently authored basic bow release and Starfall Volley, with real projectiles/effects and idle recovery; SE actions and Wizard SE cast/Q and Paladin SE attack/Q retained their prior tracks and were rechecked after adding those runs. All development review only.
+
+## Complete native idle and ordinary movement matrix (QA_PENDING)
+
+All 48 exact facing slots across all six heroes now have both native 3× idle and authored ordinary run, with true knee/heel articulation or source-visible body articulation calibrated independently per facing. The final seven runs are Wizard N, Shadowblade SE/SW/W, and Spirit Summoner NE/NW/SW. Guarded Chromium desktop and portrait used real controls, exact atlas ownership, same-facing idle recovery, and fallback where still unsupported. No production activation.
+
+Knight NE also has verified hurt, death and victory, adding to its idle, run, dash, basic attack and Q. Real guarded cases checked damage and recoil, surviving idle recovery, zero-HP defeat Canvas, and a legitimate Quick boss kill and victory Canvas beneath the result UI. The DEV fixture uses the original spawning/combat/outcome paths, does not award test progression, and has no production path. All other directional actions, windup/hold coverage and full production acceptance remain open.
+
+The coverage reporter `scripts/es4-hero-rig-coverage.mjs` reads only active exact manifest/atlas pairs and can generate JSON or the Traditional Chinese progress table without counting art candidates, placeholder fallback, or production activation.
+
+Knight E and Ranger S add two more independently authored basic and Q facings. The existing native atlases, ordinary run and idle art are unchanged. Guarded desktop and portrait Battle cases verified real basic damage/projectile or swipe, native skill effect/cooldown, and exact idle recovery. Basic and Q cover 9/48 each after this increment.
+
+Crimson Paladin W adds native sword strike and Holy Bulwark brace with the left sunburst and the anatomically right sword, preserving its native atlas and prior run. Actual guarded desktop and portrait verified both registered moves, exact idle, real damage or barrier/cooldown, and same-hero fallback. Basic and Q now each cover 10/48 in development review.
+
+Wizard E adds independently authored basic cast and Void Collapse with real right-hand staff support and free left-hand gestures. All four guarded desktop/portrait action checks passed with live damage, authoritative Q effect/cooldown and exact idle before and after. The original atlas and E idle/run geometry and curves are unchanged. Basic and Q now each cover 11/48 in development review. The optional Chromium software profile is for resource-constrained QA only and does not change checked Canvas/input/effect assertions or production rendering.
