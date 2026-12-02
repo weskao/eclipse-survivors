@@ -17,7 +17,9 @@
   ],
   "poses": [
     "idle",
-    "run"
+    "run",
+    "cast",
+    "special"
   ],
   "asset": "hero-rig-atlas.webp",
   "bones": [
@@ -68,6 +70,66 @@
           [
             1,
             0.022
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            0.012
+          ],
+          [
+            0.07,
+            -0.012
+          ],
+          [
+            0.18,
+            -0.035
+          ],
+          [
+            0.32,
+            -0.041
+          ],
+          [
+            0.56,
+            -0.018
+          ],
+          [
+            0.78,
+            0.014
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            -0.018
+          ],
+          [
+            0.09,
+            -0.047
+          ],
+          [
+            0.22,
+            0.014
+          ],
+          [
+            0.37,
+            0.073
+          ],
+          [
+            0.57,
+            0.056
+          ],
+          [
+            0.79,
+            -0.012
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -148,6 +210,36 @@
           [
             1,
             0.04
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0.014
+          ],
+          [
+            0.09,
+            0.021
+          ],
+          [
+            0.22,
+            0.034
+          ],
+          [
+            0.37,
+            0.033
+          ],
+          [
+            0.57,
+            0.019
+          ],
+          [
+            0.79,
+            0.004
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -280,6 +372,36 @@
             1,
             -0.133
           ]
+        ],
+        "special": [
+          [
+            0,
+            -0.012
+          ],
+          [
+            0.09,
+            -0.02
+          ],
+          [
+            0.22,
+            -0.034
+          ],
+          [
+            0.37,
+            -0.033
+          ],
+          [
+            0.57,
+            -0.018
+          ],
+          [
+            0.79,
+            -0.003
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -359,6 +481,36 @@
           [
             1,
             -0.088
+          ]
+        ],
+        "special": [
+          [
+            0,
+            -0.016
+          ],
+          [
+            0.09,
+            -0.027
+          ],
+          [
+            0.22,
+            -0.05
+          ],
+          [
+            0.37,
+            -0.048
+          ],
+          [
+            0.57,
+            -0.025
+          ],
+          [
+            0.79,
+            -0.004
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -491,6 +643,36 @@
             1,
             -0.113
           ]
+        ],
+        "special": [
+          [
+            0,
+            0.014
+          ],
+          [
+            0.09,
+            0.025
+          ],
+          [
+            0.22,
+            0.049
+          ],
+          [
+            0.37,
+            0.047
+          ],
+          [
+            0.57,
+            0.022
+          ],
+          [
+            0.79,
+            0.004
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -570,6 +752,66 @@
           [
             1,
             0.013
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            0.002
+          ],
+          [
+            0.07,
+            0.014
+          ],
+          [
+            0.18,
+            0.039
+          ],
+          [
+            0.32,
+            0.035
+          ],
+          [
+            0.56,
+            0.018
+          ],
+          [
+            0.78,
+            0.004
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            -0.012
+          ],
+          [
+            0.09,
+            -0.042
+          ],
+          [
+            0.22,
+            -0.054
+          ],
+          [
+            0.37,
+            -0.039
+          ],
+          [
+            0.57,
+            -0.022
+          ],
+          [
+            0.79,
+            0.006
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -651,6 +893,66 @@
             1,
             -0.011
           ]
+        ],
+        "cast": [
+          [
+            0,
+            -0.004
+          ],
+          [
+            0.07,
+            -0.012
+          ],
+          [
+            0.18,
+            -0.026
+          ],
+          [
+            0.32,
+            -0.021
+          ],
+          [
+            0.56,
+            -0.013
+          ],
+          [
+            0.78,
+            0.002
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0.012
+          ],
+          [
+            0.09,
+            0.043
+          ],
+          [
+            0.22,
+            0.052
+          ],
+          [
+            0.37,
+            0.037
+          ],
+          [
+            0.57,
+            0.019
+          ],
+          [
+            0.79,
+            -0.007
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -730,6 +1032,66 @@
           [
             1,
             -0.053
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            -0.043
+          ],
+          [
+            0.07,
+            -0.093
+          ],
+          [
+            0.18,
+            -0.176
+          ],
+          [
+            0.32,
+            -0.127
+          ],
+          [
+            0.56,
+            -0.044
+          ],
+          [
+            0.78,
+            0.016
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0.033
+          ],
+          [
+            0.09,
+            0.094
+          ],
+          [
+            0.22,
+            -0.218
+          ],
+          [
+            0.37,
+            -0.265
+          ],
+          [
+            0.57,
+            -0.176
+          ],
+          [
+            0.79,
+            -0.063
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -811,6 +1173,66 @@
             1,
             0.025
           ]
+        ],
+        "cast": [
+          [
+            0,
+            -0.067
+          ],
+          [
+            0.07,
+            -0.146
+          ],
+          [
+            0.18,
+            -0.245
+          ],
+          [
+            0.32,
+            -0.182
+          ],
+          [
+            0.56,
+            -0.052
+          ],
+          [
+            0.78,
+            0.027
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0.071
+          ],
+          [
+            0.09,
+            0.117
+          ],
+          [
+            0.22,
+            -0.284
+          ],
+          [
+            0.37,
+            -0.321
+          ],
+          [
+            0.57,
+            -0.241
+          ],
+          [
+            0.79,
+            -0.069
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -890,6 +1312,66 @@
           [
             1,
             0.022
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            0.004
+          ],
+          [
+            0.07,
+            0.001
+          ],
+          [
+            0.18,
+            -0.02
+          ],
+          [
+            0.32,
+            -0.018
+          ],
+          [
+            0.56,
+            -0.004
+          ],
+          [
+            0.78,
+            0.004
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0.015
+          ],
+          [
+            0.09,
+            0.038
+          ],
+          [
+            0.22,
+            0.047
+          ],
+          [
+            0.37,
+            0.056
+          ],
+          [
+            0.57,
+            0.036
+          ],
+          [
+            0.79,
+            0.006
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -1051,6 +1533,66 @@
             1,
             0.014
           ]
+        ],
+        "cast": [
+          [
+            0,
+            -0.006
+          ],
+          [
+            0.07,
+            -0.017
+          ],
+          [
+            0.18,
+            -0.039
+          ],
+          [
+            0.32,
+            -0.026
+          ],
+          [
+            0.56,
+            -0.014
+          ],
+          [
+            0.78,
+            -0.002
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0.007
+          ],
+          [
+            0.09,
+            0.011
+          ],
+          [
+            0.22,
+            0.018
+          ],
+          [
+            0.37,
+            0.029
+          ],
+          [
+            0.57,
+            0.022
+          ],
+          [
+            0.79,
+            0.005
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -1091,7 +1633,69 @@
         132,
         322
       ],
-      "motion": 0
+      "motion": 0,
+      "angles": {
+        "cast": [
+          [
+            0,
+            -0.0
+          ],
+          [
+            0.07,
+            0.002
+          ],
+          [
+            0.18,
+            0.02
+          ],
+          [
+            0.32,
+            0.009
+          ],
+          [
+            0.56,
+            0.0
+          ],
+          [
+            0.78,
+            -0.006
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            -0.01
+          ],
+          [
+            0.09,
+            -0.007
+          ],
+          [
+            0.22,
+            -0.011
+          ],
+          [
+            0.37,
+            -0.046
+          ],
+          [
+            0.57,
+            -0.036
+          ],
+          [
+            0.79,
+            -0.017
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
     },
     {
       "name": "l-foot-ground",
@@ -1122,7 +1726,7 @@
       390
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Independent S art generated against exact original Battle wizard source. ImageGen 4e21ea6e-ef0c-4683-9022-9ef990b64f5f; SHA-256 f15793f6445a9b619124a189c2257c01a129acc5fd83ef300bb2f9ada5bb2b53. Gear uses compact original-reference staff from Wizard N review (ImageGen ae536c11-a1e0-4db6-94df-a2cfff8ca04f); input SHA-256 f4daef15f9e7f71aae2c44fa46dd4c09acc7c23709ea2f2c7b5791aac30796dc. Authored original-pixel isolated crops; tones unaltered, faint isolated matte noise outside silhouettes removed without resampling. Rigid gear in anatomical right grip. S ordinary run uses opposed front-facing knee lift via neutral hip carriers, so the lower legs stay in their own lanes rather than scissoring sideways. Each separately articulated native shin retains an opaque original-pixel overlap hidden under the knee armor at idle. Rigid right-hand staff is counter-rotated against the same wrist/upper-arm/torso transform to preserve its prior pitch. No source resampling or combat state changes. Idle / ordinary run exact-facing QA_PENDING; other poses use the established fallback.",
+    "sourceNote": "Independent S art generated against exact original Battle wizard source. ImageGen 4e21ea6e-ef0c-4683-9022-9ef990b64f5f; SHA-256 f15793f6445a9b619124a189c2257c01a129acc5fd83ef300bb2f9ada5bb2b53. Gear uses compact original-reference staff from Wizard N review (ImageGen ae536c11-a1e0-4db6-94df-a2cfff8ca04f); input SHA-256 f4daef15f9e7f71aae2c44fa46dd4c09acc7c23709ea2f2c7b5791aac30796dc. Authored original-pixel isolated crops; tones unaltered, faint isolated matte noise outside silhouettes removed without resampling. Rigid gear in anatomical right grip. S ordinary run uses opposed front-facing knee lift via neutral hip carriers, so the lower legs stay in their own lanes rather than scissoring sideways. Each separately articulated native shin retains an opaque original-pixel overlap hidden under the knee armor at idle. Rigid right-hand staff is counter-rotated against the same wrist/upper-arm/torso transform to preserve its prior pitch. No source resampling or combat state changes. Idle / ordinary run exact-facing QA_PENDING; other poses use the established fallback. Exact S Magic Missile snaps the anatomical left hand upward/outward then recovers. Exact S Void Collapse gathers lower, then raises the left hand as the torso and cape lean back into the game-owned area burst. The right grip stabilizes the same staff. Native atlas, idle/run and gameplay emission remain unchanged; unsupported states fall back.",
     "authoredBodyBounds": [
       32.0,
       8.224489795918368,
