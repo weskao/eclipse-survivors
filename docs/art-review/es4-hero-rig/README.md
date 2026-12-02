@@ -86,7 +86,7 @@ All 48 exact idle facings now pass native 3× calibrated crop checks, including 
 | Knight | E, SE, S, SW, W, NW, N, NE | E, NE |
 | Ranger | E, SE, S, SW, W, NW, N, NE | SE, S, W |
 | Wizard | E, SE, S, SW, W, NW, N, NE | E, SE |
-| Shadowblade | E, SE, S, SW, W, NW, N, NE | SE |
+| Shadowblade | E, SE, S, SW, W, NW, N, NE | E, SE |
 | Spirit Summoner | E, SE, S, SW, W, NW, N, NE | E, SE |
 | Crimson Paladin | E, SE, S, SW, W, NW, N, NE | SE, W |
 
@@ -113,3 +113,5 @@ Crimson Paladin W adds native sword strike and Holy Bulwark brace with the left 
 Wizard E adds independently authored basic cast and Void Collapse with real right-hand staff support and free left-hand gestures. All four guarded desktop/portrait action checks passed with live damage, authoritative Q effect/cooldown and exact idle before and after. The original atlas and E idle/run geometry and curves are unchanged. Basic and Q now each cover 11/48 in development review. The optional Chromium software profile is for resource-constrained QA only and does not change checked Canvas/input/effect assertions or production rendering.
 
 Spirit Summoner E adds a separately authored basic cast and Spirit Rally, preserving the verified native E atlas and its idle/run. Guarded WebKit desktop and portrait verified exact body ownership, idle recovery, actual projectile or Q damage, and the game-owned wisp effect. Basic and Q each cover 12/48 in development review.
+
+Shadowblade E adds independently authored paired-dagger basic and Q stealth strike, retaining the exact native atlas, dagger grips and prior idle/run. Guarded WebKit desktop and portrait verified both active body owners, real damage/stealth Q effects, exact idle recovery and same-hero fallback. Basic and Q each cover 13/48 in development review.
