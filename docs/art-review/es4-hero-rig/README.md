@@ -86,7 +86,7 @@ All 48 exact idle facings now pass native 3× calibrated crop checks, including 
 | Knight | E, SE, S, SW, W, NW, N, NE | E, SE, S, SW, W, NW, N, NE |
 | Ranger | E, SE, S, SW, W, NW, N, NE | E, SE, S, SW, W, NW, N, NE |
 | Wizard | E, SE, S, SW, W, NW, N, NE | E, SE, S, SW, W, NW, N, NE |
-| Shadowblade | E, SE, S, SW, W, NW, N, NE | E, SE, S, SW, NE |
+| Shadowblade | E, SE, S, SW, W, NW, N, NE | E, SE, S, SW, W, NW, N, NE |
 | Spirit Summoner | E, SE, S, SW, W, NW, N, NE | E, SE, S, SW, W |
 | Crimson Paladin | E, SE, S, SW, W, NW, N, NE | E, SE, S, SW, W, N |
 
@@ -173,3 +173,5 @@ Ranger NW and NE now have individually keyed basic release and Startrace Q with 
 Wizard NW and NE now use independent rear-diagonal native Magic Missile and Void Collapse, preserving the actual right-hand staff and original NE dash. Desktop and portrait prove real projectile release, target damage, Q effect and idle recovery, each pinned to its original atlas and authored tracks. Wizard joins Knight and Ranger with 8/8 for both action groups. Overall exact review basic/Q 40/48 each. No production promotion.
 
 Six original silhouettes gain exact directional locomotion and recoil: Knight S and Ranger, Wizard, Shadowblade, Spirit Summoner, and Crimson Paladin E. Trusted desktop and portrait inputs verified dash motion and original effects, plus real damaging impacts, correct recoil, survival and idle recovery. Each retains earlier registry actions, prior art, grip and atlas bytes. Exact dash and hurt now each cover 13/48 in development review.
+
+Shadowblade adds original W/NW/N dagger combat; the exact N cape and paired grips stay native, the NW far blade remains occluded, W defeat/victory/hurt and N dash are preserved. Guarded desktop and portrait verified original strike and Q cooldown/effects, true target damage, recovery and exact source hashes. Shadowblade basic/Q 8/8; total exact native basic/Q 43/48 each in review.
