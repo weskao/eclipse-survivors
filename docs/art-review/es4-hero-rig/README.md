@@ -125,3 +125,5 @@ Authored prep samples read the existing attack cooldown as a separate one-shot p
 Wizard E now also uses exact windup and hold in guarded WebKit desktop and portrait alongside the original release and target hit; same-hero SE fallback passed. Wizard NE adds exact dash with actual movement and Battle dash effects on desktop and touch, followed by idle recovery; the E fallback remains. This brings exact windup, hold, and dash to 2/48 each. Wizard S add exact basic release and Q with their existing gameplay effects and no new atlas bytes.
 
 Crimson Paladin S now has exact basic release and Q with their existing gameplay effects. Shadowblade SE now has exact windup and hold, tested under stricter monotonic-phase and no-early-special-effects assertions. Both additions passed live guarded WebKit desktop and portrait cases and the same-hero E fallback controls. Exact windup and hold coverage is now 3/48 each.
+
+Shadowblade N adds exact native dash, verified with real keyboard and portrait HUD dash input, travel in the native octant, original dash effects, return to idle, and same-hero E fallback. Exact dash coverage is now 3/48.
