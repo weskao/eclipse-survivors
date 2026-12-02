@@ -509,55 +509,55 @@
         "run": [
           [
             0.0,
-            -0.07344882
+            -0.62628589
           ],
           [
-            0.08333333333333333,
-            -0.06249333
+            0.0625,
+            -0.52162474
           ],
           [
-            0.16666666666666666,
-            -0.05446667
+            0.15625,
+            -0.12139
           ],
           [
             0.25,
-            -0.0510035
+            -0.05067343
           ],
           [
-            0.3333333333333333,
-            -0.07821367
+            0.34375,
+            -0.04857175
           ],
           [
-            0.4166666666666667,
-            -0.13268034
+            0.4375,
+            -0.0702201
           ],
           [
             0.5,
-            -0.20289258
+            -0.08015889
           ],
           [
-            0.5833333333333334,
-            -0.22812337
+            0.5625,
+            -0.14544722
           ],
           [
-            0.6666666666666666,
-            -0.21723004
+            0.65625,
+            -0.61498875
           ],
           [
             0.75,
-            -0.17756867
+            -0.79476817
           ],
           [
-            0.8333333333333334,
-            -0.13891179
+            0.84375,
+            -0.75836615
           ],
           [
-            0.9166666666666666,
-            -0.10336512
+            0.9375,
+            -0.68802349
           ],
           [
             1.0,
-            -0.07344882
+            -0.62628589
           ]
         ],
         "hurt": [
@@ -613,47 +613,47 @@
           ],
           [
             0.045,
-            0.01275
+            0.01509375
           ],
           [
             0.085,
-            0.01858333
+            0.02545897
           ],
           [
             0.15,
-            0.02616667
+            0.04005556
           ],
           [
             0.22,
-            0.03129412
+            0.04250811
           ],
           [
             0.3,
-            0.02847059
+            0.02124837
           ],
           [
             0.37,
-            0.026
+            0.01104571
           ],
           [
             0.46,
-            0.02015
+            0.00822479
           ],
           [
             0.58,
-            0.01254545
+            0.00352323
           ],
           [
             0.69,
-            0.00754545
+            0.00252035
           ],
           [
             0.8,
-            0.00285714
+            0.00153039
           ],
           [
             0.89,
-            0.00157143
+            0.00077472
           ],
           [
             1,
@@ -769,6 +769,128 @@
             1,
             0.0
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0.0
+          ],
+          [
+            0.12,
+            0.0007776
+          ],
+          [
+            0.24,
+            0.0023328
+          ],
+          [
+            0.36,
+            0.0034992
+          ],
+          [
+            0.49,
+            0.00429255
+          ],
+          [
+            0.61,
+            0.00681195
+          ],
+          [
+            0.74,
+            0.01043324
+          ],
+          [
+            0.87,
+            0.01362641
+          ],
+          [
+            1,
+            0.015
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.015
+          ],
+          [
+            0.14,
+            0.015
+          ],
+          [
+            0.3,
+            0.015
+          ],
+          [
+            0.48,
+            0.015
+          ],
+          [
+            0.66,
+            0.015
+          ],
+          [
+            0.83,
+            0.015
+          ],
+          [
+            1,
+            0.015
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            0.015
+          ],
+          [
+            0.038,
+            0.015
+          ],
+          [
+            0.07,
+            0.015
+          ],
+          [
+            0.12,
+            0.015
+          ],
+          [
+            0.18,
+            0.00371528
+          ],
+          [
+            0.25,
+            -0.015
+          ],
+          [
+            0.32,
+            -0.01345011
+          ],
+          [
+            0.42,
+            -0.0108
+          ],
+          [
+            0.56,
+            -0.00681684
+          ],
+          [
+            0.68,
+            -0.00238004
+          ],
+          [
+            0.78,
+            -0.00171975
+          ],
+          [
+            0.89,
+            -0.0006664
+          ],
+          [
+            1,
+            0.0
+          ]
         ]
       },
       "origin": [
@@ -815,55 +937,55 @@
         "run": [
           [
             0.0,
-            0.14778446
+            0.4852637
           ],
           [
-            0.08333333333333333,
-            0.17978174
+            0.0625,
+            0.45176448
           ],
           [
-            0.16666666666666666,
-            0.17261507
+            0.15625,
+            0.21149794
           ],
           [
             0.25,
-            0.12887272
+            0.12570978
           ],
           [
-            0.3333333333333333,
-            0.05386169
+            0.34375,
+            0.01893342
           ],
           [
-            0.4166666666666667,
-            -0.04016498
+            0.4375,
+            -0.11156633
           ],
           [
             0.5,
-            -0.13863131
+            -0.20451821
           ],
           [
-            0.5833333333333334,
-            -0.17091158
+            0.5625,
+            -0.2068562
           ],
           [
-            0.6666666666666666,
-            -0.16116492
+            0.65625,
+            0.06965847
           ],
           [
             0.75,
-            -0.11320558
+            0.24640719
           ],
           [
-            0.8333333333333334,
-            -0.02296039
+            0.84375,
+            0.34850948
           ],
           [
-            0.9166666666666666,
-            0.06848627
+            0.9375,
+            0.44805681
           ],
           [
             1.0,
-            0.14778446
+            0.4852637
           ]
         ],
         "hurt": [
@@ -919,47 +1041,47 @@
           ],
           [
             0.045,
-            -0.0165625
+            -0.01140625
           ],
           [
             0.085,
-            -0.02470833
+            -0.00958192
           ],
           [
             0.15,
-            -0.03391667
+            -0.00336111
           ],
           [
             0.22,
-            -0.04041176
+            -0.01574098
           ],
           [
             0.3,
-            -0.03805882
+            -0.05394771
           ],
           [
             0.37,
-            -0.036
+            -0.06889945
           ],
           [
             0.46,
-            -0.02925
+            -0.05548546
           ],
           [
             0.58,
-            -0.02027273
+            -0.04012162
           ],
           [
             0.69,
-            -0.01227273
+            -0.02332796
           ],
           [
             0.8,
-            -0.0047619
+            -0.00768075
           ],
           [
             0.89,
-            -0.00261905
+            -0.00437181
           ],
           [
             1,
@@ -1075,6 +1197,128 @@
             1,
             0.0
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0.0
+          ],
+          [
+            0.12,
+            0.00171072
+          ],
+          [
+            0.24,
+            0.00513216
+          ],
+          [
+            0.36,
+            0.00769824
+          ],
+          [
+            0.49,
+            0.00944361
+          ],
+          [
+            0.61,
+            0.01498629
+          ],
+          [
+            0.74,
+            0.02295314
+          ],
+          [
+            0.87,
+            0.02997809
+          ],
+          [
+            1,
+            0.033
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.033
+          ],
+          [
+            0.14,
+            0.033
+          ],
+          [
+            0.3,
+            0.033
+          ],
+          [
+            0.48,
+            0.033
+          ],
+          [
+            0.66,
+            0.033
+          ],
+          [
+            0.83,
+            0.033
+          ],
+          [
+            1,
+            0.033
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            0.033
+          ],
+          [
+            0.038,
+            0.033
+          ],
+          [
+            0.07,
+            0.033
+          ],
+          [
+            0.12,
+            0.033
+          ],
+          [
+            0.18,
+            0.00817361
+          ],
+          [
+            0.25,
+            -0.033
+          ],
+          [
+            0.32,
+            -0.02959025
+          ],
+          [
+            0.42,
+            -0.02376
+          ],
+          [
+            0.56,
+            -0.01499706
+          ],
+          [
+            0.68,
+            -0.0052361
+          ],
+          [
+            0.78,
+            -0.00378345
+          ],
+          [
+            0.89,
+            -0.00146609
+          ],
+          [
+            1,
+            0.0
+          ]
         ]
       },
       "origin": [
@@ -1121,55 +1365,55 @@
         "run": [
           [
             0.0,
-            -0.20289258
+            -0.19934354
           ],
           [
-            0.08333333333333333,
-            -0.22812337
+            0.0625,
+            -0.20330241
           ],
           [
-            0.16666666666666666,
-            -0.21723004
+            0.15625,
+            -0.42772141
           ],
           [
             0.25,
-            -0.17756867
+            -0.80185906
           ],
           [
-            0.3333333333333333,
-            -0.13891179
+            0.34375,
+            -0.78507761
           ],
           [
-            0.4166666666666667,
-            -0.10336512
+            0.4375,
+            -0.70312823
           ],
           [
             0.5,
-            -0.07344882
+            -0.5973006
           ],
           [
-            0.5833333333333334,
-            -0.06249333
+            0.5625,
+            -0.36546058
           ],
           [
-            0.6666666666666666,
-            -0.05446667
+            0.65625,
+            -0.13581199
           ],
           [
             0.75,
-            -0.0510035
+            -0.14608343
           ],
           [
-            0.8333333333333334,
-            -0.07821367
+            0.84375,
+            -0.19182258
           ],
           [
-            0.9166666666666666,
-            -0.13268034
+            0.9375,
+            -0.19718543
           ],
           [
             1.0,
-            -0.20289258
+            -0.19934354
           ]
         ],
         "hurt": [
@@ -1225,47 +1469,47 @@
           ],
           [
             0.045,
-            -0.0068125
+            -0.00446875
           ],
           [
             0.085,
-            -0.00916667
+            -0.00229103
           ],
           [
             0.15,
-            -0.01133333
+            0.00255556
           ],
           [
             0.22,
-            -0.01276471
+            -0.00155072
           ],
           [
             0.3,
-            -0.01182353
+            -0.01904575
           ],
           [
             0.37,
-            -0.011
+            -0.02595429
           ],
           [
             0.46,
-            -0.00875
+            -0.02067521
           ],
           [
             0.58,
-            -0.00572727
+            -0.01474949
           ],
           [
             0.69,
-            -0.00272727
+            -0.00775237
           ],
           [
             0.8,
-            0.0
+            -0.00132675
           ],
           [
             0.89,
-            0.0
+            -0.00079671
           ],
           [
             1,
@@ -1381,6 +1625,128 @@
             1,
             0.0
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0.0
+          ],
+          [
+            0.12,
+            0.0007776
+          ],
+          [
+            0.24,
+            0.0023328
+          ],
+          [
+            0.36,
+            0.0034992
+          ],
+          [
+            0.49,
+            0.00429255
+          ],
+          [
+            0.61,
+            0.00681195
+          ],
+          [
+            0.74,
+            0.01043324
+          ],
+          [
+            0.87,
+            0.01362641
+          ],
+          [
+            1,
+            0.015
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.015
+          ],
+          [
+            0.14,
+            0.015
+          ],
+          [
+            0.3,
+            0.015
+          ],
+          [
+            0.48,
+            0.015
+          ],
+          [
+            0.66,
+            0.015
+          ],
+          [
+            0.83,
+            0.015
+          ],
+          [
+            1,
+            0.015
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            0.015
+          ],
+          [
+            0.038,
+            0.015
+          ],
+          [
+            0.07,
+            0.015
+          ],
+          [
+            0.12,
+            0.015
+          ],
+          [
+            0.18,
+            0.00371528
+          ],
+          [
+            0.25,
+            -0.015
+          ],
+          [
+            0.32,
+            -0.01345011
+          ],
+          [
+            0.42,
+            -0.0108
+          ],
+          [
+            0.56,
+            -0.00681684
+          ],
+          [
+            0.68,
+            -0.00238004
+          ],
+          [
+            0.78,
+            -0.00171975
+          ],
+          [
+            0.89,
+            -0.0006664
+          ],
+          [
+            1,
+            0.0
+          ]
         ]
       },
       "origin": [
@@ -1427,55 +1793,55 @@
         "run": [
           [
             0.0,
-            -0.13863131
+            -0.12657213
           ],
           [
-            0.08333333333333333,
-            -0.17091158
+            0.0625,
+            -0.16549551
           ],
           [
-            0.16666666666666666,
-            -0.16116492
+            0.15625,
+            -0.04221026
           ],
           [
             0.25,
-            -0.11320558
+            0.24273484
           ],
           [
-            0.3333333333333333,
-            -0.02296039
+            0.34375,
+            0.34850946
           ],
           [
-            0.4166666666666667,
-            0.06848627
+            0.4375,
+            0.44509618
           ],
           [
             0.5,
-            0.14778446
+            0.45558036
           ],
           [
-            0.5833333333333334,
-            0.17978174
+            0.5625,
+            0.3484089
           ],
           [
-            0.6666666666666666,
-            0.17261507
+            0.65625,
+            0.21913396
           ],
           [
             0.75,
-            0.12887272
+            0.18175265
           ],
           [
-            0.8333333333333334,
-            0.05386169
+            0.84375,
+            0.10574304
           ],
           [
-            0.9166666666666666,
-            -0.04016498
+            0.9375,
+            -0.03204252
           ],
           [
             1.0,
-            -0.13863131
+            -0.12657213
           ]
         ],
         "hurt": [
@@ -1531,47 +1897,47 @@
           ],
           [
             0.045,
-            -0.02025
+            -0.01321875
           ],
           [
             0.085,
-            -0.02975
+            -0.00912307
           ],
           [
             0.15,
-            -0.0395
+            0.00216667
           ],
           [
             0.22,
-            -0.04605882
+            -0.01241684
           ],
           [
             0.3,
-            -0.04229412
+            -0.06396079
           ],
           [
             0.37,
-            -0.039
+            -0.08386288
           ],
           [
             0.46,
-            -0.0309
+            -0.06667562
           ],
           [
             0.58,
-            -0.02027273
+            -0.0473394
           ],
           [
             0.69,
-            -0.01227273
+            -0.02734804
           ],
           [
             0.8,
-            -0.0047619
+            -0.00874215
           ],
           [
             0.89,
-            -0.00261905
+            -0.00500917
           ],
           [
             1,
@@ -1682,6 +2048,128 @@
           [
             0.94,
             -0.01209515
+          ],
+          [
+            1,
+            0.0
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            0.0
+          ],
+          [
+            0.12,
+            0.0023328
+          ],
+          [
+            0.24,
+            0.0069984
+          ],
+          [
+            0.36,
+            0.0104976
+          ],
+          [
+            0.49,
+            0.01287765
+          ],
+          [
+            0.61,
+            0.02043585
+          ],
+          [
+            0.74,
+            0.03129973
+          ],
+          [
+            0.87,
+            0.04087922
+          ],
+          [
+            1,
+            0.045
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.045
+          ],
+          [
+            0.14,
+            0.045
+          ],
+          [
+            0.3,
+            0.045
+          ],
+          [
+            0.48,
+            0.045
+          ],
+          [
+            0.66,
+            0.045
+          ],
+          [
+            0.83,
+            0.045
+          ],
+          [
+            1,
+            0.045
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            0.045
+          ],
+          [
+            0.038,
+            0.045
+          ],
+          [
+            0.07,
+            0.045
+          ],
+          [
+            0.12,
+            0.045
+          ],
+          [
+            0.18,
+            0.01114583
+          ],
+          [
+            0.25,
+            -0.045
+          ],
+          [
+            0.32,
+            -0.04035034
+          ],
+          [
+            0.42,
+            -0.0324
+          ],
+          [
+            0.56,
+            -0.02045053
+          ],
+          [
+            0.68,
+            -0.00714013
+          ],
+          [
+            0.78,
+            -0.00515926
+          ],
+          [
+            0.89,
+            -0.00199921
           ],
           [
             1,
@@ -1833,51 +2321,51 @@
         "cast": [
           [
             0,
-            -0.008
+            -0.053
           ],
           [
             0.038,
-            -0.01864
+            -0.06364
           ],
           [
             0.07,
-            -0.0276
+            -0.0726
           ],
           [
             0.12,
-            -0.03757143
+            -0.08257143
           ],
           [
             0.18,
-            -0.049
+            -0.06014583
           ],
           [
             0.25,
-            -0.042
+            0.003
           ],
           [
             0.32,
-            -0.035
+            0.00535034
           ],
           [
             0.42,
-            -0.0276087
+            0.0047913
           ],
           [
             0.56,
-            -0.01704348
+            0.00340705
           ],
           [
             0.68,
-            -0.00556522
+            0.00157491
           ],
           [
             0.78,
-            0.004
+            0.00915926
           ],
           [
             0.89,
-            0.002
+            0.00399921
           ],
           [
             1,
@@ -1891,47 +2379,47 @@
           ],
           [
             0.045,
-            0.029
+            0.02196875
           ],
           [
             0.085,
-            0.04366667
+            0.02303974
           ],
           [
             0.15,
-            0.05233333
+            0.01066666
           ],
           [
             0.22,
-            0.05688235
+            0.02324037
           ],
           [
             0.3,
-            0.04841176
+            0.07007843
           ],
           [
             0.37,
-            0.041
+            0.08586288
           ],
           [
             0.46,
-            0.0338
+            0.06957562
           ],
           [
             0.58,
-            0.02409091
+            0.05115758
           ],
           [
             0.69,
-            0.01409091
+            0.02916622
           ],
           [
             0.8,
-            0.0047619
+            0.00874215
           ],
           [
             0.89,
-            0.00261905
+            0.00500917
           ],
           [
             1,
@@ -2005,65 +2493,65 @@
           ],
           [
             0.12,
-            0.003
+            0.0006672
           ],
           [
             0.24,
-            0.00633333
+            -0.00066507
           ],
           [
             0.36,
-            0.01033333
+            -0.00016427
           ],
           [
             0.49,
-            0.01466667
+            0.00178902
           ],
           [
             0.61,
-            0.01880769
+            -0.00162816
           ],
           [
             0.74,
-            0.02330769
+            -0.00799204
           ],
           [
             0.87,
-            0.02583333
+            -0.01504589
           ],
           [
             1,
-            0.028
+            -0.017
           ]
         ],
         "hold": [
           [
             0,
-            0.028
+            -0.017
           ],
           [
             0.14,
-            0.02754839
+            -0.01745161
           ],
           [
             0.3,
-            0.02703226
+            -0.01796774
           ],
           [
             0.48,
-            0.02493939
+            -0.02006061
           ],
           [
             0.66,
-            0.02266667
+            -0.02233333
           ],
           [
             0.83,
-            0.01983333
+            -0.02516667
           ],
           [
             1,
-            -0.008
+            -0.053
           ]
         ],
         "dash": [
@@ -4980,51 +5468,51 @@
         "cast": [
           [
             0,
-            0.05206
+            0.17006
           ],
           [
             0.038,
-            0.02935482
+            0.14735482
           ],
           [
             0.07,
-            0.01023467
+            0.12823467
           ],
           [
             0.12,
-            -0.05209273
+            0.06590727
           ],
           [
             0.18,
-            -0.12642
+            -0.09719315
           ],
           [
             0.25,
-            -0.12348
+            -0.24148
           ],
           [
             0.32,
-            -0.12054
+            -0.22634755
           ],
           [
             0.42,
-            -0.09824435
+            -0.18320435
           ],
           [
             0.56,
-            -0.06746174
+            -0.12108758
           ],
           [
             0.68,
-            -0.04466079
+            -0.06338381
           ],
           [
             0.78,
-            -0.02566
+            -0.03918872
           ],
           [
             0.89,
-            -0.01283
+            -0.01807238
           ],
           [
             1,
@@ -5038,51 +5526,51 @@
           ],
           [
             0.045,
-            0.03683757
+            0.05402507
           ],
           [
             0.085,
-            0.058735
+            0.10915638
           ],
           [
             0.15,
-            0.06460185
+            0.1664537
           ],
           [
             0.22,
-            0.07346941
+            0.15570535
           ],
           [
             0.3,
-            -0.04943694
+            -0.1023999
           ],
           [
             0.37,
-            -0.15698
+            -0.26664482
           ],
           [
             0.46,
-            -0.14080271
+            -0.22825423
           ],
           [
             0.58,
-            -0.11952273
+            -0.18568569
           ],
           [
             0.69,
-            -0.07451273
+            -0.11136348
           ],
           [
             0.8,
-            -0.02959333
+            -0.03932282
           ],
           [
             0.89,
-            -0.01627633
+            -0.02211885
           ],
           [
             1,
-            -0.0
+            0.0
           ]
         ],
         "death": [
@@ -5148,69 +5636,69 @@
         "windup": [
           [
             0,
-            -0.0
+            0.0
           ],
           [
             0.12,
-            0.011804
+            0.01792112
           ],
           [
             0.24,
-            0.02294667
+            0.04129803
           ],
           [
             0.36,
-            0.03241067
+            0.05993771
           ],
           [
             0.49,
-            0.04266333
+            0.07643139
           ],
           [
             0.61,
-            0.05383348
+            0.10742082
           ],
           [
             0.74,
-            0.06602308
+            0.14809794
           ],
           [
             0.87,
-            0.06896333
+            0.17615772
           ],
           [
             1,
-            0.0718
+            0.1898
           ]
         ],
         "hold": [
           [
             0,
-            0.0718
+            0.1898
           ],
           [
             0.14,
-            0.07151097
+            0.18951097
           ],
           [
             0.3,
-            0.07118065
+            0.18918065
           ],
           [
             0.48,
-            0.06981606
+            0.18781606
           ],
           [
             0.66,
-            0.06833222
+            0.18633222
           ],
           [
             0.83,
-            0.06245611
+            0.18045611
           ],
           [
             1,
-            0.05206
+            0.17006
           ]
         ],
         "dash": [
@@ -5397,7 +5885,7 @@
       390
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Independent W art generated against exact original Battle wizard source. ImageGen aaf24dae-73ae-4b0f-b6b2-9bdac5aa682b; SHA-256 5ce214a07717b22a47d15718dbfdc910291750d88dd349c65500a93ae0a3b7b7. Gear uses compact original-reference staff from Wizard N review (ImageGen ae536c11-a1e0-4db6-94df-a2cfff8ca04f); input SHA-256 f4daef15f9e7f71aae2c44fa46dd4c09acc7c23709ea2f2c7b5791aac30796dc. Authored original-pixel isolated crops; tones unaltered, faint isolated matte noise outside silhouettes removed without resampling. Rigid gear in anatomical right grip. W ordinary run has a left-leading side-profile drive with opposed hip and calf phases; no facing reflection. Each separately articulated native shin retains an opaque original-pixel overlap hidden under the knee armor at idle. Rigid right-hand staff is counter-rotated against the same wrist/upper-arm/torso transform to preserve its prior pitch. No source resampling or combat state changes. Exact W hurt recoils away from a west-side hit; the hood and free shoulder compress above a brief split-heel brace, with cape drag and a stabilized right-hand staff. The tracks reach neutral before the live 0.4375 exit phase. Existing idle/run tracks, atlas, and gear are unchanged. Damage and impact effects remain game-owned. Idle, run and hurt are exact-facing QA_PENDING; other poses keep the established fallback. Exact W Magic Missile uses a compact lead from the open anatomical left hand, with the hood sighting forward and cape recoil. Exact W Void Collapse collects the hand close first, then opens the left side into a broad area release and settles through a braced recovery. Counter-rotation keeps the original rigid staff upright in the anatomical right hand. Existing native atlas and idle/run/hurt data are unchanged; the actual projectile, Q area effect, damage, and cooldown remain game-owned. Both actions remain review-only. Natural Battle retarget: canonical-scale canvas calibration without bitmap resampling, softened planted gait and contact recoil, joined prep/release, independently authored casting roles and rigid right-hand implement. Wizard loads and leads along the violet staff with a restrained supporting hand. The exact visible crystal has a child landmark for cosmetic launch alignment, independent from collision. Gameplay timings, hitboxes, effects, all native atlas bytes and review status are unchanged.",
+    "sourceNote": "Independent W art generated against exact original Battle wizard source. ImageGen aaf24dae-73ae-4b0f-b6b2-9bdac5aa682b; SHA-256 5ce214a07717b22a47d15718dbfdc910291750d88dd349c65500a93ae0a3b7b7. Gear uses compact original-reference staff from Wizard N review (ImageGen ae536c11-a1e0-4db6-94df-a2cfff8ca04f); input SHA-256 f4daef15f9e7f71aae2c44fa46dd4c09acc7c23709ea2f2c7b5791aac30796dc. Authored original-pixel isolated crops; tones unaltered, faint isolated matte noise outside silhouettes removed without resampling. Rigid gear in anatomical right grip. W ordinary run has a left-leading side-profile drive with opposed hip and calf phases; no facing reflection. Each separately articulated native shin retains an opaque original-pixel overlap hidden under the knee armor at idle. Rigid right-hand staff is counter-rotated against the same wrist/upper-arm/torso transform to preserve its prior pitch. No source resampling or combat state changes. Exact W hurt recoils away from a west-side hit; the hood and free shoulder compress above a brief split-heel brace, with cape drag and a stabilized right-hand staff. The tracks reach neutral before the live 0.4375 exit phase. Existing idle/run tracks, atlas, and gear are unchanged. Damage and impact effects remain game-owned. Idle, run and hurt are exact-facing QA_PENDING; other poses keep the established fallback. Exact W Magic Missile uses a compact lead from the open anatomical left hand, with the hood sighting forward and cape recoil. Exact W Void Collapse collects the hand close first, then opens the left side into a broad area release and settles through a braced recovery. Counter-rotation keeps the original rigid staff upright in the anatomical right hand. Existing native atlas and idle/run/hurt data are unchanged; the actual projectile, Q area effect, damage, and cooldown remain game-owned. Both actions remain review-only. Natural Battle retarget: canonical-scale canvas calibration without bitmap resampling, softened planted gait and contact recoil, joined prep/release, independently authored casting roles and rigid right-hand implement. Wizard loads and leads along the violet staff with a restrained supporting hand. The exact visible crystal has a child landmark for cosmetic launch alignment, independent from collision. Gameplay timings, hitboxes, effects, all native atlas bytes and review status are unchanged. Follow-up footfall authoring: alternate two anatomical boot contacts with knee flexion on swing; keep the loose train out of unsupported run phases. Wizard uses a braced staff load, short gem-led release and quiet reset. Uses the same native painted source and leaves gameplay timing untouched.",
     "authoredBodyBounds": [
       65.48580441640378,
       11.201511335012594,
@@ -5454,5 +5942,6 @@
     "decodedAtlasBytes": 4169764,
     "webpSha256": "f64f3f4696cf57f9085b356bcdace9f2df7db9ff895630c4e6e6fbd1412a9e7c",
     "webpBytes": 193028
-  }
+  },
+  "relativeRunContact": true
 }

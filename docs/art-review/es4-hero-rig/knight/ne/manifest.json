@@ -11,6 +11,7 @@
     420,
     520
   ],
+  "relativeRunContact": true,
   "anchor": [
     213.0,
     502
@@ -91,23 +92,39 @@
         "special": [
           [
             0,
-            -0.08
+            0
           ],
           [
-            0.12,
-            -0.11
+            0.075,
+            -0.09125
           ],
           [
-            0.25,
-            -0.08
+            0.165,
+            -0.105
           ],
           [
-            0.46,
-            0.016
+            0.245,
+            -0.095462
           ],
           [
-            0.72,
+            0.31,
+            -0.066286
+          ],
+          [
+            0.405,
+            -0.002286
+          ],
+          [
+            0.53,
+            0.020231
+          ],
+          [
+            0.68,
             0.026
+          ],
+          [
+            0.835,
+            0.013
           ],
           [
             1,
@@ -337,23 +354,39 @@
         "special": [
           [
             0,
-            0.23
+            0
           ],
           [
-            0.12,
-            0.27
+            0.075,
+            0.245
           ],
           [
-            0.25,
-            0.16
+            0.165,
+            0.263333
           ],
           [
-            0.46,
-            0.091
+            0.245,
+            0.216692
           ],
           [
-            0.72,
+            0.31,
+            0.150143
+          ],
+          [
+            0.405,
+            0.104143
+          ],
+          [
+            0.53,
+            0.063077
+          ],
+          [
+            0.68,
             0.025
+          ],
+          [
+            0.835,
+            0.0125
           ],
           [
             1,
@@ -601,23 +634,39 @@
         "special": [
           [
             0,
-            -0.11
+            0
           ],
           [
-            0.12,
-            -0.14
+            0.075,
+            -0.12125
           ],
           [
-            0.25,
-            -0.095
+            0.165,
+            -0.135
           ],
           [
-            0.46,
-            -0.06
+            0.245,
+            -0.118192
           ],
           [
-            0.72,
+            0.31,
+            -0.09
+          ],
+          [
+            0.405,
+            -0.066667
+          ],
+          [
+            0.53,
+            -0.041385
+          ],
+          [
+            0.68,
             -0.016
+          ],
+          [
+            0.835,
+            -0.008
           ],
           [
             1,
@@ -835,23 +884,39 @@
         "special": [
           [
             0,
-            -0.17
+            0
           ],
           [
-            0.12,
-            -0.21
+            0.075,
+            -0.185
           ],
           [
-            0.25,
-            -0.12
+            0.165,
+            -0.203333
           ],
           [
-            0.46,
-            -0.07
+            0.245,
+            -0.166385
           ],
           [
-            0.72,
+            0.31,
+            -0.112857
+          ],
+          [
+            0.405,
+            -0.079524
+          ],
+          [
+            0.53,
+            -0.048846
+          ],
+          [
+            0.68,
             -0.02
+          ],
+          [
+            0.835,
+            -0.01
           ],
           [
             1,
@@ -1099,23 +1164,39 @@
         "special": [
           [
             0,
-            0.09
+            0
           ],
           [
-            0.12,
-            0.11
+            0.075,
+            0.0975
           ],
           [
-            0.25,
-            0.07
+            0.165,
+            0.106667
           ],
           [
-            0.46,
-            0.05
+            0.245,
+            0.090615
           ],
           [
-            0.72,
+            0.31,
+            0.067143
+          ],
+          [
+            0.405,
+            0.05381
+          ],
+          [
+            0.53,
+            0.033077
+          ],
+          [
+            0.68,
             0.01
+          ],
+          [
+            0.835,
+            0.005
           ],
           [
             1,
@@ -1359,23 +1440,39 @@
         "special": [
           [
             0,
-            0.21
+            0
           ],
           [
-            0.12,
-            0.26
+            0.075,
+            0.22875
           ],
           [
-            0.25,
-            0.18
+            0.165,
+            0.251667
           ],
           [
-            0.46,
-            0.1
+            0.245,
+            0.221231
           ],
           [
-            0.72,
+            0.31,
+            0.168571
+          ],
+          [
+            0.405,
+            0.115238
+          ],
+          [
+            0.53,
+            0.068269
+          ],
+          [
+            0.68,
             0.025
+          ],
+          [
+            0.835,
+            0.0125
           ],
           [
             1,
@@ -1631,23 +1728,39 @@
         "special": [
           [
             0,
-            -0.085
+            0
           ],
           [
-            0.12,
-            -0.118
+            0.075,
+            -0.097375
           ],
           [
-            0.25,
-            -0.075
+            0.165,
+            -0.1125
           ],
           [
-            0.46,
-            -0.042
+            0.245,
+            -0.097162
           ],
           [
-            0.72,
+            0.31,
+            -0.070286
+          ],
+          [
+            0.405,
+            -0.048286
+          ],
+          [
+            0.53,
+            -0.028462
+          ],
+          [
+            0.68,
             -0.01
+          ],
+          [
+            0.835,
+            -0.005
           ],
           [
             1,
@@ -1903,23 +2016,39 @@
         "special": [
           [
             0,
-            0.12
+            0
           ],
           [
-            0.12,
-            0.16
+            0.075,
+            0.135
           ],
           [
-            0.25,
-            0.12
+            0.165,
+            0.153333
           ],
           [
-            0.46,
-            0.07
+            0.245,
+            0.140615
           ],
           [
-            0.72,
+            0.31,
+            0.112857
+          ],
+          [
+            0.405,
+            0.079524
+          ],
+          [
+            0.53,
+            0.044615
+          ],
+          [
+            0.68,
             0.01
+          ],
+          [
+            0.835,
+            0.005
           ],
           [
             1,
@@ -2175,23 +2304,39 @@
         "special": [
           [
             0,
-            0.07
+            0
           ],
           [
-            0.12,
-            0.095
+            0.075,
+            0.079375
           ],
           [
-            0.25,
-            0.055
+            0.165,
+            0.090833
           ],
           [
-            0.46,
-            0.023
+            0.245,
+            0.075615
           ],
           [
-            0.72,
+            0.31,
+            0.050429
+          ],
+          [
+            0.405,
+            0.029095
+          ],
+          [
+            0.53,
+            0.015385
+          ],
+          [
+            0.68,
             0.005
+          ],
+          [
+            0.835,
+            0.0025
           ],
           [
             1,
@@ -2447,23 +2592,39 @@
         "special": [
           [
             0,
-            -0.095
+            0
           ],
           [
-            0.12,
-            -0.12
+            0.075,
+            -0.353436
           ],
           [
-            0.25,
-            -0.08
+            0.165,
+            -0.76834
           ],
           [
-            0.46,
-            -0.04
+            0.245,
+            -0.500039
           ],
           [
-            0.72,
+            0.31,
+            -0.297637
+          ],
+          [
+            0.405,
+            -0.266178
+          ],
+          [
+            0.53,
+            -0.19106
+          ],
+          [
+            0.68,
             -0.018
+          ],
+          [
+            0.835,
+            -0.009
           ],
           [
             1,
@@ -2695,7 +2856,51 @@
         415,
         124,
         403
-      ]
+      ],
+      "angles": {
+        "special": [
+          [
+            0,
+            0
+          ],
+          [
+            0.075,
+            -0.392613
+          ],
+          [
+            0.165,
+            -0.853507
+          ],
+          [
+            0.245,
+            -0.614535
+          ],
+          [
+            0.31,
+            -0.434258
+          ],
+          [
+            0.405,
+            -0.390221
+          ],
+          [
+            0.53,
+            -0.248796
+          ],
+          [
+            0.68,
+            0
+          ],
+          [
+            0.835,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
     },
     {
       "name": "right-forearm",
@@ -2759,23 +2964,39 @@
         "special": [
           [
             0,
-            -0.071
+            0
           ],
           [
-            0.12,
-            -0.09
+            0.075,
+            -0.62271
           ],
           [
-            0.25,
-            -0.066
+            0.165,
+            -1.353718
           ],
           [
-            0.46,
-            -0.037
+            0.245,
+            -0.424755
           ],
           [
-            0.72,
+            0.31,
+            0.276042
+          ],
+          [
+            0.405,
+            0.25316
+          ],
+          [
+            0.53,
+            0.187251
+          ],
+          [
+            0.68,
             -0.012
+          ],
+          [
+            0.835,
+            -0.006
           ],
           [
             1,
@@ -3011,7 +3232,7 @@
       345
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Batch 113. OpenAI ImageGen directional body source 5c37334a-f5d6-42f4-8119-0b91c91b7e72 SHA-256 63d8318eac97988b4854616670b9369bc904f19add597f460171f6ac67fd9dd3; rigid longsword source 579fb300-9c91-4878-90b3-299299aa2444 SHA-256 695c4bdd040b3589321df988adf5f753622265f877fb77149a055d3c04de40c3. Exact project Battle sprite was supplied as identity reference. Original-pixel isolated crops, disconnected faint speckles outside silhouette removed without resampling. Independently generated NE and NW body views. Anatomical right grip. Knight NE running review: original-pixel plate joints split at each knee with a small shared band, with a calf/boot children and per-foot ground contacts. Sword stays rigid in the anatomical right grip. Phase offsets are sampled from actual Battle motion; no combat or fallback changes. Idiomatic idle and ordinary run only; not production-approved. Basic NE sword strike is visually authored to follow existing release/recovery phases; no projectile, damage, input, hitbox or special mechanics altered. The NE Earthrend crouch and recovery use the active skill's real visual age. Native skill execution, cooldown, area effects, invulnerability and damage are not authored by the rig. Northeast dash silhouette has an independently authored crouch, forward torso lean, split knees, and cape follow-through; actual hit immunity, velocity and VFX are game-owned. Authored NE mounted hit recoil and separately staged defeat collapse, with shoulder reaction, layered cape, knee flex and fixed anatomical right sword; canonical damage, immunity, recoil vector and defeat outcome own simulation. A distinct NE victory salute raises the right sword and maintains grounded knees after the actual boss objective and victory result. Visual pose only; reward, kill and outcome rules stay game-owned. NE native attack preparation: a distinct guarded rear-quarter sword draw and fixed-weight ready hold use actual time remaining before the game-owned swing. Stage endpoints join; sword, feet, and cape are independent. No loaded attack graphic and no changes to swing timing/force/shots. Natural Battle calibration: painted boot-sole contacts, direction-specific body footprint and continuous held-to-release hand posture calibrated in the exact native pixels. Original atlas and anatomical equipment bindings retained; no effects or gameplay authored. Final defeat rebalanced to lower the head and armor toward the painted sole plane with a settled, nonlooping endpoint.",
+    "sourceNote": "Batch 113. OpenAI ImageGen directional body source 5c37334a-f5d6-42f4-8119-0b91c91b7e72 SHA-256 63d8318eac97988b4854616670b9369bc904f19add597f460171f6ac67fd9dd3; rigid longsword source 579fb300-9c91-4878-90b3-299299aa2444 SHA-256 695c4bdd040b3589321df988adf5f753622265f877fb77149a055d3c04de40c3. Exact project Battle sprite was supplied as identity reference. Original-pixel isolated crops, disconnected faint speckles outside silhouette removed without resampling. Independently generated NE and NW body views. Anatomical right grip. Knight NE running review: original-pixel plate joints split at each knee with a small shared band, with a calf/boot children and per-foot ground contacts. Sword stays rigid in the anatomical right grip. Phase offsets are sampled from actual Battle motion; no combat or fallback changes. Idiomatic idle and ordinary run only; not production-approved. Basic NE sword strike is visually authored to follow existing release/recovery phases; no projectile, damage, input, hitbox or special mechanics altered. The NE Earthrend crouch and recovery use the active skill's real visual age. Native skill execution, cooldown, area effects, invulnerability and damage are not authored by the rig. Northeast dash silhouette has an independently authored crouch, forward torso lean, split knees, and cape follow-through; actual hit immunity, velocity and VFX are game-owned. Authored NE mounted hit recoil and separately staged defeat collapse, with shoulder reaction, layered cape, knee flex and fixed anatomical right sword; canonical damage, immunity, recoil vector and defeat outcome own simulation. A distinct NE victory salute raises the right sword and maintains grounded knees after the actual boss objective and victory result. Visual pose only; reward, kill and outcome rules stay game-owned. NE native attack preparation: a distinct guarded rear-quarter sword draw and fixed-weight ready hold use actual time remaining before the game-owned swing. Stage endpoints join; sword, feet, and cape are independent. No loaded attack graphic and no changes to swing timing/force/shots. Natural Battle calibration: painted boot-sole contacts, direction-specific body footprint and continuous held-to-release hand posture calibrated in the exact native pixels. Original atlas and anatomical equipment bindings retained; no effects or gameplay authored. Final defeat rebalanced to lower the head and armor toward the painted sole plane with a settled, nonlooping endpoint. Readable Earthrend keeps the original right grip through a delayed high guard, grounded blade strike and loaded recovery. Exact run uses separately projected rest-sole depths, allowing both feet to act as supports; idle and combat retain absolute sole grounding.",
     "authoredBodyBounds": [
       19.28828828828829,
       23.10220994475138,

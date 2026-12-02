@@ -21,6 +21,8 @@ interface Bone {
   readonly motion?: number
   /** The native bow texture intentionally omits the fixed string when these sockets exist. */
   readonly launchSocket?: true
+  /** Unpainted secondary contacts (e.g. cloth touching down during a fall). */
+  readonly supportPoses?: readonly RigPose[]
   readonly bowstring?: { readonly upper: Point; readonly lower: Point; readonly drawHand: number }
   /** Authored local offsets from rest, sampled at the game's actual visual phase. */
   readonly angles?: Readonly<Partial<Record<RigPose, AngularTrack>>>
@@ -35,6 +37,8 @@ export interface HeroRigClip {
   readonly atlas: Point
   readonly display: Point
   readonly reference: Point
+  /** Rear/three-quarter soles have different projected rest depths. */
+  readonly relativeRunContact?: boolean
   readonly anchor: Point
   readonly poses: readonly RigPose[]
   /** Paint order is independent of the hierarchy solve order. */
@@ -117,6 +121,10 @@ function prepare(clip: HeroRigClip) {
     if (visited[index] === 2) return true
     if (!bone.pivot.every(Number.isFinite) || !Number.isFinite(bone.motion ?? 1) ||
       !Number.isInteger(bone.parent) || bone.parent < -1) return false
+    if (bone.supportPoses !== undefined && (bone.role !== 'foot' || bone.rect ||
+        !Array.isArray(bone.supportPoses) || !bone.supportPoses.length ||
+        new Set(bone.supportPoses).size !== bone.supportPoses.length ||
+        bone.supportPoses.some((pose: RigPose) => !poses.has(pose)))) return false
     if (bone.drawSize !== undefined && (!bone.rect || !Array.isArray(bone.drawSize) || bone.drawSize.length !== 2 ||
         !Number.isFinite(bone.drawSize[0]) || !Number.isFinite(bone.drawSize[1]) ||
         bone.drawSize[0] <= 0 || bone.drawSize[1] <= 0)) return false
@@ -226,7 +234,6 @@ function createPlayer(clip: HeroRigClip, order: readonly number[], authoredAngle
   const hasSoles = bones.some(b => b.role === 'foot' && !b.rect)
   const support = bones.map(b => b.role === 'foot' && (!hasSoles || !b.rect))
   const launchIndex = bones.findIndex(b => b.launchSocket === true)
-  const restContact = Math.max(-Infinity, ...bones.flatMap((b, i) => support[i] ? [b.pivot[1]] : []))
   const sx = clip.display[0] / clip.reference[0], sy = clip.display[1] / clip.reference[1]
   const inverseScale = 1 / Math.sqrt(sx * sy)
   let lastClock = NaN
@@ -248,7 +255,7 @@ function createPlayer(clip: HeroRigClip, order: readonly number[], authoredAngle
       // Fit a short release crossfade after owned prep without muting the brief launch.
       blendSeconds = tracks && pose === 'hold' ? 0 : tracks && pose === 'windup' ? .024
         : tracks && (pose === 'attack' || pose === 'cast') && anim.actionStage === 'release' && isPrepPose(previousPose) ? .032
-          : pose === 'hurt' ? .038 : pose === 'dash' ? .048 : .10
+          : tracks && pose === 'special' ? .045 : pose === 'hurt' ? .038 : pose === 'dash' ? .048 : .10
     }
     lastClock = clock
     previousPose = pose
@@ -257,7 +264,8 @@ function createPlayer(clip: HeroRigClip, order: readonly number[], authoredAngle
     const drawPhase = Math.max(0, Math.min(1, trackPhase))
     const stringPull = pose === 'hold' ? 1 : pose === 'windup' ? drawPhase * drawPhase * (3 - 2 * drawPhase) : 0
     const gait = sampleGait(anim, false, true)
-    let contact = -Infinity
+    const relative = clip.relativeRunContact === true && anim.pose === 'run'
+    let contact = -Infinity, restContact = -Infinity
     for (const i of order) {
       const bone = bones[i]!
       const frame = world[i]!
@@ -280,7 +288,10 @@ function createPlayer(clip: HeroRigClip, order: readonly number[], authoredAngle
         frame.y = bone.pivot[1]
         frame.rotation = angle
       }
-      if (support[i]) contact = Math.max(contact, frame.y)
+      if (support[i] && (!bone.supportPoses || bone.supportPoses.includes(pose))) {
+        restContact = Math.max(restContact, relative ? 0 : bone.pivot[1])
+        contact = Math.max(contact, frame.y - (relative ? bone.pivot[1] : 0))
+      }
     }
     const groundCorrection = Number.isFinite(contact) ? restContact - contact : 0
     ctx.save()

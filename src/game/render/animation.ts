@@ -61,11 +61,21 @@ export function sampleHeroAttackPrep(remaining: number, delay: number): HeroAtta
   return { stage: 'hold', phase: clamp((hold - remaining) / hold) }
 }
 
+function specialStart(s: GameState, hero: Hero): number | undefined {
+  const triggered = lastSpecialActivation.get(hero)
+  return s.mode === 'play' && hero.hp > 0 && triggered !== undefined &&
+    s.worldClock >= triggered && s.worldClock - triggered < 0.56 ? triggered : undefined
+}
+
+/** Read the visual pose without updating direction or transition history. */
+export function peekHeroVisualPose(s: GameState, hero: Hero): HeroPose {
+  return specialStart(s, hero) !== undefined ? 'cast' : poseFor(s, hero)
+}
+
 /** A deterministic visual sample; no changes to damage, movement, AI or timers. */
 export function sampleHeroAnimation(s: GameState, hero: Hero, reducedMotion = false): HeroAnimation {
-  const triggered = lastSpecialActivation.get(hero)
-  const special = s.mode === 'play' && hero.hp > 0 && triggered !== undefined
-    && s.worldClock >= triggered && s.worldClock - triggered < 0.56
+  const triggered = specialStart(s, hero)
+  const special = triggered !== undefined
   const pose = special ? 'cast' : poseFor(s, hero)
   const count = FRAMES[pose]
   const old = entered.get(hero)

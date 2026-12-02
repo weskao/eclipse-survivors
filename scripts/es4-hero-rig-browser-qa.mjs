@@ -79,6 +79,14 @@ assert.ok(devices.length && heroes.length)
 await mkdir(output, { recursive: true })
 const manifestDirectory = 'docs/art-review/es4-hero-rig'
 const manifests = new Map()
+const sidePath = '/' + manifestDirectory + '/shadowblade/side-stage/shadowblade-side-stage.webp'
+const sideStage = mode === 'review' ? JSON.parse(await readFile(
+  manifestDirectory + '/shadowblade/side-stage/frames.json', 'utf8')) : undefined
+const sideStagePoses = new Set(['idle', 'windup', 'hold', 'attack', 'cast', 'special', 'dash', 'hurt', 'death', 'victory'])
+const bodyPath = (clip, pose) => clip?.hero === 'shadowblade' && (clip.direction === 0 || clip.direction === 4) &&
+  sideStagePoses.has(pose) ? sidePath : clip?.urlPath
+const bodyAtlas = path => path === sidePath ? { hero: 'shadowblade', atlas: sideStage?.atlas } : manifests.get(path)
+const bodySignature = draw => draw.rig.map(part => part.rect + ':' + part.angle.toFixed(4)).join(',')
 if (mode === 'review') {
   for (const entry of await readdir(manifestDirectory, { recursive: true })) {
     if (!entry.endsWith('manifest.json')) continue
@@ -126,7 +134,7 @@ function observeCanvas({ hero, classic, quality, noWebgl, combat, impact, victor
     }
   }
   const exact = new RegExp(`(?:/${hero}(?:/|[-.]))`)
-  const isRig = src => typeof src === 'string' && src.includes('/es4-hero-rig/') && src.endsWith('/hero-rig-atlas.webp')
+  const isRig = src => typeof src === 'string' && src.includes('/es4-hero-rig/') && (src.endsWith('/hero-rig-atlas.webp') || src.endsWith('/shadowblade-side-stage.webp'))
   // Production bundling omits specialization directories in the generic atlas names.
   const genericPose = /\/(?:idle-ready|run-attack|special)@3x-[^/]+\.webp$/
   const isFallback = src => src.endsWith('.webp') && !isRig(src) && (
@@ -209,7 +217,7 @@ function observeCanvas({ hero, classic, quality, noWebgl, combat, impact, victor
             : false }
 
         draw = { at: performance.now(), count: 0, rig: [], fallback: [],
-          pose: prep ? snapshot.actionStage : action?.pose ?? api.pose, direction, action,
+          pose: prep ? snapshot.actionStage : action?.pose ?? api.heroVisualPose ?? api.pose, direction, action,
           hp: impact || victory ? api.hp : undefined, mode: impact || victory ? api.mode : undefined,
           speed: velocity ? Math.hypot(velocity.x, velocity.y) : 0, vfx: api.vfxCount }
         if (comparison) {
@@ -517,7 +525,7 @@ async function exerciseSwitching(page, hero) {
     assert.ok(lifecycle.every(change => !change.load), 'menu must not reload the old atlas')
     await startBattle(page, selected, false)
     assert.equal(await page.evaluate(() => window.__test.prepareHeroActiveVideo()), true)
-    const path = [...manifests.values()].find(clip => clip.hero === selected && clip.direction === 0).urlPath
+    const path = bodyPath([...manifests.values()].find(clip => clip.hero === selected && clip.direction === 0), 'idle')
     const battleFrame = await page.evaluate(() => window.__test.frames - 1)
     await waitForPaint(page, battleFrame, { path })
     const painted = await page.evaluate(frame => [...window.__heroRigQa.renders]
@@ -538,6 +546,15 @@ function battleLabel(engine, device, hero, kind, manifest, pose) {
 
 function assertRigPaint(draw, hero, label) {
   const { pathname } = new URL(draw.rig[0].src)
+  if (pathname === sidePath) {
+    assert.ok(hero === 'shadowblade' && sideStagePoses.has(draw.pose), label + ': wrong side artwork state')
+    assert.equal(draw.fallback.length, 0, label + ': painted two bodies')
+    assert.equal(draw.rig.length, 1, label + ': side artwork must be a single Canvas paint')
+    assert.ok(sideStage.frames.some(frame => frame.rect.join(',') === draw.rig[0].rect), label + ': unknown frame')
+    const direction = draw.action?.direction ?? draw.direction
+    if (direction === 0 || direction === 4) assert.equal(draw.rig[0].mirrored, direction === 4, label)
+    return
+  }
   const matching = manifests.get(pathname)
   assert.equal(matching?.hero, hero, `${label} used another hero's atlas`)
   assert.ok(matching.poses.includes(draw.pose), `${label} painted a rig in the wrong pose ${draw.pose}`)
@@ -571,7 +588,7 @@ async function captureComparison(page, { path, pose, direction, after, startPosi
           : data.fallback.length > 0 && !data.rig.length &&
             (!settledOriginalSource || data.fallback.every(src => src.endsWith(settledOriginalSource))))
     }
-    const contradicted = draw => draw.pose === 'attack' || (draw.pose === 'run' && draw.direction !== direction)
+    const contradicted = draw => ['attack', 'cast', 'dash', 'hurt'].includes(draw.pose) || (draw.pose === 'run' && draw.direction !== direction)
     const done = (error, timingReason) => {
       probe.captureAfter = Infinity
       if (error) reject(new Error(error))
@@ -676,7 +693,7 @@ const playsOriginalSideRun = (hero, pose, direction) => hero === 'shadowblade' &
 async function compareBattlePaint(page, device, engine, hero, kind, manifest, pose, url, label, requests, modules, errors, blockedOrigins) {
   const direction = manifest.direction
   const originalSideRun = kind === 'compare-rig' && playsOriginalSideRun(hero, pose, direction)
-  const path = kind === 'compare-rig' && !originalSideRun ? manifest.urlPath : undefined
+  const path = kind === 'compare-rig' && !originalSideRun ? bodyPath(manifest, pose) : undefined
   // Capture after the ordinary decode crossfade on both fresh browsers.
   const settledOriginalSource = playsOriginalSideRun(hero, pose, direction) ? '/east-2026-11-23/run-east-4frames@3x.webp' : undefined
   const current = () => page.evaluate(() => ({ frame: window.__test.frames, position: window.__test.position }))
@@ -718,7 +735,7 @@ async function compareBattlePaint(page, device, engine, hero, kind, manifest, po
   if (path) {
     assertRigPaint(draw, hero, label)
     assert.ok(modules.length && requests.includes(path), label + ': opted-in exact review asset was not loaded')
-    for (const [src, dims] of decoded) assert.deepEqual(dims, manifests.get(new URL(src).pathname)?.atlas, label)
+    for (const [src, dims] of decoded) assert.deepEqual(dims, bodyAtlas(new URL(src).pathname)?.atlas, label)
   } else if (originalSideRun) {
     assert.ok(draw.fallback.length && !draw.rig.length, label + ': review must reuse only original side-step art')
     assert.ok(modules.length, label + ': opted-in review route was not loaded')
@@ -748,7 +765,7 @@ async function compareBattlePaint(page, device, engine, hero, kind, manifest, po
     body: {
       fallbackSources: [...new Set(draw.fallback)], rigSources: [...new Set(draw.rig.map(part => part.src))],
       ...(draw.actorDraws ? { transforms: draw.actorDraws } : {}),
-      ...(path ? { manifestSha256: manifest.manifestSha256,
+      ...(path === sidePath ? { atlasSha256: sideStage.sha256, fullBody: true } : path ? { manifestSha256: manifest.manifestSha256,
         atlasSha256: manifest.integrity?.webpSha256 ?? manifest.provenance?.atlasSha256 } : {}),
     },
     blockedOrigins: [...blockedOrigins].sort(),
@@ -857,7 +874,7 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
     if ((compare || originalSideRun) && /\/hero-skeleton-review(?:\.ts|\.js)$/.test(path)) reviewModules.push(path)
   })
   page.on('pageerror', error => errors.push(error.message))
-  if (kind === 'failed') await page.route('**/hero-rig-atlas.webp', route => route.abort())
+  if (kind === 'failed') await page.route(/\/(?:hero-rig-atlas|shadowblade-side-stage)\.webp$/, route => route.abort())
   try {
     await page.addInitScript(observeCanvas, {
       hero, quality, classic: ['knight', 'ranger', 'wizard'].includes(hero), noWebgl: kind === 'no-webgl', combat, impact, victory,
@@ -882,10 +899,10 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
     // Combat scenarios stage their own canonical target after trusted movement;
     // the ambient visual showcase swarm is only useful to locomotion reviews.
     if (!combat) await stageBattle()
-    const path = expectRig ? manifest.urlPath : undefined
+    const path = expectRig ? bodyPath(manifest, pose) : undefined
     const idleManifest = combat ? [...manifests.values()].find(clip =>
       clip.hero === hero && clip.direction === manifest.direction && clip.poses.includes('idle')) : undefined
-    const idlePath = combat ? idleManifest?.urlPath : manifest?.poses.includes('idle') ? (originalSideRun ? manifest.urlPath : path) : undefined
+    const idlePath = combat ? bodyPath(idleManifest, 'idle') : manifest?.poses.includes('idle') ? (originalSideRun ? bodyPath(manifest, 'idle') : path) : undefined
     const capture = async () => {
       const startFrame = await page.evaluate(() => window.__test.frames - 1)
       await waitForPaint(page, startFrame, { path, pose, direction: pose === 'run' ? manifest.direction : undefined })
@@ -911,6 +928,7 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
     if (preparation) {
       stage = 'move with real controls to the exact attack preparation facing'
       await move(page, manifest.direction, touch)
+      if (path === sidePath) await waitForIdle()
       stage = 'arm the Canvas; await the natural preparation, release and hit'
       const after = await page.evaluate(() => window.__test.frames)
       attackCycle = await captureAttackCycle(page, manifest.direction, pose, path)
@@ -945,7 +963,7 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
           draw.pose === 'victory' && draw.action?.direction === dir && draw.action.effect &&
           (path ? draw.rig.some(part => part.src.endsWith(path)) : draw.fallback.length && !draw.rig.length))
         return new Set(paints.map(([, draw]) => draw.action.phase.toFixed(4))).size >= 3 &&
-          (!path || new Set(paints.map(([, draw]) => draw.rig.map(part => part.angle.toFixed(4)).join(','))).size >= 2)
+          (!path || new Set(paints.map(([, draw]) => draw.rig.map(part => part.rect + ':' + part.angle.toFixed(4)).join(','))).size >= 2)
       }, { after: baseline.frame, dir: manifest.direction, path }, { timeout: 8000 })
       await progressed.dispose()
       idleOwnership = { before, after: null }
@@ -1008,7 +1026,7 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
               : draw.fallback.length && !draw.rig.length))
           if (samples.length < 3) return false
           const last = samples.slice(-3)
-          const signature = draw => draw.rig.map(part => part.angle.toFixed(4)).join(',')
+          const signature = draw => draw.rig.map(part => part.rect + ':' + part.angle.toFixed(4)).join(',')
           return last.every(([, draw]) => signature(draw) === signature(last[0][1]))
             ? { phase: 1, settledFrames: last.map(([id]) => id) } : false
         }, { after: impactBaseline.frame, dir: manifest.direction, path }, { timeout: 15000 })
@@ -1146,7 +1164,7 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
         const owner = [...manifests.values()].find(clip => clip.hero === hero &&
           clip.direction === manifest.direction && clip.poses.includes(draw.pose))
         if (owner) {
-          assert.ok(draw.rig[0]?.src.endsWith(owner.urlPath), label + ' did not use the exact ' + draw.pose + ' atlas')
+          assert.ok(draw.rig[0]?.src.endsWith(bodyPath(owner, draw.pose)), label + ' did not use the exact ' + draw.pose + ' atlas')
           assertRigPaint(draw, hero, label)
         } else assert.ok(draw.fallback.length && !draw.rig.length, label + ' did not fall back for unsupported ' + draw.pose)
       }
@@ -1154,7 +1172,7 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
       assert.equal(reported?.pose, pose, label + ' preview is not the requested real preparation frame')
       const phaseSamples = list => new Set(list.map(({ draw }) => draw.action.actionPhase.toFixed(4))).size
       const angleSamples = list => new Set(list.filter(({ draw }) => draw.rig.length)
-        .map(({ draw }) => draw.rig.map(part => part.angle.toFixed(4)).join(','))).size
+        .map(({ draw }) => bodySignature(draw))).size
       actionEvidence = {
         direction: manifest.direction, windupFrames: windup.length, holdFrames: hold.length, releaseFrames: 1,
         orderedFrames: [windup[0].frame, hold[0].frame, release.frame],
@@ -1188,7 +1206,7 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
           actionOutcome.damageDelta > 0 && actionOutcome.resultKills > 0 && actionOutcome.victoryEffectActive &&
           live.every(draw => draw.mode === 'result' && draw.hp > 0),
         `${label} never observed a genuine boss kill and Quick victory`)
-        const angleSamples = expectRig ? new Set(owners.map(draw => draw.rig.map(part => part.angle.toFixed(4)).join(','))).size : null
+        const angleSamples = expectRig ? new Set(owners.map(bodySignature)).size : null
         assert.ok(actionEvidence.phaseSamples >= 3 && (!expectRig || angleSamples >= 2),
           `${label} did not progress through actual victory paints`)
         actionEvidence = { frames: live.length, ownedEffectFrames: owners.length, phaseSamples: actionEvidence.phaseSamples,
@@ -1236,7 +1254,7 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
       for (const draw of painted) assertRigPaint(draw, hero, label)
       assert.equal(data.imageInstances, data.decoded.length, `${label} re-created a rig image`)
       for (const [src, dimensions] of data.decoded) {
-        assert.deepEqual(dimensions, manifests.get(new URL(src).pathname)?.atlas, label)
+        assert.deepEqual(dimensions, bodyAtlas(new URL(src).pathname)?.atlas, label)
       }
       if (pose === 'run') {
         const running = painted.filter(draw => draw.pose === 'run')
@@ -1268,9 +1286,9 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
     if (expectRig || kind === 'failed' || combat || originalSideRun) {
       if (originalSideRun) assert.ok(reviewModules.length && selected.length >= minimumRunPaints &&
         selected.every(draw => draw.fallback.length && !draw.rig.length), label + ': original side-step ownership')
-      if (expectRig || kind === 'failed') assert.ok(requests.includes(manifest.urlPath), `${label} never requested the selected atlas`)
+      if (expectRig || kind === 'failed') assert.ok(requests.includes(path ?? bodyPath(manifest, pose)), `${label} never requested the selected atlas`)
       assert.equal(new Set(requests).size, requests.length, `${label} requested an atlas repeatedly`)
-      assert.ok(requests.every(path => manifests.get(path)?.hero === hero), `${label} requested another hero's atlas`)
+      assert.ok(requests.every(path => bodyAtlas(path)?.hero === hero), `${label} requested another hero's atlas`)
       assert.ok(initialization.every(change => !change.load || change.mode === 'play' ||
         ((impact === 'death' || victory) && change.mode === 'result' && expectRig && change.load.endsWith(path))),
       `${label} loaded an atlas outside battle or its canonical result`)
@@ -1283,7 +1301,8 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
     assert.deepEqual(errors, [], label)
     return {
       label, hero, direction: manifest?.direction, pose, browser: browser.version(), device, decoded: data.decoded, canvas: data.canvas,
-      ...(expectRig && manifest?.manifestSha256 ? { exactSource: {
+      ...(expectRig && path === sidePath ? { exactSource: { path, atlasSha256: sideStage.sha256, fullBody: true } }
+      : expectRig && manifest?.manifestSha256 ? { exactSource: {
         path: manifest.urlPath, manifestSha256: manifest.manifestSha256,
         atlasSha256: manifest.integrity?.webpSha256 ?? manifest.provenance?.atlasSha256,
         poseTrackSha256: poseTrackHash(manifest, pose),

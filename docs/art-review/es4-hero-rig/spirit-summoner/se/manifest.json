@@ -43,55 +43,55 @@
         "run": [
           [
             0.0,
-            0.09557328
+            0.06309924
           ],
           [
-            0.08333333333333333,
-            0.09746528
+            0.0625,
+            0.06451824
           ],
           [
-            0.16666666666666666,
-            0.1045616
+            0.15625,
+            0.07120052
           ],
           [
             0.25,
-            0.1133616
+            0.08088756
           ],
           [
-            0.3333333333333333,
-            0.1256728
+            0.34375,
+            0.09502168
           ],
           [
-            0.4166666666666667,
-            0.14025616
+            0.4375,
+            0.10525212
           ],
           [
             0.5,
-            0.13013616
+            0.09766212
           ],
           [
-            0.5833333333333334,
-            0.12095248
+            0.5625,
+            0.09077436
           ],
           [
-            0.6666666666666666,
-            0.11274736
+            0.65625,
+            0.08129896
           ],
           [
             0.75,
-            0.10922736
+            0.07675332
           ],
           [
-            0.8333333333333334,
-            0.10477104
+            0.84375,
+            0.07164228
           ],
           [
-            0.9166666666666666,
-            0.09953328
+            0.9375,
+            0.06606924
           ],
           [
             1.0,
-            0.09557328
+            0.06309924
           ]
         ],
         "cast": [
@@ -528,48 +528,48 @@
             0.01876512
           ],
           [
-            0.08333333333333333,
-            0.02164976
+            0.0625,
+            0.0209286
           ],
           [
-            0.16666666666666666,
-            0.03152688
+            0.15625,
+            0.03029224
           ],
           [
             0.25,
             0.04736688
           ],
           [
-            0.3333333333333333,
-            0.06110016
+            0.34375,
+            0.06249892
           ],
           [
-            0.4166666666666667,
-            0.07229024
+            0.4375,
+            0.06987024
           ],
           [
             0.5,
             0.06261024
           ],
           [
-            0.5833333333333334,
-            0.05175984
+            0.5625,
+            0.05447244
           ],
           [
-            0.6666666666666666,
-            0.04013328
+            0.65625,
+            0.0415866
           ],
           [
             0.75,
             0.03617328
           ],
           [
-            0.8333333333333334,
-            0.03057472
+            0.84375,
+            0.02970352
           ],
           [
-            0.9166666666666666,
-            0.02360512
+            0.9375,
+            0.02239512
           ],
           [
             1.0,
@@ -1007,55 +1007,55 @@
         "run": [
           [
             0.0,
-            0.2260992
+            0.03468821
           ],
           [
-            0.08333333333333333,
-            0.24491563
+            0.0625,
+            0.27151523
           ],
           [
-            0.16666666666666666,
-            0.23318229
+            0.15625,
+            0.59693953
           ],
           [
             0.25,
-            0.19299008
+            0.7133842
           ],
           [
-            0.3333333333333333,
-            0.15203627
+            0.34375,
+            0.63022733
           ],
           [
-            0.4166666666666667,
-            0.10750293
+            0.4375,
+            0.37526535
           ],
           [
             0.5,
-            0.06325504
+            0.12672014
           ],
           [
-            0.5833333333333334,
-            0.0462592
+            0.5625,
+            0.02135741
           ],
           [
-            0.6666666666666666,
-            0.05719253
+            0.65625,
+            0.00835244
           ],
           [
             0.75,
-            0.09434432
+            -0.02116936
           ],
           [
-            0.8333333333333334,
-            0.1473856
+            0.84375,
+            -0.03344142
           ],
           [
-            0.9166666666666666,
-            0.19271893
+            0.9375,
+            -0.01787654
           ],
           [
             1.0,
-            0.2260992
+            0.03468821
           ]
         ],
         "cast": [
@@ -1491,55 +1491,55 @@
         "run": [
           [
             0.0,
-            0.18343808
+            0.26131389
           ],
           [
-            0.08333333333333333,
-            0.14025515
+            0.0625,
+            0.13734631
           ],
           [
-            0.16666666666666666,
-            0.05305515
+            0.15625,
+            -0.08970518
           ],
           [
             0.25,
-            -0.06732736
+            -0.29428209
           ],
           [
-            0.3333333333333333,
-            -0.14690219
+            0.34375,
+            -0.36828617
           ],
           [
-            0.4166666666666667,
-            -0.17170219
+            0.4375,
+            -0.29020554
           ],
           [
             0.5,
-            -0.14331136
+            -0.1692067
           ],
           [
-            0.5833333333333334,
-            -0.08091435
+            0.5625,
+            -0.08296712
           ],
           [
-            0.6666666666666666,
-            0.00175232
+            0.65625,
+            0.01295337
           ],
           [
             0.75,
-            0.09600832
+            0.14472159
           ],
           [
-            0.8333333333333334,
-            0.16351104
+            0.84375,
+            0.24480283
           ],
           [
-            0.9166666666666666,
-            0.19284437
+            0.9375,
+            0.28176135
           ],
           [
             1.0,
-            0.18343808
+            0.26131389
           ]
         ],
         "cast": [
@@ -1909,48 +1909,48 @@
             0.06261024
           ],
           [
-            0.08333333333333333,
-            0.05175984
+            0.0625,
+            0.05447244
           ],
           [
-            0.16666666666666666,
-            0.04013328
+            0.15625,
+            0.0415866
           ],
           [
             0.25,
             0.03617328
           ],
           [
-            0.3333333333333333,
-            0.03057472
+            0.34375,
+            0.02970352
           ],
           [
-            0.4166666666666667,
-            0.02360512
+            0.4375,
+            0.02239512
           ],
           [
             0.5,
             0.01876512
           ],
           [
-            0.5833333333333334,
-            0.02164976
+            0.5625,
+            0.0209286
           ],
           [
-            0.6666666666666666,
-            0.03152688
+            0.65625,
+            0.03029224
           ],
           [
             0.75,
             0.04736688
           ],
           [
-            0.8333333333333334,
-            0.06110016
+            0.84375,
+            0.06249892
           ],
           [
-            0.9166666666666666,
-            0.07229024
+            0.9375,
+            0.06987024
           ],
           [
             1.0,
@@ -2388,55 +2388,55 @@
         "run": [
           [
             0.0,
-            0.06325504
+            0.2089687
           ],
           [
-            0.08333333333333333,
-            0.0462592
+            0.0625,
+            0.06815076
           ],
           [
-            0.16666666666666666,
-            0.05719253
+            0.15625,
+            0.03729311
           ],
           [
             0.25,
-            0.09434432
+            0.06506423
           ],
           [
-            0.3333333333333333,
-            0.1473856
+            0.34375,
+            0.1218225
           ],
           [
-            0.4166666666666667,
-            0.19271893
+            0.4375,
+            0.18108414
           ],
           [
             0.5,
-            0.2260992
+            0.19597342
           ],
           [
-            0.5833333333333334,
-            0.24491563
+            0.5625,
+            0.40809161
           ],
           [
-            0.6666666666666666,
-            0.23318229
+            0.65625,
+            0.73108263
           ],
           [
             0.75,
-            0.19299008
+            0.86698598
           ],
           [
-            0.8333333333333334,
-            0.15203627
+            0.84375,
+            0.77821695
           ],
           [
-            0.9166666666666666,
-            0.10750293
+            0.9375,
+            0.49812689
           ],
           [
             1.0,
-            0.06325504
+            0.2089687
           ]
         ],
         "cast": [
@@ -2872,55 +2872,55 @@
         "run": [
           [
             0.0,
-            -0.14331136
+            -0.2255408
           ],
           [
-            0.08333333333333333,
-            -0.08091435
+            0.0625,
+            -0.10591628
           ],
           [
-            0.16666666666666666,
-            0.00175232
+            0.15625,
+            0.00289676
           ],
           [
             0.25,
-            0.09600832
+            0.11169056
           ],
           [
-            0.3333333333333333,
-            0.16351104
+            0.34375,
+            0.18330618
           ],
           [
-            0.4166666666666667,
-            0.19284437
+            0.4375,
+            0.200884
           ],
           [
             0.5,
-            0.18343808
+            0.19811694
           ],
           [
-            0.5833333333333334,
-            0.14025515
+            0.5625,
+            0.05769656
           ],
           [
-            0.6666666666666666,
-            0.05305515
+            0.65625,
+            -0.21385111
           ],
           [
             0.75,
-            -0.06732736
+            -0.45407665
           ],
           [
-            0.8333333333333334,
-            -0.14690219
+            0.84375,
+            -0.52079222
           ],
           [
-            0.9166666666666666,
-            -0.17170219
+            0.9375,
+            -0.39925519
           ],
           [
             1.0,
-            -0.14331136
+            -0.2255408
           ]
         ],
         "cast": [
@@ -4787,51 +4787,51 @@
         "cast": [
           [
             0,
-            -0.14952
+            -0.11452
           ],
           [
             0.038,
-            -0.14952
+            -0.11452
           ],
           [
             0.07,
-            -0.17538563
+            -0.14038563
           ],
           [
             0.12,
-            -0.22711688
+            -0.19211688
           ],
           [
             0.18,
-            -0.27756875
+            -0.26889977
           ],
           [
             0.25,
-            -0.32910531
+            -0.36410531
           ],
           [
             0.32,
-            -0.30145969
+            -0.33284328
           ],
           [
             0.42,
-            -0.25869333
+            -0.28389333
           ],
           [
             0.56,
-            -0.17285778
+            -0.18876375
           ],
           [
             0.68,
-            -0.11821425
+            -0.12376769
           ],
           [
             0.78,
-            -0.07682925
+            -0.08084201
           ],
           [
             0.89,
-            -0.03953654
+            -0.04109148
           ],
           [
             1,
@@ -4845,47 +4845,47 @@
           ],
           [
             0.045,
-            -0.21312
+            -0.20765125
           ],
           [
             0.085,
-            -0.21312
+            -0.19707683
           ],
           [
             0.15,
-            -0.31713625
+            -0.28472884
           ],
           [
             0.22,
-            -0.42893571
+            -0.40276973
           ],
           [
             0.3,
-            -0.55579286
+            -0.57264471
           ],
           [
             0.37,
-            -0.62038594
+            -0.65527929
           ],
           [
             0.46,
-            -0.59603531
+            -0.62386079
           ],
           [
             0.58,
-            -0.508935
+            -0.52998685
           ],
           [
             0.69,
-            -0.396825
+            -0.40855024
           ],
           [
             0.8,
-            -0.277167
+            -0.28026275
           ],
           [
             0.89,
-            -0.1519775
+            -0.15383648
           ],
           [
             1,
@@ -4899,65 +4899,65 @@
           ],
           [
             0.12,
-            0.0324
+            0.0342144
           ],
           [
             0.24,
-            0.0548
+            0.0602432
           ],
           [
             0.36,
-            0.05835789
+            0.06652269
           ],
           [
             0.49,
-            0.02572105
+            0.035737
           ],
           [
             0.61,
-            -0.0268
+            -0.01090545
           ],
           [
             0.74,
-            -0.0823
+            -0.05795576
           ],
           [
             0.87,
-            -0.1278
+            -0.09600505
           ],
           [
             1,
-            -0.1395
+            -0.1045
           ]
         ],
         "hold": [
           [
             0,
-            -0.1395
+            -0.1045
           ],
           [
             0.14,
-            -0.14024118
+            -0.10524118
           ],
           [
             0.3,
-            -0.14224737
+            -0.10724737
           ],
           [
             0.48,
-            -0.14445
+            -0.10945
           ],
           [
             0.66,
-            -0.14650435
+            -0.11150435
           ],
           [
             0.83,
-            -0.1485
+            -0.1135
           ],
           [
             1,
-            -0.14952
+            -0.11452
           ]
         ],
         "dash": [
@@ -6563,51 +6563,51 @@
         "cast": [
           [
             0,
-            -0.09612
+            -0.04912
           ],
           [
             0.038,
-            -0.09612
+            -0.04912
           ],
           [
             0.07,
-            -0.11336375
+            -0.06636375
           ],
           [
             0.12,
-            -0.14785125
+            -0.10085125
           ],
           [
             0.18,
-            -0.185565
+            -0.1739238
           ],
           [
             0.25,
-            -0.22483625
+            -0.27183625
           ],
           [
             0.32,
-            -0.20770375
+            -0.24984743
           ],
           [
             0.42,
-            -0.18193083
+            -0.21577083
           ],
           [
             0.56,
-            -0.13555194
+            -0.15691139
           ],
           [
             0.68,
-            -0.0976775
+            -0.10513497
           ],
           [
             0.78,
-            -0.0665275
+            -0.07191606
           ],
           [
             0.89,
-            -0.03435913
+            -0.0364472
           ],
           [
             1,
@@ -6621,47 +6621,47 @@
           ],
           [
             0.045,
-            -0.16761
+            -0.16026625
           ],
           [
             0.085,
-            -0.16761
+            -0.14606632
           ],
           [
             0.15,
-            -0.266215
+            -0.22269648
           ],
           [
             0.22,
-            -0.36665679
+            -0.33151962
           ],
           [
             0.3,
-            -0.45735964
+            -0.47998927
           ],
           [
             0.37,
-            -0.50196281
+            -0.5488196
           ],
           [
             0.46,
-            -0.47886094
+            -0.51622659
           ],
           [
             0.58,
-            -0.409035
+            -0.43730463
           ],
           [
             0.69,
-            -0.3210675
+            -0.33681282
           ],
           [
             0.8,
-            -0.2246085
+            -0.22876565
           ],
           [
             0.89,
-            -0.12337958
+            -0.12587593
           ],
           [
             1,
@@ -6675,65 +6675,65 @@
           ],
           [
             0.12,
-            -0.03471429
+            -0.03227781
           ],
           [
             0.24,
-            -0.0605
+            -0.05319056
           ],
           [
             0.36,
-            -0.08407895
+            -0.07311479
           ],
           [
             0.49,
-            -0.10871053
+            -0.09526054
           ],
           [
             0.61,
-            -0.1265
+            -0.10515589
           ],
           [
             0.74,
-            -0.1342
+            -0.10150917
           ],
           [
             0.87,
-            -0.1251
+            -0.08240393
           ],
           [
             1,
-            -0.1044
+            -0.0574
           ]
         ],
         "hold": [
           [
             0,
-            -0.1044
+            -0.0574
           ],
           [
             0.14,
-            -0.10365882
+            -0.05665882
           ],
           [
             0.3,
-            -0.10288421
+            -0.05588421
           ],
           [
             0.48,
-            -0.1017
+            -0.0547
           ],
           [
             0.66,
-            -0.10033043
+            -0.05333043
           ],
           [
             0.83,
-            -0.099
+            -0.052
           ],
           [
             1,
-            -0.09612
+            -0.04912
           ]
         ],
         "dash": [
@@ -7744,7 +7744,10 @@
         20.16471,
         470.21867
       ],
-      "motion": 0
+      "motion": 0,
+      "supportPoses": [
+        "death"
+      ]
     }
   ],
   "provenance": {
@@ -7755,7 +7758,7 @@
       1792
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Independent ImageGen crops 1bf44ef9-273a-425b-95c0-011949d315d7 SHA-256 02f68c179deb0d0c78d8ab2a2efe77eab0942f6ad41f31b90e763ebc84edb307 and icy-blue staff prop b2be6990-2f54-4561-b3b9-aef73a3caf0a SHA-256 24a7d32d630f5450fa4d5f3874f9651d3d4afe549d2c26d422c9897e6109940d; exact in-game SE cell of src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp used as the character and prop identity reference. Original-pixel isolation of native-alpha sources; draw sizing is runtime only. Anatomically right staff and left open casting hand. The same unscaled staff source is stored as crown and shaft crops with a 4 px overlap concealed by the closed grip; both remain rigid children of the same socket. The stationary leg layers are split at overlapping cuts behind the torso train where the seams are fully covered. No companion, projectile, or extra glow baked into the body. Exact-facing idle and ordinary run Battle review only, no gameplay change. A verified 4 px padded deterministic bottom-left layout preserves both cropped textures and the fixed memory cap. The run uses matched SE authored source poses (src/assets/es2/production/heroes/spirit-summoner/candidates/run-se-keyframes-2026-11-29-batch-55/run-southeast-battle-a01-source.webp SHA-256 85248fb38df0b63eaf5fa2600772991486a324534521f4900915eb313533a939; src/assets/es2/production/heroes/spirit-summoner/candidates/run-se-keyframes-2026-11-29-batch-55/run-southeast-battle-a02-source.webp SHA-256 0c4fe426071c948296787e3238a56ddd9e4b6821696ebaa2abcd4239ee6ad5ac) as silhouette/joint references. The near and far ankles are separated at the sewn drape using native-alpha cuts and guarded native-pixel overlap across the upper knee and inner hem. Independent nine-point cyclic hip, knee, arm and sleeve angles drive a real two-step alternation. Invisible foot anchors follow each shin for ground contact; both cold-blue staff layers remain rigidly attached to the original right grip. Native dimensions and the complete prior idle silhouette are retained. Dash, hurt, death and victory stay on the existing same-hero fallback. Basic cast and Q are distinct right-staff / free-left-hand angular choreographies at the exact SE view, using existing east action studies for staff, palm and shoulder pose reference only (src/assets/es2/production/heroes/spirit-summoner/candidates/attack-e-keyframes-2026-11-26-batch-28/cast-release-key-a-source.webp SHA-256 7e87c88b0ddbb8b3cc601cf322c4b5dbd4cc2106d39b691074e07d82c395a47a; src/assets/es2/production/heroes/spirit-summoner/candidates/attack-e-keyframes-2026-11-27-batch-31/cast-windup-identity-b-source.webp SHA-256 6d2557b2e0dc0b02cb736e8b4e39dfc6193f1612545c93324fd18299784e3888; src/assets/es2/production/heroes/spirit-summoner/candidates/special-e-keyframes-2026-11-27-batch-35/summon-recovery-identity-a-source.webp SHA-256 2c77da26fbecc2daa84125d06bdd2c06aef58f0d26b76d46234c1b5f2252d7bc; src/assets/es2/production/heroes/spirit-summoner/candidates/special-e-keyframes-2026-11-27-batch-36/summon-release-identity-a-source.webp SHA-256 eb66e861e362087d8d7309ccf901ddacaf9483c935ae27cf1ab71c2fd839edc5; src/assets/es2/production/heroes/spirit-summoner/candidates/special-e-keyframes-2026-11-27-batch-38/summon-forward-identity-b-source.webp SHA-256 db2e7df24ce89c0c740a8059ae623ce253fd534166ac16f89edecfa0162b8a50); no source image mirrored, moved into this atlas, or used as VFX. Basic cast is a short forward release and settled recovery. Special has a broader two-arm summon lift, elevated head and delayed cloth settle. The regular Cast clock and Q phase map are authoritative. Independent arcane projectile, physical hit, guardian effect, cooldown and damage remain in Battle; no particles, orb, companion or cloth overlays are baked into these tracks. Unsupported directions and unregistered poses continue to fall back. SE natural windup is a one-shot counterload of the anatomically right icy staff: the crown draws back while the free left hand gathers, then reopens toward the actual SE cast line. Hold is a short braced alignment, never a loop or a release. Each active joint matches windup endpoint to hold entry and hold exit to the verified SE basic-cast entry; the rigid staff layers share a single right-grip transform throughout. The real cooldown, underlying locomotion phase and projectile launch rules are unchanged. No companions, premature bolt, glow or particles are included in the pose. Native atlas, idle/run/cast/Q tracks, alpha and ground sockets are unchanged. Windup and hold remain QA_PENDING. Natural Battle retarget: canonical-scale canvas calibration without bitmap resampling, softened planted gait and contact recoil, joined prep/release, independently authored casting roles and rigid right-hand implement. Spirit Summoner uses a deliberate free-sleeve spirit cue with the icy staff held steady; the wisp remains an independent game effect. Gameplay timings, hitboxes, effects, all native atlas bytes and review status are unchanged. Contour-measured nonpainting train contacts preserve the ground plane under the long robe during a fall; no collision, hero feet timing or amount of cloth painted changes.",
+    "sourceNote": "Independent ImageGen crops 1bf44ef9-273a-425b-95c0-011949d315d7 SHA-256 02f68c179deb0d0c78d8ab2a2efe77eab0942f6ad41f31b90e763ebc84edb307 and icy-blue staff prop b2be6990-2f54-4561-b3b9-aef73a3caf0a SHA-256 24a7d32d630f5450fa4d5f3874f9651d3d4afe549d2c26d422c9897e6109940d; exact in-game SE cell of src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp used as the character and prop identity reference. Original-pixel isolation of native-alpha sources; draw sizing is runtime only. Anatomically right staff and left open casting hand. The same unscaled staff source is stored as crown and shaft crops with a 4 px overlap concealed by the closed grip; both remain rigid children of the same socket. The stationary leg layers are split at overlapping cuts behind the torso train where the seams are fully covered. No companion, projectile, or extra glow baked into the body. Exact-facing idle and ordinary run Battle review only, no gameplay change. A verified 4 px padded deterministic bottom-left layout preserves both cropped textures and the fixed memory cap. The run uses matched SE authored source poses (src/assets/es2/production/heroes/spirit-summoner/candidates/run-se-keyframes-2026-11-29-batch-55/run-southeast-battle-a01-source.webp SHA-256 85248fb38df0b63eaf5fa2600772991486a324534521f4900915eb313533a939; src/assets/es2/production/heroes/spirit-summoner/candidates/run-se-keyframes-2026-11-29-batch-55/run-southeast-battle-a02-source.webp SHA-256 0c4fe426071c948296787e3238a56ddd9e4b6821696ebaa2abcd4239ee6ad5ac) as silhouette/joint references. The near and far ankles are separated at the sewn drape using native-alpha cuts and guarded native-pixel overlap across the upper knee and inner hem. Independent nine-point cyclic hip, knee, arm and sleeve angles drive a real two-step alternation. Invisible foot anchors follow each shin for ground contact; both cold-blue staff layers remain rigidly attached to the original right grip. Native dimensions and the complete prior idle silhouette are retained. Dash, hurt, death and victory stay on the existing same-hero fallback. Basic cast and Q are distinct right-staff / free-left-hand angular choreographies at the exact SE view, using existing east action studies for staff, palm and shoulder pose reference only (src/assets/es2/production/heroes/spirit-summoner/candidates/attack-e-keyframes-2026-11-26-batch-28/cast-release-key-a-source.webp SHA-256 7e87c88b0ddbb8b3cc601cf322c4b5dbd4cc2106d39b691074e07d82c395a47a; src/assets/es2/production/heroes/spirit-summoner/candidates/attack-e-keyframes-2026-11-27-batch-31/cast-windup-identity-b-source.webp SHA-256 6d2557b2e0dc0b02cb736e8b4e39dfc6193f1612545c93324fd18299784e3888; src/assets/es2/production/heroes/spirit-summoner/candidates/special-e-keyframes-2026-11-27-batch-35/summon-recovery-identity-a-source.webp SHA-256 2c77da26fbecc2daa84125d06bdd2c06aef58f0d26b76d46234c1b5f2252d7bc; src/assets/es2/production/heroes/spirit-summoner/candidates/special-e-keyframes-2026-11-27-batch-36/summon-release-identity-a-source.webp SHA-256 eb66e861e362087d8d7309ccf901ddacaf9483c935ae27cf1ab71c2fd839edc5; src/assets/es2/production/heroes/spirit-summoner/candidates/special-e-keyframes-2026-11-27-batch-38/summon-forward-identity-b-source.webp SHA-256 db2e7df24ce89c0c740a8059ae623ce253fd534166ac16f89edecfa0162b8a50); no source image mirrored, moved into this atlas, or used as VFX. Basic cast is a short forward release and settled recovery. Special has a broader two-arm summon lift, elevated head and delayed cloth settle. The regular Cast clock and Q phase map are authoritative. Independent arcane projectile, physical hit, guardian effect, cooldown and damage remain in Battle; no particles, orb, companion or cloth overlays are baked into these tracks. Unsupported directions and unregistered poses continue to fall back. SE natural windup is a one-shot counterload of the anatomically right icy staff: the crown draws back while the free left hand gathers, then reopens toward the actual SE cast line. Hold is a short braced alignment, never a loop or a release. Each active joint matches windup endpoint to hold entry and hold exit to the verified SE basic-cast entry; the rigid staff layers share a single right-grip transform throughout. The real cooldown, underlying locomotion phase and projectile launch rules are unchanged. No companions, premature bolt, glow or particles are included in the pose. Native atlas, idle/run/cast/Q tracks, alpha and ground sockets are unchanged. Windup and hold remain QA_PENDING. Natural Battle retarget: canonical-scale canvas calibration without bitmap resampling, softened planted gait and contact recoil, joined prep/release, independently authored casting roles and rigid right-hand implement. Spirit Summoner uses a deliberate free-sleeve spirit cue with the icy staff held steady; the wisp remains an independent game effect. Gameplay timings, hitboxes, effects, all native atlas bytes and review status are unchanged. Contour-measured nonpainting train contacts preserve the ground plane under the long robe during a fall; no collision, hero feet timing or amount of cloth painted changes. Follow-up footfall authoring: alternate two anatomical boot contacts with knee flexion on swing; keep the loose train out of unsupported run phases. Spirit Summoner lifts the free sleeve to cue the wisp while resting the staff at the original grip. Uses the same native painted source and leaves gameplay timing untouched.",
     "authoredBodyBounds": [
       16.070588235294117,
       11.610837438423646,
@@ -7806,5 +7809,6 @@
     "decodedAtlasBytes": 5124540,
     "webpSha256": "d57066468956abb5c6965d3a3e0c598f8c1dbdd084e92a1669bcab720f187f4c",
     "webpBytes": 317116
-  }
+  },
+  "relativeRunContact": true
 }

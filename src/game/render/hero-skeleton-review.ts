@@ -1,4 +1,7 @@
-import { createHeroSkeleton, type HeroRigClip } from './hero-skeleton'
+import { createHeroSkeleton, type HeroRigClip, type HeroSkeleton } from './hero-skeleton'
+import { createShadowbladeSideStage } from './shadowblade-side-stage'
+import shadowbladeSideUrl from '../../../docs/art-review/es4-hero-rig/shadowblade/side-stage/shadowblade-side-stage.webp?url'
+import shadowbladeSideFrames from '../../../docs/art-review/es4-hero-rig/shadowblade/side-stage/frames.json'
 
 const manifests = import.meta.glob<Omit<HeroRigClip, 'url'>>(
   '../../../docs/art-review/es4-hero-rig/**/manifest.json',
@@ -9,11 +12,29 @@ const atlasUrls = import.meta.glob<string>(
   { eager: true, import: 'default', query: '?url' },
 )
 
-export function createHeroSkeletonReview() {
+export function createHeroSkeletonReview(): HeroSkeleton {
   const clips: HeroRigClip[] = []
   for (const [path, manifest] of Object.entries(manifests)) {
     const url = atlasUrls[path.replace(/manifest\.json$/, 'hero-rig-atlas.webp')]
     if (url) clips.push({ ...manifest, url })
   }
-  return createHeroSkeleton(clips, true, undefined, { originalShadowbladeSideRun: true })
+  const skeleton = createHeroSkeleton(clips, true, undefined, { originalShadowbladeSideRun: true })
+  const sideStage = createShadowbladeSideStage(shadowbladeSideUrl, shadowbladeSideFrames)
+  let usedStage = false
+  return {
+    clear() {
+      sideStage.clear()
+      skeleton.clear()
+      usedStage = false
+    },
+    draw(ctx, hero, anim, clock) {
+      if (sideStage.draw(ctx, hero, anim, clock)) {
+        usedStage = true
+        return true
+      }
+      usedStage = false
+      return skeleton.draw(ctx, hero, anim, clock)
+    },
+    launchSocket: () => usedStage ? undefined : skeleton.launchSocket(),
+  }
 }

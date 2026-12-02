@@ -95,19 +95,27 @@
           ],
           [
             0.11,
-            -0.02
+            -0.016364
           ],
           [
-            0.32,
-            -0.142
+            0.22,
+            -0.072286
           ],
           [
-            0.56,
-            -0.13
+            0.335,
+            -0.14125
           ],
           [
-            0.79,
-            -0.058
+            0.49,
+            -0.133
+          ],
+          [
+            0.645,
+            -0.120609
+          ],
+          [
+            0.82,
+            -0.064261
           ],
           [
             1,
@@ -371,19 +379,27 @@
           ],
           [
             0.11,
-            -0.065
+            -0.053182
           ],
           [
-            0.32,
-            -0.245
+            0.22,
+            -0.142143
           ],
           [
-            0.56,
-            -0.222
+            0.335,
+            -0.243562
           ],
           [
-            0.79,
-            -0.077
+            0.49,
+            -0.22775
+          ],
+          [
+            0.645,
+            -0.203087
+          ],
+          [
+            0.82,
+            -0.089609
           ],
           [
             1,
@@ -647,19 +663,27 @@
           ],
           [
             0.11,
-            0.055
+            0.045
           ],
           [
-            0.32,
-            0.19
+            0.22,
+            0.112857
           ],
           [
-            0.56,
-            0.176
+            0.335,
+            0.189125
           ],
           [
-            0.79,
-            0.058
+            0.49,
+            0.1795
+          ],
+          [
+            0.645,
+            0.160609
+          ],
+          [
+            0.82,
+            0.068261
           ],
           [
             1,
@@ -923,19 +947,27 @@
           ],
           [
             0.11,
-            0.045
+            0.036818
           ],
           [
-            0.32,
-            0.227
+            0.22,
+            0.123
           ],
           [
-            0.56,
-            0.195
+            0.335,
+            0.225
           ],
           [
-            0.79,
-            0.073
+            0.49,
+            0.203
+          ],
+          [
+            0.645,
+            0.179087
+          ],
+          [
+            0.82,
+            0.083609
           ],
           [
             1,
@@ -1199,19 +1231,27 @@
           ],
           [
             0.11,
-            -0.04
+            -0.032727
           ],
           [
-            0.32,
-            -0.164
+            0.22,
+            -0.093143
           ],
           [
-            0.56,
-            -0.139
+            0.335,
+            -0.162438
           ],
           [
-            0.79,
-            -0.051
+            0.49,
+            -0.14525
+          ],
+          [
+            0.645,
+            -0.127522
+          ],
+          [
+            0.82,
+            -0.058652
           ],
           [
             1,
@@ -1475,19 +1515,27 @@
           ],
           [
             0.11,
-            -0.045
+            -0.079978
           ],
           [
-            0.32,
-            -0.11
+            0.22,
+            -0.322764
           ],
           [
-            0.56,
-            -0.095
+            0.335,
+            -0.478178
           ],
           [
-            0.79,
-            -0.035
+            0.49,
+            -0.459161
+          ],
+          [
+            0.645,
+            -0.331095
+          ],
+          [
+            0.82,
+            -0.108895
           ],
           [
             1,
@@ -1722,19 +1770,27 @@
           ],
           [
             0.11,
-            -0.028
+            -0.013477
           ],
           [
-            0.32,
-            -0.085
+            0.22,
+            0.042649
           ],
           [
-            0.56,
-            -0.069
+            0.335,
+            0.069841
           ],
           [
-            0.79,
-            -0.023
+            0.49,
+            0.073989
+          ],
+          [
+            0.645,
+            0.033093
+          ],
+          [
+            0.82,
+            -0.01091
           ],
           [
             1,
@@ -2009,19 +2065,27 @@
           ],
           [
             0.11,
-            0.046
+            0.037636
           ],
           [
-            0.32,
-            0.125
+            0.22,
+            0.079857
           ],
           [
-            0.56,
-            0.101
+            0.335,
+            0.1235
           ],
           [
-            0.79,
-            0.043
+            0.49,
+            0.107
+          ],
+          [
+            0.645,
+            0.093435
+          ],
+          [
+            0.82,
+            0.048043
           ],
           [
             1,
@@ -2285,19 +2349,27 @@
           ],
           [
             0.11,
-            0.028
+            0.022909
           ],
           [
-            0.32,
-            0.153
+            0.22,
+            0.081571
           ],
           [
-            0.56,
-            0.14
+            0.335,
+            0.152188
           ],
           [
-            0.79,
-            0.048
+            0.49,
+            0.14325
+          ],
+          [
+            0.645,
+            0.128
+          ],
+          [
+            0.82,
+            0.056
           ],
           [
             1,
@@ -2729,19 +2801,27 @@
           ],
           [
             0.11,
-            0.014
+            0.011455
           ],
           [
-            0.32,
-            0.073
+            0.22,
+            0.039286
           ],
           [
-            0.56,
-            0.068
+            0.335,
+            0.072688
           ],
           [
-            0.79,
-            0.024
+            0.49,
+            0.06925
+          ],
+          [
+            0.645,
+            0.062261
+          ],
+          [
+            0.82,
+            0.027826
           ],
           [
             1,
@@ -3005,19 +3085,27 @@
           ],
           [
             0.11,
-            -0.027
+            -0.022091
           ],
           [
-            0.32,
-            -0.08
+            0.22,
+            -0.049714
           ],
           [
-            0.56,
-            -0.065
+            0.335,
+            -0.079063
           ],
           [
-            0.79,
-            -0.024
+            0.49,
+            -0.06875
+          ],
+          [
+            0.645,
+            -0.059652
+          ],
+          [
+            0.82,
+            -0.027565
           ],
           [
             1,
@@ -3259,19 +3347,27 @@
           ],
           [
             0.11,
-            -0.08
+            -0.065455
           ],
           [
-            0.32,
-            -0.28
+            0.22,
+            -0.165714
           ],
           [
-            0.56,
-            -0.231
+            0.335,
+            -0.276938
           ],
           [
-            0.79,
-            -0.079
+            0.49,
+            -0.24325
+          ],
+          [
+            0.645,
+            -0.211174
+          ],
+          [
+            0.82,
+            -0.092217
           ],
           [
             1,
@@ -3484,19 +3580,27 @@
           ],
           [
             0.11,
-            0.05
+            0.074095
           ],
           [
-            0.32,
-            0.19
+            0.22,
+            0.262342
           ],
           [
-            0.56,
-            0.151
+            0.335,
+            0.399379
           ],
           [
-            0.79,
-            0.065
+            0.49,
+            0.370744
+          ],
+          [
+            0.645,
+            0.285236
+          ],
+          [
+            0.82,
+            0.124221
           ],
           [
             1,
@@ -3696,7 +3800,7 @@
       1792
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Independently generated OpenAI ImageGen E body sheet 4ad42390-9b7b-4355-8dfd-a534081f0e56 PNG SHA-256 ac2739fd10f904af5de628f86cc0fb48023cf49dce182f6350d1202a47e673a6, dimensions 1254×1254. Exact canonical active Battle idle cell from src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp supplied as reference. Native unchanged source pixels inside isolated silhouette crops; stray alpha outside each component removed. Anatomical right sword, left shield. B110 independent right sword paladin-nw-sword.webp WebP SHA-256 af33db4b2e2812697a819a2d5f0b046c541bf4337d79d53ecbe41ddf1985ab44, turned without interpolation; left far shield uses existing B110 opaque rear view paladin-nw-shield-rear.webp WebP SHA-256 d97817ecfc6fce95132a09ba87c780df2d0ac183303e424b53a37b6f69d8696d; no face emblem visible in the occluded canonical rear or side pose. Idle silhouette retained. Knees separated only at the original armor seam with 20-pixel opaque-only overlap and unchanged original rest alpha. Direction not mirrored. Authored exact E ordinary run only with independent knee/hip and shoulder/forearm loop tracks, unchanged anatomical left shield/right sword, shin-parented fixed foot contacts and no baked effects. The right-facing side profile shows separate near/far heel sweeps, a counter-swinging rigid right sword, and a steady far left rear shield. Art and motion remain QA_PENDING. Independently keyed exact-east ordinary right sword attack with a raised anticipation, horizontal profile release and planted recovery, guided by the east Batch 29 windup/strike references. Separate Holy Bulwark Q shifts the far anatomical-left shield forward while keeping its canonical dark reverse profile and bezel overlap; the near anatomical-right sword lowers as a counterbalance. Existing native parts, stance and run are unchanged. No baked swipe, Barrier, cooldown, gameplay damage or other effects. Natural Battle calibration: painted boot-sole contacts, direction-specific body footprint and continuous held-to-release hand posture calibrated in the exact native pixels. Original atlas and anatomical equipment bindings retained; no effects or gameplay authored.",
+    "sourceNote": "Independently generated OpenAI ImageGen E body sheet 4ad42390-9b7b-4355-8dfd-a534081f0e56 PNG SHA-256 ac2739fd10f904af5de628f86cc0fb48023cf49dce182f6350d1202a47e673a6, dimensions 1254×1254. Exact canonical active Battle idle cell from src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp supplied as reference. Native unchanged source pixels inside isolated silhouette crops; stray alpha outside each component removed. Anatomical right sword, left shield. B110 independent right sword paladin-nw-sword.webp WebP SHA-256 af33db4b2e2812697a819a2d5f0b046c541bf4337d79d53ecbe41ddf1985ab44, turned without interpolation; left far shield uses existing B110 opaque rear view paladin-nw-shield-rear.webp WebP SHA-256 d97817ecfc6fce95132a09ba87c780df2d0ac183303e424b53a37b6f69d8696d; no face emblem visible in the occluded canonical rear or side pose. Idle silhouette retained. Knees separated only at the original armor seam with 20-pixel opaque-only overlap and unchanged original rest alpha. Direction not mirrored. Authored exact E ordinary run only with independent knee/hip and shoulder/forearm loop tracks, unchanged anatomical left shield/right sword, shin-parented fixed foot contacts and no baked effects. The right-facing side profile shows separate near/far heel sweeps, a counter-swinging rigid right sword, and a steady far left rear shield. Art and motion remain QA_PENDING. Independently keyed exact-east ordinary right sword attack with a raised anticipation, horizontal profile release and planted recovery, guided by the east Batch 29 windup/strike references. Separate Holy Bulwark Q shifts the far anatomical-left shield forward while keeping its canonical dark reverse profile and bezel overlap; the near anatomical-right sword lowers as a counterbalance. Existing native parts, stance and run are unchanged. No baked swipe, Barrier, cooldown, gameplay damage or other effects. Natural Battle calibration: painted boot-sole contacts, direction-specific body footprint and continuous held-to-release hand posture calibrated in the exact native pixels. Original atlas and anatomical equipment bindings retained; no effects or gameplay authored. Bulwark uses an explicit left shield lift-and-brace while the sword remains the opposing counterweight.",
     "authoredBodyBounds": [
       46.93700787401575,
       18.506912442396313,

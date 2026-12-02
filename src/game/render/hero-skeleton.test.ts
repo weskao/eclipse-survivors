@@ -244,6 +244,33 @@ describe('hero skeleton body pass', () => {
     expect(offsets.mock.calls[0]![1]).toBeCloseTo(4 - (60 - 8) * (20 / 64))
   })
 
+  it('uses fall-only markers for collapse and preserves different sole rest depths while running', () => {
+    const { image, factory } = createImage()
+    Object.assign(image, { complete: true, naturalWidth: 64, naturalHeight: 64 })
+    const bones: HeroRigClip['bones'] = [
+      { ...clip.bones[1]!, motion: 0 },
+      { ...clip.bones[0]!, parent: 0, pivot: [40, 40], role: 'foot', angles: {
+        run: [[0, 0], [.5, -Math.PI / 2], [1, 0]],
+        death: [[0, 0], [1, -Math.PI / 2]],
+      } },
+      { parent: 1, pivot: [30, 42], role: 'foot' },
+      { parent: 0, pivot: [41, 48], role: 'foot' },
+      { parent: 1, pivot: [12, 60], role: 'foot', supportPoses: ['death'] },
+    ]
+    const poses = [...clip.poses, 'run', 'death'] as const
+    const sample = (pose: 'run' | 'death', relativeRunContact: boolean) => {
+      const { ctx } = createFakeCtx()
+      const translate = vi.spyOn(ctx, 'translate')
+      const rig = createHeroSkeleton([{ ...clip, poses, bones, relativeRunContact }], true, factory)
+      expect(rig.draw(ctx, 'shadowblade', { ...anim, pose, phase: pose === 'run' ? .5 : 1 }, 0)).toBe(true)
+      return translate.mock.calls[0]![1]
+    }
+    const y = (correction: number) => 4 - (60 - correction) * 20 / 64
+    expect(sample('run', false)).toBeCloseTo(y(-2))
+    expect(sample('run', true)).toBeCloseTo(y(-8))
+    expect(sample('death', true)).toBeCloseTo(y(-8))
+  })
+
   it('pulls the Ranger string to the authored finger on hold and releases it within the same draw', () => {
     const { image, factory } = createImage()
     Object.assign(image, { complete: true, naturalWidth: 64, naturalHeight: 64 })

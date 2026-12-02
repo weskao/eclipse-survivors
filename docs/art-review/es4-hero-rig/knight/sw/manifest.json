@@ -115,35 +115,39 @@
         "special": [
           [
             0,
-            0.012
+            0
           ],
           [
-            0.061,
-            0.06
+            0.075,
+            0.04741
           ],
           [
-            0.129,
-            0.104
+            0.165,
+            0.085235
           ],
           [
-            0.18,
-            0.1
+            0.245,
+            0.09625
           ],
           [
-            0.216,
-            0.055
+            0.31,
+            0.035235
           ],
           [
-            0.352,
-            0.013
+            0.405,
+            0.003337
           ],
           [
-            0.542,
-            -0.014
+            0.53,
+            -0.013751
           ],
           [
-            0.767,
-            -0.012
+            0.68,
+            -0.012418
+          ],
+          [
+            0.835,
+            -0.00721
           ],
           [
             1,
@@ -447,35 +451,39 @@
         "special": [
           [
             0,
-            0.009
+            0
           ],
           [
-            0.061,
-            0.015
+            0.075,
+            0.013426
           ],
           [
-            0.129,
-            0.019
+            0.165,
+            0.017294
           ],
           [
-            0.18,
-            0.032
+            0.245,
+            0.035583
           ],
           [
-            0.216,
-            0.075
+            0.31,
+            0.083
           ],
           [
-            0.352,
-            0.092
+            0.405,
+            0.079474
           ],
           [
-            0.542,
-            0.057
+            0.53,
+            0.052396
           ],
           [
-            0.767,
-            0.02
+            0.68,
+            0.027729
+          ],
+          [
+            0.835,
+            0.012017
           ],
           [
             1,
@@ -779,35 +787,39 @@
         "special": [
           [
             0,
-            -0.021
+            0
           ],
           [
-            0.061,
-            -0.028
+            0.075,
+            -0.026164
           ],
           [
-            0.129,
-            -0.031
+            0.165,
+            -0.029721
           ],
           [
-            0.18,
-            -0.078
+            0.245,
+            -0.083917
           ],
           [
-            0.216,
-            -0.149
+            0.31,
+            -0.158882
           ],
           [
-            0.352,
-            -0.17
+            0.405,
+            -0.147811
           ],
           [
-            0.542,
-            -0.108
+            0.53,
+            -0.099413
           ],
           [
-            0.767,
-            -0.039
+            0.68,
+            -0.053413
+          ],
+          [
+            0.835,
+            -0.023433
           ],
           [
             1,
@@ -1111,35 +1123,39 @@
         "special": [
           [
             0,
-            0.032
+            0
           ],
           [
-            0.061,
-            0.051
+            0.075,
+            0.046016
           ],
           [
-            0.129,
-            0.065
+            0.165,
+            0.059029
           ],
           [
-            0.18,
-            0.123
+            0.245,
+            0.128917
           ],
           [
-            0.216,
-            0.194
+            0.31,
+            0.211882
           ],
           [
-            0.352,
-            0.232
+            0.405,
+            0.200147
           ],
           [
-            0.542,
-            0.143
+            0.53,
+            0.131676
           ],
           [
-            0.767,
-            0.052
+            0.68,
+            0.071009
+          ],
+          [
+            0.835,
+            0.031245
           ],
           [
             1,
@@ -1443,35 +1459,39 @@
         "special": [
           [
             0,
+            0
+          ],
+          [
+            0.075,
             0.005
           ],
           [
-            0.061,
-            0.005
+            0.165,
+            0.005574
           ],
           [
-            0.129,
-            0.006
+            0.245,
+            0.011917
           ],
           [
-            0.18,
-            0.011
+            0.31,
+            0.024353
           ],
           [
-            0.216,
-            0.022
+            0.405,
+            0.021632
           ],
           [
-            0.352,
-            0.027
+            0.53,
+            0.01088
           ],
           [
-            0.542,
-            0.012
+            0.68,
+            0.00488
           ],
           [
-            0.767,
-            0.003
+            0.835,
+            0.001803
           ],
           [
             1,
@@ -1775,35 +1795,39 @@
         "special": [
           [
             0,
-            0.019
+            0
           ],
           [
-            0.061,
-            0.03
+            0.075,
+            0.027115
           ],
           [
-            0.129,
-            0.047
+            0.165,
+            0.03975
           ],
           [
-            0.18,
-            0.075
+            0.245,
+            0.077583
           ],
           [
-            0.216,
-            0.106
+            0.31,
+            0.114
           ],
           [
-            0.352,
-            0.123
+            0.405,
+            0.112979
           ],
           [
-            0.542,
-            0.095
+            0.53,
+            0.087782
           ],
           [
-            0.767,
-            0.037
+            0.68,
+            0.049116
+          ],
+          [
+            0.835,
+            0.022232
           ],
           [
             1,
@@ -2107,35 +2131,39 @@
         "special": [
           [
             0,
-            -0.018
+            0
           ],
           [
-            0.061,
-            -0.029
+            0.075,
+            -0.026115
           ],
           [
-            0.129,
-            -0.041
+            0.165,
+            -0.035882
           ],
           [
-            0.18,
-            -0.087
+            0.245,
+            -0.092
           ],
           [
-            0.216,
-            -0.147
+            0.31,
+            -0.152647
           ],
           [
-            0.352,
-            -0.159
+            0.405,
+            -0.136453
           ],
           [
-            0.542,
-            -0.096
+            0.53,
+            -0.088036
           ],
           [
-            0.767,
-            -0.032
+            0.68,
+            -0.045369
+          ],
+          [
+            0.835,
+            -0.019227
           ],
           [
             1,
@@ -2439,35 +2467,39 @@
         "special": [
           [
             0,
-            0.26
+            0
           ],
           [
-            0.061,
-            0.59
+            0.075,
+            0.503443
           ],
           [
-            0.129,
-            0.75
+            0.165,
+            0.681765
           ],
           [
-            0.18,
-            0.56
+            0.245,
+            0.54075
           ],
           [
-            0.216,
-            0.329
+            0.31,
+            0.239693
           ],
           [
-            0.352,
-            0.32
+            0.405,
+            0.149668
           ],
           [
-            0.542,
-            0.244
+            0.53,
+            0.207891
           ],
           [
-            0.767,
-            0.08
+            0.68,
+            0.114258
+          ],
+          [
+            0.835,
+            0.048069
           ],
           [
             1,
@@ -2771,35 +2803,39 @@
         "special": [
           [
             0,
-            0.53
+            0
           ],
           [
-            0.061,
-            0.81
+            0.075,
+            0.736557
           ],
           [
-            0.129,
-            0.91
+            0.165,
+            0.867353
           ],
           [
-            0.18,
-            0.21
+            0.245,
+            0.183833
           ],
           [
-            0.216,
-            -0.104
+            0.31,
+            0.153171
           ],
           [
-            0.352,
-            -0.208
+            0.405,
+            0.033224
           ],
           [
-            0.542,
-            -0.127
+            0.53,
+            0.008171
           ],
           [
-            0.767,
-            -0.07
+            0.68,
+            -0.081907
+          ],
+          [
+            0.835,
+            -0.04206
           ],
           [
             1,
@@ -3103,35 +3139,39 @@
         "special": [
           [
             0,
-            0.61
+            0
           ],
           [
-            0.061,
-            0.93
+            0.075,
+            0.846066
           ],
           [
-            0.129,
-            1.05
+            0.165,
+            0.998824
           ],
           [
-            0.18,
-            0.62
+            0.245,
+            0.562333
           ],
           [
-            0.216,
-            -0.072
+            0.31,
+            0.03797
           ],
           [
-            0.352,
-            0.031
+            0.405,
+            0.229917
           ],
           [
-            0.542,
-            -0.036
+            0.53,
+            0.049017
           ],
           [
-            0.767,
-            -0.017
+            0.68,
+            -0.020969
+          ],
+          [
+            0.835,
+            -0.010215
           ],
           [
             1,
@@ -3435,35 +3475,39 @@
         "special": [
           [
             0,
-            0.025
+            0
           ],
           [
-            0.061,
-            0.057
+            0.075,
+            0.048607
           ],
           [
-            0.129,
-            0.034
+            0.165,
+            0.043809
           ],
           [
-            0.18,
-            -0.074
+            0.245,
+            -0.080667
           ],
           [
-            0.216,
-            -0.154
+            0.31,
+            -0.157294
           ],
           [
-            0.352,
-            -0.161
+            0.405,
+            -0.137737
           ],
           [
-            0.542,
-            -0.096
+            0.53,
+            -0.088907
           ],
           [
-            0.767,
-            -0.039
+            0.68,
+            -0.050907
+          ],
+          [
+            0.835,
+            -0.023433
           ],
           [
             1,
@@ -3767,35 +3811,39 @@
         "special": [
           [
             0,
-            -0.015
+            0
           ],
           [
-            0.061,
-            -0.031
+            0.075,
+            -0.026803
           ],
           [
-            0.129,
-            -0.017
+            0.165,
+            -0.022971
           ],
           [
-            0.18,
-            0.031
+            0.245,
+            0.034333
           ],
           [
-            0.216,
-            0.071
+            0.31,
+            0.069118
           ],
           [
-            0.352,
-            0.067
+            0.405,
+            0.056263
           ],
           [
-            0.542,
-            0.037
+            0.53,
+            0.034511
           ],
           [
-            0.767,
-            0.017
+            0.68,
+            0.021178
+          ],
+          [
+            0.835,
+            0.010215
           ],
           [
             1,
@@ -4099,35 +4147,39 @@
         "special": [
           [
             0,
-            -0.035
+            0
           ],
           [
-            0.061,
-            -0.062
+            0.075,
+            -0.054918
           ],
           [
-            0.129,
-            -0.069
+            0.165,
+            -0.066015
           ],
           [
-            0.18,
-            -0.096
+            0.245,
+            -0.101333
           ],
           [
-            0.216,
-            -0.16
+            0.31,
+            -0.170824
           ],
           [
-            0.352,
-            -0.183
+            0.405,
+            -0.161168
           ],
           [
-            0.542,
-            -0.122
+            0.53,
+            -0.112791
           ],
           [
-            0.767,
-            -0.048
+            0.68,
+            -0.063458
+          ],
+          [
+            0.835,
+            -0.028841
           ],
           [
             1,
@@ -4431,35 +4483,39 @@
         "special": [
           [
             0,
-            0.041
+            0
           ],
           [
-            0.061,
-            0.085
+            0.075,
+            0.073459
           ],
           [
-            0.129,
-            0.115
+            0.165,
+            0.102206
           ],
           [
-            0.18,
-            0.16
+            0.245,
+            0.165833
           ],
           [
-            0.216,
-            0.23
+            0.31,
+            0.239412
           ],
           [
-            0.352,
-            0.25
+            0.405,
+            0.217074
           ],
           [
-            0.542,
-            0.158
+            0.53,
+            0.145182
           ],
           [
-            0.767,
-            0.055
+            0.68,
+            0.076516
+          ],
+          [
+            0.835,
+            0.033047
           ],
           [
             1,
@@ -4719,7 +4775,7 @@
       345
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Independently authored OpenAI ImageGen SW body atlas 5f21b490-0335-4fd5-bc74-a59ac4be5894 SHA-256 674027bc7c3d3acc61dbe146a4201099a854d44abcd258f4b648384493be1d05; existing anatomical-right rigid longsword from Batch 113 (579fb300-9c91-4878-90b3-299299aa2444, no reflection). Exact project Battle sprite and in-Battle screenshot used as identity and scale references. Native-pixel RGBA isolated body crops; disconnected faint alpha debris removed with no source resampling. Original body and rest placement retained; each existing leg now has independent thigh, shin and boot crops (eight source pixels of overlap per seam edge), with fitted knee/ankle pairs and per-boot ground contacts. Authored leftward three-quarter cadence with depth-separated trailing knee recovery in eight looping phase samples. Rigid sword stabilizes in the same anatomical-right hand. No combat pose or simulation change. QA_PENDING, visual promotion not approved. Natural Battle calibration: painted boot-sole contacts, direction-specific body footprint and continuous held-to-release hand posture calibrated in the exact native pixels. Original atlas and anatomical equipment bindings retained; no effects or gameplay authored.",
+    "sourceNote": "Independently authored OpenAI ImageGen SW body atlas 5f21b490-0335-4fd5-bc74-a59ac4be5894 SHA-256 674027bc7c3d3acc61dbe146a4201099a854d44abcd258f4b648384493be1d05; existing anatomical-right rigid longsword from Batch 113 (579fb300-9c91-4878-90b3-299299aa2444, no reflection). Exact project Battle sprite and in-Battle screenshot used as identity and scale references. Native-pixel RGBA isolated body crops; disconnected faint alpha debris removed with no source resampling. Original body and rest placement retained; each existing leg now has independent thigh, shin and boot crops (eight source pixels of overlap per seam edge), with fitted knee/ankle pairs and per-boot ground contacts. Authored leftward three-quarter cadence with depth-separated trailing knee recovery in eight looping phase samples. Rigid sword stabilizes in the same anatomical-right hand. No combat pose or simulation change. QA_PENDING, visual promotion not approved. Natural Battle calibration: painted boot-sole contacts, direction-specific body footprint and continuous held-to-release hand posture calibrated in the exact native pixels. Original atlas and anatomical equipment bindings retained; no effects or gameplay authored. Readable Earthrend keeps the original right grip through a delayed high guard, grounded blade strike and loaded recovery.",
     "authoredBodyBounds": [
       70.53333333333333,
       24.303206997084548,

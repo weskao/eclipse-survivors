@@ -3052,27 +3052,31 @@
         "attack": [
           [
             0,
-            -0.689458
+            -0.713699
           ],
           [
-            0.08,
-            -0.604582
+            0.09,
+            -0.643715
           ],
           [
             0.18,
-            -0.19763
+            -0.606031
           ],
           [
-            0.3,
-            0.265158
+            0.29,
+            -0.593525
           ],
           [
-            0.48,
-            0.28824
+            0.44,
+            -0.497674
           ],
           [
-            0.72,
-            0.16033
+            0.61,
+            -0.36042
+          ],
+          [
+            0.79,
+            -0.168628
           ],
           [
             1,
@@ -3082,31 +3086,39 @@
         "special": [
           [
             0,
-            -0.479442
+            0.0
           ],
           [
-            0.07,
-            -0.64034
+            0.06,
+            -0.15711
           ],
           [
-            0.16,
-            -0.796905
+            0.13,
+            -0.3823
+          ],
+          [
+            0.2,
+            -0.518462
           ],
           [
             0.29,
-            0.007743
+            -0.523699
           ],
           [
-            0.44,
-            0.431886
+            0.39,
+            -0.492277
           ],
           [
-            0.64,
-            0.307672
+            0.53,
+            -0.403248
+          ],
+          [
+            0.68,
+            -0.277561
           ],
           [
             0.83,
-            0.143504
+            -0.136162
           ],
           [
             1,
@@ -3119,38 +3131,42 @@
             0.0
           ],
           [
-            0.18,
-            0.065348
+            0.15,
+            -0.030475
           ],
           [
-            0.41,
-            -0.012288
+            0.34,
+            -0.137702
           ],
           [
-            0.67,
-            -0.191176
+            0.54,
+            -0.342576
           ],
           [
-            0.84,
-            -0.637752
+            0.73,
+            -0.535274
+          ],
+          [
+            0.88,
+            -0.670877
           ],
           [
             1,
-            -0.696491
+            -0.713699
           ]
         ],
         "hold": [
           [
             0,
-            -0.696491
+            -0.713699
           ],
           [
             0.52,
-            -0.693821
+            -0.713699
           ],
           [
             1,
-            -0.689458
+            -0.713699
           ]
         ],
         "dash": [
@@ -3368,27 +3384,31 @@
         "attack": [
           [
             0,
-            -1.202732
+            -1.244277
           ],
           [
-            0.08,
-            -1.337353
+            0.09,
+            -1.341777
           ],
           [
             0.18,
-            -1.388716
+            -1.394277
           ],
           [
-            0.3,
-            -1.193966
+            0.29,
+            -1.277384
           ],
           [
-            0.48,
-            -0.857101
+            0.44,
+            -0.963206
           ],
           [
-            0.72,
-            -0.436211
+            0.61,
+            -0.661936
+          ],
+          [
+            0.79,
+            -0.302332
           ],
           [
             1,
@@ -3398,31 +3418,39 @@
         "special": [
           [
             0,
-            -1.287844
+            0.0
           ],
           [
-            0.07,
-            -1.453273
+            0.06,
+            -0.413756
           ],
           [
-            0.16,
-            -1.49
+            0.13,
+            -1.006807
+          ],
+          [
+            0.2,
+            -1.365395
           ],
           [
             0.29,
-            -1.49
+            -1.379187
           ],
           [
-            0.44,
-            -1.189847
+            0.39,
+            -1.296436
           ],
           [
-            0.64,
-            -0.756974
+            0.53,
+            -1.061974
+          ],
+          [
+            0.68,
+            -0.730969
           ],
           [
             0.83,
-            -0.353813
+            -0.358589
           ],
           [
             1,
@@ -3435,38 +3463,42 @@
             0.0
           ],
           [
-            0.18,
-            -0.219309
+            0.15,
+            -0.115407
           ],
           [
-            0.41,
-            -0.624449
+            0.34,
+            -0.32461
           ],
           [
-            0.67,
-            -1.091137
+            0.54,
+            -0.597253
           ],
           [
-            0.84,
-            -1.176685
+            0.73,
+            -0.933207
+          ],
+          [
+            0.88,
+            -1.16962
           ],
           [
             1,
-            -1.171094
+            -1.244277
           ]
         ],
         "hold": [
           [
             0,
-            -1.171094
+            -1.244277
           ],
           [
             0.52,
-            -1.185977
+            -1.244277
           ],
           [
             1,
-            -1.202732
+            -1.244277
           ]
         ],
         "dash": [
@@ -4029,6 +4061,10 @@
         "r-fore": -0.11215
       },
       "scope": "Exact directional Ranger. All body and costume pixels, gear ownership, canonical action timing, hit/projectile simulation, and grounded phase contracts are retained. String-only transparent bow-slot isolation, corrected shaft contact, calibrated short visible hand reach/draw/release/recovery, and restrained locomotion and salute secondary angles. String and early shaft extension are live render-time geometry, not baked in the atlas. North right fingertip is intentionally behind the original cape."
+    },
+    "rangerBowContinuityPass": {
+      "baselineManifestSha256": "676a2e37acacf63a02cf31a3e4f17eb2cf02b4ed29783d746ac3f5ac6d9fd0f1",
+      "scope": "Preserve the original Ranger body and atlas; continuously hold the same elbow branch through draw, release and volley. Frontal and rear grips raise with their original hand, bow, and release socket. Quiver, shadows, footfall, gameplay hit and projectile timing are unchanged."
     }
   },
   "atlas": [
