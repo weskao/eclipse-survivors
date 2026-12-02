@@ -19,7 +19,9 @@
     "idle",
     "attack",
     "special",
-    "run"
+    "run",
+    "windup",
+    "hold"
   ],
   "asset": "hero-rig-atlas.webp",
   "bones": [
@@ -162,6 +164,46 @@
           [
             1,
             -0.056
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            0.014
+          ],
+          [
+            0.18,
+            0.037
+          ],
+          [
+            0.43,
+            0.012
+          ],
+          [
+            0.7,
+            -0.023
+          ],
+          [
+            1,
+            -0.036
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            -0.036
+          ],
+          [
+            0.32,
+            -0.05
+          ],
+          [
+            0.65,
+            -0.041
+          ],
+          [
+            1,
+            -0.027
           ]
         ]
       },
@@ -911,6 +953,46 @@
             1,
             0.03
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0.003
+          ],
+          [
+            0.18,
+            0.012
+          ],
+          [
+            0.43,
+            -0.014
+          ],
+          [
+            0.7,
+            -0.028
+          ],
+          [
+            1,
+            -0.037
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            -0.037
+          ],
+          [
+            0.32,
+            -0.044
+          ],
+          [
+            0.65,
+            -0.045
+          ],
+          [
+            1,
+            -0.039
+          ]
         ]
       },
       "origin": [
@@ -1082,6 +1164,46 @@
           [
             1,
             -0.022
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            -0.004
+          ],
+          [
+            0.18,
+            -0.008
+          ],
+          [
+            0.43,
+            0.021
+          ],
+          [
+            0.7,
+            0.034
+          ],
+          [
+            1,
+            0.037
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.037
+          ],
+          [
+            0.32,
+            0.049
+          ],
+          [
+            0.65,
+            0.045
+          ],
+          [
+            1,
+            0.035
           ]
         ]
       },
@@ -1255,6 +1377,46 @@
             1,
             0.07
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0.092
+          ],
+          [
+            0.18,
+            0.3
+          ],
+          [
+            0.43,
+            0.79
+          ],
+          [
+            0.7,
+            0.718
+          ],
+          [
+            1,
+            0.616
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.616
+          ],
+          [
+            0.32,
+            0.568
+          ],
+          [
+            0.65,
+            0.521
+          ],
+          [
+            1,
+            0.495
+          ]
         ]
       },
       "origin": [
@@ -1388,6 +1550,46 @@
           [
             1,
             0.0
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            0.029
+          ],
+          [
+            0.18,
+            0.044
+          ],
+          [
+            0.43,
+            0.084
+          ],
+          [
+            0.7,
+            0.143
+          ],
+          [
+            1,
+            0.196
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.196
+          ],
+          [
+            0.32,
+            0.222
+          ],
+          [
+            0.65,
+            0.282
+          ],
+          [
+            1,
+            0.341
           ]
         ]
       },
@@ -1561,6 +1763,46 @@
             1,
             0.032
           ]
+        ],
+        "windup": [
+          [
+            0,
+            -0.124
+          ],
+          [
+            0.18,
+            -0.356
+          ],
+          [
+            0.43,
+            -0.86
+          ],
+          [
+            0.7,
+            -0.833
+          ],
+          [
+            1,
+            -0.775
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            -0.775
+          ],
+          [
+            0.32,
+            -0.746
+          ],
+          [
+            0.65,
+            -0.758
+          ],
+          [
+            1,
+            -0.797
+          ]
         ]
       },
       "origin": [
@@ -1732,6 +1974,46 @@
           [
             1,
             -0.18
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            -0.115
+          ],
+          [
+            0.18,
+            -0.3
+          ],
+          [
+            0.43,
+            -0.66
+          ],
+          [
+            0.7,
+            -0.595
+          ],
+          [
+            1,
+            -0.314
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            -0.314
+          ],
+          [
+            0.32,
+            -0.112
+          ],
+          [
+            0.65,
+            0.102
+          ],
+          [
+            1,
+            0.327
           ]
         ]
       },
@@ -1905,6 +2187,46 @@
             1,
             0.06
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0.058
+          ],
+          [
+            0.18,
+            0.1
+          ],
+          [
+            0.43,
+            0.09
+          ],
+          [
+            0.7,
+            -0.39
+          ],
+          [
+            1,
+            -0.69
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            -0.69
+          ],
+          [
+            0.32,
+            -0.876
+          ],
+          [
+            0.65,
+            -1.092
+          ],
+          [
+            1,
+            -1.255
+          ]
         ]
       },
       "origin": [
@@ -2016,7 +2338,7 @@
       390
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Independent SE art generated against exact original Battle ranger source. ImageGen bb1793df-ec7b-4784-8b73-bd8e2722dc84; SHA-256 e4a68489b0b150c6eafca7b812f9c8c2bbf9e44e38a4085234138ce38f486d2a. Gear uses native Battle bow source docs/art-review/hero-batch-111/ranger-n-bow.webp from verified Batch 111 ad335c16 and original-pixel upper quiver crop from Batch 111 SHA-256 ee26a4652c0cfa98cdbcc313d10683de067653925c5ac80864ee0b32de7ad109; input SHA-256 8ae9175f2e134aa45c5901ee4e6c6b15e2b1271e3bd6dcd3e8ba9ef0758899c6. Authored original-pixel isolated crops; tones unaltered, faint isolated matte noise outside silhouettes removed without resampling. Rigid gear in anatomical left grip. No extras or motion claims. Original-pixel knee joint split; each exact facing uses independent travel-plane curves, sustained heel contact, and counter-rotated anatomical-left bow grip. No resampling, rig-only motion. Previously verified attacks and Q remain separate exact tracks.",
+    "sourceNote": "Independent SE art generated against exact original Battle ranger source. ImageGen bb1793df-ec7b-4784-8b73-bd8e2722dc84; SHA-256 e4a68489b0b150c6eafca7b812f9c8c2bbf9e44e38a4085234138ce38f486d2a. Gear uses native Battle bow source docs/art-review/hero-batch-111/ranger-n-bow.webp from verified Batch 111 ad335c16 and original-pixel upper quiver crop from Batch 111 SHA-256 ee26a4652c0cfa98cdbcc313d10683de067653925c5ac80864ee0b32de7ad109; input SHA-256 8ae9175f2e134aa45c5901ee4e6c6b15e2b1271e3bd6dcd3e8ba9ef0758899c6. Authored original-pixel isolated crops; tones unaltered, faint isolated matte noise outside silhouettes removed without resampling. Rigid gear in anatomical left grip. No extras or motion claims. Original-pixel knee joint split; each exact facing uses independent travel-plane curves, sustained heel contact, and counter-rotated anatomical-left bow grip. No resampling, rig-only motion. Previously verified attacks and Q remain separate exact tracks. Exact SE natural cooldown windup/hold review adds a separate one-shot right-hand nock-and-draw: the nocking hand reaches toward the native bowstring, then draws back toward the already verified SE release. Anatomical left hand keeps the rigid original bow at its calibrated native pitch; windup and hold share the same boundary pose. No painted arrow or prep VFX, no effect or simulation changes, no atlas changes; idle, run, attack, and Q preserved.",
     "authoredBodyBounds": [
       19.372282608695652,
       14.136919315403423,

@@ -17,7 +17,8 @@
   ],
   "poses": [
     "idle",
-    "run"
+    "run",
+    "hurt"
   ],
   "asset": "hero-rig-atlas.webp",
   "bones": [
@@ -68,6 +69,40 @@
           [
             1,
             0.072
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.025
+          ],
+          [
+            0.07,
+            0.04
+          ],
+          [
+            0.14,
+            0.083
+          ],
+          [
+            0.21,
+            -0.054
+          ],
+          [
+            0.3,
+            -0.22
+          ],
+          [
+            0.385,
+            -0.047
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -149,6 +184,40 @@
             1,
             -0.392
           ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.04
+          ],
+          [
+            0.07,
+            -0.12
+          ],
+          [
+            0.14,
+            -0.2
+          ],
+          [
+            0.21,
+            -0.23
+          ],
+          [
+            0.3,
+            -0.15
+          ],
+          [
+            0.385,
+            -0.053
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -228,6 +297,40 @@
           [
             1,
             -0.582
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            0.05
+          ],
+          [
+            0.07,
+            0.1
+          ],
+          [
+            0.14,
+            0.16
+          ],
+          [
+            0.21,
+            0.23
+          ],
+          [
+            0.3,
+            0.15
+          ],
+          [
+            0.385,
+            0.066
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -309,6 +412,40 @@
             1,
             0.476
           ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.079
+          ],
+          [
+            0.07,
+            -0.15
+          ],
+          [
+            0.14,
+            -0.22
+          ],
+          [
+            0.21,
+            -0.24
+          ],
+          [
+            0.3,
+            -0.14
+          ],
+          [
+            0.385,
+            -0.042
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -388,6 +525,40 @@
           [
             1,
             0.448
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.03
+          ],
+          [
+            0.07,
+            -0.11
+          ],
+          [
+            0.14,
+            -0.22
+          ],
+          [
+            0.21,
+            -0.31
+          ],
+          [
+            0.3,
+            -0.18
+          ],
+          [
+            0.385,
+            -0.028
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -469,6 +640,40 @@
             1,
             -0.112
           ]
+        ],
+        "hurt": [
+          [
+            0,
+            0.01
+          ],
+          [
+            0.07,
+            0.083
+          ],
+          [
+            0.14,
+            0.22
+          ],
+          [
+            0.21,
+            0.31
+          ],
+          [
+            0.3,
+            0.21
+          ],
+          [
+            0.385,
+            0.04
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -548,6 +753,40 @@
           [
             1,
             -0.211
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.075
+          ],
+          [
+            0.07,
+            -0.13
+          ],
+          [
+            0.14,
+            -0.195
+          ],
+          [
+            0.21,
+            -0.25
+          ],
+          [
+            0.3,
+            -0.159
+          ],
+          [
+            0.385,
+            -0.047
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -629,6 +868,40 @@
             1,
             0.301
           ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.05
+          ],
+          [
+            0.07,
+            -0.13
+          ],
+          [
+            0.14,
+            -0.22
+          ],
+          [
+            0.21,
+            -0.28
+          ],
+          [
+            0.3,
+            -0.18
+          ],
+          [
+            0.385,
+            -0.045
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -699,7 +972,43 @@
         4,
         304,
         376
-      ]
+      ],
+      "angles": {
+        "hurt": [
+          [
+            0,
+            -0.04
+          ],
+          [
+            0.07,
+            -0.09
+          ],
+          [
+            0.14,
+            -0.115
+          ],
+          [
+            0.21,
+            -0.146
+          ],
+          [
+            0.3,
+            -0.09
+          ],
+          [
+            0.385,
+            -0.04
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
     },
     {
       "name": "far-forearm",
@@ -748,6 +1057,40 @@
           [
             1,
             0.332
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            0.04
+          ],
+          [
+            0.07,
+            0.11
+          ],
+          [
+            0.14,
+            0.22
+          ],
+          [
+            0.21,
+            0.27
+          ],
+          [
+            0.3,
+            0.17
+          ],
+          [
+            0.385,
+            0.05
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -829,6 +1172,40 @@
             1,
             -0.141
           ]
+        ],
+        "hurt": [
+          [
+            0,
+            0.1
+          ],
+          [
+            0.07,
+            0.21
+          ],
+          [
+            0.14,
+            0.296
+          ],
+          [
+            0.21,
+            0.331
+          ],
+          [
+            0.3,
+            0.19
+          ],
+          [
+            0.385,
+            0.045
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -908,6 +1285,40 @@
           [
             1,
             0.109
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.025
+          ],
+          [
+            0.07,
+            -0.055
+          ],
+          [
+            0.14,
+            -0.09
+          ],
+          [
+            0.21,
+            -0.111
+          ],
+          [
+            0.3,
+            -0.065
+          ],
+          [
+            0.385,
+            -0.028
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -989,6 +1400,40 @@
             1,
             -0.235
           ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.1
+          ],
+          [
+            0.07,
+            -0.18
+          ],
+          [
+            0.14,
+            -0.34
+          ],
+          [
+            0.21,
+            -0.47
+          ],
+          [
+            0.3,
+            -0.26
+          ],
+          [
+            0.385,
+            -0.06
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -1059,7 +1504,43 @@
         4,
         52,
         143
-      ]
+      ],
+      "angles": {
+        "hurt": [
+          [
+            0,
+            0.09
+          ],
+          [
+            0.07,
+            0.15
+          ],
+          [
+            0.14,
+            0.19
+          ],
+          [
+            0.21,
+            0.25
+          ],
+          [
+            0.3,
+            0.142
+          ],
+          [
+            0.385,
+            0.04
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
     },
     {
       "name": "near-forearm",
@@ -1108,6 +1589,40 @@
           [
             1,
             0.174
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.1
+          ],
+          [
+            0.07,
+            -0.25
+          ],
+          [
+            0.14,
+            -0.49
+          ],
+          [
+            0.21,
+            -0.59
+          ],
+          [
+            0.3,
+            -0.34
+          ],
+          [
+            0.385,
+            -0.09
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -1464,7 +1979,9 @@
       },
       "role": "Exact-direction locomotion art as pose/identity guide; current rig uses independently painted original-angle pixels."
     },
-    "runReview": "Trusted directional run only; articulated thigh→shin→boot→ground-contact chains and individually keyed nine-phase stride, shoulders and cape. Separate native violet daggers maintain their two distinct grip parents. No reflection, engine effects or action mechanics altered."
+    "runReview": "Trusted directional run only; articulated thigh→shin→boot→ground-contact chains and individually keyed nine-phase stride, shoulders and cape. Separate native violet daggers maintain their two distinct grip parents. No reflection, engine effects or action mechanics altered.",
+    "preHurtManifestSha256": "5f0587840c25fda4de05a6416fa012edeb3aab46c4f28bcc02b598a318fe26fe",
+    "hurtReview": "Exact west-facing recoil from the incoming west hit: torso and hood move screen-right while both original violet blades stay on their separate gauntlet sockets, the near arm trails, and feet articulate a recovery brace under the drifting cape. Recoil is non-looping and returns to neutral no later than render phase 0.4375 (invulnerability passes 0.45 s); all keys remain neutral afterward. No baked flash, VFX or gameplay changes. Existing native atlas and idle/run tracks are unchanged. QA_PENDING."
   },
   "atlas": [
     1094,
