@@ -4,34 +4,39 @@
   "assets": [
     {
       "stem": "knight-special",
-      "source": "Generated non-character skill animation; static uses identical representative source frame",
-      "sourceAnimatedSha256": "747bbea867e0bfb49016ef789bec6ead60656d04a76863f6c67dd19832606b28",
-      "sourceStillSha256": "934107e2f268b30c6d9d000f49de38aca7238cd0098bc1c6a77fa9483718bd82",
-      "conceptMasterSha256": "e948dfaa7f987cd3ce01cb9c62fe93ea5c2368c61b00eec613ec20d1782836ea",
+      "source": "Original supplied 1254px skill master with layered local animated VFX; no redesigned weapon",
+      "sourceStillSha256": "376f5ab1e520e413f68379ccb63884bce32708d9fd38ed3a4b3dd2e48912c410",
+      "sourceAnimatedSha256": "1ba5d7e8ca5305e4246e3c24290363f0326e0d797e4da5d3b64e1dfee6d75167",
+      "sourceAnimatedHashMethod": "SHA256 of concatenated ordered frame SHA256 hex values",
+      "conceptMasterSha256": "376f5ab1e520e413f68379ccb63884bce32708d9fd38ed3a4b3dd2e48912c410",
       "sourceDimensions": [
-        362,
-        362
+        768,
+        768
       ],
       "stillSourceDimensions": [
-        362,
-        362
+        768,
+        768
       ],
-      "stillPngSha256": "934107e2f268b30c6d9d000f49de38aca7238cd0098bc1c6a77fa9483718bd82",
+      "originalMasterDimensions": [
+        1254,
+        1254
+      ],
+      "stillPngSha256": "cc915e234f3edac9dda0f3dc79dedcc1c26f5fa7777de6791913c9e97085191e",
       "framePngSha256": [
-        "2fec90a2ad4da2cf0cf3a2cc8841545ef849516ad5306a1d48741528c75ef8a5",
-        "c1d5494c3f752f207095fdc069da598ad299983db2d70d8008304c7e6fb74770",
-        "745211016a2f726df8aa1d746042ac09a65181fbc28016f3db07ccc2bfb387e8",
-        "934107e2f268b30c6d9d000f49de38aca7238cd0098bc1c6a77fa9483718bd82",
-        "0e2dce7e8c871ab5eb7d9376ca5c28eba7fdd85bdc3ce9f538c7dd98abc7bb33",
-        "c98da457b1071d620f07ec8b3f3e6fb0489e57c17820e2156864bf8ac41e0bbf",
-        "a4159cdb5352d2f61f1e4cbf929a7ea28f071a30c1af4e706341b64a2241df61",
-        "9784e3ad5d71b00eac00b05dd2b51e1edccf20a04dece6eacd43ce6127f70d27",
-        "ee92b344be62c9b01e102a48f964df71ab8dffd432a15eb604617d34a942e14e",
-        "20fa09c6159ef29820d767e6f47ab5913080fcb449aa2e25e79917388b274744",
-        "866994d8304a036875afef1ac397e756d4846376dbbb3483e4166b3c87cb6c8a",
-        "6d26f4298ebc317dc7f59085163110795aa6d3f347da8c8fe9225340bc506544"
+        "cc915e234f3edac9dda0f3dc79dedcc1c26f5fa7777de6791913c9e97085191e",
+        "2fecf5603938348c11fb6015b4a6b6d28495d3ffbe8d589e387adb0719560703",
+        "0193fa45ef944d90dbefb7cbef67b080266b4f177b9c3b7dab8ac44ad6c22b56",
+        "7bb3c44ba22f420910a803fa9bb9292486fc7037e5f6bd537599f2ffd84bc6ee",
+        "147e597051482725bec40e8fd23436385ff49709548ecbff4b28bac1f43672ab",
+        "faf6600d8eb3b7370ce08f54613f81a47529a266c3084697f696e5e7163e1e0d",
+        "41c9dfe73e3662e309fbfc3105053faa9b307fde6dd6290ddc843b07153c6fd6",
+        "eddb4c20de16ce24f26a135b88d36ce4f362efcb5a51aa912abe30b20ec2bfa8",
+        "f4fc5fd3e82a871323cfcb3f8a60c5c7834845aaab950c19f7100520c069a89d",
+        "1418491ccfa3b6f219b09d4402d249e3b6e9d5f323a690b1e209b4133b14cff7",
+        "8da50096bae28ddac073271b8c253f0766c1952f86ad58967c88ea68f4e32cac",
+        "91d82bed1dae4c049d916d88d82835081c88e9f49537b81b48f8c309b90359a2"
       ],
-      "representativeFrame": 3,
+      "representativeFrame": 0,
       "durations": [
         100,
         100,
@@ -49,7 +54,7 @@
       "native3x": false,
       "qaStatus": "QA_PENDING",
       "issues": [
-        "GIF-derived 362×362 source frames; transparent padding, no upscaling. Palette/binary alpha limitations; high-resolution concept not used as runtime still to avoid design mismatch."
+        "Original master preserved; layered motion is procedural compositing, not independently painted keyframes. In-game visual and native-3x display-envelope acceptance pending."
       ],
       "dimensions": [
         384,
@@ -58,12 +63,12 @@
       "frames": 12,
       "still": "knight-special@3x-cutout.webp",
       "animated": "knight-special@3x-cutout-animated.webp",
-      "stillSha256": "0923f0259d3aff42c161319dbd1f95ac6aa14b7a57c1dd1b90ca79b46d545e5d",
-      "animatedSha256": "fa02ffc860ae54707e0073e96624e1c27b6e6f42f52a89b3b5db63aa5ec1b7de",
-      "stillBytes": 7810,
-      "animatedBytes": 138080,
+      "stillSha256": "d12e2f9a428e5d1780546c3cb934794122898cf738879c29a2cfbe2117d5de64",
+      "animatedSha256": "c8ef274e7bc2e80c5e5465d9a515f2e767f71105d406fca93c379fd67b338d27",
+      "stillBytes": 41862,
+      "animatedBytes": 621718,
       "animationQuality": 85,
-      "processing": "362x362 original GIF frames centered on 384x384 transparent canvas; still equals representative animation source frame; no resampling; GIF palette/alpha source",
+      "processing": "1254px original master downsampled to 736px inside 768px transparent frame; layered skill-specific motion; 768px frames downsampled to 368px within 384px WebP; static equals frame 00",
       "approval": "Operator opted into candidate; QA_PENDING, not native-3x approval",
       "previousOriginalSource": {
         "source": "weapons/holy-lance",
@@ -74,34 +79,39 @@
     },
     {
       "stem": "ranger-special",
-      "source": "Generated non-character skill animation; static uses identical representative source frame",
-      "sourceAnimatedSha256": "c680739dd063ef83da6406183bde346ff5f8355646b3d81714ff56753d371e8b",
-      "sourceStillSha256": "ed99f64a58040ef068927b8a68e0f87c19b7480204c924bb72810d2b62abbfba",
+      "source": "Original supplied 1254px skill master with layered local animated VFX; no redesigned weapon",
+      "sourceStillSha256": "1f7b1b7dc3aa119734f3d451ccbd529274c3a73a27d30c8806632f625fbdaf9c",
+      "sourceAnimatedSha256": "84359f6e5ef79464c3fa9f40be873fc34b5a718f31b26e84a0c0e45f90cb50e5",
+      "sourceAnimatedHashMethod": "SHA256 of concatenated ordered frame SHA256 hex values",
       "conceptMasterSha256": "1f7b1b7dc3aa119734f3d451ccbd529274c3a73a27d30c8806632f625fbdaf9c",
       "sourceDimensions": [
-        362,
-        362
+        768,
+        768
       ],
       "stillSourceDimensions": [
-        362,
-        362
+        768,
+        768
       ],
-      "stillPngSha256": "ed99f64a58040ef068927b8a68e0f87c19b7480204c924bb72810d2b62abbfba",
+      "originalMasterDimensions": [
+        1254,
+        1254
+      ],
+      "stillPngSha256": "e24a73f1c76193db9affb8f6e315206ddb7e4e5d3437b704197198e092c425d8",
       "framePngSha256": [
-        "5029e98ead9db3f45e9ec0a42ba13773697911c7290ba22a3b169b8af5c32f44",
-        "23aa4f8d4f4171c4e2ef784feae84e932746df1127ef0238a83e79200352c06f",
-        "8ebfb25a86f0d5e4ddcaa3d128fa6ae778b1e80e0fbc9b779e11391a2ec65d1a",
-        "ed99f64a58040ef068927b8a68e0f87c19b7480204c924bb72810d2b62abbfba",
-        "b1bb4130feeb3360c08df3690ef478a642e882970c44e9132e22dfdf2f16569a",
-        "c4356e43061bd007c814d9a04b6ee5bbd22f6291e2e861e6281d8ffe47046425",
-        "9256ae67366c6d010b128399ee128b9aedcb407e72a2c6985ff6349ade037ac8",
-        "5323fbbfd2457fbbae0b1028742c0deeb3daace554b8de21f46c200ab48a1293",
-        "ab0ec86c65fb3b1fc27d575bfd4cecf247fd250e761565742bc4f506df8e0b9a",
-        "a4a9397e5d5386c7230c803865df4f46d428f50f052172e16e4ecb096294d274",
-        "97df2de357fcb35a03e108a5c4ec97043eb2c1e6446a9d88e2d5dc9443f860a8",
-        "0d8ea65ba007929546163d2fca54db6e0feb59f1e737826104fe1bd1c92c168c"
+        "e24a73f1c76193db9affb8f6e315206ddb7e4e5d3437b704197198e092c425d8",
+        "af8489e4835c6ddaaeec16c1cee2761399ae215be8195942930bea62df1b3bc1",
+        "4a9b9728c06cd29197c1a9d966923286214be3ef1039bd686038d373fa402643",
+        "f269c810973dc3c15641a16c27e968b204330127009344e0fe51567ab40e84e9",
+        "dd723572c6f348ed1871f2698fdc8d8868f5f2b7a834cfd88cad66c24a857054",
+        "1b2d6fd3e14af42cbdd64f1ef97894be94834e0bae759e63d70a17a600d38bab",
+        "1071b180c97745ae8b8ceabf174c203c93e782521d0f6425673572793f9be046",
+        "a9d620ab17b64ddf9937f674c7ce2adcb92042b787787d1b7683bafe1417a37d",
+        "bb0743bc5797d132771d9a37cee0da1cdf57eb5f43860720cfaf52da08153a84",
+        "e181a0a9416c7efe244d927f1b4262fc03395f293842f2507c019d3a941eacc2",
+        "8547cff24fed9480934d35f65c030a57298d68af57bb2211e477b9714f5a3f77",
+        "9f00b2b1173c70b2d8f4cbc10e9e859b3e4dee04e96d1fc583ad68d67dcd8f2b"
       ],
-      "representativeFrame": 3,
+      "representativeFrame": 0,
       "durations": [
         100,
         100,
@@ -119,7 +129,7 @@
       "native3x": false,
       "qaStatus": "QA_PENDING",
       "issues": [
-        "GIF-derived 362×362 source frames; transparent padding, no upscaling. Palette/binary alpha limitations; high-resolution concept not used as runtime still to avoid design mismatch."
+        "Original master preserved; layered motion is procedural compositing, not independently painted keyframes. In-game visual and native-3x display-envelope acceptance pending."
       ],
       "dimensions": [
         384,
@@ -128,12 +138,12 @@
       "frames": 12,
       "still": "ranger-special@3x-cutout.webp",
       "animated": "ranger-special@3x-cutout-animated.webp",
-      "stillSha256": "0e2d1d96823c6cc9957415f87e04d12c300fbf492463ed45e0184902e2386352",
-      "animatedSha256": "cb97da1772a4c0c9e8962c4a45b79018b4023f4c6ad8ee58472050d31ab84b35",
-      "stillBytes": 13488,
-      "animatedBytes": 207040,
+      "stillSha256": "415caeb635756509fe515b2bf2695db476561d984611abbd5c63acb03a257ebc",
+      "animatedSha256": "7a2134e7ed18ace16ed77ddc151788a335fff34d2f41d6d87260ead4746a9155",
+      "stillBytes": 68010,
+      "animatedBytes": 946880,
       "animationQuality": 85,
-      "processing": "362x362 original GIF frames centered on 384x384 transparent canvas; still equals representative animation source frame; no resampling; GIF palette/alpha source",
+      "processing": "1254px original master downsampled to 736px inside 768px transparent frame; layered skill-specific motion; 768px frames downsampled to 368px within 384px WebP; static equals frame 00",
       "approval": "Operator opted into candidate; QA_PENDING, not native-3x approval",
       "previousOriginalSource": {
         "source": "weapons/spectral-bow",
@@ -144,34 +154,39 @@
     },
     {
       "stem": "wizard-special",
-      "source": "Generated non-character skill animation; static uses identical representative source frame",
-      "sourceAnimatedSha256": "e0e3f861192d3cd9dc7c31ccf9b7a898d42a68e3a4407fef9b209aa3cea5b936",
-      "sourceStillSha256": "346b80e35c3893fe281394d014a9fc4260bb89b765897c677d35961cfebfb0dd",
+      "source": "Original supplied 1254px skill master with layered local animated VFX; no redesigned weapon",
+      "sourceStillSha256": "046b05f7b24eb828e1cc027d57ffb53b73e68509301995db07c2ed0182fdf4e1",
+      "sourceAnimatedSha256": "3b4a064c8f54d3c0b5acaaf4cd0b8877740dcfaab7b2e6ac5037ac477bf9d88c",
+      "sourceAnimatedHashMethod": "SHA256 of concatenated ordered frame SHA256 hex values",
       "conceptMasterSha256": "046b05f7b24eb828e1cc027d57ffb53b73e68509301995db07c2ed0182fdf4e1",
       "sourceDimensions": [
-        362,
-        362
+        768,
+        768
       ],
       "stillSourceDimensions": [
-        362,
-        362
+        768,
+        768
       ],
-      "stillPngSha256": "346b80e35c3893fe281394d014a9fc4260bb89b765897c677d35961cfebfb0dd",
+      "originalMasterDimensions": [
+        1254,
+        1254
+      ],
+      "stillPngSha256": "8c9efcb65bdc4384b140cec643d7dff11a76b67d4aff55b481f6a7ff1c755e51",
       "framePngSha256": [
-        "6f8120e72785105fbc53ae3aef6b24950673a5466541148df6614310f13cbf22",
-        "595989e7b1a411a329d004779109988a1029517e025a0c875940bc0beefa46c7",
-        "9bf338b32528bd59cc190c985624183316beadf7897f342027428388f09c6e04",
-        "78bbadf80eac3ff9270be951e1ff17168e7f3c2c87fae91c4636c320bd255260",
-        "262816bdda0930b21b8de36888dcc41ef306529cb115330d393338b7e010bb03",
-        "ab9f8dd3faf93309e8de6eacaed4002127078d6a9fddfcf8f1ff856a20b71545",
-        "346b80e35c3893fe281394d014a9fc4260bb89b765897c677d35961cfebfb0dd",
-        "1090294f92e2f9d692bedb7399ee7e1c2bb5365458da225380298176a2fb8a92",
-        "30150a12f9c3817b1d8ba20ca59527c8e5d8fef271f48e2f43c54dbe05842dcd",
-        "22b5ed9b02f13a1dfb9464ca415c17e786e96b749080c132163c500b108ead3f",
-        "886b3254cc240b14f6d0fcf4f8439716677c17bce3c77d725a24ca9fcf44fca1",
-        "49f1fb647464312b66f3151eb5da46079e81660bccd01a4a05ad4904b78e014a"
+        "8c9efcb65bdc4384b140cec643d7dff11a76b67d4aff55b481f6a7ff1c755e51",
+        "d818611e99dfdc4bb49d3dc34aff1158aa49a75d437633e0adbc61cbcd6a65ff",
+        "89910ebe9f9602ca5e904ed601540abd1ae44f4f5159dd9fcae15e5e770a2f4c",
+        "08739d319b957127c1e8748efa7ef0be2188fab1eb7fda56a494f3fc1ebf343a",
+        "ce081857eb84ac5756ca5e673d7be6bc3ceed5f3c87a6d40cf0a9f1899badda6",
+        "ad50f897ea7b463f6aa3cb82b7e8f41dec0bb08b71db6f327a03c4564cfc73c7",
+        "da0113a6f562e00954229de17d6e0ccfce9e85b7ad645775a132cfe2034f8053",
+        "177d9089d2fdf2c76e9497dac5f6e8439d1d224f625f2fde17cb685b10dc472a",
+        "a78f3220b98f4b3f411938fb226742d12570711a6ab0422901a49edb221b7883",
+        "8bd0cbd6d53d08f93eb5e7d5714a984f73b7a566f5dedef7908c2fc9c2d1e0f9",
+        "4d14f9404cd3ff74106673dea282cdf1830515e90c83398798e171611953108e",
+        "b2fcc4632ae64b85bdc33f10ea6b4026d497b20cc6cf5d34254a7709a4e84b91"
       ],
-      "representativeFrame": 6,
+      "representativeFrame": 0,
       "durations": [
         100,
         100,
@@ -189,7 +204,7 @@
       "native3x": false,
       "qaStatus": "QA_PENDING",
       "issues": [
-        "GIF-derived 362×362 source frames; transparent padding, no upscaling. Palette/binary alpha limitations; high-resolution concept not used as runtime still to avoid design mismatch."
+        "Original master preserved; layered motion is procedural compositing, not independently painted keyframes. In-game visual and native-3x display-envelope acceptance pending."
       ],
       "dimensions": [
         384,
@@ -198,12 +213,12 @@
       "frames": 12,
       "still": "wizard-special@3x-cutout.webp",
       "animated": "wizard-special@3x-cutout-animated.webp",
-      "stillSha256": "e1811f12ad80133c007f21d29328dbb45d91b427d285bf73e0c98d06404b10a5",
-      "animatedSha256": "90f1f5ad6a902afc86a28c53edc7bd39b801a45758f8030864b4699dfa1948e3",
-      "stillBytes": 11350,
-      "animatedBytes": 194756,
+      "stillSha256": "62fa2147d14071904bb45af3d62dd71d7a64e714872033a1ee130db92a2b0f25",
+      "animatedSha256": "0e946c0e6e4e40618928acbf4ff044922ee7a0edd14133cac28d45f4a76e07fc",
+      "stillBytes": 35990,
+      "animatedBytes": 564738,
       "animationQuality": 85,
-      "processing": "362x362 original GIF frames centered on 384x384 transparent canvas; still equals representative animation source frame; no resampling; GIF palette/alpha source",
+      "processing": "1254px original master downsampled to 736px inside 768px transparent frame; layered skill-specific motion; 768px frames downsampled to 368px within 384px WebP; static equals frame 00",
       "approval": "Operator opted into candidate; QA_PENDING, not native-3x approval",
       "previousOriginalSource": {
         "source": "weapons/gravity-orbs",
