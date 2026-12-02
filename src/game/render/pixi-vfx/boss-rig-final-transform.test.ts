@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { BossSnapshot } from '../../content/bosses/controller'
-import { bossRigCandidateIdFor, bossRigPrototypeIdFor, selectBossRigForFrame } from './boss-rig'
-import { sampleEntryTransform, sampleFinalDefeat, sampleFinalTransform } from './boss-rig-final-transform'
+import { bossRigCandidateIdFor, bossRigPhaseIdFor, bossRigPrototypeIdFor, selectBossRigForFrame } from './boss-rig'
+import { sampleEntryTransform, sampleBossDefeat, sampleFinalTransform } from './boss-rig-final-transform'
 
 const ids = ['abyss-monarch','frost-sovereign','infernal-titan','eclipse-seraph'] as const
 describe('experimental incoming final-phase boss motion', () => {
@@ -29,13 +29,13 @@ describe('experimental final-phase defeat', () => {
     const candidate = bossRigCandidateIdFor(id, 3)!
     const s = { id, phase: 3, bodyMotion: { phase: 3, pose: 'death', progress: .5 } } as BossSnapshot
     expect(selectBossRigForFrame(true, false, s, candidate, true)).toBeNull()
-    expect(selectBossRigForFrame(false, false, s, candidate, false, true)).toBe(candidate)
-    expect(selectBossRigForFrame(false, true, s, candidate, false, true)).toBeNull()
-    expect(selectBossRigForFrame(false, false, { ...s, phase: 2 }, candidate, false, true)).toBeNull()
-    expect(selectBossRigForFrame(false, false, { ...s, bodyMotion: { ...s.bodyMotion!, progress: NaN } }, candidate, false, true)).toBeNull()
-    expect(Object.values(sampleFinalDefeat(candidate, 0)).every(v => Math.abs(v) < 1e-8)).toBe(true)
-    expect(sampleFinalDefeat(candidate, .5).rise).toBeGreaterThan(0)
-    expect(sampleFinalDefeat(candidate, .5).rise).toBeLessThan(sampleFinalDefeat(candidate, 1).rise)
+    expect(selectBossRigForFrame(false, false, s, candidate, false, candidate)).toBe(candidate)
+    expect(selectBossRigForFrame(false, true, s, candidate, false, candidate)).toBeNull()
+    expect(selectBossRigForFrame(false, false, { ...s, phase: 2 }, candidate, false, candidate)).toBeNull()
+    expect(selectBossRigForFrame(false, false, { ...s, bodyMotion: { ...s.bodyMotion!, progress: NaN } }, candidate, false, candidate)).toBeNull()
+    expect(Object.values(sampleBossDefeat(candidate, 0)).every(v => Math.abs(v) < 1e-8)).toBe(true)
+    expect(sampleBossDefeat(candidate, .5).rise).toBeGreaterThan(0)
+    expect(sampleBossDefeat(candidate, .5).rise).toBeLessThan(sampleBossDefeat(candidate, 1).rise)
   })
 })
 
@@ -44,7 +44,7 @@ describe('experimental incoming P2 boss motion', () => {
     const rig = bossRigPrototypeIdFor(id)!
     const s = { id, phase: 2, bodyMotion: { phase: 2, pose: 'transform', progress: .5 } } as BossSnapshot
     const select = (entry?: typeof rig | false, snapshot = s, reduced = false) =>
-      selectBossRigForFrame(true, reduced, snapshot, undefined, false, false, entry)
+      selectBossRigForFrame(true, reduced, snapshot, undefined, false, undefined, entry)
     expect(select()).toBeNull()
     expect(select(rig)).toBe(rig)
     expect(select(rig, s, true)).toBeNull()
@@ -58,4 +58,23 @@ describe('experimental incoming P2 boss motion', () => {
     expect(Object.values(sampleEntryTransform(rig, 1)).every(value => Math.abs(value) < 1e-8)).toBe(true)
     expect(sampleEntryTransform(rig, .5).shoulder).toBeGreaterThan(0)
   })
+})
+
+describe('early-phase defeat routing and easing', () => {
+  for (const phase of [1, 2] as const) {
+    it.each(ids)('settles %s on the exact P' + phase + ' body only', id => {
+      const rig = bossRigPhaseIdFor(id, phase)!
+      const other = bossRigPhaseIdFor(ids.find(value => value !== id)!, phase)!
+      const s = { id, phase, bodyMotion: { phase, pose: 'death', progress: .5 } } as BossSnapshot
+      const select = (r?: typeof rig, reduced = false) => selectBossRigForFrame(true, reduced, s, undefined, false, r)
+      expect(select()).toBeNull()
+      expect(select(rig)).toBe(rig)
+      expect(select(rig, true)).toBeNull()
+      expect(select(other)).toBeNull()
+      expect(select(bossRigPhaseIdFor(id, 3)!)).toBeNull()
+      expect(Object.values(sampleBossDefeat(rig, 0)).every(value => value === 0)).toBe(true)
+      expect(sampleBossDefeat(rig, .5).rise).toBeGreaterThan(0)
+      expect(sampleBossDefeat(rig, 1).rise).toBeLessThan(sampleBossDefeat(bossRigPhaseIdFor(id, 3)!, 1).rise)
+    })
+  }
 })

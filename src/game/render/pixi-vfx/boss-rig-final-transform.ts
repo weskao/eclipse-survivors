@@ -39,12 +39,13 @@ export function sampleEntryTransform(id: BossRigId, progress: number) {
 }
 
 /** Must start neutral so a real living pose can settle without a cut. */
-export function sampleFinalDefeat(id: BossRigRenderId, progress: number) {
-  const t = Number.isFinite(progress) && id.endsWith('/phase-3') ? Math.max(0, Math.min(1, progress)) : 0
-  const settle = t * t * (3 - 2 * t)
-  const titan = id === 'infernal-titan/phase-3'
-  const frost = id === 'frost-sovereign/phase-3'
-  const seraph = id === 'eclipse-seraph/phase-3'
+export function sampleBossDefeat(id: BossRigRenderId, progress: number) {
+  const scale = id.endsWith('/phase-3') ? 1 : id.endsWith('/phase-2') ? .74 : .62
+  const t = Number.isFinite(progress) ? Math.max(0, Math.min(1, progress)) : 0
+  const settle = t * t * (3 - 2 * t) * scale
+  const titan = id.startsWith('infernal-titan/')
+  const frost = id.startsWith('frost-sovereign/')
+  const seraph = id.startsWith('eclipse-seraph/')
   return {
     rise: settle * (titan ? .076 : .048),
     lean: settle * (titan ? .13 : -.08),
@@ -52,6 +53,6 @@ export function sampleFinalDefeat(id: BossRigRenderId, progress: number) {
     elbow: settle * (titan ? .26 : .23),
     wing: settle * (seraph ? -.21 : frost ? -.095 : 0),
     knee: settle * (titan ? .27 : 0),
-    orbit: settle * (id === 'abyss-monarch/phase-3' ? -.21 : -.085),
+    orbit: settle * (id.startsWith('abyss-monarch/') ? -.21 : -.085),
   }
 }

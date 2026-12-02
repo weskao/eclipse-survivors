@@ -172,8 +172,12 @@ changed during the same defeat.
 
 The existing corpse lifetime and fade remain authoritative. Connected arm,
 wing, knee and accessory adjustments ease into that timing with no duplicate
-body. P1/P2 defeat and normal player settings retain their original paths.
-P3 is candidate motion, not release acceptance.
+body. An independent early-defeat DEV switch (`es4BossEarlyDefeatRigQa=1`) covers
+P1/P2, with the same actual-hit gate and a smaller amplitude suitable for
+their joint layout. A recent actual paint of the exact phase rig is required,
+including for the opt-in P2 prototype; neither an older phase nor an unrelated
+engagement can provide it. Each switch is isolated to its own phases. Normal
+player settings keep their original paths. This is not release acceptance.
 
 ## Candidate art and next gate
 

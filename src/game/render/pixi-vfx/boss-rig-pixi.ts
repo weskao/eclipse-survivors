@@ -1,6 +1,6 @@
 import { Container, Sprite, type Texture } from 'pixi.js'
 import { ABYSS_RIG_PARTS, FROST_RIG_PARTS, TITAN_RIG_PARTS, SERAPH_RIG_PARTS, SERAPH_SEGMENTED_WINGS, hasSegmentedSeraphWings, TITAN_SEGMENTED_LEGS, ABYSS_CLOTH_PARTS, SERAPH_HALO_PARTS, hasRigParts, createBossRigPoseSampler, isBossRigCandidate, isAbyssBossRigCandidate, isFrostBossRigCandidate, isSeraphBossRigCandidate, isTitanBossRigCandidate, type BossRigPart, type BossRigId, type BossRigRenderId } from './boss-rig'
-import { sampleEntryTransform, sampleFinalDefeat, sampleFinalTransform } from './boss-rig-final-transform'
+import { sampleEntryTransform, sampleBossDefeat, sampleFinalTransform } from './boss-rig-final-transform'
 import type { BossBodyMotion } from '../../content/bosses/controller'
 import { SERAPH_CANDIDATE_ARMS, SERAPH_CANDIDATE_WINGS } from './boss-rig-seraph-layout'
 import { ABYSS_CANDIDATE_ARMS } from './boss-rig-abyss-layout'
@@ -243,7 +243,7 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
       const p = samplePose(motion, clock)
       const reveal = import.meta.env.DEV
         ? motion.pose === 'transform' ? isBossRigCandidate(id) ? sampleFinalTransform(id, motion.progress) : sampleEntryTransform(id, motion.progress)
-          : motion.pose === 'death' ? sampleFinalDefeat(id, motion.progress) : undefined
+          : motion.pose === 'death' ? sampleBossDefeat(id, motion.progress) : undefined
         : undefined
       if (reveal) {
         p.bob += reveal.rise

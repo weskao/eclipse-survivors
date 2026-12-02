@@ -34,6 +34,10 @@ export function bossRigCandidateIdFor(boss: BossSnapshot['id'], phase: BossSnaps
   if ((boss !== 'eclipse-seraph' && boss !== 'abyss-monarch' && boss !== 'infernal-titan' && boss !== 'frost-sovereign') || (phase !== 1 && phase !== 3)) return null
   return `${boss}/phase-${phase}`
 }
+export function bossRigPhaseIdFor(id: BossSnapshot['id'], phase: BossSnapshot['phase']): BossRigRenderId | null {
+  return phase === 2 ? bossRigPrototypeIdFor(id) : bossRigCandidateIdFor(id, phase)
+}
+
 export function isSeraphBossRigCandidate(id: BossRigRenderId): id is SeraphBossRigCandidateId {
   return id === 'eclipse-seraph/phase-1' || id === 'eclipse-seraph/phase-3'
 }
@@ -62,11 +66,14 @@ export function selectBossRigCandidate(
 
 /** Explicit DEV candidate selection is never inferred from the persisted preference. */
 export function selectBossRigForFrame(
-  enabled: boolean, reduced: boolean, snapshot: BossSnapshot, candidate?: BossRigCandidateId, finalTransformQa = false, finalDefeatQa = false, entryTransformQa?: BossRigId | false,
+  enabled: boolean, reduced: boolean, snapshot: BossSnapshot, candidate?: BossRigCandidateId, finalTransformQa = false, defeatRigQa?: BossRigRenderId, entryTransformQa?: BossRigId | false,
 ): BossRigRenderId | null {
   const body = snapshot.bodyMotion
+  if (import.meta.env.DEV && !reduced && defeatRigQa && body?.pose === 'death' &&
+      body.phase === snapshot.phase && defeatRigQa === bossRigPhaseIdFor(snapshot.id, snapshot.phase) &&
+      Number.isFinite(body.progress) && body.progress >= 0 && body.progress <= 1) return defeatRigQa
   if (import.meta.env.DEV && !reduced && snapshot.phase === 3 && body?.phase === 3 &&
-      ((finalTransformQa && body.pose === 'transform') || (finalDefeatQa && body.pose === 'death')) &&
+      finalTransformQa && body.pose === 'transform' &&
       Number.isFinite(body.progress) && body.progress >= 0 && body.progress <= 1 &&
       candidate && candidate === bossRigCandidateIdFor(snapshot.id, 3)) return candidate
   if (import.meta.env.DEV && snapshot.phase === 2 && entryTransformQa !== undefined) {

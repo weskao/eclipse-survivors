@@ -15,7 +15,7 @@ export interface BossRigFrame extends VfxFrame {
   x: number; y: number; size: number; clock: number
   candidateQa?: BossRigCandidateId
   finalTransformQa?: boolean
-  finalDefeatQa?: boolean
+  defeatRigQa?: BossRigRenderId
   entryTransformQa?: BossRigId | false
   /** DEV candidate only: CSS pixels relative to the painted boss origin. */
   reportPaintTop?: (localTop: number) => void
@@ -104,7 +104,7 @@ export function createPixiVfxBridge(): PixiVfxBridge {
     } catch { return fail() }
   }
   const bossRig = (frame: BossRigFrame): boolean => {
-    if (disposed || failed || !selectBossRigForFrame(frame.policy?.bossSkeletalAnimation === true, frame.reduced, frame.snapshot, frame.candidateQa, frame.finalTransformQa, frame.finalDefeatQa, frame.entryTransformQa)) return false
+    if (disposed || failed || !selectBossRigForFrame(frame.policy?.bossSkeletalAnimation === true, frame.reduced, frame.snapshot, frame.candidateQa, frame.finalTransformQa, frame.defeatRigQa, frame.entryTransformQa)) return false
     if (!renderer) { ensure(); return false }
     try { return renderer.bossRig?.(frame) ?? false } catch { return fail() }
   }

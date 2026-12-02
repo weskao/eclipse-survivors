@@ -303,7 +303,7 @@ export async function createPixiBossRenderer(): Promise<PixiBossRenderer> {
     return rigs.has(id)
   }
   function bossRig(f: BossRigFrame): boolean {
-    const id = selectBossRigForFrame(f.policy?.bossSkeletalAnimation === true, f.reduced, f.snapshot, f.candidateQa, f.finalTransformQa, f.finalDefeatQa, f.entryTransformQa)
+    const id = selectBossRigForFrame(f.policy?.bossSkeletalAnimation === true, f.reduced, f.snapshot, f.candidateQa, f.finalTransformQa, f.defeatRigQa, f.entryTransformQa)
     if (!id || !prepare(f) || !requestRig(id)) return false
     const rig = rigs.get(id)
     if (!rig || !Number.isFinite(f.size) || f.size <= 0) return false

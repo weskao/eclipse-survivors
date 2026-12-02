@@ -14,7 +14,13 @@ const selected = process.env.BOSS_RIG_QA_ID ? [process.env.BOSS_RIG_QA_ID] : bos
 const phases = process.env.BOSS_RIG_QA_PHASE ? [Number(process.env.BOSS_RIG_QA_PHASE)] : [1, 2, 3]
 const expectedRenderer = process.env.BOSS_RIG_QA_EXPECT_DEATH_RENDERER ?? 'phase-atlas'
 const unavailable = process.env.BOSS_RIG_QA_DEATH_MISSING === '1'
-if (expectedRenderer === 'pixi-rig' || unavailable) target.searchParams.set('es4BossDefeatRigQa', '1')
+const gate = process.env.BOSS_RIG_QA_DEFEAT_GATE
+if (gate === 'early' || (!gate && (expectedRenderer === 'pixi-rig' || unavailable) && phases.some(phase => phase < 3))) {
+  target.searchParams.set('es4BossEarlyDefeatRigQa', '1')
+}
+if (gate === 'final' || (!gate && (expectedRenderer === 'pixi-rig' || unavailable) && phases.includes(3))) {
+  target.searchParams.set('es4BossDefeatRigQa', '1')
+}
 const viewportName = process.env.BOSS_RIG_QA_VIEWPORT ?? 'desktop'
 const viewports = { desktop: { width: 1440, height: 900 }, portrait: { width: 390, height: 844 } }
 assert.ok(selected.every(id => bosses.includes(id)), 'Unrecognized boss ID')
@@ -42,7 +48,7 @@ async function battle(reduced, url = target) {
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
     await page.route('**/*', route => new URL(route.request().url()).origin === target.origin ? route.continue() : route.abort())
-    if (unavailable) await page.route('**/candidates/rigs/**/phase-3/*.webp', route => route.abort())
+    if (unavailable) for (const phase of phases) await page.route(`**/candidates/rigs/**/phase-${phase}/*.webp`, route => route.abort())
     await page.goto(url.href, { waitUntil: 'domcontentloaded' })
     await page.locator('.es2-start').click({ timeout: 30000 })
     await page.waitForFunction(() => window.__test?.mode === 'play', null, { timeout: 30000 })
@@ -171,20 +177,22 @@ async function capture(id, phase, reduced) {
 try {
   await mkdir(output, { recursive: true })
   for (const id of selected) for (const phase of phases) await capture(id, phase, false)
-  await capture(selected[0], phases.at(-1), true)
-  for (const missing of ['es4HeroRigQa', 'es4BossDeathQa']) {
-    const partial = new URL(target)
-    partial.searchParams.delete(missing)
-    const { context, page } = await battle(false, partial)
-    try {
-      const disabled = await page.evaluate(id => ({
-        stage: window.__test?.stageBossRigQa(id, 3),
-        kill: window.__test?.captureBossRigDeathQa(id, 3),
-        lifecycle: window.__test?.bossRigDeathQa,
-      }), selected[0])
-      assert.deepEqual(disabled, { stage: missing === 'es4BossDeathQa', kill: false, lifecycle: null },
-        `${missing} absent: must not expose staged combat death`)
-    } finally { await context.close() }
+  if (process.env.BOSS_RIG_QA_DEATH_CONTRACT !== '0') {
+    await capture(selected[0], phases.at(-1), true)
+    for (const missing of ['es4HeroRigQa', 'es4BossDeathQa']) {
+      const partial = new URL(target)
+      partial.searchParams.delete(missing)
+      const { context, page } = await battle(false, partial)
+      try {
+        const disabled = await page.evaluate(id => ({
+          stage: window.__test?.stageBossRigQa(id, 3),
+          kill: window.__test?.captureBossRigDeathQa(id, 3),
+          lifecycle: window.__test?.bossRigDeathQa,
+        }), selected[0])
+        assert.deepEqual(disabled, { stage: missing === 'es4BossDeathQa', kill: false, lifecycle: null },
+          `${missing} absent: must not expose staged combat death`)
+      } finally { await context.close() }
+    }
   }
   await writeFile(join(output, 'evidence.json'), JSON.stringify({
     status: 'QA_PENDING', expectedRenderer,

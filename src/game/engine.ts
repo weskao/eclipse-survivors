@@ -1624,9 +1624,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       if (new URLSearchParams(window.location.search).get('es4BossTransformQa') === '1') assets.bossRigFinalTransitionQa = new WeakMap()
       if (bossRigDeathQaEnabled()) {
         assets.bossRigDeathQa = boss => bossRigCombatActorQa === boss && bossRigDeathQaEnabled()
-        if (new URLSearchParams(window.location.search).get('es4BossDefeatRigQa') === '1') {
-          assets.bossRigFinalDefeatQa = { lastPaint: new WeakMap(), choice: new WeakMap() }
-        }
+        const params = new URLSearchParams(window.location.search)
+        const early = params.get('es4BossEarlyDefeatRigQa') === '1'
+        const final = params.get('es4BossDefeatRigQa') === '1'
+        if (early || final) assets.bossRigDefeatQa = { early, final, lastPaint: new WeakMap(), choice: new WeakMap() }
       }
       assets.bossRigQa = frame => { bossRigQaFrame = { ...frame, frame: frameDrawn } }
       assets.bossRigCandidateQa = boss => bossRigCandidateQa?.boss === boss && bossRigQaEnabled()
