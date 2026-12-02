@@ -18,7 +18,9 @@
   "poses": [
     "idle",
     "run",
-    "hurt"
+    "hurt",
+    "cast",
+    "special"
   ],
   "asset": "hero-rig-atlas.webp",
   "bones": [
@@ -95,6 +97,66 @@
           [
             0.4375,
             0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            -0.011
+          ],
+          [
+            0.075,
+            0.012
+          ],
+          [
+            0.18,
+            0.026
+          ],
+          [
+            0.32,
+            0.038
+          ],
+          [
+            0.55,
+            0.014
+          ],
+          [
+            0.78,
+            -0.008
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0.006
+          ],
+          [
+            0.08,
+            -0.036
+          ],
+          [
+            0.2,
+            -0.047
+          ],
+          [
+            0.37,
+            -0.075
+          ],
+          [
+            0.57,
+            -0.042
+          ],
+          [
+            0.79,
+            -0.008
           ],
           [
             1,
@@ -210,6 +272,36 @@
             1,
             0
           ]
+        ],
+        "special": [
+          [
+            0,
+            0.006
+          ],
+          [
+            0.08,
+            0.018
+          ],
+          [
+            0.2,
+            0.032
+          ],
+          [
+            0.37,
+            0.026
+          ],
+          [
+            0.57,
+            0.013
+          ],
+          [
+            0.79,
+            0.003
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -320,6 +412,36 @@
             1,
             0
           ]
+        ],
+        "special": [
+          [
+            0,
+            -0.007
+          ],
+          [
+            0.08,
+            -0.024
+          ],
+          [
+            0.2,
+            -0.041
+          ],
+          [
+            0.37,
+            -0.036
+          ],
+          [
+            0.57,
+            -0.021
+          ],
+          [
+            0.79,
+            -0.005
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -424,6 +546,36 @@
           ],
           [
             0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            -0.004
+          ],
+          [
+            0.08,
+            -0.009
+          ],
+          [
+            0.2,
+            -0.013
+          ],
+          [
+            0.37,
+            -0.011
+          ],
+          [
+            0.57,
+            -0.006
+          ],
+          [
+            0.79,
             0
           ],
           [
@@ -540,6 +692,36 @@
             1,
             0
           ]
+        ],
+        "special": [
+          [
+            0,
+            -0.009
+          ],
+          [
+            0.08,
+            -0.029
+          ],
+          [
+            0.2,
+            -0.047
+          ],
+          [
+            0.37,
+            -0.039
+          ],
+          [
+            0.57,
+            -0.021
+          ],
+          [
+            0.79,
+            -0.005
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -645,6 +827,66 @@
           [
             0.4375,
             0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            -0.008
+          ],
+          [
+            0.075,
+            -0.029
+          ],
+          [
+            0.18,
+            -0.049
+          ],
+          [
+            0.32,
+            -0.035
+          ],
+          [
+            0.55,
+            -0.018
+          ],
+          [
+            0.78,
+            0.004
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0.011
+          ],
+          [
+            0.08,
+            0.043
+          ],
+          [
+            0.2,
+            0.059
+          ],
+          [
+            0.37,
+            0.041
+          ],
+          [
+            0.57,
+            0.025
+          ],
+          [
+            0.79,
+            0.005
           ],
           [
             1,
@@ -760,6 +1002,66 @@
             1,
             0
           ]
+        ],
+        "cast": [
+          [
+            0,
+            0.004
+          ],
+          [
+            0.075,
+            0.013
+          ],
+          [
+            0.18,
+            0.022
+          ],
+          [
+            0.32,
+            0.015
+          ],
+          [
+            0.55,
+            0.008
+          ],
+          [
+            0.78,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            -0.012
+          ],
+          [
+            0.08,
+            -0.038
+          ],
+          [
+            0.2,
+            -0.047
+          ],
+          [
+            0.37,
+            -0.03
+          ],
+          [
+            0.57,
+            -0.014
+          ],
+          [
+            0.79,
+            -0.003
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -865,6 +1167,66 @@
           [
             0.4375,
             0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            0.014
+          ],
+          [
+            0.075,
+            0.064
+          ],
+          [
+            0.18,
+            0.117
+          ],
+          [
+            0.32,
+            0.091
+          ],
+          [
+            0.55,
+            0.037
+          ],
+          [
+            0.78,
+            -0.012
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            -0.039
+          ],
+          [
+            0.08,
+            -0.1
+          ],
+          [
+            0.2,
+            0.069
+          ],
+          [
+            0.37,
+            0.149
+          ],
+          [
+            0.57,
+            0.102
+          ],
+          [
+            0.79,
+            0.037
           ],
           [
             1,
@@ -980,6 +1342,66 @@
             1,
             0
           ]
+        ],
+        "cast": [
+          [
+            0,
+            0.028
+          ],
+          [
+            0.075,
+            0.101
+          ],
+          [
+            0.18,
+            0.162
+          ],
+          [
+            0.32,
+            0.102
+          ],
+          [
+            0.55,
+            0.021
+          ],
+          [
+            0.78,
+            -0.02
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            -0.061
+          ],
+          [
+            0.08,
+            -0.136
+          ],
+          [
+            0.2,
+            0.152
+          ],
+          [
+            0.37,
+            0.247
+          ],
+          [
+            0.57,
+            0.17
+          ],
+          [
+            0.79,
+            0.059
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -1085,6 +1507,66 @@
           [
             0.4375,
             0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            0
+          ],
+          [
+            0.075,
+            0.021
+          ],
+          [
+            0.18,
+            0.031
+          ],
+          [
+            0.32,
+            0.019
+          ],
+          [
+            0.55,
+            0.008
+          ],
+          [
+            0.78,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            -0.009
+          ],
+          [
+            0.08,
+            -0.028
+          ],
+          [
+            0.2,
+            -0.034
+          ],
+          [
+            0.37,
+            -0.029
+          ],
+          [
+            0.57,
+            -0.021
+          ],
+          [
+            0.79,
+            -0.005
           ],
           [
             1,
@@ -1280,6 +1762,66 @@
             1,
             0
           ]
+        ],
+        "cast": [
+          [
+            0,
+            0.004
+          ],
+          [
+            0.075,
+            0.014
+          ],
+          [
+            0.18,
+            0.026
+          ],
+          [
+            0.32,
+            0.021
+          ],
+          [
+            0.55,
+            0.011
+          ],
+          [
+            0.78,
+            0.004
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            -0.006
+          ],
+          [
+            0.08,
+            -0.018
+          ],
+          [
+            0.2,
+            -0.022
+          ],
+          [
+            0.37,
+            -0.018
+          ],
+          [
+            0.57,
+            -0.013
+          ],
+          [
+            0.79,
+            -0.004
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -1351,6 +1893,66 @@
             1,
             0
           ]
+        ],
+        "cast": [
+          [
+            0,
+            0.004
+          ],
+          [
+            0.075,
+            -0.006
+          ],
+          [
+            0.18,
+            -0.008
+          ],
+          [
+            0.32,
+            -0.005
+          ],
+          [
+            0.55,
+            -0.001
+          ],
+          [
+            0.78,
+            -0.008
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0.004
+          ],
+          [
+            0.08,
+            0.003
+          ],
+          [
+            0.2,
+            -0.003
+          ],
+          [
+            0.37,
+            0.006
+          ],
+          [
+            0.57,
+            0.009
+          ],
+          [
+            0.79,
+            0.004
+          ],
+          [
+            1,
+            0
+          ]
         ]
       }
     },
@@ -1383,7 +1985,7 @@
       390
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Independent W art generated against exact original Battle wizard source. ImageGen aaf24dae-73ae-4b0f-b6b2-9bdac5aa682b; SHA-256 5ce214a07717b22a47d15718dbfdc910291750d88dd349c65500a93ae0a3b7b7. Gear uses compact original-reference staff from Wizard N review (ImageGen ae536c11-a1e0-4db6-94df-a2cfff8ca04f); input SHA-256 f4daef15f9e7f71aae2c44fa46dd4c09acc7c23709ea2f2c7b5791aac30796dc. Authored original-pixel isolated crops; tones unaltered, faint isolated matte noise outside silhouettes removed without resampling. Rigid gear in anatomical right grip. W ordinary run has a left-leading side-profile drive with opposed hip and calf phases; no facing reflection. Each separately articulated native shin retains an opaque original-pixel overlap hidden under the knee armor at idle. Rigid right-hand staff is counter-rotated against the same wrist/upper-arm/torso transform to preserve its prior pitch. No source resampling or combat state changes. Exact W hurt recoils away from a west-side hit; the hood and free shoulder compress above a brief split-heel brace, with cape drag and a stabilized right-hand staff. The tracks reach neutral before the live 0.4375 exit phase. Existing idle/run tracks, atlas, and gear are unchanged. Damage and impact effects remain game-owned. Idle, run and hurt are exact-facing QA_PENDING; other poses keep the established fallback.",
+    "sourceNote": "Independent W art generated against exact original Battle wizard source. ImageGen aaf24dae-73ae-4b0f-b6b2-9bdac5aa682b; SHA-256 5ce214a07717b22a47d15718dbfdc910291750d88dd349c65500a93ae0a3b7b7. Gear uses compact original-reference staff from Wizard N review (ImageGen ae536c11-a1e0-4db6-94df-a2cfff8ca04f); input SHA-256 f4daef15f9e7f71aae2c44fa46dd4c09acc7c23709ea2f2c7b5791aac30796dc. Authored original-pixel isolated crops; tones unaltered, faint isolated matte noise outside silhouettes removed without resampling. Rigid gear in anatomical right grip. W ordinary run has a left-leading side-profile drive with opposed hip and calf phases; no facing reflection. Each separately articulated native shin retains an opaque original-pixel overlap hidden under the knee armor at idle. Rigid right-hand staff is counter-rotated against the same wrist/upper-arm/torso transform to preserve its prior pitch. No source resampling or combat state changes. Exact W hurt recoils away from a west-side hit; the hood and free shoulder compress above a brief split-heel brace, with cape drag and a stabilized right-hand staff. The tracks reach neutral before the live 0.4375 exit phase. Existing idle/run tracks, atlas, and gear are unchanged. Damage and impact effects remain game-owned. Idle, run and hurt are exact-facing QA_PENDING; other poses keep the established fallback. Exact W Magic Missile uses a compact lead from the open anatomical left hand, with the hood sighting forward and cape recoil. Exact W Void Collapse collects the hand close first, then opens the left side into a broad area release and settles through a braced recovery. Counter-rotation keeps the original rigid staff upright in the anatomical right hand. Existing native atlas and idle/run/hurt data are unchanged; the actual projectile, Q area effect, damage, and cooldown remain game-owned. Both actions remain review-only.",
     "authoredBodyBounds": [
       65.48580441640378,
       11.201511335012594,

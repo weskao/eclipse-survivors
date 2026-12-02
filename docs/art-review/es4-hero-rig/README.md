@@ -85,7 +85,7 @@ All 48 exact idle facings now pass native 3× calibrated crop checks, including 
 | --- | --- | --- |
 | Knight | E, SE, S, SW, W, NW, N, NE | E, S, W, NE |
 | Ranger | E, SE, S, SW, W, NW, N, NE | E, SE, S, W |
-| Wizard | E, SE, S, SW, W, NW, N, NE | E, SE, S |
+| Wizard | E, SE, S, SW, W, NW, N, NE | E, SE, S, W |
 | Shadowblade | E, SE, S, SW, W, NW, N, NE | E, SE |
 | Spirit Summoner | E, SE, S, SW, W, NW, N, NE | E, SE |
 | Crimson Paladin | E, SE, S, SW, W, NW, N, NE | SE, S, W |
@@ -145,3 +145,5 @@ Knight W adds its exact westward basic sword thrust and planted Earthrend Q: liv
 Crimson Paladin N adds exact native hurt: rear-cloak follow-through and independently held shield and sword. Actual damage, preserving survival, settled recovery, and same-hero E fallback passed guarded WebKit desktop and portrait. All heroes now have at least one exact native hurt direction, 7/48 total. Production remains unchanged.
 
 Ranger E now uses exact native left-bow basic release and a separately keyed Startrace Q. Guarded desktop and portrait Battle demonstrated the original arrow, real hit, Q effect/cooldown, idle recovery and same-hero SW fallback. Only native angular tracks changed. Basic and Q each now cover 18/48.
+
+Wizard W now uses exact native basic cast and Q while preserving previously verified west hurt. Desktop and portrait guarded the real magic projectile, Q area effect, damage, recovery and same-hero SW fallback. The right-hand staff remains on the original grip; the separately articulated open left palm leads the two distinct motions. Basic and Q each now cover 19/48.
