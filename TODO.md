@@ -20,7 +20,8 @@ evidence. Existing Canvas weapons, sprite atlases and portraits remain the fallb
 - [x] Verify the Crimson Paladin canonical E, S, W and N idle partitions, anatomical right sword and left shield, direction-specific occlusion and RGBA atlas fingerprints. `QA_PENDING`.
 - [x] Generate six hidden-material swatches against the exact canonical battle sources, process with bare `towebp`, and verify native crop dimensions, decoded alpha, source and output hashes. Kept as uncalibrated `QA_PENDING` source material.
 - [x] Bound the selected hero's cache to three facing atlases and verify least-recently-used eviction, cleanup on clock rewind/hero switch and suppression in the menu with RED/GREEN regressions.
-- [ ] Author and verify missing overlap, equipment and all required native 3× directional parts. Record alpha, pivots, source hashes, exact handedness and max display envelope per part.
+- [x] Register and verify native 3× idle and ordinary runs for all eight facings of all six heroes in guarded development Battle Scene desktop and portrait cases.
+- [ ] Author and verify missing overlap, equipment and all required native 3× directional parts for remaining action poses. Record alpha, pivots, source hashes, exact handedness and max display envelope per part.
 - [ ] Validate a complete Knight rig in battle across all eight directions and all required animation states.
 - [ ] Validate a complete Ranger rig in battle across all eight directions and all required animation states.
 - [ ] Validate a complete Wizard rig in battle across all eight directions and all required animation states.
