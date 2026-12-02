@@ -1,4 +1,4 @@
-import { TAU } from '../constants'
+import { MAX_BATTLE_FRAME_STEP, TAU } from '../constants'
 import type { GameState, Hero } from '../types'
 
 export type HeroPose = 'idle' | 'run' | 'attack' | 'cast' | 'dash' | 'hurt' | 'death' | 'victory'
@@ -53,7 +53,9 @@ type HeroAttackPrep = { stage: 'none' } | { stage: 'windup' | 'hold'; phase: num
 export function sampleHeroAttackPrep(remaining: number, delay: number): HeroAttackPrep {
   if (!Number.isFinite(remaining) || !Number.isFinite(delay)) return { stage: 'none' }
   const windup = Math.max(0.08, delay * 0.24)
-  const hold = Math.max(0.03, delay * 0.08)
+  // A 30ms hold could fall entirely between two capped 33ms Battle frames.
+  // Start the visual hold slightly earlier; do not move the actual release.
+  const hold = Math.max(MAX_BATTLE_FRAME_STEP + 0.001, delay * 0.08)
   if (remaining > windup) return { stage: 'none' }
   if (remaining > hold) return { stage: 'windup', phase: clamp((windup - remaining) / (windup - hold)) }
   return { stage: 'hold', phase: clamp((hold - remaining) / hold) }

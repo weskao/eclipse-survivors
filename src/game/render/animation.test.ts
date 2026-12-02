@@ -1,3 +1,4 @@
+import { MAX_BATTLE_FRAME_STEP } from '../constants'
 import { describe, expect, it, vi } from 'vitest'
 import { createHero, createState } from '../state'
 import type { GameState, JobId } from '../types'
@@ -17,9 +18,9 @@ function setup(job: JobId = 'knight'): GameState {
 }
 
 describe('hero render animation sampling', () => {
-  it.each([[.2, .08, .03], [.5, .12, .04], [.675, .162, .054]] as const)(
+  it.each([[.2, .08, .034], [.5, .12, .04], [.675, .162, .054]] as const)(
     'normalizes the live attack prep bounds for a %fs cooldown', (delay, windup, hold) => {
-      const outer = Math.max(.08, delay * .24), inner = Math.max(.03, delay * .08)
+      const outer = Math.max(.08, delay * .24), inner = Math.max(MAX_BATTLE_FRAME_STEP + .001, delay * .08)
       expect(outer).toBeCloseTo(windup)
       expect(inner).toBeCloseTo(hold)
       expect(sampleHeroAttackPrep(outer + 1e-9, delay)).toEqual({ stage: 'none' })
@@ -35,6 +36,18 @@ describe('hero render animation sampling', () => {
       expect(sampleHeroAttackPrep(-.25, delay)).toEqual({ stage: 'hold', phase: 1 })
     },
   )
+
+  it('does not skip the entire authored hold at any offset of a capped Battle frame', () => {
+    for (const delay of [.2, .36, .50, .675, .9]) {
+      for (let i = 0; i < 100; i++) {
+        const observed = new Set<string>()
+        for (let r = delay - i * MAX_BATTLE_FRAME_STEP / 100; r > 0; r -= MAX_BATTLE_FRAME_STEP) {
+          observed.add(sampleHeroAttackPrep(r, delay).stage)
+        }
+        expect([...observed].filter(s => s !== 'none')).toEqual(['windup', 'hold'])
+      }
+    }
+  })
 
   it('does not claim prep for corrupted nonfinite cooldown data', () => {
     for (const invalid of [NaN, Infinity, -Infinity]) {

@@ -856,7 +856,8 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
       const [release] = frames.filter(({ draw }) => draw.action.actionStage === 'release')
       assert.ok(windup.length && hold.length && release && windup.at(-1).frame < hold[0].frame &&
         hold.at(-1).frame < release.frame && frames.filter(({ draw }) => draw.action.effect).length === 1,
-      label + ' did not paint first natural windup, hold and release in order')
+      label + ' did not paint first natural windup, hold and release in order: ' + JSON.stringify(
+        frames.map(({ frame, draw }) => [frame, draw.pose, draw.action.actionStage, draw.action.actionPhase, draw.action.effect])))
       // A 30ms hold can validly yield one paint. Never stretch it to get more.
       for (const samples of [windup, hold]) {
         assert.ok(samples.every(({ draw }, index) => index === 0 ||

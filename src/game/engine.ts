@@ -16,7 +16,7 @@ import { clearHeroImpact, healthCriticalVersion, rollIncomingCritical, sampleHer
 import { getFiringOrigin } from './weapon-geometry'
 import { BALANCE } from './config'
 import { countLivingEnemies } from './combat-telemetry'
-import { JOB, SCENE_SECONDS } from './constants'
+import { JOB, MAX_BATTLE_FRAME_STEP, SCENE_SECONDS } from './constants'
 import { createContentRegistry, type ContentRegistry } from './content/registry'
 import { createHeroRosterAdapter, HERO_DEFINITIONS, isSpecializationId, type HeroSpecializationAdapter } from './content/heroes'
 import { createClassicHeroActive, type ClassicHeroActive } from './content/heroes/classic-active'
@@ -1577,7 +1577,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
     const frame = (t: number): void => {
-      const dt = last ? Math.min((t - last) / 1000, 0.033) : 0
+      const dt = last ? Math.min((t - last) / 1000, MAX_BATTLE_FRAME_STEP) : 0
       last = t
       advance(dt)
       frameDrawn++
