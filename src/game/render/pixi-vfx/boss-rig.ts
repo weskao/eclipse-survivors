@@ -1,4 +1,5 @@
 import type { BossBodyMotion, BossSnapshot } from '../../content/bosses/controller'
+import { sampleBossRigGesture } from './boss-rig-gesture'
 
 export const ABYSS_RIG_PARTS = ['head', 'torso', 'cloak', 'upper-left', 'fore-left', 'upper-right', 'fore-right', 'crescent', 'orb'] as const
 export const FROST_RIG_PARTS = ['head', 'torso', 'cloak', 'upper-left', 'fore-left', 'upper-right', 'fore-right', 'staff', 'crystal'] as const
@@ -40,7 +41,7 @@ export function sampleBossRig(body: BossBodyMotion, seconds: number) {
   const outerWing = Math.sin(clock * 2 - .45) * .045 + Math.min(1, cast) * .065
   const kneeLeft = Math.max(0, stride / .12) * .18
   const kneeRight = Math.max(0, -stride / .12) * .18
-  return { cast, lean, stride, kneeLeft, kneeRight, wing, outerWing, bob: Math.sin(clock * 2.2) * .018, cloth: Math.sin(clock * 2.8) * .04, orbit: Math.sin(clock * 1.8) * .06 }
+  return { cast, lean, stride, kneeLeft, kneeRight, wing, outerWing, ...sampleBossRigGesture(body, cast), bob: Math.sin(clock * 2.2) * .018, cloth: Math.sin(clock * 2.8) * .04, orbit: Math.sin(clock * 1.8) * .06 }
 }
 
 type RigPose = ReturnType<typeof sampleBossRig>
@@ -49,6 +50,7 @@ type RigPose = ReturnType<typeof sampleBossRig>
 export function createBossRigPoseSampler() {
   let previous: RigPose | undefined
   let previousPose: BossBodyMotion['pose'] | undefined
+  let previousAttack: BossBodyMotion['attackId']
   let from: RigPose | undefined
   let start = 0
   let lastClock = NaN
@@ -57,11 +59,12 @@ export function createBossRigPoseSampler() {
     const elapsed = seconds - lastClock
     if (!Number.isFinite(elapsed) || elapsed < 0 || elapsed > .25) {
       from = undefined
-    } else if (previous && previousPose !== body.pose) {
+    } else if (previous && (previousPose !== body.pose || previousAttack !== body.attackId)) {
       from = previous
       start = seconds
     }
     previousPose = body.pose
+    previousAttack = body.attackId
     lastClock = seconds
     if (from) {
       const t = Math.max(0, Math.min(1, (seconds - start) / .10))
@@ -76,6 +79,10 @@ export function createBossRigPoseSampler() {
         target.kneeRight = mix(from.kneeRight, target.kneeRight)
         target.wing = mix(from.wing, target.wing)
         target.outerWing = mix(from.outerWing, target.outerWing)
+        target.leftShoulder = mix(from.leftShoulder, target.leftShoulder)
+        target.rightShoulder = mix(from.rightShoulder, target.rightShoulder)
+        target.leftElbow = mix(from.leftElbow, target.leftElbow)
+        target.rightElbow = mix(from.rightElbow, target.rightElbow)
       }
     }
     previous = target

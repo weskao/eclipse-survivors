@@ -3,13 +3,15 @@ import { t } from '../../i18n'
 import type { Artwork } from '../art'
 import type { ContentRegistry } from '../content/registry'
 import type { VisualPresentationPolicy } from '../content/accessibility/presentation'
-import type { BossEncounterController } from '../content/bosses/controller'
+import type { BossBodyPose, BossEncounterController } from '../content/bosses/controller'
+import type { BossId } from '../content/bosses/definitions'
+import { selectBossRig } from './pixi-vfx/boss-rig'
 import type { FactionBridge } from '../content/enemies/integration'
 import { drawBossImpacts, drawBossTelegraphs, preloadBossAttackArt } from '../content/bosses/render'
 import { buildBiomeArt, type BiomeArt } from './biome-art'
 import { currentSceneInfo } from '../state'
 import type { ContentVisualFx, GameState, Hero, Mob } from '../types'
-import { characterOutsideViewport, drawCharacter, drawHeroDamageCue } from './characters'
+import { characterOutsideViewport, drawCharacter, drawHeroDamageCue, type BossBodyRenderer } from './characters'
 import type { PixiVfxBridge, VfxFrame } from './pixi-vfx/bridge'
 import type { HeroSpecialKind } from './pixi-vfx/hero-choreography'
 import { runVfxPass } from './pixi-vfx/plan'
@@ -42,7 +44,22 @@ import type { MobTintCache } from './tint-cache'
 
 export type { Ctx2D } from './ctx'
 
+/** Actual body draw receipt; an eligible prototype may still take the atlas fallback. */
+export interface BossRigQaFrame {
+  readonly id: BossId
+  readonly phase: 1 | 2 | 3
+  readonly pose: BossBodyPose | null
+  readonly renderer: BossBodyRenderer
+  /** Nominal CSS-pixel scale supplied to the Pixi rig, not its alpha bounds. */
+  readonly rigDrawSizePx: number | null
+  readonly availability: 'phase-2-prototype' | 'not-wired'
+  readonly enabled: boolean
+  readonly reduced: boolean
+  readonly eligible: boolean
+}
+
 export interface RenderAssets {
+  bossRigQa?: (frame: BossRigQaFrame) => void
   content?: ContentRegistry
   presentation?: () => VisualPresentationPolicy | null
   bosses?: BossEncounterController
@@ -216,7 +233,15 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
           body: boss.hp > 0 && bossSnapshot?.id === bossId ? bossSnapshot.bodyMotion : undefined,
           rig: policy?.bossSkeletalAnimation && boss.hp > 0 && !reduced && vfxFrame && bossSnapshot?.id === bossId && assets.pixiVfx?.bossRig
             ? (size: number) => assets.pixiVfx!.bossRig!({ ...vfxFrame, x: boss.x + ox, y: boss.y + oy, size, clock: s.worldClock }) : undefined,
-          motion: boss.hp > 0 && bossSnapshot && bossSnapshot.id === bossId && motionReference?.id === bossId ? { image: motionReference.image, snapshot: bossSnapshot } : undefined }
+          motion: boss.hp > 0 && bossSnapshot && bossSnapshot.id === bossId && motionReference?.id === bossId ? { image: motionReference.image, snapshot: bossSnapshot } : undefined,
+          reportRenderer: import.meta.env.DEV && assets.bossRigQa && boss.hp > 0 && bossSnapshot?.id === bossId
+            ? (renderer: BossBodyRenderer, rigDrawSizePx?: number) => {
+                const enabled = policy?.bossSkeletalAnimation === true
+                assets.bossRigQa!({ id: bossId, phase, renderer, rigDrawSizePx: rigDrawSizePx ?? null, pose: bossSnapshot.bodyMotion?.pose ?? null,
+                  availability: phase === 2 ? 'phase-2-prototype' : 'not-wired', enabled, reduced,
+                  eligible: !!selectBossRig(enabled, reduced, bossSnapshot) })
+              }
+            : undefined }
       : undefined
     drawCharacter(ctx, s, assets.art, assets.sprites, obj, ox, oy, reduced, assets.heroSheets, assets.mobTint, assets.productionHeroes, liveBossArt, assets.healthBars, showFullHealthBars, policy?.reduceFlashing ?? false,
       'type' in obj ? assets.productionWorld?.enemyDeaths?.[obj.type] : undefined, heroSkeleton, assets.factions)

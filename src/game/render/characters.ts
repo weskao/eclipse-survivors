@@ -26,6 +26,16 @@ import { softGlow } from './environment'
 import { cachedMobTint, type MobTintCache } from './tint-cache'
 
 type Drawable = HTMLImageElement | HTMLCanvasElement
+export type BossBodyRenderer = 'pixi-rig' | 'phase-atlas' | 'motion-reference' | 'fallback-sprite'
+interface ProductionBossDraw {
+  image: HTMLImageElement
+  phase: 1 | 2 | 3
+  body?: BossBodyMotion
+  motion?: { image: HTMLImageElement; snapshot: BossSnapshot }
+  rig?: (size: number) => boolean
+  /** DEV capture only: report the body source that actually painted. */
+  reportRenderer?: (renderer: BossBodyRenderer, rigDrawSizePx?: number) => void
+}
 const cellPoint: GaitPoint = { x: 0, y: 0, rotation: 0 }
 const ease = (n: number): number => {
   const t = Math.max(0, Math.min(1, n))
@@ -247,7 +257,7 @@ export function drawCharacter(
   e: Hero | Mob, ox: number, oy: number, reducedMotion = false, heroSheets?: HeroSheets,
   tintCache?: MobTintCache,
   productionHeroes?: ProductionHeroArtwork,
-  productionBoss?: { image: HTMLImageElement; phase: 1 | 2 | 3; body?: BossBodyMotion; motion?: { image: HTMLImageElement; snapshot: BossSnapshot }; rig?: (size: number) => boolean },
+  productionBoss?: ProductionBossDraw,
   healthBars?: WeakMap<HealthBarTarget, HealthBarMotion>, showFullHealthBars = false, reduceFlashing = false,
   enemyDeath?: HTMLImageElement,
   skeleton?: HeroSkeleton,
@@ -392,15 +402,21 @@ export function drawCharacter(
       // Use the controller's real phase; the original boss sprite remains the decode fallback.
       let painted = false
       if (mob.type === 'boss' && productionBoss) {
-        const rigPainted = productionBoss.rig?.(Math.min(sx, sy) * bossPhaseVisualScale(productionBoss.phase)) ?? false
+        const rigSize = Math.min(sx, sy) * bossPhaseVisualScale(productionBoss.phase)
+        const rigPainted = productionBoss.rig?.(rigSize) ?? false
         bossMotionPainted = !rigPainted && !!(productionBoss.motion && drawBossAttackReference(ctx, productionBoss.motion.image, productionBoss.motion.snapshot, Math.min(sx, sy), reducedMotion))
         if (!rigPainted && !bossMotionPainted) {
           if (productionBoss.body?.phase === productionBoss.phase)
             applyBossBodyPose(ctx, mob.bossArtId, productionBoss.body, reducedMotion)
           painted = drawProductionBossFrame(ctx, productionBoss.image, productionBoss.phase, sx, sy)
         } else painted = true
+        if (painted) productionBoss.reportRenderer?.(rigPainted ? 'pixi-rig' : bossMotionPainted ? 'motion-reference' : 'phase-atlas',
+          rigPainted ? rigSize : undefined)
       }
-      if (!painted) drawMobBody(ctx, s, mob, drawable, sx, sy, reducedMotion)
+      if (!painted) {
+        drawMobBody(ctx, s, mob, drawable, sx, sy, reducedMotion)
+        if (mob.type === 'boss') productionBoss?.reportRenderer?.('fallback-sprite')
+      }
     }
   }
   ctx.restore()

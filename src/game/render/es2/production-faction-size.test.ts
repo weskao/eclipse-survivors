@@ -129,6 +129,35 @@ describe('BOSS world-sprite hierarchy (visuals only)', () => {
     }
   })
 
+  it('reports only the body renderer that actually painted, with no duplicate classic draw', () => {
+    const state = createState()
+    state.W = 800
+    state.H = 600
+    const art = fakeArtwork(true)
+    const boss: Mob = {
+      x: 0, y: 0, type: 'boss', bossArtId: 'abyss-monarch', bossPhase: 2,
+      hp: 200, max: 200, r: 48, speed: 100, dmg: 10,
+      phase: 0, hit: 0, slow: 0, stagger: 0, kx: 0, ky: 0,
+    }
+    const atlas = loaded(192, 3)
+    for (const rigAvailable of [false, true]) {
+      const { ctx } = createFakeCtx()
+      const calls: unknown[][] = []
+      const draw = ctx.drawImage.bind(ctx)
+      ctx.drawImage = ((...args: unknown[]) => { calls.push(args); Reflect.apply(draw, ctx, args) }) as typeof ctx.drawImage
+      const rendered: Array<[string, number | undefined]> = []
+      let rigAttempts = 0
+      drawCharacter(ctx, state, art, {}, boss, 400, 300, false,
+        undefined, undefined, undefined, { image: atlas, phase: 2,
+          rig: () => { rigAttempts++; return rigAvailable },
+          reportRenderer: (source, size) => rendered.push([source, size]) })
+      expect(rigAttempts).toBe(1)
+      expect(rendered).toEqual([rigAvailable ? ['pixi-rig', 255 * 1.12] : ['phase-atlas', undefined]])
+      expect(calls.filter(call => call[0] === atlas)).toHaveLength(rigAvailable ? 0 : 1)
+      expect(calls.filter(call => call[0] === art.boss)).toHaveLength(0)
+    }
+  })
+
   it('enlarges the legacy BOSS art fallback by the same ratio without touching its hitbox', () => {
     const state = createState()
     state.W = 800

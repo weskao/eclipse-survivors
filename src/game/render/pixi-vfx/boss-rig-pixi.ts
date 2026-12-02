@@ -167,8 +167,8 @@ export function createBossRig(id: BossRigId, textures: Partial<Record<BossRigPar
         orbLeft.position.y = -.59 + p.orbit * .24; orbRight.position.y = -.59 - p.orbit * .24
       }
       if (crystal) crystal.rotation = p.orbit
-      left.shoulder.rotation = p.cast * 1.05; right.shoulder.rotation = -p.cast * 1.05
-      left.elbow.rotation = p.cast * .48; right.elbow.rotation = -p.cast * .48
+      left.shoulder.rotation = p.leftShoulder; right.shoulder.rotation = p.rightShoulder
+      left.elbow.rotation = p.leftElbow; right.elbow.rotation = p.rightElbow
     },
   }
 }

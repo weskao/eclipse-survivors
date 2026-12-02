@@ -44,7 +44,7 @@ import { EVOLUTIONS } from './evolutions'
 import { moveVector, PREVENT_DEFAULT_KEYS, upgradeKeyIndex, type KeyState } from './input'
 import { minmax, random } from './math'
 import { addXp, applyUpgrade, pickUpgrades } from './progression'
-import { createRenderAssets, drawFrame, drawMiniMap, type RenderAssets } from './render'
+import { createRenderAssets, drawFrame, drawMiniMap, type BossRigQaFrame, type RenderAssets } from './render'
 import { createPixiVfxBridge, type PixiVfxBridge, type PixiVfxStats } from './render/pixi-vfx/bridge'
 import { createFactionBridge } from './content/enemies/integration'
 import { loadFactionDeathReviewArt, loadProductionFactionArt } from './render/es2/production-factions'
@@ -98,6 +98,11 @@ function heroRigActionQaEnabled(): boolean {
   return params.get('es4HeroRigQa') === '1' && params.get('es4HeroRigActionQa') === '1'
 }
 
+function bossRigQaEnabled(): boolean {
+  return import.meta.env.DEV && typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('es4HeroRigQa') === '1'
+}
+
 const actionOctant = (angle: number): number => (Math.round(angle / (Math.PI / 4)) + 8) % 8
 const actionClamp = (value: number): number => Math.max(0, Math.min(1, value))
 
@@ -127,6 +132,10 @@ export interface TestApi {
   readonly scene: string
   /** Live encounter identity and phase for browser QA; not a player setting. */
   readonly bossPreview: { id: BossId | null; phase: 1 | 2 | 3 | null }
+  /** DEV opt-in only: stage the actual encounter without replacing the canonical art. */
+  stageBossRigQa(id: BossId, phase: 1 | 2 | 3): boolean
+  /** DEV opt-in only: receipt from the current frame's actual body paint. */
+  readonly bossRigQa: (BossRigQaFrame & { readonly frame: number }) | null
   /** Dev capture reads which real boss attack is currently telegraphing. */
   readonly bossAttackPreview: { id: string | null; activeImpacts: number }
   forceAttack(): void
@@ -389,6 +398,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let runReceiptId: string | null = null
   let frameDrawn = 0
   let pixiVfx: PixiVfxBridge | undefined
+  let bossRigQaFrame: TestApi['bossRigQa'] = null
   let presentationPolicy: VisualPresentationPolicy | null = null
   let lastHapticAt = -Infinity
   let resizeRenderer: () => void = () => {}
@@ -1365,9 +1375,13 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       hud()
       return boss.bossPhase === phase
     },
-    showcaseBoss(phase: 1 | 2 | 3 = 1) {
-      const hero = s.hero
-      if (!hero || s.mode !== 'play' || ![1, 2, 3].includes(phase)) return
+    get bossRigQa() { return bossRigQaEnabled() && bossRigQaFrame?.frame === frameDrawn ? bossRigQaFrame : null },
+    stageBossRigQa(id, phase) {
+      if (!bossRigQaEnabled() || !bosses || !Object.hasOwn(BOSS_DEFINITIONS, id)) return false
+      const boss = stageShowcaseBoss(phase, id)
+      return boss?.bossArtId === id && boss.bossPhase === phase
+    },
+    showcaseBoss(phase = 1) {
       // Only explicit Vite DEV art QA may select a specific real encounter.
       // Production gameplay and the original generic showcase remain unchanged.
       const params = import.meta.env.DEV && typeof window !== 'undefined'
@@ -1375,30 +1389,37 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       const requested = params?.get('showcase') === '1' ? params.get('es2BossArtQa') : null
       const qaBossId = requested && Object.hasOwn(BOSS_DEFINITIONS, requested)
         ? requested as BossId : null
-      // The default camera follows the hero. Place QA actors inside the real
-      // 236px visual bounds, including short landscape viewports.
-      const bossOffsetX = qaBossId ? Math.min(165, s.W * 0.16) : 165
-      const bossOffsetY = qaBossId && s.H < 500 ? Math.round(s.H * 0.4) : -8
-      if (qaBossId) bosses?.reset(s)
-      s.mobs = []
-      s.enemyShots = []
-      s.time = 96
-      s.spawnT = 10000
-      s.bossSpawned = true
-      hero.inv = 120
-      hero.attack = 10000
-      if (qaBossId && bosses)
-        bosses.spawn(s, qaBossId, { x: hero.x + bossOffsetX, y: hero.y + bossOffsetY }, hooks)
-      else spawnMob(s, 'boss')
-      const boss = s.mobs.find(e => e.type === 'boss')
-      if (!boss) return
-      boss.x = hero.x + bossOffsetX
-      boss.y = hero.y + bossOffsetY
-      boss.hp = boss.max * (phase === 1 ? 1 : phase === 2 ? 0.56 : 0.25)
-      if (qaBossId && phase > 1) bosses?.tick(s, 1 / 60, hooks)
-      s.cam.x = hero.x
-      s.cam.y = hero.y
+      stageShowcaseBoss(phase, qaBossId)
     },
+  }
+
+  function stageShowcaseBoss(phase: 1 | 2 | 3, qaBossId: BossId | null): Mob | undefined {
+    const hero = s.hero
+    if (!hero || s.mode !== 'play' || ![1, 2, 3].includes(phase)) return
+    // The default camera follows the hero. Place QA actors inside the real
+    // 236px visual bounds, including short landscape viewports.
+    const bossOffsetX = qaBossId ? Math.min(165, s.W * 0.16) : 165
+    const bossOffsetY = qaBossId && s.H < 500 ? Math.round(s.H * 0.4) : -8
+    if (qaBossId) bosses?.reset(s)
+    s.mobs = []
+    s.enemyShots = []
+    s.time = 96
+    s.spawnT = 10000
+    s.bossSpawned = true
+    hero.inv = 120
+    hero.attack = 10000
+    if (qaBossId && bosses)
+      bosses.spawn(s, qaBossId, { x: hero.x + bossOffsetX, y: hero.y + bossOffsetY }, hooks)
+    else spawnMob(s, 'boss')
+    const boss = s.mobs.find(e => e.type === 'boss')
+    if (!boss) return
+    boss.x = hero.x + bossOffsetX
+    boss.y = hero.y + bossOffsetY
+    boss.hp = boss.max * (phase === 1 ? 1 : phase === 2 ? 0.56 : 0.25)
+    if (qaBossId && phase > 1) bosses?.tick(s, 1 / 60, hooks)
+    s.cam.x = hero.x
+    s.cam.y = hero.y
+    return boss
   }
 
   function listen(win: Window = window): () => void {
@@ -1521,6 +1542,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     art = loadArtwork()
     const assets: RenderAssets = createRenderAssets(art)
     assets.pixiVfx = pixiVfx = createPixiVfxBridge()
+    if (bossRigQaEnabled()) assets.bossRigQa = frame => { bossRigQaFrame = { ...frame, frame: frameDrawn } }
     assets.productionHeroes = loadProductionHeroes()
     let unmounted = false
     if (import.meta.env.DEV && directionalAnimationsEnabled() &&
@@ -1602,6 +1624,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       resizeRenderer = () => {}
       removeEventListener('resize', resize)
       unlisten()
+      bossRigQaFrame = null
       delete window.__test
       es2Audio?.dispose()
       audio.dispose()

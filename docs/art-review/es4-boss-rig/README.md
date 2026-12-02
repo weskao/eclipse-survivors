@@ -1,0 +1,49 @@
+# ES4 Boss skeletal review
+
+Review in the real development Battle Scene at `/?es4HeroRigQa=1`. The browser QA
+harness uses the encounter controller to select the boss and phase and reports which
+renderer actually painted the body. It also checks the shared opt-in setting, Reduced
+Motion and same-boss classic fallback. The URL and instrumentation do not approve
+an asset or enable the feature for normal players.
+
+## Runtime routing baseline
+
+| Boss | P1 | P2, opt-in and working GPU | P3 |
+| --- | --- | --- | --- |
+| Abyss Monarch | Classic | Pixi prototype | Classic |
+| Frost Sovereign | Classic | Pixi prototype | Classic |
+| Infernal Titan | Classic | Pixi prototype | Classic |
+| Eclipse Seraph | Classic | Pixi prototype | Classic |
+
+The same-boss classic atlas handles missing textures, unavailable GPU, Reduced
+Motion, and phase transformation and death. The opt-in prototype uses the actual
+encounter attack ID and normalized motion state. All 25 defined attacks have
+different provisional shoulder/elbow profiles with bounded angles. They do not
+change warnings, release timing, collision, damage, or the game's simulation
+clock. The presence of a profile is not proof that its corresponding animation
+or phase has been accepted in battle.
+
+The DEV receipt measures a nominal P2 rig scale of 285.6 CSS px. On that basis
+nine of 43 selected P2 part textures fail even the preliminary unrotated
+height check (Abyss torso, rear cloak, and both robe strips; Frost torso,
+rear cloak, and staff; Seraph torso and rear robe). Titan passes this
+dimension-only screen, not native-art or joint approval. The current nominal
+torso, cloak, and staff heights require source heights of about 592, 703,
+and 660 pixels respectively. Final acceptance uses per-part alpha bounds
+and the maximum actual live display envelope, not this preliminary calculation.
+
+## Candidate art and next gate
+
+- Batch 69 Frost P3 has four WebP attachments with matching SHA-256, decoded
+  dimensions and alpha bounds. These are candidates, not runtime textures.
+- Existing P1/P3 art is spread across independently authored batches. Identical
+  part names do not imply compatible seams, scale or handedness. For example,
+  the older Seraph P1/P3 arms have only 108–184 × 212–225 authored alpha pixels.
+- Before adding a phase to the rig registry, review one complete same-phase
+  assembly and each articulated joint. Record the original alpha region, pivot,
+  overlap and maximum runtime width and height for each attachment. Require
+  the alpha region in both axes to cover at least three times the measured
+  1× display dimensions. Do not install an unmeasured phase as a runtime rig.
+- Confirm distinctive in-game skill motion, transformation, death, depth order
+  and fallback at desktop and mobile sizes. Technical browser screenshots do
+  not substitute for visual acceptance or physical-device performance testing.
