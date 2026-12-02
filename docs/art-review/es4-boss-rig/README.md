@@ -77,6 +77,16 @@ P3 torso and P3 crescents still have nominal density gaps. Transform and
 death remain classic. Do not infer approval for all geometry or animation
 from the successful capture matrix.
 
+## Titan P1/P3: separate battle candidate preview
+
+Titan uses phase-specific shoulder/elbow and hip/knee anchors and the new
+Batch 74 waist. Only the torso contains the core; a separate halo is a P3
+art layer. Real desktop and portrait combat was sampled for movement, windup,
+release and recovery, including reduced-motion and failed-waist fallbacks.
+The checked stance and motion keep feet below the drape. A portrait can crop
+the right fist during full extension, and P3 effects can obscure lower seams.
+This is DEV QA_PENDING, not full visual, transition or production approval.
+
 ## Candidate art and next gate
 
 - Batch 69 Frost P3 has four WebP attachments with matching SHA-256, decoded
@@ -107,6 +117,10 @@ from the successful capture matrix.
   second molten core at the hip. P3 deliberately includes a taller molten
   front drape instead of the short original candidate waist. They still
   need in-game hip, knee and foot clearance checks before wiring.
+- Batch 75 reauthors Abyss P1/P3 back cloaks and P3 torso, and Batch 76
+  reauthors two Frost P1/P3 back cloaks against the actual phase art.
+  These pass preliminary original-alpha height and exact decoded-alpha
+  checks, but are not installed in the live prototypes by these imports.
 - Existing P1/P3 art is spread across independently authored batches. Identical
   part names do not imply compatible seams, scale or handedness. For example,
   the older Seraph P1/P3 arms have only 108–184 × 212–225 authored alpha pixels.

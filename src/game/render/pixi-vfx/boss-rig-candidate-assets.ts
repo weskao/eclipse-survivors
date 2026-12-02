@@ -1,4 +1,4 @@
-import { ABYSS_CLOTH_PARTS, SERAPH_HALO_PARTS, SERAPH_SEGMENTED_WINGS, type BossRigCandidateId, type BossRigPart, type SeraphBossRigCandidateId } from './boss-rig'
+import { ABYSS_CLOTH_PARTS, SERAPH_HALO_PARTS, SERAPH_SEGMENTED_WINGS, TITAN_SEGMENTED_LEGS, type BossRigCandidateId, type BossRigPart, type SeraphBossRigCandidateId } from './boss-rig'
 
 // On-demand DEV module. The production P2 loader neither knows these recipes nor
 // imports their paths. The phase-specific studies are not production-approved.
@@ -7,6 +7,7 @@ const manifests = import.meta.glob<unknown>(
   [
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{49,54,55,57,70,73}/eclipse-seraph/phase-{1,3}/manifest.json',
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{45,48,55,58,64,65,66}/abyss-monarch/phase-{1,3}/manifest.json',
+    '../../../assets/es2/production/bosses/candidates/rigs/batch-{46,50,51,52,53,59,74}/infernal-titan/phase-{1,3}/manifest.json',
   ],
   { import: 'default' },
 )
@@ -14,6 +15,7 @@ const images = import.meta.glob<string>(
   [
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{49,54,55,57,70,73}/eclipse-seraph/phase-{1,3}/*.webp',
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{45,48,55,58,64,65,66}/abyss-monarch/phase-{1,3}/*.webp',
+    '../../../assets/es2/production/bosses/candidates/rigs/batch-{46,50,51,52,53,59,74}/infernal-titan/phase-{1,3}/*.webp',
   ],
   { query: '?url', import: 'default' },
 )
@@ -21,13 +23,15 @@ const armParts = ['upper-left', 'fore-left', 'upper-right', 'fore-right'] as con
 export const SERAPH_CANDIDATE_PARTS = ['torso', 'robe-back', ...SERAPH_HALO_PARTS, ...SERAPH_SEGMENTED_WINGS, ...armParts] as const
 export const ABYSS_CANDIDATE_PARTS = ['head', 'halo', 'torso', ...ABYSS_CLOTH_PARTS, ...armParts] as const
 export const ABYSS_CANDIDATE_P3_ORNAMENTS = ['crescent-left', 'crescent-right', 'orb'] as const
+export const TITAN_CANDIDATE_PARTS = ['head', 'torso', 'waist', ...armParts, ...TITAN_SEGMENTED_LEGS] as const
+type TitanPart = typeof TITAN_CANDIDATE_PARTS[number]
 type SeraphPart = typeof SERAPH_CANDIDATE_PARTS[number]
 type AbyssPart = typeof ABYSS_CANDIDATE_PARTS[number]
 type AbyssOrnament = typeof ABYSS_CANDIDATE_P3_ORNAMENTS[number]
 type CandidateImages = Partial<Record<BossRigPart, HTMLImageElement>>
 interface CandidateRecipe<Part extends BossRigPart> {
   readonly status: 'QA_PENDING'
-  readonly boss: 'eclipse-seraph' | 'abyss-monarch'
+  readonly boss: 'eclipse-seraph' | 'abyss-monarch' | 'infernal-titan'
   readonly phase: 1 | 3
   readonly batches: Readonly<Record<Part, number>>
 }
@@ -60,7 +64,22 @@ export const ABYSS_CANDIDATE_RECIPES: Readonly<{
     'crescent-left': 55, 'crescent-right': 55, orb: 64,
   } },
 }
-const recipes = { ...SERAPH_CANDIDATE_RECIPES, ...ABYSS_CANDIDATE_RECIPES }
+// Batch 46 torso owns the visible center core; never overlay its separate core
+// study. Phase 3 uses its own rear halo, not the visually similar P2 one.
+export const TITAN_CANDIDATE_RECIPES: Readonly<{
+  'infernal-titan/phase-1': CandidateRecipe<TitanPart>
+  'infernal-titan/phase-3': CandidateRecipe<TitanPart | 'halo'>
+}> = {
+  'infernal-titan/phase-1': { status: 'QA_PENDING', boss: 'infernal-titan', phase: 1, batches: {
+    head: 46, torso: 46, waist: 74, 'upper-left': 53, 'fore-left': 53, 'upper-right': 53, 'fore-right': 53,
+    'thigh-left': 50, 'thigh-right': 50, 'shin-foot-left': 50, 'shin-foot-right': 50,
+  } },
+  'infernal-titan/phase-3': { status: 'QA_PENDING', boss: 'infernal-titan', phase: 3, batches: {
+    head: 46, torso: 46, waist: 74, 'upper-left': 52, 'fore-left': 52, 'upper-right': 52, 'fore-right': 52,
+    'thigh-left': 51, 'thigh-right': 51, 'shin-foot-left': 51, 'shin-foot-right': 51, halo: 59,
+  } },
+}
+const recipes = { ...SERAPH_CANDIDATE_RECIPES, ...ABYSS_CANDIDATE_RECIPES, ...TITAN_CANDIDATE_RECIPES }
 
 interface LoaderInputs {
   manifests: Record<string, () => Promise<unknown>>

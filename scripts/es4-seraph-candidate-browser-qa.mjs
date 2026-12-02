@@ -5,20 +5,26 @@ import { chromium } from 'playwright'
 const target = new URL(process.env.PREVIEW_URL ?? 'http://127.0.0.1:4174/')
 target.searchParams.set('es4HeroRigQa', '1')
 const boss = process.env.BOSS_RIG_QA_BOSS ?? 'eclipse-seraph'
-assert.ok(boss === 'eclipse-seraph' || boss === 'abyss-monarch', 'Expected a wired Seraph or Abyss DEV candidate')
-const abyss = boss === 'abyss-monarch'
-const label = abyss ? 'Abyss Monarch' : 'Seraph'
-const output = process.env.BOSS_RIG_QA_OUTPUT ?? 'artifacts/es4-' + (abyss ? 'abyss' : 'seraph') + '-candidate-qa'
+const profiles = {
+  'eclipse-seraph': { slug: 'seraph', label: 'Seraph', missingPhase: 1,
+    required: phase => '/batch-73/eclipse-seraph/phase-' + phase + '/robe-back.webp' },
+  'abyss-monarch': { slug: 'abyss', label: 'Abyss Monarch', missingPhase: 3,
+    required: phase => phase === 1 ? '/batch-45/abyss-monarch/phase-1/cloak-back.webp'
+      : '/batch-55/abyss-monarch/phase-3/crescent-left.webp' },
+  'infernal-titan': { slug: 'titan', label: 'Infernal Titan', missingPhase: 3, stepAfterCast: true,
+    required: phase => '/batch-74/infernal-titan/phase-' + phase + '/waist.webp' },
+}
+assert.ok(Object.hasOwn(profiles, boss), 'Expected a wired DEV candidate')
+const profile = profiles[boss]
+const output = process.env.BOSS_RIG_QA_OUTPUT ?? 'artifacts/es4-' + profile.slug + '-candidate-qa'
 const phases = [1, 3]
 const poses = ['move', 'windup', 'attack', 'recover']
 const mode = process.env.BOSS_RIG_QA_VIEWPORT ?? 'desktop'
 assert.ok(mode === 'desktop' || mode === 'portrait', 'Expected desktop or portrait viewport')
 const portrait = mode === 'portrait'
 const viewport = portrait ? { width: 390, height: 844 } : { width: 1440, height: 900 }
-const requiredPartPath = phase => abyss
-  ? phase === 1 ? '/batch-45/abyss-monarch/phase-1/cloak-back.webp' : '/batch-55/abyss-monarch/phase-3/crescent-left.webp'
-  : '/batch-73/eclipse-seraph/phase-' + phase + '/robe-back.webp'
-const missingPartPhase = abyss ? 3 : 1
+const requiredPartPath = profile.required
+const missingPartPhase = profile.missingPhase
 const browser = await chromium.launch({
   headless: true,
   ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
@@ -69,9 +75,22 @@ try {
       const before = await stage(page, phase, true)
       assert.equal((await response).ok(), true, 'Pinned phase-specific required part was not fetched')
       // Continues to use the actual encounter clock, directional movement and real skill cycle.
-      for (const pose of poses) {
+      const sequence = profile.stepAfterCast ? ['windup', 'attack', 'recover', 'move'] : poses
+      for (const pose of sequence) {
+        if (pose === 'move' && profile.stepAfterCast) {
+          // Titan reaches standoff during transformation. Retreat with ordinary
+          // game input so this case observes a real walk after its actual cast.
+          const x = await page.evaluate(() => window.__test?.position?.x)
+          assert.ok(Number.isFinite(x))
+          await page.keyboard.down('KeyA')
+          try {
+            await page.waitForFunction(x => window.__test?.position?.x < x - 65, x, { timeout: 10000 })
+          } finally {
+            await page.keyboard.up('KeyA')
+          }
+        }
         const { info, png } = await receipt(page, phase, before, 'pixi-rig', pose)
-        const file = (abyss ? 'abyss' : 'seraph') + '-p' + phase + '-' + pose + '.png'
+        const file = profile.slug + '-p' + phase + '-' + pose + '.png'
         await writeFile(output + '/' + file, Buffer.from(png.split(',')[1], 'base64'))
         assert.equal(info.availability, 'candidate-qa-pending')
         assert.equal(info.enabled, false)
@@ -82,7 +101,7 @@ try {
       const reset = await receipt(page, phase, await stage(page, phase, false), 'phase-atlas')
       assert.equal(reset.info.availability, 'not-wired')
       assert.deepEqual(errors, [])
-      console.log('PASS: ' + label + ' P' + phase + ' pinned recipe painted in DEV staging; ' + mode + ' clips captured')
+      console.log('PASS: ' + profile.label + ' P' + phase + ' pinned recipe painted in DEV staging; ' + mode + ' clips captured')
     } finally {
       await page.close()
     }

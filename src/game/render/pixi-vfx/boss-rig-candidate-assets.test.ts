@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import type { BossSnapshot } from '../../content/bosses/controller'
-import { ABYSS_CANDIDATE_PARTS, ABYSS_CANDIDATE_P3_ORNAMENTS, ABYSS_CANDIDATE_RECIPES, loadBossRigCandidateImages, SERAPH_CANDIDATE_PARTS, SERAPH_CANDIDATE_RECIPES } from './boss-rig-candidate-assets'
-import { isAbyssBossRigCandidate, selectBossRigForFrame, type AbyssBossRigCandidateId, type BossRigCandidateId, type SeraphBossRigCandidateId } from './boss-rig'
+import { ABYSS_CANDIDATE_PARTS, ABYSS_CANDIDATE_P3_ORNAMENTS, ABYSS_CANDIDATE_RECIPES, loadBossRigCandidateImages, SERAPH_CANDIDATE_PARTS, SERAPH_CANDIDATE_RECIPES, TITAN_CANDIDATE_PARTS, TITAN_CANDIDATE_RECIPES } from './boss-rig-candidate-assets'
+import { isAbyssBossRigCandidate, isTitanBossRigCandidate, selectBossRigForFrame, type AbyssBossRigCandidateId, type BossRigCandidateId, type SeraphBossRigCandidateId, type TitanBossRigCandidateId } from './boss-rig'
 
 const base = '../../../assets/es2/production/bosses/candidates/rigs'
 const candidateIds: readonly SeraphBossRigCandidateId[] = ['eclipse-seraph/phase-1', 'eclipse-seraph/phase-3']
@@ -9,8 +9,11 @@ const pathFor = (batch: number, id: BossRigCandidateId, leaf: string) => base + 
 
 const abyssIds: readonly AbyssBossRigCandidateId[] = ['abyss-monarch/phase-1', 'abyss-monarch/phase-3']
 
+const titanIds: readonly TitanBossRigCandidateId[] = ['infernal-titan/phase-1', 'infernal-titan/phase-3']
+
 function sourceFixture(id: BossRigCandidateId) {
-  const recipe = isAbyssBossRigCandidate(id) ? ABYSS_CANDIDATE_RECIPES[id] : SERAPH_CANDIDATE_RECIPES[id]
+  const recipe = isAbyssBossRigCandidate(id) ? ABYSS_CANDIDATE_RECIPES[id]
+    : isTitanBossRigCandidate(id) ? TITAN_CANDIDATE_RECIPES[id] : SERAPH_CANDIDATE_RECIPES[id]
   const images: Record<string, () => Promise<string>> = {}
   const manifests: Record<string, () => Promise<unknown>> = {}
   const data = new Map<number, { batch: number; status: string; phase: number; boss: string; rigId: string; parts: Array<{ id: string; file: string; sourcePixels: number[] }> }>()
@@ -73,6 +76,25 @@ it('does not substitute a missing Abyss P3 crescent with its mirror or a P2 part
   expect(source.createImage).not.toHaveBeenCalled()
 })
 
+it.each(titanIds)('pins the Titan torso, waist and articulated legs without a second core: %s', async id => {
+  const source = sourceFixture(id)
+  const selected = await loadBossRigCandidateImages(id, source)
+  const expected = id === 'infernal-titan/phase-3' ? [...TITAN_CANDIDATE_PARTS, 'halo'] : [...TITAN_CANDIDATE_PARTS]
+  expect(Object.keys(selected ?? {}).sort()).toEqual(expected.sort())
+  expect(TITAN_CANDIDATE_RECIPES[id].batches.torso).toBe(46)
+  expect(TITAN_CANDIDATE_RECIPES[id].batches.waist).toBe(74)
+  expect(source.createImage).toHaveBeenCalledTimes(expected.length)
+})
+
+it.each(['waist', 'shin-foot-right', 'halo'] as const)('declines the Titan P3 recipe when its pinned %s is absent', async part => {
+  const id = 'infernal-titan/phase-3'
+  const source = sourceFixture(id)
+  delete source.images[pathFor(TITAN_CANDIDATE_RECIPES[id].batches[part], id, part + '.webp')]
+  source.images[pathFor(51, id, 'waist.webp')] = async () => 'waist.webp'
+  expect(await loadBossRigCandidateImages(id, source)).toBeNull()
+  expect(source.createImage).not.toHaveBeenCalled()
+})
+
 it('rejects missing files, wrong phase manifests, duplicate layers, corrupt files, and mismatched pixels', async () => {
   const id = candidateIds[0]!
   const absent = sourceFixture(id)
@@ -120,6 +142,10 @@ it('requires a matching explicit DEV preview; ordinary settings do not route to 
   expect(selectBossRigForFrame(false, false, abyss, 'abyss-monarch/phase-1')).toBe('abyss-monarch/phase-1')
   expect(selectBossRigForFrame(true, false, abyss)).toBeNull()
   expect(selectBossRigForFrame(true, false, snapshot, 'abyss-monarch/phase-1')).toBeNull()
+  const titan = { ...snapshot, id: 'infernal-titan' } as const
+  expect(selectBossRigForFrame(false, false, titan, 'infernal-titan/phase-1')).toBe('infernal-titan/phase-1')
+  expect(selectBossRigForFrame(true, false, titan, 'infernal-titan/phase-3')).toBeNull()
+  expect(selectBossRigForFrame(true, false, titan)).toBeNull()
   for (const pose of ['transform', 'death'] as const) {
     expect(selectBossRigForFrame(true, false, { ...snapshot, bodyMotion: { ...snapshot.bodyMotion!, pose } }, p1)).toBeNull()
   }

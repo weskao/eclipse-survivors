@@ -1,8 +1,9 @@
 import { Container, Sprite, type Texture } from 'pixi.js'
-import { ABYSS_RIG_PARTS, FROST_RIG_PARTS, TITAN_RIG_PARTS, SERAPH_RIG_PARTS, SERAPH_SEGMENTED_WINGS, hasSegmentedSeraphWings, TITAN_SEGMENTED_LEGS, ABYSS_CLOTH_PARTS, SERAPH_HALO_PARTS, hasRigParts, createBossRigPoseSampler, isAbyssBossRigCandidate, isSeraphBossRigCandidate, type BossRigPart, type BossRigId, type BossRigRenderId } from './boss-rig'
+import { ABYSS_RIG_PARTS, FROST_RIG_PARTS, TITAN_RIG_PARTS, SERAPH_RIG_PARTS, SERAPH_SEGMENTED_WINGS, hasSegmentedSeraphWings, TITAN_SEGMENTED_LEGS, ABYSS_CLOTH_PARTS, SERAPH_HALO_PARTS, hasRigParts, createBossRigPoseSampler, isAbyssBossRigCandidate, isSeraphBossRigCandidate, isTitanBossRigCandidate, type BossRigPart, type BossRigId, type BossRigRenderId } from './boss-rig'
 import type { BossBodyMotion } from '../../content/bosses/controller'
 import { SERAPH_CANDIDATE_ARMS, SERAPH_CANDIDATE_WINGS } from './boss-rig-seraph-layout'
 import { ABYSS_CANDIDATE_ARMS } from './boss-rig-abyss-layout'
+import { TITAN_CANDIDATE_LAYOUT } from './boss-rig-titan-layout'
 
 // Optional imported review assets. Missing pieces never enter the render path.
 const loaders = import.meta.glob<string>('../../../assets/es2/production/bosses/candidates/rigs/batch-{39,40,41,42,43,44}/*/phase-2/*.webp', { query: '?url', import: 'default' })
@@ -53,7 +54,9 @@ export async function loadBossRigImages(id: BossRigId): Promise<Partial<Record<B
 /** Prototype rigid hierarchy. Cloth skinning and hand sockets still require authored QA. */
 export function createBossRig(id: BossRigRenderId, textures: Partial<Record<BossRigPart, Texture>>) {
   const frost = id === 'frost-sovereign/phase-2'
-  const titan = id === 'infernal-titan/phase-2'
+  const titanCandidate = import.meta.env.DEV && isTitanBossRigCandidate(id) ? id : undefined
+  const titan = id === 'infernal-titan/phase-2' || !!titanCandidate
+  const titanLayout = titanCandidate ? TITAN_CANDIDATE_LAYOUT[titanCandidate] : undefined
   const seraphCandidate = import.meta.env.DEV && isSeraphBossRigCandidate(id) ? id : undefined
   const abyssCandidate = import.meta.env.DEV && isAbyssBossRigCandidate(id) ? id : undefined
   const abyssFinal = abyssCandidate === 'abyss-monarch/phase-3'
@@ -61,7 +64,7 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
   const seraph = id === 'eclipse-seraph/phase-2' || !!seraphCandidate
   const abyss = abyssPrototype || !!abyssCandidate
   const candidateArms = seraphCandidate ? SERAPH_CANDIDATE_ARMS[seraphCandidate]
-    : abyssCandidate ? ABYSS_CANDIDATE_ARMS[abyssCandidate] : undefined
+    : abyssCandidate ? ABYSS_CANDIDATE_ARMS[abyssCandidate] : titanLayout?.arms
   const root = new Container(), body = new Container()
   root.addChild(body); root.visible = false
   function part(parent: Container, key: BossRigPart, x: number, y: number, height: number, ax = .5, ay = 0): Sprite {
@@ -74,6 +77,8 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
     parent.addChild(sprite)
     return sprite
   }
+  const titanHalo = titanCandidate === 'infernal-titan/phase-3'
+    ? part(body, 'halo', 0, -.80, .67, .5, .5) : undefined
   // Wing segments and the replacement head/halo pair are independent optional sets.
   const segmented = seraph && hasSegmentedSeraphWings(key => !!textures[key])
   const wing = (side: -1 | 1) => {
@@ -118,14 +123,30 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
   const splitLegs = titan && hasRigParts(TITAN_SEGMENTED_LEGS, key => !!textures[key])
   const leg = (side: -1 | 1) => {
     const left = side === -1
-    const hip = new Container(); hip.position.set(side * .15, -.39); body.addChild(hip)
+    const hip = new Container(); hip.position.set(side * (titanLayout?.hipX ?? .15), titanLayout?.hipY ?? -.39); body.addChild(hip)
     if (!splitLegs) {
       part(hip, left ? 'leg-left' : 'leg-right', 0, 0, .40, .5, .08)
       return { hip, knee: undefined }
     }
-    const knee = new Container(); knee.position.set(0, .17); hip.addChild(knee)
-    part(knee, left ? 'shin-foot-left' : 'shin-foot-right', 0, 0, .25, .5, .08)
-    part(hip, left ? 'thigh-left' : 'thigh-right', 0, 0, .23, .5, .08)
+    const knee = new Container(); hip.addChild(knee)
+    const thigh = left ? 'thigh-left' : 'thigh-right'
+    const shin = left ? 'shin-foot-left' : 'shin-foot-right'
+    const artPivot = titanLayout?.legs[left ? 0 : 1]
+    if (artPivot) {
+      const thighHeight = .25
+      const texture = textures[thigh]!
+      const thighWidth = thighHeight * texture.width / texture.height
+      knee.position.set(
+        (artPivot.knee[0] - artPivot.hip[0]) * thighWidth,
+        (artPivot.knee[1] - artPivot.hip[1]) * thighHeight,
+      )
+      part(knee, shin, 0, 0, .31, ...artPivot.shinRoot)
+      part(hip, thigh, 0, 0, thighHeight, ...artPivot.hip)
+    } else {
+      knee.position.set(0, .17)
+      part(knee, shin, 0, 0, .25, .5, .08)
+      part(hip, thigh, 0, 0, .23, .5, .08)
+    }
     return { hip, knee }
   }
   const legLeft = titan ? leg(-1) : undefined
@@ -140,7 +161,8 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
   const orbLeft = abyssPrototype || abyssFinal ? part(body, 'orb', abyssFinal ? -.38 : -.30, orbY, abyssFinal ? .10 : .16, .5, .5) : undefined
   const orbRight = abyssPrototype || abyssFinal ? part(body, 'orb', abyssFinal ? .38 : .30, orbY, abyssFinal ? .10 : .16, .5, .5) : undefined
   const crystal = frost ? part(body, 'crystal', .29, -.76, .19, .5, .5) : undefined
-  if (titan) part(body, 'waist', 0, -.43, .23)
+  const waist = titan ? part(body, 'waist', 0, titanLayout?.waistY ?? -.43, titanLayout?.waistHeight ?? .23,
+    .5, titanLayout ? .17 : 0) : undefined
   part(body, 'torso', 0, titan ? -.76 : -.68, titan ? .48 : .69)
   // Never draw the separate ring alongside the original halo-bearing head.
   const splitHalo = seraph && hasRigParts(SERAPH_HALO_PARTS, key => !!textures[key])
@@ -148,11 +170,12 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
   part(body, splitHalo ? 'head-no-halo' : 'head', 0, -.96, titan ? .28 : .35)
   const arms = (side: -1 | 1, upper: BossRigPart, fore: BossRigPart) => {
     const shoulder = new Container(), elbow = new Container()
-    shoulder.position.set(side * (titan ? .25 : abyssCandidate ? .17 : .19), titan ? -.73 : -.66)
+    shoulder.position.set(side * (titanLayout?.shoulderX ?? (titan ? .25 : abyssCandidate ? .17 : .19)),
+      titanLayout?.shoulderY ?? (titan ? -.73 : -.66))
     body.addChild(shoulder)
     const artPivot = candidateArms?.[side < 0 ? 0 : 1]
     if (artPivot) {
-      const upperHeight = abyssCandidate ? .28 : .29
+      const upperHeight = titanLayout ? .34 : abyssCandidate ? .28 : .29
       const upperTexture = textures[upper]!
       const upperWidth = upperHeight * upperTexture.width / upperTexture.height
       elbow.position.set(
@@ -160,7 +183,7 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
         (artPivot.elbow[1] - artPivot.shoulder[1]) * upperHeight,
       )
       shoulder.addChild(elbow)
-      part(elbow, fore, 0, 0, abyssCandidate ? .24 : .25, ...artPivot.foreRoot)
+      part(elbow, fore, 0, 0, titanLayout ? .31 : abyssCandidate ? .24 : .25, ...artPivot.foreRoot)
       part(shoulder, upper, 0, 0, upperHeight, ...artPivot.shoulder)
     } else {
       elbow.position.set(side * (titan ? .09 : .07), titan ? .24 : .17)
@@ -189,6 +212,8 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
       }
       if (halo) halo.rotation = p.orbit
       if (abyssHalo) abyssHalo.rotation = p.orbit * .60
+      if (titanHalo) titanHalo.rotation = p.orbit * .35
+      if (titanLayout && waist) waist.rotation = p.cloth * .35 - p.stride * .15
       if (wingLeft && wingRight) {
         wingLeft.joint.rotation = -p.wing
         wingRight.joint.rotation = p.wing

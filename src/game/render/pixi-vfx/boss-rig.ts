@@ -19,11 +19,12 @@ export type BossRigPart = typeof ABYSS_RIG_PARTS[number] | typeof FROST_RIG_PART
 export type BossRigId = 'abyss-monarch/phase-2' | 'frost-sovereign/phase-2' | 'infernal-titan/phase-2' | 'eclipse-seraph/phase-2'
 export type SeraphBossRigCandidateId = 'eclipse-seraph/phase-1' | 'eclipse-seraph/phase-3'
 export type AbyssBossRigCandidateId = 'abyss-monarch/phase-1' | 'abyss-monarch/phase-3'
-export type BossRigCandidateId = SeraphBossRigCandidateId | AbyssBossRigCandidateId
+export type TitanBossRigCandidateId = 'infernal-titan/phase-1' | 'infernal-titan/phase-3'
+export type BossRigCandidateId = SeraphBossRigCandidateId | AbyssBossRigCandidateId | TitanBossRigCandidateId
 export type BossRigRenderId = BossRigId | BossRigCandidateId
 
 export function bossRigCandidateIdFor(boss: BossSnapshot['id'], phase: BossSnapshot['phase']): BossRigCandidateId | null {
-  if ((boss !== 'eclipse-seraph' && boss !== 'abyss-monarch') || (phase !== 1 && phase !== 3)) return null
+  if ((boss !== 'eclipse-seraph' && boss !== 'abyss-monarch' && boss !== 'infernal-titan') || (phase !== 1 && phase !== 3)) return null
   return `${boss}/phase-${phase}`
 }
 export function isSeraphBossRigCandidate(id: BossRigRenderId): id is SeraphBossRigCandidateId {
@@ -32,8 +33,11 @@ export function isSeraphBossRigCandidate(id: BossRigRenderId): id is SeraphBossR
 export function isAbyssBossRigCandidate(id: BossRigRenderId): id is AbyssBossRigCandidateId {
   return id === 'abyss-monarch/phase-1' || id === 'abyss-monarch/phase-3'
 }
+export function isTitanBossRigCandidate(id: BossRigRenderId): id is TitanBossRigCandidateId {
+  return id === 'infernal-titan/phase-1' || id === 'infernal-titan/phase-3'
+}
 export function isBossRigCandidate(id: BossRigRenderId): id is BossRigCandidateId {
-  return isSeraphBossRigCandidate(id) || isAbyssBossRigCandidate(id)
+  return isSeraphBossRigCandidate(id) || isAbyssBossRigCandidate(id) || isTitanBossRigCandidate(id)
 }
 
 export function selectBossRigCandidate(

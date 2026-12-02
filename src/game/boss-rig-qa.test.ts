@@ -42,6 +42,8 @@ it.each([
       expect(api.stageBossRigCandidateQa('eclipse-seraph', 3)).toBe(true)
       expect(api.stageBossRigCandidateQa('abyss-monarch', 1)).toBe(true)
       expect(api.stageBossRigCandidateQa('abyss-monarch', 3)).toBe(true)
+      expect(api.stageBossRigCandidateQa('infernal-titan', 1)).toBe(true)
+      expect(api.stageBossRigCandidateQa('infernal-titan', 3)).toBe(true)
       for (const id of ['abyss-monarch', 'frost-sovereign', 'infernal-titan', 'eclipse-seraph'] as const) {
         for (const phase of [1, 2, 3] as const) {
           expect(api.stageBossRigQa(id, phase)).toBe(true)
