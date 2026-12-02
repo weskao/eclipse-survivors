@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "status": "QA_PENDING",
+  "batch": 70,
+  "boss": "eclipse-seraph",
+  "phase": 3,
+  "rigId": "eclipse-seraph/phase-3",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "da19ec16b9b2a233dbc5f18e5a921d217277d390:src/assets/es2/production/bosses/eclipse-seraph-phases@3x.webp",
+  "geometryRef": "src/assets/es2/production/bosses/candidates/rigs/batch-50/eclipse-seraph/phase-3/manifest.json",
+  "notes": "Independent original-resolution transparent generations, screen-relative left/right. Native 3x requires measured joint-specific live display size, alignment and approval. Do not auto-activate.",
+  "parts": [
+    {
+      "id": "upper-left",
+      "file": "upper-left.webp",
+      "png": "upper-left.png",
+      "sourcePixels": [
+        732,
+        1121
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        720,
+        1109
+      ],
+      "crop": [
+        264,
+        42,
+        972,
+        1139
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "90633089b97398e210a65e004389def33b243de7440d60925ce85057d428bacf",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "exec-629fd459-35a1-40f5-95bc-fafee1f6ef97",
+      "sourceSheetPixels": [
+        1312,
+        1199
+      ],
+      "sourceSheetSHA256": "1c3eb6a5f486830b3c56658617279c6f21a26b85257ce2ec1575b1e9c703f9ba",
+      "reviewNotes": "Source alpha: dominant component >=128 and original-alpha fringe >=16 within 3px. 12px transparent guard, no resampling.",
+      "bytes": 181400,
+      "webpSHA256": "5e69b40864fef3037387d7674a32f551106e39c22bb050695d0a74f3ad3c78e1"
+    },
+    {
+      "id": "upper-right",
+      "file": "upper-right.webp",
+      "png": "upper-right.png",
+      "sourcePixels": [
+        881,
+        1188
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        869,
+        1176
+      ],
+      "crop": [
+        272,
+        28,
+        1129,
+        1192
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "8c6587bb8d28d935adba01c4ca91c3e637dbe2c6ae8d6596ef841961ba7f7b29",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "exec-82072cde-41ef-4883-a95b-af8395e1b13f",
+      "sourceSheetPixels": [
+        1289,
+        1220
+      ],
+      "sourceSheetSHA256": "89d92172d401a1f538a72736be082b419a67cce61640b4ce438317f2f2effaa9",
+      "reviewNotes": "Source alpha: dominant component >=128 and original-alpha fringe >=16 within 3px. 12px transparent guard, no resampling.",
+      "bytes": 220980,
+      "webpSHA256": "020ffbbfe5a7db20f5d2d1b5d6210562f25cb71160620a033f93c40f71748496"
+    },
+    {
+      "id": "fore-left",
+      "file": "fore-left.webp",
+      "png": "fore-left.png",
+      "sourcePixels": [
+        868,
+        1355
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        856,
+        1343
+      ],
+      "crop": [
+        138,
+        73,
+        982,
+        1404
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "f82989d647a38546152d0716198805500552a039bae2cd4ed1f1556cec37e75e",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "exec-2c1e0432-5ade-40a9-ab9d-3ecad27d0881",
+      "sourceSheetPixels": [
+        1086,
+        1448
+      ],
+      "sourceSheetSHA256": "f6b9be56b141df0ed4fc0a671a147365f737c9689d5501add7de9ecfedae0a73",
+      "reviewNotes": "Source alpha: dominant component >=128 and original-alpha fringe >=16 within 3px. 12px transparent guard, no resampling.",
+      "bytes": 165870,
+      "webpSHA256": "9eac9146c7fcb160c69769661b44ce4cc586702678f5758abc02f6c3d18a20a5"
+    },
+    {
+      "id": "fore-right",
+      "file": "fore-right.webp",
+      "png": "fore-right.png",
+      "sourcePixels": [
+        973,
+        1373
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        961,
+        1361
+      ],
+      "crop": [
+        54,
+        13,
+        1003,
+        1362
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "0626e6771f5bec5654cd767b689bc48987d62b1837b218cfeaec0f076f094502",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "exec-0b7ed001-e1f9-4ee5-b3eb-5c03c9631d19",
+      "sourceSheetPixels": [
+        1086,
+        1448
+      ],
+      "sourceSheetSHA256": "abf1696fbfa98522d7726d241a8ab1a62b85d3be9430044de20116118de0eb7f",
+      "reviewNotes": "Source alpha: dominant component >=128 and original-alpha fringe >=16 within 3px. 12px transparent guard, no resampling.",
+      "bytes": 153686,
+      "webpSHA256": "7dec7b7299b42f264cc99b7794a1d210388cc520cec2867a3cab37da132417a2"
+    }
+  ]
+}

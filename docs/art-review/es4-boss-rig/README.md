@@ -36,6 +36,14 @@ and the maximum actual live display envelope, not this preliminary calculation.
 
 - Batch 69 Frost P3 has four WebP attachments with matching SHA-256, decoded
   dimensions and alpha bounds. These are candidates, not runtime textures.
+- Batch 70 reauthors all eight Seraph P1/P3 upper and lower arm attachments
+  using the exact battle-phase identity and Batch 50 attachment geometry.
+  Opposite-side duplicates were rejected and regenerated with distinct outward
+  shoulder points and correctly oriented exposed thumbs. The eight WebPs retain
+  their native cropped alpha bounds, with no resize and a 12 px transparent
+  guard. Their original PNG provenance, decoded dimensions and hashes are in
+  each phase manifest. All eight are `QA_PENDING`: high source resolution is
+  not a substitute for calibrated fit and natural motion.
 - Existing P1/P3 art is spread across independently authored batches. Identical
   part names do not imply compatible seams, scale or handedness. For example,
   the older Seraph P1/P3 arms have only 108–184 × 212–225 authored alpha pixels.
