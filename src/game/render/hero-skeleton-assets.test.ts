@@ -36,6 +36,11 @@ interface RigProvenance {
   authoredBodyBounds?: number[]
   minimumNative3xReference?: number[]
   gutter?: number
+  referenceRun?: {
+    atlas: { path: string; sha256: string; pixels: number[] }
+    originalSheet: { path: string; sha256: string; pixels: number[] }
+    supersedesReviewAtlasSha256: string
+  }
 }
 
 type SourcedBone = HeroRigClip['bones'][number] & {
@@ -118,7 +123,8 @@ describe('documented ES4 hero rig assets', () => {
     const { provenance, integrity } = clip
     const source = provenance.source ?? provenance.canonicalWebp!
     const northRun = file === 'shadowblade/n/manifest.json'
-    expect(source).toBe(northRun
+    const legacyNorthRun = northRun && !provenance.packer
+    expect(source).toBe(legacyNorthRun
       ? 'src/assets/es2/production/heroes/shadowblade/candidates/n-2026-11-24-batch-5/source.webp'
       : ['knight', 'ranger', 'wizard'].includes(clip.hero)
         ? `src/assets/${clip.hero}.webp`
@@ -134,9 +140,9 @@ describe('documented ES4 hero rig assets', () => {
     if (provenance.packer) checkGeneratedClip(clip, provenance)
     else {
       expect(clip.native3x).toBe(false)
-      expect(clip.poses).toEqual(northRun ? ['run'] : ['idle'])
+      expect(clip.poses).toEqual(legacyNorthRun ? ['run'] : ['idle'])
     }
-    if (northRun) {
+    if (legacyNorthRun) {
       expect(clip.hero).toBe('shadowblade')
       expect(clip.direction).toBe(6)
       expect(clip.bones).toHaveLength(13)
@@ -145,6 +151,24 @@ describe('documented ES4 hero rig assets', () => {
       expect(clip.bones.filter(bone => bone.role === 'shin')).toHaveLength(2)
       expect(clip.atlas.every(size => size <= 1024)).toBe(true)
       expect(clip.reference).toEqual([930, 1045])
+    } else if (northRun) {
+      expect(clip.hero).toBe('shadowblade')
+      expect(clip.direction).toBe(6)
+      expect(clip.poses).toEqual(expect.arrayContaining(['idle', 'run']))
+      const old = provenance.referenceRun!
+      expect(old.supersedesReviewAtlasSha256).toBe('746287e6b3d1fd0c7943a3c061196ffdeddff13b51fc989a32126c2f946f76b5')
+      expect(old.atlas.path).toBe('src/assets/es2/production/heroes/shadowblade/candidates/n-2026-11-24-batch-5/run-n-4frames@3x.webp')
+      for (const source of [old.atlas, old.originalSheet]) {
+        expect(hash(readFileSync(source.path))).toBe(source.sha256)
+        expect(source.pixels.every(value => value > 1000)).toBe(true)
+      }
+      const shins = clip.bones.filter(bone => bone.role === 'shin')
+      expect(shins).toHaveLength(2)
+      for (const shin of shins) {
+        expect(clip.bones[shin.parent]?.role).toBe('thigh')
+        expect(shin.angles?.run?.length).toBeGreaterThanOrEqual(3)
+        expect(clip.bones.some(bone => bone.role === 'foot' && clip.bones[bone.parent] === shin)).toBe(true)
+      }
     }
     expect(clip.atlas[0] * clip.atlas[1] * 4).toBe(integrity?.decodedAtlasBytes ?? provenance.decodedBytesRgba8)
     expect(integrity?.decodedAlphaSha256 ?? provenance.alphaSha256).toMatch(hexDigest)

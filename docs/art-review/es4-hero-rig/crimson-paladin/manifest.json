@@ -2,153 +2,164 @@
   "hero": "crimson-paladin",
   "direction": 6,
   "approval": "QA_PENDING",
-  "native3x": false,
-  "atlas": [
-    768,
-    521
-  ],
+  "native3x": true,
   "display": [
     125.28,
     140.7
   ],
   "reference": [
-    448,
-    448
+    600,
+    630
   ],
   "anchor": [
-    224,
-    424
+    309,
+    604
   ],
   "poses": [
     "idle"
   ],
+  "asset": "hero-rig-atlas.webp",
   "bones": [
     {
-      "name": "left-shield",
-      "parent": 1,
+      "name": "left-leg",
+      "parent": 5,
+      "role": "thigh",
+      "pivot": [
+        245,
+        343
+      ],
+      "side": 1,
+      "motion": 0.14,
+      "origin": [
+        198.0,
+        304.0
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        117,
+        421
+      ],
+      "authoredPixels": [
+        117,
+        421
+      ],
+      "sourcePngSha256": "5d7039ae2a43822b372e5589f168ae10bf92da26da0ef483a3d803f58c6f4ba2",
+      "sourcePngDimensions": [
+        117,
+        421
+      ],
+      "drawSize": [
+        119.0,
+        299.0
+      ],
+      "rect": [
+        131,
+        414,
+        117,
+        421
+      ]
+    },
+    {
+      "name": "right-leg",
+      "parent": 5,
+      "role": "thigh",
+      "pivot": [
+        349,
+        343
+      ],
+      "side": 0,
+      "motion": 0.14,
+      "origin": [
+        308.0,
+        305.0
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        119,
+        421
+      ],
+      "authoredPixels": [
+        119,
+        421
+      ],
+      "sourcePngSha256": "76c1eec6dc54302196fb290043a23b304a9bd8a574ffa479636098350664afd9",
+      "sourcePngDimensions": [
+        119,
+        421
+      ],
+      "drawSize": [
+        117.0,
+        298.0
+      ],
+      "rect": [
+        4,
+        414,
+        119,
+        421
+      ]
+    },
+    {
+      "name": "right-upper",
+      "parent": 5,
+      "role": "weapon-arm",
+      "pivot": [
+        361,
+        164
+      ],
+      "side": 0,
+      "motion": 0.14
+    },
+    {
+      "name": "right-forearm",
+      "parent": 2,
+      "role": "forearm",
+      "pivot": [
+        374,
+        278
+      ],
+      "side": 0,
+      "motion": 0.13
+    },
+    {
+      "name": "sword",
+      "parent": 11,
       "role": "weapon",
       "pivot": [
-        129,
-        179
+        389,
+        361
       ],
       "side": 0,
+      "motion": 0,
       "origin": [
-        101,
-        111
+        253.0,
+        344.0
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        352,
+        329
+      ],
+      "authoredPixels": [
+        352,
+        329
+      ],
+      "sourcePngSha256": "4d894c847a00dc9ae93f122eaf1d169fa1027d00960561f380658db53907d83f",
+      "sourcePngDimensions": [
+        352,
+        329
+      ],
+      "drawSize": [
+        150.0,
+        240.0
       ],
       "rect": [
-        172,
-        338,
-        58,
-        141
-      ]
-    },
-    {
-      "name": "left-arm-socket",
-      "parent": 9,
-      "role": "weapon-arm",
-      "pivot": [
-        157,
-        133
-      ],
-      "side": 0,
-      "motion": 0.12
-    },
-    {
-      "name": "right-arm-socket",
-      "parent": 9,
-      "role": "weapon-arm",
-      "pivot": [
-        286,
-        137
-      ],
-      "side": 1,
-      "motion": 0
-    },
-    {
-      "name": "left-thigh-socket",
-      "parent": 9,
-      "role": "thigh",
-      "pivot": [
-        185,
-        253
-      ],
-      "side": 0,
-      "motion": 0.08
-    },
-    {
-      "name": "right-thigh-socket",
-      "parent": 9,
-      "role": "thigh",
-      "pivot": [
-        261,
-        252
-      ],
-      "side": 1,
-      "motion": 0.08
-    },
-    {
-      "name": "left-shin-socket",
-      "parent": 3,
-      "role": "shin",
-      "pivot": [
-        179,
-        332
-      ],
-      "side": 0,
-      "motion": 0.08
-    },
-    {
-      "name": "right-shin-socket",
-      "parent": 4,
-      "role": "shin",
-      "pivot": [
-        273,
-        332
-      ],
-      "side": 1,
-      "motion": 0.08
-    },
-    {
-      "name": "left-boot",
-      "parent": 5,
-      "role": "foot",
-      "pivot": [
-        169,
-        423
-      ],
-      "side": 0,
-      "motion": 0.1,
-      "origin": [
-        147,
-        383
-      ],
-      "rect": [
-        296,
-        338,
-        41,
-        44
-      ]
-    },
-    {
-      "name": "right-boot",
-      "parent": 6,
-      "role": "foot",
-      "pivot": [
-        285,
-        423
-      ],
-      "side": 1,
-      "motion": 0.1,
-      "origin": [
-        260,
-        382
-      ],
-      "rect": [
-        238,
-        338,
-        50,
-        45
+        702,
+        4,
+        352,
+        329
       ]
     },
     {
@@ -156,93 +167,296 @@
       "parent": -1,
       "role": "torso",
       "pivot": [
-        224,
-        214
+        306,
+        320
       ],
-      "motion": 0.2,
+      "side": 1,
+      "motion": 0.13,
       "origin": [
-        63,
-        88
+        211.0,
+        133.0
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        227,
+        366
+      ],
+      "authoredPixels": [
+        227,
+        366
+      ],
+      "sourcePngSha256": "8a6527357dd2ea7fb47326ce606120f8c05452b8531322f3c4555ea5cdf8a15d",
+      "sourcePngDimensions": [
+        227,
+        366
+      ],
+      "drawSize": [
+        189.0,
+        411.0
       ],
       "rect": [
+        467,
         4,
-        4,
-        325,
-        326
+        227,
+        366
+      ]
+    },
+    {
+      "name": "left-upper",
+      "parent": 5,
+      "role": "weapon-arm",
+      "pivot": [
+        245,
+        176
+      ],
+      "side": 1,
+      "motion": 0.15,
+      "origin": [
+        163.0,
+        143.0
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        205,
+        340
+      ],
+      "authoredPixels": [
+        205,
+        340
+      ],
+      "sourcePngSha256": "6dcb2dc333f4127ff310d07874ce131dccb56cfc819ee1d489a26675f33916e9",
+      "sourcePngDimensions": [
+        205,
+        340
+      ],
+      "drawSize": [
+        122.0,
+        174.99999999999997
+      ],
+      "rect": [
+        702,
+        341,
+        205,
+        340
+      ]
+    },
+    {
+      "name": "left-forearm",
+      "parent": 6,
+      "role": "forearm",
+      "pivot": [
+        190,
+        276
+      ],
+      "side": 1,
+      "motion": 0.12
+    },
+    {
+      "name": "shield",
+      "parent": 12,
+      "role": "weapon",
+      "pivot": [
+        173,
+        304
+      ],
+      "side": 1,
+      "motion": 0,
+      "origin": [
+        131.0,
+        156.0
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        144,
+        334
+      ],
+      "authoredPixels": [
+        144,
+        334
+      ],
+      "sourcePngSha256": "23982bea4db145434969235fc98ed0c06a9549440bf44994f1bcbfb9c05a7ee3",
+      "sourcePngDimensions": [
+        144,
+        334
+      ],
+      "drawSize": [
+        116.0,
+        291.0
+      ],
+      "rect": [
+        915,
+        341,
+        144,
+        334
       ]
     },
     {
       "name": "cape",
-      "parent": 9,
+      "parent": 5,
       "role": "cloth",
       "pivot": [
-        222,
-        171
+        302,
+        184
       ],
-      "motion": 0.13,
+      "side": 1,
+      "motion": 0.26,
       "origin": [
-        63,
-        144
+        77.0,
+        156.0
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        455,
+        402
+      ],
+      "authoredPixels": [
+        455,
+        402
+      ],
+      "sourcePngSha256": "29470e1d40e9100a0c8cf302ca81ecdb1a785ed088fc7fbe9bd393c24c351c80",
+      "sourcePngDimensions": [
+        455,
+        402
+      ],
+      "drawSize": [
+        468.99999999999994,
+        428.0
       ],
       "rect": [
-        337,
         4,
-        325,
-        270
+        4,
+        455,
+        402
       ]
     },
     {
-      "name": "hair-head-halo",
-      "parent": 9,
+      "name": "head",
+      "parent": 5,
       "role": "head",
       "pivot": [
-        225,
-        155
+        297,
+        165
       ],
-      "motion": 0.16,
+      "side": 1,
+      "motion": 0.15,
       "origin": [
-        164,
-        20
+        184.0,
+        17.0
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        337,
+        408
+      ],
+      "authoredPixels": [
+        337,
+        408
+      ],
+      "sourcePngSha256": "d8765329caeeb276bbc4c8a18623a49cb79f96fd5849a8c6eec1465f2232bb9e",
+      "sourcePngDimensions": [
+        337,
+        408
+      ],
+      "drawSize": [
+        255.0,
+        243.0
       ],
       "rect": [
-        4,
-        338,
-        160,
-        179
+        256,
+        414,
+        337,
+        408
       ]
+    },
+    {
+      "name": "sword-grip",
+      "parent": 3,
+      "role": "weapon",
+      "pivot": [
+        389,
+        361
+      ],
+      "side": 0,
+      "motion": 0
+    },
+    {
+      "name": "shield-grip",
+      "parent": 7,
+      "role": "weapon",
+      "pivot": [
+        173,
+        304
+      ],
+      "side": 1,
+      "motion": 0
+    },
+    {
+      "name": "right-contact",
+      "parent": 1,
+      "role": "foot",
+      "pivot": [
+        360,
+        600
+      ],
+      "side": 0,
+      "motion": 0
+    },
+    {
+      "name": "left-contact",
+      "parent": 0,
+      "role": "foot",
+      "pivot": [
+        258,
+        600
+      ],
+      "side": 1,
+      "motion": 0
     }
   ],
   "provenance": {
-    "source": "src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp",
-    "sourceSha256": "cadbe2a37e42ab4f24fd8e43511f4992244528ca19ed7cc485f8bca204600588",
+    "canonicalWebp": "src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp",
+    "canonicalSha256": "cadbe2a37e42ab4f24fd8e43511f4992244528ca19ed7cc485f8bca204600588",
     "sourceDimensions": [
       1792,
       1792
     ],
-    "canonicalCell": [
-      896,
-      448,
-      448,
-      448
+    "packer": "es4-hero-rig-pack-v1",
+    "sourceNote": "Independently generated OpenAI ImageGen N body sheet 92d8dd9c-484c-4961-882c-f32135e60255 PNG SHA-256 3a7fb19d1d16de17e00b7f4756ea3be7da4f961d5c5811da86e11addefa8ab3c, dimensions 1254×1254. Exact canonical active Battle idle cell from src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp supplied as reference. Native unchanged source pixels inside isolated silhouette crops; stray alpha outside each component removed. Anatomical right sword, left shield. B110 independent right sword paladin-nw-sword.webp WebP SHA-256 af33db4b2e2812697a819a2d5f0b046c541bf4337d79d53ecbe41ddf1985ab44, turned without interpolation; left far shield uses existing B110 opaque rear view paladin-nw-shield-rear.webp WebP SHA-256 d97817ecfc6fce95132a09ba87c780df2d0ac183303e424b53a37b6f69d8696d; no face emblem visible in the occluded canonical rear or side pose. Idle only; whole legs, grip and shoulder overlays are art review candidates, not release-approved. Direction not mirrored.",
+    "authoredBodyBounds": [
+      80.09230769230768,
+      18.78676470588235,
+      541.876923076923,
+      600.16864608076
     ],
-    "effectiveSourceCellPxApprox": 313,
-    "sourceNote": "Canonical active idle frame. Existing frame was interpolated before partition. No new resizing, mirroring or generated pixels.",
-    "stagedPngSha256": "ba54d77ef2e2aeaf4146bbbace7226ed92ac2ad184f6f72eb598e2f4b5c44a00",
-    "atlasSha256": "1caede06350693bd5786578ba8ebc064e1c49a7cb2a4f03368ebe68ac325a86a",
-    "alphaSha256": "77da533187aa508a1897838ea428201e960696449d502535a0622b75c76bb839",
+    "minimumNative3xReference": [
+      376,
+      423
+    ],
+    "gutter": 4,
+    "artReview": "Native-size RGBA crops, no resampling. Upstream authorship, in-game identity, joint motion and production approval not certified."
+  },
+  "atlas": [
+    1063,
+    839
+  ],
+  "integrity": {
+    "conversion": "Polytool bare towebp (lossy color, exact decoded alpha)",
+    "stagingPngSha256": "451180e0efd97094585e4c84e98397b184533488710b70acbac850223aa7e77c",
+    "rgbaMode": "RGBA",
     "alphaBounds": [
       4,
       4,
-      662,
-      517
+      1059,
+      835
     ],
-    "bytes": 32954,
-    "encoder": "towebp (bare command, default quality 75, lossy RGB, exact decoded alpha)",
-    "gutter": 4,
-    "decodedBytesRgba8": 1600512,
-    "limits": [
-      "North-facing cape occludes the legs and sword. The visible left shield and both boots are retained. Hidden joints are sockets only.",
-      "Rest-pose partition, not approved movement or replacement production art."
-    ]
+    "decodedAlphaSha256": "e9ff8a05abac762184526bab09ba6be447c92d1f9a35684ff8733bd1a9de527d",
+    "decodedAtlasBytes": 3567428,
+    "webpSha256": "75745257f2c01dcfe66504737a1ad1bd2784b40a8b7fa2f82b136a3cc9c6f695",
+    "webpBytes": 208724
   }
 }
