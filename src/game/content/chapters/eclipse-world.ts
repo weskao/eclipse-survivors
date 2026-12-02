@@ -25,7 +25,7 @@ export function tickEclipseWorld(state:GameState,hooks:GameHooks,actorRadius:num
   const world=state.eclipseWorld,hero=state.hero
   if(!world||!hero||state.mode!=='play'||hero.hp<=0||!Number.isFinite(state.time))return
   const now=state.time,h=world.hazard
-  if(h&&!h.released&&now>=h.releaseAt){
+  if(h&&!h.released&&now>=h.releaseAt&&now<h.clearAt){
     h.released=true
     if(h.kind==='corruption'){
       hooks.sfx('chapter-corruption-release')

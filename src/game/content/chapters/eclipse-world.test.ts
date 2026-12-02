@@ -56,4 +56,28 @@ describe('WLD05/WLD06 isolated live world rules',()=>{
     const {state,hooks,factions}=setup();delete state.eclipseWorld;state.time=100
     tickEclipseWorld(state,hooks,17,factions);expect(hooks.sfx).not.toHaveBeenCalled();expect(factions.runtime.enemies).toHaveLength(0)
   })
+  it('discards expired corruption without invisible damage or release audio',()=>{
+    const {state,hooks,factions}=setup();state.time=rule.firstWarningAt
+    tickEclipseWorld(state,hooks,17,factions,()=>true)
+    const h=state.eclipseWorld!.hazard!
+    if(h.kind!=='corruption')throw Error('expected corruption')
+    state.hero!.x=h.x+(h.innerRadius+h.radius)/2;state.hero!.y=h.y
+    state.time=h.clearAt;tickEclipseWorld(state,hooks,17,factions,()=>true)
+    expect(state.damageTaken).toBe(0)
+    expect(state.eclipseWorld!.hazard).toBeUndefined()
+    expect(hooks.sfx).toHaveBeenCalledTimes(1)
+  })
+  it('does not spawn a mixed invasion after its warning and release have expired',()=>{
+    const {state,hooks,factions}=setup(1);state.time=rule.firstWarningAt
+    tickEclipseWorld(state,hooks,17,factions,()=>true)
+    const h=state.eclipseWorld!.hazard!
+    if(h.kind!=='invasion')throw Error('expected invasion')
+    state.time=h.clearAt;tickEclipseWorld(state,hooks,17,factions,()=>true)
+    expect(factions.runtime.enemies).toHaveLength(0)
+    expect(state.eclipseWorld!.hazard).toBeUndefined()
+    state.time=state.eclipseWorld!.nextAt+rule.periodSeconds
+    tickEclipseWorld(state,hooks,17,factions,()=>true)
+    expect(state.eclipseWorld!.hazard!.start).toBe(state.time)
+    expect(factions.runtime.enemies).toHaveLength(0)
+  })
 })
