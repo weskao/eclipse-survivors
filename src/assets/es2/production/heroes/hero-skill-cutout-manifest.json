@@ -1,21 +1,22 @@
 {
   "scale": 3,
-  "provenance": "Mixed original-derived, enhanced and generated cutouts; per-entry QA_PENDING.",
+  "provenance": "Mixed original-derived and generated cutouts; see per-entry provenance and QA.",
   "assets": [
     {
       "stem": "knight-special",
-      "source": "Generated non-character classic hero skill emblem, not original-derived",
-      "sourceStillSha256": "e948dfaa7f987cd3ce01cb9c62fe93ea5c2368c61b00eec613ec20d1782836ea",
+      "source": "Generated non-character skill animation; static uses identical representative source frame",
       "sourceAnimatedSha256": "747bbea867e0bfb49016ef789bec6ead60656d04a76863f6c67dd19832606b28",
-      "stillSourceDimensions": [
-        1254,
-        1254
-      ],
+      "sourceStillSha256": "934107e2f268b30c6d9d000f49de38aca7238cd0098bc1c6a77fa9483718bd82",
+      "conceptMasterSha256": "e948dfaa7f987cd3ce01cb9c62fe93ea5c2368c61b00eec613ec20d1782836ea",
       "sourceDimensions": [
         362,
         362
       ],
-      "stillPngSha256": "8e174f2447c90f8c7cb8c8c46fef85b2f6c96221317321db1efba626e03c09a2",
+      "stillSourceDimensions": [
+        362,
+        362
+      ],
+      "stillPngSha256": "934107e2f268b30c6d9d000f49de38aca7238cd0098bc1c6a77fa9483718bd82",
       "framePngSha256": [
         "2fec90a2ad4da2cf0cf3a2cc8841545ef849516ad5306a1d48741528c75ef8a5",
         "c1d5494c3f752f207095fdc069da598ad299983db2d70d8008304c7e6fb74770",
@@ -30,6 +31,7 @@
         "866994d8304a036875afef1ac397e756d4846376dbbb3483e4166b3c87cb6c8a",
         "6d26f4298ebc317dc7f59085163110795aa6d3f347da8c8fe9225340bc506544"
       ],
+      "representativeFrame": 3,
       "durations": [
         100,
         100,
@@ -46,9 +48,8 @@
       ],
       "native3x": false,
       "qaStatus": "QA_PENDING",
-      "generator": "Image generation, 12-frame GIF and separate high-resolution still PNG",
       "issues": [
-        "Native animation source 362x362, padded to 384x384 without enlargement; GIF palette and binary alpha limitations; in-game native 3x visual acceptance pending."
+        "GIF-derived 362×362 source frames; transparent padding, no upscaling. Palette/binary alpha limitations; high-resolution concept not used as runtime still to avoid design mismatch."
       ],
       "dimensions": [
         384,
@@ -57,13 +58,13 @@
       "frames": 12,
       "still": "knight-special@3x-cutout.webp",
       "animated": "knight-special@3x-cutout-animated.webp",
-      "stillSha256": "f92dd1aa40d1b03923c46a70962131a5c2aa961b7cb9b8e22fe44f5be560d538",
+      "stillSha256": "0923f0259d3aff42c161319dbd1f95ac6aa14b7a57c1dd1b90ca79b46d545e5d",
       "animatedSha256": "fa02ffc860ae54707e0073e96624e1c27b6e6f42f52a89b3b5db63aa5ec1b7de",
-      "stillBytes": 44266,
+      "stillBytes": 7810,
       "animatedBytes": 138080,
       "animationQuality": 85,
-      "processing": "Aspect-preserving downsample/padding; shield only uses common crop and interpolation; GIF-derived animation.",
-      "approval": "Operator selected generated candidate; QA_PENDING, not native-3x approval",
+      "processing": "362x362 original GIF frames centered on 384x384 transparent canvas; still equals representative animation source frame; no resampling; GIF palette/alpha source",
+      "approval": "Operator opted into candidate; QA_PENDING, not native-3x approval",
       "previousOriginalSource": {
         "source": "weapons/holy-lance",
         "sourceStillSha256": "0a8cc6c0494d726498e46c164c703d13f3cff2aa8ca279045c3ef915422e8e46",
@@ -73,18 +74,19 @@
     },
     {
       "stem": "ranger-special",
-      "source": "Generated non-character classic hero skill emblem, not original-derived",
-      "sourceStillSha256": "1f7b1b7dc3aa119734f3d451ccbd529274c3a73a27d30c8806632f625fbdaf9c",
+      "source": "Generated non-character skill animation; static uses identical representative source frame",
       "sourceAnimatedSha256": "c680739dd063ef83da6406183bde346ff5f8355646b3d81714ff56753d371e8b",
-      "stillSourceDimensions": [
-        1254,
-        1254
-      ],
+      "sourceStillSha256": "ed99f64a58040ef068927b8a68e0f87c19b7480204c924bb72810d2b62abbfba",
+      "conceptMasterSha256": "1f7b1b7dc3aa119734f3d451ccbd529274c3a73a27d30c8806632f625fbdaf9c",
       "sourceDimensions": [
         362,
         362
       ],
-      "stillPngSha256": "1b1c7d9ee624ed12d4a926860a1091ea42dddfc617673aa6741ed76a1425a8f3",
+      "stillSourceDimensions": [
+        362,
+        362
+      ],
+      "stillPngSha256": "ed99f64a58040ef068927b8a68e0f87c19b7480204c924bb72810d2b62abbfba",
       "framePngSha256": [
         "5029e98ead9db3f45e9ec0a42ba13773697911c7290ba22a3b169b8af5c32f44",
         "23aa4f8d4f4171c4e2ef784feae84e932746df1127ef0238a83e79200352c06f",
@@ -99,6 +101,7 @@
         "97df2de357fcb35a03e108a5c4ec97043eb2c1e6446a9d88e2d5dc9443f860a8",
         "0d8ea65ba007929546163d2fca54db6e0feb59f1e737826104fe1bd1c92c168c"
       ],
+      "representativeFrame": 3,
       "durations": [
         100,
         100,
@@ -115,9 +118,8 @@
       ],
       "native3x": false,
       "qaStatus": "QA_PENDING",
-      "generator": "Image generation, 12-frame GIF and separate high-resolution still PNG",
       "issues": [
-        "Native animation source 362x362, padded to 384x384 without enlargement; GIF palette and binary alpha limitations; in-game native 3x visual acceptance pending."
+        "GIF-derived 362×362 source frames; transparent padding, no upscaling. Palette/binary alpha limitations; high-resolution concept not used as runtime still to avoid design mismatch."
       ],
       "dimensions": [
         384,
@@ -126,13 +128,13 @@
       "frames": 12,
       "still": "ranger-special@3x-cutout.webp",
       "animated": "ranger-special@3x-cutout-animated.webp",
-      "stillSha256": "4be369f9ac1ad56cd7373eac164e43ecee1925e737169032d6459caab19b5c41",
+      "stillSha256": "0e2d1d96823c6cc9957415f87e04d12c300fbf492463ed45e0184902e2386352",
       "animatedSha256": "cb97da1772a4c0c9e8962c4a45b79018b4023f4c6ad8ee58472050d31ab84b35",
-      "stillBytes": 72576,
+      "stillBytes": 13488,
       "animatedBytes": 207040,
       "animationQuality": 85,
-      "processing": "Aspect-preserving downsample/padding; shield only uses common crop and interpolation; GIF-derived animation.",
-      "approval": "Operator selected generated candidate; QA_PENDING, not native-3x approval",
+      "processing": "362x362 original GIF frames centered on 384x384 transparent canvas; still equals representative animation source frame; no resampling; GIF palette/alpha source",
+      "approval": "Operator opted into candidate; QA_PENDING, not native-3x approval",
       "previousOriginalSource": {
         "source": "weapons/spectral-bow",
         "sourceStillSha256": "1c076b5bce4893301941ee5d8aa4583d994f4ad0da0cf6e43752607b729af3ed",
@@ -142,18 +144,19 @@
     },
     {
       "stem": "wizard-special",
-      "source": "Generated non-character classic hero skill emblem, not original-derived",
-      "sourceStillSha256": "046b05f7b24eb828e1cc027d57ffb53b73e68509301995db07c2ed0182fdf4e1",
+      "source": "Generated non-character skill animation; static uses identical representative source frame",
       "sourceAnimatedSha256": "e0e3f861192d3cd9dc7c31ccf9b7a898d42a68e3a4407fef9b209aa3cea5b936",
-      "stillSourceDimensions": [
-        1254,
-        1254
-      ],
+      "sourceStillSha256": "346b80e35c3893fe281394d014a9fc4260bb89b765897c677d35961cfebfb0dd",
+      "conceptMasterSha256": "046b05f7b24eb828e1cc027d57ffb53b73e68509301995db07c2ed0182fdf4e1",
       "sourceDimensions": [
         362,
         362
       ],
-      "stillPngSha256": "a1f2e4dfef0622457d7b2f20601fb4cf14d55ad495b006220b6310e4aee2a849",
+      "stillSourceDimensions": [
+        362,
+        362
+      ],
+      "stillPngSha256": "346b80e35c3893fe281394d014a9fc4260bb89b765897c677d35961cfebfb0dd",
       "framePngSha256": [
         "6f8120e72785105fbc53ae3aef6b24950673a5466541148df6614310f13cbf22",
         "595989e7b1a411a329d004779109988a1029517e025a0c875940bc0beefa46c7",
@@ -168,6 +171,7 @@
         "886b3254cc240b14f6d0fcf4f8439716677c17bce3c77d725a24ca9fcf44fca1",
         "49f1fb647464312b66f3151eb5da46079e81660bccd01a4a05ad4904b78e014a"
       ],
+      "representativeFrame": 6,
       "durations": [
         100,
         100,
@@ -184,9 +188,8 @@
       ],
       "native3x": false,
       "qaStatus": "QA_PENDING",
-      "generator": "Image generation, 12-frame GIF and separate high-resolution still PNG",
       "issues": [
-        "Native animation source 362x362, padded to 384x384 without enlargement; GIF palette and binary alpha limitations; in-game native 3x visual acceptance pending."
+        "GIF-derived 362×362 source frames; transparent padding, no upscaling. Palette/binary alpha limitations; high-resolution concept not used as runtime still to avoid design mismatch."
       ],
       "dimensions": [
         384,
@@ -195,13 +198,13 @@
       "frames": 12,
       "still": "wizard-special@3x-cutout.webp",
       "animated": "wizard-special@3x-cutout-animated.webp",
-      "stillSha256": "760e24466af7e3c263764499d89f1b7df077f65056c0e88591b80fd94d411bc4",
+      "stillSha256": "e1811f12ad80133c007f21d29328dbb45d91b427d285bf73e0c98d06404b10a5",
       "animatedSha256": "90f1f5ad6a902afc86a28c53edc7bd39b801a45758f8030864b4699dfa1948e3",
-      "stillBytes": 38200,
+      "stillBytes": 11350,
       "animatedBytes": 194756,
       "animationQuality": 85,
-      "processing": "Aspect-preserving downsample/padding; shield only uses common crop and interpolation; GIF-derived animation.",
-      "approval": "Operator selected generated candidate; QA_PENDING, not native-3x approval",
+      "processing": "362x362 original GIF frames centered on 384x384 transparent canvas; still equals representative animation source frame; no resampling; GIF palette/alpha source",
+      "approval": "Operator opted into candidate; QA_PENDING, not native-3x approval",
       "previousOriginalSource": {
         "source": "weapons/gravity-orbs",
         "sourceStillSha256": "348b33695e737204c7136beacf1537554ca0c53ca5b992c4bff995104d9456c0",
