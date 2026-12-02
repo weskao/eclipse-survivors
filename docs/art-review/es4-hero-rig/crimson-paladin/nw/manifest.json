@@ -1,0 +1,462 @@
+{
+  "hero": "crimson-paladin",
+  "direction": 5,
+  "approval": "QA_PENDING",
+  "native3x": true,
+  "display": [
+    125.28,
+    140.7
+  ],
+  "reference": [
+    630,
+    610
+  ],
+  "anchor": [
+    249,
+    553
+  ],
+  "poses": [
+    "idle"
+  ],
+  "asset": "hero-rig-atlas.webp",
+  "bones": [
+    {
+      "name": "far-leg",
+      "parent": 5,
+      "role": "thigh",
+      "pivot": [
+        281,
+        354
+      ],
+      "side": 1,
+      "motion": 0.17,
+      "origin": [
+        255.12587412587413,
+        376.0
+      ],
+      "sourceCrop": [
+        30,
+        92,
+        298,
+        426
+      ],
+      "authoredPixels": [
+        268,
+        334
+      ],
+      "sourcePngSha256": "f136a1ad02a7fe44ebbc12cca995f023f0ff033386a7032e86ecad8977e490e8",
+      "sourcePngDimensions": [
+        310,
+        438
+      ],
+      "drawSize": [
+        135.87412587412587,
+        171.99999999999997
+      ],
+      "rect": [
+        569,
+        703,
+        268,
+        334
+      ]
+    },
+    {
+      "name": "sword",
+      "parent": 12,
+      "role": "weapon",
+      "pivot": [
+        255,
+        349
+      ],
+      "side": 1,
+      "motion": 0,
+      "origin": [
+        111.0,
+        327.0
+      ],
+      "sourceCrop": [
+        12,
+        12,
+        364,
+        341
+      ],
+      "authoredPixels": [
+        352,
+        329
+      ],
+      "sourcePngSha256": "2616d38bd453d5bdad75898b67617e68fdd76fe7f58b2983d5d5fbb40d9ab273",
+      "sourcePngDimensions": [
+        376,
+        353
+      ],
+      "drawSize": [
+        164.0,
+        156.0
+      ],
+      "rect": [
+        645,
+        366,
+        352,
+        329
+      ]
+    },
+    {
+      "name": "far-forearm",
+      "parent": 3,
+      "role": "forearm",
+      "pivot": [
+        300,
+        281
+      ],
+      "side": 1,
+      "motion": 0.12
+    },
+    {
+      "name": "far-upper",
+      "parent": 5,
+      "role": "weapon-arm",
+      "pivot": [
+        318,
+        226
+      ],
+      "side": 1,
+      "motion": 0.12
+    },
+    {
+      "name": "near-leg",
+      "parent": 5,
+      "role": "thigh",
+      "pivot": [
+        216,
+        365
+      ],
+      "side": 0,
+      "motion": 0.17,
+      "origin": [
+        159.0,
+        350.0
+      ],
+      "sourceCrop": [
+        12,
+        12,
+        237,
+        424
+      ],
+      "authoredPixels": [
+        225,
+        412
+      ],
+      "sourcePngSha256": "b106cf07a1129d827b6f116f3fe1020ab2686e3b3930f189e79dc82d71925d50",
+      "sourcePngDimensions": [
+        249,
+        436
+      ],
+      "drawSize": [
+        151.0,
+        205.0
+      ],
+      "rect": [
+        4,
+        4,
+        225,
+        412
+      ]
+    },
+    {
+      "name": "body",
+      "parent": -1,
+      "role": "torso",
+      "pivot": [
+        265,
+        344
+      ],
+      "side": 0,
+      "motion": 0.14,
+      "origin": [
+        192.0,
+        184.0
+      ],
+      "sourceCrop": [
+        12,
+        12,
+        265,
+        366
+      ],
+      "authoredPixels": [
+        253,
+        354
+      ],
+      "sourcePngSha256": "7a0fa279e42c786e168d5316c64e8108e9d2ac186d5249cb1828d9d2e831552d",
+      "sourcePngDimensions": [
+        277,
+        378
+      ],
+      "drawSize": [
+        169.0,
+        239.00000000000003
+      ],
+      "rect": [
+        645,
+        4,
+        253,
+        354
+      ]
+    },
+    {
+      "name": "cape",
+      "parent": 5,
+      "role": "cloth",
+      "pivot": [
+        259,
+        215
+      ],
+      "side": 0,
+      "motion": 0.24,
+      "origin": [
+        223.0,
+        185.0
+      ],
+      "sourceCrop": [
+        12,
+        12,
+        412,
+        397
+      ],
+      "authoredPixels": [
+        400,
+        385
+      ],
+      "sourcePngSha256": "cff7fc7e664f6d7d7245e9ed2b6caddfb9f62c309dc6a1b1ab3e75d7ea843666",
+      "sourcePngDimensions": [
+        424,
+        409
+      ],
+      "drawSize": [
+        374.0,
+        360.0
+      ],
+      "rect": [
+        237,
+        4,
+        400,
+        385
+      ]
+    },
+    {
+      "name": "near-upper",
+      "parent": 5,
+      "role": "weapon-arm",
+      "pivot": [
+        236,
+        208
+      ],
+      "side": 0,
+      "motion": 0.16,
+      "origin": [
+        185.0,
+        174.0
+      ],
+      "sourceCrop": [
+        12,
+        12,
+        193,
+        353
+      ],
+      "authoredPixels": [
+        181,
+        341
+      ],
+      "sourcePngSha256": "8ee1c3edf08bc91ef075e4f91571e1f7f7cd076708e343b3101729f5c421a485",
+      "sourcePngDimensions": [
+        205,
+        365
+      ],
+      "drawSize": [
+        103.0,
+        193.00000000000003
+      ],
+      "rect": [
+        380,
+        703,
+        181,
+        341
+      ]
+    },
+    {
+      "name": "near-forearm",
+      "parent": 7,
+      "role": "forearm",
+      "pivot": [
+        233,
+        296
+      ],
+      "side": 0,
+      "motion": 0.14
+    },
+    {
+      "name": "shield",
+      "parent": 11,
+      "role": "weapon",
+      "pivot": [
+        197,
+        318
+      ],
+      "side": 0,
+      "motion": 0,
+      "origin": [
+        126.0,
+        220.0
+      ],
+      "sourceCrop": [
+        15,
+        18,
+        119,
+        266
+      ],
+      "authoredPixels": [
+        104,
+        248
+      ],
+      "sourcePngSha256": "dd71943019688b0b1625efdc12c1b1698b38fdefdd552d27e0429526f545678d",
+      "sourcePngDimensions": [
+        150,
+        285
+      ],
+      "drawSize": [
+        119.0,
+        240.0
+      ],
+      "rect": [
+        380,
+        397,
+        104,
+        248
+      ]
+    },
+    {
+      "name": "head",
+      "parent": 5,
+      "role": "head",
+      "pivot": [
+        253,
+        199
+      ],
+      "side": 0,
+      "motion": 0.18,
+      "origin": [
+        202.0,
+        51.0
+      ],
+      "sourceCrop": [
+        12,
+        12,
+        380,
+        423
+      ],
+      "authoredPixels": [
+        368,
+        411
+      ],
+      "sourcePngSha256": "783625c22b65e31e20bee552425c0026a6de75b94d9c320545a29a28a2681036",
+      "sourcePngDimensions": [
+        392,
+        435
+      ],
+      "drawSize": [
+        233.0,
+        260.0
+      ],
+      "rect": [
+        4,
+        424,
+        368,
+        411
+      ]
+    },
+    {
+      "name": "left-shield-anchor",
+      "parent": 8,
+      "role": "weapon",
+      "pivot": [
+        197,
+        318
+      ],
+      "side": 0,
+      "motion": 0
+    },
+    {
+      "name": "right-grip",
+      "parent": 2,
+      "role": "weapon",
+      "pivot": [
+        255,
+        349
+      ],
+      "side": 1,
+      "motion": 0
+    },
+    {
+      "name": "near-foot-contact",
+      "parent": 4,
+      "role": "foot",
+      "pivot": [
+        211,
+        548
+      ],
+      "side": 0,
+      "motion": 0
+    },
+    {
+      "name": "far-foot-contact",
+      "parent": 0,
+      "role": "foot",
+      "pivot": [
+        333,
+        543
+      ],
+      "side": 1,
+      "motion": 0
+    }
+  ],
+  "provenance": {
+    "canonicalWebp": "src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp",
+    "canonicalSha256": "cadbe2a37e42ab4f24fd8e43511f4992244528ca19ed7cc485f8bca204600588",
+    "sourceDimensions": [
+      1792,
+      1792
+    ],
+    "packer": "es4-hero-rig-pack-v1",
+    "sourceNote": "Candidate art from Crimson Paladin NW Batch 109 with canonical NW idle-cell and Batch 45 NW a01 reference. Original sunburst shield taken from native reference. Preview only: left shield draws over near arm; right sword rotates 180° without interpolation and draws behind body. This is exact NW idle review only; both forearms and the far upper arm use occluded transform sockets rather than newly painted limbs. The armor engraving, elbow/whole-leg overlap, direction matching, and motion remain QA_PENDING. Batch 109/110 source WebP SHA-256 by bone: body 42ae2f3029d70ddb242cb71896134f847989e24f5a65d580a315f5f918b90902, head 0dd841ede6ce8f054cceaa90dd9281e1d827117a014b6d06418b2a76e7f390f2, cape b376afed84c2790e2625c8ba4483ea7c0c2b475fca20e8ee547e3a0e75e68b5c, near-upper 263ff70d69078df1d186f91f76d6d583be34b7ec8455a8efdb582c5bf13a8ae0, near-leg d711ae4643e7c3ff1d85a0b204532e015d37a65bb70e655875e7f7b6ae284779, far-leg f587dd40a608377f109d3debdcdb6949ba0c1829c33acdba06dd8f06ed114288, sword af33db4b2e2812697a819a2d5f0b046c541bf4337d79d53ecbe41ddf1985ab44. Shield is a native-size masked crop (150×285,source offset 76,153) of the exact Batch 45 NW a01 source sprite; no resampling, canonical gold sunburst preserved. Source WebP SHA-256: f9dad114eb387c20e922f5b3524fe26d9693e11f76666f226227dc98ab5d35d8.",
+    "authoredBodyBounds": [
+      159.0,
+      51.632603406326034,
+      597.0,
+      554.502427184466
+    ],
+    "minimumNative3xReference": [
+      376,
+      423
+    ],
+    "gutter": 4,
+    "artReview": "Native-size RGBA crops, no resampling. Upstream authorship, in-game identity, joint motion and production approval not certified."
+  },
+  "atlas": [
+    1001,
+    1048
+  ],
+  "integrity": {
+    "conversion": "Polytool bare towebp (lossy color, exact decoded alpha)",
+    "stagingPngSha256": "efa247835dd777c74e221aa8db5a663296d8602207d3900ec304a944e0232d72",
+    "rgbaMode": "RGBA",
+    "alphaBounds": [
+      4,
+      4,
+      997,
+      1044
+    ],
+    "decodedAlphaSha256": "e1f3217027e7f8deb59fc1114832a5f33710420cf6a4d3ecbe1b3877ceccfaf0",
+    "decodedAtlasBytes": 4196192,
+    "webpSha256": "87f803f0c443b196917da117a7592617db6ca81ecb437e51e79447280093e8a0",
+    "webpBytes": 173056
+  }
+}

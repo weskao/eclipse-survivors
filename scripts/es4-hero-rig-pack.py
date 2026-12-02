@@ -219,16 +219,21 @@ def prepare(spec, directory, repo):
     return manifest, fragments
 
 
-def layout(fragments, limit):
+def layout(fragments, limit, height_first=False):
     """Deterministic MaxRects layout with a 4px transparent gutter on each side."""
     free = [(0, 0, limit, limit)]
     positions = {}
-    order = sorted(fragments, key=lambda i: (-max(fragments[i].size), -math.prod(fragments[i].size), i))
+    order = sorted(fragments, key=lambda i: (
+        (-fragments[i].height, -fragments[i].width, i) if height_first else
+        (-max(fragments[i].size), -math.prod(fragments[i].size), i)))
+    def score(dw, dh):
+        sides = min(dw, dh), max(dw, dh)
+        return sides[::-1] if height_first else sides
     for index in order:
         width, height = fragments[index].size
         w, h = width + 2 * GUTTER, height + 2 * GUTTER
         candidates = [
-            (min(fw - w, fh - h), max(fw - w, fh - h), y, x)
+            (*score(fw - w, fh - h), y, x)
             for x, y, fw, fh in free if fw >= w and fh >= h
         ]
         if not candidates:
@@ -262,6 +267,10 @@ def layout(fragments, limit):
 def pack(fragments):
     candidates = [result for limit in (1024, *range(1040, ATLAS_SIZE + 1, 16))
                   if (result := layout(fragments, limit)) and math.prod(result[0]) * 4 <= MAX_RGBA_BYTES]
+    if not candidates:
+        candidates = [result for limit in (1024, *range(1040, ATLAS_SIZE + 1, 16))
+                      if (result := layout(fragments, limit, height_first=True))
+                      and math.prod(result[0]) * 4 <= MAX_RGBA_BYTES]
     demand(bool(candidates), f"atlas exceeds review {ATLAS_SIZE}×{ATLAS_SIZE}/5 MiB budget; never shrink source art")
     size, positions = min(candidates, key=lambda entry: (math.prod(entry[0]), max(entry[0])))
     atlas = Image.new("RGBA", size)

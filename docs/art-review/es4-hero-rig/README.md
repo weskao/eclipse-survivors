@@ -1,15 +1,15 @@
 # ES4 Hero skeletal art review
 
-Every atlas here is `QA_PENDING`. The live production renderer keeps its existing assets. The review entry point is the real Vite development Battle Scene at `/?es4HeroRigQa=1` with `VITE_HERO_DIRECTIONAL_ANIMATIONS=1`. Select the matching hero in the normal menu. Only exact registered facing and pose can claim the body draw. Eleven canonical idle clips and the two Batch 113 Knight diagonal idle clips remain review-only. Batch 103 additionally registers Shadowblade N ordinary run only. All other movement, windup, hold, dash, attack, cast, Q, hurt, death and victory use existing sprite paths. Reduced Motion, failed or wrong-sized decode, and missing or unsupported clips also use those paths. Combat logic continues to own timing, damage, hitboxes, equipment effects and projectiles.
+Every atlas here is `QA_PENDING`. The live production renderer keeps its existing assets. The review entry point is the real Vite development Battle Scene at `/?es4HeroRigQa=1` with `VITE_HERO_DIRECTIONAL_ANIMATIONS=1`. Select the matching hero in the normal menu. Only exact registered facing and pose can claim the body draw. All idle clips in this document remain review-only. Batch 103 additionally registers Shadowblade N ordinary run only. All other movement, windup, hold, dash, attack, cast, Q, hurt, death and victory use existing sprite paths. Reduced Motion, failed or wrong-sized decode, and missing or unsupported clips also use those paths. Combat logic continues to own timing, damage, hitboxes, equipment effects and projectiles.
 
 | Hero | Review idle facings | Calibrated maximum display | Canonical source |
 | --- | --- | --- | --- |
 | Knight | E, NE, NW | 108 × 134 | `src/assets/knight.webp`, 340 × 345 |
-| Ranger | E | 111 × 144 | `src/assets/ranger.webp`, 336 × 390 |
-| Wizard | E | 117 × 147 | `src/assets/wizard.webp`, 327 × 390 |
+| Ranger | E, N | 111 × 144 | `src/assets/ranger.webp`, 336 × 390 |
+| Wizard | E, N | 117 × 147 | `src/assets/wizard.webp`, 327 × 390 |
 | Shadowblade | E, S | 125.28 × 140.7 | Its active `idle-ready@3x.webp` |
 | Spirit Summoner | E, S | 135.72 × 147 | Its active `idle-ready@3x.webp` |
-| Crimson Paladin | E, S, W, N | 125.28 × 140.7 | Its active `idle-ready@3x.webp` |
+| Crimson Paladin | E, S, W, NW, N | 125.28 × 140.7 | Its active `idle-ready@3x.webp` |
 
 The classic E labels preserve the existing unreflected three-quarter draw. Specialization facings are partitioned from their authored 448 × 448 idle cells with no new mirroring or resizing. Earlier source records put the specialization native content near 313 px before enlargement. Those eleven canonical source partitions fail the native-art requirement and carry `native3x: false`. Eleven packed atlases were staged as RGBA and converted with bare `towebp`. Its local default quality 75 changes color encoding. The reconstructed rest-frame alpha matched the canonical sources exactly after conversion, with a transparent 4 px atlas gutter.
 
@@ -38,3 +38,13 @@ The deterministic `scripts/es4-hero-rig-pack.py` packs transparent PNG inputs wi
 The branch review route mounts only the exact NE and NW idle facings. Run, attack, special and unsupported poses, decode failures and Reduced Motion use existing same-hero art. Neither direction is approved for production.
 
 Desktop Chromium Battle QA passed for E, NE and NW Canvas ownership, exact part order, same-hero run fallback, failed decode, Reduced Motion, no opt-in, and menu/hero switch cleanup. Chromium portrait also passed for the existing E route. WebKit, device performance, and the additional motion states remain open.
+
+## Native rear-facing idle review from uploaded parts
+
+- **Ranger N:** Batch 111 hood and built-in quiver, cape, arm and bow art, with exact-back torso and heel-facing corrections. The bow is on the anatomical left. The far forearm is occluded; its transform remains available. No duplicated quiver.
+- **Wizard N:** Batch 112 cape and forearms, with a corrected dorsal body, and a compact violet staff on the anatomical right. The separate Batch 112 effects remain source candidates, not idle effects.
+- **Crimson Paladin NW:** Batch 109/110 body and sword with the canonical gold sunburst preserved using the native Batch 45 shield crop. Anatomical left shield, right sword.
+
+These three are exact-facing idle review routes only. Co-located manifests record per-layer hashes, calibrated display geometry and source provenance. The integrated rigs do not replace uploaded candidate files or alter combat behavior. Unregistered motion, missing data and Reduced Motion retain same-hero fallback.
+
+Actual Chromium Battle Scene: exact N for Ranger/Wizard and NW for Crimson Paladin passed on desktop keyboard and portrait joystick. The runtime registered 17 of 48 distinct hero/facing slots for review at this revision (16 idle and one run); no slot is production-approved.

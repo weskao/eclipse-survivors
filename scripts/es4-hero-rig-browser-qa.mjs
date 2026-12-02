@@ -16,7 +16,9 @@ target.searchParams.set('es4HeroRigQa', '1')
 if (mode === 'review') target.searchParams.set('heroActiveVideoQa', '1')
 const output = `artifacts/es4-hero-rig-browser/${mode}`
 const engines = (process.env.ES4_HERO_RIG_ENGINES ?? 'chromium,webkit').split(',')
-const reportSuffix = [process.env.ES4_HERO_RIG_ENGINES, process.env.ES4_HERO_RIG_DEVICE, process.env.ES4_HERO_RIG_HERO]
+const onlyFacings = process.env.ES4_HERO_RIG_FACINGS?.toLowerCase().split(',')
+const reportSuffix = [process.env.ES4_HERO_RIG_ENGINES, process.env.ES4_HERO_RIG_DEVICE, process.env.ES4_HERO_RIG_HERO,
+  process.env.ES4_HERO_RIG_FACINGS]
   .filter(Boolean).map(value => value.replaceAll(',', '-')).join('-')
 const reportPath = `${output}/report${reportSuffix ? '-' + reportSuffix : ''}.json`
 const devices = [
@@ -140,7 +142,7 @@ async function move(page, direction, touch, during) {
   try {
     await page.waitForFunction(({ before, dx, dy }) => {
       const { x, y } = window.__test.position
-      return (!dx || dx * (x - before.x) > 3) && (!dy || dy * (y - before.y) > 3)
+      return window.__test.pose === 'run' && (!dx || dx * (x - before.x) > 8) && (!dy || dy * (y - before.y) > 8)
     }, { before, dx, dy }, { timeout: 5000 })
     await during?.()
   } finally {
@@ -366,8 +368,11 @@ for (const engine of engines) for (const device of devices) {
       const clips = [...manifests.values()].filter(clip => clip.hero === hero)
       const primary = clips.find(clip => clip.primary)
       if (mode === 'review') assert.ok(primary, `No primary idle review manifest for ${hero}`)
-      const cases = mode === 'review' ? (device.name === 'desktop' ? clips : [primary]).map(clip => ['rig', clip]) : [['fallback']]
-      if (mode === 'review' && device.name === 'desktop') {
+      const selectedClips = onlyFacings ? clips.filter(clip => onlyFacings.includes(octants[clip.direction]))
+        : device.name === 'desktop' ? clips : [primary]
+      if (mode === 'review' && onlyFacings) assert.ok(selectedClips.length, `No requested review facing for ${hero}`)
+      const cases = mode === 'review' ? selectedClips.map(clip => ['rig', clip]) : [['fallback']]
+      if (mode === 'review' && device.name === 'desktop' && !onlyFacings) {
         cases.push(['failed', primary], ['reduced', primary])
         if (hero === 'knight') cases.push(['no-webgl', primary], ['no-opt-in', primary])
       }
