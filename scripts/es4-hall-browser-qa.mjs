@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium, webkit } from 'playwright'
 import { hallBrowserCases } from './es4-hall-browser-matrix.mjs'
+import { runHallProfiles } from './hall-profile-runner.mjs'
 
 const target=process.env.PREVIEW_URL??'http://127.0.0.1:4173/'
 const dir='artifacts/es4-hall-browser'
@@ -26,9 +27,8 @@ async function assertHit(button,label){
 for(const [name,device,width,height,touch] of cases){
     const driver=name==='chromium'?chromium:webkit
     // Isolate browser lifetime per viewport so a previous context cannot retain resources.
-    const browser=await driver.launch({headless:true,...(name==='chromium'?{args:['--no-sandbox']}:{})})
-    browser.on('disconnected',()=>console.log('Hall browser disconnected: '+name+'/'+device))
-    try{
+    await runHallProfiles(driver,{headless:true,...(name==='chromium'?{args:['--no-sandbox']}:{})},[[device,width,height,touch]],async(browser)=>{
+      browser.on('disconnected',()=>console.log('Hall browser disconnected: '+name+'/'+device))
       const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,hasTouch:touch,isMobile:touch,locale:'zh-TW'})
       const page=await context.newPage()
       page.on('crash',()=>console.error('Hall page crashed: '+name+'/'+device))
@@ -182,7 +182,7 @@ for(const [name,device,width,height,touch] of cases){
         console.error('Hall browser failure: '+name+'/'+device)
         throw error
       }finally{await context.close()}
-    }finally{await browser.close()}
+    })
 }
 assert.equal(report.length,cases.length)
 console.log('PASS '+report.length+' real application viewport checks')

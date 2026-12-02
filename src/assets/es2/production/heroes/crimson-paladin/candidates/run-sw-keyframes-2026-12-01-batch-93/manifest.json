@@ -1,0 +1,298 @@
+{
+  "status": "QA_PENDING",
+  "hero": "crimson-paladin",
+  "heroId": "crimson-paladin",
+  "pose": "run",
+  "direction": "SW",
+  "sourceDirection": "SW",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "completeEightDirections": false,
+  "mirrorAllowed": false,
+  "frameCount": 4,
+  "sourceProvenance": {
+    "referenceCommit": "a31c4503aad1a5f8857dc117f4348020c12c646f",
+    "originalBatch": 93,
+    "referenceConditioningVerified": false,
+    "referenceGitBlob": "8cd5146fb3e80ab66422c0ecc3410387d9e7b8ad",
+    "note": "Exact legacy battle atlas visually reviewed; new candidate drawing only; 627px original crop, padded without scaling. No exact direction-reference binary or visual approval."
+  },
+  "frames": [
+    {
+      "id": "crimson-paladin-run-sw-battle-a16",
+      "sourcePixels": [
+        627,
+        627
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          58,
+          32,
+          589,
+          588
+        ],
+        "coreExtent": [
+          531,
+          556
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          128,
+          102,
+          659,
+          658
+        ],
+        "coreExtent": [
+          531,
+          556
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "28d729f35784707573855b93ffd98f881924fab2019f4a92a3cc6cd520d8caef",
+      "outputPngSHA256": "4e08f5687b7af5d17d56d67ddc05396ab7a6ff6d6db4f368a16b1d5be688dc66",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        70,
+        70
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceRect": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "sourceSheetSHA256": "f5b42e7fdfaf70a1b464d6853ab85c34abe538778b0f0c185f6803bea7c3fcef",
+      "generationId": "cce2e68d-6f09-4711-8da9-9a14cadfc308",
+      "reviewNote": "QA_PENDING: compare canonical armor, hair, shield and sword; fringe, alternating contact and scale unresolved; no runtime wiring.",
+      "sourceSHA256": "10125830da54d13912eac2f648791932f9795f74dc2af054e42ed0ec074746f9",
+      "sourceBytes": 126712,
+      "webpSHA256": "cd42099aceccd8bab1dd268916a7e3794cce969886c6daa1b19a8c604705295e",
+      "bytes": 127756,
+      "file": "crimson-paladin-run-sw-battle-a16@3x.webp",
+      "sourceFile": "crimson-paladin-run-sw-battle-a16-source.webp"
+    },
+    {
+      "id": "crimson-paladin-run-sw-battle-a17",
+      "sourcePixels": [
+        627,
+        627
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          39,
+          23,
+          592,
+          532
+        ],
+        "coreExtent": [
+          553,
+          509
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          109,
+          93,
+          662,
+          602
+        ],
+        "coreExtent": [
+          553,
+          509
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "d3dbd69754644c3744083717e56ccab3d88db0bdf8851a48a24883964bcdb174",
+      "outputPngSHA256": "c55b7cc12d527412e08d67d8ebe0d4372c10e2e5cd59553aa6c102dce393dc58",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        70,
+        70
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceRect": [
+        627,
+        0,
+        1254,
+        627
+      ],
+      "sourceSheetSHA256": "f5b42e7fdfaf70a1b464d6853ab85c34abe538778b0f0c185f6803bea7c3fcef",
+      "generationId": "cce2e68d-6f09-4711-8da9-9a14cadfc308",
+      "reviewNote": "QA_PENDING: compare canonical armor, hair, shield and sword; fringe, alternating contact and scale unresolved; no runtime wiring.",
+      "sourceSHA256": "b62c4cfe23a30e3ae0c7d9b18ff1f42396c49a39559dadadccc204c6f1523702",
+      "sourceBytes": 120550,
+      "webpSHA256": "d296fe2fda406db63c9cb049922d6238cdc4b31933b632ec2062a0fbb90e7e42",
+      "bytes": 121678,
+      "file": "crimson-paladin-run-sw-battle-a17@3x.webp",
+      "sourceFile": "crimson-paladin-run-sw-battle-a17-source.webp"
+    },
+    {
+      "id": "crimson-paladin-run-sw-battle-a18",
+      "sourcePixels": [
+        627,
+        627
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          48,
+          25,
+          598,
+          591
+        ],
+        "coreExtent": [
+          550,
+          566
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          118,
+          95,
+          668,
+          661
+        ],
+        "coreExtent": [
+          550,
+          566
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "470512f95a59baeb0582857613561c71fb1be9824d51129f9fa539577fb9c137",
+      "outputPngSHA256": "d5e3775dd3ae96339b921ed4e0601be73f9e43ccf7a6f1567e40f8d228a4edc0",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        70,
+        70
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceRect": [
+        0,
+        627,
+        627,
+        1254
+      ],
+      "sourceSheetSHA256": "f5b42e7fdfaf70a1b464d6853ab85c34abe538778b0f0c185f6803bea7c3fcef",
+      "generationId": "cce2e68d-6f09-4711-8da9-9a14cadfc308",
+      "reviewNote": "QA_PENDING: compare canonical armor, hair, shield and sword; fringe, alternating contact and scale unresolved; no runtime wiring.",
+      "sourceSHA256": "bc031d43b73a70ebfb7ad4e7565f3571a5e6f8da3e9448c96e122a3dd5bae4cc",
+      "sourceBytes": 126882,
+      "webpSHA256": "e903f3478018257985ace8d5cfb6f13883cabce27bbeb401423c09c81b9562f9",
+      "bytes": 127116,
+      "file": "crimson-paladin-run-sw-battle-a18@3x.webp",
+      "sourceFile": "crimson-paladin-run-sw-battle-a18-source.webp"
+    },
+    {
+      "id": "crimson-paladin-run-sw-battle-a19",
+      "sourcePixels": [
+        627,
+        627
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          47,
+          23,
+          604,
+          552
+        ],
+        "coreExtent": [
+          557,
+          529
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          117,
+          93,
+          674,
+          622
+        ],
+        "coreExtent": [
+          557,
+          529
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "8434ea41c0be07c7904bb338b65d71e04b402cc05716acb3e5d0c43f0c2068d7",
+      "outputPngSHA256": "2c3b35f15d6a9b4f456ea31381beb0941f7866c549c540736776cc7487dc1ff8",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        70,
+        70
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceRect": [
+        627,
+        627,
+        1254,
+        1254
+      ],
+      "sourceSheetSHA256": "f5b42e7fdfaf70a1b464d6853ab85c34abe538778b0f0c185f6803bea7c3fcef",
+      "generationId": "cce2e68d-6f09-4711-8da9-9a14cadfc308",
+      "reviewNote": "QA_PENDING: compare canonical armor, hair, shield and sword; fringe, alternating contact and scale unresolved; no runtime wiring.",
+      "sourceSHA256": "85ae122951dbe9a4f41c15accfc597175d2a339ccd144718574eefd4b8247e6c",
+      "sourceBytes": 121736,
+      "webpSHA256": "385d597851b7c86225a7090e8072916f592e0fb7742ab71e4493032874dee6c7",
+      "bytes": 122904,
+      "file": "crimson-paladin-run-sw-battle-a19@3x.webp",
+      "sourceFile": "crimson-paladin-run-sw-battle-a19-source.webp"
+    }
+  ]
+}

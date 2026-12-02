@@ -15,7 +15,7 @@ describe('release metadata', () => {
     const html = read('index.html')
     expect(html).toMatch(/<title>暮境遠征｜ECLIPSE SURVIVORS<\/title>/)
     expect(html).toMatch(/property="og:image"/)
-    expect(html).toMatch(/rel="manifest" href="manifest\.webmanifest"/)
+    expect(html).toMatch(/rel="manifest" href="manifest\.webmanifest(?:\?v=\d+)?"/)
     expect(html).toMatch(/<div id="app"><\/div>/)
   })
   it('waits for indexed Pages artifacts and tags only after successful deployment', () => {

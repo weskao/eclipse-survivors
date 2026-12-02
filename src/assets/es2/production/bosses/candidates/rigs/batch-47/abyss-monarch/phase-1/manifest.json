@@ -1,0 +1,201 @@
+{
+  "status": "QA_PENDING",
+  "batch": 47,
+  "boss": "abyss-monarch",
+  "phase": 1,
+  "rigId": "abyss-monarch/phase-1",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "sourceGenerationId": "0f8cfe26-f544-4a0d-a523-fb8d9802183d",
+  "sourceSheetPixels": [
+    2172,
+    724
+  ],
+  "sourceSheetSHA256": "1e8b2a833470e39aa19a6aa2b53c69aeccff2b619b03c72322269d862d221fec",
+  "canonicalRef": "40401c88fe2c614be84666ff4fce1e4b8ef17583",
+  "notes": "Selected from six composite generations; no resizing. Alpha isolation retains original alpha only within 3px of the assigned >128 connected component. Screen-relative left/right labels; pivots, native 3x, seams and assembly not validated. Do not activate automatically.",
+  "parts": [
+    {
+      "id": "torso",
+      "file": "torso.webp",
+      "png": "torso.png",
+      "sourcePixels": [
+        143,
+        222
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        131,
+        210
+      ],
+      "crop": [
+        211,
+        9,
+        330,
+        207
+      ],
+      "pngSHA256": "242ee02f29a65a8e47d86a571579741ea8ca6f602d017cc97a8f399afe993ded",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 9414,
+      "webpSHA256": "09751ec3e352589bae9c6de852e66b0398637a710985d66aa2ee498c2a0aeee5"
+    },
+    {
+      "id": "upper-left",
+      "file": "upper-left.webp",
+      "png": "upper-left.png",
+      "sourcePixels": [
+        124,
+        149
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        112,
+        137
+      ],
+      "crop": [
+        66,
+        9,
+        166,
+        134
+      ],
+      "pngSHA256": "7ebb738a5b05eb2df44301f931b6e9253febff66d48344a6e621e542a2621299",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 4866,
+      "webpSHA256": "634e944b39dd45edca85abb5da5c5e15d6f4ef598d6080955212417c921dfe52"
+    },
+    {
+      "id": "upper-right",
+      "file": "upper-right.webp",
+      "png": "upper-right.png",
+      "sourcePixels": [
+        126,
+        149
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        114,
+        137
+      ],
+      "crop": [
+        377,
+        9,
+        479,
+        134
+      ],
+      "pngSHA256": "744ce4059142d0ae908e8807f63e04a14afdb076328411bac87b570c52baeca4",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 4936,
+      "webpSHA256": "a87473ef14f12f921ca9dde66fe6af82adc0846e08f6c40a0ff11314dc19da76"
+    },
+    {
+      "id": "fore-left",
+      "file": "fore-left.webp",
+      "png": "fore-left.png",
+      "sourcePixels": [
+        154,
+        113
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        142,
+        101
+      ],
+      "crop": [
+        44,
+        144,
+        174,
+        233
+      ],
+      "pngSHA256": "1d3afa44def058989d735a7de3f92a28d4fbfd2619eb4e0a399bbdb164c15e37",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 4372,
+      "webpSHA256": "f6cbbd0802d6c358f9e2e88040249a782c7d0e996c9bc09f8dd749545df316aa"
+    },
+    {
+      "id": "fore-right",
+      "file": "fore-right.webp",
+      "png": "fore-right.png",
+      "sourcePixels": [
+        154,
+        114
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        142,
+        102
+      ],
+      "crop": [
+        370,
+        144,
+        500,
+        234
+      ],
+      "pngSHA256": "2f67a11f5d453eceb236a5646ec1d58f5e58d140fe344238ecbc1ad25f306214",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 4490,
+      "webpSHA256": "a47f2e94beb5606ce3cda4193b8e129790bef82db9cd575700154ddda08ab575"
+    },
+    {
+      "id": "robe-left",
+      "file": "robe-left.webp",
+      "png": "robe-left.png",
+      "sourcePixels": [
+        151,
+        148
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        139,
+        136
+      ],
+      "crop": [
+        34,
+        230,
+        161,
+        354
+      ],
+      "pngSHA256": "e1b814ae7541a0dfb207ec14331b6aaebe00cac5fab06575d21e25a8a9570026",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 5972,
+      "webpSHA256": "ce34d3863c6d99f2b20b52c125da666bc7afcfa557b78d199e2c7102e07c42f7"
+    },
+    {
+      "id": "robe-right",
+      "file": "robe-right.webp",
+      "png": "robe-right.png",
+      "sourcePixels": [
+        147,
+        148
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        135,
+        136
+      ],
+      "crop": [
+        382,
+        230,
+        505,
+        354
+      ],
+      "pngSHA256": "5c81aae7f3e8f51b8524230e0aa7182c406f65aae1bd8a36b2cee51c2e026799",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 6158,
+      "webpSHA256": "8ee990f7e34d7f774256da046ade78d3a186d98e087d2dfdfc0feab3d66f5cb7"
+    }
+  ]
+}

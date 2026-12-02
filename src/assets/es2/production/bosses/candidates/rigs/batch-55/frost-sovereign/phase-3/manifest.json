@@ -1,0 +1,81 @@
+{
+  "status": "QA_PENDING",
+  "batch": 55,
+  "boss": "frost-sovereign",
+  "phase": 3,
+  "rigId": "frost-sovereign/phase-3",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "ad61267370bfb08cf7009f628e52476c0527080c",
+  "notes": "Original pixels; dominant connected alpha >128 plus 3px fringe, 12px guard. Screen-relative sides. No resizing. Candidate-only; canonical silhouette, native density, pivot and assembled review pending.",
+  "parts": [
+    {
+      "id": "wing-root-left",
+      "file": "wing-root-left.webp",
+      "png": "wing-root-left.png",
+      "sourcePixels": [
+        290,
+        356
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        278,
+        344
+      ],
+      "crop": [
+        934,
+        21,
+        1200,
+        353
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "c04f37791d4613abf136840a294c0040fc1951ea15c70d30c82d856f21da1439",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "4def8bd8-eb41-4a31-aa59-21bfb3ee453f",
+      "sourceSheetPixels": [
+        1536,
+        1024
+      ],
+      "sourceSheetSHA256": "d0161d7e7d4794704c2e7faf345c2899dc18d65df9e08a522efc5d234d3b61d7",
+      "reviewNotes": "Alternate compact crystal shoulder mount with integrated short blades; not yet proven compatible with existing outer wings. Retain whole-wing fallback.",
+      "bytes": 26240,
+      "webpSHA256": "ec915574970f3ef8801c0f9f104d02997633e5939c821c56a47496ef1b599084"
+    },
+    {
+      "id": "wing-root-right",
+      "file": "wing-root-right.webp",
+      "png": "wing-root-right.png",
+      "sourcePixels": [
+        290,
+        357
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        278,
+        345
+      ],
+      "crop": [
+        1262,
+        21,
+        1528,
+        354
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "dce6deb68e890d022ad25fe0b7d18e80875a7143afb42732c60247d0ccded5a7",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "4def8bd8-eb41-4a31-aa59-21bfb3ee453f",
+      "sourceSheetPixels": [
+        1536,
+        1024
+      ],
+      "sourceSheetSHA256": "d0161d7e7d4794704c2e7faf345c2899dc18d65df9e08a522efc5d234d3b61d7",
+      "reviewNotes": "Alternate compact crystal shoulder mount with integrated short blades; not yet proven compatible with existing outer wings. Retain whole-wing fallback.",
+      "bytes": 26106,
+      "webpSHA256": "153477277f8f3b2ed0fdf5426b7479286f7f4eaee00a022691a417c60d8477cc"
+    }
+  ]
+}

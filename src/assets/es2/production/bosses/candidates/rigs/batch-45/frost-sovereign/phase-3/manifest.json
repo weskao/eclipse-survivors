@@ -1,0 +1,74 @@
+{
+  "status": "QA_PENDING",
+  "rigId": "frost-sovereign/phase-3",
+  "boss": "frost-sovereign",
+  "phase": 3,
+  "batch": 45,
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "experimentalOptIn": true,
+  "sourceSheetPixels": [
+    1536,
+    1024
+  ],
+  "sourceSheetSHA256": "b0df03486c66fe2ceb1e02fa0fb23141852b47d2e14eac3d7a6b5360b0e099fe",
+  "sourceGenerationId": "a66af301-cca1-4219-a6f4-d0cdd47f07bb",
+  "reference": "src/assets/es2/production/bosses/frost-sovereign-phases@3x.webp at a31c4503aad1a5f8857dc117f4348020c12c646f",
+  "notes": "Phase attachment concept candidates, not complete rigs; original pixels only, dominant alpha component with 4px fringe and 12px padding. Check source-edge contact, anatomy, pivots, left/right orientation and native 3x density before promotion. No runtime activation.",
+  "parts": [
+    {
+      "id": "halo",
+      "file": "halo.webp",
+      "png": "halo.png",
+      "sourceCrop": [
+        95,
+        427,
+        746,
+        1024
+      ],
+      "sourcePixels": [
+        675,
+        621
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        663,
+        609
+      ],
+      "sourceEdgeContact": [
+        "bottom"
+      ],
+      "pngSHA256": "8e67a9a84f71a038b903fe58f7c10324da7168700b4482085eb76ca845b61404",
+      "native3x": "UNVERIFIED",
+      "bytes": 151282,
+      "webpSHA256": "6117a60a551375e2985d77129f4cc80e73221fb453b33a994c0e3f21f741de8a"
+    },
+    {
+      "id": "pauldron-study",
+      "file": "pauldron-study.webp",
+      "png": "pauldron-study.png",
+      "sourceCrop": [
+        833,
+        450,
+        1439,
+        984
+      ],
+      "sourcePixels": [
+        630,
+        558
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        618,
+        546
+      ],
+      "sourceEdgeContact": [],
+      "pngSHA256": "2f9265e891213942e935b46a84f5ba8b49c88e0bf92bbf5818c023eddb4bdf20",
+      "native3x": "UNVERIFIED",
+      "bytes": 158228,
+      "webpSHA256": "67997c60d62894c0c20c1e1621ae656264295df0bc6943cc2f58143ecaf17af2"
+    }
+  ]
+}
