@@ -17,7 +17,8 @@
   ],
   "poses": [
     "idle",
-    "run"
+    "run",
+    "hurt"
   ],
   "asset": "hero-rig-atlas.webp",
   "bones": [
@@ -68,6 +69,40 @@
           [
             1,
             -0.055
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.046
+          ],
+          [
+            0.05,
+            -0.087
+          ],
+          [
+            0.13,
+            -0.06
+          ],
+          [
+            0.21,
+            0.069
+          ],
+          [
+            0.3,
+            0.111
+          ],
+          [
+            0.38,
+            0.046
+          ],
+          [
+            0.43,
+            0
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -189,6 +224,40 @@
             1,
             -0.12
           ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.017
+          ],
+          [
+            0.05,
+            -0.063
+          ],
+          [
+            0.13,
+            -0.092
+          ],
+          [
+            0.21,
+            -0.064
+          ],
+          [
+            0.3,
+            -0.028
+          ],
+          [
+            0.38,
+            -0.01
+          ],
+          [
+            0.43,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -268,6 +337,40 @@
           [
             1,
             0.203
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.068
+          ],
+          [
+            0.05,
+            -0.111
+          ],
+          [
+            0.13,
+            -0.167
+          ],
+          [
+            0.21,
+            -0.163
+          ],
+          [
+            0.3,
+            -0.071
+          ],
+          [
+            0.38,
+            -0.022
+          ],
+          [
+            0.43,
+            0
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -349,6 +452,40 @@
             1,
             -0.064
           ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.046
+          ],
+          [
+            0.05,
+            -0.069
+          ],
+          [
+            0.13,
+            -0.152
+          ],
+          [
+            0.21,
+            -0.133
+          ],
+          [
+            0.3,
+            -0.066
+          ],
+          [
+            0.38,
+            -0.021
+          ],
+          [
+            0.43,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -428,6 +565,40 @@
           [
             1,
             -0.23
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.018
+          ],
+          [
+            0.05,
+            -0.046
+          ],
+          [
+            0.13,
+            -0.097
+          ],
+          [
+            0.21,
+            -0.129
+          ],
+          [
+            0.3,
+            -0.071
+          ],
+          [
+            0.38,
+            -0.023
+          ],
+          [
+            0.43,
+            0
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -509,6 +680,40 @@
             1,
             0.03
           ]
+        ],
+        "hurt": [
+          [
+            0,
+            0.12
+          ],
+          [
+            0.05,
+            0.193
+          ],
+          [
+            0.13,
+            0.244
+          ],
+          [
+            0.21,
+            0.172
+          ],
+          [
+            0.3,
+            0.079
+          ],
+          [
+            0.38,
+            0.025
+          ],
+          [
+            0.43,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -589,6 +794,40 @@
             1,
             -0.015
           ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.031
+          ],
+          [
+            0.05,
+            -0.076
+          ],
+          [
+            0.13,
+            -0.132
+          ],
+          [
+            0.21,
+            -0.112
+          ],
+          [
+            0.3,
+            -0.064
+          ],
+          [
+            0.38,
+            -0.021
+          ],
+          [
+            0.43,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -668,6 +907,40 @@
           [
             1,
             0.07
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            0.017
+          ],
+          [
+            0.05,
+            0.038
+          ],
+          [
+            0.13,
+            0.065
+          ],
+          [
+            0.21,
+            0.061
+          ],
+          [
+            0.3,
+            0.026
+          ],
+          [
+            0.38,
+            0.01
+          ],
+          [
+            0.43,
+            0
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -789,6 +1062,40 @@
             1,
             0.025
           ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.034
+          ],
+          [
+            0.05,
+            -0.057
+          ],
+          [
+            0.13,
+            -0.079
+          ],
+          [
+            0.21,
+            -0.058
+          ],
+          [
+            0.3,
+            -0.028
+          ],
+          [
+            0.38,
+            -0.009
+          ],
+          [
+            0.43,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -868,6 +1175,40 @@
           [
             1,
             -0.17
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.043
+          ],
+          [
+            0.05,
+            -0.117
+          ],
+          [
+            0.13,
+            -0.224
+          ],
+          [
+            0.21,
+            -0.159
+          ],
+          [
+            0.3,
+            -0.061
+          ],
+          [
+            0.38,
+            -0.018
+          ],
+          [
+            0.43,
+            0
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -949,6 +1290,40 @@
             1,
             0.06
           ]
+        ],
+        "hurt": [
+          [
+            0,
+            0.044
+          ],
+          [
+            0.05,
+            0.081
+          ],
+          [
+            0.13,
+            0.136
+          ],
+          [
+            0.21,
+            0.171
+          ],
+          [
+            0.3,
+            0.097
+          ],
+          [
+            0.38,
+            0.027
+          ],
+          [
+            0.43,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -1028,6 +1403,40 @@
             1,
             -0.125
           ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.103
+          ],
+          [
+            0.05,
+            -0.174
+          ],
+          [
+            0.13,
+            -0.23
+          ],
+          [
+            0.21,
+            -0.175
+          ],
+          [
+            0.3,
+            -0.077
+          ],
+          [
+            0.38,
+            -0.026
+          ],
+          [
+            0.43,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       }
     },
@@ -1060,7 +1469,7 @@
       390
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Independent NW art generated against exact original Battle ranger source. ImageGen ffaa8e8a-e1d5-41be-bcbd-ea31da04fa25; SHA-256 4015a8b91ce8c185e3bbcd21f00632272a472c39fcb893e487bbe979abfdcd39. Gear uses native Battle bow source docs/art-review/hero-batch-111/ranger-n-bow.webp from verified Batch 111 ad335c16 and original-pixel upper quiver crop from Batch 111 SHA-256 ee26a4652c0cfa98cdbcc313d10683de067653925c5ac80864ee0b32de7ad109; input SHA-256 8ae9175f2e134aa45c5901ee4e6c6b15e2b1271e3bd6dcd3e8ba9ef0758899c6. Authored original-pixel isolated crops; tones unaltered, faint isolated matte noise outside silhouettes removed without resampling. Rigid gear in anatomical left grip. No extras or motion claims. Articulated NW ordinary run: original knee/calf overlap without resampling; bow pitch counter-rotates via the anatomical-left grip, not via game state. Real input gait phase and ground contacts; no action or production change.",
+    "sourceNote": "Independent NW art generated against exact original Battle ranger source. ImageGen ffaa8e8a-e1d5-41be-bcbd-ea31da04fa25; SHA-256 4015a8b91ce8c185e3bbcd21f00632272a472c39fcb893e487bbe979abfdcd39. Gear uses native Battle bow source docs/art-review/hero-batch-111/ranger-n-bow.webp from verified Batch 111 ad335c16 and original-pixel upper quiver crop from Batch 111 SHA-256 ee26a4652c0cfa98cdbcc313d10683de067653925c5ac80864ee0b32de7ad109; input SHA-256 8ae9175f2e134aa45c5901ee4e6c6b15e2b1271e3bd6dcd3e8ba9ef0758899c6. Authored original-pixel isolated crops; tones unaltered, faint isolated matte noise outside silhouettes removed without resampling. Rigid gear in anatomical left grip. No extras or motion claims. Articulated NW ordinary run: original knee/calf overlap without resampling; bow pitch counter-rotates via the anatomical-left grip, not via game state. Real input gait phase and ground contacts; no action or production change. Added exact NW hurt: the torso recoils southeast from its three-quarter rear heading, the knees catch and settle with the existing foot anchors, and the cape follows a beat behind. Anatomical left-hand bow pitch is stabilized at the existing grip socket. Recovery is keyed before the actual short hurt window ends; gameplay timing, invulnerability and effects are unchanged. No baked impact, reflection or production activation.",
     "authoredBodyBounds": [
       95.65625,
       14.647058823529411,

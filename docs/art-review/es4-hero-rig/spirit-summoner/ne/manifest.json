@@ -17,7 +17,8 @@
   ],
   "poses": [
     "idle",
-    "run"
+    "run",
+    "hurt"
   ],
   "asset": "hero-rig-atlas.webp",
   "bones": [
@@ -68,6 +69,40 @@
           [
             1,
             -0.27
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            0.139
+          ],
+          [
+            0.075,
+            0.222
+          ],
+          [
+            0.16,
+            0.292
+          ],
+          [
+            0.235,
+            0.237
+          ],
+          [
+            0.33,
+            0.116
+          ],
+          [
+            0.408,
+            0.025
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -149,6 +184,40 @@
             1,
             0.045
           ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.038
+          ],
+          [
+            0.075,
+            -0.081
+          ],
+          [
+            0.16,
+            -0.132
+          ],
+          [
+            0.235,
+            -0.109
+          ],
+          [
+            0.33,
+            -0.063
+          ],
+          [
+            0.408,
+            -0.015
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -228,6 +297,40 @@
           [
             1,
             0.23
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            0.092
+          ],
+          [
+            0.075,
+            0.145
+          ],
+          [
+            0.16,
+            0.182
+          ],
+          [
+            0.235,
+            0.149
+          ],
+          [
+            0.33,
+            0.07
+          ],
+          [
+            0.408,
+            0.017
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -309,6 +412,40 @@
             1,
             0.32
           ]
+        ],
+        "hurt": [
+          [
+            0,
+            0.024
+          ],
+          [
+            0.075,
+            0.054
+          ],
+          [
+            0.16,
+            0.096
+          ],
+          [
+            0.235,
+            0.081
+          ],
+          [
+            0.33,
+            0.035
+          ],
+          [
+            0.408,
+            0.007
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -388,6 +525,40 @@
           [
             1,
             -0.215
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            0.11
+          ],
+          [
+            0.075,
+            0.151
+          ],
+          [
+            0.16,
+            0.178
+          ],
+          [
+            0.235,
+            0.121
+          ],
+          [
+            0.33,
+            0.026
+          ],
+          [
+            0.408,
+            -0.009
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -469,6 +640,40 @@
             1,
             0.065
           ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.14
+          ],
+          [
+            0.075,
+            -0.21
+          ],
+          [
+            0.16,
+            -0.26
+          ],
+          [
+            0.235,
+            -0.208
+          ],
+          [
+            0.33,
+            -0.093
+          ],
+          [
+            0.408,
+            -0.022
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -548,6 +753,40 @@
           [
             1,
             0.074
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            0.072
+          ],
+          [
+            0.075,
+            0.127
+          ],
+          [
+            0.16,
+            0.185
+          ],
+          [
+            0.235,
+            0.135
+          ],
+          [
+            0.33,
+            0.052
+          ],
+          [
+            0.408,
+            0.01
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -629,6 +868,40 @@
             1,
             -0.098
           ]
+        ],
+        "hurt": [
+          [
+            0,
+            0.101
+          ],
+          [
+            0.075,
+            0.165
+          ],
+          [
+            0.16,
+            0.216
+          ],
+          [
+            0.235,
+            0.185
+          ],
+          [
+            0.33,
+            0.095
+          ],
+          [
+            0.408,
+            0.026
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -708,6 +981,40 @@
           [
             1,
             -0.025
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            0.02
+          ],
+          [
+            0.075,
+            0.04
+          ],
+          [
+            0.16,
+            0.078
+          ],
+          [
+            0.235,
+            0.08
+          ],
+          [
+            0.33,
+            0.059
+          ],
+          [
+            0.408,
+            0.019
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -949,6 +1256,40 @@
             1,
             0.083
           ]
+        ],
+        "hurt": [
+          [
+            0,
+            0.061
+          ],
+          [
+            0.075,
+            0.094
+          ],
+          [
+            0.16,
+            0.127
+          ],
+          [
+            0.235,
+            0.103
+          ],
+          [
+            0.33,
+            0.038
+          ],
+          [
+            0.408,
+            0.009
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -990,7 +1331,43 @@
         491
       ],
       "side": 0,
-      "motion": 0
+      "motion": 0,
+      "angles": {
+        "hurt": [
+          [
+            0,
+            0.026
+          ],
+          [
+            0.075,
+            0.053
+          ],
+          [
+            0.16,
+            0.09
+          ],
+          [
+            0.235,
+            0.077
+          ],
+          [
+            0.33,
+            0.049
+          ],
+          [
+            0.408,
+            0.01
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
     },
     {
       "name": "left-leg-plant",
@@ -1001,7 +1378,43 @@
         493
       ],
       "side": 1,
-      "motion": 0
+      "motion": 0,
+      "angles": {
+        "hurt": [
+          [
+            0,
+            -0.023
+          ],
+          [
+            0.075,
+            -0.048
+          ],
+          [
+            0.16,
+            -0.069
+          ],
+          [
+            0.235,
+            -0.059
+          ],
+          [
+            0.33,
+            -0.025
+          ],
+          [
+            0.408,
+            -0.004
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
     }
   ],
   "provenance": {
@@ -1012,7 +1425,7 @@
       1792
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Batch 107 source 5c0b115eb7bbfbc2b62abeec2153dbfbedc0b568: docs/art-review/hero-batch-107/ne-torso-underlay.webp SHA-256 376d82f18058ac04beb5709996891797a4b7122cda18fc2793a5c0e09fb0df50; docs/art-review/hero-batch-107/ne-sleeve-arm-b.webp SHA-256 41d48b63f8ae70da4ec83e1166ce6f324d774b39bd38790537b83b5a9db6bc6c; docs/art-review/hero-batch-107/ne-sleeve-arm-a.webp SHA-256 b5e8afda4f39f88d61dc79c487d57f6914e2a9a8cf9974cd058a224b31e1458f; docs/art-review/hero-batch-107/ne-hair-crown.webp SHA-256 a0c61760c9eec307abcfaa0bdbfa185cc65281c88f810f8f42a6042c950ad02e; docs/art-review/hero-batch-107/ne-inner-skirt.webp SHA-256 5b2b2d7113b381d9f655d873c0389ab1d81f6b0fd48200e2428603eba884e753; docs/art-review/hero-batch-107/ne-outer-skirt.webp SHA-256 c0fd47da2bcbd13b6813234b64abcdb0d068065fc5fb5e51ab4cd54088f16e36. Existing exact N/NE production idle cell used as identity reference.  Faithful alpha when decoding audited source WebPs to RGBA; hand opened art from the N/NE source sleeve is removed only under its closed grip correction. No resampling or mirroring of atlas sources. Existing matching cold-blue staff source b2be6990-2f54-4561-b3b9-aef73a3caf0a SHA-256 24a7d32d630f5450fa4d5f3874f9651d3d4afe549d2c26d422c9897e6109940d split at a concealed four-pixel overlap with both pieces driven by the anatomical right-hand socket. Two overlapping stationary skirt layers are combined at 1:1 native texels under the same idle cloth bone; upper leg crops covered by the sewn robe train are omitted.  A padded fixed layout splits the slim opaque lower staff along identical rigid transforms; 4px source overlaps prevent sampling seams. Independent canonical-reference correction cutouts a0582778-7eee-4c95-a43a-c058e27fb4d3 SHA-256 b875128bb8bc248074965aa6adc85ea33e98adfb04ce50069c1ddafd45a63c11; alpha isolated from original pixels, no interpolation.  Companion and combat effects remain external. Existing Battle renderer owns damage, casts, and gameplay. Authored exact NE ordinary run from nine local angle keys: both original painted legs divided at their own knee contour, opaque-only overlap and source rest alpha retained, heel sockets parented to individual shins, skirt/hair counterbalance and rigid anatomical-right icy staff. No companion, particles or gameplay effects baked into atlas. Hidden native thigh overlap restored from independent canonical rear armor painted pixels only under the existing opaque robe/torso at rest; exposes alternating foot and ankle turns under the separate skirt curve without altering the idle silhouette.",
+    "sourceNote": "Batch 107 source 5c0b115eb7bbfbc2b62abeec2153dbfbedc0b568: docs/art-review/hero-batch-107/ne-torso-underlay.webp SHA-256 376d82f18058ac04beb5709996891797a4b7122cda18fc2793a5c0e09fb0df50; docs/art-review/hero-batch-107/ne-sleeve-arm-b.webp SHA-256 41d48b63f8ae70da4ec83e1166ce6f324d774b39bd38790537b83b5a9db6bc6c; docs/art-review/hero-batch-107/ne-sleeve-arm-a.webp SHA-256 b5e8afda4f39f88d61dc79c487d57f6914e2a9a8cf9974cd058a224b31e1458f; docs/art-review/hero-batch-107/ne-hair-crown.webp SHA-256 a0c61760c9eec307abcfaa0bdbfa185cc65281c88f810f8f42a6042c950ad02e; docs/art-review/hero-batch-107/ne-inner-skirt.webp SHA-256 5b2b2d7113b381d9f655d873c0389ab1d81f6b0fd48200e2428603eba884e753; docs/art-review/hero-batch-107/ne-outer-skirt.webp SHA-256 c0fd47da2bcbd13b6813234b64abcdb0d068065fc5fb5e51ab4cd54088f16e36. Existing exact N/NE production idle cell used as identity reference.  Faithful alpha when decoding audited source WebPs to RGBA; hand opened art from the N/NE source sleeve is removed only under its closed grip correction. No resampling or mirroring of atlas sources. Existing matching cold-blue staff source b2be6990-2f54-4561-b3b9-aef73a3caf0a SHA-256 24a7d32d630f5450fa4d5f3874f9651d3d4afe549d2c26d422c9897e6109940d split at a concealed four-pixel overlap with both pieces driven by the anatomical right-hand socket. Two overlapping stationary skirt layers are combined at 1:1 native texels under the same idle cloth bone; upper leg crops covered by the sewn robe train are omitted.  A padded fixed layout splits the slim opaque lower staff along identical rigid transforms; 4px source overlaps prevent sampling seams. Independent canonical-reference correction cutouts a0582778-7eee-4c95-a43a-c058e27fb4d3 SHA-256 b875128bb8bc248074965aa6adc85ea33e98adfb04ce50069c1ddafd45a63c11; alpha isolated from original pixels, no interpolation.  Companion and combat effects remain external. Existing Battle renderer owns damage, casts, and gameplay. Authored exact NE ordinary run from nine local angle keys: both original painted legs divided at their own knee contour, opaque-only overlap and source rest alpha retained, heel sockets parented to individual shins, skirt/hair counterbalance and rigid anatomical-right icy staff. No companion, particles or gameplay effects baked into atlas. Hidden native thigh overlap restored from independent canonical rear armor painted pixels only under the existing opaque robe/torso at rest; exposes alternating foot and ankle turns under the separate skirt curve without altering the idle silhouette. Exact NE hurt is a single backward-left impact brace: shoulder and hair lag, the empty left sleeve draws in, and a stagger is carried by separate hidden leg and visible shin tracks under the asymmetric robe. The anatomical right grip retains all four icy staff cuts; each layer returns to original rest by the actual .4375 hurt exit. Existing atlas/source pixels and ordinary motion are unchanged. Companion, damage and impact effects are external.",
     "authoredBodyBounds": [
       13.684007707129094,
       16.803468208092486,

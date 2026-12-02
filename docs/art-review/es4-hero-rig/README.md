@@ -83,7 +83,7 @@ All 48 exact idle facings now pass native 3× calibrated crop checks, including 
 
 | Hero | Ordinary run | Basic attack / cast and Q |
 | --- | --- | --- |
-| Knight | E, SE, S, SW, W, NW, N, NE | E, S, NE |
+| Knight | E, SE, S, SW, W, NW, N, NE | E, S, W, NE |
 | Ranger | E, SE, S, SW, W, NW, N, NE | SE, S, W |
 | Wizard | E, SE, S, SW, W, NW, N, NE | E, SE, S |
 | Shadowblade | E, SE, S, SW, W, NW, N, NE | E, SE |
@@ -139,3 +139,5 @@ Knight NW adds exact directional dash in guarded desktop and portrait Battle usi
 Spirit Summoner SE now has exact native windup and hold, verified in desktop and portrait Battle with the original wisp present. The guarded fixture uses a safe same-octant target beyond wisp range and observes the first real projectile through its target hit even when the next normal cooldown begins. Same-hero E fallback passed. No cooldown, invulnerability, gameplay effects or atlas bytes were changed. Exact windup and hold are now 5/48 each.
 
 Ranger now uses exact W dash and SE preparation; desktop and portrait tests verified actual dash travel/effects/idle and the first real bow release and hit after authored windup and hold. Shadowblade W uses distinct hurt recoil with both original grip chains. Its true surviving damage, recoil and idle recovery passed both devices. All same-hero E controls passed. Exact dash, windup and hold are each 6/48, and exact hurt is 4/48.
+
+Knight W adds its exact westward basic sword thrust and planted Earthrend Q: live desktop/portrait verified their original effects, damage, recovery to grounded idle, and unsupported SE controls. Spirit Summoner now has exact NW dash and NE hurt; Ranger adds exact NW hurt. Live Battle input, effects, survival and E fallback passed across desktop and portrait. All registered active native poses are now tested through the renderer's registry and actual body paint admission so an invalid pose cannot silently remove an entire exact-facing atlas. Totals: basic and Q 17/48 each; dash 7/48; hurt 6/48.
