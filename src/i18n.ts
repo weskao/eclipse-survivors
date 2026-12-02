@@ -49,6 +49,7 @@ const english = new Map<string, string>([
   ["本次遠征技能","Expedition skills"],
   ["點選圖示查看詳情","Select an icon for details"],
   ["懸停預覽 · 點選固定","Hover to preview · Click to pin"],
+  ["懸停查看詳情","Hover for details"],
   ["已固定","Pinned"],
   ["技能分頁","Skill pages"],
   ["上一頁技能","Previous skill page"],
