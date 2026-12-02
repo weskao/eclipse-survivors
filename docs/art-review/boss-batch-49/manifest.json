@@ -1,0 +1,201 @@
+{
+  "batch": "49",
+  "focus": "Frost Sovereign P3 full ice wings and wing-root joint review",
+  "referenceSource": "src/assets/es2/production/bosses/candidates/frost-sovereign-phases-native3x-QA-PENDING.webp",
+  "phaseCellPixels": [
+    756,
+    756
+  ],
+  "files": [
+    {
+      "file": "frost-p3-cloak-ice-trail-sample.webp",
+      "sha256": "5fac8be666e98e4dc597ba42d4c5f198c21e32fe011f955101be317835f2f9ea",
+      "bytes": 167266,
+      "size": [
+        756,
+        426
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        22,
+        0,
+        734,
+        382
+      ],
+      "sourcePNG": "frost-p3-cloak-ice-trail-sample.png",
+      "sourcePNGSHA256": "aaf259a7d5a2b5eadb5d1e3dc13c77ebf40a850b8c4fd1a025948a798efd63ee"
+    },
+    {
+      "file": "frost-p3-halo-top-sample.webp",
+      "sha256": "60897ef58f4048a78f730242fdaade864978a18112cbcf65d78c3d2168942cd4",
+      "bytes": 22340,
+      "size": [
+        385,
+        140
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        17,
+        385,
+        140
+      ],
+      "sourcePNG": "frost-p3-halo-top-sample.png",
+      "sourcePNGSHA256": "9434f0d1f7ce847033b9ad052b4812d09734b630b6666796858c63d160721928"
+    },
+    {
+      "file": "frost-p3-wing-left-root-sample.webp",
+      "sha256": "d5d03a64805063dee39407a34315a54b41b36c73439c49fc1f20fa0eda1bfc80",
+      "bytes": 30198,
+      "size": [
+        195,
+        205
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        195,
+        205
+      ],
+      "sourcePNG": "frost-p3-wing-left-root-sample.png",
+      "sourcePNGSHA256": "c638b237d018a695a1349edcad58add299e11a89e4e44a1cf5a978e2a8ba0c21"
+    },
+    {
+      "file": "frost-p3-wing-left-visible-sample.webp",
+      "sha256": "8022ac57b7d3a35747d5f459aaf28716b3993b39c45a267540f205614c6ba922",
+      "bytes": 42102,
+      "size": [
+        250,
+        370
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        22,
+        20,
+        250,
+        370
+      ],
+      "sourcePNG": "frost-p3-wing-left-visible-sample.png",
+      "sourcePNGSHA256": "c7dda3fc7a7c125fb1be2a6263961bf330df37032ec3295663c3ebecb6cece37"
+    },
+    {
+      "file": "frost-p3-wing-right-root-sample.webp",
+      "sha256": "943bd20daff2667131d11b1dc2dede9663c8792ab79250468c9c0e145a8280e9",
+      "bytes": 31394,
+      "size": [
+        200,
+        205
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        200,
+        205
+      ],
+      "sourcePNG": "frost-p3-wing-right-root-sample.png",
+      "sourcePNGSHA256": "3846fb82a7aa9b8a83d7d07389b8580320ec3fa96c05157560fa8aff50e3fe5f"
+    },
+    {
+      "file": "frost-p3-wing-right-visible-sample.webp",
+      "sha256": "814c68d1f6375f2920d365f91593325c14add42d59f444676b1bd1bcddf86c3c",
+      "bytes": 35510,
+      "size": [
+        236,
+        370
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        20,
+        214,
+        370
+      ],
+      "sourcePNG": "frost-p3-wing-right-visible-sample.png",
+      "sourcePNGSHA256": "2b28859e84f4d4f7dce3eaa08f77950bc64fd8df82009d0064b432ed4c66cc8f"
+    },
+    {
+      "file": "frost-sovereign-phase-1-full.webp",
+      "sha256": "7b3eb0727648145bdb2ff5f864444fe64e4d39757c98d47b3d040b1f4d2ae6f2",
+      "bytes": 97372,
+      "size": [
+        756,
+        756
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        23,
+        47,
+        581,
+        711
+      ],
+      "sourcePNG": "frost-sovereign-phase-1-full.png",
+      "sourcePNGSHA256": "3bf8f356a125a7d16a4341db3aa2dee5ea36c0679fb646b77188b5900c60ccf7"
+    },
+    {
+      "file": "frost-sovereign-phase-2-full.webp",
+      "sha256": "15f0d40b3ca5f2a15768acab195789dfa280e25f9cda0bec68115ee503c853c4",
+      "bytes": 148226,
+      "size": [
+        756,
+        756
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        22,
+        24,
+        582,
+        712
+      ],
+      "sourcePNG": "frost-sovereign-phase-2-full.png",
+      "sourcePNGSHA256": "e768c9690ed16ae0c7e8d2e263b3e8936f2bbaee01c8c502d469e096da1e66df"
+    },
+    {
+      "file": "frost-sovereign-phase-3-full.webp",
+      "sha256": "45f13c754d83fd19d1e3f1bef9f8a27cce95ff694ab571f1c6a3558bd83b7561",
+      "bytes": 235000,
+      "size": [
+        756,
+        756
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        22,
+        17,
+        734,
+        712
+      ],
+      "sourcePNG": "frost-sovereign-phase-3-full.png",
+      "sourcePNGSHA256": "0cab01ae8894b8100eea7c4fb673d0befe17cf87db0f927c79d8db12ed39c6b0"
+    }
+  ],
+  "format": "WebP-only"
+}

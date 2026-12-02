@@ -1,0 +1,47 @@
+{
+  "status": "QA_PENDING",
+  "batch": 53,
+  "boss": "abyss-monarch",
+  "phase": 3,
+  "rigId": "abyss-monarch/phase-3",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "3b764087e34a34562682ae82b1811aeb060cde95",
+  "notes": "Original pixels; dominant connected alpha >128 plus 3px fringe, 12px guard. Screen-relative sides. No resizing. Candidate-only; canonical silhouette, native density, pivot and assembled review pending.",
+  "parts": [
+    {
+      "id": "orb",
+      "file": "orb.webp",
+      "png": "orb.png",
+      "sourcePixels": [
+        198,
+        220
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        186,
+        208
+      ],
+      "crop": [
+        500,
+        434,
+        674,
+        630
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "114ad7fb68c6f904986d896637eca5aa91a703e63261432c850b8383bbb41ece",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "7d4bd0aa-c4fe-4e77-8ac3-4c69c7cfa310",
+      "sourceSheetPixels": [
+        1536,
+        1024
+      ],
+      "sourceSheetSHA256": "7eda7663afa9623a3613aa48830bef93dbfea85b9e23e5afdfd8d4b9ddf34900",
+      "reviewNotes": "Dominant solid orb and 3px alpha fringe only; outer faint wisps omitted; stage-specific effect ownership pending.",
+      "bytes": 12950,
+      "webpSHA256": "1b6890f5b5c8a64d598d90a7ed33b2d3bc6cd2b6cad01a8ec3169e8779c45222"
+    }
+  ]
+}

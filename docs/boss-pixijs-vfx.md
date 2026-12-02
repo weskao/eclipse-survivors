@@ -8,3 +8,7 @@
 - Tests: pure geometry, budgets and fallback contract. Required real-device QA: all attacks and actual pixel masks; context loss, pause, resize, 130 enemy scenario, mobile browser, FPS p95/p99, memory and thermal comparison. Do not approve before those pass.
 
 The boss-video QA now requests headless Chromium software WebGL and requires every distinct attack to have actual successfully composited Pixi release evidence. This is functional GPU-path validation, not a hardware performance measurement. The capture JSON includes per-renderer pass counters and unique attack IDs.
+
+## Experimental boss body rig (Batch 39)
+
+One persisted `bossSkeletalAnimation` flag (default false) controls the actor rig route. Only Abyss Monarch P2 is eligible in the first prototype. Reduced motion, absent parts, unsupported phases/poses and GPU failure fall back to the same legacy actor drawing. Parts load lazily through the existing Pixi renderer, share its context, and use the existing game clock (no second ticker). The rig adds one viewport composite only when successfully painting; measure its cost on mobile. This is a rigid Container/Sprite hierarchy, not weighted mesh skinning, IK, or release-quality animation. Existing game state, collisions, warning geometry and VFX timing remain authoritative. Batch 39 has nine provisional parts; import only to `src/assets/es2/production/bosses/candidates/rigs/batch-39/abyss-monarch/phase-2/`.

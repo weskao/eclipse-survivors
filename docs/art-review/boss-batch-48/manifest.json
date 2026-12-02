@@ -1,0 +1,91 @@
+{
+  "status": "QA_PENDING",
+  "runtimeApplied": false,
+  "kind": "existing-pixel reference extracts, not new art",
+  "references": [
+    {
+      "kind": "runtime",
+      "path": "src/assets/es2/production/bosses/abyss-monarch-phases@3x.webp",
+      "gitBlob": "510b8c68092555fac5b73d8f84e8643e28423c6f"
+    },
+    {
+      "kind": "candidate",
+      "path": "src/assets/es2/production/bosses/candidates/abyss-monarch-phases-native3x-QA-PENDING.webp",
+      "gitBlob": "2c6f4f09ea3ec306e6f2b5f655ec1fb964efb545"
+    },
+    {
+      "kind": "runtime",
+      "path": "src/assets/es2/production/bosses/frost-sovereign-phases@3x.webp",
+      "gitBlob": "ca359ab9098eb6b7b2e6b7e53e8623c9dc2e4a52"
+    },
+    {
+      "kind": "candidate",
+      "path": "src/assets/es2/production/bosses/candidates/frost-sovereign-phases-native3x-QA-PENDING.webp",
+      "gitBlob": "39a2917e5e049b1e70ab093a21e811d268b5d9fd"
+    },
+    {
+      "kind": "runtime",
+      "path": "src/assets/es2/production/bosses/infernal-titan-phases@3x.webp",
+      "gitBlob": "45ca3461c8f5b8d0683ffe5ba15c04a5de84857c"
+    },
+    {
+      "kind": "candidate",
+      "path": "src/assets/es2/production/bosses/candidates/infernal-titan-phases-native3x-QA-PENDING.webp",
+      "gitBlob": "842f141ba3b3693d7a99b92224d3c07e434171a1"
+    },
+    {
+      "kind": "runtime",
+      "path": "src/assets/es2/production/bosses/eclipse-seraph-phases@3x.webp",
+      "gitBlob": "dc7e6349d687a60491c52375badef62c4935c1ed"
+    },
+    {
+      "kind": "candidate",
+      "path": "src/assets/es2/production/bosses/candidates/eclipse-seraph-phases-native3x-QA-PENDING.webp",
+      "gitBlob": "826f73a71c182dcee1286f53eb0722b1da4cc7d5"
+    }
+  ],
+  "samples": [
+    {
+      "id": "frost-p3-screen-left-wing-visible-sample",
+      "file": "frost-p3-screen-left-wing-visible-sample.webp",
+      "source": "reference/frost-sovereign-phase-3.png",
+      "crop": [
+        18,
+        0,
+        224,
+        335
+      ],
+      "sourcePixels": [
+        206,
+        335
+      ],
+      "pngSHA256": "0d4c6ab81208fcf8a36d710c3ce9ffe01678c9f6e97fc6c802a5e17ed1c8e7f0",
+      "status": "QA_PENDING",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 39970,
+      "webpSHA256": "e9d4f4c9b67ef4bfabd82ccdb3c3293494615e54f4da249f98541174d1a78596"
+    },
+    {
+      "id": "frost-p3-screen-right-wing-visible-sample",
+      "file": "frost-p3-screen-right-wing-visible-sample.webp",
+      "source": "reference/frost-sovereign-phase-3.png",
+      "crop": [
+        520,
+        0,
+        739,
+        345
+      ],
+      "sourcePixels": [
+        219,
+        345
+      ],
+      "pngSHA256": "c73203150038e99175894b3e13e9c55af0c8e6ac99709be1710dfbe2e4ad92b8",
+      "status": "QA_PENDING",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 32248,
+      "webpSHA256": "961a236333362bf91b9996eeed3c36a349103fd4fb699aa2e6281981de1b8357"
+    }
+  ]
+}

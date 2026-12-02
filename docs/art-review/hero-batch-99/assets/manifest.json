@@ -1,0 +1,57 @@
+{
+  "batch": 99,
+  "hero": "shadowblade",
+  "direction": "S",
+  "status": "QA_PENDING",
+  "runtimeApplied": false,
+  "approved": false,
+  "rigComplete": false,
+  "referencePath": "src/assets/es2/production/heroes/shadowblade/candidates/south-2026-11-24-batch-2/run-south-4frames@3x.webp",
+  "referenceGitBlob": "ad3fdc25e48b2da516a831c4310c5824333a3e46",
+  "referenceCommit": "40401c88fe2c614be84666ff4fce1e4b8ef17583",
+  "referencePngSHA256": "c3bede4da1931c470e28099755a8e4ccaacdf1be51a4a357f123e685bb0f066a",
+  "referenceFrameSize": [
+    768,
+    768
+  ],
+  "referenceBatch": 98,
+  "referencePng": "reference/original-shadowblade-S.png",
+  "generatedSource": "reference/generated-source.png",
+  "generatedSourceSHA256": "a799be134b42e8d3040260a7c769a1573fdd00cc6dd66e6af96b949595d5177f",
+  "generationId": "61b702b5-f43b-4c74-8923-1dbe58d8791c",
+  "sourceSize": [
+    1254,
+    1254
+  ],
+  "coreAlphaBounds": [
+    268,
+    58,
+    965,
+    1217
+  ],
+  "cropRect": [
+    260,
+    50,
+    973,
+    1225
+  ],
+  "size": [
+    713,
+    1175
+  ],
+  "pngSHA256": "a29cd77c4d2a2a1c0dc2016bbf08735feaeebccb2705bbbf0d7242270e69d777",
+  "resampled": false,
+  "sourceDirection": "S",
+  "native3x": "source pixels preserved; final per-part render envelope unapproved",
+  "diagnosticBounds": [
+    310,
+    190,
+    177,
+    255
+  ],
+  "parent": "torso-remainder",
+  "note": "New headless male torso candidate, manually compared with original hooded Shadowblade. Buckle, scarf, panel shapes differ; no identity or anatomical overlap approval. Candidate only; never replaces original visible artwork. Other heroes are not altered. Generated alpha <8 outside crop discarded; no interior pixel edits.",
+  "file": "torso-underlay-candidate.webp",
+  "webpSHA256": "82db4c62a5f8b225aacc7dbf213226cfa47d87caebb65db15d553b48e6b765cc",
+  "bytes": 389620
+}

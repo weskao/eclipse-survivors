@@ -13,6 +13,7 @@ JAVA21_HOME := $(shell /usr/libexec/java_home -v 21+ 2>/dev/null)
 WITH_EMULATORS := $(if $(JAVA21_HOME),PATH="$(JAVA21_HOME)/bin:$$PATH" )VITE_ES2_FIREBASE_EMULATOR=1 $(PNPM) dlx firebase-tools@15.34.1 emulators:exec --only auth,firestore
 # A second dev server reuses emulators already listening on firebase.json's ports (auth 9199, firestore 8180)
 # instead of failing on them; the client still picks its own demo project, and Vite moves off a taken PORT itself.
+# Vite 8.4+ explicitly allows parallel local dev/QA servers with --bypass-lock; never use strictPort here.
 EMULATORS_UP = $(shell lsof -nPt -iTCP:9199 -sTCP:LISTEN >/dev/null && lsof -nPt -iTCP:8180 -sTCP:LISTEN >/dev/null && echo 1)
 DEV_RUN = $(if $(EMULATORS_UP),VITE_ES2_FIREBASE_EMULATOR=1 sh -c,$(WITH_EMULATORS) --project $(1))
 
@@ -23,7 +24,7 @@ ifdef embers
 dev dev-unlocked phone phone-unlocked: export VITE_ES2_EMBERS := $(embers)
 endif
 
-.PHONY: setup dev dev-art dev-result dev-unlocked test-unlocked phone phone-unlocked build preview run test typecheck check-release verify deploy deploy-pages deploy-netlify help
+.PHONY: setup dev dev-art dev-result dev-hero-skills dev-unlocked test-unlocked phone phone-unlocked build preview run test typecheck check-release verify deploy deploy-pages deploy-netlify brand-icons help
 
 # Install the exact locked dependencies on first use or after a manifest/lockfile change.
 node_modules: package.json pnpm-lock.yaml
@@ -33,18 +34,21 @@ node_modules: package.json pnpm-lock.yaml
 setup: node_modules ## Install dependencies from pnpm-lock.yaml
 
 dev: node_modules ## Start the game at localhost (auto-opens your browser; next free port if taken); PORT=5174, embers=N to override
-	$(call DEV_RUN,demo-eclipse-survivors) '$(PNPM) dev --host localhost --port $(PORT) --open'
+	$(call DEV_RUN,demo-eclipse-survivors) '$(PNPM) dev --host localhost --port $(PORT) --bypass-lock --open'
 
 dev-art: node_modules ## Open categorized UI art QA (DEV only, no game save)
-	$(PNPM) exec vite --host localhost --port $(PORT) --open /tests/es2/art-review/index.html
+	$(PNPM) exec vite --host localhost --port $(PORT) --bypass-lock --open /tests/es2/art-review/index.html
 
 # Standalone, read-only QA entry: no engine, save, emulator or production entry.
 dev-result: node_modules ## Open the real victory/defeat result animation preview with replay
-	$(PNPM) exec vite --host localhost --port $(PORT) --open /tests/es2/result-preview/index.html
+	$(PNPM) exec vite --host localhost --port $(PORT) --bypass-lock --open /tests/es2/result-preview/index.html
+
+dev-hero-skills: node_modules ## Preview all six heroes, mastery ranks, level-up stages and Q HUD (DEV only)
+	$(PNPM) exec vite --host localhost --port $(PORT) --bypass-lock --open /tests/es2/hero-skill-preview/index.html
 
 # Never use the unlocked flag for a production build. Engine guards it with import.meta.env.DEV.
 dev-unlocked: node_modules ## Local playtest with unlocked progression, cosmetics and discoveries (disposable save); embers=N
-	VITE_ES2_UNLOCKED=1 $(call DEV_RUN,demo-eclipse-survivors-unlocked) '$(PNPM) dev --host localhost --port $(PORT) --open'
+	VITE_ES2_UNLOCKED=1 $(call DEV_RUN,demo-eclipse-survivors-unlocked) '$(PNPM) dev --host localhost --port $(PORT) --bypass-lock --open'
 
 test-unlocked: dev-unlocked ## Alias for the unlocked local playtest
 
@@ -66,7 +70,7 @@ phone: node_modules ## Phone LAN server; with phone-dev skill: make phone [branc
 	  echo "make phone $(PHONE_BRANCH) requires $(PHONE_DEV); plain make phone works without it."; exit 1; \
 	else \
 	  echo "Serving Eclipse Survivors on this computer's LAN (Ctrl+C to stop; trusted Wi-Fi only)."; \
-	  $(PNPM) dev --host 0.0.0.0 --port $(PORT); \
+	  $(PNPM) dev --host 0.0.0.0 --port $(PORT) --bypass-lock; \
 	fi
 
 phone-unlocked: export VITE_ES2_UNLOCKED := 1
@@ -109,6 +113,9 @@ NETLIFY_SITE ?= eclipse-survivors.netlify.app
 NETLIFY_GATE := $(if $(filter 1,$(skip_tests)),typecheck build check-release,verify)
 deploy-netlify: $(NETLIFY_GATE) ## Verify, then deploy local dist/ to Netlify production; skip_tests=1
 	$(PNPM) --package=netlify-cli@27.19.0 dlx netlify deploy --prod --dir dist --site $(NETLIFY_SITE) --message "$$(git rev-parse --short HEAD)"
+
+brand-icons: ## Regenerate all platform icons
+	uv run --no-project --with Pillow==11.1.0 python -c 'import runpy; from pathlib import Path; runpy.run_path("scripts/export-brand-assets.py")["render_install_icons"](Path("assets"))'
 
 help: ## List available commands
 	@awk -F':.*## ' '/^[a-z-]+:.*## /{printf "  %-16s %s\n", $$1, $$2}' $(MAKEFILE_LIST)

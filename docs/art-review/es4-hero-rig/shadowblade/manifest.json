@@ -1,0 +1,368 @@
+{
+  "hero": "shadowblade",
+  "direction": 2,
+  "approval": "QA_PENDING",
+  "native3x": false,
+  "atlas": [
+    768,
+    616
+  ],
+  "display": [
+    125.28,
+    140.7
+  ],
+  "reference": [
+    448,
+    448
+  ],
+  "anchor": [
+    224,
+    433
+  ],
+  "poses": [
+    "idle"
+  ],
+  "bones": [
+    {
+      "name": "cloak-trailing-left",
+      "parent": 7,
+      "role": "cloth",
+      "pivot": [
+        153,
+        149
+      ],
+      "motion": 0.18,
+      "origin": [
+        30,
+        133
+      ],
+      "rect": [
+        444,
+        4,
+        118,
+        272
+      ]
+    },
+    {
+      "name": "left-screen-thigh",
+      "parent": 7,
+      "role": "thigh",
+      "pivot": [
+        212,
+        255
+      ],
+      "side": 0,
+      "motion": 0.16,
+      "origin": [
+        173,
+        223
+      ],
+      "rect": [
+        72,
+        444,
+        71,
+        96
+      ]
+    },
+    {
+      "name": "right-screen-thigh",
+      "parent": 7,
+      "role": "thigh",
+      "pivot": [
+        261,
+        249
+      ],
+      "side": 1,
+      "motion": 0.16,
+      "origin": [
+        238,
+        226
+      ],
+      "rect": [
+        704,
+        4,
+        58,
+        101
+      ]
+    },
+    {
+      "name": "left-screen-shin",
+      "parent": 1,
+      "role": "shin",
+      "pivot": [
+        189,
+        326
+      ],
+      "side": 0,
+      "motion": 0.14,
+      "origin": [
+        151,
+        307
+      ],
+      "rect": [
+        151,
+        444,
+        65,
+        89
+      ]
+    },
+    {
+      "name": "right-screen-shin",
+      "parent": 2,
+      "role": "shin",
+      "pivot": [
+        275,
+        328
+      ],
+      "side": 1,
+      "motion": 0.14,
+      "origin": [
+        253,
+        306
+      ],
+      "rect": [
+        224,
+        444,
+        46,
+        89
+      ]
+    },
+    {
+      "name": "left-screen-boot",
+      "parent": 3,
+      "role": "foot",
+      "pivot": [
+        164,
+        433
+      ],
+      "side": 0,
+      "motion": 0.1,
+      "origin": [
+        143,
+        384
+      ],
+      "rect": [
+        83,
+        553,
+        48,
+        56
+      ]
+    },
+    {
+      "name": "right-screen-boot",
+      "parent": 4,
+      "role": "foot",
+      "pivot": [
+        294,
+        433
+      ],
+      "side": 1,
+      "motion": 0.1,
+      "origin": [
+        258,
+        381
+      ],
+      "rect": [
+        4,
+        553,
+        71,
+        59
+      ]
+    },
+    {
+      "name": "body",
+      "parent": -1,
+      "role": "torso",
+      "pivot": [
+        229,
+        240
+      ],
+      "motion": 0.26,
+      "origin": [
+        8,
+        8
+      ],
+      "rect": [
+        4,
+        4,
+        432,
+        432
+      ]
+    },
+    {
+      "name": "hood-head",
+      "parent": 7,
+      "role": "head",
+      "pivot": [
+        228,
+        89
+      ],
+      "motion": 0.2,
+      "origin": [
+        187,
+        10
+      ],
+      "rect": [
+        350,
+        444,
+        94,
+        85
+      ]
+    },
+    {
+      "name": "left-screen-upper",
+      "parent": 7,
+      "role": "weapon-arm",
+      "pivot": [
+        174,
+        122
+      ],
+      "side": 0,
+      "motion": 0.18,
+      "origin": [
+        142,
+        105
+      ],
+      "rect": [
+        568,
+        444,
+        64,
+        73
+      ]
+    },
+    {
+      "name": "right-screen-upper",
+      "parent": 7,
+      "role": "weapon-arm",
+      "pivot": [
+        288,
+        145
+      ],
+      "side": 1,
+      "motion": 0.17,
+      "origin": [
+        270,
+        117
+      ],
+      "rect": [
+        640,
+        444,
+        51,
+        69
+      ]
+    },
+    {
+      "name": "left-screen-forearm",
+      "parent": 9,
+      "role": "forearm",
+      "pivot": [
+        156,
+        171
+      ],
+      "side": 0,
+      "motion": 0.15,
+      "origin": [
+        114,
+        164
+      ],
+      "rect": [
+        278,
+        444,
+        64,
+        87
+      ]
+    },
+    {
+      "name": "right-screen-forearm",
+      "parent": 10,
+      "role": "forearm",
+      "pivot": [
+        298,
+        184
+      ],
+      "side": 1,
+      "motion": 0.15,
+      "origin": [
+        286,
+        174
+      ],
+      "rect": [
+        4,
+        444,
+        60,
+        101
+      ]
+    },
+    {
+      "name": "left-screen-dagger",
+      "parent": 11,
+      "role": "weapon",
+      "pivot": [
+        138,
+        246
+      ],
+      "origin": [
+        44,
+        215
+      ],
+      "rect": [
+        570,
+        4,
+        126,
+        122
+      ]
+    },
+    {
+      "name": "right-screen-dagger",
+      "parent": 12,
+      "role": "weapon",
+      "pivot": [
+        325,
+        269
+      ],
+      "origin": [
+        318,
+        264
+      ],
+      "rect": [
+        452,
+        444,
+        108,
+        83
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp",
+    "sourceSha256": "31d59cd698560cda6a3913b58b8ae6e0ffb9cf99043028b77a7d8b68cca94a45",
+    "sourceDimensions": [
+      1792,
+      1792
+    ],
+    "canonicalCell": [
+      896,
+      0,
+      448,
+      448
+    ],
+    "effectiveSourceCellPxApprox": 313,
+    "sourceNote": "Canonical active idle frame. Existing frame was interpolated before partition. No new resizing, mirroring or generated pixels.",
+    "stagedPngSha256": "2e9743cced3fdbffbb445380d76731e62080706cafc1ca33a3cffa2266fb3a4e",
+    "atlasSha256": "d3e9f57d3af0aa3b5a12f625fd0dabf4ac04a8f4a1389993e9ebbba385a5ae06",
+    "alphaSha256": "2811e762f26f69f780d707bcfa76af5930e9c3feadbcd0d7091ab3dbf884883e",
+    "alphaBounds": [
+      4,
+      4,
+      762,
+      612
+    ],
+    "bytes": 54378,
+    "encoder": "towebp (bare command, default quality 75, lossy RGB, exact decoded alpha)",
+    "gutter": 4,
+    "decodedBytesRgba8": 1892352,
+    "limits": [
+      "Both original dagger grips are isolated and retain their rest-pose hands. Occluded anatomy and blade effect edges need motion approval.",
+      "Rest-pose partition, not approved movement or replacement production art."
+    ]
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "status": "QA_PENDING",
+  "batch": 58,
+  "boss": "abyss-monarch",
+  "phase": 3,
+  "rigId": "abyss-monarch/phase-3",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "e6cffc29d8948b1b7c55f3259ce60e0ce7a8230f",
+  "notes": "Native generated pixels; dominant connected alpha >=128, 3px fringe, alpha <32 removed, 12px transparent guard. No resizing; segmentation seams and overlap are provisional.",
+  "parts": [
+    {
+      "id": "robe-left",
+      "file": "robe-left.webp",
+      "png": "robe-left.png",
+      "sourcePixels": [
+        240,
+        609
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        228,
+        597
+      ],
+      "crop": [
+        77,
+        645,
+        293,
+        1230
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "99e8c3f7f15e201e68e8c565aabb2cbe73b73ef245cb9c5d8f64b82807741553",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "d3539feb-ccc7-44d0-8c33-0624c4506f88",
+      "sourceSheetPixels": [
+        1199,
+        1312
+      ],
+      "sourceSheetSHA256": "ac24e976653b7bd31807c6df8374b738adac3556f127c1afd85e2ce536664b96",
+      "reviewNotes": "Segmented from one matching robe; 12px side overlap beneath central panel. Internal cut edge is provisional; no hidden cloth painted. No runtime promotion.",
+      "segmentation": "Screen-relative sides; use crop offsets for neutral alignment; center rendered last.",
+      "bytes": 18572,
+      "webpSHA256": "6dc5c8638d7fc3d09bb77b02dfcd72d97716e06d2cc1215707bf7b5111ed778d"
+    },
+    {
+      "id": "robe-right",
+      "file": "robe-right.webp",
+      "png": "robe-right.png",
+      "sourcePixels": [
+        244,
+        658
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        232,
+        646
+      ],
+      "crop": [
+        329,
+        641,
+        549,
+        1275
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "2abc2860ad474fdf3b357089091d488c46be64f266a29bbad13e3223a736ceea",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "d3539feb-ccc7-44d0-8c33-0624c4506f88",
+      "sourceSheetPixels": [
+        1199,
+        1312
+      ],
+      "sourceSheetSHA256": "ac24e976653b7bd31807c6df8374b738adac3556f127c1afd85e2ce536664b96",
+      "reviewNotes": "Segmented from one matching robe; 12px side overlap beneath central panel. Internal cut edge is provisional; no hidden cloth painted. No runtime promotion.",
+      "segmentation": "Screen-relative sides; use crop offsets for neutral alignment; center rendered last.",
+      "bytes": 21874,
+      "webpSHA256": "21848cb68ebf132c044e48f4dc2f4d68562ea093dbedea6006b82be5137c2bb3"
+    },
+    {
+      "id": "robe-front",
+      "file": "robe-front.webp",
+      "png": "robe-front.png",
+      "sourcePixels": [
+        194,
+        689
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        182,
+        677
+      ],
+      "crop": [
+        232,
+        609,
+        402,
+        1274
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "7ac6fde7f9dc35ed8df9a91fcecdb6275d0c5d38459cce5dfb4a38cb3abad944",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "d3539feb-ccc7-44d0-8c33-0624c4506f88",
+      "sourceSheetPixels": [
+        1199,
+        1312
+      ],
+      "sourceSheetSHA256": "ac24e976653b7bd31807c6df8374b738adac3556f127c1afd85e2ce536664b96",
+      "reviewNotes": "Segmented from one matching robe; 12px side overlap beneath central panel. Internal cut edge is provisional; no hidden cloth painted. No runtime promotion.",
+      "segmentation": "Screen-relative sides; use crop offsets for neutral alignment; center rendered last.",
+      "bytes": 26996,
+      "webpSHA256": "d96c55afbe33ff1263ca5bd9ce668fb01c3845bc3d6cce493279c57ad75bf515"
+    }
+  ]
+}

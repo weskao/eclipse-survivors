@@ -1,0 +1,47 @@
+{
+  "status": "QA_PENDING",
+  "batch": 54,
+  "boss": "abyss-monarch",
+  "phase": 3,
+  "rigId": "abyss-monarch/phase-3",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "45bc52f17382dd701dacab7ca07bda2fa4c02249",
+  "notes": "Original pixels; dominant connected alpha >128 plus 3px fringe, 12px guard. Screen-relative sides. No resizing. Candidate-only; canonical silhouette, native density, pivot and assembled review pending.",
+  "parts": [
+    {
+      "id": "robe-front",
+      "file": "robe-front.webp",
+      "png": "robe-front.png",
+      "sourcePixels": [
+        400,
+        565
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        388,
+        553
+      ],
+      "crop": [
+        0,
+        480,
+        376,
+        1021
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "a977ce68c19a11c78941fd4b36831201b401e422e0d6830049e1bd1e9b85d870",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "05ec430e-8c01-4c9a-99da-d77c1e791fe1",
+      "sourceSheetPixels": [
+        1536,
+        1024
+      ],
+      "sourceSheetSHA256": "26055082b72ae15d003aa4ac0645fcf2aa0c797b8c8ad5ba41d24c58e215638f",
+      "reviewNotes": "Alternate front robe; preserve canonical dark purple silhouette; avoid double cloth with torso.",
+      "bytes": 57648,
+      "webpSHA256": "fb4a78ded578c136ef5b9c51409e83031ecdef62f57e42b1e64ee7347b7b24f3"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "status": "QA_PENDING",
+  "batch": 52,
+  "boss": "abyss-monarch",
+  "phase": 3,
+  "rigId": "abyss-monarch/phase-3",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "9d28fa38e08951fb38d0fe72a05831a3d25bfad8",
+  "notes": "Original pixels, dominant connected alpha >128 plus 3px fringe, 12px guard. Screen-relative left/right. No resizing. Wing root candidates include integrated outer ice blades, not approved isolated pivots. Halo and robe require canonical silhouette and overlap review; do not double-draw. All pivots, native 3x envelope and assembly pending.",
+  "parts": [
+    {
+      "id": "halo",
+      "file": "halo.webp",
+      "png": "halo.png",
+      "sourcePixels": [
+        440,
+        451
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        428,
+        439
+      ],
+      "crop": [
+        1110,
+        5,
+        1526,
+        432
+      ],
+      "sourceSolidEdgeContact": false,
+      "manualAlphaCleanup": null,
+      "pngSHA256": "46b33ffef128fa423cbcc84f4b54ca7592cd5942127e249783824b9b92056ec2",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "4ced3223-c8cd-4330-a426-40ff56fcfe25",
+      "sourceSheetPixels": [
+        1536,
+        1024
+      ],
+      "sourceSheetSHA256": "9b91ed34d42a580f4466abe675069598104421a0d2abffb42ee6280fa86c4caa",
+      "bytes": 57048,
+      "webpSHA256": "2b896963d638e4fc5eb146d5dc4b62491f8befd94206d713ac899e5741016a71"
+    }
+  ]
+}

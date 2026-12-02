@@ -5,10 +5,14 @@ import type { PixiBossRenderer } from './renderer'
 import type { ContentVisualFx } from '../../types'
 import type { HeroSpecialKind } from './hero-choreography'
 import { activeBossPhase } from './boss-phase-choreography'
+import { selectBossRig } from './boss-rig'
 
 export interface VfxFrame {
   ctx: Ctx2D; snapshot: BossSnapshot; ox: number; oy: number; width: number; height: number; dpr: number
   reduced: boolean; policy?: VisualPresentationPolicy | null
+}
+export interface BossRigFrame extends VfxFrame {
+  x: number; y: number; size: number; clock: number
 }
 export interface PixiVfxStats { status: 'idle' | 'loading' | 'ready' | 'fallback' | 'disposed'; projectilePasses: number; releasePasses: number; heroPasses: number; phasePasses?: number; fallbackPasses: number; attackIds: readonly string[] }
 export interface PixiVfxBridge {
@@ -16,6 +20,7 @@ export interface PixiVfxBridge {
   projectiles(frame: VfxFrame): boolean
   impacts(frame: VfxFrame): boolean
   bossPhase?(frame: VfxFrame): boolean
+  bossRig?(frame: BossRigFrame): boolean
   /** Start the lazy WebGL load ahead of the first cast. */
   warm(): void
   heroSpecial(frame: HeroVfxFrame): boolean
@@ -91,7 +96,12 @@ export function createPixiVfxBridge(): PixiVfxBridge {
       return painted
     } catch { return fail() }
   }
-  return { bossPhase, projectiles: frame => draw(frame, 'projectiles'), impacts: frame => draw(frame, 'impacts'),
+  const bossRig = (frame: BossRigFrame): boolean => {
+    if (disposed || failed || !selectBossRig(frame.policy?.bossSkeletalAnimation === true, frame.reduced, frame.snapshot)) return false
+    if (!renderer) { ensure(); return false }
+    try { return renderer.bossRig?.(frame) ?? false } catch { return fail() }
+  }
+  return { bossRig, bossPhase, projectiles: frame => draw(frame, 'projectiles'), impacts: frame => draw(frame, 'impacts'),
     warm: ensure, heroSpecial,
     stats: () => ({ status: disposed ? 'disposed' : failed ? 'fallback' : renderer ? 'ready' : loading ? 'loading' : 'idle', projectilePasses, releasePasses, heroPasses, phasePasses, fallbackPasses, attackIds: [...attackIds] }),
     dispose() { disposed = true; renderer?.dispose(); renderer = undefined } }

@@ -1,0 +1,81 @@
+{
+  "status": "QA_PENDING",
+  "batch": 53,
+  "boss": "abyss-monarch",
+  "phase": 1,
+  "rigId": "abyss-monarch/phase-1",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "3b764087e34a34562682ae82b1811aeb060cde95",
+  "notes": "Original pixels; dominant connected alpha >128 plus 3px fringe, 12px guard. Screen-relative sides. No resizing. Candidate-only; canonical silhouette, native density, pivot and assembled review pending.",
+  "parts": [
+    {
+      "id": "halo",
+      "file": "halo.webp",
+      "png": "halo.png",
+      "sourcePixels": [
+        526,
+        581
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        514,
+        569
+      ],
+      "crop": [
+        1023,
+        8,
+        1525,
+        565
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "f326c37f73494f0c946a3d88ecf0e91387df7d0643cd5f9ff582173078e84eee",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "9fb92362-0c37-4f63-a1c9-e4c64699c7cd",
+      "sourceSheetPixels": [
+        1536,
+        1024
+      ],
+      "sourceSheetSHA256": "47a0ce3bb14b100b1778144375470e2b9129d94dd84751febc9c202f9c0173f8",
+      "reviewNotes": "Ring candidate; thicker metal and blue-purple energy than canonical fine gold halo; not approved replacement.",
+      "bytes": 80642,
+      "webpSHA256": "51df93aaa5cb162f9a2a014f1ae75a8a7b5b353fef60c1ffe47a8f3c72e7b54b"
+    },
+    {
+      "id": "robe-front",
+      "file": "robe-front.webp",
+      "png": "robe-front.png",
+      "sourcePixels": [
+        427,
+        492
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        415,
+        480
+      ],
+      "crop": [
+        11,
+        547,
+        414,
+        1015
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "4b2a092ced5046b6618e5665e519de9425a3b6f0fa4319a986f652bb5933c4aa",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "9fb92362-0c37-4f63-a1c9-e4c64699c7cd",
+      "sourceSheetPixels": [
+        1536,
+        1024
+      ],
+      "sourceSheetSHA256": "47a0ce3bb14b100b1778144375470e2b9129d94dd84751febc9c202f9c0173f8",
+      "reviewNotes": "Separate front robe; avoid duplicate cloth already integrated in torso.",
+      "bytes": 58710,
+      "webpSHA256": "fc20193b54dc458a6f7bf9b187cd7ef155d8944c7cba365661f5aa8e13736d20"
+    }
+  ]
+}

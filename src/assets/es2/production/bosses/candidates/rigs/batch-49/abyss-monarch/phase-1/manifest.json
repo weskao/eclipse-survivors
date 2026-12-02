@@ -1,0 +1,47 @@
+{
+  "status": "QA_PENDING",
+  "batch": 49,
+  "boss": "abyss-monarch",
+  "phase": 1,
+  "rigId": "abyss-monarch/phase-1",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "sourceGenerationId": "8a7ff0bc-5056-4cff-be08-450b9d47d204",
+  "sourceSheetPixels": [
+    1536,
+    1024
+  ],
+  "sourceSheetSHA256": "7dab431094c461c9057d616d01db8e16761fb50073c0f16dda769cf6e62e8d22",
+  "canonicalRef": "fa84b38958369402583c578cf0621bfb1124c218",
+  "notes": "Higher-resolution attachment study, original pixels only, connected solid-alpha component plus 3 px fringe, 12 px transparent guard. No scaling. Torso/cloth overlap, edges, pivots, staff grip and actual native 3x display envelope pending. Does not replace earlier assets automatically.",
+  "parts": [
+    {
+      "id": "cloak-back",
+      "file": "cloak-back.webp",
+      "png": "cloak-back.png",
+      "sourcePixels": [
+        326,
+        459
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        314,
+        447
+      ],
+      "crop": [
+        455,
+        18,
+        757,
+        453
+      ],
+      "sourceSolidEdgeContact": false,
+      "sourceNearEdge": false,
+      "pngSHA256": "f6d06b64ab53ec1dfe78a47bdee6e1820020bf91efdf598871b6bf494993de0d",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 30720,
+      "webpSHA256": "f8aa7e31687cd6f597bcbeebb12fdb52ccf01259ba7cf63cb1bdd4831c447cf8"
+    }
+  ]
+}

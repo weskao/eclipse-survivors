@@ -122,6 +122,7 @@ jobs:
       - name: Verify controls and result skills
         if: matrix.shard == 'gameplay'
         run: |
+          node --test scripts/hall-profile-runner.test.mjs
           node scripts/es4-lobby-viewport-browser-qa.mjs
           node scripts/es4-controls-browser-qa.mjs
           node scripts/es4-result-skills-browser-qa.mjs
