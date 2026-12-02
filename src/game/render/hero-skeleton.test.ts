@@ -56,6 +56,66 @@ describe('hero skeleton body pass', () => {
     expect(factory).toHaveBeenCalledTimes(1)
   })
 
+  it('draws calibrated parts at their reference-space size without changing the atlas crop or origin', () => {
+    const { image, factory } = createImage()
+    Object.assign(image, { complete: true, naturalWidth: 64, naturalHeight: 64 })
+    const ctx = createFakeCtx().ctx
+    const drawImage = vi.spyOn(ctx, 'drawImage')
+    const bones = clip.bones.map((bone, i) => i === 0 ? { ...bone, drawSize: [3, 5] as const } : bone)
+    const rig = createHeroSkeleton([{ ...clip, bones }], true, factory)
+    expect(rig.draw(ctx, 'shadowblade', anim, 0)).toBe(true)
+    expect(drawImage).toHaveBeenNthCalledWith(1, image, 24, 2, 12, 12, -6, -1, 3, 5)
+    expect(drawImage).toHaveBeenNthCalledWith(2, image, 2, 2, 18, 36, -8, -18, 18, 36)
+  })
+
+  it('rejects invalid destination sizes and out-of-bounds crops before loading', () => {
+    const { factory } = createImage()
+    const ctx = createFakeCtx().ctx
+    const [first, ...rest] = clip.bones
+    for (const badPart of [
+      { ...first!, drawSize: [0, 10] as const },
+      { ...first!, drawSize: [10, -1] as const },
+      { ...first!, drawSize: [NaN, 10] as const },
+      { ...first!, drawSize: [10, Infinity] as const },
+      { ...first!, rect: undefined, drawSize: [2, 2] as const },
+      { ...first!, rect: [54, 2, 12, 12] as const, drawSize: [2, 2] as const },
+    ]) {
+      const rig = createHeroSkeleton([{ ...clip, bones: [badPart, ...rest] }], true, factory)
+      expect(rig.draw(ctx, 'shadowblade', anim, 0)).toBe(false)
+    }
+    expect(factory).not.toHaveBeenCalled()
+  })
+
+  it('checks native3x against each crop and its calibrated size on both axes', () => {
+    const { image, factory } = createImage()
+    Object.assign(image, { complete: true, naturalWidth: 64, naturalHeight: 64 })
+    const ctx = createFakeCtx().ctx
+    const native = { ...clip, native3x: true, display: [16, 20] as const }
+    for (const [width, height] of [[16, 12.8], [16.1, 12.8], [16, 12.9]] as const) {
+      const isNative = width === 16 && height === 12.8
+      const bones = clip.bones.map((bone, i) => i === 0 ? { ...bone, drawSize: [width, height] as const } : bone)
+      for (const approval of ['APPROVED', 'QA_PENDING'] as const) {
+        const rig = createHeroSkeleton([{ ...native, approval, bones }], approval === 'QA_PENDING', factory)
+        expect(rig.draw(ctx, 'shadowblade', anim, 0)).toBe(isNative)
+      }
+    }
+    expect(factory).toHaveBeenCalledTimes(2)
+  })
+
+  it('allows the bounded native review atlas without extending the production atlas cap', () => {
+    const { image, factory } = createImage()
+    const ctx = createFakeCtx().ctx
+    const atlas = [1120, 1100] as const
+    const candidate = { ...clip, native3x: true, atlas }
+    Object.assign(image, { complete: true, naturalWidth: atlas[0], naturalHeight: atlas[1] })
+    expect(createHeroSkeleton([candidate], true, factory).draw(ctx, 'shadowblade', anim, 0)).toBe(true)
+    expect(createHeroSkeleton([{ ...candidate, approval: 'APPROVED' }], true, factory)
+      .draw(ctx, 'shadowblade', anim, 0)).toBe(false)
+    expect(createHeroSkeleton([{ ...candidate, atlas: [1152, 1152] }], true, factory)
+      .draw(ctx, 'shadowblade', anim, 0)).toBe(false)
+    expect(factory).toHaveBeenCalledTimes(1)
+  })
+
   it('uses a parent-before-child solve and preserves the rendered pose when interrupted', () => {
     const { image, factory } = createImage()
     Object.assign(image, { complete: true, naturalWidth: 64, naturalHeight: 64 })

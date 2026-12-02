@@ -32,6 +32,60 @@ interface RigProvenance {
   bytes?: number
   decodedBytesRgba8?: number
   alphaSha256?: string
+  packer?: string
+  authoredBodyBounds?: number[]
+  minimumNative3xReference?: number[]
+  gutter?: number
+}
+
+type SourcedBone = HeroRigClip['bones'][number] & {
+  authoredPixels?: number[]
+  sourceCrop?: number[]
+  sourcePngDimensions?: number[]
+  sourcePngSha256?: string
+  drawSize?: readonly number[]
+}
+
+function checkGeneratedClip(clip: HeroRigClip, provenance: RigProvenance) {
+  expect(provenance.packer).toBe('es4-hero-rig-pack-v1')
+  expect(provenance.gutter).toBe(4)
+  expect(clip.native3x).toBe(true)
+  const minimum = clip.display.map(size => Math.ceil(3 * size))
+  expect(provenance.minimumNative3xReference).toEqual(minimum)
+  for (const [axis, nativeMinimum] of minimum.entries()) {
+    expect(clip.reference[axis]).toBeGreaterThanOrEqual(nativeMinimum)
+    const bounds = provenance.authoredBodyBounds!
+    expect(bounds[axis + 2]! - bounds[axis]!).toBeGreaterThanOrEqual(nativeMinimum - 1e-9)
+  }
+  expect(clip.atlas.every(size => size <= 1152)).toBe(true)
+  expect(clip.atlas[0] * clip.atlas[1] * 4).toBeLessThanOrEqual(5 * 1024 * 1024)
+  const rects: Array<readonly number[]> = []
+  for (const [index, bone] of (clip.bones as readonly SourcedBone[]).entries()) {
+    if (!bone.rect) continue
+    const [x, y, width, height] = bone.rect
+    expect(bone.sourcePngSha256).toMatch(hexDigest)
+    expect(bone.authoredPixels).toEqual([width, height])
+    const crop = bone.sourceCrop!
+    for (const [axis, native] of [width, height].entries()) {
+      expect(crop[axis]).toBeGreaterThanOrEqual(0)
+      expect(crop[axis + 2]).toBeLessThanOrEqual(bone.sourcePngDimensions![axis]!)
+      expect(crop[axis + 2]! - crop[axis]!).toBe(native)
+      const display = (bone.drawSize?.[axis] ?? native) * clip.display[axis]! / clip.reference[axis]!
+      expect(native + 1e-9).toBeGreaterThanOrEqual(3 * display)
+      expect(bone.origin![axis]!).toBeGreaterThanOrEqual(-1e-9)
+      expect(bone.origin![axis]! + (bone.drawSize?.[axis] ?? native)).toBeLessThanOrEqual(clip.reference[axis]! + 1e-9)
+    }
+    expect(x).toBeGreaterThanOrEqual(4)
+    expect(y).toBeGreaterThanOrEqual(4)
+    expect(x + width + 4).toBeLessThanOrEqual(clip.atlas[0])
+    expect(y + height + 4).toBeLessThanOrEqual(clip.atlas[1])
+    for (const [a, b, w, h] of rects) {
+      expect(x + width + 8 <= a! || a! + w! + 8 <= x || y + height + 8 <= b! || b! + h! + 8 <= y,
+        `atlas padding around bone ${index}`).toBe(true)
+    }
+    rects.push(bone.rect)
+  }
+  expect(rects.length).toBeGreaterThan(0)
 }
 
 describe('documented ES4 hero rig assets', () => {
@@ -77,8 +131,11 @@ describe('documented ES4 hero rig assets', () => {
       expect(provenance.sourceDimensions).toEqual([1792, 1792])
     }
     expect(clip.approval).toBe('QA_PENDING')
-    expect(clip.native3x).toBe(false)
-    expect(clip.poses).toEqual(northRun ? ['run'] : ['idle'])
+    if (provenance.packer) checkGeneratedClip(clip, provenance)
+    else {
+      expect(clip.native3x).toBe(false)
+      expect(clip.poses).toEqual(northRun ? ['run'] : ['idle'])
+    }
     if (northRun) {
       expect(clip.hero).toBe('shadowblade')
       expect(clip.direction).toBe(6)

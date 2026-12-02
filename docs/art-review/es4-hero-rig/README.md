@@ -1,17 +1,17 @@
 # ES4 Hero skeletal art review
 
-Every atlas here is `QA_PENDING`. The live production renderer keeps its existing assets. The review entry point is the real Vite development Battle Scene at `/?es4HeroRigQa=1` with `VITE_HERO_DIRECTIONAL_ANIMATIONS=1`. Select the matching hero in the normal menu. Only exact registered facing and pose can claim the body draw. Eleven canonical idle clips remain review-only. Batch 103 additionally registers Shadowblade N ordinary run only. All other movement, windup, hold, dash, attack, cast, Q, hurt, death and victory use existing sprite paths. Reduced Motion, failed or wrong-sized decode, and missing or unsupported clips also use those paths. Combat logic continues to own timing, damage, hitboxes, equipment effects and projectiles.
+Every atlas here is `QA_PENDING`. The live production renderer keeps its existing assets. The review entry point is the real Vite development Battle Scene at `/?es4HeroRigQa=1` with `VITE_HERO_DIRECTIONAL_ANIMATIONS=1`. Select the matching hero in the normal menu. Only exact registered facing and pose can claim the body draw. Eleven canonical idle clips and the two Batch 113 Knight diagonal idle clips remain review-only. Batch 103 additionally registers Shadowblade N ordinary run only. All other movement, windup, hold, dash, attack, cast, Q, hurt, death and victory use existing sprite paths. Reduced Motion, failed or wrong-sized decode, and missing or unsupported clips also use those paths. Combat logic continues to own timing, damage, hitboxes, equipment effects and projectiles.
 
 | Hero | Review idle facings | Calibrated maximum display | Canonical source |
 | --- | --- | --- | --- |
-| Knight | E | 108 × 134 | `src/assets/knight.webp`, 340 × 345 |
+| Knight | E, NE, NW | 108 × 134 | `src/assets/knight.webp`, 340 × 345 |
 | Ranger | E | 111 × 144 | `src/assets/ranger.webp`, 336 × 390 |
 | Wizard | E | 117 × 147 | `src/assets/wizard.webp`, 327 × 390 |
 | Shadowblade | E, S | 125.28 × 140.7 | Its active `idle-ready@3x.webp` |
 | Spirit Summoner | E, S | 135.72 × 147 | Its active `idle-ready@3x.webp` |
 | Crimson Paladin | E, S, W, N | 125.28 × 140.7 | Its active `idle-ready@3x.webp` |
 
-The classic E labels preserve the existing unreflected three-quarter draw. Specialization facings are partitioned from their authored 448 × 448 idle cells with no new mirroring or resizing. Earlier source records put the specialization native content near 313 px before enlargement. Each assembled reference fails the native-art requirement and carries `native3x: false`. Eleven packed atlases were staged as RGBA and converted with bare `towebp`. Its local default quality 75 changes color encoding. The reconstructed rest-frame alpha matched the canonical sources exactly after conversion, with a transparent 4 px atlas gutter.
+The classic E labels preserve the existing unreflected three-quarter draw. Specialization facings are partitioned from their authored 448 × 448 idle cells with no new mirroring or resizing. Earlier source records put the specialization native content near 313 px before enlargement. Those eleven canonical source partitions fail the native-art requirement and carry `native3x: false`. Eleven packed atlases were staged as RGBA and converted with bare `towebp`. Its local default quality 75 changes color encoding. The reconstructed rest-frame alpha matched the canonical sources exactly after conversion, with a transparent 4 px atlas gutter.
 
 Direction indices follow `E, SE, S, SW, W, NW, N, NE`. In each manifest, `display` is the in-game width and height, `reference` is the source reference canvas, and `anchor` is its battle ground point. `bones` is paint order. A bone's `parent` is a zero-based index, or `-1` for a root. `pivot` and `origin` are in untrimmed reference pixels, while `rect` is its rectangle inside the packed WebP. Transform solving follows parent order independently. A bone without a rectangle can carry a hand socket, hidden joint, or calibrated ground contact. `side` selects the per-side gait phase. `motion` limits how far an individual cut can turn without exposing an unpainted seam. Named weapons and shields stay on their source sides, and the Ranger and Wizard held-effect crops stay separate from the idle bones.
 
@@ -28,3 +28,13 @@ The `shadowblade/n/` clip packs 13 native-pixel partitions from the prior locall
 ## Shadowblade N male redraw replacement
 
 The owner-selected rear-view male redraw replaces the Batch 103 review atlas, preserving 13 bones, the existing north-run route and QA_PENDING status. The independent cape, broad shoulder silhouette and both dagger grips are retained. No production promotion. Native density, occlusion and actual gait remain pending visual QA.
+
+## Batch 113 — Knight NE / NW idle review
+
+The NE and NW body sheets were generated independently against the original Battle Scene Knight. Each two-dimensional rig uses nine independently painted body pieces and a rigid longsword attached to the anatomical right-hand grip. No mirrored body art, interpolated source pixels, additional ticker or gameplay changes. The original-pixel crops retain at least three authored pixels per calibrated maximum display pixel on both axes, with per-part crop sizes and provenance recorded in each manifest. The rest assembly has provisional shoulder overlap and whole legs, not an accepted knee-articulated gait.
+
+The deterministic `scripts/es4-hero-rig-pack.py` packs transparent PNG inputs with 4 px sprite gutters and invokes bare Polytool `towebp` in an isolated staging directory. It verifies the exact decoded alpha and preserves original-pixel crops; calibrated `drawSize` applies only at draw time. Native review atlases are capped at 1152 px on either axis, 5 MiB decoded each, and three facings cached for the active hero. The production cap remains 1024 px per axis.
+
+The branch review route mounts only the exact NE and NW idle facings. Run, attack, special and unsupported poses, decode failures and Reduced Motion use existing same-hero art. Neither direction is approved for production.
+
+Desktop Chromium Battle QA passed for E, NE and NW Canvas ownership, exact part order, same-hero run fallback, failed decode, Reduced Motion, no opt-in, and menu/hero switch cleanup. Chromium portrait also passed for the existing E route. WebKit, device performance, and the additional motion states remain open.

@@ -135,7 +135,8 @@ async function move(page, direction, touch, during) {
         clientX: bounds.x + bounds.width * (.5 + dx * .42), clientY: bounds.y + bounds.height * (.5 + dy * .42),
       }))
     }, [dx, dy])
-  } else for (const key of keys) await page.keyboard.down(key)
+  } else if (keys.length === 1) await page.keyboard.down(keys[0])
+  else await dispatchDiagonalKeys(page, keys, 'keydown')
   try {
     await page.waitForFunction(({ before, dx, dy }) => {
       const { x, y } = window.__test.position
@@ -144,8 +145,17 @@ async function move(page, direction, touch, during) {
     await during?.()
   } finally {
     if (touch) await page.evaluate(() => window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 41, pointerType: 'touch' })))
-    else for (const key of keys) await page.keyboard.up(key)
+    else if (keys.length === 1) await page.keyboard.up(keys[0])
+    else await dispatchDiagonalKeys(page, keys, 'keyup')
   }
+}
+
+// Release both directions in one browser task; splitting them across two round trips
+// can let a frame latch the remaining cardinal direction instead of the diagonal.
+async function dispatchDiagonalKeys(page, keys, type) {
+  await page.evaluate(({ keys, type }) => {
+    for (const key of keys) window.dispatchEvent(new KeyboardEvent(type, { key, code: key, bubbles: true, cancelable: true }))
+  }, { keys, type })
 }
 
 async function waitForPaint(page, after, { path, pose, timeout = 8000 } = {}) {

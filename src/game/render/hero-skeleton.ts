@@ -13,6 +13,8 @@ interface Bone {
   readonly role: Joint
   readonly pivot: Point
   readonly rect?: Rect
+  /** Destination width and height in reference pixels; defaults to the source crop size. */
+  readonly drawSize?: Point
   readonly origin?: Point
   readonly side?: 0 | 1
   readonly motion?: number
@@ -37,10 +39,16 @@ type Transform = { x: number; y: number; rotation: number }
 
 function prepare(clip: HeroRigClip) {
   const { bones, atlas: [width, height] } = clip
+  // Large native sources stay in the DEV review cache; keep the production cap unchanged.
+  const reviewNative = clip.approval === 'QA_PENDING' && clip.native3x
+  const maxSide = reviewNative ? 1152 : 1024
+  const maxBytes = (reviewNative ? 5 : 4) * 1024 * 1024
   if (!bones.length || bones.length > 32 || !clip.url || clip.direction < 0 || clip.direction > 7 ||
-    !Number.isInteger(clip.direction) || width > 1024 || height > 1024 || !clip.anchor.every(Number.isFinite) ||
+    !Number.isInteger(clip.direction) || width > maxSide || height > maxSide || width * height * 4 > maxBytes ||
+    !Number.isInteger(width) || !Number.isInteger(height) || !clip.anchor.every(Number.isFinite) ||
     ![...clip.atlas, ...clip.display, ...clip.reference].every(n => Number.isFinite(n) && n > 0) ||
     clip.bones.every(bone => !bone.rect)) return null
+  const sx = clip.display[0] / clip.reference[0], sy = clip.display[1] / clip.reference[1]
   const visited = new Uint8Array(bones.length)
   const order: number[] = []
   function visit(index: number): boolean {
@@ -49,10 +57,15 @@ function prepare(clip: HeroRigClip) {
     if (visited[index] === 2) return true
     if (!bone.pivot.every(Number.isFinite) || !Number.isFinite(bone.motion ?? 1) ||
       !Number.isInteger(bone.parent) || bone.parent < -1) return false
+    if (bone.drawSize !== undefined && (!bone.rect || !Array.isArray(bone.drawSize) || bone.drawSize.length !== 2 ||
+        !Number.isFinite(bone.drawSize[0]) || !Number.isFinite(bone.drawSize[1]) ||
+        bone.drawSize[0] <= 0 || bone.drawSize[1] <= 0)) return false
     if (bone.rect) {
       const [x, y, w, h] = bone.rect
       if (!bone.origin?.every(Number.isFinite) || !bone.rect.every(Number.isInteger) ||
         x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > width || y + h > height) return false
+      const [drawWidth, drawHeight] = bone.drawSize ?? [w, h]
+      if (clip.native3x && (w < 3 * (drawWidth * sx) || h < 3 * (drawHeight * sy))) return false
     }
     visited[index] = 1
     if (bone.parent !== -1 && !visit(bone.parent)) return false
@@ -153,14 +166,14 @@ function createPlayer(clip: HeroRigClip, order: readonly number[]) {
     ctx.translate(-clip.anchor[0] * sx, 4 - (clip.anchor[1] - groundCorrection) * sy)
     ctx.scale(sx, sy)
     for (let i = 0; i < bones.length; i++) {
-      const { rect, origin, pivot } = bones[i]!
+      const { rect, origin, pivot, drawSize } = bones[i]!
       if (!rect || !origin) continue
       const frame = world[i]!
       const [x, y, w, h] = rect
       ctx.save()
       ctx.translate(frame.x, frame.y)
       ctx.rotate(frame.rotation)
-      ctx.drawImage(image, x, y, w, h, origin[0] - pivot[0], origin[1] - pivot[1], w, h)
+      ctx.drawImage(image, x, y, w, h, origin[0] - pivot[0], origin[1] - pivot[1], drawSize?.[0] ?? w, drawSize?.[1] ?? h)
       ctx.restore()
     }
     ctx.restore()
