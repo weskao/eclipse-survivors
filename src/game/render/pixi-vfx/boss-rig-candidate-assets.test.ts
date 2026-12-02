@@ -1,7 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import type { BossSnapshot } from '../../content/bosses/controller'
-import { ABYSS_CANDIDATE_PARTS, ABYSS_CANDIDATE_P3_ORNAMENTS, ABYSS_CANDIDATE_RECIPES, loadBossRigCandidateImages, SERAPH_CANDIDATE_PARTS, SERAPH_CANDIDATE_RECIPES, TITAN_CANDIDATE_PARTS, TITAN_CANDIDATE_RECIPES } from './boss-rig-candidate-assets'
-import { isAbyssBossRigCandidate, isTitanBossRigCandidate, selectBossRigForFrame, type AbyssBossRigCandidateId, type BossRigCandidateId, type SeraphBossRigCandidateId, type TitanBossRigCandidateId } from './boss-rig'
+import { ABYSS_CANDIDATE_PARTS, ABYSS_CANDIDATE_P3_ORNAMENTS, ABYSS_CANDIDATE_RECIPES, FROST_CANDIDATE_PARTS, FROST_CANDIDATE_P3_ORNAMENTS, FROST_CANDIDATE_RECIPES, loadBossRigCandidateImages, SERAPH_CANDIDATE_PARTS, SERAPH_CANDIDATE_RECIPES, TITAN_CANDIDATE_PARTS, TITAN_CANDIDATE_RECIPES } from './boss-rig-candidate-assets'
+import { isAbyssBossRigCandidate, isFrostBossRigCandidate, isTitanBossRigCandidate, selectBossRigForFrame, type AbyssBossRigCandidateId, type BossRigCandidateId, type FrostBossRigCandidateId, type SeraphBossRigCandidateId, type TitanBossRigCandidateId } from './boss-rig'
+import { FROST_CANDIDATE_LAYOUT, frostArtworkOffset, frostHeldStaffLocalRotation } from './boss-rig-frost-layout'
 
 const base = '../../../assets/es2/production/bosses/candidates/rigs'
 const candidateIds: readonly SeraphBossRigCandidateId[] = ['eclipse-seraph/phase-1', 'eclipse-seraph/phase-3']
@@ -10,10 +11,12 @@ const pathFor = (batch: number, id: BossRigCandidateId, leaf: string) => base + 
 const abyssIds: readonly AbyssBossRigCandidateId[] = ['abyss-monarch/phase-1', 'abyss-monarch/phase-3']
 
 const titanIds: readonly TitanBossRigCandidateId[] = ['infernal-titan/phase-1', 'infernal-titan/phase-3']
+const frostIds: readonly FrostBossRigCandidateId[] = ['frost-sovereign/phase-1', 'frost-sovereign/phase-3']
 
 function sourceFixture(id: BossRigCandidateId) {
   const recipe = isAbyssBossRigCandidate(id) ? ABYSS_CANDIDATE_RECIPES[id]
-    : isTitanBossRigCandidate(id) ? TITAN_CANDIDATE_RECIPES[id] : SERAPH_CANDIDATE_RECIPES[id]
+    : isTitanBossRigCandidate(id) ? TITAN_CANDIDATE_RECIPES[id]
+      : isFrostBossRigCandidate(id) ? FROST_CANDIDATE_RECIPES[id] : SERAPH_CANDIDATE_RECIPES[id]
   const images: Record<string, () => Promise<string>> = {}
   const manifests: Record<string, () => Promise<unknown>> = {}
   const data = new Map<number, { batch: number; status: string; phase: number; boss: string; rigId: string; parts: Array<{ id: string; file: string; sourcePixels: number[] }> }>()
@@ -95,6 +98,39 @@ it.each(['waist', 'shin-foot-right', 'halo'] as const)('declines the Titan P3 re
   expect(source.createImage).not.toHaveBeenCalled()
 })
 
+it.each(frostIds)('requires the face and feet and preserves phase-specific Frost silhouettes: %s', async id => {
+  const source = sourceFixture(id)
+  const expected = id === 'frost-sovereign/phase-1'
+    ? [...FROST_CANDIDATE_PARTS, 'staff'] : [...FROST_CANDIDATE_PARTS, ...FROST_CANDIDATE_P3_ORNAMENTS]
+  expect(Object.keys(await loadBossRigCandidateImages(id, source) ?? {}).sort()).toEqual(expected.sort())
+  const pins = FROST_CANDIDATE_RECIPES[id].batches
+  expect([pins.head, pins['shin-foot-left'], pins['shin-foot-right']]).toEqual([77, 77, 77])
+  expect(pins['cloak-back']).toBe(76)
+})
+
+it.each(['head', 'shin-foot-left', 'shin-foot-right'] as const)("won't substitute missing P3 Frost %s", async part => {
+  const id = 'frost-sovereign/phase-3'
+  const source = sourceFixture(id)
+  delete source.images[pathFor(77, id, part + '.webp')]
+  source.images[pathFor(64, id, 'head.webp')] = async () => 'faceless-old-head.webp'
+  expect(await loadBossRigCandidateImages(id, source)).toBeNull()
+  expect(source.createImage).not.toHaveBeenCalled()
+})
+
+it('keeps the measured Frost grip fixed while bounding the staff world rotation', () => {
+  const layout = FROST_CANDIDATE_LAYOUT['frost-sovereign/phase-1']
+  const [fore] = layout.arms
+  const hand = frostArtworkOffset(fore.foreRoot, layout.staff.handGrip, .2, .25)
+  expect(hand[0]).toBeCloseTo(.082)
+  expect(hand[1]).toBeCloseTo(.1325)
+  for (const parentRotation of [-1.4, -.35, -.2, 0, .3, .6, 1.4]) {
+    const local = frostHeldStaffLocalRotation(parentRotation, layout.staff.restRotation)
+    expect(parentRotation + local).toBeCloseTo(Math.max(-.35, Math.min(.35, parentRotation)))
+    expect(frostArtworkOffset(fore.foreRoot, layout.staff.handGrip, .2, .25)).toEqual(hand)
+  }
+  expect(FROST_CANDIDATE_LAYOUT['frost-sovereign/phase-3'].staff.canonicalVisible).toBe(false)
+})
+
 it('rejects missing files, wrong phase manifests, duplicate layers, corrupt files, and mismatched pixels', async () => {
   const id = candidateIds[0]!
   const absent = sourceFixture(id)
@@ -146,6 +182,10 @@ it('requires a matching explicit DEV preview; ordinary settings do not route to 
   expect(selectBossRigForFrame(false, false, titan, 'infernal-titan/phase-1')).toBe('infernal-titan/phase-1')
   expect(selectBossRigForFrame(true, false, titan, 'infernal-titan/phase-3')).toBeNull()
   expect(selectBossRigForFrame(true, false, titan)).toBeNull()
+  const frost = { ...snapshot, id: 'frost-sovereign' } as const
+  expect(selectBossRigForFrame(false, false, frost, 'frost-sovereign/phase-1')).toBe('frost-sovereign/phase-1')
+  expect(selectBossRigForFrame(true, false, frost, 'frost-sovereign/phase-3')).toBeNull()
+  expect(selectBossRigForFrame(true, false, frost)).toBeNull()
   for (const pose of ['transform', 'death'] as const) {
     expect(selectBossRigForFrame(true, false, { ...snapshot, bodyMotion: { ...snapshot.bodyMotion!, pose } }, p1)).toBeNull()
   }

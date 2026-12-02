@@ -13,22 +13,20 @@ describe('boss rig DEV action panel', () => {
       const chooseBoss = wrapper.get('[data-es4-boss-rig-boss]')
       const choosePhase = wrapper.get('[data-es4-boss-rig-phase]')
       const candidate = wrapper.get('[data-es4-boss-rig-preview]')
-      await choosePhase.setValue('3')
-      await candidate.trigger('click')
-      expect(stageBossRigCandidateQa).toHaveBeenCalledExactlyOnceWith('eclipse-seraph', 3)
-
-      await choosePhase.setValue('2')
-      expect(candidate.attributes('disabled')).toBeDefined()
-      await choosePhase.setValue('1')
-      await chooseBoss.setValue('frost-sovereign')
-      expect(candidate.attributes('disabled')).toBeDefined()
+      for (const boss of ['eclipse-seraph', 'abyss-monarch', 'infernal-titan', 'frost-sovereign']) {
+        await chooseBoss.setValue(boss)
+        for (const phase of [1, 3]) {
+          await choosePhase.setValue(String(phase))
+          expect(candidate.attributes('disabled')).toBeUndefined()
+          await candidate.trigger('click')
+          expect(stageBossRigCandidateQa).toHaveBeenLastCalledWith(boss, phase)
+        }
+        await choosePhase.setValue('2')
+        expect(candidate.attributes('disabled')).toBeDefined()
+      }
+      expect(stageBossRigCandidateQa).toHaveBeenCalledTimes(8)
       await wrapper.findAll('button')[0]!.trigger('click')
-      expect(stageBossRigQa).toHaveBeenCalledExactlyOnceWith('frost-sovereign', 1)
-      expect(stageBossRigCandidateQa).toHaveBeenCalledTimes(1)
-      await chooseBoss.setValue('abyss-monarch')
-      expect(candidate.attributes('disabled')).toBeUndefined()
-      await candidate.trigger('click')
-      expect(stageBossRigCandidateQa).toHaveBeenLastCalledWith('abyss-monarch', 1)
+      expect(stageBossRigQa).toHaveBeenCalledExactlyOnceWith('frost-sovereign', 2)
     } finally {
       wrapper.unmount()
     }

@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "status": "QA_PENDING",
+  "batch": 77,
+  "boss": "frost-sovereign",
+  "phase": 3,
+  "rigId": "frost-sovereign/phase-3",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "833bb809292d0c8e7b58f2bc6de71de3926cfe93:docs/art-review/boss-batch-49/frost-sovereign-phase-3-full.webp",
+  "notes": "Same-phase authored head displays canonical face, while separate authored greaves retain each side. Preview fit and production visual acceptance are distinct.",
+  "parts": [
+    {
+      "id": "head",
+      "file": "head.webp",
+      "png": "head.png",
+      "sourcePixels": [
+        1001,
+        1153
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        989,
+        1141
+      ],
+      "crop": [
+        165,
+        13,
+        1142,
+        1142
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "90e924e56f14c5f9b8aa1f22c4e963a90622c9f8b1d654769653eb5e0c220268",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "exec-83b100fd-d1cd-45c9-b8b7-ffd8a337ea17",
+      "sourceSheetPixels": [
+        1305,
+        1206
+      ],
+      "sourceSheetSHA256": "17984aa0938c00be98d07ab5eb21a88fbd614df018734587f5a080b74e39207d",
+      "reviewNotes": "Frost faced hood or independent greave matched to same phase. Dominant original alpha cleanup and 12px transparent guard; no resampling.",
+      "bytes": 295282,
+      "webpSHA256": "8e6bffb2cc8047e14150e425d99384e677837b6d64d833510ac80d0a669fe817",
+      "preliminaryDensity": {
+        "sourceAlphaHeight": 1129,
+        "nominalPrototypeHeightPx": 110.66999999999999,
+        "minimumThreeTimesHeightPx": 333,
+        "status": "HEIGHT_SCREEN_ONLY"
+      }
+    },
+    {
+      "id": "shin-foot-left",
+      "file": "shin-foot-left.webp",
+      "png": "shin-foot-left.png",
+      "sourcePixels": [
+        485,
+        1332
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        473,
+        1320
+      ],
+      "crop": [
+        336,
+        30,
+        797,
+        1338
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "0ffc18d1f137a0287fc2dc370a70cb78cc2077f967f01f1491601f45819dabc5",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "exec-672b1c10-0482-4351-a584-c117731cba5e",
+      "sourceSheetPixels": [
+        1024,
+        1536
+      ],
+      "sourceSheetSHA256": "8679f48ce535dea2eef908374aeab7004600c4dd5db461fc190281fe76a91f31",
+      "reviewNotes": "Frost faced hood or independent greave matched to same phase. Dominant original alpha cleanup and 12px transparent guard; no resampling.",
+      "bytes": 119662,
+      "webpSHA256": "839c4a9453ef75a106a6edf2800ceb9751624deac13ad10a5ce2963b525ed4ad",
+      "preliminaryDensity": {
+        "sourceAlphaHeight": 1308,
+        "nominalPrototypeHeightPx": 66.402,
+        "minimumThreeTimesHeightPx": 200,
+        "status": "HEIGHT_SCREEN_ONLY"
+      }
+    },
+    {
+      "id": "shin-foot-right",
+      "file": "shin-foot-right.webp",
+      "png": "shin-foot-right.png",
+      "sourcePixels": [
+        515,
+        1272
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        503,
+        1260
+      ],
+      "crop": [
+        231,
+        82,
+        722,
+        1330
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "cdf7fe3c87b4c719d6e7c2b4532b4b95e404ad0fb64c7f8cb810949fb157137e",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "exec-2cd86f8c-4ba1-421d-8ddc-809fbafa9946",
+      "sourceSheetPixels": [
+        1024,
+        1536
+      ],
+      "sourceSheetSHA256": "b8815eadce61763a2e623c10eca3e090d2c7a8e0bf9b2404949e8681ff5d701b",
+      "reviewNotes": "Frost faced hood or independent greave matched to same phase. Dominant original alpha cleanup and 12px transparent guard; no resampling.",
+      "bytes": 131844,
+      "webpSHA256": "2c2ca847e03b36437127a7b8e54070d84e8d0cdd4e76eaf50b9056d9e4b294c7",
+      "preliminaryDensity": {
+        "sourceAlphaHeight": 1248,
+        "nominalPrototypeHeightPx": 66.402,
+        "minimumThreeTimesHeightPx": 200,
+        "status": "HEIGHT_SCREEN_ONLY"
+      }
+    }
+  ]
+}

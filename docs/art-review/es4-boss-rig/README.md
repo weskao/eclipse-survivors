@@ -87,6 +87,30 @@ The checked stance and motion keep feet below the drape. A portrait can crop
 the right fist during full extension, and P3 effects can obscure lower seams.
 This is DEV QA_PENDING, not full visual, transition or production approval.
 
+## Frost P1/P3: separate battle candidate preview
+
+The Phase 1 hand and staff share a calibrated socket. The shaft can counter-
+rotate locally to avoid implausible world tilt without translating away from
+the gauntlet. Phase 3's canonical hands are empty; it has pinned ice-wing and
+halo layers, no staff and no extra detached crystal. Batch 77 supplies the
+same pale face across the hood/crown phases and separate authored boots for
+both feet. The recipe fails closed if any required head, boot or other layer
+cannot load.
+
+Desktop and 390 × 844 real game renders covered movement, windup, release
+and recovery in both phases. Sampled P1 grip and P3 ice-wing joints remained
+connected; P3 extends near the portrait edge and HP/effects can obscure some
+details. The ice wing span remains shorter than the canonical illustration.
+Keep QA_PENDING until full animation, density and look acceptance.
+
+## Real phase-change fallback
+
+All four bosses were transformed on the same living encounter through
+P1 → P2 → P3 by staging the actual controller HP thresholds. The original
+same-boss phase atlas painted each transformation without automatically
+carrying old test-only layers into the next phase. Authored skeletal
+transformation and death animation remain open.
+
 ## Candidate art and next gate
 
 - Batch 69 Frost P3 has four WebP attachments with matching SHA-256, decoded
@@ -121,6 +145,9 @@ This is DEV QA_PENDING, not full visual, transition or production approval.
   reauthors two Frost P1/P3 back cloaks against the actual phase art.
   These pass preliminary original-alpha height and exact decoded-alpha
   checks, but are not installed in the live prototypes by these imports.
+- Batch 77 adds two faced hoods and four independent greaves for Frost P1/P3.
+  Material, handedness, source alpha, dimensions and SHA-256 are recorded per
+  phase. The two DEV recipes pin these exact sources, not the faceless studies.
 - Existing P1/P3 art is spread across independently authored batches. Identical
   part names do not imply compatible seams, scale or handedness. For example,
   the older Seraph P1/P3 arms have only 108–184 × 212–225 authored alpha pixels.

@@ -13,6 +13,8 @@ const profiles = {
       : '/batch-55/abyss-monarch/phase-3/crescent-left.webp' },
   'infernal-titan': { slug: 'titan', label: 'Infernal Titan', missingPhase: 3, stepAfterCast: true,
     required: phase => '/batch-74/infernal-titan/phase-' + phase + '/waist.webp' },
+  'frost-sovereign': { slug: 'frost', label: 'Frost Sovereign', missingPhase: 3,
+    required: phase => '/batch-77/frost-sovereign/phase-' + phase + '/head.webp' },
 }
 assert.ok(Object.hasOwn(profiles, boss), 'Expected a wired DEV candidate')
 const profile = profiles[boss]

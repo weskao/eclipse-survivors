@@ -8,6 +8,7 @@ const manifests = import.meta.glob<unknown>(
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{49,54,55,57,70,73}/eclipse-seraph/phase-{1,3}/manifest.json',
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{45,48,55,58,64,65,66}/abyss-monarch/phase-{1,3}/manifest.json',
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{46,50,51,52,53,59,74}/infernal-titan/phase-{1,3}/manifest.json',
+    '../../../assets/es2/production/bosses/candidates/rigs/batch-{45,48,54,55,56,60,62,68,69,76,77}/frost-sovereign/phase-{1,3}/manifest.json',
   ],
   { import: 'default' },
 )
@@ -16,6 +17,7 @@ const images = import.meta.glob<string>(
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{49,54,55,57,70,73}/eclipse-seraph/phase-{1,3}/*.webp',
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{45,48,55,58,64,65,66}/abyss-monarch/phase-{1,3}/*.webp',
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{46,50,51,52,53,59,74}/infernal-titan/phase-{1,3}/*.webp',
+    '../../../assets/es2/production/bosses/candidates/rigs/batch-{45,48,54,55,56,60,62,68,69,76,77}/frost-sovereign/phase-{1,3}/*.webp',
   ],
   { query: '?url', import: 'default' },
 )
@@ -24,6 +26,13 @@ export const SERAPH_CANDIDATE_PARTS = ['torso', 'robe-back', ...SERAPH_HALO_PART
 export const ABYSS_CANDIDATE_PARTS = ['head', 'halo', 'torso', ...ABYSS_CLOTH_PARTS, ...armParts] as const
 export const ABYSS_CANDIDATE_P3_ORNAMENTS = ['crescent-left', 'crescent-right', 'orb'] as const
 export const TITAN_CANDIDATE_PARTS = ['head', 'torso', 'waist', ...armParts, ...TITAN_SEGMENTED_LEGS] as const
+export const FROST_CANDIDATE_PARTS = [
+  'head', 'torso', 'cloak-back', 'robe-front', 'robe-left', 'robe-right',
+  'shin-foot-left', 'shin-foot-right', ...armParts,
+] as const
+export const FROST_CANDIDATE_P3_ORNAMENTS = ['halo', ...SERAPH_SEGMENTED_WINGS] as const
+type FrostPart = typeof FROST_CANDIDATE_PARTS[number]
+type FrostOrnament = typeof FROST_CANDIDATE_P3_ORNAMENTS[number]
 type TitanPart = typeof TITAN_CANDIDATE_PARTS[number]
 type SeraphPart = typeof SERAPH_CANDIDATE_PARTS[number]
 type AbyssPart = typeof ABYSS_CANDIDATE_PARTS[number]
@@ -31,7 +40,7 @@ type AbyssOrnament = typeof ABYSS_CANDIDATE_P3_ORNAMENTS[number]
 type CandidateImages = Partial<Record<BossRigPart, HTMLImageElement>>
 interface CandidateRecipe<Part extends BossRigPart> {
   readonly status: 'QA_PENDING'
-  readonly boss: 'eclipse-seraph' | 'abyss-monarch' | 'infernal-titan'
+  readonly boss: 'eclipse-seraph' | 'abyss-monarch' | 'infernal-titan' | 'frost-sovereign'
   readonly phase: 1 | 3
   readonly batches: Readonly<Record<Part, number>>
 }
@@ -79,7 +88,24 @@ export const TITAN_CANDIDATE_RECIPES: Readonly<{
     'thigh-left': 51, 'thigh-right': 51, 'shin-foot-left': 51, 'shin-foot-right': 51, halo: 59,
   } },
 }
-const recipes = { ...SERAPH_CANDIDATE_RECIPES, ...ABYSS_CANDIDATE_RECIPES, ...TITAN_CANDIDATE_RECIPES }
+// Human face and boot silhouettes are required in both phases. No faceless
+// head, phase-two staff, or extra floating crystal substitutes.
+export const FROST_CANDIDATE_RECIPES: Readonly<{
+  'frost-sovereign/phase-1': CandidateRecipe<FrostPart | 'staff'>
+  'frost-sovereign/phase-3': CandidateRecipe<FrostPart | FrostOrnament>
+}> = {
+  'frost-sovereign/phase-1': { status: 'QA_PENDING', boss: 'frost-sovereign', phase: 1, batches: {
+    head: 77, torso: 48, 'cloak-back': 76, 'robe-front': 62, 'robe-left': 62, 'robe-right': 62,
+    'shin-foot-left': 77, 'shin-foot-right': 77, 'upper-left': 68, 'fore-left': 68, 'upper-right': 68, 'fore-right': 68,
+    staff: 56,
+  } },
+  'frost-sovereign/phase-3': { status: 'QA_PENDING', boss: 'frost-sovereign', phase: 3, batches: {
+    head: 77, torso: 48, 'cloak-back': 76, 'robe-front': 60, 'robe-left': 60, 'robe-right': 60,
+    'shin-foot-left': 77, 'shin-foot-right': 77, 'upper-left': 69, 'fore-left': 69, 'upper-right': 69, 'fore-right': 69,
+    halo: 45, 'wing-root-left': 55, 'wing-root-right': 55, 'wing-outer-left': 54, 'wing-outer-right': 54,
+  } },
+}
+const recipes = { ...SERAPH_CANDIDATE_RECIPES, ...ABYSS_CANDIDATE_RECIPES, ...TITAN_CANDIDATE_RECIPES, ...FROST_CANDIDATE_RECIPES }
 
 interface LoaderInputs {
   manifests: Record<string, () => Promise<unknown>>

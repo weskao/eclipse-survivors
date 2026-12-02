@@ -79,6 +79,8 @@ const densityCases = [
   [75, 'abyss-monarch', 3, [['cloak-back', .82], ['torso', .69]]],
   [76, 'frost-sovereign', 1, [['cloak-back', .82]]],
   [76, 'frost-sovereign', 3, [['cloak-back', .82]]],
+  [77, 'frost-sovereign', 1, [['head', .35], ['shin-foot-left', .21], ['shin-foot-right', .21]]],
+  [77, 'frost-sovereign', 3, [['head', .35], ['shin-foot-left', .21], ['shin-foot-right', .21]]],
 ] as const
 
 describe('boss original-resolution part density screens', () => {
