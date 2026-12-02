@@ -4,6 +4,7 @@
  */
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { appendFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { platform, release } from 'node:os'
 import { posix } from 'node:path'
@@ -36,6 +37,10 @@ assert.ok(!actionFallbackOnly || (onlyPoses?.length && onlyPoses.every(pose => a
 const allHeroes = ['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin']
 const matrix = process.env.ES4_HERO_RIG_MATRIX?.toLowerCase()
 const matrixFacings = new Map()
+const positiveOnly = process.env.ES4_HERO_RIG_POSITIVE_ONLY === '1'
+const warmAssets = process.env.ES4_HERO_RIG_WARM_ASSETS === '1'
+assert.ok(!(positiveOnly || warmAssets) || (matrix && mode === 'review'),
+  'Positive-only sharding and warm assets require an explicit development review matrix')
 if (matrix) {
   assert.ok(mode === 'review' && !onlyFacings && !process.env.ES4_HERO_RIG_HERO &&
     !actionFallbackOnly && onlyPoses?.length, 'A review matrix requires explicit poses and replaces individual facing/hero filters')
@@ -49,7 +54,7 @@ if (matrix) {
   }
 }
 const reportSuffix = [process.env.ES4_HERO_RIG_ENGINES, process.env.ES4_HERO_RIG_DEVICE, process.env.ES4_HERO_RIG_HERO,
-  process.env.ES4_HERO_RIG_FACINGS, process.env.ES4_HERO_RIG_POSES, matrix && matrix.replace(/[+:]/g, '-'), actionFallbackOnly && 'action-fallback']
+  process.env.ES4_HERO_RIG_FACINGS, process.env.ES4_HERO_RIG_POSES, matrix && matrix.replace(/[+:]/g, '-'), actionFallbackOnly && 'action-fallback', positiveOnly && 'positive-only', warmAssets && 'warm-assets']
   .filter(Boolean).map(value => value.replaceAll(',', '-')).join('-')
 const reportPath = `${output}/report${reportSuffix ? '-' + reportSuffix : ''}.json`
 const devices = [
@@ -69,11 +74,35 @@ if (mode === 'review') {
   for (const entry of await readdir(manifestDirectory, { recursive: true })) {
     if (!entry.endsWith('manifest.json')) continue
     const path = `${manifestDirectory}/${entry}`
-    const manifest = JSON.parse(await readFile(path, 'utf8'))
+    const bytes = await readFile(path)
+    const manifest = JSON.parse(bytes)
     if (!manifest.poses?.length) continue
+    const manifestSha256 = createHash('sha256').update(bytes).digest('hex')
     const urlPath = `/${posix.dirname(path)}/hero-rig-atlas.webp`
-    manifests.set(urlPath, { ...manifest, urlPath, primary: !entry.slice(0, -'/manifest.json'.length).includes('/') })
+    manifests.set(urlPath, { ...manifest, urlPath, manifestSha256, primary: !entry.slice(0, -'/manifest.json'.length).includes('/') })
   }
+}
+
+const poseTrackHash = (manifest, pose) => createHash('sha256').update(JSON.stringify({
+  hero: manifest.hero, direction: manifest.direction, pose,
+  bones: manifest.bones.map(bone => [bone.name, bone.angles?.[pose] ?? null]),
+})).digest('hex')
+const reviewImageCache = new Map()
+let reviewImageBytes = 0
+const reviewImageLimit = 8 * 1024 * 1024
+const reviewImageMaxEntry = 1024 * 1024
+const reviewImageCacheStats = { served: 0, populated: 0, evictions: 0 }
+function cacheVerifiedReviewImage(url, image) {
+  if (image.body.length > reviewImageMaxEntry || reviewImageCache.has(url)) return
+  while (reviewImageBytes + image.body.length > reviewImageLimit) {
+    const [key, entry] = reviewImageCache.entries().next().value
+    reviewImageBytes -= entry.body.length
+    reviewImageCache.delete(key)
+    reviewImageCacheStats.evictions++
+  }
+  reviewImageCache.set(url, image)
+  reviewImageBytes += image.body.length
+  reviewImageCacheStats.populated++
 }
 
 function observeCanvas({ hero, classic, quality, noWebgl, combat, impact, victory }) {
@@ -505,6 +534,18 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
         if (!deadRoute(abortError)) errors.push(String(abortError))
       }
     }
+    const request = route.request()
+    const eligible = warmAssets && request.method() === 'GET' && request.resourceType() === 'image' &&
+      !request.headers().range && !url.search &&
+      /^\/(?:src\/assets\/|docs\/art-review\/es4-hero-rig\/).+\.(?:webp|png|svg|jpe?g)$/i.test(url.pathname)
+    const warm = eligible && reviewImageCache.get(url.href)
+    if (warm) {
+      reviewImageCache.delete(url.href)
+      reviewImageCache.set(url.href, warm)
+      reviewImageCacheStats.served++
+      try { await route.fulfill({ status: 200, ...warm }) } catch (error) { await rejectLocal(error) }
+      return
+    }
     let response
     try {
       // Retry only a transient loopback connection reset. Never follow a redirect.
@@ -519,6 +560,15 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
         const origin = new URL(redirect, url).origin
         if (origin !== target.origin) blockedOrigins.add(origin)
         return await route.abort('blockedbyclient')
+      }
+      const headers = response.headers()
+      const len = Number(headers['content-length'])
+      if (eligible && response.status() === 200 && !headers['set-cookie'] &&
+          headers['content-type']?.startsWith('image/') && Number.isSafeInteger(len) && len > 0 && len <= reviewImageMaxEntry) {
+        const body = await response.body()
+        const contentType = headers['content-type']
+        cacheVerifiedReviewImage(url.href, { body, contentType })
+        return await route.fulfill({ status: 200, contentType, body })
       }
       return await route.fulfill({ response })
     } catch (error) {
@@ -962,6 +1012,12 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
     assert.deepEqual(errors, [], label)
     return {
       label, hero, direction: manifest?.direction, pose, browser: browser.version(), device, decoded: data.decoded, canvas: data.canvas,
+      ...(expectRig && manifest?.manifestSha256 ? { exactSource: {
+        path: manifest.urlPath, manifestSha256: manifest.manifestSha256,
+        atlasSha256: manifest.integrity?.webpSha256 ?? manifest.provenance?.atlasSha256,
+        poseTrackSha256: poseTrackHash(manifest, pose),
+        ...(preparation ? { joinedPrepTrackSha256: poseTrackHash(manifest, pose === 'windup' ? 'hold' : 'windup') } : {}),
+      } } : {}),
       devicePixelRatio: data.dpr, reduced, requests, rigFrames: painted.length,
       fallbackFrames: fallback.length, drawImageMax: Math.max(...data.recent.map(draw => draw.count)),
       fallbackSources: [...new Set(fallback.flatMap(draw => draw.fallback))],
@@ -1022,7 +1078,7 @@ for (const engine of engines) for (const device of devices) {
         (onlyPoses ?? reviewPoses).filter(pose => !actionFallbackOnly && clip.poses.includes(pose) &&
           (onlyFacings || onlyPoses || device.name === 'desktop' || clip === primary || pose !== 'idle'))
           .map(pose => ['rig', clip, pose])) : [['fallback']]
-      if (mode === 'review') {
+      if (mode === 'review' && !positiveOnly) {
         const verifyFallback = actionFallbackOnly ? onlyPoses.filter(pose => pose === 'special' || pose === 'dash' || pose === 'victory' ||
           impactPoses.includes(pose) || preparationPoses.includes(pose) || pose === baseAction)
           : [...new Set(cases.map(([, , pose]) => pose).filter(pose => actionPoses.includes(pose)))]
@@ -1086,7 +1142,8 @@ await writeFile(reportPath, JSON.stringify({
   revision, workingTree,
   host: `${platform()} ${release()}`, target: target.href, mode,
   chromiumSoftwareProfile: process.env.ES4_HERO_RIG_LOW_MEMORY === '1',
-  results, failures, transientFailures,
+  results, failures, transientFailures, positiveOnly,
+  ...(warmAssets ? { warmAssets: { ...reviewImageCacheStats, retainedBytes: reviewImageBytes } } : {}),
 }, null, 2) + '\n')
 assert.equal(failures.length, 0, `${failures.length} browser cases failed. See ${reportPath}`)
 assert.ok(results.length, `No browser cases matched the selected facing/pose. See ${reportPath}`)

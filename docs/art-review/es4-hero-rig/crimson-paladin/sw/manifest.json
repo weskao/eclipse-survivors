@@ -17,7 +17,9 @@
   ],
   "poses": [
     "idle",
-    "run"
+    "run",
+    "attack",
+    "special"
   ],
   "asset": "hero-rig-atlas.webp",
   "bones": [
@@ -52,6 +54,58 @@
           [
             1.0,
             -0.048
+          ]
+        ],
+        "attack": [
+          [
+            0,
+            0
+          ],
+          [
+            0.085,
+            -0.06
+          ],
+          [
+            0.225,
+            -0.141
+          ],
+          [
+            0.444,
+            -0.137
+          ],
+          [
+            0.7,
+            -0.065
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0
+          ],
+          [
+            0.13,
+            -0.03
+          ],
+          [
+            0.34,
+            -0.167
+          ],
+          [
+            0.57,
+            -0.122
+          ],
+          [
+            0.79,
+            -0.058
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -117,6 +171,58 @@
             1.0,
             0.27
           ]
+        ],
+        "attack": [
+          [
+            0,
+            0
+          ],
+          [
+            0.085,
+            -0.058
+          ],
+          [
+            0.225,
+            0.28
+          ],
+          [
+            0.444,
+            0.211
+          ],
+          [
+            0.7,
+            0.102
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0
+          ],
+          [
+            0.13,
+            0.076
+          ],
+          [
+            0.34,
+            0.265
+          ],
+          [
+            0.57,
+            0.218
+          ],
+          [
+            0.79,
+            0.08
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -180,6 +286,58 @@
           [
             1.0,
             0.026
+          ]
+        ],
+        "attack": [
+          [
+            0,
+            0
+          ],
+          [
+            0.085,
+            0.055
+          ],
+          [
+            0.225,
+            -0.173
+          ],
+          [
+            0.444,
+            -0.107
+          ],
+          [
+            0.7,
+            -0.059
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0
+          ],
+          [
+            0.13,
+            -0.04
+          ],
+          [
+            0.34,
+            -0.158
+          ],
+          [
+            0.57,
+            -0.13
+          ],
+          [
+            0.79,
+            -0.047
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -245,6 +403,58 @@
             1.0,
             -0.2
           ]
+        ],
+        "attack": [
+          [
+            0,
+            0
+          ],
+          [
+            0.085,
+            0.038
+          ],
+          [
+            0.225,
+            -0.23
+          ],
+          [
+            0.444,
+            -0.196
+          ],
+          [
+            0.7,
+            -0.077
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0
+          ],
+          [
+            0.13,
+            -0.047
+          ],
+          [
+            0.34,
+            -0.192
+          ],
+          [
+            0.57,
+            -0.143
+          ],
+          [
+            0.79,
+            -0.049
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -308,6 +518,58 @@
           [
             1.0,
             -0.255
+          ]
+        ],
+        "attack": [
+          [
+            0,
+            0
+          ],
+          [
+            0.085,
+            -0.036
+          ],
+          [
+            0.225,
+            0.122
+          ],
+          [
+            0.444,
+            0.105
+          ],
+          [
+            0.7,
+            0.061
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0
+          ],
+          [
+            0.13,
+            0.041
+          ],
+          [
+            0.34,
+            0.164
+          ],
+          [
+            0.57,
+            0.122
+          ],
+          [
+            0.79,
+            0.028
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -373,6 +635,58 @@
             1.0,
             0.133
           ]
+        ],
+        "attack": [
+          [
+            0,
+            0
+          ],
+          [
+            0.085,
+            0.72
+          ],
+          [
+            0.225,
+            0.56
+          ],
+          [
+            0.444,
+            0.46
+          ],
+          [
+            0.7,
+            0.205
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0
+          ],
+          [
+            0.13,
+            -0.046
+          ],
+          [
+            0.34,
+            -0.116
+          ],
+          [
+            0.57,
+            -0.123
+          ],
+          [
+            0.79,
+            -0.05
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -436,6 +750,58 @@
           [
             1.0,
             -0.042
+          ]
+        ],
+        "attack": [
+          [
+            0,
+            0
+          ],
+          [
+            0.085,
+            0.05
+          ],
+          [
+            0.225,
+            -0.116
+          ],
+          [
+            0.444,
+            -0.102
+          ],
+          [
+            0.7,
+            -0.048
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0
+          ],
+          [
+            0.13,
+            -0.033
+          ],
+          [
+            0.34,
+            -0.104
+          ],
+          [
+            0.57,
+            -0.081
+          ],
+          [
+            0.79,
+            -0.036
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -507,7 +873,35 @@
         385,
         352,
         329
-      ]
+      ],
+      "angles": {
+        "attack": [
+          [
+            0,
+            0
+          ],
+          [
+            0.085,
+            0.14
+          ],
+          [
+            0.225,
+            0.02
+          ],
+          [
+            0.444,
+            -0.02
+          ],
+          [
+            0.7,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
     },
     {
       "name": "right-forearm",
@@ -540,6 +934,58 @@
           [
             1.0,
             0.058
+          ]
+        ],
+        "attack": [
+          [
+            0,
+            0
+          ],
+          [
+            0.085,
+            0.99
+          ],
+          [
+            0.225,
+            0.29
+          ],
+          [
+            0.444,
+            0.22
+          ],
+          [
+            0.7,
+            0.097
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0
+          ],
+          [
+            0.13,
+            0.02
+          ],
+          [
+            0.34,
+            -0.045
+          ],
+          [
+            0.57,
+            -0.059
+          ],
+          [
+            0.79,
+            -0.014
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -605,6 +1051,58 @@
             1.0,
             -0.063
           ]
+        ],
+        "attack": [
+          [
+            0,
+            0
+          ],
+          [
+            0.085,
+            0.074
+          ],
+          [
+            0.225,
+            0.115
+          ],
+          [
+            0.444,
+            0.1
+          ],
+          [
+            0.7,
+            0.041
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0
+          ],
+          [
+            0.13,
+            0.147
+          ],
+          [
+            0.34,
+            0.492
+          ],
+          [
+            0.57,
+            0.402
+          ],
+          [
+            0.79,
+            0.148
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -668,6 +1166,58 @@
           [
             1.0,
             0.022
+          ]
+        ],
+        "attack": [
+          [
+            0,
+            0
+          ],
+          [
+            0.085,
+            0.032
+          ],
+          [
+            0.225,
+            0.07
+          ],
+          [
+            0.444,
+            0.056
+          ],
+          [
+            0.7,
+            0.019
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0
+          ],
+          [
+            0.13,
+            0.056
+          ],
+          [
+            0.34,
+            0.158
+          ],
+          [
+            0.57,
+            0.121
+          ],
+          [
+            0.79,
+            0.051
+          ],
+          [
+            1,
+            0
           ]
         ]
       }
@@ -744,6 +1294,58 @@
             1.0,
             0.015
           ]
+        ],
+        "attack": [
+          [
+            0,
+            0
+          ],
+          [
+            0.085,
+            -0.034
+          ],
+          [
+            0.225,
+            0.067
+          ],
+          [
+            0.444,
+            0.05
+          ],
+          [
+            0.7,
+            0.026
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0
+          ],
+          [
+            0.13,
+            0.018
+          ],
+          [
+            0.34,
+            0.072
+          ],
+          [
+            0.57,
+            0.052
+          ],
+          [
+            0.79,
+            0.025
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -785,7 +1387,61 @@
         352
       ],
       "side": 0,
-      "motion": 0
+      "motion": 0,
+      "angles": {
+        "attack": [
+          [
+            0,
+            0
+          ],
+          [
+            0.085,
+            0.2
+          ],
+          [
+            0.225,
+            -0.52
+          ],
+          [
+            0.444,
+            -0.42
+          ],
+          [
+            0.7,
+            -0.21
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0
+          ],
+          [
+            0.13,
+            0.09
+          ],
+          [
+            0.34,
+            0.265
+          ],
+          [
+            0.57,
+            0.239
+          ],
+          [
+            0.79,
+            0.092
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
     },
     {
       "name": "shield-grip",
@@ -796,7 +1452,61 @@
         327
       ],
       "side": 1,
-      "motion": 0
+      "motion": 0,
+      "angles": {
+        "attack": [
+          [
+            0,
+            0
+          ],
+          [
+            0.085,
+            -0.12
+          ],
+          [
+            0.225,
+            -0.06
+          ],
+          [
+            0.444,
+            -0.035
+          ],
+          [
+            0.7,
+            -0.019
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0
+          ],
+          [
+            0.13,
+            -0.124
+          ],
+          [
+            0.34,
+            -0.491
+          ],
+          [
+            0.57,
+            -0.395
+          ],
+          [
+            0.79,
+            -0.128
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
     },
     {
       "name": "right-contact",
@@ -829,7 +1539,7 @@
       1792
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Independently generated OpenAI ImageGen SW body sheet 647e6b7c-947f-408f-954f-119a1937f993 PNG SHA-256 1009900ce91dac8b659c67101b0dda28c66f55f959f452d074434b8686160704, dimensions 1261×1247. Exact canonical active Battle idle cell from src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp supplied as reference. Native unchanged source pixels inside isolated silhouette crops; stray alpha outside each component removed. Anatomical right sword, left shield. B110 independent right sword paladin-nw-sword.webp WebP SHA-256 af33db4b2e2812697a819a2d5f0b046c541bf4337d79d53ecbe41ddf1985ab44, turned without interpolation; left gold sunburst uses native region (0, 0, 506, 510) from existing OpenAI ImageGen equipment sheet 4d3c5d45-8001-4ede-a6a4-b6131a963d78 PNG SHA-256 9f3564c7b03479bd18e71b357a89e5415a4dda29351d27f34765fc5492c72fc8. Idle silhouette retained. Knees separated only at the original armor seam with 20-pixel opaque-only overlap and unchanged original rest alpha. Direction not mirrored. Authored exact SW ordinary run only with independent knee/hip and shoulder/forearm loop tracks, unchanged anatomical left shield/right sword, shin-parented fixed foot contacts and no baked effects. Exact southwest front three-quarter pose shows alternating diagonal stride and unreversed left shield on the near arm. Art and motion remain QA_PENDING.",
+    "sourceNote": "Independently generated OpenAI ImageGen SW body sheet 647e6b7c-947f-408f-954f-119a1937f993 PNG SHA-256 1009900ce91dac8b659c67101b0dda28c66f55f959f452d074434b8686160704, dimensions 1261×1247. Exact canonical active Battle idle cell from src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp supplied as reference. Native unchanged source pixels inside isolated silhouette crops; stray alpha outside each component removed. Anatomical right sword, left shield. B110 independent right sword paladin-nw-sword.webp WebP SHA-256 af33db4b2e2812697a819a2d5f0b046c541bf4337d79d53ecbe41ddf1985ab44, turned without interpolation; left gold sunburst uses native region (0, 0, 506, 510) from existing OpenAI ImageGen equipment sheet 4d3c5d45-8001-4ede-a6a4-b6131a963d78 PNG SHA-256 9f3564c7b03479bd18e71b357a89e5415a4dda29351d27f34765fc5492c72fc8. Idle silhouette retained. Knees separated only at the original armor seam with 20-pixel opaque-only overlap and unchanged original rest alpha. Direction not mirrored. Authored exact SW ordinary run only with independent knee/hip and shoulder/forearm loop tracks, unchanged anatomical left shield/right sword, shin-parented fixed foot contacts and no baked effects. Exact southwest front three-quarter pose shows alternating diagonal stride and unreversed left shield on the near arm. Art and motion remain QA_PENDING. Independently keyed exact-southwest ordinary right sword attack with an elevated anticipation and southwest down-forward edge release, guided by the southwest Batch 86 and 87 originals. Separate Holy Bulwark Q draws the anatomical-left gold sunburst up into the frontal brace with folded support and right sword counterweight, then relaxes to identical native rest. Existing native parts, stance and run are unchanged. No baked swipe, Barrier, cooldown, gameplay damage or other effects.",
     "authoredBodyBounds": [
       135.86075949367088,
       19.841823056300267,

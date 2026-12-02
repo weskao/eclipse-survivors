@@ -88,7 +88,7 @@ All 48 exact idle facings now pass native 3× calibrated crop checks, including 
 | Wizard | E, SE, S, SW, W, NW, N, NE | E, SE, S, SW, W, N |
 | Shadowblade | E, SE, S, SW, W, NW, N, NE | E, SE, S, SW, NE |
 | Spirit Summoner | E, SE, S, SW, W, NW, N, NE | E, SE, S, SW, W |
-| Crimson Paladin | E, SE, S, SW, W, NW, N, NE | SE, S, W, N |
+| Crimson Paladin | E, SE, S, SW, W, NW, N, NE | E, SE, S, SW, W, N |
 
 Guarded real desktop keyboard and portrait game controls verified the listed action integration: exact-direction native body ownership, real projectile/swipe or Q effects including damage or barrier/cooldown, and return to the correct idle route. The fixture and read-only telemetry are DEV-only, and the browser harness blocks requests outside the local test origin. Unsupported states and directions preserve existing same-hero animation. All eight directions for non-idle actions, device/release approval and production activation remain open.
 
@@ -161,3 +161,5 @@ Wizard adds exact SW/N basic and Void Collapse with original staff and separate 
 Shadowblade now has exact SW and NE dagger basic/Q preserving both grips and actual rear off-hand occlusion, plus W defeat and victory. Guarded desktop and portrait confirm genuine damage, stealth and effects, real zero-HP defeat held at phase 1, full Quick victory loop, and same-hero fallbacks. Test journals pin exact atlas and pose track hashes. Exact basic/Q 30/48 each and defeat/victory 5/48 each in review.
 
 Spirit Summoner SW/W cast and Spirit Rally retain the original staff grip and use distinct body gestures. Its NE defeat and victory preserve prior hurt and every original staff segment. Desktop and portrait verify real cast/Q effects and damage, recovery, same-hero control, zero-HP terminal pose stability and true Quick victory loop. Original atlas bytes unchanged. Exact native basic/Q 32/48 each; defeat/victory 6/48 each in review.
+
+Paladin E/SW basic and Holy Bulwark preserve its original right sword and left shield, each with its actual direction-specific occlusion. N uses exact rear-facing defeat and victory without changing earlier N hurt/cast. Desktop and portrait prove genuine damage or barrier/effects, recovery, fully settled defeat, victory loop and unsupported control. Evidence journals record exact source atlas and pose-track hashes; optional bounded loopback-only warm-image and already-controlled positive-only shards leave default fallback and production checks unchanged. Exact basic/Q 34/48 each and defeat/victory 7/48 each. No production activation.
