@@ -1,0 +1,301 @@
+{
+  "source": "ImageGen native transparent revisions with exact battle artwork as reference",
+  "colorEncoding": "Polytool bare towebp default quality 75, lossy RGB, exact decoded alpha",
+  "approvalNote": "Review-only overlap source swatches. The 40px target envelope is provisional until fitted and validated on an approved articulated part.",
+  "repairs": [
+    {
+      "hero": "knight",
+      "file": "knight-chainmail.webp",
+      "material": "chainmail",
+      "status": "QA_PENDING",
+      "native3x": false,
+      "authoredPixels": [
+        507,
+        425
+      ],
+      "decodedDimensions": [
+        531,
+        449
+      ],
+      "proposedMaximumDisplay": [
+        40,
+        40
+      ],
+      "originalGenerationDimensions": [
+        2172,
+        724
+      ],
+      "originalGenerationSha256": "a7100fd329ea73e9ec0423ad6abaed165e2a9543c4e13bd88e87223baf3bb4e0",
+      "cropFromOriginal": [
+        75,
+        147,
+        606,
+        596
+      ],
+      "rgba": "RGBA",
+      "alphaBounds": [
+        12,
+        12,
+        519,
+        437
+      ],
+      "alphaSha256": "ede49090d970795e38c21c59ad7d371b86a459f297b496ea6c80e738413e10ce",
+      "canonicalReference": "src/assets/knight.webp",
+      "canonicalReferenceSha256": "01dcd87d2f1ae74c6b17e58486178c67e58061e041cfc7103cb2ef731cfc98b2",
+      "alphaCleanup": "Clear exterior values below 12, retain core alpha and add 12px guard. Crop only, no resampling.",
+      "sourcePngSha256": "7e6a437f7b5822a56901abbad21d73ed209f8b6e7acc4f371e6c0bff32462362",
+      "sourcePngBytes": 298488,
+      "decodedAlphaExtrema": [
+        0,
+        254
+      ],
+      "webpSha256": "a79f58bcfdce4dc876e4dacda23701d79c7237f7c747c0f75f489fd453535a3a",
+      "webpBytes": 44380
+    },
+    {
+      "hero": "ranger",
+      "file": "ranger-leather.webp",
+      "material": "leather",
+      "status": "QA_PENDING",
+      "native3x": false,
+      "authoredPixels": [
+        523,
+        426
+      ],
+      "decodedDimensions": [
+        547,
+        450
+      ],
+      "proposedMaximumDisplay": [
+        40,
+        40
+      ],
+      "originalGenerationDimensions": [
+        2172,
+        724
+      ],
+      "originalGenerationSha256": "a7100fd329ea73e9ec0423ad6abaed165e2a9543c4e13bd88e87223baf3bb4e0",
+      "cropFromOriginal": [
+        805,
+        148,
+        1352,
+        598
+      ],
+      "rgba": "RGBA",
+      "alphaBounds": [
+        12,
+        12,
+        535,
+        438
+      ],
+      "alphaSha256": "9ebea5d3a6f4b8caa3fcd57c9dd11c4647f7df0e1efca73964cb19c73195f1eb",
+      "canonicalReference": "src/assets/ranger.webp",
+      "canonicalReferenceSha256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
+      "alphaCleanup": "Clear exterior values below 12, retain core alpha and add 12px guard. Crop only, no resampling.",
+      "sourcePngSha256": "ab87570d9cc0c8b38e64a23195bc1894492f3c931c9b086b04052871220f97ff",
+      "sourcePngBytes": 290600,
+      "decodedAlphaExtrema": [
+        0,
+        254
+      ],
+      "webpSha256": "6587dbaf798d2e19d8ad5e358da548efeead119e27cb3bd937fa761fd600b8aa",
+      "webpBytes": 37594
+    },
+    {
+      "hero": "wizard",
+      "file": "wizard-velvet.webp",
+      "material": "velvet",
+      "status": "QA_PENDING",
+      "native3x": false,
+      "authoredPixels": [
+        537,
+        436
+      ],
+      "decodedDimensions": [
+        561,
+        460
+      ],
+      "proposedMaximumDisplay": [
+        40,
+        40
+      ],
+      "originalGenerationDimensions": [
+        2172,
+        724
+      ],
+      "originalGenerationSha256": "a7100fd329ea73e9ec0423ad6abaed165e2a9543c4e13bd88e87223baf3bb4e0",
+      "cropFromOriginal": [
+        1544,
+        144,
+        2105,
+        604
+      ],
+      "rgba": "RGBA",
+      "alphaBounds": [
+        12,
+        12,
+        549,
+        448
+      ],
+      "alphaSha256": "c60a32d00cd2fa0f2db964826bef886ddce005dd5de2856561d1fb3bdb318537",
+      "canonicalReference": "src/assets/wizard.webp",
+      "canonicalReferenceSha256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+      "alphaCleanup": "Clear exterior values below 12, retain core alpha and add 12px guard. Crop only, no resampling.",
+      "sourcePngSha256": "ed6486566b2abc018f7decfbf3aa6ea254c9c6d67536c89d1ebea4bd547caf6f",
+      "sourcePngBytes": 299301,
+      "decodedAlphaExtrema": [
+        0,
+        254
+      ],
+      "webpSha256": "bc84dd2d156b308ec407328046f6af630f35ee950c39ae5732276d533158ed24",
+      "webpBytes": 34582
+    },
+    {
+      "hero": "shadowblade",
+      "file": "shadowblade-violet-leather.webp",
+      "material": "violet-leather",
+      "status": "QA_PENDING",
+      "native3x": false,
+      "authoredPixels": [
+        437,
+        500
+      ],
+      "decodedDimensions": [
+        461,
+        524
+      ],
+      "proposedMaximumDisplay": [
+        40,
+        40
+      ],
+      "originalGenerationDimensions": [
+        2172,
+        724
+      ],
+      "originalGenerationSha256": "9904e129ef72723d93b228d24e80583e90c883aa2693b2f45e4b51b6e51c59e9",
+      "cropFromOriginal": [
+        140,
+        114,
+        601,
+        638
+      ],
+      "rgba": "RGBA",
+      "alphaBounds": [
+        12,
+        12,
+        449,
+        512
+      ],
+      "alphaSha256": "d1aaffbc4515a066caf4e45e8e4b55c54d04490852a569c94e6df44ed43a7e6a",
+      "canonicalReference": "src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp",
+      "canonicalReferenceSha256": "31d59cd698560cda6a3913b58b8ae6e0ffb9cf99043028b77a7d8b68cca94a45",
+      "alphaCleanup": "Clear exterior values below 12, retain core alpha and add 12px guard. Crop only, no resampling.",
+      "sourcePngSha256": "fb5b56dcefac6c3fcf81e62a65bf5183502aaa4e7efb466e680ffc8d61ce4977",
+      "sourcePngBytes": 185336,
+      "decodedAlphaExtrema": [
+        0,
+        255
+      ],
+      "webpSha256": "cb86458ad889321037901d256e8659718164b9bfe40f0a2eca5d002a104e0a34",
+      "webpBytes": 19216
+    },
+    {
+      "hero": "spirit-summoner",
+      "file": "spirit-summoner-pale-silk.webp",
+      "material": "pale-silk",
+      "status": "QA_PENDING",
+      "native3x": false,
+      "authoredPixels": [
+        468,
+        528
+      ],
+      "decodedDimensions": [
+        492,
+        552
+      ],
+      "proposedMaximumDisplay": [
+        40,
+        40
+      ],
+      "originalGenerationDimensions": [
+        2172,
+        724
+      ],
+      "originalGenerationSha256": "9904e129ef72723d93b228d24e80583e90c883aa2693b2f45e4b51b6e51c59e9",
+      "cropFromOriginal": [
+        834,
+        96,
+        1326,
+        648
+      ],
+      "rgba": "RGBA",
+      "alphaBounds": [
+        12,
+        12,
+        480,
+        540
+      ],
+      "alphaSha256": "636756831cb2ad405f6909c45bdd789d5a7cf4ffa1778f39f5f4a52d82b081da",
+      "canonicalReference": "src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp",
+      "canonicalReferenceSha256": "97fc013924c35f5a7157f0cf1cf3b6ecf6f0340fa4e2063e63de4354a7727e7c",
+      "alphaCleanup": "Clear exterior values below 12, retain core alpha and add 12px guard. Crop only, no resampling.",
+      "sourcePngSha256": "aa309efe3c3a89c88187f100bd935b8ca5b277002b465667ebe8173141e40c84",
+      "sourcePngBytes": 160282,
+      "decodedAlphaExtrema": [
+        0,
+        255
+      ],
+      "webpSha256": "110b975d92786f87cdafe24869a4e088c2ec9e30caf23ef73e6b28e4d933d2d8",
+      "webpBytes": 18048
+    },
+    {
+      "hero": "crimson-paladin",
+      "file": "crimson-paladin-scarlet-cape.webp",
+      "material": "scarlet-cape",
+      "status": "QA_PENDING",
+      "native3x": false,
+      "authoredPixels": [
+        472,
+        535
+      ],
+      "decodedDimensions": [
+        496,
+        559
+      ],
+      "proposedMaximumDisplay": [
+        40,
+        40
+      ],
+      "originalGenerationDimensions": [
+        2172,
+        724
+      ],
+      "originalGenerationSha256": "9904e129ef72723d93b228d24e80583e90c883aa2693b2f45e4b51b6e51c59e9",
+      "cropFromOriginal": [
+        1578,
+        89,
+        2074,
+        648
+      ],
+      "rgba": "RGBA",
+      "alphaBounds": [
+        12,
+        12,
+        484,
+        547
+      ],
+      "alphaSha256": "677516c77fd21ff2ba15bfcec8dfb4029e766466d10c6f092779e41a4567450a",
+      "canonicalReference": "src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp",
+      "canonicalReferenceSha256": "cadbe2a37e42ab4f24fd8e43511f4992244528ca19ed7cc485f8bca204600588",
+      "alphaCleanup": "Clear exterior values below 12, retain core alpha and add 12px guard. Crop only, no resampling.",
+      "sourcePngSha256": "9f83a0866671316e2849abe66222d5fb1ae84f91a8b26197e9530d08c90268c8",
+      "sourcePngBytes": 268333,
+      "decodedAlphaExtrema": [
+        0,
+        255
+      ],
+      "webpSha256": "018da88b6381f4ebe9e7960cb0fb14c4b9b40819114ef78f0b837dba1c28de7a",
+      "webpBytes": 23478
+    }
+  ]
+}

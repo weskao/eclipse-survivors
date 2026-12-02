@@ -1,0 +1,352 @@
+{
+  "status": "QA_PENDING",
+  "rigId": "eclipse-seraph/phase-2",
+  "boss": "eclipse-seraph",
+  "phase": 2,
+  "batch": 42,
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "experimentalOptIn": true,
+  "sourceSheetPixels": [
+    1254,
+    1254
+  ],
+  "sourceSheetSHA256": "04f17a8fc463a124346628a91c5552b33ff3b0601a17fa39b736cee01c7c7cd4",
+  "sourceGenerationId": "79fbe994-184f-4b2d-bbdf-e80e45b3f631",
+  "reference": "src/assets/es2/production/bosses/eclipse-seraph-phases@3x.webp at 15060d8b20c63c0f014c2f2941e6bcf1ee4177da",
+  "notes": "Nine cropped part studies from one generated realistic sheet, no resizing, 12px transparent padding. Crown includes halo; wings are rigid whole pieces. Cell-edge contact, neighboring fringes, pivots, identity and native 3x density must be reviewed before promotion. Screen-side names are provisional.",
+  "parts": [
+    {
+      "id": "head",
+      "file": "head.webp",
+      "png": "head.png",
+      "sourceCell": [
+        0,
+        0,
+        418,
+        418
+      ],
+      "crop": [
+        0,
+        0,
+        418,
+        418
+      ],
+      "sourcePixels": [
+        442,
+        442
+      ],
+      "alphaBounds": [
+        56,
+        16,
+        430,
+        430
+      ],
+      "sourceEdgeContact": [
+        "left",
+        "top",
+        "right",
+        "bottom"
+      ],
+      "pngSHA256": "73275755cb177161e985f0dfaf85c58753fd7e523e3e314c3c730a8ae1b41dac",
+      "native3x": "UNVERIFIED",
+      "bytes": 120388,
+      "webpSHA256": "cfa5882c49ee3e480dccf8e6c6e49d99d19f462b77f42ab9766e9ece26ebdf6e"
+    },
+    {
+      "id": "torso",
+      "file": "torso.webp",
+      "png": "torso.png",
+      "sourceCell": [
+        418,
+        0,
+        836,
+        418
+      ],
+      "crop": [
+        0,
+        0,
+        418,
+        418
+      ],
+      "sourcePixels": [
+        442,
+        442
+      ],
+      "alphaBounds": [
+        12,
+        20,
+        430,
+        429
+      ],
+      "sourceEdgeContact": [
+        "left",
+        "top",
+        "right",
+        "bottom"
+      ],
+      "pngSHA256": "005c3f62df30afa09bc31299e097245bc729fcd537b800c11e848ccce47aaff7",
+      "native3x": "UNVERIFIED",
+      "bytes": 132566,
+      "webpSHA256": "de9ef1401e11fb0760f94061af294f82772a3ec34894cec727c82f128a429b71"
+    },
+    {
+      "id": "cloak",
+      "file": "cloak.webp",
+      "png": "cloak.png",
+      "sourceCell": [
+        836,
+        0,
+        1254,
+        418
+      ],
+      "crop": [
+        0,
+        0,
+        418,
+        418
+      ],
+      "sourcePixels": [
+        442,
+        442
+      ],
+      "alphaBounds": [
+        12,
+        22,
+        425,
+        429
+      ],
+      "sourceEdgeContact": [
+        "left",
+        "top",
+        "right",
+        "bottom"
+      ],
+      "pngSHA256": "20c9a01b51784ccb0279b543192194d76e783d10e23baa05772124b033173064",
+      "native3x": "UNVERIFIED",
+      "bytes": 118904,
+      "webpSHA256": "c99f0c644d7d07ab99914e8c4ecce12d8cd9b5997ef0d3c688061d3d5e7aed44"
+    },
+    {
+      "id": "upper-left",
+      "file": "upper-left.webp",
+      "png": "upper-left.png",
+      "sourceCell": [
+        0,
+        418,
+        418,
+        836
+      ],
+      "crop": [
+        0,
+        0,
+        418,
+        418
+      ],
+      "sourcePixels": [
+        442,
+        442
+      ],
+      "alphaBounds": [
+        41,
+        12,
+        364,
+        428
+      ],
+      "sourceEdgeContact": [
+        "left",
+        "top",
+        "right",
+        "bottom"
+      ],
+      "pngSHA256": "6af98b2199916014a92cd510295f0b722e9e5277b66ea2046506d6f067394ae8",
+      "native3x": "UNVERIFIED",
+      "bytes": 86642,
+      "webpSHA256": "a8102b03cc342ce93f87826f0659cafc891e31e4318d9d400ed3bfef2933e566"
+    },
+    {
+      "id": "fore-left",
+      "file": "fore-left.webp",
+      "png": "fore-left.png",
+      "sourceCell": [
+        418,
+        418,
+        836,
+        836
+      ],
+      "crop": [
+        0,
+        0,
+        418,
+        418
+      ],
+      "sourcePixels": [
+        442,
+        442
+      ],
+      "alphaBounds": [
+        71,
+        20,
+        366,
+        430
+      ],
+      "sourceEdgeContact": [
+        "left",
+        "top",
+        "right",
+        "bottom"
+      ],
+      "pngSHA256": "c3c69242e1294d0f8064622acc62a616ba4a34a96fc5bc30dd5ec56dbad3c632",
+      "native3x": "UNVERIFIED",
+      "bytes": 67802,
+      "webpSHA256": "6b3b3796fc059bd7482af34bd9c4d9f4fc8b4b088df8fff7b9161af293ad41fc"
+    },
+    {
+      "id": "upper-right",
+      "file": "upper-right.webp",
+      "png": "upper-right.png",
+      "sourceCell": [
+        836,
+        418,
+        1254,
+        836
+      ],
+      "crop": [
+        0,
+        0,
+        412,
+        418
+      ],
+      "sourcePixels": [
+        436,
+        442
+      ],
+      "alphaBounds": [
+        50,
+        21,
+        409,
+        430
+      ],
+      "sourceEdgeContact": [
+        "left",
+        "top",
+        "bottom"
+      ],
+      "pngSHA256": "83f0c483309b833dc388c8edb524aa011a6e0189f4f0ac9303a958e97bc182a6",
+      "native3x": "UNVERIFIED",
+      "bytes": 83712,
+      "webpSHA256": "99df1ad2787ace34a05675b6cf737e5f939a6c456d2efb5d273109b2126252ab"
+    },
+    {
+      "id": "fore-right",
+      "file": "fore-right.webp",
+      "png": "fore-right.png",
+      "sourceCell": [
+        0,
+        836,
+        418,
+        1254
+      ],
+      "crop": [
+        0,
+        0,
+        418,
+        418
+      ],
+      "sourcePixels": [
+        442,
+        442
+      ],
+      "alphaBounds": [
+        84,
+        16,
+        430,
+        424
+      ],
+      "sourceEdgeContact": [
+        "left",
+        "top",
+        "right",
+        "bottom"
+      ],
+      "pngSHA256": "113cc53a900d67113060f361885aebda7e9e4d47421fb3cc7ac1b8300c6d9b4f",
+      "native3x": "UNVERIFIED",
+      "bytes": 70610,
+      "webpSHA256": "c45d678416db7690ab4ce3c5854e90a60533acf6ade61d50244779c414144953"
+    },
+    {
+      "id": "wing-left",
+      "file": "wing-left.webp",
+      "png": "wing-left.png",
+      "sourceCell": [
+        418,
+        836,
+        836,
+        1254
+      ],
+      "crop": [
+        0,
+        0,
+        418,
+        418
+      ],
+      "sourcePixels": [
+        442,
+        442
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        395,
+        416
+      ],
+      "sourceEdgeContact": [
+        "left",
+        "top",
+        "right",
+        "bottom"
+      ],
+      "pngSHA256": "8c4bd229050ff26e37dd253398b3f570fe1f149a661a223051cef7250f663729",
+      "native3x": "UNVERIFIED",
+      "bytes": 106070,
+      "webpSHA256": "b71be6988922725cd99abbcd845faac741a5ab2867d7ff95eee98dee5acb8115"
+    },
+    {
+      "id": "wing-right",
+      "file": "wing-right.webp",
+      "png": "wing-right.png",
+      "sourceCell": [
+        836,
+        836,
+        1254,
+        1254
+      ],
+      "crop": [
+        0,
+        0,
+        418,
+        418
+      ],
+      "sourcePixels": [
+        442,
+        442
+      ],
+      "alphaBounds": [
+        26,
+        12,
+        416,
+        421
+      ],
+      "sourceEdgeContact": [
+        "left",
+        "top",
+        "right",
+        "bottom"
+      ],
+      "pngSHA256": "013ac71305692d990a664efeef487fa7ea39ed6f38945a84e824b1f3d8027639",
+      "native3x": "UNVERIFIED",
+      "bytes": 110486,
+      "webpSHA256": "d32f589e6b102922c18f926fd6e3a6157fb8c9283ff375f4d539cc411de1d502"
+    }
+  ]
+}

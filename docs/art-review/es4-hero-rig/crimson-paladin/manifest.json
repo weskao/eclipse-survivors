@@ -1,0 +1,248 @@
+{
+  "hero": "crimson-paladin",
+  "direction": 6,
+  "approval": "QA_PENDING",
+  "native3x": false,
+  "atlas": [
+    768,
+    521
+  ],
+  "display": [
+    125.28,
+    140.7
+  ],
+  "reference": [
+    448,
+    448
+  ],
+  "anchor": [
+    224,
+    424
+  ],
+  "poses": [
+    "idle"
+  ],
+  "bones": [
+    {
+      "name": "left-shield",
+      "parent": 1,
+      "role": "weapon",
+      "pivot": [
+        129,
+        179
+      ],
+      "side": 0,
+      "origin": [
+        101,
+        111
+      ],
+      "rect": [
+        172,
+        338,
+        58,
+        141
+      ]
+    },
+    {
+      "name": "left-arm-socket",
+      "parent": 9,
+      "role": "weapon-arm",
+      "pivot": [
+        157,
+        133
+      ],
+      "side": 0,
+      "motion": 0.12
+    },
+    {
+      "name": "right-arm-socket",
+      "parent": 9,
+      "role": "weapon-arm",
+      "pivot": [
+        286,
+        137
+      ],
+      "side": 1,
+      "motion": 0
+    },
+    {
+      "name": "left-thigh-socket",
+      "parent": 9,
+      "role": "thigh",
+      "pivot": [
+        185,
+        253
+      ],
+      "side": 0,
+      "motion": 0.08
+    },
+    {
+      "name": "right-thigh-socket",
+      "parent": 9,
+      "role": "thigh",
+      "pivot": [
+        261,
+        252
+      ],
+      "side": 1,
+      "motion": 0.08
+    },
+    {
+      "name": "left-shin-socket",
+      "parent": 3,
+      "role": "shin",
+      "pivot": [
+        179,
+        332
+      ],
+      "side": 0,
+      "motion": 0.08
+    },
+    {
+      "name": "right-shin-socket",
+      "parent": 4,
+      "role": "shin",
+      "pivot": [
+        273,
+        332
+      ],
+      "side": 1,
+      "motion": 0.08
+    },
+    {
+      "name": "left-boot",
+      "parent": 5,
+      "role": "foot",
+      "pivot": [
+        169,
+        423
+      ],
+      "side": 0,
+      "motion": 0.1,
+      "origin": [
+        147,
+        383
+      ],
+      "rect": [
+        296,
+        338,
+        41,
+        44
+      ]
+    },
+    {
+      "name": "right-boot",
+      "parent": 6,
+      "role": "foot",
+      "pivot": [
+        285,
+        423
+      ],
+      "side": 1,
+      "motion": 0.1,
+      "origin": [
+        260,
+        382
+      ],
+      "rect": [
+        238,
+        338,
+        50,
+        45
+      ]
+    },
+    {
+      "name": "body",
+      "parent": -1,
+      "role": "torso",
+      "pivot": [
+        224,
+        214
+      ],
+      "motion": 0.2,
+      "origin": [
+        63,
+        88
+      ],
+      "rect": [
+        4,
+        4,
+        325,
+        326
+      ]
+    },
+    {
+      "name": "cape",
+      "parent": 9,
+      "role": "cloth",
+      "pivot": [
+        222,
+        171
+      ],
+      "motion": 0.13,
+      "origin": [
+        63,
+        144
+      ],
+      "rect": [
+        337,
+        4,
+        325,
+        270
+      ]
+    },
+    {
+      "name": "hair-head-halo",
+      "parent": 9,
+      "role": "head",
+      "pivot": [
+        225,
+        155
+      ],
+      "motion": 0.16,
+      "origin": [
+        164,
+        20
+      ],
+      "rect": [
+        4,
+        338,
+        160,
+        179
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp",
+    "sourceSha256": "cadbe2a37e42ab4f24fd8e43511f4992244528ca19ed7cc485f8bca204600588",
+    "sourceDimensions": [
+      1792,
+      1792
+    ],
+    "canonicalCell": [
+      896,
+      448,
+      448,
+      448
+    ],
+    "effectiveSourceCellPxApprox": 313,
+    "sourceNote": "Canonical active idle frame. Existing frame was interpolated before partition. No new resizing, mirroring or generated pixels.",
+    "stagedPngSha256": "ba54d77ef2e2aeaf4146bbbace7226ed92ac2ad184f6f72eb598e2f4b5c44a00",
+    "atlasSha256": "1caede06350693bd5786578ba8ebc064e1c49a7cb2a4f03368ebe68ac325a86a",
+    "alphaSha256": "77da533187aa508a1897838ea428201e960696449d502535a0622b75c76bb839",
+    "alphaBounds": [
+      4,
+      4,
+      662,
+      517
+    ],
+    "bytes": 32954,
+    "encoder": "towebp (bare command, default quality 75, lossy RGB, exact decoded alpha)",
+    "gutter": 4,
+    "decodedBytesRgba8": 1600512,
+    "limits": [
+      "North-facing cape occludes the legs and sword. The visible left shield and both boots are retained. Hidden joints are sockets only.",
+      "Rest-pose partition, not approved movement or replacement production art."
+    ]
+  }
+}

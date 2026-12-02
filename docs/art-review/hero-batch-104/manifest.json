@@ -1,0 +1,539 @@
+{
+  "batch": "104",
+  "hero": "shadowblade",
+  "status": "QA_PENDING",
+  "sourceSheetSha256": "7efde516d47304d5ea350c0048595db70c5ce17d4b7cf2d5fdfe8a708e8800c8",
+  "sourceSheetSize": [
+    1774,
+    887
+  ],
+  "sourceNote": "Generated direction candidates; component segmentation removes divider and isolated alpha specks. No resizing or reflection applied during extraction. Original separate hoods rejected: torso already includes hood. Direction and A/B anatomical assignments unapproved.",
+  "references": [
+    {
+      "path": "src/assets/es2/production/heroes/shadowblade/candidates/ne-2026-11-24-batch-4/run-ne-4frames@3x.webp",
+      "gitBlob": "208fd35eab341bdbe143f8d8ed058e7e11ed015f"
+    },
+    {
+      "path": "src/assets/es2/production/heroes/shadowblade/candidates/nw-2026-11-24-batch-4/run-nw-4frames@3x.webp",
+      "gitBlob": "e21c5a414bbbe89837c8e25e98161c748448d91f"
+    }
+  ],
+  "parts": [
+    {
+      "id": "ne-hood-torso",
+      "file": "ne-hood-torso.webp",
+      "directionCandidate": "NE",
+      "sourceRect": [
+        270,
+        38,
+        568,
+        432
+      ],
+      "source": {
+        "size": [
+          322,
+          418
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          310,
+          406
+        ],
+        "alphaSha256": "0e171637c10c33d6277f3f9827f6e4b02676b4af6316f9ac7eb573464c880b2f",
+        "sha256": "e0a369584569c97f4aabcbf35192723d1feb2e2278e2c8170ac64ecb55204dce",
+        "bytes": 181774
+      },
+      "native3x": false,
+      "approval": "QA_PENDING",
+      "webp": {
+        "size": [
+          322,
+          418
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          310,
+          406
+        ],
+        "alphaSha256": "0e171637c10c33d6277f3f9827f6e4b02676b4af6316f9ac7eb573464c880b2f",
+        "sha256": "202d36b88a86b3f51d9122093dbff0a7a91233f859d572fedefebf5b5e4b850e",
+        "bytes": 28986
+      }
+    },
+    {
+      "id": "ne-cape",
+      "file": "ne-cape.webp",
+      "directionCandidate": "NE",
+      "sourceRect": [
+        520,
+        30,
+        857,
+        469
+      ],
+      "source": {
+        "size": [
+          361,
+          463
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          349,
+          451
+        ],
+        "alphaSha256": "5254e6c5c25e748340bdfaed3de6001d329b5a922d54ea6f097d318ee4cf7b8e",
+        "sha256": "f070d983cb97af0e72c6171eb1fab9c7f13b76f96f6e2577e7564a45581ff9d9",
+        "bytes": 207205
+      },
+      "native3x": false,
+      "approval": "QA_PENDING",
+      "webp": {
+        "size": [
+          361,
+          463
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          349,
+          451
+        ],
+        "alphaSha256": "5254e6c5c25e748340bdfaed3de6001d329b5a922d54ea6f097d318ee4cf7b8e",
+        "sha256": "5cf59998ec884b8daf0dc150ae37b52da066564ccef6b2ff8c1c10ed145abf34",
+        "bytes": 35864
+      }
+    },
+    {
+      "id": "ne-arm-a",
+      "file": "ne-arm-a.webp",
+      "directionCandidate": "NE",
+      "sourceRect": [
+        20,
+        481,
+        232,
+        842
+      ],
+      "source": {
+        "size": [
+          236,
+          385
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          224,
+          373
+        ],
+        "alphaSha256": "39ccc8224583fffb87629ade690fc07a711237218f89580a128e0ac6a0fa81ef",
+        "sha256": "d45dc36e12695eaa21a8c5610cfc4035c7f9b47286e771c89bba1853efd953e2",
+        "bytes": 75334
+      },
+      "native3x": false,
+      "approval": "QA_PENDING",
+      "webp": {
+        "size": [
+          236,
+          385
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          224,
+          373
+        ],
+        "alphaSha256": "39ccc8224583fffb87629ade690fc07a711237218f89580a128e0ac6a0fa81ef",
+        "sha256": "e4cc63bf126892099e99956c81756dc6c0de4883cb045546fb5808cc59126fd6",
+        "bytes": 15884
+      }
+    },
+    {
+      "id": "ne-arm-b",
+      "file": "ne-arm-b.webp",
+      "directionCandidate": "NE",
+      "sourceRect": [
+        267,
+        483,
+        431,
+        856
+      ],
+      "source": {
+        "size": [
+          188,
+          397
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          176,
+          385
+        ],
+        "alphaSha256": "bc18188e61b47d27aaabfcaf94bdb1d5bf081f019c53617eb431322a8becdb21",
+        "sha256": "9a1a3952037aab453726b00ef7d7f3f0d16ecdd42eba653d59c5024585e6af07",
+        "bytes": 83813
+      },
+      "native3x": false,
+      "approval": "QA_PENDING",
+      "webp": {
+        "size": [
+          188,
+          397
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          176,
+          385
+        ],
+        "alphaSha256": "bc18188e61b47d27aaabfcaf94bdb1d5bf081f019c53617eb431322a8becdb21",
+        "sha256": "0e1d0f9703877bc63429af8ea670d4d7dd84609e9ddef9f22f26a5e526dd8214",
+        "bytes": 17696
+      }
+    },
+    {
+      "id": "ne-leg-a",
+      "file": "ne-leg-a.webp",
+      "directionCandidate": "NE",
+      "sourceRect": [
+        459,
+        483,
+        662,
+        848
+      ],
+      "source": {
+        "size": [
+          227,
+          389
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          215,
+          377
+        ],
+        "alphaSha256": "28e1c621acff8639ac197c9850fdf24b3a011c16804eb938a7db4739122b5048",
+        "sha256": "e7ba84b992920b135b1c7c3897cfb163b0c86389eee15b808202fa96a449ae06",
+        "bytes": 83397
+      },
+      "native3x": false,
+      "approval": "QA_PENDING",
+      "webp": {
+        "size": [
+          227,
+          389
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          215,
+          377
+        ],
+        "alphaSha256": "28e1c621acff8639ac197c9850fdf24b3a011c16804eb938a7db4739122b5048",
+        "sha256": "c22ce03c965b986653c305120d6b6f958caae53396651f67a94efa2a8a31908c",
+        "bytes": 15548
+      }
+    },
+    {
+      "id": "ne-leg-b",
+      "file": "ne-leg-b.webp",
+      "directionCandidate": "NE",
+      "sourceRect": [
+        700,
+        491,
+        836,
+        855
+      ],
+      "source": {
+        "size": [
+          160,
+          388
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          148,
+          376
+        ],
+        "alphaSha256": "8cf841b96f681531f3c12b17a0305a46ee5a258671fb983a8089ac0bc312d013",
+        "sha256": "7e1090cd74ba4e614b7738d136e74db5c102dd50cc233deff622767b6dfc69a8",
+        "bytes": 79740
+      },
+      "native3x": false,
+      "approval": "QA_PENDING",
+      "webp": {
+        "size": [
+          160,
+          388
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          148,
+          376
+        ],
+        "alphaSha256": "8cf841b96f681531f3c12b17a0305a46ee5a258671fb983a8089ac0bc312d013",
+        "sha256": "80c2a524dc4833a51831104cf8be92802130c6177d7104c737dc51b4fe14c77d",
+        "bytes": 14796
+      }
+    },
+    {
+      "id": "nw-hood-torso",
+      "file": "nw-hood-torso.webp",
+      "directionCandidate": "NW",
+      "sourceRect": [
+        1141,
+        38,
+        1438,
+        430
+      ],
+      "source": {
+        "size": [
+          321,
+          416
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          309,
+          404
+        ],
+        "alphaSha256": "4e5bfbf003c1c46e9b3d8fae58ce90bb8431501ee03e712e40378eb998dba7f2",
+        "sha256": "07cdd2d4498dab31ad5636ee43af84868c6757f900af71c28aa030b97bc94283",
+        "bytes": 181932
+      },
+      "native3x": false,
+      "approval": "QA_PENDING",
+      "webp": {
+        "size": [
+          321,
+          416
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          309,
+          404
+        ],
+        "alphaSha256": "4e5bfbf003c1c46e9b3d8fae58ce90bb8431501ee03e712e40378eb998dba7f2",
+        "sha256": "35b018985d259fdcfa2823fd44ef2c335cee3746269ba22cb80eb70f4ecf74b1",
+        "bytes": 29036
+      }
+    },
+    {
+      "id": "nw-cape",
+      "file": "nw-cape.webp",
+      "directionCandidate": "NW",
+      "sourceRect": [
+        1434,
+        31,
+        1766,
+        480
+      ],
+      "source": {
+        "size": [
+          356,
+          473
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          344,
+          461
+        ],
+        "alphaSha256": "b3b704747459fd0ed029c0be1aa962d9ed78ae527ed9486113fcf42a7fd68787",
+        "sha256": "99b4cdc80c24ee946865af0b1f51f2c374ca72bcadf4272a64439e2646f0d0a9",
+        "bytes": 207187
+      },
+      "native3x": false,
+      "approval": "QA_PENDING",
+      "webp": {
+        "size": [
+          356,
+          473
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          344,
+          461
+        ],
+        "alphaSha256": "b3b704747459fd0ed029c0be1aa962d9ed78ae527ed9486113fcf42a7fd68787",
+        "sha256": "ca2b66daa11a1ca432e561e6b15b41a4459e13269e33cbb02b4f0c34a32ef62f",
+        "bytes": 34668
+      }
+    },
+    {
+      "id": "nw-arm-a",
+      "file": "nw-arm-a.webp",
+      "directionCandidate": "NW",
+      "sourceRect": [
+        943,
+        482,
+        1084,
+        861
+      ],
+      "source": {
+        "size": [
+          165,
+          403
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          153,
+          391
+        ],
+        "alphaSha256": "821ae3846ce5b4856784eb53b6477b8282654fc9f6af9716424cf4ae3f4fcc57",
+        "sha256": "500e342f02015cc5284994d1ffd47b7985585287c83cc46cedbd0593e675d43f",
+        "bytes": 79776
+      },
+      "native3x": false,
+      "approval": "QA_PENDING",
+      "webp": {
+        "size": [
+          165,
+          403
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          153,
+          391
+        ],
+        "alphaSha256": "821ae3846ce5b4856784eb53b6477b8282654fc9f6af9716424cf4ae3f4fcc57",
+        "sha256": "d845a3acacfce1dd94835182a4f4b19eb679221903cd0ba4113c2f296877376d",
+        "bytes": 17068
+      }
+    },
+    {
+      "id": "nw-arm-b",
+      "file": "nw-arm-b.webp",
+      "directionCandidate": "NW",
+      "sourceRect": [
+        1172,
+        490,
+        1338,
+        842
+      ],
+      "source": {
+        "size": [
+          190,
+          376
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          178,
+          364
+        ],
+        "alphaSha256": "9dd14ebc5a3a4325e0dfcae9a5632785b383274f1a175f327fd56dc83406fc0e",
+        "sha256": "154f219cef9f61c50f51c56174f79b88cb66196815738ab0f9100d3ebd377541",
+        "bytes": 66936
+      },
+      "native3x": false,
+      "approval": "QA_PENDING",
+      "webp": {
+        "size": [
+          190,
+          376
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          178,
+          364
+        ],
+        "alphaSha256": "9dd14ebc5a3a4325e0dfcae9a5632785b383274f1a175f327fd56dc83406fc0e",
+        "sha256": "a9b9a5975938229a3d91b9731cc2d3f2f4342496f799cb79654599359d2ed3c9",
+        "bytes": 14106
+      }
+    },
+    {
+      "id": "nw-leg-a",
+      "file": "nw-leg-a.webp",
+      "directionCandidate": "NW",
+      "sourceRect": [
+        1377,
+        489,
+        1540,
+        867
+      ],
+      "source": {
+        "size": [
+          187,
+          402
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          175,
+          390
+        ],
+        "alphaSha256": "a2cddcb0044970e35a41802371731ba668265ee3c8764da6614387737ba53c3b",
+        "sha256": "cb491f76660f95d02a25cf7fc0a845104165b5ab1e9fc4f68e5dbfa704377e6f",
+        "bytes": 82399
+      },
+      "native3x": false,
+      "approval": "QA_PENDING",
+      "webp": {
+        "size": [
+          187,
+          402
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          175,
+          390
+        ],
+        "alphaSha256": "a2cddcb0044970e35a41802371731ba668265ee3c8764da6614387737ba53c3b",
+        "sha256": "274e929d6230cbc20ca13952b026a274e8a4bf26d5c89884ad33b6c58396b93c",
+        "bytes": 15030
+      }
+    },
+    {
+      "id": "nw-leg-b",
+      "file": "nw-leg-b.webp",
+      "directionCandidate": "NW",
+      "sourceRect": [
+        1588,
+        494,
+        1746,
+        858
+      ],
+      "source": {
+        "size": [
+          182,
+          388
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          170,
+          376
+        ],
+        "alphaSha256": "c52c894838083583b05119d129dee95bb77bc9fa897f5679085cd08f6ebd240a",
+        "sha256": "dc70d9512c00b02b7d03b2608b26020129ded85a5b2dc3c1d34dbbe42b3df4f8",
+        "bytes": 80491
+      },
+      "native3x": false,
+      "approval": "QA_PENDING",
+      "webp": {
+        "size": [
+          182,
+          388
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          170,
+          376
+        ],
+        "alphaSha256": "c52c894838083583b05119d129dee95bb77bc9fa897f5679085cd08f6ebd240a",
+        "sha256": "5cac9f8fd390939a72a729ceab3af77f98039196b58d735e8fec1f4080e2baef",
+        "bytes": 14892
+      }
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "batch": 51,
+  "boss": "frost-sovereign",
+  "phase": 3,
+  "status": "QA_PENDING",
+  "runtimeApplied": false,
+  "native3x": "UNVERIFIED",
+  "references": {
+    "src/assets/es2/production/bosses/frost-sovereign-phases@3x.webp": "ca359ab9098eb6b7b2e6b7e53e8623c9dc2e4a52",
+    "src/assets/es2/production/bosses/candidates/frost-sovereign-phases-native3x-QA-PENDING.webp": "39a2917e5e049b1e70ab093a21e811d268b5d9fd",
+    "src/assets/es2/production/bosses/candidates/sources/frost-sovereign-master@source.webp": "7565a0008c04f90a1f0610e604f82ee26807defc"
+  },
+  "batch50WebpSHA256": {
+    "wing-left.webp": "0e0a1d132b67b55a61cc27a0ca5eba8501fd9ce2ce02f27ab6fceb732f4895cd",
+    "wing-right.webp": "2125ee66909995e14527c674eec9db168f6c44d787bab1d22e4aa1990522c544"
+  },
+  "batch50PngSHA256": {
+    "left": "b61bb083f05fd42fdde48697eaacfff5b98bbb46071846cb2679a100112074c4",
+    "right": "1142e433a1d47efaddce2e530a8cf47a6cd3cd5a3b849700855781c0e7def1e3"
+  },
+  "parts": [
+    {
+      "id": "wing-root-left",
+      "file": "wing-root-left.webp",
+      "size": [
+        311,
+        613
+      ],
+      "origin": [
+        542,
+        93
+      ],
+      "pivotInWing": [
+        776,
+        397
+      ],
+      "source": "Batch 50 wing-left.png",
+      "pngSHA256": "906e451ff4f26535337208eb2b6b8a283031c7e63c6cef43b755f81b34438a74",
+      "alphaBounds": [
+        12,
+        12,
+        299,
+        601
+      ],
+      "sha256": "0fab57cdb86dc88f7de761f9cd20e9effd1fe5ac8b45d22294aafab97229b8de",
+      "bytes": 71552
+    },
+    {
+      "id": "wing-outer-left",
+      "file": "wing-outer-left.webp",
+      "size": [
+        600,
+        902
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "pivotInWing": [
+        570,
+        320
+      ],
+      "source": "Batch 50 wing-left.png",
+      "pngSHA256": "5a12db6fe7f0330960f449b13c643af95bfa911328328b72fb92ba5b5f3e3988",
+      "alphaBounds": [
+        12,
+        12,
+        588,
+        890
+      ],
+      "sha256": "509b1bf528e922f1efad0019ea3ddb2d69fa4129d0d8725085c00fbb85b05772",
+      "bytes": 247274
+    },
+    {
+      "id": "shoulder-connector-left",
+      "file": "shoulder-connector-left.webp",
+      "size": [
+        633,
+        809
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "pivotInWing": null,
+      "source": "new connector-sheet.png; independently generated",
+      "pngSHA256": "72d301401acec6fe36cbbf05487f5a782102a77acdbd9bc04b91628843591ee6",
+      "alphaBounds": [
+        12,
+        12,
+        621,
+        797
+      ],
+      "sha256": "20c7f08c53fe1aba98111b1e825d83089714fcf1192f1de39e2f38c6b9a33e68",
+      "bytes": 164050
+    },
+    {
+      "id": "wing-root-right",
+      "file": "wing-root-right.webp",
+      "size": [
+        311,
+        611
+      ],
+      "origin": [
+        0,
+        97
+      ],
+      "pivotInWing": [
+        77,
+        397
+      ],
+      "source": "Batch 50 wing-right.png",
+      "pngSHA256": "be85e931ec15136d3a5acbdc68f6a952fa3fdee3655d5ae9865e8ba1d881f9cc",
+      "alphaBounds": [
+        12,
+        12,
+        299,
+        599
+      ],
+      "sha256": "a66d8017cd31f4fbebc762ceb6bb1438b4a692e846121429cd96f5c86bf7f5fb",
+      "bytes": 71422
+    },
+    {
+      "id": "wing-outer-right",
+      "file": "wing-outer-right.webp",
+      "size": [
+        600,
+        902
+      ],
+      "origin": [
+        253,
+        0
+      ],
+      "pivotInWing": [
+        283,
+        320
+      ],
+      "source": "Batch 50 wing-right.png",
+      "pngSHA256": "90a62f6293f8067a5c9c3a4d730c1492fdc4d7915a4baacbfac3082a2ca9316e",
+      "alphaBounds": [
+        12,
+        12,
+        588,
+        890
+      ],
+      "sha256": "bbf13d37e8d47bd18a6dbf2314717222a1a8203c6cf736a6c9ee7bce9c77cf85",
+      "bytes": 246286
+    },
+    {
+      "id": "shoulder-connector-right",
+      "file": "shoulder-connector-right.webp",
+      "size": [
+        632,
+        812
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "pivotInWing": null,
+      "source": "new connector-sheet.png; independently generated",
+      "pngSHA256": "4c6d274639d74cfb87deec383356a07784aad165979bb23bd25b432f5676d2b9",
+      "alphaBounds": [
+        12,
+        12,
+        620,
+        800
+      ],
+      "sha256": "e5ce26e0b3cfdecae7c9687be3490dc63804e593d2f424e14053c65d35be5f99",
+      "bytes": 165952
+    }
+  ],
+  "notes": "Disjoint source-pixel partition, no overlap fill; seams need visual QA. Connector candidates separately generated, no automatic overlay. Native 3x not calibrated.",
+  "connectorSheetSHA256": "33df19138b543b9acd911f2e110ac868a5c780676628708213e4151f65627868"
+}

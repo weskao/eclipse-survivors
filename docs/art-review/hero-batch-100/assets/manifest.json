@@ -1,0 +1,79 @@
+{
+  "batch": 100,
+  "hero": "crimson-paladin",
+  "direction": "N",
+  "status": "QA_PENDING",
+  "approved": false,
+  "rigComplete": false,
+  "runtimeApplied": false,
+  "referencePath": "src/assets/es2/production/heroes/crimson-paladin/candidates/n-2026-11-24-batch-4/source.webp",
+  "referenceGitBlob": "5c1b75842b2eb5e7a3847240981a55986ced226c",
+  "referenceCommit": "8b94e05c2e8a30307d0b809f5232d91cde88f5f9",
+  "referenceBatch": 98,
+  "referencePng": "reference/paladin-N.png",
+  "referencePngSHA256": "31d03528338d9c2211a849680676cc6c88cf2bc197ad03b5f45023b3238412a9",
+  "generatedSource": "reference/generated-leg.png",
+  "generatedSourceSHA256": "17f03f82531e195d5101c228c4a9c0175d8537c6b8f7ddb6790ba67d8cb1f040",
+  "sourceSize": [
+    1024,
+    1536
+  ],
+  "sourceCoreAlphaBounds": [
+    345,
+    35,
+    678,
+    1483
+  ],
+  "kneeSource": [
+    510,
+    725
+  ],
+  "kneeRest": [
+    327,
+    393
+  ],
+  "scale": 0.21,
+  "native3x": "native source crops; runtime envelope not approved",
+  "resampled": false,
+  "note": "One generated rear-view leg candidate, not certified as anatomical or identity match. Two overlapping crops share a provisional knee socket. Existing visible pixels are untouched. Not a complete separate limb drawing; underlay diagnostic only. Source alpha <8 outside outer crop discarded.",
+  "parts": [
+    {
+      "id": "upper-leg-underlay",
+      "png": "upper-leg-underlay.png",
+      "file": "upper-leg-underlay.webp",
+      "rect": [
+        337,
+        27,
+        686,
+        755
+      ],
+      "size": [
+        349,
+        728
+      ],
+      "parent": "leg-screen-right-visible-proximal",
+      "pngSHA256": "27b5d3312f6fba06f1b59a734d01dcc2eced1821e437b4ab76e05cb3640e05cb",
+      "webpSHA256": "a6f8dab7b47caabe5493dda59f0890878d9998dc68012547539ec1a011d644ab",
+      "bytes": 126254
+    },
+    {
+      "id": "lower-leg-underlay",
+      "png": "lower-leg-underlay.png",
+      "file": "lower-leg-underlay.webp",
+      "rect": [
+        337,
+        695,
+        686,
+        1491
+      ],
+      "size": [
+        349,
+        796
+      ],
+      "parent": "leg-screen-right-visible-distal",
+      "pngSHA256": "737861fade13a92c6ab9e0317c169580b6bb5d0e45a9ade0ef1353c688e3b626",
+      "webpSHA256": "63f04f2797f2a0cf4e8fcc490bea79f775aa001ea8d71212e494ee3de5da8c66",
+      "bytes": 96414
+    }
+  ]
+}

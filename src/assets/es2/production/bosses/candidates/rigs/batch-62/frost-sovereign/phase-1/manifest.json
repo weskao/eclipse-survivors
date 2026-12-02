@@ -1,0 +1,118 @@
+{
+  "status": "QA_PENDING",
+  "batch": 62,
+  "boss": "frost-sovereign",
+  "phase": 1,
+  "rigId": "frost-sovereign/phase-1",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "88adc28ced382938462a9eb12d7ba881778feb87",
+  "notes": "Matched lower-robe segmentation study; deliberate waist cut at source y=300; 12px overlap below center, no resizing. Replace mutually exclusive lower robe groups, never duplicate embedded cloth. Pivots and motion pending.",
+  "parts": [
+    {
+      "id": "robe-left",
+      "file": "robe-left.webp",
+      "png": "robe-left.png",
+      "sourcePixels": [
+        184,
+        586
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        172,
+        574
+      ],
+      "crop": [
+        724,
+        300,
+        884,
+        862
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "026aa440bd6bec8b218077ef5dc239d3a7938b047dc148391fc474c2fe5aa741",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "f4c7fa89-e104-4774-9610-ab18167156cd",
+      "sourceSheetPixels": [
+        1774,
+        887
+      ],
+      "sourceSheetSHA256": "017bdb6a41c313266c19ca0c662121f090588392a9241049fc63b3e26e164721",
+      "reviewNotes": "Deliberate lower-robe waist cut and internal segmentation; 12px overlap under central panel. Hidden cloth not authored. Motion and actual 3x density pending.",
+      "segmentation": "Screen-relative sides; align using crop offsets minus 12px guard; center drawn last.",
+      "bytes": 18566,
+      "webpSHA256": "cfe20deb24d6a81204e742dcbc608c54e88e01088d1c0a7d8007828c6ce3f3b5"
+    },
+    {
+      "id": "robe-right",
+      "file": "robe-right.webp",
+      "png": "robe-right.png",
+      "sourcePixels": [
+        182,
+        557
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        170,
+        545
+      ],
+      "crop": [
+        971,
+        300,
+        1129,
+        833
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "9556f9d3ec332ba8868488765106c3c4d6d342c0fc1ced9c776822d4e33379d2",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "f4c7fa89-e104-4774-9610-ab18167156cd",
+      "sourceSheetPixels": [
+        1774,
+        887
+      ],
+      "sourceSheetSHA256": "017bdb6a41c313266c19ca0c662121f090588392a9241049fc63b3e26e164721",
+      "reviewNotes": "Deliberate lower-robe waist cut and internal segmentation; 12px overlap under central panel. Hidden cloth not authored. Motion and actual 3x density pending.",
+      "segmentation": "Screen-relative sides; align using crop offsets minus 12px guard; center drawn last.",
+      "bytes": 17214,
+      "webpSHA256": "be70176a9b161a8fccc28aec35f1f0fae251df25add6fa9db27e469a52ed7671"
+    },
+    {
+      "id": "robe-front",
+      "file": "robe-front.webp",
+      "png": "robe-front.png",
+      "sourcePixels": [
+        170,
+        606
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        158,
+        594
+      ],
+      "crop": [
+        854,
+        300,
+        1000,
+        882
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "159b24754049701f452d13bfc24ee92e03e1daea8ecedafe2397965daa97571a",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "f4c7fa89-e104-4774-9610-ab18167156cd",
+      "sourceSheetPixels": [
+        1774,
+        887
+      ],
+      "sourceSheetSHA256": "017bdb6a41c313266c19ca0c662121f090588392a9241049fc63b3e26e164721",
+      "reviewNotes": "Deliberate lower-robe waist cut and internal segmentation; 12px overlap under central panel. Hidden cloth not authored. Motion and actual 3x density pending.",
+      "segmentation": "Screen-relative sides; align using crop offsets minus 12px guard; center drawn last.",
+      "bytes": 24476,
+      "webpSHA256": "8c1234f1212ab866b0ab5fb9cb2feac98dba025e51a0b9f809af2d55a16bab08"
+    }
+  ]
+}

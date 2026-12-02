@@ -1,0 +1,81 @@
+{
+  "status": "QA_PENDING",
+  "batch": 57,
+  "boss": "frost-sovereign",
+  "phase": 1,
+  "rigId": "frost-sovereign/phase-1",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "d0bbce4be72e4b7a16a441cd5a1a0ba558692a15",
+  "notes": "Original pixels; dominant connected alpha >128 plus 3px fringe; alpha <32 removed; 12px transparent guard. No resizing. Review-only.",
+  "parts": [
+    {
+      "id": "crystal",
+      "file": "crystal.webp",
+      "png": "crystal.png",
+      "sourcePixels": [
+        437,
+        590
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        425,
+        578
+      ],
+      "crop": [
+        126,
+        605,
+        539,
+        1171
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "9e0b86a1d1caa127d4b8aeec6dd8bfb63b1a8ddefbda8a20eb852284d76ecc04",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "bf2b3512-8a90-4d97-88c6-c784fbe35e24",
+      "sourceSheetPixels": [
+        1312,
+        1199
+      ],
+      "sourceSheetSHA256": "4836dcc6000dde1e3ec9471b9903351ed5aa0868fac978d5b6cd760bfb2d0e31",
+      "reviewNotes": "Floating crystal study; not new gameplay.",
+      "bytes": 46930,
+      "webpSHA256": "713892501d8ae0046788b89c3d1885fe605754e622708e6cb87ee263563a5ac6"
+    },
+    {
+      "id": "hand-grip-study",
+      "file": "hand-grip-study.webp",
+      "png": "hand-grip-study.png",
+      "sourcePixels": [
+        409,
+        512
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        397,
+        500
+      ],
+      "crop": [
+        678,
+        664,
+        1063,
+        1152
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "a66580379902a752b43c3c099cf63ecb103f82d241113f45733f500dda0fa7ed",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "bf2b3512-8a90-4d97-88c6-c784fbe35e24",
+      "sourceSheetPixels": [
+        1312,
+        1199
+      ],
+      "sourceSheetSHA256": "4836dcc6000dde1e3ec9471b9903351ed5aa0868fac978d5b6cd760bfb2d0e31",
+      "reviewNotes": "Hand with short embedded handle; study only, not to overlay entire staff or forearm.",
+      "bytes": 39854,
+      "webpSHA256": "5a96c3b920e32dcc59666464bb2429baf16107dea51317cac72bca9ed4eec559"
+    }
+  ]
+}

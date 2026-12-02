@@ -1,0 +1,47 @@
+{
+  "status": "QA_PENDING",
+  "batch": 49,
+  "boss": "eclipse-seraph",
+  "phase": 1,
+  "rigId": "eclipse-seraph/phase-1",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "sourceGenerationId": "a925eed6-f180-42f3-af0f-e8e6c291af48",
+  "sourceSheetPixels": [
+    1536,
+    1024
+  ],
+  "sourceSheetSHA256": "73772fc2993cf5a669150014855bb2ce558191be941e27aad2895ac9fc74ddcb",
+  "canonicalRef": "fa84b38958369402583c578cf0621bfb1124c218",
+  "notes": "Higher-resolution attachment study, original pixels only, connected solid-alpha component plus 3 px fringe, 12 px transparent guard. No scaling. Torso/cloth overlap, edges, pivots, staff grip and actual native 3x display envelope pending. Does not replace earlier assets automatically.",
+  "parts": [
+    {
+      "id": "torso",
+      "file": "torso.webp",
+      "png": "torso.png",
+      "sourcePixels": [
+        571,
+        1031
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        559,
+        1019
+      ],
+      "crop": [
+        140,
+        3,
+        687,
+        1010
+      ],
+      "sourceSolidEdgeContact": false,
+      "sourceNearEdge": false,
+      "pngSHA256": "ae118475e9f095c83a463b03abb7f2e0f9abb80225aed0d866fee35ca59af5b4",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 133482,
+      "webpSHA256": "e587707e9f2f557be71d287cd5da8cbe08aec55f7646e0f9a3d1dd1ded77914d"
+    }
+  ]
+}
