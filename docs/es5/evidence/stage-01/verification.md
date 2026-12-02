@@ -53,3 +53,7 @@ Base 0df86dcba82a6f3a5962201ea6a83d7358edc300; original controller blob 2a9d94af
 ## Complete Stage 01 exact-code-HEAD regression verification
 
 At 0a498c3a3955cb578959595d25644452c0ab6785, ordinary CI #46671633111 completed successfully and ecosystem #46671633078 all six jobs succeeded after individual browser reruns. Verify 142802001746: 283 files, 2850 passed/29 skipped, balance.test.ts 10/10, native 3x contracts passed, typecheck/build/release checks passed. Chromium 142802083692 seven viewport assertions, WebKit landscape 142801998310 two, portrait and large also succeeded; actual Hall runner retains stationary-pointer scroll preserves selection assertion. Mark two original narrow historical CI/repair subtasks only. New documentation HEAD still needs its own CI; S01-14, paired balance, real device and full release scope stay open. No runtime or workflow changes.
+
+
+## Finite audio graph lifetime
+Base 95f750ade62220727df786cfe86e492fadf0097e. Added fake-context regression before changing graph lifetime. Extracted actual tone allocator + cleanup helper: RED source/gain remained connected, GREEN both disconnected, shared bus retained, handler cleared. Existing PCM cache retained for reuse; transient oscillator/gain, noise/filter/gain and finite Foley/Hall/hero sample nodes disconnect on ended without extra timers. Full Vitest/typecheck and long-run device memory QA pending.

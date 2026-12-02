@@ -12,9 +12,12 @@ export class FakeParam {
 export class FakeNode {
   readonly targets: object[] = []
   connect(dest: object): void { this.targets.push(dest) }
+  disconnect(): void { this.targets.length = 0 }
 }
 
 export class FakeOscillator extends FakeNode {
+  onended: ((event: Event) => void) | null = null
+  finish(): void { this.onended?.(new Event('ended')) }
   type: OscillatorType = 'sine'
   readonly frequency = new FakeParam()
   startedAt: number | null = null
@@ -40,6 +43,8 @@ export class FakeBuffer {
 }
 
 export class FakeBufferSource extends FakeNode {
+  onended: ((event: Event) => void) | null = null
+  finish(): void { this.onended?.(new Event('ended')) }
   buffer: FakeBuffer | null = null
   loop = false
   offset = 0
