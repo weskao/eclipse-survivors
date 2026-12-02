@@ -75,3 +75,7 @@ Base 2120727378393e5d266ed4ba94851739348c1674. Candidate Endless only: existing 
 
 ## M03 variant and elite assault composition (2026-12-02)
 Actual extracted scheduler and composition function, real balance JSON, minimal director/spawn fixtures: RED 2 failed / 2 passed → GREEN 4/4. Candidate variant and elite epochs now select ranged and elite assault rosters in the actual legacy/faction pulse, without extra waves, changed cadence or actor budget. Phase follows simulation time rather than stale HUD snapshot. Normal Endless and recovery preserved. Existing identities/affixes intentionally reused, not final authored variant assets. Integrated Vitest/CI, hazard epoch, balance and player acceptance pending.
+
+
+## M03 reducer callback compatibility (2026-12-02)
+Exact CI #46803178152 verify 143194551586 failed TS2322/TS2769 in evaluator.test.ts: Array.reduce supplies an index as argument three; it also accidentally enabled the truthy candidate flag. RED actual extracted reducer with real modes JSON: ordinary Endless phantom boss receipt incremented to 1. GREEN ordinary callback remains at 0. Preserve the two-argument public reducer; isolated runtime explicitly selects the candidate reducer. Real Vitest regression added; full CI pending. No test weakened or settlement enabled.

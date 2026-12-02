@@ -91,7 +91,16 @@ function finish(s: ObjectiveState): ObjectiveState {
 }
 
 /** Pure reducer: same state + event always yields same result. All terminal states are final. */
-export function advanceObjective(state: ObjectiveState, event: ObjectiveEvent, endlessAbyss = false): ObjectiveState {
+export function advanceObjective(state: ObjectiveState, event: ObjectiveEvent): ObjectiveState {
+  return reduceObjective(state, event, false)
+}
+
+/** Only the explicitly configured isolated host can use recurring boss receipts. */
+export function advanceEndlessAbyssObjective(state: ObjectiveState, event: ObjectiveEvent): ObjectiveState {
+  return reduceObjective(state, event, true)
+}
+
+function reduceObjective(state: ObjectiveState, event: ObjectiveEvent, endlessAbyss = false): ObjectiveState {
   if (state.status !== 'active') return state
   const rule = getObjectiveMode(state.mode)
   switch (event.type) {

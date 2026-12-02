@@ -3,7 +3,7 @@ import { BALANCE } from '../../config'
 import type { Mob } from '../../types'
 import { getObjectiveMode, type ObjectiveModeId } from '../modes/definitions'
 import {
-  advanceObjective, createObjectiveState, evaluateObjective, getObjectiveDifficulty, describeEndlessEpoch, describeChaosRotation,
+  advanceObjective, advanceEndlessAbyssObjective, createObjectiveState, evaluateObjective, getObjectiveDifficulty, describeEndlessEpoch, describeChaosRotation,
   type ObjectiveDifficulty, type ObjectiveEvaluation, type ObjectiveState,
 } from './evaluator'
 
@@ -79,7 +79,7 @@ export function createObjectiveRuntime(
   function active(): boolean { return playing && state.status === 'active' }
 
   function apply(event: Parameters<typeof advanceObjective>[1]): boolean {
-    const next = advanceObjective(state, event, endlessAbyss)
+    const next = (endlessAbyss ? advanceEndlessAbyssObjective : advanceObjective)(state, event)
     if (next === state) return false
     state = next
     if (!completed && state.status !== 'active') {

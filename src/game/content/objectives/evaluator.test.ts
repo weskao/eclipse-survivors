@@ -169,3 +169,10 @@ describe('seeded Chaos Rotation advance notice', () => {
     expect(getObjectiveDifficulty(state).nextModifier).toBeUndefined()
   })
 })
+
+
+it('ordinary reducer callbacks cannot accidentally enable candidate boss receipts',()=>{
+  const result=apply('endless-eclipse',[tick(540),boss(1)])
+  expect(result.bosses).toBe(0)
+  expect(result.status).toBe('active')
+})
