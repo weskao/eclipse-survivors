@@ -10,7 +10,7 @@ describe('isolated mastery and effective stat oaths', () => {
     expect(()=>resolveMasteryRunConfig('quick','d3',['d3'],[])).toThrow()
     expect(()=>resolveMasteryRunConfig('standard','d3',[],[])).toThrow()
     expect(()=>resolveMasteryRunConfig('standard','d3',['d3'],['furious-legion','furious-legion'])).toThrow()
-    expect(()=>resolveMasteryRunConfig('standard','d3',['d3'],['awakened-kings'])).toThrow()
+    expect(()=>resolveMasteryRunConfig('standard','d3',['d3'],['unknown-oath'])).toThrow()
     expect(()=>resolveRunConfig('standard','d3' as never,true,['d1'])).toThrow()
   })
   it('resolves capped mode plus tier plus effective oath exactly once in the real spawn path', () => {
@@ -91,4 +91,17 @@ it('admits A07 and A10 only as mutually exclusive Standard candidates, with effe
       expect(()=>resolveMasteryRunConfig(mode,'d3',['d3'],[id])).toThrow()
   }
   expect(()=>resolveMasteryRunConfig('standard','d3',['d3'],['soul-sanctum','eclipse-corruption'])).toThrow()
+})
+
+it('admits A09 and A12 only in isolated Standard and requires A09 for A12',()=>{
+  const baseline=resolveMasteryRunConfig('standard','d3',['d3'],[])
+  const a=resolveMasteryRunConfig('standard','d3',['d3'],['awakened-kings'])
+  const b=resolveMasteryRunConfig('standard','d3',['d3'],['final-trial','awakened-kings'])
+  expect(a.modifiers).toEqual(baseline.modifiers)
+  expect(b.modifiers).toEqual(baseline.modifiers)
+  expect(a.eligibleRewardBonus).toBeCloseTo(.24)
+  expect(b.eligibleRewardBonus).toBeCloseTo(.36)
+  expect(()=>resolveMasteryRunConfig('standard','d3',['d3'],['final-trial'])).toThrow()
+  expect(()=>resolveMasteryRunConfig('endless','d3',['d3'],['awakened-kings'])).toThrow()
+  expect(()=>resolveMasteryRunConfig('standard','d3',['d3'],['awakened-kings','final-trial','soul-sanctum','chaos-gate','iron-legion'])).toThrow()
 })

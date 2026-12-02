@@ -31,3 +31,14 @@ describe('AT03 unique trial geometry',()=>{
     expect(c.shape).toBe('circle');expect(c.radius).toBe(115)
   })
 })
+
+it('creates split beams and a terminal ring with matching collision and a safe center',()=>{
+  const beam={...base,shape:'beam' as const,x:0,y:0,angle:0,width:30,length:500}
+  const split=trialGeometry([beam],{pattern:'split-beam',offset:Math.PI/6},0,hero,boss)
+  expect(split.map(v=>v.angle)).toEqual([-Math.PI/6,Math.PI/6])
+  expect(split.every(v=>!intersectsTelegraph(v,200,0,15))).toBe(true)
+  const terminal=trialGeometry([base],{pattern:'terminal-ring',offset:70},0,hero,boss)[0]!
+  expect(terminal.shape).toBe('ring')
+  expect(intersectsTelegraph(terminal,hero.x,hero.y,15)).toBe(false)
+  expect(intersectsTelegraph(terminal,hero.x+80,hero.y,15)).toBe(true)
+})

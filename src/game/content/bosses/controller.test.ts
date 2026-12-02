@@ -581,3 +581,46 @@ describe('Stage 07 explicit mastery pattern candidate',()=>{
     expect(ordinary.controller.snapshot(ordinary.state).telegraphs[0]?.attackId).toBe(BOSS_DEFINITIONS[id].phases[0][0])
   })
 })
+
+describe('isolated A09 and A12 boss mechanics',()=>{
+  it.each([['abyss-monarch','d3'],['frost-sovereign','d3'],['infernal-titan','d4'],['eclipse-seraph','d5']] as const)('%s alternates additional independently warned attacks',(id,tier)=>{
+    const {state,hooks,controller}=setup(true,true,true)
+    state.runMode='standard'
+    state.difficulty=resolveMasteryRunConfig('standard',tier,[tier],['awakened-kings'])
+    state.hero!.inv=100
+    const boss=controller.spawn(state,id,{x:180,y:0},hooks)!
+    expect(boss.max).toBe(Math.round(BALANCE.bosses.masteryHealthCandidate[id]*state.difficulty.modifiers.enemyHp))
+    controller.tick(state,.01,hooks)
+    const first=controller.snapshot(state).telegraphs.find(t=>t.stage==='warning')!
+    expect(first.attackId).toBe(BALANCE.bosses.mythicTrial.bosses[id].phases[0]!.attack)
+    controller.tick(state,3,hooks)
+    controller.tick(state,3,hooks)
+    const second=controller.snapshot(state).telegraphs.filter(t=>t.stage==='warning')
+    expect(second.length).toBeGreaterThan(0)
+    expect(second.every(t=>t.attackId===BALANCE.bosses.bossOathCandidates[id].phases[0]!.attack)).toBe(true)
+    expect(second[0]!.attackId).not.toBe(first.attackId)
+  })
+  it('issues the terminal safe-pocket attack once at phase three before resuming the normal sequence',()=>{
+    const {state,hooks,controller}=setup(true,true,true)
+    state.runMode='standard'
+    state.difficulty=resolveMasteryRunConfig('standard','d4',['d4'],['awakened-kings','final-trial'])
+    state.hero!.inv=100
+    const boss=controller.spawn(state,'infernal-titan',{x:180,y:0},hooks)!
+    boss.hp=boss.max*.2
+    controller.tick(state,.01,hooks)
+    controller.tick(state,.9,hooks)
+    controller.tick(state,.9,hooks)
+    const terminal=controller.snapshot(state).telegraphs.find(t=>t.stage==='warning')!
+    expect(terminal.attackId).toBe('titan-rage')
+    expect(terminal.shape).toBe('ring')
+    expect(intersectsTelegraph(terminal,state.hero!.x,state.hero!.y,15)).toBe(false)
+    controller.tick(state,3,hooks)
+    controller.tick(state,3,hooks)
+    expect(controller.snapshot(state).telegraphs.find(t=>t.stage==='warning')?.shape).toBe('circle')
+    controller.tick(state,3,hooks)
+    controller.tick(state,3,hooks)
+    expect(controller.snapshot(state).telegraphs.find(t=>t.stage==='warning')?.attackId).toBe('ember-line')
+    controller.reset(state)
+    expect(controller.snapshot(state).telegraphs).toHaveLength(0)
+  })
+})

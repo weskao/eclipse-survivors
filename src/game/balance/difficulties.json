@@ -110,6 +110,12 @@
       "damage": 12
     }
   },
+  "bossOathCandidate": {
+    "points": {
+      "awakened-kings": 3,
+      "final-trial": 4
+    }
+  },
   "oathRewardPerPoint": 0.03,
   "oathPointCap": 12,
   "masteryRewardCap": 0.76

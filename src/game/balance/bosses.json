@@ -290,6 +290,104 @@
       "damage": 22
     }
   },
+  "bossOathCandidates": {
+    "abyss-monarch": {
+      "phases": [
+        {
+          "attack": "abyss-collapse",
+          "pattern": "sector",
+          "offset": 0.5235987755982988
+        },
+        {
+          "attack": "abyss-collapse",
+          "pattern": "sector",
+          "offset": 1.0471975511965976
+        },
+        {
+          "attack": "darkness-field",
+          "pattern": "cluster",
+          "offset": 160
+        }
+      ],
+      "terminal": {
+        "attack": "darkness-field",
+        "pattern": "terminal-ring",
+        "offset": 70
+      }
+    },
+    "frost-sovereign": {
+      "phases": [
+        {
+          "attack": "glacial-ring",
+          "pattern": "alternating-ring",
+          "offset": 0
+        },
+        {
+          "attack": "winter-burst",
+          "pattern": "double-slam",
+          "offset": 0
+        },
+        {
+          "attack": "glacial-ring",
+          "pattern": "alternating-ring",
+          "offset": 0
+        }
+      ],
+      "terminal": {
+        "attack": "winter-burst",
+        "pattern": "terminal-ring",
+        "offset": 75
+      }
+    },
+    "infernal-titan": {
+      "phases": [
+        {
+          "attack": "ember-line",
+          "pattern": "split-beam",
+          "offset": 0.6283185307179586
+        },
+        {
+          "attack": "flame-wave",
+          "pattern": "alternating-ring",
+          "offset": 0
+        },
+        {
+          "attack": "ember-line",
+          "pattern": "split-beam",
+          "offset": 0.7853981633974483
+        }
+      ],
+      "terminal": {
+        "attack": "titan-rage",
+        "pattern": "terminal-ring",
+        "offset": 95
+      }
+    },
+    "eclipse-seraph": {
+      "phases": [
+        {
+          "attack": "radiant-lance",
+          "pattern": "split-beam",
+          "offset": 0.5235987755982988
+        },
+        {
+          "attack": "twilight-ground",
+          "pattern": "cluster",
+          "offset": 160
+        },
+        {
+          "attack": "eclipse-wedge",
+          "pattern": "sector",
+          "offset": 0.7853981633974483
+        }
+      ],
+      "terminal": {
+        "attack": "seraph-finale",
+        "pattern": "terminal-ring",
+        "offset": 170
+      }
+    }
+  },
   "mythicTrial": {
     "minimumWindup": 1.5,
     "bosses": {

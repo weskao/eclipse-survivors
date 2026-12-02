@@ -55,6 +55,11 @@ export function resolveMasteryRunConfig(mode: RunModeId, difficulty: MasteryDiff
   let chaosGate=false
   let eternalHunter=false
   for(const id of requested) {
+    if(id==='awakened-kings'||id==='final-trial') {
+      if(mode!=='standard'||(id==='final-trial'&&!requested.includes('awakened-kings')))throw new RangeError('Boss oath incompatible')
+      points+=config.bossOathCandidate.points[id]
+      continue
+    }
     if (id==='soul-sanctum' || id==='eclipse-corruption') {
       if (mode!=='standard' || requested.includes(id==='soul-sanctum'?'eclipse-corruption':'soul-sanctum')) throw new RangeError('Environmental oath incompatible')
       points+=config.environmentOathCandidates[id].points

@@ -394,15 +394,27 @@ export function createBossEncounterController(observer: BossEncounterObserver = 
   function warn(e: Encounter): void {
     const definition = BOSS_DEFINITIONS[e.id]
     const attacks = definition.phases[e.phase - 1]
-    const rule = options.mythicPatterns && options.masteryHealthCandidate ? BALANCE.bosses.mythicTrial.bosses[e.id].phases[e.phase-1] as MythicPatternRule & {attack:BossAttackId} : undefined
+    let rule = options.mythicPatterns && options.masteryHealthCandidate ? BALANCE.bosses.mythicTrial.bosses[e.id].phases[e.phase-1] as MythicPatternRule & {attack:BossAttackId} : undefined
     const turn=e.turn++
+    let patternTurn=turn
+    const difficulty=e.state.difficulty
+    if(rule&&difficulty&&'oaths' in difficulty&&difficulty.oaths.includes('awakened-kings')) {
+      const extra=BALANCE.bosses.bossOathCandidates[e.id]
+      const terminal=e.phase===3&&difficulty.oaths.includes('final-trial')
+      if(terminal&&turn===0)rule=extra.terminal as MythicPatternRule & {attack:BossAttackId}
+      else {
+        const index=terminal?turn-1:turn
+        if(index%2===1)rule=extra.phases[e.phase-1] as MythicPatternRule & {attack:BossAttackId}
+        patternTurn=Math.floor(index/2)
+      }
+    }
     const attackId = rule?.attack ?? attacks[turn % attacks.length]!
     e.poiseDamage = 0
     const hero = e.state.hero!
     const attack: BossAttack = BOSS_ATTACKS[attackId]
     const duration=rule?Math.max(attack.windup,BALANCE.bosses.mythicTrial.minimumWindup):attack.windup
     const base=makeTelegraphs(e,attackId,hero,definition.color)
-    e.windup={attackId,duration,mythic:!!rule,remaining:duration,telegraphs:rule?trialGeometry(base,rule,turn,hero,e.boss):base}
+    e.windup={attackId,duration,mythic:!!rule,remaining:duration,telegraphs:rule?trialGeometry(base,rule,patternTurn,hero,e.boss):base}
     notify({type:'warning',boss:e.id,phase:e.phase,attack:attackId,...(rule?{warningSeconds:duration}:{})})
   }
 

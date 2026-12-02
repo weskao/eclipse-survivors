@@ -15,14 +15,14 @@ type CombatStats = Pick<JobDef, 'hp' | 'speed' | 'damage' | 'delay' | 'range'>
  * Treat imported balance values as immutable during a run.
  */
 export const BALANCE = Object.freeze(tuning satisfies {
-  difficulties: { tiers: Record<'d0' | 'd1' | 'd2', { enemyHp: number; enemyDamage: number; enemySpeed: number; spawnFrequency: number; eligibleRewardBonus: number }>; caps: { enemyHp: number; enemyDamage: number; enemySpeed: number; spawnFrequency: number }; healingOathCandidate: { multiplier: number; points: number }; rerollOathCandidate: { reduction: number; points: number }; bloodMoonOathCandidate: { points: number }; chaosGateOathCandidate: { points: number }; eternalHunterOathCandidate: { points: number; periodPulses: number; maxShare: number; pursuitKinds: readonly string[] }; environmentOathCandidates: Record<'soul-sanctum'|'eclipse-corruption', { points:number; firstWarningAt:number; periodSeconds:number; warningSeconds:number; releaseVisualSeconds:number; radius:number; innerRadius:number; damage:number }> }
+  difficulties: { tiers: Record<'d0' | 'd1' | 'd2', { enemyHp: number; enemyDamage: number; enemySpeed: number; spawnFrequency: number; eligibleRewardBonus: number }>; caps: { enemyHp: number; enemyDamage: number; enemySpeed: number; spawnFrequency: number }; healingOathCandidate: { multiplier: number; points: number }; rerollOathCandidate: { reduction: number; points: number }; bloodMoonOathCandidate: { points: number }; chaosGateOathCandidate: { points: number }; eternalHunterOathCandidate: { points: number; periodPulses: number; maxShare: number; pursuitKinds: readonly string[] }; environmentOathCandidates: Record<'soul-sanctum'|'eclipse-corruption', { points:number; firstWarningAt:number; periodSeconds:number; warningSeconds:number; releaseVisualSeconds:number; radius:number; innerRadius:number; damage:number }>; bossOathCandidate: { points: Record<'awakened-kings'|'final-trial',number> } }
   heroes: { classic: Record<JobId, CombatStats>; special: Record<SpecializationId, CombatStats>; specialCooldowns: Record<SpecializationId, number> }
   progression: { rarityWeights: Record<SkillRarity, number> }
   skills: { maxLevels: Record<UpgradeId, number> }
   weapons: { intervals: Record<WeaponKey, number> }
   events: { weights: Record<WorldEventKind, number> }
   enemies: { baseHp: Record<MobType, number>; contactDamage: Record<MobType | keyof typeof tuning.enemies.factions | BossId, number> }
-  bosses: { masteryHealthCandidate: Record<BossId, number>; health: Record<BossId, number>; contactDamage: number; summonDamage: number }
+  bosses: { bossOathCandidates: Record<BossId,{ phases: readonly { attack: string; pattern: string; offset:number }[]; terminal: { attack:string; pattern:string; offset:number } }>; masteryHealthCandidate: Record<BossId, number>; health: Record<BossId, number>; contactDamage: number; summonDamage: number }
   modes: { objectives: Record<ObjectiveModeId, {
     timeLimitSeconds: number | null; surviveSeconds: number | null
     bossReadySeconds: number[]; relicReadySeconds: number[]

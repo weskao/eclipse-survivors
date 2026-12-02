@@ -1,7 +1,7 @@
 import type { BossTelegraph } from './controller'
 import type { Point } from '../../types'
 
-export type MythicPatternRule = Readonly<{ pattern: 'cluster' | 'sector' | 'double-slam' | 'alternating-ring'; offset: number }>
+export type MythicPatternRule = Readonly<{ pattern: 'cluster' | 'sector' | 'double-slam' | 'alternating-ring' | 'split-beam' | 'terminal-ring'; offset: number }>
 
 /** Reuse the existing warning/hit geometry; every added hit is visible before release. */
 export function trialGeometry(base: BossTelegraph[], rule: MythicPatternRule, turn: number, hero: Point, boss: Point): BossTelegraph[] {
@@ -22,5 +22,9 @@ export function trialGeometry(base: BossTelegraph[], rule: MythicPatternRule, tu
     }
     case 'alternating-ring':
       return turn % 2 ? [{ ...first, shape: 'circle', radius: first.innerRadius, innerRadius: 0 }] : base
+    case 'split-beam':
+      return [-1,1].map(sign=>({...first,angle:first.angle+sign*rule.offset}))
+    case 'terminal-ring':
+      return [{...first,shape:'ring',x:hero.x,y:hero.y,innerRadius:rule.offset}]
   }
 }
