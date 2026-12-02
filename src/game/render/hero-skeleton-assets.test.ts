@@ -32,6 +32,65 @@ interface RigProvenance {
   bytes?: number
   decodedBytesRgba8?: number
   alphaSha256?: string
+  packer?: string
+  authoredBodyBounds?: number[]
+  minimumNative3xReference?: number[]
+  gutter?: number
+  referenceRun?: {
+    atlas: { path: string; sha256: string; pixels: number[] }
+    originalSheet: { path: string; sha256: string; pixels: number[] }
+    supersedesReviewAtlasSha256: string
+  }
+}
+
+type SourcedBone = HeroRigClip['bones'][number] & {
+  authoredPixels?: number[]
+  sourceCrop?: number[]
+  sourcePngDimensions?: number[]
+  sourcePngSha256?: string
+  drawSize?: readonly number[]
+}
+
+function checkGeneratedClip(clip: HeroRigClip, provenance: RigProvenance) {
+  expect(provenance.packer).toBe('es4-hero-rig-pack-v1')
+  expect(provenance.gutter).toBe(4)
+  expect(clip.native3x).toBe(true)
+  const minimum = clip.display.map(size => Math.ceil(3 * size))
+  expect(provenance.minimumNative3xReference).toEqual(minimum)
+  for (const [axis, nativeMinimum] of minimum.entries()) {
+    expect(clip.reference[axis]).toBeGreaterThanOrEqual(nativeMinimum)
+    const bounds = provenance.authoredBodyBounds!
+    expect(bounds[axis + 2]! - bounds[axis]!).toBeGreaterThanOrEqual(nativeMinimum - 1e-9)
+  }
+  expect(clip.atlas.every(size => size <= 1152)).toBe(true)
+  expect(clip.atlas[0] * clip.atlas[1] * 4).toBeLessThanOrEqual(5 * 1024 * 1024)
+  const rects: Array<readonly number[]> = []
+  for (const [index, bone] of (clip.bones as readonly SourcedBone[]).entries()) {
+    if (!bone.rect) continue
+    const [x, y, width, height] = bone.rect
+    expect(bone.sourcePngSha256).toMatch(hexDigest)
+    expect(bone.authoredPixels).toEqual([width, height])
+    const crop = bone.sourceCrop!
+    for (const [axis, native] of [width, height].entries()) {
+      expect(crop[axis]).toBeGreaterThanOrEqual(0)
+      expect(crop[axis + 2]).toBeLessThanOrEqual(bone.sourcePngDimensions![axis]!)
+      expect(crop[axis + 2]! - crop[axis]!).toBe(native)
+      const display = (bone.drawSize?.[axis] ?? native) * clip.display[axis]! / clip.reference[axis]!
+      expect(native + 1e-9).toBeGreaterThanOrEqual(3 * display)
+      expect(bone.origin![axis]!).toBeGreaterThanOrEqual(-1e-9)
+      expect(bone.origin![axis]! + (bone.drawSize?.[axis] ?? native)).toBeLessThanOrEqual(clip.reference[axis]! + 1e-9)
+    }
+    expect(x).toBeGreaterThanOrEqual(4)
+    expect(y).toBeGreaterThanOrEqual(4)
+    expect(x + width + 4).toBeLessThanOrEqual(clip.atlas[0])
+    expect(y + height + 4).toBeLessThanOrEqual(clip.atlas[1])
+    for (const [a, b, w, h] of rects) {
+      expect(x + width + 8 <= a! || a! + w! + 8 <= x || y + height + 8 <= b! || b! + h! + 8 <= y,
+        `atlas padding around bone ${index}`).toBe(true)
+    }
+    rects.push(bone.rect)
+  }
+  expect(rects.length).toBeGreaterThan(0)
 }
 
 describe('documented ES4 hero rig assets', () => {
@@ -41,6 +100,9 @@ describe('documented ES4 hero rig assets', () => {
       manifests.map(file => join(dirname(file), 'hero-rig-atlas.webp')).sort(),
     )
     const covered = new Set<string>()
+    const authoredRuns = new Set<string>()
+    const authoredBasics = new Set<string>()
+    const authoredSpecials = new Set<string>()
     const facings = new Set<string>()
     for (const file of manifests) {
       const clip = JSON.parse(readFileSync(join(root, file), 'utf8')) as HeroRigClip
@@ -50,10 +112,20 @@ describe('documented ES4 hero rig assets', () => {
       expect(facing).toBeDefined()
       if (folder !== 'manifest.json') expect(facing).toBe(folder)
       expect(facings.has(`${clip.hero}/${facing}`)).toBe(false)
+      expect(clip.poses).toContain('idle')
+      expect(clip.native3x).toBe(true)
+      if (clip.poses.includes('run')) authoredRuns.add(clip.hero)
+      const basicPose = clip.hero === 'wizard' || clip.hero === 'spirit-summoner' ? 'cast' : 'attack'
+      if (clip.poses.includes(basicPose)) authoredBasics.add(clip.hero)
+      if (clip.poses.includes('special')) authoredSpecials.add(clip.hero)
       covered.add(clip.hero)
       facings.add(`${clip.hero}/${facing}`)
     }
     expect([...covered].sort()).toEqual(heroIds)
+    expect(facings.size).toBe(heroIds.length * 8)
+    expect([...authoredRuns].sort()).toEqual(heroIds)
+    expect([...authoredBasics].sort()).toEqual(heroIds)
+    expect([...authoredSpecials].sort()).toEqual(heroIds)
   })
 
   it.each(manifests)('verifies canonical provenance and atlas fingerprint for %s', file => {
@@ -64,7 +136,8 @@ describe('documented ES4 hero rig assets', () => {
     const { provenance, integrity } = clip
     const source = provenance.source ?? provenance.canonicalWebp!
     const northRun = file === 'shadowblade/n/manifest.json'
-    expect(source).toBe(northRun
+    const legacyNorthRun = northRun && !provenance.packer
+    expect(source).toBe(legacyNorthRun
       ? 'src/assets/es2/production/heroes/shadowblade/candidates/n-2026-11-24-batch-5/source.webp'
       : ['knight', 'ranger', 'wizard'].includes(clip.hero)
         ? `src/assets/${clip.hero}.webp`
@@ -77,9 +150,12 @@ describe('documented ES4 hero rig assets', () => {
       expect(provenance.sourceDimensions).toEqual([1792, 1792])
     }
     expect(clip.approval).toBe('QA_PENDING')
-    expect(clip.native3x).toBe(false)
-    expect(clip.poses).toEqual(northRun ? ['run'] : ['idle'])
-    if (northRun) {
+    if (provenance.packer) checkGeneratedClip(clip, provenance)
+    else {
+      expect(clip.native3x).toBe(false)
+      expect(clip.poses).toEqual(legacyNorthRun ? ['run'] : ['idle'])
+    }
+    if (legacyNorthRun) {
       expect(clip.hero).toBe('shadowblade')
       expect(clip.direction).toBe(6)
       expect(clip.bones).toHaveLength(13)
@@ -88,6 +164,24 @@ describe('documented ES4 hero rig assets', () => {
       expect(clip.bones.filter(bone => bone.role === 'shin')).toHaveLength(2)
       expect(clip.atlas.every(size => size <= 1024)).toBe(true)
       expect(clip.reference).toEqual([930, 1045])
+    } else if (northRun) {
+      expect(clip.hero).toBe('shadowblade')
+      expect(clip.direction).toBe(6)
+      expect(clip.poses).toEqual(expect.arrayContaining(['idle', 'run']))
+      const old = provenance.referenceRun!
+      expect(old.supersedesReviewAtlasSha256).toBe('746287e6b3d1fd0c7943a3c061196ffdeddff13b51fc989a32126c2f946f76b5')
+      expect(old.atlas.path).toBe('src/assets/es2/production/heroes/shadowblade/candidates/n-2026-11-24-batch-5/run-n-4frames@3x.webp')
+      for (const source of [old.atlas, old.originalSheet]) {
+        expect(hash(readFileSync(source.path))).toBe(source.sha256)
+        expect(source.pixels.every(value => value > 1000)).toBe(true)
+      }
+      const shins = clip.bones.filter(bone => bone.role === 'shin')
+      expect(shins).toHaveLength(2)
+      for (const shin of shins) {
+        expect(clip.bones[shin.parent]?.role).toBe('thigh')
+        expect(shin.angles?.run?.length).toBeGreaterThanOrEqual(3)
+        expect(clip.bones.some(bone => bone.role === 'foot' && clip.bones[bone.parent] === shin)).toBe(true)
+      }
     }
     expect(clip.atlas[0] * clip.atlas[1] * 4).toBe(integrity?.decodedAtlasBytes ?? provenance.decodedBytesRgba8)
     expect(integrity?.decodedAlphaSha256 ?? provenance.alphaSha256).toMatch(hexDigest)
