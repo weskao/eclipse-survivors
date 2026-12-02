@@ -737,10 +737,16 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
         hold.at(-1).frame < release.frame && frames.filter(({ draw }) => draw.action.effect).length === 1,
       label + ' did not paint first natural windup, hold and release in order')
       // A 30ms hold can validly yield one paint. Never stretch it to get more.
+      for (const samples of [windup, hold]) {
+        assert.ok(samples.every(({ draw }, index) => index === 0 ||
+          draw.action.actionPhase >= samples[index - 1].draw.action.actionPhase),
+          `${label} preparation phase went backwards`)
+      }
       for (const { draw } of [...windup, ...hold]) {
         assert.ok(Number.isFinite(draw.action.actionPhase) && draw.action.actionPhase >= 0 &&
           draw.action.actionPhase <= 1 && !draw.action.shots.length && !draw.action.swipes.length &&
-          !draw.action.effect && draw.action.damageDelta === 0 && draw.action.targetHp === baselineHp,
+          !draw.action.effect && !draw.action.specialEffects.length && draw.action.damageDelta === 0 &&
+          draw.action.targetHp === baselineHp,
         label + ' emitted damage or an attack effect during preparation')
       }
       assert.ok(release.draw.action.effect && Number.isFinite(baselineHp) && action.targetHp < baselineHp &&
