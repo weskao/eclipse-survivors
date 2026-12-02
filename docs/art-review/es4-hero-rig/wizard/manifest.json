@@ -19,7 +19,9 @@
     "idle",
     "run",
     "cast",
-    "special"
+    "special",
+    "windup",
+    "hold"
   ],
   "asset": "hero-rig-atlas.webp",
   "bones": [
@@ -130,6 +132,46 @@
           [
             1,
             0
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.19,
+            0.004
+          ],
+          [
+            0.49,
+            0.011
+          ],
+          [
+            0.75,
+            0.018
+          ],
+          [
+            1,
+            0.023
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.023
+          ],
+          [
+            0.32,
+            0.024
+          ],
+          [
+            0.63,
+            0.02
+          ],
+          [
+            1,
+            0.013
           ]
         ]
       },
@@ -711,6 +753,46 @@
             1,
             0
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.19,
+            -0.007
+          ],
+          [
+            0.49,
+            -0.018
+          ],
+          [
+            0.75,
+            -0.025
+          ],
+          [
+            1,
+            -0.028
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            -0.028
+          ],
+          [
+            0.32,
+            -0.026
+          ],
+          [
+            0.63,
+            -0.022
+          ],
+          [
+            1,
+            -0.015
+          ]
         ]
       },
       "origin": [
@@ -850,6 +932,46 @@
           [
             1,
             0
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.19,
+            0.005
+          ],
+          [
+            0.49,
+            0.012
+          ],
+          [
+            0.75,
+            0.02
+          ],
+          [
+            1,
+            0.025
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.025
+          ],
+          [
+            0.32,
+            0.024
+          ],
+          [
+            0.63,
+            0.018
+          ],
+          [
+            1,
+            0.011
           ]
         ]
       },
@@ -991,6 +1113,46 @@
             1,
             0
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.19,
+            0.027
+          ],
+          [
+            0.49,
+            0.066
+          ],
+          [
+            0.75,
+            0.094
+          ],
+          [
+            1,
+            0.107
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.107
+          ],
+          [
+            0.32,
+            0.104
+          ],
+          [
+            0.63,
+            0.098
+          ],
+          [
+            1,
+            0.084
+          ]
         ]
       },
       "origin": [
@@ -1131,6 +1293,46 @@
             1,
             0
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.19,
+            0.049
+          ],
+          [
+            0.49,
+            0.106
+          ],
+          [
+            0.75,
+            0.145
+          ],
+          [
+            1,
+            0.156
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.156
+          ],
+          [
+            0.32,
+            0.157
+          ],
+          [
+            0.63,
+            0.149
+          ],
+          [
+            1,
+            0.131
+          ]
         ]
       },
       "origin": [
@@ -1270,6 +1472,46 @@
           [
             1,
             0
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.19,
+            0.01
+          ],
+          [
+            0.49,
+            0.026
+          ],
+          [
+            0.75,
+            0.04
+          ],
+          [
+            1,
+            0.048
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.048
+          ],
+          [
+            0.32,
+            0.047
+          ],
+          [
+            0.63,
+            0.041
+          ],
+          [
+            1,
+            0.035
           ]
         ]
       },
@@ -1451,6 +1693,46 @@
             1,
             0
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.19,
+            -0.005
+          ],
+          [
+            0.49,
+            -0.011
+          ],
+          [
+            0.75,
+            -0.018
+          ],
+          [
+            1,
+            -0.02
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            -0.02
+          ],
+          [
+            0.32,
+            -0.02
+          ],
+          [
+            0.63,
+            -0.017
+          ],
+          [
+            1,
+            -0.012
+          ]
         ]
       },
       "origin": [
@@ -1590,6 +1872,46 @@
             1,
             0
           ]
+        ],
+        "windup": [
+          [
+            0,
+            0
+          ],
+          [
+            0.19,
+            0.002
+          ],
+          [
+            0.49,
+            0.003
+          ],
+          [
+            0.75,
+            0.003
+          ],
+          [
+            1,
+            -0.0
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            -0.0
+          ],
+          [
+            0.32,
+            -0.001
+          ],
+          [
+            0.63,
+            -0.002
+          ],
+          [
+            1,
+            -0.008
+          ]
         ]
       }
     },
@@ -1622,7 +1944,7 @@
       390
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Independent E art generated against exact original Battle wizard source. ImageGen 4720863e-8bbe-43b2-88f9-d8c35ae023f7; SHA-256 ab4234769c1c55b0fc8ec7d9c3502ade5a2170fa59541d2b09ecc089fed2d261. Gear uses compact original-reference staff from Wizard N review (ImageGen ae536c11-a1e0-4db6-94df-a2cfff8ca04f); input SHA-256 f4daef15f9e7f71aae2c44fa46dd4c09acc7c23709ea2f2c7b5791aac30796dc. Authored original-pixel isolated crops; tones unaltered, faint isolated matte noise outside silhouettes removed without resampling. Rigid gear in anatomical right grip. No extras or motion claims. Added an authored ordinary E run with a measured alternating rightward stride and opposing knee flex under the existing robe. Separate native shins overlap inside the knee armor and exactly reconstitute the original visible source pixels at rest. Anatomical right-hand staff has a run-only counter-rotation on its original grip socket, preserving the original world pitch without changing cast, Q or idle. No source resampling, mirroring, or combat changes; QA_PENDING only. Added independently keyed E ordinary cast: a compact screen-right reach of the open left hand accompanies the existing Magic Missile release and settles back through recovery. Added distinct E Void Collapse: the left hand gathers low, rises into the native Q burst and releases back while the torso recoils. Existing phase and effect timing, spell damage and Q cooldown remain game-owned. The anatomical right grip counter-rotates its original rigid staff against parent transforms. Existing native atlas, authored run and idle artwork unchanged. Review only; no unregistered action override.",
+    "sourceNote": "Independent E art generated against exact original Battle wizard source. ImageGen 4720863e-8bbe-43b2-88f9-d8c35ae023f7; SHA-256 ab4234769c1c55b0fc8ec7d9c3502ade5a2170fa59541d2b09ecc089fed2d261. Gear uses compact original-reference staff from Wizard N review (ImageGen ae536c11-a1e0-4db6-94df-a2cfff8ca04f); input SHA-256 f4daef15f9e7f71aae2c44fa46dd4c09acc7c23709ea2f2c7b5791aac30796dc. Authored original-pixel isolated crops; tones unaltered, faint isolated matte noise outside silhouettes removed without resampling. Rigid gear in anatomical right grip. No extras or motion claims. Added an authored ordinary E run with a measured alternating rightward stride and opposing knee flex under the existing robe. Separate native shins overlap inside the knee armor and exactly reconstitute the original visible source pixels at rest. Anatomical right-hand staff has a run-only counter-rotation on its original grip socket, preserving the original world pitch without changing cast, Q or idle. No source resampling, mirroring, or combat changes; QA_PENDING only. Added independently keyed E ordinary cast: a compact screen-right reach of the open left hand accompanies the existing Magic Missile release and settles back through recovery. Added distinct E Void Collapse: the left hand gathers low, rises into the native Q burst and releases back while the torso recoils. Existing phase and effect timing, spell damage and Q cooldown remain game-owned. The anatomical right grip counter-rotates its original rigid staff against parent transforms. Existing native atlas, authored run and idle artwork unchanged. Review only; no unregistered action override. Exact E pre-Magic Missile windup gathers the anatomical left palm inward and the short held stance joins the windup continuously. Original right staff stays upright. No charged effect is painted into the atlas. Prior idle, run, cast, and special are preserved.",
     "authoredBodyBounds": [
       34.82646420824295,
       9.272,
