@@ -122,6 +122,7 @@ jobs:
       - name: Verify controls and result skills
         if: matrix.shard == 'gameplay'
         run: |
+          node scripts/es4-lobby-viewport-browser-qa.mjs
           node scripts/es4-controls-browser-qa.mjs
           node scripts/es4-result-skills-browser-qa.mjs
       - name: Contact damage and real browser stress evidence (independent of Hall result)
@@ -134,6 +135,7 @@ jobs:
         with:
           name: es4-hall-browser-evidence-${{ matrix.shard }}
           path: |
+            artifacts/es4-lobby-viewport-browser/
             artifacts/es4-hall-browser/
             artifacts/es4-controls-browser/
             artifacts/es4-result-skills-browser/
