@@ -32,7 +32,7 @@ import { evaluateHeroTrial, getHeroTrialCriteria, getHeroTrialDefinition, getHer
 import { createLiveWorldEvents, type LiveWorldEvents } from './content/world-events/runtime'
 import { createMetaProgressionStore } from './content/meta/store'
 import { hallFeature } from './content/meta/hall-feature'
-import { hallCritBonus, installHallRun } from './content/meta/hall-runtime'
+import { hallAttackDelay, hallCritBonus, installHallRun } from './content/meta/hall-runtime'
 import { cloneHall, validHall, type HallProgress } from './content/meta/hall-state'
 import { HALL_UPGRADE, hallRankVariant } from './audio/hall-upgrade-sample'
 import { attunementCelebrationVariant, talentCelebrationVariant, researchCelebrationVariant } from './audio/hall-research-cue'
@@ -53,7 +53,7 @@ import { createFactionBridge } from './content/enemies/integration'
 import { ENEMY_DEFINITIONS, type FactionKind } from './content/enemies/definitions'
 import { loadFactionDeathReviewArt, loadProductionFactionArt } from './render/es2/production-factions'
 import { directionalAnimationsEnabled, loadProductionHeroes } from './render/es2/production-heroes'
-import { markHeroSpecialAnimation, type HeroAnimation, type HeroPose } from './render/animation'
+import { markHeroSpecialAnimation, sampleHeroAttackPrep, type HeroAnimation, type HeroPose } from './render/animation'
 import { loadWorldRuntimeImages } from './render/es2/production-world'
 import { sceneIndexAt, setScene } from './scene'
 import { spawnOpeningWave, spawnMob, tickSpawning, clearSpawnPoint } from './spawn'
@@ -68,12 +68,15 @@ import type { AbilityId, ContentEvent, ContentId, EvolutionId, GameHooks, GameMo
 const TREASURE_AUDIO_TIERS = ['common', 'rare', 'epic', 'legendary', 'cursed'] as const
 
 type HeroRigActionMode = 'basic' | 'special'
+type HeroRigReviewMode = HeroRigActionMode | 'cycle'
 type HeroRigImpactMode = 'hurt' | 'death'
 interface HeroRigActionSnapshot {
   readonly pose: HeroPose | 'special'
   readonly direction: number
   readonly phase: number
   readonly actionStage: HeroAnimation['actionStage']
+  /** Present only during real windup or hold of a staged natural attack cycle. */
+  readonly actionPhase?: number
   readonly shots: ReadonlyArray<Point & { kind: Shot['kind']; direction: number }>
   readonly swipes: ReadonlyArray<{ direction: number }>
   readonly specialEffects: readonly string[]
@@ -139,6 +142,8 @@ export interface TestApi {
   prepareHeroActiveVideo(): boolean
   /** DEV review only: aim an ordinary strike, or arrange a target for normal Q/HUD input. */
   prepareHeroRigAction(direction: number, mode: HeroRigActionMode): boolean
+  /** DEV review only: prime aim, then let the normal cooldown and attack run. */
+  prepareHeroRigAttackCycle(direction: number): boolean
   /** DEV review only: deliver real hostile damage after the staged exact-facing strike recovers. */
   prepareHeroRigImpact(direction: number, mode: HeroRigImpactMode): boolean
   /** DEV review only: stage Quick's real timed boss and start its finishing strike. */
@@ -409,10 +414,11 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let art: Artwork | null = null
   let heroSpecialization: HeroSpecializationAdapter | ClassicHeroActive | null = null
   let heroRigActionReview: {
-    hero: Hero; target: Mob; mode: HeroRigActionMode; baselineDamage: number; specialAt?: number
+    hero: Hero; target: Mob; mode: HeroRigReviewMode; baselineDamage: number; specialAt?: number
     impact?: { at: number; baselineDamageTaken: number; direction: number }
     victory?: { at?: number }
   } | null = null
+  let heroRigDisposableActor: Hero | null = null
   let objectiveRuntime: ObjectiveRuntime | null = null
   let chaosDirector: WaveDirector | null = null
   let nextChaosAttempt = 0
@@ -640,11 +646,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     ui.resultSkills = h ? snapshotResultSkills(h, contentRegistry, s) : []
     ui.runResult = stats
     let saveWarning = ''
-    const victoryReview = import.meta.env.DEV && heroRigActionReview && heroRigActionReview.hero === h && heroRigActionReview.victory
-    if (victoryReview) {
-      // Keep the real result and effects; a time-seeded QA run must never
-      // generate persisted records, rewards, or a wallet settlement.
-      if (win) victoryReview.at = s.worldClock
+    const stagedReview = import.meta.env.DEV && heroRigActionReview?.hero === h ? heroRigActionReview : null
+    const disposableReview = import.meta.env.DEV && h !== null && heroRigDisposableActor === h
+    if (disposableReview) {
+      // Keep the real result and effects without persisting records, rewards
+      // or a wallet settlement for a seeded or staged QA run.
+      if (win && stagedReview?.victory) stagedReview.victory.at = s.worldClock
       ui.rewards = null
     } else if (buildLab) {
       ui.rewards = { embers: 0, newAchievements: [], newCosmetics: [] }
@@ -688,7 +695,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     } else {
       ui.rewards = profileStore.recordRun(stats)
     }
-    if (!victoryReview) refreshMeta()
+    if (!disposableReview) refreshMeta()
     const outcome = win ? 'victory' : 'defeat'
     // Enter results and release the adaptive battle score before selecting the
     // terminal theme. Start its first scheduling pass without waiting for rendering.
@@ -745,7 +752,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     resetRun(s)
     if (trial) s.heroTrialEncounter = getHeroTrialEncounter(trial)!
     if (buildLab) s.buildLab = true
-    if (import.meta.env.DEV) heroRigActionReview = null
+    if (import.meta.env.DEV) {
+      heroRigActionReview = null
+      heroRigDisposableActor = null
+    }
     s.directorSeed = Math.floor(random() * 0x100000000)
     lastHapticAt = -Infinity
     factions?.reset()
@@ -1054,6 +1064,90 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
 
   function closeWorldEvent(): void { ui.worldEventChoice = null }
 
+  function stageHeroRigAction(direction: number, mode: HeroRigReviewMode): boolean {
+    const hero = s.hero
+    if (!import.meta.env.DEV || !heroRigActionQaEnabled() || s.mode !== 'play' ||
+        !hero || !heroSpecialization || hero.hp <= 0 || hero.dash > 0 || ui.worldEventChoice || ui.settingsOpen ||
+        !Number.isInteger(direction) || direction < 0 || direction > 7 ||
+        (mode === 'special' && heroSpecialization.snapshot().cooldown > 0) ||
+        (mode === 'cycle' && (walletAccount !== null || hero.inv > 0))) return false
+
+    const angle = direction * Math.PI / 4
+    const forward = { x: Math.cos(angle), y: Math.sin(angle) }
+    const ranged = s.choice !== 'knight'
+    // The ranged combat path aims from the actual horizontal grip, not the
+    // actor feet. Cardinal N/S deliberately choose the screen-right grip.
+    const grip = ranged ? getFiringOrigin(s.choice, forward.x < -0.5 ? -1 : 1) : { x: 0, y: 0 }
+    const summonRange = mode === 'cycle' && s.heroId === 'spirit-summoner'
+      ? BALANCE.heroes.specialEffects['spirit-summoner'].companionRange : 0
+    // Keep the Summoner's real companion active but put the target just
+    // outside its reach. Solve each standoff on the actual firing-grip ray,
+    // so an unrelated wisp hit cannot masquerade as the pending basic cast.
+    const dot = grip.x * forward.x + grip.y * forward.y
+    const gripSquared = grip.x ** 2 + grip.y ** 2
+    const distances = summonRange
+      ? [12, 19, 7, 23, 31, 36].map(margin => Math.sqrt((summonRange + margin) ** 2 - gripSquared + dot ** 2) - dot)
+      : ranged ? mode !== 'basic' ? [96, 112, 80, 128] : [112, 128, 96, 144, 80] : [72, 86, 60, 98]
+    const point = distances.map(distance => ({
+      x: hero.x + grip.x + forward.x * distance,
+      y: hero.y + grip.y + forward.y * distance,
+    })).find(candidate => {
+      const p = resolveObstacleCollision(s.currentScene, candidate.x, candidate.y, 18)
+      return (!summonRange || Math.hypot(candidate.x - hero.x, candidate.y - hero.y) < hero.range + 18) &&
+        Math.hypot(p.x - candidate.x, p.y - candidate.y) < 0.01
+    })
+    if (!point) return false
+
+    // Stage one genuine stationary training target and isolate the brief test.
+    // Hit detection, projectile creation, damage, pose and Q remain game-owned.
+    heroRigActionReview = null
+    if (mode === 'cycle') heroRigDisposableActor = hero
+    s.mobs = []; s.enemyShots = []; s.shots = []; s.swipes = []
+    s.content.effects = s.content.effects.filter(effect => !effect.id.startsWith('combat-vfx:hero-'))
+    factions?.reset()
+    s.spawnT = Math.max(s.spawnT, 10)
+    if (mode !== 'cycle') hero.inv = 0
+    spawnMob(s, undefined, 0, { angle, type: 'slime', elite: false })
+    const target = s.mobs[0]
+    if (!target) return false
+    target.x = point.x; target.y = point.y
+    target.speed = 0; target.dmg = 0
+    target.hp = target.max = Math.max(target.hp, hero.damage * 20)
+    target.ai = { state: 'recover', timer: 5, attack: 'pounce', aimX: point.x, aimY: point.y, dirX: 0, dirY: 0, cycle: 0 }
+
+    const before = s.damageDealt
+    // The aim-prime is an ordinary attack, but its visual evidence and
+    // projectile must not be mistaken for the next naturally released shot.
+    const primes = mode === 'cycle' ? {
+      fx: s.fx.slice(), numbers: s.numberFx.slice(), waves: s.impactWaves.slice(),
+      lightning: s.lightningFx.slice(), content: s.content.effects.slice(),
+      kick: s.cameraKick, kickAngle: s.cameraKickAngle, lastKickAt: s.lastCameraKickAt,
+      targetHit: target.hit, targetStagger: target.stagger, targetKx: target.kx, targetKy: target.ky,
+      visualHold: target.visualHold, visualPhase: target.visualPhase,
+    } : undefined
+    const primeHooks = primes ? { ...hooks, sfx: () => {}, contactSfx: undefined } : hooks
+    attack(s, primeHooks, factions ?? undefined)
+    if (hero.strike <= 0 || actionOctant(hero.aimAngle) !== direction) return false
+    if (mode !== 'basic') {
+      // In-flight priming shots do not belong to Q or the next real cycle.
+      s.shots = []; s.swipes = []
+    }
+    if (primes) {
+      s.fx = primes.fx; s.numberFx = primes.numbers; s.impactWaves = primes.waves
+      s.lightningFx = primes.lightning; s.content.effects = primes.content
+      s.cameraKick = primes.kick; s.cameraKickAngle = primes.kickAngle; s.lastCameraKickAt = primes.lastKickAt
+      target.hit = primes.targetHit; target.stagger = primes.targetStagger
+      target.kx = primes.targetKx; target.ky = primes.targetKy
+      target.visualHold = primes.visualHold; target.visualPhase = primes.visualPhase
+    }
+    // Initialize the same full cooldown that step() sets after any real
+    // attack. From here, only the game loop counts down and fires.
+    hero.attack = mode === 'cycle' ? hero.delay * hallAttackDelay(s) : Math.max(hero.attack, 2)
+    heroRigActionReview = { hero, target, mode, baselineDamage: mode === 'basic' ? before : s.damageDealt }
+    hud()
+    return true
+  }
+
   const testApi: TestApi = {
     get mode() { return s.mode },
     get enemies() { return s.mobs.length },
@@ -1115,6 +1209,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
           : hero.strike > 0 ? s.choice === 'wizard' ? 'cast' : 'attack'
             : hero.moveAmount > 0.15 ? 'run' : 'idle'
       const striking = pose === 'attack' || pose === 'cast'
+      const prep = review.mode === 'cycle' && (pose === 'idle' || pose === 'run')
+        ? sampleHeroAttackPrep(hero.attack, hero.delay) : undefined
       const impactElapsed = review.impact ? s.worldClock - review.impact.at : 0
       const celebrationElapsed = review.victory?.at === undefined ? 0 : s.worldClock - review.victory.at
       const phase = special ? actionClamp(specialElapsed / 0.56)
@@ -1126,7 +1222,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         ? actionOctant(Math.atan2(hero.vy, hero.vx)) : actionOctant(hero.aimAngle)
       return {
         pose, direction, phase,
-        actionStage: (special || striking) ? phase < 0.22 ? 'release' : 'recover' : 'none',
+        actionStage: (special || striking) ? phase < 0.22 ? 'release' : 'recover' : prep?.stage ?? 'none',
+        ...(prep && prep.stage !== 'none' ? { actionPhase: prep.phase } : {}),
         shots: s.shots.map(({ kind, x, y, vx, vy }) => ({ kind, x, y, direction: actionOctant(Math.atan2(vy, vx)) })),
         swipes: s.swipes.map(({ a }) => ({ direction: actionOctant(a) })),
         specialEffects: s.content.effects.filter(effect => effect.id.startsWith('combat-vfx:hero-')).map(effect => effect.id),
@@ -1204,58 +1301,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       return s.mobs.length === 8
     },
     prepareHeroRigAction(direction, mode) {
-      const hero = s.hero
-      if (!import.meta.env.DEV || !heroRigActionQaEnabled() || s.mode !== 'play' ||
-          !hero || !heroSpecialization || hero.hp <= 0 || hero.dash > 0 || ui.worldEventChoice || ui.settingsOpen ||
-          !Number.isInteger(direction) || direction < 0 || direction > 7 ||
-          (mode !== 'basic' && mode !== 'special') ||
-          (mode === 'special' && heroSpecialization.snapshot().cooldown > 0)) return false
-
-      const angle = direction * Math.PI / 4
-      const forward = { x: Math.cos(angle), y: Math.sin(angle) }
-      const ranged = s.choice !== 'knight'
-      // The ranged combat path aims from the actual horizontal grip, not the
-      // actor feet. Cardinal N/S deliberately choose the screen-right grip.
-      const grip = ranged ? getFiringOrigin(s.choice, forward.x < -0.5 ? -1 : 1) : { x: 0, y: 0 }
-      const distances = ranged ? mode === 'special' ? [96, 112, 80, 128] : [112, 128, 96, 144, 80]
-        : [72, 86, 60, 98]
-      const point = distances.map(distance => ({
-        x: hero.x + grip.x + forward.x * distance,
-        y: hero.y + grip.y + forward.y * distance,
-      })).find(candidate => {
-        const p = resolveObstacleCollision(s.currentScene, candidate.x, candidate.y, 18)
-        return Math.hypot(p.x - candidate.x, p.y - candidate.y) < 0.01
-      })
-      if (!point) return false
-
-      // Stage one genuine stationary training target and isolate the brief test.
-      // Hit detection, projectile creation, damage, pose and Q remain game-owned.
-      heroRigActionReview = null
-      s.mobs = []; s.enemyShots = []; s.shots = []; s.swipes = []
-      s.content.effects = s.content.effects.filter(effect => !effect.id.startsWith('combat-vfx:hero-'))
-      factions?.reset()
-      s.spawnT = Math.max(s.spawnT, 10)
-      hero.inv = 0
-      spawnMob(s, undefined, 0, { angle, type: 'slime', elite: false })
-      const target = s.mobs[0]
-      if (!target) return false
-      target.x = point.x; target.y = point.y
-      target.speed = 0; target.dmg = 0
-      target.hp = target.max = Math.max(target.hp, hero.damage * 20)
-      target.ai = { state: 'recover', timer: 5, attack: 'pounce', aimX: point.x, aimY: point.y, dirX: 0, dirY: 0, cycle: 0 }
-
-      const before = s.damageDealt
-      attack(s, hooks, factions ?? undefined)
-      if (hero.strike <= 0 || actionOctant(hero.aimAngle) !== direction) return false
-      if (mode === 'special') {
-        // In-flight priming shots must not be mistaken for the upcoming Q's
-        // damage; any immediate melee damage is excluded from its baseline.
-        s.shots = []; s.swipes = []
-      }
-      hero.attack = Math.max(hero.attack, 2)
-      heroRigActionReview = { hero, target, mode, baselineDamage: mode === 'basic' ? before : s.damageDealt }
-      hud()
-      return true
+      return (mode === 'basic' || mode === 'special') && stageHeroRigAction(direction, mode)
+    },
+    prepareHeroRigAttackCycle(direction) {
+      return stageHeroRigAction(direction, 'cycle')
     },
     prepareHeroRigImpact(direction, mode) {
       if (!import.meta.env.DEV || !heroRigActionQaEnabled() || s.mode !== 'play' || ui.worldEventChoice || ui.settingsOpen ||
@@ -1325,6 +1374,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       })
       if (!point) return false
 
+      heroRigDisposableActor = hero
       review.victory = {}
       review.mode = 'basic'
       review.baselineDamage = s.damageDealt

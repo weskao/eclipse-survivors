@@ -214,8 +214,17 @@ class HeroRigPackerTests(unittest.TestCase):
         self.assertEqual(manifest["bones"][0]["authoredPixels"], [93, 89])
         self.assertNotIn("angles", manifest["bones"][1])
 
+    def test_allows_open_windup_and_hold_on_the_same_normalized_bounds(self):
+        self.spec["poses"] = ["idle", "windup", "hold"]
+        tracks = {"windup": [[0, 0], [.5, .2], [1, .4]], "hold": [[0, .4], [1, .5]]}
+        self.spec["bones"][0]["angles"] = tracks
+        result, output = self.invoke()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["bones"][0]["angles"], tracks)
+
     def test_rejects_invalid_pose_tracks_before_packing(self):
-        self.spec["poses"] = ["idle", "attack"]
+        self.spec["poses"] = ["idle", "attack", "windup", "hold", "victory"]
         cases = [
             (None, "angles must map declared poses"),
             ({"run": [[0, 0], [1, 0]]}, "pose is not declared"),
@@ -229,6 +238,9 @@ class HeroRigPackerTests(unittest.TestCase):
             ({"attack": [[0, 0], [1, 0, 0]]}, "expected two valid coordinates"),
             ({"attack": [[0, 0], [1, 1.6]]}, "radians must be within"),
             ({"idle": [[0, 0], [1, .3]]}, "looping track must end at its starting angle"),
+            ({"victory": [[0, 0], [1, .1]]}, "looping track must end at its starting angle"),
+            ({"windup": [[0, 0], [0, .3], [1, .2]]}, "phases must increase strictly"),
+            ({"hold": [[0, .4], [.9, .5]]}, "phases must be 0 and 1"),
         ]
         for angles, expected in cases:
             with self.subTest(angles=angles):
