@@ -2,7 +2,7 @@ name: Export game artwork and screenshots
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/es4-adventurer-hall-skill-ecosystem]
     paths:
       - index.html
       - src/**
@@ -11,6 +11,7 @@ on:
       - vite.config.ts
       - tests/test_brand_assets.py
       - manifest.webmanifest
+      - assets/icon-512.png
       - scripts/export-brand-assets.py
       - .github/workflows/brand-assets.yml
   workflow_dispatch:
@@ -19,48 +20,56 @@ permissions:
   contents: write
 
 concurrency:
-  group: survivor-brand-assets
+  group: survivor-brand-assets-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   artwork:
+    if: github.ref_name == 'main' || github.ref_name == 'feature/es4-adventurer-hall-skill-ecosystem'
     name: Render PNG art and capture gameplay screenshots
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.sha }}
           persist-credentials: true
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
-      - uses: actions/setup-node@v4
+      - if: github.ref_name == 'main'
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - if: github.ref_name == 'main'
+        uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: pnpm
       - name: Build the game (the export script serves dist/)
+        if: github.ref_name == 'main'
         run: |
           pnpm install --frozen-lockfile
           pnpm build
       - name: Install image tooling (build only; not used by the game)
         run: |
           python -m pip install --disable-pip-version-check "Pillow==11.1.0" "playwright==1.58.0"
-          python -m playwright install --with-deps chromium
-      - name: Verify assets originate from actual game sprites (TDD regression tests)
+          if [ "$GITHUB_REF_NAME" = main ]; then python -m playwright install --with-deps chromium; fi
+      - name: Verify approved install icon and authentic social art (regression tests)
         run: python -m unittest discover -s tests -v
-      - name: Render real gameplay screenshots and matching in-game brand art
-        run: python scripts/export-brand-assets.py
+      - name: Export install icons and social art; capture gameplay on main
+        run: |
+          if [ "$GITHUB_REF_NAME" = main ]; then
+            python scripts/export-brand-assets.py
+          else
+            python scripts/export-brand-assets.py --brand-only
+          fi
       - name: Commit generated image files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/apple-touch-icon.png assets/icon-192.png assets/icon-512.png assets/og-cover.png assets/screenshots/gameplay.webp assets/screenshots/mobile.webp assets/screenshots/upgrade.webp
+          git add assets/apple-touch-icon.png assets/icon-192.png assets/icon-512.png assets/icon-maskable-512.png assets/favicon-32.png assets/og-cover.png
+          if [ "$GITHUB_REF_NAME" = main ]; then git add assets/screenshots/gameplay.webp assets/screenshots/mobile.webp assets/screenshots/upgrade.webp; fi
           if git diff --cached --quiet; then
             echo "Image assets already up to date."
             exit 0
           fi
-          git commit -m "art: refresh authentic game icons, social image and gameplay captures"
-          git fetch origin main
-          git rebase origin/main
-          git push origin HEAD:main
+          git commit -m "art: refresh derived install icons, social image and gameplay captures"
+          git push origin "HEAD:$GITHUB_REF_NAME"

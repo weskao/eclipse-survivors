@@ -1,0 +1,72 @@
+{
+  "status": "QA_PENDING",
+  "rigId": "eclipse-seraph/phase-2",
+  "boss": "eclipse-seraph",
+  "phase": 2,
+  "batch": 44,
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "experimentalOptIn": true,
+  "sourceSheetPixels": [
+    1536,
+    1024
+  ],
+  "sourceSheetSHA256": "30bb045b8d466ee22e60a37d84999efc2d891ea47f569c8147d2863d9cac358c",
+  "sourceGenerationId": "173f6317-c82d-4582-b250-83f4d8827999",
+  "reference": "src/assets/es2/production/bosses/eclipse-seraph-phases@3x.webp at a0fb70ad815c6833b24b2fe2d32fdc708d08f841",
+  "notes": "Realistic part studies; connected alpha component >32 with 4px fringe, 12px transparent padding; no resampling. Pivots, anatomy, source edge contact, joints and 3x display density require visual QA. Screen-side naming provisional.",
+  "parts": [
+    {
+      "id": "head-no-halo",
+      "file": "head-no-halo.webp",
+      "png": "head-no-halo.png",
+      "sourceCrop": [
+        771,
+        314,
+        1046,
+        652
+      ],
+      "sourcePixels": [
+        299,
+        362
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        287,
+        350
+      ],
+      "sourceEdgeContact": [],
+      "pngSHA256": "8fa03d202c39dd37ae8b2f36d507a6c5957df95711810e79d6b384f2cde6b598",
+      "native3x": "UNVERIFIED",
+      "bytes": 54466,
+      "webpSHA256": "6af89f2989b5057fe822bc47d63dd849e51930ae08b2dedd05326fa418de3778"
+    },
+    {
+      "id": "robe-back",
+      "file": "robe-back.webp",
+      "png": "robe-back.png",
+      "sourceCrop": [
+        1073,
+        315,
+        1531,
+        648
+      ],
+      "sourcePixels": [
+        482,
+        357
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        470,
+        345
+      ],
+      "sourceEdgeContact": [],
+      "pngSHA256": "923bf095b08ad8ce1937b5ce9d08a7b3303b6c74c25f8e786149e45d771a2e41",
+      "native3x": "UNVERIFIED",
+      "bytes": 85888,
+      "webpSHA256": "1b7d67d8d053a7981e7bb66721019a3624e117629e32fcad4a74c7578a61c1cf"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "status": "QA_PENDING",
+  "batch": 52,
+  "boss": "eclipse-seraph",
+  "phase": 3,
+  "rigId": "eclipse-seraph/phase-3",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "9d28fa38e08951fb38d0fe72a05831a3d25bfad8",
+  "notes": "Original pixels, dominant connected alpha >128 plus 3px fringe, 12px guard. Screen-relative left/right. No resizing. Wing root candidates include integrated outer ice blades, not approved isolated pivots. Halo and robe require canonical silhouette and overlap review; do not double-draw. All pivots, native 3x envelope and assembly pending.",
+  "parts": [
+    {
+      "id": "robe-front",
+      "file": "robe-front.webp",
+      "png": "robe-front.png",
+      "sourcePixels": [
+        351,
+        589
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        339,
+        577
+      ],
+      "crop": [
+        906,
+        447,
+        1233,
+        1012
+      ],
+      "sourceSolidEdgeContact": false,
+      "manualAlphaCleanup": null,
+      "pngSHA256": "55fc90101a208eab4a7ce88bd4c728da061bffdc581d841bed8a7a6c0103a6a7",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "4ced3223-c8cd-4330-a426-40ff56fcfe25",
+      "sourceSheetPixels": [
+        1536,
+        1024
+      ],
+      "sourceSheetSHA256": "9b91ed34d42a580f4466abe675069598104421a0d2abffb42ee6280fa86c4caa",
+      "bytes": 56226,
+      "webpSHA256": "bb9d7a2aa28cc24206aa259846136e7e3b156d2b9877e117dc1e42a5e63f4033"
+    }
+  ]
+}

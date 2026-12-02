@@ -1,0 +1,151 @@
+{
+  "hero": "shadowblade",
+  "direction": "N",
+  "pose": "run",
+  "status": "QA_PENDING",
+  "sourceReferences": [
+    {
+      "path": "src/assets/es2/production/heroes/shadowblade/candidates/n-2026-11-24-batch-5/run-n-4frames@3x.webp",
+      "gitBlob": "964203047092e73bc272ed063cd7fb620d41d20e"
+    },
+    {
+      "path": "src/assets/es2/production/heroes/shadowblade/candidates/n-2026-11-24-batch-5/source.webp",
+      "gitBlob": "7a70628712e518e0365c7ca5d7c723e1446407b7"
+    }
+  ],
+  "provenance": "New generated raster, white matte removed with binary foreground extraction; no upscaling. Pivots provisional. Weapons baked into arms. Full 3x display envelope and visual fit not approved.",
+  "parts": [
+    {
+      "id": "arm-screen-left",
+      "png": "arm-screen-left.png",
+      "pixels": [
+        315,
+        474
+      ],
+      "visibleBounds": [
+        12,
+        12,
+        303,
+        462
+      ],
+      "pngSHA256": "05a879776ac86b229895d209abc98e3b86ed2a923deba0c9247ca98aeadfd547",
+      "pivotUV": [
+        0.77,
+        0.12
+      ],
+      "file": "arm-screen-left.webp",
+      "webpSHA256": "4fdca8e091a6927c68b37794a29f86b1de55e83d7e356540c6317f3fa401f8c9",
+      "bytes": 9716
+    },
+    {
+      "id": "arm-screen-right",
+      "png": "arm-screen-right.png",
+      "pixels": [
+        284,
+        470
+      ],
+      "visibleBounds": [
+        12,
+        12,
+        272,
+        458
+      ],
+      "pngSHA256": "f1a0e3fb6f2ee7e8f8f607b0ce0e4dacac15a44040601058b9b548f2ad8af9af",
+      "pivotUV": [
+        0.26,
+        0.12
+      ],
+      "file": "arm-screen-right.webp",
+      "webpSHA256": "e817b3a2c54022e5af9706b73c3977d644684d35e8c1fb6436a8c88e1cff7deb",
+      "bytes": 9210
+    },
+    {
+      "id": "cape",
+      "png": "cape.png",
+      "pixels": [
+        489,
+        488
+      ],
+      "visibleBounds": [
+        12,
+        12,
+        477,
+        476
+      ],
+      "pngSHA256": "cfbac21c3814a2d43920d25e10cf7039f2e12e6409b099fff77446f1bebb11c7",
+      "pivotUV": [
+        0.5,
+        0.08
+      ],
+      "file": "cape.webp",
+      "webpSHA256": "5ccefcda548de64fb2bbc079dc738359017803aeb37a98ca2f7edfd5bbaea4fd",
+      "bytes": 20846
+    },
+    {
+      "id": "hood-torso",
+      "png": "hood-torso.png",
+      "pixels": [
+        371,
+        502
+      ],
+      "visibleBounds": [
+        12,
+        12,
+        359,
+        490
+      ],
+      "pngSHA256": "f27a5913e60101eb13e6486975383b689de50396fb171408184d76f301705e9b",
+      "pivotUV": [
+        0.5,
+        0.78
+      ],
+      "file": "hood-torso.webp",
+      "webpSHA256": "83b5534c812b55f1096fccbda45959b96fc3d562e160810415e4f5e8c95c7c45",
+      "bytes": 19376
+    },
+    {
+      "id": "leg-screen-left",
+      "png": "leg-screen-left.png",
+      "pixels": [
+        183,
+        511
+      ],
+      "visibleBounds": [
+        12,
+        12,
+        171,
+        499
+      ],
+      "pngSHA256": "fda017247b45308d873782c08efe39037370ca537acb1518cdfce6ed02370374",
+      "pivotUV": [
+        0.5,
+        0.08
+      ],
+      "file": "leg-screen-left.webp",
+      "webpSHA256": "4e3ea7d62c6657247b34b7daae2866750ffedd981364a46c80a4690523c0dd5e",
+      "bytes": 8172
+    },
+    {
+      "id": "leg-screen-right",
+      "png": "leg-screen-right.png",
+      "pixels": [
+        190,
+        507
+      ],
+      "visibleBounds": [
+        12,
+        12,
+        178,
+        495
+      ],
+      "pngSHA256": "321393a4b34516be983559fa341df43916fd0b79ee5d65d77a94948c691869f2",
+      "pivotUV": [
+        0.5,
+        0.08
+      ],
+      "file": "leg-screen-right.webp",
+      "webpSHA256": "90f4f6d64f85ac5ede6addf4eb20514993aca9f68c111bac7e1dd53edab6a86f",
+      "bytes": 8062
+    }
+  ]
+}

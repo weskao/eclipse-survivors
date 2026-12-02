@@ -1,0 +1,381 @@
+{
+  "hero": "shadowblade",
+  "direction": "S",
+  "referencePath": "src/assets/es2/production/heroes/shadowblade/candidates/south-2026-11-24-batch-2/run-south-4frames@3x.webp",
+  "referenceGitBlob": "ad3fdc25e48b2da516a831c4310c5824333a3e46",
+  "referenceCommit": "87a9e98773f85c5fbf75a3ee01b2313a5aa28a7e",
+  "referenceRole": "provisional south runtime atlas",
+  "referencePng": "reference/shadowblade/S.png",
+  "referencePngSHA256": "c3bede4da1931c470e28099755a8e4ccaacdf1be51a4a357f123e685bb0f066a",
+  "sourceFrameRect": [
+    0,
+    0,
+    768,
+    768
+  ],
+  "sourceFrameSize": [
+    768,
+    768
+  ],
+  "maxReviewFrameCSSPixels": 147,
+  "resampled": false,
+  "native3x": "unverified; source pixels retained; per-part runtime envelope pending",
+  "maskPolicy": "Original visible source partitions; seven additional joint splits, no invented pixels, no underpaint. Provisional screen-space hierarchy only.",
+  "rigComplete": false,
+  "runtimeApplied": false,
+  "approved": false,
+  "parts": [
+    {
+      "id": "hood-head",
+      "origin": [
+        334,
+        99
+      ],
+      "size": [
+        134,
+        148
+      ],
+      "pivotWorld": [
+        403,
+        217
+      ],
+      "pivotLocal": [
+        69,
+        118
+      ],
+      "pivotVerified": false,
+      "pngSHA256": "440518101b3de4ceaac45e202d1f9ac3ae0718c6514d14717b8e74b4a85773cd",
+      "underpaintRequired": true,
+      "parent": "torso-remainder",
+      "sourcePart": "hood-head",
+      "file": "hood-head.webp",
+      "webpSHA256": "97cf15a9f6365d5418197a0333bfe5c7e95b60ec5b23378f9a71b6e0c7ee42d0",
+      "bytes": 11530
+    },
+    {
+      "id": "dagger-screen-left",
+      "origin": [
+        201,
+        353
+      ],
+      "size": [
+        56,
+        147
+      ],
+      "pivotWorld": [
+        242,
+        369
+      ],
+      "pivotLocal": [
+        41,
+        16
+      ],
+      "pivotVerified": false,
+      "pngSHA256": "76130ef09f3d81a0769a33ca02b5c04121bcbbf7237ff4d6066b2d47f322c4b6",
+      "underpaintRequired": true,
+      "parent": "arm-screen-left-visible-distal",
+      "sourcePart": "dagger-screen-left",
+      "file": "dagger-screen-left.webp",
+      "webpSHA256": "13c5087a567be0642c8ffef25adf756254bcda0f5218ce0f9cb6258a3a64c510",
+      "bytes": 7602
+    },
+    {
+      "id": "dagger-screen-right",
+      "origin": [
+        542,
+        351
+      ],
+      "size": [
+        60,
+        145
+      ],
+      "pivotWorld": [
+        554,
+        366
+      ],
+      "pivotLocal": [
+        12,
+        15
+      ],
+      "pivotVerified": false,
+      "pngSHA256": "80517dae6eb513ee21939991334c5c9c0730c9c837849f5c44b44cf40b8474bd",
+      "underpaintRequired": true,
+      "parent": "arm-screen-right-visible-distal",
+      "sourcePart": "dagger-screen-right",
+      "file": "dagger-screen-right.webp",
+      "webpSHA256": "569763d7cbcae833e94057690a3c9b2257b930d7b5d5f76db7030e01cbc760e0",
+      "bytes": 6980
+    },
+    {
+      "id": "arm-screen-left-visible-proximal",
+      "origin": [
+        234,
+        184
+      ],
+      "size": [
+        98,
+        95
+      ],
+      "pivotWorld": [
+        300,
+        215
+      ],
+      "pivotLocal": [
+        66,
+        31
+      ],
+      "pivotVerified": false,
+      "pngSHA256": "bef74b8c44e55b64e0c2d5cf5f46107386aba6a04aedf1d48382f277cacf8902",
+      "underpaintRequired": true,
+      "parent": "torso-remainder",
+      "sourcePart": "arm-screen-left-visible",
+      "motion": {
+        "amplitude": 0.075,
+        "phase": 0
+      },
+      "file": "arm-screen-left-visible-proximal.webp",
+      "webpSHA256": "2f0f2699a4e87386e517013ff8d7ec9bf7697a57874919c6d1031a3ef1175952",
+      "bytes": 6328
+    },
+    {
+      "id": "arm-screen-left-visible-distal",
+      "origin": [
+        216,
+        275
+      ],
+      "size": [
+        84,
+        95
+      ],
+      "pivotWorld": [
+        264,
+        277
+      ],
+      "pivotLocal": [
+        48,
+        2
+      ],
+      "pivotVerified": false,
+      "pngSHA256": "7387e22568b28d9fbf394a44fd255add5d25a6c5abe0113057c59626690807f7",
+      "underpaintRequired": true,
+      "parent": "arm-screen-left-visible-proximal",
+      "sourcePart": "arm-screen-left-visible",
+      "motion": {
+        "amplitude": 0.055,
+        "phase": 0
+      },
+      "file": "arm-screen-left-visible-distal.webp",
+      "webpSHA256": "2ddd72e5e98d2fb8f7458338b71f181dc9fdef5a498b8b8d17367bf015755c2d",
+      "bytes": 3980
+    },
+    {
+      "id": "arm-screen-right-visible-proximal",
+      "origin": [
+        463,
+        169
+      ],
+      "size": [
+        89,
+        108
+      ],
+      "pivotWorld": [
+        489,
+        213
+      ],
+      "pivotLocal": [
+        26,
+        44
+      ],
+      "pivotVerified": false,
+      "pngSHA256": "ff07eccfa879acb6503c1950cb72fe09440536aae190e101411d5c2f25dbb983",
+      "underpaintRequired": true,
+      "parent": "torso-remainder",
+      "sourcePart": "arm-screen-right-visible",
+      "motion": {
+        "amplitude": 0.075,
+        "phase": 3.141592653589793
+      },
+      "file": "arm-screen-right-visible-proximal.webp",
+      "webpSHA256": "e28b3b5fd67f9215f7c93b8fe0c87bd5a74bc831ae5d959fe550a90ac4dfea08",
+      "bytes": 6250
+    },
+    {
+      "id": "arm-screen-right-visible-distal",
+      "origin": [
+        495,
+        273
+      ],
+      "size": [
+        83,
+        97
+      ],
+      "pivotWorld": [
+        535,
+        275
+      ],
+      "pivotLocal": [
+        40,
+        2
+      ],
+      "pivotVerified": false,
+      "pngSHA256": "353a0bee59b7de0b1f4100e5d6b99ca3a2d5f08bfa43cb3f5ec7a24e630eb248",
+      "underpaintRequired": true,
+      "parent": "arm-screen-right-visible-proximal",
+      "sourcePart": "arm-screen-right-visible",
+      "motion": {
+        "amplitude": 0.055,
+        "phase": 3.141592653589793
+      },
+      "file": "arm-screen-right-visible-distal.webp",
+      "webpSHA256": "d82ab7690d19657d36c4c08f2dfb4307c024c55c81490f792a7277da79052b00",
+      "bytes": 5346
+    },
+    {
+      "id": "cloak-screen-left-visible",
+      "origin": [
+        147,
+        229
+      ],
+      "size": [
+        191,
+        244
+      ],
+      "pivotWorld": [
+        289,
+        240
+      ],
+      "pivotLocal": [
+        142,
+        11
+      ],
+      "pivotVerified": false,
+      "pngSHA256": "ac14f0a8102703fe8df77d64df8fd5788b29d478f514ec09dce571017b419a07",
+      "underpaintRequired": true,
+      "parent": "torso-remainder",
+      "sourcePart": "cloak-screen-left-visible",
+      "file": "cloak-screen-left-visible.webp",
+      "webpSHA256": "a2c6b6e1b16c6ba7f0de0215db11eb0fcbe7ef5956b654b1705d65191263b630",
+      "bytes": 17520
+    },
+    {
+      "id": "leg-screen-left-visible-proximal",
+      "origin": [
+        339,
+        348
+      ],
+      "size": [
+        83,
+        117
+      ],
+      "pivotWorld": [
+        376,
+        372
+      ],
+      "pivotLocal": [
+        37,
+        24
+      ],
+      "pivotVerified": false,
+      "pngSHA256": "ca85dfd57edee0d06dd316b4a77fe67b208cfd50abea6494a72f20a2102b2b65",
+      "underpaintRequired": true,
+      "parent": "torso-remainder",
+      "sourcePart": "leg-screen-left-visible",
+      "motion": {
+        "amplitude": 0.075,
+        "phase": 0
+      },
+      "file": "leg-screen-left-visible-proximal.webp",
+      "webpSHA256": "fc07da8ee1d671665f1fadbb5ede97c4d143a9f2a41e5c79ee77de1ebeb8efea",
+      "bytes": 6950
+    },
+    {
+      "id": "leg-screen-left-visible-distal",
+      "origin": [
+        342,
+        461
+      ],
+      "size": [
+        89,
+        200
+      ],
+      "pivotWorld": [
+        390,
+        463
+      ],
+      "pivotLocal": [
+        48,
+        2
+      ],
+      "pivotVerified": false,
+      "pngSHA256": "38a269c867734bc3fb654dd51428e3a698d45d2af3127bf1f0291fe2b05763b3",
+      "underpaintRequired": true,
+      "parent": "leg-screen-left-visible-proximal",
+      "sourcePart": "leg-screen-left-visible",
+      "motion": {
+        "amplitude": 0.055,
+        "phase": 0
+      },
+      "file": "leg-screen-left-visible-distal.webp",
+      "webpSHA256": "11a4814a21e0a346d1c5571da25d5c3715994499b2debebfdb916b486c7c9898",
+      "bytes": 11558
+    },
+    {
+      "id": "leg-screen-right-visible",
+      "origin": [
+        404,
+        345
+      ],
+      "size": [
+        77,
+        147
+      ],
+      "pivotWorld": [
+        440,
+        370
+      ],
+      "pivotLocal": [
+        36,
+        25
+      ],
+      "pivotVerified": false,
+      "pngSHA256": "3d7ada9982c622b2e7820c244f39598fea1501effb3546bd7514d34dc220c0f7",
+      "underpaintRequired": true,
+      "parent": "torso-remainder",
+      "sourcePart": "leg-screen-right-visible",
+      "file": "leg-screen-right-visible.webp",
+      "webpSHA256": "6a12b74132be92c263f6b723b00db46574394eb1dd63ea136ee48fec9cb90d36",
+      "bytes": 6032
+    },
+    {
+      "id": "torso-remainder",
+      "origin": [
+        83,
+        78
+      ],
+      "size": [
+        608,
+        613
+      ],
+      "pivotWorld": [
+        384,
+        384
+      ],
+      "pivotLocal": [
+        301,
+        306
+      ],
+      "pivotVerified": false,
+      "pngSHA256": "c04094ff657376519d3c4d7bfae7dda5fc2169ca38cc5225a0f00aa42ed29a56",
+      "underpaintRequired": true,
+      "parent": null,
+      "sourcePart": "torso-remainder",
+      "file": "torso-remainder.webp",
+      "webpSHA256": "c6bddf374f32347ec76c591d280afb28252c4254b1eac6b4c27d590e2d8a4263",
+      "bytes": 55650
+    }
+  ],
+  "batch": 98,
+  "jointPolicy": "Screen-space cut joints, not certified anatomical pivots. No mirrored facings or hidden anatomy; do not apply runtime.",
+  "referenceBatch": 97,
+  "status": "QA_PENDING"
+}

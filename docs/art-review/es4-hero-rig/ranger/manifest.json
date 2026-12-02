@@ -1,0 +1,144 @@
+{
+  "hero": "ranger",
+  "direction": 0,
+  "approval": "QA_PENDING",
+  "native3x": false,
+  "atlas": [
+    384,
+    920
+  ],
+  "display": [
+    111,
+    144
+  ],
+  "reference": [
+    336,
+    390
+  ],
+  "anchor": [
+    168.0,
+    390
+  ],
+  "poses": [
+    "idle"
+  ],
+  "asset": "hero-rig-atlas.webp",
+  "provenance": {
+    "canonicalWebp": "src/assets/ranger.webp",
+    "canonicalSha256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
+    "canonicalAlphaBounds": [
+      0,
+      0,
+      336,
+      390
+    ],
+    "sourceDirection": "Legacy unreflected three-quarter view mapped to E for review. No new independently authored facing.",
+    "weaponHandedness": "screen-right bow; original bow string and nocked shaft remain independently documented",
+    "parts": "Integer original-pixel partitions; hidden anatomy and joint underpaint are absent.",
+    "artReview": "Rest alpha exact; motion, overlap and native source density pending.",
+    "minimumNative3xReference": [
+      333,
+      432
+    ],
+    "note": "No resize or mirroring was applied. The intended display envelope is in game pixels."
+  },
+  "integrity": {
+    "conversion": "towebp (Polytool default quality 75; lossy color, exact decoded alpha)",
+    "stagingPngSha256": "a8d78fc438e94f68026134e92fcf165a9d8aa0bb6d5916e7f66486b9ffcb7bbf",
+    "rgbaMode": "RGBA",
+    "alphaBounds": [
+      4,
+      4,
+      362,
+      916
+    ],
+    "decodedAlphaSha256": "4bfef10cf6cff9169be6013bf70c1a225764eb5394d15749cfdb699e9a8a1c0a",
+    "decodedAtlasBytes": 1413120,
+    "webpSha256": "3c7b7a43c405a4aed0170393cdd20cd67a9ece0ce19a2c87864a406748d7726e",
+    "webpBytes": 56758
+  },
+  "heldProjectile": {
+    "rect": [
+      4,
+      668,
+      80,
+      124
+    ],
+    "origin": [
+      199,
+      72
+    ],
+    "polygon": [
+      [
+        199,
+        194
+      ],
+      [
+        212,
+        167
+      ],
+      [
+        258,
+        95
+      ],
+      [
+        271,
+        71
+      ],
+      [
+        278,
+        75
+      ],
+      [
+        264,
+        104
+      ],
+      [
+        224,
+        178
+      ],
+      [
+        207,
+        195
+      ]
+    ],
+    "draw": "Legacy live overlay only; excluded from bones."
+  },
+  "bones": [
+    {"id": "cape", "parent": 7, "role": "cloth", "pivot": [108, 110], "rect": [192, 402, 105, 215], "origin": [0, 114], "side": 0, "motion": 0.5},
+    {"id": "front-boot", "parent": 2, "role": "foot", "pivot": [100, 348], "rect": [172, 800, 33, 54], "origin": [82, 336], "side": 0, "motion": 0.4},
+    {"id": "front-shin", "parent": 3, "role": "shin", "pivot": [131, 278], "rect": [197, 668, 54, 95], "origin": [94, 256], "side": 0, "motion": 0.25},
+    {"id": "front-thigh", "parent": 7, "role": "thigh", "pivot": [144, 212], "rect": [259, 668, 55, 73], "origin": [115, 195], "side": 0, "motion": 0.25},
+    {"id": "rear-boot", "parent": 5, "role": "foot", "pivot": [195, 279], "rect": [258, 800, 46, 46], "origin": [183, 266], "side": 1, "motion": 0.4},
+    {"id": "rear-shin", "parent": 6, "role": "shin", "pivot": [184, 232], "rect": [322, 668, 40, 64], "origin": [174, 216], "side": 1, "motion": 0.25},
+    {"id": "rear-thigh", "parent": 7, "role": "thigh", "pivot": [177, 195], "rect": [56, 800, 42, 63], "origin": [167, 175], "side": 1, "motion": 0.25},
+    {"id": "body", "parent": -1, "role": "torso", "pivot": [158, 181], "rect": [4, 4, 326, 390], "origin": [10, 0], "side": 0, "motion": 0.25},
+    {"id": "head", "parent": 7, "role": "head", "pivot": [164, 97], "rect": [92, 668, 97, 115], "origin": [118, 0], "side": 0, "motion": 0.4},
+    {"id": "main-upper", "parent": 7, "role": "weapon-arm", "pivot": [199, 121], "rect": [4, 800, 44, 63], "origin": [181, 104], "side": 1, "motion": 0.25},
+    {"id": "support-upper", "parent": 7, "role": "weapon-arm", "pivot": [114, 130], "rect": [106, 800, 58, 59], "origin": [86, 96], "side": 0, "motion": 0.24},
+    {"id": "main-forearm", "parent": 9, "role": "forearm", "pivot": [223, 161], "rect": [312, 800, 38, 46], "origin": [208, 148], "side": 1, "motion": 0.2},
+    {"id": "support-forearm", "parent": 10, "role": "forearm", "pivot": [112, 162], "rect": [213, 800, 37, 52], "origin": [94, 145], "side": 0, "motion": 0.23},
+    {"id": "bow", "parent": 14, "role": "weapon", "pivot": [253, 201], "rect": [4, 402, 180, 258], "origin": [156, 25], "side": 1, "motion": 0},
+    {"id": "main-hand", "parent": 11, "role": "weapon", "pivot": [244, 188], "rect": [46, 871, 40, 38], "origin": [231, 183], "side": 1, "motion": 0},
+    {"id": "support-hand", "parent": 12, "role": "weapon", "pivot": [120, 198], "rect": [4, 871, 34, 45], "origin": [112, 185], "side": 0, "motion": 0},
+    {"id": "front-boot-ground", "parent": 1, "role": "foot", "pivot": [95, 389], "motion": 0},
+    {"id": "rear-boot-ground", "parent": 4, "role": "foot", "pivot": [216, 305], "motion": 0}
+  ],
+  "masksInOwnerOrder": [
+    {"id": "bow", "polygon": [[158, 269], [177, 258], [197, 251], [215, 237], [226, 221], [241, 207], [247, 190], [258, 174], [274, 160], [279, 145], [288, 136], [295, 113], [292, 83], [296, 60], [305, 45], [319, 33], [336, 24], [336, 38], [325, 45], [312, 58], [307, 77], [312, 100], [312, 131], [300, 154], [296, 173], [277, 188], [266, 204], [260, 213], [247, 226], [234, 248], [216, 260], [196, 269], [162, 282], [156, 280]]},
+    {"id": "main-hand", "polygon": [[231, 184], [246, 183], [262, 192], [270, 207], [256, 220], [238, 207], [233, 203]]},
+    {"id": "main-forearm", "polygon": [[208, 148], [222, 148], [231, 160], [249, 189], [236, 200], [224, 183], [209, 164]]},
+    {"id": "main-upper", "polygon": [[181, 111], [196, 104], [210, 114], [216, 133], [230, 156], [213, 169], [203, 159], [191, 134]]},
+    {"id": "support-hand", "polygon": [[112, 185], [126, 185], [135, 198], [145, 218], [127, 229], [112, 212]]},
+    {"id": "support-forearm", "polygon": [[94, 150], [111, 145], [123, 156], [130, 185], [126, 201], [115, 203], [102, 179]]},
+    {"id": "support-upper", "polygon": [[85, 106], [115, 96], [139, 103], [143, 126], [126, 145], [118, 164], [102, 168], [94, 150]]},
+    {"id": "head", "polygon": [[126, 0], [177, 0], [203, 33], [214, 83], [202, 112], [179, 114], [155, 105], [136, 117], [118, 92], [126, 57]]},
+    {"id": "front-boot", "polygon": [[90, 336], [114, 336], [114, 365], [111, 390], [84, 390], [82, 371]]},
+    {"id": "front-shin", "polygon": [[118, 256], [145, 258], [147, 277], [129, 312], [112, 357], [87, 353], [98, 323], [102, 291]]},
+    {"id": "front-thigh", "polygon": [[136, 195], [168, 206], [169, 218], [155, 249], [141, 280], [118, 281], [115, 261], [128, 231]]},
+    {"id": "rear-boot", "polygon": [[183, 266], [204, 266], [214, 281], [229, 299], [222, 311], [197, 300], [184, 287]]},
+    {"id": "rear-shin", "polygon": [[174, 220], [195, 216], [205, 239], [213, 264], [205, 279], [184, 280], [174, 263]]},
+    {"id": "rear-thigh", "polygon": [[169, 182], [199, 175], [208, 201], [203, 228], [189, 240], [167, 236]]},
+    {"id": "cape", "polygon": [[0, 146], [64, 126], [103, 105], [109, 170], [100, 202], [93, 219], [104, 247], [93, 276], [77, 295], [69, 345], [0, 345]]}
+  ]
+}
