@@ -12,13 +12,19 @@ import { chromium, webkit } from 'playwright'
 const mode = process.env.ES4_HERO_RIG_MODE ?? 'review'
 assert.ok(['review', 'production', 'rollback'].includes(mode))
 const target = new URL(process.env.PREVIEW_URL ?? 'http://127.0.0.1:4178/')
+assert.ok(['http:', 'https:'].includes(target.protocol) && ['127.0.0.1', 'localhost', '[::1]'].includes(target.hostname),
+  'Battle QA requires a loopback PREVIEW_URL; live services are out of scope')
 target.searchParams.set('es4HeroRigQa', '1')
 if (mode === 'review') target.searchParams.set('heroActiveVideoQa', '1')
 const output = `artifacts/es4-hero-rig-browser/${mode}`
 const engines = (process.env.ES4_HERO_RIG_ENGINES ?? 'chromium,webkit').split(',')
 const onlyFacings = process.env.ES4_HERO_RIG_FACINGS?.toLowerCase().split(',')
+const onlyPoses = process.env.ES4_HERO_RIG_POSES?.toLowerCase().split(',')
+const reviewPoses = ['idle', 'run']
+assert.ok(!onlyPoses || (mode === 'review' && onlyPoses.every(pose => reviewPoses.includes(pose))),
+  'ES4_HERO_RIG_POSES must select idle and/or run in review mode')
 const reportSuffix = [process.env.ES4_HERO_RIG_ENGINES, process.env.ES4_HERO_RIG_DEVICE, process.env.ES4_HERO_RIG_HERO,
-  process.env.ES4_HERO_RIG_FACINGS]
+  process.env.ES4_HERO_RIG_FACINGS, process.env.ES4_HERO_RIG_POSES]
   .filter(Boolean).map(value => value.replaceAll(',', '-')).join('-')
 const reportPath = `${output}/report${reportSuffix ? '-' + reportSuffix : ''}.json`
 const devices = [
@@ -39,7 +45,7 @@ if (mode === 'review') {
     if (!entry.endsWith('manifest.json')) continue
     const path = `${manifestDirectory}/${entry}`
     const manifest = JSON.parse(await readFile(path, 'utf8'))
-    if (!manifest.poses?.includes('idle')) continue
+    if (!manifest.poses?.some(pose => reviewPoses.includes(pose))) continue
     const urlPath = `/${posix.dirname(path)}/hero-rig-atlas.webp`
     manifests.set(urlPath, { ...manifest, urlPath, primary: !entry.slice(0, -'/manifest.json'.length).includes('/') })
   }
@@ -93,7 +99,10 @@ function observeCanvas({ hero, classic, quality, noWebgl }) {
     if (frame && window.__test.mode === 'play' && this.canvas.id === 'game') {
       let draw = renders.get(frame)
       if (!draw) {
-        draw = { at: performance.now(), count: 0, rig: [], fallback: [], pose: window.__test.pose }
+        const velocity = window.__test.velocity
+        const direction = velocity && Math.hypot(velocity.x, velocity.y) > 1
+          ? (Math.round(Math.atan2(velocity.y, velocity.x) * 4 / Math.PI) + 8) % 8 : null
+        draw = { at: performance.now(), count: 0, rig: [], fallback: [], pose: window.__test.pose, direction }
         renders.set(frame, draw)
         if (renders.size > 120) renders.delete(renders.keys().next().value)
       }
@@ -126,50 +135,101 @@ const facingInput = {
   6: [['ArrowUp'], 0, -1],
   7: [['ArrowRight', 'ArrowUp'], 1, -1],
 }
+async function holdDirection(page, [keys, dx, dy], touch) {
+  if (!touch) {
+    // Send concurrently so the diagonal does not spend a browser round trip
+    // with only one key held when releasing.
+    await Promise.all(keys.map(key => page.keyboard.down(key)))
+    return async () => {
+      await Promise.all(keys.map(key => page.keyboard.up(key)))
+    }
+  }
+  const bounds = await page.locator('[data-testid="es2-stick"]').boundingBox()
+  assert.ok(bounds, 'on-screen movement control is unavailable')
+  const radius = Math.min(bounds.width, bounds.height) * .38 / Math.hypot(dx, dy)
+  const x = bounds.x + bounds.width / 2 + dx * radius
+  const y = bounds.y + bounds.height / 2 + dy * radius
+  const context = page.context()
+  if (context.browser()?.browserType().name() === 'chromium') {
+    const session = await context.newCDPSession(page)
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+    return async () => {
+      try {
+        await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      } finally {
+        await session.detach()
+      }
+    }
+  }
+  // Playwright WebKit only exposes tap, not a sustained touch. Use trusted
+  // Playwright pointer input on the same visible joystick at mobile size.
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  return () => page.mouse.up()
+}
+
 async function move(page, direction, touch, during) {
-  const [keys, dx, dy] = facingInput[direction]
-  const before = await page.evaluate(() => window.__test.position)
-  if (touch) {
-    await page.locator('[data-testid="es2-stick"]').evaluate((el, [dx, dy]) => {
-      const bounds = el.getBoundingClientRect()
-      el.dispatchEvent(new PointerEvent('pointerdown', {
-        bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 41, isPrimary: true,
-        clientX: bounds.x + bounds.width * (.5 + dx * .42), clientY: bounds.y + bounds.height * (.5 + dy * .42),
-      }))
-    }, [dx, dy])
-  } else if (keys.length === 1) await page.keyboard.down(keys[0])
-  else await dispatchDiagonalKeys(page, keys, 'keydown')
+  const input = facingInput[direction]
+  const [, dx, dy] = input
+  const before = await page.evaluate(() => window.__test?.position)
+  assert.ok(before, 'hero position unavailable before directional input')
+  const release = await holdDirection(page, input, touch)
   try {
-    await page.waitForFunction(({ before, dx, dy }) => {
-      const { x, y } = window.__test.position
-      return window.__test.pose === 'run' && (!dx || dx * (x - before.x) > 8) && (!dy || dy * (y - before.y) > 8)
-    }, { before, dx, dy }, { timeout: 5000 })
+    await page.waitForFunction(({ before, dx, dy, direction }) => {
+      const at = window.__test?.position
+      const velocity = window.__test?.velocity
+      return at && velocity && window.__test.pose === 'run' && Math.hypot(velocity.x, velocity.y) > 1 &&
+        (Math.round(Math.atan2(velocity.y, velocity.x) * 4 / Math.PI) + 8) % 8 === direction &&
+        (!dx || dx * (at.x - before.x) > 8) && (!dy || dy * (at.y - before.y) > 8)
+    }, { before, dx, dy, direction }, { timeout: 5000 })
     await during?.()
   } finally {
-    if (touch) await page.evaluate(() => window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 41, pointerType: 'touch' })))
-    else if (keys.length === 1) await page.keyboard.up(keys[0])
-    else await dispatchDiagonalKeys(page, keys, 'keyup')
+    await release()
   }
 }
 
-// Release both directions in one browser task; splitting them across two round trips
-// can let a frame latch the remaining cardinal direction instead of the diagonal.
-async function dispatchDiagonalKeys(page, keys, type) {
-  await page.evaluate(({ keys, type }) => {
-    for (const key of keys) window.dispatchEvent(new KeyboardEvent(type, { key, code: key, bubbles: true, cancelable: true }))
-  }, { keys, type })
-}
-
-async function waitForPaint(page, after, { path, pose, timeout = 8000 } = {}) {
-  await page.waitForFunction(({ path, pose, after }) => [...window.__heroRigQa.renders].some(([id, draw]) =>
-    id > after && (!pose || draw.pose === pose) && (path
+async function waitForPaint(page, after, { path, pose, direction, timeout = 8000 } = {}) {
+  const match = await page.waitForFunction(({ path, pose, direction, after }) => [...window.__heroRigQa.renders].find(([id, draw]) =>
+    id > after && (!pose || draw.pose === pose) && (direction === undefined || draw.direction === direction) && (path
       ? draw.rig.some(part => part.src.endsWith(path))
       : draw.fallback.length && !draw.rig.length)),
-  { path, pose, after }, { timeout })
+  { path, pose, direction, after }, { timeout })
+  try {
+    return (await match.jsonValue())[1]
+  } finally {
+    await match.dispose()
+  }
 }
 
-async function sample(page, after) {
-  await page.waitForFunction(after => window.__test.frames > after + 24, after, { timeout: 10000 })
+async function captureFrame(page, { path, pose }) {
+  return page.evaluate(({ path, pose }) => new Promise((resolve, reject) => {
+    const deadline = performance.now() + 4000
+    const nextFrame = () => {
+      const canvas = document.querySelector('#game')
+      const draw = window.__heroRigQa.renders.get(window.__test.frames)
+      if (draw && (!pose || draw.pose === pose) && (path ? draw.rig.some(part => part.src.endsWith(path)) : draw.fallback.length && !draw.rig.length)) {
+        draw.capture = true
+        const screenshot = document.createElement('canvas')
+        screenshot.width = Math.round(canvas.getBoundingClientRect().width)
+        screenshot.height = Math.round(canvas.getBoundingClientRect().height)
+        screenshot.getContext('2d').drawImage(canvas, 0, 0, screenshot.width, screenshot.height)
+        resolve(screenshot.toDataURL())
+      } else if (performance.now() < deadline) requestAnimationFrame(nextFrame)
+      else reject(new Error('No matching Battle Scene frame available for screenshot'))
+    }
+    nextFrame()
+  }), { path, pose })
+}
+
+const minimumRunPaints = 4
+async function sample(page, after, run) {
+  // Keep motion evidence and idle frame-timing samples separate. A long run
+  // lets ordinary combat aim relatch the facing before the release check.
+  await page.waitForFunction(({ after, run, minimumRunPaints }) => !run ? window.__test.frames > after + 24
+    : [...window.__heroRigQa.renders].filter(([id, draw]) =>
+      id > after && draw.pose === 'run' && draw.direction === run.direction &&
+      draw.rig.some(part => part.src.endsWith(run.path))).length >= minimumRunPaints,
+  { after, run, minimumRunPaints }, { timeout: 10000 })
   return page.evaluate(after => {
     const { renders, decoded, imageInstances } = window.__heroRigQa
     const recent = [...renders].filter(([id]) => id > after).map(([, frame]) => frame)
@@ -234,20 +294,63 @@ async function exerciseSwitching(page, hero) {
 }
 
 const octants = ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne']
-function battleLabel(engine, device, hero, kind, manifest) {
-  return [engine, device.name, hero, kind, manifest && octants[manifest.direction]].filter(Boolean).join('-')
+function battleLabel(engine, device, hero, kind, manifest, pose) {
+  return [engine, device.name, hero, kind, pose === 'run' && pose, manifest && octants[manifest.direction]]
+    .filter(Boolean).join('-')
 }
 
-async function runBattle(browser, engine, device, hero, kind, manifest) {
+function assertRigPaint(draw, hero, label) {
+  const { pathname } = new URL(draw.rig[0].src)
+  const matching = manifests.get(pathname)
+  assert.equal(matching?.hero, hero, `${label} used another hero's atlas`)
+  assert.ok(matching.poses.includes(draw.pose), `${label} painted a rig in the wrong pose ${draw.pose}`)
+  const expected = matching.bones.filter(bone => bone.rect).map(bone => bone.rect.join(','))
+  assert.equal(draw.fallback.length, 0, `${label} painted both bodies in the same frame`)
+  assert.deepEqual(draw.rig.map(part => part.rect), expected, `${label} incorrect part order or repeated draw`)
+  assert.ok(draw.rig.every(part => !part.mirrored && part.src.endsWith(pathname)), label)
+}
+
+async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
   const { width, height, quality, dpr, touch } = device
   const reduced = kind === 'reduced'
   const expectRig = kind === 'rig' || kind === 'no-webgl'
-  const label = battleLabel(engine, device, hero, kind, manifest)
+  const label = battleLabel(engine, device, hero, kind, manifest, pose)
   const requests = []
   const errors = []
+  const blockedOrigins = new Set()
+  let stage = 'start battle'
   const context = await browser.newContext({
     viewport: { width, height }, deviceScaleFactor: dpr, isMobile: touch, hasTouch: touch,
-    reducedMotion: reduced ? 'reduce' : 'no-preference', locale: 'en',
+    reducedMotion: reduced ? 'reduce' : 'no-preference', locale: 'en', serviceWorkers: 'block',
+  })
+  // Asset verification is self-contained. Keep analytics, cloud sync and
+  // every other third-party service outside the browser test boundary.
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url())
+    if (url.origin !== target.origin) {
+      blockedOrigins.add(url.origin)
+      return route.abort('blockedbyclient')
+    }
+    // Inspect redirects before the browser sees them. Some browser engines
+    // only invoke a route's handler for the initial URL of a redirect chain.
+    const response = await route.fetch({ maxRedirects: 0 })
+    try {
+      const redirect = response.headers().location
+      if (response.status() >= 300 && response.status() < 400 && redirect) {
+        const origin = new URL(redirect, url).origin
+        if (origin !== target.origin) blockedOrigins.add(origin)
+        return await route.abort('blockedbyclient')
+      }
+      return await route.fulfill({ response })
+    } finally {
+      await response.dispose()
+    }
+  })
+  await context.routeWebSocket('**/*', socket => {
+    const origin = new URL(socket.url().replace(/^ws(s?):/, 'http$1:')).origin
+    if (origin === target.origin) return socket.connectToServer()
+    blockedOrigins.add(origin)
+    return socket.close({ code: 1008, reason: 'External connections are disabled in Battle QA' })
   })
   const page = await context.newPage()
   page.on('request', request => {
@@ -268,59 +371,89 @@ async function runBattle(browser, engine, device, hero, kind, manifest) {
     await startBattle(page, hero, touch)
     assert.equal(await page.locator('#game').count(), 1)
     // Select each authored direction through ordinary desktop or joystick input.
-    if (mode === 'review') assert.equal(await page.evaluate(() => window.__test.prepareHeroActiveVideo()), true)
-    if (manifest) await move(page, manifest.direction, touch)
-    const startFrame = await page.evaluate(() => window.__test.frames - 1)
+    const stageBattle = async () => {
+      if (mode === 'review') assert.equal(await page.evaluate(() => window.__test.prepareHeroActiveVideo()), true)
+    }
+    await stageBattle()
     const path = expectRig ? manifest.urlPath : undefined
-    await waitForPaint(page, startFrame, { path })
-    const shot = await page.evaluate(path => new Promise((resolve, reject) => {
-      const deadline = performance.now() + 4000
-      const nextFrame = () => {
-        const canvas = document.querySelector('#game')
-        const draw = window.__heroRigQa.renders.get(window.__test.frames)
-        if (draw && (path ? draw.rig.some(part => part.src.endsWith(path)) : draw.fallback.length && !draw.rig.length)) {
-          draw.capture = true
-          const screenshot = document.createElement('canvas')
-          screenshot.width = Math.round(canvas.getBoundingClientRect().width)
-          screenshot.height = Math.round(canvas.getBoundingClientRect().height)
-          screenshot.getContext('2d').drawImage(canvas, 0, 0, screenshot.width, screenshot.height)
-          resolve(screenshot.toDataURL())
-        } else if (performance.now() < deadline) requestAnimationFrame(nextFrame)
-        else reject(new Error('No matching Battle Scene frame available for screenshot'))
-      }
-      nextFrame()
-    }), path)
+    const idlePath = manifest?.poses.includes('idle') ? path : undefined
+    const capture = async () => {
+      const startFrame = await page.evaluate(() => window.__test.frames - 1)
+      await waitForPaint(page, startFrame, { path, pose, direction: pose === 'run' ? manifest.direction : undefined })
+      const shot = await captureFrame(page, { path, pose })
+      const run = pose === 'run' ? { path, direction: manifest.direction } : undefined
+      return { shot, data: await sample(page, startFrame, run) }
+    }
+    const waitForIdle = async () => {
+      const after = await page.evaluate(() => window.__test.frames)
+      const idle = await waitForPaint(page, after, { path: idlePath, pose: 'idle' })
+      if (idlePath) assertRigPaint(idle, hero, label)
+      return idle.rig.length
+    }
+    let captured
+    let runIdleFallback = null
+    let idleOwnership
+    if (pose === 'run') {
+      // Point the hero first, then observe the exact facing at rest, held in
+      // motion, and back at rest. Only registered states may own the body.
+      stage = 'point toward run facing'
+      await move(page, manifest.direction, touch)
+      stage = 'idle before run'
+      const before = await waitForIdle()
+      stage = 'held run'
+      await stageBattle()
+      await move(page, manifest.direction, touch, async () => { captured = await capture() })
+      stage = 'idle after release'
+      const after = await waitForIdle()
+      idleOwnership = { before, after }
+      runIdleFallback = !idlePath
+    } else {
+      stage = 'idle/fallback capture'
+      if (manifest) await move(page, manifest.direction, touch)
+      captured = await capture()
+    }
+    stage = 'validate capture'
+    const { shot, data } = captured
     await writeFile(`${output}/${label}.png`, Buffer.from(shot.split(',')[1], 'base64'))
-    const data = await sample(page, startFrame)
     assert.equal(data.quality, quality, label)
     assert.equal(data.reduced, String(reduced), label)
     const canvasDpr = Math.min(dpr, { low: 1, medium: 1.5, high: 2 }[quality])
     assert.deepEqual(data.canvas, [Math.round(width * canvasDpr), Math.round(height * canvasDpr)], label)
-    assert.ok(data.recent.length >= 12, `${label} yielded too few battle frames`)
+    assert.ok(data.recent.length >= (pose === 'run' ? minimumRunPaints : 12), `${label} yielded too few battle frames`)
     const painted = data.recent.filter(draw => draw.rig.length)
     const fallback = data.recent.filter(draw => draw.fallback.length)
-    let runFallback = false
+    let runFallback = null
+    let motionFrames = 0
+    let motionSamples = 0
     if (expectRig) {
       assert.ok(painted.some(draw => draw.rig[0].src.endsWith(path)), `${label} had no paints for the requested direction`)
-      for (const draw of painted) {
-        const { pathname } = new URL(draw.rig[0].src)
-        const matching = manifests.get(pathname)
-        assert.equal(matching?.hero, hero, `${label} used another hero's atlas`)
-        const expected = matching.bones.filter(bone => bone.rect).map(bone => bone.rect.join(','))
-        assert.equal(draw.fallback.length, 0, `${label} painted both bodies in the same frame`)
-        assert.deepEqual(draw.rig.map(part => part.rect), expected, `${label} incorrect part order or repeated draw`)
-        assert.ok(draw.rig.every(part => !part.mirrored && part.src.endsWith(pathname)), label)
-      }
+      for (const draw of painted) assertRigPaint(draw, hero, label)
       assert.equal(data.imageInstances, data.decoded.length, `${label} re-created a rig image`)
       for (const [src, dimensions] of data.decoded) {
         assert.deepEqual(dimensions, manifests.get(new URL(src).pathname)?.atlas, label)
       }
-      // Running is intentionally supplied by the existing renderer on review clips.
-      await move(page, 4, touch, async () => {
-        const after = await page.evaluate(() => window.__test.frames)
-        await waitForPaint(page, after, { pose: 'run', timeout: 4000 })
-        runFallback = true
-      })
+      if (pose === 'run') {
+        const running = painted.filter(draw => draw.pose === 'run')
+        motionFrames = running.length
+        assert.ok(motionFrames >= minimumRunPaints, `${label} had too few held run paints`)
+        assert.ok(running.every(draw => draw.rig[0].src.endsWith(path) && draw.direction === manifest.direction),
+          `${label} drew without the intended run direction`)
+        motionSamples = new Set(running.map(draw => draw.rig.map(part => part.angle.toFixed(4)).join(','))).size
+        assert.ok(motionSamples >= 2, `${label} had no change in articulation while running`)
+      }
+      // Verify unsupported run fallback without assuming a specific facing
+      // always uses it; authored run clips may be registered in any octant.
+      const unsupported = [4, 0, 1, 2, 3, 5, 6, 7].find(direction =>
+        ![...manifests.values()].some(clip => clip.hero === hero && clip.direction === direction && clip.poses.includes('run')))
+      if (unsupported !== undefined) {
+        stage = 'unsupported run fallback'
+        await stageBattle()
+        await move(page, unsupported, touch, async () => {
+          const after = await page.evaluate(() => window.__test.frames)
+          await waitForPaint(page, after, { pose: 'run', direction: unsupported, timeout: 4000 })
+          runFallback = true
+        })
+      }
     } else {
       assert.ok(fallback.length, `${label} had no same-character fallback draws`)
       assert.equal(painted.length, 0, `${label} unexpectedly painted the rig`)
@@ -335,23 +468,26 @@ async function runBattle(browser, engine, device, hero, kind, manifest) {
       assert.deepEqual(requests, [], `${label} unexpectedly requested a rig image`)
       assert.deepEqual(initialization, [], `${label} unexpectedly initialized a rig image`)
     }
+    stage = 'verify atlas lifecycle'
     const switching = expectRig && kind === 'no-webgl' ? await exerciseSwitching(page, hero) : undefined
     assert.deepEqual(errors, [], label)
     return {
-      label, hero, direction: manifest?.direction, browser: browser.version(), device, decoded: data.decoded, canvas: data.canvas,
+      label, hero, direction: manifest?.direction, pose, browser: browser.version(), device, decoded: data.decoded, canvas: data.canvas,
       devicePixelRatio: data.dpr, reduced, requests, rigFrames: painted.length,
       fallbackFrames: fallback.length, drawImageMax: Math.max(...data.recent.map(draw => draw.count)),
       fallbackSources: [...new Set(fallback.flatMap(draw => draw.fallback))],
       rigDrawsPerFrame: [...new Set(painted.map(draw => draw.rig.length))],
       rigDecodedBytes: data.decoded.reduce((sum, [, [width, height]]) => sum + width * height * 4, 0),
-      frameTiming: frameTimes(data.recent), runFallback, switching,
+      frameTiming: frameTimes(data.recent), runFallback, runIdleFallback, idleOwnership, motionFrames, motionSamples,
+      input: touch ? engine === 'chromium' ? 'touch joystick' : 'pointer joystick' : 'keyboard',
+      blockedOrigins: [...blockedOrigins].sort(), switching,
     }
   } catch (error) {
     const diagnostics = await page.evaluate(() => ({
       mode: window.__test?.mode, pose: window.__test?.pose, time: window.__test?.time, hp: window.__test?.hp,
       images: window.__heroRigQa?.changes, lastPaint: [...(window.__heroRigQa?.renders ?? [])].at(-1)?.[1]?.rig[0]?.src,
     })).catch(() => ({ pageClosed: page.isClosed() }))
-    throw new Error(`${error.message}\n${JSON.stringify({ requests, errors, ...diagnostics })}`, { cause: error })
+    throw new Error(`${error.message}\n${JSON.stringify({ stage, requests, errors, blockedOrigins: [...blockedOrigins].sort(), ...diagnostics })}`, { cause: error })
   } finally {
     if (browser.isConnected()) await context.close()
   }
@@ -366,23 +502,30 @@ for (const engine of engines) for (const device of devices) {
   try {
     for (const hero of heroes) {
       const clips = [...manifests.values()].filter(clip => clip.hero === hero)
-      const primary = clips.find(clip => clip.primary)
+      const primary = clips.find(clip => clip.primary && clip.poses.includes('idle'))
       if (mode === 'review') assert.ok(primary, `No primary idle review manifest for ${hero}`)
-      const selectedClips = onlyFacings ? clips.filter(clip => onlyFacings.includes(octants[clip.direction]))
-        : device.name === 'desktop' ? clips : [primary]
-      if (mode === 'review' && onlyFacings) assert.ok(selectedClips.length, `No requested review facing for ${hero}`)
-      const cases = mode === 'review' ? selectedClips.map(clip => ['rig', clip]) : [['fallback']]
-      if (mode === 'review' && device.name === 'desktop' && !onlyFacings) {
-        cases.push(['failed', primary], ['reduced', primary])
-        if (hero === 'knight') cases.push(['no-webgl', primary], ['no-opt-in', primary])
+      const selectedClips = clips.filter(clip => !onlyFacings || onlyFacings.includes(octants[clip.direction]))
+      const cases = mode === 'review' ? selectedClips.flatMap(clip =>
+        (onlyPoses ?? reviewPoses).filter(pose => clip.poses.includes(pose) &&
+          (onlyFacings || onlyPoses || device.name === 'desktop' || clip === primary || pose === 'run'))
+          .map(pose => ['rig', clip, pose])) : [['fallback']]
+      if (mode === 'review' && (onlyFacings || onlyPoses)) {
+        // A pose may legitimately be present for only some selected heroes.
+        if (process.env.ES4_HERO_RIG_HERO || (onlyFacings && !onlyPoses)) {
+          assert.ok(cases.length, `No requested review facing/pose for ${hero}`)
+        }
       }
-      for (const [kind, manifest] of cases) {
+      if (mode === 'review' && device.name === 'desktop' && !onlyFacings && !onlyPoses) {
+        cases.push(['failed', primary, 'idle'], ['reduced', primary, 'idle'])
+        if (hero === 'knight') cases.push(['no-webgl', primary, 'idle'], ['no-opt-in', primary, 'idle'])
+      }
+      for (const [kind, manifest, pose] of cases) {
         try {
-          const result = await runBattle(browser, engine, device, hero, kind, manifest)
+          const result = await runBattle(browser, engine, device, hero, kind, manifest, pose)
           results.push(result)
           console.log('PASS', result.label, result.rigFrames, 'rig frames', result.fallbackFrames, 'fallback frames')
         } catch (error) {
-          const label = battleLabel(engine, device, hero, kind, manifest)
+          const label = battleLabel(engine, device, hero, kind, manifest, pose)
           failures.push({ label, error: error.message })
           console.error('FAIL', label, error.message)
         }
@@ -398,3 +541,4 @@ await writeFile(reportPath, JSON.stringify({
   host: `${platform()} ${release()}`, target: target.href, mode, results, failures,
 }, null, 2) + '\n')
 assert.equal(failures.length, 0, `${failures.length} browser cases failed. See ${reportPath}`)
+assert.ok(results.length, `No browser cases matched the selected facing/pose. See ${reportPath}`)

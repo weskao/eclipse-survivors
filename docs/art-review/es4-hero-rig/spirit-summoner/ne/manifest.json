@@ -1,0 +1,568 @@
+{
+  "hero": "spirit-summoner",
+  "direction": 7,
+  "approval": "QA_PENDING",
+  "native3x": true,
+  "display": [
+    135.72,
+    147
+  ],
+  "reference": [
+    466,
+    508
+  ],
+  "anchor": [
+    236,
+    494
+  ],
+  "poses": [
+    "idle"
+  ],
+  "asset": "hero-rig-atlas.webp",
+  "bones": [
+    {
+      "name": "right-leg",
+      "parent": 3,
+      "role": "thigh",
+      "pivot": [
+        225,
+        267
+      ],
+      "side": 0,
+      "motion": 0,
+      "origin": [
+        190.3490566037736,
+        373.0
+      ],
+      "sourceCrop": [
+        20,
+        198,
+        127,
+        397
+      ],
+      "authoredPixels": [
+        107,
+        199
+      ],
+      "sourcePngSha256": "5951f1df60d7e049ad7de9b2549e7753a8d03807fd3d550644783df0acbcd5e6",
+      "sourcePngDimensions": [
+        225,
+        404
+      ],
+      "drawSize": [
+        40.882075471698116,
+        118.0
+      ],
+      "rect": [
+        1030,
+        495,
+        107,
+        199
+      ]
+    },
+    {
+      "name": "left-leg",
+      "parent": 3,
+      "role": "thigh",
+      "pivot": [
+        248,
+        261
+      ],
+      "side": 1,
+      "motion": 0,
+      "origin": [
+        255.23529411764707,
+        371.0
+      ],
+      "sourceCrop": [
+        91,
+        202,
+        205,
+        405
+      ],
+      "authoredPixels": [
+        114,
+        203
+      ],
+      "sourcePngSha256": "41d17e33c9a33d011d43adfcd47ba8d7576d281e009ecbe9040030c2806b7621",
+      "sourcePngDimensions": [
+        218,
+        412
+      ],
+      "drawSize": [
+        49.1764705882353,
+        122.00000000000001
+      ],
+      "rect": [
+        1030,
+        702,
+        114,
+        203
+      ]
+    },
+    {
+      "name": "shared-skirt",
+      "parent": 3,
+      "role": "cloth",
+      "pivot": [
+        219,
+        213
+      ],
+      "side": 0,
+      "motion": 0.16,
+      "origin": [
+        12.0,
+        192.0
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        519,
+        536
+      ],
+      "authoredPixels": [
+        519,
+        536
+      ],
+      "sourcePngSha256": "e7302271966dc64c492cdf6834448415137ab2334c8b02a441e06f5d5c6a42f6",
+      "sourcePngDimensions": [
+        519,
+        536
+      ],
+      "drawSize": [
+        437.0,
+        306.0
+      ],
+      "rect": [
+        4,
+        4,
+        519,
+        536
+      ]
+    },
+    {
+      "name": "torso",
+      "parent": -1,
+      "role": "torso",
+      "pivot": [
+        221,
+        209
+      ],
+      "side": 0,
+      "motion": 0,
+      "origin": [
+        150.0,
+        98.0
+      ],
+      "sourceCrop": [
+        12,
+        12,
+        289,
+        495
+      ],
+      "authoredPixels": [
+        277,
+        483
+      ],
+      "sourcePngSha256": "d81751a92daa2f093266e58edc377953a68d25f17a39e268ac43b8b00941f1cb",
+      "sourcePngDimensions": [
+        301,
+        507
+      ],
+      "drawSize": [
+        159.00000000000003,
+        225.0
+      ],
+      "rect": [
+        531,
+        4,
+        277,
+        483
+      ]
+    },
+    {
+      "name": "left-upper",
+      "parent": 3,
+      "role": "weapon-arm",
+      "pivot": [
+        157,
+        157
+      ],
+      "side": 1,
+      "motion": 0,
+      "origin": [
+        43.0,
+        140.0
+      ],
+      "sourceCrop": [
+        12,
+        12,
+        299,
+        495
+      ],
+      "authoredPixels": [
+        287,
+        483
+      ],
+      "sourcePngSha256": "f53bbf92f950328795c99d5532cb90c06ca28b0a5617cd30c90bbaad8775d26e",
+      "sourcePngDimensions": [
+        311,
+        507
+      ],
+      "drawSize": [
+        132.0,
+        184.0
+      ],
+      "rect": [
+        830,
+        4,
+        287,
+        483
+      ]
+    },
+    {
+      "name": "right-upper",
+      "parent": 3,
+      "role": "weapon-arm",
+      "pivot": [
+        291,
+        153
+      ],
+      "side": 0,
+      "motion": 0,
+      "origin": [
+        262.0,
+        133.0
+      ],
+      "sourceCrop": [
+        12,
+        12,
+        303,
+        510
+      ],
+      "authoredPixels": [
+        291,
+        498
+      ],
+      "sourcePngSha256": "5fba9ce630d87ccb038cae2e7961ac1ad726a1c4982b294ad149f2e1c62e8cd7",
+      "sourcePngDimensions": [
+        345,
+        522
+      ],
+      "drawSize": [
+        135.0,
+        199.0
+      ],
+      "rect": [
+        531,
+        495,
+        291,
+        498
+      ]
+    },
+    {
+      "name": "head",
+      "parent": 3,
+      "role": "head",
+      "pivot": [
+        230,
+        125
+      ],
+      "side": 0,
+      "motion": 0.1,
+      "origin": [
+        25.0,
+        13.0
+      ],
+      "sourceCrop": [
+        12,
+        12,
+        521,
+        531
+      ],
+      "authoredPixels": [
+        509,
+        519
+      ],
+      "sourcePngSha256": "9f7c029733bff62a7c3e8d0de2ecad8fc4f60ace4b2cf0b400d82e94affad8c8",
+      "sourcePngDimensions": [
+        533,
+        543
+      ],
+      "drawSize": [
+        248.0,
+        282.0
+      ],
+      "rect": [
+        4,
+        548,
+        509,
+        519
+      ]
+    },
+    {
+      "name": "staff-shaft-a",
+      "parent": 11,
+      "role": "weapon",
+      "pivot": [
+        384,
+        273
+      ],
+      "side": 0,
+      "motion": 0,
+      "origin": [
+        378.0416666666667,
+        271.55780346820814
+      ],
+      "sourceCrop": [
+        102,
+        382,
+        130,
+        491
+      ],
+      "authoredPixels": [
+        28,
+        109
+      ],
+      "sourcePngSha256": "3068d9b0c7f2d71da68b0254f9fbb76efd32a78b2cb724265569e3ce577726f1",
+      "sourcePngDimensions": [
+        215,
+        715
+      ],
+      "drawSize": [
+        13.708333333333332,
+        72.92919075144509
+      ],
+      "rect": [
+        531,
+        1001,
+        28,
+        109
+      ]
+    },
+    {
+      "name": "staff-shaft-b",
+      "parent": 11,
+      "role": "weapon",
+      "pivot": [
+        384,
+        273
+      ],
+      "side": 0,
+      "motion": 0,
+      "origin": [
+        378.0416666666667,
+        341.8106936416185
+      ],
+      "sourceCrop": [
+        102,
+        487,
+        130,
+        599
+      ],
+      "authoredPixels": [
+        28,
+        112
+      ],
+      "sourcePngSha256": "3068d9b0c7f2d71da68b0254f9fbb76efd32a78b2cb724265569e3ce577726f1",
+      "sourcePngDimensions": [
+        215,
+        715
+      ],
+      "drawSize": [
+        13.708333333333332,
+        74.93641618497111
+      ],
+      "rect": [
+        567,
+        1001,
+        28,
+        112
+      ]
+    },
+    {
+      "name": "staff-shaft-c",
+      "parent": 11,
+      "role": "weapon",
+      "pivot": [
+        384,
+        273
+      ],
+      "side": 0,
+      "motion": 0,
+      "origin": [
+        372.65625,
+        414.07080924855495
+      ],
+      "sourceCrop": [
+        91,
+        595,
+        142,
+        704
+      ],
+      "authoredPixels": [
+        51,
+        109
+      ],
+      "sourcePngSha256": "3068d9b0c7f2d71da68b0254f9fbb76efd32a78b2cb724265569e3ce577726f1",
+      "sourcePngDimensions": [
+        215,
+        715
+      ],
+      "drawSize": [
+        24.96875,
+        72.92919075144509
+      ],
+      "rect": [
+        603,
+        1001,
+        51,
+        109
+      ]
+    },
+    {
+      "name": "staff-crown",
+      "parent": 11,
+      "role": "weapon",
+      "pivot": [
+        384,
+        273
+      ],
+      "side": 0,
+      "motion": 0,
+      "origin": [
+        333.0,
+        24.0
+      ],
+      "sourceCrop": [
+        10,
+        12,
+        202,
+        386
+      ],
+      "authoredPixels": [
+        192,
+        374
+      ],
+      "sourcePngSha256": "3068d9b0c7f2d71da68b0254f9fbb76efd32a78b2cb724265569e3ce577726f1",
+      "sourcePngDimensions": [
+        215,
+        715
+      ],
+      "drawSize": [
+        94.0,
+        250.23410404624278
+      ],
+      "rect": [
+        830,
+        495,
+        192,
+        374
+      ]
+    },
+    {
+      "name": "right-grip",
+      "parent": 5,
+      "role": "weapon",
+      "pivot": [
+        384,
+        273
+      ],
+      "side": 0,
+      "motion": 0,
+      "origin": [
+        361.0,
+        244.0
+      ],
+      "sourceCrop": [
+        7,
+        8,
+        188,
+        191
+      ],
+      "authoredPixels": [
+        181,
+        183
+      ],
+      "sourcePngSha256": "b101a403893cab86ac64c3f7cbdd36e3a928f86441e138ad689a8a27720cb891",
+      "sourcePngDimensions": [
+        194,
+        198
+      ],
+      "drawSize": [
+        38.0,
+        42.0
+      ],
+      "rect": [
+        830,
+        877,
+        181,
+        183
+      ]
+    },
+    {
+      "name": "right-leg-plant",
+      "parent": 0,
+      "role": "foot",
+      "pivot": [
+        230,
+        491
+      ],
+      "side": 0,
+      "motion": 0
+    },
+    {
+      "name": "left-leg-plant",
+      "parent": 1,
+      "role": "foot",
+      "pivot": [
+        267,
+        493
+      ],
+      "side": 1,
+      "motion": 0
+    }
+  ],
+  "provenance": {
+    "canonicalWebp": "src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp",
+    "canonicalSha256": "97fc013924c35f5a7157f0cf1cf3b6ecf6f0340fa4e2063e63de4354a7727e7c",
+    "sourceDimensions": [
+      1792,
+      1792
+    ],
+    "packer": "es4-hero-rig-pack-v1",
+    "sourceNote": "Batch 107 source 5c0b115eb7bbfbc2b62abeec2153dbfbedc0b568: docs/art-review/hero-batch-107/ne-torso-underlay.webp SHA-256 376d82f18058ac04beb5709996891797a4b7122cda18fc2793a5c0e09fb0df50; docs/art-review/hero-batch-107/ne-sleeve-arm-b.webp SHA-256 41d48b63f8ae70da4ec83e1166ce6f324d774b39bd38790537b83b5a9db6bc6c; docs/art-review/hero-batch-107/ne-sleeve-arm-a.webp SHA-256 b5e8afda4f39f88d61dc79c487d57f6914e2a9a8cf9974cd058a224b31e1458f; docs/art-review/hero-batch-107/ne-hair-crown.webp SHA-256 a0c61760c9eec307abcfaa0bdbfa185cc65281c88f810f8f42a6042c950ad02e; docs/art-review/hero-batch-107/ne-inner-skirt.webp SHA-256 5b2b2d7113b381d9f655d873c0389ab1d81f6b0fd48200e2428603eba884e753; docs/art-review/hero-batch-107/ne-outer-skirt.webp SHA-256 c0fd47da2bcbd13b6813234b64abcdb0d068065fc5fb5e51ab4cd54088f16e36. Existing exact N/NE production idle cell used as identity reference.  Faithful alpha when decoding audited source WebPs to RGBA; hand opened art from the N/NE source sleeve is removed only under its closed grip correction. No resampling or mirroring of atlas sources. Existing matching cold-blue staff source b2be6990-2f54-4561-b3b9-aef73a3caf0a SHA-256 24a7d32d630f5450fa4d5f3874f9651d3d4afe549d2c26d422c9897e6109940d split at a concealed four-pixel overlap with both pieces driven by the anatomical right-hand socket. Two overlapping stationary skirt layers are combined at 1:1 native texels under the same idle cloth bone; upper leg crops covered by the sewn robe train are omitted. No longer pose or run registration. A padded fixed layout splits the slim opaque lower staff along identical rigid transforms; 4px source overlaps prevent sampling seams. Independent canonical-reference correction cutouts a0582778-7eee-4c95-a43a-c058e27fb4d3 SHA-256 b875128bb8bc248074965aa6adc85ea33e98adfb04ce50069c1ddafd45a63c11; alpha isolated from original pixels, no interpolation.  Idle exact-facing QA only. Companion and combat effects remain external. Existing Battle renderer owns damage, casts, and gameplay.",
+    "authoredBodyBounds": [
+      13.684007707129094,
+      16.803468208092486,
+      442.2639691714836,
+      493.43283582089555
+    ],
+    "minimumNative3xReference": [
+      408,
+      441
+    ],
+    "gutter": 4,
+    "artReview": "Native-size RGBA crops, no resampling. Upstream authorship, in-game identity, joint motion and production approval not certified.",
+    "atlasLayout": "explicit"
+  },
+  "atlas": [
+    1148,
+    1117
+  ],
+  "integrity": {
+    "conversion": "Polytool bare towebp (lossy color, exact decoded alpha)",
+    "stagingPngSha256": "cd80c025abfbb71f941ab99d6a5e6ea699680e59805dbfaeee90b66d364b5d5a",
+    "rgbaMode": "RGBA",
+    "alphaBounds": [
+      4,
+      4,
+      1144,
+      1113
+    ],
+    "decodedAlphaSha256": "8161ece51d9d4098e7a06524d6caa0a514bacefcddca02d8c45757d1318d3f3b",
+    "decodedAtlasBytes": 5129264,
+    "webpSha256": "eea8d165eff25e89634ba57ad8a153c5d59d2c0bbc3d16db1bac2544114b415d",
+    "webpBytes": 280206
+  }
+}
