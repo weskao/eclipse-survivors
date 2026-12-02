@@ -142,6 +142,7 @@
       "elites",
       "boss",
       "hazard"
-    ]
+    ],
+    "hazard": {"firstWarningAt":4,"periodSeconds":14,"warningSeconds":1.8,"releaseVisualSeconds":0.4,"radius":140,"innerRadius":70,"damage":12}
   }
 }

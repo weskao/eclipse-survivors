@@ -79,3 +79,7 @@ Actual extracted scheduler and composition function, real balance JSON, minimal 
 
 ## M03 reducer callback compatibility (2026-12-02)
 Exact CI #46803178152 verify 143194551586 failed TS2322/TS2769 in evaluator.test.ts: Array.reduce supplies an index as argument three; it also accidentally enabled the truthy candidate flag. RED actual extracted reducer with real modes JSON: ordinary Endless phantom boss receipt incremented to 1. GREEN ordinary callback remains at 0. Preserve the two-argument public reducer; isolated runtime explicitly selects the candidate reducer. Real Vitest regression added; full CI pending. No test weakened or settlement enabled.
+
+
+## M03 hazard epoch actual simulation (2026-12-02)
+Base bd6b24d52c974ba9f7c16d38ed56b2c4f211fc6f. In candidate Endless only, the 12–15 minute phase creates one warned annulus with safe central pocket, using simulation time and central damageHero. Candidate tune first delay 4s, period 14s, warning 1.8s, release visual .4s, radius 140/inner 70, damage 12. No additional frame loop, timer, actor scan or dependency. No catch-up hit, no cross-epoch warning, suppress during active boss, clear on scene/reset/menu/result. Canvas uses matching geometry and reduced-motion/flashing static outlines; existing scene cue reused, no new authored audio. Test-first isolated baseline missing scheduler RED 2 failed/1 passed, actual extracted scheduler with JSON/clock/damage fixture GREEN 3/3; actual Vitest tests added. Full CI, new cue/audio and fairness/device acceptance pending. No public settlement or reward approval.

@@ -571,6 +571,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     }
     ui.mythicRush=rush?.snapshot()
     ending = true
+    delete s.abyssHazard
     if (!win && objectiveRuntime?.snapshot().status === 'active') {
       if (s.hero && s.hero.hp <= 0) objectiveRuntime.heroDefeated(s.hero)
       else objectiveRuntime.withdraw()
@@ -1622,6 +1623,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       ui.objectiveProgress = null
       ui.endgamePreview = undefined
       endgameActive = false
+      delete s.abyssHazard
       heroSpecialization = null
       ui.heroSpecial = null
       syncMenuSelection()

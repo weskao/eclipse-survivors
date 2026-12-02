@@ -35,6 +35,7 @@ export function resetRun(s: GameState): void {
   delete s.hall
   delete s.difficulty
   delete s.endgameModifiers
+  delete s.abyssHazard
   delete s.mythicRush
   s.hero = createHero(s.choice)
   s.content = { levels: {}, cooldowns: {}, effects: [] }

@@ -26,6 +26,7 @@ import { drawBossAttackReference } from './es2/boss-motion-reference'
 import { selectBossNativeKeyframe, isBossNativeKeyframe } from './es2/boss-native-keyframes'
 import { drawLiveFactionArt, drawLiveFactionProjectiles, type FactionArtwork } from './es2/production-factions'
 import { drawBossPhaseIndicator, drawEnemyProjectiles, drawEnemyTelegraphs } from './enemy-attacks'
+import { drawAbyssHazard } from '../content/objectives/abyss-hazard-render'
 import type { Ctx2D } from './ctx'
 import { drawAmbient, drawWorldMarkers, paintEnvironment } from './environment'
 import {
@@ -170,6 +171,7 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
   }
   drawStars(ctx, s, ox, oy, reduced, assets.gems)
   const projectiles = sharedProjectileSprites()
+  if(s.abyssHazard)drawAbyssHazard(ctx,s,ox,oy,reduced||!!policy?.reduceFlashing)
   drawEnemyTelegraphs(ctx, s, ox, oy, reduced)
   const bossSnapshot = assets.bosses?.snapshot(s)
   const vfxFrame: VfxFrame | undefined = bossSnapshot?.id && assets.pixiVfx ? { ctx, snapshot: bossSnapshot, ox, oy, width: W, height: H, dpr, reduced, policy } : undefined

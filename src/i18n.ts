@@ -1450,6 +1450,7 @@ const english = new Map<string, string>([
 , ["消耗 6 經驗","Spend 6 experience"]
 , ["恢復 24 生命","Restore 24 HP"]
 , ["詛咒祭壇","Cursed Altar"]
+, ["深淵危險環・中央安全","Abyss danger ring · safe center"]
 , ["喚起詛咒","Invoke the curse"]
 , ["犧牲 18 生命","Sacrifice 18 HP"]
 , ["獲得 15 秒詛咒之力","Gain cursed might for 15 seconds"]
