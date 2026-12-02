@@ -84,7 +84,7 @@ All 48 exact idle facings now pass native 3× calibrated crop checks, including 
 | Hero | Ordinary run | Basic attack / cast and Q |
 | --- | --- | --- |
 | Knight | E, SE, S, SW, W, NW, N, NE | E, SE, S, SW, W, NE |
-| Ranger | E, SE, S, SW, W, NW, N, NE | E, SE, S, W |
+| Ranger | E, SE, S, SW, W, NW, N, NE | E, SE, S, SW, W, N |
 | Wizard | E, SE, S, SW, W, NW, N, NE | E, SE, S, W |
 | Shadowblade | E, SE, S, SW, W, NW, N, NE | E, SE, S |
 | Spirit Summoner | E, SE, S, SW, W, NW, N, NE | E, SE, S |
@@ -153,3 +153,5 @@ Ranger NW now shows exact native defeat and victory. Both desktop and portrait p
 Spirit Summoner S basic cast and Spirit Rally use the original anatomical right-hand staff; Paladin N basic and Holy Bulwark preserve the original rear-cloak sword occlusion and left shield. Guarded desktop and portrait Battle passed original projectiles, skill effects, real damage or barrier, idle recovery, and same-hero SW/E unsupported controls. Existing north hurt remains unchanged. Exact native basic and Q are 22/48 each in review.
 
 Knight SE and SW have independently chambered right-hand sword attacks and planted Earthrend strikes on the original native directional rigs. Guarded desktop and portrait Battle verified both exact body owners, genuine damage and Q effects, idle recovery, and same-hero NW fallback. Exact basic and Q now each cover 24/48 in development review.
+
+Ranger exact SW and N basic releases and Startrace skills preserve the original left bow grip; the obscured far draw hand stays behind the original cape in the N facing. Desktop and portrait confirm true arrow release, cooldown, damage, skill effects and idle recovery. Knight W now has exact defeat settling and held on zero HP, plus an exact full victory-loop wrap on genuine Quick boss victory. Same-hero unsupported controls passed in the respective review scenes. Native atlas bytes unchanged. Exact basic and Q now 26/48 each; defeat and victory 3/48 each.
