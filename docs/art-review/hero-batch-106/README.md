@@ -1,0 +1,7 @@
+# ES4 Hero Batch 106 — Spirit Summoner NW
+
+Six new native-pixel PNG review components based on the inspected NW run atlas and NE source. Preserve silver hair, floral gold crown, blue/white embroidered clothing and the existing right-hand staff. Generated details (including the fox ornament and upper torso) differ from the battle source; these are QA_PENDING, not replacements. Torso contains a short-hair underlay. Arm A/B sides, joint pivots, occlusion, display envelope and 3x approval are pending. No new legs or staff; reuse compatible existing source art only after fit verification. NE output was rejected (presentation sheet). No runtime activation. No artificial upscale or mirror.
+
+Import from project root with `/bin/bash -c "$(/usr/bin/unzip -p "$HOME/Downloads/es4-heroes-batch-106-summoner-nw-review.zip" import.sh)"`. Uses local bare `towebp` in isolated per-part temporary directories. Requires Python Pillow, verifies both source Git blob hashes and alpha bytes before/after conversion, then installs WebP only in docs/art-review/hero-batch-106. Does not auto commit or push. Existing directories are not overwritten. PNG originals remain in ZIP.
+
+Next: exact fit of NW hair, skirt and sleeves, separate joint overlaps and weapon hand socket; complete NE and register only after visual acceptance. Do not mark native3x or runtime acceptance complete based solely on file dimensions.

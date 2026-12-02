@@ -17,6 +17,8 @@ export interface AccessibilityPreferences {
   reducedFlashing: boolean
   colorblindIndicators: boolean
   vfxIntensity: VfxIntensity
+  /** Opt-in layered Boss presentation; does not affect simulation. */
+  bossSkeletalAnimation: boolean
   showDamageNumbers: boolean
   showFullEnemyHealthBars: boolean
   showHeroLowHealthWarning: boolean
@@ -35,6 +37,7 @@ export const DEFAULT_ACCESSIBILITY_PREFERENCES: Readonly<AccessibilityPreference
   reducedFlashing: false,
   colorblindIndicators: false,
   vfxIntensity: 'full',
+  bossSkeletalAnimation: false,
   showDamageNumbers: true,
   showFullEnemyHealthBars: false,
   showHeroLowHealthWarning: true,
@@ -72,6 +75,7 @@ export function normalizeAccessibilityPreferences(value: unknown): Accessibility
     reducedFlashing: typeof p.reducedFlashing === 'boolean' ? p.reducedFlashing : d.reducedFlashing,
     colorblindIndicators: typeof p.colorblindIndicators === 'boolean' ? p.colorblindIndicators : d.colorblindIndicators,
     vfxIntensity: choice(p.vfxIntensity, ['off', 'low', 'medium', 'full'], d.vfxIntensity),
+    bossSkeletalAnimation: p.bossSkeletalAnimation === true,
     showDamageNumbers: typeof p.showDamageNumbers === 'boolean' ? p.showDamageNumbers : d.showDamageNumbers,
     showFullEnemyHealthBars: typeof p.showFullEnemyHealthBars === 'boolean' ? p.showFullEnemyHealthBars : d.showFullEnemyHealthBars,
     showHeroLowHealthWarning: typeof p.showHeroLowHealthWarning === 'boolean' ? p.showHeroLowHealthWarning : d.showHeroLowHealthWarning,

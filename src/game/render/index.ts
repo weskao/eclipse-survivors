@@ -1,3 +1,4 @@
+import type { HeroSkeleton } from './hero-skeleton'
 import { t } from '../../i18n'
 import type { Artwork } from '../art'
 import type { ContentRegistry } from '../content/registry'
@@ -50,6 +51,7 @@ export interface RenderAssets {
   art: Artwork
   sprites: Record<string, HTMLCanvasElement>
   heroSheets: HeroSheets
+  heroSkeleton?: HeroSkeleton
   productionHeroes?: ProductionHeroArtwork
   productionWorld?: WorldRuntimeImages
   factions?: FactionBridge
@@ -163,6 +165,8 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
     ctx.fillText(s.chapterWorld?t('破碎天界（測試）'):t(scene.name) + ' · ' + t(scene.label), W / 2, 34)
     ctx.restore()
   }
+  const heroSkeleton = hero && !reduced && s.mode !== 'menu' ? assets.heroSkeleton : undefined
+  if (!heroSkeleton) assets.heroSkeleton?.clear()
   if (!hero) {
     const shadow = ctx.createRadialGradient(W / 2, H * 0.49, 55, W / 2, H * 0.49, Math.max(W, H) * 0.76)
     shadow.addColorStop(0, '#090f1207'); shadow.addColorStop(1, '#03070ab8')
@@ -217,10 +221,12 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
     const liveBossArt = boss && bossImage && phase
       ? { image: bossImage, phase,
           body: boss.hp > 0 && bossSnapshot?.id === bossId ? bossSnapshot.bodyMotion : undefined,
+          rig: policy?.bossSkeletalAnimation && boss.hp > 0 && !reduced && vfxFrame && bossSnapshot?.id === bossId && assets.pixiVfx?.bossRig
+            ? (size: number) => assets.pixiVfx!.bossRig!({ ...vfxFrame, x: boss.x + ox, y: boss.y + oy, size, clock: s.worldClock }) : undefined,
           motion: boss.hp > 0 && bossSnapshot && bossSnapshot.id === bossId && motionReference?.id === bossId ? { image: motionReference.image, snapshot: bossSnapshot } : undefined }
       : undefined
     drawCharacter(ctx, s, assets.art, assets.sprites, obj, ox, oy, reduced, assets.heroSheets, assets.mobTint, assets.productionHeroes, liveBossArt, assets.healthBars, showFullHealthBars, policy?.reduceFlashing ?? false,
-      'type' in obj ? assets.productionWorld?.enemyDeaths?.[obj.type] : undefined)
+      'type' in obj ? assets.productionWorld?.enemyDeaths?.[obj.type] : undefined, heroSkeleton)
   }
   // Dead mobs are excluded from depthOrder. Only explicit DEV review may paint a death reference.
   const deathReference = motionReference

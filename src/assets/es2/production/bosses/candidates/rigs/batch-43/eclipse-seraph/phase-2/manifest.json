@@ -1,0 +1,152 @@
+{
+  "status": "QA_PENDING",
+  "rigId": "eclipse-seraph/phase-2",
+  "boss": "eclipse-seraph",
+  "phase": 2,
+  "batch": 43,
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "experimentalOptIn": true,
+  "sourceSheetPixels": [
+    1254,
+    1254
+  ],
+  "sourceSheetSHA256": "1ccce6bf6cb69d982080f01ee3f0ce8528ee77ed2c72d3efa591ee16b867e498",
+  "sourceGenerationId": "b4a882e6-4773-4ee5-8bc6-0ab2452d232b",
+  "reference": "src/assets/es2/production/bosses/eclipse-seraph-phases@3x.webp at cb1960e04f88c4e15cdfd55d8b89475b543bd10c",
+  "notes": "Five separated components. Largest connected alpha>16 components retained with 3px fringe; 12px guard; no resizing. Halo touches original top; wing overlap and pivots, edge artifacts, identity and native 3x density pending. No runtime substitution. Existing crown includes halo: avoid double halo.",
+  "parts": [
+    {
+      "id": "halo",
+      "file": "halo.webp",
+      "png": "halo.png",
+      "sourceCrop": [
+        141,
+        0,
+        645,
+        446
+      ],
+      "sourcePixels": [
+        528,
+        470
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        516,
+        458
+      ],
+      "sourceEdgeContact": [
+        "top"
+      ],
+      "pngSHA256": "f02bde234d6298e57e7c54fdc5fcb08b385ec35d865a3d9a164653cc24e0a528",
+      "native3x": "UNVERIFIED",
+      "bytes": 135504,
+      "webpSHA256": "395a3b318e94af55f367ac987587b579df22c5b9b0cead23d2260b4cb231b284"
+    },
+    {
+      "id": "wing-root-left",
+      "file": "wing-root-left.webp",
+      "png": "wing-root-left.png",
+      "sourceCrop": [
+        27,
+        434,
+        558,
+        747
+      ],
+      "sourcePixels": [
+        555,
+        337
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        543,
+        325
+      ],
+      "sourceEdgeContact": [],
+      "pngSHA256": "845b6b6d78e32a530a5c9f72f8799968785fe8f9b63ad7651395af6ef5f4b7df",
+      "native3x": "UNVERIFIED",
+      "bytes": 97696,
+      "webpSHA256": "1dc0cd06dafcd22f3a070393664ce8084cc4ef8518e5f5cb9277729efc0e01fb"
+    },
+    {
+      "id": "wing-root-right",
+      "file": "wing-root-right.webp",
+      "png": "wing-root-right.png",
+      "sourceCrop": [
+        689,
+        434,
+        1228,
+        748
+      ],
+      "sourcePixels": [
+        563,
+        338
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        551,
+        326
+      ],
+      "sourceEdgeContact": [],
+      "pngSHA256": "a50d10a73624009febd0ceb43728879da6077436c5e04f5beb6855cdc18cb6f1",
+      "native3x": "UNVERIFIED",
+      "bytes": 98974,
+      "webpSHA256": "1a37a1106f77da003dee4e78366c9536e9f5f1aae4a46d5fe2ee82ae30b1b8d6"
+    },
+    {
+      "id": "wing-outer-left",
+      "file": "wing-outer-left.webp",
+      "png": "wing-outer-left.png",
+      "sourceCrop": [
+        15,
+        757,
+        549,
+        1242
+      ],
+      "sourcePixels": [
+        558,
+        509
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        546,
+        497
+      ],
+      "sourceEdgeContact": [],
+      "pngSHA256": "50aacf4bed4a06c6c3adf2fa4b90abdf1a66a0e74dff3c45473a4a5a691d94df",
+      "native3x": "UNVERIFIED",
+      "bytes": 116280,
+      "webpSHA256": "eb962324dcf1106119734cb543501ada7320537f957fbb245b3fbc18111e7c8b"
+    },
+    {
+      "id": "wing-outer-right",
+      "file": "wing-outer-right.webp",
+      "png": "wing-outer-right.png",
+      "sourceCrop": [
+        699,
+        759,
+        1232,
+        1245
+      ],
+      "sourcePixels": [
+        557,
+        510
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        545,
+        498
+      ],
+      "sourceEdgeContact": [],
+      "pngSHA256": "82e44bf6bf3df7e80bede26758cea55c3312e16ef0a8efe73e72ec831c3eda65",
+      "native3x": "UNVERIFIED",
+      "bytes": 113340,
+      "webpSHA256": "1bfc9c7cf73c139daa94ff5bf9aad747910c074bb671f06212a28a05f791da3f"
+    }
+  ]
+}

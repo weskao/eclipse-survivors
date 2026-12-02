@@ -398,3 +398,48 @@ describe('Batch 91 SW normal attack migration', () => {
     }
   })
 })
+
+describe('ES4 default articulated held-pose fallback', () => {
+  it.each([undefined, '1', '0', 'invalid'])('uses same-character joint motion for missing actions with flag %s', (flag) => {
+    vi.stubEnv('VITE_HERO_DIRECTIONAL_ANIMATIONS', flag)
+    try {
+      const enabled = flag === undefined || flag === '1'
+      const images: HTMLImageElement[] = []
+      const heroes = loadProductionHeroes(() => {
+        const image = { src: '', complete: true,
+          get naturalWidth() { return this.src.includes('idle-ready') ? 1792 : 900 },
+          get naturalHeight() { return this.naturalWidth },
+        } as HTMLImageElement
+        images.push(image)
+        return image
+      })
+      expect(images).toHaveLength(3)
+      for (const hero of Object.values(heroes)) {
+        const draws: unknown[][] = []
+        const ctx = { save: () => {}, restore: () => {}, translate: () => {}, rotate: () => {}, scale: () => {},
+          drawImage: (...args: unknown[]) => draws.push(args) } as unknown as Ctx2D
+        for (const pose of ['idle', 'attack', 'cast', 'hurt', 'death', 'victory'] as const) {
+          draws.length = 0
+          const anim = makeAnim({ direction: 5, pose, phase: .5, special: pose === 'cast' })
+          expect(drawProductionHeroFrame(ctx, hero, anim, 117, 147)).toBe(true)
+          expect(draws).toHaveLength(enabled ? 7 : 1)
+          const sheet = draws[0]![0] as HTMLImageElement
+          expect(sheet.src).toContain('idle-ready@3x.webp')
+          const x0 = 456
+          const y0 = pose === 'attack' || pose === 'cast' ? 1352 : 456
+          for (const [image, x, y, w, h] of draws) {
+            expect(image).toBe(sheet)
+            expect(Number(x)).toBeGreaterThanOrEqual(x0 - 1e-5)
+            expect(Number(y)).toBeGreaterThanOrEqual(y0 - 1e-5)
+            expect(Number(x) + Number(w)).toBeLessThanOrEqual(x0 + 432 + 1e-5)
+            expect(Number(y) + Number(h)).toBeLessThanOrEqual(y0 + 432 + 1e-5)
+          }
+          draws.length = 0
+          expect(drawProductionHeroFrame(ctx, hero, { ...anim, reducedMotion: true }, 117, 147)).toBe(true)
+          expect(draws).toHaveLength(1)
+        }
+      }
+      expect(images).toHaveLength(6)
+    } finally { vi.unstubAllEnvs() }
+  })
+})

@@ -1,0 +1,81 @@
+{
+  "status": "QA_PENDING",
+  "batch": 52,
+  "boss": "frost-sovereign",
+  "phase": 3,
+  "rigId": "frost-sovereign/phase-3",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "9d28fa38e08951fb38d0fe72a05831a3d25bfad8",
+  "notes": "Original pixels, dominant connected alpha >128 plus 3px fringe, 12px guard. Screen-relative left/right. No resizing. Wing root candidates include integrated outer ice blades, not approved isolated pivots. Halo and robe require canonical silhouette and overlap review; do not double-draw. All pivots, native 3x envelope and assembly pending.",
+  "parts": [
+    {
+      "id": "wing-root-left",
+      "file": "wing-root-left.webp",
+      "png": "wing-root-left.png",
+      "sourcePixels": [
+        272,
+        356
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        260,
+        344
+      ],
+      "crop": [
+        5,
+        322,
+        253,
+        654
+      ],
+      "sourceSolidEdgeContact": false,
+      "manualAlphaCleanup": null,
+      "pngSHA256": "22927906bbcea5cf9a0736f205158c38c97fb6161dfd0627c2c944907a079e99",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "124e91d8-7509-464a-bde7-3e8344ba1928",
+      "sourceSheetPixels": [
+        1536,
+        1024
+      ],
+      "sourceSheetSHA256": "9688525454ad7571185ceded71b21c3ebcaae9ddb589d7c648b304e63e46cf7b",
+      "bytes": 27208,
+      "webpSHA256": "437f0965a367a9db076032546af5daf12efc96c7ffedd23245b571914483a098"
+    },
+    {
+      "id": "wing-root-right",
+      "file": "wing-root-right.webp",
+      "png": "wing-root-right.png",
+      "sourcePixels": [
+        297,
+        353
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        285,
+        341
+      ],
+      "crop": [
+        276,
+        323,
+        549,
+        652
+      ],
+      "sourceSolidEdgeContact": false,
+      "manualAlphaCleanup": null,
+      "pngSHA256": "679b6e7ee3c3538014372a0397aa73cf46aeab2f29cf0f4a8344ac4e92b2fa54",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "124e91d8-7509-464a-bde7-3e8344ba1928",
+      "sourceSheetPixels": [
+        1536,
+        1024
+      ],
+      "sourceSheetSHA256": "9688525454ad7571185ceded71b21c3ebcaae9ddb589d7c648b304e63e46cf7b",
+      "bytes": 27862,
+      "webpSHA256": "e6f2d8094dcb32887ea85a060d6886e667e11e23292cd58f5482e598d84e65e5"
+    }
+  ]
+}

@@ -11,10 +11,16 @@
 
 ## 2. One character identity across all art
 
+**Boss skeletal part identity and batch workflow:** Inspect the exact canonical in-battle phase illustration/atlas before drawing; match its realistic premium dark-fantasy materials, anatomy, silhouette, armor, accessories and proportions. Do not substitute anime, cartoon, pixel or flat/vector art. For layered rigs, record per-part pivots, overlap, original pixel bounds and maximum runtime display envelope; verify actual 3× density without interpolation, assemble and inspect the complete character before approval. PNG-only handoff ZIPs contain README.md, import.sh and hashes; use the user's `towebp` for WebP conversion and safe commit/push to the explicitly authorized branch. Update each TODO checkbox as soon as evidence proves that individual step, not the entire stage.
+
+
 - Anchor **every** shot, facing and animation frame to the character's **canonical homepage portrait** (same face shape, hair/hood, skin detail, head size, body build, proportions, costume, accessories, dominant color palette, weapon and handedness). The game HUD must use this same identity, not a second character illustration.
 - Existing original heroes (knight/ranger/wizard) establish the target realistic premium fantasy-art style, visual size, feet alignment and sharpness. Do not convert only a new hero to pixel/flat/vector art or hide mismatching identities behind glow.
 - Female characters retain identifiable facial features and appropriate feminine silhouette/armor tailoring **without compromising believable combat equipment**. Never redraw a female character as someone else when changing direction or performing attacks.
 - A new character must never draw the former hero's portrait, animations or weapon as an implicit loading fallback. Use a named, clearly documented same-character fallback (such as their full-resolution idle art).
+
+
+**Destructive converter safety / WebP-only handoff:** `towebp` may delete its input PNG after conversion. Verify ZIP checksums and all source PNG manifest hashes before conversion, then run bare `towebp` (no arguments, using the owner's local default) in each isolated extracted temporary PNG folder. No duplicate PNG tree is needed. Validate WebP dimensions, alpha and output hashes independently after conversion, generate manifests using the verified source metadata, and commit/push only the new WebP and manifest files. Delete remaining temporary PNGs and staging on exit; do not remove unrelated repository PNGs or the downloaded ZIP automatically. Test both destructive and non-destructive converter behavior and the full local Git commit/push flow. Never mark remote import complete before fetching the actual remote files.
 
 ## 3–4. Direction, animation and atlas layout
 

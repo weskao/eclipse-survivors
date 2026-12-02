@@ -1,0 +1,195 @@
+{
+  "batch": 109,
+  "hero": "crimson-paladin",
+  "direction": "nw",
+  "status": "QA_PENDING",
+  "source_commit": "66e5ef60fc3c5cb7358bbfbfa6bf4f10b020a3c1",
+  "reference_blobs": {
+    "src/assets/es2/production/heroes/crimson-paladin/candidates/run-nw-keyframes-2026-11-28-batch-45/run-northwest-battle-a01@3x.webp": "ae2d2147f89985652c216cc4c577ef9a85563411",
+    "src/assets/es2/production/heroes/crimson-paladin/candidates/run-nw-keyframes-2026-11-28-batch-45/run-northwest-battle-a02@3x.webp": "2793ffc705bf332a1e81cab054aa1a26df1638ae",
+    "src/assets/es2/production/heroes/crimson-paladin/candidates/run-nw-keyframes-2026-11-28-batch-45/run-northwest-battle-a03@3x.webp": "5c6396c847c5ec8989a8d6d3b31d9cf49230d420",
+    "src/assets/es2/production/heroes/crimson-paladin/candidates/run-nw-keyframes-2026-11-28-batch-45/run-northwest-battle-a04@3x.webp": "a5de16837ab27981c5df27e1d61173f61ac3f716"
+  },
+  "source_sheet": "source/nw-native-sheet.png",
+  "source_sheet_sha256": "c7c704e6609031b177a800f27bc1e3e3244a2f6b0fc033a0e86181d359a23246",
+  "generation_id": "6dafdd59-f5bb-48fa-8b65-2459baffa050",
+  "notes": [
+    "Native pixel crops with 12px padding; alpha <=8 and detached noise removed. No resize.",
+    "Arm and leg a/b are candidate identifiers, not verified anatomical sides.",
+    "Weapon/shield and independent knee joints remain pending.",
+    "Art differs in gold engraving and armor geometry; do not register as production rig without visual QA."
+  ],
+  "assets": [
+    {
+      "file": "nw-back-hair.png",
+      "size": [
+        392,
+        435
+      ],
+      "sha256": "c01ff0326706d85f18946da9087f62d2c556dc13245a640aee2f1aed31114ea0",
+      "source_crop": [
+        46,
+        3,
+        414,
+        414
+      ],
+      "intended_density": 3,
+      "density_verified": false,
+      "resampled": false,
+      "webp_file": "nw-back-hair.webp",
+      "webp_sha256": "0dd841ede6ce8f054cceaa90dd9281e1d827117a014b6d06418b2a76e7f390f2"
+    },
+    {
+      "file": "nw-back-torso-underlay.png",
+      "size": [
+        277,
+        378
+      ],
+      "sha256": "42c75e1116964adaa421b8f5c5939db3d68f870e6d0edfe68d45db781e6bbeb0",
+      "source_crop": [
+        523,
+        41,
+        776,
+        395
+      ],
+      "intended_density": 3,
+      "density_verified": false,
+      "resampled": false,
+      "webp_file": "nw-back-torso-underlay.webp",
+      "webp_sha256": "42ae2f3029d70ddb242cb71896134f847989e24f5a65d580a315f5f918b90902"
+    },
+    {
+      "file": "nw-back-cape.png",
+      "size": [
+        424,
+        409
+      ],
+      "sha256": "2b89720dc50bdb9ec807043e09dd2d53cc05e587097318b7af46256d73d23da7",
+      "source_crop": [
+        866,
+        19,
+        1266,
+        404
+      ],
+      "intended_density": 3,
+      "density_verified": false,
+      "resampled": false,
+      "webp_file": "nw-back-cape.webp",
+      "webp_sha256": "b376afed84c2790e2625c8ba4483ea7c0c2b475fca20e8ee547e3a0e75e68b5c"
+    },
+    {
+      "file": "nw-back-upper-arm-a.png",
+      "size": [
+        205,
+        365
+      ],
+      "sha256": "6830d95c323684c184495abca1e1a41ffe6be3d7bd3b0b3cb97942fcb06f0fe8",
+      "source_crop": [
+        137,
+        437,
+        318,
+        778
+      ],
+      "intended_density": 3,
+      "density_verified": false,
+      "resampled": false,
+      "webp_file": "nw-back-upper-arm-a.webp",
+      "webp_sha256": "263ff70d69078df1d186f91f76d6d583be34b7ec8455a8efdb582c5bf13a8ae0"
+    },
+    {
+      "file": "nw-back-forearm-a.png",
+      "size": [
+        322,
+        316
+      ],
+      "sha256": "3ce90781a730b0c9397940b2f32e433d63e7c760d53b85f59de733115095959d",
+      "source_crop": [
+        488,
+        451,
+        786,
+        743
+      ],
+      "intended_density": 3,
+      "density_verified": false,
+      "resampled": false,
+      "webp_file": "nw-back-forearm-a.webp",
+      "webp_sha256": "e6a8cb8fa62f67241616151781be63db7025d2b342609bc1f0dd3dd055fb249e"
+    },
+    {
+      "file": "nw-back-upper-arm-b.png",
+      "size": [
+        272,
+        314
+      ],
+      "sha256": "7647be5ef4dc804fef19411363398d06b56e13500d1f8dcb105a747c8725c789",
+      "source_crop": [
+        973,
+        449,
+        1221,
+        739
+      ],
+      "intended_density": 3,
+      "density_verified": false,
+      "resampled": false,
+      "webp_file": "nw-back-upper-arm-b.webp",
+      "webp_sha256": "69d098bda0017637204e48a6b41777dcabf84b79a2a901caca65814453cd14d4"
+    },
+    {
+      "file": "nw-back-forearm-b.png",
+      "size": [
+        304,
+        333
+      ],
+      "sha256": "429a51585e9b4570dff66308f970230de382928ea5c4456756a60b1a8ef425b6",
+      "source_crop": [
+        80,
+        856,
+        360,
+        1165
+      ],
+      "intended_density": 3,
+      "density_verified": false,
+      "resampled": false,
+      "webp_file": "nw-back-forearm-b.webp",
+      "webp_sha256": "d9f583b2105a08987c281b3bb940bae32ed3dbf8015e5bcf4322925aebe4bca1"
+    },
+    {
+      "file": "nw-back-leg-a.png",
+      "size": [
+        249,
+        436
+      ],
+      "sha256": "49f6399aa255784edbbdf3293a7d1f8cf4926368b91a52011c0dbb8e3c65d9f7",
+      "source_crop": [
+        497,
+        790,
+        722,
+        1202
+      ],
+      "intended_density": 3,
+      "density_verified": false,
+      "resampled": false,
+      "webp_file": "nw-back-leg-a.webp",
+      "webp_sha256": "d711ae4643e7c3ff1d85a0b204532e015d37a65bb70e655875e7f7b6ae284779"
+    },
+    {
+      "file": "nw-back-leg-b.png",
+      "size": [
+        310,
+        438
+      ],
+      "sha256": "e3c7de13fe63583d80db389c21c4cd347a9d50566f9fff7af785a22113530396",
+      "source_crop": [
+        925,
+        791,
+        1211,
+        1205
+      ],
+      "intended_density": 3,
+      "density_verified": false,
+      "resampled": false,
+      "webp_file": "nw-back-leg-b.webp",
+      "webp_sha256": "f587dd40a608377f109d3debdcdb6949ba0c1829c33acdba06dd8f06ed114288"
+    }
+  ]
+}
