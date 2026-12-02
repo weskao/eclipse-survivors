@@ -1,15 +1,21 @@
 <script setup lang="ts">
+import { fallbackSkillImage } from '../../../game/ui-art'
 import { vImageShimmer } from '../../shared/image-shimmer'
 import { WORLD_ART } from '../../../game/render/es2/production-world'
 defineProps<{
-  icon: string; title: string; detail?: string; detailLabel?: string; description?: string
+  icon: string; animatedIcon?: string; title: string; detail?: string; detailLabel?: string; description?: string
   eyebrow?: string; owner?: string; compact?: boolean; iconAlt?: string; detailKind?: 'cooldown'
 }>()
 </script>
 <template>
   <span class="es2-active-summary" :data-compact="compact ? 'true' : undefined" :data-has-detail="detail ? 'true' : undefined">
     <span class="es2-active-summary__main">
-      <img v-image-shimmer="icon" data-hero-skill-icon class="es2-active-summary__icon" :src="icon" :alt="iconAlt ?? ''"
+      <picture v-if="animatedIcon && animatedIcon !== icon" class="es2-active-summary__picture" :key="animatedIcon">
+        <source media="(prefers-reduced-motion: reduce)" :srcset="icon" />
+        <img v-image-shimmer="animatedIcon" data-hero-skill-icon class="es2-active-summary__icon" :src="animatedIcon" :alt="iconAlt ?? ''"
+          width="44" height="44" decoding="async" loading="lazy" draggable="false" @error="fallbackSkillImage($event, icon)" />
+      </picture>
+      <img v-else v-image-shimmer="icon" data-hero-skill-icon class="es2-active-summary__icon" :src="icon" :alt="iconAlt ?? ''"
         width="44" height="44" decoding="async" loading="lazy" draggable="false" />
       <span class="es2-active-summary__copy">
         <span v-if="owner" class="es2-active-summary__hero">{{ owner }}</span>
@@ -29,6 +35,7 @@ defineProps<{
   </span>
 </template>
 <style scoped>
+.es2-active-summary__picture { display:contents; }
 .es2-active-summary { display:grid; grid-template-columns:minmax(0,1fr); align-items:stretch; min-width:0; width:100%; box-sizing:border-box; text-align:start; border:1px solid color-mix(in srgb,var(--es2-special-accent, #bda473) 55%,transparent); border-radius:8px; background:linear-gradient(135deg,var(--es2-special-panel, #172638),#101521); box-shadow:inset 0 1px #ffffff15; }
 .es2-active-summary[data-has-detail] { grid-template-columns:minmax(0,1fr) fit-content(40%); }
 .es2-active-summary__main { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:7px; min-width:0; box-sizing:border-box; }

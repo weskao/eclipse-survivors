@@ -1,0 +1,153 @@
+{
+  "status": "QA_PENDING",
+  "batch": 54,
+  "boss": "eclipse-seraph",
+  "phase": 1,
+  "rigId": "eclipse-seraph/phase-1",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "45bc52f17382dd701dacab7ca07bda2fa4c02249",
+  "notes": "Original pixels; dominant connected alpha >128 plus 3px fringe, 12px guard. Screen-relative sides. No resizing. Candidate-only; canonical silhouette, native density, pivot and assembled review pending.",
+  "parts": [
+    {
+      "id": "wing-root-left",
+      "file": "wing-root-left.webp",
+      "png": "wing-root-left.png",
+      "sourcePixels": [
+        451,
+        451
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        439,
+        439
+      ],
+      "crop": [
+        136,
+        2,
+        563,
+        429
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "840ccc159d2c42e3ec9a7a908c4d68caa32df55fe7a0ef409f2279e4df2517b3",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "185095f7-4a03-481f-a428-9ec4fce18a83",
+      "sourceSheetPixels": [
+        1312,
+        1199
+      ],
+      "sourceSheetSHA256": "ed796c344ded5009de051154a83741b51df930f0812390555d07c699766dfdcc",
+      "reviewNotes": "P1 separated near-root/outer feather candidate. Removed alpha<32 due to false saturated fringe. Joint overlap, any tip loss and assembled silhouette must be visually verified.",
+      "alphaCleanup": "remove alpha below 32; dominant connected alpha >128 plus up to 3px fringe",
+      "bytes": 45212,
+      "webpSHA256": "48b303ff22156fdd2376282454036639af85fee8e654437c8efea74b6fc18757"
+    },
+    {
+      "id": "wing-root-right",
+      "file": "wing-root-right.webp",
+      "png": "wing-root-right.png",
+      "sourcePixels": [
+        445,
+        447
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        433,
+        435
+      ],
+      "crop": [
+        739,
+        2,
+        1160,
+        425
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "51ffdfd6ff7311933ba03359eb4a72f87c872f8aa9ec107f42408aae89e735e5",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "185095f7-4a03-481f-a428-9ec4fce18a83",
+      "sourceSheetPixels": [
+        1312,
+        1199
+      ],
+      "sourceSheetSHA256": "ed796c344ded5009de051154a83741b51df930f0812390555d07c699766dfdcc",
+      "reviewNotes": "P1 separated near-root/outer feather candidate. Removed alpha<32 due to false saturated fringe. Joint overlap, any tip loss and assembled silhouette must be visually verified.",
+      "alphaCleanup": "remove alpha below 32; dominant connected alpha >128 plus up to 3px fringe",
+      "bytes": 46072,
+      "webpSHA256": "f82c180e448b2e785643a10e4aa6fdf5308388e2b13d006b64adb546b83df323"
+    },
+    {
+      "id": "wing-outer-left",
+      "file": "wing-outer-left.webp",
+      "png": "wing-outer-left.png",
+      "sourcePixels": [
+        612,
+        760
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        600,
+        748
+      ],
+      "crop": [
+        10,
+        451,
+        598,
+        1187
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "43387f6da7e520881e08130966ed719c25ce893f804383bf2e35a156e7188bd1",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "185095f7-4a03-481f-a428-9ec4fce18a83",
+      "sourceSheetPixels": [
+        1312,
+        1199
+      ],
+      "sourceSheetSHA256": "ed796c344ded5009de051154a83741b51df930f0812390555d07c699766dfdcc",
+      "reviewNotes": "P1 separated near-root/outer feather candidate. Removed alpha<32 due to false saturated fringe. Joint overlap, any tip loss and assembled silhouette must be visually verified.",
+      "alphaCleanup": "remove alpha below 32; dominant connected alpha >128 plus up to 3px fringe",
+      "bytes": 87662,
+      "webpSHA256": "3952068205828c3ab733979b7dae852ceae8bf7082d69b726cbdb182b62977cd"
+    },
+    {
+      "id": "wing-outer-right",
+      "file": "wing-outer-right.webp",
+      "png": "wing-outer-right.png",
+      "sourcePixels": [
+        612,
+        761
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        600,
+        749
+      ],
+      "crop": [
+        708,
+        453,
+        1296,
+        1190
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "c4a7730945753eeb334dad043ea632330a4fd562501d21fb41bd1639038acecd",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "185095f7-4a03-481f-a428-9ec4fce18a83",
+      "sourceSheetPixels": [
+        1312,
+        1199
+      ],
+      "sourceSheetSHA256": "ed796c344ded5009de051154a83741b51df930f0812390555d07c699766dfdcc",
+      "reviewNotes": "P1 separated near-root/outer feather candidate. Removed alpha<32 due to false saturated fringe. Joint overlap, any tip loss and assembled silhouette must be visually verified.",
+      "alphaCleanup": "remove alpha below 32; dominant connected alpha >128 plus up to 3px fringe",
+      "bytes": 87066,
+      "webpSHA256": "69837a9e99c63be2f8610aafa78ed60ae943243e88db461e6ccfe04e3f854c0d"
+    }
+  ]
+}

@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""Export real Eclipse Survivors artwork and gameplay captures, never concept/mockup art."""
+"""Export approved install icons, authentic social art and real gameplay captures."""
 from contextlib import contextmanager
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import os
+import sys
+from io import BytesIO
 import threading
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 ROOT=Path(__file__).resolve().parent.parent
 ASSETS=ROOT/'assets'
+BRAND_ICON=ASSETS/'icon-512.png'
 SRC_ASSETS=ROOT/'src'/'assets'
 DIST=ROOT/'dist'
 ART_NAMES=('knight','ranger','wizard','slime','bat','goblin','golem','boss','ground','courtyard')
@@ -29,7 +32,15 @@ def get_game_images(art_dir=SRC_ASSETS):
         path=Path(art_dir)/f'{key}.webp'
         if path.is_file():
             with Image.open(path) as art:images[key]=art.convert('RGBA')
-    if not {'knight','ranger','wizard','golem','ground'} <= images.keys():
+    production = Path(art_dir) / 'es2' / 'production'
+    for name in ('shadowblade', 'spirit-summoner', 'crimson-paladin'):
+        path = production / 'heroes' / f'{name}-portrait@3x.webp'
+        if path.is_file():
+            with Image.open(path) as art: images[name] = art.convert('RGBA')
+    scene = production / 'biomes' / 'celestial-rift-scene@3x.webp'
+    if scene.is_file():
+        with Image.open(scene) as art: images['celestial-rift'] = art.convert('RGBA')
+    if not {'knight','ranger','wizard','golem','ground','shadowblade','spirit-summoner','crimson-paladin','celestial-rift'} <= images.keys():
         raise ValueError(f'Missing real in-game sprites in {art_dir}')
     return images
 
@@ -67,76 +78,97 @@ def add_sprite(canvas,sprite,box,opacity=1):
     shadow.putalpha(sprite.getchannel('A').filter(ImageFilter.GaussianBlur(15)).point(lambda a:int(a*.72)))
     canvas.alpha_composite(shadow,(x+8,y+13));canvas.alpha_composite(sprite,(x,y))
 
-def icon512(images):
-    c=background((512,512),images['ground'])
-    radial_glow(c,(245,206),248,(58,152,151),.48)
-    radial_glow(c,(376,384),194,(239,150,76),.48)
-    d=ImageDraw.Draw(c,'RGBA')
-    d.ellipse((54,57,458,461),outline=(213,183,121,210),width=8)
-    d.ellipse((70,73,442,445),outline=(147,170,162,132),width=3)
-    for x,y,r in [(76,98,2),(420,128,3),(87,361,3),(434,416,2),(241,36,3)]:
-        d.ellipse((x-r,y-r,x+r,y+r),fill=(238,195,125,240))
-    add_sprite(c,images['knight'],(31,75,450,438))
-    d=ImageDraw.Draw(c,'RGBA')
-    d.arc((24,24,488,488),-14,145,fill=(255,204,124,235),width=10)
-    d.arc((32,32,480,480),163,335,fill=(125,197,201,170),width=7)
-    d.line([(145,474),(367,474)],fill=(224,173,101,210),width=5)
-    return c.convert('RGB')
+def scene_background(images,size):
+    # Use the real Celestial Rift environment, without a screenshot or HUD.
+    scene=images['celestial-rift']
+    bounds=scene.getchannel('A').point(lambda a:255 if a>128 else 0).getbbox()
+    if bounds: scene=scene.crop(bounds)
+    c=Image.new('RGBA',size,(13,12,28,255))
+    c.alpha_composite(ImageOps.fit(scene,size,method=RESAMPLE))
+    return c
 
-def draw_title(draw,xy,text,size,fill,stroke=2):
-    font=ImageFont.truetype(SERIF,size)
-    draw.text(xy,text,font=font,fill=fill,stroke_width=stroke,stroke_fill=(24,19,25,255))
+def maskable_icon(icon):
+    # Preserve all six class emblems; extend the dark backdrop for Android masks.
+    base=Image.blend(icon.filter(ImageFilter.GaussianBlur(36)),Image.new('RGB',(512,512),(12,9,23)),.78)
+    inset=icon.resize((384,384),RESAMPLE)
+    mask=Image.new('L',(384,384),0)
+    ImageDraw.Draw(mask).rectangle((4,4,379,379),fill=255)
+    base.paste(inset,(64,64),mask.filter(ImageFilter.GaussianBlur(3)))
+    return base
 
-def social_cover(images,screenshot):
+def render_install_icons(outdir, master_path=BRAND_ICON):
+    # The owner-selected ChatGPT artwork is the canonical compatibility PNG.
+    # Never regenerate the master from a hero portrait or screenshot.
+    outdir=Path(outdir);outdir.mkdir(parents=True,exist_ok=True)
+    master_path=Path(master_path)
+    with Image.open(master_path) as source:
+        if source.size != (512,512) or source.mode != 'RGB':
+            raise ValueError('Approved app icon must be an opaque 512x512 RGB PNG')
+        icon=source.copy()
+    destination=outdir/'icon-512.png'
+    if destination.resolve()!=master_path.resolve():
+        destination.write_bytes(master_path.read_bytes())
+    for size,name in [(32,'favicon-32.png'),(180,'apple-touch-icon.png'),(192,'icon-192.png')]:
+        icon.resize((size,size),RESAMPLE).save(outdir/name,optimize=True)
+    maskable_icon(icon).save(outdir/'icon-maskable-512.png',optimize=True)
+
+def social_cover(images,screenshot=None):
+    # The screenshot parameter remains for compatibility with the screenshot exporter.
+    # Marketing art uses only canonical character portraits and the real scene.
     size=(1200,630)
-    with Image.open(screenshot) as source:
-        bg=ImageOps.fit(source.convert('RGB'),size,method=RESAMPLE,centering=(.50,.51)).convert('RGBA')
-    bg=Image.blend(bg,Image.new('RGBA',size,(15,26,35,255)),.23)
-    gradient=Image.new('RGBA',size);p=gradient.load()
+    bg=scene_background(images,size)
+    bg=Image.blend(bg,Image.new('RGBA',size,(12,12,26,255)),.19)
+    shade=Image.new('RGBA',size)
+    d=ImageDraw.Draw(shade)
     for y in range(630):
-        for x in range(1200):
-            dark=int(238*max(0,1-x/910)**1.3)
-            edge=min(65,int(110*abs(y-315)/315))
-            p[x,y]=(6,13,22,min(250,dark+edge))
-    bg.alpha_composite(gradient)
-    # Three ORIGINAL playable heroes, including the ranger previously omitted.
-    # Keep the title area free, fit every portrait entirely inside 1200 × 630,
-    # and draw the foreground knight last for a natural layered composition.
-    radial_glow(bg,(765,301),170,(88,174,123),.30)
-    radial_glow(bg,(1087,296),192,(151,125,217),.36)
-    radial_glow(bg,(926,276),235,(239,183,102),.30)
-    add_sprite(bg,images['ranger'],(674,168,202,396),.98)
-    add_sprite(bg,images['wizard'],(982,147,208,403),.98)
-    add_sprite(bg,images['knight'],(804,88,260,488))
-    d=ImageDraw.Draw(bg,'RGBA')
-    hero_label=ImageFont.truetype(SANS,15)
-    for label,x,accent in (
-        ('RANGER',715,(143,213,160,255)),
-        ('KNIGHT',887,(248,209,142,255)),
-        ('MAGE',1070,(190,170,244,255)),
+        a=max(int(225*max(0,1-y/242)**1.2),int(175*max(0,(y-490)/140)))
+        d.line((0,y,1200,y),fill=(8,9,20,a))
+    bg.alpha_composite(shade)
+    radial_glow(bg,(240,390),220,(92,113,83),.26)
+    radial_glow(bg,(950,350),240,(77,139,240),.35)
+    radial_glow(bg,(620,350),290,(255,175,85),.28)
+    # Fan out all six original heroes; the central knight and paladin lead.
+    # Keep every portrait within the cover's safe region.
+    for key,box in (
+        ('ranger',(25,245,232,332)),
+        ('shadowblade',(177,205,270,380)),
+        ('wizard',(330,224,240,355)),
+        ('spirit-summoner',(855,185,320,405)),
+        ('knight',(485,183,325,410)),
+        ('crimson-paladin',(680,172,327,420)),
     ):
-        d.rounded_rectangle((x-11,581,x+86,609),radius=5,
-                            fill=(9,19,30,224),outline=(*accent[:3],130),width=1)
-        d.text((x,586),label,font=hero_label,fill=accent)
-    d.rounded_rectangle((43,46,76,50),radius=2,fill=(227,185,111,240))
-    d.text((48,69),'FANTASY SURVIVAL ACTION',font=ImageFont.truetype(SANS,21),fill=(222,194,144,255))
-    draw_title(d,(42,169),'ECLIPSE',86,(250,244,228,255),2)
-    draw_title(d,(42,266),'SURVIVORS',70,(244,204,136,255),2)
-    d.line([(47,366),(674,366)],fill=(201,162,99,230),width=3)
-    d.text((48,401),'CHOOSE YOUR HERO. SURVIVE THE NIGHT.',font=ImageFont.truetype(SANS,18),fill=(230,228,218,255))
-    d.rounded_rectangle((46,472,385,526),radius=13,fill=(26,42,53,238),outline=(209,178,125,235),width=2)
-    d.text((73,487),'PLAY FREE IN BROWSER',font=ImageFont.truetype(SANS,20),fill=(240,220,185,255))
-    d.text((48,577),'REAL IN-GAME ART  •  ORIGINAL AUDIO',font=ImageFont.truetype(SANS,14),fill=(178,198,195,220))
-    d.rectangle((12,12,1188,618),outline=(190,155,103,150),width=2)
+        add_sprite(bg,images[key],box)
+    d=ImageDraw.Draw(bg,'RGBA')
+    # One large title reads well even when Telegram shrinks the card.
+    title='ECLIPSE SURVIVORS'
+    font=ImageFont.truetype(SERIF,76)
+    while d.textlength(title,font=font)>1080:
+        font=ImageFont.truetype(SERIF,font.size-1)
+    d.text((600,60),title,font=font,anchor='mt',fill=(255,231,184,255),
+           stroke_width=3,stroke_fill=(18,11,29,255))
+    d.line((330,155,870,155),fill=(222,180,109,210),width=2)
+    d.text((600,174),'FANTASY SURVIVAL ACTION',font=ImageFont.truetype(SANS,22),
+           anchor='mt',fill=(243,226,201,255),stroke_width=1,stroke_fill=(10,9,21,255))
     return bg.convert('RGB')
+
+def save_social_png(image,path):
+    # Keep the compatibility PNG below 1 MB for chat previews. Only round
+    # colors if truecolor PNG compression alone cannot meet the size budget.
+    for step in (1,4,8,16):
+        candidate=image if step==1 else image.point([min(255,((i+step//2)//step)*step) for i in range(256)]*3)
+        data=BytesIO()
+        candidate.save(data,format='PNG',optimize=True)
+        if data.tell()<=950_000:
+            path.write_bytes(data.getvalue())
+            return
+    raise ValueError('Social preview exceeds the 950 KB budget')
 
 def render_brand_images(screenshot,outdir):
     require_fonts()
     outdir=Path(outdir);outdir.mkdir(parents=True,exist_ok=True)
-    images=get_game_images();icon=icon512(images)
-    for size,name in [(180,'apple-touch-icon.png'),(192,'icon-192.png'),(512,'icon-512.png')]:
-        icon.resize((size,size),RESAMPLE).save(outdir/name,optimize=True)
-    social_cover(images,screenshot).save(outdir/'og-cover.png',optimize=True)
+    render_install_icons(outdir)
+    images=get_game_images()
+    save_social_png(social_cover(images,screenshot),outdir/'og-cover.png')
 
 def capture_game(page,filename,upgrade=False):
     if not (DIST/'index.html').is_file():
@@ -168,6 +200,9 @@ def _capture(page,filename,upgrade,url):
     filename.unlink()
 
 def main():
+    if sys.argv[1:] == ['--brand-only']:
+        render_brand_images(None,ASSETS)
+        return
     require_fonts()  # before the Playwright captures, not after
     from playwright.sync_api import sync_playwright
     SHOTS.mkdir(parents=True,exist_ok=True)

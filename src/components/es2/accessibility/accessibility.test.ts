@@ -79,8 +79,8 @@ describe('accessibility settings', () => {
   it('uses labelled switches for all binary preferences and emits each change once', async () => {
     const w = mount(AccessibilitySettings, { props: { modelValue: DEFAULT_ACCESSIBILITY_PREFERENCES } })
     const switches = w.findAll('[role="switch"]')
-    expect(switches).toHaveLength(7)
-    const fields = ['reducedMotion', 'haptics', 'reducedFlashing', 'colorblindIndicators', 'showDamageNumbers', 'showFullEnemyHealthBars', 'showHeroLowHealthWarning'] as const
+    expect(switches).toHaveLength(8)
+    const fields = ['bossSkeletalAnimation', 'reducedMotion', 'haptics', 'reducedFlashing', 'colorblindIndicators', 'showDamageNumbers', 'showFullEnemyHealthBars', 'showHeroLowHealthWarning'] as const
     for (const [index, field] of fields.entries()) {
       const toggle = switches[index]!
       expect(toggle.attributes('aria-label')).toBeTruthy()
@@ -96,7 +96,20 @@ describe('accessibility settings', () => {
     await w.setProps({ disabled: true })
     expect(switches.every(toggle => toggle.attributes('disabled') !== undefined)).toBe(true)
     await switches[1]!.trigger('click')
-    expect(w.emitted('update:modelValue')).toHaveLength(7)
+    expect(w.emitted('update:modelValue')).toHaveLength(fields.length)
+    w.unmount()
+  })
+  it('defaults boss rig off and resets to classic rendering', async () => {
+    const w = mount(AccessibilitySettings, { props: { modelValue: DEFAULT_ACCESSIBILITY_PREFERENCES } })
+    const toggle = w.get('[data-testid="es2-boss-skeletal-animation"]')
+    expect(toggle.attributes('aria-checked')).toBe('false')
+    await toggle.trigger('click')
+    const next = w.emitted('update:modelValue')?.at(-1)?.[0] as typeof DEFAULT_ACCESSIBILITY_PREFERENCES
+    expect(next.bossSkeletalAnimation).toBe(true)
+    await w.setProps({ modelValue: next })
+    expect(toggle.attributes('aria-checked')).toBe('true')
+    await w.get('.es2-reset').trigger('click')
+    expect(w.emitted('update:modelValue')?.at(-1)?.[0]).toMatchObject({ bossSkeletalAnimation: false })
     w.unmount()
   })
   it('defaults full-health enemy bars off, toggles them and resets to off', async () => {

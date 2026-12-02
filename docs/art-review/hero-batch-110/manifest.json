@@ -1,0 +1,315 @@
+{
+  "batch": 110,
+  "status": "QA_PENDING",
+  "source_commit": "c7bb053425096d5af3be3b107e8518b885720928",
+  "reference_blobs": {
+    "src/assets/knight.webp": "c0d956cf7d7d02d51879b61aa0986deec7559792",
+    "docs/art-review/es4-hero-rig/knight/manifest.json": "ee7c8c49ba9c57668c9d81715d06a4d28955d393",
+    "src/assets/es2/production/heroes/crimson-paladin/candidates/run-nw-keyframes-2026-11-28-batch-45/run-northwest-battle-a01@3x.webp": "ae2d2147f89985652c216cc4c577ef9a85563411"
+  },
+  "native_pixels": true,
+  "native3x_verified": false,
+  "source_sheets": [
+    {
+      "file": "source/knight-n-native-sheet.png",
+      "sha256": "d4c928319f19d5bacd453be15943b2162c63cb0f8aeb472d0ae8aecc4d9c2f9d",
+      "size": [
+        1285,
+        1224
+      ],
+      "generation_id": "8ccd4f20-45e1-4587-ae24-1e41649834ee"
+    },
+    {
+      "file": "source/paladin-equipment-native-sheet.png",
+      "sha256": "c9cb3fedb16884a67dc57f5951926bce1b9fbe31ee54b5b4b0e3738cebaf39e1",
+      "size": [
+        1536,
+        1024
+      ],
+      "generation_id": "e9dc9b2e-d8c5-4d5f-8f7a-19a1a7d6d703"
+    }
+  ],
+  "assets": [
+    {
+      "file": "knight-n-back-head.png",
+      "size": [
+        321,
+        404
+      ],
+      "sha256": "0762439cd5c443f334222d3589a807a7a39adc2cc479b05b31688f62fbc518e5",
+      "hero": "knight",
+      "direction_candidate": "N",
+      "source_sheet": "knight-n-native-sheet.png",
+      "source_crop": [
+        71,
+        20,
+        371,
+        402
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "knight-n-back-head.webp",
+      "webp_sha256": "9d1cd9c15ec74a89e64508ee7c2c5fb71078c8dc36e7284dd9d5cf5eeab644c8"
+    },
+    {
+      "file": "knight-n-back-torso-underlay.png",
+      "size": [
+        305,
+        417
+      ],
+      "sha256": "b4e3994acf5ea667604e409f172cfbb29ab7b8bb4842983fecdeaf6f9f153cad",
+      "hero": "knight",
+      "direction_candidate": "N",
+      "source_sheet": "knight-n-native-sheet.png",
+      "source_crop": [
+        502,
+        9,
+        785,
+        404
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "knight-n-back-torso-underlay.webp",
+      "webp_sha256": "796ca3f0b748e1639f060019eb85fd71bd4a4b073159d711b8b2692f156a49c9"
+    },
+    {
+      "file": "knight-n-back-cape.png",
+      "size": [
+        391,
+        405
+      ],
+      "sha256": "de2bb8f435f722f7efe938234d678143bc64bf3048b6ece176436d918068ae08",
+      "hero": "knight",
+      "direction_candidate": "N",
+      "source_sheet": "knight-n-native-sheet.png",
+      "source_crop": [
+        907,
+        9,
+        1276,
+        393
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "knight-n-back-cape.webp",
+      "webp_sha256": "76c2591170a320da80ff2f1d837f666bb82dcbe468a4b9acd72bce11a0fb51fc"
+    },
+    {
+      "file": "knight-n-back-upper-arm-a.png",
+      "size": [
+        249,
+        367
+      ],
+      "sha256": "8b3b235791e8c15584b67cf2ec8da22c94e4601a5c36ac677cc40d91272affc9",
+      "hero": "knight",
+      "direction_candidate": "N",
+      "source_sheet": "knight-n-native-sheet.png",
+      "source_crop": [
+        86,
+        415,
+        313,
+        760
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "knight-n-back-upper-arm-a.webp",
+      "webp_sha256": "8ec038eb60e079478494f9203647d536e7be05dee898f19d547c47ed1b006b54"
+    },
+    {
+      "file": "knight-n-back-forearm-a.png",
+      "size": [
+        316,
+        356
+      ],
+      "sha256": "803e11aaf7bd11f64e9457ca807a22c80e877e6e3dd27f45680e110f0c5eddf3",
+      "hero": "knight",
+      "direction_candidate": "N",
+      "source_sheet": "knight-n-native-sheet.png",
+      "source_crop": [
+        476,
+        417,
+        770,
+        751
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "knight-n-back-forearm-a.webp",
+      "webp_sha256": "cdd88b44220d2c1e941f86311e5e4e3eaf505244f28a0eedefebaf6177a5b30b"
+    },
+    {
+      "file": "knight-n-back-upper-arm-b.png",
+      "size": [
+        284,
+        354
+      ],
+      "sha256": "05e1370978ba1566b6ce1661594c09d9514abca3b4bc548c1974aac613888e2b",
+      "hero": "knight",
+      "direction_candidate": "N",
+      "source_sheet": "knight-n-native-sheet.png",
+      "source_crop": [
+        942,
+        419,
+        1204,
+        751
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "knight-n-back-upper-arm-b.webp",
+      "webp_sha256": "03a2fa25a7bf2c9a8d1c4ef7d87a372525d69fd81f76206a1627cedc0de00c31"
+    },
+    {
+      "file": "knight-n-back-forearm-b.png",
+      "size": [
+        313,
+        365
+      ],
+      "sha256": "901d0f97a5f5f11c94b37a88954d43219233b0448afbe2e862c925471a14015f",
+      "hero": "knight",
+      "direction_candidate": "N",
+      "source_sheet": "knight-n-native-sheet.png",
+      "source_crop": [
+        70,
+        817,
+        361,
+        1160
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "knight-n-back-forearm-b.webp",
+      "webp_sha256": "d70e3baea951b4fb1cd5b3e6a6bfadac7357aa6f7ee14e14c5cacaa12984d7c2"
+    },
+    {
+      "file": "knight-n-back-leg-a.png",
+      "size": [
+        246,
+        464
+      ],
+      "sha256": "755c1bf64800a047a91e862b8b5f5e3eda90df1d3a05939f30f66de9bf0c80b7",
+      "hero": "knight",
+      "direction_candidate": "N",
+      "source_sheet": "knight-n-native-sheet.png",
+      "source_crop": [
+        492,
+        771,
+        716,
+        1213
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "knight-n-back-leg-a.webp",
+      "webp_sha256": "386f38ad70ed6196d0adb4893fef15fc6869942646b00ec0dbda378485a91217"
+    },
+    {
+      "file": "knight-n-back-leg-b.png",
+      "size": [
+        297,
+        462
+      ],
+      "sha256": "723d110df4483a4669fcae190372cac320a2e4b5c1588bdc4039f3b15d65ba2b",
+      "hero": "knight",
+      "direction_candidate": "N",
+      "source_sheet": "knight-n-native-sheet.png",
+      "source_crop": [
+        918,
+        771,
+        1193,
+        1211
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "knight-n-back-leg-b.webp",
+      "webp_sha256": "dfb23601dc5c560aea63089846d32c82aa4114df28f773182a88149b65fd65a6"
+    },
+    {
+      "file": "paladin-nw-shield-front.png",
+      "size": [
+        262,
+        396
+      ],
+      "sha256": "ef307bc231f2f378eb70796723b5377d19b2d7ddeb2a7bb93c2b16f72d89e612",
+      "hero": "crimson-paladin",
+      "direction_candidate": "NW",
+      "source_sheet": "paladin-equipment-native-sheet.png",
+      "source_crop": [
+        317,
+        627,
+        558,
+        1002
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "paladin-nw-shield-front.webp",
+      "webp_sha256": "b08286879c838157a98c3e9cf66e6c1f25dc06a9b825e3e80eae51a57e7aa943"
+    },
+    {
+      "file": "paladin-nw-shield-rear.png",
+      "size": [
+        168,
+        358
+      ],
+      "sha256": "00888ca91c8fd9300ec6eccefda563f52e39b67f18dcd6e5ed730080f1ea5a51",
+      "hero": "crimson-paladin",
+      "direction_candidate": "NW",
+      "source_sheet": "paladin-equipment-native-sheet.png",
+      "source_crop": [
+        575,
+        639,
+        721,
+        975
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "paladin-nw-shield-rear.webp",
+      "webp_sha256": "d97817ecfc6fce95132a09ba87c780df2d0ac183303e424b53a37b6f69d8696d"
+    },
+    {
+      "file": "paladin-nw-sword.png",
+      "size": [
+        376,
+        353
+      ],
+      "sha256": "9267b455fe4f4d12fc64af4008b47b686f00848191a32dc58df5635ef2e56140",
+      "hero": "crimson-paladin",
+      "direction_candidate": "NW",
+      "source_sheet": "paladin-equipment-native-sheet.png",
+      "source_crop": [
+        723,
+        648,
+        1077,
+        979
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "paladin-nw-sword.webp",
+      "webp_sha256": "af33db4b2e2812697a819a2d5f0b046c541bf4337d79d53ecbe41ddf1985ab44"
+    },
+    {
+      "file": "paladin-nw-sword-grip-assembly.png",
+      "size": [
+        270,
+        310
+      ],
+      "sha256": "23ac39ff4aa694ba7b8add5f6f888db96c7c8baf65cf3b7eb238822851564518",
+      "hero": "crimson-paladin",
+      "direction_candidate": "NW",
+      "source_sheet": "paladin-equipment-native-sheet.png",
+      "source_crop": [
+        1047,
+        694,
+        1295,
+        982
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "paladin-nw-sword-grip-assembly.webp",
+      "webp_sha256": "9ddc51e99b75774dab3626d4767e1eed2852e5ba914c9a8d71712773868b75f2"
+    },
+    {
+      "file": "paladin-nw-shield-arm-assembly.png",
+      "size": [
+        237,
+        409
+      ],
+      "sha256": "d742d02bd2cc844258a190517ab01f7b30178c261b0bdbae30025951ab4e3da3",
+      "hero": "crimson-paladin",
+      "direction_candidate": "NW",
+      "source_sheet": "paladin-equipment-native-sheet.png",
+      "source_crop": [
+        1321,
+        632,
+        1536,
+        1019
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "paladin-nw-shield-arm-assembly.webp",
+      "webp_sha256": "d67e4ae1182a79fb68282dff2d00b569e86add1fb76cf9f7cbee739803999eca"
+    }
+  ],
+  "notes": "Review candidates only. No resizing, no mirroring. Exact pivots, handedness, target 3x density and visual match not approved. Paladin shield emblem differs from canonical sun motif."
+}

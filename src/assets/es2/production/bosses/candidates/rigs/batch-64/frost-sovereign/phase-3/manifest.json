@@ -1,0 +1,47 @@
+{
+  "status": "QA_PENDING",
+  "batch": 64,
+  "boss": "frost-sovereign",
+  "phase": 3,
+  "rigId": "frost-sovereign/phase-3",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "d5e330259796e9a75fef72eada8b438425d91019",
+  "notes": "RGB checkerboard removal; manual removal of two crown apertures; hard matte may need edge refinement. No resizing. Alternate part only, never overlay the prior part.",
+  "parts": [
+    {
+      "id": "head",
+      "file": "head.webp",
+      "png": "head.png",
+      "sourcePixels": [
+        854,
+        889
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        842,
+        877
+      ],
+      "crop": [
+        121,
+        8,
+        951,
+        873
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "dff4fd607bb38ec27a00484d0b12df2f2818efdfde3a486c9e1be58b0d6dbbd4",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "149072a3-bb86-4e02-847c-0d107c8a2f9f",
+      "sourceSheetPixels": [
+        1774,
+        887
+      ],
+      "sourceSheetSHA256": "e0f7d982d8cdb22716e7d068b122f4f8201761edd2925ad967cb74369d6172a6",
+      "reviewNotes": "RGB checkerboard removal; manual removal of two crown apertures; hard matte may need edge refinement.",
+      "bytes": 94188,
+      "webpSHA256": "edca1bf7d24b4dc218a770c6c79a3577418859479005e4b46b658e088bd4cbd6"
+    }
+  ]
+}

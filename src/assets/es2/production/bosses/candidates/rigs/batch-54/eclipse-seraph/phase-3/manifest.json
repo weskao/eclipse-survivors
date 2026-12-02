@@ -1,0 +1,149 @@
+{
+  "status": "QA_PENDING",
+  "batch": 54,
+  "boss": "eclipse-seraph",
+  "phase": 3,
+  "rigId": "eclipse-seraph/phase-3",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "45bc52f17382dd701dacab7ca07bda2fa4c02249",
+  "notes": "Original pixels; dominant connected alpha >128 plus 3px fringe, 12px guard. Screen-relative sides. No resizing. Candidate-only; canonical silhouette, native density, pivot and assembled review pending.",
+  "parts": [
+    {
+      "id": "wing-left",
+      "file": "wing-left.webp",
+      "png": "wing-left.png",
+      "sourcePixels": [
+        569,
+        586
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        557,
+        574
+      ],
+      "crop": [
+        1,
+        0,
+        546,
+        562
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "e92189f897d08533e9a95e2d3b3d9220bbcb2a71a68c7f2e0de69643d6ca1cf6",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "f1612a7b-2760-45d1-8d2e-06f0c2337c48",
+      "sourceSheetPixels": [
+        1536,
+        1024
+      ],
+      "sourceSheetSHA256": "bb789e0252f7970f6d6f04feda48e449ec06a063a559b5bea615668073436cc1",
+      "reviewNotes": "Whole-wing alternate with integrated gold mount; not an independently split root/outer pair. P3 purple coverage and canonical wing silhouette need approval.",
+      "bytes": 70124,
+      "webpSHA256": "39fd52852d04946c571c3515b38e0e73263ff600462babbe76db9d7d0986ac69"
+    },
+    {
+      "id": "wing-right",
+      "file": "wing-right.webp",
+      "png": "wing-right.png",
+      "sourcePixels": [
+        567,
+        589
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        555,
+        577
+      ],
+      "crop": [
+        992,
+        0,
+        1535,
+        565
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "2d711866ca9b1e5dfe4d969943d2e0b27294ad731fedee44ab892bece5ad03a8",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "f1612a7b-2760-45d1-8d2e-06f0c2337c48",
+      "sourceSheetPixels": [
+        1536,
+        1024
+      ],
+      "sourceSheetSHA256": "bb789e0252f7970f6d6f04feda48e449ec06a063a559b5bea615668073436cc1",
+      "reviewNotes": "Whole-wing alternate with integrated gold mount; not an independently split root/outer pair. P3 purple coverage and canonical wing silhouette need approval.",
+      "bytes": 68640,
+      "webpSHA256": "0d3b76459ce0ba54e58b7340d7427bbbc041ae0ecb180210806eda622d29ac69"
+    },
+    {
+      "id": "head-no-halo",
+      "file": "head-no-halo.webp",
+      "png": "head-no-halo.png",
+      "sourcePixels": [
+        346,
+        506
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        334,
+        494
+      ],
+      "crop": [
+        13,
+        537,
+        335,
+        1019
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "78b6b606215ecd539f01483f64ba4fdc23d5307c08046ecaf16be18bf6651f98",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "f1612a7b-2760-45d1-8d2e-06f0c2337c48",
+      "sourceSheetPixels": [
+        1536,
+        1024
+      ],
+      "sourceSheetSHA256": "bb789e0252f7970f6d6f04feda48e449ec06a063a559b5bea615668073436cc1",
+      "reviewNotes": "Faceless hood candidate, elongated drape; compare canonical head shape and overlapping torso.",
+      "bytes": 36500,
+      "webpSHA256": "8d9e03365a20990f84ec77335f8b33cd73d0ac80b90eeb93d058d1653a130dae"
+    },
+    {
+      "id": "halo",
+      "file": "halo.webp",
+      "png": "halo.png",
+      "sourcePixels": [
+        475,
+        537
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        463,
+        525
+      ],
+      "crop": [
+        543,
+        3,
+        994,
+        516
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "5dfacc1ec4e11da333e4022e6945f82c5ff35b09420e3cc9bcb815aa672a172b",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "f1612a7b-2760-45d1-8d2e-06f0c2337c48",
+      "sourceSheetPixels": [
+        1536,
+        1024
+      ],
+      "sourceSheetSHA256": "bb789e0252f7970f6d6f04feda48e449ec06a063a559b5bea615668073436cc1",
+      "reviewNotes": "Alternate separate halo; canonical P3 eclipse center and exact ring shape still pending.",
+      "bytes": 43738,
+      "webpSHA256": "d7a1e281483e8b25a0e9eecd6e2c284cb061f6322d848c280a3b0568c8fcc31e"
+    }
+  ]
+}
