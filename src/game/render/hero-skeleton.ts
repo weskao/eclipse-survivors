@@ -42,8 +42,8 @@ type Transform = { x: number; y: number; rotation: number }
 type PreparedAngles = ReadonlyMap<RigPose, ReadonlyArray<Float64Array | undefined>>
 const rigPoses = new Set<RigPose>(['idle', 'run', 'attack', 'cast', 'dash', 'hurt', 'death', 'victory',
   'special', 'windup', 'hold'])
-// Windup/hold use the game's underlying run/idle phase, which may also wrap.
-const loopingPoses = new Set<RigPose>(['idle', 'run', 'victory', 'windup', 'hold'])
+const loopingPoses = new Set<RigPose>(['idle', 'run', 'victory'])
+const isPrepPose = (pose: RigPose | undefined): boolean => pose === 'windup' || pose === 'hold'
 
 function prepareAngularTrack(value: unknown, pose: RigPose): Float64Array | undefined {
   if (!Array.isArray(value) || value.length < 2 || value.length > 16) return
@@ -177,20 +177,26 @@ function createPlayer(clip: HeroRigClip, order: readonly number[], authoredAngle
   const sx = clip.display[0] / clip.reference[0], sy = clip.display[1] / clip.reference[1]
   let lastClock = NaN
   let start = -Infinity
-  let previousPose: ReturnType<typeof activePose>
+  let blendSeconds = .10
+  let previousPose: RigPose | undefined
 
-  function paint(ctx: Ctx2D, image: HTMLImageElement, anim: HeroAnimation, clock: number): void {
-    const pose = activePose(anim)
-    if (!Number.isFinite(lastClock) || clock < lastClock || clock - lastClock > .25) start = -Infinity
-    else if (pose !== previousPose) {
+  function paint(ctx: Ctx2D, image: HTMLImageElement, anim: HeroAnimation, clock: number, pose: RigPose, trackPhase: number): void {
+    const tracks = authoredAngles.get(pose)
+    if (!Number.isFinite(lastClock) || clock < lastClock || clock - lastClock > .25) {
+      start = -Infinity
+      blendSeconds = .10
+    } else if (pose !== previousPose) {
       from.set(angles)
       start = clock
+      // Hold can be a single sampled frame. The pose's first key joins the windup endpoint.
+      // Fit a short release crossfade after owned prep without muting the brief launch.
+      blendSeconds = tracks && pose === 'hold' ? 0 : tracks && pose === 'windup' ? .024
+        : tracks && (pose === 'attack' || pose === 'cast') && anim.actionStage === 'release' && isPrepPose(previousPose) ? .032 : .10
     }
     lastClock = clock
     previousPose = pose
-    const phase = Math.max(0, Math.min(1, (clock - start) / .10))
+    const phase = blendSeconds === 0 ? 1 : Math.max(0, Math.min(1, (clock - start) / blendSeconds))
     const blend = phase * phase * (3 - 2 * phase)
-    const tracks = authoredAngles.get(pose)
     const gait = sampleGait(anim, false, true)
     let contact = -Infinity
     let restContact = -Infinity
@@ -198,7 +204,7 @@ function createPlayer(clip: HeroRigClip, order: readonly number[], authoredAngle
       const bone = bones[i]!
       const frame = world[i]!
       const track = tracks?.[i]
-      const target = track ? sampleAngularTrack(track, anim.phase) : localAngle(bone, anim, gait, travel) * (bone.motion ?? 1)
+      const target = track ? sampleAngularTrack(track, trackPhase) : localAngle(bone, anim, gait, travel) * (bone.motion ?? 1)
       const angle = from[i]! + (target - from[i]!) * blend
       angles[i] = angle
       const parent = world[bone.parent]
@@ -277,7 +283,12 @@ export function createHeroSkeleton(
       previousHero = hero
       lastClock = clock
       const ready = registry.get(hero)?.get(anim.direction)
-      if (!ready || !ready.clip.poses.includes(activePose(anim))) {
+      const pose = activePose(anim)
+      const prep = isPrepPose(pose)
+      const trackPhase = prep ? anim.actionPhase : anim.phase
+      // Cyclic idle/run gait cannot stand in for a missing one-shot prep sample.
+      if (!ready || !ready.clip.poses.includes(pose) || trackPhase === undefined ||
+          (prep && (!Number.isFinite(trackPhase) || trackPhase < 0 || trackPhase > 1))) {
         previousDirection = undefined
         return false
       }
@@ -305,7 +316,7 @@ export function createHeroSkeleton(
         cache.set(anim.direction, entry)
       }
       previousDirection = anim.direction
-      entry.player.paint(ctx, image, anim, clock)
+      entry.player.paint(ctx, image, anim, clock, pose, trackPhase)
       return true
     },
   }

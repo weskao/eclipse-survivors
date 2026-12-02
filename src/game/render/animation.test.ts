@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createHero, createState } from '../state'
 import type { GameState, JobId } from '../types'
 import { createFakeCtx, fakeImage } from './fakes'
-import { markHeroSpecialAnimation, sampleHeroAnimation } from './animation'
+import { markHeroSpecialAnimation, sampleHeroAnimation, sampleHeroAttackPrep } from './animation'
 import { drawRigSprite } from './characters'
 import { createRigidWeaponLayers } from './rigid-weapons'
 import { fakeCanvasFactory } from './fakes'
@@ -17,6 +17,82 @@ function setup(job: JobId = 'knight'): GameState {
 }
 
 describe('hero render animation sampling', () => {
+  it.each([[.2, .08, .03], [.5, .12, .04], [.675, .162, .054]] as const)(
+    'normalizes the live attack prep bounds for a %fs cooldown', (delay, windup, hold) => {
+      const outer = Math.max(.08, delay * .24), inner = Math.max(.03, delay * .08)
+      expect(outer).toBeCloseTo(windup)
+      expect(inner).toBeCloseTo(hold)
+      expect(sampleHeroAttackPrep(outer + 1e-9, delay)).toEqual({ stage: 'none' })
+      expect(sampleHeroAttackPrep(outer, delay)).toEqual({ stage: 'windup', phase: 0 })
+      expect(sampleHeroAttackPrep((outer + inner) / 2, delay))
+        .toEqual({ stage: 'windup', phase: expect.closeTo(.5, 10) })
+      expect(sampleHeroAttackPrep(inner + 1e-9, delay))
+        .toEqual({ stage: 'windup', phase: expect.closeTo(1, 6) })
+      expect(sampleHeroAttackPrep(inner, delay)).toEqual({ stage: 'hold', phase: 0 })
+      expect(sampleHeroAttackPrep(inner / 2, delay)).toEqual({ stage: 'hold', phase: .5 })
+      // With no available target, a zero/overdue timer legitimately stays at the end of hold.
+      expect(sampleHeroAttackPrep(0, delay)).toEqual({ stage: 'hold', phase: 1 })
+      expect(sampleHeroAttackPrep(-.25, delay)).toEqual({ stage: 'hold', phase: 1 })
+    },
+  )
+
+  it('does not claim prep for corrupted nonfinite cooldown data', () => {
+    for (const invalid of [NaN, Infinity, -Infinity]) {
+      expect(sampleHeroAttackPrep(invalid, .5)).toEqual({ stage: 'none' })
+      expect(sampleHeroAttackPrep(.03, invalid)).toEqual({ stage: 'none' })
+    }
+  })
+
+  it('keeps cooldown action progress independent of idle/run phase and preserves real release', () => {
+    const s = setup('ranger')
+    const hero = s.hero!
+    hero.delay = .5
+    hero.attack = .08
+    expect(sampleHeroAnimation(s, hero)).toMatchObject({ pose: 'idle', phase: 0,
+      actionStage: 'windup', actionPhase: expect.closeTo(.5, 10) })
+    s.worldClock += .4
+    expect(sampleHeroAnimation(s, hero)).toMatchObject({ pose: 'idle', phase: expect.closeTo(.3, 10),
+      actionStage: 'windup', actionPhase: expect.closeTo(.5, 10) })
+    hero.moveAmount = 1
+    hero.step = Math.PI / 2
+    hero.attack = .02
+    expect(sampleHeroAnimation(s, hero)).toMatchObject({ pose: 'run', phase: .25, frame: 2,
+      actionStage: 'hold', actionPhase: .5 })
+    expect(hero.attack).toBe(.02)
+    expect(hero.delay).toBe(.5)
+
+    hero.strike = .29
+    const release = sampleHeroAnimation(s, hero)
+    expect(release).toMatchObject({ pose: 'attack', phase: 0, actionStage: 'release' })
+    expect(release).not.toHaveProperty('actionPhase')
+    hero.strike = .12
+    const recover = sampleHeroAnimation(s, hero)
+    expect(recover).toMatchObject({ pose: 'attack', actionStage: 'recover' })
+    expect(recover).not.toHaveProperty('actionPhase')
+  })
+
+  it('does not publish prep phase for pause, reduced motion, injury, dash, or Q', () => {
+    const s = setup('wizard')
+    const hero = s.hero!
+    hero.attack = .01
+    for (const mode of ['paused', 'level'] as const) {
+      s.mode = mode
+      const paused = sampleHeroAnimation(s, hero)
+      expect(paused).toMatchObject({ frame: 0, phase: 0, actionStage: 'none' })
+      expect(paused).not.toHaveProperty('actionPhase')
+    }
+    s.mode = 'play'
+    expect(sampleHeroAnimation(s, hero, true)).not.toHaveProperty('actionPhase')
+    hero.inv = .7
+    expect(sampleHeroAnimation(s, hero)).not.toHaveProperty('actionPhase')
+    hero.dash = .15
+    expect(sampleHeroAnimation(s, hero)).not.toHaveProperty('actionPhase')
+    markHeroSpecialAnimation(hero, s.worldClock)
+    const special = sampleHeroAnimation(s, hero)
+    expect(special).toMatchObject({ pose: 'cast', special: true, actionStage: 'release' })
+    expect(special).not.toHaveProperty('actionPhase')
+  })
+
   it.each(['knight', 'ranger', 'wizard'] as const)('%s has idle, run, dash, damage, death and victory states', (job) => {
     const s = setup(job)
     const hero = s.hero!

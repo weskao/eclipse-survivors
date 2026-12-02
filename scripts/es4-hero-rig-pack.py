@@ -18,8 +18,9 @@ each painted bone's name to [x,y], the top-left of its trimmed pixels (not the
 gutter). Omit atlasLayout to use automatic placement.
 An optional angles object on a bone maps a declared clip pose to 2–16
 [phase, local radians] keys, ordered from phase 0 to 1 with rotations in
-[-pi/2, pi/2]. Loops must end at their starting angle. Missing tracks keep
-the renderer's procedural motion; authored tracks start from the rest angle.
+[-pi/2, pi/2]. Idle, run and victory loops must end at their starting angle.
+Windup and hold are one-shot cooldown windows; join the end of windup to
+the start of hold. Missing tracks keep the renderer's procedural motion.
 Input sources must be genuinely authored at their native dimensions. This
 tool proves its own no-resampling and measured density, not upstream authorship
 or artistic approval. No runtime art is enabled outside the review route.
@@ -46,7 +47,7 @@ GUTTER = 4
 FACING = ("e", "se", "s", "sw", "w", "nw", "n", "ne")
 ROLES = {"torso", "head", "cloth", "weapon-arm", "forearm", "weapon", "thigh", "shin", "foot"}
 POSES = {"idle", "run", "attack", "cast", "dash", "hurt", "death", "victory", "special", "windup", "hold"}
-LOOPING_POSES = {"idle", "run", "victory", "windup", "hold"}
+LOOPING_POSES = {"idle", "run", "victory"}
 DISPLAY = {
     "knight": [108, 134],
     "ranger": [111, 144],

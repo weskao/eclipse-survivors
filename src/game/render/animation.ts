@@ -15,6 +15,8 @@ export interface HeroAnimation {
   special?: boolean
   /** Projectile is created at attack start; subsequent strike frames are release/recovery. */
   actionStage?: 'windup' | 'hold' | 'release' | 'recover' | 'none'
+  /** One-shot progress through a live cooldown prep stage; never replaces idle/run gait phase. */
+  actionPhase?: number
 }
 
 const FRAMES: Record<HeroPose, number> = {
@@ -44,6 +46,18 @@ function poseFor(s: GameState, hero: Hero): HeroPose {
 }
 
 const clamp = (v: number): number => Math.max(0, Math.min(1, v))
+
+type HeroAttackPrep = { stage: 'none' } | { stage: 'windup' | 'hold'; phase: number }
+
+/** Read the existing attack cooldown; neither advances it nor requires a target. */
+export function sampleHeroAttackPrep(remaining: number, delay: number): HeroAttackPrep {
+  if (!Number.isFinite(remaining) || !Number.isFinite(delay)) return { stage: 'none' }
+  const windup = Math.max(0.08, delay * 0.24)
+  const hold = Math.max(0.03, delay * 0.08)
+  if (remaining > windup) return { stage: 'none' }
+  if (remaining > hold) return { stage: 'windup', phase: clamp((windup - remaining) / (windup - hold)) }
+  return { stage: 'hold', phase: clamp((hold - remaining) / hold) }
+}
 
 /** A deterministic visual sample; no changes to damage, movement, AI or timers. */
 export function sampleHeroAnimation(s: GameState, hero: Hero, reducedMotion = false): HeroAnimation {
@@ -101,10 +115,9 @@ export function sampleHeroAnimation(s: GameState, hero: Hero, reducedMotion = fa
   const frame = Math.min(count - 1, Math.floor(progress * count))
   // attack() spawns the real projectile on the same tick it starts strike.
   // Never imply a loaded arrow or held spell during release/recover frames.
-  const actionStage: NonNullable<HeroAnimation['actionStage']> = attacking
-    ? progress < 0.22 ? 'release' : 'recover'
-    : hero.attack <= Math.max(0.08, hero.delay * 0.24)
-      ? hero.attack > Math.max(0.03, hero.delay * 0.08) ? 'windup' : 'hold'
-      : 'none'
-  return { pose, frame, count, phase: progress, direction, reducedMotion, actionStage, special }
+  const prep = attacking ? undefined : sampleHeroAttackPrep(hero.attack, hero.delay)
+  const actionStage = prep?.stage ?? (progress < 0.22 ? 'release' : 'recover')
+  const sampled: HeroAnimation = { pose, frame, count, phase: progress, direction, reducedMotion, actionStage, special }
+  if ((pose === 'idle' || pose === 'run') && prep && prep.stage !== 'none') sampled.actionPhase = prep.phase
+  return sampled
 }
