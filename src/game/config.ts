@@ -15,6 +15,7 @@ type CombatStats = Pick<JobDef, 'hp' | 'speed' | 'damage' | 'delay' | 'range'>
  * Treat imported balance values as immutable during a run.
  */
 export const BALANCE = Object.freeze(tuning satisfies {
+  world: { shatteredHeavenCandidate: { firstWarningAt:number; periodSeconds:number; warningSeconds:number; releaseVisualSeconds:number; radius:number; innerRadius:number; damage:Record<'light'|'dark'|'rift',number> } }
   heroes: { classic: Record<JobId, CombatStats>; special: Record<SpecializationId, CombatStats>; specialCooldowns: Record<SpecializationId, number> }
   progression: { rarityWeights: Record<SkillRarity, number> }
   skills: { maxLevels: Record<UpgradeId, number> }

@@ -5,6 +5,7 @@ import { expireKillStreak, flushKillMilestone } from './kill-streak'
 import { burst } from './fx'
 import { compactXpGems } from './xp-gems'
 import { attack, hit, victoryConditionMet } from './combat'
+import { tickChapterWorld } from './content/chapters/world'
 import { resolveBodyContact } from './body-contact'
 import { flushHallFeedback, hallAttackDelay, tickHall, withHallSource } from './content/meta/hall-runtime'
 import type { ContentRegistry } from './content/registry'
@@ -221,6 +222,10 @@ export function step(s: GameState, dt: number, input: MoveInput, hooks: GameHook
   moveHero(s, input, dt, factions?.movementMultiplier ?? 1)
   const free = resolveObstacleCollision(s.currentScene, hero.x, hero.y, 17)
   hero.x = free.x; hero.y = free.y
+  if (s.chapterWorld) {
+    tickChapterWorld(s,hooks,17)
+    if (hero.hp<=0 || s.mode!=='play') return
+  }
   if (hero.attack <= 0) {
     attack(s, hooks, factions)
     hero.attack = hero.delay * hallAttackDelay(s)

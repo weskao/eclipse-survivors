@@ -10,5 +10,18 @@
     "height": 1238
   },
   "lowHpWarningPct": 40,
-  "lowHpEmergencyPct": 12
+  "lowHpEmergencyPct": 12,
+  "shatteredHeavenCandidate": {
+    "firstWarningAt": 8,
+    "periodSeconds": 9,
+    "warningSeconds": 1.65,
+    "releaseVisualSeconds": 0.45,
+    "radius": 112,
+    "innerRadius": 66,
+    "damage": {
+      "light": 11,
+      "dark": 11,
+      "rift": 15
+    }
+  }
 }

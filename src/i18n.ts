@@ -8,6 +8,10 @@ export interface LocaleStorage { getItem(key: string): string | null; setItem(ke
 export const LOCALE_STORAGE_KEY = 'eclipse-survivors-locale'
 
 const english = new Map<string, string>([
+  ['破碎天界（測試）','Shattered Heaven (playtest)'],
+  ['光域反轉・撤離外圈','Light inversion · move outside'],
+  ['暗域反轉・中央安全','Dark inversion · center safe'],
+  ['天界裂隙・撤離','Celestial rift · move away'],
   ["暗影突襲","Shadow dash"],
   ["迂迴接近後快速突進攻擊。","Strafes before rapidly dashing into attack range."],
   ["死靈召喚","Raise minions"],

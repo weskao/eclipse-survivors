@@ -1125,3 +1125,25 @@ describe('settled expedition equipment', () => {
     expect(engine.ui.resultSkills).toEqual([])
   })
 })
+
+
+it('hosts Chapter III world screening only in isolated DEV, freezes warning on pause and clears on Home',()=>{
+  vi.stubEnv('DEV',true);vi.stubEnv('VITE_ES2_UNLOCKED','1');vi.stubEnv('VITE_ES4_HALL','1')
+  try{
+    const audio=new SpyAudio(),instance=createEngine({audio,chapterScreening:true})
+    expect(instance.cloudWallet).toBeUndefined();expect(instance.ui.runMode).toBe('standard')
+    instance.selectRunMode('quick');expect(instance.ui.runMode).toBe('standard')
+    instance.start();const s=instance.state
+    expect(s.chapterWorld).toBeDefined()
+    s.mobs=[];s.spawnT=100;s.nextEventAt=Infinity;s.hero!.attack=100
+    s.time=s.chapterWorld!.nextAt
+    instance.advance(.016)
+    expect(s.chapterWorld!.hazard).toBeDefined()
+    expect(audio.cues).toContain('chapter-inversion')
+    const at=s.time, hazard=s.chapterWorld!.hazard
+    instance.togglePause();instance.advance(10);expect(s.time).toBe(at);expect(hazard!.released).toBe(false)
+    instance.goMenu();expect(s.chapterWorld).toBeUndefined()
+    vi.stubEnv('DEV',false)
+    expect(()=>createEngine({audio:new SpyAudio(),chapterScreening:true})).toThrow('Chapter III requires isolated DEV')
+  } finally{vi.unstubAllEnvs()}
+})

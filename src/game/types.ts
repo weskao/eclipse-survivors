@@ -144,6 +144,8 @@ export interface WorldEvent extends Point { id: number; kind: WorldEventKind; ex
 
 /** Everything the original kept in IIFE-level `let`s that gameplay and rendering read. */
 export interface GameState {
+  /** Explicit isolated Chapter III world-mechanic screening, never persisted. */
+  chapterWorld?: import('./content/chapters/world').ChapterWorld
   /** Optional run-owned ES4 modifiers, never persisted. */
   hall?: import('./content/meta/hall-runtime').HallRuntime
   mode: GameMode

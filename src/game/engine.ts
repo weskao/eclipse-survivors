@@ -17,6 +17,7 @@ import { getFiringOrigin } from './weapon-geometry'
 import { BALANCE } from './config'
 import { countLivingEnemies, finishBossTiming } from './combat-telemetry'
 import { JOB, SCENE_SECONDS } from './constants'
+import { createChapterWorld } from './content/chapters/world'
 import { createContentRegistry, type ContentRegistry } from './content/registry'
 import { createHeroRosterAdapter, HERO_DEFINITIONS, isSpecializationId, type HeroSpecializationAdapter } from './content/heroes'
 import { createClassicHeroActive, type ClassicHeroActive } from './content/heroes/classic-active'
@@ -143,7 +144,7 @@ function createBgm(source: string): HTMLAudioElement {
 
 const pad2 = (n: number): string => String(n).padStart(2, '0')
 
-export function createEngine(opts: { audio?: AudioSystem; profileStore?: ProfileStore; contentPacks?: readonly ContentPack[] } = {}): Engine {
+export function createEngine(opts: { audio?: AudioSystem; profileStore?: ProfileStore; contentPacks?: readonly ContentPack[]; chapterScreening?: true } = {}): Engine {
   const s = createState()
   const requestedPacks = opts.contentPacks ?? CONTENT_PACKS
   const relicsEnabled = requestedPacks.some(pack => pack.id === 'relics')
@@ -187,6 +188,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   const runtime = cloudRuntime()
   const emulator = runtime.mode === 'emulator'
   const hall = hallFeature()
+  const chapterScreening=opts.chapterScreening===true || (import.meta.env.DEV&&import.meta.env.VITE_ES5_CHAPTER_III==='1')
+  if(chapterScreening&&(!unlockedPlaytest||!hall.playable||emulator||opts.profileStore||opts.contentPacks))throw Error('Chapter III requires isolated DEV Hall storage and canonical content')
   const namespace = emulator ? 'emulator.' + runtime.projectId : 'account'
   const scopedStorage = (uid: string | null) => {
     if (!uid && !emulator) return undefined
@@ -263,7 +266,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         }
       },
     }) : null
-  const settingsStorage = (() => { try { return localStorage } catch { return null } })()
+  const settingsStorage = chapterScreening?null:(() => { try { return localStorage } catch { return null } })()
   type SelectionKey = 'eclipseSelectedHero' | 'eclipseSelectedRunMode'
   const pendingSelectionWrites = new Set<SelectionKey>()
   // A failed write must not replace a newer in-memory choice with stale storage on Home.
@@ -298,7 +301,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     const hero = readSelection('eclipseSelectedHero', s.heroId)
     const mode = readSelection('eclipseSelectedRunMode', s.runMode)
     applyHeroChoice(canSelectHero(hero) ? hero : 'knight')
-    s.runMode = isRunModeId(mode) ? mode : 'quick'
+    s.runMode = chapterScreening?'standard':isRunModeId(mode) ? mode : 'quick'
   }
   restoreMenuSelection()
   let initialEffect: 'soft' | 'still' = 'soft'
@@ -499,7 +502,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     const hero = s.hero
     if (!hero) return
     const sc = currentSceneInfo(s)
-    const sceneTitle = `${sc.name} · ${sc.label}`
+    const sceneTitle = s.chapterWorld?'破碎天界（測試）':`${sc.name} · ${sc.label}`
     const boss = s.mobs.find(e => e.type === 'boss' && e.hp > 0)
     const xpPct = minmax(hero.xp / hero.need * 100, 0, 100)
     ui.hud = {
@@ -514,7 +517,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       bossPct: boss ? Math.max(0, boss.hp / boss.max * 100) : null,
       bossCriticalVersion: boss ? healthCriticalVersion(boss) : 0,
       sceneTitle,
-      quest: boss ? `最終決戰 · ${sc.name}` : sceneTitle,
+      quest: s.chapterWorld?sceneTitle:boss ? `最終決戰 · ${sc.name}` : sceneTitle,
       skills: equippedSkillHud(hero, contentRegistry, s),
     }
     ui.heroSpecial = heroSpecialization?.snapshot() ?? null
@@ -569,7 +572,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     ui.resultSkills = h ? snapshotResultSkills(h, contentRegistry, s) : []
     ui.runResult = stats
     let saveWarning = ''
-    if (metaStore) {
+    if (chapterScreening) {
+      delete s.chapterWorld
+      ui.rewards={embers:0,newAchievements:[],newCosmetics:[]}
+    } else if (metaStore) {
       const before = metaStore.get()
       const modeId = isObjectiveModeId(stats.mode) ? 'modes:' + stats.mode : stats.mode
       const previous = before.state?.modeRecords[modeId]
@@ -637,7 +643,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (s.mode === 'result') syncMenuSelection()
     ending = false
     ui.bossPhaseReveal = null
-    if (metaStore && typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    if(chapterScreening)runReceiptId=null
+    else if (metaStore && typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
       const entropy = new Uint8Array(16)
       crypto.getRandomValues(entropy)
       runReceiptId = Array.from(entropy, byte => byte.toString(16).padStart(2, '0')).join('')
@@ -648,6 +655,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     ui.worldEventMarkers = []
     resetRun(s)
     s.directorSeed = Math.floor(random() * 0x100000000)
+    if(chapterScreening)s.chapterWorld=createChapterWorld(s.directorSeed)
     lastHapticAt = -Infinity
     factions?.reset()
     objectiveRuntime = isObjectiveModeId(ui.runMode)
@@ -708,7 +716,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     wakeAudio()
     if (bosses) audio.prepareBossAttackAudio?.(bossIds[bossSequence % bossIds.length]!)
     // Initialize exploration only for a new expedition, never on picker close/resume.
-    es2Audio?.setScene('exploration')
+    es2Audio?.setScene(chapterScreening?'shattered-heaven':'exploration')
     screen('play')
     hooks.content?.(s, { type: 'start' })
     audio.playSfx('start')
@@ -909,7 +917,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       setAdaptiveScore(
         !(liveBoss && audio.setBossTheme) && !(upcoming && audio.setBossWarning),
       )
-      es2Audio?.setScene(phase === 'boss' ? 'boss' : phase === 'combat' ? 'combat' : 'exploration')
+      es2Audio?.setScene(phase === 'boss' ? 'boss' : chapterScreening?'shattered-heaven':phase === 'combat' ? 'combat' : 'exploration')
     }
     if (toastTimer > 0) {
       toastTimer -= dt
@@ -1406,7 +1414,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     mount,
     enableMenuAudio() { if (s.mode === 'menu' && audio.musicOn) wakeAudio() },
     selectRunMode(mode: RunModeId) {
-      if (s.mode !== 'menu' || !isRunModeId(mode)) return
+      if (chapterScreening || s.mode !== 'menu' || !isRunModeId(mode)) return
       saveSelection('eclipseSelectedRunMode', mode)
       s.runMode = mode
       if (ui.runMode === mode) return
@@ -1531,6 +1539,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     openSettings,
     closeSettings,
     goMenu: () => {
+      delete s.chapterWorld
       if (s.mode !== 'menu') audio.playSfx('scene')
       ui.worldEventChoice = null
       ui.worldEventMarkers = []

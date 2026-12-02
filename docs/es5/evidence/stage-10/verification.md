@@ -32,3 +32,7 @@ Base 565623474ca866d7e9046807d83e39ccc3abf54d. Missing chapter score/cue entries
 
 ## Audio compatibility regression follow-up
 Exact-head full CI RED on 7dd4fb66edfe92b15d9b499356bbbc8719efffc5. Preserve exact legacy cooldown fixture; explicitly assert new extension cooldowns and, where applicable, every dynamic variant phrase instead of requiring a static fallback. Isolated actual table check RED → GREEN; full suite rerun pending. No production cue values changed.
+
+
+## WLD01/WLD02 live isolated screening
+Base f091ea845f43df2d87ba5e0a483a5e66bf7032df. Provisional world.json candidate: first warning 8s, period 9s, tell 1.65s, release visual .45s, outer 112px/inner 66px, damage light/dark 11 and rift 15. New-only values (no changed legacy balance); owner tuning and paired physical acceptance remain open. One fixed circle/annulus per cycle, alternate light/rift/dark/rift, real centralized damageHero and one-shot cue, no catch-up attacks, pause via combat clock. Canvas owns warning/release geometry and uses one bounded path, culls offscreen, reduced-motion/static warning. Explicit DEV-only Standard host `VITE_ES2_UNLOCKED=1 VITE_ES4_HALL=1 VITE_ES5_CHAPTER_III=1 pnpm dev`; no account/cloud/settlement, normal host unchanged. Added tests first; isolated actual hazard scheduler checks RED missing → GREEN 5/5 (damage adapter spy, not full combat suite); Vitest and engine integration tests added, exact-head CI and real screen/device acceptance pending. This is a mechanic screening in existing terrain, NOT the new chapter terrain, B05, altars or seals.
