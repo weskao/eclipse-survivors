@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { attack, damageHero, dash, hit, nearestAlive, victoryConditionMet } from './combat'
+import { attack, damageHero, dash, hit, nearestAlive, previewBasicAttackAim, victoryConditionMet } from './combat'
 import { getLocale, setLocale, t } from '../i18n'
 import { DURATION, JOB } from './constants'
 import { classifyHeroDamage, rollIncomingCritical, sampleHeroImpact, healthCriticalVersion } from './health-impact'
@@ -51,6 +51,18 @@ describe('attack', () => {
     s.mobs.push(mob(-100, 0))
     attack(s, hooks)
     expect(hero.face).toBe(-1)
+  })
+  it.each(['knight', 'ranger', 'wizard'] as const)('prepares %s toward the actual basic target without changing combat', job => {
+    const { s, hero } = setup(job)
+    const hooks = spyHooks()
+    s.mobs = [mob(-8, 0, { hp: 0 }), mob(2000, 0)]
+    expect(previewBasicAttackAim(s, hero)).toBeUndefined()
+    s.mobs.push(mob(48, -45), mob(67, -30, { r: 41 }))
+    const before = JSON.stringify(s)
+    const preview = previewBasicAttackAim(s, hero)
+    expect(JSON.stringify(s)).toBe(before)
+    attack(s, hooks)
+    expect(preview).toBeCloseTo(hero.aimAngle, 12)
   })
   it.each([
     ['ranger', 540, 'arrow', 5, 1.2, 22],

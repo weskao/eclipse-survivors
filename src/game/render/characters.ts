@@ -1,11 +1,13 @@
 import { TAU } from '../constants'
 import { cosmeticAura } from '../../meta/cosmetics'
 import { BALANCE } from '../config'
+import { previewBasicAttackAim } from '../combat'
+import type { FactionBridge } from '../content/enemies/integration'
 import { sampleHeroImpact } from '../health-impact'
 import { applyBossBodyPose, applyEnemyDeathPose, applyEnemyPose, applyEnemyRecoil, enemyWeight } from './enemy-motion'
 import type { Artwork } from '../art'
 import type { GameState, Hero, Mob } from '../types'
-import { sampleHeroAnimation, type HeroAnimation } from './animation'
+import { aimNativePreparation, sampleHeroAnimation, type HeroAnimation } from './animation'
 import { getFiringOrigin } from '../weapon-geometry'
 import { sampleWeaponRig } from './weapon-rig'
 import { gaitPoint, sampleGait, type GaitPoint } from './gait'
@@ -249,6 +251,7 @@ export function drawCharacter(
   healthBars?: WeakMap<HealthBarTarget, HealthBarMotion>, showFullHealthBars = false, reduceFlashing = false,
   enemyDeath?: HTMLImageElement,
   skeleton?: HeroSkeleton,
+  factions?: Pick<FactionBridge, 'nearestFaction'>,
 ): void {
   const { W, H } = s
   const mob = 'type' in e ? e : null
@@ -306,9 +309,13 @@ export function drawCharacter(
     ctx.translate(hurt.bodyOffsetX, hurt.bodyOffsetY)
     if (hurt.progress < .5 && typeof ctx.filter === 'string') ctx.filter = 'sepia(.55) saturate(2.2) hue-rotate(320deg) brightness(1.2)'
   }
-  if (hero && anim && !reducedMotion && skeleton?.draw(ctx, s.heroId, anim, s.worldClock)) {
-    ctx.restore()
-    return
+  if (hero && anim && !reducedMotion && skeleton) {
+    const rigAnim = anim.actionPhase === undefined ? anim
+      : aimNativePreparation(anim, previewBasicAttackAim(s, hero, factions))
+    if (skeleton.draw(ctx, s.heroId, rigAnim, s.worldClock)) {
+      ctx.restore()
+      return
+    }
   }
   // Hit tint takes priority over warlock tint, which takes priority over elite.
   // Reuse a 2x bitmap instead of a Canvas CSS filter on every visible enemy.

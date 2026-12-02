@@ -212,6 +212,38 @@ describe('hero skeleton body pass', () => {
     expect(angle(.082, release)).toBeCloseTo(-.3)
   })
 
+  it('keeps the stride phase in the legs while the arms hold a live attack', () => {
+    const { image, factory } = createImage()
+    Object.assign(image, { complete: true, naturalWidth: 64, naturalHeight: 64 })
+    const ctx = createFakeCtx().ctx
+    const rotate = vi.spyOn(ctx, 'rotate')
+    const bones: HeroRigClip['bones'] = [
+      { ...clip.bones[0]!, parent: 1, angles: { hold: [[0, .7], [1, .7]] } },
+      { ...clip.bones[1]!, motion: 0 },
+      { ...clip.bones[2]!, parent: 1, role: 'thigh', angles: {
+        run: [[0, 0], [.5, -.4], [1, 0]], hold: [[0, .9], [1, .9]],
+      } },
+    ]
+    const rig = createHeroSkeleton([{ ...clip, poses: [...clip.poses, 'run', 'hold'], bones }], true, factory)
+    expect(rig.draw(ctx, 'shadowblade', { ...anim, pose: 'run', phase: .5, actionStage: 'hold', actionPhase: .1 }, 0)).toBe(true)
+    expect(rotate.mock.calls.map(([r]) => r)).toEqual([.7, 0, -.4])
+  })
+
+  it('grounds a painted boot by its authored sole marker rather than its ankle', () => {
+    const { image, factory } = createImage()
+    Object.assign(image, { complete: true, naturalWidth: 64, naturalHeight: 64 })
+    const ctx = createFakeCtx().ctx
+    const offsets = vi.spyOn(ctx, 'translate')
+    const bones: HeroRigClip['bones'] = [
+      { ...clip.bones[1]!, motion: 0 },
+      { ...clip.bones[0]!, parent: 0, pivot: [40, 40], role: 'foot', angles: { run: [[0, 0], [.5, Math.PI / 2], [1, 0]] } },
+      { parent: 1, pivot: [40, 48], role: 'foot' },
+    ]
+    const rig = createHeroSkeleton([{ ...clip, poses: [...clip.poses, 'run'], bones }], true, factory)
+    expect(rig.draw(ctx, 'shadowblade', { ...anim, pose: 'run', phase: .5 }, 0)).toBe(true)
+    expect(offsets.mock.calls[0]![1]).toBeCloseTo(4 - (60 - 8) * (20 / 64))
+  })
+
   it('does not load or substitute idle/run phase for an unowned or malformed prep sample', () => {
     const { image, factory } = createImage()
     Object.assign(image, { complete: true, naturalWidth: 64, naturalHeight: 64 })
@@ -247,7 +279,8 @@ describe('hero skeleton body pass', () => {
     expect(sampleAngle('attack', .01)).toBe(0)
     expect(sampleAngle('attack', .06)).toBeCloseTo(.4)
     expect(sampleAngle('hurt', .06)).toBeCloseTo(.4)
-    expect(sampleAngle('hurt', .11)).toBeCloseTo(-.3)
+    expect(sampleAngle('hurt', .079)).toBeCloseTo(-.3)
+    expect(sampleAngle('hurt', .098)).toBeCloseTo(-1)
     expect(rig.draw(ctx, 'shadowblade', { ...anim, pose: 'cast', special: true }, .12)).toBe(false)
     expect(sampleAngle('attack', .13)).toBeCloseTo(.8)
     expect(sampleAngle('hurt', .14)).toBeCloseTo(.8)

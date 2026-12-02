@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createHero, createState } from '../state'
 import type { GameState, JobId } from '../types'
 import { createFakeCtx, fakeImage } from './fakes'
-import { markHeroSpecialAnimation, sampleHeroAnimation, sampleHeroAttackPrep } from './animation'
+import { aimNativePreparation, markHeroSpecialAnimation, sampleHeroAnimation, sampleHeroAttackPrep } from './animation'
 import { drawRigSprite } from './characters'
 import { createRigidWeaponLayers } from './rigid-weapons'
 import { fakeCanvasFactory } from './fakes'
@@ -82,6 +82,20 @@ describe('hero render animation sampling', () => {
     const recover = sampleHeroAnimation(s, hero)
     expect(recover).toMatchObject({ pose: 'attack', actionStage: 'recover' })
     expect(recover).not.toHaveProperty('actionPhase')
+  })
+
+  it('native preview does not feint into empty space or turn a traveling body away from its stride', () => {
+    const s = setup('ranger'), hero = s.hero!
+    hero.attack = .02
+    const idle = sampleHeroAnimation(s, hero)
+    expect(idle).toMatchObject({ pose: 'idle', direction: 0, actionStage: 'hold' })
+    expect(aimNativePreparation(idle, undefined)).toMatchObject({ direction: 0, actionStage: 'none', actionPhase: undefined })
+    expect(aimNativePreparation(idle, -Math.PI / 2)).toMatchObject({ direction: 6, actionStage: 'hold' })
+    expect(sampleHeroAnimation(s, hero).direction).toBe(0)
+    hero.moveAmount = 1; hero.vx = 10; hero.step = Math.PI
+    const run = sampleHeroAnimation(s, hero)
+    expect(aimNativePreparation(run, Math.PI)).toMatchObject({ pose: 'run', phase: .5, direction: 0, actionStage: 'none' })
+    expect(aimNativePreparation(run, 0)).toBe(run)
   })
 
   it('does not publish prep phase for pause, reduced motion, injury, dash, or Q', () => {

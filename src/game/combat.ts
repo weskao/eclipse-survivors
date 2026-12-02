@@ -153,6 +153,35 @@ export function dash(s: GameState, hooks: GameHooks): void {
   hooks.sfx('dash')
 }
 
+/** Target selection shared by the real release and its read-only visual anticipation. */
+function selectBasicTarget(hero: Hero, range: number, legacy: Mob | undefined,
+  factions?: Pick<FactionBridge, 'nearestFaction'>): CombatTarget | undefined {
+  const faction = factions?.nearestFaction(hero.x, hero.y, range + 64)
+  const useFaction = !!faction && (!legacy ||
+    dist(faction.x - hero.x, faction.y - hero.y) - faction.radius <
+    dist(legacy.x - hero.x, legacy.y - hero.y) - legacy.r)
+  const target = useFaction ? faction : legacy
+  return target && dist(target.x - hero.x, target.y - hero.y) <= range + targetRadius(target)
+    ? target : undefined
+}
+
+/** No gameplay writes, sorting, or per-frame array allocation. Only sampled during visible prep. */
+export function previewBasicAttackAim(s: GameState, hero: Hero,
+  factions?: Pick<FactionBridge, 'nearestFaction'>): number | undefined {
+  let legacy: Mob | undefined, best = Infinity
+  for (const e of s.mobs) {
+    if (e.hp <= 0) continue
+    const distance = dist(e.x - hero.x, e.y - hero.y) - e.r
+    if (distance < best) { best = distance; legacy = e }
+  }
+  const target = selectBasicTarget(hero, hero.range * hallAttackRange(s), legacy, factions)
+  if (!target) return
+  const actorAngle = Math.atan2(target.y - hero.y, target.x - hero.x)
+  if (s.choice === 'knight') return actorAngle
+  const grip = getFiringOrigin(s.choice, Math.cos(actorAngle) >= 0 ? 1 : -1)
+  return Math.atan2(target.y - hero.y - grip.y, target.x - hero.x - grip.x)
+}
+
 export function attack(s: GameState, hooks: GameHooks, factions?: FactionBridge): void {
   const hero = s.hero
   if (!hero || (!s.mobs.length && !factions?.runtime.enemies.length)) return
@@ -160,15 +189,8 @@ export function attack(s: GameState, hooks: GameHooks, factions?: FactionBridge)
   const basicHooks = withHallSource(s, hooks, 'basic')
   const range = hero.range * hallAttackRange(s)
   const close = nearestAlive(s.mobs, hero)
-  const legacy = close[0]
-  const faction = factions?.nearestFaction(hero.x, hero.y, range + 64)
-  const useFaction = !!faction && (!legacy ||
-    dist(faction.x - hero.x, faction.y - hero.y) - faction.radius <
-    dist(legacy.x - hero.x, legacy.y - hero.y) - legacy.r)
-  const target = useFaction ? faction : legacy
+  const target = selectBasicTarget(hero, range, close[0], factions)
   if (!target) return
-  const targetRadius = 'radius' in target ? target.radius : target.r
-  if (dist(target.x - hero.x, target.y - hero.y) > range + targetRadius) return
   const multi = Math.min(1 + (hero.skills.multi ?? 0), 4)
   const angle = Math.atan2(target.y - hero.y, target.x - hero.x)
   hero.face = Math.cos(angle) >= 0 ? 1 : -1

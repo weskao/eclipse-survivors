@@ -174,6 +174,11 @@ function createPlayer(clip: HeroRigClip, order: readonly number[], authoredAngle
   const angles = new Float64Array(bones.length)
   const from = new Float64Array(bones.length)
   const travel = travelAxes[clip.direction]!
+  // Where the artist supplied unpainted plant markers they are the soles,
+  // not the ankle pivots of the painted boot pieces. Do not mix the two.
+  const hasSoles = bones.some(b => b.role === 'foot' && !b.rect)
+  const support = bones.map(b => b.role === 'foot' && (!hasSoles || !b.rect))
+  const restContact = Math.max(-Infinity, ...bones.flatMap((b, i) => support[i] ? [b.pivot[1]] : []))
   const sx = clip.display[0] / clip.reference[0], sy = clip.display[1] / clip.reference[1]
   let lastClock = NaN
   let start = -Infinity
@@ -182,6 +187,8 @@ function createPlayer(clip: HeroRigClip, order: readonly number[], authoredAngle
 
   function paint(ctx: Ctx2D, image: HTMLImageElement, anim: HeroAnimation, clock: number, pose: RigPose, trackPhase: number): void {
     const tracks = authoredAngles.get(pose)
+    const travelingPrep = anim.pose === 'run' && isPrepPose(pose)
+    const runTracks = travelingPrep ? authoredAngles.get('run') : undefined
     if (!Number.isFinite(lastClock) || clock < lastClock || clock - lastClock > .25) {
       start = -Infinity
       blendSeconds = .10
@@ -191,7 +198,8 @@ function createPlayer(clip: HeroRigClip, order: readonly number[], authoredAngle
       // Hold can be a single sampled frame. The pose's first key joins the windup endpoint.
       // Fit a short release crossfade after owned prep without muting the brief launch.
       blendSeconds = tracks && pose === 'hold' ? 0 : tracks && pose === 'windup' ? .024
-        : tracks && (pose === 'attack' || pose === 'cast') && anim.actionStage === 'release' && isPrepPose(previousPose) ? .032 : .10
+        : tracks && (pose === 'attack' || pose === 'cast') && anim.actionStage === 'release' && isPrepPose(previousPose) ? .032
+          : pose === 'hurt' ? .038 : pose === 'dash' ? .048 : .10
     }
     lastClock = clock
     previousPose = pose
@@ -199,12 +207,13 @@ function createPlayer(clip: HeroRigClip, order: readonly number[], authoredAngle
     const blend = phase * phase * (3 - 2 * phase)
     const gait = sampleGait(anim, false, true)
     let contact = -Infinity
-    let restContact = -Infinity
     for (const i of order) {
       const bone = bones[i]!
       const frame = world[i]!
-      const track = tracks?.[i]
-      const target = track ? sampleAngularTrack(track, trackPhase) : localAngle(bone, anim, gait, travel) * (bone.motion ?? 1)
+      const lowerBody = bone.role === 'thigh' || bone.role === 'shin' || bone.role === 'foot'
+      const stride = travelingPrep && lowerBody
+      const track = stride ? runTracks?.[i] : tracks?.[i]
+      const target = track ? sampleAngularTrack(track, stride ? anim.phase : trackPhase) : localAngle(bone, anim, gait, travel) * (bone.motion ?? 1)
       const angle = from[i]! + (target - from[i]!) * blend
       angles[i] = angle
       const parent = world[bone.parent]
@@ -220,10 +229,7 @@ function createPlayer(clip: HeroRigClip, order: readonly number[], authoredAngle
         frame.y = bone.pivot[1]
         frame.rotation = angle
       }
-      if (bone.role === 'foot') {
-        contact = Math.max(contact, frame.y)
-        restContact = Math.max(restContact, bone.pivot[1])
-      }
+      if (support[i]) contact = Math.max(contact, frame.y)
     }
     const groundCorrection = Number.isFinite(contact) ? restContact - contact : 0
     ctx.save()

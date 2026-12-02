@@ -123,3 +123,16 @@ export function sampleHeroAnimation(s: GameState, hero: Hero, reducedMotion = fa
   if ((pose === 'idle' || pose === 'run') && prep && prep.stage !== 'none') sampled.actionPhase = prep.phase
   return sampled
 }
+
+
+/** The native body may anticipate a real target, without changing legacy visual history. */
+export function aimNativePreparation(anim: HeroAnimation, aim: number | undefined): HeroAnimation {
+  if (anim.actionPhase === undefined || (anim.actionStage !== 'windup' && anim.actionStage !== 'hold')) return anim
+  const direction = aim !== undefined && Number.isFinite(aim) ? octant(aim) : undefined
+  // Split upper and lower motion only within one authored silhouette. A
+  // runner never shows a body facing sideways/backwards into the travel.
+  if (direction === undefined || anim.pose === 'run' && direction !== anim.direction) {
+    return { ...anim, actionStage: 'none', actionPhase: undefined }
+  }
+  return direction === anim.direction ? anim : { ...anim, direction }
+}
