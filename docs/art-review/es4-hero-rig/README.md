@@ -85,7 +85,7 @@ All 48 exact idle facings now pass native 3× calibrated crop checks, including 
 | --- | --- | --- |
 | Knight | E, SE, S, SW, W, NW, N, NE | E, S, NE |
 | Ranger | E, SE, S, SW, W, NW, N, NE | SE, S, W |
-| Wizard | E, SE, S, SW, W, NW, N, NE | E, SE |
+| Wizard | E, SE, S, SW, W, NW, N, NE | E, SE, S |
 | Shadowblade | E, SE, S, SW, W, NW, N, NE | E, SE |
 | Spirit Summoner | E, SE, S, SW, W, NW, N, NE | E, SE |
 | Crimson Paladin | E, SE, S, SW, W, NW, N, NE | SE, W |
@@ -121,3 +121,5 @@ Knight S adds independently authored ordinary front sword strike and Earthrend. 
 ### Natural windup and hold (QA_PENDING)
 
 Authored prep samples read the existing attack cooldown as a separate one-shot phase; idle/run gait, gameplay timing and effect generation stay unchanged. Hold draws from its authored phase even on a single sampled frame, and windup joins hold at each keyed joint. A guarded nonpersistent Battle fixture primes exact aim, removes only the priming evidence, then observes a natural cooldown, release and target hit. Knight NE is the first verified prep slot, so windup and hold are each 1/48. Guarded WebKit desktop and portrait verified the exact authored windup and hold in order, no attack effects/damage before release, one real directional swipe with 32 target damage, and same-hero E fallback. Native atlas and prior registered actions remain unchanged.
+
+Wizard E now also uses exact windup and hold in guarded WebKit desktop and portrait alongside the original release and target hit; same-hero SE fallback passed. Wizard NE adds exact dash with actual movement and Battle dash effects on desktop and touch, followed by idle recovery; the E fallback remains. This brings exact windup, hold, and dash to 2/48 each. Wizard S add exact basic release and Q with their existing gameplay effects and no new atlas bytes.
