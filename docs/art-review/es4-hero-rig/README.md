@@ -88,7 +88,7 @@ All 48 exact idle facings now pass native 3× calibrated crop checks, including 
 | Wizard | E, SE, S, SW, W, NW, N, NE | SE |
 | Shadowblade | E, SE, S, SW, W, NW, N, NE | SE |
 | Spirit Summoner | E, SE, S, SW, W, NW, N, NE | SE |
-| Crimson Paladin | E, SE, S, SW, W, NW, N, NE | SE |
+| Crimson Paladin | E, SE, S, SW, W, NW, N, NE | SE, W |
 
 Guarded real desktop keyboard and portrait game controls verified the listed action integration: exact-direction native body ownership, real projectile/swipe or Q effects including damage or barrier/cooldown, and return to the correct idle route. The fixture and read-only telemetry are DEV-only, and the browser harness blocks requests outside the local test origin. Unsupported states and directions preserve existing same-hero animation. All eight directions for non-idle actions, device/release approval and production activation remain open.
 
@@ -107,3 +107,5 @@ Knight NE also has verified hurt, death and victory, adding to its idle, run, da
 The coverage reporter `scripts/es4-hero-rig-coverage.mjs` reads only active exact manifest/atlas pairs and can generate JSON or the Traditional Chinese progress table without counting art candidates, placeholder fallback, or production activation.
 
 Knight E and Ranger S add two more independently authored basic and Q facings. The existing native atlases, ordinary run and idle art are unchanged. Guarded desktop and portrait Battle cases verified real basic damage/projectile or swipe, native skill effect/cooldown, and exact idle recovery. Basic and Q cover 9/48 each after this increment.
+
+Crimson Paladin W adds native sword strike and Holy Bulwark brace with the left sunburst and the anatomically right sword, preserving its native atlas and prior run. Actual guarded desktop and portrait verified both registered moves, exact idle, real damage or barrier/cooldown, and same-hero fallback. Basic and Q now each cover 10/48 in development review.
