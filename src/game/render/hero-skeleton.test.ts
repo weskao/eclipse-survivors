@@ -288,6 +288,24 @@ describe('hero skeleton body pass', () => {
     expect(factory).not.toHaveBeenCalled()
   })
 
+  it('opts only Shadowblade east/west run into ordinary art in the preview', () => {
+    const { image, factory } = createImage()
+    Object.assign(image, { complete: true, naturalWidth: 64, naturalHeight: 64 })
+    const ctx = createFakeCtx().ctx
+    const clips: HeroRigClip[] = [0, 1, 4].map(direction => ({ ...clip, direction, poses: ['idle', 'run', 'attack', 'dash', 'windup', 'hold'] }))
+    const rig = createHeroSkeleton(clips, true, factory, { originalShadowbladeSideRun: true })
+    for (const direction of [0, 4]) {
+      expect(rig.draw(ctx, 'shadowblade', { ...anim, direction, pose: 'run' }, 0)).toBe(false)
+      expect(rig.draw(ctx, 'shadowblade', { ...anim, direction, pose: 'run', actionStage: 'hold', actionPhase: .5 }, 0)).toBe(false)
+    }
+    expect(factory).not.toHaveBeenCalled()
+    for (const direction of [0, 4]) {
+      for (const pose of ['idle', 'attack', 'dash'] as const)
+        expect(rig.draw(ctx, 'shadowblade', { ...anim, direction, pose }, 0)).toBe(true)
+    }
+    expect(rig.draw(ctx, 'shadowblade', { ...anim, direction: 1, pose: 'run' }, 0)).toBe(true)
+  })
+
   it('does not load or substitute idle/run phase for an unowned or malformed prep sample', () => {
     const { image, factory } = createImage()
     Object.assign(image, { complete: true, naturalWidth: 64, naturalHeight: 64 })

@@ -453,7 +453,7 @@ async function sample(page, after, run, combat) {
   if (!combat) await page.waitForFunction(({ after, run, minimumRunPaints }) => !run ? window.__test.frames > after + 24
     : [...window.__heroRigQa.renders].filter(([id, draw]) =>
       id > after && draw.pose === 'run' && draw.direction === run.direction &&
-      draw.rig.some(part => part.src.endsWith(run.path))).length >= minimumRunPaints,
+      (run.path ? draw.rig.some(part => part.src.endsWith(run.path)) : draw.fallback.length && !draw.rig.length)).length >= minimumRunPaints,
   { after, run, minimumRunPaints }, { timeout: 10000 })
   return page.evaluate(after => {
     const { renders, decoded, imageInstances } = window.__heroRigQa
@@ -549,8 +549,8 @@ function assertRigPaint(draw, hero, label) {
 
 const comparisonPaints = 6
 const comparisonVisualPaints = 3
-async function captureComparison(page, { path, pose, direction, after, startPosition, requireMovementLatch }) {
-  return page.evaluate(({ path, pose, direction, after, startPosition, requireMovementLatch, comparisonPaints, comparisonVisualPaints }) => new Promise((resolve, reject) => {
+async function captureComparison(page, { path, pose, direction, after, startPosition, requireMovementLatch, settledOriginalSource }) {
+  return page.evaluate(({ path, pose, direction, after, startPosition, requireMovementLatch, settledOriginalSource, comparisonPaints, comparisonVisualPaints }) => new Promise((resolve, reject) => {
     const qa = window.__heroRigQa
     const probe = qa.comparison
     const deadline = performance.now() + 6000
@@ -568,7 +568,8 @@ async function captureComparison(page, { path, pose, direction, after, startPosi
       return data.pose === pose && (pose !== 'run' || (data.direction === direction && moved)) &&
         data.world?.sceneArtLoaded === true && probe.anchors.get(id)?.length === 1 && (path
           ? data.rig.length > 0 && data.rig.every(part => part.src.endsWith(path)) && !data.fallback.length
-          : data.fallback.length > 0 && !data.rig.length)
+          : data.fallback.length > 0 && !data.rig.length &&
+            (!settledOriginalSource || data.fallback.every(src => src.endsWith(settledOriginalSource))))
     }
     const contradicted = draw => draw.pose === 'attack' || (draw.pose === 'run' && draw.direction !== direction)
     const done = (error, timingReason) => {
@@ -667,12 +668,17 @@ async function captureComparison(page, { path, pose, direction, after, startPosi
       return requestAnimationFrame(next)
     }
     requestAnimationFrame(next)
-  }), { path, pose, direction, after, startPosition, requireMovementLatch, comparisonPaints, comparisonVisualPaints })
+  }), { path, pose, direction, after, startPosition, requireMovementLatch, settledOriginalSource, comparisonPaints, comparisonVisualPaints })
 }
 
+const playsOriginalSideRun = (hero, pose, direction) => hero === 'shadowblade' && pose === 'run' && (direction === 0 || direction === 4)
+
 async function compareBattlePaint(page, device, engine, hero, kind, manifest, pose, url, label, requests, modules, errors, blockedOrigins) {
-  const path = kind === 'compare-rig' ? manifest.urlPath : undefined
   const direction = manifest.direction
+  const originalSideRun = kind === 'compare-rig' && playsOriginalSideRun(hero, pose, direction)
+  const path = kind === 'compare-rig' && !originalSideRun ? manifest.urlPath : undefined
+  // Capture after the ordinary decode crossfade on both fresh browsers.
+  const settledOriginalSource = playsOriginalSideRun(hero, pose, direction) ? '/east-2026-11-23/run-east-4frames@3x.webp' : undefined
   const current = () => page.evaluate(() => ({ frame: window.__test.frames, position: window.__test.position }))
   let comparison
   let takeAttempts = 1
@@ -681,7 +687,7 @@ async function compareBattlePaint(page, device, engine, hero, kind, manifest, po
     assert.ok(startPosition, label)
     const held = await holdDirection(page, facingInput[direction], device.touch)
     try {
-      comparison = await captureComparison(page, { path, pose, direction, after, startPosition })
+      comparison = await captureComparison(page, { path, pose, direction, after, startPosition, settledOriginalSource })
     } finally {
       await held.release()
     }
@@ -713,6 +719,9 @@ async function compareBattlePaint(page, device, engine, hero, kind, manifest, po
     assertRigPaint(draw, hero, label)
     assert.ok(modules.length && requests.includes(path), label + ': opted-in exact review asset was not loaded')
     for (const [src, dims] of decoded) assert.deepEqual(dims, manifests.get(new URL(src).pathname)?.atlas, label)
+  } else if (originalSideRun) {
+    assert.ok(draw.fallback.length && !draw.rig.length, label + ': review must reuse only original side-step art')
+    assert.ok(modules.length, label + ': opted-in review route was not loaded')
   } else {
     assert.ok(draw.fallback.length && !draw.rig.length, label)
     assert.deepEqual(requests, [], label + ': plain baseline requested review art')
@@ -729,6 +738,7 @@ async function compareBattlePaint(page, device, engine, hero, kind, manifest, po
   return {
     label, variant: kind === 'compare-rig' ? 'native-dev-review' : 'plain-original-baseline',
     engine, hero, device, direction, underlyingPose: pose, url: page.url(),
+    ...(originalSideRun ? { intentionalOriginalLocomotion: true } : {}),
     facingEvidence: pose === 'run' ? 'matching live velocity octant in every sampled frame'
       : 'last successfully observed direction sent with ordinary movement; no observed intervening attack or different movement',
     input: device.touch ? engine === 'chromium' ? 'touch joystick' : 'pointer joystick' : 'keyboard',
@@ -748,7 +758,8 @@ async function compareBattlePaint(page, device, engine, hero, kind, manifest, po
 async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
   const { width, height, quality, dpr, touch } = device
   const reduced = kind === 'reduced'
-  const expectRig = kind === 'rig' || kind === 'no-webgl'
+  const originalSideRun = kind === 'rig' && playsOriginalSideRun(hero, pose, manifest?.direction)
+  const expectRig = !originalSideRun && (kind === 'rig' || kind === 'no-webgl')
   const combat = actionPoses.includes(pose)
   const preparation = preparationPoses.includes(pose)
   const impact = impactPoses.includes(pose) ? pose : undefined
@@ -843,7 +854,7 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
   page.on('request', request => {
     const path = new URL(request.url()).pathname
     if (request.resourceType() === 'image' && path.includes('/es4-hero-rig/')) requests.push(path)
-    if (compare && /\/hero-skeleton-review(?:\.ts|\.js)$/.test(path)) reviewModules.push(path)
+    if ((compare || originalSideRun) && /\/hero-skeleton-review(?:\.ts|\.js)$/.test(path)) reviewModules.push(path)
   })
   page.on('pageerror', error => errors.push(error.message))
   if (kind === 'failed') await page.route('**/hero-rig-atlas.webp', route => route.abort())
@@ -874,7 +885,7 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
     const path = expectRig ? manifest.urlPath : undefined
     const idleManifest = combat ? [...manifests.values()].find(clip =>
       clip.hero === hero && clip.direction === manifest.direction && clip.poses.includes('idle')) : undefined
-    const idlePath = combat ? idleManifest?.urlPath : manifest?.poses.includes('idle') ? path : undefined
+    const idlePath = combat ? idleManifest?.urlPath : manifest?.poses.includes('idle') ? (originalSideRun ? manifest.urlPath : path) : undefined
     const capture = async () => {
       const startFrame = await page.evaluate(() => window.__test.frames - 1)
       await waitForPaint(page, startFrame, { path, pose, direction: pose === 'run' ? manifest.direction : undefined })
@@ -1101,7 +1112,8 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
     assert.ok(data.recent.length >= (combat ? 2 : pose === 'run' ? minimumRunPaints : 12),
       `${label} yielded too few battle frames`)
     const selected = combat ? data.recent.filter(draw => draw.pose === pose &&
-      (pose === 'dash' ? draw.direction : draw.action?.direction) === manifest.direction) : data.recent
+      (pose === 'dash' ? draw.direction : draw.action?.direction) === manifest.direction) : originalSideRun
+      ? data.recent.filter(draw => draw.pose === 'run' && draw.direction === manifest.direction) : data.recent
     const painted = selected.filter(draw => draw.rig.length)
     const fallback = selected.filter(draw => draw.fallback.length)
     let actionEvidence
@@ -1253,7 +1265,9 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
       assert.equal(painted.length, 0, `${label} unexpectedly painted the rig`)
     }
     const initialization = await page.evaluate(() => window.__heroRigQa.changes)
-    if (expectRig || kind === 'failed' || combat) {
+    if (expectRig || kind === 'failed' || combat || originalSideRun) {
+      if (originalSideRun) assert.ok(reviewModules.length && selected.length >= minimumRunPaints &&
+        selected.every(draw => draw.fallback.length && !draw.rig.length), label + ': original side-step ownership')
       if (expectRig || kind === 'failed') assert.ok(requests.includes(manifest.urlPath), `${label} never requested the selected atlas`)
       assert.equal(new Set(requests).size, requests.length, `${label} requested an atlas repeatedly`)
       assert.ok(requests.every(path => manifests.get(path)?.hero === hero), `${label} requested another hero's atlas`)
@@ -1282,6 +1296,7 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
       rigDecodedBytes: data.decoded.reduce((sum, [, [width, height]]) => sum + width * height * 4, 0),
       frameTiming: combat ? undefined : frameTimes(data.recent),
       runFallback, runIdleFallback, idleOwnership, motionFrames, motionSamples, actionEvidence,
+      ...(originalSideRun ? { intentionalOriginalLocomotion: true } : {}),
       ...(resultMotion ? { resultMotion } : {}),
       input: touch ? engine === 'chromium' ? 'touch joystick' : 'pointer joystick' : 'keyboard',
       blockedOrigins: [...blockedOrigins].sort(), switching,
@@ -1422,6 +1437,7 @@ function comparisonPairs(results, failures) {
     for (const field of ['canvasBacking', 'backingPerCssPixel', 'output'])
       assert.deepEqual(a.image.crop[field], b.image.crop[field], key)
     assert.equal(a.browser, b.browser, key)
+    if (b.intentionalOriginalLocomotion) assert.deepEqual(b.body.fallbackSources.sort(), a.body.fallbackSources.sort(), key + ': the two sides must use the same original source')
     pairs.push({ key, baseline: a.label, native: b.label,
       frameIntervals: { baseline: a.frameTiming, native: b.frameTiming },
       meanDrawImageCallsPerSample: Object.fromEntries([a, b].map(item => [item.variant, item.series.length ? {

@@ -329,13 +329,15 @@ export interface HeroSkeletonCacheOptions {
   /** Opt-in aggregate RGBA atlas reservation ceiling, independent of per-file admission.
    * This does not measure transient decoding or the browser's internal image cache. */
   readonly maxDecodedBytes?: number
+  /** Only the DEV registry may opt into the original side-step artwork. */
+  readonly originalShadowbladeSideRun?: boolean
 }
 
 export function createHeroSkeleton(
   clips: readonly HeroRigClip[],
   allowReview = false,
   makeImage = () => new Image(),
-  { maxDecodedBytes }: HeroSkeletonCacheOptions = {},
+  { maxDecodedBytes, originalShadowbladeSideRun = false }: HeroSkeletonCacheOptions = {},
 ) {
   if (maxDecodedBytes !== undefined && (!Number.isSafeInteger(maxDecodedBytes) || maxDecodedBytes < 0 ||
       maxDecodedBytes > HERO_RIG_MAX_DECODED_CACHE_BYTES)) {
@@ -398,6 +400,13 @@ export function createHeroSkeleton(
       }
       previousHero = hero
       lastClock = clock
+      if (allowReview && originalShadowbladeSideRun && hero === 'shadowblade' && anim.pose === 'run' &&
+          !anim.special && (anim.direction === 0 || anim.direction === 4)) {
+        // Preserve the original footprint and step sequence without layering
+        // two bodies. Reset entry to the next native pose when switching back.
+        previousDirection = undefined
+        return false
+      }
       const ready = registry.get(hero)?.get(anim.direction)
       const pose = activePose(anim)
       const prep = isPrepPose(pose)

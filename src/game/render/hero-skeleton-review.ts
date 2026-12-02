@@ -15,5 +15,5 @@ export function createHeroSkeletonReview() {
     const url = atlasUrls[path.replace(/manifest\.json$/, 'hero-rig-atlas.webp')]
     if (url) clips.push({ ...manifest, url })
   }
-  return createHeroSkeleton(clips, true)
+  return createHeroSkeleton(clips, true, undefined, { originalShadowbladeSideRun: true })
 }
