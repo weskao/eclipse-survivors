@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import HeroSkillPreview from './HeroSkillPreview.vue'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { resolve } from 'node:path'
 describe('hero skill DEV preview', () => {
@@ -58,6 +59,37 @@ describe('hero skill DEV preview', () => {
       await w.get('[data-preview-stage]').setValue('active')
       await w.get('[data-preview-upgrade]').trigger('click')
       expect(document.querySelector('[data-choice="preview:hero-active"] img')?.getAttribute('src')).toContain('wizard-special@3x-cutout-animated.webp')
+    } finally { w.unmount() }
+  })
+  it('validates imported classic preview art and its actual card sources when the candidate pack is present', async () => {
+    const root = 'src/assets/es2/production/heroes/classic-mastery-preview/'
+    // Before the operator imports the PNG pack, the preview deliberately has no candidate image.
+    if (!existsSync(root + 'manifest.json')) {
+      expect(existsSync(root + 'knight-mastery@3x-cutout.webp')).toBe(false)
+      return
+    }
+    const manifest = JSON.parse(readFileSync(root + 'manifest.json', 'utf8'))
+    expect(manifest.usage).toBe('DEV_ONLY')
+    expect(manifest.assets).toHaveLength(3)
+    const w = mount(HeroSkillPreview, { attachTo: document.body })
+    try {
+      for (const id of ['knight', 'ranger', 'wizard']) {
+        const entry = manifest.assets.find((a: { stem: string }) => a.stem === id + '-mastery')
+        expect(entry.qaStatus).toBe('QA_PENDING')
+        expect(entry.frames).toBe(12)
+        for (const kind of ['still', 'animated']) {
+          const bytes = readFileSync(root + entry[kind])
+          expect(createHash('sha256').update(bytes).digest('hex')).toBe(entry[kind + 'Sha256'])
+        }
+        await w.get('[data-preview-hero]').setValue(id)
+        await w.get('[data-preview-stage]').setValue('mastery')
+        await w.get('[data-preview-upgrade]').trigger('click')
+        const card = document.querySelector(`[data-choice="preview:${id}-mastery"]`)!
+        expect(card.querySelector('img')?.getAttribute('src')).toContain(id + '-mastery@3x-cutout-animated.webp')
+        expect(card.querySelector('source')?.getAttribute('srcset')).toContain(id + '-mastery@3x-cutout.webp')
+        document.querySelector<HTMLButtonElement>('.es2-dialog-settings')!.click()
+        await w.vm.$nextTick()
+      }
     } finally { w.unmount() }
   })
   it('the installed Vite CLI exposes the parallel dev-server flag', () => {
