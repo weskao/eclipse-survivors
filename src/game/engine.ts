@@ -1528,6 +1528,16 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       void import('./render/hero-skeleton-review').then(({ createHeroSkeletonReview }) => {
         if (!unmounted) assets.heroSkeleton = createHeroSkeletonReview()
       }).catch(error => console.warn('Hero rig review unavailable', error))
+    } else if (import.meta.env.PROD && directionalAnimationsEnabled() &&
+        import.meta.env.VITE_ES4_APPROVED_NATIVE_HERO_RIGS === '1') {
+      // A separate, default-off release gate. The approved module never
+      // imports review assets: if its explicit catalog is empty, keep the
+      // same Battle sprite path instead of falling through to DEV assets.
+      void import('./render/hero-skeleton-approved').then(({ createApprovedHeroSkeleton }) => {
+        if (unmounted) return
+        const approved = createApprovedHeroSkeleton()
+        if (approved) assets.heroSkeleton = approved
+      }).catch(error => console.warn('Approved hero rig unavailable', error))
     }
     const bossArtQaId = import.meta.env.DEV && typeof window !== 'undefined'
       ? new URLSearchParams(window.location.search).get('es2BossArtQa') : null

@@ -33,6 +33,9 @@ for (const file of releaseFiles) {
     && !/(?:^|\/)candidates(?:\/|$)/i.test(file)
     && !/(?:^|\/)(?:result-preview|art-review)(?:\/|$)/i.test(file)
     && !/(?:^|\/)hero-rig-atlas(?:-[^/]+)?\.webp$/i.test(file)
+    // No native ES4 atlas is production-approved yet. This stays fail-closed
+    // until a separate device-verified release changes the exact allowlist.
+    && !/(?:^|\/)approved-native-rig-[^/]+\.webp$/i.test(file)
     && (!/(?:^|\/)(?:run|attack|special)-(?:east|south|se|sw|w|ne|nw|n)-4frames@3x(?:-[^/]+)?\.webp$/i.test(file)
       || (isHeroMigrationClip(file) && migrationHashes.has(digest(new URL(file, dist)))))
     && !/(?:^|\/)(?:shadowblade|spirit-summoner|crimson-paladin)-(?:run|attack|special)-[a-z]+-battle-a\d+[^/]*\.webp$/i.test(file),

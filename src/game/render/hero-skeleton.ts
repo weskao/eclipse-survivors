@@ -245,29 +245,78 @@ function createPlayer(clip: HeroRigClip, order: readonly number[], authoredAngle
   return { paint, reset: () => { lastClock = NaN } }
 }
 
+function prepareApprovedClip(clip: HeroRigClip) {
+  if (clip.approval !== 'APPROVED' || !clip.native3x ||
+      clip.reference.some((n, i) => n < clip.display[i]! * 3)) return null
+  return prepare(clip)
+}
+
+/** Exactly the renderer's production admission predicate; does not request an image. */
+export function isValidApprovedHeroRigClip(clip: HeroRigClip): boolean {
+  return prepareApprovedClip(clip) !== null
+}
+
+function hasAtlasSize(image: HTMLImageElement, width: number, height: number): boolean {
+  return image.naturalWidth === width && image.naturalHeight === height
+}
+
+export const HERO_RIG_MAX_DECODED_CACHE_BYTES = 12 * 1024 * 1024
+
+export interface HeroSkeletonCacheOptions {
+  /** Opt-in aggregate RGBA atlas reservation ceiling, independent of per-file admission.
+   * This does not measure transient decoding or the browser's internal image cache. */
+  readonly maxDecodedBytes?: number
+}
+
 export function createHeroSkeleton(
   clips: readonly HeroRigClip[],
   allowReview = false,
   makeImage = () => new Image(),
+  { maxDecodedBytes }: HeroSkeletonCacheOptions = {},
 ) {
+  if (maxDecodedBytes !== undefined && (!Number.isSafeInteger(maxDecodedBytes) || maxDecodedBytes < 0 ||
+      maxDecodedBytes > HERO_RIG_MAX_DECODED_CACHE_BYTES)) {
+    throw new RangeError('Hero rig decoded cache budget must be an integer between 0 and 12 MiB')
+  }
   const registry = new Map<HeroId, Map<number, NonNullable<ReturnType<typeof prepare>>>>()
   for (const clip of clips) {
-    if (clip.approval === 'APPROVED') {
-      if (!clip.native3x || clip.reference.some((n, i) => n < clip.display[i]! * 3)) continue
-    } else if (!allowReview || clip.approval !== 'QA_PENDING') continue
-    const prepared = prepare(clip)
+    const prepared = clip.approval === 'APPROVED' ? prepareApprovedClip(clip) :
+      allowReview && clip.approval === 'QA_PENDING' ? prepare(clip) : null
     if (!prepared) continue
     const directions = registry.get(clip.hero) ?? new Map()
     directions.set(clip.direction, prepared)
     registry.set(clip.hero, directions)
   }
-  const cache = new Map<number, { image: HTMLImageElement; player: ReturnType<typeof createPlayer> }>()
+  const maxDirections = 3
+  const bounded = maxDecodedBytes !== undefined
+  type CacheEntry = { image: HTMLImageElement; player: ReturnType<typeof createPlayer>; decodedBytes: number }
+  const cache = new Map<number, CacheEntry>()
+  // A broken asset should not reserve bytes or restart every animation frame.
+  // At most eight tombstones exist in one hero's lifecycle.
+  const failedDirections = new Set<number>()
+  let reservedDecodedBytes = 0
   let previousHero: HeroId | undefined
   let previousDirection: number | undefined
   let lastClock = NaN
+  function release(direction: number, entry: CacheEntry): void {
+    if (cache.get(direction) !== entry) return // Obsolete asynchronous load event.
+    cache.delete(direction)
+    reservedDecodedBytes -= entry.decodedBytes
+    if (bounded) {
+      entry.image.onload = null
+      entry.image.onerror = null
+    }
+    entry.image.src = ''
+  }
+  function reject(direction: number, entry: CacheEntry): void {
+    if (cache.get(direction) !== entry) return
+    failedDirections.add(direction)
+    if (previousDirection === direction) previousDirection = undefined
+    release(direction, entry)
+  }
   function clear() {
-    for (const { image } of cache.values()) image.src = ''
-    cache.clear()
+    for (const [direction, entry] of cache) release(direction, entry)
+    failedDirections.clear()
     previousHero = undefined
     previousDirection = undefined
     lastClock = NaN
@@ -292,20 +341,48 @@ export function createHeroSkeleton(
         previousDirection = undefined
         return false
       }
-      let entry = cache.get(anim.direction)
+      const { direction } = anim
+      const [width, height] = ready.clip.atlas
+      let entry = cache.get(direction)
       if (!entry) {
-        if (cache.size === 3) {
+        const decodedBytes = width * height * 4
+        if (failedDirections.has(direction) || (maxDecodedBytes !== undefined && decodedBytes > maxDecodedBytes)) {
+          previousDirection = undefined
+          return false
+        }
+        // Evict before requesting or decoding the next atlas. Pending images
+        // are already charged the full reservation, just like ready images.
+        while (cache.size >= maxDirections ||
+            (maxDecodedBytes !== undefined && reservedDecodedBytes + decodedBytes > maxDecodedBytes)) {
           const oldest = cache.keys().next().value!
-          cache.get(oldest)!.image.src = ''
-          cache.delete(oldest)
+          release(oldest, cache.get(oldest)!)
         }
         const image = makeImage()
-        image.src = ready.clip.url
-        entry = { image, player: createPlayer(ready.clip, ready.order, ready.angles) }
-        cache.set(anim.direction, entry)
+        const pending: CacheEntry = { image, player: createPlayer(ready.clip, ready.order, ready.angles), decodedBytes }
+        cache.set(direction, pending)
+        reservedDecodedBytes += decodedBytes
+        if (bounded) {
+          image.onload = () => { if (!hasAtlasSize(image, width, height)) reject(direction, pending) }
+          image.onerror = () => reject(direction, pending)
+        }
+        try {
+          image.src = ready.clip.url
+        } catch (error) {
+          if (!bounded) {
+            release(direction, pending)
+            throw error
+          }
+          reject(direction, pending)
+        }
+        if (cache.get(direction) !== pending) {
+          previousDirection = undefined
+          return false
+        }
+        entry = pending
       }
       const { image } = entry
-      if (!image.complete || image.naturalWidth !== ready.clip.atlas[0] || image.naturalHeight !== ready.clip.atlas[1]) {
+      if (!image.complete || !hasAtlasSize(image, width, height)) {
+        if (bounded && image.complete) reject(direction, entry)
         previousDirection = undefined
         return false
       }
