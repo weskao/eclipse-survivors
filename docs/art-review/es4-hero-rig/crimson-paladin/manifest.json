@@ -17,7 +17,8 @@
   ],
   "poses": [
     "idle",
-    "run"
+    "run",
+    "hurt"
   ],
   "asset": "hero-rig-atlas.webp",
   "bones": [
@@ -52,6 +53,36 @@
           [
             1.0,
             0.34
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.14
+          ],
+          [
+            0.072,
+            -0.28
+          ],
+          [
+            0.15,
+            -0.213
+          ],
+          [
+            0.25,
+            -0.105
+          ],
+          [
+            0.36,
+            -0.034
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -117,6 +148,36 @@
             1.0,
             0.21
           ]
+        ],
+        "hurt": [
+          [
+            0,
+            0.08
+          ],
+          [
+            0.072,
+            0.161
+          ],
+          [
+            0.15,
+            0.138
+          ],
+          [
+            0.25,
+            0.092
+          ],
+          [
+            0.36,
+            0.031
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -180,6 +241,36 @@
           [
             1.0,
             0.21
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.268
+          ],
+          [
+            0.072,
+            -0.4
+          ],
+          [
+            0.15,
+            -0.309
+          ],
+          [
+            0.25,
+            -0.133
+          ],
+          [
+            0.36,
+            -0.026
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -245,6 +336,36 @@
             1.0,
             -0.028
           ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.01
+          ],
+          [
+            0.072,
+            -0.023
+          ],
+          [
+            0.15,
+            -0.021
+          ],
+          [
+            0.25,
+            -0.012
+          ],
+          [
+            0.36,
+            -0.006
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -309,6 +430,36 @@
             1.0,
             0.068
           ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.3
+          ],
+          [
+            0.072,
+            -0.52
+          ],
+          [
+            0.15,
+            -0.42
+          ],
+          [
+            0.25,
+            -0.185
+          ],
+          [
+            0.36,
+            -0.044
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       }
     },
@@ -343,6 +494,36 @@
           [
             1.0,
             0.033
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.12
+          ],
+          [
+            0.072,
+            -0.24
+          ],
+          [
+            0.15,
+            -0.177
+          ],
+          [
+            0.25,
+            -0.102
+          ],
+          [
+            0.36,
+            -0.023
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
           ]
         ]
       }
@@ -419,6 +600,36 @@
             1.0,
             -0.034
           ]
+        ],
+        "hurt": [
+          [
+            0,
+            0.265
+          ],
+          [
+            0.072,
+            0.405
+          ],
+          [
+            0.15,
+            0.297
+          ],
+          [
+            0.25,
+            0.131
+          ],
+          [
+            0.36,
+            0.028
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -483,6 +694,36 @@
             1.0,
             -0.066
           ]
+        ],
+        "hurt": [
+          [
+            0,
+            0.16
+          ],
+          [
+            0.072,
+            0.24
+          ],
+          [
+            0.15,
+            0.23
+          ],
+          [
+            0.25,
+            0.13
+          ],
+          [
+            0.36,
+            0.035
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -546,6 +787,36 @@
           [
             1.0,
             0.041
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.028
+          ],
+          [
+            0.072,
+            -0.104
+          ],
+          [
+            0.15,
+            -0.091
+          ],
+          [
+            0.25,
+            -0.05
+          ],
+          [
+            0.36,
+            -0.018
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
           ]
         ]
       }
@@ -622,6 +893,36 @@
             1.0,
             -0.113
           ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.14
+          ],
+          [
+            0.072,
+            -0.225
+          ],
+          [
+            0.15,
+            -0.245
+          ],
+          [
+            0.25,
+            -0.226
+          ],
+          [
+            0.36,
+            -0.095
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -686,6 +987,36 @@
             1.0,
             0.017
           ]
+        ],
+        "hurt": [
+          [
+            0,
+            -0.075
+          ],
+          [
+            0.072,
+            -0.148
+          ],
+          [
+            0.15,
+            -0.11
+          ],
+          [
+            0.25,
+            -0.036
+          ],
+          [
+            0.36,
+            0.006
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
         ]
       },
       "origin": [
@@ -727,7 +1058,39 @@
         361
       ],
       "side": 0,
-      "motion": 0
+      "motion": 0,
+      "angles": {
+        "hurt": [
+          [
+            0,
+            0.065
+          ],
+          [
+            0.072,
+            0.13
+          ],
+          [
+            0.15,
+            0.103
+          ],
+          [
+            0.25,
+            0.056
+          ],
+          [
+            0.36,
+            0.018
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
     },
     {
       "name": "shield-grip",
@@ -738,7 +1101,39 @@
         304
       ],
       "side": 1,
-      "motion": 0
+      "motion": 0,
+      "angles": {
+        "hurt": [
+          [
+            0,
+            -0.1
+          ],
+          [
+            0.072,
+            -0.18
+          ],
+          [
+            0.15,
+            -0.144
+          ],
+          [
+            0.25,
+            -0.062
+          ],
+          [
+            0.36,
+            -0.015
+          ],
+          [
+            0.4375,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
     },
     {
       "name": "right-contact",
@@ -771,7 +1166,7 @@
       1792
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Independently generated OpenAI ImageGen N body sheet 92d8dd9c-484c-4961-882c-f32135e60255 PNG SHA-256 3a7fb19d1d16de17e00b7f4756ea3be7da4f961d5c5811da86e11addefa8ab3c, dimensions 1254×1254. Exact canonical active Battle idle cell from src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp supplied as reference. Native unchanged source pixels inside isolated silhouette crops; stray alpha outside each component removed. Anatomical right sword, left shield. B110 independent right sword paladin-nw-sword.webp WebP SHA-256 af33db4b2e2812697a819a2d5f0b046c541bf4337d79d53ecbe41ddf1985ab44, turned without interpolation; left far shield uses existing B110 opaque rear view paladin-nw-shield-rear.webp WebP SHA-256 d97817ecfc6fce95132a09ba87c780df2d0ac183303e424b53a37b6f69d8696d; no face emblem visible in the occluded canonical rear or side pose. Idle silhouette retained. Knees separated only at the original armor seam with 20-pixel opaque-only overlap and unchanged original rest alpha. Direction not mirrored. Authored exact N ordinary run only with independent knee/hip and shoulder/forearm loop tracks, unchanged anatomical left shield/right sword, shin-parented fixed foot contacts and no baked effects. The exact rear view alternates real independently articulated armored heels and shins beneath the native rear cape with a restrained cloth counter-swing; the left shield back remains visible and the right sword remains occluded. Art and motion remain QA_PENDING.",
+    "sourceNote": "Independently generated OpenAI ImageGen N body sheet 92d8dd9c-484c-4961-882c-f32135e60255 PNG SHA-256 3a7fb19d1d16de17e00b7f4756ea3be7da4f961d5c5811da86e11addefa8ab3c, dimensions 1254×1254. Exact canonical active Battle idle cell from src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp supplied as reference. Native unchanged source pixels inside isolated silhouette crops; stray alpha outside each component removed. Anatomical right sword, left shield. B110 independent right sword paladin-nw-sword.webp WebP SHA-256 af33db4b2e2812697a819a2d5f0b046c541bf4337d79d53ecbe41ddf1985ab44, turned without interpolation; left far shield uses existing B110 opaque rear view paladin-nw-shield-rear.webp WebP SHA-256 d97817ecfc6fce95132a09ba87c780df2d0ac183303e424b53a37b6f69d8696d; no face emblem visible in the occluded canonical rear or side pose. Idle silhouette retained. Knees separated only at the original armor seam with 20-pixel opaque-only overlap and unchanged original rest alpha. Direction not mirrored. Authored exact N ordinary run only with independent knee/hip and shoulder/forearm loop tracks, unchanged anatomical left shield/right sword, shin-parented fixed foot contacts and no baked effects. The exact rear view alternates real independently articulated armored heels and shins beneath the native rear cape with a restrained cloth counter-swing; the left shield back remains visible and the right sword remains occluded. Art and motion remain QA_PENDING. Independently keyed exact-north hurt recoil on the native rear Battle identity: asymmetrical shoulder flinch, left shield yield, lagging back cape and supported knee recovery. Right sword and anatomical left shield remain attached to their existing grips. Recover to neutral by the last naturally sampled hurt phase (.4375), with no baked effect or changes to gameplay, atlas, idle or run.",
     "authoredBodyBounds": [
       80.09230769230768,
       18.78676470588235,
