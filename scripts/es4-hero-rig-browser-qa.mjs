@@ -11,19 +11,25 @@ import { posix } from 'node:path'
 import { chromium, webkit } from 'playwright'
 
 const mode = process.env.ES4_HERO_RIG_MODE ?? 'review'
+const compare = process.env.ES4_HERO_RIG_COMPARE === '1'
+const compareTransforms = process.env.ES4_HERO_RIG_COMPARE_TRANSFORMS === '1'
 assert.ok(['review', 'production', 'rollback'].includes(mode))
 const target = new URL(process.env.PREVIEW_URL ?? 'http://127.0.0.1:4178/')
 assert.ok(['http:', 'https:'].includes(target.protocol) && ['127.0.0.1', 'localhost', '[::1]'].includes(target.hostname),
   'Battle QA requires a loopback PREVIEW_URL; live services are out of scope')
+const normalTarget = new URL(target)
+assert.ok(!compare || (mode === 'review' && !/[?#]/.test(target.href) && !target.username && !target.password),
+  'ES4_HERO_RIG_COMPARE requires Vite DEV review mode and a plain, no-query PREVIEW_URL')
+assert.ok(!compareTransforms || compare, 'ES4_HERO_RIG_COMPARE_TRANSFORMS=1 requires comparison mode')
 target.searchParams.set('es4HeroRigQa', '1')
-if (mode === 'review') {
+if (mode === 'review' && !compare) {
   target.searchParams.set('heroActiveVideoQa', '1')
   target.searchParams.set('es4HeroRigActionQa', '1')
 }
-const output = `artifacts/es4-hero-rig-browser/${mode}`
+const output = `artifacts/es4-hero-rig-browser/${compare ? 'comparison' : mode}`
 const engines = (process.env.ES4_HERO_RIG_ENGINES ?? 'chromium,webkit').split(',')
 const onlyFacings = process.env.ES4_HERO_RIG_FACINGS?.toLowerCase().split(',')
-const onlyPoses = process.env.ES4_HERO_RIG_POSES?.toLowerCase().split(',')
+const onlyPoses = process.env.ES4_HERO_RIG_POSES?.toLowerCase().split(',') ?? (compare ? ['idle', 'run'] : undefined)
 const impactPoses = ['hurt', 'death']
 const preparationPoses = ['windup', 'hold']
 const actionPoses = ['attack', 'cast', 'special', 'dash', ...impactPoses, 'victory', ...preparationPoses]
@@ -39,6 +45,9 @@ const matrix = process.env.ES4_HERO_RIG_MATRIX?.toLowerCase()
 const matrixFacings = new Map()
 const positiveOnly = process.env.ES4_HERO_RIG_POSITIVE_ONLY === '1'
 const warmAssets = process.env.ES4_HERO_RIG_WARM_ASSETS === '1'
+assert.ok(!compare || (!actionFallbackOnly && !positiveOnly && !warmAssets &&
+  onlyPoses?.length && onlyPoses.every(pose => pose === 'idle' || pose === 'run')),
+'Comparison isolates ordinary idle/run only; do not use action fallback, positive-only, or warm-assets modes')
 assert.ok(!(positiveOnly || warmAssets) || (matrix && mode === 'review'),
   'Positive-only sharding and warm assets require an explicit development review matrix')
 if (matrix) {
@@ -54,7 +63,7 @@ if (matrix) {
   }
 }
 const reportSuffix = [process.env.ES4_HERO_RIG_ENGINES, process.env.ES4_HERO_RIG_DEVICE, process.env.ES4_HERO_RIG_HERO,
-  process.env.ES4_HERO_RIG_FACINGS, process.env.ES4_HERO_RIG_POSES, matrix && matrix.replace(/[+:]/g, '-'), actionFallbackOnly && 'action-fallback', positiveOnly && 'positive-only', warmAssets && 'warm-assets']
+  process.env.ES4_HERO_RIG_FACINGS, process.env.ES4_HERO_RIG_POSES, matrix && matrix.replace(/[+:]/g, '-'), actionFallbackOnly && 'action-fallback', positiveOnly && 'positive-only', warmAssets && 'warm-assets', compareTransforms && 'transforms']
   .filter(Boolean).map(value => value.replaceAll(',', '-')).join('-')
 const reportPath = `${output}/report${reportSuffix ? '-' + reportSuffix : ''}.json`
 const devices = [
@@ -105,8 +114,10 @@ function cacheVerifiedReviewImage(url, image) {
   reviewImageCacheStats.populated++
 }
 
-function observeCanvas({ hero, classic, quality, noWebgl, combat, impact, victory }) {
-  localStorage.setItem('eclipse-survivors.accessibility.v1', JSON.stringify({ quality, skipRewardReveal: true }))
+function observeCanvas({ hero, classic, quality, noWebgl, combat, impact, victory, compareBody, transforms }) {
+  localStorage.setItem('eclipse-survivors.accessibility.v1', JSON.stringify(
+    compareBody ? { quality } : { quality, skipRewardReveal: true },
+  ))
   if (noWebgl) {
     const getContext = HTMLCanvasElement.prototype.getContext
     HTMLCanvasElement.prototype.getContext = function (type, ...options) {
@@ -129,7 +140,26 @@ function observeCanvas({ hero, classic, quality, noWebgl, combat, impact, victor
   const changes = []
   const rigSources = new WeakMap()
   let imageInstances = 0
-  window.__heroRigQa = { renders, decoded, changes, get imageInstances() { return imageInstances } }
+  const comparison = compareBody ? { anchors: new Map(), transforms, captureAfter: Infinity } : undefined
+  window.__heroRigQa = { renders, decoded, changes, comparison, get imageInstances() { return imageInstances } }
+  if (comparison) {
+    const ellipse = CanvasRenderingContext2D.prototype.ellipse
+    CanvasRenderingContext2D.prototype.ellipse = function (x, y, rx, ry, rotation, start, end, ...rest) {
+      // drawCharacter's hero-only aura (x, y + 2, 35, 11); use the actual current
+      // backing-store matrix, including camera origin already applied to x/y.
+      const api = window.__test
+      if (this.canvas.id === 'game' && api?.mode === 'play' && api.frames &&
+          rx === 35 && ry === 11 && rotation === 0 && start === 0 && end === Math.PI * 2) {
+        const { a, b, c, d, e, f } = this.getTransform()
+        const centers = comparison.anchors.get(api.frames) ?? []
+        centers.push({ actor: [x, y - 2], backing: [a * x + c * (y - 2) + e, b * x + d * (y - 2) + f],
+          canvasTransform: [a, b, c, d, e, f] })
+        comparison.anchors.set(api.frames, centers)
+        if (comparison.anchors.size > 120) comparison.anchors.delete(comparison.anchors.keys().next().value)
+      }
+      return ellipse.call(this, x, y, rx, ry, rotation, start, end, ...rest)
+    }
+  }
   const source = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src')
   Object.defineProperty(HTMLImageElement.prototype, 'src', {
     ...source,
@@ -182,6 +212,9 @@ function observeCanvas({ hero, classic, quality, noWebgl, combat, impact, victor
           pose: prep ? snapshot.actionStage : action?.pose ?? api.pose, direction, action,
           hp: impact || victory ? api.hp : undefined, mode: impact || victory ? api.mode : undefined,
           speed: velocity ? Math.hypot(velocity.x, velocity.y) : 0, vfx: api.vfxCount }
+        if (comparison) {
+          draw.world = { time: api.time, position: api.position, velocity, hp: api.hp, sceneArtLoaded: api.sceneArtLoaded }
+        }
         const cycle = window.__heroRigQa.attackCycle
         if (cycle?.active && action) {
           // Later drawImage calls complete this Canvas frame object.
@@ -198,19 +231,36 @@ function observeCanvas({ hero, classic, quality, noWebgl, combat, impact, victor
         if (renders.size > 120) renders.delete(renders.keys().next().value)
       }
       draw.count++
-      if (isRig(src)) {
-        const transform = this.getTransform()
+      const rig = isRig(src)
+      const fallback = isFallback(src)
+      const trace = comparison?.transforms && frame > comparison.captureAfter && (rig || fallback)
+      // No per-part matrix allocation during timed comparison windows. The
+      // existing strict QA path keeps all of its transform assertions.
+      const transform = (!comparison && rig) || trace ? this.getTransform() : null
+      if (rig) {
         draw.rig.push({
           src, rect: rect.slice(0, 4).join(','),
-          mirrored: transform.a * transform.d - transform.b * transform.c < 0,
-          angle: Math.atan2(transform.b, transform.a),
+          ...(transform ? {
+            mirrored: transform.a * transform.d - transform.b * transform.c < 0,
+            angle: Math.atan2(transform.b, transform.a),
+          } : {}),
         })
         if (!published.has(image)) {
           published.add(image)
           imageInstances++
           decoded.set(src, [image.naturalWidth, image.naturalHeight])
         }
-      } else if (isFallback(src)) draw.fallback.push(src)
+      } else if (fallback) draw.fallback.push(src)
+      if (trace) {
+        const { a, b, c, d, e, f } = transform
+        const pixels = [image.naturalWidth ?? image.width, image.naturalHeight ?? image.height]
+        ;(draw.actorDraws ??= []).push({
+          source: src, sourcePixels: pixels,
+          sourceRect: rect.length === 8 ? rect.slice(0, 4) : [0, 0, ...pixels],
+          destinationRect: rect.length === 8 ? rect.slice(4) : rect.length === 4 ? rect : [...rect, ...pixels],
+          backingTransform: [a, b, c, d, e, f], mirrored: a * d - b * c < 0,
+        })
+      }
     }
     return prior.call(this, image, ...rect)
   }
@@ -276,20 +326,20 @@ async function holdDirection(page, [keys, dx, dy], touch) {
   }
 }
 
-async function move(page, direction, touch, during) {
+async function move(page, direction, touch, during, distance = 8) {
   const input = facingInput[direction]
   const [, dx, dy] = input
   const before = await page.evaluate(() => window.__test?.position)
   assert.ok(before, 'hero position unavailable before directional input')
   const held = await holdDirection(page, input, touch)
   try {
-    await page.waitForFunction(({ before, dx, dy, direction }) => {
+    await page.waitForFunction(({ before, dx, dy, direction, distance }) => {
       const at = window.__test?.position
       const velocity = window.__test?.velocity
       return at && velocity && window.__test.pose === 'run' && Math.hypot(velocity.x, velocity.y) > 1 &&
         (Math.round(Math.atan2(velocity.y, velocity.x) * 4 / Math.PI) + 8) % 8 === direction &&
-        (!dx || dx * (at.x - before.x) > 8) && (!dy || dy * (at.y - before.y) > 8)
-    }, { before, dx, dy, direction }, { timeout: 12000 })
+        (!dx || dx * (at.x - before.x) > distance) && (!dy || dy * (at.y - before.y) > distance)
+    }, { before, dx, dy, direction, distance }, { timeout: 12000 })
     await during?.(held)
   } finally {
     await held.release()
@@ -425,7 +475,7 @@ function frameTimes(draws) {
   return { samples: times.length, p50Ms: percentile(.50), p95Ms: percentile(.95), fps: Math.round(10000 / average) / 10 }
 }
 
-async function startBattle(page, hero, touch, quick = false) {
+async function startBattle(page, hero, touch, quick = false, verifySpecialControl = true) {
   const start = page.locator('.es2-start')
   await start.waitFor({ state: 'visible', timeout: 30000 })
   const card = page.locator(`button[data-hero="${hero}"], button[data-hero-id="${hero}"]`)
@@ -448,7 +498,7 @@ async function startBattle(page, hero, touch, quick = false) {
   if (touch) await start.tap()
   else await start.click()
   await page.waitForFunction(() => window.__test?.mode === 'play', null, { timeout: 30000 })
-  await page.locator(`.es2-hero-special[data-hero="${hero}"]`).waitFor()
+  if (verifySpecialControl) await page.locator(`.es2-hero-special[data-hero="${hero}"]`).waitFor()
 }
 
 async function exerciseSwitching(page, hero) {
@@ -497,6 +547,204 @@ function assertRigPaint(draw, hero, label) {
   assert.ok(draw.rig.every(part => !part.mirrored && part.src.endsWith(pathname)), label)
 }
 
+const comparisonPaints = 6
+const comparisonVisualPaints = 3
+async function captureComparison(page, { path, pose, direction, after, startPosition, requireMovementLatch }) {
+  return page.evaluate(({ path, pose, direction, after, startPosition, requireMovementLatch, comparisonPaints, comparisonVisualPaints }) => new Promise((resolve, reject) => {
+    const qa = window.__heroRigQa
+    const probe = qa.comparison
+    const deadline = performance.now() + 6000
+    const [dx, dy] = [Math.cos(direction * Math.PI / 4), Math.sin(direction * Math.PI / 4)]
+    let snapshot
+    let capturedAt
+    let inspected = after
+    let cohort = []
+    let visual = []
+    let best = []
+    probe.captureAfter = after
+    const active = (id, data) => {
+      const d = data.world?.position
+      const moved = !startPosition || (d && dx * (d.x - startPosition.x) + dy * (d.y - startPosition.y) > 1)
+      return data.pose === pose && (pose !== 'run' || (data.direction === direction && moved)) &&
+        data.world?.sceneArtLoaded === true && probe.anchors.get(id)?.length === 1 && (path
+          ? data.rig.length > 0 && data.rig.every(part => part.src.endsWith(path)) && !data.fallback.length
+          : data.fallback.length > 0 && !data.rig.length)
+    }
+    const contradicted = draw => draw.pose === 'attack' || (draw.pose === 'run' && draw.direction !== direction)
+    const done = (error, timingReason) => {
+      probe.captureAfter = Infinity
+      if (error) reject(new Error(error))
+      else resolve({ ...snapshot,
+        timed: best.map(([id, draw]) => ({ frame: id, at: draw.at, draws: draw.count,
+          rigDraws: draw.rig.length, fallbackDraws: draw.fallback.length, direction: draw.direction,
+          speed: draw.speed, vfx: draw.vfx, ...draw.world })), timingReason,
+      })
+    }
+    const next = () => {
+      const api = globalThis.window.__test
+      if (api.mode !== 'play') return done(!snapshot && 'Battle left play before the requested matched natural frame',
+        'Battle left play after the crop')
+      const entries = [...qa.renders].filter(([id]) => id > inspected)
+      if (requireMovementLatch && entries.some(([, draw]) => contradicted(draw)))
+        return done(!snapshot && 'Intervening attack or different movement direction invalidated the idle facing latch',
+          'A natural attack or different movement ended the idle timing window')
+      if (snapshot) {
+        for (const entry of entries) {
+          const [id, draw] = entry
+          inspected = id
+          // Skip the screenshot frame AND the immediately following frame:
+          // neither PNG work nor the resulting inter-frame delay is measured.
+          if (id <= snapshot.frame + 1) continue
+          if (!active(id, draw)) cohort = []
+          else {
+            if (cohort.length && id !== cohort.at(-1)[0] + 1) cohort = []
+            cohort.push(entry)
+            if (cohort.length > best.length) best = cohort.slice()
+            if (best.length === comparisonPaints) return done(null)
+          }
+        }
+        if (performance.now() - capturedAt >= 600)
+          return done(null, 'No longer consecutive matching window in the next 600 ms of natural play')
+        return requestAnimationFrame(next)
+      }
+      if (performance.now() >= deadline) {
+        const candidateStates = [...qa.renders].slice(-40).map(([, d]) =>
+          [d.pose, d.direction, d.rig.length, d.fallback.length, d.world?.sceneArtLoaded])
+        return done('No exact matching actual Battle frame; recent [pose, octant, rig, original, art]: ' +
+          JSON.stringify([...new Set(candidateStates.map(v => v.join(':')))]))
+      }
+      const id = api.frames
+      const draw = qa.renders.get(id)
+      for (const [n, data] of entries) {
+        inspected = n
+        if (!active(n, data)) visual = []
+        else {
+          if (visual.length && n !== visual.at(-1) + 1) visual = []
+          visual.push(n)
+          if (visual.length > comparisonVisualPaints) visual.shift()
+        }
+      }
+      if (id <= after || visual.length !== comparisonVisualPaints || visual.at(-1) !== id ||
+          !draw || !active(id, draw) || (probe.transforms && !draw.actorDraws?.length))
+        return requestAnimationFrame(next)
+      const actor = probe.anchors.get(id)[0]
+      const canvas = document.querySelector('#game')
+      const css = canvas.getBoundingClientRect()
+      const scale = [canvas.width / css.width, canvas.height / css.height]
+      const feet = [actor.backing[0] / scale[0], actor.backing[1] / scale[1]]
+      const size = [208, 200]
+      const left = Math.round(feet[0]) - 104
+      const top = Math.round(feet[1]) - 164
+      if (left < 0 || top < 0 || left + size[0] > css.width || top + size[1] > css.height)
+        return done('Actor-centered 1× crop would extend beyond the actual Battle viewport')
+      const cropBacking = [left * scale[0], top * scale[1], size[0] * scale[0], size[1] * scale[1]]
+      const capture = document.createElement('canvas')
+      capture.width = size[0]
+      capture.height = size[1]
+      const ctx = capture.getContext('2d')
+      ctx.imageSmoothingEnabled = scale[0] !== 1 || scale[1] !== 1
+      ctx.drawImage(canvas, ...cropBacking, 0, 0, ...size)
+      const shot = capture.toDataURL('image/png')
+      snapshot = {
+        shot, draw, frame: id, visualFrames: visual, decoded: [...qa.decoded],
+        viewport: [innerWidth, innerHeight], devicePixelRatio,
+        quality: document.documentElement.dataset.es2Quality,
+        reducedMotion: document.documentElement.dataset.es2ReduceMotion,
+        crop: {
+          source: 'actual #game canvas; no DOM HUD or isolated sprite',
+          anchorEvidence: 'hero-only aura ellipse center minus its 2px y offset',
+          canvasCss: [css.left, css.top, css.width, css.height], canvasBacking: [canvas.width, canvas.height],
+          backingPerCssPixel: scale, actorCanvasCss: feet, actorBacking: actor.backing,
+          actorCanvasUserSpace: actor.actor, canvasTransform: actor.canvasTransform,
+          cropCss: [left, top, ...size], cropBacking, output: size,
+          actorOutput: [feet[0] - left, feet[1] - top],
+          cropBackingToOutput: [1 / scale[0], 0, 0, 1 / scale[1], -left, -top],
+          smoothing: ctx.imageSmoothingEnabled,
+        },
+      }
+      capturedAt = performance.now()
+      probe.captureAfter = Infinity
+      return requestAnimationFrame(next)
+    }
+    requestAnimationFrame(next)
+  }), { path, pose, direction, after, startPosition, requireMovementLatch, comparisonPaints, comparisonVisualPaints })
+}
+
+async function compareBattlePaint(page, device, engine, hero, kind, manifest, pose, url, label, requests, modules, errors, blockedOrigins) {
+  const path = kind === 'compare-rig' ? manifest.urlPath : undefined
+  const direction = manifest.direction
+  const current = () => page.evaluate(() => ({ frame: window.__test.frames, position: window.__test.position }))
+  let comparison
+  let takeAttempts = 1
+  if (pose === 'run') {
+    const { frame: after, position: startPosition } = await current()
+    assert.ok(startPosition, label)
+    const held = await holdDirection(page, facingInput[direction], device.touch)
+    try {
+      comparison = await captureComparison(page, { path, pose, direction, after, startPosition })
+    } finally {
+      await held.release()
+    }
+  } else {
+    for (; takeAttempts <= 3; takeAttempts++) {
+      let latch
+      await move(page, direction, device.touch, async () => { latch = (await current()).frame }, 2)
+      try {
+        comparison = await captureComparison(page, { path, pose, direction, after: latch, requireMovementLatch: true })
+        break
+      } catch (error) {
+        if (takeAttempts === 3 || !error.message.includes('invalidated the idle facing latch')) throw error
+        // Re-latch with ordinary movement after a naturally occurring attack.
+      }
+    }
+  }
+  const { shot, timed, draw, crop, frame, visualFrames, decoded, quality, viewport, devicePixelRatio, reducedMotion, timingReason } = comparison
+  assert.deepEqual(new URL(page.url()).search, url.search, label + ': page navigation changed the comparison query')
+  assert.deepEqual(viewport, [device.width, device.height], label)
+  assert.equal(devicePixelRatio, device.dpr, label)
+  assert.equal(quality, device.quality, label)
+  assert.equal(reducedMotion, 'false', label)
+  assert.deepEqual(visualFrames, [frame - 2, frame - 1, frame], label)
+  assert.ok(pose === draw.pose && (pose !== 'run' || draw.direction === direction), label)
+  assert.ok(timed.every((sample, i) => sample.frame > frame + 1 && (!i || sample.frame === timed[i - 1].frame + 1) &&
+    (pose !== 'run' || sample.direction === direction)), label)
+  await page.locator(`.es2-hero-special[data-hero="${hero}"]`).waitFor()
+  if (path) {
+    assertRigPaint(draw, hero, label)
+    assert.ok(modules.length && requests.includes(path), label + ': opted-in exact review asset was not loaded')
+    for (const [src, dims] of decoded) assert.deepEqual(dims, manifests.get(new URL(src).pathname)?.atlas, label)
+  } else {
+    assert.ok(draw.fallback.length && !draw.rig.length, label)
+    assert.deepEqual(requests, [], label + ': plain baseline requested review art')
+    assert.deepEqual(modules, [], label + ': plain baseline imported the review loader')
+    assert.deepEqual(await page.evaluate(() => window.__heroRigQa.changes), [], label + ': baseline initialized a review image')
+  }
+  assert.deepEqual(errors, [], label)
+  const file = `${output}/${label}-actor-1x.png`
+  const bytes = Buffer.from(shot.split(',')[1], 'base64')
+  await writeFile(file, bytes)
+  const series = timed.map((entry, index) => ({
+    ...entry, at: entry.at - timed[0].at, intervalMs: index ? entry.at - timed[index - 1].at : null,
+  }))
+  return {
+    label, variant: kind === 'compare-rig' ? 'native-dev-review' : 'plain-original-baseline',
+    engine, hero, device, direction, underlyingPose: pose, url: page.url(),
+    facingEvidence: pose === 'run' ? 'matching live velocity octant in every sampled frame'
+      : 'last successfully observed direction sent with ordinary movement; no observed intervening attack or different movement',
+    input: device.touch ? engine === 'chromium' ? 'touch joystick' : 'pointer joystick' : 'keyboard',
+    image: { file, sha256: createHash('sha256').update(bytes).digest('hex'), frame, visualFrames, crop },
+    frameTiming: timed.length >= 2 ? frameTimes(timed) : null, series, timingReason, takeAttempts,
+    worldAtCapture: draw.world, decoded, reviewArtRequests: requests, reviewModuleRequests: modules,
+    body: {
+      fallbackSources: [...new Set(draw.fallback)], rigSources: [...new Set(draw.rig.map(part => part.src))],
+      ...(draw.actorDraws ? { transforms: draw.actorDraws } : {}),
+      ...(path ? { manifestSha256: manifest.manifestSha256,
+        atlasSha256: manifest.integrity?.webpSha256 ?? manifest.provenance?.atlasSha256 } : {}),
+    },
+    blockedOrigins: [...blockedOrigins].sort(),
+  }
+}
+
 async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
   const { width, height, quality, dpr, touch } = device
   const reduced = kind === 'reduced'
@@ -507,6 +755,7 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
   const victory = pose === 'victory'
   const label = battleLabel(engine, device, hero, kind, manifest, pose)
   const requests = []
+  const reviewModules = []
   const errors = []
   const blockedOrigins = new Set()
   let stage = 'start battle'
@@ -594,20 +843,27 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
   page.on('request', request => {
     const path = new URL(request.url()).pathname
     if (request.resourceType() === 'image' && path.includes('/es4-hero-rig/')) requests.push(path)
+    if (compare && /\/hero-skeleton-review(?:\.ts|\.js)$/.test(path)) reviewModules.push(path)
   })
   page.on('pageerror', error => errors.push(error.message))
   if (kind === 'failed') await page.route('**/hero-rig-atlas.webp', route => route.abort())
   try {
     await page.addInitScript(observeCanvas, {
       hero, quality, classic: ['knight', 'ranger', 'wizard'].includes(hero), noWebgl: kind === 'no-webgl', combat, impact, victory,
+      compareBody: compare, transforms: compareTransforms,
     })
-    const url = new URL(target)
+    const url = new URL(kind === 'compare-baseline' ? normalTarget : target)
     if (kind === 'no-opt-in') url.searchParams.delete('es4HeroRigQa')
     await page.goto(url.href, { waitUntil: 'domcontentloaded' })
     await page.locator('.es2-start').waitFor({ state: 'visible', timeout: 30000 })
     assert.deepEqual(requests, [], `${label} loaded rig images in the menu`)
-    await startBattle(page, hero, touch, victory)
+    await startBattle(page, hero, touch, victory, !compare)
     assert.equal(await page.locator('#game').count(), 1)
+    if (compare) {
+      stage = 'paired natural Battle sampling without fixture'
+      return { ...await compareBattlePaint(page, device, engine, hero, kind, manifest, pose, url, label,
+        requests, reviewModules, errors, blockedOrigins), browser: browser.version() }
+    }
     // Select each authored direction through ordinary desktop or joystick input.
     const stageBattle = async () => {
       if (mode === 'review') assert.equal(await page.evaluate(() => window.__test.prepareHeroActiveVideo()), true)
@@ -1050,7 +1306,9 @@ const caseJournal = reportPath.replace(/\.json$/, '-cases.jsonl')
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 const revision = git('rev-parse', 'HEAD')
 const workingTree = git('status', '--short', '--untracked-files=no')
-await writeFile(caseJournal, JSON.stringify({ revision, workingTree, target: target.href, mode }) + '\n')
+await writeFile(caseJournal, JSON.stringify({ revision, workingTree, target: target.href, mode,
+  ...(compare ? { baseline: normalTarget.href } : {}),
+}) + '\n')
 const logCase = entry => appendFile(caseJournal, JSON.stringify(entry) + '\n')
 const rendererClosed = error => /Target (?:page, context or browser )?(?:has been )?closed|Target crashed|Browser closed|Connection closed|ECONNRESET/i.test(String(error.message).split('\n')[0])
 for (const engine of engines) for (const device of devices) {
@@ -1079,7 +1337,11 @@ for (const engine of engines) for (const device of devices) {
         (onlyPoses ?? reviewPoses).filter(pose => !actionFallbackOnly && clip.poses.includes(pose) &&
           (onlyFacings || onlyPoses || device.name === 'desktop' || clip === primary || pose !== 'idle'))
           .map(pose => ['rig', clip, pose])) : [['fallback']]
-      if (mode === 'review' && !positiveOnly) {
+      if (compare) {
+        cases.splice(0, cases.length, ...cases.flatMap(([, clip, pose]) =>
+          [['compare-baseline', clip, pose], ['compare-rig', clip, pose]]))
+      }
+      if (mode === 'review' && !positiveOnly && !compare) {
         const verifyFallback = actionFallbackOnly ? onlyPoses.filter(pose => pose === 'special' || pose === 'dash' || pose === 'victory' ||
           impactPoses.includes(pose) || preparationPoses.includes(pose) || pose === baseAction)
           : [...new Set(cases.map(([, , pose]) => pose).filter(pose => actionPoses.includes(pose)))]
@@ -1110,7 +1372,8 @@ for (const engine of engines) for (const device of devices) {
             const result = await runBattle(browser, engine, device, hero, kind, manifest, pose)
             results.push(result)
             await logCase({ result, attempt })
-            console.log('PASS', result.label, result.rigFrames, 'rig frames', result.fallbackFrames, 'fallback frames')
+            if (compare) console.log('PASS', result.label, result.frameTiming?.samples ?? 0, 'natural frame intervals')
+            else console.log('PASS', result.label, result.rigFrames, 'rig frames', result.fallbackFrames, 'fallback frames')
             break
           } catch (error) {
             if (!attempt && (rendererClosed(error) || browser && !browser.isConnected())) {
@@ -1130,7 +1393,7 @@ for (const engine of engines) for (const device of devices) {
           } finally {
             // Keep large review matrices independent at process level as
             // well as context level; release native textures between cases.
-            if (matrix && browser) { await browser.close().catch(() => {}); browser = undefined }
+            if ((matrix || compare) && browser) { await browser.close().catch(() => {}); browser = undefined }
           }
         }
       }
@@ -1139,11 +1402,47 @@ for (const engine of engines) for (const device of devices) {
     await browser?.close().catch(() => {})
   }
 }
+function comparisonPairs(results, failures) {
+  const entries = new Map()
+  for (const record of results) {
+    const key = [record.engine, record.device.name, record.hero, record.direction, record.underlyingPose].join(':')
+    const pair = entries.get(key) ?? {}
+    pair[record.variant] = record
+    entries.set(key, pair)
+  }
+  const pairs = []
+  for (const [key, pair] of entries) {
+    const a = pair['plain-original-baseline']
+    const b = pair['native-dev-review']
+    if (!a || !b) {
+      failures.push({ label: key, error: 'Only one side of the paired comparison completed' })
+      continue
+    }
+    assert.deepEqual(a.device, b.device, key)
+    for (const field of ['canvasBacking', 'backingPerCssPixel', 'output'])
+      assert.deepEqual(a.image.crop[field], b.image.crop[field], key)
+    assert.equal(a.browser, b.browser, key)
+    pairs.push({ key, baseline: a.label, native: b.label,
+      frameIntervals: { baseline: a.frameTiming, native: b.frameTiming },
+      meanDrawImageCallsPerSample: Object.fromEntries([a, b].map(item => [item.variant, item.series.length ? {
+        attributedActor: item.series.reduce((sum, entry) => sum + entry.rigDraws + entry.fallbackDraws, 0) / item.series.length,
+        canvas2d: item.series.reduce((sum, entry) => sum + entry.draws, 0) / item.series.length,
+      } : null])),
+    })
+  }
+  return pairs
+}
+const pairs = compare ? comparisonPairs(results, failures) : undefined
 await writeFile(reportPath, JSON.stringify({
   revision, workingTree,
   host: `${platform()} ${release()}`, target: target.href, mode,
   chromiumSoftwareProfile: process.env.ES4_HERO_RIG_LOW_MEMORY === '1',
   results, failures, transientFailures, positiveOnly,
+  ...(compare ? { comparison: {
+    baseline: normalTarget.href, native: target.href, pairs, pairedOrder: 'fresh browser A, then fresh browser B',
+    unit: 'actual primary Canvas draw-start interval in a separate natural window after the crop; short descriptive sample, or null if combat interrupted it; not GPU or physical-device timing',
+    scope: 'no QA fixture or seeded combat; environmental actors can vary. Idle/run labels are the engine’s underlying state; natural attack prep may still affect the body. No phase or pixel-equivalence claim.',
+  } } : {}),
   ...(warmAssets ? { warmAssets: { ...reviewImageCacheStats, retainedBytes: reviewImageBytes } } : {}),
 }, null, 2) + '\n')
 assert.equal(failures.length, 0, `${failures.length} browser cases failed. See ${reportPath}`)

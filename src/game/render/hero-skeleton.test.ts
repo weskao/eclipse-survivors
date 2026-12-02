@@ -276,7 +276,9 @@ describe('hero skeleton body pass', () => {
   it('fails closed for invalid procedural equipment markers', () => {
     const { factory } = createImage()
     const ctx = createFakeCtx().ctx
-    const marks = [{ ...clip.bones[2]!, bowstring: { upper: [42, 10], lower: [42, 42], drawHand: 1 } }]
+    const marks: HeroRigClip['bones'] = [{
+      ...clip.bones[2]!, bowstring: { upper: [42, 10], lower: [42, 42], drawHand: 1 },
+    }]
     const invalid: HeroRigClip = { ...clip, hero: 'ranger', bones: [clip.bones[0]!, clip.bones[1]!, ...marks] }
     const paintedSocket: HeroRigClip = { ...clip, hero: 'ranger', bones: clip.bones.map((b, i) =>
       i === 0 ? { ...b, launchSocket: true as const } : b) }
