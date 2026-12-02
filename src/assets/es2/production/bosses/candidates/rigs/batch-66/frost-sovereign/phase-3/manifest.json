@@ -1,0 +1,47 @@
+{
+  "status": "QA_PENDING",
+  "batch": 66,
+  "boss": "frost-sovereign",
+  "phase": 3,
+  "rigId": "frost-sovereign/phase-3",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "4571aacb4194aa17e2049aae53d9db12c74701c5",
+  "notes": "Alternative attachments; do not overlay prior versions. Staff grip and arm lengths require assembly review.",
+  "parts": [
+    {
+      "id": "staff",
+      "file": "staff.webp",
+      "png": "staff.png",
+      "sourcePixels": [
+        330,
+        1038
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        318,
+        1026
+      ],
+      "crop": [
+        10,
+        5,
+        316,
+        1019
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "e6d28c2adfcce39f51fdc89392eb4fb8a95dcc69d7ac5ab2b9cd5c1042236416",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "a474ff41-a8f8-451d-9425-303ab3b4afcb",
+      "sourceSheetPixels": [
+        1536,
+        1024
+      ],
+      "sourceSheetSHA256": "3cb7264205408f8249dbd76bc0e2861adc4a65a5c710fb5da2dfc82be025b2f2",
+      "reviewNotes": "Alternative P3 attachment; connected alpha >=128, 2px fringe >=96; no interpolation. Canonical silhouette, joints, fringe and density unapproved.",
+      "bytes": 52388,
+      "webpSHA256": "a998af1712c1cbbb709af2e2370cff522b5efc7d9637c9bef3afe393a01dc0c6"
+    }
+  ]
+}
