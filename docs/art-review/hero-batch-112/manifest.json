@@ -1,0 +1,273 @@
+{
+  "batch": 112,
+  "status": "QA_PENDING",
+  "source_commit": "4571aacb4194aa17e2049aae53d9db12c74701c5",
+  "reference_blobs": {
+    "src/assets/wizard.webp": "039f60d86b672dd0931991e0d8f0a1d3b54b4275",
+    "docs/art-review/es4-hero-rig/wizard/manifest.json": "6428351774a265ebaee670e77a334129ceb3cda0"
+  },
+  "native_pixels": true,
+  "native3x_verified": false,
+  "source_sheets": [
+    {
+      "file": "source/wizard-n-native-sheet.png",
+      "sha256": "d3041a7362a14fbb6c7d97f81187443563ca9c50681008b7d633bf20bb4ce0ea",
+      "size": [
+        1285,
+        1224
+      ],
+      "generation_id": "01df0208-9e8f-431c-8124-f1771fed0ad0"
+    },
+    {
+      "file": "source/wizard-equipment-native-sheet.png",
+      "sha256": "d58230f9d7e0223bf2ae99a7ecbf8f0ac707bd7a1d15c8f1522e43d11654eb48",
+      "size": [
+        1536,
+        1024
+      ],
+      "generation_id": "8e1f7d01-cbff-4d1f-9c20-4b2179908b97"
+    }
+  ],
+  "assets": [
+    {
+      "file": "wizard-n-head-hood.png",
+      "size": [
+        325,
+        464
+      ],
+      "sha256": "e92fb816a07f082003a5b54af7b9cafc88e64012c611e82d6e9627e66292a147",
+      "hero": "wizard",
+      "direction_candidate": "N",
+      "source_sheet": "wizard-n-native-sheet.png",
+      "source_crop": [
+        71,
+        0,
+        372,
+        440
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "wizard-n-head-hood.webp",
+      "webp_sha256": "c379533d147661f900659f9910ad66e6501d0aaea266145e75dfbd135c608982"
+    },
+    {
+      "file": "wizard-n-torso-underlay.png",
+      "size": [
+        340,
+        458
+      ],
+      "sha256": "b26d656f0cc8930e62eaa11f8655803e531c6e50a8da335975a47b9281bd78a3",
+      "hero": "wizard",
+      "direction_candidate": "N",
+      "source_sheet": "wizard-n-native-sheet.png",
+      "source_crop": [
+        479,
+        0,
+        795,
+        434
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "wizard-n-torso-underlay.webp",
+      "webp_sha256": "b1ff704dc9d1ad754a619ede762d20a653574bd506d336f60d4552c33e078caa"
+    },
+    {
+      "file": "wizard-n-cape.png",
+      "size": [
+        426,
+        443
+      ],
+      "sha256": "260d20c0865d246073650b6ad5c5f7a20068fd56329b49d3c8a9969cda34f94b",
+      "hero": "wizard",
+      "direction_candidate": "N",
+      "source_sheet": "wizard-n-native-sheet.png",
+      "source_crop": [
+        866,
+        0,
+        1268,
+        419
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "wizard-n-cape.webp",
+      "webp_sha256": "0f7817f3c31075c8789e48bce834fbb3fa09fbd3b2b8b93ecde226fff3add10c"
+    },
+    {
+      "file": "wizard-n-upper-arm-a.png",
+      "size": [
+        241,
+        362
+      ],
+      "sha256": "e46788bf0cedfdd5a9b001481160ffcfc12e70af545774a6cc4f39882e03a5de",
+      "hero": "wizard",
+      "direction_candidate": "N",
+      "source_sheet": "wizard-n-native-sheet.png",
+      "source_crop": [
+        85,
+        435,
+        302,
+        773
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "wizard-n-upper-arm-a.webp",
+      "webp_sha256": "23059c09d5af0e1ea0939bd164b594d22c9be9ddf11b7f778c1a76251aa9072f"
+    },
+    {
+      "file": "wizard-n-forearm-grip-a.png",
+      "size": [
+        312,
+        349
+      ],
+      "sha256": "f6b3cfe9635d265baaf3335fa1820cb52f11ac5dcd382677eb373935b1160c76",
+      "hero": "wizard",
+      "direction_candidate": "N",
+      "source_sheet": "wizard-n-native-sheet.png",
+      "source_crop": [
+        474,
+        434,
+        762,
+        759
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "wizard-n-forearm-grip-a.webp",
+      "webp_sha256": "d7e5d4f3fbab24e683306290e472447fc07aa276de77ce8276b0261539c9c76f"
+    },
+    {
+      "file": "wizard-n-upper-arm-b.png",
+      "size": [
+        296,
+        367
+      ],
+      "sha256": "ff90466720450c19ad4a2f6c4410437b70b7b105a41de09443d6c8d807a75b19",
+      "hero": "wizard",
+      "direction_candidate": "N",
+      "source_sheet": "wizard-n-native-sheet.png",
+      "source_crop": [
+        935,
+        436,
+        1207,
+        779
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "wizard-n-upper-arm-b.webp",
+      "webp_sha256": "f092e93f569f62122a84a4ebf57a29fd76c1b1a8476201a15d0d9dfda261dff0"
+    },
+    {
+      "file": "wizard-n-forearm-cast-b.png",
+      "size": [
+        320,
+        401
+      ],
+      "sha256": "02fd8f8b93b85dc352484ddce1a4e7e866a4f1b0780717152b1b168a6169b511",
+      "hero": "wizard",
+      "direction_candidate": "N",
+      "source_sheet": "wizard-n-native-sheet.png",
+      "source_crop": [
+        62,
+        799,
+        358,
+        1176
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "wizard-n-forearm-cast-b.webp",
+      "webp_sha256": "de1d29b1713c99aaf9c458e8786f14df8ced5dba51b6239732bcd59aa1cedbcc"
+    },
+    {
+      "file": "wizard-n-leg-a.png",
+      "size": [
+        250,
+        466
+      ],
+      "sha256": "4830d431aa85c6ca51eefb12d83cc1eb29947a18a78fff0aa53013e5644e2e19",
+      "hero": "wizard",
+      "direction_candidate": "N",
+      "source_sheet": "wizard-n-native-sheet.png",
+      "source_crop": [
+        497,
+        768,
+        723,
+        1210
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "wizard-n-leg-a.webp",
+      "webp_sha256": "df68d10c6af388bdd2de7449db95b17cca04ae2ae97cff1451847b3746cc1f2b"
+    },
+    {
+      "file": "wizard-n-leg-b.png",
+      "size": [
+        296,
+        469
+      ],
+      "sha256": "0297cc9d6f309d1b23dd6735f4ea33f08b76b8556c9bc3311ce39d01af0b1a04",
+      "hero": "wizard",
+      "direction_candidate": "N",
+      "source_sheet": "wizard-n-native-sheet.png",
+      "source_crop": [
+        901,
+        767,
+        1173,
+        1212
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "wizard-n-leg-b.webp",
+      "webp_sha256": "ea3eb75254291b067ccd4e5b48eda0aa1f464f9e565d788f8dcef85c7ecfd129"
+    },
+    {
+      "file": "wizard-n-staff.png",
+      "size": [
+        306,
+        1034
+      ],
+      "sha256": "206f409a8453159d77d8b23325a51c6498f14f2a3febcab15896cd965376487c",
+      "hero": "wizard",
+      "direction_candidate": "N",
+      "source_sheet": "wizard-equipment-native-sheet.png",
+      "source_crop": [
+        1162,
+        6,
+        1444,
+        1016
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "wizard-n-staff.webp",
+      "webp_sha256": "3737f648a159cb9e1abaa3c7cdac9097a89b91e2674566264b7f45522cc97f92"
+    },
+    {
+      "file": "wizard-n-magic-orb.png",
+      "size": [
+        263,
+        254
+      ],
+      "sha256": "a71ebdad82ec64243d92694c523183f25b8f9e23fd1e2119c0c7d522587b752b",
+      "hero": "wizard",
+      "direction_candidate": "N",
+      "source_sheet": "wizard-equipment-native-sheet.png",
+      "source_crop": [
+        1296,
+        473,
+        1535,
+        703
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "wizard-n-magic-orb.webp",
+      "webp_sha256": "b14299aad8dc251c01ef6b27d8ba5e8fe3249dabc7b7d9ad8263e080a13fca8d"
+    },
+    {
+      "file": "wizard-n-magic-ring.png",
+      "size": [
+        274,
+        193
+      ],
+      "sha256": "93e8f09cf761856b582101e3e06b76fff004caaa294344d5872341199f38c357",
+      "hero": "wizard",
+      "direction_candidate": "N",
+      "source_sheet": "wizard-equipment-native-sheet.png",
+      "source_crop": [
+        1280,
+        712,
+        1530,
+        881
+      ],
+      "status": "QA_PENDING",
+      "webp_file": "wizard-n-magic-ring.webp",
+      "webp_sha256": "4b78b7b5c575eb9f5af22d6408de0d33d6d4151858c0d86b36465fbd8055144c"
+    }
+  ]
+}

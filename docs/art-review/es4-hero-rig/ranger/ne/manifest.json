@@ -1,0 +1,1096 @@
+{
+  "hero": "ranger",
+  "direction": 7,
+  "approval": "QA_PENDING",
+  "native3x": true,
+  "display": [
+    111,
+    144
+  ],
+  "reference": [
+    480,
+    550
+  ],
+  "anchor": [
+    240,
+    530
+  ],
+  "poses": [
+    "idle",
+    "run"
+  ],
+  "asset": "hero-rig-atlas.webp",
+  "bones": [
+    {
+      "name": "cape",
+      "parent": 6,
+      "role": "cloth",
+      "pivot": [
+        230,
+        128
+      ],
+      "side": 1,
+      "motion": 0.16,
+      "angles": {
+        "run": [
+          [
+            0,
+            -0.055
+          ],
+          [
+            0.125,
+            -0.032
+          ],
+          [
+            0.25,
+            0.042
+          ],
+          [
+            0.375,
+            0.09
+          ],
+          [
+            0.5,
+            0.05
+          ],
+          [
+            0.625,
+            -0.01
+          ],
+          [
+            0.75,
+            -0.065
+          ],
+          [
+            0.875,
+            -0.081
+          ],
+          [
+            1,
+            -0.055
+          ]
+        ]
+      },
+      "origin": [
+        42.0,
+        108.0
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        309,
+        408
+      ],
+      "authoredPixels": [
+        309,
+        408
+      ],
+      "sourcePngSha256": "69d49828cabfa859b415c382ef664de08a47cfd0454f63390bda348493da7d03",
+      "sourcePngDimensions": [
+        309,
+        408
+      ],
+      "drawSize": [
+        295.0,
+        336.0
+      ],
+      "rect": [
+        192,
+        424,
+        309,
+        408
+      ]
+    },
+    {
+      "name": "quiver",
+      "parent": 6,
+      "role": "weapon",
+      "pivot": [
+        169,
+        137
+      ],
+      "side": 1,
+      "motion": 0,
+      "origin": [
+        118.0,
+        43.0
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        126,
+        186
+      ],
+      "authoredPixels": [
+        126,
+        186
+      ],
+      "sourcePngSha256": "cac9a555aaf003709de71b00099df29da6488155d0d4401d64346e28da28aaa9",
+      "sourcePngDimensions": [
+        126,
+        186
+      ],
+      "drawSize": [
+        68.0,
+        110.0
+      ],
+      "rect": [
+        924,
+        370,
+        126,
+        186
+      ]
+    },
+    {
+      "name": "l-shin",
+      "parent": 3,
+      "role": "shin",
+      "pivot": [
+        233.48,
+        428.9313725490196
+      ],
+      "side": 1,
+      "motion": 0.12,
+      "angles": {
+        "run": [
+          [
+            0,
+            0.16
+          ],
+          [
+            0.125,
+            0.24
+          ],
+          [
+            0.25,
+            0.32
+          ],
+          [
+            0.375,
+            0.2
+          ],
+          [
+            0.5,
+            0.075
+          ],
+          [
+            0.625,
+            0.03
+          ],
+          [
+            0.75,
+            0.045
+          ],
+          [
+            0.875,
+            0.095
+          ],
+          [
+            1,
+            0.16
+          ]
+        ]
+      },
+      "origin": [
+        197.5,
+        423.6617647058823
+      ],
+      "sourceCrop": [
+        1,
+        210,
+        152,
+        408
+      ],
+      "authoredPixels": [
+        151,
+        198
+      ],
+      "sourcePngSha256": "4e764beb93813ed0557ed955868f5d38df659c30475600ccd141ba85b85cb00e",
+      "sourcePngDimensions": [
+        152,
+        408
+      ],
+      "drawSize": [
+        75.5,
+        104.33823529411765
+      ],
+      "rect": [
+        825,
+        684,
+        151,
+        198
+      ]
+    },
+    {
+      "name": "l-leg",
+      "parent": 6,
+      "role": "thigh",
+      "pivot": [
+        227,
+        332
+      ],
+      "side": 1,
+      "motion": 0.12,
+      "angles": {
+        "run": [
+          [
+            0,
+            -0.24
+          ],
+          [
+            0.125,
+            -0.15
+          ],
+          [
+            0.25,
+            -0.028
+          ],
+          [
+            0.375,
+            0.15
+          ],
+          [
+            0.5,
+            0.23
+          ],
+          [
+            0.625,
+            0.17
+          ],
+          [
+            0.75,
+            0.012
+          ],
+          [
+            0.875,
+            -0.153
+          ],
+          [
+            1,
+            -0.24
+          ]
+        ]
+      },
+      "origin": [
+        197.0,
+        313.0
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        139,
+        230
+      ],
+      "authoredPixels": [
+        139,
+        230
+      ],
+      "sourcePngSha256": "4e764beb93813ed0557ed955868f5d38df659c30475600ccd141ba85b85cb00e",
+      "sourcePngDimensions": [
+        152,
+        408
+      ],
+      "drawSize": [
+        69.5,
+        121.20098039215686
+      ],
+      "rect": [
+        509,
+        731,
+        139,
+        230
+      ]
+    },
+    {
+      "name": "r-shin",
+      "parent": 5,
+      "role": "shin",
+      "pivot": [
+        305.32,
+        419.4987714987715
+      ],
+      "side": 0,
+      "motion": 0.12,
+      "angles": {
+        "run": [
+          [
+            0,
+            0.075
+          ],
+          [
+            0.125,
+            0.03
+          ],
+          [
+            0.25,
+            0.045
+          ],
+          [
+            0.375,
+            0.095
+          ],
+          [
+            0.5,
+            0.16
+          ],
+          [
+            0.625,
+            0.24
+          ],
+          [
+            0.75,
+            0.32
+          ],
+          [
+            0.875,
+            0.2
+          ],
+          [
+            1,
+            0.075
+          ]
+        ]
+      },
+      "origin": [
+        265.0,
+        413.94594594594594
+      ],
+      "sourceCrop": [
+        0,
+        198,
+        122,
+        407
+      ],
+      "authoredPixels": [
+        122,
+        209
+      ],
+      "sourcePngSha256": "44aa1adbbb46c546d979e515e98266d0cea96544d75c3f8f092abadd873dca7c",
+      "sourcePngDimensions": [
+        175,
+        407
+      ],
+      "drawSize": [
+        58.559999999999995,
+        116.05405405405403
+      ],
+      "rect": [
+        329,
+        840,
+        122,
+        209
+      ]
+    },
+    {
+      "name": "r-leg",
+      "parent": 6,
+      "role": "thigh",
+      "pivot": [
+        288,
+        334
+      ],
+      "side": 0,
+      "motion": 0.12,
+      "angles": {
+        "run": [
+          [
+            0,
+            0.23
+          ],
+          [
+            0.125,
+            0.17
+          ],
+          [
+            0.25,
+            0.012
+          ],
+          [
+            0.375,
+            -0.153
+          ],
+          [
+            0.5,
+            -0.24
+          ],
+          [
+            0.625,
+            -0.15
+          ],
+          [
+            0.75,
+            -0.028
+          ],
+          [
+            0.875,
+            0.15
+          ],
+          [
+            1,
+            0.23
+          ]
+        ]
+      },
+      "origin": [
+        271.72,
+        304.0
+      ],
+      "sourceCrop": [
+        14,
+        0,
+        175,
+        218
+      ],
+      "authoredPixels": [
+        161,
+        218
+      ],
+      "sourcePngSha256": "44aa1adbbb46c546d979e515e98266d0cea96544d75c3f8f092abadd873dca7c",
+      "sourcePngDimensions": [
+        175,
+        407
+      ],
+      "drawSize": [
+        77.28,
+        121.05159705159706
+      ],
+      "rect": [
+        656,
+        731,
+        161,
+        218
+      ]
+    },
+    {
+      "name": "torso",
+      "parent": -1,
+      "role": "torso",
+      "pivot": [
+        249,
+        298
+      ],
+      "side": 0,
+      "motion": 0.13,
+      "angles": {
+        "run": [
+          [
+            0,
+            0.03
+          ],
+          [
+            0.125,
+            0.04
+          ],
+          [
+            0.25,
+            0.03
+          ],
+          [
+            0.375,
+            0.014
+          ],
+          [
+            0.5,
+            -0.012
+          ],
+          [
+            0.625,
+            -0.022
+          ],
+          [
+            0.75,
+            -0.015
+          ],
+          [
+            0.875,
+            0.01
+          ],
+          [
+            1,
+            0.03
+          ]
+        ]
+      },
+      "origin": [
+        178.0,
+        126.0
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        252,
+        407
+      ],
+      "authoredPixels": [
+        252,
+        407
+      ],
+      "sourcePngSha256": "95551b3c1c708f60a0e47acda551da59e35e6e5e2f64809304d5dfc2f555ba83",
+      "sourcePngDimensions": [
+        252,
+        407
+      ],
+      "drawSize": [
+        151.0,
+        224.0
+      ],
+      "rect": [
+        484,
+        4,
+        252,
+        407
+      ]
+    },
+    {
+      "name": "head",
+      "parent": 6,
+      "role": "head",
+      "pivot": [
+        224,
+        142
+      ],
+      "side": 0,
+      "motion": 0.19,
+      "angles": {
+        "run": [
+          [
+            0,
+            -0.015
+          ],
+          [
+            0.125,
+            -0.02
+          ],
+          [
+            0.25,
+            -0.015
+          ],
+          [
+            0.375,
+            -0.006
+          ],
+          [
+            0.5,
+            0.008
+          ],
+          [
+            0.625,
+            0.012
+          ],
+          [
+            0.75,
+            0.007
+          ],
+          [
+            0.875,
+            -0.004
+          ],
+          [
+            1,
+            -0.015
+          ]
+        ]
+      },
+      "origin": [
+        146.0,
+        12.0
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        284,
+        412
+      ],
+      "authoredPixels": [
+        284,
+        412
+      ],
+      "sourcePngSha256": "cff988b11459733f683c9c75cc81c1e071e2b131ed56a0417e46ecf7d6398ce8",
+      "sourcePngDimensions": [
+        284,
+        412
+      ],
+      "drawSize": [
+        150.0,
+        166.0
+      ],
+      "rect": [
+        192,
+        4,
+        284,
+        412
+      ]
+    },
+    {
+      "name": "l-upper",
+      "parent": 6,
+      "role": "weapon-arm",
+      "pivot": [
+        185,
+        157
+      ],
+      "side": 1,
+      "motion": 0.14,
+      "angles": {
+        "run": [
+          [
+            0,
+            0.07
+          ],
+          [
+            0.125,
+            0.05
+          ],
+          [
+            0.25,
+            0.01
+          ],
+          [
+            0.375,
+            -0.026
+          ],
+          [
+            0.5,
+            -0.05
+          ],
+          [
+            0.625,
+            -0.025
+          ],
+          [
+            0.75,
+            0.015
+          ],
+          [
+            0.875,
+            0.05
+          ],
+          [
+            1,
+            0.07
+          ]
+        ]
+      },
+      "origin": [
+        112.0,
+        139.0
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        172,
+        306
+      ],
+      "authoredPixels": [
+        172,
+        306
+      ],
+      "sourcePngSha256": "d9851b3d0b0cba932b626e4b7013ee46116c2ad9690ea6838564de248ea1a3fa",
+      "sourcePngDimensions": [
+        172,
+        306
+      ],
+      "drawSize": [
+        102.99999999999999,
+        131.0
+      ],
+      "rect": [
+        744,
+        370,
+        172,
+        306
+      ]
+    },
+    {
+      "name": "prop",
+      "parent": 13,
+      "role": "weapon",
+      "pivot": [
+        213,
+        311
+      ],
+      "side": 1,
+      "motion": 0,
+      "origin": [
+        183.0,
+        64.0
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        180,
+        680
+      ],
+      "authoredPixels": [
+        180,
+        680
+      ],
+      "sourcePngSha256": "d830bc96729cb7f73c0f27a1cab413a31acf43fe42c794695a309feb07ede52e",
+      "sourcePngDimensions": [
+        180,
+        680
+      ],
+      "drawSize": [
+        78.0,
+        447.0
+      ],
+      "rect": [
+        4,
+        4,
+        180,
+        680
+      ]
+    },
+    {
+      "name": "l-fore",
+      "parent": 8,
+      "role": "forearm",
+      "pivot": [
+        144,
+        247
+      ],
+      "side": 1,
+      "motion": 0.1,
+      "angles": {
+        "run": [
+          [
+            0,
+            0.025
+          ],
+          [
+            0.125,
+            0.015
+          ],
+          [
+            0.25,
+            -0.01
+          ],
+          [
+            0.375,
+            -0.02
+          ],
+          [
+            0.5,
+            -0.028
+          ],
+          [
+            0.625,
+            -0.008
+          ],
+          [
+            0.75,
+            0.015
+          ],
+          [
+            0.875,
+            0.03
+          ],
+          [
+            1,
+            0.025
+          ]
+        ]
+      },
+      "origin": [
+        114.0,
+        230.0
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        317,
+        197
+      ],
+      "authoredPixels": [
+        317,
+        197
+      ],
+      "sourcePngSha256": "ab51b27a2b9a328c494dab8998726c1f01db1db4abde54be4c51d95319a6b70c",
+      "sourcePngDimensions": [
+        317,
+        197
+      ],
+      "drawSize": [
+        119.0,
+        94.0
+      ],
+      "rect": [
+        4,
+        840,
+        317,
+        197
+      ]
+    },
+    {
+      "name": "r-upper",
+      "parent": 6,
+      "role": "weapon-arm",
+      "pivot": [
+        295,
+        161
+      ],
+      "side": 0,
+      "motion": 0.14,
+      "angles": {
+        "run": [
+          [
+            0,
+            -0.17
+          ],
+          [
+            0.125,
+            -0.1
+          ],
+          [
+            0.25,
+            0.02
+          ],
+          [
+            0.375,
+            0.17
+          ],
+          [
+            0.5,
+            0.22
+          ],
+          [
+            0.625,
+            0.13
+          ],
+          [
+            0.75,
+            -0.03
+          ],
+          [
+            0.875,
+            -0.135
+          ],
+          [
+            1,
+            -0.17
+          ]
+        ]
+      },
+      "origin": [
+        262.0,
+        144.0
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        166,
+        304
+      ],
+      "authoredPixels": [
+        166,
+        304
+      ],
+      "sourcePngSha256": "95aec860b187ad8ba49479bf77e1b3fb7d6a38c75cb444fafb82e7408a5458d3",
+      "sourcePngDimensions": [
+        166,
+        304
+      ],
+      "drawSize": [
+        105.99999999999999,
+        124.99999999999999
+      ],
+      "rect": [
+        509,
+        419,
+        166,
+        304
+      ]
+    },
+    {
+      "name": "r-fore",
+      "parent": 11,
+      "role": "forearm",
+      "pivot": [
+        331,
+        240
+      ],
+      "side": 0,
+      "motion": 0.1,
+      "angles": {
+        "run": [
+          [
+            0,
+            0.06
+          ],
+          [
+            0.125,
+            0.09
+          ],
+          [
+            0.25,
+            0.125
+          ],
+          [
+            0.375,
+            0.15
+          ],
+          [
+            0.5,
+            0.09
+          ],
+          [
+            0.625,
+            0.04
+          ],
+          [
+            0.75,
+            0.015
+          ],
+          [
+            0.875,
+            0.035
+          ],
+          [
+            1,
+            0.06
+          ]
+        ]
+      },
+      "origin": [
+        319.0,
+        224.0
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        196,
+        358
+      ],
+      "authoredPixels": [
+        196,
+        358
+      ],
+      "sourcePngSha256": "99fe530caa3ab0895a5288300594e4a20aa0f347ad73ecebc19da68f425797f6",
+      "sourcePngDimensions": [
+        196,
+        358
+      ],
+      "drawSize": [
+        67.0,
+        131.0
+      ],
+      "rect": [
+        744,
+        4,
+        196,
+        358
+      ]
+    },
+    {
+      "name": "gear-grip",
+      "parent": 10,
+      "role": "weapon",
+      "pivot": [
+        213,
+        311
+      ],
+      "motion": 0,
+      "angles": {
+        "run": [
+          [
+            0,
+            -0.125
+          ],
+          [
+            0.125,
+            -0.105
+          ],
+          [
+            0.25,
+            -0.03
+          ],
+          [
+            0.375,
+            0.032
+          ],
+          [
+            0.5,
+            0.09
+          ],
+          [
+            0.625,
+            0.055
+          ],
+          [
+            0.75,
+            -0.015
+          ],
+          [
+            0.875,
+            -0.09
+          ],
+          [
+            1,
+            -0.125
+          ]
+        ]
+      }
+    },
+    {
+      "name": "l-foot-ground",
+      "parent": 2,
+      "role": "foot",
+      "pivot": [
+        231.2,
+        526
+      ],
+      "motion": 0
+    },
+    {
+      "name": "r-foot-ground",
+      "parent": 4,
+      "role": "foot",
+      "pivot": [
+        302.8,
+        528
+      ],
+      "motion": 0
+    }
+  ],
+  "provenance": {
+    "canonicalWebp": "src/assets/ranger.webp",
+    "canonicalSha256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
+    "sourceDimensions": [
+      336,
+      390
+    ],
+    "packer": "es4-hero-rig-pack-v1",
+    "sourceNote": "Independent NE art generated against exact original Battle ranger source. ImageGen de7f53e0-1ab8-40c1-9d4a-d92fa91920e6; SHA-256 aead58be1cbb9bf1258d86a71019ff7a26ef87e18dc1239431121357b80be2d9. Gear uses native Battle bow source docs/art-review/hero-batch-111/ranger-n-bow.webp from verified Batch 111 ad335c16 and original-pixel upper quiver crop from Batch 111 SHA-256 ee26a4652c0cfa98cdbcc313d10683de067653925c5ac80864ee0b32de7ad109; input SHA-256 8ae9175f2e134aa45c5901ee4e6c6b15e2b1271e3bd6dcd3e8ba9ef0758899c6. Authored original-pixel isolated crops; tones unaltered, faint isolated matte noise outside silhouettes removed without resampling. Rigid gear in anatomical left grip. No extras or motion claims. Articulated NE ordinary run: original knee/calf overlap without resampling; bow pitch counter-rotates via the anatomical-left grip, not via game state. Real input gait phase and ground contacts; no action or production change.",
+    "authoredBodyBounds": [
+      44.86407766990291,
+      13.20873786407767,
+      384.9744897959184,
+      528.8894348894348
+    ],
+    "minimumNative3xReference": [
+      333,
+      432
+    ],
+    "gutter": 4,
+    "artReview": "Native-size RGBA crops, no resampling. Upstream authorship, in-game identity, joint motion and production approval not certified."
+  },
+  "atlas": [
+    1054,
+    1053
+  ],
+  "integrity": {
+    "conversion": "Polytool bare towebp (lossy color, exact decoded alpha)",
+    "stagingPngSha256": "b8d59812c230ba164af3dda54ff585c0bf5a901903a0721f67af7ebcce6fe5bf",
+    "rgbaMode": "RGBA",
+    "alphaBounds": [
+      4,
+      4,
+      1050,
+      1049
+    ],
+    "decodedAlphaSha256": "e6205f83321fe6ec78c953e433dca3f99f85912cd7cd16aa639f82338fcbb852",
+    "decodedAtlasBytes": 4439448,
+    "webpSha256": "55b11d588e6b62d5abe52c82755581e98ac202f83b2d800502df12999c38c470",
+    "webpBytes": 215866
+  }
+}
