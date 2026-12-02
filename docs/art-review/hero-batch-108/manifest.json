@@ -1,0 +1,296 @@
+{
+  "batch": 108,
+  "hero": "crimson-paladin",
+  "approval": "QA_PENDING",
+  "references": [
+    {
+      "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-ne-2026-11-25-batch-14/run-ne-4frames@3x.webp",
+      "gitBlob": "4c27ab761a43a9b08974b2c4205a1ccfe478abdb"
+    },
+    {
+      "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/run-nw-2026-11-25-batch-14/run-nw-4frames@3x.webp",
+      "gitBlob": "e95f54551d882e158c47a212ef9a013c78080be1"
+    },
+    {
+      "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/ne-2026-11-25-batch-11/run-ne-4frames@3x.webp",
+      "gitBlob": "9c7a49b32a58ffefed8df33ab7f380c8fc5367d8"
+    },
+    {
+      "path": "src/assets/es2/production/heroes/crimson-paladin/candidates/nw-2026-11-25-batch-10/run-nw-4frames@3x.webp",
+      "gitBlob": "36876b41c29bf29bbe0c3dee2e0b0d3aac753e18"
+    }
+  ],
+  "generatedSheetSha256": "818689b15ab720ebc6303691f12eb0739b0395ca5ba90feef566b3f72c5242c9",
+  "processing": "Native RGBA crop; largest connected alpha>100 component plus 8px dilation, 12px padding. No interpolation or reflection.",
+  "limits": [
+    "Rear-quarter view differs from registered batch-14 NE front-quarter sprite; use only for occlusion review.",
+    "No new sword, shield, halo or second leg. Handedness, joints, gauntlets, overlap and exact armor patterns are not approved.",
+    "Native 3x display envelope not yet established. NW generations rejected (wrong identity). Runtime unchanged."
+  ],
+  "parts": [
+    {
+      "file": "ne-back-hair.webp",
+      "hero": "crimson-paladin",
+      "direction": "NE",
+      "view": "rear-three-quarter occlusion candidate",
+      "approval": "QA_PENDING",
+      "native3x": false,
+      "sourceCrop": [
+        23,
+        0,
+        525,
+        511
+      ],
+      "source": {
+        "size": [
+          526,
+          535
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          514,
+          523
+        ],
+        "alphaSha256": "a5ba8e02927becd0f6085762eccd4ac0853a7bdcaf960914c73871668e138399",
+        "sha256": "06cd92ab06db16a9690be8fbf72b24f06e2a3fac38090463b2b4d6adb63145ab",
+        "bytes": 308867
+      },
+      "webp": {
+        "size": [
+          526,
+          535
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          514,
+          523
+        ],
+        "alphaSha256": "a5ba8e02927becd0f6085762eccd4ac0853a7bdcaf960914c73871668e138399",
+        "sha256": "6bff52e1296b2ce63c2bdb3eb519010331dc88eb23128014234e526c27619ed6",
+        "bytes": 59648
+      }
+    },
+    {
+      "file": "ne-back-torso-underlay.webp",
+      "hero": "crimson-paladin",
+      "direction": "NE",
+      "view": "rear-three-quarter occlusion candidate",
+      "approval": "QA_PENDING",
+      "native3x": false,
+      "sourceCrop": [
+        608,
+        1,
+        974,
+        497
+      ],
+      "source": {
+        "size": [
+          390,
+          520
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          378,
+          508
+        ],
+        "alphaSha256": "1a72c545f22f905c4b65c58302c795b6266b9d1872d7be9ea767378d3170a126",
+        "sha256": "e57dfef0ce22fcc9132349327c1b286d397b1a464111b96bafeba74adb6eb897",
+        "bytes": 299962
+      },
+      "webp": {
+        "size": [
+          390,
+          520
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          378,
+          508
+        ],
+        "alphaSha256": "1a72c545f22f905c4b65c58302c795b6266b9d1872d7be9ea767378d3170a126",
+        "sha256": "fef79dc33034ea3f72ba3fa7d5f7143d1211b95af193c3f94e557c06be70fb52",
+        "bytes": 45888
+      }
+    },
+    {
+      "file": "ne-back-cape.webp",
+      "hero": "crimson-paladin",
+      "direction": "NE",
+      "view": "rear-three-quarter occlusion candidate",
+      "approval": "QA_PENDING",
+      "native3x": false,
+      "sourceCrop": [
+        991,
+        1,
+        1508,
+        516
+      ],
+      "source": {
+        "size": [
+          541,
+          539
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          529,
+          527
+        ],
+        "alphaSha256": "6c13557b82552bb284266e4a50de75ad3c7461b208245460a474f77e00fb2331",
+        "sha256": "9bfdad38c30d9c2d826d85ce6bc1dc10714d0b81a964629190d2737e445bc05e",
+        "bytes": 373179
+      },
+      "webp": {
+        "size": [
+          541,
+          539
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          529,
+          527
+        ],
+        "alphaSha256": "6c13557b82552bb284266e4a50de75ad3c7461b208245460a474f77e00fb2331",
+        "sha256": "835e3a9b840a56d9a4ea927c05562344704226c8fd034ffdd676250e9b4070bc",
+        "bytes": 48728
+      }
+    },
+    {
+      "file": "ne-back-arm-a.webp",
+      "hero": "crimson-paladin",
+      "direction": "NE",
+      "view": "rear-three-quarter occlusion candidate",
+      "approval": "QA_PENDING",
+      "native3x": false,
+      "sourceCrop": [
+        131,
+        520,
+        480,
+        835
+      ],
+      "source": {
+        "size": [
+          373,
+          339
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          361,
+          327
+        ],
+        "alphaSha256": "2d163639f2fdaf13685e4ea717d4fd28e492e253c8767bdf5ce0f9fe59958cb7",
+        "sha256": "e4a0c1533b8dc023b0b909de74e0b8a725f9e8b1a7ff39e3f91d302f766305d1",
+        "bytes": 138178
+      },
+      "webp": {
+        "size": [
+          373,
+          339
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          361,
+          327
+        ],
+        "alphaSha256": "2d163639f2fdaf13685e4ea717d4fd28e492e253c8767bdf5ce0f9fe59958cb7",
+        "sha256": "e800c3a6710f122b1a4a94de026aa69b04285151cd6c6cda57f00c8232eb1fa6",
+        "bytes": 22212
+      }
+    },
+    {
+      "file": "ne-back-arm-b.webp",
+      "hero": "crimson-paladin",
+      "direction": "NE",
+      "view": "rear-three-quarter occlusion candidate",
+      "approval": "QA_PENDING",
+      "native3x": false,
+      "sourceCrop": [
+        591,
+        526,
+        947,
+        1008
+      ],
+      "source": {
+        "size": [
+          380,
+          506
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          368,
+          494
+        ],
+        "alphaSha256": "6289e09338d4145a92567c28f8be3171c1d7258582cff40f8bb233c1dd8a7778",
+        "sha256": "6e2e08ebb2b0631b182680b39165617c03220796ed77dd25ce396844d0f47fa7",
+        "bytes": 140855
+      },
+      "webp": {
+        "size": [
+          380,
+          506
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          368,
+          494
+        ],
+        "alphaSha256": "6289e09338d4145a92567c28f8be3171c1d7258582cff40f8bb233c1dd8a7778",
+        "sha256": "6db091416e5200f36316b859002c406fb6dae54fe480428864f354f69e931d38",
+        "bytes": 23156
+      }
+    },
+    {
+      "file": "ne-back-leg-a.webp",
+      "hero": "crimson-paladin",
+      "direction": "NE",
+      "view": "rear-three-quarter occlusion candidate",
+      "approval": "QA_PENDING",
+      "native3x": false,
+      "sourceCrop": [
+        1136,
+        520,
+        1328,
+        1024
+      ],
+      "source": {
+        "size": [
+          216,
+          528
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          204,
+          516
+        ],
+        "alphaSha256": "9fc1e2fc4e58de9a8074f800b852482af2ee916e543d2a0c67262fd46c8c1f5b",
+        "sha256": "04cb4cf9fdebe12319cd45ae56f35fe5eca49b352409baab1682203f87754bef",
+        "bytes": 132004
+      },
+      "webp": {
+        "size": [
+          216,
+          528
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          204,
+          516
+        ],
+        "alphaSha256": "9fc1e2fc4e58de9a8074f800b852482af2ee916e543d2a0c67262fd46c8c1f5b",
+        "sha256": "fd4bf740b9eb27804297dca9a55f6f682958fe9f8d5f596435b110a8bd9ec277",
+        "bytes": 20758
+      }
+    }
+  ]
+}

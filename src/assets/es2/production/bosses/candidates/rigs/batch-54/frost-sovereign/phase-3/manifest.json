@@ -1,0 +1,81 @@
+{
+  "status": "QA_PENDING",
+  "batch": 54,
+  "boss": "frost-sovereign",
+  "phase": 3,
+  "rigId": "frost-sovereign/phase-3",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "45bc52f17382dd701dacab7ca07bda2fa4c02249",
+  "notes": "Original pixels; dominant connected alpha >128 plus 3px fringe, 12px guard. Screen-relative sides. No resizing. Candidate-only; canonical silhouette, native density, pivot and assembled review pending.",
+  "parts": [
+    {
+      "id": "wing-outer-left",
+      "file": "wing-outer-left.webp",
+      "png": "wing-outer-left.png",
+      "sourcePixels": [
+        236,
+        460
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        224,
+        448
+      ],
+      "crop": [
+        1079,
+        37,
+        1291,
+        473
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "16f1fd9f9bcbbfdcdc8edc407fc91870704db720939731c59dbef4e60d81f566",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "03cc3b57-45a3-4450-8f64-1e2224424600",
+      "sourceSheetPixels": [
+        1536,
+        1024
+      ],
+      "sourceSheetSHA256": "b4b11681de9d5e2c15df8b4405d0c6e36b7c959d109833cedec114733ce132d9",
+      "reviewNotes": "Unarmored ice blade cluster proposed as outer layer, not a verified separated wing segment; may overlap provisional Batch 52 roots. Retain existing whole-wing fallback.",
+      "bytes": 29826,
+      "webpSHA256": "2b4657f676e27b770824d69e282de6733c1015bbb44f6fe1b0d8f519025d0444"
+    },
+    {
+      "id": "wing-outer-right",
+      "file": "wing-outer-right.webp",
+      "png": "wing-outer-right.png",
+      "sourcePixels": [
+        235,
+        460
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        223,
+        448
+      ],
+      "crop": [
+        1316,
+        36,
+        1527,
+        472
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "c1b0cf12bcfeb7347d862b35241a9b4d9eac9b7e4e336864ef13bfcb7e51526b",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "03cc3b57-45a3-4450-8f64-1e2224424600",
+      "sourceSheetPixels": [
+        1536,
+        1024
+      ],
+      "sourceSheetSHA256": "b4b11681de9d5e2c15df8b4405d0c6e36b7c959d109833cedec114733ce132d9",
+      "reviewNotes": "Unarmored ice blade cluster proposed as outer layer, not a verified separated wing segment; may overlap provisional Batch 52 roots. Retain existing whole-wing fallback.",
+      "bytes": 29306,
+      "webpSHA256": "a1459c2c52a49d47265926792b01034f6422548bfc92afda6bb8c73c366902d3"
+    }
+  ]
+}

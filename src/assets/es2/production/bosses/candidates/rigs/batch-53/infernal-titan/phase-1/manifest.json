@@ -1,0 +1,183 @@
+{
+  "status": "QA_PENDING",
+  "batch": 53,
+  "boss": "infernal-titan",
+  "phase": 1,
+  "rigId": "infernal-titan/phase-1",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "3b764087e34a34562682ae82b1811aeb060cde95",
+  "notes": "Original pixels; dominant connected alpha >128 plus 3px fringe, 12px guard. Screen-relative sides. No resizing. Candidate-only; canonical silhouette, native density, pivot and assembled review pending.",
+  "parts": [
+    {
+      "id": "upper-left",
+      "file": "upper-left.webp",
+      "png": "upper-left.png",
+      "sourcePixels": [
+        506,
+        617
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        494,
+        605
+      ],
+      "crop": [
+        67,
+        4,
+        549,
+        597
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "77a6d24f1d78225257d3ca98e6a12ce0b848a8cb676fb4b3c54fb68d8c0c5cd0",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "4d272ed5-2ed0-4abe-94f3-3dbc0418c958",
+      "sourceSheetPixels": [
+        1312,
+        1199
+      ],
+      "sourceSheetSHA256": "84a5cb80da6668bdbd9d151ced37394881de170bfa9780a7f4311e1620c70754",
+      "reviewNotes": "Joint shape, pivots and original battle proportions pending assembly review.",
+      "bytes": 62002,
+      "webpSHA256": "f8648b745890988bd0d18a3a4ba289bb9206600f40a161c58dec32b90a751098"
+    },
+    {
+      "id": "upper-right",
+      "file": "upper-right.webp",
+      "png": "upper-right.png",
+      "sourcePixels": [
+        518,
+        616
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        506,
+        604
+      ],
+      "crop": [
+        750,
+        5,
+        1244,
+        597
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "efe1273de2f6c8bb4c36de6ce7953ed8920b4ba303656c0c98850060bf26bd99",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "4d272ed5-2ed0-4abe-94f3-3dbc0418c958",
+      "sourceSheetPixels": [
+        1312,
+        1199
+      ],
+      "sourceSheetSHA256": "84a5cb80da6668bdbd9d151ced37394881de170bfa9780a7f4311e1620c70754",
+      "reviewNotes": "Joint shape, pivots and original battle proportions pending assembly review.",
+      "bytes": 63648,
+      "webpSHA256": "09c840a4132dd34c450b188beb55a69e859d605a3d3e8a47c5c2c448501df4c4"
+    },
+    {
+      "id": "fore-left",
+      "file": "fore-left.webp",
+      "png": "fore-left.png",
+      "sourcePixels": [
+        392,
+        634
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        380,
+        622
+      ],
+      "crop": [
+        129,
+        570,
+        497,
+        1180
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "ac32c1d4e8d63998069d7c4a71c02e3ed525403b5c8cbeaafaa0b1a13059b3a9",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "4d272ed5-2ed0-4abe-94f3-3dbc0418c958",
+      "sourceSheetPixels": [
+        1312,
+        1199
+      ],
+      "sourceSheetSHA256": "84a5cb80da6668bdbd9d151ced37394881de170bfa9780a7f4311e1620c70754",
+      "reviewNotes": "Joint shape, pivots and original battle proportions pending assembly review.",
+      "bytes": 59412,
+      "webpSHA256": "a6870d42554896ea454386460d3776ac3fbe0e75713efae3c9efb96d27acbee4"
+    },
+    {
+      "id": "fore-right",
+      "file": "fore-right.webp",
+      "png": "fore-right.png",
+      "sourcePixels": [
+        395,
+        636
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        383,
+        624
+      ],
+      "crop": [
+        803,
+        570,
+        1174,
+        1182
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "245c2e25793255ab3f971a650383b3de026dd9e16c6d8065d45b0774ae9e86b2",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "4d272ed5-2ed0-4abe-94f3-3dbc0418c958",
+      "sourceSheetPixels": [
+        1312,
+        1199
+      ],
+      "sourceSheetSHA256": "84a5cb80da6668bdbd9d151ced37394881de170bfa9780a7f4311e1620c70754",
+      "reviewNotes": "Joint shape, pivots and original battle proportions pending assembly review.",
+      "bytes": 58624,
+      "webpSHA256": "141f6dd344b3d0beba4b795c338ac1a5dcbf5f2072f0664343be6398141f1cc8"
+    },
+    {
+      "id": "waist",
+      "file": "waist.webp",
+      "png": "waist.png",
+      "sourcePixels": [
+        304,
+        373
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        292,
+        361
+      ],
+      "crop": [
+        547,
+        141,
+        827,
+        490
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "83f1a357a2fff6fcfc45343edb6e2ff2b62790f7ff10cf7174b1a34b383719da",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "b29f9427-8452-4de8-87b0-7774964cefeb",
+      "sourceSheetPixels": [
+        1536,
+        1024
+      ],
+      "sourceSheetSHA256": "735b799348927e1c9c955c301398fb5b7eff98a7fd38834251681d8f71fd0ef9",
+      "reviewNotes": "Alternate waist with integrated cloth; color and silhouette pending canonical approval.",
+      "bytes": 34702,
+      "webpSHA256": "118a337c1c1f79652ca8d8e3f19fdcf17fbb53300e63c687d5905a887fd4af34"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "hero": "knight",
+  "direction": 0,
+  "approval": "QA_PENDING",
+  "native3x": false,
+  "atlas": [
+    384,
+    710
+  ],
+  "display": [
+    108,
+    134
+  ],
+  "reference": [
+    340,
+    345
+  ],
+  "anchor": [
+    170.0,
+    345
+  ],
+  "poses": [
+    "idle"
+  ],
+  "asset": "hero-rig-atlas.webp",
+  "provenance": {
+    "canonicalWebp": "src/assets/knight.webp",
+    "canonicalSha256": "01dcd87d2f1ae74c6b17e58486178c67e58061e041cfc7103cb2ef731cfc98b2",
+    "canonicalAlphaBounds": [
+      0,
+      0,
+      340,
+      345
+    ],
+    "sourceDirection": "Legacy unreflected three-quarter view mapped to E for review. No new independently authored facing.",
+    "weaponHandedness": "screen-left sword; rigid sword anchored at right-hand grip",
+    "parts": "Integer original-pixel partitions; hidden anatomy and joint underpaint are absent.",
+    "artReview": "Rest alpha exact; motion, overlap and native source density pending.",
+    "minimumNative3xReference": [
+      324,
+      402
+    ],
+    "note": "No resize or mirroring was applied. The intended display envelope is in game pixels."
+  },
+  "integrity": {
+    "conversion": "towebp (Polytool default quality 75; lossy color, exact decoded alpha)",
+    "stagingPngSha256": "5d916673ae95ebce197d53701fa87fd5a63a4dcca2e12b476e410e0e316f6f30",
+    "rgbaMode": "RGBA",
+    "alphaBounds": [
+      4,
+      4,
+      369,
+      706
+    ],
+    "decodedAlphaSha256": "ac9635ef82257757a62f67fbde454a013b436b0e0c31956dcddbcf3490099dd9",
+    "decodedAtlasBytes": 1090560,
+    "webpSha256": "bd51c7be5b3292ce5087e5852b58075e7476810ae10d23eeaaa30037cbf7d047",
+    "webpBytes": 49690
+  },
+  "bones": [
+    {"id": "cape", "parent": 7, "role": "cloth", "pivot": [241, 78], "rect": [4, 357, 92, 216], "origin": [248, 68], "side": 1, "motion": 0.5},
+    {"id": "front-boot", "parent": 2, "role": "foot", "pivot": [240, 312], "rect": [4, 660, 48, 46], "origin": [217, 299], "side": 1, "motion": 0.35},
+    {"id": "front-shin", "parent": 3, "role": "shin", "pivot": [224, 257], "rect": [81, 581, 48, 68], "origin": [202, 240], "side": 1, "motion": 0.25},
+    {"id": "front-thigh", "parent": 7, "role": "thigh", "pivot": [216, 186], "rect": [223, 357, 66, 83], "origin": [188, 164], "side": 1, "motion": 0.25},
+    {"id": "rear-boot", "parent": 5, "role": "foot", "pivot": [142, 277], "rect": [157, 660, 41, 35], "origin": [120, 264], "side": 0, "motion": 0.35},
+    {"id": "rear-shin", "parent": 6, "role": "shin", "pivot": [151, 235], "rect": [317, 581, 38, 49], "origin": [132, 222], "side": 0, "motion": 0.25},
+    {"id": "rear-thigh", "parent": 7, "role": "thigh", "pivot": [156, 188], "rect": [137, 581, 48, 64], "origin": [136, 172], "side": 0, "motion": 0.25},
+    {"id": "body", "parent": -1, "role": "torso", "pivot": [171, 173], "rect": [4, 4, 339, 345], "origin": [0, 0], "side": 0, "motion": 0.25},
+    {"id": "head", "parent": 7, "role": "head", "pivot": [183, 71], "rect": [297, 357, 72, 82], "origin": [149, 0], "side": 0, "motion": 0.42},
+    {"id": "main-upper", "parent": 7, "role": "weapon-arm", "pivot": [127, 83], "rect": [193, 581, 73, 60], "origin": [89, 54], "side": 0, "motion": 0.26},
+    {"id": "support-upper", "parent": 7, "role": "weapon-arm", "pivot": [225, 81], "rect": [4, 581, 69, 71], "origin": [195, 49], "side": 1, "motion": 0.26},
+    {"id": "main-forearm", "parent": 9, "role": "forearm", "pivot": [108, 114], "rect": [60, 660, 47, 46], "origin": [82, 103], "side": 0, "motion": 0.22},
+    {"id": "support-forearm", "parent": 10, "role": "forearm", "pivot": [251, 115], "rect": [274, 581, 35, 58], "origin": [237, 98], "side": 1, "motion": 0.22},
+    {"id": "sword", "parent": 14, "role": "weapon", "pivot": [77, 166], "rect": [104, 357, 111, 185], "origin": [0, 144], "side": 0, "motion": 0},
+    {"id": "main-hand", "parent": 11, "role": "weapon", "pivot": [93, 151], "rect": [206, 660, 20, 11], "origin": [82, 142], "side": 0, "motion": 0},
+    {"id": "support-hand", "parent": 12, "role": "weapon", "pivot": [251, 164], "rect": [115, 660, 34, 39], "origin": [234, 151], "side": 1, "motion": 0},
+    {"id": "front-boot-ground", "parent": 1, "role": "foot", "pivot": [248, 344], "motion": 0},
+    {"id": "rear-boot-ground", "parent": 4, "role": "foot", "pivot": [134, 293], "motion": 0}
+  ],
+  "masksInOwnerOrder": [
+    {"id": "sword", "polygon": [[0, 345], [0, 270], [38, 212], [68, 169], [59, 150], [70, 144], [102, 153], [110, 178], [98, 188], [87, 184], [79, 208], [62, 241], [46, 265], [29, 296], [12, 319]]},
+    {"id": "main-hand", "polygon": [[72, 172], [74, 155], [87, 142], [100, 145], [102, 159], [88, 171]]},
+    {"id": "main-forearm", "polygon": [[82, 146], [87, 122], [95, 107], [107, 103], [120, 107], [128, 116], [110, 131], [101, 150], [89, 158]]},
+    {"id": "main-upper", "polygon": [[89, 112], [96, 76], [116, 56], [146, 54], [161, 67], [146, 93], [121, 111], [105, 119]]},
+    {"id": "support-hand", "polygon": [[240, 151], [260, 154], [267, 171], [260, 189], [246, 185], [234, 172]]},
+    {"id": "support-forearm", "polygon": [[240, 98], [258, 98], [271, 122], [263, 148], [259, 163], [243, 162], [245, 137], [237, 127]]},
+    {"id": "support-upper", "polygon": [[195, 62], [212, 49], [235, 57], [257, 81], [263, 106], [253, 120], [230, 119], [216, 98]]},
+    {"id": "head", "polygon": [[148, 0], [213, 0], [220, 40], [206, 78], [182, 81], [161, 70]]},
+    {"id": "front-boot", "polygon": [[217, 309], [246, 299], [262, 323], [264, 345], [225, 345]]},
+    {"id": "front-shin", "polygon": [[202, 242], [236, 240], [249, 265], [248, 310], [230, 323], [216, 303]]},
+    {"id": "front-thigh", "polygon": [[188, 170], [225, 164], [253, 198], [246, 235], [232, 260], [213, 257], [203, 214]]},
+    {"id": "rear-boot", "polygon": [[121, 272], [145, 264], [160, 276], [150, 300], [119, 302]]},
+    {"id": "rear-shin", "polygon": [[139, 222], [164, 222], [169, 246], [150, 276], [137, 282], [132, 263]]},
+    {"id": "rear-thigh", "polygon": [[138, 176], [173, 172], [183, 187], [174, 208], [166, 242], [143, 241], [136, 218]]},
+    {"id": "cape", "polygon": [[248, 68], [340, 112], [340, 270], [283, 284], [267, 248], [257, 193], [266, 170], [265, 123]]}
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "status": "QA_PENDING",
+  "batch": 47,
+  "boss": "eclipse-seraph",
+  "phase": 1,
+  "rigId": "eclipse-seraph/phase-1",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "sourceGenerationId": "0f8cfe26-f544-4a0d-a523-fb8d9802183d",
+  "sourceSheetPixels": [
+    2172,
+    724
+  ],
+  "sourceSheetSHA256": "1e8b2a833470e39aa19a6aa2b53c69aeccff2b619b03c72322269d862d221fec",
+  "canonicalRef": "40401c88fe2c614be84666ff4fce1e4b8ef17583",
+  "notes": "Selected from six composite generations; no resizing. Alpha isolation retains original alpha only within 3px of the assigned >128 connected component. Screen-relative left/right labels; pivots, native 3x, seams and assembly not validated. Do not activate automatically.",
+  "parts": [
+    {
+      "id": "torso",
+      "file": "torso.webp",
+      "png": "torso.png",
+      "sourcePixels": [
+        130,
+        214
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        118,
+        202
+      ],
+      "crop": [
+        1305,
+        370,
+        1411,
+        560
+      ],
+      "pngSHA256": "7178b530449cd46b0bb254516812f96d81d91ab58f894720d0b44bc2e05b2ce4",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 9138,
+      "webpSHA256": "501c08f40fd75c4c9a73734bce6a58bb77193fad2ab31ed389e31b3683456d7c"
+    },
+    {
+      "id": "upper-left",
+      "file": "upper-left.webp",
+      "png": "upper-left.png",
+      "sourcePixels": [
+        117,
+        146
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        105,
+        134
+      ],
+      "crop": [
+        1165,
+        369,
+        1258,
+        491
+      ],
+      "pngSHA256": "6cdfbed434cf3ac56a08bf125c3c1c847c782dcc64df70e2b16fc455a49e5584",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 4240,
+      "webpSHA256": "b4ad546becee5520cd42d84e1520a604c2cfc209f5fddd2eb55d6cfe9d2a317b"
+    },
+    {
+      "id": "upper-right",
+      "file": "upper-right.webp",
+      "png": "upper-right.png",
+      "sourcePixels": [
+        119,
+        145
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        107,
+        133
+      ],
+      "crop": [
+        1458,
+        369,
+        1553,
+        490
+      ],
+      "pngSHA256": "24807d5eb125330161fede20e8508fcd91ff1c3a16b10fb587fbbea8c00c22f0",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 4312,
+      "webpSHA256": "b7463e727a729f908f8aacd9fa5b254244a186e9c40e658a82ae05b818a372c3"
+    },
+    {
+      "id": "fore-left",
+      "file": "fore-left.webp",
+      "png": "fore-left.png",
+      "sourcePixels": [
+        141,
+        122
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        129,
+        110
+      ],
+      "crop": [
+        1135,
+        495,
+        1252,
+        593
+      ],
+      "pngSHA256": "a1ec6a7aa542396f43e31fb140f9a513a502230435f60adf7fa81c3f2a311545",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 3750,
+      "webpSHA256": "b383c79e6131d982b4fc6e1e7e726f5e79e12be366ac2f31c44f6398cab110c8"
+    },
+    {
+      "id": "fore-right",
+      "file": "fore-right.webp",
+      "png": "fore-right.png",
+      "sourcePixels": [
+        138,
+        122
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        126,
+        110
+      ],
+      "crop": [
+        1465,
+        494,
+        1579,
+        592
+      ],
+      "pngSHA256": "856f164feb74c84ce262f9b930d2ae58480b5bf649ff3ae0c781a1821997d7b3",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 3868,
+      "webpSHA256": "fe17e445a9402463fd445bf55382c93f00ce4ec8559bc1ef143b40825ec3fb83"
+    },
+    {
+      "id": "robe-back",
+      "file": "robe-back.webp",
+      "png": "robe-back.png",
+      "sourcePixels": [
+        229,
+        172
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        217,
+        160
+      ],
+      "crop": [
+        1256,
+        568,
+        1461,
+        716
+      ],
+      "pngSHA256": "0339f9eb705a91b54e8ec54706850cf957dd8820263e88fe7a5493f018d42dda",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 10664,
+      "webpSHA256": "e19f31645838e03c361f0df9d9c27c4f25ba52d555b796d617e4860bfa9dc2b4"
+    }
+  ]
+}

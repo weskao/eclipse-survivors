@@ -1,0 +1,121 @@
+import { createHash } from 'node:crypto'
+import { readFileSync, readdirSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import type { HeroRigClip } from './hero-skeleton'
+
+const root = 'docs/art-review/es4-hero-rig'
+const hash = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex')
+const files = readdirSync(root, { recursive: true, encoding: 'utf8' })
+const manifests = files.filter(file => file.endsWith('/manifest.json'))
+const heroIds = ['crimson-paladin', 'knight', 'ranger', 'shadowblade', 'spirit-summoner', 'wizard']
+const hexDigest = /^[a-f0-9]{64}$/
+
+function checkWebp(path: string, dimensions: readonly number[], bytes: number, checksum: string) {
+  const data = readFileSync(path)
+  expect(data.toString('ascii', 0, 16)).toMatch(/^RIFF....WEBPVP8X$/s)
+  expect(data.readUInt32LE(4) + 8).toBe(bytes)
+  expect(data.length).toBe(bytes)
+  expect(data[20]! & 0x10).toBe(0x10)
+  expect([data.readUIntLE(24, 3) + 1, data.readUIntLE(27, 3) + 1]).toEqual(dimensions)
+  expect(hash(data)).toBe(checksum)
+}
+
+interface RigProvenance {
+  source?: string
+  sourceSha256?: string
+  canonicalCell?: number[]
+  sourceDimensions?: number[]
+  canonicalWebp?: string
+  canonicalSha256?: string
+  atlasSha256?: string
+  bytes?: number
+  decodedBytesRgba8?: number
+  alphaSha256?: string
+}
+
+describe('documented ES4 hero rig assets', () => {
+  it('contains WebP-only review art with unique hero and facing bindings', () => {
+    expect(files.filter(file => /\.(png|jpg|jpeg)$/i.test(file))).toEqual([])
+    expect(files.filter(file => file.endsWith('hero-rig-atlas.webp')).sort()).toEqual(
+      manifests.map(file => join(dirname(file), 'hero-rig-atlas.webp')).sort(),
+    )
+    const covered = new Set<string>()
+    const facings = new Set<string>()
+    for (const file of manifests) {
+      const clip = JSON.parse(readFileSync(join(root, file), 'utf8')) as HeroRigClip
+      const facing = ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne'][clip.direction]
+      const [hero, folder] = file.split('/')
+      expect(clip.hero).toBe(hero)
+      expect(facing).toBeDefined()
+      if (folder !== 'manifest.json') expect(facing).toBe(folder)
+      expect(facings.has(`${clip.hero}/${facing}`)).toBe(false)
+      covered.add(clip.hero)
+      facings.add(`${clip.hero}/${facing}`)
+    }
+    expect([...covered].sort()).toEqual(heroIds)
+  })
+
+  it.each(manifests)('verifies canonical provenance and atlas fingerprint for %s', file => {
+    const clip = JSON.parse(readFileSync(join(root, file), 'utf8')) as HeroRigClip & {
+      provenance: RigProvenance
+      integrity?: { webpSha256: string; webpBytes: number; decodedAtlasBytes: number; decodedAlphaSha256: string }
+    }
+    const { provenance, integrity } = clip
+    const source = provenance.source ?? provenance.canonicalWebp!
+    const northRun = file === 'shadowblade/n/manifest.json'
+    expect(source).toBe(northRun
+      ? 'src/assets/es2/production/heroes/shadowblade/candidates/n-2026-11-24-batch-5/source.webp'
+      : ['knight', 'ranger', 'wizard'].includes(clip.hero)
+        ? `src/assets/${clip.hero}.webp`
+        : `src/assets/es2/production/heroes/${clip.hero}/idle-ready@3x.webp`)
+    expect(hash(readFileSync(source))).toBe(provenance.sourceSha256 ?? provenance.canonicalSha256)
+    if (provenance.canonicalCell) {
+      const [x, y, width, height] = provenance.canonicalCell
+      expect([x, y]).toEqual([(clip.direction % 4) * 448, Math.floor(clip.direction / 4) * 448])
+      expect([width, height]).toEqual(clip.reference)
+      expect(provenance.sourceDimensions).toEqual([1792, 1792])
+    }
+    expect(clip.approval).toBe('QA_PENDING')
+    expect(clip.native3x).toBe(false)
+    expect(clip.poses).toEqual(northRun ? ['run'] : ['idle'])
+    if (northRun) {
+      expect(clip.hero).toBe('shadowblade')
+      expect(clip.direction).toBe(6)
+      expect(clip.bones).toHaveLength(13)
+      expect(clip.bones.filter(bone => bone.role === 'cloth')).toHaveLength(1)
+      expect(clip.bones.filter(bone => bone.role === 'forearm')).toHaveLength(2)
+      expect(clip.bones.filter(bone => bone.role === 'shin')).toHaveLength(2)
+      expect(clip.atlas.every(size => size <= 1024)).toBe(true)
+      expect(clip.reference).toEqual([930, 1045])
+    }
+    expect(clip.atlas[0] * clip.atlas[1] * 4).toBe(integrity?.decodedAtlasBytes ?? provenance.decodedBytesRgba8)
+    expect(integrity?.decodedAlphaSha256 ?? provenance.alphaSha256).toMatch(hexDigest)
+    checkWebp(join(root, dirname(file), 'hero-rig-atlas.webp'), clip.atlas,
+      integrity?.webpBytes ?? provenance.bytes!, integrity?.webpSha256 ?? provenance.atlasSha256!)
+  })
+
+  it('keeps each uncalibrated material swatch review-only at its native crop dimensions', () => {
+    const directory = join(root, 'overlap-materials')
+    const { repairs } = JSON.parse(readFileSync(join(directory, 'underpaint.json'), 'utf8')) as { repairs: Array<{
+      hero: string; file: string; status: string; native3x: boolean; decodedDimensions: number[]
+      authoredPixels: number[]; proposedMaximumDisplay: number[]; alphaBounds: number[]; alphaSha256: string
+      canonicalReference: string; canonicalReferenceSha256: string; sourcePngSha256: string
+      cropFromOriginal: number[]; webpBytes: number; webpSha256: string
+    }> }
+    expect(repairs.map(repair => repair.hero).sort()).toEqual(heroIds)
+    for (const repair of repairs) {
+      expect(repair.status).toBe('QA_PENDING')
+      expect(repair.native3x).toBe(false)
+      expect(repair.alphaSha256).toMatch(hexDigest)
+      expect(repair.sourcePngSha256).toMatch(hexDigest)
+      expect(hash(readFileSync(repair.canonicalReference))).toBe(repair.canonicalReferenceSha256)
+      for (const [i, size] of repair.decodedDimensions.entries()) {
+        expect(repair.cropFromOriginal[i + 2]! - repair.cropFromOriginal[i]!).toBe(size)
+        expect(repair.alphaBounds[i + 2]! - repair.alphaBounds[i]!).toBe(repair.authoredPixels[i])
+        expect(repair.authoredPixels[i]).toBeGreaterThanOrEqual(repair.proposedMaximumDisplay[i]! * 3)
+      }
+      checkWebp(join(directory, repair.file), repair.decodedDimensions, repair.webpBytes, repair.webpSha256)
+    }
+  })
+})

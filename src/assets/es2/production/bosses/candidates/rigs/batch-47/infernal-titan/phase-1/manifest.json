@@ -1,0 +1,253 @@
+{
+  "status": "QA_PENDING",
+  "batch": 47,
+  "boss": "infernal-titan",
+  "phase": 1,
+  "rigId": "infernal-titan/phase-1",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "sourceGenerationId": "0f8cfe26-f544-4a0d-a523-fb8d9802183d",
+  "sourceSheetPixels": [
+    2172,
+    724
+  ],
+  "sourceSheetSHA256": "1e8b2a833470e39aa19a6aa2b53c69aeccff2b619b03c72322269d862d221fec",
+  "canonicalRef": "40401c88fe2c614be84666ff4fce1e4b8ef17583",
+  "notes": "Selected from six composite generations; no resizing. Alpha isolation retains original alpha only within 3px of the assigned >128 connected component. Screen-relative left/right labels; pivots, native 3x, seams and assembly not validated. Do not activate automatically.",
+  "parts": [
+    {
+      "id": "waist",
+      "file": "waist.webp",
+      "png": "waist.png",
+      "sourcePixels": [
+        152,
+        187
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        140,
+        175
+      ],
+      "crop": [
+        208,
+        374,
+        336,
+        537
+      ],
+      "pngSHA256": "5c15dc6b275cb94e6d884e99a2829910d90fbffc5a037879c32ee3200fa11e31",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 9020,
+      "webpSHA256": "f86f43f77e507df775c16e77f2e9b149e21468cf41a2a7d42668ac76f06f72ee"
+    },
+    {
+      "id": "upper-left",
+      "file": "upper-left.webp",
+      "png": "upper-left.png",
+      "sourcePixels": [
+        130,
+        135
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        118,
+        123
+      ],
+      "crop": [
+        66,
+        371,
+        172,
+        482
+      ],
+      "pngSHA256": "a6baa579ae9acaf34b6caec16d2da988339363104a4c74edfc777b8c312addfc",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 4974,
+      "webpSHA256": "8f055bff83b67e9f54dad169b3ea96d9e9137c0ed6f25d41d98d1201216fee19"
+    },
+    {
+      "id": "upper-right",
+      "file": "upper-right.webp",
+      "png": "upper-right.png",
+      "sourcePixels": [
+        128,
+        135
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        116,
+        123
+      ],
+      "crop": [
+        380,
+        372,
+        484,
+        483
+      ],
+      "pngSHA256": "de9dcd10d5ab08c1a13806fca987f59f0aa789453848d03bdada09134d57a1a5",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 4994,
+      "webpSHA256": "f89949438f4c4369ff470ba1905a1960d18cc9417c092a8b19d0762f0d873830"
+    },
+    {
+      "id": "fore-left",
+      "file": "fore-left.webp",
+      "png": "fore-left.png",
+      "sourcePixels": [
+        124,
+        122
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        112,
+        110
+      ],
+      "crop": [
+        67,
+        488,
+        167,
+        586
+      ],
+      "pngSHA256": "e3f4e610b4009e75ae8e4d129ec49ec263bc77a87e17d070fe6fe80aba297698",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 4426,
+      "webpSHA256": "ae70d4d04ffbfd9f34e83e82487fb0dbc6d98d907e606b87e73f50093933a219"
+    },
+    {
+      "id": "fore-right",
+      "file": "fore-right.webp",
+      "png": "fore-right.png",
+      "sourcePixels": [
+        125,
+        122
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        113,
+        110
+      ],
+      "crop": [
+        383,
+        488,
+        484,
+        586
+      ],
+      "pngSHA256": "6960e22af0a72af8a0e8ede59416846d7ffb0609aab472c1473e01c8ffe9ec2a",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 4346,
+      "webpSHA256": "31ac76dcbec419a83284e0fe3a0414a6f5dc4a274169f4408ef810f709167223"
+    },
+    {
+      "id": "thigh-left",
+      "file": "thigh-left.webp",
+      "png": "thigh-left.png",
+      "sourcePixels": [
+        130,
+        146
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        118,
+        134
+      ],
+      "crop": [
+        29,
+        593,
+        135,
+        715
+      ],
+      "pngSHA256": "75ec85009ca0c321a70df7b3e182839267d9a4975fef955194804910780e5a0a",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 5158,
+      "webpSHA256": "66487127a52f1b8d1a5b7d4bf96d800b3257bd8f5d022b6b9a3ec4104b6e2107"
+    },
+    {
+      "id": "thigh-right",
+      "file": "thigh-right.webp",
+      "png": "thigh-right.png",
+      "sourcePixels": [
+        129,
+        146
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        117,
+        134
+      ],
+      "crop": [
+        406,
+        593,
+        511,
+        715
+      ],
+      "pngSHA256": "a9c4bd7d43efe7e1abe7908ecb06e6402f16aaf6b9aeccfba39fa743c72a12fb",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 5264,
+      "webpSHA256": "4c116892c513d6fbe98e44149488c3cf15f84a70b3610812698f23df0ef98b3f"
+    },
+    {
+      "id": "shin-foot-left",
+      "file": "shin-foot-left.webp",
+      "png": "shin-foot-left.png",
+      "sourcePixels": [
+        87,
+        152
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        75,
+        140
+      ],
+      "crop": [
+        176,
+        590,
+        239,
+        718
+      ],
+      "pngSHA256": "2d005785c87dd3fffd00ffa02cea811336c044b72c8251dea1e8659c7583bc9f",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 4410,
+      "webpSHA256": "2e0661f8c300d4fd06c9201e676343e696ba8248f28bbaccba5005a6899b409d"
+    },
+    {
+      "id": "shin-foot-right",
+      "file": "shin-foot-right.webp",
+      "png": "shin-foot-right.png",
+      "sourcePixels": [
+        86,
+        151
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        74,
+        139
+      ],
+      "crop": [
+        300,
+        590,
+        362,
+        717
+      ],
+      "pngSHA256": "7afe3c7f08a32c173867691943725eddadd20b139dff89b47f4af82338b9ff6e",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 4422,
+      "webpSHA256": "daf01732f9d58eec4615d027b5c91efec47407118f75bb2c9d81e932bf7faefc"
+    }
+  ]
+}

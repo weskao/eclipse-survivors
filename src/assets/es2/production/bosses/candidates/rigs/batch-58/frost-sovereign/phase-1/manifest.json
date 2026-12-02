@@ -1,0 +1,47 @@
+{
+  "status": "QA_PENDING",
+  "batch": 58,
+  "boss": "frost-sovereign",
+  "phase": 1,
+  "rigId": "frost-sovereign/phase-1",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "e6cffc29d8948b1b7c55f3259ce60e0ce7a8230f",
+  "notes": "Native generated pixels; dominant connected alpha >=128, 3px fringe, alpha <32 removed, 12px transparent guard. No resizing; segmentation seams and overlap are provisional.",
+  "parts": [
+    {
+      "id": "cloak-study",
+      "file": "cloak-study.webp",
+      "png": "cloak-study.png",
+      "sourcePixels": [
+        431,
+        543
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        419,
+        531
+      ],
+      "crop": [
+        13,
+        480,
+        420,
+        999
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "3e24b598f183426575e1d5b10db79acbc7e4db90af13e39a4cd90c5f04329b77",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "2138e422-cbed-4c8d-9788-fe1798064daa",
+      "sourceSheetPixels": [
+        1536,
+        1024
+      ],
+      "sourceSheetSHA256": "e66acf0ef4079dee0d9c4249e5bb4d045fd2acdb973407c4f8e8462e3a72507c",
+      "reviewNotes": "Alternate high-detail mantle study; fur and shoulder plates integrated; not an approved replacement for cloak-back.",
+      "bytes": 58280,
+      "webpSHA256": "03991ecb0306d6be0dbb122d82d0a0beea6686dd0c7d5990d95d141deff3f039"
+    }
+  ]
+}

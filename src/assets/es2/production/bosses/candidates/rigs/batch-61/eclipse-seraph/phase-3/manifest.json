@@ -1,0 +1,81 @@
+{
+  "status": "QA_PENDING",
+  "batch": 61,
+  "boss": "eclipse-seraph",
+  "phase": 3,
+  "rigId": "eclipse-seraph/phase-3",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "870da08b17d0f4144955cdea49ad066b635b33d1",
+  "notes": "Original-pixel connected-alpha cutouts, 12px guard, no resizing. Independent arc/ribbon studies, not required new gameplay effects.",
+  "parts": [
+    {
+      "id": "ribbon-left",
+      "file": "ribbon-left.webp",
+      "png": "ribbon-left.png",
+      "sourcePixels": [
+        523,
+        513
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        511,
+        501
+      ],
+      "crop": [
+        43,
+        634,
+        542,
+        1123
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "0eed9923fcf6b260ac6c3719749605030c7fa4aa820bc481554c7b94c27e23dc",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "1bce1cb4-830e-4122-8bb4-c3faccf0a47e",
+      "sourceSheetPixels": [
+        1312,
+        1199
+      ],
+      "sourceSheetSHA256": "d7d332769633227228b7866fd02db0606a0bebb723efe0e3e955b11116f536a5",
+      "reviewNotes": "Optional silhouette attachment study only. Compare the actual battle atlas; do not draw over an existing embedded arc/ribbon. No change to gameplay or collision.",
+      "bytes": 40508,
+      "webpSHA256": "7046352a272c949ad839a98158125569689b3af7b65ed224c96e4fe3774401ab"
+    },
+    {
+      "id": "ribbon-right",
+      "file": "ribbon-right.webp",
+      "png": "ribbon-right.png",
+      "sourcePixels": [
+        523,
+        511
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        511,
+        499
+      ],
+      "crop": [
+        771,
+        634,
+        1270,
+        1121
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "1ae9209ef0a313a2f0948e5f5aed3427886ba079ad6d2f236f9a9a989a5fd972",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "1bce1cb4-830e-4122-8bb4-c3faccf0a47e",
+      "sourceSheetPixels": [
+        1312,
+        1199
+      ],
+      "sourceSheetSHA256": "d7d332769633227228b7866fd02db0606a0bebb723efe0e3e955b11116f536a5",
+      "reviewNotes": "Optional silhouette attachment study only. Compare the actual battle atlas; do not draw over an existing embedded arc/ribbon. No change to gameplay or collision.",
+      "bytes": 41568,
+      "webpSHA256": "88ea50b7b4b08af232a99c86f2c48bbe544ac5f71e253b8f35a151f896e3deac"
+    }
+  ]
+}

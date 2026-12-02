@@ -1,0 +1,348 @@
+{
+  "hero": "shadowblade",
+  "direction": 0,
+  "approval": "QA_PENDING",
+  "native3x": false,
+  "atlas": [
+    768,
+    537
+  ],
+  "display": [
+    125.28,
+    140.7
+  ],
+  "reference": [
+    448,
+    448
+  ],
+  "anchor": [
+    224,
+    433
+  ],
+  "poses": [
+    "idle"
+  ],
+  "bones": [
+    {
+      "name": "cape-trail",
+      "parent": 10,
+      "role": "cloth",
+      "pivot": [
+        217,
+        123
+      ],
+      "motion": 0.12,
+      "origin": [
+        32,
+        124
+      ],
+      "rect": [
+        444,
+        4,
+        175,
+        282
+      ]
+    },
+    {
+      "name": "far-thigh",
+      "parent": 10,
+      "role": "thigh",
+      "pivot": [
+        292,
+        256
+      ],
+      "side": 1,
+      "motion": 0.12,
+      "origin": [
+        277,
+        247
+      ],
+      "rect": [
+        461,
+        444,
+        40,
+        73
+      ]
+    },
+    {
+      "name": "far-shin",
+      "parent": 1,
+      "role": "shin",
+      "pivot": [
+        286,
+        327
+      ],
+      "side": 1,
+      "motion": 0.12,
+      "origin": [
+        267,
+        309
+      ],
+      "rect": [
+        153,
+        444,
+        44,
+        89
+      ]
+    },
+    {
+      "name": "far-boot",
+      "parent": 2,
+      "role": "foot",
+      "pivot": [
+        301,
+        416
+      ],
+      "side": 1,
+      "motion": 0.07,
+      "origin": [
+        272,
+        385
+      ],
+      "rect": [
+        658,
+        444,
+        66,
+        44
+      ]
+    },
+    {
+      "name": "far-shoulder-socket",
+      "parent": 10,
+      "role": "weapon-arm",
+      "pivot": [
+        280,
+        118
+      ],
+      "side": 1,
+      "motion": 0
+    },
+    {
+      "name": "far-forearm-socket",
+      "parent": 4,
+      "role": "forearm",
+      "pivot": [
+        301,
+        191
+      ],
+      "side": 1,
+      "motion": 0
+    },
+    {
+      "name": "far-dagger",
+      "parent": 5,
+      "role": "weapon",
+      "pivot": [
+        316,
+        254
+      ],
+      "origin": [
+        307,
+        254
+      ],
+      "rect": [
+        380,
+        444,
+        73,
+        75
+      ]
+    },
+    {
+      "name": "near-thigh",
+      "parent": 10,
+      "role": "thigh",
+      "pivot": [
+        269,
+        259
+      ],
+      "side": 0,
+      "motion": 0.12,
+      "origin": [
+        223,
+        241
+      ],
+      "rect": [
+        627,
+        4,
+        70,
+        92
+      ]
+    },
+    {
+      "name": "near-shin",
+      "parent": 7,
+      "role": "shin",
+      "pivot": [
+        247,
+        329
+      ],
+      "side": 0,
+      "motion": 0.12,
+      "origin": [
+        215,
+        312
+      ],
+      "rect": [
+        205,
+        444,
+        62,
+        84
+      ]
+    },
+    {
+      "name": "near-boot",
+      "parent": 8,
+      "role": "foot",
+      "pivot": [
+        251,
+        431
+      ],
+      "side": 0,
+      "motion": 0.07,
+      "origin": [
+        211,
+        387
+      ],
+      "rect": [
+        580,
+        444,
+        70,
+        53
+      ]
+    },
+    {
+      "name": "body",
+      "parent": -1,
+      "role": "torso",
+      "pivot": [
+        265,
+        239
+      ],
+      "motion": 0.18,
+      "origin": [
+        8,
+        8
+      ],
+      "rect": [
+        4,
+        4,
+        432,
+        432
+      ]
+    },
+    {
+      "name": "hood-head",
+      "parent": 10,
+      "role": "head",
+      "pivot": [
+        271,
+        91
+      ],
+      "motion": 0.15,
+      "origin": [
+        221,
+        16
+      ],
+      "rect": [
+        275,
+        444,
+        97,
+        83
+      ]
+    },
+    {
+      "name": "near-upper",
+      "parent": 10,
+      "role": "weapon-arm",
+      "pivot": [
+        239,
+        120
+      ],
+      "side": 0,
+      "motion": 0.15,
+      "origin": [
+        202,
+        97
+      ],
+      "rect": [
+        509,
+        444,
+        63,
+        73
+      ]
+    },
+    {
+      "name": "near-forearm",
+      "parent": 12,
+      "role": "forearm",
+      "pivot": [
+        225,
+        171
+      ],
+      "side": 0,
+      "motion": 0.14,
+      "origin": [
+        195,
+        156
+      ],
+      "rect": [
+        705,
+        4,
+        53,
+        90
+      ]
+    },
+    {
+      "name": "near-dagger",
+      "parent": 13,
+      "role": "weapon",
+      "pivot": [
+        211,
+        247
+      ],
+      "origin": [
+        91,
+        236
+      ],
+      "rect": [
+        4,
+        444,
+        141,
+        89
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp",
+    "sourceSha256": "31d59cd698560cda6a3913b58b8ae6e0ffb9cf99043028b77a7d8b68cca94a45",
+    "sourceDimensions": [
+      1792,
+      1792
+    ],
+    "canonicalCell": [
+      0,
+      0,
+      448,
+      448
+    ],
+    "effectiveSourceCellPxApprox": 313,
+    "sourceNote": "Canonical active idle frame. Existing frame was interpolated before partition. No new resizing, mirroring or generated pixels.",
+    "stagedPngSha256": "a3107ce839f20dc57ad3307ba4bb84f54c2258aa9ded187a58bb2be67ff0efed",
+    "atlasSha256": "f2078355c663474f914bece70a98090a2ead11781eacae7c9743deab5c06c1bc",
+    "alphaSha256": "f2c3661e2d7a86273bdac80d432009a3515882bf5d635144d367afd37c5504aa",
+    "alphaBounds": [
+      4,
+      4,
+      758,
+      533
+    ],
+    "bytes": 48786,
+    "encoder": "towebp (bare command, default quality 75, lossy RGB, exact decoded alpha)",
+    "gutter": 4,
+    "decodedBytesRgba8": 1649664,
+    "limits": [
+      "The near arm and both dagger blades stay on their source sides. The far arm is partly covered by the body and is represented by stationary sockets.",
+      "Rest-pose partition, not approved movement or replacement production art."
+    ]
+  }
+}

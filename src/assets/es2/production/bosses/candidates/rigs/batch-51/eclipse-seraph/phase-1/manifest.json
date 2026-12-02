@@ -1,0 +1,46 @@
+{
+  "status": "QA_PENDING",
+  "batch": 51,
+  "boss": "eclipse-seraph",
+  "phase": 1,
+  "rigId": "eclipse-seraph/phase-1",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "a235d79f954eec7e6efad05e6c136d95246429e3",
+  "notes": "Original pixels; dominant connected alpha region with 3 px fringe and 12 px guard; screen-relative left/right. No resizing. Waist and front robe are isolated review alternatives; do not stack over integrated clothing. Pivot, density, geometry and visual QA pending.",
+  "parts": [
+    {
+      "id": "robe-front",
+      "file": "robe-front.webp",
+      "png": "robe-front.png",
+      "sourcePixels": [
+        415,
+        306
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        403,
+        294
+      ],
+      "crop": [
+        1137,
+        465,
+        1528,
+        747
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "f8b791ce719e8870613b9369c8a7dd1386d5b38334559b2e80e339c9313a0f04",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "e7c1bb99-e077-4f57-8c69-80ae714cc84d",
+      "sourceSheetPixels": [
+        1536,
+        1024
+      ],
+      "sourceSheetSHA256": "34ccb719d7c43594fec9493ea05295c572c2b40524758f6bd2960b99d86b2d96",
+      "bytes": 31372,
+      "webpSHA256": "3983d13a8ee1ec016f066d1fda1f533b6c5a8d60769f14a0f16bdd75cc8d3866"
+    }
+  ]
+}

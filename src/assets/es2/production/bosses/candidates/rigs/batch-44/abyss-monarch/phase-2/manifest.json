@@ -1,0 +1,98 @@
+{
+  "status": "QA_PENDING",
+  "rigId": "abyss-monarch/phase-2",
+  "boss": "abyss-monarch",
+  "phase": 2,
+  "batch": 44,
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "experimentalOptIn": true,
+  "sourceSheetPixels": [
+    1536,
+    1024
+  ],
+  "sourceSheetSHA256": "30bb045b8d466ee22e60a37d84999efc2d891ea47f569c8147d2863d9cac358c",
+  "sourceGenerationId": "173f6317-c82d-4582-b250-83f4d8827999",
+  "reference": "src/assets/es2/production/bosses/abyss-monarch-phases@3x.webp at a0fb70ad815c6833b24b2fe2d32fdc708d08f841",
+  "notes": "Realistic part studies; connected alpha component >32 with 4px fringe, 12px transparent padding; no resampling. Pivots, anatomy, source edge contact, joints and 3x display density require visual QA. Screen-side naming provisional.",
+  "parts": [
+    {
+      "id": "cloak-back",
+      "file": "cloak-back.webp",
+      "png": "cloak-back.png",
+      "sourceCrop": [
+        3,
+        1,
+        405,
+        319
+      ],
+      "sourcePixels": [
+        426,
+        342
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        414,
+        330
+      ],
+      "sourceEdgeContact": [],
+      "pngSHA256": "f449e896e644b83114930387b4499362ec3022cf38b2dada4431baa66640a9c6",
+      "native3x": "UNVERIFIED",
+      "bytes": 76310,
+      "webpSHA256": "60fdddc7fefc1a9d4d8543d335b0485c525524e8a432ee81162b8979debb24c9"
+    },
+    {
+      "id": "robe-left",
+      "file": "robe-left.webp",
+      "png": "robe-left.png",
+      "sourceCrop": [
+        426,
+        6,
+        555,
+        329
+      ],
+      "sourcePixels": [
+        153,
+        347
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        141,
+        335
+      ],
+      "sourceEdgeContact": [],
+      "pngSHA256": "f1b988640df250ccd851f70da93b2dcdbfb94de03187565f11e118853833e635",
+      "native3x": "UNVERIFIED",
+      "bytes": 26292,
+      "webpSHA256": "c6e1aca5525db98314281b7f2e2bc68152a9c523c27faf63c81cf5eaab23c919"
+    },
+    {
+      "id": "robe-right",
+      "file": "robe-right.webp",
+      "png": "robe-right.png",
+      "sourceCrop": [
+        586,
+        5,
+        708,
+        330
+      ],
+      "sourcePixels": [
+        146,
+        349
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        134,
+        337
+      ],
+      "sourceEdgeContact": [],
+      "pngSHA256": "f619a4346ddf588657044aab39a231eda72c2ca4d81c5f8b97725d35d3a16bbd",
+      "native3x": "UNVERIFIED",
+      "bytes": 25346,
+      "webpSHA256": "cd3c9a91f90cd0ca3afefc4f2f8d19bfe8bdfb4ee3f6299c8fcf7135b85ac49c"
+    }
+  ]
+}

@@ -3,6 +3,19 @@ import { ACCESSIBILITY_STORAGE_KEY, DEFAULT_ACCESSIBILITY_PREFERENCES, createAcc
 import { applyPresentation, resolvePresentationPolicy } from './presentation'
 
 describe('accessibility preferences', () => {
+  it('persists one opt-in boss animation switch and resets safely for old saves', () => {
+    const values = new Map<string, string>()
+    const storage = { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value) } }
+    const controller = createAccessibilityPreferencesController(storage)
+    expect(controller.current.bossSkeletalAnimation).toBe(false)
+    expect(resolvePresentationPolicy(controller.current).bossSkeletalAnimation).toBe(false)
+    controller.update({ bossSkeletalAnimation: true })
+    expect(resolvePresentationPolicy(createAccessibilityPreferencesController(storage).current).bossSkeletalAnimation).toBe(true)
+    controller.update({ bossSkeletalAnimation: false })
+    expect(resolvePresentationPolicy(controller.current).bossSkeletalAnimation).toBe(false)
+    expect(loadAccessibilityPreferences({ getItem: () => '{"bossSkeletalAnimation":"true"}', setItem: vi.fn() }).bossSkeletalAnimation).toBe(false)
+  })
+
   it('keeps legacy behavior by default and safely ignores corrupt storage', () => {
     expect(DEFAULT_ACCESSIBILITY_PREFERENCES.quality).toBe('auto')
     expect(DEFAULT_ACCESSIBILITY_PREFERENCES.showDamageNumbers).toBe(true)
