@@ -19,14 +19,22 @@ for (const [engine, driver] of [['chromium', chromium], ['webkit', webkit]]) {
         await page.goto(target, { waitUntil: 'domcontentloaded' })
         await page.locator('.es2-start').waitFor({ state: 'visible', timeout: 30000 })
         await page.evaluate(() => document.fonts.ready)
-        for (const [width, height] of [[402, 874], [402, 690], [874, 402], [640, 320], [932, 430], [402, 874]]) {
+        // Simulate dynamic safe-area changes independently of the viewport height;
+        // desktop Playwright cannot open an actual browser-owned Gemini panel.
+        for (const [width, height, safeBottom] of [
+          [402, 874, 0], [402, 690, 0], [402, 690, 34], [402, 874, 0],
+          [874, 402, 0], [874, 342, 21], [874, 402, 0], [640, 320, 0],
+          [932, 430, 0], [402, 874, 0],
+        ]) {
           await page.setViewportSize({ width, height })
-          const label = engine + '-' + locale + '-' + width + 'x' + height
+          await page.locator('.es2-menu').evaluate((el, inset) =>
+            el.style.setProperty('--es2-lobby-safe-bottom', inset + 'px'), safeBottom)
+          const label = engine + '-' + locale + '-' + width + 'x' + height + '-safe' + safeBottom
           // Wait for resize delivery, then assert the painted layout uses the entire visible viewport.
           await page.waitForFunction(() => {
             const root = document.querySelector('.es2-menu')
             return root && Math.abs(root.getBoundingClientRect().bottom -
-              (visualViewport?.height ?? innerHeight)) <= 2
+              ((visualViewport?.offsetTop ?? 0) + (visualViewport?.height ?? innerHeight))) <= 2
           })
           for (const screen of ['heroes', 'modes']) {
             assert.equal(await page.locator('.es2-menu').getAttribute('data-es2-menu-page'), screen)
@@ -39,6 +47,7 @@ for (const [engine, driver] of [['chromium', chromium], ['webkit', webkit]]) {
                 rootBottom: root.getBoundingClientRect().bottom,
                 visibleBottom: (visualViewport?.offsetTop ?? 0) + (visualViewport?.height ?? innerHeight),
                 dockBottom: d.bottom, dockTop: d.top, scrollBottom: s.bottom,
+                safePadding: parseFloat(getComputedStyle(dock).paddingBottom),
                 buttons: [...dock.querySelectorAll('button')].map(button => {
                   const r = button.getBoundingClientRect()
                   return { height: r.height, width: r.width, top: r.top, bottom: r.bottom,
@@ -52,9 +61,10 @@ for (const [engine, driver] of [['chromium', chromium], ['webkit', webkit]]) {
             assert.ok(Math.abs(layout.rootBottom - layout.visibleBottom) <= 2 &&
               Math.abs(layout.dockBottom - layout.visibleBottom) <= 2 &&
               Math.abs(layout.scrollBottom - layout.dockTop) <= 2, detail)
+            assert.equal(layout.safePadding, Math.max(safeBottom, width > height ? 2 : 6), detail)
             assert.equal(layout.buttons.length, 2, detail)
             assert.ok(layout.buttons.every(b => b.height >= 44 && b.width >= 44 && b.hit && b.fits &&
-              b.top >= layout.dockTop - 1 && b.bottom <= layout.visibleBottom + 1), detail)
+              b.top >= layout.dockTop - 1 && b.bottom <= layout.visibleBottom - safeBottom + 1), detail)
             if (width > height) {
               assert.ok(layout.buttons.every(b => b.padding <= 3.1), detail)
               assert.ok(Math.abs(layout.buttons[0].height - layout.buttons[1].height) <= 1, detail)

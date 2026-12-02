@@ -67,23 +67,38 @@ function toggleExpeditionPage(): void {
   void nextTick(() => { if (menu.value) menu.value.scrollTop = 0 })
 }
 const lobby = useTemplateRef('lobby')
-// Mobile browser chrome can change the visible viewport before CSS dvh catches up.
-// Only the mounted lobby owns this listener; pinch zoom retains native CSS sizing.
+// Browser-owned chrome is not DOM: follow the geometry exposed by the browser,
+// and let CSS env() independently handle the current device/edge-to-edge inset.
 watchPostEffect(onCleanup => {
   const root = lobby.value
   const viewport = window.visualViewport
   if (!root || !viewport) return
-  const sync = () => {
-    const height = viewport.scale === 1 && Number.isFinite(viewport.height) && viewport.height > 0
-      ? Math.floor(viewport.height) + 'px' : ''
-    const property = '--es2-lobby-viewport-height'
-    if (root.style.getPropertyValue(property) === height) return
-    if (height) root.style.setProperty(property, height)
+  const set = (property: string, value: string) => {
+    if (root.style.getPropertyValue(property) === value) return
+    if (value) root.style.setProperty(property, value)
     else root.style.removeProperty(property)
+  }
+  const sync = () => {
+    const valid = viewport.scale === 1 && Number.isFinite(viewport.height) &&
+      viewport.height > 0 && Number.isFinite(viewport.offsetTop)
+    // Round both edges inward so the dock never falls into a fractional occlusion.
+    const top = Math.max(0, Math.ceil(viewport.offsetTop))
+    const height = Math.floor(viewport.offsetTop + viewport.height) - top
+    const usable = valid && height > 0
+    set('--es2-lobby-viewport-top', usable ? top + 'px' : '')
+    set('--es2-lobby-viewport-height', usable ? height + 'px' : '')
   }
   sync()
   viewport.addEventListener('resize', sync)
-  onCleanup(() => viewport.removeEventListener('resize', sync))
+  viewport.addEventListener('scroll', sync)
+  window.addEventListener('resize', sync)
+  window.addEventListener('pageshow', sync)
+  onCleanup(() => {
+    viewport.removeEventListener('resize', sync)
+    viewport.removeEventListener('scroll', sync)
+    window.removeEventListener('resize', sync)
+    window.removeEventListener('pageshow', sync)
+  })
 })
 const menu = useTemplateRef('menu')
 watch(() => props.archiveView, async () => {
