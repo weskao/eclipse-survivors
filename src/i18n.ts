@@ -1431,6 +1431,8 @@ const english = new Map<string, string>([
 , ["消耗 6 經驗","Spend 6 experience"]
 , ["恢復 24 生命","Restore 24 HP"]
 , ["詛咒祭壇","Cursed Altar"]
+, ["誓約危險環・中央安全","Oath hazard ring · safe center"]
+, ["誓約危險區・撤離","Oath danger zone · move out"]
 , ["喚起詛咒","Invoke the curse"]
 , ["犧牲 18 生命","Sacrifice 18 HP"]
 , ["獲得 15 秒詛咒之力","Gain cursed might for 15 seconds"]

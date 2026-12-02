@@ -6,6 +6,7 @@ import { burst } from './fx'
 import { compactXpGems } from './xp-gems'
 import { attack, hit, victoryConditionMet } from './combat'
 import { resolveBodyContact } from './body-contact'
+import { tickOathWorld } from './content/difficulty/oath-world'
 import { flushHallFeedback, hallAttackDelay, tickHall, withHallSource } from './content/meta/hall-runtime'
 import type { ContentRegistry } from './content/registry'
 import type { FactionBridge } from './content/enemies/integration'
@@ -235,6 +236,8 @@ export function step(s: GameState, dt: number, input: MoveInput, hooks: GameHook
   tickEnemyProjectiles(s, dt, hooks)
   factions?.tick(s, dt, hooks)
   resolveBodyContact(s, hooks, factions?.runtime.enemies)
+  if (hero.hp <= 0 || s.mode !== 'play') return
+  if (s.difficulty && 'oaths' in s.difficulty) tickOathWorld(s, hooks, 17)
   if (hero.hp <= 0 || s.mode !== 'play') return
   tickSkills(s, dt, hooks, factions)
   moveShots(s, hero, dt, hooks, factions)

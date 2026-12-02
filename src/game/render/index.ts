@@ -5,6 +5,7 @@ import type { VisualPresentationPolicy } from '../content/accessibility/presenta
 import type { BossEncounterController } from '../content/bosses/controller'
 import type { FactionBridge } from '../content/enemies/integration'
 import { drawBossImpacts, drawBossTelegraphs, preloadBossAttackArt } from '../content/bosses/render'
+import { drawOathWorld } from '../content/difficulty/oath-render'
 import { buildBiomeArt, type BiomeArt } from './biome-art'
 import { currentSceneInfo } from '../state'
 import type { ContentVisualFx, GameState, Hero, Mob } from '../types'
@@ -170,6 +171,7 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
   }
   drawStars(ctx, s, ox, oy, reduced, assets.gems)
   const projectiles = sharedProjectileSprites()
+  if (s.oathWorld) drawOathWorld(ctx, s, ox, oy, reduced || !!policy?.reduceFlashing)
   drawEnemyTelegraphs(ctx, s, ox, oy, reduced)
   const bossSnapshot = assets.bosses?.snapshot(s)
   const vfxFrame: VfxFrame | undefined = bossSnapshot?.id && assets.pixiVfx ? { ctx, snapshot: bossSnapshot, ox, oy, width: W, height: H, dpr, reduced, policy } : undefined

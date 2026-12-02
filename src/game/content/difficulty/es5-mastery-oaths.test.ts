@@ -80,3 +80,15 @@ it('resolves Eternal Hunter only in compatible mastery modes with two candidate 
     expect(()=>resolveMasteryRunConfig(mode,'d3',['d3'],['eternal-hunter'])).toThrow()
   expect(()=>resolveMasteryRunConfig('standard','d3',['d3'],['eternal-hunter','eternal-hunter'])).toThrow()
 })
+
+it('admits A07 and A10 only as mutually exclusive Standard candidates, with effective points and no stat change',()=>{
+  const base=resolveMasteryRunConfig('standard','d3',['d3'],[])
+  for(const [id,bonus] of [['soul-sanctum',.21],['eclipse-corruption',.24]] as const){
+    const config=resolveMasteryRunConfig('standard','d3',['d3'],[id])
+    expect(config.modifiers).toEqual(base.modifiers)
+    expect(config.eligibleRewardBonus).toBeCloseTo(bonus)
+    for(const mode of ['quick','endless','boss-rush','chaos-arena','relic-hunt'] as const)
+      expect(()=>resolveMasteryRunConfig(mode,'d3',['d3'],[id])).toThrow()
+  }
+  expect(()=>resolveMasteryRunConfig('standard','d3',['d3'],['soul-sanctum','eclipse-corruption'])).toThrow()
+})

@@ -55,6 +55,11 @@ export function resolveMasteryRunConfig(mode: RunModeId, difficulty: MasteryDiff
   let chaosGate=false
   let eternalHunter=false
   for(const id of requested) {
+    if (id==='soul-sanctum' || id==='eclipse-corruption') {
+      if (mode!=='standard' || requested.includes(id==='soul-sanctum'?'eclipse-corruption':'soul-sanctum')) throw new RangeError('Environmental oath incompatible')
+      points+=config.environmentOathCandidates[id].points
+      continue
+    }
     if (id==='eternal-hunter') {
       if (mode!=='standard' && mode!=='endless' && mode!=='challenge') throw new RangeError('Oath incompatible with mode')
       eternalHunter=true

@@ -88,6 +88,28 @@
     "maxShare": 0.5,
     "pursuitKinds": ["shadow-assassin", "phantom"]
   },
+  "environmentOathCandidates": {
+    "soul-sanctum": {
+      "points": 2,
+      "firstWarningAt": 8,
+      "periodSeconds": 14,
+      "warningSeconds": 1.8,
+      "releaseVisualSeconds": 0.4,
+      "radius": 110,
+      "innerRadius": 58,
+      "damage": 10
+    },
+    "eclipse-corruption": {
+      "points": 3,
+      "firstWarningAt": 8,
+      "periodSeconds": 12,
+      "warningSeconds": 1.8,
+      "releaseVisualSeconds": 0.4,
+      "radius": 140,
+      "innerRadius": 72,
+      "damage": 12
+    }
+  },
   "oathRewardPerPoint": 0.03,
   "oathPointCap": 12,
   "masteryRewardCap": 0.76
