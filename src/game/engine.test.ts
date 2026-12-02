@@ -3,6 +3,7 @@ import { createEngine, type Engine } from './engine'
 import { createMetaProgressionStore, META_V3_HEAD_KEY, META_V3_SLOT_KEYS } from './content/meta/store'
 import type { AudioSystem } from './audio/types'
 import { DURATION } from './constants'
+import { sampleHeroAnimation } from './render/animation'
 import { seeded, setRandom } from './math'
 import { inventorySnapshot } from './content/relics/runtime'
 import type { GameMode, SfxCue, UpgradeId } from './types'
@@ -893,6 +894,134 @@ describe('guarded hero rig action QA', () => {
         for (let i = 0; i < 24 && engine.testApi.heroRigAction!.damageDelta <= 0; i++) engine.advance(1 / 60)
         expect(engine.testApi.heroRigAction!.damageDelta).toBeGreaterThan(0)
       }
+    })
+  })
+
+  it('rejects natural-cycle QA without both DEV flags or with invalid gameplay input', () => {
+    engine.selectHero('knight')
+    engine.selectRunMode('standard')
+    engine.start()
+    const hero = engine.state.hero!
+    const enemies = engine.state.mobs.slice()
+    const attack = hero.attack
+    expect(engine.testApi.prepareHeroRigAttackCycle(0)).toBe(false)
+    qaUrl('?es4HeroRigActionQa=1', () => expect(engine.testApi.prepareHeroRigAttackCycle(4)).toBe(false))
+    qaUrl(flags, () => {
+      expect(engine.testApi.prepareHeroRigAttackCycle(8)).toBe(false)
+      vi.stubEnv('DEV', false)
+      try { expect(engine.testApi.prepareHeroRigAttackCycle(4)).toBe(false) }
+      finally { vi.unstubAllEnvs() }
+      hero.inv = 0.2
+      expect(engine.testApi.prepareHeroRigAttackCycle(4)).toBe(false)
+      expect(hero.inv).toBe(0.2)
+      hero.inv = 0
+      engine.togglePause()
+      expect(engine.testApi.prepareHeroRigAttackCycle(4)).toBe(false)
+      engine.togglePause()
+    })
+    expect(hero.attack).toBe(attack)
+    expect(engine.state.mobs).toEqual(enemies)
+    expect(engine.testApi.heroRigAction).toBeNull()
+  })
+
+  it.each([
+    ['knight', 0, 'swipes', 'attack'],
+    ['ranger', 5, 'shots', 'attack'],
+    ['wizard', 1, 'shots', 'cast'],
+    ['shadowblade', 6, 'swipes', 'attack'],
+    ['spirit-summoner', 3, 'shots', 'cast'],
+    ['crimson-paladin', 7, 'swipes', 'attack'],
+  ] as const)('observes clean windup/hold and a natural %s release', (heroId, direction, evidence, releasePose) => {
+    qaUrl(flags, () => {
+      engine.selectHero(heroId)
+      engine.selectRunMode('standard')
+      engine.start()
+      const hero = engine.state.hero!
+      const transientSizes = () => [engine.state.fx.length, engine.state.impactWaves.length,
+        engine.state.numberFx.length, engine.state.lightningFx.length, engine.state.content.effects.length]
+      const initial = transientSizes()
+      audio.cues.length = 0
+      expect(engine.testApi.prepareHeroRigAttackCycle(direction)).toBe(true)
+      const primed = engine.testApi.heroRigAction!
+      const cooldown = hero.attack
+      const baselineHp = primed.targetHp
+      const start = engine.state.worldClock
+      expect(cooldown).toBeCloseTo(hero.delay)
+      expect(primed).toMatchObject({ pose: releasePose, direction, shots: [], swipes: [], damageDelta: 0 })
+      expect(transientSizes()).toEqual(initial)
+      expect(engine.state.mobs[0]!.hit).toBe(0)
+      expect(audio.cues).toEqual([])
+      expect(primed.actionPhase).toBeUndefined()
+      if (heroId === 'spirit-summoner') expect(primed.companions).toContain('wisp')
+      sampleHeroAnimation(engine.state, hero)
+      const prep = new Map<string, number[]>()
+      let released: typeof primed | undefined
+      const tick = 1 / 120
+      for (let i = 0; i < 100; i++) {
+        engine.advance(tick)
+        const frame = engine.testApi.heroRigAction!
+        const rendered = sampleHeroAnimation(engine.state, hero)
+        if (frame.actionStage === 'windup' || frame.actionStage === 'hold') {
+          expect(frame).toMatchObject({ pose: 'idle', direction, shots: [], swipes: [], targetHp: baselineHp, damageDelta: 0 })
+          expect(rendered).toMatchObject({ pose: 'idle', direction, actionStage: frame.actionStage, actionPhase: frame.actionPhase })
+          const box = prep.get(frame.actionStage) ?? []
+          expect(frame.actionPhase).toBeDefined()
+          box.push(frame.actionPhase!)
+          prep.set(frame.actionStage, box)
+        }
+        if (frame[evidence].length) { released = frame; break }
+      }
+
+      expect([...prep.keys()]).toEqual(['windup', 'hold'])
+      for (const values of prep.values()) {
+        expect(values.length).toBeGreaterThanOrEqual(2)
+        expect(values.every((value, i) => value >= 0 && value <= 1 && (i === 0 || value > values[i - 1]!))).toBe(true)
+      }
+      expect(released).toMatchObject({ pose: releasePose, direction, actionStage: 'release' })
+      expect(released?.actionPhase).toBeUndefined()
+      expect(released?.[evidence][0]?.direction).toBe(direction)
+      expect(audio.cues).toContain(engine.state.choice)
+      const elapsed = engine.state.worldClock - start
+      expect(elapsed).toBeGreaterThanOrEqual(cooldown - 1e-9)
+      expect(elapsed).toBeLessThanOrEqual(cooldown + tick + 1e-9)
+      for (let i = 0; i < 160 && engine.testApi.heroRigAction!.damageDelta <= 0; i++) engine.advance(tick)
+      expect(engine.testApi.heroRigAction!.damageDelta).toBeGreaterThan(0)
+      expect(engine.testApi.heroRigAction!.targetHp).toBeLessThan(baselineHp)
+    })
+  })
+
+  it('keeps Summoner QA targets outside real wisp range in all eight octants', () => {
+    qaUrl(flags, () => {
+      engine.selectHero('spirit-summoner')
+      engine.selectRunMode('standard')
+      for (let direction = 0; direction < 8; direction++) {
+        engine.start()
+        expect(engine.testApi.prepareHeroRigAttackCycle(direction)).toBe(true)
+        const hero = engine.state.hero!
+        const target = engine.state.mobs[0]!
+        const distance = Math.hypot(target.x - hero.x, target.y - hero.y)
+        expect(distance).toBeGreaterThan(330)
+        expect(distance).toBeLessThan(hero.range + target.r)
+        expect(engine.testApi.heroRigAction).toMatchObject({ direction, companions: ['wisp'], shots: [], damageDelta: 0 })
+      }
+    })
+  })
+
+  it('keeps a natural-cycle QA run disposable after restaging its observation', () => {
+    qaUrl(flags, () => {
+      engine.selectHero('knight')
+      engine.selectRunMode('standard')
+      engine.start()
+      expect(engine.testApi.prepareHeroRigAttackCycle(4)).toBe(true)
+      expect(engine.testApi.prepareHeroRigAction(4, 'special')).toBe(true)
+      for (let i = 0; i < 25; i++) engine.advance(1 / 60)
+      const writes = vi.spyOn(Storage.prototype, 'setItem')
+      try {
+        expect(engine.testApi.prepareHeroRigImpact(4, 'death')).toBe(true)
+        expect(engine.ui.runResult?.victory).toBe(false)
+        expect(engine.ui.rewards).toBeNull()
+        expect(writes).not.toHaveBeenCalled()
+      } finally { writes.mockRestore() }
     })
   })
 
