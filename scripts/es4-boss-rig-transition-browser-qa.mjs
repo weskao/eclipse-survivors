@@ -17,6 +17,8 @@ const browser = await chromium.launch({
 const results = []
 const experimental = process.env.BOSS_RIG_TRANSFORM_QA === '1'
 const missing = process.env.BOSS_RIG_TRANSFORM_MISSING === '1'
+const entry = process.env.BOSS_RIG_ENTRY_QA === '1'
+const missingEntry = process.env.BOSS_RIG_ENTRY_MISSING === '1'
 const portrait = process.env.BOSS_RIG_QA_VIEWPORT === 'portrait'
 await mkdir(output, { recursive: true })
 try {
@@ -29,16 +31,19 @@ try {
     for (const [key, value] of Object.entries({ showcase: '1', es2BossArtQa: id, bossPhaseVideoQa: '1', es4HeroRigQa: '1' }))
       url.searchParams.set(key, value)
     if (experimental) url.searchParams.set('es4BossTransformQa', '1')
+    if (entry) url.searchParams.set('es4BossEntryRigQa', '1')
+    if (missingEntry) await page.route('**/candidates/rigs/**/phase-2/torso.webp', route => route.abort())
     if (missing) await page.route('**/candidates/rigs/**/phase-3/*.webp', route => route.abort())
     try {
       await page.goto(url.href, { waitUntil: 'domcontentloaded' })
       await page.locator('.es2-start').click({ timeout: 30000 })
       await page.waitForFunction(() => window.__test?.mode === 'play')
       assert.equal(await page.evaluate(id => window.__test.stageBossRigCandidateQa(id, 1), id), true)
-      const first = await page.waitForFunction(id => {
+      const first = await page.waitForFunction(({ id, waitEntry, waitFinal }) => {
         const f = window.__test?.bossRigQa
-        return f?.id === id && f.phase === 1 && f.renderer === 'pixi-rig' ? f : null
-      }, id, { timeout: 35000 }).then(h => h.jsonValue())
+        return f?.id === id && f.phase === 1 && f.renderer === 'pixi-rig' &&
+          (!waitEntry || f.entryTransitionReady) && (!waitFinal || f.finalTransitionReady) ? f : null
+      }, { id, waitEntry: entry && !missingEntry, waitFinal: experimental && !missing }, { timeout: 35000 }).then(h => h.jsonValue())
 
       const phases = []
       for (const phase of [2, 3]) {
@@ -47,8 +52,9 @@ try {
           const f = window.__test?.bossRigQa
           return f?.id === id && f.phase === phase && f.pose === 'transform' ? f : null
         }, { id, phase }, { timeout: 8000 }).then(h => h.jsonValue())
-        const expected = experimental && !missing && phase === 3 ? 'pixi-rig' : 'phase-atlas'
-        assert.equal(transform.renderer, expected)
+        const rigExpected = phase === 2 ? entry && !missingEntry : experimental && !missing
+        const expected = rigExpected ? 'pixi-rig' : 'phase-atlas'
+        assert.equal(transform.renderer, expected, `${id} P${phase} first visible transform frame`)
         assert.equal(transform.eligible, expected === 'pixi-rig')
         let sample
         if (expected === 'pixi-rig') {
@@ -60,7 +66,7 @@ try {
             return { receipt: f, png: canvas?.toDataURL('image/png') }
           }, { id, phase }, { timeout: 5000 }).then(h => h.jsonValue())
           assert.ok(sample.png?.startsWith('data:image/png;base64,'))
-          await writeFile(output + '/' + id + '-phase-3-reveal.png', Buffer.from(sample.png.split(',')[1], 'base64'))
+          await writeFile(output + '/' + id + '-phase-' + phase + '-reveal.png', Buffer.from(sample.png.split(',')[1], 'base64'))
         }
         const steady = await page.waitForFunction(({ id, phase, frame }) => {
           const f = window.__test?.bossRigQa
@@ -75,6 +81,6 @@ try {
     } finally { await page.close() }
   }
   await writeFile(output + '/evidence.json', JSON.stringify({
-    status: 'QA_PENDING', description: 'Real encounter HP transitions. A render receipt is not visual approval.', experimental, missing, portrait, results,
+    status: 'QA_PENDING', description: 'Real encounter HP transitions. A render receipt is not visual approval.', experimental, missing, entry, missingEntry, portrait, results,
   }, null, 2) + '\n')
 } finally { await browser.close() }

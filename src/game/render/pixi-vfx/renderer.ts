@@ -7,7 +7,7 @@ import type { BossAttackId } from '../../content/bosses/definitions'
 import { MAX_BOSS_IMPACTS, MAX_BOSS_PROJECTILES } from '../../content/bosses/controller'
 import { impactGeometry, visibleImpact, type ImpactGeometry } from './plan'
 import type { BossRigFrame, HeroVfxFrame, VfxFrame } from './bridge'
-import { isBossRigCandidate, selectBossRigForFrame, type BossRigPart, type BossRigCandidateId, type BossRigRenderId } from './boss-rig'
+import { isBossRigCandidate, selectBossRigForFrame, type BossRigPart, type BossRigRenderId } from './boss-rig'
 import { createBossRig, loadBossRigImages } from './boss-rig-pixi'
 import { heroSpecialImages } from '../es2/hero-special-vfx'
 import {
@@ -18,7 +18,7 @@ import { choreography, particlePose, particleFrame, releaseEnvelope, type Partic
 export interface PixiBossRenderer {
   projectiles(frame: VfxFrame): boolean; impacts(frame: VfxFrame): boolean; lastReleaseIds(): readonly BossAttackId[]
   heroSpecial(frame: HeroVfxFrame): boolean; bossPhase(frame: VfxFrame): boolean; bossRig?(frame: BossRigFrame): boolean; dispose(): void
-  prepareBossRigCandidate(id: BossRigCandidateId): boolean
+  prepareBossRigQa(id: BossRigRenderId): boolean
 }
 type Surface = Pick<VfxFrame, 'ctx' | 'width' | 'height' | 'dpr'>
 // Bound the caster and distant arrow impacts, including their trailing sprites.
@@ -303,7 +303,7 @@ export async function createPixiBossRenderer(): Promise<PixiBossRenderer> {
     return rigs.has(id)
   }
   function bossRig(f: BossRigFrame): boolean {
-    const id = selectBossRigForFrame(f.policy?.bossSkeletalAnimation === true, f.reduced, f.snapshot, f.candidateQa, f.finalTransformQa, f.finalDefeatQa)
+    const id = selectBossRigForFrame(f.policy?.bossSkeletalAnimation === true, f.reduced, f.snapshot, f.candidateQa, f.finalTransformQa, f.finalDefeatQa, f.entryTransformQa)
     if (!id || !prepare(f) || !requestRig(id)) return false
     const rig = rigs.get(id)
     if (!rig || !Number.isFinite(f.size) || f.size <= 0) return false
@@ -312,7 +312,7 @@ export async function createPixiBossRenderer(): Promise<PixiBossRenderer> {
     rig.root.visible = true
     try {
       const painted = composite(f, -f.x, -f.y)
-      if (import.meta.env.DEV && painted && f.candidateQa && f.reportPaintTop) {
+      if (import.meta.env.DEV && painted && (f.candidateQa || f.entryTransformQa) && f.reportPaintTop) {
         // The body is already drawn: QA bounds failure must never force an
         // additional classic draw. Bounds use CSS coordinates, not device pixels.
         try {
@@ -323,7 +323,7 @@ export async function createPixiBossRenderer(): Promise<PixiBossRenderer> {
       return painted
     } finally { rig.root.visible = false }
   }
-  return { bossRig, bossPhase, prepareBossRigCandidate: (id: BossRigCandidateId) => import.meta.env.DEV && requestRig(id), projectiles, impacts: release, lastReleaseIds: () => lastReleaseIds, heroSpecial, dispose() {
+  return { bossRig, bossPhase, prepareBossRigQa: (id: BossRigRenderId) => import.meta.env.DEV && requestRig(id), projectiles, impacts: release, lastReleaseIds: () => lastReleaseIds, heroSpecial, dispose() {
     if (disposed) return
     disposed = true
     canvas.removeEventListener('webglcontextlost', onLost)

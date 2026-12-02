@@ -24,6 +24,12 @@ export type FrostBossRigCandidateId = 'frost-sovereign/phase-1' | 'frost-soverei
 export type BossRigCandidateId = SeraphBossRigCandidateId | AbyssBossRigCandidateId | TitanBossRigCandidateId | FrostBossRigCandidateId
 export type BossRigRenderId = BossRigId | BossRigCandidateId
 
+export function bossRigPrototypeIdFor(id: BossSnapshot['id']): BossRigId | null {
+  if (id === 'abyss-monarch' || id === 'frost-sovereign' || id === 'infernal-titan' || id === 'eclipse-seraph')
+    return `${id}/phase-2`
+  return null
+}
+
 export function bossRigCandidateIdFor(boss: BossSnapshot['id'], phase: BossSnapshot['phase']): BossRigCandidateId | null {
   if ((boss !== 'eclipse-seraph' && boss !== 'abyss-monarch' && boss !== 'infernal-titan' && boss !== 'frost-sovereign') || (phase !== 1 && phase !== 3)) return null
   return `${boss}/phase-${phase}`
@@ -56,13 +62,19 @@ export function selectBossRigCandidate(
 
 /** Explicit DEV candidate selection is never inferred from the persisted preference. */
 export function selectBossRigForFrame(
-  enabled: boolean, reduced: boolean, snapshot: BossSnapshot, candidate?: BossRigCandidateId, finalTransformQa = false, finalDefeatQa = false,
+  enabled: boolean, reduced: boolean, snapshot: BossSnapshot, candidate?: BossRigCandidateId, finalTransformQa = false, finalDefeatQa = false, entryTransformQa?: BossRigId | false,
 ): BossRigRenderId | null {
   const body = snapshot.bodyMotion
   if (import.meta.env.DEV && !reduced && snapshot.phase === 3 && body?.phase === 3 &&
       ((finalTransformQa && body.pose === 'transform') || (finalDefeatQa && body.pose === 'death')) &&
       Number.isFinite(body.progress) && body.progress >= 0 && body.progress <= 1 &&
       candidate && candidate === bossRigCandidateIdFor(snapshot.id, 3)) return candidate
+  if (import.meta.env.DEV && snapshot.phase === 2 && entryTransformQa !== undefined) {
+    if (!entryTransformQa || reduced || entryTransformQa !== bossRigPrototypeIdFor(snapshot.id) ||
+        body?.phase !== 2 || body.pose === 'death' || !Number.isFinite(body.progress) ||
+        body.progress < 0 || body.progress > 1) return null
+    return entryTransformQa
+  }
   return selectBossRigCandidate(candidate, reduced, snapshot) ?? selectBossRig(enabled, reduced, snapshot)
 }
 
@@ -71,11 +83,7 @@ export function selectBossRig(enabled: boolean, reduced: boolean, snapshot: Boss
   const body = snapshot.bodyMotion
   if (!enabled || reduced || !body || !Number.isFinite(body.progress) || body.phase !== snapshot.phase) return null
   if (body.phase !== 2 || body.pose === 'death' || body.pose === 'transform') return null
-  if (snapshot.id === 'abyss-monarch') return 'abyss-monarch/phase-2'
-  if (snapshot.id === 'frost-sovereign') return 'frost-sovereign/phase-2'
-  if (snapshot.id === 'infernal-titan') return 'infernal-titan/phase-2'
-  if (snapshot.id === 'eclipse-seraph') return 'eclipse-seraph/phase-2'
-  return null
+  return bossRigPrototypeIdFor(snapshot.id)
 }
 
 export function sampleBossRig(body: BossBodyMotion, seconds: number) {

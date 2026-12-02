@@ -5,7 +5,7 @@ import type { ContentRegistry } from '../content/registry'
 import type { VisualPresentationPolicy } from '../content/accessibility/presentation'
 import type { BossBodyPose, BossEncounterController } from '../content/bosses/controller'
 import type { BossId } from '../content/bosses/definitions'
-import { bossRigCandidateIdFor, selectBossRigForFrame, type BossRigCandidateId } from './pixi-vfx/boss-rig'
+import { bossRigCandidateIdFor, bossRigPrototypeIdFor, selectBossRigForFrame, type BossRigCandidateId, type BossRigId } from './pixi-vfx/boss-rig'
 import type { FactionBridge } from '../content/enemies/integration'
 import { drawBossImpacts, drawBossTelegraphs, preloadBossAttackArt } from '../content/bosses/render'
 import { buildBiomeArt, type BiomeArt } from './biome-art'
@@ -57,11 +57,14 @@ export interface BossRigQaFrame {
   readonly enabled: boolean
   readonly reduced: boolean
   readonly eligible: boolean
+  readonly entryTransitionReady?: boolean
+  readonly finalTransitionReady?: boolean
 }
 
 export interface RenderAssets {
   bossRigQa?: (frame: BossRigQaFrame) => void
   bossRigCandidateQa?: (boss: Mob) => BossRigCandidateId | undefined
+  bossRigEntryTransitionQa?: WeakMap<Mob, boolean>
   bossRigFinalTransitionQa?: WeakMap<Mob, boolean>
   bossRigDeathQa?: (boss: Mob) => boolean
   bossRigFinalDefeatQa?: { lastPaint: WeakMap<Mob, number>; choice: WeakMap<Mob, boolean> }
@@ -241,6 +244,7 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
       || undefined
     let candidateForPhase = candidateQa === (bossId + '/phase-' + phase) ? candidateQa : undefined
     let finalTransformQa = false
+    let finalTransitionReady: boolean | undefined
     // Only an explicitly staged P1 encounter can opt into the P3 choreography.
     // Latch the choice on the first P3 frame: a late texture cannot replace a
     // visible classic transition halfway through or pop in just after it.
@@ -249,15 +253,29 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
       candidateQa === bossRigCandidateIdFor(bossId ?? null, 1) ? bossRigCandidateIdFor(bossId ?? null, 3) : null
     if (review && boss && finalCandidate) {
       if (phase === 1 || phase === 2) {
-        if (!reduced) assets.pixiVfx?.prepareBossRigCandidate?.(finalCandidate)
+        if (!reduced) finalTransitionReady = assets.pixiVfx?.prepareBossRigQa?.(finalCandidate) === true
       } else if (phase === 3) {
         if (reduced) review.set(boss, false)
         if (!review.has(boss)) review.set(boss, bossSnapshot?.bodyMotion?.pose === 'transform' &&
-          assets.pixiVfx?.prepareBossRigCandidate?.(finalCandidate) === true)
+          assets.pixiVfx?.prepareBossRigQa?.(finalCandidate) === true)
         if (review.get(boss)) {
           candidateForPhase = finalCandidate
           finalTransformQa = true
         }
+      }
+    }
+    let entryTransformQa: BossRigId | false | undefined
+    let entryTransitionReady: boolean | undefined
+    const entryReview = import.meta.env.DEV ? assets.bossRigEntryTransitionQa : undefined
+    if (entryReview && boss && bossSnapshot && bossSnapshot.id === bossId && candidateQa &&
+        candidateQa === bossRigCandidateIdFor(bossId ?? null, 1)) {
+      const entryRig = bossRigPrototypeIdFor(bossSnapshot.id)
+      if (entryRig && phase === 1 && !reduced) entryTransitionReady = assets.pixiVfx?.prepareBossRigQa?.(entryRig) === true
+      if (entryRig && phase === 2) {
+        if (reduced) entryReview.set(boss, false)
+        if (!entryReview.has(boss)) entryReview.set(boss, bossSnapshot.bodyMotion?.pose === 'transform' &&
+          assets.pixiVfx?.prepareBossRigQa?.(entryRig) === true)
+        entryTransformQa = entryReview.get(boss) ? entryRig : false
       }
     }
     const deathReceipt = import.meta.env.DEV && boss && boss.hp <= 0 && !!boss.deathVisual && assets.bossRigDeathQa?.(boss)
@@ -270,7 +288,7 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
       if (!defeatReview.choice.has(boss)) defeatReview.choice.set(boss, phase === 3 &&
         !!candidateForPhase && elapsed >= 0 && elapsed <= .25 && bossSnapshot?.id === bossId &&
         bossSnapshot?.bodyMotion?.pose === 'death' &&
-        assets.pixiVfx?.prepareBossRigCandidate?.(candidateForPhase) === true)
+        assets.pixiVfx?.prepareBossRigQa?.(candidateForPhase) === true)
       finalDefeatQa = defeatReview.choice.get(boss) === true
     }
     const defeatSnapshot = finalDefeatQa && bossSnapshot?.bodyMotion && deathProgress !== null ?
@@ -279,11 +297,11 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
     const liveBossArt = boss && bossImage && phase
       ? { image: bossImage, phase,
           body: boss.hp > 0 && bossSnapshot?.id === bossId ? bossSnapshot.bodyMotion : undefined,
-          rig: (policy?.bossSkeletalAnimation || candidateForPhase) && (boss.hp > 0 || finalDefeatQa) && !reduced && vfxFrame && bossSnapshot?.id === bossId && assets.pixiVfx?.bossRig
-            ? (size: number) => assets.pixiVfx!.bossRig!({ ...vfxFrame, snapshot: defeatSnapshot ?? vfxFrame.snapshot, x: boss.x + ox, y: boss.y + oy, size, clock: s.worldClock, candidateQa: candidateForPhase, finalTransformQa, finalDefeatQa,
-                reportPaintTop: import.meta.env.DEV && candidateForPhase ? top => { candidatePaintTop = top } : undefined,
+          rig: (policy?.bossSkeletalAnimation || candidateForPhase || entryTransformQa) && (boss.hp > 0 || finalDefeatQa) && !reduced && vfxFrame && bossSnapshot?.id === bossId && assets.pixiVfx?.bossRig
+            ? (size: number) => assets.pixiVfx!.bossRig!({ ...vfxFrame, snapshot: defeatSnapshot ?? vfxFrame.snapshot, x: boss.x + ox, y: boss.y + oy, size, clock: s.worldClock, candidateQa: candidateForPhase, finalTransformQa, finalDefeatQa, entryTransformQa,
+                reportPaintTop: import.meta.env.DEV && (candidateForPhase || entryTransformQa) ? top => { candidatePaintTop = top } : undefined,
               }) : undefined,
-          qaRigPaintTop: import.meta.env.DEV && candidateForPhase ? () => candidatePaintTop : undefined,
+          qaRigPaintTop: import.meta.env.DEV && (candidateForPhase || entryTransformQa) ? () => candidatePaintTop : undefined,
           motion: boss.hp > 0 && bossSnapshot && bossSnapshot.id === bossId && motionReference?.id === bossId ? { image: motionReference.image, snapshot: bossSnapshot } : undefined,
           reportRenderer: import.meta.env.DEV && assets.bossRigQa && bossId && (deathReceipt || (boss.hp > 0 && bossSnapshot?.id === bossId))
             ? (renderer: BossBodyRenderer, rigDrawSizePx?: number) => {
@@ -293,8 +311,8 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
                 const body = bossSnapshot?.bodyMotion
                 assets.bossRigQa!({ id: bossId, phase, renderer, rigDrawSizePx: rigDrawSizePx ?? null,
                   pose: deathReceipt ? 'death' : body?.pose ?? null, progress: deathReceipt ? deathProgress : body?.progress ?? null,
-                  availability: candidateForPhase ? 'candidate-qa-pending' : phase === 2 ? 'phase-2-prototype' : 'not-wired', enabled, reduced,
-                  eligible: (!deathReceipt || finalDefeatQa) && !!bossSnapshot && !!selectBossRigForFrame(enabled, reduced, defeatSnapshot ?? bossSnapshot, candidateForPhase, finalTransformQa, finalDefeatQa) })
+                  availability: candidateForPhase ? 'candidate-qa-pending' : phase === 2 ? 'phase-2-prototype' : 'not-wired', enabled, reduced, entryTransitionReady, finalTransitionReady,
+                  eligible: (!deathReceipt || finalDefeatQa) && !!bossSnapshot && !!selectBossRigForFrame(enabled, reduced, defeatSnapshot ?? bossSnapshot, candidateForPhase, finalTransformQa, finalDefeatQa, entryTransformQa) })
               }
             : undefined }
       : undefined

@@ -1,4 +1,4 @@
-import type { BossRigRenderId } from './boss-rig'
+import type { BossRigId, BossRigRenderId } from './boss-rig'
 
 /** Incoming final-phase articulation, evaluated on the controller clock.
  * All movement is applied to existing joints/sockets; no phase layers mix. */
@@ -16,6 +16,25 @@ export function sampleFinalTransform(id: BossRigRenderId, progress: number) {
     wing: pulse * (seraph ? .18 : frost ? .085 : 0),
     knee: pulse * (titan ? .10 : 0),
     orbit: pulse * (id === 'abyss-monarch/phase-3' ? .12 : .035),
+  }
+}
+
+/** P2 prototype joints have smaller clearances than the P3 authored parts.
+ * Keep the staff, wing roots and the shared ornaments with their parent joints. */
+export function sampleEntryTransform(id: BossRigId, progress: number) {
+  const t = Number.isFinite(progress) ? Math.max(0, Math.min(1, progress)) : 0
+  const pulse = Math.sin(Math.PI * t) ** 2
+  const titan = id === 'infernal-titan/phase-2'
+  const frost = id === 'frost-sovereign/phase-2'
+  const seraph = id === 'eclipse-seraph/phase-2'
+  return {
+    rise: pulse * (titan ? .030 : -.018),
+    lean: pulse * (titan ? .036 : -.012),
+    shoulder: pulse * (frost ? .085 : .13),
+    elbow: pulse * (titan ? .11 : .075),
+    wing: pulse * (seraph ? .11 : 0),
+    knee: pulse * (titan ? .075 : 0),
+    orbit: pulse * (id === 'abyss-monarch/phase-2' ? .12 : 0),
   }
 }
 

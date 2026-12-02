@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { BossSnapshot } from '../../content/bosses/controller'
-import { bossRigCandidateIdFor, selectBossRigForFrame } from './boss-rig'
-import { sampleFinalDefeat, sampleFinalTransform } from './boss-rig-final-transform'
+import { bossRigCandidateIdFor, bossRigPrototypeIdFor, selectBossRigForFrame } from './boss-rig'
+import { sampleEntryTransform, sampleFinalDefeat, sampleFinalTransform } from './boss-rig-final-transform'
 
 const ids = ['abyss-monarch','frost-sovereign','infernal-titan','eclipse-seraph'] as const
 describe('experimental incoming final-phase boss motion', () => {
@@ -36,5 +36,26 @@ describe('experimental final-phase defeat', () => {
     expect(Object.values(sampleFinalDefeat(candidate, 0)).every(v => Math.abs(v) < 1e-8)).toBe(true)
     expect(sampleFinalDefeat(candidate, .5).rise).toBeGreaterThan(0)
     expect(sampleFinalDefeat(candidate, .5).rise).toBeLessThan(sampleFinalDefeat(candidate, 1).rise)
+  })
+})
+
+describe('experimental incoming P2 boss motion', () => {
+  it.each(ids)('keeps %s on the preselected incoming body', id => {
+    const rig = bossRigPrototypeIdFor(id)!
+    const s = { id, phase: 2, bodyMotion: { phase: 2, pose: 'transform', progress: .5 } } as BossSnapshot
+    const select = (entry?: typeof rig | false, snapshot = s, reduced = false) =>
+      selectBossRigForFrame(true, reduced, snapshot, undefined, false, false, entry)
+    expect(select()).toBeNull()
+    expect(select(rig)).toBe(rig)
+    expect(select(rig, s, true)).toBeNull()
+    expect(select(bossRigPrototypeIdFor(ids.find(other => other !== id)!)!)).toBeNull()
+    const steady = { ...s, bodyMotion: { ...s.bodyMotion!, pose: 'idle' as const } }
+    expect(select(rig, steady)).toBe(rig)
+    expect(select(false, steady)).toBeNull()
+    expect(select(rig, { ...s, bodyMotion: { ...s.bodyMotion!, progress: Infinity } })).toBeNull()
+    expect(select(rig, { ...s, bodyMotion: { ...s.bodyMotion!, pose: 'death' } })).toBeNull()
+    expect(Object.values(sampleEntryTransform(rig, 0)).every(value => Math.abs(value) < 1e-8)).toBe(true)
+    expect(Object.values(sampleEntryTransform(rig, 1)).every(value => Math.abs(value) < 1e-8)).toBe(true)
+    expect(sampleEntryTransform(rig, .5).shoulder).toBeGreaterThan(0)
   })
 })

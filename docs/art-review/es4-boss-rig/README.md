@@ -143,6 +143,15 @@ incoming body in desktop and 390px portrait; some wide parts still get
 cropped in portrait. The disabled and required-texture-blocked cases stayed
 classic. These are `QA_PENDING` and not a production or full motion approval.
 
+The P1→P2 preview has its own DEV switch, `es4BossEntryRigQa=1`,
+in addition to `es4HeroRigQa=1` and explicit staging of the exact P1 actor.
+It warms that boss's existing P2 prototype while P1 is visible. If it is not
+ready on the first P2 transformation frame, that encounter retains its own
+classic P2 art. The active preview uses small, connected movements in the
+incoming P2 body, including the staff grip, wing roots and floating ornaments.
+This does not certify P2 texture density or final seam quality, and does not
+change the persisted P2 preference in a normal game.
+
 A separate DEV death fixture drives the ordinary combat hit path on the exact
 staged actor. It does not synthesize a pose or bypass defeat effects and
 cleanup. With the defeat preview off, the checked Abyss P3 scenario still paints its

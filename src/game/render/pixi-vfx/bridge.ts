@@ -5,7 +5,7 @@ import type { PixiBossRenderer } from './renderer'
 import type { ContentVisualFx } from '../../types'
 import type { HeroSpecialKind } from './hero-choreography'
 import { activeBossPhase } from './boss-phase-choreography'
-import { selectBossRigForFrame, type BossRigCandidateId } from './boss-rig'
+import { selectBossRigForFrame, type BossRigRenderId, type BossRigId, type BossRigCandidateId } from './boss-rig'
 
 export interface VfxFrame {
   ctx: Ctx2D; snapshot: BossSnapshot; ox: number; oy: number; width: number; height: number; dpr: number
@@ -16,6 +16,7 @@ export interface BossRigFrame extends VfxFrame {
   candidateQa?: BossRigCandidateId
   finalTransformQa?: boolean
   finalDefeatQa?: boolean
+  entryTransformQa?: BossRigId | false
   /** DEV candidate only: CSS pixels relative to the painted boss origin. */
   reportPaintTop?: (localTop: number) => void
 }
@@ -26,7 +27,7 @@ export interface PixiVfxBridge {
   impacts(frame: VfxFrame): boolean
   bossPhase?(frame: VfxFrame): boolean
   bossRig?(frame: BossRigFrame): boolean
-  prepareBossRigCandidate?(id: BossRigCandidateId): boolean
+  prepareBossRigQa?(id: BossRigRenderId): boolean
   /** Start the lazy WebGL load ahead of the first cast. */
   warm(): void
   heroSpecial(frame: HeroVfxFrame): boolean
@@ -103,16 +104,16 @@ export function createPixiVfxBridge(): PixiVfxBridge {
     } catch { return fail() }
   }
   const bossRig = (frame: BossRigFrame): boolean => {
-    if (disposed || failed || !selectBossRigForFrame(frame.policy?.bossSkeletalAnimation === true, frame.reduced, frame.snapshot, frame.candidateQa, frame.finalTransformQa, frame.finalDefeatQa)) return false
+    if (disposed || failed || !selectBossRigForFrame(frame.policy?.bossSkeletalAnimation === true, frame.reduced, frame.snapshot, frame.candidateQa, frame.finalTransformQa, frame.finalDefeatQa, frame.entryTransformQa)) return false
     if (!renderer) { ensure(); return false }
     try { return renderer.bossRig?.(frame) ?? false } catch { return fail() }
   }
-  const prepareBossRigCandidate = (id: BossRigCandidateId): boolean => {
+  const prepareBossRigQa = (id: BossRigRenderId): boolean => {
     if (!import.meta.env.DEV || failed || disposed) return false
     if (!renderer) { ensure(); return false }
-    try { return renderer.prepareBossRigCandidate(id) } catch { return false }
+    try { return renderer.prepareBossRigQa(id) } catch { return false }
   }
-  return { bossRig, prepareBossRigCandidate, bossPhase, projectiles: frame => draw(frame, 'projectiles'), impacts: frame => draw(frame, 'impacts'),
+  return { bossRig, prepareBossRigQa, bossPhase, projectiles: frame => draw(frame, 'projectiles'), impacts: frame => draw(frame, 'impacts'),
     warm: ensure, heroSpecial,
     stats: () => ({ status: disposed ? 'disposed' : failed ? 'fallback' : renderer ? 'ready' : loading ? 'loading' : 'idle', projectilePasses, releasePasses, heroPasses, phasePasses, fallbackPasses, attackIds: [...attackIds] }),
     dispose() { disposed = true; renderer?.dispose(); renderer = undefined } }

@@ -1594,6 +1594,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     const assets: RenderAssets = createRenderAssets(art)
     assets.pixiVfx = pixiVfx = createPixiVfxBridge()
     if (bossRigQaEnabled()) {
+      if (new URLSearchParams(window.location.search).get('es4BossEntryRigQa') === '1') assets.bossRigEntryTransitionQa = new WeakMap()
       if (new URLSearchParams(window.location.search).get('es4BossTransformQa') === '1') assets.bossRigFinalTransitionQa = new WeakMap()
       if (bossRigDeathQaEnabled()) {
         assets.bossRigDeathQa = boss => bossRigDeathActorQa === boss && bossRigDeathQaEnabled()
