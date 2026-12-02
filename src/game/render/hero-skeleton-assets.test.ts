@@ -113,6 +113,7 @@ describe('documented ES4 hero rig assets', () => {
       if (folder !== 'manifest.json') expect(facing).toBe(folder)
       expect(facings.has(`${clip.hero}/${facing}`)).toBe(false)
       expect(clip.poses).toContain('idle')
+      expect(clip.poses).toContain('run')
       expect(clip.native3x).toBe(true)
       if (clip.poses.includes('run')) authoredRuns.add(clip.hero)
       const basicPose = clip.hero === 'wizard' || clip.hero === 'spirit-summoner' ? 'cast' : 'attack'

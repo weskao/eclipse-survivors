@@ -18,7 +18,8 @@
   "poses": [
     "idle",
     "special",
-    "attack"
+    "attack",
+    "run"
   ],
   "asset": "hero-rig-atlas.webp",
   "bones": [
@@ -83,6 +84,28 @@
           [
             1,
             0
+          ]
+        ],
+        "run": [
+          [
+            0.0,
+            0.047
+          ],
+          [
+            0.25,
+            -0.041
+          ],
+          [
+            0.5,
+            -0.036
+          ],
+          [
+            0.75,
+            0.061
+          ],
+          [
+            1.0,
+            0.047
           ]
         ]
       },
@@ -178,6 +201,28 @@
             1,
             0
           ]
+        ],
+        "run": [
+          [
+            0.0,
+            0.2
+          ],
+          [
+            0.25,
+            0.1
+          ],
+          [
+            0.5,
+            -0.25
+          ],
+          [
+            0.75,
+            -0.075
+          ],
+          [
+            1.0,
+            0.2
+          ]
         ]
       },
       "origin": [
@@ -271,6 +316,28 @@
           [
             1,
             0
+          ]
+        ],
+        "run": [
+          [
+            0.0,
+            0.25
+          ],
+          [
+            0.25,
+            0.28
+          ],
+          [
+            0.5,
+            -0.025
+          ],
+          [
+            0.75,
+            0.11
+          ],
+          [
+            1.0,
+            0.25
           ]
         ]
       },
@@ -366,6 +433,28 @@
             1,
             0
           ]
+        ],
+        "run": [
+          [
+            0.0,
+            -0.25
+          ],
+          [
+            0.25,
+            -0.075
+          ],
+          [
+            0.5,
+            0.2
+          ],
+          [
+            0.75,
+            0.1
+          ],
+          [
+            1.0,
+            -0.25
+          ]
         ]
       },
       "origin": [
@@ -459,6 +548,28 @@
           [
             1,
             0
+          ]
+        ],
+        "run": [
+          [
+            0.0,
+            -0.025
+          ],
+          [
+            0.25,
+            0.11
+          ],
+          [
+            0.5,
+            0.25
+          ],
+          [
+            0.75,
+            0.28
+          ],
+          [
+            1.0,
+            -0.025
           ]
         ]
       },
@@ -554,6 +665,28 @@
             1,
             0
           ]
+        ],
+        "run": [
+          [
+            0.0,
+            0.05
+          ],
+          [
+            0.25,
+            0.016
+          ],
+          [
+            0.5,
+            -0.061
+          ],
+          [
+            0.75,
+            -0.02
+          ],
+          [
+            1.0,
+            0.05
+          ]
         ]
       },
       "origin": [
@@ -647,6 +780,28 @@
           [
             1,
             0
+          ]
+        ],
+        "run": [
+          [
+            0.0,
+            -0.023
+          ],
+          [
+            0.25,
+            -0.051
+          ],
+          [
+            0.5,
+            -0.042
+          ],
+          [
+            0.75,
+            -0.034
+          ],
+          [
+            1.0,
+            -0.023
           ]
         ]
       }
@@ -807,6 +962,28 @@
             1,
             0
           ]
+        ],
+        "run": [
+          [
+            0.0,
+            0.045
+          ],
+          [
+            0.25,
+            0.028
+          ],
+          [
+            0.5,
+            0.06
+          ],
+          [
+            0.75,
+            0.033
+          ],
+          [
+            1.0,
+            0.045
+          ]
         ]
       },
       "origin": [
@@ -900,6 +1077,28 @@
           [
             1,
             0
+          ]
+        ],
+        "run": [
+          [
+            0.0,
+            -0.128
+          ],
+          [
+            0.25,
+            0.03
+          ],
+          [
+            0.5,
+            0.14
+          ],
+          [
+            0.75,
+            -0.015
+          ],
+          [
+            1.0,
+            -0.128
           ]
         ]
       },
@@ -1035,6 +1234,28 @@
             1,
             0
           ]
+        ],
+        "run": [
+          [
+            0.0,
+            -0.065
+          ],
+          [
+            0.25,
+            -0.078
+          ],
+          [
+            0.5,
+            -0.064
+          ],
+          [
+            0.75,
+            -0.072
+          ],
+          [
+            1.0,
+            -0.065
+          ]
         ]
       },
       "origin": [
@@ -1129,6 +1350,28 @@
             1,
             0
           ]
+        ],
+        "run": [
+          [
+            0.0,
+            -0.015
+          ],
+          [
+            0.25,
+            -0.011
+          ],
+          [
+            0.5,
+            -0.028
+          ],
+          [
+            0.75,
+            -0.013
+          ],
+          [
+            1.0,
+            -0.015
+          ]
         ]
       },
       "origin": [
@@ -1214,7 +1457,7 @@
       1792
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Independently generated OpenAI ImageGen SE body sheet 4781bcd6-c427-4c67-8ef9-857ce85725ad PNG SHA-256 b3c51829084fa194a7772469da8a3a367500ad90c473007873e5ba219b5dbc83, dimensions 1268×1241. Exact canonical active Battle idle cell from src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp supplied as reference. Native unchanged source pixels inside isolated silhouette crops; stray alpha outside each component removed. Anatomical right sword, left shield. B110 independent right sword paladin-nw-sword.webp WebP SHA-256 af33db4b2e2812697a819a2d5f0b046c541bf4337d79d53ecbe41ddf1985ab44, turned without interpolation; left gold sunburst uses native region (1030, 0, 1536, 510) from existing OpenAI ImageGen equipment sheet 4d3c5d45-8001-4ede-a6a4-b6131a963d78 PNG SHA-256 9f3564c7b03479bd18e71b357a89e5415a4dda29351d27f34765fc5492c72fc8. Idle art retained. Each native original knee is partitioned at the armor seam with an opaque-only overlap and original rest alpha. Grip and shoulder overlays remain review-only. Direction not mirrored. Authored SE Q brace, hold, yield and return track references the canonical SE guard silhouette and existing Batch 20 brace flow. Anatomical left shield remains attached and angled forward, anatomical right sword trails; native body atlas includes no custom or baked gameplay effects. Independent sword-front ordinary attack track from right-hand draw through release to guard with shield counterbalance.",
+    "sourceNote": "Independently generated OpenAI ImageGen SE body sheet 4781bcd6-c427-4c67-8ef9-857ce85725ad PNG SHA-256 b3c51829084fa194a7772469da8a3a367500ad90c473007873e5ba219b5dbc83, dimensions 1268×1241. Exact canonical active Battle idle cell from src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp supplied as reference. Native unchanged source pixels inside isolated silhouette crops; stray alpha outside each component removed. Anatomical right sword, left shield. B110 independent right sword paladin-nw-sword.webp WebP SHA-256 af33db4b2e2812697a819a2d5f0b046c541bf4337d79d53ecbe41ddf1985ab44, turned without interpolation; left gold sunburst uses native region (1030, 0, 1536, 510) from existing OpenAI ImageGen equipment sheet 4d3c5d45-8001-4ede-a6a4-b6131a963d78 PNG SHA-256 9f3564c7b03479bd18e71b357a89e5415a4dda29351d27f34765fc5492c72fc8. Idle art retained. Each native original knee is partitioned at the armor seam with an opaque-only overlap and original rest alpha. Grip and shoulder overlays remain review-only. Direction not mirrored. Authored SE Q brace, hold, yield and return track references the canonical SE guard silhouette and existing Batch 20 brace flow. Anatomical left shield remains attached and angled forward, anatomical right sword trails; native body atlas includes no custom or baked gameplay effects. Independent sword-front ordinary attack track from right-hand draw through release to guard with shield counterbalance. Independently authored SE ordinary run retains the identical painted atlas, old brace/basic motion tracks and unchanged idle, adding an alternating near/far ankle swing with cloth, right sword and left shield counter-thrust.",
     "authoredBodyBounds": [
       84.07673860911271,
       19.69077306733167,
