@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "status": "QA_PENDING",
+  "batch": 71,
+  "boss": "frost-sovereign",
+  "phase": 2,
+  "rigId": "frost-sovereign/phase-2",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "6f305b6503cf35b910d682c6954072e16b427a12:src/assets/es2/production/bosses/frost-sovereign-phases@3x.webp",
+  "geometryRef": "src/assets/es2/production/bosses/candidates/rigs/batch-44/frost-sovereign/phase-2/cloak-back.webp",
+  "notes": "Rear cloth density study; calibrated maximum live dimensions, seams, anchor and silhouette not yet verified. Do not auto-activate.",
+  "parts": [
+    {
+      "id": "cloak-back",
+      "file": "cloak-back.webp",
+      "png": "cloak-back.png",
+      "sourcePixels": [
+        1178,
+        1141
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        1166,
+        1129
+      ],
+      "crop": [
+        33,
+        78,
+        1187,
+        1195
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "ea103547c85b988adf8767cabd53bd843e9d51d2b40e3bc07ead644077777bc2",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "exec-a3d1b979-b5f7-41c8-9f78-489b422161ab",
+      "sourceSheetPixels": [
+        1225,
+        1284
+      ],
+      "sourceSheetSHA256": "a4f71e43db7916feb1f05f09143e7f00a262cc8eafa8634940a3393debb0e074",
+      "reviewNotes": "Retains native source pixels; original alpha >=16 within 3px of largest solid component. 12px transparent guard, no interpolation.",
+      "bytes": 385238,
+      "webpSHA256": "1b1898bf8fae592db698fe861a695cddd78a8b3425d1fd4319c2bda44696d0cf",
+      "preliminaryDensity": {
+        "sourceAlphaHeight": 1117,
+        "nominalPrototypeHeightPx": 234.192,
+        "minimumThreeTimesHeightPx": 703,
+        "status": "HEIGHT_SCREEN_ONLY"
+      }
+    }
+  ]
+}

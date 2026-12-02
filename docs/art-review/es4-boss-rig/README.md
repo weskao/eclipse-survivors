@@ -44,6 +44,12 @@ and the maximum actual live display envelope, not this preliminary calculation.
   guard. Their original PNG provenance, decoded dimensions and hashes are in
   each phase manifest. All eight are `QA_PENDING`: high source resolution is
   not a substitute for calibrated fit and natural motion.
+- Batch 71 provides original-resolution P2 rear-cloth candidates for Abyss
+  Monarch, Frost Sovereign and Eclipse Seraph. Their actual alpha heights
+  (1077, 1117 and 1003 px) exceed the preliminary 703 px height floor.
+  They are not runtime replacements yet. Keep their independent robe/wing
+  layers and re-check the assembled silhouette, overlap and flex before
+  choosing whether to use them.
 - Existing P1/P3 art is spread across independently authored batches. Identical
   part names do not imply compatible seams, scale or handedness. For example,
   the older Seraph P1/P3 arms have only 108–184 × 212–225 authored alpha pixels.
