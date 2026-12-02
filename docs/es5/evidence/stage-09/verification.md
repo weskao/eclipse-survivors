@@ -100,3 +100,11 @@ Base 197a91d1c6a2c75b10334baab97eb112991ef5f5. Actual theme table RED 4 missing 
 
 ## Distinct opening regression
 Exact-head CI RED (11/12 distinct openings) on 52c6c0d89684dfba7361e197fa0177332fd39aef. Changed only first bass root of apex-fair to differentiate actual scheduled downbeat. Executed original opening signature assertion against actual theme table RED 11/12 → GREEN 12/12; existing exact Vitest remains unchanged. Full CI pending.
+
+## Guarded Apex launcher language and rank accessibility
+
+The launcher changes at `24acf1560e39fc4a8bf4fc60ea35ae3eba475ae2` use the shared keyboard-operable language selector and the normal display preference. They correct document language before the first run, name hero and budget groups, label rank and attunement controls, and translate dynamic seed, record and failure text without resetting the virtual build. RED: the new launcher test found no language control; after adding it, the document-language assertion reproduced the static HTML mismatch. GREEN: 210/210 across nine focused Vitest files including Apex launcher, engine, RNG, records, i18n and accessibility. Typecheck, build and release checks passed for that revision; building with the two DEV flags enabled still excluded the guarded launcher from production.
+
+Real guarded Chromium 141 smoke: 1280×900 keyboard and touch emulation at 320×640, 375×812, 640×320 and 812×375; changed locale, increased an AT01 virtual rank and entered the actual Battle Scene with no page errors or cloud requests. Reviewed desktop, 320px portrait and 640px landscape screenshots. The narrow English portrait exposed a 52px vertical split between the paired rank buttons. Browser RED at 320×640 reproduced the split. The four-column rank row keeps decrement, count and increment together at the existing 44px touch size; attunement, when present, remains a separate action. GREEN on Chromium 141 and WebKit 26.5 (Linux WPE) confirmed aligned buttons and successful increment/decrement touch input at 320×640; rerun with `scripts/es5-apex-rank-browser.py` against the guarded DEV server.
+
+This addresses the guarded launcher only. Physical device/audio, final numerical and reward acceptance, and exact-HEAD CI remain separate gates; no rollout, wallet, simulation, or release status changes.

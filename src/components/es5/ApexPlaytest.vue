@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue'
 import App from '../../App.vue'
+import Es2Select from '../es2/menu/Es2Select.vue'
 import { createEngine, type Engine } from '../../game/engine'
 import { BALANCE } from '../../game/config'
 import { BOSS_DEFINITIONS, type BossId } from '../../game/content/bosses/definitions'
@@ -9,7 +10,9 @@ import { HALL_GROUPS, HALL_TALENTS, hallTalent } from '../../game/content/meta/h
 import { RESEARCH } from '../../game/content/meta/catalog'
 import { accountStorage } from '../../cloud/account-storage'
 import { readApexPersonalBest } from '../../meta/apex-records'
-import { getLocale, t } from '../../i18n'
+import { applyDocumentLocale, currentLocale, getLocale, LOCALE_OPTIONS, setLocale, t } from '../../i18n'
+
+onMounted(applyDocumentLocale)
 
 const active = shallowRef<Engine | null>(null)
 const kind = ref<'fair' | 'hero' | 'mythic' | 'daily'>('fair')
@@ -25,7 +28,7 @@ const date = ref(utcDay())
 const empty = (): ApexLoadout => ({ ranks: {}, universal: [], signature: null, resonance: null })
 const build = shallowRef<ApexLoadout>(empty())
 const revision = ref(0)
-const error = ref('')
+const launchFailed = ref(false)
 const recordStorage = (() => { try { return accountStorage(localStorage, 'guest', 'es5.stage09.apex') } catch { return undefined } })()
 const categories = [{ id: 'fair', label: '公平遠征' }, { id: 'hero', label: '固定英雄試煉' }, { id: 'mythic', label: '神話首領試煉' }, { id: 'daily', label: '每日試煉' }] as const
 const heroes = HALL_GROUPS.filter(g => g.kind === 'hero')
@@ -40,7 +43,7 @@ const request = computed<ApexHostRequest>(() => kind.value === 'daily'
   : { kind: 'fair', hero: hero.value, budget: budget.value, seed, buildVersion: __APP_VERSION__, loadout: build.value })
 const challenge = computed(() => createApexHostChallenge(request.value))
 const best = computed(() => { void revision.value; return challenge.value && recordStorage ? readApexPersonalBest(recordStorage, challenge.value) : null })
-function resetBuild() { build.value = empty(); group.value = 'core'; error.value = '' }
+function resetBuild() { build.value = empty(); group.value = 'core'; launchFailed.value = false }
 function chooseHero(id: string) { if (hero.value !== id) { hero.value = id; resetBuild() } }
 function chooseBudget(value: number) { if (budget.value !== value) { budget.value = value; resetBuild() } }
 function valid(next: ApexLoadout) { return !!createApexSnapshot(hero.value, budget.value, next) }
@@ -66,13 +69,14 @@ function toggleAttune(id: string) { const next = attunementCandidate(id); if (va
 async function launch() {
   if (active.value || !challenge.value) return
   if (kind.value === 'daily' && utcDay() !== date.value) { date.value = utcDay(); return }
+  launchFailed.value = false
   try {
     const engine = createEngine({ apex: { ...request.value, recordStorage } })
     active.value = engine
     await nextTick()
     engine.start()
     if (engine.ui.mode !== 'play') throw Error('Apex start rejected')
-  } catch { active.value = null; error.value = t('無法啟動試煉') }
+  } catch { active.value = null; launchFailed.value = true }
 }
 watch(() => active.value?.ui.mode, (mode, previous) => {
   if (mode === 'menu' && previous !== undefined && previous !== 'menu') {
@@ -86,12 +90,14 @@ watch(() => active.value?.ui.mode, (mode, previous) => {
   <main v-else class="es5-apex-launcher" data-es5-apex-launcher>
     <section class="es5-apex-panel">
       <header><small>ES5 · APEX</small><h1>{{ t('巔峰試煉') }}</h1><p>{{ t('獨立試煉 · 不發放永久獎勵') }}</p></header>
+      <Es2Select id="es5-apex-language" :label="t('介面語言')" :model-value="currentLocale"
+        :options="LOCALE_OPTIONS" @update:model-value="setLocale" />
       <div class="apex-buttons" role="group" :aria-label="t('選擇遠征試煉')">
         <button v-for="option in categories" :key="option.id" type="button" :data-apex-kind="option.id" :aria-pressed="kind === option.id" @click="kind = option.id">{{ t(option.label) }}</button>
       </div>
       <template v-if="kind !== 'daily'">
         <h2>{{ t('選擇英雄') }}</h2>
-        <div class="apex-buttons">
+        <div class="apex-buttons" role="group" :aria-label="t('選擇英雄')">
           <button v-for="item in heroes" :key="item.id" type="button" :data-apex-hero="item.id" :aria-pressed="hero === item.id" @click="chooseHero(item.id)">{{ getLocale() === 'en' ? item.nameEn : item.name }}</button>
         </div>
       </template>
@@ -104,7 +110,7 @@ watch(() => active.value?.ui.mode, (mode, previous) => {
       </template>
       <template v-if="kind === 'fair'">
         <h2>{{ t('虛擬配裝預算') }}</h2>
-        <div class="apex-buttons"><button v-for="value in budgets" :key="value" type="button" :data-apex-budget="value" :aria-pressed="budget === value" @click="chooseBudget(value)">{{ value }}</button></div>
+        <div class="apex-buttons" role="group" :aria-label="t('虛擬配裝預算')"><button v-for="value in budgets" :key="value" type="button" :data-apex-budget="value" :aria-pressed="budget === value" @click="chooseBudget(value)">{{ value }}</button></div>
         <p>{{ t('更換英雄或預算會重置配裝') }}</p>
         <p role="status">{{ challenge?.snapshot.spent ?? 0 }} / {{ budget }}</p>
         <div class="apex-buttons" role="group" :aria-label="t('技能分類')">
@@ -113,19 +119,19 @@ watch(() => active.value?.ui.mode, (mode, previous) => {
         </div>
         <div v-for="node in nodes" :key="node.id" class="apex-rank">
           <span>{{ node.label }}</span>
-          <button type="button" :aria-label="node.label + ' −'" :disabled="!valid(rankCandidate(node.id,-1))" @click="rankChange(node.id,-1)">−</button>
+          <button type="button" :aria-label="t('降低{name}等級', { name: node.label })" :disabled="!valid(rankCandidate(node.id,-1))" @click="rankChange(node.id,-1)">−</button>
           <strong :data-apex-rank="node.id">{{ build.ranks[node.id] ?? 0 }}</strong>
-          <button type="button" :data-apex-add="node.id" :aria-label="node.label + ' +'" :disabled="!valid(rankCandidate(node.id,1))" @click="rankChange(node.id,1)">+</button>
-          <button v-if="node.attunable" type="button" :aria-pressed="attuned(node.id)" :disabled="!valid(attunementCandidate(node.id))" @click="toggleAttune(node.id)">{{ t('調和') }}</button>
+          <button type="button" :data-apex-add="node.id" :aria-label="t('提升{name}等級', { name: node.label })" :disabled="!valid(rankCandidate(node.id,1))" @click="rankChange(node.id,1)">+</button>
+          <button v-if="node.attunable" type="button" :aria-label="t('調和{name}', { name: node.label })" :aria-pressed="attuned(node.id)" :disabled="!valid(attunementCandidate(node.id))" @click="toggleAttune(node.id)">{{ t('調和') }}</button>
         </div>
       </template>
       <div v-if="challenge" class="apex-details" data-apex-rules>
-        <strong>{{ challenge.ruleset }}</strong><span>Seed {{ challenge.seed }} · v{{ challenge.buildVersion }}</span>
+        <strong>{{ challenge.ruleset }}</strong><span>{{ t('種子 {seed} · v{version}', { seed: challenge.seed, version: challenge.buildVersion }) }}</span>
         <span>{{ heroes.find(h => h.id === challenge?.snapshot.hero)?.[getLocale() === 'en' ? 'nameEn' : 'name'] }} · {{ challenge.snapshot.spent }}/{{ challenge.snapshot.budget }}</span>
         <span v-if="kind === 'daily'">{{ date }} UTC</span>
-        <span>{{ t('個人最佳紀錄') }}: {{ best ? (kind === 'mythic' ? t(best.victory ? '最快通關 {seconds} 秒' : '最長生存 {seconds} 秒', { seconds: best.seconds }) : best.kills + ' · ' + best.seconds + 's') : '—' }}</span>
+        <span>{{ t('個人最佳紀錄') }}: {{ best ? (kind === 'mythic' ? t(best.victory ? '最快通關 {seconds} 秒' : '最長生存 {seconds} 秒', { seconds: best.seconds }) : t('擊敗 {kills} · 存活 {seconds} 秒', { kills: best.kills, seconds: best.seconds })) : '—' }}</span>
       </div>
-      <p v-if="error" role="alert">{{ error }}</p>
+      <p v-if="launchFailed" role="alert">{{ t('無法啟動試煉') }}</p>
       <button class="apex-launch" data-apex-launch type="button" :disabled="!challenge" @click="launch">{{ t('踏入幽暮之門') }}</button>
     </section>
   </main>
@@ -137,7 +143,17 @@ watch(() => active.value?.ui.mode, (mode, previous) => {
 header small,h1,h2{color:#e5c48e}h1,h2,p{margin:0;overflow-wrap:anywhere}h1{font-size:1.75rem}h2{font-size:1.1rem}p{color:#afbdc9;font-size:.9rem}
 .apex-buttons{display:flex;gap:8px;flex-wrap:wrap}.apex-buttons button{flex:1 1 110px}
 button{min-height:44px;min-width:44px;background:#18283a;border:1px solid #cbb58a57;border-radius:8px;color:inherit;font:inherit;padding:7px 10px;cursor:pointer;overflow-wrap:anywhere}button[aria-pressed="true"]{border-color:#e5c48e;color:#e5c48e;box-shadow:inset 0 0 0 1px #e5c48e}button:focus-visible{outline:2px solid #e5c48e;outline-offset:2px}button:disabled{opacity:.55;cursor:not-allowed}
-.apex-rank{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px;border-bottom:1px solid #cbb58a35}.apex-rank>span{flex:1 1 125px}.apex-rank strong{min-width:2ch;text-align:center;font-variant-numeric:tabular-nums}
+.apex-rank {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(2ch, max-content) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-bottom: 1px solid #cbb58a35;
+}
+.apex-rank > span { overflow-wrap: anywhere; }
+.apex-rank strong { text-align: center; font-variant-numeric: tabular-nums; }
+.apex-rank button[aria-pressed] { grid-column: 1 / -1; justify-self: end; }
 .apex-details{display:grid;gap:5px;border:1px solid #cbb58a57;padding:12px;border-radius:10px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .apex-launch{background:#e5c48e;color:#101a29;font-weight:800}
 </style>

@@ -4,6 +4,10 @@ import { BALANCE } from './game/config'
 /** Two production catalogs. Chinese display copy is the canonical lookup key. */
 export const SUPPORTED_LOCALES = ['en', 'zh-TW'] as const
 export type Locale = typeof SUPPORTED_LOCALES[number]
+export const LOCALE_OPTIONS = [
+  { value: 'zh-TW', label: '繁體中文', lang: 'zh-TW' },
+  { value: 'en', label: 'English', lang: 'en' },
+] as const
 export interface LocaleStorage { getItem(key: string): string | null; setItem(key: string, value: string): void }
 export const LOCALE_STORAGE_KEY = 'eclipse-survivors-locale'
 
@@ -22,6 +26,11 @@ const english = new Map<string, string>([
   ["虛擬配裝預算","Virtual Loadout Budget"],
   ["更換英雄或預算會重置配裝","Changing hero or budget resets the loadout"],
   ["技能分類","Talent Category"],
+  ["降低{name}等級","Decrease {name} rank"],
+  ["提升{name}等級","Increase {name} rank"],
+  ["調和","Attune"],
+  ["調和{name}","Attune {name}"],
+  ["種子 {seed} · v{version}","Seed {seed} · v{version}"],
   ["獨立試煉 · 不發放永久獎勵","Isolated trial · No permanent rewards"],
   ["尚無已保存紀錄","No saved record yet"],
   ["無法啟動試煉","Unable to start trial"],

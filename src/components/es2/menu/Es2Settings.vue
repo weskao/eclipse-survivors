@@ -3,7 +3,7 @@ import Es2Dialog from './Es2Dialog.vue'
 import AudioMuteIcon from '../../AudioMuteIcon.vue'
 import Es2Select from './Es2Select.vue'
 import Es2Switch from './Es2Switch.vue'
-import { currentLocale, setLocale, t } from '../../../i18n'
+import { currentLocale, LOCALE_OPTIONS, setLocale, t } from '../../../i18n'
 import AccessibilitySettings from '../accessibility/AccessibilitySettings.vue'
 import type { AccessibilityPreferences } from '../../../game/content/accessibility/preferences'
 withDefaults(defineProps<{
@@ -16,10 +16,6 @@ const emit = defineEmits<{
   musicVolume: [value: number]; sfxVolume: [value: number]; toggleMusic: []; toggleSfx: []
   accessibility: [next: AccessibilityPreferences]
 }>()
-const languageOptions = [
-  { value: 'zh-TW', label: '繁體中文', lang: 'zh-TW' },
-  { value: 'en', label: 'English', lang: 'en' },
-]
 function changeLanguage(value: string): void { setLocale(value) }
 function volume(e: Event): number { return Number((e.target as HTMLInputElement).value) }
 </script>
@@ -30,7 +26,7 @@ function volume(e: Event): number { return Number((e.target as HTMLInputElement)
         <h3>{{ t('語言') }}</h3>
         <div class="es2-language-row"><span>{{ t('介面語言') }}</span>
           <Es2Select id="es2-language" :label="t('介面語言')" :model-value="currentLocale"
-            :options="languageOptions" @update:model-value="changeLanguage" />
+            :options="LOCALE_OPTIONS" @update:model-value="changeLanguage" />
         </div>
         <p class="es2-hint">{{ t('初次使用時依系統語言顯示；手動選擇後將記住此瀏覽器的偏好。') }}</p>
       </section>
