@@ -1,17 +1,17 @@
 # ES4 Hero skeletal art review
 
-Every atlas here is `QA_PENDING`. The live production renderer keeps its existing assets. The review entry point is the real Vite development Battle Scene at `/?es4HeroRigQa=1` with `VITE_HERO_DIRECTIONAL_ANIMATIONS=1`. Select the matching hero in the normal menu. Only exact registered facing and pose can claim the body draw. Eleven canonical idle clips remain review-only. Batch 103 additionally registers Shadowblade N ordinary run only. All other movement, windup, hold, dash, attack, cast, Q, hurt, death and victory use existing sprite paths. Reduced Motion, failed or wrong-sized decode, and missing or unsupported clips also use those paths. Combat logic continues to own timing, damage, hitboxes, equipment effects and projectiles.
+Every atlas here is `QA_PENDING`. The live production renderer keeps its existing assets. The review entry point is the real Vite development Battle Scene at `/?es4HeroRigQa=1` with `VITE_HERO_DIRECTIONAL_ANIMATIONS=1`. Select the matching hero in the normal menu. Only exact registered facing and pose can claim the body draw. All idle clips in this document remain review-only. See the coverage milestone below for registered ordinary run, basic attack/cast and Q. All other movement, windup, hold, dash, attack, cast, Q, hurt, death and victory use existing sprite paths. Reduced Motion, failed or wrong-sized decode, and missing or unsupported clips also use those paths. Combat logic continues to own timing, damage, hitboxes, equipment effects and projectiles.
 
 | Hero | Review idle facings | Calibrated maximum display | Canonical source |
 | --- | --- | --- | --- |
-| Knight | E | 108 × 134 | `src/assets/knight.webp`, 340 × 345 |
-| Ranger | E | 111 × 144 | `src/assets/ranger.webp`, 336 × 390 |
-| Wizard | E | 117 × 147 | `src/assets/wizard.webp`, 327 × 390 |
-| Shadowblade | E, S | 125.28 × 140.7 | Its active `idle-ready@3x.webp` |
-| Spirit Summoner | E, S | 135.72 × 147 | Its active `idle-ready@3x.webp` |
-| Crimson Paladin | E, S, W, N | 125.28 × 140.7 | Its active `idle-ready@3x.webp` |
+| Knight | E, SE, S, SW, W, NW, N, NE | 108 × 134 | `src/assets/knight.webp`, 340 × 345 |
+| Ranger | E, SE, S, SW, W, NW, N, NE | 111 × 144 | `src/assets/ranger.webp`, 336 × 390 |
+| Wizard | E, SE, S, SW, W, NW, N, NE | 117 × 147 | `src/assets/wizard.webp`, 327 × 390 |
+| Shadowblade | E, SE, S, SW, W, NW, N, NE | 125.28 × 140.7 | Its active `idle-ready@3x.webp` |
+| Spirit Summoner | E, SE, S, SW, W, NW, N, NE | 135.72 × 147 | Its active `idle-ready@3x.webp` |
+| Crimson Paladin | E, SE, S, SW, W, NW, N, NE | 125.28 × 140.7 | Its active `idle-ready@3x.webp` |
 
-The classic E labels preserve the existing unreflected three-quarter draw. Specialization facings are partitioned from their authored 448 × 448 idle cells with no new mirroring or resizing. Earlier source records put the specialization native content near 313 px before enlargement. Each assembled reference fails the native-art requirement and carries `native3x: false`. Eleven packed atlases were staged as RGBA and converted with bare `towebp`. Its local default quality 75 changes color encoding. The reconstructed rest-frame alpha matched the canonical sources exactly after conversion, with a transparent 4 px atlas gutter.
+The classic E labels preserve the existing unreflected three-quarter draw. Specialization facings are partitioned from their authored 448 × 448 idle cells with no new mirroring or resizing. Earlier source records put the specialization native content near 313 px before enlargement. Those eleven canonical source partitions fail the native-art requirement and carry `native3x: false`. Eleven packed atlases were staged as RGBA and converted with bare `towebp`. Its local default quality 75 changes color encoding. The reconstructed rest-frame alpha matched the canonical sources exactly after conversion, with a transparent 4 px atlas gutter.
 
 Direction indices follow `E, SE, S, SW, W, NW, N, NE`. In each manifest, `display` is the in-game width and height, `reference` is the source reference canvas, and `anchor` is its battle ground point. `bones` is paint order. A bone's `parent` is a zero-based index, or `-1` for a root. `pivot` and `origin` are in untrimmed reference pixels, while `rect` is its rectangle inside the packed WebP. Transform solving follows parent order independently. A bone without a rectangle can carry a hand socket, hidden joint, or calibrated ground contact. `side` selects the per-side gait phase. `motion` limits how far an individual cut can turn without exposing an unpainted seam. Named weapons and shields stay on their source sides, and the Ranger and Wizard held-effect crops stay separate from the idle bones.
 
@@ -28,3 +28,70 @@ The `shadowblade/n/` clip packs 13 native-pixel partitions from the prior locall
 ## Shadowblade N male redraw replacement
 
 The owner-selected rear-view male redraw replaces the Batch 103 review atlas, preserving 13 bones, the existing north-run route and QA_PENDING status. The independent cape, broad shoulder silhouette and both dagger grips are retained. No production promotion. Native density, occlusion and actual gait remain pending visual QA.
+
+## Batch 113 — Knight NE / NW idle review
+
+The NE and NW body sheets were generated independently against the original Battle Scene Knight. Each two-dimensional rig uses nine independently painted body pieces and a rigid longsword attached to the anatomical right-hand grip. No mirrored body art, interpolated source pixels, additional ticker or gameplay changes. The original-pixel crops retain at least three authored pixels per calibrated maximum display pixel on both axes, with per-part crop sizes and provenance recorded in each manifest. The rest assembly has provisional shoulder overlap and whole legs, not an accepted knee-articulated gait.
+
+The deterministic `scripts/es4-hero-rig-pack.py` packs transparent PNG inputs with 4 px sprite gutters and invokes bare Polytool `towebp` in an isolated staging directory. It verifies the exact decoded alpha and preserves original-pixel crops; calibrated `drawSize` applies only at draw time. Native review atlases are capped at 1152 px on either axis, 5 MiB decoded each, and three facings cached for the active hero. The production cap remains 1024 px per axis.
+
+The branch review route mounts only the exact NE and NW idle facings. Run, attack, special and unsupported poses, decode failures and Reduced Motion use existing same-hero art. Neither direction is approved for production.
+
+Desktop Chromium Battle QA passed for E, NE and NW Canvas ownership, exact part order, same-hero run fallback, failed decode, Reduced Motion, no opt-in, and menu/hero switch cleanup. Chromium portrait also passed for the existing E route. WebKit, device performance, and the additional motion states remain open.
+
+## Native rear-facing idle review from uploaded parts
+
+- **Ranger N:** Batch 111 hood and built-in quiver, cape, arm and bow art, with exact-back torso and heel-facing corrections. The bow is on the anatomical left. The far forearm is occluded; its transform remains available. No duplicated quiver.
+- **Wizard N:** Batch 112 cape and forearms, with a corrected dorsal body, and a compact violet staff on the anatomical right. The separate Batch 112 effects remain source candidates, not idle effects.
+- **Crimson Paladin NW:** Batch 109/110 body and sword with the canonical gold sunburst preserved using the native Batch 45 shield crop. Anatomical left shield, right sword.
+
+These three are exact-facing idle review routes only. Co-located manifests record per-layer hashes, calibrated display geometry and source provenance. The integrated rigs do not replace uploaded candidate files or alter combat behavior. Unregistered motion, missing data and Reduced Motion retain same-hero fallback.
+
+Actual Chromium Battle Scene: exact N for Ranger/Wizard and NW for Crimson Paladin passed on desktop keyboard and portrait joystick. This stage brought the count to 17 of 48 review slots.
+
+## Additional native idle rigs — Knight N, Shadowblade SE, Spirit Summoner SE
+
+- **Knight N:** exact rear facing against the original Knight identity. The earlier Batch 110 was a rear quarter and remains a candidate rather than being relabeled. Independent blue cape and anatomical right-hand sword.
+- **Shadowblade SE:** exact canonical southeast cut with independently authored violet daggers for the two grips, preserving the asymmetric pauldron and cloak. No separate aura in the idle atlas.
+- **Spirit Summoner SE:** exact canonical southeast silhouette with icy staff in the right hand, casting hand free, and no companion effect baked into the body. Padded explicit atlas placement separates staff and leg fragments along hidden seams without resampling.
+
+The preceding tranche brought coverage to 20 of 48 distinct hero/facing slots in development review: 19 idle clips and one Shadowblade N run. All remain `QA_PENDING`. Unsupported actions, unregistered facings and image failures retain the existing same-character paths.
+
+Chromium Battle QA passed for all three exact new idle facings with desktop keys and portrait joystick input. Without matching motion, the existing same-character animation paints the body.
+
+## Native idle review: nine additional facings
+
+Paladin SE/SW/NE complete its eight idle review routes. Knight W, Wizard SE/NE, Shadowblade NW/NE, and Summoner N are also registered. Exact Chromium Battle checks covered desktop and portrait for these new idle routes. That stage brought coverage to 29 of 48 distinct hero/facing review slots, with 28 idle and the existing Shadowblade north run. No production activation.
+
+Motion authors can now supply validated per-joint phase curves. The rig reads the real animation phase, supports interrupted blends and uses the existing behavior when no curve is present. This commit does not register any additional motion.
+
+## Additional idle facings and an authored Knight run
+
+Knight adds S/SE/SW to complete its eight idle review directions. Ranger adds SE/NE and Spirit Summoner adds NE/NW. That stage brought the development registry to 36 of 48 hero/facing slots; Shadowblade N was then a run-only slot. Desktop and portrait Chromium used actual Battle input to verify all seven new directions and same-hero fallback.
+
+Knight NE adds ordinary running to its existing idle. Segmented knees and shins use distinct phase tracks; both feet have contact anchors and the right sword remains rigid to its grip. Real Battle checks verified that it uses the exact directional rig while moving, returns to the same atlas for idle, and falls back where no run is registered. Chromium desktop/portrait and WebKit desktop/portrait passed focused exact-direction tests. The harness uses real game input and isolates network requests to the local game origin. No new action, simulation or production art behavior is enabled.
+
+## All eight idle facings for all six heroes
+
+Ranger S/SW/W/NW, Wizard S/SW/W/NW, Shadowblade SW/W, and Spirit Summoner SW/W fill the last 12 idle facing gaps. Shadowblade N was upgraded from the earlier run-only review source to one native atlas with exact idle and a verified articulated rear run. All 48 hero/facing slots now support idle in the development Battle Scene. The prior Knight/Ranger/Wizard E, Crimson Paladin E/S/W/N and Spirit Summoner E/S legacy rigs were also replaced and checked. At that milestone the two Shadowblade E/S legacy plates still awaited a native density upgrade.
+
+The new Knight E, Wizard NE and Crimson Paladin NW authored runs preserve grip, knee articulation and existing idle/fallback. Guarded real desktop and portrait Chromium verified these and the Shadowblade N replacement. These atlas routes remain QA_PENDING, not production approval or complete action coverage.
+
+## Native-idle and first action milestone (QA_PENDING)
+
+All 48 exact idle facings now pass native 3× calibrated crop checks, including the new independent Shadowblade E/S art. For the first time each of the six heroes also has at least one authored ordinary run, real basic attack/cast and real Q registered in the development Battle Scene:
+
+| Hero | Ordinary run | Basic attack / cast and Q |
+| --- | --- | --- |
+| Knight | E, SE, S, SW, W, NE | NE |
+| Ranger | E, S, SW, NW, NE | SE |
+| Wizard | S, SW, W, NW, NE | SE |
+| Shadowblade | NW, N, NE | SE |
+| Spirit Summoner | SE, W, N | SE |
+| Crimson Paladin | E, S, W, NW, N | SE |
+
+Guarded real desktop keyboard and portrait game controls verified the listed action integration: exact-direction native body ownership, real projectile/swipe or Q effects including damage or barrier/cooldown, and return to the correct idle route. The fixture and read-only telemetry are DEV-only, and the browser harness blocks requests outside the local test origin. Unsupported states and directions preserve existing same-hero animation. All eight directions for non-idle actions, device/release approval and production activation remain open.
+
+Eight additional ordinary run facings are now registered and verified in guarded desktop and portrait Chromium: Knight S/SE, Ranger E/S, Wizard S/W, and Crimson Paladin S/W. The run matrix is 15/48. Each split keeps source art native and verified at rest, adds separate knee motion, and retains held equipment and same-hero fallback.
+
+Twelve further ordinary run facings are verified in the guarded desktop and portrait Battle Scene, taking the exact run matrix to 27/48. Knight NE adds an authored dash verified with real desktop Space and portrait touch, independent game velocity increase and dash effect, and same-hero fallback for unsupported directions. The browser harness now checks these dash transfers and keeps local-origin isolation active until test context teardown. No changes to production routes.
