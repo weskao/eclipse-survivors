@@ -244,6 +244,48 @@ describe('hero skeleton body pass', () => {
     expect(offsets.mock.calls[0]![1]).toBeCloseTo(4 - (60 - 8) * (20 / 64))
   })
 
+  it('pulls the Ranger string to the authored finger on hold and releases it within the same draw', () => {
+    const { image, factory } = createImage()
+    Object.assign(image, { complete: true, naturalWidth: 64, naturalHeight: 64 })
+    const ctx = createFakeCtx().ctx
+    const move = vi.spyOn(ctx, 'moveTo'), line = vi.spyOn(ctx, 'lineTo')
+    const bones: HeroRigClip['bones'] = [
+      { ...clip.bones[1]!, motion: 0 },
+      { ...clip.bones[2]!, parent: 0, motion: 0, bowstring: { upper: [42, 10], lower: [42, 42], drawHand: 2 } },
+      { parent: 0, role: 'weapon', pivot: [29, 26] },
+      { parent: 1, role: 'weapon', pivot: [47, 23], launchSocket: true },
+    ]
+    const candidate: HeroRigClip = { ...clip, hero: 'ranger', bones, poses: [...clip.poses, 'hold'] }
+    const rig = createHeroSkeleton([candidate], true, factory)
+    const hold: HeroAnimation = { ...anim, actionStage: 'hold', actionPhase: .1 }
+    expect(rig.draw(ctx, 'ranger', hold, 0)).toBe(true)
+    expect(move).toHaveBeenLastCalledWith(42, 10)
+    expect(line.mock.calls).toEqual([[29, 26], [42, 42]])
+    expect(rig.launchSocket()).toBeUndefined()
+    line.mockClear()
+    stressRelease()
+    expect(line.mock.calls).toEqual([[42, 42]])
+    expect(rig.launchSocket()).toEqual([15 * (20 / 64), 4 - 37 * (20 / 64)])
+    expect(rig.draw(ctx, 'ranger', { ...anim, reducedMotion: true }, .04)).toBe(false)
+    expect(rig.launchSocket()).toBeUndefined()
+    function stressRelease() {
+      expect(rig.draw(ctx, 'ranger', { ...anim, pose: 'attack', actionStage: 'release' }, .03)).toBe(true)
+    }
+  })
+
+  it('fails closed for invalid procedural equipment markers', () => {
+    const { factory } = createImage()
+    const ctx = createFakeCtx().ctx
+    const marks = [{ ...clip.bones[2]!, bowstring: { upper: [42, 10], lower: [42, 42], drawHand: 1 } }]
+    const invalid: HeroRigClip = { ...clip, hero: 'ranger', bones: [clip.bones[0]!, clip.bones[1]!, ...marks] }
+    const paintedSocket: HeroRigClip = { ...clip, hero: 'ranger', bones: clip.bones.map((b, i) =>
+      i === 0 ? { ...b, launchSocket: true as const } : b) }
+    for (const candidate of [invalid, paintedSocket]) {
+      expect(createHeroSkeleton([candidate], true, factory).draw(ctx, 'ranger', anim, 0)).toBe(false)
+    }
+    expect(factory).not.toHaveBeenCalled()
+  })
+
   it('does not load or substitute idle/run phase for an unowned or malformed prep sample', () => {
     const { image, factory } = createImage()
     Object.assign(image, { complete: true, naturalWidth: 64, naturalHeight: 64 })

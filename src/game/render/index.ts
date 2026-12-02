@@ -234,7 +234,7 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
   }
   drawHeroAuras(ctx, s, hero, ox, oy, reduced, assets.heroAttackArt)
   drawSwipes(ctx, s, ox, oy, assets.heroAttackArt, reduced)
-  drawShots(ctx, s, ox, oy, assets.magicGlow, projectiles, reduced, assets.heroAttackArt)
+  drawShots(ctx, s, ox, oy, assets.magicGlow, projectiles, reduced, assets.heroAttackArt, heroSkeleton?.launchSocket?.())
   drawEnemyProjectiles(ctx, s, ox, oy, projectiles, reduced)
   if (assets.factions) drawLiveFactionProjectiles(ctx, s, assets.factions.runtime, ox, oy, projectiles, reduced)
   drawOrbs(ctx, s, hero, ox, oy, projectiles)

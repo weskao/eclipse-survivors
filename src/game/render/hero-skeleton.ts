@@ -19,6 +19,9 @@ interface Bone {
   readonly origin?: Point
   readonly side?: 0 | 1
   readonly motion?: number
+  /** The native bow texture intentionally omits the fixed string when these sockets exist. */
+  readonly launchSocket?: true
+  readonly bowstring?: { readonly upper: Point; readonly lower: Point; readonly drawHand: number }
   /** Authored local offsets from rest, sampled at the game's actual visual phase. */
   readonly angles?: Readonly<Partial<Record<RigPose, AngularTrack>>>
 }
@@ -44,6 +47,19 @@ const rigPoses = new Set<RigPose>(['idle', 'run', 'attack', 'cast', 'dash', 'hur
   'special', 'windup', 'hold'])
 const loopingPoses = new Set<RigPose>(['idle', 'run', 'victory'])
 const isPrepPose = (pose: RigPose | undefined): boolean => pose === 'windup' || pose === 'hold'
+
+function validBowstring(bone: Bone, clip: HeroRigClip, index: number): boolean {
+  const string = bone.bowstring
+  if (string === undefined) return true
+  if (!string || clip.hero !== 'ranger' || bone.role !== 'weapon' || !bone.rect || !bone.origin ||
+      !Number.isSafeInteger(string.drawHand) || string.drawHand === index || !clip.bones[string.drawHand] ||
+      clip.bones[string.drawHand]!.rect !== undefined) return false
+  const inside = (point: Point): boolean => Array.isArray(point) && point.length === 2 &&
+    point.every((v, axis) => Number.isFinite(v) && v >= -16 && v <= clip.reference[axis]! + 16)
+  if (!inside(string.upper) || !inside(string.lower)) return false
+  return Math.hypot(string.upper[0] - string.lower[0], string.upper[1] - string.lower[1]) >= 6
+}
+
 
 function prepareAngularTrack(value: unknown, pose: RigPose): Float64Array | undefined {
   if (!Array.isArray(value) || value.length < 2 || value.length > 16) return
@@ -129,7 +145,11 @@ function prepare(clip: HeroRigClip) {
     order.push(index)
     return true
   }
-  if (!bones.every((_, i) => visit(i))) return null
+  if (bones.filter(b => b.launchSocket !== undefined).length > 1 ||
+      bones.some(b => b.launchSocket !== undefined && (b.launchSocket !== true || b.rect || b.role !== 'weapon' ||
+        clip.hero !== 'ranger' && clip.hero !== 'wizard' && clip.hero !== 'spirit-summoner')) ||
+      bones.filter(b => b.bowstring !== undefined).length > 1 ||
+      !bones.every((b, i) => validBowstring(b, clip, i) && visit(i))) return null
   return { clip, order, angles }
 }
 
@@ -168,6 +188,33 @@ function activePose(anim: HeroAnimation): RigPose {
   return anim.pose
 }
 
+
+/** Pixel-only cord. It follows the actual released pose, never writes shot state. */
+function paintBowstring(ctx: Ctx2D, frame: Transform, bone: Bone,
+  hand: Transform, pullWeight: number, inverseScale: number): void {
+  const { upper, lower } = bone.bowstring!
+  const c = Math.cos(frame.rotation), s = Math.sin(frame.rotation)
+  const tx = upper[0] - bone.pivot[0], ty = upper[1] - bone.pivot[1]
+  const bx = lower[0] - bone.pivot[0], by = lower[1] - bone.pivot[1]
+  const ux = frame.x + tx * c - ty * s, uy = frame.y + tx * s + ty * c
+  const lx = frame.x + bx * c - by * s, ly = frame.y + bx * s + by * c
+  const mx = (ux + lx) / 2, my = (uy + ly) / 2
+  const dx = hand.x - mx, dy = hand.y - my
+  // Guard a corrupt or crossed pose from pulling the line off the body.
+  const limit = .82 * Math.hypot(lx - ux, ly - uy)
+  const weight = pullWeight * Math.min(1, limit / Math.max(1, Math.hypot(dx, dy)))
+  ctx.save()
+  ctx.strokeStyle = '#d9c7a4'
+  ctx.lineWidth = .85 * inverseScale
+  ctx.lineJoin = 'round'
+  ctx.beginPath()
+  ctx.moveTo(ux, uy)
+  if (weight > 0) ctx.lineTo(mx + dx * weight, my + dy * weight)
+  ctx.lineTo(lx, ly)
+  ctx.stroke()
+  ctx.restore()
+}
+
 function createPlayer(clip: HeroRigClip, order: readonly number[], authoredAngles: PreparedAngles) {
   const { bones } = clip
   const world: Transform[] = bones.map(() => ({ x: 0, y: 0, rotation: 0 }))
@@ -178,14 +225,16 @@ function createPlayer(clip: HeroRigClip, order: readonly number[], authoredAngle
   // not the ankle pivots of the painted boot pieces. Do not mix the two.
   const hasSoles = bones.some(b => b.role === 'foot' && !b.rect)
   const support = bones.map(b => b.role === 'foot' && (!hasSoles || !b.rect))
+  const launchIndex = bones.findIndex(b => b.launchSocket === true)
   const restContact = Math.max(-Infinity, ...bones.flatMap((b, i) => support[i] ? [b.pivot[1]] : []))
   const sx = clip.display[0] / clip.reference[0], sy = clip.display[1] / clip.reference[1]
+  const inverseScale = 1 / Math.sqrt(sx * sy)
   let lastClock = NaN
   let start = -Infinity
   let blendSeconds = .10
   let previousPose: RigPose | undefined
 
-  function paint(ctx: Ctx2D, image: HTMLImageElement, anim: HeroAnimation, clock: number, pose: RigPose, trackPhase: number): void {
+  function paint(ctx: Ctx2D, image: HTMLImageElement, anim: HeroAnimation, clock: number, pose: RigPose, trackPhase: number): Point | undefined {
     const tracks = authoredAngles.get(pose)
     const travelingPrep = anim.pose === 'run' && isPrepPose(pose)
     const runTracks = travelingPrep ? authoredAngles.get('run') : undefined
@@ -205,6 +254,8 @@ function createPlayer(clip: HeroRigClip, order: readonly number[], authoredAngle
     previousPose = pose
     const phase = blendSeconds === 0 ? 1 : Math.max(0, Math.min(1, (clock - start) / blendSeconds))
     const blend = phase * phase * (3 - 2 * phase)
+    const drawPhase = Math.max(0, Math.min(1, trackPhase))
+    const stringPull = pose === 'hold' ? 1 : pose === 'windup' ? drawPhase * drawPhase * (3 - 2 * drawPhase) : 0
     const gait = sampleGait(anim, false, true)
     let contact = -Infinity
     for (const i of order) {
@@ -236,7 +287,8 @@ function createPlayer(clip: HeroRigClip, order: readonly number[], authoredAngle
     ctx.translate(-clip.anchor[0] * sx, 4 - (clip.anchor[1] - groundCorrection) * sy)
     ctx.scale(sx, sy)
     for (let i = 0; i < bones.length; i++) {
-      const { rect, origin, pivot, drawSize } = bones[i]!
+      const bone = bones[i]!
+      const { rect, origin, pivot, drawSize, bowstring } = bone
       if (!rect || !origin) continue
       const frame = world[i]!
       const [x, y, w, h] = rect
@@ -245,8 +297,13 @@ function createPlayer(clip: HeroRigClip, order: readonly number[], authoredAngle
       ctx.rotate(frame.rotation)
       ctx.drawImage(image, x, y, w, h, origin[0] - pivot[0], origin[1] - pivot[1], drawSize?.[0] ?? w, drawSize?.[1] ?? h)
       ctx.restore()
+      if (bowstring) paintBowstring(ctx, frame, bone, world[bowstring.drawHand]!, stringPull, inverseScale)
     }
     ctx.restore()
+    if (launchIndex >= 0 && anim.actionStage === 'release' && (pose === 'attack' || pose === 'cast')) {
+      const socket = world[launchIndex]!
+      return [(socket.x - clip.anchor[0]) * sx, 4 + (socket.y - clip.anchor[1] + groundCorrection) * sy]
+    }
   }
   return { paint, reset: () => { lastClock = NaN } }
 }
@@ -303,6 +360,7 @@ export function createHeroSkeleton(
   let reservedDecodedBytes = 0
   let previousHero: HeroId | undefined
   let previousDirection: number | undefined
+  let renderedSocket: Point | undefined
   let lastClock = NaN
   function release(direction: number, entry: CacheEntry): void {
     if (cache.get(direction) !== entry) return // Obsolete asynchronous load event.
@@ -325,11 +383,14 @@ export function createHeroSkeleton(
     failedDirections.clear()
     previousHero = undefined
     previousDirection = undefined
+    renderedSocket = undefined
     lastClock = NaN
   }
   return {
     clear,
+    launchSocket: () => renderedSocket,
     draw(ctx: Ctx2D, hero: HeroId, anim: HeroAnimation, clock: number): boolean {
+      renderedSocket = undefined
       if (hero !== previousHero || clock < lastClock || anim.reducedMotion) clear()
       if (anim.reducedMotion || !Number.isFinite(clock) || !Number.isFinite(anim.phase)) {
         previousDirection = undefined
@@ -399,9 +460,10 @@ export function createHeroSkeleton(
         cache.set(anim.direction, entry)
       }
       previousDirection = anim.direction
-      entry.player.paint(ctx, image, anim, clock, pose, trackPhase)
+      renderedSocket = entry.player.paint(ctx, image, anim, clock, pose, trackPhase)
       return true
     },
   }
 }
-export type HeroSkeleton = ReturnType<typeof createHeroSkeleton>
+type RuntimeSkeleton = ReturnType<typeof createHeroSkeleton>
+export type HeroSkeleton = Pick<RuntimeSkeleton, 'clear' | 'draw'> & Partial<Pick<RuntimeSkeleton, 'launchSocket'>>

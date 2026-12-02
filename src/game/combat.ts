@@ -6,9 +6,10 @@ import { BOSS_DEFINITIONS } from './content/bosses/definitions'
 import { recordKill } from './kill-streak'
 import { burst, impact, emitHitImpact, pushDamageNumber, pushEcho, requestCameraKick, zigzag } from './fx'
 import { getFiringOrigin } from './weapon-geometry'
+import { noteBasicRigRelease } from './hero-rig-release'
 import { dist, rand } from './math'
 import { DASH_COOLDOWN, DURATION } from './constants'
-import type { ContactKind, GameHooks, GameState, Hero, Mob } from './types'
+import type { ContactKind, GameHooks, GameState, Hero, Mob, Shot } from './types'
 import type { FactionBridge } from './content/enemies/integration'
 import type { FactionEnemy } from './content/enemies/runtime'
 
@@ -230,11 +231,13 @@ export function attack(s: GameState, hooks: GameHooks, factions?: FactionBridge)
     for (let j = 0; j < multi; j++) {
       const a = shotAngle + (j - (multi - 1) / 2) * 0.18
       const speed = ranger ? 540 : 340
-      s.shots.push({
+      const shot: Shot = {
         x: originX, y: originY, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed,
         life: ranger ? 1.2 : 1.7, d: hero.damage, kind: ranger ? 'arrow' : 'magic', r: ranger ? 5 : 9,
         ...(j===0 && hallShot?.pierce ? {hallPierce:hallShot.pierce,hallVisited:new Set<object>()} : {}),
-      })
+      }
+      s.shots.push(shot)
+      if (import.meta.env.DEV) noteBasicRigRelease(shot, hero, s.worldClock)
     }
     if (hallShot?.extra) s.shots.push({x:originX,y:originY,vx:Math.cos(shotAngle+.07)*540,vy:Math.sin(shotAngle+.07)*540,life:1.2,d:hero.damage*hallShot.extra,kind:'arrow',r:5,hallProc:true})
     if (choice === 'wizard') impact(s, originX, originY, 42, s.heroId === 'spirit-summoner' ? '#a5e8d7' : '#aa91ff', 0.45)
