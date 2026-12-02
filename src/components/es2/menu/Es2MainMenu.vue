@@ -160,6 +160,7 @@ const moveHero = (event: KeyboardEvent, id: JobId): void => { void moveHeroSelec
                 @details="heroDetails.openModal(hero.id)" />
             </div>
             <HeroRoster :selected-id="heroId ?? choice" @select="selectSpecialization" @details="heroDetails.openModal($event)" />
+            <slot name="trial" />
           </section>
           <section v-show="page === 'modes'" id="es2ExpeditionPage" class="es2-mode-section" aria-labelledby="es2ModeTitle">
             <ModeChooser :value="runMode" :visible="page === 'modes' && archiveView === 'main'" @select="emit('mode', $event)" />
@@ -196,7 +197,6 @@ const moveHero = (event: KeyboardEvent, id: JobId): void => { void moveHeroSelec
           <span class="es2-portal-label">{{ t("踏入幽暮之門") }}</span>
         </button>
       </div>
-      <slot name="trial" />
       <p class="es2-hint">{{ t("WASD / 方向鍵移動 · SPACE 衝刺 · 手機支援觸控操作") }}</p>
     </div>
     <Es2DetailSurface :active="detailHero !== null" :title="t(detailName)" :subtitle="t(detailRole)"

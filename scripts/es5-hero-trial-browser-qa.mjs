@@ -25,6 +25,14 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
         assert.ok(rect && rect.height>=43 && rect.width>=43,label+' trial action touch bounds')
         assert.ok(rect.x>=-1 && rect.x+rect.width<=width+1,label+' trial action horizontal bounds')
         const menu=page.locator('[data-trial-variant="menu"]')
+        const placement=await start.evaluate(button=>{
+          const scroll=button.closest('.es2-menu-scroll')
+          const dock=document.querySelector('.es2-menu-action-bar')
+          const r=button.getBoundingClientRect(), s=scroll?.getBoundingClientRect(), d=dock?.getBoundingClientRect()
+          return { heroPage:!!button.closest('.es2-hero-section'), insideScroll:!!s && r.top>=s.top-1 && r.bottom<=s.bottom+1,
+            aboveDock:!!d && r.bottom<=d.top+1, hit:button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)) }
+        })
+        assert.deepEqual(placement,{heroPage:true,insideScroll:true,aboveDock:true,hit:true},label+' scrollable and unobstructed trial start')
         assert.equal(await menu.locator('[data-trial-earned]').count(),3)
         const tiers=menu.locator('[data-trial-tier]')
         assert.equal(await tiers.count(),3,label+' three tier actions')

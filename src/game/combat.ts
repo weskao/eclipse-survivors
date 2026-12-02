@@ -1,6 +1,6 @@
 // Hits, auto-attack, hero damage and dash (original hit / attack / damageHero / dash).
 import { BALANCE } from './config'
-import { finishBossTiming, recordOutgoingDamage, recordHeroRoleContact, recordKnightGuardBlock } from './combat-telemetry'
+import { finishBossTiming, recordIncomingDamage, recordOutgoingDamage, recordHeroRoleContact, recordKnightGuardBlock } from './combat-telemetry'
 import { hallFeedback, hallBurstProc, hallRangerShot, hallWeaponCast, hallAbsorb, hallAttackRange, hallDamageTaken, hallExtraHit, hallIncoming, hallKill, hallOutgoing, hallSlow, withHallSource } from './content/meta/hall-runtime'
 import { classifyHealthImpact, classifyHeroDamage, markHealthCritical, recordHeroImpact, type IncomingHit } from './health-impact'
 import { BOSS_DEFINITIONS } from './content/bosses/definitions'
@@ -295,7 +295,7 @@ export function damageHero(s: GameState, n: number, hooks: GameHooks, source?: M
   const reduce = 1 - Math.min(BALANCE.skills.passive.shieldReductionCap, shield * BALANCE.skills.passive.shieldReductionPerRank)
   const taken = mitigated * reduce
   const actuallyTaken = Math.min(Math.max(0, hero.hp), taken)
-  s.damageTaken += actuallyTaken
+  recordIncomingDamage(s, actuallyTaken, incoming?.bodyContact === true)
   const previousHp = hero.hp
   hero.hp = Math.max(0, hero.hp - taken)
   hallDamageTaken(s, actuallyTaken, previousHp)

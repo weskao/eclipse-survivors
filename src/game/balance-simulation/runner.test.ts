@@ -4,6 +4,7 @@ import { MODES } from '../../meta/modes'
 import type { RunModeId } from '../../meta/types'
 import type { AudioSystem } from '../audio/types'
 import { createEngine } from '../engine'
+import { resolveBodyContact } from '../body-contact'
 import { seeded, setRandom } from '../math'
 import * as devUnlocked from '../content/meta/dev-unlocked'
 import { HALL_GROUPS } from '../content/meta/hall-talents'
@@ -125,6 +126,20 @@ describe('real engine offline screening smoke', () => {
     expect(result.build.skills).not.toBe(engine.state.hero!.skills)
     expect(result.build.contentLevels).not.toBe(engine.state.content.levels)
   })
+  it('exports body-overlap HP loss separately in actual trial diagnostics', () => {
+    const engine = startFixture('ranger', 'early', 'quick', 9127, true)
+    const { state } = engine
+    state.mobs.push({ x: state.hero!.x, y: state.hero!.y, type: 'slime', hp: 100, max: 100, r: 18,
+      speed: 0, dmg: 11, phase: 0, hit: 0, slow: 0, stagger: 0, kx: 0, ky: 0 })
+    const hooks = { sfx() {}, message() {}, offerUpgrades() {}, end() {} }
+    resolveBodyContact(state, hooks)
+    const bodyLoss = state.damageTaken
+    expect(bodyLoss).toBeGreaterThan(0)
+    const result = driveScreening(engine, .05, 'casual')
+    expect(trialDiagnostics(result)).toMatchObject({
+      bodyContactDamage: bodyLoss, bodyContactHits: 1, otherDamageTaken: 0,
+    })
+  })
   it('same seed, configuration and policy reproduce identical gameplay measurements', () => {
     const run = () => driveScreening(startFixture('knight', 'early', 'quick', 9127), 10, 'experienced')
     expect(run()).toEqual(run())
@@ -191,6 +206,9 @@ function trialDiagnostics(result: ReturnType<typeof driveScreening>) {
     build: result.build, choiceTrace: result.choiceTrace,
     hp: result.hp, maxHp: result.maxHp, level: result.level, kills: result.kills,
     damageDealt: result.damageDealt, damageTaken: result.damageTaken,
+    bodyContactDamage: result.telemetry.bodyContactDamage, bodyContactHits: result.telemetry.bodyContactHits,
+    // This remainder includes non-body attacks, hazards, and the Paladin's own HP cost.
+    otherDamageTaken: result.damageTaken - result.telemetry.bodyContactDamage,
     healing: result.telemetry.healing, shieldAbsorbed: result.telemetry.shieldAbsorbed,
     outgoingDamageBySource: result.telemetry.damageBySource, bossTimings: result.telemetry.bossTimings,
   }

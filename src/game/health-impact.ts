@@ -12,7 +12,7 @@ export function healthCriticalVersion(target: object): number { return criticalV
 
 export type IncomingRank = keyof typeof BALANCE.combat.incomingCritical
 export type HeroDamageSeverity = HealthImpact | 'extreme'
-export interface IncomingHit { rank?: IncomingRank; angle?: number; contact?: boolean; factionSource?: import('./content/enemies/runtime').FactionEnemy }
+export interface IncomingHit { rank?: IncomingRank; angle?: number; contact?: boolean; bodyContact?: boolean; factionSource?: import('./content/enemies/runtime').FactionEnemy }
 
 /** Only direct hostile attacks call this. The engine injects its seeded RNG. */
 export function rollIncomingCritical(rank: IncomingRank, rng: () => number): boolean {

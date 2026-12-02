@@ -7,12 +7,12 @@ type BossIdentity = import('./content/bosses/definitions').BossId | 'legacy'
 type BossPhase = 1 | 2 | 3
 interface BossTiming { spawned: number; killed: number; unfinished: number; killSeconds: number; phaseSeconds: [number, number, number] }
 interface ActiveBossTiming { id: BossIdentity; phase: BossPhase; startedAt: number; phaseAt: number }
-export interface CombatTelemetry { xpEarned: number; firstUpgradeAt: number | null; nextSampleAt: number; samples: CombatSample[]; overkill: number; healing: number; shieldAbsorbed: number; specialCasts: number; roleEvents: number; damageBySource: Record<DamageSource, DamageTotals>; bossTimings: Partial<Record<BossIdentity, BossTiming>>; activeBossTiming: ActiveBossTiming | null }
+export interface CombatTelemetry { xpEarned: number; firstUpgradeAt: number | null; nextSampleAt: number; samples: CombatSample[]; overkill: number; healing: number; shieldAbsorbed: number; specialCasts: number; roleEvents: number; bodyContactDamage: number; bodyContactHits: number; damageBySource: Record<DamageSource, DamageTotals>; bossTimings: Partial<Record<BossIdentity, BossTiming>>; activeBossTiming: ActiveBossTiming | null }
 const INTERVAL = 10
 const MAX_SAMPLES = 120
 export function emptyCombatTelemetry(): CombatTelemetry {
   const zero = (): DamageTotals => ({ effective: 0, overkill: 0 })
-  return { xpEarned: 0, firstUpgradeAt: null, nextSampleAt: INTERVAL, samples: [], overkill: 0, healing: 0, shieldAbsorbed: 0, specialCasts: 0, roleEvents: 0, bossTimings: {}, activeBossTiming: null,
+  return { xpEarned: 0, firstUpgradeAt: null, nextSampleAt: INTERVAL, samples: [], overkill: 0, healing: 0, shieldAbsorbed: 0, specialCasts: 0, roleEvents: 0, bodyContactDamage: 0, bodyContactHits: 0, bossTimings: {}, activeBossTiming: null,
     damageBySource: { basic: zero(), weapon: zero(), persistent: zero(), summon: zero(), hero: zero(), proc: zero(), unclassified: zero() } }
 }
 
@@ -26,6 +26,16 @@ export function recordOutgoingDamage(s: GameState, potential: number, effective:
   t.overkill += overkill
   totals.effective += effective
   totals.overkill += overkill
+}
+
+/** Count effective HP lost; distinguish independent body overlap from active attacks. */
+export function recordIncomingDamage(s: GameState, effective: number, bodyContact = false): void {
+  if (!Number.isFinite(effective) || effective <= 0) return
+  s.damageTaken += effective
+  if (bodyContact) {
+    s.combatTelemetry.bodyContactDamage += effective
+    s.combatTelemetry.bodyContactHits++
+  }
 }
 
 // Weak keys keep deduplication per run without retaining defeated actors or adding

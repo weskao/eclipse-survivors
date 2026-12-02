@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { resolveBodyContact } from './body-contact'
+import { damageHero } from './combat'
 import { BALANCE } from './config'
 import { MONSTER_IDS, isFactionMonster, isNamedBoss } from './monster-catalog'
 import { createHero, createState } from './state'
@@ -170,4 +171,29 @@ it('keeps the additional elite contact premium at the candidate ten percent, ind
   resolveBodyContact(s,hooks)
   expect(hero.max-hero.hp).toBe(Math.round(tuning.contactDamage.golem*attack/tuning.baseDamage*1.1))
   expect(actor.dmg).toBe(attack)
+})
+
+it.each(['legacy', 'faction'] as const)('records only effective %s body overlap, not active hits or blocked hits', source => {
+  const {s,hero}=setup()
+  const runtime=createFactionRuntime()
+  const enemy=source==='legacy' ? mob({type:'golem'}) : spawnFactionEnemy(runtime,'shield-guardian',0,0)!
+  if ('type' in enemy) s.mobs.push(enemy)
+  hero.hp=Math.min(BALANCE.enemies.contactDamage['shield-guardian'],BALANCE.enemies.contactDamage.golem)/2
+  const remaining=hero.hp
+  resolveBodyContact(s,{...hooks,mitigateIncomingDamage:()=>0},runtime.enemies)
+  expect(s.combatTelemetry.bodyContactDamage).toBe(0)
+  expect(s.combatTelemetry.bodyContactHits).toBe(0)
+  damageHero(s,remaining/2,hooks,'type' in enemy ? enemy : undefined,{contact:true})
+  expect(s.damageTaken).toBe(remaining/2)
+  expect(s.combatTelemetry.bodyContactDamage).toBe(0)
+  expect(s.combatTelemetry.bodyContactHits).toBe(0)
+  hero.inv=0
+  enemy.x=hero.x;enemy.y=hero.y
+  resolveBodyContact(s,hooks,runtime.enemies)
+  expect(hero.hp).toBe(0)
+  expect(s.damageTaken).toBe(remaining)
+  expect(s.combatTelemetry.bodyContactDamage).toBe(remaining/2)
+  expect(s.combatTelemetry.bodyContactHits).toBe(1)
+  resolveBodyContact(s,hooks,runtime.enemies)
+  expect(s.combatTelemetry.bodyContactHits).toBe(1)
 })
