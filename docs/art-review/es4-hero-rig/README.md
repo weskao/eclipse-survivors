@@ -83,7 +83,7 @@ All 48 exact idle facings now pass native 3× calibrated crop checks, including 
 
 | Hero | Ordinary run | Basic attack / cast and Q |
 | --- | --- | --- |
-| Knight | E, SE, S, SW, W, NW, N, NE | E, SE, S, SW, W, NE |
+| Knight | E, SE, S, SW, W, NW, N, NE | E, SE, S, SW, W, NW, N, NE |
 | Ranger | E, SE, S, SW, W, NW, N, NE | E, SE, S, SW, W, N |
 | Wizard | E, SE, S, SW, W, NW, N, NE | E, SE, S, SW, W, N |
 | Shadowblade | E, SE, S, SW, W, NW, N, NE | E, SE, S, SW, NE |
@@ -165,3 +165,5 @@ Spirit Summoner SW/W cast and Spirit Rally retain the original staff grip and us
 Paladin E/SW basic and Holy Bulwark preserve its original right sword and left shield, each with its actual direction-specific occlusion. N uses exact rear-facing defeat and victory without changing earlier N hurt/cast. Desktop and portrait prove genuine damage or barrier/effects, recovery, fully settled defeat, victory loop and unsupported control. Evidence journals record exact source atlas and pose-track hashes; optional bounded loopback-only warm-image and already-controlled positive-only shards leave default fallback and production checks unchanged. Exact basic/Q 34/48 each and defeat/victory 7/48 each. No production activation.
 
 Each hero adds an independently keyed native preparation pair: Knight E, Ranger E, Wizard S, Shadowblade E, Spirit Summoner S, and Crimson Paladin S. Both WebKit desktop and portrait observed the exact windup and hold in natural order, no early effects or damage, and the original first release and target hit. The original atlas, prior actions, and cooldown rules remain unchanged. Same-hero unsupported controls were separately validated for every hero on this runtime. Exact windup and hold now each cover 12/48 in review.
+
+Knight N/NW exact sword basics and Earthrend preserve the original anatomical right grip, rear cloak and NW dash. The original release, skill effect and damage, idle return, and exact pinned native body owner were observed in both desktop and portrait Battle. Actual same-hero unsupported controls on earlier shards and deliberate decode/accessibility fallback remain. Knight is now the first 8/8 basic and Q hero; overall native basic and Q 36/48 each in development review.
