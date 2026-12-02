@@ -8,6 +8,9 @@ export interface LocaleStorage { getItem(key: string): string | null; setItem(ke
 export const LOCALE_STORAGE_KEY = 'eclipse-survivors-locale'
 
 const english = new Map<string, string>([
+  ['終焉日蝕（測試）','Total Eclipse (playtest)'],
+  ['日蝕腐蝕・中央安全','Eclipse corruption · center safe'],
+  ['軍團入侵','Faction invasion'],
   ["暗影突襲","Shadow dash"],
   ["迂迴接近後快速突進攻擊。","Strafes before rapidly dashing into attack range."],
   ["死靈召喚","Raise minions"],

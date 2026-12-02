@@ -1125,3 +1125,22 @@ describe('settled expedition equipment', () => {
     expect(engine.ui.resultSkills).toEqual([])
   })
 })
+
+
+it('hosts Chapter IV mechanics only in isolated DEV and cleans the world on Home',()=>{
+  vi.stubEnv('DEV',true);vi.stubEnv('VITE_ES2_UNLOCKED','1');vi.stubEnv('VITE_ES4_HALL','1')
+  try{
+    const audio=new SpyAudio(),instance=createEngine({audio,eclipseScreening:true})
+    expect(instance.cloudWallet).toBeUndefined();expect(instance.ui.runMode).toBe('standard')
+    instance.start();const s=instance.state
+    expect(s.eclipseWorld).toBeDefined()
+    s.mobs=[];s.spawnT=100;s.nextEventAt=Infinity;s.hero!.attack=100;s.eclipseWorld!.cycle=0
+    s.time=s.eclipseWorld!.nextAt;instance.advance(.016)
+    expect(s.eclipseWorld!.hazard?.kind).toBe('corruption')
+    expect(audio.cues).toContain('chapter-corruption-warning')
+    const at=s.time;instance.togglePause();instance.advance(10);expect(s.time).toBe(at)
+    instance.goMenu();expect(s.eclipseWorld).toBeUndefined()
+    vi.stubEnv('DEV',false)
+    expect(()=>createEngine({audio:new SpyAudio(),eclipseScreening:true})).toThrow('Chapter IV requires isolated DEV')
+  } finally{vi.unstubAllEnvs()}
+})

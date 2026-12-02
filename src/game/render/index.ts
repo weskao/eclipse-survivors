@@ -27,6 +27,7 @@ import { selectBossNativeKeyframe, isBossNativeKeyframe } from './es2/boss-nativ
 import { drawLiveFactionArt, drawLiveFactionProjectiles, type FactionArtwork } from './es2/production-factions'
 import { drawBossPhaseIndicator, drawEnemyProjectiles, drawEnemyTelegraphs } from './enemy-attacks'
 import type { Ctx2D } from './ctx'
+import { drawEclipseWorld } from '../content/chapters/eclipse-render'
 import { drawAmbient, drawWorldMarkers, paintEnvironment } from './environment'
 import {
   buildGemSprites, buildMagicGlow, createParticleSpriteCache, type ParticleSpriteCache, type GemSprites, drawEchoes, drawFx, drawHeroAuras, drawHeroStatus, drawImpactWaves, drawLightning, drawNumbers, drawOrbs, drawShots, drawStars,
@@ -154,11 +155,12 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
   ctx.fillRect(0, 0, W, H)
   if (!reduced && (policy?.ambientDensity ?? 1) >= 0.5) drawAmbient(ctx, s, ox, oy)
   drawWorldMarkers(ctx, s, ox, oy, assets.productionWorld, reduced, !!policy?.reduceFlashing)
+  if(s.eclipseWorld)drawEclipseWorld(ctx,s,ox,oy,reduced||!!policy?.reduceFlashing)
   // These match the compact title breakpoints in hud.css.
   const compactHud = W <= H ? W <= 700 : W <= 1100 && H <= 520
   if (!hero || !compactHud) {
     ctx.save(); ctx.globalAlpha = 0.7; ctx.textAlign = 'center'; ctx.font = '700 14px Georgia'; ctx.fillStyle = '#f4e1ba'
-    ctx.fillText(t(scene.name) + ' · ' + t(scene.label), W / 2, 34)
+    ctx.fillText(s.eclipseWorld?t('終焉日蝕（測試）'):t(scene.name) + ' · ' + t(scene.label), W / 2, 34)
     ctx.restore()
   }
   if (!hero) {

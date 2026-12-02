@@ -10,5 +10,18 @@
     "height": 1238
   },
   "lowHpWarningPct": 40,
-  "lowHpEmergencyPct": 12
+  "lowHpEmergencyPct": 12,
+  "totalEclipseCandidate": {
+    "firstWarningAt": 8,
+    "periodSeconds": 10,
+    "warningSeconds": 1.8,
+    "releaseVisualSeconds": 0.45,
+    "radius": 136,
+    "innerRadius": 72,
+    "corruptionDamage": 16,
+    "invasionCount": 4,
+    "invasionRadius": 320,
+    "minSpawnDistance": 132,
+    "markerRadius": 36
+  }
 }

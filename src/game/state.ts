@@ -33,6 +33,7 @@ export function createHero(job: JobId): Hero {
 /** Original `start()` run reset (everything except audio/UI side effects). */
 export function resetRun(s: GameState): void {
   delete s.hall
+  delete s.eclipseWorld
   s.hero = createHero(s.choice)
   s.content = { levels: {}, cooldowns: {}, effects: [] }
   s.mobs = []; s.fallenMobs = []; s.shots = []; s.enemyShots = []; s.stars = []; s.fx = []; s.swipes = []

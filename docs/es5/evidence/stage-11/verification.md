@@ -36,3 +36,7 @@ Base de4fac4d78c172fb30ed596db901da9101b369d6. Missing chapter score/cue entries
 
 ## Audio compatibility regression follow-up
 Full CI RED on 77438b55153238d7b8c39c4a2f232d4bfd9e2c90. Exact legacy cooldown fixture retained; explicitly assert new chapter cue cooldowns. Isolated actual table check RED → GREEN; full suite rerun pending. No production audio values changed.
+
+
+## WLD05/WLD06 live isolated screening
+Base fd56ebfb73211045c4b2de8a90def1f8dfeaa91a. New-only world.json candidate first warning 8s, period 10s, tell 1.8s, release visual .45s, outer 136px/inner 72px, corruption damage 16, 4 planned invaders at 320px, minimum 132px from hero at actual spawn, 36px marker/clearance. No legacy values changed. Alternating annulus corruption and mixed-faction warning points; actual damageHero/faction bridge own damage/admission/AI/rewards. Fixed seeded positions, no catch-up, no reserved invisible actors, admission rechecked at release. Canvas culls before bounded paths; reduced-motion static tell. Explicit DEV-only Standard `VITE_ES2_UNLOCKED=1 VITE_ES4_HALL=1 VITE_ES5_CHAPTER_IV=1 pnpm dev` host, no cloud wallet/settlement. Isolated actual scheduler checks GREEN 6/6 using damage/faction adapters, added full Vitest and engine test; exact-head CI/device/balance acceptance pending. Not a full new chapter map or B06, and not an official Chapter IV unlock bypass. Chapter III approval dependency remains open.
