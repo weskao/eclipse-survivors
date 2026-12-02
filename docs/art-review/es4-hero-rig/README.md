@@ -83,11 +83,13 @@ All 48 exact idle facings now pass native 3× calibrated crop checks, including 
 
 | Hero | Ordinary run | Basic attack / cast and Q |
 | --- | --- | --- |
-| Knight | E, NE | NE |
-| Ranger | NE | SE |
-| Wizard | NE | SE |
+| Knight | E, SE, S, NE | NE |
+| Ranger | E, S, NE | SE |
+| Wizard | S, W, NE | SE |
 | Shadowblade | N | SE |
 | Spirit Summoner | SE | SE |
-| Crimson Paladin | NW | SE |
+| Crimson Paladin | S, W, NW | SE |
 
 Guarded real desktop keyboard and portrait game controls verified the listed action integration: exact-direction native body ownership, real projectile/swipe or Q effects including damage or barrier/cooldown, and return to the correct idle route. The fixture and read-only telemetry are DEV-only, and the browser harness blocks requests outside the local test origin. Unsupported states and directions preserve existing same-hero animation. All eight directions for non-idle actions, device/release approval and production activation remain open.
+
+Eight additional ordinary run facings are now registered and verified in guarded desktop and portrait Chromium: Knight S/SE, Ranger E/S, Wizard S/W, and Crimson Paladin S/W. The run matrix is 15/48. Each split keeps source art native and verified at rest, adds separate knee motion, and retains held equipment and same-hero fallback.
