@@ -83,7 +83,7 @@ All 48 exact idle facings now pass native 3× calibrated crop checks, including 
 
 | Hero | Ordinary run | Basic attack / cast and Q |
 | --- | --- | --- |
-| Knight | E, SE, S, SW, W, NW, N, NE | E, S, W, NE |
+| Knight | E, SE, S, SW, W, NW, N, NE | E, SE, S, SW, W, NE |
 | Ranger | E, SE, S, SW, W, NW, N, NE | E, SE, S, W |
 | Wizard | E, SE, S, SW, W, NW, N, NE | E, SE, S, W |
 | Shadowblade | E, SE, S, SW, W, NW, N, NE | E, SE, S |
@@ -151,3 +151,5 @@ Wizard W now uses exact native basic cast and Q while preserving previously veri
 Ranger NW now shows exact native defeat and victory. Both desktop and portrait proved real zero-HP defeat settling at phase 1 and holding through three stable Canvas paints, a real Quick boss kill with a complete victory-loop wrap, and same-hero E outcome fallback. The battle QA runner now supports exact per-hero facing matrices, preserves per-case evidence, and retries one browser transport closure in a fresh process without suppressing assertion failures or allowing external network access. Shadowblade S adds distinct exact dagger basic and Q; real effects, stealth, damage, idle recovery and SW controls passed both devices. Development review totals: basic and Q 20/48 each; death and victory 2/48 each.
 
 Spirit Summoner S basic cast and Spirit Rally use the original anatomical right-hand staff; Paladin N basic and Holy Bulwark preserve the original rear-cloak sword occlusion and left shield. Guarded desktop and portrait Battle passed original projectiles, skill effects, real damage or barrier, idle recovery, and same-hero SW/E unsupported controls. Existing north hurt remains unchanged. Exact native basic and Q are 22/48 each in review.
+
+Knight SE and SW have independently chambered right-hand sword attacks and planted Earthrend strikes on the original native directional rigs. Guarded desktop and portrait Battle verified both exact body owners, genuine damage and Q effects, idle recovery, and same-hero NW fallback. Exact basic and Q now each cover 24/48 in development review.
