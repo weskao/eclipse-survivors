@@ -24,13 +24,14 @@ const engines = (process.env.ES4_HERO_RIG_ENGINES ?? 'chromium,webkit').split(',
 const onlyFacings = process.env.ES4_HERO_RIG_FACINGS?.toLowerCase().split(',')
 const onlyPoses = process.env.ES4_HERO_RIG_POSES?.toLowerCase().split(',')
 const impactPoses = ['hurt', 'death']
-const actionPoses = ['attack', 'cast', 'special', 'dash', ...impactPoses, 'victory']
+const preparationPoses = ['windup', 'hold']
+const actionPoses = ['attack', 'cast', 'special', 'dash', ...impactPoses, 'victory', ...preparationPoses]
 const reviewPoses = ['idle', 'run', ...actionPoses]
 const actionFallbackOnly = process.env.ES4_HERO_RIG_ACTION_FALLBACK === '1'
 assert.ok(!onlyPoses || (mode === 'review' && onlyPoses.every(pose => reviewPoses.includes(pose))),
-  'ES4_HERO_RIG_POSES must select idle, run, attack, cast, special, dash, hurt, death and/or victory in review mode')
+  'ES4_HERO_RIG_POSES must select idle, run, attack, cast, special, dash, hurt, death, victory, windup and/or hold in review mode')
 assert.ok(!actionFallbackOnly || (onlyPoses?.length && onlyPoses.every(pose => actionPoses.includes(pose))),
-  'ES4_HERO_RIG_ACTION_FALLBACK=1 requires explicit attack, cast, special, dash, hurt, death and/or victory pose filters')
+  'ES4_HERO_RIG_ACTION_FALLBACK=1 requires explicit attack, cast, special, dash, hurt, death, victory, windup and/or hold pose filters')
 const reportSuffix = [process.env.ES4_HERO_RIG_ENGINES, process.env.ES4_HERO_RIG_DEVICE, process.env.ES4_HERO_RIG_HERO,
   process.env.ES4_HERO_RIG_FACINGS, process.env.ES4_HERO_RIG_POSES, actionFallbackOnly && 'action-fallback']
   .filter(Boolean).map(value => value.replaceAll(',', '-')).join('-')
@@ -115,6 +116,8 @@ function observeCanvas({ hero, classic, quality, noWebgl, combat, impact, victor
         const direction = velocity && Math.hypot(velocity.x, velocity.y) > 1
           ? (Math.round(Math.atan2(velocity.y, velocity.x) * 4 / Math.PI) + 8) % 8 : null
         const snapshot = combat ? api.heroRigAction : null
+        const prep = (snapshot?.pose === 'idle' || snapshot?.pose === 'run') &&
+          (snapshot.actionStage === 'windup' || snapshot.actionStage === 'hold')
         const shotKind = hero === 'ranger' ? 'arrow' : ['wizard', 'spirit-summoner'].includes(hero) ? 'magic' : null
         const exactImpact = snapshot && snapshot.damageTakenDelta > 0 &&
           snapshot.impactDirection === (snapshot.direction + 4) % 8
@@ -131,9 +134,19 @@ function observeCanvas({ hero, classic, quality, noWebgl, combat, impact, victor
             : false }
 
         draw = { at: performance.now(), count: 0, rig: [], fallback: [],
-          pose: action?.pose ?? api.pose, direction, action,
+          pose: prep ? snapshot.actionStage : action?.pose ?? api.pose, direction, action,
           hp: impact || victory ? api.hp : undefined, mode: impact || victory ? api.mode : undefined,
           speed: velocity ? Math.hypot(velocity.x, velocity.y) : 0, vfx: api.vfxCount }
+        const cycle = window.__heroRigQa.attackCycle
+        if (cycle?.active && action) {
+          // Later drawImage calls complete this Canvas frame object.
+          if (prep && cycle.released) cycle.nextCycle = frame
+          else if (prep || !cycle.released && action.effect && action.actionStage === 'release' &&
+              (draw.pose === 'attack' || draw.pose === 'cast')) {
+            cycle.frames.push({ frame, draw })
+            if (!prep) cycle.released = true
+          }
+        }
         renders.set(frame, draw)
         if (renders.size > 120) renders.delete(renders.keys().next().value)
       }
@@ -277,6 +290,56 @@ async function captureFrame(page, { path, pose, combat, direction, after = 0, ar
   }, { path, pose, combat, direction, after, arm })
 }
 
+async function captureAttackCycle(page, direction, pose, path) {
+  return page.evaluate(({ direction, pose, path }) => new Promise((resolve, reject) => {
+    const qa = window.__heroRigQa
+    const cycle = qa.attackCycle = { active: true, frames: [], released: false }
+    const deadline = performance.now() + 7000
+    let capture
+    let capturedAt
+    let lastSeen
+    const stop = (error, result) => {
+      cycle.active = false
+      if (error) reject(new Error(error))
+      else resolve(result)
+    }
+    const next = () => {
+      if (!cycle.active) return
+      const frame = window.__test.frames
+      const draw = qa.renders.get(frame)
+      if (!capture && draw && draw.action?.direction === direction && draw.pose === pose &&
+          (path ? draw.rig[0]?.src.endsWith(path) && !draw.fallback.length : !draw.rig.length && draw.fallback.length)) {
+        const canvas = document.querySelector('#game')
+        capture = document.createElement('canvas')
+        capture.width = Math.round(canvas.getBoundingClientRect().width)
+        capture.height = Math.round(canvas.getBoundingClientRect().height)
+        capture.getContext('2d').drawImage(canvas, 0, 0, capture.width, capture.height)
+        capturedAt = frame
+      }
+      const action = window.__test.heroRigAction
+      if (cycle.nextCycle) stop('A second attack cycle began before the original release and hit were verified')
+      else if (cycle.released && action?.damageDelta > 0) {
+        if (!capture) stop('No exact Canvas paint for the requested preparation stage')
+        else stop(null, { frames: cycle.frames, baselineHp: cycle.baselineHp,
+          action, capturedAt, shot: capture.toDataURL() })
+      } else if (performance.now() >= deadline) {
+        stop('Timed out observing natural preparation and hit: ' + JSON.stringify(lastSeen))
+      } else {
+        lastSeen = { frame, stage: action?.actionStage, damage: action?.damageDelta,
+          trackedStages: cycle.frames.map(({ draw }) => draw.action.actionStage) }
+        requestAnimationFrame(next)
+      }
+    }
+    // Arm before the fixture; neither clock nor release are overridden.
+    requestAnimationFrame(next)
+    if (!window.__test.prepareHeroRigAttackCycle(direction)) {
+      stop('Could not stage the canonical attack preparation fixture')
+      return
+    }
+    cycle.baselineHp = window.__test.heroRigAction?.targetHp
+  }), { direction, pose, path })
+}
+
 const minimumRunPaints = 4
 async function sample(page, after, run, combat) {
   // Keep motion evidence and idle frame-timing samples separate. A long run
@@ -383,6 +446,7 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
   const reduced = kind === 'reduced'
   const expectRig = kind === 'rig' || kind === 'no-webgl'
   const combat = actionPoses.includes(pose)
+  const preparation = preparationPoses.includes(pose)
   const impact = impactPoses.includes(pose) ? pose : undefined
   const victory = pose === 'victory'
   const label = battleLabel(engine, device, hero, kind, manifest, pose)
@@ -486,7 +550,16 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
     let dashBaseline
     let impactBaseline
     let finalImpactHp
-    if (victory) {
+    let attackCycle
+    if (preparation) {
+      stage = 'move with real controls to the exact attack preparation facing'
+      await move(page, manifest.direction, touch)
+      stage = 'arm the Canvas; await the natural preparation, release and hit'
+      const after = await page.evaluate(() => window.__test.frames)
+      attackCycle = await captureAttackCycle(page, manifest.direction, pose, path)
+      const data = await sample(page, after, undefined, true)
+      captured = { shot: attackCycle.shot, data: { ...data, recent: attackCycle.frames.map(({ draw }) => draw) } }
+    } else if (victory) {
       stage = 'move to the exact pre-victory facing'
       await move(page, manifest.direction, touch)
       stage = 'isolate the real target and confirm exact idle before victory'
@@ -655,7 +728,47 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
     const painted = selected.filter(draw => draw.rig.length)
     const fallback = selected.filter(draw => draw.fallback.length)
     let actionEvidence
-    if (combat) {
+    if (preparation) {
+      const { frames, baselineHp, action, capturedAt } = attackCycle
+      const windup = frames.filter(({ draw }) => draw.pose === 'windup')
+      const hold = frames.filter(({ draw }) => draw.pose === 'hold')
+      const [release] = frames.filter(({ draw }) => draw.action.actionStage === 'release')
+      assert.ok(windup.length && hold.length && release && windup.at(-1).frame < hold[0].frame &&
+        hold.at(-1).frame < release.frame && frames.filter(({ draw }) => draw.action.effect).length === 1,
+      label + ' did not paint first natural windup, hold and release in order')
+      // A 30ms hold can validly yield one paint. Never stretch it to get more.
+      for (const { draw } of [...windup, ...hold]) {
+        assert.ok(Number.isFinite(draw.action.actionPhase) && draw.action.actionPhase >= 0 &&
+          draw.action.actionPhase <= 1 && !draw.action.shots.length && !draw.action.swipes.length &&
+          !draw.action.effect && draw.action.damageDelta === 0 && draw.action.targetHp === baselineHp,
+        label + ' emitted damage or an attack effect during preparation')
+      }
+      assert.ok(release.draw.action.effect && Number.isFinite(baselineHp) && action.targetHp < baselineHp &&
+        action.damageDelta > 0, label + ' did not release the actual directional attack and damage the target')
+      for (const { draw } of frames) {
+        assert.equal(draw.action.direction, manifest.direction, label + ' prepared/released in another octant')
+        const owner = [...manifests.values()].find(clip => clip.hero === hero &&
+          clip.direction === manifest.direction && clip.poses.includes(draw.pose))
+        if (owner) {
+          assert.ok(draw.rig[0]?.src.endsWith(owner.urlPath), label + ' did not use the exact ' + draw.pose + ' atlas')
+          assertRigPaint(draw, hero, label)
+        } else assert.ok(draw.fallback.length && !draw.rig.length, label + ' did not fall back for unsupported ' + draw.pose)
+      }
+      const reported = frames.find(({ frame }) => frame === capturedAt)?.draw
+      assert.equal(reported?.pose, pose, label + ' preview is not the requested real preparation frame')
+      const phaseSamples = list => new Set(list.map(({ draw }) => draw.action.actionPhase.toFixed(4))).size
+      const angleSamples = list => new Set(list.filter(({ draw }) => draw.rig.length)
+        .map(({ draw }) => draw.rig.map(part => part.angle.toFixed(4)).join(','))).size
+      actionEvidence = {
+        direction: manifest.direction, windupFrames: windup.length, holdFrames: hold.length, releaseFrames: 1,
+        orderedFrames: [windup[0].frame, hold[0].frame, release.frame],
+        windupPhaseSamples: phaseSamples(windup), holdPhaseSamples: phaseSamples(hold),
+        windupAngleSamples: angleSamples(windup), holdAngleSamples: angleSamples(hold),
+        releasePose: release.draw.pose, releaseShots: release.draw.action.shots.length,
+        releaseSwipes: release.draw.action.swipes.length, targetHpBefore: baselineHp,
+        targetHpAfter: action.targetHp, damageDelta: action.damageDelta,
+      }
+    } else if (combat) {
       const live = selected.filter(draw => draw.action.effect)
       assert.ok(live.length >= 2, `${label} had too few exact action frames with an independent combat effect`)
       const owners = expectRig ? live.filter(draw => draw.rig.length) : live.filter(draw => draw.fallback.length && !draw.rig.length)
@@ -817,7 +930,7 @@ for (const engine of engines) for (const device of devices) {
       if (mode === 'review') {
         const baseAction = ['wizard', 'spirit-summoner'].includes(hero) ? 'cast' : 'attack'
         const verifyFallback = actionFallbackOnly ? onlyPoses.filter(pose => pose === 'special' || pose === 'dash' || pose === 'victory' ||
-          impactPoses.includes(pose) || pose === baseAction)
+          impactPoses.includes(pose) || preparationPoses.includes(pose) || pose === baseAction)
           : [...new Set(cases.map(([, , pose]) => pose).filter(pose => actionPoses.includes(pose)))]
         for (const pose of verifyFallback) {
           const unsupported = octants.flatMap((facing, direction) =>
