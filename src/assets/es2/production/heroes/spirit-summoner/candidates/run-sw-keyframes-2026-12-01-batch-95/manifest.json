@@ -1,0 +1,305 @@
+{
+  "status": "QA_PENDING",
+  "hero": "spirit-summoner",
+  "heroId": "spirit-summoner",
+  "pose": "run",
+  "direction": "SW",
+  "sourceDirection": "SW",
+  "native3x": "unverified",
+  "runtimeApplied": false,
+  "eligibleForDevWiring": false,
+  "qaGameplayApplied": false,
+  "sequenceComplete": false,
+  "continuousSequence": false,
+  "completeEightDirections": false,
+  "mirrorAllowed": false,
+  "frameCount": 4,
+  "sourceProvenance": {
+    "referenceCommit": "47daab87a64540d71b8d9e3638dbe2b3f4e81d7d",
+    "originalBatch": 95,
+    "referenceConditioningVerified": false,
+    "referenceGitBlob": "0bb61b8dad57d0dec967acac3b71700c74418a6d",
+    "referencePath": "src/assets/es2/production/heroes/spirit-summoner-8dir@3x.webp",
+    "additionalReferenceGitBlob": "003eb7b63e4396906460c33a8417d51785e58dcc",
+    "additionalReferencePath": "src/assets/es2/production/heroes/spirit-summoner/candidates/south-2026-11-24-batch-2/source.png",
+    "note": "Both archived references matched to remote Git blob and visually inspected; current southwest runtime atlas not retrieved. New art is review only; identity, anatomical anchors, alternate gait and native 3x final approval are pending."
+  },
+  "frames": [
+    {
+      "id": "spirit-summoner-run-sw-battle-a23",
+      "sourcePixels": [
+        627,
+        627
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          28,
+          13,
+          599,
+          606
+        ],
+        "coreExtent": [
+          571,
+          593
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          98,
+          83,
+          669,
+          676
+        ],
+        "coreExtent": [
+          571,
+          593
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "b87f279d8dd339f320430d941d1e5557841fc743a04fdc0bdc4e274bd2f11907",
+      "outputPngSHA256": "b27f3cb229e510205fdd3001a414a8a931ec601693949a1344cbab9abec8e1cb",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        70,
+        70
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceRect": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "sourceSheet": "original-sheet.png",
+      "sourceSheetSHA256": "afa2f1d7e2febee151c8a891a2cc4033cfabf753e8c792834632f464df8e6c2f",
+      "generationId": "785e606c-f7ae-4023-8c9d-45c7c0226560",
+      "reviewNote": "QA_PENDING: extended stride; verify exact SW identity, ankle/hip anchor and opposite-foot gait, no runtime wiring.",
+      "sourceSHA256": "4e407fbd3e17123d487d46a9b89d50e5b92f748481e459b9c9865ef34319ba0d",
+      "sourceBytes": 202090,
+      "webpSHA256": "9444c9c28e8338cf1f62829b4e34a4397da5dda53686b87adf965b3889b31db4",
+      "bytes": 202906,
+      "file": "spirit-summoner-run-sw-battle-a23@3x.webp",
+      "sourceFile": "spirit-summoner-run-sw-battle-a23-source.webp"
+    },
+    {
+      "id": "spirit-summoner-run-sw-battle-a24",
+      "sourcePixels": [
+        627,
+        627
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          41,
+          15,
+          588,
+          567
+        ],
+        "coreExtent": [
+          547,
+          552
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          111,
+          85,
+          658,
+          637
+        ],
+        "coreExtent": [
+          547,
+          552
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "dd8803811697fc2fbabf32b85715949205c782f29c44c1da50260f02f03e8729",
+      "outputPngSHA256": "ceb02f70f951e985a3e976dbb0ea19152d04bdfd1e9795cdf2a7b5c4cef29ffa",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        70,
+        70
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceRect": [
+        627,
+        0,
+        1254,
+        627
+      ],
+      "sourceSheet": "original-sheet.png",
+      "sourceSheetSHA256": "afa2f1d7e2febee151c8a891a2cc4033cfabf753e8c792834632f464df8e6c2f",
+      "generationId": "785e606c-f7ae-4023-8c9d-45c7c0226560",
+      "reviewNote": "QA_PENDING: compact passing pose; verify exact SW identity, ankle/hip anchor and opposite-foot gait, no runtime wiring.",
+      "sourceSHA256": "f2b3bfaf7b6f5610a74a7f268d17f82e05cdff5853cf0856988c613ed9960181",
+      "sourceBytes": 185074,
+      "webpSHA256": "ed91d79233032bf11d5010640a30abbde2a214e7823026855f1066cfbecc2791",
+      "bytes": 186040,
+      "file": "spirit-summoner-run-sw-battle-a24@3x.webp",
+      "sourceFile": "spirit-summoner-run-sw-battle-a24-source.webp"
+    },
+    {
+      "id": "spirit-summoner-run-sw-battle-a25",
+      "sourcePixels": [
+        627,
+        627
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          34,
+          16,
+          608,
+          613
+        ],
+        "coreExtent": [
+          574,
+          597
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          104,
+          86,
+          678,
+          683
+        ],
+        "coreExtent": [
+          574,
+          597
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "ad85519bc9bd81ef830be0012bfacec4a9fcff8c611187b37b2587afec3fed09",
+      "outputPngSHA256": "c5661fd761049582bd72118af4ab40c0e75a89c2f4d00189a4269cd32e4a953b",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        70,
+        70
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceRect": [
+        0,
+        627,
+        627,
+        1254
+      ],
+      "sourceSheet": "original-sheet.png",
+      "sourceSheetSHA256": "afa2f1d7e2febee151c8a891a2cc4033cfabf753e8c792834632f464df8e6c2f",
+      "generationId": "785e606c-f7ae-4023-8c9d-45c7c0226560",
+      "reviewNote": "QA_PENDING: extended stride alternative; verify exact SW identity, ankle/hip anchor and opposite-foot gait, no runtime wiring.",
+      "sourceSHA256": "f1b977bb3eebc64bfaf076cdd3c21b4e1fbf24f1283dea6b13503c1237c9d4a1",
+      "sourceBytes": 197880,
+      "webpSHA256": "967fb0202af402e05e73df6a9846077b3666bdaa243033a50e531b8a22d9b0c6",
+      "bytes": 198808,
+      "file": "spirit-summoner-run-sw-battle-a25@3x.webp",
+      "sourceFile": "spirit-summoner-run-sw-battle-a25-source.webp"
+    },
+    {
+      "id": "spirit-summoner-run-sw-battle-a26",
+      "sourcePixels": [
+        627,
+        627
+      ],
+      "outputCellPixels": [
+        768,
+        768
+      ],
+      "sourceMetrics": {
+        "coreAlphaBounds": [
+          32,
+          14,
+          602,
+          600
+        ],
+        "coreExtent": [
+          570,
+          586
+        ],
+        "boundaryMaxAlpha": 1
+      },
+      "outputMetrics": {
+        "coreAlphaBounds": [
+          102,
+          84,
+          672,
+          670
+        ],
+        "coreExtent": [
+          570,
+          586
+        ],
+        "boundaryMaxAlpha": 0
+      },
+      "sourcePngSHA256": "732507ba135c8c61cff617751daa9d9eb1bfbb343d00b0c51da142b45ec436fe",
+      "outputPngSHA256": "c49f75891f4a99e98dc25316243d977f10f357ca2e795c777cde80bf98bcdc0f",
+      "resampled": false,
+      "scale": 1,
+      "paddingOffset": [
+        70,
+        70
+      ],
+      "mirror": false,
+      "footAnchor": null,
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "sourceRect": [
+        627,
+        627,
+        1254,
+        1254
+      ],
+      "sourceSheet": "original-sheet.png",
+      "sourceSheetSHA256": "afa2f1d7e2febee151c8a891a2cc4033cfabf753e8c792834632f464df8e6c2f",
+      "generationId": "785e606c-f7ae-4023-8c9d-45c7c0226560",
+      "reviewNote": "QA_PENDING: compact passing alternative; verify exact SW identity, ankle/hip anchor and opposite-foot gait, no runtime wiring.",
+      "sourceSHA256": "d3376b46f524313d3ac0e7700a5295bfece5cb3094219697d91d0857518169ab",
+      "sourceBytes": 190646,
+      "webpSHA256": "04732f24b1f5e1c9a0ede50a267f17c6809f942de84fbce026c778870b291376",
+      "bytes": 191582,
+      "file": "spirit-summoner-run-sw-battle-a26@3x.webp",
+      "sourceFile": "spirit-summoner-run-sw-battle-a26-source.webp"
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "batch": 52,
+  "boss": "infernal-titan",
+  "phase": 3,
+  "status": "QA_PENDING",
+  "runtimeApplied": false,
+  "native3x": "UNVERIFIED",
+  "references": {
+    "src/assets/es2/production/bosses/infernal-titan-phases@3x.webp": "45ca3461c8f5b8d0683ffe5ba15c04a5de84857c",
+    "src/assets/es2/production/bosses/candidates/infernal-titan-phases-native3x-QA-PENDING.webp": "842f141ba3b3693d7a99b92224d3c07e434171a1",
+    "src/assets/es2/production/bosses/candidates/sources/infernal-titan-master@source.webp": "b152ac31e296a7820700ffd9d04476546e1982b0"
+  },
+  "parts": [
+    {
+      "id": "thigh-left",
+      "file": "thigh-left.webp",
+      "size": [
+        816,
+        370
+      ],
+      "pngSHA256": "7378033e602a9285d5585c16300e8f44e22ffc5926378c48d7b3d92976c21486",
+      "origin": [
+        -12,
+        -12
+      ],
+      "pivot": [
+        424,
+        96
+      ],
+      "source": "whole-left.png",
+      "sourceCrop": [
+        0,
+        0,
+        792,
+        346
+      ],
+      "restJoint": [
+        412,
+        346
+      ],
+      "role": "rig-candidate",
+      "sourcePNG": "thigh-left.png",
+      "sha256": "f0ebd82da05ca226cb9de4bb18875efbdf05eac7dc6550d0ebab86e1c7f646fd",
+      "bytes": 75578
+    },
+    {
+      "id": "shin-foot-left",
+      "file": "shin-foot-left.webp",
+      "size": [
+        816,
+        726
+      ],
+      "pngSHA256": "f71419bb3088acf4276de1d9b91e242338eaf179c2579c1451cd2479fa5cfefa",
+      "origin": [
+        -12,
+        334
+      ],
+      "pivot": [
+        424,
+        12
+      ],
+      "source": "whole-left.png",
+      "sourceCrop": [
+        0,
+        346,
+        792,
+        1048
+      ],
+      "restJoint": [
+        412,
+        346
+      ],
+      "role": "rig-candidate",
+      "sourcePNG": "shin-foot-left.png",
+      "sha256": "575bb2e6f07567178e3d331477613bcae2bcaa58896968adf286174460877813",
+      "bytes": 140198
+    },
+    {
+      "id": "thigh-right",
+      "file": "thigh-right.webp",
+      "size": [
+        780,
+        370
+      ],
+      "pngSHA256": "a09a00367f8875bb8a8efe2136a776f241e3e7bd3a0b71f8e0795e09e594ec64",
+      "origin": [
+        -12,
+        -12
+      ],
+      "pivot": [
+        405,
+        96
+      ],
+      "source": "whole-right.png",
+      "sourceCrop": [
+        0,
+        0,
+        756,
+        346
+      ],
+      "restJoint": [
+        393,
+        346
+      ],
+      "role": "rig-candidate",
+      "sourcePNG": "thigh-right.png",
+      "sha256": "bcaf1f83d87e143b6bc01d533a4e450005a30431a881ca3021708e6bdb208cff",
+      "bytes": 76572
+    },
+    {
+      "id": "shin-foot-right",
+      "file": "shin-foot-right.webp",
+      "size": [
+        780,
+        726
+      ],
+      "pngSHA256": "ed1de335db82746e596b7f0e01f153f5c3f1ab9906c4f624dc30d27956e36ce9",
+      "origin": [
+        -12,
+        334
+      ],
+      "pivot": [
+        405,
+        12
+      ],
+      "source": "whole-right.png",
+      "sourceCrop": [
+        0,
+        346,
+        756,
+        1048
+      ],
+      "restJoint": [
+        393,
+        346
+      ],
+      "role": "rig-candidate",
+      "sourcePNG": "shin-foot-right.png",
+      "sha256": "f453208649e6b45a83786993677805d5572f4a8fbce2917bdb113c15a8dfcf78",
+      "bytes": 139344
+    },
+    {
+      "id": "lava-ring",
+      "file": "lava-ring.webp",
+      "size": [
+        507,
+        389
+      ],
+      "pngSHA256": "1d86b7ef34e1ba7babdf6f7ef4c42c5707e6405fb540a6abf806f046fe649f58",
+      "pivot": [
+        253.5,
+        194.5
+      ],
+      "source": "ring-sheet.png",
+      "sourceCrop": [
+        1038,
+        410,
+        1536,
+        775
+      ],
+      "role": "visual-only-candidate",
+      "sourcePNG": "lava-ring.png",
+      "sha256": "914cafebe679e781396dc102d6b612c672cef232b9cfe51a6077a466265cf2fe",
+      "bytes": 89268
+    }
+  ],
+  "notes": "New generated lava legs and ring. Rigid cut only; hidden joint overlap, silhouette, alignment, source edge and actual display density unapproved. No resampling, no programmatic mirroring."
+}

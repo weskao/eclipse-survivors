@@ -22,6 +22,7 @@ const rarityLabel = { common: '普通', rare: '稀有', legendary: '傳說' } as
         <span class="level-seal" aria-hidden="true">✦</span>
       </header>
       <div class="cards" id="upgrades">
+        <template v-if="active">
         <button v-for="(u, i) in upgrades" :key="u.id" class="upgrade" :class="[u.rarity, { evolution: u.isEvolution }]"
           :data-up="u.id" @click="emit('choose', u.id)">
           <span class="upgrade-rarity">{{ t(rarityLabel[u.rarity]) }}<span v-if="u.isEvolution"> {{ t("· EVOLUTION") }}</span></span>
@@ -40,6 +41,7 @@ const rarityLabel = { common: '普通', rare: '稀有', legendary: '傳說' } as
           <small v-if="u.requirements" class="upgrade-requirements">{{ t(u.requirements) }}</small>
           <span class="upgrade-action"><small class="upgrade-key">{{ t("按") }} {{ i + 1 }} {{ t("選擇") }}</small><span class="upgrade-select-mark" aria-hidden="true">◆</span></span>
         </button>
+        </template>
       </div>
       <p>{{ t("選擇其中一項能力後繼續冒險") }}</p>
     </div>

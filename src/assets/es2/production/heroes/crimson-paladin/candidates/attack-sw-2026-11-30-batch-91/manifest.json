@@ -1,0 +1,204 @@
+{
+  "hero": "crimson-paladin",
+  "pose": "attack",
+  "direction": "SW",
+  "referenceCommit": "ab12fe2a3238083e16d125602b431867b2c77ffe",
+  "status": "QA_PENDING",
+  "native3x": "unverified",
+  "sequenceComplete": false,
+  "provisionalMigration": true,
+  "runtimeApplied": false,
+  "cellPixels": 768,
+  "atlasPixels": [
+    1536,
+    1536
+  ],
+  "anchorX": 456,
+  "footBottoms": [
+    710,
+    710,
+    710,
+    710
+  ],
+  "frames": [
+    {
+      "source": "A01",
+      "phase": "anticipation",
+      "rect": [
+        0,
+        0,
+        768,
+        768
+      ],
+      "translation": [
+        36,
+        -12
+      ],
+      "footBottom": 710,
+      "anchorX": 456,
+      "coreAlphaBounds": [
+        128,
+        38,
+        679,
+        710
+      ]
+    },
+    {
+      "source": "A06",
+      "phase": "high swing",
+      "rect": [
+        768,
+        0,
+        768,
+        768
+      ],
+      "translation": [
+        -14,
+        -10
+      ],
+      "footBottom": 710,
+      "anchorX": 456,
+      "coreAlphaBounds": [
+        40,
+        42,
+        684,
+        710
+      ]
+    },
+    {
+      "source": "A03",
+      "phase": "downward strike",
+      "rect": [
+        0,
+        768,
+        768,
+        768
+      ],
+      "translation": [
+        -24,
+        -8
+      ],
+      "footBottom": 710,
+      "anchorX": 456,
+      "coreAlphaBounds": [
+        25,
+        67,
+        689,
+        710
+      ]
+    },
+    {
+      "source": "A05",
+      "phase": "recovery",
+      "rect": [
+        768,
+        768,
+        768,
+        768
+      ],
+      "translation": [
+        6,
+        13
+      ],
+      "footBottom": 710,
+      "anchorX": 456,
+      "coreAlphaBounds": [
+        74,
+        80,
+        679,
+        710
+      ]
+    }
+  ],
+  "reviewed": [
+    {
+      "id": "A01",
+      "path": "crimson-paladin/candidates/attack-sw-keyframes-2026-11-30-batch-86/crimson-paladin-attack-sw-battle-a01@3x.webp",
+      "pngSHA256": "52578ad7b1681d62ee001b09ba9a9f76dffd0b397ac4ddec6675006b26db942f",
+      "webpSHA256": "cc28a6a7111e682d23509436511da34d4e6efc275ce5a7eb5f1fe802edf7c6b1",
+      "review": "Selected: raised sword anticipation"
+    },
+    {
+      "id": "A02",
+      "path": "crimson-paladin/candidates/attack-sw-keyframes-2026-11-30-batch-87/crimson-paladin-attack-sw-battle-a02@3x.webp",
+      "pngSHA256": "2155db536bd25d819bc6269528433d4a05c304c320a71eb304ee69d16a47b8dd",
+      "webpSHA256": "ac99746ad488e8f60ab193f01b70019017bd968a6428c9da158c7ff596162090",
+      "review": "Hold: near-duplicate low strike"
+    },
+    {
+      "id": "A03",
+      "path": "crimson-paladin/candidates/attack-sw-keyframes-2026-11-30-batch-87/crimson-paladin-attack-sw-battle-a03@3x.webp",
+      "pngSHA256": "a90026de44126ab8221d6e783f42b981830441cc3f24e97266bc0102e6167b48",
+      "webpSHA256": "f05d724af02de0dce15b7c44d2bc37f1805c7d2213a87830527e384ecc554ef5",
+      "review": "Selected: deepest diagonal slash"
+    },
+    {
+      "id": "A04",
+      "path": "crimson-paladin/candidates/attack-sw-keyframes-2026-11-30-batch-87/crimson-paladin-attack-sw-battle-a04@3x.webp",
+      "pngSHA256": "45e5285cccfa9382ee15e0541d46d93328dfeb95750c45f298b8ae0e4a6752b5",
+      "webpSHA256": "1410b45457bf600d5d78e1613ee3b731c0016b87e06c1a71489ce07bb53ea911",
+      "review": "Hold: near-duplicate low strike"
+    },
+    {
+      "id": "A05",
+      "path": "crimson-paladin/candidates/attack-sw-keyframes-2026-11-30-batch-87/crimson-paladin-attack-sw-battle-a05@3x.webp",
+      "pngSHA256": "628fd624b56b56009976d1d3307be288dae37a1dd3ff02bf10e6e378f446e3fc",
+      "webpSHA256": "d3ad6836ad4ca8b91cbee26a23dd99b5b4072d9ebf2fbb653e843ebd7ee49c85",
+      "review": "Selected: lowered sword recovery"
+    },
+    {
+      "id": "A06",
+      "path": "crimson-paladin/candidates/attack-sw-keyframes-2026-11-30-batch-88/crimson-paladin-attack-sw-battle-a06@3x.webp",
+      "pngSHA256": "0ff03e1b988854f5225c6d19eabfa33312fc7c299e540696562af0b1070cd628",
+      "webpSHA256": "ffaf97ce1ce66a4930b405fc6f1f1f5bb70f21d5ce9d767e1f419097091c31ce",
+      "review": "Selected: extended high swing"
+    },
+    {
+      "id": "A07",
+      "path": "crimson-paladin/candidates/attack-sw-keyframes-2026-11-30-batch-88/crimson-paladin-attack-sw-battle-a07@3x.webp",
+      "pngSHA256": "fbe703edf4feb9d1ec68340e8e5a182e585eb1d3b7348127ee01cefad16a8de7",
+      "webpSHA256": "707c9c133c38f582d90b9862e767445ce3b10cd6e755a26266c57a0acb0e2e8f",
+      "review": "Hold: across-body blade transition; timing uncertain"
+    },
+    {
+      "id": "A08",
+      "path": "crimson-paladin/candidates/attack-sw-keyframes-2026-11-30-batch-89/crimson-paladin-attack-sw-battle-a08@3x.webp",
+      "pngSHA256": "c80c6f29da059c569878ad5652916508d5808ca339960831a3ce0b95c30da3bd",
+      "webpSHA256": "05c2345816eb729b9c789b549891c372b91345aba14fc0db75532eed8d58c3e0",
+      "review": "Hold: horizontal strike useful but white tabard and armor drift"
+    },
+    {
+      "id": "A09",
+      "path": "crimson-paladin/candidates/attack-sw-keyframes-2026-11-30-batch-89/crimson-paladin-attack-sw-battle-a09@3x.webp",
+      "pngSHA256": "e3dd741ad07e284723b19ad8e44b8f1af776c6da05fc98c291e8777a86800339",
+      "webpSHA256": "4d60b65933b74f1324761659331ca31938a9628ca304521547d27362ca70fec0",
+      "review": "Hold: changed tabard and silhouette"
+    },
+    {
+      "id": "A10",
+      "path": "crimson-paladin/candidates/attack-sw-keyframes-2026-11-30-batch-89/crimson-paladin-attack-sw-battle-a10@3x.webp",
+      "pngSHA256": "c5cb23f51ea6595ccb3bc90cf38c38fea2568f7e4b60fb1c56a1d4b34c4db9d6",
+      "webpSHA256": "e4c2626bcb372fc5443db7f6481b96e05406d88d6c7e9427e0c179c0d58ffd02",
+      "review": "Hold: upright guard with altered tabard"
+    },
+    {
+      "id": "A11",
+      "path": "crimson-paladin/candidates/attack-sw-keyframes-2026-11-30-batch-90/crimson-paladin-attack-sw-battle-a11@3x.webp",
+      "pngSHA256": "32513c926e41d0caa511f6a194f6bf9f024a327966ea4b3b273e01c29240b6d7",
+      "webpSHA256": "8ab6b5ea153e186e8fff74097c6094a2100dc6a6c61a92e0d3244cd20d3f10fa",
+      "review": "Hold: planted sword/crouch, not ordinary sword swing"
+    },
+    {
+      "id": "A12",
+      "path": "crimson-paladin/candidates/attack-sw-keyframes-2026-11-30-batch-90/crimson-paladin-attack-sw-battle-a12@3x.webp",
+      "pngSHA256": "34ecc271e279c2bc41f6ac42272da1b042a38e82c91f80f9a64a8145c1daf723",
+      "webpSHA256": "fcadaa054e7b5afed1302248ea30bedb47f034006438a12893c9d19bd6540db6",
+      "review": "Hold: upright raised guard, costume variant"
+    }
+  ],
+  "notes": "Four ordered poses for provisional migration; hip estimates, no interpolation, no mirror; missing canonical mid-swing/impact and detailed recovery, full visual approval pending.",
+  "runtimeConfigured": true,
+  "atlas": "attack-sw-4frames@3x.webp",
+  "atlasPngSHA256": "72d8983d2adab10a5e29ce45c70dc2da14e99e7f6784658506a66e7d3adf33e7",
+  "atlasWebpSHA256": "52d13396052a0fe58ad562cfefcfa4d47d63a6c4956d8a04c5543540fbe64c43"
+}

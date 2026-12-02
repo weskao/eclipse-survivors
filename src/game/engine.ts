@@ -51,7 +51,7 @@ import { createRenderAssets, drawFrame, drawMiniMap, preloadCombatArt, type Rend
 import { createPixiVfxBridge, type PixiVfxBridge, type PixiVfxStats } from './render/pixi-vfx/bridge'
 import { createFactionBridge } from './content/enemies/integration'
 import { loadFactionDeathReviewArt, loadProductionFactionArt } from './render/es2/production-factions'
-import { loadProductionHeroes } from './render/es2/production-heroes'
+import { directionalAnimationsEnabled, loadProductionHeroes } from './render/es2/production-heroes'
 import { markHeroSpecialAnimation } from './render/animation'
 import { loadWorldRuntimeImages } from './render/es2/production-world'
 import { setScene } from './scene'
@@ -1338,6 +1338,13 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     art = loadArtwork()
     const assets: RenderAssets = createRenderAssets(art, undefined, false)
     assets.pixiVfx = pixiVfx = createPixiVfxBridge()
+    let unmounted = false
+    if (import.meta.env.DEV && directionalAnimationsEnabled() &&
+        new URLSearchParams(window.location.search).get('es4HeroRigQa') === '1') {
+      void import('./render/hero-skeleton-review').then(({ createHeroSkeletonReview }) => {
+        if (!unmounted) assets.heroSkeleton = createHeroSkeletonReview()
+      }).catch(error => console.warn('Hero rig review unavailable', error))
+    }
     const bossArtQaId = import.meta.env.DEV && typeof window !== 'undefined'
       ? new URLSearchParams(window.location.search).get('es2BossArtQa') : null
     assets.productionWorld = loadWorldRuntimeImages(
@@ -1401,7 +1408,9 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     window.__test = testApi
     raf = requestAnimationFrame(frame)
     return () => {
+      unmounted = true
       cancelAnimationFrame(raf)
+      assets.heroSkeleton?.clear()
       assets.pixiVfx?.dispose()
       if (pixiVfx === assets.pixiVfx) pixiVfx = undefined
       resizeRenderer = () => {}

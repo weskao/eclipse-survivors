@@ -1,0 +1,245 @@
+{
+  "hero": "spirit-summoner",
+  "direction": 0,
+  "approval": "QA_PENDING",
+  "native3x": false,
+  "atlas": [
+    768,
+    655
+  ],
+  "display": [
+    135.72,
+    147
+  ],
+  "reference": [
+    448,
+    448
+  ],
+  "anchor": [
+    224,
+    431
+  ],
+  "poses": [
+    "idle"
+  ],
+  "bones": [
+    {
+      "name": "trailing-robe",
+      "parent": 4,
+      "role": "cloth",
+      "pivot": [
+        182,
+        246
+      ],
+      "side": 0,
+      "motion": 0.1,
+      "origin": [
+        33,
+        218
+      ],
+      "rect": [
+        4,
+        444,
+        202,
+        207
+      ]
+    },
+    {
+      "name": "front-thigh",
+      "parent": 4,
+      "role": "thigh",
+      "pivot": [
+        264,
+        250
+      ],
+      "side": 1,
+      "motion": 0.06,
+      "origin": [
+        247,
+        232
+      ],
+      "rect": [
+        214,
+        444,
+        40,
+        93
+      ]
+    },
+    {
+      "name": "front-shin",
+      "parent": 1,
+      "role": "shin",
+      "pivot": [
+        270,
+        326
+      ],
+      "side": 1,
+      "motion": 0.06,
+      "origin": [
+        250,
+        303
+      ],
+      "rect": [
+        262,
+        444,
+        37,
+        81
+      ]
+    },
+    {
+      "name": "front-shoe",
+      "parent": 2,
+      "role": "foot",
+      "pivot": [
+        283,
+        417
+      ],
+      "side": 1,
+      "motion": 0.06,
+      "origin": [
+        250,
+        372
+      ],
+      "rect": [
+        454,
+        444,
+        61,
+        54
+      ]
+    },
+    {
+      "name": "body",
+      "parent": -1,
+      "role": "torso",
+      "pivot": [
+        237,
+        219
+      ],
+      "motion": 0.12,
+      "origin": [
+        8,
+        8
+      ],
+      "rect": [
+        4,
+        4,
+        432,
+        432
+      ]
+    },
+    {
+      "name": "staff-upper",
+      "parent": 4,
+      "role": "weapon-arm",
+      "pivot": [
+        244,
+        140
+      ],
+      "side": 0,
+      "motion": 0.09,
+      "origin": [
+        214,
+        118
+      ],
+      "rect": [
+        396,
+        444,
+        50,
+        63
+      ]
+    },
+    {
+      "name": "staff",
+      "parent": 7,
+      "role": "weapon",
+      "pivot": [
+        296,
+        189
+      ],
+      "origin": [
+        249,
+        39
+      ],
+      "rect": [
+        444,
+        4,
+        114,
+        260
+      ]
+    },
+    {
+      "name": "staff-forearm",
+      "parent": 5,
+      "role": "forearm",
+      "pivot": [
+        251,
+        176
+      ],
+      "side": 0,
+      "motion": 0.08,
+      "origin": [
+        233,
+        165
+      ],
+      "rect": [
+        523,
+        444,
+        75,
+        37
+      ]
+    },
+    {
+      "name": "crown-head",
+      "parent": 4,
+      "role": "head",
+      "pivot": [
+        230,
+        123
+      ],
+      "motion": 0.1,
+      "origin": [
+        182,
+        50
+      ],
+      "rect": [
+        307,
+        444,
+        81,
+        78
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp",
+    "sourceSha256": "97fc013924c35f5a7157f0cf1cf3b6ecf6f0340fa4e2063e63de4354a7727e7c",
+    "sourceDimensions": [
+      1792,
+      1792
+    ],
+    "canonicalCell": [
+      0,
+      0,
+      448,
+      448
+    ],
+    "effectiveSourceCellPxApprox": 313,
+    "sourceNote": "Canonical active idle frame. Existing frame was interpolated before partition. No new resizing, mirroring or generated pixels.",
+    "stagedPngSha256": "37cd29570278199d2106ca976f6b92ea9df0e10243c96a7e398cb838a47f0753",
+    "atlasSha256": "5d594f5efaf275ff191849da519efc37fef0f6210484518d9b0d763065de3d72",
+    "alphaSha256": "78a82af37eeda443b8c88b68f6dab2295cebdbde7325e478454991eb98bd1e8b",
+    "alphaBounds": [
+      4,
+      4,
+      598,
+      651
+    ],
+    "bytes": 77250,
+    "encoder": "towebp (bare command, default quality 75, lossy RGB, exact decoded alpha)",
+    "gutter": 4,
+    "decodedBytesRgba8": 2012160,
+    "limits": [
+      "East-facing staff grip retains its canonical screen-right placement. The rear leg and gesturing arm are occluded. Hair and the spirit remain attached to their source body artwork.",
+      "Rest-pose partition, not approved movement or replacement production art."
+    ]
+  }
+}

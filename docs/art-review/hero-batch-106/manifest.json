@@ -1,0 +1,282 @@
+{
+  "batch": 106,
+  "hero": "spirit-summoner",
+  "approval": "QA_PENDING",
+  "references": [
+    {
+      "path": "src/assets/es2/production/heroes/spirit-summoner/candidates/nw-2026-11-25-batch-12/run-nw-4frames@3x.webp",
+      "gitBlob": "3ec435fcd992b842f371dba0cbc842fd33d06188"
+    },
+    {
+      "path": "src/assets/es2/production/heroes/spirit-summoner/candidates/ne-2026-11-24-batch-5/source.webp",
+      "gitBlob": "df0f51fa43a6a07304f2c7702a4fa5676c3300eb"
+    }
+  ],
+  "generatedSheetSha256": "c78d864a65587fd1933ffe9337d5ae09493c9488191835801d11c6e9b9a8981a",
+  "processing": "Native RGBA crops; six principal connected components, faint edge pixels retained within eight pixels. Transparent padding 12px. No resampling.",
+  "limits": [
+    "NW only. NE generation rejected.",
+    "Exact joint pivots, anatomical side, garment and staff overlap, identity and native 3x display envelope remain unapproved.",
+    "No runtime changes; keep existing staff."
+  ],
+  "parts": [
+    {
+      "file": "nw-hair-crown.webp",
+      "hero": "spirit-summoner",
+      "direction": "NW",
+      "approval": "QA_PENDING",
+      "sourceCrop": [
+        79,
+        2,
+        548,
+        560
+      ],
+      "native3x": false,
+      "source": {
+        "size": [
+          493,
+          582
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          481,
+          570
+        ],
+        "alphaSha256": "e385d4501ba909af2e761d9da6724ad409682e9627c1103c80bcd80a7f1739ae",
+        "sha256": "95999c01a73a2d16ca1c7903bc98dac9ebb9e92c8b732e2474411bf340d38e39",
+        "bytes": 382513
+      },
+      "webp": {
+        "size": [
+          493,
+          582
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          481,
+          570
+        ],
+        "alphaSha256": "e385d4501ba909af2e761d9da6724ad409682e9627c1103c80bcd80a7f1739ae",
+        "sha256": "0771e16e6db310674afc0f9dd0eca480f748376316c8553aad933a69ceafc94d",
+        "bytes": 67410
+      }
+    },
+    {
+      "file": "nw-torso-underlay.webp",
+      "hero": "spirit-summoner",
+      "direction": "NW",
+      "approval": "QA_PENDING",
+      "sourceCrop": [
+        620,
+        19,
+        881,
+        496
+      ],
+      "native3x": false,
+      "source": {
+        "size": [
+          285,
+          501
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          273,
+          489
+        ],
+        "alphaSha256": "ae767401fbb9759c73c4fa3cb3192c363d0fb265ff52ba15c0288847a2622e64",
+        "sha256": "bb1c4a5dd8bca242ba0a59529bc969bb06bd2e63688400cf7f10b629402336ea",
+        "bytes": 219944
+      },
+      "webp": {
+        "size": [
+          285,
+          501
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          273,
+          489
+        ],
+        "alphaSha256": "ae767401fbb9759c73c4fa3cb3192c363d0fb265ff52ba15c0288847a2622e64",
+        "sha256": "2a9853d4a0b94b48d179d17b6a048d83a4b7626986d532a9184016173c4b754f",
+        "bytes": 34504
+      }
+    },
+    {
+      "file": "nw-outer-skirt.webp",
+      "hero": "spirit-summoner",
+      "direction": "NW",
+      "approval": "QA_PENDING",
+      "sourceCrop": [
+        1019,
+        15,
+        1517,
+        527
+      ],
+      "native3x": false,
+      "source": {
+        "size": [
+          522,
+          536
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          510,
+          524
+        ],
+        "alphaSha256": "bb8010557bfacc05f1c277c558b9f52618a9d95af169ef6fc245fdf0f58d79de",
+        "sha256": "116f3cfcffb406b8e3f8e349838764be9856f092196718e45b066f5b340099ea",
+        "bytes": 433608
+      },
+      "webp": {
+        "size": [
+          522,
+          536
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          510,
+          524
+        ],
+        "alphaSha256": "bb8010557bfacc05f1c277c558b9f52618a9d95af169ef6fc245fdf0f58d79de",
+        "sha256": "c988222bfd1141704b8bed305af2018a6be66a0b6dcfa0b81ec7f8b66ca113e4",
+        "bytes": 62490
+      }
+    },
+    {
+      "file": "nw-inner-skirt.webp",
+      "hero": "spirit-summoner",
+      "direction": "NW",
+      "approval": "QA_PENDING",
+      "sourceCrop": [
+        47,
+        543,
+        512,
+        1012
+      ],
+      "native3x": false,
+      "source": {
+        "size": [
+          489,
+          493
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          477,
+          481
+        ],
+        "alphaSha256": "8d889a108c309524974eddca003393c1464ffdf5c558576bd46b4031be5912f1",
+        "sha256": "c5e4942bb1f3c0505708b6caea1097ba3d50b9112408a3b62d11fe3819656a6c",
+        "bytes": 380186
+      },
+      "webp": {
+        "size": [
+          489,
+          493
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          477,
+          481
+        ],
+        "alphaSha256": "8d889a108c309524974eddca003393c1464ffdf5c558576bd46b4031be5912f1",
+        "sha256": "1df156e434eeca4bdb696f746725d76716cda115d77acefb66336a16f4c1e288",
+        "bytes": 50248
+      }
+    },
+    {
+      "file": "nw-sleeve-arm-a.webp",
+      "hero": "spirit-summoner",
+      "direction": "NW",
+      "approval": "QA_PENDING",
+      "sourceCrop": [
+        603,
+        543,
+        950,
+        1012
+      ],
+      "native3x": false,
+      "source": {
+        "size": [
+          371,
+          493
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          359,
+          481
+        ],
+        "alphaSha256": "d2f4a5a1262c010aca4bc95f3c9b52769e9f871f47cd6af0ed337de2063aefbf",
+        "sha256": "dc9e7361648d965d39b97cd8e20babe2034748ad8952e8f37194bf5c66d29360",
+        "bytes": 199978
+      },
+      "webp": {
+        "size": [
+          371,
+          493
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          359,
+          481
+        ],
+        "alphaSha256": "d2f4a5a1262c010aca4bc95f3c9b52769e9f871f47cd6af0ed337de2063aefbf",
+        "sha256": "d74615fb2c4b5b86aa06a65bf47f0b39dc6f1c41d4abf5817bf40892d29b693e",
+        "bytes": 31640
+      }
+    },
+    {
+      "file": "nw-sleeve-arm-b.webp",
+      "hero": "spirit-summoner",
+      "direction": "NW",
+      "approval": "QA_PENDING",
+      "sourceCrop": [
+        1153,
+        542,
+        1453,
+        1024
+      ],
+      "native3x": false,
+      "source": {
+        "size": [
+          324,
+          506
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          312,
+          494
+        ],
+        "alphaSha256": "0ee9ed8f3c934d1dcd2a0b82a70f5424e29153955828e342b85a872e6003452e",
+        "sha256": "117a113de6a0e81095e46cbe45b867f1d5c2e4da741f737b111ecde5f30afa0b",
+        "bytes": 184884
+      },
+      "webp": {
+        "size": [
+          324,
+          506
+        ],
+        "alphaBounds": [
+          12,
+          12,
+          312,
+          494
+        ],
+        "alphaSha256": "0ee9ed8f3c934d1dcd2a0b82a70f5424e29153955828e342b85a872e6003452e",
+        "sha256": "0aa52e8b15d211c5c4060a70f902685b501e1c0a6745c104cc967544a07e7608",
+        "bytes": 30006
+      }
+    }
+  ]
+}

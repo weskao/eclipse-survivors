@@ -1,0 +1,75 @@
+{
+  "status": "QA_PENDING",
+  "batch": 49,
+  "boss": "frost-sovereign",
+  "phase": 1,
+  "rigId": "frost-sovereign/phase-1",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "sourceGenerationId": "8a7ff0bc-5056-4cff-be08-450b9d47d204",
+  "sourceSheetPixels": [
+    1536,
+    1024
+  ],
+  "sourceSheetSHA256": "7dab431094c461c9057d616d01db8e16761fb50073c0f16dda769cf6e62e8d22",
+  "canonicalRef": "fa84b38958369402583c578cf0621bfb1124c218",
+  "notes": "Higher-resolution attachment study, original pixels only, connected solid-alpha component plus 3 px fringe, 12 px transparent guard. No scaling. Torso/cloth overlap, edges, pivots, staff grip and actual native 3x display envelope pending. Does not replace earlier assets automatically.",
+  "parts": [
+    {
+      "id": "cloak-back",
+      "file": "cloak-back.webp",
+      "png": "cloak-back.png",
+      "sourcePixels": [
+        340,
+        457
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        328,
+        445
+      ],
+      "crop": [
+        363,
+        538,
+        679,
+        971
+      ],
+      "sourceSolidEdgeContact": false,
+      "sourceNearEdge": false,
+      "pngSHA256": "723bcb820fa651ae99805949bd06c824c10a760f736c6ad06249661e5f35acde",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 35914,
+      "webpSHA256": "9734d37928d3fba39dd2b6d664715596182ed6f0694b4609f56fb98345ceeb7d"
+    },
+    {
+      "id": "staff",
+      "file": "staff.webp",
+      "png": "staff.png",
+      "sourcePixels": [
+        145,
+        457
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        133,
+        445
+      ],
+      "crop": [
+        633,
+        508,
+        754,
+        941
+      ],
+      "sourceSolidEdgeContact": false,
+      "sourceNearEdge": false,
+      "pngSHA256": "25ae92630bceca473adeaa89180721bd486e378705220c280faf9f724233ed6f",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "bytes": 12926,
+      "webpSHA256": "5c98a390f24de0b2a64534fea0c584314d19e944a7f8a511ddc10683f5634bbf"
+    }
+  ]
+}

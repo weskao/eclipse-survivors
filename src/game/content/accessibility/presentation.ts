@@ -17,6 +17,7 @@ export interface VisualPresentationPolicy {
   haptics?: boolean
   reduceFlashing: boolean
   statusSymbols: boolean
+  bossSkeletalAnimation?: boolean
   showDamageNumbers: boolean
   showFullEnemyHealthBars?: boolean
 }
@@ -47,6 +48,7 @@ export function resolvePresentationPolicy(
     haptics: p.haptics && !!hints.coarsePointer && !reduceMotion,
     reduceFlashing: p.reducedFlashing,
     statusSymbols: p.colorblindIndicators,
+    bossSkeletalAnimation: p.bossSkeletalAnimation === true,
     showDamageNumbers: p.showDamageNumbers,
     showFullEnemyHealthBars: p.showFullEnemyHealthBars,
   }
