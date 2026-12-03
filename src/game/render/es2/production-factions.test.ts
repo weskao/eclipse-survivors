@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createState, resetRun } from '../../state'
 import { cleanupFactionEnemies, createFactionRuntime, damageFactionEnemy, spawnFactionEnemy, tickFactionEnemies } from '../../content/enemies/runtime'
 import { ENEMY_DEFINITIONS, type FactionKind } from '../../content/enemies/definitions'
 import { createFakeCtx } from '../fakes'
+import type { EnemyRigReview } from '../enemy-skeleton-review'
 import { drawLiveFactionArt, loadProductionFactionArt, FACTION_VISUAL_SIZE, type FactionArtwork } from './production-factions'
 
 const loaded = (w:number,h:number):HTMLImageElement => ({complete:true,naturalWidth:w,naturalHeight:h}) as HTMLImageElement
@@ -268,12 +269,13 @@ it.each(Object.keys(ENEMY_DEFINITIONS) as FactionKind[])('draws four authored de
   const enemy = spawnFactionEnemy(runtime, kind, 250, 260)!
   const body = loaded(576, 96), warning = loaded(96, 96), death = loaded(1254, 1254)
   const images = { [kind]: { body, telegraph: warning, death } }
-  const sample = (motion = false, flashing = false) => {
+  const rig: EnemyRigReview = { draw: vi.fn(() => false), startFrame() {}, painted: {} }
+  const sample = (motion = false, flashing = false, activeRig?: EnemyRigReview) => {
     const f = createFakeCtx()
     const crops: unknown[][] = []
     let alpha = 0
     f.ctx.drawImage = (...args: unknown[]) => { crops.push(args); alpha = f.ctx.globalAlpha }
-    const count = drawLiveFactionArt(f.ctx, s, runtime, images, 0, 0, undefined, motion, false, flashing)
+    const count = drawLiveFactionArt(f.ctx, s, runtime, images, 0, 0, undefined, motion, false, flashing, activeRig)
     return { crops, alpha, count }
   }
   expect(sample().crops[0]?.[0]).toBe(body)
@@ -284,16 +286,18 @@ it.each(Object.keys(ENEMY_DEFINITIONS) as FactionKind[])('draws four authored de
   const total = enemy.deathVisualTotal!
   for (let frame = 0; frame < 4; frame++) {
     enemy.deathVisual = total * (1 - (frame + .1) / 4)
-    const rendered = sample()
+    const rendered = sample(false, false, rig)
     const size = FACTION_VISUAL_SIZE[kind]
     expect(rendered.count).toBe(1)
     expect(rendered.crops).toEqual([[death, frame % 2 * 627, Math.floor(frame / 2) * 627, 627, 627, -size / 2, -size + 5, size, size]])
   }
-  expect(sample(false, true).alpha).toBeLessThanOrEqual(.55)
-  expect(sample(true).count).toBe(0)
+  expect(rig.draw).not.toHaveBeenCalled()
+  expect(sample(false, true, rig).alpha).toBeLessThanOrEqual(.55)
+  expect(sample(true, false, rig).count).toBe(0)
   // Missing, malformed or not-yet-loaded candidate uses the existing same-character fallback.
   images[kind]!.death = loaded(1253, 1254)
-  expect(sample().crops[0]?.[0]).toBe(body)
+  expect(sample(false, false, rig).crops[0]?.[0]).toBe(body)
+  expect(rig.draw).toHaveBeenCalledTimes(1)
   enemy.deathVisual = 0
   expect(sample().count).toBe(0)
 })
