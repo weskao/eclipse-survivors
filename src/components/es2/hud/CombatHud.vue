@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { animatedEs2ImageSrc, skillImageSrc } from '../../../game/ui-art'
 import { WORLD_ART } from '../../../game/render/es2/production-world'
+import { vImageShimmer } from '../../shared/image-shimmer'
 import AudioControl from '../../AudioControl.vue'
 import { t } from '../../../i18n'
 import { LOW_HP_PCT } from '../../../game/constants'
@@ -286,7 +287,7 @@ const skillDescription = (skill: (typeof view.value.skills)[number]): string =>
         <div class="es2-hud__relic-grid">
           <span v-for="relic in view.relics" :key="relic.id" :data-es2-relic="relic.id"
             class="es2-hud__relic" :class="'es2-hud__rarity--' + relic.rarity" :title="t(relic.title)" :aria-label="t(relic.title)">
-            <img v-if="relic.iconSrc" :src="relic.iconSrc" alt="" decoding="async" />
+            <img v-if="relic.iconSrc" v-image-shimmer="relic.iconSrc" :src="relic.iconSrc" alt="" decoding="async" />
             <span v-else aria-hidden="true">{{ relic.icon }}</span>
             <small v-if="relic.stacks && relic.stacks > 1" class="es2-hud__relic-stack" :aria-label="t('疊加數量')">×{{ relic.stacks }}</small>
           </span>

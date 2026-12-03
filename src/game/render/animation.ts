@@ -1,4 +1,4 @@
-import { TAU } from '../constants'
+import { MAX_BATTLE_FRAME_STEP, TAU } from '../constants'
 import type { GameState, Hero } from '../types'
 
 export type HeroPose = 'idle' | 'run' | 'attack' | 'cast' | 'dash' | 'hurt' | 'death' | 'victory'
@@ -53,17 +53,29 @@ type HeroAttackPrep = { stage: 'none' } | { stage: 'windup' | 'hold'; phase: num
 export function sampleHeroAttackPrep(remaining: number, delay: number): HeroAttackPrep {
   if (!Number.isFinite(remaining) || !Number.isFinite(delay)) return { stage: 'none' }
   const windup = Math.max(0.08, delay * 0.24)
-  const hold = Math.max(0.03, delay * 0.08)
+  // A 30ms hold could fall entirely between two capped 33ms Battle frames.
+  // Start the visual hold slightly earlier; do not move the actual release.
+  const hold = Math.max(MAX_BATTLE_FRAME_STEP + 0.001, delay * 0.08)
   if (remaining > windup) return { stage: 'none' }
   if (remaining > hold) return { stage: 'windup', phase: clamp((windup - remaining) / (windup - hold)) }
   return { stage: 'hold', phase: clamp((hold - remaining) / hold) }
 }
 
+function specialStart(s: GameState, hero: Hero): number | undefined {
+  const triggered = lastSpecialActivation.get(hero)
+  return s.mode === 'play' && hero.hp > 0 && triggered !== undefined &&
+    s.worldClock >= triggered && s.worldClock - triggered < 0.56 ? triggered : undefined
+}
+
+/** Read the visual pose without updating direction or transition history. */
+export function peekHeroVisualPose(s: GameState, hero: Hero): HeroPose {
+  return specialStart(s, hero) !== undefined ? 'cast' : poseFor(s, hero)
+}
+
 /** A deterministic visual sample; no changes to damage, movement, AI or timers. */
 export function sampleHeroAnimation(s: GameState, hero: Hero, reducedMotion = false): HeroAnimation {
-  const triggered = lastSpecialActivation.get(hero)
-  const special = s.mode === 'play' && hero.hp > 0 && triggered !== undefined
-    && s.worldClock >= triggered && s.worldClock - triggered < 0.56
+  const triggered = specialStart(s, hero)
+  const special = triggered !== undefined
   const pose = special ? 'cast' : poseFor(s, hero)
   const count = FRAMES[pose]
   const old = entered.get(hero)
@@ -120,4 +132,17 @@ export function sampleHeroAnimation(s: GameState, hero: Hero, reducedMotion = fa
   const sampled: HeroAnimation = { pose, frame, count, phase: progress, direction, reducedMotion, actionStage, special }
   if ((pose === 'idle' || pose === 'run') && prep && prep.stage !== 'none') sampled.actionPhase = prep.phase
   return sampled
+}
+
+
+/** The native body may anticipate a real target, without changing legacy visual history. */
+export function aimNativePreparation(anim: HeroAnimation, aim: number | undefined): HeroAnimation {
+  if (anim.actionPhase === undefined || (anim.actionStage !== 'windup' && anim.actionStage !== 'hold')) return anim
+  const direction = aim !== undefined && Number.isFinite(aim) ? octant(aim) : undefined
+  // Split upper and lower motion only within one authored silhouette. A
+  // runner never shows a body facing sideways/backwards into the travel.
+  if (direction === undefined || anim.pose === 'run' && direction !== anim.direction) {
+    return { ...anim, actionStage: 'none', actionPhase: undefined }
+  }
+  return direction === anim.direction ? anim : { ...anim, direction }
 }

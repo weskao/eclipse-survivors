@@ -80,6 +80,8 @@ export interface BossBodyMotion {
   readonly y: number
   /** Move/held-move only: sign of actual horizontal travel, for direction-locked art. */
   readonly facingX?: -1 | 1
+  /** Exact encounter attack for presentation only; absent for unrelated body poses. */
+  readonly attackId?: BossAttackId
 }
 export interface BossSnapshot {
   readonly id: BossId | null
@@ -103,7 +105,7 @@ export interface BossHud {
 
 interface Windup { readonly attackId: BossAttackId; readonly telegraphs: BossTelegraph[]; readonly duration: number; remaining: number }
 interface Hazard { readonly telegraph: BossTelegraph; remaining: number; pulse: number }
-interface MutableImpact { readonly telegraph: BossTelegraph; life: number; readonly max: number }
+interface MutableImpact { readonly attackId: BossAttackId; readonly telegraph: BossTelegraph; life: number; readonly max: number }
 interface MutableProjectile {
   attackId?: BossAttackId
   x: number; y: number; vx: number; vy: number; radius: number
@@ -159,8 +161,9 @@ const BODY_DEATH_SECONDS = 1.2
 const clampBodyProgress = (value: number): number => Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0))
 
 function bodyMotion(e: Encounter): BossBodyMotion | undefined {
-  const frame = (pose: BossBodyPose, progress: number, facingX?: -1 | 1): BossBodyMotion => ({
+  const frame = (pose: BossBodyPose, progress: number, facingX?: -1 | 1, attackId?: BossAttackId): BossBodyMotion => ({
     pose, phase: e.phase, progress: clampBodyProgress(progress), x: e.boss.x, y: e.boss.y, facingX,
+    ...(attackId === undefined ? {} : { attackId }),
   })
   if (e.boss.hp <= 0 || e.rewarded) {
     if (e.deathAt === null) return undefined
@@ -170,14 +173,16 @@ function bodyMotion(e: Encounter): BossBodyMotion | undefined {
   if (e.transforming && e.recovery > 0)
     return frame('transform', 1 - e.recovery / BODY_TRANSFORM_SECONDS)
   if ((e.boss.weaknessRemaining ?? 0) > 0) return frame('hurt', 1 - e.boss.weaknessRemaining! / BALANCE.bosses.weaknessSeconds)
-  if (e.bodyHold > 0 && e.heldBody) return frame(e.heldBody.pose, e.heldBody.progress, e.heldBody.facingX)
+  if (e.bodyHold > 0 && e.heldBody) return frame(e.heldBody.pose, e.heldBody.progress, e.heldBody.facingX, e.heldBody.attackId)
   if (e.windup)
-    return frame('windup', 1 - e.windup.remaining / e.windup.duration)
+    return frame('windup', 1 - e.windup.remaining / e.windup.duration, undefined, e.windup.attackId)
   const impact = e.impacts[e.impacts.length - 1]
   // Longer cosmetic tails must not hold the actor in its old attack pose.
   if (impact && impact.max > 0 && impact.max - impact.life < 0.56) {
     const progress = clampBodyProgress((impact.max - impact.life) / 0.56)
-    return progress < 0.5 ? frame('attack', progress * 2) : frame('recover', (progress - 0.5) * 2)
+    return progress < 0.5
+      ? frame('attack', progress * 2, undefined, impact.attackId)
+      : frame('recover', (progress - 0.5) * 2, undefined, impact.attackId)
   }
   if (e.boss.hit > 0) return frame('hurt', 1 - e.boss.hit / 0.16)
   if (e.boss.bossMoving) return frame('move', (e.state.worldClock * 1.4) % 1, e.moveFacingX)
@@ -348,7 +353,7 @@ export function createBossEncounterController(observer: BossEncounterObserver = 
     for (const telegraph of windup.telegraphs) {
       if (e.impacts.length >= MAX_BOSS_IMPACTS) break
       const duration = choreographyProfiles[windup.attackId].duration
-      e.impacts.push({ telegraph, life: duration, max: duration })
+      e.impacts.push({ attackId: windup.attackId, telegraph, life: duration, max: duration })
       // A volley has one launch accent, not one full overlay per projectile.
       if (attack.kind === 'projectile') break
     }
