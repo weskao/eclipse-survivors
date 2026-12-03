@@ -130,7 +130,7 @@ watch(() => props.heroId, details.clear)
 .es2-result-skills-head h3{margin:0;font-size:clamp(.82rem,2.4vw,.95rem);color:#f3d79d;line-height:1.3}
 .es2-result-skills-head small{margin-inline-start:4px;font-size:.8em;color:#b7c6d0;font-variant-numeric:tabular-nums}
 .es2-result-skills-head>span{font-size:.75rem;color:#bec9d2}
-.es2-result-skill-grid{display:flex;gap:6px;align-items:start;min-width:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:thin;scrollbar-color:#947d56 #152131;padding:4px 4px 6px}
+.es2-result-skill-grid{display:flex;gap:6px;align-items:start;min-width:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y;padding:4px 4px 6px}
 .es2-result-skill-mouse-hint{display:none}
 .es2-result-skill-pages{display:none;align-items:center;gap:3px;margin-inline-start:auto}
 .es2-result-skill-pages button{display:grid;place-items:center;width:26px;height:26px;border:1px solid #b99c6666;border-radius:7px;background:#1a2839;color:#ffe5b1;font-size:1.2rem;line-height:1;cursor:pointer}

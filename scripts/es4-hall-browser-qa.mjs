@@ -130,7 +130,10 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
           await close.click()
         }
         for(const kind of ['hero','synergy','discipline']){
-          await hall.locator('[data-es4-tree="'+kind+'"]').click()
+          const tab=hall.locator('[data-es4-tree="'+kind+'"]')
+          await assertHit(tab,name+'/'+device+'/'+kind+' tree tab')
+          await activate(tab,touch)
+          assert.equal(await tab.getAttribute('aria-selected'),'true',name+'/'+device+'/'+kind+' selected tree')
           const first=hall.locator('.hall-inspect').first()
           await assertHit(first,name+'/'+device+'/'+kind)
           if(touch && width<600 && height>width){

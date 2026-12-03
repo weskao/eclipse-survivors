@@ -15,6 +15,16 @@ describe('Makefile development and release shortcuts', () => {
     expect(make('dev')).not.toContain('VITE_ES2_UNLOCKED=1')
   })
 
+  it('opens the rig QA URL only in the dedicated desktop development target', () => {
+    const command = make('dev-rig', 'PORT=5174')
+    expect(command).toContain('pnpm dev --host localhost --port 5174 --bypass-lock --open "/?es4HeroRigQa=1"')
+    expect(command).toContain('VITE_ES2_FIREBASE_EMULATOR=1')
+    expect(command).not.toContain('VITE_ES2_UNLOCKED')
+    for (const target of ['dev', 'dev-unlocked', 'build']) {
+      expect(make(target)).not.toContain('es4HeroRigQa')
+    }
+  })
+
   it('opens the isolated result animation harness without unlocking or running emulators', () => {
     const command = make('dev-result', 'PORT=5174')
     expect(command).toContain('pnpm exec vite --host localhost --port 5174 --bypass-lock --open /tests/es2/result-preview/index.html')
@@ -41,7 +51,10 @@ describe('Makefile development and release shortcuts', () => {
 
   it('passes embers=N to the Vite dev server only', () => {
     const makefile = readFileSync(resolve(cwd, 'Makefile'), 'utf8')
-    expect(makefile).toMatch(/ifdef embers\ndev dev-unlocked phone phone-unlocked: export VITE_ES2_EMBERS := \$\(embers\)\nendif/)
+    const targets = makefile
+      .match(/ifdef embers\n([^:\n]+): export VITE_ES2_EMBERS := \$\(embers\)\nendif/)?.[1]
+      ?.split(/\s+/).sort()
+    expect(targets).toEqual(['dev', 'dev-rig', 'dev-unlocked', 'phone', 'phone-unlocked'])
     const config = readFileSync(resolve(cwd, 'vite.config.ts'), 'utf8')
     expect(config).toMatch(/command === 'serve' && raw !== undefined/)
   })

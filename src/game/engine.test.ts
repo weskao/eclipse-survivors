@@ -52,6 +52,15 @@ afterEach(() => {
   localStorage.removeItem('eclipseHeroXpBar')
 })
 
+// Stage the same real enemy strike for defeat tests; zeroing HP alone skips
+// the damage event that triggers settlement.
+function stageLethalPounce(state: Engine['state']): void {
+  const hero = state.hero!
+  hero.hp = 1
+  hero.attack = 10
+  state.mobs = [{ x: hero.x, y: hero.y, type: 'slime', hp: 30, max: 30, r: 18, speed: 0, dmg: 50, phase: 0, hit: 0, slow: 0, stagger: 0, kx: 0, ky: 0, ai: { state: 'attack', timer: 0.1, attack: 'pounce', aimX: hero.x, aimY: hero.y, dirX: 0, dirY: 0, cycle: 0 } }]
+}
+
 const key = (code: string): void => { window.dispatchEvent(new KeyboardEvent('keydown', { code })) }
 
 describe('home selection persistence', () => {
@@ -482,10 +491,7 @@ describe('engine commands fire the original cues', () => {
 
   it('dying ends in defeat', () => {
     engine.start()
-    const hero = engine.state.hero!
-    hero.hp = 1
-    engine.state.mobs = [{ x: hero.x, y: hero.y, type: 'slime', hp: 30, max: 30, r: 18, speed: 0, dmg: 50, phase: 0, hit: 0, slow: 0, stagger: 0, kx: 0, ky: 0, ai: { state: 'attack', timer: 0.1, attack: 'pounce', aimX: hero.x, aimY: hero.y, dirX: 0, dirY: 0, cycle: 0 } }]
-    hero.attack = 10
+    stageLethalPounce(engine.state)
     engine.advance(0.016)
     expect(engine.ui.mode).toBe('result')
     expect(audio.cues).toContain('hurt')
@@ -1482,8 +1488,9 @@ it.each([true, false])('captures only acquired relics at real settlement (victor
   expect(acquireRelic(s, 'relics:ashen-heart')).toBe(true)
   if (win) {
     s.time = DURATION - .01; s.bossSpawned = true; s.bossDefeated = true
-  } else s.hero!.hp = 0
+  } else stageLethalPounce(s)
   engine.advance(.033)
+  if (!win) expect(s.damageTaken).toBeGreaterThan(0)
   expect(engine.ui.mode).toBe('result')
   expect(engine.ui.runResult?.victory).toBe(win)
   const snapshot = engine.ui.resultRelics
