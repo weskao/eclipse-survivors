@@ -50,7 +50,7 @@ const urls = import.meta.env.DEV
 const registry: Registry = {}
 function register(kind: FactionKind, path: string, cell: number, columns: number, frames: 6|7): void {
   const url = urls['../../../assets/' + path]
-  if (url) registry[kind] = { url, cell, columns, frames }
+  if (typeof url === 'function') registry[kind] = { url, cell, columns, frames }
 }
 if (import.meta.env.DEV) {
   const ordinary = 'es3/production/enemies/candidates/faction-living-native-a/'
