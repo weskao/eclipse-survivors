@@ -89,9 +89,9 @@ it('uses the same preferred battle artwork and correct first-cell geometry for e
     expect(wrapper.get('[data-monster-entry="slime"]').text()).toContain('3')
   } finally { wrapper.unmount() }
 })
-it('uses the matching enemy dossier or release artwork without changing legacy boss icons', () => {
+it('uses matching enemy art and dedicated legacy boss dossier icons', () => {
   for (const [id, attack] of [['slime','pounce'], ['bat','dive'], ['goblin','jab'], ['golem','slam'], ['warlock','bolt']] as const)
     expect(monsterGroups(id)[0]?.skills[0]?.icon).toBe(dossierStill(attack) ?? ENEMY_RELEASE_ART[attack])
-  for (const [attack, release] of [['bolt', 'bolt'], ['slam', 'slam'], ['summon', 'necromancer']] as const)
-    expect(monsterGroups('boss')[0]?.skills.find(skill => skill.id === attack)?.icon).toBe(ENEMY_RELEASE_ART[release])
+  for (const attack of ['bolt', 'slam', 'summon'] as const)
+    expect(monsterGroups('boss')[0]?.skills.find(skill => skill.id === attack)?.icon).toContain(`/boss-dossier/legacy-${attack}@3x.webp`)
 })

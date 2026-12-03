@@ -59,7 +59,7 @@ function legacyGroup(id: MobType): MonsterGroup {
       const release = ENEMY_RELEASE_ART[attack === 'summon' ? 'necromancer' : attack]
       return {
         id: attack, title: t(attacks[attack].title),
-        ...(id === 'boss' ? { icon: release ?? skillImageSrc(attacks[attack].art) } : enemySkillArt(attack, release ?? '')),
+        ...(id === 'boss' ? { icon: bossAttackImageSrc(`legacy-${attack}`) ?? release ?? skillImageSrc(attacks[attack].art) } : enemySkillArt(attack, release ?? '')),
         description: t(attacks[attack].description),
         detail: t('蓄力 {seconds} 秒', { seconds: Number((config.ai.windup[attack] + (id === 'boss' ? config.ai.bossWindupExtra : 0)).toFixed(2)) }),
       }
