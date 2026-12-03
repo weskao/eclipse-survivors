@@ -1,3 +1,4 @@
+import { heroRigShotOffset } from '../hero-rig-release'
 import { t as translate } from '../../i18n'
 import { BALANCE } from '../config'
 import { DASH_COOLDOWN, TAU } from '../constants'
@@ -248,16 +249,20 @@ export function drawSwipes(ctx: Ctx2D, s: GameState, ox: number, oy: number, spr
 }
 
 // Fast arrows leave stretched trails. Arcane bolts cast a soft violet halo.
-export function drawShots(ctx: Ctx2D, s: GameState, ox: number, oy: number, magicGlow?: HTMLCanvasElement | null, projectiles?: Partial<ProjectileSprites>, reduced = false, heroArt?: HeroAttackSprites): void {
+export function drawShots(ctx: Ctx2D, s: GameState, ox: number, oy: number, magicGlow?: HTMLCanvasElement | null, projectiles?: Partial<ProjectileSprites>, reduced = false, heroArt?: HeroAttackSprites,
+  nativeSocket?: readonly [number, number]): void {
   const { W, H } = s
   for (const b of s.shots) {
-    const x = b.x + ox
-    const y = b.y + oy
+    const release = nativeSocket && s.hero && !reduced
+      ? heroRigShotOffset(b, s.hero, s.worldClock, nativeSocket) : undefined
+    const dx = release?.x ?? 0, dy = release?.y ?? 0
+    const x = b.x + ox + dx
+    const y = b.y + oy + dy
     if (x < -40 || x > W + 40 || y < -40 || y > H + 40) continue
     const a = Math.atan2(b.vy, b.vx)
     // Motion history is drawn in world space to avoid faking a longer shaft.
-    const prevX = (b.prevX ?? b.x) + ox
-    const prevY = (b.prevY ?? b.y) + oy
+    const prevX = (b.prevX ?? b.x) + ox + dx
+    const prevY = (b.prevY ?? b.y) + oy + dy
     const history = Math.hypot(x - prevX, y - prevY)
     // Never stretch a trail all the way back to the firing hand on a laggy tick.
     // This is a short moving tracer, not a second bow/arrow or magical residue.

@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "status": "QA_PENDING",
+  "batch": 73,
+  "boss": "eclipse-seraph",
+  "phase": 1,
+  "rigId": "eclipse-seraph/phase-1",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "554031ef837889f0fd702f53ead86c33568d8030:src/assets/es2/production/bosses/eclipse-seraph-phases@3x.webp",
+  "notes": "Candidate only; runtime fit, attachment overlap, silhouettes, full native-density and natural-motion review are separate.",
+  "parts": [
+    {
+      "id": "robe-back",
+      "file": "robe-back.webp",
+      "png": "robe-back.png",
+      "sourcePixels": [
+        1384,
+        1035
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        1372,
+        1023
+      ],
+      "crop": [
+        39,
+        56,
+        1399,
+        1067
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "6d79027cdcdedff225baba36217420f2e971d20d3ed61076f07c198ef1a11b08",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "geometryRef": "src/assets/es2/production/bosses/candidates/rigs/batch-47/eclipse-seraph/phase-1/robe-back.webp",
+      "sourceGenerationId": "exec-1c7bc4df-a9a2-45df-95cb-3cc07a27bca9",
+      "sourceSheetPixels": [
+        1447,
+        1087
+      ],
+      "sourceSheetSHA256": "600ebe19621a0d1b3093e237d0409e3207803fba8f6274e1716f7d385d60bf52",
+      "reviewNotes": "Native source pixels, dominant-alpha cleanup, 12px guard. No resizing or phase substitution.",
+      "bytes": 300376,
+      "webpSHA256": "a7cac8f1cd931a1b8e386aedc408d121a1badbdba254125ab44f2ab682bfa954",
+      "preliminaryDensity": {
+        "sourceAlphaHeight": 1011,
+        "nominalPrototypeHeightPx": 209.1,
+        "minimumThreeTimesHeightPx": 628,
+        "referenceAlphaAspect": 1.38514,
+        "candidateAlphaAspect": 1.3452,
+        "status": "HEIGHT_SCREEN_ONLY"
+      }
+    }
+  ]
+}

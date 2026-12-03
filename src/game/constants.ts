@@ -2,6 +2,8 @@ import { BALANCE } from './config'
 import type { BaseUpgradeDef, JobDef, JobId, SceneDef, SkillRarity, UpgradeId } from './types'
 
 export const TAU = 2 * Math.PI
+/** Largest simulation step before a Battle Canvas frame is painted. */
+export const MAX_BATTLE_FRAME_STEP = 0.033
 export const MAX_MOBS = BALANCE.world.maxMobs
 export const DURATION = BALANCE.world.duration
 export const BOSS_TIME = BALANCE.world.bossTime
