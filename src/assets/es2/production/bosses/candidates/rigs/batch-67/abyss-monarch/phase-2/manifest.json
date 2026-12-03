@@ -1,0 +1,149 @@
+{
+  "status": "QA_PENDING",
+  "batch": 67,
+  "boss": "abyss-monarch",
+  "phase": 2,
+  "rigId": "abyss-monarch/phase-2",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "feature/es4-adventurer-hall-skill-ecosystem:src/assets/es2/production/bosses/abyss-monarch-phases@3x.webp",
+  "notes": "Alternative review candidates only. P2 appearance based on canonical phase sheet and Batch 66 style reference; not approved for runtime.",
+  "parts": [
+    {
+      "id": "upper-left",
+      "file": "upper-left.webp",
+      "png": "upper-left.png",
+      "sourcePixels": [
+        452,
+        617
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        440,
+        605
+      ],
+      "crop": [
+        105,
+        12,
+        533,
+        605
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "3c2285af5f599c19527014a3c2bd97c367c4da3e9cf72ce5c2cf0e87e78c2249",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "7a5c1b9b-17f1-4d85-bb83-225cbe9f71e0",
+      "sourceSheetPixels": [
+        1222,
+        1287
+      ],
+      "sourceSheetSHA256": "84c8a7046c2b3ccb6a2975711940599df2678f2c56c5d1f9b9a6fd0b5b5edc5c",
+      "reviewNotes": "P2 candidate; original pixels, no interpolation; silhouette, pivots, joint fit and display density require review.",
+      "bytes": 50390,
+      "webpSHA256": "4d9fa6f072215d798ef62f7a855acf73bf6a1b42b21fffd5b65301193208fc86"
+    },
+    {
+      "id": "upper-right",
+      "file": "upper-right.webp",
+      "png": "upper-right.png",
+      "sourcePixels": [
+        452,
+        613
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        440,
+        601
+      ],
+      "crop": [
+        684,
+        10,
+        1112,
+        599
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "e5491c907028927652bf2c22fb9e71a18303229b198a3de7cd5bd8d64b95e96a",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "7a5c1b9b-17f1-4d85-bb83-225cbe9f71e0",
+      "sourceSheetPixels": [
+        1222,
+        1287
+      ],
+      "sourceSheetSHA256": "84c8a7046c2b3ccb6a2975711940599df2678f2c56c5d1f9b9a6fd0b5b5edc5c",
+      "reviewNotes": "P2 candidate; original pixels, no interpolation; silhouette, pivots, joint fit and display density require review.",
+      "bytes": 51136,
+      "webpSHA256": "be3fee94c0472a38f9c3365c61098bae236d4465ede640a15089bcd9a272d505"
+    },
+    {
+      "id": "fore-left",
+      "file": "fore-left.webp",
+      "png": "fore-left.png",
+      "sourcePixels": [
+        438,
+        657
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        426,
+        645
+      ],
+      "crop": [
+        32,
+        628,
+        446,
+        1261
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "290ab66d57d75a644034be9cf4f0cadf983439d3a243d38960782f9d07f22bf6",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "7a5c1b9b-17f1-4d85-bb83-225cbe9f71e0",
+      "sourceSheetPixels": [
+        1222,
+        1287
+      ],
+      "sourceSheetSHA256": "84c8a7046c2b3ccb6a2975711940599df2678f2c56c5d1f9b9a6fd0b5b5edc5c",
+      "reviewNotes": "P2 candidate; original pixels, no interpolation; silhouette, pivots, joint fit and display density require review.",
+      "bytes": 38088,
+      "webpSHA256": "52178cb9093d84f2797778a62d5959e4e8876431874631b9a3885a87d23231d9"
+    },
+    {
+      "id": "fore-right",
+      "file": "fore-right.webp",
+      "png": "fore-right.png",
+      "sourcePixels": [
+        454,
+        666
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        442,
+        654
+      ],
+      "crop": [
+        765,
+        636,
+        1195,
+        1278
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "4eeb781af4c1b6bb32e86429576b223ffbbb1566c42244e17fbb427308005d88",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "7a5c1b9b-17f1-4d85-bb83-225cbe9f71e0",
+      "sourceSheetPixels": [
+        1222,
+        1287
+      ],
+      "sourceSheetSHA256": "84c8a7046c2b3ccb6a2975711940599df2678f2c56c5d1f9b9a6fd0b5b5edc5c",
+      "reviewNotes": "P2 candidate; original pixels, no interpolation; silhouette, pivots, joint fit and display density require review.",
+      "bytes": 39062,
+      "webpSHA256": "4f0c24f512200608ec6699853350910132136d4c471f290625a5276cd2c49fff"
+    }
+  ]
+}

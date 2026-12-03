@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "status": "QA_PENDING",
+  "batch": 79,
+  "boss": "abyss-monarch",
+  "phase": 2,
+  "rigId": "abyss-monarch/phase-2",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "4c341e552568cf4452720d7865909f332fa5230e:src/assets/es2/production/bosses/abyss-monarch-phases@3x.webp",
+  "notes": "Native redraws of the existing independently posed Phase 2 robe tails. DEV preview only, not production or full motion approval.",
+  "parts": [
+    {
+      "id": "robe-left",
+      "file": "robe-left.webp",
+      "png": "robe-left.png",
+      "sourcePixels": [
+        708,
+        1782
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        696,
+        1770
+      ],
+      "crop": [
+        74,
+        70,
+        758,
+        1828
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "12e103f2769bcc378efb741a489743d07c9170a38ef9ffc05d22ab51017bf2ed",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "geometryRef": "src/assets/es2/production/bosses/candidates/rigs/batch-44/abyss-monarch/phase-2/robe-left.webp",
+      "sourceGenerationId": "exec-c37b0dac-a7a9-4f04-8dcc-c73a96431f71",
+      "sourceSheetPixels": [
+        834,
+        1886
+      ],
+      "sourceSheetSHA256": "d2c1218ba609952582210fcddf88dcdcf6198ca3e306138ce733b9d7b79a93f0",
+      "reviewNotes": "Native pixels preserved without resampling, isolated dominant silhouette with original alpha and 12 px transparent border. No flip or shared sprite.",
+      "bytes": 317562,
+      "webpSHA256": "b6d9ee7742b9c9b2788f877e1609dd5574919b54273ebb514c48911c8d2e0648",
+      "preliminaryDensity": {
+        "sourceAlphaHeight": 1758,
+        "nominalPrototypeHeightPx": 157.08,
+        "minimumThreeTimesHeightPx": 472,
+        "ratio": 12.023,
+        "status": "HEIGHT_SCREEN_ONLY"
+      }
+    },
+    {
+      "id": "robe-right",
+      "file": "robe-right.webp",
+      "png": "robe-right.png",
+      "sourcePixels": [
+        664,
+        1827
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        652,
+        1815
+      ],
+      "crop": [
+        84,
+        72,
+        724,
+        1875
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "0998075dfb7f7fda2ee91458f3a2e321fabd39447d3b82e88d6cd1028d1d2789",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "geometryRef": "src/assets/es2/production/bosses/candidates/rigs/batch-44/abyss-monarch/phase-2/robe-right.webp",
+      "sourceGenerationId": "exec-648f470d-f6bd-4f0e-83f5-06fba0410f4e",
+      "sourceSheetPixels": [
+        809,
+        1942
+      ],
+      "sourceSheetSHA256": "3d3de2da22e1509cf425b6dd5f5db22fd7ef1eb946613421d044ce970bd4224c",
+      "reviewNotes": "Native pixels preserved without resampling, isolated dominant silhouette with original alpha and 12 px transparent border. No flip or shared sprite.",
+      "bytes": 327908,
+      "webpSHA256": "c218cd8dbe866717226e9c5ddfc1de3caa840adc94e2433e82903a25e6375243",
+      "preliminaryDensity": {
+        "sourceAlphaHeight": 1803,
+        "nominalPrototypeHeightPx": 157.08,
+        "minimumThreeTimesHeightPx": 472,
+        "ratio": 12.326,
+        "status": "HEIGHT_SCREEN_ONLY"
+      }
+    }
+  ]
+}

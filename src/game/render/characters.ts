@@ -1,11 +1,13 @@
 import { TAU } from '../constants'
 import { cosmeticAura } from '../../meta/cosmetics'
 import { BALANCE } from '../config'
+import { previewBasicAttackAim } from '../combat'
+import type { FactionBridge } from '../content/enemies/integration'
 import { sampleHeroImpact } from '../health-impact'
 import { applyBossBodyPose, applyEnemyDeathPose, applyEnemyPose, applyEnemyRecoil, enemyWeight } from './enemy-motion'
 import type { Artwork } from '../art'
 import type { GameState, Hero, Mob } from '../types'
-import { sampleHeroAnimation, type HeroAnimation } from './animation'
+import { aimNativePreparation, sampleHeroAnimation, type HeroAnimation } from './animation'
 import { getFiringOrigin } from '../weapon-geometry'
 import { sampleWeaponRig } from './weapon-rig'
 import { gaitPoint, sampleGait, type GaitPoint } from './gait'
@@ -24,6 +26,18 @@ import { softGlow } from './environment'
 import { cachedMobTint, type MobTintCache } from './tint-cache'
 
 type Drawable = HTMLImageElement | HTMLCanvasElement
+export type BossBodyRenderer = 'pixi-rig' | 'phase-atlas' | 'motion-reference' | 'fallback-sprite'
+interface ProductionBossDraw {
+  image: HTMLImageElement
+  phase: 1 | 2 | 3
+  body?: BossBodyMotion
+  motion?: { image: HTMLImageElement; snapshot: BossSnapshot }
+  rig?: (size: number) => boolean
+  /** Only an actually painted DEV candidate can override the preview HUD anchor. */
+  qaRigPaintTop?: () => number | undefined
+  /** DEV capture only: report the body source that actually painted. */
+  reportRenderer?: (renderer: BossBodyRenderer, rigDrawSizePx?: number) => void
+}
 const cellPoint: GaitPoint = { x: 0, y: 0, rotation: 0 }
 const ease = (n: number): number => {
   const t = Math.max(0, Math.min(1, n))
@@ -245,10 +259,11 @@ export function drawCharacter(
   e: Hero | Mob, ox: number, oy: number, reducedMotion = false, heroSheets?: HeroSheets,
   tintCache?: MobTintCache,
   productionHeroes?: ProductionHeroArtwork,
-  productionBoss?: { image: HTMLImageElement; phase: 1 | 2 | 3; body?: BossBodyMotion; motion?: { image: HTMLImageElement; snapshot: BossSnapshot }; rig?: (size: number) => boolean },
+  productionBoss?: ProductionBossDraw,
   healthBars?: WeakMap<HealthBarTarget, HealthBarMotion>, showFullHealthBars = false, reduceFlashing = false,
   enemyDeath?: HTMLImageElement,
   skeleton?: HeroSkeleton,
+  factions?: Pick<FactionBridge, 'nearestFaction'>,
 ): void {
   const { W, H } = s
   const mob = 'type' in e ? e : null
@@ -306,9 +321,13 @@ export function drawCharacter(
     ctx.translate(hurt.bodyOffsetX, hurt.bodyOffsetY)
     if (hurt.progress < .5 && typeof ctx.filter === 'string') ctx.filter = 'sepia(.55) saturate(2.2) hue-rotate(320deg) brightness(1.2)'
   }
-  if (hero && anim && !reducedMotion && skeleton?.draw(ctx, s.heroId, anim, s.worldClock)) {
-    ctx.restore()
-    return
+  if (hero && anim && !reducedMotion && skeleton) {
+    const rigAnim = anim.actionPhase === undefined ? anim
+      : aimNativePreparation(anim, previewBasicAttackAim(s, hero, factions))
+    if (skeleton.draw(ctx, s.heroId, rigAnim, s.worldClock)) {
+      ctx.restore()
+      return
+    }
   }
   // Hit tint takes priority over warlock tint, which takes priority over elite.
   // Reuse a 2x bitmap instead of a Canvas CSS filter on every visible enemy.
@@ -323,6 +342,7 @@ export function drawCharacter(
     ? productionHeroes[s.heroId as keyof ProductionHeroArtwork] : undefined
   if (tint && source === drawable) ctx.filter = tint // Canvas fallback when tint caching is unavailable.
   let bossMotionPainted = false
+  let bossRigPainted = false
   if (drawable) {
     if (hero && anim) {
       // Original three heroes keep their existing rig and equipment animation.
@@ -385,15 +405,22 @@ export function drawCharacter(
       // Use the controller's real phase; the original boss sprite remains the decode fallback.
       let painted = false
       if (mob.type === 'boss' && productionBoss) {
-        const rigPainted = productionBoss.rig?.(Math.min(sx, sy) * bossPhaseVisualScale(productionBoss.phase)) ?? false
+        const rigSize = Math.min(sx, sy) * bossPhaseVisualScale(productionBoss.phase)
+        const rigPainted = productionBoss.rig?.(rigSize) ?? false
+        bossRigPainted = rigPainted
         bossMotionPainted = !rigPainted && !!(productionBoss.motion && drawBossAttackReference(ctx, productionBoss.motion.image, productionBoss.motion.snapshot, Math.min(sx, sy), reducedMotion))
         if (!rigPainted && !bossMotionPainted) {
           if (productionBoss.body?.phase === productionBoss.phase)
             applyBossBodyPose(ctx, mob.bossArtId, productionBoss.body, reducedMotion)
           painted = drawProductionBossFrame(ctx, productionBoss.image, productionBoss.phase, sx, sy)
         } else painted = true
+        if (painted) productionBoss.reportRenderer?.(rigPainted ? 'pixi-rig' : bossMotionPainted ? 'motion-reference' : 'phase-atlas',
+          rigPainted ? rigSize : undefined)
       }
-      if (!painted) drawMobBody(ctx, s, mob, drawable, sx, sy, reducedMotion)
+      if (!painted) {
+        drawMobBody(ctx, s, mob, drawable, sx, sy, reducedMotion)
+        if (mob.type === 'boss') productionBoss?.reportRenderer?.('fallback-sprite')
+      }
     }
   }
   ctx.restore()
@@ -406,7 +433,13 @@ export function drawCharacter(
       const base = Math.min(sx, sy)
       const layout = productionBoss && !bossMotionPainted ? bossFrameLayout(productionBoss.image, productionBoss.phase) : undefined
       const growth = productionBoss ? base * (bossPhaseVisualScale(productionBoss.phase) - 1) : 0
-      drawBossHealthBar(ctx, motion, x, layout ? y + 4 + base * layout.bodyTop - 25 : y - sy - 25 - growth, reduceFlashing)
+      const measured = import.meta.env.DEV && bossRigPainted ? productionBoss?.qaRigPaintTop?.() : undefined
+      const candidateTop = typeof measured === 'number' && Number.isFinite(measured) ? measured : undefined
+      const healthY = candidateTop === undefined ? (layout ? y + 4 + base * layout.bodyTop - 25 : y - sy - 25 - growth)
+        : y + candidateTop - 22
+      // On a vertically cropped DEV pose, the normal combat HUD still carries HP.
+      // Do not clamp the local bar over the visible face/halo just to keep it onscreen.
+      if (candidateTop === undefined || healthY >= 22) drawBossHealthBar(ctx, motion, x, healthY, reduceFlashing)
     } else {
       drawEnemyHealthBar(ctx, motion, x, y - sy - 8, sx, mob.elite, reduceFlashing)
     }

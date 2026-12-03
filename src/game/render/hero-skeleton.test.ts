@@ -212,6 +212,127 @@ describe('hero skeleton body pass', () => {
     expect(angle(.082, release)).toBeCloseTo(-.3)
   })
 
+  it('keeps the stride phase in the legs while the arms hold a live attack', () => {
+    const { image, factory } = createImage()
+    Object.assign(image, { complete: true, naturalWidth: 64, naturalHeight: 64 })
+    const ctx = createFakeCtx().ctx
+    const rotate = vi.spyOn(ctx, 'rotate')
+    const bones: HeroRigClip['bones'] = [
+      { ...clip.bones[0]!, parent: 1, angles: { hold: [[0, .7], [1, .7]] } },
+      { ...clip.bones[1]!, motion: 0 },
+      { ...clip.bones[2]!, parent: 1, role: 'thigh', angles: {
+        run: [[0, 0], [.5, -.4], [1, 0]], hold: [[0, .9], [1, .9]],
+      } },
+    ]
+    const rig = createHeroSkeleton([{ ...clip, poses: [...clip.poses, 'run', 'hold'], bones }], true, factory)
+    expect(rig.draw(ctx, 'shadowblade', { ...anim, pose: 'run', phase: .5, actionStage: 'hold', actionPhase: .1 }, 0)).toBe(true)
+    expect(rotate.mock.calls.map(([r]) => r)).toEqual([.7, 0, -.4])
+  })
+
+  it('grounds a painted boot by its authored sole marker rather than its ankle', () => {
+    const { image, factory } = createImage()
+    Object.assign(image, { complete: true, naturalWidth: 64, naturalHeight: 64 })
+    const ctx = createFakeCtx().ctx
+    const offsets = vi.spyOn(ctx, 'translate')
+    const bones: HeroRigClip['bones'] = [
+      { ...clip.bones[1]!, motion: 0 },
+      { ...clip.bones[0]!, parent: 0, pivot: [40, 40], role: 'foot', angles: { run: [[0, 0], [.5, Math.PI / 2], [1, 0]] } },
+      { parent: 1, pivot: [40, 48], role: 'foot' },
+    ]
+    const rig = createHeroSkeleton([{ ...clip, poses: [...clip.poses, 'run'], bones }], true, factory)
+    expect(rig.draw(ctx, 'shadowblade', { ...anim, pose: 'run', phase: .5 }, 0)).toBe(true)
+    expect(offsets.mock.calls[0]![1]).toBeCloseTo(4 - (60 - 8) * (20 / 64))
+  })
+
+  it('uses fall-only markers for collapse and preserves different sole rest depths while running', () => {
+    const { image, factory } = createImage()
+    Object.assign(image, { complete: true, naturalWidth: 64, naturalHeight: 64 })
+    const bones: HeroRigClip['bones'] = [
+      { ...clip.bones[1]!, motion: 0 },
+      { ...clip.bones[0]!, parent: 0, pivot: [40, 40], role: 'foot', angles: {
+        run: [[0, 0], [.5, -Math.PI / 2], [1, 0]],
+        death: [[0, 0], [1, -Math.PI / 2]],
+      } },
+      { parent: 1, pivot: [30, 42], role: 'foot' },
+      { parent: 0, pivot: [41, 48], role: 'foot' },
+      { parent: 1, pivot: [12, 60], role: 'foot', supportPoses: ['death'] },
+    ]
+    const poses = [...clip.poses, 'run', 'death'] as const
+    const sample = (pose: 'run' | 'death', relativeRunContact: boolean) => {
+      const { ctx } = createFakeCtx()
+      const translate = vi.spyOn(ctx, 'translate')
+      const rig = createHeroSkeleton([{ ...clip, poses, bones, relativeRunContact }], true, factory)
+      expect(rig.draw(ctx, 'shadowblade', { ...anim, pose, phase: pose === 'run' ? .5 : 1 }, 0)).toBe(true)
+      return translate.mock.calls[0]![1]
+    }
+    const y = (correction: number) => 4 - (60 - correction) * 20 / 64
+    expect(sample('run', false)).toBeCloseTo(y(-2))
+    expect(sample('run', true)).toBeCloseTo(y(-8))
+    expect(sample('death', true)).toBeCloseTo(y(-8))
+  })
+
+  it('pulls the Ranger string to the authored finger on hold and releases it within the same draw', () => {
+    const { image, factory } = createImage()
+    Object.assign(image, { complete: true, naturalWidth: 64, naturalHeight: 64 })
+    const ctx = createFakeCtx().ctx
+    const move = vi.spyOn(ctx, 'moveTo'), line = vi.spyOn(ctx, 'lineTo')
+    const bones: HeroRigClip['bones'] = [
+      { ...clip.bones[1]!, motion: 0 },
+      { ...clip.bones[2]!, parent: 0, motion: 0, bowstring: { upper: [42, 10], lower: [42, 42], drawHand: 2 } },
+      { parent: 0, role: 'weapon', pivot: [29, 26] },
+      { parent: 1, role: 'weapon', pivot: [47, 23], launchSocket: true },
+    ]
+    const candidate: HeroRigClip = { ...clip, hero: 'ranger', bones, poses: [...clip.poses, 'hold'] }
+    const rig = createHeroSkeleton([candidate], true, factory)
+    const hold: HeroAnimation = { ...anim, actionStage: 'hold', actionPhase: .1 }
+    expect(rig.draw(ctx, 'ranger', hold, 0)).toBe(true)
+    expect(move).toHaveBeenLastCalledWith(42, 10)
+    expect(line.mock.calls).toEqual([[29, 26], [42, 42]])
+    expect(rig.launchSocket()).toBeUndefined()
+    line.mockClear()
+    stressRelease()
+    expect(line.mock.calls).toEqual([[42, 42]])
+    expect(rig.launchSocket()).toEqual([15 * (20 / 64), 4 - 37 * (20 / 64)])
+    expect(rig.draw(ctx, 'ranger', { ...anim, reducedMotion: true }, .04)).toBe(false)
+    expect(rig.launchSocket()).toBeUndefined()
+    function stressRelease() {
+      expect(rig.draw(ctx, 'ranger', { ...anim, pose: 'attack', actionStage: 'release' }, .03)).toBe(true)
+    }
+  })
+
+  it('fails closed for invalid procedural equipment markers', () => {
+    const { factory } = createImage()
+    const ctx = createFakeCtx().ctx
+    const marks: HeroRigClip['bones'] = [{
+      ...clip.bones[2]!, bowstring: { upper: [42, 10], lower: [42, 42], drawHand: 1 },
+    }]
+    const invalid: HeroRigClip = { ...clip, hero: 'ranger', bones: [clip.bones[0]!, clip.bones[1]!, ...marks] }
+    const paintedSocket: HeroRigClip = { ...clip, hero: 'ranger', bones: clip.bones.map((b, i) =>
+      i === 0 ? { ...b, launchSocket: true as const } : b) }
+    for (const candidate of [invalid, paintedSocket]) {
+      expect(createHeroSkeleton([candidate], true, factory).draw(ctx, 'ranger', anim, 0)).toBe(false)
+    }
+    expect(factory).not.toHaveBeenCalled()
+  })
+
+  it('opts only Shadowblade east/west run into ordinary art in the preview', () => {
+    const { image, factory } = createImage()
+    Object.assign(image, { complete: true, naturalWidth: 64, naturalHeight: 64 })
+    const ctx = createFakeCtx().ctx
+    const clips: HeroRigClip[] = [0, 1, 4].map(direction => ({ ...clip, direction, poses: ['idle', 'run', 'attack', 'dash', 'windup', 'hold'] }))
+    const rig = createHeroSkeleton(clips, true, factory, { originalShadowbladeSideRun: true })
+    for (const direction of [0, 4]) {
+      expect(rig.draw(ctx, 'shadowblade', { ...anim, direction, pose: 'run' }, 0)).toBe(false)
+      expect(rig.draw(ctx, 'shadowblade', { ...anim, direction, pose: 'run', actionStage: 'hold', actionPhase: .5 }, 0)).toBe(false)
+    }
+    expect(factory).not.toHaveBeenCalled()
+    for (const direction of [0, 4]) {
+      for (const pose of ['idle', 'attack', 'dash'] as const)
+        expect(rig.draw(ctx, 'shadowblade', { ...anim, direction, pose }, 0)).toBe(true)
+    }
+    expect(rig.draw(ctx, 'shadowblade', { ...anim, direction: 1, pose: 'run' }, 0)).toBe(true)
+  })
+
   it('does not load or substitute idle/run phase for an unowned or malformed prep sample', () => {
     const { image, factory } = createImage()
     Object.assign(image, { complete: true, naturalWidth: 64, naturalHeight: 64 })
@@ -247,7 +368,8 @@ describe('hero skeleton body pass', () => {
     expect(sampleAngle('attack', .01)).toBe(0)
     expect(sampleAngle('attack', .06)).toBeCloseTo(.4)
     expect(sampleAngle('hurt', .06)).toBeCloseTo(.4)
-    expect(sampleAngle('hurt', .11)).toBeCloseTo(-.3)
+    expect(sampleAngle('hurt', .079)).toBeCloseTo(-.3)
+    expect(sampleAngle('hurt', .098)).toBeCloseTo(-1)
     expect(rig.draw(ctx, 'shadowblade', { ...anim, pose: 'cast', special: true }, .12)).toBe(false)
     expect(sampleAngle('attack', .13)).toBeCloseTo(.8)
     expect(sampleAngle('hurt', .14)).toBeCloseTo(.8)

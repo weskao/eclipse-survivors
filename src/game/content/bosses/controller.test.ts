@@ -195,6 +195,21 @@ describe('independent premium boss content', () => {
     expect(state.mobs.some(m => m.summonedByBoss)).toBe(false)
   })
 
+  it.each(Object.keys(BOSS_DEFINITIONS) as BossId[])('%s: passes the same exact attack to warning, release and recovery poses', id => {
+    const { state, hooks, controller } = setup()
+    state.hero!.inv = 100
+    controller.spawn(state, id, { x: 520, y: 0 }, hooks)
+    controller.tick(state, 0.01, hooks)
+    const warning = controller.snapshot(state).telegraphs[0]!
+    const attackId = BOSS_DEFINITIONS[id].phases[0][0]!
+    expect(warning.attackId).toBe(attackId)
+    expect(controller.snapshot(state).bodyMotion).toMatchObject({ pose: 'windup', attackId })
+    controller.tick(state, BOSS_ATTACKS[attackId].windup + .01, hooks)
+    expect(controller.snapshot(state).bodyMotion).toMatchObject({ pose: 'attack', attackId })
+    controller.tick(state, .29, hooks)
+    expect(controller.snapshot(state).bodyMotion).toMatchObject({ pose: 'recover', attackId })
+  })
+
   it.each(Object.keys(BOSS_DEFINITIONS) as BossId[])('%s: continuously tracks the hero during attack recovery', id => {
     const { state, hooks, controller } = setup()
     const boss = controller.spawn(state, id, { x: 520, y: 0 }, hooks)!
