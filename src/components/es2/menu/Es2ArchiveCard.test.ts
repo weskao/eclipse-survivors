@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { mount } from '@vue/test-utils'
 import { emptyProfile } from '../../../meta/profile'
@@ -65,7 +65,7 @@ describe('shared archive card presentation', () => {
 
 it('pins a discovered boss dossier on explicit click until outside dismissal',async()=>{
   const profile=emptyProfile()
-  profile.discoveredMonsters={'eclipse-seraph':1}
+  profile.discoveredMonsters={'eclipse-seraph':1,slime:1}
   const w=mount(Es2Archive,{attachTo:document.body,props:{view:'monsters',hero:'knight',profile}})
   try{
     const card=w.get('[data-es2-context-card="monster:eclipse-seraph"]')
@@ -77,9 +77,25 @@ it('pins a discovered boss dossier on explicit click until outside dismissal',as
     expect(dialog.querySelectorAll('[data-monster-skill]').length).toBeGreaterThan(3)
     await card.trigger('pointerout')
     expect(document.body.contains(dialog)).toBe(true)
-    dialog.closest('.es2-backdrop')?.dispatchEvent(new Event('pointerdown',{bubbles:true}))
+    const backdrop=dialog.closest<HTMLElement>('.es2-backdrop')!
+    const other=w.get('[data-es2-context-card="monster:slime"]')
+    const backgroundClick=vi.fn()
+    other.element.addEventListener('click',backgroundClick)
+    backdrop.dispatchEvent(new MouseEvent('pointerdown',{bubbles:true,button:0}))
+    await w.vm.$nextTick()
+    // Keep the actual hit target mounted through release/click, even when
+    // the click coordinates are over another archive card.
+    expect(document.body.contains(dialog)).toBe(true)
+    expect(backdrop.isConnected).toBe(true)
+    backdrop.dispatchEvent(new MouseEvent('pointerup',{bubbles:true,button:0}))
+    backdrop.click()
     await w.vm.$nextTick()
     expect(document.body.contains(dialog)).toBe(false)
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+    expect(backgroundClick).not.toHaveBeenCalled()
+    await other.trigger('click')
+    expect(backgroundClick).toHaveBeenCalledTimes(1)
+    expect(document.querySelector('[role="dialog"] [data-monster-group="slime"]')).not.toBeNull()
   }finally{w.unmount()}
 })
 

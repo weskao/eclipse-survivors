@@ -72,7 +72,23 @@ function onKeydown(event: KeyboardEvent): void {
   emit('shortcut', event)
 }
 function onOutside(): void { if (props.dismissible && !props.cancelBlocked) emit('cancel') }
-watch(() => props.active, active => { if (active) void focusIn(); else restoreFocus() }, { flush: 'post' })
+let backdropPress = false
+function onBackdropPointerDown(event: PointerEvent): void {
+  // Keep the backdrop mounted through pointerup/click, otherwise the same
+  // gesture can activate a card or control exposed underneath it.
+  backdropPress = event.target === event.currentTarget && event.button === 0 &&
+    props.dismissible && !props.cancelBlocked
+}
+function clearBackdropPress(): void { backdropPress = false }
+function onBackdropClick(event: MouseEvent): void {
+  const dismiss = backdropPress && event.target === event.currentTarget
+  clearBackdropPress()
+  if (dismiss) onOutside()
+}
+watch(() => props.active, active => {
+  clearBackdropPress()
+  if (active) void focusIn(); else restoreFocus()
+}, { flush: 'post' })
 onMounted(() => {
   document.addEventListener('keydown', onKeydown)
   document.addEventListener('keyup', onKeyup)
@@ -86,7 +102,7 @@ onBeforeUnmount(() => {
 </script>
 <template>
   <Teleport to="body">
-    <div v-if="active" class="es2-backdrop" :class="{ 'es2-backdrop-preferences': variant === 'settings', 'es2-backdrop-result': variant === 'result' }" @pointerdown.self="onOutside" @click.stop>
+    <div v-if="active" class="es2-backdrop" :class="{ 'es2-backdrop-preferences': variant === 'settings', 'es2-backdrop-result': variant === 'result' }" @pointerdown.capture="onBackdropPointerDown" @pointerdown.self.stop @pointercancel="clearBackdropPress" @click.stop="onBackdropClick">
       <section ref="dialog" class="es2-dialog" :data-es2-mode-theme="modeTheme" :class="[`es2-tone-${tone}`, { 'es2-dialog-wide': wide, 'es2-dialog-choice': variant === 'choice', 'es2-dialog-preferences': variant === 'settings', 'es2-dialog-result': variant === 'result' }]"
         role="dialog" aria-modal="true" :aria-labelledby="headingId" tabindex="-1" @pointerdown.stop>
         <header class="es2-dialog-header">
