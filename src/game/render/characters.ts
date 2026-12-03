@@ -1,4 +1,5 @@
 import type { EnemyRigReview } from './enemy-skeleton-review'
+import { batLivingReviewImage, BAT_FLIGHT_DX, BAT_FLIGHT_DY } from './bat-native-living-review'
 import { golemLivingReviewImage, GOLEM_FOOT_DX, GOLEM_FOOT_DY } from './golem-native-living-review'
 import { TAU } from '../constants'
 import { cosmeticAura } from '../../meta/cosmetics'
@@ -425,9 +426,10 @@ export function drawCharacter(
           rigPainted ? rigSize : undefined)
       }
       if (!painted && import.meta.env.DEV && enemyRig && !reducedMotion && (mob.type !== 'boss' || !productionBoss)) {
-        // Only the living Golem in the automatic DEV rig may use the new skin.
+        // Only living native-art candidates in the automatic DEV rig may use the new skins.
         // Death, Reduced Motion, refused meshes and ordinary Battle retain their exact art paths.
-        const native = mob.type === 'golem' && mob.hp > 0 ? golemLivingReviewImage() : undefined
+        const native = mob.hp <= 0 ? undefined : mob.type === 'golem' ? golemLivingReviewImage()
+          : mob.type === 'bat' ? batLivingReviewImage() : undefined
         const rigImage = native && tint ? cachedMobTint(native, tint, sx, sy, tintCache) : native ?? drawable
         const sourceW = 'naturalWidth' in rigImage ? rigImage.naturalWidth : rigImage.width
         const sourceH = 'naturalHeight' in rigImage ? rigImage.naturalHeight : rigImage.height
@@ -437,8 +439,8 @@ export function drawCharacter(
         }
         painted = enemyRig.draw(ctx, mob, { kind: mob.type, clock: s.worldClock, state: mob.ai?.state, hit: mob.hit,
           direction: mob.kx, attackX: mob.type === 'boss' ? undefined : mob.ai?.dirX, death: mob.hp <= 0 ? 1 - (mob.deathVisual ?? 0) / (mob.deathVisualTotal ?? .28) : 0 },
-        rigImage, 0, 0, sourceW, sourceH, -sx / 2 + (native ? sx * GOLEM_FOOT_DX : 0),
-        -sy + 4 + (native ? sy * GOLEM_FOOT_DY : 0), sx, sy)
+        rigImage, 0, 0, sourceW, sourceH, -sx / 2 + (native ? sx * (mob.type === 'bat' ? BAT_FLIGHT_DX : GOLEM_FOOT_DX) : 0),
+        -sy + 4 + (native ? sy * (mob.type === 'bat' ? BAT_FLIGHT_DY : GOLEM_FOOT_DY) : 0), sx, sy)
         if (native && tint) ctx.restore()
       }
       if (!painted) {
