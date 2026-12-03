@@ -2,7 +2,8 @@ import type { GameState } from '../../../game/types'
 import type { WaveEvent } from '../../../game/content/director'
 import type { ObjectiveEvaluation } from '../../../game/content/objectives/evaluator'
 import type { inventorySnapshot } from '../../../game/content/relics/runtime'
-import { RELIC_BY_ID } from '../../../game/content/relics/catalog'
+import { summarizeRelicInventory } from '../../../game/content/relics/catalog'
+import { relicArtUrl } from '../../../game/relic-art'
 import { RELIC_CAPACITY } from '../../../game/content/relics/runtime'
 import type { CombatHudFeed, CombatHudSnapshot } from './model'
 
@@ -46,14 +47,8 @@ export function buildLiveCombatHudFeed(source: LiveHudSources): CombatHudFeed {
     wave.endsAt > wave.startsAt
     ? Math.max(0, Math.min(100, Math.round((state.time - wave.startsAt) / (wave.endsAt - wave.startsAt) * 100)))
     : undefined
-  const relics = source.relicInventory?.items.slice(0, RELIC_CAPACITY).flatMap(({ id, stacks }) => {
-    const definition = RELIC_BY_ID.get(id)
-    if (!definition || !Number.isSafeInteger(stacks) || stacks <= 0) return []
-    return [{
-      id, title: definition.title, icon: definition.icon, rarity: definition.rarity,
-      stacks,
-    }]
-  })
+  const relics = source.relicInventory && summarizeRelicInventory(source.relicInventory.items.slice(0, RELIC_CAPACITY))
+    .map(relic => ({ ...relic, iconSrc: relicArtUrl(relic.id) }))
 
   return {
     snapshot,

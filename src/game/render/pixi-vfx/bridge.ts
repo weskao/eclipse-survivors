@@ -1,3 +1,4 @@
+import type { BossRigBattlePose } from './boss-rig-battle-motion'
 import type { Ctx2D } from '../ctx'
 import type { BossSnapshot } from '../../content/bosses/controller'
 import type { VisualPresentationPolicy } from '../../content/accessibility/presentation'
@@ -5,14 +6,26 @@ import type { PixiBossRenderer } from './renderer'
 import type { ContentVisualFx } from '../../types'
 import type { HeroSpecialKind } from './hero-choreography'
 import { activeBossPhase } from './boss-phase-choreography'
-import { selectBossRig } from './boss-rig'
+import { selectBossRigForFrame, type BossRigRenderId, type BossRigId, type BossRigCandidateId } from './boss-rig'
 
 export interface VfxFrame {
   ctx: Ctx2D; snapshot: BossSnapshot; ox: number; oy: number; width: number; height: number; dpr: number
   reduced: boolean; policy?: VisualPresentationPolicy | null
 }
+/** A conservative screen-space quad envelope, which includes transparent pixels. */
+export interface BossRigPaintBounds { left: number; top: number; right: number; bottom: number }
 export interface BossRigFrame extends VfxFrame {
   x: number; y: number; size: number; clock: number
+  candidateQa?: BossRigCandidateId
+  finalTransformQa?: boolean
+  defeatRigQa?: BossRigRenderId
+  entryTransformQa?: BossRigId | false
+  bossP2ArtQa?: boolean
+  battleMotionQa?: { actor: object; pursuing: boolean; report: (pose: BossRigBattlePose) => void }
+  /** DEV candidate only: CSS pixels relative to the painted boss origin. */
+  reportPaintTop?: (localTop: number) => void
+  /** DEV framing review only; actual output after the character transform. */
+  reportFramingBounds?: (bounds: BossRigPaintBounds) => void
 }
 export interface PixiVfxStats { status: 'idle' | 'loading' | 'ready' | 'fallback' | 'disposed'; projectilePasses: number; releasePasses: number; heroPasses: number; phasePasses?: number; fallbackPasses: number; attackIds: readonly string[] }
 export interface PixiVfxBridge {
@@ -21,6 +34,7 @@ export interface PixiVfxBridge {
   impacts(frame: VfxFrame): boolean
   bossPhase?(frame: VfxFrame): boolean
   bossRig?(frame: BossRigFrame): boolean
+  prepareBossRigQa?(id: BossRigRenderId, p2Material?: boolean): boolean
   /** Start the lazy WebGL load ahead of the first cast. */
   warm(): void
   heroSpecial(frame: HeroVfxFrame): boolean
@@ -97,11 +111,16 @@ export function createPixiVfxBridge(): PixiVfxBridge {
     } catch { return fail() }
   }
   const bossRig = (frame: BossRigFrame): boolean => {
-    if (disposed || failed || !selectBossRig(frame.policy?.bossSkeletalAnimation === true, frame.reduced, frame.snapshot)) return false
+    if (disposed || failed || !selectBossRigForFrame(frame.policy?.bossSkeletalAnimation === true, frame.reduced, frame.snapshot, frame.candidateQa, frame.finalTransformQa, frame.defeatRigQa, frame.entryTransformQa, frame.bossP2ArtQa)) return false
     if (!renderer) { ensure(); return false }
     try { return renderer.bossRig?.(frame) ?? false } catch { return fail() }
   }
-  return { bossRig, bossPhase, projectiles: frame => draw(frame, 'projectiles'), impacts: frame => draw(frame, 'impacts'),
+  const prepareBossRigQa = (id: BossRigRenderId, p2Material = false): boolean => {
+    if (!import.meta.env.DEV || failed || disposed) return false
+    if (!renderer) { ensure(); return false }
+    try { return renderer.prepareBossRigQa(id, p2Material) } catch { return false }
+  }
+  return { bossRig, prepareBossRigQa, bossPhase, projectiles: frame => draw(frame, 'projectiles'), impacts: frame => draw(frame, 'impacts'),
     warm: ensure, heroSpecial,
     stats: () => ({ status: disposed ? 'disposed' : failed ? 'fallback' : renderer ? 'ready' : loading ? 'loading' : 'idle', projectilePasses, releasePasses, heroPasses, phasePasses, fallbackPasses, attackIds: [...attackIds] }),
     dispose() { disposed = true; renderer?.dispose(); renderer = undefined } }
