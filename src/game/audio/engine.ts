@@ -98,8 +98,9 @@ const defaultStorage = (): SettingsStorage | null => {
 
 const MUSIC_GAIN = 0.65
 const SFX_GAIN = 0.52
-// Raise the expedition mix together to preserve the music/SFX balance.
+// Keep the established SFX headroom; raise only the expedition music further.
 const BATTLE_GAIN = 1.25
+const BATTLE_MUSIC_GAIN = 1.5
 const clampVolume = (value: number, fallback: number): number =>
   Number.isFinite(value) ? Math.max(0, Math.min(100, Math.round(value))) : fallback
 const HERO_CAST_CUES = ['knight-special', 'ranger-special', 'wizard-special', 'shadowblade-special', 'spirit-summoner-special', 'crimson-paladin-special', 'crimson-paladin-retribution'] as const
@@ -216,7 +217,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
   }
 
   const mixGain = (): number => isBattleMusicMode(mode) ? BATTLE_GAIN : 1
-  const musicLevel = (): number => musicOn ? MUSIC_GAIN * mixGain() * musicVolume / 100 : 0
+  const musicLevel = (): number => musicOn ? MUSIC_GAIN * (isBattleMusicMode(mode) ? BATTLE_MUSIC_GAIN : 1) * musicVolume / 100 : 0
   const sfxLevel = (): number => sfxOn ? SFX_GAIN * mixGain() * sfxVolume / 100 : 0
   const setMode = (next: GameMode): void => {
     const previousGain = mixGain()
@@ -229,9 +230,9 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
   const menuLevel = (): number => 0.78 * musicVolume / 100
 
   const mp3Level = (): number =>
-    (intensity === 'boss' && isBattleMusicMode(mode) ? 0 :
-      warningMix && isBattleMusicMode(mode) ? 0.12 :
-      intensity === 'combat' && isBattleMusicMode(mode) ? 0.35 : 0.38) * mixGain() * musicVolume / 100
+    (isBattleMusicMode(mode)
+      ? intensity === 'boss' ? 0 : warningMix ? 0.12 : intensity === 'combat' ? 0.56 : 0.60
+      : 0.38) * mixGain() * musicVolume / 100
 
   bgm.volume = mp3Level()
   if (menuBgm) menuBgm.volume = menuLevel()
@@ -623,7 +624,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
       if (!bgm.paused) {
         const target = mp3Level()
         const delta = target - bgm.volume
-        if (Math.abs(delta) > 0.001) bgm.volume += Math.sign(delta) * Math.min(Math.abs(delta), 0.012)
+        if (Math.abs(delta) > 0.001) bgm.volume += Math.sign(delta) * Math.min(Math.abs(delta), 0.02)
       }
     },
     onScreen(nextMode: GameMode) {
