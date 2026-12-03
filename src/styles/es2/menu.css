@@ -1120,7 +1120,7 @@
   .es2-dialog-result .es2-result{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:minmax(0,1fr);flex:1 1 0;min-height:0;gap:12px;align-items:stretch}
   .es2-dialog-result .es2-dialog-body{overflow-y:hidden}
   .es2-dialog-result .es2-result-banner{align-self:stretch}
-  .es2-dialog-result .es2-result-report{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;padding:1px 4px 1px 0;touch-action:auto}
+  .es2-dialog-result .es2-result-report{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:1px 4px 1px 0;touch-action:auto}
   .es2-dialog-result .es2-victory-celebration{grid-column:1;grid-row:1}
 }
 /* Handheld results: retain safe areas and keep cloud/login and both exit
@@ -1166,7 +1166,7 @@
   .es2-backdrop-result .es2-dialog-result .es2-dialog-body{overflow-y:hidden}
   .es2-backdrop-result .es2-dialog-result .es2-result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);grid-template-rows:minmax(0,1fr);flex:1 1 0;min-height:0;align-items:stretch;gap:7px}
   .es2-backdrop-result .es2-dialog-result .es2-result-banner{align-self:stretch}
-  .es2-backdrop-result .es2-dialog-result .es2-result-report{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-gutter:stable;padding:0 4px 0 0;gap:5px;touch-action:auto}
+  .es2-backdrop-result .es2-dialog-result .es2-result-report{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:0 4px 0 0;gap:5px;touch-action:auto}
   .es2-backdrop-result .es2-dialog-result .es2-result-stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(6.4rem * var(--es2-ui-scale,1))),1fr))}
   .es2-backdrop-result .es2-dialog-result .es2-result-stats>div{min-height:38px;padding:3px 5px}
   .es2-backdrop-result .es2-dialog-result .es2-reward-strip{flex-direction:row;flex-wrap:wrap;justify-content:center}
