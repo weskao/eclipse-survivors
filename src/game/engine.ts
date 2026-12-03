@@ -1763,8 +1763,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (factions) {
       assets.factions = factions
       assets.factionArtwork = loadProductionFactionArt()
-      if (import.meta.env.DEV && typeof window !== 'undefined' &&
-          new URLSearchParams(window.location.search).get('es3FactionDeathQa') === '1') {
+      if (import.meta.env.DEV && (automaticBattleRigsQa() || (typeof window !== 'undefined' &&
+          new URLSearchParams(window.location.search).get('es3FactionDeathQa') === '1'))) {
         void loadFactionDeathReviewArt(assets.factionArtwork).catch(error => console.warn('Faction death review unavailable', error))
       }
     }

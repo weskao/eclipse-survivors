@@ -111,7 +111,8 @@ export function drawLiveFactionArt(
     const master = pair?.highResBody
     const masterReady = !!master?.complete && master.naturalWidth === 1536 && master.naturalHeight === 1024
     const death = pair?.death
-    if (!enemyRig && dying && death?.complete && death.naturalWidth === 1254 && death.naturalHeight === 1254) {
+    // The approved four-cell death art owns this draw; the living rig is the fallback only.
+    if (dying && death?.complete && death.naturalWidth === 1254 && death.naturalHeight === 1254) {
       const total = enemy.deathVisualTotal ?? .28
       const remaining = enemy.deathVisual ?? 0
       if (Number.isFinite(total) && total > 0 && Number.isFinite(remaining) && remaining > 0) {
@@ -119,7 +120,7 @@ export function drawLiveFactionArt(
         const frame = Math.min(3, Math.floor(progress * 4))
         ctx.save()
         ctx.translate(x, y)
-        // Keep the existing faction facing convention for preview only; handedness is part of art review.
+        // Retain the existing faction facing convention and foot anchor.
         if (enemy.facingX < 0) ctx.scale(-1, 1)
         ctx.globalAlpha *= Math.min(1, (1 - progress) * 4) * (reduceFlashing ? .5 : 1)
         ctx.drawImage(death, frame % 2 * 627, Math.floor(frame / 2) * 627, 627, 627, -size / 2, -size + 5, size, size)

@@ -86,7 +86,7 @@ describe('ES3 uploaded native contact textures', () => {
 describe('ES3 identity-safe native enemy candidates', () => {
   const dir = join(root, 'enemies', 'candidates')
   const folders = readdirSync(dir, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name)
-  const candidates = folders.filter(folder => folder.includes('-death-native3x-'))
+  const candidates = folders.filter(folder => /^(bat|goblin|golem|slime|warlock)-death-native3x-\d{4}-\d{2}-\d{2}$/.test(folder))
   const factionBatches = ['faction-death-batch-01', 'faction-death-batch-02']
   it('classifies all review folders without treating faction batches as legacy native sheets', () => {
     expect(folders.sort()).toEqual([...candidates, ...factionBatches].sort())
