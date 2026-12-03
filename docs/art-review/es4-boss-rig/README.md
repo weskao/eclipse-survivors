@@ -307,6 +307,26 @@ not hidden seams, the feel of a transition, or physical-device performance.
 Use the uninterrupted real-canvas captures alongside the probe, including the
 whole windup, release, recovery, and handoff to the next pose.
 
+## DEV Battle acceptance evidence
+
+- All four bosses and 12 phases are available from the single-query review
+  panel. The actual encounter ran all 32 phase/attack combinations in both
+  desktop and 390 px portrait Chromium, with 192 live windup, release, and
+  recovery samples. No inspected portrait shot in wide mode clipped the
+  measured texture quads.
+- 24 uninterrupted live canvas captures cover one complete cast and
+  recovery handoff in each phase at each layout. The rig remained the body
+  renderer across those handoffs. The restrained wide framing is a DEV
+  inspection option, not a production camera change.
+- Both phase changes were re-checked on the same live actor for all four
+  bosses, in both layouts, with the three higher-resolution P2 variants
+  and the existing Titan recipe. Hurt, defeat, and same-boss atlas
+  fallback were verified separately using actual encounters and hits.
+
+The contact and density probes and live scene checks cover development
+review. They do not measure physical-device performance or enable the
+review rigs for ordinary play.
+
 ## Candidate art and next gate
 
 - Batch 69 Frost P3 has four WebP attachments with matching SHA-256, decoded

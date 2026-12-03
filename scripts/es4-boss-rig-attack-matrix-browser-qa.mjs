@@ -7,6 +7,14 @@ import { chromium } from 'playwright'
 const ids = (process.env.BOSS_RIG_QA_ID ?? 'abyss-monarch,frost-sovereign,infernal-titan,eclipse-seraph').split(',')
 const phases = (process.env.BOSS_RIG_QA_PHASES ?? '1,2,3').split(',').map(Number)
 const portrait = process.env.BOSS_RIG_QA_VIEWPORT === 'portrait'
+const viewport = {
+  width: Number(process.env.BOSS_RIG_QA_WIDTH ?? (portrait ? 390 : 1440)),
+  height: Number(process.env.BOSS_RIG_QA_HEIGHT ?? (portrait ? 844 : 900)),
+}
+const captureTimeout = Number(process.env.BOSS_RIG_QA_CAPTURE_TIMEOUT_MS ?? 180000)
+assert.ok(Number.isInteger(viewport.width) && viewport.width >= 320 && viewport.width <= 2560)
+assert.ok(Number.isInteger(viewport.height) && viewport.height >= 400 && viewport.height <= 1440)
+assert.ok(Number.isFinite(captureTimeout) && captureTimeout >= 10000 && captureTimeout <= 300000)
 const output = process.env.BOSS_RIG_QA_OUTPUT ?? 'artifacts/es4-boss-rig-attacks'
 const url = new URL(process.env.PREVIEW_URL ?? 'http://127.0.0.1:4174/')
 url.searchParams.set('es4HeroRigQa', '1')
@@ -19,7 +27,7 @@ try {
   await mkdir(output, { recursive: true })
   for (const id of ids) {
     const page = await browser.newPage({
-      viewport: portrait ? { width: 390, height: 844 } : { width: 1440, height: 900 },
+      viewport,
       isMobile: portrait, hasTouch: portrait, deviceScaleFactor: portrait ? 2 : 1,
     })
     try {
@@ -39,7 +47,7 @@ try {
         const prototype = phase === 2 && id === 'infernal-titan'
         const expected = definition.phases[phase - 1]
         assert.ok(expected?.length)
-        const result = await page.evaluate(({ id, phase, prototype, expected }) => new Promise((resolve, reject) => {
+        const result = await page.evaluate(({ id, phase, prototype, expected, captureTimeout }) => new Promise((resolve, reject) => {
           const api = window.__test
           const staged = prototype ? api.stageBossRigQa(id, phase) : api.stageBossRigCandidateQa(id, phase)
           if (!staged) return reject(new Error('Failed to stage ' + id + ' P' + phase))
@@ -51,7 +59,7 @@ try {
           const timer = setTimeout(() => {
             cancelAnimationFrame(next)
             reject(new Error('Incomplete attack matrix: ' + JSON.stringify({ id, phase, last, found: [...found.keys()] })))
-          }, 100000)
+          }, captureTimeout)
           const collect = () => {
             const f = api.bossRigQa
             if (f?.id === id && f.phase === phase) {
@@ -77,7 +85,7 @@ try {
             next = requestAnimationFrame(collect)
           }
           next = requestAnimationFrame(collect)
-        }), { id, phase, prototype, expected })
+        }), { id, phase, prototype, expected, captureTimeout })
         const samples = []
         for (const [key, { frame, image }] of result.samples) {
           assert.equal(frame.renderer, 'pixi-rig')
@@ -89,7 +97,7 @@ try {
           samples.push({ key, file, frame })
         }
         receipts.push({ id, phase, expected, samples, minQuadMargins: result.minQuadMargins })
-        await writeFile(join(output, 'evidence.json'), JSON.stringify({ status: 'QA_PENDING', portrait, receipts }, null, 2) + '\n')
+        await writeFile(join(output, 'evidence.json'), JSON.stringify({ status: 'QA_PENDING', portrait, viewport, receipts }, null, 2) + '\n')
         console.log(`PASS: ${id} P${phase} ${expected.length} real attacks / ${samples.length} body paints`)
       }
       assert.deepEqual(errors, [])

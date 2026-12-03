@@ -8,7 +8,12 @@ import { chromium } from 'playwright'
 const ids = (process.env.BOSS_RIG_QA_ID ?? 'abyss-monarch,frost-sovereign,infernal-titan,eclipse-seraph').split(',')
 const phases = (process.env.BOSS_RIG_QA_PHASES ?? '1,2,3').split(',').map(Number)
 const portrait = process.env.BOSS_RIG_QA_VIEWPORT === 'portrait'
-const width = portrait ? Number(process.env.BOSS_RIG_QA_WIDTH ?? 390) : 1440
+const width = Number(process.env.BOSS_RIG_QA_WIDTH ?? (portrait ? 390 : 1440))
+const height = Number(process.env.BOSS_RIG_QA_HEIGHT ?? (portrait ? 844 : 900))
+const captureTimeout = Number(process.env.BOSS_RIG_QA_CAPTURE_TIMEOUT_MS ?? 135000)
+assert.ok(Number.isInteger(width) && width >= 320 && width <= 2560)
+assert.ok(Number.isInteger(height) && height >= 400 && height <= 1440)
+assert.ok(Number.isFinite(captureTimeout) && captureTimeout >= 10000 && captureTimeout <= 300000)
 const output = process.env.BOSS_RIG_QA_OUTPUT ?? 'artifacts/es4-boss-rig-continuity'
 const url = new URL(process.env.PREVIEW_URL ?? 'http://127.0.0.1:4174/')
 url.searchParams.set('es4HeroRigQa', '1')
@@ -24,7 +29,7 @@ try {
   await mkdir(output, { recursive: true })
   for (const id of ids) for (const phase of phases) {
     const page = await browser.newPage({
-      viewport: { width, height: portrait ? 844 : 900 },
+      viewport: { width, height },
       isMobile: portrait, hasTouch: portrait, deviceScaleFactor: 1,
       reducedMotion: 'no-preference',
     })
@@ -37,7 +42,7 @@ try {
       await page.goto(url.href, { waitUntil: 'domcontentloaded' })
       await page.locator('.es2-start').click({ timeout: 30000 })
       await page.waitForFunction(() => window.__test?.mode === 'play')
-      const evidence = await page.evaluate(({ id, phase }) => new Promise((resolve, reject) => {
+      const evidence = await page.evaluate(({ id, phase, captureTimeout }) => new Promise((resolve, reject) => {
         const api = window.__test
         if (!api.stageBossRigCandidateQa(id, phase)) return reject(new Error('Could not stage the exact boss phase'))
         const stream = document.querySelector('#game').captureStream(24)
@@ -55,7 +60,7 @@ try {
           if (recorder.state !== 'inactive') recorder.stop()
           for (const track of stream.getTracks()) track.stop()
           reject(new Error('Incomplete cast and recover: ' + JSON.stringify({ id, phase, attack, released, recoverSeen, last })))
-        }, 55000)
+        }, captureTimeout)
         recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data) }
         recorder.onstop = async () => {
           for (const track of stream.getTracks()) track.stop()
@@ -95,7 +100,7 @@ try {
           next = requestAnimationFrame(collect)
         }
         next = requestAnimationFrame(collect)
-      }), { id, phase })
+      }), { id, phase, captureTimeout })
       assert.deepEqual(errors, [])
       const { video, frames, attack, end } = evidence
       assert.ok(frames.length > 10 && frames.some(f => f.pose === 'attack') && frames.some(f => f.pose === 'recover'))
@@ -107,7 +112,7 @@ try {
       const filename = id + '-p' + phase + '-' + attack + '.webm'
       await writeFile(join(output, filename), Buffer.from(video.split(',')[1], 'base64'))
       receipts.push({ id, phase, attack, filename, frameCount: frames.length, minQuadMargin, end, frames })
-      await writeFile(join(output, 'evidence.json'), JSON.stringify({ status: 'QA_PENDING', width, portrait, receipts }, null, 2) + '\n')
+      await writeFile(join(output, 'evidence.json'), JSON.stringify({ status: 'QA_PENDING', width, height, portrait, receipts }, null, 2) + '\n')
       console.log(id + ' P' + phase + ' ' + attack + ': ' + frames.length + ' cast/settle frames')
     } finally { await page.close() }
   }
