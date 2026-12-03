@@ -25,7 +25,7 @@ export type BossRigCandidateId = SeraphBossRigCandidateId | AbyssBossRigCandidat
 export type BossRigRenderId = BossRigId | BossRigCandidateId
 
 export function supportsBossP2ArtQa(id: BossSnapshot['id']): boolean {
-  return id === 'abyss-monarch' || id === 'eclipse-seraph'
+  return id === 'abyss-monarch' || id === 'eclipse-seraph' || id === 'frost-sovereign'
 }
 
 export function bossRigPrototypeIdFor(id: BossSnapshot['id']): BossRigId | null {

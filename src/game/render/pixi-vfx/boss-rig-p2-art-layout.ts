@@ -12,6 +12,11 @@ const fits = {
     'robe-back': [[357, 12, 345], [1027, 12, 1015]],
     torso: [[442, 20, 429], [1240, 12, 1228]],
   },
+  'frost-sovereign/phase-2': {
+    'cloak-back': [[354, 12, 342], [1141, 12, 1129]],
+    torso: [[505, 21, 468], [1343, 12, 1331]],
+    staff: [[495, 16, 474], [1551, 12, 1539]],
+  },
 } as const satisfies Partial<Record<BossRigRenderId, Partial<Record<BossRigPart, Fit>>>>
 
 export function fitP2Material(id: BossRigRenderId, part: BossRigPart, y: number, height: number) {
@@ -21,3 +26,12 @@ export function fitP2Material(id: BossRigRenderId, part: BossRigPart, y: number,
   const fitted = height * ((previousBottom - previousTop) / previousH) / ((replacementBottom - replacementTop) / replacementH)
   return { y: y + height * previousTop / previousH - fitted * replacementTop / replacementH, height: fitted }
 }
+
+// B40 gauntlet: middle claw covers .36/.74; B72 shaft at .70 has solid
+// source alpha from x=.229 to .314. Rotate around the middle of the shaft.
+export const FROST_P2_STAFF_GRIP = {
+  foreRoot: [.75, .08],
+  hand: [.36, .74],
+  shaft: [.27, .70],
+  rotation: -.48,
+} as const

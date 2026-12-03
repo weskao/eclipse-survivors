@@ -213,6 +213,22 @@ edge clearance remains open; these checks do not approve the complete rig.
 The ordinary settings, battle geometry, transformation and defeat paths remain
 unchanged.
 
+### Frost Sovereign P2 material preview
+
+The exact staged P2 variant now loads the Batch 71 cloak and Batch 72 torso
+and staff together. The hand socket uses the original screen-left middle claw
+and the staff anchor sits in solid pixels at the center of the new shaft. The
+staff is placed behind the gauntlet in its existing elbow container; movement
+and rotation share the same hand anchor. No gameplay positions are changed.
+The new cloak and torso preserve the original visible vertical span, and the
+staff preserves it in its local scale. All three retain proportional native
+source pixels (5.12×, 7.56×, and 7.50× nominal at the P2 review size).
+
+Desktop/portrait review compares the same `glacial-ring` motion and movement.
+Missing staff or reduced motion falls back to the same-phase classic image.
+The preview does not replace P2 transition/death routes or the ordinary
+opt-in prototype, and is not approval of the complete rig.
+
 ## Candidate art and next gate
 
 - Batch 69 Frost P3 has four WebP attachments with matching SHA-256, decoded
@@ -228,13 +244,13 @@ unchanged.
 - Batch 71 provides original-resolution P2 rear-cloth candidates for Abyss
   Monarch, Frost Sovereign and Eclipse Seraph. Their actual alpha heights
   (1077, 1117 and 1003 px) exceed the preliminary 703 px height floor.
-  Abyss and Seraph have separate DEV material previews. Keep the independent robe/wing
+  Abyss, Seraph and Frost have separate DEV material previews. Keep the independent robe/wing
   layers and re-check the assembled silhouette, overlap and flex before
   choosing whether to use them.
 - Batch 72 provides four matching higher-resolution P2 review parts: torsos
   for Abyss, Frost, and Seraph, and Frost's complete staff. Each passes the
   appropriate nominal source-height screen. Their production route is not
-  changed; Abyss and Seraph are wired in the separate DEV preview. Re-fit the Frost hand grip before use.
+  changed; Abyss, Seraph and Frost are wired in separate DEV material previews; the Frost shaft has a calibrated claw socket.
 - Batch 73 supplies two matching Seraph rear cloth layers for P1/P3
   (1011/1072 px of source alpha height). The silhouette aspect differs from
   the softer Batch 47 predecessors by under 3%, with no interpolation or

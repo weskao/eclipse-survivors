@@ -7,7 +7,7 @@ import { ABYSS_CANDIDATE_ARMS } from './boss-rig-abyss-layout'
 import { TITAN_CANDIDATE_LAYOUT } from './boss-rig-titan-layout'
 import { FROST_CANDIDATE_LAYOUT, frostArtworkOffset, frostHeldStaffLocalRotation } from './boss-rig-frost-layout'
 
-import { fitP2Material } from './boss-rig-p2-art-layout'
+import { fitP2Material, FROST_P2_STAFF_GRIP } from './boss-rig-p2-art-layout'
 
 // Optional imported review assets. Missing pieces never enter the render path.
 const loaders = import.meta.glob<string>('../../../assets/es2/production/bosses/candidates/rigs/batch-{39,40,41,42,43,44}/*/phase-2/*.webp', { query: '?url', import: 'default' })
@@ -232,6 +232,14 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
     } else {
       elbow.position.set(side * (titan ? .09 : .07), titan ? .24 : .17)
       shoulder.addChild(elbow)
+      if (artQa && frost && side < 0) {
+        const grip = FROST_P2_STAFF_GRIP
+        const texture = textures[fore]!
+        const [x, y] = frostArtworkOffset(grip.foreRoot, grip.hand, .25 * texture.width / texture.height, .25)
+        const fit = fitP2Material(id, 'staff', 0, .77)!
+        heldStaff = part(elbow, 'staff', x, y, fit.height, ...grip.shaft)
+        heldStaff.rotation = grip.rotation
+      }
       part(elbow, fore, 0, 0, titan ? .34 : .25, side < 0 ? .75 : .25, .08)
       part(shoulder, upper, 0, 0, titan ? .37 : .29, side < 0 ? .75 : .25, .12)
     }
@@ -240,7 +248,7 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
   const left = arms(-1, 'upper-left', 'fore-left')
   const right = arms(1, 'upper-right', 'fore-right')
   // The authored diagonal staff is attached to the screen-left hand. Grip pivot is provisional.
-  const staff = frost ? part(left.elbow, 'staff', -.05, .19, .77, .35, .70) : undefined
+  const staff = frost && !artQa ? part(left.elbow, 'staff', -.05, .19, .77, .35, .70) : undefined
   if (staff) staff.rotation = -.48
   const samplePose = createBossRigPoseSampler()
   return {

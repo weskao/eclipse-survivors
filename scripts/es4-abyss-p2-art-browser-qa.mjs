@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { chromium } from 'playwright'
 
 const id = process.env.BOSS_RIG_QA_ID ?? 'abyss-monarch'
-assert.ok(['abyss-monarch', 'eclipse-seraph'].includes(id))
+assert.ok(['abyss-monarch', 'eclipse-seraph', 'frost-sovereign'].includes(id))
 const url = new URL(process.env.PREVIEW_URL ?? 'http://127.0.0.1:4174/')
 const mobile = process.env.BOSS_RIG_QA_VIEWPORT === 'portrait'
 const mode = process.env.BOSS_RIG_QA_ART_MODE ?? 'candidate'
@@ -13,9 +13,11 @@ assert.ok(['candidate', 'old', 'classic', 'missing', 'reduced'].includes(mode))
 const variant = ['candidate', 'missing', 'reduced'].includes(mode)
 const rig = ['candidate', 'old'].includes(mode)
 const output = process.env.BOSS_RIG_QA_OUTPUT ?? 'artifacts/es4-abyss-p2-art'
-const back = id === 'abyss-monarch' ? 'cloak-back' : 'robe-back'
+const back = id === 'eclipse-seraph' ? 'robe-back' : 'cloak-back'
 const required = ['/batch-71/' + id + '/phase-2/' + back + '.webp', '/batch-72/' + id + '/phase-2/torso.webp']
-const attackId = id === 'eclipse-seraph' ? 'void-fan' : 'shadow-cross'
+if (id === 'frost-sovereign') required.push('/batch-72/frost-sovereign/phase-2/staff.webp')
+const missingPart = required.at(-1)
+const attackId = id === 'eclipse-seraph' ? 'void-fan' : id === 'frost-sovereign' ? 'glacial-ring' : 'shadow-cross'
 url.searchParams.set('es4HeroRigQa', '1')
 if (variant) url.searchParams.set('es4BossP2ArtQa', '1')
 const browser = await chromium.launch({
@@ -44,14 +46,14 @@ try {
   })
   await page.route('**/*', route => {
     const request = new URL(route.request().url())
-    return request.origin !== url.origin || (mode === 'missing' && request.pathname.endsWith(required[1]))
+    return request.origin !== url.origin || (mode === 'missing' && request.pathname.endsWith(missingPart))
       ? route.abort() : route.continue()
   })
   await page.goto(url.href, { waitUntil: 'domcontentloaded' })
   await page.locator('.es2-start').click({ timeout: 30000 })
   await page.waitForFunction(() => window.__test?.mode === 'play')
   const blocked = mode === 'missing' ? page.waitForEvent('requestfailed',
-    { predicate: request => new URL(request.url()).pathname.endsWith(required[1]), timeout: 30000 }) : null
+    { predicate: request => new URL(request.url()).pathname.endsWith(missingPart), timeout: 30000 }) : null
   assert.equal(await page.evaluate(id => window.__test.stageBossRigQa(id, 2), id), true)
   if (blocked) await blocked
   const captures = []
@@ -74,7 +76,7 @@ try {
     captures.push({ file, receipt: f })
   }
   if (mode === 'candidate') assert.ok(required.every(p => loaded.some(path => path.endsWith(p))))
-  if (mode === 'missing') assert.ok(failed.some(path => path.endsWith(required[1])))
+  if (mode === 'missing') assert.ok(failed.some(path => path.endsWith(missingPart)))
   if (!variant || mode === 'reduced') assert.deepEqual(loaded, [])
   assert.deepEqual(errors, [])
   await writeFile(join(output, 'evidence.json'), JSON.stringify({ status: 'QA_PENDING', mobile, mode, captures, loaded, failed }, null, 2) + '\n')
