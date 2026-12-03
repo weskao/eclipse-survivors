@@ -67,17 +67,17 @@
     {
       "group": "boss",
       "id": "abyss-collapse",
-      "pattern": "vortex",
+      "pattern": "authored-keyframes",
       "color": "#8f59df",
-      "count": 13,
       "source": "skills/boss-dossier/abyss-collapse@3x.webp",
-      "effect": "effects/boss/abyss-collapse@3x.png",
       "output": "archive-motion/boss/abyss-collapse@3x-animated.webp",
-      "frames": 48,
-      "durationMs": 3000,
-      "bytes": 477444,
-      "sha256": "815fc1a9264c505c3f70248c8a5dbfa0b5aaad8367857a5ec8eb1f9623be3039",
-      "sourceSha256": "e61cc6a47763a865e24fac5ceee03aa7830c538b20d47ae7280b51372e468096"
+      "frames": 16,
+      "durationMs": 2400,
+      "bytes": 253086,
+      "sha256": "873b01c3088e42c87b0490f88b0c82e9dac41fe38c82f25f6ea3c21470fe06c4",
+      "sourceSha256": "e61cc6a47763a865e24fac5ceee03aa7830c538b20d47ae7280b51372e468096",
+      "method": "independently generated keyframes",
+      "timing": "per-frame"
     },
     {
       "group": "boss",
