@@ -4,9 +4,10 @@ import { sampleEntryTransform, sampleBossDefeat, sampleFinalTransform } from './
 import type { BossBodyMotion } from '../../content/bosses/controller'
 import { SERAPH_CANDIDATE_ARMS, SERAPH_CANDIDATE_WINGS } from './boss-rig-seraph-layout'
 import { ABYSS_CANDIDATE_ARMS } from './boss-rig-abyss-layout'
-import { TITAN_CANDIDATE_LAYOUT } from './boss-rig-titan-layout'
+import { TITAN_CANDIDATE_LAYOUT, TITAN_P2_REVIEW_LAYOUT } from './boss-rig-titan-layout'
 import { FROST_CANDIDATE_LAYOUT, frostArtworkOffset, frostHeldStaffLocalRotation } from './boss-rig-frost-layout'
 
+import { REVIEW_P2_ARMS, REVIEW_SHOULDER_MOUNTS } from './boss-rig-shoulder-review'
 import { ABYSS_P2_ROBE_ANCHOR_X, fitP2Material, FROST_P2_STAFF_GRIP } from './boss-rig-p2-art-layout'
 
 // Optional imported review assets. Missing pieces never enter the render path.
@@ -62,6 +63,7 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
   const frostLayout = frostCandidate ? FROST_CANDIDATE_LAYOUT[frostCandidate] : undefined
   const titanCandidate = import.meta.env.DEV && isTitanBossRigCandidate(id) ? id : undefined
   const titan = id === 'infernal-titan/phase-2' || !!titanCandidate
+  const titanP2Layout = import.meta.env.DEV && id === 'infernal-titan/phase-2' ? TITAN_P2_REVIEW_LAYOUT : undefined
   const titanLayout = titanCandidate ? TITAN_CANDIDATE_LAYOUT[titanCandidate] : undefined
   const seraphCandidate = import.meta.env.DEV && isSeraphBossRigCandidate(id) ? id : undefined
   const abyssCandidate = import.meta.env.DEV && isAbyssBossRigCandidate(id) ? id : undefined
@@ -69,8 +71,12 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
   const abyssPrototype = id === 'abyss-monarch/phase-2'
   const seraph = id === 'eclipse-seraph/phase-2' || !!seraphCandidate
   const abyss = abyssPrototype || !!abyssCandidate
+  const reviewMount = import.meta.env.DEV && (isBossRigCandidate(id) || artQa) && Object.hasOwn(REVIEW_SHOULDER_MOUNTS, id)
+    ? REVIEW_SHOULDER_MOUNTS[id as keyof typeof REVIEW_SHOULDER_MOUNTS] : undefined
+  const p2ReviewArms = import.meta.env.DEV && artQa && Object.hasOwn(REVIEW_P2_ARMS, id)
+    ? REVIEW_P2_ARMS[id as keyof typeof REVIEW_P2_ARMS] : undefined
   const candidateArms = seraphCandidate ? SERAPH_CANDIDATE_ARMS[seraphCandidate]
-    : abyssCandidate ? ABYSS_CANDIDATE_ARMS[abyssCandidate] : titanLayout?.arms ?? frostLayout?.arms
+    : abyssCandidate ? ABYSS_CANDIDATE_ARMS[abyssCandidate] : titanLayout?.arms ?? frostLayout?.arms ?? titanP2Layout?.arms ?? p2ReviewArms
   const root = new Container(), body = new Container()
   root.addChild(body); root.visible = false
   function part(parent: Container, key: BossRigPart, x: number, y: number, height: number, ax = .5, ay = 0): Sprite {
@@ -160,7 +166,7 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
   const splitLegs = titan && hasRigParts(TITAN_SEGMENTED_LEGS, key => !!textures[key])
   const leg = (side: -1 | 1) => {
     const left = side === -1
-    const hip = new Container(); hip.position.set(side * (titanLayout?.hipX ?? .15), titanLayout?.hipY ?? -.39); body.addChild(hip)
+    const hip = new Container(); hip.position.set(side * (titanLayout?.hipX ?? titanP2Layout?.hipX ?? .15), titanLayout?.hipY ?? titanP2Layout?.hipY ?? -.39); body.addChild(hip)
     if (!splitLegs) {
       part(hip, left ? 'leg-left' : 'leg-right', 0, 0, .40, .5, .08)
       return { hip, knee: undefined }
@@ -168,16 +174,16 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
     const knee = new Container(); hip.addChild(knee)
     const thigh = left ? 'thigh-left' : 'thigh-right'
     const shin = left ? 'shin-foot-left' : 'shin-foot-right'
-    const artPivot = titanLayout?.legs[left ? 0 : 1]
+    const artPivot = (titanLayout ?? titanP2Layout)?.legs[left ? 0 : 1]
     if (artPivot) {
-      const thighHeight = .25
+      const thighHeight = titanP2Layout ? .23 : .25
       const texture = textures[thigh]!
       const thighWidth = thighHeight * texture.width / texture.height
       knee.position.set(
         (artPivot.knee[0] - artPivot.hip[0]) * thighWidth,
         (artPivot.knee[1] - artPivot.hip[1]) * thighHeight,
       )
-      part(knee, shin, 0, 0, .31, ...artPivot.shinRoot)
+      part(knee, shin, 0, 0, titanP2Layout ? .25 : .31, ...artPivot.shinRoot)
       part(hip, thigh, 0, 0, thighHeight, ...artPivot.hip)
     } else {
       knee.position.set(0, .17)
@@ -212,12 +218,12 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
   const arms = (side: -1 | 1, upper: BossRigPart, fore: BossRigPart) => {
     const shoulder = new Container(), elbow = new Container()
     let heldStaff: Sprite | undefined
-    shoulder.position.set(side * (frostLayout?.shoulderX ?? titanLayout?.shoulderX ?? (titan ? .25 : abyssCandidate ? .17 : .19)),
-      frostLayout?.shoulderY ?? titanLayout?.shoulderY ?? (titan ? -.73 : -.66))
+    shoulder.position.set(side * (frostLayout?.shoulderX ?? titanLayout?.shoulderX ?? titanP2Layout?.shoulderX ?? reviewMount?.[0] ?? (titan ? .25 : abyssCandidate ? .17 : .19)),
+      frostLayout?.shoulderY ?? titanLayout?.shoulderY ?? titanP2Layout?.shoulderY ?? reviewMount?.[1] ?? (titan ? -.73 : -.66))
     body.addChild(shoulder)
     const artPivot = candidateArms?.[side < 0 ? 0 : 1]
     if (artPivot) {
-      const upperHeight = frostLayout?.upperHeight ?? (titanLayout ? .34 : abyssCandidate ? .28 : .29)
+      const upperHeight = frostLayout?.upperHeight ?? (titanLayout ? .34 : titanP2Layout ? .37 : abyssCandidate ? .28 : .29)
       const upperTexture = textures[upper]!
       const upperWidth = upperHeight * upperTexture.width / upperTexture.height
       elbow.position.set(
@@ -225,13 +231,20 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
         (artPivot.elbow[1] - artPivot.shoulder[1]) * upperHeight,
       )
       shoulder.addChild(elbow)
-      const foreHeight = frostLayout?.foreHeight ?? (titanLayout ? .31 : abyssCandidate ? .24 : .25)
+      const foreHeight = frostLayout?.foreHeight ?? (titanLayout ? .31 : titanP2Layout ? .34 : abyssCandidate ? .24 : .25)
       if (side < 0 && frostLayout?.staff.canonicalVisible) {
         const foreTexture = textures[fore]!
         const foreWidth = foreHeight * foreTexture.width / foreTexture.height
         const [x, y] = frostArtworkOffset(artPivot.foreRoot, frostLayout.staff.handGrip, foreWidth, foreHeight)
         // The shaft is a sibling directly behind the gauntlet. Both share this grip position through the elbow.
         heldStaff = part(elbow, 'staff', x, y, frostLayout.staff.height, ...frostLayout.staff.shaftGrip)
+      } else if (side < 0 && p2ReviewArms && frost) {
+        const grip = FROST_P2_STAFF_GRIP
+        const texture = textures[fore]!
+        const [x, y] = frostArtworkOffset(artPivot.foreRoot, grip.hand, foreHeight * texture.width / texture.height, foreHeight)
+        const fit = fitP2Material(id, 'staff', 0, .77)!
+        heldStaff = part(elbow, 'staff', x, y, fit.height, ...grip.shaft)
+        heldStaff.rotation = grip.rotation
       }
       part(elbow, fore, 0, 0, foreHeight, ...artPivot.foreRoot)
       part(shoulder, upper, 0, 0, upperHeight, ...artPivot.shoulder)

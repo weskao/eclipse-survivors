@@ -40,3 +40,22 @@ export const TITAN_CANDIDATE_LAYOUT: Readonly<Record<TitanBossRigCandidateId, La
     shoulderX: .175, shoulderY: -.68, hipX: .137, hipY: -.395, waistY: -.44, waistHeight: .41,
   },
 }
+
+
+// Batch 41's right fist cuff sits much farther inboard than the generic
+// mirror anchor. Use independent opaque cuffs and move the shoulder pivots
+// into the chest armor instead of pivoting outside its silhouette.
+export const TITAN_P2_REVIEW_LAYOUT = {
+  shoulderX: .122,
+  shoulderY: -.646,
+  hipX: .103,
+  hipY: -.390,
+  legs: [
+    { hip: [.50, .15], knee: [.50, .82], shinRoot: [.50, .08] },
+    { hip: [.50, .15], knee: [.50, .82], shinRoot: [.50, .08] },
+  ] as const satisfies readonly [Leg, Leg],
+  arms: [
+    { shoulder: [.73, .24], elbow: [.39, .79], foreRoot: [.73, .19] },
+    { shoulder: [.28, .24], elbow: [.64, .79], foreRoot: [.44, .20] },
+  ] as const satisfies readonly [Arm, Arm],
+} as const

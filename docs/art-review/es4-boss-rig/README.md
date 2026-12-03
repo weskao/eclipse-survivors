@@ -255,7 +255,8 @@ defeat, even if the persisted skeletal preference is on.
 On desktop and 390 CSS px portrait, the real P1→P2 reveal, normal live body,
 and P2 defeat were exercised on the same actor for Abyss, Frost, and Seraph.
 The fixture crosses the existing phase threshold and then uses the standard
-hit, cleanup and fade paths. This is evidence of renderer continuity, not
+hit, cleanup and fade paths. A separate nonlethal hit uses the same pinned
+recipe before impact, during recoil and after recovery in both viewports. This is evidence of renderer continuity, not
 approval of every pose or a production activation.
 
 ## Portrait framing comparison
@@ -288,6 +289,23 @@ attachments across the 12 phase recipes passed the 3× minimum in this probe.
 The tightest was Abyss P3's halo (about 3.08×). This verifies source density at
 the intended 1× rig scale, not edge joins, appearance, or physical-device
 performance.
+
+## Joint continuity
+
+The decoded-alpha probe found that Titan P2's generic right-hand pivot sat
+outside the original cuff, and that seven other review recipes had shoulder
+pivots outside opaque contact with the chest. The DEV-specific corrections
+anchor those eight recipes to the actual armor; they do not change production, resize textures, or change the game's motions or hits.
+The three replacement P2 kits remain distinct from their original P2 materials.
+
+The Titan P2 hip pivots also now join the upper legs at opaque contacts.
+All 12 review recipes passed the contact check on both shoulders and elbows,
+plus Titan hips and knees, segmented wing folds, and the Frost staff grip
+where present. The probe
+samples 300–375 poses per recipe at the unzoomed scale. It measures overlap,
+not hidden seams, the feel of a transition, or physical-device performance.
+Use the uninterrupted real-canvas captures alongside the probe, including the
+whole windup, release, recovery, and handoff to the next pose.
 
 ## Candidate art and next gate
 

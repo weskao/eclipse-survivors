@@ -11,6 +11,8 @@ assert.ok(phases.every(phase => [1, 2, 3].includes(phase)))
 const portrait = process.env.BOSS_RIG_QA_VIEWPORT === 'portrait'
 const reduced = process.env.BOSS_RIG_QA_REDUCED === '1'
 const disabled = process.env.BOSS_RIG_HURT_DISABLED === '1'
+const p2Material = process.env.BOSS_RIG_HURT_P2_MATERIAL === '1'
+if (p2Material) assert.ok(phases.length === 1 && phases[0] === 2 && id !== 'infernal-titan')
 const output = process.env.BOSS_RIG_QA_OUTPUT ?? 'artifacts/es4-boss-rig-hurt'
 assert.ok(ids.includes(id))
 const other = ids.find(value => value !== id)
@@ -41,9 +43,9 @@ try {
   await page.waitForFunction(() => window.__test?.mode === 'play')
   const renderer = reduced ? 'phase-atlas' : 'pixi-rig'
   for (const phase of phases) {
-    assert.equal(await page.evaluate(({ id, phase }) => phase !== 2
+    assert.equal(await page.evaluate(({ id, phase, p2Material }) => phase !== 2 || p2Material
       ? window.__test.stageBossRigCandidateQa(id, phase)
-      : window.__test.stageBossRigQa(id, phase), { id, phase }), true)
+      : window.__test.stageBossRigQa(id, phase), { id, phase, p2Material }), true)
     if (disabled) {
       assert.equal(await page.evaluate(({ id, phase }) => window.__test.captureBossRigHurtQa(id, phase), { id, phase }), null)
       continue
@@ -94,6 +96,10 @@ try {
     assert.equal(result.rejectedDuplicate, null)
     assert.ok(result.shot.before > result.shot.after && result.shot.after > 0)
     assert.equal(result.shot.poiseBreak, id === 'infernal-titan' && phase === 2)
+    if (p2Material) for (const frame of [result.before, result.hurt, result.recovered]) {
+      assert.equal(frame.availability, 'p2-art-qa-pending')
+      assert.equal(frame.renderer, renderer)
+    }
     assert.equal(result.hurt.pose, 'hurt')
     assert.equal(result.hurt.reduced, reduced)
     assert.equal(result.hurt.renderer, renderer)
@@ -105,7 +111,7 @@ try {
     console.log(`PASS: ${id} P${phase} real nonlethal hit and recovery; ${renderer}`)
   }
   assert.deepEqual(errors, [])
-  await writeFile(join(output, 'evidence.json'), JSON.stringify({ status: 'QA_PENDING', portrait, reduced, disabled, results }, null, 2) + '\n')
+  await writeFile(join(output, 'evidence.json'), JSON.stringify({ status: 'QA_PENDING', portrait, reduced, disabled, p2Material, results }, null, 2) + '\n')
 } catch (error) {
   await page?.screenshot({ path: join(output, 'failed.png') }).catch(() => {})
   throw error
