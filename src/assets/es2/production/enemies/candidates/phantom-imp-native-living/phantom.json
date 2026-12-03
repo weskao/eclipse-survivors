@@ -1,0 +1,265 @@
+{
+  "id": "phantom",
+  "productionApproved": false,
+  "authoredPixels": [
+    1536,
+    1024
+  ],
+  "columns": 3,
+  "cell": 616,
+  "nominalBattlePx": 152,
+  "canonicalSha256": "e2c8a22041edd7ed7df7d70ddb02536a0f06b55ff7bd5379aa6e178ecb572998",
+  "sourceSha256": "d0c84362a6fb58b6aed20b8d89ab191abd2e6acc97ac14ab74413926eff5ea65",
+  "recoilSourceSha256": "3216a94f8c3e86cfecd648cca5b267a0cb263a04219c8c664062d5b11b905138",
+  "registration": {
+    "resampled": false,
+    "method": "integer translation of native source; per-pose canonical alpha128 center X and trailing hem/foot bottom; alpha <= 4 cleared",
+    "facing": "right"
+  },
+  "frames": [
+    {
+      "role": "approach-a",
+      "authoredSourceCell": 0,
+      "canonicalBounds128": [
+        36,
+        28,
+        179,
+        189
+      ],
+      "sourceBounds128": [
+        41,
+        13,
+        471,
+        493
+      ],
+      "translation": [
+        59,
+        61
+      ],
+      "bounds128": [
+        100,
+        74,
+        530,
+        554
+      ],
+      "bounds4": [
+        97,
+        72,
+        533,
+        561
+      ],
+      "alphaSha256": "1caeb6fb6a0886f38a0ae37c8293f48a948057b4ed8b8b29458db5ea41491685"
+    },
+    {
+      "role": "approach-b",
+      "authoredSourceCell": 1,
+      "canonicalBounds128": [
+        41,
+        25,
+        185,
+        193
+      ],
+      "sourceBounds128": [
+        31,
+        13,
+        487,
+        494
+      ],
+      "translation": [
+        72,
+        72
+      ],
+      "bounds128": [
+        103,
+        85,
+        559,
+        566
+      ],
+      "bounds4": [
+        99,
+        83,
+        564,
+        576
+      ],
+      "alphaSha256": "c36eb766f262e781236a46da3fe9fc916b34081f2695ed378c1846cf1922c9bc"
+    },
+    {
+      "role": "windup",
+      "authoredSourceCell": 2,
+      "canonicalBounds128": [
+        39,
+        26,
+        184,
+        188
+      ],
+      "sourceBounds128": [
+        33,
+        13,
+        428,
+        496
+      ],
+      "translation": [
+        97,
+        55
+      ],
+      "bounds128": [
+        130,
+        68,
+        525,
+        551
+      ],
+      "bounds4": [
+        126,
+        65,
+        527,
+        559
+      ],
+      "alphaSha256": "4f65f4e7dd6b1e64a3c385e0cb37ab1c1a9b3f4a571e7dfa94a8ee79a0064b6e"
+    },
+    {
+      "role": "attack",
+      "authoredSourceCell": 3,
+      "canonicalBounds128": [
+        38,
+        23,
+        185,
+        189
+      ],
+      "sourceBounds128": [
+        44,
+        14,
+        485,
+        495
+      ],
+      "translation": [
+        63,
+        59
+      ],
+      "bounds128": [
+        107,
+        73,
+        548,
+        554
+      ],
+      "bounds4": [
+        103,
+        71,
+        551,
+        560
+      ],
+      "alphaSha256": "bb9a4be997cea56008539f95a2c8355aac6beefe8864f6e88bd9753b7f894727"
+    },
+    {
+      "role": "recover",
+      "authoredSourceCell": 4,
+      "canonicalBounds128": [
+        39,
+        26,
+        180,
+        190
+      ],
+      "sourceBounds128": [
+        37,
+        14,
+        446,
+        493
+      ],
+      "translation": [
+        80,
+        64
+      ],
+      "bounds128": [
+        117,
+        78,
+        526,
+        557
+      ],
+      "bounds4": [
+        114,
+        76,
+        529,
+        564
+      ],
+      "alphaSha256": "640efe2f7f9eeccc6623d26913c1082707f600693100d54e27ccbd4c79ce8a02"
+    },
+    {
+      "role": "phase",
+      "authoredSourceCell": 5,
+      "canonicalBounds128": [
+        37,
+        28,
+        179,
+        193
+      ],
+      "sourceBounds128": [
+        37,
+        12,
+        462,
+        494
+      ],
+      "translation": [
+        67,
+        72
+      ],
+      "bounds128": [
+        104,
+        84,
+        529,
+        566
+      ],
+      "bounds4": [
+        101,
+        82,
+        530,
+        573
+      ],
+      "alphaSha256": "8113ee546fb873c3f2be4292dc3625facc78b3e7d55b53b4cb9c017923f5be7a"
+    },
+    {
+      "role": "hit-recoil",
+      "authoredSourceCell": 0,
+      "canonicalBounds128": [
+        36,
+        28,
+        179,
+        189
+      ],
+      "sourceBounds128": [
+        21,
+        23,
+        497,
+        490
+      ],
+      "translation": [
+        56,
+        64
+      ],
+      "bounds128": [
+        77,
+        87,
+        553,
+        554
+      ],
+      "bounds4": [
+        75,
+        83,
+        557,
+        558
+      ],
+      "alphaSha256": "0b55a933a69068e007fe3fc1047d0aad348a609f292f0efe21aadde6478663a5"
+    }
+  ],
+  "path": "phantom-living@3x.webp",
+  "sha256": "e6051d850078397d32450fdbaa1e6a138ae1c2a4e7e691b78372aad3005be79c",
+  "bytes": 607316,
+  "decodedBytes": 13660416,
+  "sourceArchive": {
+    "file": "masters/phantom-authored@source.webp",
+    "sha256": "695789895c526d4f62421dd1942e61681d1e789dae1e4baadb91b6a4701500a2",
+    "alphaSha256": "603c7f4d55280120c806d9ce159783a1190e9e83c76713e07f2e96683b0590a3"
+  },
+  "recoilArchive": {
+    "file": "masters/recoil-authored@source.webp",
+    "sha256": "c32f5fc6fc787062a795c455c72e540533d1ebb03dca0bab718b54f7160de904"
+  }
+}

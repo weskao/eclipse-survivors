@@ -41,7 +41,7 @@ export const FACTION_VISUAL_SIZE: Readonly<Record<FactionKind, number>> = {
 
 function reviewGridReady(kind: FactionKind, {cell,columns,frames,image}: FactionReviewGrid & {image: HTMLImageElement}): boolean {
   return image.complete && Number.isInteger(cell) && cell >= FACTION_VISUAL_SIZE[kind] * 3 &&
-    (columns === 3 || columns === 4) && (frames === 6 || frames === 7) &&
+    (columns === 3 || columns === 4 || columns === 6) && (frames === 6 || frames === 7) &&
     image.naturalWidth === cell * columns && image.naturalHeight === cell * Math.ceil(frames / columns) &&
     image.naturalWidth <= 4096 && image.naturalHeight <= 4096
 }
