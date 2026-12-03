@@ -240,6 +240,24 @@ Missing staff or reduced motion falls back to the same-phase classic image.
 The preview does not replace P2 transition/death routes or the ordinary
 opt-in prototype, and is not approval of the complete rig.
 
+## Portrait framing comparison
+
+The DEV panel's **Wide inspection view** shows more of the live Battle Scene
+without restaging or moving either actor. The zoom is fixed for the viewport:
+it does not pump or track limbs across poses. The normal camera stays the
+default; collision, damage, telegraphs, phase thresholds and timing do not
+change. Closing the panel leaves the view in place so neither the controls
+nor the inspection overlay occludes the sprite.
+
+The paired original/center/wide browser captures use the same encounter,
+attack and normalized motion. They record a conservative quad envelope,
+including transparent pixels; these are not exact silhouette margins. At
+320 CSS px the original Seraph P2 preview crops visible wings, and merely
+centering it transfers some loss to the other side. The fixed wide view
+kept the complete quad in the sampled Seraph `void-fan` windup, release and
+recovery (about 21 px minimum horizontal clearance). This is a DEV
+inspection aid, not a change to normal combat or approval of all motions.
+
 ## Decoded native-density check
 
 An offline-in-browser probe decodes the same pinned sprite sources used by

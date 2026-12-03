@@ -56,7 +56,8 @@ assert.ok(files.every(file => !/^(?:infernal-titan-keyframe-candidates-3x2|idle-
 const js = files.filter(f => f.endsWith('.js')).map(f => readFileSync(new URL(`assets/${f}`, dist), 'utf8')).join('\n')
 const css = files.filter(f => f.endsWith('.css')).map(f => readFileSync(new URL(`assets/${f}`, dist), 'utf8')).join('\n')
 for (const marker of ['data-es2-c104-gallery', 'data-es2-world-enemy', 'data-es2-world-boss',
-  'data-es2-world-biome', 'data-es2-world-ui', 'Content pack developer showcase', 'data-result-preview-replay', 'data-es2-ui-art-category', 'es4HeroRigQa']) {
+  'data-es2-world-biome', 'data-es2-world-ui', 'Content pack developer showcase', 'data-result-preview-replay', 'data-es2-ui-art-category', 'es4HeroRigQa',
+  'es4BossFramingQa', 'data-es4-boss-rig-wide']) {
   assert.ok(!js.includes(marker), 'QA-only UI must not ship: ' + marker)
 }
 assert.ok(!css.includes('.es2-c104-source-gallery') && !css.includes('.es2-world-art-grid') && !css.includes('.content-showcase'),

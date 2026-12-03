@@ -50,6 +50,7 @@ try {
   const png = process.env.BOSS_RIG_QA_SCREENSHOT
   await stage(page, 'eclipse-seraph', 1, 'candidate-qa-pending', 'pixi-rig')
   await panelText(page, 'P1', true)
+  let checkedWide = false
   // Visit every P2 material in the same running renderer, then revisit the first.
   for (const id of ['eclipse-seraph', 'abyss-monarch', 'frost-sovereign', 'eclipse-seraph']) {
     await select(page, id, 2)
@@ -57,6 +58,22 @@ try {
     await panelText(page, 'P2', true)
     await page.waitForFunction(() => /高解析骨骼已繪製|Higher-resolution rig painted/.test(
       document.querySelector('[data-es4-boss-rig-result]')?.textContent ?? ''))
+    if (!checkedWide && id === 'eclipse-seraph') {
+      const wide = page.locator('[data-es4-boss-rig-wide]')
+      const before = await page.evaluate(() => window.__test.bossRigQa)
+      await wide.check()
+      await page.waitForFunction(({ before, zoom }) => {
+        const f = window.__test.bossRigQa
+        return f?.id === before.id && f.phase === before.phase && f.frame > before.frame &&
+          f.renderer === 'pixi-rig' && f.framing?.zoom === zoom
+      }, { before, zoom: Math.min(1, view.width / 680) })
+      await wide.uncheck()
+      await page.waitForFunction(({ id, phase }) => {
+        const f = window.__test.bossRigQa
+        return f?.id === id && f.phase === phase && f.renderer === 'pixi-rig' && !f.framing
+      }, before)
+      checkedWide = true
+    }
     if (png && id === 'frost-sovereign') await page.screenshot({ path: png })
     await stage(page, id, 2, 'phase-2-prototype', 'phase-atlas', true)
     await panelText(page, 'P2', false)
@@ -71,6 +88,7 @@ try {
   await page.locator('.es2-start').click({ timeout: 30000 })
   await page.waitForFunction(() => window.__test?.mode === 'play')
   assert.equal(await page.locator('[data-es4-boss-rig-panel]').count(), 0)
+  assert.equal(await page.evaluate(() => window.__test.setBossRigWideQa(true)), false)
   await page.close()
 
   const missing = await open(true)
@@ -84,7 +102,7 @@ try {
   await stage(missing, 'frost-sovereign', 2, 'phase-2-prototype', 'phase-atlas', true)
   await panelText(missing, 'P2', false)
   assert.deepEqual(errors, [])
-  console.log(`PASS: ${portrait ? 'portrait' : 'desktop'} single-query panel: three live P2 variants, repeat visit, classic comparison, missing-staff fallback, existing P1/P3, route isolation.`)
+  console.log(`PASS: ${portrait ? 'portrait' : 'desktop'} single-query panel: three live P2 variants, repeat visit, wide view toggle, classic comparison, missing-staff fallback, existing P1/P3, route isolation.`)
 } finally {
   await browser.close()
 }

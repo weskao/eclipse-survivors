@@ -7,7 +7,8 @@ describe('boss rig DEV action panel', () => {
   it('stages a specific phase, and never asks for unsupported candidate art', async () => {
     const stageBossRigQa = vi.fn(() => true)
     const stageBossRigCandidateQa = vi.fn(() => true)
-    const engine = { testApi: { bossRigQa: null, stageBossRigQa, stageBossRigCandidateQa } } as unknown as Engine
+    const setBossRigWideQa = vi.fn(() => true)
+    const engine = { testApi: { bossRigQa: null, bossRigWideQa: false, setBossRigWideQa, stageBossRigQa, stageBossRigCandidateQa } } as unknown as Engine
     const wrapper = mount(BossRigReviewPanel, { props: { engine } })
     try {
       const chooseBoss = wrapper.get('[data-es4-boss-rig-boss]')
@@ -32,6 +33,12 @@ describe('boss rig DEV action panel', () => {
       expect(stageBossRigCandidateQa).toHaveBeenCalledTimes(11)
       await wrapper.get('[data-es4-boss-rig-baseline]').trigger('click')
       expect(stageBossRigQa).toHaveBeenCalledExactlyOnceWith('frost-sovereign', 2)
+      const wide = wrapper.get('[data-es4-boss-rig-wide]')
+      await wide.setValue(true)
+      await wide.setValue(false)
+      expect(setBossRigWideQa.mock.calls).toEqual([[true], [false]])
+      expect(stageBossRigQa).toHaveBeenCalledTimes(1)
+      expect(stageBossRigCandidateQa).toHaveBeenCalledTimes(11)
     } finally {
       wrapper.unmount()
     }

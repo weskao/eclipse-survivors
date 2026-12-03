@@ -11,6 +11,8 @@ export interface VfxFrame {
   ctx: Ctx2D; snapshot: BossSnapshot; ox: number; oy: number; width: number; height: number; dpr: number
   reduced: boolean; policy?: VisualPresentationPolicy | null
 }
+/** A conservative screen-space quad envelope, which includes transparent pixels. */
+export interface BossRigPaintBounds { left: number; top: number; right: number; bottom: number }
 export interface BossRigFrame extends VfxFrame {
   x: number; y: number; size: number; clock: number
   candidateQa?: BossRigCandidateId
@@ -20,6 +22,8 @@ export interface BossRigFrame extends VfxFrame {
   bossP2ArtQa?: boolean
   /** DEV candidate only: CSS pixels relative to the painted boss origin. */
   reportPaintTop?: (localTop: number) => void
+  /** DEV framing review only; actual output after the character transform. */
+  reportFramingBounds?: (bounds: BossRigPaintBounds) => void
 }
 export interface PixiVfxStats { status: 'idle' | 'loading' | 'ready' | 'fallback' | 'disposed'; projectilePasses: number; releasePasses: number; heroPasses: number; phasePasses?: number; fallbackPasses: number; attackIds: readonly string[] }
 export interface PixiVfxBridge {

@@ -318,12 +318,24 @@ export async function createPixiBossRenderer(): Promise<PixiBossRenderer> {
     rig.root.visible = true
     try {
       const painted = composite(f, -f.x, -f.y)
-      if (import.meta.env.DEV && painted && (f.candidateQa || f.entryTransformQa || artQa) && f.reportPaintTop) {
-        // The body is already drawn: QA bounds failure must never force an
-        // additional classic draw. Bounds use CSS coordinates, not device pixels.
+      if (import.meta.env.DEV && painted && (f.reportPaintTop || f.reportFramingBounds)) {
+        // The body is already drawn: QA measurement failure must never force
+        // an additional atlas draw or add GPU readbacks to gameplay.
         try {
-          const top = rig.root.getBounds().minY - f.y
-          if (Number.isFinite(top)) f.reportPaintTop(top)
+          const b = rig.root.getBounds()
+          const top = b.minY - f.y
+          if (Number.isFinite(top)) f.reportPaintTop?.(top)
+          if (f.reportFramingBounds && 'getTransform' in f.ctx && typeof f.ctx.getTransform === 'function') {
+            const m = f.ctx.getTransform()
+            const xs: number[] = [], ys: number[] = []
+            for (const x of [b.minX - f.x, b.maxX - f.x]) for (const y of [b.minY - f.y, b.maxY - f.y]) {
+              xs.push((m.a * x + m.c * y + m.e) / f.dpr)
+              ys.push((m.b * x + m.d * y + m.f) / f.dpr)
+            }
+            if ([...xs, ...ys].every(Number.isFinite)) f.reportFramingBounds({
+              left: Math.min(...xs), top: Math.min(...ys), right: Math.max(...xs), bottom: Math.max(...ys),
+            })
+          }
         } catch { /* Use the classic HUD anchor if diagnostic bounds are unavailable. */ }
       }
       return painted

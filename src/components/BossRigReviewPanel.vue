@@ -14,6 +14,7 @@ const bosses = [
 ] as const
 const boss = ref<BossId>('eclipse-seraph')
 const phase = ref<1 | 2 | 3>(1)
+const wide = ref(engine.testApi.bossRigWideQa)
 const state = ref<ReturnType<typeof currentFrame>>(null)
 const message = ref<'loading' | 'failure' | null>(null)
 const canPreview = computed(() => phase.value === 2 ? supportsBossP2ArtQa(boss.value)
@@ -21,13 +22,13 @@ const canPreview = computed(() => phase.value === 2 ? supportsBossP2ArtQa(boss.v
 const zh = computed(() => t('預覽') === '預覽')
 const labels = computed(() => zh.value ? {
   title: '首領骨骼 QA', boss: '首領', phase: '階段', normal: '原版／目前設定', preview: '骨骼候選預覽', materialPreview: '高解析骨骼預覽',
-  materialPainted: '高解析骨骼已繪製',
+  materialPainted: '高解析骨骼已繪製', wide: '寬景檢視',
   warning: '只限開發測試。選取會重新擺放此場戰鬥的首領。',
   loading: '等待戰鬥畫面', failure: '無法啟動此測試', atlas: '原版階段圖', skeletal: '實際骨骼繪製',
   fallback: '備援角色圖', motion: '原版動作圖',
 } : {
   title: 'Boss rig QA', boss: 'Boss', phase: 'Phase', normal: 'Classic / current settings', preview: 'Preview candidate rig', materialPreview: 'Preview higher-resolution rig',
-  materialPainted: 'Higher-resolution rig painted',
+  materialPainted: 'Higher-resolution rig painted', wide: 'Wide inspection view',
   warning: 'Development only. Staging resets the boss in this test battle.',
   loading: 'Waiting for a battle frame', failure: 'Could not stage this test', atlas: 'Classic phase art', skeletal: 'Actual rig painted',
   fallback: 'Fallback sprite', motion: 'Classic motion art',
@@ -50,6 +51,15 @@ function collapse(event: Event): void {
   const element = event.currentTarget as HTMLDetailsElement
   updateTimer = element.open ? setInterval(update, 250) : undefined
   if (element.open) update()
+}
+function changeFraming(event: Event): void {
+  const checked = (event.target as HTMLInputElement).checked
+  if (engine.testApi.setBossRigWideQa(checked)) {
+    wide.value = checked
+    update()
+  } else {
+    (event.target as HTMLInputElement).checked = wide.value
+  }
 }
 function stage(useCandidate: boolean): void {
   state.value = null
@@ -83,6 +93,7 @@ onBeforeUnmount(() => { if (updateTimer !== undefined) clearInterval(updateTimer
         <button type="button" data-es4-boss-rig-baseline @click="stage(false)">{{ labels.normal }}</button>
         <button type="button" data-es4-boss-rig-preview :disabled="!canPreview" @click="stage(true)">{{ phase === 2 && canPreview ? labels.materialPreview : labels.preview }}</button>
       </div>
+      <label class="framing"><input type="checkbox" data-es4-boss-rig-wide :checked="wide" @change="changeFraming">{{ labels.wide }}</label>
       <p aria-live="polite" data-es4-boss-rig-result>
         {{ message === 'failure' ? labels.failure
           : state ? painted
@@ -99,6 +110,7 @@ summary { cursor: pointer; padding: 6px 9px; font-weight: 700 }
 .form { width: min(290px, calc(100vw - 48px)); padding: 0 10px 8px }
 .selection, .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-block: 7px }
 label { display: grid; gap: 3px }
+.framing { display: flex; align-items: center; gap: 5px; width: fit-content; cursor: pointer }
 button, select { padding: 5px; color: inherit; background: #273349; border: 1px solid #657595; border-radius: 5px }
 button { cursor: pointer }
 button:disabled { opacity: .55; cursor: not-allowed }

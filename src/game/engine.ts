@@ -150,6 +150,9 @@ export interface TestApi {
   stageBossRigQa(id: BossId, phase: 1 | 2 | 3): boolean
   /** DEV opt-in only: request a pinned, unapproved candidate for this staged encounter. */
   stageBossRigCandidateQa(id: BossId, phase: 1 | 2 | 3): boolean
+  /** DEV only: fixed wide inspection framing. It never resets a fight. */
+  readonly bossRigWideQa: boolean
+  setBossRigWideQa(wide: boolean): boolean
   /** One ordinary nonlethal combat hit, only in a staged DEV encounter. */
   captureBossRigHurtQa(id: BossId, phase: 1 | 2 | 3): { before: number; after: number; poiseBreak: boolean } | null
   captureBossRigDeathQa(id: BossId, phase: 1 | 2 | 3): boolean
@@ -423,6 +426,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let bossRigCandidateQa: { id: BossRigCandidateId; boss: Mob } | null = null
   let bossP2ArtActorQa: Mob | undefined
   let bossRigCombatActorQa: Mob | undefined
+  let bossRigFramedActorQa: Mob | undefined
+  let bossRigFramingModeQa: 'fit' | 'center' | 'original' | undefined
   let presentationPolicy: VisualPresentationPolicy | null = null
   let lastHapticAt = -Infinity
   let resizeRenderer: () => void = () => {}
@@ -1443,6 +1448,13 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         projectiles: state.id === boss.bossArtId ? state.projectiles.length : 0,
         progress: boss.hp > 0 ? 0 : 1 - (boss.deathVisual ?? 0) / total }
     },
+    get bossRigWideQa() { return import.meta.env.DEV && bossRigQaEnabled() && bossRigFramingModeQa === 'fit' },
+    setBossRigWideQa(wide) {
+      if (!import.meta.env.DEV || !bossRigQaEnabled()) return false
+      bossRigFramingModeQa = wide ? 'fit' : undefined
+      bossRigQaFrame = null
+      return true
+    },
     get bossRigQa() { return bossRigQaEnabled() && bossRigQaFrame?.frame === frameDrawn ? bossRigQaFrame : null },
     stageBossRigQa(id, phase) {
       if (!bossRigQaEnabled() || !bosses || !Object.hasOwn(BOSS_DEFINITIONS, id)) return false
@@ -1483,6 +1495,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     bossRigQaFrame = null
     bossP2ArtActorQa = undefined
     bossRigCombatActorQa = undefined
+    bossRigFramedActorQa = undefined
     // The default camera follows the hero. Place QA actors inside the real
     // 236px visual bounds, including short landscape viewports.
     const bossOffsetX = qaBossId ? Math.min(165, s.W * 0.16) : 165
@@ -1506,6 +1519,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (qaBossId && phase > 1) bosses?.tick(s, 1 / 60, hooks)
     s.cam.x = hero.x
     s.cam.y = hero.y
+    if (import.meta.env.DEV && qaBossId) bossRigFramedActorQa = boss
     return boss
   }
 
@@ -1629,7 +1643,19 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     art = loadArtwork()
     const assets: RenderAssets = createRenderAssets(art)
     assets.pixiVfx = pixiVfx = createPixiVfxBridge()
-    if (bossRigQaEnabled()) {
+    if (import.meta.env.DEV && bossRigQaEnabled()) {
+      const framing = new URLSearchParams(window.location.search).get('es4BossFramingQa')
+      bossRigFramingModeQa = framing === 'fit' || framing === 'center' || framing === 'original' ? framing : undefined
+      assets.bossRigFramingQa = () => {
+        const mode = bossRigFramingModeQa
+        const actor = bossRigFramedActorQa
+        if (!mode || !actor || s.mode === 'menu' || s.mode === 'result' ||
+            !(s.mobs.includes(actor) || s.fallenMobs.includes(actor))) return
+        return { actor, offsetX: mode === 'original' ? 0 : -Math.min(165, s.W * .16),
+          // A fixed wide inspection lens, never per-pose zoom. Simulation
+          // and the ordinary camera still use the real viewport.
+          zoom: mode === 'fit' ? Math.min(1, s.W / 680) : 1 }
+      }
       if (new URLSearchParams(window.location.search).get('es4BossEntryRigQa') === '1') assets.bossRigEntryTransitionQa = new WeakMap()
       if (new URLSearchParams(window.location.search).get('es4BossTransformQa') === '1') assets.bossRigFinalTransitionQa = new WeakMap()
       if (bossRigDeathQaEnabled()) {
@@ -1729,6 +1755,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       bossRigCandidateQa = null
       bossP2ArtActorQa = undefined
       bossRigCombatActorQa = undefined
+      bossRigFramedActorQa = undefined
+      bossRigFramingModeQa = undefined
       delete window.__test
       es2Audio?.dispose()
       audio.dispose()
