@@ -151,7 +151,7 @@ export interface TestApi {
   /** DEV opt-in only: request a pinned, unapproved candidate for this staged encounter. */
   stageBossRigCandidateQa(id: BossId, phase: 1 | 2 | 3): boolean
   /** One ordinary nonlethal combat hit, only in a staged DEV encounter. */
-  captureBossRigHurtQa(id: BossId, phase: 1 | 2): { before: number; after: number; poiseBreak: boolean } | null
+  captureBossRigHurtQa(id: BossId, phase: 1 | 2 | 3): { before: number; after: number; poiseBreak: boolean } | null
   captureBossRigDeathQa(id: BossId, phase: 1 | 2 | 3): boolean
   readonly bossRigDeathQa: { id: BossId; phase: 1 | 2 | 3; defeated: boolean; visualActive: boolean;
     telegraphs: number; projectiles: number; progress: number } | null
@@ -1403,7 +1403,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     captureBossRigHurtQa(id, phase) {
       const boss = bossRigCombatActorQa
       if (!bossRigHurtQaEnabled() || !bosses || s.mode !== 'play' || !s.hero || !boss ||
-          (phase !== 1 && phase !== 2) || boss.bossArtId !== id || boss.bossPhase !== phase ||
+          boss.bossArtId !== id || boss.bossPhase !== phase ||
           !s.mobs.includes(boss) || boss.hit > 0) return null
       const state = bosses.snapshot(s)
       const pose = state.bodyMotion?.pose
@@ -1412,7 +1412,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       const breakPoise = id === 'infernal-titan' && phase === 2
       if (state.id !== id || state.phase !== phase ||
           (breakPoise ? pose !== 'attack' : pose !== 'idle' && pose !== 'move') ||
-          boss.hp <= boss.max * (phase === 1 ? .70 : breakPoise ? .48 : .37)) return null
+          boss.hp <= boss.max * (phase === 1 ? .70 : phase === 3 ? .10 : breakPoise ? .48 : .37)) return null
       const before = boss.hp
       const damage = boss.max * (breakPoise ? BALANCE.bosses.poiseDamageFraction + .005 : .005)
       // Exercise real hit-stop, stagger, damage and encounter events without crossing a phase.

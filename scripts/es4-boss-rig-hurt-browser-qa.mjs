@@ -6,6 +6,8 @@ import { chromium } from 'playwright'
 
 const ids = ['abyss-monarch', 'frost-sovereign', 'infernal-titan', 'eclipse-seraph']
 const id = process.env.BOSS_RIG_QA_ID ?? ids[0]
+const phases = (process.env.BOSS_RIG_QA_PHASES ?? '1,2,3').split(',').map(Number)
+assert.ok(phases.every(phase => [1, 2, 3].includes(phase)))
 const portrait = process.env.BOSS_RIG_QA_VIEWPORT === 'portrait'
 const reduced = process.env.BOSS_RIG_QA_REDUCED === '1'
 const disabled = process.env.BOSS_RIG_HURT_DISABLED === '1'
@@ -38,8 +40,8 @@ try {
   await page.locator('.es2-start').click({ timeout: 30000 })
   await page.waitForFunction(() => window.__test?.mode === 'play')
   const renderer = reduced ? 'phase-atlas' : 'pixi-rig'
-  for (const phase of [1, 2]) {
-    assert.equal(await page.evaluate(({ id, phase }) => phase === 1
+  for (const phase of phases) {
+    assert.equal(await page.evaluate(({ id, phase }) => phase !== 2
       ? window.__test.stageBossRigCandidateQa(id, phase)
       : window.__test.stageBossRigQa(id, phase), { id, phase }), true)
     if (disabled) {
