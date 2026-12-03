@@ -46,7 +46,7 @@ import { minmax, random } from './math'
 import { addXp, applyUpgrade, pickUpgrades } from './progression'
 import { createRenderAssets, drawFrame, drawMiniMap, type BossRigQaFrame, type RenderAssets } from './render'
 import { createPixiVfxBridge, type PixiVfxBridge, type PixiVfxStats } from './render/pixi-vfx/bridge'
-import { bossRigCandidateIdFor, type BossRigCandidateId } from './render/pixi-vfx/boss-rig'
+import { bossRigCandidateIdFor, supportsBossP2ArtQa, type BossRigCandidateId } from './render/pixi-vfx/boss-rig'
 import { createFactionBridge } from './content/enemies/integration'
 import { loadFactionDeathReviewArt, loadProductionFactionArt } from './render/es2/production-factions'
 import { directionalAnimationsEnabled, loadProductionHeroes } from './render/es2/production-heroes'
@@ -108,7 +108,7 @@ function bossRigDeathQaEnabled(): boolean {
   return bossRigQaEnabled() && new URLSearchParams(window.location.search).get('es4BossDeathQa') === '1'
 }
 
-function abyssP2ArtQaEnabled(): boolean {
+function bossP2ArtQaEnabled(): boolean {
   return bossRigQaEnabled() && new URLSearchParams(window.location.search).get('es4BossP2ArtQa') === '1'
 }
 
@@ -421,7 +421,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let pixiVfx: PixiVfxBridge | undefined
   let bossRigQaFrame: TestApi['bossRigQa'] = null
   let bossRigCandidateQa: { id: BossRigCandidateId; boss: Mob } | null = null
-  let abyssP2ArtActorQa: Mob | undefined
+  let bossP2ArtActorQa: Mob | undefined
   let bossRigCombatActorQa: Mob | undefined
   let presentationPolicy: VisualPresentationPolicy | null = null
   let lastHapticAt = -Infinity
@@ -1449,7 +1449,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       const boss = stageShowcaseBoss(phase, id)
       if (boss?.bossArtId !== id || boss.bossPhase !== phase) return false
       if (bossRigDeathQaEnabled() || bossRigHurtQaEnabled()) bossRigCombatActorQa = boss
-      if (id === 'abyss-monarch' && phase === 2 && abyssP2ArtQaEnabled()) abyssP2ArtActorQa = boss
+      if (phase === 2 && supportsBossP2ArtQa(id) && bossP2ArtQaEnabled()) bossP2ArtActorQa = boss
       return true
     },
     stageBossRigCandidateQa(id, phase) {
@@ -1478,7 +1478,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     const hero = s.hero
     if (!hero || s.mode !== 'play' || ![1, 2, 3].includes(phase)) return
     bossRigCandidateQa = null
-    abyssP2ArtActorQa = undefined
+    bossP2ArtActorQa = undefined
     bossRigCombatActorQa = undefined
     // The default camera follows the hero. Place QA actors inside the real
     // 236px visual bounds, including short landscape viewports.
@@ -1636,7 +1636,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         const final = params.get('es4BossDefeatRigQa') === '1'
         if (early || final) assets.bossRigDefeatQa = { early, final, lastPaint: new WeakMap(), choice: new WeakMap() }
       }
-      if (abyssP2ArtQaEnabled()) assets.abyssP2ArtQa = boss => abyssP2ArtActorQa === boss && abyssP2ArtQaEnabled()
+      if (bossP2ArtQaEnabled()) assets.bossP2ArtQa = boss => bossP2ArtActorQa === boss && bossP2ArtQaEnabled()
       assets.bossRigQa = frame => { bossRigQaFrame = { ...frame, frame: frameDrawn } }
       assets.bossRigCandidateQa = boss => bossRigCandidateQa?.boss === boss && bossRigQaEnabled()
         ? bossRigCandidateQa.id : undefined
@@ -1724,7 +1724,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       unlisten()
       bossRigQaFrame = null
       bossRigCandidateQa = null
-      abyssP2ArtActorQa = undefined
+      bossP2ArtActorQa = undefined
       bossRigCombatActorQa = undefined
       delete window.__test
       es2Audio?.dispose()

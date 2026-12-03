@@ -1,10 +1,11 @@
-// Real Battle paint for the independent Abyss P2 high-resolution material variant.
+// Real Battle paint for the independent P2 high-resolution material variant.
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
 
-const id = 'abyss-monarch'
+const id = process.env.BOSS_RIG_QA_ID ?? 'abyss-monarch'
+assert.ok(['abyss-monarch', 'eclipse-seraph'].includes(id))
 const url = new URL(process.env.PREVIEW_URL ?? 'http://127.0.0.1:4174/')
 const mobile = process.env.BOSS_RIG_QA_VIEWPORT === 'portrait'
 const mode = process.env.BOSS_RIG_QA_ART_MODE ?? 'candidate'
@@ -12,7 +13,9 @@ assert.ok(['candidate', 'old', 'classic', 'missing', 'reduced'].includes(mode))
 const variant = ['candidate', 'missing', 'reduced'].includes(mode)
 const rig = ['candidate', 'old'].includes(mode)
 const output = process.env.BOSS_RIG_QA_OUTPUT ?? 'artifacts/es4-abyss-p2-art'
-const required = ['/batch-71/abyss-monarch/phase-2/cloak-back.webp', '/batch-72/abyss-monarch/phase-2/torso.webp']
+const back = id === 'abyss-monarch' ? 'cloak-back' : 'robe-back'
+const required = ['/batch-71/' + id + '/phase-2/' + back + '.webp', '/batch-72/' + id + '/phase-2/torso.webp']
+const attackId = id === 'eclipse-seraph' ? 'void-fan' : 'shadow-cross'
 url.searchParams.set('es4HeroRigQa', '1')
 if (variant) url.searchParams.set('es4BossP2ArtQa', '1')
 const browser = await chromium.launch({
@@ -54,11 +57,12 @@ try {
   const captures = []
   const poses = rig ? ['move', 'windup', 'attack', 'recover'] : ['windup']
   for (const pose of poses) {
-    const result = await page.waitForFunction(({ id, pose, rig }) => {
+    const result = await page.waitForFunction(({ id, pose, rig, attackId }) => {
       const f = window.__test.bossRigQa
       if (f?.id !== id || f.phase !== 2 || f.pose !== pose || f.renderer !== (rig ? 'pixi-rig' : 'phase-atlas')) return null
+      if (rig && pose !== 'move' && (f.attackId !== attackId || f.progress < .44 || f.progress > .73)) return null
       return { f, png: document.querySelector('#game').toDataURL('image/png') }
-    }, { id, pose, rig }, { timeout: 40000 }).then(handle => handle.jsonValue())
+    }, { id, pose, rig, attackId }, { timeout: 50000 }).then(handle => handle.jsonValue())
     const { f, png } = result
     assert.equal(f.availability, variant ? 'p2-art-qa-pending' : 'phase-2-prototype')
     assert.equal(f.enabled, mode === 'old' || mode === 'missing')
@@ -74,5 +78,5 @@ try {
   if (!variant || mode === 'reduced') assert.deepEqual(loaded, [])
   assert.deepEqual(errors, [])
   await writeFile(join(output, 'evidence.json'), JSON.stringify({ status: 'QA_PENDING', mobile, mode, captures, loaded, failed }, null, 2) + '\n')
-  console.log(`PASS: Abyss P2 ${mode}, ${mobile ? 'portrait' : 'desktop'}, ${captures.length} actual Battle paints`)
+  console.log(`PASS: ${id} P2 ${mode}, ${mobile ? 'portrait' : 'desktop'}, ${captures.length} actual Battle paints`)
 } finally { await browser.close() }

@@ -281,17 +281,17 @@ export async function createPixiBossRenderer(): Promise<PixiBossRenderer> {
     missileLayer.visible=false;impactLayer.visible=false;heroLayer.visible=false;phaseLayer.visible=true
     try {return composite(f)} finally {phaseLayer.visible=false}
   }
-  type RigCacheKey = BossRigRenderId | 'abyss-p2-art-qa'
+  type RigCacheKey = BossRigRenderId | `${BossRigRenderId}:p2-art-qa`
   const rigs = new Map<RigCacheKey, ReturnType<typeof createBossRig>>()
   const requestedRigs = new Set<RigCacheKey>()
   function requestRig(id: BossRigRenderId, artQa = false): boolean {
-    const key: RigCacheKey = artQa ? 'abyss-p2-art-qa' : id
+    const key: RigCacheKey = artQa ? `${id}:p2-art-qa` : id
     if (lost || disposed) return false
     if (!requestedRigs.has(key)) {
       requestedRigs.add(key)
-      const loading = import.meta.env.DEV && artQa && id === 'abyss-monarch/phase-2'
+      const loading = import.meta.env.DEV && artQa && !isBossRigCandidate(id)
         ? Promise.all([import('./boss-rig-candidate-assets'), loadBossRigImages(id)])
-          .then(([module, images]) => module.loadAbyssP2ArtQa(images))
+          .then(([module, images]) => module.loadBossP2ArtQa(id, images))
         : isBossRigCandidate(id)
         ? import.meta.env.DEV
           ? import('./boss-rig-candidate-assets').then(module => module.loadBossRigCandidateImages(id))
@@ -308,10 +308,10 @@ export async function createPixiBossRenderer(): Promise<PixiBossRenderer> {
     return rigs.has(key)
   }
   function bossRig(f: BossRigFrame): boolean {
-    const artQa = import.meta.env.DEV && f.abyssP2ArtQa === true
+    const artQa = import.meta.env.DEV && f.bossP2ArtQa === true
     const id = selectBossRigForFrame(f.policy?.bossSkeletalAnimation === true, f.reduced, f.snapshot, f.candidateQa, f.finalTransformQa, f.defeatRigQa, f.entryTransformQa, artQa)
     if (!id || !prepare(f) || !requestRig(id, artQa)) return false
-    const rig = rigs.get(artQa ? 'abyss-p2-art-qa' : id)
+    const rig = rigs.get(artQa ? `${id}:p2-art-qa` : id)
     if (!rig || !Number.isFinite(f.size) || f.size <= 0) return false
     rig.pose(f.snapshot.bodyMotion!, f.clock, f.x, f.y, f.size)
     missileLayer.visible = false; impactLayer.visible = false; heroLayer.visible = false; phaseLayer.visible = false

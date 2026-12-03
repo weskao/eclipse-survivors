@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import type { BossSnapshot } from '../../content/bosses/controller'
-import { ABYSS_CANDIDATE_PARTS, ABYSS_CANDIDATE_P3_ORNAMENTS, ABYSS_CANDIDATE_RECIPES, FROST_CANDIDATE_PARTS, FROST_CANDIDATE_P3_ORNAMENTS, FROST_CANDIDATE_RECIPES, loadAbyssP2ArtQa, loadBossRigCandidateImages, SERAPH_CANDIDATE_PARTS, SERAPH_CANDIDATE_RECIPES, TITAN_CANDIDATE_PARTS, TITAN_CANDIDATE_RECIPES } from './boss-rig-candidate-assets'
+import { ABYSS_CANDIDATE_PARTS, ABYSS_CANDIDATE_P3_ORNAMENTS, ABYSS_CANDIDATE_RECIPES, FROST_CANDIDATE_PARTS, FROST_CANDIDATE_P3_ORNAMENTS, FROST_CANDIDATE_RECIPES, loadBossP2ArtQa, loadBossRigCandidateImages, SERAPH_CANDIDATE_PARTS, SERAPH_CANDIDATE_RECIPES, TITAN_CANDIDATE_PARTS, TITAN_CANDIDATE_RECIPES } from './boss-rig-candidate-assets'
 import { isAbyssBossRigCandidate, isFrostBossRigCandidate, isTitanBossRigCandidate, selectBossRigForFrame, type AbyssBossRigCandidateId, type BossRigCandidateId, type FrostBossRigCandidateId, type SeraphBossRigCandidateId, type TitanBossRigCandidateId } from './boss-rig'
 import { FROST_CANDIDATE_LAYOUT, frostArtworkOffset, frostHeldStaffLocalRotation } from './boss-rig-frost-layout'
 
@@ -210,16 +210,16 @@ it('pins both Abyss P2 replacements atomically without touching the prototype', 
         parts: [{ id: index ? 'torso' : 'cloak-back', file: index ? 'torso.webp' : 'cloak-back.webp', sourcePixels: [64, 128] }],
       })])),
   }
-  const variants = await loadAbyssP2ArtQa(original, sources)
+  const variants = await loadBossP2ArtQa(id, original, sources)
   expect(variants?.torso?.src).toBe(paths[1])
   expect(variants?.['cloak-back']?.src).toBe(paths[0])
   expect(variants?.['robe-left']).toBe(original['robe-left'])
   expect(original.torso.src).toBe('old')
-  expect(await loadAbyssP2ArtQa({ ...original, 'robe-left': undefined }, sources)).toBeNull()
+  expect(await loadBossP2ArtQa(id, { ...original, 'robe-left': undefined }, sources)).toBeNull()
   delete sources.images[base + paths[1]]
-  expect(await loadAbyssP2ArtQa(original, sources)).toBeNull()
+  expect(await loadBossP2ArtQa(id, original, sources)).toBeNull()
   vi.stubEnv('DEV', false)
-  expect(await loadAbyssP2ArtQa(original, sources)).toBeNull()
+  expect(await loadBossP2ArtQa(id, original, sources)).toBeNull()
 })
 
 it('opts in the Abyss P2 material preview only on its normal moving body', () => {
@@ -229,9 +229,35 @@ it('opts in the Abyss P2 material preview only on its normal moving body', () =>
   expect(select()).toBe('abyss-monarch/phase-2')
   expect(select(s, false, false)).toBeNull()
   expect(select(s, true)).toBeNull()
-  expect(select({ ...s, id: 'eclipse-seraph' })).toBeNull()
+  expect(select({ ...s, id: 'eclipse-seraph' })).toBe('eclipse-seraph/phase-2')
+  expect(select({ ...s, id: 'frost-sovereign' })).toBeNull()
   expect(select({ ...s, bodyMotion: { ...s.bodyMotion!, pose: 'death' } })).toBeNull()
   expect(select({ ...s, bodyMotion: { ...s.bodyMotion!, pose: 'transform' } })).toBeNull()
   vi.stubEnv('DEV', false)
   expect(select()).toBeNull()
+})
+
+it('keeps both original wing and halo groups with the Seraph P2 material pair', async () => {
+  const id = 'eclipse-seraph/phase-2'
+  const fake = (src = '') => ({ src, naturalWidth: 64, naturalHeight: 128, decode: async () => {} }) as HTMLImageElement
+  const original = {
+    'wing-root-left': fake('left-root'), 'wing-root-right': fake('right-root'),
+    'wing-outer-left': fake('left-outer'), 'wing-outer-right': fake('right-outer'),
+    'head-no-halo': fake('head'), halo: fake('halo'), torso: fake('old'),
+  }
+  const parts = ['robe-back', 'torso'] as const
+  const manifests = Object.fromEntries(parts.map((part, i) => [base + '/batch-' + (71 + i) + '/' + id + '/manifest.json',
+    async () => ({ status: 'QA_PENDING', boss: 'eclipse-seraph', phase: 2, rigId: id, batch: 71 + i,
+      parts: [{ id: part, file: part + '.webp', sourcePixels: [64, 128] }] })]))
+  const images = Object.fromEntries(parts.map((part, i) => [base + '/batch-' + (71 + i) + '/' + id + '/' + part + '.webp',
+    async () => part]))
+  const inputs = { manifests, images, createImage: () => fake() }
+  const next = await loadBossP2ArtQa(id, original, inputs)
+  expect(next?.['robe-back']?.src).toBe('robe-back')
+  expect(next?.torso?.src).toBe('torso')
+  expect(next?.['wing-outer-left']).toBe(original['wing-outer-left'])
+  expect(next?.halo).toBe(original.halo)
+  expect(await loadBossP2ArtQa(id, { ...original, 'wing-outer-left': undefined }, inputs)).toBeNull()
+  expect(await loadBossP2ArtQa(id, { ...original, halo: undefined }, inputs)).toBeNull()
+  expect(await loadBossP2ArtQa('frost-sovereign/phase-2', original, inputs)).toBeNull()
 })

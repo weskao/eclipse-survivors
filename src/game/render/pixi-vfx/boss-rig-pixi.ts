@@ -7,6 +7,8 @@ import { ABYSS_CANDIDATE_ARMS } from './boss-rig-abyss-layout'
 import { TITAN_CANDIDATE_LAYOUT } from './boss-rig-titan-layout'
 import { FROST_CANDIDATE_LAYOUT, frostArtworkOffset, frostHeldStaffLocalRotation } from './boss-rig-frost-layout'
 
+import { fitP2Material } from './boss-rig-p2-art-layout'
+
 // Optional imported review assets. Missing pieces never enter the render path.
 const loaders = import.meta.glob<string>('../../../assets/es2/production/bosses/candidates/rigs/batch-{39,40,41,42,43,44}/*/phase-2/*.webp', { query: '?url', import: 'default' })
 const registry = {
@@ -54,13 +56,6 @@ export async function loadBossRigImages(id: BossRigId): Promise<Partial<Record<B
 }
 
 /** Prototype rigid hierarchy. Cloth skinning and hand sockets still require authored QA. */
-// Match opaque top/bottom without resizing either texture or stretching width.
-function preserveTrimmedFit(y: number, height: number, previous: number, replacement: number) {
-  const padding = 12
-  const fitted = height * (1 - 2 * padding / previous) / (1 - 2 * padding / replacement)
-  return { y: y + height * padding / previous - fitted * padding / replacement, height: fitted }
-}
-
 export function createBossRig(id: BossRigRenderId, textures: Partial<Record<BossRigPart, Texture>>, artQa = false) {
   const frost = id === 'frost-sovereign/phase-2'
   const frostCandidate = import.meta.env.DEV && isFrostBossRigCandidate(id) ? id : undefined
@@ -146,7 +141,7 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
   const splitCloth = abyss && hasRigParts(ABYSS_CLOTH_PARTS, key => !!textures[key])
   const cloakKey = splitCloth || frostLayout || (frost && textures['cloak-back']) ? 'cloak-back' : seraph && textures['robe-back'] ? 'robe-back' : 'cloak'
   const abyssHalo = abyssCandidate ? part(body, 'halo', 0, -.82, abyssFinal ? .57 : .53, .5, .5) : undefined
-  const cloakFit = artQa && abyssPrototype ? preserveTrimmedFit(-.79, .82, 342, 1101) : { y: -.79, height: .82 }
+  const cloakFit = (artQa ? fitP2Material(id, cloakKey, -.79, .82) : null) ?? { y: -.79, height: .82 }
   const cloak = titan ? undefined : part(body, cloakKey, 0, cloakFit.y, cloakFit.height)
   const robeLeft = splitCloth ? part(body, 'robe-left', -.14, abyssCandidate ? -.51 : -.55, .55, .45, .08) : undefined
   const robeRight = splitCloth ? part(body, 'robe-right', .14, abyssCandidate ? -.51 : -.55, .55, .55, .08) : undefined
@@ -199,8 +194,9 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
   const crystal = frost ? part(body, 'crystal', .29, -.76, .19, .5, .5) : undefined
   const waist = titan ? part(body, 'waist', 0, titanLayout?.waistY ?? -.43, titanLayout?.waistHeight ?? .23,
     .5, titanLayout ? .17 : 0) : undefined
-  const torsoFit = artQa && abyssPrototype ? preserveTrimmedFit(-.68, .69, 434, 1284) :
-    { y: titan ? -.76 : frostLayout ? -.75 : -.68, height: titan ? .48 : frostLayout ? .63 : .69 }
+  const torsoY = titan ? -.76 : frostLayout ? -.75 : -.68
+  const torsoHeight = titan ? .48 : frostLayout ? .63 : .69
+  const torsoFit = (artQa ? fitP2Material(id, 'torso', torsoY, torsoHeight) : null) ?? { y: torsoY, height: torsoHeight }
   part(body, 'torso', 0, torsoFit.y, torsoFit.height)
   // Never draw the separate ring alongside the original halo-bearing head.
   const splitHalo = seraph && hasRigParts(SERAPH_HALO_PARTS, key => !!textures[key])
