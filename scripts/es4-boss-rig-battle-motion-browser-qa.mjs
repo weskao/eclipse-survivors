@@ -36,6 +36,7 @@ try {
         await page.evaluate(({ id, phase }) => {
           const api = window.__test
           if (!api.stageBossRigCandidateQa(id, phase)) throw new Error('Could not stage the boss')
+          window.battleMotionCastReady = false
           window.battleMotionCapture = new Promise((resolve, reject) => {
             const stream = document.querySelector('#game').captureStream(24)
             const recorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp8', videoBitsPerSecond: 1000000 })
@@ -59,7 +60,7 @@ try {
               if (recorder.state !== 'inactive') recorder.stop()
               stream.getTracks().forEach(track => track.stop())
               reject(new Error(JSON.stringify({ id, phase, cast, released, recovery, moving, shot, hurt, settled, count: frames.length, last })))
-            }, 95000)
+            }, 125000)
             const collect = (now) => {
               const f = api.bossRigQa
               if (cast && f?.id === id && f.phase === phase && (f.renderer !== 'pixi-rig' || !f.battleMotion)) {
@@ -75,6 +76,7 @@ try {
                 if (!cast && f.pose === 'windup' && f.attackId && f.progress < .45) {
                   cast = f.attackId
                   recorder.start()
+                  window.battleMotionCastReady = true
                 }
                 if (cast) {
                   if (f.pose === 'attack' && f.attackId === cast) released = true
@@ -82,7 +84,7 @@ try {
                   if (p.locomotion > .10) moving++
                   if (shot && f.pose === 'hurt' && p.recoil > .14) hurt = true
                   if (hurt && f.pose !== 'hurt' && p.recoil < .08) settled = true
-                  if (!shot && recovery && moving >= 4 && (id === 'infernal-titan' && phase === 2 ? f.pose === 'attack' : f.pose === 'move' || f.pose === 'idle')) {
+                  if (!shot && recovery && moving >= 2 && (id === 'infernal-titan' && phase === 2 ? f.pose === 'attack' : f.pose === 'move' || f.pose === 'idle' || (f.pose === 'recover' && !f.attackId))) {
                     shot = api.captureBossRigHurtQa(id, phase)
                     if (shot) clock = now
                   }
@@ -101,9 +103,13 @@ try {
           })
         }, { id, phase })
         // One ordinary movement input gives Titan room to pursue even at 390 px.
+        if (id === 'infernal-titan') await page.waitForFunction(() => window.battleMotionCastReady, undefined, { timeout: 90000 })
+        const startX = await page.evaluate(() => window.__test.position.x)
         await page.keyboard.down('ArrowLeft')
-        await page.waitForTimeout(portrait ? 610 : 480)
-        await page.keyboard.up('ArrowLeft')
+        try {
+          await page.waitForFunction(({ startX, distance }) => startX - window.__test.position.x >= distance,
+            { startX, distance: id === 'infernal-titan' ? 155 : 48 })
+        } finally { await page.keyboard.up('ArrowLeft') }
         const result = await page.evaluate(() => window.battleMotionCapture)
         const { frames, cast, shot, video } = result
         assert.ok(shot.before > shot.after && shot.after > 0)

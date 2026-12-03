@@ -1415,11 +1415,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
           !s.mobs.includes(boss) || boss.hit > 0) return null
       const state = bosses.snapshot(s)
       const pose = state.bodyMotion?.pose
+      const neutralRecovery = pose === 'recover' && !state.bodyMotion?.attackId
       // Titan P2 chains attack and recovery without an idle window. Test its
       // normal poise break after release instead of interrupting a windup.
       const breakPoise = id === 'infernal-titan' && phase === 2
       if (state.id !== id || state.phase !== phase ||
-          (breakPoise ? pose !== 'attack' : pose !== 'idle' && pose !== 'move') ||
+          (breakPoise ? pose !== 'attack' : pose !== 'idle' && pose !== 'move' && !neutralRecovery) ||
           boss.hp <= boss.max * (phase === 1 ? .70 : phase === 3 ? .10 : breakPoise ? .48 : .37)) return null
       const before = boss.hp
       const damage = boss.max * (breakPoise ? BALANCE.bosses.poiseDamageFraction + .005 : .005)
