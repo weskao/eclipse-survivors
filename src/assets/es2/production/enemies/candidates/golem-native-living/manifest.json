@@ -1,0 +1,42 @@
+{
+  "id": "golem",
+  "pose": "forward-idle",
+  "path": "golem-idle-native-v1@3x.webp",
+  "bytes": 639172,
+  "sha256": "2a71474fea196222d9a3a06388377d3c160a78557a6a6b26f8dda0a68a014016",
+  "authored": {
+    "provenance": "New built-in ImageGen redraw from the canonical Golem and actual battle references, not an enlargement of the runtime sprite.",
+    "pixels": [1278, 1230],
+    "frameRect": [0, 0, 1278, 1230],
+    "resized": false,
+    "sourcePngSha256": "b8de5829bc749cf88aea6341dbfc6cb8fc4d04fbf3b781fbdddd80e0ec4e6bc7",
+    "sourceAlphaSha256": "1176cd38a2de008dfacee2e5fe758356bb2732088d90cc3274ba3f1c61fb6e1f",
+    "encoding": "Polytool towebp -c -q 96, cwebp 1.5.0; lossy color, exact alpha"
+  },
+  "canonical": {
+    "path": "src/assets/golem.webp",
+    "pixels": [340, 315],
+    "gitBlob": "727a55f8bb7bd3b168db42a79fddac3b2e587f8f",
+    "sha256": "cc5d345db095af41f5c187a77be72529bd852d8561a3bf68d09c028431a7654a",
+    "frontFootContactPx": [110, 313]
+  },
+  "reference": {
+    "battle": "Baseline auto-rig Battle canvas, Chromium 1000×720, all 15 actors; same runtime art as canonical.",
+    "battlePngSha256": "cc423a3497c9df3e0347b3d05dc3b4480f7146617453c2619909836985446731"
+  },
+  "nominalBattlePixels": [139, 134],
+  "alpha": {
+    "sha256": "1176cd38a2de008dfacee2e5fe758356bb2732088d90cc3274ba3f1c61fb6e1f",
+    "bounds128": [25, 29, 1250, 1215],
+    "frontFootContactPx": [455, 1214],
+    "transparentPixels": 637022,
+    "maximumAlphaInOuter8Px": 1
+  },
+  "acceptance": {
+    "identity": "QA_PENDING",
+    "logicalDensity3x": true,
+    "runtimeApplied": true,
+    "runtimeScope": "DEV es4HeroRigQa=1 living mesh only",
+    "productionApproved": false
+  }
+}
