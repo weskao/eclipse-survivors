@@ -41,6 +41,7 @@ Each requirement lives in exactly one file, never a copy here and in a rule. Rul
 | Situation | Read and follow |
 |-----------|-----------------|
 | Any player-facing UI on every device (desktop, mobile portrait/landscape, tablet, foldable, safe-area, no occlusion, player-perspective review) | `.claude/rules/ui-responsive-layout.md` |
+| Mobile tap paint, including teleported monster/Boss skill rows | `.claude/rules/ui-responsive-layout.md` — Touch tap paint (all game surfaces) |
 | Dynamic browser viewport, optional Chrome/Safari browser UI, safe-area insets, compact mobile landscape action bars | [`.claude/rules/ui-responsive-layout.md` — Dynamic browser viewport and safe-area contract](.claude/rules/ui-responsive-layout.md#dynamic-browser-viewport-and-safe-area-contract) |
 | Numeric typography (HUD, countdowns, stats, damage, healing, costs, rewards, levels and numbers in mixed labels) | `.claude/rules/ui-responsive-layout.md` — Numeric typography |
 | Combat HUD, information drawer, touch controls | `.claude/rules/hud-layout.md` |

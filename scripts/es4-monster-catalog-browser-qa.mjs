@@ -137,6 +137,29 @@ for (const [name, driver] of Object.entries({ chromium, webkit })) {
           return node.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))
         })
         assert.ok(skillVisible, enemy + ' skill art reachable by scrolling the detail dialog')
+        if (touch) {
+          const paint = () => row.evaluate(node => {
+            const css = getComputedStyle(node)
+            const bounds = node.getBoundingClientRect()
+            return {
+              tap: [node, ...node.querySelectorAll('*')].map(el => getComputedStyle(el).getPropertyValue('-webkit-tap-highlight-color')),
+              background: css.background, border: css.border, transform: css.transform,
+              width: bounds.width, height: bounds.height,
+            }
+          })
+          const beforeTap = await paint()
+          for (const tint of beforeTap.tap) {
+            assert.ok(tint === 'transparent' || tint === 'rgba(0, 0, 0, 0)', enemy + ' native tap tint is transparent: ' + tint)
+          }
+          if (await row.getAttribute('role') === 'button') {
+            await row.tap()
+            const afterTap = await paint()
+            assert.ok(afterTap.tap.every(tint => tint === 'transparent' || tint === 'rgba(0, 0, 0, 0)'), enemy + ' tap tint remains transparent')
+            for (const field of ['background', 'border', 'transform', 'width', 'height'])
+              assert.equal(afterTap[field], beforeTap[field], enemy + ' stable attack row ' + field)
+            await row.tap()
+          }
+        }
         const bounds = await dialog.boundingBox()
         assert.ok(bounds && bounds.width <= width + 1 && bounds.height <= height + 1, enemy + ' detail fits ' + id)
         if (enemy === 'slime' || enemy === 'frost-wraith' || (native && ['golem','phantom','bat'].includes(enemy))) await dialog.screenshot({ path: output + '/' + name + '-' + id + '-' + enemy + '.png' })

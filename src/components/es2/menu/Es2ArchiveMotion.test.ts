@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { h, nextTick } from 'vue'
 import { BOSS_DEFINITIONS } from '../../../game/content/bosses/definitions'
@@ -13,6 +15,10 @@ let board: VueWrapper | undefined
 afterEach(() => { board?.unmount(); board = undefined; vi.unstubAllGlobals(); document.body.innerHTML = '' })
 
 describe('archive motion assets and playback', () => {
+  it('suppresses native tap tint on the entire game including body-teleported attack rows', () => {
+    const css = readFileSync(resolve('src/style.css'), 'utf8')
+    expect(css).toMatch(/html,\s*body,\s*body \*\s*\{[^}]*-webkit-tap-highlight-color:\s*transparent;/)
+  })
   it('resolves 81 distinct animations without replacing original stills', () => {
     const bosses = [...Object.values(BOSS_DEFINITIONS).flatMap(boss => monsterGroups(boss.id)), ...monsterGroups('boss')].flatMap(group => group.skills)
     const enemies = MONSTER_IDS.filter(isEnemyMonster).flatMap(id => monsterGroups(id)).flatMap(group => group.skills)
