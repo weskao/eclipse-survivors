@@ -5,6 +5,7 @@ import { encyclopedia } from '../../../meta/compendium'
 import { emptyProfile } from '../../../meta/profile'
 import type { Profile } from '../../../meta/types'
 import Es2Archive from './Es2Archive.vue'
+import { RELICS } from '../../../game/content/relics/catalog'
 
 describe('archive collection counts',()=>{
   it('counts distinct defeated monster types and named bosses, not total kills or unknown records',async()=>{
@@ -58,7 +59,8 @@ describe('archive collection counts',()=>{
       await w.setProps({view:'monsters'})
       expect(w.get('[data-es2-archive-progress] small').text()).toBe('Discovered')
       await w.setProps({view:'relics'})
-      expect(w.find('[data-es2-archive-count]').exists()).toBe(false)
+      expect(w.get('[data-es2-archive-count]').text()).toBe('0 / '+RELICS.length)
+      expect(w.get('[data-es2-archive-progress] small').text()).toBe('Discovered')
     }finally{w.unmount();setLocale(locale)}
   })
 })

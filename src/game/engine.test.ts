@@ -5,7 +5,7 @@ import type { AudioSystem } from './audio/types'
 import { DURATION } from './constants'
 import { sampleHeroAnimation } from './render/animation'
 import { seeded, setRandom } from './math'
-import { inventorySnapshot } from './content/relics/runtime'
+import { acquireRelic, inventorySnapshot, resetRelics } from './content/relics/runtime'
 import type { GameMode, SfxCue, UpgradeId } from './types'
 
 class SpyAudio implements AudioSystem {
@@ -911,9 +911,9 @@ describe('guarded hero rig action QA', () => {
       vi.stubEnv('DEV', false)
       try { expect(engine.testApi.prepareHeroRigAttackCycle(4)).toBe(false) }
       finally { vi.unstubAllEnvs() }
-      hero.inv = 0.2
+      hero.inv = 0.8
       expect(engine.testApi.prepareHeroRigAttackCycle(4)).toBe(false)
-      expect(hero.inv).toBe(0.2)
+      expect(hero.inv).toBe(0.8)
       hero.inv = 0
       engine.togglePause()
       expect(engine.testApi.prepareHeroRigAttackCycle(4)).toBe(false)
@@ -1004,6 +1004,35 @@ describe('guarded hero rig action QA', () => {
         expect(distance).toBeLessThan(hero.range + target.r)
         expect(engine.testApi.heroRigAction).toMatchObject({ direction, companions: ['wisp'], shots: [], damageDelta: 0 })
       }
+    })
+  })
+
+  it('tracks the real first long-range QA projectile across the next preparation', () => {
+    qaUrl(flags, () => {
+      engine.selectHero('spirit-summoner')
+      engine.selectRunMode('standard')
+      engine.start()
+      expect(engine.testApi.prepareHeroRigAttackCycle(1)).toBe(true)
+      const read = () => engine.testApi.heroRigAction!
+      const baselineHp = read().targetHp
+      const next = () => engine.advance(1 / 120)
+      for (let i = 0; i < 160 && !read().shots.length; i++) next()
+      const first = read().shots[0]!
+      expect(first).toMatchObject({ direction: 1, kind: 'magic', traceId: 1 })
+      let laterPrepWhileInFlight = false
+      for (let i = 0; i < 160 && read().shots.some(shot => shot.traceId === first.traceId); i++) {
+        const frame = read()
+        if (frame.actionStage === 'windup') laterPrepWhileInFlight = true
+        expect(frame.targetHp).toBe(baselineHp)
+        expect(frame.damageDelta).toBe(0)
+        next()
+      }
+      const resolved = read()
+      expect(laterPrepWhileInFlight).toBe(true)
+      expect(resolved.shots.some(shot => shot.traceId === first.traceId)).toBe(false)
+      expect(resolved.shots[0]?.traceId).toBeGreaterThan(first.traceId!)
+      expect(resolved.targetHp).toBeLessThan(baselineHp)
+      expect(resolved.damageDelta).toBeGreaterThan(0)
     })
   })
 
@@ -1474,4 +1503,33 @@ describe('settled expedition equipment', () => {
     engine.start()
     expect(engine.ui.resultSkills).toEqual([])
   })
+})
+
+it.each([true, false])('captures only acquired relics at real settlement (victory=%s) and clears on retry', win => {
+  engine.selectRunMode('quick')
+  engine.start()
+  const s = engine.state
+  s.mobs = []; s.spawnT = 100; s.nextEventAt = Infinity
+  expect(acquireRelic(s, 'relics:frost-rune')).toBe(true)
+  expect(acquireRelic(s, 'relics:frost-rune')).toBe(true)
+  expect(acquireRelic(s, 'relics:ashen-heart')).toBe(true)
+  if (win) {
+    s.time = DURATION - .01; s.bossSpawned = true; s.bossDefeated = true
+  } else {
+    const hero = s.hero!
+    hero.inv = 0
+    hero.dash = 0
+    s.enemyShots.push({ x: hero.x, y: hero.y, vx: 0, vy: 0, life: 1, radius: 15, damage: hero.max * 10 })
+  }
+  engine.advance(.033)
+  expect(engine.ui.mode).toBe('result')
+  expect(engine.ui.runResult?.victory).toBe(win)
+  const snapshot = engine.ui.resultRelics
+  expect(snapshot?.map(({ id, stacks }) => ({ id, stacks }))).toEqual([
+    { id: 'relics:frost-rune', stacks: 2 }, { id: 'relics:ashen-heart', stacks: 1 },
+  ])
+  resetRelics(s)
+  expect(snapshot?.map(item => item.stacks)).toEqual([2, 1])
+  engine.start()
+  expect(engine.ui.resultRelics).toEqual([])
 })

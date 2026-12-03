@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "status": "QA_PENDING",
+  "batch": 76,
+  "boss": "frost-sovereign",
+  "phase": 3,
+  "rigId": "frost-sovereign/phase-3",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "90eb7df47475580d9723a65a9a25feb5e4a9efd4:src/assets/es2/production/bosses/frost-sovereign-phases@3x.webp",
+  "notes": "Candidate only; runtime fit, attachment overlap, silhouettes, full native-density and natural-motion review are separate.",
+  "parts": [
+    {
+      "id": "cloak-back",
+      "file": "cloak-back.webp",
+      "png": "cloak-back.png",
+      "sourcePixels": [
+        939,
+        1583
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        927,
+        1571
+      ],
+      "crop": [
+        33,
+        28,
+        948,
+        1587
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "3b07e4a851348797e21c56b52406d07471d9e65d5cd5a4c4216be3d1d649197a",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "geometryRef": "src/assets/es2/production/bosses/candidates/rigs/batch-49/frost-sovereign/phase-3/cloak-back.webp",
+      "sourceGenerationId": "exec-0a63445b-8fee-4343-817f-40e44cd691d8",
+      "sourceSheetPixels": [
+        981,
+        1604
+      ],
+      "sourceSheetSHA256": "5f1230d1251a1bfa1945c0a2faf0b1c062d1d47c2201c79e248bb6ed49bb07b0",
+      "reviewNotes": "Native source pixels, dominant-alpha cleanup, 12px guard. No resizing or phase substitution.",
+      "bytes": 385850,
+      "webpSHA256": "9c45ff0f32a1272bba6fcbee2122da0c0baf67c2e7a0406b1dc976ee4843806e",
+      "preliminaryDensity": {
+        "sourceAlphaHeight": 1559,
+        "nominalPrototypeHeightPx": 259.284,
+        "minimumThreeTimesHeightPx": 778,
+        "referenceAlphaAspect": 0.59149,
+        "candidateAlphaAspect": 0.58691,
+        "status": "HEIGHT_SCREEN_ONLY"
+      }
+    }
+  ]
+}

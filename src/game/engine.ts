@@ -16,7 +16,7 @@ import { clearHeroImpact, healthCriticalVersion, rollIncomingCritical, sampleHer
 import { getFiringOrigin } from './weapon-geometry'
 import { BALANCE } from './config'
 import { countLivingEnemies, finishBossTiming } from './combat-telemetry'
-import { JOB, SCENE_SECONDS } from './constants'
+import { JOB, MAX_BATTLE_FRAME_STEP, SCENE_SECONDS } from './constants'
 import { createContentRegistry, type ContentRegistry } from './content/registry'
 import { createHeroRosterAdapter, HERO_DEFINITIONS, isSpecializationId, type HeroSpecializationAdapter } from './content/heroes'
 import { createClassicHeroActive, type ClassicHeroActive } from './content/heroes/classic-active'
@@ -35,7 +35,7 @@ import { HALL_UPGRADE, hallRankVariant } from './audio/hall-upgrade-sample'
 import { attunementCelebrationVariant, talentCelebrationVariant, researchCelebrationVariant } from './audio/hall-research-cue'
 import { createUnlockedPlaytestMetaStorage, createUnlockedPlaytestProfileStorage } from './content/meta/dev-unlocked'
 import type { ContentPack } from './content/contracts'
-import { RELIC_BY_ID, type RelicId } from './content/relics/catalog'
+import { RELIC_BY_ID, summarizeRelicInventory, type RelicId } from './content/relics/catalog'
 import { calculateRelicAttack, calculateRelicIncoming, claimTreasure, declineTreasure, inventorySnapshot, openTreasure, rerollTreasure, relicBonuses, tickRelicRecovery } from './content/relics/runtime'
 import { trySpawnEvent } from './events'
 import { burst, impact } from './fx'
@@ -44,12 +44,13 @@ import { EVOLUTIONS } from './evolutions'
 import { moveVector, PREVENT_DEFAULT_KEYS, upgradeKeyIndex, type KeyState } from './input'
 import { minmax, random } from './math'
 import { addXp, applyUpgrade, pickUpgrades } from './progression'
-import { createRenderAssets, drawFrame, drawMiniMap, preloadCombatArt, type RenderAssets } from './render'
+import { createRenderAssets, drawFrame, drawMiniMap, preloadCombatArt, type BossRigQaFrame, type RenderAssets } from './render'
 import { createPixiVfxBridge, type PixiVfxBridge, type PixiVfxStats } from './render/pixi-vfx/bridge'
+import { bossRigCandidateIdFor, supportsBossP2ArtQa, type BossRigCandidateId } from './render/pixi-vfx/boss-rig'
 import { createFactionBridge } from './content/enemies/integration'
 import { loadFactionDeathReviewArt, loadProductionFactionArt } from './render/es2/production-factions'
 import { directionalAnimationsEnabled, loadProductionHeroes } from './render/es2/production-heroes'
-import { markHeroSpecialAnimation, sampleHeroAttackPrep, type HeroAnimation, type HeroPose } from './render/animation'
+import { markHeroSpecialAnimation, peekHeroVisualPose, sampleHeroAttackPrep, type HeroAnimation, type HeroPose } from './render/animation'
 import { loadWorldRuntimeImages } from './render/es2/production-world'
 import { sceneIndexAt, setScene } from './scene'
 import { spawnOpeningWave, spawnMob, tickSpawning } from './spawn'
@@ -73,7 +74,7 @@ interface HeroRigActionSnapshot {
   readonly actionStage: HeroAnimation['actionStage']
   /** Present only during real windup or hold of a staged natural attack cycle. */
   readonly actionPhase?: number
-  readonly shots: ReadonlyArray<Point & { kind: Shot['kind']; direction: number }>
+  readonly shots: ReadonlyArray<Point & { kind: Shot['kind']; direction: number; traceId?: number }>
   readonly swipes: ReadonlyArray<{ direction: number }>
   readonly specialEffects: readonly string[]
   readonly enemies: number
@@ -100,6 +101,23 @@ function heroRigActionQaEnabled(): boolean {
   return params.get('es4HeroRigQa') === '1' && params.get('es4HeroRigActionQa') === '1'
 }
 
+function bossRigQaEnabled(): boolean {
+  return import.meta.env.DEV && typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('es4HeroRigQa') === '1'
+}
+
+function bossRigDeathQaEnabled(): boolean {
+  return bossRigQaEnabled() && new URLSearchParams(window.location.search).get('es4BossDeathQa') === '1'
+}
+
+function bossP2ArtQaEnabled(): boolean {
+  return bossRigQaEnabled() && new URLSearchParams(window.location.search).get('es4BossP2ArtQa') === '1'
+}
+
+function bossRigHurtQaEnabled(): boolean {
+  return bossRigQaEnabled() && new URLSearchParams(window.location.search).get('es4BossHurtQa') === '1'
+}
+
 const actionOctant = (angle: number): number => (Math.round(angle / (Math.PI / 4)) + 8) % 8
 const actionClamp = (value: number): number => Math.max(0, Math.min(1, value))
 
@@ -122,6 +140,7 @@ export interface TestApi {
   readonly position: Point | null
   readonly velocity: Point | null
   readonly pose: Pose
+  readonly heroVisualPose?: HeroPose
   readonly attackAnimation: boolean
   readonly vfxCount: number
   readonly pixiVfx?: PixiVfxStats
@@ -129,6 +148,20 @@ export interface TestApi {
   readonly scene: string
   /** Live encounter identity and phase for browser QA; not a player setting. */
   readonly bossPreview: { id: BossId | null; phase: 1 | 2 | 3 | null }
+  /** DEV opt-in only: stage the actual encounter without replacing the canonical art. */
+  stageBossRigQa(id: BossId, phase: 1 | 2 | 3): boolean
+  /** DEV opt-in only: request a pinned, unapproved candidate for this staged encounter. */
+  stageBossRigCandidateQa(id: BossId, phase: 1 | 2 | 3): boolean
+  /** DEV only: fixed wide inspection framing. It never resets a fight. */
+  readonly bossRigWideQa: boolean
+  setBossRigWideQa(wide: boolean): boolean
+  /** One ordinary nonlethal combat hit, only in a staged DEV encounter. */
+  captureBossRigHurtQa(id: BossId, phase: 1 | 2 | 3): { before: number; after: number; poiseBreak: boolean } | null
+  captureBossRigDeathQa(id: BossId, phase: 1 | 2 | 3): boolean
+  readonly bossRigDeathQa: { id: BossId; phase: 1 | 2 | 3; defeated: boolean; visualActive: boolean;
+    telegraphs: number; projectiles: number; progress: number } | null
+  /** DEV opt-in only: receipt from the current frame's actual body paint. */
+  readonly bossRigQa: (BossRigQaFrame & { readonly frame: number }) | null
   /** Dev capture reads which real boss attack is currently telegraphing. */
   readonly bossAttackPreview: { id: string | null; activeImpacts: number }
   forceAttack(): void
@@ -369,7 +402,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     upgrades: [], specialChoice: null, toastText: '', toastVisible: false, ending: '冒險結束', summary: '', coarsePointer: false,
     runMode: s.runMode, objectiveProgress: null, worldEventMarkers: [], worldEventChoice: null,
     profile: displayProfile(), metaState: metaStore?.get().state ?? null,
-    metaStatus: metaStore?.get().status ?? null, runResult: null, resultSkills: [], rewards: null,
+    metaStatus: metaStore?.get().status ?? null, runResult: null, resultSkills: [], resultRelics: [], rewards: null,
   })
   function syncMenuSelection(): void {
     restoreMenuSelection()
@@ -391,6 +424,13 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let runReceiptId: string | null = null
   let frameDrawn = 0
   let pixiVfx: PixiVfxBridge | undefined
+  let bossRigQaFrame: TestApi['bossRigQa'] = null
+  let bossRigCandidateQa: { id: BossRigCandidateId; boss: Mob } | null = null
+  let bossP2ArtActorQa: Mob | undefined
+  let bossP2TitanActorQa: Mob | undefined
+  let bossRigCombatActorQa: Mob | undefined
+  let bossRigFramedActorQa: Mob | undefined
+  let bossRigFramingModeQa: 'fit' | 'center' | 'original' | undefined
   let presentationPolicy: VisualPresentationPolicy | null = null
   let lastHapticAt = -Infinity
   let resizeRenderer: () => void = () => {}
@@ -399,6 +439,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let heroSpecialization: HeroSpecializationAdapter | ClassicHeroActive | null = null
   let heroRigActionReview: {
     hero: Hero; target: Mob; mode: HeroRigReviewMode; baselineDamage: number; specialAt?: number
+    cycleShots?: { ids: WeakMap<Shot, number>; next: number }
     impact?: { at: number; baselineDamageTaken: number; direction: number }
     victory?: { at?: number }
   } | null = null
@@ -624,6 +665,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       ],
     }
     ui.resultSkills = h ? snapshotResultSkills(h, contentRegistry, s) : []
+    ui.resultRelics = summarizeRelicInventory(inventorySnapshot(s).items)
     ui.runResult = stats
     let saveWarning = ''
     const stagedReview = import.meta.env.DEV && heroRigActionReview?.hero === h ? heroRigActionReview : null
@@ -642,7 +684,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
           stats,
           modeId,
           heroId: stats.specializationId ? 'heroes:' + stats.specializationId : stats.hero,
-          relicIds: inventorySnapshot(s).items.map(item => item.id),
+          relicIds: ui.resultRelics.map(item => item.id),
           hallEmberBonus: s.hall?.ember,
         }) : null
       const previousCosmetics = new Set(before.state?.cosmetics ?? [])
@@ -765,6 +807,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     installHallRun(s, hall.snapshot(unlocked, s.heroId))
     ui.runResult = null
     ui.resultSkills = []
+    ui.resultRelics = []
     ui.rewards = null
     ui.specialChoice = null
     keys = {}
@@ -1029,7 +1072,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         !hero || !heroSpecialization || hero.hp <= 0 || hero.dash > 0 || ui.worldEventChoice || ui.settingsOpen ||
         !Number.isInteger(direction) || direction < 0 || direction > 7 ||
         (mode === 'special' && heroSpecialization.snapshot().cooldown > 0) ||
-        (mode === 'cycle' && (walletAccount !== null || hero.inv > 0))) return false
+        (mode === 'cycle' && (walletAccount !== null || hero.inv > 0.45))) return false
 
     const angle = direction * Math.PI / 4
     const forward = { x: Math.cos(angle), y: Math.sin(angle) }
@@ -1042,16 +1085,28 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     // Keep the Summoner's real companion active but put the target just
     // outside its reach. Solve each standoff on the actual firing-grip ray,
     // so an unrelated wisp hit cannot masquerade as the pending basic cast.
-    const dot = grip.x * forward.x + grip.y * forward.y
-    const gripSquared = grip.x ** 2 + grip.y ** 2
-    const distances = summonRange
-      ? [12, 19, 7, 23, 31, 36].map(margin => Math.sqrt((summonRange + margin) ** 2 - gripSquared + dot ** 2) - dot)
-      : ranged ? mode !== 'basic' ? [96, 112, 80, 128] : [112, 128, 96, 144, 80] : [72, 86, 60, 98]
-    const point = distances.map(distance => ({
-      x: hero.x + grip.x + forward.x * distance,
-      y: hero.y + grip.y + forward.y * distance,
-    })).find(candidate => {
-      const p = resolveObstacleCollision(s.currentScene, candidate.x, candidate.y, 18)
+    const points = summonRange
+      ? [0, .11, -.11, .22, -.22, .31, -.31].flatMap(offset => {
+        const ray = { x: Math.cos(angle + offset), y: Math.sin(angle + offset) }
+        return ([1, -1] as const).flatMap(face => {
+          const origin = getFiringOrigin(s.choice, face)
+          const projection = origin.x * ray.x + origin.y * ray.y
+          const squared = origin.x ** 2 + origin.y ** 2
+          return [12, 19, 7, 23, 31, 36].flatMap(margin => {
+            const distance = Math.sqrt((summonRange + margin) ** 2 - squared + projection ** 2) - projection
+            const x = origin.x + ray.x * distance
+            // Match the real attack's left/right grip decision, including N/S.
+            return (x >= 0 ? 1 : -1) === face
+              ? [{ x: hero.x + x, y: hero.y + origin.y + ray.y * distance }] : []
+          })
+        })
+      })
+      : (ranged ? mode !== 'basic' ? [96, 112, 80, 128] : [112, 128, 96, 144, 80] : [72, 86, 60, 98])
+        .map(distance => ({ x: hero.x + grip.x + forward.x * distance, y: hero.y + grip.y + forward.y * distance }))
+    // Prefer the original exact ray; sweep only within the same octant when a
+    // long-standoff landing point is blocked by a real Battle obstacle.
+    const point = points.find(candidate => {
+      const p = resolveObstacleCollision(s.currentScene, candidate.x, candidate.y, summonRange ? 23 : 18)
       return (!summonRange || Math.hypot(candidate.x - hero.x, candidate.y - hero.y) < hero.range + 18) &&
         Math.hypot(p.x - candidate.x, p.y - candidate.y) < 0.01
     })
@@ -1102,7 +1157,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     // Initialize the same full cooldown that step() sets after any real
     // attack. From here, only the game loop counts down and fires.
     hero.attack = mode === 'cycle' ? hero.delay * hallAttackDelay(s) : Math.max(hero.attack, 2)
-    heroRigActionReview = { hero, target, mode, baselineDamage: mode === 'basic' ? before : s.damageDealt }
+    heroRigActionReview = { hero, target, mode, baselineDamage: mode === 'basic' ? before : s.damageDealt,
+      ...(mode === 'cycle' ? { cycleShots: { ids: new WeakMap(), next: 0 } } : {}) }
     hud()
     return true
   }
@@ -1149,6 +1205,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     get position() { return s.hero ? { x: s.hero.x, y: s.hero.y } : null },
     get velocity() { return s.hero ? { x: s.hero.vx, y: s.hero.vy } : null },
     get pose() { return actorPose(s.hero) },
+    get heroVisualPose() { return import.meta.env.DEV && s.hero ? peekHeroVisualPose(s, s.hero) : undefined },
     get attackAnimation() { return !!s.hero && s.hero.strike > 0 },
     get vfxCount() { return s.impactWaves.length + s.lightningFx.length + s.swipes.length + s.fx.length },
     get frames() { return frameDrawn },
@@ -1183,7 +1240,14 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         pose, direction, phase,
         actionStage: (special || striking) ? phase < 0.22 ? 'release' : 'recover' : prep?.stage ?? 'none',
         ...(prep && prep.stage !== 'none' ? { actionPhase: prep.phase } : {}),
-        shots: s.shots.map(({ kind, x, y, vx, vy }) => ({ kind, x, y, direction: actionOctant(Math.atan2(vy, vx)) })),
+        shots: s.shots.map(shot => {
+          const { kind, x, y, vx, vy } = shot
+          const trace = review.cycleShots
+          let traceId = trace?.ids.get(shot)
+          if (trace && traceId === undefined) { traceId = ++trace.next; trace.ids.set(shot, traceId) }
+          return { kind, x, y, direction: actionOctant(Math.atan2(vy, vx)),
+            ...(traceId === undefined ? {} : { traceId }) }
+        }),
         swipes: s.swipes.map(({ a }) => ({ direction: actionOctant(a) })),
         specialEffects: s.content.effects.filter(effect => effect.id.startsWith('combat-vfx:hero-')).map(effect => effect.id),
         enemies: countLivingEnemies(s.mobs, factions?.runtime.enemies),
@@ -1401,9 +1465,81 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       hud()
       return boss.bossPhase === phase
     },
-    showcaseBoss(phase: 1 | 2 | 3 = 1) {
-      const hero = s.hero
-      if (!hero || s.mode !== 'play' || ![1, 2, 3].includes(phase)) return
+    captureBossRigHurtQa(id, phase) {
+      const boss = bossRigCombatActorQa
+      if (!bossRigHurtQaEnabled() || !bosses || s.mode !== 'play' || !s.hero || !boss ||
+          boss.bossArtId !== id || boss.bossPhase !== phase ||
+          !s.mobs.includes(boss) || boss.hit > 0) return null
+      const state = bosses.snapshot(s)
+      const pose = state.bodyMotion?.pose
+      const neutralRecovery = pose === 'recover' && !state.bodyMotion?.attackId
+      // Titan P2 chains attack and recovery without an idle window. Test its
+      // normal poise break after release instead of interrupting a windup.
+      const breakPoise = id === 'infernal-titan' && phase === 2
+      if (state.id !== id || state.phase !== phase ||
+          (breakPoise ? pose !== 'attack' : pose !== 'idle' && pose !== 'move' && !neutralRecovery) ||
+          boss.hp <= boss.max * (phase === 1 ? .70 : phase === 3 ? .10 : breakPoise ? .48 : .37)) return null
+      const before = boss.hp
+      const damage = boss.max * (breakPoise ? BALANCE.bosses.poiseDamageFraction + .005 : .005)
+      // Exercise real hit-stop, stagger, damage and encounter events without crossing a phase.
+      hit(s, boss, damage, hooks)
+      return boss.hp > 0 && boss.hp < before
+        ? { before, after: boss.hp, poiseBreak: (boss.weaknessRemaining ?? 0) > 0 } : null
+    },
+    captureBossRigDeathQa(id, phase) {
+      const boss = bossRigCombatActorQa
+      if (!bossRigDeathQaEnabled() || !bosses || s.mode !== 'play' || !s.hero ||
+          !boss || boss.bossArtId !== id || boss.bossPhase !== phase ||
+          !s.mobs.includes(boss) || boss.hp <= 0) return false
+      // Isolate the short capture from the XP selection dialog on narrow screens
+      // without preventing the ordinary XP reward or changing the combat path.
+      s.hero.need = Math.max(s.hero.need, 10000)
+      // Use the real kill path so rewards, shot cleanup and timers are exercised.
+      hit(s, boss, Math.max(boss.max, boss.hp) * 10, hooks)
+      return boss.hp === 0
+    },
+    get bossRigDeathQa() {
+      const boss = bossRigCombatActorQa
+      if (!bossRigDeathQaEnabled() || !boss?.bossArtId || !boss.bossPhase || !bosses) return null
+      const state = bosses.snapshot(s)
+      const total = boss.deathVisualTotal ?? .7
+      return { id: boss.bossArtId, phase: boss.bossPhase, defeated: boss.hp <= 0,
+        visualActive: s.fallenMobs.includes(boss) && (boss.deathVisual ?? 0) > 0,
+        telegraphs: state.id === boss.bossArtId ? state.telegraphs.length : 0,
+        projectiles: state.id === boss.bossArtId ? state.projectiles.length : 0,
+        progress: boss.hp > 0 ? 0 : 1 - (boss.deathVisual ?? 0) / total }
+    },
+    get bossRigWideQa() { return import.meta.env.DEV && bossRigQaEnabled() && bossRigFramingModeQa === 'fit' },
+    setBossRigWideQa(wide) {
+      if (!import.meta.env.DEV || !bossRigQaEnabled()) return false
+      bossRigFramingModeQa = wide ? 'fit' : undefined
+      bossRigQaFrame = null
+      return true
+    },
+    get bossRigQa() { return bossRigQaEnabled() && bossRigQaFrame?.frame === frameDrawn ? bossRigQaFrame : null },
+    stageBossRigQa(id, phase) {
+      if (!bossRigQaEnabled() || !bosses || !Object.hasOwn(BOSS_DEFINITIONS, id)) return false
+      const boss = stageShowcaseBoss(phase, id)
+      if (boss?.bossArtId !== id || boss.bossPhase !== phase) return false
+      if (bossRigDeathQaEnabled() || bossRigHurtQaEnabled()) bossRigCombatActorQa = boss
+      if (phase === 2 && supportsBossP2ArtQa(id) && bossP2ArtQaEnabled()) bossP2ArtActorQa = boss
+      return true
+    },
+    stageBossRigCandidateQa(id, phase) {
+      if (!bossRigQaEnabled() || !bosses) return false
+      const material = phase === 2 && supportsBossP2ArtQa(id)
+      const candidate = bossRigCandidateIdFor(id, phase)
+      const titan = phase === 2 && id === 'infernal-titan'
+      if (!material && !candidate && !titan) return false
+      const boss = stageShowcaseBoss(phase, id)
+      if (!boss || boss.bossArtId !== id || boss.bossPhase !== phase) return false
+      if (material) bossP2ArtActorQa = boss
+      if (titan) bossP2TitanActorQa = boss
+      if (candidate) bossRigCandidateQa = { id: candidate, boss }
+      if (bossRigDeathQaEnabled() || bossRigHurtQaEnabled()) bossRigCombatActorQa = boss
+      return true
+    },
+    showcaseBoss(phase = 1) {
       // Only explicit Vite DEV art QA may select a specific real encounter.
       // Production gameplay and the original generic showcase remain unchanged.
       const params = import.meta.env.DEV && typeof window !== 'undefined'
@@ -1411,30 +1547,44 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       const requested = params?.get('showcase') === '1' ? params.get('es2BossArtQa') : null
       const qaBossId = requested && Object.hasOwn(BOSS_DEFINITIONS, requested)
         ? requested as BossId : null
-      // The default camera follows the hero. Place QA actors inside the real
-      // 236px visual bounds, including short landscape viewports.
-      const bossOffsetX = qaBossId ? Math.min(165, s.W * 0.16) : 165
-      const bossOffsetY = qaBossId && s.H < 500 ? Math.round(s.H * 0.4) : -8
-      if (qaBossId) bosses?.reset(s)
-      s.mobs = []
-      s.enemyShots = []
-      s.time = 96
-      s.spawnT = 10000
-      s.bossSpawned = true
-      hero.inv = 120
-      hero.attack = 10000
-      if (qaBossId && bosses)
-        bosses.spawn(s, qaBossId, { x: hero.x + bossOffsetX, y: hero.y + bossOffsetY }, hooks)
-      else spawnMob(s, 'boss')
-      const boss = s.mobs.find(e => e.type === 'boss')
-      if (!boss) return
-      boss.x = hero.x + bossOffsetX
-      boss.y = hero.y + bossOffsetY
-      boss.hp = boss.max * (phase === 1 ? 1 : phase === 2 ? 0.56 : 0.25)
-      if (qaBossId && phase > 1) bosses?.tick(s, 1 / 60, hooks)
-      s.cam.x = hero.x
-      s.cam.y = hero.y
+      stageShowcaseBoss(phase, qaBossId)
     },
+  }
+
+  function stageShowcaseBoss(phase: 1 | 2 | 3, qaBossId: BossId | null): Mob | undefined {
+    const hero = s.hero
+    if (!hero || s.mode !== 'play' || ![1, 2, 3].includes(phase)) return
+    bossRigCandidateQa = null
+    bossRigQaFrame = null
+    bossP2ArtActorQa = undefined
+    bossP2TitanActorQa = undefined
+    bossRigCombatActorQa = undefined
+    bossRigFramedActorQa = undefined
+    // The default camera follows the hero. Place QA actors inside the real
+    // 236px visual bounds, including short landscape viewports.
+    const bossOffsetX = qaBossId ? Math.min(165, s.W * 0.16) : 165
+    const bossOffsetY = qaBossId && s.H < 500 ? Math.round(s.H * 0.4) : -8
+    if (qaBossId) bosses?.reset(s)
+    s.mobs = []
+    s.enemyShots = []
+    s.time = 96
+    s.spawnT = 10000
+    s.bossSpawned = true
+    hero.inv = 120
+    hero.attack = 10000
+    if (qaBossId && bosses)
+      bosses.spawn(s, qaBossId, { x: hero.x + bossOffsetX, y: hero.y + bossOffsetY }, hooks)
+    else spawnMob(s, 'boss')
+    const boss = s.mobs.find(e => e.type === 'boss')
+    if (!boss) return
+    boss.x = hero.x + bossOffsetX
+    boss.y = hero.y + bossOffsetY
+    boss.hp = boss.max * (phase === 1 ? 1 : phase === 2 ? 0.56 : 0.25)
+    if (qaBossId && phase > 1) bosses?.tick(s, 1 / 60, hooks)
+    s.cam.x = hero.x
+    s.cam.y = hero.y
+    if (import.meta.env.DEV && qaBossId) bossRigFramedActorQa = boss
+    return boss
   }
 
   function listen(win: Window = window): () => void {
@@ -1557,12 +1707,53 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     art = loadArtwork()
     const assets: RenderAssets = createRenderAssets(art, undefined, false)
     assets.pixiVfx = pixiVfx = createPixiVfxBridge()
+    if (import.meta.env.DEV && bossRigQaEnabled()) {
+      const framing = new URLSearchParams(window.location.search).get('es4BossFramingQa')
+      bossRigFramingModeQa = framing === 'fit' || framing === 'center' || framing === 'original' ? framing : undefined
+      assets.bossRigFramingQa = () => {
+        const mode = bossRigFramingModeQa
+        const actor = bossRigFramedActorQa
+        if (!mode || !actor || s.mode === 'menu' || s.mode === 'result' ||
+            !(s.mobs.includes(actor) || s.fallenMobs.includes(actor))) return
+        return { actor, offsetX: mode === 'original' ? 0 : -Math.min(165, s.W * .16),
+          // A fixed wide inspection lens, never per-pose zoom. Simulation
+          // and the ordinary camera still use the real viewport.
+          zoom: mode === 'fit' ? Math.min(1, s.W / 680) : 1 }
+      }
+      if (new URLSearchParams(window.location.search).get('es4BossEntryRigQa') === '1') {
+        assets.bossRigEntryTransitionQa = new WeakMap()
+        assets.bossP2MaterialEntryQa = bossP2ArtQaEnabled()
+      }
+      if (new URLSearchParams(window.location.search).get('es4BossTransformQa') === '1') assets.bossRigFinalTransitionQa = new WeakMap()
+      if (bossRigDeathQaEnabled()) {
+        assets.bossRigDeathQa = boss => bossRigCombatActorQa === boss && bossRigDeathQaEnabled()
+        const params = new URLSearchParams(window.location.search)
+        const early = params.get('es4BossEarlyDefeatRigQa') === '1'
+        const final = params.get('es4BossDefeatRigQa') === '1'
+        if (early || final) assets.bossRigDefeatQa = { early, final, lastPaint: new WeakMap(), choice: new WeakMap() }
+      }
+      assets.bossP2ArtQa = boss => bossP2ArtActorQa === boss && bossRigQaEnabled()
+      assets.bossP2TitanQa = boss => bossP2TitanActorQa === boss && bossRigQaEnabled()
+      assets.bossRigQa = frame => { bossRigQaFrame = { ...frame, frame: frameDrawn } }
+      assets.bossRigCandidateQa = boss => bossRigCandidateQa?.boss === boss && bossRigQaEnabled()
+        ? bossRigCandidateQa.id : undefined
+    }
     let unmounted = false
     if (import.meta.env.DEV && directionalAnimationsEnabled() &&
         new URLSearchParams(window.location.search).get('es4HeroRigQa') === '1') {
       void import('./render/hero-skeleton-review').then(({ createHeroSkeletonReview }) => {
         if (!unmounted) assets.heroSkeleton = createHeroSkeletonReview()
       }).catch(error => console.warn('Hero rig review unavailable', error))
+    } else if (import.meta.env.PROD && directionalAnimationsEnabled() &&
+        import.meta.env.VITE_ES4_APPROVED_NATIVE_HERO_RIGS === '1') {
+      // A separate, default-off release gate. The approved module never
+      // imports review assets: if its explicit catalog is empty, keep the
+      // same Battle sprite path instead of falling through to DEV assets.
+      void import('./render/hero-skeleton-approved').then(({ createApprovedHeroSkeleton }) => {
+        if (unmounted) return
+        const approved = createApprovedHeroSkeleton()
+        if (approved) assets.heroSkeleton = approved
+      }).catch(error => console.warn('Approved hero rig unavailable', error))
     }
     const bossArtQaId = import.meta.env.DEV && typeof window !== 'undefined'
       ? new URLSearchParams(window.location.search).get('es2BossArtQa') : null
@@ -1610,7 +1801,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
     const frame = (t: number): void => {
-      const dt = last ? Math.min((t - last) / 1000, 0.033) : 0
+      const dt = last ? Math.min((t - last) / 1000, MAX_BATTLE_FRAME_STEP) : 0
       last = t
       advance(dt)
       frameDrawn++
@@ -1636,6 +1827,13 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       warmBattleRenderer = () => {}
       removeEventListener('resize', resize)
       unlisten()
+      bossRigQaFrame = null
+      bossRigCandidateQa = null
+      bossP2ArtActorQa = undefined
+      bossP2TitanActorQa = undefined
+      bossRigCombatActorQa = undefined
+      bossRigFramedActorQa = undefined
+      bossRigFramingModeQa = undefined
       delete window.__test
       es2Audio?.dispose()
       audio.dispose()

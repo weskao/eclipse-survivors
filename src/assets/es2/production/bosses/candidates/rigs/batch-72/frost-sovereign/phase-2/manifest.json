@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "status": "QA_PENDING",
+  "batch": 72,
+  "boss": "frost-sovereign",
+  "phase": 2,
+  "rigId": "frost-sovereign/phase-2",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "554031ef837889f0fd702f53ead86c33568d8030:src/assets/es2/production/bosses/frost-sovereign-phases@3x.webp",
+  "notes": "Candidate only; runtime fit, attachment overlap, silhouettes, full native-density and natural-motion review are separate.",
+  "parts": [
+    {
+      "id": "torso",
+      "file": "torso.webp",
+      "png": "torso.png",
+      "sourcePixels": [
+        1099,
+        1343
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        1087,
+        1331
+      ],
+      "crop": [
+        29,
+        8,
+        1104,
+        1327
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "87a3288546436fb1f1b207faf36823c2921020af9f5e5424492b41d11c151d66",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "geometryRef": "src/assets/es2/production/bosses/candidates/rigs/batch-40/frost-sovereign/phase-2/torso.webp",
+      "sourceGenerationId": "exec-17935e47-7e68-431b-91f7-8ee7ea5cbfb9",
+      "sourceSheetPixels": [
+        1153,
+        1364
+      ],
+      "sourceSheetSHA256": "a0746e03a15ce0c613b6fde4ded0ab1275bfdc130b3f6f7f2b594cfc820a2ddf",
+      "reviewNotes": "Native source pixels, dominant-alpha cleanup, 12px guard. No resizing or phase substitution.",
+      "bytes": 341462,
+      "webpSHA256": "763955484a776aa9e296d9423b5da73d4d1b93137a48f8fadfd507d4443de52c",
+      "preliminaryDensity": {
+        "sourceAlphaHeight": 1319,
+        "nominalPrototypeHeightPx": 197.064,
+        "minimumThreeTimesHeightPx": 592,
+        "referenceAlphaAspect": 0.83784,
+        "candidateAlphaAspect": 0.81501,
+        "status": "HEIGHT_SCREEN_ONLY"
+      }
+    },
+    {
+      "id": "staff",
+      "file": "staff.webp",
+      "png": "staff.png",
+      "sourcePixels": [
+        844,
+        1551
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        832,
+        1539
+      ],
+      "crop": [
+        127,
+        22,
+        947,
+        1549
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "178499725cc1f230aade99afd5eaa6d932831d54acab6d29a19d40e68f2398f0",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "geometryRef": "src/assets/es2/production/bosses/candidates/rigs/batch-40/frost-sovereign/phase-2/staff.webp",
+      "sourceGenerationId": "exec-8f1199a5-0408-4df8-986b-195bece5aae0",
+      "sourceSheetPixels": [
+        1001,
+        1572
+      ],
+      "sourceSheetSHA256": "823d2141eeb898c67b028e7d8991b7ba7d8f51545498f04aa2f135906382b913",
+      "reviewNotes": "Native source pixels, dominant-alpha cleanup, 12px guard. No resizing or phase substitution.",
+      "bytes": 145442,
+      "webpSHA256": "6d97cf4c13310dc5ddf4ae818bc9cdd0e188e5836e90e97f985fe7120f50348d",
+      "preliminaryDensity": {
+        "sourceAlphaHeight": 1527,
+        "nominalPrototypeHeightPx": 219.91200000000003,
+        "minimumThreeTimesHeightPx": 660,
+        "referenceAlphaAspect": 0.61783,
+        "candidateAlphaAspect": 0.537,
+        "status": "HEIGHT_SCREEN_ONLY"
+      }
+    }
+  ]
+}

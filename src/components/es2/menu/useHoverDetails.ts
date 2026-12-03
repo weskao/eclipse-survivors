@@ -32,8 +32,8 @@ export function useHoverDetails<T extends string>(selector: string, resolveId: (
   function target(event: Event): HTMLElement | null {
     return event.target instanceof Element ? event.target.closest<HTMLElement>(selector) : null
   }
-  function show(el: HTMLElement): void {
-    if (!canHover() || (id.value !== null && !anchor.value) || el.matches(':disabled')) return
+  function show(el: HTMLElement, explicit = false): void {
+    if ((!explicit && (!canHover() || (id.value !== null && !anchor.value))) || el.matches(':disabled')) return
     hold()
     if (anchor.value === el) return
     const next = resolveId(el)
@@ -44,6 +44,7 @@ export function useHoverDetails<T extends string>(selector: string, resolveId: (
     id.value = next
     anchor.value = el
   }
+  function openAnchored(el: HTMLElement): void { show(el, true) }
   function openModal(next: T): void { clear(); id.value = next }
   function pointerover(event: PointerEvent): void {
     if (event.pointerType === 'touch') return
@@ -96,5 +97,5 @@ export function useHoverDetails<T extends string>(selector: string, resolveId: (
     document.removeEventListener('pointerdown', onPointerDown, true)
     clear()
   })
-  return { id, anchor, tooltipId, openModal, clear, hold, leave, events: { pointerover, pointerout, focusin, focusout } }
+  return { id, anchor, tooltipId, openModal, openAnchored, clear, hold, leave, events: { pointerover, pointerout, focusin, focusout } }
 }
