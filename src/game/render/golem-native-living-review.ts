@@ -13,15 +13,26 @@ export function createGolemLivingReviewImage(load: () => Promise<HTMLImageElemen
   }
 }
 
-const read = import.meta.env.DEV ? createGolemLivingReviewImage(async () => {
-  const { default: url } = await import('../../assets/es2/production/enemies/candidates/golem-native-living/golem-idle-native-v1@3x.webp?url')
-  const image = new Image()
-  image.src = url
-  await image.decode()
-  return image
-}) : undefined
+let requestedImage: Promise<HTMLImageElement> | undefined
+function loadReviewImage(): Promise<HTMLImageElement> {
+  return requestedImage ??= import('../../assets/es2/production/enemies/candidates/golem-native-living/golem-idle-native-v1@3x.webp?url').then(async ({default:url})=>{
+    const image = new Image()
+    image.src = url
+    await image.decode()
+    return image
+  })
+}
 
+const read = import.meta.env.DEV ? createGolemLivingReviewImage(loadReviewImage) : undefined
 export function golemLivingReviewImage() { return read?.() }
+
+export async function resolveGolemLivingReviewPortrait(): Promise<string|undefined> {
+  if (!import.meta.env.DEV) return
+  try {
+    const image = await loadReviewImage()
+    if (image.complete && image.naturalWidth === 1278 && image.naturalHeight === 1230) return image.src
+  } catch { /* Keep canonical portrait. */ }
+}
 
 /** Front foot is (110,313) in the 340×315 canonical source, (455,1214) in the
  * 1278×1230 candidate. Align art locally, not the world transform or hitbox. */

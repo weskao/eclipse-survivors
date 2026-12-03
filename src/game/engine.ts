@@ -436,6 +436,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let pixiVfx: PixiVfxBridge | undefined
   let bossRigQaFrame: TestApi['bossRigQa'] = null
   let enemyRigQa: EnemyRigReview | undefined
+  let factionLivingReviewControls: { reset(): void; dispose(): void } | undefined
   let stagedEnemyCoverageQa: Map<EnemyRigKind, Mob | FactionEnemy> | undefined
   let heroRigPaintFrame = -1
   let bossRigCandidateQa: { id: BossRigCandidateId; boss: Mob } | null = null
@@ -737,6 +738,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     // when the player starts another run or returns to the menu.
     if (s.mode === 'result') syncMenuSelection()
     ending = false
+    factionLivingReviewControls?.reset()
     stagedEnemyCoverageQa = undefined
     ui.bossPhaseReveal = null
     if (metaStore && typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
@@ -1788,10 +1790,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (factions) {
       assets.factions = factions
       assets.factionArtwork = loadProductionFactionArt()
-      if (import.meta.env.DEV && automaticBattleRigsQa() && !presentationPolicy?.reduceMotion) {
+      if (import.meta.env.DEV && automaticBattleRigsQa()) {
         const factionArtwork = assets.factionArtwork
-        void import('./render/es2/faction-living-review').then(({ loadFactionLivingReviewArt }) => {
-          if (!unmounted) return loadFactionLivingReviewArt(factionArtwork)
+        void import('./render/es2/faction-living-review').then(({ armFactionLivingReviewRequests }) => {
+          if (!unmounted) factionLivingReviewControls = armFactionLivingReviewRequests(factionArtwork)
         }).catch(error => console.warn('Faction living art review unavailable', error))
       }
       if (import.meta.env.DEV && (automaticBattleRigsQa() || (typeof window !== 'undefined' &&
@@ -1846,6 +1848,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       unlisten()
       bossRigQaFrame = null
       enemyRigQa = undefined
+      factionLivingReviewControls?.dispose()
+      factionLivingReviewControls = undefined
       stagedEnemyCoverageQa = undefined
       heroRigPaintFrame = -1
       bossRigCandidateQa = null
@@ -2064,6 +2068,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     openSettings,
     closeSettings,
     goMenu: () => {
+      factionLivingReviewControls?.reset()
       stagedEnemyCoverageQa = undefined
       if (s.mode !== 'menu') audio.playSfx('scene')
       ui.worldEventChoice = null

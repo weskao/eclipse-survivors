@@ -4,6 +4,21 @@ import { FACTION_VISUAL_SIZE, type FactionArtwork, type FactionReviewGrid } from
 type Source = FactionReviewGrid & { url: () => Promise<string> }
 type Registry = Partial<Record<FactionKind, Source>>
 
+async function decodeReviewGrid(kind: FactionKind, source: Source, makeImage: () => HTMLImageElement) {
+  const { cell, columns, frames, url } = source
+  if (!Number.isInteger(cell) || cell < FACTION_VISUAL_SIZE[kind] * 3 ||
+      ![3,4,6].includes(columns) || (frames !== 6 && frames !== 7)) return
+  const width = cell * columns, height = cell * Math.ceil(frames / columns)
+  if (width > 4096 || height > 4096) return
+  try {
+    const image = makeImage()
+    image.src = await url()
+    await image.decode()
+    if (image.complete && image.naturalWidth === width && image.naturalHeight === height)
+      return { image, cell, columns, frames }
+  } catch { /* The caller keeps the original same-character art. */ }
+}
+
 /** Each candidate is decoded at most once per mounted rig, never per actor. A
  * failed candidate is isolated and may be retried without evicting good art. */
 export function createFactionLivingReviewLoader(registry: Registry) {
@@ -15,19 +30,8 @@ export function createFactionLivingReviewLoader(registry: Registry) {
     const loading = Promise.all((Object.keys(registry) as FactionKind[]).map(async kind => {
       const pair = art[kind], source = registry[kind]
       if (!pair || !source || pair.livingReview) return
-      const { cell, columns, frames, url } = source
-      if (!Number.isInteger(cell) || cell < FACTION_VISUAL_SIZE[kind] * 3 ||
-          ![3,4,6].includes(columns) || (frames !== 6 && frames !== 7)) return
-      const width = cell * columns, height = cell * Math.ceil(frames / columns)
-      if (width > 4096 || height > 4096) return
-      try {
-        const image = makeImage()
-        image.src = await url()
-        await image.decode()
-        if (image.complete && image.naturalWidth === width && image.naturalHeight === height) {
-          pair.livingReview = { image, cell, columns, frames }
-        }
-      } catch { /* Keep the original same-character atlas on request or decode failure. */ }
+      const decoded = await decodeReviewGrid(kind, source, makeImage)
+      if (decoded) pair.livingReview = decoded
     })).then(() => {})
     pending.set(art, loading)
     try { await loading } finally { pending.delete(art) }
@@ -63,3 +67,59 @@ if (import.meta.env.DEV) {
   register('fire-imp', air + 'fire-imp-living@3x.webp', 624, 3, 7)
 }
 export const loadFactionLivingReviewArt = createFactionLivingReviewLoader(registry)
+
+type ReviewPortrait = {src:string;columns:number;rows:number}
+const portraits = new Map<FactionKind,Promise<ReviewPortrait | undefined>>()
+
+/** Catalog uses the same approved-in-DEV source and exact grid; hold only
+ * scalar metadata here so the UI is not another permanent texture owner. */
+export async function resolveFactionLivingReviewPortrait(kind: FactionKind): Promise<ReviewPortrait | undefined> {
+  const source = import.meta.env.DEV ? registry[kind] : undefined
+  if (!source) return
+  let pending = portraits.get(kind)
+  if (!pending) {
+    pending = decodeReviewGrid(kind,source,()=>new Image()).then(decoded=>decoded
+      ? {src:decoded.image.src,columns:decoded.columns,rows:Math.ceil(decoded.frames/decoded.columns)}
+      : undefined)
+    portraits.set(kind,pending)
+  }
+  return pending
+}
+
+/** Install callbacks, not textures. The renderer calls a callback after its
+ * owned visibility test. An epoch prevents stale decodes surviving menu exit. */
+export function armFactionLivingReviewRequests(
+  art: FactionArtwork, sources: Registry = registry, makeImage: () => HTMLImageElement = () => new Image(),
+) {
+  let epoch = 0, disposed = false
+  const kinds = import.meta.env.DEV ? Object.keys(sources) as FactionKind[] : []
+  const clear = () => {
+    epoch++
+    for (const kind of kinds) {
+      const pair = art[kind]
+      if (!pair) continue
+      delete pair.requestLivingReview
+      delete pair.livingReview
+    }
+  }
+  const reset = () => {
+    if (disposed) return
+    clear()
+    const run = epoch
+    for (const kind of kinds) {
+      const pair = art[kind], source = sources[kind]
+      if (!pair || !source) continue
+      let requested = false
+      pair.requestLivingReview = () => {
+        if (requested || disposed || epoch !== run) return
+        requested = true
+        delete pair.requestLivingReview
+        void decodeReviewGrid(kind,source,makeImage).then(decoded=>{
+          if (decoded && !disposed && epoch === run) pair.livingReview = decoded
+        })
+      }
+    }
+  }
+  reset()
+  return { reset, dispose: () => { disposed = true; clear() } }
+}

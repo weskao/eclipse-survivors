@@ -89,8 +89,15 @@ describe('ES3 identity-safe native enemy candidates', () => {
   const candidates = folders.filter(folder => /^(bat|goblin|golem|slime|warlock)-death-native3x-\d{4}-\d{2}-\d{2}$/.test(folder))
   const factionBatches = ['faction-death-batch-01', 'faction-death-batch-02']
   const crystalRepair = 'faction-death-crystal-face-repair-2026-12-03'
-  it('classifies all review folders without treating faction batches as legacy native sheets', () => {
-    expect(folders.sort()).toEqual([...candidates, ...factionBatches, crystalRepair].sort())
+  it('classifies all review folders without treating faction art as legacy native sheets', () => {
+    const nativeLiving = ['faction-living-native-a', 'faction-living-heavy-native3x']
+    const incrementalFaceRepairs = ['faction-death-hood-face-repair', 'faction-death-spectral-face-repair-2026-12-03']
+      .filter(folder => folders.includes(folder))
+    expect(folders.sort()).toEqual([...candidates, ...factionBatches, crystalRepair, ...nativeLiving, ...incrementalFaceRepairs].sort())
+    for (const folder of nativeLiving) {
+      expect(readdirSync(join(dir, folder)).filter(name => name.endsWith('-living@3x.webp'))).toHaveLength(2)
+      expect(readdirSync(join(dir, folder))).toContain('manifest.json')
+    }
   })
   it.each(factionBatches)('%s preserves the ten isolated faction review assets and their recorded WebP bytes', folder => {
     const base = join(dir, folder)

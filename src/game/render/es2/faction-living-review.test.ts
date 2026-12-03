@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { createFactionLivingReviewLoader } from './faction-living-review'
+import { armFactionLivingReviewRequests, createFactionLivingReviewLoader } from './faction-living-review'
 import type { FactionArtwork } from './production-factions'
 
 const image = (w: number, h: number, decode = vi.fn(async () => {})) =>
@@ -43,4 +43,31 @@ it('never installs undersized or broken cells, or performs a production review f
   expect(make).toHaveBeenCalledTimes(2)
   expect(low).not.toHaveBeenCalled()
   expect(Object.values(art).every(pair=>!pair.livingReview)).toBe(true)
+})
+
+it('only decodes a requested in-view species and drops late results when leaving Battle', async () => {
+  const first = vi.fn(async ()=> 'phantom.webp'), other = vi.fn(async ()=> 'imp.webp')
+  let finish!: () => void
+  const decode = vi.fn(() => new Promise<void>(resolve=>{finish=resolve}))
+  const make = vi.fn(()=>image(1536,1024,decode))
+  const body = image(576,96)
+  const art = {phantom:{body,telegraph:body},'fire-imp':{body,telegraph:body}} as FactionArtwork
+  const controls = armFactionLivingReviewRequests(art, {
+    phantom: {cell:512,columns:3,frames:6,url:first},'fire-imp':{cell:512,columns:3,frames:6,url:other},
+  },make)
+  expect(make).not.toHaveBeenCalled()
+  const request=art.phantom.requestLivingReview!
+  request(); request()
+  await Promise.resolve()
+  expect(first).toHaveBeenCalledTimes(1)
+  expect(other).not.toHaveBeenCalled()
+  controls.reset()
+  finish()
+  await Promise.resolve()
+  await Promise.resolve()
+  expect(art.phantom.livingReview).toBeUndefined()
+  expect(art.phantom.requestLivingReview).toBeTypeOf('function')
+  controls.dispose()
+  expect(art.phantom.requestLivingReview).toBeUndefined()
+  expect(art['fire-imp'].requestLivingReview).toBeUndefined()
 })

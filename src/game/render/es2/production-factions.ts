@@ -14,7 +14,7 @@ import { type ProjectileSprites, type ProjectileArtId } from '../projectile-art'
 
 export interface FactionReviewGrid { cell: number; columns: number; frames: 6 | 7 }
 export type FactionArtwork = Record<FactionKind, { body: HTMLImageElement; telegraph: HTMLImageElement; highResBody?: HTMLImageElement;
-  livingReview?: FactionReviewGrid & { image: HTMLImageElement }; death?: HTMLImageElement }>
+  livingReview?: FactionReviewGrid & { image: HTMLImageElement }; requestLivingReview?: () => void; death?: HTMLImageElement }>
 
 /** Only existing authentic 512px 3×2 source grids: never upscale undersized strips. */
 export const FACTION_MASTER_URLS: Readonly<Partial<Record<FactionKind, string>>> = {
@@ -163,6 +163,7 @@ export function drawLiveFactionArt(
         continue
       }
     }
+    if (import.meta.env.DEV && enemyRig && state.mode === 'play' && !reducedMotion && !dying) pair?.requestLivingReview?.()
     const candidate = pair?.livingReview
     const review = import.meta.env.DEV && enemyRig && !reducedMotion && !dying &&
       candidate && reviewGridReady(enemy.kind,candidate) ? candidate : undefined
