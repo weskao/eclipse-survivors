@@ -1,7 +1,9 @@
 # ES4 Battle skeletal review
 
-Start the development server with `make dev`, open `/?es4HeroRigQa=1`,
-and enter Battle. The URL switches on the six playable hero rigs, the four
+Run `make dev-rig` to start the development server and open
+`/?es4HeroRigQa=1` automatically (use `PORT=5174` to request another port).
+You can still open that URL manually after `make dev`. Enter Battle: the URL
+switches on the six playable hero rigs, the four
 bosses' 12 phase rigs, and the DEV skin for the five ordinary and ten faction
 enemy types. This applies to normal encounters, without staging a boss or
 touching the panel; the saved accessibility preference is not changed.
