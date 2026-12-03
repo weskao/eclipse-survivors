@@ -22,10 +22,15 @@ describe('boss rig DEV action panel', () => {
           expect(stageBossRigCandidateQa).toHaveBeenLastCalledWith(boss, phase)
         }
         await choosePhase.setValue('2')
-        expect(candidate.attributes('disabled')).toBeDefined()
+        if (boss === 'infernal-titan') expect(candidate.attributes('disabled')).toBeDefined()
+        else {
+          expect(candidate.attributes('disabled')).toBeUndefined()
+          await candidate.trigger('click')
+          expect(stageBossRigCandidateQa).toHaveBeenLastCalledWith(boss, 2)
+        }
       }
-      expect(stageBossRigCandidateQa).toHaveBeenCalledTimes(8)
-      await wrapper.findAll('button')[0]!.trigger('click')
+      expect(stageBossRigCandidateQa).toHaveBeenCalledTimes(11)
+      await wrapper.get('[data-es4-boss-rig-baseline]').trigger('click')
       expect(stageBossRigQa).toHaveBeenCalledExactlyOnceWith('frost-sovereign', 2)
     } finally {
       wrapper.unmount()

@@ -168,6 +168,7 @@ Target branch: `feature/es4-adventurer-hall-skill-ecosystem`. Check an individua
 - [x] Wire the already-authored Abyss P2 higher-resolution rear cloak and torso in a separate DEV preview with atomic fallback. Existing side robes and final full-rig visual acceptance remain open.
 - [x] Wire Eclipse Seraph P2 high-resolution rear robe and torso using original painted vertical bounds and intact wing/halo groups in the staged DEV material preview.
 - [x] Wire Frost P2 higher-resolution cloak, torso and staff as a pinned DEV material set with the shaft anchored under the original gauntlet.
+- [x] Make the three staged P2 material variants selectable in the existing single-query DEV Boss panel, with classic/current-settings comparison and missing-art fallback.
 - [ ] Batch 47/48 native-resolution and phase assembly gate: Batch 47 sources are only 86–229 × 113–254 px, pivots unset, QA_PENDING. Re-author phase-specific torsos, limbs, staves and robe pieces at verified native density, prioritizing the larger cloth/torso/weapon envelopes; resolve phase-specific floating ornaments and head/halo ownership against the canonical battle art. Do not upscale or activate unapproved parts. Inspect each complete rig in motion.
 - [ ] Batch 42/43 source fringes, pivot alignment, actual native 3× density and live assembly visual approval.
 - [ ] Author realistic canonical faceless gold/ivory body, crown, halo, wings, arms and robes; segmented feather and cloth assets.

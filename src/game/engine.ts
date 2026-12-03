@@ -149,7 +149,7 @@ export interface TestApi {
   /** DEV opt-in only: stage the actual encounter without replacing the canonical art. */
   stageBossRigQa(id: BossId, phase: 1 | 2 | 3): boolean
   /** DEV opt-in only: request a pinned, unapproved candidate for this staged encounter. */
-  stageBossRigCandidateQa(id: BossId, phase: 1 | 3): boolean
+  stageBossRigCandidateQa(id: BossId, phase: 1 | 2 | 3): boolean
   /** One ordinary nonlethal combat hit, only in a staged DEV encounter. */
   captureBossRigHurtQa(id: BossId, phase: 1 | 2): { before: number; after: number; poiseBreak: boolean } | null
   captureBossRigDeathQa(id: BossId, phase: 1 | 2 | 3): boolean
@@ -1454,11 +1454,13 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     },
     stageBossRigCandidateQa(id, phase) {
       if (!bossRigQaEnabled() || !bosses) return false
+      const material = phase === 2 && supportsBossP2ArtQa(id)
       const candidate = bossRigCandidateIdFor(id, phase)
-      if (!candidate) return false
+      if (!material && !candidate) return false
       const boss = stageShowcaseBoss(phase, id)
       if (!boss || boss.bossArtId !== id || boss.bossPhase !== phase) return false
-      bossRigCandidateQa = { id: candidate, boss }
+      if (material) bossP2ArtActorQa = boss
+      if (candidate) bossRigCandidateQa = { id: candidate, boss }
       if (bossRigDeathQaEnabled() || bossRigHurtQaEnabled()) bossRigCombatActorQa = boss
       return true
     },
@@ -1478,6 +1480,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     const hero = s.hero
     if (!hero || s.mode !== 'play' || ![1, 2, 3].includes(phase)) return
     bossRigCandidateQa = null
+    bossRigQaFrame = null
     bossP2ArtActorQa = undefined
     bossRigCombatActorQa = undefined
     // The default camera follows the hero. Place QA actors inside the real
@@ -1636,7 +1639,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         const final = params.get('es4BossDefeatRigQa') === '1'
         if (early || final) assets.bossRigDefeatQa = { early, final, lastPaint: new WeakMap(), choice: new WeakMap() }
       }
-      if (bossP2ArtQaEnabled()) assets.bossP2ArtQa = boss => bossP2ArtActorQa === boss && bossP2ArtQaEnabled()
+      assets.bossP2ArtQa = boss => bossP2ArtActorQa === boss && bossRigQaEnabled()
       assets.bossRigQa = frame => { bossRigQaFrame = { ...frame, frame: frameDrawn } }
       assets.bossRigCandidateQa = boss => bossRigCandidateQa?.boss === boss && bossRigQaEnabled()
         ? bossRigCandidateQa.id : undefined

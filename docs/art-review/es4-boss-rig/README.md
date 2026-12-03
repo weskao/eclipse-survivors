@@ -179,6 +179,16 @@ including for the opt-in P2 prototype; neither an older phase nor an unrelated
 engagement can provide it. Each switch is isolated to its own phases. Normal
 player settings keep their original paths. This is not release acceptance.
 
+### Review the three P2 material variants in game
+
+On the usual single-query DEV Battle route, `/?es4HeroRigQa=1`, open Boss rig QA,
+pick P2 for Abyss Monarch, Eclipse Seraph, or Frost Sovereign, and select
+**Preview higher-resolution rig**. The panel reports whether the high-resolution
+body actually painted, or shows the ordinary phase image if the material group
+is missing. Use **Classic / current settings** to reset the same boss and compare.
+Infernal Titan's P2 remains the existing baseline/current-settings path. The
+extra material query is optional and retained for automated capture only.
+
 ### Abyss Monarch P2 material preview
 
 The exact staged Abyss P2 actor can compare the higher-resolution Batch 71

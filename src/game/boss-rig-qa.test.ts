@@ -35,8 +35,13 @@ it.each([
     engine.start()
     expect(api.stageBossRigQa('not-a-boss' as never, 1)).toBe(false)
     expect(api.stageBossRigQa('eclipse-seraph', 0 as never)).toBe(false)
-    expect(api.stageBossRigCandidateQa('eclipse-seraph', 2 as never)).toBe(false)
+    expect(api.stageBossRigCandidateQa('infernal-titan', 2)).toBe(false)
+    expect(api.stageBossRigCandidateQa('eclipse-seraph', 0 as never)).toBe(false)
     if (available) {
+      for (const id of ['abyss-monarch', 'frost-sovereign', 'eclipse-seraph'] as const) {
+        expect(api.stageBossRigCandidateQa(id, 2)).toBe(true)
+        expect(api.bossPreview).toEqual({ id, phase: 2 })
+      }
       expect(api.stageBossRigCandidateQa('eclipse-seraph', 1)).toBe(true)
       expect(api.stageBossRigCandidateQa('eclipse-seraph', 3)).toBe(true)
       expect(api.stageBossRigCandidateQa('abyss-monarch', 1)).toBe(true)
@@ -53,6 +58,7 @@ it.each([
       }
     } else {
       expect(api.stageBossRigQa('eclipse-seraph', 1)).toBe(false)
+      expect(api.stageBossRigCandidateQa('eclipse-seraph', 2)).toBe(false)
       expect(api.stageBossRigCandidateQa('eclipse-seraph', 1)).toBe(false)
       expect(api.stageBossRigCandidateQa('abyss-monarch', 1)).toBe(false)
       expect(api.stageBossRigCandidateQa('frost-sovereign', 1)).toBe(false)

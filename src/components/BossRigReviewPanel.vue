@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import type { Engine } from '../game/engine'
 import type { BossId } from '../game/content/bosses/definitions'
 import { t } from '../i18n'
-import { bossRigCandidateIdFor } from '../game/render/pixi-vfx/boss-rig'
+import { bossRigCandidateIdFor, supportsBossP2ArtQa } from '../game/render/pixi-vfx/boss-rig'
 
 const { engine } = defineProps<{ engine: Engine }>()
 const bosses = [
@@ -16,15 +16,18 @@ const boss = ref<BossId>('eclipse-seraph')
 const phase = ref<1 | 2 | 3>(1)
 const state = ref<ReturnType<typeof currentFrame>>(null)
 const message = ref<'loading' | 'failure' | null>(null)
-const canPreview = computed(() => bossRigCandidateIdFor(boss.value, phase.value) !== null)
+const canPreview = computed(() => phase.value === 2 ? supportsBossP2ArtQa(boss.value)
+  : bossRigCandidateIdFor(boss.value, phase.value) !== null)
 const zh = computed(() => t('預覽') === '預覽')
 const labels = computed(() => zh.value ? {
-  title: '首領骨骼 QA', boss: '首領', phase: '階段', normal: '原版／目前設定', preview: '骨骼候選預覽',
+  title: '首領骨骼 QA', boss: '首領', phase: '階段', normal: '原版／目前設定', preview: '骨骼候選預覽', materialPreview: '高解析骨骼預覽',
+  materialPainted: '高解析骨骼已繪製',
   warning: '只限開發測試。選取會重新擺放此場戰鬥的首領。',
   loading: '等待戰鬥畫面', failure: '無法啟動此測試', atlas: '原版階段圖', skeletal: '實際骨骼繪製',
   fallback: '備援角色圖', motion: '原版動作圖',
 } : {
-  title: 'Boss rig QA', boss: 'Boss', phase: 'Phase', normal: 'Classic / current settings', preview: 'Preview candidate rig',
+  title: 'Boss rig QA', boss: 'Boss', phase: 'Phase', normal: 'Classic / current settings', preview: 'Preview candidate rig', materialPreview: 'Preview higher-resolution rig',
+  materialPainted: 'Higher-resolution rig painted',
   warning: 'Development only. Staging resets the boss in this test battle.',
   loading: 'Waiting for a battle frame', failure: 'Could not stage this test', atlas: 'Classic phase art', skeletal: 'Actual rig painted',
   fallback: 'Fallback sprite', motion: 'Classic motion art',
@@ -34,7 +37,7 @@ const painted = computed(() => {
   const frame = state.value
   if (!frame) return ''
   const names = labels.value
-  const draw = frame.renderer === 'pixi-rig' ? names.skeletal : frame.renderer === 'phase-atlas' ? names.atlas
+  const draw = frame.renderer === 'pixi-rig' ? (frame.availability === 'p2-art-qa-pending' ? names.materialPainted : names.skeletal) : frame.renderer === 'phase-atlas' ? names.atlas
     : frame.renderer === 'motion-reference' ? names.motion : names.fallback
   return draw + ' · P' + frame.phase
 })
@@ -52,7 +55,7 @@ function stage(useCandidate: boolean): void {
   state.value = null
   const p = phase.value
   const success = useCandidate
-    ? p !== 2 && canPreview.value && engine.testApi.stageBossRigCandidateQa(boss.value, p)
+    ? canPreview.value && engine.testApi.stageBossRigCandidateQa(boss.value, p)
     : engine.testApi.stageBossRigQa(boss.value, p)
   message.value = success ? 'loading' : 'failure'
 }
@@ -77,14 +80,14 @@ onBeforeUnmount(() => { if (updateTimer !== undefined) clearInterval(updateTimer
         </label>
       </div>
       <div class="actions">
-        <button type="button" @click="stage(false)">{{ labels.normal }}</button>
-        <button type="button" data-es4-boss-rig-preview :disabled="!canPreview" @click="stage(true)">{{ labels.preview }}</button>
+        <button type="button" data-es4-boss-rig-baseline @click="stage(false)">{{ labels.normal }}</button>
+        <button type="button" data-es4-boss-rig-preview :disabled="!canPreview" @click="stage(true)">{{ phase === 2 && canPreview ? labels.materialPreview : labels.preview }}</button>
       </div>
       <p aria-live="polite" data-es4-boss-rig-result>
         {{ message === 'failure' ? labels.failure
           : state ? painted
           : message ? labels.loading : '' }}
-        <small v-if="state?.availability === 'candidate-qa-pending'">QA_PENDING</small>
+        <small v-if="state?.availability === 'candidate-qa-pending' || state?.availability === 'p2-art-qa-pending'">QA_PENDING</small>
       </p>
     </div>
   </details>
