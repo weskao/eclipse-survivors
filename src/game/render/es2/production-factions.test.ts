@@ -321,9 +321,8 @@ it('shares one in-flight review texture load across concurrent requests for the 
   await loadFactionDeathReviewArt(art, makeDeath)
   expect(makeDeath).toHaveBeenCalledTimes(10)
   for (const [kind, pair] of Object.entries(art)) {
-    expect(pair.death?.src).toContain(kind === 'crystal-sentinel'
-      ? '/crystal-sentinel-face-repair-death-candidate@3x.webp'
-      : '/' + kind + '-death-candidate@3x.webp')
+    const repair = ['crystal-sentinel','phantom','frost-wraith'].includes(kind)
+    expect(pair.death?.src).toContain('/' + kind + (repair ? '-face-repair' : '') + '-death-candidate@3x.webp')
   }
 })
 
@@ -348,23 +347,23 @@ it('keeps all healthy death textures if one fails decoding or returns an invalid
   expect(art['frost-wraith'].death).toBeUndefined()
   recovered = true
   await loadFactionDeathReviewArt(art, makeDeath)
-  expect(makeDeath).toHaveBeenCalledTimes(12)
+  expect(makeDeath).toHaveBeenCalledTimes(13) // Invalid Frost tries repair and original before the next request.
   expect(Object.values(art).filter(pair => pair.death)).toHaveLength(10)
 })
 
 
-it('falls back to original Batch 02 Crystal Sentinel if its DEV face repair does not decode', async () => {
+it.each(['crystal-sentinel','phantom','frost-wraith'] as const)('falls back to original Batch 02 %s if its DEV face repair does not decode', async kind => {
   const art = loadProductionFactionArt(() => ({ src: '' }) as HTMLImageElement)
   const makeDeath = vi.fn(() => ({
     ...loaded(1254, 1254),
     src: '',
     async decode() {
-      if (this.src.includes('/crystal-sentinel-face-repair-')) throw new Error('repair unavailable')
+      if (this.src.includes('/' + kind + '-face-repair-')) throw new Error('repair unavailable')
     },
   }) as HTMLImageElement)
   await loadFactionDeathReviewArt(art, makeDeath)
   expect(makeDeath).toHaveBeenCalledTimes(11)
-  expect(art['crystal-sentinel'].death?.src).toContain('/faction-death-batch-02/crystal-sentinel-death-candidate@3x.webp')
+  expect(art[kind].death?.src).toContain('/faction-death-batch-02/' + kind + '-death-candidate@3x.webp')
 })
 
 it.each([

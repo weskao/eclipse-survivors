@@ -51,7 +51,7 @@ try {
         const match = decodeURIComponent(img.currentSrc || img.src).match(/\/([a-z-]+)-death-(preferred|candidate)@3x\.webp(?:\?|$)/)
         if (!match) return result
         const [,sourceKind,variant] = match
-        const kind=sourceKind==='crystal-sentinel-face-repair'?'crystal-sentinel':sourceKind
+        const kind=sourceKind.replace(/-face-repair$/,'')
         const list = window.enemyDeathPaints[kind] ??= []
         if (list.length<90) list.push({ variant, sourceKind, cell:args.slice(0,4), size:[img.naturalWidth,img.naturalHeight], frame:window.__test?.frames })
         return result
@@ -73,7 +73,7 @@ try {
         assert.equal(new Set(receipts[kind].map(draw=>draw.frame)).size,receipts[kind].length,kind+' draws one body per frame')
         for (const {variant,sourceKind,cell,size} of receipts[kind]) {
           assert.equal(variant,i<5?'preferred':'candidate',kind)
-          if(kind==='crystal-sentinel') assert.equal(sourceKind,'crystal-sentinel-face-repair',kind)
+          if(['crystal-sentinel','phantom','frost-wraith'].includes(kind)) assert.equal(sourceKind,kind+'-face-repair',kind)
           const width=size[0]
           assert.deepEqual(size,[i<5?872:1254,i<5?872:1254],kind)
           assert.deepEqual(cell.slice(2),i<5?[420,420]:[627,627],kind)
