@@ -2054,7 +2054,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         heroCastEffect = undefined
         emitCombatVfx(effect => {
           if (!contentRegistry.addEffect(s, effect)) return false
-          heroCastEffect = effect
+          heroCastEffect = s.content.effects.at(-1)
           return true
         }, kind, s.hero.x, s.hero.y, { targets: heroSpecialization.castTargets() })
       }
