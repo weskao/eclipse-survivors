@@ -35,7 +35,7 @@ import { HALL_UPGRADE, hallRankVariant } from './audio/hall-upgrade-sample'
 import { attunementCelebrationVariant, talentCelebrationVariant, researchCelebrationVariant } from './audio/hall-research-cue'
 import { createUnlockedPlaytestMetaStorage, createUnlockedPlaytestProfileStorage } from './content/meta/dev-unlocked'
 import type { ContentPack } from './content/contracts'
-import { RELIC_BY_ID, type RelicId } from './content/relics/catalog'
+import { RELIC_BY_ID, summarizeRelicInventory, type RelicId } from './content/relics/catalog'
 import { calculateRelicAttack, calculateRelicIncoming, claimTreasure, declineTreasure, inventorySnapshot, openTreasure, rerollTreasure, relicBonuses, tickRelicRecovery } from './content/relics/runtime'
 import { trySpawnEvent } from './events'
 import { burst, impact } from './fx'
@@ -400,7 +400,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     upgrades: [], specialChoice: null, toastText: '', toastVisible: false, ending: '冒險結束', summary: '', coarsePointer: false,
     runMode: s.runMode, objectiveProgress: null, worldEventMarkers: [], worldEventChoice: null,
     profile: displayProfile(), metaState: metaStore?.get().state ?? null,
-    metaStatus: metaStore?.get().status ?? null, runResult: null, resultSkills: [], rewards: null,
+    metaStatus: metaStore?.get().status ?? null, runResult: null, resultSkills: [], resultRelics: [], rewards: null,
   })
   function syncMenuSelection(): void {
     restoreMenuSelection()
@@ -646,6 +646,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       ],
     }
     ui.resultSkills = h ? snapshotResultSkills(h, contentRegistry, s) : []
+    ui.resultRelics = summarizeRelicInventory(inventorySnapshot(s).items)
     ui.runResult = stats
     let saveWarning = ''
     const stagedReview = import.meta.env.DEV && heroRigActionReview?.hero === h ? heroRigActionReview : null
@@ -664,7 +665,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
           stats,
           modeId,
           heroId: stats.specializationId ? 'heroes:' + stats.specializationId : stats.hero,
-          relicIds: inventorySnapshot(s).items.map(item => item.id),
+          relicIds: ui.resultRelics.map(item => item.id),
           hallEmberBonus: s.hall?.ember,
         }) : null
       const previousCosmetics = new Set(before.state?.cosmetics ?? [])
@@ -782,6 +783,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     installHallRun(s, hall.snapshot(unlocked, s.heroId))
     ui.runResult = null
     ui.resultSkills = []
+    ui.resultRelics = []
     ui.rewards = null
     ui.specialChoice = null
     keys = {}

@@ -6,6 +6,8 @@ import { setLocale, t } from '../../../i18n'
 import type { RunStats } from '../../../meta/types'
 import type { HudSkill } from '../../../game/store'
 import Es2Result from './Es2Result.vue'
+import { summarizeRelicInventory } from '../../../game/content/relics/catalog'
+import { relicArtUrl } from '../../../game/relic-art'
 
 const run = { id: 'result-skills-a', mode: 'quick', hero: 'knight', victory: true,
   seconds: 60, kills: 12, level: 4, remainingHp: 25, damageDealt: 200, damageTaken: 20,
@@ -147,4 +149,40 @@ it('keeps selection paint on the icon and shares the teleported archive surface'
   expect(source).toContain('<Es2DetailSurface')
   expect(surface).toContain('to="body"')
   expect(source).toMatch(/\.es2-result-skill:focus-visible \.es2-result-skill-icon/)
+})
+
+it.each([true, false])('shares skill and relic elements, art, hover and touch on both outcomes (%s)', async victory => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true }))
+  const relics = summarizeRelicInventory([{ id: 'relics:frost-rune', stacks: 2 }, { id: 'relics:ashen-heart', stacks: 1 }])
+  const w = mount(Es2Result, { attachTo: document.body, props: { active: true, still: true, ending: '', summary: '', result: { ...run, victory }, skills, relics } })
+  try {
+    const section = document.querySelector('[data-result-collection="relic"]')!
+    expect(section.querySelectorAll('.es2-result-skill')).toHaveLength(2)
+    const frost = section.querySelector<HTMLButtonElement>('[data-result-relic="relics:frost-rune"]')!
+    const heart = section.querySelector<HTMLButtonElement>('[data-result-relic="relics:ashen-heart"]')!
+    expect(frost.querySelector('img')?.getAttribute('src')).toBe(relicArtUrl('relics:frost-rune'))
+    expect(frost.querySelector('b')?.textContent).toBe('×2')
+    const tooltip = () => document.querySelector('[data-result-skill-detail]')
+    pointer(frost, 'pointerover')
+    await nextTick()
+    expect(tooltip()?.textContent).toContain(t(relics[0]!.description))
+    expect(tooltip()?.textContent).toContain(t('疊加層數：{count}/{max}', { count: 2, max: 3 }))
+    heart.click()
+    await nextTick()
+    expect(tooltip()?.textContent).toContain(t(relics[1]!.description))
+    expect(tooltip()?.textContent).toContain(t('⚠ 詛咒遺物：包含負面代價'))
+    pointer(document.querySelector('[data-result-skill="damage"]')!, 'pointerover')
+    await nextTick()
+    expect(document.querySelectorAll('[data-result-skill-detail]')).toHaveLength(1)
+    expect(tooltip()?.textContent).toContain('所有傷害 +28%')
+    heart.click()
+    await nextTick()
+    expect(heart.getAttribute('aria-expanded')).toBe('true')
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(tooltip()).toBeNull()
+    await w.setProps({ result: { ...run, id: 'empty-next' }, relics: [] })
+    expect(document.querySelectorAll('[data-result-relic]')).toHaveLength(0)
+    expect(document.querySelector('[data-result-collection="relic"]')?.textContent).toContain(t('本次遠征未獲得聖物'))
+  } finally { w.unmount() }
 })

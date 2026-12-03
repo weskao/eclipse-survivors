@@ -3,6 +3,8 @@ import { computed, ref, watch } from 'vue'
 import { t } from '../../../i18n'
 import type { ResultSkill } from '../../../game/store'
 import type { HeroId } from '../../../game/types'
+import { RELIC_RARITY_LABELS, type RelicSummary } from '../../../game/content/relics/catalog'
+import { relicArtUrl } from '../../../game/relic-art'
 import { getHeroActiveDefinition } from '../../../game/content/heroes/classic-active'
 import { resolveHeroActiveArt, resolveSkillChoiceArt } from '../../../game/ui-art'
 import { vImageShimmer } from '../../shared/image-shimmer'
@@ -10,21 +12,46 @@ import HeroActiveSummary from '../hero-roster/HeroActiveSummary.vue'
 import Es2DetailSurface from './Es2DetailSurface.vue'
 import { useHoverDetails } from './useHoverDetails'
 
-const props = defineProps<{ skills: readonly ResultSkill[]; heroId: HeroId }>()
-const details = useHoverDetails<string>('[data-result-skill]', el => el.dataset.resultSkill ?? null)
+const props = defineProps<{ skills?: readonly ResultSkill[]; relics?: readonly RelicSummary[]; heroId: HeroId }>()
+type Entry = {
+  id: string; kind: 'active' | 'skill' | 'relic'; title: string; icon?: string; image?: string
+  rarity: 'active' | RelicSummary['rarity']; rank: string; label: string
+  badges: readonly string[]; description?: string; evolved?: boolean; cursed?: boolean
+}
+const details = useHoverDetails<string>('[data-result-item]', el => el.dataset.resultItem ?? null)
 const { id: selected, anchor, tooltipId, events } = details
 const clicked = ref<string | null>(null)
-const strip = ref<HTMLElement | null>(null)
 const activeSkill = computed(() => getHeroActiveDefinition(props.heroId))
 const activeArt = computed(() => resolveHeroActiveArt(props.heroId, activeSkill.value.specialIconSrc))
-const entries = computed(() => props.skills.filter(skill => skill.level > 0).map(skill => ({
-  ...skill, image: resolveSkillChoiceArt(skill.id, skill.iconSrc, true).imageSrc,
-})))
-const current = computed(() => entries.value.find(skill => skill.id === selected.value))
-const rarityLabels = { common: '普通', rare: '稀有', legendary: '傳說' } as const
-const skillLabel = (skill: ResultSkill) => t('{name} · 等級 {level}/{max}', {
-  name: t(skill.title), level: skill.level, max: skill.maxLevel,
+const groups = computed(() => {
+  const groups: { id: 'skill' | 'relic'; title: string; pages: string; prev: string; next: string; entries: Entry[] }[] = []
+  if (props.skills) {
+    const entries: Entry[] = [{
+      id: 'hero-active', kind: 'active', title: t('主動技能'), image: activeArt.value.reducedMotionSrc,
+      rarity: 'active', rank: 'Q', label: t('{name} 主動技能', { name: t(activeSkill.value.label) }), badges: [],
+    }, ...props.skills.filter(skill => skill.level > 0).map((skill): Entry => ({
+      id: skill.id, kind: 'skill', title: t(skill.title), icon: skill.icon,
+      image: resolveSkillChoiceArt(skill.id, skill.iconSrc, true).imageSrc,
+      rarity: skill.rarity, rank: 'Lv.' + skill.level,
+      label: t('{name} · 等級 {level}/{max}', { name: t(skill.title), level: skill.level, max: skill.maxLevel }),
+      badges: ['Lv.' + skill.level + ' / ' + skill.maxLevel, t(RELIC_RARITY_LABELS[skill.rarity]), ...(skill.evolved ? [t('已進化')] : [])],
+      description: t(skill.description), evolved: skill.evolved,
+    }))]
+    groups.push({ id: 'skill', title: '本次遠征技能', pages: '技能分頁', prev: '上一頁技能', next: '下一頁技能', entries })
+  }
+  if (props.relics) {
+    const entries = props.relics.map((relic): Entry => ({
+      id: relic.id, kind: 'relic', title: t(relic.title), icon: relic.icon, image: relicArtUrl(relic.id),
+      rarity: relic.rarity, rank: '×' + relic.stacks,
+      label: t('{name} · 疊加 {count}/{max}', { name: t(relic.title), count: relic.stacks, max: relic.maxStacks }),
+      badges: [t(RELIC_RARITY_LABELS[relic.rarity]), t('疊加層數：{count}/{max}', { count: relic.stacks, max: relic.maxStacks })],
+      description: t(relic.description), cursed: relic.cursed,
+    }))
+    groups.push({ id: 'relic', title: '本次遠征聖物', pages: '聖物分頁', prev: '上一頁聖物', next: '下一頁聖物', entries })
+  }
+  return groups
 })
+const current = computed(() => groups.value.flatMap(group => group.entries).find(entry => entry.id === selected.value))
 const reading = computed(() => !!selected.value && clicked.value === selected.value)
 function toggle(event: MouseEvent, id: string): void {
   if (!(event.currentTarget instanceof HTMLElement)) return
@@ -35,74 +62,67 @@ function toggle(event: MouseEvent, id: string): void {
   }
 }
 function pointerout(event: PointerEvent): void {
-  // A tap has no hover lifecycle; dismiss it on another tap, outside or Escape.
   if (event.pointerType !== 'touch' && event.pointerType !== 'pen') events.pointerout(event)
 }
-function scrollSkills(direction: number): void {
+function scrollItems(event: MouseEvent, direction: number): void {
   details.clear()
-  const el = strip.value
+  const el = (event.currentTarget as HTMLElement | null)?.closest('.es2-result-skills')?.querySelector<HTMLElement>('.es2-result-skill-grid')
   if (el) el.scrollBy({ left: direction * Math.max(48, el.clientWidth - 48), behavior: 'auto' })
 }
 watch(selected, id => { if (clicked.value !== id) clicked.value = null })
-watch(entries, list => {
-  if (selected.value && selected.value !== 'hero-active' && !list.some(skill => skill.id === selected.value)) details.clear()
-})
+watch(current, entry => { if (!entry && selected.value) details.clear() })
 watch(() => props.heroId, details.clear)
 </script>
 <template>
-  <section class="es2-result-skills" :aria-label="t('本次遠征技能')" @pointerover="events.pointerover" @pointerout="pointerout" @focusin="events.focusin" @focusout="events.focusout">
+  <section v-for="group in groups" :key="group.id" class="es2-result-skills" :data-result-collection="group.id"
+    :aria-label="t(group.title)" @pointerover="events.pointerover" @pointerout="pointerout" @focusin="events.focusin" @focusout="events.focusout">
     <header class="es2-result-skills-head">
-      <h3>{{ t('本次遠征技能') }} <small>{{ entries.length + 1 }}</small></h3>
-      <span class="es2-result-skill-touch-hint">{{ t('點選圖示查看詳情') }}</span>
-      <span class="es2-result-skill-mouse-hint">{{ t('懸停查看詳情') }}</span>
-      <nav v-if="entries.length > 0" class="es2-result-skill-pages" :aria-label="t('技能分頁')">
-        <button type="button" data-result-skill-prev :aria-label="t('上一頁技能')" @click="scrollSkills(-1)">‹</button>
-        <button type="button" data-result-skill-next :aria-label="t('下一頁技能')" @click="scrollSkills(1)">›</button>
-      </nav>
+      <h3>{{ t(group.title) }} <small>{{ group.entries.length }}</small></h3>
+      <template v-if="group.entries.length">
+        <span class="es2-result-skill-touch-hint">{{ t('點選圖示查看詳情') }}</span>
+        <span class="es2-result-skill-mouse-hint">{{ t('懸停查看詳情') }}</span>
+        <nav v-if="group.entries.length > (group.id === 'skill' ? 1 : 0)" class="es2-result-skill-pages" :aria-label="t(group.pages)">
+          <button type="button" :data-result-skill-prev="group.id === 'skill' ? '' : undefined" :data-result-relic-prev="group.id === 'relic' ? '' : undefined" :aria-label="t(group.prev)" @click="scrollItems($event, -1)">‹</button>
+          <button type="button" :data-result-skill-next="group.id === 'skill' ? '' : undefined" :data-result-relic-next="group.id === 'relic' ? '' : undefined" :aria-label="t(group.next)" @click="scrollItems($event, 1)">›</button>
+        </nav>
+      </template>
     </header>
-    <div ref="strip" class="es2-result-skill-grid">
-      <button type="button" data-result-skill="hero-active" class="es2-result-skill" data-rarity="active"
-        :aria-label="t('{name} 主動技能', { name: t(activeSkill.label) })"
-        :aria-expanded="selected === 'hero-active' && reading" :data-preview="selected === 'hero-active' ? 'true' : undefined"
-        @click.stop="toggle($event, 'hero-active')">
-        <span class="es2-result-skill-icon"><img v-image-shimmer="activeArt.reducedMotionSrc" :src="activeArt.reducedMotionSrc" alt="" decoding="async" draggable="false" /><b>Q</b></span>
-        <span class="es2-result-skill-name">{{ t('主動技能') }}</span>
-      </button>
-      <button v-for="skill in entries" :key="skill.id" type="button" class="es2-result-skill"
-        :data-result-skill="skill.id" :data-rarity="skill.rarity"
-        :aria-label="skillLabel(skill)" :aria-expanded="selected === skill.id && reading" :data-preview="selected === skill.id ? 'true' : undefined"
-        @click.stop="toggle($event, skill.id)">
+    <div v-if="group.entries.length" class="es2-result-skill-grid">
+      <button v-for="entry in group.entries" :key="entry.id" type="button" class="es2-result-skill"
+        :data-result-item="entry.id" :data-result-skill="entry.kind !== 'relic' ? entry.id : undefined"
+        :data-result-relic="entry.kind === 'relic' ? entry.id : undefined" :data-rarity="entry.rarity"
+        :aria-label="entry.label" :aria-expanded="selected === entry.id && reading" :data-preview="selected === entry.id ? 'true' : undefined"
+        @click.stop="toggle($event, entry.id)">
         <span class="es2-result-skill-icon">
-          <span aria-hidden="true">{{ skill.icon }}</span>
-          <img v-if="skill.image" v-image-shimmer="skill.image" :src="skill.image" alt="" decoding="async" draggable="false" />
-          <b>Lv.{{ skill.level }}</b><i v-if="skill.evolved" :aria-label="t('已進化')">✦</i>
+          <span v-if="entry.icon" aria-hidden="true">{{ entry.icon }}</span>
+          <img v-if="entry.image" v-image-shimmer="entry.image" :src="entry.image" alt="" decoding="async" draggable="false" />
+          <b>{{ entry.rank }}</b><i v-if="entry.evolved || entry.cursed" :aria-label="t(entry.cursed ? '⚠ 詛咒遺物：包含負面代價' : '已進化')">{{ entry.cursed ? '⚠' : '✦' }}</i>
         </span>
-        <span class="es2-result-skill-name">{{ t(skill.title) }}</span>
+        <span class="es2-result-skill-name">{{ entry.title }}</span>
       </button>
     </div>
-    <Es2DetailSurface :active="!!selected" :title="current ? t(current.title) : t('主動技能')"
-      :anchor="anchor" :tooltip-id="tooltipId" result-skill :reading="reading"
-      @cancel="details.clear()" @hold="details.hold()" @leave="details.leave()">
-      <template #leading>
-        <span class="es2-result-skill-detail-art" :data-rarity="current?.rarity ?? 'active'">
-          <span v-if="current" aria-hidden="true">{{ current.icon }}</span>
-          <img v-if="current?.image || selected === 'hero-active'" v-image-shimmer="current?.image || activeArt.reducedMotionSrc"
-            :src="current?.image || activeArt.reducedMotionSrc" alt="" decoding="async" draggable="false" />
-        </span>
-      </template>
-      <div class="es2-result-skill-detail">
-        <HeroActiveSummary v-if="selected === 'hero-active'" :hero-id="heroId" />
-        <template v-else-if="current">
-          <div class="es2-result-skill-badges">
-            <span>Lv.{{ current.level }} / {{ current.maxLevel }}</span>
-            <span>{{ t(rarityLabels[current.rarity]) }}</span>
-            <span v-if="current.evolved">{{ t('已進化') }}</span>
-          </div>
-          <p v-if="current.description">{{ t(current.description) }}</p>
-        </template>
-      </div>
-    </Es2DetailSurface>
+    <p v-else class="es2-result-skill-empty">{{ t('本次遠征未獲得聖物') }}</p>
   </section>
+  <Es2DetailSurface :active="!!current" :title="current?.title ?? ''"
+    :anchor="anchor" :tooltip-id="tooltipId" result-skill :reading="reading"
+    @cancel="details.clear()" @hold="details.hold()" @leave="details.leave()">
+    <template #leading>
+      <span class="es2-result-skill-detail-art" :data-rarity="current?.rarity ?? 'active'">
+        <span v-if="current?.icon" aria-hidden="true">{{ current.icon }}</span>
+        <img v-if="current?.image" v-image-shimmer="current.image" :src="current.image" alt="" decoding="async" draggable="false" />
+      </span>
+    </template>
+    <div class="es2-result-skill-detail">
+      <HeroActiveSummary v-if="current?.kind === 'active'" :hero-id="heroId" />
+      <template v-else-if="current">
+        <div class="es2-result-skill-badges">
+          <span v-for="badge in current.badges" :key="badge">{{ badge }}</span>
+        </div>
+        <p v-if="current.description">{{ current.description }}</p>
+        <p v-if="current.cursed">{{ t('⚠ 詛咒遺物：包含負面代價') }}</p>
+      </template>
+    </div>
+  </Es2DetailSurface>
 </template>
 <style scoped>
 .es2-result-skills{container:result-skills / inline-size;min-width:0;text-align:start;padding:7px 8px;border:1px solid #b99c663f;border-radius:10px;background:#0b1522b3;color:#f2e5cb}
@@ -118,6 +138,7 @@ watch(() => props.heroId, details.clear)
 .es2-result-skill-pages button:focus-visible,.es2-result-skill-detail-head button:focus-visible{outline:2px solid #fff0c7;outline-offset:2px}
 .es2-result-skill{display:grid;justify-items:center;align-content:start;gap:3px;flex:0 0 54px;min-width:0;min-height:44px;padding:0;border:0;background:none;color:#eee6d6;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;--skill-edge:#b7a58a}
 .es2-result-skill[data-rarity="rare"]{--skill-edge:#8ac4f4}
+.es2-result-skill[data-rarity="epic"]{--skill-edge:#c895ff}
 .es2-result-skill[data-rarity="legendary"]{--skill-edge:#f4c368}
 .es2-result-skill[data-rarity="active"]{--skill-edge:#c6a2f4}
 .es2-result-skill-icon,.es2-result-skill-detail-art{position:relative;display:grid;place-items:center;width:48px;aspect-ratio:1;border:1px solid var(--skill-edge,#b7a58a);border-radius:8px;overflow:hidden;background:#1c293a;color:#e7cb93;font-size:25px}
@@ -138,6 +159,7 @@ watch(() => props.heroId, details.clear)
   .es2-result-skill-pages{display:flex}
 }
 .es2-result-skill[aria-pressed="true"] .es2-result-skill-icon{border-color:#ffe0a5;outline-style:double;outline-width:3px}
+.es2-result-skill-empty{margin:4px 0;color:#bec9d2;font-size:.8rem}
 .es2-result-skill-detail{min-width:0;text-align:start}
 .es2-result-skill-detail :deep(.es2-active-summary){border:0;background:transparent;box-shadow:none}
 .es2-result-skill-detail :deep(.es2-active-summary__cooldown){background:transparent}

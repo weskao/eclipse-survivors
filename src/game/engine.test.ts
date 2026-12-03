@@ -5,7 +5,7 @@ import type { AudioSystem } from './audio/types'
 import { DURATION } from './constants'
 import { sampleHeroAnimation } from './render/animation'
 import { seeded, setRandom } from './math'
-import { inventorySnapshot } from './content/relics/runtime'
+import { acquireRelic, inventorySnapshot, resetRelics } from './content/relics/runtime'
 import type { GameMode, SfxCue, UpgradeId } from './types'
 
 class SpyAudio implements AudioSystem {
@@ -1449,4 +1449,28 @@ describe('settled expedition equipment', () => {
     engine.start()
     expect(engine.ui.resultSkills).toEqual([])
   })
+})
+
+it.each([true, false])('captures only acquired relics at real settlement (victory=%s) and clears on retry', win => {
+  engine.selectRunMode('quick')
+  engine.start()
+  const s = engine.state
+  s.mobs = []; s.spawnT = 100; s.nextEventAt = Infinity
+  expect(acquireRelic(s, 'relics:frost-rune')).toBe(true)
+  expect(acquireRelic(s, 'relics:frost-rune')).toBe(true)
+  expect(acquireRelic(s, 'relics:ashen-heart')).toBe(true)
+  if (win) {
+    s.time = DURATION - .01; s.bossSpawned = true; s.bossDefeated = true
+  } else s.hero!.hp = 0
+  engine.advance(.033)
+  expect(engine.ui.mode).toBe('result')
+  expect(engine.ui.runResult?.victory).toBe(win)
+  const snapshot = engine.ui.resultRelics
+  expect(snapshot?.map(({ id, stacks }) => ({ id, stacks }))).toEqual([
+    { id: 'relics:frost-rune', stacks: 2 }, { id: 'relics:ashen-heart', stacks: 1 },
+  ])
+  resetRelics(s)
+  expect(snapshot?.map(item => item.stacks)).toEqual([2, 1])
+  engine.start()
+  expect(engine.ui.resultRelics).toEqual([])
 })

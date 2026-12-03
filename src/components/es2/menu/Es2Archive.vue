@@ -3,7 +3,8 @@ import { t } from '../../../i18n'
 import { computed } from 'vue'
 import { ART_URLS } from '../../../game/art'
 import { skillImageSrc } from '../../../game/ui-art'
-import { RELICS, type RelicRarity } from '../../../game/content/relics/catalog'
+import { RELICS, RELIC_RARITY_LABELS } from '../../../game/content/relics/catalog'
+import { relicArtUrl } from '../../../game/relic-art'
 import { vImageShimmer } from '../../shared/image-shimmer'
 import { ACHIEVEMENTS } from '../../../meta/achievements'
 import { COSMETICS, cosmeticStyle } from '../../../meta/cosmetics'
@@ -48,12 +49,9 @@ const relicEntries = computed(() => {
   return RELICS.map(relic => ({
     ...relic,
     owned: saved.has(relic.id) || (!hasMeta && live.get(relic.id)?.owned === true),
-    imageSrc: live.get(relic.id)?.imageSrc,
+    imageSrc: relicArtUrl(relic.id),
   }))
 })
-const relicRarityLabel: Record<RelicRarity, string> = {
-  common: '普通', rare: '稀有', epic: '史詩', legendary: '傳說',
-}
 // Count exactly the same catalog entries that the player can see.
 // The compatibility profile also contains newer meta achievements.
 const achievements = computed(() => ACHIEVEMENTS.map(entry => ({
@@ -75,7 +73,7 @@ const cardDetails = computed<Record<string, CardDetail>>(() => {
   for (const relic of relicEntries.value) {
     if (!relic.owned) continue
     result['relic:' + relic.id] = {
-      title: t(relic.title), description: t(relic.description), subtitle: t(relicRarityLabel[relic.rarity]),
+      title: t(relic.title), description: t(relic.description), subtitle: t(RELIC_RARITY_LABELS[relic.rarity]),
       lines: [
         t('最大疊加層數：{count}', { count: relic.maxStacks }),
         ...(relic.cursed ? [t('⚠ 詛咒遺物：包含負面代價')] : []),

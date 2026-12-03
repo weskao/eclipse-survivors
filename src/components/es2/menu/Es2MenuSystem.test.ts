@@ -15,6 +15,7 @@ import Es2MenuSystem from './Es2MenuSystem.vue'
 import { DEFAULT_ACCESSIBILITY_PREFERENCES } from '../../../game/content/accessibility/preferences'
 import { WORLD_ART } from '../../../game/render/es2/production-world'
 import { RELICS } from '../../../game/content/relics/catalog'
+import { relicArtUrl } from '../../../game/relic-art'
 import { t } from '../../../i18n'
 
 const base = {
@@ -276,7 +277,7 @@ describe('ES2 main menu integration adapter', () => {
     expect(epic).not.toBe(rare)
   })
 
-  it('renders every cursed relic with the cursed chest artwork, independent of its ID and rarity', async () => {
+  it('resolves each known relic through the shared art owner, including cursed relics', async () => {
     mounted({ screen: 'hidden', specialChoice: { kind: 'treasure', items: [
       { id: 'relics:ashen-heart', title: 'Ashen Heart', rarity: 'epic' },
       { id: 'relics:fragile-crown', title: 'Fragile Crown', rarity: 'legendary' },
@@ -284,9 +285,9 @@ describe('ES2 main menu integration adapter', () => {
     ] } })
     await nextTick()
     for (const id of ['relics:ashen-heart', 'relics:fragile-crown']) {
-      expect(find('[data-choice="' + id + '"] .es2-card-art img').getAttribute('src')).toBe(WORLD_ART.ui['treasure-cursed'])
+      expect(find('[data-choice="' + id + '"] .es2-card-art img').getAttribute('src')).toBe(relicArtUrl(id))
     }
-    expect(find('[data-choice="relics:frost-rune"] .es2-card-art img').getAttribute('src')).toBe(WORLD_ART.ui['treasure-common'])
+    expect(find('[data-choice="relics:frost-rune"] .es2-card-art img').getAttribute('src')).toBe(relicArtUrl('relics:frost-rune'))
   })
 
   it('keeps the settings hit target stable when the audio unlock button disappears', async () => {

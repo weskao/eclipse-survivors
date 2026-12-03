@@ -5,6 +5,7 @@ import { emptyProfile } from '../../../meta/profile'
 import Es2Archive from './Es2Archive.vue'
 import Es2ArchiveCard from './Es2ArchiveCard.vue'
 import { WORLD_ART } from '../../../game/render/es2/production-world'
+import { relicArtUrl } from '../../../game/relic-art'
 
 describe('shared archive card presentation', () => {
   it('uses one centered art slot and shared detail action', async () => {
@@ -54,7 +55,7 @@ describe('shared archive card presentation', () => {
       const locked = wrapper.get('[data-relic-entry="relics:vampire-fang"]')
       expect(known.classes()).toContain('es2-rarity-common')
       expect(known.find('[data-es2-card-info]').exists()).toBe(true)
-      expect(known.get('img').attributes('src')).toBe(WORLD_ART.ui['achievement-explorer'])
+      expect(known.get('img').attributes('src')).toBe(relicArtUrl('relics:frost-rune'))
       expect(locked.classes()).toContain('es2-locked')
       expect(locked.find('[data-es2-card-info]').exists()).toBe(false)
     }
