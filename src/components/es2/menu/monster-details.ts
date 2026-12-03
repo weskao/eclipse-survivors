@@ -8,6 +8,7 @@ import type { AbilityId, EnemyAttack, MobType } from '../../../game/types'
 import { ENEMY_RELEASE_ART } from '../../../game/render/enemy-motion'
 import { skillImageSrc } from '../../../game/ui-art'
 import { t } from '../../../i18n'
+import { archiveMotionUrl } from './archive-motion-art'
 
 export interface MonsterStat { label: string; value: string | number; name: string }
 export interface MonsterSkill { id: string; title: string; icon: string; animatedIcon?: string; description: string; detail: string }
@@ -16,7 +17,8 @@ const enemyDossierArt = import.meta.glob('../../../assets/es2/production/skills/
 function enemySkillArt(stem: string, fallback: string): Pick<MonsterSkill, 'icon' | 'animatedIcon'> {
   const base = `../../../assets/es2/production/skills/enemy-dossier/${stem}@3x`
   const icon = enemyDossierArt[`${base}.webp`]
-  return icon ? { icon, animatedIcon: enemyDossierArt[`${base}-animated.webp`] } : { icon: fallback }
+  const animatedIcon = archiveMotionUrl('enemy', stem) ?? enemyDossierArt[`${base}-animated.webp`]
+  return { icon: icon ?? fallback, animatedIcon }
 }
 const attacks: Record<EnemyAttack, { title: string; description: string; art: AbilityId }> = {
   pounce: { title: '躍擊', description: '瞄準旅人後向前撲擊。', art: 'speed' },
@@ -59,7 +61,7 @@ function legacyGroup(id: MobType): MonsterGroup {
       const release = ENEMY_RELEASE_ART[attack === 'summon' ? 'necromancer' : attack]
       return {
         id: attack, title: t(attacks[attack].title),
-        ...(id === 'boss' ? { icon: bossAttackImageSrc(`legacy-${attack}`) ?? release ?? skillImageSrc(attacks[attack].art) } : enemySkillArt(attack, release ?? '')),
+        ...(id === 'boss' ? { icon: bossAttackImageSrc(`legacy-${attack}`) ?? release ?? skillImageSrc(attacks[attack].art), animatedIcon: archiveMotionUrl('boss', `legacy-${attack}`) } : enemySkillArt(attack, release ?? '')),
         description: t(attacks[attack].description),
         detail: t('蓄力 {seconds} 秒', { seconds: Number((config.ai.windup[attack] + (id === 'boss' ? config.ai.bossWindupExtra : 0)).toFixed(2)) }),
       }
@@ -112,6 +114,7 @@ export function monsterGroups(id: MonsterId): MonsterGroup[] {
           attack.shape === 'ring' ? 'orb' : attack.shape === 'beam' ? 'chain' : attack.kind === 'zone' ? 'vortex' : 'meteor'
         return {
           id: key, title: t(bossNames[key]), icon: bossAttackImageSrc(key) ?? skillImageSrc(art),
+          animatedIcon: archiveMotionUrl('boss', key),
           description: `${phases.join(' / ')} · ${t(kind)} · ${t(shape)}`,
           detail: t('傷害 {damage} · 蓄力 {seconds} 秒', { damage: attack.damage, seconds: attack.windup }),
         }

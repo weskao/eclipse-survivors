@@ -6,6 +6,7 @@ import { resolveHeroActiveArt, skillImageSrc } from '../../../game/ui-art'
 import { getHeroActiveDefinition } from '../../../game/content/heroes/classic-active'
 import { RELICS, RELIC_RARITY_LABELS } from '../../../game/content/relics/catalog'
 import { relicArtUrl } from '../../../game/relic-art'
+import { archiveMotionUrl } from './archive-motion-art'
 import { vImageShimmer } from '../../shared/image-shimmer'
 import { ACHIEVEMENTS } from '../../../meta/achievements'
 import { COSMETICS, cosmeticStyle } from '../../../meta/cosmetics'
@@ -76,6 +77,7 @@ const cardDetails = computed<Record<string, CardDetail>>(() => {
     result['relic:' + relic.id] = {
       title: t(relic.title), description: t(relic.description), subtitle: t(RELIC_RARITY_LABELS[relic.rarity]),
       imageSrc: relic.imageSrc,
+      animatedImageSrc: archiveMotionUrl('relic', relic.id.slice('relics:'.length)),
       lines: [
         t('最大疊加層數：{count}', { count: relic.maxStacks }),
         ...(relic.cursed ? [t('⚠ 詛咒遺物：包含負面代價')] : []),
@@ -106,7 +108,8 @@ const cardDetails = computed<Record<string, CardDetail>>(() => {
   }
   for (const achievement of achievements.value) {
     result['achievement:' + achievement.id] = { title: t(achievement.title), description: t(achievement.hint),
-      subtitle: t(achievement.unlocked ? '✓ 已達成' : '尚未達成'), imageSrc: achievementArt[achievement.id] }
+      subtitle: t(achievement.unlocked ? '✓ 已達成' : '尚未達成'), imageSrc: achievementArt[achievement.id],
+      animatedImageSrc: achievement.unlocked ? archiveMotionUrl('achievement', achievement.id) : undefined }
   }
   return result
 })
