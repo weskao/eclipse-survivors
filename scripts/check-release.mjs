@@ -32,7 +32,7 @@ for (const file of releaseFiles) {
   assert.ok(!/(?:^|\/)imgs(?:[1-9]|10)(?:-[^/]+)?\.(?:png|webp)$/i.test(file)
     && !/(?:^|\/)candidates(?:\/|$)/i.test(file)
     && !/(?:^|\/)(?:result-preview|art-review)(?:\/|$)/i.test(file)
-    && !/(?:^|\/)(?:hero-rig-atlas|shadowblade-side-stage)(?:-[^/]+)?\.webp$/i.test(file)
+    && !/(?:^|\/)(?:hero-rig-atlas|shadowblade-(?:side|run)-stage)(?:-[^/]+)?\.webp$/i.test(file)
     // No native ES4 atlas is production-approved yet. This stays fail-closed
     // until a separate device-verified release changes the exact allowlist.
     && !/(?:^|\/)approved-native-rig-[^/]+\.webp$/i.test(file)

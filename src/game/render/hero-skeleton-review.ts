@@ -1,5 +1,8 @@
 import { createHeroSkeleton, type HeroRigClip, type HeroSkeleton } from './hero-skeleton'
 import { createShadowbladeSideStage } from './shadowblade-side-stage'
+import { createShadowbladeRunStage } from './shadowblade-run-stage'
+import shadowbladeRunUrl from '../../../docs/art-review/es4-hero-rig/shadowblade/run-stage/shadowblade-run-stage.webp?url'
+import shadowbladeStride from '../../../docs/art-review/es4-hero-rig/shadowblade/run-stage/stride.json'
 import shadowbladeSideUrl from '../../../docs/art-review/es4-hero-rig/shadowblade/side-stage/shadowblade-side-stage.webp?url'
 import shadowbladeSideFrames from '../../../docs/art-review/es4-hero-rig/shadowblade/side-stage/frames.json'
 
@@ -18,17 +21,19 @@ export function createHeroSkeletonReview(): HeroSkeleton {
     const url = atlasUrls[path.replace(/manifest\.json$/, 'hero-rig-atlas.webp')]
     if (url) clips.push({ ...manifest, url })
   }
-  const skeleton = createHeroSkeleton(clips, true, undefined, { originalShadowbladeSideRun: true })
+  const skeleton = createHeroSkeleton(clips, true, undefined, { originalShadowbladeSideRun: true, steadyAdjacentTurns: true, continuousRunPrep: true, reviewRangerVolley: true })
   const sideStage = createShadowbladeSideStage(shadowbladeSideUrl, shadowbladeSideFrames)
+  const runStage = createShadowbladeRunStage(shadowbladeRunUrl, shadowbladeStride)
   let usedStage = false
   return {
     clear() {
+      runStage.clear()
       sideStage.clear()
       skeleton.clear()
       usedStage = false
     },
     draw(ctx, hero, anim, clock) {
-      if (sideStage.draw(ctx, hero, anim, clock)) {
+      if (runStage.draw(ctx, hero, anim, clock) || sideStage.draw(ctx, hero, anim, clock)) {
         usedStage = true
         return true
       }
@@ -36,5 +41,6 @@ export function createHeroSkeletonReview(): HeroSkeleton {
       return skeleton.draw(ctx, hero, anim, clock)
     },
     launchSocket: () => usedStage ? undefined : skeleton.launchSocket(),
+    specialSocket: () => usedStage ? undefined : skeleton.specialSocket(),
   }
 }

@@ -166,7 +166,7 @@ export interface TestApi {
   /** DEV art capture only: stage a real East target and invoke normal combat. */
   prepareHeroArtEastAttack(): boolean
   /** DEV-only capture setup, uses genuine spawned enemies and ordinary Q input. */
-  prepareHeroActiveVideo(): boolean
+  prepareHeroActiveVideo(scene?: 'combat' | 'movement'): boolean
   /** DEV review only: aim an ordinary strike, or arrange a target for normal Q/HUD input. */
   prepareHeroRigAction(direction: number, mode: HeroRigActionMode): boolean
   /** DEV review only: prime aim, then let the normal cooldown and attack run. */
@@ -1239,15 +1239,19 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       trySpawnEvent(s, index % 2 ? 'shrine' : 'chest')
       hud()
     },
-    prepareHeroActiveVideo() {
+    prepareHeroActiveVideo(scene = 'combat') {
       const hero = s.hero
       if (!import.meta.env.DEV || typeof window === 'undefined' ||
           new URLSearchParams(window.location.search).get('heroActiveVideoQa') !== '1' ||
-          s.mode !== 'play' || !hero || !heroSpecialization || heroSpecialization.snapshot().cooldown > 0) return false
-      // Place real mobs close enough to demonstrate each actual ability. No artificial VFX,
-      // alternate damage routine, immunity or cooldown bypass. Only the capture setup differs.
+          s.mode !== 'play' || !hero || !heroSpecialization || heroSpecialization.snapshot().cooldown > 0 ||
+          (scene === 'movement' && !heroRigActionQaEnabled())) return false
       s.mobs = []; s.enemyShots = []; factions?.reset()
       s.spawnT = 10
+      // Isolate the locomotion camera from automatic aim after releasing
+      // input. Keyboard/joystick, speed, collision and facing remain live.
+      if (scene === 'movement') return true
+      // Place real mobs close enough to demonstrate each actual ability. No artificial VFX,
+      // alternate damage routine, immunity or cooldown bypass. Only the capture setup differs.
       hero.hp = hero.max
       hero.inv = 0
       hero.attack = 1.2

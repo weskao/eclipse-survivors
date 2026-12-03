@@ -1327,6 +1327,27 @@ describe('real hero active video scenario', () => {
       window.history.replaceState(null, '', old)
     }
   })
+  it('isolates stride capture from auto-aim without changing the normal battle fixture', () => {
+    const old = window.location.href
+    try {
+      window.history.replaceState(null, '', '?heroActiveVideoQa=1')
+      engine.selectHero('shadowblade')
+      engine.start()
+      expect(engine.testApi.prepareHeroActiveVideo()).toBe(true)
+      expect(engine.state.mobs).toHaveLength(8)
+      expect(engine.testApi.prepareHeroActiveVideo('movement')).toBe(false)
+      expect(engine.state.mobs).toHaveLength(8)
+
+      window.history.replaceState(null, '', '?heroActiveVideoQa=1&es4HeroRigQa=1&es4HeroRigActionQa=1')
+      const at = { x: engine.state.hero!.x, y: engine.state.hero!.y }
+      expect(engine.testApi.prepareHeroActiveVideo('movement')).toBe(true)
+      expect(engine.state.mobs).toHaveLength(0)
+      expect(engine.state.hero).toMatchObject(at)
+      expect(engine.state.spawnT).toBe(10)
+    } finally {
+      window.history.replaceState(null, '', old)
+    }
+  })
   it('never changes an ordinary game without the explicit dev flag', () => {
     engine.selectHero('knight')
     engine.start()

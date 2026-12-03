@@ -1,3 +1,4 @@
+import { recordReviewVolleyOrigin } from './ranger-volley-origin'
 import type { BossRigBattlePose } from './pixi-vfx/boss-rig-battle-motion'
 import type { HeroSkeleton } from './hero-skeleton'
 import { t } from '../../i18n'
@@ -395,6 +396,13 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
   drawFx(ctx, s, ox, oy, reduced, assets.particles, projectiles)
   if (bossSnapshot) runVfxPass(() => !!vfxFrame && assets.pixiVfx!.impacts(vfxFrame), () => drawBossImpacts(ctx, bossSnapshot, ox, oy, reduced, W, H, undefined, policy ?? undefined))
   // One owner per hero Q cast: the GPU pass when it paints, otherwise the Canvas registry.
+  if (import.meta.env.DEV && hero && s.heroId === 'ranger' && !reduced) {
+    const socket = heroSkeleton?.specialSocket?.()
+    if (socket) {
+      const effect = s.content.effects.find(fx => fx.id === 'combat-vfx:hero-ranger')
+      if (effect) recordReviewVolleyOrigin(effect, hero, socket)
+    }
+  }
   let heroOwned: ContentVisualFx | undefined
   if (assets.pixiVfx) {
     for (const effect of s.content.effects) {
