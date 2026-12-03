@@ -15,6 +15,8 @@ const rig = ['candidate', 'old'].includes(mode)
 const output = process.env.BOSS_RIG_QA_OUTPUT ?? 'artifacts/es4-abyss-p2-art'
 const back = id === 'eclipse-seraph' ? 'robe-back' : 'cloak-back'
 const required = ['/batch-71/' + id + '/phase-2/' + back + '.webp', '/batch-72/' + id + '/phase-2/torso.webp']
+if (id === 'abyss-monarch') for (const side of ['left', 'right'])
+  required.push('/batch-79/abyss-monarch/phase-2/robe-' + side + '.webp')
 if (id === 'frost-sovereign') required.push('/batch-72/frost-sovereign/phase-2/staff.webp')
 const missingPart = required.at(-1)
 const attackId = id === 'eclipse-seraph' ? 'void-fan' : id === 'frost-sovereign' ? 'glacial-ring' : 'shadow-cross'

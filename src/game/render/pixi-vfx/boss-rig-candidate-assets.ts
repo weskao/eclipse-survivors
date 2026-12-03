@@ -8,6 +8,7 @@ const manifests = import.meta.glob<unknown>(
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{49,54,55,57,70,73}/eclipse-seraph/phase-{1,3}/manifest.json',
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{45,48,58,64,65,66,75,78}/abyss-monarch/phase-{1,3}/manifest.json',
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{71,72}/{abyss-monarch,eclipse-seraph,frost-sovereign}/phase-2/manifest.json',
+    '../../../assets/es2/production/bosses/candidates/rigs/batch-79/abyss-monarch/phase-2/manifest.json',
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{46,50,51,52,53,59,74}/infernal-titan/phase-{1,3}/manifest.json',
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{45,48,54,55,56,60,62,68,69,76,77}/frost-sovereign/phase-{1,3}/manifest.json',
   ],
@@ -18,6 +19,7 @@ const images = import.meta.glob<string>(
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{49,54,55,57,70,73}/eclipse-seraph/phase-{1,3}/*.webp',
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{45,48,58,64,65,66,75,78}/abyss-monarch/phase-{1,3}/*.webp',
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{71,72}/{abyss-monarch,eclipse-seraph,frost-sovereign}/phase-2/*.webp',
+    '../../../assets/es2/production/bosses/candidates/rigs/batch-79/abyss-monarch/phase-2/*.webp',
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{46,50,51,52,53,59,74}/infernal-titan/phase-{1,3}/*.webp',
     '../../../assets/es2/production/bosses/candidates/rigs/batch-{45,48,54,55,56,60,62,68,69,76,77}/frost-sovereign/phase-{1,3}/*.webp',
   ],
@@ -130,7 +132,8 @@ export async function loadBossRigCandidateImages(
 
 const artRecipes = {
   'abyss-monarch/phase-2': { status: 'QA_PENDING', boss: 'abyss-monarch', phase: 2,
-    batches: { 'cloak-back': 71, torso: 72 }, existing: ['robe-left', 'robe-right'] },
+    batches: { 'cloak-back': 71, torso: 72, 'robe-left': 79, 'robe-right': 79 },
+    existing: ['robe-left', 'robe-right'] },
   'eclipse-seraph/phase-2': { status: 'QA_PENDING', boss: 'eclipse-seraph', phase: 2,
     batches: { 'robe-back': 71, torso: 72 }, existing: [...SERAPH_SEGMENTED_WINGS, ...SERAPH_HALO_PARTS] },
   'frost-sovereign/phase-2': { status: 'QA_PENDING', boss: 'frost-sovereign', phase: 2,

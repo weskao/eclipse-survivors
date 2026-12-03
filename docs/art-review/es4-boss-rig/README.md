@@ -153,12 +153,13 @@ This does not certify P2 texture density or final seam quality, and does not
 change the persisted P2 preference in a normal game.
 
 The independent DEV hurt fixture (`es4BossHurtQa=1` plus main rig QA)
-uses one ordinary nonlethal hit on an explicitly staged P1/P2 actor while
-idle or moving. For the fast chained Titan P2, it uses a real poise break
+uses one ordinary nonlethal hit on an explicitly staged P1, P2 or P3 actor
+while idle or moving. For the fast chained Titan P2, it uses a real poise break
 after attack release. The test collects actual painted hurt and recovery frames
 on the same actor and phase; it does not substitute poses, force artwork or
 cross an HP threshold. Reduced motion retains the classic phase atlas.
-This checks hit-path continuity, not final motion or texture acceptance.
+All four P3 bosses were checked on desktop and 390 px portrait. This checks
+hit-path continuity, not final motion or texture acceptance.
 
 A separate DEV death fixture drives the ordinary combat hit path on the exact
 staged actor. It does not synthesize a pose or bypass defeat effects and
@@ -191,20 +192,20 @@ extra material query is optional and retained for automated capture only.
 
 ### Abyss Monarch P2 material preview
 
-The exact staged Abyss P2 actor can compare the higher-resolution Batch 71
-back cloak and Batch 72 torso through an independent DEV switch,
-`es4BossP2ArtQa=1`, on top of normal rig QA. The two parts load as a single
-pinned group, using a separate cache; a missing part retains the same-phase
-classic atlas rather than swapping individual layers. The existing side robes,
-arm and ornament layers, hitboxes, and ordinary P2 opt-in rig are unchanged.
-The material preview does not replace transfer or death scenes.
+The exact staged Abyss P2 actor compares the higher-resolution Batch 71 back
+cloak, Batch 72 torso and the two separate Batch 79 side robe tails. All four
+are an atomic DEV group with a separate cache. A missing piece retains the
+same-phase classic atlas, not a partial assembly. Arms, ornaments, battle
+geometry, ordinary P2 settings, transformations and defeat are unchanged.
 
-The two replacements retain original source pixels. Compensating for the
-12 px guard preserves the old opaque vertical span without stretching width.
-At the 285.6 CSS px P2 rig size the fitted back cloak and torso have nominal
-source densities of 4.95× and 6.77×, respectively, in both axes. This is scoped
-to these layers, not the entire P2 rig; the side robes and broad mobile
-silhouette still need further checks.
+Each robe is redrawn independently from its exact in-battle Batch 44 reference;
+no reflection or duplicate central drape. The 12 px border is compensated at
+the root; both hems retain their old opaque height, with independent upper
+attachment points for the gold trim. The new alpha heights are 1758 and
+1803 source px (about 12.0× and 12.3× the old visible CSS height at this
+nominal review size). The native transparent PNGs are the source crops;
+the game uses WebP with identical decoded alpha. This is preliminary density,
+not approval of the entire rig.
 
 ### Eclipse Seraph P2 material preview
 
@@ -238,6 +239,19 @@ Desktop/portrait review compares the same `glacial-ring` motion and movement.
 Missing staff or reduced motion falls back to the same-phase classic image.
 The preview does not replace P2 transition/death routes or the ordinary
 opt-in prototype, and is not approval of the complete rig.
+
+## Decoded native-density check
+
+An offline-in-browser probe decodes the same pinned sprite sources used by
+each DEV preview and measures the actual Pixi transforms without inspection
+zoom. It samples all eight pose types, both movement directions, and every
+attack assigned to each boss's phase. The two texture axes are measured
+independently; rotating a narrow panel does not manufacture extra resolution
+requirements from its screen-aligned bounding box. All 143 distinct active
+attachments across the 12 phase recipes passed the 3× minimum in this probe.
+The tightest was Abyss P3's halo (about 3.08×). This verifies source density at
+the intended 1× rig scale, not edge joins, appearance, or physical-device
+performance.
 
 ## Candidate art and next gate
 

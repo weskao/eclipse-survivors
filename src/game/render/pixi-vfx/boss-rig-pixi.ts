@@ -7,7 +7,7 @@ import { ABYSS_CANDIDATE_ARMS } from './boss-rig-abyss-layout'
 import { TITAN_CANDIDATE_LAYOUT } from './boss-rig-titan-layout'
 import { FROST_CANDIDATE_LAYOUT, frostArtworkOffset, frostHeldStaffLocalRotation } from './boss-rig-frost-layout'
 
-import { fitP2Material, FROST_P2_STAFF_GRIP } from './boss-rig-p2-art-layout'
+import { ABYSS_P2_ROBE_ANCHOR_X, fitP2Material, FROST_P2_STAFF_GRIP } from './boss-rig-p2-art-layout'
 
 // Optional imported review assets. Missing pieces never enter the render path.
 const loaders = import.meta.glob<string>('../../../assets/es2/production/bosses/candidates/rigs/batch-{39,40,41,42,43,44}/*/phase-2/*.webp', { query: '?url', import: 'default' })
@@ -143,8 +143,14 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
   const abyssHalo = abyssCandidate ? part(body, 'halo', 0, -.82, abyssFinal ? .57 : .53, .5, .5) : undefined
   const cloakFit = (artQa ? fitP2Material(id, cloakKey, -.79, .82) : null) ?? { y: -.79, height: .82 }
   const cloak = titan ? undefined : part(body, cloakKey, 0, cloakFit.y, cloakFit.height)
-  const robeLeft = splitCloth ? part(body, 'robe-left', -.14, abyssCandidate ? -.51 : -.55, .55, .45, .08) : undefined
-  const robeRight = splitCloth ? part(body, 'robe-right', .14, abyssCandidate ? -.51 : -.55, .55, .55, .08) : undefined
+  const cutRobe = (key: 'robe-left' | 'robe-right', left: boolean) => {
+    const y = abyssCandidate ? -.51 : -.55
+    const fit = artQa ? fitP2Material(id, key, y, .55, .08) : null
+    return part(body, key, left ? -.14 : .14, fit?.y ?? y, fit?.height ?? .55,
+      fit ? ABYSS_P2_ROBE_ANCHOR_X[key] : left ? .45 : .55, .08)
+  }
+  const robeLeft = splitCloth ? cutRobe('robe-left', true) : undefined
+  const robeRight = splitCloth ? cutRobe('robe-right', false) : undefined
   const frostShoeY = -.23
   const frostFootLeft = frostLayout ? part(body, 'shin-foot-left', -.105, frostShoeY, .255, .55, .10) : undefined
   const frostFootRight = frostLayout ? part(body, 'shin-foot-right', .105, frostShoeY, .255, .45, .10) : undefined

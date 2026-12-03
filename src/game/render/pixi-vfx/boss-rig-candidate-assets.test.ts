@@ -197,27 +197,36 @@ it('requires a matching explicit DEV preview; ordinary settings do not route to 
   expect(source.createImage).not.toHaveBeenCalled()
 })
 
-it('pins both Abyss P2 replacements atomically without touching the prototype', async () => {
+it('pins the Abyss P2 torso, back cloak and two distinct robe tails atomically', async () => {
   const id = 'abyss-monarch/phase-2'
-  const paths = ['/batch-71/' + id + '/cloak-back.webp', '/batch-72/' + id + '/torso.webp']
+  const batches = { 71: ['cloak-back'], 72: ['torso'], 79: ['robe-left', 'robe-right'] }
+  const path = (batch: string, file: string) => base + '/batch-' + batch + '/' + id + '/' + file
   const fake = (src = '') => ({ src, naturalWidth: 64, naturalHeight: 128, decode: async () => {} }) as HTMLImageElement
   const original = { 'robe-left': fake('left'), 'robe-right': fake('right'), torso: fake('old') }
   const sources = {
     createImage: () => fake(),
-    images: Object.fromEntries(paths.map(path => [base + path, async () => path])),
-    manifests: Object.fromEntries(paths.map((path, index) => [base + path.replace(/[^/]+$/, 'manifest.json'),
-      async () => ({ status: 'QA_PENDING', phase: 2, batch: 71 + index, boss: 'abyss-monarch', rigId: id,
-        parts: [{ id: index ? 'torso' : 'cloak-back', file: index ? 'torso.webp' : 'cloak-back.webp', sourcePixels: [64, 128] }],
+    images: Object.fromEntries(Object.entries(batches).flatMap(([batch, parts]) => parts.map(part => {
+      const file = path(batch, part + '.webp')
+      return [file, async () => file]
+    }))),
+    manifests: Object.fromEntries(Object.entries(batches).map(([batch, parts]) => [path(batch, 'manifest.json'),
+      async () => ({ status: 'QA_PENDING', phase: 2, batch: Number(batch), boss: 'abyss-monarch', rigId: id,
+        parts: parts.map(part => ({ id: part, file: part + '.webp', sourcePixels: [64, 128] })),
       })])),
   }
   const variants = await loadBossP2ArtQa(id, original, sources)
-  expect(variants?.torso?.src).toBe(paths[1])
-  expect(variants?.['cloak-back']?.src).toBe(paths[0])
-  expect(variants?.['robe-left']).toBe(original['robe-left'])
+  expect(variants?.torso?.src).toBe(path('72', 'torso.webp'))
+  expect(variants?.['cloak-back']?.src).toBe(path('71', 'cloak-back.webp'))
+  expect(variants?.['robe-left']?.src).toBe(path('79', 'robe-left.webp'))
+  expect(variants?.['robe-right']?.src).toBe(path('79', 'robe-right.webp'))
   expect(original.torso.src).toBe('old')
+  expect(original['robe-left'].src).toBe('left')
   expect(await loadBossP2ArtQa(id, { ...original, 'robe-left': undefined }, sources)).toBeNull()
-  delete sources.images[base + paths[1]]
+  const right = path('79', 'robe-right.webp')
+  const rightImage = sources.images[right]
+  delete sources.images[right]
   expect(await loadBossP2ArtQa(id, original, sources)).toBeNull()
+  sources.images[right] = rightImage!
   vi.stubEnv('DEV', false)
   expect(await loadBossP2ArtQa(id, original, sources)).toBeNull()
 })

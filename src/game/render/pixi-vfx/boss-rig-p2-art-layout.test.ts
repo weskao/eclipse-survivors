@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { fitP2Material, FROST_P2_STAFF_GRIP } from './boss-rig-p2-art-layout'
+import { ABYSS_P2_ROBE_ANCHOR_X, fitP2Material, FROST_P2_STAFF_GRIP } from './boss-rig-p2-art-layout'
 import { frostArtworkOffset } from './boss-rig-frost-layout'
 
 it('preserves both distinct painted vertical edges of the Seraph P2 old torso', () => {
@@ -22,4 +22,17 @@ it('pins the new Frost P2 shaft center to the original middle claw', () => {
   expect(grip.rotation).toBe(-.48)
   const fit = fitP2Material('frost-sovereign/phase-2', 'staff', 0, .77)!
   expect(1551 / (fit.height * 285.6)).toBeCloseTo(7.50, 2)
+})
+
+it.each([
+  ['robe-left', [347, 12, 335], [1782, 12, 1770]],
+  ['robe-right', [349, 12, 337], [1827, 12, 1815]],
+] as const)('keeps the Abyss P2 %s outer hem and upper edge at their previous vertical positions', (part, prev, next) => {
+  const a = .08
+  const fit = fitP2Material('abyss-monarch/phase-2', part, -.55, .55, a)!
+  for (const edge of [1, 2] as const)
+    expect(fit.y + fit.height * (next[edge] / next[0] - a)).toBeCloseTo(-.55 + .55 * (prev[edge] / prev[0] - a), 10)
+  expect(next[0] / (fit.height * 285.6)).toBeGreaterThan(3)
+  expect(ABYSS_P2_ROBE_ANCHOR_X['robe-left']).toBeLessThan(.5)
+  expect(ABYSS_P2_ROBE_ANCHOR_X['robe-right']).toBeGreaterThan(.5)
 })
