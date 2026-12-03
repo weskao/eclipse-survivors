@@ -331,6 +331,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     bgm: createBgm(BGM_URL),
     menuBgm: createBgm(`${import.meta.env.BASE_URL}audio/eclipse-overture.wav`),
     bossTracks: bossTrackUrls,
+    battleTracks: {
+      exploration: import.meta.env.BASE_URL + 'audio/battle-exploration.wav',
+      combat: import.meta.env.BASE_URL + 'audio/battle-combat.wav',
+      intense: import.meta.env.BASE_URL + 'audio/battle-intense.wav',
+      elite: import.meta.env.BASE_URL + 'audio/battle-elite.wav',
+    },
     warningTrack: import.meta.env.BASE_URL + 'audio/boss/arrival-warning.mp3',
     victoryTrack: import.meta.env.BASE_URL + 'audio/eclipse-victory.wav',
     defeatTrack: import.meta.env.BASE_URL + 'audio/eclipse-defeat.wav',
@@ -340,7 +346,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let adaptiveScoreActive = false
   let adaptiveScoreFailed = false
   function setAdaptiveScore(active: boolean): void {
-    const next = !!es2Audio && !adaptiveScoreFailed && active
+    const next = !!es2Audio && !audio.setBattleMood && !adaptiveScoreFailed && active
     if (adaptiveScoreActive === next) return
     adaptiveScoreActive = next
     audio.setExternalScoreActive?.(next)
@@ -817,6 +823,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     keys = {}
     stick = { x: 0, y: 0 }
     audio.setCombatIntensity('calm')
+    audio.setBattleMood?.('exploration')
     audio.setBossTheme?.(null)
     audio.setBossWarning?.(null)
     setAdaptiveScore(true) // before wake: never restart the overture
@@ -997,7 +1004,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       if (liveBoss?.bossArtId) audio.prepareBossAttackAudio?.(liveBoss.bossArtId)
       else if (upcoming?.bossId && bosses) audio.prepareBossAttackAudio?.(upcoming.bossId)
       audio.setBossTheme?.(liveBoss ? (liveBoss.bossArtId ?? 'abyss-monarch') : null, liveBoss?.bossPhase ?? 1)
-      const phase = liveBoss ? 'boss' : countLivingEnemies(s.mobs, factions?.runtime.enemies) >= 16 ? 'combat' : 'calm'
+      const living = countLivingEnemies(s.mobs, factions?.runtime.enemies)
+      const phase = liveBoss ? 'boss' : living >= 16 ? 'combat' : 'calm'
+      if (!liveBoss && !upcoming && audio.setBattleMood) {
+        const elite = s.mobs.some(m => m.hp > 0 && m.elite) || factions?.runtime.enemies.some(m => m.hp > 0 && m.affix)
+        audio.setBattleMood(elite ? 'elite' : living >= 32 ? 'intense' : living >= 16 ? 'combat' : 'exploration')
+      }
       audio.setCombatIntensity(phase)
       setAdaptiveScore(
         !(liveBoss && audio.setBossTheme) && !(upcoming && audio.setBossWarning),

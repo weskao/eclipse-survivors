@@ -1348,3 +1348,55 @@ describe('opt-in DEV result audio diagnostics', () => {
     } finally { audio.dispose(); log.mockRestore() }
   })
 })
+
+describe('pre-rendered expedition soundtrack', () => {
+  it('switches aligned battle arrangements without restarting or layering the legacy MP3', async () => {
+    const loaded: string[] = []
+    const tracks = { exploration: 'explore.wav', combat: 'combat.wav', intense: 'intense.wav', elite: 'elite.wav' }
+    let finishCombat: (() => void) | undefined
+    const audio = createAudioSystem({ bgm, storage: null, createContext: () => ctx, battleTracks: tracks,
+      loadMusic: async url => {
+        loaded.push(url)
+        if (url === tracks.combat) await new Promise<void>(resolve => { finishCombat = resolve })
+        return ctx.createBuffer(1, 800000, 24000)
+      },
+    })
+    audio.wake()
+    audio.setBattleMood?.('exploration')
+    audio.onScreen('play')
+    await new Promise(resolve => setTimeout(resolve, 0))
+    const first = ctx.sources.at(-1)!
+    expect(first.loop).toBe(true)
+    expect(bgm.playCalls).toBe(0)
+    ctx.currentTime = 5
+    audio.setBattleMood?.('combat')
+    await Promise.resolve()
+    expect(first.stoppedAt).toBeNull()
+    finishCombat!()
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(first.stoppedAt).not.toBeNull()
+    expect(ctx.sources.at(-1)?.offset).toBeGreaterThan(4)
+    const count = ctx.sources.length
+    audio.onScreen('level')
+    audio.onScreen('play')
+    audio.tick('play')
+    expect(ctx.sources).toHaveLength(count)
+    expect(loaded).toEqual(['explore.wav', 'combat.wav'])
+    audio.setMusicVolume(0)
+    expect(ctx.sources.at(-1)?.stoppedAt).not.toBeNull()
+    expect(ctx.gains[0]!.gain.value).toBeCloseTo(.52)
+    audio.dispose()
+  })
+
+  it('uses bounded synth fallback if the sampled soundtrack cannot load', async () => {
+    const audio = createAudioSystem({ bgm, storage: null, createContext: () => ctx,
+      battleTracks: { exploration: 'missing.wav' }, loadMusic: async () => null })
+    audio.wake()
+    audio.onScreen('play')
+    await new Promise(resolve => setTimeout(resolve, 0))
+    audio.tick('play')
+    expect(ctx.oscillators.length).toBeGreaterThan(0)
+    expect(bgm.playCalls).toBe(0)
+    audio.dispose()
+  })
+})

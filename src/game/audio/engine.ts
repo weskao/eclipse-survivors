@@ -14,7 +14,7 @@ import { hallCueKey, renderHallCue, type HallCue } from './hall-upgrade-sample'
 import { renderHeroSelectSample } from './hero-select-sample'
 import { isLegendaryCue, renderLegendaryCue, type LegendaryCue } from './legendary-sample'
 import { BOSS_PHASE_PALETTE, renderBossPhaseSample } from './boss-phase-sample'
-import { isBattleMusicMode, type AudioSystem, type BgmElement, type CombatIntensity, type SettingsStorage } from './types'
+import { isBattleMusicMode, type AudioSystem, type BattleMood, type BgmElement, type CombatIntensity, type SettingsStorage } from './types'
 
 // Minimal structural slice of the Web Audio API actually used, so a fake can stand in for it.
 export interface AudioParamLike {
@@ -64,6 +64,7 @@ export interface AudioSystemOptions {
   /** Pre-rendered title music; when omitted, retain the legacy synth for tests/fallback. */
   menuBgm?: BgmElement
   bossTracks?: Partial<Record<BossId, readonly [string, string, string]>>
+  battleTracks?: Partial<Record<BattleMood, string>>
   warningTrack?: string
   /** Pre-rendered, non-looping victory theme (falls back to ES2 synthesis on load error). */
   victoryTrack?: string
@@ -238,7 +239,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
   if (menuBgm) menuBgm.volume = menuLevel()
 
   const activeTrack = (): BgmElement | undefined =>
-    externalScoreActive ? undefined : mode === 'menu' ? menuBgm : isBattleMusicMode(mode) ? bgm : undefined
+    externalScoreActive ? undefined : mode === 'menu' ? menuBgm : isBattleMusicMode(mode) && (!opts.battleTracks || !ac) ? bgm : undefined
 
   const playScore = (): void => {
     const track = activeTrack()
@@ -360,6 +361,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
           pendingSfx.clear()
         })
       }
+      if (opts.battleTracks && isBattleMusicMode(mode) && ac && !bgm.paused) bgm.pause()
       playScore()
       cinematic.sync()
       if (recovering && ac && resultScene) resultScore.resume(ac.currentTime)
@@ -412,6 +414,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
       if (active) { bgm.pause(); menuBgm?.pause() }
       else playScore()
     },
+    ...(opts.battleTracks ? { setBattleMood(mood: BattleMood) { cinematic.battle(mood) } } : {}),
     get musicOn() { return musicOn },
     get sfxOn() { return sfxOn },
     get musicVolume() { return musicVolume },
@@ -615,6 +618,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
       }
       if (!isBattleMusicMode(mode)) return
       cinematic.sync()
+      if (opts.battleTracks && (cinematic.playingExpedition || cinematic.playingBoss)) return
       if (intensity === 'boss' && !cinematic.playingBoss) {
         if (fallbackBossId) bossScore.schedule(ctx.currentTime, tone)
         else battle.schedule(ctx.currentTime, tone)
@@ -631,6 +635,10 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
       const previous = mode
       if (previous !== nextMode && !(isBattleMusicMode(previous) && isBattleMusicMode(nextMode))) pendingSfx.clear()
       setMode(nextMode)
+      if (opts.battleTracks) {
+        if (mode === 'menu' || mode === 'result') cinematic.battle(null)
+        else if (isBattleMusicMode(mode) && previous === 'menu') cinematic.battle('exploration')
+      }
       // Level-up, treasure, pause/settings and result overlays must never truncate a cast.
       // Only leaving the expedition for Home cancels it (explicit mute/OS teardown are separate).
       if (mode === 'menu') { stopHeroCast(); bossAttacks.prepare(null) }
