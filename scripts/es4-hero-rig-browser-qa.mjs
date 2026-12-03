@@ -89,7 +89,7 @@ const stride = mode === 'review' ? JSON.parse(await readFile(
   manifestDirectory + '/shadowblade/run-stage/stride.json', 'utf8')) : undefined
 const strideRects = direction => stride?.tracks[direction === 4 ? 0 : direction]?.map(frame => frame.rect.join(',')) ?? []
 const sideStagePoses = new Set(['idle', 'windup', 'hold', 'attack', 'cast', 'special', 'dash', 'hurt', 'death', 'victory'])
-const bodyPath = (clip, pose) => clip?.hero !== 'shadowblade' ? clip?.urlPath : pose === 'run' ? stridePath
+const bodyPath = (clip, pose) => clip?.hero !== 'shadowblade' ? clip?.urlPath : pose === 'run' && (clip.direction === 0 || clip.direction === 4) ? stridePath
   : (clip.direction === 0 || clip.direction === 4) && sideStagePoses.has(pose) ? sidePath : clip?.urlPath
 const stagedBody = path => path === sidePath ? sideStage : path === stridePath ? stride : undefined
 const bodyAtlas = path => stagedBody(path) ? { hero: 'shadowblade', atlas: stagedBody(path).atlas } : manifests.get(path)
