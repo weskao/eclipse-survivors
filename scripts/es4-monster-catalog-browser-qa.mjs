@@ -8,6 +8,7 @@ const target = new URL(process.env.PREVIEW_URL ?? 'http://127.0.0.1:5173/')
 target.searchParams.set('es4HeroRigQa', '1')
 const output = process.env.MONSTER_CATALOG_QA_OUTPUT ?? 'artifacts/es4-monster-catalog'
 const requireDedicated = process.env.MONSTER_CATALOG_REQUIRE_DEDICATED === '1'
+const takeScreenshots = process.env.MONSTER_CATALOG_QA_SCREENSHOTS !== '0'
 const broken = (process.env.MONSTER_CATALOG_BREAK_NATIVE ?? '').split(',').filter(Boolean)
 const requireNative = process.env.MONSTER_CATALOG_REQUIRE_NATIVE === '1'
 const manual = target.searchParams.get('es4BossRigManualQa') === '1'
@@ -19,7 +20,6 @@ const nativeGrids = {
   phantom: '300% 300%', 'fire-imp': '300% 300%',
 }
 const requireAnimated = process.env.MONSTER_CATALOG_REQUIRE_ANIMATED === '1'
-const animatedStems = new Set(['bolt', 'necromancer', 'dark-archer', 'fire-imp', 'frost-wraith', 'crystal-sentinel'])
 const selectedProfiles = (process.env.MONSTER_CATALOG_QA_PROFILES ?? 'desktop,portrait,landscape').split(',')
 const engines = (process.env.MONSTER_CATALOG_QA_ENGINES ?? 'chromium,webkit').split(',')
 const reports = []
@@ -112,7 +112,10 @@ for (const [name, driver] of Object.entries({ chromium, webkit })) {
         const detail = dialog.locator('[data-monster-dossier-portrait] ' + selector)
         await detail.waitFor({ state: 'attached' })
         assert.equal(await detail.evaluate(portraitKey), expected, enemy + ' portrait identity')
-        const skill = dialog.locator('[data-monster-skill="' + stem + '"] img[data-es2-image-state="loaded"]')
+        const row = dialog.locator('[data-monster-skill="' + stem + '"]')
+        await row.evaluate(node => node.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' }))
+        const animatedSelector = requireAnimated && !manual && reducedMotion !== 'reduce' ? '[src*="@3x-animated.webp"]' : ''
+        const skill = row.locator('img[data-es2-image-state="loaded"]' + animatedSelector)
         await skill.waitFor({ state: 'attached' })
         const art = await skill.evaluate(async node => {
           await node.decode()
@@ -122,10 +125,10 @@ for (const [name, driver] of Object.entries({ chromium, webkit })) {
         assert.ok(!art.url.includes('/skill-icons/'), enemy + ' never uses a hero skill')
         assert.ok(reducedMotion !== 'reduce' || !art.url.endsWith('@3x-animated.webp'), enemy + ' uses still art')
         if (requireDedicated) {
-          assert.match(art.url, new RegExp('/enemy-dossier/' + stem + '@3x(?:-animated)?\\.webp$'))
+          assert.match(art.url, new RegExp('/(?:enemy-dossier/' + stem + '@3x(?:-animated)?|archive-motion/enemy/' + stem + '@3x-animated)\\.webp$'))
           assert.ok(art.width >= 132 && art.height >= 132, enemy + ' skill art covers 3× at 44 CSS px')
         }
-        if (requireAnimated && animatedStems.has(stem)) {
+        if (requireAnimated && !manual) {
           assert.equal(art.url.endsWith('@3x-animated.webp'), reducedMotion !== 'reduce', enemy + ' respects the profile motion setting')
         }
         await skill.evaluate(node => node.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' }))
@@ -145,7 +148,7 @@ for (const [name, driver] of Object.entries({ chromium, webkit })) {
       if (requireNative && !manual && reducedMotion !== 'reduce')
         assert.deepEqual([...brokenRequests].sort(), [...broken].sort(), 'corrupt-image test actually intercepted every requested source')
       assert.deepEqual(errors, [], [name, id].join('/'))
-      reports.push({ name, browserVersion: browser.version(), profile: id, width, height, locale, enemies: 15, nativePortraits: requireNative && !manual && reducedMotion !== 'reduce' ? Object.keys(nativeGrids).length - broken.length : 0, broken, requireNative, requireDedicated, requireAnimated })
+      reports.push({ name, browserVersion: browser.version(), profile: id, width, height, locale, reducedMotion, manual, enemies: 15, nativePortraits: requireNative && !manual && reducedMotion !== 'reduce' ? Object.keys(nativeGrids).length - broken.length : 0, broken, requireNative, requireDedicated, requireAnimated })
       console.log('PASS ' + name + '/' + id + ' all 15 decoded portraits and matching skill dossiers')
     } finally { await context.close() }
   })

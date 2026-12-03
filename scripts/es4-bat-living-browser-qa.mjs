@@ -10,7 +10,8 @@ url.searchParams.set('es4RigCoverageQa', '1')
 const out = process.env.ES4_ENEMY_QA_OUTPUT ?? 'artifacts/es4-bat-living'
 await mkdir(out, { recursive: true })
 const browser = engine === 'webkit' ? await webkit.launch() : await chromium.launch({
-  executablePath: process.env.CHROMIUM_PATH, args: ['--no-sandbox', '--disable-dev-shm-usage', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+  executablePath: process.env.CHROMIUM_PATH, args: ['--no-sandbox', '--disable-dev-shm-usage',
+    ...(process.env.ES4_BAT_QA_LEAN === '1' ? ['--disable-accelerated-2d-canvas', '--disable-gpu'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'])],
 })
 try {
   const results = {}
@@ -82,9 +83,14 @@ try {
         }
         const pixels=ctx.getImageData(0,0,240,210).data
         let best=-1,eyeX=-1,eyeY=-1
-        for(let y=122;y<151;y++)for(let x=Math.floor(mob.x+8);x<=mob.x+20;x++){
-          const j=(y*240+x)*4,score=pixels[j+1]+Math.min(pixels[j],pixels[j+2])*.5
-          if(pixels[j+3]>200 && score>best){best=score;eyeX=x;eyeY=y}
+        // Search the near (left) magenta eye, not a white wing glint or the farther eye.
+        for(let y=129;y<147;y++)for(let x=Math.floor(mob.x+10);x<Math.floor(mob.x+17);x++){
+          const j=(y*240+x)*4, alpha=pixels[j+3]/255
+          // Compare visible colours on the same review background. Straight RGB in
+          // partially-transparent edge pixels can otherwise pick a dim outline.
+          const r=pixels[j]*alpha+23*(1-alpha), g=pixels[j+1]*alpha+32*(1-alpha), b=pixels[j+2]*alpha+40*(1-alpha)
+          const rb=Math.min(r,b), score=rb+.35*(rb-g)
+          if(r-g>18 && b-g>20 && score>best){best=score;eyeX=x;eyeY=y}
         }
         const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',pixels)),v=>v.toString(16).padStart(2,'0')).join('')
         sc.fillStyle='#efe8da';sc.font='13px sans-serif';sc.textAlign='center';sc.fillText(label,poses.length*134+67,126)
@@ -106,7 +112,7 @@ try {
     if(cur.label==='reduced') assert.equal(cur.hash,old.hash,'Reduced Motion RGBA must not change')
     else {
       assert.notEqual(cur.hash,old.hash,cur.label)
-      assert.ok(cur.eyeX>=0 && Math.hypot(cur.eyeX-old.eyeX,cur.eyeY-old.eyeY)<=3.5,cur.label+': '+JSON.stringify([cur,old]))
+      assert.ok(cur.eyeX>=0 && Math.hypot(cur.eyeX-old.eyeX,cur.eyeY-old.eyeY)<=2,cur.label+': '+JSON.stringify([cur,old]))
     }
   }
   console.log('PASS',engine,'connected Battle ready/missing/reduced + existing death; seven deterministic pose/eye-anchor replays')
