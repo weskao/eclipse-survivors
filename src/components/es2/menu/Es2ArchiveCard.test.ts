@@ -1,10 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { mount } from '@vue/test-utils'
 import { emptyProfile } from '../../../meta/profile'
 import Es2Archive from './Es2Archive.vue'
 import Es2ArchiveCard from './Es2ArchiveCard.vue'
 import { WORLD_ART } from '../../../game/render/es2/production-world'
+import { relicArtUrl } from '../../../game/relic-art'
 
 describe('shared archive card presentation', () => {
   it('uses one centered art slot and shared detail action', async () => {
@@ -39,8 +40,8 @@ describe('shared archive card presentation', () => {
     profile.discoveredMonsters = { slime: 1, 'shadow-assassin': 1 }
     const wrapper = mount(Es2Archive, { props: { view, profile, hero: 'knight',
       relics: [
-        { id: 'known', title: 'Known', rarity: 'common', owned: true, imageSrc: WORLD_ART.ui['achievement-explorer'], effect: 'Effect' },
-        { id: 'unknown', title: 'Unknown', rarity: 'rare', owned: false, icon: '✧' },
+        { id: 'relics:frost-rune', title: 'Frost Rune', rarity: 'common', owned: true, imageSrc: WORLD_ART.ui['achievement-explorer'] },
+        { id: 'relics:vampire-fang', title: 'Vampire Fang', rarity: 'rare', owned: false, icon: '✧' },
       ] } })
     const cards = wrapper.findAll('.es2-archive-card')
     expect(cards.length).toBeGreaterThan(0)
@@ -50,9 +51,13 @@ describe('shared archive card presentation', () => {
       expect(card.get('.es2-archive-art').element.childElementCount).toBe(1)
     }
     if (view === 'relics') {
-      expect(cards[0].classes()).toContain('es2-rarity-common')
-      expect(cards[0].find('[data-es2-card-info]').exists()).toBe(true)
-      expect(cards[1].find('[data-es2-card-info]').exists()).toBe(false)
+      const known = wrapper.get('[data-relic-entry="relics:frost-rune"]')
+      const locked = wrapper.get('[data-relic-entry="relics:vampire-fang"]')
+      expect(known.classes()).toContain('es2-rarity-common')
+      expect(known.find('[data-es2-card-info]').exists()).toBe(true)
+      expect(known.get('img').attributes('src')).toBe(relicArtUrl('relics:frost-rune'))
+      expect(locked.classes()).toContain('es2-locked')
+      expect(locked.find('[data-es2-card-info]').exists()).toBe(false)
     }
     wrapper.unmount()
   })
@@ -60,7 +65,7 @@ describe('shared archive card presentation', () => {
 
 it('pins a discovered boss dossier on explicit click until outside dismissal',async()=>{
   const profile=emptyProfile()
-  profile.discoveredMonsters={'eclipse-seraph':1}
+  profile.discoveredMonsters={'eclipse-seraph':1,slime:1}
   const w=mount(Es2Archive,{attachTo:document.body,props:{view:'monsters',hero:'knight',profile}})
   try{
     const card=w.get('[data-es2-context-card="monster:eclipse-seraph"]')
@@ -72,9 +77,25 @@ it('pins a discovered boss dossier on explicit click until outside dismissal',as
     expect(dialog.querySelectorAll('[data-monster-skill]').length).toBeGreaterThan(3)
     await card.trigger('pointerout')
     expect(document.body.contains(dialog)).toBe(true)
-    dialog.closest('.es2-backdrop')?.dispatchEvent(new Event('pointerdown',{bubbles:true}))
+    const backdrop=dialog.closest<HTMLElement>('.es2-backdrop')!
+    const other=w.get('[data-es2-context-card="monster:slime"]')
+    const backgroundClick=vi.fn()
+    other.element.addEventListener('click',backgroundClick)
+    backdrop.dispatchEvent(new MouseEvent('pointerdown',{bubbles:true,button:0}))
+    await w.vm.$nextTick()
+    // Keep the actual hit target mounted through release/click, even when
+    // the click coordinates are over another archive card.
+    expect(document.body.contains(dialog)).toBe(true)
+    expect(backdrop.isConnected).toBe(true)
+    backdrop.dispatchEvent(new MouseEvent('pointerup',{bubbles:true,button:0}))
+    backdrop.click()
     await w.vm.$nextTick()
     expect(document.body.contains(dialog)).toBe(false)
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+    expect(backgroundClick).not.toHaveBeenCalled()
+    await other.trigger('click')
+    expect(backgroundClick).toHaveBeenCalledTimes(1)
+    expect(document.querySelector('[role="dialog"] [data-monster-group="slime"]')).not.toBeNull()
   }finally{w.unmount()}
 })
 

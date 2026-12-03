@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "status": "QA_PENDING",
+  "batch": 72,
+  "boss": "eclipse-seraph",
+  "phase": 2,
+  "rigId": "eclipse-seraph/phase-2",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "554031ef837889f0fd702f53ead86c33568d8030:src/assets/es2/production/bosses/eclipse-seraph-phases@3x.webp",
+  "notes": "Candidate only; runtime fit, attachment overlap, silhouettes, full native-density and natural-motion review are separate.",
+  "parts": [
+    {
+      "id": "torso",
+      "file": "torso.webp",
+      "png": "torso.png",
+      "sourcePixels": [
+        1174,
+        1240
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        1162,
+        1228
+      ],
+      "crop": [
+        46,
+        19,
+        1196,
+        1235
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "f0a2505efd1d6d3a6d0d721de2419411871caae9e60e341f958dfbaf9d3a73ff",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "geometryRef": "src/assets/es2/production/bosses/candidates/rigs/batch-42/eclipse-seraph/phase-2/torso.webp",
+      "sourceGenerationId": "exec-08fd9787-88d7-4dd5-9b6a-9ad05f22d10b",
+      "sourceSheetPixels": [
+        1254,
+        1254
+      ],
+      "sourceSheetSHA256": "9345916804140c82a7731854167845bcf99a082dc940581f8e1dd1b2fb1ef6d1",
+      "reviewNotes": "Native source pixels, dominant-alpha cleanup, 12px guard. No resizing or phase substitution.",
+      "bytes": 379180,
+      "webpSHA256": "27b10f2b0b9c31f61e64361f690c4114171a579af2c5239a10e809893806f3a8",
+      "preliminaryDensity": {
+        "sourceAlphaHeight": 1216,
+        "nominalPrototypeHeightPx": 197.064,
+        "minimumThreeTimesHeightPx": 592,
+        "referenceAlphaAspect": 1.0,
+        "candidateAlphaAspect": 0.94572,
+        "status": "HEIGHT_SCREEN_ONLY"
+      }
+    }
+  ]
+}

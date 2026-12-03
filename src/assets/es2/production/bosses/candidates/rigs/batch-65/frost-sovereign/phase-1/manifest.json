@@ -1,0 +1,81 @@
+{
+  "status": "QA_PENDING",
+  "batch": 65,
+  "boss": "frost-sovereign",
+  "phase": 1,
+  "rigId": "frost-sovereign/phase-1",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "6492f1a60884f62558a65461a34f0aece2ec2801",
+  "notes": "Alternative pair of forearms only; not a complete arm set. No scaling.",
+  "parts": [
+    {
+      "id": "fore-left",
+      "file": "fore-left.webp",
+      "png": "fore-left.png",
+      "sourcePixels": [
+        180,
+        345
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        168,
+        333
+      ],
+      "crop": [
+        65,
+        683,
+        221,
+        1004
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "a9d2d52397ec58b03168338e62f2fbebed6bd3539dab24bfb593b5d6f5a8d999",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "c96e40b2-c5db-4ef6-a730-19a4c7ca949f",
+      "sourceSheetPixels": [
+        1536,
+        1024
+      ],
+      "sourceSheetSHA256": "529cc6e629a0e7efe8ef2fce1d414e5fb8edfa2eff91930abc79c8fa20162f6b",
+      "reviewNotes": "Alternate forearm; ice armor is more pronounced than canonical P1, review silhouette. Grip and elbow unapproved.",
+      "bytes": 18358,
+      "webpSHA256": "d1bcf68183c1a787a3230bfcbf48c0b1003e9c84886aba47be554815e2e87138"
+    },
+    {
+      "id": "fore-right",
+      "file": "fore-right.webp",
+      "png": "fore-right.png",
+      "sourcePixels": [
+        180,
+        344
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        168,
+        332
+      ],
+      "crop": [
+        308,
+        684,
+        464,
+        1004
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "402eaf03873da391b9ad325dfd58b0d914c7cee3c56683ea23fb32e0bf70d4f7",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "c96e40b2-c5db-4ef6-a730-19a4c7ca949f",
+      "sourceSheetPixels": [
+        1536,
+        1024
+      ],
+      "sourceSheetSHA256": "529cc6e629a0e7efe8ef2fce1d414e5fb8edfa2eff91930abc79c8fa20162f6b",
+      "reviewNotes": "Alternate forearm; ice armor is more pronounced than canonical P1, review silhouette. Grip and elbow unapproved.",
+      "bytes": 18468,
+      "webpSHA256": "b9191168a7e487a69fc359df9f79bf4370dc3a33bc4de88d78d85b4aaa033e7d"
+    }
+  ]
+}

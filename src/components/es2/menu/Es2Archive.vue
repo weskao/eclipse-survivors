@@ -3,6 +3,9 @@ import { t } from '../../../i18n'
 import { computed } from 'vue'
 import { ART_URLS } from '../../../game/art'
 import { skillImageSrc } from '../../../game/ui-art'
+import { RELICS, RELIC_RARITY_LABELS } from '../../../game/content/relics/catalog'
+import { relicArtUrl } from '../../../game/relic-art'
+import { vImageShimmer } from '../../shared/image-shimmer'
 import { ACHIEVEMENTS } from '../../../meta/achievements'
 import { COSMETICS, cosmeticStyle } from '../../../meta/cosmetics'
 import { ACHIEVEMENTS as META_ACHIEVEMENTS } from '../../../game/content/meta/catalog'
@@ -36,6 +39,19 @@ const emit = defineEmits<{
   talent: [id:string,rank:number]; attune: [universal:string[],signature:string|null,resonance:string|null]
 }>()
 const entries = computed(() => encyclopedia(props.profile))
+// The vault is an encyclopedia, not the transient combat inventory. A ready
+// account's settled discoveries are authoritative; legacy hosts without a
+// meta store may still supply their current run's owned entries.
+const relicEntries = computed(() => {
+  const saved = new Set(props.metaStatus === 'blocked' ? [] : props.metaState?.discoveries.relics ?? [])
+  const live = new Map((props.relics ?? []).map(relic => [relic.id, relic]))
+  const hasMeta = !!props.metaStatus || !!props.metaState
+  return RELICS.map(relic => ({
+    ...relic,
+    owned: saved.has(relic.id) || (!hasMeta && live.get(relic.id)?.owned === true),
+    imageSrc: relicArtUrl(relic.id),
+  }))
+})
 // Count exactly the same catalog entries that the player can see.
 // The compatibility profile also contains newer meta achievements.
 const achievements = computed(() => ACHIEVEMENTS.map(entry => ({
@@ -44,6 +60,7 @@ const achievements = computed(() => ACHIEVEMENTS.map(entry => ({
 // Each numerator uses the same discovery predicate as its rendered cards.
 const collectionProgress = computed(() => {
   switch (props.view) {
+    case 'relics': return { count: relicEntries.value.filter(entry => entry.owned).length, total: relicEntries.value.length, label: '已收錄' }
     case 'monsters': return { count: entries.value.monsters.filter(entry => !!entry.count).length, total: entries.value.monsters.length, label: '已收錄' }
     case 'skills': return { count: entries.value.abilities.filter(entry => entry.discovered).length, total: entries.value.abilities.length, label: '已覺醒' }
     case 'achievements': return { count: achievements.value.filter(entry => entry.unlocked).length, total: achievements.value.length, label: '已達成' }
@@ -53,11 +70,15 @@ const collectionProgress = computed(() => {
 const emptyMeta = createMetaState()
 const cardDetails = computed<Record<string, CardDetail>>(() => {
   const result: Record<string, CardDetail> = {}
-  for (const relic of props.relics ?? []) {
+  for (const relic of relicEntries.value) {
     if (!relic.owned) continue
-    const description = t(relic.effect ?? relic.description ?? '')
-    if (description) result['relic:' + relic.id] = { title: t(relic.title), description,
-      lines: relic.description && t(relic.description) !== description ? [t(relic.description)] : [] }
+    result['relic:' + relic.id] = {
+      title: t(relic.title), description: t(relic.description), subtitle: t(RELIC_RARITY_LABELS[relic.rarity]),
+      lines: [
+        t('最大疊加層數：{count}', { count: relic.maxStacks }),
+        ...(relic.cursed ? [t('⚠ 詛咒遺物：包含負面代價')] : []),
+      ],
+    }
   }
   for (const mob of entries.value.monsters) {
     if (!mob.count) continue
@@ -165,15 +186,15 @@ const achievementArt: Record<string, string> = {
       <button v-if="!training" class="es2-danger" type="button" @click="emit('reset')">{{ t("重置永久進度…") }}</button>
     </section>
     <section v-else-if="view === 'relics'" class="es2-archive-section" :aria-label="t('聖物庫')">
-      <div v-if="relics?.length" class="es2-archive-grid"><Es2ArchiveCard v-for="relic in relics" :key="relic.id" :class="`es2-rarity-${relic.rarity ?? 'common'}`"
-        :title="t(relic.owned ? relic.title : '未知聖物')" :detail-id="cardDetails['relic:' + relic.id] ? 'relic:' + relic.id : undefined" @open="open">
+      <div class="es2-archive-grid"><Es2ArchiveCard v-for="relic in relicEntries" :key="relic.id" :data-relic-entry="relic.id"
+        :class="relic.owned ? `es2-rarity-${relic.rarity}` : 'es2-locked'"
+        :title="t(relic.owned ? relic.title : '未知聖物')" :detail-id="relic.owned ? 'relic:' + relic.id : undefined" @open="open">
         <template #art>
-          <img v-if="relic.imageSrc" :src="relic.imageSrc" :alt="t('{name} 插畫', { name: t(relic.title) })" loading="lazy" decoding="async" />
-          <span v-else class="es2-archive-glyph">{{ relic.icon ?? '✧' }}</span>
+          <img v-if="relic.owned && relic.imageSrc" v-image-shimmer="relic.imageSrc" :src="relic.imageSrc" :alt="t('{name} 插畫', { name: t(relic.title) })" loading="lazy" decoding="async" />
+          <span v-else class="es2-archive-glyph" aria-hidden="true">{{ relic.owned ? relic.icon : '?' }}</span>
         </template>
         <p v-if="!relic.owned">{{ t('尚未發現') }}</p>
       </Es2ArchiveCard></div>
-      <p v-else class="es2-empty">{{ t("遠征中發現的聖物將顯示於此。尚無聖物資料可供展示。") }}</p>
     </section>
     <section v-else-if="view === 'monsters'" class="es2-archive-section" :aria-label="t('魔物圖鑑')">
       <div class="es2-archive-grid"><Es2ArchiveCard v-for="mob in entries.monsters" :key="mob.id" :class="{ 'es2-locked': !mob.count }"

@@ -1,0 +1,149 @@
+{
+  "status": "QA_PENDING",
+  "batch": 65,
+  "boss": "abyss-monarch",
+  "phase": 1,
+  "rigId": "abyss-monarch/phase-1",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "6492f1a60884f62558a65461a34f0aece2ec2801",
+  "notes": "Alternative paired arms. Alpha cleanup may lose fine edges. Do not overlay earlier arms.",
+  "parts": [
+    {
+      "id": "upper-left",
+      "file": "upper-left.webp",
+      "png": "upper-left.png",
+      "sourcePixels": [
+        471,
+        678
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        459,
+        666
+      ],
+      "crop": [
+        108,
+        2,
+        555,
+        656
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "8156c212e7c8c741964476b057a0cc2ee097e77bdd4dbfb3d60d20272ec255c0",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "ddcb51f7-0133-4dd7-b33e-f5da5aef6188",
+      "sourceSheetPixels": [
+        1254,
+        1254
+      ],
+      "sourceSheetSHA256": "7257b1432b42dc1e5ef1c25bff3e306c42672dbb2c129ab1f490dad066ed6cce",
+      "reviewNotes": "Alternative high resolution arm, connected alpha >=128 and 2px fringe >=96; no interpolation. Joint direction and length unapproved.",
+      "bytes": 48982,
+      "webpSHA256": "1837736f0655419c68dcb31876bd3a150e2038ac1f1a9af5c3cf3524174cb394"
+    },
+    {
+      "id": "upper-right",
+      "file": "upper-right.webp",
+      "png": "upper-right.png",
+      "sourcePixels": [
+        447,
+        657
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        435,
+        645
+      ],
+      "crop": [
+        695,
+        3,
+        1118,
+        636
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "20ffbfcfca601b3ff760a7030af56f8d18040ba5172ce545ba53278e1a6970d9",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "ddcb51f7-0133-4dd7-b33e-f5da5aef6188",
+      "sourceSheetPixels": [
+        1254,
+        1254
+      ],
+      "sourceSheetSHA256": "7257b1432b42dc1e5ef1c25bff3e306c42672dbb2c129ab1f490dad066ed6cce",
+      "reviewNotes": "Alternative high resolution arm, connected alpha >=128 and 2px fringe >=96; no interpolation. Joint direction and length unapproved.",
+      "bytes": 45984,
+      "webpSHA256": "b91bdf7c310128a980c88edee9389d5cc03fb9a211037b0f76a5f0e3249c80e9"
+    },
+    {
+      "id": "fore-left",
+      "file": "fore-left.webp",
+      "png": "fore-left.png",
+      "sourcePixels": [
+        483,
+        642
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        471,
+        630
+      ],
+      "crop": [
+        93,
+        630,
+        552,
+        1248
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "7fdc1e23d882e8953bd4b61076a76a9e7d7b7176cced179b82abdbd44dedf5b9",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "ddcb51f7-0133-4dd7-b33e-f5da5aef6188",
+      "sourceSheetPixels": [
+        1254,
+        1254
+      ],
+      "sourceSheetSHA256": "7257b1432b42dc1e5ef1c25bff3e306c42672dbb2c129ab1f490dad066ed6cce",
+      "reviewNotes": "Alternative high resolution arm, connected alpha >=128 and 2px fringe >=96; no interpolation. Joint direction and length unapproved.",
+      "bytes": 31392,
+      "webpSHA256": "f84d09f047f73009141f6fd00bc33260b52fb22b7e99493ab61d0c93ccd49f73"
+    },
+    {
+      "id": "fore-right",
+      "file": "fore-right.webp",
+      "png": "fore-right.png",
+      "sourcePixels": [
+        479,
+        639
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        467,
+        627
+      ],
+      "crop": [
+        706,
+        635,
+        1161,
+        1250
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "230212e4044ef340e4d57ffcac9035bbb75153ebd96a0c387078ee88c7b91cfd",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "ddcb51f7-0133-4dd7-b33e-f5da5aef6188",
+      "sourceSheetPixels": [
+        1254,
+        1254
+      ],
+      "sourceSheetSHA256": "7257b1432b42dc1e5ef1c25bff3e306c42672dbb2c129ab1f490dad066ed6cce",
+      "reviewNotes": "Alternative high resolution arm, connected alpha >=128 and 2px fringe >=96; no interpolation. Joint direction and length unapproved.",
+      "bytes": 30812,
+      "webpSHA256": "c876545a354b1cdb9acab4f84afce3b8f4a5e86ebd6c4c02baf2e7f52e9dd8c6"
+    }
+  ]
+}
