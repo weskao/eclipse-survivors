@@ -1840,6 +1840,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       unlisten()
       bossRigQaFrame = null
       enemyRigQa = undefined
+      stagedEnemyCoverageQa = undefined
       heroRigPaintFrame = -1
       bossRigCandidateQa = null
       bossP2ArtActorQa = undefined
@@ -2057,6 +2058,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     openSettings,
     closeSettings,
     goMenu: () => {
+      stagedEnemyCoverageQa = undefined
       if (s.mode !== 'menu') audio.playSfx('scene')
       ui.worldEventChoice = null
       ui.worldEventMarkers = []

@@ -47,6 +47,8 @@ assert.ok(files.every(file => !/-death-dissolve@3x-.*\.webp$/.test(file)),
 // Hashed imports flatten candidates/ paths, so match the provenance file names directly.
 assert.ok(files.every(file => !/-death-candidate@3x-.*\.webp$/.test(file)),
   'Review-only faction death candidates must not ship')
+assert.ok(files.every(file => !/^frost-wraith-6poses-3x2-master-1536x1024(?:-[^/]+)?\.png$/i.test(file)),
+  'The original Frost Wraith PNG is archival; the runtime uses lossless WebP')
 assert.ok(files.every(file => !/-(?:preferred-source|generated-original|latest-authored-\d+px-animated)-[^/]*\.(?:png|webp)$/.test(file)),
   'Source-only provenance and review-only art must not ship')
 assert.ok(files.every(file => !file.includes('-QA-PENDING')),

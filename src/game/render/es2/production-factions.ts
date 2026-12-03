@@ -3,7 +3,7 @@ import { drawEnergyMissile } from '../energy-art'
 import { applyEnemyDeathPose, applyEnemyPose, applyEnemyRecoil, enemyWeight } from '../enemy-motion'
 import { ENEMY_DEFINITIONS, type FactionKind } from '../../content/enemies/definitions'
 import assassinMasterUrl from '../../../assets/es2/production/enemies/masters/shadow-assassin-6-poses-3x2-master-1536x1024.webp?url'
-import frostWraithMasterUrl from '../../../assets/es2/production/enemies/masters/frost-wraith-6poses-3x2-master-1536x1024.png?url'
+import frostWraithMasterUrl from '../../../assets/es2/production/enemies/masters/frost-wraith-6poses-3x2-master-1536x1024.webp?url'
 import { factionPoseFrame, type FactionRuntime } from '../../content/enemies/runtime'
 import type { GameState } from '../../types'
 import { WORLD_ART } from './production-world'
@@ -12,7 +12,9 @@ import type { Ctx2D } from '../ctx'
 import { drawEnemyHealthBar, sampleHealthBar, shouldShowHealthBar, type HealthBarMotion, type HealthBarTarget } from '../health-bars'
 import { type ProjectileSprites, type ProjectileArtId } from '../projectile-art'
 
-export type FactionArtwork = Record<FactionKind, { body: HTMLImageElement; telegraph: HTMLImageElement; highResBody?: HTMLImageElement; death?: HTMLImageElement }>
+export interface FactionReviewGrid { cell: number; columns: number; frames: 6 | 7 }
+export type FactionArtwork = Record<FactionKind, { body: HTMLImageElement; telegraph: HTMLImageElement; highResBody?: HTMLImageElement;
+  livingReview?: FactionReviewGrid & { image: HTMLImageElement }; death?: HTMLImageElement }>
 
 /** Only existing authentic 512px 3×2 source grids: never upscale undersized strips. */
 export const FACTION_MASTER_URLS: Readonly<Partial<Record<FactionKind, string>>> = {
@@ -37,6 +39,13 @@ export const FACTION_VISUAL_SIZE: Readonly<Record<FactionKind, number>> = {
   'crystal-sentinel': 198,
 }
 
+function reviewGridReady(kind: FactionKind, {cell,columns,frames,image}: FactionReviewGrid & {image: HTMLImageElement}): boolean {
+  return image.complete && Number.isInteger(cell) && cell >= FACTION_VISUAL_SIZE[kind] * 3 &&
+    (columns === 3 || columns === 4) && (frames === 6 || frames === 7) &&
+    image.naturalWidth === cell * columns && image.naturalHeight === cell * Math.ceil(frames / columns) &&
+    image.naturalWidth <= 4096 && image.naturalHeight <= 4096
+}
+
 /** Bounds computed once rather than scanning sizes in the hot draw loop. */
 /** One decode per art asset on game mount, no new Image allocations in the rAF loop. */
 export function loadProductionFactionArt(makeImage: () => HTMLImageElement = () => new Image()): FactionArtwork {
@@ -59,23 +68,48 @@ export function loadProductionFactionArt(makeImage: () => HTMLImageElement = () 
 
 // Candidate-only WebPs: never load or emit them in a production build.
 const factionDeathReviewLoaders = import.meta.env.DEV
-  ? import.meta.glob('../../../assets/es3/production/enemies/candidates/faction-death-batch-02/*-death-candidate@3x.webp', {
+  ? import.meta.glob('../../../assets/es3/production/enemies/candidates/{faction-death-batch-02,faction-death-crystal-face-repair-2026-12-03}/*-death-candidate@3x.webp', {
     query: '?url', import: 'default',
   }) as Record<string, () => Promise<string>>
   : {}
+
+// The renderer owns the decoded images; only a currently loading request
+// needs a cache entry. A failed asset can be retried explicitly without
+// re-decoding the rest or retaining released renderers.
+const factionDeathReviewPending = new WeakMap<FactionArtwork, Promise<void>>()
 
 export async function loadFactionDeathReviewArt(
   art: FactionArtwork, makeImage: () => HTMLImageElement = () => new Image(),
 ): Promise<void> {
   if (!import.meta.env.DEV) return
-  await Promise.all((Object.keys(ENEMY_DEFINITIONS) as FactionKind[]).map(async kind => {
-    const load = factionDeathReviewLoaders['../../../assets/es3/production/enemies/candidates/faction-death-batch-02/' + kind + '-death-candidate@3x.webp']
-    if (!load) return
-    const image = makeImage()
-    image.src = await load()
-    await image.decode()
-    if (image.naturalWidth === 1254 && image.naturalHeight === 1254) art[kind].death = image
-  }))
+  const pending = factionDeathReviewPending.get(art)
+  if (pending) return pending
+  const loading = Promise.all((Object.keys(ENEMY_DEFINITIONS) as FactionKind[]).map(async kind => {
+    const pair = art[kind]
+    if (pair.death) return
+    const original = factionDeathReviewLoaders['../../../assets/es3/production/enemies/candidates/faction-death-batch-02/' + kind + '-death-candidate@3x.webp']
+    const preferred = kind === 'crystal-sentinel'
+      ? factionDeathReviewLoaders['../../../assets/es3/production/enemies/candidates/faction-death-crystal-face-repair-2026-12-03/crystal-sentinel-face-repair-death-candidate@3x.webp']
+      : undefined
+    for (const load of [preferred, original]) {
+      if (!load) continue
+      try {
+        const image = makeImage()
+        image.src = await load()
+        await image.decode()
+        if (image.complete && image.naturalWidth === 1254 && image.naturalHeight === 1254) {
+          pair.death = image
+          return
+        }
+      } catch { /* Try the original atlas or keep the same-species fallback. */ }
+    }
+  })).then(() => {})
+  factionDeathReviewPending.set(art, loading)
+  try {
+    await loading
+  } finally {
+    factionDeathReviewPending.delete(art)
+  }
 }
 
 const ready = (image: HTMLImageElement | undefined, columns = 1): image is HTMLImageElement =>
@@ -129,8 +163,13 @@ export function drawLiveFactionArt(
         continue
       }
     }
-    if (!masterReady && !ready(body, 6)) continue
-    const frame = dying ? 4 : !reducedMotion && enemy.visualHold && enemy.visualFrame !== undefined ? enemy.visualFrame : factionPoseFrame(enemy, reducedMotion ? 0 : state.worldClock)
+    const candidate = pair?.livingReview
+    const review = import.meta.env.DEV && enemyRig && !reducedMotion && !dying &&
+      candidate && reviewGridReady(enemy.kind,candidate) ? candidate : undefined
+    const source = review?.image ?? (masterReady && master ? master : ready(body,6) ? body : undefined)
+    if (!source) continue
+    const frame = dying ? 4 : review?.frames === 7 && (enemy.hitTime ?? 0) > .09 ? 6
+      : !reducedMotion && enemy.visualHold && enemy.visualFrame !== undefined ? enemy.visualFrame : factionPoseFrame(enemy, reducedMotion ? 0 : state.worldClock)
     const h = size // Preserve square source-cell proportions and the existing feet anchor.
     ctx.save()
     ctx.translate(x, y)
@@ -147,22 +186,16 @@ export function drawLiveFactionArt(
     // These 6-frame strips share one artist-authored facing. This mirroring is
     // separate from the 8-direction hero atlas, which must NEVER be mirrored.
     if (enemy.facingX < 0) ctx.scale(-1, 1)
-    const source = masterReady && master ? master : body
-    const cell = masterReady ? 512 : body?.naturalHeight ?? 0
-    const sourceX = masterReady ? (frame % 3) * cell : frame * cell
-    const sourceY = masterReady ? Math.floor(frame / 3) * cell : 0
-    const rigDrawn = import.meta.env.DEV && !!(enemyRig && source && !reducedMotion &&
+    const cell = review?.cell ?? (masterReady ? 512 : source.naturalHeight)
+    const columns = review?.columns ?? (masterReady ? 3 : 6)
+    const sourceX = (frame % columns) * cell
+    const sourceY = Math.floor(frame / columns) * cell
+    const rigDrawn = import.meta.env.DEV && !!(enemyRig && !reducedMotion &&
       enemyRig.draw(ctx, enemy, { kind: enemy.kind, clock: state.worldClock, state: enemy.state, hit: enemy.hitTime ?? 0,
         direction: (enemy.hitX ?? 0) * enemy.facingX, death: dying ? 1 - (enemy.deathVisual ?? 0) / (enemy.deathVisualTotal ?? .28) : 0 },
       source, sourceX, sourceY, cell, cell, -size / 2, -h + 5, size, h))
-    if (!rigDrawn && masterReady && master) {
-      // Master grid: 3 columns × 2 rows, 512px full-detail authored frames.
-      const cell = 512
-      ctx.drawImage(master, (frame % 3) * cell, Math.floor(frame / 3) * cell,
-        cell, cell, -size / 2, -h + 5, size, h)
-    } else if (!rigDrawn && body) {
-      const sourceSide = body.naturalHeight
-      ctx.drawImage(body, frame * sourceSide, 0, sourceSide, sourceSide, -size / 2, -h + 5, size, h)
+    if (!rigDrawn) {
+      ctx.drawImage(source, sourceX, sourceY, cell, cell, -size / 2, -h + 5, size, h)
     }
     if (!dying && enemy.state === 'windup' && pair && ready(pair.telegraph)) {
       // Decorative cue only; the true world-sized hitbox is drawn above.

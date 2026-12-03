@@ -4,7 +4,7 @@ import { cleanupFactionEnemies, createFactionRuntime, damageFactionEnemy, spawnF
 import { ENEMY_DEFINITIONS, type FactionKind } from '../../content/enemies/definitions'
 import { createFakeCtx } from '../fakes'
 import type { EnemyRigReview } from '../enemy-skeleton-review'
-import { drawLiveFactionArt, loadProductionFactionArt, FACTION_VISUAL_SIZE, type FactionArtwork } from './production-factions'
+import { drawLiveFactionArt, loadFactionDeathReviewArt, loadProductionFactionArt, FACTION_VISUAL_SIZE, type FactionArtwork } from './production-factions'
 
 const loaded = (w:number,h:number):HTMLImageElement => ({complete:true,naturalWidth:w,naturalHeight:h}) as HTMLImageElement
 
@@ -74,7 +74,9 @@ describe('ten live faction sprites use exact six-cell art on the world Canvas', 
     }) as unknown as HTMLImageElement
     const sources = loadProductionFactionArt(made)
     expect(sources['frost-wraith'].highResBody).toBeDefined()
-    expect(assigned.some(url => url.includes('frost-wraith-6poses-3x2-master'))).toBe(true)
+    expect(assigned.filter(url => url.includes('frost-wraith-6poses-3x2-master'))).toEqual([
+      expect.stringMatching(/frost-wraith-6poses-3x2-master-1536x1024(?:-[^/]+)?\.webp$/),
+    ])
     expect(assigned).toHaveLength(22) // 10 body + 10 cues + 2 genuine masters
   })
 
@@ -308,4 +310,88 @@ it('does not preload review textures on the default path', () => {
   const art = loadProductionFactionArt(make)
   expect(Object.values(art).every(pair => !pair.death)).toBe(true)
   expect(assigned).toHaveLength(22)
+})
+
+
+it('shares one in-flight review texture load across concurrent requests for the same renderer', async () => {
+  const makeBase = () => ({ src: '' }) as HTMLImageElement
+  const art = loadProductionFactionArt(makeBase)
+  const makeDeath = vi.fn(() => ({ ...loaded(1254, 1254), src: '', decode: vi.fn(async () => {}) }) as HTMLImageElement)
+  await Promise.all([loadFactionDeathReviewArt(art, makeDeath), loadFactionDeathReviewArt(art, makeDeath)])
+  await loadFactionDeathReviewArt(art, makeDeath)
+  expect(makeDeath).toHaveBeenCalledTimes(10)
+  for (const [kind, pair] of Object.entries(art)) {
+    expect(pair.death?.src).toContain(kind === 'crystal-sentinel'
+      ? '/crystal-sentinel-face-repair-death-candidate@3x.webp'
+      : '/' + kind + '-death-candidate@3x.webp')
+  }
+})
+
+it('keeps all healthy death textures if one fails decoding or returns an invalid atlas', async () => {
+  const art = loadProductionFactionArt(() => ({ src: '' }) as HTMLImageElement)
+  let recovered = false
+  const makeDeath = vi.fn(() => {
+    const image = {
+      complete: true,
+      src: '',
+      get naturalWidth() { return !recovered && this.src.includes('/frost-wraith-') ? 1253 : 1254 },
+      naturalHeight: 1254,
+      async decode() {
+        if (!recovered && this.src.includes('/dark-archer-')) throw new Error('decode failed')
+      },
+    }
+    return image as HTMLImageElement
+  })
+  await loadFactionDeathReviewArt(art, makeDeath)
+  expect(Object.values(art).filter(pair => pair.death)).toHaveLength(8)
+  expect(art['dark-archer'].death).toBeUndefined()
+  expect(art['frost-wraith'].death).toBeUndefined()
+  recovered = true
+  await loadFactionDeathReviewArt(art, makeDeath)
+  expect(makeDeath).toHaveBeenCalledTimes(12)
+  expect(Object.values(art).filter(pair => pair.death)).toHaveLength(10)
+})
+
+
+it('falls back to original Batch 02 Crystal Sentinel if its DEV face repair does not decode', async () => {
+  const art = loadProductionFactionArt(() => ({ src: '' }) as HTMLImageElement)
+  const makeDeath = vi.fn(() => ({
+    ...loaded(1254, 1254),
+    src: '',
+    async decode() {
+      if (this.src.includes('/crystal-sentinel-face-repair-')) throw new Error('repair unavailable')
+    },
+  }) as HTMLImageElement)
+  await loadFactionDeathReviewArt(art, makeDeath)
+  expect(makeDeath).toHaveBeenCalledTimes(11)
+  expect(art['crystal-sentinel'].death?.src).toContain('/faction-death-batch-02/crystal-sentinel-death-candidate@3x.webp')
+})
+
+it.each([
+  ['windup', 0, 2],
+  ['attack', 0, 3],
+  ['recover', 0, 4],
+  ['phase', 0, 5],
+  ['recover', .12, 6],
+] as const)('selects one validated native review cell for %s (%f hit)', (pose, hit, frame) => {
+  const state=createState(); resetRun(state); state.W=900; state.H=600
+  const runtime=createFactionRuntime(), kind='necromancer'
+  const enemy=spawnFactionEnemy(runtime,kind,120,150)!
+  enemy.state=pose; enemy.hitTime=hit
+  const old=loaded(1296,216), native=loaded(2560,1280)
+  const images={ [kind]:{body:old,telegraph:loaded(96,96),livingReview:{image:native,cell:640,columns:4,frames:7}} } satisfies Partial<FactionArtwork>
+  const calls: unknown[][]=[]
+  const {ctx}=createFakeCtx()
+  ctx.drawImage=(...args: unknown[])=>{calls.push(args)}
+  const rig={draw:()=>false,startFrame(){},painted:{}} satisfies EnemyRigReview
+  expect(drawLiveFactionArt(ctx,state,runtime,images,0,0,undefined,false,false,false,rig)).toBe(1)
+  expect(calls.filter(args=>args[0]===native).map(args=>args.slice(1,5))).toEqual([[frame%4*640,Math.floor(frame/4)*640,640,640]])
+  expect(calls.some(args=>args[0]===old)).toBe(false)
+  for (const [enabled,reduced,malformed] of [[false,false,false],[true,true,false],[true,false,true]] as const) {
+    if(malformed) images[kind].livingReview!.image=loaded(2559,1280)
+    calls.length=0
+    expect(drawLiveFactionArt(ctx,state,runtime,images,0,0,undefined,reduced,false,false,enabled?rig:undefined)).toBe(1)
+    expect(calls.some(args=>args[0]===old)).toBe(true)
+    expect(calls.some(args=>args[0]===native)).toBe(false)
+  }
 })
