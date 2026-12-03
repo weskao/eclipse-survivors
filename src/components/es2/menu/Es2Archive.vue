@@ -118,12 +118,12 @@ function unlockCondition(id: CosmeticId): string | undefined {
 }
 const legacyNodes = computed(() => legacyHallNodes(props.profile))
 const achievementArt: Record<string, string> = {
-  'first-blood': WORLD_ART.ui['achievement-flawless'],
-  'first-victory': WORLD_ART.ui['achievement-explorer'],
-  'monster-hunter': WORLD_ART.ui['achievement-collector'],
-  'boss-slayer': WORLD_ART.ui['achievement-boss'],
-  'survivor': WORLD_ART.ui['achievement-survivor'],
-  'three-heroes': WORLD_ART.ui['achievement-evolution'],
+  'first-blood': new URL('../../../assets/es2/production/achievement-dossier/first-blood@3x.webp', import.meta.url).href,
+  'first-victory': new URL('../../../assets/es2/production/achievement-dossier/first-victory@3x.webp', import.meta.url).href,
+  'monster-hunter': new URL('../../../assets/es2/production/achievement-dossier/monster-hunter@3x.webp', import.meta.url).href,
+  'boss-slayer': new URL('../../../assets/es2/production/achievement-dossier/boss-slayer@3x.webp', import.meta.url).href,
+  'survivor': new URL('../../../assets/es2/production/achievement-dossier/survivor@3x.webp', import.meta.url).href,
+  'three-heroes': new URL('../../../assets/es2/production/achievement-dossier/three-heroes@3x.webp', import.meta.url).href,
 }
 </script>
 <template>
