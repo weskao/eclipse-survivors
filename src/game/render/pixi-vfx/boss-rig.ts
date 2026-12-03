@@ -1,4 +1,5 @@
 import type { BossBodyMotion, BossSnapshot } from '../../content/bosses/controller'
+import { sampleBossRigGesture } from './boss-rig-gesture'
 
 export const ABYSS_RIG_PARTS = ['head', 'torso', 'cloak', 'upper-left', 'fore-left', 'upper-right', 'fore-right', 'crescent', 'orb'] as const
 export const FROST_RIG_PARTS = ['head', 'torso', 'cloak', 'upper-left', 'fore-left', 'upper-right', 'fore-right', 'staff', 'crystal'] as const
@@ -14,19 +15,88 @@ export const SERAPH_HALO_PARTS = ['head-no-halo', 'halo'] as const
 export function hasRigParts(parts: readonly BossRigPart[], has: (part: BossRigPart) => boolean): boolean {
   return parts.every(has)
 }
-export type BossRigPart = typeof ABYSS_RIG_PARTS[number] | typeof FROST_RIG_PARTS[number] | typeof TITAN_RIG_PARTS[number] | typeof SERAPH_RIG_PARTS[number] | typeof SERAPH_SEGMENTED_WINGS[number] | typeof TITAN_SEGMENTED_LEGS[number] | typeof ABYSS_CLOTH_PARTS[number] | typeof SERAPH_HALO_PARTS[number] | 'robe-back'
+export type BossRigPart = typeof ABYSS_RIG_PARTS[number] | typeof FROST_RIG_PARTS[number] | typeof TITAN_RIG_PARTS[number] | typeof SERAPH_RIG_PARTS[number] | typeof SERAPH_SEGMENTED_WINGS[number] | typeof TITAN_SEGMENTED_LEGS[number] | typeof ABYSS_CLOTH_PARTS[number] | typeof SERAPH_HALO_PARTS[number] | 'robe-back' | 'crescent-left' | 'crescent-right' | 'robe-front'
 export type BossRigId = 'abyss-monarch/phase-2' | 'frost-sovereign/phase-2' | 'infernal-titan/phase-2' | 'eclipse-seraph/phase-2'
+export type SeraphBossRigCandidateId = 'eclipse-seraph/phase-1' | 'eclipse-seraph/phase-3'
+export type AbyssBossRigCandidateId = 'abyss-monarch/phase-1' | 'abyss-monarch/phase-3'
+export type TitanBossRigCandidateId = 'infernal-titan/phase-1' | 'infernal-titan/phase-3'
+export type FrostBossRigCandidateId = 'frost-sovereign/phase-1' | 'frost-sovereign/phase-3'
+export type BossRigCandidateId = SeraphBossRigCandidateId | AbyssBossRigCandidateId | TitanBossRigCandidateId | FrostBossRigCandidateId
+export type BossRigRenderId = BossRigId | BossRigCandidateId
+
+export function supportsBossP2ArtQa(id: BossSnapshot['id']): boolean {
+  return id === 'abyss-monarch' || id === 'eclipse-seraph' || id === 'frost-sovereign'
+}
+
+export function bossRigPrototypeIdFor(id: BossSnapshot['id']): BossRigId | null {
+  if (id === 'abyss-monarch' || id === 'frost-sovereign' || id === 'infernal-titan' || id === 'eclipse-seraph')
+    return `${id}/phase-2`
+  return null
+}
+
+export function bossRigCandidateIdFor(boss: BossSnapshot['id'], phase: BossSnapshot['phase']): BossRigCandidateId | null {
+  if ((boss !== 'eclipse-seraph' && boss !== 'abyss-monarch' && boss !== 'infernal-titan' && boss !== 'frost-sovereign') || (phase !== 1 && phase !== 3)) return null
+  return `${boss}/phase-${phase}`
+}
+export function bossRigPhaseIdFor(id: BossSnapshot['id'], phase: BossSnapshot['phase']): BossRigRenderId | null {
+  return phase === 2 ? bossRigPrototypeIdFor(id) : bossRigCandidateIdFor(id, phase)
+}
+
+export function isSeraphBossRigCandidate(id: BossRigRenderId): id is SeraphBossRigCandidateId {
+  return id === 'eclipse-seraph/phase-1' || id === 'eclipse-seraph/phase-3'
+}
+export function isAbyssBossRigCandidate(id: BossRigRenderId): id is AbyssBossRigCandidateId {
+  return id === 'abyss-monarch/phase-1' || id === 'abyss-monarch/phase-3'
+}
+export function isTitanBossRigCandidate(id: BossRigRenderId): id is TitanBossRigCandidateId {
+  return id === 'infernal-titan/phase-1' || id === 'infernal-titan/phase-3'
+}
+export function isFrostBossRigCandidate(id: BossRigRenderId): id is FrostBossRigCandidateId {
+  return id === 'frost-sovereign/phase-1' || id === 'frost-sovereign/phase-3'
+}
+export function isBossRigCandidate(id: BossRigRenderId): id is BossRigCandidateId {
+  return isSeraphBossRigCandidate(id) || isAbyssBossRigCandidate(id) || isTitanBossRigCandidate(id) || isFrostBossRigCandidate(id)
+}
+
+export function selectBossRigCandidate(
+  requested: BossRigCandidateId | undefined, reduced: boolean, snapshot: BossSnapshot,
+): BossRigCandidateId | null {
+  const body = snapshot.bodyMotion
+  if (!import.meta.env.DEV || !requested || reduced ||
+      !body || !Number.isFinite(body.progress) || body.phase !== snapshot.phase ||
+      body.pose === 'death' || body.pose === 'transform') return null
+  return bossRigCandidateIdFor(snapshot.id, snapshot.phase) === requested ? requested : null
+}
+
+/** Explicit DEV candidate selection is never inferred from the persisted preference. */
+export function selectBossRigForFrame(
+  enabled: boolean, reduced: boolean, snapshot: BossSnapshot, candidate?: BossRigCandidateId, finalTransformQa = false, defeatRigQa?: BossRigRenderId, entryTransformQa?: BossRigId | false, bossP2ArtQa = false,
+): BossRigRenderId | null {
+  const body = snapshot.bodyMotion
+  if (import.meta.env.DEV && bossP2ArtQa && (!supportsBossP2ArtQa(snapshot.id) || snapshot.phase !== 2)) return null
+  if (import.meta.env.DEV && !reduced && defeatRigQa && body?.pose === 'death' &&
+      body.phase === snapshot.phase && defeatRigQa === bossRigPhaseIdFor(snapshot.id, snapshot.phase) &&
+      Number.isFinite(body.progress) && body.progress >= 0 && body.progress <= 1) return defeatRigQa
+  if (import.meta.env.DEV && !reduced && snapshot.phase === 3 && body?.phase === 3 &&
+      finalTransformQa && body.pose === 'transform' &&
+      Number.isFinite(body.progress) && body.progress >= 0 && body.progress <= 1 &&
+      candidate && candidate === bossRigCandidateIdFor(snapshot.id, 3)) return candidate
+  if (import.meta.env.DEV && snapshot.phase === 2 && entryTransformQa !== undefined) {
+    if (!entryTransformQa || reduced || entryTransformQa !== bossRigPrototypeIdFor(snapshot.id) ||
+        body?.phase !== 2 || body.pose === 'death' || !Number.isFinite(body.progress) ||
+        body.progress < 0 || body.progress > 1) return null
+    return entryTransformQa
+  }
+  if (import.meta.env.DEV && bossP2ArtQa) return selectBossRig(true, reduced, snapshot)
+  return selectBossRigCandidate(candidate, reduced, snapshot) ?? selectBossRig(enabled, reduced, snapshot)
+}
 
 /** One routing policy for all Bosses. Unsupported states preserve the existing art. */
 export function selectBossRig(enabled: boolean, reduced: boolean, snapshot: BossSnapshot): BossRigId | null {
   const body = snapshot.bodyMotion
   if (!enabled || reduced || !body || !Number.isFinite(body.progress) || body.phase !== snapshot.phase) return null
   if (body.phase !== 2 || body.pose === 'death' || body.pose === 'transform') return null
-  if (snapshot.id === 'abyss-monarch') return 'abyss-monarch/phase-2'
-  if (snapshot.id === 'frost-sovereign') return 'frost-sovereign/phase-2'
-  if (snapshot.id === 'infernal-titan') return 'infernal-titan/phase-2'
-  if (snapshot.id === 'eclipse-seraph') return 'eclipse-seraph/phase-2'
-  return null
+  return bossRigPrototypeIdFor(snapshot.id)
 }
 
 export function sampleBossRig(body: BossBodyMotion, seconds: number) {
@@ -40,7 +110,7 @@ export function sampleBossRig(body: BossBodyMotion, seconds: number) {
   const outerWing = Math.sin(clock * 2 - .45) * .045 + Math.min(1, cast) * .065
   const kneeLeft = Math.max(0, stride / .12) * .18
   const kneeRight = Math.max(0, -stride / .12) * .18
-  return { cast, lean, stride, kneeLeft, kneeRight, wing, outerWing, bob: Math.sin(clock * 2.2) * .018, cloth: Math.sin(clock * 2.8) * .04, orbit: Math.sin(clock * 1.8) * .06 }
+  return { cast, lean, stride, kneeLeft, kneeRight, wing, outerWing, ...sampleBossRigGesture(body, cast), bob: Math.sin(clock * 2.2) * .018, cloth: Math.sin(clock * 2.8) * .04, orbit: Math.sin(clock * 1.8) * .06 }
 }
 
 type RigPose = ReturnType<typeof sampleBossRig>
@@ -52,6 +122,7 @@ const smoothstep = (t: number) => t * t * (3 - 2 * t)
 export function createBossRigPoseSampler() {
   let previous: RigPose | undefined
   let previousPose: BossBodyMotion['pose'] | undefined
+  let previousAttack: BossBodyMotion['attackId']
   let from: RigPose | undefined
   let previousFacing: BossBodyMotion['facingX']
   let turnFrom: number | undefined
@@ -64,7 +135,7 @@ export function createBossRigPoseSampler() {
     if (!Number.isFinite(elapsed) || elapsed < 0 || elapsed > .25) {
       from = undefined
       turnFrom = undefined
-    } else if (previous && previousPose !== body.pose) {
+    } else if (previous && (previousPose !== body.pose || previousAttack !== body.attackId)) {
       from = previous
       start = seconds
       turnFrom = undefined
@@ -75,6 +146,7 @@ export function createBossRigPoseSampler() {
     }
     previousPose = body.pose
     previousFacing = body.facingX
+    previousAttack = body.attackId
     lastClock = seconds
     if (from) {
       const t = blendProgress(seconds, start)
@@ -89,6 +161,10 @@ export function createBossRigPoseSampler() {
         target.kneeRight = mix(from.kneeRight, target.kneeRight)
         target.wing = mix(from.wing, target.wing)
         target.outerWing = mix(from.outerWing, target.outerWing)
+        target.leftShoulder = mix(from.leftShoulder, target.leftShoulder)
+        target.rightShoulder = mix(from.rightShoulder, target.rightShoulder)
+        target.leftElbow = mix(from.leftElbow, target.leftElbow)
+        target.rightElbow = mix(from.rightElbow, target.rightElbow)
       }
     }
     if (turnFrom !== undefined) {

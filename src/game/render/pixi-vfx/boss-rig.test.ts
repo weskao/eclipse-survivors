@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { BossBodyMotion, BossSnapshot } from '../../content/bosses/controller'
+import { BOSS_ATTACKS, type BossAttackId } from '../../content/bosses/definitions'
 import { selectBossRig, sampleBossRig, hasSegmentedSeraphWings, SERAPH_SEGMENTED_WINGS, TITAN_SEGMENTED_LEGS, ABYSS_CLOTH_PARTS, SERAPH_HALO_PARTS, hasRigParts, createBossRigPoseSampler } from './boss-rig'
 
 const body = (pose: BossBodyMotion['pose'], progress = 0, phase: 1 | 2 | 3 = 2): BossBodyMotion => ({ pose, progress, phase, x: 0, y: 0 })
@@ -50,6 +51,37 @@ describe('boss rig routing', () => {
   it('does not invent east-facing lean for a purely vertical stride', () => {
     expect(sampleBossRig(body('move'), .6).lean).toBe(0)
     expect(sampleBossRig(body('move'), .6).stride).not.toBe(0)
+  })
+
+  it('gives every actual attack a distinct, bounded gesture with continuous release and recovery', () => {
+    const limbs = (p: ReturnType<typeof sampleBossRig>) => [
+      p.leftShoulder, p.rightShoulder, p.leftElbow, p.rightElbow,
+    ]
+    const ids = Object.keys(BOSS_ATTACKS) as BossAttackId[]
+    const gestures = new Set<string>()
+    for (const attackId of ids) {
+      const at = (pose: BossBodyMotion['pose'], progress: number) =>
+        limbs(sampleBossRig({ ...body(pose, progress), attackId }, 0))
+      const release = at('attack', 0)
+      gestures.add(JSON.stringify(release))
+      expect(at('windup', 1)).toEqual(release)
+      expect(at('attack', 1)).toEqual(at('recover', 0))
+      expect(at('recover', 1).every(angle => angle === 0)).toBe(true)
+      expect(at('attack', .5).every(angle => Math.abs(angle) <= 1.18)).toBe(true)
+    }
+    expect(gestures.size).toBe(ids.length)
+  })
+
+  it('crossfades when a different attack replaces the same body pose', () => {
+    const sample = createBossRigPoseSampler()
+    const a = { ...body('windup', 1), attackId: 'void-fan' } as const
+    const b = { ...body('windup', 1), attackId: 'twilight-ground' } as const
+    const start = sample(a, 1).leftShoulder
+    expect(sample(b, 1.01).leftShoulder).toBe(start)
+    const target = sampleBossRig(b, 0).leftShoulder
+    const mid = sample(b, 1.06).leftShoulder
+    expect(mid).toBeCloseTo((start + target) / 2)
+    expect(sample(b, 1.12).leftShoulder).toBe(target)
   })
 
   it('replaces each optional attachment group only when every member is available', () => {

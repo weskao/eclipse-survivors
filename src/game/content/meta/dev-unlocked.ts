@@ -3,6 +3,7 @@ import { emptyProfile, SAVE_KEY } from '../../../meta/profile'
 import { MONSTER_IDS } from '../../monster-catalog'
 import { UP } from '../../constants'
 import { EVOLUTIONS } from '../../evolutions'
+import { RELICS } from '../relics/catalog'
 import {
   ACHIEVEMENTS, MILESTONES, RESEARCH, STARTING_BONUSES, STARTING_EQUIPMENT,
   LEGACY_COSMETICS, LEGACY_EVOLUTIONS, LEGACY_WEAPONS,
@@ -36,6 +37,7 @@ export function createUnlockedPlaytestMetaStorage(embers = PLAYTEST_EMBERS, hall
   state.equipment = STARTING_EQUIPMENT.map(item => item.id)
   state.bonuses = STARTING_BONUSES.map(item => item.id)
   state.cosmetics = [...LEGACY_COSMETICS]
+  state.discoveries.relics = RELICS.map(item => item.id)
   state.discoveries.weapons = [...LEGACY_WEAPONS]
   state.discoveries.evolutions = [...LEGACY_EVOLUTIONS]
   if (hall) for (const id of ['shadowblade', 'spirit-summoner', 'crimson-paladin']) state.mastery['heroes:' + id] = { xp: 5_000, level: 6 }

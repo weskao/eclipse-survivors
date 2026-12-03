@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "status": "QA_PENDING",
+  "batch": 72,
+  "boss": "abyss-monarch",
+  "phase": 2,
+  "rigId": "abyss-monarch/phase-2",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "554031ef837889f0fd702f53ead86c33568d8030:src/assets/es2/production/bosses/abyss-monarch-phases@3x.webp",
+  "notes": "Candidate only; runtime fit, attachment overlap, silhouettes, full native-density and natural-motion review are separate.",
+  "parts": [
+    {
+      "id": "torso",
+      "file": "torso.webp",
+      "png": "torso.png",
+      "sourcePixels": [
+        1131,
+        1284
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        1119,
+        1272
+      ],
+      "crop": [
+        54,
+        17,
+        1161,
+        1277
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "bc78ede7cfb627a07737ba83f8e3239e88f7e9991eda3081384742fee2b60bab",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "geometryRef": "src/assets/es2/production/bosses/candidates/rigs/batch-39/abyss-monarch/phase-2/torso.webp",
+      "sourceGenerationId": "exec-6958ae23-2586-402a-933d-6ed5aeb67c72",
+      "sourceSheetPixels": [
+        1212,
+        1298
+      ],
+      "sourceSheetSHA256": "4211cfa2b59e08467df6514c3e36d3ce4460a8deda503676078cd1bd2f533a65",
+      "reviewNotes": "Native source pixels, dominant-alpha cleanup, 12px guard. No resizing or phase substitution.",
+      "bytes": 275152,
+      "webpSHA256": "9124204d70a4fcc69c9b415914e0fe39c5526e29fcee90819f3e97f06360d3ee",
+      "preliminaryDensity": {
+        "sourceAlphaHeight": 1260,
+        "nominalPrototypeHeightPx": 197.064,
+        "minimumThreeTimesHeightPx": 592,
+        "referenceAlphaAspect": 0.92927,
+        "candidateAlphaAspect": 0.87857,
+        "status": "HEIGHT_SCREEN_ONLY"
+      }
+    }
+  ]
+}

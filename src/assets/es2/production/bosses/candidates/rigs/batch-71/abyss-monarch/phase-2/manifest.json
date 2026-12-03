@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "status": "QA_PENDING",
+  "batch": 71,
+  "boss": "abyss-monarch",
+  "phase": 2,
+  "rigId": "abyss-monarch/phase-2",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "6f305b6503cf35b910d682c6954072e16b427a12:src/assets/es2/production/bosses/abyss-monarch-phases@3x.webp",
+  "geometryRef": "src/assets/es2/production/bosses/candidates/rigs/batch-44/abyss-monarch/phase-2/cloak-back.webp",
+  "notes": "Rear cloth density study; calibrated maximum live dimensions, seams, anchor and silhouette not yet verified. Do not auto-activate.",
+  "parts": [
+    {
+      "id": "cloak-back",
+      "file": "cloak-back.webp",
+      "png": "cloak-back.png",
+      "sourcePixels": [
+        1375,
+        1101
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        1363,
+        1089
+      ],
+      "crop": [
+        43,
+        5,
+        1394,
+        1082
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "08174624a1f2669ff6b26459a5ae32c855c373eac98a783ecc3abf81a1e3d037",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "exec-c8264226-416d-4da7-8271-19d548fc48c0",
+      "sourceSheetPixels": [
+        1448,
+        1086
+      ],
+      "sourceSheetSHA256": "b0680314dcf936f2d4096a0e5474b8c059f985307c99100167c5e6ed934c8fa6",
+      "reviewNotes": "Retains native source pixels; original alpha >=16 within 3px of largest solid component. 12px transparent guard, no interpolation.",
+      "bytes": 347278,
+      "webpSHA256": "c0a4d724ed0595f1daf7ed38c4d58643b960d56be4d7b3bbbf1d1546c0e36d69",
+      "preliminaryDensity": {
+        "sourceAlphaHeight": 1077,
+        "nominalPrototypeHeightPx": 234.192,
+        "minimumThreeTimesHeightPx": 703,
+        "status": "HEIGHT_SCREEN_ONLY"
+      }
+    }
+  ]
+}
