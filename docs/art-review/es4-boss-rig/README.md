@@ -1,19 +1,30 @@
-# ES4 Boss skeletal review
+# ES4 Battle skeletal review
 
-Review in the real development Battle Scene at `/?es4HeroRigQa=1`. The browser QA
-harness uses the encounter controller to select the boss and phase and reports which
-renderer actually painted the body. It also checks the shared opt-in setting, Reduced
-Motion and same-boss classic fallback. The URL and instrumentation do not approve
-an asset or enable the feature for normal players.
+Start the development server with `make dev`, open `/?es4HeroRigQa=1`,
+and enter Battle. The URL switches on the six playable hero rigs, the four
+bosses' 12 phase rigs, and the DEV skin for the five ordinary and ten faction
+enemy types. This applies to normal encounters, without staging a boss or
+touching the panel; the saved accessibility preference is not changed.
+Ordinary and faction enemies reuse their original textures and authored
+frames. Their new shared skin samples travel, attack, recoil, and defeat, with
+separate grounded, heavy, hovering, winged, and gel poses rather than new
+hand-authored texture sets for each enemy.
 
-In the DEV Battle Scene, open **Boss rig QA** to select the boss and phase.
-**Classic / current settings** keeps the normal rules; **Preview candidate rig**
-can stage all 12 phases explicitly, including the current Titan P2 prototype,
-without changing the saved animation preference. The panel shows which body renderer
-actually drew the current frame. Without the exact query it is absent, and it
-does not ship in a production build.
+The **Boss rig QA** panel is an optional shortcut to stage a specific phase.
+For an explicit legacy comparison only, append `&es4BossRigManualQa=1` to
+restore the previous panel behavior. Reduced Motion, assets that are not
+ready, and unavailable GPU support still use the appropriate fallback. Boss
+phase transitions choose their renderer on entry so a late decode cannot swap
+the art mid-transition. Neither query changes production builds, gameplay,
+or the ordinary camera.
 
-## Runtime routing baseline
+The browser smoke `scripts/es4-battle-rig-auto-browser-qa.mjs` reads receipts
+only after a real draw. It verifies a normal battle with the panel closed, all
+15 ordinary/faction enemy types, same-actor phase progression for each boss,
+and no-query, manual comparison and Reduced Motion isolation.
+
+## Legacy comparison routing baseline
+
 
 | Boss | P1 | P2, opt-in and working GPU | P3 |
 | --- | --- | --- | --- |

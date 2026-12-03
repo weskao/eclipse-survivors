@@ -1,3 +1,4 @@
+import type { EnemyRigReview } from '../enemy-skeleton-review'
 import { drawEnergyMissile } from '../energy-art'
 import { applyEnemyDeathPose, applyEnemyPose, applyEnemyRecoil, enemyWeight } from '../enemy-motion'
 import { ENEMY_DEFINITIONS, type FactionKind } from '../../content/enemies/definitions'
@@ -88,7 +89,7 @@ const ready = (image: HTMLImageElement | undefined, columns = 1): image is HTMLI
 export function drawLiveFactionArt(
   ctx: Ctx2D, state: GameState, runtime: FactionRuntime, images: Partial<FactionArtwork>,
   ox: number, oy: number,
-  healthBars?: WeakMap<HealthBarTarget, HealthBarMotion>, reducedMotion = false, showFullHealthBars = false, reduceFlashing = false,
+  healthBars?: WeakMap<HealthBarTarget, HealthBarMotion>, reducedMotion = false, showFullHealthBars = false, reduceFlashing = false, enemyRig?: EnemyRigReview,
 ): number {
   // Original warning geometries, tied to true aim/radius, are painted first.
   drawFactionTelegraphs(ctx as CanvasRenderingContext2D, runtime, ox, oy, reducedMotion || reduceFlashing, state.W, state.H)
@@ -110,7 +111,7 @@ export function drawLiveFactionArt(
     const master = pair?.highResBody
     const masterReady = !!master?.complete && master.naturalWidth === 1536 && master.naturalHeight === 1024
     const death = pair?.death
-    if (dying && death?.complete && death.naturalWidth === 1254 && death.naturalHeight === 1254) {
+    if (!enemyRig && dying && death?.complete && death.naturalWidth === 1254 && death.naturalHeight === 1254) {
       const total = enemy.deathVisualTotal ?? .28
       const remaining = enemy.deathVisual ?? 0
       if (Number.isFinite(total) && total > 0 && Number.isFinite(remaining) && remaining > 0) {
@@ -145,12 +146,20 @@ export function drawLiveFactionArt(
     // These 6-frame strips share one artist-authored facing. This mirroring is
     // separate from the 8-direction hero atlas, which must NEVER be mirrored.
     if (enemy.facingX < 0) ctx.scale(-1, 1)
-    if (masterReady && master) {
+    const source = masterReady && master ? master : body
+    const cell = masterReady ? 512 : body?.naturalHeight ?? 0
+    const sourceX = masterReady ? (frame % 3) * cell : frame * cell
+    const sourceY = masterReady ? Math.floor(frame / 3) * cell : 0
+    const rigDrawn = import.meta.env.DEV && !!(enemyRig && source && !reducedMotion &&
+      enemyRig.draw(ctx, enemy, { kind: enemy.kind, clock: state.worldClock, state: enemy.state, hit: enemy.hitTime ?? 0,
+        direction: (enemy.hitX ?? 0) * enemy.facingX, death: dying ? 1 - (enemy.deathVisual ?? 0) / (enemy.deathVisualTotal ?? .28) : 0 },
+      source, sourceX, sourceY, cell, cell, -size / 2, -h + 5, size, h))
+    if (!rigDrawn && masterReady && master) {
       // Master grid: 3 columns × 2 rows, 512px full-detail authored frames.
       const cell = 512
       ctx.drawImage(master, (frame % 3) * cell, Math.floor(frame / 3) * cell,
         cell, cell, -size / 2, -h + 5, size, h)
-    } else if (body) {
+    } else if (!rigDrawn && body) {
       const sourceSide = body.naturalHeight
       ctx.drawImage(body, frame * sourceSide, 0, sourceSide, sourceSide, -size / 2, -h + 5, size, h)
     }

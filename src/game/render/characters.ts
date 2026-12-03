@@ -1,3 +1,4 @@
+import type { EnemyRigReview } from './enemy-skeleton-review'
 import { TAU } from '../constants'
 import { cosmeticAura } from '../../meta/cosmetics'
 import { BALANCE } from '../config'
@@ -264,6 +265,8 @@ export function drawCharacter(
   enemyDeath?: HTMLImageElement,
   skeleton?: HeroSkeleton,
   factions?: Pick<FactionBridge, 'nearestFaction'>,
+  enemyRig?: EnemyRigReview,
+  reportHeroRig?: () => void,
 ): void {
   const { W, H } = s
   const mob = 'type' in e ? e : null
@@ -300,7 +303,7 @@ export function drawCharacter(
     }
   }
   ctx.save(); ctx.translate(x, y)
-  if (!reducedMotion && mob?.type !== 'boss' && mob?.deathVisual && mob.hp <= 0 && enemyDeath &&
+  if (!enemyRig && !reducedMotion && mob?.type !== 'boss' && mob?.deathVisual && mob.hp <= 0 && enemyDeath &&
       drawEs3EnemyDeath(ctx, enemyDeath, mob.deathVisual, mob.deathVisualTotal ?? .28, sx, sy, reduceFlashing)) {
     ctx.restore()
     return
@@ -325,6 +328,7 @@ export function drawCharacter(
     const rigAnim = anim.actionPhase === undefined ? anim
       : aimNativePreparation(anim, previewBasicAttackAim(s, hero, factions))
     if (skeleton.draw(ctx, s.heroId, rigAnim, s.worldClock)) {
+      reportHeroRig?.()
       ctx.restore()
       return
     }
@@ -416,6 +420,13 @@ export function drawCharacter(
         } else painted = true
         if (painted) productionBoss.reportRenderer?.(rigPainted ? 'pixi-rig' : bossMotionPainted ? 'motion-reference' : 'phase-atlas',
           rigPainted ? rigSize : undefined)
+      }
+      if (!painted && import.meta.env.DEV && enemyRig && !reducedMotion && (mob.type !== 'boss' || !productionBoss)) {
+        const sourceW = 'naturalWidth' in drawable ? drawable.naturalWidth : drawable.width
+        const sourceH = 'naturalHeight' in drawable ? drawable.naturalHeight : drawable.height
+        painted = enemyRig.draw(ctx, mob, { kind: mob.type, clock: s.worldClock, state: mob.ai?.state, hit: mob.hit,
+          direction: mob.kx, death: mob.hp <= 0 ? 1 - (mob.deathVisual ?? 0) / (mob.deathVisualTotal ?? .28) : 0 },
+        drawable, 0, 0, sourceW, sourceH, -sx / 2, -sy + 4, sx, sy)
       }
       if (!painted) {
         drawMobBody(ctx, s, mob, drawable, sx, sy, reducedMotion)

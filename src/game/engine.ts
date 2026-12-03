@@ -1,3 +1,5 @@
+import { ENEMY_DEFINITIONS, type FactionKind } from './content/enemies/definitions'
+import type { EnemyRigKind, EnemyRigReview } from './render/enemy-skeleton-review'
 import { shallowReactive } from 'vue'
 import { accountStorage } from '../cloud/account-storage'
 import { cloudRuntime } from '../cloud/cloud-runtime'
@@ -104,6 +106,10 @@ function bossRigQaEnabled(): boolean {
     new URLSearchParams(window.location.search).get('es4HeroRigQa') === '1'
 }
 
+function automaticBattleRigsQa(): boolean {
+  return bossRigQaEnabled() && new URLSearchParams(window.location.search).get('es4BossRigManualQa') !== '1'
+}
+
 function bossRigDeathQaEnabled(): boolean {
   return bossRigQaEnabled() && new URLSearchParams(window.location.search).get('es4BossDeathQa') === '1'
 }
@@ -152,6 +158,9 @@ export interface TestApi {
   stageBossRigCandidateQa(id: BossId, phase: 1 | 2 | 3): boolean
   /** DEV only: fixed wide inspection framing. It never resets a fight. */
   readonly bossRigWideQa: boolean
+  readonly bossRigAutoQa: boolean
+  stageBattleRigCoverageQa(): boolean
+  readonly battleRigQa: { readonly hero: boolean; readonly enemies: Readonly<Partial<Record<EnemyRigKind, number>>> } | null
   setBossRigWideQa(wide: boolean): boolean
   /** One ordinary nonlethal combat hit, only in a staged DEV encounter. */
   captureBossRigHurtQa(id: BossId, phase: 1 | 2 | 3): { before: number; after: number; poiseBreak: boolean } | null
@@ -423,6 +432,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let frameDrawn = 0
   let pixiVfx: PixiVfxBridge | undefined
   let bossRigQaFrame: TestApi['bossRigQa'] = null
+  let enemyRigQa: EnemyRigReview | undefined
+  let heroRigPaintFrame = -1
   let bossRigCandidateQa: { id: BossRigCandidateId; boss: Mob } | null = null
   let bossP2ArtActorQa: Mob | undefined
   let bossP2TitanActorQa: Mob | undefined
@@ -1456,6 +1467,36 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         projectiles: state.id === boss.bossArtId ? state.projectiles.length : 0,
         progress: boss.hp > 0 ? 0 : 1 - (boss.deathVisual ?? 0) / total }
     },
+    stageBattleRigCoverageQa() {
+      const hero = s.hero
+      if (!import.meta.env.DEV || !automaticBattleRigsQa() ||
+          new URLSearchParams(window.location.search).get('es4RigCoverageQa') !== '1' || !hero || s.mode !== 'play' || !factions) return false
+      // Browser fixture only: normal spawn factories and the normal render
+      // loop, with every type near the same hero and no rig panel interaction.
+      hero.inv = 30
+      hero.attack = 10000
+      s.spawnT = 10000
+      s.mobs = []
+      factions.reset()
+      let count = 0
+      for (const type of ['slime', 'bat', 'goblin', 'golem', 'warlock'] as const) {
+        const length = s.mobs.length
+        spawnMob(s, undefined, 0, { type, elite: false }, 'opening')
+        if (s.mobs.length === length) return false
+        const enemy = s.mobs.at(-1)!
+        enemy.x = hero.x + (count++ - 2) * 56
+        enemy.y = hero.y + 100
+      }
+      for (const [i, kind] of (Object.keys(ENEMY_DEFINITIONS) as FactionKind[]).entries()) {
+        if (!factions.spawn(s, kind, hero.x + (i % 5 - 2) * 56, hero.y - 80 - Math.floor(i / 5) * 74)) return false
+      }
+      return true
+    },
+    get bossRigAutoQa() { return automaticBattleRigsQa() },
+    get battleRigQa() {
+      return automaticBattleRigsQa() && s.mode === 'play'
+        ? { hero: heroRigPaintFrame === frameDrawn, enemies: { ...enemyRigQa?.painted } } : null
+    },
     get bossRigWideQa() { return import.meta.env.DEV && bossRigQaEnabled() && bossRigFramingModeQa === 'fit' },
     setBossRigWideQa(wide) {
       if (!import.meta.env.DEV || !bossRigQaEnabled()) return false
@@ -1655,6 +1696,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     const assets: RenderAssets = createRenderAssets(art)
     assets.pixiVfx = pixiVfx = createPixiVfxBridge()
     if (import.meta.env.DEV && bossRigQaEnabled()) {
+      const auto = automaticBattleRigsQa()
+      if (auto) assets.autoRigQa = { transform: new WeakMap(), reportHero: () => { heroRigPaintFrame = frameDrawn } }
       const framing = new URLSearchParams(window.location.search).get('es4BossFramingQa')
       bossRigFramingModeQa = framing === 'fit' || framing === 'center' || framing === 'original' ? framing : undefined
       assets.bossRigFramingQa = () => {
@@ -1672,11 +1715,11 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         assets.bossP2MaterialEntryQa = bossP2ArtQaEnabled()
       }
       if (new URLSearchParams(window.location.search).get('es4BossTransformQa') === '1') assets.bossRigFinalTransitionQa = new WeakMap()
-      if (bossRigDeathQaEnabled()) {
-        assets.bossRigDeathQa = boss => bossRigCombatActorQa === boss && bossRigDeathQaEnabled()
+      if (auto || bossRigDeathQaEnabled()) {
+        assets.bossRigDeathQa = boss => auto || (bossRigCombatActorQa === boss && bossRigDeathQaEnabled())
         const params = new URLSearchParams(window.location.search)
-        const early = params.get('es4BossEarlyDefeatRigQa') === '1'
-        const final = params.get('es4BossDefeatRigQa') === '1'
+        const early = auto || params.get('es4BossEarlyDefeatRigQa') === '1'
+        const final = auto || params.get('es4BossDefeatRigQa') === '1'
         if (early || final) assets.bossRigDefeatQa = { early, final, lastPaint: new WeakMap(), choice: new WeakMap() }
       }
       assets.bossP2ArtQa = boss => bossP2ArtActorQa === boss && bossRigQaEnabled()
@@ -1687,8 +1730,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     }
     assets.productionHeroes = loadProductionHeroes()
     let unmounted = false
-    if (import.meta.env.DEV && directionalAnimationsEnabled() &&
-        new URLSearchParams(window.location.search).get('es4HeroRigQa') === '1') {
+    if (import.meta.env.DEV && automaticBattleRigsQa()) {
+      void import('./render/enemy-skeleton-review').then(({ createEnemyRigReview }) => {
+        if (!unmounted) assets.enemyRigQa = enemyRigQa = createEnemyRigReview()
+      }).catch(error => console.warn('Enemy rig review unavailable', error))
+    }
+    if (import.meta.env.DEV && bossRigQaEnabled() && (automaticBattleRigsQa() || directionalAnimationsEnabled())) {
       void import('./render/hero-skeleton-review').then(({ createHeroSkeletonReview }) => {
         if (!unmounted) assets.heroSkeleton = createHeroSkeletonReview()
       }).catch(error => console.warn('Hero rig review unavailable', error))
@@ -1767,6 +1814,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       removeEventListener('resize', resize)
       unlisten()
       bossRigQaFrame = null
+      enemyRigQa = undefined
+      heroRigPaintFrame = -1
       bossRigCandidateQa = null
       bossP2ArtActorQa = undefined
       bossP2TitanActorQa = undefined
