@@ -68,7 +68,7 @@ export function loadProductionFactionArt(makeImage: () => HTMLImageElement = () 
 
 // Candidate-only WebPs: never load or emit them in a production build.
 const factionDeathReviewLoaders = import.meta.env.DEV
-  ? import.meta.glob('../../../assets/es3/production/enemies/candidates/{faction-death-batch-02,faction-death-crystal-face-repair-2026-12-03,faction-death-spectral-face-repair-2026-12-03}/*-death-candidate@3x.webp', {
+  ? import.meta.glob('../../../assets/es3/production/enemies/candidates/{faction-death-batch-02,faction-death-crystal-face-repair-2026-12-03,faction-death-spectral-face-repair-2026-12-03,faction-death-hood-face-repair}/*-death-candidate@3x.webp', {
     query: '?url', import: 'default',
   }) as Record<string, () => Promise<string>>
   : {}
@@ -90,7 +90,8 @@ export async function loadFactionDeathReviewArt(
     const original = factionDeathReviewLoaders['../../../assets/es3/production/enemies/candidates/faction-death-batch-02/' + kind + '-death-candidate@3x.webp']
     const repairsRoot = '../../../assets/es3/production/enemies/candidates/'
     const repairDirectory = kind === 'crystal-sentinel' ? 'faction-death-crystal-face-repair-2026-12-03/'
-      : kind === 'phantom' || kind === 'frost-wraith' ? 'faction-death-spectral-face-repair-2026-12-03/' : undefined
+      : kind === 'phantom' || kind === 'frost-wraith' ? 'faction-death-spectral-face-repair-2026-12-03/'
+      : kind === 'shadow-assassin' || kind === 'necromancer' ? 'faction-death-hood-face-repair/' : undefined
     const preferred = repairDirectory
       ? factionDeathReviewLoaders[repairsRoot + repairDirectory + kind + '-face-repair-death-candidate@3x.webp'] : undefined
     for (const load of [preferred, original]) {

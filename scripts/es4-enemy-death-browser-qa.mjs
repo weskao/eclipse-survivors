@@ -73,7 +73,7 @@ try {
         assert.equal(new Set(receipts[kind].map(draw=>draw.frame)).size,receipts[kind].length,kind+' draws one body per frame')
         for (const {variant,sourceKind,cell,size} of receipts[kind]) {
           assert.equal(variant,i<5?'preferred':'candidate',kind)
-          if(['crystal-sentinel','phantom','frost-wraith'].includes(kind)) assert.equal(sourceKind,kind+'-face-repair',kind)
+          if(['crystal-sentinel','phantom','frost-wraith','shadow-assassin','necromancer'].includes(kind)) assert.equal(sourceKind,kind+'-face-repair',kind)
           const width=size[0]
           assert.deepEqual(size,[i<5?872:1254,i<5?872:1254],kind)
           assert.deepEqual(cell.slice(2),i<5?[420,420]:[627,627],kind)

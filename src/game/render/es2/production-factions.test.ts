@@ -321,7 +321,7 @@ it('shares one in-flight review texture load across concurrent requests for the 
   await loadFactionDeathReviewArt(art, makeDeath)
   expect(makeDeath).toHaveBeenCalledTimes(10)
   for (const [kind, pair] of Object.entries(art)) {
-    const repair = ['crystal-sentinel','phantom','frost-wraith'].includes(kind)
+    const repair = ['crystal-sentinel','phantom','frost-wraith','shadow-assassin','necromancer'].includes(kind)
     expect(pair.death?.src).toContain('/' + kind + (repair ? '-face-repair' : '') + '-death-candidate@3x.webp')
   }
 })
@@ -352,7 +352,7 @@ it('keeps all healthy death textures if one fails decoding or returns an invalid
 })
 
 
-it.each(['crystal-sentinel','phantom','frost-wraith'] as const)('falls back to original Batch 02 %s if its DEV face repair does not decode', async kind => {
+it.each(['crystal-sentinel','phantom','frost-wraith','shadow-assassin','necromancer'] as const)('falls back to original Batch 02 %s if its DEV face repair does not decode', async kind => {
   const art = loadProductionFactionArt(() => ({ src: '' }) as HTMLImageElement)
   const makeDeath = vi.fn(() => ({
     ...loaded(1254, 1254),

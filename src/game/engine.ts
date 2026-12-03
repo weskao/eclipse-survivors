@@ -160,7 +160,7 @@ export interface TestApi {
   /** DEV only: fixed wide inspection framing. It never resets a fight. */
   readonly bossRigWideQa: boolean
   readonly bossRigAutoQa: boolean
-  stageBattleRigCoverageQa(): boolean
+  stageBattleRigCoverageQa(only?: EnemyRigKind): boolean
   /** DEV coverage fixture only: use normal damage and defeat on one staged enemy. */
   captureEnemyRigDeathQa(kind: EnemyRigKind): boolean
   readonly battleRigQa: { readonly hero: boolean; readonly enemies: Readonly<Partial<Record<EnemyRigKind, number>>> } | null
@@ -1474,32 +1474,39 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         projectiles: state.id === boss.bossArtId ? state.projectiles.length : 0,
         progress: boss.hp > 0 ? 0 : 1 - (boss.deathVisual ?? 0) / total }
     },
-    stageBattleRigCoverageQa() {
+    stageBattleRigCoverageQa(only) {
       const hero = s.hero
       if (!import.meta.env.DEV || !automaticBattleRigsQa() ||
           new URLSearchParams(window.location.search).get('es4RigCoverageQa') !== '1' || !hero || s.mode !== 'play' || !factions) return false
+      const ordinary = ['slime', 'bat', 'goblin', 'golem', 'warlock'] as const
+      if (only && !ordinary.some(type=>type===only) && !Object.hasOwn(ENEMY_DEFINITIONS,only)) return false
       // Browser fixture only: normal spawn factories and the normal render
-      // loop, with every type near the same hero and no rig panel interaction.
+      // loop. A single named mob permits unobstructed pose capture.
       hero.inv = 30
       hero.attack = 10000
       s.spawnT = 10000
       s.mobs = []
+      s.fallenMobs = []
+      s.enemyShots = []
       factions.reset()
       stagedEnemyCoverageQa = undefined
       const actors = new Map<EnemyRigKind, Mob | FactionEnemy>()
       let count = 0
-      for (const type of ['slime', 'bat', 'goblin', 'golem', 'warlock'] as const) {
+      for (const type of ordinary) {
+        if (only && type !== only) continue
         const length = s.mobs.length
         for (let attempt = 0; attempt < 4 && s.mobs.length === length; attempt++)
           spawnMob(s, undefined, 0, { type, elite: false, angle: attempt * Math.PI / 2 }, 'opening')
         if (s.mobs.length === length) return false
         const enemy = s.mobs.at(-1)!
         actors.set(type, enemy)
-        enemy.x = hero.x + (count++ - 2) * 56
-        enemy.y = hero.y + 100
+        enemy.x = hero.x + (only ? 135 : (count++ - 2) * 56)
+        enemy.y = hero.y + (only ? 52 : 100)
       }
       for (const [i, kind] of (Object.keys(ENEMY_DEFINITIONS) as FactionKind[]).entries()) {
-        const enemy = factions.spawn(s, kind, hero.x + (i % 5 - 2) * 56, hero.y - 80 - Math.floor(i / 5) * 74)
+        if (only && kind !== only) continue
+        const enemy = factions.spawn(s, kind, hero.x + (only ? 135 : (i % 5 - 2) * 56),
+          hero.y + (only ? 52 : -80 - Math.floor(i / 5) * 74))
         if (!enemy) return false
         actors.set(kind, enemy)
       }
