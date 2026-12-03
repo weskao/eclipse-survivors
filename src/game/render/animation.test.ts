@@ -1,8 +1,9 @@
+import { MAX_BATTLE_FRAME_STEP } from '../constants'
 import { describe, expect, it, vi } from 'vitest'
 import { createHero, createState } from '../state'
 import type { GameState, JobId } from '../types'
 import { createFakeCtx, fakeImage } from './fakes'
-import { markHeroSpecialAnimation, sampleHeroAnimation, sampleHeroAttackPrep } from './animation'
+import { aimNativePreparation, markHeroSpecialAnimation, sampleHeroAnimation, sampleHeroAttackPrep } from './animation'
 import { drawRigSprite } from './characters'
 import { createRigidWeaponLayers } from './rigid-weapons'
 import { fakeCanvasFactory } from './fakes'
@@ -17,9 +18,9 @@ function setup(job: JobId = 'knight'): GameState {
 }
 
 describe('hero render animation sampling', () => {
-  it.each([[.2, .08, .03], [.5, .12, .04], [.675, .162, .054]] as const)(
+  it.each([[.2, .08, .034], [.5, .12, .04], [.675, .162, .054]] as const)(
     'normalizes the live attack prep bounds for a %fs cooldown', (delay, windup, hold) => {
-      const outer = Math.max(.08, delay * .24), inner = Math.max(.03, delay * .08)
+      const outer = Math.max(.08, delay * .24), inner = Math.max(MAX_BATTLE_FRAME_STEP + .001, delay * .08)
       expect(outer).toBeCloseTo(windup)
       expect(inner).toBeCloseTo(hold)
       expect(sampleHeroAttackPrep(outer + 1e-9, delay)).toEqual({ stage: 'none' })
@@ -35,6 +36,18 @@ describe('hero render animation sampling', () => {
       expect(sampleHeroAttackPrep(-.25, delay)).toEqual({ stage: 'hold', phase: 1 })
     },
   )
+
+  it('does not skip the entire authored hold at any offset of a capped Battle frame', () => {
+    for (const delay of [.2, .36, .50, .675, .9]) {
+      for (let i = 0; i < 100; i++) {
+        const observed = new Set<string>()
+        for (let r = delay - i * MAX_BATTLE_FRAME_STEP / 100; r > 0; r -= MAX_BATTLE_FRAME_STEP) {
+          observed.add(sampleHeroAttackPrep(r, delay).stage)
+        }
+        expect([...observed].filter(s => s !== 'none')).toEqual(['windup', 'hold'])
+      }
+    }
+  })
 
   it('does not claim prep for corrupted nonfinite cooldown data', () => {
     for (const invalid of [NaN, Infinity, -Infinity]) {
@@ -69,6 +82,20 @@ describe('hero render animation sampling', () => {
     const recover = sampleHeroAnimation(s, hero)
     expect(recover).toMatchObject({ pose: 'attack', actionStage: 'recover' })
     expect(recover).not.toHaveProperty('actionPhase')
+  })
+
+  it('native preview does not feint into empty space or turn a traveling body away from its stride', () => {
+    const s = setup('ranger'), hero = s.hero!
+    hero.attack = .02
+    const idle = sampleHeroAnimation(s, hero)
+    expect(idle).toMatchObject({ pose: 'idle', direction: 0, actionStage: 'hold' })
+    expect(aimNativePreparation(idle, undefined)).toMatchObject({ direction: 0, actionStage: 'none', actionPhase: undefined })
+    expect(aimNativePreparation(idle, -Math.PI / 2)).toMatchObject({ direction: 6, actionStage: 'hold' })
+    expect(sampleHeroAnimation(s, hero).direction).toBe(0)
+    hero.moveAmount = 1; hero.vx = 10; hero.step = Math.PI
+    const run = sampleHeroAnimation(s, hero)
+    expect(aimNativePreparation(run, Math.PI)).toMatchObject({ pose: 'run', phase: .5, direction: 0, actionStage: 'none' })
+    expect(aimNativePreparation(run, 0)).toBe(run)
   })
 
   it('does not publish prep phase for pause, reduced motion, injury, dash, or Q', () => {

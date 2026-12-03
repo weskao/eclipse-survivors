@@ -69,6 +69,20 @@ export const RELICS: readonly RelicDefinition[] = Object.freeze([
 ])
 export const RELIC_BY_ID = new Map<RelicId, RelicDefinition>(RELICS.map(relic => [relic.id, relic]))
 
+/** Immutable-by-contract display snapshot of one actually acquired relic. */
+export type RelicSummary = Readonly<Pick<RelicDefinition, 'id' | 'title' | 'description' | 'icon' | 'rarity' | 'cursed' | 'maxStacks'> & { stacks: number }>
+
+/** The inventory is authoritative; never substitute a profile's discovery list. */
+export function summarizeRelicInventory(items: readonly { id: RelicId; stacks: number }[]): RelicSummary[] {
+  return items.flatMap(({ id, stacks }) => {
+    const relic = RELIC_BY_ID.get(id)
+    if (!relic || !Number.isSafeInteger(stacks) || stacks < 1 || stacks > relic.maxStacks) return []
+    const { title, description, icon, rarity, cursed, maxStacks } = relic
+    return [{ id, title, description, icon, rarity, cursed, maxStacks, stacks }]
+  })
+}
+export const RELIC_RARITY_LABELS = { common: '普通', rare: '稀有', epic: '史詩', legendary: '傳說' } as const
+
 /** UI may render as accessible touch buttons and keyboard Digit1/2/3 choices. */
 export const TREASURE_UI = Object.freeze({
   hotkeys: ['Digit1', 'Digit2', 'Digit3'] as const,

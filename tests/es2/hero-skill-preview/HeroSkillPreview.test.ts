@@ -17,6 +17,35 @@ describe('hero skill DEV preview', () => {
       expect(document.querySelector('[data-choice="heroes:shadow-precision"] img')?.getAttribute('src')).toContain('shadowblade-precision@3x-cutout-animated.webp')
     } finally { w.unmount() }
   })
+  it('keeps the selected hero mastery as the third overview upgrade for all six heroes', async () => {
+    const w = mount(HeroSkillPreview, { attachTo: document.body })
+    const cases = [
+      ['knight', 'preview:knight-mastery', 'knight-mastery'],
+      ['ranger', 'preview:ranger-mastery', 'ranger-mastery'],
+      ['wizard', 'preview:wizard-mastery', 'wizard-mastery'],
+      ['shadowblade', 'heroes:shadow-precision', 'shadowblade-precision'],
+      ['spirit-summoner', 'heroes:spirit-bond', 'spirit-summoner-bond'],
+      ['crimson-paladin', 'heroes:crimson-vow', 'crimson-paladin-vow'],
+    ] as const
+    try {
+      for (const [hero, id, stem] of cases) {
+        await w.get('[data-preview-hero]').setValue(hero)
+        await w.get('[data-preview-stage]').setValue('overview')
+        await w.get('[data-preview-upgrade]').trigger('click')
+        const cards = document.querySelectorAll<HTMLButtonElement>('.es2-choice-grid [data-choice]')
+        expect(cards).toHaveLength(3)
+        expect(cards[0]!.dataset.choice).toBe('preview:hero-active')
+        expect(cards[2]!.dataset.choice).toBe(id)
+        const classic = id.startsWith('preview:')
+        if (!classic || existsSync('src/assets/es2/production/heroes/classic-mastery-preview/' + stem + '@3x-cutout-animated.webp')) {
+          expect(cards[2]!.querySelector('img')?.getAttribute('src')).toContain(stem + '@3x-cutout-animated.webp')
+          expect(cards[2]!.querySelector('source')?.getAttribute('srcset')).toContain(stem + '@3x-cutout.webp')
+        }
+        document.querySelector<HTMLButtonElement>('.es2-dialog-settings')!.click()
+        await w.vm.$nextTick()
+      }
+    } finally { w.unmount() }
+  })
   it('previews real mastery ranks from zero to max without inventing a fourth upgrade', async () => {
     const w = mount(HeroSkillPreview, { attachTo: document.body })
     try {
