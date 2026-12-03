@@ -33,6 +33,7 @@ Generated / converted files are listed per cell in the asset manifests. Provenan
 - [Living motion benchmark](living-motion.md): 130 preloaded actors with a reproducible Canvas submission workload on both engines. Relative timing is mixed by browser and size; it is not end-to-end frame rate or mobile hardware evidence.
 
 ## Release boundary and open checks
+See the [physical-phone acceptance procedure](phone-acceptance.md) for the repeatable iOS and Android check.
 
 Production already uses the original five preferred legacy deaths and the lossless attack, hit and Frost Wraith WebP migrations. Dossier illustrations are shipped via the existing resolver. The new DEV living and Faction death candidates remain excluded by the build/asset gate. Production enablement requires resolved per-species face/identity issues, complete visual transition checks, and appropriate performance/device evidence. No handset temperatures, battery, GPU memory or physical-device frame rates have been measured. Older branch or canceled workflows are not passing evidence; compare exact current CI.
 

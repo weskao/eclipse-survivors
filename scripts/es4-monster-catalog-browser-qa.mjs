@@ -138,6 +138,17 @@ for (const [name, driver] of Object.entries({ chromium, webkit })) {
         })
         assert.ok(skillVisible, enemy + ' skill art reachable by scrolling the detail dialog')
         if (touch) {
+          // The dialog's entry scale changes the row's client rect even when
+          // the row itself has not changed. Compare settled geometry before
+          // and after the tap; leave any looping child art running.
+          await dialog.evaluate(async node => {
+            const entry = []
+            for (let element = node; element; element = element.parentElement) {
+              entry.push(...element.getAnimations().filter(animation =>
+                animation.playState === 'running' && Number.isFinite(animation.effect?.getComputedTiming().endTime)))
+            }
+            await Promise.allSettled(entry.map(animation => animation.finished))
+          })
           const paint = () => row.evaluate(node => {
             const css = getComputedStyle(node)
             const bounds = node.getBoundingClientRect()
