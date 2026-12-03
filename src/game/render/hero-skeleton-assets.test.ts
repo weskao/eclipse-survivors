@@ -2,7 +2,9 @@ import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import type { HeroRigClip } from './hero-skeleton'
+import { createHeroSkeleton, type HeroRigClip } from './hero-skeleton'
+import type { HeroAnimation } from './animation'
+import { createFakeCtx } from './fakes'
 
 const root = 'docs/art-review/es4-hero-rig'
 const hash = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex')
@@ -127,6 +129,26 @@ describe('documented ES4 hero rig assets', () => {
     expect([...authoredRuns].sort()).toEqual(heroIds)
     expect([...authoredBasics].sort()).toEqual(heroIds)
     expect([...authoredSpecials].sort()).toEqual(heroIds)
+  })
+
+  it.each(manifests)('registers and paints every declared exact pose for %s', file => {
+    const clip = JSON.parse(readFileSync(join(root, file), 'utf8')) as HeroRigClip
+    const image = {
+      complete: true, naturalWidth: clip.atlas[0], naturalHeight: clip.atlas[1], src: '',
+    } as HTMLImageElement
+    const rig = createHeroSkeleton([{ ...clip, url: join(dirname(file), 'hero-rig-atlas.webp') }], true, () => image)
+    const { ctx, drawn } = createFakeCtx()
+    const anim: HeroAnimation = {
+      pose: 'idle', direction: clip.direction, frame: 1, count: 8, phase: .25, reducedMotion: false,
+    }
+    for (const [index, pose] of clip.poses.entries()) {
+      const sampled: HeroAnimation = pose === 'special' ? { ...anim, pose: 'attack', special: true }
+        : pose === 'windup' || pose === 'hold' ? { ...anim, actionStage: pose, actionPhase: .5 }
+          : { ...anim, pose }
+      const previous = drawn.length
+      expect(rig.draw(ctx, clip.hero, sampled, index / 8), pose).toBe(true)
+      expect(drawn.slice(previous), pose).toEqual(Array(clip.bones.filter(part => part.rect).length).fill(image))
+    }
   })
 
   it.each(manifests)('verifies canonical provenance and atlas fingerprint for %s', file => {

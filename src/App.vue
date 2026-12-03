@@ -10,7 +10,8 @@ import { installCursorAccent } from './cursor-accent'
 import { applyPresentation, resolvePresentationPolicy } from './game/content/accessibility/presentation'
 import './game/content/accessibility/presentation.css'
 import { inventorySnapshot } from './game/content/relics/runtime'
-import { RELIC_BY_ID } from './game/content/relics/catalog'
+import { summarizeRelicInventory } from './game/content/relics/catalog'
+import { relicArtUrl } from './game/relic-art'
 import CombatHud from './components/es2/hud/CombatHud.vue'
 import Es2Dialog from './components/es2/menu/Es2Dialog.vue'
 import { t, applyDocumentLocale } from './i18n'
@@ -55,6 +56,10 @@ watch(() => ui.mode, mode => {
 })
 const version = __APP_VERSION__
 const ContentShowcase = import.meta.env.DEV ? defineAsyncComponent(() => import('./components/ContentShowcase.vue')) : null
+const BossRigReviewPanel = import.meta.env.DEV
+  ? defineAsyncComponent(() => import('./components/BossRigReviewPanel.vue')) : null
+const devBossRigReview = import.meta.env.DEV && typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('es4HeroRigQa') === '1'
 const devShowcase = import.meta.env.DEV && typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('content-showcase') === '1'
 
@@ -109,11 +114,9 @@ const combatActions: CombatHudActions = {
 }
 const relicCollection = computed(() => {
   void ui.hud // Recompute after the engine emits its latest live HUD snapshot.
-  return inventorySnapshot(engine.state).items.map(({ id }) => {
-    const relic = RELIC_BY_ID.get(id)!
-    return { id, title: relic.title, icon: relic.icon, rarity: relic.rarity,
-      description: relic.description, owned: true, effect: relic.description }
-  })
+  return summarizeRelicInventory(inventorySnapshot(engine.state).items).map(relic => ({
+    ...relic, iconSrc: relicArtUrl(relic.id), owned: true,
+  }))
 })
 const combatFeed = computed<CombatHudFeed>(() => {
   void ui.hud // Live snapshot replaces every 125 ms; game state is intentionally not deep-reactive.
@@ -253,6 +256,7 @@ onBeforeUnmount(() => {
     :summary="ui.summary"
     :run-result="ui.runResult"
     :result-skills="ui.resultSkills"
+    :result-relics="ui.resultRelics"
     :rewards="ui.rewards"
     :relics="relicCollection"
     :special-choice="ui.specialChoice"
@@ -299,6 +303,8 @@ onBeforeUnmount(() => {
       <button type="button" data-es2-home-accept data-ui-sfx="managed" class="es2-secondary es2-home-exit" @click="confirmHome">{{ t('結束遠征並返回') }}</button>
     </template>
   </Es2Dialog>
+  <component v-if="devBossRigReview && BossRigReviewPanel && ui.mode === 'play' && !ui.settingsOpen"
+    :is="BossRigReviewPanel" :engine="engine" />
   <component v-if="devShowcase && ContentShowcase" :is="ContentShowcase" :engine="engine" />
 </template>
 

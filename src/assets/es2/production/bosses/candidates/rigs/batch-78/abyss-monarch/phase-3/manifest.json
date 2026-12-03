@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "status": "QA_PENDING",
+  "batch": 78,
+  "boss": "abyss-monarch",
+  "phase": 3,
+  "rigId": "abyss-monarch/phase-3",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "3df647a149b1c2d03f5975d2efe251475d61b978:src/assets/es2/production/bosses/abyss-monarch-phases@3x.webp",
+  "notes": "Candidate only; runtime fit, attachment overlap, silhouettes, full native-density and natural-motion review are separate.",
+  "parts": [
+    {
+      "id": "crescent-left",
+      "file": "crescent-left.webp",
+      "png": "crescent-left.png",
+      "sourcePixels": [
+        813,
+        1473
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        801,
+        1461
+      ],
+      "crop": [
+        117,
+        52,
+        906,
+        1501
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "294fe8b0b7a47d2b4bcca5e8e77505350c4be1c903da5024bc880f3cad6002f8",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "geometryRef": "src/assets/es2/production/bosses/candidates/rigs/batch-55/abyss-monarch/phase-3/crescent-left.webp",
+      "sourceGenerationId": "exec-de9d2711-848a-4b67-baf1-b47e94d8ae8f",
+      "sourceSheetPixels": [
+        1024,
+        1536
+      ],
+      "sourceSheetSHA256": "a0e5abe069f9c5df0323b7a1ddaba0d53cf005877cc0e4e6dc425736995a188a",
+      "reviewNotes": "Native source pixels, dominant-alpha cleanup, 12px guard. No resizing or phase substitution. Thin connected magic ribbon with retained original alpha; no armor plating or detached orb included.",
+      "bytes": 117774,
+      "webpSHA256": "66be540bde9c8a6b1ad43d217fc222f09e90e7d361c686b2e4acf814ef34032a",
+      "preliminaryDensity": {
+        "sourceAlphaHeight": 1449,
+        "nominalPrototypeHeightPx": 154.938,
+        "minimumThreeTimesHeightPx": 465,
+        "referenceAlphaAspect": 0.64634,
+        "candidateAlphaAspect": 0.54451,
+        "status": "HEIGHT_SCREEN_ONLY"
+      }
+    },
+    {
+      "id": "crescent-right",
+      "file": "crescent-right.webp",
+      "png": "crescent-right.png",
+      "sourcePixels": [
+        855,
+        1428
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        843,
+        1416
+      ],
+      "crop": [
+        167,
+        38,
+        998,
+        1442
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "d8cae2176e95920712a6c0a5dec50fbb284efad53d2bbdf5b5ba9d80943e2f40",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "geometryRef": "src/assets/es2/production/bosses/candidates/rigs/batch-55/abyss-monarch/phase-3/crescent-right.webp",
+      "sourceGenerationId": "exec-e3153237-048d-4b11-b00d-5a276a7855b4",
+      "sourceSheetPixels": [
+        1060,
+        1484
+      ],
+      "sourceSheetSHA256": "5fc4a4aeb874bcaaab71ee1f5a4c76a247cf29fc4b8fb891d33b07cf53125dc8",
+      "reviewNotes": "Native source pixels, dominant-alpha cleanup, 12px guard. No resizing or phase substitution. Thin connected magic ribbon with retained original alpha; no armor plating or detached orb included.",
+      "bytes": 103662,
+      "webpSHA256": "b0021595f35fd9039f96cccb3b2e95b4813c0e452045d170f1669c0637ff5ded",
+      "preliminaryDensity": {
+        "sourceAlphaHeight": 1404,
+        "nominalPrototypeHeightPx": 154.938,
+        "minimumThreeTimesHeightPx": 465,
+        "referenceAlphaAspect": 0.6439,
+        "candidateAlphaAspect": 0.59188,
+        "status": "HEIGHT_SCREEN_ONLY"
+      }
+    }
+  ]
+}
