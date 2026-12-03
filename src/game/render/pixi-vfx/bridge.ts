@@ -32,7 +32,7 @@ export interface PixiVfxBridge {
   impacts(frame: VfxFrame): boolean
   bossPhase?(frame: VfxFrame): boolean
   bossRig?(frame: BossRigFrame): boolean
-  prepareBossRigQa?(id: BossRigRenderId): boolean
+  prepareBossRigQa?(id: BossRigRenderId, p2Material?: boolean): boolean
   /** Start the lazy WebGL load ahead of the first cast. */
   warm(): void
   heroSpecial(frame: HeroVfxFrame): boolean
@@ -113,10 +113,10 @@ export function createPixiVfxBridge(): PixiVfxBridge {
     if (!renderer) { ensure(); return false }
     try { return renderer.bossRig?.(frame) ?? false } catch { return fail() }
   }
-  const prepareBossRigQa = (id: BossRigRenderId): boolean => {
+  const prepareBossRigQa = (id: BossRigRenderId, p2Material = false): boolean => {
     if (!import.meta.env.DEV || failed || disposed) return false
     if (!renderer) { ensure(); return false }
-    try { return renderer.prepareBossRigQa(id) } catch { return false }
+    try { return renderer.prepareBossRigQa(id, p2Material) } catch { return false }
   }
   return { bossRig, prepareBossRigQa, bossPhase, projectiles: frame => draw(frame, 'projectiles'), impacts: frame => draw(frame, 'impacts'),
     warm: ensure, heroSpecial,

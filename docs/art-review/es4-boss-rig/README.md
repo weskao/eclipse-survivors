@@ -8,7 +8,8 @@ an asset or enable the feature for normal players.
 
 In the DEV Battle Scene, open **Boss rig QA** to select the boss and phase.
 **Classic / current settings** keeps the normal rules; **Preview candidate rig**
-is enabled only for wired candidate phases. The panel shows which body renderer
+can stage all 12 phases explicitly, including the current Titan P2 prototype,
+without changing the saved animation preference. The panel shows which body renderer
 actually drew the current frame. Without the exact query it is absent, and it
 does not ship in a production build.
 
@@ -239,6 +240,23 @@ Desktop/portrait review compares the same `glacial-ring` motion and movement.
 Missing staff or reduced motion falls back to the same-phase classic image.
 The preview does not replace P2 transition/death routes or the ordinary
 opt-in prototype, and is not approval of the complete rig.
+
+## High-resolution P2 transition and defeat
+
+For an explicitly staged P1 candidate, the entry and material review gates
+together warm the pinned P2 recipe, not its earlier prototype cache entry.
+The first actual P2 frame chooses the matching high-resolution rig or its
+own classic phase art. That choice is retained into ordinary attacks; late
+textures cannot cause a renderer swap after an atlas transition. The early
+defeat gate reuses the exact variant most recently painted for that actor.
+Missing a torso falls back to the matching atlas for entry, live body and
+defeat, even if the persisted skeletal preference is on.
+
+On desktop and 390 CSS px portrait, the real P1→P2 reveal, normal live body,
+and P2 defeat were exercised on the same actor for Abyss, Frost, and Seraph.
+The fixture crosses the existing phase threshold and then uses the standard
+hit, cleanup and fade paths. This is evidence of renderer continuity, not
+approval of every pose or a production activation.
 
 ## Portrait framing comparison
 

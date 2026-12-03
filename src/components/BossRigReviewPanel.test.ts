@@ -4,7 +4,7 @@ import type { Engine } from '../game/engine'
 import BossRigReviewPanel from './BossRigReviewPanel.vue'
 
 describe('boss rig DEV action panel', () => {
-  it('stages a specific phase, and never asks for unsupported candidate art', async () => {
+  it('stages all twelve phases with the appropriate explicit preview', async () => {
     const stageBossRigQa = vi.fn(() => true)
     const stageBossRigCandidateQa = vi.fn(() => true)
     const setBossRigWideQa = vi.fn(() => true)
@@ -23,14 +23,11 @@ describe('boss rig DEV action panel', () => {
           expect(stageBossRigCandidateQa).toHaveBeenLastCalledWith(boss, phase)
         }
         await choosePhase.setValue('2')
-        if (boss === 'infernal-titan') expect(candidate.attributes('disabled')).toBeDefined()
-        else {
-          expect(candidate.attributes('disabled')).toBeUndefined()
-          await candidate.trigger('click')
-          expect(stageBossRigCandidateQa).toHaveBeenLastCalledWith(boss, 2)
-        }
+        expect(candidate.attributes('disabled')).toBeUndefined()
+        await candidate.trigger('click')
+        expect(stageBossRigCandidateQa).toHaveBeenLastCalledWith(boss, 2)
       }
-      expect(stageBossRigCandidateQa).toHaveBeenCalledTimes(11)
+      expect(stageBossRigCandidateQa).toHaveBeenCalledTimes(12)
       await wrapper.get('[data-es4-boss-rig-baseline]').trigger('click')
       expect(stageBossRigQa).toHaveBeenCalledExactlyOnceWith('frost-sovereign', 2)
       const wide = wrapper.get('[data-es4-boss-rig-wide]')
@@ -38,7 +35,7 @@ describe('boss rig DEV action panel', () => {
       await wide.setValue(false)
       expect(setBossRigWideQa.mock.calls).toEqual([[true], [false]])
       expect(stageBossRigQa).toHaveBeenCalledTimes(1)
-      expect(stageBossRigCandidateQa).toHaveBeenCalledTimes(11)
+      expect(stageBossRigCandidateQa).toHaveBeenCalledTimes(12)
     } finally {
       wrapper.unmount()
     }

@@ -14,6 +14,13 @@ const selected = process.env.BOSS_RIG_QA_ID ? [process.env.BOSS_RIG_QA_ID] : bos
 const phases = process.env.BOSS_RIG_QA_PHASE ? [Number(process.env.BOSS_RIG_QA_PHASE)] : [1, 2, 3]
 const expectedRenderer = process.env.BOSS_RIG_QA_EXPECT_DEATH_RENDERER ?? 'phase-atlas'
 const unavailable = process.env.BOSS_RIG_QA_DEATH_MISSING === '1'
+const materialLifecycle = process.env.BOSS_RIG_QA_P2_MATERIAL_LIFECYCLE === '1'
+const unavailableMaterial = process.env.BOSS_RIG_QA_P2_MATERIAL_MISSING
+if (materialLifecycle) {
+  assert.ok(phases.length === 1 && phases[0] === 2 && !selected.includes('infernal-titan'))
+  for (const flag of ['bossPhaseVideoQa', 'es4BossEntryRigQa', 'es4BossP2ArtQa', 'es4BossEarlyDefeatRigQa'])
+    target.searchParams.set(flag, '1')
+}
 const gate = process.env.BOSS_RIG_QA_DEFEAT_GATE
 if (gate === 'early' || (!gate && (expectedRenderer === 'pixi-rig' || unavailable) && phases.some(phase => phase < 3))) {
   target.searchParams.set('es4BossEarlyDefeatRigQa', '1')
@@ -49,6 +56,7 @@ async function battle(reduced, url = target) {
     page.on('pageerror', error => errors.push(error.message))
     await page.route('**/*', route => new URL(route.request().url()).origin === target.origin ? route.continue() : route.abort())
     if (unavailable) for (const phase of phases) await page.route(`**/candidates/rigs/**/phase-${phase}/*.webp`, route => route.abort())
+    if (unavailableMaterial) await page.route('**/candidates/rigs/batch-72/**/torso.webp', route => route.abort())
     await page.goto(url.href, { waitUntil: 'domcontentloaded' })
     await page.locator('.es2-start').click({ timeout: 30000 })
     await page.waitForFunction(() => window.__test?.mode === 'play', null, { timeout: 30000 })
@@ -60,22 +68,44 @@ async function battle(reduced, url = target) {
 }
 
 async function capture(id, phase, reduced) {
-  const { context, page, errors } = await battle(reduced)
+  const url = new URL(target)
+  if (materialLifecycle) {
+    url.searchParams.set('showcase', '1')
+    url.searchParams.set('es2BossArtQa', id)
+  }
+  const { context, page, errors } = await battle(reduced, url)
   const label = `${id}-p${phase}-${viewportName}${reduced ? '-reduced' : ''}`
   try {
     assert.equal(await page.evaluate(() => typeof window.__test?.captureBossRigDeathQa), 'function',
       'Missing real-combat DEV fixture captureBossRigDeathQa(id, phase); no synthetic kill is substituted')
-    const before = await page.evaluate(({ id, phase, reduced }) => {
+    const before = await page.evaluate(({ id, phase, reduced, materialLifecycle }) => {
       const api = window.__test
-      const staged = !reduced && phase !== 2 ? api.stageBossRigCandidateQa(id, phase) : api.stageBossRigQa(id, phase)
+      const staged = materialLifecycle ? api.stageBossRigCandidateQa(id, 1)
+        : !reduced && phase !== 2 ? api.stageBossRigCandidateQa(id, phase) : api.stageBossRigQa(id, phase)
       if (!staged) throw new Error(`Could not stage ${id} phase ${phase}`)
       return api.frames
-    }, { id, phase, reduced })
+    }, { id, phase, reduced, materialLifecycle })
+    let materialEntry
+    if (materialLifecycle) {
+      const shouldPaint = !reduced && !unavailable && !unavailableMaterial
+      await page.waitForFunction(({ id, shouldPaint }) => {
+        const f = window.__test.bossRigQa
+        return f?.id === id && f.phase === 1 && (!shouldPaint || f.entryTransitionReady)
+      }, { id, shouldPaint }, { timeout: 35000 })
+      assert.equal(await page.evaluate(() => window.__test.captureBossPhase(2)), true)
+      materialEntry = await page.waitForFunction(id => {
+        const f = window.__test.bossRigQa
+        return f?.id === id && f.phase === 2 && f.pose === 'transform' ? f : null
+      }, id, { timeout: 10000 }).then(handle => handle.jsonValue())
+      assert.equal(materialEntry.availability, 'p2-art-qa-pending')
+      assert.equal(materialEntry.renderer, shouldPaint ? 'pixi-rig' : 'phase-atlas')
+    }
     const alive = await page.waitForFunction(({ id, phase, before, reduced, unavailable }) => {
       const f = window.__test?.bossRigQa
       return f?.id === id && f.phase === phase && f.frame > before && f.pose && !['transform', 'death'].includes(f.pose)
         && f.renderer === (reduced || unavailable ? 'phase-atlas' : 'pixi-rig') ? f : null
-    }, { id, phase, before, reduced, unavailable }, { timeout: 35000 }).then(handle => handle.jsonValue())
+    }, { id, phase, before, reduced, unavailable: unavailable || !!unavailableMaterial }, { timeout: 35000 }).then(handle => handle.jsonValue())
+    if (materialLifecycle) assert.equal(alive.availability, 'p2-art-qa-pending')
     await page.waitForFunction(({ id, phase }) => {
       const state = window.__test?.bossRigDeathQa
       return state?.id === id && state.phase === phase && !state.defeated && state.telegraphs > 0
@@ -166,7 +196,8 @@ async function capture(id, phase, reduced) {
       files.push({ file, receipt, state })
     }
     assert.deepEqual(errors, [], `${label}: uncaught page errors`)
-    results.push({ id, phase, viewport: viewportName, reduced, alive, ...lifecycle, files })
+    if (materialLifecycle) for (const { receipt } of draws) assert.equal(receipt.availability, 'p2-art-qa-pending')
+    results.push({ id, phase, viewport: viewportName, reduced, materialEntry, alive, ...lifecycle, files })
     console.log(`PASS: ${label}: real defeat, cleanup and expiry; ${reduced ? 'reduced-motion omission' : expectedRenderer}`)
   } catch (error) {
     await page.screenshot({ path: join(output, `${label}-failed.png`) }).catch(() => {})

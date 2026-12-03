@@ -231,7 +231,7 @@ it('pins the Abyss P2 torso, back cloak and two distinct robe tails atomically',
   expect(await loadBossP2ArtQa(id, original, sources)).toBeNull()
 })
 
-it('opts in the Abyss P2 material preview only on its normal moving body', () => {
+it('requires explicit latches to draw the P2 material during a real transition or defeat', () => {
   const s = { id: 'abyss-monarch', phase: 2, bodyMotion: { pose: 'move', phase: 2, progress: .4 } } as BossSnapshot
   const select = (state = s, reduced = false, qa = true) =>
     selectBossRigForFrame(false, reduced, state, undefined, false, undefined, undefined, qa)
@@ -243,6 +243,15 @@ it('opts in the Abyss P2 material preview only on its normal moving body', () =>
   expect(select({ ...s, id: 'infernal-titan' })).toBeNull()
   expect(select({ ...s, bodyMotion: { ...s.bodyMotion!, pose: 'death' } })).toBeNull()
   expect(select({ ...s, bodyMotion: { ...s.bodyMotion!, pose: 'transform' } })).toBeNull()
+  const id = 'abyss-monarch/phase-2'
+  const transform: BossSnapshot = { ...s, bodyMotion: { ...s.bodyMotion!, pose: 'transform' } }
+  const death: BossSnapshot = { ...s, bodyMotion: { ...s.bodyMotion!, pose: 'death' } }
+  expect(selectBossRigForFrame(false, false, transform, undefined, false, undefined, id, true)).toBe(id)
+  expect(selectBossRigForFrame(true, false, transform, undefined, false, undefined, false, true)).toBeNull()
+  expect(selectBossRigForFrame(false, false, death, undefined, false, id, id, true)).toBe(id)
+  expect(selectBossRigForFrame(false, false, death, undefined, false, 'frost-sovereign/phase-2', id, true)).toBeNull()
+  expect(selectBossRigForFrame(false, true, death, undefined, false, id, id, true)).toBeNull()
+
   vi.stubEnv('DEV', false)
   expect(select()).toBeNull()
 })

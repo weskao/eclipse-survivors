@@ -18,7 +18,7 @@ import { choreography, particlePose, particleFrame, releaseEnvelope, type Partic
 export interface PixiBossRenderer {
   projectiles(frame: VfxFrame): boolean; impacts(frame: VfxFrame): boolean; lastReleaseIds(): readonly BossAttackId[]
   heroSpecial(frame: HeroVfxFrame): boolean; bossPhase(frame: VfxFrame): boolean; bossRig?(frame: BossRigFrame): boolean; dispose(): void
-  prepareBossRigQa(id: BossRigRenderId): boolean
+  prepareBossRigQa(id: BossRigRenderId, p2Material?: boolean): boolean
 }
 type Surface = Pick<VfxFrame, 'ctx' | 'width' | 'height' | 'dpr'>
 // Bound the caster and distant arrow impacts, including their trailing sprites.
@@ -341,7 +341,7 @@ export async function createPixiBossRenderer(): Promise<PixiBossRenderer> {
       return painted
     } finally { rig.root.visible = false }
   }
-  return { bossRig, bossPhase, prepareBossRigQa: (id: BossRigRenderId) => import.meta.env.DEV && requestRig(id), projectiles, impacts: release, lastReleaseIds: () => lastReleaseIds, heroSpecial, dispose() {
+  return { bossRig, bossPhase, prepareBossRigQa: (id, p2Material = false) => import.meta.env.DEV && requestRig(id, p2Material), projectiles, impacts: release, lastReleaseIds: () => lastReleaseIds, heroSpecial, dispose() {
     if (disposed) return
     disposed = true
     canvas.removeEventListener('webglcontextlost', onLost)

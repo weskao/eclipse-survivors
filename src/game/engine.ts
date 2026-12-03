@@ -425,6 +425,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let bossRigQaFrame: TestApi['bossRigQa'] = null
   let bossRigCandidateQa: { id: BossRigCandidateId; boss: Mob } | null = null
   let bossP2ArtActorQa: Mob | undefined
+  let bossP2TitanActorQa: Mob | undefined
   let bossRigCombatActorQa: Mob | undefined
   let bossRigFramedActorQa: Mob | undefined
   let bossRigFramingModeQa: 'fit' | 'center' | 'original' | undefined
@@ -1468,10 +1469,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       if (!bossRigQaEnabled() || !bosses) return false
       const material = phase === 2 && supportsBossP2ArtQa(id)
       const candidate = bossRigCandidateIdFor(id, phase)
-      if (!material && !candidate) return false
+      const titan = phase === 2 && id === 'infernal-titan'
+      if (!material && !candidate && !titan) return false
       const boss = stageShowcaseBoss(phase, id)
       if (!boss || boss.bossArtId !== id || boss.bossPhase !== phase) return false
       if (material) bossP2ArtActorQa = boss
+      if (titan) bossP2TitanActorQa = boss
       if (candidate) bossRigCandidateQa = { id: candidate, boss }
       if (bossRigDeathQaEnabled() || bossRigHurtQaEnabled()) bossRigCombatActorQa = boss
       return true
@@ -1494,6 +1497,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     bossRigCandidateQa = null
     bossRigQaFrame = null
     bossP2ArtActorQa = undefined
+    bossP2TitanActorQa = undefined
     bossRigCombatActorQa = undefined
     bossRigFramedActorQa = undefined
     // The default camera follows the hero. Place QA actors inside the real
@@ -1656,7 +1660,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
           // and the ordinary camera still use the real viewport.
           zoom: mode === 'fit' ? Math.min(1, s.W / 680) : 1 }
       }
-      if (new URLSearchParams(window.location.search).get('es4BossEntryRigQa') === '1') assets.bossRigEntryTransitionQa = new WeakMap()
+      if (new URLSearchParams(window.location.search).get('es4BossEntryRigQa') === '1') {
+        assets.bossRigEntryTransitionQa = new WeakMap()
+        assets.bossP2MaterialEntryQa = bossP2ArtQaEnabled()
+      }
       if (new URLSearchParams(window.location.search).get('es4BossTransformQa') === '1') assets.bossRigFinalTransitionQa = new WeakMap()
       if (bossRigDeathQaEnabled()) {
         assets.bossRigDeathQa = boss => bossRigCombatActorQa === boss && bossRigDeathQaEnabled()
@@ -1666,6 +1673,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         if (early || final) assets.bossRigDefeatQa = { early, final, lastPaint: new WeakMap(), choice: new WeakMap() }
       }
       assets.bossP2ArtQa = boss => bossP2ArtActorQa === boss && bossRigQaEnabled()
+      assets.bossP2TitanQa = boss => bossP2TitanActorQa === boss && bossRigQaEnabled()
       assets.bossRigQa = frame => { bossRigQaFrame = { ...frame, frame: frameDrawn } }
       assets.bossRigCandidateQa = boss => bossRigCandidateQa?.boss === boss && bossRigQaEnabled()
         ? bossRigCandidateQa.id : undefined
@@ -1754,6 +1762,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       bossRigQaFrame = null
       bossRigCandidateQa = null
       bossP2ArtActorQa = undefined
+      bossP2TitanActorQa = undefined
       bossRigCombatActorQa = undefined
       bossRigFramedActorQa = undefined
       bossRigFramingModeQa = undefined

@@ -79,7 +79,8 @@ try {
     await panelText(page, 'P2', false)
   }
   await select(page, 'infernal-titan', 2)
-  assert.equal(await page.locator('[data-es4-boss-rig-preview]').isDisabled(), true)
+  await stage(page, 'infernal-titan', 2, 'prototype-qa-pending', 'pixi-rig')
+  await panelText(page, 'P2', true)
   await stage(page, 'infernal-titan', 2, 'phase-2-prototype', 'phase-atlas', true)
   await select(page, 'abyss-monarch', 3)
   await stage(page, 'abyss-monarch', 3, 'candidate-qa-pending', 'pixi-rig')
@@ -102,7 +103,7 @@ try {
   await stage(missing, 'frost-sovereign', 2, 'phase-2-prototype', 'phase-atlas', true)
   await panelText(missing, 'P2', false)
   assert.deepEqual(errors, [])
-  console.log(`PASS: ${portrait ? 'portrait' : 'desktop'} single-query panel: three live P2 variants, repeat visit, wide view toggle, classic comparison, missing-staff fallback, existing P1/P3, route isolation.`)
+  console.log(`PASS: ${portrait ? 'portrait' : 'desktop'} single-query panel: three P2 material variants plus Titan prototype, repeat visit, wide view toggle, classic comparison, missing-staff fallback, existing P1/P3, route isolation.`)
 } finally {
   await browser.close()
 }
