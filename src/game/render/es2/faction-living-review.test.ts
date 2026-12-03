@@ -71,3 +71,21 @@ it('only decodes a requested in-view species and drops late results when leaving
   expect(art.phantom.requestLivingReview).toBeUndefined()
   expect(art['fire-imp'].requestLivingReview).toBeUndefined()
 })
+
+it('limits first-visible decode bursts without losing queued species', async () => {
+  const pending: Array<()=>void>=[]
+  const make=vi.fn(()=>image(1536,1024,vi.fn(()=>new Promise<void>(resolve=>pending.push(resolve)))))
+  const body=image(576,96)
+  const art={phantom:{body,telegraph:body},'fire-imp':{body,telegraph:body},'dark-archer':{body,telegraph:body}} as FactionArtwork
+  const source={cell:512,columns:3,frames:6,url:async()=> 'art.webp'} as const
+  const controls=armFactionLivingReviewRequests(art,{phantom:source,'fire-imp':source,'dark-archer':source},make)
+  try {
+    for(const kind of ['phantom','fire-imp','dark-archer'] as const) art[kind].requestLivingReview!()
+    await Promise.resolve()
+    expect(make).toHaveBeenCalledTimes(2)
+    pending[0]!()
+    await vi.waitFor(()=>expect(make).toHaveBeenCalledTimes(3))
+    pending[1]!(); pending[2]!()
+    await vi.waitFor(()=>expect(art['dark-archer'].livingReview).toBeDefined())
+  } finally {controls.dispose()}
+})

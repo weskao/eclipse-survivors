@@ -595,7 +595,7 @@ Historical baseline evidence: [ES4 verification 45961478312](https://github.com/
 ## Monster / Boss dossier — final 3× WebP art (2026-11-27)
 
 - [ ] Produce 25 boss-specific static WebP dossier icons using the existing `boss-attacks/<id>@3x.webp` combat textures (or their SVG masters from `scripts/render-boss-attack-art.mjs <dir>`) as mandatory geometry/palette references. Those combat WebPs are the temporary dossier fallback until the complete WebP migration and runtime QA below pass.
-- [ ] Produce 6 dedicated legacy enemy attack WebP icons (currently reuse existing generic skill WebPs). These are a separate improvement, not missing runtime files.
+- [x] Ship 15 dedicated ordinary/Faction enemy attack WebP illustrations (15 native 256px stills, six optional loops with static fallback). Real Chromium and WebKit archive/dossier checks passed; see [enemy acceptance ledger](docs/art-review/es4-enemy-rig/acceptance.md). Scope does not mark boss icons or final art approval complete.
 - [ ] Art QA: preserve the existing dark-fantasy identity, distinct silhouette and phase/attack geometry; transparent alpha, no lettering, no background tile or border, centered subject with ~8–12% transparent padding; high contrast at 44 CSS px; static square 132×132 px (3×44), lossless or high-quality WebP with alpha, no animation. Do not upscale low-resolution source art. Source master may be larger.
 - [ ] Runtime QA: verify each ID resolves to its own new image, image decode succeeds in the actual hover preview and Info dialog, both locales and all viewport profiles. Keep SVG/generic fallback only during the transition; review images before retiring every superseded SVG.
 

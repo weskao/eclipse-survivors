@@ -91,10 +91,21 @@ export async function resolveFactionLivingReviewPortrait(kind: FactionKind): Pro
 export function armFactionLivingReviewRequests(
   art: FactionArtwork, sources: Registry = registry, makeImage: () => HTMLImageElement = () => new Image(),
 ) {
-  let epoch = 0, disposed = false
+  let epoch = 0, disposed = false, active = 0
+  const queued: Array<() => Promise<void>> = []
+  const pump = () => {
+    // Even a fixture that reveals every species at once cannot start an
+    // unbounded decode burst. Originals remain visible during loading.
+    while (!disposed && active < 2 && queued.length) {
+      const next = queued.shift()!
+      active++
+      void next().finally(() => { active--; pump() })
+    }
+  }
   const kinds = import.meta.env.DEV ? Object.keys(sources) as FactionKind[] : []
   const clear = () => {
     epoch++
+    queued.length = 0
     for (const kind of kinds) {
       const pair = art[kind]
       if (!pair) continue
@@ -114,9 +125,11 @@ export function armFactionLivingReviewRequests(
         if (requested || disposed || epoch !== run) return
         requested = true
         delete pair.requestLivingReview
-        void decodeReviewGrid(kind,source,makeImage).then(decoded=>{
+        queued.push(async ()=>{
+          const decoded = await decodeReviewGrid(kind,source,makeImage)
           if (decoded && !disposed && epoch === run) pair.livingReview = decoded
         })
+        pump()
       }
     }
   }
