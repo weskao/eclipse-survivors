@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "status": "QA_PENDING",
+  "batch": 74,
+  "boss": "infernal-titan",
+  "phase": 3,
+  "rigId": "infernal-titan/phase-3",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "90eb7df47475580d9723a65a9a25feb5e4a9efd4:src/assets/es2/production/bosses/infernal-titan-phases@3x.webp",
+  "notes": "Candidate only; runtime fit, attachment overlap, silhouettes, full native-density and natural-motion review are separate.",
+  "parts": [
+    {
+      "id": "waist",
+      "file": "waist.webp",
+      "png": "waist.png",
+      "sourcePixels": [
+        590,
+        1002
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        578,
+        990
+      ],
+      "crop": [
+        485,
+        22,
+        1051,
+        1000
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "ac9c4b9f55485705e41e6e01032833f0d7f2abc35dd06d8829c523ac2cc9186d",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "geometryRef": "src/assets/es2/production/bosses/candidates/rigs/batch-51/infernal-titan/phase-3/waist.webp",
+      "sourceGenerationId": "exec-2f6dbd09-93ab-4b57-8c10-869e65aa56d0",
+      "sourceSheetPixels": [
+        1536,
+        1024
+      ],
+      "sourceSheetSHA256": "ddc97c89d5262455006d687b6e26f13562f9e80fbcf6b75c82bfff77a853014d",
+      "reviewNotes": "Native source pixels, dominant-alpha cleanup, 12px guard. No resizing or phase substitution. Taller and narrower than the old waist crop by design: adds the canonical molten front panel. Joint fit and foot clearance remain pending.",
+      "bytes": 153256,
+      "webpSHA256": "98bb32e102b80f0896cd9fc78cba9dcf6197a1448759d109486be5078dc0345c",
+      "preliminaryDensity": {
+        "sourceAlphaHeight": 978,
+        "nominalPrototypeHeightPx": 126.48,
+        "minimumThreeTimesHeightPx": 380,
+        "referenceAlphaAspect": 1.24896,
+        "candidateAlphaAspect": 0.57873,
+        "status": "HEIGHT_SCREEN_ONLY"
+      }
+    }
+  ]
+}

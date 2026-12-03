@@ -55,7 +55,7 @@ const cards = computed<MenuChoice[]>(() => {
   if (stage.value === 'active') return [activeCard]
   if (stage.value === 'equipment') return starterCard ? [starterCard] : []
   if (stage.value === 'mastery') return [masteryCard]
-  return [activeCard, ...(starterCard ? [starterCard] : []), masteryCard, ...ordinary].slice(0, 3)
+  return [activeCard, ...(starterCard ? [starterCard] : ordinary.slice(0, 1)), masteryCard]
 })
 function cast() { cooldown.value = activeSkill.value.specialCooldown }
 </script>
