@@ -43,6 +43,8 @@ import { calculateRelicAttack, calculateRelicIncoming, claimTreasure, declineTre
 import { trySpawnEvent } from './events'
 import { burst, impact } from './fx'
 import { emitCombatVfx, followHeroSpecialFx } from './content/packs/combat-vfx'
+import { COMBAT_FX_BY_KIND } from './render/es2/combat-vfx'
+import type { ContentVisualFx } from './types'
 import { EVOLUTIONS } from './evolutions'
 import { moveVector, PREVENT_DEFAULT_KEYS, upgradeKeyIndex, type KeyState } from './input'
 import { minmax, random } from './math'
@@ -450,6 +452,9 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let resizeRenderer: () => void = () => {}
   let art: Artwork | null = null
   let heroSpecialization: HeroSpecializationAdapter | ClassicHeroActive | null = null
+  // Guard synchronous XP hooks as well as the live cast presentation.
+  let heroCastUntil: number | null = null
+  let heroCastEffect: ContentVisualFx | undefined
   let heroRigActionReview: {
     hero: Hero; target: Mob; mode: HeroRigReviewMode; baselineDamage: number; specialAt?: number
     cycleShots?: { ids: WeakMap<Shot, number>; next: number }
@@ -568,6 +573,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   }
 
   function screen(name: GameMode): void {
+    if (name === 'menu' || name === 'result') { heroCastUntil = null; heroCastEffect = undefined }
     // A level-up freezes gameplay: discard pending hit recoil before the picker opens.
     if (name === 'level') s.cameraKick = 0
     if (name !== 'play' && s.hero) clearHeroImpact(s.hero)
@@ -620,6 +626,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   }
 
   function offerUpgrades(): void {
+    // XP/levels still accrue immediately; only the blocking picker waits.
+    if (heroCastUntil !== null) return
     const choices = pickUpgrades(s.hero ?? undefined, random, contentRegistry, s)
     if (!choices.length) {
       s.levelQueue = 0
@@ -738,6 +746,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     // when the player starts another run or returns to the menu.
     if (s.mode === 'result') syncMenuSelection()
     ending = false
+    heroCastUntil = null
+    heroCastEffect = undefined
     factionLivingReviewControls?.reset()
     stagedEnemyCoverageQa = undefined
     ui.bossPhaseReveal = null
@@ -942,6 +952,17 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     heroSpecialization?.tick(dt)
     if (heroSpecialization?.id === 'crimson-paladin' && s.hero && s.content.effects.length) {
       followHeroSpecialFx(s.content.effects, 'hero-crimson-paladin', s.hero.x, s.hero.y, heroSpecialization.snapshot().barrier > 0)
+    }
+    // The effect life is authoritative, including an early Aegis shatter.
+    // If VFX is unavailable (empty pack or effect cap), use its authored duration.
+    if (heroCastUntil !== null && (heroCastEffect ? heroCastEffect.life <= 0 : s.time >= heroCastUntil)) {
+      heroCastUntil = null
+      heroCastEffect = undefined
+      if (s.levelQueue) {
+        hud()
+        offerUpgrades()
+        if (s.mode !== 'play') return
+      }
     }
     worldEvents?.tick()
     // A reward may have opened during this tick; leave the existing score untouched.
@@ -2018,16 +2039,24 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       const actionReview = import.meta.env.DEV && heroRigActionReview?.hero === s.hero &&
         heroRigActionReview.mode === 'special' ? heroRigActionReview : null
       const damageBeforeCast = actionReview ? s.damageDealt : 0
+      const previousCast = heroCastUntil
+      const kind = `hero-${heroSpecialization.id}` as const
+      heroCastUntil = s.time + COMBAT_FX_BY_KIND.get(kind)!.duration
       const activated = heroSpecialization.activate()
-      if (activated && s.hero) {
+      if (!activated) heroCastUntil = previousCast
+      if (activated && s.hero && s.mode === 'play') {
         markHeroSpecialAnimation(s.hero, s.worldClock)
         if (actionReview) {
           actionReview.baselineDamage = damageBeforeCast
           actionReview.specialAt = s.worldClock
         }
         // Snapshot the authoritative cast position; a dash/movement cannot drag the effect.
-        emitCombatVfx(effect => contentRegistry.addEffect(s, effect),
-          `hero-${heroSpecialization.id}`, s.hero.x, s.hero.y, { targets: heroSpecialization.castTargets() })
+        heroCastEffect = undefined
+        emitCombatVfx(effect => {
+          if (!contentRegistry.addEffect(s, effect)) return false
+          heroCastEffect = effect
+          return true
+        }, kind, s.hero.x, s.hero.y, { targets: heroSpecialization.castTargets() })
       }
       if (activated) hud()
       return activated

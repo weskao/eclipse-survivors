@@ -4,6 +4,7 @@ import { createMetaProgressionStore, META_V3_HEAD_KEY, META_V3_SLOT_KEYS } from 
 import type { AudioSystem } from './audio/types'
 import { DURATION } from './constants'
 import { sampleHeroAnimation } from './render/animation'
+import { COMBAT_FX_BY_KIND } from './render/es2/combat-vfx'
 import { seeded, setRandom } from './math'
 import { acquireRelic, inventorySnapshot, resetRelics } from './content/relics/runtime'
 import type { GameMode, SfxCue, UpgradeId } from './types'
@@ -1376,6 +1377,56 @@ it('keeps the dedicated Shadowblade Q cue while damaging an explicit nearby targ
   expect(audio.cues).toEqual(['shadowblade-special'])
 })
 
+
+describe('active cast defers upgrade choices', () => {
+  it.each(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'] as const)('finishes %s cast before showing accumulated XP choices', id => {
+    engine.selectHero(id)
+    engine.selectRunMode('standard')
+    engine.start()
+    const s = engine.state, hero = s.hero!
+    s.mobs = []; s.events = []; s.spawnT = 100; s.nextEventAt = Infinity
+    const duration = COMBAT_FX_BY_KIND.get(`hero-${id}`)!.duration
+    expect(engine.activateHeroSpecial()).toBe(true)
+    s.stars = [{ x: hero.x, y: hero.y, value: hero.need / (s.xpGainMultiplier * s.pickupGainMultiplier) + .01, t: 0 }]
+    engine.advance(.016)
+    expect(hero.level).toBe(2)
+    expect(s.levelQueue).toBe(1)
+    expect(engine.ui.mode).toBe('play')
+    engine.testApi.level()
+    expect(s.levelQueue).toBe(2)
+    expect(engine.ui.mode).toBe('play')
+    engine.togglePause()
+    const pausedAt = s.time
+    engine.advance(duration + 1)
+    expect(s.time).toBe(pausedAt)
+    engine.togglePause()
+    while (s.time + .033 < duration - .05) {
+      engine.advance(.033)
+      expect(engine.ui.mode).toBe('play')
+    }
+    for (let i = 0; i < 8 && engine.ui.mode === 'play'; i++) engine.advance(.033)
+    expect(engine.ui.mode).toBe('level')
+    expect(s.content.effects.some(effect => effect.id === 'combat-vfx:hero-' + id)).toBe(false)
+    expect(engine.ui.upgrades).toHaveLength(3)
+    engine.chooseUpgrade(engine.ui.upgrades[0]!.id)
+    expect(s.levelQueue).toBe(1)
+    engine.chooseUpgrade(engine.ui.upgrades[0]!.id)
+    expect(s.levelQueue).toBe(0)
+    expect(engine.ui.mode).toBe('play')
+  })
+
+  it('does not retain a deferred upgrade after leaving a cast for Home', () => {
+    engine.selectHero('wizard')
+    engine.start()
+    expect(engine.activateHeroSpecial()).toBe(true)
+    engine.testApi.level()
+    expect(engine.ui.mode).toBe('play')
+    engine.goMenu()
+    engine.start()
+    engine.testApi.level()
+    expect(engine.ui.mode).toBe('level')
+  })
+})
 
 describe('held movement across combat rewards', () => {
   it.each(['level', 'chest', 'legendary'] as const)('resumes held keyboard direction after %s without another keydown', kind => {

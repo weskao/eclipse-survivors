@@ -40,6 +40,12 @@ describe('expedition result screen fits with overflow fallback', () => {
     wrapper.unmount()
   })
 
+  it('presents the mode as a prominent borderless header identity with responsive sizing', () => {
+    expect(css).toMatch(/\.es2-dialog-result \.es2-dialog-header \.es2-result-mode\{[^}]*padding:0;[^}]*border:0;[^}]*background:none;[^}]*font-size:clamp\(/)
+    expect(css).toMatch(/\.es2-dialog-result \.es2-result-mode-sigil\{[^}]*width:clamp\(44px,/)
+    expect(css).toMatch(/\.es2-dialog-result \.es2-result-skip\{[^}]*width:44px;min-width:44px;height:44px/)
+  })
+
   it('shows the actual mode art on both victory and defeat, including a mode switch', async () => {
     const wrapper = mount(Es2Result, { props: { active: true, still: true, ending: '勝利', summary: '', result: run }, attachTo: document.body })
     const image = () => document.body.querySelector('.es2-result-mode .es2-mode-sigil img')
