@@ -581,6 +581,7 @@ const english = new Map<string, string>([
     "Not yet discovered"
   ],
   ["已收錄", "Discovered"],
+  ["最大疊加層數：{count}", "Maximum stacks: {count}"],
   [
     "尚未遭遇",
     "Not yet encountered"

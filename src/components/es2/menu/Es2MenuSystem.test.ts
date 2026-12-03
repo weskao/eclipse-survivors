@@ -14,6 +14,8 @@ import { BOSS_DEFINITIONS, BOSS_ATTACKS } from '../../../game/content/bosses/def
 import Es2MenuSystem from './Es2MenuSystem.vue'
 import { DEFAULT_ACCESSIBILITY_PREFERENCES } from '../../../game/content/accessibility/preferences'
 import { WORLD_ART } from '../../../game/render/es2/production-world'
+import { RELICS } from '../../../game/content/relics/catalog'
+import { t } from '../../../i18n'
 
 const base = {
   screen: 'menu' as const, choice: 'knight' as const, runMode: 'quick' as const,
@@ -355,11 +357,14 @@ describe('ES2 main menu integration adapter', () => {
     expect(wrapper.emitted('closeSettings')).toHaveLength(1)
   })
 
-  it('shows empty relic state instead of inventing loot and supports archive categories', async () => {
+  it('lists the complete locked relic catalogue without inventing loot and supports archive categories', async () => {
     mounted()
     click('.es2-hall-links button:nth-child(2)')
     await nextTick()
-    expect(find('.es2-empty').textContent).toContain('尚無聖物資料')
+    expect(document.querySelectorAll('[data-relic-entry]')).toHaveLength(RELICS.length)
+    expect(document.querySelectorAll('[data-relic-entry].es2-locked')).toHaveLength(RELICS.length)
+    expect(find('[data-es2-archive-count]').textContent).toBe('0 / '+RELICS.length)
+    expect(document.querySelector('[data-relic-entry] [data-es2-card-info]')).toBeNull()
     for (const index of [3, 4, 5]) {
       click(`.es2-hall-links button:nth-child(${index})`)
       await nextTick()
@@ -370,20 +375,21 @@ describe('ES2 main menu integration adapter', () => {
   })
 
   it('shows unlocked archive details on request, with no disclosure of undiscovered entries', async () => {
-    const wrapper = mounted({ relics: [
-      { id: 'known', title: 'Known relic', owned: true, description: 'Known effect', effect: 'Known effect' },
-      { id: 'secret', title: 'Secret relic', owned: false, effect: 'Secret effect' },
-    ] })
+    const [known, secret] = RELICS
+    const metaState = createMetaState()
+    metaState.discoveries.relics = [known!.id]
+    const wrapper = mounted({ metaState, metaStatus: 'ready', relics: [] })
     click('.es2-hall-links button:nth-child(2)')
     await nextTick()
-    expect(find('[data-es2-archive-page]').textContent).not.toContain('Known effect')
-    expect(find('[data-es2-card-info="relic:known"]')).not.toBeNull()
-    expect(document.querySelector('[data-es2-card-info="relic:secret"]')).toBeNull()
-    expect(find('[data-es2-archive-page]').textContent).not.toContain('Secret effect')
-    click('[data-es2-card-info="relic:known"]')
+    expect(find('[data-es2-archive-page]').textContent).not.toContain(t(known!.description))
+    expect(find(`[data-es2-card-info="relic:${known!.id}"]`)).not.toBeNull()
+    expect(document.querySelector(`[data-es2-card-info="relic:${secret!.id}"]`)).toBeNull()
+    expect(find('[data-es2-archive-page]').textContent).not.toContain(t(secret!.title))
+    expect(find('[data-es2-archive-page]').textContent).not.toContain(t(secret!.description))
+    click(`[data-es2-card-info="relic:${known!.id}"]`)
     await nextTick()
-    expect(find('[role="dialog"]').textContent).toContain('Known effect')
-    expect(find('[role="dialog"]').textContent).not.toContain('Secret effect')
+    expect(find('[role="dialog"]').textContent).toContain(t(known!.description))
+    expect(find('[role="dialog"]').textContent).not.toContain(t(secret!.description))
     expect(wrapper.emitted('purchase')).toBeUndefined()
     click('.es2-close')
     await nextTick()

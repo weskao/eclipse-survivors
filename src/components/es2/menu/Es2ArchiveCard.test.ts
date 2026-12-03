@@ -39,8 +39,8 @@ describe('shared archive card presentation', () => {
     profile.discoveredMonsters = { slime: 1, 'shadow-assassin': 1 }
     const wrapper = mount(Es2Archive, { props: { view, profile, hero: 'knight',
       relics: [
-        { id: 'known', title: 'Known', rarity: 'common', owned: true, imageSrc: WORLD_ART.ui['achievement-explorer'], effect: 'Effect' },
-        { id: 'unknown', title: 'Unknown', rarity: 'rare', owned: false, icon: '✧' },
+        { id: 'relics:frost-rune', title: 'Frost Rune', rarity: 'common', owned: true, imageSrc: WORLD_ART.ui['achievement-explorer'] },
+        { id: 'relics:vampire-fang', title: 'Vampire Fang', rarity: 'rare', owned: false, icon: '✧' },
       ] } })
     const cards = wrapper.findAll('.es2-archive-card')
     expect(cards.length).toBeGreaterThan(0)
@@ -50,9 +50,13 @@ describe('shared archive card presentation', () => {
       expect(card.get('.es2-archive-art').element.childElementCount).toBe(1)
     }
     if (view === 'relics') {
-      expect(cards[0].classes()).toContain('es2-rarity-common')
-      expect(cards[0].find('[data-es2-card-info]').exists()).toBe(true)
-      expect(cards[1].find('[data-es2-card-info]').exists()).toBe(false)
+      const known = wrapper.get('[data-relic-entry="relics:frost-rune"]')
+      const locked = wrapper.get('[data-relic-entry="relics:vampire-fang"]')
+      expect(known.classes()).toContain('es2-rarity-common')
+      expect(known.find('[data-es2-card-info]').exists()).toBe(true)
+      expect(known.get('img').attributes('src')).toBe(WORLD_ART.ui['achievement-explorer'])
+      expect(locked.classes()).toContain('es2-locked')
+      expect(locked.find('[data-es2-card-info]').exists()).toBe(false)
     }
     wrapper.unmount()
   })
