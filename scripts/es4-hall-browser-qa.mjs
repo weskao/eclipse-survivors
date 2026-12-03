@@ -4,6 +4,7 @@ import { chromium, webkit } from 'playwright'
 import { runHallProfiles } from './hall-profile-runner.mjs'
 
 const target=process.env.PREVIEW_URL??'http://127.0.0.1:4173/'
+const origin=new URL(target).origin
 const dir='artifacts/es4-hall-browser'
 const sizes=[['portrait-320',320,640,true],['portrait-390',390,844,true],['landscape-640',640,320,true],['landscape-844',844,390,true],['foldable-540',540,720,true],['tablet-768',768,1024,true],['desktop-1440',1440,900,false]]
 const report=[]
@@ -27,6 +28,10 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
       const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,hasTouch:touch,isMobile:touch,locale:'zh-TW'})
       const page=await context.newPage()
       try{
+        // The Hall fixture runs with a disposable local profile. Do not let a
+        // remote account session or resource request affect these input checks.
+        await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort())
+        page.on('crash',()=>console.error('Hall page crashed: '+name+'/'+device+' ('+browser.version()+')'))
         const errors=[]
         page.on('pageerror',e=>errors.push(e.message))
         await page.goto(target,{waitUntil:'domcontentloaded'})
