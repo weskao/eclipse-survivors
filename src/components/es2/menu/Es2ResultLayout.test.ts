@@ -28,11 +28,15 @@ describe('expedition result screen fits with overflow fallback', () => {
     const banner = dialog.querySelector('.es2-result > .es2-result-banner')!
     const report = dialog.querySelector('.es2-result > .es2-result-report')!
     expect(banner.querySelector('.es2-result-hero img')).not.toBeNull()
-    expect(banner.querySelector('.es2-result-status')).not.toBeNull()
-    expect(banner.querySelector('.es2-result-mode .es2-mode-sigil img')?.getAttribute('src')).toContain('quick@3x.webp')
+    expect(banner.querySelector('.es2-result-status')).toBeNull()
+    expect(banner.textContent?.trim()).toBe('♛')
+    expect(banner.querySelector('p')).toBeNull()
+    expect(dialog.querySelector('.es2-dialog-header .es2-result-mode .es2-mode-sigil img')?.getAttribute('src')).toContain('quick@3x.webp')
     expect(report.querySelector('.es2-result-stats')?.children).toHaveLength(6)
     expect(report.querySelector('.es2-reward-strip')).not.toBeNull()
-    expect(report.querySelector('.es2-result-cloud')).not.toBeNull()
+    expect(report.querySelector('.es2-result-cloud')).toBeNull()
+    expect(dialog.querySelector(':scope > .es2-result-account-dock .es2-result-cloud')).not.toBeNull()
+    expect(dialog.querySelector('.es2-dialog-body .es2-result-cloud')).toBeNull()
     wrapper.unmount()
   })
 
@@ -81,10 +85,13 @@ describe('expedition result screen fits with overflow fallback', () => {
     expect(css).toMatch(/\.es2-backdrop-result \.es2-dialog-result \.es2-result-stats\{[^}]*grid-template-columns:repeat\(auto-fit,minmax/)
   })
 
-  it('allows body scrolling only when content exceeds the available height', () => {
+  it('keeps the portrait and account dock separate from scrollable wide reports', () => {
     expect(css).toMatch(/\.es2-dialog-result \.es2-dialog-body\{[^}]*overflow-x:hidden;overflow-y:auto/)
     expect(css).toMatch(/\.es2-dialog-result \.es2-result-hero\{[^}]*flex:1 1 [^;]+;[^}]*min-height:/)
     expect(css).toMatch(/\.es2-dialog-result \.es2-result-hero img\{[^}]*object-fit:contain/)
+    expect(css).toMatch(/\.es2-dialog-result \.es2-result-banner\{[^}]*padding:0/)
+    expect(css).toMatch(/\.es2-dialog-result \.es2-result-account-dock\{[^}]*flex:0 0 auto/)
+    expect(css).toMatch(/\.es2-dialog-result \.es2-result-report\{[^}]*overflow-x:hidden;overflow-y:auto/)
   })
 
   it('keeps the destination shell opaque from its first paint', () => {

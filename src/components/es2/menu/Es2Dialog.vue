@@ -109,6 +109,7 @@ onBeforeUnmount(() => {
           <div><span class="es2-eyebrow">✦ ECLIPSE SURVIVORS ✦</span><h2 :id="headingId" :class="{ 'es2-dialog-title-with-leading': $slots['title-leading'] }"><slot name="title-leading" /><span v-if="$slots['title-leading']">{{ title }}</span><template v-else>{{ title }}</template></h2><p v-if="subtitle">{{ subtitle }}</p></div>
           <div class="es2-dialog-header-actions"><slot name="header-actions" /><button v-if="dismissible" type="button" class="es2-close" :disabled="cancelBlocked" :aria-label="t('關閉對話視窗')" @click="onOutside">×</button></div>
         </header>
+        <slot name="before-body" />
         <div class="es2-dialog-body" :tabindex="bodyFocusable ? 0 : undefined" :role="bodyFocusable ? 'region' : undefined" :aria-label="bodyFocusable ? title : undefined"><slot /></div>
         <footer v-if="$slots.actions" class="es2-dialog-actions"><slot name="actions" /></footer>
       </section>

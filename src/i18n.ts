@@ -2000,6 +2000,7 @@ const english = new Map<string, string>([
   , ["Google 登入失敗，請重試。","Google sign-in failed. Please retry."]
   , ["測試模式：餘燼僅保存在本次測試。","Playtest mode: Embers stay in this test session."]
   , ["訪客進度保存在本機；首次登入 Google 時會移入新帳號並跨裝置同步。","Guest progress stays on this device. Your first Google sign-in moves it into the new account and syncs it across devices."]
+  , ["訪客進度保存在本機；登入後可跨裝置同步暮光餘燼。","Guest progress is saved locally. Sign in to sync Twilight Embers across devices."]
 ])
 const chinese = new Map<string, string>([
   ['TIME', '時間'], ['KILLS', '擊殺'], ['COMBO', '連擊'], ['RELICS', '遺物'],
