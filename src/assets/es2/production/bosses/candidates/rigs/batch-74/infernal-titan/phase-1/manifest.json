@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "status": "QA_PENDING",
+  "batch": 74,
+  "boss": "infernal-titan",
+  "phase": 1,
+  "rigId": "infernal-titan/phase-1",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "90eb7df47475580d9723a65a9a25feb5e4a9efd4:src/assets/es2/production/bosses/infernal-titan-phases@3x.webp",
+  "notes": "Candidate only; runtime fit, attachment overlap, silhouettes, full native-density and natural-motion review are separate.",
+  "parts": [
+    {
+      "id": "waist",
+      "file": "waist.webp",
+      "png": "waist.png",
+      "sourcePixels": [
+        847,
+        874
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        835,
+        862
+      ],
+      "crop": [
+        242,
+        185,
+        1065,
+        1035
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "7435ce3f0eb4d8aa86b94d04bfe315d2989a1a372ca975746a084af10ee6d987",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "geometryRef": "src/assets/es2/production/bosses/candidates/rigs/batch-53/infernal-titan/phase-1/waist.webp",
+      "sourceGenerationId": "exec-affc7b41-6f98-44ab-ac19-7318bfdb59ad",
+      "sourceSheetPixels": [
+        1312,
+        1199
+      ],
+      "sourceSheetSHA256": "88e792287b45b30d66d1f81e104dd709491f1493cae46fc9ab7fd114c305670d",
+      "reviewNotes": "Native source pixels, dominant-alpha cleanup, 12px guard. No resizing or phase substitution.",
+      "bytes": 138830,
+      "webpSHA256": "335b8464cbc7f7256920c09ce567570d4e7b0e72c137ce12413b517a20e9a0c8",
+      "preliminaryDensity": {
+        "sourceAlphaHeight": 850,
+        "nominalPrototypeHeightPx": 76.5,
+        "minimumThreeTimesHeightPx": 230,
+        "referenceAlphaAspect": 0.80229,
+        "candidateAlphaAspect": 0.96824,
+        "status": "HEIGHT_SCREEN_ONLY"
+      }
+    }
+  ]
+}

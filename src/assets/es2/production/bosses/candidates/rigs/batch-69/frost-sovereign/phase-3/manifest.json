@@ -1,0 +1,149 @@
+{
+  "status": "QA_PENDING",
+  "batch": 69,
+  "boss": "frost-sovereign",
+  "phase": 3,
+  "rigId": "frost-sovereign/phase-3",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "feature/es4-adventurer-hall-skill-ecosystem:src/assets/es2/production/bosses/frost-sovereign-phases@3x.webp",
+  "notes": "Review candidates only; no runtime activation.",
+  "parts": [
+    {
+      "id": "fore-left",
+      "file": "fore-left.webp",
+      "png": "fore-left.png",
+      "sourcePixels": [
+        538,
+        668
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        526,
+        656
+      ],
+      "crop": [
+        8,
+        639,
+        522,
+        1283
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "6bbe04008ee3b6a5725cc9c212efc2ed68b2d834e15741c32c2dab7a4ef973e8",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "8b86f432-98f0-458d-8054-56a194088967",
+      "sourceSheetPixels": [
+        1220,
+        1289
+      ],
+      "sourceSheetSHA256": "9327c95b00b08821b795049d5bb7e5aa8df27c23793835cf07cae3912790936f",
+      "reviewNotes": "P3 candidate; original pixels, no interpolation; joint fit and density pending.",
+      "bytes": 75154,
+      "webpSHA256": "c26dbdc9d310e826130c7a5f2a0db29c1a246167a7cde49147aa29de0c31d262"
+    },
+    {
+      "id": "fore-right",
+      "file": "fore-right.webp",
+      "png": "fore-right.png",
+      "sourcePixels": [
+        529,
+        663
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        517,
+        651
+      ],
+      "crop": [
+        707,
+        642,
+        1212,
+        1281
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "c76dd11914bf82657aa4276d1f0d7f4ecf7964570ceadb13b1ec746247ee905e",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "8b86f432-98f0-458d-8054-56a194088967",
+      "sourceSheetPixels": [
+        1220,
+        1289
+      ],
+      "sourceSheetSHA256": "9327c95b00b08821b795049d5bb7e5aa8df27c23793835cf07cae3912790936f",
+      "reviewNotes": "P3 candidate; original pixels, no interpolation; joint fit and density pending.",
+      "bytes": 73778,
+      "webpSHA256": "201e8439ba3a41a88e110e1ce1d810b362b7ab3d4329310815976733fb9b1a46"
+    },
+    {
+      "id": "upper-left",
+      "file": "upper-left.webp",
+      "png": "upper-left.png",
+      "sourcePixels": [
+        502,
+        641
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        490,
+        629
+      ],
+      "crop": [
+        86,
+        4,
+        564,
+        621
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "ff463b69c1f4ec70195857942957fbe0971e8b0b211659fd6dca9310a8e527c4",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "8b86f432-98f0-458d-8054-56a194088967",
+      "sourceSheetPixels": [
+        1220,
+        1289
+      ],
+      "sourceSheetSHA256": "9327c95b00b08821b795049d5bb7e5aa8df27c23793835cf07cae3912790936f",
+      "reviewNotes": "P3 candidate; original pixels, no interpolation; joint fit and density pending.",
+      "bytes": 94040,
+      "webpSHA256": "bee90351446d3452f473c5986b2461d0069a0e6b94a8794a167acb8518d43292"
+    },
+    {
+      "id": "upper-right",
+      "file": "upper-right.webp",
+      "png": "upper-right.png",
+      "sourcePixels": [
+        512,
+        666
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        500,
+        654
+      ],
+      "crop": [
+        659,
+        1,
+        1147,
+        643
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "aa72e2e5f9baf0c24223dde8c21344075426f7169c3415273c3c2f4933c04855",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "sourceGenerationId": "8b86f432-98f0-458d-8054-56a194088967",
+      "sourceSheetPixels": [
+        1220,
+        1289
+      ],
+      "sourceSheetSHA256": "9327c95b00b08821b795049d5bb7e5aa8df27c23793835cf07cae3912790936f",
+      "reviewNotes": "P3 candidate; original pixels, no interpolation; joint fit and density pending.",
+      "bytes": 99610,
+      "webpSHA256": "a3fa0c850f531c1ab2d27d55f638fdcbbc9b9870e27fde3f861dcc8d21c3108a"
+    }
+  ]
+}

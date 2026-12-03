@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "status": "QA_PENDING",
+  "batch": 75,
+  "boss": "abyss-monarch",
+  "phase": 1,
+  "rigId": "abyss-monarch/phase-1",
+  "native3x": "UNVERIFIED",
+  "runtimeApplied": false,
+  "canonicalRef": "90eb7df47475580d9723a65a9a25feb5e4a9efd4:src/assets/es2/production/bosses/abyss-monarch-phases@3x.webp",
+  "notes": "Candidate only; runtime fit, attachment overlap, silhouettes, full native-density and natural-motion review are separate.",
+  "parts": [
+    {
+      "id": "cloak-back",
+      "file": "cloak-back.webp",
+      "png": "cloak-back.png",
+      "sourcePixels": [
+        1255,
+        1220
+      ],
+      "alphaBounds": [
+        12,
+        12,
+        1243,
+        1208
+      ],
+      "crop": [
+        26,
+        27,
+        1257,
+        1223
+      ],
+      "sourceSolidEdgeContact": false,
+      "pngSHA256": "6ee0d2f2c369a6ada01274e4ab2875e7674fd9ef2b78618ecb900b02a99fbde4",
+      "native3x": "UNVERIFIED",
+      "pivot": null,
+      "geometryRef": "src/assets/es2/production/bosses/candidates/rigs/batch-45/abyss-monarch/phase-1/cloak-back.webp",
+      "sourceGenerationId": "exec-b1e514b2-c0ef-4a4e-8d71-b2e7ee2e7b33",
+      "sourceSheetPixels": [
+        1277,
+        1231
+      ],
+      "sourceSheetSHA256": "2e75a6d125754135c7b2b2d86cdc6b1d2f1831e033f75f4e69f2fc250d1572ea",
+      "reviewNotes": "Native source pixels, dominant-alpha cleanup, 12px guard. No resizing or phase substitution.",
+      "bytes": 315728,
+      "webpSHA256": "66fae282f8f52241c1bda9f1138893a7052a96c86080998e74eac7a7447f45b2",
+      "preliminaryDensity": {
+        "sourceAlphaHeight": 1196,
+        "nominalPrototypeHeightPx": 209.1,
+        "minimumThreeTimesHeightPx": 628,
+        "referenceAlphaAspect": 1.03901,
+        "candidateAlphaAspect": 1.02926,
+        "status": "HEIGHT_SCREEN_ONLY"
+      }
+    }
+  ]
+}

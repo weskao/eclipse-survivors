@@ -7,9 +7,10 @@ import { BOSS_DEFINITIONS } from './content/bosses/definitions'
 import { recordKill } from './kill-streak'
 import { burst, impact, emitHitImpact, pushDamageNumber, pushEcho, requestCameraKick, zigzag } from './fx'
 import { getFiringOrigin } from './weapon-geometry'
+import { noteBasicRigRelease } from './hero-rig-release'
 import { dist, rand } from './math'
 import { DASH_COOLDOWN, DURATION } from './constants'
-import type { ContactKind, GameHooks, GameState, Hero, Mob } from './types'
+import type { ContactKind, GameHooks, GameState, Hero, Mob, Shot } from './types'
 import type { FactionBridge } from './content/enemies/integration'
 import type { FactionEnemy } from './content/enemies/runtime'
 
@@ -155,6 +156,35 @@ export function dash(s: GameState, hooks: GameHooks): void {
   hooks.sfx('dash')
 }
 
+/** Target selection shared by the real release and its read-only visual anticipation. */
+function selectBasicTarget(hero: Hero, range: number, legacy: Mob | undefined,
+  factions?: Pick<FactionBridge, 'nearestFaction'>): CombatTarget | undefined {
+  const faction = factions?.nearestFaction(hero.x, hero.y, range + 64)
+  const useFaction = !!faction && (!legacy ||
+    dist(faction.x - hero.x, faction.y - hero.y) - faction.radius <
+    dist(legacy.x - hero.x, legacy.y - hero.y) - legacy.r)
+  const target = useFaction ? faction : legacy
+  return target && dist(target.x - hero.x, target.y - hero.y) <= range + targetRadius(target)
+    ? target : undefined
+}
+
+/** No gameplay writes, sorting, or per-frame array allocation. Only sampled during visible prep. */
+export function previewBasicAttackAim(s: GameState, hero: Hero,
+  factions?: Pick<FactionBridge, 'nearestFaction'>): number | undefined {
+  let legacy: Mob | undefined, best = Infinity
+  for (const e of s.mobs) {
+    if (e.hp <= 0) continue
+    const distance = dist(e.x - hero.x, e.y - hero.y) - e.r
+    if (distance < best) { best = distance; legacy = e }
+  }
+  const target = selectBasicTarget(hero, hero.range * hallAttackRange(s), legacy, factions)
+  if (!target) return
+  const actorAngle = Math.atan2(target.y - hero.y, target.x - hero.x)
+  if (s.choice === 'knight') return actorAngle
+  const grip = getFiringOrigin(s.choice, Math.cos(actorAngle) >= 0 ? 1 : -1)
+  return Math.atan2(target.y - hero.y - grip.y, target.x - hero.x - grip.x)
+}
+
 export function attack(s: GameState, hooks: GameHooks, factions?: FactionBridge): void {
   const hero = s.hero
   if (!hero || (!s.mobs.length && !factions?.runtime.enemies.length)) return
@@ -162,15 +192,8 @@ export function attack(s: GameState, hooks: GameHooks, factions?: FactionBridge)
   const basicHooks = withHallSource(s, hooks, 'basic')
   const range = hero.range * hallAttackRange(s)
   const close = nearestAlive(s.mobs, hero)
-  const legacy = close[0]
-  const faction = factions?.nearestFaction(hero.x, hero.y, range + 64)
-  const useFaction = !!faction && (!legacy ||
-    dist(faction.x - hero.x, faction.y - hero.y) - faction.radius <
-    dist(legacy.x - hero.x, legacy.y - hero.y) - legacy.r)
-  const target = useFaction ? faction : legacy
+  const target = selectBasicTarget(hero, range, close[0], factions)
   if (!target) return
-  const targetRadius = 'radius' in target ? target.radius : target.r
-  if (dist(target.x - hero.x, target.y - hero.y) > range + targetRadius) return
   const multi = Math.min(1 + (hero.skills.multi ?? 0), 4)
   const angle = Math.atan2(target.y - hero.y, target.x - hero.x)
   hero.face = Math.cos(angle) >= 0 ? 1 : -1
@@ -210,11 +233,13 @@ export function attack(s: GameState, hooks: GameHooks, factions?: FactionBridge)
     for (let j = 0; j < multi; j++) {
       const a = shotAngle + (j - (multi - 1) / 2) * 0.18
       const speed = ranger ? 540 : 340
-      s.shots.push({
+      const shot: Shot = {
         x: originX, y: originY, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed,
         life: ranger ? 1.2 : 1.7, d: hero.damage, kind: ranger ? 'arrow' : 'magic', r: ranger ? 5 : 9,
         ...(j===0 && hallShot?.pierce ? {hallPierce:hallShot.pierce,hallVisited:new Set<object>()} : {}),
-      })
+      }
+      s.shots.push(shot)
+      if (import.meta.env.DEV) noteBasicRigRelease(shot, hero, s.worldClock)
     }
     if (hallShot?.extra) s.shots.push({x:originX,y:originY,vx:Math.cos(shotAngle+.07)*540,vy:Math.sin(shotAngle+.07)*540,life:1.2,d:hero.damage*hallShot.extra,kind:'arrow',r:5,hallProc:true})
     if (choice === 'wizard') impact(s, originX, originY, 42, s.heroId === 'spirit-summoner' ? '#a5e8d7' : '#aa91ff', 0.45)
