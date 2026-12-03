@@ -7,7 +7,7 @@ import type { BossAttackId } from '../../content/bosses/definitions'
 import { MAX_BOSS_IMPACTS, MAX_BOSS_PROJECTILES } from '../../content/bosses/controller'
 import { impactGeometry, visibleImpact, type ImpactGeometry } from './plan'
 import type { BossRigFrame, HeroVfxFrame, VfxFrame } from './bridge'
-import { selectBossRig, type BossRigPart, type BossRigId } from './boss-rig'
+import { isBossRigCandidate, selectBossRigForFrame, type BossRigPart, type BossRigRenderId } from './boss-rig'
 import { createBossRig, loadBossRigImages } from './boss-rig-pixi'
 import { heroSpecialImages } from '../es2/hero-special-vfx'
 import {
@@ -18,6 +18,7 @@ import { choreography, particlePose, particleFrame, releaseEnvelope, type Partic
 export interface PixiBossRenderer {
   projectiles(frame: VfxFrame): boolean; impacts(frame: VfxFrame): boolean; lastReleaseIds(): readonly BossAttackId[]
   heroSpecial(frame: HeroVfxFrame): boolean; bossPhase(frame: VfxFrame): boolean; bossRig?(frame: BossRigFrame): boolean; dispose(): void
+  prepareBossRigQa(id: BossRigRenderId, p2Material?: boolean): boolean
 }
 type Surface = Pick<VfxFrame, 'ctx' | 'width' | 'height' | 'dpr'>
 // Bound the caster and distant arrow impacts, including their trailing sprites.
@@ -280,29 +281,68 @@ export async function createPixiBossRenderer(): Promise<PixiBossRenderer> {
     missileLayer.visible=false;impactLayer.visible=false;heroLayer.visible=false;phaseLayer.visible=true
     try {return composite(f)} finally {phaseLayer.visible=false}
   }
-  const rigs = new Map<BossRigId, ReturnType<typeof createBossRig>>()
-  const requestedRigs = new Set<BossRigId>()
-  function bossRig(f: BossRigFrame): boolean {
-    const id = selectBossRig(f.policy?.bossSkeletalAnimation === true, f.reduced, f.snapshot)
-    if (!id || !prepare(f)) return false
-    if (!requestedRigs.has(id)) {
-      requestedRigs.add(id)
-      void loadBossRigImages(id).then(images => {
+  type RigCacheKey = BossRigRenderId | `${BossRigRenderId}:p2-art-qa`
+  const rigs = new Map<RigCacheKey, ReturnType<typeof createBossRig>>()
+  const requestedRigs = new Set<RigCacheKey>()
+  function requestRig(id: BossRigRenderId, artQa = false): boolean {
+    const key: RigCacheKey = artQa ? `${id}:p2-art-qa` : id
+    if (lost || disposed) return false
+    if (!requestedRigs.has(key)) {
+      requestedRigs.add(key)
+      const loading = import.meta.env.DEV && artQa && !isBossRigCandidate(id)
+        ? Promise.all([import('./boss-rig-candidate-assets'), loadBossRigImages(id)])
+          .then(([module, images]) => module.loadBossP2ArtQa(id, images))
+        : isBossRigCandidate(id)
+        ? import.meta.env.DEV
+          ? import('./boss-rig-candidate-assets').then(module => module.loadBossRigCandidateImages(id))
+          : Promise.resolve(null)
+        : loadBossRigImages(id)
+      void loading.then(images => {
         if (!images || disposed || lost) return
         const textures = Object.fromEntries(Object.entries(images).map(([part, image]) => [part, texture(image)!])) as Partial<Record<BossRigPart, Texture>>
-        const rig = createBossRig(id, textures)
-        rigs.set(id, rig)
+        const rig = createBossRig(id, textures, artQa)
+        rigs.set(key, rig)
         app.stage.addChild(rig.root)
       }).catch(() => { /* Missing or corrupt assets retain original art. */ })
     }
-    const rig = rigs.get(id)
+    return rigs.has(key)
+  }
+  function bossRig(f: BossRigFrame): boolean {
+    const artQa = import.meta.env.DEV && f.bossP2ArtQa === true
+    const id = selectBossRigForFrame(f.policy?.bossSkeletalAnimation === true, f.reduced, f.snapshot, f.candidateQa, f.finalTransformQa, f.defeatRigQa, f.entryTransformQa, artQa)
+    if (!id || !prepare(f) || !requestRig(id, artQa)) return false
+    const rig = rigs.get(artQa ? `${id}:p2-art-qa` : id)
     if (!rig || !Number.isFinite(f.size) || f.size <= 0) return false
-    rig.pose(f.snapshot.bodyMotion!, f.clock, f.x, f.y, f.size)
+    const motion = rig.pose(f.snapshot.bodyMotion!, f.clock, f.x, f.y, f.size, f.battleMotionQa)
     missileLayer.visible = false; impactLayer.visible = false; heroLayer.visible = false; phaseLayer.visible = false
     rig.root.visible = true
-    try { return composite(f, -f.x, -f.y) } finally { rig.root.visible = false }
+    try {
+      const painted = composite(f, -f.x, -f.y)
+      if (import.meta.env.DEV && painted && motion) f.battleMotionQa?.report(motion)
+      if (import.meta.env.DEV && painted && (f.reportPaintTop || f.reportFramingBounds)) {
+        // The body is already drawn: QA measurement failure must never force
+        // an additional atlas draw or add GPU readbacks to gameplay.
+        try {
+          const b = rig.root.getBounds()
+          const top = b.minY - f.y
+          if (Number.isFinite(top)) f.reportPaintTop?.(top)
+          if (f.reportFramingBounds && 'getTransform' in f.ctx && typeof f.ctx.getTransform === 'function') {
+            const m = f.ctx.getTransform()
+            const xs: number[] = [], ys: number[] = []
+            for (const x of [b.minX - f.x, b.maxX - f.x]) for (const y of [b.minY - f.y, b.maxY - f.y]) {
+              xs.push((m.a * x + m.c * y + m.e) / f.dpr)
+              ys.push((m.b * x + m.d * y + m.f) / f.dpr)
+            }
+            if ([...xs, ...ys].every(Number.isFinite)) f.reportFramingBounds({
+              left: Math.min(...xs), top: Math.min(...ys), right: Math.max(...xs), bottom: Math.max(...ys),
+            })
+          }
+        } catch { /* Use the classic HUD anchor if diagnostic bounds are unavailable. */ }
+      }
+      return painted
+    } finally { rig.root.visible = false }
   }
-  return { bossRig, bossPhase, projectiles, impacts: release, lastReleaseIds: () => lastReleaseIds, heroSpecial, dispose() {
+  return { bossRig, bossPhase, prepareBossRigQa: (id, p2Material = false) => import.meta.env.DEV && requestRig(id, p2Material), projectiles, impacts: release, lastReleaseIds: () => lastReleaseIds, heroSpecial, dispose() {
     if (disposed) return
     disposed = true
     canvas.removeEventListener('webglcontextlost', onLost)

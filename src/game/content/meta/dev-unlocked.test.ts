@@ -3,6 +3,7 @@ import { createProfileStore } from '../../../meta/profile'
 import { createMetaProgressionStore } from './store'
 import { ACHIEVEMENTS, MILESTONES, RESEARCH, STARTING_BONUSES, STARTING_EQUIPMENT } from './catalog'
 import { validateMetaState } from './state'
+import { RELICS } from '../relics/catalog'
 import { createUnlockedPlaytestMetaStorage, createUnlockedPlaytestProfileStorage } from './dev-unlocked'
 
 describe('development-only unlocked playtest storage', () => {
@@ -18,6 +19,7 @@ describe('development-only unlocked playtest storage', () => {
     expect(STARTING_BONUSES.every(item => state.bonuses.includes(item.id))).toBe(true)
     expect(ACHIEVEMENTS.every(item => state.achievements.includes(item.id))).toBe(true)
     expect(MILESTONES.every(item => state.claimedMilestones.includes(item.id))).toBe(true)
+    expect(state.discoveries.relics).toEqual(RELICS.map(item => item.id))
     expect(state.embers).toBeGreaterThan(0)
   })
 

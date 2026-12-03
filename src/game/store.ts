@@ -8,6 +8,7 @@ import type { ObjectiveState } from './content/objectives/evaluator'
 import type { MetaState } from './content/meta/state'
 import type { ActiveWorldEvent } from './content/world-events/types'
 import type { WorldEventOption } from './content/world-events/runtime'
+import type { RelicSummary } from './content/relics/catalog'
 
 export interface HudSkill {
   id: AbilityId; icon: string; title: string; rarity: SkillRarity
@@ -145,6 +146,7 @@ export interface UiState {
   metaStatus: 'ready' | 'blocked' | null
   runResult: RunStats | null
   resultSkills?: readonly ResultSkill[]
+  resultRelics?: readonly RelicSummary[]
   rewards: RunRewards | null
   /** `(pointer:coarse)` matched: show touch controls while playing. */
   coarsePointer: boolean
