@@ -12,6 +12,7 @@ import { UP } from '../../../game/constants'
 import { BALANCE } from '../../../game/config'
 import { BOSS_DEFINITIONS, BOSS_ATTACKS } from '../../../game/content/bosses/definitions'
 import Es2MenuSystem from './Es2MenuSystem.vue'
+import { monsterGroups } from './monster-details'
 import { DEFAULT_ACCESSIBILITY_PREFERENCES } from '../../../game/content/accessibility/preferences'
 import { WORLD_ART } from '../../../game/render/es2/production-world'
 import { RELICS } from '../../../game/content/relics/catalog'
@@ -412,7 +413,9 @@ describe('ES2 main menu integration adapter', () => {
     expect(dialog.querySelector('[data-monster-stat="HP"]')?.textContent).toContain(String(BALANCE.enemies.baseHp.slime))
     expect(dialog.querySelector('[data-monster-stat="ATK"]')?.textContent).toContain(String(BALANCE.enemies.baseDamage))
     expect(dialog.querySelector('[data-monster-stat="SPD"]')?.textContent).toContain(String(BALANCE.enemies.baseSpeed.slime))
-    expect(dialog.querySelector('[data-monster-skill="pounce"] img')?.getAttribute('src')).toContain('/enemy-release/pounce.svg')
+    const skillSrc = dialog.querySelector('[data-monster-skill="pounce"] img')?.getAttribute('src')
+    expect(skillSrc).toBe(monsterGroups('slime')[0]?.skills[0]?.icon)
+    expect(skillSrc).toMatch(/\/enemy-(?:release|dossier)\/pounce(?:@3x)?\.webp$/)
     click('.es2-close')
     await nextTick()
     for (const boss of Object.values(BOSS_DEFINITIONS)) {

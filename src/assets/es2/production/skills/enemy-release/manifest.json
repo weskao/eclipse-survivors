@@ -1,0 +1,295 @@
+{
+  "schemaVersion": 1,
+  "description": "Enemy-only release and zone textures rasterized directly from canonical vector originals.",
+  "provenance": {
+    "renderer": "Chromium Canvas 158.0.8127.0",
+    "encoder": "Pillow 13.0.0 lossless WebP (exact RGBA match to rasterized sources)"
+  },
+  "assets": [
+    {
+      "id": "berserker",
+      "width": 512,
+      "height": 512,
+      "source": "berserker.svg",
+      "sourceSha256": "84729436d6e8e59cbb8d92494cec466707516cb61ad960e5578dfc80ca805fea",
+      "webp": "berserker.webp",
+      "webpSha256": "4eba695ab07ce997b12b559e56ccc87d0c73b3046691175cca80e3e533a50b40",
+      "alphaBounds": [
+        11,
+        11,
+        501,
+        501
+      ],
+      "alphaRange": [
+        0,
+        242
+      ]
+    },
+    {
+      "id": "bolt",
+      "width": 384,
+      "height": 384,
+      "source": "bolt.svg",
+      "sourceSha256": "861ccd23e69124a51fcf288f730103891f3aae33eed427a3940c7cc5bda76e2b",
+      "webp": "bolt.webp",
+      "webpSha256": "142bb0c3fbc7cae3c2adb8b31e3740d819918e9cc4764640374f7b6789a104d5",
+      "alphaBounds": [
+        33,
+        75,
+        350,
+        330
+      ],
+      "alphaRange": [
+        0,
+        254
+      ]
+    },
+    {
+      "id": "crystal-sentinel",
+      "width": 1350,
+      "height": 450,
+      "source": "crystal-sentinel.svg",
+      "sourceSha256": "4d49bd7ae7da230caee04ae8bd3ff3d40e0474f991319aeaaf42e9bf165394bc",
+      "webp": "crystal-sentinel.webp",
+      "webpSha256": "43b5009118dda7ca35a7d9b5d64f411f2df468e87bcc404b6dcff8661e22473f",
+      "alphaBounds": [
+        0,
+        111,
+        1350,
+        320
+      ],
+      "alphaRange": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "dark-archer",
+      "width": 512,
+      "height": 512,
+      "source": "dark-archer.svg",
+      "sourceSha256": "7441945a742000684c880580d981d648f60d568763cdbcd1e2877852425f0b5f",
+      "webp": "dark-archer.webp",
+      "webpSha256": "bbab7da012d535173048f71d9219ae07073ad7b45ffe4185331d819c6c615c42",
+      "alphaBounds": [
+        44,
+        67,
+        467,
+        436
+      ],
+      "alphaRange": [
+        0,
+        254
+      ]
+    },
+    {
+      "id": "dive",
+      "width": 384,
+      "height": 384,
+      "source": "dive.svg",
+      "sourceSha256": "e71e9328af7d919b6577ccb251ca38c24cacf12831e9b1649b4408786a9443f8",
+      "webp": "dive.webp",
+      "webpSha256": "bae66f42ef0da7e0d5527220a4a1a90aa3b6bedc028f4dd9271ec731d76542ea",
+      "alphaBounds": [
+        41,
+        62,
+        350,
+        350
+      ],
+      "alphaRange": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "fire-imp",
+      "width": 512,
+      "height": 512,
+      "source": "fire-imp.svg",
+      "sourceSha256": "34a43cfe1a9334eac2aa91b54b2307ff88db7be1e415268e2a0b556e3f7c2305",
+      "webp": "fire-imp.webp",
+      "webpSha256": "fcdba8a7c294c759dc6084546d003d663bbcdc86e265aae9f434d7b1384e180c",
+      "alphaBounds": [
+        11,
+        11,
+        501,
+        501
+      ],
+      "alphaRange": [
+        0,
+        227
+      ]
+    },
+    {
+      "id": "frost-wraith",
+      "width": 512,
+      "height": 512,
+      "source": "frost-wraith.svg",
+      "sourceSha256": "6a09cb8014da89023c5391687bf7cf95f6201316c8c6978ece1a55d449a3c0fe",
+      "webp": "frost-wraith.webp",
+      "webpSha256": "034ee5e349770c91168a0ae550195796364d8684c6c83333932b57d24b8203d2",
+      "alphaBounds": [
+        44,
+        46,
+        467,
+        441
+      ],
+      "alphaRange": [
+        0,
+        254
+      ]
+    },
+    {
+      "id": "jab",
+      "width": 384,
+      "height": 384,
+      "source": "jab.svg",
+      "sourceSha256": "64590bef5bf65de2bae43b42316bcf36633d57b36aff2371fd4df7e5ee833294",
+      "webp": "jab.webp",
+      "webpSha256": "693c8a7cc6aa76f31e400efce92158b8f67e802f8debedcd25bee3878d199256",
+      "alphaBounds": [
+        38,
+        65,
+        350,
+        345
+      ],
+      "alphaRange": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "necromancer",
+      "width": 672,
+      "height": 672,
+      "source": "necromancer.svg",
+      "sourceSha256": "4a22b5cdaaa0cb99ad4b6ded1209879d92d40368a1351b2afa301671f4502939",
+      "webp": "necromancer.webp",
+      "webpSha256": "84053d9ddc6098a064ee224877519891ae0e76fb6798f3dd96fede4f41af3a15",
+      "alphaBounds": [
+        14,
+        14,
+        658,
+        658
+      ],
+      "alphaRange": [
+        0,
+        230
+      ]
+    },
+    {
+      "id": "phantom",
+      "width": 512,
+      "height": 512,
+      "source": "phantom.svg",
+      "sourceSha256": "2ff7f0d7948a96ddbf6e83ea8807a4c37f154eff70422606452f0869727ea1ef",
+      "webp": "phantom.webp",
+      "webpSha256": "61123ab51038bd4f36852fd4b4512e796338347f9b3ba0372b5723a0dab8f0ec",
+      "alphaBounds": [
+        11,
+        11,
+        501,
+        501
+      ],
+      "alphaRange": [
+        0,
+        230
+      ]
+    },
+    {
+      "id": "plague-carrier",
+      "width": 512,
+      "height": 512,
+      "source": "plague-carrier.svg",
+      "sourceSha256": "3507ce6ee7f4be00ffa18a73878482cf504c63086f1109f2fe7262029ec5e2c6",
+      "webp": "plague-carrier.webp",
+      "webpSha256": "41321a999a60d16a8600ffbb1354f0d3fb773b7f9210e7aa853fc81446611f12",
+      "alphaBounds": [
+        11,
+        11,
+        501,
+        501
+      ],
+      "alphaRange": [
+        0,
+        224
+      ]
+    },
+    {
+      "id": "pounce",
+      "width": 384,
+      "height": 384,
+      "source": "pounce.svg",
+      "sourceSha256": "28ac2296b5d044004354d491aa47f5ccbf579e9ff669016f246d407f447ddc86",
+      "webp": "pounce.webp",
+      "webpSha256": "355b97a588225673cb1fee2c3a8f465fe93c53c71357429045ecf45e5fab50ac",
+      "alphaBounds": [
+        37,
+        57,
+        350,
+        352
+      ],
+      "alphaRange": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "shadow-assassin",
+      "width": 512,
+      "height": 512,
+      "source": "shadow-assassin.svg",
+      "sourceSha256": "4ad4a0be3da7b923d9a9ea8bc69856b8267d80c0833d6cf26df83ecd7fd61885",
+      "webp": "shadow-assassin.webp",
+      "webpSha256": "20e252f6decb35cb958a8596581025f0ecac2a569caa29a2cb83f90e9181b5dc",
+      "alphaBounds": [
+        55,
+        87,
+        466,
+        442
+      ],
+      "alphaRange": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "shield-guardian",
+      "width": 512,
+      "height": 512,
+      "source": "shield-guardian.svg",
+      "sourceSha256": "321c07ee80cbdc66c412fa837e3f42dcd32507072d6ecbd4b513a0eed3b4efcf",
+      "webp": "shield-guardian.webp",
+      "webpSha256": "cfc08cf102a182ea50505c1c739c90812b19408a2a4c8a9e91ba895d40b98c6e",
+      "alphaBounds": [
+        11,
+        11,
+        501,
+        501
+      ],
+      "alphaRange": [
+        0,
+        235
+      ]
+    },
+    {
+      "id": "slam",
+      "width": 624,
+      "height": 624,
+      "source": "slam.svg",
+      "sourceSha256": "8c25dbc205c0b8579266af334061eaa31a2a30ea0bba7e4c385883ca9c9bd870",
+      "webp": "slam.webp",
+      "webpSha256": "2ac7a418fd34e53be4dc90a5729045604b32b2efe68f2119d8a959d4bab30bed",
+      "alphaBounds": [
+        13,
+        13,
+        611,
+        611
+      ],
+      "alphaRange": [
+        0,
+        236
+      ]
+    }
+  ]
+}
