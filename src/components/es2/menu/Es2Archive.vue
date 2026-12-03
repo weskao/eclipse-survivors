@@ -2,7 +2,8 @@
 import { t } from '../../../i18n'
 import { computed } from 'vue'
 import { ART_URLS } from '../../../game/art'
-import { skillImageSrc } from '../../../game/ui-art'
+import { resolveHeroActiveArt, skillImageSrc } from '../../../game/ui-art'
+import { getHeroActiveDefinition } from '../../../game/content/heroes/classic-active'
 import { RELICS, RELIC_RARITY_LABELS } from '../../../game/content/relics/catalog'
 import { relicArtUrl } from '../../../game/relic-art'
 import { vImageShimmer } from '../../shared/image-shimmer'
@@ -74,6 +75,7 @@ const cardDetails = computed<Record<string, CardDetail>>(() => {
     if (!relic.owned) continue
     result['relic:' + relic.id] = {
       title: t(relic.title), description: t(relic.description), subtitle: t(RELIC_RARITY_LABELS[relic.rarity]),
+      imageSrc: relic.imageSrc,
       lines: [
         t('最大疊加層數：{count}', { count: relic.maxStacks }),
         ...(relic.cursed ? [t('⚠ 詛咒遺物：包含負面代價')] : []),
@@ -92,11 +94,19 @@ const cardDetails = computed<Record<string, CardDetail>>(() => {
     }
   }
   for (const ability of entries.value.abilities) {
-    if (ability.discovered) result['skill:' + ability.id] = { title: t(ability.title), description: t(ability.desc) }
+    if (ability.discovered) result['skill:' + ability.id] = { title: t(ability.title), description: t(ability.desc), imageSrc: skillImageSrc(ability.id) }
+  }
+  for (const id of ACTIVE_HERO_IDS) {
+    const skill = getHeroActiveDefinition(id)
+    result['active-skill:' + id] = {
+      title: t(skill.special.split('：')[0]), description: t(skill.special, skill.specialParams), subtitle: t(skill.label),
+      imageSrc: resolveHeroActiveArt(id, skill.specialIconSrc).reducedMotionSrc,
+      lines: [t('冷卻 {seconds} 秒', { seconds: skill.specialCooldown })],
+    }
   }
   for (const achievement of achievements.value) {
     result['achievement:' + achievement.id] = { title: t(achievement.title), description: t(achievement.hint),
-      subtitle: t(achievement.unlocked ? '✓ 已達成' : '尚未達成') }
+      subtitle: t(achievement.unlocked ? '✓ 已達成' : '尚未達成'), imageSrc: achievementArt[achievement.id] }
   }
   return result
 })
@@ -197,7 +207,10 @@ const achievementArt: Record<string, string> = {
     <section v-else-if="view === 'skills'" class="es2-archive-section" :aria-label="t('技能圖鑑')">
       <h3 class="es2-archive-active-heading">{{ t('英雄主動技能') }}</h3>
       <div class="es2-archive-active-grid" data-hero-active-catalog>
-        <HeroActiveSummary v-for="id in ACTIVE_HERO_IDS" :key="id" :hero-id="id" show-hero />
+        <button v-for="id in ACTIVE_HERO_IDS" :key="id" type="button" class="es2-archive-active-card es2-context-card"
+          :data-es2-context-card="'active-skill:' + id" aria-haspopup="dialog" data-ui-sfx="select" @click="open('active-skill:' + id)">
+          <HeroActiveSummary :hero-id="id" show-hero />
+        </button>
       </div>
       <div class="es2-archive-grid"><Es2ArchiveCard v-for="ability in entries.abilities" :key="ability.id" :class="{ 'es2-locked': !ability.discovered }"
         :title="t(ability.discovered ? ability.title : '???')" :detail-id="ability.discovered ? 'skill:' + ability.id : undefined" @open="open">
@@ -221,6 +234,8 @@ const achievementArt: Record<string, string> = {
 
 <style scoped>
 .es2-archive-active-heading{color:#edcf97;margin:0 0 8px;font-size:1rem}
-.es2-archive-active-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:8px;margin-bottom:18px}
+ .es2-archive-active-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:8px;margin-bottom:18px}
+.es2-archive-active-card{appearance:none;display:grid;min-width:0;padding:0;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.es2-archive-active-card:focus-visible{outline:2px solid #edcf97;outline-offset:2px}
 
 </style>

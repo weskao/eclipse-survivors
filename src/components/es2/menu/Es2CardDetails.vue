@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import { t } from '../../../i18n'
+import { vImageShimmer } from '../../shared/image-shimmer'
 import type { MonsterGroup } from './monster-details'
 import type { EnemyMonsterId } from '../../../game/monster-catalog'
 import Es2MonsterPortrait from './Es2MonsterPortrait.vue'
@@ -9,7 +10,7 @@ import Es2StatStrip from './Es2StatStrip.vue'
 import Es2SkillSummary from './Es2SkillSummary.vue'
 import { useHoverDetails } from './useHoverDetails'
 
-export interface CardDetail { title: string; description: string; subtitle?: string; lines?: readonly string[]; groups?: readonly MonsterGroup[]; note?: string; portrait?: EnemyMonsterId }
+export interface CardDetail { title: string; description: string; subtitle?: string; lines?: readonly string[]; groups?: readonly MonsterGroup[]; note?: string; portrait?: EnemyMonsterId; imageSrc?: string }
 const props = defineProps<{ entries: Readonly<Record<string, CardDetail>>; scope?: string; still?: boolean }>()
 const details = useHoverDetails<string>('[data-es2-context-card]', el => {
   const id = el.getAttribute('data-es2-context-card')
@@ -28,10 +29,13 @@ function open(key: string): void { if (props.entries[key]) details.openModal(key
   <Es2DetailSurface :active="!!current" :title="current?.title ?? ''" :subtitle="current?.subtitle"
     :anchor="anchor" :tooltip-id="tooltipId" @cancel="details.clear()" @hold="details.hold()" @leave="details.leave()">
     <div v-if="current" class="es2-hero-detail-content es2-context-description">
-      <div v-if="current.portrait && !anchor" class="es2-monster-dossier-intro">
+      <div v-if="!anchor && (current.portrait || current.imageSrc)" class="es2-monster-dossier-intro">
         <p>{{ current.description }}</p>
-        <div class="es2-archive-art" data-monster-dossier-portrait>
-          <Es2MonsterPortrait :id="current.portrait" :label="current.title" />
+        <div class="es2-archive-art" :data-monster-dossier-portrait="current.portrait ? '' : undefined"
+          :data-archive-dossier-art="!current.portrait && current.imageSrc ? '' : undefined">
+          <Es2MonsterPortrait v-if="current.portrait" :id="current.portrait" :label="current.title" />
+          <img v-else-if="current.imageSrc" v-image-shimmer="current.imageSrc" :src="current.imageSrc"
+            :alt="t('{name} 插畫', { name: current.title })" decoding="async" loading="lazy" draggable="false" />
         </div>
       </div>
       <p v-else>{{ current.description }}</p>
