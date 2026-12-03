@@ -10,9 +10,14 @@ import { skillImageSrc } from '../../../game/ui-art'
 import { t } from '../../../i18n'
 
 export interface MonsterStat { label: string; value: string | number; name: string }
-export interface MonsterSkill { id: string; title: string; icon: string; description: string; detail: string }
+export interface MonsterSkill { id: string; title: string; icon: string; animatedIcon?: string; description: string; detail: string }
 export interface MonsterGroup { id: string; title?: string; color?: string; stats: MonsterStat[]; skills: MonsterSkill[] }
-const enemyDossierArt = import.meta.glob('../../../assets/es2/production/skills/enemy-dossier/*@3x.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
+const enemyDossierArt = import.meta.glob('../../../assets/es2/production/skills/enemy-dossier/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
+function enemySkillArt(stem: string, fallback: string): Pick<MonsterSkill, 'icon' | 'animatedIcon'> {
+  const base = `../../../assets/es2/production/skills/enemy-dossier/${stem}@3x`
+  const icon = enemyDossierArt[`${base}.webp`]
+  return icon ? { icon, animatedIcon: enemyDossierArt[`${base}-animated.webp`] } : { icon: fallback }
+}
 const attacks: Record<EnemyAttack, { title: string; description: string; art: AbilityId }> = {
   pounce: { title: '躍擊', description: '瞄準旅人後向前撲擊。', art: 'speed' },
   dive: { title: '俯衝', description: '蓄勢後高速俯衝，穿越攻擊路徑。', art: 'haste' },
@@ -50,11 +55,15 @@ function legacyGroup(id: MobType): MonsterGroup {
       stat('SPD', '移動速度', config.baseSpeed[id]),
       stat('RNG', '攻擊觸發距離', config.ai.near[id]),
     ],
-    skills: legacyAttacks[id].map(attack => ({
-      id: attack, title: t(attacks[attack].title), icon: enemyDossierArt[`../../../assets/es2/production/skills/enemy-dossier/${attack}@3x.webp`] ?? ENEMY_RELEASE_ART[attack === 'summon' ? 'necromancer' : attack] ?? skillImageSrc(attacks[attack].art),
-      description: t(attacks[attack].description),
-      detail: t('蓄力 {seconds} 秒', { seconds: Number((config.ai.windup[attack] + (id === 'boss' ? config.ai.bossWindupExtra : 0)).toFixed(2)) }),
-    })),
+    skills: legacyAttacks[id].map(attack => {
+      const release = ENEMY_RELEASE_ART[attack === 'summon' ? 'necromancer' : attack]
+      return {
+        id: attack, title: t(attacks[attack].title),
+        ...(id === 'boss' ? { icon: release ?? skillImageSrc(attacks[attack].art) } : enemySkillArt(attack, release ?? '')),
+        description: t(attacks[attack].description),
+        detail: t('蓄力 {seconds} 秒', { seconds: Number((config.ai.windup[attack] + (id === 'boss' ? config.ai.bossWindupExtra : 0)).toFixed(2)) }),
+      }
+    }),
   }
 }
 const factionSkills: Record<FactionKind, { title: string; description: string }> = {
@@ -76,7 +85,7 @@ export function monsterGroups(id: MonsterId): MonsterGroup[] {
       stat('HP', '生命', def.hp), stat('ATK', '攻擊力', def.damage),
       stat('CDMG', '接觸傷害', BALANCE.enemies.contactDamage[id]),
       stat('SPD', '移動速度', def.speed), stat('RNG', '攻擊觸發距離', def.range),
-    ], skills: [{ id, title: t(skill.title), icon: enemyDossierArt[`../../../assets/es2/production/skills/enemy-dossier/${id}@3x.webp`] ?? WORLD_ART.enemies[id].telegraph,
+    ], skills: [{ id, title: t(skill.title), ...enemySkillArt(id, WORLD_ART.enemies[id].telegraph),
       description: t(skill.description), detail: t('蓄力 {seconds} 秒', { seconds: def.windup }) }] }]
   }
   if (!isNamedBoss(id)) return [legacyGroup(id)]

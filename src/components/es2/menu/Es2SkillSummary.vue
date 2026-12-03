@@ -4,7 +4,7 @@ import { vImageShimmer } from '../../shared/image-shimmer'
 import { WORLD_ART } from '../../../game/render/es2/production-world'
 defineProps<{
   icon: string; animatedIcon?: string; title: string; detail?: string; detailLabel?: string; description?: string
-  eyebrow?: string; owner?: string; compact?: boolean; iconAlt?: string; detailKind?: 'cooldown'
+  eyebrow?: string; owner?: string; compact?: boolean; iconAlt?: string; detailKind?: 'cooldown'; keepIconSlotOnError?: boolean
 }>()
 </script>
 <template>
@@ -13,7 +13,7 @@ defineProps<{
       <picture v-if="animatedIcon && animatedIcon !== icon" class="es2-active-summary__picture" :key="animatedIcon">
         <source media="(prefers-reduced-motion: reduce)" :srcset="icon" />
         <img v-image-shimmer="animatedIcon" data-hero-skill-icon class="es2-active-summary__icon" :src="animatedIcon" :alt="iconAlt ?? ''"
-          width="44" height="44" decoding="async" loading="lazy" draggable="false" @error="fallbackSkillImage($event, icon)" />
+          width="44" height="44" decoding="async" loading="lazy" draggable="false" @error="fallbackSkillImage($event, icon, keepIconSlotOnError)" />
       </picture>
       <img v-else v-image-shimmer="icon" data-hero-skill-icon class="es2-active-summary__icon" :src="icon" :alt="iconAlt ?? ''"
         width="44" height="44" decoding="async" loading="lazy" draggable="false" />

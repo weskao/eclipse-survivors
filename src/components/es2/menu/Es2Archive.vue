@@ -13,12 +13,11 @@ import { HERO_DEFINITIONS, isSpecializationId } from '../../../game/content/hero
 import HeroPortrait from '../hero-roster/HeroPortrait.vue'
 import HeroActiveSummary from '../hero-roster/HeroActiveSummary.vue'
 import { ACTIVE_HERO_IDS } from '../hero-roster/active-presentation'
-import { FACTION_MASTER_URLS } from '../../../game/render/es2/production-factions'
 import { WORLD_ART } from '../../../game/render/es2/production-world'
 import { encyclopedia } from '../../../meta/compendium'
 import type { Profile, PermanentUpgrade, CosmeticId } from '../../../meta/types'
 import type { HeroId, JobId } from '../../../game/types'
-import { isFactionMonster, isNamedBoss, type MonsterId } from '../../../game/monster-catalog'
+import { isEnemyMonster, isFactionMonster, isNamedBoss } from '../../../game/monster-catalog'
 import ProgressionPanel from '../progression/ProgressionPanel.vue'
 import { createMetaState, type MetaState } from '../../../game/content/meta/state'
 import type { MenuView, RelicEntry } from './model'
@@ -26,11 +25,12 @@ import HallGrowthBoard from '../progression/HallGrowthBoard.vue'
 import { legacyHallNodes } from '../progression/hall-model'
 import Es2CardDetails from './Es2CardDetails.vue'
 import Es2ArchiveCard from './Es2ArchiveCard.vue'
+import Es2MonsterPortrait from './Es2MonsterPortrait.vue'
 import type { CardDetail } from './Es2CardDetails.vue'
 import { monsterGroups } from './monster-details'
 const props = defineProps<{
   view: Exclude<MenuView, 'main'>; profile: Profile; hero: JobId; heroId?: HeroId; relics?: readonly RelicEntry[]
-  metaState?: MetaState | null; metaStatus?: 'ready' | 'blocked' | null
+  metaState?: MetaState | null; metaStatus?: 'ready' | 'blocked' | null; still?: boolean
 }>()
 const emit = defineEmits<{
   purchase: [id: PermanentUpgrade]
@@ -87,6 +87,7 @@ const cardDetails = computed<Record<string, CardDetail>>(() => {
       title: t(mob.label),
       description: isFactionMonster(mob.id) ? (groups[0]?.skills[0]?.description ?? t(mob.description)) : t(mob.description),
       groups,
+      portrait: isEnemyMonster(mob.id) ? mob.id : undefined,
       note: t(mob.id === 'boss' ? '歷史紀錄可能包含未區分的首領擊倒數。' : '基礎數值不含遠征難度、時間成長及菁英加成。'),
     }
   }
@@ -116,19 +117,6 @@ function unlockCondition(id: CosmeticId): string | undefined {
     : ACHIEVEMENTS.find(a => a.cosmetic === id)?.hint
 }
 const legacyNodes = computed(() => legacyHallNodes(props.profile))
-function monsterImage(id: MonsterId): string {
-  if (isFactionMonster(id)) return FACTION_MASTER_URLS[id] ?? WORLD_ART.enemies[id].body
-  if (isNamedBoss(id)) return WORLD_ART.bosses[id]
-  return ART_URLS[id === 'warlock' ? 'wizard' : id]
-}
-function monsterAtlasStyle(id: MonsterId) {
-  const master = isFactionMonster(id) && !!FACTION_MASTER_URLS[id]
-  return {
-    backgroundImage: 'url(' + monsterImage(id) + ')',
-    backgroundSize: master ? '300% 200%' : isFactionMonster(id) ? '600% 100%' : '300% 100%',
-    backgroundPosition: 'left top',
-  }
-}
 const achievementArt: Record<string, string> = {
   'first-blood': WORLD_ART.ui['achievement-flawless'],
   'first-victory': WORLD_ART.ui['achievement-explorer'],
@@ -145,7 +133,7 @@ const achievementArt: Record<string, string> = {
       <h2 id="es2ArchiveHeading">{{ t(title[view]) }}</h2>
       <p v-if="view === 'progression' && metaStatus" class="es2-archive-page-caption">{{ t('研究、裝備與祝福只在下一場遠征開始時生效。') }}</p>
     </header>
-    <Es2CardDetails :entries="cardDetails" :scope="view" v-slot="{ open }">
+    <Es2CardDetails :entries="cardDetails" :scope="view" :still="still" v-slot="{ open }">
     <div v-if="collectionProgress" class="es2-stat-strip" data-es2-archive-progress>
       <div><b data-es2-archive-count :data-es2-achievement-count="view === 'achievements' ? '' : undefined">{{ collectionProgress.count }} / {{ collectionProgress.total }}</b><small>{{ t(collectionProgress.label) }}</small></div>
     </div>
@@ -196,10 +184,11 @@ const achievementArt: Record<string, string> = {
       <div class="es2-archive-grid"><Es2ArchiveCard v-for="mob in entries.monsters" :key="mob.id" :class="{ 'es2-locked': !mob.count }"
         :data-monster-entry="mob.id" :title="t(mob.count ? mob.label : '???')" :detail-id="mob.count ? 'monster:' + mob.id : undefined" @open="open">
         <template #art>
-          <span v-if="mob.count && (isFactionMonster(mob.id) || isNamedBoss(mob.id))" class="es2-archive-atlas" data-monster-portrait role="img"
+          <Es2MonsterPortrait v-if="mob.count && isEnemyMonster(mob.id)" :id="mob.id" :label="mob.label" />
+          <span v-else-if="mob.count && isNamedBoss(mob.id)" class="es2-archive-atlas" data-monster-portrait role="img"
             :aria-label="t('{name} 插畫', { name: t(mob.label) })"
-            :style="monsterAtlasStyle(mob.id)" />
-          <img v-else-if="mob.count" data-monster-portrait :class="{ 'es2-warlock-portrait': mob.id === 'warlock' }" :src="monsterImage(mob.id)" :alt="t('{name} 插畫', { name: t(mob.label) })" loading="lazy" />
+            :style="{ backgroundImage: 'url(' + WORLD_ART.bosses[mob.id] + ')', backgroundSize: '300% 100%', backgroundPosition: 'left top' }" />
+          <img v-else-if="mob.count" data-monster-portrait :src="ART_URLS.boss" :alt="t('{name} 插畫', { name: t(mob.label) })" loading="lazy" />
           <span v-else class="es2-archive-glyph" aria-hidden="true">?</span>
         </template>
         <p v-if="!mob.count">{{ t('尚未遭遇') }}</p><small v-if="mob.count">{{ t("擊倒") }} {{ mob.count }}</small>
