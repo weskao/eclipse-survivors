@@ -303,7 +303,9 @@ export function drawCharacter(
     }
   }
   ctx.save(); ctx.translate(x, y)
-  if (!enemyRig && !reducedMotion && mob?.type !== 'boss' && mob?.deathVisual && mob.hp <= 0 && enemyDeath &&
+  // A decoded authored death cell owns the body even in rig review. If it cannot
+  // paint, keep the same enemy's existing pose/rig fallback below.
+  if (!reducedMotion && mob?.type !== 'boss' && mob?.deathVisual && mob.hp <= 0 && enemyDeath &&
       drawEs3EnemyDeath(ctx, enemyDeath, mob.deathVisual, mob.deathVisualTotal ?? .28, sx, sy, reduceFlashing)) {
     ctx.restore()
     return
@@ -425,7 +427,7 @@ export function drawCharacter(
         const sourceW = 'naturalWidth' in drawable ? drawable.naturalWidth : drawable.width
         const sourceH = 'naturalHeight' in drawable ? drawable.naturalHeight : drawable.height
         painted = enemyRig.draw(ctx, mob, { kind: mob.type, clock: s.worldClock, state: mob.ai?.state, hit: mob.hit,
-          direction: mob.kx, death: mob.hp <= 0 ? 1 - (mob.deathVisual ?? 0) / (mob.deathVisualTotal ?? .28) : 0 },
+          direction: mob.kx, attackX: mob.type === 'boss' ? undefined : mob.ai?.dirX, death: mob.hp <= 0 ? 1 - (mob.deathVisual ?? 0) / (mob.deathVisualTotal ?? .28) : 0 },
         drawable, 0, 0, sourceW, sourceH, -sx / 2, -sy + 4, sx, sy)
       }
       if (!painted) {

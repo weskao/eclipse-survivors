@@ -1,4 +1,5 @@
 import { ENEMY_DEFINITIONS, type FactionKind } from './content/enemies/definitions'
+import type { FactionEnemy } from './content/enemies/runtime'
 import type { EnemyRigKind, EnemyRigReview } from './render/enemy-skeleton-review'
 import { shallowReactive } from 'vue'
 import { accountStorage } from '../cloud/account-storage'
@@ -160,6 +161,8 @@ export interface TestApi {
   readonly bossRigWideQa: boolean
   readonly bossRigAutoQa: boolean
   stageBattleRigCoverageQa(): boolean
+  /** DEV coverage fixture only: use normal damage and defeat on one staged enemy. */
+  captureEnemyRigDeathQa(kind: EnemyRigKind): boolean
   readonly battleRigQa: { readonly hero: boolean; readonly enemies: Readonly<Partial<Record<EnemyRigKind, number>>> } | null
   setBossRigWideQa(wide: boolean): boolean
   /** One ordinary nonlethal combat hit, only in a staged DEV encounter. */
@@ -433,6 +436,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let pixiVfx: PixiVfxBridge | undefined
   let bossRigQaFrame: TestApi['bossRigQa'] = null
   let enemyRigQa: EnemyRigReview | undefined
+  let stagedEnemyCoverageQa: Map<EnemyRigKind, Mob | FactionEnemy> | undefined
   let heroRigPaintFrame = -1
   let bossRigCandidateQa: { id: BossRigCandidateId; boss: Mob } | null = null
   let bossP2ArtActorQa: Mob | undefined
@@ -733,6 +737,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     // when the player starts another run or returns to the menu.
     if (s.mode === 'result') syncMenuSelection()
     ending = false
+    stagedEnemyCoverageQa = undefined
     ui.bossPhaseReveal = null
     if (metaStore && typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
       const entropy = new Uint8Array(16)
@@ -1478,19 +1483,39 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       s.spawnT = 10000
       s.mobs = []
       factions.reset()
+      stagedEnemyCoverageQa = undefined
+      const actors = new Map<EnemyRigKind, Mob | FactionEnemy>()
       let count = 0
       for (const type of ['slime', 'bat', 'goblin', 'golem', 'warlock'] as const) {
         const length = s.mobs.length
-        spawnMob(s, undefined, 0, { type, elite: false }, 'opening')
+        for (let attempt = 0; attempt < 4 && s.mobs.length === length; attempt++)
+          spawnMob(s, undefined, 0, { type, elite: false, angle: attempt * Math.PI / 2 }, 'opening')
         if (s.mobs.length === length) return false
         const enemy = s.mobs.at(-1)!
+        actors.set(type, enemy)
         enemy.x = hero.x + (count++ - 2) * 56
         enemy.y = hero.y + 100
       }
       for (const [i, kind] of (Object.keys(ENEMY_DEFINITIONS) as FactionKind[]).entries()) {
-        if (!factions.spawn(s, kind, hero.x + (i % 5 - 2) * 56, hero.y - 80 - Math.floor(i / 5) * 74)) return false
+        const enemy = factions.spawn(s, kind, hero.x + (i % 5 - 2) * 56, hero.y - 80 - Math.floor(i / 5) * 74)
+        if (!enemy) return false
+        actors.set(kind, enemy)
       }
+      stagedEnemyCoverageQa = actors
       return true
+    },
+    captureEnemyRigDeathQa(kind) {
+      const hero = s.hero
+      if (!import.meta.env.DEV || !automaticBattleRigsQa() ||
+          new URLSearchParams(window.location.search).get('es4RigCoverageQa') !== '1' ||
+          !hero || s.mode !== 'play') return false
+      const actor = stagedEnemyCoverageQa?.get(kind)
+      if (!actor || actor.hp <= 0) return false
+      hero.need = Math.max(hero.need, 10000)
+      const damage = Math.max(actor.hp, actor.max) * 10
+      if ('kind' in actor) factions?.hitFaction(s, actor, damage, hero.x, hero.y, hooks)
+      else if (s.mobs.includes(actor)) hit(s, actor, damage, hooks)
+      return actor.hp <= 0
     },
     get bossRigAutoQa() { return automaticBattleRigsQa() },
     get battleRigQa() {
