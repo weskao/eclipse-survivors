@@ -313,11 +313,12 @@ export async function createPixiBossRenderer(): Promise<PixiBossRenderer> {
     if (!id || !prepare(f) || !requestRig(id, artQa)) return false
     const rig = rigs.get(artQa ? `${id}:p2-art-qa` : id)
     if (!rig || !Number.isFinite(f.size) || f.size <= 0) return false
-    rig.pose(f.snapshot.bodyMotion!, f.clock, f.x, f.y, f.size)
+    const motion = rig.pose(f.snapshot.bodyMotion!, f.clock, f.x, f.y, f.size, f.battleMotionQa)
     missileLayer.visible = false; impactLayer.visible = false; heroLayer.visible = false; phaseLayer.visible = false
     rig.root.visible = true
     try {
       const painted = composite(f, -f.x, -f.y)
+      if (import.meta.env.DEV && painted && motion) f.battleMotionQa?.report(motion)
       if (import.meta.env.DEV && painted && (f.reportPaintTop || f.reportFramingBounds)) {
         // The body is already drawn: QA measurement failure must never force
         // an additional atlas draw or add GPU readbacks to gameplay.

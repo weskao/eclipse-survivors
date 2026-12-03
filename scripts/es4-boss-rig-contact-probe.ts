@@ -25,7 +25,7 @@ function alphaAt(sprite: Sprite, im: Alpha, inverse: Matrix, x: number, y: numbe
   const v = Math.floor(inverse.b * x + inverse.d * y + inverse.ty + sprite.anchor.y * im.h)
   return u < 0 || v < 0 || u >= im.w || v >= im.h ? 0 : im.alpha[v * im.w + u]!
 }
-export async function probeBossContact(boss: BossId, phase: 1 | 2 | 3) {
+export async function probeBossContact(boss: BossId, phase: 1 | 2 | 3, battleMotion = false) {
   const id = bossRigPhaseIdFor(boss, phase)!
   const material = phase === 2 && supportsBossP2ArtQa(boss)
   const images = isBossRigCandidate(id) ? await loadBossRigCandidateImages(id)
@@ -87,9 +87,12 @@ export async function probeBossContact(boss: BossId, phase: 1 | 2 | 3) {
     let t = 0
     for (const states of series) {
       t += .3
-      for (const { label, motion } of states) {
+      const actor = {}
+      for (const [i, { label, motion }] of states.entries()) {
         t += .033
-        rig.pose(motion, t, 0, 0, size)
+        const pursuing = motion.pose === 'move' || motion.pose === 'recover'
+        const dx = pursuing ? i * 3.2 * (motion.facingX ?? 1) : 0
+        rig.pose({ ...motion, x: dx }, t, 0, 0, size, battleMotion ? { actor, pursuing } : undefined)
         for (const j of joints) {
           const bm = j.b.getGlobalTransform(j.bm)
           const x = bm.tx, y = bm.ty

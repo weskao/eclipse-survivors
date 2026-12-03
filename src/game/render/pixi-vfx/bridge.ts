@@ -1,3 +1,4 @@
+import type { BossRigBattlePose } from './boss-rig-battle-motion'
 import type { Ctx2D } from '../ctx'
 import type { BossSnapshot } from '../../content/bosses/controller'
 import type { VisualPresentationPolicy } from '../../content/accessibility/presentation'
@@ -20,6 +21,7 @@ export interface BossRigFrame extends VfxFrame {
   defeatRigQa?: BossRigRenderId
   entryTransformQa?: BossRigId | false
   bossP2ArtQa?: boolean
+  battleMotionQa?: { actor: object; pursuing: boolean; report: (pose: BossRigBattlePose) => void }
   /** DEV candidate only: CSS pixels relative to the painted boss origin. */
   reportPaintTop?: (localTop: number) => void
   /** DEV framing review only; actual output after the character transform. */

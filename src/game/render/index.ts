@@ -1,3 +1,4 @@
+import type { BossRigBattlePose } from './pixi-vfx/boss-rig-battle-motion'
 import type { HeroSkeleton } from './hero-skeleton'
 import { t } from '../../i18n'
 import type { Artwork } from '../art'
@@ -58,6 +59,7 @@ export interface BossRigQaFrame {
   readonly enabled: boolean
   readonly reduced: boolean
   readonly eligible: boolean
+  readonly battleMotion?: BossRigBattlePose
   readonly entryTransitionReady?: boolean
   readonly finalTransitionReady?: boolean
   readonly framing?: { zoom: number; viewport: { width: number; height: number }; origin: { x: number; y: number };
@@ -333,11 +335,14 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
     let candidatePaintTop: number | undefined
     const measureFraming = !!framingQa && framingQa.actor === boss
     let rigEnvelope: BossRigPaintBounds | undefined
+    let battleMotion: BossRigBattlePose | undefined
     const liveBossArt = boss && bossImage && phase
       ? { image: bossImage, phase,
           body: boss.hp > 0 && bossSnapshot?.id === bossId ? bossSnapshot.bodyMotion : undefined,
           rig: (policy?.bossSkeletalAnimation || candidateForPhase || entryTransformQa || defeatRigQa || bossP2ArtQa) && (boss.hp > 0 || defeatRigQa) && !reduced && vfxFrame && bossSnapshot?.id === bossId && assets.pixiVfx?.bossRig
             ? (size: number) => assets.pixiVfx!.bossRig!({ ...vfxFrame, snapshot: defeatSnapshot ?? vfxFrame.snapshot, x: boss.x + ox, y: boss.y + oy, size, clock: s.worldClock, candidateQa: candidateForPhase, finalTransformQa, defeatRigQa, entryTransformQa, bossP2ArtQa,
+                battleMotionQa: import.meta.env.DEV && assets.bossRigQa && (candidateForPhase || entryTransformQa || defeatRigQa || bossP2ArtQa || stagedTitanPrototype)
+                  ? { actor: boss, pursuing: boss.bossMoving === true, report: pose => { battleMotion = pose } } : undefined,
                 reportFramingBounds: measureFraming ? bounds => { rigEnvelope = bounds } : undefined,
                 reportPaintTop: import.meta.env.DEV && (candidateForPhase || entryTransformQa || bossP2ArtQa) ? top => { candidatePaintTop = top } : undefined,
               }) : undefined,
@@ -355,6 +360,7 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
                 const body = bossSnapshot?.bodyMotion
                 assets.bossRigQa!({ id: bossId, phase, renderer, rigDrawSizePx: rigDrawSizePx === undefined ? null : rigDrawSizePx * zoom,
                   pose: deathReceipt ? 'death' : body?.pose ?? null, attackId: body?.attackId, progress: deathReceipt ? deathProgress : body?.progress ?? null,
+                  ...(battleMotion ? { battleMotion } : {}),
                   availability: plannedP2Material ? 'p2-art-qa-pending' : candidateForPhase ? 'candidate-qa-pending' : stagedTitanPrototype ? 'prototype-qa-pending' : phase === 2 ? 'phase-2-prototype' : 'not-wired', enabled, reduced, entryTransitionReady, finalTransitionReady,
                   ...(measureFraming ? { framing: { zoom, viewport: { width: cssWidth, height: cssHeight },
                     origin: { x: (boss.x + ox) * zoom, y: (boss.y + oy) * zoom },

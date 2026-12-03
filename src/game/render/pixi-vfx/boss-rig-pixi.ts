@@ -1,3 +1,4 @@
+import { createBossRigBattleMotion } from './boss-rig-battle-motion'
 import { Container, Sprite, type Texture } from 'pixi.js'
 import { ABYSS_RIG_PARTS, FROST_RIG_PARTS, TITAN_RIG_PARTS, SERAPH_RIG_PARTS, SERAPH_SEGMENTED_WINGS, hasSegmentedSeraphWings, TITAN_SEGMENTED_LEGS, ABYSS_CLOTH_PARTS, SERAPH_HALO_PARTS, hasRigParts, createBossRigPoseSampler, isBossRigCandidate, isAbyssBossRigCandidate, isFrostBossRigCandidate, isSeraphBossRigCandidate, isTitanBossRigCandidate, type BossRigPart, type BossRigId, type BossRigRenderId } from './boss-rig'
 import { sampleEntryTransform, sampleBossDefeat, sampleFinalTransform } from './boss-rig-final-transform'
@@ -270,10 +271,12 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
   const staff = frost && !artQa ? part(left.elbow, 'staff', -.05, .19, .77, .35, .70) : undefined
   if (staff) staff.rotation = -.48
   const samplePose = createBossRigPoseSampler()
+  const battlePose = import.meta.env.DEV ? createBossRigBattleMotion(id) : undefined
   return {
     root,
-    pose(motion: BossBodyMotion, clock: number, x: number, y: number, size: number) {
-      const p = samplePose(motion, clock)
+    pose(motion: BossBodyMotion, clock: number, x: number, y: number, size: number, battle?: { actor: object; pursuing: boolean }) {
+      const qa = battle && battlePose?.(motion, clock, size, battle.actor, battle.pursuing)
+      const p = qa || samplePose(motion, clock)
       const reveal = import.meta.env.DEV
         ? motion.pose === 'transform' ? isBossRigCandidate(id) ? sampleFinalTransform(id, motion.progress) : sampleEntryTransform(id, motion.progress)
           : motion.pose === 'death' ? sampleBossDefeat(id, motion.progress) : undefined
@@ -306,10 +309,12 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
         frostRobeFront.rotation = p.cloth * .22
       }
       if (frostFootLeft && frostFootRight) {
-        frostFootLeft.rotation = p.stride * .26
-        frostFootRight.rotation = -p.stride * .26
-        frostFootLeft.position.y = frostShoeY - Math.max(0, p.stride) * .075
-        frostFootRight.position.y = frostShoeY - Math.max(0, -p.stride) * .075
+        frostFootLeft.position.x = -.105 + (qa?.leftStep ?? 0)
+        frostFootRight.position.x = .105 + (qa?.rightStep ?? 0)
+        frostFootLeft.rotation = qa ? -qa.leftLift * .10 : p.stride * .26
+        frostFootRight.rotation = qa ? qa.rightLift * .10 : -p.stride * .26
+        frostFootLeft.position.y = frostShoeY - (qa ? qa.leftLift * .038 : Math.max(0, p.stride) * .075)
+        frostFootRight.position.y = frostShoeY - (qa ? qa.rightLift * .038 : Math.max(0, -p.stride) * .075)
       }
       if (iceWingLeft && iceWingRight) {
         iceWingLeft.joint.rotation = -p.wing * .18 - (reveal?.wing ?? 0)
@@ -327,8 +332,8 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
         }
       }
       if (legLeft && legRight) {
-        legLeft.hip.rotation = p.stride
-        legRight.hip.rotation = -p.stride
+        legLeft.hip.rotation = qa ? -qa.leftStep * 2.25 : p.stride
+        legRight.hip.rotation = qa ? -qa.rightStep * 2.25 : -p.stride
         if (legLeft.knee && legRight.knee) {
           legLeft.knee.rotation = -p.kneeLeft
           legRight.knee.rotation = p.kneeRight
@@ -345,6 +350,7 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
         left.heldStaff.rotation = frostHeldStaffLocalRotation(p.lean + p.leftShoulder + p.leftElbow,
           frostLayout.staff.restRotation)
       }
+      return qa
     },
   }
 }

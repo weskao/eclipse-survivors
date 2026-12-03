@@ -327,6 +327,25 @@ The contact and density probes and live scene checks cover development
 review. They do not measure physical-device performance or enable the
 review rigs for ordinary play.
 
+## Continuous Battle motion review
+
+The staged rigs now follow actual pursuit distance rather than a fixed walk
+timer. Titan and the Frost phases with separate boots alternate planted and
+lifting feet; cloaked and winged silhouettes use less sway and a distinct glide.
+Movement eases in and out while the encounter is recovering, instead of waiting
+for the presentation state to switch to `move`. The release stays on the actual
+attack frame, and neutral recovery no longer starts a second generic cast.
+Normal hits and the longer poise break use a short recoil, then ease back into
+the next motion without altering health, collision, or encounter timing.
+
+Run `scripts/es4-boss-rig-battle-motion-browser-qa.mjs` against the DEV server
+with Playwright. It records a real windup, release, moving recovery, nonlethal
+hit and settle in one clip per phase. Set `BOSS_RIG_QA_VIEWPORT=portrait` for
+390 × 844. To check the articulated sockets with the same movement sampler,
+run `scripts/es4-boss-rig-contact-browser-qa.mjs` with
+`BOSS_RIG_BATTLE_MOTION=1`. These are DEV review settings; they do not
+change the production body renderer or enable the QA rigs in normal gameplay.
+
 ## Candidate art and next gate
 
 - Batch 69 Frost P3 has four WebP attachments with matching SHA-256, decoded
