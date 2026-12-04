@@ -23,10 +23,11 @@ import Es2Message from './Es2Message.vue'
 import Es2Loading from './Es2Loading.vue'
 import { abilityChoiceId } from './model'
 import type { MenuChoice, MenuView, RelicEntry } from './model'
+import type { DifficultyId } from '../../../game/content/difficulty/run-config'
 
 const props = withDefaults(defineProps<{
   screen: 'menu' | 'level' | 'result' | 'hidden'
-  choice: JobId; heroId?: HeroId; runMode: RunModeId; version: string
+  choice: JobId; heroId?: HeroId; runMode: RunModeId; version: string; previewDifficulty?: DifficultyId; difficultyUnlocks?: readonly DifficultyId[]; masteryPreview?: import('../../../game/store').UiState['masteryPreview']
   profile?: Profile; metaState?: MetaState | null; metaStatus?: 'ready' | 'blocked' | null
   upgrades?: readonly UpgradeDef[]
   ending?: string; summary?: string; runResult?: RunStats | null; rewards?: RunRewards | null
@@ -36,6 +37,8 @@ const props = withDefaults(defineProps<{
   audioUnlocked?: boolean; musicOn?: boolean; sfxOn?: boolean
   musicVolume?: number; sfxVolume?: number
   accessibilityPreferences?: AccessibilityPreferences
+  temporaryLocale?: boolean | 'chapter'
+  training?: boolean
   specialChoice?: { kind: 'evolution' | 'treasure'; chestId?:number; rerolls?:number; tier?: import('../../../game/types').TreasureTier; items: readonly MenuChoice[] } | null
   relics?: readonly RelicEntry[]
   notification?: { title: string; message: string } | null
@@ -47,6 +50,7 @@ const props = withDefaults(defineProps<{
 })
 const emit = defineEmits<{
   select: [job: JobId]; selectHero: [hero: HeroId]; mode: [mode: RunModeId]; start: []; choose: [id: AbilityId]
+  difficulty: [difficulty: DifficultyId]
   specialChoose: [id: string]; specialCancel: []; reroll: [chestId:number, expectedRerolls:number]
   purchase: [upgrade: PermanentUpgrade]; cosmetic: [hero: JobId, skin: CosmeticId]
   research: [id: string]; equipment: [id: string]; bonus: [id: string]
@@ -109,16 +113,18 @@ function confirmReset(): void { resetOpen.value = false; emit('reset') }
 <template>
   <div class="es2-system" :class="{ 'es2-system-still': stillPresentation }">
     <Es2MainMenu v-if="screen === 'menu' && !loading" :choice="choice" :hero-id="heroId" :run-mode="runMode" :version="version"
-      :profile="currentProfile" :needs-audio-unlock="musicOn && !audioUnlocked" :archive-view="archive"
-      @select="emit('select', $event)" @select-hero="emit('selectHero', $event)" @mode="emit('mode', $event)" @start="emit('start')"
+      :profile="currentProfile" :needs-audio-unlock="musicOn && !audioUnlocked" :archive-view="archive" :preview-difficulty="previewDifficulty" :difficulty-unlocks="difficultyUnlocks" :mastery-preview="masteryPreview"
+      @select="emit('select', $event)" @select-hero="emit('selectHero', $event)" @mode="emit('mode', $event)" @difficulty="emit('difficulty', $event)" @start="emit('start')"
       @navigate="navigate" @settings="emit('settings')" @enable-audio="emit('enableAudio')">
       <template #account><slot name="account" /></template>
+      <template v-if="$slots['preview-return']" #preview-return><slot name="preview-return" /></template>
+      <template v-if="$slots.trial" #trial><slot name="trial" /></template>
       <template #archive>
         <Es2Archive v-if="archiveActive" :key="archive" :view="archive === 'main' ? 'progression' : archive" :profile="currentProfile"
-          :hero="choice" :hero-id="heroId" :relics="relics" :meta-state="metaState" :meta-status="metaStatus"
+          :hero="choice" :hero-id="heroId" :relics="relics" :meta-state="metaState" :meta-status="metaStatus" :training="training"
           @purchase="emit('purchase', $event)" @cosmetic="(hero, skin) => emit('cosmetic', hero, skin)"
           @research="emit('research', $event)" @talent="(id,rank)=>emit('talent',id,rank)" @attune="(u,s,r)=>emit('attune',u,s,r)" @equipment="emit('equipment', $event)"
-          @bonus="emit('bonus', $event)" @reset="resetOpen = true" />
+          @bonus="emit('bonus', $event)" @reset="training ? emit('reset') : resetOpen = true" />
       </template>
     </Es2MainMenu>
     <Es2ChoiceDialog :active="levelActive" kind="level" :items="levelCards" :still="stillPresentation" :skip-reveal="accessibilityPreferences?.skipRewardReveal"
@@ -128,6 +134,7 @@ function confirmReset(): void { resetOpen.value = false; emit('reset') }
     <Es2Result :active="screen === 'result' && !settingsOpen && !notification && !loading" :ending="ending"
       :summary="summary" :result="runResult" :skills="resultSkills" :relics="resultRelics" :rewards="rewards" :still="stillPresentation" @again="emit('again')" @home="emit('home')">
       <template #cloud><slot name="result-cloud" /></template>
+      <template v-if="$slots['preview-return']" #preview-return><slot name="preview-return" /></template>
     </Es2Result>
     <Es2Message :active="resetOpen && !settingsOpen" kind="confirmation" :title="t('重置所有遠征紀錄？')"
       :message="t('成就、餘燼、戰績、造型及永久升級將全部刪除。')" :confirm-label="t('永久刪除')" destructive
@@ -135,7 +142,7 @@ function confirmReset(): void { resetOpen.value = false; emit('reset') }
     <Es2Message :active="!!notification && !settingsOpen" kind="notification"
       :title="t(notification?.title ?? '')" :message="t(notification?.message ?? '')"
       @confirm="emit('dismissNotification')" @cancel="emit('dismissNotification')" />
-    <Es2Settings :active="settingsOpen && !loading" :upgrade-effect="upgradeEffect" :camera-shake="cameraShake"
+    <Es2Settings :temporary-locale="temporaryLocale" :active="settingsOpen && !loading" :upgrade-effect="upgradeEffect" :camera-shake="cameraShake"
       :hero-hp-bar="heroHpBar" :hero-xp-bar="heroXpBar"
       :music-on="musicOn" :sfx-on="sfxOn" :music-volume="musicVolume" :sfx-volume="sfxVolume"
       :accessibility-preferences="accessibilityPreferences"

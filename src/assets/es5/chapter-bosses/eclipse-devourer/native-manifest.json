@@ -1,0 +1,337 @@
+{
+  "boss": "eclipse-devourer",
+  "phase": "corruption",
+  "status": "candidate-review",
+  "assets": {
+    "head": {
+      "file": "head.webp",
+      "dimensions": [
+        340,
+        365
+      ],
+      "sha256": "bd97b4f1add05cf73efc2505c825381c1c3952acc20249480e12b4b47be448bc",
+      "source": "exec-58df59be-f0d4-4957-a585-83048fa851bc.png",
+      "sourceSha256": "263464d73cde7f37a2411f0815a9952fd8d4a0c348c7545a36eb0c15074879d4",
+      "sourceRect": [
+        70,
+        24,
+        410,
+        389
+      ],
+      "alphaBounds": [
+        5,
+        5,
+        335,
+        360
+      ]
+    },
+    "torso": {
+      "file": "torso.webp",
+      "dimensions": [
+        278,
+        397
+      ],
+      "sha256": "4e5c681446f85b50defa1a2fddc76c2dd0730c5a3f132d52b9b0123f0aa2f261",
+      "source": "exec-58df59be-f0d4-4957-a585-83048fa851bc.png",
+      "sourceSha256": "263464d73cde7f37a2411f0815a9952fd8d4a0c348c7545a36eb0c15074879d4",
+      "sourceRect": [
+        524,
+        5,
+        802,
+        402
+      ],
+      "alphaBounds": [
+        5,
+        5,
+        273,
+        392
+      ]
+    },
+    "halo": {
+      "file": "halo.webp",
+      "dimensions": [
+        301,
+        305
+      ],
+      "sha256": "16d0c99d753a723ca744a1c8e61cf0c5acbdf5e0fe358058bed135cbe2df7624",
+      "source": "exec-58df59be-f0d4-4957-a585-83048fa851bc.png",
+      "sourceSha256": "263464d73cde7f37a2411f0815a9952fd8d4a0c348c7545a36eb0c15074879d4",
+      "sourceRect": [
+        938,
+        48,
+        1239,
+        353
+      ],
+      "alphaBounds": [
+        5,
+        5,
+        296,
+        300
+      ]
+    },
+    "far-upper-arm": {
+      "file": "far-upper-arm.webp",
+      "dimensions": [
+        254,
+        357
+      ],
+      "sha256": "b2952f150d3176d7655216cbcd6dcd0eb373e12743420e595f0595e4ed5380be",
+      "source": "exec-58df59be-f0d4-4957-a585-83048fa851bc.png",
+      "sourceSha256": "263464d73cde7f37a2411f0815a9952fd8d4a0c348c7545a36eb0c15074879d4",
+      "sourceRect": [
+        101,
+        408,
+        355,
+        765
+      ],
+      "alphaBounds": [
+        5,
+        5,
+        249,
+        352
+      ]
+    },
+    "far-forearm": {
+      "file": "far-forearm.webp",
+      "dimensions": [
+        219,
+        347
+      ],
+      "sha256": "83d5d607c0dd4e62f2386d534f7e008f9832aef926c6f9d489ce96a98671f0ad",
+      "source": "exec-58df59be-f0d4-4957-a585-83048fa851bc.png",
+      "sourceSha256": "263464d73cde7f37a2411f0815a9952fd8d4a0c348c7545a36eb0c15074879d4",
+      "sourceRect": [
+        551,
+        416,
+        770,
+        763
+      ],
+      "alphaBounds": [
+        5,
+        5,
+        214,
+        342
+      ]
+    },
+    "far-claw": {
+      "file": "far-claw.webp",
+      "dimensions": [
+        192,
+        315
+      ],
+      "sha256": "c834d2acec379c9bf5ab7a05e5525e8172eb5c45c3838a19636b98fbf7a0f44c",
+      "source": "exec-58df59be-f0d4-4957-a585-83048fa851bc.png",
+      "sourceSha256": "263464d73cde7f37a2411f0815a9952fd8d4a0c348c7545a36eb0c15074879d4",
+      "sourceRect": [
+        989,
+        434,
+        1181,
+        749
+      ],
+      "alphaBounds": [
+        5,
+        5,
+        187,
+        310
+      ]
+    },
+    "near-upper-arm": {
+      "file": "near-upper-arm.webp",
+      "dimensions": [
+        252,
+        367
+      ],
+      "sha256": "b85f9d22d92dcaa16f7801c1ed9b56c1783239585d4d1bf59d4216c533e481a4",
+      "source": "exec-58df59be-f0d4-4957-a585-83048fa851bc.png",
+      "sourceSha256": "263464d73cde7f37a2411f0815a9952fd8d4a0c348c7545a36eb0c15074879d4",
+      "sourceRect": [
+        118,
+        788,
+        370,
+        1155
+      ],
+      "alphaBounds": [
+        5,
+        5,
+        247,
+        362
+      ]
+    },
+    "near-forearm": {
+      "file": "near-forearm.webp",
+      "dimensions": [
+        209,
+        361
+      ],
+      "sha256": "7242b21c3c44a73c80d5b404e114155fded8755335505da35a7f57fdb11d9b6f",
+      "source": "exec-58df59be-f0d4-4957-a585-83048fa851bc.png",
+      "sourceSha256": "263464d73cde7f37a2411f0815a9952fd8d4a0c348c7545a36eb0c15074879d4",
+      "sourceRect": [
+        546,
+        789,
+        755,
+        1150
+      ],
+      "alphaBounds": [
+        5,
+        5,
+        204,
+        356
+      ]
+    },
+    "near-claw": {
+      "file": "near-claw.webp",
+      "dimensions": [
+        179,
+        337
+      ],
+      "sha256": "ed6a6b6782e83cab1bcd281a3dab2259a3dc0d339c1935d66f4d56a27ea7ba86",
+      "source": "exec-58df59be-f0d4-4957-a585-83048fa851bc.png",
+      "sourceSha256": "263464d73cde7f37a2411f0815a9952fd8d4a0c348c7545a36eb0c15074879d4",
+      "sourceRect": [
+        994,
+        804,
+        1173,
+        1141
+      ],
+      "alphaBounds": [
+        5,
+        5,
+        174,
+        332
+      ]
+    },
+    "near-thigh": {
+      "file": "near-thigh.webp",
+      "dimensions": [
+        244,
+        430
+      ],
+      "sha256": "3b5c19ea358ad955a86c6351ac7803a043479b9f95ff39b3fe37e7f86225e21f",
+      "source": "exec-45a81ab2-f32b-4584-ae29-cd371925b18a.png",
+      "sourceSha256": "e3aad9eeb114ad91407b95751e6f9f16a9d99f3cede80b0a4a6a90992dbe2ad5",
+      "sourceRect": [
+        143,
+        4,
+        387,
+        434
+      ],
+      "alphaBounds": [
+        5,
+        5,
+        239,
+        425
+      ]
+    },
+    "far-thigh": {
+      "file": "far-thigh.webp",
+      "dimensions": [
+        197,
+        417
+      ],
+      "sha256": "e19c8bd4ed80ee710953e3ac3f8cad2e801b0ca11a236da55097337c6727cc79",
+      "source": "exec-45a81ab2-f32b-4584-ae29-cd371925b18a.png",
+      "sourceSha256": "e3aad9eeb114ad91407b95751e6f9f16a9d99f3cede80b0a4a6a90992dbe2ad5",
+      "sourceRect": [
+        586,
+        20,
+        783,
+        437
+      ],
+      "alphaBounds": [
+        5,
+        5,
+        192,
+        412
+      ]
+    },
+    "tabard": {
+      "file": "tabard.webp",
+      "dimensions": [
+        374,
+        493
+      ],
+      "sha256": "8d7aac1b8104f9bc13d9eb2347d399df6624c54dfce5923ad8ca6c33531e3260",
+      "source": "exec-45a81ab2-f32b-4584-ae29-cd371925b18a.png",
+      "sourceSha256": "e3aad9eeb114ad91407b95751e6f9f16a9d99f3cede80b0a4a6a90992dbe2ad5",
+      "sourceRect": [
+        996,
+        2,
+        1370,
+        495
+      ],
+      "alphaBounds": [
+        5,
+        5,
+        369,
+        491
+      ]
+    },
+    "near-shin-and-boot": {
+      "file": "near-shin-and-boot.webp",
+      "dimensions": [
+        164,
+        530
+      ],
+      "sha256": "04597eec1be275c19f03443a1108512aa5d174e8f006132289f8102f080a3a3c",
+      "source": "exec-45a81ab2-f32b-4584-ae29-cd371925b18a.png",
+      "sourceSha256": "e3aad9eeb114ad91407b95751e6f9f16a9d99f3cede80b0a4a6a90992dbe2ad5",
+      "sourceRect": [
+        144,
+        486,
+        308,
+        1016
+      ],
+      "alphaBounds": [
+        5,
+        5,
+        159,
+        525
+      ]
+    },
+    "far-shin-and-boot": {
+      "file": "far-shin-and-boot.webp",
+      "dimensions": [
+        232,
+        473
+      ],
+      "sha256": "97c15d187fc722b002e6db330fd8c74ee59fcdab0a6af36cdbb253256411ca41",
+      "source": "exec-45a81ab2-f32b-4584-ae29-cd371925b18a.png",
+      "sourceSha256": "e3aad9eeb114ad91407b95751e6f9f16a9d99f3cede80b0a4a6a90992dbe2ad5",
+      "sourceRect": [
+        560,
+        499,
+        792,
+        972
+      ],
+      "alphaBounds": [
+        5,
+        5,
+        227,
+        468
+      ]
+    },
+    "back-cloak": {
+      "file": "back-cloak.webp",
+      "dimensions": [
+        552,
+        517
+      ],
+      "sha256": "d9ece049a02542a4d56d44709d52d3316db42dd8dacfd496871afd64efc832e6",
+      "source": "exec-45a81ab2-f32b-4584-ae29-cd371925b18a.png",
+      "sourceSha256": "e3aad9eeb114ad91407b95751e6f9f16a9d99f3cede80b0a4a6a90992dbe2ad5",
+      "sourceRect": [
+        940,
+        495,
+        1492,
+        1012
+      ],
+      "alphaBounds": [
+        5,
+        3,
+        547,
+        512
+      ]
+    }
+  }
+}

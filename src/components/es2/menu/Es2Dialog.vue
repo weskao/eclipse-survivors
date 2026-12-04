@@ -72,16 +72,27 @@ function onKeydown(event: KeyboardEvent): void {
   emit('shortcut', event)
 }
 function onOutside(): void { if (props.dismissible && !props.cancelBlocked) emit('cancel') }
-let backdropPress = false
-function onBackdropPointerDown(event: PointerEvent): void {
-  // Keep the backdrop mounted through pointerup/click, otherwise the same
-  // gesture can activate a card or control exposed underneath it.
-  backdropPress = event.target === event.currentTarget && event.button === 0 &&
-    props.dismissible && !props.cancelBlocked
+let backdropPointer: number | null = null
+let backdropReleased = false
+function clearBackdropPress(): void {
+  backdropPointer = null
+  backdropReleased = false
 }
-function clearBackdropPress(): void { backdropPress = false }
+function onBackdropPointerDown(event: PointerEvent): void {
+  clearBackdropPress()
+  if (event.target === event.currentTarget && event.button === 0 && event.isPrimary &&
+    props.dismissible && !props.cancelBlocked) backdropPointer = event.pointerId
+}
+function onBackdropPointerUp(event: PointerEvent): void {
+  const onBackdrop = event.target === event.currentTarget &&
+    (event.pointerType !== 'touch' || document.elementFromPoint(event.clientX, event.clientY) === event.currentTarget)
+  backdropReleased = event.pointerId === backdropPointer && onBackdrop
+  backdropPointer = null
+}
 function onBackdropClick(event: MouseEvent): void {
-  const dismiss = backdropPress && event.target === event.currentTarget
+  // Keep the overlay through the complete gesture; an unfinished press must
+  // never expose a different game control underneath the release.
+  const dismiss = backdropReleased && event.target === event.currentTarget
   clearBackdropPress()
   if (dismiss) onOutside()
 }
@@ -102,13 +113,14 @@ onBeforeUnmount(() => {
 </script>
 <template>
   <Teleport to="body">
-    <div v-if="active" class="es2-backdrop" :class="{ 'es2-backdrop-preferences': variant === 'settings', 'es2-backdrop-result': variant === 'result' }" @pointerdown.capture="onBackdropPointerDown" @pointerdown.self.stop @pointercancel="clearBackdropPress" @click.stop="onBackdropClick">
+    <div v-if="active" class="es2-backdrop" :class="{ 'es2-backdrop-preferences': variant === 'settings', 'es2-backdrop-result': variant === 'result' }" :data-es2-dialog-dismiss-surface="dismissible && !cancelBlocked ? '' : undefined" @pointerdown.capture="onBackdropPointerDown" @pointerdown.self.stop @pointerup.capture="onBackdropPointerUp" @pointercancel.capture="clearBackdropPress" @click.stop="onBackdropClick">
       <section ref="dialog" class="es2-dialog" :data-es2-mode-theme="modeTheme" :class="[`es2-tone-${tone}`, { 'es2-dialog-wide': wide, 'es2-dialog-choice': variant === 'choice', 'es2-dialog-preferences': variant === 'settings', 'es2-dialog-result': variant === 'result' }]"
         role="dialog" aria-modal="true" :aria-labelledby="headingId" tabindex="-1" @pointerdown.stop>
         <header class="es2-dialog-header">
           <div><span class="es2-eyebrow">✦ ECLIPSE SURVIVORS ✦</span><h2 :id="headingId" :class="{ 'es2-dialog-title-with-leading': $slots['title-leading'] }"><slot name="title-leading" /><span v-if="$slots['title-leading']">{{ title }}</span><template v-else>{{ title }}</template></h2><p v-if="subtitle">{{ subtitle }}</p></div>
           <div class="es2-dialog-header-actions"><slot name="header-actions" /><button v-if="dismissible" type="button" class="es2-close" :disabled="cancelBlocked" :aria-label="t('關閉對話視窗')" @click="onOutside">×</button></div>
         </header>
+        <slot name="before-body" />
         <div class="es2-dialog-body" :tabindex="bodyFocusable ? 0 : undefined" :role="bodyFocusable ? 'region' : undefined" :aria-label="bodyFocusable ? title : undefined"><slot /></div>
         <footer v-if="$slots.actions" class="es2-dialog-actions"><slot name="actions" /></footer>
       </section>

@@ -56,6 +56,23 @@ describe('live language switching', () => {
     expect(t('英雄低血量警示')).toBe('英雄低血量警示')
     expect(t('血量偏低時顯示畫面邊緣、英雄資訊框及危急警示')).toBe('血量偏低時顯示畫面邊緣、英雄資訊框及危急警示')
   })
+  it.each([
+    [true, 'Build Lab language changes apply only to this page.'],
+    ['chapter', 'Language, audio and accessibility changes apply only to this chapter preview.'],
+  ] as const)('changes the isolated %s language without writing the ordinary locale', async (temporaryLocale, hint) => {
+    localStorage.setItem('eclipse-survivors-locale', 'zh-TW')
+    setLocale('zh-TW', storage())
+    const wrapper = mount(Es2Settings, { props: { active: true, upgradeEffect: 'soft', cameraShake: false, temporaryLocale } })
+    try {
+      document.querySelector<HTMLButtonElement>('#es2-language')!.click()
+      await nextTick()
+      document.querySelector<HTMLElement>('[data-es2-value="en"]')!.click()
+      await nextTick()
+      expect(currentLocale.value).toBe('en')
+      expect(localStorage.getItem('eclipse-survivors-locale')).toBe('zh-TW')
+      expect(document.body.textContent).toContain(hint)
+    } finally { wrapper.unmount(); localStorage.removeItem('eclipse-survivors-locale') }
+  })
   it('switches settings without page reload and persists the selected language', async () => {
     const s = storage()
     setLocale('zh-TW', s)

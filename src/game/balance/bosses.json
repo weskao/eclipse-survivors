@@ -7,6 +7,12 @@
     "infernal-titan": 3300,
     "eclipse-seraph": 3000
   },
+  "masteryHealthCandidate": {
+    "abyss-monarch": 3100,
+    "frost-sovereign": 3300,
+    "infernal-titan": 4000,
+    "eclipse-seraph": 3600
+  },
   "movement": {
     "abyss-monarch": {
       "speed": 100,
@@ -282,6 +288,190 @@
       "radius": 290,
       "innerRadius": 170,
       "damage": 22
+    }
+  },
+  "bossOathCandidates": {
+    "abyss-monarch": {
+      "phases": [
+        {
+          "attack": "abyss-collapse",
+          "pattern": "sector",
+          "offset": 0.5235987755982988
+        },
+        {
+          "attack": "abyss-collapse",
+          "pattern": "sector",
+          "offset": 1.0471975511965976
+        },
+        {
+          "attack": "darkness-field",
+          "pattern": "cluster",
+          "offset": 160
+        }
+      ],
+      "terminal": {
+        "attack": "darkness-field",
+        "pattern": "terminal-ring",
+        "offset": 70
+      }
+    },
+    "frost-sovereign": {
+      "phases": [
+        {
+          "attack": "glacial-ring",
+          "pattern": "alternating-ring",
+          "offset": 0
+        },
+        {
+          "attack": "winter-burst",
+          "pattern": "double-slam",
+          "offset": 0
+        },
+        {
+          "attack": "glacial-ring",
+          "pattern": "alternating-ring",
+          "offset": 0
+        }
+      ],
+      "terminal": {
+        "attack": "winter-burst",
+        "pattern": "terminal-ring",
+        "offset": 75
+      }
+    },
+    "infernal-titan": {
+      "phases": [
+        {
+          "attack": "ember-line",
+          "pattern": "split-beam",
+          "offset": 0.6283185307179586
+        },
+        {
+          "attack": "flame-wave",
+          "pattern": "alternating-ring",
+          "offset": 0
+        },
+        {
+          "attack": "ember-line",
+          "pattern": "split-beam",
+          "offset": 0.7853981633974483
+        }
+      ],
+      "terminal": {
+        "attack": "titan-rage",
+        "pattern": "terminal-ring",
+        "offset": 95
+      }
+    },
+    "eclipse-seraph": {
+      "phases": [
+        {
+          "attack": "radiant-lance",
+          "pattern": "split-beam",
+          "offset": 0.5235987755982988
+        },
+        {
+          "attack": "twilight-ground",
+          "pattern": "cluster",
+          "offset": 160
+        },
+        {
+          "attack": "eclipse-wedge",
+          "pattern": "sector",
+          "offset": 0.7853981633974483
+        }
+      ],
+      "terminal": {
+        "attack": "seraph-finale",
+        "pattern": "terminal-ring",
+        "offset": 170
+      }
+    }
+  },
+  "mythicTrial": {
+    "timeLimitSeconds": 480,
+    "minimumWindup": 1.5,
+    "bosses": {
+      "abyss-monarch": {
+        "health": 3100,
+        "phases": [
+          {
+            "attack": "darkness-field",
+            "pattern": "cluster",
+            "offset": 145
+          },
+          {
+            "attack": "darkness-field",
+            "pattern": "cluster",
+            "offset": 160
+          },
+          {
+            "attack": "abyss-collapse",
+            "pattern": "sector",
+            "offset": 0.7853981633974483
+          }
+        ]
+      },
+      "frost-sovereign": {
+        "health": 3300,
+        "phases": [
+          {
+            "attack": "rotating-shelter",
+            "pattern": "sector",
+            "offset": 0.7853981633974483
+          },
+          {
+            "attack": "frost-patch",
+            "pattern": "cluster",
+            "offset": 150
+          },
+          {
+            "attack": "rotating-shelter",
+            "pattern": "sector",
+            "offset": 1.0471975511965976
+          }
+        ]
+      },
+      "infernal-titan": {
+        "health": 4000,
+        "phases": [
+          {
+            "attack": "titan-slam",
+            "pattern": "double-slam",
+            "offset": 0
+          },
+          {
+            "attack": "eruption",
+            "pattern": "cluster",
+            "offset": 170
+          },
+          {
+            "attack": "titan-rage",
+            "pattern": "double-slam",
+            "offset": 0
+          }
+        ]
+      },
+      "eclipse-seraph": {
+        "health": 3600,
+        "phases": [
+          {
+            "attack": "seraph-finale",
+            "pattern": "alternating-ring",
+            "offset": 0
+          },
+          {
+            "attack": "light-ring",
+            "pattern": "alternating-ring",
+            "offset": 0
+          },
+          {
+            "attack": "seraph-finale",
+            "pattern": "alternating-ring",
+            "offset": 0
+          }
+        ]
+      }
     }
   }
 }

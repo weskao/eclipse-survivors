@@ -1,9 +1,10 @@
+import type { EnemyRigReview } from '../enemy-skeleton-review'
 import { drawEnergyMissile } from '../energy-art'
 import { applyEnemyDeathPose, applyEnemyPose, applyEnemyRecoil, enemyWeight } from '../enemy-motion'
 import { ENEMY_DEFINITIONS, type FactionKind } from '../../content/enemies/definitions'
 import assassinMasterUrl from '../../../assets/es2/production/enemies/masters/shadow-assassin-6-poses-3x2-master-1536x1024.webp?url'
 import frostWraithMasterUrl from '../../../assets/es2/production/enemies/masters/frost-wraith-6poses-3x2-master-1536x1024.png?url'
-import { factionPoseFrame, type FactionRuntime } from '../../content/enemies/runtime'
+import { FACTION_VARIANT_RULES, factionPoseFrame, factionWindupSeconds, type FactionRuntime } from '../../content/enemies/runtime'
 import type { GameState } from '../../types'
 import { WORLD_ART } from './production-world'
 import { drawFactionTelegraphs } from '../../content/enemies/telegraphs'
@@ -11,7 +12,7 @@ import type { Ctx2D } from '../ctx'
 import { drawEnemyHealthBar, sampleHealthBar, shouldShowHealthBar, type HealthBarMotion, type HealthBarTarget } from '../health-bars'
 import { type ProjectileSprites, type ProjectileArtId } from '../projectile-art'
 
-export type FactionArtwork = Record<FactionKind, { body: HTMLImageElement; telegraph: HTMLImageElement; highResBody?: HTMLImageElement; death?: HTMLImageElement }>
+export type FactionArtwork = Record<FactionKind, { body: HTMLImageElement; telegraph: HTMLImageElement; variantBody?: HTMLImageElement; highResBody?: HTMLImageElement; death?: HTMLImageElement }>
 
 /** Only existing authentic 512px 3×2 source grids: never upscale undersized strips. */
 export const FACTION_MASTER_URLS: Readonly<Partial<Record<FactionKind, string>>> = {
@@ -36,7 +37,14 @@ export const FACTION_VISUAL_SIZE: Readonly<Record<FactionKind, number>> = {
   'crystal-sentinel': 198,
 }
 
-/** Bounds computed once rather than scanning sizes in the hot draw loop. */
+// Lazy developer-only import graph; eager imports would emit review art in prod.
+const variantReviewLoaders = import.meta.env.DEV && import.meta.env.VITE_ES2_UNLOCKED === '1'
+  ? {
+    ...import.meta.glob<string>('../../../assets/es5/batch-05/*@3x.webp', { query: '?url', import: 'default' }),
+    ...import.meta.glob<string>('../../../assets/es5/stage-05-review/*@3x.webp', { query: '?url', import: 'default' }),
+  }
+  : {}
+
 /** One decode per art asset on game mount, no new Image allocations in the rAF loop. */
 export function loadProductionFactionArt(makeImage: () => HTMLImageElement = () => new Image()): FactionArtwork {
   const out = {} as FactionArtwork
@@ -54,6 +62,27 @@ export function loadProductionFactionArt(makeImage: () => HTMLImageElement = () 
     } else out[kind] = { body, telegraph }
   }
   return out
+}
+
+export async function loadFactionVariantReviewArt(
+  art: FactionArtwork, makeImage: () => HTMLImageElement = () => new Image(),
+): Promise<void> {
+  const decoded = await Promise.all(Object.entries(FACTION_VARIANT_RULES).map(async ([id, rule]) => {
+    const load = variantReviewLoaders[`../../../assets/es5/batch-05/${id}@3x.webp`]
+      ?? variantReviewLoaders[`../../../assets/es5/stage-05-review/${id}@3x.webp`]
+    if (!load) throw Error(`Missing evolved enemy art: ${id}`)
+    const image = makeImage()
+    image.src = await load()
+    await image.decode()
+    const cell = FACTION_VISUAL_SIZE[rule.base] * 3
+    if (image.naturalHeight !== cell || image.naturalWidth !== cell * 6) {
+      throw Error(`Invalid evolved enemy atlas dimensions: ${id}`)
+    }
+    return [rule.base, image] as const
+  }))
+  // Publish an entire usable roster, not individually loaded textures. The
+  // render path intentionally never swaps an actor's art after its first frame.
+  for (const [base, image] of decoded) art[base].variantBody = image
 }
 
 // Candidate-only WebPs: never load or emit them in a production build.
@@ -77,6 +106,11 @@ export async function loadFactionDeathReviewArt(
   }))
 }
 
+// Review-only: a corpse already drawn with original art keeps that pose source.
+const variantAppearance = new WeakMap<FactionRuntime['enemies'][number], boolean>()
+
+const originalCorpseArt = import.meta.env.DEV ? new WeakSet<FactionRuntime['enemies'][number]>() : undefined
+
 const ready = (image: HTMLImageElement | undefined, columns = 1): image is HTMLImageElement =>
   !!image?.complete && image.naturalHeight >= 96 && image.naturalWidth === image.naturalHeight * columns
 
@@ -88,7 +122,7 @@ const ready = (image: HTMLImageElement | undefined, columns = 1): image is HTMLI
 export function drawLiveFactionArt(
   ctx: Ctx2D, state: GameState, runtime: FactionRuntime, images: Partial<FactionArtwork>,
   ox: number, oy: number,
-  healthBars?: WeakMap<HealthBarTarget, HealthBarMotion>, reducedMotion = false, showFullHealthBars = false, reduceFlashing = false,
+  healthBars?: WeakMap<HealthBarTarget, HealthBarMotion>, reducedMotion = false, showFullHealthBars = false, reduceFlashing = false, enemyRig?: EnemyRigReview,
 ): number {
   // Original warning geometries, tied to true aim/radius, are painted first.
   drawFactionTelegraphs(ctx as CanvasRenderingContext2D, runtime, ox, oy, reducedMotion || reduceFlashing, state.W, state.H)
@@ -106,11 +140,14 @@ export function drawLiveFactionArt(
     if (x + half < -24 || x - half > width + 24 ||
         y + 5 < -24 || y - size + 5 > height + 24) continue
     const pair = images[enemy.kind]
-    const body = pair?.body
-    const master = pair?.highResBody
+    const variant = enemy.variant ? pair?.variantBody : undefined
+    const firstAppearance = enemy.variant ? variantAppearance.get(enemy) : undefined
+    const useVariant = firstAppearance ?? (ready(variant, 6) && variant.naturalHeight === size * 3)
+    const body = useVariant ? variant : pair?.body
+    const master = useVariant ? undefined : pair?.highResBody
     const masterReady = !!master?.complete && master.naturalWidth === 1536 && master.naturalHeight === 1024
-    const death = pair?.death
-    if (dying && death?.complete && death.naturalWidth === 1254 && death.naturalHeight === 1254) {
+    const death = useVariant ? undefined : pair?.death
+    if (!enemyRig && dying && !originalCorpseArt?.has(enemy) && death?.complete && death.naturalWidth === 1254 && death.naturalHeight === 1254) {
       const total = enemy.deathVisualTotal ?? .28
       const remaining = enemy.deathVisual ?? 0
       if (Number.isFinite(total) && total > 0 && Number.isFinite(remaining) && remaining > 0) {
@@ -128,6 +165,7 @@ export function drawLiveFactionArt(
       }
     }
     if (!masterReady && !ready(body, 6)) continue
+    if (enemy.variant && firstAppearance === undefined) variantAppearance.set(enemy, useVariant)
     const frame = dying ? 4 : !reducedMotion && enemy.visualHold && enemy.visualFrame !== undefined ? enemy.visualFrame : factionPoseFrame(enemy, reducedMotion ? 0 : state.worldClock)
     const h = size // Preserve square source-cell proportions and the existing feet anchor.
     ctx.save()
@@ -136,8 +174,7 @@ export function drawLiveFactionArt(
       applyEnemyDeathPose(ctx, enemy.kind, enemy.deathVisual ?? 0, enemy.deathVisualTotal ?? .28, enemy.hitX ?? 0, enemy.hitY ?? 0)
     } else {
       const weight = enemyWeight(enemy.kind)
-      const def = ENEMY_DEFINITIONS[enemy.kind]
-      const remaining = enemy.state === 'windup' ? enemy.timer / (def.windup * (enemy.affix === 'swift' ? 0.8 : 1))
+      const remaining = enemy.state === 'windup' ? enemy.timer / factionWindupSeconds(enemy)
         : enemy.state === 'attack' ? enemy.timer / 0.34 : (enemy.releaseFx ?? 0) / 0.32
       applyEnemyPose(ctx, enemy.state, remaining, enemy.facingX, enemy.facingY, weight, reducedMotion)
       applyEnemyRecoil(ctx, enemy.hitTime ?? 0, enemy.hitX ?? 0, enemy.hitY ?? 0, weight, reducedMotion)
@@ -145,12 +182,20 @@ export function drawLiveFactionArt(
     // These 6-frame strips share one artist-authored facing. This mirroring is
     // separate from the 8-direction hero atlas, which must NEVER be mirrored.
     if (enemy.facingX < 0) ctx.scale(-1, 1)
-    if (masterReady && master) {
+    const source = masterReady && master ? master : body
+    const cell = masterReady ? 512 : body?.naturalHeight ?? 0
+    const sourceX = masterReady ? (frame % 3) * cell : frame * cell
+    const sourceY = masterReady ? Math.floor(frame / 3) * cell : 0
+    const rigDrawn = import.meta.env.DEV && !!(enemyRig && source && !reducedMotion &&
+      enemyRig.draw(ctx, enemy, { kind: enemy.kind, clock: state.worldClock, state: enemy.state, hit: enemy.hitTime ?? 0,
+        direction: (enemy.hitX ?? 0) * enemy.facingX, death: dying ? 1 - (enemy.deathVisual ?? 0) / (enemy.deathVisualTotal ?? .28) : 0 },
+      source, sourceX, sourceY, cell, cell, -size / 2, -h + 5, size, h))
+    if (!rigDrawn && masterReady && master) {
       // Master grid: 3 columns × 2 rows, 512px full-detail authored frames.
       const cell = 512
       ctx.drawImage(master, (frame % 3) * cell, Math.floor(frame / 3) * cell,
         cell, cell, -size / 2, -h + 5, size, h)
-    } else if (body) {
+    } else if (!rigDrawn && body) {
       const sourceSide = body.naturalHeight
       ctx.drawImage(body, frame * sourceSide, 0, sourceSide, sourceSide, -size / 2, -h + 5, size, h)
     }
@@ -160,7 +205,11 @@ export function drawLiveFactionArt(
     }
     ctx.restore()
     // Keep the bar above the windup cue in every pose so it never jumps or mirrors.
-    if (dying) { drawn++; continue }
+    if (dying) {
+      originalCorpseArt?.add(enemy)
+      drawn++
+      continue
+    }
     const motion = sampleHealthBar(enemy, state.worldClock, healthBars, reducedMotion)
     if (shouldShowHealthBar(motion, showFullHealthBars))
       drawEnemyHealthBar(ctx, motion, x, y - h - 26, size, !!enemy.affix, reduceFlashing)

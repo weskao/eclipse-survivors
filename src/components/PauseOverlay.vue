@@ -19,6 +19,7 @@ function shortcut(event: KeyboardEvent): void {
   <Es2Dialog :active="active" :title="t('⏸ 冒險暫停')" :dismissible="false" @shortcut="shortcut">
     <div id="paused" class="active" :aria-label="t('遊戲暫停')">
       <p>{{ t('遊戲暫停') }}</p>
+      <slot />
     </div>
     <template #actions>
       <button id="resume" type="button" data-ui-sfx="managed" class="es2-primary" @click="emit('resume')">{{ t('繼續遊戲') }}</button>

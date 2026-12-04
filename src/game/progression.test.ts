@@ -163,3 +163,18 @@ it('counts max-HP upgrade recovery once, excluding overheal', () => {
   expect(hero.hp).toBe(160)
   expect(s.combatTelemetry.healing).toBe(100)
 })
+
+
+it('M02 uses only intermission progression, never queues XP upgrades even for a pickup during a boss kill', () => {
+  const { s, hero } = setup()
+  s.mythicRush = true
+  const hooks = spyHooks()
+  addXp(s, 100, hooks)
+  expect(hero).toMatchObject({ level: 1, xp: 0 })
+  expect(s.levelQueue).toBe(0)
+  expect(hooks.offerUpgrades).not.toHaveBeenCalled()
+  delete s.mythicRush
+  addXp(s, 15, hooks)
+  expect(hero.level).toBe(2)
+  expect(hooks.offerUpgrades).toHaveBeenCalledOnce()
+})

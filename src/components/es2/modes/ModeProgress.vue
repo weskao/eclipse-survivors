@@ -3,12 +3,20 @@ import { t } from '../../../i18n'
 import { computed } from 'vue'
 import Es2ModeSigil from './Es2ModeSigil.vue'
 import { getObjectiveMode } from '../../../game/content/modes/definitions'
-import { evaluateObjective, getObjectiveDifficulty, type ObjectiveState } from '../../../game/content/objectives/evaluator'
+import { evaluateObjective, getObjectiveDifficulty, type ObjectiveState, type ObjectiveDifficulty } from '../../../game/content/objectives/evaluator'
 
-const props = defineProps<{ state: ObjectiveState }>()
+const props = defineProps<{ state: ObjectiveState; preview?: ObjectiveDifficulty; compactRotationOnly?: boolean }>()
 const rule = computed(() => getObjectiveMode(props.state.mode))
 const result = computed(() => evaluateObjective(props.state))
-const difficulty = computed(() => getObjectiveDifficulty(props.state))
+const difficulty = computed(() => props.preview ?? getObjectiveDifficulty(props.state))
+const chaosLabels: Readonly<Record<string, string>> = { swarm: '蜂擁', armor: '鐵甲', berserk: '狂暴' }
+const mutationLabel = (id: string) => t(props.state.mode === 'chaos-arena' ? chaosLabels[id] ?? id : id)
+const upcoming = computed(() => {
+  const { nextModifier, nextModifierAt } = props.preview ?? {}
+  if (props.state.mode !== 'chaos-arena' || props.state.status !== 'active' || !nextModifier || nextModifierAt === undefined || nextModifierAt <= props.state.seconds) return null
+  return { modifier: mutationLabel(nextModifier), seconds: Math.ceil(nextModifierAt - props.state.seconds) }
+})
+const rotationText = computed(() => upcoming.value ? t('下個異變：{name} · {seconds} 秒後', { name: upcoming.value.modifier, seconds: upcoming.value.seconds }) : '')
 const outcome = computed(() => props.state.status === 'victory' ? '挑戰勝利'
   : props.state.status === 'withdrawn' ? '主動撤退'
   : props.state.status === 'defeat' ? '挑戰失敗'
@@ -23,7 +31,10 @@ const progressLabel = computed(() => result.value.progress.required === null
 </script>
 
 <template>
-  <section class="es2-mode-progress" :aria-label="t('ES2 模式進度')" aria-live="polite">
+  <template v-if="compactRotationOnly">
+    <small v-if="upcoming" class="es2-mode-progress-compact" data-es5-compact-rotation-notice>{{ rotationText }}</small>
+  </template>
+  <section v-else class="es2-mode-progress" :aria-label="t('ES2 模式進度')" aria-live="polite">
     <header><span class="es2-mode-progress-name"><Es2ModeSigil :mode="state.mode" class="es2-mode-progress-sigil" /><span>{{ t(rule.title).split(' · ')[0] }}</span></span><strong>{{ t(outcome) }}</strong></header>
     <div class="es2-mode-progress-detail">
       <span>{{ t(result.progress.label) }}</span>
@@ -36,8 +47,10 @@ const progressLabel = computed(() => result.value.progress.required === null
     </div>
     <div class="es2-mode-progress-extra">
       <small v-if="state.mode === 'relic-hunt'">{{ t("聖物完整度") }} {{ state.relicIntegrity }}%</small>
-      <small v-if="difficulty.activeModifier">{{ t("目前異變：") }}{{ t(difficulty.activeModifier) }}</small>
-      <small v-if="state.status !== 'active'">{{ t("預估餘燼：") }}{{ result.rewards.embers }}</small>
+      <small v-if="difficulty.activeModifier">{{ t("目前異變：") }}{{ mutationLabel(difficulty.activeModifier) }}</small>
+      <small v-if="upcoming" data-es5-next-rotation aria-live="off">{{ rotationText }}</small>
+      <small v-if="preview" data-es5-endgame-preview>{{ t('候選終局試玩 · 無永久獎勵') }} · {{ t('生命 {hp}% · 傷害 {damage}% · 生成 {spawn}%', {hp: Math.round(preview.enemyHp*100), damage:Math.round(preview.enemyDamage*100), spawn:Math.round(preview.spawnFrequency*100)}) }}</small>
+      <small v-if="state.status !== 'active' && !preview">{{ t("預估餘燼：") }}{{ result.rewards.embers }}</small>
     </div>
   </section>
 </template>
@@ -66,5 +79,11 @@ const progressLabel = computed(() => result.value.progress.required === null
 }
 .es2-mode-progress-extra { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.45rem; }
 .es2-mode-progress-extra small { color: #d2c0b2; }
+.es2-mode-progress-compact {
+  display: block; padding: 3px 7px; border: 1px solid #cdb07c; border-radius: 7px;
+  background: #10192bea; color: #fff1cf; max-width: 100%;
+  overflow-wrap: anywhere; font-variant-numeric: tabular-nums;
+}
+[data-es5-next-rotation] { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .es2-mode-progress * { transition: none; animation: none; } }
 </style>

@@ -1,8 +1,8 @@
 import { BALANCE } from './config'
 import { damageHero } from './combat'
 import { ENEMY_DEFINITIONS } from './content/enemies/definitions'
-import type { FactionEnemy } from './content/enemies/runtime'
-import { getMode } from '../meta/modes'
+import { FACTION_VARIANT_RULES, type FactionEnemy } from './content/enemies/runtime'
+import { runModifiers } from './content/difficulty/run-config'
 import type { GameHooks, GameState, Mob } from './types'
 
 const tuning = BALANCE.enemies
@@ -14,9 +14,11 @@ export function resolveBodyContact(s: GameState, hooks: GameHooks, factions?: re
   if(!hero || s.mode!=='play' || hero.hp<=0 || hero.inv>0 || hero.dash>0) return
   let source: Mob | FactionEnemy | undefined
   let strongest=0
-  const modeDamage=getMode(s.runMode).modifiers.enemyDamage
+  const modeDamage=runModifiers(s).enemyDamage
+  // Faction attack damage already contains the tier; apply the combined contact coefficient once.
+  const factionModeDamage=modeDamage/(s.difficulty?.unscaledModifiers.enemyDamage??1)
   for(const e of s.mobs){
-    if(e.hp<=0 || (e.bodyContactSafeUntil??0)>s.time || (e.weaknessRemaining??0)>0) continue
+    if(e.hp<=0 || e.deferredBossHit || (e.bodyContactSafeUntil??0)>s.time || (e.weaknessRemaining??0)>0) continue
     const dx=e.x-hero.x,dy=e.y-hero.y
     if(dx*dx+dy*dy >= (e.r+tuning.contactHeroRadius)**2) continue
     // Only soften positive time-grown attack increments, preserving initial mode/elite pressure.
@@ -31,7 +33,8 @@ export function resolveBodyContact(s: GameState, hooks: GameHooks, factions?: re
     if(e.hp<=0 || e.state==='phase') continue
     const dx=e.x-hero.x,dy=e.y-hero.y
     if(dx*dx+dy*dy >= (e.radius+tuning.contactHeroRadius)**2) continue
-    const amount=Math.round(tuning.contactDamage[e.kind]*(e.damage/ENEMY_DEFINITIONS[e.kind].damage)*modeDamage*(e.affix?tuning.contactEliteMultiplier:1))
+    const variant=e.variant ? FACTION_VARIANT_RULES[e.variant] : undefined
+    const amount=Math.round((variant?.contactDamage??tuning.contactDamage[e.kind])*(e.damage/(variant?.damage??ENEMY_DEFINITIONS[e.kind].damage))*factionModeDamage*(e.affix?tuning.contactEliteMultiplier:1))
     if(amount>strongest){strongest=amount;source=e}
   }
   if(!source) return

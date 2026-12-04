@@ -1,3 +1,4 @@
+import type { BossRigFrame } from './pixi-vfx/bridge'
 import { describe, expect, it } from 'vitest'
 import { createState, resetRun } from '../state'
 import type { GameHooks, GameState, Mob, MobType } from '../types'
@@ -607,4 +608,112 @@ it('draws one high-contrast local hero marker in normal and reduced-flashing mod
     expect(calls.filter(c=>c==='stroke')).toHaveLength(2)
     expect(calls.filter(c=>c==='moveTo')).toHaveLength(4)
   }
+})
+
+describe.each(['abyss-monarch', 'frost-sovereign', 'infernal-titan', 'eclipse-seraph'] as const)('%s P2 defeat presentation', bossId => {
+  function setup() {
+    const s = busyState()
+    s.mode = 'play'; s.mobs = []; s.fallenMobs = []; s.cameraKick = 0
+    const controller = createBossEncounterController()
+    const hooks: GameHooks = { sfx() {}, message() {}, end() {}, offerUpgrades() {},
+      content: (state, event) => controller.onContentEvent(state, event, hooks) }
+    const boss = controller.spawn(s, bossId, { x: 130, y: 0 }, hooks)!
+    boss.hp = boss.max / 2
+    controller.tick(s, .01, hooks)
+    controller.tick(s, .9, hooks)
+    const assets = createRenderAssets(fakeArtwork(true), fakeCanvasFactory().make)
+    const atlas = { complete: true, naturalWidth: 576, naturalHeight: 192 } as HTMLImageElement
+    assets.productionWorld = { ground: {}, decor: {}, bosses: { [bossId]: atlas } } as unknown as NonNullable<typeof assets.productionWorld>
+    assets.bosses = controller; assets.cameraShakeEnabled = () => false
+    const flags = { rig: true, motion: false, gpu: true }
+    assets.presentation = () => resolvePresentationPolicy({ ...DEFAULT_ACCESSIBILITY_PREFERENCES,
+      reducedMotion: flags.motion ? 'on' : 'off', bossSkeletalAnimation: flags.rig })
+    const paint: Array<{ clock: number; alpha: number; pose: string | undefined }> = []
+    assets.pixiVfx = {
+      bossRig(frame: BossRigFrame) {
+        paint.push({ clock: frame.clock, alpha: frame.ctx.globalAlpha, pose: frame.snapshot.bodyMotion?.pose })
+        return flags.gpu && frame.snapshot.phase === 2
+      },
+      impacts: () => false, projectiles: () => false, heroSpecial: () => false, warm() {}, dispose() {},
+      stats: () => ({ status: 'ready', projectilePasses: 0, releasePasses: 0, fallbackPasses: 0, heroPasses: 0, attackIds: [] }),
+    }
+    const sample = () => {
+      paint.length = 0
+      const { ctx } = createFakeCtx()
+      let atlasPaints = 0
+      ctx.drawImage = (...args: unknown[]) => { if (args[0] === atlas) atlasPaints++ }
+      drawFrame(ctx, s, 1, assets)
+      return { rig: paint.slice(), atlasPaints }
+    }
+    const defeat = () => { hit(s, boss, boss.max * 2, hooks); s.mobs = [] }
+    const decay = (dt: number) => {
+      s.time += dt; s.worldClock += dt
+      boss.deathVisual = Math.max(0, boss.deathVisual! - dt)
+      if (boss.deathVisual === 0) s.fallenMobs = []
+    }
+    return { s, boss, flags, sample, defeat, decay, controller, hooks }
+  }
+
+  it('fades the last successfully painted pose for the same actor only once and then removes it', () => {
+    const { s, sample, defeat, decay } = setup()
+    const live = sample()
+    expect(live.rig).toHaveLength(1)
+    expect(live.rig[0]!.pose).toBe('windup')
+    expect(live.atlasPaints).toBe(0)
+    defeat()
+    decay(.035)
+    let body = sample()
+    expect(body.atlasPaints).toBe(0)
+    expect(body.rig).toHaveLength(1)
+    expect(body.rig[0]).toMatchObject({ clock: live.rig[0]!.clock, pose: 'windup' })
+    expect(body.rig[0]!.alpha).toBeCloseTo(.95)
+    decay(.315)
+    body = sample()
+    expect(body.atlasPaints).toBe(0)
+    expect(body.rig[0]).toMatchObject({ clock: live.rig[0]!.clock, pose: 'windup' })
+    expect(body.rig[0]!.alpha).toBeCloseTo(.5)
+    decay(.36)
+    expect(sample()).toEqual({ rig: [], atlasPaints: 0 })
+    expect(s.kill).toBe(1)
+  })
+
+  it('keeps the same corpse pose if an XP choice freezes gameplay but advances ambient time', () => {
+    const { s, sample, defeat, decay } = setup()
+    const live = sample().rig[0]!
+    defeat(); decay(.03)
+    expect(sample().atlasPaints).toBe(0)
+    s.mode = 'level'
+    s.worldClock += 1.5
+    const paused = sample()
+    expect(paused.rig).toHaveLength(1)
+    expect(paused.rig[0]!.clock).toBe(live.clock)
+    expect(paused.atlasPaints).toBe(0)
+  })
+
+  it.each(['stale', 'scene', 'not composited', 'replacement actor', 'P3', 'disabled'] as const)('uses canonical fallback instead of a captured pose after %s', reason => {
+    const { s, boss, flags, sample, defeat, decay, controller, hooks } = setup()
+    if (reason === 'not composited') flags.gpu = false
+    sample()
+    if (reason === 'stale') { s.worldClock += .2; s.time += .2 }
+    if (reason === 'scene') s.currentScene = 1
+    if (reason === 'disabled') flags.rig = false
+    if (reason === 'P3') { boss.hp = boss.max * .25; controller.tick(s, .01, hooks) }
+    flags.gpu = true
+    defeat(); decay(.03)
+    if (reason === 'replacement actor') s.fallenMobs = [{ ...boss }]
+    expect(sample()).toEqual({ rig: [], atlasPaints: 1 })
+  })
+
+  it('does not revive an old pose after a compositor failure or a motion preference change', () => {
+    for (const trouble of ['gpu', 'motion'] as const) {
+      const { flags, sample, defeat, decay } = setup()
+      sample()
+      defeat(); decay(.03)
+      flags[trouble] = trouble === 'motion'
+      sample()
+      flags[trouble] = trouble === 'gpu'
+      decay(.03)
+      expect(sample()).toEqual({ rig: [], atlasPaints: 1 })
+    }
+  })
 })

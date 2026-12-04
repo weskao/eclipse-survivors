@@ -1,11 +1,24 @@
+import { MODES as MASTERY_MODES } from '../meta/modes'
+import { BALANCE as MASTERY_BALANCE } from './config'
+import { spawnMob as spawnEndgameMob } from './spawn'
+import { BALANCE as ENDGAME_BALANCE } from './config'
+import { getObjectiveDifficulty as expectedEndgameDifficulty } from './content/objectives/evaluator'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createEngine, type Engine } from './engine'
 import { createMetaProgressionStore, META_V3_HEAD_KEY, META_V3_SLOT_KEYS } from './content/meta/store'
 import type { AudioSystem } from './audio/types'
 import { DURATION } from './constants'
 import { sampleHeroAnimation } from './render/animation'
-import { seeded, setRandom } from './math'
+import { random, seeded, setRandom } from './math'
+import { BALANCE } from './config'
+import { JOB } from './constants'
+import { readApexPersonalBest } from '../meta/apex-records'
 import { acquireRelic, inventorySnapshot, resetRelics } from './content/relics/runtime'
+import { hit } from './combat'
+import { MONSTER_IDS, isNamedBoss } from './monster-catalog'
+import { FIRST_HERO_TRIALS, getHeroTrialEncounter, getHeroTrialDefinition, type HeroTrialId } from './content/objectives/hero-trials'
+import { MODES } from '../meta/modes'
+import * as worldEventRuntime from './content/world-events/runtime'
 import type { GameMode, SfxCue, UpgradeId } from './types'
 
 class SpyAudio implements AudioSystem {
@@ -52,7 +65,37 @@ afterEach(() => {
   localStorage.removeItem('eclipseHeroXpBar')
 })
 
+// Stage the same real enemy strike for defeat tests; zeroing HP alone skips
+// the damage event that triggers settlement.
+function stageLethalPounce(state: Engine['state']): void {
+  const hero = state.hero!
+  hero.hp = 1
+  hero.attack = 10
+  state.mobs = [{ x: hero.x, y: hero.y, type: 'slime', hp: 30, max: 30, r: 18, speed: 0, dmg: 50, phase: 0, hit: 0, slow: 0, stagger: 0, kx: 0, ky: 0, ai: { state: 'attack', timer: 0.1, attack: 'pounce', aimX: hero.x, aimY: hero.y, dirX: 0, dirY: 0, cycle: 0 } }]
+}
+
 const key = (code: string): void => { window.dispatchEvent(new KeyboardEvent('keydown', { code })) }
+
+it('keeps the ordinary Standard arrival warning and boss rotation across expeditions', () => {
+  localStorage.removeItem('eclipseSelectedRunMode')
+  const ordinary = createEngine({ audio })
+  ordinary.state.W = 1280
+  ordinary.state.H = 720
+  ordinary.selectRunMode('standard')
+  const deadline = BALANCE.modes.classic.standard.bossAt
+  try {
+    for (const id of ['abyss-monarch','frost-sovereign','infernal-titan','eclipse-seraph','abyss-monarch']) {
+      ordinary.start()
+      expect(ordinary.state.runMode).toBe('standard')
+      ordinary.state.time = deadline - 1
+      expect(ordinary.bossArrivalWarning?.bossId).toBe(id)
+      ordinary.state.time = deadline + 0.1
+      ordinary.advance(1 / 60)
+      expect(ordinary.state.mobs.filter(mob => mob.type === 'boss').map(mob => mob.bossArtId)).toEqual([id])
+      ordinary.goMenu()
+    }
+  } finally { localStorage.removeItem('eclipseSelectedRunMode') }
+})
 
 describe('home selection persistence', () => {
   it.each([
@@ -482,10 +525,7 @@ describe('engine commands fire the original cues', () => {
 
   it('dying ends in defeat', () => {
     engine.start()
-    const hero = engine.state.hero!
-    hero.hp = 1
-    engine.state.mobs = [{ x: hero.x, y: hero.y, type: 'slime', hp: 30, max: 30, r: 18, speed: 0, dmg: 50, phase: 0, hit: 0, slow: 0, stagger: 0, kx: 0, ky: 0, ai: { state: 'attack', timer: 0.1, attack: 'pounce', aimX: hero.x, aimY: hero.y, dirX: 0, dirY: 0, cycle: 0 } }]
-    hero.attack = 10
+    stageLethalPounce(engine.state)
     engine.advance(0.016)
     expect(engine.ui.mode).toBe('result')
     expect(audio.cues).toContain('hurt')
@@ -747,6 +787,131 @@ describe('ES3 live combat soundtrack pressure', () => {
     s.mobs.forEach(m => { m.hp = 0 })
     engine.advance(.26)
     expect(intensity).toHaveBeenLastCalledWith('calm')
+  })
+})
+
+describe('isolated Tier I hero trial entry and settlement', () => {
+  it('uses the selected hero and real quick encounter, settles zero rewards, retries and restores the ordinary mode', () => {
+    vi.stubEnv('DEV', true)
+    vi.stubEnv('VITE_ES4_HALL', '1')
+    vi.stubEnv('VITE_ES2_UNLOCKED', '1')
+    vi.stubEnv('VITE_ES2_FIREBASE_EMULATOR', '0')
+    try {
+      const trial = createEngine({ audio })
+      trial.state.W = 1280; trial.state.H = 720
+      trial.selectHero('ranger')
+      trial.selectRunMode('standard')
+      const before = structuredClone(trial.ui.metaState)!
+      expect(trial.startHeroTrial?.()).toBe(true)
+      expect(trial.state.runMode).toBe('quick')
+      expect(trial.ui.heroTrialProgress).toMatchObject({ trialId: 'hero-trial:ranger:1', roleEvents: 0, roleAchieved: false, remainingSeconds: 180, timeAvailable: true })
+      expect(trial.startHeroTrial?.()).toBe(false)
+      trial.togglePause()
+      trial.advance(1)
+      expect(trial.state.time).toBe(0)
+      expect(trial.ui.heroTrialProgress?.remainingSeconds).toBe(180)
+      trial.togglePause()
+      trial.state.time = 181
+      trial.state.bossSpawned = true
+      trial.state.bossDefeated = true
+      trial.state.mobs = []
+      trial.advance(.016)
+      expect(trial.ui.mode).toBe('play') // A generic flag is insufficient.
+      trial.state.bossSpawned = false; trial.state.bossDefeated = false
+      trial.state.spawnT = 100
+      trial.advance(.016)
+      const target = trial.state.mobs.find(m => m.bossArtId === 'frost-sovereign')!
+      expect(target).toBeDefined()
+      hit(trial.state, target, 1e9, { sfx: vi.fn(), message: vi.fn(), offerUpgrades: vi.fn(), end: vi.fn() })
+      trial.advance(.016)
+      expect(trial.ui.mode).toBe('result')
+      expect(trial.ui.heroTrialResult).toMatchObject({ saved: true, evaluation: { clear: true, time: false } })
+      expect(trial.ui.heroTrialProgress).toMatchObject({ remainingSeconds: 0, timeAvailable: false, roleEvents: 1, roleAchieved: false })
+      expect(trial.ui.rewards?.embers).toBe(0)
+      expect(trial.ui.metaState?.embers).toBe(before.embers)
+      expect(trial.ui.metaState?.runs).toBe(before.runs)
+      expect(trial.ui.metaState?.mastery).toEqual(before.mastery)
+      expect(trial.ui.metaState?.heroTrialRecords?.['hero-trial:ranger:1']?.clear).toBe(true)
+      trial.start()
+      expect(trial.ui.heroTrialResult).toBeNull()
+      expect(trial.ui.heroTrialProgress).toMatchObject({ trialId: 'hero-trial:ranger:1', remainingSeconds: 180, roleEvents: 0, timeAvailable: true })
+      trial.goMenu()
+      expect(trial.ui.runMode).toBe('standard')
+      expect(trial.ui.heroTrialProgress).toBeNull()
+      trial.start()
+      expect(trial.state.runMode).toBe('standard')
+      expect(trial.ui.heroTrialProgress).toBeNull()
+    } finally { vi.unstubAllEnvs() }
+  })
+  it.each(Object.entries(FIRST_HERO_TRIALS))('uses the same authored boss for warning, actual spawn and retry: %s', (id, hero) => {
+    vi.stubEnv('DEV', true); vi.stubEnv('VITE_ES4_HALL', '1'); vi.stubEnv('VITE_ES2_UNLOCKED', '1'); vi.stubEnv('VITE_ES2_FIREBASE_EMULATOR', '0')
+    try {
+      const trial = createEngine({ audio })
+      trial.state.W = 1280; trial.state.H = 720
+      trial.selectHero(hero)
+      expect(trial.startHeroTrial?.()).toBe(true)
+      const encounter = getHeroTrialEncounter(id as HeroTrialId)!
+      expect(trial.state.heroTrialEncounter).toEqual(encounter)
+      trial.state.time = MODES.quick.bossAt - 5
+      expect(trial.bossArrivalWarning?.bossId).toBe(encounter.boss)
+      trial.state.time = MODES.quick.bossAt + .1
+      trial.state.mobs = []
+      trial.state.spawnT = 100
+      trial.advance(.016)
+      expect(trial.state.mobs.filter(m => m.type === 'boss').map(m => m.bossArtId)).toEqual([encounter.boss])
+      trial.goMenu()
+      expect(trial.state.heroTrialEncounter).toBeUndefined()
+      expect(trial.startHeroTrial?.()).toBe(true)
+      trial.state.time = MODES.quick.bossAt - 5
+      expect(trial.bossArrivalWarning?.bossId).toBe(encounter.boss)
+      trial.goMenu(); trial.start()
+      expect(trial.state.heroTrialEncounter).toBeUndefined()
+      trial.state.time = MODES.quick.bossAt - 5
+      expect(trial.bossArrivalWarning?.bossId).toBe('abyss-monarch')
+    } finally { vi.unstubAllEnvs() }
+  })
+  it.each([2,3] as const)('starts actual candidate tier %s and returns to the selected ordinary mode', tier => {
+    vi.stubEnv('DEV', true); vi.stubEnv('VITE_ES4_HALL', '1'); vi.stubEnv('VITE_ES2_UNLOCKED', '1'); vi.stubEnv('VITE_ES2_FIREBASE_EMULATOR', '0')
+    try {
+      const trial = createEngine({ audio })
+      trial.state.W = 1280; trial.state.H = 720
+      trial.selectHero('knight'); trial.selectRunMode('endless')
+      expect(trial.startHeroTrial?.(4 as never)).toBe(false)
+      expect(trial.startHeroTrial?.(tier)).toBe(true)
+      const id = `hero-trial:knight:${tier}` as const
+      const definition = getHeroTrialDefinition(id)!
+      expect(trial.ui.heroTrialProgress?.trialId).toBe(id)
+      expect(trial.state.runMode).toBe(definition.mode)
+      expect(trial.state.heroTrialEncounter?.boss).toBe(definition.boss)
+      trial.state.time = MODES[definition.mode].bossAt - 5
+      expect(trial.bossArrivalWarning?.bossId).toBe(definition.boss)
+      trial.state.time = MODES[definition.mode].bossAt + .1
+      trial.state.mobs = []; trial.state.spawnT = 100
+      trial.advance(.016)
+      const boss = trial.state.mobs.find(m => m.bossArtId === definition.boss)!
+      expect(boss).toBeDefined()
+      hit(trial.state, boss, 1e9, { sfx: vi.fn(), message: vi.fn(), offerUpgrades: vi.fn(), end: vi.fn() })
+      trial.state.time = MODES[definition.mode].duration!
+      trial.advance(.016)
+      expect(trial.ui.mode).toBe('result')
+      expect(trial.ui.heroTrialResult).toMatchObject({ saved: true, evaluation: { trialId: id, clear: true, time: true } })
+      expect(trial.ui.metaState?.heroTrialRecords?.[id]?.clear).toBe(true)
+      expect(trial.ui.metaState?.heroTrialRecords?.['hero-trial:knight:1']).toBeUndefined()
+      trial.start()
+      expect(trial.state.runMode).toBe(definition.mode)
+      expect(trial.ui.heroTrialProgress?.trialId).toBe(id)
+      trial.goMenu()
+      expect(trial.ui.runMode).toBe('endless')
+      expect(trial.state.heroTrialEncounter).toBeUndefined()
+    } finally { vi.unstubAllEnvs() }
+  })
+  it('does not expose trial entry in production or manual training', () => {
+    vi.stubEnv('DEV', true); vi.stubEnv('VITE_ES4_HALL', '1'); vi.stubEnv('VITE_ES2_UNLOCKED', '1'); vi.stubEnv('VITE_ES2_FIREBASE_EMULATOR', '0')
+    try {
+      expect(createEngine({ audio, buildLab: true }).startHeroTrial).toBeUndefined()
+      vi.stubEnv('DEV', false)
+      expect(createEngine({ audio }).startHeroTrial).toBeUndefined()
+    } finally { vi.unstubAllEnvs() }
   })
 })
 
@@ -1327,6 +1492,27 @@ describe('real hero active video scenario', () => {
       window.history.replaceState(null, '', old)
     }
   })
+  it('isolates stride capture from auto-aim without changing the normal battle fixture', () => {
+    const old = window.location.href
+    try {
+      window.history.replaceState(null, '', '?heroActiveVideoQa=1')
+      engine.selectHero('shadowblade')
+      engine.start()
+      expect(engine.testApi.prepareHeroActiveVideo()).toBe(true)
+      expect(engine.state.mobs).toHaveLength(8)
+      expect(engine.testApi.prepareHeroActiveVideo('movement')).toBe(false)
+      expect(engine.state.mobs).toHaveLength(8)
+
+      window.history.replaceState(null, '', '?heroActiveVideoQa=1&es4HeroRigQa=1&es4HeroRigActionQa=1')
+      const at = { x: engine.state.hero!.x, y: engine.state.hero!.y }
+      expect(engine.testApi.prepareHeroActiveVideo('movement')).toBe(true)
+      expect(engine.state.mobs).toHaveLength(0)
+      expect(engine.state.hero).toMatchObject(at)
+      expect(engine.state.spawnT).toBe(10)
+    } finally {
+      window.history.replaceState(null, '', old)
+    }
+  })
   it('never changes an ordinary game without the explicit dev flag', () => {
     engine.selectHero('knight')
     engine.start()
@@ -1401,6 +1587,196 @@ it('Relic Hunt registers an actual collectible only after its readiness gate and
   engine.advance(.016)
   expect(engine.ui.objectiveProgress?.relics).toBe(1)
   expect(s.mobs.some(m => m.type === 'boss')).toBe(false)
+})
+
+describe('isolated Stage 06 Build Lab', () => {
+  afterEach(() => vi.unstubAllEnvs())
+  it('keeps audio volume changes in memory instead of the ordinary saved settings', () => {
+    vi.stubEnv('DEV', true)
+    vi.stubEnv('VITE_ES4_HALL', '1')
+    vi.stubEnv('VITE_ES2_UNLOCKED', '1')
+    vi.stubEnv('VITE_ES2_FIREBASE_EMULATOR', '0')
+    localStorage.setItem('eclipseMusicVolume', '37')
+    localStorage.setItem('eclipseSfxVolume', '42')
+    try {
+      const lab = createEngine({ buildLab: true })
+      lab.setMusicVolume(65)
+      lab.setSfxVolume(75)
+      expect(lab.ui.musicVolume).toBe(65)
+      expect(lab.ui.sfxVolume).toBe(75)
+      expect(localStorage.getItem('eclipseMusicVolume')).toBe('37')
+      expect(localStorage.getItem('eclipseSfxVolume')).toBe('42')
+      const ordinary = createEngine()
+      expect(ordinary.ui.musicVolume).toBe(37)
+      expect(ordinary.ui.sfxVolume).toBe(42)
+      ordinary.setSfxVolume(55)
+      expect(localStorage.getItem('eclipseSfxVolume')).toBe('55')
+    } finally {
+      localStorage.removeItem('eclipseMusicVolume')
+      localStorage.removeItem('eclipseSfxVolume')
+    }
+  })
+  it('rejects production and ordinary engine does not expose training commands', () => {
+    expect(engine.buildLab).toBeUndefined()
+    vi.stubEnv('DEV', false)
+    expect(() => createEngine({ audio, buildLab: true })).toThrow('isolated DEV Hall storage')
+  })
+  it('does not install the random world-event director in Build Lab but preserves ordinary runs', () => {
+    vi.stubEnv('DEV', true)
+    vi.stubEnv('VITE_ES4_HALL', '1')
+    vi.stubEnv('VITE_ES2_UNLOCKED', '1')
+    vi.stubEnv('VITE_ES2_FIREBASE_EMULATOR', '0')
+    const create = vi.spyOn(worldEventRuntime, 'createLiveWorldEvents')
+    try {
+      const lab = createEngine({ audio, buildLab: true })
+      expect(create).not.toHaveBeenCalled()
+      lab.state.W = 1280; lab.state.H = 720
+      lab.start()
+      lab.advance(.016)
+      expect(lab.ui.worldEventMarkers).toEqual([])
+      expect(lab.ui.worldEventChoice).toBeNull()
+      expect(lab.openWorldEvent('1:1')).toBe(false)
+      lab.goMenu()
+      lab.start()
+      expect(create).not.toHaveBeenCalled()
+      createEngine({ audio })
+      expect(create).toHaveBeenCalledTimes(1)
+    } finally {
+      create.mockRestore()
+    }
+  })
+  it('validates an independent Hall build before play and applies an immutable snapshot on start/reset', () => {
+    vi.stubEnv('DEV', true)
+    vi.stubEnv('VITE_ES4_HALL', '1')
+    vi.stubEnv('VITE_ES2_UNLOCKED', '1')
+    vi.stubEnv('VITE_ES2_FIREBASE_EMULATOR', '0')
+    const lab = createEngine({ audio, buildLab: true })
+    lab.state.W = 1280; lab.state.H = 720
+    const original = structuredClone(lab.ui.metaState)
+    const empty = { ownership: {}, attunement: { universal: [], hero: {}, resonance: null } }
+    const build = { ...empty, ownership: { 'offense-edge': 2 } }
+    expect(lab.buildLab!.configureHall({ ...empty, ownership: { 'offense-edge': 6 } })).toBe(false)
+    expect(lab.buildLab!.configureHall({ ...empty, ownership: { 'offense-precision': 1 } })).toBe(false)
+    expect(lab.buildLab!.configureHall(build)).toBe(true)
+    build.ownership['offense-edge'] = 5
+    lab.start()
+    expect(lab.state.hall?.snapshot.ranks['offense-edge']).toBe(2)
+    expect(lab.buildLab!.configureHall(empty)).toBe(false)
+    expect(lab.buildLab!.reset()).toBe(true)
+    expect(lab.state.hall?.snapshot.ranks['offense-edge']).toBe(2)
+    lab.goMenu()
+    expect(lab.buildLab!.configureHall(empty)).toBe(true)
+    lab.start()
+    expect(lab.state.hall).toBeUndefined()
+    expect(lab.ui.metaState).toEqual(original)
+  })
+  it('resets a training run through the real start path without settlement or saved progression', () => {
+    vi.stubEnv('DEV', true)
+    vi.stubEnv('VITE_ES4_HALL', '1')
+    vi.stubEnv('VITE_ES2_UNLOCKED', '1')
+    vi.stubEnv('VITE_ES2_FIREBASE_EMULATOR', '0')
+    const lab = createEngine({ audio, buildLab: true })
+    lab.state.W = 1280; lab.state.H = 720
+    const before = structuredClone(lab.ui.metaState)
+    expect(lab.buildLab!.reset()).toBe(false)
+    lab.selectHero('ranger')
+    lab.start()
+    const baseDamage = lab.state.hero!.damage
+    expect(lab.buildLab!.upgrade('damage')).toBe(true)
+    expect(lab.buildLab!.spawnTarget('slime')).toBe(true)
+    lab.advance(.016)
+    lab.togglePause()
+    expect(lab.buildLab!.reset()).toBe(false)
+    lab.togglePause()
+    expect(lab.buildLab!.reset()).toBe(true)
+    expect(lab.state.buildLab).toBe(true)
+    expect(lab.state.heroId).toBe('ranger')
+    expect(lab.state.hero!.damage).toBe(baseDamage)
+    expect(lab.state.mobs).toHaveLength(0)
+    expect(lab.state.time).toBe(0)
+    expect(lab.ui.runResult).toBeNull()
+    expect(lab.ui.rewards).toBeNull()
+    expect(lab.ui.metaState).toEqual(before)
+  })
+  it('spawns real faction and named boss targets, rejects overlapping boss encounters and resets', () => {
+    vi.stubEnv('DEV', true)
+    vi.stubEnv('VITE_ES4_HALL', '1')
+    vi.stubEnv('VITE_ES2_UNLOCKED', '1')
+    vi.stubEnv('VITE_ES2_FIREBASE_EMULATOR', '0')
+    const lab = createEngine({ audio, buildLab: true })
+    lab.state.W = 1280; lab.state.H = 720
+    expect(lab.buildLab!.spawnTarget('shadow-assassin')).toBe(false)
+    lab.start()
+    const before = structuredClone(lab.ui.metaState)
+    expect(lab.buildLab!.spawnTarget('shadow-assassin')).toBe(true)
+    expect(lab.buildLab!.spawnTarget('shield-guardian')).toBe(true)
+    expect(lab.buildLab!.spawnTarget('abyss-monarch')).toBe(true)
+    expect(lab.state.mobs.filter(mob => mob.type === 'boss')).toHaveLength(1)
+    expect(lab.state.mobs.find(mob => mob.type === 'boss')?.bossArtId).toBe('abyss-monarch')
+    expect(lab.buildLab!.spawnTarget('frost-sovereign')).toBe(false)
+    expect(lab.buildLab!.spawnTarget('constructor' as never)).toBe(false)
+    expect(lab.buildLab!.reset()).toBe(true)
+    expect(lab.state.mobs).toHaveLength(0)
+    expect(lab.buildLab!.spawnTarget('frost-sovereign')).toBe(true)
+    expect(lab.state.mobs.find(mob => mob.type === 'boss')?.bossArtId).toBe('frost-sovereign')
+    expect(lab.ui.metaState).toEqual(before)
+  })
+  it('spawns every selectable catalog target through the actual training command', () => {
+    vi.stubEnv('DEV', true)
+    vi.stubEnv('VITE_ES4_HALL', '1')
+    vi.stubEnv('VITE_ES2_UNLOCKED', '1')
+    vi.stubEnv('VITE_ES2_FIREBASE_EMULATOR', '0')
+    const lab = createEngine({ audio, buildLab: true })
+    lab.state.W = 1280; lab.state.H = 720
+    const before = structuredClone(lab.ui.metaState)
+    const targets = MONSTER_IDS.filter(id => id !== 'boss')
+    expect(targets).toHaveLength(19)
+    lab.start()
+    for (const id of targets) {
+      expect(lab.buildLab!.spawnTarget(id), id).toBe(true)
+      if (isNamedBoss(id)) expect(lab.state.mobs.some(mob => mob.bossArtId === id), id).toBe(true)
+      expect(lab.buildLab!.reset(), id).toBe(true)
+    }
+    lab.state.time = 175
+    expect(lab.bossArrivalWarning).toBeNull()
+    lab.advance(.016)
+    expect(lab.state.mobs).toHaveLength(0)
+    expect(lab.ui.metaState).toEqual(before)
+  })
+  it('uses actual upgrade and spawn owners without changing persistent progression', () => {
+    vi.stubEnv('DEV', true)
+    vi.stubEnv('VITE_ES4_HALL', '1')
+    vi.stubEnv('VITE_ES2_UNLOCKED', '1')
+    vi.stubEnv('VITE_ES2_FIREBASE_EMULATOR', '0')
+    const lab = createEngine({ audio, buildLab: true })
+    lab.state.W = 1280; lab.state.H = 720
+    const before = structuredClone(lab.ui.metaState)
+    const selection = localStorage.getItem('eclipseSelectedHero')
+    lab.selectHero('ranger')
+    lab.resetProgress()
+    lab.buyPermanentUpgrade('power')
+    expect(lab.cloudWallet).toBeUndefined()
+    expect(lab.ui.metaState).toEqual(before)
+    expect(localStorage.getItem('eclipseSelectedHero')).toBe(selection)
+    lab.start()
+    expect(lab.state.mobs).toHaveLength(0)
+    const hero = lab.state.hero!
+    const damage = hero.damage
+    expect(lab.buildLab!.upgrade('damage')).toBe(true)
+    expect(hero.damage).toBeGreaterThan(damage)
+    expect(lab.buildLab!.upgrade('unknown' as UpgradeId)).toBe(false)
+    expect(lab.buildLab!.spawnTarget('slime')).toBe(true)
+    expect(lab.state.mobs).toHaveLength(1)
+    lab.testApi.level()
+    expect(hero.level).toBe(1)
+    expect(hero.xp).toBe(0)
+    lab.advance(.016)
+    expect(lab.state.mobs).toHaveLength(1)
+    lab.buildLab!.finish()
+    expect(lab.ui.rewards?.embers).toBe(0)
+    expect(lab.ui.metaState).toEqual(before)
+    expect(lab.buildLab!.upgrade('damage')).toBe(false)
+  })
 })
 
 
@@ -1521,7 +1897,394 @@ it('hosts Chapter IV mechanics only in isolated DEV and cleans the world on Home
     instance.goMenu();expect(s.eclipseWorld).toBeUndefined()
     vi.stubEnv('DEV',false)
     expect(()=>createEngine({audio:new SpyAudio(),eclipseScreening:true})).toThrow('Chapter IV requires isolated DEV')
+  }finally{vi.unstubAllEnvs()}
+})
+
+it('hosts Chapter III world screening only in isolated DEV, freezes warning on pause and clears on Home',()=>{
+  vi.stubEnv('DEV',true);vi.stubEnv('VITE_ES2_UNLOCKED','1');vi.stubEnv('VITE_ES4_HALL','1')
+  try{
+    const audio=new SpyAudio(),instance=createEngine({audio,chapterScreening:true})
+    expect(instance.cloudWallet).toBeUndefined();expect(instance.ui.runMode).toBe('standard')
+    instance.selectRunMode('quick');expect(instance.ui.runMode).toBe('standard')
+    instance.start();const s=instance.state
+    expect(s.chapterWorld).toBeDefined()
+    s.mobs=[];s.spawnT=100;s.nextEventAt=Infinity;s.hero!.attack=100
+    s.time=s.chapterWorld!.nextAt
+    instance.advance(.016)
+    expect(s.chapterWorld!.hazard).toBeDefined()
+    expect(audio.cues).toContain('chapter-inversion')
+    const at=s.time, hazard=s.chapterWorld!.hazard
+    instance.togglePause();instance.advance(10);expect(s.time).toBe(at);expect(hazard!.released).toBe(false)
+    instance.goMenu();expect(s.chapterWorld).toBeUndefined()
+    vi.stubEnv('DEV',false)
+    expect(()=>createEngine({audio:new SpyAudio(),chapterScreening:true})).toThrow('Chapter III requires isolated DEV')
   } finally{vi.unstubAllEnvs()}
+})
+
+describe('AT01 isolated fair expedition host', () => {
+  const loadout = { ranks: { power: 2, vitality: 1 }, universal: [], signature: null, resonance: null }
+  const config = { hero: 'ranger' as const, budget: 15, seed: 42, buildVersion: 'test-build', loadout }
+  function enableApex() {
+    vi.stubEnv('DEV', true)
+    vi.stubEnv('VITE_ES4_HALL', '1')
+    vi.stubEnv('VITE_ES2_UNLOCKED', '1')
+  }
+  function build(apex = config) {
+    const instance = createEngine({ audio: new SpyAudio(), apex })
+    instance.state.W = 1280
+    instance.state.H = 720
+    return instance
+  }
+  it('requires isolated unlocked Hall DEV and validates raw loadouts before a run', () => {
+    vi.stubEnv('DEV', false)
+    try {
+      expect(() => build()).toThrow('isolated DEV Hall storage')
+      enableApex()
+      expect(() => build({ ...config, budget: -1 })).toThrow('Invalid Apex challenge')
+      expect(() => build({ ...config, loadout: { ...loadout, ranks: { power: 99, vitality: 1 } } })).toThrow('Invalid Apex challenge')
+    } finally { vi.unstubAllEnvs() }
+  })
+  it('locks hero and rules, installs virtual research and blocks progression edits', () => {
+    enableApex()
+    try {
+      const instance = build()
+      const before = structuredClone(instance.ui.metaState)
+      const selection = localStorage.getItem('eclipseSelectedHero')
+      expect(instance.cloudWallet).toBeUndefined()
+      expect(instance.apexChallenge?.snapshot.hero).toBe('ranger')
+      instance.selectHero('knight')
+      instance.selectRunMode('endless')
+      instance.purchaseResearch('power')
+      instance.purchaseTalent('offense-edge', 0)
+      instance.resetProgress()
+      expect(instance.ui.metaState).toEqual(before)
+      expect(localStorage.getItem('eclipseSelectedHero')).toBe(selection)
+      expect(instance.ui.heroId).toBe('ranger')
+      expect(instance.ui.runMode).toBe('standard')
+      instance.start()
+      expect(instance.state.directorSeed).toBe(42)
+      expect(instance.state.hero!.damage).toBeCloseTo(JOB.ranger.damage * (1 + 2 * BALANCE.meta.research.power.benefitPerRank))
+      expect(instance.state.hero!.max).toBe(JOB.ranger.hp + BALANCE.meta.research.vitality.benefitPerRank)
+      expect(instance.state.xpGainMultiplier).toBe(1)
+      expect(instance.state.pickupGainMultiplier).toBe(1)
+      const need = instance.state.hero!.xp
+      instance.testApi.level()
+      expect(instance.state.hero!.xp).toBe(need)
+    } finally { vi.unstubAllEnvs() }
+  })
+  it('replays the same opening and fixed input sequence across independent engines and retry', () => {
+    enableApex()
+    try {
+      const a = build(), b = build()
+      const actors = (instance: Engine) => instance.state.mobs.map(({ x, y, type, hp, dmg, speed }) => ({ x, y, type, hp, dmg, speed }))
+      setRandom(() => .5)
+      a.start()
+      const opening = actors(a)
+      setRandom(() => .9)
+      b.start()
+      expect(actors(b)).toEqual(opening)
+      expect(random()).toBe(.9)
+      for (let i = 0; i < 120; i++) {
+        a.advance(1 / 60)
+        b.advance(1 / 60)
+      }
+      expect(actors(a)).toEqual(actors(b))
+      expect(a.state.hero!.hp).toBe(b.state.hero!.hp)
+      expect(a.state.kill).toBe(b.state.kill)
+      expect(random()).toBe(.9)
+      a.goMenu()
+      a.start()
+      expect(actors(a)).toEqual(opening)
+    } finally { vi.unstubAllEnvs() }
+  })
+  it('records actual result in the supplied local scope, never settles ordinary progression or records an abandoned run', () => {
+    enableApex()
+    try {
+      const data = new Map<string, string>()
+      const recordStorage = { getItem: (key: string) => data.get(key) ?? null, setItem: (key: string, value: string) => { data.set(key, value) } }
+      const instance = createEngine({ audio: new SpyAudio(), apex: { ...config, recordStorage } })
+      instance.state.W = 1280
+      instance.state.H = 720
+      const before = structuredClone(instance.ui.metaState)
+      instance.start()
+      instance.goMenu()
+      expect(data.size).toBe(0)
+      instance.start()
+      const hero = instance.state.hero!
+      hero.hp = 1
+      hero.inv = 0
+      hero.dash = 0
+      instance.state.mobs = [{ x: hero.x, y: hero.y, type: 'slime', hp: 30, max: 30, r: 18, speed: 0, dmg: 50, phase: 0, hit: 0, slow: 0, stagger: 0, kx: 0, ky: 0, ai: { state: 'attack', timer: 0.1, attack: 'pounce', aimX: hero.x, aimY: hero.y, dirX: 0, dirY: 0, cycle: 0 } }]
+      hero.attack = 10
+      instance.advance(0.016)
+      expect(instance.state.damageTaken).toBeGreaterThan(0)
+      expect(instance.state.mode).toBe('result')
+      expect(instance.ui.metaState).toEqual(before)
+      expect(instance.ui.rewards).toEqual({ embers: 0, newAchievements: [], newCosmetics: [] })
+      expect(data.size).toBe(1)
+      expect(readApexPersonalBest(recordStorage, instance.apexChallenge!)).toMatchObject({ kills: instance.state.kill, victory: false })
+      expect(instance.apexPersonalBest?.kills).toBe(instance.state.kill)
+      expect([...data.keys()][0]).toContain('eclipse-survivors.apex-local.v1:')
+    } finally { vi.unstubAllEnvs() }
+  })
+})
+
+
+describe('AT02 and AT04 fixed Apex expedition hosts', () => {
+  it.each([{ kind: 'hero', hero: 'ranger', seed: 42, buildVersion: 'test' }, { kind: 'daily', utcDate: '2026-12-02', buildVersion: 'test' }] as const)('installs the canonical fixed challenge for $kind', apex => {
+    vi.stubEnv('DEV', true)
+    vi.stubEnv('VITE_ES4_HALL', '1')
+    vi.stubEnv('VITE_ES2_UNLOCKED', '1')
+    try {
+      const instance = createEngine({ audio: new SpyAudio(), apex })
+      const challenge = instance.apexChallenge!
+      expect(challenge.ruleset).toBe(apex.kind === 'hero' ? 'apex-hero-v1' : 'apex-daily-v1')
+      expect(instance.ui.heroId).toBe(challenge.snapshot.hero)
+      expect(instance.cloudWallet).toBeUndefined()
+      instance.state.W = 1280; instance.state.H = 720
+      instance.start()
+      expect(instance.state.mode).toBe('play')
+      expect(instance.state.directorSeed).toBe(challenge.seed)
+      expect(instance.state.heroId).toBe(challenge.snapshot.hero)
+      if (apex.kind === 'hero') expect(instance.state.hall?.snapshot.ranks).toEqual(challenge.snapshot.hall.ranks)
+    } finally { vi.unstubAllEnvs() }
+  })
+})
+
+
+describe('AT03 live mythic duel', () => {
+  function enable() {
+    vi.stubEnv('DEV',true);vi.stubEnv('VITE_ES4_HALL','1');vi.stubEnv('VITE_ES2_UNLOCKED','1')
+  }
+  it.each([
+    [320, 640, 46, 291],
+    [390, 844, 72.5, 317.5],
+  ] as const)('frames the canonical AT03 opening at %ix%i without moving actors', (width, height, playerX, bossX) => {
+    enable()
+    try {
+      const start = (W: number, H: number) => {
+        const e = createEngine({ audio: new SpyAudio(), apex: {kind:'mythic', bossId:'infernal-titan', hero:'knight',seed:42,buildVersion:'test'} })
+        e.state.W = W; e.state.H = H
+        e.start()
+        return e
+      }
+      const desktop = start(1280,800), phone = start(width,height), landscape = start(640,320)
+      const s=phone.state,h=s.hero!,a=s.mobs[0]!
+      expect([h.x,h.y,a.x,a.y]).toEqual([desktop.state.hero!.x,desktop.state.hero!.y,desktop.state.mobs[0]!.x,desktop.state.mobs[0]!.y])
+      expect(a.x-h.x).toBe(245)
+      expect(desktop.state.cam.x).toBe(desktop.state.hero!.x)
+      expect(landscape.state.cam.x).toBe(landscape.state.hero!.x)
+      expect(width/2+h.x-s.cam.x).toBeCloseTo(playerX)
+      expect(width/2+a.x-s.cam.x).toBeCloseTo(bossX)
+      const before=s.cam.x
+      phone.advance(1/120)
+      expect(Math.abs(s.cam.x-before)).toBeLessThan(1)
+    } finally { vi.unstubAllEnvs() }
+  })
+
+  it.each([['abyss-monarch',3100],['frost-sovereign',3300],['infernal-titan',4000],['eclipse-seraph',3600]] as const)('starts only the selected %s and preserves all normal progression', (bossId,hp)=>{
+    enable()
+    try {
+      const engine=createEngine({audio:new SpyAudio(),apex:{kind:'mythic',bossId,hero:'knight',seed:42,buildVersion:'test'}})
+      engine.state.W=1280;engine.state.H=720
+      const before=structuredClone(engine.ui.metaState)
+      engine.start()
+      expect(engine.state.mobs).toHaveLength(1)
+      expect(engine.state.mobs[0]).toMatchObject({type:'boss',bossArtId:bossId,max:hp,sequentialPhaseGate:true})
+      expect(engine.state.bossSpawned).toBe(true)
+      expect(engine.ui.hud.timer).toBe('08:00')
+      expect(engine.cloudWallet).toBeUndefined()
+      expect(engine.apexChallenge?.ruleset).toBe('apex-mythic-v1')
+      engine.state.hero!.inv=100
+      for(let i=0;i<20;i++) engine.advance(.033)
+      expect(engine.state.mobs).toHaveLength(1)
+      expect(engine.ui.metaState).toEqual(before)
+      engine.goMenu();engine.start()
+      expect(engine.state.mobs).toHaveLength(1)
+      expect(engine.state.mobs[0]?.max).toBe(hp)
+    } finally {vi.unstubAllEnvs()}
+  })
+  it('requires the controller-owned boss kill, finishes without a survival wait and records exactly once',()=>{
+    enable()
+    try {
+      const data=new Map<string,string>()
+      const recordStorage={getItem:(key:string)=>data.get(key)??null,setItem:(key:string,value:string)=>{data.set(key,value)}}
+      const engine=createEngine({audio:new SpyAudio(),apex:{kind:'mythic',bossId:'infernal-titan',hero:'knight',seed:42,buildVersion:'test',recordStorage}})
+      const before=structuredClone(engine.ui.metaState)
+      engine.state.W=1280;engine.state.H=720
+      engine.start();engine.goMenu();expect(data.size).toBe(0)
+      engine.start()
+      const s=engine.state,hero=s.hero!,boss=s.mobs[0]!
+      hero.inv=100
+      s.bossDefeated=true
+      hero.attack=10
+      engine.advance(.016)
+      expect(s.mode).toBe('play');expect(data.size).toBe(0)
+      s.bossDefeated=false
+      boss.x=hero.x+25;boss.y=hero.y
+      hero.damage=100000;hero.attack=0
+      engine.advance(.016)
+      expect(s.mode).toBe('play')
+      expect(boss.hp).toBe(1)
+      for(let i=0;i<90&&s.mode==='play';i++) engine.advance(.033)
+      expect(s.mode).toBe('result')
+      expect(engine.ui.runResult).toMatchObject({victory:true,bossDefeated:true,kills:1})
+      expect(engine.ui.runResult!.seconds).toBeLessThan(480)
+      expect(engine.ui.rewards).toEqual({embers:0,newAchievements:[],newCosmetics:[]})
+      expect(engine.ui.metaState).toEqual(before)
+      expect(readApexPersonalBest(recordStorage,engine.apexChallenge!)).toMatchObject({victory:true,kills:1})
+      expect(data.size).toBe(1)
+      engine.advance(.033);expect(s.kill).toBe(1)
+    } finally {vi.unstubAllEnvs()}
+  })
+  it('ends on the real simulation time limit without a phantom victory',()=>{
+    enable()
+    try {
+      const engine=createEngine({audio:new SpyAudio(),apex:{kind:'mythic',bossId:'frost-sovereign',hero:'knight',seed:42,buildVersion:'test'}})
+      engine.state.W=1280;engine.state.H=720;engine.start()
+      const s=engine.state;s.hero!.inv=100;s.hero!.attack=10
+      s.time=479.99
+      engine.advance(.033)
+      expect(s.mode).toBe('result')
+      expect(engine.ui.runResult).toMatchObject({victory:false,bossDefeated:false})
+    } finally {vi.unstubAllEnvs()}
+  })
+})
+
+
+it('AT03 shows the remaining simulation clock and freezes it on pause',()=>{
+  vi.stubEnv('DEV',true);vi.stubEnv('VITE_ES4_HALL','1');vi.stubEnv('VITE_ES2_UNLOCKED','1')
+  try {
+    const engine=createEngine({audio:new SpyAudio(),apex:{kind:'mythic',bossId:'frost-sovereign',hero:'knight',seed:42,buildVersion:'test'}})
+    engine.state.W=1280;engine.state.H=720;engine.start()
+    engine.state.hero!.inv=100
+    for(let i=0;i<40;i++)engine.advance(.033)
+    expect(engine.ui.hud.timer).toBe('07:59')
+    const before=engine.ui.hud.timer
+    engine.togglePause();engine.advance(10)
+    expect(engine.ui.hud.timer).toBe(before)
+    engine.togglePause()
+    for(let i=0;i<34;i++)engine.advance(.033)
+    expect(engine.ui.hud.timer).toBe('07:58')
+  } finally {vi.unstubAllEnvs()}
+})
+
+describe('Stage 08 isolated live endgame candidate',()=>{
+  it.each(['chaos-arena','endless-eclipse'] as const)('applies %s absolute dynamic stats to actual new actors and never settles',mode=>{
+    vi.stubEnv('DEV',true);vi.stubEnv('VITE_ES4_HALL','1');vi.stubEnv('VITE_ES2_UNLOCKED','1');vi.stubEnv('VITE_ES5_ENDGAME','1')
+    try {
+      const instance=createEngine({audio:new SpyAudio()})
+      instance.state.W=1280;instance.state.H=720
+      instance.selectRunMode(mode);instance.selectHero('knight')
+      const before=structuredClone(instance.ui.metaState)
+      instance.start()
+      const s=instance.state,hero=s.hero!
+      expect(instance.cloudWallet).toBeUndefined()
+      const initial=expectedEndgameDifficulty(instance.ui.objectiveProgress!,mode==='endless-eclipse',mode==='chaos-arena'?s.directorSeed:undefined)
+      expect(s.endgameModifiers).toEqual(initial)
+      expect(instance.ui.endgamePreview).toEqual(initial)
+      s.mobs=[]
+      const old=spawnEndgameMob(s,undefined,0,{type:'slime',elite:false})!
+      const hp=old.max
+      hero.inv=100;hero.attack=10
+      s.time=mode==='endless-eclipse'?180:60
+      instance.advance(.033)
+      const current=s.endgameModifiers!
+      expect(current.activeModifier).not.toBe(initial.activeModifier)
+      const fresh=spawnEndgameMob(s,undefined,0,{type:'slime',elite:false})!
+      expect(fresh.max).toBe(Math.round((ENDGAME_BALANCE.enemies.baseHp.slime+Math.floor(s.time/ENDGAME_BALANCE.enemies.levelPeriodSeconds)*ENDGAME_BALANCE.enemies.hpPerLevel)*current.enemyHp))
+      expect(old.max).toBe(hp)
+      instance.togglePause();const paused=s.endgameModifiers
+      instance.advance(10);expect(s.endgameModifiers).toBe(paused)
+      instance.togglePause()
+      hero.hp=1;hero.inv=0;hero.dash=0;hero.attack=10
+      s.mobs=[{x:hero.x,y:hero.y,type:'slime',hp:30,max:30,r:18,speed:0,dmg:50,phase:0,hit:0,slow:0,stagger:0,kx:0,ky:0,ai:{state:'attack',timer:.1,attack:'pounce',aimX:hero.x,aimY:hero.y,dirX:0,dirY:0,cycle:0}}]
+      instance.advance(.016)
+      expect(s.mode).toBe('result')
+      expect(instance.ui.metaState).toEqual(before)
+      expect(instance.ui.rewards).toEqual({embers:0,newAchievements:[],newCosmetics:[]})
+      instance.goMenu();instance.selectRunMode('quick');instance.start()
+      expect(s.endgameModifiers).toBeUndefined()
+      expect(instance.ui.endgamePreview).toBeUndefined()
+    }finally{vi.unstubAllEnvs()}
+  })
+  it('keeps the normal mode unchanged without explicit opt-in',()=>{
+    vi.stubEnv('VITE_ES5_ENDGAME','0')
+    try{const instance=createEngine({audio:new SpyAudio()});instance.selectRunMode('chaos-arena');instance.start();expect(instance.state.endgameModifiers).toBeUndefined()}finally{vi.unstubAllEnvs()}
+  })
+})
+
+describe('M02 isolated four mythic boss rush host',()=>{
+  it('requires four real ordered kills, pauses between them and grants only one committed choice',()=>{
+    vi.stubEnv('DEV',true);vi.stubEnv('VITE_ES4_HALL','1');vi.stubEnv('VITE_ES2_UNLOCKED','1');vi.stubEnv('VITE_ES5_ENDGAME','1')
+    try{
+      const rushAudio=new SpyAudio()
+      const instance=createEngine({audio:rushAudio})
+      instance.state.W=1280;instance.state.H=720
+      instance.selectRunMode('boss-rush');instance.selectHero('knight')
+      const before=structuredClone(instance.ui.metaState)
+      instance.start()
+      const s=instance.state,hero=s.hero!
+      expect(s.mobs).toHaveLength(0)
+      expect(instance.ui.mythicRush?.clears).toBe(0)
+      expect(instance.chooseMythicIntermission?.('heal')).toBe(false)
+      hero.inv=1000
+      for(const [i,id] of ['abyss-monarch','frost-sovereign','infernal-titan','eclipse-seraph'].entries()){
+        s.time=[25,70,125,185][i]!
+        instance.advance(.033)
+        const boss=s.mobs.find(m=>m.hp>0&&m.type==='boss')!
+        expect(boss.bossArtId).toBe(id)
+        expect(boss.mythicTrialActor).toBe(true)
+        expect(s.mobs.filter(m=>m.hp>0&&m.type==='boss')).toHaveLength(1)
+        hero.hp=hero.max/2;hero.inv=1000;hero.damage=100000;hero.attack=0
+        boss.x=hero.x+25;boss.y=hero.y
+        instance.advance(.016)
+        expect(boss.hp).toBe(1)
+        for(let n=0;n<100&&s.mode==='play';n++)instance.advance(.033)
+        expect(instance.ui.mythicRush?.clears).toBe(i+1)
+        expect(s.levelQueue).toBe(0)
+        expect(hero.level).toBe(1)
+        expect(s.stars).toHaveLength(0)
+        if(i===3)break
+        expect(s.mode).toBe('paused')
+        expect(rushAudio.screens.at(-1)).toBe('level')
+        const at=s.time,hp=hero.hp
+        instance.togglePause();instance.advance(20);expect(s.time).toBe(at)
+        const kind=i===0?'heal':i===1?'upgrade':'relic'
+        expect(instance.chooseMythicIntermission?.(kind)).toBe(true)
+        if(i===0)expect(hero.hp).toBeGreaterThan(hp)
+        expect(instance.chooseMythicIntermission?.(kind)).toBe(false)
+        expect(s.mode).toBe('play')
+        expect(rushAudio.screens.at(-1)).toBe('play')
+      }
+      expect(s.mode).toBe('result')
+      expect(instance.ui.mythicRush).toMatchObject({clears:4,status:'victory'})
+      expect(instance.ui.runResult).toMatchObject({victory:true,kills:4})
+      expect(instance.ui.rewards).toEqual({embers:0,newAchievements:[],newCosmetics:[]})
+      expect(instance.ui.metaState).toEqual(before)
+    }finally{vi.unstubAllEnvs()}
+  })
+})
+
+it('spawns the actual isolated M03 boss at the first boss epoch, without a second boss in that epoch',()=>{
+  vi.stubEnv('DEV',true);vi.stubEnv('VITE_ES4_HALL','1');vi.stubEnv('VITE_ES2_UNLOCKED','1');vi.stubEnv('VITE_ES5_ENDGAME','1')
+  try{
+    const instance=createEngine({audio:new SpyAudio()})
+    instance.selectRunMode('endless-eclipse')
+    instance.start()
+    const s=instance.state
+    s.W=1280;s.H=720;s.mobs=[];s.spawnT=100;s.hero!.inv=100;s.hero!.attack=100
+    s.time=539
+    instance.advance(.01)
+    expect(s.mobs.filter(m=>m.type==='boss')).toHaveLength(0)
+    s.time=540
+    instance.advance(.01)
+    const boss=s.mobs.find(m=>m.type==='boss')
+    expect(boss?.bossArtId).toBe('abyss-monarch')
+    instance.advance(.01)
+    expect(s.mobs.filter(m=>m.type==='boss')).toHaveLength(1)
+    expect(instance.ui.objectiveProgress?.status).toBe('active')
+  }finally{vi.unstubAllEnvs()}
 })
 
 it.each([true, false])('captures only acquired relics at real settlement (victory=%s) and clears on retry', win => {
@@ -1534,13 +2297,9 @@ it.each([true, false])('captures only acquired relics at real settlement (victor
   expect(acquireRelic(s, 'relics:ashen-heart')).toBe(true)
   if (win) {
     s.time = DURATION - .01; s.bossSpawned = true; s.bossDefeated = true
-  } else {
-    const hero = s.hero!
-    hero.inv = 0
-    hero.dash = 0
-    s.enemyShots.push({ x: hero.x, y: hero.y, vx: 0, vy: 0, life: 1, radius: 15, damage: hero.max * 10 })
-  }
+  } else stageLethalPounce(s)
   engine.advance(.033)
+  if (!win) expect(s.damageTaken).toBeGreaterThan(0)
   expect(engine.ui.mode).toBe('result')
   expect(engine.ui.runResult?.victory).toBe(win)
   const snapshot = engine.ui.resultRelics
@@ -1551,4 +2310,201 @@ it.each([true, false])('captures only acquired relics at real settlement (victor
   expect(snapshot?.map(item => item.stacks)).toEqual([2, 1])
   engine.start()
   expect(engine.ui.resultRelics).toEqual([])
+})
+
+describe('Stage 02 isolated player difficulty preview', () => {
+  function preview() {
+    vi.stubEnv('DEV', true)
+    vi.stubEnv('VITE_ES2_UNLOCKED', '1')
+    vi.stubEnv('VITE_ES4_HALL', '1')
+    vi.stubEnv('VITE_ES5_ASCENSION', '1')
+    return createEngine({ audio: new SpyAudio() })
+  }
+  it('does not expose candidate tiers outside the explicit unlocked DEV preview', () => {
+    vi.stubEnv('VITE_ES5_ASCENSION', '1')
+    vi.stubEnv('DEV', false)
+    try {
+      const instance = createEngine({ audio: new SpyAudio() })
+      expect(instance.ui.previewDifficulty).toBeUndefined()
+      instance.selectDifficulty?.('d2')
+      expect(instance.ui.previewDifficulty).toBeUndefined()
+    } finally { vi.unstubAllEnvs() }
+  })
+  it('uses the selected tier in live gameplay, rejects incompatible starts and keeps an active snapshot immutable', () => {
+    const instance = preview()
+    try {
+      expect(instance.cloudWallet).toBeUndefined()
+      expect(instance.ui.previewDifficulty).toBe('d1')
+      instance.selectRunMode('quick')
+      instance.selectDifficulty?.('d0')
+      instance.selectRunMode('challenge')
+      instance.start()
+      expect(instance.state.mode).toBe('menu')
+      expect(instance.ui.previewDifficulty).toBe('d0')
+      instance.selectDifficulty?.('d2')
+      instance.start()
+      expect(instance.state.mode).toBe('play')
+      expect(instance.state.difficulty?.difficulty).toBe('d2')
+      const snapshot = instance.state.difficulty
+      instance.selectDifficulty?.('d1')
+      expect(instance.state.difficulty).toBe(snapshot)
+      expect(instance.ui.previewDifficulty).toBe('d2')
+    } finally { vi.unstubAllEnvs() }
+  })
+  it('does not settle candidate expeditions or change the disposable profile', () => {
+    const instance = preview()
+    try {
+      instance.selectHero('knight')
+      instance.selectRunMode('quick')
+      instance.selectDifficulty?.('d2')
+      const before = instance.ui.metaState
+      instance.start()
+      const hero = instance.state.hero!
+      hero.hp = 1
+      hero.inv = 0
+      hero.dash = 0
+      instance.state.mobs = [{ x: hero.x, y: hero.y, type: 'slime', hp: 30, max: 30, r: 18, speed: 0, dmg: 50, phase: 0, hit: 0, slow: 0, stagger: 0, kx: 0, ky: 0, ai: { state: 'attack', timer: 0.1, attack: 'pounce', aimX: hero.x, aimY: hero.y, dirX: 0, dirY: 0, cycle: 0 } }]
+      hero.attack = 10
+      instance.advance(0.016)
+      expect(instance.state.damageTaken).toBeGreaterThan(0)
+      expect(instance.state.mode).toBe('result')
+      expect(instance.ui.metaState).toEqual(before)
+      expect(instance.ui.rewards).toEqual({ embers: 0, newAchievements: [], newCosmetics: [] })
+    } finally { vi.unstubAllEnvs() }
+  })
+})
+
+
+describe('Stage 02 persistent local progression mode', () => {
+  it('unlocks D2 via the real Standard completion path and reloads only the dedicated save', () => {
+    vi.stubEnv('DEV', true)
+    vi.stubEnv('VITE_ES2_UNLOCKED', '1')
+    vi.stubEnv('VITE_ES4_HALL', '1')
+    vi.stubEnv('VITE_ES5_ASCENSION', '2')
+    const prefix = 'eclipse-survivors.es5.stage02.difficulty.guest:'
+    const clean = () => { for (const key of Object.keys(localStorage)) if (key.startsWith(prefix)) localStorage.removeItem(key) }
+    clean()
+    try {
+      const ordinary = localStorage.getItem(META_V3_HEAD_KEY)
+      const instance = createEngine({ audio: new SpyAudio() })
+      expect(instance.cloudWallet).toBeUndefined()
+      expect(instance.ui.difficultyUnlocks).toEqual(['d0', 'd1'])
+      instance.selectHero('knight')
+      instance.selectRunMode('standard')
+      instance.selectDifficulty?.('d2')
+      expect(instance.ui.previewDifficulty).toBe('d1')
+      instance.start()
+      instance.state.mobs = []
+      instance.state.time = 479.99
+      instance.state.bossSpawned = true
+      instance.state.bossDefeated = true
+      instance.advance(.033)
+      expect(instance.state.mode).toBe('result')
+      expect(instance.ui.metaState?.difficultyVeteranUnlocked).toBe(true)
+      expect(instance.ui.rewards!.embers).toBeGreaterThan(0)
+      const restored = createEngine({ audio: new SpyAudio() })
+      expect(restored.ui.difficultyUnlocks).toEqual(['d0', 'd1', 'd2'])
+      restored.selectDifficulty?.('d2')
+      expect(restored.ui.previewDifficulty).toBe('d2')
+      expect(localStorage.getItem(META_V3_HEAD_KEY)).toBe(ordinary)
+    } finally { clean(); vi.unstubAllEnvs() }
+  })
+})
+
+
+it('plays a distinct tier selection cue only for a valid changed difficulty',()=>{
+  vi.stubEnv('DEV',true);vi.stubEnv('VITE_ES2_UNLOCKED','1');vi.stubEnv('VITE_ES4_HALL','1');vi.stubEnv('VITE_ES5_ASCENSION','1')
+  try {
+    const audio=new SpyAudio(),instance=createEngine({audio})
+    instance.selectRunMode('quick');audio.cues.length=0
+    instance.selectDifficulty?.('d0');instance.selectDifficulty?.('d0');instance.selectDifficulty?.('d1');instance.selectDifficulty?.('d2')
+    expect(audio.cues).toEqual(['difficulty-d0','difficulty-d1','difficulty-d2'])
+    instance.start();audio.cues.length=0;instance.selectDifficulty?.('d1');expect(audio.cues).toEqual([])
+  } finally {vi.unstubAllEnvs()}
+})
+
+describe('Stage 04 isolated live mastery encounter', () => {
+  it('rejects normal production and incompatible boss selection', () => {
+    vi.stubEnv('DEV', false)
+    try {
+      expect(() => createEngine({ audio: new SpyAudio(), masteryScreening: { difficulty: 'd3', bossId: 'frost-sovereign' } })).toThrow('Mastery screening requires')
+      vi.stubEnv('DEV', true); vi.stubEnv('VITE_ES4_HALL','1'); vi.stubEnv('VITE_ES2_UNLOCKED','1')
+      expect(() => createEngine({ audio: new SpyAudio(), masteryScreening: { difficulty: 'd3', bossId: 'infernal-titan' } })).toThrow('Invalid mastery screening')
+    } finally { vi.unstubAllEnvs() }
+  })
+  it('launches the actual authored boss with mastery health exactly once and no settlement', () => {
+    vi.stubEnv('DEV', true); vi.stubEnv('VITE_ES4_HALL','1'); vi.stubEnv('VITE_ES2_UNLOCKED','1')
+    try {
+      const instance = createEngine({ audio: new SpyAudio(), masteryScreening: { difficulty: 'd3', bossId: 'frost-sovereign', oaths: [] } })
+      instance.state.W = 1280; instance.state.H = 720
+      const before = instance.ui.metaState
+      expect(instance.cloudWallet).toBeUndefined()
+      expect(instance.ui.runMode).toBe('standard')
+      instance.selectRunMode('quick')
+      expect(instance.ui.runMode).toBe('standard')
+      instance.selectHero('knight')
+      instance.start()
+      const s = instance.state
+      expect(s.difficulty?.difficulty).toBe('d3')
+      s.mobs = []
+      s.time = MASTERY_MODES.standard.bossAt! - .01
+      instance.advance(.033)
+      const boss = s.mobs.find(m => m.bossArtId === 'frost-sovereign')
+      expect(boss?.max).toBe(Math.round(MASTERY_BALANCE.bosses.masteryHealthCandidate['frost-sovereign'] * s.difficulty!.modifiers.enemyHp))
+      expect(boss?.sequentialPhaseGate).toBe(true)
+      const hero = s.hero!
+      hero.hp = 1; hero.inv = 0; hero.dash = 0; hero.attack = 10
+      s.mobs = [{ x: hero.x, y: hero.y, type: 'slime', hp: 30, max: 30, r: 18, speed: 0, dmg: 50, phase: 0, hit: 0, slow: 0, stagger: 0, kx: 0, ky: 0, ai: { state: 'attack', timer: 0.1, attack: 'pounce', aimX: hero.x, aimY: hero.y, dirX: 0, dirY: 0, cycle: 0 } }]
+      instance.advance(.016)
+      expect(instance.state.mode).toBe('result')
+      expect(instance.ui.metaState).toEqual(before)
+      expect(instance.ui.rewards).toEqual({ embers: 0, newAchievements: [], newCosmetics: [] })
+    } finally { vi.unstubAllEnvs() }
+  })
+})
+
+describe('Stage 07 isolated live mastery encounter', () => {
+  it('rejects normal production and incompatible boss selection', () => {
+    vi.stubEnv('DEV', false)
+    try {
+      expect(() => createEngine({ audio: new SpyAudio(), masteryScreening: { difficulty: 'd4', bossId: 'infernal-titan' } })).toThrow('Mastery screening requires')
+      vi.stubEnv('DEV', true); vi.stubEnv('VITE_ES4_HALL','1'); vi.stubEnv('VITE_ES2_UNLOCKED','1')
+      expect(() => createEngine({ audio: new SpyAudio(), masteryScreening: { difficulty: 'd3', bossId: 'infernal-titan' } })).toThrow('Invalid mastery screening')
+    } finally { vi.unstubAllEnvs() }
+  })
+  it('launches the actual authored boss with mastery health exactly once and no settlement', () => {
+    vi.stubEnv('DEV', true); vi.stubEnv('VITE_ES4_HALL','1'); vi.stubEnv('VITE_ES2_UNLOCKED','1')
+    try {
+      const instance = createEngine({ audio: new SpyAudio(), masteryScreening: { difficulty: 'd4', bossId: 'infernal-titan', oaths: ['barren-land'] } })
+      instance.state.W = 1280; instance.state.H = 720
+      const before = instance.ui.metaState
+      expect(instance.cloudWallet).toBeUndefined()
+      expect(instance.ui.runMode).toBe('standard')
+      instance.selectRunMode('quick')
+      expect(instance.ui.runMode).toBe('standard')
+      instance.selectHero('knight')
+      instance.start()
+      const s = instance.state
+      expect(s.difficulty?.difficulty).toBe('d4')
+      s.mobs = []
+      s.time = MASTERY_MODES.standard.bossAt! - .01
+      instance.advance(.033)
+      const boss = s.mobs.find(m => m.bossArtId === 'infernal-titan')
+      expect(boss?.max).toBe(Math.round(MASTERY_BALANCE.bosses.masteryHealthCandidate['infernal-titan'] * s.difficulty!.modifiers.enemyHp))
+      expect(boss?.sequentialPhaseGate).toBe(true)
+      const hero = s.hero!
+      hero.hp = 1; hero.inv = 0; hero.dash = 0; hero.attack = 10
+      s.mobs = [{ x: hero.x, y: hero.y, type: 'slime', hp: 30, max: 30, r: 18, speed: 0, dmg: 50, phase: 0, hit: 0, slow: 0, stagger: 0, kx: 0, ky: 0, ai: { state: 'attack', timer: 0.1, attack: 'pounce', aimX: hero.x, aimY: hero.y, dirX: 0, dirY: 0, cycle: 0 } }]
+      instance.advance(.016)
+      expect(instance.state.mode).toBe('result')
+      expect(instance.ui.metaState).toEqual(before)
+      expect(instance.ui.rewards).toEqual({ embers: 0, newAchievements: [], newCosmetics: [] })
+    } finally { vi.unstubAllEnvs() }
+  })
+})
+
+it('rejects variant screening without a valid explicit D2 configuration',()=>{
+  expect(()=>createEngine({screeningVariantShare:1})).toThrow('Variant screening requires D2')
+  expect(()=>createEngine({screeningDifficulty:'d1',screeningVariantShare:1})).toThrow('Variant screening requires D2')
+  expect(()=>createEngine({screeningDifficulty:'d2',screeningVariantShare:2})).toThrow('Variant screening requires D2')
 })

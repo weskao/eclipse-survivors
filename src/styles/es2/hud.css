@@ -389,6 +389,24 @@
 }
 
 /* Reuse the original HUD nodes on desktop; the portrait drawer only changes layout. */
+/* Countdown lives outside the compact details drawer, without duplicating desktop copy. */
+.es2-hud__compact-rotation { display: none; }
+@media (orientation: portrait) and (max-width: 700px),
+       (orientation: landscape) and (max-height: 520px) and (max-width: 900px),
+       (pointer: coarse) and (max-width: 1100px) {
+  .es2-hud__compact-rotation {
+    position: absolute; z-index: 1; display: block;
+    top: calc(var(--es2-compact-info-top) + 5px);
+    left: max(8px, env(safe-area-inset-left)); max-width: calc(100vw - 68px);
+    font-size: max(11px, calc(12px * var(--es2-ui-scale, 1)));
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .es2-hud__compact-rotation {
+    top: max(50px, calc(env(safe-area-inset-top) + 42px)); left: 50%;
+    width: min(38vw, 292px); transform: translateX(-50%); text-align: center;
+  }
+}
 .es2-hud__info-drawer { display: contents; }
 .es2-hud__info-heading, .es2-hud__info-toggle, .es2-hud__urgent-notice { display: none; }
 .es2-hud { font-size: calc(13px * var(--es2-ui-scale, 1)); }

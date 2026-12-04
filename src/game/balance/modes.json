@@ -37,6 +37,10 @@
       "spawnFrequency": 1.28
     }
   },
+  "heroTrials": {
+    "timeTargetSeconds": 180,
+    "roleTargets": { "knight": 1, "ranger": 15, "wizard": 12, "shadowblade": 6, "spirit-summoner": 15, "crimson-paladin": 3 }
+  },
   "objectives": {
     "boss-rush": {
       "timeLimitSeconds": 480,
@@ -125,5 +129,55 @@
       "enemyDamage": 1.24,
       "spawnFrequency": 1.38
     }
+  },
+  "apex": {
+    "budgets": [
+      15,
+      30,
+      50
+    ],
+    "dailyPreset": {
+      "budget": 15,
+      "ranks": {
+        "power": 5,
+        "vitality": 5,
+        "insight": 5
+      }
+    },
+    "heroPreset": {
+      "budget": 15,
+      "ranks": {
+        "power": 5,
+        "vitality": 5
+      },
+      "rootRank": 5,
+      "roots": {
+        "knight": "knight-discipline",
+        "ranger": "ranger-aim",
+        "wizard": "wizard-study",
+        "shadowblade": "shadowblade-blade",
+        "spirit-summoner": "spirit-summoner-pact",
+        "crimson-paladin": "crimson-paladin-oath"
+      }
+    }
+  },
+  "mythicRush": {
+    "bossReadySeconds": [25, 70, 125, 185],
+    "timeLimitSeconds": 480,
+    "healMissingFraction": 0.2
+  },
+  "chaosRotation": {
+    "intervalSeconds": 60
+  },
+  "endlessAbyss": {
+    "epochSeconds": 180,
+    "phases": [
+      "entry",
+      "variants",
+      "elites",
+      "boss",
+      "hazard"
+    ],
+    "hazard": {"firstWarningAt":4,"periodSeconds":14,"warningSeconds":1.8,"releaseVisualSeconds":0.4,"radius":140,"innerRadius":70,"damage":12}
   }
 }

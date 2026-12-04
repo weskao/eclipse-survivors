@@ -18,10 +18,10 @@ import { spawnInterval, spawnMob } from './spawn'
 const hooks = { sfx: vi.fn(), message: vi.fn(), offerUpgrades: vi.fn(), end: vi.fn() }
 
 describe('single-source numerical game balance', () => {
-  it('loads all fourteen independent domain JSON files including Hall without losing legacy domains', () => {
+  it('loads all fifteen independent domain JSON files including Hall and candidate difficulty without losing legacy domains', () => {
     const domains = [
       'world', 'heroes', 'progression', 'skills', 'weapons', 'events', 'enemies',
-      'combat', 'evolutions', 'modes', 'bosses', 'relics', 'meta', 'hall',
+      'combat', 'evolutions', 'modes', 'bosses', 'relics', 'meta', 'hall', 'difficulties',
     ] as const
     expect(Object.keys(BALANCE).sort()).toEqual([...domains].sort())
     for (const domain of domains) {
@@ -32,6 +32,67 @@ describe('single-source numerical game balance', () => {
     expect(existsSync(resolve(process.cwd(), 'src/game/balance/balance.json'))).toBe(false)
   })
 
+  it('keeps Apex virtual budgets sorted, unique and positive without exposing a new normal mode', () => {
+    const budgets=BALANCE.modes.apex.budgets
+    expect(budgets).toEqual([...new Set(budgets)].sort((a,b)=>a-b))
+    expect(budgets.every(n=>Number.isSafeInteger(n)&&n>0)).toBe(true)
+    const preset=BALANCE.modes.apex.heroPreset
+    expect(budgets).toContain(preset.budget)
+    expect(Object.keys(preset.roots).sort()).toEqual(['crimson-paladin','knight','ranger','shadowblade','spirit-summoner','wizard'])
+    expect(new Set(Object.values(preset.roots)).size).toBe(6)
+    expect(Object.values(preset.ranks).reduce((sum,rank)=>sum+rank,0)+preset.rootRank).toBe(preset.budget)
+    expect(Object.hasOwn(MODES,'apex')).toBe(false)
+  })
+
+  it('contains only Stage 02 difficulty candidates with finite positive coefficients within caps', () => {
+    const { tiers, caps } = BALANCE.difficulties
+    expect(Object.keys(tiers)).toEqual(['d0', 'd1', 'd2'])
+    for (const tier of Object.values(tiers)) {
+      for (const key of Object.keys(caps) as Array<keyof typeof caps>) {
+        expect(Number.isFinite(tier[key])).toBe(true)
+        expect(tier[key]).toBeGreaterThan(0)
+        expect(tier[key]).toBeLessThanOrEqual(caps[key])
+      }
+      expect(tier.eligibleRewardBonus).toBeGreaterThanOrEqual(0)
+      expect(tier.eligibleRewardBonus).toBeLessThanOrEqual(1)
+    }
+  })
+  it('bounds isolated mastery candidates and stat oath budget', () => {
+    const config=BALANCE.difficulties
+    expect(Object.keys(config.masteryCandidates)).toEqual(['d3','d4','d5'])
+    expect(Object.values(config.statOathCandidates).every(o=>o.points>0 && o.delta>0 && Object.hasOwn(config.caps,o.stat))).toBe(true)
+    expect(config.masteryRewardCap).toBeLessThanOrEqual(1)
+    expect(config.healingOathCandidate.multiplier).toBeGreaterThan(0)
+    expect(config.healingOathCandidate.multiplier).toBeLessThan(1)
+    expect(Number.isInteger(config.healingOathCandidate.points)).toBe(true)
+    expect(config.healingOathCandidate.points).toBeGreaterThan(0)
+    expect(config.healingOathCandidate.points).toBeLessThanOrEqual(config.oathPointCap)
+    expect(Number.isSafeInteger(config.rerollOathCandidate.reduction)).toBe(true)
+    expect(config.rerollOathCandidate.reduction).toBeGreaterThan(0)
+    expect(Number.isSafeInteger(config.rerollOathCandidate.points)).toBe(true)
+    expect(config.rerollOathCandidate.points).toBeGreaterThan(0)
+    expect(config.rerollOathCandidate.points).toBeLessThanOrEqual(config.oathPointCap)
+    expect(Number.isSafeInteger(config.bloodMoonOathCandidate.points)).toBe(true)
+    expect(config.bloodMoonOathCandidate.points).toBeGreaterThan(0)
+    expect(config.bloodMoonOathCandidate.points).toBeLessThanOrEqual(config.oathPointCap)
+    expect(Number.isSafeInteger(config.chaosGateOathCandidate.points)).toBe(true)
+    expect(config.chaosGateOathCandidate.points).toBeGreaterThan(0)
+    expect(config.chaosGateOathCandidate.points).toBeLessThanOrEqual(config.oathPointCap)
+  })
+
+  it('validates the eight D2 faction compositions against the existing catalog', () => {
+    const rosters=BALANCE.enemies.advancedEncounterRosters
+    expect(rosters).toHaveLength(8)
+    expect(new Set(rosters.map(r=>r.join(':'))).size).toBe(8)
+    expect(rosters.every(r=>r.length>=2 && r.length<=4 && r.every(id=>Object.hasOwn(ENEMY_DEFINITIONS,id)))).toBe(true)
+  })
+
+  it('owns six preview trial role targets and the shared candidate deadline in modes.json', () => {
+    const rules = BALANCE.modes.heroTrials
+    expect(Object.keys(rules.roleTargets).sort()).toEqual([...Object.keys(JOB), ...Object.keys(HERO_DEFINITIONS)].sort())
+    expect(Object.values(rules.roleTargets).every(n => Number.isSafeInteger(n) && n > 0)).toBe(true)
+    expect(Number.isFinite(rules.timeTargetSeconds) && rules.timeTargetSeconds >= MODES.quick.duration!).toBe(true)
+  })
   it('keeps all six hero starting stats in one typed configuration', () => {
     for (const id of ['knight', 'ranger', 'wizard'] as const) {
       const expected = BALANCE.heroes.classic[id]
@@ -171,4 +232,120 @@ describe('single-source numerical game balance', () => {
     spawnMob(state, 'boss')
     expect(state.mobs[0]!.max).toBe(BALANCE.enemies.baseHp.boss)
   })
+})
+
+
+it('bounds the separate Mythic Rush candidate readiness and intermission values', () => {
+  const rule = BALANCE.modes.mythicRush
+  expect(rule.bossReadySeconds).toHaveLength(4)
+  expect(rule.bossReadySeconds.every((at,index)=>Number.isFinite(at)&&at>0&&at<rule.timeLimitSeconds&&(index===0||at>rule.bossReadySeconds[index-1]!))).toBe(true)
+  expect(Number.isFinite(rule.timeLimitSeconds)).toBe(true)
+  expect(rule.healMissingFraction).toBeGreaterThan(0)
+  expect(rule.healMissingFraction).toBeLessThan(1)
+})
+
+it('bounds the isolated D3 candidate with the existing shared difficulty caps', () => {
+  const tier = BALANCE.difficulties.masteryCandidates.d3
+  const caps = BALANCE.difficulties.caps
+  for (const key of ['enemyHp','enemyDamage','enemySpeed','spawnFrequency'] as const) {
+    expect(Number.isFinite(tier[key])).toBe(true)
+    expect(tier[key]).toBeGreaterThan(0)
+    expect(tier[key]).toBeLessThanOrEqual(caps[key])
+  }
+  expect(tier.eligibleRewardBonus).toBeGreaterThan(0)
+  expect(tier.eligibleRewardBonus).toBeLessThan(1)
+})
+
+it('bounds Eternal Hunter candidate pursuit selection with known catalog actors',()=>{
+  const rule=BALANCE.difficulties.eternalHunterOathCandidate
+  expect(Number.isSafeInteger(rule.periodPulses)).toBe(true)
+  expect(rule.periodPulses).toBeGreaterThan(0)
+  expect(rule.maxShare).toBeGreaterThanOrEqual(1/rule.periodPulses)
+  expect(rule.maxShare).toBeLessThanOrEqual(.5)
+  expect(rule.pursuitKinds.length).toBeGreaterThan(0)
+  expect(new Set(rule.pursuitKinds).size).toBe(rule.pursuitKinds.length)
+  for(const kind of rule.pursuitKinds)expect(Object.hasOwn(ENEMY_DEFINITIONS,kind)).toBe(true)
+})
+
+it('covers the full existing enemy catalog with finite candidate encounter threat weights',()=>{
+  const {encounterThreatWeights,encounterThreatBudget,encounterEliteThreat}=BALANCE.enemies
+  expect(Object.keys(encounterThreatWeights).sort()).toEqual([...Object.keys(BALANCE.enemies.baseHp),...Object.keys(BALANCE.enemies.factions)].sort())
+  expect(Object.values(encounterThreatWeights).every(v=>Number.isInteger(v)&&v>0&&v<=encounterEliteThreat)).toBe(true)
+  expect(encounterThreatBudget).toBeGreaterThan(encounterEliteThreat)
+})
+
+
+it('bounds the EL01 Ironwall candidate by a nonzero vulnerable interval and damage multiplier', () => {
+  const rule = BALANCE.enemies.ironwallCandidate
+  expect(Number.isFinite(rule.periodSeconds)).toBe(true)
+  expect(rule.activeSeconds).toBeGreaterThan(0)
+  expect(rule.activeSeconds).toBeLessThan(rule.periodSeconds)
+  expect(rule.damageMultiplier).toBeGreaterThan(0)
+  expect(rule.damageMultiplier).toBeLessThan(1)
+})
+
+it('bounds the EL02 Fury candidate and preserves positive recovery for each compatible actor',()=>{
+  const rule=BALANCE.enemies.furyCandidate
+  expect(rule.hpThreshold).toBeGreaterThan(0)
+  expect(rule.hpThreshold).toBeLessThan(1)
+  expect(rule.attackRateMultiplier).toBeGreaterThan(1)
+  expect(new Set(rule.kinds).size).toBe(rule.kinds.length)
+  expect(rule.kinds.length).toBeGreaterThan(0)
+  for(const kind of rule.kinds) {
+    expect(Object.hasOwn(ENEMY_DEFINITIONS,kind)).toBe(true)
+    const def=ENEMY_DEFINITIONS[kind as keyof typeof ENEMY_DEFINITIONS]
+    expect((def.windup+def.recover)/rule.attackRateMultiplier-def.windup).toBeGreaterThan(0)
+  }
+})
+
+it('requires a finite positive EL04 Frost radius and at least one second warning', () => {
+  const rule = BALANCE.enemies.frostCandidate
+  expect(Number.isFinite(rule.radius)).toBe(true)
+  expect(rule.radius).toBeGreaterThan(0)
+  expect(Number.isFinite(rule.warningSeconds)).toBe(true)
+  expect(rule.warningSeconds).toBeGreaterThanOrEqual(1)
+})
+
+
+it('keeps the E05 candidate stats in its owning balance domain', () => {
+  const rule = BALANCE.enemies.spellguardCandidate
+  expect(rule).toMatchObject({ hp: 200, damage: 22 })
+  expect(rule.contactDamage).toBeGreaterThan(0)
+})
+
+it('bounds the EL05 Swift candidate to a finite burst window',()=>{
+  const rule=BALANCE.enemies.swiftCandidate
+  expect(Number.isFinite(rule.periodSeconds)).toBe(true)
+  expect(rule.activeSeconds).toBeGreaterThan(0)
+  expect(rule.activeSeconds).toBeLessThan(rule.periodSeconds)
+  expect(Number.isFinite(rule.speedMultiplier)).toBe(true)
+  expect(rule.speedMultiplier).toBeGreaterThan(1)
+})
+
+it('keeps the Revenge candidate warning bounded, visible and on compatible catalog actors',()=>{
+  const rule=BALANCE.enemies.revengeCandidate
+  expect(Number.isFinite(rule.delaySeconds)).toBe(true)
+  expect(rule.delaySeconds).toBeGreaterThanOrEqual(1)
+  expect(Number.isFinite(rule.radius)).toBe(true)
+  expect(rule.radius).toBeGreaterThan(0)
+  expect(rule.kinds.length).toBeGreaterThan(0)
+  expect(new Set(rule.kinds).size).toBe(rule.kinds.length)
+  for(const kind of rule.kinds) expect(Object.hasOwn(ENEMY_DEFINITIONS,kind)).toBe(true)
+})
+
+it('bounds the EL06 candidate slow and its compatible projectile owner',()=>{
+  const rule=BALANCE.enemies.erosionCandidate
+  expect(rule.durationSeconds).toBe(2)
+  expect(rule.speedMultiplier).toBe(.9)
+  expect(rule.kinds).toEqual(['dark-archer'])
+  for(const kind of rule.kinds) expect(Object.hasOwn(ENEMY_DEFINITIONS,kind)).toBe(true)
+})
+
+
+it('keeps the E07 candidate stats and readable warning in its owning balance domain', () => {
+  const rule = BALANCE.enemies.moltenBomberCandidate
+  expect(rule).toMatchObject({ hp: 52, damage: 16, delaySeconds: 1 })
+  expect(rule.contactDamage).toBeGreaterThan(0)
+  expect(rule.radius).toBeGreaterThan(0)
+  expect(Object.values(rule).every(Number.isFinite)).toBe(true)
 })

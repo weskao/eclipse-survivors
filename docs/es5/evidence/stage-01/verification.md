@@ -25,3 +25,67 @@ Use GitHub Actions read-only cross-run artifact downloads, existing comparison C
 
 ## Post-contact matched evidence and fractional recovery
 46463801573 produced two exact 8,100-row comparisons, zero error/missing. Baseline 528/7199/373; A 576/7029/495; combined 596/6965/539 (win/loss/censored). Median body damage/min 70.2214 → 63.3892, median time 86.2667 → 92.5333. Final acceptance/per-cell and build review remain pending. c9c77ae verify job 142007065233 green (2839 passed / 28 skipped), browser separate. Relic recovery bug: old Math.max(1,...) injected fractional HP even without regen and during curse drain. New shared healHero for positive regeneration; drain only when above 1; no change to nonlethal curse policy. Actual-source isolated RED 4/7 failed → GREEN 7/7, new Vitest tests authored first, full CI pending. No numeric reward/rarity change.
+
+## Shared Blood Coin recovery correctness
+The existing catalog says healing -50%, but non-relic upgrade, Hall, evolution and world-event recovery used healHero without the penalty. Centralized the existing inventory multiplier in healHero (read cached state without allocation); removed the duplicate relic-event/regen reduction and retained the existing post-penalty lifesteal cap. No tuning number changed. Isolated extracted actual healHero, tickRelicRecovery and onRelicEvent with state fixtures: RED 1/9 failed, GREEN 9/9. Test written first includes real acquireRelic, applyUpgrade, recovery, lifesteal and reset. Exact-head full CI pending. Since this affects the meaning of Blood Coin, re-screen legal builds before final acceptance.
+
+## Matched build policy sensitivity
+Prior 8,100 matrices always chose first offered item. Added an explicit offline adaptive policy, default first policy unchanged, real engine commands only. Under low HP prioritize maxHP/shield, then evolutions, then healing; avoid cursed relics and use offered survival relics while injured. Policy heuristics are synthetic, not player-facing tuning or human win-rate claims. Isolated actual selector RED 4/7 → GREEN 7/7. Actual deterministic real-engine smoke and pinned 324-pair workflow (648 runs) submitted, pending results. No change to runtime balance JSON.
+
+## Verified Stage 01 shared recovery and matched build screen
+
+Exact parent fb5f1b3 full #46478491900 attempt 3 succeeded: verify job 142108220512, 283 Vitest files, 2845 passed, 29 skipped; relics/remediation/live-host tests, typecheck/build/check-release and Hall passed. The earlier matched-policy run #46475784087 succeeded on all three seeds; log summaries 108 pairs each, first/adaptive wins 12/16, 13/18, 16/17 = 41/51 of 324 per policy. Artifacts 15406156276, 15406110463, 15406046299 uploaded. Check measurement execution and shared Blood Coin correctness only; current-HEAD paired artifact review, numerical acceptance, G0, actual skill/hero/talent and physical-device gates remain open. This documentation follow-up changes no runtime or workflow.
+
+## Stage 01 native Hall matrix portability
+
+At c41b983521d26fd55bf4d065517f4d674b8ecbc2 #46577559586 verify 142403753610 succeeded, Hall 142403754007 failed with native Linux WebKit desktop-1440 page crash in activate at line 124; controls and contact checks passed. Reuse exact selector, test and Hall runner script blobs from Stage 07 1304037e (#46577484549 all green), and replace only Hall workflow job, preserving Stage 01 trigger, verify and pinned screen workflows. Actual local Node 22.16.0 node --test es4-hall-browser-matrix.test.mjs against an adapter of original nested enumeration: RED 2 failed / 1 passed (shards duplicate all cases, unknown shard ignored); exact selector GREEN 3/3, both local Git blob hashes matched remote (713d991d487d4602e887d2761b98a8200ccd46d5, a52f4599a46cbca6cc3f37a2f6d947d191cc066d). No viewport, assertion, timeout or runtime change. Current full CI and Linux WPE root cause remain open; macOS native validation is not physical iOS device QA.
+
+## Exact-head isolated candidate verification
+
+At 249e79f12bef14e9bcd74392303307c2d4f5caea, ecosystem #46581235270, verify 142416030051: 283 test files, 2845 Vitest passed, 29 skipped; typecheck/build/release checks and all browser jobs succeeded. Mark the native Hall portability subtask verified. No claim that the Linux WPE root cause was fixed. Remaining gameplay scope, balance and physical-device/release gates stay open. Documentation-only follow-up.
+
+
+## Boss zone lifetime boundary
+
+Base 0df86dcba82a6f3a5962201ea6a83d7358edc300; original controller blob 2a9d94af2f0b68dc066a930bd74a97486ab4c918. The same zone pulse owner previously subtracted the entire dt before checking whether the scheduled pulse occurred during the zone's lifetime. A pulse at or beyond expiry could hit despite being outside the visible danger window. Use the existing half-open lifetime: remaining > 0 and scheduled pulse strictly before expiry; retain the initial live pulse, existing 0.8s cadence, one pulse per tick and valid final pulses. Local Node 22.16.0 --experimental-strip-types --test against the exact extracted advanceHazards function with a strike fixture: RED 2 failed / 3 passed; GREEN 5/5. Added real controller regression with active Darkness Field, invulnerability removed only for terminal tick, and positive in-lifetime control. No tuning, release, or scope acceptance; integrated Vitest and full CI remain pending.
+
+
+## Complete Stage 01 exact-code-HEAD regression verification
+
+At 0a498c3a3955cb578959595d25644452c0ab6785, ordinary CI #46671633111 completed successfully and ecosystem #46671633078 all six jobs succeeded after individual browser reruns. Verify 142802001746: 283 files, 2850 passed/29 skipped, balance.test.ts 10/10, native 3x contracts passed, typecheck/build/release checks passed. Chromium 142802083692 seven viewport assertions, WebKit landscape 142801998310 two, portrait and large also succeeded; actual Hall runner retains stationary-pointer scroll preserves selection assertion. Mark two original narrow historical CI/repair subtasks only. New documentation HEAD still needs its own CI; S01-14, paired balance, real device and full release scope stay open. No runtime or workflow changes.
+
+
+## Finite audio graph lifetime
+Base 95f750ade62220727df786cfe86e492fadf0097e. Added fake-context regression before changing graph lifetime. Extracted actual tone allocator + cleanup helper: RED source/gain remained connected, GREEN both disconnected, shared bus retained, handler cleared. Existing PCM cache retained for reuse; transient oscillator/gain, noise/filter/gain and finite Foley/Hall/hero sample nodes disconnect on ended without extra timers. Full Vitest/typecheck and long-run device memory QA pending.
+
+## Classic Q real-hit audio ownership
+
+Baseline `e2752bdb06335508df2f04537c38f1d764ad3170`. The six-hero host test now puts a living target in reach and checks authoritative damage (Paladin is a ward, not an immediate strike). Before the change, Knight, Ranger and Wizard each played the dedicated preloaded sample **and** synthesized generic contact, RED 3 failed / 24 passed. Suppress the generic contact hook only inside classic active casts, sharing the specialization cast policy, without changing damage numbers, selected actors, cooldown, hit VFX or normal attack audio. Focused `pnpm exec vitest run src/game/audio/es2/host-integration.test.ts src/game/hero-live-integration.test.ts src/game/render/es2/hero-special-vfx.test.ts`: 56 passed. Manual listening and other S01-03 checks remain open.
+
+Local Chromium (headless cloud, not physical hardware) exercised real Start → Battle Scene → Q in desktop 1440×900 keyboard and mobile 320×640 touch emulation. Q was activated while moving, retained the expected cooldown, and survived reward-screen input hold/release. Screenshots were captured. Additional local viewport runs were interrupted by the browser/server process, so those cases and native WebKit are not claimed for this revision.
+
+## Exact admission time for original encounter objectives (2026-12-03)
+
+> Historical verification on the pre-merge ES5 checkout. Counts and browser outcomes below do not certify the ES4-integrated tree.
+
+The original Monster Ambush can lose an otherwise valid guardian defeat if it occurs on the same fractional simulation tick as admission. Reconstructing the start by subtracting the duration moved that boundary slightly later. This records the original time without altering the deadline, enemy actors, art, future/old event handling, or reward. The ordinary-name regression independently reproduced zero instead of one before the fix. It also rejects earlier/late defeats and duplicate callbacks.
+
+Actual desktop and 390×844 Reduced Motion Chromium used the original UI and combat to defeat three tagged ambushers in one update, then paid the original reward once. Controlled fixtures, not native hardware QA.
+
+Exact local verification: 79 Node, 293 Vitest files (3047 passed, 29 skipped), both types, production build and release artifact checks passed. No GitHub or public release change.
+
+## Original Phase 2 turn continuity (2026-12-03)
+
+Port the existing Stage 10 upper-body turn blend while preserving authored gait, part transforms, timing and movement AI. On horizontal reversal the first draw keeps the preceding lean; the body follows the new heading over 100 milliseconds. A fresh pure vertical stride does not invent an eastward lean. Two targeted regressions failed on this branch before the port.
+
+Actual desktop and 390×844 touch Chromium used the four original opt-in Phase 2 rigs. Each Titan, Abyss, Frost and Seraph case crossed a fixed hero position, drew the first opposite-facing frame without a lean jump, passed through intermediate lean and settled at the real heading. The source fixture repositions the hero rather than modifying the boss's motion or drawing states. Original textures and skeletal part membership stayed unchanged. This is controlled browser testing, not physical-device or release approval.
+
+Exact full local verification: 79 Node checks, 293 Vitest files (3049 passed, 29 skipped), both type checks, production build and release artifact check passed.
+
+## Preserve the battle pause through a complete dismissal gesture (2026-12-03)
+
+The original battle dialog dismissed on pointer-down, letting a canceled gesture prematurely resume play. The backdrop now waits for an eligible primary gesture to end outside and the ensuing click. A release inside, canceled gesture, secondary input, or disabled dismissal does not close the dialog. Only the explicit backdrop surface permits native click synthesis through the existing touch guard; game surfaces and other controls keep their existing policy. Original character textures, rigs, visual style and game tuning are untouched.
+
+Desktop mouse and 390-pixel portrait touch passed with Chromium native browser event sequences: the dialog stays up through a drag inward or touch cancellation and a complete backdrop gesture resumes the game without activating the underlying controls. This does not verify Safari or physical phones.
+
+Three targeted regressions independently reproduced the old behavior; 92 focused cases then passed. Exact local verification: 79 Node, 294 Vitest files (3051 passed, 29 skipped), both type checks, production build and release artifact checks passed. No GitHub or public release change.

@@ -1,3 +1,4 @@
+import { createCampaignSettlement, pinCampaignPolicy, type CampaignSettlement, type CampaignSettlementPolicy } from '../chapters/campaign-settlement'
 import { validWallet, type CloudWallet } from '../../../cloud/wallet-policy'
 import { migrateProfile, SAVE_KEY } from '../../../meta/profile'
 import type { CosmeticId, Profile } from '../../../meta/types'
@@ -56,6 +57,7 @@ export interface MetaProgressionStore {
   /** Zero embers already moved to an account, only if the balance is still `expected`. */
   releaseEmbers(expected: number): MetaTransactionResult
   settle(receipt: RunReceipt): MetaTransactionResult
+  readonly campaign?: CampaignSettlement
   purchaseResearch(id: string): MetaTransactionResult
   purchaseTalent(id: string, hero: string, expectedRank: number): MetaTransactionResult
   setHallAttunement(hero: string, universal: string[], signature: string | null, resonance: string | null): MetaTransactionResult
@@ -92,7 +94,7 @@ function parseEnvelope(raw: string, revision: number, version: MetaVersion): Env
     // Only malformed selection may be repaired. Invalid ownership is never discarded.
     const candidate = value.state
     if (version === 4 && !validateMetaState(candidate)) {
-      const legacy = { ...candidate, version: 3, hall: undefined }
+      const legacy = { ...candidate, version: 3, hall: undefined, heroTrialRecords: undefined, campaignUnlocked: undefined, difficultyVeteranUnlocked: undefined }
       if (!validateMetaState(legacy) || !isObject(candidate.hall)
         || !validHallOwnership(candidate.hall.ownership, legacy)) return null
       candidate.hall = { ownership: candidate.hall.ownership, attunement: normalizeHallAttunement(candidate.hall.attunement, candidate.hall.ownership) }
@@ -183,6 +185,7 @@ const snapshot = (value: Loaded): MetaStoreSnapshot => ({
 export function createMetaProgressionStore(
   storage: StoragePort | null = defaultStorage(),
   version: MetaVersion = 3,
+  campaignPolicy?: CampaignSettlementPolicy,
 ): MetaProgressionStore {
   const headKey = version === 4 ? META_V4_HEAD_KEY : META_V3_HEAD_KEY
   const slots = version === 4 ? META_V4_SLOT_KEYS : META_V3_SLOT_KEYS
@@ -232,7 +235,25 @@ export function createMetaProgressionStore(
     return commit(current, change.state, [])
   }
 
+  const policy = version === 4 ? pinCampaignPolicy(campaignPolicy) : undefined
+  const campaign = policy ? createCampaignSettlement(policy, () => snapshot(load(storage,version)).state,
+    (receipt, update) => settleRun(receipt, update)) : undefined
+  function settleRun(
+    receipt:RunReceipt,
+    enrich?: (previous:MetaState, accepted:MetaTransactionResult)=>void,
+  ): MetaTransactionResult {
+    const current=load(storage,version)
+    if(current.status!=='ready'||!current.state)return rejected('blocked',null)
+    const change:ProgressResult=applyCompletedRun(current.state,receipt)
+    if(!change.accepted)return rejected(change.reason??'invalid',current.state)
+    // Enrich this candidate before the inactive slot and head pointer write.
+    // No campaign data or rewards are returned as committed until both verify.
+    enrich?.(current.state,{ok:true,state:change.state,rewards:change.rewards})
+    return commit(current,change.state,change.rewards)
+  }
+
   return {
+    ...(campaign ? {campaign} : {}),
     get: () => snapshot(load(storage, version)),
     applyCloudWallet(wallet, expectedBalance, preserveBalance) {
       if (version === 4) return rejected('blocked', load(storage, version).state)
@@ -261,13 +282,7 @@ export function createMetaProgressionStore(
       if (expected === 0) return { ok: true, state: cloneMetaState(current.state), rewards: [] }
       return commit(current, { ...cloneMetaState(current.state), embers: 0 }, [])
     },
-    settle(receipt) {
-      const current = load(storage, version)
-      if (current.status !== 'ready' || !current.state) return rejected('blocked', null)
-      const change: ProgressResult = applyCompletedRun(current.state, receipt)
-      if (!change.accepted) return rejected(change.reason ?? 'invalid', current.state)
-      return commit(current, change.state, change.rewards)
-    },
+    settle: receipt => settleRun(receipt),
     purchaseResearch: id => purchase(id, buyResearch),
     purchaseTalent(id, hero, expectedRank) {
       return purchase(id, state => { const next = purchaseHallTalent(state, id, hero, expectedRank); return { ok: !!next, state: next ?? state } })

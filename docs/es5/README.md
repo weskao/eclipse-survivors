@@ -2,6 +2,8 @@
 
 Snapshot: 2026-11-28, ES4 HEAD `e561550c3473d175661d5c7d4552020c830a282f`. Documentation only, no gameplay changes. Owner decisions C/C/半開放章節 recorded; tuning proposals not measured or approved.
 
+Current [integrated local playtest and campaign candidate evidence](evidence/integrated-campaign-local.md) records implementation without changing any public release gates.
+
 Read in order:
 - [Independent release stages and Balance ownership](release-stages.md) — execution authority, supersedes old A/B/C batching.
 - [Stage 01 implementation plan](../superpowers/plans/2026-11-28-es5-stage-01-combat-balance.md)

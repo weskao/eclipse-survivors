@@ -4,13 +4,142 @@ import { BALANCE } from './game/config'
 /** Two production catalogs. Chinese display copy is the canonical lookup key. */
 export const SUPPORTED_LOCALES = ['en', 'zh-TW'] as const
 export type Locale = typeof SUPPORTED_LOCALES[number]
+export const LOCALE_OPTIONS = [
+  { value: 'zh-TW', label: '繁體中文', lang: 'zh-TW' },
+  { value: 'en', label: 'English', lang: 'en' },
+] as const
 export interface LocaleStorage { getItem(key: string): string | null; setItem(key: string, value: string): void }
 export const LOCALE_STORAGE_KEY = 'eclipse-survivors-locale'
 
 const english = new Map<string, string>([
+  ['危險環帶：往內或往外避開','Danger ring: move inside or outside'],
+  ['危險區域：離開圓圈','Danger circle: move outside'],
+  ['正在載入章節首領美術…','Loading chapter boss artwork…'],
+  ['章節首領美術無法載入，請返回模式選單後重試。','Chapter boss artwork could not load. Go back to the mode picker and try again.'],
+  ['正在載入進化魔物美術…','Loading evolved enemy artwork…'],
+  ['進化魔物美術無法載入，請返回模式選單後重試。','Evolved enemy artwork could not load. Go back to the mode picker and try again.'],
   ['終焉日蝕（測試）','Total Eclipse (playtest)'],
   ['日蝕腐蝕・中央安全','Eclipse corruption · center safe'],
   ['軍團入侵','Faction invasion'],
+  ['破碎天界（測試）','Shattered Heaven (playtest)'],
+  ['光域反轉・撤離外圈','Light inversion · move outside'],
+  ['暗域反轉・中央安全','Dark inversion · center safe'],
+  ['天界裂隙・撤離','Celestial rift · move away'],
+  ["神話試煉 · 剩餘時間","Mythic trial · Time remaining"],
+  ["最快通關 {seconds} 秒","Fastest clear: {seconds}s"],
+  ["最長生存 {seconds} 秒","Longest survival: {seconds}s"],
+  ["神話首領試煉","Mythic Boss Trial"],
+  ["選擇神話首領","Choose a Mythic Boss"],
+  ["固定配裝 · 直接對戰 · 三階段 · {seconds} 秒內擊敗首領","Fixed loadout · Direct duel · Three phases · Defeat the boss within {seconds}s"],
+  ["神話 · {boss}","Mythic · {boss}"],
+  ["巔峰試煉","Apex Trials"],
+  ["公平遠征","Fair Expedition"],
+  ["固定英雄試煉","Fixed Hero Trial"],
+  ["每日試煉","Daily Trial"],
+  ["每日試煉已更新。請確認新規則後再開始。","The daily trial has changed. Review the new rules, then start the trial again."],
+  ["虛擬配裝預算","Virtual Loadout Budget"],
+  ["更換英雄或預算會重置配裝","Changing hero or budget resets the loadout"],
+  ["技能分類","Talent Category"],
+  ["降低{name}等級","Decrease {name} rank"],
+  ["提升{name}等級","Increase {name} rank"],
+  ["調和","Attune"],
+  ["調和{name}","Attune {name}"],
+  ["種子 {seed} · v{version}","Seed {seed} · v{version}"],
+  ["獨立試煉 · 不發放永久獎勵","Isolated trial · No permanent rewards"],
+  ["尚無已保存紀錄","No saved record yet"],
+  ["無法啟動試煉","Unable to start trial"],
+  ["擊敗 {kills} · 存活 {seconds} 秒","{kills} kills · {seconds}s survived"],
+  ["神話連戰","Mythic Rush"],
+  ["休養","Recover"],
+  ["強化","Enhance"],
+  ["下一位首領：{name}","Next boss: {name}"],
+  ["連戰已擊敗","Defeated"],
+  ["連戰下一位","Next"],
+  ["連戰待挑戰","Pending"],
+  ["此獎勵目前無法領取，請選擇其他項目。","This reward is unavailable. Choose another."],
+  ["神話連戰僅透過戰間獎勵成長，不發放永久獎勵。","Mythic Rush progression comes only from intermission rewards. No permanent rewards."],
+  ["首領戰間休整","Boss intermission"],
+  ["選擇一項獎勵，再繼續戰鬥","Choose one reward before continuing"],
+  ["恢復最多 20% 已損生命","Recover up to 20% of missing HP"],
+  ["隨機合法升級","Random eligible upgrade"],
+  ["隨機合法聖物","Random eligible relic"],
+  ["返回大廳","Return to lobby"],
+  ["蜂擁","Swarm"],
+  ["鐵甲","Armor"],
+  ["狂暴","Berserk"],
+  ["下個異變：{name} · {seconds} 秒後","Next mutation: {name} · {seconds}s"],
+  ["候選終局試玩 · 無永久獎勵","Candidate endgame · No permanent rewards"],
+  ["生命 {hp}% · 傷害 {damage}% · 生成 {spawn}%","HP {hp}% · Damage {damage}% · Spawn {spawn}%"],
+  ["難度試玩","Difficulty playtest"],
+  ["遠征難度","Expedition difficulty"],
+  ["本機獨立進度 · 完成 D1 標準遠征解鎖 D2","Isolated local progression · Clear D1 Standard to unlock D2"],
+  ["{tier} · 遠征難度","{tier} · Expedition difficulty"],
+  ["選擇試玩難度","Choose playtest difficulty"],
+  ["候選規則 · 不發放永久獎勵","Candidate rules · No permanent rewards"],
+  ["D0 · 旅人","D0 · Adventurer"],
+  ["D1 · 遠征","D1 · Expedition"],
+  ["D2 · 精英","D2 · Veteran"],
+  ["不相容","Incompatible"],
+  ["魔物生命 {value}%","Enemy HP {value}%"],
+  ["魔物傷害 {value}%","Enemy damage {value}%"],
+  ["魔物速度 {value}%","Enemy speed {value}%"],
+  ["生成頻率 {value}%","Spawn frequency {value}%"],
+  ["此難度不適用目前遠征","This difficulty is incompatible with the current expedition"],
+  ["{tier} · 此難度不適用目前遠征","{tier} · This difficulty is incompatible with the current expedition"],
+  ["{tier} · 難度試玩","{tier} · Difficulty playtest"],
+  ["高難度首領試玩 · 固定標準遠征 · 不發放永久獎勵","Mastery boss preview · Fixed Standard expedition · No permanent rewards"],
+  ["首領試玩","Boss playtest"],
+  ["戰鬥測量","Combat measurements"],
+  ["測試時間（秒）","Test time (seconds)"],
+  ["實際恢復生命","Effective healing"],
+  ["實際護盾吸收","Effective shield absorption"],
+  ["溢出傷害","Overkill damage"],
+  ["主動技能施放","Active skill casts"],
+  ["時間星剩餘 {seconds} 秒","Time star: {seconds}s left"],
+  ["時間星已超時，仍可通關","Time star expired; clear still possible"],
+  ["實際用時 {seconds} 秒","Actual time: {seconds}s"],
+  ["技巧目標已達成","Role goal achieved"],
+  ["英雄試煉 {tier}（測試）","Hero Trial {tier} (preview)"],
+  ["試煉階級","Trial tier"],
+  ["試煉 {tier}：{earned}/3 顆星","Trial {tier}: {earned}/3 stars"],
+  ["已取得 {earned}/3 顆星","Earned {earned}/3 stars"],
+  ["英雄技巧：{role}（目標 {target}）","Role: {role} (target {target})"],
+  ["重甲攻勢","Armored assault"],
+  ["魔物群襲","Swarm assault"],
+  ["包圍攻勢","Encirclement"],
+  ["遠程攻勢","Ranged assault"],
+  ["寶藏攻勢","Treasure assault"],
+  ["星蝕攻勢","Eclipse assault"],
+  ["{assault} · 首領：{boss}","{assault} · Boss: {boss}"],
+  ["英雄試煉 I（測試）","Hero Trial I (preview)"],
+  ["開始英雄試煉","Start Hero Trial"],
+  ["試煉只記錄星級，不提供永久獎勵。","Trials record stars only; no permanent rewards."],
+  ["英雄技巧：{role} {current}/{target}","Role: {role} {current}/{target}"],
+  ["時間星條件：{seconds} 秒內通關","Time star: clear within {seconds}s"],
+  ["超過時間目標只影響時間星，通關星仍有效。","Finishing late only affects the time star. Your clear star still counts."],
+  ["抵擋有效攻擊","Guard blocks"],
+  ["命中不同菁英與首領","Distinct priority targets"],
+  ["多目標主動技能傷害","Multi-target active hits"],
+  ["有效突襲目標","Ambush targets"],
+  ["召喚物命中不同目標","Companion targets"],
+  ["實際屏障吸收","Ward absorption"],
+  ["通關星","Clear star"],
+  ["技巧星","Role star"],
+  ["時間星","Time star"],
+  ["星級已記錄","Stars recorded"],
+  ["星級未儲存","Stars not saved"],
+  ['訓練配置使用虛擬餘燼，僅於下次訓練生效。', 'Training uses virtual embers and applies only to the next training run.'],
+  ['清除訓練技能配置', 'Clear training talent build'],
+  ["訓練場（無獎勵）","Build Lab (no rewards)"],
+  ["訓練場語言設定只在本次頁面生效。","Build Lab language changes apply only to this page."],
+  ["語言、音訊和無障礙設定只在本次章節試玩生效。","Language, audio and accessibility changes apply only to this chapter preview."],
+  ["訓練控制","Training controls"],
+  ["選擇操作後將繼續戰鬥，不會獲得獎勵。","Selecting an action resumes combat without rewards."],
+  ["測試魔物","Enemy targets"],
+  ["可用技能","Available skills"],
+  ["重置訓練","Reset training"],
+  ["結束訓練","End training"],
+  ["操作未成功，請調整目標或配置。","Action unavailable. Adjust the target or build."],
   ["暗影突襲","Shadow dash"],
   ["迂迴接近後快速突進攻擊。","Strafes before rapidly dashing into attack range."],
   ["死靈召喚","Raise minions"],
@@ -81,6 +210,10 @@ const english = new Map<string, string>([
   ["升級 · {cost} ✧","Upgrade · {cost} ✧"],
   ["攻擊觸發距離","Attack trigger distance"],
   ["接觸傷害","Contact damage"],
+  ["碰撞失血","HP lost to body contact"],
+  ["其他失血","HP lost from other damage"],
+  ["每分鐘碰撞失血","Body-contact HP lost per minute"],
+  ["每分鐘其他失血","Other HP lost per minute"],
   ["原始首領","Original boss"],
   ["技能基礎傷害範圍","Base skill damage range"],
   ["階段數","Phases"],
@@ -1443,6 +1576,20 @@ const english = new Map<string, string>([
 , ["消耗 6 經驗","Spend 6 experience"]
 , ["恢復 24 生命","Restore 24 HP"]
 , ["詛咒祭壇","Cursed Altar"]
+, ["靈魂祭壇","Soul Altar"]
+, ["獻祭靈魂","Offer a soul"]
+, ["犧牲生命作為代價","Sacrifice health"]
+, ["靈魂回報：經驗","Soul reward: XP"]
+, ["復甦靈魂","Restore the soul"]
+, ["消耗戰鬥經驗","Spend run XP"]
+, ["靈魂回報：生命","Soul reward: HP"]
+, ["天界封印","Celestial Seal"]
+, ["解除封印","Break the seal"]
+, ["擊敗封印守衛：","Defeat seal guardians: "]
+, ["封印回報：經驗","Seal reward: XP"]
+, ["深淵危險環・中央安全","Abyss danger ring · safe center"]
+, ["誓約危險環・中央安全","Oath hazard ring · safe center"]
+, ["誓約危險區・撤離","Oath danger zone · move out"]
 , ["喚起詛咒","Invoke the curse"]
 , ["犧牲 18 生命","Sacrifice 18 HP"]
 , ["獲得 15 秒詛咒之力","Gain cursed might for 15 seconds"]
@@ -2003,6 +2150,7 @@ const english = new Map<string, string>([
   , ["Google 登入失敗，請重試。","Google sign-in failed. Please retry."]
   , ["測試模式：餘燼僅保存在本次測試。","Playtest mode: Embers stay in this test session."]
   , ["訪客進度保存在本機；首次登入 Google 時會移入新帳號並跨裝置同步。","Guest progress stays on this device. Your first Google sign-in moves it into the new account and syncs it across devices."]
+  , ["訪客進度保存在本機；登入後可跨裝置同步暮光餘燼。","Guest progress is saved locally. Sign in to sync Twilight Embers across devices."]
 ])
 const chinese = new Map<string, string>([
   ['TIME', '時間'], ['KILLS', '擊殺'], ['COMBO', '連擊'], ['RELICS', '遺物'],

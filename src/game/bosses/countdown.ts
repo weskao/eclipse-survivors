@@ -17,7 +17,7 @@ export interface BossArrivalWarning {
 
 /** Pure projection of the existing simulation clock. Never sets a wall-clock timer. */
 export function getBossArrivalWarning(
-  state: GameState, objective: ObjectiveState | null, timedBossId: BossId | null = null,
+  state: GameState, objective: ObjectiveState | null, timedBossId: BossId | null = null, endlessBossAt: number | null = null,
 ): BossArrivalWarning | null {
   if (state.mode !== 'play' ||
     state.mobs.some(mob => mob.type === 'boss' && mob.hp > 0)) return null
@@ -30,7 +30,7 @@ export function getBossArrivalWarning(
     // Do not promise an arrival until all required relics/waves were earned.
     if ((state.runMode === 'relic-hunt' && objective.relics < rule.relicReadySeconds.length) ||
       (state.runMode === 'chaos-arena' && objective.waves < rule.waveReadySeconds.length)) return null
-    const next = rule.bossReadySeconds[objective.bosses]
+    const next = state.runMode==='endless-eclipse'&&endlessBossAt!==null ? endlessBossAt : rule.bossReadySeconds[objective.bosses]
     if (next === undefined) return null
     readyAt = next
     bossId = BOSS_IDS[objective.bosses % BOSS_IDS.length]!

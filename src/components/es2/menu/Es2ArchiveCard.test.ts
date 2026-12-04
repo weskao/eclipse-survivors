@@ -81,13 +81,13 @@ it('pins a discovered boss dossier on explicit click until outside dismissal',as
     const other=w.get('[data-es2-context-card="monster:slime"]')
     const backgroundClick=vi.fn()
     other.element.addEventListener('click',backgroundClick)
-    backdrop.dispatchEvent(new MouseEvent('pointerdown',{bubbles:true,button:0}))
+    backdrop.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0,pointerId:1,isPrimary:true}))
     await w.vm.$nextTick()
     // Keep the actual hit target mounted through release/click, even when
     // the click coordinates are over another archive card.
     expect(document.body.contains(dialog)).toBe(true)
     expect(backdrop.isConnected).toBe(true)
-    backdrop.dispatchEvent(new MouseEvent('pointerup',{bubbles:true,button:0}))
+    backdrop.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,button:0,pointerId:1,isPrimary:true}))
     backdrop.click()
     await w.vm.$nextTick()
     expect(document.body.contains(dialog)).toBe(false)

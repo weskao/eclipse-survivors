@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest'
+import { chapterBossPhaseLabel, chapterBossWarningOverlaps, createChapterBossTimeline } from './encounter'
+const boss = {x:20, y:30}, hero = {x:140, y:160}
+const frame = (now: number, phase: 1|2|3 = 1, running = true) => ({now, phase, boss, hero, running})
+describe('chapter boss warning and phase timeline', () => {
+  it('freezes one shared geometry; pause and repeated ticks do not damage', () => {
+    const archon = createChapterBossTimeline('celestial-archon',0)
+    expect(archon.advance(frame(1.19))).toBeNull()
+    const cast = archon.advance(frame(1.2))
+    if (cast?.type !== 'warning') throw Error('expected visible warning')
+    const w = cast.warning
+    expect(w.point).toEqual(hero)
+    expect(chapterBossWarningOverlaps(w,hero,17)).toBe(true)
+    expect(chapterBossWarningOverlaps(w,{x:350,y:160},17)).toBe(false)
+    expect(archon.advance(frame(w.releasesAt,1,false))).toBeNull()
+    expect(archon.advance({...frame(w.releasesAt),hero:{x:350,y:160}})).toEqual({type:'release',warning:w})
+    expect(archon.advance(frame(w.releasesAt))).toBeNull()
+    expect(archon.advance(frame(w.clearsAt))).toBeNull()
+    expect(archon.warning()).toBeNull()
+  })
+  it('cancels stale warnings on phase changes and preserves three distinct phases', () => {
+    const devourer = createChapterBossTimeline('eclipse-devourer',0)
+    expect(devourer.advance(frame(1.2))?.type).toBe('warning')
+    expect(devourer.advance(frame(1.3,3))).toEqual({type:'phase',phase:2})
+    expect(chapterBossPhaseLabel('eclipse-devourer',2)).toBe('Devour')
+    expect(devourer.warning()).toBeNull()
+    expect(devourer.advance(frame(1.31,3))).toBeNull()
+    expect(devourer.advance(frame(2.66,3))).toEqual({type:'phase',phase:3})
+    const event = devourer.advance(frame(4.02,3))
+    if (event?.type !== 'warning') throw Error('expected eclipse ring')
+    expect(event.warning.id).toBe('eclipse-ring')
+    expect(chapterBossWarningOverlaps(event.warning,boss,17)).toBe(false)
+    expect(chapterBossWarningOverlaps(event.warning,{x:180,y:30},17)).toBe(true)
+    devourer.cancel()
+    expect(devourer.advance(frame(9,3))).toBeNull()
+    expect(devourer.warning()).toBeNull()
+  })
+  it('does not release hidden, expired or invalid warnings', () => {
+    const devourer = createChapterBossTimeline('eclipse-devourer',0)
+    expect(devourer.advance(frame(NaN))).toBeNull()
+    const warning=devourer.advance(frame(1.2))
+    if(warning?.type!=='warning')throw Error('expected issued warning')
+    expect(devourer.advance(frame(1.1))).toBeNull()
+    expect(devourer.advance(frame(warning.warning.clearsAt+.02))).toBeNull()
+    expect(devourer.advance(frame(9))?.type).toBe('warning')
+  })
+})

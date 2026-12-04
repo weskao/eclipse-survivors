@@ -51,3 +51,13 @@ describe('boss arrival warning uses gameplay clocks and actual spawn rules', () 
     expect(getBossArrivalWarning(state, createObjectiveState('chaos-arena'))).toBeNull()
   })
 })
+
+it('shows candidate Endless boss arrival only when an authoritative epoch deadline is supplied',()=>{
+  const state=createState()
+  state.mode='play';state.runMode='endless-eclipse';state.time=525
+  const objective=createObjectiveState('endless-eclipse')
+  expect(getBossArrivalWarning(state,objective)).toBeNull()
+  expect(getBossArrivalWarning(state,objective,null,540)).toMatchObject({seconds:15,bossId:'abyss-monarch'})
+  state.time=524
+  expect(getBossArrivalWarning(state,objective,null,540)).toBeNull()
+})

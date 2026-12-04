@@ -277,7 +277,7 @@ export function tickWeapon(context: ContentContext, dt: number, level: number, k
   if (!h || context.state.mode !== 'play') return
   const r = runtimeOf(context.state)
   keepVisual(context, r)
-  if (context.state.hall) {
+  if (context.state.hall || context.hooks.diagnosticDamageSources) {
     const source = key === 'spirit-wolves' ? 'summon' : key === 'poison-cloud' || key === 'gravity-orbs' || key === 'thorn-chain' ? 'persistent' : 'weapon'
     context = { ...context, hooks: withHallSource(context.state, context.hooks, source, ['blood-scythe','arcane-mines','poison-cloud','gravity-orbs','solar-beam'].includes(key)) }
   }

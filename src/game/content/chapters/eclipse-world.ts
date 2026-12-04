@@ -21,7 +21,7 @@ export function corruptionContains(h:Corruption,x:number,y:number,actorRadius:nu
   return d2<=(h.radius+actorRadius)**2&&d2>=Math.max(0,h.innerRadius-actorRadius)**2
 }
 /** Fixed visible positions; the existing faction bridge owns admission, AI and rewards. */
-export function tickEclipseWorld(state:GameState,hooks:GameHooks,actorRadius:number,factions?:FactionBridge,clear=pointIsClear):void{
+export function tickEclipseWorld(state:GameState,hooks:GameHooks,actorRadius:number,factions?:FactionBridge,clear=pointIsClear,allowNewWarning=true):void{
   const world=state.eclipseWorld,hero=state.hero
   if(!world||!hero||state.mode!=='play'||hero.hp<=0||!Number.isFinite(state.time))return
   const now=state.time,h=world.hazard
@@ -40,7 +40,7 @@ export function tickEclipseWorld(state:GameState,hooks:GameHooks,actorRadius:num
   }
   if(state.mode!=='play'||hero.hp<=0)return
   if(h&&now>=h.clearAt)world.hazard=undefined
-  if(world.hazard||now<world.nextAt)return
+  if(!allowNewWarning||world.hazard||now<world.nextAt)return
   const cycle=world.cycle++,releaseAt=now+rule.warningSeconds
   const base={start:now,releaseAt,clearAt:releaseAt+rule.releaseVisualSeconds,released:false}
   world.nextAt=now+rule.periodSeconds

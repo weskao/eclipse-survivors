@@ -32,6 +32,27 @@ describe('boss rig routing', () => {
     expect(sample(body('move'), 1.066)).toEqual(next)
   })
 
+  it('does not snap when actual movement changes horizontal direction', () => {
+    const sample = createBossRigPoseSampler()
+    const moving = (facingX?: -1 | 1) => ({ ...body('move'), facingX })
+    const east = sample(moving(1), 1)
+    const interrupted = sample(moving(-1), 1.016)
+    expect(interrupted.lean).toBeCloseTo(east.lean)
+    expect(interrupted.stride).toBe(sampleBossRig(moving(-1), 1.016).stride)
+    const mid = sample(moving(-1), 1.066)
+    expect(mid.lean).toBeCloseTo(0)
+    expect(sample(moving(-1), 1.13).lean).toBeLessThan(0)
+    expect(sample(moving(), 1.146).lean).toBeLessThan(0)
+    expect(sample(moving(), 1.26).lean).toBe(0)
+    sample(moving(-1), 1.28)
+    expect(sample(moving(1), 0).lean).toBeGreaterThan(0)
+  })
+
+  it('does not invent east-facing lean for a purely vertical stride', () => {
+    expect(sampleBossRig(body('move'), .6).lean).toBe(0)
+    expect(sampleBossRig(body('move'), .6).stride).not.toBe(0)
+  })
+
   it('gives every actual attack a distinct, bounded gesture with continuous release and recovery', () => {
     const limbs = (p: ReturnType<typeof sampleBossRig>) => [
       p.leftShoulder, p.rightShoulder, p.leftElbow, p.rightElbow,
@@ -61,6 +82,27 @@ describe('boss rig routing', () => {
     const mid = sample(b, 1.06).leftShoulder
     expect(mid).toBeCloseTo((start + target) / 2)
     expect(sample(b, 1.12).leftShoulder).toBe(target)
+  })
+
+  it('does not snap when actual movement changes horizontal direction', () => {
+    const sample = createBossRigPoseSampler()
+    const moving = (facingX?: -1 | 1) => ({ ...body('move'), facingX })
+    const east = sample(moving(1), 1)
+    const interrupted = sample(moving(-1), 1.016)
+    expect(interrupted.lean).toBeCloseTo(east.lean)
+    expect(interrupted.stride).toBe(sampleBossRig(moving(-1), 1.016).stride)
+    const mid = sample(moving(-1), 1.066)
+    expect(mid.lean).toBeCloseTo(0)
+    expect(sample(moving(-1), 1.13).lean).toBeLessThan(0)
+    expect(sample(moving(), 1.146).lean).toBeLessThan(0)
+    expect(sample(moving(), 1.26).lean).toBe(0)
+    sample(moving(-1), 1.28)
+    expect(sample(moving(1), 0).lean).toBeGreaterThan(0)
+  })
+
+  it('does not invent east-facing lean for a purely vertical stride', () => {
+    expect(sampleBossRig(body('move'), .6).lean).toBe(0)
+    expect(sampleBossRig(body('move'), .6).stride).not.toBe(0)
   })
 
   it('replaces each optional attachment group only when every member is available', () => {

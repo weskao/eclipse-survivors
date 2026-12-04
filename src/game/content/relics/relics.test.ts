@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import { healHero } from '../../combat-telemetry'
+import { resolveMasteryRunConfig } from '../difficulty/run-config'
 import { applyUpgrade } from '../../progression'
 import { BALANCE } from '../../config'
 import { createContentRegistry } from '../registry'
@@ -316,4 +317,40 @@ it('Blood Coin applies its healing penalty once to all shared recovery, includin
   expect(hero.hp).toBeCloseTo(1+hero.max*.08)
   resetRelics(s)
   expect(healHero(s,10)).toBeCloseTo(10)
+})
+
+it('Broken Pact withholds one ordinary reroll and preserves special chest eligibility', () => {
+  const s=setup()
+  s.difficulty=resolveMasteryRunConfig('standard','d3',['d3'],['broken-pact'])
+  expect(s.difficulty.ordinaryRerollReduction).toBe(1)
+  expect(s.difficulty.eligibleRewardBonus).toBeCloseTo(.21)
+  expect(openTreasure(s,1,seeded(1),undefined,'common')).not.toBeNull()
+  expect(inventorySnapshot(s).rerolls).toBe(1)
+  expect(rerollTreasure(s,1,seeded(2))).not.toBeNull()
+  expect(inventorySnapshot(s).rerolls).toBe(0)
+  expect(rerollTreasure(s,1,seeded(3))).toBeNull()
+  expect(declineTreasure(s,1)).toBe(true)
+  expect(openTreasure(s,2,seeded(4),undefined,'rare')).not.toBeNull()
+  expect(inventorySnapshot(s).rerolls).toBe(1)
+  expect(rerollTreasure(s,2,seeded(5))).not.toBeNull()
+  expect(inventorySnapshot(s).rerolls).toBe(0)
+  expect(declineTreasure(s,2)).toBe(true)
+  expect(openTreasure(s,3,seeded(6),undefined,'common')).not.toBeNull()
+  expect(inventorySnapshot(s).rerolls).toBe(0)
+})
+it('Broken Pact uses the shared Hall and relic allowance without deleting ownership', () => {
+  const s=setup()
+  const config=resolveMasteryRunConfig('standard','d3',['d3'],['barren-land','broken-pact'])
+  s.difficulty=config
+  expect(config.healingMultiplier).toBe(.8)
+  expect(config.eligibleRewardBonus).toBeCloseTo(.27)
+  expect(()=>resolveMasteryRunConfig('standard','d3',['d3'],['broken-pact','broken-pact'])).toThrow()
+  installHallRun(s, {hero:s.heroId,ranks:{'hunt-salvage':1}})
+  expect(openTreasure(s,1,seeded(1),undefined,'common')).not.toBeNull()
+  expect(inventorySnapshot(s).rerolls).toBe(2)
+  expect(rerollTreasure(s,1,seeded(2))).not.toBeNull()
+  expect(inventorySnapshot(s).rerolls).toBe(1)
+  expect(rerollTreasure(s,1,seeded(3))).not.toBeNull()
+  expect(inventorySnapshot(s).rerolls).toBe(0)
+  expect(rerollTreasure(s,1,seeded(4))).toBeNull()
 })

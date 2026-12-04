@@ -1,4 +1,4 @@
-import { healHero, recordShieldAbsorption } from '../../combat-telemetry'
+import { healHero, recordShieldAbsorption, recordHeroRoleContact } from '../../combat-telemetry'
 import { BALANCE } from '../../config'
 import { HERO_MASTERY_DESCRIPTIONS } from './mastery-preview'
 import { combatTargets, damageHero, hit, hitTarget, type CombatTarget } from '../../combat'
@@ -206,6 +206,7 @@ export function createHeroSpecializationAdapter(
   let barrier = 0
   let barrierLife = 0
   let absorbed = 0
+  let wardEvidence = {}
   let counterCooldown = 0
   let companionTimer = 0
   let lastTargets = NO_TARGETS
@@ -289,7 +290,9 @@ export function createHeroSpecializationAdapter(
         if (companion === 'guardian') {
           healHero(state, SPIRIT.guardianHealBase + upgrades() * SPIRIT.guardianHealPerRank)
         } else if (nearest?.hp && nearest.hp > 0) {
-          strike(nearest,hero.damage * (companion === 'reaver' ? 0.36 : 0.53) * (1 + upgrades() * SPIRIT.companionDamagePerRank),'summon')
+          const before = nearest.hp
+          if (strike(nearest,hero.damage * (companion === 'reaver' ? 0.36 : 0.53) * (1 + upgrades() * SPIRIT.companionDamagePerRank),'summon'))
+            recordHeroRoleContact(state, 'spirit-summoner', nearest, before - nearest.hp)
           if (companion === 'reaver') healHero(state, 1.5)
         }
       }
@@ -303,7 +306,11 @@ export function createHeroSpecializationAdapter(
         hero.inv = Math.max(hero.inv, 0.7)
         const struck = nearby(state, SHADOW.specialReach, SHADOW.specialHits, hooks)
         lastTargets = strikePoints(struck)
-        for (const enemy of struck) strike(enemy,hero.damage * (SHADOW.specialDamageBase + upgrades() * SHADOW.specialDamagePerRank),'hero',true)
+        for (const enemy of struck) {
+          const before = enemy.hp
+          if (strike(enemy,hero.damage * (SHADOW.specialDamageBase + upgrades() * SHADOW.specialDamagePerRank),'hero',true))
+            recordHeroRoleContact(state, 'shadowblade', enemy, before - enemy.hp)
+        }
       } else if (id === 'spirit-summoner') {
         const struck = nearby(state, SPIRIT.companionRange, 3, hooks)
         lastTargets = strikePoints(struck)
@@ -327,6 +334,7 @@ export function createHeroSpecializationAdapter(
         lastTargets = NO_TARGETS
         barrierLife = PALADIN.barrierSeconds
         absorbed = 0
+        wardEvidence = {}
       }
       state.combatTelemetry.specialCasts++
       hooks.sfx(def.audio.special)
@@ -357,6 +365,7 @@ export function createHeroSpecializationAdapter(
       barrier -= absorb
       absorbed += absorb
       recordShieldAbsorption(state, absorb)
+      if (absorb > 0) recordHeroRoleContact(state, 'crimson-paladin', wardEvidence, absorb)
       return Math.max(0, reduced - absorb)
     },
     afterDamage(amount: number): void {

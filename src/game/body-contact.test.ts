@@ -6,6 +6,8 @@ import { MONSTER_IDS, isFactionMonster, isNamedBoss } from './monster-catalog'
 import { createHero, createState } from './state'
 import { createFactionRuntime, spawnFactionEnemy } from './content/enemies/runtime'
 import { getMode, MODES } from '../meta/modes'
+import { difficultyIds, resolveRunConfig } from './content/difficulty/run-config'
+import { ENEMY_DEFINITIONS } from './content/enemies/definitions'
 import type { GameHooks, Mob } from './types'
 
 const hooks: GameHooks = { sfx() {}, message() {}, offerUpgrades() {}, end() {} }
@@ -152,15 +154,38 @@ it('attributes effective body HP loss, not active hits, blocked hits or overkill
   expect(s.combatTelemetry.bodyContactHits).toBe(2)
 })
 
-it.each([false,true])('softens only legacy time-grown contact for elite=%s', elite => {
+// Named bosses use the combined coefficient; faction spawn already includes the tier.
+it.each(['d0','d1','d2'] as const)('applies %s body damage exactly once across compatible modes', difficulty => {
+  for (const mode of Object.values(MODES)) {
+    if (difficulty === 'd0' && !['quick','standard','endless','relic-hunt'].includes(mode.id)) continue
+    const config = resolveRunConfig(mode.id, difficulty, true, difficultyIds)
+    const {s,hero}=setup()
+    s.runMode=mode.id;s.difficulty=config
+    s.mobs.push(mob({type:'boss',bossArtId:'infernal-titan',r:48}))
+    resolveBodyContact(s,hooks)
+    expect(hero.max-hero.hp).toBe(Math.round(BALANCE.enemies.contactDamage['infernal-titan']*config.modifiers.enemyDamage))
+    for (const options of [{}, {affix:'armored' as const}]) {
+      hero.hp=hero.max;hero.inv=0;s.mobs=[]
+      const runtime=createFactionRuntime(config.unscaledModifiers)
+      const actor=spawnFactionEnemy(runtime,'shield-guardian',0,0,options)!
+      const liveScale=actor.damage/ENEMY_DEFINITIONS[actor.kind].damage/config.unscaledModifiers.enemyDamage
+      resolveBodyContact(s,hooks,runtime.enemies)
+      expect(hero.max-hero.hp).toBe(Math.round(BALANCE.enemies.contactDamage[actor.kind]*liveScale*config.modifiers.enemyDamage*(actor.affix?BALANCE.enemies.contactEliteMultiplier:1)))
+    }
+  }
+})
+
+it.each(['d0','d1','d2'] as const)('softens only positive legacy contact growth at %s', difficulty => {
   const tuning=BALANCE.enemies
   expect(tuning.contactGrowthFactor).toBeGreaterThanOrEqual(0)
   expect(tuning.contactGrowthFactor).toBeLessThan(1)
-  for (const mode of Object.values(MODES)) {
-    for (const level of [0,4,21,40]) {
+  for(const mode of Object.values(MODES)) {
+    if(difficulty==='d0'&&!['quick','standard','endless','relic-hunt'].includes(mode.id)) continue
+    const config=resolveRunConfig(mode.id,difficulty,true,difficultyIds)
+    for(const elite of [false,true]) for(const level of [0,4,21,40]) {
       const {s,hero}=setup()
-      s.runMode=mode.id
-      const multiplier=mode.modifiers.enemyDamage*(elite?tuning.eliteDamageMultiplier:1)
+      s.runMode=mode.id;s.difficulty=config
+      const multiplier=config.modifiers.enemyDamage*(elite?tuning.eliteDamageMultiplier:1)
       const initial=Math.round(tuning.baseDamage*multiplier)
       const attack=Math.round((tuning.baseDamage+level*tuning.damagePerLevel)*multiplier)
       const actor=mob({type:'golem',elite,dmg:attack})
@@ -192,4 +217,64 @@ it('keeps the additional elite contact premium at ten percent, independently of 
   resolveBodyContact(s,hooks)
   expect(hero.max-hero.hp).toBe(Math.round(tuning.contactDamage.golem*attack/tuning.baseDamage*1.1))
   expect(actor.dmg).toBe(attack)
+})
+
+
+it('uses independent E05 base contact damage without inheriting the active attack increase', () => {
+  const {s,hero}=setup()
+  const runtime=createFactionRuntime()
+  expect(spawnFactionEnemy(runtime,'shield-guardian',0,0,{variant:'spellguard'})).not.toBeNull()
+  resolveBodyContact(s,hooks,runtime.enemies)
+  expect(hero.hp).toBe(hero.max-BALANCE.enemies.spellguardCandidate.contactDamage)
+})
+
+
+it.each([['dark-archer','night-sniper',4],['plague-carrier','corruption-apostle',5]] as const)('preserves independent %s contact tuning', (kind, variant, damage) => {
+  const {s,hero}=setup()
+  const runtime=createFactionRuntime()
+  expect(spawnFactionEnemy(runtime,kind,0,0,{variant})).not.toBeNull()
+  resolveBodyContact(s,hooks,runtime.enemies)
+  expect(hero.hp).toBe(hero.max-damage)
+})
+
+it('uses independent E07 base contact damage without dividing by the legacy Fire Imp attack', () => {
+  const {s,hero}=setup()
+  const runtime=createFactionRuntime()
+  expect(spawnFactionEnemy(runtime,'fire-imp',0,0,{variant:'molten-bomber'})).not.toBeNull()
+  resolveBodyContact(s,hooks,runtime.enemies)
+  expect(hero.hp).toBe(hero.max-BALANCE.enemies.moltenBomberCandidate.contactDamage)
+})
+
+
+it.each([['berserker','ragebreaker',10],['crystal-sentinel','astral-artillery',12]] as const)('uses independent %s contact damage', (kind,variant,damage) => {
+  const {s,hero}=setup()
+  const runtime=createFactionRuntime()
+  expect(spawnFactionEnemy(runtime,kind,0,0,{variant})).not.toBeNull()
+  resolveBodyContact(s,hooks,runtime.enemies)
+  expect(hero.hp).toBe(hero.max-damage)
+})
+
+it.each(['legacy', 'faction'] as const)('records only effective %s body overlap, not active hits or blocked hits', source => {
+  const {s,hero}=setup()
+  const runtime=createFactionRuntime()
+  const enemy=source==='legacy' ? mob({type:'golem'}) : spawnFactionEnemy(runtime,'shield-guardian',0,0)!
+  if ('type' in enemy) s.mobs.push(enemy)
+  hero.hp=Math.min(BALANCE.enemies.contactDamage['shield-guardian'],BALANCE.enemies.contactDamage.golem)/2
+  const remaining=hero.hp
+  resolveBodyContact(s,{...hooks,mitigateIncomingDamage:()=>0},runtime.enemies)
+  expect(s.combatTelemetry.bodyContactDamage).toBe(0)
+  expect(s.combatTelemetry.bodyContactHits).toBe(0)
+  damageHero(s,remaining/2,hooks,'type' in enemy ? enemy : undefined,{contact:true})
+  expect(s.damageTaken).toBe(remaining/2)
+  expect(s.combatTelemetry.bodyContactDamage).toBe(0)
+  expect(s.combatTelemetry.bodyContactHits).toBe(0)
+  hero.inv=0
+  enemy.x=hero.x;enemy.y=hero.y
+  resolveBodyContact(s,hooks,runtime.enemies)
+  expect(hero.hp).toBe(0)
+  expect(s.damageTaken).toBe(remaining)
+  expect(s.combatTelemetry.bodyContactDamage).toBe(remaining/2)
+  expect(s.combatTelemetry.bodyContactHits).toBe(1)
+  resolveBodyContact(s,hooks,runtime.enemies)
+  expect(s.combatTelemetry.bodyContactHits).toBe(1)
 })

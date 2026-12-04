@@ -305,3 +305,126 @@ it('does not preload review textures on the default path', () => {
   expect(Object.values(art).every(pair => !pair.death)).toBe(true)
   expect(assigned).toHaveLength(22)
 })
+
+it('keeps the first drawn original faction death when a candidate sheet decodes late', () => {
+  const s = createState(); resetRun(s); s.W = 900; s.H = 600
+  const runtime = createFactionRuntime()
+  const assets: FactionArtwork['fire-imp'] = { body: loaded(576, 96), telegraph: loaded(96, 96) }
+  const images: Partial<FactionArtwork> = { 'fire-imp': assets }
+  const { ctx, drawn } = createFakeCtx()
+  const defeat = (x: number) => {
+    const actor = spawnFactionEnemy(runtime, 'fire-imp', x, 225)!
+    damageFactionEnemy(runtime, actor, actor.hp * 10, x - 20, 225)
+    cleanupFactionEnemies(runtime)
+    return actor
+  }
+  const original = defeat(150)
+  expect(runtime.fallen).toContain(original)
+  expect(drawLiveFactionArt(ctx, s, runtime, images, 0, 0)).toBe(1)
+  expect(drawn).toEqual([assets.body])
+
+  assets.death = loaded(1254, 1254)
+  original.deathVisual = original.deathVisualTotal! * .45
+  drawn.length = 0
+  expect(drawLiveFactionArt(ctx, s, runtime, images, 0, 0)).toBe(1)
+  expect(drawn).toEqual([assets.body])
+
+  defeat(290)
+  drawn.length = 0
+  expect(drawLiveFactionArt(ctx, s, runtime, images, 0, 0)).toBe(2)
+  expect(drawn).toEqual([assets.body, assets.death])
+})
+
+it('does not lock a corpse to fallback before the first visible draw', () => {
+  const s = createState(); resetRun(s); s.W = 900; s.H = 600
+  const runtime = createFactionRuntime()
+  const assets: FactionArtwork['fire-imp'] = { body: loaded(576, 96), telegraph: loaded(96, 96) }
+  const images: Partial<FactionArtwork> = { 'fire-imp': assets }
+  const { ctx, drawn } = createFakeCtx()
+  const actor = spawnFactionEnemy(runtime, 'fire-imp', -300, 225)!
+  damageFactionEnemy(runtime, actor, actor.hp * 10, -320, 225)
+  cleanupFactionEnemies(runtime)
+  expect(drawLiveFactionArt(ctx, s, runtime, images, 0, 0)).toBe(0)
+  assets.death = loaded(1254, 1254)
+  actor.x = 150
+  expect(drawLiveFactionArt(ctx, s, runtime, images, 0, 0)).toBe(1)
+  expect(drawn).toEqual([assets.death])
+})
+
+it('draws the evolved strip for a D2 variant and its base master for an ordinary actor', () => {
+  const state = createState()
+  resetRun(state)
+  const runtime = createFactionRuntime()
+  state.W = 900
+  state.H = 600
+  const kind = 'shadow-assassin'
+  spawnFactionEnemy(runtime, kind, 100, 100, { variant: 'phantom-hunter' })
+  spawnFactionEnemy(runtime, kind, 150, 100)
+  const variant = loaded(2628, 438)
+  const master = loaded(1536, 1024)
+  const art = { [kind]: { body: loaded(576, 96), telegraph: loaded(96, 96), variantBody: variant, highResBody: master } }
+  const { ctx } = createFakeCtx()
+  const drawn: unknown[] = []
+  ctx.drawImage = image => { drawn.push(image) }
+  expect(drawLiveFactionArt(ctx, state, runtime, art, 0, 0)).toBe(2)
+  expect(drawn).toEqual([variant, master])
+})
+
+
+it('retains a variant actor’s first drawn visual source when its strip decodes late', () => {
+  const s = createState(); resetRun(s); s.W = 900; s.H = 600
+  const runtime = createFactionRuntime()
+  const kind = 'shadow-assassin'
+  const pair: FactionArtwork[typeof kind] = { body: loaded(576, 96), telegraph: loaded(96, 96) }
+  const images = { [kind]: pair }
+  const { ctx, drawn } = createFakeCtx()
+  const first = spawnFactionEnemy(runtime, kind, 100, 150, { variant: 'phantom-hunter' })!
+  expect(drawLiveFactionArt(ctx, s, runtime, images, 0, 0)).toBe(1)
+  const variant = pair.variantBody = loaded(2628, 438)
+  spawnFactionEnemy(runtime, kind, 185, 150, { variant: 'phantom-hunter' })
+  drawn.length = 0
+  expect(drawLiveFactionArt(ctx, s, runtime, images, 0, 0)).toBe(2)
+  expect(drawn).toEqual([pair.body, variant])
+  damageFactionEnemy(runtime, first, first.hp * 10, 80, 150)
+  cleanupFactionEnemies(runtime)
+  drawn.length = 0
+  expect(drawLiveFactionArt(ctx, s, runtime, images, 0, 0)).toBe(2)
+  expect(drawn).toEqual([variant, pair.body])
+})
+
+it('draws candidate Frost Weaver with exact 3× battle cells and leaves the ordinary Frost Wraith on its master', () => {
+  const state = createState()
+  resetRun(state)
+  state.W = 900; state.H = 600
+  const runtime = createFactionRuntime()
+  const kind = 'frost-wraith'
+  const evolved = spawnFactionEnemy(runtime, kind, 100, 100, { variant: 'frost-weaver' })!
+  evolved.state = 'attack'
+  spawnFactionEnemy(runtime, kind, 150, 100)
+  const variant = loaded(2988, 498), master = loaded(1536, 1024)
+  const art = { [kind]: { body: loaded(1368, 228), telegraph: loaded(0, 0), variantBody: variant, highResBody: master } }
+  const { ctx } = createFakeCtx()
+  const drawn: unknown[][] = []
+  ctx.drawImage = (...args: unknown[]) => { drawn.push(args) }
+  expect(drawLiveFactionArt(ctx, state, runtime, art, 0, 0)).toBe(2)
+  expect(drawn.map(args => args[0])).toEqual([variant, master])
+  expect(drawn[0]?.slice(1)).toEqual([1494, 0, 498, 498, -83, -161, 166, 166])
+})
+
+it('keeps the base master during variant decode failure or when native source dimensions are too small', () => {
+  const state = createState()
+  resetRun(state)
+  state.W = 900; state.H = 600
+  const runtime = createFactionRuntime()
+  const kind = 'frost-wraith'
+  spawnFactionEnemy(runtime, kind, 100, 100, { variant: 'frost-weaver' })
+  const master = loaded(1536, 1024)
+  const { ctx } = createFakeCtx()
+  for (const variantBody of [loaded(2976, 496), loaded(0, 0)]) {
+    const art = { [kind]: { body: loaded(1368, 228), telegraph: loaded(0, 0), variantBody, highResBody: master } }
+    const drawn: unknown[] = []
+    ctx.drawImage = image => { drawn.push(image) }
+    expect(drawLiveFactionArt(ctx, state, runtime, art, 0, 0)).toBe(1)
+    expect(drawn).toEqual([master])
+  }
+})

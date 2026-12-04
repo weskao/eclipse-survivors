@@ -9,6 +9,8 @@ export function installGameTouchGuard(root: Document = document): () => void {
     const target = event.target as Node | null
     const element = target?.nodeType === 1 ? target as Element : target?.parentElement
     if (!element || element.closest(NATIVE_TOUCH_TARGETS)) return
+    // Only the marked backdrop itself is a click surface, never its content.
+    if (element.hasAttribute('data-es2-dialog-dismiss-surface')) return
     // Leave native scrolling intact for panels, menus and settings.
     for (let parent: Element | null = element; parent; parent = parent.parentElement) {
       const style = root.defaultView?.getComputedStyle(parent)

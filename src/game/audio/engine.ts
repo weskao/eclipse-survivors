@@ -8,6 +8,7 @@ import { createEs2Score } from './es2/score'
 import type { BossId } from '../content/bosses/definitions'
 import { ATTACK_PRESENTATION } from '../content/bosses/attack-presentation'
 import { createBossAttackAudio } from './boss-attacks'
+import { variantTones } from './es5-variant-sfx'
 import { NOISE_CUES, SFX_COOLDOWN, SFX_CUES, milestoneTones, treasureTones, treasureClaimTones } from './sfx'
 import { isHurtCue, renderHurtSample, type HurtCue } from './hurt-samples'
 import { hallCueKey, renderHallCue, type HallCue } from './hall-upgrade-sample'
@@ -23,16 +24,17 @@ export interface AudioParamLike {
   exponentialRampToValueAtTime(value: number, time: number): unknown
   setTargetAtTime(value: number, time: number, timeConstant: number): unknown
 }
-export interface AudioNodeLike { connect(destination: object): unknown }
+export interface AudioNodeLike { connect(destination: object): unknown; disconnect?(): void }
+interface FiniteAudioNode extends AudioNodeLike { onended?: ((event: Event) => void) | null }
 export interface GainLike extends AudioNodeLike { gain: AudioParamLike }
-export interface OscillatorLike extends AudioNodeLike {
+export interface OscillatorLike extends FiniteAudioNode {
   type: OscillatorType
   frequency: { value: number }
   start(when: number): void
   stop(when: number): void
 }
 export interface BufferLike { getChannelData(channel: number): Float32Array; readonly duration?: number }
-export interface BufferSourceLike extends AudioNodeLike {
+export interface BufferSourceLike extends FiniteAudioNode {
   buffer: BufferLike | null
   loop?: boolean
   start(when: number, offset?: number): void
@@ -86,6 +88,14 @@ const defaultCreateContext = (): AudioContextLike | null => {
   const w: SafariWindow = window
   const Ctor = window.AudioContext ?? w.webkitAudioContext
   return Ctor ? new Ctor() : null
+}
+
+function releaseWhenEnded(source: FiniteAudioNode, ...privateNodes: AudioNodeLike[]): void {
+  source.onended = () => {
+    source.onended = null
+    source.disconnect?.()
+    for (const node of privateNodes) node.disconnect?.()
+  }
 }
 
 const defaultStorage = (): SettingsStorage | null => {
@@ -261,6 +271,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
     v.gain.exponentialRampToValueAtTime(0.0001, at + dur)
     o.connect(v)
     v.connect(bus === 'music' && musicBus ? musicBus : master)
+    releaseWhenEnded(o, v)
     o.start(at)
     o.stop(at + dur + 0.03)
     return o
@@ -301,6 +312,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
     source.connect(filter)
     filter.connect(volume)
     volume.connect(master)
+    releaseWhenEnded(source, filter, volume)
     source.start(now)
     source.stop(now + duration)
   }
@@ -468,7 +480,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
       cinematic.warning(seconds)
     },
     prepareBossAttackAudio(id) { bossAttacks.prepare(id) },
-    playBossAttack(id, stage) { bossAttacks.play(id, stage) },
+    playBossAttack(id, stage, mythic) { bossAttacks.play(id, stage, mythic) },
     cancelBossAttackAudio() { bossAttacks.cancel() },
     playSfx(cue, milestone) {
       const ctx = running()
@@ -506,7 +518,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
           }
           const source = ctx.createBufferSource()
           source.buffer = buffer; source.loop = false
-          source.connect(master); source.start(now)
+          source.connect(master); releaseWhenEnded(source); source.start(now)
           return
         } catch { /* finite layered fallback below */ }
       }
@@ -524,6 +536,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
           source.buffer = buffer
           source.loop = false
           source.connect(master)
+          releaseWhenEnded(source)
           source.start(now)
           return // Never layer generic tones/noise on authored Foley.
         } catch { /* use finite synth fallback only if PCM rendering/playback fails */ }
@@ -554,8 +567,9 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
             gain.gain.value = 1
             gain.connect(master)
             source.connect(gain)
+            releaseWhenEnded(source, gain)
             hallReward = { source, gain, endsAt: now + (buffer.duration ?? buffer.getChannelData(0).length / ctx.sampleRate) }
-          } else source.connect(master)
+          } else { source.connect(master); releaseWhenEnded(source) }
           source.start(now)
           return
         } catch { /* Preserve the finite generic fallback if PCM is unavailable. */ }
@@ -569,12 +583,15 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
           source.buffer = cast
           source.loop = false
           source.connect(master)
+          releaseWhenEnded(source)
           source.start(now)
           heroCastVoices.push({ source, endsAt: now + (cast.duration ?? cast.getChannelData(0).length / ctx.sampleRate) })
           return
         } catch { /* fall back to the bounded original cue */ }
       }
-      const tones = milestone === undefined ? SFX_CUES[cue]
+      const tones = cue === 'es5-variant-warning' || cue === 'es5-variant-release' || cue === 'es5-variant-death'
+        ? variantTones(cue === 'es5-variant-warning' ? 'warning' : cue === 'es5-variant-release' ? 'release' : 'death', milestone ?? -1)
+        : milestone === undefined ? SFX_CUES[cue]
         : cue === 'killStreak' ? milestoneTones(milestone)
         : cue === 'treasureReveal' ? treasureTones(milestone)
         : cue === 'treasureClaim' ? treasureClaimTones(milestone) : SFX_CUES[cue]

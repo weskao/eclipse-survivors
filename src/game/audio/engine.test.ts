@@ -1328,3 +1328,41 @@ describe('opt-in DEV result audio diagnostics', () => {
     } finally { audio.dispose(); log.mockRestore() }
   })
 })
+
+
+it('disconnects finite synth voices and private gains on ended without disconnecting shared buses',()=>{
+  const audio=make();audio.wake()
+  ctx.currentTime=5
+  audio.playSfx('ui')
+  const oscillator=ctx.oscillators[0]!, gain=ctx.gains.at(-1)!
+  expect(oscillator.targets).toEqual([gain])
+  expect(gain.targets).toEqual([ctx.gains[0]])
+  oscillator.finish()
+  expect(oscillator.targets).toEqual([])
+  expect(gain.targets).toEqual([])
+  expect(oscillator.onended).toBeNull()
+  expect(ctx.gains[0]!.targets).toEqual([ctx.destination])
+  expect(ctx.gains[1]!.targets).toEqual([ctx.destination])
+  oscillator.finish()
+  audio.playSfx('hero-select')
+  const source=ctx.sources.at(-1)!
+  expect(source.targets).toEqual([ctx.gains[0]])
+  source.finish()
+  expect(source.targets).toEqual([])
+  expect(source.onended).toBeNull()
+})
+
+it('plays bounded variant cue phrases on the shared SFX bus, not music, and respects mute',()=>{
+  const audio=make();audio.wake();audio.onScreen('play')
+  const count=ctx.oscillators.length,plays=bgm.playCalls
+  audio.playSfx('es5-variant-warning',2)
+  expect(ctx.oscillators.length-count).toBe(3)
+  audio.playSfx('es5-variant-warning',0)
+  expect(ctx.oscillators.length-count).toBe(3)
+  audio.playSfx('es5-variant-release',2)
+  expect(ctx.oscillators.length-count).toBe(6)
+  audio.setSfxVolume(0);ctx.currentTime+=1
+  audio.playSfx('es5-variant-warning',0)
+  expect(ctx.oscillators.length-count).toBe(6)
+  expect(bgm.playCalls).toBe(plays)
+})

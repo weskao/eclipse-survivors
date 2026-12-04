@@ -290,3 +290,47 @@ describe('cloud wallet uses the existing durable v3 writer', () => {
     expect(guest.get().state).toEqual({ ...before, embers: 0 })
   })
 })
+
+
+describe('Stage 02 local difficulty settlement', () => {
+  it('atomically unlocks D2 on a D1 Standard victory and persists the base-only bonus across reload', () => {
+    const storage = memoryStorage()
+    const first = createMetaProgressionStore(storage, 4)
+    const clear = { ...run('d1-clear'), mode: 'standard' as const, seconds: 480 }
+    const locked = first.settle({ stats: { ...clear, id: 'locked' }, difficulty: 'd2' })
+    expect(locked).toMatchObject({ ok: false, reason: 'invalid', rewards: [] })
+    const unlocked = first.settle({ stats: clear, difficulty: 'd1' })
+    expect(unlocked.ok).toBe(true)
+    expect(unlocked.state?.difficultyVeteranUnlocked).toBe(true)
+    const second = createMetaProgressionStore(storage, 4)
+    expect(second.get().state?.difficultyVeteranUnlocked).toBe(true)
+    const stats = { ...clear, id: 'd2-win' }
+    const referenceStorage = memoryStorage()
+    const reference = createMetaProgressionStore(referenceStorage, 4)
+    reference.settle({ stats: clear, difficulty: 'd1' })
+    const ordinary = reference.settle({ stats })
+    const veteran = second.settle({ stats, difficulty: 'd2' })
+    expect(veteran.ok).toBe(true)
+    const runReward = ordinary.rewards.find(r => r.type === 'run')!.embers
+    expect(veteran.rewards.find(r => r.type === 'run')!.embers).toBe(runReward + Math.floor(runReward * .08))
+    expect(veteran.rewards.filter(r => r.type !== 'run')).toEqual(ordinary.rewards.filter(r => r.type !== 'run'))
+    expect(second.settle({ stats, difficulty: 'd2' })).toMatchObject({ ok: false, reason: 'duplicate', rewards: [] })
+    expect(createMetaProgressionStore(storage, 4).get().state?.embers).toBe(veteran.state?.embers)
+  })
+  it('does not unlock on early, failed or legacy clear and never acknowledges an interrupted commit', () => {
+    const storage = memoryStorage()
+    const store = createMetaProgressionStore(storage, 4)
+    const stats = { ...run('early'), mode: 'standard' as const, seconds: 479 }
+    expect(store.settle({ stats, difficulty: 'd1' }).ok).toBe(true)
+    expect(store.settle({ stats: { ...stats, id: 'legacy', seconds: 480 } }).ok).toBe(true)
+    expect(store.get().state?.difficultyVeteranUnlocked).toBeUndefined()
+    const before = store.get()
+    storage.failOn('eclipse-survivors.meta.v4.head')
+    expect(store.settle({ stats: { ...stats, id: 'full', seconds: 480 }, difficulty: 'd1' }).ok).toBe(false)
+    expect(createMetaProgressionStore(storage, 4).get()).toEqual(before)
+    storage.failOn()
+    expect(store.settle({ stats: { ...stats, id: 'full', seconds: 480 }, difficulty: 'd1' }).state?.difficultyVeteranUnlocked).toBe(true)
+    expect(store.reset().state?.difficultyVeteranUnlocked).toBeUndefined()
+    expect(createMetaProgressionStore(storage).settle({ stats, difficulty: 'd1' }).ok).toBe(false)
+  })
+})

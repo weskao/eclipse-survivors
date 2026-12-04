@@ -125,3 +125,14 @@ it('preserves the exact functional warning outline for all attacks at VFX Off an
     expect(JSON.stringify(snapshot)).toBe(before)
   }
 })
+
+it('keeps the original Permafrost safe sector legible with effects and motion off', () => {
+  const f=createFakeCtx();const outline: unknown[]=[]
+  f.ctx.stroke=()=>outline.push([f.ctx.strokeStyle,f.ctx.lineWidth])
+  const t:BossTelegraph={attackId:'rotating-shelter',candidateMove:'permafrost-field',shape:'arena',x:100,y:100,
+    radius:245,innerRadius:0,width:0,length:0,angle:0,safeAngle:Math.PI/4,
+    damage:12,color:'#9cddff',harmless:false,stage:'warning',progress:.5}
+  drawBossTelegraphs(f.ctx,{id:'frost-sovereign',phase:2,telegraphs:[t],projectiles:[]},0,0,true,800,600,
+    undefined,undefined,{quality:'low',reduceFlashing:true,vfxOpacity:0})
+  expect(outline).toEqual([['#efffff',2.6]])
+})

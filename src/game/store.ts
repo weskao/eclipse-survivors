@@ -5,6 +5,7 @@ import { EVOLUTIONS, EVOLUTION_COOLDOWN } from './evolutions'
 import type { AbilityId, GameMode, GameState, Hero, HeroId, JobId, SkillRarity, UpgradeDef, UpgradeId } from './types'
 import type { SpecializationSnapshot } from './content/heroes'
 import type { ObjectiveState } from './content/objectives/evaluator'
+import type { TrialEvaluation, TrialProgress } from './content/objectives/hero-trials'
 import type { MetaState } from './content/meta/state'
 import type { ActiveWorldEvent } from './content/world-events/types'
 import type { WorldEventOption } from './content/world-events/runtime'
@@ -130,12 +131,22 @@ export interface UiState {
   specialChoice: UiTreasureChoice | null
   toastText: string
   toastVisible: boolean
+  evolvedArtStatus?: 'loading' | 'failed'
+  chapterArtStatus?: 'loading' | 'failed'
   /** `#ending` / `#summary` text. */
   ending: string
   summary: string
   runMode: RunModeId
+  /** Present only in explicitly isolated Stage 02 playtests. */
+  previewDifficulty?: import('./content/difficulty/run-config').DifficultyId
+  difficultyUnlocks?: readonly import('./content/difficulty/run-config').DifficultyId[]
+  masteryPreview?: Readonly<{ difficulty: import('./content/difficulty/run-config').MasteryDifficultyId; bossId: import('./content/bosses/definitions').BossId }>
   /** Only actual objective-runtime evidence; null for original four modes. */
   objectiveProgress: ObjectiveState | null
+  endgamePreview?: import('./content/objectives/evaluator').ObjectiveDifficulty
+  mythicRush?: ReturnType<ReturnType<typeof import('./content/objectives/mythic-rush').createMythicRushRuntime>['snapshot']>
+  heroTrialProgress?: TrialProgress | null
+  heroTrialResult?: { evaluation: TrialEvaluation; saved: boolean } | null
   worldEventMarkers: readonly ActiveWorldEvent[]
   worldEventChoice: { event: ActiveWorldEvent; options: readonly WorldEventOption[]; feedback: string | null } | null
   profile: Profile
@@ -154,6 +165,7 @@ export interface GameCommands {
   selectHero(hero: HeroId): void
   activateHeroSpecial(): boolean
   start(): void
+  chooseMythicIntermission?(kind: import('./content/objectives/mythic-rush-reward').RushReward): boolean
   openWorldEvent(id: string): boolean
   chooseWorldEvent(eventId: string, choiceId: string): void
   closeWorldEvent(): void

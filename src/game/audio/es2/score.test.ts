@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ToneFn } from '../music'
-import { createEs2Score, ES2_SCENES } from './score'
+import { createEs2Score, ES2_SCENES, trialScoreScene, difficultyScoreScene, mythicScoreScene, heroTrialScoreScene } from './score'
 
 type Note = { midi: number; at: number; duration: number; gain: number; bus: string }
 const recording = () => {
@@ -12,18 +12,20 @@ const recording = () => {
 }
 
 describe('original adaptive score', () => {
-  it('covers all twelve moods with distinct deterministic phrases', () => {
-    expect(ES2_SCENES).toEqual(['menu', 'exploration', 'combat', 'battle', 'elite', 'boss', 'victory', 'defeat', 'total-eclipse', 'chapter-eclipse-devourer-1', 'chapter-eclipse-devourer-2', 'chapter-eclipse-devourer-3'])
-    const openings = ES2_SCENES.map(scene => {
+  it('covers all thirty-nine moods with distinct deterministic phrases', () => {
+    expect(ES2_SCENES).toEqual(['menu', 'exploration', 'combat', 'battle', 'elite', 'boss', 'victory', 'defeat', 'total-eclipse', 'chapter-eclipse-devourer-1', 'chapter-eclipse-devourer-2', 'chapter-eclipse-devourer-3', 'shattered-heaven', 'chapter-celestial-archon-1', 'chapter-celestial-archon-2', 'chapter-celestial-archon-3', 'apex-fair', 'apex-hero', 'apex-mythic', 'apex-daily', 'intermission', 'abyss-endless', 'chaos', 'adventurer', 'veteran', 'mythic-abyss-monarch-1', 'mythic-abyss-monarch-2', 'mythic-abyss-monarch-3', 'mythic-frost-sovereign-1', 'mythic-frost-sovereign-2', 'mythic-frost-sovereign-3', 'mythic-infernal-titan-1', 'mythic-infernal-titan-2', 'mythic-infernal-titan-3', 'mythic-eclipse-seraph-1', 'mythic-eclipse-seraph-2', 'mythic-eclipse-seraph-3', 'hero-trial', 'build-lab'])
+    const openings = new Map<string, string>()
+    for (const scene of ES2_SCENES) {
       const { notes, tone } = recording()
       const score = createEs2Score()
       score.change(scene, 0)
       score.schedule(0, tone, 1)
       expect(notes.length).toBeGreaterThan(0)
       expect(notes.every(n => n.bus === 'music')).toBe(true)
-      return notes.map(n => n.midi).join(',')
-    })
-    expect(new Set(openings).size).toBe(ES2_SCENES.length)
+      const pitches = notes.map(n => n.midi).join(',')
+      expect(openings.get(pitches), `First chord of ${scene} collides with ${openings.get(pitches)}`).toBeUndefined()
+      openings.set(pitches, scene)
+    }
   })
 
   it('crossfades old and new themes without an abrupt gain jump', () => {
@@ -84,4 +86,71 @@ describe('original adaptive score', () => {
     score.schedule(0.5, tone, 0.4)
     expect(notes.every(n => n.gain <= 0.14 * 0.4)).toBe(true)
   })
+})
+
+
+it('selects only the active trial score, preserves normal play and prioritizes a live boss', () => {
+  expect(trialScoreScene("boss", "apex-mythic-v1")).toBe("boss")
+  expect(trialScoreScene("combat", "apex-fair-v1")).toBe("apex-fair")
+  expect(trialScoreScene("calm", "apex-hero-v1")).toBe("apex-hero")
+  expect(trialScoreScene("calm", "apex-mythic-v1")).toBe("apex-mythic")
+  expect(trialScoreScene("combat", "apex-daily-v1")).toBe("apex-daily")
+  expect(trialScoreScene("combat", undefined)).toBe("combat")
+  expect(trialScoreScene("calm", "unknown")).toBe("exploration")
+})
+
+it.each(['intermission','abyss-endless','chaos'] as const)('scores %s with bounded music-only scheduling and no duplicate beat',scene=>{
+  const {notes,tone}=recording(),score=createEs2Score()
+  score.change(scene,0);score.schedule(0,tone,1)
+  const n=notes.length
+  expect(n).toBeGreaterThan(0)
+  expect(notes.every(note=>note.bus==='music'&&Number.isFinite(note.midi)&&note.gain<=.14)).toBe(true)
+  score.schedule(.01,tone,1);expect(notes).toHaveLength(n)
+  score.schedule(100,tone,1);expect(notes.length-n).toBeLessThanOrEqual(20)
+})
+
+it('keeps D1 and ordinary boss music unchanged, and scores explicit D0/D2 runs',()=>{
+  expect(difficultyScoreScene('calm', 'd0')).toBe('adventurer')
+  expect(difficultyScoreScene('combat', 'd2')).toBe('veteran')
+  expect(difficultyScoreScene('boss', 'd2')).toBe('boss')
+  expect(difficultyScoreScene('calm', 'd1')).toBe('exploration')
+  expect(difficultyScoreScene('combat', 'd1')).toBe('combat')
+  expect(difficultyScoreScene('calm', undefined)).toBe('exploration')
+})
+
+it('selects authored mythic phases only in explicitly enabled encounters',()=>{
+  expect(mythicScoreScene(true, 'abyss-monarch', 1)).toBe('mythic-abyss-monarch-1')
+  expect(mythicScoreScene(false, 'abyss-monarch', 1)).toBeUndefined()
+  expect(mythicScoreScene(true, 'abyss-monarch', 2)).toBe('mythic-abyss-monarch-2')
+  expect(mythicScoreScene(false, 'abyss-monarch', 2)).toBeUndefined()
+  expect(mythicScoreScene(true, 'abyss-monarch', 3)).toBe('mythic-abyss-monarch-3')
+  expect(mythicScoreScene(false, 'abyss-monarch', 3)).toBeUndefined()
+  expect(mythicScoreScene(true, 'frost-sovereign', 1)).toBe('mythic-frost-sovereign-1')
+  expect(mythicScoreScene(false, 'frost-sovereign', 1)).toBeUndefined()
+  expect(mythicScoreScene(true, 'frost-sovereign', 2)).toBe('mythic-frost-sovereign-2')
+  expect(mythicScoreScene(false, 'frost-sovereign', 2)).toBeUndefined()
+  expect(mythicScoreScene(true, 'frost-sovereign', 3)).toBe('mythic-frost-sovereign-3')
+  expect(mythicScoreScene(false, 'frost-sovereign', 3)).toBeUndefined()
+  expect(mythicScoreScene(true, 'infernal-titan', 1)).toBe('mythic-infernal-titan-1')
+  expect(mythicScoreScene(false, 'infernal-titan', 1)).toBeUndefined()
+  expect(mythicScoreScene(true, 'infernal-titan', 2)).toBe('mythic-infernal-titan-2')
+  expect(mythicScoreScene(false, 'infernal-titan', 2)).toBeUndefined()
+  expect(mythicScoreScene(true, 'infernal-titan', 3)).toBe('mythic-infernal-titan-3')
+  expect(mythicScoreScene(false, 'infernal-titan', 3)).toBeUndefined()
+  expect(mythicScoreScene(true, 'eclipse-seraph', 1)).toBe('mythic-eclipse-seraph-1')
+  expect(mythicScoreScene(false, 'eclipse-seraph', 1)).toBeUndefined()
+  expect(mythicScoreScene(true, 'eclipse-seraph', 2)).toBe('mythic-eclipse-seraph-2')
+  expect(mythicScoreScene(false, 'eclipse-seraph', 2)).toBeUndefined()
+  expect(mythicScoreScene(true, 'eclipse-seraph', 3)).toBe('mythic-eclipse-seraph-3')
+  expect(mythicScoreScene(false, 'eclipse-seraph', 3)).toBeUndefined()
+  expect(mythicScoreScene(true,'unknown',1)).toBeUndefined()
+  expect(mythicScoreScene(true,'abyss-monarch',4)).toBeUndefined()
+})
+
+it('scores only the active hero trial or isolated build lab',()=>{
+  expect(heroTrialScoreScene("boss", true, true)).toBe("boss")
+  expect(heroTrialScoreScene("combat", true, false)).toBe("hero-trial")
+  expect(heroTrialScoreScene("calm", false, true)).toBe("build-lab")
+  expect(heroTrialScoreScene("combat", false, false)).toBe("combat")
+  expect(heroTrialScoreScene("calm", false, false)).toBe("exploration")
 })

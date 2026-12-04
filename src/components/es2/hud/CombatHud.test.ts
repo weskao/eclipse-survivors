@@ -302,3 +302,20 @@ it('uses unique authored phase sigils for all four bosses', async () => {
   }
   expect(paths.size).toBe(4)
 })
+
+it('keeps the compact mode countdown outside the closed information drawer', async () => {
+  const wrapper = mount(CombatHud, {
+    attachTo: document.body,
+    props: { active: true, canReturnHome: true, choice: 'ranger', hud: equipped, actions: { pause: vi.fn(), settings: vi.fn() } },
+    slots: { 'compact-mode-progress': '<small data-test-rotation>Next mutation</small>' },
+  })
+  instances.push(wrapper)
+  const drawer = wrapper.get('[data-es2-info-panel]')
+  expect(wrapper.get('[data-es2-info-toggle]').attributes('aria-expanded')).toBe('false')
+  expect(wrapper.get('[data-es5-compact-rotation]').get('[data-test-rotation]').text()).toBe('Next mutation')
+  expect(drawer.find('[data-es5-compact-rotation]').exists()).toBe(false)
+  await wrapper.get('[data-es2-info-toggle]').trigger('click')
+  expect(wrapper.find('[data-es5-compact-rotation]').exists()).toBe(false)
+  await wrapper.setProps({ active: false })
+  expect(wrapper.find('[data-es5-compact-rotation]').exists()).toBe(false)
+})

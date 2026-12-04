@@ -1,23 +1,33 @@
+import type { EnemyRigKind, EnemyRigReview } from './render/enemy-skeleton-review'
 import { shallowReactive } from 'vue'
 import { accountStorage } from '../cloud/account-storage'
 import { cloudRuntime } from '../cloud/cloud-runtime'
 import type { CloudWallet } from '../cloud/wallet-policy'
 import { createProfileStore, type ProfileStore } from '../meta/profile'
-import { MODES, isObjectiveModeId } from '../meta/modes'
+import { MODES, getMode, isObjectiveModeId } from '../meta/modes'
+import { createApexHostChallenge, type ApexHostRequest } from './content/difficulty/apex'
+import { readApexPersonalBest, recordApexPersonalBest } from '../meta/apex-records'
+import type { RunBest } from '../meta/types'
+import { difficultyIds, resolveDifficultyPreview, resolveMasteryScreening, resolveRunConfig, type DifficultyId, type MasteryDifficultyId } from './content/difficulty/run-config'
 import type { RunStats, RunModeId, PermanentUpgrade, CosmeticId } from '../meta/types'
 import { loadArtwork, BGM_URL, type Artwork } from './art'
 import { mergeMonsterKills, runMonsterKills } from './monster-catalog'
 import { createAudioSystem } from './audio/engine'
+import { chapterPreviewSettings } from './chapter-preview-settings'
 import { BOSS_PHASE_PALETTE } from './audio/boss-phase-sample'
 import { createEs2AudioAdapter } from './audio/es2/adapter'
+import { difficultyScoreScene, trialScoreScene, mythicScoreScene, heroTrialScoreScene } from './audio/es2/score'
 import type { AudioSystem } from './audio/types'
 import { attack, damageHero, dash as heroDash, hit } from './combat'
 import { clearHeroImpact, healthCriticalVersion, rollIncomingCritical, sampleHeroImpact } from './health-impact'
 import { getFiringOrigin } from './weapon-geometry'
 import { BALANCE } from './config'
-import { countLivingEnemies, finishBossTiming } from './combat-telemetry'
+import { countLivingEnemies, finishBossTiming, healHero } from './combat-telemetry'
 import { JOB, MAX_BATTLE_FRAME_STEP, SCENE_SECONDS } from './constants'
 import { createEclipseWorld } from './content/chapters/eclipse-world'
+import { createChapterWorld } from './content/chapters/world'
+import { createChapterEncounterActor } from './content/chapters/actor'
+import type { ChapterBattlePresentation } from './content/chapters/battle-presentation'
 import { createContentRegistry, type ContentRegistry } from './content/registry'
 import { createHeroRosterAdapter, HERO_DEFINITIONS, isSpecializationId, type HeroSpecializationAdapter } from './content/heroes'
 import { createClassicHeroActive, type ClassicHeroActive } from './content/heroes/classic-active'
@@ -27,38 +37,44 @@ import { BOSS_DEFINITIONS, type BossId } from './content/bosses/definitions'
 import { getBossArrivalWarning, type BossArrivalWarning } from './bosses/countdown'
 import { createBossEncounterController } from './content/bosses/controller'
 import { createBossEncounterPack } from './content/packs/bosses'
+import { createMythicRushRuntime } from './content/objectives/mythic-rush'
+import { commitRushReward, type RushReward } from './content/objectives/mythic-rush-reward'
 import { createObjectiveRuntime, type ObjectiveRuntime } from './content/objectives/runtime'
+import { evaluateHeroTrial, getHeroTrialCriteria, getHeroTrialDefinition, getHeroTrialEncounter, projectHeroTrialProgress, type HeroTrialId, type HeroTrialTier } from './content/objectives/hero-trials'
 import { createLiveWorldEvents, type LiveWorldEvents } from './content/world-events/runtime'
+import { CHAPTER_III_EVENT_DEFINITIONS, WORLD_EVENT_DEFINITIONS } from './content/world-events/definitions'
 import { createMetaProgressionStore } from './content/meta/store'
 import { hallFeature } from './content/meta/hall-feature'
 import { hallAttackDelay, hallCritBonus, installHallRun } from './content/meta/hall-runtime'
+import { cloneHall, validHall, type HallProgress } from './content/meta/hall-state'
 import { HALL_UPGRADE, hallRankVariant } from './audio/hall-upgrade-sample'
 import { attunementCelebrationVariant, talentCelebrationVariant, researchCelebrationVariant } from './audio/hall-research-cue'
 import { createUnlockedPlaytestMetaStorage, createUnlockedPlaytestProfileStorage } from './content/meta/dev-unlocked'
 import type { ContentPack } from './content/contracts'
 import { RELIC_BY_ID, summarizeRelicInventory, type RelicId } from './content/relics/catalog'
-import { calculateRelicAttack, calculateRelicIncoming, claimTreasure, declineTreasure, inventorySnapshot, openTreasure, rerollTreasure, relicBonuses, tickRelicRecovery } from './content/relics/runtime'
+import { acquireRelic, calculateRelicAttack, calculateRelicIncoming, claimTreasure, declineTreasure, inventorySnapshot, openTreasure, rerollTreasure, relicBonuses, tickRelicRecovery } from './content/relics/runtime'
 import { trySpawnEvent } from './events'
 import { burst, impact } from './fx'
 import { emitCombatVfx, followHeroSpecialFx } from './content/packs/combat-vfx'
 import { EVOLUTIONS } from './evolutions'
 import { moveVector, PREVENT_DEFAULT_KEYS, upgradeKeyIndex, type KeyState } from './input'
-import { minmax, random } from './math'
+import { minmax, random, seeded, withRandom } from './math'
 import { addXp, applyUpgrade, pickUpgrades } from './progression'
 import { createRenderAssets, drawFrame, drawMiniMap, preloadCombatArt, type BossRigQaFrame, type RenderAssets } from './render'
 import { createPixiVfxBridge, type PixiVfxBridge, type PixiVfxStats } from './render/pixi-vfx/bridge'
 import { bossRigCandidateIdFor, supportsBossP2ArtQa, type BossRigCandidateId } from './render/pixi-vfx/boss-rig'
 import { createFactionBridge } from './content/enemies/integration'
-import { loadFactionDeathReviewArt, loadProductionFactionArt } from './render/es2/production-factions'
+import { ENEMY_DEFINITIONS, type FactionKind } from './content/enemies/definitions'
+import { loadFactionDeathReviewArt, loadFactionVariantReviewArt, loadProductionFactionArt } from './render/es2/production-factions'
 import { directionalAnimationsEnabled, loadProductionHeroes } from './render/es2/production-heroes'
 import { markHeroSpecialAnimation, peekHeroVisualPose, sampleHeroAttackPrep, type HeroAnimation, type HeroPose } from './render/animation'
 import { loadWorldRuntimeImages } from './render/es2/production-world'
 import { sceneIndexAt, setScene } from './scene'
-import { spawnOpeningWave, spawnMob, tickSpawning } from './spawn'
+import { spawnOpeningWave, spawnMob, tickSpawning, clearSpawnPoint } from './spawn'
 import { createWaveDirector, type WaveDirector } from './content/director'
 import { pointIsClear } from './world'
 import { actorPose, createState, currentSceneInfo, resetRun, type Pose } from './state'
-import { step } from './step'
+import { combatCameraTargetX, step } from './step'
 import { emptyHud, equippedSkillHud, snapshotResultSkills, type GameCommands, type UiState } from './store'
 import { resolveObstacleCollision } from './world'
 import type { AbilityId, ContentEvent, ContentId, EvolutionId, GameHooks, GameMode, GameState, Hero, HeroId, JobId, Mob, MoveInput, Point, Shot, UpgradeId, WorldEvent } from './types'
@@ -107,6 +123,10 @@ function bossRigQaEnabled(): boolean {
     new URLSearchParams(window.location.search).get('es4HeroRigQa') === '1'
 }
 
+function automaticBattleRigsQa(): boolean {
+  return bossRigQaEnabled() && new URLSearchParams(window.location.search).get('es4BossRigManualQa') !== '1'
+}
+
 function bossRigDeathQaEnabled(): boolean {
   return bossRigQaEnabled() && new URLSearchParams(window.location.search).get('es4BossDeathQa') === '1'
 }
@@ -129,6 +149,9 @@ export interface TestApi {
   readonly audio: boolean
   readonly music: boolean
   readonly time: number
+  readonly chapterBossQa?: {id:string;phase:number;hp:number;warning:string|null;damageTaken:number;legacy:boolean;score:string|null}
+  stageChapterBossQa(): boolean
+  hitChapterBossQa(fraction?: number): boolean
   level(): void
   /** Stage an evolution for browser capture without changing normal play. */
   prepareEvolution(id: EvolutionId): void
@@ -155,6 +178,9 @@ export interface TestApi {
   stageBossRigCandidateQa(id: BossId, phase: 1 | 2 | 3): boolean
   /** DEV only: fixed wide inspection framing. It never resets a fight. */
   readonly bossRigWideQa: boolean
+  readonly bossRigAutoQa: boolean
+  stageBattleRigCoverageQa(): boolean
+  readonly battleRigQa: { readonly hero: boolean; readonly enemies: Readonly<Partial<Record<EnemyRigKind, number>>> } | null
   setBossRigWideQa(wide: boolean): boolean
   /** One ordinary nonlethal combat hit, only in a staged DEV encounter. */
   captureBossRigHurtQa(id: BossId, phase: 1 | 2 | 3): { before: number; after: number; poiseBreak: boolean } | null
@@ -169,7 +195,7 @@ export interface TestApi {
   /** DEV art capture only: stage a real East target and invoke normal combat. */
   prepareHeroArtEastAttack(): boolean
   /** DEV-only capture setup, uses genuine spawned enemies and ordinary Q input. */
-  prepareHeroActiveVideo(): boolean
+  prepareHeroActiveVideo(scene?: 'combat' | 'movement'): boolean
   /** DEV review only: aim an ordinary strike, or arrange a target for normal Q/HUD input. */
   prepareHeroRigAction(direction: number, mode: HeroRigActionMode): boolean
   /** DEV review only: prime aim, then let the normal cooldown and attack run. */
@@ -192,7 +218,19 @@ declare global {
   interface Window { __test?: TestApi }
 }
 
+export type ApexHostInput = ApexHostRequest & {
+  /** Host supplies the active local guest/account scope; never inferred from wallet. */
+  readonly recordStorage?: Pick<Storage, 'getItem' | 'setItem'>
+}
+
 export interface Engine extends GameCommands {
+  /** Preview-only chapter host; its on-screen settings must not modify normal play. */
+  readonly chapterSandbox?: true
+  readonly apexChallenge?: NonNullable<ReturnType<typeof createApexHostChallenge>>
+  readonly apexPersonalBest?: RunBest | null
+  /** Explicit isolated DEV training commands; never present in production. */
+  readonly startHeroTrial?: (tier?: HeroTrialTier) => boolean
+  readonly buildLab?: { configureHall(progress: HallProgress): boolean; upgrade(id: AbilityId): boolean; spawnTarget(type: Exclude<import('./types').MobType, 'boss'> | FactionKind | BossId): boolean; reset(): boolean; finish(): void }
   readonly cloudWallet?: {
     select(uid: string | null): boolean
     apply(wallet: CloudWallet, expectedBalance: number, preserveBalance: boolean): boolean
@@ -201,6 +239,8 @@ export interface Engine extends GameCommands {
     /** Moves the guest snapshot into the selected account, then empties the guest wallet. */
     adopt(wallet: CloudWallet): boolean
   }
+  /** Isolated candidate selection only; absent in ordinary builds. */
+  selectDifficulty?(difficulty: DifficultyId): void
   readonly contentRegistry: ContentRegistry
   setVisualPresentationPolicy(policy: VisualPresentationPolicy): void
   /** Only active in development with ?content-showcase=1. */
@@ -228,7 +268,28 @@ function createBgm(source: string): HTMLAudioElement {
 
 const pad2 = (n: number): string => String(n).padStart(2, '0')
 
-export function createEngine(opts: { audio?: AudioSystem; profileStore?: ProfileStore; contentPacks?: readonly ContentPack[]; eclipseScreening?: true } = {}): Engine {
+export function createEngine(opts: { audio?: AudioSystem; profileStore?: ProfileStore; contentPacks?: readonly ContentPack[]; eclipseScreening?: true; chapterScreening?: true; apex?: ApexHostInput; buildLab?: true; heroTrials?: true; diagnosticDamageSources?: boolean; screeningDifficulty?: DifficultyId; screeningVariantShare?: number; endgameScreening?: true; difficultyScreening?: 'preview' | 'progression'; masteryScreening?: { difficulty: MasteryDifficultyId; bossId: BossId; oaths?: readonly string[] } } = {}): Engine {
+  // The unlocked mode exists only in Vite dev, and uses disposable saves.
+  // Even a build with VITE_ES2_UNLOCKED=1 cannot enable it in production.
+  const unlockedPlaytest = import.meta.env.DEV && import.meta.env.VITE_ES2_UNLOCKED === '1'
+  const runtime = cloudRuntime()
+  const emulator = runtime.mode === 'emulator'
+  const hall = hallFeature()
+  if (opts.apex && (!unlockedPlaytest || !hall.playable || emulator || opts.profileStore || opts.contentPacks))
+    throw new Error('Apex requires isolated DEV Hall storage and canonical content')
+  const apex = opts.apex ? createApexHostChallenge(opts.apex) : null
+  if (opts.apex && !apex) throw new Error('Invalid Apex challenge')
+  const mythic = apex && 'bossId' in apex ? apex : null
+  let mythicBossActor: import('./types').Mob | null = null
+  let mythicCleared = false
+  const requestedMastery = opts.masteryScreening ?? (!opts.apex && !opts.chapterScreening && !opts.eclipseScreening && !opts.endgameScreening && !opts.difficultyScreening && import.meta.env.DEV && import.meta.env.VITE_ES5_MASTERY_TIER
+    ? { difficulty: import.meta.env.VITE_ES5_MASTERY_TIER as MasteryDifficultyId,
+      bossId: (import.meta.env.VITE_ES5_MASTERY_BOSS || 'abyss-monarch') as BossId,
+      oaths: (import.meta.env.VITE_ES5_MASTERY_OATHS || '').split(',').map((id: string) => id.trim()).filter(Boolean) } : undefined)
+  if (requestedMastery && (!unlockedPlaytest || !hall.playable || emulator || opts.profileStore || opts.contentPacks || opts.screeningDifficulty !== undefined || apex || opts.endgameScreening || opts.difficultyScreening))
+    throw new Error('Mastery screening requires isolated DEV Hall storage and canonical content')
+  const mastery = requestedMastery ? resolveMasteryScreening(requestedMastery.difficulty, requestedMastery.bossId, requestedMastery.oaths) : null
+  if (requestedMastery && !mastery) throw new Error('Invalid mastery screening')
   const s = createState()
   const requestedPacks = opts.contentPacks ?? CONTENT_PACKS
   const relicsEnabled = requestedPacks.some(pack => pack.id === 'relics')
@@ -242,38 +303,83 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         hud()
       } else if (event.type === 'death') ui.bossPhaseReveal = null
       else if (event.type === 'warning' || event.type === 'attack')
-        audio.playBossAttack?.(event.attack, event.type === 'warning' ? 'warning' : 'release')
+        audio.playBossAttack?.(event.attack, event.type === 'warning' ? 'warning' : 'release', event.warningSeconds === undefined ? undefined : { phase: event.phase, warningSeconds: event.warningSeconds })
     },
     cancelAttackAudio: () => audio.cancelBossAttackAudio?.(),
-  }) : null
+  }, mythic ? { mythicBoss: mythic.bossId } : mastery ? { sequentialPhases: true, masteryHealthCandidate: true, mythicPatterns: true } : {}) : null
   const contentRegistry = createContentRegistry(
     bosses ? requestedPacks.map(pack => pack.id === 'bosses' ? createBossEncounterPack(bosses) : pack) : requestedPacks,
     random,
   )
-  const bossIds = Object.keys(BOSS_DEFINITIONS) as BossId[]
-  const factions = requestedPacks.some(pack => pack.id === 'factions') ? createFactionBridge({ random }) : null
+  const bossIds = mythic ? [mythic.bossId] : mastery ? [mastery.bossId] : Object.keys(BOSS_DEFINITIONS) as BossId[]
+  const factions = requestedPacks.some(pack => pack.id === 'factions') ? createFactionBridge({ random, candidateVariantShare: opts.screeningVariantShare }) : null
   let bossSequence = 0
+  const nextTimedBoss = (state: GameState) => state.heroTrialEncounter?.boss ?? bossIds[bossSequence % bossIds.length]!
   const bossAdapter = bosses ? {
     spawn(state: GameState, hooks: GameHooks): void {
-      const id = bossIds[bossSequence % bossIds.length]!
+      const id = nextTimedBoss(state)
       const hero = state.hero
       if (!hero) return
       const spawned = bosses.spawn(state, id, { x: hero.x + 245, y: hero.y }, hooks)
       if (spawned) {
-        bossSequence++
+        if (!state.heroTrialEncounter) bossSequence++
         hooks.message(`⚠ ${BOSS_DEFINITIONS[id].title} 降臨！`)
       }
     },
     tick(state: GameState, dt: number, hooks: GameHooks): void { bosses.tick(state, dt, hooks) },
   } : undefined
-  // The unlocked mode exists only in Vite dev, and uses disposable saves.
-  // Even a build with VITE_ES2_UNLOCKED=1 cannot enable it in production.
-  const unlockedPlaytest = import.meta.env.DEV && import.meta.env.VITE_ES2_UNLOCKED === '1'
-  const runtime = cloudRuntime()
-  const emulator = runtime.mode === 'emulator'
-  const hall = hallFeature()
   const eclipseScreening=opts.eclipseScreening===true || (import.meta.env.DEV&&import.meta.env.VITE_ES5_CHAPTER_IV==='1')
   if(eclipseScreening&&(!unlockedPlaytest||!hall.playable||emulator||opts.profileStore||opts.contentPacks))throw Error('Chapter IV requires isolated DEV Hall storage and canonical content')
+  const chapterScreening=opts.chapterScreening===true || (import.meta.env.DEV&&import.meta.env.VITE_ES5_CHAPTER_III==='1')
+  if(chapterScreening&&(!unlockedPlaytest||!hall.playable||emulator||opts.profileStore||opts.contentPacks))throw Error('Chapter III requires isolated DEV Hall storage and canonical content')
+  if(chapterScreening && eclipseScreening) throw Error('Choose only one chapter sandbox')
+  const chapterSandbox=chapterScreening || eclipseScreening
+  let chapterArt: ChapterBattlePresentation['body'] | undefined
+  const chapterBattleId=chapterScreening?'celestial-archon':eclipseScreening?'eclipse-devourer':null
+  const chapterActor = import.meta.env.DEV && import.meta.env.VITE_ES5_INTEGRATED === '1' && chapterBattleId
+    ? createChapterEncounterActor({ id:chapterBattleId, artReady:()=>!!chapterArt }) : undefined
+  const battleBossAdapter = chapterActor?.adapter ?? bossAdapter
+  const chapterQaEnabled=()=>import.meta.env.DEV && !!chapterActor && typeof window!=='undefined' &&
+    new URLSearchParams(window.location.search).get('es5ChapterBossQa')==='1'
+  if ((apex || mastery) && chapterSandbox) throw Error('Choose only one isolated playtest mode')
+
+  const recordStorage = opts.apex?.recordStorage
+  let apexBest = apex && recordStorage ? readApexPersonalBest(recordStorage, apex) : null
+  let apexRng = apex ? seeded(apex.seed) : null
+  function scoped<Args extends unknown[], Result>(action: (...args: Args) => Result): (...args: Args) => Result {
+    if (!apex) return action
+    return (...args) => withRandom(apexRng!, () => action(...args))
+  }
+  if (opts.screeningVariantShare !== undefined && (opts.screeningDifficulty !== 'd2' || !Number.isFinite(opts.screeningVariantShare) || opts.screeningVariantShare < 0 || opts.screeningVariantShare > 1))
+    throw new Error('Variant screening requires D2 and a finite share between zero and one')
+  if (opts.screeningVariantShare !== undefined && (opts.contentPacks || opts.endgameScreening || opts.difficultyScreening || apex || mastery || chapterSandbox))
+    throw new Error('Variant screening requires one isolated DEV expedition')
+  if (opts.screeningDifficulty !== undefined && (!unlockedPlaytest || !hall.playable || emulator || opts.profileStore || apex || chapterSandbox))
+    throw new Error('Difficulty screening requires isolated DEV Hall storage')
+  const difficultyEnabled = unlockedPlaytest && hall.playable && !emulator && !opts.profileStore && !opts.contentPacks && opts.screeningDifficulty === undefined && !opts.endgameScreening && !opts.buildLab && !opts.heroTrials && !apex && !mastery && !chapterSandbox
+  if (opts.difficultyScreening && !difficultyEnabled)
+    throw new Error('Difficulty selection requires isolated DEV Hall storage and canonical content')
+  const difficultyMode = opts.difficultyScreening ?? (import.meta.env.VITE_ES5_ASCENSION === '2' ? 'progression' : import.meta.env.VITE_ES5_ASCENSION === '1' ? 'preview' : undefined)
+  const difficultyPreview = difficultyEnabled && difficultyMode === 'preview'
+  const difficultyProgression = difficultyEnabled && difficultyMode === 'progression'
+  const difficultySelection = difficultyPreview || difficultyProgression
+  const difficultyStorage = difficultyProgression ? (() => {
+    try { return accountStorage(localStorage, 'guest', 'es5.stage02.difficulty') } catch { return null }
+  })() : null
+  const canScreenEndgame = unlockedPlaytest && hall.playable && !emulator && !opts.profileStore
+    && !opts.contentPacks && opts.screeningDifficulty === undefined && !apex && !mastery && !chapterSandbox && !difficultySelection && !opts.buildLab && !opts.heroTrials
+  if (opts.endgameScreening && !canScreenEndgame)
+    throw new Error('Endgame screening requires isolated DEV Hall storage and canonical content')
+  const endgameEnabled = canScreenEndgame && (opts.endgameScreening || import.meta.env.VITE_ES5_ENDGAME === '1')
+  let endgameActive = false
+  const buildLab = opts.buildLab === true
+  const trialPreview = unlockedPlaytest && hall.playable && !!bosses && !!factions && !emulator && !opts.profileStore && !opts.contentPacks && !buildLab && !apex && !mastery && !chapterSandbox && !opts.endgameScreening && !opts.difficultyScreening && opts.screeningDifficulty === undefined
+  let activeTrial: HeroTrialId | null = null
+  let trialReturnMode: RunModeId | null = null
+  let labHall: HallProgress | null = null
+  if (buildLab && (!unlockedPlaytest || !hall.playable || emulator || opts.profileStore || opts.contentPacks || apex || mastery || chapterSandbox || opts.endgameScreening || opts.difficultyScreening || opts.screeningDifficulty !== undefined || opts.heroTrials))
+    throw new Error('Build Lab requires isolated DEV Hall storage')
+  if (opts.heroTrials && !trialPreview) throw new Error('Hero Trials require isolated DEV Hall storage')
   const namespace = emulator ? 'emulator.' + runtime.projectId : 'account'
   const scopedStorage = (uid: string | null) => {
     if (!uid && !emulator) return undefined
@@ -281,8 +387,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   }
   // Unlocked test profiles remain in memory even when authenticated. A dedicated
   // demo project owns their test currency; live phone sign-in is identity-only.
-  const guestProfileStorage = unlockedPlaytest ? createUnlockedPlaytestProfileStorage() : scopedStorage(null)
-  const guestMetaStorage = unlockedPlaytest ? createUnlockedPlaytestMetaStorage(undefined, hall.playable) : scopedStorage(null)
+  const guestProfileStorage = difficultyProgression ? difficultyStorage : unlockedPlaytest ? createUnlockedPlaytestProfileStorage() : scopedStorage(null)
+  const guestMetaStorage = difficultyProgression ? difficultyStorage : unlockedPlaytest ? createUnlockedPlaytestMetaStorage(undefined, hall.playable) : scopedStorage(null)
   const unlockedAccounts = new Map<string, { profile: ReturnType<typeof createUnlockedPlaytestProfileStorage>; meta: ReturnType<typeof createUnlockedPlaytestMetaStorage> }>()
   let profileStore = opts.profileStore ?? createProfileStore(guestProfileStorage)
   // Injected legacy stores are retained for existing compatibility tests.
@@ -319,6 +425,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     id, [1, 2, 3].map(phase => import.meta.env.BASE_URL + 'audio/boss/' + id + '-p' + phase + '.mp3') as [string, string, string],
   ]))
   const audio = opts.audio ?? createAudioSystem({
+    storage: chapterSandbox ? chapterPreviewSettings : buildLab ? null : undefined,
     bgm: createBgm(BGM_URL),
     menuBgm: createBgm(`${import.meta.env.BASE_URL}audio/eclipse-overture.wav`),
     bossTracks: bossTrackUrls,
@@ -350,7 +457,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         }
       },
     }) : null
-  const settingsStorage = eclipseScreening?null:(() => { try { return localStorage } catch { return null } })()
+  const settingsStorage = (buildLab || chapterSandbox || apex || mastery || opts.screeningVariantShare !== undefined) ?null:difficultyProgression ? difficultyStorage : (() => { try { return localStorage } catch { return null } })()
   type SelectionKey = 'eclipseSelectedHero' | 'eclipseSelectedRunMode'
   const pendingSelectionWrites = new Set<SelectionKey>()
   // A failed write must not replace a newer in-memory choice with stale storage on Home.
@@ -382,10 +489,16 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   }
   // Restore silently: reopening the page is not a player gesture or a new selection.
   function restoreMenuSelection(): void {
+    if (apex) {
+      if (!canSelectHero(apex.snapshot.hero)) throw new Error('Invalid Apex hero')
+      applyHeroChoice(apex.snapshot.hero)
+      s.runMode = 'standard'
+      return
+    }
     const hero = readSelection('eclipseSelectedHero', s.heroId)
-    const mode = readSelection('eclipseSelectedRunMode', s.runMode)
+    const mode = buildLab ? 'endless' : readSelection('eclipseSelectedRunMode', s.runMode)
     applyHeroChoice(canSelectHero(hero) ? hero : 'knight')
-    s.runMode = eclipseScreening?'standard':isRunModeId(mode) ? mode : 'quick'
+    s.runMode = (chapterSandbox || mastery) ?'standard':isRunModeId(mode) ? mode : 'quick'
   }
   restoreMenuSelection()
   let initialEffect: 'soft' | 'still' = 'soft'
@@ -398,11 +511,18 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (settingsStorage?.getItem('eclipseHeroHpBar') === 'off') initialHpBar = false
     if (settingsStorage?.getItem('eclipseHeroXpBar') === 'off') initialXpBar = false
   } catch { /* private browsing may block settings */ }
+  const unlockedDifficultyIds = (): readonly DifficultyId[] => {
+    const snapshot = metaStore?.get()
+    return snapshot?.status !== 'ready' ? [] : snapshot.state?.difficultyVeteranUnlocked ? difficultyIds : ['d0', 'd1']
+  }
   const ui = shallowReactive<UiState>({
     bossPhaseReveal: null, mode: 'menu', choice: s.choice, heroId: s.heroId, heroSpecial: null, musicOn: audio.musicOn, audioUnlocked: audio.unlocked, sfxOn: audio.sfxOn,
     musicVolume: audio.musicVolume, sfxVolume: audio.sfxVolume,
     settingsOpen: false, upgradeEffect: initialEffect, cameraShake: initialShake, heroHpBar: initialHpBar, heroXpBar: initialXpBar, hud: emptyHud(),
     upgrades: [], specialChoice: null, toastText: '', toastVisible: false, ending: '冒險結束', summary: '', coarsePointer: false,
+    ...(difficultySelection ? { previewDifficulty: 'd1' as const } : {}),
+    ...(difficultyProgression ? { difficultyUnlocks: unlockedDifficultyIds() } : {}),
+    ...(mastery ? { masteryPreview: { difficulty: mastery.run.difficulty, bossId: mastery.bossId } } : {}),
     runMode: s.runMode, objectiveProgress: null, worldEventMarkers: [], worldEventChoice: null,
     profile: displayProfile(), metaState: metaStore?.get().state ?? null,
     metaStatus: metaStore?.get().status ?? null, runResult: null, resultSkills: [], resultRelics: [], rewards: null,
@@ -418,6 +538,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     ui.metaState = snapshot?.state ?? null
     ui.metaStatus = snapshot?.status ?? null
     ui.profile = displayProfile()
+    if (difficultyProgression) {
+      ui.difficultyUnlocks = unlockedDifficultyIds()
+      if (!ui.difficultyUnlocks.includes(ui.previewDifficulty ?? 'd1')) ui.previewDifficulty = 'd1'
+    }
   }
   let resumeAfterSettings = false
   let toastTimer = 0
@@ -428,6 +552,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let frameDrawn = 0
   let pixiVfx: PixiVfxBridge | undefined
   let bossRigQaFrame: TestApi['bossRigQa'] = null
+  let enemyRigQa: EnemyRigReview | undefined
+  let heroRigPaintFrame = -1
   let bossRigCandidateQa: { id: BossRigCandidateId; boss: Mob } | null = null
   let bossP2ArtActorQa: Mob | undefined
   let bossP2TitanActorQa: Mob | undefined
@@ -438,6 +564,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let lastHapticAt = -Infinity
   let resizeRenderer: () => void = () => {}
   let warmBattleRenderer: () => void = () => {}
+  let evolvedReadiness: Promise<boolean> | undefined
+  let evolvedArtReady = false
+  let waitingForEvolvedStart = false
+  let evolvedRendererEpoch = 0
+  let chapterReadiness: Promise<boolean> | undefined
+  let waitingForChapterStart = false
   let art: Artwork | null = null
   let heroSpecialization: HeroSpecializationAdapter | ClassicHeroActive | null = null
   let heroRigActionReview: {
@@ -448,12 +580,13 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   } | null = null
   let heroRigDisposableActor: Hero | null = null
   let objectiveRuntime: ObjectiveRuntime | null = null
+  let rush: ReturnType<typeof createMythicRushRuntime> | null = null
   let chaosDirector: WaveDirector | null = null
   let nextChaosAttempt = 0
   let pendingObjectiveRelic: WorldEvent | null = null
   let nextRelicAttempt = 0
-  const arrivalWarning = () => getBossArrivalWarning(s, objectiveRuntime?.snapshot() ?? null,
-    bosses ? bossIds[bossSequence % bossIds.length]! : null)
+  const arrivalWarning = () => (rush || mythic || buildLab || chapterActor) ? null : getBossArrivalWarning(s, objectiveRuntime?.snapshot() ?? null,
+    bosses ? nextTimedBoss(s) : null, objectiveRuntime?.nextEndlessBossAt() ?? null)
   let worldEvents: LiveWorldEvents | null = null
   let ending = false
   let lastCritical = false
@@ -465,6 +598,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   }
 
   const hooks: GameHooks = {
+    ...(opts.diagnosticDamageSources ? { diagnosticDamageSources: true } : {}),
     otherLivingActors: () => factions?.runtime.enemies.length ?? 0,
     factions: () => factions ?? undefined,
     contactSfx: cue => audio.playSfx(cue),
@@ -537,6 +671,11 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         }
         // Only an actual finalized kill can advance an objective. The existing
         // boss controller gets first chance to account for its original XP/reward.
+        if (state === s && event.type === 'kill' && mythicBossActor === event.mob && event.mob.hp <= 0) mythicCleared = true
+        if (state === s && event.type === 'kill' && rush) {
+          rush.tick(s.time-rush.snapshot().seconds)
+          rush.defeatMob(event.mob)
+        }
         if (state === s && event.type === 'kill' && objectiveRuntime) {
           objectiveRuntime.defeatMob(event.mob)
           // The controller retains the defeated pose and accepts the next scheduled boss.
@@ -563,12 +702,18 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
 
   // All 12 world events use the existing HP/XP, relic and combat writers.
   // The adapter owns the per-run transaction ledger, never another game loop.
-  worldEvents = createLiveWorldEvents(s, hooks, { random, otherActors: () => factions?.runtime.enemies.length ?? 0 })
+  worldEvents = mythic || buildLab ? null : createLiveWorldEvents(s, hooks, { random, otherActors: () => factions?.runtime.enemies.length ?? 0,
+    definitions: chapterScreening ? [...WORLD_EVENT_DEFINITIONS, ...CHAPTER_III_EVENT_DEFINITIONS] : undefined })
 
   // Special attacks and companion hits already own their damage; do not apply the normal
   // attack critical/modifier hook a second time when they call legacy hit().
   const heroHooks: GameHooks = {
     ...hooks, modifyOutgoingDamage: undefined, consumeCriticalHit: undefined, mitigateIncomingDamage: undefined, afterDamage: undefined,
+  }
+
+  // Intermission is a reward modal: gameplay stays paused, only the soundtrack uses the picker mode.
+  function audioMode(name: GameMode): GameMode {
+    return name === 'paused' && ui.mythicRush?.intermission ? 'level' : name
   }
 
   function screen(name: GameMode): void {
@@ -580,7 +725,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (name !== 'play') ui.bossPhaseReveal = null
     ui.coarsePointer = typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches
     // Switch back to the host after entering the title screen so the battle track stays paused.
-    audio.onScreen(name)
+    if (name === 'paused' && ui.mythicRush?.intermission) {
+      audio.setBossTheme?.(null); audio.setBossWarning?.(null)
+      setAdaptiveScore(true)
+      es2Audio?.setScene('intermission')
+    }
+    audio.onScreen(audioMode(name))
     if (name === 'menu' || (name === 'result' && audio.setResultTheme)) setAdaptiveScore(false)
     else if (name === 'result') setAdaptiveScore(true)
     if (name === 'menu') es2Audio?.setScene('menu')
@@ -600,7 +750,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     const hero = s.hero
     if (!hero) return
     const sc = currentSceneInfo(s)
-    const sceneTitle = s.eclipseWorld?'終焉日蝕（測試）':`${sc.name} · ${sc.label}`
+    const sceneTitle = s.eclipseWorld?'終焉日蝕（測試）':s.chapterWorld?'破碎天界（測試）':`${sc.name} · ${sc.label}`
+    const displaySeconds = mythic ? Math.ceil(Math.max(0, BALANCE.bosses.mythicTrial.timeLimitSeconds - s.time)) : Math.floor(s.time)
     const boss = s.mobs.find(e => e.type === 'boss' && e.hp > 0)
     const xpPct = minmax(hero.xp / hero.need * 100, 0, 100)
     ui.hud = {
@@ -611,19 +762,23 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       xpPct,
       kill: s.kill,
       combo: s.killStreak.current > 1 ? { count: s.killStreak.current } : undefined,
-      timer: `${pad2(Math.floor(s.time / 60))}:${pad2(Math.floor(s.time % 60))}`,
+      timer: `${pad2(Math.floor(displaySeconds / 60))}:${pad2(displaySeconds % 60)}`,
       bossPct: boss ? Math.max(0, boss.hp / boss.max * 100) : null,
       bossCriticalVersion: boss ? healthCriticalVersion(boss) : 0,
       sceneTitle,
-      quest: s.eclipseWorld?sceneTitle:boss ? `最終決戰 · ${sc.name}` : sceneTitle,
+      quest: (s.eclipseWorld || s.chapterWorld)?sceneTitle:mythic ? '神話試煉 · 剩餘時間' : boss ? `最終決戰 · ${sc.name}` : sceneTitle,
       skills: equippedSkillHud(hero, contentRegistry, s),
     }
     ui.heroSpecial = heroSpecialization?.snapshot() ?? null
     ui.objectiveProgress = objectiveRuntime?.snapshot() ?? null
+    ui.mythicRush = rush?.snapshot()
+    const criteria = activeTrial ? getHeroTrialCriteria(activeTrial) : null
+    ui.heroTrialProgress = activeTrial && criteria ? projectHeroTrialProgress(activeTrial, criteria, s.combatTelemetry.roleEvents, s.time) : null
     ui.worldEventMarkers = worldEvents?.director.active ?? []
   }
 
   function offerUpgrades(): void {
+    if (rush) return
     const choices = pickUpgrades(s.hero ?? undefined, random, contentRegistry, s)
     if (!choices.length) {
       s.levelQueue = 0
@@ -639,9 +794,19 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
 
   function end(win: boolean): void {
     if (s.mode === 'result' || ending) return
+    if (mythic && win && (!mythicCleared || !s.hero || s.hero.hp <= 0 || s.time > BALANCE.bosses.mythicTrial.timeLimitSeconds)) return
     // Objective modes never accept a forged timed-boss victory.
     if (objectiveRuntime && win && objectiveRuntime.snapshot().status !== 'victory') return
+    if (rush && win && rush.snapshot().status !== 'victory') return
+    if (rush && !win && rush.snapshot().status==='active') {
+      if (s.hero && s.hero.hp<=0) rush.heroDefeated(s.hero)
+      else rush.withdraw()
+    }
+    ui.mythicRush=rush?.snapshot()
+    if (win && s.heroTrialEncounter && !(s.defeatedBosses?.[s.heroTrialEncounter.boss] ?? 0)) return
     ending = true
+    delete s.abyssHazard
+    delete s.oathWorld
     if (!win && objectiveRuntime?.snapshot().status === 'active') {
       if (s.hero && s.hero.hp <= 0) objectiveRuntime.heroDefeated(s.hero)
       else objectiveRuntime.withdraw()
@@ -659,7 +824,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       xpEarned: Math.round(s.combatTelemetry.xpEarned), firstUpgradeSeconds: s.combatTelemetry.firstUpgradeAt ?? undefined,
       kills: s.kill, level: h?.level ?? 1, remainingHp: Math.max(0, Math.ceil(h?.hp ?? 0)),
       damageDealt: Math.round(s.damageDealt), damageTaken: Math.round(s.damageTaken),
-      bossDefeated: s.bossDefeated, enemies: { ...s.defeatedTypes },
+      bossDefeated: mythic ? mythicCleared : s.bossDefeated, enemies: { ...s.defeatedTypes },
       monsterKills: runMonsterKills(s.defeatedTypes, factions?.defeated ?? {}, s.defeatedBosses ?? {}),
       abilities: [
         ...(Object.keys(h?.skills ?? {}) as UpgradeId[]),
@@ -678,9 +843,25 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       // or a wallet settlement for a seeded or staged QA run.
       if (win && stagedReview?.victory) stagedReview.victory.at = s.worldClock
       ui.rewards = null
-    } else if (eclipseScreening) {
+    } else if (chapterSandbox) {
       delete s.eclipseWorld
+      delete s.chapterWorld
       ui.rewards={embers:0,newAchievements:[],newCosmetics:[]}
+    } else if (apex) {
+      ui.rewards = { embers: 0, newAchievements: [], newCosmetics: [] }
+      if (recordStorage) apexBest = recordApexPersonalBest(recordStorage, apex, stats).best
+    } else if (endgameActive || difficultyPreview || mastery || opts.screeningVariantShare !== undefined) {
+      ui.rewards = { embers: 0, newAchievements: [], newCosmetics: [] }
+    } else if (buildLab) {
+      ui.rewards = { embers: 0, newAchievements: [], newCosmetics: [] }
+    } else if (activeTrial && metaStore) {
+      const criteria = getHeroTrialCriteria(activeTrial)!
+      const evidence = { id: activeTrial, roleEvents: s.combatTelemetry.roleEvents, elapsedSeconds: s.time }
+      const evaluation = evaluateHeroTrial(activeTrial, criteria, stats, evidence.roleEvents, evidence.elapsedSeconds)
+      const settled = evaluation && runReceiptId ? metaStore.settle({ stats, heroTrial: evidence }) : null
+      ui.heroTrialResult = evaluation ? { evaluation, saved: !!settled?.ok } : null
+      ui.rewards = { embers: 0, newAchievements: [], newCosmetics: [] }
+      if (!settled?.ok) saveWarning = ' · ⚠ 儲存未確認，未發放永久獎勵'
     } else if (metaStore) {
       const before = metaStore.get()
       const modeId = isObjectiveModeId(stats.mode) ? 'modes:' + stats.mode : stats.mode
@@ -692,6 +873,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
           heroId: stats.specializationId ? 'heroes:' + stats.specializationId : stats.hero,
           relicIds: ui.resultRelics.map(item => item.id),
           hallEmberBonus: s.hall?.ember,
+          ...(difficultyProgression ? { difficulty: ui.previewDifficulty } : {}),
         }) : null
       const previousCosmetics = new Set(before.state?.cosmetics ?? [])
       ui.rewards = {
@@ -731,7 +913,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   }
 
   function selectHero(id: HeroId): void {
-    if (s.mode !== 'menu' || !canSelectHero(id)) return
+    if (apex || s.mode !== 'menu' || !canSelectHero(id)) return
     applyHeroChoice(id)
     ui.heroId = s.heroId
     ui.choice = s.choice
@@ -741,15 +923,61 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     audio.playSfx('hero-select')
   }
 
-  function start(): void {
-    if (!walletReady()) return
+  function start(trial: HeroTrialId | null = null): void {
+    if (!walletReady() || ((difficultyProgression || mastery) && s.mode !== 'menu' && s.mode !== 'result')) return
+    if (trial && (!trialPreview || !getHeroTrialCriteria(trial) || metaStore?.get().status !== 'ready')) return
+    if (difficultyProgression) refreshMeta()
     warmBattleRenderer()
+    if (chapterActor && !chapterArt && chapterReadiness) {
+      if (waitingForChapterStart || (s.mode !== 'menu' && s.mode !== 'result')) return
+      waitingForChapterStart = true
+      const epoch = evolvedRendererEpoch, mode = s.mode
+      wakeAudio()
+      ui.chapterArtStatus = 'loading'
+      void chapterReadiness.then(ready=>{
+        if (epoch !== evolvedRendererEpoch) return
+        waitingForChapterStart = false
+        ui.chapterArtStatus = ready ? undefined : 'failed'
+        if (ready && s.mode === mode) start(trial)
+      })
+      return
+    }
+    chapterActor?.reset()
+    if (evolvedReadiness && !evolvedArtReady) {
+      if (waitingForEvolvedStart || (s.mode !== 'menu' && s.mode !== 'result')) return
+      waitingForEvolvedStart = true
+      const epoch = evolvedRendererEpoch, mode = s.mode
+      wakeAudio()
+      ui.evolvedArtStatus = 'loading'
+      void evolvedReadiness.then(ready => {
+        if (epoch !== evolvedRendererEpoch) return
+        waitingForEvolvedStart = false
+        if (s.mode !== mode) return
+        ui.evolvedArtStatus = ready ? undefined : 'failed'
+        if (ready) start(trial)
+      })
+      return
+    }
     // Account changes at results must not rewrite a completed run. Restore only
     // when the player starts another run or returns to the menu.
     if (s.mode === 'result') syncMenuSelection()
+    activeTrial = trial
+    if (trial) {
+      const definition = getHeroTrialDefinition(trial)!
+      applyHeroChoice(definition.hero)
+      ui.heroId = s.heroId; ui.choice = s.choice; ui.runMode = definition.mode
+    }
+    ui.heroTrialResult = null
+    ui.heroTrialProgress = null
+    // Explicit offline screening can evaluate locked candidate tiers without changing player unlocks.
+    const basicDifficulty = difficultySelection && ui.previewDifficulty !== undefined
+      ? resolveDifficultyPreview(ui.runMode, ui.previewDifficulty)
+      : opts.screeningDifficulty === undefined ? undefined : resolveRunConfig(ui.runMode, opts.screeningDifficulty, true, difficultyIds)
+    if (difficultySelection && (!basicDifficulty || (difficultyProgression && !unlockedDifficultyIds().includes(basicDifficulty.difficulty)))) return
+    const difficulty = mastery?.run ?? basicDifficulty
     ending = false
     ui.bossPhaseReveal = null
-    if(eclipseScreening)runReceiptId=null
+    if (buildLab || apex || chapterSandbox || mastery || opts.screeningVariantShare !== undefined) runReceiptId = null
     else if (metaStore && typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
       const entropy = new Uint8Array(16)
       crypto.getRandomValues(entropy)
@@ -760,24 +988,36 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     ui.worldEventChoice = null
     ui.worldEventMarkers = []
     resetRun(s)
+    endgameActive = endgameEnabled && (ui.runMode === 'endless-eclipse' || ui.runMode === 'chaos-arena' || ui.runMode === 'boss-rush')
+    rush=endgameActive&&ui.runMode==='boss-rush'?createMythicRushRuntime(actor=>actor.mythicTrialActor===true):null
+    if(rush)s.mythicRush=true
+    ui.mythicRush=rush?.snapshot()
+    ui.endgamePreview = undefined
+    if (difficulty) s.difficulty = difficulty
+    if (trial) s.heroTrialEncounter = getHeroTrialEncounter(trial)!
+    if (buildLab) s.buildLab = true
     if (import.meta.env.DEV) {
       heroRigActionReview = null
       heroRigDisposableActor = null
     }
-    s.directorSeed = Math.floor(random() * 0x100000000)
+    mythicBossActor = null; mythicCleared = false
+    if (mythic) s.apexMythicTrial = true
+    s.directorSeed = apex?.seed ?? Math.floor(random() * 0x100000000)
+    if (apex) { s.worldClock = 0; s.sceneFxClock = 0; lastCritical = false }
     if(eclipseScreening)s.eclipseWorld=createEclipseWorld(s.directorSeed)
+    if(chapterScreening)s.chapterWorld=createChapterWorld(s.directorSeed)
     lastHapticAt = -Infinity
-    factions?.reset()
-    objectiveRuntime = isObjectiveModeId(ui.runMode)
+    factions?.reset(difficulty?.unscaledModifiers)
+    objectiveRuntime = !rush && isObjectiveModeId(ui.runMode)
       ? createObjectiveRuntime(ui.runMode, (_state, evaluation) => {
         if (s.mode === 'play' || s.mode === 'level') end(evaluation.status === 'victory')
-      })
+      }, endgameActive ? { endlessAbyss: ui.runMode === 'endless-eclipse', chaosRotationSeed: ui.runMode === 'chaos-arena' ? s.directorSeed : undefined } : {})
       : null
     chaosDirector = ui.runMode === 'chaos-arena' ? createWaveDirector({ mode: 'chaos-arena', seed: s.directorSeed }) : null
     nextChaosAttempt = 0
     pendingObjectiveRelic = null
     nextRelicAttempt = 0
-    if (objectiveRuntime) bossSequence = 0
+    if (apex || mastery || rush || objectiveRuntime) bossSequence = 0
     heroSpecialization = isSpecializationId(s.heroId)
       ? createHeroRosterAdapter(s, s.heroId, heroHooks, random)
       : createClassicHeroActive(s, s.heroId, heroHooks, factions)
@@ -786,10 +1026,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (heroSpecialization) pixiVfx?.warm()
     hooks.content?.(s, { type: 'reset' })
     s.runMode = ui.runMode
+    refreshEndgameDifficulty()
     s.cosmetic = displayProfile().equippedCosmetics[s.choice]
     const saved = metaStore?.get()
-    const unlocked = saved?.status === 'ready' ? saved.state : null
-    const permanent = metaStore
+    const unlocked = !apex && saved?.status === 'ready' ? saved.state : null
+    const research = apex?.snapshot.research ?? unlocked?.research
+    const permanent = apex ? { power: research?.power ?? 0, vitality: research?.vitality ?? 0 } : metaStore
       ? { power: unlocked?.research.power ?? 0, vitality: unlocked?.research.vitality ?? 0 }
       : profileStore.get().upgrades
     if (s.hero) {
@@ -798,12 +1040,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       s.hero.damage *= 1 + BALANCE.meta.research.power.benefitPerRank * permanent.power
       s.hero.max += bonusHp
       s.hero.hp += bonusHp
-      if (unlocked) {
-        const bonuses = unlocked.bonuses
+      if (unlocked || apex) {
+        const bonuses = unlocked?.bonuses ?? []
         const startBonuses = BALANCE.meta.startingBonuses
-        s.xpGainMultiplier = 1 + (unlocked.research.insight ?? 0) * BALANCE.meta.research.insight.benefitPerRank
+        s.xpGainMultiplier = 1 + (research?.insight ?? 0) * BALANCE.meta.research.insight.benefitPerRank
           + (bonuses.includes('ember-spark') ? startBonuses['ember-spark'].bonus : 0)
-        s.pickupGainMultiplier = 1 + (unlocked.research.scavenging ?? 0) * BALANCE.meta.research.scavenging.benefitPerRank
+        s.pickupGainMultiplier = 1 + (research?.scavenging ?? 0) * BALANCE.meta.research.scavenging.benefitPerRank
           + (bonuses.includes('wanderer-kit') ? startBonuses['wanderer-kit'].bonus : 0)
         if (bonuses.includes('guardian-vow')) {
           const extra = Math.round(s.hero.max * startBonuses['guardian-vow'].bonus)
@@ -812,7 +1054,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         }
       }
     }
-    installHallRun(s, hall.snapshot(unlocked, s.heroId))
+    installHallRun(s, apex?.snapshot.hall ?? hall.snapshot(buildLab && labHall && unlocked ? { ...unlocked, hall: labHall } : unlocked, s.heroId))
     ui.runResult = null
     ui.resultSkills = []
     ui.resultRelics = []
@@ -825,16 +1067,21 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     audio.setBossWarning?.(null)
     setAdaptiveScore(true) // before wake: never restart the overture
     wakeAudio()
-    if (bosses) audio.prepareBossAttackAudio?.(bossIds[bossSequence % bossIds.length]!)
+    if (bosses) audio.prepareBossAttackAudio?.(nextTimedBoss(s))
     // Initialize exploration only for a new expedition, never on picker close/resume.
-    es2Audio?.setScene(eclipseScreening?'total-eclipse':'exploration')
+    es2Audio?.setScene((activeTrial || buildLab) ? heroTrialScoreScene('calm', !!activeTrial, buildLab) : eclipseScreening?'total-eclipse':chapterScreening?'shattered-heaven':endgameActive && s.runMode === 'chaos-arena' ? 'chaos' : endgameActive && s.runMode === 'endless-eclipse' ? 'abyss-endless' : apex ? trialScoreScene('calm', apex.ruleset) : difficultyScoreScene('calm', s.difficulty?.difficulty))
     screen('play')
     hooks.content?.(s, { type: 'start' })
     audio.playSfx('start')
     audio.resetBattleClock(0.06)
     message('幽暮之門已開啟')
     setScene(s, 0, false, hooks)
-    spawnOpeningWave(s, factions ?? undefined)
+    if (mythic) {
+      const hero = s.hero!
+      mythicBossActor = bosses?.spawn(s, mythic.bossId, { x: hero.x + 245, y: hero.y }, hooks) ?? null
+      if (!mythicBossActor) { screen('menu'); throw new Error('Mythic encounter failed to spawn') }
+      s.cam.x = combatCameraTargetX(s, hero)
+    } else if (!rush && !buildLab) spawnOpeningWave(s, factions ?? undefined)
     hud()
   }
 
@@ -896,6 +1143,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   }
 
   function togglePause(): void {
+    if(rush?.snapshot().intermission)return
     if (s.mode === 'play') {
       audio.playSfx('pause')
       screen('paused')
@@ -937,10 +1185,34 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   }
 
   function purchaseHallResearch(id: string, reason: string): void {
-    if (!metaStore) return
+    if (buildLab || !metaStore) return
     const before = metaStore.get().state
     const result = metaStore.purchaseResearch(id)
     finishPurchase(result.ok, reason, researchCelebrationVariant(id, before, result.state))
+  }
+
+  function refreshEndgameDifficulty(): void {
+    if (!endgameActive || !objectiveRuntime) return
+    const next = objectiveRuntime.difficulty(), previous = s.endgameModifiers
+    if (previous && previous.enemyHp === next.enemyHp && previous.enemyDamage === next.enemyDamage && previous.spawnFrequency === next.spawnFrequency && previous.activeModifier === next.activeModifier && previous.nextModifier === next.nextModifier && previous.nextModifierAt === next.nextModifierAt) return
+    s.endgameModifiers = Object.freeze(next)
+    ui.endgamePreview = s.endgameModifiers
+  }
+
+  function chooseMythicIntermission(kind: RushReward): boolean {
+    const hero=s.hero
+    if(!rush||!hero||s.mode!=='paused')return false
+    const accepted=rush.chooseIntermission(kind,request=>commitRushReward(kind,request.healMissingFraction,hero,n=>healHero(s,n),()=>{
+      const choice=pickUpgrades(hero,random,contentRegistry,s)[0]
+      return !!choice&&applyUpgrade(s,choice.id,hooks,contentRegistry)
+    },()=>{
+      const pool=[...RELIC_BY_ID.values()].filter(relic=>!relic.cursed)
+      const start=Math.floor(random()*pool.length)
+      for(let i=0;i<pool.length;i++)if(acquireRelic(s,pool[(start+i)%pool.length]!.id))return true
+      return false
+    }))
+    if(!accepted)return false
+    ui.mythicRush=rush.snapshot();es2Audio?.setScene('exploration');screen('play');audio.playSfx('upgrade');hud();return true
   }
 
   function advance(dt: number): void {
@@ -950,11 +1222,29 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     // Preserve gentle ambient life by default; keep the upgrade backdrop fully still when requested.
     s.worldClock += s.mode === 'play' || (s.mode === 'level' && ui.upgradeEffect === 'still') ? 0 : dt * 0.3
     if (s.mode !== 'play') return
-    step(s, dt, moveVector(keys, stick), hooks, contentRegistry, bossAdapter, factions ?? undefined)
+    if(rush?.snapshot().intermission){ui.mythicRush=rush.snapshot();screen('paused');hud();return}
+    if (mythic && mythicCleared) { end(s.time <= BALANCE.bosses.mythicTrial.timeLimitSeconds); return }
+    step(s, dt, moveVector(keys, stick), hooks, contentRegistry, battleBossAdapter, factions ?? undefined)
+    if (mythic && !ending && (mythicCleared || s.time >= BALANCE.bosses.mythicTrial.timeLimitSeconds)) {
+      end(mythicCleared && s.time <= BALANCE.bosses.mythicTrial.timeLimitSeconds)
+      return
+    }
+    if(rush&&!ending){
+      rush.tick(s.time-rush.snapshot().seconds)
+      const snapshot=rush.snapshot();ui.mythicRush=snapshot
+      if(snapshot.status==='victory'||snapshot.status==='defeat'){end(snapshot.status==='victory');return}
+      if(snapshot.intermission&&s.mode==='play'){screen('paused');hud();return}
+      const id=rush.nextBoss(),hero=s.hero
+      if(id&&hero&&bosses&&s.mode==='play'){
+        const actor=bosses.spawn(s,id,{x:hero.x+245,y:hero.y},hooks)
+        if(actor&&rush.registerBoss(actor))bossSequence++
+      }
+    }
     // Count the simulated frame even if it opened an upgrade/treasure choice.
     // Use the authoritative combat clock, never the paused ambient clock.
     if (objectiveRuntime && (ui.mode === 'play' || ui.mode === 'level')) {
       objectiveRuntime.tick(s.time - objectiveRuntime.snapshot().seconds, true)
+      refreshEndgameDifficulty()
       if (ui.mode === 'level') ui.objectiveProgress = objectiveRuntime.snapshot()
     }
     if (ui.bossPhaseReveal && (s.time >= ui.bossPhaseReveal.expiresAt || !s.mobs.some(m => m.hp > 0 && m.bossArtId === ui.bossPhaseReveal?.boss))) ui.bossPhaseReveal = null
@@ -963,7 +1253,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (heroSpecialization?.id === 'crimson-paladin' && s.hero && s.content.effects.length) {
       followHeroSpecialFx(s.content.effects, 'hero-crimson-paladin', s.hero.x, s.hero.y, heroSpecialization.snapshot().barrier > 0)
     }
-    worldEvents?.tick()
+    if(!rush)worldEvents?.tick()
     // A reward may have opened during this tick; leave the existing score untouched.
     if (s.mode !== 'play') return
     if (objectiveRuntime) {
@@ -992,6 +1282,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         const decision = chaosDirector.advance({ timeSeconds: s.time, activeMobs: s.mobs.length + other,
           hero, viewport: { width: Math.max(1, s.W), height: Math.max(1, s.H) }, completedWaves: objectiveRuntime.snapshot().waves,
           completedBosses: objectiveRuntime.snapshot().bosses,
+          ...(endgameActive && s.endgameModifiers ? { cohortMultiplier: s.endgameModifiers.spawnFrequency / MODES['chaos-arena'].modifiers.spawnFrequency } : {}),
           canSpawnAt: (x, y, radius) => pointIsClear(s.currentScene, { x, y }, Math.max(32, radius)) })
         if (decision.waveIndex === plan.waveIndex) {
           const cohort = []
@@ -1019,16 +1310,18 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (Math.floor(s.time * 4) !== Math.floor((s.time - dt) * 4)) {
       const liveBoss = s.mobs.find(m => m.type === 'boss' && m.hp > 0)
       const upcoming = arrivalWarning()
-      audio.setBossWarning?.(upcoming?.seconds ?? null)
+      const chapterMusic = liveBoss?.chapterBossId ? `chapter-${liveBoss.chapterBossId}-${liveBoss.bossPhase??1}` as const : undefined
+      const mythicMusic = es2Audio && !adaptiveScoreFailed ? mythicScoreScene(!!mastery, liveBoss?.bossArtId, liveBoss?.bossPhase ?? 1) : undefined
+      audio.setBossWarning?.(mythicMusic ? null : upcoming?.seconds ?? null)
       if (liveBoss?.bossArtId) audio.prepareBossAttackAudio?.(liveBoss.bossArtId)
       else if (upcoming?.bossId && bosses) audio.prepareBossAttackAudio?.(upcoming.bossId)
-      audio.setBossTheme?.(liveBoss ? (liveBoss.bossArtId ?? 'abyss-monarch') : null, liveBoss?.bossPhase ?? 1)
+      audio.setBossTheme?.(liveBoss && !mythicMusic && !chapterMusic ? (liveBoss.bossArtId ?? 'abyss-monarch') : null, liveBoss?.bossPhase ?? 1)
       const phase = liveBoss ? 'boss' : countLivingEnemies(s.mobs, factions?.runtime.enemies) >= 16 ? 'combat' : 'calm'
       audio.setCombatIntensity(phase)
       setAdaptiveScore(
-        !(liveBoss && audio.setBossTheme) && !(upcoming && audio.setBossWarning),
+        !!chapterMusic || !!mythicMusic || (!(liveBoss && audio.setBossTheme) && !(upcoming && audio.setBossWarning)),
       )
-      es2Audio?.setScene(phase === 'boss' ? 'boss' : eclipseScreening?'total-eclipse':phase === 'combat' ? 'combat' : 'exploration')
+      es2Audio?.setScene(chapterMusic ?? mythicMusic ?? (phase === 'boss' ? 'boss' : (activeTrial || buildLab) ? heroTrialScoreScene(phase, !!activeTrial, buildLab) : eclipseScreening?'total-eclipse':chapterScreening?'shattered-heaven':endgameActive && s.runMode === 'chaos-arena' ? 'chaos' : endgameActive && s.runMode === 'endless-eclipse' ? 'abyss-endless' : apex ? trialScoreScene(phase, apex.ruleset) : difficultyScoreScene(phase, s.difficulty?.difficulty)))
     }
     if (toastTimer > 0) {
       toastTimer -= dt
@@ -1177,9 +1470,35 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     get audio() { return audio.unlocked },
     get music() { return audio.musicOn },
     get time() { return s.time },
-    level() { if (s.hero) addXp(s, s.hero.need, hooks) },
+    get chapterBossQa() {
+      if (!chapterQaEnabled()) return undefined
+      const snapshot=chapterActor?.snapshot(s)
+      if(!snapshot)return undefined
+      return {id:snapshot.actor.chapterBossId,phase:snapshot.actor.bossPhase??1,hp:snapshot.actor.hp,
+        warning:snapshot.warning?.id??null,damageTaken:s.damageTaken,legacy:!!s.combatTelemetry.bossTimings.legacy,score:es2Audio?.scene??null}
+    },
+    stageChapterBossQa() {
+      if(!chapterQaEnabled()||!chapterActor||!chapterArt||s.mode!=='play'||!s.hero||s.bossSpawned)return false
+      // QA only: move to the original standard boss deadline and suppress
+      // background waves. The ordinary step still performs the real spawn.
+      s.time=getMode('standard').bossAt
+      s.mobs=[];s.enemyShots=[];s.shots=[];s.swipes=[]
+      factions?.reset()
+      s.spawnT=9000;s.hero.attack=9000;s.hero.inv=0
+      if(s.chapterWorld){s.chapterWorld.nextAt=Infinity;s.chapterWorld.hazard=undefined}
+      if(s.eclipseWorld){s.eclipseWorld.nextAt=Infinity;s.eclipseWorld.hazard=undefined}
+      return true
+    },
+    hitChapterBossQa(fraction=4) {
+      if(!chapterQaEnabled()||s.mode!=='play'||!Number.isFinite(fraction)||fraction<=0||fraction>4)return false
+      const actor=chapterActor?.snapshot(s)?.actor
+      if(!actor||actor.hp<=0)return false
+      hit(s,actor,actor.max*fraction,hooks)
+      return true
+    },
+    level() { if (!apex && s.hero) addXp(s, s.hero.need, hooks) },
     prepareEvolution(id: EvolutionId) {
-      if (!s.hero || s.mode !== 'play') return
+      if (apex || !s.hero || s.mode !== 'play') return
       const evo = EVOLUTIONS.find(e => e.id === id)
       if (!evo) return
       for (const required of evo.requires) {
@@ -1199,6 +1518,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     },
     get hp() { return s.hero?.hp },
     previewLowHealth(percent: number) {
+      if (apex) return
       const params = import.meta.env.DEV && typeof window !== 'undefined'
         ? new URLSearchParams(window.location.search) : null
       if (params?.get('showcase') !== '1' || params.get('lowHpQa') !== '1' ||
@@ -1289,7 +1609,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       }
     },
     previewBiome(index: number) {
-      if (window.location.search.indexOf('showcase=1') < 0 || s.mode !== 'play' ||
+      if (apex || window.location.search.indexOf('showcase=1') < 0 || s.mode !== 'play' ||
           !s.hero || !Number.isInteger(index) || index < 0 || index > 3) return
       s.hero.x = 0; s.hero.y = 0; s.hero.hp = s.hero.max; s.hero.inv = 0; s.hero.need = 99999
       s.hero.attack = 0.45
@@ -1304,15 +1624,20 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       trySpawnEvent(s, index % 2 ? 'shrine' : 'chest')
       hud()
     },
-    prepareHeroActiveVideo() {
+    prepareHeroActiveVideo(scene = 'combat') {
+      if (apex) return false
       const hero = s.hero
       if (!import.meta.env.DEV || typeof window === 'undefined' ||
           new URLSearchParams(window.location.search).get('heroActiveVideoQa') !== '1' ||
-          s.mode !== 'play' || !hero || !heroSpecialization || heroSpecialization.snapshot().cooldown > 0) return false
-      // Place real mobs close enough to demonstrate each actual ability. No artificial VFX,
-      // alternate damage routine, immunity or cooldown bypass. Only the capture setup differs.
+          s.mode !== 'play' || !hero || !heroSpecialization || heroSpecialization.snapshot().cooldown > 0 ||
+          (scene === 'movement' && !heroRigActionQaEnabled())) return false
       s.mobs = []; s.enemyShots = []; factions?.reset()
       s.spawnT = 10
+      // Isolate the locomotion camera from automatic aim after releasing
+      // input. Keyboard/joystick, speed, collision and facing remain live.
+      if (scene === 'movement') return true
+      // Place real mobs close enough to demonstrate each actual ability. No artificial VFX,
+      // alternate damage routine, immunity or cooldown bypass. Only the capture setup differs.
       hero.hp = hero.max
       hero.inv = 0
       hero.attack = 1.2
@@ -1428,6 +1753,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       return hero.strike > 0 && actionOctant(hero.aimAngle) === direction
     },
     prepareHeroArtEastAttack() {
+      if (apex) return false
       const hero = s.hero
       if (!import.meta.env.DEV || typeof window === 'undefined' ||
           new URLSearchParams(window.location.search).get('es2HeroArtQA') !== '1' ||
@@ -1452,6 +1778,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       return hero.strike > 0 && Math.abs(hero.aimAngle) < Math.PI / 8
     },
     forceAttack() {
+      if (apex) return
       const hero = s.hero
       if (!hero) return
       hero.strike = 0.29
@@ -1459,7 +1786,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       impact(s, hero.x + 80, hero.y, 45)
     },
     captureBossPhase(phase: 2 | 3) {
-      if (!import.meta.env.DEV || typeof window === 'undefined' || !s.hero || s.mode !== 'play' || !bosses) return false
+      if (apex || !import.meta.env.DEV || typeof window === 'undefined' || !s.hero || s.mode !== 'play' || !bosses) return false
       const params = new URLSearchParams(window.location.search)
       if (params.get('showcase') !== '1' || params.get('bossPhaseVideoQa') !== '1' || (phase !== 2 && phase !== 3)) return false
       const boss = s.mobs.find(m => m.type === 'boss' && m.hp > 0 && m.bossArtId === params.get('es2BossArtQa'))
@@ -1475,7 +1802,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     },
     captureBossRigHurtQa(id, phase) {
       const boss = bossRigCombatActorQa
-      if (!bossRigHurtQaEnabled() || !bosses || s.mode !== 'play' || !s.hero || !boss ||
+      if (apex || !bossRigHurtQaEnabled() || !bosses || s.mode !== 'play' || !s.hero || !boss ||
           boss.bossArtId !== id || boss.bossPhase !== phase ||
           !s.mobs.includes(boss) || boss.hit > 0) return null
       const state = bosses.snapshot(s)
@@ -1496,7 +1823,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     },
     captureBossRigDeathQa(id, phase) {
       const boss = bossRigCombatActorQa
-      if (!bossRigDeathQaEnabled() || !bosses || s.mode !== 'play' || !s.hero ||
+      if (apex || !bossRigDeathQaEnabled() || !bosses || s.mode !== 'play' || !s.hero ||
           !boss || boss.bossArtId !== id || boss.bossPhase !== phase ||
           !s.mobs.includes(boss) || boss.hp <= 0) return false
       // Isolate the short capture from the XP selection dialog on narrow screens
@@ -1508,7 +1835,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     },
     get bossRigDeathQa() {
       const boss = bossRigCombatActorQa
-      if (!bossRigDeathQaEnabled() || !boss?.bossArtId || !boss.bossPhase || !bosses) return null
+      if (apex || !bossRigDeathQaEnabled() || !boss?.bossArtId || !boss.bossPhase || !bosses) return null
       const state = bosses.snapshot(s)
       const total = boss.deathVisualTotal ?? .7
       return { id: boss.bossArtId, phase: boss.bossPhase, defeated: boss.hp <= 0,
@@ -1517,16 +1844,46 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         projectiles: state.id === boss.bossArtId ? state.projectiles.length : 0,
         progress: boss.hp > 0 ? 0 : 1 - (boss.deathVisual ?? 0) / total }
     },
+    stageBattleRigCoverageQa() {
+      const hero = s.hero
+      if (!import.meta.env.DEV || !automaticBattleRigsQa() ||
+          new URLSearchParams(window.location.search).get('es4RigCoverageQa') !== '1' || !hero || s.mode !== 'play' || !factions) return false
+      // Browser fixture only: normal spawn factories and the normal render
+      // loop, with every type near the same hero and no rig panel interaction.
+      hero.inv = 30
+      hero.attack = 10000
+      s.spawnT = 10000
+      s.mobs = []
+      factions.reset()
+      let count = 0
+      for (const type of ['slime', 'bat', 'goblin', 'golem', 'warlock'] as const) {
+        const length = s.mobs.length
+        spawnMob(s, undefined, 0, { type, elite: false }, 'opening')
+        if (s.mobs.length === length) return false
+        const enemy = s.mobs.at(-1)!
+        enemy.x = hero.x + (count++ - 2) * 56
+        enemy.y = hero.y + 100
+      }
+      for (const [i, kind] of (Object.keys(ENEMY_DEFINITIONS) as FactionKind[]).entries()) {
+        if (!factions.spawn(s, kind, hero.x + (i % 5 - 2) * 56, hero.y - 80 - Math.floor(i / 5) * 74)) return false
+      }
+      return true
+    },
+    get bossRigAutoQa() { return automaticBattleRigsQa() },
+    get battleRigQa() {
+      return automaticBattleRigsQa() && s.mode === 'play'
+        ? { hero: heroRigPaintFrame === frameDrawn, enemies: { ...enemyRigQa?.painted } } : null
+    },
     get bossRigWideQa() { return import.meta.env.DEV && bossRigQaEnabled() && bossRigFramingModeQa === 'fit' },
     setBossRigWideQa(wide) {
-      if (!import.meta.env.DEV || !bossRigQaEnabled()) return false
+      if (apex || !import.meta.env.DEV || !bossRigQaEnabled()) return false
       bossRigFramingModeQa = wide ? 'fit' : undefined
       bossRigQaFrame = null
       return true
     },
     get bossRigQa() { return bossRigQaEnabled() && bossRigQaFrame?.frame === frameDrawn ? bossRigQaFrame : null },
     stageBossRigQa(id, phase) {
-      if (!bossRigQaEnabled() || !bosses || !Object.hasOwn(BOSS_DEFINITIONS, id)) return false
+      if (apex || !bossRigQaEnabled() || !bosses || !Object.hasOwn(BOSS_DEFINITIONS, id)) return false
       const boss = stageShowcaseBoss(phase, id)
       if (boss?.bossArtId !== id || boss.bossPhase !== phase) return false
       if (bossRigDeathQaEnabled() || bossRigHurtQaEnabled()) bossRigCombatActorQa = boss
@@ -1534,7 +1891,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       return true
     },
     stageBossRigCandidateQa(id, phase) {
-      if (!bossRigQaEnabled() || !bosses) return false
+      if (apex || !bossRigQaEnabled() || !bosses) return false
       const material = phase === 2 && supportsBossP2ArtQa(id)
       const candidate = bossRigCandidateIdFor(id, phase)
       const titan = phase === 2 && id === 'infernal-titan'
@@ -1547,7 +1904,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       if (bossRigDeathQaEnabled() || bossRigHurtQaEnabled()) bossRigCombatActorQa = boss
       return true
     },
-    showcaseBoss(phase = 1) {
+    showcaseBoss(phase: 1 | 2 | 3 = 1) {
+      if (apex) return
+      const hero = s.hero
+      if (!hero || s.mode !== 'play' || ![1, 2, 3].includes(phase)) return
       // Only explicit Vite DEV art QA may select a specific real encounter.
       // Production gameplay and the original generic showcase remain unchanged.
       const params = import.meta.env.DEV && typeof window !== 'undefined'
@@ -1615,15 +1975,15 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       if (s.mode === 'play' && PREVENT_DEFAULT_KEYS.includes(e.code)) e.preventDefault()
       if (s.mode === 'play') keys[e.code] = true
       if (e.repeat) return
-      if (e.code === 'Space' && s.mode === 'play') heroDash(s, hooks)
+      if (e.code === 'Space' && s.mode === 'play') gameplay.dash()
       if (e.code === 'KeyP' || e.code === 'Escape') togglePause()
       const n = upgradeKeyIndex(e.code)
       if (s.mode === 'level' && ui.specialChoice) {
         const choice = ui.specialChoice.items[n]
-        if (choice) chooseTreasure(choice.id)
+        if (choice) gameplay.chooseTreasure(choice.id)
       } else {
         const pick = ui.upgrades[n]
-        if (s.mode === 'level' && pick) chooseUpgrade(pick.id)
+        if (s.mode === 'level' && pick) gameplay.chooseUpgrade(pick.id)
       }
     }
     // Choice dialogs intercept bubbling keydown. Track movement in capture so
@@ -1716,6 +2076,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     const assets: RenderAssets = createRenderAssets(art, undefined, false)
     assets.pixiVfx = pixiVfx = createPixiVfxBridge()
     if (import.meta.env.DEV && bossRigQaEnabled()) {
+      const auto = automaticBattleRigsQa()
+      if (auto) assets.autoRigQa = { transform: new WeakMap(), reportHero: () => { heroRigPaintFrame = frameDrawn } }
       const framing = new URLSearchParams(window.location.search).get('es4BossFramingQa')
       bossRigFramingModeQa = framing === 'fit' || framing === 'center' || framing === 'original' ? framing : undefined
       assets.bossRigFramingQa = () => {
@@ -1733,11 +2095,11 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         assets.bossP2MaterialEntryQa = bossP2ArtQaEnabled()
       }
       if (new URLSearchParams(window.location.search).get('es4BossTransformQa') === '1') assets.bossRigFinalTransitionQa = new WeakMap()
-      if (bossRigDeathQaEnabled()) {
-        assets.bossRigDeathQa = boss => bossRigCombatActorQa === boss && bossRigDeathQaEnabled()
+      if (auto || bossRigDeathQaEnabled()) {
+        assets.bossRigDeathQa = boss => auto || (bossRigCombatActorQa === boss && bossRigDeathQaEnabled())
         const params = new URLSearchParams(window.location.search)
-        const early = params.get('es4BossEarlyDefeatRigQa') === '1'
-        const final = params.get('es4BossDefeatRigQa') === '1'
+        const early = auto || params.get('es4BossEarlyDefeatRigQa') === '1'
+        const final = auto || params.get('es4BossDefeatRigQa') === '1'
         if (early || final) assets.bossRigDefeatQa = { early, final, lastPaint: new WeakMap(), choice: new WeakMap() }
       }
       assets.bossP2ArtQa = boss => bossP2ArtActorQa === boss && bossRigQaEnabled()
@@ -1747,8 +2109,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         ? bossRigCandidateQa.id : undefined
     }
     let unmounted = false
-    if (import.meta.env.DEV && directionalAnimationsEnabled() &&
-        new URLSearchParams(window.location.search).get('es4HeroRigQa') === '1') {
+    if (import.meta.env.DEV && automaticBattleRigsQa()) {
+      void import('./render/enemy-skeleton-review').then(({ createEnemyRigReview }) => {
+        if (!unmounted) assets.enemyRigQa = enemyRigQa = createEnemyRigReview()
+      }).catch(error => console.warn('Enemy rig review unavailable', error))
+    }
+    if (import.meta.env.DEV && bossRigQaEnabled() && (automaticBattleRigsQa() || directionalAnimationsEnabled())) {
       void import('./render/hero-skeleton-review').then(({ createHeroSkeletonReview }) => {
         if (!unmounted) assets.heroSkeleton = createHeroSkeletonReview()
       }).catch(error => console.warn('Hero rig review unavailable', error))
@@ -1780,8 +2146,25 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       warmed = true
       preloadCombatArt()
       assets.productionHeroes = loadProductionHeroes()
+      if (import.meta.env.DEV && chapterActor && chapterBattleId) {
+        chapterReadiness = import('./content/chapters/art-admission').then(m => m.loadChapterBattleArt(chapterBattleId)).then(body=>{
+          if(unmounted){body.dispose();return false}
+          chapterArt=body
+          assets.chapterBoss={body,snapshot:chapterActor.snapshot}
+          return true
+        }).catch(error=>{console.warn('Chapter boss art unavailable',error);return false})
+      }
       if (factions) {
         assets.factionArtwork = loadProductionFactionArt()
+        if (unlockedPlaytest && opts.screeningVariantShare) {
+          evolvedReadiness = loadFactionVariantReviewArt(assets.factionArtwork).then(() => {
+            if (!unmounted) evolvedArtReady = true
+            return !unmounted
+          }, error => {
+            console.warn('Faction variant review unavailable', error)
+            return false
+          })
+        }
         if (import.meta.env.DEV && typeof window !== 'undefined' &&
             new URLSearchParams(window.location.search).get('es3FactionDeathQa') === '1') {
           void loadFactionDeathReviewArt(assets.factionArtwork).catch(error => console.warn('Faction death review unavailable', error))
@@ -1811,12 +2194,16 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     const frame = (t: number): void => {
       const dt = last ? Math.min((t - last) / 1000, MAX_BATTLE_FRAME_STEP) : 0
       last = t
-      advance(dt)
-      frameDrawn++
-      drawFrame(ctx, s, dpr, assets)
-      if (s.hero && mini && frameDrawn % 7 === 0) drawMiniMap(mini, s, assets)
-      if (es2Audio && adaptiveScoreActive) es2Audio.tick(s.mode)
-      else audio.tick(s.mode)
+      gameplay.advance(dt)
+      // The ES2 lobby/Hall has an opaque fullscreen background. Never paint
+      // an invisible battlefield there; audio and the existing rAF stay live.
+      if (s.mode !== 'menu') {
+        frameDrawn++
+        drawFrame(ctx, s, dpr, assets)
+        if (s.hero && mini && frameDrawn % 7 === 0) drawMiniMap(mini, s, assets)
+      }
+      if (es2Audio && adaptiveScoreActive) es2Audio.tick(audioMode(s.mode))
+      else audio.tick(audioMode(s.mode))
       raf = requestAnimationFrame(frame)
     }
     resizeRenderer = resize
@@ -1833,9 +2220,22 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       if (pixiVfx === assets.pixiVfx) pixiVfx = undefined
       resizeRenderer = () => {}
       warmBattleRenderer = () => {}
+      evolvedRendererEpoch++
+      chapterActor?.reset()
+      chapterArt?.dispose()
+      chapterArt=undefined
+      chapterReadiness=undefined
+      waitingForChapterStart=false
+      ui.chapterArtStatus=undefined
+      evolvedReadiness = undefined
+      evolvedArtReady = false
+      waitingForEvolvedStart = false
+      ui.evolvedArtStatus = undefined
       removeEventListener('resize', resize)
       unlisten()
       bossRigQaFrame = null
+      enemyRigQa = undefined
+      heroRigPaintFrame = -1
       bossRigCandidateQa = null
       bossP2ArtActorQa = undefined
       bossP2TitanActorQa = undefined
@@ -1848,10 +2248,60 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     }
   }
 
-  const devShowcase = (): boolean => import.meta.env.DEV && typeof window !== 'undefined' &&
+  const devShowcase = (): boolean => !apex && import.meta.env.DEV && typeof window !== 'undefined' &&
     new URLSearchParams(window.location.search).get('content-showcase') === '1'
 
+  const gameplay = {
+    advance: scoped(advance),
+    start: scoped(start),
+    chooseUpgrade: scoped(chooseUpgrade),
+    chooseTreasure: scoped(chooseTreasure),
+    cancelTreasure: scoped(cancelTreasure),
+    rerollTreasureChoice: scoped(rerollTreasureChoice),
+    openWorldEvent: scoped(openWorldEvent),
+    chooseWorldEvent: scoped(chooseWorldEvent),
+    dash: scoped(() => heroDash(s, hooks)),
+  }
   return {
+    ...(chapterSandbox ? { chapterSandbox: true as const } : {}),
+    ...(apex ? { apexChallenge: apex } : {}),
+    get apexPersonalBest() { return apex ? apexBest : undefined },
+    ...(buildLab ? { buildLab: {
+      configureHall(progress: HallProgress) {
+        if (s.mode !== 'menu' || ui.settingsOpen) return false
+        const saved = metaStore?.get().state
+        if (!saved || saved.version !== 4 || saved.cloudWallet || !validHall(progress, saved)) return false
+        labHall = cloneHall(progress)
+        return true
+      },
+      upgrade(id: AbilityId) {
+        if (s.mode !== 'play' || !s.hero || ui.settingsOpen) return false
+        const ok = applyUpgrade(s, id, hooks, contentRegistry)
+        if (ok) hud()
+        return ok
+      },
+      spawnTarget(type: Exclude<import('./types').MobType, 'boss'> | FactionKind | BossId) {
+        if (s.mode !== 'play' || !s.hero || ui.settingsOpen) return false
+        if (['slime', 'bat', 'goblin', 'golem', 'warlock'].includes(type))
+          return !!spawnMob(s, undefined, factions?.runtime.enemies.length ?? 0, { type: type as Exclude<import('./types').MobType, 'boss'>, elite: false }, 'opening')
+        const distance = BALANCE.enemies.initialSpawnRadius
+        if (factions && Object.hasOwn(ENEMY_DEFINITIONS, type)) {
+          const point = clearSpawnPoint(s, random() * Math.PI * 2, distance)
+          return !!point && !!factions.spawn(s, type as FactionKind, point.x, point.y)
+        }
+        if (bosses && Object.hasOwn(BOSS_DEFINITIONS, type)) {
+          const point = clearSpawnPoint(s, random() * Math.PI * 2, distance, distance, 48)
+          return !!point && !!bosses.spawn(s, type as BossId, point, hooks)
+        }
+        return false
+      },
+      reset() {
+        if (s.mode !== 'play' || !s.hero || ui.settingsOpen) return false
+        start()
+        return true
+      },
+      finish() { if (s.mode === 'play') end(false) },
+    } } : {}),
     ...(!opts.profileStore && hall.allowsWallet && (!unlockedPlaytest || emulator) ? { cloudWallet: {
       select(uid: string | null) {
         if (s.mode !== 'menu' && s.mode !== 'result') return false
@@ -1915,12 +2365,19 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     state: s,
     get bossArrivalWarning() { return arrivalWarning() },
     testApi,
-    advance,
+    advance: gameplay.advance,
     listen,
     mount,
     enableMenuAudio() { if (s.mode === 'menu' && audio.musicOn) wakeAudio() },
+    ...(difficultySelection ? { selectDifficulty(difficulty: DifficultyId) {
+      if (s.mode !== 'menu' || ui.previewDifficulty === difficulty || !resolveDifficultyPreview(ui.runMode, difficulty)
+        || (difficultyProgression && !unlockedDifficultyIds().includes(difficulty))) return
+      ui.previewDifficulty = difficulty
+      wakeAudio()
+      audio.playSfx(`difficulty-${difficulty}`)
+    } } : {}),
     selectRunMode(mode: RunModeId) {
-      if (eclipseScreening || s.mode !== 'menu' || !isRunModeId(mode)) return
+      if (apex || buildLab || mastery || chapterSandbox || s.mode !== 'menu' || !isRunModeId(mode)) return
       saveSelection('eclipseSelectedRunMode', mode)
       s.runMode = mode
       if (ui.runMode === mode) return
@@ -1929,7 +2386,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       audio.playSfx('select')
     },
     buyPermanentUpgrade(id: PermanentUpgrade) {
-      if (s.mode !== 'menu' || !walletReady()) return
+      if (apex || buildLab || s.mode !== 'menu' || !walletReady()) return
       if (metaStore) {
         purchaseHallResearch(id, '永久研究未完成：儲存失敗或條件不足')
       } else {
@@ -1939,17 +2396,17 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       }
     },
     purchaseResearch(id: string) {
-      if (s.mode !== 'menu' || !walletReady() || !metaStore) return
+      if (apex || buildLab || s.mode !== 'menu' || !walletReady() || !metaStore) return
       purchaseHallResearch(id, '研究未解鎖或儲存失敗')
     },
     purchaseTalent(id: string, expectedRank: number) {
-      if (!metaStore || !hall.canEdit(s.mode, walletAccount)) return
+      if (apex || buildLab || !metaStore || !hall.canEdit(s.mode, walletAccount)) return
       const before=metaStore.get().state
       const result = metaStore.purchaseTalent(id, s.heroId, expectedRank)
       finishPurchase(result.ok, '研究未解鎖或儲存失敗',talentCelebrationVariant(id,s.heroId,before,result.state))
     },
     setHallAttunement(universal: string[], signature: string | null, resonance: string | null) {
-      if (!metaStore || !hall.canEdit(s.mode, walletAccount)) return
+      if (apex || buildLab || !metaStore || !hall.canEdit(s.mode, walletAccount)) return
       const before=metaStore.get().state
       const result = metaStore.setHallAttunement(s.heroId, universal, signature, resonance)
       if (result.ok) {
@@ -1959,15 +2416,15 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       else { message('研究未解鎖或儲存失敗'); audio.playSfx('deny', 1) }
     },
     purchaseEquipment(id: string) {
-      if (s.mode !== 'menu' || !walletReady() || !metaStore) return
+      if (apex || buildLab || s.mode !== 'menu' || !walletReady() || !metaStore) return
       finishPurchase(metaStore.purchaseEquipment(id).ok, '裝備未解鎖或儲存失敗', HALL_UPGRADE.equipment)
     },
     purchaseBonus(id: string) {
-      if (s.mode !== 'menu' || !walletReady() || !metaStore) return
+      if (apex || buildLab || s.mode !== 'menu' || !walletReady() || !metaStore) return
       finishPurchase(metaStore.purchaseBonus(id).ok, '祝福未解鎖或儲存失敗', HALL_UPGRADE.blessing)
     },
     selectCosmetic(hero: JobId, skin: CosmeticId) {
-      if (s.mode !== 'menu') return
+      if (apex || buildLab || s.mode !== 'menu') return
       if (metaStore) {
         const ok = metaStore.selectCosmetic(hero, skin).ok
         if (ok) { refreshMeta(); audio.playSfx('select') }
@@ -1979,7 +2436,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       }
     },
     resetProgress() {
-      if (s.mode !== 'menu' || !walletReady()) return
+      if (apex || buildLab || s.mode !== 'menu' || !walletReady()) return
       if (metaStore && !metaStore.reset().ok) {
         message('永久資料無法安全重置，原有紀錄已保留')
         return
@@ -1990,7 +2447,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     },
     selectJob(job: JobId) { selectHero(job) },
     selectHero,
-    activateHeroSpecial() {
+    activateHeroSpecial: scoped(() => {
       if (s.mode !== 'play' || ui.settingsOpen || !heroSpecialization) return false
       const actionReview = import.meta.env.DEV && heroRigActionReview?.hero === s.hero &&
         heroRigActionReview.mode === 'special' ? heroRigActionReview : null
@@ -2008,19 +2465,34 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       }
       if (activated) hud()
       return activated
+    }),
+    start() {
+      if (apex) {
+        if (s.mode !== 'menu' && s.mode !== 'result') return
+        apexRng = seeded(apex.seed)
+      }
+      gameplay.start(s.mode === 'result' ? activeTrial : null)
     },
-    start,
-    openWorldEvent,
-    chooseWorldEvent,
+    chooseMythicIntermission,
+    openWorldEvent: gameplay.openWorldEvent,
+    chooseWorldEvent: gameplay.chooseWorldEvent,
+    ...(trialPreview ? { startHeroTrial(tier: HeroTrialTier = 1) {
+      if (s.mode !== 'menu' || ui.settingsOpen || metaStore?.get().status !== 'ready') return false
+      const id: HeroTrialId = `hero-trial:${s.heroId}:${tier}`
+      if (!getHeroTrialCriteria(id)) return false
+      trialReturnMode = ui.runMode
+      gameplay.start(id)
+      return ui.mode === 'play'
+    } } : {}),
     closeWorldEvent,
-    chooseUpgrade,
-    chooseTreasure,
-    cancelTreasure,
-    rerollTreasureChoice,
+    chooseUpgrade: gameplay.chooseUpgrade,
+    chooseTreasure: gameplay.chooseTreasure,
+    cancelTreasure: gameplay.cancelTreasure,
+    rerollTreasureChoice: gameplay.rerollTreasureChoice,
     togglePause,
-    dash: () => heroDash(s, hooks),
+    dash: gameplay.dash,
     toggleMusic() {
-      ui.musicOn = audio.toggleMusic(s.mode)
+      ui.musicOn = audio.toggleMusic(audioMode(s.mode))
       ui.audioUnlocked = audio.unlocked
       ui.musicVolume = audio.musicVolume
     },
@@ -2052,18 +2524,32 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     openSettings,
     closeSettings,
     goMenu: () => {
+      chapterActor?.reset()
       delete s.eclipseWorld
+      delete s.chapterWorld
       if (s.mode !== 'menu') audio.playSfx('scene')
       ui.worldEventChoice = null
       ui.worldEventMarkers = []
       worldEvents?.reset()
+      if (mythic) { bosses?.reset(s); mythicBossActor = null; mythicCleared = false }
+      if(rush){rush.withdraw();bosses?.reset(s);rush=null;ui.mythicRush=undefined}
       chaosDirector = null
       pendingObjectiveRelic = null
       objectiveRuntime = null
       ui.objectiveProgress = null
+      ui.endgamePreview = undefined
+      endgameActive = false
+      delete s.abyssHazard
       heroSpecialization = null
       ui.heroSpecial = null
+      activeTrial = null
+      delete s.heroTrialEncounter
+      ui.heroTrialProgress = null
+      ui.heroTrialResult = null
+      if (trialReturnMode) s.runMode = trialReturnMode
+      trialReturnMode = null
       syncMenuSelection()
+      delete s.oathWorld
       screen('menu')
     },
     setStick(v) { stick = v ?? { x: 0, y: 0 } },

@@ -569,3 +569,28 @@ describe('ES3 treasure presentation accessibility', () => {
     }
   })
 })
+
+
+describe('isolated Stage 02 difficulty selection', () => {
+  it('does not render candidate choices in the ordinary lobby', () => {
+    const wrapper = mounted()
+    expect(wrapper.find('[data-es5-difficulty-preview]').exists()).toBe(false)
+    expect(wrapper.get('.es2-start').attributes('disabled')).toBeUndefined()
+  })
+  it('blocks incompatible modes without changing the selected tier and forwards an available choice', async () => {
+    const wrapper = mounted({ previewDifficulty: 'd0', runMode: 'quick' })
+    click('[data-es2-expedition-navigation]')
+    await nextTick()
+    expect(wrapper.get('[data-es5-difficulty="d0"]').attributes('aria-pressed')).toBe('true')
+    expect(wrapper.get('[data-es5-modifiers]').text()).toContain('85%')
+    await wrapper.setProps({ runMode: 'challenge' })
+    expect(wrapper.get('[data-es5-difficulty="d0"]').attributes('disabled')).toBeDefined()
+    expect(wrapper.get('.es2-start').attributes('disabled')).toBeDefined()
+    expect(wrapper.get('[data-es5-preview-status]').text()).toContain('D0')
+    await wrapper.get('[data-es5-difficulty="d2"]').trigger('click')
+    expect(wrapper.emitted('difficulty')).toEqual([['d2']])
+    await wrapper.setProps({ previewDifficulty: 'd2' })
+    expect(wrapper.get('.es2-start').attributes('disabled')).toBeUndefined()
+    expect(wrapper.get('[data-es5-modifiers]').text()).toContain('140%')
+  })
+})

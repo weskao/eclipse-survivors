@@ -1,4 +1,5 @@
 import { BALANCE } from '../../config'
+import { isChapterStandardTier } from './availability'
 import type { RunReceipt } from '../meta/progression'
 import type { MetaState } from '../meta/state'
 import type { MetaTransactionResult } from '../meta/store'
@@ -16,7 +17,7 @@ export function resolveChapterUnlock(
   receipt: RunReceipt, previous: MetaState, result: MetaTransactionResult,
 ): readonly string[] {
   if (!unlocked.includes(predecessor) || unlocked.includes(target) || clear.chapterId !== predecessor ||
-      clear.kind !== 'normal' || clear.isolated || !['d1','d2','d3','d4','d5'].includes(clear.difficulty) ||
+      clear.kind !== 'normal' || clear.isolated || !isChapterStandardTier(clear.difficulty) ||
       receipt.stats.mode !== 'standard' || (receipt.modeId ?? receipt.stats.mode) !== 'standard' ||
       !Number.isFinite(receipt.stats.seconds) || receipt.stats.seconds < BALANCE.modes.classic.standard.duration ||
       !receipt.stats.victory || !receipt.stats.bossDefeated ||

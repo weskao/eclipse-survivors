@@ -229,6 +229,9 @@ const skillDescription = (skill: (typeof view.value.skills)[number]): string =>
         </div>
       </div>
     </header>
+    <div v-if="active && !infoOpen && $slots['compact-mode-progress']" class="es2-hud__compact-rotation" data-es5-compact-rotation>
+      <slot name="compact-mode-progress" />
+    </div>
     <div v-if="active && view.boss?.offscreen && !infoOpen" class="es2-hud__boss-pointer" data-es2-boss-pointer
       role="img" :aria-label="t(view.boss.name) + ' · ' + t('距離') + ' ' + view.boss.offscreen.distance"
       :style="{

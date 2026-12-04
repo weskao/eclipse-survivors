@@ -10,7 +10,7 @@ import { CLASSIC_ACTIVE_DEFINITIONS } from './game/content/heroes/classic-active
 import { WEAPON_SPECS } from './game/content/weapons/abilities'
 import { EVOLUTION2_RECIPES } from './game/content/evolution2/recipes'
 import { RELICS } from './game/content/relics/catalog'
-import { WORLD_EVENT_DEFINITIONS } from './game/content/world-events/definitions'
+import { WORLD_EVENT_DEFINITIONS, CHAPTER_III_EVENT_DEFINITIONS } from './game/content/world-events/definitions'
 import { ACHIEVEMENTS, MILESTONES, RESEARCH, STARTING_EQUIPMENT, STARTING_BONUSES } from './game/content/meta/catalog'
 
 const memoryStorage = { getItem: () => null, setItem: () => {} }
@@ -54,7 +54,7 @@ describe('localized game content without changing stable gameplay identifiers', 
       ...WEAPON_SPECS.flatMap(v => [v.title, v.desc]),
       ...EVOLUTION2_RECIPES.map(v => v.title),
       ...RELICS.flatMap(v => [v.title, v.description]),
-      ...WORLD_EVENT_DEFINITIONS.flatMap(v => [
+      ...[...WORLD_EVENT_DEFINITIONS, ...CHAPTER_III_EVENT_DEFINITIONS].flatMap(v => [
         v.title, ...v.choices.flatMap(choice => [choice.title, choice.risk, choice.reward]),
       ]),
     ]

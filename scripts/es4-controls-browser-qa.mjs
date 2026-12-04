@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium, webkit } from 'playwright'
+import { activateControlsStart, readControlsStartGeometry } from './controls-start-profile.mjs'
 
 const target = process.env.PREVIEW_URL ?? 'http://127.0.0.1:4173/'
 const directory = 'artifacts/es4-controls-browser'
@@ -26,8 +27,18 @@ for (const [name, driver] of [['chromium', chromium], ['webkit', webkit]]) {
         await page.locator('#es2-side').click()
         await page.locator('#es2-side-listbox [data-es2-value="right"]').click()
         await page.locator('.es2-close').click()
-        await page.locator('.es2-start').click()
-        await page.waitForFunction(() => window.__test?.mode === 'play')
+        try {
+          await activateControlsStart(page, touch)
+          await page.waitForFunction(() => window.__test?.mode === 'play')
+        } catch (error) {
+          const details = await readControlsStartGeometry(page).catch(() => null)
+          const path = directory + '/' + name + '-' + device + '-start-failure'
+          await Promise.allSettled([
+            writeFile(path + '.json', JSON.stringify({ label, details, error: String(error) }, null, 2)),
+            page.screenshot({ path: path + '.png', timeout: 4000 }),
+          ])
+          throw error
+        }
         const q = page.locator('[data-hero-special]')
         await q.waitFor({ state: 'visible' })
         const qb = await q.boundingBox()

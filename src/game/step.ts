@@ -6,7 +6,10 @@ import { burst } from './fx'
 import { compactXpGems } from './xp-gems'
 import { attack, hit, victoryConditionMet } from './combat'
 import { tickEclipseWorld } from './content/chapters/eclipse-world'
+import { tickChapterWorld } from './content/chapters/world'
 import { resolveBodyContact } from './body-contact'
+import { tickAbyssHazard } from './content/objectives/abyss-hazard'
+import { tickOathWorld } from './content/difficulty/oath-world'
 import { flushHallFeedback, hallAttackDelay, tickHall, withHallSource } from './content/meta/hall-runtime'
 import type { ContentRegistry } from './content/registry'
 import type { FactionBridge } from './content/enemies/integration'
@@ -207,6 +210,18 @@ function ageEffects(s: GameState, hero: Hero, dt: number): void {
 export interface BossStepAdapter {
   spawn(state: GameState, hooks: GameHooks): void
   tick(state: GameState, dt: number, hooks: GameHooks): void
+  hasChapterWarning?(state: GameState): boolean
+}
+
+/** Narrow portrait AT03 frames the two unchanged world actors at the original scale. */
+export function combatCameraTargetX(s: GameState, hero: Hero): number {
+  if ((!s.apexMythicTrial && !s.chapterWorld && !s.eclipseWorld) || s.W >= s.H || !(s.W > 92 && s.W <= 560)) return hero.x
+  const boss = s.mobs.find(m => m.type === 'boss' && (m.chapterBossId || (s.apexMythicTrial && m.bossArtId)) && m.hp > 0)
+  if (!boss) return hero.x
+  // Prefer their midpoint but leave enough visible space for the hero's body
+  // and input feedback when both combatants cannot fit symmetrically.
+  const maxBias = s.W / 2 - 46
+  return hero.x + minmax((boss.x - hero.x) / 2, -maxBias, maxBias)
 }
 
 export function step(s: GameState, dt: number, input: MoveInput, hooks: GameHooks, registry?: ContentRegistry, bosses?: BossStepAdapter, factions?: FactionBridge): void {
@@ -216,14 +231,19 @@ export function step(s: GameState, dt: number, input: MoveInput, hooks: GameHook
   tickTimers(s, hero, dt)
   tickHall(s, dt, wasDashing && hero.dash <= 0)
   registry?.tick(s, dt, hooks)
-  const nextScene = sceneIndexAt(s.time)
-  if (nextScene !== s.currentScene) setScene(s, nextScene, true, hooks)
-  tickSpawning(s, dt, hooks, bosses?.spawn, factions?.runtime.enemies.length ?? 0, factions)
+  if (!s.apexMythicTrial && !s.mythicRush && !s.buildLab) {
+    const nextScene = sceneIndexAt(s.time)
+    if (nextScene !== s.currentScene) setScene(s, nextScene, true, hooks)
+    tickSpawning(s, dt, hooks, bosses?.spawn, factions?.runtime.enemies.length ?? 0, factions)
+  }
   moveHero(s, input, dt, factions?.movementMultiplier ?? 1)
   const free = resolveObstacleCollision(s.currentScene, hero.x, hero.y, 17)
   hero.x = free.x; hero.y = free.y
   if (s.eclipseWorld) {
-    tickEclipseWorld(s,hooks,17,factions)
+    tickEclipseWorld(s,hooks,17,factions,undefined,!bosses?.hasChapterWarning?.(s))
+    if (hero.hp<=0 || s.mode!=='play') return
+  } else if (s.chapterWorld) {
+    tickChapterWorld(s,hooks,17,!bosses?.hasChapterWarning?.(s))
     if (hero.hp<=0 || s.mode!=='play') return
   }
   if (hero.attack <= 0) {
@@ -241,19 +261,23 @@ export function step(s: GameState, dt: number, input: MoveInput, hooks: GameHook
   factions?.tick(s, dt, hooks)
   resolveBodyContact(s, hooks, factions?.runtime.enemies)
   if (hero.hp <= 0 || s.mode !== 'play') return
+  if(s.endgameModifiers&&s.runMode==='endless-eclipse')tickAbyssHazard(s,hooks)
+  if (s.difficulty && 'oaths' in s.difficulty) tickOathWorld(s, hooks, 17)
+  if (hero.hp <= 0 || s.mode !== 'play') return
   tickSkills(s, dt, hooks, factions)
   moveShots(s, hero, dt, hooks, factions)
   flushKillMilestone(s, hooks)
   collectStars(s, hero, dt, hooks)
-  tickWorld(s, dt, hooks)
+  if (!s.apexMythicTrial && !s.mythicRush && !s.buildLab) tickWorld(s, dt, hooks)
   sampleCombat(s, factions?.runtime.enemies)
   if (hero.hp <= 0 || s.mode !== 'play') return
   if (hero.skills.heal) healHero(s, hero.skills.heal * BALANCE.skills.passive.regenPerRank * dt)
   flushHallFeedback(s,hooks)
   ageEffects(s, hero, dt)
-  s.cam.x += (hero.x - s.cam.x) * minmax(dt * 9, 0, 1)
+  s.cam.x += (combatCameraTargetX(s, hero) - s.cam.x) * minmax(dt * 9, 0, 1)
   s.cam.y += (hero.y - s.cam.y) * minmax(dt * 9, 0, 1)
   s.sceneFxClock += dt
-  if (s.mode === 'play' && hasWonRun(s.runMode, { seconds: s.time, bossSpawned: s.bossSpawned, bossDefeated: s.bossDefeated })
-    && victoryConditionMet(s, 'boss')) hooks.end(true)
+  if (!s.apexMythicTrial && !s.mythicRush && !s.buildLab && s.mode === 'play' && hasWonRun(s.runMode, { seconds: s.time, bossSpawned: s.bossSpawned, bossDefeated: s.bossDefeated })
+    && victoryConditionMet(s, 'boss')
+    && (!s.heroTrialEncounter || (s.defeatedBosses?.[s.heroTrialEncounter.boss] ?? 0) > 0)) hooks.end(true)
 }

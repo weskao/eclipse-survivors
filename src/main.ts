@@ -1,4 +1,4 @@
-import { createApp } from 'vue'
+import { createApp, defineAsyncComponent } from 'vue'
 import App from './App.vue'
 import './styles/numeric-font.css'
 import './style.css'
@@ -10,4 +10,6 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   }).catch(() => {})
 }
 
-createApp(App).mount('#app')
+const entry = import.meta.env.DEV && import.meta.env.VITE_ES5_INTEGRATED === '1'
+  ? defineAsyncComponent(() => import('./components/es5/Es5IntegratedPlaytest.vue')) : App
+createApp(entry).mount('#app')

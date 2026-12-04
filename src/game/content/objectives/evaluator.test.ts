@@ -149,3 +149,30 @@ it.each([['boss-rush', 480], ['relic-hunt', 480], ['cursed-expedition', 420], ['
   expect(s.seconds).toBe(duration)
   expect(s).toMatchObject({ status: 'defeat', defeatReason: 'timeout' })
 })
+
+
+describe('seeded Chaos Rotation advance notice', () => {
+  it('previews the exact next mutation and advances at the scheduled boundary', () => {
+    const state = createObjectiveState('chaos-arena')
+    const initial = getObjectiveDifficulty(state, false, 1)
+    expect(initial).toMatchObject({ activeModifier: 'armor', nextModifier: 'berserk', nextModifierAt: 60 })
+    expect(getObjectiveDifficulty(advanceObjective(state, tick(59.9)), false, 1)).toEqual(initial)
+    const rotated = getObjectiveDifficulty(advanceObjective(state, tick(60)), false, 1)
+    expect(rotated).toMatchObject({ activeModifier: 'berserk', nextModifier: 'swarm', nextModifierAt: 120 })
+  })
+  it('does not advertise impossible or legacy rotations', () => {
+    const state = createObjectiveState('chaos-arena')
+    for (const s of [advanceObjective(state, tick(300)), advanceObjective(state, { type: 'player-defeated' })]) {
+      expect(getObjectiveDifficulty(s, false, 1).nextModifier).toBeUndefined()
+      expect(getObjectiveDifficulty(s, false, 1).nextModifierAt).toBeUndefined()
+    }
+    expect(getObjectiveDifficulty(state).nextModifier).toBeUndefined()
+  })
+})
+
+
+it('ordinary reducer callbacks cannot accidentally enable candidate boss receipts',()=>{
+  const result=apply('endless-eclipse',[tick(540),boss(1)])
+  expect(result.bosses).toBe(0)
+  expect(result.status).toBe('active')
+})

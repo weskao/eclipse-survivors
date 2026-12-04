@@ -1,3 +1,4 @@
+import { BALANCE } from '../../config'
 import type { WorldEventChoice, WorldEventDefinition, WorldEventEffect } from './types'
 
 const xp = (amount: number): WorldEventEffect => ({ type: 'xp', amount })
@@ -142,4 +143,31 @@ export function validEffects(effects: readonly WorldEventEffect[]): boolean {
     }
   }
   return true
+}
+
+const chapter = BALANCE.events.shatteredHeavenCandidate
+/** Candidate events are admitted only by the isolated Chapter III host. */
+export const CHAPTER_III_EVENT_DEFINITIONS: readonly WorldEventDefinition[] = [
+  {
+    id: 'events:soul-altar', title: '靈魂祭壇', visualCueId: 'events:altar-glow', audioCue: 'chapter-altar',
+    choices: [
+      choice('offer-soul', '獻祭靈魂', '犧牲生命作為代價', '靈魂回報：經驗 +' + chapter.altarXpReward,
+        [hpCost(chapter.altarHpCost), xp(chapter.altarXpReward)], { minHp: chapter.altarHpCost + 1 }),
+      choice('restore-soul', '復甦靈魂', '消耗戰鬥經驗', '靈魂回報：生命 +' + chapter.altarHeal,
+        [xpCost(chapter.altarXpCost), heal(chapter.altarHeal)], { minXp: chapter.altarXpCost }),
+      leave,
+    ],
+  },
+  {
+    id: 'events:heaven-seal', title: '天界封印', visualCueId: 'events:trial-circle', audioCue: 'chapter-seal',
+    choices: [
+      choice('break-seal', '解除封印', '擊敗封印守衛：' + chapter.sealGuardianCount + ' · ' + chapter.sealSeconds + 's',
+        '封印回報：經驗 +' + chapter.sealXpReward, [encounter('events:vault-guards', chapter.sealGuardianCount)],
+        { objective: { kind: 'kill', seconds: chapter.sealSeconds, count: chapter.sealGuardianCount, rewards: [xp(chapter.sealXpReward)] } }),
+      leave,
+    ],
+  },
+]
+export function findWorldEventDefinition(id: string | undefined): WorldEventDefinition | undefined {
+  return WORLD_EVENT_DEFINITIONS.find(def => def.id === id) ?? CHAPTER_III_EVENT_DEFINITIONS.find(def => def.id === id)
 }

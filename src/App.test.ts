@@ -7,6 +7,54 @@ import App from './App.vue'
 import { createEngine } from './game/engine'
 
 describe('App', () => {
+  it('uses the existing Hall tree to edit and reset a disposable training configuration', async () => {
+    vi.stubEnv('DEV', true)
+    vi.stubEnv('VITE_ES4_HALL', '1')
+    vi.stubEnv('VITE_ES2_UNLOCKED', '1')
+    vi.stubEnv('VITE_ES2_FIREBASE_EMULATOR', '0')
+    const engine = { ...createEngine({ buildLab: true }), mount: vi.fn(() => vi.fn()) }
+    const original = structuredClone(engine.ui.metaState)
+    const wrapper = mount(App, { props: { engine }, attachTo: document.body })
+    try {
+      await wrapper.get('.es2-hall-links button').trigger('click')
+      await wrapper.get('[data-es4-entry]').trigger('click')
+      await wrapper.get('[data-hall-inspect="offense-edge"]').trigger('click')
+      const confirm = wrapper.get('[data-hall-purchase="offense-edge"]')
+      expect((confirm.element as HTMLButtonElement).disabled).toBe(false)
+      await confirm.trigger('click')
+      const purchase = async (id: string, ranks: number) => {
+        await wrapper.get('[data-hall-inspect="' + id + '"]').trigger('click')
+        for (let i = 0; i < ranks; i++) {
+          const button = wrapper.get('[data-hall-purchase="' + id + '"]')
+          expect((button.element as HTMLButtonElement).disabled, id).toBe(false)
+          await button.trigger('click')
+        }
+      }
+      await purchase('offense-edge', 1)
+      await purchase('offense-precision', 3)
+      await purchase('offense-momentum', 3)
+      await purchase('offense-execution', 3)
+      await purchase('offense-fervor', 3)
+      await purchase('offense-war-master', 1)
+      const attune = wrapper.get('[data-es4-attune="offense-war-master"]')
+      expect(attune.attributes('aria-pressed')).toBe('false')
+      await attune.trigger('click')
+      expect(attune.attributes('aria-pressed')).toBe('true')
+      expect(engine.ui.metaState).toEqual(original)
+      engine.start()
+      await nextTick()
+      expect(engine.state.hall?.snapshot.ranks['offense-edge']).toBe(2)
+      expect(engine.state.hall?.snapshot.ranks['offense-war-master']).toBe(1)
+      engine.goMenu()
+      await nextTick()
+      await wrapper.get('.es2-hall-links button').trigger('click')
+      await wrapper.get('[data-lab-hall-reset]').trigger('click')
+      engine.start()
+      expect(engine.state.hall).toBeUndefined()
+      expect(engine.ui.metaState).toEqual(original)
+    } finally { wrapper.unmount(); vi.unstubAllEnvs() }
+  })
+
   it('enters combat without replacing the canvas or restarting the scene fade on pause', async () => {
     const engine = { ...createEngine(), mount: vi.fn(() => vi.fn()) }
     const wrapper = mount(App, { props: { engine }, attachTo: document.body })
@@ -92,6 +140,32 @@ describe('App', () => {
     w.unmount()
   })
 
+  it('does not persist Build Lab accessibility changes to the ordinary profile', async () => {
+    vi.stubEnv('DEV', true)
+    vi.stubEnv('VITE_ES4_HALL', '1')
+    vi.stubEnv('VITE_ES2_UNLOCKED', '1')
+    vi.stubEnv('VITE_ES2_FIREBASE_EMULATOR', '0')
+    const key = 'eclipse-survivors.accessibility.v1'
+    const saved = JSON.stringify({ quality: 'high' })
+    localStorage.setItem(key, saved)
+    try {
+      const engine = { ...createEngine({ buildLab: true }), mount: vi.fn(() => vi.fn()) }
+      const wrapper = mount(App, { props: { engine }, attachTo: document.body })
+      try {
+        engine.openSettings()
+        await nextTick()
+        document.querySelector<HTMLButtonElement>('#es2-quality')!.click()
+        await nextTick()
+        document.querySelector<HTMLElement>('#es2-quality-listbox [data-es2-value="low"]')!.click()
+        await nextTick()
+        expect(document.documentElement.getAttribute('data-es2-quality')).toBe('low')
+        expect(localStorage.getItem(key)).toBe(saved)
+      } finally { wrapper.unmount() }
+    } finally {
+      localStorage.removeItem(key)
+      vi.unstubAllEnvs()
+    }
+  })
   it('applies accessibility preferences to the live page and restores the root on unmount', async () => {
     const engine = { ...createEngine(), mount: vi.fn(() => vi.fn()) }
     const root = document.documentElement

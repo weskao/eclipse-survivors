@@ -7,8 +7,22 @@
     "warlock": 72,
     "boss": 2000
   },
-  "baseSpeed": {"slime": 77, "bat": 108, "goblin": 69, "golem": 48, "warlock": 66, "boss": 51},
-  "speedPerLevel": {"slime": 3, "bat": 3, "goblin": 3, "golem": 2, "warlock": 2, "boss": 0},
+  "baseSpeed": {
+    "slime": 77,
+    "bat": 108,
+    "goblin": 69,
+    "golem": 48,
+    "warlock": 66,
+    "boss": 51
+  },
+  "speedPerLevel": {
+    "slime": 3,
+    "bat": 3,
+    "goblin": 3,
+    "golem": 2,
+    "warlock": 2,
+    "boss": 0
+  },
   "hpPerLevel": 9,
   "bossHpPerLevel": 120,
   "levelPeriodSeconds": 22,
@@ -249,5 +263,179 @@
     "eclipse-surge": 0.72,
     "mixed": 1,
     "recovery": 1
+  },
+  "advancedEncounterRosters": [
+    [
+      "necromancer",
+      "phantom"
+    ],
+    [
+      "shadow-assassin",
+      "dark-archer"
+    ],
+    [
+      "shield-guardian",
+      "dark-archer"
+    ],
+    [
+      "plague-carrier",
+      "frost-wraith"
+    ],
+    [
+      "fire-imp",
+      "frost-wraith"
+    ],
+    [
+      "berserker",
+      "crystal-sentinel"
+    ],
+    [
+      "dark-archer",
+      "shadow-assassin"
+    ],
+    [
+      "plague-carrier",
+      "fire-imp",
+      "phantom",
+      "necromancer"
+    ]
+  ],
+  "ironwallCandidate": {
+    "periodSeconds": 6,
+    "activeSeconds": 2,
+    "damageMultiplier": 0.75
+  },
+  "furyCandidate": {
+    "hpThreshold": 0.4,
+    "attackRateMultiplier": 1.15,
+    "kinds": [
+      "dark-archer",
+      "fire-imp",
+      "crystal-sentinel"
+    ]
+  },
+  "soulLinkCandidate": {
+    "fraction": 0.2,
+    "maxShield": 20,
+    "durationSeconds": 3
+  },
+  "frostCandidate": {
+    "radius": 75,
+    "warningSeconds": 1
+  },
+  "encounterThreatBudget": 40,
+  "encounterEliteThreat": 8,
+  "encounterThreatWeights": {
+    "slime": 1,
+    "bat": 2,
+    "goblin": 1,
+    "golem": 5,
+    "warlock": 3,
+    "boss": 8,
+    "shadow-assassin": 2,
+    "necromancer": 4,
+    "dark-archer": 3,
+    "plague-carrier": 4,
+    "shield-guardian": 5,
+    "phantom": 2,
+    "fire-imp": 2,
+    "frost-wraith": 3,
+    "berserker": 5,
+    "crystal-sentinel": 5
+  },
+  "spellguardCandidate": {
+    "hp": 200,
+    "damage": 22,
+    "contactDamage": 11
+  },
+  "nightSniperCandidate": {
+    "hp": 68,
+    "damage": 14,
+    "contactDamage": 4
+  },
+  "corruptionApostleCandidate": {
+    "hp": 105,
+    "damage": 8,
+    "contactDamage": 5,
+    "radius": 75,
+    "warningSeconds": 1,
+    "lifetimeSeconds": 3.45
+  },
+  "abyssPriestCandidate": {
+    "hp": 120,
+    "damage": 7,
+    "contactDamage": 3,
+    "fraction": 0.1,
+    "durationSeconds": 3,
+    "periodSeconds": 8,
+    "radius": 280,
+    "maxRecipients": 3
+  },
+  "phantomHunterCandidate": {
+    "hp": 82,
+    "damage": 18,
+    "contactDamage": 7,
+    "dashSpeed": 300,
+    "dashSeconds": 0.34
+  },
+  "swiftCandidate": {
+    "periodSeconds": 8,
+    "activeSeconds": 2,
+    "speedMultiplier": 1.1
+  },
+  "revengeCandidate": {
+    "delaySeconds": 1,
+    "radius": 75,
+    "kinds": [
+      "berserker",
+      "crystal-sentinel"
+    ]
+  },
+  "erosionCandidate": {
+    "durationSeconds": 2,
+    "speedMultiplier": 0.9,
+    "kinds": [
+      "dark-archer"
+    ]
+  },
+  "quakeCandidate": {
+    "windupSeconds": 1,
+    "radius": 90
+  },
+  "moltenBomberCandidate": {
+    "hp": 52,
+    "damage": 16,
+    "contactDamage": 8,
+    "delaySeconds": 1,
+    "radius": 82
+  },
+  "ragebreakerCandidate": {
+    "hp": 150,
+    "damage": 22,
+    "contactDamage": 10,
+    "windupSeconds": 1
+  },
+  "astralArtilleryCandidate": {
+    "hp": 190,
+    "damage": 26,
+    "contactDamage": 12
+  },
+  "voidWalkerCandidate": {
+    "hp": 58,
+    "damage": 15,
+    "contactDamage": 6,
+    "windupSeconds": 0.65,
+    "stepDistance": 60,
+    "stopDistance": 48
+  },
+  "frostWeaverCandidate": {
+    "hp": 78,
+    "damage": 12,
+    "contactDamage": 4,
+    "length": 260,
+    "radius": 24,
+    "warningSeconds": 1,
+    "slowSeconds": 2,
+    "speedMultiplier": 0.85
   }
 }

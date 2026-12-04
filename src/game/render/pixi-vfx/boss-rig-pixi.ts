@@ -66,12 +66,14 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
   const titan = id === 'infernal-titan/phase-2' || !!titanCandidate
   const titanP2Layout = import.meta.env.DEV && id === 'infernal-titan/phase-2' ? TITAN_P2_REVIEW_LAYOUT : undefined
   const titanLayout = titanCandidate ? TITAN_CANDIDATE_LAYOUT[titanCandidate] : undefined
+  const originalTitan = id === 'infernal-titan/phase-2' && !titanP2Layout && !artQa
   const seraphCandidate = import.meta.env.DEV && isSeraphBossRigCandidate(id) ? id : undefined
   const abyssCandidate = import.meta.env.DEV && isAbyssBossRigCandidate(id) ? id : undefined
   const abyssFinal = abyssCandidate === 'abyss-monarch/phase-3'
   const abyssPrototype = id === 'abyss-monarch/phase-2'
   const seraph = id === 'eclipse-seraph/phase-2' || !!seraphCandidate
   const abyss = abyssPrototype || !!abyssCandidate
+  const originalAbyss = abyssPrototype && !artQa
   const reviewMount = import.meta.env.DEV && (isBossRigCandidate(id) || artQa) && Object.hasOwn(REVIEW_SHOULDER_MOUNTS, id)
     ? REVIEW_SHOULDER_MOUNTS[id as keyof typeof REVIEW_SHOULDER_MOUNTS] : undefined
   const p2ReviewArms = import.meta.env.DEV && artQa && Object.hasOwn(REVIEW_P2_ARMS, id)
@@ -214,13 +216,14 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
   // Never draw the separate ring alongside the original halo-bearing head.
   const splitHalo = seraph && hasRigParts(SERAPH_HALO_PARTS, key => !!textures[key])
   const halo = splitHalo ? part(body, 'halo', 0, -.81, .48, .5, .5) : undefined
-  part(body, splitHalo ? 'head-no-halo' : 'head', 0, frostLayout ? -.99 : -.96,
+  part(body, splitHalo ? 'head-no-halo' : 'head', 0, frostLayout ? -.99 : originalTitan ? -.93 : -.96,
     titan ? .28 : frostLayout ? .32 : .35)
   const arms = (side: -1 | 1, upper: BossRigPart, fore: BossRigPart) => {
     const shoulder = new Container(), elbow = new Container()
     let heldStaff: Sprite | undefined
-    shoulder.position.set(side * (frostLayout?.shoulderX ?? titanLayout?.shoulderX ?? titanP2Layout?.shoulderX ?? reviewMount?.[0] ?? (titan ? .25 : abyssCandidate ? .17 : .19)),
-      frostLayout?.shoulderY ?? titanLayout?.shoulderY ?? titanP2Layout?.shoulderY ?? reviewMount?.[1] ?? (titan ? -.73 : -.66))
+    const shoulderX = frostLayout?.shoulderX ?? titanLayout?.shoulderX ?? titanP2Layout?.shoulderX ?? reviewMount?.[0] ?? (titan ? .25 : abyssCandidate ? .17 : .19)
+    const shoulderY = frostLayout?.shoulderY ?? titanLayout?.shoulderY ?? titanP2Layout?.shoulderY ?? reviewMount?.[1] ?? (titan ? -.73 : -.66)
+    shoulder.position.set(originalTitan ? side < 0 ? -.15 : .19 : side * shoulderX, originalTitan ? -.66 : shoulderY)
     body.addChild(shoulder)
     const artPivot = candidateArms?.[side < 0 ? 0 : 1]
     if (artPivot) {
@@ -344,6 +347,13 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
         orbLeft.position.y = orbY + p.orbit * .24; orbRight.position.y = orbY - p.orbit * .24
       }
       if (crystal) crystal.rotation = p.orbit
+      if (originalAbyss) {
+        // Seat the original shoulder through casting. Review rigs have their
+        // own authored pivot tables and are deliberately not moved here.
+        const leftSeat = splitCloth ? -.19 : -.155
+        left.shoulder.position.set(leftSeat + p.cast * .075, -.66 + p.cast * .022)
+        if (!splitCloth) right.shoulder.x = .14 - p.cast * .04
+      }
       left.shoulder.rotation = p.leftShoulder; right.shoulder.rotation = p.rightShoulder
       left.elbow.rotation = p.leftElbow; right.elbow.rotation = p.rightElbow
       if (left.heldStaff && frostLayout) {

@@ -1,28 +1,33 @@
+import { variantCueIndex } from '../../audio/es5-variant-sfx'
 import { damageHero, emitCombatContact, hit, resolveHallBurst } from '../../combat'
 import { hallExtraHit, hallKill, hallOutgoing } from '../meta/hall-runtime'
 import { BALANCE } from '../../config'
-import { recordOutgoingDamage } from '../../combat-telemetry'
+import { advanceRunClock } from '../../math'
+import type { RunModifiers } from '../difficulty/run-config'
+import { recordOutgoingDamage, recordHeroRoleContact } from '../../combat-telemetry'
 import { recordKill } from '../../kill-streak'
 import { compactXpGems } from '../../xp-gems'
-import { burst, pushDamageNumber } from '../../fx'
+import { burst, impact, pushDamageNumber } from '../../fx'
 import { classifyHealthImpact, markHealthCritical } from '../../health-impact'
 import { clearApproach, resolveObstacleCollision } from '../../world'
 import type { GameHooks, GameState, Mob, Shot } from '../../types'
 import { ELITE_AFFIXES, ENEMY_DEFINITIONS, type FactionAffix, type FactionKind } from './definitions'
 import {
   cleanupFactionEnemies, createFactionRuntime, damageFactionEnemy, factionPoseFrame,
-  spawnFactionEnemy, tickFactionEnemies,
-  type FactionEnemy, type FactionHit, type FactionReward,
+  spawnFactionEnemy, tickFactionEnemies, resolveVariant,
+  type FactionEnemy, type FactionHit, type FactionReward, type FactionVariant,
 } from './runtime'
 
 const KINDS = Object.keys(ENEMY_DEFINITIONS) as FactionKind[]
-const STATUS_KINDS = ['poison', 'freeze', 'burn'] as const
+const STATUS_KINDS = ['poison', 'freeze', 'burn', 'erosion', 'frost-slow'] as const
 type StatusKind = typeof STATUS_KINDS[number]
 type StatusEntry = { remaining: number; tick: number }
 
 export interface FactionBridgeOptions {
   /** Supply the game's seeded simulation RNG. No random global is used. */
   random: () => number
+  /** Explicit offline D2 experiment only; absent in all normal hosts. */
+  candidateVariantShare?: number
   onReward?(reward: FactionReward): void
   onHit?(enemy: FactionEnemy, applied: number): void
   onTelegraph?(enemy: FactionEnemy): void
@@ -54,8 +59,8 @@ export function createFactionBridge(options: FactionBridgeOptions) {
   let defeated: Partial<Record<FactionKind, number>> = {}
   const statuses: Partial<Record<StatusKind, StatusEntry>> = {}
 
-  function reset(): void {
-    runtime = createFactionRuntime()
+  function reset(modifiers?: RunModifiers): void {
+    runtime = createFactionRuntime(modifiers)
     defeated = {}
     for (const kind of STATUS_KINDS) delete statuses[kind]
   }
@@ -72,10 +77,16 @@ export function createFactionBridge(options: FactionBridgeOptions) {
   }
 
   function spawn(state: GameState, kind: FactionKind, x: number, y: number,
-    config: { affix?: FactionAffix; rewardXpMultiplier?:number } = {}): FactionEnemy | null {
-    if (state.mode !== 'play' || !state.hero) return null
+    config: { affix?: FactionAffix; rewardXpMultiplier?:number; variant?: FactionVariant } = {}): FactionEnemy | null {
+    if (state.mode !== 'play' || !state.hero || ((config.variant !== undefined || config.affix === 'fury' || config.affix === 'soul-link' || config.affix === 'frost' || config.affix === 'revenge' || config.affix === 'erosion' || config.affix === 'quake') && state.difficulty?.difficulty !== 'd2')) return null
+    if (state.difficulty?.difficulty === 'd2' && options.candidateVariantShare && !config.affix && config.variant === undefined) {
+      const variant = resolveVariant(kind, state.directorSeed ^ Math.imul(runtime.nextId, 0x9e3779b1), options.candidateVariantShare)
+      if (variant) config = { ...config, variant }
+    }
     syncBudget(state)
-    return spawnFactionEnemy(runtime, kind, x, y, config)
+    const d2 = state.difficulty?.difficulty === 'd2'
+    return spawnFactionEnemy(runtime, kind, x, y, { ...config,
+      ironwall: d2 && config.affix === 'armored', periodicSwift: d2 && config.affix === 'swift' })
   }
 
   /** Also used by the legacy spawn scheduler before adding a legacy actor. */
@@ -115,14 +126,19 @@ export function createFactionBridge(options: FactionBridgeOptions) {
       hallKill(state, reward.elite)
       defeated[reward.kind] = (defeated[reward.kind] ?? 0) + 1
       // The legacy XP collection path owns level progression; never award XP twice.
-      state.stars.push({ x: reward.x, y: reward.y, value: reward.xp, t: 0 })
-      if (state.stars.length > BALANCE.combat.starKeepLimit) compactXpGems(state.stars)
+      if (!state.buildLab && !state.mythicRush) {
+        state.stars.push({ x: reward.x, y: reward.y, value: reward.xp, t: 0 })
+        if (state.stars.length > BALANCE.combat.starKeepLimit) compactXpGems(state.stars)
+      }
       burst(state, reward.x, reward.y, reward.elite ? '#dab0ff' : ENEMY_DEFINITIONS[reward.kind].telegraphColor, reward.elite ? 18 : 8)
-      hooks.sfx('kill')
+      const cueIndex = variantCueIndex(enemy.variant)
+      if (cueIndex >= 0) hooks.sfx('es5-variant-death', cueIndex)
+      else hooks.sfx('kill')
       if (reward.elite) hooks.contactSfx?.('eliteKill')
       options.onReward?.(reward)
-    }, (potential, effective) => recordOutgoingDamage(state, potential, effective, hooks.hallSource))
+    }, (potential, effective) => recordOutgoingDamage(state, potential, effective, hooks.hallSource ?? hooks.telemetryDamageSource))
     if (applied > 0) {
+      if (state.heroId === 'ranger' && enemy.affix && hooks.hallSource !== 'proc') recordHeroRoleContact(state, 'ranger', enemy, applied)
       if (critical) markHealthCritical(enemy)
       const heavy = enemy.radius >= 24 || !!enemy.affix || classifyHealthImpact(applied / enemy.max) === 'heavy'
       if ((critical || heavy) && state.time - (enemy.lastVisualHoldAt ?? -Infinity) >= BALANCE.combat.hitStopCooldownSeconds) {
@@ -236,6 +252,15 @@ export function createFactionBridge(options: FactionBridgeOptions) {
     damageHero(state, amount, hooks, undefined, { rank: info.attackRank, angle: info.angle, contact:info.contact })
     if (hero.hp >= before) return false
     if (info.status && info.duration && info.duration > 0) {
+      if (info.status === 'erosion') {
+        if (!statuses.freeze) statuses.erosion = { remaining: BALANCE.enemies.erosionCandidate.durationSeconds, tick: 0 }
+        return true
+      }
+      if (info.status === 'frost-slow') {
+        if (!statuses.freeze) statuses['frost-slow'] = { remaining: BALANCE.enemies.frostWeaverCandidate.slowSeconds, tick: 0 }
+        return true
+      }
+      if (info.status === 'freeze') { delete statuses.erosion; delete statuses['frost-slow'] }
       const existing = statuses[info.status]
       statuses[info.status] = { remaining: Math.max(existing?.remaining ?? 0, info.duration), tick: existing?.tick ?? 0.65 }
     }
@@ -246,6 +271,11 @@ export function createFactionBridge(options: FactionBridgeOptions) {
     for (const kind of STATUS_KINDS) {
       const effect = statuses[kind]
       if (!effect) continue
+      if (kind === 'erosion' || kind === 'frost-slow') {
+        effect.remaining = Math.max(0, -advanceRunClock(-effect.remaining, dt))
+        if (effect.remaining <= 0) delete statuses[kind]
+        continue
+      }
       effect.remaining -= dt
       effect.tick -= dt
       if (kind !== 'freeze' && effect.tick <= 0 && effect.remaining > 0) {
@@ -271,7 +301,21 @@ export function createFactionBridge(options: FactionBridgeOptions) {
         ? options.lineOfSight(state.currentScene, x, y, toX, toY)
         : clearApproach(state.currentScene, { x, y }, { x: toX, y: toY }, 0),
       onHeroDamage: (damage, info) => receiveDamage(state, damage, info, hooks),
-      onTelegraph: options.onTelegraph,
+      onTelegraph: enemy => {
+        options.onTelegraph?.(enemy)
+        const index = variantCueIndex(enemy.variant)
+        if (index >= 0) hooks.sfx('es5-variant-warning', index)
+      },
+      onAttackRelease: enemy => {
+        if (enemy.variant === 'molten-bomber' || enemy.variant === 'frost-weaver') return
+        const index = variantCueIndex(enemy.variant)
+        if (index >= 0) hooks.sfx('es5-variant-release', index)
+      },
+      onZoneBurst: zone => {
+        const id = zone.status === 'frost-slow' ? 'frost-weaver' : 'molten-bomber'
+        hooks.sfx('es5-variant-release', variantCueIndex(id))
+        if (zone.kind === 'fire-imp') impact(state, zone.x, zone.y, zone.radius * 2, '#ff956f')
+      },
     }, dt)
     // Terrain collision is separate from AI: draw culling cannot disable it.
     for (const enemy of runtime.enemies) {
@@ -286,7 +330,7 @@ export function createFactionBridge(options: FactionBridgeOptions) {
     get runtime() { return runtime },
     get defeated() { return defeated as Readonly<Partial<Record<FactionKind, number>>> },
     get statuses() { return statuses as Readonly<Partial<Record<StatusKind, StatusEntry>>> },
-    get movementMultiplier() { return statuses.freeze ? 0.6 : 1 },
+    get movementMultiplier() { return statuses.freeze ? 0.6 : statuses['frost-slow'] ? BALANCE.enemies.frostWeaverCandidate.speedMultiplier : statuses.erosion ? BALANCE.enemies.erosionCandidate.speedMultiplier : 1 },
     reset, spawn, spawnRandom, availableSpawnSlots, chooseKind, chooseAffix, tick,
     hitFaction, shotContact, resolveShot, nearestFaction, nearestTarget, factionsInRadius,
   }

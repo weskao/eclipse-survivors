@@ -1,0 +1,243 @@
+{
+  "schemaVersion": 1,
+  "id": "celestial-archon",
+  "format": "pixi-container-rig-v1",
+  "textureScale": 3,
+  "status": "candidate-review",
+  "bones": [
+    {
+      "id": "root",
+      "parent": null,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "body",
+      "parent": "root",
+      "x": 0,
+      "y": -110
+    },
+    {
+      "id": "halo",
+      "parent": "body",
+      "x": 0,
+      "y": -104
+    },
+    {
+      "id": "cloak-light",
+      "parent": "body",
+      "x": -27,
+      "y": -25
+    },
+    {
+      "id": "cloak-dark",
+      "parent": "body",
+      "x": 25,
+      "y": -24
+    },
+    {
+      "id": "leg-left",
+      "parent": "body",
+      "x": -22,
+      "y": 16
+    },
+    {
+      "id": "leg-right",
+      "parent": "body",
+      "x": 22,
+      "y": 16
+    },
+    {
+      "id": "head",
+      "parent": "body",
+      "x": 0,
+      "y": -48
+    },
+    {
+      "id": "upper-left",
+      "parent": "body",
+      "x": -42,
+      "y": -38
+    },
+    {
+      "id": "fore-left",
+      "parent": "upper-left",
+      "x": -28,
+      "y": 61
+    },
+    {
+      "id": "upper-right",
+      "parent": "body",
+      "x": 42,
+      "y": -38
+    },
+    {
+      "id": "fore-right",
+      "parent": "upper-right",
+      "x": 26,
+      "y": 61
+    },
+    {
+      "id": "staff",
+      "parent": "fore-right",
+      "x": 21,
+      "y": 4
+    }
+  ],
+  "slots": [
+    {
+      "bone": "halo",
+      "texture": "halo",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "scale": 1.25
+    },
+    {
+      "bone": "cloak-light",
+      "texture": "cloak-light",
+      "anchor": [
+        0.68,
+        0.05
+      ],
+      "scale": 1.14
+    },
+    {
+      "bone": "cloak-dark",
+      "texture": "cloak-dark",
+      "anchor": [
+        0.52,
+        0.06
+      ],
+      "scale": 1.08
+    },
+    {
+      "bone": "leg-left",
+      "texture": "leg-left",
+      "anchor": [
+        0.65,
+        0.08
+      ],
+      "scale": 0.9
+    },
+    {
+      "bone": "leg-right",
+      "texture": "leg-right",
+      "anchor": [
+        0.35,
+        0.08
+      ],
+      "scale": 0.9
+    },
+    {
+      "bone": "body",
+      "texture": "torso",
+      "anchor": [
+        0.5,
+        0.55
+      ],
+      "scale": 1.05
+    },
+    {
+      "bone": "upper-left",
+      "texture": "upper-left",
+      "anchor": [
+        0.72,
+        0.09
+      ],
+      "scale": 0.92
+    },
+    {
+      "bone": "fore-left",
+      "texture": "fore-left",
+      "anchor": [
+        0.84,
+        0.27
+      ],
+      "scale": 0.82
+    },
+    {
+      "bone": "upper-right",
+      "texture": "upper-right",
+      "anchor": [
+        0.28,
+        0.09
+      ],
+      "scale": 0.92
+    },
+    {
+      "bone": "fore-right",
+      "texture": "fore-right",
+      "anchor": [
+        0.84,
+        0.27
+      ],
+      "scale": 0.82,
+      "mirrorX": true
+    },
+    {
+      "bone": "staff",
+      "texture": "staff",
+      "anchor": [
+        0.5,
+        0.53
+      ],
+      "scale": 1.18
+    },
+    {
+      "bone": "head",
+      "texture": "head",
+      "anchor": [
+        0.6,
+        0.79
+      ],
+      "scale": 0.7
+    }
+  ],
+  "clips": {
+    "idle": {
+      "duration": 2.4,
+      "loop": true,
+      "amplitude": 1
+    },
+    "move": {
+      "duration": 0.8,
+      "loop": true,
+      "amplitude": 1
+    },
+    "attack": {
+      "duration": 1.8,
+      "loop": false
+    },
+    "skill": {
+      "duration": 2.2,
+      "loop": false
+    },
+    "hit": {
+      "duration": 0.32,
+      "loop": false
+    },
+    "die": {
+      "duration": 1.3,
+      "loop": false
+    }
+  },
+  "phases": [
+    {
+      "id": 1,
+      "haloAlpha": 0.55,
+      "haloScale": 0.85
+    },
+    {
+      "id": 2,
+      "haloAlpha": 0.8,
+      "haloScale": 1.05
+    },
+    {
+      "id": 3,
+      "haloAlpha": 1,
+      "haloScale": 1.25
+    }
+  ]
+}

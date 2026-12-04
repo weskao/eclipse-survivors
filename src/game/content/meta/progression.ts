@@ -1,6 +1,8 @@
 import { BALANCE, researchCost, type ResearchId } from '../../config'
 import hallTuning from '../../balance/hall-effect-tuning.json'
+import { resolveDifficultySettlement, type DifficultyId } from '../difficulty/run-config'
 import type { RunStats } from '../../../meta/types'
+import { evaluateHeroTrial, getHeroTrialCriteria, getHeroTrialDefinition, mergeTrialStars, type HeroTrialEvidence } from '../objectives/hero-trials'
 import { mergeMonsterKills, validMonsterKills, isNamedBoss, type MonsterId } from '../../monster-catalog'
 import {
   ACHIEVEMENTS, MILESTONES, RESEARCH, STARTING_BONUSES, STARTING_EQUIPMENT,
@@ -24,6 +26,10 @@ export interface RunReceipt {
   heroId?: string
   /** Captured from the immutable Hall run snapshot at run start. */
   hallEmberBonus?: number
+  /** Set only by the local difficulty run host from its immutable run snapshot. */
+  difficulty?: DifficultyId
+  /** Explicit preview trial evidence; normal expeditions never set this. */
+  heroTrial?: HeroTrialEvidence
 }
 export interface GrantedReward { type: 'run' | 'achievement' | 'milestone'; id: string; embers: number }
 export interface ProgressResult { accepted: boolean; reason?: 'invalid' | 'duplicate' | 'ledger-full'; state: MetaState; rewards: GrantedReward[] }
@@ -114,11 +120,33 @@ function modeRecord(previous: ModeRecord | undefined, run: RunStats): ModeRecord
   }
 }
 
+export function runBaseEmbers(stats: RunStats): number {
+  const rawBase = Math.floor(stats.kills / BALANCE.meta.runRewards.killDivisor)
+    + Math.floor(stats.seconds / BALANCE.meta.runRewards.secondsDivisor)
+    + (stats.victory ? BALANCE.meta.runRewards.victoryEmbers : 0)
+  return Math.floor(rawBase * BALANCE.meta.runRewards.baseMultiplier)
+}
+
 /** Atomic, side-effect-free settlement. Call only once for the authoritative completed run. */
 export function applyCompletedRun(state: MetaState, receipt: RunReceipt): ProgressResult {
   const rejected = (reason: ProgressResult['reason']): ProgressResult => ({ accepted: false, reason, state, rewards: [] })
   if (!validateMetaState(state) || !isReceiptValid(receipt)) return rejected('invalid')
   const stats = receipt.stats
+  if (receipt.heroTrial !== undefined) {
+    const evidence = receipt.heroTrial
+    if (state.version !== 4 || state.cloudWallet || !evidence || stats.mode !== getHeroTrialDefinition(evidence.id)?.mode) return rejected('invalid')
+    const criteria = getHeroTrialCriteria(evidence.id)
+    if (!criteria) return rejected('invalid')
+    const evaluated = evaluateHeroTrial(evidence.id, criteria, stats, evidence.roleEvents, evidence.elapsedSeconds)
+    if (!evaluated) return rejected('invalid')
+    if (state.runIds.includes(stats.id)) return rejected('duplicate')
+    if (state.runIds.length >= MAX_RUN_IDS) return rejected('ledger-full')
+    const next = cloneMetaState(state)
+    const prior = next.heroTrialRecords?.[evaluated.trialId] ?? { clear: false, role: false, time: false }
+    next.heroTrialRecords = { ...next.heroTrialRecords, [evaluated.trialId]: mergeTrialStars(prior, evaluated) }
+    next.runIds.push(stats.id)
+    return validateMetaState(next) ? { accepted: true, state: next, rewards: [] } : rejected('invalid')
+  }
   const hallBonus = receipt.hallEmberBonus ?? 0
   const maxHallBonus = state.version === 4 ? Math.min(hallTuning.emberCap, (state.hall?.ownership['hunt-fortune'] ?? 0) * hallTuning.fortune) : 0
   if (!nonnegative(hallBonus, maxHallBonus)) return rejected('invalid')
@@ -148,13 +176,14 @@ export function applyCompletedRun(state: MetaState, receipt: RunReceipt): Progre
   dedupe(next.cosmetics, receipt.cosmeticIds ?? [])
   if (Object.values(next.discoveries).some(ids => ids.length > MAX_DISCOVERIES)
     || next.cosmetics.length > 1024 || Object.keys(next.modeRecords).length > 256) return rejected('invalid')
-  const rawBase = Math.floor(stats.kills / BALANCE.meta.runRewards.killDivisor)
-    + Math.floor(stats.seconds / BALANCE.meta.runRewards.secondsDivisor)
-    + (stats.victory ? BALANCE.meta.runRewards.victoryEmbers : 0)
-  const base = Math.floor(rawBase * BALANCE.meta.runRewards.baseMultiplier)
+  const base = runBaseEmbers(stats)
+  const difficulty = receipt.difficulty === undefined ? undefined : state.version === 4
+    ? resolveDifficultySettlement(state, stats, mode, receipt.difficulty, base) : null
+  if (difficulty === null) return rejected('invalid')
+  if (difficulty?.unlockVeteran) next.difficultyVeteranUnlocked = true
   const research = RESEARCH.find(x => x.id === 'ember-study')
   const bonus = Math.floor(base * ((research?.benefitPerRank ?? 0) * (next.research['ember-study'] ?? 0)))
-  const rewards: GrantedReward[] = [{ type: 'run', id: stats.id, embers: base + bonus + Math.floor(base * hallBonus) }]
+  const rewards: GrantedReward[] = [{ type: 'run', id: stats.id, embers: base + bonus + Math.floor(base * hallBonus) + (difficulty?.bonus ?? 0) }]
   // Evaluate in catalog order. A cosmetic unlocked here can satisfy a later collection achievement.
   for (const entry of ACHIEVEMENTS) {
     if (next.achievements.includes(entry.id) || !achievementEligible(entry.id, next, receipt)) continue

@@ -72,4 +72,5 @@ export interface WorldEventDirectorOptions {
   /** Must commit all effects atomically and idempotently by transaction ID; false means no effects were applied. */
   readonly commit: (transaction: WorldEventTransaction) => boolean
   readonly random?: () => number
+  readonly definitions?: readonly WorldEventDefinition[]
 }

@@ -163,9 +163,10 @@ function telegraph(ctx: Ctx2D, t: BossTelegraph, ox: number, oy: number, palette
     ctx.fillStyle = t.harmless ? palette.muted : t.color
     ctx.globalAlpha = t.harmless ? 0.07 : active ? 0.12 : 0.08 + progress * 0.13
     ctx.fill('evenodd')
-    ctx.strokeStyle = t.harmless ? '#b6edc2' : palette.edge
+    const protectedBoundary = t.candidateMove === 'permafrost-field'
+    ctx.strokeStyle = t.harmless ? '#b6edc2' : protectedBoundary ? palette.core : palette.edge
     ctx.globalAlpha = reduced ? 0.66 : 0.58 + progress * 0.22
-    ctx.lineWidth = 1.8
+    ctx.lineWidth = protectedBoundary ? 2.6 : 1.8
     ctx.stroke()
     if (releaseOwnsMaterial || strength <= 0) return
     ctx.clip('evenodd')

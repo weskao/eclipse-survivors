@@ -6,7 +6,6 @@ import type {
   WorldEventDirectorOptions, WorldEventId, WorldEventObjectiveDef, WorldEventTransaction,
 } from './types'
 
-const DEFINITIONS = new Map(WORLD_EVENT_DEFINITIONS.map(def => [def.id, def]))
 const SETTINGS = BALANCE.events.interactive
 const REACH = 64
 const SPAWN_ATTEMPTS = BALANCE.events.placementRetries
@@ -14,6 +13,7 @@ const TAU = Math.PI * 2
 
 interface PendingObjective extends Omit<ActiveWorldObjective, 'count'> {
   count: number
+  readonly startedAt: number
   readonly countedMobs: WeakSet<object>
   readonly definition: WorldEventDefinition
   readonly choice: WorldEventChoice
@@ -25,9 +25,11 @@ interface PendingObjective extends Omit<ActiveWorldObjective, 'count'> {
  * keyboard and touch; integration decides how to display the available options.
  * No GameState mutation and no unbounded per-frame scans live here.
  */
-export function createWorldEventDirector({ commit, random = gameRandom }: WorldEventDirectorOptions) {
+export function createWorldEventDirector({ commit, random = gameRandom, definitions = WORLD_EVENT_DEFINITIONS }: WorldEventDirectorOptions) {
+  const DEFINITIONS = new Map(definitions.map(def => [def.id, def]))
   let generation = 0
   let serial = 0
+  let extraEventSpawned = false
   let nextAt = BALANCE.events.firstSpawnAt
   let lastBiome: EventWorld['biome'] | undefined
   let lastKind: WorldEventId | undefined
@@ -44,6 +46,7 @@ export function createWorldEventDirector({ commit, random = gameRandom }: WorldE
   function reset(): void {
     generation++
     serial = 0
+    extraEventSpawned = false
     nextAt = BALANCE.events.firstSpawnAt
     lastBiome = undefined
     lastKind = undefined
@@ -137,7 +140,7 @@ export function createWorldEventDirector({ commit, random = gameRandom }: WorldE
     if (choice.objective) {
       pending.push({
         eventId: event.id, choiceId: choice.id, kind: choice.objective.kind,
-        deadline: world.time + choice.objective.seconds, x: event.x, y: event.y,
+        startedAt: world.time, deadline: world.time + choice.objective.seconds, x: event.x, y: event.y,
         count: 0, countedMobs: new WeakSet<object>(), target: choice.objective.count ?? 0,
         eliteOnly: choice.objective.eliteOnly ?? false,
         definition, choice, objective: choice.objective,
@@ -146,19 +149,19 @@ export function createWorldEventDirector({ commit, random = gameRandom }: WorldE
     return 'applied'
   }
 
-  /** Only count unique, tagged encounter deaths inside the event time window. */
+  /** Only count unique tagged deaths; preserve the exact fractional admission tick. */
   function reportKill(elite: boolean, sourceEventId: string, atTime: number, mob: object): void {
     if (!Number.isFinite(atTime)) return
     for (const obj of pending) {
       if (obj.eventId !== sourceEventId || obj.kind !== 'kill' || (obj.eliteOnly && !elite) ||
-        atTime < obj.deadline - obj.objective.seconds || atTime > obj.deadline ||
+        atTime < obj.startedAt || atTime > obj.deadline ||
         obj.countedMobs.has(mob)) continue
       obj.countedMobs.add(mob)
       obj.count = Math.min(obj.target, obj.count + 1)
     }
   }
 
-  function tick(world: EventWorld): void {
+  function tick(world: EventWorld, extraEvent = false): void {
     if (!world.playing || !world.hero || world.hero.hp <= 0 ||
       !Number.isFinite(world.time) || !Number.isFinite(world.hero.x) ||
       !Number.isFinite(world.hero.y) || !Number.isFinite(world.hero.hp) ||
@@ -202,12 +205,19 @@ export function createWorldEventDirector({ commit, random = gameRandom }: WorldE
 
     if (processedObjective || world.time < nextAt || active.length >= SETTINGS.maxActive) return
     nextAt = world.time + SETTINGS.spawnIntervalBase + roll() * SETTINGS.spawnIntervalVariation
-    const available = WORLD_EVENT_DEFINITIONS.filter(def =>
-      def.id !== lastKind && !active.some(event => event.kind === def.id))
+    if (!spawnScheduled(world)) return
+    if (extraEvent && !extraEventSpawned && pending.length === 0 && active.length < SETTINGS.maxActive)
+      extraEventSpawned = spawnScheduled(world, true)
+  }
+
+  function spawnScheduled(world: EventWorld, challengeOnly = false): boolean {
+    const available = definitions.filter(def =>
+      def.id !== lastKind && !active.some(event => event.kind === def.id)
+      && (!challengeOnly || def.choices.some(choice => !!choice.objective)))
     // Prefer unseen kinds across the run; keep the roll seeded and never duplicate a live marker kind.
     const unseen = available.filter(def => !seenKinds.has(def.id))
     const candidates = unseen.length ? unseen : available
-    if (!candidates.length) return
+    if (!candidates.length) return false
     const definition = candidates[Math.floor(roll() * candidates.length)]!
     for (let i = 0; i < SPAWN_ATTEMPTS; i++) {
       const candidate = spawn(definition.id, world)
@@ -215,9 +225,10 @@ export function createWorldEventDirector({ commit, random = gameRandom }: WorldE
         if (seenKinds.size === DEFINITIONS.size) seenKinds.clear()
         seenKinds.add(definition.id)
         lastKind = definition.id
-        break
+        return true
       }
     }
+    return false
   }
 
   return {

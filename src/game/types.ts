@@ -22,6 +22,9 @@ export type ContactSfxCue = 'hitNormal' | 'hitHeavy' | 'hitCritical' | 'hitEleme
 /** Shared gameplay and UI SFX cues, including hero-specific active skills. */
 export type SfxCue =
   | 'chapter-corruption-warning' | 'chapter-corruption-release' | 'chapter-invasion' | 'devourer-warning' | 'devourer-release'
+  | 'chapter-inversion' | 'chapter-rift-warning' | 'chapter-rift-release' | 'chapter-altar' | 'chapter-seal' | 'archon-warning' | 'archon-release'
+  | 'difficulty-d0' | 'difficulty-d1' | 'difficulty-d2'
+  | 'es5-variant-warning' | 'es5-variant-release' | 'es5-variant-death'
   | 'ui' | 'hover' | 'select' | 'hero-select' | 'start' | 'pause' | 'resume' | 'upgrade' | 'level' | 'dash'
   | 'knight' | 'ranger' | 'wizard' | 'chain' | 'kill' | 'killStreak' | 'massKill' | 'boss' | 'bossStagger' | 'bossDefeat' | 'boss-phase-2' | 'boss-phase-3' | 'hurt' | 'hurt-heavy' | 'hurt-critical' | 'hurt-extreme' | 'pickup' | 'pickupBurst' | 'evolution'
   | ContactSfxCue | 'treasureReveal' | 'treasureClaim' | 'legendaryReveal' | 'legendaryClaim'
@@ -60,6 +63,8 @@ export interface Hero {
 export interface Mob {
   /** Authored production identity for controller-owned bosses; absent on the legacy boss. */
   bossArtId?: import('./content/bosses/definitions').BossId
+  /** Separate chapter encounter identity, never admitted to the original boss registry. */
+  chapterBossId?: import('./content/chapters/encounter').ChapterBossId
   x: number; y: number; type: MobType; hp: number; max: number; r: number; speed: number; dmg: number
   phase: number; hit: number; slow: number; stagger: number; kx: number; ky: number
   /** Cosmetic animation clock; authoritative phase and AI always advance. */
@@ -69,6 +74,10 @@ export interface Mob {
   weaknessRemaining?: number
   /** Simulation-time protection during a boss phase transition. */
   bodyContactSafeUntil?: number
+  /** Defer terminal damage so opted-in boss encounters observe both phase transitions. */
+  sequentialPhaseGate?: boolean
+  mythicTrialActor?: true
+  deferredBossHit?: { amount: number; raw: number; critical: boolean; source: Point | null; kind?: ContactKind; hallSource?: GameHooks['hallSource'] }
   visualHold?: number
   lastVisualHoldAt?: number
   rewardXpMultiplier?: number
@@ -146,6 +155,12 @@ export interface WorldEvent extends Point { id: number; kind: WorldEventKind; ex
 export interface GameState {
   /** Explicit isolated Chapter IV world-mechanic screening, never persisted. */
   eclipseWorld?: import('./content/chapters/eclipse-world').EclipseWorld
+  /** Explicit isolated Chapter III world-mechanic screening, never persisted. */
+  chapterWorld?: import('./content/chapters/world').ChapterWorld
+  /** Explicit isolated DEV Build Lab only; never persisted. */
+  buildLab?: true
+  /** Isolated trial-only run composition; never changes ordinary mode configuration. */
+  heroTrialEncounter?: import('./content/objectives/hero-trials').HeroTrialEncounter
   /** Optional run-owned ES4 modifiers, never persisted. */
   hall?: import('./content/meta/hall-runtime').HallRuntime
   mode: GameMode
@@ -174,14 +189,24 @@ export interface GameState {
   kill: number
   killStreak: import('./kill-streak').KillStreak
   spawnT: number
+  /** Isolated AT03 direct duel; no ordinary wave, scene transition or timed Standard victory. */
+  apexMythicTrial?: true
   bossSpawned: boolean
   bossDefeated: boolean
   runMode: RunModeId
+  /** Present only in the isolated Stage 02 screening path. */
+  difficulty?: import('./content/difficulty/run-config').RunDifficultyConfig
+  endgameModifiers?: import('./content/objectives/evaluator').ObjectiveDifficulty
+  abyssHazard?: import('./content/objectives/abyss-hazard').AbyssHazardState
+  mythicRush?: true
+  oathWorld?: import('./content/difficulty/oath-world').OathWorld
   cosmetic: CosmeticId
   combatTelemetry: import('./combat-telemetry').CombatTelemetry
   directorSeed: number
   factionSpawnWindow: number
   factionSpawnSequence: number
+  /** Per-assault D2 candidate budget; reset on a new cycle or run. */
+  encounterThreat?: { cycle: number; remaining: number }
   damageDealt: number
   damageTaken: number
   /** Applied once when starting a run; no in-combat config reads. */
@@ -219,6 +244,9 @@ export interface GameHooks {
   contactKind?: ContactKind
   hallSource?: import('./content/meta/hall-runtime').HallDamageSource
   hallArea?: boolean
+  /** Diagnostic-only receiver; never consulted by damage modifiers. */
+  diagnosticDamageSources?: boolean
+  telemetryDamageSource?: import('./content/meta/hall-runtime').HallDamageSource
   otherLivingActors?(): number
   /** Same authoritative actors used by legacy, arsenal and evolution combat. */
   factions?(): import('./content/enemies/integration').FactionBridge | undefined

@@ -5,6 +5,7 @@ import { hallBrowserCases } from './es4-hall-browser-matrix.mjs'
 import { runHallProfiles } from './hall-profile-runner.mjs'
 
 const target=process.env.PREVIEW_URL??'http://127.0.0.1:4173/'
+const origin=new URL(target).origin
 const dir='artifacts/es4-hall-browser'
 const cases=hallBrowserCases(process.env.HALL_QA_SHARD??'all')
 const report=[]
@@ -33,6 +34,10 @@ for(const [name,device,width,height,touch] of cases){
       const page=await context.newPage()
       page.on('crash',()=>console.error('Hall page crashed: '+name+'/'+device))
       try{
+        // The Hall fixture runs with a disposable local profile. Do not let a
+        // remote account session or resource request affect these input checks.
+        await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort())
+        page.on('crash',()=>console.error('Hall page crashed: '+name+'/'+device+' ('+browser.version()+')'))
         const errors=[]
         page.on('pageerror',e=>errors.push(e.message))
         await page.goto(target,{waitUntil:'domcontentloaded'})
@@ -122,11 +127,30 @@ for(const [name,device,width,height,touch] of cases){
         }
         assert.equal(purchase,'offense-edge',name+'/'+device+'/confirmation matches selected node')
         assert.equal(enabled,true,name+'/'+device+'/Requires isolated V4 dev-unlocked mode')
-        await activate(confirm,touch)
-        const fx=hall.locator('[data-hall-node="offense-edge"] .hall-ring [data-hall-upgraded]')
-        await fx.waitFor()
-        assert.match(await fx.locator('.hall-wave').first().evaluate(el=>getComputedStyle(el).animationName),/hall-awaken/)
-        assert.match(await confirm.locator('[data-hall-confirm-fx]').evaluate(el=>getComputedStyle(el).animationName),/hall-confirm-pulse/)
+        // Observe the real animation starts before purchase. A later style lookup can
+        // race the removal of the temporary effects on a slower browser runner.
+        const rank=hall.locator('[data-hall-node="offense-edge"] [role="progressbar"]')
+        const beforeRank=Number(await rank.getAttribute('aria-valuenow'))
+        const purchasedEffects=await hall.evaluateHandle(root=>{
+          const started=new Set()
+          function record(event){
+            const node=event.target
+            if(!(node instanceof Element)) return
+            if(/^hall-awaken(?:-|$)/.test(event.animationName) &&
+                node.matches('[data-hall-node="offense-edge"] [data-hall-upgraded] .hall-wave')) started.add('ring')
+            if(/^hall-confirm-pulse(?:-|$)/.test(event.animationName) &&
+                node.matches('[data-hall-purchase="offense-edge"] [data-hall-confirm-fx]')) started.add('confirm')
+            if(started.size===2) root.removeEventListener('animationstart',record)
+          }
+          root.addEventListener('animationstart',record)
+          return started
+        })
+        try{
+          await activate(confirm,touch)
+          await page.waitForFunction(seen=>seen.size===2,purchasedEffects,{timeout:7000})
+          assert.equal(Number(await rank.getAttribute('aria-valuenow')),beforeRank+1,
+            name+'/'+device+'/purchase increments the selected node once')
+        }finally{await purchasedEffects.dispose()}
         await assertHit(confirm,name+'/'+device+'/after purchase')
         await page.screenshot({path:dir+'/'+name+'-'+device+'-purchase.png'})
         const floating=page.locator('.hall-detail--floating[data-open="true"]')
@@ -137,9 +161,9 @@ for(const [name,device,width,height,touch] of cases){
         }
         for(const kind of ['hero','synergy','discipline']){
           const tab=hall.locator('[data-es4-tree="'+kind+'"]')
-          await assertHit(tab,name+'/'+device+'/'+kind+'/tab')
+          await assertHit(tab,name+'/'+device+'/'+kind+' tree tab')
           await activate(tab,touch)
-          assert.equal(await tab.getAttribute('aria-selected'),'true',name+'/'+device+'/'+kind+'/selected')
+          assert.equal(await tab.getAttribute('aria-selected'),'true',name+'/'+device+'/'+kind+' selected tree')
           const first=hall.locator('.hall-inspect').first()
           await assertHit(first,name+'/'+device+'/'+kind)
           if(touch && width<600 && height>width){

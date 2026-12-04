@@ -38,7 +38,8 @@ afterEach(() => {
 
 it.each([
   [true, '1', '?es4HeroRigQa=1', true],
-  [true, '0', '?es4HeroRigQa=1', false],
+  [true, '0', '?es4HeroRigQa=1', true],
+  [true, '0', '?es4HeroRigQa=1&es4BossRigManualQa=1', false],
   [true, '1', '', false],
   [false, '1', '?es4HeroRigQa=1', false],
 ])('mounts hero rig review only for an explicit compatible DEV request (%s, %s, %s)', async (dev, migration, query, enabled) => {

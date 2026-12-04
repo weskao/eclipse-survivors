@@ -22,3 +22,25 @@ test('a failed viewport closes its process and propagates the failure', async ()
   await assert.rejects(runHallProfiles(fakeDriver(events), {}, ['phone', 'tablet'], async () => { throw failure }), error => error === failure)
   assert.deepEqual(events, ['launch:1', 'close:1'])
 })
+
+test('controls start waits for the genuine settings backdrop to leave, then uses native input', async () => {
+  const { activateControlsStart } = await import('./controls-start-profile.mjs')
+  for(const touch of [true,false]){
+    const events=[]
+    await activateControlsStart({
+      locator(selector){ return {
+        async waitFor(options){events.push([selector,options.state])},
+        async tap(){events.push([selector,'tap'])},
+        async click(){events.push([selector,'click'])},
+      }},
+    }, touch)
+    assert.deepEqual(events,[['.es2-backdrop-preferences','hidden'],['.es2-start',touch?'tap':'click']])
+  }
+})
+test('controls start retains a real blocked-input failure untouched', async () => {
+  const { activateControlsStart } = await import('./controls-start-profile.mjs')
+  const failure=new Error('start still obstructed')
+  await assert.rejects(activateControlsStart({
+    locator(selector){return {async waitFor(){},async tap(){assert.equal(selector,'.es2-start');throw failure}}},
+  },true), error=>error===failure)
+})

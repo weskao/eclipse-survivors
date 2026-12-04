@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { createEngine, type Engine } from './game/engine'
+import { chapterPreviewSettings } from './game/chapter-preview-settings'
+import { factionPreviewOptions } from './game/content/enemies/variant-preview'
+import { emptyHall, equipHall, purchaseHallTalent } from './game/content/meta/hall-state'
+import type { MetaState } from './game/content/meta/state'
 import { ART_URLS } from './game/art'
 import { WORLD_ART } from './game/render/es2/production-world'
+import { chapterBossPhaseLabel, chapterBossPresentation } from './game/content/chapters/encounter'
 import { BOSS_DEFINITIONS } from './game/content/bosses/definitions'
 import { locateOffscreenBoss } from './components/es2/hud/boss-pointer'
 import { installGameTouchGuard } from './ios-touch-guard'
@@ -14,9 +19,10 @@ import { summarizeRelicInventory } from './game/content/relics/catalog'
 import { relicArtUrl } from './game/relic-art'
 import CombatHud from './components/es2/hud/CombatHud.vue'
 import Es2Dialog from './components/es2/menu/Es2Dialog.vue'
-import { t, applyDocumentLocale } from './i18n'
+import { t, applyDocumentLocale, getLocale, setLocale } from './i18n'
 import HeroSpecialAction from './components/es2/hero-roster/HeroSpecialAction.vue'
 import ModeProgress from './components/es2/modes/ModeProgress.vue'
+import MythicRushIntermission from './components/es2/modes/MythicRushIntermission.vue'
 import WorldEventPanel from './components/es2/world-event-ui/WorldEventPanel.vue'
 import type { CombatHudActions, CombatHudFeed } from './components/es2/hud/model'
 import Es2MenuSystem from './components/es2/menu/Es2MenuSystem.vue'
@@ -35,8 +41,31 @@ import './settings.css'
 import './ui-fidelity.css'
 
 const props = defineProps<{ engine?: Engine }>()
-const engine = props.engine ?? createEngine()
+const engine = props.engine ?? createEngine(import.meta.env.DEV && typeof window !== 'undefined'
+  ? factionPreviewOptions(window.location.search) : undefined)
 const ui = engine.ui
+const temporaryLocale = engine.chapterSandbox ? 'chapter' : !!engine.buildLab
+const languageBeforePreview = temporaryLocale ? getLocale() : null
+// A disposable projection, never written through the progression store.
+const trainingMeta = shallowRef<MetaState | null>(engine.buildLab && ui.metaState ? { ...ui.metaState, hall: emptyHall() } : null)
+function applyTrainingHall(next: MetaState | null): void {
+  if (next?.hall && engine.buildLab?.configureHall(next.hall)) trainingMeta.value = next
+}
+function purchaseTrainingTalent(id: string, rank: number): void {
+  if (!engine.buildLab) { engine.purchaseTalent(id, rank); return }
+  const state = trainingMeta.value
+  if (state) applyTrainingHall(purchaseHallTalent(state, id, ui.heroId, rank))
+}
+function attuneTrainingHall(universal: string[], signature: string | null, resonance: string | null): void {
+  if (!engine.buildLab) { engine.setHallAttunement(universal, signature, resonance); return }
+  const state = trainingMeta.value
+  if (state) applyTrainingHall(equipHall(state, ui.heroId, universal, signature, resonance))
+}
+function resetTrainingHall(): void {
+  if (!engine.buildLab) { engine.resetProgress(); return }
+  if (ui.metaState) applyTrainingHall({ ...ui.metaState, hall: emptyHall() })
+}
+const menuProfile = computed(() => trainingMeta.value ? { ...ui.profile, embers: trainingMeta.value.embers } : ui.profile)
 const accountNotice = ref<AccountNotice | null>(null)
 let accountNoticeTimer: ReturnType<typeof setTimeout> | undefined
 function showAccountNotice(notice: AccountNotice) {
@@ -54,11 +83,13 @@ watch(() => ui.mode, mode => {
 })
 const version = __APP_VERSION__
 const ContentShowcase = import.meta.env.DEV ? defineAsyncComponent(() => import('./components/ContentShowcase.vue')) : null
+const BuildLabControls = import.meta.env.DEV ? defineAsyncComponent(() => import('./components/BuildLabControls.vue')) : null
+const HeroTrialPanel = import.meta.env.DEV ? defineAsyncComponent(() => import('./components/HeroTrialPanel.vue')) : null
 const BossRigReviewPanel = import.meta.env.DEV
   ? defineAsyncComponent(() => import('./components/BossRigReviewPanel.vue')) : null
-const devBossRigReview = import.meta.env.DEV && typeof location !== 'undefined' &&
+const devBossRigReview = !engine.apexChallenge && !engine.buildLab && import.meta.env.DEV && typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('es4HeroRigQa') === '1'
-const devShowcase = import.meta.env.DEV && typeof location !== 'undefined' &&
+const devShowcase = !engine.apexChallenge && !engine.buildLab && import.meta.env.DEV && typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('content-showcase') === '1'
 
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas')
@@ -70,14 +101,17 @@ const worldMarkerButtons = computed(() => {
     const state = engine.state
     const x = event.x - state.cam.x + state.W * 0.5
     const y = event.y - state.cam.y + state.H * 0.53
+    const altar = event.kind === 'events:soul-altar', seal = event.kind === 'events:heaven-seal'
     return x >= 20 && x <= state.W - 20 && y >= 80 && y <= state.H - 25
-      ? [{ event, left: (x / state.W * 100) + '%', top: (y / state.H * 100) + '%' }] : []
+      ? [{ event, label: altar ? t('靈魂祭壇') : seal ? t('天界封印') : event.kind.slice(7),
+          glyph: altar ? '◈' : seal ? '✥' : '✧', left: (x / state.W * 100) + '%', top: (y / state.H * 100) + '%' }] : []
   })
 })
 const menuScreen = computed<'menu' | 'level' | 'result' | 'hidden'>(() =>
   ui.mode === 'menu' || ui.mode === 'level' || ui.mode === 'result' ? ui.mode : 'hidden')
 
-const accessibility = createAccessibilityPreferencesController()
+const accessibility = createAccessibilityPreferencesController(engine.chapterSandbox
+  ? chapterPreviewSettings : (engine.apexChallenge || engine.buildLab) ? null : undefined)
 const accessibilityPreferences = shallowRef<AccessibilityPreferences>(accessibility.current)
 const changeAccessibility = (next: AccessibilityPreferences): void => {
   accessibilityPreferences.value = accessibility.update(next)
@@ -120,13 +154,14 @@ const combatFeed = computed<CombatHudFeed>(() => {
   void ui.hud // Live snapshot replaces every 125 ms; game state is intentionally not deep-reactive.
   const state = engine.state
   const boss = state.mobs.find(mob => mob.type === 'boss' && mob.hp > 0)
-  const offscreen = boss && ui.mode === 'play' && !ui.settingsOpen && !ui.worldEventChoice
+  const offscreen = boss && !boss.chapterBossId && ui.mode === 'play' && !ui.settingsOpen && !ui.worldEventChoice
     ? locateOffscreenBoss(state, boss) : null
   const warning = ui.mode === 'play' && !ui.settingsOpen && !ui.worldEventChoice
     ? engine.bossArrivalWarning : null
   return {
     boss: boss ? {
-      name: boss.bossArtId ? BOSS_DEFINITIONS[boss.bossArtId].title : '首領',
+      name: boss.chapterBossId ? chapterBossPresentation[boss.chapterBossId].title+' · '+chapterBossPhaseLabel(boss.chapterBossId,boss.bossPhase??1)
+        : boss.bossArtId ? (engine.apexChallenge && 'bossId' in engine.apexChallenge ? t('神話 · {boss}', { boss: t(BOSS_DEFINITIONS[boss.bossArtId].title) }) : BOSS_DEFINITIONS[boss.bossArtId].title) : '首領',
       phase: boss.bossPhase, totalPhases: 3,
       ...(offscreen ? { offscreen: {
         ...offscreen,
@@ -171,6 +206,7 @@ onMounted(() => {
   if (canvas.value) unmount = engine.mount(canvas.value, hudRef.value?.minimap ?? null)
 })
 onBeforeUnmount(() => {
+  if (languageBeforePreview) setLocale(languageBeforePreview, chapterPreviewSettings)
   clearTimeout(accountNoticeTimer)
   removeTouchGuard()
   removeCursorAccent()
@@ -200,8 +236,13 @@ onBeforeUnmount(() => {
     :show-hero-low-health-warning="accessibilityPreferences.showHeroLowHealthWarning"
     :health-motion="accessibilityPreferences.reducedMotion"
   >
-    <template v-if="ui.mode === 'play' && ui.objectiveProgress" #mode-progress>
-      <ModeProgress :state="ui.objectiveProgress" />
+    <template v-if="ui.mode === 'play' && !ui.settingsOpen && !ui.worldEventChoice && ui.objectiveProgress?.mode === 'chaos-arena' && ui.endgamePreview" #compact-mode-progress>
+      <ModeProgress :state="ui.objectiveProgress" :preview="ui.endgamePreview" compact-rotation-only />
+    </template>
+    <template v-if="ui.mode === 'play' && (ui.objectiveProgress || ui.mythicRush || ui.heroTrialProgress)" #mode-progress>
+      <component v-if="HeroTrialPanel && ui.heroTrialProgress" :is="HeroTrialPanel" :engine="engine" variant="hud" />
+      <ModeProgress v-else-if="ui.objectiveProgress" :state="ui.objectiveProgress" :preview="ui.endgamePreview" />
+      <section v-else-if="ui.mythicRush" class="es5-rush-progress" role="status">{{ t('神話連戰') }} · {{ ui.mythicRush.clears }}/4 · {{ t('候選終局試玩 · 無永久獎勵') }}</section>
     </template>
   </CombatHud>
   <HeroSpecialAction
@@ -216,8 +257,8 @@ onBeforeUnmount(() => {
   <div v-if="ui.mode === 'play' && !ui.settingsOpen" class="es2-world-markers" :aria-label="t('世界事件標記')">
     <button v-for="marker in worldMarkerButtons" :key="marker.event.id" type="button"
       class="es2-world-marker" data-ui-sfx="managed" :style="{ left: marker.left, top: marker.top }"
-      :aria-label="t('互動世界事件 {kind}', { kind: marker.event.kind.slice(7) })"
-      @click="engine.openWorldEvent(marker.event.id)">✧</button>
+      :aria-label="t('互動世界事件 {kind}', { kind: marker.label })"
+      @click="engine.openWorldEvent(marker.event.id)">{{ marker.glyph }}</button>
   </div>
   <WorldEventPanel :event="ui.worldEventChoice?.event ?? null"
     :options="ui.worldEventChoice?.options ?? []" :feedback="ui.worldEventChoice?.feedback"
@@ -230,14 +271,26 @@ onBeforeUnmount(() => {
     @stick="engine.setStick"
     @dash="engine.dash"
   />
+  <p v-if="ui.evolvedArtStatus && !ui.settingsOpen && (ui.mode === 'menu' || ui.mode === 'result')"
+    class="es5-evolved-art-status" data-es5-evolved-art-status
+    :role="ui.evolvedArtStatus === 'failed' ? 'alert' : 'status'">
+    {{ ui.evolvedArtStatus === 'loading' ? t('正在載入進化魔物美術…') : t('進化魔物美術無法載入，請返回模式選單後重試。') }}
+  </p>
+  <p v-if="ui.chapterArtStatus && !ui.settingsOpen && (ui.mode === 'menu' || ui.mode === 'result')"
+    class="es5-evolved-art-status" data-es5-chapter-art-status :role="ui.chapterArtStatus === 'failed' ? 'alert' : 'status'">
+    {{ ui.chapterArtStatus === 'loading' ? t('正在載入章節首領美術…') : t('章節首領美術無法載入，請返回模式選單後重試。') }}
+  </p>
   <Es2MenuSystem
     :screen="menuScreen"
     :choice="ui.choice"
     :hero-id="ui.heroId"
     :run-mode="ui.runMode"
+    :preview-difficulty="ui.previewDifficulty"
+    :difficulty-unlocks="ui.difficultyUnlocks"
+    :mastery-preview="ui.masteryPreview"
     :version="version"
-    :profile="ui.profile"
-    :meta-state="ui.metaState"
+    :profile="menuProfile"
+    :meta-state="trainingMeta ?? ui.metaState"
     :meta-status="ui.metaStatus"
     :upgrades="ui.upgrades"
     :audio-unlocked="ui.audioUnlocked"
@@ -259,20 +312,23 @@ onBeforeUnmount(() => {
     :relics="relicCollection"
     :special-choice="ui.specialChoice"
     :accessibility-preferences="accessibilityPreferences"
+    :temporary-locale="temporaryLocale"
+    :training="!!engine.buildLab"
     @select="engine.selectJob"
     @select-hero="engine.selectHero"
     @mode="engine.selectRunMode"
+    @difficulty="engine.selectDifficulty?.($event)"
     @start="engine.start"
     @choose="engine.chooseUpgrade"
     @special-choose="engine.chooseTreasure"
     @special-cancel="engine.cancelTreasure" @reroll="engine.rerollTreasureChoice"
     @purchase="engine.buyPermanentUpgrade"
-    @research="engine.purchaseResearch" @talent="engine.purchaseTalent" @attune="engine.setHallAttunement"
+    @research="engine.purchaseResearch" @talent="purchaseTrainingTalent" @attune="attuneTrainingHall"
     @equipment="engine.purchaseEquipment"
     @bonus="engine.purchaseBonus"
     @cosmetic="engine.selectCosmetic"
     @enable-audio="engine.enableMenuAudio"
-    @reset="engine.resetProgress"
+    @reset="resetTrainingHall"
     @again="engine.start"
     @home="engine.goMenu"
     @settings="engine.openSettings"
@@ -287,11 +343,27 @@ onBeforeUnmount(() => {
     @sfx-volume="engine.setSfxVolume"
     @accessibility="changeAccessibility"
   >
-    <template #account><Es2CloudAccount :cloud="cloud" :embers="ui.profile.embers" /></template>
-    <template #result-cloud><Es2CloudAccount :cloud="cloud" :embers="ui.profile.embers" :notice="accountNotice" result /></template>
+    <template v-if="$slots['preview-return']" #preview-return><slot name="preview-return" /></template>
+    <template #account><span v-if="engine.buildLab">{{ t("訓練場（無獎勵）") }}</span><Es2CloudAccount v-else :cloud="cloud" :embers="ui.profile.embers" /></template>
+    <template v-if="HeroTrialPanel && engine.startHeroTrial" #trial><component :is="HeroTrialPanel" :engine="engine" variant="menu" /></template>
+    <template #result-cloud>
+      <div v-if="engine.apexChallenge" data-es5-apex-result role="status">
+        <strong v-if="'bossId' in engine.apexChallenge">{{ t('神話 · {boss}', { boss: t(BOSS_DEFINITIONS[engine.apexChallenge.bossId].title) }) }}</strong>
+        <strong>{{ t('個人最佳紀錄') }}</strong>
+        <p v-if="engine.apexPersonalBest && 'bossId' in engine.apexChallenge">{{ t(engine.apexPersonalBest.victory ? '最快通關 {seconds} 秒' : '最長生存 {seconds} 秒', { seconds: engine.apexPersonalBest.seconds }) }}</p>
+        <p v-else-if="engine.apexPersonalBest">{{ t('擊敗 {kills} · 存活 {seconds} 秒', { kills: engine.apexPersonalBest.kills, seconds: engine.apexPersonalBest.seconds }) }}</p>
+        <p v-else>{{ t('尚無已保存紀錄') }}</p>
+        <small>{{ t('獨立試煉 · 不發放永久獎勵') }}</small>
+      </div>
+      <component v-else-if="HeroTrialPanel && ui.heroTrialResult" :is="HeroTrialPanel" :engine="engine" variant="result" />
+      <Es2CloudAccount v-else-if="!engine.buildLab" :cloud="cloud" :embers="ui.profile.embers" :notice="accountNotice" result />
+    </template>
   </Es2MenuSystem>
   <Es2AccountToast v-if="ui.mode === 'menu' && accountNotice" :notice="accountNotice" />
-  <PauseOverlay :active="ui.mode === 'paused' && !homeConfirmOpen && !ui.settingsOpen" @resume="engine.togglePause" @leave="requestHome" @settings="engine.openSettings" />
+  <MythicRushIntermission v-if="ui.mode==='paused' && ui.mythicRush?.intermission && !ui.settingsOpen" :clears="ui.mythicRush.clears" :hp-pct="ui.hud.hpPct" :choose="engine.chooseMythicIntermission" @leave="engine.goMenu()" />
+  <PauseOverlay :active="ui.mode === 'paused' && !ui.mythicRush?.intermission && !homeConfirmOpen && !ui.settingsOpen" @resume="engine.togglePause" @leave="requestHome" @settings="engine.openSettings">
+    <component v-if="BuildLabControls && engine.buildLab && ui.mode === 'paused' && !ui.settingsOpen && !homeConfirmOpen" :is="BuildLabControls" :engine="engine" />
+  </PauseOverlay>
   <Es2Dialog :active="homeConfirmOpen" :title="t('返回主選單？')"
     :subtitle="t('戰鬥已暫停。返回主選單將結束本次遠征，未結算的戰鬥進度不會保留。確定要離開嗎？')"
     @cancel="cancelHome">
@@ -307,6 +379,11 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.es5-evolved-art-status{position:fixed;inset-inline:8px;top:calc(max(.5rem,env(safe-area-inset-top)) + 52px);
+ z-index:251;margin:0 auto;max-width:30rem;padding:.62rem .8rem;border:1px solid #b99c72;border-radius:10px;
+ background:#201a2a;color:#f4e8d8;text-align:center;overflow-wrap:anywhere;pointer-events:none}
+.es5-rush-progress{padding:10px;border:1px solid #b99c729e;border-radius:10px;background:#201a2ad9;color:#f4e8d8;overflow-wrap:anywhere}
+
  .es2-world-markers { position: fixed; inset: 0; z-index: 9; pointer-events: none; }
 .es2-world-marker { position: absolute; transform: translate(-50%, -50%); pointer-events: auto;
   min-height: 44px; min-width: 44px; border-radius: 50%; border: 2px solid #efd49f;

@@ -51,3 +51,39 @@ Baseline: `13d2659a62dc69fe47ccb941ec799a0ec5922bba`. Test-first isolated execut
 Baseline `9bac3ca9eb90d3aee228fa181b1e180c2f6dfa67`. The world had a valid fixed invasion warning schedule but its Canvas renderer silently culled each spawn marker lying wholly outside the viewport. Narrow screens could lose all directional warning. Renderer RED at 320×640, 375×812, 640×320 and 812×375: 4 failed / 2 passed; the existing visible and released-marker controls passed. The existing world warning pass now draws one static, inset chevron instead of the culled marker per offscreen spawn during the warning, plus at most one existing localized invasion label. No after-release mark, second canvas, animated fallback, runtime asset, or camera-dependent simulation. Existing in-world marker unchanged. Per fully offscreen marker the additional work is one Canvas path and one fill; one label per group, one existing save/restore per hazard. At most the existing four warning locations are considered, with no new cache or per-actor state. This is a paint-operation bound, not GPU or device performance evidence.
 
 GREEN: `vitest run --maxWorkers=1 src/game/content/chapters/eclipse-render.test.ts src/game/content/chapters/eclipse-world.test.ts src/game/engine.test.ts` → 3 files, 163 tests passed. The actual-engine tests retain the DEV isolation and Home cleanup guard. No numeric configuration, encounter admission, identity art, audio scheduler, wallet, release or acceptance state changed. Full exact-head CI and physical mobile/audio QA are not claimed. B06 remains pending its detailed attack specification and original humanoid rig/art integration.
+
+## Controls browser handoff after settings (2026-12-03)
+
+> Historical verification on the pre-merge ES5 checkout. Counts and browser outcomes below do not certify the ES4-integrated tree.
+
+The published Stage 11 ecosystem gameplay job reached a visible and enabled Start button, but its WebKit tablet click timed out after scrolling. Two earlier faithful local runs did not reproduce the timeout. The controls harness now waits for the actual settings backdrop to leave and uses the native touch action in touch-marked viewports; desktop still clicks. Start must still transition to the genuine play state. If activation fails, the existing artifact directory captures the viewport, hit-test target, backdrop and screen state without retrying or replacing the original error. No CSS, control implementation, art, activation gate, or game rules changed.
+
+The two added Node regressions initially failed before the helper existed; all four profile-runner/handoff regressions passed after. This does not establish that the original remote timeout was fixed; remote WebKit and publication acceptance remain open.
+
+Five actual local Chromium profiles (320/402 portrait, 874 landscape, 768 tablet and 1440 desktop) completed real Start, handedness, simultaneous casting, reward hold/release and canvas movement. The local browser adapter selects the installed Chromium only; original WebKit in the workflow is unchanged.
+
+Exact local verification: 3,070 Vitest tests passed (297 files, 28 skipped), 79 Node suite checks plus all four standalone profile/handoff checks, both type checks, production build and release artifact checks.
+
+## Exact admission time for original encounter objectives (2026-12-03)
+
+The original Monster Ambush can lose an otherwise valid guardian defeat if it occurs on the same fractional simulation tick as admission. Reconstructing the start by subtracting the duration moved that boundary slightly later. This records the original time without altering the deadline, enemy actors, art, future/old event handling, or reward. The ordinary-name regression independently reproduced zero instead of one before the fix. It also rejects earlier/late defeats and duplicate callbacks.
+
+Actual desktop and 390×844 Reduced Motion Chromium used the original UI and combat to defeat three tagged ambushers in one update, then paid the original reward once. Controlled fixtures, not native hardware QA.
+
+Exact local verification: 79 Node, 297 Vitest files (3071 passed, 28 skipped), both types, production build and release artifact checks passed. No GitHub or public release change.
+
+## Original Phase 2 turn continuity (2026-12-03)
+
+Port the existing Stage 10 upper-body turn blend, preserving original gait time, textures, authored attachment geometry, hitboxes and movement AI. A heading reversal retains the previous lean on the first real draw; it eases to the new lean over 100 milliseconds. A fresh vertical stride uses neutral lean. Both regressions failed independently in this stage before the port.
+
+Actual desktop and 390×844 touch Chromium drew original eclipse-seraph Phase 2 through a real direction change: preceding positive lean, visible intermediate lean and settled negative lean. The fixture repositions the hero only and retains the real boss movement and renderer. No physical-device or release approval.
+
+Exact full local verification: 79 Node checks, 297 Vitest files (3073 passed, 28 skipped), both type checks, production build and release artifact check passed.
+
+## Preserve the battle pause through a complete dismissal gesture (2026-12-03)
+
+The original battle dialog dismissed on pointer-down, letting a canceled gesture prematurely resume play. The backdrop now waits for an eligible primary gesture to end outside and the ensuing click. A release inside, canceled gesture, secondary input, or disabled dismissal does not close the dialog. Only the explicit backdrop surface permits native click synthesis through the existing touch guard; game surfaces and other controls keep their existing policy. Original character textures, rigs, visual style and game tuning are untouched.
+
+Desktop mouse and 390-pixel portrait touch passed with Chromium native browser event sequences: the dialog stays up through a drag inward or touch cancellation and a complete backdrop gesture resumes the game without activating the underlying controls. This does not verify Safari or physical phones.
+
+Three targeted regressions independently reproduced the old behavior; 92 focused cases then passed. Exact local verification: 79 Node, 298 Vitest files (3075 passed, 28 skipped), both type checks, production build and release artifact checks passed. No GitHub or public release change.

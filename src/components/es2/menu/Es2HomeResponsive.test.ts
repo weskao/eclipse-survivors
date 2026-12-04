@@ -464,6 +464,25 @@ describe('homepage menu layout across devices', () => {
     expect(wrapper.emitted('start')).toHaveLength(1)
   })
 
+  it('keeps the Hero Trial controls in the scrollable hero page, outside the expedition dock', async () => {
+    const wrapper = mount(Es2MainMenu, {
+      props: { choice: 'knight', runMode: 'quick', version: '1.2.0' },
+      slots: { trial: '<section data-trial-menu><button type="button">Start trial</button></section>' },
+    })
+    wrappers.push(wrapper)
+    const trial = wrapper.get('[data-trial-menu]')
+    const heroes = wrapper.get('.es2-menu-scroll .es2-hero-section')
+    const dock = wrapper.get('.es2-menu-action-bar')
+    expect(heroes.element.contains(trial.element)).toBe(true)
+    expect(dock.findAll('button')).toHaveLength(2)
+    const heroPage = heroes.element as HTMLElement
+    expect(heroPage.style.display).not.toBe('none')
+    await dock.get('[data-es2-expedition-navigation]').trigger('click')
+    expect(heroPage.style.display).toBe('none')
+    await dock.get('[data-es2-expedition-navigation]').trigger('click')
+    expect(heroPage.style.display).not.toBe('none')
+  })
+
   it.each([
     '.es2-hero-stat-label', '.es2-hero-stat-value',
     '#gameVersion', '.es2-hero-selection', '.es2-roster__selection',

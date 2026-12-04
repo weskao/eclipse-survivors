@@ -1,5 +1,7 @@
+import { validCampaignUnlocked } from '../chapters/availability'
 import { validWallet, type CloudWallet } from '../../../cloud/wallet-policy'
 import { cloneHall, validHall, type HallProgress } from './hall-state'
+import { validTrialRecords, type HeroTrialRecords } from '../objectives/hero-trials'
 import type { JobId } from '../../types'
 import { validMonsterKills, type MonsterKills } from '../../monster-catalog'
 import { ACHIEVEMENTS, MILESTONES, RESEARCH, STARTING_BONUSES, STARTING_EQUIPMENT, isCosmeticId, isDiscoverableId } from './catalog'
@@ -10,6 +12,12 @@ export interface ModeRecord { runs: number; wins: number; bestKills: number; bes
 export interface MetaState {
   version: 3 | 4
   hall?: HallProgress
+  /** Optional local V4 entitlement, granted only by committed D1 Standard completion. */
+  difficultyVeteranUnlocked?: true
+  /** Optional, verified local V4 campaign entitlements; never derived from display groups. */
+  campaignUnlocked?: string[]
+  /** Isolated V4 preview records. Never carried into legacy or cloud wallets. */
+  heroTrialRecords?: HeroTrialRecords
   embers: number
   /** Local-only acknowledged cloud balance; never part of the uploaded document beyond its two fields. */
   cloudWallet?: CloudWallet
@@ -58,7 +66,9 @@ export function createMetaState(): MetaState {
 export const resetMetaState = createMetaState
 export const cloneMetaState = (state: MetaState): MetaState => ({
   ...state, ...(state.cloudWallet ? { cloudWallet: { ...state.cloudWallet } } : {}), achievements: [...state.achievements], claimedMilestones: [...state.claimedMilestones],
+  ...(state.campaignUnlocked ? { campaignUnlocked: [...state.campaignUnlocked] } : {}),
   ...(state.hall ? { hall: cloneHall(state.hall) } : {}),
+  ...(state.heroTrialRecords ? { heroTrialRecords: Object.fromEntries(Object.entries(state.heroTrialRecords).map(([id, stars]) => [id, { ...stars }])) } : {}),
   research: { ...state.research },
   mastery: Object.fromEntries(Object.entries(state.mastery).map(([k, v]) => [k, { ...v }])),
   equipment: [...state.equipment], bonuses: [...state.bonuses], cosmetics: [...state.cosmetics],
@@ -78,6 +88,9 @@ export function validateMetaState(raw: unknown): raw is MetaState {
     || raw.wins > raw.runs || !isObj(raw.research) || !isObj(raw.mastery)
     || !isObj(raw.discoveries) || !isObj(raw.modeRecords)
     || !uniqueStrings(raw.runIds, MAX_RUN_IDS, isRunId)) return false
+  if (raw.campaignUnlocked !== undefined &&
+    (raw.version !== 4 || raw.cloudWallet !== undefined || !validCampaignUnlocked(raw.campaignUnlocked))) return false
+  if (raw.difficultyVeteranUnlocked !== undefined && (raw.version !== 4 || raw.difficultyVeteranUnlocked !== true)) return false
   // Narrow once outside closures: TypeScript does not retain indexed property guards in callbacks.
   const research = raw.research as Record<string, unknown>
   const mastery = raw.mastery as Record<string, unknown>
@@ -118,6 +131,7 @@ export function validateMetaState(raw: unknown): raw is MetaState {
     }
   }
   if (raw.version === 3 ? raw.hall !== undefined : !validHall(raw.hall, raw as unknown as MetaState)) return false
+  if (raw.heroTrialRecords !== undefined && (raw.version !== 4 || raw.cloudWallet !== undefined || !validTrialRecords(raw.heroTrialRecords))) return false
   return true
 }
 

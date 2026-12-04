@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { hit, victoryConditionMet } from '../../combat'
 import { BALANCE } from '../../config'
+import { resolveMasteryRunConfig, resolveRunConfig } from '../difficulty/run-config'
 import { tickEnemies } from '../../enemies/ai'
 import { MODES, getMode } from '../../../meta/modes'
 import type { RunModeId } from '../../../meta/types'
@@ -12,13 +13,13 @@ import { BOSS_PACK } from '../packs/bosses'
 import { BOSS_ATTACKS, BOSS_DEFINITIONS, type BossId } from './definitions'
 import { createBossEncounterController, intersectsTelegraph, MAX_BOSS_PROJECTILES } from './controller'
 
-function setup() {
+function setup(mode: BossId | boolean = false, masteryHealthCandidate = false, mythicPatterns = false) {
   const notices: string[] = []
   const audio: string[] = []
   const controller = createBossEncounterController({
     emit: event => notices.push(event.type),
     cue: id => audio.push(id),
-  })
+  }, { mythicBoss: typeof mode === 'string' ? mode : undefined, sequentialPhases: mode === true, masteryHealthCandidate, mythicPatterns })
   const state = createState()
   state.mode = 'play'
   state.hero = createHero('knight')
@@ -467,5 +468,321 @@ describe('Boss timing integration', () => {
       spawned: 1, killed: 1, unfinished: 0, killSeconds: 7, phaseSeconds: [3, 0, 4],
     })
     expect(state.combatTelemetry.activeBossTiming).toBeNull()
+  })
+})
+
+
+describe('AT03 mythic duel encounter', () => {
+  it.each([['abyss-monarch',3100,'darkness-field','circle',2],['frost-sovereign',3300,'rotating-shelter','arena',1],['infernal-titan',4000,'titan-slam','circle',1],['eclipse-seraph',3600,'seraph-finale','ring',1]] as const)('%s uses authored trial HP and distinct first warning', (id,hp,attack,shape,count) => {
+    const {state,hooks,controller} = setup(id)
+    state.runMode = 'standard'
+    const other = Object.keys(BOSS_DEFINITIONS).find(b => b !== id) as BossId
+    expect(controller.spawn(state,other,{x:180,y:0},hooks)).toBeNull()
+    const boss=controller.spawn(state,id,{x:180,y:0},hooks)!
+    expect(boss.max).toBe(hp)
+    expect(boss.sequentialPhaseGate).toBe(true)
+    controller.tick(state,.01,hooks)
+    const warning=controller.snapshot(state).telegraphs
+    expect(warning).toHaveLength(count)
+    expect(warning.every(t=>t.attackId===attack&&t.shape===shape&&t.stage==='warning')).toBe(true)
+    state.hero!.inv=100
+    controller.tick(state,1,hooks)
+    expect(controller.snapshot(state).telegraphs.every(t=>t.stage==='warning')).toBe(true)
+    controller.tick(state,1,hooks)
+    expect(controller.snapshot(state).telegraphs.some(t=>t.stage==='warning')).toBe(false)
+  })
+  it('retains both ordered transitions and the exact lethal remainder, once only',()=>{
+    const {state,hooks,controller,notices}=setup('infernal-titan')
+    state.runMode='standard'
+    const boss=controller.spawn(state,'infernal-titan',{x:180,y:0},hooks)!
+    hit(state,boss,boss.max*2,hooks)
+    expect(boss.hp).toBe(1)
+    expect(state.kill).toBe(0)
+    controller.tick(state,.01,hooks)
+    expect(controller.snapshot(state).phase).toBe(2)
+    state.mode='paused';controller.tick(state,10,hooks)
+    expect(state.kill).toBe(0)
+    state.mode='play';controller.tick(state,.9,hooks)
+    expect(controller.snapshot(state).phase).toBe(3)
+    controller.tick(state,.9,hooks)
+    expect(boss.hp).toBe(0)
+    expect(state.kill).toBe(1)
+    expect(state.stars).toHaveLength(1)
+    expect(notices.filter(n=>n==='reward')).toHaveLength(1)
+    expect(state.damageDealt).toBeCloseTo(4000)
+  })
+  it('alternates Titan body and target warnings with a fresh tell before the second hit',()=>{
+    const {state,hooks,controller}=setup('infernal-titan')
+    state.runMode='standard'
+    const boss=controller.spawn(state,'infernal-titan',{x:180,y:0},hooks)!
+    const hero=state.hero!;hero.x=0;hero.y=0;hero.inv=100
+    controller.tick(state,.01,hooks)
+    expect(controller.snapshot(state).telegraphs[0]?.x).toBe(boss.x)
+    controller.tick(state,1.8,hooks)
+    controller.tick(state,1.4,hooks)
+    const second=controller.snapshot(state).telegraphs[0]!
+    expect(second.stage).toBe('warning')
+    expect(second.x).toBe(hero.x)
+    expect(second.y).toBe(hero.y)
+  })
+})
+
+describe('Stage 04 isolated ordered phase transitions', () => {
+  it.each(Object.keys(BOSS_DEFINITIONS) as BossId[])('%s preserves nonlethal burst damage and observes P2 then P3 with bounded recovery', id => {
+    const {state,hooks,controller,notices}=setup(true)
+    const boss=controller.spawn(state,id,{x:170,y:0},hooks)!
+    controller.tick(state,.01,hooks)
+    hit(state,boss,boss.max*.8,hooks)
+    expect(boss.hp).toBeCloseTo(boss.max*.2)
+    controller.tick(state,.01,hooks)
+    expect(controller.hud(state)?.phase).toBe(2)
+    expect(controller.snapshot(state).telegraphs).toHaveLength(0)
+    state.mode='paused'
+    controller.tick(state,10,hooks)
+    expect(controller.hud(state)?.phase).toBe(2)
+    state.mode='play'
+    controller.tick(state,.1,hooks)
+    expect(controller.hud(state)?.phase).toBe(2)
+    controller.tick(state,.8,hooks)
+    expect(controller.hud(state)?.phase).toBe(3)
+    expect(controller.snapshot(state).telegraphs).toHaveLength(0)
+    expect(boss.hp).toBeCloseTo(boss.max*.2)
+    expect(notices.filter(x=>x==='phase')).toHaveLength(2)
+    controller.tick(state,.9,hooks)
+    expect(controller.snapshot(state).telegraphs.length).toBeGreaterThan(0)
+  })
+  it('does not change ordinary boss burst skipping', () => {
+    const {state,hooks,controller}=setup()
+    const boss=controller.spawn(state,'abyss-monarch',{x:170,y:0},hooks)!
+    hit(state,boss,boss.max*.8,hooks)
+    controller.tick(state,.01,hooks)
+    expect(controller.hud(state)?.phase).toBe(3)
+  })
+})
+
+describe('Stage 04 lethal overflow conservation',()=>{
+  it.each(Object.keys(BOSS_DEFINITIONS) as BossId[])('%s defers only lethal remainder until both phase transitions and settles exactly once',id=>{
+    const {state,hooks,controller,notices}=setup(true)
+    const boss=controller.spawn(state,id,{x:170,y:0},hooks)!
+    const max=boss.max
+    const modified=vi.fn((amount:number)=>amount*2)
+    const hitHooks={...hooks,modifyOutgoingDamage:modified,hallSource:'basic' as const}
+    hit(state,boss,max*.75,hitHooks)
+    expect(boss.hp).toBe(1)
+    expect(state.kill).toBe(0)
+    expect(state.damageDealt).toBeCloseTo(max-1)
+    expect(state.stars).toHaveLength(0)
+    hit(state,boss,max,hitHooks)
+    expect(modified).toHaveBeenCalledTimes(1)
+    controller.tick(state,.01,hooks)
+    expect(controller.hud(state)?.phase).toBe(2)
+    state.mode='paused';controller.tick(state,10,hooks)
+    expect(state.kill).toBe(0)
+    state.mode='play';controller.tick(state,.9,hooks)
+    expect(controller.hud(state)?.phase).toBe(3)
+    expect(state.kill).toBe(0)
+    controller.tick(state,.9,hooks)
+    expect(boss.hp).toBe(0)
+    expect(state.kill).toBe(1)
+    expect(state.stars).toHaveLength(1)
+    expect(state.damageDealt).toBeCloseTo(max)
+    expect(state.combatTelemetry.overkill).toBeCloseTo(max*.5)
+    expect(state.combatTelemetry.damageBySource.basic.effective).toBeCloseTo(max)
+    expect(notices.filter(n=>n==='phase')).toHaveLength(2)
+    expect(notices.filter(n=>n==='reward')).toHaveLength(1)
+    controller.tick(state,10,hooks)
+    hit(state,boss,max,hooks)
+    expect(state.kill).toBe(1)
+  })
+  it('does not defer ordinary bosses or reward a discarded pending encounter',()=>{
+    const normal=setup()
+    const boss=normal.controller.spawn(normal.state,'abyss-monarch',{x:170,y:0},normal.hooks)!
+    hit(normal.state,boss,boss.max,normal.hooks)
+    expect(normal.state.kill).toBe(1)
+    const candidate=setup(true)
+    const pending=candidate.controller.spawn(candidate.state,'abyss-monarch',{x:170,y:0},candidate.hooks)!
+    hit(candidate.state,pending,pending.max,candidate.hooks)
+    candidate.controller.reset(candidate.state)
+    candidate.controller.tick(candidate.state,10,candidate.hooks)
+    expect(candidate.state.kill).toBe(0)
+    expect(candidate.state.stars).toHaveLength(0)
+    expect(pending.deferredBossHit).toBeUndefined()
+  })
+})
+
+describe('Explicit mastery boss base-health screening candidate', () => {
+  it('does not change ordinary boss HP even with a mastery difficulty snapshot',()=>{
+    const {state,hooks,controller}=setup();state.runMode='standard';state.difficulty=resolveMasteryRunConfig('standard','d3',['d3'],[])
+    expect(controller.spawn(state,'abyss-monarch',{x:100,y:0},hooks)?.max).toBe(3380)
+  })
+  it.each([['abyss-monarch','standard','d3',4030],['frost-sovereign','cursed-expedition','d3',5676],['infernal-titan','standard','d4',6000],['eclipse-seraph','cursed-expedition','d5',7812],['abyss-monarch','standard','d4',4650]] as const)('replaces %s base once at %s/%s', (id,mode,tier,hp)=>{
+    const {state,hooks,controller}=setup(true,true);state.runMode=mode;state.difficulty=resolveMasteryRunConfig(mode,tier,[tier],[])
+    const boss=controller.spawn(state,id,{x:100,y:0},hooks)!
+    expect(boss.hp).toBe(hp);expect(boss.max).toBe(hp);expect(boss.bossArtId).toBe(id)
+  })
+  it('rejects missing, lower-tier and mismatched snapshots without spawning or recording a boss',()=>{
+    const {state,hooks,controller}=setup(true,true);state.runMode='standard'
+    expect(controller.spawn(state,'abyss-monarch',{x:100,y:0},hooks)).toBeNull()
+    state.difficulty=resolveRunConfig('standard','d2',true,['d2'])
+    expect(controller.spawn(state,'abyss-monarch',{x:100,y:0},hooks)).toBeNull()
+    state.difficulty=resolveMasteryRunConfig('challenge','d3',['d3'],[])
+    expect(controller.spawn(state,'abyss-monarch',{x:100,y:0},hooks)).toBeNull()
+    state.difficulty=resolveMasteryRunConfig('standard','d3',['d3'],[])
+    expect(controller.spawn(state,'infernal-titan',{x:100,y:0},hooks)).toBeNull()
+    expect(controller.spawn(state,'eclipse-seraph',{x:100,y:0},hooks)).toBeNull()
+    expect(state.mobs).toHaveLength(0);expect(state.bossSpawned).toBe(false)
+  })
+})
+
+describe('Stage 07 explicit mastery pattern candidate',()=>{
+  it.each([['abyss-monarch','d3','darkness-field',2],['frost-sovereign','d3','rotating-shelter',1],['infernal-titan','d4','titan-slam',1],['eclipse-seraph','d5','seraph-finale',1]] as const)('%s uses distinct geometry only in the explicit mastery host',(id,tier,attack,count)=>{
+    const {state,hooks,controller}=setup(true,true,true)
+    state.runMode='standard';state.difficulty=resolveMasteryRunConfig('standard',tier,[tier],[])
+    const boss=controller.spawn(state,id,{x:180,y:0},hooks)!
+    expect(boss.max).toBe(Math.round(BALANCE.bosses.masteryHealthCandidate[id]*state.difficulty.modifiers.enemyHp))
+    controller.tick(state,.01,hooks)
+    const warning=controller.snapshot(state).telegraphs
+    expect(warning).toHaveLength(count)
+    expect(warning.every(t=>t.attackId===attack&&t.stage==='warning')).toBe(true)
+    controller.tick(state,1,hooks)
+    expect(controller.snapshot(state).telegraphs.every(t=>t.stage==='warning')).toBe(true)
+    const ordinary=setup()
+    ordinary.controller.spawn(ordinary.state,id,{x:180,y:0},ordinary.hooks)
+    ordinary.controller.tick(ordinary.state,.01,ordinary.hooks)
+    expect(ordinary.controller.snapshot(ordinary.state).telegraphs[0]?.attackId).toBe(BOSS_DEFINITIONS[id].phases[0][0])
+  })
+})
+
+describe('guarded B02 Absolute Zero with the original ring art', () => {
+  function phaseThree(candidate = true) {
+    const r = setup(true,candidate,candidate)
+    r.state.runMode='standard'
+    if(candidate)r.state.difficulty=resolveMasteryRunConfig('standard','d3',['d3'],[])
+    const b=r.controller.spawn(r.state,'frost-sovereign',{x:180,y:0},r.hooks)!
+    b.hp=b.max*.25
+    r.controller.tick(r.state,.01,r.hooks)
+    r.controller.tick(r.state,.9,r.hooks)
+    r.controller.tick(r.state,.9,r.hooks)
+    return {...r,b}
+  }
+  it.each([['safe core',0,false],['ring',170,true],['outer escape',280,false]] as const)('locks a real burst and respects %s', (_zone,distance,damages) => {
+    const r=phaseThree()
+    const t=r.controller.snapshot(r.state).telegraphs
+    expect(t).toHaveLength(1)
+    const w=t[0]!
+    expect(w).toMatchObject({ attackId:'glacial-ring',candidateMove:'absolute-zero',shape:'ring',
+      x:r.b.x,y:r.b.y,radius:BOSS_ATTACKS['rotating-shelter'].radius,innerRadius:BOSS_ATTACKS['glacial-ring'].innerRadius,stage:'warning' })
+    r.state.hero!.x=w.x+distance;r.state.hero!.y=w.y;r.state.hero!.inv=0
+    const hp=r.state.hero!.hp
+    const time=Math.max(BOSS_ATTACKS['glacial-ring'].windup,BALANCE.bosses.mythicTrial.minimumWindup)
+    r.state.mode='paused';r.controller.tick(r.state,time+2,r.hooks)
+    expect(r.controller.snapshot(r.state).telegraphs[0]).toEqual(w)
+    expect(r.state.hero!.hp).toBe(hp)
+    r.state.mode='play';r.controller.tick(r.state,time+.01,r.hooks)
+    const a=r.controller.snapshot(r.state)
+    expect(a.telegraphs).toHaveLength(0)
+    expect(a.impacts?.[0]).toMatchObject({x:w.x,y:w.y,radius:w.radius,innerRadius:w.innerRadius,candidateMove:'absolute-zero'})
+    expect(r.state.hero!.hp<hp).toBe(damages)
+    const settled=r.state.hero!.hp
+    r.controller.tick(r.state,.4,r.hooks)
+    expect(r.state.hero!.hp).toBe(settled)
+  })
+  it('keeps the ordinary Frost bank and clears an abandoned protected warning', () => {
+    const normal=phaseThree(false)
+    expect(normal.controller.snapshot(normal.state).telegraphs.every(t=>t.candidateMove===undefined)).toBe(true)
+    const r=phaseThree()
+    expect(r.controller.snapshot(r.state).telegraphs[0]?.candidateMove).toBe('absolute-zero')
+    r.controller.onContentEvent(r.state,{type:'run-complete',win:false},r.hooks)
+    expect(r.controller.snapshot(r.state).telegraphs).toHaveLength(0)
+    expect(r.controller.snapshot(r.state).impacts).toHaveLength(0)
+  })
+})
+
+describe('guarded B02 Permafrost Field from the original safe sector', () => {
+  it('locks each safe angle, clears the active field, then advances the next warning by one turn', () => {
+    const r=setup(true,true,true)
+    r.state.runMode='standard'
+    r.state.difficulty=resolveMasteryRunConfig('standard','d3',['d3'],[])
+    r.state.hero!.x=155;r.state.hero!.inv=100
+    const b=r.controller.spawn(r.state,'frost-sovereign',{x:0,y:0},r.hooks)!
+    b.hp=b.max/2
+    const read=()=>r.controller.snapshot(r.state)
+    const tick=(dt:number)=>r.controller.tick(r.state,dt,r.hooks)
+    const old=BOSS_ATTACKS['rotating-shelter']
+    tick(.01);tick(.9)
+    const one=read().telegraphs[0]!
+    expect(read().telegraphs).toHaveLength(1)
+    expect(one).toMatchObject({candidateMove:'permafrost-field',attackId:'rotating-shelter',shape:'arena',
+      radius:old.radius,safeAngle:0,stage:'warning'})
+    expect(intersectsTelegraph(one,155,0,15)).toBe(false)
+    expect(intersectsTelegraph(one,-155,0,15)).toBe(true)
+    r.state.hero!.x=-155
+    tick(.7)
+    expect(read().telegraphs[0]).toMatchObject({x:one.x,y:one.y,safeAngle:one.safeAngle})
+    tick(1.01)
+    const active=read().telegraphs[0]!
+    expect(active).toMatchObject({candidateMove:'permafrost-field',x:one.x,y:one.y,safeAngle:one.safeAngle,stage:'active'})
+    tick(1.31)
+    expect(read().telegraphs.filter(t=>t.stage==='warning')).toHaveLength(0)
+    expect(read().telegraphs[0]?.stage).toBe('active')
+    tick(.52)
+    const two=read().telegraphs[0]!
+    expect(read().telegraphs).toHaveLength(1)
+    expect(two).toMatchObject({candidateMove:'permafrost-field',safeAngle:Math.PI/4,stage:'warning'})
+    r.controller.onContentEvent(r.state,{type:'run-complete',win:false},r.hooks)
+    expect(read().telegraphs).toHaveLength(0)
+  })
+
+  it('does not replace the ordinary Frost phase-two warning', () => {
+    const r=setup()
+    const b=r.controller.spawn(r.state,'frost-sovereign',{x:180,y:0},r.hooks)!
+    b.hp=b.max/2
+    r.controller.tick(r.state,.01,r.hooks)
+    r.controller.tick(r.state,.9,r.hooks)
+    expect(r.controller.snapshot(r.state).telegraphs[0]).toMatchObject({attackId:BOSS_DEFINITIONS['frost-sovereign'].phases[1][0]})
+    expect(r.controller.snapshot(r.state).telegraphs.every(t=>t.candidateMove===undefined)).toBe(true)
+  })
+})
+
+describe('isolated A09 and A12 boss mechanics',()=>{
+  it.each([['abyss-monarch','d3'],['frost-sovereign','d3'],['infernal-titan','d4'],['eclipse-seraph','d5']] as const)('%s alternates additional independently warned attacks',(id,tier)=>{
+    const {state,hooks,controller}=setup(true,true,true)
+    state.runMode='standard'
+    state.difficulty=resolveMasteryRunConfig('standard',tier,[tier],['awakened-kings'])
+    state.hero!.inv=100
+    const boss=controller.spawn(state,id,{x:180,y:0},hooks)!
+    expect(boss.max).toBe(Math.round(BALANCE.bosses.masteryHealthCandidate[id]*state.difficulty.modifiers.enemyHp))
+    controller.tick(state,.01,hooks)
+    const first=controller.snapshot(state).telegraphs.find(t=>t.stage==='warning')!
+    expect(first.attackId).toBe(BALANCE.bosses.mythicTrial.bosses[id].phases[0]!.attack)
+    controller.tick(state,3,hooks)
+    controller.tick(state,3,hooks)
+    const second=controller.snapshot(state).telegraphs.filter(t=>t.stage==='warning')
+    expect(second.length).toBeGreaterThan(0)
+    expect(second.every(t=>t.attackId===BALANCE.bosses.bossOathCandidates[id].phases[0]!.attack)).toBe(true)
+    expect(second[0]!.attackId).not.toBe(first.attackId)
+  })
+  it('issues the terminal safe-pocket attack once at phase three before resuming the normal sequence',()=>{
+    const {state,hooks,controller}=setup(true,true,true)
+    state.runMode='standard'
+    state.difficulty=resolveMasteryRunConfig('standard','d4',['d4'],['awakened-kings','final-trial'])
+    state.hero!.inv=100
+    const boss=controller.spawn(state,'infernal-titan',{x:180,y:0},hooks)!
+    boss.hp=boss.max*.2
+    controller.tick(state,.01,hooks)
+    controller.tick(state,.9,hooks)
+    controller.tick(state,.9,hooks)
+    const terminal=controller.snapshot(state).telegraphs.find(t=>t.stage==='warning')!
+    expect(terminal.attackId).toBe('titan-rage')
+    expect(terminal.shape).toBe('ring')
+    expect(intersectsTelegraph(terminal,state.hero!.x,state.hero!.y,15)).toBe(false)
+    controller.tick(state,3,hooks)
+    controller.tick(state,3,hooks)
+    expect(controller.snapshot(state).telegraphs.find(t=>t.stage==='warning')?.shape).toBe('circle')
+    controller.tick(state,3,hooks)
+    controller.tick(state,3,hooks)
+    expect(controller.snapshot(state).telegraphs.find(t=>t.stage==='warning')?.attackId).toBe('ember-line')
+    controller.reset(state)
+    expect(controller.snapshot(state).telegraphs).toHaveLength(0)
   })
 })

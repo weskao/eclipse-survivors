@@ -41,7 +41,8 @@
 
 - Preserve exact hitboxes, target priorities, AI state transitions, attack cadence, cooldowns, skill evolutions, hazard phases, obstacle collision, XP, and boss-defeat victory behavior.
 - Performance optimizations cannot silently lower enemy count, reduce simulation frequency, weaken enemies, skip meaningful hits, or change game difficulty.
-- Handle long frames, pause/resume, mobile notifications and background/foreground transitions without multiplying damage or skipping required updates. Any AI throttling or adaptive quality strategy needs a separate measured design and deterministic regression tests.
+- Handle long frames, pause/resume, mobile notifications and background/foreground transitions without multiplying damage or skipping required updates.
+- A faction hazard created during a simulation step must retain its full warning and lifetime until the following step; compact expired zones without aging newly appended warnings. Any AI throttling or adaptive quality strategy needs a separate measured design and deterministic regression tests.
 
 ## 6. Required test-driven workflow and performance evidence
 

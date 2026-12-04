@@ -12,6 +12,7 @@ import bosses from './bosses.json'
 import relics from './relics.json'
 import meta from './meta.json'
 import hall from './hall-effect-tuning.json'
+import difficulties from './difficulties.json'
 
 /** Compose domain-owned balance data without changing any gameplay values or BALANCE keys. */
 export const tuning = {
@@ -29,4 +30,5 @@ export const tuning = {
   relics,
   meta,
   hall,
+  difficulties,
 } as const

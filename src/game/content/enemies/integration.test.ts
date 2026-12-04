@@ -4,6 +4,7 @@ import { createHero, createState } from '../../state'
 import type { GameHooks, GameState, Mob, Shot } from '../../types'
 import { ENEMY_DEFINITIONS, ELITE_AFFIXES } from './definitions'
 import { createFactionBridge } from './integration'
+import { resolveRunConfig } from '../difficulty/run-config'
 import { healthCriticalVersion } from '../../health-impact'
 
 const hooks: GameHooks = {
@@ -269,4 +270,330 @@ it('resolves both actors crossed by a piercing arrow in the same swept segment',
   expect(second.hp).toBeLessThan(hp)
   expect(shot.life).toBe(0)
   expect(bridge.resolveShot(s,shot,hooks,{x:0,y:0})).toBeNull()
+})
+
+
+it('selects the Ironwall candidate only through D2 armored faction spawning and preserves one reward',()=>{
+  const s=game(),bridge=createFactionBridge({random:()=>0})
+  const legacy=bridge.spawn(s,'dark-archer',100,0,{affix:'armored'})!
+  expect(legacy.ironwallPhase).toBeUndefined()
+  s.runMode='standard'
+  s.difficulty=resolveRunConfig('standard','d2',true,['d0','d1','d2'])
+  const elite=bridge.spawn(s,'dark-archer',100,0,{affix:'armored'})!
+  expect(elite.ironwallPhase).toBe(0)
+  expect(bridge.spawn(s,'dark-archer',100,0,{affix:'swift'})!.ironwallPhase).toBeUndefined()
+  expect(bridge.hitFaction(s,elite,10,200,0,hooks)).toBeCloseTo(10)
+  expect(bridge.hitFaction(s,elite,1000,200,0,hooks)).toBeGreaterThan(0)
+  expect(bridge.hitFaction(s,elite,1000,200,0,hooks)).toBe(0)
+  expect(s.kill).toBe(1)
+  expect(s.stars).toHaveLength(1)
+})
+
+it('allows explicit Fury candidate spawning only in D2 without changing the legacy random pool',()=>{
+  const s=game(),bridge=createFactionBridge({random:()=>.99})
+  expect(ELITE_AFFIXES).not.toContain('fury')
+  expect(bridge.spawn(s,'dark-archer',100,0,{affix:'fury'})).toBeNull()
+  s.runMode='standard'
+  s.difficulty=resolveRunConfig('standard','d2',true,['d0','d1','d2'])
+  expect(bridge.spawn(s,'dark-archer',100,0,{affix:'fury'})?.affix).toBe('fury')
+  expect(bridge.spawn(s,'necromancer',100,0,{affix:'fury'})).toBeNull()
+  expect(bridge.chooseAffix()).toBe('arcane')
+})
+
+it('accepts explicit Soul-link only on D2 necromancers without altering the random affix pool',()=>{
+  const s=game(),bridge=createFactionBridge({random:()=>.99})
+  expect(ELITE_AFFIXES).not.toContain('soul-link')
+  expect(bridge.spawn(s,'necromancer',150,0,{affix:'soul-link'})).toBeNull()
+  s.runMode='standard'
+  s.difficulty=resolveRunConfig('standard','d2',true,['d0','d1','d2'])
+  expect(bridge.spawn(s,'necromancer',150,0,{affix:'soul-link'})?.affix).toBe('soul-link')
+  expect(bridge.spawn(s,'shield-guardian',150,0,{affix:'soul-link'})).toBeNull()
+  expect(bridge.chooseAffix()).toBe('arcane')
+})
+
+it('allows explicit Frost candidate only on D2 frost wraiths without changing random affixes',()=>{
+  const s=game(),bridge=createFactionBridge({random:()=>.99})
+  expect(ELITE_AFFIXES).not.toContain('frost')
+  expect(bridge.spawn(s,'frost-wraith',150,0,{affix:'frost'})).toBeNull()
+  s.runMode='standard'
+  s.difficulty=resolveRunConfig('standard','d2',true,['d0','d1','d2'])
+  expect(bridge.spawn(s,'frost-wraith',150,0,{affix:'frost'})?.affix).toBe('frost')
+  expect(bridge.spawn(s,'necromancer',150,0,{affix:'frost'})).toBeNull()
+  expect(bridge.chooseAffix()).toBe('arcane')
+})
+
+
+it('admits the explicit Spellguard candidate only through D2 and never via random spawn', () => {
+  const s = game(), bridge = createFactionBridge({ random: () => .4 })
+  expect(bridge.spawn(s, 'shield-guardian', 100, 0, { variant: 'spellguard' })).toBeNull()
+  s.difficulty = resolveRunConfig('standard', 'd2', true, ['d0', 'd1', 'd2'])
+  bridge.reset(s.difficulty.unscaledModifiers)
+  expect(bridge.spawn(s, 'shield-guardian', 100, 0, { variant: 'spellguard' })).toMatchObject({ variant: 'spellguard' })
+  expect(bridge.spawnRandom(s, 200, 0)?.variant).toBeUndefined()
+})
+
+
+it.each([['dark-archer','night-sniper'],['plague-carrier','corruption-apostle']] as const)('restricts %s variant to explicit D2 spawning', (kind, variant) => {
+  const s = game(), bridge = createFactionBridge({ random: () => .25 })
+  expect(bridge.spawn(s, kind, 100, 0, { variant })).toBeNull()
+  s.difficulty = resolveRunConfig('standard', 'd2', true, ['d0', 'd1', 'd2'])
+  bridge.reset(s.difficulty.unscaledModifiers)
+  expect(bridge.spawn(s, kind, 100, 0, { variant })).toMatchObject({ variant })
+  expect(bridge.spawnRandom(s, 200, 0)?.variant).toBeUndefined()
+})
+
+
+it('replaces eligible same-role actors only in explicit D2 screening, without consuming the gameplay RNG', () => {
+  const s=game(), random=()=>{throw Error('explicit spawn must not consume random')}
+  const bridge=createFactionBridge({random,candidateVariantShare:1})
+  s.difficulty=resolveRunConfig('standard','d1',true,['d1','d2'])
+  expect(bridge.spawn(s,'dark-archer',100,0)?.variant).toBeUndefined()
+  s.difficulty=resolveRunConfig('standard','d2',true,['d1','d2'])
+  bridge.reset(s.difficulty.unscaledModifiers)
+  expect(bridge.spawn(s,'dark-archer',100,0)).toMatchObject({kind:'dark-archer',variant:'night-sniper'})
+  expect(bridge.spawn(s,'dark-archer',100,0,{affix:'armored'})?.variant).toBeUndefined()
+  const baseline=createFactionBridge({random})
+  expect(baseline.spawn(s,'dark-archer',100,0)?.variant).toBeUndefined()
+})
+
+
+it('emits variant warning and release exactly once from live simulation and no cue for an interrupted attack',()=>{
+  const s=game(),bridge=createFactionBridge({random:()=>.4,lineOfSight:()=>true})
+  s.difficulty=resolveRunConfig('standard','d2',true,['d2'])
+  const actor=bridge.spawn(s,'dark-archer',s.hero!.x+200,s.hero!.y,{variant:'night-sniper'})!
+  actor.speed=0
+  const calls: unknown[][]=[]
+  const cueHooks={...hooks,sfx:(...args: Parameters<GameHooks['sfx']>)=>{calls.push(args)}}
+  bridge.tick(s,.01,cueHooks)
+  expect(calls.filter(x=>x[0]==='es5-variant-warning')).toEqual([['es5-variant-warning',2]])
+  s.mode='paused';bridge.tick(s,2,cueHooks);s.mode='play'
+  expect(calls.filter(x=>x[0]==='es5-variant-release')).toHaveLength(0)
+  bridge.tick(s,2,cueHooks)
+  expect(calls.filter(x=>x[0]==='es5-variant-release')).toEqual([['es5-variant-release',2]])
+  bridge.tick(s,.01,cueHooks)
+  expect(calls.filter(x=>x[0]==='es5-variant-release')).toHaveLength(1)
+})
+
+
+it('uses a single variant death cue instead of ordinary kill audio and never repeats a settled kill',()=>{
+  const s=game(),bridge=createFactionBridge({random:()=>.4,lineOfSight:()=>true})
+  s.difficulty=resolveRunConfig('standard','d2',true,['d2'])
+  const actor=bridge.spawn(s,'dark-archer',150,0,{variant:'night-sniper'})!
+  const calls: unknown[][]=[]
+  const cueHooks={...hooks,sfx:(...args: Parameters<GameHooks['sfx']>)=>{calls.push(args)}}
+  bridge.hitFaction(s,actor,10000,0,0,cueHooks)
+  bridge.hitFaction(s,actor,10000,0,0,cueHooks)
+  expect(s.kill).toBe(1)
+  expect(calls.filter(x=>x[0]==='es5-variant-death')).toEqual([['es5-variant-death',2]])
+  expect(calls.filter(x=>x[0]==='kill')).toHaveLength(0)
+})
+
+it('selects the periodic Swift only for D2 swift faction spawns',()=>{
+  const s=game(),bridge=createFactionBridge({random:()=>0})
+  expect(bridge.spawn(s,'plague-carrier',100,0,{affix:'swift'})!.swiftPhase).toBeUndefined()
+  s.runMode='standard'
+  s.difficulty=resolveRunConfig('standard','d2',true,['d0','d1','d2'])
+  expect(bridge.spawn(s,'plague-carrier',100,0,{affix:'swift'})!.swiftPhase).toBe(0)
+  expect(bridge.spawn(s,'plague-carrier',100,0,{affix:'armored'})!.swiftPhase).toBeUndefined()
+})
+
+it('accepts explicit Revenge only for compatible D2 actors without changing random affixes',()=>{
+  const s=game(),bridge=createFactionBridge({random:()=>.99})
+  expect(ELITE_AFFIXES).not.toContain('revenge')
+  expect(bridge.spawn(s,'berserker',100,0,{affix:'revenge'})).toBeNull()
+  s.runMode='standard'
+  s.difficulty=resolveRunConfig('standard','d2',true,['d0','d1','d2'])
+  expect(bridge.spawn(s,'berserker',100,0,{affix:'revenge'})?.affix).toBe('revenge')
+  expect(bridge.spawn(s,'fire-imp',100,0,{affix:'revenge'})).toBeNull()
+  expect(bridge.chooseAffix()).toBe('arcane')
+})
+
+describe('EL06 Erosion integration',()=>{
+  function fixture() {
+    const s=game(),bridge=createFactionBridge({random:()=>.99,lineOfSight:()=>true})
+    s.hero!.x=s.hero!.y=0
+    const strike=(status:'erosion'|'freeze')=>{
+      s.hero!.inv=0
+      bridge.runtime.projectiles.push({x:0,y:0,vx:0,vy:0,radius:7,damage:1,life:1,sourceId:99,kind:status==='freeze'?'frost-wraith':'dark-archer',status})
+      bridge.tick(s,.01,hooks)
+    }
+    return {s,bridge,strike}
+  }
+  it('allows only explicit compatible D2 candidate spawns, leaving the legacy random pool intact',()=>{
+    const {s,bridge}=fixture()
+    expect(ELITE_AFFIXES).not.toContain('erosion')
+    expect(bridge.spawn(s,'dark-archer',300,0,{affix:'erosion'})).toBeNull()
+    s.runMode='standard'
+    s.difficulty=resolveRunConfig('standard','d2',true,['d0','d1','d2'])
+    expect(bridge.spawn(s,'dark-archer',300,0,{affix:'erosion'})?.affix).toBe('erosion')
+    expect(bridge.spawn(s,'frost-wraith',300,0,{affix:'erosion'})).toBeNull()
+    expect(bridge.chooseAffix()).toBe('arcane')
+  })
+  it('refreshes one 10% slow for two seconds without DoT and pauses/resets with the run',()=>{
+    const {s,bridge,strike}=fixture()
+    strike('erosion')
+    expect(bridge.movementMultiplier).toBe(.9)
+    bridge.tick(s,1,hooks)
+    strike('erosion')
+    expect(bridge.statuses.erosion?.remaining).toBe(2)
+    expect(bridge.movementMultiplier).toBe(.9)
+    const hp=s.hero!.hp
+    s.mode='paused'
+    bridge.tick(s,5,hooks)
+    expect(bridge.statuses.erosion?.remaining).toBe(2)
+    s.mode='play'
+    for(let i=0;i<119;i++) bridge.tick(s,1/60,hooks)
+    expect(bridge.movementMultiplier).toBe(.9)
+    bridge.tick(s,1/60,hooks)
+    expect(bridge.movementMultiplier).toBe(1)
+    expect(s.hero!.hp).toBe(hp)
+    strike('erosion')
+    bridge.reset()
+    expect(bridge.statuses).toEqual({})
+  })
+  it('never stacks slow with freeze or queues slow behind freeze',()=>{
+    const {s,bridge,strike}=fixture()
+    strike('erosion')
+    strike('freeze')
+    expect(bridge.movementMultiplier).toBe(.6)
+    expect(bridge.statuses.erosion).toBeUndefined()
+    strike('erosion')
+    expect(bridge.statuses.erosion).toBeUndefined()
+    bridge.tick(s,1.3,hooks)
+    expect(bridge.movementMultiplier).toBe(1)
+  })
+  it('does not install erosion when a projectile is blocked by immunity',()=>{
+    const {s,bridge}=fixture()
+    s.hero!.inv=5
+    bridge.runtime.projectiles.push({x:0,y:0,vx:0,vy:0,radius:7,damage:10,life:1,sourceId:99,kind:'dark-archer',status:'erosion'})
+    bridge.tick(s,.01,hooks)
+    expect(bridge.statuses.erosion).toBeUndefined()
+    expect(bridge.movementMultiplier).toBe(1)
+  })
+})
+
+it('allows explicit Quake only for D2 berserkers without changing random selection',()=>{
+  const s=game(),bridge=createFactionBridge({random:()=>.99})
+  expect(ELITE_AFFIXES).not.toContain('quake')
+  expect(bridge.spawn(s,'berserker',100,0,{affix:'quake'})).toBeNull()
+  s.runMode='standard'
+  s.difficulty=resolveRunConfig('standard','d2',true,['d0','d1','d2'])
+  expect(bridge.spawn(s,'berserker',100,0,{affix:'quake'})?.affix).toBe('quake')
+  expect(bridge.spawn(s,'phantom',100,0,{affix:'quake'})).toBeNull()
+  expect(bridge.chooseAffix()).toBe('arcane')
+})
+
+
+it('admits the explicit Molten Bomber candidate only in isolated D2 and never via random spawn', () => {
+  const s = game(), bridge = createFactionBridge({ random: () => .65 })
+  expect(bridge.spawn(s, 'fire-imp', 100, 0, { variant: 'molten-bomber' })).toBeNull()
+  s.difficulty = resolveRunConfig('standard', 'd2', true, ['d0', 'd1', 'd2'])
+  bridge.reset(s.difficulty.unscaledModifiers)
+  expect(bridge.spawn(s, 'fire-imp', 100, 0, { variant: 'molten-bomber' })).toMatchObject({ variant: 'molten-bomber' })
+  expect(bridge.spawnRandom(s, 200, 0)?.variant).toBeUndefined()
+})
+
+
+it('emits one bounded world impact for a Molten Bomber release without requiring a hit', () => {
+  const s = game(), bridge = createFactionBridge({ random: () => .4, lineOfSight: () => false })
+  bridge.runtime.zones.push({ x: 120, y: 40, radius: 82, damage: 16, life: 1, delay: 1, interval: .65, tick: 0, kind: 'fire-imp', sourceId: 1, singleBurst: true, attackRank: 'ordinary', status: undefined })
+  bridge.tick(s, .99, hooks)
+  expect(s.impactWaves).toHaveLength(0)
+  bridge.tick(s, .01, hooks)
+  expect(s.impactWaves).toHaveLength(1)
+  expect(s.impactWaves[0]).toMatchObject({ x: 120, y: 40, size: 164, color: '#ff956f', life: .38 })
+  bridge.tick(s, .05, hooks)
+  expect(s.impactWaves).toHaveLength(1)
+})
+
+
+it.each([['berserker','ragebreaker'],['crystal-sentinel','astral-artillery']] as const)('restricts %s variant to explicit D2 spawning', (kind,variant) => {
+  const s=game(), bridge=createFactionBridge({random:()=>.85})
+  expect(bridge.spawn(s,kind,100,0,{variant})).toBeNull()
+  s.difficulty=resolveRunConfig('standard','d2',true,['d0','d1','d2'])
+  bridge.reset(s.difficulty.unscaledModifiers)
+  expect(bridge.spawn(s,kind,100,0,{variant})).toMatchObject({variant})
+  expect(bridge.spawnRandom(s,200,0)?.variant).toBeUndefined()
+})
+
+
+it('applies frost slow at 15% without stacking or surviving a reset',()=>{
+  const s=game(),bridge=createFactionBridge({random:()=>.4,lineOfSight:()=>true})
+  const hero=s.hero!
+  const strike=(status:'frost-slow'|'erosion'|'freeze')=>{
+    hero.inv=0
+    bridge.runtime.projectiles.push({x:hero.x,y:hero.y,vx:0,vy:0,radius:7,damage:1,life:1,sourceId:99,kind:'frost-wraith',status})
+    bridge.tick(s,.01,hooks)
+  }
+  strike('frost-slow')
+  expect(bridge.movementMultiplier).toBe(.85)
+  expect(bridge.statuses['frost-slow']?.remaining).toBe(2)
+  strike('erosion')
+  expect(bridge.movementMultiplier).toBe(.85)
+  strike('freeze')
+  expect(bridge.movementMultiplier).toBe(.6)
+  expect(bridge.statuses['frost-slow']).toBeUndefined()
+  strike('frost-slow')
+  expect(bridge.statuses['frost-slow']).toBeUndefined()
+  bridge.reset()
+  expect(bridge.movementMultiplier).toBe(1)
+})
+
+
+it('replaces eligible same-role actors only in explicit D2 screening, without consuming the gameplay RNG', () => {
+  const s=game(), random=()=>{throw Error('explicit spawn must not consume random')}
+  const bridge=createFactionBridge({random,candidateVariantShare:1})
+  s.difficulty=resolveRunConfig('standard','d1',true,['d1','d2'])
+  expect(bridge.spawn(s,'fire-imp',100,0)?.variant).toBeUndefined()
+  s.difficulty=resolveRunConfig('standard','d2',true,['d1','d2'])
+  bridge.reset(s.difficulty.unscaledModifiers)
+  expect(bridge.spawn(s,'fire-imp',100,0)).toMatchObject({kind:'fire-imp',variant:'molten-bomber'})
+  expect(bridge.spawn(s,'fire-imp',100,0,{affix:'armored'})?.variant).toBeUndefined()
+  const baseline=createFactionBridge({random})
+  expect(baseline.spawn(s,'fire-imp',100,0)?.variant).toBeUndefined()
+})
+
+
+it('emits variant warning and release once from simulation and freezes cues during pause',()=>{
+  const s=game(),bridge=createFactionBridge({random:()=>.4,lineOfSight:()=>true})
+  s.difficulty=resolveRunConfig('standard','d2',true,['d2'])
+  const actor=bridge.spawn(s,'crystal-sentinel',s.hero!.x+200,s.hero!.y,{variant:'astral-artillery'})!
+  actor.speed=0
+  const calls: unknown[][]=[]
+  const cueHooks={...hooks,sfx:(...args: Parameters<GameHooks['sfx']>)=>{calls.push(args)}}
+  bridge.tick(s,.01,cueHooks)
+  expect(calls.filter(x=>x[0]==='es5-variant-warning')).toEqual([['es5-variant-warning',9]])
+  s.mode='paused';bridge.tick(s,2,cueHooks);s.mode='play'
+  expect(calls.filter(x=>x[0]==='es5-variant-release')).toHaveLength(0)
+  bridge.tick(s,2,cueHooks)
+  expect(calls.filter(x=>x[0]==='es5-variant-release')).toEqual([['es5-variant-release',9]])
+})
+it('emits Molten Bomber impact audio at the delayed explosion, not at arming',()=>{
+  const s=game(),bridge=createFactionBridge({random:()=>.4,lineOfSight:()=>true})
+  s.difficulty=resolveRunConfig('standard','d2',true,['d2'])
+  const actor=bridge.spawn(s,'fire-imp',s.hero!.x+100,s.hero!.y,{variant:'molten-bomber'})!
+  actor.speed=0
+  const calls: unknown[][]=[]
+  const cueHooks={...hooks,sfx:(...args: Parameters<GameHooks['sfx']>)=>{calls.push(args)}}
+  actor.state='windup';actor.timer=.01;actor.aimX=s.hero!.x;actor.aimY=s.hero!.y
+  bridge.tick(s,.02,cueHooks)
+  expect(calls.filter(x=>x[0]==='es5-variant-release')).toHaveLength(0)
+  bridge.tick(s,.99,cueHooks)
+  expect(calls.filter(x=>x[0]==='es5-variant-release')).toHaveLength(0)
+  bridge.tick(s,.01,cueHooks)
+  expect(calls.filter(x=>x[0]==='es5-variant-release')).toEqual([['es5-variant-release',6]])
+})
+
+
+it('plays exactly one dedicated death cue for the actual settled variant kill',()=>{
+  const s=game(),bridge=createFactionBridge({random:()=>.4,lineOfSight:()=>true})
+  s.difficulty=resolveRunConfig('standard','d2',true,['d2'])
+  const actor=bridge.spawn(s,'fire-imp',150,0,{variant:'molten-bomber'})!
+  const calls: unknown[][]=[]
+  const cueHooks={...hooks,sfx:(...args: Parameters<GameHooks['sfx']>)=>{calls.push(args)}}
+  bridge.hitFaction(s,actor,10000,0,0,cueHooks)
+  bridge.hitFaction(s,actor,10000,0,0,cueHooks)
+  expect(s.kill).toBe(1)
+  expect(calls.filter(x=>x[0]==='es5-variant-death')).toEqual([['es5-variant-death',6]])
+  expect(calls.filter(x=>x[0]==='kill')).toHaveLength(0)
 })

@@ -1,4 +1,4 @@
-import { healHero, recordShieldAbsorption } from '../../combat-telemetry'
+import { healHero, recordShieldAbsorption, withDamageTelemetry } from '../../combat-telemetry'
 import { BALANCE } from '../../config'
 import { impact, pushParticle } from '../../fx'
 import type { GameHooks, GameState } from '../../types'
@@ -48,7 +48,7 @@ export function installHallRun(state: GameState, snapshot: HallRunSnapshot): voi
   state.xpGainMultiplier *= h.xp
 }
 export function withHallSource(state: GameState, hooks: GameHooks, source: HallDamageSource, area = false): GameHooks {
-  if (!state.hall) return hooks
+  if (!state.hall) return withDamageTelemetry(hooks, source)
   if (source==='proc') return {...hooks,hallSource:source,hallArea:false,modifyOutgoingDamage:undefined,consumeCriticalHit:undefined}
   return { ...hooks, hallSource: source, hallArea: area }
 }

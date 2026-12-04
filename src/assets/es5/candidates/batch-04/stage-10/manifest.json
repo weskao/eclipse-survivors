@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "stage": "10",
+  "boss": "celestial-archon",
+  "status": "candidate-review",
+  "textureScale": 3,
+  "native3xAtFinalDrawSize": false,
+  "assets": [
+    {
+      "id": "head",
+      "file": "celestial-archon-head.png",
+      "width": 350,
+      "height": 359,
+      "alpha": true,
+      "sourceRegion": [
+        12,
+        0,
+        390,
+        365
+      ],
+      "sourceDetail": "native-crop-no-upscale",
+      "sha256": "2111e8e83e7523a18dbd3c598b1a13f22ee534d6a12f7f498167d65a58c34e7b",
+      "sourceSha256": "164efb6d236199e1c0633ae68c6f7d9a5420b2d846fd7ad3ec62a2758a54717d",
+      "webp": "webp/celestial-archon-head.webp",
+      "bytes": 84574
+    },
+    {
+      "id": "torso",
+      "file": "celestial-archon-torso.png",
+      "width": 376,
+      "height": 351,
+      "alpha": true,
+      "sourceRegion": [
+        394,
+        0,
+        791,
+        358
+      ],
+      "sourceDetail": "native-crop-no-upscale",
+      "sha256": "66fc3e606f201413862dae069be9b5fc81ae2bb230ec55aa2d3f4a0455c56f5b",
+      "sourceSha256": "969f9247b4fbcf44518415695c0dee10a4faf4f652ef1b5c4525a39a0c41dcf6",
+      "webp": "webp/celestial-archon-torso.webp",
+      "bytes": 106498
+    },
+    {
+      "id": "upper-left",
+      "file": "celestial-archon-upper-left.png",
+      "width": 274,
+      "height": 360,
+      "alpha": true,
+      "sourceRegion": [
+        806,
+        0,
+        1102,
+        356
+      ],
+      "sourceDetail": "native-crop-no-upscale",
+      "sha256": "b9d2fe6ed894de72e74155040f01e3fae2488b26f4c12f7d809f061a128b4304",
+      "sourceSha256": "5527a172e5cec2b28be80f7796a772483be78add7978cd0991d2dbd2b434e12a",
+      "webp": "webp/celestial-archon-upper-left.webp",
+      "bytes": 57940
+    },
+    {
+      "id": "upper-right",
+      "file": "celestial-archon-upper-right.png",
+      "width": 246,
+      "height": 358,
+      "alpha": true,
+      "sourceRegion": [
+        1160,
+        0,
+        1448,
+        355
+      ],
+      "sourceDetail": "native-crop-no-upscale",
+      "sha256": "3151b9af14449608feb1cae0c307f43969aaaef0ce092515e73f5dcf8872fa7a",
+      "sourceSha256": "83efa83697059b9f071f980105dc24d3c63d6a5773d4a71a40445a1962220119",
+      "webp": "webp/celestial-archon-upper-right.webp",
+      "bytes": 48538
+    },
+    {
+      "id": "fore-left",
+      "file": "celestial-archon-fore-left.png",
+      "width": 300,
+      "height": 303,
+      "alpha": true,
+      "sourceRegion": [
+        16,
+        372,
+        350,
+        687
+      ],
+      "sourceDetail": "native-crop-no-upscale",
+      "sha256": "0de879c79d9289d70ac7727a973b4d34241af94a874f9de80b98a0f15407e5d0",
+      "sourceSha256": "01225359e05920f2c76944a449b1ffbcd50fdd9fff61689dd897815201b6c2c2",
+      "webp": "webp/celestial-archon-fore-left.webp",
+      "bytes": 51564
+    },
+    {
+      "id": "fore-right",
+      "file": "celestial-archon-fore-right.png",
+      "width": 336,
+      "height": 279,
+      "alpha": true,
+      "sourceRegion": [
+        412,
+        390,
+        774,
+        682
+      ],
+      "sourceDetail": "native-crop-no-upscale",
+      "sha256": "ed305f2c80264739a26d3dd957ed2711eb2f118d48b29f6f9ebc45992e3df33f",
+      "sourceSha256": "29717c2d94b0d99ad9067be621e2a99899128f2ffbdf83cf256cbc6f49399d47",
+      "webp": "webp/celestial-archon-fore-right.webp",
+      "bytes": 48772
+    },
+    {
+      "id": "leg-left",
+      "file": "celestial-archon-leg-left.png",
+      "width": 171,
+      "height": 320,
+      "alpha": true,
+      "sourceRegion": [
+        831,
+        354,
+        1020,
+        665
+      ],
+      "sourceDetail": "native-crop-no-upscale",
+      "sha256": "2fa0ba53af5ed4b230a37663927bf77304c7d0f58562c2b676456505d0450792",
+      "sourceSha256": "ff1f6087d43d83c8b4cebd8441593a197ece102409868e35c10186a7f736ea90",
+      "webp": "webp/celestial-archon-leg-left.webp",
+      "bytes": 32252
+    },
+    {
+      "id": "leg-right",
+      "file": "celestial-archon-leg-right.png",
+      "width": 164,
+      "height": 309,
+      "alpha": true,
+      "sourceRegion": [
+        1190,
+        354,
+        1379,
+        669
+      ],
+      "sourceDetail": "native-crop-no-upscale",
+      "sha256": "246ae9330de55dd16109ebb47e9a08fbf9686b71270d8e57bbdb9015300ccf7b",
+      "sourceSha256": "266b932cef6d73d2346b0a62fb969aac70fe32b11546bc6d32e9cf70c4b3c53a",
+      "webp": "webp/celestial-archon-leg-right.webp",
+      "bytes": 31352
+    },
+    {
+      "id": "cloak-light",
+      "file": "celestial-archon-cloak-light.png",
+      "width": 360,
+      "height": 394,
+      "alpha": true,
+      "sourceRegion": [
+        0,
+        686,
+        378,
+        1086
+      ],
+      "sourceDetail": "native-crop-no-upscale",
+      "sha256": "57cd3946bb18f936bbdea4fb90737978bfe183acab976e773e58ac45bb1cabb8",
+      "sourceSha256": "954a350fdc05ff8c14b9a77ef4e48bcf42d2ffc86009de7b73bf446b20e56503",
+      "webp": "webp/celestial-archon-cloak-light.webp",
+      "bytes": 90804
+    },
+    {
+      "id": "cloak-dark",
+      "file": "celestial-archon-cloak-dark.png",
+      "width": 359,
+      "height": 400,
+      "alpha": true,
+      "sourceRegion": [
+        377,
+        682,
+        755,
+        1086
+      ],
+      "sourceDetail": "native-crop-no-upscale",
+      "sha256": "da4e61c35620f5bc503c2a2fec9e43cc08e615a2ff9559f9732a17c703ffbe5d",
+      "sourceSha256": "d934ebce550d376a0dc923a8fa6d87f8a4eb37677b8f2a8b598c613d36d34c0d",
+      "webp": "webp/celestial-archon-cloak-dark.webp",
+      "bytes": 88404
+    },
+    {
+      "id": "staff",
+      "file": "celestial-archon-staff.png",
+      "width": 198,
+      "height": 428,
+      "alpha": true,
+      "sourceRegion": [
+        793,
+        665,
+        1020,
+        1086
+      ],
+      "sourceDetail": "native-crop-no-upscale",
+      "sha256": "c42c72f8c58d77d4d91a3a47284637b053110fd11807b5551cf69d7d2eeaa7be",
+      "sourceSha256": "71d8dc99b346c3ef48e3fe1977498f0f7989cd6a185bf72a152c7b72eb17fd59",
+      "webp": "webp/celestial-archon-staff.webp",
+      "bytes": 33624
+    },
+    {
+      "id": "halo",
+      "file": "celestial-archon-halo.png",
+      "width": 402,
+      "height": 366,
+      "alpha": true,
+      "sourceRegion": [
+        1040,
+        685,
+        1448,
+        1086
+      ],
+      "sourceDetail": "native-crop-no-upscale",
+      "sha256": "2cf7e38cc31f1111a92147a4d1b07dec43dbf95d5e01347b857e4c0892234aab",
+      "sourceSha256": "452e13c5a66a60abcdce79f7ee5dd5899aeb2d80cb3da571a55f77497565cc30",
+      "webp": "webp/celestial-archon-halo.webp",
+      "bytes": 85488
+    }
+  ]
+}

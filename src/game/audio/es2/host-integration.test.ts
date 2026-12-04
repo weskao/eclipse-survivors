@@ -61,7 +61,10 @@ describe('ES2 final host audio wiring', () => {
     expect(engine.ui.heroId).toBe(hero)
     engine.selectRunMode('standard')
     engine.start()
-    engine.state.mobs = []
+    const h = engine.state.hero!
+    const target = { x: h.x + 20, y: h.y, hp: 999, max: 999, type: 'slime' as const, r: 15,
+      speed: 0, dmg: 0, phase: 0, hit: 0, slow: 0, stagger: 0, kx: 0, ky: 0 }
+    engine.state.mobs = [target]
     await new Promise<void>(resolve => setTimeout(resolve, 0))
     expect(loaded.size).toBe(7) // all six heroes plus crimson-paladin-retribution
     const expected = [...loaded.entries()].find(([url]) => url.endsWith(cue + '.wav'))?.[1]
@@ -69,6 +72,8 @@ describe('ES2 final host audio wiring', () => {
     const before = context.oscillators.length
     const sources = context.sources.length
     expect(engine.activateHeroSpecial()).toBe(true)
+    if (hero === 'crimson-paladin') expect(target.hp).toBe(999)
+    else expect(target.hp).toBeLessThan(999)
     expect(context.sources).toHaveLength(sources + 1)
     const source = context.sources[sources]!
     expect(source.buffer).toBe(expected)

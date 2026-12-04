@@ -1,0 +1,71 @@
+{
+  "status": "candidate-review",
+  "id": "celestial-archon",
+  "sourceCraft": "native integer crop; no interpolation",
+  "assets": {
+    "cloak-light": {
+      "file": "cloak-light.webp",
+      "source": "exec-e076f8e1-5582-411a-ba4d-0f0603ae9f50.png",
+      "sourceSha256": "8c968ad4fe997fe90d336e1a1137e60b556562fafcfaa9d3923778f804f28519",
+      "sourceRect": [
+        19,
+        1,
+        753,
+        718
+      ],
+      "size": [
+        734,
+        717
+      ],
+      "sha256": "076eab16c0715df405c3a69f8ef9099dfebf12457c4077f007669ade6fef4bc4"
+    },
+    "cloak-dark": {
+      "file": "cloak-dark.webp",
+      "source": "exec-e076f8e1-5582-411a-ba4d-0f0603ae9f50.png",
+      "sourceSha256": "8c968ad4fe997fe90d336e1a1137e60b556562fafcfaa9d3923778f804f28519",
+      "sourceRect": [
+        1495,
+        1,
+        2150,
+        717
+      ],
+      "size": [
+        655,
+        716
+      ],
+      "sha256": "7c33c21e40bc42903173b641337e71e109a6fbb0871cf672675eb6251733e269"
+    },
+    "halo": {
+      "file": "halo.webp",
+      "source": "exec-4363383c-3669-4a4d-83f9-25beb30b7e1c.png",
+      "sourceSha256": "5a714954db79c014c9012c69d178b9351ad2deb392beafdeedb481e4d288b10e",
+      "sourceRect": [
+        105,
+        54,
+        962,
+        781
+      ],
+      "size": [
+        857,
+        727
+      ],
+      "sha256": "290bf8f9be6355587d08e178ca21748d9da8d6104fad0f063cac57e1cbbeca2e"
+    },
+    "staff": {
+      "file": "staff.webp",
+      "source": "exec-4363383c-3669-4a4d-83f9-25beb30b7e1c.png",
+      "sourceSha256": "5a714954db79c014c9012c69d178b9351ad2deb392beafdeedb481e4d288b10e",
+      "sourceRect": [
+        1223,
+        15,
+        1536,
+        854
+      ],
+      "size": [
+        313,
+        839
+      ],
+      "sha256": "0d49eca87fa007cbd85bf9a02e99924e9fcbd7e9b0793676f1482f80d3057be5"
+    }
+  }
+}

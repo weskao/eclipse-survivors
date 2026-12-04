@@ -31,8 +31,8 @@ const isHeroMigrationClip = file => /^assets\/(?:run|attack|special)-(?:east|sou
 for (const file of releaseFiles) {
   assert.ok(!/(?:^|\/)imgs(?:[1-9]|10)(?:-[^/]+)?\.(?:png|webp)$/i.test(file)
     && !/(?:^|\/)candidates(?:\/|$)/i.test(file)
-    && !/(?:^|\/)(?:result-preview|art-review)(?:\/|$)/i.test(file)
-    && !/(?:^|\/)(?:hero-rig-atlas|shadowblade-side-stage)(?:-[^/]+)?\.webp$/i.test(file)
+    && !/(?:^|\/)(?:result-preview|art-review|build-lab)(?:\/|$)/i.test(file)
+    && !/(?:^|\/)(?:hero-rig-atlas|shadowblade-(?:side|run)-stage)(?:-[^/]+)?\.webp$/i.test(file)
     // No native ES4 atlas is production-approved yet. This stays fail-closed
     // until a separate device-verified release changes the exact allowlist.
     && !/(?:^|\/)approved-native-rig-[^/]+\.webp$/i.test(file)
@@ -47,6 +47,8 @@ assert.ok(files.every(file => !/-death-dissolve@3x-.*\.webp$/.test(file)),
 // Hashed imports flatten candidates/ paths, so match the provenance file names directly.
 assert.ok(files.every(file => !/-death-candidate@3x-.*\.webp$/.test(file)),
   'Review-only faction death candidates must not ship')
+assert.ok(files.every(file => !/^(?:void-walker|molten-bomber|frost-weaver|ragebreaker|astral-artillery)@3x(?:-[^/]+)?\.webp$/.test(file)),
+  'Stage 05 review-only evolved faction art must not ship')
 assert.ok(files.every(file => !/-(?:preferred-source|generated-original|latest-authored-\d+px-animated)-[^/]*\.(?:png|webp)$/.test(file)),
   'Source-only provenance and review-only art must not ship')
 assert.ok(files.every(file => !file.includes('-QA-PENDING')),
@@ -56,8 +58,8 @@ assert.ok(files.every(file => !/^(?:infernal-titan-keyframe-candidates-3x2|idle-
 const js = files.filter(f => f.endsWith('.js')).map(f => readFileSync(new URL(`assets/${f}`, dist), 'utf8')).join('\n')
 const css = files.filter(f => f.endsWith('.css')).map(f => readFileSync(new URL(`assets/${f}`, dist), 'utf8')).join('\n')
 for (const marker of ['data-es2-c104-gallery', 'data-es2-world-enemy', 'data-es2-world-boss',
-  'data-es2-world-biome', 'data-es2-world-ui', 'Content pack developer showcase', 'data-result-preview-replay', 'data-es2-ui-art-category', 'es4HeroRigQa',
-  'es4BossFramingQa', 'data-es4-boss-rig-wide']) {
+  'data-es2-world-biome', 'data-es2-world-ui', 'Content pack developer showcase', 'data-result-preview-replay', 'data-es2-ui-art-category', 'data-build-lab-controls', 'data-hero-trial-preview', 'es4HeroRigQa',
+  'es4BossFramingQa', 'data-es4-boss-rig-wide', 'es5Variants']) {
   assert.ok(!js.includes(marker), 'QA-only UI must not ship: ' + marker)
 }
 assert.ok(!css.includes('.es2-c104-source-gallery') && !css.includes('.es2-world-art-grid') && !css.includes('.content-showcase'),

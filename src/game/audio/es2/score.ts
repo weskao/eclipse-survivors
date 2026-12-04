@@ -8,6 +8,12 @@ import type { ToneFn } from '../music'
 export const ES2_SCENES = [
   'menu', 'exploration', 'combat', 'battle', 'elite', 'boss', 'victory', 'defeat',
   'total-eclipse', 'chapter-eclipse-devourer-1', 'chapter-eclipse-devourer-2', 'chapter-eclipse-devourer-3',
+  'shattered-heaven', 'chapter-celestial-archon-1', 'chapter-celestial-archon-2', 'chapter-celestial-archon-3',
+  'apex-fair', 'apex-hero', 'apex-mythic', 'apex-daily',
+  'intermission', 'abyss-endless', 'chaos',
+  'adventurer', 'veteran',
+  'mythic-abyss-monarch-1', 'mythic-abyss-monarch-2', 'mythic-abyss-monarch-3', 'mythic-frost-sovereign-1', 'mythic-frost-sovereign-2', 'mythic-frost-sovereign-3', 'mythic-infernal-titan-1', 'mythic-infernal-titan-2', 'mythic-infernal-titan-3', 'mythic-eclipse-seraph-1', 'mythic-eclipse-seraph-2', 'mythic-eclipse-seraph-3',
+  'hero-trial', 'build-lab',
 ] as const
 export type Es2Scene = typeof ES2_SCENES[number]
 
@@ -62,6 +68,108 @@ const THEMES: Record<Es2Scene, Theme> = {
   'chapter-eclipse-devourer-3': {
     melody: [58,61,65,70,68,65,61,58,60,64,67,72,70,67,62,null],
     roots: [34,37,39,32], beat: 0.243, wave: 'sawtooth', pressure: 3,
+  },
+  'shattered-heaven': {
+    melody: [66,69,72,76,74,72,69,null,67,71,74,77,76,74,71,null],
+    roots: [41,45,43,40], beat: 0.48, wave: 'sine', pressure: 0,
+  },
+  'chapter-celestial-archon-1': {
+    melody: [74,78,81,85,83,81,78,74,76,79,83,86,83,79,76,null],
+    roots: [46,42,44,47], beat: 0.38, wave: 'triangle', pressure: 2,
+  },
+  'chapter-celestial-archon-2': {
+    melody: [76,80,83,87,85,83,80,76,78,81,85,88,85,81,78,null],
+    roots: [48,44,46,49], beat: 0.334, wave: 'sawtooth', pressure: 3,
+  },
+  'chapter-celestial-archon-3': {
+    melody: [79,83,86,90,88,86,83,79,81,84,88,91,88,84,81,null],
+    roots: [51,47,49,52], beat: 0.289, wave: 'sawtooth', pressure: 3,
+  },
+  'apex-fair': {
+    melody: [64,67,71,74,71,67,64,62,65,69,72,76,72,69,65,null],
+    roots: [41,45,41,43], beat: 0.32, wave: 'triangle', pressure: 1,
+  },
+  'apex-hero': {
+    melody: [69,72,76,79,76,74,72,69,67,71,74,77,76,72,69,null],
+    roots: [45,43,40,48], beat: 0.28, wave: 'triangle', pressure: 2,
+  },
+  'apex-mythic': {
+    melody: [54,57,61,66,64,61,57,54,55,59,62,67,65,62,59,null],
+    roots: [30,35,33,37], beat: 0.39, wave: 'sawtooth', pressure: 2,
+  },
+  'apex-daily': {
+    melody: [71,74,77,74,72,69,67,null,70,73,76,79,76,73,70,null],
+    roots: [47,42,45,40], beat: 0.26, wave: 'triangle', pressure: 2,
+  },
+  intermission: {
+    melody: [62, 65, 69, null, 72, 69, 65, 62, 64, 67, 71, null, 69, 65, 62, null],
+    roots: [38, 41, 43, 36], beat: 0.54, wave: 'sine', pressure: 0,
+  },
+  'abyss-endless': {
+    melody: [62, 58, 65, 62, 57, 60, 65, null, 58, 63, 67, 65, 62, 58, 55, null],
+    roots: [34, 39, 41, 33], beat: 0.31, wave: 'triangle', pressure: 2,
+  },
+  chaos: {
+    melody: [68, 71, 75, 78, 74, 71, 67, null, 68, 73, 77, 75, 70, 67, 63, null],
+    roots: [44, 37, 42, 39], beat: 0.23, wave: 'sawtooth', pressure: 2,
+  },
+  'adventurer': { melody: [65,69,72,74,72,69,67,null,65,67,71,74,72,69,65,null], roots: [37,41,43,40], beat: 0.52, wave: 'sine', pressure: 0 },
+  'veteran': { melody: [63,67,70,74,72,70,67,65,63,68,72,75,72,68,65,null], roots: [39,42,45,36], beat: 0.29, wave: 'triangle', pressure: 2 },
+  'mythic-abyss-monarch-1': {
+    melody: [57,60,64,63,60,57,55,51,57,62,65,64,62,60,55,null],
+    roots: [33,36,31,35], beat: 0.34, wave: 'triangle', pressure: 2,
+  },
+  'mythic-abyss-monarch-2': {
+    melody: [59,62,66,65,62,59,57,53,59,64,67,66,64,62,57,null],
+    roots: [35,38,33,37], beat: 0.299, wave: 'triangle', pressure: 3,
+  },
+  'mythic-abyss-monarch-3': {
+    melody: [62,65,69,68,65,62,60,56,62,67,70,69,67,65,60,null],
+    roots: [38,41,36,40], beat: 0.258, wave: 'triangle', pressure: 3,
+  },
+  'mythic-frost-sovereign-1': {
+    melody: [73,76,79,83,81,79,76,72,74,77,81,84,81,77,74,null],
+    roots: [49,41,43,47], beat: 0.39, wave: 'sine', pressure: 2,
+  },
+  'mythic-frost-sovereign-2': {
+    melody: [75,78,81,85,83,81,78,74,76,79,83,86,83,79,76,null],
+    roots: [51,43,45,49], beat: 0.343, wave: 'sine', pressure: 3,
+  },
+  'mythic-frost-sovereign-3': {
+    melody: [78,81,84,88,86,84,81,77,79,82,86,89,86,82,79,null],
+    roots: [54,46,48,52], beat: 0.296, wave: 'sine', pressure: 3,
+  },
+  'mythic-infernal-titan-1': {
+    melody: [48,51,55,58,57,55,51,48,50,53,57,60,58,55,50,null],
+    roots: [28,31,33,30], beat: 0.32, wave: 'sawtooth', pressure: 2,
+  },
+  'mythic-infernal-titan-2': {
+    melody: [50,53,57,60,59,57,53,50,52,55,59,62,60,57,52,null],
+    roots: [30,33,35,32], beat: 0.282, wave: 'sawtooth', pressure: 3,
+  },
+  'mythic-infernal-titan-3': {
+    melody: [53,56,60,63,62,60,56,53,55,58,62,65,63,60,55,null],
+    roots: [33,36,38,35], beat: 0.243, wave: 'sawtooth', pressure: 3,
+  },
+  'mythic-eclipse-seraph-1': {
+    melody: [62,66,69,73,72,69,66,62,64,67,71,74,73,71,67,null],
+    roots: [39,42,45,37], beat: 0.37, wave: 'triangle', pressure: 2,
+  },
+  'mythic-eclipse-seraph-2': {
+    melody: [64,68,71,75,74,71,68,64,66,69,73,76,75,73,69,null],
+    roots: [41,44,47,39], beat: 0.326, wave: 'triangle', pressure: 3,
+  },
+  'mythic-eclipse-seraph-3': {
+    melody: [67,71,74,78,77,74,71,67,69,72,76,79,78,76,72,null],
+    roots: [44,47,50,42], beat: 0.281, wave: 'triangle', pressure: 3,
+  },
+  'hero-trial': {
+    melody: [67,70,74,70,65,69,72,69,67,72,76,74,70,67,65,null],
+    roots: [43,46,48,41], beat: 0.3, wave: 'triangle', pressure: 2,
+  },
+  'build-lab': {
+    melody: [60,64,67,null,62,65,69,null,64,67,71,null,62,64,60,null],
+    roots: [36,43,41,38], beat: 0.56, wave: 'sine', pressure: 0,
   },
   victory: {
     melody: [72, 76, 79, 84, 83, 79, 76, 72, 74, 77, 81, 84, 88, 84, 79, 72],
@@ -174,4 +282,34 @@ export function createEs2Score(): Es2Score {
       previous = null
     },
   }
+}
+
+
+export function trialScoreScene(phase: 'boss' | 'combat' | 'calm', ruleset?: string): Es2Scene {
+  if (phase === 'boss') return 'boss'
+  switch (ruleset) {
+    case 'apex-fair-v1': return 'apex-fair'
+    case 'apex-hero-v1': return 'apex-hero'
+    case 'apex-mythic-v1': return 'apex-mythic'
+    case 'apex-daily-v1': return 'apex-daily'
+    default: return phase === 'combat' ? 'combat' : 'exploration'
+  }
+}
+
+export function difficultyScoreScene(phase: 'calm' | 'combat' | 'boss', difficulty?: string): Es2Scene {
+  if (phase === 'boss') return 'boss'
+  if (difficulty === 'd0') return 'adventurer'
+  if (difficulty === 'd2') return 'veteran'
+  return phase === 'combat' ? 'combat' : 'exploration'
+}
+
+export function mythicScoreScene(enabled: boolean, boss: string | undefined, phase: number): Es2Scene | undefined {
+  if (!enabled || !boss || !Number.isInteger(phase) || phase < 1 || phase > 3) return undefined
+  const scene = `mythic-${boss}-${phase}`
+  return ES2_SCENES.includes(scene as Es2Scene) ? scene as Es2Scene : undefined
+}
+
+export function heroTrialScoreScene(phase: 'boss' | 'combat' | 'calm', trial: boolean, lab: boolean): Es2Scene {
+  if (phase === 'boss') return 'boss'
+  return lab ? 'build-lab' : trial ? 'hero-trial' : phase === 'combat' ? 'combat' : 'exploration'
 }

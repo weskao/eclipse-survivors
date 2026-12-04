@@ -280,14 +280,14 @@ describe('ES2 dialog accessibility', () => {
     const wrapper = mounted(Es2Dialog, { active: true, title: 'Confirm', dismissible: true })
     await nextTick()
     const backdrop = document.querySelector<HTMLElement>('.es2-backdrop')!
-    dialog().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+    dialog().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, isPrimary: true, pointerId: 1 }))
     dialog().click()
     expect(wrapper.emitted('cancel')).toBeUndefined()
-    backdrop.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+    backdrop.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, isPrimary: true, pointerId: 1 }))
     await nextTick()
     expect(wrapper.emitted('cancel')).toBeUndefined()
     expect(backdrop.isConnected).toBe(true)
-    backdrop.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))
+    backdrop.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, isPrimary: true, pointerId: 1 }))
     backdrop.click()
     expect(wrapper.emitted('cancel')).toHaveLength(1)
   })
@@ -296,7 +296,7 @@ describe('ES2 dialog accessibility', () => {
     const wrapper = mounted(Es2Dialog, { active: true, title: 'Confirm', cancelBlocked: true })
     await nextTick()
     const backdrop = document.querySelector<HTMLElement>('.es2-backdrop')!
-    const down = (el: HTMLElement) => el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+    const down = (el: HTMLElement) => el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, isPrimary: true, pointerId: 1 }))
     down(backdrop)
     await wrapper.setProps({ cancelBlocked: false })
     backdrop.click()
@@ -309,9 +309,31 @@ describe('ES2 dialog accessibility', () => {
     backdrop.click()
     expect(wrapper.emitted('cancel')).toBeUndefined()
     down(backdrop)
+    backdrop.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, isPrimary: true, pointerId: 1 }))
     backdrop.click()
     expect(wrapper.emitted('cancel')).toHaveLength(1)
   })
+
+  for (const [label, blocked] of [['dismissible', false], ['blocked', true]] as const) {
+    it(`keeps a ${label} backdrop mounted until an uninterrupted outside gesture completes`, async () => {
+      const wrapper = mounted(Es2Dialog, { active: true, title: 'Confirm', dismissible: true, cancelBlocked: blocked })
+      await nextTick()
+      const backdrop = document.querySelector<HTMLElement>('.es2-backdrop')!
+      const pointer = (target: HTMLElement, kind: string, button = 0) =>
+        target.dispatchEvent(new PointerEvent(kind, { bubbles: true, button, pointerId: 1, isPrimary: true }))
+      const click = (target: HTMLElement) => target.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+      pointer(dialog(), 'pointerdown'); pointer(backdrop, 'pointerup'); click(backdrop)
+      expect(wrapper.emitted('cancel')).toBeUndefined()
+      pointer(backdrop, 'pointerdown')
+      expect(wrapper.emitted('cancel')).toBeUndefined()
+      pointer(backdrop, 'pointercancel'); click(backdrop)
+      pointer(backdrop, 'pointerdown'); pointer(dialog(), 'pointerup'); click(backdrop)
+      pointer(backdrop, 'pointerdown', 2); pointer(backdrop, 'pointerup', 2); click(backdrop)
+      expect(wrapper.emitted('cancel')).toBeUndefined()
+      pointer(backdrop, 'pointerdown'); pointer(backdrop, 'pointerup'); click(backdrop); click(backdrop)
+      expect(wrapper.emitted('cancel')?.length ?? 0).toBe(blocked ? 0 : 1)
+    })
+  }
 })
 
 it('reveals treasure rarity and permits exactly one claim after explicitly skipping', async () => {

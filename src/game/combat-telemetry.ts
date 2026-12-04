@@ -1,19 +1,25 @@
-import type { GameState } from './types'
+import type { GameHooks, GameState, HeroId } from './types'
 
 export interface CombatSample { seconds: number; xp: number; kills: number; dps: number; enemies: number; killsPerMinute: number; hp: number | null; maxHp: number | null; damageTaken: number; overkill: number }
 type DamageSource = import('./content/meta/hall-runtime').HallDamageSource | 'unclassified'
 interface DamageTotals { effective: number; overkill: number }
-type BossIdentity = import('./content/bosses/definitions').BossId | 'legacy'
+type BossIdentity = import('./content/bosses/definitions').BossId |
+  import('./content/chapters/encounter').ChapterBossId | 'legacy'
 type BossPhase = 1 | 2 | 3
 interface BossTiming { spawned: number; killed: number; unfinished: number; killSeconds: number; phaseSeconds: [number, number, number] }
 interface ActiveBossTiming { id: BossIdentity; phase: BossPhase; startedAt: number; phaseAt: number }
-export interface CombatTelemetry { xpEarned: number; firstUpgradeAt: number | null; nextSampleAt: number; samples: CombatSample[]; overkill: number; healing: number; shieldAbsorbed: number; specialCasts: number; bodyContactDamage: number; bodyContactHits: number; damageBySource: Record<DamageSource, DamageTotals>; bossTimings: Partial<Record<BossIdentity, BossTiming>>; activeBossTiming: ActiveBossTiming | null }
+export interface CombatTelemetry { xpEarned: number; firstUpgradeAt: number | null; nextSampleAt: number; samples: CombatSample[]; overkill: number; healing: number; shieldAbsorbed: number; specialCasts: number; roleEvents: number; bodyContactDamage: number; bodyContactHits: number; damageBySource: Record<DamageSource, DamageTotals>; bossTimings: Partial<Record<BossIdentity, BossTiming>>; activeBossTiming: ActiveBossTiming | null }
 const INTERVAL = 10
 const MAX_SAMPLES = 120
 export function emptyCombatTelemetry(): CombatTelemetry {
   const zero = (): DamageTotals => ({ effective: 0, overkill: 0 })
-  return { xpEarned: 0, firstUpgradeAt: null, nextSampleAt: INTERVAL, samples: [], overkill: 0, healing: 0, shieldAbsorbed: 0, specialCasts: 0, bodyContactDamage: 0, bodyContactHits: 0, bossTimings: {}, activeBossTiming: null,
+  return { xpEarned: 0, firstUpgradeAt: null, nextSampleAt: INTERVAL, samples: [], overkill: 0, healing: 0, shieldAbsorbed: 0, specialCasts: 0, roleEvents: 0, bodyContactDamage: 0, bodyContactHits: 0, bossTimings: {}, activeBossTiming: null,
     damageBySource: { basic: zero(), weapon: zero(), persistent: zero(), summon: zero(), hero: zero(), proc: zero(), unclassified: zero() } }
+}
+
+/** Keep diagnostic attribution separate from Hall talents, crits and proc gates. */
+export function withDamageTelemetry(hooks: GameHooks, source: Exclude<DamageSource, 'unclassified'>): GameHooks {
+  return hooks.diagnosticDamageSources ? { ...hooks, telemetryDamageSource: source } : hooks
 }
 
 /** potential is post-mitigation damage; effective is the actual HP removed. */
@@ -38,12 +44,43 @@ export function recordIncomingDamage(s: GameState, effective: number, bodyContac
   }
 }
 
+// Weak keys keep deduplication per run without retaining defeated actors or adding
+// non-serializable fields to the public telemetry snapshot.
+const roleContacts = new WeakMap<CombatTelemetry, WeakSet<object>>()
+const knightGuards = new WeakMap<CombatTelemetry, { until: number; token: object }>()
+
+/** The real combat owner supplies a unique target or guard/ward identity and accepted effect. */
+export function recordHeroRoleContact(s: GameState, hero: HeroId, target: object, effective: number): boolean {
+  if (s.buildLab || s.mode !== 'play' || s.heroId !== hero || !s.hero || s.hero.hp <= 0
+    || !Number.isFinite(effective) || effective <= 0) return false
+  const telemetry = s.combatTelemetry
+  let seen = roleContacts.get(telemetry)
+  if (!seen) { seen = new WeakSet(); roleContacts.set(telemetry, seen) }
+  if (seen.has(target)) return false
+  seen.add(target)
+  telemetry.roleEvents++
+  return true
+}
+
+export function beginKnightGuard(s: GameState, duration: number): void {
+  if (s.buildLab || s.heroId !== 'knight' || s.mode !== 'play' || !s.hero || s.hero.hp <= 0
+    || s.hero.inv > 0 || s.hero.dash > 0 || !Number.isFinite(duration) || duration <= 0) return
+  knightGuards.set(s.combatTelemetry, { until: s.time + duration, token: {} })
+}
+
+export function recordKnightGuardBlock(s: GameState, amount: number): void {
+  const guard = knightGuards.get(s.combatTelemetry)
+  if (!guard || !s.hero || s.hero.inv <= 0 || s.hero.dash > 0 || s.time >= guard.until) return
+  if (recordHeroRoleContact(s, 'knight', guard.token, amount)) knightGuards.delete(s.combatTelemetry)
+}
+
 /** Restore only missing HP; never count overheal or revive a defeated hero. */
 export function healHero(s: GameState, amount: number, cap = Infinity): number {
   const hero = s.hero
   if (!hero || hero.hp <= 0 || hero.hp >= hero.max || !Number.isFinite(amount) || amount <= 0) return 0
   const before = hero.hp
-  hero.hp = Math.min(hero.max, before + Math.min(cap, amount * (hero.relicHealingMultiplier ?? 1)))
+  const oathMultiplier = s.difficulty && 'healingMultiplier' in s.difficulty ? s.difficulty.healingMultiplier : 1
+  hero.hp = Math.min(hero.max, before + Math.min(cap, amount * (hero.relicHealingMultiplier ?? 1)) * oathMultiplier)
   const restored = hero.hp - before
   s.combatTelemetry.healing += restored
   return restored

@@ -1,12 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { sceneBonus, spawnInterval, spawnMob, spawnOpeningWave, tickSpawning } from './spawn'
+import { sceneBonus, spawnInterval, spawnMob, spawnOpeningWave, tickSpawning, selectPursuitPulseKind } from './spawn'
+import { resolveMasteryRunConfig } from './content/difficulty/run-config'
 import { ENEMY_DEFINITIONS } from './content/enemies/definitions'
 import { LEGACY_MONSTER_IDS } from './monster-catalog'
 import { createFactionBridge } from './content/enemies/integration'
 import { summonBossMinions } from './bosses/phases'
+import { BALANCE } from './config'
+import { resolveRunConfig } from './content/difficulty/run-config'
 import { MAX_MOBS } from './constants'
 import { dist, seeded, setRandom } from './math'
-import { createHero, createState } from './state'
+import { createHero, createState, resetRun } from './state'
+import { getHeroTrialEncounter, type HeroTrialId } from './content/objectives/hero-trials'
 import type { GameHooks, GameState } from './types'
 import { nearbyObstacles, pointIsClear } from './world'
 
@@ -96,6 +100,34 @@ describe('tickSpawning', () => {
     expect(hooks.sfx).toHaveBeenCalledTimes(1)
     expect(hooks.sfx).toHaveBeenCalledWith('boss')
     expect(hooks.message).toHaveBeenCalledWith('⚠ 魔王降臨！')
+  })
+})
+
+describe('Tier I authored hero assault compositions', () => {
+  it.each([
+    ['hero-trial:knight:1', ['golem']],
+    ['hero-trial:ranger:1', ['golem', 'goblin']],
+    ['hero-trial:wizard:1', ['slime', 'bat']],
+    ['hero-trial:shadowblade:1', ['goblin']],
+    ['hero-trial:spirit-summoner:1', ['slime', 'bat']],
+    ['hero-trial:crimson-paladin:1', ['slime', 'warlock']],
+  ] as const)('%s routes the real spawn owner to its thematic assault, preserving recovery and cap', (id, kinds) => {
+    const s = setup(), bridge = createFactionBridge({ random: seeded(4) })
+    s.heroTrialEncounter = getHeroTrialEncounter(id as HeroTrialId)!
+    s.time = 20; s.directorSeed = 0; s.bossSpawned = true
+    setRandom(seeded(17))
+    for (let j = 0; j < 8; j++) {
+      s.spawnT = 0; tickSpawning(s, .016, spyHooks(), undefined, bridge.runtime.enemies.length, bridge); s.time += .2
+    }
+    expect(s.mobs.length).toBeGreaterThan(0)
+    expect(s.mobs.every(m => (kinds as readonly string[]).includes(m.type))).toBe(true)
+    if (id === 'hero-trial:ranger:1') expect(s.mobs.every(m => m.elite)).toBe(true)
+    const count = s.mobs.length + bridge.runtime.enemies.length
+    s.time = 42; s.spawnT = 0
+    tickSpawning(s, .016, spyHooks(), undefined, bridge.runtime.enemies.length, bridge)
+    expect(s.mobs.length + bridge.runtime.enemies.length).toBe(count)
+    resetRun(s)
+    expect(s.heroTrialEncounter).toBeUndefined()
   })
 })
 
@@ -258,4 +290,186 @@ it('Chaos Arena leaves subsequent waves to its objective scheduler', () => {
   const s = setup(); s.runMode = 'chaos-arena'; s.time = 15
   tickSpawning(s, .016, spyHooks())
   expect(s.mobs).toHaveLength(0)
+})
+
+
+describe('M03 live epoch compositions', () => {
+  it.each([[265, ['slime', 'warlock'], false], [445, ['goblin', 'golem'], true]] as const)('routes candidate assault at %s through the existing spawn owner', (time, types, elite) => {
+    const s=setup(); s.runMode='endless-eclipse'; s.time=time; s.directorSeed=0
+    s.endgameModifiers={enemyHp:1, enemyDamage:1, spawnFrequency:1, activeModifier:'entry'}
+    setRandom(seeded(42)); tickSpawning(s,.016,spyHooks())
+    expect(s.mobs.length).toBeGreaterThan(0)
+    expect(s.mobs.every(m=>types.some(type=>type===m.type)&&!!m.elite===elite)).toBe(true)
+  })
+  it('leaves the original endless assault and recovery intact without another spawn loop', () => {
+    const original=setup(); original.runMode='endless-eclipse'; original.time=265
+    setRandom(seeded(42)); tickSpawning(original,.016,spyHooks())
+    expect(original.mobs.length).toBeGreaterThan(0)
+    expect(original.mobs.every(m=>m.type==='golem')).toBe(true)
+    const s=setup(); s.runMode='endless-eclipse'; s.time=290
+    s.endgameModifiers={enemyHp:1,enemyDamage:1,spawnFrequency:1,activeModifier:'variants'}
+    setRandom(seeded(42)); tickSpawning(s,.016,spyHooks()); expect(s.mobs).toHaveLength(0)
+  })
+})
+
+describe('A04 Blood Moon Horde candidate', () => {
+  function run(oath: boolean, time = 20, seed = 0) {
+    const s=setup()
+    s.runMode='endless'; s.directorSeed=seed; s.bossSpawned=true; s.time=time; s.spawnT=0
+    s.difficulty=resolveMasteryRunConfig('endless','d3',['d3'],oath?['blood-moon-horde']:[])
+    const bridge=createFactionBridge({random:seeded(8)})
+    setRandom(seeded(12))
+    tickSpawning(s,.016,spyHooks(),undefined,0,bridge)
+    return {s,bridge}
+  }
+  it('replaces a scheduled swarm pulse for both actor owners, keeping cadence and population',()=>{
+    const a=run(false), b=run(true)
+    expect(a.s.mobs.length).toBeGreaterThan(0)
+    expect(b.s.mobs).toHaveLength(a.s.mobs.length)
+    expect(b.s.spawnT).toBe(a.s.spawnT)
+    expect(a.s.mobs.every(m=>!m.elite&&['slime','bat'].includes(m.type))).toBe(true)
+    expect(b.s.mobs.every(m=>m.elite&&['golem','goblin'].includes(m.type))).toBe(true)
+    expect(a.bridge.runtime.enemies).toHaveLength(1)
+    expect(b.bridge.runtime.enemies).toHaveLength(1)
+    expect(['shield-guardian','berserker']).toContain(b.bridge.runtime.enemies[0]!.kind)
+  })
+  it('does not replace other encounters or recovery',()=>{
+    const a=run(false,20,2),b=run(true,20,2)
+    expect(b.s.mobs).toEqual(a.s.mobs)
+    expect(run(true,42).s.mobs).toHaveLength(0)
+  })
+  it('only awards candidate points for compatible modes, and rejects duplicates',()=>{
+    const a=resolveMasteryRunConfig('standard','d3',['d3'],[])
+    const b=resolveMasteryRunConfig('standard','d3',['d3'],['blood-moon-horde'])
+    expect(b.bloodMoonHorde).toBe(true)
+    expect(b.modifiers).toEqual(a.modifiers)
+    expect(b.eligibleRewardBonus).toBeCloseTo(.21)
+    for(const mode of ['boss-rush','chaos-arena'] as const)
+      expect(()=>resolveMasteryRunConfig(mode,'d3',['d3'],['blood-moon-horde'])).toThrow()
+    expect(()=>resolveMasteryRunConfig('standard','d3',['d3'],['blood-moon-horde','blood-moon-horde'])).toThrow()
+  })
+})
+
+describe('A08 Eternal Hunter candidate', () => {
+  it('replaces exactly one eligible slot in ten and preserves rosters already at or above the cap',()=>{
+    const kinds=['shadow-assassin','phantom']
+    const count=(xs:readonly string[])=>xs.filter(x=>kinds.includes(x)).length
+    const plan=(roster:Parameters<typeof selectPursuitPulseKind>[0], enabled:boolean, start=0)=>Array.from({length:10},(_,i)=>selectPursuitPulseKind(roster,start+i,enabled))
+    const ranged=['dark-archer','frost-wraith'] as const
+    expect(count(plan(ranged,false))).toBe(0)
+    expect(count(plan(ranged,true))).toBe(1)
+    expect(plan(ranged,true).filter((kind,i)=>kind!==plan(ranged,false)[i])).toHaveLength(1)
+    const mixed=Object.keys(ENEMY_DEFINITIONS) as (keyof typeof ENEMY_DEFINITIONS)[]
+    expect(count(plan(mixed,false))).toBe(2)
+    expect(count(plan(mixed,true))).toBe(3)
+    expect(count(plan(mixed,true,10))).toBe(3)
+    for(const roster of [['phantom','dark-archer'],['phantom','shadow-assassin'],['fire-imp','frost-wraith','dark-archer']] as const)
+      expect(plan(roster,true)).toEqual(plan(roster,false))
+  })
+  it('uses the real faction pulse without changing cadence, ordinary mobs or population',()=>{
+    function run(enabled:boolean,sequence:number) {
+      const s=setup();s.runMode='endless';s.bossSpawned=true;s.time=3*48+20;s.spawnT=0;s.factionSpawnSequence=sequence
+      s.difficulty=resolveMasteryRunConfig('endless','d3',['d3'],enabled?['eternal-hunter']:[])
+      const bridge=createFactionBridge({random:seeded(8)})
+      setRandom(seeded(12))
+      tickSpawning(s,.016,spyHooks(),undefined,0,bridge)
+      expect(bridge.runtime.enemies).toHaveLength(1)
+      return {kind:bridge.runtime.enemies[0]!.kind,mobs:s.mobs,timer:s.spawnT}
+    }
+    let added=0
+    for(let sequence=0;sequence<10;sequence++){
+      const a=run(false,sequence),b=run(true,sequence)
+      expect(b.mobs).toEqual(a.mobs)
+      expect(b.timer).toBe(a.timer)
+      if(a.kind!==b.kind){expect(b.kind).toBe('shadow-assassin');added++}
+    }
+    expect(added).toBe(1)
+  })
+})
+
+it('D2 rotates authored faction compositions in the live assault pulse while D1 stays unchanged', () => {
+  const expected = BALANCE.enemies.advancedEncounterRosters
+  for (const difficulty of ['d1','d2'] as const) {
+    for (let cycle=0;cycle<4;cycle++) {
+      const s=setup(), bridge=createFactionBridge({random:seeded(10)})
+      s.runMode='endless';s.bossSpawned=true;s.directorSeed=0;s.time=cycle*48+20
+      s.difficulty=resolveRunConfig('endless',difficulty,true,['d1','d2'])
+      setRandom(seeded(8))
+      tickSpawning(s,.016,spyHooks(),undefined,0,bridge)
+      expect(bridge.runtime.enemies).toHaveLength(1)
+      expect(bridge.runtime.enemies[0]!.kind).toBe(difficulty==='d2'?expected[cycle]![0]:['fire-imp','shadow-assassin','shield-guardian','dark-archer'][cycle])
+      s.time+=BALANCE.enemies.factionSpawnInterval+1;s.spawnT=0
+      tickSpawning(s,.016,spyHooks(),undefined,bridge.runtime.enemies.length,bridge)
+      expect(bridge.runtime.enemies.length).toBeLessThanOrEqual(2)
+    }
+  }
+})
+it('D2 preserves recovery and the existing actor cap', () => {
+  const s=setup(), bridge=createFactionBridge({random:seeded(10)})
+  s.runMode='endless';s.bossSpawned=true;s.difficulty=resolveRunConfig('endless','d2',true,['d2'])
+  setRandom(seeded(8));s.time=42;tickSpawning(s,.016,spyHooks(),undefined,0,bridge)
+  expect(bridge.runtime.enemies).toHaveLength(0)
+  s.time=68;s.spawnT=0
+  while(s.mobs.length<MAX_MOBS)spawnMob(s)
+  tickSpawning(s,.016,spyHooks(),undefined,0,bridge)
+  expect(bridge.runtime.enemies).toHaveLength(0)
+  expect(s.mobs.length).toBe(MAX_MOBS)
+})
+
+it('D2 rotates all eight candidate faction rosters in real spawn pulses without creating extra actors', () => {
+  const rosters=BALANCE.enemies.advancedEncounterRosters
+  expect(rosters).toHaveLength(8)
+  for(let cycle=0;cycle<8;cycle++) {
+    for(let sequence=0;sequence<rosters[cycle]!.length;sequence++) {
+      const s=setup(),bridge=createFactionBridge({random:seeded(10)})
+      s.runMode='endless';s.bossSpawned=true;s.directorSeed=0;s.time=cycle*48+20;s.factionSpawnSequence=sequence
+      s.difficulty=resolveRunConfig('endless','d2',true,['d2'])
+      setRandom(seeded(8))
+      tickSpawning(s,.016,spyHooks(),undefined,0,bridge)
+      expect(bridge.runtime.enemies).toHaveLength(1)
+      expect(bridge.runtime.enemies[0]!.kind).toBe(rosters[cycle]![sequence])
+    }
+  }
+})
+
+it('D2 assault spends one shared threat budget on accepted ordinary and faction actors, not on time or kills',()=>{
+  const s=setup(), bridge=createFactionBridge({random:seeded(10)})
+  s.runMode='endless';s.bossSpawned=true;s.directorSeed=0
+  s.difficulty=resolveRunConfig('endless','d2',true,['d2'])
+  const tuning=BALANCE.enemies
+  const weights=tuning.encounterThreatWeights
+  const cost=(id:keyof typeof weights,elite:boolean)=>elite?tuning.encounterEliteThreat:weights[id]
+  let total=0
+  setRandom(seeded(8))
+  for(let i=0;i<130;i++){
+    s.time=20+i*.075;s.spawnT=0
+    tickSpawning(s,.016,spyHooks(),undefined,0,bridge)
+    total+=s.mobs.reduce((sum,m)=>sum+cost(m.type, !!m.elite),0)
+    total+=bridge.runtime.enemies.reduce((sum,e)=>sum+cost(e.kind,!!e.affix),0)
+    s.mobs=[];bridge.runtime.enemies.length=0
+  }
+  expect(total).toBeGreaterThan(0)
+  expect(total).toBeLessThanOrEqual(tuning.encounterThreatBudget)
+  expect(s.encounterThreat?.remaining).toBe(tuning.encounterThreatBudget-total)
+  expect(s.encounterThreat?.cycle).toBe(0)
+  s.time=68;s.spawnT=0
+  tickSpawning(s,.016,spyHooks(),undefined,0,bridge)
+  expect(s.encounterThreat?.cycle).toBe(1)
+  expect(s.encounterThreat?.remaining).toBeGreaterThan(0)
+  resetRun(s)
+  expect(s.encounterThreat).toBeUndefined()
+})
+it('does not consume threat for a rejected placement or change legacy D1 spawn budget',()=>{
+  const s=setup()
+  const threat={cycle:0,remaining:1}
+  const near=s.hero!
+  expect(spawnMob(s,undefined,0,{type:'golem',elite:false,angle:0},false,threat)).toBeUndefined()
+  expect(threat.remaining).toBe(1)
+  const obstacle=nearbyObstacles(0,near.x,near.y,1000)[0]!
+  expect(spawnMob(s,undefined,0,{type:'slime',elite:false,point:obstacle},false,threat)).toBeUndefined()
+  expect(threat.remaining).toBe(1)
+  expect(spawnMob(s,undefined,0,{type:'slime',elite:false},false,threat)).toBeDefined()
+  expect(threat.remaining).toBe(0)
+  expect(spawnMob(s,undefined,0,{type:'slime',elite:false},false,threat)).toBeUndefined()
+  expect(spawnMob(s,undefined,0,{type:'slime',elite:false})).toBeDefined()
 })

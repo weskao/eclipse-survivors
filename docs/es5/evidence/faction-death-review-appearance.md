@@ -1,0 +1,5 @@
+# Avoid changing a corpse's visible review art after its first draw
+
+The optional local death-art preview loads sheets asynchronously. If an actor had already been drawn on the ground with the original strip, a newly decoded preview sheet could switch its silhouette and death pose with no movement from the actor. The renderer remembers that existing original body for as long as the corpse remains visible. An offscreen corpse is not marked, and a later corpse can still use the available developer-only review art. Reduced motion still suppresses the cosmetic corpse animation. No art, hitbox, timing, damage, reward or production setting changed.
+
+A deterministic regression exercises the original and late-loaded sheets on the same actual renderer; a second case keeps the offscreen path. The shared Stage 11 development browser fixture also held one real WebP request during an actual faction defeat on desktop and touch portrait, freezing simulation after the hit solely to observe the decode boundary. Both first corpses now stay on original art while later corpses still use the loaded candidate. This is browser screening, not final art or physical-device approval.
