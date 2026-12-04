@@ -4,6 +4,7 @@ import { finishBossTiming, recordIncomingDamage, recordOutgoingDamage } from './
 import { hallFeedback, hallBurstProc, hallRangerShot, hallWeaponCast, hallAbsorb, hallAttackRange, hallDamageTaken, hallExtraHit, hallIncoming, hallKill, hallOutgoing, hallSlow, withHallSource } from './content/meta/hall-runtime'
 import { classifyHealthImpact, classifyHeroDamage, markHealthCritical, recordHeroImpact, type IncomingHit } from './health-impact'
 import { BOSS_DEFINITIONS } from './content/bosses/definitions'
+import { BOSS_PHASE_PALETTE } from './audio/boss-phase-sample'
 import { recordKill } from './kill-streak'
 import { burst, impact, emitHitImpact, pushDamageNumber, pushEcho, requestCameraKick, zigzag } from './fx'
 import { getFiringOrigin } from './weapon-geometry'
@@ -127,7 +128,8 @@ export function hit(s: GameState, e: Mob, d: number, hooks: GameHooks, source: {
     s.stars.push({ x: e.x, y: e.y, value: Math.round(value * (e.rewardXpMultiplier ?? 1)), t: rand(0, 6) })
     const identity = boss && e.bossArtId ? BOSS_DEFINITIONS[e.bossArtId] : undefined
     burst(s, e.x, e.y, boss ? (identity?.color ?? '#ffae83') : e.elite ? '#dab0ff' : e.type === 'golem' ? '#e3bc92' : e.type === 'bat' ? '#a99ce0' : '#8cebbf', boss ? 35 : e.elite ? 18 : 11)
-    hooks.sfx(boss ? 'bossDefeat' : 'kill')
+    if (boss && e.bossArtId) hooks.sfx('bossDefeat', BOSS_PHASE_PALETTE.indexOf(e.bossArtId))
+    else hooks.sfx(boss ? 'bossDefeat' : 'kill')
     if (!boss && e.elite) hooks.contactSfx?.('eliteKill')
     if (boss) {
       finishBossTiming(s, e.bossArtId ?? 'legacy', true)

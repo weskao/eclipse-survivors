@@ -14,6 +14,7 @@ const bosses = [
 ] as const
 const boss = ref<BossId>('eclipse-seraph')
 const phase = ref<1 | 2 | 3>(1)
+const auto = engine.testApi.bossRigAutoQa === true
 const wide = ref(engine.testApi.bossRigWideQa)
 const state = ref<ReturnType<typeof currentFrame>>(null)
 const message = ref<'loading' | 'failure' | null>(null)
@@ -24,12 +25,14 @@ const labels = computed(() => zh.value ? {
   title: '首領骨骼 QA', boss: '首領', phase: '階段', normal: '原版／目前設定', preview: '骨骼候選預覽', materialPreview: '高解析骨骼預覽',
   materialPainted: '高解析骨骼已繪製', prototype: '骨骼原型預覽', wide: '寬景檢視',
   warning: '只限開發測試。選取會重新擺放此場戰鬥的首領。',
+  auto: '已自動套用新版骨骼。這裡只用來切換要查看的首領或階段。',
   loading: '等待戰鬥畫面', failure: '無法啟動此測試', atlas: '原版階段圖', skeletal: '實際骨骼繪製',
   fallback: '備援角色圖', motion: '原版動作圖',
 } : {
   title: 'Boss rig QA', boss: 'Boss', phase: 'Phase', normal: 'Classic / current settings', preview: 'Preview candidate rig', materialPreview: 'Preview higher-resolution rig',
   materialPainted: 'Higher-resolution rig painted', prototype: 'Preview prototype rig', wide: 'Wide inspection view',
   warning: 'Development only. Staging resets the boss in this test battle.',
+  auto: 'New rigs are automatic. Use this panel only to stage a boss or phase.',
   loading: 'Waiting for a battle frame', failure: 'Could not stage this test', atlas: 'Classic phase art', skeletal: 'Actual rig painted',
   fallback: 'Fallback sprite', motion: 'Classic motion art',
 })
@@ -76,7 +79,7 @@ onBeforeUnmount(() => { if (updateTimer !== undefined) clearInterval(updateTimer
   <details class="boss-rig-qa-panel" data-es4-boss-rig-panel @toggle="collapse">
     <summary>{{ labels.title }}</summary>
     <div class="form">
-      <p>{{ labels.warning }}</p>
+      <p>{{ auto ? labels.auto : labels.warning }}</p>
       <div class="selection">
         <label>{{ labels.boss }}
           <select v-model="boss" data-es4-boss-rig-boss>
@@ -90,7 +93,7 @@ onBeforeUnmount(() => { if (updateTimer !== undefined) clearInterval(updateTimer
         </label>
       </div>
       <div class="actions">
-        <button type="button" data-es4-boss-rig-baseline @click="stage(false)">{{ labels.normal }}</button>
+        <button v-if="!auto" type="button" data-es4-boss-rig-baseline @click="stage(false)">{{ labels.normal }}</button>
         <button type="button" data-es4-boss-rig-preview :disabled="!canPreview" @click="stage(true)">{{ phase !== 2 ? labels.preview : boss === 'infernal-titan' ? labels.prototype : labels.materialPreview }}</button>
       </div>
       <label class="framing"><input type="checkbox" data-es4-boss-rig-wide :checked="wide" @change="changeFraming">{{ labels.wide }}</label>

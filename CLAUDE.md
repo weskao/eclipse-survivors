@@ -41,6 +41,7 @@ Each requirement lives in exactly one file, never a copy here and in a rule. Rul
 | Situation | Read and follow |
 |-----------|-----------------|
 | Any player-facing UI on every device (desktop, mobile portrait/landscape, tablet, foldable, safe-area, no occlusion, player-perspective review) | `.claude/rules/ui-responsive-layout.md` |
+| Mobile tap paint, including teleported monster/Boss skill rows | `.claude/rules/ui-responsive-layout.md` — Touch tap paint (all game surfaces) |
 | Dynamic browser viewport, optional Chrome/Safari browser UI, safe-area insets, compact mobile landscape action bars | [`.claude/rules/ui-responsive-layout.md` — Dynamic browser viewport and safe-area contract](.claude/rules/ui-responsive-layout.md#dynamic-browser-viewport-and-safe-area-contract) |
 | Numeric typography (HUD, countdowns, stats, damage, healing, costs, rewards, levels and numbers in mixed labels) | `.claude/rules/ui-responsive-layout.md` — Numeric typography |
 | Combat HUD, information drawer, touch controls | `.claude/rules/hud-layout.md` |
@@ -58,7 +59,7 @@ Each requirement lives in exactly one file, never a copy here and in a rule. Rul
 | Raster image generation or delivery (Polytool `towebp`, WebP only) | `.claude/rules/webp-assets.md` |
 | New artwork: temporary SVG first, TODO production brief, shared asset binding, final WebP migration and cleanup | `.claude/rules/asset-workflow.md` |
 | **Every homepage image** (including new image consumers): shared size/shape-matched shimmer, native load/error, no legacy expedition glyph | `.claude/rules/hero-lobby.md` — Shared homepage image loading |
-| BOSS CRUD: original score, phase music, per-attack cinematic SFX | `.claude/rules/boss-music-production.md` |
+| BOSS CRUD: original score, phase music, per-attack cinematic SFX, distinct per-BOSS death audio | `.claude/rules/boss-music-production.md` |
 | BOSS arrival countdown UI, BOSS phase body size | `.claude/rules/boss-visuals.md` |
 | Combat feedback, skill growth, encounters, reward experience and game-feel acceptance | `.claude/rules/game-feel.md` |
 | Lobby, Adventurer Hall, hero selection panels, last expedition selection, hero cosmetic cards (every new or updated hero), **expedition mode CRUD and shared mode icon contract (every new or updated mode)** | `.claude/rules/hero-lobby.md` |

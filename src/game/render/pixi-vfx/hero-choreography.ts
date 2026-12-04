@@ -13,6 +13,7 @@ export interface HeroCast {
   life: number
   targets: readonly { readonly x: number; readonly y: number }[]
   reduced: boolean
+  volleyOrigin?: readonly [number, number]
 }
 export interface HeroPose {
   x: number; y: number; rotation: number; width: number; height: number; alpha: number
@@ -154,10 +155,12 @@ export function heroArtPose(out: HeroPose, c: HeroCast, slot: number): boolean {
       if (!target) return false
       const local = e - heroStrikeTime(c.kind, i)
       if (local < 0 || local > .58) return false
-      const u = ease(local / .22), angle = Math.atan2(target.y, target.x)
+      const x = c.volleyOrigin?.[0] ?? 0, y = c.volleyOrigin?.[1] ?? 0
+      const dx = target.x - x, dy = target.y - y
+      const u = ease(local / .22), angle = Math.atan2(dy, dx)
       const tail = 1 - ease((local - .22) / .30)
-      if (layer === 0) return set(out, target.x * u, target.y * u, angle, 92, 13, tail * fade, 0xeaffc7, 'spark', true, r)
-      if (layer === 1) return set(out, target.x * Math.max(0, u - .13), target.y * Math.max(0, u - .13), angle, 138, 27, .58 * tail * fade, 0x75d8a4, 'mist', true, r)
+      if (layer === 0) return set(out, x + dx * u, y + dy * u, angle, 92, 13, tail * fade, 0xeaffc7, 'spark', true, r)
+      if (layer === 1) return set(out, x + dx * Math.max(0, u - .13), y + dy * Math.max(0, u - .13), angle, 138, 27, .58 * tail * fade, 0x75d8a4, 'mist', true, r)
       const impact = ease((local - .18) / .09) * (1 - ease((local - .28) / .28))
       return set(out, target.x, target.y, angle, 68 + impact * 38, 68 + impact * 38, impact * fade, 0xeaffc7, 'rays', true, r)
     }
@@ -245,7 +248,9 @@ export function heroMotePose(out: HeroPose, c: HeroCast, slot: number): boolean 
     const u = (local - lag) / .22
     if (local < .26 && u >= 0 && u <= 1) {
       const travel = ease(u)
-      return set(out, target.x * travel, target.y * travel, Math.atan2(target.y, target.x),
+      const x = c.volleyOrigin?.[0] ?? 0, y = c.volleyOrigin?.[1] ?? 0
+      const dx = target.x - x, dy = target.y - y
+      return set(out, x + dx * travel, y + dy * travel, Math.atan2(dy, dx),
         25 - travel * 11, 4 + slot % 3, (1 - travel * .5) * .76 * fade, 0xbef7bb, 'spark', true, false)
     }
     const burst = (local - .22 - lag * .4) / .48

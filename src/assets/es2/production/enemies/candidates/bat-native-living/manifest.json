@@ -1,0 +1,66 @@
+{
+  "id": "bat",
+  "pose": "forward-flight",
+  "path": "bat-flight-native-v1@3x.webp",
+  "bytes": 481524,
+  "sha256": "007e8dd697a8bae0f4eb30ca968d505cc67be79926ed60a1de26676c0a8c9668",
+  "authored": {
+    "provenance": "Original ImageGen redraw from the canonical Bat and all-15 actual battle screenshot; no enlargement, resize, or grid inference.",
+    "pixels": [
+      1382,
+      1138
+    ],
+    "frameRect": [
+      0,
+      0,
+      1382,
+      1138
+    ],
+    "resized": false,
+    "sourcePngSha256": "6e3ad3df1f79e94c13a5257796d84238b921785585cfc5e75114d3299f1b3683",
+    "sourceAlphaSha256": "fcaa1040a14c2e272a21da9682ff8b94f122c3a16ac9b02ccf54da56ade5d149",
+    "encoding": "Polytool towebp -c -q 94; lossy color, exact alpha"
+  },
+  "canonical": {
+    "path": "src/assets/bat.webp",
+    "pixels": [
+      340,
+      280
+    ],
+    "gitBlob": "6228956fabca08a23ceb484edea4ad64e67d3021",
+    "sha256": "7df86de57f045ab63f23557939edf68679ddadbd0576a52bb8786434953dd174",
+    "flightEyePx": [
+      210,
+      178
+    ]
+  },
+  "reference": {
+    "battle": "Real auto-rig Battle canvas in Chromium at 1000x720 with all 15 actors.",
+    "battlePngSha256": "cc423a3497c9df3e0347b3d05dc3b4480f7146617453c2619909836985446731"
+  },
+  "nominalBattlePixels": [
+    114,
+    92
+  ],
+  "alpha": {
+    "sha256": "fcaa1040a14c2e272a21da9682ff8b94f122c3a16ac9b02ccf54da56ade5d149",
+    "bounds128": [
+      3,
+      4,
+      1377,
+      1134
+    ],
+    "flightEyePx": [
+      897,
+      709
+    ],
+    "transparentPixels": 878191
+  },
+  "acceptance": {
+    "identity": "QA_PENDING",
+    "runtimeApplied": true,
+    "logicalDensity3x": true,
+    "runtimeScope": "DEV automatic rig review only",
+    "productionApproved": false
+  }
+}
