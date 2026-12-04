@@ -58,6 +58,10 @@ const BossRigReviewPanel = import.meta.env.DEV
   ? defineAsyncComponent(() => import('./components/BossRigReviewPanel.vue')) : null
 const devBossRigReview = !engine.apexChallenge && import.meta.env.DEV && typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('es4HeroRigQa') === '1'
+const PhoneBattlePerfQa = import.meta.env.DEV
+  ? defineAsyncComponent(() => import('./components/PhoneBattlePerfQa.vue')) : null
+const devPhonePerf = import.meta.env.DEV && typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('es4PhonePerfQa') === '1'
 const devShowcase = !engine.apexChallenge && import.meta.env.DEV && typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('content-showcase') === '1'
 
@@ -313,6 +317,10 @@ onBeforeUnmount(() => {
   </Es2Dialog>
   <component v-if="devBossRigReview && BossRigReviewPanel && ui.mode === 'play' && !ui.settingsOpen"
     :is="BossRigReviewPanel" :engine="engine" />
+  <component v-if="devPhonePerf && PhoneBattlePerfQa" :is="PhoneBattlePerfQa"
+    :in-battle="ui.mode === 'play' && !ui.settingsOpen && !ui.worldEventChoice"
+    :in-lobby="ui.mode === 'menu' && !ui.settingsOpen" :hero="ui.heroId" :run-mode="ui.runMode" :rig="devBossRigReview"
+    :read-run-time="() => engine.state.time" />
   <component v-if="devShowcase && ContentShowcase" :is="ContentShowcase" :engine="engine" />
 </template>
 

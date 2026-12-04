@@ -125,6 +125,8 @@ describe('Google OAuth entry points', () => {
     await nextTick()
     const button = document.querySelector<HTMLButtonElement>('[data-es2-result-google-login]')!
     expect(button).not.toBeNull()
+    expect(button.closest('.es2-result-account-dock')).not.toBeNull()
+    expect(button.closest('.es2-dialog-body')).toBeNull()
     button.click()
     await nextTick()
     expect(login).toHaveBeenCalledTimes(1)

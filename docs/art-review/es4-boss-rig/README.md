@@ -1,19 +1,41 @@
-# ES4 Boss skeletal review
+# ES4 Battle skeletal review
 
-Review in the real development Battle Scene at `/?es4HeroRigQa=1`. The browser QA
-harness uses the encounter controller to select the boss and phase and reports which
-renderer actually painted the body. It also checks the shared opt-in setting, Reduced
-Motion and same-boss classic fallback. The URL and instrumentation do not approve
-an asset or enable the feature for normal players.
+Run `make dev-rig` to start the development server and open
+`/?es4HeroRigQa=1` automatically (use `PORT=5174` to request another port).
+You can still open that URL manually after `make dev`. Enter Battle: the URL
+switches on the six playable hero rigs, the four
+bosses' 12 phase rigs, and the DEV skin for the five ordinary and ten faction
+enemy types. This applies to normal encounters, without staging a boss or
+touching the panel; the saved accessibility preference is not changed.
 
-In the DEV Battle Scene, open **Boss rig QA** to select the boss and phase.
-**Classic / current settings** keeps the normal rules; **Preview candidate rig**
-can stage all 12 phases explicitly, including the current Titan P2 prototype,
-without changing the saved animation preference. The panel shows which body renderer
-actually drew the current frame. Without the exact query it is absent, and it
-does not ship in a production build.
+Owner-confirmed visual acceptance (2026-12-04): the same automatic DEV entry
+also loads all ten Batch 02 authored faction death atlases. A decoded four-cell
+atlas owns the fallen actor draw instead of the procedural skeletal death;
+missing or malformed assets retain the original same-character fallback.
+The standalone `es3FactionDeathQa=1` review and explicit manual comparison
+remain available. The ordinary production route and release gate are unchanged.
+The legacy five native enemy candidate tests remain separate from both faction
+batches, which retain their own integrity and provenance checks.
+Ordinary and faction enemies reuse their original textures and authored
+frames. Their new shared skin samples travel, attack, recoil, and defeat, with
+separate grounded, heavy, hovering, winged, and gel poses rather than new
+hand-authored texture sets for each enemy.
 
-## Runtime routing baseline
+The **Boss rig QA** panel is an optional shortcut to stage a specific phase.
+For an explicit legacy comparison only, append `&es4BossRigManualQa=1` to
+restore the previous panel behavior. Reduced Motion, assets that are not
+ready, and unavailable GPU support still use the appropriate fallback. Boss
+phase transitions choose their renderer on entry so a late decode cannot swap
+the art mid-transition. Neither query changes production builds, gameplay,
+or the ordinary camera.
+
+The browser smoke `scripts/es4-battle-rig-auto-browser-qa.mjs` reads receipts
+only after a real draw. It verifies a normal battle with the panel closed, all
+15 ordinary/faction enemy types, same-actor phase progression for each boss,
+and no-query, manual comparison and Reduced Motion isolation.
+
+## Legacy comparison routing baseline
+
 
 | Boss | P1 | P2, opt-in and working GPU | P3 |
 | --- | --- | --- | --- |

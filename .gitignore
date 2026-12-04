@@ -6,6 +6,7 @@ node_modules/
 dist/
 __pycache__/
 public/audio/eclipse-overture.wav
+public/audio/battle-*.wav
 # .env is tracked for public Vite defaults only; keep local overrides private.
 .env.local
 .env.*.local

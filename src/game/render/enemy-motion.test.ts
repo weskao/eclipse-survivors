@@ -24,11 +24,11 @@ describe('enemy visual motion follows real combat without moving hitboxes', () =
     tickFactionEnemies({ runtime, hero: { x: 0, y: 0 }, width: 800, height: 600, onHeroDamage: () => true }, 0.5)
     expect(e.hitTime).toBe(0)
   })
-  it('has a distinct release texture for every faction and every legacy attack', () => {
-    for (const kind of [...Object.keys(ENEMY_DEFINITIONS), 'pounce', 'dive', 'jab', 'slam', 'bolt']) {
-      expect(ENEMY_RELEASE_ART[kind]).toBeTruthy()
-    }
-    expect(new Set(Object.values(ENEMY_RELEASE_ART)).size).toBe(Object.keys(ENEMY_RELEASE_ART).length)
+  it('resolves exactly one canonical WebP release texture per faction and legacy attack', () => {
+    const kinds = [...Object.keys(ENEMY_DEFINITIONS), 'pounce', 'dive', 'jab', 'slam', 'bolt']
+    expect(Object.keys(ENEMY_RELEASE_ART).sort()).toEqual(kinds.slice().sort())
+    for (const kind of kinds) expect(ENEMY_RELEASE_ART[kind]).toContain(`/enemy-release/${kind}.webp`)
+    expect(new Set(Object.values(ENEMY_RELEASE_ART)).size).toBe(kinds.length)
   })
   it('only draws actual visible release art once, and does not duplicate it with a fallback', () => {
     const { ctx, drawn } = createFakeCtx()
