@@ -224,11 +224,12 @@ export function combatCameraTargetX(s: GameState, hero: Hero): number {
   return hero.x + minmax((boss.x - hero.x) / 2, -maxBias, maxBias)
 }
 
-export function step(s: GameState, dt: number, input: MoveInput, hooks: GameHooks, registry?: ContentRegistry, bosses?: BossStepAdapter, factions?: FactionBridge): void {
+export function step(s: GameState, dt: number, input: MoveInput, hooks: GameHooks, registry?: ContentRegistry, bosses?: BossStepAdapter, factions?: FactionBridge, onCombatTime?: (seconds: number) => void): void {
   const hero = s.hero
   if (!hero || s.mode !== 'play') return
   const wasDashing = hero.dash > 0
   tickTimers(s, hero, dt)
+  onCombatTime?.(s.time)
   tickHall(s, dt, wasDashing && hero.dash <= 0)
   registry?.tick(s, dt, hooks)
   if (!s.apexMythicTrial && !s.mythicRush && !s.buildLab) {

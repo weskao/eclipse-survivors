@@ -3,6 +3,8 @@ import { BALANCE as MASTERY_BALANCE } from './config'
 import { spawnMob as spawnEndgameMob } from './spawn'
 import { BALANCE as ENDGAME_BALANCE } from './config'
 import { getObjectiveDifficulty as expectedEndgameDifficulty } from './content/objectives/evaluator'
+import * as bossController from './content/bosses/controller'
+import { BOSS_ATTACKS } from './content/bosses/definitions'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createEngine, type Engine } from './engine'
 import { createMetaProgressionStore, META_V3_HEAD_KEY, META_V3_SLOT_KEYS } from './content/meta/store'
@@ -2322,6 +2324,79 @@ describe('Stage 08 isolated live endgame candidate',()=>{
       expect(s.endgameModifiers).toBeUndefined()
       expect(instance.ui.endgamePreview).toBeUndefined()
     }finally{vi.unstubAllEnvs()}
+  })
+  it.each([false, true])('uses the mutation at the actual warning frame (already armed before rotation: %s)', armedBefore => {
+    vi.stubEnv('DEV', true); vi.stubEnv('VITE_ES4_HALL', '1')
+    vi.stubEnv('VITE_ES2_UNLOCKED', '1'); vi.stubEnv('VITE_ES5_ENDGAME', '1')
+    const factory = vi.spyOn(bossController, 'createBossEncounterController')
+    const instance = createEngine({ audio: new SpyAudio() })
+    try {
+      instance.state.W = 1280; instance.state.H = 720
+      instance.selectRunMode('chaos-arena'); instance.selectHero('knight')
+      setRandom(() => 0)
+      instance.start()
+      setRandom(seeded(7))
+      const s = instance.state, hero = s.hero!
+      const controller = factory.mock.results[0]!.value!
+      expect(s.directorSeed).toBe(0)
+      const meta = structuredClone(instance.ui.metaState)
+      hero.inv = 1000; hero.attack = 1000; hero.need = 1e6
+      hero.damage = 1e6
+      for (const at of BALANCE.modes.objectives['chaos-arena'].waveReadySeconds) {
+        s.time = at - .01
+        instance.advance(.01)
+        const actors = s.mobs.filter(m => m.objectiveWave && m.hp > 0)
+        expect(actors.length).toBeGreaterThan(0)
+        // Stage positioning, but let the real attack and objective kill hooks clear each cohort.
+        for (const actor of actors) { actor.x = hero.x + 24; actor.y = hero.y }
+        hero.attack = 0
+        instance.advance(.01)
+        expect(actors.every(actor => actor.hp <= 0)).toBe(true)
+        s.stars = []
+        hero.attack = 1000
+      }
+      s.time = 179.865
+      instance.advance(.01)
+      expect(instance.ui.objectiveProgress?.waves).toBe(8)
+      expect(controller.snapshot(s).id).toBe('abyss-monarch')
+      expect(instance.ui.endgamePreview).toMatchObject({ activeModifier: 'berserk', enemyDamage: 2.09 })
+      expect(controller.snapshot(s).telegraphs).toHaveLength(0)
+      s.time = armedBefore ? 179.98 : 179.99
+      instance.advance(.01)
+      expect(s.time).toBeCloseTo(armedBefore ? 179.99 : 180)
+      if (armedBefore) {
+        instance.togglePause()
+        instance.advance(5)
+        expect(s.time).toBeCloseTo(179.99)
+        expect(instance.ui.endgamePreview?.activeModifier).toBe('berserk')
+        expect(controller.snapshot(s).telegraphs[0]?.damage).toBeCloseTo(27.17)
+        instance.togglePause()
+        instance.advance(.01)
+      }
+      expect(s.time).toBe(180)
+      expect(instance.ui.endgamePreview).toMatchObject({ activeModifier: 'swarm', enemyDamage: 1.77 })
+      const damage = BOSS_ATTACKS['shadow-fan'].damage * (armedBefore ? 2.09 : 1.77)
+      const warning = controller.snapshot(s).telegraphs
+      expect(warning.length).toBeGreaterThan(0)
+      for (const tell of warning) {
+        expect(tell).toMatchObject({ attackId: 'shadow-fan', stage: 'warning' })
+        expect(tell.damage).toBeCloseTo(damage)
+      }
+      for (let i = 0; i < 70 && controller.snapshot(s).projectiles.length === 0; i++) instance.advance(1 / 60)
+      const shot = controller.snapshot(s).projectiles[1]!
+      expect(shot.damage).toBeCloseTo(damage)
+      const speed = Math.hypot(shot.vx, shot.vy)
+      hero.x = shot.x + 95 * shot.vx / speed; hero.y = shot.y + 95 * shot.vy / speed
+      hero.inv = 0
+      setRandom(() => .99) // Non-critical hit, so the health delta is the warning's damage.
+      const hp = hero.hp
+      for (let i = 0; i < 40 && hero.hp === hp; i++) instance.advance(1 / 60)
+      expect(hp - hero.hp).toBeCloseTo(damage)
+      expect(instance.ui.metaState).toEqual(meta)
+    } finally {
+      factory.mockRestore()
+      vi.unstubAllEnvs()
+    }
   })
   it('keeps the normal mode unchanged without explicit opt-in',()=>{
     vi.stubEnv('VITE_ES5_ENDGAME','0')

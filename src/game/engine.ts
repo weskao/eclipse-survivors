@@ -1200,9 +1200,9 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     finishPurchase(result.ok, reason, researchCelebrationVariant(id, before, result.state))
   }
 
-  function refreshEndgameDifficulty(): void {
+  function refreshEndgameDifficulty(combatSeconds?: number): void {
     if (!endgameActive || !objectiveRuntime) return
-    const next = objectiveRuntime.difficulty(), previous = s.endgameModifiers
+    const next = objectiveRuntime.difficulty(combatSeconds), previous = s.endgameModifiers
     if (previous && previous.enemyHp === next.enemyHp && previous.enemyDamage === next.enemyDamage && previous.spawnFrequency === next.spawnFrequency && previous.activeModifier === next.activeModifier && previous.nextModifier === next.nextModifier && previous.nextModifierAt === next.nextModifierAt) return
     s.endgameModifiers = Object.freeze(next)
     ui.endgamePreview = s.endgameModifiers
@@ -1233,7 +1233,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (s.mode !== 'play') return
     if(rush?.snapshot().intermission){ui.mythicRush=rush.snapshot();screen('paused');hud();return}
     if (mythic && mythicCleared) { end(s.time <= BALANCE.bosses.mythicTrial.timeLimitSeconds); return }
-    step(s, dt, moveVector(keys, stick), hooks, contentRegistry, battleBossAdapter, factions ?? undefined)
+    // Fresh Chaos warnings use the mutation at their arming frame; the controller
+    // keeps already-warned damage locked. Objective settlement still follows combat.
+    const refreshChaos = endgameActive && s.runMode === 'chaos-arena' ? refreshEndgameDifficulty : undefined
+    step(s, dt, moveVector(keys, stick), hooks, contentRegistry, battleBossAdapter, factions ?? undefined, refreshChaos)
     if (mythic && !ending && (mythicCleared || s.time >= BALANCE.bosses.mythicTrial.timeLimitSeconds)) {
       end(mythicCleared && s.time <= BALANCE.bosses.mythicTrial.timeLimitSeconds)
       return

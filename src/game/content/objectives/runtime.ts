@@ -17,7 +17,8 @@ export interface ObjectiveSpawnPlan {
 export interface ObjectiveRuntime {
   snapshot(): ObjectiveState
   evaluate(): ObjectiveEvaluation
-  difficulty(): ObjectiveDifficulty
+  /** Preview the current ledger at a combat clock without advancing objectives or settling the run. */
+  difficulty(combatSeconds?: number): ObjectiveDifficulty
   epoch(): ReturnType<typeof describeEndlessEpoch> | null
   rotation(): ReturnType<typeof describeChaosRotation> | null
   nextEndlessBossAt(): number | null
@@ -126,7 +127,9 @@ export function createObjectiveRuntime(
   return {
     snapshot: () => state,
     evaluate: () => evaluateObjective(state),
-    difficulty: () => getObjectiveDifficulty(state,endlessAbyss,chaosRotationSeed),
+    difficulty: (combatSeconds = state.seconds) => getObjectiveDifficulty(
+      combatSeconds === state.seconds ? state : { ...state, seconds: combatSeconds }, endlessAbyss, chaosRotationSeed,
+    ),
     epoch: () => endlessAbyss ? describeEndlessEpoch(state.seconds) : null,
     rotation: () => chaosRotationSeed !== undefined && state.status === 'active' ? describeChaosRotation(state.seconds,chaosRotationSeed) : null,
     plan,
