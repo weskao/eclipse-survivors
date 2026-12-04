@@ -18,6 +18,7 @@ assert.ok(ids.includes(id))
 const other = ids.find(value => value !== id)
 const url = new URL(process.env.PREVIEW_URL ?? 'http://127.0.0.1:4174/')
 url.searchParams.set('es4HeroRigQa', '1')
+url.searchParams.set('es4BossRigManualQa', '1')
 if (!disabled) url.searchParams.set('es4BossHurtQa', '1')
 const browser = await chromium.launch({
   headless: true,

@@ -10,6 +10,12 @@ import { ENEMY_DEFINITIONS, type FactionKind } from '../../../game/content/enemi
 import { WORLD_ART } from '../../../game/render/es2/production-world'
 import Es2Archive from './Es2Archive.vue'
 import { monsterGroups } from './monster-details'
+
+const dossierStills = import.meta.glob('../../../assets/es2/production/skills/enemy-dossier/*@3x.webp', {
+  eager: true, query: '?url', import: 'default',
+}) as Record<string, string>
+const dossierStill = (stem: string): string | undefined =>
+  dossierStills[`../../../assets/es2/production/skills/enemy-dossier/${stem}@3x.webp`]
 describe('complete discovery-gated archive', () => {
   it('registers every combat identity and hides undiscovered artwork and details', () => {
     const profile = emptyProfile()
@@ -35,6 +41,23 @@ describe('complete discovery-gated archive', () => {
     for (const id of MONSTER_IDS) expect(monsterGroups(id)[0]?.skills.length).toBeGreaterThan(0)
     wrapper.unmount()
   })
+  it('uses the shared loading state on all 15 unlocked enemy portraits without changing boss art', () => {
+    const profile = emptyProfile()
+    profile.discoveredMonsters = Object.fromEntries(MONSTER_IDS.map(id => [id, 1]))
+    const wrapper = mount(Es2Archive, { props: { view: 'monsters', hero: 'knight', profile } })
+    try {
+      const portraits = wrapper.findAll('[data-monster-portrait]')
+      const enemy = portraits.filter(portrait => portrait.attributes('data-es2-image-state') != null)
+      expect(enemy).toHaveLength(15)
+      expect(wrapper.get('[data-monster-entry="boss"] img').attributes('data-es2-image-state')).toBeUndefined()
+      const slime = wrapper.get('[data-monster-entry="slime"] img')
+      expect(slime.attributes('data-es2-image-state')).toBe('loading')
+      slime.element.dispatchEvent(new Event('load'))
+      expect(slime.attributes('data-es2-image-state')).toBe('loaded')
+      const advanced = wrapper.get('[data-monster-entry="shadow-assassin"] [data-monster-portrait]')
+      expect(advanced.attributes('data-es2-image-state')).toBe('loading')
+    } finally { wrapper.unmount() }
+  })
   it('uses the same centered portrait slot for achievements', () => {
     const wrapper = mount(Es2Archive, { props: { view: 'achievements', hero: 'knight', profile: emptyProfile() } })
     expect(wrapper.findAll('.es2-archive-art [data-es2-achievement-badge]')).toHaveLength(6)
@@ -58,7 +81,7 @@ it('uses the same preferred battle artwork and correct first-cell geometry for e
       expect(portrait.style.backgroundImage).toContain((pair.highResBody ?? pair.body).src)
       expect(portrait.style.backgroundSize).toBe(pair.highResBody ? '300% 200%' : '600% 100%')
       expect(portrait.style.backgroundPosition).toBe('left top')
-      expect(monsterGroups(kind)[0]?.skills[0]?.icon).toBe(WORLD_ART.enemies[kind].telegraph)
+      expect(monsterGroups(kind)[0]?.skills[0]?.icon).toBe(dossierStill(kind) ?? WORLD_ART.enemies[kind].telegraph)
     }
     await wrapper.setProps({ profile: { ...discovered, discoveredMonsters: { slime: 3 } } })
     expect(wrapper.findAll('[data-monster-portrait]')).toHaveLength(1)
@@ -66,8 +89,9 @@ it('uses the same preferred battle artwork and correct first-cell geometry for e
     expect(wrapper.get('[data-monster-entry="slime"]').text()).toContain('3')
   } finally { wrapper.unmount() }
 })
-it('uses the actual enemy release artwork instead of unrelated player upgrade icons for legacy skills', () => {
+it('uses matching enemy art and dedicated legacy boss dossier icons', () => {
   for (const [id, attack] of [['slime','pounce'], ['bat','dive'], ['goblin','jab'], ['golem','slam'], ['warlock','bolt']] as const)
-    expect(monsterGroups(id)[0]?.skills[0]?.icon).toBe(ENEMY_RELEASE_ART[attack])
-  expect(monsterGroups('boss')[0]?.skills.find(skill => skill.id === 'summon')?.icon).toBe(ENEMY_RELEASE_ART.necromancer)
+    expect(monsterGroups(id)[0]?.skills[0]?.icon).toBe(dossierStill(attack) ?? ENEMY_RELEASE_ART[attack])
+  for (const attack of ['bolt', 'slam', 'summon'] as const)
+    expect(monsterGroups('boss')[0]?.skills.find(skill => skill.id === attack)?.icon).toContain(`/boss-dossier/legacy-${attack}@3x.webp`)
 })

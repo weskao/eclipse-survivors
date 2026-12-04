@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { FACTION_VISUAL_SIZE } from '../../../../game/render/es2/production-factions'
+import { FACTION_MASTER_URLS, FACTION_VISUAL_SIZE } from '../../../../game/render/es2/production-factions'
 import { buildEnemyQaFinding } from './qa-report'
 import type { AtlasFindings } from './frame-qa'
 
@@ -15,8 +15,9 @@ describe('browser enemy QA export is truthful and never grants approval', () => 
   it('reads 1x gameplay dimensions from the same visual-size contract as the live renderer', () => {
     const source = readFileSync(resolve('src/assets/es2/production/enemies/qa-preview.ts'), 'utf8')
     expect(source).toContain('FACTION_VISUAL_SIZE[kind]')
-    expect(source).toContain('frostWraithMasterUrl')
-    expect(source).toContain('assassinMasterUrl')
+    expect(source).toContain('FACTION_MASTER_URLS[kind]')
+    for (const kind of ['frost-wraith', 'shadow-assassin'] as const)
+      expect(FACTION_MASTER_URLS[kind]).toMatch(new RegExp('/' + kind + '-6-?poses-3x2-master-1536x1024\\.webp'))
     expect(source).not.toContain('ENEMY_DEFINITIONS[kind].radius * 4')
     expect(FACTION_VISUAL_SIZE['shadow-assassin']).toBe(146)
     const finding = buildEnemyQaFinding('shadow-assassin', FACTION_VISUAL_SIZE['shadow-assassin'],

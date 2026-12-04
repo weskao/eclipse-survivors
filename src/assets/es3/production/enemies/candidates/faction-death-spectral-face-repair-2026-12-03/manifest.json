@@ -1,0 +1,292 @@
+{
+  "schemaVersion": 1,
+  "status": "dev-review-only",
+  "productionApproved": false,
+  "native3xAccepted": false,
+  "frameOrder": [
+    "fatal-hit",
+    "collapse",
+    "breakdown",
+    "dissolve"
+  ],
+  "battleReferenceSha256": "cc423a3497c9df3e0347b3d05dc3b4480f7146617453c2619909836985446731",
+  "conversion": "Polytool towebp -c -q 100 on repaired row (unchanged alpha); lossless final container with exact original decoded breakdown and dissolve.",
+  "species": {
+    "phantom": {
+      "path": "phantom-face-repair-death-candidate@3x.webp",
+      "sha256": "1a964458526e030ea6831cab09739a4559d6c967cd7f1541d382df50d0fd04e7",
+      "bytes": 1559336,
+      "original": "src/assets/es3/production/enemies/candidates/faction-death-batch-02/phantom-death-candidate@3x.webp",
+      "originalSha256": "511f71fd5963397d0fb54d2672e58a1e93c8f8cbad772117908393abc117f9b8",
+      "canonical": "src/assets/es2/production/enemies/candidates/phantom-imp-native-living/phantom-living@3x.webp",
+      "canonicalSha256": "e6051d850078397d32450fdbaa1e6a138ae1c2a4e7e691b78372aad3005be79c",
+      "generationId": "54ff0a11-0f8f-4eac-8d74-7f18be4008cb",
+      "sourceSha256": "e307b9255febce456d296688874b489415de8f9f7797fc6601add0621716a4f6",
+      "generatedSheet": [
+        1774,
+        887
+      ],
+      "generatedCell": [
+        887,
+        887
+      ],
+      "packedCell": [
+        627,
+        627
+      ],
+      "battleDisplayPx": 152,
+      "frames": [
+        {
+          "slot": 0,
+          "authored": true,
+          "sourceBoxAlpha4": [
+            59,
+            37,
+            823,
+            853
+          ],
+          "scale": 0.6845743022555273,
+          "sourceCell": [
+            887,
+            887
+          ],
+          "placement": [
+            75,
+            60
+          ],
+          "priorBounds128": [
+            90,
+            36,
+            584,
+            620
+          ],
+          "rgbaSha256": "1cbcd896c11ab34f8e5597a9c2bb22d70c8117ad53af3a7481a728e6f79306ec",
+          "packedBounds128": [
+            77,
+            62,
+            597,
+            616
+          ],
+          "packedBounds4": [
+            75,
+            60,
+            598,
+            619
+          ]
+        },
+        {
+          "slot": 1,
+          "authored": true,
+          "sourceBoxAlpha4": [
+            14,
+            160,
+            836,
+            805
+          ],
+          "scale": 0.6874561229284036,
+          "sourceCell": [
+            887,
+            887
+          ],
+          "placement": [
+            44,
+            143
+          ],
+          "priorBounds128": [
+            64,
+            113,
+            589,
+            585
+          ],
+          "rgbaSha256": "ec70df8486e65ff28edeaa8fcc54cb6aa8fba56634c39b14ae217c77770714fe",
+          "packedBounds128": [
+            46,
+            144,
+            608,
+            585
+          ],
+          "packedBounds4": [
+            45,
+            144,
+            609,
+            586
+          ]
+        },
+        {
+          "slot": 2,
+          "authored": false,
+          "preserved": "batch-02 EXACT decoded RGBA",
+          "rgbaSha256": "13c0eafa8bf033adf9923e7ea2d3217b673c96846b8c71a8dfe7618281b06c8f",
+          "packedBounds128": [
+            65,
+            57,
+            590,
+            575
+          ],
+          "packedBounds4": [
+            62,
+            54,
+            594,
+            581
+          ]
+        },
+        {
+          "slot": 3,
+          "authored": false,
+          "preserved": "batch-02 EXACT decoded RGBA",
+          "rgbaSha256": "4380be1db0eabc68658a189f44deae0cd7fb30d45f5277f014d9930657636aa4",
+          "packedBounds128": [
+            74,
+            95,
+            541,
+            551
+          ],
+          "packedBounds4": [
+            67,
+            81,
+            562,
+            560
+          ]
+        }
+      ]
+    },
+    "frost-wraith": {
+      "path": "frost-wraith-face-repair-death-candidate@3x.webp",
+      "sha256": "7f4b6ce41a9ee53eb8601adb5b35f767de89432033bdf8cb53906c06e1734a5c",
+      "bytes": 1656488,
+      "original": "src/assets/es3/production/enemies/candidates/faction-death-batch-02/frost-wraith-death-candidate@3x.webp",
+      "originalSha256": "5bf20644a3639cf3cc3f54d1e8beefca5609ed3ab036b06c680eb4b75f0edde0",
+      "canonical": "src/assets/es2/production/enemies/masters/frost-wraith-6poses-3x2-master-1536x1024.webp",
+      "canonicalSha256": "d3ba4334303f064322987b6193bf04abdae3e6055d640cab92a92ddd656006ac",
+      "generationId": "68c4f116-55db-487b-8bf5-0023b44056e9",
+      "sourceSha256": "f7cdcc1d7e5fd9c2a5b20f39effa294397a58d5556942652ed457be7fbc0717c",
+      "generatedSheet": [
+        1774,
+        887
+      ],
+      "generatedCell": [
+        887,
+        887
+      ],
+      "packedCell": [
+        627,
+        627
+      ],
+      "battleDisplayPx": 166,
+      "frames": [
+        {
+          "slot": 0,
+          "authored": true,
+          "sourceBoxAlpha4": [
+            98,
+            21,
+            839,
+            868
+          ],
+          "scale": 0.6651473609840131,
+          "sourceCell": [
+            887,
+            887
+          ],
+          "placement": [
+            97,
+            35
+          ],
+          "priorBounds128": [
+            104,
+            23,
+            582,
+            596
+          ],
+          "rgbaSha256": "6baba2a446930c635a6a4afbd7d33573c22f2497f5a617854ee0596e7ed1ad16",
+          "packedBounds128": [
+            98,
+            37,
+            588,
+            594
+          ],
+          "packedBounds4": [
+            97,
+            35,
+            589,
+            598
+          ]
+        },
+        {
+          "slot": 1,
+          "authored": true,
+          "sourceBoxAlpha4": [
+            25,
+            154,
+            867,
+            839
+          ],
+          "scale": 0.6362360942291873,
+          "sourceCell": [
+            887,
+            887
+          ],
+          "placement": [
+            32,
+            138
+          ],
+          "priorBounds128": [
+            47,
+            117,
+            552,
+            570
+          ],
+          "rgbaSha256": "cd870e574de98cf1bfd012d101c10f3c47ddceb08d07b40923073632d660b859",
+          "packedBounds128": [
+            34,
+            140,
+            566,
+            570
+          ],
+          "packedBounds4": [
+            33,
+            138,
+            568,
+            574
+          ]
+        },
+        {
+          "slot": 2,
+          "authored": false,
+          "preserved": "batch-02 EXACT decoded RGBA",
+          "rgbaSha256": "34dbadba4d53fa3626b8bda9129d40b39b51cd424d178acdc0ec3450a75bde8d",
+          "packedBounds128": [
+            68,
+            40,
+            566,
+            577
+          ],
+          "packedBounds4": [
+            61,
+            32,
+            579,
+            587
+          ]
+        },
+        {
+          "slot": 3,
+          "authored": false,
+          "preserved": "batch-02 EXACT decoded RGBA",
+          "rgbaSha256": "bb1e5a19b262366a8845beff3d45c363bbaced844363cf885b88336c81a4c9d4",
+          "packedBounds128": [
+            78,
+            77,
+            545,
+            565
+          ],
+          "packedBounds4": [
+            66,
+            50,
+            563,
+            592
+          ]
+        }
+      ]
+    }
+  }
+}
