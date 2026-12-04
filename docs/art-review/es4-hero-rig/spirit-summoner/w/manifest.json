@@ -6085,15 +6085,15 @@
         "run": [
           [
             0.0,
-            -0.02595098
+            -0.01893872
           ],
           [
             0.08333333333333333,
-            -0.02067587
+            -0.00251429
           ],
           [
             0.16666666666666666,
-            -0.02411791
+            -0.01810649
           ],
           [
             0.25,
@@ -6105,19 +6105,19 @@
           ],
           [
             0.4166666666666667,
-            0.02385291
+            0.00474562
           ],
           [
             0.5,
-            0.036527
+            -0.02824738
           ],
           [
             0.5833333333333334,
-            0.0033319
+            -0.0462335
           ],
           [
             0.6666666666666666,
-            -0.02674606
+            -0.04382175
           ],
           [
             0.75,
@@ -6133,7 +6133,7 @@
           ],
           [
             1.0,
-            -0.02595098
+            -0.01893872
           ]
         ],
         "cast": [
@@ -6879,7 +6879,7 @@
       1792
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Existing exact W idle cell of src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp supplied as the identity reference. Independently authored project motion source src/assets/es2/production/heroes/spirit-summoner/candidates/w-2026-11-25-batch-13/source.webp SHA-256 6df054b20ba090864510ae31b251053451a9094cb8f54bbaa4a669d94bbd87b8 was inspected to verify orientation; no mirrored art. Independent true left-facing west profile ImageGen body crops 5bca1551-3aeb-4aa4-8f49-3a2fa929b6bc SHA-256 05b1694d1a2e15db6d64c5af2ca00afe6598fef05d35dea576cb43c1d5deaf6b and reused matching icy-blue staff b2be6990-2f54-4561-b3b9-aef73a3caf0a SHA-256 24a7d32d630f5450fa4d5f3874f9651d3d4afe549d2c26d422c9897e6109940d. Original-pixel native alpha isolation, all draw sizing applies only in game. Anatomically right staff socket, with two or more rigid slices overlapping 4 px in unscaled source and hidden initial seam under the closed grip. Companion, attack and full motion remain separate. This is an exact-facing idle review only. The generated straight lower torso cut is tapered at the garment folds to avoid a rectangular costume seam; native pixel color is untouched. Exact ordinary W running rehearsed against the authored legacy movement study src/assets/es2/production/heroes/spirit-summoner/candidates/w-2026-11-25-batch-13/source.webp SHA-256 6df054b20ba090864510ae31b251053451a9094cb8f54bbaa4a669d94bbd87b8. Both original native legs are independently divided at knee centers with 32–40 corresponding source-pixel overlap under the forward lace or drape. Two alternating nine-key local hip/knee/cloth curves and native heel contact sockets follow the engine gait phase, with head compensation and a loose right-gripped crystalline rod. All existing idle art stays native and pixel-aligned. No companion, aura, or baked weapon effect. Combat and other poses continue to use existing fallback. Exact W basic cast projects the right icy staff forward in true profile and lightly braces with the nearer empty left wrist. Q hoists the anatomically right staff toward vertical again while the free left sleeve folds up across the chest rather than copying the front-facing open arc. Both original staff source sections remain rigid on the same anatomical right grip. Original native pixels, atlas packing, idle/run and all Battle-owned bolt, companion, Q and audio effects are unchanged. Natural Battle retarget: canonical-scale canvas calibration without bitmap resampling, softened planted gait and contact recoil, joined prep/release, independently authored casting roles and rigid right-hand implement. Spirit Summoner uses a deliberate free-sleeve spirit cue with the icy staff held steady; the wisp remains an independent game effect. Gameplay timings, hitboxes, effects, all native atlas bytes and review status are unchanged. Contour-measured nonpainting train contacts preserve the ground plane under the long robe during a fall; no collision, hero feet timing or amount of cloth painted changes. Follow-up footfall authoring: alternate two anatomical boot contacts with knee flexion on swing; keep the loose train out of unsupported run phases. Spirit Summoner lifts the free sleeve to cue the wisp while resting the staff at the original grip. Uses the same native painted source and leaves gameplay timing untouched. Octant continuity fit: match near/far crown-to-boot scale and the apparent torso proportions of the original silver summoner; staff, silk train and independent spirit effects are not body scale controls. Canvas locomotion fit: phase-locked alternating stance and toe clearance, stronger travel-aligned body lean and a rigid wrist-led staff swing. Rear/front limb foreshortening leaves costume pixels and hand identity intact; no gameplay changes. Staff-use pass: measured nonvertical carry axis in all eight run directions; pose-owned rigid grip, matched preparation/release boundaries, no texture or gameplay changes. Spirit Summoner raises the icy crystal with the staff, cues the spirit with the free palm, then traces a sustained up-and-down invocation for Q. The teal basic projectile starts visually from the staff gem while its world trajectory remains unchanged.",
+    "sourceNote": "Existing exact W idle cell of src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp supplied as the identity reference. Independently authored project motion source src/assets/es2/production/heroes/spirit-summoner/candidates/w-2026-11-25-batch-13/source.webp SHA-256 6df054b20ba090864510ae31b251053451a9094cb8f54bbaa4a669d94bbd87b8 was inspected to verify orientation; no mirrored art. Independent true left-facing west profile ImageGen body crops 5bca1551-3aeb-4aa4-8f49-3a2fa929b6bc SHA-256 05b1694d1a2e15db6d64c5af2ca00afe6598fef05d35dea576cb43c1d5deaf6b and reused matching icy-blue staff b2be6990-2f54-4561-b3b9-aef73a3caf0a SHA-256 24a7d32d630f5450fa4d5f3874f9651d3d4afe549d2c26d422c9897e6109940d. Original-pixel native alpha isolation, all draw sizing applies only in game. Anatomically right staff socket, with two or more rigid slices overlapping 4 px in unscaled source and hidden initial seam under the closed grip. Companion, attack and full motion remain separate. This is an exact-facing idle review only. The generated straight lower torso cut is tapered at the garment folds to avoid a rectangular costume seam; native pixel color is untouched. Exact ordinary W running rehearsed against the authored legacy movement study src/assets/es2/production/heroes/spirit-summoner/candidates/w-2026-11-25-batch-13/source.webp SHA-256 6df054b20ba090864510ae31b251053451a9094cb8f54bbaa4a669d94bbd87b8. Both original native legs are independently divided at knee centers with 32\u201340 corresponding source-pixel overlap under the forward lace or drape. Two alternating nine-key local hip/knee/cloth curves and native heel contact sockets follow the engine gait phase, with head compensation and a loose right-gripped crystalline rod. All existing idle art stays native and pixel-aligned. No companion, aura, or baked weapon effect. Combat and other poses continue to use existing fallback. Exact W basic cast projects the right icy staff forward in true profile and lightly braces with the nearer empty left wrist. Q hoists the anatomically right staff toward vertical again while the free left sleeve folds up across the chest rather than copying the front-facing open arc. Both original staff source sections remain rigid on the same anatomical right grip. Original native pixels, atlas packing, idle/run and all Battle-owned bolt, companion, Q and audio effects are unchanged. Natural Battle retarget: canonical-scale canvas calibration without bitmap resampling, softened planted gait and contact recoil, joined prep/release, independently authored casting roles and rigid right-hand implement. Spirit Summoner uses a deliberate free-sleeve spirit cue with the icy staff held steady; the wisp remains an independent game effect. Gameplay timings, hitboxes, effects, all native atlas bytes and review status are unchanged. Contour-measured nonpainting train contacts preserve the ground plane under the long robe during a fall; no collision, hero feet timing or amount of cloth painted changes. Follow-up footfall authoring: alternate two anatomical boot contacts with knee flexion on swing; keep the loose train out of unsupported run phases. Spirit Summoner lifts the free sleeve to cue the wisp while resting the staff at the original grip. Uses the same native painted source and leaves gameplay timing untouched. Octant continuity fit: match near/far crown-to-boot scale and the apparent torso proportions of the original silver summoner; staff, silk train and independent spirit effects are not body scale controls. Canvas locomotion fit: phase-locked alternating stance and toe clearance, stronger travel-aligned body lean and a rigid wrist-led staff swing. Rear/front limb foreshortening leaves costume pixels and hand identity intact; no gameplay changes. Staff-use pass: measured nonvertical carry axis in all eight run directions; pose-owned rigid grip, matched preparation/release boundaries, no texture or gameplay changes. Spirit Summoner raises the icy crystal with the staff, cues the spirit with the free palm, then traces a sustained up-and-down invocation for Q. The teal basic projectile starts visually from the staff gem while its world trajectory remains unchanged.",
     "authoredBodyBounds": [
       40.54255319148936,
       32.64150943396226,
