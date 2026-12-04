@@ -15,6 +15,7 @@ export interface BgmElement {
 /** Minimal Storage surface for the saved toggles. */
 export type SettingsStorage = Pick<Storage, 'getItem' | 'setItem'>
 export type CombatIntensity = 'calm' | 'combat' | 'boss'
+export type BattleMood = 'exploration' | 'combat' | 'intense' | 'elite'
 
 /** Skill/relic selection freezes gameplay, not the expedition soundtrack. */
 export const isBattleMusicMode = (mode: GameMode): boolean => mode === 'play' || mode === 'level'
@@ -43,6 +44,8 @@ export interface AudioSystem {
   interrupt(): void
   /** Adapt the score without modifying gameplay rules. */
   setCombatIntensity(intensity: CombatIntensity): void
+  /** Optional sampled expedition soundtrack; legacy hosts retain their adaptive synth. */
+  setBattleMood?(mood: BattleMood): void
   /** An actual completed run selects a finite, authored results score; no additional media load. */
   setResultTheme?(theme: 'victory' | 'defeat' | null): void
   /** Sets the authored theme for the actual live boss; optional for test adapters. */

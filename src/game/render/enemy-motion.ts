@@ -2,8 +2,8 @@ import type { Ctx2D } from './ctx'
 import type { BossBodyMotion } from '../content/bosses/controller'
 import type { BossId } from '../content/bosses/definitions'
 
-const sources = import.meta.glob('../../assets/es2/production/skills/enemy-release/*.svg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
-export const ENEMY_RELEASE_ART: Record<string, string> = Object.fromEntries(Object.entries(sources).map(([path, url]) => [path.split('/').pop()!.replace('.svg', ''), url]))
+const sources = import.meta.glob('../../assets/es2/production/skills/enemy-release/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
+export const ENEMY_RELEASE_ART: Record<string, string> = Object.fromEntries(Object.entries(sources).map(([path, url]) => [path.split('/').pop()!.replace(/\.webp$/, ''), url]))
 const images: Record<string, HTMLImageElement> = {}
 let loaded = false
 const clamp = (x: number) => Math.max(0, Math.min(1, x))

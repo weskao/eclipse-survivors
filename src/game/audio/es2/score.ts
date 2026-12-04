@@ -28,12 +28,16 @@ const THEMES: Record<Es2Scene, Theme> = {
     roots: [45, 41, 43, 40], beat: 0.34, wave: 'triangle', pressure: 0,
   },
   exploration: {
-    melody: [64, 67, 71, null, 69, 67, 64, 62, 64, 67, 72, 71, 69, null, 67, 64],
-    roots: [40, 43, 45, 38], beat: 0.46, wave: 'sine', pressure: 0,
+    // The title's D-minor lament becomes a processional expedition motif.
+    melody: [62, 65, 69, 64, 63, 67, 70, 67, 65, 62, 70, 69, 64, 69, 73, null,
+      74, 69, 65, 62, 65, 69, 72, 69, 67, 70, 74, 70, 69, 64, 73, 69],
+    roots: [38, 39, 34, 45, 38, 41, 43, 45], beat: 0.40, wave: 'triangle', pressure: 0,
   },
   combat: {
-    melody: [65, 69, 72, 69, 67, 65, 64, 62, 65, 69, 74, 72, 69, 67, 65, null],
-    roots: [41, 38, 43, 40], beat: 0.28, wave: 'triangle', pressure: 1,
+    // Answer the exploration theme with quicker, martial phrases and a dominant cadence.
+    melody: [62, 69, 65, 69, 63, 70, 67, 70, 65, 70, 74, 70, 69, 73, 76, 73,
+      74, 77, 81, 77, 72, 69, 77, 72, 70, 74, 79, 74, 73, 76, 69, null],
+    roots: [38, 39, 34, 45, 38, 41, 43, 45], beat: 0.28, wave: 'triangle', pressure: 1,
   },
   battle: {
     melody: [72, 76, 79, 76, 74, 72, 69, null, 72, 77, 81, 79, 77, 74, 72, 69],
@@ -133,6 +137,8 @@ export function createEs2Score(): Es2Score {
 
   const emit = (layer: Layer, now: number, tone: ToneFn, gainAt: (at: number) => number): void => {
     const theme = THEMES[layer.scene]
+    const expedition = layer.scene !== 'menu' && layer.scene !== 'victory' && layer.scene !== 'defeat'
+    const mainBattle = layer.scene === 'exploration' || layer.scene === 'combat'
     if (theme.oneShot && layer.step >= theme.melody.length) return
     // Mobile backgrounding and jank must not cause thousands of catch-up notes.
     if (layer.nextAt < now - 0.3) layer.nextAt = now + 0.02
@@ -148,12 +154,27 @@ export function createEs2Score(): Es2Score {
         if (level > 0.0002) tone(pitch, at + delay, duration, Math.min(level, 0.14), wave, 'music')
       }
       if (step % 4 === 0) {
-        sound(root, 0, theme.beat * 3.3, 0.044, 'sine')
-        sound(root + 12, 0.025, theme.beat * 2, 0.025, 'triangle')
+        sound(root, 0, theme.beat * 3.3, expedition ? 0.060 : 0.044, 'sine')
+        sound(root + 12, 0.025, theme.beat * 2, expedition ? 0.035 : 0.025, 'triangle')
+        // Fifth and low bowed-string-like partial give the main motif depth.
+        if (mainBattle) {
+          sound(root + 19, 0.035, theme.beat * 2.8, 0.035, 'sine')
+          sound(root + 12, 0.012, theme.beat * 0.54, 0.026, 'sawtooth')
+        }
       }
-      if (melody !== null) sound(melody, 0, theme.beat * 0.86, 0.082, theme.wave)
+      if (melody !== null) {
+        sound(melody, 0, theme.beat * 0.86, expedition ? 0.112 : 0.082, theme.wave)
+        // A soft octave doubling suggests horns beneath the lead without
+        // adding high-frequency energy that competes with attack transients.
+        if (mainBattle && step % 4 === 0) sound(melody - 12, 0.018, theme.beat * 0.95, 0.035, 'triangle')
+      }
       if (step % 2 === 0) sound(root - 12, 0, 0.12, 0.028 + theme.pressure * 0.009, 'triangle')
       if (theme.pressure >= 1 && step % 2 === 1) sound(root + 19, 0.01, 0.09, 0.012, 'sine')
+      // Short low strings and restrained war-drum accents drive the expedition.
+      if (mainBattle && step % 2 === 1) sound(root + (step % 4 === 1 ? 12 : 19), 0.02, theme.beat * 0.48, 0.034, 'triangle')
+      if (mainBattle && (step % 4 === 0 || (theme.pressure && step % 4 === 2))) {
+        sound(43, 0.015, 0.16, 0.037, 'triangle')
+      }
       if (theme.pressure >= 2 && step % 2 === 0) sound(36, 0.015, 0.09, 0.013 + theme.pressure * 0.006, 'sawtooth')
       if (theme.pressure >= 3 && step % 4 === 2) sound(root + 31, 0.04, 0.15, 0.019, 'sawtooth')
       layer.nextAt += theme.beat

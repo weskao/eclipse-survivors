@@ -1,0 +1,330 @@
+{
+  "schemaVersion": 1,
+  "frameOrder": [
+    "stride",
+    "passing-step",
+    "windup",
+    "release",
+    "recover",
+    "phase",
+    "hit"
+  ],
+  "assets": [
+    {
+      "id": "dark-archer",
+      "path": "dark-archer-living@3x.webp",
+      "cell": 704,
+      "columns": 4,
+      "frames": 7,
+      "referenceDrawPx": 154,
+      "floor": 636,
+      "status": "QA_PENDING",
+      "reference": "src/assets/es2/production/enemies/masters/dark-archer-6poses-6x1-source-2172x724.png",
+      "referenceSha256": "73f03a5d692b1240dc1b07c9e30b1c999a03b52149247d12cf608209aa200cb5",
+      "sources": {
+        "012": {
+          "originalSize": [
+            2172,
+            724
+          ],
+          "sha256": "ed8a7a6313e8b54e8f1ef3977dd102fb467594b7b6559f7c82f645af04e4bec0"
+        },
+        "16": {
+          "originalSize": [
+            1774,
+            887
+          ],
+          "sha256": "dda28c62633eca2da638b81758c070b8e6c39c4262a43f1359d87b2fee629d12"
+        },
+        "345": {
+          "originalSize": [
+            2172,
+            724
+          ],
+          "sha256": "44d670b550b7859e7b99c95fa2b44cc99c0528f0d95f7272dcf4226e4c07cc1c"
+        }
+      },
+      "poses": [
+        {
+          "source": "012",
+          "sourceBounds": [
+            57,
+            46,
+            599,
+            688
+          ],
+          "anchorXInSource": 361,
+          "scale": 0.805,
+          "visibleBounds": [
+            108,
+            119,
+            543,
+            636
+          ]
+        },
+        {
+          "source": "16",
+          "sourceBounds": [
+            93,
+            18,
+            713,
+            846
+          ],
+          "anchorXInSource": 424,
+          "scale": 0.64,
+          "visibleBounds": [
+            141,
+            106,
+            536,
+            636
+          ]
+        },
+        {
+          "source": "012",
+          "sourceBounds": [
+            1438,
+            5,
+            2139,
+            688
+          ],
+          "anchorXInSource": 1750,
+          "scale": 0.805,
+          "visibleBounds": [
+            102,
+            86,
+            665,
+            636
+          ]
+        },
+        {
+          "source": "345",
+          "sourceBounds": [
+            22,
+            1,
+            682,
+            702
+          ],
+          "anchorXInSource": 334,
+          "scale": 0.805,
+          "visibleBounds": [
+            101,
+            72,
+            632,
+            636
+          ]
+        },
+        {
+          "source": "345",
+          "sourceBounds": [
+            734,
+            90,
+            1403,
+            704
+          ],
+          "anchorXInSource": 1100,
+          "scale": 0.805,
+          "visibleBounds": [
+            57,
+            142,
+            596,
+            636
+          ]
+        },
+        {
+          "source": "345",
+          "sourceBounds": [
+            1451,
+            75,
+            2133,
+            703
+          ],
+          "anchorXInSource": 1810,
+          "scale": 0.805,
+          "visibleBounds": [
+            63,
+            130,
+            611,
+            636
+          ]
+        },
+        {
+          "source": "16",
+          "sourceBounds": [
+            925,
+            42,
+            1643,
+            845
+          ],
+          "anchorXInSource": 1367,
+          "scale": 0.64,
+          "visibleBounds": [
+            69,
+            123,
+            529,
+            636
+          ]
+        }
+      ],
+      "sha256": "19f77db4584e6c40be2c919e52e268a297940739442029819cf48fbe74738311",
+      "bytes": 791202
+    },
+    {
+      "id": "necromancer",
+      "path": "necromancer-living@3x.webp",
+      "cell": 704,
+      "columns": 4,
+      "frames": 7,
+      "referenceDrawPx": 168,
+      "floor": 653,
+      "status": "QA_PENDING",
+      "reference": "src/assets/es2/production/enemies/masters/necromancer-6poses-6x1-source-2172x724.png",
+      "referenceSha256": "175360c91b1cc8b3fdc5b4386da8fd9668fb867ab9f6d7e6b761888655d1e3c7",
+      "sources": {
+        "012": {
+          "originalSize": [
+            2172,
+            724
+          ],
+          "sha256": "6905764be3315bf7eeb2d87e8589f7100c596b83988043be3aa569a2f4114c9f"
+        },
+        "16": {
+          "originalSize": [
+            1774,
+            887
+          ],
+          "sha256": "2b33de5b7a1ff80b04e482a73e87c2194fde49fad501e81d46c120de33eb9fde"
+        },
+        "345": {
+          "originalSize": [
+            2172,
+            724
+          ],
+          "sha256": "f8beafdaba6a90df660253fd9b00ac674cd5b5accf525ec9c049b44b23af5e0c"
+        }
+      },
+      "poses": [
+        {
+          "source": "012",
+          "sourceBounds": [
+            69,
+            12,
+            614,
+            685
+          ],
+          "anchorXInSource": 370,
+          "scale": 0.865,
+          "visibleBounds": [
+            92,
+            71,
+            563,
+            653
+          ]
+        },
+        {
+          "source": "16",
+          "sourceBounds": [
+            93,
+            5,
+            694,
+            848
+          ],
+          "anchorXInSource": 403,
+          "scale": 0.69,
+          "visibleBounds": [
+            138,
+            71,
+            553,
+            653
+          ]
+        },
+        {
+          "source": "012",
+          "sourceBounds": [
+            1509,
+            8,
+            2093,
+            686
+          ],
+          "anchorXInSource": 1822,
+          "scale": 0.865,
+          "visibleBounds": [
+            82,
+            69,
+            586,
+            653
+          ]
+        },
+        {
+          "source": "345",
+          "sourceBounds": [
+            18,
+            5,
+            734,
+            690
+          ],
+          "anchorXInSource": 370,
+          "scale": 0.865,
+          "visibleBounds": [
+            48,
+            60,
+            667,
+            653
+          ]
+        },
+        {
+          "source": "345",
+          "sourceBounds": [
+            809,
+            19,
+            1341,
+            690
+          ],
+          "anchorXInSource": 1128,
+          "scale": 0.865,
+          "visibleBounds": [
+            76,
+            73,
+            536,
+            653
+          ]
+        },
+        {
+          "source": "345",
+          "sourceBounds": [
+            1522,
+            23,
+            2087,
+            698
+          ],
+          "anchorXInSource": 1850,
+          "scale": 0.865,
+          "visibleBounds": [
+            69,
+            71,
+            556,
+            653
+          ]
+        },
+        {
+          "source": "16",
+          "sourceBounds": [
+            933,
+            29,
+            1644,
+            843
+          ],
+          "anchorXInSource": 1364,
+          "scale": 0.69,
+          "visibleBounds": [
+            55,
+            91,
+            546,
+            653
+          ]
+        }
+      ],
+      "sha256": "9b175924c5c0c77b741ad4fed760fe4559f31b5786f591ac905f926561950cca",
+      "bytes": 825714
+    }
+  ]
+}

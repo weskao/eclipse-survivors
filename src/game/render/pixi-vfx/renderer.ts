@@ -1,3 +1,4 @@
+import { reviewVolleyOrigin } from '../ranger-volley-origin'
 import { Application, CanvasSource, Container, Graphics, ImageSource, Sprite, Texture } from 'pixi.js'
 import { BOSS_PHASE_SLOTS, bossPhasePose, bossPhaseTint, bossPhaseBudget, phaseVisible, type BossPhasePose } from './boss-phase-choreography'
 import { drawPhaseGlyph } from './boss-phase-canvas'
@@ -240,6 +241,8 @@ export async function createPixiBossRenderer(): Promise<PixiBossRenderer> {
       heroTargets.push(p)
     }
     heroCast.kind = f.kind; heroCast.elapsed = e.max - e.life; heroCast.life = e.life; heroCast.reduced = f.reduced
+    heroCast.volleyOrigin = import.meta.env.DEV && f.kind === 'hero-ranger' && !f.reduced
+      ? reviewVolleyOrigin(e) : undefined
     const cap = strength * (f.policy?.reduceFlashing ? .55 : 1)
     for (let i = 0; i < HERO_ART_SLOTS; i++) {
       const s = heroArt[i]!
