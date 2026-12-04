@@ -4,8 +4,8 @@
   "approval": "QA_PENDING",
   "native3x": true,
   "display": [
-    125.28,
-    140.7
+    100.224,
+    112.56
   ],
   "reference": [
     510,
@@ -2237,35 +2237,35 @@
         "attack": [
           [
             0,
-            0.5181
+            0.47
           ],
           [
             0.075,
-            0.6148
+            0.61
           ],
           [
             0.16,
-            0.591
+            0.66
           ],
           [
             0.27,
-            0.5036
+            0.62
           ],
           [
             0.42,
-            0.3972
+            0.42
           ],
           [
             0.6,
-            0.2254
+            0.23
           ],
           [
             0.81,
-            0.066
+            0.07
           ],
           [
             1,
-            0.0
+            0
           ]
         ],
         "special": [
@@ -2536,35 +2536,35 @@
         "attack": [
           [
             0,
-            0.1327
+            0.11
           ],
           [
             0.075,
-            0.1833
+            0.24
           ],
           [
             0.16,
-            0.165
+            0.26
           ],
           [
             0.27,
-            0.1016
+            0.16
           ],
           [
             0.42,
-            -0.0178
+            -0.03
           ],
           [
             0.6,
-            -0.0519
+            -0.05
           ],
           [
             0.81,
-            -0.018
+            -0.02
           ],
           [
             1,
-            0.0
+            0
           ]
         ],
         "special": [
@@ -4317,35 +4317,35 @@
         "attack": [
           [
             0,
-            0.0626
+            0.05
           ],
           [
             0.075,
-            0.081
+            0.09
           ],
           [
             0.16,
-            0.1172
+            0.14
           ],
           [
             0.27,
-            0.1671
+            0.26
           ],
           [
             0.42,
-            0.222
+            0.34
           ],
           [
             0.6,
-            0.1809
+            0.18
           ],
           [
             0.81,
-            0.0541
+            0.06
           ],
           [
             1,
-            -0.0
+            0
           ]
         ],
         "special": [
@@ -4634,8 +4634,8 @@
       528.6272727272727
     ],
     "minimumNative3xReference": [
-      376,
-      423
+      301,
+      338
     ],
     "gutter": 4,
     "artReview": "Native-size RGBA crops, no resampling. Upstream authorship, in-game identity, joint motion and production approval not certified.",
@@ -4915,7 +4915,8 @@
         "authoringCandidateSha256": "56f406a653bcd7067f43de49378094a0eb33aff6488b49c1643218faaa7ce88a",
         "evidence": "Exact atlas and pose track fingerprints verified in actual Battle on guarded desktop and portrait WebKit. No production promotion."
       }
-    ]
+    ],
+    "attackRev": "QA class weapon: planted native grip, timed alternate dagger contact and recoil"
   },
   "atlas": [
     1131,

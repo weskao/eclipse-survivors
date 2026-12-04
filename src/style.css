@@ -180,11 +180,13 @@ h1{font-family:var(--es2-font-numeric), Georgia,"Noto Serif TC",serif;font-size:
 
 /* The entire game document, including dialogs teleported to body, is an
    interaction surface rather than selectable document text. Explicit descendants
-   also cover native buttons and their icon/text children in WebKit and Chromium. */
+   also cover native buttons and their icon/text children in WebKit and Chromium.
+   Suppress native tap tint here as well: teleported dialogs live outside #app. */
 html, body, body * {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Keep genuine text-entry controls editable/selectable without disabling
@@ -196,19 +198,6 @@ body [contenteditable]:not([contenteditable="false"]) * {
   -webkit-user-select: text;
   user-select: text;
   -webkit-touch-callout: default;
-}
-
-/* WebKit tap highlight must not steal game interactions. */
-#game,
-#app button,
-#app [role="button"],
-#app [role="tab"],
-#app [role="option"],
-.es2-mobile-controls {
-  -webkit-touch-callout: none;
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
 }
 
 /* Shared blackened bronze boss meter frame. Caps live outside the fill's clipping region. */

@@ -4,6 +4,9 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { HERO_CANDIDATE_ATLASES } from './hero-candidate-atlas'
+import { mountHeroCandidatePreview } from './hero-candidate-preview'
+
+const previewFixture = '<p id="candidate-summary"></p><button id="pause"></button><button id="step-prev"></button><button id="step-next"></button><button id="background-toggle"></button><button id="scale-toggle"></button><output id="frame-status"></output><main id="grid"></main>'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -100,16 +103,17 @@ describe('ES2 candidate review inventory', () => {
     expect(HERO_CANDIDATE_ATLASES.some(c => c.url.includes('/' + folder + '/'))).toBe(false)
   })
 
-  it('describes the real committed East/South candidate count in its accessible preview', async () => {
+  it('describes the real committed East/South candidate count in its accessible preview', () => {
     const html = readFileSync(resolve(process.cwd(), 'src/game/render/es2/hero-candidate-preview.html'), 'utf8')
     expect(html).toContain('id="candidate-summary"')
+    expect(html).toContain('mountHeroCandidatePreview()')
     expect(html).not.toMatch(/Ten candidate|Nine panels|one Shadowblade panel/)
 
-    document.body.innerHTML = '<p id="candidate-summary"></p><button id="pause"></button><button id="step-prev"></button><button id="step-next"></button><button id="background-toggle"></button><button id="scale-toggle"></button><output id="frame-status"></output><main id="grid"></main>'
+    document.body.innerHTML = previewFixture
     vi.stubGlobal('matchMedia', () => ({ matches: true }))
     const requestFrame = vi.fn(() => 1)
     vi.stubGlobal('requestAnimationFrame', requestFrame)
-    await import('./hero-candidate-preview')
+    mountHeroCandidatePreview()
 
     const east = HERO_CANDIDATE_ATLASES.filter(asset => asset.direction === 'E').length
     const south = HERO_CANDIDATE_ATLASES.filter(asset => asset.direction === 'S').length
@@ -235,21 +239,41 @@ describe('ES2 candidate review inventory', () => {
     expect(requestFrame).not.toHaveBeenCalled()
   })
 
+  it('mounts independent review fixtures without leaking panels into the next fixture', () => {
+    const previousUrl = window.location.href
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    const requestFrame = vi.fn(() => 1)
+    vi.stubGlobal('requestAnimationFrame', requestFrame)
+    try {
+      for (const group of ['shadowblade-SW', 'spirit-summoner-SW']) {
+        window.history.replaceState(null, '', '?runReview=' + group)
+        document.body.innerHTML = previewFixture
+        mountHeroCandidatePreview()
+        const panels = [...document.querySelectorAll<HTMLElement>('#grid article')]
+        expect(panels.length).toBeGreaterThan(0)
+        expect(panels.every(panel => panel.querySelector('h2')?.textContent?.startsWith(group.replace('-SW', ' · RUN · SW')))).toBe(true)
+        expect(document.querySelector('#grid')?.getAttribute('aria-label')).toBe(`${panels.length} candidate review panels`)
+      }
+      expect(requestFrame).not.toHaveBeenCalled()
+    } finally {
+      window.history.replaceState(null, '', previousUrl)
+    }
+  })
+
   it.each([
     ['shadowblade-SW', 'shadowblade · RUN · SW', 10],
     ['spirit-summoner-SW', 'spirit-summoner · RUN · SW', 16],
     ['crimson-paladin-SW', 'crimson-paladin · RUN · SW', 10],
     ['crimson-paladin-N', 'crimson-paladin · RUN · N', 12],
-  ] as const)('opens %s independent candidates without mixing in runtime atlases', async (group, label, minimum) => {
-    vi.resetModules()
+  ] as const)('opens %s independent candidates without mixing in runtime atlases', (group, label, minimum) => {
     const previousUrl = window.location.href
     window.history.replaceState(null, '', '?runReview=' + group)
-    document.body.innerHTML = '<p id="candidate-summary"></p><button id="pause"></button><button id="step-prev"></button><button id="step-next"></button><button id="background-toggle"></button><button id="scale-toggle"></button><output id="frame-status"></output><main id="grid"></main>'
+    document.body.innerHTML = previewFixture
     vi.stubGlobal('matchMedia', () => ({ matches: false }))
     const requestFrame = vi.fn(() => 1)
     vi.stubGlobal('requestAnimationFrame', requestFrame)
     try {
-      await import('./hero-candidate-preview')
+      mountHeroCandidatePreview()
       const panels = [...document.querySelectorAll<HTMLElement>('#grid article')]
       expect(panels.length).toBeGreaterThanOrEqual(minimum)
       expect(panels.every(p => p.dataset.reviewKind === 'pending-keyframe')).toBe(true)

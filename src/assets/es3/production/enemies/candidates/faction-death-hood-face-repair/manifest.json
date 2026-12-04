@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "status": "review-only",
+  "frameOrder": [
+    "fatal-hit",
+    "collapse",
+    "breakdown",
+    "dissolve"
+  ],
+  "assets": [
+    {
+      "id": "shadow-assassin",
+      "path": "shadow-assassin-face-repair-death-candidate@3x.webp",
+      "native3xAccepted": false,
+      "width": 1254,
+      "height": 1254,
+      "frameWidth": 627,
+      "frameHeight": 627,
+      "status": "review-only",
+      "nativeCellDimensions": [
+        887,
+        887
+      ],
+      "sourceDimensions": [
+        1774,
+        887
+      ],
+      "generatedFaceLayerSha256": "6b0f2ac57637b82a673bccbcd20303434339e94fd1cfdef0f05f5304a6d5d1ef",
+      "original": "src/assets/es3/production/enemies/candidates/faction-death-batch-02/shadow-assassin-death-candidate@3x.webp",
+      "originalSha256": "081b66f2f40bf43e2e15247b0dc0fcab360e9f286387578a117805f836506728",
+      "referenceDrawPx": 146,
+      "repairs": [
+        {
+          "frame": 0,
+          "atlasBox": [
+            310,
+            85,
+            376,
+            149
+          ],
+          "sourceCell": 0,
+          "sourceAlphaBounds": [
+            219,
+            85,
+            756,
+            785
+          ],
+          "faceDisplayFraction": [
+            0.12290502793296089,
+            0.09142857142857143
+          ]
+        },
+        {
+          "frame": 1,
+          "atlasBox": [
+            1054,
+            329,
+            1134,
+            390
+          ],
+          "sourceCell": 1,
+          "sourceAlphaBounds": [
+            128,
+            177,
+            692,
+            769
+          ],
+          "faceDisplayFraction": [
+            0.14184397163120568,
+            0.10304054054054054
+          ]
+        }
+      ],
+      "bytes": 1535698,
+      "sha256": "75f063d475780be4135642e59a94b41150002b3dd51bc2955e745c51e1f7be64",
+      "livingReference": "src/assets/es2/production/enemies/masters/shadow-assassin-6-poses-3x2-master-1536x1024.webp",
+      "livingReferenceSha256": "54c639a9b101ee14563f41fb4e23e36713b9466ff95666482944d553165fa5bc",
+      "encoder": "Polytool towebp -c -q 100 on generated face-layer RGB, original generated matte; cwebp -lossless -exact on final atlas to preserve all other RGBA.",
+      "identicalDecodedFrames": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "necromancer",
+      "path": "necromancer-face-repair-death-candidate@3x.webp",
+      "native3xAccepted": false,
+      "width": 1254,
+      "height": 1254,
+      "frameWidth": 627,
+      "frameHeight": 627,
+      "status": "review-only",
+      "nativeCellDimensions": [
+        887,
+        887
+      ],
+      "sourceDimensions": [
+        1774,
+        887
+      ],
+      "generatedFaceLayerSha256": "394daa8580e7362ebcc01c9351d0805b4a227b6a777ae4fcc89428cd3e12f1ef",
+      "original": "src/assets/es3/production/enemies/candidates/faction-death-batch-02/necromancer-death-candidate@3x.webp",
+      "originalSha256": "614295106f6a3bf8b48d5676f97a048168d7755fd866438eb8d1ea4f6c3e995c",
+      "referenceDrawPx": 168,
+      "repairs": [
+        {
+          "frame": 0,
+          "atlasBox": [
+            272,
+            94,
+            337,
+            156
+          ],
+          "sourceCell": 0,
+          "sourceAlphaBounds": [
+            192,
+            84,
+            737,
+            762
+          ],
+          "faceDisplayFraction": [
+            0.11926605504587157,
+            0.09144542772861357
+          ]
+        },
+        {
+          "frame": 1,
+          "atlasBox": [
+            1007,
+            278,
+            1082,
+            347
+          ],
+          "sourceCell": 1,
+          "sourceAlphaBounds": [
+            172,
+            82,
+            697,
+            794
+          ],
+          "faceDisplayFraction": [
+            0.14285714285714285,
+            0.09691011235955056
+          ]
+        }
+      ],
+      "bytes": 1509502,
+      "sha256": "759a3c8747bf9d1cb09a8358d078d5742077642fd575aff9d9b1945ba1bd73cb",
+      "livingReference": "src/assets/es2/production/enemies/masters/necromancer-6poses-6x1-source-2172x724.png",
+      "livingReferenceSha256": "175360c91b1cc8b3fdc5b4386da8fd9668fb867ab9f6d7e6b761888655d1e3c7",
+      "encoder": "Polytool towebp -c -q 100 on generated face-layer RGB, original generated matte; cwebp -lossless -exact on final atlas to preserve all other RGBA.",
+      "identicalDecodedFrames": [
+        2,
+        3
+      ]
+    }
+  ]
+}

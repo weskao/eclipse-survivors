@@ -9,10 +9,11 @@ const clips = (['wizard', 'spirit-summoner'] as const).flatMap(hero => direction
   folder: (hero === 'wizard' ? facing === 'e' : facing === 's') ? '' : facing,
 })))
 type Transform = readonly [x: number, y: number, rotation: number]
+type RunTrack = readonly (readonly [phase: number, value: number])[]
+type DepthBone = HeroRigClip['bones'][number] & { readonly runDepthScale?: RunTrack }
 
-function runAngle(bone: HeroRigClip['bones'][number], phase: number): number {
-  const keys = bone.angles?.run
-  if (!keys) return 0
+function runTrack(keys: RunTrack | undefined, phase: number, fallback: number): number {
+  if (!keys) return fallback
   if (phase <= 0) return keys[0]![1]
   if (phase >= 1) return keys.at(-1)![1]
   const hi = keys.findIndex(([t]) => t >= phase)
@@ -27,12 +28,13 @@ function runProjection(clip: HeroRigClip, phase: number) {
   function at(index: number): Transform {
     if (world[index]) return world[index]!
     const bone = clip.bones[index]!
-    const angle = runAngle(bone, phase)
+    const angle = runTrack(bone.angles?.run, phase, 0)
     const [x, y] = bone.pivot
     if (bone.parent < 0) return world[index] = [x, y, angle]
     const [px, py, pr] = at(bone.parent)
-    const [ax, ay] = clip.bones[bone.parent]!.pivot
-    const [dx, dy] = [x - ax, y - ay]
+    const parent = clip.bones[bone.parent]! as DepthBone
+    const [ax, ay] = parent.pivot
+    const [dx, dy] = [x - ax, (y - ay) * runTrack(parent.runDepthScale, phase, 1)]
     const [s, c] = [Math.sin(pr), Math.cos(pr)]
     return world[index] = [px + dx * c - dy * s, py + dx * s + dy * c, pr + angle]
   }
@@ -47,9 +49,9 @@ it.each(clips)('$hero $facing plants each boot during a closed, depth-aware stri
   const boots = clip.bones.flatMap((bone, i) => bone.role === 'foot' &&
     clip.bones[bone.parent]?.role === 'shin' ? [i] : [])
   expect(boots).toHaveLength(2)
-  const [a, b] = boots
   const scale = clip.display[1] / clip.reference[1]
-  const support = new Set<number>()
+  const support = [0, 0]
+  const lateral = [[Infinity, -Infinity], [Infinity, -Infinity]]
   let aLift = 0
   let bLift = 0
   let bobs = [Infinity, -Infinity]
@@ -58,15 +60,55 @@ it.each(clips)('$hero $facing plants each boot during a closed, depth-aware stri
     const frame = runProjection(clip, step / 48)
     const offsets = boots.map(index => (frame[index]![1] - clip.bones[index]!.pivot[1]) * scale)
     const rise = Math.max(...offsets)
-    support.add(offsets[0]! > offsets[1]! ? a! : b!)
+    const stance = offsets[0]! > offsets[1]! ? 0 : 1
+    support[stance] = support[stance]! + 1
+    for (const [slot, index] of boots.entries()) {
+      const x = frame[index]![0] * clip.display[0] / clip.reference[0]
+      const extent = lateral[slot]!
+      extent[0] = Math.min(extent[0]!, x)
+      extent[1] = Math.max(extent[1]!, x)
+    }
     aLift = Math.max(aLift, rise - offsets[0]!)
     bLift = Math.max(bLift, rise - offsets[1]!)
     const screenY = frame[head]![1] * scale - rise
     bobs = [Math.min(bobs[0]!, screenY), Math.max(bobs[1]!, screenY)]
   }
-  expect(support.size).toBe(2)
+  expect(Math.min(...support)).toBeGreaterThan(17)
+  // True profiles should read as a run, not alternate in place on the spot.
+  if (direction === 0 || direction === 4) {
+    for (const [left, right] of lateral) expect(right! - left!).toBeGreaterThan(24)
+  }
   expect(aLift).toBeGreaterThan(3)
   expect(bLift).toBeGreaterThan(3)
   expect(bobs[1]! - bobs[0]!).toBeLessThan(6)
+  const projected = (clip.bones as readonly DepthBone[]).filter(bone => bone.runDepthScale)
+  expect(projected).toHaveLength(direction === 2 || direction === 6 ? 4 : 0)
+  for (const bone of projected) {
+    expect(['thigh', 'shin']).toContain(bone.role)
+    expect(Math.min(...bone.runDepthScale!.map(([, value]) => value))).toBeGreaterThanOrEqual(.82)
+    expect(Math.max(...bone.runDepthScale!.map(([, value]) => value))).toBeLessThanOrEqual(1.08)
+    expect(Math.min(...bone.runDepthScale!.map(([, value]) => value))).toBeLessThan(.91)
+    expect(bone.runDepthScale![0]![1]).toBe(bone.runDepthScale!.at(-1)![1])
+  }
   expect(runProjection(clip, 1)).toEqual(runProjection(clip, 0))
+})
+
+it.each(['wizard', 'spirit-summoner'] as const)('%s keeps a stable authored head-to-boot scale through the turn', hero => {
+  const heights = clips.filter(entry => entry.hero === hero).map(({ folder }) => {
+    const path = join('docs/art-review/es4-hero-rig', hero, folder, 'manifest.json')
+    const clip = JSON.parse(readFileSync(path, 'utf8')) as HeroRigClip
+    // The crown crop and boot contact are character landmarks. Weapons, hair
+    // length, trailing silk, and spell artwork must not set body scale.
+    const crown = Math.min(...clip.bones.flatMap(bone =>
+      bone.role === 'head' && bone.rect && bone.origin ? [bone.origin[1]] : []))
+    const planted = Math.max(...clip.bones.flatMap(bone =>
+      bone.role === 'foot' && clip.bones[bone.parent]?.role === 'shin' ? [bone.pivot[1]] : []))
+    expect(Number.isFinite(crown) && Number.isFinite(planted)).toBe(true)
+    return (planted - crown) * clip.display[1] / clip.reference[1]
+  })
+  const [min, max] = [Math.min(...heights), Math.max(...heights)]
+  expect(heights).toHaveLength(8)
+  expect(min).toBeGreaterThan(hero === 'wizard' ? 140 : 132)
+  expect(max).toBeLessThan(hero === 'wizard' ? 143 : 136)
+  expect(max - min).toBeLessThan(1.25)
 })

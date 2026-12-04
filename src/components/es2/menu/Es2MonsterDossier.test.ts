@@ -37,6 +37,45 @@ describe('shared monster dossiers', () => {
     expect(dialog.querySelector('[data-monster-group="slime"]')?.textContent).toBe(content)
   })
 
+  it('reuses the canonical portrait and its Shimmer in the enemy dialog only', async () => {
+    const board = setup(true, 'slime')
+    await board.setProps({ entries: { slime: { title: 'Slime', description: 'Description', groups: monsterGroups('slime'), portrait: 'slime' } } })
+    await board.get('article').trigger('pointerover', { pointerType: 'mouse' })
+    expect(document.querySelector('[role="tooltip"] [data-monster-dossier-portrait]')).toBeNull()
+    await board.get('button').trigger('click')
+    await nextTick()
+    const portrait = document.querySelector('[role="dialog"] [data-monster-dossier-portrait] [data-monster-portrait]')
+    expect(portrait?.getAttribute('src')).toContain('slime.webp')
+    expect(portrait?.getAttribute('data-es2-image-state')).toBe('loading')
+  })
+
+  it('reuses shared picture, responsive motion source and bounded decode fallback for animated enemy skills', async () => {
+    const board = setup(false, 'slime')
+    const groups = monsterGroups('slime')
+    const skill = groups[0]!.skills[0]!
+    skill.icon = '/enemy-test-static.webp'
+    skill.animatedIcon = '/enemy-test-animated.webp'
+    await board.setProps({ entries: { slime: { title: 'Slime', description: 'Description', groups } } })
+    await board.get('button').trigger('click')
+    await nextTick()
+    const image = () => document.querySelector<HTMLImageElement>('[role="dialog"] [data-monster-skill] img')!
+    const reducedSource = document.querySelector('[role="dialog"] [data-monster-skill] source')
+    expect(reducedSource?.getAttribute('media')).toBe('(prefers-reduced-motion: reduce)')
+    expect(reducedSource?.getAttribute('srcset')).toBe(skill.icon)
+    expect(image().getAttribute('src')).toBe(skill.animatedIcon)
+    expect(image().dataset.es2ImageState).toBe('loading')
+    image().dispatchEvent(new Event('error'))
+    expect(image().getAttribute('src')).toBe(skill.icon)
+    image().dispatchEvent(new Event('error'))
+    expect(image().style.display).not.toBe('none')
+    expect(image().dataset.es2ImageState).toBe('error')
+    await board.setProps({ still: true })
+    expect(document.querySelector('[role="dialog"] [data-monster-skill] picture')).toBeNull()
+    expect(image().getAttribute('src')).toBe(skill.icon)
+    image().dispatchEvent(new Event('load'))
+    expect(image().dataset.es2ImageState).toBe('loaded')
+  })
+
   it.each(Object.values(BOSS_DEFINITIONS))('opens the discovered boss $id on touch', async boss => {
     const board = setup(false, boss.id)
     await board.get('article').trigger('pointerover', { pointerType: 'touch' })

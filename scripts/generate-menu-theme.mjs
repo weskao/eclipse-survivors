@@ -28,7 +28,7 @@ const LAMENT = [
   [58, 57, 53, 50], [55, 58, 62, 58], [57, 60, 64, 60], [62, 65, 64, 62],
 ]
 
-function addVoice(out, pitch, time, duration, gain, kind) {
+export function addVoice(out, pitch, time, duration, gain, kind) {
   const start = Math.max(0, Math.round(time * SAMPLE_RATE))
   const end = Math.min(out.length, Math.round((time + duration) * SAMPLE_RATE))
   const f = midiHz(pitch)
@@ -61,7 +61,7 @@ function addVoice(out, pitch, time, duration, gain, kind) {
   }
 }
 
-function drum(out, time, gain) {
+export function drum(out, time, gain) {
   const start = Math.round(time * SAMPLE_RATE)
   const length = Math.round(.85 * SAMPLE_RATE)
   let seed = 1179 + start
