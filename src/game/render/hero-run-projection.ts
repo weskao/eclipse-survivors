@@ -1,5 +1,6 @@
 import type { HeroId } from '../types'
 import type { HeroRigClip } from './hero-skeleton'
+import { shadowbladeReviewArm, shadowbladeReviewBladeAngle } from './shadowblade-review-carry'
 
 // The engine advances step by distance/18. Match its visual distance, not
 // wall-clock FPS. During stance the boot goes backwards at that exact rate.
@@ -64,12 +65,11 @@ export function reviewRunAccent(hero: HeroId, direction: number, phase: number, 
   // Match the retained side sprint: a low shoulder leads the silhouette,
   // the head looks where the body is going, and each dagger stays in its grip.
   const sprint = hero === 'shadowblade'
-  const daggerCarry = sprint && burdened ? dx * (side ? .085 : .050) : 0
   switch (role) {
     case 'torso': return dx * (sprint ? .31 : .043) + sway * (.021 + Math.abs(dy) * .013)
     case 'head': return -dx * (sprint ? .115 : .026) - sway * .024
-    case 'weapon-arm': return daggerCarry - swing * carry.swing * (burdened ? .32 : .86) * (dx || .40)
-    case 'forearm': return -daggerCarry * .55 - wave(p - .09) * carry.swing * (burdened ? .20 : .52) * (dx || .34)
+    case 'weapon-arm': return -swing * carry.swing * (burdened ? .32 : .86) * (dx || .40)
+    case 'forearm': return -wave(p - .09) * carry.swing * (burdened ? .20 : .52) * (dx || .34)
     // Drag behind the torso, then recover a fraction of a stride later.
     case 'cloth': return -dx * (sprint ? .16 : .05) + wave(phase - .16) * carry.drape * (.65 + Math.abs(dx) * .35)
     default: return 0
@@ -202,16 +202,36 @@ export function createDirectionalReviewRun(clip: HeroRigClip) {
           b.pivot[0] === staff.pivot[0] && b.pivot[1] === staff.pivot[1]) staffParts.add(i)
     }
   }
+  const shoulderOutward = (index: number) => {
+    const arm = bones[index]!
+    const upper = arm.role === 'forearm' ? bones[arm.parent]! : arm
+    const torso = bones[upper.parent]
+    // Positive Canvas rotation moves a down-pointing limb toward screen left.
+    return Math.sign((torso?.pivot[0] ?? clip.anchor[0]) - upper.pivot[0]) || (upper.side ? -1 : 1)
+  }
   const sx = clip.display[0] / clip.reference[0], sy = clip.display[1] / clip.reference[1]
   const scratch: ReviewStep = { x: 0, y: 0, pitch: 0, knee: 0, planted: false }
   return {
     accent(index: number, phase: number) {
       const b = bones[index]!
+      if (hero === 'shadowblade' && (b.role === 'weapon-arm' || b.role === 'forearm')) {
+        const frame = shadowbladeReviewArm(direction, phase, b.side ?? 0, shoulderOutward(index))
+        return b.role === 'weapon-arm' ? frame.upper : frame.fore
+      }
       return reviewRunAccent(hero, direction, phase, b.role, b.side ?? 0, equipped.has(index))
     },
     armDepth(index: number, phase: number) {
       const b = bones[index]!
+      if (hero === 'shadowblade' && (b.role === 'weapon-arm' || b.role === 'forearm')) {
+        const frame = shadowbladeReviewArm(direction, phase, b.side ?? 0, shoulderOutward(index))
+        return b.role === 'weapon-arm' ? frame.upperDepth : frame.foreDepth
+      }
       return reviewRunArmDepth(direction, phase, b.side ?? 0, equipped.has(index))
+    },
+    bladeAngle(index: number, phase: number) {
+      const b = bones[index]!
+      if (hero !== 'shadowblade' || b.role !== 'weapon' || !b.rect || !b.name?.includes('dagger')) return
+      return shadowbladeReviewBladeAngle(direction, phase, b.side ?? 0)
     },
     gearAccent(index: number, phase: number) {
       if (!staffParts.has(index)) return 0

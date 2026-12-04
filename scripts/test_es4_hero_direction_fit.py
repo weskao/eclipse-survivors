@@ -9,7 +9,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1] / "docs/art-review/es4-hero-rig"
 HEROES = {
-    "shadowblade": 106, "knight": 131, "ranger": 134.5, "wizard": 141,
+    "shadowblade": 106, "knight": 127.5, "ranger": 134.5, "wizard": 141,
     "crimson-paladin": 127, "spirit-summoner": 133.5,
 }
 

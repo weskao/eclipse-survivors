@@ -94,6 +94,21 @@ const bodyPath = (clip, pose) => clip?.hero !== 'shadowblade' ? clip?.urlPath : 
 const stagedBody = path => path === sidePath ? sideStage : path === stridePath ? stride : undefined
 const bodyAtlas = path => stagedBody(path) ? { hero: 'shadowblade', atlas: stagedBody(path).atlas } : manifests.get(path)
 const bodySignature = draw => draw.rig.map(part => part.rect + ':' + part.angle.toFixed(4)).join(',')
+const capeRects = ([x, y, w, h]) => Array.from({ length: 9 }, (_, i) => {
+  const start = Math.floor(i * h / 9)
+  return [x, y + start, w, Math.floor((i + 1) * h / 9) - start].join(',')
+})
+function capeShape(draw, expected) {
+  const bands = expected.map(rect => draw.rig.find(part => part.rect === rect)?.matrix)
+  if (bands.some(matrix => !matrix)) return undefined
+  const [a, b, c, d] = bands[0]
+  const det = a * d - b * c
+  if (Math.abs(det) < 1e-9) return undefined
+  // Remove the common body transform; measure the actual local cloth shape.
+  return bands.slice(1).map(([, , cc, dd]) => [
+    ((d * cc - c * dd) / det).toFixed(3), ((a * dd - b * cc) / det).toFixed(3),
+  ]).flat().join(',')
+}
 if (mode === 'review') {
   for (const entry of await readdir(manifestDirectory, { recursive: true })) {
     if (!entry.endsWith('manifest.json')) continue
@@ -259,6 +274,7 @@ function observeCanvas({ hero, classic, quality, noWebgl, combat, impact, victor
           ...(transform ? {
             mirrored: transform.a * transform.d - transform.b * transform.c < 0,
             angle: Math.atan2(transform.b, transform.a),
+            ...(!comparison ? { matrix: [transform.a, transform.b, transform.c, transform.d] } : {}),
           } : {}),
         })
         if (!published.has(image)) {
@@ -585,9 +601,23 @@ function assertRigPaint(draw, hero, label) {
   const matching = manifests.get(pathname)
   assert.equal(matching?.hero, hero, `${label} used another hero's atlas`)
   assert.ok(matching.poses.includes(draw.pose), `${label} painted a rig in the wrong pose ${draw.pose}`)
-  const expected = matching.bones.filter(bone => bone.rect).map(bone => bone.rect.join(','))
+  const drawnRects = draw.rig.map(part => part.rect)
   assert.equal(draw.fallback.length, 0, `${label} painted both bodies in the same frame`)
-  assert.deepEqual(draw.rig.map(part => part.rect), expected, `${label} incorrect part order or repeated draw`)
+  let cursor = 0
+  for (const bone of matching.bones.filter(bone => bone.rect)) {
+    if (drawnRects[cursor] === bone.rect.join(',')) {
+      cursor++
+      continue
+    }
+    // Cape bands must partition the original row interval exactly, and the
+    // atlas and body-part paint order must still be the same.
+    assert.ok(bone.role === 'cloth' && bone.name === 'cape' && hero !== 'spirit-summoner',
+      label + ': incorrect bone part order')
+    for (const row of capeRects(bone.rect)) {
+      assert.equal(drawnRects[cursor++], row, label + ': wrong cape row')
+    }
+  }
+  assert.equal(cursor, drawnRects.length, label + ': unexpected repeated draw')
   assert.ok(draw.rig.every(part => !part.mirrored && part.src.endsWith(pathname)), label)
 }
 
@@ -870,12 +900,19 @@ async function runContinuousTurns(page, hero, device, label) {
           mixed: frames.filter(([, draw]) => draw.rig.length && draw.fallback.length).length,
           bodySources: [...new Set(ready.flatMap(([, draw]) => draw.rig.length
             ? draw.rig.map(part => part.src) : draw.fallback))],
+          readyDraws: ready.map(([, draw]) => draw),
         }
       }, { after, direction, path, rects: path === stridePath ? strideRects(direction) : [] }, { timeout: 12000 })
-      const cycle = await settle.jsonValue()
+      const { readyDraws, ...cycle } = await settle.jsonValue()
       await settle.dispose()
       assert.equal(cycle.mixed, 0, label + ': two body renderers painted during a turn')
-      evidence.push({ direction, ...cycle })
+      for (const draw of readyDraws) assertRigPaint(draw, hero, label)
+      const cape = clip.bones.find(bone => bone.name === 'cape' && bone.rect)
+      const capeShapes = cape && hero !== 'spirit-summoner' && path !== stridePath
+        ? new Set(readyDraws.map(draw => capeShape(draw, capeRects(cape.rect))).filter(Boolean)).size
+        : undefined
+      if (capeShapes !== undefined) assert.ok(capeShapes >= 2, label + ': cape motion did not follow the turn')
+      evidence.push({ direction, ...cycle, capeShapes })
     }
   } finally {
     for (const key of keys) await page.keyboard.up(key)
@@ -1389,6 +1426,12 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
         motionSamples = new Set(running.map(bodySignature)).size
         assert.ok(motionSamples >= (path === stridePath ? strideRects(manifest.direction).length : 2),
           `${label} did not advance through the expected running artwork`)
+        const cape = manifest.bones?.find(bone => bone.name === 'cape' && bone.rect)
+        if (cape && hero !== 'spirit-summoner' && path !== stridePath) {
+          const rows = capeRects(cape.rect)
+          const shapes = new Set(running.map(frame => capeShape(frame, rows)).filter(Boolean))
+          assert.ok(shapes.size >= 2, label + ': cape did not change shape independently of the body')
+        }
       }
       // Verify unsupported run fallback without assuming a specific facing
       // always uses it; authored run clips may be registered in any octant.
