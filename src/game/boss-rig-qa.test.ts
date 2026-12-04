@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createEngine } from './engine'
 import { createFakeCtx } from './render/fakes'
+import * as factionArt from './render/es2/production-factions'
 
 beforeEach(() => {
   vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
@@ -99,5 +100,23 @@ it.each([
       })
       expect(api.bossRigQa).toBeNull() // Defeat is not a claim of an actual body draw.
     } else expect(api.bossRigDeathQa).toBeNull()
+  } finally { unmount() }
+})
+
+it.each([
+  [true, '?es4HeroRigQa=1', true],
+  [true, '?es3FactionDeathQa=1', true],
+  [true, '?es4HeroRigQa=1&es4BossRigManualQa=1', false],
+  [true, '?es4HeroRigQa=0', false],
+  [true, '', false],
+  [false, '?es4HeroRigQa=1&es3FactionDeathQa=1', false],
+] as const)('loads the faction death atlases through the single Battle rig entry (%s, %s)', (dev, query, expected) => {
+  vi.stubEnv('DEV', dev)
+  history.replaceState(null, '', '/' + query)
+  const load = vi.spyOn(factionArt, 'loadFactionDeathReviewArt').mockResolvedValue(undefined)
+  const engine = createEngine()
+  const unmount = engine.mount(document.createElement('canvas'), null)
+  try {
+    expect(load).toHaveBeenCalledTimes(expected ? 1 : 0)
   } finally { unmount() }
 })

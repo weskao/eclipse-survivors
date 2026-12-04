@@ -1081,138 +1081,106 @@
   }
 }
 
-/* Expedition result (victory/defeat): compact report fits when possible; allow overflow fallback.
-   The portrait is the only flexible element: it grows into spare height and yields it to rewards.
-   Narrow portrait stacks banner over report; wide or landscape screens use banner | report. */
-.es2-dialog-result .es2-dialog-body{display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
-.es2-dialog-result .es2-dialog-actions{justify-content:center;margin-top:clamp(8px,1.8dvh,18px);padding-top:clamp(8px,1.8dvh,16px)}
-.es2-dialog-result .es2-dialog-actions button{flex:0 1 220px}
-.es2-dialog-result .es2-result{position:relative;display:flex;flex-direction:column;flex:1 1 auto;gap:clamp(8px,1.5dvh,14px);min-height:min-content;text-align:center}
-.es2-dialog-result .es2-result-banner{position:relative;display:flex;flex-direction:column;align-items:center;flex:1 1 clamp(136px,31dvh,300px);gap:2px;padding:clamp(6px,1.2dvh,12px) 10px;border:1px solid #c3a97d40;border-radius:12px;background:radial-gradient(ellipse 58% 52% at 50% 40%,#e4b26324,transparent 72%),#08121ecc;box-shadow:inset 0 1px #d9bb8726}
-.es2-tone-defeat .es2-result-banner{background:radial-gradient(ellipse 58% 52% at 50% 40%,#9d454536,transparent 72%),#08121ecc}
-/* Preferred size lives on the banner; a zero-basis portrait keeps the banner floor at portrait-min + status + mode. */
-.es2-dialog-result .es2-result-hero{position:relative;flex:1 1 0;width:100%;min-height:56px}
-.es2-dialog-result .es2-result-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 18px #000a)}
-.es2-dialog-result .es2-result-crown{position:absolute;top:6px;right:10px;z-index:2;font-size:clamp(1.6rem,4dvh,2.4rem);line-height:1;color:#e7bf80;text-shadow:0 0 20px #e4b26377}
-.es2-dialog-result .es2-result-status{flex:none;margin:4px 0 0;font:700 .75rem var(--es2-font-numeric), system-ui,sans-serif;letter-spacing:.13em;color:#e6c995}
-.es2-dialog-result .es2-result-mode{display:flex;align-items:center;justify-content:center;gap:5px;flex:none;min-width:0;max-width:100%;margin:0;font-size:.85rem;color:var(--es2-mode-accent,var(--es2-muted));overflow-wrap:anywhere;line-height:1.25}
+/* Expedition result: persistent account/actions, a dedicated portrait stage,
+   and a separately scrollable report on wide screens. Only the result dialog
+   opts into this layout; other dialogs retain their natural height. */
+.es2-backdrop-result>.es2-dialog-result{height:min(840px,calc(100dvh - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom))));padding:clamp(12px,1.5vw,20px);min-width:0}
+.es2-dialog-result .es2-dialog-header{align-items:center;gap:8px;margin-bottom:8px}
+.es2-dialog-result .es2-dialog-header h2{margin:0 0 3px;line-height:1.2}
+.es2-dialog-result .es2-dialog-header>div:first-child>p{margin:0;font-size:.8rem;line-height:1.35;overflow-wrap:anywhere}
+.es2-dialog-result .es2-dialog-header-actions{min-width:0;max-width:58%;gap:8px;justify-content:flex-end}
+.es2-dialog-result .es2-dialog-header .es2-result-mode{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:0 1 auto;min-width:0;margin:0;padding:0;border:0;background:none;color:var(--es2-mode-accent,var(--es2-muted));font-size:clamp(1rem,2.2vw,1.45rem);font-weight:800;line-height:1.18;text-align:right;overflow-wrap:anywhere}
 .es2-dialog-result .es2-result-mode>span:last-child{min-width:0}
-.es2-dialog-result .es2-result-mode-sigil{width:28px;font-size:17px}
-.es2-dialog-result .es2-result-report{display:flex;flex:none;flex-direction:column;justify-content:safe center;gap:clamp(8px,1.5dvh,12px);min-width:0}
-/* A hover detail must not recenter the report or dialog and move the trigger under the pointer. Keep natural content height and the existing body scrollport. */
-.es2-dialog-result .es2-result-report:has(.es2-result-skills){justify-content:flex-start}
-@media (hover:hover) and (pointer:fine) and (min-width:701px) and (min-height:521px){
-  .es2-backdrop-result>.es2-dialog-result:has(.es2-result-skills){
-    --result-top-gap:clamp(0px,calc((100dvh - 740px)/2),100px);
-    align-self:start;margin-block-start:var(--result-top-gap);
-    max-height:calc(100dvh - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)) - var(--result-top-gap));
-  }
-}
-.es2-dialog-result .es2-result-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,1dvh,10px);margin:0;text-align:left}
-.es2-dialog-result .es2-result-stats>div{gap:3px;padding:clamp(6px,1.2dvh,12px) clamp(7px,1vw,14px)}
-.es2-dialog-result .es2-result-stats b{font-size:clamp(.95rem,2.2dvh,1.25rem);white-space:nowrap}
-.es2-dialog-result .es2-result-stats small{min-width:0;font-size:.72rem}
-.es2-reward-strip{display:flex;flex-direction:column;align-items:center;gap:4px;padding:clamp(5px,1.1dvh,12px) 8px;border:1px solid #b5a06c7a;border-radius:10px;background:#4d3a2655}
+.es2-dialog-result .es2-result-mode-sigil{flex:none;width:clamp(44px,5vw,64px);font-size:24px}
+.es2-dialog-result .es2-result-skip{width:44px;min-width:44px;height:44px;flex:none}
+.es2-dialog-result .es2-result-account-dock{flex:0 0 auto;min-width:0;margin:0 0 8px}
+.es2-dialog-result .es2-result-account-dock:not(:has(*)){display:none}
+.es2-dialog-result .es2-result-cloud{margin:0}
+.es2-dialog-result .es2-dialog-body{display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;touch-action:auto;overscroll-behavior:contain;min-height:0}
+.es2-dialog-result .es2-dialog-actions{justify-content:center;gap:8px;margin-top:8px;padding-top:8px;flex-wrap:nowrap}
+.es2-dialog-result .es2-dialog-actions button{flex:0 1 240px;min-width:0;min-height:44px;padding:8px 12px}
+.es2-dialog-result .es2-result{position:relative;display:flex;flex-direction:column;flex:1 0 auto;gap:8px;min-height:min-content;text-align:center;min-width:0}
+.es2-dialog-result .es2-result-banner{position:relative;display:flex;flex-direction:column;align-items:stretch;flex:0 0 clamp(176px,34dvh,360px);min-width:0;min-height:0;padding:0;border:1px solid #c3a97d40;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse 60% 65% at 50% 45%,#e4b26324,transparent 82%),#08121ecc;box-shadow:inset 0 1px #d9bb8726}
+.es2-tone-defeat .es2-result-banner{background:radial-gradient(ellipse 60% 65% at 50% 45%,#9d454536,transparent 82%),#08121ecc}
+.es2-dialog-result .es2-result-hero{position:relative;flex:1 1 0;width:100%;min-height:0}
+.es2-dialog-result .es2-result-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;filter:drop-shadow(0 7px 12px #0009)}
+.es2-dialog-result .es2-result-crown{position:absolute;top:6px;right:8px;z-index:2;font-size:clamp(1.25rem,3.2dvh,2rem);line-height:1;color:#e7bf80;text-shadow:0 0 16px #e4b26377;pointer-events:none}
+.es2-dialog-result .es2-result-report{display:flex;flex:none;flex-direction:column;justify-content:flex-start;gap:8px;min-width:0;min-height:0}
+.es2-dialog-result .es2-result-report>*{flex-shrink:0}
+.es2-dialog-result .es2-result-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 8px;margin:0;text-align:left}
+.es2-dialog-result .es2-result-stats>div{gap:2px;min-width:0;padding:6px 8px}
+.es2-dialog-result .es2-result-stats b{font-size:clamp(1rem,2.2dvh,1.35rem);white-space:nowrap}
+.es2-dialog-result .es2-result-stats small{min-width:0;font-size:.76rem;line-height:1.25}
+.es2-reward-strip{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 8px;border:1px solid #b5a06c7a;border-radius:10px;background:#4d3a2655}
 .es2-reward-strip strong{color:#f9d596}
 .es2-reward-group{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 6px;margin:0}
 .es2-reward-group small{font:700 .72rem var(--es2-font-numeric), system-ui,sans-serif;color:var(--es2-muted)}
 .es2-reward-strip span{padding:1px 8px;border:1px solid #b5a06c55;border-radius:999px;background:#0e1b2bcc;font-size:.75rem;line-height:1.4}
-.es2-dialog-result .es2-result-cloud{margin:0}
 @media (min-width:640px){
-  .es2-dialog-result .es2-result{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:minmax(min-content,1fr);gap:clamp(10px,1.8vw,22px)}
-  .es2-dialog-result .es2-result-hero{flex-basis:clamp(96px,38dvh,340px)}
+  .es2-dialog-result .es2-result{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:minmax(0,1fr);flex:1 1 0;min-height:0;gap:12px;align-items:stretch}
+  .es2-dialog-result .es2-dialog-body{overflow-y:hidden}
+  .es2-dialog-result .es2-result-banner{align-self:stretch}
+  .es2-dialog-result .es2-result-report{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:1px 4px 1px 0;touch-action:auto}
   .es2-dialog-result .es2-victory-celebration{grid-column:1;grid-row:1}
 }
-/* Short or narrow screens: scoreboard ledger rows (label … value) instead of tall tiles. */
-@media (max-width:480px),(orientation:landscape) and (max-height:520px){
-  .es2-dialog-result .es2-result{gap:6px}
-  .es2-dialog-result .es2-result-report{gap:5px}
-  .es2-dialog-result .es2-result-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 6px}
-  .es2-dialog-result .es2-result-stats>div{flex-direction:row-reverse;justify-content:space-between;align-items:baseline;gap:6px;padding:1px 8px;border-radius:7px}
-  .es2-dialog-result .es2-result-stats b{font-size:.9rem;text-align:right}
-  .es2-dialog-result .es2-reward-strip{gap:3px;padding:4px 8px}
-  .es2-dialog-result .es2-reward-strip span{line-height:1.3}
-  .es2-dialog-result .es2-dialog-actions{margin-top:5px;padding-top:5px}
-  .es2-dialog-result .es2-result-hero{min-height:44px}
-  .es2-dialog-result .es2-result-banner{padding:4px 8px}
-  .es2-dialog-result .es2-result-status{margin-top:2px;letter-spacing:.08em}
-  .es2-dialog-result .es2-result-mode{font-size:.75rem}
-  .es2-dialog-result .es2-result-mode-sigil{width:22px;font-size:14px}
-  .es2-dialog-result .es2-dialog-actions button{flex:1 1 0;min-width:0;padding:.5rem .75rem}
-}
-@media (max-width:480px){
-  .es2-dialog-result .es2-dialog-header .es2-eyebrow{display:none}
-  .es2-dialog-result .es2-dialog-header h2{margin:0 0 4px;font-size:calc(1.2rem * var(--es2-ui-scale,1))}
-  .es2-dialog-result .es2-dialog-header p{font-size:.78rem;line-height:1.35}
-}
-/* 320-class phones: a long value plus a one-word label overflow a ledger row, so stack value over label. The header summary repeats time, kills and level from the stats, so drop it here. */
-@media (max-width:360px){
-  .es2-dialog-result .es2-dialog-header h2{font-size:calc(1.05rem * var(--es2-ui-scale,1))}
-  .es2-dialog-result .es2-dialog-header p{display:none}
-  .es2-dialog-result .es2-result-stats>div{flex-direction:column;align-items:stretch;gap:0;padding:2px 8px}
-  .es2-dialog-result .es2-result-stats b{text-align:left}
-}
-@media (orientation:landscape) and (max-height:520px){
-  .es2-dialog-result .es2-dialog-header>div:first-child{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px}
-  .es2-dialog-result .es2-dialog-header h2{margin:0}
-  .es2-dialog-result .es2-result{grid-template-columns:minmax(110px,.8fr) minmax(0,2.6fr)}
-  /* One flowing chip line: ember total, kind labels and unlock names share rows. */
-  .es2-dialog-result .es2-reward-strip{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:3px 6px}
-  .es2-dialog-result .es2-reward-group{display:contents}
-  .es2-dialog-result .es2-result-cloud{font-size:.75rem}
-  .es2-dialog-result .es2-result-cloud button{min-height:44px;padding:.3rem .8rem}
-}
-
-
-/* Handheld results are a dedicated viewport-sized screen, not a compressed
-   floating card. Reuse the modal's focus trap, tally and action slots. */
+/* Handheld results: retain safe areas and keep cloud/login and both exit
+   actions outside the scrollport. Portrait scrolls the complete report below
+   the chrome; landscape keeps the hero on screen while the report scrolls. */
 @media (max-width:700px),(orientation:landscape) and (max-height:520px),(pointer:coarse) and (max-width:1023px){
   .es2-backdrop-result{padding:0;background:#0a121c;backdrop-filter:none}
   .es2-backdrop-result .es2-dialog-result{
     width:100%;height:100dvh;max-height:none;min-width:0;border:0;border-radius:0;box-shadow:none;animation:none;
-    padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+    padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
     background:radial-gradient(ellipse at 50% 0%,#63503255,transparent 55%),linear-gradient(160deg,#15283a,#0a121c 72%);
   }
   .es2-backdrop-result .es2-dialog-result.es2-tone-defeat{background:radial-gradient(ellipse at 50% 0%,#743f4655,transparent 55%),linear-gradient(160deg,#222333,#0a121c 72%)}
   .es2-backdrop-result .es2-dialog-result::before{display:none}
-  .es2-backdrop-result .es2-dialog-header{margin-bottom:8px;gap:8px;align-items:center}
-  .es2-backdrop-result .es2-dialog-header h2{margin:0 0 4px;font-size:max(22px,calc(1.5rem * var(--es2-ui-scale,1)));line-height:1.2}
-  .es2-backdrop-result .es2-dialog-header p{display:block;font-size:max(12px,calc(.8rem * var(--es2-ui-scale,1)));line-height:1.35;overflow-wrap:anywhere}
+  .es2-backdrop-result .es2-dialog-header{margin-bottom:5px;gap:6px}
+  .es2-backdrop-result .es2-dialog-header h2{font-size:max(20px,calc(1.25rem * var(--es2-ui-scale,1)));line-height:1.2}
+  .es2-backdrop-result .es2-dialog-header>div:first-child>p{font-size:max(12px,calc(.75rem * var(--es2-ui-scale,1)));line-height:1.3}
   .es2-backdrop-result .es2-dialog-header .es2-eyebrow{display:none}
-  .es2-backdrop-result .es2-dialog-result .es2-dialog-body{padding:3px 0 8px}
-  .es2-backdrop-result .es2-dialog-result .es2-result{gap:12px}
-  .es2-backdrop-result .es2-dialog-result .es2-result-banner{flex:1 0 auto;min-width:0;gap:6px;padding:10px;border-radius:10px}
-  .es2-backdrop-result .es2-dialog-result .es2-result-hero{flex:1 1 0;min-height:clamp(120px,24dvh,270px)}
-  .es2-backdrop-result .es2-dialog-result .es2-result-status{font-size:max(14px,calc(.875rem * var(--es2-ui-scale,1)));line-height:1.25;letter-spacing:.06em}
-  .es2-backdrop-result .es2-dialog-result .es2-result-mode{font-size:max(13px,calc(.85rem * var(--es2-ui-scale,1)))}
-  .es2-backdrop-result .es2-dialog-result .es2-result-mode-sigil{width:28px}
-  .es2-backdrop-result .es2-dialog-result .es2-result-report{justify-content:flex-start;gap:10px}
-  .es2-backdrop-result .es2-dialog-result .es2-result-stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(8.5rem * var(--es2-ui-scale,1))),1fr));gap:8px}
-  .es2-backdrop-result .es2-dialog-result .es2-result-stats>div{
-    flex-direction:column;align-items:stretch;justify-content:center;gap:5px;padding:9px 8px;
-    min-height:66px;border:1px solid #a6b3c12e;border-radius:8px;background-color:#0e1b2b;
-  }
-  .es2-backdrop-result .es2-dialog-result .es2-result-stats b{font-size:max(18px,calc(1.125rem * var(--es2-ui-scale,1)));line-height:1.2;text-align:left;white-space:nowrap;transform-origin:left center}
-  .es2-backdrop-result .es2-dialog-result .es2-result-stats small{font-size:max(12px,calc(.78rem * var(--es2-ui-scale,1)));line-height:1.3;overflow-wrap:anywhere}
+  .es2-backdrop-result .es2-dialog-result .es2-result-account-dock{margin-bottom:6px}
+  .es2-backdrop-result .es2-dialog-result .es2-result-stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(7rem * var(--es2-ui-scale,1))),1fr));gap:4px 6px}
+  .es2-backdrop-result .es2-dialog-result .es2-result-stats>div{flex-direction:column;align-items:stretch;justify-content:center;gap:2px;padding:4px 6px;min-height:42px;border:1px solid #a6b3c12e;border-radius:6px;background-color:#0e1b2b}
+  .es2-backdrop-result .es2-dialog-result .es2-result-stats b{font-size:max(18px,calc(1.05rem * var(--es2-ui-scale,1)));line-height:1.2;text-align:left;white-space:nowrap;transform-origin:left center}
+  .es2-backdrop-result .es2-dialog-result .es2-result-stats small{font-size:max(12px,calc(.75rem * var(--es2-ui-scale,1)));line-height:1.25;overflow-wrap:anywhere}
   .es2-backdrop-result .es2-dialog-result .es2-result-highlight-label{font-size:max(11px,calc(.7rem * var(--es2-ui-scale,1)));white-space:normal}
-  .es2-backdrop-result .es2-dialog-result .es2-reward-strip{flex-direction:column;gap:7px;padding:12px 8px;border-radius:10px}
-  .es2-backdrop-result .es2-dialog-result .es2-reward-strip strong{font-size:max(15px,calc(.95rem * var(--es2-ui-scale,1)))}
-  .es2-backdrop-result .es2-dialog-result .es2-reward-strip .es2-result-ember-value{font-size:max(22px,calc(1.5rem * var(--es2-ui-scale,1)))}
-  .es2-backdrop-result .es2-dialog-result .es2-reward-group{display:flex}
-  .es2-backdrop-result .es2-dialog-result .es2-reward-group :is(small,span){font-size:max(12px,calc(.75rem * var(--es2-ui-scale,1)))}
-  .es2-backdrop-result .es2-dialog-result .es2-result-cloud{font-size:max(12px,calc(.8rem * var(--es2-ui-scale,1)))}
-  .es2-backdrop-result .es2-dialog-result .es2-dialog-actions{flex:0 0 auto;gap:8px;margin-top:0;padding-top:8px}
-  .es2-backdrop-result .es2-dialog-result .es2-dialog-actions button{flex:1 1 0;min-width:0;min-height:44px;padding:8px 6px;font-size:max(14px,calc(.9rem * var(--es2-ui-scale,1)));overflow-wrap:anywhere}
+  .es2-backdrop-result .es2-dialog-result .es2-reward-strip{gap:4px;padding:6px 8px}
+  .es2-backdrop-result .es2-dialog-result .es2-reward-strip .es2-result-ember-value{font-size:max(20px,calc(1.25rem * var(--es2-ui-scale,1)))}
+  .es2-backdrop-result .es2-dialog-result .es2-dialog-actions{flex:0 0 auto;gap:6px;margin-top:5px;padding-top:5px}
+  .es2-backdrop-result .es2-dialog-result .es2-dialog-actions button{flex:1 1 0;min-width:0;min-height:44px;padding:6px;font-size:max(14px,calc(.85rem * var(--es2-ui-scale,1)));overflow-wrap:anywhere}
 }
 @media (max-width:700px) and (orientation:portrait),(pointer:coarse) and (max-width:1023px) and (orientation:portrait){
-  .es2-backdrop-result .es2-dialog-result .es2-result{display:flex;flex-direction:column}
+  .es2-backdrop-result .es2-dialog-result .es2-dialog-body{overflow-y:auto}
+  .es2-backdrop-result .es2-dialog-result .es2-result{display:flex;flex-direction:column;flex:1 0 auto;min-height:min-content;gap:7px}
+  .es2-backdrop-result .es2-dialog-result .es2-result-banner{flex:0 0 clamp(180px,35dvh,380px)}
+  .es2-backdrop-result .es2-dialog-result .es2-result-report{overflow:visible;padding:0;flex:none}
+}
+@media (max-width:380px){
+  .es2-dialog-result .es2-dialog-header{flex-wrap:wrap}
+  .es2-dialog-result .es2-dialog-header-actions{flex:1 1 100%;max-width:none;justify-content:space-between;gap:4px}
+  .es2-dialog-result .es2-dialog-header .es2-result-mode{justify-content:flex-start;text-align:left;font-size:1rem}
+  .es2-dialog-result .es2-result-mode-sigil{width:44px}
 }
 @media (orientation:landscape) and (max-height:520px),(pointer:coarse) and (max-width:1023px) and (orientation:landscape){
-  .es2-backdrop-result .es2-dialog-result .es2-result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr);grid-template-rows:minmax(min-content,1fr);align-items:start;gap:10px}
-  .es2-backdrop-result .es2-dialog-result .es2-result-banner{align-self:start}
-  .es2-backdrop-result .es2-dialog-result .es2-result-hero{min-height:clamp(100px,38dvh,240px)}
-  .es2-backdrop-result .es2-dialog-result .es2-dialog-header>div:first-child{display:block}
+  .es2-dialog-result .es2-result-mode-sigil{width:44px}
+  .es2-dialog-result .es2-dialog-header .es2-result-mode{font-size:1.05rem}
+  .es2-backdrop-result .es2-dialog-result .es2-dialog-body{overflow-y:hidden}
+  .es2-backdrop-result .es2-dialog-result .es2-result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);grid-template-rows:minmax(0,1fr);flex:1 1 0;min-height:0;align-items:stretch;gap:7px}
+  .es2-backdrop-result .es2-dialog-result .es2-result-banner{align-self:stretch}
+  .es2-backdrop-result .es2-dialog-result .es2-result-report{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:0 4px 0 0;gap:5px;touch-action:auto}
+  .es2-backdrop-result .es2-dialog-result .es2-result-stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(6.4rem * var(--es2-ui-scale,1))),1fr))}
+  .es2-backdrop-result .es2-dialog-result .es2-result-stats>div{min-height:38px;padding:3px 5px}
+  .es2-backdrop-result .es2-dialog-result .es2-reward-strip{flex-direction:row;flex-wrap:wrap;justify-content:center}
+  .es2-backdrop-result .es2-dialog-result .es2-reward-group{display:contents}
   .es2-backdrop-result .es2-dialog-result .es2-dialog-actions button{flex:0 1 220px}
+}
+/* At extreme heights/large text, retain a usable body scrollport rather than
+   compress the portrait/report to zero. The account and actions remain fixed. */
+@media (orientation:landscape) and (max-height:300px){
+  .es2-backdrop-result .es2-dialog-result .es2-dialog-body{overflow-y:auto}
+  .es2-backdrop-result .es2-dialog-result .es2-result{flex:1 0 auto;min-height:160px;grid-template-rows:minmax(160px,1fr)}
+  .es2-backdrop-result .es2-dialog-result .es2-result-report{overflow:visible}
 }
 
 /* Monster dossiers share the hero stat tiles and the existing scrollable detail surface. */
@@ -1242,7 +1210,6 @@
 .es2-archive-art>img{display:block;width:100%;height:100%;min-width:0;min-height:0;max-height:100%;object-fit:contain;object-position:center}
 .es2-archive-atlas{display:block;width:min(100%,132px);aspect-ratio:1;background-position:left center;background-repeat:no-repeat}
 .es2-warlock-portrait{filter:hue-rotate(15deg) saturate(1.2)}
-.es2-archive-art>.es2-achievement-icon{width:64px;height:64px;margin:auto}
 @media(max-width:700px){.es2-archive-art{height:115px}.es2-archive-atlas{width:min(100%,115px)}}
 
 /* ES3 legendary choice: rotating gold foil rim, label shimmer and one shared Pixi aura layer (Es2LegendaryAura). */

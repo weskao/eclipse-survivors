@@ -1,0 +1,486 @@
+{
+  "schemaVersion": 1,
+  "releaseAdmission": false,
+  "layout": "6x1 horizontal",
+  "format": "RGBA native; Polytool towebp -c -q 96",
+  "assets": {
+    "crystal-sentinel": {
+      "review": "DEV_QA_PENDING",
+      "file": "crystal-sentinel-living@3x.webp",
+      "cell": 600,
+      "maxDisplay": 198,
+      "sources": {
+        "crystal0": {
+          "original": "crystal0.png",
+          "sha256": "b25a303512974cded62d5a7bc40ff3657205cc1b346444ff702872b123a3b49b",
+          "format": "PNG RGBA",
+          "size": [
+            1774,
+            887
+          ],
+          "columns": 2
+        },
+        "crystal1": {
+          "original": "crystal1.png",
+          "sha256": "0d8ba21117d82122dd154519389a590ae416e6fbd549b131c240a4303d44a539",
+          "format": "PNG RGBA",
+          "size": [
+            1774,
+            887
+          ],
+          "columns": 2
+        },
+        "crystal2": {
+          "original": "crystal2.png",
+          "sha256": "13795467baf2488eff7007a45eb07589de8d99dd4c91d607f04771a7ee55565f",
+          "format": "PNG RGBA",
+          "size": [
+            1774,
+            887
+          ],
+          "columns": 2
+        }
+      },
+      "frames": [
+        {
+          "name": "ready-a",
+          "source": "crystal0",
+          "sourceSize": [
+            887,
+            887
+          ],
+          "sourceSlot": 0,
+          "sourceBounds": [
+            97,
+            17,
+            811,
+            849
+          ],
+          "sourceScale": 0.668,
+          "sourceStanceAxisX": 448,
+          "groundY": 568,
+          "rect": [
+            0,
+            0,
+            600,
+            600
+          ],
+          "bounds": [
+            66,
+            12,
+            543,
+            568
+          ],
+          "rgbaSha256": "3024f009dbf98b728d7f8bd437b8a49ca8688058809e6833a7d44193d7f7e0e1"
+        },
+        {
+          "name": "ready-b",
+          "source": "crystal0",
+          "sourceSize": [
+            887,
+            887
+          ],
+          "sourceSlot": 1,
+          "sourceBounds": [
+            109,
+            18,
+            796,
+            848
+          ],
+          "sourceScale": 0.668,
+          "sourceStanceAxisX": 446,
+          "groundY": 570,
+          "rect": [
+            600,
+            0,
+            600,
+            600
+          ],
+          "bounds": [
+            75,
+            16,
+            534,
+            570
+          ],
+          "rgbaSha256": "9c90eff682c592d8b048d7e0332093603c971ac6b06f8159089d2c0987b0f1d8"
+        },
+        {
+          "name": "windup",
+          "source": "crystal1",
+          "sourceSize": [
+            887,
+            887
+          ],
+          "sourceSlot": 0,
+          "sourceBounds": [
+            70,
+            16,
+            829,
+            837
+          ],
+          "sourceScale": 0.668,
+          "sourceStanceAxisX": 442,
+          "groundY": 567,
+          "rect": [
+            1200,
+            0,
+            600,
+            600
+          ],
+          "bounds": [
+            53,
+            19,
+            558,
+            566
+          ],
+          "rgbaSha256": "8ba4818099107d07f938ddeb747b66213366e6619176252be1d14551f51566c2"
+        },
+        {
+          "name": "attack",
+          "source": "crystal1",
+          "sourceSize": [
+            887,
+            887
+          ],
+          "sourceSlot": 1,
+          "sourceBounds": [
+            65,
+            55,
+            838,
+            826
+          ],
+          "sourceScale": 0.668,
+          "sourceStanceAxisX": 447,
+          "groundY": 568,
+          "rect": [
+            1800,
+            0,
+            600,
+            600
+          ],
+          "bounds": [
+            45,
+            53,
+            561,
+            567
+          ],
+          "rgbaSha256": "d1692a7d5dff710aa43be2f24d2a2d8879e1a58337f6c67f006dc24102f9aa21"
+        },
+        {
+          "name": "recover",
+          "source": "crystal2",
+          "sourceSize": [
+            887,
+            887
+          ],
+          "sourceSlot": 0,
+          "sourceBounds": [
+            132,
+            27,
+            835,
+            859
+          ],
+          "sourceScale": 0.668,
+          "sourceStanceAxisX": 455,
+          "groundY": 569,
+          "rect": [
+            2400,
+            0,
+            600,
+            600
+          ],
+          "bounds": [
+            85,
+            14,
+            554,
+            568
+          ],
+          "rgbaSha256": "a4ea1f040e8880a5e436142ebee34e93a2ce9393b81a1742d49de03fee626a63"
+        },
+        {
+          "name": "phase",
+          "source": "crystal2",
+          "sourceSize": [
+            887,
+            887
+          ],
+          "sourceSlot": 1,
+          "sourceBounds": [
+            110,
+            15,
+            807,
+            858
+          ],
+          "sourceScale": 0.668,
+          "sourceStanceAxisX": 446,
+          "groundY": 570,
+          "rect": [
+            3000,
+            0,
+            600,
+            600
+          ],
+          "bounds": [
+            76,
+            7,
+            542,
+            569
+          ],
+          "rgbaSha256": "e7aef1c3964d2f1adb23c5b8f19d41fc9b98d96112d38868893eb61b0e1054ab"
+        }
+      ],
+      "sha256": "b3b122833a60c2492875800987f12c946e44f1c4c1f5a24a17137e79d5d9d2fd",
+      "bytes": 768656,
+      "preEncodePackedRgbaSha256": "e3481258c456b092e8da4a8107eabab8572e917a01e232e9608a061c6b53356f"
+    },
+    "berserker": {
+      "review": "DEV_QA_PENDING",
+      "file": "berserker-living@3x.webp",
+      "cell": 600,
+      "maxDisplay": 172,
+      "sources": {
+        "berserker0": {
+          "original": "berserker0.png",
+          "sha256": "e3d1546f8deb6cbbd744253bb778fc2c086554096e4cef5aaf82c4f49131d914",
+          "format": "PNG RGBA",
+          "size": [
+            1774,
+            887
+          ],
+          "columns": 2
+        },
+        "berfix": {
+          "original": "berfix.png",
+          "sha256": "bbfe71823f69e1d279cea13a1355e80913cf1ad5633fdabaef149d3cddfce1ed",
+          "format": "PNG RGBA",
+          "size": [
+            1254,
+            1254
+          ],
+          "columns": 1
+        },
+        "berserker1": {
+          "original": "berserker1.png",
+          "sha256": "30d59d1560b1de5c15480c4f32d70e826abee0c6214f8bb53ded9a22f28251a3",
+          "format": "PNG RGBA",
+          "size": [
+            1774,
+            887
+          ],
+          "columns": 2
+        },
+        "berserker2": {
+          "original": "berserker2.png",
+          "sha256": "dd7f124d9cf743a8ae33cd7761e5e2916da12f721b515a4c73dd6e709412ee08",
+          "format": "PNG RGBA",
+          "size": [
+            1774,
+            887
+          ],
+          "columns": 2
+        },
+        "berphase": {
+          "original": "berphase.png",
+          "sha256": "690f95f3b3cf8800d006fc70c784ecb372c917107a37715c3b9e206996a979bd",
+          "format": "PNG RGBA",
+          "size": [
+            1254,
+            1254
+          ],
+          "columns": 1
+        }
+      },
+      "frames": [
+        {
+          "name": "ready-a",
+          "source": "berserker0",
+          "sourceSize": [
+            887,
+            887
+          ],
+          "sourceSlot": 0,
+          "sourceBounds": [
+            28,
+            33,
+            852,
+            840
+          ],
+          "sourceScale": 0.62,
+          "sourceStanceAxisX": 438,
+          "groundY": 555,
+          "rect": [
+            0,
+            0,
+            600,
+            600
+          ],
+          "bounds": [
+            47,
+            55,
+            556,
+            555
+          ],
+          "rgbaSha256": "48eaf3670ee82147ead1d05450b93c488c76dd3f32e3ce2cfd33f4c145884a0b"
+        },
+        {
+          "name": "ready-b",
+          "source": "berserker0",
+          "sourceSize": [
+            887,
+            887
+          ],
+          "sourceSlot": 1,
+          "sourceBounds": [
+            13,
+            22,
+            867,
+            842
+          ],
+          "sourceScale": 0.62,
+          "sourceStanceAxisX": 417,
+          "groundY": 557,
+          "rect": [
+            600,
+            0,
+            600,
+            600
+          ],
+          "bounds": [
+            51,
+            49,
+            579,
+            556
+          ],
+          "rgbaSha256": "6582c6955636df05edc4aff4d1566480ef311d14e7264aef0e82f4751e214fa0"
+        },
+        {
+          "name": "windup",
+          "source": "berfix",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "sourceSlot": 0,
+          "sourceBounds": [
+            66,
+            73,
+            1164,
+            1183
+          ],
+          "sourceScale": 0.475,
+          "sourceStanceAxisX": 611,
+          "groundY": 558,
+          "rect": [
+            1200,
+            0,
+            600,
+            600
+          ],
+          "bounds": [
+            41,
+            32,
+            562,
+            557
+          ],
+          "rgbaSha256": "9658a7e6aef5098ca36abfc1c14aa24cc9c7060462df6e0e48b7e2d24f7dd90a"
+        },
+        {
+          "name": "attack",
+          "source": "berserker1",
+          "sourceSize": [
+            887,
+            887
+          ],
+          "sourceSlot": 1,
+          "sourceBounds": [
+            29,
+            131,
+            860,
+            852
+          ],
+          "sourceScale": 0.62,
+          "sourceStanceAxisX": 448,
+          "groundY": 553,
+          "rect": [
+            1800,
+            0,
+            600,
+            600
+          ],
+          "bounds": [
+            41,
+            106,
+            555,
+            553
+          ],
+          "rgbaSha256": "0f2176e014917ebf5d0ab8b069c6ae503b03093f7a74d03a372b48d44484e8de"
+        },
+        {
+          "name": "recover",
+          "source": "berserker2",
+          "sourceSize": [
+            887,
+            887
+          ],
+          "sourceSlot": 0,
+          "sourceBounds": [
+            49,
+            40,
+            847,
+            836
+          ],
+          "sourceScale": 0.62,
+          "sourceStanceAxisX": 434,
+          "groundY": 552,
+          "rect": [
+            2400,
+            0,
+            600,
+            600
+          ],
+          "bounds": [
+            62,
+            58,
+            556,
+            552
+          ],
+          "rgbaSha256": "3cfa2a387873569148ffc87004f5ab45e0919a2b5a1f0c5c1a85e034d6fcbf15"
+        },
+        {
+          "name": "phase",
+          "source": "berphase",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "sourceSlot": 0,
+          "sourceBounds": [
+            56,
+            131,
+            1184,
+            1097
+          ],
+          "sourceScale": 0.5,
+          "sourceStanceAxisX": 631,
+          "groundY": 553,
+          "rect": [
+            3000,
+            0,
+            600,
+            600
+          ],
+          "bounds": [
+            12,
+            70,
+            576,
+            553
+          ],
+          "rgbaSha256": "8320d44975237bdc578c71dbd5113639ee14a3759ac3cb28aad523ff46e884cc"
+        }
+      ],
+      "sha256": "9b4cba537cfec2148a6766501c5b75d2d0ecf44c9f6ed928bc07094e04c35e51",
+      "bytes": 687038,
+      "preEncodePackedRgbaSha256": "f685af30de05854e1da5e9a0da4fd388038ca1429006a4ba3c4f9a316266ca49"
+    }
+  }
+}

@@ -117,7 +117,11 @@ const presentedReward = computed(() => valuePresentation(preparedReward.value))
 <template>
   <Es2Dialog :active="active" :title="heading.text" :subtitle="subtitle" wide variant="result" :dismissible="false" :tone="victory ? 'victory' : 'defeat'">
     <template v-if="heading.icon" #title-leading><span class="es2-result-outcome-icon" data-result-outcome-icon :data-result-icon-revealing="revealing ? 'true' : undefined" aria-hidden="true">{{ heading.icon }}</span></template>
-    <template #header-actions><button type="button" class="es2-close es2-result-skip" :disabled="!revealing" :style="{ visibility: revealing ? 'visible' : 'hidden' }" :aria-label="t('跳過結算動畫')" :title="t('跳過結算動畫')" tabindex="-1" @pointerdown="rememberMouse" @pointercancel="cancelMousePress" @click="skipByMouse">»</button></template>
+    <template #header-actions>
+      <p v-if="result" class="es2-result-mode" :data-es2-mode-theme="result.mode"><Es2ModeSigil :mode="result.mode" class="es2-result-mode-sigil" /><span>{{ t(MODES[result.mode].label).split(' · ')[0] }}</span></p>
+      <button type="button" class="es2-close es2-result-skip" :disabled="!revealing" :style="{ visibility: revealing ? 'visible' : 'hidden' }" :aria-label="t('跳過結算動畫')" :title="t('跳過結算動畫')" tabindex="-1" @pointerdown="rememberMouse" @pointercancel="cancelMousePress" @click="skipByMouse">»</button>
+    </template>
+    <template #before-body><div class="es2-result-account-dock"><slot name="cloud" /></div></template>
     <div class="es2-result" :class="{ 'es2-result--victory': victory }" :data-result-revealing="revealing ? 'true' : undefined" @pointerdown="rememberMouse" @pointercancel="cancelMousePress" @click="skipByMouse">
       <div v-if="active && victory" class="es2-victory-celebration" data-es2-victory-celebration aria-hidden="true">
         <span class="es2-victory-halo"></span>
@@ -127,8 +131,6 @@ const presentedReward = computed(() => valuePresentation(preparedReward.value))
       <div class="es2-result-banner">
         <span class="es2-result-crown" aria-hidden="true">{{ victory ? '♛' : '⚔' }}</span>
         <div class="es2-result-hero"><HeroPortrait v-if="result" :hero-id="result.specializationId ?? result.hero" :alt="t('本次遠征英雄：{name}', { name: heroName })" /></div>
-        <p class="es2-result-status">{{ t(victory ? '✦ 勝利 · 黎明重現 ✦' : '✧ 戰敗 · 長夜未盡 ✧') }}</p>
-        <p v-if="result" class="es2-result-mode" :data-es2-mode-theme="result.mode"><Es2ModeSigil :mode="result.mode" class="es2-result-mode-sigil" /><span>{{ t(MODES[result.mode].label).split(' · ')[0] }}</span></p>
       </div>
       <div class="es2-result-report">
         <div class="es2-stat-strip es2-result-stats"><div v-for="(entry,index) in presentedStats" :key="entry.id" v-memo="[entry.text,entry.target,entry.title,entry.label,entry.highlight,entry.impact,index]" :data-result-stat="entry.id" :style="{ '--result-delay': Math.min(index,5)*16 + 'ms' }"><b class="es2-result-number tally-number" :aria-label="entry.target" :data-result-target="entry.target" :data-result-highlight="entry.highlight" :data-result-impact="entry.impact"><span class="es2-result-number-text tally-number-text">{{ entry.text }}</span></b><small>{{ entry.title }}<span v-if="entry.label" class="es2-result-highlight-label" :data-result-highlight-label="entry.highlight">{{ entry.label }}</span></small></div></div>
@@ -137,7 +139,6 @@ const presentedReward = computed(() => valuePresentation(preparedReward.value))
           <p v-if="rewards.newAchievements.length" class="es2-reward-group"><small>{{ t("新成就：") }}</small><span v-for="id in rewards.newAchievements" :key="id">{{ t(achievementNames.get(id) ?? id) }}</span></p>
           <p v-if="rewards.newCosmetics.length" class="es2-reward-group"><small>{{ t("新造型：") }}</small><span v-for="id in rewards.newCosmetics" :key="id">{{ t(cosmeticNames.get(id) ?? id) }}</span></p>
         </div>
-        <slot name="cloud" />
       </div>
     </div>
     <template #actions><slot name="actions"><button type="button" class="es2-primary" data-ui-sfx="managed" @click="emit('again')">{{ t("再次挑戰 ✦") }}</button><button type="button" class="es2-secondary" data-ui-sfx="managed" @click="emit('home')">{{ t("返回主選單") }}</button></slot></template>

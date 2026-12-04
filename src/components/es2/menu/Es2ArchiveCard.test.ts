@@ -106,3 +106,11 @@ it('shares the native themed action cursor and optional accent for actionable ar
   expect(css).toMatch(/@media \(forced-colors:active\)\{[^}]*\}[^}]*\[data-es2-context-card\][^}]*cursor:pointer!important/)
   expect(readFileSync('src/cursor-accent.ts','utf8')).toContain(selector)
 })
+
+it('uses the same responsive art dimensions for achievements as every other archive image', () => {
+  const css = readFileSync('src/styles/es2/menu.css', 'utf8')
+  expect(css).toMatch(/\.es2-archive-art\s*>\s*img\s*\{[^}]*width:100%;height:100%;[^}]*object-fit:contain/)
+  expect(css).toMatch(/\.es2-archive-art\s*\{[^}]*height:132px/)
+  expect(css).toMatch(/@media\(max-width:700px\)\{\.es2-archive-art\{height:115px\}/)
+  expect(css).not.toMatch(/[^{}]*\.es2-achievement-icon[^{}]*\{[^}]*(?:width|height)\s*:/)
+})

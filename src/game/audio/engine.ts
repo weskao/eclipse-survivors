@@ -8,13 +8,15 @@ import { createEs2Score } from './es2/score'
 import type { BossId } from '../content/bosses/definitions'
 import { ATTACK_PRESENTATION } from '../content/bosses/attack-presentation'
 import { createBossAttackAudio } from './boss-attacks'
+import { renderLowHealthSample } from './low-health-sample'
 import { NOISE_CUES, SFX_COOLDOWN, SFX_CUES, milestoneTones, treasureTones, treasureClaimTones } from './sfx'
 import { isHurtCue, renderHurtSample, type HurtCue } from './hurt-samples'
 import { hallCueKey, renderHallCue, type HallCue } from './hall-upgrade-sample'
 import { renderHeroSelectSample } from './hero-select-sample'
 import { isLegendaryCue, renderLegendaryCue, type LegendaryCue } from './legendary-sample'
 import { BOSS_PHASE_PALETTE, renderBossPhaseSample } from './boss-phase-sample'
-import { isBattleMusicMode, type AudioSystem, type BgmElement, type CombatIntensity, type SettingsStorage } from './types'
+import { renderBossDeathSample } from './boss-death-sample'
+import { isBattleMusicMode, type AudioSystem, type BattleMood, type BgmElement, type CombatIntensity, type SettingsStorage } from './types'
 
 // Minimal structural slice of the Web Audio API actually used, so a fake can stand in for it.
 export interface AudioParamLike {
@@ -65,6 +67,7 @@ export interface AudioSystemOptions {
   /** Pre-rendered title music; when omitted, retain the legacy synth for tests/fallback. */
   menuBgm?: BgmElement
   bossTracks?: Partial<Record<BossId, readonly [string, string, string]>>
+  battleTracks?: Partial<Record<BattleMood, string>>
   warningTrack?: string
   /** Pre-rendered, non-looping victory theme (falls back to ES2 synthesis on load error). */
   victoryTrack?: string
@@ -107,13 +110,14 @@ const defaultStorage = (): SettingsStorage | null => {
 
 const MUSIC_GAIN = 0.65
 const SFX_GAIN = 0.52
-// Raise the expedition mix together to preserve the music/SFX balance.
+// Keep the established SFX headroom; raise only the expedition music further.
 const BATTLE_GAIN = 1.25
+const BATTLE_MUSIC_GAIN = 1.5
 const clampVolume = (value: number, fallback: number): number =>
   Number.isFinite(value) ? Math.max(0, Math.min(100, Math.round(value))) : fallback
 const HERO_CAST_CUES = ['knight-special', 'ranger-special', 'wizard-special', 'shadowblade-special', 'spirit-summoner-special', 'crimson-paladin-special', 'crimson-paladin-retribution'] as const
 const MAX_SFX_PER_100MS = 8
-const ESSENTIAL_SFX: ReadonlySet<SfxCue> = new Set(['start', 'pause', 'resume', 'upgrade', 'level', 'hurt', 'hurt-heavy', 'hurt-critical', 'hurt-extreme', 'boss', 'bossStagger', 'bossDefeat', 'boss-phase-2', 'boss-phase-3', 'victory', 'defeat', 'killStreak', 'evolution', 'legendaryReveal', 'legendaryClaim',
+const ESSENTIAL_SFX: ReadonlySet<SfxCue> = new Set(['low-health', 'start', 'pause', 'resume', 'upgrade', 'level', 'hurt', 'hurt-heavy', 'hurt-critical', 'hurt-extreme', 'boss', 'bossStagger', 'bossDefeat', 'boss-phase-2', 'boss-phase-3', 'victory', 'defeat', 'killStreak', 'evolution', 'legendaryReveal', 'legendaryClaim',
   ...HERO_CAST_CUES])
 
 export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
@@ -139,9 +143,11 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
   let intensity: CombatIntensity = 'calm'
   let warningMix = false
   let noiseBuffer: BufferLike | null = null
-  const foleyBuffers = new Map<HurtCue | LegendaryCue | 'hero-select', BufferLike>()
+  const foleyBuffers = new Map<HurtCue | LegendaryCue | 'hero-select' | 'low-health', BufferLike>()
   const hallBuffers = new Map<HallCue, BufferLike>()
   const phaseBuffers = new Map<string, BufferLike>()
+  const deathBuffers = new Map<string, BufferLike>()
+  const pendingDeathBuffers = new Set<string>()
   let hallReward: { source: BufferSourceLike; gain: GainLike; endsAt: number } | null = null
   const heroCastBuffers = new Map<SfxCue, BufferLike>()
   // A cast belongs to the expedition, not the transient gameplay screen. Track both
@@ -225,7 +231,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
   }
 
   const mixGain = (): number => isBattleMusicMode(mode) ? BATTLE_GAIN : 1
-  const musicLevel = (): number => musicOn ? MUSIC_GAIN * mixGain() * musicVolume / 100 : 0
+  const musicLevel = (): number => musicOn ? MUSIC_GAIN * (isBattleMusicMode(mode) ? BATTLE_MUSIC_GAIN : 1) * musicVolume / 100 : 0
   const sfxLevel = (): number => sfxOn ? SFX_GAIN * mixGain() * sfxVolume / 100 : 0
   const setMode = (next: GameMode): void => {
     const previousGain = mixGain()
@@ -238,15 +244,15 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
   const menuLevel = (): number => 0.78 * musicVolume / 100
 
   const mp3Level = (): number =>
-    (intensity === 'boss' && isBattleMusicMode(mode) ? 0 :
-      warningMix && isBattleMusicMode(mode) ? 0.12 :
-      intensity === 'combat' && isBattleMusicMode(mode) ? 0.35 : 0.38) * mixGain() * musicVolume / 100
+    (isBattleMusicMode(mode)
+      ? intensity === 'boss' ? 0 : warningMix ? 0.12 : intensity === 'combat' ? 0.56 : 0.60
+      : 0.38) * mixGain() * musicVolume / 100
 
   bgm.volume = mp3Level()
   if (menuBgm) menuBgm.volume = menuLevel()
 
   const activeTrack = (): BgmElement | undefined =>
-    externalScoreActive ? undefined : mode === 'menu' ? menuBgm : isBattleMusicMode(mode) ? bgm : undefined
+    externalScoreActive ? undefined : mode === 'menu' ? menuBgm : isBattleMusicMode(mode) && (!opts.battleTracks || !ac) ? bgm : undefined
 
   const playScore = (): void => {
     const track = activeTrack()
@@ -337,7 +343,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
         sfxLast.clear()
         recentSfx.length = 0
         noiseBuffer = null
-        foleyBuffers.clear(); phaseBuffers.clear(); hallBuffers.clear(); hallReward = null
+        foleyBuffers.clear(); phaseBuffers.clear(); deathBuffers.clear(); pendingDeathBuffers.clear(); hallBuffers.clear(); hallReward = null
         master = ac.createGain()
         master.gain.value = sfxLevel()
         master.connect(ac.destination)
@@ -370,6 +376,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
           pendingSfx.clear()
         })
       }
+      if (opts.battleTracks && isBattleMusicMode(mode) && ac && !bgm.paused) bgm.pause()
       playScore()
       cinematic.sync()
       if (recovering && ac && resultScene) resultScore.resume(ac.currentTime)
@@ -422,6 +429,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
       if (active) { bgm.pause(); menuBgm?.pause() }
       else playScore()
     },
+    ...(opts.battleTracks ? { setBattleMood(mood: BattleMood) { cinematic.battle(mood) } } : {}),
     get musicOn() { return musicOn },
     get sfxOn() { return sfxOn },
     get musicVolume() { return musicVolume },
@@ -478,7 +486,23 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
       warningMix = seconds !== null && seconds > 0 && seconds <= 15
       cinematic.warning(seconds)
     },
-    prepareBossAttackAudio(id) { bossAttacks.prepare(id) },
+    prepareBossAttackAudio(id) {
+      bossAttacks.prepare(id)
+      const ctx = ac
+      if (!ctx || !id || deathBuffers.has(id) || pendingDeathBuffers.has(id)) return
+      pendingDeathBuffers.add(id)
+      // Prepare ahead of the fatal hit, never render the PCM on the combat frame.
+      setTimeout(() => {
+        if (ac !== ctx) return
+        pendingDeathBuffers.delete(id)
+        try {
+          const pcm = renderBossDeathSample(id, ctx.sampleRate)
+          const buffer = ctx.createBuffer(1, pcm.length, ctx.sampleRate)
+          buffer.getChannelData(0).set(pcm)
+          deathBuffers.set(id, buffer)
+        } catch { /* immediate finite fallback on defeat */ }
+      }, 0)
+    },
     playBossAttack(id, stage) { bossAttacks.play(id, stage) },
     cancelBossAttackAudio() { bossAttacks.cancel() },
     playSfx(cue, milestone) {
@@ -503,6 +527,25 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
       if (recentSfx.length >= MAX_SFX_PER_100MS && !ESSENTIAL_SFX.has(cue)) return
       recentSfx.push(now)
       sfxLast.set(cue, now)
+      if (cue === 'bossDefeat' && milestone !== undefined && master) {
+        const id = BOSS_PHASE_PALETTE[milestone]
+        const buffer = id && deathBuffers.get(id)
+        if (buffer) {
+          try {
+            const source = ctx.createBufferSource()
+            source.buffer = buffer; source.loop = false
+            source.connect(master); source.start(now)
+            return
+          } catch { /* immediate finite fallback */ }
+        }
+        // Identity-specific fallback when the prewarm has not completed.
+        const roots = [36, 55, 31, 50]
+        const root = roots[milestone] ?? 52
+        tone(root, now, .43, .075, 'triangle')
+        tone(root + 12, now + .13, .54, .045, 'sine')
+        tone(root + (milestone === 1 ? 31 : 19), now + .27, .64, .027, 'sine')
+        return
+      }
       if ((cue === 'boss-phase-2' || cue === 'boss-phase-3') && master) {
         try {
           const boss = BOSS_PHASE_PALETTE[milestone ?? 0] ?? BOSS_PHASE_PALETTE[0]
@@ -521,11 +564,12 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
           return
         } catch { /* finite layered fallback below */ }
       }
-      if ((cue === 'hero-select' || isHurtCue(cue) || isLegendaryCue(cue)) && master) {
+      if ((cue === 'low-health' || cue === 'hero-select' || isHurtCue(cue) || isLegendaryCue(cue)) && master) {
         try {
           let buffer = foleyBuffers.get(cue)
           if (!buffer) {
-            const pcm = cue === 'hero-select' ? renderHeroSelectSample(ctx.sampleRate)
+            const pcm = cue === 'low-health' ? renderLowHealthSample(ctx.sampleRate)
+              : cue === 'hero-select' ? renderHeroSelectSample(ctx.sampleRate)
               : isLegendaryCue(cue) ? renderLegendaryCue(ctx.sampleRate, cue) : renderHurtSample(cue, ctx.sampleRate)
             buffer = ctx.createBuffer(1, pcm.length, ctx.sampleRate)
             buffer.getChannelData(0).set(pcm)
@@ -628,6 +672,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
       }
       if (!isBattleMusicMode(mode)) return
       cinematic.sync()
+      if (opts.battleTracks && (cinematic.playingExpedition || cinematic.playingBoss)) return
       if (intensity === 'boss' && !cinematic.playingBoss) {
         if (fallbackBossId) bossScore.schedule(ctx.currentTime, tone)
         else battle.schedule(ctx.currentTime, tone)
@@ -637,13 +682,17 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
       if (!bgm.paused) {
         const target = mp3Level()
         const delta = target - bgm.volume
-        if (Math.abs(delta) > 0.001) bgm.volume += Math.sign(delta) * Math.min(Math.abs(delta), 0.012)
+        if (Math.abs(delta) > 0.001) bgm.volume += Math.sign(delta) * Math.min(Math.abs(delta), 0.02)
       }
     },
     onScreen(nextMode: GameMode) {
       const previous = mode
       if (previous !== nextMode && !(isBattleMusicMode(previous) && isBattleMusicMode(nextMode))) pendingSfx.clear()
       setMode(nextMode)
+      if (opts.battleTracks) {
+        if (mode === 'menu' || mode === 'result') cinematic.battle(null)
+        else if (isBattleMusicMode(mode) && previous === 'menu') cinematic.battle('exploration')
+      }
       // Level-up, treasure, pause/settings and result overlays must never truncate a cast.
       // Only leaving the expedition for Home cancels it (explicit mute/OS teardown are separate).
       if (mode === 'menu') { stopHeroCast(); bossAttacks.prepare(null) }
@@ -746,7 +795,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
       stopHeroCast()
       bossAttacks.prepare(null)
       heroCastBuffers.clear()
-      foleyBuffers.clear(); phaseBuffers.clear(); hallBuffers.clear(); hallReward = null
+      foleyBuffers.clear(); phaseBuffers.clear(); deathBuffers.clear(); pendingDeathBuffers.clear(); hallBuffers.clear(); hallReward = null
       ac?.close().catch(() => {})
       ac = null
       master = null
