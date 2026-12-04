@@ -116,6 +116,7 @@ export function tickWorld(s: GameState, dt: number, hooks: GameHooks): void {
   }
   for (const event of s.events) {
     if (Math.hypot(event.x - hero.x, event.y - hero.y) > 39) continue
+    if (event.kind === 'chest' && hooks.canCollectTreasure && !hooks.canCollectTreasure(s)) continue
     if (activateEvent(s, event.kind, hooks, event.id, event.tier)) event.expiresAt = -1
     if (s.mode !== 'play') break
   }

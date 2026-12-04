@@ -1553,3 +1553,58 @@ it.each([true, false])('captures only acquired relics at real settlement (victor
   engine.start()
   expect(engine.ui.resultRelics).toEqual([])
 })
+
+
+describe('cast-safe reward and danger audio regression', () => {
+  it.each(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'] as const)('reserves a chest during %s Q and presents it before queued levels', id => {
+    engine.selectHero(id)
+    engine.selectRunMode('standard')
+    engine.start()
+    const s = engine.state, hero = s.hero!
+    s.mobs = []; s.events = []; s.spawnT = 100; s.nextEventAt = Infinity
+    const duration = COMBAT_FX_BY_KIND.get(`hero-${id}`)!.duration
+    expect(engine.activateHeroSpecial()).toBe(true)
+    engine.testApi.level()
+    s.events = [{ id: 1, kind: 'chest', x: hero.x, y: hero.y, expiresAt: s.time + 30 }]
+    engine.advance(.016)
+    expect(engine.ui.mode).toBe('play')
+    expect(engine.ui.specialChoice).toBeNull()
+    expect(inventorySnapshot(s).pending?.chestId).toBe(1)
+    expect(audio.cues).not.toContain('treasureReveal')
+    while (s.time + .033 < duration - .05) {
+      engine.advance(.033)
+      expect(engine.ui.mode).toBe('play')
+    }
+    for (let i = 0; i < 8 && engine.ui.mode === 'play'; i++) engine.advance(.033)
+    expect(engine.ui.mode).toBe('level')
+    expect(engine.ui.specialChoice?.items).toHaveLength(3)
+    expect(audio.cues.filter(cue => cue === 'treasureReveal')).toHaveLength(1)
+    engine.chooseTreasure(engine.ui.specialChoice!.items[0]!.id)
+    expect(engine.ui.mode).toBe('level')
+    expect(engine.ui.upgrades).toHaveLength(3)
+    engine.chooseUpgrade(engine.ui.upgrades[0]!.id)
+    expect(engine.ui.mode).toBe('play')
+    expect(s.levelQueue).toBe(0)
+  })
+
+  it('plays danger cue only on each actual entry, not on continued low HP or pause', () => {
+    engine.start()
+    const s = engine.state, hero = s.hero!
+    s.mobs = []; s.events = []; s.spawnT = 100; s.nextEventAt = Infinity
+    const count = () => audio.cues.filter(cue => cue === 'low-health').length
+    hero.hp = hero.max * .1
+    engine.advance(.016)
+    expect(count()).toBe(1)
+    hero.hp = hero.max * .05
+    engine.advance(.016)
+    engine.togglePause()
+    engine.togglePause()
+    engine.advance(.016)
+    expect(count()).toBe(1)
+    hero.hp = hero.max
+    engine.advance(.016)
+    hero.hp = hero.max * .1
+    engine.advance(.016)
+    expect(count()).toBe(2)
+  })
+})

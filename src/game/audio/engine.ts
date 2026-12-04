@@ -8,6 +8,7 @@ import { createEs2Score } from './es2/score'
 import type { BossId } from '../content/bosses/definitions'
 import { ATTACK_PRESENTATION } from '../content/bosses/attack-presentation'
 import { createBossAttackAudio } from './boss-attacks'
+import { renderLowHealthSample } from './low-health-sample'
 import { NOISE_CUES, SFX_COOLDOWN, SFX_CUES, milestoneTones, treasureTones, treasureClaimTones } from './sfx'
 import { isHurtCue, renderHurtSample, type HurtCue } from './hurt-samples'
 import { hallCueKey, renderHallCue, type HallCue } from './hall-upgrade-sample'
@@ -106,7 +107,7 @@ const clampVolume = (value: number, fallback: number): number =>
   Number.isFinite(value) ? Math.max(0, Math.min(100, Math.round(value))) : fallback
 const HERO_CAST_CUES = ['knight-special', 'ranger-special', 'wizard-special', 'shadowblade-special', 'spirit-summoner-special', 'crimson-paladin-special', 'crimson-paladin-retribution'] as const
 const MAX_SFX_PER_100MS = 8
-const ESSENTIAL_SFX: ReadonlySet<SfxCue> = new Set(['start', 'pause', 'resume', 'upgrade', 'level', 'hurt', 'hurt-heavy', 'hurt-critical', 'hurt-extreme', 'boss', 'bossStagger', 'bossDefeat', 'boss-phase-2', 'boss-phase-3', 'victory', 'defeat', 'killStreak', 'evolution', 'legendaryReveal', 'legendaryClaim',
+const ESSENTIAL_SFX: ReadonlySet<SfxCue> = new Set(['low-health', 'start', 'pause', 'resume', 'upgrade', 'level', 'hurt', 'hurt-heavy', 'hurt-critical', 'hurt-extreme', 'boss', 'bossStagger', 'bossDefeat', 'boss-phase-2', 'boss-phase-3', 'victory', 'defeat', 'killStreak', 'evolution', 'legendaryReveal', 'legendaryClaim',
   ...HERO_CAST_CUES])
 
 export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
@@ -132,7 +133,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
   let intensity: CombatIntensity = 'calm'
   let warningMix = false
   let noiseBuffer: BufferLike | null = null
-  const foleyBuffers = new Map<HurtCue | LegendaryCue | 'hero-select', BufferLike>()
+  const foleyBuffers = new Map<HurtCue | LegendaryCue | 'hero-select' | 'low-health', BufferLike>()
   const hallBuffers = new Map<HallCue, BufferLike>()
   const phaseBuffers = new Map<string, BufferLike>()
   let hallReward: { source: BufferSourceLike; gain: GainLike; endsAt: number } | null = null
@@ -514,11 +515,12 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
           return
         } catch { /* finite layered fallback below */ }
       }
-      if ((cue === 'hero-select' || isHurtCue(cue) || isLegendaryCue(cue)) && master) {
+      if ((cue === 'low-health' || cue === 'hero-select' || isHurtCue(cue) || isLegendaryCue(cue)) && master) {
         try {
           let buffer = foleyBuffers.get(cue)
           if (!buffer) {
-            const pcm = cue === 'hero-select' ? renderHeroSelectSample(ctx.sampleRate)
+            const pcm = cue === 'low-health' ? renderLowHealthSample(ctx.sampleRate)
+              : cue === 'hero-select' ? renderHeroSelectSample(ctx.sampleRate)
               : isLegendaryCue(cue) ? renderLegendaryCue(ctx.sampleRate, cue) : renderHurtSample(cue, ctx.sampleRate)
             buffer = ctx.createBuffer(1, pcm.length, ctx.sampleRate)
             buffer.getChannelData(0).set(pcm)
