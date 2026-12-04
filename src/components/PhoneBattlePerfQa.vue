@@ -74,7 +74,7 @@ textarea {
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
-  font: 1rem monospace;
+  font: 1rem var(--es2-font-numeric), monospace;
   padding: .5rem;
   color: #fff;
   background: #171721;
