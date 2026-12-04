@@ -88,7 +88,7 @@ def scene_background(images,size):
     return c
 
 def maskable_icon(icon):
-    # Preserve all six class emblems; extend the dark backdrop for Android masks.
+    # Preserve the approved eclipse sword artwork; extend the dark backdrop for Android masks.
     base=Image.blend(icon.filter(ImageFilter.GaussianBlur(36)),Image.new('RGB',(512,512),(12,9,23)),.78)
     inset=icon.resize((384,384),RESAMPLE)
     mask=Image.new('L',(384,384),0)

@@ -8,6 +8,7 @@ import { chromium } from 'playwright'
 const bosses = ['abyss-monarch', 'frost-sovereign', 'infernal-titan', 'eclipse-seraph']
 const target = new URL(process.env.PREVIEW_URL ?? 'http://127.0.0.1:4174/')
 target.searchParams.set('es4HeroRigQa', '1')
+target.searchParams.set('es4BossRigManualQa', '1')
 target.searchParams.set('es4BossDeathQa', '1')
 const output = process.env.BOSS_RIG_QA_OUTPUT ?? 'artifacts/es4-boss-rig-death'
 const selected = process.env.BOSS_RIG_QA_ID ? [process.env.BOSS_RIG_QA_ID] : bosses

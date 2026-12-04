@@ -1,4 +1,6 @@
 import type { HeroId } from '../types'
+import type { drawHeroReviewCape, isHeroReviewCape } from './hero-review-cape'
+import type { createDirectionalReviewRun } from './hero-run-projection'
 import type { HeroAnimation, HeroPose } from './animation'
 import type { Ctx2D } from './ctx'
 import { sampleGait, type GaitPose } from './gait'
@@ -9,6 +11,7 @@ type RigPose = HeroPose | 'special' | 'windup' | 'hold'
 type AngularTrack = ReadonlyArray<readonly [phase: number, radians: number]>
 type Joint = 'torso' | 'head' | 'cloth' | 'weapon-arm' | 'forearm' | 'weapon' | 'thigh' | 'shin' | 'foot'
 interface Bone {
+  readonly name?: string
   /** Parent and rest pivot in the untrimmed canonical reference image. */
   readonly parent: number
   readonly role: Joint
@@ -26,6 +29,8 @@ interface Bone {
   readonly bowstring?: { readonly upper: Point; readonly lower: Point; readonly drawHand: number }
   /** Authored local offsets from rest, sampled at the game's actual visual phase. */
   readonly angles?: Readonly<Partial<Record<RigPose, AngularTrack>>>
+  /** QA-only projected limb or cloth depth, in local Y, using the same continuous run phase. */
+  readonly runDepthScale?: ReadonlyArray<readonly [phase: number, scale: number]>
 }
 
 export interface HeroRigClip {
@@ -45,7 +50,8 @@ export interface HeroRigClip {
   readonly bones: readonly Bone[]
 }
 
-type Transform = { x: number; y: number; rotation: number }
+type Transform = { x: number; y: number; rotation: number; depthScale: number }
+type ReviewCape = { draw: typeof drawHeroReviewCape; select: typeof isHeroReviewCape }
 type PreparedAngles = ReadonlyMap<RigPose, ReadonlyArray<Float64Array | undefined>>
 const rigPoses = new Set<RigPose>(['idle', 'run', 'attack', 'cast', 'dash', 'hurt', 'death', 'victory',
   'special', 'windup', 'hold'])
@@ -65,7 +71,7 @@ function validBowstring(bone: Bone, clip: HeroRigClip, index: number): boolean {
 }
 
 
-function prepareAngularTrack(value: unknown, pose: RigPose): Float64Array | undefined {
+function prepareTrack(value: unknown, pose: RigPose, minValue = -Math.PI / 2, maxValue = Math.PI / 2): Float64Array | undefined {
   if (!Array.isArray(value) || value.length < 2 || value.length > 16) return
   const keys = new Float64Array(value.length * 2)
   for (let i = 0; i < value.length; i++) {
@@ -73,7 +79,7 @@ function prepareAngularTrack(value: unknown, pose: RigPose): Float64Array | unde
     if (!Array.isArray(key) || key.length !== 2) return
     const [phase, radians] = key
     if (!Number.isFinite(phase) || phase < 0 || phase > 1 || (i > 0 && phase <= keys[(i - 1) * 2]!) ||
-      !Number.isFinite(radians) || Math.abs(radians) > Math.PI / 2) return
+      !Number.isFinite(radians) || radians < minValue || radians > maxValue) return
     keys[i * 2] = phase
     keys[i * 2 + 1] = radians
   }
@@ -82,7 +88,7 @@ function prepareAngularTrack(value: unknown, pose: RigPose): Float64Array | unde
   return keys
 }
 
-function sampleAngularTrack(keys: Float64Array, phase: number): number {
+function sampleTrack(keys: Float64Array, phase: number): number {
   if (phase <= 0) return keys[1]!
   if (phase >= 1) return keys[keys.length - 1]!
   let low = 0, high = keys.length / 2 - 1
@@ -115,6 +121,7 @@ function prepare(clip: HeroRigClip) {
   const visited = new Uint8Array(bones.length)
   const order: number[] = []
   const angles = new Map<RigPose, Array<Float64Array | undefined>>()
+  const runDepth = new Array<Float64Array | undefined>(bones.length)
   function visit(index: number): boolean {
     const bone = bones[index]
     if (!bone || visited[index] === 1) return false
@@ -135,12 +142,19 @@ function prepare(clip: HeroRigClip) {
       const [drawWidth, drawHeight] = bone.drawSize ?? [w, h]
       if (clip.native3x && (w < 3 * (drawWidth * sx) || h < 3 * (drawHeight * sy))) return false
     }
+    if (bone.runDepthScale !== undefined) {
+      const cloth = bone.role === 'cloth' && bone.rect !== undefined
+      if (!reviewNative || !poses.has('run') || (!cloth && bone.role !== 'thigh' && bone.role !== 'shin')) return false
+      const track = prepareTrack(bone.runDepthScale, 'run', cloth ? .70 : .82, 1.08)
+      if (!track) return false
+      runDepth[index] = track
+    }
     if (bone.angles !== undefined) {
       if (!bone.angles || typeof bone.angles !== 'object' || Array.isArray(bone.angles)) return false
       for (const [pose, track] of Object.entries(bone.angles)) {
         const key = pose as RigPose
         if (!poses.has(key)) return false
-        const prepared = prepareAngularTrack(track, key)
+        const prepared = prepareTrack(track, key)
         if (!prepared) return false
         let byBone = angles.get(key)
         if (!byBone) angles.set(key, byBone = new Array<Float64Array | undefined>(bones.length))
@@ -158,7 +172,7 @@ function prepare(clip: HeroRigClip) {
         clip.hero !== 'ranger' && clip.hero !== 'wizard' && clip.hero !== 'spirit-summoner')) ||
       bones.filter(b => b.bowstring !== undefined).length > 1 ||
       !bones.every((b, i) => validBowstring(b, clip, i) && visit(i))) return null
-  return { clip, order, angles }
+  return { clip, order, angles, runDepth }
 }
 
 function localAngle(bone: Bone, anim: HeroAnimation, gait: GaitPose | null, travel: number): number {
@@ -223,9 +237,9 @@ function paintBowstring(ctx: Ctx2D, frame: Transform, bone: Bone,
   ctx.restore()
 }
 
-function createPlayer(clip: HeroRigClip, order: readonly number[], authoredAngles: PreparedAngles) {
+function createPlayer(clip: HeroRigClip, order: readonly number[], authoredAngles: PreparedAngles, runDepth: readonly (Float64Array | undefined)[], continuousRunPrep: boolean, reviewRangerVolley: boolean, directionalRun?: ReturnType<typeof createDirectionalReviewRun>, reviewCape?: ReviewCape) {
   const { bones } = clip
-  const world: Transform[] = bones.map(() => ({ x: 0, y: 0, rotation: 0 }))
+  const world: Transform[] = bones.map(() => ({ x: 0, y: 0, rotation: 0, depthScale: 1 }))
   const angles = new Float64Array(bones.length)
   const from = new Float64Array(bones.length)
   const travel = travelAxes[clip.direction]!
@@ -240,8 +254,25 @@ function createPlayer(clip: HeroRigClip, order: readonly number[], authoredAngle
   let start = -Infinity
   let blendSeconds = .10
   let previousPose: RigPose | undefined
+  let wasRunning = false
+  let runSince = 0, visualRunPhase = 0, releaseSince = -Infinity
 
-  function paint(ctx: Ctx2D, image: HTMLImageElement, anim: HeroAnimation, clock: number, pose: RigPose, trackPhase: number): Point | undefined {
+  function paint(ctx: Ctx2D, image: HTMLImageElement, anim: HeroAnimation, clock: number, pose: RigPose, trackPhase: number, continuingReviewRun = false, travelWind?: Point): Point | undefined {
+    const sameStride = continuousRunPrep && wasRunning && anim.pose === 'run'
+    const running = anim.pose === 'run'
+    if (directionalRun || reviewCape) {
+      const recent = Number.isFinite(lastClock) && clock >= lastClock && clock - lastClock <= .25
+      if (!recent) releaseSince = -Infinity
+      if (running) {
+        if (!wasRunning || !recent) runSince = continuingReviewRun ? clock - .10 : clock
+        visualRunPhase = anim.phase
+      } else if (wasRunning && recent) releaseSince = clock
+    }
+    wasRunning = running
+    const transition = directionalRun || reviewCape ? running ? Math.min(1, (clock - runSince + .025) / .10)
+      : pose === 'idle' ? Math.max(0, 1 - (clock - releaseSince) / .10) : 0 : 0
+    const runMix = transition * transition * (3 - 2 * transition)
+    const runBody = directionalRun && runMix > 0 ? directionalRun.body(visualRunPhase) : undefined
     const tracks = authoredAngles.get(pose)
     const travelingPrep = anim.pose === 'run' && isPrepPose(pose)
     const runTracks = travelingPrep ? authoredAngles.get('run') : undefined
@@ -254,7 +285,7 @@ function createPlayer(clip: HeroRigClip, order: readonly number[], authoredAngle
       // Hold can be a single sampled frame. The pose's first key joins the windup endpoint.
       // Fit a short release crossfade after owned prep without muting the brief launch.
       blendSeconds = tracks && pose === 'hold' ? 0 : tracks && pose === 'windup' ? .024
-        : tracks && (pose === 'attack' || pose === 'cast') && anim.actionStage === 'release' && isPrepPose(previousPose) ? .032
+        : tracks && (pose === 'attack' || pose === 'cast') && anim.actionStage === 'release' && (continuousRunPrep || isPrepPose(previousPose)) ? .032
           : tracks && pose === 'special' ? .045 : pose === 'hurt' ? .038 : pose === 'dash' ? .048 : .10
     }
     lastClock = clock
@@ -262,38 +293,83 @@ function createPlayer(clip: HeroRigClip, order: readonly number[], authoredAngle
     const phase = blendSeconds === 0 ? 1 : Math.max(0, Math.min(1, (clock - start) / blendSeconds))
     const blend = phase * phase * (3 - 2 * phase)
     const drawPhase = Math.max(0, Math.min(1, trackPhase))
-    const stringPull = pose === 'hold' ? 1 : pose === 'windup' ? drawPhase * drawPhase * (3 - 2 * drawPhase) : 0
+    // Starfall's first visual arrow releases at .06 s of the .56 s body
+    // animation. Only Ranger's reviewed cast should pull/release the cord.
+    const qVolley = reviewRangerVolley && clip.hero === 'ranger' && pose === 'special'
+    const takeUp = Math.min(1, drawPhase / .065)
+    const qPull = qVolley ? takeUp * takeUp * (3 - 2 * takeUp) *
+      Math.max(0, Math.min(1, (.125 - drawPhase) / .046)) : 0
+    const stringPull = pose === 'hold' ? 1 : pose === 'windup' ? drawPhase * drawPhase * (3 - 2 * drawPhase) : qPull
     const gait = sampleGait(anim, false, true)
     const relative = clip.relativeRunContact === true && anim.pose === 'run'
     let contact = -Infinity, restContact = -Infinity
     for (const i of order) {
       const bone = bones[i]!
       const frame = world[i]!
+      const depth = anim.pose === 'run' ? runDepth[i] : undefined
+      frame.depthScale = depth ? sampleTrack(depth, anim.phase) : 1
+      if (directionalRun && runMix > 0 && bone.role === 'cloth' && bone.rect) {
+        const hang = directionalRun.clothDepth(visualRunPhase)
+        // The loose cloth trails, but paired crop slices use one transform.
+        frame.depthScale += (hang - frame.depthScale) * runMix
+      }
+      if (directionalRun && pose === 'run' && (bone.role === 'weapon-arm' || bone.role === 'forearm')) {
+        frame.depthScale = 1 + (directionalRun.armDepth(i, visualRunPhase) - 1) * runMix
+      }
+      if (directionalRun && runMix > 0 && bone.role === 'torso' && (pose === 'run' || pose === 'idle')) {
+        frame.depthScale = 1 + (directionalRun.torsoDepth() - 1) * runMix
+      }
       const lowerBody = bone.role === 'thigh' || bone.role === 'shin' || bone.role === 'foot'
       const stride = travelingPrep && lowerBody
       const track = stride ? runTracks?.[i] : tracks?.[i]
-      const target = track ? sampleAngularTrack(track, stride ? anim.phase : trackPhase) : localAngle(bone, anim, gait, travel) * (bone.motion ?? 1)
-      const angle = from[i]! + (target - from[i]!) * blend
+      let target = track ? sampleTrack(track, stride ? anim.phase : trackPhase) : localAngle(bone, anim, gait, travel) * (bone.motion ?? 1)
+      if (directionalRun && runMix > 0 && (pose === 'run' || pose === 'idle') &&
+          (bone.role === 'torso' || bone.role === 'head' || bone.role === 'cloth' ||
+            bone.role === 'weapon-arm' || bone.role === 'forearm')) {
+        // Retain each direction's painted carry and inherited equipment.
+        const authored = authoredAngles.get('run')?.[i]
+        const center = authored ? (sampleTrack(authored, .25) + sampleTrack(authored, .75)) / 2 : 0
+        const strength = bone.role === 'cloth' ? .82
+          : clip.hero === 'shadowblade' && (bone.role === 'weapon-arm' || bone.role === 'forearm') ? .92 : .67
+        const accent = directionalRun.accent(i, visualRunPhase)
+        target += (center + accent - target) * strength * runMix
+      }
+      if (directionalRun && runMix > 0 && bone.role === 'weapon' && (pose === 'run' || pose === 'idle')) {
+        target += directionalRun.gearAccent(i, visualRunPhase) * runMix
+      }
+      // Drawing a bow or priming a spell may change the upper half, but
+      // entering or leaving prep cannot slow the moving feet mid-stance.
+      const angle = sameStride && lowerBody ? target : from[i]! + (target - from[i]!) * blend
       angles[i] = angle
       const parent = world[bone.parent]
       if (parent) {
         const base = bones[bone.parent]!.pivot
-        const dx = bone.pivot[0] - base[0], dy = bone.pivot[1] - base[1]
+        const dx = bone.pivot[0] - base[0], dy = (bone.pivot[1] - base[1]) * parent.depthScale
         const c = Math.cos(parent.rotation), s = Math.sin(parent.rotation)
         frame.x = parent.x + c * dx - s * dy
         frame.y = parent.y + s * dx + c * dy
         frame.rotation = parent.rotation + angle
       } else {
-        frame.x = bone.pivot[0]
-        frame.y = bone.pivot[1]
+        frame.x = bone.pivot[0] + (bone.role === 'torso' ? (runBody?.[0] ?? 0) * runMix : 0)
+        frame.y = bone.pivot[1] + (bone.role === 'torso' ? (runBody?.[1] ?? 0) * runMix : 0)
         frame.rotation = angle
+      }
+      if (directionalRun && runMix > 0 && pose === 'run' && bone.role === 'weapon') {
+        const blade = directionalRun.bladeAngle(i, visualRunPhase)
+        if (blade !== undefined) {
+          const delta = blade - frame.rotation
+          frame.rotation += Math.atan2(Math.sin(delta), Math.cos(delta)) * runMix
+        }
       }
       if (support[i] && (!bone.supportPoses || bone.supportPoses.includes(pose))) {
         restContact = Math.max(restContact, relative ? 0 : bone.pivot[1])
         contact = Math.max(contact, frame.y - (relative ? bone.pivot[1] : 0))
       }
     }
-    const groundCorrection = Number.isFinite(contact) ? restContact - contact : 0
+    if (directionalRun && runMix > 0) directionalRun.feet(world, angles, visualRunPhase, runMix)
+    // The solved sole already includes its ground-plane displacement. Do not
+    // globally pin the lowest pixel again; that would erase depth travel.
+    const groundCorrection = Number.isFinite(contact) ? (restContact - contact) * (directionalRun ? 1 - runMix : 1) : 0
     ctx.save()
     ctx.translate(-clip.anchor[0] * sx, 4 - (clip.anchor[1] - groundCorrection) * sy)
     ctx.scale(sx, sy)
@@ -306,12 +382,18 @@ function createPlayer(clip: HeroRigClip, order: readonly number[], authoredAngle
       ctx.save()
       ctx.translate(frame.x, frame.y)
       ctx.rotate(frame.rotation)
-      ctx.drawImage(image, x, y, w, h, origin[0] - pivot[0], origin[1] - pivot[1], drawSize?.[0] ?? w, drawSize?.[1] ?? h)
+      if (frame.depthScale !== 1) ctx.scale(1, frame.depthScale)
+      const dx = origin[0] - pivot[0], dy = origin[1] - pivot[1]
+      const dw = drawSize?.[0] ?? w, dh = drawSize?.[1] ?? h
+      const capePainted = bone.role === 'cloth' && reviewCape?.select(clip.hero, bone.name) &&
+        reviewCape.draw(ctx, image, rect, [dx, dy, dw, dh], clip.hero, clip.direction, visualRunPhase, runMix,
+          [sx, sy * frame.depthScale], travelWind)
+      if (!capePainted) ctx.drawImage(image, x, y, w, h, dx, dy, dw, dh)
       ctx.restore()
       if (bowstring) paintBowstring(ctx, frame, bone, world[bowstring.drawHand]!, stringPull, inverseScale)
     }
     ctx.restore()
-    if (launchIndex >= 0 && anim.actionStage === 'release' && (pose === 'attack' || pose === 'cast')) {
+    if (launchIndex >= 0 && (qVolley || anim.actionStage === 'release' && (pose === 'attack' || pose === 'cast'))) {
       const socket = world[launchIndex]!
       return [(socket.x - clip.anchor[0]) * sx, 4 + (socket.y - clip.anchor[1] + groundCorrection) * sy]
     }
@@ -342,13 +424,21 @@ export interface HeroSkeletonCacheOptions {
   readonly maxDecodedBytes?: number
   /** Only the DEV registry may opt into the original side-step artwork. */
   readonly originalShadowbladeSideRun?: boolean
+  /** Keep one immediately previous locomotion silhouette while an adjacent turn decodes. DEV only. */
+  readonly steadyAdjacentTurns?: boolean
+  /** QA: keep lower-body gait continuous while the upper body enters/leaves prep. */
+  readonly continuousRunPrep?: boolean
+  /** QA: sample the held longbow during the Starfall release. */
+  readonly reviewRangerVolley?: boolean
+  readonly directionalReviewRun?: typeof createDirectionalReviewRun
+  readonly reviewCape?: ReviewCape
 }
 
 export function createHeroSkeleton(
   clips: readonly HeroRigClip[],
   allowReview = false,
   makeImage = () => new Image(),
-  { maxDecodedBytes, originalShadowbladeSideRun = false }: HeroSkeletonCacheOptions = {},
+  { maxDecodedBytes, originalShadowbladeSideRun = false, steadyAdjacentTurns = false, continuousRunPrep = false, reviewRangerVolley = false, directionalReviewRun, reviewCape }: HeroSkeletonCacheOptions = {},
 ) {
   if (maxDecodedBytes !== undefined && (!Number.isSafeInteger(maxDecodedBytes) || maxDecodedBytes < 0 ||
       maxDecodedBytes > HERO_RIG_MAX_DECODED_CACHE_BYTES)) {
@@ -374,7 +464,11 @@ export function createHeroSkeleton(
   let previousHero: HeroId | undefined
   let previousDirection: number | undefined
   let renderedSocket: Point | undefined
+  let specialSocket: Point | undefined
   let lastClock = NaN
+  let previousPaintClock = NaN
+  let previousPaintPose: RigPose | undefined
+  const turnGrace = .085
   function release(direction: number, entry: CacheEntry): void {
     if (cache.get(direction) !== entry) return // Obsolete asynchronous load event.
     cache.delete(direction)
@@ -397,13 +491,18 @@ export function createHeroSkeleton(
     previousHero = undefined
     previousDirection = undefined
     renderedSocket = undefined
+    specialSocket = undefined
     lastClock = NaN
+    previousPaintClock = NaN
+    previousPaintPose = undefined
   }
   return {
     clear,
     launchSocket: () => renderedSocket,
-    draw(ctx: Ctx2D, hero: HeroId, anim: HeroAnimation, clock: number): boolean {
+    specialSocket: () => specialSocket,
+    draw(ctx: Ctx2D, hero: HeroId, anim: HeroAnimation, clock: number, continuingReviewRun = false, travelWind?: Point): boolean {
       renderedSocket = undefined
+      specialSocket = undefined
       if (hero !== previousHero || clock < lastClock || anim.reducedMotion) clear()
       if (anim.reducedMotion || !Number.isFinite(clock) || !Number.isFinite(anim.phase)) {
         previousDirection = undefined
@@ -445,7 +544,7 @@ export function createHeroSkeleton(
           release(oldest, cache.get(oldest)!)
         }
         const image = makeImage()
-        const pending: CacheEntry = { image, player: createPlayer(ready.clip, ready.order, ready.angles), decodedBytes }
+        const pending: CacheEntry = { image, player: createPlayer(ready.clip, ready.order, ready.angles, ready.runDepth, allowReview && continuousRunPrep, allowReview && reviewRangerVolley, allowReview ? directionalReviewRun?.(ready.clip) : undefined, allowReview ? reviewCape : undefined), decodedBytes }
         cache.set(direction, pending)
         reservedDecodedBytes += decodedBytes
         if (bounded) {
@@ -470,6 +569,21 @@ export function createHeroSkeleton(
       const { image } = entry
       if (!image.complete || !hasAtlasSize(image, width, height)) {
         if (bounded && image.complete) reject(direction, entry)
+        // Network/decode fallback should not flash an entirely different
+        // character sheet on an ordinary 45° turn. Never hold stale aim for
+        // an attack, or mask a missing image longer than the brief budget.
+        if (allowReview && steadyAdjacentTurns && !image.complete && previousDirection !== undefined &&
+            (pose === 'idle' || pose === 'run') && pose === previousPaintPose &&
+            clock - previousPaintClock <= turnGrace &&
+            (Math.abs(direction - previousDirection) === 1 || Math.abs(direction - previousDirection) === 7)) {
+          const prior = cache.get(previousDirection)
+          const artwork = registry.get(hero)?.get(previousDirection)?.clip
+          if (prior?.image.complete && artwork?.poses.includes(pose) &&
+              hasAtlasSize(prior.image, artwork.atlas[0], artwork.atlas[1])) {
+            prior.player.paint(ctx, prior.image, anim, clock, pose, trackPhase, continuingReviewRun, travelWind)
+            return true
+          }
+        }
         previousDirection = undefined
         return false
       }
@@ -480,10 +594,14 @@ export function createHeroSkeleton(
         cache.set(anim.direction, entry)
       }
       previousDirection = anim.direction
-      renderedSocket = entry.player.paint(ctx, image, anim, clock, pose, trackPhase)
+      previousPaintClock = clock
+      previousPaintPose = pose
+      const socket = entry.player.paint(ctx, image, anim, clock, pose, trackPhase, continuingReviewRun, travelWind)
+      if (pose === 'special') specialSocket = socket
+      else renderedSocket = socket
       return true
     },
   }
 }
 type RuntimeSkeleton = ReturnType<typeof createHeroSkeleton>
-export type HeroSkeleton = Pick<RuntimeSkeleton, 'clear' | 'draw'> & Partial<Pick<RuntimeSkeleton, 'launchSocket'>>
+export type HeroSkeleton = Pick<RuntimeSkeleton, 'clear' | 'draw'> & Partial<Pick<RuntimeSkeleton, 'launchSocket' | 'specialSocket'>>

@@ -14,7 +14,7 @@ export const SFX_COOLDOWN: Record<SfxCue, number> = {
   dash: 0.28, knight: 0.12, ranger: 0.1, wizard: 0.15, chain: 0.23, kill: 0.14, killStreak: 0.65, massKill: 0.65, boss: 0.8, bossStagger: 0.8, bossDefeat: 0.8, 'boss-phase-2': .8, 'boss-phase-3': .8,
   treasureReveal: .35, treasureClaim: .35, legendaryReveal: .6, legendaryClaim: .3,
   hitNormal: 0.12, hitHeavy: 0.18, hitCritical: 0.22, hitElemental: .22, hitEvolved: .32, hitHero: .35, eliteKill: 0.45,
-  hurt: 0.28, 'hurt-heavy': .34, 'hurt-critical': .39, 'hurt-extreme': .48, pickup: 0.16, pickupBurst: 0.28, evolution: 0.5, scene: 0.45, deny: 0.22, victory: 1, defeat: 1, bolt: 0.3, frost: 0.5, meteor: 0.45, vortex: 0.5,
+  'low-health': 0, hurt: 0.28, 'hurt-heavy': .34, 'hurt-critical': .39, 'hurt-extreme': .48, pickup: 0.16, pickupBurst: 0.28, evolution: 0.5, scene: 0.45, deny: 0.22, victory: 1, defeat: 1, bolt: 0.3, frost: 0.5, meteor: 0.45, vortex: 0.5,
   'knight-special': .65, 'ranger-special': .55, 'wizard-special': .8,
   'shadowblade-special': 0.55, 'spirit-summoner-special': 0.9, 'crimson-paladin-special': 0.75, 'crimson-paladin-retribution': 0.6,
 }
@@ -60,6 +60,8 @@ export const SFX_CUES: Record<SfxCue, readonly SfxTone[]> = {
   hitEvolved: [[33, 0, .19, .044, 'triangle'], [57, .025, .17, .034, 'sawtooth'], [76, .09, .24, .023, 'sine']],
   hitHero: [[41, 0, .15, .047, 'triangle'], [65, .015, .19, .033, 'triangle'], [84, .08, .25, .025, 'sine'], [91, .16, .23, .016, 'sine']],
   eliteKill: [[36, 0, .21, .048, 'triangle'], [48, .05, .25, .036, 'sawtooth'], [67, .13, .28, .027, 'sine']],
+  // Soft double heartbeat and a descending minor resonance; PCM is preferred.
+  'low-health': [[40, 0, .23, .055, 'sine'], [52, .025, .18, .032, 'triangle'], [38, .25, .29, .043, 'sine'], [57, .15, .55, .021, 'sine'], [56, .37, .65, .019, 'sine']],
   hurt: [[42, 0, 0.2, 0.07, 'sawtooth'], [35, 0.06, 0.19, 0.05, 'triangle'], [30, 0.12, 0.13, 0.022, 'sine']],
   // Emergency fallback only: the primary hurt cues use original cached PCM.
   'hurt-heavy': [[34, 0, .22, .075, 'triangle'], [47, .025, .12, .045, 'sine']],

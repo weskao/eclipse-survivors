@@ -86,10 +86,18 @@ describe('ES3 uploaded native contact textures', () => {
 describe('ES3 identity-safe native enemy candidates', () => {
   const dir = join(root, 'enemies', 'candidates')
   const folders = readdirSync(dir, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name)
-  const candidates = folders.filter(folder => folder.includes('-death-native3x-'))
+  const candidates = folders.filter(folder => /^(bat|goblin|golem|slime|warlock)-death-native3x-\d{4}-\d{2}-\d{2}$/.test(folder))
   const factionBatches = ['faction-death-batch-01', 'faction-death-batch-02']
-  it('classifies all review folders without treating faction batches as legacy native sheets', () => {
-    expect(folders.sort()).toEqual([...candidates, ...factionBatches].sort())
+  const crystalRepair = 'faction-death-crystal-face-repair-2026-12-03'
+  it('classifies all review folders without treating faction art as legacy native sheets', () => {
+    const nativeLiving = ['faction-living-native-a', 'faction-living-heavy-native3x']
+    const incrementalFaceRepairs = ['faction-death-hood-face-repair', 'faction-death-spectral-face-repair-2026-12-03']
+      .filter(folder => folders.includes(folder))
+    expect(folders.sort()).toEqual([...candidates, ...factionBatches, crystalRepair, ...nativeLiving, ...incrementalFaceRepairs].sort())
+    for (const folder of nativeLiving) {
+      expect(readdirSync(join(dir, folder)).filter(name => name.endsWith('-living@3x.webp'))).toHaveLength(2)
+      expect(readdirSync(join(dir, folder))).toContain('manifest.json')
+    }
   })
   it.each(factionBatches)('%s preserves the ten isolated faction review assets and their recorded WebP bytes', folder => {
     const base = join(dir, folder)
@@ -124,6 +132,24 @@ describe('ES3 identity-safe native enemy candidates', () => {
         expect(asset.pixelDimensionsMeet3x).toBe(asset.frameWidth >= asset.required3xPx!)
       }
     }
+  })
+  it('keeps the isolated Crystal Sentinel face repair and original Batch 02 fallback verifiable', () => {
+    const folder = join(dir, crystalRepair)
+    const repair = JSON.parse(readFileSync(join(folder, 'manifest.json'), 'utf8'))
+    const bitmap = readFileSync(join(folder, repair.path))
+    const decodeSha = (data: Buffer) => createHash('sha256').update(data).digest('hex')
+    expect([repair.status, repair.native3xAccepted]).toEqual(['review-only', false])
+    expect([repair.displayMaximumPx, repair.required3xPx]).toEqual([198, 594])
+    expect(repair.sources.flatMap((source: {frames: number[]}) => source.frames)).toEqual([0, 1, 2])
+    expect(repair.sources.every((source: {nativeCellDimensions: number[]; fitScale: number}) =>
+      source.nativeCellDimensions.every(size => size >= 627) && source.fitScale <= 1)).toBe(true)
+    expect(alphaWebpDimensions(bitmap)).toEqual([1254, 1254])
+    expect(bitmap.length).toBe(repair.bytes)
+    expect(decodeSha(bitmap)).toBe(repair.sha256)
+    expect(decodeSha(readFileSync(join(folder, repair.batch02.path)))).toBe(repair.batch02.sha256)
+    expect(decodeSha(readFileSync(join(root, '../../../..', repair.canonicalSource.path)))).toBe(repair.canonicalSource.sha256)
+    expect(repair.batch02.identicalDecodedFrame).toBe(3)
+    expect(repair.frames.map((frame: {x: number; y: number}) => [frame.x, frame.y])).toEqual([[0, 0], [627, 0], [0, 627], [627, 627]])
   })
   it('contains exactly one isolated native death candidate for every legacy enemy', () => {
     expect(candidates.map(folder => folder.split('-death-native3x-')[0]).sort())

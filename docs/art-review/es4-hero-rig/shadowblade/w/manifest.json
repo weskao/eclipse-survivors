@@ -4,8 +4,8 @@
   "approval": "QA_PENDING",
   "native3x": true,
   "display": [
-    125.28,
-    140.7
+    100.224,
+    112.56
   ],
   "reference": [
     510,
@@ -4634,8 +4634,8 @@
       526.373417721519
     ],
     "minimumNative3xReference": [
-      376,
-      423
+      301,
+      338
     ],
     "gutter": 4,
     "artReview": "Native-size RGBA crops, no resampling. Upstream authorship, in-game identity, joint motion and production approval not certified.",

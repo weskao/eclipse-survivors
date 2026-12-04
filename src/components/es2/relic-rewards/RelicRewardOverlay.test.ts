@@ -4,6 +4,9 @@ import { nextTick } from 'vue'
 import { createHero, createState } from '../../../game/state'
 import { seeded } from '../../../game/math'
 import { inventorySnapshot, openTreasure } from '../../../game/content/relics/runtime'
+import { RELIC_BY_ID, type RelicId } from '../../../game/content/relics/catalog'
+import { relicArtUrl } from '../../../game/relic-art'
+import { treasureArtUrl } from '../../../game/render/es2/production-world'
 import RelicRewardOverlay from './RelicRewardOverlay.vue'
 
 const wrappers: VueWrapper[] = []
@@ -46,6 +49,23 @@ describe('ES2 relic chest reward overlay', () => {
     expect(document.querySelector('[data-relic-banishes]')?.textContent).toContain('2')
     expect(wrapper.emitted('claim')).toBeUndefined()
     expect(s.hero!.xp).toBe(0)
+  })
+
+  it.each([
+    ['relics:frost-rune', 'relics:vampire-fang', 'relics:celestial-lens'],
+    ['relics:storm-crown', 'relics:ashen-heart'],
+  ] satisfies RelicId[][])('renders reward artwork through the shared resolver (%j)', async (...ids: RelicId[]) => {
+    const { wrapper } = mountOffer()
+    await wrapper.setProps({ offer: { chestId: 7, options: ids } })
+    for (const id of ids) {
+      const relic = RELIC_BY_ID.get(id)!
+      const url = document.querySelector(`[data-relic-claim="${id}"] .relic-rewards__icon img`)?.getAttribute('src')
+      expect(url).toBe(relicArtUrl(id))
+      const tierArt = treasureArtUrl(relic.rarity, relic.cursed)
+      // Authored art may replace the generic tier image, but the card must
+      // render the correct fallback until its individual asset exists.
+      expect(url === tierArt || url?.includes(id.slice('relics:'.length))).toBe(true)
+    }
   })
 
   it('only emits one claim across repeated clicks and keyboard 1-3', async () => {

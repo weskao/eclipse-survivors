@@ -23,7 +23,7 @@ export type ContactSfxCue = 'hitNormal' | 'hitHeavy' | 'hitCritical' | 'hitEleme
 export type SfxCue =
   | 'chapter-corruption-warning' | 'chapter-corruption-release' | 'chapter-invasion' | 'devourer-warning' | 'devourer-release'
   | 'ui' | 'hover' | 'select' | 'hero-select' | 'start' | 'pause' | 'resume' | 'upgrade' | 'level' | 'dash'
-  | 'knight' | 'ranger' | 'wizard' | 'chain' | 'kill' | 'killStreak' | 'massKill' | 'boss' | 'bossStagger' | 'bossDefeat' | 'boss-phase-2' | 'boss-phase-3' | 'hurt' | 'hurt-heavy' | 'hurt-critical' | 'hurt-extreme' | 'pickup' | 'pickupBurst' | 'evolution'
+  | 'knight' | 'ranger' | 'wizard' | 'chain' | 'kill' | 'killStreak' | 'massKill' | 'boss' | 'bossStagger' | 'bossDefeat' | 'boss-phase-2' | 'boss-phase-3' | 'hurt' | 'hurt-heavy' | 'hurt-critical' | 'hurt-extreme' | 'low-health' | 'pickup' | 'pickupBurst' | 'evolution'
   | ContactSfxCue | 'treasureReveal' | 'treasureClaim' | 'legendaryReveal' | 'legendaryClaim'
   | 'scene' | 'deny' | 'victory' | 'defeat' | 'bolt' | 'frost' | 'meteor' | 'vortex'
   | 'knight-special' | 'ranger-special' | 'wizard-special'
@@ -235,6 +235,7 @@ export interface GameHooks {
   /** Optional integration bridge: only an accepted chest consumes its serial for relic rewards. */
   openTreasure?(state: GameState, chestId: number, tier?: TreasureTier): boolean
   collectObjectiveRelic?(pickup: WorldEvent): boolean
+  canCollectTreasure?(state: GameState): boolean
   /** Optional per-run combat intercepts, resolved exactly once in legacy hit/damage paths. */
   modifyOutgoingDamage?(amount: number, target?: Pick<Mob, 'hp' | 'max'> & { type?: MobType }, source?: import('./content/meta/hall-runtime').HallDamageSource): number
   /** One-shot metadata from the authoritative outgoing-damage roll. */

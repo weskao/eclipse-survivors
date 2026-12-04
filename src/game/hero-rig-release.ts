@@ -27,7 +27,11 @@ export function heroRigShotOffset(shot: Shot, actor: Hero, clock: number,
     const distance = Math.hypot(dx, dy)
     // Never bridge a broken marker or teleport. A long socket gap converges
     // into the exact physical tracer rather than hiding an impact.
-    if (!Number.isFinite(distance) || distance > 96) return EMPTY
+    // Projected front/rear staff crystals can be on the opposite edge of
+    // the pose from the base-class emission point. This wider visual ramp is
+    // for DEV magic only; arrows and the physical tracer retain their limits.
+    const limit = import.meta.env.DEV && shot.kind === 'magic' ? 116 : 96
+    if (!Number.isFinite(distance) || distance > limit) return EMPTY
     offset = { x: dx, y: dy }
     offsets.set(shot, offset)
   }

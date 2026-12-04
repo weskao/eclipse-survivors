@@ -1,3 +1,4 @@
+import { reviewVolleyOrigin } from '../ranger-volley-origin'
 import type { Ctx2D } from '../ctx'
 import { HERO_ART_SLOTS, HERO_TARGET_SLOTS, heroArtPose, heroMotePose, heroTargetLimit, type HeroCast, type HeroPose, type HeroSpecialKind } from '../pixi-vfx/hero-choreography'
 import shadowRiftUrl from '../../../assets/es2/production/skills/shadow-rift.svg?url'
@@ -152,6 +153,8 @@ function isArtTexture(key: HeroPose['texture']): key is Texture {
 function classicHeroFx(ctx: Ctx2D, kind: ClassicKind, progress: number, bloom: number, count: number, reduced: boolean, world?: WorldCast): void {
   const profile = CLASSIC_FX[kind], p = fallbackPose, cast = fallbackCast
   cast.kind = kind; cast.reduced = reduced
+  cast.volleyOrigin = import.meta.env.DEV && world && kind === 'hero-ranger' && !reduced
+    ? reviewVolleyOrigin(world) : undefined
   cast.elapsed = world ? world.max - world.life : progress * profile.duration
   cast.life = world?.life ?? (1 - progress) * profile.duration
   relativeTargets.length = 0

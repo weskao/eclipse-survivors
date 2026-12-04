@@ -1,3 +1,5 @@
+import type { EnemyRigReview } from './enemy-skeleton-review'
+import { recordReviewVolleyOrigin } from './ranger-volley-origin'
 import type { BossRigBattlePose } from './pixi-vfx/boss-rig-battle-motion'
 import type { HeroSkeleton } from './hero-skeleton'
 import { t } from '../../i18n'
@@ -69,6 +71,8 @@ export interface BossRigQaFrame {
 
 export interface RenderAssets {
   bossRigQa?: (frame: BossRigQaFrame) => void
+  autoRigQa?: { transform: WeakMap<Mob, { phase: number; ready: boolean }>; reportHero: () => void }
+  enemyRigQa?: EnemyRigReview
   bossRigFramingQa?: () => { actor: Mob; offsetX: number; zoom: number } | undefined
   bossRigCandidateQa?: (boss: Mob) => BossRigCandidateId | undefined
   bossRigEntryTransitionQa?: WeakMap<Mob, boolean>
@@ -215,6 +219,8 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
   }
   const heroSkeleton = hero && !reduced && s.mode !== 'menu' ? assets.heroSkeleton : undefined
   if (!heroSkeleton) assets.heroSkeleton?.clear()
+  const enemyRig = import.meta.env.DEV && !reduced ? assets.enemyRigQa : undefined
+  assets.enemyRigQa?.startFrame()
   if (!hero) {
     const shadow = ctx.createRadialGradient(W / 2, H * 0.49, 55, W / 2, H * 0.49, Math.max(W, H) * 0.76)
     shadow.addColorStop(0, '#090f1207'); shadow.addColorStop(1, '#03070ab8')
@@ -242,7 +248,7 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
   }
   if (!reduced) drawEchoes(ctx, s, ox, oy)
   if (assets.factions && assets.factionArtwork)
-    drawLiveFactionArt(ctx, s, assets.factions.runtime, assets.factionArtwork, ox, oy, assets.healthBars, reduced, showFullHealthBars, policy?.reduceFlashing ?? false)
+    drawLiveFactionArt(ctx, s, assets.factions.runtime, assets.factionArtwork, ox, oy, assets.healthBars, reduced, showFullHealthBars, policy?.reduceFlashing ?? false, enemyRig)
   const objects = assets.depthOrder
   objects.length = 0
   // Reject offscreen and dead mobs before sorting, not after the sort in drawCharacter.
@@ -310,11 +316,41 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
         entryTransformQa = entryReview.get(boss) ? entryRig : false
       }
     }
+    const auto = import.meta.env.DEV && !!assets.autoRigQa && !!boss && !!phase && !!bossSnapshot && bossSnapshot.id === bossId
+    const autoId = auto ? bossRigPhaseIdFor(bossId ?? null, phase!) : null
+    const autoMaterial = !!autoId && phase === 2 && supportsBossP2ArtQa(bossId ?? null)
+    if (autoId && boss && assets.autoRigQa && !reduced && boss.hp > 0) {
+      const prepare = assets.pixiVfx?.prepareBossRigQa
+      const ready = prepare?.(autoId, autoMaterial) === true
+      if (phase === 1 || phase === 2) {
+        const next = bossRigPhaseIdFor(bossId ?? null, phase + 1 as 2 | 3)
+        if (next) prepare?.(next, phase === 1 && supportsBossP2ArtQa(bossId ?? null))
+      }
+      // Choose the phase-transition renderer on entry and hold it until
+      // the transition finishes, even if a missing texture arrives mid-pose.
+      const isTransform = bossSnapshot?.bodyMotion?.pose === 'transform'
+      const latches = assets.autoRigQa.transform
+      let latch = latches.get(boss)
+      if (isTransform && latch?.phase !== phase) {
+        latch = { phase: phase!, ready }
+        latches.set(boss, latch)
+      } else if (!isTransform) latches.delete(boss)
+      if (!isTransform || latch?.ready) {
+        if (phase === 2) entryTransformQa = autoId as BossRigId
+        else {
+          candidateForPhase = bossRigCandidateIdFor(bossId ?? null, phase!) ?? undefined
+          finalTransformQa = phase === 3 && isTransform
+        }
+      } else if (isTransform) {
+        candidateForPhase = undefined
+        if (phase === 2) entryTransformQa = false
+      }
+    }
     const stagedTitanPrototype = import.meta.env.DEV && !!boss && phase === 2 && bossId === 'infernal-titan' &&
       assets.bossP2TitanQa?.(boss) === true
     if (stagedTitanPrototype && bossSnapshot?.bodyMotion?.pose !== 'transform') entryTransformQa = 'infernal-titan/phase-2'
     const plannedP2Material = import.meta.env.DEV && !!boss && phase === 2 &&
-      (entryP2Material || assets.bossP2ArtQa?.(boss) === true)
+      (autoMaterial || entryP2Material || assets.bossP2ArtQa?.(boss) === true)
     const deathReceipt = import.meta.env.DEV && boss && boss.hp <= 0 && !!boss.deathVisual && assets.bossRigDeathQa?.(boss)
     let defeatRigQa: BossRigRenderId | undefined
     let defeatP2Material = false
@@ -348,7 +384,7 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
           body: boss.hp > 0 && bossSnapshot?.id === bossId ? bossSnapshot.bodyMotion : undefined,
           rig: (policy?.bossSkeletalAnimation || candidateForPhase || entryTransformQa || defeatRigQa || bossP2ArtQa) && (boss.hp > 0 || defeatRigQa) && !reduced && vfxFrame && bossSnapshot?.id === bossId && assets.pixiVfx?.bossRig
             ? (size: number) => assets.pixiVfx!.bossRig!({ ...vfxFrame, snapshot: defeatSnapshot ?? vfxFrame.snapshot, x: boss.x + ox, y: boss.y + oy, size, clock: s.worldClock, candidateQa: candidateForPhase, finalTransformQa, defeatRigQa, entryTransformQa, bossP2ArtQa,
-                battleMotionQa: import.meta.env.DEV && assets.bossRigQa && (candidateForPhase || entryTransformQa || defeatRigQa || bossP2ArtQa || stagedTitanPrototype)
+                battleMotionQa: import.meta.env.DEV && assets.bossRigQa && (candidateForPhase || entryTransformQa || defeatRigQa || bossP2ArtQa || stagedTitanPrototype || autoId)
                   ? { actor: boss, pursuing: boss.bossMoving === true, report: pose => { battleMotion = pose } } : undefined,
                 reportFramingBounds: measureFraming ? bounds => { rigEnvelope = bounds } : undefined,
                 reportPaintTop: import.meta.env.DEV && (candidateForPhase || entryTransformQa || bossP2ArtQa) ? top => { candidatePaintTop = top } : undefined,
@@ -368,7 +404,7 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
                 assets.bossRigQa!({ id: bossId, phase, renderer, rigDrawSizePx: rigDrawSizePx === undefined ? null : rigDrawSizePx * zoom,
                   pose: deathReceipt ? 'death' : body?.pose ?? null, attackId: body?.attackId, progress: deathReceipt ? deathProgress : body?.progress ?? null,
                   ...(battleMotion ? { battleMotion } : {}),
-                  availability: plannedP2Material ? 'p2-art-qa-pending' : candidateForPhase ? 'candidate-qa-pending' : stagedTitanPrototype ? 'prototype-qa-pending' : phase === 2 ? 'phase-2-prototype' : 'not-wired', enabled, reduced, entryTransitionReady, finalTransitionReady,
+                  availability: plannedP2Material ? 'p2-art-qa-pending' : candidateForPhase ? 'candidate-qa-pending' : (stagedTitanPrototype || (autoId !== null && bossId === 'infernal-titan' && phase === 2)) ? 'prototype-qa-pending' : phase === 2 ? 'phase-2-prototype' : 'not-wired', enabled, reduced, entryTransitionReady, finalTransitionReady,
                   ...(measureFraming ? { framing: { zoom, viewport: { width: cssWidth, height: cssHeight },
                     origin: { x: (boss.x + ox) * zoom, y: (boss.y + oy) * zoom },
                     rigEnvelope: rigEnvelope && { left: rigEnvelope.left * zoom, top: rigEnvelope.top * zoom,
@@ -378,7 +414,7 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
             : undefined }
       : undefined
     drawCharacter(ctx, s, assets.art, assets.sprites, obj, ox, oy, reduced, assets.heroSheets, assets.mobTint, assets.productionHeroes, liveBossArt, assets.healthBars, showFullHealthBars, policy?.reduceFlashing ?? false,
-      'type' in obj ? assets.productionWorld?.enemyDeaths?.[obj.type] : undefined, heroSkeleton, assets.factions)
+      'type' in obj ? assets.productionWorld?.enemyDeaths?.[obj.type] : undefined, heroSkeleton, assets.factions, enemyRig, assets.autoRigQa?.reportHero)
   }
   // Dead mobs are excluded from depthOrder. Only explicit DEV review may paint a death reference.
   const deathReference = motionReference
@@ -402,6 +438,13 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
   drawFx(ctx, s, ox, oy, reduced, assets.particles, projectiles)
   if (bossSnapshot) runVfxPass(() => !!vfxFrame && assets.pixiVfx!.impacts(vfxFrame), () => drawBossImpacts(ctx, bossSnapshot, ox, oy, reduced, W, H, undefined, policy ?? undefined))
   // One owner per hero Q cast: the GPU pass when it paints, otherwise the Canvas registry.
+  if (import.meta.env.DEV && hero && s.heroId === 'ranger' && !reduced) {
+    const socket = heroSkeleton?.specialSocket?.()
+    if (socket) {
+      const effect = s.content.effects.find(fx => fx.id === 'combat-vfx:hero-ranger')
+      if (effect) recordReviewVolleyOrigin(effect, hero, socket)
+    }
+  }
   let heroOwned: ContentVisualFx | undefined
   if (assets.pixiVfx) {
     for (const effect of s.content.effects) {

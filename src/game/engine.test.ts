@@ -4,6 +4,7 @@ import { createMetaProgressionStore, META_V3_HEAD_KEY, META_V3_SLOT_KEYS } from 
 import type { AudioSystem } from './audio/types'
 import { DURATION } from './constants'
 import { sampleHeroAnimation } from './render/animation'
+import { COMBAT_FX_BY_KIND } from './render/es2/combat-vfx'
 import { seeded, setRandom } from './math'
 import { acquireRelic, inventorySnapshot, resetRelics } from './content/relics/runtime'
 import type { GameMode, SfxCue, UpgradeId } from './types'
@@ -51,6 +52,15 @@ afterEach(() => {
   localStorage.removeItem('eclipseHeroHpBar')
   localStorage.removeItem('eclipseHeroXpBar')
 })
+
+// Stage the same real enemy strike for defeat tests; zeroing HP alone skips
+// the damage event that triggers settlement.
+function stageLethalPounce(state: Engine['state']): void {
+  const hero = state.hero!
+  hero.hp = 1
+  hero.attack = 10
+  state.mobs = [{ x: hero.x, y: hero.y, type: 'slime', hp: 30, max: 30, r: 18, speed: 0, dmg: 50, phase: 0, hit: 0, slow: 0, stagger: 0, kx: 0, ky: 0, ai: { state: 'attack', timer: 0.1, attack: 'pounce', aimX: hero.x, aimY: hero.y, dirX: 0, dirY: 0, cycle: 0 } }]
+}
 
 const key = (code: string): void => { window.dispatchEvent(new KeyboardEvent('keydown', { code })) }
 
@@ -482,10 +492,7 @@ describe('engine commands fire the original cues', () => {
 
   it('dying ends in defeat', () => {
     engine.start()
-    const hero = engine.state.hero!
-    hero.hp = 1
-    engine.state.mobs = [{ x: hero.x, y: hero.y, type: 'slime', hp: 30, max: 30, r: 18, speed: 0, dmg: 50, phase: 0, hit: 0, slow: 0, stagger: 0, kx: 0, ky: 0, ai: { state: 'attack', timer: 0.1, attack: 'pounce', aimX: hero.x, aimY: hero.y, dirX: 0, dirY: 0, cycle: 0 } }]
-    hero.attack = 10
+    stageLethalPounce(engine.state)
     engine.advance(0.016)
     expect(engine.ui.mode).toBe('result')
     expect(audio.cues).toContain('hurt')
@@ -1327,6 +1334,27 @@ describe('real hero active video scenario', () => {
       window.history.replaceState(null, '', old)
     }
   })
+  it('isolates stride capture from auto-aim without changing the normal battle fixture', () => {
+    const old = window.location.href
+    try {
+      window.history.replaceState(null, '', '?heroActiveVideoQa=1')
+      engine.selectHero('shadowblade')
+      engine.start()
+      expect(engine.testApi.prepareHeroActiveVideo()).toBe(true)
+      expect(engine.state.mobs).toHaveLength(8)
+      expect(engine.testApi.prepareHeroActiveVideo('movement')).toBe(false)
+      expect(engine.state.mobs).toHaveLength(8)
+
+      window.history.replaceState(null, '', '?heroActiveVideoQa=1&es4HeroRigQa=1&es4HeroRigActionQa=1')
+      const at = { x: engine.state.hero!.x, y: engine.state.hero!.y }
+      expect(engine.testApi.prepareHeroActiveVideo('movement')).toBe(true)
+      expect(engine.state.mobs).toHaveLength(0)
+      expect(engine.state.hero).toMatchObject(at)
+      expect(engine.state.spawnT).toBe(10)
+    } finally {
+      window.history.replaceState(null, '', old)
+    }
+  })
   it('never changes an ordinary game without the explicit dev flag', () => {
     engine.selectHero('knight')
     engine.start()
@@ -1403,6 +1431,60 @@ it('Relic Hunt registers an actual collectible only after its readiness gate and
   expect(s.mobs.some(m => m.type === 'boss')).toBe(false)
 })
 
+
+describe('active cast defers upgrade choices', () => {
+  it.each(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'] as const)('finishes %s cast before showing accumulated XP choices', id => {
+    engine.selectHero(id)
+    engine.selectRunMode('standard')
+    engine.start()
+    const s = engine.state, hero = s.hero!
+    s.mobs = []; s.events = []; s.spawnT = 100; s.nextEventAt = Infinity
+    const duration = COMBAT_FX_BY_KIND.get(`hero-${id}`)!.duration
+    expect(engine.activateHeroSpecial()).toBe(true)
+    s.stars = [{ x: hero.x, y: hero.y, value: hero.need / (s.xpGainMultiplier * s.pickupGainMultiplier) + .01, t: 0 }]
+    engine.advance(.016)
+    expect(hero.level).toBe(2)
+    expect(s.levelQueue).toBe(1)
+    expect(engine.ui.mode).toBe('play')
+    engine.testApi.level()
+    expect(s.levelQueue).toBe(2)
+    expect(engine.ui.mode).toBe('play')
+    engine.togglePause()
+    const pausedAt = s.time
+    engine.advance(duration + 1)
+    expect(s.time).toBe(pausedAt)
+    engine.togglePause()
+    // The Aegis may shatter early; the actual visual tail, not its maximum
+    // authored duration, determines when the picker can open.
+    const effectId = 'combat-vfx:hero-' + id
+    for (let i = 0; i < Math.ceil((duration + .3) / .033) && engine.ui.mode === 'play'; i++) {
+      engine.advance(.033)
+      if (s.content.effects.some(effect => effect.id === effectId && effect.life > 0)) expect(engine.ui.mode).toBe('play')
+    }
+    expect(s.time).toBeGreaterThanOrEqual(.56)
+    expect(s.content.effects.some(effect => effect.id === effectId)).toBe(false)
+    expect(engine.ui.mode).toBe('level')
+    expect(s.content.effects.some(effect => effect.id === 'combat-vfx:hero-' + id)).toBe(false)
+    expect(engine.ui.upgrades).toHaveLength(3)
+    engine.chooseUpgrade(engine.ui.upgrades[0]!.id)
+    expect(s.levelQueue).toBe(1)
+    engine.chooseUpgrade(engine.ui.upgrades[0]!.id)
+    expect(s.levelQueue).toBe(0)
+    expect(engine.ui.mode).toBe('play')
+  })
+
+  it('does not retain a deferred upgrade after leaving a cast for Home', () => {
+    engine.selectHero('wizard')
+    engine.start()
+    expect(engine.activateHeroSpecial()).toBe(true)
+    engine.testApi.level()
+    expect(engine.ui.mode).toBe('play')
+    engine.goMenu()
+    engine.start()
+    engine.testApi.level()
+    expect(engine.ui.mode).toBe('level')
+  })
+})
 
 describe('held movement across combat rewards', () => {
   it.each(['level', 'chest', 'legendary'] as const)('resumes held keyboard direction after %s without another keydown', kind => {
@@ -1534,13 +1616,9 @@ it.each([true, false])('captures only acquired relics at real settlement (victor
   expect(acquireRelic(s, 'relics:ashen-heart')).toBe(true)
   if (win) {
     s.time = DURATION - .01; s.bossSpawned = true; s.bossDefeated = true
-  } else {
-    const hero = s.hero!
-    hero.inv = 0
-    hero.dash = 0
-    s.enemyShots.push({ x: hero.x, y: hero.y, vx: 0, vy: 0, life: 1, radius: 15, damage: hero.max * 10 })
-  }
+  } else stageLethalPounce(s)
   engine.advance(.033)
+  if (!win) expect(s.damageTaken).toBeGreaterThan(0)
   expect(engine.ui.mode).toBe('result')
   expect(engine.ui.runResult?.victory).toBe(win)
   const snapshot = engine.ui.resultRelics
@@ -1551,4 +1629,63 @@ it.each([true, false])('captures only acquired relics at real settlement (victor
   expect(snapshot?.map(item => item.stacks)).toEqual([2, 1])
   engine.start()
   expect(engine.ui.resultRelics).toEqual([])
+})
+
+
+describe('cast-safe reward and danger audio regression', () => {
+  it.each(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'] as const)('reserves a chest during %s Q and presents it before queued levels', id => {
+    engine.selectHero(id)
+    engine.selectRunMode('standard')
+    engine.start()
+    const s = engine.state, hero = s.hero!
+    s.mobs = []; s.events = []; s.spawnT = 100; s.nextEventAt = Infinity
+    const duration = COMBAT_FX_BY_KIND.get(`hero-${id}`)!.duration
+    expect(engine.activateHeroSpecial()).toBe(true)
+    engine.testApi.level()
+    s.events = [{ id: 1, kind: 'chest', x: hero.x, y: hero.y, expiresAt: s.time + 30 }]
+    engine.advance(.016)
+    expect(engine.ui.mode).toBe('play')
+    expect(engine.ui.specialChoice).toBeNull()
+    expect(inventorySnapshot(s).pending?.chestId).toBe(1)
+    expect(audio.cues).not.toContain('treasureReveal')
+    // The Aegis may shatter early; the actual visual tail, not its maximum
+    // authored duration, determines when the picker can open.
+    const effectId = 'combat-vfx:hero-' + id
+    for (let i = 0; i < Math.ceil((duration + .3) / .033) && engine.ui.mode === 'play'; i++) {
+      engine.advance(.033)
+      if (s.content.effects.some(effect => effect.id === effectId && effect.life > 0)) expect(engine.ui.mode).toBe('play')
+    }
+    expect(s.time).toBeGreaterThanOrEqual(.56)
+    expect(s.content.effects.some(effect => effect.id === effectId)).toBe(false)
+    expect(engine.ui.mode).toBe('level')
+    expect(engine.ui.specialChoice?.items).toHaveLength(3)
+    expect(audio.cues.filter(cue => cue === 'treasureReveal')).toHaveLength(1)
+    engine.chooseTreasure(engine.ui.specialChoice!.items[0]!.id)
+    expect(engine.ui.mode).toBe('level')
+    expect(engine.ui.upgrades).toHaveLength(3)
+    engine.chooseUpgrade(engine.ui.upgrades[0]!.id)
+    expect(engine.ui.mode).toBe('play')
+    expect(s.levelQueue).toBe(0)
+  })
+
+  it('plays danger cue only on each actual entry, not on continued low HP or pause', () => {
+    engine.start()
+    const s = engine.state, hero = s.hero!
+    s.mobs = []; s.events = []; s.spawnT = 100; s.nextEventAt = Infinity
+    const count = () => audio.cues.filter(cue => cue === 'low-health').length
+    hero.hp = hero.max * .1
+    engine.advance(.016)
+    expect(count()).toBe(1)
+    hero.hp = hero.max * .05
+    engine.advance(.016)
+    engine.togglePause()
+    engine.togglePause()
+    engine.advance(.016)
+    expect(count()).toBe(1)
+    hero.hp = hero.max
+    engine.advance(.016)
+    hero.hp = hero.max * .1
+    engine.advance(.016)
+    expect(count()).toBe(2)
+  })
 })
