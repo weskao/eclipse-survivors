@@ -377,6 +377,19 @@ it('draws the evolved strip for a D2 variant and its base master for an ordinary
 })
 
 
+it('keeps the Batch 05 base art when a loaded variant strip is undersized', () => {
+  const state = createState(); resetRun(state); state.W = 900; state.H = 600
+  const runtime = createFactionRuntime()
+  const kind = 'shadow-assassin'
+  spawnFactionEnemy(runtime, kind, 100, 100, { variant: 'phantom-hunter' })
+  const master = loaded(1536, 1024)
+  const art = { [kind]: { body: loaded(576, 96), telegraph: loaded(96, 96),
+    highResBody: master, variantBody: loaded(2622, 437) } }
+  const { ctx, drawn } = createFakeCtx()
+  expect(drawLiveFactionArt(ctx, state, runtime, art, 0, 0)).toBe(1)
+  expect(drawn).toEqual([master])
+})
+
 it('retains a variant actor’s first drawn visual source when its strip decodes late', () => {
   const s = createState(); resetRun(s); s.W = 900; s.H = 600
   const runtime = createFactionRuntime()

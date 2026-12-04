@@ -6,18 +6,20 @@ The working tree retains the combined ES5 Battle Scene, current campaign guards 
 
 | Source branch | Exact retained tip | Working-tree coverage |
 | --- | --- | --- |
-| `feature/es5-batch-05-monster-art` | `e50baea96daca75ef86f2cc2263ed18a97e4f7cb` | Original five variant masters, optimized strips and native render path |
+| `feature/es5-batch-05-monster-art` | `a5afbafc44f507c33b04cbbbfa68888796b0003a` | Original five variant masters, optimized strips and native render path |
 | `feature/es5-stage-01-combat-balance` | `7a7ef91425c996fbf936c35ab686cd0a02eb974c` | Combat balance and current ES4 hero rigs/combat presentation |
-| `feature/es5-stage-02-difficulty-selection` | `d5141d61a8e8258614dacd539f0f6a437d655a42` | Isolated D0–D2 selection, persistent candidate unlock and paired screening |
-| `feature/es5-stage-03-monster-evolution-1` | `7d70fdc98c83d0f35407916352847c05e0bd65ba` | E01–E05 encounter behavior, visual fallbacks and art provenance |
-| `feature/es5-stage-04-mythic-awakening-1` | `fee4847b991d59eca69d20c4131dc347b05eac61` | Isolated D3, Abyss/Frost patterns and phase score |
-| `feature/es5-stage-05-monster-evolution-2` | `e10f9f9f3940692514e9c3b36756bc1e0a1e8a5a` | E06–E10, spawn budgets, variant art, telegraphs and audio |
-| `feature/es5-stage-06-hero-trials` | `a412e05997c424f9abdf9d3eef9c24443a299d41` | Hero Trials, role evidence, unified Build Lab and no-reward guards |
-| `feature/es5-stage-07-mythic-awakening-2` | `442ae8fb721ff4bc6070babab637c40642cfd779` | D3–D5 mastery, four boss patterns and compatible oaths |
-| `feature/es5-stage-08-endgame-expansion` | `4fde9ccffba7207681423dd58af2d55a1bbe16d3` | Endless Abyss, Chaos and Mythic Rush |
-| `feature/es5-stage-09-apex-trials` | `4198b126549260699f1667fc2f2d319398f09f6a` | Isolated Apex categories, UTC challenge identity and safe local bests |
-| `feature/es5-stage-10-shattered-heaven` | `9a6e507ce4dc49f9479e60a677f3e439b0d9732f` | Chapter III Battle Scene, Archon and connected rig |
-| `feature/es5-stage-11-total-eclipse` | `2a09ce25b8dba8e88f20f7fb08f93d6001581d43` | Chapter IV Battle Scene, Devourer and staged encounter |
+| `feature/es5-stage-02-difficulty-selection` | `b201699f021c5225b1ce4e8bd0aae999db578519` | Isolated D0–D2 selection, persistent candidate unlock and paired screening |
+| `feature/es5-stage-03-monster-evolution-1` | `7a95e8f6d93dac0cf50059260cdff10927ac18c9` | E01–E05 encounter behavior, visual fallbacks and art provenance |
+| `feature/es5-stage-04-mythic-awakening-1` | `049dd2fe23ea9c02b24011ccf7bffdc8488e57d1` | Isolated D3, Abyss/Frost patterns and phase score |
+| `feature/es5-stage-05-monster-evolution-2` | `d2b4722c5600815b2d134e71f0e062c52d484dab` | E06–E10, spawn budgets, variant art, telegraphs and audio |
+| `feature/es5-stage-06-hero-trials` | `698722def206e871a5a53c978674c0b9630682c5` | Hero Trials, role evidence, unified Build Lab and no-reward guards |
+| `feature/es5-stage-07-mythic-awakening-2` | `2dede557b20ee3917abb3e09e5fb0a9f41a2830f` | D3–D5 mastery, four boss patterns and compatible oaths |
+| `feature/es5-stage-08-endgame-expansion` | `348fd486288982bed767c99f1c0b542422911c48` | Endless Abyss, Chaos and Mythic Rush |
+| `feature/es5-stage-09-apex-trials` | `ba6bc923ac485117224be76157a8ddc2912788d2` | Isolated Apex categories, UTC challenge identity and safe local bests |
+| `feature/es5-stage-10-shattered-heaven` | `bc74d11be662c7a31a18240ed6cdcdc65632d224` | Chapter III Battle Scene, Archon and connected rig |
+| `feature/es5-stage-11-total-eclipse` | `f410f12308b8d244dbb6c55dc276535b0d028417` | Chapter IV Battle Scene, Devourer and staged encounter |
 
 
-Integration does not activate the formal Chapter III campaign gate. Chapter II's designated Standard encounter is a separate product decision. Never retire a source ref until the integrated ref has been independently verified on the remote, the source tip has not moved, and there is no protected, open PR, release or active development dependency. Stage 01 was updated during this intake and stays active.
+Integration does not activate the formal Chapter III campaign gate. Chapter II's designated Standard encounter is a separate product decision. Never retire a source ref until the integrated ref has been independently verified on the remote, the source tip has not moved, and there is no protected, open PR, release or active development dependency. All twelve source branches received recent updates and remain active for cleanup purposes.
+
+The eleven follow-up source tips each had their previously integrated tip and the already integrated ES4 cast/audio commit `7d229b78` as parents. Compared their merge resolutions with the joint runtime. Preserved the shared Mythic Rush reward-picker guard on every flush path and the no-release gate for all ten evolved candidate atlases. The independent per-stage test lists and commands do not replace the integrated suites and launcher. All exact branch snapshots remain available in Git.

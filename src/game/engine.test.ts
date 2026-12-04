@@ -2491,6 +2491,24 @@ describe('Stage 08 isolated live endgame candidate',()=>{
 })
 
 describe('M02 isolated four mythic boss rush host',()=>{
+  it('does not flush a deferred ordinary level picker when a Rush cast ends', () => {
+    vi.stubEnv('DEV', true); vi.stubEnv('VITE_ES4_HALL', '1')
+    vi.stubEnv('VITE_ES2_UNLOCKED', '1'); vi.stubEnv('VITE_ES5_ENDGAME', '1')
+    try {
+      const instance = createEngine({ audio: new SpyAudio() })
+      instance.selectRunMode('boss-rush'); instance.selectHero('knight'); instance.start()
+      const s = instance.state
+      expect(s.mythicRush).toBe(true)
+      expect(instance.activateHeroSpecial()).toBe(true)
+      // Exercise the post-cast flush directly; genuine Rush kills never queue XP.
+      s.levelQueue = 1
+      for (let i = 0; i < 120 && s.mode === 'play'; i++) instance.advance(.033)
+      expect(s.mode).toBe('play')
+      expect(instance.ui.upgrades).toHaveLength(0)
+      expect(instance.ui.mythicRush?.intermission).toBe(false)
+    } finally { vi.unstubAllEnvs() }
+  })
+
   it('requires four real ordered kills, pauses between them and grants only one committed choice',()=>{
     vi.stubEnv('DEV',true);vi.stubEnv('VITE_ES4_HALL','1');vi.stubEnv('VITE_ES2_UNLOCKED','1');vi.stubEnv('VITE_ES5_ENDGAME','1')
     try{

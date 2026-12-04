@@ -47,8 +47,8 @@ assert.ok(files.every(file => !/-death-dissolve@3x-.*\.webp$/.test(file)),
 // Hashed imports flatten candidates/ paths, so match the provenance file names directly.
 assert.ok(files.every(file => !/-death-candidate@3x-.*\.webp$/.test(file)),
   'Review-only faction death candidates must not ship')
-assert.ok(files.every(file => !/^(?:void-walker|molten-bomber|frost-weaver|ragebreaker|astral-artillery)@3x(?:-[^/]+)?\.webp$/.test(file)),
-  'Stage 05 review-only evolved faction art must not ship')
+assert.ok(files.every(file => !/^(?:spellguard|phantom-hunter|abyss-priest|night-sniper|corruption-apostle|void-walker|molten-bomber|frost-weaver|ragebreaker|astral-artillery)@3x(?:-[^/]+)?\.webp$/.test(file)),
+  'Review-only evolved faction art must not ship')
 assert.ok(files.every(file => !/(?:^(?:dark-archer|necromancer|berserker|crystal-sentinel|phantom|fire-imp|plague-carrier|shield-guardian)-living(?:-candidate)?@3x|^(?:golem-idle-native-v1|bat-flight-native-v1)@3x)-.*\.webp$/.test(file)),
   'Review-only native living enemies must not ship')
 assert.ok(files.every(file => !/^frost-wraith-6poses-3x2-master-1536x1024(?:-[^/]+)?\.png$/i.test(file)),

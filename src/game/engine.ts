@@ -818,13 +818,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   }
 
   function offerUpgrades(): void {
-    if (rush) return
     // XP/levels still accrue immediately; only the blocking picker waits.
     flushRewardChoices()
   }
 
   function flushRewardChoices(): void {
-    if (s.mode !== 'play' || heroCastUntil !== null || ui.worldEventChoice) return
+    if (rush || s.mode !== 'play' || heroCastUntil !== null || ui.worldEventChoice) return
     // A reserved chest owns its original offer until the player resolves it.
     const treasure = relicsEnabled ? inventorySnapshot(s).pending : null
     if (treasure) {
