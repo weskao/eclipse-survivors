@@ -254,14 +254,14 @@ function createPlayer(clip: HeroRigClip, order: readonly number[], authoredAngle
   let wasRunning = false
   let runSince = 0, visualRunPhase = 0, releaseSince = -Infinity
 
-  function paint(ctx: Ctx2D, image: HTMLImageElement, anim: HeroAnimation, clock: number, pose: RigPose, trackPhase: number): Point | undefined {
+  function paint(ctx: Ctx2D, image: HTMLImageElement, anim: HeroAnimation, clock: number, pose: RigPose, trackPhase: number, continuingReviewRun = false): Point | undefined {
     const sameStride = continuousRunPrep && wasRunning && anim.pose === 'run'
     const running = anim.pose === 'run'
     if (directionalRun) {
       const recent = Number.isFinite(lastClock) && clock >= lastClock && clock - lastClock <= .25
       if (!recent) releaseSince = -Infinity
       if (running) {
-        if (!wasRunning || !recent) runSince = clock
+        if (!wasRunning || !recent) runSince = continuingReviewRun ? clock - .10 : clock
         visualRunPhase = anim.phase
       } else if (wasRunning && recent) releaseSince = clock
     }
@@ -313,6 +313,9 @@ function createPlayer(clip: HeroRigClip, order: readonly number[], authoredAngle
       if (directionalRun && pose === 'run' && (bone.role === 'weapon-arm' || bone.role === 'forearm')) {
         frame.depthScale = 1 + (directionalRun.armDepth(i, visualRunPhase) - 1) * runMix
       }
+      if (directionalRun && runMix > 0 && bone.role === 'torso' && (pose === 'run' || pose === 'idle')) {
+        frame.depthScale = 1 + (directionalRun.torsoDepth() - 1) * runMix
+      }
       const lowerBody = bone.role === 'thigh' || bone.role === 'shin' || bone.role === 'foot'
       const stride = travelingPrep && lowerBody
       const track = stride ? runTracks?.[i] : tracks?.[i]
@@ -326,6 +329,9 @@ function createPlayer(clip: HeroRigClip, order: readonly number[], authoredAngle
         const strength = bone.role === 'cloth' ? .82 : .67
         const accent = directionalRun.accent(i, visualRunPhase)
         target += (center + accent - target) * strength * runMix
+      }
+      if (directionalRun && runMix > 0 && bone.role === 'weapon' && (pose === 'run' || pose === 'idle')) {
+        target += directionalRun.gearAccent(i, visualRunPhase) * runMix
       }
       // Drawing a bow or priming a spell may change the upper half, but
       // entering or leaving prep cannot slow the moving feet mid-stance.
@@ -477,7 +483,7 @@ export function createHeroSkeleton(
     clear,
     launchSocket: () => renderedSocket,
     specialSocket: () => specialSocket,
-    draw(ctx: Ctx2D, hero: HeroId, anim: HeroAnimation, clock: number): boolean {
+    draw(ctx: Ctx2D, hero: HeroId, anim: HeroAnimation, clock: number, continuingReviewRun = false): boolean {
       renderedSocket = undefined
       specialSocket = undefined
       if (hero !== previousHero || clock < lastClock || anim.reducedMotion) clear()
@@ -573,7 +579,7 @@ export function createHeroSkeleton(
       previousDirection = anim.direction
       previousPaintClock = clock
       previousPaintPose = pose
-      const socket = entry.player.paint(ctx, image, anim, clock, pose, trackPhase)
+      const socket = entry.player.paint(ctx, image, anim, clock, pose, trackPhase, continuingReviewRun)
       if (pose === 'special') specialSocket = socket
       else renderedSocket = socket
       return true

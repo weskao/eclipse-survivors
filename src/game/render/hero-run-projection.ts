@@ -61,13 +61,17 @@ export function reviewRunAccent(hero: HeroId, direction: number, phase: number, 
   const sway = wave(phase)
   const swing = Math.cos(2 * Math.PI * (p - .12))
   const carry = style[hero]
+  // Match the retained side sprint: a low shoulder leads the silhouette,
+  // the head looks where the body is going, and each dagger stays in its grip.
+  const sprint = hero === 'shadowblade'
+  const daggerCarry = sprint && burdened ? dx * (side ? .085 : .050) : 0
   switch (role) {
-    case 'torso': return dx * .043 + sway * (.021 + Math.abs(dy) * .013)
-    case 'head': return -dx * .026 - sway * .024
-    case 'weapon-arm': return -swing * carry.swing * (burdened ? .32 : .86) * (dx || .40)
-    case 'forearm': return -wave(p - .09) * carry.swing * (burdened ? .20 : .52) * (dx || .34)
+    case 'torso': return dx * (sprint ? .31 : .043) + sway * (.021 + Math.abs(dy) * .013)
+    case 'head': return -dx * (sprint ? .115 : .026) - sway * .024
+    case 'weapon-arm': return daggerCarry - swing * carry.swing * (burdened ? .32 : .86) * (dx || .40)
+    case 'forearm': return -daggerCarry * .55 - wave(p - .09) * carry.swing * (burdened ? .20 : .52) * (dx || .34)
     // Drag behind the torso, then recover a fraction of a stride later.
-    case 'cloth': return -dx * .05 + wave(phase - .16) * carry.drape * (.65 + Math.abs(dx) * .35)
+    case 'cloth': return -dx * (sprint ? .16 : .05) + wave(phase - .16) * carry.drape * (.65 + Math.abs(dx) * .35)
     default: return 0
   }
 }
@@ -83,10 +87,19 @@ export function reviewRunClothDepth(direction: number, phase: number): number {
   const [dx] = axes[direction]!
   return .94 + (.030 + Math.abs(dx) * .014) * wave(2 * phase - .16)
 }
+export function reviewRunTorsoDepth(hero: HeroId, direction: number): number {
+  if (hero !== 'shadowblade') return 1
+  // Project the forward pitch along the view direction. Keep the head and
+  // carried equipment at their native size, including on a front/rear run.
+  const [, dy] = axes[direction]!
+  return 1 - Math.abs(dy) * .048
+}
+
 export function reviewRunBodyShift(hero: HeroId, direction: number, phase: number): readonly [number, number] {
   const [dx, dy] = axes[direction]!
-  return [dx * 2.4 + dy * wave(phase - .12) * 2.1,
-    dy * 1.3 + style[hero].bounce * (.5 - .5 * wave(2 * phase + .18))]
+  const sprint = hero === 'shadowblade'
+  return [dx * (sprint ? 5.4 : 2.4) + dy * wave(phase - .12) * 2.1,
+    dy * 1.3 + (sprint ? 2.3 : 0) + style[hero].bounce * (.5 - .5 * wave(2 * phase + .18))]
 }
 
 interface JointFrame { x: number; y: number; rotation: number; depthScale: number }
@@ -176,6 +189,19 @@ export function createDirectionalReviewRun(clip: HeroRigClip) {
       if (role === 'weapon-arm' || role === 'forearm') equipped.add(parent)
     }
   }
+  // Both casters place their staff's emitter under a painted weapon bone.
+  // Summoner splits the staff into several layers at the same grip; rotate
+  // all of those layers together and leave the hand on the original joint.
+  const staffSocket = hero === 'wizard' || hero === 'spirit-summoner' ? bones.find(b => b.launchSocket) : undefined
+  const staff = staffSocket && bones[staffSocket.parent]
+  const staffParts = new Set<number>()
+  if (staff?.role === 'weapon' && staff.rect) {
+    for (let i = 0; i < bones.length; i++) {
+      const b = bones[i]!
+      if (b.role === 'weapon' && b.rect && b.parent === staff.parent &&
+          b.pivot[0] === staff.pivot[0] && b.pivot[1] === staff.pivot[1]) staffParts.add(i)
+    }
+  }
   const sx = clip.display[0] / clip.reference[0], sy = clip.display[1] / clip.reference[1]
   const scratch: ReviewStep = { x: 0, y: 0, pitch: 0, knee: 0, planted: false }
   return {
@@ -187,6 +213,14 @@ export function createDirectionalReviewRun(clip: HeroRigClip) {
       const b = bones[index]!
       return reviewRunArmDepth(direction, phase, b.side ?? 0, equipped.has(index))
     },
+    gearAccent(index: number, phase: number) {
+      if (!staffParts.has(index)) return 0
+      // Pitch outward on the visible carry side instead of passing the crown
+      // across the face. Do not apply to windup/cast, where aim owns the tip.
+      const side = direction < 4 ? -1 : 1
+      return side * (.235 + .042 * wave(phase - .10))
+    },
+    torsoDepth() { return reviewRunTorsoDepth(hero, direction) },
     clothDepth(phase: number) { return reviewRunClothDepth(direction, phase) },
     body(phase: number): readonly [number, number] {
       const [x, y] = reviewRunBodyShift(hero, direction, phase)

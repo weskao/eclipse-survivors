@@ -1,3 +1,4 @@
+import type { HeroId } from '../types'
 import { createHeroSkeleton, type HeroRigClip, type HeroSkeleton } from './hero-skeleton'
 import { createShadowbladeSideStage } from './shadowblade-side-stage'
 import { createShadowbladeRunStage } from './shadowblade-run-stage'
@@ -26,20 +27,28 @@ export function createHeroSkeletonReview(): HeroSkeleton {
   const sideStage = createShadowbladeSideStage(shadowbladeSideUrl, shadowbladeSideFrames)
   const runStage = createShadowbladeRunStage(shadowbladeRunUrl, shadowbladeStride)
   let usedStage = false
+  let previousRunHero: HeroId | undefined
+  let previousRunClock = -Infinity
   return {
     clear() {
       runStage.clear()
       sideStage.clear()
       skeleton.clear()
       usedStage = false
+      previousRunHero = undefined
+      previousRunClock = -Infinity
     },
     draw(ctx, hero, anim, clock) {
+      const running = anim.pose === 'run' && !anim.reducedMotion && !anim.special && Number.isFinite(clock)
+      const sameStride = running && hero === previousRunHero && clock >= previousRunClock && clock - previousRunClock < .12
+      previousRunHero = running ? hero : undefined
+      previousRunClock = running ? clock : -Infinity
       if ((isOriginalReviewRun(anim.direction) && runStage.draw(ctx, hero, anim, clock)) || sideStage.draw(ctx, hero, anim, clock)) {
         usedStage = true
         return true
       }
       usedStage = false
-      return skeleton.draw(ctx, hero, anim, clock)
+      return skeleton.draw(ctx, hero, anim, clock, sameStride)
     },
     launchSocket: () => usedStage ? undefined : skeleton.launchSocket(),
     specialSocket: () => usedStage ? undefined : skeleton.specialSocket(),

@@ -82,3 +82,15 @@ speed and the production render path are unchanged.
 joined limbs, stride wrap, and exclusion of the accepted side profiles.
 The browser gait matrix observes the actual decoded native renderer and real
 movement inputs on the Battle route.
+
+### Live turn continuity
+
+Switching octants during a held run keeps full locomotion weight on the first
+frame of the new atlas. Starting and stopping still ease into and out of the
+stride. Shadowblade's non-side sprint leans into the diagonal travel, lowers
+the torso in front/rear views, and keeps both daggers in their painted grips.
+The hem trails behind the shoulder without changing head size or boot contact.
+The original east/west frames are unchanged. Check the running body at actual
+Battle scale in addition to atlas and pose tests.
+The two staff carriers cant the complete staff around the grip while moving.
+Crown and shaft remain joined; casting still uses the authored aim.
