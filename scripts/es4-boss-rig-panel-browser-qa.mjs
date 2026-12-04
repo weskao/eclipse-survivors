@@ -3,7 +3,7 @@ import { chromium } from 'playwright'
 
 const base = new URL(process.env.PREVIEW_URL ?? 'http://127.0.0.1:4174/')
 const target = new URL(base)
-target.search = '?es4HeroRigQa=1'
+target.search = '?es4HeroRigQa=1&es4BossRigManualQa=1'
 const portrait = process.env.BOSS_RIG_QA_VIEWPORT === 'portrait'
 const view = portrait ? { width: 390, height: 844 } : { width: 1280, height: 800 }
 const browser = await chromium.launch({
@@ -84,7 +84,7 @@ try {
   await stage(page, 'infernal-titan', 2, 'phase-2-prototype', 'phase-atlas', true)
   await select(page, 'abyss-monarch', 3)
   await stage(page, 'abyss-monarch', 3, 'candidate-qa-pending', 'pixi-rig')
-  assert.equal(new URL(page.url()).search, '?es4HeroRigQa=1')
+  assert.equal(new URL(page.url()).search, '?es4HeroRigQa=1&es4BossRigManualQa=1')
   await page.goto(new URL('/', base).href, { waitUntil: 'domcontentloaded' })
   await page.locator('.es2-start').click({ timeout: 30000 })
   await page.waitForFunction(() => window.__test?.mode === 'play')

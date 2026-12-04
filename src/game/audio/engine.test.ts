@@ -149,7 +149,7 @@ describe('independent, persisted audio volumes', () => {
     audio.setSfxVolume(40)
     expect(ctx.gains[0]!.gain.setTargetAtTime).toBeDefined()
     expect(ctx.gains[0]!.gain.value).toBeCloseTo(0.52)
-    expect(bgm.volume).toBeCloseTo(0.2375)
+    expect(bgm.volume).toBeCloseTo(0.375)
     expect(audio.musicOn).toBe(true)
     expect(audio.sfxOn).toBe(true)
     audio.toggleMusic('play')
@@ -160,28 +160,28 @@ describe('independent, persisted audio volumes', () => {
     expect(audio.sfxOn).toBe(false)
   })
 
-  it('raises both battle buses by 25% without changing menu or result levels', () => {
+  it('raises battle music independently of the existing SFX boost without changing menu or result levels', () => {
     const audio = make()
     audio.wake()
     audio.onScreen('play')
     const sfx = ctx.gains[0]!.gain
     const music = ctx.gains[1]!.gain
     expect(sfx.calls.at(-1)?.args[0]).toBeCloseTo(0.65)
-    expect(music.calls.at(-1)?.args[0]).toBeCloseTo(0.8125)
-    expect(bgm.volume).toBeCloseTo(0.475)
+    expect(music.calls.at(-1)?.args[0]).toBeCloseTo(0.975)
+    expect(bgm.volume).toBeCloseTo(0.75)
     audio.onScreen('level')
     audio.setMusicVolume(50)
     audio.setSfxVolume(40)
-    expect(music.calls.at(-1)?.args[0]).toBeCloseTo(0.40625)
+    expect(music.calls.at(-1)?.args[0]).toBeCloseTo(0.4875)
     expect(sfx.calls.at(-1)?.args[0]).toBeCloseTo(0.26)
-    expect(bgm.volume).toBeCloseTo(0.2375)
+    expect(bgm.volume).toBeCloseTo(0.375)
     audio.toggleMusic('level')
     audio.toggleSfx()
     expect(music.calls.at(-1)?.args[0]).toBe(0)
     expect(sfx.calls.at(-1)?.args[0]).toBe(0)
     audio.toggleMusic('level')
     audio.toggleSfx()
-    expect(music.calls.at(-1)?.args[0]).toBeCloseTo(0.40625)
+    expect(music.calls.at(-1)?.args[0]).toBeCloseTo(0.4875)
     expect(sfx.calls.at(-1)?.args[0]).toBeCloseTo(0.26)
     audio.onScreen('result')
     expect(music.calls.at(-1)?.args[0]).toBeCloseTo(0.325)
@@ -190,12 +190,32 @@ describe('independent, persisted audio volumes', () => {
     expect(bgm.volume).toBeCloseTo(0.19)
   })
 
+  it('keeps the regular battle media level near the title without drowning out warning or boss cues', () => {
+    const menuBgm = new FakeBgm()
+    const audio = createAudioSystem({ bgm, menuBgm, storage: null, createContext: () => ctx })
+    audio.wake()
+    audio.onScreen('play')
+    expect(bgm.volume).toBeGreaterThanOrEqual(menuBgm.volume * 0.9)
+    expect(bgm.volume).toBeLessThanOrEqual(menuBgm.volume)
+    audio.setCombatIntensity('combat')
+    for (let i = 0; i < 80; i++) audio.tick('play')
+    expect(bgm.volume).toBeCloseTo(0.70)
+    audio.setBossWarning?.(15)
+    for (let i = 0; i < 80; i++) audio.tick('play')
+    expect(bgm.volume).toBeCloseTo(0.15)
+    audio.setCombatIntensity('boss')
+    expect(bgm.volume).toBe(0)
+    audio.setMusicVolume(0)
+    expect(ctx.gains[1]!.gain.calls.at(-1)?.args[0]).toBe(0)
+    expect(ctx.gains[0]!.gain.calls.at(-1)?.args[0]).toBeCloseTo(0.65)
+  })
+
   it('uses the boosted mix when the first gesture starts in battle', () => {
     const audio = make()
     audio.onScreen('play')
     audio.wake()
     expect(ctx.gains[0]!.gain.value).toBeCloseTo(0.65)
-    expect(ctx.gains[1]!.gain.value).toBeCloseTo(0.8125)
+    expect(ctx.gains[1]!.gain.value).toBeCloseTo(0.975)
   })
 
   it('restores the previous audible level from zero when toggling sound on', () => {
@@ -654,7 +674,7 @@ describe('onScreen', () => {
     audio.onScreen('level')
     await Promise.resolve()
     expect(bgm.paused).toBe(false)
-    expect(bgm.volume).toBeCloseTo(0.475)
+    expect(bgm.volume).toBeCloseTo(0.75)
     expect(bgm.currentTime).toBe(42)
     audio.onScreen('play')
     expect(bgm.playCalls).toBe(1)
@@ -817,7 +837,7 @@ describe('original boss score replaces battle music', () => {
     audio.setBossTheme?.(null)
     audio.setCombatIntensity('combat')
     for (let i = 0; i < 40; i++) audio.tick('play')
-    expect(bgm.volume).toBeCloseTo(0.4375)
+    expect(bgm.volume).toBeCloseTo(0.70)
   })
 })
 
@@ -842,7 +862,7 @@ describe('cinematic sampled boss music', () => {
     expect(loaded).toContain('warning.mp3')
     const warning = ctx.sources.at(-1)
     expect(warning?.startedAt).not.toBeNull()
-    expect(ctx.gains[1]!.gain.calls.at(-1)?.args[0]).toBeCloseTo(0.8125)
+    expect(ctx.gains[1]!.gain.calls.at(-1)?.args[0]).toBeCloseTo(0.975)
     for (let i = 0; i < 40; i++) audio.tick('play')
     expect(bgm.volume).toBeCloseTo(0.15)
     audio.setBossTheme?.('frost-sovereign', 1)
@@ -1327,4 +1347,78 @@ describe('opt-in DEV result audio diagnostics', () => {
       expect(log).not.toHaveBeenCalled()
     } finally { audio.dispose(); log.mockRestore() }
   })
+})
+
+describe('pre-rendered expedition soundtrack', () => {
+  it('switches aligned battle arrangements without restarting or layering the legacy MP3', async () => {
+    const loaded: string[] = []
+    const tracks = { exploration: 'explore.wav', combat: 'combat.wav', intense: 'intense.wav', elite: 'elite.wav' }
+    let finishCombat: (() => void) | undefined
+    const audio = createAudioSystem({ bgm, storage: null, createContext: () => ctx, battleTracks: tracks,
+      loadMusic: async url => {
+        loaded.push(url)
+        if (url === tracks.combat) await new Promise<void>(resolve => { finishCombat = resolve })
+        return ctx.createBuffer(1, 800000, 24000)
+      },
+    })
+    audio.wake()
+    audio.setBattleMood?.('exploration')
+    audio.onScreen('play')
+    await new Promise(resolve => setTimeout(resolve, 0))
+    const first = ctx.sources.at(-1)!
+    expect(first.loop).toBe(true)
+    expect(bgm.playCalls).toBe(0)
+    ctx.currentTime = 5
+    audio.setBattleMood?.('combat')
+    await Promise.resolve()
+    expect(first.stoppedAt).toBeNull()
+    finishCombat!()
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(first.stoppedAt).not.toBeNull()
+    expect(ctx.sources.at(-1)?.offset).toBeGreaterThan(4)
+    const count = ctx.sources.length
+    audio.onScreen('level')
+    audio.onScreen('play')
+    audio.tick('play')
+    expect(ctx.sources).toHaveLength(count)
+    expect(loaded).toEqual(['explore.wav', 'combat.wav'])
+    audio.setMusicVolume(0)
+    expect(ctx.sources.at(-1)?.stoppedAt).not.toBeNull()
+    expect(ctx.gains[0]!.gain.value).toBeCloseTo(.52)
+    audio.dispose()
+  })
+
+  it('uses bounded synth fallback if the sampled soundtrack cannot load', async () => {
+    const audio = createAudioSystem({ bgm, storage: null, createContext: () => ctx,
+      battleTracks: { exploration: 'missing.wav' }, loadMusic: async () => null })
+    audio.wake()
+    audio.onScreen('play')
+    await new Promise(resolve => setTimeout(resolve, 0))
+    audio.tick('play')
+    expect(ctx.oscillators.length).toBeGreaterThan(0)
+    expect(bgm.playCalls).toBe(0)
+    audio.dispose()
+  })
+})
+
+
+it('plays each prepared boss death buffer once on the SFX bus and respects mute', async () => {
+  const audio = make()
+  audio.wake()
+  audio.onScreen('play')
+  const ids = ['abyss-monarch', 'frost-sovereign', 'infernal-titan', 'eclipse-seraph'] as const
+  for (const id of ids) audio.prepareBossAttackAudio?.(id)
+  await new Promise<void>(resolve => setTimeout(resolve, 0))
+  const start = ctx.sources.length, beforeNotes = ctx.oscillators.length
+  ids.forEach((_, index) => audio.playSfx('bossDefeat', index))
+  expect(ctx.sources).toHaveLength(start + ids.length)
+  const voices = ctx.sources.slice(start)
+  expect(new Set(voices.map(voice => voice.buffer)).size).toBe(ids.length)
+  expect(voices.every(voice => !voice.loop && voice.targets.includes(ctx.gains[0]!))).toBe(true)
+  expect(ctx.oscillators).toHaveLength(beforeNotes)
+  audio.setSfxVolume(0)
+  ctx.currentTime += 2
+  audio.playSfx('bossDefeat', 0)
+  expect(ctx.sources).toHaveLength(start + ids.length)
+  audio.dispose()
 })

@@ -81,10 +81,10 @@ export function resolveSkillChoiceArt(
 }
 
 /** Retry the authored still WebP once; never request retired illustrations. */
-export function fallbackSkillImage(event: Event, still?: string): void {
+export function fallbackSkillImage(event: Event, still?: string, keepSlot = false): void {
   const img = event.target as HTMLImageElement
   img.parentElement?.querySelector('source')?.remove()
   const current = img.getAttribute('src')
   if (still && current !== still) img.src = still
-  else img.style.display = 'none'
+  else if (!keepSlot) img.style.display = 'none'
 }

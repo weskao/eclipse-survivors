@@ -23,8 +23,7 @@ describe('ES2 UI 192px source / maximum 64px display', () => {
     }
   })
 
-  it('connects all four local treasure images to the live loot-choice dialog', () => {
-    expect(chest).toContain('treasureArtUrl(relic.rarity, relic.cursed)')
+  it('retains all four local tier fallback images and the epic fallback', () => {
     for (const tier of ['common', 'rare', 'legendary', 'cursed'] as const) {
       expect(treasureArtUrl(tier)).toBe(WORLD_ART.ui[`treasure-${tier}`])
     }

@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createState, createHero } from '../state'
 import { emitHitImpact } from '../fx'
 import { createFakeCtx } from './fakes'
-import { drawHitImpact } from './hit-impact'
+import { drawHitImpact, preloadHitImpactArt } from './hit-impact'
 import { drawImpactWaves } from './effects'
 import { createContentRegistry } from '../content/registry'
 import { COMBAT_VFX_PACK } from '../content/packs/combat-vfx'
@@ -103,4 +103,21 @@ describe('ES3 dedicated contact texture routing', () => {
     expect(reduced.drawn).toEqual([art.critical])
     expect(reduced.ctx.globalAlpha).toBeLessThanOrEqual(.48)
   })
+})
+
+
+it('preloads two WebP contact fallbacks exactly once without changing the dedicated contact set', () => {
+  const urls: string[] = []
+  vi.stubGlobal('Image', class {
+    set src(url: string) { urls.push(url) }
+  })
+  try {
+    preloadHitImpactArt()
+    preloadHitImpactArt()
+    const fallback = urls.filter(url => url.includes('/es2/production/skills/hit-'))
+    expect(fallback.map(url => url.split('/').at(-1))).toEqual(['hit-contact.webp', 'hit-critical.webp'])
+    expect(urls.filter(url => url.includes('/es3/production/combat/hit-'))).toHaveLength(6)
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })
