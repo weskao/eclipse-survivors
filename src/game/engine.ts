@@ -56,7 +56,7 @@ import { bossRigCandidateIdFor, supportsBossP2ArtQa, type BossRigCandidateId } f
 import { createFactionBridge } from './content/enemies/integration'
 import { loadFactionDeathReviewArt, loadProductionFactionArt } from './render/es2/production-factions'
 import { directionalAnimationsEnabled, loadProductionHeroes } from './render/es2/production-heroes'
-import { markHeroSpecialAnimation, peekHeroVisualPose, sampleHeroAttackPrep, type HeroAnimation, type HeroPose } from './render/animation'
+import { HERO_SPECIAL_ANIMATION_SECONDS, markHeroSpecialAnimation, peekHeroVisualPose, sampleHeroAttackPrep, type HeroAnimation, type HeroPose } from './render/animation'
 import { loadWorldRuntimeImages } from './render/es2/production-world'
 import { sceneIndexAt, setScene } from './scene'
 import { spawnOpeningWave, spawnMob, tickSpawning } from './spawn'
@@ -464,6 +464,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let heroSpecialization: HeroSpecializationAdapter | ClassicHeroActive | null = null
   // Guard synchronous XP hooks as well as the live cast presentation.
   let heroCastUntil: number | null = null
+  let heroCastPoseUntil = 0
   let heroCastEffect: ContentVisualFx | undefined
   let deferredWorldEvent: string | null = null
   let lowHealthDanger = false
@@ -583,9 +584,9 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
 
   function screen(name: GameMode): void {
     if (name === 'menu' || name === 'result') {
-      heroCastUntil = null; heroCastEffect = undefined; deferredWorldEvent = null; lowHealthDanger = false
+      heroCastUntil = null; heroCastPoseUntil = 0; heroCastEffect = undefined; deferredWorldEvent = null; lowHealthDanger = false
     }
-    if (name === 'level') syncLowHealth()
+    if (name === 'level') hud()
     // A level-up freezes gameplay: discard pending hit recoil before the picker opens.
     if (name === 'level') s.cameraKick = 0
     if (name !== 'play' && s.hero) clearHeroImpact(s.hero)
@@ -791,6 +792,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (s.mode === 'result') syncMenuSelection()
     ending = false
     heroCastUntil = null
+    heroCastPoseUntil = 0
     heroCastEffect = undefined
     deferredWorldEvent = null
     lowHealthDanger = false
@@ -1003,7 +1005,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     }
     // The effect life is authoritative, including an early Aegis shatter.
     // If VFX is unavailable (empty pack or effect cap), use its authored duration.
-    if (heroCastUntil !== null && (heroCastEffect ? heroCastEffect.life <= 0 : s.time >= heroCastUntil)) {
+    if (heroCastUntil !== null && s.time >= heroCastPoseUntil &&
+        (heroCastEffect ? heroCastEffect.life <= 0 : s.time >= heroCastUntil)) {
       heroCastUntil = null
       heroCastEffect = undefined
       hud()
@@ -2123,6 +2126,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       const activated = heroSpecialization.activate()
       if (!activated) heroCastUntil = previousCast
       if (activated && s.hero && s.mode === 'play') {
+        heroCastPoseUntil = s.time + HERO_SPECIAL_ANIMATION_SECONDS
         markHeroSpecialAnimation(s.hero, s.worldClock)
         if (actionReview) {
           actionReview.baselineDamage = damageBeforeCast

@@ -1400,11 +1400,15 @@ describe('active cast defers upgrade choices', () => {
     engine.advance(duration + 1)
     expect(s.time).toBe(pausedAt)
     engine.togglePause()
-    while (s.time + .033 < duration - .05) {
+    // The Aegis may shatter early; the actual visual tail, not its maximum
+    // authored duration, determines when the picker can open.
+    const effectId = 'combat-vfx:hero-' + id
+    for (let i = 0; i < Math.ceil((duration + .3) / .033) && engine.ui.mode === 'play'; i++) {
       engine.advance(.033)
-      expect(engine.ui.mode).toBe('play')
+      if (s.content.effects.some(effect => effect.id === effectId && effect.life > 0)) expect(engine.ui.mode).toBe('play')
     }
-    for (let i = 0; i < 8 && engine.ui.mode === 'play'; i++) engine.advance(.033)
+    expect(s.time).toBeGreaterThanOrEqual(.56)
+    expect(s.content.effects.some(effect => effect.id === effectId)).toBe(false)
     expect(engine.ui.mode).toBe('level')
     expect(s.content.effects.some(effect => effect.id === 'combat-vfx:hero-' + id)).toBe(false)
     expect(engine.ui.upgrades).toHaveLength(3)
@@ -1571,11 +1575,15 @@ describe('cast-safe reward and danger audio regression', () => {
     expect(engine.ui.specialChoice).toBeNull()
     expect(inventorySnapshot(s).pending?.chestId).toBe(1)
     expect(audio.cues).not.toContain('treasureReveal')
-    while (s.time + .033 < duration - .05) {
+    // The Aegis may shatter early; the actual visual tail, not its maximum
+    // authored duration, determines when the picker can open.
+    const effectId = 'combat-vfx:hero-' + id
+    for (let i = 0; i < Math.ceil((duration + .3) / .033) && engine.ui.mode === 'play'; i++) {
       engine.advance(.033)
-      expect(engine.ui.mode).toBe('play')
+      if (s.content.effects.some(effect => effect.id === effectId && effect.life > 0)) expect(engine.ui.mode).toBe('play')
     }
-    for (let i = 0; i < 8 && engine.ui.mode === 'play'; i++) engine.advance(.033)
+    expect(s.time).toBeGreaterThanOrEqual(.56)
+    expect(s.content.effects.some(effect => effect.id === effectId)).toBe(false)
     expect(engine.ui.mode).toBe('level')
     expect(engine.ui.specialChoice?.items).toHaveLength(3)
     expect(audio.cues.filter(cue => cue === 'treasureReveal')).toHaveLength(1)

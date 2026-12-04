@@ -184,7 +184,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
     () => diagnostics?.markMusic())
   let resultScore = createEs2Score()
   let resultScene: 'victory' | 'defeat' | null = null
-  const sfxLast = new Map<SfxCue, number>()
+  const sfxLast = new Map<string, number>()
   const diagnostics: ReturnType<typeof createResultAudioDiagnostics> | undefined =
     import.meta.env.DEV && typeof window !== 'undefined' &&
     new URLSearchParams(window.location.search).get('audioDiagnostics') === '1'
@@ -340,6 +340,16 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
         musicBus.gain.value = musicLevel()
         musicBus.connect(ac.destination)
         preloadHeroCasts(ac)
+        const cueContext = ac
+        setTimeout(() => {
+          if (ac !== cueContext || foleyBuffers.has('low-health')) return
+          try {
+            const pcm = renderLowHealthSample(cueContext.sampleRate)
+            const buffer = cueContext.createBuffer(1, pcm.length, cueContext.sampleRate)
+            buffer.getChannelData(0).set(pcm)
+            foleyBuffers.set('low-health', buffer)
+          } catch { /* finite fallback remains available */ }
+        }, 0)
       }
       if (ac.state !== 'running' && ac.state !== 'closed' && !resumePending) {
         const ctx = ac
@@ -511,11 +521,12 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
         return
       }
       const now = ctx.currentTime
-      if (now - (sfxLast.get(cue) ?? -100) < SFX_COOLDOWN[cue]) return
+      const cooldownKey = cue === 'bossDefeat' && milestone !== undefined ? `${cue}:${milestone}` : cue
+      if (now - (sfxLast.get(cooldownKey) ?? -100) < SFX_COOLDOWN[cue]) return
       while (recentSfx.length && now - recentSfx[0]! >= 0.1) recentSfx.shift()
       if (recentSfx.length >= MAX_SFX_PER_100MS && !ESSENTIAL_SFX.has(cue)) return
       recentSfx.push(now)
-      sfxLast.set(cue, now)
+      sfxLast.set(cooldownKey, now)
       if (cue === 'bossDefeat' && milestone !== undefined && master) {
         const id = BOSS_PHASE_PALETTE[milestone]
         const buffer = id && deathBuffers.get(id)
@@ -553,12 +564,22 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
           return
         } catch { /* finite layered fallback below */ }
       }
-      if ((cue === 'low-health' || cue === 'hero-select' || isHurtCue(cue) || isLegendaryCue(cue)) && master) {
+      if (cue === 'low-health' && master) {
+        const buffer = foleyBuffers.get(cue)
+        if (buffer) {
+          try {
+            const source = ctx.createBufferSource()
+            source.buffer = buffer; source.loop = false
+            source.connect(master); source.start(now)
+            return
+          } catch { /* immediate finite fallback */ }
+        }
+      }
+      if ((cue === 'hero-select' || isHurtCue(cue) || isLegendaryCue(cue)) && master) {
         try {
           let buffer = foleyBuffers.get(cue)
           if (!buffer) {
-            const pcm = cue === 'low-health' ? renderLowHealthSample(ctx.sampleRate)
-              : cue === 'hero-select' ? renderHeroSelectSample(ctx.sampleRate)
+            const pcm = cue === 'hero-select' ? renderHeroSelectSample(ctx.sampleRate)
               : isLegendaryCue(cue) ? renderLegendaryCue(ctx.sampleRate, cue) : renderHurtSample(cue, ctx.sampleRate)
             buffer = ctx.createBuffer(1, pcm.length, ctx.sampleRate)
             buffer.getChannelData(0).set(pcm)
