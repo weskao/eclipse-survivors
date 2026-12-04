@@ -108,11 +108,13 @@ describe('Apex isolated launcher', () => {
   it('announces a new UTC daily trial before starting the changed build', async () => {
     const before = getLocale()
     const stored = localStorage.getItem(LOCALE_STORAGE_KEY)
-    const create = vi.spyOn(game, 'createEngine')
+    const ui = reactive<{ mode: 'menu' | 'play' }>({ mode: 'menu' })
+    const engine = { ui, start: () => { ui.mode = 'play' } }
+    const create = vi.spyOn(game, 'createEngine').mockReturnValue(engine as ReturnType<typeof game.createEngine>)
     setLocale('en')
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-12-03T23:59:50Z'))
-    const wrapper = mount(ApexPlaytest, { attachTo: document.body })
+    const wrapper = mount(ApexPlaytest, { attachTo: document.body, global: { stubs: { App: true } } })
     try {
       await wrapper.get('[data-apex-kind="daily"]').trigger('click')
       expect(wrapper.get('[data-apex-rules]').text()).toContain('2026-12-03 UTC')
@@ -127,6 +129,13 @@ describe('Apex isolated launcher', () => {
       await wrapper.get('[data-apex-kind="hero"]').trigger('click')
       await wrapper.get('[data-apex-kind="daily"]').trigger('click')
       expect(wrapper.get('[role="status"]').text()).toBe('')
+      expect(create).not.toHaveBeenCalled()
+      await launch.trigger('click')
+      await flushPromises()
+      expect(create).toHaveBeenCalledExactlyOnceWith({ apex: {
+        kind: 'daily', utcDate: '2026-12-04', buildVersion: expect.any(String), recordStorage: expect.any(Object),
+      } })
+      expect(ui.mode).toBe('play')
     } finally {
       wrapper.unmount()
       vi.useRealTimers()

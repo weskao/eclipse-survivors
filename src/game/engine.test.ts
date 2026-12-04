@@ -2124,6 +2124,46 @@ describe('AT02 and AT04 fixed Apex expedition hosts', () => {
       if (apex.kind === 'hero') expect(instance.state.hall?.snapshot.ranks).toEqual(challenge.snapshot.hall.ranks)
     } finally { vi.unstubAllEnvs() }
   })
+
+  it('credits an Apex Daily expedition that ends after midnight only to its starting UTC date', () => {
+    vi.stubEnv('DEV', true)
+    vi.stubEnv('VITE_ES4_HALL', '1')
+    vi.stubEnv('VITE_ES2_UNLOCKED', '1')
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      const rows = new Map<string, string>()
+      const recordStorage = { getItem: (key: string) => rows.get(key) ?? null,
+        setItem: (key: string, value: string) => { rows.set(key, value) } }
+      const setup = (utcDate: string) => createEngine({ audio: new SpyAudio(), apex: {
+        kind: 'daily', utcDate, buildVersion: 'test', recordStorage,
+      } })
+      vi.setSystemTime(new Date('2026-12-03T23:59:50Z'))
+      const original = setup('2026-12-03')
+      const progression = structuredClone(original.ui.metaState)
+      original.state.W = 1280; original.state.H = 720
+      original.start()
+      const challenge = original.apexChallenge!
+      expect(original.state.directorSeed).toBe(challenge.seed)
+      expect(rows.size).toBe(0)
+
+      vi.setSystemTime(new Date('2026-12-04T00:00:10Z'))
+      stageLethalPounce(original.state)
+      original.advance(.016)
+      expect(original.state.mode).toBe('result')
+      expect(original.ui.runResult?.victory).toBe(false)
+      expect(original.apexChallenge).toBe(challenge)
+      expect(original.ui.metaState).toEqual(progression)
+      expect(original.ui.rewards).toEqual({ embers: 0, newAchievements: [], newCosmetics: [] })
+
+      const following = setup('2026-12-04')
+      const next = following.apexChallenge!
+      expect(next.seed).not.toBe(challenge.seed)
+      expect([...rows.keys()]).toEqual(['eclipse-survivors.apex-local.v1:' + challenge.recordKey])
+      expect(original.apexPersonalBest).toMatchObject({ victory: false, kills: original.ui.runResult?.kills })
+      expect(following.apexPersonalBest).toBeNull()
+      expect(readApexPersonalBest(recordStorage, next)).toBeNull()
+    } finally { vi.useRealTimers(); vi.unstubAllEnvs() }
+  })
 })
 
 

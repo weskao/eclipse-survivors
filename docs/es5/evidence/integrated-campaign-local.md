@@ -209,3 +209,14 @@ at release; the marked annulus deals damage. The ordinary Seraph-centered
 ring and Eclipse Wedge follow in order. Final Trial alone is rejected.
 Completing the isolated run grants no permanent rewards or save writes.
 This is staged simulation evidence, not a full player run or release.
+
+### Apex Daily UTC rollover
+
+The isolated daily launcher requires a new confirmation when the displayed
+UTC challenge becomes stale. The first Start after midnight refreshes the
+date and seed and announces the change; the next Start opens the updated
+challenge. An already-running trial instead keeps its starting date and
+seed through settlement. Only that local daily record is written, without
+changing the new day's best or ordinary progression. Verified in Chromium
+with a disposable Taipei-timezone profile and fixture defeat, not on a
+player account or a physical device.
