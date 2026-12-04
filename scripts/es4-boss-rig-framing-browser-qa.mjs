@@ -31,6 +31,7 @@ try {
   for (const mode of modes) for (const framing of framingModes) {
     const url = new URL(process.env.PREVIEW_URL ?? 'http://127.0.0.1:4174/')
     if (process.env.BOSS_RIG_FRAMING_ISOLATION !== '1') url.searchParams.set('es4HeroRigQa', '1')
+    url.searchParams.set('es4BossRigManualQa', '1')
     url.searchParams.set('es4BossFramingQa', framing)
     const page = await browser.newPage({
       viewport: { width, height }, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: mobile ? 2 : 1,

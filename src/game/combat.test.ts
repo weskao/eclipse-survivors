@@ -469,3 +469,16 @@ describe('incoming enemy critical hits and hero reaction', () => {
   })
 })
 
+
+
+it.each(['abyss-monarch', 'frost-sovereign', 'infernal-titan', 'eclipse-seraph'] as const)('emits exactly one identity-specific lethal cue for %s', id => {
+  const { s } = setup()
+  const target = mob(30, 40, { type: 'boss', bossArtId: id, hp: 10 })
+  const hooks = spyHooks()
+  hit(s, target, 1, hooks)
+  expect(hooks.sfx).not.toHaveBeenCalledWith('bossDefeat', expect.anything())
+  hit(s, target, 20, hooks)
+  hit(s, target, 20, hooks)
+  const ids = ['abyss-monarch', 'frost-sovereign', 'infernal-titan', 'eclipse-seraph'] as const
+  expect(hooks.sfx.mock.calls.filter(call => call[0] === 'bossDefeat')).toEqual([['bossDefeat', ids.indexOf(id)]])
+})

@@ -1,0 +1,317 @@
+{
+  "kind": "plague-carrier",
+  "path": "plague-carrier-living-candidate@3x.webp",
+  "cell": 640,
+  "columns": 4,
+  "rows": 2,
+  "frames": 7,
+  "displaySize": 176,
+  "facing": "right",
+  "approval": "QA_PENDING",
+  "productionApproved": false,
+  "registration": "Existing world draw square and ground origin unchanged. Each frame uses one uniform reduction of authored pixels. Alpha >=128 footline anchored across frames; horizontal torso median follows the canonical pose, constrained close to center to avoid origin jumps (hit uses phase size). Silhouette bounds are free to travel during attacks.",
+  "baselineY": 568,
+  "logicalDensity": 3.63636,
+  "bytes": 796314,
+  "sha256": "b1c984321f13f478b513ce95d94d225af8ae86eeb83c00babea2f03870362a6f",
+  "canonical": {
+    "file": "plague-carrier-6poses-6x1-source-2172x724.png",
+    "sha256": "d83ba5b112a1d7e80c28186705c949f2ce036c71405cd8b6f191cc1db8caeb4d",
+    "body": "plague-carrier-body@3x.webp",
+    "bodySha256": "fc43843a35375b58362ff6eae38123572198ef98987e78a80da816f571d3fae0"
+  },
+  "referenceBattleSha256": "cc423a3497c9df3e0347b3d05dc3b4480f7146617453c2619909836985446731",
+  "encoding": "Built-in ImageGen references -> independent 1774x887 transparent pair illustrations -> native owner cell crop -> uniform Lanczos reduction and translation -> Polytool towebp -c -q 94. WebP decoded alpha matches staging exactly; color is lossy.",
+  "assetAlphaSha256": "3f0beaebb5741750faa46f0162bc74c24e20961236671408a03a186f4ae6c15f",
+  "untouchedLastCellMaxAlpha": 0,
+  "poses": [
+    {
+      "name": "move-a",
+      "rect": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "sourceSha256": "655491c7344166d9e931257182e5a917c98ea86e6bb15b4c25b391cf8bc864db",
+      "sourcePixels": [
+        1774,
+        887
+      ],
+      "sourceRect": [
+        0,
+        0,
+        887,
+        887
+      ],
+      "sourceBounds128": [
+        70,
+        68,
+        846,
+        808
+      ],
+      "sourceToAtlasScale": 0.591592,
+      "alphaBounds128": [
+        111,
+        130,
+        570,
+        568
+      ],
+      "outerAlphaMax8px": 0,
+      "alphaSha256": "f47ad4425778933e4404298d1b9c89c19bae8b7d47f6c8830bf3c0f2f373d8db",
+      "supportCenterX": 336.0,
+      "canonicalSupportCenterX": 328.89,
+      "torsoMedianX": 311.0,
+      "native3x": true,
+      "approval": "QA_PENDING",
+      "facing": "right"
+    },
+    {
+      "name": "move-b",
+      "rect": [
+        640,
+        0,
+        640,
+        640
+      ],
+      "sourceSha256": "655491c7344166d9e931257182e5a917c98ea86e6bb15b4c25b391cf8bc864db",
+      "sourcePixels": [
+        1774,
+        887
+      ],
+      "sourceRect": [
+        887,
+        0,
+        887,
+        887
+      ],
+      "sourceBounds128": [
+        56,
+        63,
+        751,
+        806
+      ],
+      "sourceToAtlasScale": 0.577239,
+      "alphaBounds128": [
+        151,
+        139,
+        552,
+        568
+      ],
+      "outerAlphaMax8px": 0,
+      "alphaSha256": "e4a8fc325f2790ad21a6d9b11fc9c611ef5ae12237eadcd3d0d7d4c9752f8fdb",
+      "supportCenterX": 309.0,
+      "canonicalSupportCenterX": 347.78,
+      "torsoMedianX": 344.0,
+      "native3x": true,
+      "approval": "QA_PENDING",
+      "facing": "right"
+    },
+    {
+      "name": "windup",
+      "rect": [
+        1280,
+        0,
+        640,
+        640
+      ],
+      "sourceSha256": "185849bb471e92c8141785a906befc33d75dad68772324a11190fe2e13be8468",
+      "sourcePixels": [
+        1774,
+        887
+      ],
+      "sourceRect": [
+        0,
+        0,
+        887,
+        887
+      ],
+      "sourceBounds128": [
+        101,
+        61,
+        731,
+        802
+      ],
+      "sourceToAtlasScale": 0.608787,
+      "alphaBounds128": [
+        160,
+        117,
+        543,
+        568
+      ],
+      "outerAlphaMax8px": 1,
+      "alphaSha256": "7356b53c41e6fe3b00d629185d1baecb7b07b6c16606e6430e470e0c0ea2e661",
+      "supportCenterX": 334.75,
+      "canonicalSupportCenterX": 318.17,
+      "torsoMedianX": 352.0,
+      "native3x": true,
+      "approval": "QA_PENDING",
+      "facing": "right"
+    },
+    {
+      "name": "attack",
+      "rect": [
+        1920,
+        0,
+        640,
+        640
+      ],
+      "sourceSha256": "185849bb471e92c8141785a906befc33d75dad68772324a11190fe2e13be8468",
+      "sourcePixels": [
+        1774,
+        887
+      ],
+      "sourceRect": [
+        887,
+        0,
+        887,
+        887
+      ],
+      "sourceBounds128": [
+        44,
+        120,
+        834,
+        803
+      ],
+      "sourceToAtlasScale": 0.676753,
+      "alphaBounds128": [
+        88,
+        106,
+        622,
+        568
+      ],
+      "outerAlphaMax8px": 1,
+      "alphaSha256": "7e59a91df7471f14f046ade26e7d54f4bac952864053aed62cc4c6c934bc127b",
+      "supportCenterX": 292.5,
+      "canonicalSupportCenterX": 320.0,
+      "torsoMedianX": 325.0,
+      "native3x": true,
+      "approval": "QA_PENDING",
+      "facing": "right"
+    },
+    {
+      "name": "recover",
+      "rect": [
+        0,
+        640,
+        640,
+        640
+      ],
+      "sourceSha256": "9f5275bbcf316dcb8b4082158136c2dd4855635d799ca66e2ce2c0725731c99c",
+      "sourcePixels": [
+        1774,
+        887
+      ],
+      "sourceRect": [
+        887,
+        0,
+        887,
+        887
+      ],
+      "sourceBounds128": [
+        68,
+        96,
+        794,
+        805
+      ],
+      "sourceToAtlasScale": 0.642533,
+      "alphaBounds128": [
+        134,
+        113,
+        601,
+        568
+      ],
+      "outerAlphaMax8px": 1,
+      "alphaSha256": "049311ff0f572fe93865dcc39476c4418ea6e8cc3aed4e8b8bb0a617fbb5b18c",
+      "supportCenterX": 361.0,
+      "canonicalSupportCenterX": 293.56,
+      "torsoMedianX": 342.0,
+      "native3x": true,
+      "approval": "QA_PENDING",
+      "facing": "right"
+    },
+    {
+      "name": "phase",
+      "rect": [
+        640,
+        640,
+        640,
+        640
+      ],
+      "sourceSha256": "a701afc46b6407becc410b491aad94e002167b6701f13d74475572321a30d5ea",
+      "sourcePixels": [
+        1774,
+        887
+      ],
+      "sourceRect": [
+        0,
+        0,
+        887,
+        887
+      ],
+      "sourceBounds128": [
+        75,
+        48,
+        771,
+        848
+      ],
+      "sourceToAtlasScale": 0.527778,
+      "alphaBounds128": [
+        122,
+        146,
+        489,
+        568
+      ],
+      "outerAlphaMax8px": 0,
+      "alphaSha256": "f16f4b816347277dcf494a6812d9f3ab3bb5e3a698060c893ddab3c7bb5a941e",
+      "supportCenterX": 307.0,
+      "canonicalSupportCenterX": 323.33,
+      "torsoMedianX": 307.0,
+      "native3x": true,
+      "approval": "QA_PENDING",
+      "facing": "right"
+    },
+    {
+      "name": "hit",
+      "rect": [
+        1280,
+        640,
+        640,
+        640
+      ],
+      "sourceSha256": "9f5275bbcf316dcb8b4082158136c2dd4855635d799ca66e2ce2c0725731c99c",
+      "sourcePixels": [
+        1774,
+        887
+      ],
+      "sourceRect": [
+        0,
+        0,
+        887,
+        887
+      ],
+      "sourceBounds128": [
+        156,
+        47,
+        739,
+        806
+      ],
+      "sourceToAtlasScale": 0.556288,
+      "alphaBounds128": [
+        144,
+        146,
+        468,
+        568
+      ],
+      "outerAlphaMax8px": 0,
+      "alphaSha256": "e021b016d89e9fb31ad1c702222242a1ad0cde4bb1f89de0b51d517d9c1183b2",
+      "supportCenterX": 296.0,
+      "canonicalSupportCenterX": 323.33,
+      "torsoMedianX": 307.0,
+      "native3x": true,
+      "approval": "QA_PENDING",
+      "facing": "right"
+    }
+  ],
+  "native3x": true
+}

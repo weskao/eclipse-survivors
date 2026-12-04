@@ -32,7 +32,7 @@ for (const file of releaseFiles) {
   assert.ok(!/(?:^|\/)imgs(?:[1-9]|10)(?:-[^/]+)?\.(?:png|webp)$/i.test(file)
     && !/(?:^|\/)candidates(?:\/|$)/i.test(file)
     && !/(?:^|\/)(?:result-preview|art-review|build-lab)(?:\/|$)/i.test(file)
-    && !/(?:^|\/)(?:hero-rig-atlas|shadowblade-side-stage)(?:-[^/]+)?\.webp$/i.test(file)
+    && !/(?:^|\/)(?:hero-rig-atlas|shadowblade-(?:side|run)-stage)(?:-[^/]+)?\.webp$/i.test(file)
     // No native ES4 atlas is production-approved yet. This stays fail-closed
     // until a separate device-verified release changes the exact allowlist.
     && !/(?:^|\/)approved-native-rig-[^/]+\.webp$/i.test(file)
@@ -47,6 +47,10 @@ assert.ok(files.every(file => !/-death-dissolve@3x-.*\.webp$/.test(file)),
 // Hashed imports flatten candidates/ paths, so match the provenance file names directly.
 assert.ok(files.every(file => !/-death-candidate@3x-.*\.webp$/.test(file)),
   'Review-only faction death candidates must not ship')
+assert.ok(files.every(file => !/(?:^(?:dark-archer|necromancer|berserker|crystal-sentinel|phantom|fire-imp|plague-carrier|shield-guardian)-living(?:-candidate)?@3x|^(?:golem-idle-native-v1|bat-flight-native-v1)@3x)-.*\.webp$/.test(file)),
+  'Review-only native living enemies must not ship')
+assert.ok(files.every(file => !/^frost-wraith-6poses-3x2-master-1536x1024(?:-[^/]+)?\.png$/i.test(file)),
+  'The original Frost Wraith PNG is archival; the runtime uses lossless WebP')
 assert.ok(files.every(file => !/-(?:preferred-source|generated-original|latest-authored-\d+px-animated)-[^/]*\.(?:png|webp)$/.test(file)),
   'Source-only provenance and review-only art must not ship')
 assert.ok(files.every(file => !file.includes('-QA-PENDING')),

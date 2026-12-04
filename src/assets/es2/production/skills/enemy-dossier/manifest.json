@@ -1,0 +1,751 @@
+{
+  "schemaVersion": 1,
+  "category": "enemy-dossier-skill-art",
+  "status": "QA_PENDING",
+  "entries": [
+    {
+      "enemy": "slime",
+      "attack": "pounce",
+      "still": "pounce@3x.webp",
+      "width": 256,
+      "height": 256,
+      "displayMaximumPx": 44,
+      "sourceType": "native generated RGBA PNG",
+      "native3x": true,
+      "masterSha256": "a4b3126f2ab780b0f9448f1a948b2ab52633f43bd2deede6b83898505c093480",
+      "masterDimensions": [
+        1536,
+        1024
+      ],
+      "masterCrop": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "sourceVisibleDimensions": [
+        471,
+        377
+      ],
+      "visualApproval": "QA_PENDING",
+      "alpha": true,
+      "contentBounds": [
+        12,
+        35,
+        244,
+        221
+      ],
+      "sources": [
+        {
+          "path": "src/assets/slime.webp",
+          "sha256": "84b333dd0afec5664f67ddc8c3caabfdf05543016b633be553c0f00e32ded9a7"
+        },
+        {
+          "path": "src/assets/es2/production/skills/enemy-release/pounce.webp",
+          "sha256": "355b97a588225673cb1fee2c3a8f465fe93c53c71357429045ecf45e5fab50ac"
+        }
+      ],
+      "sha256": "32827c762effde0956aa654b1ab04503d4e00bf50b80d4af0484a755f12b0dda",
+      "bytes": 26498,
+      "stillEncoding": "polytool 6.1.0 towebp, libwebp 1.5.0 quality 94"
+    },
+    {
+      "enemy": "bat",
+      "attack": "dive",
+      "still": "dive@3x.webp",
+      "width": 256,
+      "height": 256,
+      "displayMaximumPx": 44,
+      "sourceType": "native generated RGBA PNG",
+      "native3x": true,
+      "masterSha256": "a4b3126f2ab780b0f9448f1a948b2ab52633f43bd2deede6b83898505c093480",
+      "masterDimensions": [
+        1536,
+        1024
+      ],
+      "masterCrop": [
+        512,
+        0,
+        1024,
+        512
+      ],
+      "sourceVisibleDimensions": [
+        435,
+        391
+      ],
+      "visualApproval": "QA_PENDING",
+      "alpha": true,
+      "contentBounds": [
+        13,
+        23,
+        244,
+        232
+      ],
+      "sources": [
+        {
+          "path": "src/assets/bat.webp",
+          "sha256": "7df86de57f045ab63f23557939edf68679ddadbd0576a52bb8786434953dd174"
+        },
+        {
+          "path": "src/assets/es2/production/skills/enemy-release/dive.webp",
+          "sha256": "bae66f42ef0da7e0d5527220a4a1a90aa3b6bedc028f4dd9271ec731d76542ea"
+        }
+      ],
+      "sha256": "0051389c8c1cf2358d07ee420c09c3e3644d70d3f674f01da409289c0f1f4c2c",
+      "bytes": 33286,
+      "stillEncoding": "polytool 6.1.0 towebp, libwebp 1.5.0 quality 94"
+    },
+    {
+      "enemy": "goblin",
+      "attack": "jab",
+      "still": "jab@3x.webp",
+      "width": 256,
+      "height": 256,
+      "displayMaximumPx": 44,
+      "sourceType": "native generated RGBA PNG",
+      "native3x": true,
+      "masterSha256": "a4b3126f2ab780b0f9448f1a948b2ab52633f43bd2deede6b83898505c093480",
+      "masterDimensions": [
+        1536,
+        1024
+      ],
+      "masterCrop": [
+        1024,
+        0,
+        1536,
+        512
+      ],
+      "sourceVisibleDimensions": [
+        493,
+        359
+      ],
+      "visualApproval": "QA_PENDING",
+      "alpha": true,
+      "contentBounds": [
+        12,
+        43,
+        244,
+        212
+      ],
+      "sources": [
+        {
+          "path": "src/assets/goblin.webp",
+          "sha256": "517be0a391db89347d8093f8dd174d2b7edf281684bf812dc0745c8c10fa5fa2"
+        },
+        {
+          "path": "src/assets/es2/production/skills/enemy-release/jab.webp",
+          "sha256": "693c8a7cc6aa76f31e400efce92158b8f67e802f8debedcd25bee3878d199256"
+        }
+      ],
+      "sha256": "88a68945544f3fdf626a40832defc1795d4cc25a65f01bd182df232c74407809",
+      "bytes": 28252,
+      "stillEncoding": "polytool 6.1.0 towebp, libwebp 1.5.0 quality 94"
+    },
+    {
+      "enemy": "golem",
+      "attack": "slam",
+      "still": "slam@3x.webp",
+      "width": 256,
+      "height": 256,
+      "displayMaximumPx": 44,
+      "sourceType": "native generated RGBA PNG",
+      "native3x": true,
+      "masterSha256": "a4b3126f2ab780b0f9448f1a948b2ab52633f43bd2deede6b83898505c093480",
+      "masterDimensions": [
+        1536,
+        1024
+      ],
+      "masterCrop": [
+        0,
+        512,
+        512,
+        1024
+      ],
+      "sourceVisibleDimensions": [
+        476,
+        462
+      ],
+      "visualApproval": "QA_PENDING",
+      "alpha": true,
+      "contentBounds": [
+        12,
+        15,
+        244,
+        240
+      ],
+      "sources": [
+        {
+          "path": "src/assets/golem.webp",
+          "sha256": "cc5d345db095af41f5c187a77be72529bd852d8561a3bf68d09c028431a7654a"
+        },
+        {
+          "path": "src/assets/es2/production/skills/enemy-release/slam.webp",
+          "sha256": "2ac7a418fd34e53be4dc90a5729045604b32b2efe68f2119d8a959d4bab30bed"
+        }
+      ],
+      "sha256": "95c10029433a49eb732d2832771b7ea49ea9ea21474bad3876c3eef31ebae3d4",
+      "bytes": 40490,
+      "stillEncoding": "polytool 6.1.0 towebp, libwebp 1.5.0 quality 94"
+    },
+    {
+      "enemy": "warlock",
+      "attack": "bolt",
+      "still": "bolt@3x.webp",
+      "width": 256,
+      "height": 256,
+      "displayMaximumPx": 44,
+      "sourceType": "native generated RGBA PNG",
+      "native3x": true,
+      "masterSha256": "a4b3126f2ab780b0f9448f1a948b2ab52633f43bd2deede6b83898505c093480",
+      "masterDimensions": [
+        1536,
+        1024
+      ],
+      "masterCrop": [
+        512,
+        512,
+        1024,
+        1024
+      ],
+      "sourceVisibleDimensions": [
+        485,
+        459
+      ],
+      "visualApproval": "QA_PENDING",
+      "alpha": true,
+      "contentBounds": [
+        12,
+        18,
+        244,
+        238
+      ],
+      "sources": [
+        {
+          "path": "src/assets/wizard.webp",
+          "sha256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5"
+        },
+        {
+          "path": "src/assets/es2/production/skills/enemy-release/bolt.webp",
+          "sha256": "142bb0c3fbc7cae3c2adb8b31e3740d819918e9cc4764640374f7b6789a104d5"
+        }
+      ],
+      "sha256": "580ef9f33dc026e3cc28748c1e3f72c837b8579aa08ed974b45845fc7d13d795",
+      "bytes": 39288,
+      "stillEncoding": "polytool 6.1.0 towebp, libwebp 1.5.0 quality 94",
+      "animated": {
+        "path": "bolt@3x-animated.webp",
+        "frames": 8,
+        "frameMs": 150,
+        "bytes": 33316,
+        "sha256": "b5a1e8192d150d0ffa9f2f40b07f0a558dbb25dcff109b2d2b527d5336266635",
+        "encoding": "libwebp animation; authored localized non-strobing energy cues",
+        "sourceStill": "bolt@3x.webp"
+      }
+    },
+    {
+      "enemy": "shadow-assassin",
+      "attack": "shadow-assassin",
+      "still": "shadow-assassin@3x.webp",
+      "width": 256,
+      "height": 256,
+      "displayMaximumPx": 44,
+      "sourceType": "native generated RGBA PNG",
+      "native3x": true,
+      "masterSha256": "5e7e65c2ae21ca8e0f168ecb76aa0c0507165219beb761968bf732b48ead5141",
+      "masterDimensions": [
+        1536,
+        1024
+      ],
+      "masterCrop": [
+        0,
+        0,
+        535,
+        512
+      ],
+      "sourceVisibleDimensions": [
+        485,
+        347
+      ],
+      "visualApproval": "QA_PENDING",
+      "alpha": true,
+      "contentBounds": [
+        12,
+        45,
+        244,
+        211
+      ],
+      "sources": [
+        {
+          "path": "src/assets/es2/production/enemies/shadow-assassin-body@3x.webp",
+          "sha256": "dda7977af81276b5352f1d89b016f7111093c2851f53ecbc52efbd10e4734b3a"
+        },
+        {
+          "path": "src/assets/es2/production/skills/enemy-release/shadow-assassin.webp",
+          "sha256": "20e252f6decb35cb958a8596581025f0ecac2a569caa29a2cb83f90e9181b5dc"
+        }
+      ],
+      "sha256": "d4df630f5631b1adb18100de67af7b6c8ba94961e4237ed501f54506d5e9bede",
+      "bytes": 30196,
+      "stillEncoding": "polytool 6.1.0 towebp, libwebp 1.5.0 quality 94"
+    },
+    {
+      "enemy": "necromancer",
+      "attack": "necromancer",
+      "still": "necromancer@3x.webp",
+      "width": 256,
+      "height": 256,
+      "displayMaximumPx": 44,
+      "sourceType": "native generated RGBA PNG",
+      "native3x": true,
+      "masterSha256": "5e7e65c2ae21ca8e0f168ecb76aa0c0507165219beb761968bf732b48ead5141",
+      "masterDimensions": [
+        1536,
+        1024
+      ],
+      "masterCrop": [
+        535,
+        0,
+        1024,
+        512
+      ],
+      "sourceVisibleDimensions": [
+        414,
+        449
+      ],
+      "visualApproval": "QA_PENDING",
+      "alpha": true,
+      "contentBounds": [
+        21,
+        12,
+        235,
+        244
+      ],
+      "sources": [
+        {
+          "path": "src/assets/es2/production/enemies/necromancer-body@3x.webp",
+          "sha256": "e99625ccb1272ca8695dc35bca7902ac17904f416f8c2c1dd022aae647715ab3"
+        },
+        {
+          "path": "src/assets/es2/production/skills/enemy-release/necromancer.webp",
+          "sha256": "84053d9ddc6098a064ee224877519891ae0e76fb6798f3dd96fede4f41af3a15"
+        }
+      ],
+      "sha256": "870737d227cb0ab81df511b5bd929ae439321928ac95414d6609a45f9ab07107",
+      "bytes": 36864,
+      "stillEncoding": "polytool 6.1.0 towebp, libwebp 1.5.0 quality 94",
+      "animated": {
+        "path": "necromancer@3x-animated.webp",
+        "frames": 8,
+        "frameMs": 150,
+        "bytes": 39576,
+        "sha256": "0aead4b3450d3b960cade9974b208ec344d9c354244328370046b3748ff37992",
+        "encoding": "libwebp animation; authored localized non-strobing energy cues",
+        "sourceStill": "necromancer@3x.webp"
+      }
+    },
+    {
+      "enemy": "dark-archer",
+      "attack": "dark-archer",
+      "still": "dark-archer@3x.webp",
+      "width": 256,
+      "height": 256,
+      "displayMaximumPx": 44,
+      "sourceType": "native generated RGBA PNG",
+      "native3x": true,
+      "masterSha256": "5e7e65c2ae21ca8e0f168ecb76aa0c0507165219beb761968bf732b48ead5141",
+      "masterDimensions": [
+        1536,
+        1024
+      ],
+      "masterCrop": [
+        1024,
+        0,
+        1536,
+        512
+      ],
+      "sourceVisibleDimensions": [
+        491,
+        440
+      ],
+      "visualApproval": "QA_PENDING",
+      "alpha": true,
+      "contentBounds": [
+        12,
+        24,
+        244,
+        232
+      ],
+      "sources": [
+        {
+          "path": "src/assets/es2/production/enemies/dark-archer-body@3x.webp",
+          "sha256": "3e17fad169f32ef75adf7cc26418a3c3c5d312013c178999d04c191242085c2d"
+        },
+        {
+          "path": "src/assets/es2/production/skills/enemy-release/dark-archer.webp",
+          "sha256": "bbab7da012d535173048f71d9219ae07073ad7b45ffe4185331d819c6c615c42"
+        }
+      ],
+      "sha256": "4542422a91343df33210c04250580203dff2f443c8b4a13114f25e2be2f65d32",
+      "bytes": 27722,
+      "stillEncoding": "polytool 6.1.0 towebp, libwebp 1.5.0 quality 94",
+      "animated": {
+        "path": "dark-archer@3x-animated.webp",
+        "frames": 8,
+        "frameMs": 150,
+        "bytes": 26484,
+        "sha256": "766b9059b72d819be1a46914d829296d0a965c9b486263b35cd7d574277e2461",
+        "encoding": "libwebp animation; authored localized non-strobing energy cues",
+        "sourceStill": "dark-archer@3x.webp"
+      }
+    },
+    {
+      "enemy": "plague-carrier",
+      "attack": "plague-carrier",
+      "still": "plague-carrier@3x.webp",
+      "width": 256,
+      "height": 256,
+      "displayMaximumPx": 44,
+      "sourceType": "native generated RGBA PNG",
+      "native3x": true,
+      "masterSha256": "5e7e65c2ae21ca8e0f168ecb76aa0c0507165219beb761968bf732b48ead5141",
+      "masterDimensions": [
+        1536,
+        1024
+      ],
+      "masterCrop": [
+        0,
+        512,
+        512,
+        1024
+      ],
+      "sourceVisibleDimensions": [
+        486,
+        371
+      ],
+      "visualApproval": "QA_PENDING",
+      "alpha": true,
+      "contentBounds": [
+        12,
+        39,
+        244,
+        216
+      ],
+      "sources": [
+        {
+          "path": "src/assets/es2/production/enemies/plague-carrier-body@3x.webp",
+          "sha256": "fc43843a35375b58362ff6eae38123572198ef98987e78a80da816f571d3fae0"
+        },
+        {
+          "path": "src/assets/es2/production/skills/enemy-release/plague-carrier.webp",
+          "sha256": "41321a999a60d16a8600ffbb1354f0d3fb773b7f9210e7aa853fc81446611f12"
+        }
+      ],
+      "sha256": "1a49dfc4703086a111d82bfc9261459cf83609ad766bfd39942d65a38603bba5",
+      "bytes": 27384,
+      "stillEncoding": "polytool 6.1.0 towebp, libwebp 1.5.0 quality 94"
+    },
+    {
+      "enemy": "shield-guardian",
+      "attack": "shield-guardian",
+      "still": "shield-guardian@3x.webp",
+      "width": 256,
+      "height": 256,
+      "displayMaximumPx": 44,
+      "sourceType": "native generated RGBA PNG",
+      "native3x": true,
+      "masterSha256": "5e7e65c2ae21ca8e0f168ecb76aa0c0507165219beb761968bf732b48ead5141",
+      "masterDimensions": [
+        1536,
+        1024
+      ],
+      "masterCrop": [
+        512,
+        512,
+        1024,
+        1024
+      ],
+      "sourceVisibleDimensions": [
+        475,
+        372
+      ],
+      "visualApproval": "QA_PENDING",
+      "alpha": true,
+      "contentBounds": [
+        12,
+        37,
+        244,
+        219
+      ],
+      "sources": [
+        {
+          "path": "src/assets/es2/production/enemies/shield-guardian-body@3x.webp",
+          "sha256": "280962d0a50d5e5e8c7197ea6cba9d22ac5c1566d03f6d1854d51d8ceaa4cce3"
+        },
+        {
+          "path": "src/assets/es2/production/skills/enemy-release/shield-guardian.webp",
+          "sha256": "cfc08cf102a182ea50505c1c739c90812b19408a2a4c8a9e91ba895d40b98c6e"
+        }
+      ],
+      "sha256": "4128adf41a1f0ab5c45382bfe77089110422b65ff8aa538c94407b5da71c39c0",
+      "bytes": 34722,
+      "stillEncoding": "polytool 6.1.0 towebp, libwebp 1.5.0 quality 94"
+    },
+    {
+      "enemy": "phantom",
+      "attack": "phantom",
+      "still": "phantom@3x.webp",
+      "width": 256,
+      "height": 256,
+      "displayMaximumPx": 44,
+      "sourceType": "native generated RGBA PNG",
+      "native3x": true,
+      "masterSha256": "c6f1cbedd43222b51570c793487107240dd0b985731135615d58f2960cdca72e",
+      "masterDimensions": [
+        1536,
+        1024
+      ],
+      "masterCrop": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "sourceVisibleDimensions": [
+        444,
+        308
+      ],
+      "visualApproval": "QA_PENDING",
+      "alpha": true,
+      "contentBounds": [
+        12,
+        47,
+        244,
+        208
+      ],
+      "sources": [
+        {
+          "path": "src/assets/es2/production/enemies/phantom-body@3x.webp",
+          "sha256": "e2c8a22041edd7ed7df7d70ddb02536a0f06b55ff7bd5379aa6e178ecb572998"
+        },
+        {
+          "path": "src/assets/es2/production/skills/enemy-release/phantom.webp",
+          "sha256": "61123ab51038bd4f36852fd4b4512e796338347f9b3ba0372b5723a0dab8f0ec"
+        }
+      ],
+      "sha256": "b33c2aa9ff4396f091dd229ca51210d259285314fea03b260986aaf17fa143f8",
+      "bytes": 29096,
+      "stillEncoding": "polytool 6.1.0 towebp, libwebp 1.5.0 quality 94"
+    },
+    {
+      "enemy": "fire-imp",
+      "attack": "fire-imp",
+      "still": "fire-imp@3x.webp",
+      "width": 256,
+      "height": 256,
+      "displayMaximumPx": 44,
+      "sourceType": "native generated RGBA PNG",
+      "native3x": true,
+      "masterSha256": "c6f1cbedd43222b51570c793487107240dd0b985731135615d58f2960cdca72e",
+      "masterDimensions": [
+        1536,
+        1024
+      ],
+      "masterCrop": [
+        512,
+        0,
+        990,
+        512
+      ],
+      "sourceVisibleDimensions": [
+        423,
+        277
+      ],
+      "visualApproval": "QA_PENDING",
+      "alpha": true,
+      "contentBounds": [
+        12,
+        52,
+        244,
+        204
+      ],
+      "sources": [
+        {
+          "path": "src/assets/es2/production/enemies/fire-imp-body@3x.webp",
+          "sha256": "51c566c3709fc3312f91c21ee9a89589e03afb617f4c7ea318866f7c7811fcce"
+        },
+        {
+          "path": "src/assets/es2/production/skills/enemy-release/fire-imp.webp",
+          "sha256": "fcdba8a7c294c759dc6084546d003d663bbcdc86e265aae9f434d7b1384e180c"
+        }
+      ],
+      "sha256": "33ba13dc3e44a490ff941e88edda1d2bac3039a8be81e9bdd266b5f04240675d",
+      "bytes": 29314,
+      "stillEncoding": "polytool 6.1.0 towebp, libwebp 1.5.0 quality 94",
+      "animated": {
+        "path": "fire-imp@3x-animated.webp",
+        "frames": 8,
+        "frameMs": 150,
+        "bytes": 31118,
+        "sha256": "db7d4b9aa3b92c13c4d30c5698fd2f3d7179f07662a41e0bfe0da1b0a0df1201",
+        "encoding": "libwebp animation; authored localized non-strobing energy cues",
+        "sourceStill": "fire-imp@3x.webp"
+      }
+    },
+    {
+      "enemy": "frost-wraith",
+      "attack": "frost-wraith",
+      "still": "frost-wraith@3x.webp",
+      "width": 256,
+      "height": 256,
+      "displayMaximumPx": 44,
+      "sourceType": "native generated RGBA PNG",
+      "native3x": true,
+      "masterSha256": "c6f1cbedd43222b51570c793487107240dd0b985731135615d58f2960cdca72e",
+      "masterDimensions": [
+        1536,
+        1024
+      ],
+      "masterCrop": [
+        1004,
+        0,
+        1536,
+        512
+      ],
+      "sourceVisibleDimensions": [
+        482,
+        331
+      ],
+      "visualApproval": "QA_PENDING",
+      "alpha": true,
+      "contentBounds": [
+        12,
+        48,
+        244,
+        207
+      ],
+      "sources": [
+        {
+          "path": "src/assets/es2/production/enemies/frost-wraith-body@3x.webp",
+          "sha256": "d7043cca5de7e9677d4085f928d46362cdc1325cc72feaab7b642ad957116639"
+        },
+        {
+          "path": "src/assets/es2/production/skills/enemy-release/frost-wraith.webp",
+          "sha256": "034ee5e349770c91168a0ae550195796364d8684c6c83333932b57d24b8203d2"
+        }
+      ],
+      "sha256": "1867bfc3dc56ba71356773ebea7a6d77ed0bf6fbe6567fa49c21ec0bfd8b81a5",
+      "bytes": 21820,
+      "stillEncoding": "polytool 6.1.0 towebp, libwebp 1.5.0 quality 94",
+      "animated": {
+        "path": "frost-wraith@3x-animated.webp",
+        "frames": 8,
+        "frameMs": 150,
+        "bytes": 24430,
+        "sha256": "566b8b3a0d1fbeed5b080cef18c8a53743293a1583725ee98be9117c462dce8a",
+        "encoding": "libwebp animation; authored localized non-strobing energy cues",
+        "sourceStill": "frost-wraith@3x.webp"
+      }
+    },
+    {
+      "enemy": "berserker",
+      "attack": "berserker",
+      "still": "berserker@3x.webp",
+      "width": 256,
+      "height": 256,
+      "displayMaximumPx": 44,
+      "sourceType": "native generated RGBA PNG",
+      "native3x": true,
+      "masterSha256": "c6f1cbedd43222b51570c793487107240dd0b985731135615d58f2960cdca72e",
+      "masterDimensions": [
+        1536,
+        1024
+      ],
+      "masterCrop": [
+        0,
+        512,
+        500,
+        1024
+      ],
+      "sourceVisibleDimensions": [
+        438,
+        342
+      ],
+      "visualApproval": "QA_PENDING",
+      "alpha": true,
+      "contentBounds": [
+        12,
+        37,
+        244,
+        218
+      ],
+      "sources": [
+        {
+          "path": "src/assets/es2/production/enemies/berserker-body@3x.webp",
+          "sha256": "06962c0607e568529cc8cb6433446179669cbcb6ca6a0abc52eefd27f130b397"
+        },
+        {
+          "path": "src/assets/es2/production/skills/enemy-release/berserker.webp",
+          "sha256": "4eba695ab07ce997b12b559e56ccc87d0c73b3046691175cca80e3e533a50b40"
+        }
+      ],
+      "sha256": "f776211dcf7f8d2164a77ec4d36badb795eca5f09c338762a58069492c017d84",
+      "bytes": 34994,
+      "stillEncoding": "polytool 6.1.0 towebp, libwebp 1.5.0 quality 94"
+    },
+    {
+      "enemy": "crystal-sentinel",
+      "attack": "crystal-sentinel",
+      "still": "crystal-sentinel@3x.webp",
+      "width": 256,
+      "height": 256,
+      "displayMaximumPx": 44,
+      "sourceType": "native generated RGBA PNG",
+      "native3x": true,
+      "masterSha256": "c6f1cbedd43222b51570c793487107240dd0b985731135615d58f2960cdca72e",
+      "masterDimensions": [
+        1536,
+        1024
+      ],
+      "masterCrop": [
+        500,
+        512,
+        1024,
+        1024
+      ],
+      "sourceVisibleDimensions": [
+        472,
+        372
+      ],
+      "visualApproval": "QA_PENDING",
+      "alpha": true,
+      "contentBounds": [
+        12,
+        36,
+        244,
+        219
+      ],
+      "sources": [
+        {
+          "path": "src/assets/es2/production/enemies/crystal-sentinel-body@3x.webp",
+          "sha256": "209753a63bc993ed19678ee3b760188b69225f93ccd456cebaa9530d71b2dc82"
+        },
+        {
+          "path": "src/assets/es2/production/skills/enemy-release/crystal-sentinel.webp",
+          "sha256": "43b5009118dda7ca35a7d9b5d64f411f2df468e87bcc404b6dcff8661e22473f"
+        }
+      ],
+      "sha256": "64dcbe1f06e5f008ba214f61d29c0ef42a7c18577012c1dba121fffffce6d760",
+      "bytes": 29150,
+      "stillEncoding": "polytool 6.1.0 towebp, libwebp 1.5.0 quality 94",
+      "animated": {
+        "path": "crystal-sentinel@3x-animated.webp",
+        "frames": 8,
+        "frameMs": 150,
+        "bytes": 26476,
+        "sha256": "9818a7a36ca1d92fbfcb3d4ff9084ee1f77be7ee3ed84982be3d9e3a722c4d42",
+        "encoding": "libwebp animation; authored localized non-strobing energy cues",
+        "sourceStill": "crystal-sentinel@3x.webp"
+      }
+    }
+  ]
+}

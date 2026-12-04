@@ -21,10 +21,10 @@ DEV_RUN = $(if $(EMULATORS_UP),VITE_ES2_FIREBASE_EMULATOR=1 sh -c,$(WITH_EMULATO
 # Applied only by the Vite dev server (vite.config.ts devEmbers); builds never include it.
 # Dev-server targets only: Vite inlines any exported VITE_* var into a build's import.meta.env.
 ifdef embers
-dev dev-unlocked phone phone-unlocked: export VITE_ES2_EMBERS := $(embers)
+dev dev-rig dev-unlocked phone phone-unlocked phone-rig: export VITE_ES2_EMBERS := $(embers)
 endif
 
-.PHONY: setup dev dev-art dev-result dev-hero-skills dev-build-lab dev-unlocked test-unlocked phone phone-unlocked build preview run test typecheck check-release verify deploy deploy-pages deploy-netlify brand-icons help
+.PHONY: setup dev dev-rig dev-art dev-result dev-hero-skills dev-build-lab dev-unlocked test-unlocked phone phone-unlocked phone-rig build preview run test typecheck check-release verify deploy deploy-pages deploy-netlify brand-icons help
 
 # Install the exact locked dependencies on first use or after a manifest/lockfile change.
 node_modules: package.json pnpm-lock.yaml
@@ -35,6 +35,9 @@ setup: node_modules ## Install dependencies from pnpm-lock.yaml
 
 dev: node_modules ## Start the game at localhost (auto-opens your browser; next free port if taken); PORT=5174, embers=N to override
 	$(call DEV_RUN,demo-eclipse-survivors) '$(PNPM) dev --host localhost --port $(PORT) --bypass-lock --open'
+
+dev-rig: node_modules ## Start DEV Battle rig QA for heroes, bosses and enemies; supports PORT and embers overrides
+	$(call DEV_RUN,demo-eclipse-survivors) '$(PNPM) dev --host localhost --port $(PORT) --bypass-lock --open "/?es4HeroRigQa=1"'
 
 dev-art: node_modules ## Open categorized UI art QA (DEV only, no game save)
 	$(PNPM) exec vite --host localhost --port $(PORT) --bypass-lock --open /tests/es2/art-review/index.html
@@ -78,6 +81,12 @@ phone: node_modules ## Phone LAN server; with phone-dev skill: make phone [branc
 
 phone-unlocked: export VITE_ES2_UNLOCKED := 1
 phone-unlocked: phone ## Phone LAN playtest with disposable unlocked progression; supports [branch|off] [y=1]
+
+# Force local/disposable progression and bypass the optional branch-switching helper.
+# Emulator mode deliberately leaves Firebase unavailable on LAN IPs.
+phone-rig: node_modules ## Serve the unlocked DEV rig on trusted Wi-Fi; use the Network URL plus ?es4HeroRigQa=1
+	@echo 'Trusted Wi-Fi only. On the phone, open the Network URL below and append ?es4HeroRigQa=1 (Ctrl+C to stop).'
+	VITE_ES2_FIREBASE_EMULATOR=1 VITE_ES2_UNLOCKED=1 $(PNPM) dev --host 0.0.0.0 --port $(PORT) --strictPort --bypass-lock
 
 build: node_modules ## Build the production site into dist/
 	$(PNPM) build
