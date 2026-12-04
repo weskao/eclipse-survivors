@@ -118,3 +118,36 @@ export function summarizeScreening(expected, runs) {
     deviceMetrics: 'not measured',
   }
 }
+
+/** Validate the complete planned tier matrix, then compare only common scenarios. */
+export function compareDifficultyScreening(expected, runs) {
+  const ids = ['d0', 'd1', 'd2']
+  const keys = ['codeSha', 'configSha', 'policyVersion', 'fixtureVersion', 'stepSeconds']
+  const context = expected[0]
+  if (!context || keys.some(key => context[key] == null || context[key] === '') ||
+      !Number.isFinite(context.stepSeconds) || context.stepSeconds <= 0) throw new RangeError('Missing screening context')
+  for (const row of [...expected, ...runs]) {
+    if (!ids.includes(row.difficulty) || keys.some(key => row[key] !== context[key])) throw new RangeError('Mixed screening context or unknown tier')
+  }
+  const metrics = ['seconds', 'kills', 'damageDealt', 'damageTaken', 'hp', 'maxHp', 'level', 'healing', 'shieldAbsorbed']
+  const normalized = runs.map(run => {
+    const m = run.metrics
+    if (run.outcome === 'error' || !m || metrics.some(key => !Number.isFinite(m[key]) || m[key] < 0) ||
+        m.seconds <= 0 || m.maxHp <= 0 || m.hp > m.maxHp || m.level < 1) throw new RangeError('Invalid measured difficulty row')
+    return { ...run, metrics: { ...m, damagePerMinute: m.damageTaken * 60 / m.seconds, healingPerMinute: m.healing * 60 / m.seconds } }
+  })
+  const tiers = {}, groups = {}
+  for (const tier of ids) {
+    groups[tier] = normalized.filter(row => row.difficulty === tier)
+    tiers[tier] = summarizeScreening(expected.filter(row => row.difficulty === tier), groups[tier])
+    if (!tiers[tier].complete || !tiers[tier].measured) throw new RangeError('Incomplete difficulty tier')
+  }
+  const pairs = {}
+  for (const [before, after, label] of [['d0', 'd1', 'd0ToD1'], ['d1', 'd2', 'd1ToD2']]) {
+    const a = indexRuns(groups[before]).index, b = indexRuns(groups[after]).index
+    const shared = [...a.keys()].filter(key => b.has(key))
+    const batch = rows => ({ ...context, flags: 'paired-difficulty-screening', runs: rows })
+    pairs[label] = compareRuns(batch(shared.map(key => a.get(key))), batch(shared.map(key => b.get(key))))
+  }
+  return { codeSha: context.codeSha, configSha: context.configSha, tiers, pairs, deviceMetrics: 'not measured' }
+}

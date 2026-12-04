@@ -1,0 +1,570 @@
+{
+  "schemaVersion": 1,
+  "status": "QA_PENDING",
+  "provenanceCommit": "60c007dd5feaceee1fd56c1855ea0042de66797b",
+  "nativeSourceDensity": "not independently verified; decoded cells are 3x the runtime draw size",
+  "frameLayout": "six square cells left to right in the existing faction pose order",
+  "alphaBoundsThreshold": 128,
+  "assets": {
+    "spellguard": {
+      "base": "shield-guardian",
+      "logicalSize": [
+        198,
+        198
+      ],
+      "stripSize": [
+        3564,
+        594
+      ],
+      "source": {
+        "file": "spellguard@3x.png",
+        "bytes": 2634323,
+        "sha256": "af08f1827d0c4a17acad6f396dbc8833555c2add802276ff96a8e9ef8b5cbc09"
+      },
+      "runtime": {
+        "file": "spellguard@3x.webp",
+        "bytes": 1880002,
+        "sha256": "96445ba6a5abf60c2b510e23f2228effcaf27835305ff24665a09f62c8d9d9b3"
+      },
+      "anchor": [
+        297,
+        594
+      ],
+      "runtimeFootOffsetY": 5,
+      "frames": [
+        {
+          "rect": [
+            0,
+            0,
+            594,
+            594
+          ],
+          "alphaBounds": [
+            91,
+            29,
+            503,
+            579
+          ]
+        },
+        {
+          "rect": [
+            594,
+            0,
+            594,
+            594
+          ],
+          "alphaBounds": [
+            60,
+            44,
+            534,
+            580
+          ]
+        },
+        {
+          "rect": [
+            1188,
+            0,
+            594,
+            594
+          ],
+          "alphaBounds": [
+            74,
+            128,
+            520,
+            579
+          ]
+        },
+        {
+          "rect": [
+            1782,
+            0,
+            594,
+            594
+          ],
+          "alphaBounds": [
+            37,
+            133,
+            554,
+            580
+          ]
+        },
+        {
+          "rect": [
+            2376,
+            0,
+            594,
+            594
+          ],
+          "alphaBounds": [
+            50,
+            62,
+            544,
+            579
+          ]
+        },
+        {
+          "rect": [
+            2970,
+            0,
+            594,
+            594
+          ],
+          "alphaBounds": [
+            80,
+            66,
+            514,
+            580
+          ]
+        }
+      ]
+    },
+    "phantom-hunter": {
+      "base": "shadow-assassin",
+      "logicalSize": [
+        146,
+        146
+      ],
+      "stripSize": [
+        2628,
+        438
+      ],
+      "source": {
+        "file": "phantom-hunter@3x.png",
+        "bytes": 1078884,
+        "sha256": "a5f8591ab943805b68dcfff83895b53748c72769f42ac8684ed441f8e40cf5a3"
+      },
+      "runtime": {
+        "file": "phantom-hunter@3x.webp",
+        "bytes": 786970,
+        "sha256": "ae0081331d30453cc1a2abfb6e925e6102d1e7c0872074a77100dbf0c17c31fe"
+      },
+      "anchor": [
+        219,
+        438
+      ],
+      "runtimeFootOffsetY": 5,
+      "frames": [
+        {
+          "rect": [
+            0,
+            0,
+            438,
+            438
+          ],
+          "alphaBounds": [
+            65,
+            76,
+            378,
+            375
+          ]
+        },
+        {
+          "rect": [
+            438,
+            0,
+            438,
+            438
+          ],
+          "alphaBounds": [
+            63,
+            78,
+            372,
+            375
+          ]
+        },
+        {
+          "rect": [
+            876,
+            0,
+            438,
+            438
+          ],
+          "alphaBounds": [
+            51,
+            86,
+            366,
+            374
+          ]
+        },
+        {
+          "rect": [
+            1314,
+            0,
+            438,
+            438
+          ],
+          "alphaBounds": [
+            55,
+            75,
+            389,
+            354
+          ]
+        },
+        {
+          "rect": [
+            1752,
+            0,
+            438,
+            438
+          ],
+          "alphaBounds": [
+            63,
+            76,
+            359,
+            354
+          ]
+        },
+        {
+          "rect": [
+            2190,
+            0,
+            438,
+            438
+          ],
+          "alphaBounds": [
+            45,
+            67,
+            345,
+            354
+          ]
+        }
+      ]
+    },
+    "abyss-priest": {
+      "base": "necromancer",
+      "logicalSize": [
+        168,
+        168
+      ],
+      "stripSize": [
+        3024,
+        504
+      ],
+      "source": {
+        "file": "abyss-priest@3x.png",
+        "bytes": 1791300,
+        "sha256": "566bf29042116a458c71ed8c6555d9f4d4bbe168f46977f9d7318631b1365221"
+      },
+      "runtime": {
+        "file": "abyss-priest@3x.webp",
+        "bytes": 1322764,
+        "sha256": "a570bf098f0fccbea8d22435b3085b8c1bf9fffcd3e6df34f74e18ba21cfc304"
+      },
+      "anchor": [
+        252,
+        504
+      ],
+      "runtimeFootOffsetY": 5,
+      "frames": [
+        {
+          "rect": [
+            0,
+            0,
+            504,
+            504
+          ],
+          "alphaBounds": [
+            91,
+            18,
+            407,
+            472
+          ]
+        },
+        {
+          "rect": [
+            504,
+            0,
+            504,
+            504
+          ],
+          "alphaBounds": [
+            87,
+            18,
+            411,
+            471
+          ]
+        },
+        {
+          "rect": [
+            1008,
+            0,
+            504,
+            504
+          ],
+          "alphaBounds": [
+            94,
+            18,
+            426,
+            471
+          ]
+        },
+        {
+          "rect": [
+            1512,
+            0,
+            504,
+            504
+          ],
+          "alphaBounds": [
+            91,
+            18,
+            452,
+            472
+          ]
+        },
+        {
+          "rect": [
+            2016,
+            0,
+            504,
+            504
+          ],
+          "alphaBounds": [
+            84,
+            18,
+            433,
+            471
+          ]
+        },
+        {
+          "rect": [
+            2520,
+            0,
+            504,
+            504
+          ],
+          "alphaBounds": [
+            85,
+            18,
+            412,
+            471
+          ]
+        }
+      ]
+    },
+    "night-sniper": {
+      "base": "dark-archer",
+      "logicalSize": [
+        154,
+        154
+      ],
+      "stripSize": [
+        2772,
+        462
+      ],
+      "source": {
+        "file": "night-sniper@3x.png",
+        "bytes": 1255485,
+        "sha256": "0e7e4bcc540a9de8665c7e287bb2d1eaeb0740926b559ae9cd5295ca2b126dc3"
+      },
+      "runtime": {
+        "file": "night-sniper@3x.webp",
+        "bytes": 896446,
+        "sha256": "633005efff9bbc86b871ae47da560056580e34ceee43c99339560ccbb7b3d72c"
+      },
+      "anchor": [
+        231,
+        462
+      ],
+      "runtimeFootOffsetY": 5,
+      "frames": [
+        {
+          "rect": [
+            0,
+            0,
+            462,
+            462
+          ],
+          "alphaBounds": [
+            73,
+            70,
+            374,
+            407
+          ]
+        },
+        {
+          "rect": [
+            462,
+            0,
+            462,
+            462
+          ],
+          "alphaBounds": [
+            77,
+            51,
+            375,
+            407
+          ]
+        },
+        {
+          "rect": [
+            924,
+            0,
+            462,
+            462
+          ],
+          "alphaBounds": [
+            75,
+            47,
+            390,
+            407
+          ]
+        },
+        {
+          "rect": [
+            1386,
+            0,
+            462,
+            462
+          ],
+          "alphaBounds": [
+            72,
+            40,
+            399,
+            410
+          ]
+        },
+        {
+          "rect": [
+            1848,
+            0,
+            462,
+            462
+          ],
+          "alphaBounds": [
+            52,
+            38,
+            399,
+            410
+          ]
+        },
+        {
+          "rect": [
+            2310,
+            0,
+            462,
+            462
+          ],
+          "alphaBounds": [
+            81,
+            71,
+            386,
+            409
+          ]
+        }
+      ]
+    },
+    "corruption-apostle": {
+      "base": "plague-carrier",
+      "logicalSize": [
+        176,
+        176
+      ],
+      "stripSize": [
+        3168,
+        528
+      ],
+      "source": {
+        "file": "corruption-apostle@3x.png",
+        "bytes": 1956764,
+        "sha256": "d78601e08654e9b4165025561f4a84b8f8dba9e23cbdadef919bf93a85347ea5"
+      },
+      "runtime": {
+        "file": "corruption-apostle@3x.webp",
+        "bytes": 1402372,
+        "sha256": "29e1c3c9ad74290bdca4852fcfe2b771baa05dffd0b335a3a169aec2bd65c038"
+      },
+      "anchor": [
+        264,
+        528
+      ],
+      "runtimeFootOffsetY": 5,
+      "frames": [
+        {
+          "rect": [
+            0,
+            0,
+            528,
+            528
+          ],
+          "alphaBounds": [
+            91,
+            86,
+            437,
+            514
+          ]
+        },
+        {
+          "rect": [
+            528,
+            0,
+            528,
+            528
+          ],
+          "alphaBounds": [
+            53,
+            72,
+            474,
+            514
+          ]
+        },
+        {
+          "rect": [
+            1056,
+            0,
+            528,
+            528
+          ],
+          "alphaBounds": [
+            42,
+            99,
+            486,
+            514
+          ]
+        },
+        {
+          "rect": [
+            1584,
+            0,
+            528,
+            528
+          ],
+          "alphaBounds": [
+            36,
+            85,
+            488,
+            515
+          ]
+        },
+        {
+          "rect": [
+            2112,
+            0,
+            528,
+            528
+          ],
+          "alphaBounds": [
+            76,
+            26,
+            454,
+            514
+          ]
+        },
+        {
+          "rect": [
+            2640,
+            0,
+            528,
+            528
+          ],
+          "alphaBounds": [
+            76,
+            81,
+            452,
+            514
+          ]
+        }
+      ]
+    }
+  }
+}

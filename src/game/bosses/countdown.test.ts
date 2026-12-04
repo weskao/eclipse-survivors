@@ -35,6 +35,18 @@ describe('boss arrival warning uses gameplay clocks and actual spawn rules', () 
     expect(getBossArrivalWarning(state, createObjectiveState('endless-eclipse'))).toBeNull()
   })
 
+  it('does not advertise timed bosses in the manual Build Lab', () => {
+    const state = createState()
+    state.mode = 'play'; state.runMode = 'endless'; state.time = 175
+    expect(getBossArrivalWarning(state, null)).toMatchObject({ seconds: 5 })
+    state.buildLab = true
+    expect(getBossArrivalWarning(state, null)).toBeNull()
+    state.time = 181
+    expect(getBossArrivalWarning(state, null)).toBeNull()
+    delete state.buildLab
+    expect(getBossArrivalWarning(state, null)).toMatchObject({ seconds: 0 })
+  })
+
   it('respects the staged objective schedule and does not promise unmet prerequisites', () => {
     const state = createState()
     state.mode = 'play'

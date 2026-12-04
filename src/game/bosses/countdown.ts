@@ -19,7 +19,7 @@ export interface BossArrivalWarning {
 export function getBossArrivalWarning(
   state: GameState, objective: ObjectiveState | null, timedBossId: BossId | null = null, endlessBossAt: number | null = null,
 ): BossArrivalWarning | null {
-  if (state.mode !== 'play' ||
+  if (state.buildLab || state.mode !== 'play' ||
     state.mobs.some(mob => mob.type === 'boss' && mob.hp > 0)) return null
 
   let readyAt: number

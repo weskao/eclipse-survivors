@@ -40,6 +40,17 @@ describe('faction runtime integration boundary', () => {
     expect(s.stars).toHaveLength(1)
   })
 
+  it('retains Build Lab faction kills and damage without spawning XP rewards', () => {
+    const s = game(), bridge = createFactionBridge({ random: () => 0 })
+    s.buildLab = true
+    const enemy = bridge.spawn(s, 'berserker', 150, 0)!
+    enemy.hp = 10
+    expect(bridge.hitFaction(s, enemy, 100, 0, 0, hooks)).toBe(10)
+    expect(s.kill).toBe(1)
+    expect(s.damageDealt).toBe(10)
+    expect(s.stars).toHaveLength(0)
+  })
+
   it('supports all ten archetypes without impersonating legacy mobs', () => {
     const s = game(), bridge = createFactionBridge({ random: () => 0.2, lineOfSight: () => true })
     for (const [index, kind] of Object.keys(ENEMY_DEFINITIONS).entries())

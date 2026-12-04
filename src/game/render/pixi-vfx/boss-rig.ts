@@ -147,7 +147,6 @@ export function createBossRigPoseSampler() {
     previousPose = body.pose
     previousFacing = body.facingX
     previousAttack = body.attackId
-    previousFacing = body.facingX
     lastClock = seconds
     if (from) {
       const t = blendProgress(seconds, start)
