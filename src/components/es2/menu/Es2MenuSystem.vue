@@ -121,7 +121,7 @@ function confirmReset(): void { resetOpen.value = false; emit('reset') }
       <template v-if="$slots.trial" #trial><slot name="trial" /></template>
       <template #archive>
         <Es2Archive v-if="archiveActive" :key="archive" :view="archive === 'main' ? 'progression' : archive" :profile="currentProfile"
-          :hero="choice" :hero-id="heroId" :relics="relics" :meta-state="metaState" :meta-status="metaStatus" :training="training"
+          :hero="choice" :hero-id="heroId" :relics="relics" :meta-state="metaState" :meta-status="metaStatus" :training="training" :still="stillPresentation"
           @purchase="emit('purchase', $event)" @cosmetic="(hero, skin) => emit('cosmetic', hero, skin)"
           @research="emit('research', $event)" @talent="(id,rank)=>emit('talent',id,rank)" @attune="(u,s,r)=>emit('attune',u,s,r)" @equipment="emit('equipment', $event)"
           @bonus="emit('bonus', $event)" @reset="training ? emit('reset') : resetOpen = true" />

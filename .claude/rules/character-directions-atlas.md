@@ -41,3 +41,5 @@ Continues the always-loaded `character-art-3x.md`; section numbers are kept so e
 ## Existing ES2 transition
 
 The three new heroes currently have `900×900` portrait WebPs and `3072×1920` nominal `384×384`-cell 8×5 motion sheets with authentic source drawings about `198×198` per cell. These **are not yet native 3× character-movement masters**. They have eight-direction idle/guard but only side-facing authored running/attack/special frame sequences. Retain `QA_PENDING` until real higher-detail, complete directional sources are generated, committed and wired; do not falsely claim that more frames were produced just because interpolated output dimensions are large.
+
+- **Candidate review test isolation:** Keep the preview module import free of DOM and animation side effects. Mount explicitly after the page or test fixture exists; import the inventory once per test file, not via repeated module-cache resets and asynchronous imports inside timed tests. Preserve exact group, panel count, QA_PENDING, mirroring and paused-frame assertions. A timed-out import must not be able to append panels into the next fixture.

@@ -12,6 +12,7 @@ import { UP } from '../../../game/constants'
 import { BALANCE } from '../../../game/config'
 import { BOSS_DEFINITIONS, BOSS_ATTACKS } from '../../../game/content/bosses/definitions'
 import Es2MenuSystem from './Es2MenuSystem.vue'
+import { monsterGroups } from './monster-details'
 import { DEFAULT_ACCESSIBILITY_PREFERENCES } from '../../../game/content/accessibility/preferences'
 import { WORLD_ART } from '../../../game/render/es2/production-world'
 import { RELICS } from '../../../game/content/relics/catalog'
@@ -412,7 +413,9 @@ describe('ES2 main menu integration adapter', () => {
     expect(dialog.querySelector('[data-monster-stat="HP"]')?.textContent).toContain(String(BALANCE.enemies.baseHp.slime))
     expect(dialog.querySelector('[data-monster-stat="ATK"]')?.textContent).toContain(String(BALANCE.enemies.baseDamage))
     expect(dialog.querySelector('[data-monster-stat="SPD"]')?.textContent).toContain(String(BALANCE.enemies.baseSpeed.slime))
-    expect(dialog.querySelector('[data-monster-skill="pounce"] img')?.getAttribute('src')).toContain('/enemy-release/pounce.svg')
+    const skillSrc = dialog.querySelector('[data-monster-skill="pounce"] img')?.getAttribute('src')
+    expect(skillSrc).toBe(monsterGroups('slime')[0]?.skills[0]?.icon)
+    expect(skillSrc).toMatch(/\/enemy-(?:release|dossier)\/pounce(?:@3x)?\.webp$/)
     click('.es2-close')
     await nextTick()
     for (const boss of Object.values(BOSS_DEFINITIONS)) {
@@ -462,7 +465,13 @@ describe('ES2 responsive and motion CSS contract', () => {
     expect(css).toContain('prefers-reduced-motion:reduce')
   })
   describe('shared scene transitions', () => {
-    const block = css.slice(css.indexOf('/* Scene transitions'), css.indexOf('/* Expedition result (victory/defeat)'))
+    const start = css.indexOf('/* Scene transitions')
+    const end = css.indexOf('/* Expedition result:', start)
+    const block = css.slice(start, end)
+    it('has explicit ordered section boundaries', () => {
+      expect(start).toBeGreaterThanOrEqual(0)
+      expect(end).toBeGreaterThan(start)
+    })
     const ms = (token: string) => Number(block.match(new RegExp(`--es2-scene-${token}:\\s*(\\d+)ms`))?.[1])
     it('reuses one arrival keyframe with short, bounded duration tokens', () => {
       expect(block).toMatch(/@keyframes es2-scene-arrive\s*\{\s*from\s*\{\s*opacity:\s*0;\s*translate:\s*var\(--es2-scene-from, 0 0\);\s*scale:\s*var\(--es2-scene-scale, 1\);\s*\}\s*\}/)

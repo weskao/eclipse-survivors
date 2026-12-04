@@ -319,3 +319,19 @@ it('keeps the compact mode countdown outside the closed information drawer', asy
   await wrapper.setProps({ active: false })
   expect(wrapper.find('[data-es5-compact-rotation]').exists()).toBe(false)
 })
+
+it('announces one localized chapter phase, retains genuine notices, and does not repeat the stale phase', async () => {
+  const phaseOne = { name: 'Eclipse Devourer', phase: 1, totalPhases: 3, chapterPhase: 'Corruption' }
+  const { wrapper } = render({ hud: { ...equipped, bossPct: 85 }, feed: { boss: phaseOne } })
+  const status = wrapper.get('[data-es2-announcement]')
+  expect(status.text()).toBe('蝕界吞噬者 · 腐化')
+  expect(wrapper.get('[data-es2-boss]').text()).toContain('蝕界吞噬者 · 腐化')
+  await wrapper.setProps({ feed: { boss: phaseOne, notices: [{ id: 'real', kind: 'message', text: '獲得獎勵' }] } })
+  expect(status.text()).toBe('獲得獎勵')
+  await wrapper.setProps({ feed: { boss: phaseOne } })
+  expect(status.text()).toBe('獲得獎勵')
+  await wrapper.setProps({ feed: { boss: { ...phaseOne, phase: 2, chapterPhase: 'Devour' } } })
+  expect(status.text()).toBe('蝕界吞噬者 · 吞噬')
+  await wrapper.setProps({ active: false })
+  expect(status.text()).toBe('')
+})

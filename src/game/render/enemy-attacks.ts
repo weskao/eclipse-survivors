@@ -85,7 +85,7 @@ export function drawEnemyProjectiles(ctx: Ctx2D, s: GameState, ox: number, oy: n
 
 export function drawBossPhaseIndicator(ctx: Ctx2D, s: GameState): void {
   const boss = s.mobs.find(m => m.type === 'boss' && m.hp > 0)
-  if (!boss) return
+  if (!boss || boss.chapterBossId) return
   const phase = boss.bossPhase ?? 1
   ctx.save()
   ctx.font = '700 13px system-ui'; ctx.textAlign = 'center'

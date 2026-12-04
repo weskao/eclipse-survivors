@@ -15,7 +15,7 @@ import { hallCueKey, renderHallCue, type HallCue } from './hall-upgrade-sample'
 import { renderHeroSelectSample } from './hero-select-sample'
 import { isLegendaryCue, renderLegendaryCue, type LegendaryCue } from './legendary-sample'
 import { BOSS_PHASE_PALETTE, renderBossPhaseSample } from './boss-phase-sample'
-import { isBattleMusicMode, type AudioSystem, type BgmElement, type CombatIntensity, type SettingsStorage } from './types'
+import { isBattleMusicMode, type AudioSystem, type BattleMood, type BgmElement, type CombatIntensity, type SettingsStorage } from './types'
 
 // Minimal structural slice of the Web Audio API actually used, so a fake can stand in for it.
 export interface AudioParamLike {
@@ -66,6 +66,7 @@ export interface AudioSystemOptions {
   /** Pre-rendered title music; when omitted, retain the legacy synth for tests/fallback. */
   menuBgm?: BgmElement
   bossTracks?: Partial<Record<BossId, readonly [string, string, string]>>
+  battleTracks?: Partial<Record<BattleMood, string>>
   warningTrack?: string
   /** Pre-rendered, non-looping victory theme (falls back to ES2 synthesis on load error). */
   victoryTrack?: string
@@ -108,8 +109,9 @@ const defaultStorage = (): SettingsStorage | null => {
 
 const MUSIC_GAIN = 0.65
 const SFX_GAIN = 0.52
-// Raise the expedition mix together to preserve the music/SFX balance.
+// Keep the established SFX headroom; raise only the expedition music further.
 const BATTLE_GAIN = 1.25
+const BATTLE_MUSIC_GAIN = 1.5
 const clampVolume = (value: number, fallback: number): number =>
   Number.isFinite(value) ? Math.max(0, Math.min(100, Math.round(value))) : fallback
 const HERO_CAST_CUES = ['knight-special', 'ranger-special', 'wizard-special', 'shadowblade-special', 'spirit-summoner-special', 'crimson-paladin-special', 'crimson-paladin-retribution'] as const
@@ -226,7 +228,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
   }
 
   const mixGain = (): number => isBattleMusicMode(mode) ? BATTLE_GAIN : 1
-  const musicLevel = (): number => musicOn ? MUSIC_GAIN * mixGain() * musicVolume / 100 : 0
+  const musicLevel = (): number => musicOn ? MUSIC_GAIN * (isBattleMusicMode(mode) ? BATTLE_MUSIC_GAIN : 1) * musicVolume / 100 : 0
   const sfxLevel = (): number => sfxOn ? SFX_GAIN * mixGain() * sfxVolume / 100 : 0
   const setMode = (next: GameMode): void => {
     const previousGain = mixGain()
@@ -239,15 +241,15 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
   const menuLevel = (): number => 0.78 * musicVolume / 100
 
   const mp3Level = (): number =>
-    (intensity === 'boss' && isBattleMusicMode(mode) ? 0 :
-      warningMix && isBattleMusicMode(mode) ? 0.12 :
-      intensity === 'combat' && isBattleMusicMode(mode) ? 0.35 : 0.38) * mixGain() * musicVolume / 100
+    (isBattleMusicMode(mode)
+      ? intensity === 'boss' ? 0 : warningMix ? 0.12 : intensity === 'combat' ? 0.56 : 0.60
+      : 0.38) * mixGain() * musicVolume / 100
 
   bgm.volume = mp3Level()
   if (menuBgm) menuBgm.volume = menuLevel()
 
   const activeTrack = (): BgmElement | undefined =>
-    externalScoreActive ? undefined : mode === 'menu' ? menuBgm : isBattleMusicMode(mode) ? bgm : undefined
+    externalScoreActive ? undefined : mode === 'menu' ? menuBgm : isBattleMusicMode(mode) && (!opts.battleTracks || !ac) ? bgm : undefined
 
   const playScore = (): void => {
     const track = activeTrack()
@@ -371,6 +373,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
           pendingSfx.clear()
         })
       }
+      if (opts.battleTracks && isBattleMusicMode(mode) && ac && !bgm.paused) bgm.pause()
       playScore()
       cinematic.sync()
       if (recovering && ac && resultScene) resultScore.resume(ac.currentTime)
@@ -423,6 +426,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
       if (active) { bgm.pause(); menuBgm?.pause() }
       else playScore()
     },
+    ...(opts.battleTracks ? { setBattleMood(mood: BattleMood) { cinematic.battle(mood) } } : {}),
     get musicOn() { return musicOn },
     get sfxOn() { return sfxOn },
     get musicVolume() { return musicVolume },
@@ -631,6 +635,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
       }
       if (!isBattleMusicMode(mode)) return
       cinematic.sync()
+      if (opts.battleTracks && (cinematic.playingExpedition || cinematic.playingBoss)) return
       if (intensity === 'boss' && !cinematic.playingBoss) {
         if (fallbackBossId) bossScore.schedule(ctx.currentTime, tone)
         else battle.schedule(ctx.currentTime, tone)
@@ -640,13 +645,17 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
       if (!bgm.paused) {
         const target = mp3Level()
         const delta = target - bgm.volume
-        if (Math.abs(delta) > 0.001) bgm.volume += Math.sign(delta) * Math.min(Math.abs(delta), 0.012)
+        if (Math.abs(delta) > 0.001) bgm.volume += Math.sign(delta) * Math.min(Math.abs(delta), 0.02)
       }
     },
     onScreen(nextMode: GameMode) {
       const previous = mode
       if (previous !== nextMode && !(isBattleMusicMode(previous) && isBattleMusicMode(nextMode))) pendingSfx.clear()
       setMode(nextMode)
+      if (opts.battleTracks) {
+        if (mode === 'menu' || mode === 'result') cinematic.battle(null)
+        else if (isBattleMusicMode(mode) && previous === 'menu') cinematic.battle('exploration')
+      }
       // Level-up, treasure, pause/settings and result overlays must never truncate a cast.
       // Only leaving the expedition for Home cancels it (explicit mute/OS teardown are separate).
       if (mode === 'menu') { stopHeroCast(); bossAttacks.prepare(null) }

@@ -49,12 +49,20 @@ describe('Makefile development and release shortcuts', () => {
     expect(unlocked).toMatch(/phone-unlocked: export VITE_ES2_UNLOCKED := 1/)
   })
 
+  it('serves the rig phone preview on a fixed LAN port with isolated progression', () => {
+    const command = make('phone-rig', 'PORT=5191', 'PNPM=preview-pnpm')
+    expect(command).toContain('?es4HeroRigQa=1')
+    expect(command).toContain('VITE_ES2_FIREBASE_EMULATOR=1 VITE_ES2_UNLOCKED=1 preview-pnpm dev --host 0.0.0.0 --port 5191 --strictPort --bypass-lock')
+    expect(command).not.toMatch(/--open|phone_dev\.py|emulators:exec/)
+    expect(make('build')).not.toMatch(/es4HeroRigQa|VITE_ES2_UNLOCKED/)
+  })
+
   it('passes embers=N to the Vite dev server only', () => {
     const makefile = readFileSync(resolve(cwd, 'Makefile'), 'utf8')
     const targets = makefile
       .match(/ifdef embers\n([^:\n]+): export VITE_ES2_EMBERS := \$\(embers\)\nendif/)?.[1]
       ?.split(/\s+/).sort()
-    expect(targets).toEqual(['dev', 'dev-rig', 'dev-unlocked', 'phone', 'phone-unlocked'])
+    expect(targets).toEqual(['dev', 'dev-rig', 'dev-unlocked', 'phone', 'phone-rig', 'phone-unlocked'])
     const config = readFileSync(resolve(cwd, 'vite.config.ts'), 'utf8')
     expect(config).toMatch(/command === 'serve' && raw !== undefined/)
   })

@@ -43,7 +43,7 @@ natural rear occlusion and projected wrist rotation remain.
 
 | Hero | Running carry | Weapon action |
 | --- | --- | --- |
-| Shadowblade | Registered original seven clips (including a true reflected W run), matched to the native silhouette height; held daggers travel with the hands. | Twin-dagger contact, secondary follow-through, and the three-beat special rather than an idle hand slide. |
+| Shadowblade | Keep original E/W run including the reflected W profile. Other six angles use the fitted articulated gait and attached daggers. | Twin-dagger contact, secondary follow-through, and the three-beat special rather than an idle hand slide. |
 | Ranger | Canted longbow attached to the same hand. | Draw hand pulls the cord and follows through; Starfall's displayed arrows leave the painted bow. |
 | Knight | Sword carried diagonally with tip above the support plane. | Directional sword sweep led by the hilt through preparation, contact and recovery. |
 | Crimson Paladin | Diagonal sword and braced shield; back cape reveals footfalls without shortening the resting cape. | Raise the left shield, then swing the right sword through the release. |
@@ -59,3 +59,26 @@ For browser QA, use the continuous-turn runner from above and the exact-matrix
 filters in `scripts/es4-hero-rig-browser-qa.mjs` with the running Vite DEV server.
 Use actual in-Battle inputs on desktop and viewport-emulated touch; verify
 visible weapon ownership, not only that an image file decoded.
+
+## Forward, rear and diagonal gait
+
+East and west keep the existing reviewed poses and tiles. The other six
+angles use the same articulated artwork for running and combat, including
+Shadowblade, instead of switching to separately painted run-only characters.
+The ground contact marker on each boot is sampled from actual traveled
+distance: a planted sole moves opposite the actor at the actor's speed, then
+the leg folds and the sole clears the ground during the swing. The thigh and
+shin are fitted as a connected pair with bounded depth projection. Support
+the weight shift at the hips rather than stretching the whole silhouette.
+
+Heads counterbalance the torso; free arms counter-swing while the arm holding
+a shield, bow or staff uses a smaller swing. Equipment is still attached to
+its authored hand joint. Cloth gets a delayed spring-like cycle with the
+same projection on adjoining painted panels; limb-mounted lining inherits
+the re-fitted leg. Sword, staff and bow sockets, cast timing, collision,
+speed and the production render path are unchanged.
+
+`hero-run-projection.test.ts` checks six directions per hero, planted contact,
+joined limbs, stride wrap, and exclusion of the accepted side profiles.
+The browser gait matrix observes the actual decoded native renderer and real
+movement inputs on the Battle route.

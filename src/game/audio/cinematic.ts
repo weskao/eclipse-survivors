@@ -1,4 +1,5 @@
 import type { BossId } from '../content/bosses/definitions'
+import type { BattleMood } from './types'
 import type { AudioContextLike, AudioSystemOptions, BufferLike, BufferSourceLike, GainLike } from './engine'
 
 interface Voice {
@@ -18,13 +19,15 @@ interface Voice {
  * musical offset; a short gain crossfade replaces abrupt track restarts.
  */
 export function createCinematicMusic(
-  opts: Pick<AudioSystemOptions, 'bossTracks' | 'warningTrack' | 'victoryTrack' | 'defeatTrack' | 'loadMusic'>,
+  opts: Pick<AudioSystemOptions, 'bossTracks' | 'warningTrack' | 'victoryTrack' | 'defeatTrack' | 'loadMusic' | 'battleTracks'>,
   context: () => AudioContextLike | null,
   musicBus: () => GainLike | null,
   allowed: () => boolean,
   onResultScheduled?: () => void,
 ): {
   readonly playingBoss: boolean
+  readonly playingExpedition: boolean
+  battle(mood: BattleMood | null): void
   readonly resultFallback: boolean
   result(theme: 'victory' | 'defeat' | null): void
   boss(id: BossId | null, phase?: number): void
@@ -34,6 +37,7 @@ export function createCinematicMusic(
   dispose(): void
 } {
   let bossId: BossId | null = null
+  let battleMood: BattleMood | null = null
   let phase = 1
   let remaining: number | null = null
   let resultTheme: 'victory' | 'defeat' | null = null
@@ -55,8 +59,9 @@ export function createCinematicMusic(
       const url = opts.bossTracks?.[bossId]?.[phase - 1]
       return url ? { key: 'boss:' + bossId + ':' + phase, url, loop: true } : null
     }
-    return remaining !== null && opts.warningTrack
-      ? { key: 'warning', url: opts.warningTrack, loop: false } : null
+    if (remaining !== null && opts.warningTrack) return { key: 'warning', url: opts.warningTrack, loop: false }
+    const url = battleMood && opts.battleTracks?.[battleMood]
+    return url ? { key: 'battle:' + battleMood, url, loop: true } : null
   }
   const position = (v: Voice, now: number): number => {
     const t = v.offset + Math.max(0, now - v.started)
@@ -101,13 +106,20 @@ export function createCinematicMusic(
     // A suspended context freezes its own audio clock. Keep the live source
     // (and pending phase intent) until resume; don't restart/fade it on a tap.
     if (ctx.state !== 'running') return
-    if (voice?.key === next.key || loading === next.key || failed.has(next.url)) return
+    if (voice?.key === next.key) {
+      // A rapid reversal cancels a pending alternate arrangement.
+      if (loading && loading !== next.key) { serial++; loading = null }
+      return
+    }
+    if (loading === next.key || failed.has(next.url)) return
     const previous = voice
+    const alignedBattle = !!previous && previous.key.startsWith('battle:') && next.key.startsWith('battle:')
     const offset = paused?.key === next.key ? paused.offset
       : previous && bossId && previous.key.startsWith('boss:' + bossId + ':')
         ? position(previous, ctx.currentTime)
         : next.key === 'warning' ? Math.max(0, 15 - (remaining ?? 15)) : 0
-    stop()
+    // Keep the previous arrangement audible while the replacement decodes.
+    if (!alignedBattle) stop()
     const token = ++serial
     loading = next.key
     void decode(next.url, ctx).then(buffer => {
@@ -116,7 +128,8 @@ export function createCinematicMusic(
       if (!buffer) { failed.add(next.url); return }
       if (ctx !== context() || ctx.state !== 'running' || !allowed() || wanted()?.key !== next.key) return
       const duration = Math.max(0.01, buffer.duration ?? 1)
-      const startOffset = next.loop ? offset % duration : Math.min(offset, duration - 0.01)
+      const alignedOffset = alignedBattle && previous ? position(previous, ctx.currentTime) : offset
+      const startOffset = next.loop ? alignedOffset % duration : Math.min(alignedOffset, duration - 0.01)
       const source = ctx.createBufferSource()
       const gain = ctx.createGain()
       source.buffer = buffer
@@ -128,6 +141,10 @@ export function createCinematicMusic(
       gain.gain.setTargetAtTime(next.loop ? 0.78 : 0.58, now, 0.32)
       try {
         source.start(now + 0.02, startOffset)
+        if (alignedBattle && previous) {
+          previous.gain.gain.setTargetAtTime(0.0001, now + 0.02, 0.32)
+          try { previous.source.stop(now + 1.65) } catch { /* already stopped */ }
+        }
         voice = { key: next.key, source, gain, started: now + 0.02,
           offset: startOffset, duration, loop: next.loop }
         paused = null
@@ -138,6 +155,12 @@ export function createCinematicMusic(
 
   return {
     get playingBoss() { return !!(voice && voice.key.startsWith('boss:')) },
+    get playingExpedition() { return !!(voice && (voice.key.startsWith('battle:') || voice.key === 'warning')) },
+    battle(mood) {
+      if (mood === battleMood) return
+      battleMood = mood
+      sync()
+    },
     get resultFallback() {
       const url = resultTrack()
       return !url || failed.has(url)
@@ -171,6 +194,7 @@ export function createCinematicMusic(
       bossId = null
       remaining = null
       resultTheme = null
+      battleMood = null
     },
   }
 }

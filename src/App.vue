@@ -89,6 +89,10 @@ const BossRigReviewPanel = import.meta.env.DEV
   ? defineAsyncComponent(() => import('./components/BossRigReviewPanel.vue')) : null
 const devBossRigReview = !engine.apexChallenge && !engine.buildLab && import.meta.env.DEV && typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('es4HeroRigQa') === '1'
+const PhoneBattlePerfQa = import.meta.env.DEV
+  ? defineAsyncComponent(() => import('./components/PhoneBattlePerfQa.vue')) : null
+const devPhonePerf = import.meta.env.DEV && typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('es4PhonePerfQa') === '1'
 const devShowcase = !engine.apexChallenge && !engine.buildLab && import.meta.env.DEV && typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('content-showcase') === '1'
 
@@ -160,9 +164,10 @@ const combatFeed = computed<CombatHudFeed>(() => {
     ? engine.bossArrivalWarning : null
   return {
     boss: boss ? {
-      name: boss.chapterBossId ? chapterBossPresentation[boss.chapterBossId].title+' · '+chapterBossPhaseLabel(boss.chapterBossId,boss.bossPhase??1)
+      name: boss.chapterBossId ? chapterBossPresentation[boss.chapterBossId].title
         : boss.bossArtId ? (engine.apexChallenge && 'bossId' in engine.apexChallenge ? t('神話 · {boss}', { boss: t(BOSS_DEFINITIONS[boss.bossArtId].title) }) : BOSS_DEFINITIONS[boss.bossArtId].title) : '首領',
       phase: boss.bossPhase, totalPhases: 3,
+      ...(boss.chapterBossId ? { chapterPhase: chapterBossPhaseLabel(boss.chapterBossId, boss.bossPhase ?? 1) } : {}),
       ...(offscreen ? { offscreen: {
         ...offscreen,
         artSrc: boss.bossArtId ? WORLD_ART.bosses[boss.bossArtId] : ART_URLS.boss,
@@ -375,6 +380,10 @@ onBeforeUnmount(() => {
   </Es2Dialog>
   <component v-if="devBossRigReview && BossRigReviewPanel && ui.mode === 'play' && !ui.settingsOpen"
     :is="BossRigReviewPanel" :engine="engine" />
+  <component v-if="devPhonePerf && PhoneBattlePerfQa" :is="PhoneBattlePerfQa"
+    :in-battle="ui.mode === 'play' && !ui.settingsOpen && !ui.worldEventChoice"
+    :in-lobby="ui.mode === 'menu' && !ui.settingsOpen" :hero="ui.heroId" :run-mode="ui.runMode" :rig="devBossRigReview"
+    :read-run-time="() => engine.state.time" />
   <component v-if="devShowcase && ContentShowcase" :is="ContentShowcase" :engine="engine" />
 </template>
 

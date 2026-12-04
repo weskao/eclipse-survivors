@@ -117,7 +117,7 @@ for (const [name, driver] of [['chromium', chromium], ['webkit', webkit]]) {
           if (outcome===0) {
             await page.keyboard.press('Escape')
             await login.click()
-            await account.locator('[data-state="synced"]').waitFor({state:'visible'})
+            await account.locator('[data-es2-result-cloud][data-state="synced"]').waitFor({state:'visible'})
             assert.equal(await page.getByRole('dialog').count(),1,name+'/'+device+': login never adds a nested dialog')
           }
           await page.locator('[data-result-preview-outcome]').click()

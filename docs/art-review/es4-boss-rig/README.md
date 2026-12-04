@@ -7,6 +7,15 @@ switches on the six playable hero rigs, the four
 bosses' 12 phase rigs, and the DEV skin for the five ordinary and ten faction
 enemy types. This applies to normal encounters, without staging a boss or
 touching the panel; the saved accessibility preference is not changed.
+
+Owner-confirmed visual acceptance (2026-12-04): the same automatic DEV entry
+also loads all ten Batch 02 authored faction death atlases. A decoded four-cell
+atlas owns the fallen actor draw instead of the procedural skeletal death;
+missing or malformed assets retain the original same-character fallback.
+The standalone `es3FactionDeathQa=1` review and explicit manual comparison
+remain available. The ordinary production route and release gate are unchanged.
+The legacy five native enemy candidate tests remain separate from both faction
+batches, which retain their own integrity and provenance checks.
 Ordinary and faction enemies reuse their original textures and authored
 frames. Their new shared skin samples travel, attack, recoil, and defeat, with
 separate grounded, heavy, hovering, winged, and gel poses rather than new

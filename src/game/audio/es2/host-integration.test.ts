@@ -82,9 +82,15 @@ describe('ES2 final host audio wiring', () => {
     expect(context.oscillators).toHaveLength(before)
     expect(engine.activateHeroSpecial()).toBe(false)
     expect(context.sources).toHaveLength(sources + 1)
-    // Real engine path: XP opens the upgrade picker, then pause/settings and Home.
+    // XP earned during a cast queues until its visual completes.
+    h.inv = 100
+    engine.state.mobs = []
+    engine.state.spawnT = 100
+    engine.state.nextEventAt = Infinity
     context.currentTime = .1
     engine.testApi.level()
+    expect(engine.state.mode).toBe('play')
+    for (let i = 0; i < 160 && engine.state.mode === 'play'; i++) engine.advance(.033)
     expect(engine.state.mode).toBe('level')
     expect(source.stoppedAt).toBeNull()
     engine.chooseUpgrade(engine.ui.upgrades[0]!.id)

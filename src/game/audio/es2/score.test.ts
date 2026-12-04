@@ -12,6 +12,30 @@ const recording = () => {
 }
 
 describe('original adaptive score', () => {
+
+  it.each(['exploration', 'combat', 'battle', 'elite', 'boss'] as const)('keeps the %s lead audible with bounded note gain', scene => {
+    const { notes, tone } = recording()
+    const score = createEs2Score()
+    score.change(scene, 0)
+    score.schedule(0, tone, 1)
+    expect(notes.some(n => n.gain >= 0.10)).toBe(true)
+    expect(notes.every(n => n.gain <= 0.14 && n.bus === 'music')).toBe(true)
+  })
+
+  it.each(['exploration', 'combat'] as const)('arranges %s as a layered 32-step dark-fantasy phrase', scene => {
+    const { notes, tone } = recording()
+    const score = createEs2Score()
+    score.change(scene, 0)
+    score.schedule(0, tone, 1)
+    expect(notes.length).toBeGreaterThanOrEqual(6)
+    const opening = notes.filter(n => n.gain >= 0.10).map(n => n.midi)
+    const beat = scene === 'exploration' ? 0.40 : 0.28
+    for (let i = 1; i <= 16; i++) score.schedule(i * beat, tone, 1)
+    const secondHalf = notes.filter(n => Math.abs(n.at - 16 * beat) < 0.01 && n.gain >= 0.10).map(n => n.midi)
+    expect(secondHalf).not.toEqual(opening)
+    expect(notes.every(n => n.bus === 'music' && n.gain <= 0.14)).toBe(true)
+  })
+
   it('covers all thirty-nine moods with distinct deterministic phrases', () => {
     expect(ES2_SCENES).toEqual(['menu', 'exploration', 'combat', 'battle', 'elite', 'boss', 'victory', 'defeat', 'total-eclipse', 'chapter-eclipse-devourer-1', 'chapter-eclipse-devourer-2', 'chapter-eclipse-devourer-3', 'shattered-heaven', 'chapter-celestial-archon-1', 'chapter-celestial-archon-2', 'chapter-celestial-archon-3', 'apex-fair', 'apex-hero', 'apex-mythic', 'apex-daily', 'intermission', 'abyss-endless', 'chaos', 'adventurer', 'veteran', 'mythic-abyss-monarch-1', 'mythic-abyss-monarch-2', 'mythic-abyss-monarch-3', 'mythic-frost-sovereign-1', 'mythic-frost-sovereign-2', 'mythic-frost-sovereign-3', 'mythic-infernal-titan-1', 'mythic-infernal-titan-2', 'mythic-infernal-titan-3', 'mythic-eclipse-seraph-1', 'mythic-eclipse-seraph-2', 'mythic-eclipse-seraph-3', 'hero-trial', 'build-lab'])
     const openings = new Map<string, string>()
@@ -22,8 +46,9 @@ describe('original adaptive score', () => {
       score.schedule(0, tone, 1)
       expect(notes.length).toBeGreaterThan(0)
       expect(notes.every(n => n.bus === 'music')).toBe(true)
-      const pitches = notes.map(n => n.midi).join(',')
-      expect(openings.get(pitches), `First chord of ${scene} collides with ${openings.get(pitches)}`).toBeUndefined()
+      for (let beat = 1; beat <= 64; beat++) score.schedule(beat * .125, tone, 1)
+      const pitches = notes.map(n => n.midi + ':' + n.at.toFixed(2)).join(',')
+      expect(openings.get(pitches), `Phrase of ${scene} collides with ${openings.get(pitches)}`).toBeUndefined()
       openings.set(pitches, scene)
     }
   })

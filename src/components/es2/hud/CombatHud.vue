@@ -89,8 +89,21 @@ watch(() => props.active, active => {
     (document.activeElement as HTMLElement).blur()
   }
 }, { flush: 'sync' })
+const chapterStatus = ref('')
+const chapterMessage = computed(() => {
+  const boss = view.value.boss
+  return boss?.chapterPhase ? t(boss.name) + ' · ' + t(boss.chapterPhase) : ''
+})
+const latestNotice = computed(() => view.value.notices.at(-1))
+watch([() => props.active, chapterMessage, latestNotice], ([active, phase, notice], [previouslyActive, lastPhase, lastNotice]) => {
+  if (!active || !phase) chapterStatus.value = ''
+  else if (!previouslyActive || phase !== lastPhase) chapterStatus.value = phase
+  else if (notice && notice.id !== lastNotice?.id) chapterStatus.value = t(notice.text)
+}, { immediate: true })
 const liveAnnouncement = computed(() => {
   if (!props.active) return ''
+  const boss = view.value.boss
+  if (boss?.chapterPhase) return chapterStatus.value
   return view.value.notices.at(-1)?.text
     ?? (view.value.wave?.announcement
       ? '第 ' + view.value.wave.number + ' 波：' + view.value.wave.announcement
@@ -202,7 +215,7 @@ const skillDescription = (skill: (typeof view.value.skills)[number]): string =>
           </section>
           <section v-if="view.boss" class="es2-hud__boss es2-hud__plate" data-es2-boss :data-phase-revealing="bossPhaseReveal?.phase" :style="bossPhaseReveal ? { '--es2-phase-accent': BOSS_DEFINITIONS[bossPhaseReveal.boss].color } : undefined" :aria-label="t('首領生命')">
             <div class="es2-hud__boss-heading">
-              <span>☠ {{ t(view.boss.name) }}</span>
+              <span>☠ {{ t(view.boss.name) }}<template v-if="view.boss.chapterPhase"> · {{ t(view.boss.chapterPhase) }}</template></span>
               <span v-if="view.boss.phase !== undefined" class="es2-hud__boss-phase">
                 {{ t('PHASE') }} {{ view.boss.phase }}<template v-if="view.boss.totalPhases !== undefined"> / {{ view.boss.totalPhases }}</template>
               </span>

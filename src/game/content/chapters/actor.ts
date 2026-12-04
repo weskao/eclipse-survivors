@@ -6,7 +6,7 @@ import { clearSpawnPoint } from '../../spawn'
 import type { BossStepAdapter } from '../../step'
 import type { GameState, Mob } from '../../types'
 import { resolveObstacleCollision } from '../../world'
-import { chapterBossPhaseLabel, chapterBossPresentation, chapterBossWarningOverlaps, createChapterBossTimeline, type ChapterBossAttack, type ChapterBossId, type ChapterBossPhase } from './encounter'
+import { chapterBossWarningOverlaps, createChapterBossTimeline, type ChapterBossAttack, type ChapterBossId, type ChapterBossPhase } from './encounter'
 
 const encounterData = {
   'celestial-archon': { hp: 4400, radius: 48, speed: 42, linger: 135 },
@@ -27,7 +27,7 @@ interface Options {
 }
 export function createChapterEncounterActor(options: Options) {
   const { id } = options
-  const def = encounterData[id], title = chapterBossPresentation[id].title
+  const def = encounterData[id]
   let state: GameState | undefined, actor: Actor | undefined
   let timeline: ReturnType<typeof createChapterBossTimeline> | undefined
   let transformAt = -Infinity, lastReleaseAt = -Infinity, lastClearAt = -Infinity, left = false
@@ -59,7 +59,6 @@ export function createChapterEncounterActor(options: Options) {
       s.bossSpawned = true
       s.bossDefeated = false
       hooks.sfx('boss')
-      hooks.message(title + ' · ' + chapterBossPhaseLabel(id,1))
       options.onPhase?.(id,1)
     },
     tick(s,dt,hooks) {
@@ -83,7 +82,6 @@ export function createChapterEncounterActor(options: Options) {
         recordBossPhase(s,id,event.phase)
         actor.bodyContactSafeUntil = now + 1.35
         options.onPhase?.(id,event.phase)
-        hooks.message(title + ' · ' + chapterBossPhaseLabel(id,event.phase))
       } else if (event?.type === 'warning') {
         hooks.sfx(id === 'celestial-archon' ? 'chapter-rift-warning' : 'chapter-corruption-warning')
       } else if (event?.type === 'release') {

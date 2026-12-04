@@ -17,7 +17,7 @@ export interface CombatHudSnapshot {
  */
 export interface CombatHudFeed {
   readonly snapshot?: CombatHudSnapshot
-  readonly boss?: { readonly name: string; readonly phase?: number; readonly totalPhases?: number; readonly offscreen?: BossPointer }
+  readonly boss?: { readonly name: string; readonly phase?: number; readonly totalPhases?: number; readonly offscreen?: BossPointer; readonly chapterPhase?: string }
   readonly bossWarning?: { readonly name: string; readonly seconds: number; readonly progress: number; readonly urgent: boolean; readonly color: string }
   readonly wave?: { readonly number: number; readonly announcement?: string; readonly progressPct?: number }
   readonly combo?: { readonly count: number }
@@ -57,7 +57,7 @@ export interface CombatHudView {
   readonly kills: number
   readonly timer: string
   readonly objective: string
-  readonly boss: { readonly percent: number; readonly name: string; readonly phase?: number; readonly totalPhases?: number; readonly offscreen?: BossPointer } | null
+  readonly boss: { readonly percent: number; readonly name: string; readonly phase?: number; readonly totalPhases?: number; readonly offscreen?: BossPointer; readonly chapterPhase?: string } | null
   readonly bossWarning?: { readonly name: string; readonly seconds: number; readonly progress: number; readonly urgent: boolean; readonly color: string }
   readonly skills: readonly HudSkill[]
   readonly wave?: CombatHudFeed['wave']
@@ -113,6 +113,7 @@ export function projectCombatHud(
       phase,
       totalPhases,
       ...(live.boss?.offscreen ? { offscreen: live.boss.offscreen } : {}),
+      ...(phase !== undefined && live.boss?.chapterPhase ? { chapterPhase: live.boss.chapterPhase } : {}),
     },
     bossWarning: hud.bossPct === null && live.bossWarning && Number.isInteger(live.bossWarning.seconds)
       && live.bossWarning.seconds >= 0 && live.bossWarning.seconds <= 15

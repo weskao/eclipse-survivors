@@ -117,14 +117,16 @@ describe('real engine offline screening smoke', () => {
     const engine = startFixture('ranger', 'early', 'quick', 9127, true)
     const advance = engine.advance.bind(engine)
     let offered: string[] = []
+    let queued = false
     vi.spyOn(engine, 'advance').mockImplementation(dt => {
       advance(dt)
-      if (!offered.length && engine.state.mode === 'play') {
+      if (!queued && engine.state.mode === 'play') {
+        queued = true
         engine.testApi.level()
-        offered = engine.ui.upgrades.map(option => option.id)
       }
+      if (!offered.length && engine.state.mode === 'level') offered = engine.ui.upgrades.map(option => option.id)
     })
-    const result = driveScreening(engine, 2, 'casual')
+    const result = driveScreening(engine, 6, 'casual')
     expect(offered.length).toBeGreaterThan(0)
     expect(result.choiceTrace[0]).toMatchObject({kind:'upgrade',offered,selected:offered[0],accepted:true})
     expect(result.build.skills).toEqual(engine.state.hero!.skills)
@@ -387,14 +389,16 @@ describe('Ranger survival build screening policy',()=>{
       const engine=startFixture(hero,'early','quick',9127,true)
       const advance=engine.advance.bind(engine)
       let offered:string[]=[]
+      let queued=false
       vi.spyOn(engine,'advance').mockImplementation(dt=>{
         advance(dt)
-        if(!offered.length && engine.state.mode==='play'){
+        if(!queued && engine.state.mode==='play'){
+          queued=true
           engine.testApi.level()
-          offered=engine.ui.upgrades.map(option=>option.id)
         }
+        if(!offered.length && engine.state.mode==='level') offered=engine.ui.upgrades.map(option=>option.id)
       })
-      const result=driveScreening(engine,2,'casual',false,false,true)
+      const result=driveScreening(engine,6,'casual',false,false,true)
       expect(offered.length).toBeGreaterThan(0)
       const expected=hero==='ranger'?['maxhp','shield','heal'].find(id=>offered.includes(id))??offered[0]:offered[0]
       expect(result.choiceTrace[0]).toMatchObject({kind:'upgrade',offered,selected:expected,accepted:true})

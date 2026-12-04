@@ -49,6 +49,10 @@ assert.ok(files.every(file => !/-death-candidate@3x-.*\.webp$/.test(file)),
   'Review-only faction death candidates must not ship')
 assert.ok(files.every(file => !/^(?:void-walker|molten-bomber|frost-weaver|ragebreaker|astral-artillery)@3x(?:-[^/]+)?\.webp$/.test(file)),
   'Stage 05 review-only evolved faction art must not ship')
+assert.ok(files.every(file => !/(?:^(?:dark-archer|necromancer|berserker|crystal-sentinel|phantom|fire-imp|plague-carrier|shield-guardian)-living(?:-candidate)?@3x|^(?:golem-idle-native-v1|bat-flight-native-v1)@3x)-.*\.webp$/.test(file)),
+  'Review-only native living enemies must not ship')
+assert.ok(files.every(file => !/^frost-wraith-6poses-3x2-master-1536x1024(?:-[^/]+)?\.png$/i.test(file)),
+  'The original Frost Wraith PNG is archival; the runtime uses lossless WebP')
 assert.ok(files.every(file => !/-(?:preferred-source|generated-original|latest-authored-\d+px-animated)-[^/]*\.(?:png|webp)$/.test(file)),
   'Source-only provenance and review-only art must not ship')
 assert.ok(files.every(file => !file.includes('-QA-PENDING')),
