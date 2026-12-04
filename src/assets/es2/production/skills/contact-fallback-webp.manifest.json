@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "description": "Generic contact fallback textures rasterized directly from canonical vector originals.",
+  "provenance": {
+    "renderer": "Chromium Canvas 158.0.8127.0",
+    "encoder": "Pillow 13.0.0 lossless WebP (exact RGBA match to rasterized sources)"
+  },
+  "assets": [
+    {
+      "id": "hit-contact",
+      "width": 432,
+      "height": 324,
+      "source": "hit-contact.svg",
+      "sourceSha256": "b5f7cd3a4677359af809c7870e0e6f2448dc33b0f2516f1dfd87e8d33dc16541",
+      "webp": "hit-contact.webp",
+      "webpSha256": "da2fefe2ddae5fab8e2e4198e5d79a22a4c6d5df24af43e3e864524339fb117f",
+      "alphaBounds": [
+        14,
+        37,
+        377,
+        296
+      ],
+      "alphaRange": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "hit-critical",
+      "width": 432,
+      "height": 324,
+      "source": "hit-critical.svg",
+      "sourceSha256": "6c2ae1ede58a3585baa6a9b3f3ea8bcd4c6c6376197f7b1c727ba16f4e7775f6",
+      "webp": "hit-critical.webp",
+      "webpSha256": "14063aeacde98ad1c32a0166f6ccce21bca9405e41d68088d85e345e8b7af296",
+      "alphaBounds": [
+        14,
+        19,
+        393,
+        296
+      ],
+      "alphaRange": [
+        0,
+        255
+      ]
+    }
+  ]
+}

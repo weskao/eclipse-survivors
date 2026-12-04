@@ -1,3 +1,6 @@
+import type { EnemyRigReview } from './enemy-skeleton-review'
+import { batLivingReviewImage, BAT_FLIGHT_DX, BAT_FLIGHT_DY } from './bat-native-living-review'
+import { golemLivingReviewImage, GOLEM_FOOT_DX, GOLEM_FOOT_DY } from './golem-native-living-review'
 import { TAU } from '../constants'
 import { cosmeticAura } from '../../meta/cosmetics'
 import { BALANCE } from '../config'
@@ -264,6 +267,8 @@ export function drawCharacter(
   enemyDeath?: HTMLImageElement,
   skeleton?: HeroSkeleton,
   factions?: Pick<FactionBridge, 'nearestFaction'>,
+  enemyRig?: EnemyRigReview,
+  reportHeroRig?: () => void,
 ): void {
   const { W, H } = s
   const mob = 'type' in e ? e : null
@@ -300,6 +305,8 @@ export function drawCharacter(
     }
   }
   ctx.save(); ctx.translate(x, y)
+  // A decoded authored death cell owns the body even in rig review. If it cannot
+  // paint, keep the same enemy's existing pose/rig fallback below.
   if (!reducedMotion && mob?.type !== 'boss' && mob?.deathVisual && mob.hp <= 0 && enemyDeath &&
       drawEs3EnemyDeath(ctx, enemyDeath, mob.deathVisual, mob.deathVisualTotal ?? .28, sx, sy, reduceFlashing)) {
     ctx.restore()
@@ -325,6 +332,7 @@ export function drawCharacter(
     const rigAnim = anim.actionPhase === undefined ? anim
       : aimNativePreparation(anim, previewBasicAttackAim(s, hero, factions))
     if (skeleton.draw(ctx, s.heroId, rigAnim, s.worldClock)) {
+      reportHeroRig?.()
       ctx.restore()
       return
     }
@@ -416,6 +424,24 @@ export function drawCharacter(
         } else painted = true
         if (painted) productionBoss.reportRenderer?.(rigPainted ? 'pixi-rig' : bossMotionPainted ? 'motion-reference' : 'phase-atlas',
           rigPainted ? rigSize : undefined)
+      }
+      if (!painted && import.meta.env.DEV && enemyRig && !reducedMotion && (mob.type !== 'boss' || !productionBoss)) {
+        // Only living native-art candidates in the automatic DEV rig may use the new skins.
+        // Death, Reduced Motion, refused meshes and ordinary Battle retain their exact art paths.
+        const native = mob.hp <= 0 ? undefined : mob.type === 'golem' ? golemLivingReviewImage()
+          : mob.type === 'bat' ? batLivingReviewImage() : undefined
+        const rigImage = native && tint ? cachedMobTint(native, tint, sx, sy, tintCache) : native ?? drawable
+        const sourceW = 'naturalWidth' in rigImage ? rigImage.naturalWidth : rigImage.width
+        const sourceH = 'naturalHeight' in rigImage ? rigImage.naturalHeight : rigImage.height
+        if (native && tint) {
+          ctx.save()
+          ctx.filter = rigImage === native ? tint : 'none'
+        }
+        painted = enemyRig.draw(ctx, mob, { kind: mob.type, clock: s.worldClock, state: mob.ai?.state, hit: mob.hit,
+          direction: mob.kx, attackX: mob.type === 'boss' ? undefined : mob.ai?.dirX, death: mob.hp <= 0 ? 1 - (mob.deathVisual ?? 0) / (mob.deathVisualTotal ?? .28) : 0 },
+        rigImage, 0, 0, sourceW, sourceH, -sx / 2 + (native ? sx * (mob.type === 'bat' ? BAT_FLIGHT_DX : GOLEM_FOOT_DX) : 0),
+        -sy + 4 + (native ? sy * (mob.type === 'bat' ? BAT_FLIGHT_DY : GOLEM_FOOT_DY) : 0), sx, sy)
+        if (native && tint) ctx.restore()
       }
       if (!painted) {
         drawMobBody(ctx, s, mob, drawable, sx, sy, reducedMotion)

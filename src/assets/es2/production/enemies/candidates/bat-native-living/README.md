@@ -1,0 +1,9 @@
+# Bat: native forward-flight redraw
+
+Start `make dev-rig` and enter Battle. The first visible living Bat automatically uses this art with the established wing mesh once the single shared image has decoded. No extra query or boss panel is needed. Normal Battle, production, Reduced Motion and unavailable/invalid sources retain the canonical sprite; a defeated Bat still uses its existing authored death atlas. The skin never moves the actor, hitbox or ground shadow.
+
+The 340×280 canonical source is just under the horizontal 3× envelope (342×276 for the 114×92 logical body). Its half-opacity body measures 334×272. The independently generated 1382×1138 frame was painted from both that canonical Bat and the current crowded battle screenshot. It keeps the higher, broad left wing, narrower rising right wing, small glowing eyes, angled snout and trailing violet wisps. It is one forward-flight source, not an eight-direction authored frame set. Pose and flight motion still come from the living mesh.
+
+The fixed visible flight anchor is the bright near eye: (210,178) in the original and (897,709) in the native source. The local drawing offset aligns that anchor when the texture changes; the world position stays fixed. No guard pixels are trimmed and the artwork is not enlarged. The companion manifest pins the source and encoded checksums and verifies the original generated alpha against the decoded WebP. The generated PNG is staging provenance only.
+
+Run the focused Vitest tests and, with the dev server open, `node scripts/es4-bat-living-browser-qa.mjs` or `ES4_ENEMY_QA_ENGINE=webkit node scripts/es4-bat-living-browser-qa.mjs`. The fixture flag used by the script only stages actors; it is not a skin switch. Art sign-off for production, physical-device judgement and any additional authored facings are separate from the DEV review.

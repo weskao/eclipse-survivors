@@ -49,6 +49,9 @@
     <button id="scale-toggle" type="button" aria-pressed="false">1× game-size preview</button>
   </div>
   <main id="grid" class="grid" aria-label="Candidate animation strips"></main>
-  <script type="module" src="./hero-candidate-preview.ts"></script>
+  <script type="module">
+    import { mountHeroCandidatePreview } from './hero-candidate-preview.ts'
+    mountHeroCandidatePreview()
+  </script>
 </body>
 </html>
