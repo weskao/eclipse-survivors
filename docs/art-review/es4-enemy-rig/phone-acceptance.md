@@ -1,0 +1,62 @@
+# ES4 enemy rig: physical-phone acceptance
+
+This is a test procedure, not a sign-off. Test the recorded commit on real iOS
+Safari and real Android Chrome. Browser device emulation does not count.
+
+1. Check out `feature/es4-adventurer-hall-skill-ecosystem` and record `git rev-parse HEAD`.
+   Connect the phone and dev computer to the same trusted Wi-Fi, then run
+   `make phone-rig` (or `make phone-rig PORT=5174` if the default port is busy).
+2. On the phone, open Vite's **Network** URL. Do not use `localhost` on the phone.
+   Start a normal Battle at that URL for the baseline. Use the same URL with
+   `?es4HeroRigQa=1` for the candidate. Both use disposable progression. Do not
+   sign in, expose the server publicly, or use a production save.
+3. For both URLs, record the same hero, arena and wave ranges. Compare portrait
+   and landscape with reduced motion off; repeat a candidate run with reduced
+   motion on. Use comparable browser-bar, power and temperature conditions.
+   Make a cold run and a repeat run, each including movement, hits, attacks,
+   defeat and returning to the lobby. Keep the Boss QA panel closed.
+4. In the Monster Catalog, check character identity, scroll access to skill art,
+   first animated load, and the static path with reduced motion on. Review art at
+   the normal game scale, not only in an enlarged contact sheet. For each of
+   the 15 rows in the [acceptance ledger](acceptance.md), attach actual game
+   clips for movement, receiving a hit, each attack/wind-up and defeat, or
+   mark the missing actions as pending. Note foot drift, pose snaps, face or
+   costume changes, cropped frames, duplicate bodies, and any missing visuals.
+5. Capture matched baseline/candidate Battle traces with Safari Web Inspector
+   or Chrome DevTools remote inspection where available. Record sample duration,
+   median and p95 frame interval, long stalls after entering Battle/encountering
+   a new actor, and repetition after exiting/re-entering. Keep a trace file if
+   available. Mark unmeasured fields as **not measured**; do not infer GPU
+   memory from Canvas timings. Record visual defects, crashes, or sustained
+   candidate-only regressions as blockers for review, not passes.
+
+## Quick first pair without a debugger
+
+1. On the physical phone, use the Network URL from `make phone-rig`. Append
+   `?es4PhonePerfQa=1` for baseline and
+   `?es4HeroRigQa=1&es4PhonePerfQa=1` for candidate.
+2. Use the same hero, game mode, arena and orientation. The sampler starts
+   automatically when Battle starts. Stay in the foreground for at least
+   20 seconds without pausing, changing orientation, opening a panel, recording
+   the screen, or changing tabs. If a level choice interrupts, finish it and
+   play another 20 seconds; the interrupted segment is discarded. If the
+   viewport changes, pause and resume or start a fresh Battle to record again.
+3. Return to the lobby with the in-game Home button and confirm. Copy the QA
+   report or take a screenshot **after** the sample. Repeat on the other URL;
+   send both reports with exact commit, phone model, OS and browser. Check that
+   the reported start times in Battle are close. Use separate
+   video runs for the actual visual review.
+
+The report counts requestAnimationFrame callback intervals, including the median,
+95th percentile, maximum, and gaps longer than 50 ms. It does not measure engine
+FPS, GPU memory or power, and neither development URL represents production.
+No measurement runs unless the QA query is present. The report stays on the
+device and is discarded when dismissed or reloaded.
+
+| Commit | Phone / OS / browser | Mode / orientation / motion | Enemy / actions | Baseline → candidate timings | Outcome and evidence |
+|---|---|---|---|---|---|
+| | | | | | |
+
+Stop the LAN server with Ctrl+C. Before enabling candidate assets in production,
+attach both device results to the exact revision and record explicit art approval.
+Keep candidates DEV-only if required evidence is missing.

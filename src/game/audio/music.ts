@@ -81,15 +81,15 @@ export function createBattleScore(): BattleScore {
         const i = step % 32
         if (i % 8 === 0) {
           const root = BATTLE_ROOTS[Math.floor(i / 8)]
-          tone(root, noteTime, 1.15, 0.034, 'sine', 'music')
-          tone(root + 12, noteTime, 0.92, 0.015, 'triangle', 'music')
-          tone(root + 19, noteTime, 1.1, 0.012, 'sine', 'music')
-          if (intensity === 'boss') tone(root - 12, noteTime, 0.78, 0.038, 'sawtooth', 'music')
+          tone(root, noteTime, 1.15, 0.060, 'sine', 'music')
+          tone(root + 12, noteTime, 0.92, 0.032, 'triangle', 'music')
+          tone(root + 19, noteTime, 1.1, 0.025, 'sine', 'music')
+          if (intensity === 'boss') tone(root - 12, noteTime, 0.78, 0.055, 'sawtooth', 'music')
         }
         const melody = BATTLE_TUNE[i]
-        if (melody != null) tone(melody + (intensity === 'boss' ? -12 : 0), noteTime, 0.32, intensity === 'boss' ? 0.028 : 0.024, 'triangle', 'music')
-        if (i % 4 === 2) tone(60 + Math.floor(i / 8) * 2, noteTime, 0.14, 0.013, 'sine', 'music')
-        if (intensity !== 'calm' && i % 4 === 0) tone(36, noteTime, 0.1, intensity === 'boss' ? 0.032 : 0.015, 'triangle', 'music')
+        if (melody != null) tone(melody + (intensity === 'boss' ? -12 : 0), noteTime, 0.32, intensity === 'boss' ? 0.078 : 0.065, 'triangle', 'music')
+        if (i % 4 === 2) tone(60 + Math.floor(i / 8) * 2, noteTime, 0.14, 0.022, 'sine', 'music')
+        if (intensity !== 'calm' && i % 4 === 0) tone(36, noteTime, 0.1, intensity === 'boss' ? 0.044 : 0.028, 'triangle', 'music')
         noteTime += intensity === 'boss' ? 0.26 : 0.34
         step++
       }

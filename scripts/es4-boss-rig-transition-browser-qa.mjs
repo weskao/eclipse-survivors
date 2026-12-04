@@ -28,7 +28,7 @@ try {
     page.on('pageerror', error => errors.push(error.message))
     await page.route('**/*', route => new URL(route.request().url()).origin === base.origin ? route.continue() : route.abort())
     const url = new URL(base)
-    for (const [key, value] of Object.entries({ showcase: '1', es2BossArtQa: id, bossPhaseVideoQa: '1', es4HeroRigQa: '1' }))
+    for (const [key, value] of Object.entries({ showcase: '1', es2BossArtQa: id, bossPhaseVideoQa: '1', es4HeroRigQa: '1', es4BossRigManualQa: '1' }))
       url.searchParams.set(key, value)
     if (experimental) url.searchParams.set('es4BossTransformQa', '1')
     if (entry) url.searchParams.set('es4BossEntryRigQa', '1')

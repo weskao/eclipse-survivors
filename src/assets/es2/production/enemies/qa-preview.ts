@@ -1,8 +1,6 @@
 /** Browser-only inspection view; does not change production rendering or gameplay. */
 import { ENEMY_DEFINITIONS } from '../../../../game/content/enemies/definitions'
-import { FACTION_VISUAL_SIZE } from '../../../../game/render/es2/production-factions'
-import assassinMasterUrl from './masters/shadow-assassin-6-poses-3x2-master-1536x1024.webp?url'
-import frostWraithMasterUrl from './masters/frost-wraith-6poses-3x2-master-1536x1024.png?url'
+import { FACTION_MASTER_URLS, FACTION_VISUAL_SIZE } from '../../../../game/render/es2/production-factions'
 import manifest from './manifest.json'
 import crystalSentinelCandidate from './candidates/crystal-sentinel-native3x-QA.json'
 import { inspectAtlasPixels } from './frame-qa'
@@ -68,8 +66,7 @@ async function inspectCandidate(body: (typeof manifest.assets)[number]): Promise
     let sourceWidth = body.frameWidth
     let sourceColumns = body.columns
     let sourcePath = body.path
-    const masterUrl = kind === 'shadow-assassin' ? assassinMasterUrl :
-      kind === 'frost-wraith' ? frostWraithMasterUrl : null
+    const masterUrl = FACTION_MASTER_URLS[kind]
     if (masterUrl) {
       const master = new Image()
       master.src = masterUrl
@@ -82,7 +79,7 @@ async function inspectCandidate(body: (typeof manifest.assets)[number]): Promise
       sourceColumns = 3
       sourcePath = kind === 'shadow-assassin'
         ? 'masters/shadow-assassin-6-poses-3x2-master-1536x1024.webp'
-        : 'masters/frost-wraith-6poses-3x2-master-1536x1024.png'
+        : 'masters/frost-wraith-6poses-3x2-master-1536x1024.webp'
     }
     const info = document.createElement('p')
     info.textContent = 'Actual combat size: ' + display + 'px · displayed frame source: ' + sourceWidth +

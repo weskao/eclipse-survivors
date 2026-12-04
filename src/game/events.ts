@@ -119,6 +119,7 @@ export function tickWorld(s: GameState, dt: number, hooks: GameHooks): void {
   }
   for (const event of s.events) {
     if (Math.hypot(event.x - hero.x, event.y - hero.y) > 39) continue
+    if (event.kind === 'chest' && hooks.canCollectTreasure && !hooks.canCollectTreasure(s)) continue
     if (event.objectiveRelic !== undefined) {
       // This marker is a required collectible, never a normal healing shrine.
       const expiry = event.expiresAt

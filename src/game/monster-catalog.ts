@@ -4,6 +4,7 @@ import { ENEMY_DEFINITIONS, type FactionKind } from './content/enemies/definitio
 import { BOSS_DEFINITIONS, type BossId } from './content/bosses/definitions'
 
 export type MonsterId = MobType | FactionKind | BossId
+export type EnemyMonsterId = Exclude<MobType, 'boss'> | FactionKind
 export type MonsterKills = Partial<Record<MonsterId, number>>
 export const LEGACY_MONSTER_IDS = Object.keys(BALANCE.enemies.baseHp) as MobType[]
 export const MONSTER_IDS: readonly MonsterId[] = [
@@ -11,6 +12,7 @@ export const MONSTER_IDS: readonly MonsterId[] = [
 ]
 export function isFactionMonster(id: MonsterId): id is FactionKind { return Object.hasOwn(ENEMY_DEFINITIONS, id) }
 export function isNamedBoss(id: MonsterId): id is BossId { return Object.hasOwn(BOSS_DEFINITIONS, id) }
+export function isEnemyMonster(id: MonsterId): id is EnemyMonsterId { return id !== 'boss' && !isNamedBoss(id) }
 export function validMonsterKills(value: unknown): value is MonsterKills {
   return !!value && typeof value === 'object' && !Array.isArray(value) &&
     Object.entries(value).every(([id, count]) => MONSTER_IDS.includes(id as MonsterId) &&
