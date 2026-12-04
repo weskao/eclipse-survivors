@@ -21,6 +21,7 @@ import { difficultyScoreScene, trialScoreScene, mythicScoreScene, heroTrialScore
 import type { AudioSystem } from './audio/types'
 import { attack, damageHero, dash as heroDash, hit } from './combat'
 import { clearHeroImpact, healthCriticalVersion, rollIncomingCritical, sampleHeroImpact } from './health-impact'
+import { isLowHealthDanger } from './low-health'
 import { getFiringOrigin } from './weapon-geometry'
 import { BALANCE } from './config'
 import { countLivingEnemies, finishBossTiming, healHero } from './combat-telemetry'
@@ -596,6 +597,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   // Guard synchronous XP hooks as well as the live cast presentation.
   let heroCastUntil: number | null = null
   let heroCastEffect: ContentVisualFx | undefined
+  let deferredWorldEvent: string | null = null
+  let lowHealthDanger = false
   let heroRigActionReview: {
     hero: Hero; target: Mob; mode: HeroRigReviewMode; baselineDamage: number; specialAt?: number
     cycleShots?: { ids: WeakMap<Shot, number>; next: number }
@@ -712,14 +715,11 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       ui.objectiveProgress = objectiveRuntime.snapshot()
       return true
     },
+    canCollectTreasure: relicsEnabled ? state => !inventorySnapshot(state).pending : undefined,
     openTreasure: relicsEnabled ? (state, chestId, tier) => {
       const offer = openTreasure(state, chestId, random, undefined, tier)
       if (!offer) return false
-      publishTreasureOffer()
-      ui.upgrades = []
-      screen('level')
-      const reveal = TREASURE_AUDIO_TIERS.indexOf(offer.tier ?? 'common')
-      audio.playSfx('treasureReveal', reveal)
+      if (heroCastUntil === null) flushRewardChoices()
       return true
     } : undefined,
   }
@@ -741,7 +741,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   }
 
   function screen(name: GameMode): void {
-    if (name === 'menu' || name === 'result') { heroCastUntil = null; heroCastEffect = undefined }
+    if (name === 'menu' || name === 'result') {
+      heroCastUntil = null; heroCastEffect = undefined; deferredWorldEvent = null; lowHealthDanger = false
+    }
+    if (name === 'level') syncLowHealth()
     // A level-up freezes gameplay: discard pending hit recoil before the picker opens.
     if (name === 'level') s.cameraKick = 0
     if (name !== 'play' && s.hero) clearHeroImpact(s.hero)
@@ -771,9 +774,20 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     toastTimer = 1.7
   }
 
+  function syncLowHealth(): boolean {
+    const hero = s.hero
+    if (!hero || s.mode !== 'play') return false
+    const danger = isLowHealthDanger(hero.hp / hero.max * 100)
+    if (danger === lowHealthDanger) return false
+    lowHealthDanger = danger
+    if (danger) audio.playSfx('low-health')
+    return true
+  }
+
   function hud(): void {
     const hero = s.hero
     if (!hero) return
+    syncLowHealth()
     const sc = currentSceneInfo(s)
     const sceneTitle = s.eclipseWorld?'終焉日蝕（測試）':s.chapterWorld?'破碎天界（測試）':`${sc.name} · ${sc.label}`
     const displaySeconds = mythic ? Math.ceil(Math.max(0, BALANCE.bosses.mythicTrial.timeLimitSeconds - s.time)) : Math.floor(s.time)
@@ -805,7 +819,28 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   function offerUpgrades(): void {
     if (rush) return
     // XP/levels still accrue immediately; only the blocking picker waits.
-    if (heroCastUntil !== null) return
+    flushRewardChoices()
+  }
+
+  function flushRewardChoices(): void {
+    if (s.mode !== 'play' || heroCastUntil !== null || ui.worldEventChoice) return
+    // A reserved chest owns its original offer until the player resolves it.
+    const treasure = relicsEnabled ? inventorySnapshot(s).pending : null
+    if (treasure) {
+      publishTreasureOffer()
+      ui.upgrades = []
+      screen('level')
+      audio.playSfx('treasureReveal', TREASURE_AUDIO_TIERS.indexOf(treasure.tier ?? 'common'))
+      return
+    }
+    if (!s.levelQueue) {
+      if (deferredWorldEvent !== null) {
+        const id = deferredWorldEvent
+        deferredWorldEvent = null
+        openWorldEvent(id)
+      }
+      return
+    }
     const choices = pickUpgrades(s.hero ?? undefined, random, contentRegistry, s)
     if (!choices.length) {
       s.levelQueue = 0
@@ -999,6 +1034,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     ending = false
     heroCastUntil = null
     heroCastEffect = undefined
+    deferredWorldEvent = null
+    lowHealthDanger = false
     factionLivingReviewControls?.reset()
     stagedEnemyCoverageQa = undefined
     ui.bossPhaseReveal = null
@@ -1117,7 +1154,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     const evolved = picked?.isEvolution === true
     if (!applyUpgrade(s, id, hooks, contentRegistry)) return
     screen('play')
-    if (s.levelQueue) offerUpgrades()
+    flushRewardChoices()
     if (!evolved) audio.playSfx(picked?.rarity === 'legendary' ? 'legendaryClaim' : 'upgrade')
     hud()
   }
@@ -1155,7 +1192,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       impact(s, s.hero.x, s.hero.y, relic.rarity === 'legendary' ? 160 : 96, color, .8)
       burst(s, s.hero.x, s.hero.y, color, relic.rarity === 'legendary' ? 24 : 12)
     }
-    if (s.levelQueue) offerUpgrades()
+    flushRewardChoices()
     hud()
   }
 
@@ -1164,7 +1201,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (!offer || s.mode !== 'level' || !ui.specialChoice || !declineTreasure(s, offer.chestId)) return
     ui.specialChoice = null
     screen('play')
-    if (s.levelQueue) offerUpgrades()
+    flushRewardChoices()
     hud()
   }
 
@@ -1287,11 +1324,9 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (heroCastUntil !== null && (heroCastEffect ? heroCastEffect.life <= 0 : s.time >= heroCastUntil)) {
       heroCastUntil = null
       heroCastEffect = undefined
-      if (s.levelQueue) {
-        hud()
-        offerUpgrades()
-        if (s.mode !== 'play') return
-      }
+      hud()
+      flushRewardChoices()
+      if (s.mode !== 'play' || ui.worldEventChoice) return
     }
     if(!rush)worldEvents?.tick()
     // A reward may have opened during this tick; leave the existing score untouched.
@@ -1347,6 +1382,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       }
     }
     if (relicsEnabled && s.mode === 'play') tickRelicRecovery(s, dt)
+    if (syncLowHealth()) hud()
     if (Math.floor(s.time * 4) !== Math.floor((s.time - dt) * 4)) {
       const liveBoss = s.mobs.find(m => m.type === 'boss' && m.hp > 0)
       const upcoming = arrivalWarning()
@@ -1385,6 +1421,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       audio.playSfx('deny')
       return false
     }
+    if (heroCastUntil !== null) {
+      deferredWorldEvent ??= id
+      return true
+    }
     ui.worldEventChoice = { event: marker, options: worldEvents.options(id), feedback: null }
     audio.playSfx('scene')
     keys = {}
@@ -1401,6 +1441,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       objectiveRuntime?.resolveEvent(selected, true)
       ui.worldEventChoice = null
       audio.playSfx('upgrade')
+      flushRewardChoices()
     } else {
       audio.playSfx('deny')
       const feedback = outcome === 'retry' ? '獎勵無法領取，請重新選擇'
@@ -1410,7 +1451,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     hud()
   }
 
-  function closeWorldEvent(): void { ui.worldEventChoice = null }
+  function closeWorldEvent(): void { ui.worldEventChoice = null; flushRewardChoices() }
 
   function stageHeroRigAction(direction: number, mode: HeroRigReviewMode): boolean {
     const hero = s.hero
@@ -2551,7 +2592,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     selectJob(job: JobId) { selectHero(job) },
     selectHero,
     activateHeroSpecial: scoped(() => {
-      if (s.mode !== 'play' || ui.settingsOpen || !heroSpecialization) return false
+      if (s.mode !== 'play' || ui.settingsOpen || ui.worldEventChoice || !heroSpecialization) return false
       const actionReview = import.meta.env.DEV && heroRigActionReview?.hero === s.hero &&
         heroRigActionReview.mode === 'special' ? heroRigActionReview : null
       const damageBeforeCast = actionReview ? s.damageDealt : 0

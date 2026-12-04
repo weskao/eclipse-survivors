@@ -2896,7 +2896,7 @@
       "role": "head",
       "pivot": [
         211,
-        128
+        124.35105
       ],
       "side": 0,
       "motion": 0.15,
@@ -3229,8 +3229,8 @@
         ]
       },
       "origin": [
-        154.0,
-        25.0
+        162.150844,
+        37.438066
       ],
       "sourceCrop": [
         0,
@@ -3248,8 +3248,8 @@
         343
       ],
       "drawSize": [
-        112.0,
-        148.0
+        95.984306,
+        124.884676
       ],
       "rect": [
         239,
@@ -5178,7 +5178,13 @@
         "authoringCandidateSha256": "b3cfd14e29545623f6205be15e9ddee822e018a0754d506b31dea2840ebdb123",
         "evidence": "Exact atlas and pose track fingerprints verified in actual Battle on guarded desktop and portrait WebKit. No production promotion."
       }
-    ]
+    ],
+    "eightViewFit": {
+      "measure": "Opaque crown, skull crop and connected upper-armor silhouette calibrated in rendered CSS pixels; cloth and sword are not counted in body width.",
+      "headWidth": 23.7,
+      "headHeight": 34.0,
+      "source": "Original Knight atlas; camera-specific head, collar, armor, and shoulder fit. Ground markers and sword tile are retained."
+    }
   },
   "atlas": [
     697,

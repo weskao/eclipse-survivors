@@ -59,7 +59,7 @@ Each requirement lives in exactly one file, never a copy here and in a rule. Rul
 | Raster image generation or delivery (Polytool `towebp`, WebP only) | `.claude/rules/webp-assets.md` |
 | New artwork: temporary SVG first, TODO production brief, shared asset binding, final WebP migration and cleanup | `.claude/rules/asset-workflow.md` |
 | **Every homepage image** (including new image consumers): shared size/shape-matched shimmer, native load/error, no legacy expedition glyph | `.claude/rules/hero-lobby.md` — Shared homepage image loading |
-| BOSS CRUD: original score, phase music, per-attack cinematic SFX | `.claude/rules/boss-music-production.md` |
+| BOSS CRUD: original score, phase music, per-attack cinematic SFX, distinct per-BOSS death audio | `.claude/rules/boss-music-production.md` |
 | BOSS arrival countdown UI, BOSS phase body size | `.claude/rules/boss-visuals.md` |
 | Combat feedback, skill growth, encounters, reward experience and game-feel acceptance | `.claude/rules/game-feel.md` |
 | Lobby, Adventurer Hall, hero selection panels, last expedition selection, hero cosmetic cards (every new or updated hero), **expedition mode CRUD and shared mode icon contract (every new or updated mode)** | `.claude/rules/hero-lobby.md` |

@@ -8,11 +8,11 @@ foreshortening and movement remain visible.
 
 | Hero | Calibration and preservation |
 | --- | --- |
-| Knight | Keep crown-to-sole stature at 130.5–131.4 CSS px while retaining lateral perspective. |
+| Knight | Keep crown-to-sole stature at 126.6–128.1 CSS px. Fit heads individually to about 22.1–23.4 CSS px wide and 33.4–34.0 CSS px high. Bring the broad north shoulder silhouette down to 67.3 px (south is 64.9 px). Keep the authored pose perspective and planted markers. |
 | Ranger | Keep 133.5–135.3 CSS px stature; align upper-body center and foot plane. Restore the cut NW cape edge, and match the original olive/ash tones on the N cape and hair. |
 | Wizard | Keep 140.7–141.3 CSS px stature without moving the ground anchor. |
 | Shadowblade | Match articulated body size to the original E/W run and illustrated side body. The neutral silhouette is 105.2–106.5 CSS px. Each original run track has a median around 105 px; keep the original crouch and tuck keys. |
-| Spirit Summoner | Keep 132.5–133.7 CSS px crown-to-boot stature. Keep the same painted robe, summon motion and fall contact. |
+| Spirit Summoner | Keep 132.5–133.7 CSS px crown-to-boot stature. Fit oversized rear hood/hair as one surface and keep the same painted face, pose geometry, and staff grip. The waist dress trails separately from the arm swing. |
 | Crimson Paladin | Tighten height to 125.7–128.2 CSS px and align the NW facing to ~127 px, leaving its gold crown, shield, cape and planted-foot anchor intact. |
 
 An adjacent turn may keep drawing the previous, same-character locomotion for
@@ -62,7 +62,7 @@ visible weapon ownership, not only that an image file decoded.
 
 ## Forward, rear and diagonal gait
 
-East and west keep the existing reviewed poses and tiles. The other six
+Shadowblade’s east and west keep the existing painted run sequence. All eight facings retain their reviewed character textures. The other six
 angles use the same articulated artwork for running and combat, including
 Shadowblade, instead of switching to separately painted run-only characters.
 The ground contact marker on each boot is sampled from actual traveled
@@ -82,3 +82,42 @@ speed and the production render path are unchanged.
 joined limbs, stride wrap, and exclusion of the accepted side profiles.
 The browser gait matrix observes the actual decoded native renderer and real
 movement inputs on the Battle route.
+
+### Live turn continuity
+
+Switching octants during a held run keeps full locomotion weight on the first
+frame of the new atlas. Starting and stopping still ease into and out of the
+stride. Shadowblade's non-side sprint leans into the diagonal travel, lowers
+the torso in front/rear views, and keeps both daggers in their painted grips.
+The hem trails behind the shoulder without changing head size or boot contact.
+The original east/west frames are unchanged. Check the running body at actual
+Battle scale in addition to atlas and pose tests.
+The two staff carriers cant the complete staff around the grip while moving.
+Crown and shaft remain joined; casting still uses the authored aim.
+
+### Character proportions, moving fabric and dagger carry
+
+The Knight keeps the same painted head and collar; fitting only the head crop
+respects the original armor and standing contact. Running capes are pinned at
+the clasp and use a delayed traveling wave toward the hem, with one articulated
+cloth profile for each of the five cape-wearing heroes. Wind follows continuous
+steering rather than instantly reversing when the new facing atlas is shown.
+Spirit Summoner has a waist-mounted dress and train, not a shoulder cape; its
+existing skirt, seams and leg-mounted hems retain their own movement.
+Shadowblade’s side frames remain the original run sequence, already painted
+with cloth follow-through. The other six use opposite-leg elbow drives, depth
+projection on the front and back, and separate wrist roll around each existing
+grip. Rear angles keep the painted far-arm occlusion; the run never changes
+attack ownership, travel distance, or weapon slots.
+
+#### Follow-up paint and silhouette review
+
+* Ranger SW/W/NW keep the cape pinned at the clasp, but the outer panel sits
+  lower and closer to the body, both while still and in the wind. The other
+  facings and other heroes do not inherit this correction.
+* Wizard's empty palm relaxes and swings near the hip during idle/run instead
+  of holding a casting pose. Each action has deliberate preparation, release
+  and recovery as appropriate; spell timing and the staff grip are unchanged.
+* Spirit Summoner's S/SE/SW face paint looks along the respective facing.
+  E/W remain the original profiles, and rear views retain the original hair
+  and crown with no visible face.
