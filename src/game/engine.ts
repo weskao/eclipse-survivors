@@ -45,6 +45,7 @@ import { evaluateHeroTrial, getHeroTrialCriteria, getHeroTrialDefinition, getHer
 import { createLiveWorldEvents, type LiveWorldEvents } from './content/world-events/runtime'
 import { CHAPTER_III_EVENT_DEFINITIONS, WORLD_EVENT_DEFINITIONS } from './content/world-events/definitions'
 import { createMetaProgressionStore } from './content/meta/store'
+import { settleRunResults } from './content/meta/run-results'
 import { hallFeature } from './content/meta/hall-feature'
 import { hallAttackDelay, hallCritBonus, installHallRun } from './content/meta/hall-runtime'
 import { cloneHall, validHall, type HallProgress } from './content/meta/hall-state'
@@ -885,35 +886,16 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       ui.rewards = { embers: 0, newAchievements: [], newCosmetics: [] }
       if (!settled?.ok) saveWarning = ' · ⚠ 儲存未確認，未發放永久獎勵'
     } else if (metaStore) {
-      const before = metaStore.get()
-      const modeId = isObjectiveModeId(stats.mode) ? 'modes:' + stats.mode : stats.mode
-      const previous = before.state?.modeRecords[modeId]
-      const settled = runReceiptId && before.status === 'ready'
-        ? metaStore.settle({
-          stats,
-          modeId,
-          heroId: stats.specializationId ? 'heroes:' + stats.specializationId : stats.hero,
-          relicIds: ui.resultRelics.map(item => item.id),
-          hallEmberBonus: s.hall?.ember,
-          ...(difficultyProgression ? { difficulty: ui.previewDifficulty } : {}),
-        }) : null
-      const previousCosmetics = new Set(before.state?.cosmetics ?? [])
-      ui.rewards = {
-        embers: settled?.ok ? settled.rewards.reduce((sum, reward) => sum + reward.embers, 0) : 0,
-        newAchievements: settled?.ok
-          ? settled.rewards.filter(reward => reward.type === 'achievement').map(reward => reward.id) : [],
-        newCosmetics: settled?.ok && settled.state
-          ? settled.state.cosmetics.filter(id => !previousCosmetics.has(id) &&
-            (id === 'knight-gilded' || id === 'ranger-moonlit' || id === 'wizard-astral')) as CosmeticId[] : [],
-      }
-      // Compare the pre-settlement mode record, never the just-written best or another mode.
-      if (settled?.ok && previous && previous.runs > 0) {
-        const records: NonNullable<typeof ui.rewards.recordStats> = []
-        if (previous.bestKills > 0 && stats.kills > previous.bestKills) records.push('kills')
-        if (previous.bestSeconds > 0 && stats.seconds > previous.bestSeconds) records.push('time')
-        if (records.length) ui.rewards.recordStats = records
-      }
-      if (!settled?.ok) saveWarning = ' · ⚠ 儲存未確認，未發放永久獎勵'
+      const settled = settleRunResults(metaStore, runReceiptId ? {
+        stats,
+        modeId: isObjectiveModeId(stats.mode) ? 'modes:' + stats.mode : stats.mode,
+        heroId: stats.specializationId ? 'heroes:' + stats.specializationId : stats.hero,
+        relicIds: ui.resultRelics.map(item => item.id),
+        hallEmberBonus: s.hall?.ember,
+        ...(difficultyProgression ? { difficulty: ui.previewDifficulty } : {}),
+      } : null)
+      ui.rewards = settled.rewards
+      if (!settled.saved) saveWarning = ' · ⚠ 儲存未確認，未發放永久獎勵'
     } else {
       ui.rewards = profileStore.recordRun(stats)
     }

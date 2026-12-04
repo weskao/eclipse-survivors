@@ -213,6 +213,29 @@ describe('home selection persistence', () => {
     expect(audio.cues).toEqual([])
   })
 
+  it('commits a signed-in V3 run before the Results screen allows switching profiles', () => {
+    const account = engine.cloudWallet!
+    const uid = 'qa-v3-results-owner'
+    expect(account.select(uid)).toBe(true)
+    expect(account.apply({ embers: 0, revision: 1 }, 0, false)).toBe(true)
+    engine.selectRunMode('quick')
+    engine.start()
+    expect(engine.ui.mode).toBe('play')
+    expect(account.select('qa-v3-results-other')).toBe(false)
+    stageLethalPounce(engine.state)
+    engine.advance(.016)
+    expect(engine.ui.mode).toBe('result')
+    const runId = engine.ui.runResult?.id
+    expect(runId).toBeTruthy()
+    expect(engine.ui.metaState?.runIds).toContain(runId)
+    expect(engine.ui.summary).not.toContain('儲存未確認')
+    expect(account.select('qa-v3-results-other')).toBe(true)
+    expect(engine.ui.metaState?.runIds).not.toContain(runId)
+    expect(account.select(uid)).toBe(true)
+    expect(engine.ui.metaState?.runIds).toContain(runId)
+    for (const key of Object.keys(localStorage)) if (key.includes(uid)) localStorage.removeItem(key)
+  })
+
   it('moves full guest progress into a first-login account and leaves the guest wallet empty', () => {
     const guestKeys = [META_V3_HEAD_KEY, ...Object.values(META_V3_SLOT_KEYS)]
     try {

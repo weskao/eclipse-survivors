@@ -178,3 +178,22 @@ already changed the V3 head, the V4 legacy-anchor check still blocks further
 writes and preserves both stored envelopes for deliberate recovery. Do not
 auto-rebase the anchor, reset either save or re-issue rewards. No production
 campaign entry or existing save migration is activated by this protection.
+
+### Result settlement ownership under lock contention
+
+The coordinated boundary's `finishRun` snapshots the receipt before waiting
+and retains the original owner's ticket and storage. The previous record
+and cosmetic snapshot, settlement, and display reward calculation all happen
+under the same acquisition. Ordinary V3 Results uses the same calculations
+without changing the synchronous ordering.
+
+When connecting the persistent guest host, open Results only after settlement
+finishes; don't expose another profile's Results, source receipts from the
+live selection, or repaint if the originating run was disposed while waiting.
+Keep the signed-in V3 wallet independent. Test this ordering through the real
+host with a second browser tab holding the lock, not only with a fake lock.
+Controlled service tests verify that a queued result sees the other tab's new
+best, that a different owner cannot claim the ticket, and that an uncommitted
+save shows no rewards while a verified retry grants them only once. The
+ordinary signed-in V3 engine separately still commits before Results allows
+a profile switch. The durable V4 Results path is not yet enabled in the game.

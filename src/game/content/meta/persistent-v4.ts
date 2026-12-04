@@ -1,4 +1,6 @@
 import type { CampaignSettlementPolicy } from '../chapters/campaign-settlement'
+import type { RunReceipt } from './progression'
+import { settleRunResults, type CampaignCompletion, type SettledRunResults } from './run-results'
 import { createMetaProgressionStore, type MetaProgressionStore } from './store'
 
 // Every durable V4 writer must share this same-origin lock, including ordinary
@@ -59,18 +61,30 @@ export function createPersistentV4Progression(
       },
     })
   }
+  async function run<T>(operation: (store: MetaProgressionStore) => T | PromiseLike<T>): Promise<LockedResult<T>> {
+    if (!storage || !locks) return { ok: false, reason: 'coordination-unavailable' }
+    try {
+      const value = await locks.request(V4_LOCAL_SAVE_LOCK, async () => {
+        if (owner) throw Error('Concurrent V4 storage lock holder')
+        const token = Symbol()
+        owner = token
+        try { return await operation(scoped(raw, token)) }
+        finally { owner = null }
+      })
+      return { ok: true, value }
+    } catch { return { ok: false, reason: 'transaction-failed' } }
+  }
   return {
-    async run<T>(operation: (store: MetaProgressionStore) => T | PromiseLike<T>): Promise<LockedResult<T>> {
-      if (!storage || !locks) return { ok: false, reason: 'coordination-unavailable' }
+    run,
+    /** Called on the retained originating owner, not the currently selected
+     * profile. The host must wait to open Results until this finishes. */
+    async finishRun(receipt: RunReceipt, campaign?: CampaignCompletion): Promise<LockedResult<SettledRunResults>> {
       try {
-        const value = await locks.request(V4_LOCAL_SAVE_LOCK, async () => {
-          if (owner) throw Error('Concurrent V4 storage lock holder')
-          const token = Symbol()
-          owner = token
-          try { return await operation(scoped(raw, token)) }
-          finally { owner = null }
-        })
-        return { ok: true, value }
+        // Freeze the submission in time, not the view's live reactive state.
+        const snapshot = structuredClone(receipt)
+        // Ticket identity must cross the queue unchanged.
+        const completion = campaign && { ticket: campaign.ticket, defeatedBoss: campaign.defeatedBoss }
+        return run(store => settleRunResults(store, snapshot, completion))
       } catch { return { ok: false, reason: 'transaction-failed' } }
     },
   }

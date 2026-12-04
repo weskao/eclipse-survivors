@@ -92,3 +92,82 @@ describe('persistent V4 writer fails closed', () => {
     expect(rows.size).toBe(0)
   })
 })
+
+describe('durable run results', () => {
+  it('uses the originating guest owner and compares records after the waiting tab commits', async () => {
+    let tail: Promise<unknown> = Promise.resolve()
+    const locks: V4SaveLocks = {
+      request<T>(name: string, operation: () => T | PromiseLike<T>) {
+        expect(name).toBe(V4_LOCAL_SAVE_LOCK)
+        const next = tail.then(operation)
+        tail = next.catch(() => {})
+        return next
+      },
+    }
+    function newStorage() {
+      const rows = new Map<string, string>()
+      return { getItem: (key: string) => rows.get(key) ?? null, setItem: (key: string, value: string) => { rows.set(key, value) } }
+    }
+    const guestStorage = newStorage()
+    const origin = createPersistentV4Progression(guestStorage, locks, policy)
+    const peer = createPersistentV4Progression(guestStorage, locks, policy)
+    const alternate = createPersistentV4Progression(newStorage(), locks, policy)
+    await origin.finishRun({ stats: run('initial') })
+    const admission = await origin.run(store => store.campaign!.begin({
+      runId: 'queued-clear', chapterId: policy.predecessorId, mode: 'standard', difficulty: 'd1', kind: 'campaign',
+    }))
+    if (!admission.ok || !admission.value) throw Error('test admission failed')
+    const completion = { ticket: admission.value, defeatedBoss: policy.predecessorBoss }
+
+    let release!: () => void
+    const gate = new Promise<void>(resolve => { release = resolve })
+    const holding = peer.run(async store => {
+      await gate
+      return store.settle({ stats: { ...run('peer-best'), kills: 10 } })
+    })
+    const stats = { ...run('queued-clear'), kills: 5 }
+    let current = origin
+    let published = false
+    const pending = current.finishRun({ stats }, completion).then(result => { published = true; return result })
+    current = alternate
+    stats.kills = 99
+    await Promise.resolve()
+    expect(published).toBe(false)
+    release()
+    expect(await holding).toMatchObject({ ok: true, value: { ok: true } })
+    const results = await pending
+    expect(results).toMatchObject({ ok: true, value: { saved: true } })
+    if (!results.ok) throw Error('results not saved')
+    expect(results.value.rewards.recordStats).toBeUndefined()
+    expect(await origin.run(store => store.get())).toMatchObject({ ok: true, value: {
+      state: { runIds: ['initial','peer-best','queued-clear'], modeRecords: { standard: { bestKills: 10 } },
+        campaignUnlocked: [...policy.legacyUnlocks,'shattered-heaven'] },
+    } })
+    const empty = { saved: false, rewards: { embers: 0, newAchievements: [], newCosmetics: [] } }
+    expect(await current.finishRun({ stats }, completion)).toEqual({ ok: true, value: empty })
+    expect(await current.run(store => store.get())).toMatchObject({ ok: true, value: { revision: 0 } })
+    expect(await origin.finishRun({ stats }, completion)).toEqual({ ok: true, value: empty })
+  })
+
+  it('shows no earned rewards after an uncommitted finish and only grants on a verified retry', async () => {
+    const rows = new Map<string, string>()
+    let blocked = true
+    const owner = createPersistentV4Progression({
+      getItem: key => rows.get(key) ?? null,
+      setItem(key, value) {
+        if (blocked && key === META_V4_HEAD_KEY) throw Error('uncommitted')
+        rows.set(key, value)
+      },
+    }, { request: async (_, operation) => operation() }, policy)
+    const receipt = { stats: run('retry-once') }
+    const empty = { ok: true, value: { saved: false, rewards: { embers: 0, newAchievements: [], newCosmetics: [] } } }
+    expect(await owner.finishRun(receipt)).toEqual(empty)
+    expect(rows.has(META_V4_HEAD_KEY)).toBe(false)
+    blocked = false
+    const committed = await owner.finishRun(receipt)
+    if (!committed.ok) throw Error('results not saved')
+    expect(committed.value.saved).toBe(true)
+    expect(committed.value.rewards.embers).toBeGreaterThan(0)
+    expect(await owner.finishRun(receipt)).toEqual(empty)
+  })
+})
