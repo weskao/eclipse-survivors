@@ -55,6 +55,18 @@ export function sampleHeroReviewCape(hero: HeroId, direction: number, phase: num
   ]
 }
 
+/**
+ * The three left-facing Ranger paintings have an unusually high free edge.
+ * Set the panel under gravity around its clasp rather than swinging the
+ * attachment itself. These are local axes: positive X extends behind the
+ * actor in SW/W/NW, so the exposed edge drops while (0,0) stays put.
+ */
+export function rangerCapeCollarFit(hero: HeroId, direction: number): Point | undefined {
+  if (hero !== 'ranger') return
+  if (direction === 3) return [.87, .47]
+  if (direction === 4) return [.87, .37]
+  if (direction === 5) return [.91, .30]
+}
 /** Deform the existing painted tile in small affine bands with shared
  * vertices. Top anchors never move; the attached clothing and other bones
  * still use their original transforms. No temporary surface or texture. */
@@ -72,8 +84,21 @@ export function drawHeroReviewCape(
 ): boolean {
   const [sx, sy, sw, sh] = rect
   const [x, y, w, h] = destination
-  if (!hasCape(hero) || !(mix > 0) || sh < HERO_REVIEW_CAPE_BAND_COUNT || !directions[direction] ||
-      !Number.isFinite(phase) || !scale.every(value => Number.isFinite(value) && value > 0)) return false
+  if (!hasCape(hero) || !directions[direction]) return false
+  if (!scale.every(value => Number.isFinite(value) && value > 0)) return false
+  const fit = rangerCapeCollarFit(hero, direction)
+  const moving = mix > 0 && sh >= HERO_REVIEW_CAPE_BAND_COUNT && Number.isFinite(phase)
+  if (!fit && !moving) return false
+  if (fit) {
+    ctx.save()
+    // Apply once for all strips, so their shared vertices stay coincident.
+    ctx.transform(fit[0], fit[1] * scale[0] / scale[1], 0, 1, 0, 0)
+  }
+  if (!moving) {
+    ctx.drawImage(image, sx, sy, sw, sh, x, y, w, h)
+    if (fit) ctx.restore()
+    return true
+  }
   const force = unit(mix)
   let row = 0
   let offset = sampleHeroReviewCape(hero, direction, phase, 0, travel)
@@ -93,5 +118,6 @@ export function drawHeroReviewCape(
     row = next
     offset = nextOffset
   }
+  if (fit) ctx.restore()
   return true
 }

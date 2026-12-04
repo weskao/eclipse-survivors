@@ -2604,8 +2604,8 @@
         ]
       },
       "origin": [
-        143.89400921658986,
-        116.0
+        154.307788,
+        116
       ],
       "sourceCrop": [
         31,
@@ -2623,8 +2623,8 @@
         400
       ],
       "drawSize": [
-        162.16589861751152,
-        82.0
+        141.084332,
+        82
       ],
       "rect": [
         868,
@@ -2976,8 +2976,8 @@
         ]
       },
       "origin": [
-        81.0,
-        119.0
+        99.59,
+        119
       ],
       "sourceCrop": [
         7,
@@ -2995,8 +2995,8 @@
         415
       ],
       "drawSize": [
-        282.0,
-        331.0
+        245.34,
+        331
       ],
       "rect": [
         4,
@@ -3010,7 +3010,7 @@
       "parent": 6,
       "role": "weapon-arm",
       "pivot": [
-        138,
+        162.94,
         149
       ],
       "side": 1,
@@ -3348,8 +3348,8 @@
         ]
       },
       "origin": [
-        39.0,
-        132.0
+        84.73,
+        135.74
       ],
       "sourceCrop": [
         6,
@@ -3367,8 +3367,8 @@
         393
       ],
       "drawSize": [
-        125.0,
-        175.0
+        98.75,
+        136.5
       ],
       "rect": [
         572,
@@ -3382,7 +3382,7 @@
       "parent": 6,
       "role": "weapon-arm",
       "pivot": [
-        309,
+        284.35,
         150
       ],
       "side": 0,
@@ -3720,8 +3720,8 @@
         ]
       },
       "origin": [
-        281.0,
-        132.0
+        262.23,
+        135.96
       ],
       "sourceCrop": [
         9,
@@ -3739,8 +3739,8 @@
         395
       ],
       "drawSize": [
-        125.99999999999999,
-        175.0
+        99.54,
+        136.5
       ],
       "rect": [
         319,
@@ -3754,8 +3754,8 @@
       "parent": 8,
       "role": "forearm",
       "pivot": [
-        110,
-        290
+        143.06,
+        258.98
       ],
       "side": 1,
       "motion": 0.14,
@@ -4092,8 +4092,8 @@
         ]
       },
       "origin": [
-        53.0,
-        273.0
+        98.03,
+        241.98
       ],
       "sourceCrop": [
         6,
@@ -4111,8 +4111,8 @@
         423
       ],
       "drawSize": [
-        87.0,
-        144.0
+        68.73,
+        144
       ],
       "rect": [
         4,
@@ -4126,8 +4126,8 @@
       "parent": 13,
       "role": "weapon",
       "pivot": [
-        380,
-        363
+        334.76,
+        334.18
       ],
       "side": 0,
       "motion": 0,
@@ -4464,8 +4464,8 @@
         ]
       },
       "origin": [
-        348.0,
-        321.0
+        302.76,
+        292.18
       ],
       "sourceCrop": [
         0,
@@ -4498,8 +4498,8 @@
       "parent": 9,
       "role": "forearm",
       "pivot": [
-        337,
-        281
+        304.23,
+        252.18
       ],
       "side": 0,
       "motion": 0.13,
@@ -4836,8 +4836,8 @@
         ]
       },
       "origin": [
-        313.0,
-        251.0
+        285.27,
+        222.18
       ],
       "sourceCrop": [
         4,
@@ -4855,8 +4855,8 @@
         373
       ],
       "drawSize": [
-        88.0,
-        142.0
+        69.52,
+        142
       ],
       "rect": [
         835,
@@ -4870,8 +4870,8 @@
       "parent": 12,
       "role": "weapon",
       "pivot": [
-        380,
-        363
+        334.76,
+        334.18
       ],
       "side": 0,
       "motion": 0
@@ -4882,7 +4882,7 @@
       "role": "head",
       "pivot": [
         224,
-        158
+        144.598913
       ],
       "side": 0,
       "motion": 0.16,
@@ -5219,8 +5219,8 @@
         ]
       },
       "origin": [
-        170.32,
-        47.12
+        175.59993,
+        47.313505
       ],
       "sourceCrop": [
         8,
@@ -5238,8 +5238,8 @@
         384
       ],
       "drawSize": [
-        110.0,
-        145.2
+        99.180471,
+        127.397559
       ],
       "rect": [
         572,
@@ -5317,7 +5317,13 @@
         "authoringCandidateSha256": "e7a2fd8be1b6516f4706a46149b22cea59f76a87313e24afd25de56ef6e81ae5",
         "evidence": "Both guarded desktop and portrait exact atlas and ordered pose fingerprints, actual Battle input/timing, owner, and real native effect/damage or result. No change to production."
       }
-    ]
+    ],
+    "eightViewFit": {
+      "measure": "Opaque crown, skull crop and connected upper-armor silhouette calibrated in rendered CSS pixels; cloth and sword are not counted in body width.",
+      "headWidth": 23.7,
+      "headHeight": 34.0,
+      "source": "Original Knight atlas; camera-specific head, collar, armor, and shoulder fit. Ground markers and sword tile are retained."
+    }
   },
   "atlas": [
     1076,

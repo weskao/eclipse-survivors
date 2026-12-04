@@ -8,7 +8,7 @@ foreshortening and movement remain visible.
 
 | Hero | Calibration and preservation |
 | --- | --- |
-| Knight | Keep crown-to-sole stature at 126.6–128.1 CSS px. All eight head tiles are drawn at 88% around their unchanged neck pivots; body and boots are untouched. |
+| Knight | Keep crown-to-sole stature at 126.6–128.1 CSS px. Fit heads individually to about 22.1–23.4 CSS px wide and 33.4–34.0 CSS px high. Bring the broad north shoulder silhouette down to 67.3 px (south is 64.9 px). Keep the authored pose perspective and planted markers. |
 | Ranger | Keep 133.5–135.3 CSS px stature; align upper-body center and foot plane. Restore the cut NW cape edge, and match the original olive/ash tones on the N cape and hair. |
 | Wizard | Keep 140.7–141.3 CSS px stature without moving the ground anchor. |
 | Shadowblade | Match articulated body size to the original E/W run and illustrated side body. The neutral silhouette is 105.2–106.5 CSS px. Each original run track has a median around 105 px; keep the original crouch and tuck keys. |
@@ -109,3 +109,15 @@ with cloth follow-through. The other six use opposite-leg elbow drives, depth
 projection on the front and back, and separate wrist roll around each existing
 grip. Rear angles keep the painted far-arm occlusion; the run never changes
 attack ownership, travel distance, or weapon slots.
+
+#### Follow-up paint and silhouette review
+
+* Ranger SW/W/NW keep the cape pinned at the clasp, but the outer panel sits
+  lower and closer to the body, both while still and in the wind. The other
+  facings and other heroes do not inherit this correction.
+* Wizard's empty palm relaxes and swings near the hip during idle/run instead
+  of holding a casting pose. Each action has deliberate preparation, release
+  and recovery as appropriate; spell timing and the staff grip are unchanged.
+* Spirit Summoner's S/SE/SW face paint looks along the respective facing.
+  E/W remain the original profiles, and rear views retain the original hair
+  and crown with no visible face.

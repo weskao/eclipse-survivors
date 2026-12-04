@@ -2977,8 +2977,8 @@
         ]
       },
       "origin": [
-        127.0,
-        78.0
+        134.12,
+        78
       ],
       "sourceCrop": [
         0,
@@ -2996,8 +2996,8 @@
         408
       ],
       "drawSize": [
-        177.0,
-        296.0
+        162.84,
+        272.32
       ],
       "rect": [
         4,
@@ -3011,7 +3011,7 @@
       "parent": 9,
       "role": "forearm",
       "pivot": [
-        303,
+        295.17,
         197
       ],
       "side": 1,
@@ -3349,8 +3349,8 @@
         ]
       },
       "origin": [
-        285.0,
-        181.0
+        278.79,
+        181
       ],
       "sourceCrop": [
         0,
@@ -3368,8 +3368,8 @@
         352
       ],
       "drawSize": [
-        76.0,
-        119.99999999999999
+        69.16,
+        120
       ],
       "rect": [
         278,
@@ -3383,7 +3383,7 @@
       "parent": 7,
       "role": "weapon-arm",
       "pivot": [
-        254,
+        250.58,
         106
       ],
       "side": 1,
@@ -3721,8 +3721,8 @@
         ]
       },
       "origin": [
-        236.0,
-        83.0
+        234.2,
+        83
       ],
       "sourceCrop": [
         0,
@@ -3740,8 +3740,8 @@
         349
       ],
       "drawSize": [
-        102.0,
-        129.0
+        92.82,
+        129
       ],
       "rect": [
         452,
@@ -3755,8 +3755,8 @@
       "parent": 7,
       "role": "head",
       "pivot": [
-        226,
-        118
+        225.1,
+        125.544855
       ],
       "side": 0,
       "motion": 0.15,
@@ -4093,8 +4093,8 @@
         ]
       },
       "origin": [
-        184.64,
-        25.6
+        181.685567,
+        25.514328
       ],
       "sourceCrop": [
         0,
@@ -4112,8 +4112,8 @@
         341
       ],
       "drawSize": [
-        85.36,
-        117.92
+        89.6,
+        127.658005
       ],
       "rect": [
         693,
@@ -4127,7 +4127,7 @@
       "parent": 14,
       "role": "weapon",
       "pivot": [
-        94,
+        104.98,
         252
       ],
       "side": 0,
@@ -4475,8 +4475,8 @@
         ]
       },
       "origin": [
-        70.0,
-        218.0
+        80.98,
+        218
       ],
       "sourceCrop": [
         0,
@@ -4509,7 +4509,7 @@
       "parent": 13,
       "role": "forearm",
       "pivot": [
-        130,
+        137.74,
         177
       ],
       "side": 0,
@@ -4847,8 +4847,8 @@
         ]
       },
       "origin": [
-        79.0,
-        164.0
+        91.33,
+        164
       ],
       "sourceCrop": [
         0,
@@ -4866,8 +4866,8 @@
         136
       ],
       "drawSize": [
-        65.0,
-        89.0
+        59.15,
+        89
       ],
       "rect": [
         497,
@@ -4881,7 +4881,7 @@
       "parent": 7,
       "role": "weapon-arm",
       "pivot": [
-        166,
+        170.5,
         113
       ],
       "side": 0,
@@ -5219,8 +5219,8 @@
         ]
       },
       "origin": [
-        103.0,
-        83.0
+        113.17,
+        83
       ],
       "sourceCrop": [
         0,
@@ -5238,8 +5238,8 @@
         326
       ],
       "drawSize": [
-        90.0,
-        110.99999999999999
+        81.9,
+        111
       ],
       "rect": [
         693,
@@ -5253,7 +5253,7 @@
       "parent": 12,
       "role": "weapon",
       "pivot": [
-        94,
+        104.98,
         252
       ],
       "side": 0,
@@ -5328,7 +5328,13 @@
         "authoringCandidateSha256": "ba33012790a93bdb36ba9c58bfd6b95d8805a861482645d1c307c83968f855c8",
         "evidence": "Both guarded desktop and portrait exact atlas and ordered pose fingerprints, actual Battle input/timing, owner, and real native effect/damage or result. No change to production."
       }
-    ]
+    ],
+    "eightViewFit": {
+      "measure": "Opaque crown, skull crop and connected upper-armor silhouette calibrated in rendered CSS pixels; cloth and sword are not counted in body width.",
+      "headWidth": 22.4,
+      "headHeight": 33.7,
+      "source": "Original Knight atlas; camera-specific head, collar, armor, and shoulder fit. Ground markers and sword tile are retained."
+    }
   },
   "atlas": [
     985,

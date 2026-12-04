@@ -1117,7 +1117,7 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
       stage = 'confirm the real Quick-mode victory result and Canvas motion'
       const result = page.locator('.es2-result.es2-result--victory')
       await result.waitFor({ state: 'visible' })
-      assert.equal(await result.locator('.es2-result-mode').getAttribute('data-es2-mode-theme'), 'quick', label)
+      assert.equal(await page.locator('.es2-dialog-result .es2-dialog-header .es2-result-mode').getAttribute('data-es2-mode-theme'), 'quick', label)
       await result.locator('[data-es2-victory-celebration]').waitFor({ state: 'attached' })
       const progressed = await page.waitForFunction(({ after, dir, path }) => {
         const paints = [...window.__heroRigQa.renders].filter(([id, draw]) => id > after &&

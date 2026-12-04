@@ -385,7 +385,7 @@ function createPlayer(clip: HeroRigClip, order: readonly number[], authoredAngle
       if (frame.depthScale !== 1) ctx.scale(1, frame.depthScale)
       const dx = origin[0] - pivot[0], dy = origin[1] - pivot[1]
       const dw = drawSize?.[0] ?? w, dh = drawSize?.[1] ?? h
-      const capePainted = runMix > 0 && reviewCape?.select(clip.hero, bone.name) &&
+      const capePainted = bone.role === 'cloth' && reviewCape?.select(clip.hero, bone.name) &&
         reviewCape.draw(ctx, image, rect, [dx, dy, dw, dh], clip.hero, clip.direction, visualRunPhase, runMix,
           [sx, sy * frame.depthScale], travelWind)
       if (!capePainted) ctx.drawImage(image, x, y, w, h, dx, dy, dw, dh)

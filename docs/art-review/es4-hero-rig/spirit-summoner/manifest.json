@@ -7622,15 +7622,34 @@
         "evidence": "Both guarded desktop and portrait exact atlas and ordered pose fingerprints, actual Battle input/timing, owner, and real native effect/damage or result. No change to production."
       }
     ],
-    "spiritSummonerHeadRunFit": "Normalize visible hair/crown volume by facing, as one surface across native strips. Offset the free arm and staff arm in the distance-driven stride; waist train follows the delayed step without detaching at the seams."
+    "spiritSummonerHeadRunFit": "Normalize visible hair/crown volume by facing, as one surface across native strips. Offset the free arm and staff arm in the distance-driven stride; waist train follows the delayed step without detaching at the seams.",
+    "spiritSummonerGazeFit": {
+      "heading": "s",
+      "baseWebpSha256": "f34ab2d07986db942d07e05a9d6b3f537ab7f6154a93dda892cb38fc2a77d70d",
+      "retouchedReferenceSha256": "8bc7f57f90c48c2c22339afce0c618eac137d5051df85f83702ef69df56f6bfd",
+      "repackedHeadTilePngSha256": "82c9843f52df4ad7a0555c0b1ac65f12e01c34552b5c8b30445517c7243a96eb",
+      "editedPixels": 8409,
+      "editedAtlasBounds": [
+        305,
+        552,
+        401,
+        651
+      ],
+      "description": "Eyes, nose and lips retouched with neutral pitch and forward focus. The paint edit stays inside the face; original silver hair, crown, collar, neck, alpha silhouette, rig and atlas geometry remain intact.",
+      "compression": {
+        "quality": 99,
+        "visibleColorRmse": 1.2505,
+        "visibleColorAbsoluteErrorP99": 4.0
+      }
+    }
   },
   "atlas": [
     1135,
     1135
   ],
   "integrity": {
-    "conversion": "Polytool bare towebp (lossy color, exact decoded alpha)",
-    "stagingPngSha256": "8c19d3b92d679a95240ef6175c4e814c2d6393767983079a1c3140e11e67cead",
+    "conversion": "WebP quality 99 with exact decoded alpha; region-masked face retouch from lossless staging",
+    "stagingPngSha256": "c580f591b946fa823f5cbbf5b3d27b2a0b2276cf6ec86a7a7bb9fdfad051da48",
     "rgbaMode": "RGBA",
     "alphaBounds": [
       4,
@@ -7640,8 +7659,8 @@
     ],
     "decodedAlphaSha256": "8513de8eae8b67a165502341efe1fafc332fdf94e89699aad7469e461b4920c3",
     "decodedAtlasBytes": 5152900,
-    "webpSha256": "f34ab2d07986db942d07e05a9d6b3f537ab7f6154a93dda892cb38fc2a77d70d",
-    "webpBytes": 310628
+    "webpSha256": "c6403d4db324a0e99f8bf7a2a7e1573d0afccf847d8bd8ccd50ac99b93e9b798",
+    "webpBytes": 426478
   },
   "relativeRunContact": true
 }

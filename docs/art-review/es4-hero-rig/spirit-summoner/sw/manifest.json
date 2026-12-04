@@ -6918,15 +6918,34 @@
         "evidence": "Exact atlas and pose track fingerprints verified in actual Battle on guarded desktop and portrait WebKit. No production promotion."
       }
     ],
-    "spiritSummonerHeadRunFit": "Normalize visible hair/crown volume by facing, as one surface across native strips. Offset the free arm and staff arm in the distance-driven stride; waist train follows the delayed step without detaching at the seams."
+    "spiritSummonerHeadRunFit": "Normalize visible hair/crown volume by facing, as one surface across native strips. Offset the free arm and staff arm in the distance-driven stride; waist train follows the delayed step without detaching at the seams.",
+    "spiritSummonerGazeFit": {
+      "heading": "sw",
+      "baseWebpSha256": "28b2542995352eeb92780cf00fe67bf990d9c60bfdfa3582fe89fa7bf2b8f9d3",
+      "retouchedReferenceSha256": "8bc7f57f90c48c2c22339afce0c618eac137d5051df85f83702ef69df56f6bfd",
+      "repackedHeadTilePngSha256": "517edfdeaab527b30bcb3a19e889edffffa977275924f5b2523fcf2458869da3",
+      "editedPixels": 6513,
+      "editedAtlasBounds": [
+        478,
+        112,
+        566,
+        194
+      ],
+      "description": "Eyes, nose and lips retouched with neutral pitch and forward focus. The paint edit stays inside the face; original silver hair, crown, collar, neck, alpha silhouette, rig and atlas geometry remain intact.",
+      "compression": {
+        "quality": 99,
+        "visibleColorRmse": 1.2698,
+        "visibleColorAbsoluteErrorP99": 4.0
+      }
+    }
   },
   "atlas": [
     1019,
     1016
   ],
   "integrity": {
-    "conversion": "Polytool bare towebp (lossy color, exact decoded alpha)",
-    "stagingPngSha256": "811be0d2557e4a4624f47aa89d7e5cb31b20a1d6c4bb21331a4e5d7cb13bc762",
+    "conversion": "WebP quality 99 with exact decoded alpha; region-masked face retouch from lossless staging",
+    "stagingPngSha256": "bc0d0b9309c3204b4bc5621a7ce7f90bd39d93b94579826a9c6e88b8389c7e26",
     "rgbaMode": "RGBA",
     "alphaBounds": [
       4,
@@ -6936,8 +6955,8 @@
     ],
     "decodedAlphaSha256": "53ffb34a1f15c74188e77b66ae796c0923d18cb2398fc96c2c8d3aa1e50542d5",
     "decodedAtlasBytes": 4141216,
-    "webpSha256": "28b2542995352eeb92780cf00fe67bf990d9c60bfdfa3582fe89fa7bf2b8f9d3",
-    "webpBytes": 221630
+    "webpSha256": "630f05e6b2d93f3afc922bbc4f8374cfd41b20d490aa64dcedd7b77e6a0149cb",
+    "webpBytes": 366310
   },
   "relativeRunContact": true
 }

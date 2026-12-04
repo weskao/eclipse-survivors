@@ -1,4 +1,5 @@
 """Review-only Spirit Summoner head and locomotion consistency."""
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -46,6 +47,32 @@ class SpiritSummonerFit(unittest.TestCase):
                 self.assertLessEqual(49, height)
                 self.assertLessEqual(height, 58)
         self.assertLess(max(h for _, h in sizes.values()) - min(h for _, h in sizes.values()), 9)
+
+    def test_face_refresh_is_registered_only_inside_the_three_visible_face_tiles(self):
+        headings = {1: "se", 2: "s", 3: "sw"}
+        fitted = set()
+        for path in ROOT.rglob("manifest.json"):
+            clip = json.loads(path.read_text(encoding="utf8"))
+            direction = clip["direction"]
+            refresh = clip["provenance"].get("spiritSummonerGazeFit")
+            with self.subTest(direction=direction):
+                if direction not in headings:
+                    self.assertIsNone(refresh)
+                    continue
+                self.assertEqual(refresh["heading"], headings[direction])
+                fitted.add(direction)
+                x, y, w, h = next(b["rect"] for b in clip["bones"] if b["name"] == "head")
+                a, b, c, d = refresh["editedAtlasBounds"]
+                self.assertTrue(x < a < c < x + w and y < b < d < y + h)
+                self.assertGreater(refresh["editedPixels"], 1000)
+                self.assertLess(refresh["editedPixels"], w * h * .08)
+                atlas_path = path.with_name(clip["asset"])
+                self.assertEqual(hashlib.sha256(atlas_path.read_bytes()).hexdigest(),
+                                 clip["integrity"]["webpSha256"])
+                with Image.open(atlas_path) as atlas:
+                    self.assertEqual(hashlib.sha256(atlas.getchannel("A").tobytes()).hexdigest(),
+                                     clip["integrity"]["decodedAlphaSha256"])
+        self.assertEqual(fitted, set(headings))
 
     def test_delayed_hem_and_staff_side_arm_through_a_closed_stride(self):
         for manifest in ROOT.rglob("manifest.json"):
