@@ -1233,10 +1233,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (s.mode !== 'play') return
     if(rush?.snapshot().intermission){ui.mythicRush=rush.snapshot();screen('paused');hud();return}
     if (mythic && mythicCleared) { end(s.time <= BALANCE.bosses.mythicTrial.timeLimitSeconds); return }
-    // Fresh Chaos warnings use the mutation at their arming frame; the controller
-    // keeps already-warned damage locked. Objective settlement still follows combat.
-    const refreshChaos = endgameActive && s.runMode === 'chaos-arena' ? refreshEndgameDifficulty : undefined
-    step(s, dt, moveVector(keys, stick), hooks, contentRegistry, battleBossAdapter, factions ?? undefined, refreshChaos)
+    // New warnings and spawn pulses use the current frame's mutation or epoch.
+    // Existing actors/tells keep their snapshots. Objective settlement still follows combat.
+    const refreshLiveEndgame = endgameActive && objectiveRuntime ? refreshEndgameDifficulty : undefined
+    step(s, dt, moveVector(keys, stick), hooks, contentRegistry, battleBossAdapter, factions ?? undefined, refreshLiveEndgame)
     if (mythic && !ending && (mythicCleared || s.time >= BALANCE.bosses.mythicTrial.timeLimitSeconds)) {
       end(mythicCleared && s.time <= BALANCE.bosses.mythicTrial.timeLimitSeconds)
       return

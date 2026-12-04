@@ -1,6 +1,6 @@
 import { MODES as MASTERY_MODES } from '../meta/modes'
 import { BALANCE as MASTERY_BALANCE } from './config'
-import { spawnMob as spawnEndgameMob } from './spawn'
+import { spawnInterval, spawnMob as spawnEndgameMob } from './spawn'
 import { BALANCE as ENDGAME_BALANCE } from './config'
 import { getObjectiveDifficulty as expectedEndgameDifficulty } from './content/objectives/evaluator'
 import * as bossController from './content/bosses/controller'
@@ -2325,6 +2325,47 @@ describe('Stage 08 isolated live endgame candidate',()=>{
       expect(instance.ui.endgamePreview).toBeUndefined()
     }finally{vi.unstubAllEnvs()}
   })
+  it('uses the new Abyss epoch for an ordinary pulse due on the transition frame', () => {
+    vi.stubEnv('DEV', true); vi.stubEnv('VITE_ES4_HALL', '1')
+    vi.stubEnv('VITE_ES2_UNLOCKED', '1'); vi.stubEnv('VITE_ES5_ENDGAME', '1')
+    try {
+      setRandom(() => .41) // Nonelite slimes and exactly one ordinary spawn per build-up pulse.
+      const instance = createEngine({ audio: new SpyAudio() })
+      instance.state.W = 1280; instance.state.H = 720
+      instance.selectRunMode('endless-eclipse'); instance.selectHero('knight')
+      instance.start()
+      const s = instance.state, hero = s.hero!
+      const old = s.mobs.find(m => m.type === 'slime')!
+      const original = { max: old.max, hp: old.hp, dmg: old.dmg }
+      s.mobs = [old]
+      hero.inv = 100; hero.attack = 100
+      s.spawnT = 100
+      s.time = 179.98
+      instance.advance(.01)
+      expect(instance.ui.endgamePreview).toMatchObject({
+        activeModifier: 'entry', enemyHp: 1.45, enemyDamage: 1.30, spawnFrequency: 1.33,
+      })
+      expect(s.mobs).toEqual([old])
+      s.spawnT = .01
+      instance.advance(.01)
+      expect(s.time).toBe(180)
+      expect(instance.ui.endgamePreview).toMatchObject({
+        activeModifier: 'variants', enemyHp: 1.52, enemyDamage: 1.36, spawnFrequency: 1.39,
+      })
+      expect(s.mobs).toHaveLength(2)
+      expect(s.mobs).toContain(old)
+      expect(old).toMatchObject(original)
+      const fresh = s.mobs.find(m => m !== old)!
+      const level = Math.floor(s.time / BALANCE.enemies.levelPeriodSeconds)
+      expect(fresh).toMatchObject({
+        type: 'slime', elite: false, hp: 158, max: 158,
+        dmg: Math.round((BALANCE.enemies.baseDamage + level * BALANCE.enemies.damagePerLevel) * 1.36),
+      })
+      expect(s.spawnT).toBeCloseTo(spawnInterval(180, s.currentScene, 1.39), 8)
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
   it.each([false, true])('uses the mutation at the actual warning frame (already armed before rotation: %s)', armedBefore => {
     vi.stubEnv('DEV', true); vi.stubEnv('VITE_ES4_HALL', '1')
     vi.stubEnv('VITE_ES2_UNLOCKED', '1'); vi.stubEnv('VITE_ES5_ENDGAME', '1')
@@ -2398,9 +2439,19 @@ describe('Stage 08 isolated live endgame candidate',()=>{
       vi.unstubAllEnvs()
     }
   })
-  it('keeps the normal mode unchanged without explicit opt-in',()=>{
-    vi.stubEnv('VITE_ES5_ENDGAME','0')
-    try{const instance=createEngine({audio:new SpyAudio()});instance.selectRunMode('chaos-arena');instance.start();expect(instance.state.endgameModifiers).toBeUndefined()}finally{vi.unstubAllEnvs()}
+  it.each(['chaos-arena', 'endless-eclipse'] as const)('keeps %s unchanged without explicit opt-in', mode => {
+    vi.stubEnv('DEV', true); vi.stubEnv('VITE_ES4_HALL', '1')
+    vi.stubEnv('VITE_ES2_UNLOCKED', '1'); vi.stubEnv('VITE_ES5_ENDGAME', '0')
+    try {
+      const instance = createEngine({ audio: new SpyAudio() })
+      instance.selectRunMode(mode); instance.start()
+      instance.state.hero!.inv = 100
+      instance.state.time = 179.99
+      instance.advance(.01)
+      expect(instance.state.time).toBe(180)
+      expect(instance.state.endgameModifiers).toBeUndefined()
+      expect(instance.ui.endgamePreview).toBeUndefined()
+    } finally { vi.unstubAllEnvs() }
   })
 })
 
