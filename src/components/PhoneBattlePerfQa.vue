@@ -1,0 +1,84 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import Es2Dialog from './es2/menu/Es2Dialog.vue'
+import { currentLocale } from '../i18n'
+import { recordBattleFrames, type BattleFrameSample } from '../game/performance/es2/phone-battle-sample'
+
+const props = defineProps<{ inBattle: boolean; inLobby: boolean; hero: string; runMode: string; rig: boolean; readRunTime: () => number }>()
+const zh = computed(() => currentLocale.value === 'zh-TW')
+const finished = shallowRef<{ sample: BattleFrameSample; text: string }>()
+const attempted = ref(false)
+let recording: ReturnType<typeof recordBattleFrames> | undefined
+
+function start(): void {
+  if (!props.inBattle || finished.value || recording || document.hidden) return
+  attempted.value = true
+  const viewport = [innerWidth, innerHeight]
+  const startInfo = {
+    mode: props.rig ? 'rig' : 'baseline',
+    hero: props.hero, runMode: props.runMode, startRunSeconds: Math.round(props.readRunTime() * 100) / 100, viewport, dpr: devicePixelRatio,
+  }
+  const attempt = recordBattleFrames(20_000, {
+    request: callback => requestAnimationFrame(callback), cancel: id => cancelAnimationFrame(id),
+  })
+  recording = attempt
+  void attempt.result.then(sample => {
+    if (recording !== attempt) return
+    recording = undefined
+    if (!sample) return
+    const entries = Object.entries(sample).map(([key, value]) => [key, Math.round(value * 100) / 100])
+    finished.value = { sample, text: JSON.stringify({ ...startInfo, ...Object.fromEntries(entries) }, null, 2) }
+  })
+}
+
+function abort(): void {
+  const active = recording
+  recording = undefined
+  active?.stop()
+}
+function onVisibility(): void { if (document.hidden) abort(); else start() }
+function dismiss(): void { attempted.value = false; finished.value = undefined }
+
+watch(() => props.inBattle, active => active ? start() : abort(), { flush: 'sync' })
+onMounted(() => {
+  document.addEventListener('visibilitychange', onVisibility)
+  window.addEventListener('resize', abort)
+  start()
+})
+onBeforeUnmount(() => {
+  abort()
+  document.removeEventListener('visibilitychange', onVisibility)
+  window.removeEventListener('resize', abort)
+})
+</script>
+
+<template>
+  <Es2Dialog :active="inLobby && attempted"
+    :title="zh ? '戰鬥效能取樣' : 'Battle timing sample'"
+    :subtitle="zh ? '開發版畫面回呼間隔，不是 GPU 效能或遊戲 FPS。' : 'DEV frame callback intervals, not GPU timing or game FPS.'"
+    @cancel="dismiss">
+    <textarea v-if="finished?.sample" data-es4-phone-perf-report readonly spellcheck="false"
+      :aria-label="zh ? '效能取樣報告' : 'Timing sample report'"
+      :value="finished.text" rows="10" />
+    <p v-else data-es4-phone-perf-interrupted>{{ zh
+      ? '取樣中斷，沒有產生數值。請再進入戰鬥並保持前景 20 秒，不要暫停或轉動手機。'
+      : 'Sample interrupted. Enter Battle again and keep it in the foreground for 20 seconds without pausing or rotating.' }}</p>
+    <template #actions>
+      <button type="button" data-es4-phone-perf-done class="es2-primary" @click="dismiss">{{ zh ? '完成' : 'Done' }}</button>
+    </template>
+  </Es2Dialog>
+</template>
+
+<style scoped>
+textarea {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  font: 1rem monospace;
+  padding: .5rem;
+  color: #fff;
+  background: #171721;
+  user-select: text;
+  -webkit-user-select: text;
+}
+</style>

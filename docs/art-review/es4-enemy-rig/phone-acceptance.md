@@ -30,6 +30,29 @@ Safari and real Android Chrome. Browser device emulation does not count.
    memory from Canvas timings. Record visual defects, crashes, or sustained
    candidate-only regressions as blockers for review, not passes.
 
+## Quick first pair without a debugger
+
+1. On the physical phone, use the Network URL from `make phone-rig`. Append
+   `?es4PhonePerfQa=1` for baseline and
+   `?es4HeroRigQa=1&es4PhonePerfQa=1` for candidate.
+2. Use the same hero, game mode, arena and orientation. The sampler starts
+   automatically when Battle starts. Stay in the foreground for at least
+   20 seconds without pausing, changing orientation, opening a panel, recording
+   the screen, or changing tabs. If a level choice interrupts, finish it and
+   play another 20 seconds; the interrupted segment is discarded. If the
+   viewport changes, pause and resume or start a fresh Battle to record again.
+3. Return to the lobby with the in-game Home button and confirm. Copy the QA
+   report or take a screenshot **after** the sample. Repeat on the other URL;
+   send both reports with exact commit, phone model, OS and browser. Check that
+   the reported start times in Battle are close. Use separate
+   video runs for the actual visual review.
+
+The report counts requestAnimationFrame callback intervals, including the median,
+95th percentile, maximum, and gaps longer than 50 ms. It does not measure engine
+FPS, GPU memory or power, and neither development URL represents production.
+No measurement runs unless the QA query is present. The report stays on the
+device and is discarded when dismissed or reloaded.
+
 | Commit | Phone / OS / browser | Mode / orientation / motion | Enemy / actions | Baseline → candidate timings | Outcome and evidence |
 |---|---|---|---|---|---|
 | | | | | | |
