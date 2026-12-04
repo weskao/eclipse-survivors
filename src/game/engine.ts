@@ -165,6 +165,9 @@ export interface TestApi {
   stageBattleRigCoverageQa(only?: EnemyRigKind): boolean
   /** DEV coverage fixture only: use normal damage and defeat on one staged enemy. */
   captureEnemyRigDeathQa(kind: EnemyRigKind): boolean
+  /** DEV coverage fixture only: real nonlethal damage and read-only reaction state. */
+  captureEnemyRigHitQa(kind: EnemyRigKind): { before: number; after: number } | null
+  enemyRigHitStateQa(kind: EnemyRigKind): { hp: number; reaction: number; x: number; y: number } | null
   readonly battleRigQa: { readonly hero: boolean; readonly enemies: Readonly<Partial<Record<EnemyRigKind, number>>> } | null
   setBossRigWideQa(wide: boolean): boolean
   /** One ordinary nonlethal combat hit, only in a staged DEV encounter. */
@@ -1157,6 +1160,16 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     return true
   }
 
+  function livingStagedEnemyQa(kind: EnemyRigKind): Mob | FactionEnemy | undefined {
+    if (!import.meta.env.DEV || !automaticBattleRigsQa() ||
+        new URLSearchParams(window.location.search).get('es4RigCoverageQa') !== '1' ||
+        !s.hero || s.mode !== 'play') return undefined
+    const actor = stagedEnemyCoverageQa?.get(kind)
+    if (!actor || actor.hp <= 0 || ('kind' in actor ? !factions?.runtime.enemies.includes(actor) : !s.mobs.includes(actor))) return undefined
+    return actor
+  }
+  const enemyReaction = (actor: Mob | FactionEnemy) => Math.max(0, 'kind' in actor ? actor.hitTime ?? 0 : actor.hit)
+
   const testApi: TestApi = {
     get mode() { return s.mode },
     get enemies() { return s.mobs.length },
@@ -1546,17 +1559,28 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       stagedEnemyCoverageQa = actors
       return true
     },
+    enemyRigHitStateQa(kind) {
+      const actor = livingStagedEnemyQa(kind)
+      return actor ? { hp: actor.hp, reaction: enemyReaction(actor), x: actor.x, y: actor.y } : null
+    },
+    captureEnemyRigHitQa(kind) {
+      const hero = s.hero
+      const actor = livingStagedEnemyQa(kind)
+      if (!hero || !actor || enemyReaction(actor) > 0) return null
+      const before = actor.hp
+      const damage = Math.min(actor.max * .08, actor.hp * .05)
+      if ('kind' in actor) factions?.hitFaction(s, actor, damage, hero.x, hero.y, hooks)
+      else hit(s, actor, damage, hooks)
+      return actor.hp > 0 && actor.hp < before ? { before, after: actor.hp } : null
+    },
     captureEnemyRigDeathQa(kind) {
       const hero = s.hero
-      if (!import.meta.env.DEV || !automaticBattleRigsQa() ||
-          new URLSearchParams(window.location.search).get('es4RigCoverageQa') !== '1' ||
-          !hero || s.mode !== 'play') return false
-      const actor = stagedEnemyCoverageQa?.get(kind)
-      if (!actor || actor.hp <= 0) return false
+      const actor = livingStagedEnemyQa(kind)
+      if (!hero || !actor) return false
       hero.need = Math.max(hero.need, 10000)
       const damage = Math.max(actor.hp, actor.max) * 10
       if ('kind' in actor) factions?.hitFaction(s, actor, damage, hero.x, hero.y, hooks)
-      else if (s.mobs.includes(actor)) hit(s, actor, damage, hooks)
+      else hit(s, actor, damage, hooks)
       return actor.hp <= 0
     },
     get bossRigAutoQa() { return automaticBattleRigsQa() },

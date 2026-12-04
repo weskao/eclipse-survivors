@@ -56,3 +56,43 @@ it('can stage one named actor for unobstructed Battle evidence and rejects non-e
   expect(engine.state.mobs).toHaveLength(0)
   expect(engine.testApi.captureEnemyRigDeathQa('crystal-sentinel')).toBe(true)
 })
+
+it.each([
+  ['', true],
+  ['?es4HeroRigQa=1', true],
+  ['?es4HeroRigQa=1&es4RigCoverageQa=1&es4BossRigManualQa=1', true],
+  ['?es4HeroRigQa=1&es4RigCoverageQa=1', false],
+] as const)('cannot hit an enemy with the nonlethal fixture in regular play (%s, DEV=%s)', (query, dev) => {
+  const engine = mode(query, dev)
+  engine.start()
+  expect(engine.testApi.captureEnemyRigHitQa('slime')).toBeNull()
+  expect(engine.testApi.enemyRigHitStateQa('slime')).toBeNull()
+})
+
+it('uses a real nonlethal hit for every staged actor without rewarding, replacing or defeating it', () => {
+  const engine = mode('?es4HeroRigQa=1&es4RigCoverageQa=1')
+  engine.start()
+  const api = engine.testApi
+  const kinds = ['slime','bat','goblin','golem','warlock','shadow-assassin','necromancer','dark-archer',
+    'plague-carrier','shield-guardian','phantom','fire-imp','frost-wraith','berserker','crystal-sentinel'] as const
+  expect(api.captureEnemyRigHitQa('slime')).toBeNull()
+  for (const kind of kinds) {
+    expect(api.stageBattleRigCoverageQa(kind)).toBe(true)
+    const before = api.enemyRigHitStateQa(kind)
+    const damage = engine.state.damageDealt
+    const stars = engine.state.stars.length
+    const hit = api.captureEnemyRigHitQa(kind)
+    expect(hit?.before, kind).toBe(before?.hp)
+    expect(hit!.after, kind).toBeGreaterThan(0)
+    expect(hit!.after, kind).toBeLessThan(hit!.before)
+    expect(api.enemyRigHitStateQa(kind)?.reaction, kind).toBe(['slime','bat','goblin','golem','warlock'].includes(kind) ? .16 : .24)
+    expect(api.captureEnemyRigHitQa(kind), kind).toBeNull()
+    expect(engine.state.damageDealt, kind).toBeGreaterThan(damage)
+    expect(engine.state.kill, kind).toBe(0)
+    expect(engine.state.stars, kind).toHaveLength(stars)
+    expect(engine.state.fallenMobs, kind).toHaveLength(0)
+  }
+  engine.start()
+  expect(api.captureEnemyRigHitQa('crystal-sentinel')).toBeNull()
+  expect(api.enemyRigHitStateQa('crystal-sentinel')).toBeNull()
+})
