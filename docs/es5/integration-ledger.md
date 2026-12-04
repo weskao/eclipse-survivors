@@ -2,12 +2,12 @@
 
 The single development entry is `pnpm dev:es5`; choose the desired mode from the in-game menu. The merged source history retains all exact tips below, including older source art, candidate implementations and branch-specific tests. A historical file can be read with `git show <tip>:<path>`; it need not be duplicated or executed in the current playtest.
 
-The working tree retains the combined ES5 Battle Scene, current campaign guards and record fixes, rather than restoring older copies of shared engine, menu, renderer or audio files. Stage 01's new ES4 parent brought the updated hero alignment/silhouette, cast-safe reward choices, low-health cue and distinct boss defeat audio into the active code. Restored content also includes the D0–D2 paired screening report and its tests, the five-variant art provenance manifest bound to existing assets, and the Build Lab's no-countdown and no-faction-XP checks. The shared launcher supersedes older per-stage entry commands. Release and deployment workflows were not changed by this intake.
+The working tree retains the combined ES5 Battle Scene, current campaign guards and record fixes, rather than restoring older copies of shared engine, menu, renderer or audio files. Stage 01's new ES4 parent brought the updated hero alignment/silhouette, cast-safe reward choices, low-health cue and distinct boss defeat audio and the subsequent cast/audio corrections into the active code. Restored content also includes the D0–D2 paired screening report and its tests, the five-variant art provenance manifest bound to existing assets, and the Build Lab's no-countdown and no-faction-XP checks. The shared launcher supersedes older per-stage entry commands. Release and deployment workflows were not changed by this intake.
 
 | Source branch | Exact retained tip | Working-tree coverage |
 | --- | --- | --- |
 | `feature/es5-batch-05-monster-art` | `e50baea96daca75ef86f2cc2263ed18a97e4f7cb` | Original five variant masters, optimized strips and native render path |
-| `feature/es5-stage-01-combat-balance` | `d58056f209091a53918e8eed82a53f9c261c3445` | Combat balance and current ES4 hero rigs/combat presentation |
+| `feature/es5-stage-01-combat-balance` | `7a7ef91425c996fbf936c35ab686cd0a02eb974c` | Combat balance and current ES4 hero rigs/combat presentation |
 | `feature/es5-stage-02-difficulty-selection` | `d5141d61a8e8258614dacd539f0f6a437d655a42` | Isolated D0–D2 selection, persistent candidate unlock and paired screening |
 | `feature/es5-stage-03-monster-evolution-1` | `7d70fdc98c83d0f35407916352847c05e0bd65ba` | E01–E05 encounter behavior, visual fallbacks and art provenance |
 | `feature/es5-stage-04-mythic-awakening-1` | `fee4847b991d59eca69d20c4131dc347b05eac61` | Isolated D3, Abyss/Frost patterns and phase score |

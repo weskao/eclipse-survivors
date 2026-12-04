@@ -1438,3 +1438,25 @@ describe('pre-rendered expedition soundtrack', () => {
     audio.dispose()
   })
 })
+
+
+it('plays each prepared boss death buffer once on the SFX bus and respects mute', async () => {
+  const audio = make()
+  audio.wake()
+  audio.onScreen('play')
+  const ids = ['abyss-monarch', 'frost-sovereign', 'infernal-titan', 'eclipse-seraph'] as const
+  for (const id of ids) audio.prepareBossAttackAudio?.(id)
+  await new Promise<void>(resolve => setTimeout(resolve, 0))
+  const start = ctx.sources.length, beforeNotes = ctx.oscillators.length
+  ids.forEach((_, index) => audio.playSfx('bossDefeat', index))
+  expect(ctx.sources).toHaveLength(start + ids.length)
+  const voices = ctx.sources.slice(start)
+  expect(new Set(voices.map(voice => voice.buffer)).size).toBe(ids.length)
+  expect(voices.every(voice => !voice.loop && voice.targets.includes(ctx.gains[0]!))).toBe(true)
+  expect(ctx.oscillators).toHaveLength(beforeNotes)
+  audio.setSfxVolume(0)
+  ctx.currentTime += 2
+  audio.playSfx('bossDefeat', 0)
+  expect(ctx.sources).toHaveLength(start + ids.length)
+  audio.dispose()
+})

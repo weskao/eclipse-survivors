@@ -19,5 +19,7 @@ export function renderLowHealthSample(rate: number): Float32Array {
     const fade = Math.min(1, Math.max(0, (pcm.length - 1 - i) / (rate * .15)))
     pcm[i] = Math.tanh(.40 * pulse(t, 67) + .28 * pulse(t - .25, 59) + .17 * note + room) * fade
   }
+  // Normalize signed zero at the fade boundary (no DC discontinuity).
+  pcm[pcm.length - 1] = 0
   return pcm
 }

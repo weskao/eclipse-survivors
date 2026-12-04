@@ -8,6 +8,7 @@ import { createEs2AudioAdapter } from './adapter'
 import { createEngine } from '../../engine'
 import { HERO_SPECIALIZATIONS_PACK } from '../../content/heroes'
 import { DURATION } from '../../constants'
+import { COMBAT_FX_BY_KIND } from '../../render/es2/combat-vfx'
 import { getMode } from '../../../meta/modes'
 import { RELICS_PACK } from '../../content/packs/relics'
 
@@ -88,9 +89,13 @@ describe('ES2 final host audio wiring', () => {
     engine.state.spawnT = 100
     engine.state.nextEventAt = Infinity
     context.currentTime = .1
+    engine.state.spawnT = 100
+    engine.state.nextEventAt = Infinity
+    engine.state.events = []
     engine.testApi.level()
     expect(engine.state.mode).toBe('play')
-    for (let i = 0; i < 160 && engine.state.mode === 'play'; i++) engine.advance(.033)
+    const duration = COMBAT_FX_BY_KIND.get(`hero-${hero}`)!.duration
+    for (let i = 0; i < Math.ceil((duration + .3) / .033) && engine.state.mode === 'play'; i++) engine.advance(.033)
     expect(engine.state.mode).toBe('level')
     expect(source.stoppedAt).toBeNull()
     engine.chooseUpgrade(engine.ui.upgrades[0]!.id)
@@ -104,7 +109,7 @@ describe('ES2 final host audio wiring', () => {
     expect(source.stoppedAt).toBeNull()
     engine.closeSettings()
     expect(engine.state.mode).toBe('play')
-    expect(context.sources).toHaveLength(sources + 1)
+    expect(context.sources.filter(voice => voice.buffer === expected)).toEqual([source])
     audio.interrupt()
     expect(source.stoppedAt).not.toBeNull()
     audio.wake()
