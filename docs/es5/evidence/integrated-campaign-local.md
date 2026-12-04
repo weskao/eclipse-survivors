@@ -197,3 +197,15 @@ best, that a different owner cannot claim the ticket, and that an uncommitted
 save shows no rewards while a verified retry grants them only once. The
 ordinary signed-in V3 engine separately still commits before Results allows
 a profile switch. The durable V4 Results path is not yet enabled in the game.
+
+### D5 Eclipse Seraph: Final Trial oath regression
+
+A staged Standard expedition exercises Seraph through nonlethal transition
+hits and the real phase-three warning and release. Both ordinary mastery
+and Awakened Kings start the phase with a 290 / 170 ring around Seraph.
+Adding Final Trial keeps those radii and the attack ID but anchors the
+first ring at the hero's position when warned. Its hollow center is safe
+at release; the marked annulus deals damage. The ordinary Seraph-centered
+ring and Eclipse Wedge follow in order. Final Trial alone is rejected.
+Completing the isolated run grants no permanent rewards or save writes.
+This is staged simulation evidence, not a full player run or release.
