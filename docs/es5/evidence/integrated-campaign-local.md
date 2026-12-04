@@ -133,3 +133,33 @@ The ordinary Standard route still announces and spawns Abyss, Frost, Titan,
 Seraph, then Abyss again across five actual scheduled encounters. A V3
 migration fixture preserves a Quick Abyss kill and a Standard Frost win
 without granting Chapter III from those separately accumulated facts.
+
+## Persistent campaign writer prerequisite
+
+The isolated DEV Hall and ES5 trial continue to use in-memory stores. The
+campaign entrance remains disabled until its real Chapter II predecessor is
+approved. Neither this change nor a preview run creates real campaign progress.
+
+A durable V4 app must use one retained `createPersistentV4Progression`
+boundary for each storage port and run **all** V4 operations there. Ordinary
+receipts, purchases, talent changes, cosmetics, transfers and resets must not
+bypass the lock when the campaign feature is off. Submit each short operation
+under the common exclusive browser lock; expose a readable busy/blocked state
+to the host and do not acknowledge rewards until its transaction returns
+success. Never hold the lock for a gameplay session, an open dialog, or a
+network call. Submit admission and settlement separately while keeping the
+store-issued ticket and its owner; a scoped store reference cannot be reused.
+If a result is uncertain, reload inside the lock and check the real receipt
+before retrying. Browsers without coordination must not fall back to
+unserialized durable V4 writes. The existing V3/legacy fences and save schema
+are unchanged. Before activation, the actual host must route every writer and
+retire uncoordinated V4 clients for that storage namespace.
+
+On the recovered ES5 branch, a deterministic fake-storage schedule allowed
+a second uncoordinated writer to overwrite an acknowledged chapter clear.
+On the coordinated path, two Chromium tabs on one localhost origin verified
+the browser's real exclusive lock: the second tab waited, read the committed
+revision, then retained both distinct receipts and the unlock. Replaying the
+ordinary receipt did not grant a reward again. This is a controlled test with
+a placeholder Chapter II identity, not evidence of a player losing a save
+or an official campaign release.
