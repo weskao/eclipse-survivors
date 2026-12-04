@@ -204,12 +204,16 @@ export function createMetaProgressionStore(
     } satisfies Envelope)
     const head = JSON.stringify({ version, slot, revision } satisfies Head)
     try {
+      // This V3 transaction may have read its snapshot before V4 took over.
+      // Recheck both write boundaries without relaxing the V4 legacy anchor.
+      if (version === 3 && storage.getItem(META_V4_HEAD_KEY) !== null) return rejected('blocked', null)
       if (version === 4 && (legacyAnchor(storage) !== previous.legacyAnchor || next.cloudWallet)) return rejected('blocked', previous.state)
       // Stage in the inactive slot. The previous head still points at the old commit.
       storage.setItem(slots[slot], data)
       if (storage.getItem(slots[slot]) !== data) throw Error('unverified slot')
       if (version === 4 && legacyAnchor(storage) !== previous.legacyAnchor) return rejected('blocked', previous.state)
-      // This single key is the linearization/commit point. Never acknowledge earlier.
+      if (version === 3 && storage.getItem(META_V4_HEAD_KEY) !== null) return rejected('blocked', null)
+      // Published head for the existing single-writer transaction, not a cross-tab compare-and-set.
       storage.setItem(headKey, head)
       if (storage.getItem(headKey) !== head) throw Error('unverified head')
       const verified = load(storage, version)

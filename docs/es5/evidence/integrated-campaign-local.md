@@ -163,3 +163,18 @@ revision, then retained both distinct receipts and the unlock. Replaying the
 ordinary receipt did not grant a reward again. This is a controlled test with
 a placeholder Chapter II identity, not evidence of a player losing a save
 or an official campaign release.
+
+### V3-to-V4 writer handoff
+
+A V3 transaction that has already loaded its save checks for the V4 head both
+before staging and before publishing its V3 head. In both tested schedules the
+V3 write is rejected with no rewards, and the acknowledged V4 receipt and
+unlock survive reload. The staged V3 slot, if any, remains unpointed.
+
+This is not a cross-tab compare-and-set. Before enabling durable campaign
+migration, the host must retire old clients that do not participate, or
+exclude their writes from the same storage namespace. If an older bundle has
+already changed the V3 head, the V4 legacy-anchor check still blocks further
+writes and preserves both stored envelopes for deliberate recovery. Do not
+auto-rebase the anchor, reset either save or re-issue rewards. No production
+campaign entry or existing save migration is activated by this protection.
