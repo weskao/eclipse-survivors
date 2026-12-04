@@ -47,6 +47,8 @@ const english = new Map<string, string>([
   ["種子 {seed} · v{version}","Seed {seed} · v{version}"],
   ["獨立試煉 · 不發放永久獎勵","Isolated trial · No permanent rewards"],
   ["尚無已保存紀錄","No saved record yet"],
+  ["正在儲存個人最佳紀錄…","Saving personal best…"],
+  ["無法儲存本次試煉紀錄","Could not save this trial record"],
   ["無法啟動試煉","Unable to start trial"],
   ["擊敗 {kills} · 存活 {seconds} 秒","{kills} kills · {seconds}s survived"],
   ["神話連戰","Mythic Rush"],

@@ -1,13 +1,13 @@
 import type { FactionEnemy } from './content/enemies/runtime'
 import type { EnemyRigKind, EnemyRigReview } from './render/enemy-skeleton-review'
-import { shallowReactive } from 'vue'
+import { shallowReactive, shallowRef } from 'vue'
 import { accountStorage } from '../cloud/account-storage'
 import { cloudRuntime } from '../cloud/cloud-runtime'
 import type { CloudWallet } from '../cloud/wallet-policy'
 import { createProfileStore, type ProfileStore } from '../meta/profile'
 import { MODES, getMode, isObjectiveModeId } from '../meta/modes'
 import { createApexHostChallenge, type ApexHostRequest } from './content/difficulty/apex'
-import { readApexPersonalBest, recordApexPersonalBest } from '../meta/apex-records'
+import { readApexPersonalBest, recordApexPersonalBest, type ApexRecordLocks } from '../meta/apex-records'
 import type { RunBest } from '../meta/types'
 import { difficultyIds, resolveDifficultyPreview, resolveMasteryScreening, resolveRunConfig, type DifficultyId, type MasteryDifficultyId } from './content/difficulty/run-config'
 import type { RunStats, RunModeId, PermanentUpgrade, CosmeticId } from '../meta/types'
@@ -230,6 +230,7 @@ declare global {
 export type ApexHostInput = ApexHostRequest & {
   /** Host supplies the active local guest/account scope; never inferred from wallet. */
   readonly recordStorage?: Pick<Storage, 'getItem' | 'setItem'>
+  readonly recordLocks?: ApexRecordLocks | null
 }
 
 export interface Engine extends GameCommands {
@@ -237,6 +238,7 @@ export interface Engine extends GameCommands {
   readonly chapterSandbox?: true
   readonly apexChallenge?: NonNullable<ReturnType<typeof createApexHostChallenge>>
   readonly apexPersonalBest?: RunBest | null
+  readonly apexRecordStatus?: 'pending' | 'unavailable'
   /** Explicit isolated DEV training commands; never present in production. */
   readonly startHeroTrial?: (tier?: HeroTrialTier) => boolean
   readonly buildLab?: { configureHall(progress: HallProgress): boolean; upgrade(id: AbilityId): boolean; spawnTarget(type: Exclude<import('./types').MobType, 'boss'> | FactionKind | BossId): boolean; reset(): boolean; finish(): void }
@@ -353,7 +355,9 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   if ((apex || mastery) && chapterSandbox) throw Error('Choose only one isolated playtest mode')
 
   const recordStorage = opts.apex?.recordStorage
-  let apexBest = apex && recordStorage ? readApexPersonalBest(recordStorage, apex) : null
+  const apexBest = shallowRef(apex && recordStorage ? readApexPersonalBest(recordStorage, apex) : null)
+  const apexRecordStatus = shallowRef<Engine['apexRecordStatus']>()
+  let apexRecordRun = 0
   let apexRng = apex ? seeded(apex.seed) : null
   function scoped<Args extends unknown[], Result>(action: (...args: Args) => Result): (...args: Args) => Result {
     if (!apex) return action
@@ -872,7 +876,15 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       ui.rewards={embers:0,newAchievements:[],newCosmetics:[]}
     } else if (apex) {
       ui.rewards = { embers: 0, newAchievements: [], newCosmetics: [] }
-      if (recordStorage) apexBest = recordApexPersonalBest(recordStorage, apex, stats).best
+      if (recordStorage) {
+        apexRecordStatus.value = 'pending'
+        const run = apexRecordRun
+        void recordApexPersonalBest(recordStorage, apex, stats, opts.apex?.recordLocks).then(result => {
+          if (run !== apexRecordRun || s.mode !== 'result') return
+          apexBest.value = result.best
+          apexRecordStatus.value = result.status === 'saved' || result.status === 'unchanged' ? undefined : 'unavailable'
+        })
+      } else apexRecordStatus.value = 'unavailable'
     } else if (endgameActive || difficultyPreview || mastery || opts.screeningVariantShare !== undefined) {
       ui.rewards = { embers: 0, newAchievements: [], newCosmetics: [] }
     } else if (buildLab) {
@@ -979,6 +991,11 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       : opts.screeningDifficulty === undefined ? undefined : resolveRunConfig(ui.runMode, opts.screeningDifficulty, true, difficultyIds)
     if (difficultySelection && (!basicDifficulty || (difficultyProgression && !unlockedDifficultyIds().includes(basicDifficulty.difficulty)))) return
     const difficulty = mastery?.run ?? basicDifficulty
+    if (apex) {
+      apexRecordRun++
+      apexRecordStatus.value = undefined
+      apexBest.value = recordStorage ? readApexPersonalBest(recordStorage, apex) : null
+    }
     ending = false
     heroCastUntil = null
     heroCastEffect = undefined
@@ -2350,7 +2367,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   return {
     ...(chapterSandbox ? { chapterSandbox: true as const } : {}),
     ...(apex ? { apexChallenge: apex } : {}),
-    get apexPersonalBest() { return apex ? apexBest : undefined },
+    get apexPersonalBest() { return apex ? apexBest.value : undefined },
+    get apexRecordStatus() { return apexRecordStatus.value },
     ...(buildLab ? { buildLab: {
       configureHall(progress: HallProgress) {
         if (s.mode !== 'menu' || ui.settingsOpen) return false

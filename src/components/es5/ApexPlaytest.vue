@@ -33,7 +33,19 @@ const build = shallowRef<ApexLoadout>(empty())
 const revision = ref(0)
 const launchFailed = ref(false)
 const dailyUpdated = ref(false)
-const recordStorage = (() => { try { return accountStorage(localStorage, 'guest', 'es5.stage09.apex') } catch { return undefined } })()
+const recordStorage = (() => {
+  try {
+    const storage = accountStorage(localStorage, 'guest', 'es5.stage09.apex')
+    return {
+      getItem: storage.getItem,
+      setItem(key: string, value: string) {
+        storage.setItem(key, value)
+        // Also refresh the launcher if the player returned before the queue drained.
+        revision.value++
+      },
+    }
+  } catch { return undefined }
+})()
 const categories = [{ id: 'fair', label: '公平遠征' }, { id: 'hero', label: '固定英雄試煉' }, { id: 'mythic', label: '神話首領試煉' }, { id: 'daily', label: '每日試煉' }] as const
 const heroes = HALL_GROUPS.filter(g => g.kind === 'hero')
 const groups = computed(() => HALL_GROUPS.filter(g => g.kind !== 'hero' || g.id === hero.value))

@@ -14,7 +14,7 @@ import { sampleHeroAnimation } from './render/animation'
 import { random, seeded, setRandom } from './math'
 import { BALANCE } from './config'
 import { JOB } from './constants'
-import { readApexPersonalBest } from '../meta/apex-records'
+import { readApexPersonalBest, type ApexRecordLocks } from '../meta/apex-records'
 import { COMBAT_FX_BY_KIND } from './render/es2/combat-vfx'
 import { acquireRelic, inventorySnapshot, resetRelics } from './content/relics/runtime'
 import { hit } from './combat'
@@ -76,6 +76,8 @@ function stageLethalPounce(state: Engine['state']): void {
   hero.attack = 10
   state.mobs = [{ x: hero.x, y: hero.y, type: 'slime', hp: 30, max: 30, r: 18, speed: 0, dmg: 50, phase: 0, hit: 0, slow: 0, stagger: 0, kx: 0, ky: 0, ai: { state: 'attack', timer: 0.1, attack: 'pounce', aimX: hero.x, aimY: hero.y, dirX: 0, dirY: 0, cycle: 0 } }]
 }
+
+const apexFixtureLocks: ApexRecordLocks = { request: async (_name, write) => write() }
 
 const key = (code: string): void => { window.dispatchEvent(new KeyboardEvent('keydown', { code })) }
 
@@ -2074,12 +2076,12 @@ describe('AT01 isolated fair expedition host', () => {
       expect(actors(a)).toEqual(opening)
     } finally { vi.unstubAllEnvs() }
   })
-  it('records actual result in the supplied local scope, never settles ordinary progression or records an abandoned run', () => {
+  it('records actual result in the supplied local scope, never settles ordinary progression or records an abandoned run', async () => {
     enableApex()
     try {
       const data = new Map<string, string>()
       const recordStorage = { getItem: (key: string) => data.get(key) ?? null, setItem: (key: string, value: string) => { data.set(key, value) } }
-      const instance = createEngine({ audio: new SpyAudio(), apex: { ...config, recordStorage } })
+      const instance = createEngine({ audio: new SpyAudio(), apex: { ...config, recordStorage, recordLocks: apexFixtureLocks } })
       instance.state.W = 1280
       instance.state.H = 720
       const before = structuredClone(instance.ui.metaState)
@@ -2098,12 +2100,39 @@ describe('AT01 isolated fair expedition host', () => {
       expect(instance.state.mode).toBe('result')
       expect(instance.ui.metaState).toEqual(before)
       expect(instance.ui.rewards).toEqual({ embers: 0, newAchievements: [], newCosmetics: [] })
+      await vi.waitFor(() => expect(instance.apexRecordStatus).toBeUndefined())
       expect(data.size).toBe(1)
       expect(readApexPersonalBest(recordStorage, instance.apexChallenge!)).toMatchObject({ kills: instance.state.kill, victory: false })
       expect(instance.apexPersonalBest?.kills).toBe(instance.state.kill)
       expect([...data.keys()][0]).toContain('eclipse-survivors.apex-local.v1:')
     } finally { vi.unstubAllEnvs() }
   })
+  it('keeps Results responsive and does not paint a late record into a restarted trial', async () => {
+    enableApex()
+    try {
+      let release!: () => void
+      let raw: string | null = null
+      const recordStorage = { getItem: () => raw, setItem: (_key: string, bytes: string) => { raw = bytes } }
+      const recordLocks: ApexRecordLocks = { request: (_name, write) => new Promise(resolve => {
+        release = () => resolve(write())
+      }) }
+      const instance = createEngine({ audio: new SpyAudio(), apex: { ...config, recordStorage, recordLocks } })
+      instance.start()
+      stageLethalPounce(instance.state)
+      instance.advance(.016)
+      expect(instance.ui.mode).toBe('result')
+      expect(instance.apexRecordStatus).toBe('pending')
+      expect(raw).toBeNull()
+      instance.start()
+      expect(instance.ui.mode).toBe('play')
+      expect(instance.apexRecordStatus).toBeUndefined()
+      release()
+      await vi.waitFor(() => expect(raw).not.toBeNull())
+      expect(instance.ui.mode).toBe('play')
+      expect(instance.apexPersonalBest).toBeNull()
+    } finally { vi.unstubAllEnvs() }
+  })
+
 })
 
 
@@ -2127,7 +2156,7 @@ describe('AT02 and AT04 fixed Apex expedition hosts', () => {
     } finally { vi.unstubAllEnvs() }
   })
 
-  it('credits an Apex Daily expedition that ends after midnight only to its starting UTC date', () => {
+  it('credits an Apex Daily expedition that ends after midnight only to its starting UTC date', async () => {
     vi.stubEnv('DEV', true)
     vi.stubEnv('VITE_ES4_HALL', '1')
     vi.stubEnv('VITE_ES2_UNLOCKED', '1')
@@ -2137,7 +2166,7 @@ describe('AT02 and AT04 fixed Apex expedition hosts', () => {
       const recordStorage = { getItem: (key: string) => rows.get(key) ?? null,
         setItem: (key: string, value: string) => { rows.set(key, value) } }
       const setup = (utcDate: string) => createEngine({ audio: new SpyAudio(), apex: {
-        kind: 'daily', utcDate, buildVersion: 'test', recordStorage,
+        kind: 'daily', utcDate, buildVersion: 'test', recordStorage, recordLocks: apexFixtureLocks,
       } })
       vi.setSystemTime(new Date('2026-12-03T23:59:50Z'))
       const original = setup('2026-12-03')
@@ -2157,6 +2186,7 @@ describe('AT02 and AT04 fixed Apex expedition hosts', () => {
       expect(original.ui.metaState).toEqual(progression)
       expect(original.ui.rewards).toEqual({ embers: 0, newAchievements: [], newCosmetics: [] })
 
+      await vi.waitFor(() => expect(original.apexRecordStatus).toBeUndefined())
       const following = setup('2026-12-04')
       const next = following.apexChallenge!
       expect(next.seed).not.toBe(challenge.seed)
@@ -2221,12 +2251,12 @@ describe('AT03 live mythic duel', () => {
       expect(engine.state.mobs[0]?.max).toBe(hp)
     } finally {vi.unstubAllEnvs()}
   })
-  it('requires the controller-owned boss kill, finishes without a survival wait and records exactly once',()=>{
+  it('requires the controller-owned boss kill, finishes without a survival wait and records exactly once',async ()=>{
     enable()
     try {
       const data=new Map<string,string>()
       const recordStorage={getItem:(key:string)=>data.get(key)??null,setItem:(key:string,value:string)=>{data.set(key,value)}}
-      const engine=createEngine({audio:new SpyAudio(),apex:{kind:'mythic',bossId:'infernal-titan',hero:'knight',seed:42,buildVersion:'test',recordStorage}})
+      const engine=createEngine({audio:new SpyAudio(),apex:{kind:'mythic',bossId:'infernal-titan',hero:'knight',seed:42,buildVersion:'test',recordStorage,recordLocks:apexFixtureLocks}})
       const before=structuredClone(engine.ui.metaState)
       engine.state.W=1280;engine.state.H=720
       engine.start();engine.goMenu();expect(data.size).toBe(0)
@@ -2249,6 +2279,7 @@ describe('AT03 live mythic duel', () => {
       expect(engine.ui.runResult!.seconds).toBeLessThan(480)
       expect(engine.ui.rewards).toEqual({embers:0,newAchievements:[],newCosmetics:[]})
       expect(engine.ui.metaState).toEqual(before)
+      await vi.waitFor(() => expect(engine.apexRecordStatus).toBeUndefined())
       expect(readApexPersonalBest(recordStorage,engine.apexChallenge!)).toMatchObject({victory:true,kills:1})
       expect(data.size).toBe(1)
       engine.advance(.033);expect(s.kill).toBe(1)

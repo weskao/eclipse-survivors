@@ -357,7 +357,9 @@ onBeforeUnmount(() => {
         <strong>{{ t('個人最佳紀錄') }}</strong>
         <p v-if="engine.apexPersonalBest && 'bossId' in engine.apexChallenge">{{ t(engine.apexPersonalBest.victory ? '最快通關 {seconds} 秒' : '最長生存 {seconds} 秒', { seconds: engine.apexPersonalBest.seconds }) }}</p>
         <p v-else-if="engine.apexPersonalBest">{{ t('擊敗 {kills} · 存活 {seconds} 秒', { kills: engine.apexPersonalBest.kills, seconds: engine.apexPersonalBest.seconds }) }}</p>
-        <p v-else>{{ t('尚無已保存紀錄') }}</p>
+        <p v-else-if="!engine.apexRecordStatus">{{ t('尚無已保存紀錄') }}</p>
+        <p v-if="engine.apexRecordStatus === 'pending'">{{ t('正在儲存個人最佳紀錄…') }}</p>
+        <p v-else-if="engine.apexRecordStatus === 'unavailable'">{{ t('無法儲存本次試煉紀錄') }}</p>
         <small>{{ t('獨立試煉 · 不發放永久獎勵') }}</small>
       </div>
       <component v-else-if="HeroTrialPanel && ui.heroTrialResult" :is="HeroTrialPanel" :engine="engine" variant="result" />
