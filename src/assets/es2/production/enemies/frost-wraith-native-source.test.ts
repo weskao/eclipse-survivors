@@ -10,7 +10,7 @@ const root = dirname(fileURLToPath(import.meta.url))
 const hash = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex')
 
 describe('Frost Wraith authored native 3x world art', () => {
-  it('uses six separate 228px frames at the actual 76px game draw size', () => {
+  it('retains six authored 228px fallback cells from the original 76px design', () => {
     const entry = manifest.assets.find(a => a.id === 'frost-wraith')
     expect(entry).toMatchObject({
       path: 'frost-wraith-body@3x.webp',
@@ -39,5 +39,18 @@ describe('Frost Wraith authored native 3x world art', () => {
     expect(source.readUInt32BE(16)).toBe(1536)
     expect(source.readUInt32BE(20)).toBe(1024)
     expect(hash(source)).toBe('74892271c0edb463e33300e4b589048386ee278ad96b92ef3242c7d1e79dc67c')
+  })
+
+  it('keeps the losslessly verified runtime master as a 1536×1024 VP8L WebP', () => {
+    const webp = readFileSync(join(root, 'masters/frost-wraith-6poses-3x2-master-1536x1024.webp'))
+    expect(webp.toString('ascii', 0, 4)).toBe('RIFF')
+    expect(webp.readUInt32LE(4) + 8).toBe(webp.length)
+    expect(webp.toString('ascii', 8, 16)).toBe('WEBPVP8L')
+    expect(webp[20]).toBe(0x2f)
+    const dimensions = webp.readUInt32LE(21)
+    expect([(dimensions & 0x3fff) + 1, ((dimensions >>> 14) & 0x3fff) + 1]).toEqual([1536, 1024])
+    expect((dimensions >>> 28) & 1).toBe(1) // alpha
+    // This exact file was decoded and compared byte-for-byte to the original PNG.
+    expect(hash(webp)).toBe('d3ba4334303f064322987b6193bf04abdae3e6055d640cab92a92ddd656006ac')
   })
 })

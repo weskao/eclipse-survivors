@@ -57,6 +57,105 @@ describe('hero skeleton body pass', () => {
     expect(factory).toHaveBeenCalledTimes(1)
   })
 
+  it('holds one decoded adjacent running body only for the short DEV decode window', () => {
+    const east = createImage(), southEast = createImage(), west = createImage()
+    Object.assign(east.image, { complete: true, naturalWidth: 64, naturalHeight: 64 })
+    const factory = vi.fn().mockReturnValueOnce(east.image).mockReturnValueOnce(southEast.image)
+      .mockReturnValueOnce(west.image)
+    const { ctx, drawn } = createFakeCtx()
+    const clips: HeroRigClip[] = [0, 1, 4].map(direction => ({
+      ...clip, url: '/' + direction + '.webp', direction, poses: ['idle', 'run', 'attack'],
+    }))
+    const rig = createHeroSkeleton(clips, true, factory, { steadyAdjacentTurns: true })
+    const run = { ...anim, pose: 'run' as const, direction: 0 }
+    expect(rig.draw(ctx, 'shadowblade', run, 1)).toBe(true)
+    drawn.length = 0
+    expect(rig.draw(ctx, 'shadowblade', { ...run, direction: 1, phase: .3 }, 1.048)).toBe(true)
+    expect(drawn).toEqual([east.image, east.image, east.image])
+    expect(rig.launchSocket()).toBeUndefined()
+    expect(rig.draw(ctx, 'shadowblade', { ...run, direction: 1 }, 1.086)).toBe(false)
+    Object.assign(southEast.image, { complete: true, naturalWidth: 64, naturalHeight: 64 })
+    drawn.length = 0
+    expect(rig.draw(ctx, 'shadowblade', { ...run, direction: 1 }, 1.092)).toBe(true)
+    expect(drawn).toEqual([southEast.image, southEast.image, southEast.image])
+    expect(rig.draw(ctx, 'shadowblade', { ...run, direction: 4 }, 1.10)).toBe(false)
+    expect(factory).toHaveBeenCalledTimes(3)
+  })
+
+  it('never holds a stale direction for windup or attack or outside the DEV opt-in', () => {
+    for (const steadyAdjacentTurns of [true, false]) {
+      const east = createImage(), southEast = createImage()
+      Object.assign(east.image, { complete: true, naturalWidth: 64, naturalHeight: 64 })
+      const factory = vi.fn().mockReturnValueOnce(east.image).mockReturnValueOnce(southEast.image)
+      const clips: HeroRigClip[] = [0, 1].map(direction => ({
+        ...clip, direction, poses: ['idle', 'run', 'attack', 'windup'],
+      }))
+      const rig = createHeroSkeleton(clips, true, factory, { steadyAdjacentTurns })
+      const { ctx } = createFakeCtx()
+      expect(rig.draw(ctx, 'shadowblade', { ...anim, direction: 0 }, 1)).toBe(true)
+      const next = { ...anim, direction: 1 }
+      const nonOwning = steadyAdjacentTurns ? { ...next, pose: 'attack' as const } : next
+      expect(rig.draw(ctx, 'shadowblade', nonOwning, 1.025)).toBe(false)
+    }
+  })
+
+  it('keeps lower angles moving through upper-body prep in QA without changing ordinary/approved blending', () => {
+    const running = {
+      ...clip, poses: ['idle', 'run', 'windup', 'hold'] as const,
+      bones: [...clip.bones, {
+        parent: 1, role: 'thigh' as const, side: 0 as const, pivot: [36, 38] as const,
+        rect: [2, 40, 4, 10] as const, origin: [35, 39] as const,
+        angles: { run: [[0, -.4], [.5, .4], [1, -.4]] as const },
+      }],
+    }
+    for (const continuousRunPrep of [true, false]) {
+      const { image, factory } = createImage()
+      Object.assign(image, { complete: true, naturalWidth: 64, naturalHeight: 64 })
+      const ctx = createFakeCtx().ctx
+      const rotate = vi.spyOn(ctx, 'rotate')
+      const rig = createHeroSkeleton([running], true, factory, { continuousRunPrep })
+      const sample = { ...anim, pose: 'run' as const, phase: 0 }
+      expect(rig.draw(ctx, 'shadowblade', sample, 1)).toBe(true)
+      const before = rotate.mock.lastCall![0]
+      expect(rig.draw(ctx, 'shadowblade', { ...sample, phase: .5, actionPhase: .1, actionStage: 'windup' }, 1.02)).toBe(true)
+      const inPrep = rotate.mock.lastCall![0]
+      expect(inPrep - before).toBeCloseTo(continuousRunPrep ? .8 : 0)
+    }
+  })
+
+  it('admits bounded native QA depth only on run limbs and moves the attached boot, never idle geometry', () => {
+    const leg = {
+      parent: 1, role: 'thigh' as const, pivot: [36, 39] as const,
+      rect: [2, 40, 8, 18] as const, origin: [34, 39] as const,
+      motion: 0, runDepthScale: [[0, 1], [.5, .9], [1, 1]] as const,
+    }
+    const foot = {
+      parent: 3, role: 'foot' as const, pivot: [36, 55] as const,
+      rect: [11, 40, 8, 8] as const, origin: [35, 53] as const, motion: 0,
+    }
+    const native = { ...clip, native3x: true, poses: ['idle', 'run'] as const, bones: [...clip.bones, leg, foot] }
+    const { image, factory } = createImage()
+    Object.assign(image, { complete: true, naturalWidth: 64, naturalHeight: 64 })
+    const ctx = createFakeCtx().ctx
+    const scale = vi.spyOn(ctx, 'scale')
+    const move = vi.spyOn(ctx, 'translate')
+    const rig = createHeroSkeleton([native], true, factory)
+    expect(rig.draw(ctx, 'shadowblade', { ...anim, pose: 'run', phase: .5 }, 1)).toBe(true)
+    expect(scale).toHaveBeenCalledWith(1, .9)
+    expect(move.mock.lastCall![1]).toBeCloseTo(53.4, 0)
+    scale.mockClear()
+    expect(rig.draw(ctx, 'shadowblade', { ...anim, phase: .5 }, 2)).toBe(true)
+    expect(scale).not.toHaveBeenCalledWith(1, .9)
+    expect(move.mock.lastCall![1]).toBeCloseTo(55)
+    for (const bad of [
+      { ...native, approval: 'APPROVED' as const },
+      { ...native, bones: [...clip.bones, { ...leg, role: 'head' as const }, foot] },
+      { ...native, bones: [...clip.bones, { ...leg, runDepthScale: [[0, 1], [.5, .5], [1, 1]] as const }, foot] },
+    ]) {
+      expect(createHeroSkeleton([bad], true, factory).draw(ctx, 'shadowblade', anim, 1)).toBe(false)
+    }
+  })
+
   it('draws calibrated parts at their reference-space size without changing the atlas crop or origin', () => {
     const { image, factory } = createImage()
     Object.assign(image, { complete: true, naturalWidth: 64, naturalHeight: 64 })
@@ -298,6 +397,36 @@ describe('hero skeleton body pass', () => {
     function stressRelease() {
       expect(rig.draw(ctx, 'ranger', { ...anim, pose: 'attack', actionStage: 'release' }, .03)).toBe(true)
     }
+  })
+
+  it('draws the QA Starfall cord and reports a dedicated bow origin before snapping the cord back', () => {
+    const { image, factory } = createImage()
+    Object.assign(image, { complete: true, naturalWidth: 64, naturalHeight: 64 })
+    const ctx = createFakeCtx().ctx
+    const line = vi.spyOn(ctx, 'lineTo')
+    const candidate: HeroRigClip = {
+      ...clip, hero: 'ranger', poses: ['idle', 'special'],
+      bones: [
+        { ...clip.bones[1]!, motion: 0 },
+        { ...clip.bones[2]!, parent: 0, motion: 0, bowstring: { upper: [42, 10], lower: [42, 42], drawHand: 2 } },
+        { parent: 0, role: 'weapon', pivot: [29, 26] },
+        { parent: 1, role: 'weapon', pivot: [47, 23], launchSocket: true },
+      ],
+    }
+    const special: HeroAnimation = { ...anim, pose: 'cast', special: true, phase: .07 }
+    const rig = createHeroSkeleton([candidate], true, factory, { reviewRangerVolley: true })
+    expect(rig.draw(ctx, 'ranger', { ...special, phase: 0 }, .99)).toBe(true)
+    expect(line.mock.calls).toEqual([[42, 42]])
+    line.mockClear()
+    expect(rig.draw(ctx, 'ranger', special, 1)).toBe(true)
+    expect(line.mock.calls).toEqual([[29, 26], [42, 42]])
+    expect(rig.launchSocket()).toBeUndefined()
+    expect(rig.specialSocket()).toEqual([15 * (20 / 64), 4 - 37 * (20 / 64)])
+    line.mockClear()
+    expect(rig.draw(ctx, 'ranger', { ...special, phase: .18 }, 1.1)).toBe(true)
+    expect(line.mock.calls).toEqual([[42, 42]])
+    expect(rig.draw(ctx, 'ranger', anim, 1.2)).toBe(true)
+    expect(rig.specialSocket()).toBeUndefined()
   })
 
   it('fails closed for invalid procedural equipment markers', () => {

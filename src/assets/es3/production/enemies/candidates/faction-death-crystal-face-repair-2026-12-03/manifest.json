@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "status": "review-only",
+  "native3xAccepted": false,
+  "id": "crystal-sentinel",
+  "path": "crystal-sentinel-face-repair-death-candidate@3x.webp",
+  "sha256": "6781cd275641108f3eed6c3520671e40462554f8564b73f2a989fccbae498efc",
+  "bytes": 1515858,
+  "width": 1254,
+  "height": 1254,
+  "rows": 2,
+  "columns": 2,
+  "frameWidth": 627,
+  "frameHeight": 627,
+  "displayMaximumPx": 198,
+  "required3xPx": 594,
+  "frameOrder": [
+    "fatal-hit",
+    "collapse",
+    "breakdown",
+    "dissolve"
+  ],
+  "sources": [
+    {
+      "frames": [
+        0,
+        1
+      ],
+      "generationId": "69290376-dc4b-4dcd-bf88-8d7dfad65cd1",
+      "originalFormat": "RGBA PNG",
+      "sha256": "4645ad5871646d8447506158f9ab58a9cc6ee7bd7fc0264f1228487811bbe906",
+      "originalDimensions": [
+        1774,
+        887
+      ],
+      "nativeCellDimensions": [
+        887,
+        887
+      ],
+      "fitScale": 0.695
+    },
+    {
+      "frames": [
+        2
+      ],
+      "generationId": "abd45e81-adec-4984-a771-7df7e2a2d441",
+      "originalFormat": "RGBA PNG",
+      "sha256": "8f05c12e94af87fe4bea2419d532bcd5a55deb4fdad22c16e5fec9a87ff8c0c0",
+      "originalDimensions": [
+        1254,
+        1254
+      ],
+      "nativeCellDimensions": [
+        1254,
+        1254
+      ],
+      "fitScale": 0.49725776965265084
+    }
+  ],
+  "canonicalSource": {
+    "path": "src/assets/es2/production/enemies/masters/crystal-sentinel-6poses-3x2-master-1536x1024.png",
+    "sha256": "bc93866daa95ab1e5e63db904b2b87ab587c12c52f9a9bda9d5fcf815cfb5556"
+  },
+  "batch02": {
+    "path": "../faction-death-batch-02/crystal-sentinel-death-candidate@3x.webp",
+    "sha256": "e42b791ef2e28088a63b1ad4c56c446ed7251c83d35399cc898e8fc3f7e8d5bd",
+    "identicalDecodedFrame": 3,
+    "identicalDecodedFrameRgbaSha256": "9eb2c8774d7a8cfeec720bdec6d9c61d992c880b2714a4fb94d684ca378dc945"
+  },
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "width": 627,
+      "height": 627,
+      "alphaBounds": [
+        71,
+        45,
+        606,
+        600
+      ]
+    },
+    {
+      "x": 627,
+      "y": 0,
+      "width": 627,
+      "height": 627,
+      "alphaBounds": [
+        45,
+        134,
+        581,
+        594
+      ]
+    },
+    {
+      "x": 0,
+      "y": 627,
+      "width": 627,
+      "height": 627,
+      "alphaBounds": [
+        50,
+        35,
+        598,
+        577
+      ]
+    },
+    {
+      "x": 627,
+      "y": 627,
+      "width": 627,
+      "height": 627,
+      "alphaBounds": [
+        48,
+        58,
+        546,
+        571
+      ]
+    }
+  ],
+  "encoder": "Polytool 6.1.0 towebp -c -q 100 (three edited cells, exact alpha); final lossless container preserves original decoded dissolve and encoded edits",
+  "notes": "Full-body faces were visually compared against canonical living art and Battle Scene before export. Same 2\u00d72 draw, prior footing and no enlarging. Batch 02 remains decode fallback. Review only, not production approval."
+}

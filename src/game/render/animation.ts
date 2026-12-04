@@ -27,6 +27,7 @@ const FRAMES: Record<HeroPose, number> = {
 // touching combat state or requiring a parallel animation update loop.
 const entered = new WeakMap<Hero, { pose: HeroPose; clock: number; reduced: boolean; direction: number }>()
 const lastSpecialActivation = new WeakMap<Hero, number>()
+export const HERO_SPECIAL_ANIMATION_SECONDS = 0.56
 export function markHeroSpecialAnimation(hero: Hero, worldClock: number): void {
   if (Number.isFinite(worldClock)) lastSpecialActivation.set(hero, worldClock)
 }
@@ -64,7 +65,7 @@ export function sampleHeroAttackPrep(remaining: number, delay: number): HeroAtta
 function specialStart(s: GameState, hero: Hero): number | undefined {
   const triggered = lastSpecialActivation.get(hero)
   return s.mode === 'play' && hero.hp > 0 && triggered !== undefined &&
-    s.worldClock >= triggered && s.worldClock - triggered < 0.56 ? triggered : undefined
+    s.worldClock >= triggered && s.worldClock - triggered < HERO_SPECIAL_ANIMATION_SECONDS ? triggered : undefined
 }
 
 /** Read the visual pose without updating direction or transition history. */
@@ -98,7 +99,7 @@ export function sampleHeroAnimation(s: GameState, hero: Hero, reducedMotion = fa
   }
   const elapsed = Math.max(0, s.worldClock - start.clock)
   let progress = 0
-  if (special && triggered !== undefined) progress = clamp((s.worldClock - triggered) / 0.56)
+  if (special && triggered !== undefined) progress = clamp((s.worldClock - triggered) / HERO_SPECIAL_ANIMATION_SECONDS)
   else switch (pose) {
     case 'run':
       progress = ((hero.step % TAU) + TAU) % TAU / TAU

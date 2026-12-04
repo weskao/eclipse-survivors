@@ -1,3 +1,6 @@
+import { ENEMY_DEFINITIONS, type FactionKind } from './content/enemies/definitions'
+import type { FactionEnemy } from './content/enemies/runtime'
+import type { EnemyRigKind, EnemyRigReview } from './render/enemy-skeleton-review'
 import { shallowReactive } from 'vue'
 import { accountStorage } from '../cloud/account-storage'
 import { cloudRuntime } from '../cloud/cloud-runtime'
@@ -15,6 +18,7 @@ import { mythicScoreScene } from './audio/es2/score'
 import type { AudioSystem } from './audio/types'
 import { attack, damageHero, dash as heroDash, hit } from './combat'
 import { clearHeroImpact, healthCriticalVersion, rollIncomingCritical, sampleHeroImpact } from './health-impact'
+import { isLowHealthDanger } from './low-health'
 import { getFiringOrigin } from './weapon-geometry'
 import { BALANCE } from './config'
 import { countLivingEnemies, finishBossTiming } from './combat-telemetry'
@@ -42,6 +46,8 @@ import { calculateRelicAttack, calculateRelicIncoming, claimTreasure, declineTre
 import { trySpawnEvent } from './events'
 import { burst, impact } from './fx'
 import { emitCombatVfx, followHeroSpecialFx } from './content/packs/combat-vfx'
+import { COMBAT_FX_BY_KIND } from './render/es2/combat-vfx'
+import type { ContentVisualFx } from './types'
 import { EVOLUTIONS } from './evolutions'
 import { moveVector, PREVENT_DEFAULT_KEYS, upgradeKeyIndex, type KeyState } from './input'
 import { minmax, random } from './math'
@@ -52,7 +58,7 @@ import { bossRigCandidateIdFor, supportsBossP2ArtQa, type BossRigCandidateId } f
 import { createFactionBridge } from './content/enemies/integration'
 import { loadFactionDeathReviewArt, loadProductionFactionArt } from './render/es2/production-factions'
 import { directionalAnimationsEnabled, loadProductionHeroes } from './render/es2/production-heroes'
-import { markHeroSpecialAnimation, peekHeroVisualPose, sampleHeroAttackPrep, type HeroAnimation, type HeroPose } from './render/animation'
+import { HERO_SPECIAL_ANIMATION_SECONDS, markHeroSpecialAnimation, peekHeroVisualPose, sampleHeroAttackPrep, type HeroAnimation, type HeroPose } from './render/animation'
 import { loadWorldRuntimeImages } from './render/es2/production-world'
 import { sceneIndexAt, setScene } from './scene'
 import { spawnOpeningWave, spawnMob, tickSpawning } from './spawn'
@@ -108,6 +114,10 @@ function bossRigQaEnabled(): boolean {
     new URLSearchParams(window.location.search).get('es4HeroRigQa') === '1'
 }
 
+function automaticBattleRigsQa(): boolean {
+  return bossRigQaEnabled() && new URLSearchParams(window.location.search).get('es4BossRigManualQa') !== '1'
+}
+
 function bossRigDeathQaEnabled(): boolean {
   return bossRigQaEnabled() && new URLSearchParams(window.location.search).get('es4BossDeathQa') === '1'
 }
@@ -156,6 +166,14 @@ export interface TestApi {
   stageBossRigCandidateQa(id: BossId, phase: 1 | 2 | 3): boolean
   /** DEV only: fixed wide inspection framing. It never resets a fight. */
   readonly bossRigWideQa: boolean
+  readonly bossRigAutoQa: boolean
+  stageBattleRigCoverageQa(only?: EnemyRigKind): boolean
+  /** DEV coverage fixture only: use normal damage and defeat on one staged enemy. */
+  captureEnemyRigDeathQa(kind: EnemyRigKind): boolean
+  /** DEV coverage fixture only: real nonlethal damage and read-only reaction state. */
+  captureEnemyRigHitQa(kind: EnemyRigKind): { before: number; after: number } | null
+  enemyRigHitStateQa(kind: EnemyRigKind): { hp: number; reaction: number; x: number; y: number } | null
+  readonly battleRigQa: { readonly hero: boolean; readonly enemies: Readonly<Partial<Record<EnemyRigKind, number>>> } | null
   setBossRigWideQa(wide: boolean): boolean
   /** One ordinary nonlethal combat hit, only in a staged DEV encounter. */
   captureBossRigHurtQa(id: BossId, phase: 1 | 2 | 3): { before: number; after: number; poiseBreak: boolean } | null
@@ -170,7 +188,7 @@ export interface TestApi {
   /** DEV art capture only: stage a real East target and invoke normal combat. */
   prepareHeroArtEastAttack(): boolean
   /** DEV-only capture setup, uses genuine spawned enemies and ordinary Q input. */
-  prepareHeroActiveVideo(): boolean
+  prepareHeroActiveVideo(scene?: 'combat' | 'movement'): boolean
   /** DEV review only: aim an ordinary strike, or arrange a target for normal Q/HUD input. */
   prepareHeroRigAction(direction: number, mode: HeroRigActionMode): boolean
   /** DEV review only: prime aim, then let the normal cooldown and attack run. */
@@ -332,6 +350,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     bgm: createBgm(BGM_URL),
     menuBgm: createBgm(`${import.meta.env.BASE_URL}audio/eclipse-overture.wav`),
     bossTracks: bossTrackUrls,
+    battleTracks: {
+      exploration: import.meta.env.BASE_URL + 'audio/battle-exploration.wav',
+      combat: import.meta.env.BASE_URL + 'audio/battle-combat.wav',
+      intense: import.meta.env.BASE_URL + 'audio/battle-intense.wav',
+      elite: import.meta.env.BASE_URL + 'audio/battle-elite.wav',
+    },
     warningTrack: import.meta.env.BASE_URL + 'audio/boss/arrival-warning.mp3',
     victoryTrack: import.meta.env.BASE_URL + 'audio/eclipse-victory.wav',
     defeatTrack: import.meta.env.BASE_URL + 'audio/eclipse-defeat.wav',
@@ -341,7 +365,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let adaptiveScoreActive = false
   let adaptiveScoreFailed = false
   function setAdaptiveScore(active: boolean): void {
-    const next = !!es2Audio && !adaptiveScoreFailed && active
+    const next = !!es2Audio && !audio.setBattleMood && !adaptiveScoreFailed && active
     if (adaptiveScoreActive === next) return
     adaptiveScoreActive = next
     audio.setExternalScoreActive?.(next)
@@ -439,6 +463,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let frameDrawn = 0
   let pixiVfx: PixiVfxBridge | undefined
   let bossRigQaFrame: TestApi['bossRigQa'] = null
+  let enemyRigQa: EnemyRigReview | undefined
+  let factionLivingReviewControls: { reset(): void; dispose(): void } | undefined
+  let stagedEnemyCoverageQa: Map<EnemyRigKind, Mob | FactionEnemy> | undefined
+  let heroRigPaintFrame = -1
   let bossRigCandidateQa: { id: BossRigCandidateId; boss: Mob } | null = null
   let bossP2ArtActorQa: Mob | undefined
   let bossP2TitanActorQa: Mob | undefined
@@ -451,6 +479,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let warmBattleRenderer: () => void = () => {}
   let art: Artwork | null = null
   let heroSpecialization: HeroSpecializationAdapter | ClassicHeroActive | null = null
+  // Guard synchronous XP hooks as well as the live cast presentation.
+  let heroCastUntil: number | null = null
+  let heroCastPoseUntil = 0
+  let heroCastEffect: ContentVisualFx | undefined
+  let deferredWorldEvent: string | null = null
+  let lowHealthDanger = false
   let heroRigActionReview: {
     hero: Hero; target: Mob; mode: HeroRigReviewMode; baselineDamage: number; specialAt?: number
     cycleShots?: { ids: WeakMap<Shot, number>; next: number }
@@ -560,14 +594,11 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       ui.objectiveProgress = objectiveRuntime.snapshot()
       return true
     },
+    canCollectTreasure: relicsEnabled ? state => !inventorySnapshot(state).pending : undefined,
     openTreasure: relicsEnabled ? (state, chestId, tier) => {
       const offer = openTreasure(state, chestId, random, undefined, tier)
       if (!offer) return false
-      publishTreasureOffer()
-      ui.upgrades = []
-      screen('level')
-      const reveal = TREASURE_AUDIO_TIERS.indexOf(offer.tier ?? 'common')
-      audio.playSfx('treasureReveal', reveal)
+      if (heroCastUntil === null) flushRewardChoices()
       return true
     } : undefined,
   }
@@ -583,6 +614,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   }
 
   function screen(name: GameMode): void {
+    if (name === 'menu' || name === 'result') {
+      heroCastUntil = null; heroCastPoseUntil = 0; heroCastEffect = undefined; deferredWorldEvent = null; lowHealthDanger = false
+    }
+    if (name === 'level') hud()
     // A level-up freezes gameplay: discard pending hit recoil before the picker opens.
     if (name === 'level') s.cameraKick = 0
     if (name !== 'play' && s.hero) clearHeroImpact(s.hero)
@@ -607,9 +642,20 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     toastTimer = 1.7
   }
 
+  function syncLowHealth(): boolean {
+    const hero = s.hero
+    if (!hero || s.mode !== 'play') return false
+    const danger = isLowHealthDanger(hero.hp / hero.max * 100)
+    if (danger === lowHealthDanger) return false
+    lowHealthDanger = danger
+    if (danger) audio.playSfx('low-health')
+    return true
+  }
+
   function hud(): void {
     const hero = s.hero
     if (!hero) return
+    syncLowHealth()
     const sc = currentSceneInfo(s)
     const sceneTitle = `${sc.name} · ${sc.label}`
     const boss = s.mobs.find(e => e.type === 'boss' && e.hp > 0)
@@ -635,6 +681,29 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   }
 
   function offerUpgrades(): void {
+    // XP/levels still accrue immediately; only the blocking picker waits.
+    flushRewardChoices()
+  }
+
+  function flushRewardChoices(): void {
+    if (s.mode !== 'play' || heroCastUntil !== null || ui.worldEventChoice) return
+    // A reserved chest owns its original offer until the player resolves it.
+    const treasure = relicsEnabled ? inventorySnapshot(s).pending : null
+    if (treasure) {
+      publishTreasureOffer()
+      ui.upgrades = []
+      screen('level')
+      audio.playSfx('treasureReveal', TREASURE_AUDIO_TIERS.indexOf(treasure.tier ?? 'common'))
+      return
+    }
+    if (!s.levelQueue) {
+      if (deferredWorldEvent !== null) {
+        const id = deferredWorldEvent
+        deferredWorldEvent = null
+        openWorldEvent(id)
+      }
+      return
+    }
     const choices = pickUpgrades(s.hero ?? undefined, random, contentRegistry, s)
     if (!choices.length) {
       s.levelQueue = 0
@@ -759,6 +828,13 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     // Explicit offline screening can evaluate locked candidate tiers without changing player unlocks.
     const difficulty = mastery?.run ?? (opts.screeningDifficulty === undefined ? undefined : resolveRunConfig(ui.runMode, opts.screeningDifficulty, true, difficultyIds))
     ending = false
+    heroCastUntil = null
+    heroCastPoseUntil = 0
+    heroCastEffect = undefined
+    deferredWorldEvent = null
+    lowHealthDanger = false
+    factionLivingReviewControls?.reset()
+    stagedEnemyCoverageQa = undefined
     ui.bossPhaseReveal = null
     if (metaStore && typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
       const entropy = new Uint8Array(16)
@@ -831,6 +907,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     keys = {}
     stick = { x: 0, y: 0 }
     audio.setCombatIntensity('calm')
+    audio.setBattleMood?.('exploration')
     audio.setBossTheme?.(null)
     audio.setBossWarning?.(null)
     setAdaptiveScore(true) // before wake: never restart the overture
@@ -854,7 +931,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     const evolved = picked?.isEvolution === true
     if (!applyUpgrade(s, id, hooks, contentRegistry)) return
     screen('play')
-    if (s.levelQueue) offerUpgrades()
+    flushRewardChoices()
     if (!evolved) audio.playSfx(picked?.rarity === 'legendary' ? 'legendaryClaim' : 'upgrade')
     hud()
   }
@@ -892,7 +969,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       impact(s, s.hero.x, s.hero.y, relic.rarity === 'legendary' ? 160 : 96, color, .8)
       burst(s, s.hero.x, s.hero.y, color, relic.rarity === 'legendary' ? 24 : 12)
     }
-    if (s.levelQueue) offerUpgrades()
+    flushRewardChoices()
     hud()
   }
 
@@ -901,7 +978,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (!offer || s.mode !== 'level' || !ui.specialChoice || !declineTreasure(s, offer.chestId)) return
     ui.specialChoice = null
     screen('play')
-    if (s.levelQueue) offerUpgrades()
+    flushRewardChoices()
     hud()
   }
 
@@ -967,11 +1044,22 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       objectiveRuntime.tick(s.time - objectiveRuntime.snapshot().seconds, true)
       if (ui.mode === 'level') ui.objectiveProgress = objectiveRuntime.snapshot()
     }
+    if (syncLowHealth()) hud()
     if (ui.bossPhaseReveal && (s.time >= ui.bossPhaseReveal.expiresAt || !s.mobs.some(m => m.hp > 0 && m.bossArtId === ui.bossPhaseReveal?.boss))) ui.bossPhaseReveal = null
     if (s.mode !== 'play') return
     heroSpecialization?.tick(dt)
     if (heroSpecialization?.id === 'crimson-paladin' && s.hero && s.content.effects.length) {
       followHeroSpecialFx(s.content.effects, 'hero-crimson-paladin', s.hero.x, s.hero.y, heroSpecialization.snapshot().barrier > 0)
+    }
+    // The effect life is authoritative, including an early Aegis shatter.
+    // If VFX is unavailable (empty pack or effect cap), use its authored duration.
+    if (heroCastUntil !== null && s.time >= heroCastPoseUntil &&
+        (heroCastEffect ? heroCastEffect.life <= 0 : s.time >= heroCastUntil)) {
+      heroCastUntil = null
+      heroCastEffect = undefined
+      hud()
+      flushRewardChoices()
+      if (s.mode !== 'play' || ui.worldEventChoice) return
     }
     worldEvents?.tick()
     // A reward may have opened during this tick; leave the existing score untouched.
@@ -1026,6 +1114,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       }
     }
     if (relicsEnabled && s.mode === 'play') tickRelicRecovery(s, dt)
+    if (syncLowHealth()) hud()
     if (Math.floor(s.time * 4) !== Math.floor((s.time - dt) * 4)) {
       const liveBoss = s.mobs.find(m => m.type === 'boss' && m.hp > 0)
       const upcoming = arrivalWarning()
@@ -1034,7 +1123,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       if (liveBoss?.bossArtId) audio.prepareBossAttackAudio?.(liveBoss.bossArtId)
       else if (upcoming?.bossId && bosses) audio.prepareBossAttackAudio?.(upcoming.bossId)
       audio.setBossTheme?.(liveBoss && !mythicMusic ? (liveBoss.bossArtId ?? 'abyss-monarch') : null, liveBoss?.bossPhase ?? 1)
-      const phase = liveBoss ? 'boss' : countLivingEnemies(s.mobs, factions?.runtime.enemies) >= 16 ? 'combat' : 'calm'
+      const living = countLivingEnemies(s.mobs, factions?.runtime.enemies)
+      const phase = liveBoss ? 'boss' : living >= 16 ? 'combat' : 'calm'
+      if (!liveBoss && !upcoming && audio.setBattleMood) {
+        const elite = s.mobs.some(m => m.hp > 0 && m.elite) || factions?.runtime.enemies.some(m => m.hp > 0 && m.affix)
+        audio.setBattleMood(elite ? 'elite' : living >= 32 ? 'intense' : living >= 16 ? 'combat' : 'exploration')
+      }
       audio.setCombatIntensity(phase)
       setAdaptiveScore(
         !!mythicMusic || (!(liveBoss && audio.setBossTheme) && !(upcoming && audio.setBossWarning)),
@@ -1058,6 +1152,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       audio.playSfx('deny')
       return false
     }
+    if (heroCastUntil !== null) {
+      deferredWorldEvent ??= id
+      return true
+    }
     ui.worldEventChoice = { event: marker, options: worldEvents.options(id), feedback: null }
     audio.playSfx('scene')
     keys = {}
@@ -1074,6 +1172,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       objectiveRuntime?.resolveEvent(selected, true)
       ui.worldEventChoice = null
       audio.playSfx('upgrade')
+      flushRewardChoices()
     } else {
       audio.playSfx('deny')
       const feedback = outcome === 'retry' ? '獎勵無法領取，請重新選擇'
@@ -1083,7 +1182,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     hud()
   }
 
-  function closeWorldEvent(): void { ui.worldEventChoice = null }
+  function closeWorldEvent(): void { ui.worldEventChoice = null; flushRewardChoices() }
 
   function stageHeroRigAction(direction: number, mode: HeroRigReviewMode): boolean {
     const hero = s.hero
@@ -1181,6 +1280,16 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     hud()
     return true
   }
+
+  function livingStagedEnemyQa(kind: EnemyRigKind): Mob | FactionEnemy | undefined {
+    if (!import.meta.env.DEV || !automaticBattleRigsQa() ||
+        new URLSearchParams(window.location.search).get('es4RigCoverageQa') !== '1' ||
+        !s.hero || s.mode !== 'play') return undefined
+    const actor = stagedEnemyCoverageQa?.get(kind)
+    if (!actor || actor.hp <= 0 || ('kind' in actor ? !factions?.runtime.enemies.includes(actor) : !s.mobs.includes(actor))) return undefined
+    return actor
+  }
+  const enemyReaction = (actor: Mob | FactionEnemy) => Math.max(0, 'kind' in actor ? actor.hitTime ?? 0 : actor.hit)
 
   const testApi: TestApi = {
     get mode() { return s.mode },
@@ -1315,15 +1424,19 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       trySpawnEvent(s, index % 2 ? 'shrine' : 'chest')
       hud()
     },
-    prepareHeroActiveVideo() {
+    prepareHeroActiveVideo(scene = 'combat') {
       const hero = s.hero
       if (!import.meta.env.DEV || typeof window === 'undefined' ||
           new URLSearchParams(window.location.search).get('heroActiveVideoQa') !== '1' ||
-          s.mode !== 'play' || !hero || !heroSpecialization || heroSpecialization.snapshot().cooldown > 0) return false
-      // Place real mobs close enough to demonstrate each actual ability. No artificial VFX,
-      // alternate damage routine, immunity or cooldown bypass. Only the capture setup differs.
+          s.mode !== 'play' || !hero || !heroSpecialization || heroSpecialization.snapshot().cooldown > 0 ||
+          (scene === 'movement' && !heroRigActionQaEnabled())) return false
       s.mobs = []; s.enemyShots = []; factions?.reset()
       s.spawnT = 10
+      // Isolate the locomotion camera from automatic aim after releasing
+      // input. Keyboard/joystick, speed, collision and facing remain live.
+      if (scene === 'movement') return true
+      // Place real mobs close enough to demonstrate each actual ability. No artificial VFX,
+      // alternate damage routine, immunity or cooldown bypass. Only the capture setup differs.
       hero.hp = hero.max
       hero.inv = 0
       hero.attack = 1.2
@@ -1528,6 +1641,74 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         projectiles: state.id === boss.bossArtId ? state.projectiles.length : 0,
         progress: boss.hp > 0 ? 0 : 1 - (boss.deathVisual ?? 0) / total }
     },
+    stageBattleRigCoverageQa(only) {
+      const hero = s.hero
+      if (!import.meta.env.DEV || !automaticBattleRigsQa() ||
+          new URLSearchParams(window.location.search).get('es4RigCoverageQa') !== '1' || !hero || s.mode !== 'play' || !factions) return false
+      const ordinary = ['slime', 'bat', 'goblin', 'golem', 'warlock'] as const
+      if (only && !ordinary.some(type=>type===only) && !Object.hasOwn(ENEMY_DEFINITIONS,only)) return false
+      // Browser fixture only: normal spawn factories and the normal render
+      // loop. A single named mob permits unobstructed pose capture.
+      hero.inv = 30
+      hero.attack = 10000
+      s.spawnT = 10000
+      s.mobs = []
+      s.fallenMobs = []
+      s.enemyShots = []
+      factions.reset()
+      stagedEnemyCoverageQa = undefined
+      const actors = new Map<EnemyRigKind, Mob | FactionEnemy>()
+      let count = 0
+      for (const type of ordinary) {
+        if (only && type !== only) continue
+        const length = s.mobs.length
+        for (let attempt = 0; attempt < 4 && s.mobs.length === length; attempt++)
+          spawnMob(s, undefined, 0, { type, elite: false, angle: attempt * Math.PI / 2 }, 'opening')
+        if (s.mobs.length === length) return false
+        const enemy = s.mobs.at(-1)!
+        actors.set(type, enemy)
+        enemy.x = hero.x + (only ? 135 : (count++ - 2) * 56)
+        enemy.y = hero.y + (only ? 52 : 100)
+      }
+      for (const [i, kind] of (Object.keys(ENEMY_DEFINITIONS) as FactionKind[]).entries()) {
+        if (only && kind !== only) continue
+        const enemy = factions.spawn(s, kind, hero.x + (only ? 135 : (i % 5 - 2) * 56),
+          hero.y + (only ? 52 : -80 - Math.floor(i / 5) * 74))
+        if (!enemy) return false
+        actors.set(kind, enemy)
+      }
+      stagedEnemyCoverageQa = actors
+      return true
+    },
+    enemyRigHitStateQa(kind) {
+      const actor = livingStagedEnemyQa(kind)
+      return actor ? { hp: actor.hp, reaction: enemyReaction(actor), x: actor.x, y: actor.y } : null
+    },
+    captureEnemyRigHitQa(kind) {
+      const hero = s.hero
+      const actor = livingStagedEnemyQa(kind)
+      if (!hero || !actor || enemyReaction(actor) > 0) return null
+      const before = actor.hp
+      const damage = Math.min(actor.max * .08, actor.hp * .05)
+      if ('kind' in actor) factions?.hitFaction(s, actor, damage, hero.x, hero.y, hooks)
+      else hit(s, actor, damage, hooks)
+      return actor.hp > 0 && actor.hp < before ? { before, after: actor.hp } : null
+    },
+    captureEnemyRigDeathQa(kind) {
+      const hero = s.hero
+      const actor = livingStagedEnemyQa(kind)
+      if (!hero || !actor) return false
+      hero.need = Math.max(hero.need, 10000)
+      const damage = Math.max(actor.hp, actor.max) * 10
+      if ('kind' in actor) factions?.hitFaction(s, actor, damage, hero.x, hero.y, hooks)
+      else hit(s, actor, damage, hooks)
+      return actor.hp <= 0
+    },
+    get bossRigAutoQa() { return automaticBattleRigsQa() },
+    get battleRigQa() {
+      return automaticBattleRigsQa() && s.mode === 'play'
+        ? { hero: heroRigPaintFrame === frameDrawn, enemies: { ...enemyRigQa?.painted } } : null
+    },
     get bossRigWideQa() { return import.meta.env.DEV && bossRigQaEnabled() && bossRigFramingModeQa === 'fit' },
     setBossRigWideQa(wide) {
       if (!import.meta.env.DEV || !bossRigQaEnabled()) return false
@@ -1727,6 +1908,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     const assets: RenderAssets = createRenderAssets(art, undefined, false)
     assets.pixiVfx = pixiVfx = createPixiVfxBridge()
     if (import.meta.env.DEV && bossRigQaEnabled()) {
+      const auto = automaticBattleRigsQa()
+      if (auto) assets.autoRigQa = { transform: new WeakMap(), reportHero: () => { heroRigPaintFrame = frameDrawn } }
       const framing = new URLSearchParams(window.location.search).get('es4BossFramingQa')
       bossRigFramingModeQa = framing === 'fit' || framing === 'center' || framing === 'original' ? framing : undefined
       assets.bossRigFramingQa = () => {
@@ -1744,11 +1927,11 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         assets.bossP2MaterialEntryQa = bossP2ArtQaEnabled()
       }
       if (new URLSearchParams(window.location.search).get('es4BossTransformQa') === '1') assets.bossRigFinalTransitionQa = new WeakMap()
-      if (bossRigDeathQaEnabled()) {
-        assets.bossRigDeathQa = boss => bossRigCombatActorQa === boss && bossRigDeathQaEnabled()
+      if (auto || bossRigDeathQaEnabled()) {
+        assets.bossRigDeathQa = boss => auto || (bossRigCombatActorQa === boss && bossRigDeathQaEnabled())
         const params = new URLSearchParams(window.location.search)
-        const early = params.get('es4BossEarlyDefeatRigQa') === '1'
-        const final = params.get('es4BossDefeatRigQa') === '1'
+        const early = auto || params.get('es4BossEarlyDefeatRigQa') === '1'
+        const final = auto || params.get('es4BossDefeatRigQa') === '1'
         if (early || final) assets.bossRigDefeatQa = { early, final, lastPaint: new WeakMap(), choice: new WeakMap() }
       }
       assets.bossP2ArtQa = boss => bossP2ArtActorQa === boss && bossRigQaEnabled()
@@ -1758,8 +1941,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         ? bossRigCandidateQa.id : undefined
     }
     let unmounted = false
-    if (import.meta.env.DEV && directionalAnimationsEnabled() &&
-        new URLSearchParams(window.location.search).get('es4HeroRigQa') === '1') {
+    if (import.meta.env.DEV && automaticBattleRigsQa()) {
+      void import('./render/enemy-skeleton-review').then(({ createEnemyRigReview }) => {
+        if (!unmounted) assets.enemyRigQa = enemyRigQa = createEnemyRigReview()
+      }).catch(error => console.warn('Enemy rig review unavailable', error))
+    }
+    if (import.meta.env.DEV && bossRigQaEnabled() && (automaticBattleRigsQa() || directionalAnimationsEnabled())) {
       void import('./render/hero-skeleton-review').then(({ createHeroSkeletonReview }) => {
         if (!unmounted) assets.heroSkeleton = createHeroSkeletonReview()
       }).catch(error => console.warn('Hero rig review unavailable', error))
@@ -1793,8 +1980,14 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       assets.productionHeroes = loadProductionHeroes()
       if (factions) {
         assets.factionArtwork = loadProductionFactionArt()
-        if (import.meta.env.DEV && typeof window !== 'undefined' &&
-            new URLSearchParams(window.location.search).get('es3FactionDeathQa') === '1') {
+        if (import.meta.env.DEV && automaticBattleRigsQa()) {
+          const factionArtwork = assets.factionArtwork
+          void import('./render/es2/faction-living-review').then(({ armFactionLivingReviewRequests }) => {
+            if (!unmounted) factionLivingReviewControls = armFactionLivingReviewRequests(factionArtwork)
+          }).catch(error => console.warn('Faction living art review unavailable', error))
+        }
+        if (import.meta.env.DEV && (automaticBattleRigsQa() || (typeof window !== 'undefined' &&
+            new URLSearchParams(window.location.search).get('es3FactionDeathQa') === '1'))) {
           void loadFactionDeathReviewArt(assets.factionArtwork).catch(error => console.warn('Faction death review unavailable', error))
         }
       }
@@ -1847,6 +2040,11 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       removeEventListener('resize', resize)
       unlisten()
       bossRigQaFrame = null
+      enemyRigQa = undefined
+      factionLivingReviewControls?.dispose()
+      factionLivingReviewControls = undefined
+      stagedEnemyCoverageQa = undefined
+      heroRigPaintFrame = -1
       bossRigCandidateQa = null
       bossP2ArtActorQa = undefined
       bossP2TitanActorQa = undefined
@@ -2002,20 +2200,29 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     selectJob(job: JobId) { selectHero(job) },
     selectHero,
     activateHeroSpecial() {
-      if (s.mode !== 'play' || ui.settingsOpen || !heroSpecialization) return false
+      if (s.mode !== 'play' || ui.settingsOpen || ui.worldEventChoice || !heroSpecialization) return false
       const actionReview = import.meta.env.DEV && heroRigActionReview?.hero === s.hero &&
         heroRigActionReview.mode === 'special' ? heroRigActionReview : null
       const damageBeforeCast = actionReview ? s.damageDealt : 0
+      const previousCast = heroCastUntil
+      const kind = `hero-${heroSpecialization.id}` as const
+      heroCastUntil = s.time + COMBAT_FX_BY_KIND.get(kind)!.duration
       const activated = heroSpecialization.activate()
-      if (activated && s.hero) {
+      if (!activated) heroCastUntil = previousCast
+      if (activated && s.hero && s.mode === 'play') {
+        heroCastPoseUntil = s.time + HERO_SPECIAL_ANIMATION_SECONDS
         markHeroSpecialAnimation(s.hero, s.worldClock)
         if (actionReview) {
           actionReview.baselineDamage = damageBeforeCast
           actionReview.specialAt = s.worldClock
         }
         // Snapshot the authoritative cast position; a dash/movement cannot drag the effect.
-        emitCombatVfx(effect => contentRegistry.addEffect(s, effect),
-          `hero-${heroSpecialization.id}`, s.hero.x, s.hero.y, { targets: heroSpecialization.castTargets() })
+        heroCastEffect = undefined
+        emitCombatVfx(effect => {
+          if (!contentRegistry.addEffect(s, effect)) return false
+          heroCastEffect = s.content.effects.at(-1)
+          return true
+        }, kind, s.hero.x, s.hero.y, { targets: heroSpecialization.castTargets() })
       }
       if (activated) hud()
       return activated
@@ -2063,6 +2270,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     openSettings,
     closeSettings,
     goMenu: () => {
+      factionLivingReviewControls?.reset()
+      stagedEnemyCoverageQa = undefined
       if (s.mode !== 'menu') audio.playSfx('scene')
       ui.worldEventChoice = null
       ui.worldEventMarkers = []

@@ -1,7 +1,7 @@
 import type { Ctx2D } from './ctx'
 import type { ContactKind } from '../types'
-import normalUrl from '../../assets/es2/production/skills/hit-contact.svg?url'
-import criticalUrl from '../../assets/es2/production/skills/hit-critical.svg?url'
+import normalUrl from '../../assets/es2/production/skills/hit-contact.webp?url'
+import criticalUrl from '../../assets/es2/production/skills/hit-critical.webp?url'
 
 type Contact = 'normal' | 'heavy' | 'critical'
 type ContactArt = Contact | ContactKind
