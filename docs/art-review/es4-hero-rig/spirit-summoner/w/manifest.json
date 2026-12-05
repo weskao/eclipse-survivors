@@ -42,56 +42,64 @@
       "angles": {
         "run": [
           [
-            0.0,
-            0.22842886
+            0,
+            0.48006217
           ],
           [
-            0.08333333333333333,
-            0.3249156
+            0.07,
+            0.66242851
           ],
           [
-            0.16666666666666666,
-            0.5468893
+            0.14,
+            0.79975489
           ],
           [
-            0.25,
-            0.72218702
+            0.21,
+            0.86849675
           ],
           [
-            0.3333333333333333,
-            0.72304289
+            0.27,
+            0.86388796
           ],
           [
-            0.4166666666666667,
-            0.51133766
+            0.34,
+            0.78653469
+          ],
+          [
+            0.42,
+            0.57623254
           ],
           [
             0.5,
-            0.4612538
+            0.50454184
           ],
           [
-            0.5833333333333334,
-            0.39038482
+            0.57,
+            0.65985073
           ],
           [
-            0.6666666666666666,
-            0.31802072
+            0.64,
+            0.54958358
           ],
           [
-            0.75,
-            0.1808636
+            0.71,
+            0.3222651
           ],
           [
-            0.8333333333333334,
-            0.25318047
+            0.77,
+            0.01971747
           ],
           [
-            0.9166666666666666,
-            0.21427503
+            0.84,
+            0.06255351
           ],
           [
-            1.0,
-            0.22842886
+            0.92,
+            0.25175773
+          ],
+          [
+            1,
+            0.48006217
           ]
         ],
         "cast": [
@@ -486,56 +494,64 @@
       "angles": {
         "run": [
           [
-            0.0,
-            -0.59481499
+            0,
+            -0.99749411
           ],
           [
-            0.08333333333333333,
-            -0.74005303
+            0.07,
+            -1.13366656
           ],
           [
-            0.16666666666666666,
-            -0.94622417
+            0.14,
+            -1.1710868
           ],
           [
-            0.25,
-            -0.91533452
+            0.21,
+            -1.09510132
           ],
           [
-            0.3333333333333333,
-            -0.62904848
+            0.27,
+            -0.94433239
           ],
           [
-            0.4166666666666667,
-            -0.12187745
+            0.34,
+            -0.68064366
+          ],
+          [
+            0.42,
+            -0.22472602
           ],
           [
             0.5,
-            -0.06347471
+            -0.08644936
           ],
           [
-            0.5833333333333334,
-            -0.06421269
+            0.57,
+            -0.65435875
           ],
           [
-            0.6666666666666666,
-            -0.05990229
+            0.64,
+            -0.79471673
           ],
           [
-            0.75,
-            -0.00645967
+            0.71,
+            -0.73408424
           ],
           [
-            0.8333333333333334,
-            -0.38849655
+            0.77,
+            -0.47305909
           ],
           [
-            0.9166666666666666,
-            -0.49964815
+            0.84,
+            -0.53470764
           ],
           [
-            1.0,
-            -0.59481499
+            0.92,
+            -0.76592794
+          ],
+          [
+            1,
+            -0.99749411
           ]
         ],
         "cast": [
@@ -2408,56 +2424,64 @@
       "angles": {
         "run": [
           [
-            0.0,
-            0.54402288
+            0,
+            0.69434791
           ],
           [
-            0.08333333333333333,
-            0.38057126
+            0.07,
+            0.70377475
           ],
           [
-            0.16666666666666666,
-            0.28181724
+            0.14,
+            0.56516791
           ],
           [
-            0.25,
-            0.18676513
+            0.21,
+            0.33494698
           ],
           [
-            0.3333333333333333,
-            0.27326579
+            0.27,
+            0.07217789
           ],
           [
-            0.4166666666666667,
-            0.2284275
+            0.34,
+            0.10535706
+          ],
+          [
+            0.42,
+            0.26535102
           ],
           [
             0.5,
-            0.25745745
+            0.47642245
           ],
           [
-            0.5833333333333334,
-            0.47347426
+            0.57,
+            0.65052917
           ],
           [
-            0.6666666666666666,
-            0.7004519
+            0.64,
+            0.7846517
           ],
           [
-            0.75,
-            0.84639089
+            0.71,
+            0.85609693
           ],
           [
-            0.8333333333333334,
-            0.82954593
+            0.77,
+            0.86165929
           ],
           [
-            0.9166666666666666,
-            0.65455377
+            0.84,
+            0.81613383
           ],
           [
-            1.0,
-            0.54402288
+            0.92,
+            0.73211167
+          ],
+          [
+            1,
+            0.69434791
           ]
         ],
         "cast": [
@@ -2852,56 +2876,64 @@
       "angles": {
         "run": [
           [
-            0.0,
-            -0.10370262
+            0,
+            -0.52937819
           ],
           [
-            0.08333333333333333,
-            -0.01269848
+            0.07,
+            -0.8507837
           ],
           [
-            0.16666666666666666,
-            -0.00161176
+            0.14,
+            -0.95453432
           ],
           [
-            0.25,
-            -0.01761814
+            0.21,
+            -0.90303472
           ],
           [
-            0.3333333333333333,
-            -0.46910261
+            0.27,
+            -0.7227684
           ],
           [
-            0.4166666666666667,
-            -0.61375033
+            0.34,
+            -0.76728022
+          ],
+          [
+            0.42,
+            -0.94301833
           ],
           [
             0.5,
-            -0.74706959
+            -1.13515109
           ],
           [
-            0.5833333333333334,
-            -1.04293912
+            0.57,
+            -1.24676823
           ],
           [
-            0.6666666666666666,
-            -1.17849857
+            0.64,
+            -1.26974882
           ],
           [
-            0.75,
-            -1.06809025
+            0.71,
+            -1.19291523
           ],
           [
-            0.8333333333333334,
-            -0.70404337
+            0.77,
+            -1.05743498
           ],
           [
-            0.9166666666666666,
-            -0.25580088
+            0.84,
+            -0.84723183
           ],
           [
-            1.0,
-            -0.10370262
+            0.92,
+            -0.60895013
+          ],
+          [
+            1,
+            -0.52937819
           ]
         ],
         "cast": [
@@ -6085,55 +6117,55 @@
         "run": [
           [
             0.0,
-            -0.01893872
+            -0.00876352
           ],
           [
             0.08333333333333333,
-            -0.00251429
+            1.683e-05
           ],
           [
             0.16666666666666666,
-            -0.01810649
+            -0.00724551
           ],
           [
             0.25,
-            -0.01443098
+            -0.01283363
           ],
           [
             0.3333333333333333,
-            0.00352108
+            -0.01561712
           ],
           [
             0.4166666666666667,
-            0.00474562
+            -0.01576136
           ],
           [
             0.5,
-            -0.02824738
+            -0.01779365
           ],
           [
             0.5833333333333334,
-            -0.0462335
+            -0.04608975
           ],
           [
             0.6666666666666666,
-            -0.04382175
+            -0.0657065
           ],
           [
             0.75,
-            -0.047553
+            -0.07115337
           ],
           [
             0.8333333333333334,
-            -0.03710505
+            -0.04849371
           ],
           [
             0.9166666666666666,
-            -0.02391688
+            -0.02147842
           ],
           [
             1.0,
-            -0.01893872
+            -0.00876352
           ]
         ],
         "cast": [
@@ -6879,7 +6911,7 @@
       1792
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Existing exact W idle cell of src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp supplied as the identity reference. Independently authored project motion source src/assets/es2/production/heroes/spirit-summoner/candidates/w-2026-11-25-batch-13/source.webp SHA-256 6df054b20ba090864510ae31b251053451a9094cb8f54bbaa4a669d94bbd87b8 was inspected to verify orientation; no mirrored art. Independent true left-facing west profile ImageGen body crops 5bca1551-3aeb-4aa4-8f49-3a2fa929b6bc SHA-256 05b1694d1a2e15db6d64c5af2ca00afe6598fef05d35dea576cb43c1d5deaf6b and reused matching icy-blue staff b2be6990-2f54-4561-b3b9-aef73a3caf0a SHA-256 24a7d32d630f5450fa4d5f3874f9651d3d4afe549d2c26d422c9897e6109940d. Original-pixel native alpha isolation, all draw sizing applies only in game. Anatomically right staff socket, with two or more rigid slices overlapping 4 px in unscaled source and hidden initial seam under the closed grip. Companion, attack and full motion remain separate. This is an exact-facing idle review only. The generated straight lower torso cut is tapered at the garment folds to avoid a rectangular costume seam; native pixel color is untouched. Exact ordinary W running rehearsed against the authored legacy movement study src/assets/es2/production/heroes/spirit-summoner/candidates/w-2026-11-25-batch-13/source.webp SHA-256 6df054b20ba090864510ae31b251053451a9094cb8f54bbaa4a669d94bbd87b8. Both original native legs are independently divided at knee centers with 32\u201340 corresponding source-pixel overlap under the forward lace or drape. Two alternating nine-key local hip/knee/cloth curves and native heel contact sockets follow the engine gait phase, with head compensation and a loose right-gripped crystalline rod. All existing idle art stays native and pixel-aligned. No companion, aura, or baked weapon effect. Combat and other poses continue to use existing fallback. Exact W basic cast projects the right icy staff forward in true profile and lightly braces with the nearer empty left wrist. Q hoists the anatomically right staff toward vertical again while the free left sleeve folds up across the chest rather than copying the front-facing open arc. Both original staff source sections remain rigid on the same anatomical right grip. Original native pixels, atlas packing, idle/run and all Battle-owned bolt, companion, Q and audio effects are unchanged. Natural Battle retarget: canonical-scale canvas calibration without bitmap resampling, softened planted gait and contact recoil, joined prep/release, independently authored casting roles and rigid right-hand implement. Spirit Summoner uses a deliberate free-sleeve spirit cue with the icy staff held steady; the wisp remains an independent game effect. Gameplay timings, hitboxes, effects, all native atlas bytes and review status are unchanged. Contour-measured nonpainting train contacts preserve the ground plane under the long robe during a fall; no collision, hero feet timing or amount of cloth painted changes. Follow-up footfall authoring: alternate two anatomical boot contacts with knee flexion on swing; keep the loose train out of unsupported run phases. Spirit Summoner lifts the free sleeve to cue the wisp while resting the staff at the original grip. Uses the same native painted source and leaves gameplay timing untouched. Octant continuity fit: match near/far crown-to-boot scale and the apparent torso proportions of the original silver summoner; staff, silk train and independent spirit effects are not body scale controls. Canvas locomotion fit: phase-locked alternating stance and toe clearance, stronger travel-aligned body lean and a rigid wrist-led staff swing. Rear/front limb foreshortening leaves costume pixels and hand identity intact; no gameplay changes. Staff-use pass: measured nonvertical carry axis in all eight run directions; pose-owned rigid grip, matched preparation/release boundaries, no texture or gameplay changes. Spirit Summoner raises the icy crystal with the staff, cues the spirit with the free palm, then traces a sustained up-and-down invocation for Q. The teal basic projectile starts visually from the staff gem while its world trajectory remains unchanged.",
+    "sourceNote": "Existing exact W idle cell of src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp supplied as the identity reference. Independently authored project motion source src/assets/es2/production/heroes/spirit-summoner/candidates/w-2026-11-25-batch-13/source.webp SHA-256 6df054b20ba090864510ae31b251053451a9094cb8f54bbaa4a669d94bbd87b8 was inspected to verify orientation; no mirrored art. Independent true left-facing west profile ImageGen body crops 5bca1551-3aeb-4aa4-8f49-3a2fa929b6bc SHA-256 05b1694d1a2e15db6d64c5af2ca00afe6598fef05d35dea576cb43c1d5deaf6b and reused matching icy-blue staff b2be6990-2f54-4561-b3b9-aef73a3caf0a SHA-256 24a7d32d630f5450fa4d5f3874f9651d3d4afe549d2c26d422c9897e6109940d. Original-pixel native alpha isolation, all draw sizing applies only in game. Anatomically right staff socket, with two or more rigid slices overlapping 4 px in unscaled source and hidden initial seam under the closed grip. Companion, attack and full motion remain separate. This is an exact-facing idle review only. The generated straight lower torso cut is tapered at the garment folds to avoid a rectangular costume seam; native pixel color is untouched. Exact ordinary W running rehearsed against the authored legacy movement study src/assets/es2/production/heroes/spirit-summoner/candidates/w-2026-11-25-batch-13/source.webp SHA-256 6df054b20ba090864510ae31b251053451a9094cb8f54bbaa4a669d94bbd87b8. Both original native legs are independently divided at knee centers with 32–40 corresponding source-pixel overlap under the forward lace or drape. Two alternating nine-key local hip/knee/cloth curves and native heel contact sockets follow the engine gait phase, with head compensation and a loose right-gripped crystalline rod. All existing idle art stays native and pixel-aligned. No companion, aura, or baked weapon effect. Combat and other poses continue to use existing fallback. Exact W basic cast projects the right icy staff forward in true profile and lightly braces with the nearer empty left wrist. Q hoists the anatomically right staff toward vertical again while the free left sleeve folds up across the chest rather than copying the front-facing open arc. Both original staff source sections remain rigid on the same anatomical right grip. Original native pixels, atlas packing, idle/run and all Battle-owned bolt, companion, Q and audio effects are unchanged. Natural Battle retarget: canonical-scale canvas calibration without bitmap resampling, softened planted gait and contact recoil, joined prep/release, independently authored casting roles and rigid right-hand implement. Spirit Summoner uses a deliberate free-sleeve spirit cue with the icy staff held steady; the wisp remains an independent game effect. Gameplay timings, hitboxes, effects, all native atlas bytes and review status are unchanged. Contour-measured nonpainting train contacts preserve the ground plane under the long robe during a fall; no collision, hero feet timing or amount of cloth painted changes. Follow-up footfall authoring: alternate two anatomical boot contacts with knee flexion on swing; keep the loose train out of unsupported run phases. Spirit Summoner lifts the free sleeve to cue the wisp while resting the staff at the original grip. Uses the same native painted source and leaves gameplay timing untouched. Octant continuity fit: match near/far crown-to-boot scale and the apparent torso proportions of the original silver summoner; staff, silk train and independent spirit effects are not body scale controls. Canvas locomotion fit: phase-locked alternating stance and toe clearance, stronger travel-aligned body lean and a rigid wrist-led staff swing. Rear/front limb foreshortening leaves costume pixels and hand identity intact; no gameplay changes. Staff-use pass: measured nonvertical carry axis in all eight run directions; pose-owned rigid grip, matched preparation/release boundaries, no texture or gameplay changes. Spirit Summoner raises the icy crystal with the staff, cues the spirit with the free palm, then traces a sustained up-and-down invocation for Q. The teal basic projectile starts visually from the staff gem while its world trajectory remains unchanged.",
     "authoredBodyBounds": [
       40.54255319148936,
       32.64150943396226,
@@ -6918,7 +6950,8 @@
         "evidence": "Exact atlas and pose track fingerprints verified in actual Battle on guarded desktop and portrait WebKit. No production promotion."
       }
     ],
-    "spiritSummonerHeadRunFit": "Normalize visible hair/crown volume by facing, as one surface across native strips. Offset the free arm and staff arm in the distance-driven stride; waist train follows the delayed step without detaching at the seams."
+    "spiritSummonerHeadRunFit": "Normalize visible hair/crown volume by facing, as one surface across native strips. Offset the free arm and staff arm in the distance-driven stride; waist train follows the delayed step without detaching at the seams.",
+    "runFootPlant": "Authored knee flex and sole translation fitted to the Battle distance clock through each 0.27-cycle stance. Torso and staff tracks retain their phase."
   },
   "atlas": [
     1021,
