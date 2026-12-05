@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { createHeroSkeleton, type HeroRigClip } from './hero-skeleton'
+import { createDirectionalReviewRun } from './hero-run-projection'
 import { createFakeCtx } from './fakes'
 import type { HeroAnimation } from './animation'
 
@@ -60,6 +61,29 @@ describe('Ranger bow draw and recovery authoring', () => {
 })
 
 describe('Ranger eight-facing scale and foot origin', () => {
+  it.each(facings)('%s retains both arm and leg chains, including hidden joints', (facing) => {
+    const { bones } = rangerFacing(facing)
+    const children = (parent: number, role: HeroRigClip['bones'][number]['role']) =>
+      bones.flatMap((bone, index) => bone.parent === parent && bone.role === role ? [index] : [])
+    const [torso] = children(-1, 'torso')
+    expect(children(torso!, 'head')).toHaveLength(1)
+    for (const [upper, lower, end] of [
+      ['thigh', 'shin', 'foot'], ['weapon-arm', 'forearm', 'weapon'],
+    ] as const) {
+      const joints = children(torso!, upper)
+      expect(joints).toHaveLength(2)
+      expect(joints.map(i => bones[i]!.side).sort()).toEqual([0, 1])
+      for (const joint of joints) {
+        const elbowOrKnee = children(joint, lower)
+        expect(elbowOrKnee).toHaveLength(1)
+        expect(bones[elbowOrKnee[0]!]!.side).toBe(bones[joint]!.side)
+        const [socket] = children(elbowOrKnee[0]!, end)
+        expect(socket).toBeDefined()
+        expect(bones[socket!]!.rect).toBeUndefined()
+      }
+    }
+  })
+
   it('keeps the hood-to-sole stature and physical support plane aligned', () => {
     const contacts: number[] = []
     const heights: number[] = []
@@ -83,6 +107,81 @@ describe('Ranger eight-facing scale and foot origin', () => {
     expect(Math.max(...heights) - Math.min(...heights)).toBeLessThan(2)
     expect(Math.max(...contacts) - Math.min(...contacts)).toBeLessThan(.1)
     expect(contacts.every(height => height > 3.35 && height < 3.65)).toBe(true)
+  })
+})
+
+describe('Ranger planted run contacts', () => {
+  function sampleRun(facing: typeof facings[number]) {
+    const clip = rangerFacing(facing)
+    const painted = clip.bones.filter(b => b.rect)
+    const legs = clip.bones.filter(b => b.role === 'foot' && !b.rect).map(sole => {
+      const shin = clip.bones[sole.parent]!
+      return { sole, shin, thigh: clip.bones[shin.parent]! }
+    })
+    const image = { complete: true, naturalWidth: clip.atlas[0], naturalHeight: clip.atlas[1] } as HTMLImageElement
+    const rig = createHeroSkeleton([{ ...clip, url: 'ranger-run' }], true, () => image,
+      { directionalReviewRun: createDirectionalReviewRun })
+    const sx = clip.display[0] / clip.reference[0], sy = clip.display[1] / clip.reference[1]
+    return {
+      legs,
+      paint(phase: number) {
+        const { ctx } = createFakeCtx()
+        const moves = vi.spyOn(ctx, 'translate')
+        const turns = vi.spyOn(ctx, 'rotate')
+        const depth = new Map<number, number>()
+        ctx.scale = (_x, y) => { depth.set(moves.mock.calls.length - 2, y) }
+        expect(rig.draw(ctx, 'ranger', {
+          pose: 'run', phase, frame: Math.floor(phase * 10), count: 10,
+          direction: clip.direction, reducedMotion: false,
+        }, phase, true)).toBe(true)
+        const [baseX, baseY] = moves.mock.calls[0]!
+        return legs.map(({ sole, shin, thigh }) => {
+          const shinIndex = painted.indexOf(shin)
+          const [x, y] = moves.mock.calls[shinIndex + 1]!
+          const turn = turns.mock.calls[shinIndex]![0]
+          const dx = sole.pivot[0] - shin.pivot[0]
+          const dy = (sole.pivot[1] - shin.pivot[1]) * (depth.get(shinIndex) ?? 1)
+          const fx = shin.pivot[0] - thigh.pivot[0]
+          const fy = shin.pivot[1] - thigh.pivot[1]
+          const knee = turn - turns.mock.calls[painted.indexOf(thigh)]![0] +
+            Math.atan2(dy, dx) - Math.atan2(fy, fx)
+          return {
+            x: baseX + (x + Math.cos(turn) * dx - Math.sin(turn) * dy) * sx,
+            y: baseY + (y + Math.sin(turn) * dx + Math.cos(turn) * dy) * sy,
+            knee,
+          }
+        })
+      },
+    }
+  }
+
+  it.each(facings)('%s keeps each planted sole within 1.5 CSS px in world space', (facing) => {
+    const { legs, paint } = sampleRun(facing)
+    const direction = facings.indexOf(facing)
+    const angle = direction * Math.PI / 4
+    for (const [i, { shin }] of legs.entries()) {
+      const sideProfile = facing === 'e' || facing === 'w'
+      const strike = (sideProfile ? 1 - shin.side! : shin.side!) * .5
+      const samples = Array.from({ length: 27 }, (_, step) => {
+        const phase = step / 100
+        const { x, y } = paint(strike + phase)[i]!
+        const traveled = phase * 36 * Math.PI // Engine distance for one complete stride.
+        return [x + Math.cos(angle) * traveled, y + Math.sin(angle) * traveled] as const
+      })
+      for (const [x, y] of samples) {
+        const drift = Math.max(...samples.map(([a, b]) => Math.hypot(a - x, b - y)))
+        expect(drift, `${facing} side ${shin.side}`).toBeLessThan(1.5)
+      }
+    }
+  })
+
+  it.each([['e', 1], ['w', -1]] as const)('%s never reverses either knee through straight', (facing, sign) => {
+    const { paint } = sampleRun(facing)
+    for (let step = 0; step <= 100; step++) {
+      for (const { knee } of paint(step / 100)) {
+        expect(sign * knee, `${facing} phase ${step / 100}`).toBeGreaterThanOrEqual(-.00001)
+      }
+    }
   })
 })
 
