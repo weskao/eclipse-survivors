@@ -31,7 +31,7 @@
   "bones": [
     {
       "name": "cape",
-      "parent": 7,
+      "parent": 5,
       "role": "cloth",
       "pivot": [
         215,
@@ -501,7 +501,7 @@
     },
     {
       "name": "l-shin",
-      "parent": 3,
+      "parent": 2,
       "role": "shin",
       "pivot": [
         233.04109589041096,
@@ -512,56 +512,64 @@
       "angles": {
         "run": [
           [
-            0.0,
-            0.0106547
+            0,
+            1.2049266
           ],
           [
-            0.08333333333333333,
-            0.51958529
+            0.07,
+            1.2883779
           ],
           [
-            0.16666666666666666,
-            0.55106673
+            0.14,
+            1.3114175
           ],
           [
-            0.25,
-            0.55109323
+            0.21,
+            1.2762525
           ],
           [
-            0.3333333333333333,
-            0.55949381
+            0.27,
+            1.19943
           ],
           [
-            0.4166666666666667,
-            0.35449376
+            0.36,
+            1.005201
+          ],
+          [
+            0.43,
+            0.8107569
           ],
           [
             0.5,
-            0.2293052
+            0.6502152
           ],
           [
-            0.5833333333333334,
-            0.32795464
+            0.57,
+            0.6728016
           ],
           [
-            0.6666666666666666,
-            0.26388625
+            0.64,
+            0.6757384
           ],
           [
-            0.75,
-            0.24256787
+            0.71,
+            0.6849634
           ],
           [
-            0.8333333333333334,
-            0.12747236
+            0.77,
+            0.6680659
           ],
           [
-            0.9166666666666666,
-            -0.02447772
+            0.86,
+            0.8759113
           ],
           [
-            1.0,
-            0.0106547
+            0.93,
+            1.0618965
+          ],
+          [
+            1,
+            1.2049266
           ]
         ],
         "dash": [
@@ -869,6 +877,36 @@
             1,
             0.0
           ]
+        ],
+        "victory": [
+          [
+            0,
+            0.0
+          ],
+          [
+            0.14,
+            0.01392
+          ],
+          [
+            0.29,
+            0.04408
+          ],
+          [
+            0.45,
+            0.058
+          ],
+          [
+            0.62,
+            0.04176
+          ],
+          [
+            0.82,
+            0.0116
+          ],
+          [
+            1,
+            0.0
+          ]
         ]
       },
       "origin": [
@@ -902,235 +940,8 @@
       ]
     },
     {
-      "name": "l-lift",
-      "parent": 7,
-      "role": "thigh",
-      "pivot": [
-        165,
-        327
-      ],
-      "side": 1,
-      "motion": 0,
-      "angles": {
-        "run": [
-          [
-            0.0,
-            -0.06260112
-          ],
-          [
-            0.08333333333333333,
-            -0.09021423
-          ],
-          [
-            0.16666666666666666,
-            -0.09365423
-          ],
-          [
-            0.25,
-            -0.07040098
-          ],
-          [
-            0.3333333333333333,
-            -0.0334634
-          ],
-          [
-            0.4166666666666667,
-            0.0112566
-          ],
-          [
-            0.5,
-            0.05783328
-          ],
-          [
-            0.5833333333333334,
-            0.07709361
-          ],
-          [
-            0.6666666666666666,
-            0.06849361
-          ],
-          [
-            0.75,
-            0.03523454
-          ],
-          [
-            0.8333333333333334,
-            -0.00466464
-          ],
-          [
-            0.9166666666666666,
-            -0.03734464
-          ],
-          [
-            1.0,
-            -0.06260112
-          ]
-        ],
-        "dash": [
-          [
-            0,
-            0.0
-          ],
-          [
-            0.12,
-            0.01834105
-          ],
-          [
-            0.17,
-            0.02598316
-          ],
-          [
-            0.25,
-            0.03816
-          ],
-          [
-            0.38,
-            0.05792
-          ],
-          [
-            0.47,
-            0.06682824
-          ],
-          [
-            0.57,
-            0.07407529
-          ],
-          [
-            0.66,
-            0.06034947
-          ],
-          [
-            0.78,
-            0.03872
-          ],
-          [
-            0.86,
-            0.02464
-          ],
-          [
-            0.94,
-            0.01056
-          ],
-          [
-            1,
-            0.0
-          ]
-        ],
-        "hurt": [
-          [
-            0,
-            -0.022
-          ],
-          [
-            0.04,
-            -0.02037838
-          ],
-          [
-            0.075,
-            -0.01894845
-          ],
-          [
-            0.12,
-            -0.01662887
-          ],
-          [
-            0.17,
-            -0.01405155
-          ],
-          [
-            0.23,
-            -0.00930088
-          ],
-          [
-            0.28,
-            -0.00531858
-          ],
-          [
-            0.35,
-            -0.00176471
-          ],
-          [
-            0.385,
-            -4.902e-05
-          ],
-          [
-            0.4375,
-            0.0
-          ],
-          [
-            1,
-            0.0
-          ]
-        ],
-        "death": [
-          [
-            0,
-            0
-          ],
-          [
-            0.13,
-            0.013
-          ],
-          [
-            0.29,
-            0.041
-          ],
-          [
-            0.48,
-            0.069
-          ],
-          [
-            0.69,
-            0.084
-          ],
-          [
-            0.84,
-            0.091
-          ],
-          [
-            0.93,
-            0.095
-          ],
-          [
-            1,
-            0.095
-          ]
-        ],
-        "victory": [
-          [
-            0,
-            -0.004
-          ],
-          [
-            0.15,
-            -0.008
-          ],
-          [
-            0.3,
-            -0.016
-          ],
-          [
-            0.46,
-            -0.014
-          ],
-          [
-            0.65,
-            -0.007
-          ],
-          [
-            0.83,
-            -0.003
-          ],
-          [
-            1,
-            -0.004
-          ]
-        ]
-      }
-    },
-    {
       "name": "l-leg",
-      "parent": 2,
+      "parent": 5,
       "role": "thigh",
       "pivot": [
         232,
@@ -1141,56 +952,64 @@
       "angles": {
         "run": [
           [
-            0.0,
-            0.15388129
+            0,
+            -0.6548196
           ],
           [
-            0.08333333333333333,
-            -0.12044706
+            0.07,
+            -0.7951691
           ],
           [
-            0.16666666666666666,
-            -0.18691236
+            0.14,
+            -0.9002585
           ],
           [
-            0.25,
-            -0.34038354
+            0.21,
+            -0.9553395
           ],
           [
-            0.3333333333333333,
-            -0.47331815
+            0.27,
+            -0.9577822
           ],
           [
-            0.4166666666666667,
-            -0.50212584
+            0.36,
+            -0.8889927
+          ],
+          [
+            0.43,
+            -0.7952394
           ],
           [
             0.5,
-            -0.49225303
+            -0.710042
           ],
           [
-            0.5833333333333334,
-            -0.52926654
+            0.57,
+            -0.613158
           ],
           [
-            0.6666666666666666,
-            -0.37147518
+            0.64,
+            -0.4957085
           ],
           [
-            0.75,
-            -0.23512355
+            0.71,
+            -0.3700799
           ],
           [
-            0.8333333333333334,
-            -0.06883101
+            0.77,
+            -0.242432
           ],
           [
-            0.9166666666666666,
-            0.09361235
+            0.86,
+            -0.3562353
           ],
           [
-            1.0,
-            0.15388129
+            0.93,
+            -0.5003576
+          ],
+          [
+            1,
+            -0.6548196
           ]
         ],
         "dash": [
@@ -1200,43 +1019,43 @@
           ],
           [
             0.12,
-            -0.04224
+            -0.02389895
           ],
           [
             0.17,
-            -0.05984
+            -0.03385684
           ],
           [
             0.25,
-            -0.08488
+            -0.04672
           ],
           [
             0.38,
-            -0.12388
+            -0.06596
           ],
           [
             0.47,
-            -0.14375059
+            -0.07692235
           ],
           [
             0.57,
-            -0.16186824
+            -0.08779295
           ],
           [
             0.66,
-            -0.13292632
+            -0.07257685
           ],
           [
             0.78,
-            -0.08669913
+            -0.04797913
           ],
           [
             0.86,
-            -0.05517217
+            -0.03053217
           ],
           [
             0.94,
-            -0.02364522
+            -0.01308522
           ],
           [
             1,
@@ -1246,39 +1065,39 @@
         "hurt": [
           [
             0,
-            0.097
+            0.075
           ],
           [
             0.04,
-            0.08781081
+            0.06743243
           ],
           [
             0.075,
-            0.07968041
+            0.06073196
           ],
           [
             0.12,
-            0.06529897
+            0.0486701
           ],
           [
             0.17,
-            0.04931959
+            0.03526804
           ],
           [
             0.23,
-            0.03229204
+            0.02299116
           ],
           [
             0.28,
-            0.01813274
+            0.01281416
           ],
           [
             0.35,
-            0.006
+            0.00423529
           ],
           [
             0.385,
-            0.00016667
+            0.00011765
           ],
           [
             0.4375,
@@ -1296,61 +1115,61 @@
           ],
           [
             0.13,
-            0.058
+            0.071
           ],
           [
             0.29,
-            0.096
+            0.137
           ],
           [
             0.48,
-            0.135
+            0.204
           ],
           [
             0.69,
-            0.16
+            0.244
           ],
           [
             0.84,
-            0.169
+            0.26
           ],
           [
             0.93,
-            0.176
+            0.271
           ],
           [
             1,
-            0.176
+            0.271
           ]
         ],
         "victory": [
           [
             0,
-            0.006
+            -0.0
           ],
           [
-            0.15,
-            0.011
+            0.14,
+            -0.01044
           ],
           [
-            0.3,
-            0.019
+            0.29,
+            -0.03306
           ],
           [
-            0.46,
-            0.017
+            0.45,
+            -0.0435
           ],
           [
-            0.65,
-            0.01
+            0.62,
+            -0.03132
           ],
           [
-            0.83,
-            0.005
+            0.82,
+            -0.0087
           ],
           [
             1,
-            0.006
+            -0.0
           ]
         ],
         "windup": [
@@ -1562,7 +1381,7 @@
     },
     {
       "name": "r-shin",
-      "parent": 6,
+      "parent": 4,
       "role": "shin",
       "pivot": [
         291.99375,
@@ -1573,56 +1392,64 @@
       "angles": {
         "run": [
           [
-            0.0,
-            0.41925093
+            0,
+            0.6025567
           ],
           [
-            0.08333333333333333,
-            0.44770919
+            0.07,
+            0.6587289
           ],
           [
-            0.16666666666666666,
-            0.23521363
+            0.14,
+            0.6876092
           ],
           [
-            0.25,
-            0.20875853
+            0.21,
+            0.7102757
           ],
           [
-            0.3333333333333333,
-            0.09798853
+            0.27,
+            0.7056273
           ],
           [
-            0.4166666666666667,
-            -0.13210653
+            0.36,
+            0.8715455
+          ],
+          [
+            0.43,
+            1.037465
           ],
           [
             0.5,
-            -0.12908022
+            1.1708122
           ],
           [
-            0.5833333333333334,
-            0.43023176
+            0.57,
+            1.2469217
           ],
           [
-            0.6666666666666666,
-            0.45594635
+            0.64,
+            1.259281
           ],
           [
-            0.75,
-            0.45766286
+            0.71,
+            1.2095603
           ],
           [
-            0.8333333333333334,
-            0.52330995
+            0.77,
+            1.1205656
           ],
           [
-            0.9166666666666666,
-            0.38988992
+            0.86,
+            0.9189776
           ],
           [
-            1.0,
-            0.41925093
+            0.93,
+            0.7360586
+          ],
+          [
+            1,
+            0.6025567
           ]
         ],
         "dash": [
@@ -1930,6 +1757,36 @@
             1,
             0.0
           ]
+        ],
+        "victory": [
+          [
+            0,
+            0.0
+          ],
+          [
+            0.14,
+            0.01848
+          ],
+          [
+            0.29,
+            0.044
+          ],
+          [
+            0.45,
+            0.03388
+          ],
+          [
+            0.62,
+            0.01804
+          ],
+          [
+            0.82,
+            0.00396
+          ],
+          [
+            1,
+            0.0
+          ]
         ]
       },
       "origin": [
@@ -1963,233 +1820,6 @@
       ]
     },
     {
-      "name": "r-lift",
-      "parent": 7,
-      "role": "thigh",
-      "pivot": [
-        349,
-        325
-      ],
-      "side": 0,
-      "motion": 0,
-      "angles": {
-        "run": [
-          [
-            0.0,
-            -0.05783328
-          ],
-          [
-            0.08333333333333333,
-            -0.07709361
-          ],
-          [
-            0.16666666666666666,
-            -0.06849361
-          ],
-          [
-            0.25,
-            -0.03523454
-          ],
-          [
-            0.3333333333333333,
-            0.00466464
-          ],
-          [
-            0.4166666666666667,
-            0.03734464
-          ],
-          [
-            0.5,
-            0.06260112
-          ],
-          [
-            0.5833333333333334,
-            0.09021423
-          ],
-          [
-            0.6666666666666666,
-            0.09365423
-          ],
-          [
-            0.75,
-            0.07040098
-          ],
-          [
-            0.8333333333333334,
-            0.0334634
-          ],
-          [
-            0.9166666666666666,
-            -0.0112566
-          ],
-          [
-            1.0,
-            -0.05783328
-          ]
-        ],
-        "dash": [
-          [
-            0,
-            0.0
-          ],
-          [
-            0.12,
-            0.00889263
-          ],
-          [
-            0.17,
-            0.01259789
-          ],
-          [
-            0.25,
-            0.01936
-          ],
-          [
-            0.38,
-            0.0308
-          ],
-          [
-            0.47,
-            0.03654588
-          ],
-          [
-            0.57,
-            0.04172235
-          ],
-          [
-            0.66,
-            0.03297684
-          ],
-          [
-            0.78,
-            0.01936
-          ],
-          [
-            0.86,
-            0.01232
-          ],
-          [
-            0.94,
-            0.00528
-          ],
-          [
-            1,
-            0.0
-          ]
-        ],
-        "hurt": [
-          [
-            0,
-            -0.018
-          ],
-          [
-            0.04,
-            -0.01583784
-          ],
-          [
-            0.075,
-            -0.01393814
-          ],
-          [
-            0.12,
-            -0.01115464
-          ],
-          [
-            0.17,
-            -0.00806186
-          ],
-          [
-            0.23,
-            -0.0059115
-          ],
-          [
-            0.28,
-            -0.00414159
-          ],
-          [
-            0.35,
-            -0.00141176
-          ],
-          [
-            0.385,
-            -3.922e-05
-          ],
-          [
-            0.4375,
-            0.0
-          ],
-          [
-            1,
-            0.0
-          ]
-        ],
-        "death": [
-          [
-            0,
-            0
-          ],
-          [
-            0.13,
-            -0.014
-          ],
-          [
-            0.29,
-            -0.032
-          ],
-          [
-            0.48,
-            -0.054
-          ],
-          [
-            0.69,
-            -0.088
-          ],
-          [
-            0.84,
-            -0.103
-          ],
-          [
-            0.93,
-            -0.108
-          ],
-          [
-            1,
-            -0.108
-          ]
-        ],
-        "victory": [
-          [
-            0,
-            0.004
-          ],
-          [
-            0.15,
-            0.009
-          ],
-          [
-            0.3,
-            0.018
-          ],
-          [
-            0.46,
-            0.015
-          ],
-          [
-            0.65,
-            0.008
-          ],
-          [
-            0.83,
-            0.003
-          ],
-          [
-            1,
-            0.004
-          ]
-        ]
-      }
-    },
-    {
       "name": "r-leg",
       "parent": 5,
       "role": "thigh",
@@ -2202,56 +1832,64 @@
       "angles": {
         "run": [
           [
-            0.0,
-            -0.50096229
+            0,
+            -0.6920206
           ],
           [
-            0.08333333333333333,
-            -0.47290173
+            0.07,
+            -0.6200826
           ],
           [
-            0.16666666666666666,
-            -0.26353892
+            0.14,
+            -0.5209793
           ],
           [
-            0.25,
-            -0.16892155
+            0.21,
+            -0.4055599
           ],
           [
-            0.3333333333333333,
-            -0.06740661
+            0.27,
+            -0.286306
           ],
           [
-            0.4166666666666667,
-            0.09873996
+            0.36,
+            -0.3821335
+          ],
+          [
+            0.43,
+            -0.5209787
           ],
           [
             0.5,
-            0.12144909
+            -0.6750903
           ],
           [
-            0.5833333333333334,
-            -0.23735306
+            0.57,
+            -0.8138975
           ],
           [
-            0.6666666666666666,
-            -0.2920923
+            0.64,
+            -0.9117016
           ],
           [
-            0.75,
-            -0.46998251
+            0.71,
+            -0.9530691
           ],
           [
-            0.8333333333333334,
-            -0.51639782
+            0.77,
+            -0.9416059
           ],
           [
-            0.9166666666666666,
-            -0.49249819
+            0.86,
+            -0.8577923
           ],
           [
-            1.0,
-            -0.50096229
+            0.93,
+            -0.7644259
+          ],
+          [
+            1,
+            -0.6920206
           ]
         ],
         "dash": [
@@ -2261,43 +1899,43 @@
           ],
           [
             0.12,
-            0.00944842
+            0.01834105
           ],
           [
             0.17,
-            0.01338526
+            0.02598315
           ],
           [
             0.25,
-            0.0212
+            0.04056
           ],
           [
             0.38,
-            0.03472
+            0.06552
           ],
           [
             0.47,
-            0.04187765
+            0.07842353
           ],
           [
             0.57,
-            0.04860706
+            0.09032941
           ],
           [
             0.66,
-            0.04001684
+            0.07299368
           ],
           [
             0.78,
-            0.02609391
+            0.04545391
           ],
           [
             0.86,
-            0.01660522
+            0.02892522
           ],
           [
             0.94,
-            0.00711652
+            0.01239652
           ],
           [
             1,
@@ -2307,39 +1945,39 @@
         "hurt": [
           [
             0,
-            0.096
+            0.078
           ],
           [
             0.04,
-            0.08464865
+            0.06881081
           ],
           [
             0.075,
-            0.07475258
+            0.06081444
           ],
           [
             0.12,
-            0.06361856
+            0.05246392
           ],
           [
             0.17,
-            0.05124742
+            0.04318556
           ],
           [
             0.23,
-            0.03481416
+            0.02890266
           ],
           [
             0.28,
-            0.02109735
+            0.01695576
           ],
           [
             0.35,
-            0.00705882
+            0.00564706
           ],
           [
             0.385,
-            0.00019608
+            0.00015686
           ],
           [
             0.4375,
@@ -2357,61 +1995,61 @@
           ],
           [
             0.13,
-            0.026
+            0.012
           ],
           [
             0.29,
-            0.058
+            0.026
           ],
           [
             0.48,
-            0.1
+            0.046
           ],
           [
             0.69,
-            0.129
+            0.041
           ],
           [
             0.84,
-            0.141
+            0.038
           ],
           [
             0.93,
-            0.147
+            0.039
           ],
           [
             1,
-            0.147
+            0.039
           ]
         ],
         "victory": [
           [
             0,
-            -0.005
+            -0.0
           ],
           [
-            0.15,
-            -0.01
+            0.14,
+            -0.01386
           ],
           [
-            0.3,
-            -0.019
+            0.29,
+            -0.033
           ],
           [
-            0.46,
-            -0.016
+            0.45,
+            -0.02541
           ],
           [
-            0.65,
-            -0.01
+            0.62,
+            -0.01353
           ],
           [
-            0.83,
-            -0.004
+            0.82,
+            -0.00297
           ],
           [
             1,
-            -0.005
+            -0.0
           ]
         ],
         "windup": [
@@ -3109,7 +2747,7 @@
     },
     {
       "name": "head",
-      "parent": 7,
+      "parent": 5,
       "role": "head",
       "pivot": [
         229,
@@ -3579,7 +3217,7 @@
     },
     {
       "name": "l-upper",
-      "parent": 7,
+      "parent": 5,
       "role": "weapon-arm",
       "pivot": [
         287,
@@ -4065,7 +3703,7 @@
     },
     {
       "name": "l-fore",
-      "parent": 9,
+      "parent": 7,
       "role": "forearm",
       "pivot": [
         326,
@@ -4551,7 +4189,7 @@
     },
     {
       "name": "r-upper",
-      "parent": 7,
+      "parent": 5,
       "role": "weapon-arm",
       "pivot": [
         181,
@@ -5037,7 +4675,7 @@
     },
     {
       "name": "prop",
-      "parent": 14,
+      "parent": 12,
       "role": "weapon",
       "pivot": [
         204,
@@ -5507,7 +5145,7 @@
     },
     {
       "name": "r-fore",
-      "parent": 11,
+      "parent": 9,
       "role": "forearm",
       "pivot": [
         125,
@@ -5993,7 +5631,7 @@
     },
     {
       "name": "gear-grip",
-      "parent": 13,
+      "parent": 11,
       "role": "weapon",
       "pivot": [
         204,
@@ -6459,7 +6097,7 @@
     },
     {
       "name": "r-foot-ground",
-      "parent": 4,
+      "parent": 3,
       "role": "foot",
       "pivot": [
         288.45,
@@ -6470,7 +6108,7 @@
     {
       "name": "violet-staff-launch",
       "role": "weapon",
-      "parent": 12,
+      "parent": 10,
       "pivot": [
         205.81166667,
         124.60557769
@@ -6487,7 +6125,7 @@
       390
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Independent SE art generated against exact original Battle wizard source. ImageGen 1d7d83f9-eb71-48c0-8a81-c7ec80e4c440; SHA-256 e065649080efb7d08b4e7719c8ccaa00dc02403054c3dff9ab2db7f76f2e02d2. Gear uses compact original-reference staff from Wizard N review (ImageGen ae536c11-a1e0-4db6-94df-a2cfff8ca04f); input SHA-256 f4daef15f9e7f71aae2c44fa46dd4c09acc7c23709ea2f2c7b5791aac30796dc. Authored original-pixel isolated crops; tones unaltered, faint isolated matte noise outside silhouettes removed without resampling. Rigid gear in anatomical right grip. No extras or motion claims. Authored exact SE basic cast uses the live cast phase, with the near staff held upright and open left hand following the native projectile release. No effects are baked into the atlas and combat timing or damage is unchanged. Independently authored SE Void Collapse opens the left casting hand and leans into the existing area burst, with the right staff seated through recovery and no pre-painted skill effects. Real Q timing and damage are unchanged. Added an independently authored ordinary SE run with a rightward/frontward drive and alternating lifted heel, preserving the existing SE basic cast and Q tracks verbatim. Separate native shins overlap inside the knee armor and exactly reconstitute the original visible source pixels at rest. Anatomical right-hand staff has a run-only counter-rotation on its original grip socket, preserving the original world pitch without changing cast, Q or idle. No source resampling, mirroring, or combat changes; QA_PENDING only. Natural Battle retarget: canonical-scale canvas calibration without bitmap resampling, softened planted gait and contact recoil, joined prep/release, independently authored casting roles and rigid right-hand implement. Wizard loads and leads along the violet staff with a restrained supporting hand. The exact visible crystal has a child landmark for cosmetic launch alignment, independent from collision. Gameplay timings, hitboxes, effects, all native atlas bytes and review status are unchanged. Follow-up footfall authoring: alternate two anatomical boot contacts with knee flexion on swing; keep the loose train out of unsupported run phases. Wizard uses a braced staff load, short gem-led release and quiet reset. Uses the same native painted source and leaves gameplay timing untouched. Canvas locomotion fit: phase-locked alternating stance and toe clearance, stronger travel-aligned body lean and a rigid wrist-led staff swing. Rear/front limb foreshortening leaves costume pixels and hand identity intact; no gameplay changes. Staff-use pass: measured nonvertical carry axis in all eight run directions; pose-owned rigid grip, matched preparation/release boundaries, no texture or gameplay changes. Wizard stores weight and aims the violet crystal, drives a short staff-led basic burst, then uses a broader braced sweep for Q.",
+    "sourceNote": "Independent SE art generated against exact original Battle wizard source. ImageGen 1d7d83f9-eb71-48c0-8a81-c7ec80e4c440; SHA-256 e065649080efb7d08b4e7719c8ccaa00dc02403054c3dff9ab2db7f76f2e02d2. Gear uses compact original-reference staff from Wizard N review (ImageGen ae536c11-a1e0-4db6-94df-a2cfff8ca04f); input SHA-256 f4daef15f9e7f71aae2c44fa46dd4c09acc7c23709ea2f2c7b5791aac30796dc. Authored original-pixel isolated crops; tones unaltered, faint isolated matte noise outside silhouettes removed without resampling. Rigid gear in anatomical right grip. No extras or motion claims. Authored exact SE basic cast uses the live cast phase, with the near staff held upright and open left hand following the native projectile release. No effects are baked into the atlas and combat timing or damage is unchanged. Independently authored SE Void Collapse opens the left casting hand and leans into the existing area burst, with the right staff seated through recovery and no pre-painted skill effects. Real Q timing and damage are unchanged. Added an independently authored ordinary SE run with a rightward/frontward drive and alternating lifted heel, preserving the existing SE basic cast and Q tracks verbatim. Separate native shins overlap inside the knee armor and exactly reconstitute the original visible source pixels at rest. Anatomical right-hand staff has a run-only counter-rotation on its original grip socket, preserving the original world pitch without changing cast, Q or idle. No source resampling, mirroring, or combat changes; QA_PENDING only. Natural Battle retarget: canonical-scale canvas calibration without bitmap resampling, softened planted gait and contact recoil, joined prep/release, independently authored casting roles and rigid right-hand implement. Wizard loads and leads along the violet staff with a restrained supporting hand. The exact visible crystal has a child landmark for cosmetic launch alignment, independent from collision. Gameplay timings, hitboxes, effects, all native atlas bytes and review status are unchanged. Follow-up footfall authoring: alternate two anatomical boot contacts with knee flexion on swing; keep the loose train out of unsupported run phases. Wizard uses a braced staff load, short gem-led release and quiet reset. Uses the same native painted source and leaves gameplay timing untouched. Canvas locomotion fit: phase-locked alternating stance and toe clearance, stronger travel-aligned body lean and a rigid wrist-led staff swing. Rear/front limb foreshortening leaves costume pixels and hand identity intact; no gameplay changes. Staff-use pass: measured nonvertical carry axis in all eight run directions; pose-owned rigid grip, matched preparation/release boundaries, no texture or gameplay changes. Wizard stores weight and aims the violet crystal, drives a short staff-led basic burst, then uses a broader braced sweep for Q. Wizard rig review: both painted leg chains start at the pelvis and end at unpainted sole markers. Profile gait uses distance-matched footfalls; all directions author both knees through victory. Original native atlas and staff/launch-socket art are retained.",
     "authoredBodyBounds": [
       25.0,
       15.170370370370371,

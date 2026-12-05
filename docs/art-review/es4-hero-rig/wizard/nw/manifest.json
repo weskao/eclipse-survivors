@@ -504,7 +504,7 @@
       "parent": 2,
       "role": "shin",
       "pivot": [
-        213.46153846153845,
+        194,
         404.6756756756757
       ],
       "side": 1,
@@ -512,56 +512,64 @@
       "angles": {
         "run": [
           [
-            0.0,
-            0.23926951
+            0,
+            -1.1659984
           ],
           [
-            0.08333333333333333,
-            0.52611439
+            0.07,
+            -1.2491738
           ],
           [
-            0.16666666666666666,
-            0.47388999
+            0.14,
+            -1.2662857
           ],
           [
-            0.25,
-            0.41461786
+            0.21,
+            -1.2185642
           ],
           [
-            0.3333333333333333,
-            0.38813079
+            0.27,
+            -1.1288422
           ],
           [
-            0.4166666666666667,
-            0.35671641
+            0.36,
+            -0.9221032
+          ],
+          [
+            0.43,
+            -0.7327443
           ],
           [
             0.5,
-            0.1156131
+            -0.5929631
           ],
           [
-            0.5833333333333334,
-            -0.02959634
+            0.57,
+            -0.6451706
           ],
           [
-            0.6666666666666666,
-            0.08197226
+            0.64,
+            -0.6673777
           ],
           [
-            0.75,
-            -0.02300432
+            0.71,
+            -0.6822004
           ],
           [
-            0.8333333333333334,
-            -0.12327916
+            0.77,
+            -0.6679506
           ],
           [
-            0.9166666666666666,
-            -0.00642424
+            0.86,
+            -0.8466402
           ],
           [
-            1.0,
-            0.23926951
+            0.93,
+            -1.0235198
+          ],
+          [
+            1,
+            -1.1659984
           ]
         ],
         "special": [
@@ -869,6 +877,36 @@
             1,
             0.0
           ]
+        ],
+        "victory": [
+          [
+            0,
+            -0.0
+          ],
+          [
+            0.14,
+            -0.01392
+          ],
+          [
+            0.29,
+            -0.04408
+          ],
+          [
+            0.45,
+            -0.058
+          ],
+          [
+            0.62,
+            -0.04176
+          ],
+          [
+            0.82,
+            -0.0116
+          ],
+          [
+            1,
+            -0.0
+          ]
         ]
       },
       "origin": [
@@ -914,56 +952,64 @@
       "angles": {
         "run": [
           [
-            0.0,
-            -0.27497416
+            0,
+            0.6854895
           ],
           [
-            0.08333333333333333,
-            -0.4570223
+            0.07,
+            0.8345272
           ],
           [
-            0.16666666666666666,
-            -0.31932139
+            0.14,
+            0.9406104
           ],
           [
-            0.25,
-            -0.0574873
+            0.21,
+            0.9869259
           ],
           [
-            0.3333333333333333,
-            0.07328093
+            0.27,
+            0.9761558
           ],
           [
-            0.4166666666666667,
-            0.0972739
+            0.36,
+            0.8869948
+          ],
+          [
+            0.43,
+            0.7857967
           ],
           [
             0.5,
-            0.22980518
+            0.705893
           ],
           [
-            0.5833333333333334,
-            0.2720025
+            0.57,
+            0.6265069
           ],
           [
-            0.6666666666666666,
-            0.06454615
+            0.64,
+            0.5180357
           ],
           [
-            0.75,
-            0.05551065
+            0.71,
+            0.3927837
           ],
           [
-            0.8333333333333334,
-            0.07601127
+            0.77,
+            0.2630544
           ],
           [
-            0.9166666666666666,
-            -0.08099559
+            0.86,
+            0.3700706
           ],
           [
-            1.0,
-            -0.27497416
+            0.93,
+            0.5202306
+          ],
+          [
+            1,
+            0.6854895
           ]
         ],
         "special": [
@@ -1271,6 +1317,36 @@
             1,
             0.0
           ]
+        ],
+        "victory": [
+          [
+            0,
+            0.0
+          ],
+          [
+            0.14,
+            0.01044
+          ],
+          [
+            0.29,
+            0.03306
+          ],
+          [
+            0.45,
+            0.0435
+          ],
+          [
+            0.62,
+            0.03132
+          ],
+          [
+            0.82,
+            0.0087
+          ],
+          [
+            1,
+            0.0
+          ]
         ]
       },
       "origin": [
@@ -1308,7 +1384,7 @@
       "parent": 4,
       "role": "shin",
       "pivot": [
-        303.3,
+        281,
         401.78431372549016
       ],
       "side": 0,
@@ -1316,56 +1392,64 @@
       "angles": {
         "run": [
           [
-            0.0,
-            -0.23190646
+            0,
+            -0.4960904
           ],
           [
-            0.08333333333333333,
-            -0.27569427
+            0.07,
+            -0.496939
           ],
           [
-            0.16666666666666666,
-            -0.20196851
+            0.14,
+            -0.4878326
           ],
           [
-            0.25,
-            -0.1506772
+            0.21,
+            -0.5031861
           ],
           [
-            0.3333333333333333,
-            -0.24251772
+            0.27,
+            -0.4952093
           ],
           [
-            0.4166666666666667,
-            -0.33396778
+            0.36,
+            -0.7410929
+          ],
+          [
+            0.43,
+            -0.9392782
           ],
           [
             0.5,
-            -0.3223498
+            -1.0844056
           ],
           [
-            0.5833333333333334,
-            0.21950176
+            0.57,
+            -1.1676517
           ],
           [
-            0.6666666666666666,
-            0.3187518
+            0.64,
+            -1.1934655
           ],
           [
-            0.75,
-            0.25002941
+            0.71,
+            -1.1645665
           ],
           [
-            0.8333333333333334,
-            0.24641934
+            0.77,
+            -1.0928362
           ],
           [
-            0.9166666666666666,
-            0.20245555
+            0.86,
+            -0.8969299
           ],
           [
-            1.0,
-            -0.23190646
+            0.93,
+            -0.6865439
+          ],
+          [
+            1,
+            -0.4960904
           ]
         ],
         "special": [
@@ -1673,6 +1757,36 @@
             1,
             0.0
           ]
+        ],
+        "victory": [
+          [
+            0,
+            -0.0
+          ],
+          [
+            0.14,
+            -0.01848
+          ],
+          [
+            0.29,
+            -0.044
+          ],
+          [
+            0.45,
+            -0.03388
+          ],
+          [
+            0.62,
+            -0.01804
+          ],
+          [
+            0.82,
+            -0.00396
+          ],
+          [
+            1,
+            -0.0
+          ]
         ]
       },
       "origin": [
@@ -1718,56 +1832,64 @@
       "angles": {
         "run": [
           [
-            0.0,
-            0.43169082
+            0,
+            0.6369818
           ],
           [
-            0.08333333333333333,
-            0.40107988
+            0.07,
+            0.5293184
           ],
           [
-            0.16666666666666666,
-            0.23392461
+            0.14,
+            0.4075315
           ],
           [
-            0.25,
-            0.1216694
+            0.21,
+            0.2904267
           ],
           [
-            0.3333333333333333,
-            0.14818514
+            0.27,
+            0.1709203
           ],
           [
-            0.4166666666666667,
-            0.1489306
+            0.36,
+            0.3221355
+          ],
+          [
+            0.43,
+            0.4856461
           ],
           [
             0.5,
-            0.09959648
+            0.6495024
           ],
           [
-            0.5833333333333334,
-            -0.23600461
+            0.57,
+            0.7926574
           ],
           [
-            0.6666666666666666,
-            -0.22851913
+            0.64,
+            0.898153
           ],
           [
-            0.75,
-            -0.08099812
+            0.71,
+            0.9529498
           ],
           [
-            0.8333333333333334,
-            0.09087906
+            0.77,
+            0.9527417
           ],
           [
-            0.9166666666666666,
-            0.14880636
+            0.86,
+            0.869313
           ],
           [
-            1.0,
-            0.43169082
+            0.93,
+            0.7521189
+          ],
+          [
+            1,
+            0.6369818
           ]
         ],
         "special": [
@@ -2070,6 +2192,36 @@
           [
             0.89,
             -0.00141944
+          ],
+          [
+            1,
+            0.0
+          ]
+        ],
+        "victory": [
+          [
+            0,
+            0.0
+          ],
+          [
+            0.14,
+            0.01386
+          ],
+          [
+            0.29,
+            0.033
+          ],
+          [
+            0.45,
+            0.02541
+          ],
+          [
+            0.62,
+            0.01353
+          ],
+          [
+            0.82,
+            0.00297
           ],
           [
             1,
@@ -5973,7 +6125,7 @@
       390
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Independent NW art generated against exact original Battle wizard source. ImageGen ed0768f8-9e9c-471a-961f-9028c05e8b11; SHA-256 cf632ba4be2e1c5fc75b26b30ee6895253e4e525538217a41b43631c06da2315. Gear uses compact original-reference staff from Wizard N review (ImageGen ae536c11-a1e0-4db6-94df-a2cfff8ca04f); input SHA-256 f4daef15f9e7f71aae2c44fa46dd4c09acc7c23709ea2f2c7b5791aac30796dc. Authored original-pixel isolated crops; tones unaltered, faint isolated matte noise outside silhouettes removed without resampling. Rigid gear in anatomical right grip. Independent body facing with no mirroring. Any constant idle-angle alignment is runtime-only. NW ordinary run uses a screen-left rear-diagonal drive with independently paced trailing hips, knee flex, and cape lag. Native calf pieces overlap at the original-pixel knee plate; all prior idle alignment angles remain unchanged. Rigid anatomical right-hand staff counter-rotates against its parent transforms to preserve the original world pitch while following the grip. Original artwork, no reflection or combat changes. Exact idle and ordinary run review only; other poses retain established fallback. Natural Battle retarget: canonical-scale canvas calibration without bitmap resampling, softened planted gait and contact recoil, joined prep/release, independently authored casting roles and rigid right-hand implement. Wizard loads and leads along the violet staff with a restrained supporting hand. The exact visible crystal has a child landmark for cosmetic launch alignment, independent from collision. Gameplay timings, hitboxes, effects, all native atlas bytes and review status are unchanged. Follow-up footfall authoring: alternate two anatomical boot contacts with knee flexion on swing; keep the loose train out of unsupported run phases. Wizard uses a braced staff load, short gem-led release and quiet reset. Uses the same native painted source and leaves gameplay timing untouched. Canvas locomotion fit: phase-locked alternating stance and toe clearance, stronger travel-aligned body lean and a rigid wrist-led staff swing. Rear/front limb foreshortening leaves costume pixels and hand identity intact; no gameplay changes. Staff-use pass: measured nonvertical carry axis in all eight run directions; pose-owned rigid grip, matched preparation/release boundaries, no texture or gameplay changes. Wizard stores weight and aims the violet crystal, drives a short staff-led basic burst, then uses a broader braced sweep for Q.",
+    "sourceNote": "Independent NW art generated against exact original Battle wizard source. ImageGen ed0768f8-9e9c-471a-961f-9028c05e8b11; SHA-256 cf632ba4be2e1c5fc75b26b30ee6895253e4e525538217a41b43631c06da2315. Gear uses compact original-reference staff from Wizard N review (ImageGen ae536c11-a1e0-4db6-94df-a2cfff8ca04f); input SHA-256 f4daef15f9e7f71aae2c44fa46dd4c09acc7c23709ea2f2c7b5791aac30796dc. Authored original-pixel isolated crops; tones unaltered, faint isolated matte noise outside silhouettes removed without resampling. Rigid gear in anatomical right grip. Independent body facing with no mirroring. Any constant idle-angle alignment is runtime-only. NW ordinary run uses a screen-left rear-diagonal drive with independently paced trailing hips, knee flex, and cape lag. Native calf pieces overlap at the original-pixel knee plate; all prior idle alignment angles remain unchanged. Rigid anatomical right-hand staff counter-rotates against its parent transforms to preserve the original world pitch while following the grip. Original artwork, no reflection or combat changes. Exact idle and ordinary run review only; other poses retain established fallback. Natural Battle retarget: canonical-scale canvas calibration without bitmap resampling, softened planted gait and contact recoil, joined prep/release, independently authored casting roles and rigid right-hand implement. Wizard loads and leads along the violet staff with a restrained supporting hand. The exact visible crystal has a child landmark for cosmetic launch alignment, independent from collision. Gameplay timings, hitboxes, effects, all native atlas bytes and review status are unchanged. Follow-up footfall authoring: alternate two anatomical boot contacts with knee flexion on swing; keep the loose train out of unsupported run phases. Wizard uses a braced staff load, short gem-led release and quiet reset. Uses the same native painted source and leaves gameplay timing untouched. Canvas locomotion fit: phase-locked alternating stance and toe clearance, stronger travel-aligned body lean and a rigid wrist-led staff swing. Rear/front limb foreshortening leaves costume pixels and hand identity intact; no gameplay changes. Staff-use pass: measured nonvertical carry axis in all eight run directions; pose-owned rigid grip, matched preparation/release boundaries, no texture or gameplay changes. Wizard stores weight and aims the violet crystal, drives a short staff-led basic burst, then uses a broader braced sweep for Q. Wizard rig review: both painted leg chains start at the pelvis and end at unpainted sole markers. Profile gait uses distance-matched footfalls; all directions author both knees through victory. Original native atlas and staff/launch-socket art are retained.",
     "authoredBodyBounds": [
       9.0,
       15.28140703517588,
