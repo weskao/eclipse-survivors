@@ -158,6 +158,28 @@ describe('ES2 combat HUD', () => {
     expect(wrapper.find('[data-es2-skill-detail]').exists()).toBe(false)
   })
 
+  it('selects the original skill still or animation using the game motion preference', async () => {
+    const id = 'weapons:arcane-mines'
+    const { wrapper } = render({ hud: { ...equipped, skills: [{
+      ...equipped.skills[0]!, id, title: 'Arcane Mines', iconSrc: '/most-recent-still.webp',
+    }] } })
+    const icon = wrapper.get(`[data-es2-skill="${id}"] picture`)
+    const img = () => icon.get('img').attributes('src')
+    const still = /arcane-mines@3x\.webp/
+    const animated = /arcane-mines@3x-animated\.webp/
+    expect(img()).toMatch(animated)
+    expect(icon.get('source').attributes('srcset')).toMatch(still)
+    expect(icon.get('source').attributes('media')).toBe('(prefers-reduced-motion: reduce)')
+    await wrapper.setProps({ healthMotion: 'on' })
+    expect(img()).toMatch(still)
+    expect(icon.find('source').exists()).toBe(false)
+    await wrapper.setProps({ healthMotion: 'off' })
+    expect(img()).toMatch(animated)
+    expect(icon.find('source').exists()).toBe(false)
+    await wrapper.setProps({ healthMotion: 'system' })
+    expect(icon.get('source').attributes('srcset')).toMatch(still)
+  })
+
   it('allows optional inspection without Home, and closes and blocks details when the host disables it', async () => {
     const home = vi.fn()
     const { wrapper } = render({ actions: { pause: vi.fn(), settings: vi.fn(), home } })

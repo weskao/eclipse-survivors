@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } from 'vue'
-import { animatedEs2ImageSrc, skillImageSrc } from '../../../game/ui-art'
+import { animatedEs2ImageSrc, skillImageSrc, stillEs2ImageSrc } from '../../../game/ui-art'
 import { RELIC_BY_ID, RELIC_RARITY_LABELS, type RelicId } from '../../../game/content/relics/catalog'
 import { relicArtUrl } from '../../../game/relic-art'
 import { WORLD_ART } from '../../../game/render/es2/production-world'
@@ -46,6 +46,8 @@ const props = withDefaults(defineProps<{
 })
 
 const view = computed(() => projectCombatHud(props.hud, props.choice, props.feed, props.expectedFeed))
+const hudMotion = computed(() => props.healthMotion ?? 'system')
+const skillStill = (skill: (typeof view.value.skills)[number]) => stillEs2ImageSrc(skill.id) ?? skill.iconSrc
 const healthMeter = shallowRef<HTMLElement | null>(null)
 useHeroHealthMotion(healthMeter, () => view.value.health.percent, () => props.active, () => props.healthMotion ?? 'system', () => props.hud.heroCriticalVersion ?? 0)
 const bossMeter = shallowRef<HTMLElement | null>(null)
@@ -394,8 +396,8 @@ const skillDescription = (skill: (typeof view.value.skills)[number]): string =>
             @focus="focusItem($event, skillKey(skill.id))" @blur="blurItem(skillKey(skill.id))"
             @click.stop="toggleDetail(skillKey(skill.id))">
             <picture v-if="animatedEs2ImageSrc(skill.id)">
-              <source media="(prefers-reduced-motion: reduce)" :srcset="skill.iconSrc" />
-              <img :src="animatedEs2ImageSrc(skill.id)" alt="" decoding="async" draggable="false" />
+              <source v-if="hudMotion === 'system'" media="(prefers-reduced-motion: reduce)" :srcset="skillStill(skill)" />
+              <img :src="hudMotion === 'on' ? skillStill(skill) : animatedEs2ImageSrc(skill.id)" alt="" decoding="async" draggable="false" />
             </picture>
             <img v-else-if="skill.iconSrc || !skill.id.includes(':')" :src="skill.iconSrc ?? skillImageSrc(skill.id)" alt="" decoding="async" />
             <span v-else aria-hidden="true" class="es2-hud__skill-glyph">{{ skill.icon }}</span>
