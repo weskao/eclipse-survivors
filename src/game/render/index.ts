@@ -72,6 +72,7 @@ export interface RenderAssets {
   bossRigQa?: (frame: BossRigQaFrame) => void
   autoRigQa?: { transform: WeakMap<Mob, { phase: number; ready: boolean }>; reportHero: () => void }
   enemyRigQa?: EnemyRigReview
+  phoneArtObserver?: import('../performance/es2/phone-battle-sample').ObserveEnemyArt
   bossRigFramingQa?: () => { actor: Mob; offsetX: number; zoom: number } | undefined
   bossRigCandidateQa?: (boss: Mob) => BossRigCandidateId | undefined
   bossRigEntryTransitionQa?: WeakMap<Mob, boolean>
@@ -241,7 +242,7 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
   }
   if (!reduced) drawEchoes(ctx, s, ox, oy)
   if (assets.factions && assets.factionArtwork)
-    drawLiveFactionArt(ctx, s, assets.factions.runtime, assets.factionArtwork, ox, oy, assets.healthBars, reduced, showFullHealthBars, policy?.reduceFlashing ?? false, enemyRig)
+    drawLiveFactionArt(ctx, s, assets.factions.runtime, assets.factionArtwork, ox, oy, assets.healthBars, reduced, showFullHealthBars, policy?.reduceFlashing ?? false, enemyRig, import.meta.env.DEV ? assets.phoneArtObserver : undefined)
   const objects = assets.depthOrder
   objects.length = 0
   // Reject offscreen and dead mobs before sorting, not after the sort in drawCharacter.
@@ -407,7 +408,7 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
             : undefined }
       : undefined
     drawCharacter(ctx, s, assets.art, assets.sprites, obj, ox, oy, reduced, assets.heroSheets, assets.mobTint, assets.productionHeroes, liveBossArt, assets.healthBars, showFullHealthBars, policy?.reduceFlashing ?? false,
-      'type' in obj ? assets.productionWorld?.enemyDeaths?.[obj.type] : undefined, heroSkeleton, assets.factions, enemyRig, assets.autoRigQa?.reportHero)
+      'type' in obj ? assets.productionWorld?.enemyDeaths?.[obj.type] : undefined, heroSkeleton, assets.factions, enemyRig, assets.autoRigQa?.reportHero, import.meta.env.DEV ? assets.phoneArtObserver : undefined)
   }
   // Dead mobs are excluded from depthOrder. Only explicit DEV review may paint a death reference.
   const deathReference = motionReference

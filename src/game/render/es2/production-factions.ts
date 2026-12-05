@@ -127,6 +127,7 @@ export function drawLiveFactionArt(
   ctx: Ctx2D, state: GameState, runtime: FactionRuntime, images: Partial<FactionArtwork>,
   ox: number, oy: number,
   healthBars?: WeakMap<HealthBarTarget, HealthBarMotion>, reducedMotion = false, showFullHealthBars = false, reduceFlashing = false, enemyRig?: EnemyRigReview,
+  reportLivingArt?: import('../../performance/es2/phone-battle-sample').ObserveEnemyArt,
 ): number {
   // Original warning geometries, tied to true aim/radius, are painted first.
   drawFactionTelegraphs(ctx as CanvasRenderingContext2D, runtime, ox, oy, reducedMotion || reduceFlashing, state.W, state.H)
@@ -201,6 +202,9 @@ export function drawLiveFactionArt(
     if (!rigDrawn) {
       ctx.drawImage(source, sourceX, sourceY, cell, cell, -size / 2, -h + 5, size, h)
     }
+    if (import.meta.env.DEV && reportLivingArt && !dying &&
+        x + half > 0 && x - half < width && y + 5 > 0 && y - size + 5 < height)
+      reportLivingArt(enemy.kind, !!review)
     if (!dying && enemy.state === 'windup' && pair && ready(pair.telegraph)) {
       // Decorative cue only; the true world-sized hitbox is drawn above.
       ctx.drawImage(pair.telegraph, 0, 0, pair.telegraph.naturalWidth, pair.telegraph.naturalHeight, -20, -h - 18, 40, 40)

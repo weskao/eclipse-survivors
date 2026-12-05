@@ -41,15 +41,25 @@ Safari and real Android Chrome. Browser device emulation does not count.
    the screen, or changing tabs. If a level choice interrupts, finish it and
    play another 20 seconds; the interrupted segment is discarded. If the
    viewport changes, pause and resume or start a fresh Battle to record again.
-3. Return to the lobby with the in-game Home button and confirm. Copy the QA
-   report or take a screenshot **after** the sample. Repeat on the other URL;
+3. Return to the lobby with the in-game Home button and confirm. Copy the **entire** QA
+   report before pressing Done or reloading. If you use screenshots, capture the
+   top and bottom so the run context, timings and coverage are all readable. Repeat on the other URL;
    send both reports with exact commit, phone model, OS and browser. Check that
    the reported start times in Battle are close. Use separate
    video runs for the actual visual review.
 
 The report counts requestAnimationFrame callback intervals, including the median,
-95th percentile, maximum, and gaps longer than 50 ms. It does not measure engine
-FPS, GPU memory or power, and neither development URL represents production.
+95th percentile, maximum, and gaps longer than 50 ms. It starts at the first
+callback and cannot measure an earlier Battle-entry hitch. Neither URL represents
+production. `mode` reports which URL was requested, not which assets drew.
+
+`livingArtSubmitted` lists kinds whose living body draw reached Canvas with
+overlapping viewport bounds during the sample: `native` means candidate living
+art; `original` includes the normal or fallback source, even if animated by the
+rig. A kind can appear in both while decoding. An empty list is not coverage.
+Only compare workloads the reports actually observed; a quiet opening does not
+cover later heavyweight enemies. This is draw submission evidence, not pixel
+visibility, GPU telemetry, engine FPS, memory or power.
 No measurement runs unless the QA query is present. The report stays on the
 device and is discarded when dismissed or reloaded.
 

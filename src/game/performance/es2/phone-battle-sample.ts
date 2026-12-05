@@ -9,13 +9,15 @@ export interface BattleFrameSample {
   gapsOver50Ms: number
 }
 
+export type ObserveEnemyArt = (kind: string, native: boolean) => void
+
 interface FrameClock {
   request(callback: FrameRequestCallback): number
   cancel(id: number): void
 }
 
 // rAF callback intervals on the foreground Battle page, not render time or GPU telemetry.
-export function recordBattleFrames(durationMs: number, clock: FrameClock) {
+export function recordBattleFrames(durationMs: number, clock: FrameClock, onWindow?: (active: boolean) => void) {
   if (!Number.isFinite(durationMs) || durationMs <= 0) throw new RangeError('Expected a positive sample duration')
   let complete!: (sample: BattleFrameSample | null) => void
   const result = new Promise<BattleFrameSample | null>(resolve => { complete = resolve })
@@ -29,13 +31,17 @@ export function recordBattleFrames(durationMs: number, clock: FrameClock) {
     finished = true
     if (queued !== undefined) clock.cancel(queued)
     queued = undefined
+    if (first !== undefined) onWindow?.(false)
     complete(sample)
   }
   function tick(time: number): void {
     queued = undefined
     if (finished) return
     if (!Number.isFinite(time) || (last !== undefined && time <= last)) { finish(null); return }
-    first ??= time
+    if (first === undefined) {
+      first = time
+      onWindow?.(true)
+    }
     if (last !== undefined) intervals.push(time - last)
     last = time
     if (time - first >= durationMs) {

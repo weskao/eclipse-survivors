@@ -14,11 +14,26 @@ try {
     ['interrupted', { width: 390, height: 844 }, 'zh-TW', true, false, true],
     ['baseline', { width: 390, height: 844 }, 'zh-TW', true, false, false],
     ['candidate', { width: 640, height: 320 }, 'en', true, true, false],
+    ['coverage', { width: 390, height: 844 }, 'zh-TW', true, true, false],
+    ['blocked-coverage', { width: 390, height: 844 }, 'zh-TW', true, true, false],
   ]) {
     if (process.env.PHONE_PERF_QA_CASE && process.env.PHONE_PERF_QA_CASE !== name) continue
-    const context = await browser.newContext({ viewport, locale, isMobile: true, hasTouch: true })
+    const staged = name.endsWith('coverage')
+    const blocked = name === 'blocked-coverage'
+    const attempts = new Set()
+    const context = await browser.newContext({ viewport, locale, isMobile: true, hasTouch: true, reducedMotion: 'no-preference' })
     try {
-      await context.route('**/*', route => new URL(route.request().url()).origin === origin.origin ? route.continue() : route.abort())
+      await context.route('**/*', route => {
+        const url = new URL(route.request().url())
+        if (url.origin !== origin.origin) return route.abort()
+        const native = url.pathname.match(/(golem-idle-native-v1|crystal-sentinel-living)@3x\.webp$/)?.[1]
+        if (staged && native && route.request().resourceType() === 'image') {
+          attempts.add(native)
+          if (blocked) return route.fulfill({ contentType: 'image/webp', body: 'invalid WebP' })
+        }
+        return route.continue()
+      })
+      await context.routeWebSocket(url => url.host === origin.host && url.searchParams.has('token'), socket => socket.close())
       const page = await context.newPage()
       const errors = []
       const requests = []
@@ -27,6 +42,7 @@ try {
       const url = new URL('/', origin)
       if (perf) url.searchParams.set('es4PhonePerfQa', '1')
       if (rig) url.searchParams.set('es4HeroRigQa', '1')
+      if (staged) url.searchParams.set('es4RigCoverageQa', '1')
       const sampler = perf ? page.waitForResponse(response =>
         new URL(response.url()).pathname.endsWith('/PhoneBattlePerfQa.vue') && response.ok()) : null
       await page.goto(url.href)
@@ -34,6 +50,18 @@ try {
       await page.locator('.es2-start').tap()
       await page.waitForFunction(() => window.__test?.mode === 'play' && window.__test.frames > 20)
       assert.equal(await page.locator('[data-es4-phone-perf-report]').count(), 0, 'no QA overlay during combat')
+      if (staged) {
+        for (const [kind, source] of [['golem', 'golem-idle-native-v1'], ['crystal-sentinel', 'crystal-sentinel-living']]) {
+          const request = attempts.has(source) ? null : page.waitForResponse(response =>
+            new URL(response.url()).pathname.endsWith(source + '@3x.webp') && response.request().resourceType() === 'image')
+          assert.equal(await page.evaluate(id => window.__test.stageBattleRigCoverageQa(id), kind), true, kind)
+          await request
+          await page.waitForFunction(id => window.__test.battleRigQa?.enemies[id] === 1, kind)
+          // Let the real renderer advance after the image response, whether decode succeeds or fails.
+          await page.waitForTimeout(1250)
+        }
+        assert.equal(attempts.size, 2)
+      }
       if (!interrupted) {
         // A reward picker can appear in a normal run. Accept through the UI,
         // then wait for a fresh continuous segment; don't score CI timings.
@@ -67,6 +95,12 @@ try {
         } else {
           const data = JSON.parse(await report.inputValue())
           assert.equal(data.mode, rig ? 'rig' : 'baseline')
+          assert.ok(Array.isArray(data.livingArtSubmitted.native) && Array.isArray(data.livingArtSubmitted.original))
+          if (!rig) assert.deepEqual(data.livingArtSubmitted.native, [])
+          if (staged) for (const kind of ['golem', 'crystal-sentinel']) {
+            assert.ok(data.livingArtSubmitted[blocked ? 'original' : 'native'].includes(kind), JSON.stringify(data))
+            if (blocked) assert.ok(!data.livingArtSubmitted.native.includes(kind), JSON.stringify(data))
+          }
           assert.ok(data.hero && data.runMode && Number.isFinite(data.startRunSeconds))
           assert.deepEqual(data.viewport, [viewport.width, viewport.height])
           assert.ok(data.elapsedMs >= 20_000 && data.frames > 0 && data.p95Ms >= data.medianMs)

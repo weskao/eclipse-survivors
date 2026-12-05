@@ -62,6 +62,9 @@ const PhoneBattlePerfQa = import.meta.env.DEV
   ? defineAsyncComponent(() => import('./components/PhoneBattlePerfQa.vue')) : null
 const devPhonePerf = import.meta.env.DEV && typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('es4PhonePerfQa') === '1'
+const observePhoneBattleArt = import.meta.env.DEV
+  ? (observe?: import('./game/performance/es2/phone-battle-sample').ObserveEnemyArt) => engine.setPhoneArtObserver?.(observe)
+  : undefined
 const devShowcase = import.meta.env.DEV && typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('content-showcase') === '1'
 
@@ -310,7 +313,7 @@ onBeforeUnmount(() => {
   <component v-if="devPhonePerf && PhoneBattlePerfQa" :is="PhoneBattlePerfQa"
     :in-battle="ui.mode === 'play' && !ui.settingsOpen && !ui.worldEventChoice"
     :in-lobby="ui.mode === 'menu' && !ui.settingsOpen" :hero="ui.heroId" :run-mode="ui.runMode" :rig="devBossRigReview"
-    :read-run-time="() => engine.state.time" />
+    :read-run-time="() => engine.state.time" :set-art-observer="observePhoneBattleArt!" />
   <component v-if="devShowcase && ContentShowcase" :is="ContentShowcase" :engine="engine" />
 </template>
 
