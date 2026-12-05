@@ -53,6 +53,59 @@ type SourcedBone = HeroRigClip['bones'][number] & {
   drawSize?: readonly number[]
 }
 
+describe('Shadowblade joint chains and rear-diagonal gait', () => {
+  const facings = manifests.filter(file => file.startsWith('shadowblade/')).map(file =>
+    JSON.parse(readFileSync(join(root, file), 'utf8')) as HeroRigClip)
+  const chain = (bones: HeroRigClip['bones'], bone: HeroRigClip['bones'][number]): string =>
+    bone.parent < 0 ? bone.role : `${chain(bones, bones[bone.parent]!)} > ${bone.role}`
+
+  it.each(facings)('shares the complete joint and socket structure in direction $direction', ({ bones }) => {
+    expect(bones).toHaveLength(19)
+    const heads = bones.filter(bone => bone.role === 'head')
+    expect(heads).toHaveLength(1)
+    expect(heads[0]!.rect).toBeDefined()
+    expect(chain(bones, heads[0]!)).toBe('torso > head')
+    for (const side of [0, 1]) {
+      const onSide = bones.filter(bone => bone.side === side)
+      const sole = onSide.filter(bone => bone.role === 'foot' && !bone.rect)
+      expect(sole).toHaveLength(1)
+      expect(chain(bones, sole[0]!)).toBe('torso > thigh > shin > foot > foot')
+      expect(bones[sole[0]!.parent]!.rect).toBeDefined()
+
+      const daggers = onSide.filter(bone => bone.role === 'weapon' && bone.name?.endsWith('-dagger'))
+      expect(daggers).toHaveLength(1)
+      const [dagger] = daggers
+      expect(chain(bones, dagger!)).toBe('torso > weapon-arm > forearm > weapon > weapon')
+      expect(dagger!.pivot).toEqual(bones[dagger!.parent]!.pivot)
+      expect(bones[dagger!.parent]!.rect).toBeUndefined()
+    }
+  })
+
+  it.each(facings.filter(clip => clip.direction === 5 || clip.direction === 7))(
+    'keys both arms and a counter-rotating hood in rear octant $direction', ({ bones, direction }) => {
+      const run = (name: string) => {
+        const track = bones.find(bone => bone.name === name)?.angles?.run
+        expect(track, name).toBeDefined()
+        expect(track!.at(-1)![1], name).toBe(track![0]![1])
+        return track!
+      }
+      const near = new Map(run('near-upper'))
+      const far = new Map(run('far-upper'))
+      for (const phase of [.25, .75]) expect(near.get(phase)! * far.get(phase)!).toBeLessThan(0)
+      expect(near.get(.25)! * near.get(.75)!).toBeLessThan(0)
+      expect(far.get(.25)! * far.get(.75)!).toBeLessThan(0)
+      const flexSign = direction === 7 ? -1 : 1
+      for (const name of ['near-forearm', 'far-forearm']) {
+        const angles = run(name).map(([, angle]) => flexSign * angle)
+        expect(Math.min(...angles), name).toBeGreaterThan(0)
+        expect(Math.max(...angles) - Math.min(...angles), name).toBeGreaterThan(.05)
+      }
+      const head = new Map(run('head'))
+      for (const [phase, angle] of run('body')) expect(angle * head.get(phase)!).toBeLessThan(0)
+    },
+  )
+})
+
 function checkGeneratedClip(clip: HeroRigClip, provenance: RigProvenance) {
   expect(provenance.packer).toBe('es4-hero-rig-pack-v1')
   expect(provenance.gutter).toBe(4)
