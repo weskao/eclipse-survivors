@@ -885,6 +885,36 @@
             1,
             0.0
           ]
+        ],
+        "victory": [
+          [
+            0,
+            -0.0
+          ],
+          [
+            0.14,
+            -0.01392
+          ],
+          [
+            0.29,
+            -0.04408
+          ],
+          [
+            0.45,
+            -0.058
+          ],
+          [
+            0.62,
+            -0.04176
+          ],
+          [
+            0.82,
+            -0.0116
+          ],
+          [
+            1,
+            -0.0
+          ]
         ]
       },
       "origin": [
@@ -1336,6 +1366,36 @@
           [
             0.89,
             -0.00057977
+          ],
+          [
+            1,
+            0.0
+          ]
+        ],
+        "victory": [
+          [
+            0,
+            0.0
+          ],
+          [
+            0.14,
+            0.01044
+          ],
+          [
+            0.29,
+            0.03306
+          ],
+          [
+            0.45,
+            0.0435
+          ],
+          [
+            0.62,
+            0.03132
+          ],
+          [
+            0.82,
+            0.0087
           ],
           [
             1,
@@ -1797,6 +1857,36 @@
             1,
             0.0
           ]
+        ],
+        "victory": [
+          [
+            0,
+            0.0
+          ],
+          [
+            0.14,
+            0.01848
+          ],
+          [
+            0.29,
+            0.044
+          ],
+          [
+            0.45,
+            0.03388
+          ],
+          [
+            0.62,
+            0.01804
+          ],
+          [
+            0.82,
+            0.00396
+          ],
+          [
+            1,
+            0.0
+          ]
         ]
       },
       "origin": [
@@ -2252,6 +2342,36 @@
           [
             1,
             0.0
+          ]
+        ],
+        "victory": [
+          [
+            0,
+            -0.0
+          ],
+          [
+            0.14,
+            -0.01386
+          ],
+          [
+            0.29,
+            -0.033
+          ],
+          [
+            0.45,
+            -0.02541
+          ],
+          [
+            0.62,
+            -0.01353
+          ],
+          [
+            0.82,
+            -0.00297
+          ],
+          [
+            1,
+            -0.0
           ]
         ]
       },
@@ -6192,7 +6312,7 @@
       390
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Batch 112 original-pixel cape and both forearms from docs/art-review/hero-batch-112 at d21910cd, alpha-preserving RGBA decode to PNG with exact 90-degree transpose of right forearm, no interpolation; wizard-n-cape.webp sha256:0f7817f3c31075c8789e48bce834fbb3fa09fbd3b2b8b93ecde226fff3add10c; wizard-n-forearm-grip-a.webp sha256:d7e5d4f3fbab24e683306290e472447fc07aa276de77ce8276b0261539c9c76f; wizard-n-forearm-cast-b.webp sha256:de1d29b1713c99aaf9c458e8786f14df8ced5dba51b6239732bcd59aa1cedbcc. Independent exact-rear ImageGen reference corrections dfe30ee2-882d-47ad-98b6-44b613a4d84b SHA-256 a661836c076f0641df8e4fb70ec032ec7ddbd949ca38a0c906b1e97163c0bc20 (torso and lower legs and shoulders), 91e2d6f4-b154-40ee-b090-1d6db870adee SHA-256 94119d790f0ad119e7842707adced2a6ed433931a5e20ab2eaf41c32e133d1e4 (head); both guided by src/assets/wizard.webp and original-pixel alpha crops. Compact native staff (size-fit corrective prop with same canonical reference), ae536c11-a1e0-4db6-94df-a2cfff8ca04f SHA-256 5a88d6012415d0525527b5aa31f6c01d531e855d6e0b2fe89fa4fe5977924c44. Staff held anatomically right and cast hand left, no idle orb, magic ring, projectile, or gameplay change. Exact rear idle review only. True north authored ordinary running alternates heel lifts from separate original-pixel knee and shin partitions hidden by the robe, with rigid right staff pitch compensation and authored cape follow-through. No change to combat, idle selection or production. Exact rear N Magic Missile advances the free left shoulder and raises the palm in a short release before recovery. Exact rear N Void Collapse gathers the open left palm near the side of the cloak, then opens outward into its wider area release against a planted heel brace and delayed cape sweep. The distinct, rigid anatomical right-hand staff stays vertical. Existing native atlas and prior poses are unchanged. Magic Missile, Void Collapse, damage and cooldown remain emitted by the game, not painted into the atlas. Both additional poses are review-only. Natural Battle retarget: canonical-scale canvas calibration without bitmap resampling, softened planted gait and contact recoil, joined prep/release, independently authored casting roles and rigid right-hand implement. Wizard loads and leads along the violet staff with a restrained supporting hand. The exact visible crystal has a child landmark for cosmetic launch alignment, independent from collision. Gameplay timings, hitboxes, effects, all native atlas bytes and review status are unchanged. Follow-up footfall authoring: alternate two anatomical boot contacts with knee flexion on swing; keep the loose train out of unsupported run phases. Wizard uses a braced staff load, short gem-led release and quiet reset. Uses the same native painted source and leaves gameplay timing untouched. Octant continuity fit: compare opaque hood crown to the authored boot floor, not held glow or cape. Keep the shoulder volume of the dorsal profile comparable to the front while preserving its original sleeve and hood silhouette. Canvas locomotion fit: phase-locked alternating stance and toe clearance, stronger travel-aligned body lean and a rigid wrist-led staff swing. Rear/front limb foreshortening leaves costume pixels and hand identity intact; no gameplay changes. Staff-use pass: measured nonvertical carry axis in all eight run directions; pose-owned rigid grip, matched preparation/release boundaries, no texture or gameplay changes. Wizard stores weight and aims the violet crystal, drives a short staff-led basic burst, then uses a broader braced sweep for Q.",
+    "sourceNote": "Batch 112 original-pixel cape and both forearms from docs/art-review/hero-batch-112 at d21910cd, alpha-preserving RGBA decode to PNG with exact 90-degree transpose of right forearm, no interpolation; wizard-n-cape.webp sha256:0f7817f3c31075c8789e48bce834fbb3fa09fbd3b2b8b93ecde226fff3add10c; wizard-n-forearm-grip-a.webp sha256:d7e5d4f3fbab24e683306290e472447fc07aa276de77ce8276b0261539c9c76f; wizard-n-forearm-cast-b.webp sha256:de1d29b1713c99aaf9c458e8786f14df8ced5dba51b6239732bcd59aa1cedbcc. Independent exact-rear ImageGen reference corrections dfe30ee2-882d-47ad-98b6-44b613a4d84b SHA-256 a661836c076f0641df8e4fb70ec032ec7ddbd949ca38a0c906b1e97163c0bc20 (torso and lower legs and shoulders), 91e2d6f4-b154-40ee-b090-1d6db870adee SHA-256 94119d790f0ad119e7842707adced2a6ed433931a5e20ab2eaf41c32e133d1e4 (head); both guided by src/assets/wizard.webp and original-pixel alpha crops. Compact native staff (size-fit corrective prop with same canonical reference), ae536c11-a1e0-4db6-94df-a2cfff8ca04f SHA-256 5a88d6012415d0525527b5aa31f6c01d531e855d6e0b2fe89fa4fe5977924c44. Staff held anatomically right and cast hand left, no idle orb, magic ring, projectile, or gameplay change. Exact rear idle review only. True north authored ordinary running alternates heel lifts from separate original-pixel knee and shin partitions hidden by the robe, with rigid right staff pitch compensation and authored cape follow-through. No change to combat, idle selection or production. Exact rear N Magic Missile advances the free left shoulder and raises the palm in a short release before recovery. Exact rear N Void Collapse gathers the open left palm near the side of the cloak, then opens outward into its wider area release against a planted heel brace and delayed cape sweep. The distinct, rigid anatomical right-hand staff stays vertical. Existing native atlas and prior poses are unchanged. Magic Missile, Void Collapse, damage and cooldown remain emitted by the game, not painted into the atlas. Both additional poses are review-only. Natural Battle retarget: canonical-scale canvas calibration without bitmap resampling, softened planted gait and contact recoil, joined prep/release, independently authored casting roles and rigid right-hand implement. Wizard loads and leads along the violet staff with a restrained supporting hand. The exact visible crystal has a child landmark for cosmetic launch alignment, independent from collision. Gameplay timings, hitboxes, effects, all native atlas bytes and review status are unchanged. Follow-up footfall authoring: alternate two anatomical boot contacts with knee flexion on swing; keep the loose train out of unsupported run phases. Wizard uses a braced staff load, short gem-led release and quiet reset. Uses the same native painted source and leaves gameplay timing untouched. Octant continuity fit: compare opaque hood crown to the authored boot floor, not held glow or cape. Keep the shoulder volume of the dorsal profile comparable to the front while preserving its original sleeve and hood silhouette. Canvas locomotion fit: phase-locked alternating stance and toe clearance, stronger travel-aligned body lean and a rigid wrist-led staff swing. Rear/front limb foreshortening leaves costume pixels and hand identity intact; no gameplay changes. Staff-use pass: measured nonvertical carry axis in all eight run directions; pose-owned rigid grip, matched preparation/release boundaries, no texture or gameplay changes. Wizard stores weight and aims the violet crystal, drives a short staff-led basic burst, then uses a broader braced sweep for Q. Wizard rig review: both painted leg chains start at the pelvis and end at unpainted sole markers. Profile gait uses distance-matched footfalls; all directions author both knees through victory. Original native atlas and staff/launch-socket art are retained.",
     "authoredBodyBounds": [
       35.527363184079604,
       13.017283950617283,
