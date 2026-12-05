@@ -218,6 +218,54 @@ describe('ES2 combat HUD', () => {
     expect(wrapper.find('[data-es2-equipment-detail]').exists()).toBe(false)
   })
 
+  it.each(['pointer-first', 'focus-first'])('keeps keyboard skill details when mouse leaves (%s)', async order => {
+    const { wrapper, pause } = render({ canReturnHome: true })
+    const skill = wrapper.get('[data-es2-skill="bolt"]')
+    const focusVisible = vi.spyOn(skill.element, 'matches').mockReturnValue(true)
+    const panel = () => wrapper.find('[data-es2-equipment-detail]')
+    const hover = () => skill.trigger('pointerenter', { pointerType: 'mouse' })
+    const focus = () => skill.trigger('focus')
+    try {
+      if (order === 'pointer-first') { await hover(); await focus() }
+      else { await focus(); await hover() }
+      expect(panel().attributes('role')).toBe('tooltip')
+      await skill.trigger('pointerleave', { pointerType: 'mouse' })
+      expect(panel().exists()).toBe(true)
+      expect(skill.attributes('aria-describedby')).toBe(panel().attributes('id'))
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+      await nextTick()
+      expect(panel().exists()).toBe(false)
+      expect(skill.attributes('aria-describedby')).toBeUndefined()
+      await skill.trigger('click')
+      expect(panel().attributes('data-pinned')).toBe('true')
+      await skill.trigger('pointerleave', { pointerType: 'mouse' })
+      expect(panel().attributes('data-pinned')).toBe('true')
+      expect(pause).not.toHaveBeenCalled()
+    } finally {
+      focusVisible.mockRestore()
+    }
+  })
+
+  it('prefers visible keyboard relic focus, then restores a separately hovered skill on blur', async () => {
+    const relic = RELICS[0]!
+    const { wrapper } = render({ canReturnHome: true, feed: { relics: [{ ...relic, stacks: 1 }] } })
+    const relicButton = wrapper.get(`[data-es2-relic="${relic.id}"]`)
+    const skill = wrapper.get('[data-es2-skill="bolt"]')
+    const focusVisible = vi.spyOn(relicButton.element, 'matches').mockReturnValue(true)
+    try {
+      await relicButton.trigger('focus')
+      expect(wrapper.find('[data-es2-relic-detail]').exists()).toBe(true)
+      await skill.trigger('pointerenter', { pointerType: 'mouse' })
+      expect(wrapper.find('[data-es2-relic-detail]').exists()).toBe(true)
+      await relicButton.trigger('blur')
+      expect(wrapper.find('[data-es2-skill-detail]').exists()).toBe(true)
+      await skill.trigger('pointerleave', { pointerType: 'mouse' })
+      expect(wrapper.find('[data-es2-equipment-detail]').exists()).toBe(false)
+    } finally {
+      focusVisible.mockRestore()
+    }
+  })
+
   it('opens relic details on tap, keeps them through pointer exit, and clears them without pausing combat', async () => {
     const relic = RELICS[0]!
     const { wrapper, pause } = render({ canReturnHome: true, feed: { relics: [{ ...relic, stacks: 1 }] } })

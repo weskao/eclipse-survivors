@@ -57,28 +57,37 @@ type DetailId = `skill:${string}` | `relic:${string}`
 type HudRelic = NonNullable<CombatHudFeed['relics']>[number]
 const selectedId = ref<DetailId | null>(null)
 const hoveredId = ref<DetailId | null>(null)
-const detailId = computed(() => hoveredId.value ?? selectedId.value)
+const focusedId = ref<DetailId | null>(null)
+// Keyboard inspection stays stable while the pointer moves through the equipment dock.
+const detailId = computed(() => focusedId.value ?? hoveredId.value ?? selectedId.value)
 const detailPanelId = useId()
 const equipmentDock = shallowRef<HTMLElement | null>(null)
 const skillKey = (id: string): DetailId => `skill:${id}`
 const relicKey = (id: string): DetailId => `relic:${id}`
 const canInspect = () => props.active && props.canReturnHome !== false
+function clearPreview(): void {
+  hoveredId.value = null
+  focusedId.value = null
+}
 function clearDetail(): void {
   selectedId.value = null
-  hoveredId.value = null
+  clearPreview()
 }
 function previewItem(event: PointerEvent, id: DetailId): void {
   if (canInspect() && event.pointerType === 'mouse') hoveredId.value = id
 }
 function focusItem(event: FocusEvent, id: DetailId): void {
-  if (canInspect() && event.currentTarget instanceof HTMLElement && event.currentTarget.matches(':focus-visible')) hoveredId.value = id
+  if (canInspect() && event.currentTarget instanceof HTMLElement && event.currentTarget.matches(':focus-visible')) focusedId.value = id
 }
-function leaveItem(id: DetailId): void {
-  if (hoveredId.value === id) hoveredId.value = null
+function leaveItem(event: PointerEvent, id: DetailId): void {
+  if (event.pointerType === 'mouse' && hoveredId.value === id) hoveredId.value = null
+}
+function blurItem(id: DetailId): void {
+  if (focusedId.value === id) focusedId.value = null
 }
 function toggleDetail(id: DetailId): void {
   if (!canInspect()) return
-  hoveredId.value = null
+  clearPreview()
   selectedId.value = selectedId.value === id ? null : id
 }
 function relicDefinition(relic: HudRelic) {
@@ -170,6 +179,7 @@ const availableDetails = computed(() => new Set<DetailId>([
 watch(availableDetails, available => {
   if (selectedId.value && !available.has(selectedId.value)) selectedId.value = null
   if (hoveredId.value && !available.has(hoveredId.value)) hoveredId.value = null
+  if (focusedId.value && !available.has(focusedId.value)) focusedId.value = null
 })
 watch(() => props.expectedFeed?.runId ?? props.feed?.snapshot?.runId, clearDetail)
 /** Preserves engine.mount(canvas, minimap) without touching App.vue or shared engine. */
@@ -364,8 +374,8 @@ const skillDescription = (skill: (typeof view.value.skills)[number]): string =>
             class="es2-hud__relic" :class="'es2-hud__rarity--' + relic.rarity"
             :title="detailId === relicKey(relic.id) ? undefined : t(relic.title)" :aria-label="t(relic.title)"
             :aria-pressed="selectedId === relicKey(relic.id)" :aria-describedby="detailId === relicKey(relic.id) ? detailPanelId : undefined"
-            @pointerenter="previewItem($event, relicKey(relic.id))" @pointerleave="leaveItem(relicKey(relic.id))"
-            @focus="focusItem($event, relicKey(relic.id))" @blur="leaveItem(relicKey(relic.id))"
+            @pointerenter="previewItem($event, relicKey(relic.id))" @pointerleave="leaveItem($event, relicKey(relic.id))"
+            @focus="focusItem($event, relicKey(relic.id))" @blur="blurItem(relicKey(relic.id))"
             @click.stop="toggleDetail(relicKey(relic.id))">
             <img v-if="relicImage(relic)" v-image-shimmer="relicImage(relic)" :src="relicImage(relic)" alt="" decoding="async" draggable="false" />
             <span v-else aria-hidden="true">{{ relic.icon }}</span>
@@ -380,8 +390,8 @@ const skillDescription = (skill: (typeof view.value.skills)[number]): string =>
             class="es2-hud__skill" :class="['es2-hud__rarity--' + skill.rarity, { 'es2-hud__skill--evolved': skill.evolved }]"
             :aria-label="t(skillDescription(skill))" :title="detailId === skillKey(skill.id) ? undefined : t(skillDescription(skill))"
             :aria-pressed="selectedId === skillKey(skill.id)" :aria-describedby="detailId === skillKey(skill.id) ? detailPanelId : undefined"
-            @pointerenter="previewItem($event, skillKey(skill.id))" @pointerleave="leaveItem(skillKey(skill.id))"
-            @focus="focusItem($event, skillKey(skill.id))" @blur="leaveItem(skillKey(skill.id))"
+            @pointerenter="previewItem($event, skillKey(skill.id))" @pointerleave="leaveItem($event, skillKey(skill.id))"
+            @focus="focusItem($event, skillKey(skill.id))" @blur="blurItem(skillKey(skill.id))"
             @click.stop="toggleDetail(skillKey(skill.id))">
             <picture v-if="animatedEs2ImageSrc(skill.id)">
               <source media="(prefers-reduced-motion: reduce)" :srcset="skill.iconSrc" />
