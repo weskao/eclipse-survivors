@@ -38,16 +38,25 @@ describe('original adaptive score', () => {
 
   it('covers all eight moods with distinct deterministic phrases', () => {
     expect(ES2_SCENES).toEqual(['menu', 'exploration', 'combat', 'battle', 'elite', 'boss', 'victory', 'defeat'])
-    const openings = ES2_SCENES.map(scene => {
+    const capture = (scene: (typeof ES2_SCENES)[number]) => {
       const { notes, tone } = recording()
       const score = createEs2Score()
       score.change(scene, 0)
-      score.schedule(0, tone, 1)
-      expect(notes.length).toBeGreaterThan(0)
+      const groups: string[] = []
+      // Exploration and combat share a downbeat. Compare a short phrase,
+      // using a fine-grained fake clock so authored timing stays untouched.
+      for (let ms = 0; ms <= 2000 && groups.length < 4; ms += 50) {
+        const before = notes.length
+        score.schedule(ms / 1000, tone, 1)
+        if (notes.length > before) groups.push(notes.slice(before).map(n => n.midi).join(','))
+      }
+      expect(groups).toHaveLength(4)
       expect(notes.every(n => n.bus === 'music')).toBe(true)
-      return notes.map(n => n.midi).join(',')
-    })
-    expect(new Set(openings).size).toBe(ES2_SCENES.length)
+      return groups.join('|')
+    }
+    const phrases = ES2_SCENES.map(capture)
+    expect(new Set(phrases).size).toBe(ES2_SCENES.length)
+    expect(ES2_SCENES.map(capture)).toEqual(phrases)
   })
 
   it('crossfades old and new themes without an abrupt gain jump', () => {
