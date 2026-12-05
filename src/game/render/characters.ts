@@ -269,6 +269,7 @@ export function drawCharacter(
   factions?: Pick<FactionBridge, 'nearestFaction'>,
   enemyRig?: EnemyRigReview,
   reportHeroRig?: () => void,
+  reportLivingArt?: import('../performance/es2/phone-battle-sample').ObserveEnemyArt,
 ): void {
   const { W, H } = s
   const mob = 'type' in e ? e : null
@@ -412,6 +413,7 @@ export function drawCharacter(
       }
       // Use the controller's real phase; the original boss sprite remains the decode fallback.
       let painted = false
+      let nativePainted = false
       if (mob.type === 'boss' && productionBoss) {
         const rigSize = Math.min(sx, sy) * bossPhaseVisualScale(productionBoss.phase)
         const rigPainted = productionBoss.rig?.(rigSize) ?? false
@@ -442,11 +444,15 @@ export function drawCharacter(
         rigImage, 0, 0, sourceW, sourceH, -sx / 2 + (native ? sx * (mob.type === 'bat' ? BAT_FLIGHT_DX : GOLEM_FOOT_DX) : 0),
         -sy + 4 + (native ? sy * (mob.type === 'bat' ? BAT_FLIGHT_DY : GOLEM_FOOT_DY) : 0), sx, sy)
         if (native && tint) ctx.restore()
+        if (import.meta.env.DEV) nativePainted = painted && !!native
       }
       if (!painted) {
         drawMobBody(ctx, s, mob, drawable, sx, sy, reducedMotion)
         if (mob.type === 'boss') productionBoss?.reportRenderer?.('fallback-sprite')
       }
+      if (import.meta.env.DEV && reportLivingArt && mob.hp > 0 && mob.type !== 'boss' &&
+          x + sx / 2 > 0 && x - sx / 2 < W && y + 4 > 0 && y - sy + 4 < H)
+        reportLivingArt(mob.type, nativePainted)
     }
   }
   ctx.restore()

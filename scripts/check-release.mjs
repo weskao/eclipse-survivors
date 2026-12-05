@@ -63,7 +63,8 @@ const js = files.filter(f => f.endsWith('.js')).map(f => readFileSync(new URL(`a
 const css = files.filter(f => f.endsWith('.css')).map(f => readFileSync(new URL(`assets/${f}`, dist), 'utf8')).join('\n')
 for (const marker of ['data-es2-c104-gallery', 'data-es2-world-enemy', 'data-es2-world-boss',
   'data-es2-world-biome', 'data-es2-world-ui', 'Content pack developer showcase', 'data-result-preview-replay', 'data-es2-ui-art-category', 'data-build-lab-controls', 'data-hero-trial-preview', 'es4HeroRigQa',
-  'es4BossFramingQa', 'data-es4-boss-rig-wide', 'es5Variants']) {
+  'es4BossFramingQa', 'data-es4-boss-rig-wide', 'es5Variants', 'es4PixiSceneQa', 'sceneFallbacks', 'es4PixiPerfQa', 'readPhoneSceneCounters', 'pixiComparison',
+  'es4PhonePerfQa', 'livingArtSubmitted', 'setPhoneArtObserver']) {
   assert.ok(!js.includes(marker), 'QA-only UI must not ship: ' + marker)
 }
 assert.ok(!css.includes('.es2-c104-source-gallery') && !css.includes('.es2-world-art-grid') && !css.includes('.content-showcase'),

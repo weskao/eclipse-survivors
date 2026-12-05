@@ -15,13 +15,23 @@ describe('Makefile development and release shortcuts', () => {
     expect(make('dev')).not.toContain('VITE_ES2_UNLOCKED=1')
   })
 
-  it('opens the rig QA URL only in the dedicated desktop development target', () => {
+  it('opens the rig QA URL in the dedicated desktop development target', () => {
     const command = make('dev-rig', 'PORT=5174')
     expect(command).toContain('pnpm dev --host localhost --port 5174 --bypass-lock --open "/?es4HeroRigQa=1"')
     expect(command).toContain('VITE_ES2_FIREBASE_EMULATOR=1')
     expect(command).not.toContain('VITE_ES2_UNLOCKED')
     for (const target of ['dev', 'dev-unlocked', 'build']) {
       expect(make(target)).not.toContain('es4HeroRigQa')
+    }
+  })
+
+  it('opens Pixi scene QA alongside rigs without changing the other entry points', () => {
+    const command = make('dev-pixi', 'PORT=5174', 'embers=5000')
+    expect(command).toContain('pnpm dev --host localhost --port 5174 --bypass-lock --open "/?es4HeroRigQa=1&es4PixiSceneQa=1"')
+    expect(command).toContain('VITE_ES2_FIREBASE_EMULATOR=1')
+    expect(command).not.toContain('VITE_ES2_UNLOCKED')
+    for (const target of ['dev', 'dev-rig', 'dev-unlocked', 'build', 'phone-rig']) {
+      expect(make(target)).not.toContain('es4PixiSceneQa')
     }
   })
 
@@ -62,7 +72,7 @@ describe('Makefile development and release shortcuts', () => {
     const targets = makefile
       .match(/ifdef embers\n([^:\n]+): export VITE_ES2_EMBERS := \$\(embers\)\nendif/)?.[1]
       ?.split(/\s+/).sort()
-    expect(targets).toEqual(['dev', 'dev-rig', 'dev-unlocked', 'phone', 'phone-rig', 'phone-unlocked'])
+    expect(targets).toEqual(['dev', 'dev-pixi', 'dev-rig', 'dev-unlocked', 'phone', 'phone-rig', 'phone-unlocked'])
     const config = readFileSync(resolve(cwd, 'vite.config.ts'), 'utf8')
     expect(config).toMatch(/command === 'serve' && raw !== undefined/)
   })

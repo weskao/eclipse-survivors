@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { atmosphereRequested } from './game/render/pixi-vfx/atmosphere'
+import type { PixiSceneSnapshot } from './game/performance/es2/pixi-scene-sample'
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { createEngine, type Engine } from './game/engine'
 import { chapterPreviewSettings } from './game/chapter-preview-settings'
@@ -93,10 +95,24 @@ const PhoneBattlePerfQa = import.meta.env.DEV
   ? defineAsyncComponent(() => import('./components/PhoneBattlePerfQa.vue')) : null
 const devPhonePerf = import.meta.env.DEV && typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('es4PhonePerfQa') === '1'
+const observePhoneBattleArt = import.meta.env.DEV
+  ? (observe?: import('./game/performance/es2/phone-battle-sample').ObserveEnemyArt) => engine.setPhoneArtObserver?.(observe)
+  : undefined
 const devShowcase = !engine.apexChallenge && !engine.buildLab && import.meta.env.DEV && typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('content-showcase') === '1'
 
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas')
+const readPhonePixi = import.meta.env.DEV && devPhonePerf && new URLSearchParams(location.search).get('es4PixiPerfQa') === '1'
+  ? (): PixiSceneSnapshot | undefined => {
+      const surface = canvas.value
+      const passes = engine.readPhoneSceneCounters?.()
+      if (!surface || !passes) return
+      return { backingSize: [surface.width, surface.height], biome: engine.state.currentScene,
+        scenePasses: passes.scenePasses ?? 0, sceneFallbacks: passes.sceneFallbacks ?? 0 }
+    }
+  : undefined
+const phonePixiRequested = import.meta.env.DEV && typeof location !== 'undefined' &&
+  atmosphereRequested(true, location.search)
 const hudRef = useTemplateRef<InstanceType<typeof CombatHud>>('hud')
 const touchActive = computed(() => (ui.mode === 'play' || ui.mode === 'level') && ui.coarsePointer)
 const worldMarkerButtons = computed(() => {
@@ -385,7 +401,8 @@ onBeforeUnmount(() => {
   <component v-if="devPhonePerf && PhoneBattlePerfQa" :is="PhoneBattlePerfQa"
     :in-battle="ui.mode === 'play' && !ui.settingsOpen && !ui.worldEventChoice"
     :in-lobby="ui.mode === 'menu' && !ui.settingsOpen" :hero="ui.heroId" :run-mode="ui.runMode" :rig="devBossRigReview"
-    :read-run-time="() => engine.state.time" />
+    :read-run-time="() => engine.state.time" :set-art-observer="observePhoneBattleArt!"
+    :read-pixi="readPhonePixi" :pixi-requested="phonePixiRequested" />
   <component v-if="devShowcase && ContentShowcase" :is="ContentShowcase" :engine="engine" />
 </template>
 

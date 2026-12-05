@@ -163,7 +163,7 @@ export function softGlow(ctx: Ctx2D, x: number, y: number, r: number, col: strin
   ctx.restore()
 }
 
-function weatherLayer(ctx: Ctx2D, weather: string, W: number, H: number, q: number): void {
+export function weatherLayer(ctx: Ctx2D, weather: string, W: number, H: number, q: number, suppressFlash = false): void {
   if (weather === 'storm') {
     ctx.fillStyle = 'rgba(18,28,48,.18)'
     ctx.fillRect(0, 0, W, H)
@@ -175,7 +175,7 @@ function weatherLayer(ctx: Ctx2D, weather: string, W: number, H: number, q: numb
       ctx.lineWidth = 1
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 10, y + 24); ctx.stroke()
     }
-    if (Math.sin(q * 3.4) > 0.986) softGlow(ctx, W * 0.58, H * 0.2, 180, '#91c6ff66', 0.55)
+    if (!suppressFlash && Math.sin(q * 3.4) > 0.986) softGlow(ctx, W * 0.58, H * 0.2, 180, '#91c6ff66', 0.55)
   } else if (weather === 'snow') {
     ctx.fillStyle = 'rgba(198,225,255,.08)'
     ctx.fillRect(0, 0, W, H)
@@ -208,10 +208,9 @@ function weatherLayer(ctx: Ctx2D, weather: string, W: number, H: number, q: numb
   }
 }
 
-export function drawAmbient(ctx: Ctx2D, s: GameState, ox: number, oy: number): void {
+export function drawAmbient(ctx: Ctx2D, s: GameState, ox: number, oy: number, skipWeather = false): void {
   const { W, H } = s
   const q = s.worldClock
-  const scene = currentSceneInfo(s)
   for (let i = 0; i < 37; i++) {
     const [nx, ny] = AMBIENT_SAMPLES[i]!
     const x = (nx - 0.5) * 2100 + ox + Math.sin(q * 0.32 + i) * 13
@@ -235,5 +234,5 @@ export function drawAmbient(ctx: Ctx2D, s: GameState, ox: number, oy: number): v
     ctx.beginPath(); ctx.ellipse(rx - 70 + i * 35, ry + i * 8, 16 + Math.sin(q + i) * 4, 3.8, 0, 0, TAU); ctx.stroke()
     ctx.restore()
   }
-  weatherLayer(ctx, scene.weather, W, H, q)
+  if (!skipWeather) weatherLayer(ctx, currentSceneInfo(s).weather, W, H, q)
 }

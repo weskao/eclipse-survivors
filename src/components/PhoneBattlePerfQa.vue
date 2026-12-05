@@ -2,9 +2,11 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import Es2Dialog from './es2/menu/Es2Dialog.vue'
 import { currentLocale } from '../i18n'
-import { recordBattleFrames, type BattleFrameSample } from '../game/performance/es2/phone-battle-sample'
+import { recordBattleFrames, type BattleFrameSample, type ObserveEnemyArt } from '../game/performance/es2/phone-battle-sample'
 
-const props = defineProps<{ inBattle: boolean; inLobby: boolean; hero: string; runMode: string; rig: boolean; readRunTime: () => number }>()
+import { summarizePixiComparison, type PixiSceneSnapshot } from '../game/performance/es2/pixi-scene-sample'
+
+const props = defineProps<{ inBattle: boolean; inLobby: boolean; hero: string; runMode: string; rig: boolean; readRunTime: () => number; setArtObserver: (observe?: ObserveEnemyArt) => void; readPixi?: () => PixiSceneSnapshot | undefined; pixiRequested: boolean }>()
 const zh = computed(() => currentLocale.value === 'zh-TW')
 const finished = shallowRef<{ sample: BattleFrameSample; text: string }>()
 const attempted = ref(false)
@@ -18,8 +20,15 @@ function start(): void {
     mode: props.rig ? 'rig' : 'baseline',
     hero: props.hero, runMode: props.runMode, startRunSeconds: Math.round(props.readRunTime() * 100) / 100, viewport, dpr: devicePixelRatio,
   }
+  const native = new Set<string>(), original = new Set<string>()
+  const observe: ObserveEnemyArt = (kind, usedNative) => (usedNative ? native : original).add(kind)
+  let sceneStart: PixiSceneSnapshot | undefined, sceneEnd: PixiSceneSnapshot | undefined
   const attempt = recordBattleFrames(20_000, {
     request: callback => requestAnimationFrame(callback), cancel: id => cancelAnimationFrame(id),
+  }, active => {
+    if (active) sceneStart = props.readPixi?.()
+    else sceneEnd = props.readPixi?.()
+    props.setArtObserver(active ? observe : undefined)
   })
   recording = attempt
   void attempt.result.then(sample => {
@@ -27,7 +36,10 @@ function start(): void {
     recording = undefined
     if (!sample) return
     const entries = Object.entries(sample).map(([key, value]) => [key, Math.round(value * 100) / 100])
-    finished.value = { sample, text: JSON.stringify({ ...startInfo, ...Object.fromEntries(entries) }, null, 2) }
+    finished.value = { sample, text: JSON.stringify({ ...startInfo, ...Object.fromEntries(entries),
+      ...(props.readPixi ? { pixiComparison: summarizePixiComparison(props.pixiRequested, sceneStart, sceneEnd) } : {}),
+      livingArtSubmitted: { native: [...native].sort(), original: [...original].sort() },
+    }, null, 2) }
   })
 }
 

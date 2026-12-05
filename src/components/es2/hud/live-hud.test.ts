@@ -55,6 +55,7 @@ describe('HUD live update, focus and announcements', () => {
 
   it('removes keyboard focus and selected equipment on screen deactivation', async () => {
     const wrapper = render()
+    await wrapper.setProps({ canReturnHome: true })
     const skill = wrapper.get('[data-es2-skill="bolt"]')
     await skill.trigger('click')
     ;(skill.element as HTMLElement).focus()

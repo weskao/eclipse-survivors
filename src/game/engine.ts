@@ -228,6 +228,8 @@ declare global {
   interface Window { __test?: TestApi }
 }
 
+type ObserveEnemyArt = import('./performance/es2/phone-battle-sample').ObserveEnemyArt
+
 export type ApexHostInput = ApexHostRequest & {
   /** Host supplies the active local guest/account scope; never inferred from wallet. */
   readonly recordStorage?: Pick<Storage, 'getItem' | 'setItem'>
@@ -243,6 +245,8 @@ export interface Engine extends GameCommands {
   /** Explicit isolated DEV training commands; never present in production. */
   readonly startHeroTrial?: (tier?: HeroTrialTier) => boolean
   readonly buildLab?: { configureHall(progress: HallProgress): boolean; upgrade(id: AbilityId): boolean; spawnTarget(type: Exclude<import('./types').MobType, 'boss'> | FactionKind | BossId): boolean; reset(): boolean; finish(): void }
+  setPhoneArtObserver?(observe?: ObserveEnemyArt): void
+  readPhoneSceneCounters?(): Pick<PixiVfxStats, 'scenePasses' | 'sceneFallbacks'> | undefined
   readonly cloudWallet?: {
     select(uid: string | null): boolean
     apply(wallet: CloudWallet, expectedBalance: number, preserveBalance: boolean): boolean
@@ -570,6 +574,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let runSequence = 0
   let runReceiptId: string | null = null
   let frameDrawn = 0
+  let phoneArtObserver: ObserveEnemyArt | undefined
   let pixiVfx: PixiVfxBridge | undefined
   let bossRigQaFrame: TestApi['bossRigQa'] = null
   let enemyRigQa: EnemyRigReview | undefined
@@ -2341,6 +2346,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       // an invisible battlefield there; audio and the existing rAF stay live.
       if (s.mode !== 'menu') {
         frameDrawn++
+        if (import.meta.env.DEV) assets.phoneArtObserver = s.mode === 'play' ? phoneArtObserver : undefined
         drawFrame(ctx, s, dpr, assets)
         if (s.hero && mini && frameDrawn % 7 === 0) drawMiniMap(mini, s, assets)
       }
@@ -2377,6 +2383,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       unlisten()
       bossRigQaFrame = null
       enemyRigQa = undefined
+      if (import.meta.env.DEV) phoneArtObserver = undefined
       factionLivingReviewControls?.dispose()
       factionLivingReviewControls = undefined
       stagedEnemyCoverageQa = undefined
@@ -2448,6 +2455,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       },
       finish() { if (s.mode === 'play') end(false) },
     } } : {}),
+    ...(import.meta.env.DEV ? {
+      setPhoneArtObserver: (observe?: ObserveEnemyArt) => { phoneArtObserver = observe },
+      readPhoneSceneCounters: () => pixiVfx?.stats(),
+    } : {}),
     ...(!opts.profileStore && hall.allowsWallet && (!unlockedPlaytest || emulator) ? { cloudWallet: {
       select(uid: string | null) {
         if (s.mode !== 'menu' && s.mode !== 'result') return false

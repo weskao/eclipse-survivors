@@ -36,6 +36,26 @@ describe('phone Battle frame sampler', () => {
     expect(c.pending()).toBe(false)
   })
 
+  it('opens coverage on the first frame and closes on completion or interruption', async () => {
+    const c = clock()
+    const window: boolean[] = []
+    const attempt = recordBattleFrames(100, c, active => window.push(active))
+    expect(window).toEqual([])
+    c.frame(40); c.frame(56)
+    expect(window).toEqual([true])
+    c.frame(140)
+    expect(window).toEqual([true, false])
+    expect(await attempt.result).not.toBeNull()
+    const interrupted = recordBattleFrames(100, c, active => window.push(active))
+    c.frame(200)
+    interrupted.stop()
+    expect(window).toEqual([true, false, true, false])
+    expect(await interrupted.result).toBeNull()
+    const unstarted = recordBattleFrames(100, c, active => window.push(active))
+    unstarted.stop()
+    expect(window).toHaveLength(4)
+  })
+
   it('rejects invalid duration or clocks rather than reporting fabricated intervals', async () => {
     const c = clock()
     expect(() => recordBattleFrames(0, c)).toThrow(RangeError)

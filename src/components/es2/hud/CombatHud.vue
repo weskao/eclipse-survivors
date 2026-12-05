@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } from 'vue'
 import { animatedEs2ImageSrc, skillImageSrc } from '../../../game/ui-art'
+import { RELIC_BY_ID, RELIC_RARITY_LABELS, type RelicId } from '../../../game/content/relics/catalog'
+import { relicArtUrl } from '../../../game/relic-art'
 import { WORLD_ART } from '../../../game/render/es2/production-world'
 import { vImageShimmer } from '../../shared/image-shimmer'
 import AudioControl from '../../AudioControl.vue'
@@ -45,7 +47,43 @@ const bossMeter = shallowRef<HTMLElement | null>(null)
 useHeroHealthMotion(bossMeter, () => view.value.boss?.percent ?? 0, () => props.active && !!view.value.boss, () => props.healthMotion ?? 'system', () => props.hud.bossCriticalVersion ?? 0)
 const lifeTier = computed(() => props.active && props.showHeroLowHealthWarning ? lowHealthTier(view.value.health.percent) : 'normal')
 const lifeMessage = computed(() => lifeTier.value === 'warning' ? '血量偏低' : lifeTier.value === 'critical' ? '生命危急' : '瀕死')
-const selectedId = ref<string | null>(null)
+// Skill and relic IDs are namespaced so even a custom content ID cannot collide.
+type DetailId = `skill:${string}` | `relic:${string}`
+type HudRelic = NonNullable<CombatHudFeed['relics']>[number]
+const selectedId = ref<DetailId | null>(null)
+const hoveredId = ref<DetailId | null>(null)
+const detailId = computed(() => hoveredId.value ?? selectedId.value)
+const detailPanelId = useId()
+const equipmentDock = shallowRef<HTMLElement | null>(null)
+const skillKey = (id: string): DetailId => `skill:${id}`
+const relicKey = (id: string): DetailId => `relic:${id}`
+const canInspect = () => props.active && props.canReturnHome !== false
+function clearDetail(): void {
+  selectedId.value = null
+  hoveredId.value = null
+}
+function previewItem(event: PointerEvent, id: DetailId): void {
+  if (canInspect() && event.pointerType === 'mouse') hoveredId.value = id
+}
+function focusItem(event: FocusEvent, id: DetailId): void {
+  if (canInspect() && event.currentTarget instanceof HTMLElement && event.currentTarget.matches(':focus-visible')) hoveredId.value = id
+}
+function leaveItem(id: DetailId): void {
+  if (hoveredId.value === id) hoveredId.value = null
+}
+function toggleDetail(id: DetailId): void {
+  if (!canInspect()) return
+  hoveredId.value = null
+  selectedId.value = selectedId.value === id ? null : id
+}
+function relicDefinition(relic: HudRelic) {
+  return RELIC_BY_ID.get(relic.id as RelicId)
+}
+// The vault, reward cards and result panel all resolve authored relic art here.
+// Retain the supplied art/glyph only for non-catalogue host extensions.
+function relicImage(relic: HudRelic): string | undefined {
+  return relicDefinition(relic) ? relicArtUrl(relic.id) : relic.iconSrc
+}
 const hudRoot = shallowRef<HTMLElement | null>(null)
 const infoOpen = ref(false)
 const infoButton = shallowRef<HTMLElement | null>(null)
@@ -53,14 +91,22 @@ const infoPanel = shallowRef<HTMLElement | null>(null)
 function closeInfo(restoreFocus = false): void {
   const wasOpen = infoOpen.value
   infoOpen.value = false
+  clearDetail()
   if (wasOpen && restoreFocus) infoButton.value?.focus()
 }
 function onViewportChange(): void { closeInfo() }
 function onDocumentPointer(event: PointerEvent): void {
-  if (!infoOpen.value || !(event.target instanceof Node)) return
-  if (!infoButton.value?.contains(event.target) && !infoPanel.value?.contains(event.target)) closeInfo()
+  if (!(event.target instanceof Node)) return
+  if (!equipmentDock.value?.contains(event.target)) clearDetail()
+  if (infoOpen.value && !infoButton.value?.contains(event.target) && !infoPanel.value?.contains(event.target)) closeInfo()
 }
 function onDocumentKey(event: KeyboardEvent): void {
+  if (event.key === 'Escape' && detailId.value) {
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    clearDetail()
+    return
+  }
   if (infoOpen.value && event.key === 'Escape') {
     event.preventDefault()
     event.stopImmediatePropagation()
@@ -68,7 +114,7 @@ function onDocumentKey(event: KeyboardEvent): void {
   }
 }
 watch(() => [props.active, props.canReturnHome], ([active, canReturnHome]) => {
-  if (!active || !canReturnHome) closeInfo()
+  if (!active || canReturnHome === false) closeInfo()
 }, { flush: 'sync' })
 onMounted(() => {
   document.addEventListener('pointerdown', onDocumentPointer)
@@ -84,7 +130,7 @@ onBeforeUnmount(() => {
 })
 watch(() => props.active, active => {
   if (active) return
-  selectedId.value = null
+  clearDetail()
   if (typeof document !== 'undefined' && hudRoot.value?.contains(document.activeElement)) {
     (document.activeElement as HTMLElement).blur()
   }
@@ -109,10 +155,18 @@ const liveAnnouncement = computed(() => {
       ? '第 ' + view.value.wave.number + ' 波：' + view.value.wave.announcement
       : view.value.boss?.phase ? '首領進入第 ' + view.value.boss.phase + ' 階段' : '')
 })
-const selectedSkill = computed(() => view.value.skills.find(skill => skill.id === selectedId.value) ?? null)
-watch(() => view.value.skills, skills => {
-  if (selectedId.value && !skills.some(skill => skill.id === selectedId.value)) selectedId.value = null
+const selectedSkill = computed(() => view.value.skills.find(skill => skillKey(skill.id) === detailId.value) ?? null)
+const selectedRelic = computed(() => view.value.relics.find(relic => relicKey(relic.id) === detailId.value) ?? null)
+const selectedRelicDefinition = computed(() => selectedRelic.value ? relicDefinition(selectedRelic.value) : undefined)
+const availableDetails = computed(() => new Set<DetailId>([
+  ...view.value.skills.map(skill => skillKey(skill.id)),
+  ...view.value.relics.map(relic => relicKey(relic.id)),
+]))
+watch(availableDetails, available => {
+  if (selectedId.value && !available.has(selectedId.value)) selectedId.value = null
+  if (hoveredId.value && !available.has(hoveredId.value)) hoveredId.value = null
 })
+watch(() => props.expectedFeed?.runId ?? props.feed?.snapshot?.runId, clearDetail)
 /** Preserves engine.mount(canvas, minimap) without touching App.vue or shared engine. */
 const minimap = shallowRef<HTMLCanvasElement | null>(null)
 defineExpose({ minimap })
@@ -160,7 +214,7 @@ const skillDescription = (skill: (typeof view.value.skills)[number]): string =>
         <div class="es2-hud__counter-row">
           <button v-if="active && canReturnHome" ref="infoButton" type="button" class="es2-hud__info-toggle"
             data-es2-info-toggle aria-controls="es2-combat-info-panel" :aria-expanded="infoOpen"
-            :aria-label="t('戰鬥資訊')" @click="infoOpen = !infoOpen">
+            :aria-label="t('戰鬥資訊')" @click="infoOpen ? closeInfo() : infoOpen = true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
               stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
               <path d="M4 6h2m4 0h10M4 12h2m4 0h10M4 18h2m4 0h10" />
@@ -297,16 +351,21 @@ const skillDescription = (skill: (typeof view.value.skills)[number]): string =>
           :class="'es2-hud__notice--' + notice.kind">{{ t(notice.text) }}</div>
       </section>
     </div>
-    <footer class="es2-hud__bottom">
+    <footer ref="equipmentDock" class="es2-hud__bottom">
       <div v-if="view.relics.length" class="es2-hud__relics es2-hud__plate" :aria-label="t('已裝備遺物')">
         <span class="es2-hud__eyebrow">{{ t('RELICS') }}</span>
         <div class="es2-hud__relic-grid">
-          <span v-for="relic in view.relics" :key="relic.id" :data-es2-relic="relic.id"
-            class="es2-hud__relic" :class="'es2-hud__rarity--' + relic.rarity" :title="t(relic.title)" :aria-label="t(relic.title)">
-            <img v-if="relic.iconSrc" v-image-shimmer="relic.iconSrc" :src="relic.iconSrc" alt="" decoding="async" />
+          <button v-for="relic in view.relics" :key="relic.id" type="button" :data-es2-relic="relic.id"
+            class="es2-hud__relic" :class="'es2-hud__rarity--' + relic.rarity"
+            :title="detailId === relicKey(relic.id) ? undefined : t(relic.title)" :aria-label="t(relic.title)"
+            :aria-pressed="selectedId === relicKey(relic.id)" :aria-describedby="detailId === relicKey(relic.id) ? detailPanelId : undefined"
+            @pointerenter="previewItem($event, relicKey(relic.id))" @pointerleave="leaveItem(relicKey(relic.id))"
+            @focus="focusItem($event, relicKey(relic.id))" @blur="leaveItem(relicKey(relic.id))"
+            @click.stop="toggleDetail(relicKey(relic.id))">
+            <img v-if="relicImage(relic)" v-image-shimmer="relicImage(relic)" :src="relicImage(relic)" alt="" decoding="async" draggable="false" />
             <span v-else aria-hidden="true">{{ relic.icon }}</span>
             <small v-if="relic.stacks && relic.stacks > 1" class="es2-hud__relic-stack" :aria-label="t('疊加數量')">×{{ relic.stacks }}</small>
-          </span>
+          </button>
         </div>
       </div>
       <div class="es2-hud__equipment es2-hud__plate">
@@ -314,8 +373,11 @@ const skillDescription = (skill: (typeof view.value.skills)[number]): string =>
         <div class="es2-hud__skills" role="group" :aria-label="t('已裝備技能')">
           <button v-for="skill in view.skills" :key="skill.id" type="button" :data-es2-skill="skill.id"
             class="es2-hud__skill" :class="['es2-hud__rarity--' + skill.rarity, { 'es2-hud__skill--evolved': skill.evolved }]"
-            :aria-label="t(skillDescription(skill))" :title="t(skillDescription(skill))"
-            :aria-pressed="selectedId === skill.id" @click="selectedId = selectedId === skill.id ? null : skill.id">
+            :aria-label="t(skillDescription(skill))" :title="detailId === skillKey(skill.id) ? undefined : t(skillDescription(skill))"
+            :aria-pressed="selectedId === skillKey(skill.id)" :aria-describedby="detailId === skillKey(skill.id) ? detailPanelId : undefined"
+            @pointerenter="previewItem($event, skillKey(skill.id))" @pointerleave="leaveItem(skillKey(skill.id))"
+            @focus="focusItem($event, skillKey(skill.id))" @blur="leaveItem(skillKey(skill.id))"
+            @click.stop="toggleDetail(skillKey(skill.id))">
             <picture v-if="animatedEs2ImageSrc(skill.id)">
               <source media="(prefers-reduced-motion: reduce)" :srcset="skill.iconSrc" />
               <img :src="animatedEs2ImageSrc(skill.id)" alt="" decoding="async" draggable="false" />
@@ -329,10 +391,28 @@ const skillDescription = (skill: (typeof view.value.skills)[number]): string =>
           </button>
           <span v-if="view.skills.length === 0" class="es2-hud__no-skills">{{ t("尚未取得技能") }}</span>
         </div>
-        <div v-if="selectedSkill" class="es2-hud__selected" data-es2-skill-detail>
-          <strong>{{ t(selectedSkill.title) }} · Lv.{{ selectedSkill.level }}/{{ selectedSkill.maxLevel }}</strong>
-          <span>{{ selectedSkill.cooldown > 0 ? t('冷卻 {seconds} 秒', { seconds: selectedSkill.cooldown.toFixed(1) }) : t('可用') }}</span>
+      </div>
+      <div v-if="selectedSkill || selectedRelic" :id="detailPanelId" class="es2-hud__selected es2-hud__item-detail"
+        data-es2-equipment-detail :data-es2-skill-detail="selectedSkill ? '' : undefined" :data-es2-relic-detail="selectedRelic ? '' : undefined"
+        :data-pinned="selectedId === detailId ? 'true' : undefined"
+        :role="selectedId === detailId ? 'region' : 'tooltip'" :aria-label="t(selectedSkill?.title ?? selectedRelic?.title ?? '')">
+        <div class="es2-hud__item-detail-head">
+          <template v-if="selectedSkill">
+            <strong>{{ t(selectedSkill.title) }} · Lv.{{ selectedSkill.level }}/{{ selectedSkill.maxLevel }}</strong>
+            <span>{{ selectedSkill.cooldown > 0 ? t('冷卻 {seconds} 秒', { seconds: selectedSkill.cooldown.toFixed(1) }) : t('可用') }}</span>
+          </template>
+          <template v-else-if="selectedRelic">
+            <img v-if="relicImage(selectedRelic)" v-image-shimmer="relicImage(selectedRelic)" :src="relicImage(selectedRelic)" alt="" decoding="async" draggable="false" />
+            <span v-else aria-hidden="true">{{ selectedRelic.icon }}</span>
+            <strong>{{ t(selectedRelic.title) }}</strong>
+            <span :class="'es2-hud__rarity--' + selectedRelic.rarity">{{ t(RELIC_RARITY_LABELS[selectedRelic.rarity]) }}</span>
+          </template>
         </div>
+        <template v-if="selectedRelic">
+          <p v-if="selectedRelic.stacks !== undefined && selectedRelicDefinition">{{ t('疊加層數：{count}/{max}', { count: selectedRelic.stacks, max: selectedRelicDefinition.maxStacks }) }}</p>
+          <p v-if="selectedRelicDefinition">{{ t(selectedRelicDefinition.description) }}</p>
+          <p v-if="selectedRelicDefinition?.cursed" class="es2-hud__item-curse">{{ t('⚠ 詛咒遺物：包含負面代價') }}</p>
+        </template>
       </div>
     </footer>
     </div>
@@ -357,7 +437,37 @@ const skillDescription = (skill: (typeof view.value.skills)[number]): string =>
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
-.es2-hud__relic { position: relative; }
+.es2-hud__relic { position: relative; padding: 0; cursor: pointer; pointer-events: auto; }
+.es2-hud__relic[aria-pressed="true"],.es2-hud__relic:focus-visible,.es2-hud__skill:focus-visible { outline: 2px solid #fff0c7; outline-offset: 2px; }
+@media (hover:hover) and (pointer:fine) {
+  .es2-hud__relic:hover { border-color: #fff1ae; box-shadow: 0 0 0 2px #efca7c7d; }
+}
+/* One out-of-flow desktop dossier: opening it cannot lift the equipment dock.
+   The compact touch drawer keeps the pinned detail readable in its own scrollport. */
+.es2-hud__selected.es2-hud__item-detail {
+  position: absolute; inset-inline: 0; bottom: calc(100% + 8px); z-index: 4;
+  width: min(340px,100%); margin: 0 auto; padding: 10px 12px;
+  display: grid; gap: 6px; align-items: stretch; max-height: min(35dvh,240px); overflow: auto;
+  border: 1px solid #b6a177aa; border-radius: 10px; background: #101a28f5;
+  box-shadow: 0 6px 20px #000a; color: #e8e4dc; font-size: calc(13px * var(--es2-ui-scale,1));
+  text-align: start; overflow-wrap: anywhere; pointer-events: none;
+}
+.es2-hud__item-detail[data-pinned="true"] { pointer-events: auto; }
+.es2-hud__item-detail-head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; min-width: 0; }
+.es2-hud__item-detail-head img { width: 36px; height: 36px; flex: none; object-fit: contain; }
+.es2-hud__item-detail-head strong { flex: 1 1 auto; min-width: 0; }
+.es2-hud__item-detail p { margin: 0; line-height: 1.45; }
+.es2-hud__item-curse { color: #ffb4ae; }
+@media (orientation: portrait) and (max-width: 700px),
+       (orientation: landscape) and (max-height: 520px) and (max-width: 900px),
+       (pointer: coarse) and (min-width: 701px) and (max-width: 1100px) {
+  .es2-hud__relic { min-width: 44px; min-height: 44px; }
+  .es2-hud__selected.es2-hud__item-detail {
+    position: sticky; inset-inline: auto; bottom: 0; width: 100%; margin: 0;
+    flex: none; max-height: min(40dvh,240px); overscroll-behavior: contain;
+  }
+}
+@media (pointer: coarse) { .es2-hud__relic { min-width: 44px; min-height: 44px; } }
 .es2-hud__relic-stack {
   position: absolute; right: 0; bottom: 0; padding: 0 2px;
   border-radius: 3px; background: #070b13e8; color: #fff4d1; font: 700 10px/1.25 var(--es2-font-numeric), system-ui;

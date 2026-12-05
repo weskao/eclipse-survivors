@@ -38,19 +38,19 @@ describe('original adaptive score', () => {
 
   it('covers all thirty-nine moods with distinct deterministic phrases', () => {
     expect(ES2_SCENES).toEqual(['menu', 'exploration', 'combat', 'battle', 'elite', 'boss', 'victory', 'defeat', 'total-eclipse', 'chapter-eclipse-devourer-1', 'chapter-eclipse-devourer-2', 'chapter-eclipse-devourer-3', 'shattered-heaven', 'chapter-celestial-archon-1', 'chapter-celestial-archon-2', 'chapter-celestial-archon-3', 'apex-fair', 'apex-hero', 'apex-mythic', 'apex-daily', 'intermission', 'abyss-endless', 'chaos', 'adventurer', 'veteran', 'mythic-abyss-monarch-1', 'mythic-abyss-monarch-2', 'mythic-abyss-monarch-3', 'mythic-frost-sovereign-1', 'mythic-frost-sovereign-2', 'mythic-frost-sovereign-3', 'mythic-infernal-titan-1', 'mythic-infernal-titan-2', 'mythic-infernal-titan-3', 'mythic-eclipse-seraph-1', 'mythic-eclipse-seraph-2', 'mythic-eclipse-seraph-3', 'hero-trial', 'build-lab'])
-    const openings = new Map<string, string>()
-    for (const scene of ES2_SCENES) {
+    const capture = (scene: (typeof ES2_SCENES)[number]) => {
       const { notes, tone } = recording()
       const score = createEs2Score()
       score.change(scene, 0)
-      score.schedule(0, tone, 1)
-      expect(notes.length).toBeGreaterThan(0)
+      // Compare full deterministic passages: a shared downbeat is not a collision.
+      for (let ms = 0; ms <= 8000; ms += 50) score.schedule(ms / 1000, tone, 1)
+      expect(notes.length).toBeGreaterThan(4)
       expect(notes.every(n => n.bus === 'music')).toBe(true)
-      for (let beat = 1; beat <= 64; beat++) score.schedule(beat * .125, tone, 1)
-      const pitches = notes.map(n => n.midi + ':' + n.at.toFixed(2)).join(',')
-      expect(openings.get(pitches), `Phrase of ${scene} collides with ${openings.get(pitches)}`).toBeUndefined()
-      openings.set(pitches, scene)
+      return notes.map(n => n.midi + ':' + n.at.toFixed(2)).join(',')
     }
+    const phrases = ES2_SCENES.map(capture)
+    expect(new Set(phrases).size).toBe(ES2_SCENES.length)
+    expect(ES2_SCENES.map(capture)).toEqual(phrases)
   })
 
   it('crossfades old and new themes without an abrupt gain jump', () => {

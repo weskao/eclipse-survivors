@@ -1,3 +1,4 @@
+import { ATMOSPHERE_SLOTS, atmosphereCount, atmospherePose, type AtmospherePose } from './atmosphere'
 import { reviewVolleyOrigin } from '../ranger-volley-origin'
 import { Application, CanvasSource, Container, Graphics, ImageSource, Sprite, Texture } from 'pixi.js'
 import { BOSS_PHASE_SLOTS, bossPhasePose, bossPhaseTint, bossPhaseBudget, phaseVisible, type BossPhasePose } from './boss-phase-choreography'
@@ -7,7 +8,7 @@ import { bossMaterialKind, bossVfxImages } from '../../content/bosses/render'
 import type { BossAttackId } from '../../content/bosses/definitions'
 import { MAX_BOSS_IMPACTS, MAX_BOSS_PROJECTILES } from '../../content/bosses/controller'
 import { impactGeometry, visibleImpact, type ImpactGeometry } from './plan'
-import type { BossRigFrame, HeroVfxFrame, VfxFrame } from './bridge'
+import type { BossRigFrame, HeroVfxFrame, PixiAtmosphereFrame, VfxFrame } from './bridge'
 import { isBossRigCandidate, selectBossRigForFrame, type BossRigPart, type BossRigRenderId } from './boss-rig'
 import { createBossRig, loadBossRigImages } from './boss-rig-pixi'
 import { heroSpecialImages } from '../es2/hero-special-vfx'
@@ -19,6 +20,7 @@ import { choreography, particlePose, particleFrame, releaseEnvelope, type Partic
 export interface PixiBossRenderer {
   projectiles(frame: VfxFrame): boolean; impacts(frame: VfxFrame): boolean; lastReleaseIds(): readonly BossAttackId[]
   heroSpecial(frame: HeroVfxFrame): boolean; bossPhase(frame: VfxFrame): boolean; bossRig?(frame: BossRigFrame): boolean; dispose(): void
+  atmosphere?(frame: PixiAtmosphereFrame): boolean
   prepareBossRigQa(id: BossRigRenderId, p2Material?: boolean): boolean
 }
 type Surface = Pick<VfxFrame, 'ctx' | 'width' | 'height' | 'dpr'>
@@ -84,6 +86,11 @@ export async function createPixiBossRenderer(): Promise<PixiBossRenderer> {
   let lost = false, disposed = false, width = 0, height = 0, dpr = 0
   const onLost = (e: Event) => { e.preventDefault(); lost = true }
   canvas.addEventListener('webglcontextlost', onLost)
+  let sceneLayer: Container | undefined
+  let sceneTexture: Texture | undefined
+  let sceneSprites: Sprite[] = []
+  let sceneFailed = false
+  const scenePose = {} as AtmospherePose
   const owned = new Map<HTMLImageElement, Texture>()
   const motes = particleTextures()
   const pose: ParticlePose = { x:0,y:0,rotation:0,width:0,height:0,alpha:0,kind:'spark' }
@@ -135,6 +142,45 @@ export async function createPixiBossRenderer(): Promise<PixiBossRenderer> {
     // No getImageData/readPixels. Browser may still synchronize GPU/CPU; measure on real devices.
     f.ctx.drawImage(canvas, dx, dy, f.width, f.height)
     return true
+  }
+  function atmosphere(f: PixiAtmosphereFrame): boolean {
+    if (sceneFailed) return false
+    try {
+      if (!prepare(f)) return false
+      if (!sceneLayer) {
+        const c = document.createElement('canvas'); c.width = c.height = 64
+        const ctx = c.getContext('2d')
+        if (!ctx) { sceneFailed = true; return false }
+        const glow = ctx.createRadialGradient(32, 32, 0, 32, 32, 31)
+        glow.addColorStop(0, '#ffffff')
+        glow.addColorStop(.34, '#ffffffb0')
+        glow.addColorStop(1, '#ffffff00')
+        ctx.fillStyle = glow; ctx.fillRect(0, 0, 64, 64)
+        sceneTexture = new Texture({ source: new CanvasSource({ resource: c }) })
+        sceneSprites = Array.from({ length: ATMOSPHERE_SLOTS }, () => sprite(sceneTexture))
+        sceneLayer = new Container()
+        sceneLayer.addChild(...sceneSprites)
+        app.stage.addChild(sceneLayer)
+      }
+      const count = atmosphereCount(f.weather)
+      for (let i = 0; i < sceneSprites.length; i++) {
+        const s = sceneSprites[i]!
+        s.visible = i < count
+        if (!s.visible) continue
+        const p = atmospherePose(f, i, scenePose)
+        s.position.set(p.x, p.y)
+        s.width = p.width; s.height = p.height; s.rotation = p.rotation
+        s.tint = p.tint; s.alpha = p.alpha
+      }
+      missileLayer.visible = false; impactLayer.visible = false
+      sceneLayer.visible = true
+      return composite(f)
+    } catch {
+      sceneFailed = true
+      return false
+    } finally {
+      if (sceneLayer) sceneLayer.visible = false
+    }
   }
   function projectiles(f: VfxFrame): boolean {
     if (!f.snapshot.projectiles.length && !f.snapshot.telegraphs.length) return true
@@ -345,13 +391,14 @@ export async function createPixiBossRenderer(): Promise<PixiBossRenderer> {
       return painted
     } finally { rig.root.visible = false }
   }
-  return { bossRig, bossPhase, prepareBossRigQa: (id, p2Material = false) => import.meta.env.DEV && requestRig(id, p2Material), projectiles, impacts: release, lastReleaseIds: () => lastReleaseIds, heroSpecial, dispose() {
+  return { ...(import.meta.env.DEV ? { atmosphere } : {}), bossRig, bossPhase, prepareBossRigQa: (id, p2Material = false) => import.meta.env.DEV && requestRig(id, p2Material), projectiles, impacts: release, lastReleaseIds: () => lastReleaseIds, heroSpecial, dispose() {
     if (disposed) return
     disposed = true
     canvas.removeEventListener('webglcontextlost', onLost)
     app.destroy(false, { children: true })
     for (const t of owned.values()) t.destroy(true)
     owned.clear(); for(const mote of Object.values(motes)) mote.destroy(true)
+    if (import.meta.env.DEV) sceneTexture?.destroy(true)
     for(const tex of phaseTextures.values()) tex.destroy(true);phaseTextures.clear()
   } }
 }

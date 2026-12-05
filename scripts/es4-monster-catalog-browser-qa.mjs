@@ -32,6 +32,7 @@ const enemies = {
 const profiles = [
   { id: 'desktop', width: 1280, height: 850, touch: false, reducedMotion: 'no-preference', locale: 'en' },
   { id: 'portrait', width: 390, height: 844, touch: true, reducedMotion: 'reduce', locale: 'zh-TW' },
+  { id: 'portrait-motion', width: 390, height: 844, touch: true, reducedMotion: 'no-preference', locale: 'zh-TW' },
   { id: 'landscape', width: 667, height: 375, touch: true, reducedMotion: 'no-preference', locale: 'en' },
 ]
 await mkdir(output, { recursive: true })
