@@ -158,6 +158,38 @@ describe('ES2 combat HUD', () => {
     expect(wrapper.find('[data-es2-skill-detail]').exists()).toBe(false)
   })
 
+  it('allows optional inspection without Home, and closes and blocks details when the host disables it', async () => {
+    const home = vi.fn()
+    const { wrapper } = render({ actions: { pause: vi.fn(), settings: vi.fn(), home } })
+    const skill = wrapper.get('[data-es2-skill="bolt"]')
+    const detail = () => wrapper.find('[data-es2-equipment-detail]')
+    expect(wrapper.find('[data-es2-home]').exists()).toBe(false)
+    expect(wrapper.find('[data-es2-info-toggle]').exists()).toBe(false)
+    await skill.trigger('click')
+    expect(detail().exists()).toBe(true)
+
+    await wrapper.setProps({ canReturnHome: false })
+    expect(detail().exists()).toBe(false)
+    expect(skill.attributes('aria-pressed')).toBe('false')
+    const focusVisible = vi.spyOn(skill.element, 'matches').mockReturnValue(true)
+    try {
+      for (const event of ['pointerenter', 'focus', 'click']) {
+        await skill.trigger(event, { pointerType: 'mouse' })
+        expect(detail().exists(), event).toBe(false)
+        expect(skill.attributes('aria-describedby')).toBeUndefined()
+      }
+    } finally {
+      focusVisible.mockRestore()
+    }
+
+    await wrapper.setProps({ canReturnHome: true })
+    expect(wrapper.find('[data-es2-home]').exists()).toBe(true)
+    expect(wrapper.find('[data-es2-info-toggle]').exists()).toBe(true)
+    await skill.trigger('click')
+    expect(detail().attributes('data-pinned')).toBe('true')
+    expect(home).not.toHaveBeenCalled()
+  })
+
   it('uses the same detail panel for skill and relic mouse hover and shows canonical localized effects', async () => {
     const relic = RELICS.find(item => item.cursed)!
     const { wrapper } = render({ feed: { relics: [{ ...relic, stacks: 1 }] } })
