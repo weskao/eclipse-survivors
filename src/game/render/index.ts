@@ -1,3 +1,4 @@
+import { atmosphereRequested, paintBattleWeather } from './pixi-vfx/atmosphere'
 import type { EnemyRigReview } from './enemy-skeleton-review'
 import { recordReviewVolleyOrigin } from './ranger-volley-origin'
 import type { BossRigBattlePose } from './pixi-vfx/boss-rig-battle-motion'
@@ -33,7 +34,7 @@ import { selectBossNativeKeyframe, isBossNativeKeyframe } from './es2/boss-nativ
 import { drawLiveFactionArt, drawLiveFactionProjectiles, type FactionArtwork } from './es2/production-factions'
 import { drawBossPhaseIndicator, drawEnemyProjectiles, drawEnemyTelegraphs } from './enemy-attacks'
 import type { Ctx2D } from './ctx'
-import { drawAmbient, drawWorldMarkers, paintEnvironment } from './environment'
+import { drawAmbient, drawWorldMarkers, paintEnvironment, weatherLayer } from './environment'
 import {
   buildGemSprites, buildMagicGlow, createParticleSpriteCache, type ParticleSpriteCache, type GemSprites, drawEchoes, drawFx, drawHeroAuras, drawHeroStatus, drawImpactWaves, drawLightning, drawNumbers, drawOrbs, drawShots, drawStars,
   drawSwipes, drawVignette,
@@ -90,6 +91,7 @@ export interface RenderAssets {
   presentation?: () => VisualPresentationPolicy | null
   bosses?: BossEncounterController
   pixiVfx?: PixiVfxBridge
+  pixiSceneQa?: boolean
   art: Artwork
   sprites: Record<string, HTMLCanvasElement>
   heroSheets: HeroSheets
@@ -131,6 +133,7 @@ export function createRenderAssets(art: Artwork, makeCanvas: MakeCanvas = domCan
     heroHpBarEnabled: () => true,
     heroXpBarEnabled: () => true,
     depthOrder: [],
+    ...(import.meta.env.DEV && typeof window !== 'undefined' ? { pixiSceneQa: atmosphereRequested(true, window.location.search) } : {}),
     biomes: buildBiomeArt(makeCanvas),
     heroAttackArt: sharedHeroAttackArt(),
     magicGlow: buildMagicGlow(makeCanvas),
@@ -202,7 +205,15 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
   }
   ctx.fillStyle = assets.weatherCache!.gradient
   ctx.fillRect(0, 0, W, H)
-  if (!reduced && (policy?.ambientDensity ?? 1) >= 0.5) drawAmbient(ctx, s, ox, oy)
+  if (!reduced && (policy?.ambientDensity ?? 1) >= 0.5) {
+    if (import.meta.env.DEV && hero && assets.pixiSceneQa) {
+      drawAmbient(ctx, s, ox, oy, true)
+      paintBattleWeather(
+        () => assets.pixiVfx?.atmosphere?.({ ctx, width: W, height: H, dpr, clock: s.worldClock, weather: scene.weather }) === true,
+        () => weatherLayer(ctx, scene.weather, W, H, s.worldClock, policy?.reduceFlashing),
+      )
+    } else drawAmbient(ctx, s, ox, oy)
+  }
   drawWorldMarkers(ctx, s, ox, oy, assets.productionWorld, reduced, !!policy?.reduceFlashing)
   // These match the compact title breakpoints in hud.css.
   const compactHud = W <= H ? W <= 700 : W <= 1100 && H <= 520

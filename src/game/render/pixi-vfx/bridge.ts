@@ -1,3 +1,4 @@
+import { fitsAtmosphereSurface, type AtmosphereFrame } from './atmosphere'
 import type { BossRigBattlePose } from './boss-rig-battle-motion'
 import type { Ctx2D } from '../ctx'
 import type { BossSnapshot } from '../../content/bosses/controller'
@@ -27,9 +28,11 @@ export interface BossRigFrame extends VfxFrame {
   /** DEV framing review only; actual output after the character transform. */
   reportFramingBounds?: (bounds: BossRigPaintBounds) => void
 }
-export interface PixiVfxStats { status: 'idle' | 'loading' | 'ready' | 'fallback' | 'disposed'; projectilePasses: number; releasePasses: number; heroPasses: number; phasePasses?: number; fallbackPasses: number; attackIds: readonly string[] }
+export interface PixiAtmosphereFrame extends AtmosphereFrame { ctx: Ctx2D; dpr: number }
+export interface PixiVfxStats { status: 'idle' | 'loading' | 'ready' | 'fallback' | 'disposed'; projectilePasses: number; releasePasses: number; heroPasses: number; phasePasses?: number; scenePasses?: number; sceneFallbacks?: number; fallbackPasses: number; attackIds: readonly string[] }
 export interface PixiVfxBridge {
   stats(): PixiVfxStats
+  atmosphere?(frame: PixiAtmosphereFrame): boolean
   projectiles(frame: VfxFrame): boolean
   impacts(frame: VfxFrame): boolean
   bossPhase?(frame: VfxFrame): boolean
@@ -49,6 +52,7 @@ export function createPixiVfxBridge(): PixiVfxBridge {
   let renderer: PixiBossRenderer | undefined
   let loading = false, failed = false, disposed = false
   let projectilePasses = 0, releasePasses = 0, heroPasses = 0, phasePasses = 0, fallbackPasses = 0
+  let scenePasses = 0, sceneFallbacks = 0
   const attackIds = new Set<string>()
   const ensure = () => {
     if (loading || failed || disposed || renderer) return
@@ -120,8 +124,22 @@ export function createPixiVfxBridge(): PixiVfxBridge {
     if (!renderer) { ensure(); return false }
     try { return renderer.prepareBossRigQa(id, p2Material) } catch { return false }
   }
-  return { bossRig, prepareBossRigQa, bossPhase, projectiles: frame => draw(frame, 'projectiles'), impacts: frame => draw(frame, 'impacts'),
+  const atmosphere = (frame: PixiAtmosphereFrame): boolean => {
+    if (disposed) return false
+    if (!failed && fitsAtmosphereSurface(frame.width, frame.height, frame.dpr)) {
+      if (!renderer) ensure()
+      else try {
+        if (renderer.atmosphere?.(frame)) { scenePasses++; return true }
+      } catch {
+        // A cosmetic pass must not disable the existing boss and hero VFX.
+        // Renderer clears layer visibility in finally.
+      }
+    }
+    sceneFallbacks++
+    return false
+  }
+  return { ...(import.meta.env.DEV ? { atmosphere } : {}), bossRig, prepareBossRigQa, bossPhase, projectiles: frame => draw(frame, 'projectiles'), impacts: frame => draw(frame, 'impacts'),
     warm: ensure, heroSpecial,
-    stats: () => ({ status: disposed ? 'disposed' : failed ? 'fallback' : renderer ? 'ready' : loading ? 'loading' : 'idle', projectilePasses, releasePasses, heroPasses, phasePasses, fallbackPasses, attackIds: [...attackIds] }),
+    stats: () => ({ status: disposed ? 'disposed' : failed ? 'fallback' : renderer ? 'ready' : loading ? 'loading' : 'idle', projectilePasses, releasePasses, heroPasses, phasePasses, ...(import.meta.env.DEV ? { scenePasses, sceneFallbacks } : {}), fallbackPasses, attackIds: [...attackIds] }),
     dispose() { disposed = true; renderer?.dispose(); renderer = undefined } }
 }
