@@ -16,3 +16,17 @@
 PREVIEW_URL=http://localhost:5173/ node scripts/es4-pixi-scene-browser-qa.mjs
 PIXI_SCENE_QA_ENGINE=webkit PREVIEW_URL=http://localhost:5173/ node scripts/es4-pixi-scene-browser-qa.mjs
 ```
+
+## 手機畫面比較（選用，與骨骼驗收分開）
+
+維持同一部手機、同一瀏覽器、場景、英雄、畫質、動態效果設定及戰鬥時段。使用同一個區網預覽網址：
+
+- 原天氣：`/?es4HeroRigQa=1&es4PhonePerfQa=1&es4PixiPerfQa=1`
+- Pixi 天氣：`/?es4HeroRigQa=1&es4PhonePerfQa=1&es4PixiPerfQa=1&es4PixiSceneQa=1`
+
+在前景不中斷戰鬥約 20 秒，回大廳後複製完整報告。檢查 `pixiComparison`：
+`backingSize` 是主戰鬥 Canvas 的實際像素尺寸；`biome` 是場景編號（從 0 開始）。
+場景和尺寸應一致。若該欄位為 null，表示樣本首尾不一致或缺少讀值，不用來比較。
+新版要有 `pixiPasses > 0` 才確定送繪；`canvasFallbacks` 記錄等待、故障等造成的原天氣回退，
+不是原天氣對照組的幀數。兩者都為零時不能當成 Pixi 已執行。這些是 20 秒樣本內的送繪次數，
+不是 GPU 時間或 FPS；回呼間隔有差異時，先核對實際畫布大小與戰鬥負載，不單憑瀏覽器 DPR 判定。

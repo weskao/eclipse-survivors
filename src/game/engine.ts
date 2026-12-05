@@ -211,6 +211,7 @@ type ObserveEnemyArt = import('./performance/es2/phone-battle-sample').ObserveEn
 
 export interface Engine extends GameCommands {
   setPhoneArtObserver?(observe?: ObserveEnemyArt): void
+  readPhoneSceneCounters?(): Pick<PixiVfxStats, 'scenePasses' | 'sceneFallbacks'> | undefined
   readonly cloudWallet?: {
     select(uid: string | null): boolean
     apply(wallet: CloudWallet, expectedBalance: number, preserveBalance: boolean): boolean
@@ -1983,7 +1984,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     new URLSearchParams(window.location.search).get('content-showcase') === '1'
 
   return {
-    ...(import.meta.env.DEV ? { setPhoneArtObserver: (observe?: ObserveEnemyArt) => { phoneArtObserver = observe } } : {}),
+    ...(import.meta.env.DEV ? {
+      setPhoneArtObserver: (observe?: ObserveEnemyArt) => { phoneArtObserver = observe },
+      readPhoneSceneCounters: () => pixiVfx?.stats(),
+    } : {}),
     ...(!opts.profileStore && hall.allowsWallet && (!unlockedPlaytest || emulator) ? { cloudWallet: {
       select(uid: string | null) {
         if (s.mode !== 'menu' && s.mode !== 'result') return false

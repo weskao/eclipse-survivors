@@ -16,12 +16,18 @@ try {
     ['candidate', { width: 640, height: 320 }, 'en', true, true, false],
     ['coverage', { width: 390, height: 844 }, 'zh-TW', true, true, false],
     ['blocked-coverage', { width: 390, height: 844 }, 'zh-TW', true, true, false],
+    ['pixi-off', { width: 390, height: 844 }, 'en', true, true, false],
+    ['pixi-on', { width: 390, height: 844 }, 'en', true, true, false],
+    ['pixi-reduced', { width: 390, height: 844 }, 'en', true, true, false],
+    ['pixi-blocked', { width: 390, height: 844 }, 'en', true, true, false],
   ]) {
     if (process.env.PHONE_PERF_QA_CASE && process.env.PHONE_PERF_QA_CASE !== name) continue
     const staged = name.endsWith('coverage')
+    const pixiCompare = name.startsWith('pixi-')
+    const pixiOn = pixiCompare && name !== 'pixi-off'
     const blocked = name === 'blocked-coverage'
     const attempts = new Set()
-    const context = await browser.newContext({ viewport, locale, isMobile: true, hasTouch: true, reducedMotion: 'no-preference' })
+    const context = await browser.newContext({ viewport, locale, isMobile: true, hasTouch: true, deviceScaleFactor: pixiCompare ? 3 : 1, reducedMotion: name === 'pixi-reduced' ? 'reduce' : 'no-preference' })
     try {
       await context.route('**/*', route => {
         const url = new URL(route.request().url())
@@ -35,6 +41,13 @@ try {
       })
       await context.routeWebSocket(url => url.host === origin.host && url.searchParams.has('token'), socket => socket.close())
       const page = await context.newPage()
+      if (name === 'pixi-blocked') await page.addInitScript(() => {
+        const getContext = HTMLCanvasElement.prototype.getContext
+        HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+          if (['webgl', 'webgl2', 'experimental-webgl', 'webgpu'].includes(type)) return null
+          return getContext.call(this, type, ...args)
+        }
+      })
       const errors = []
       const requests = []
       page.on('request', request => requests.push(request.url()))
@@ -43,6 +56,8 @@ try {
       if (perf) url.searchParams.set('es4PhonePerfQa', '1')
       if (rig) url.searchParams.set('es4HeroRigQa', '1')
       if (staged) url.searchParams.set('es4RigCoverageQa', '1')
+      if (pixiCompare) url.searchParams.set('es4PixiPerfQa', '1')
+      if (pixiOn) url.searchParams.set('es4PixiSceneQa', '1')
       const sampler = perf ? page.waitForResponse(response =>
         new URL(response.url()).pathname.endsWith('/PhoneBattlePerfQa.vue') && response.ok()) : null
       await page.goto(url.href)
@@ -79,6 +94,7 @@ try {
           await page.waitForTimeout(200)
         }
       }
+      const backingSize = await page.locator('#game').evaluate(canvas => [canvas.width, canvas.height])
       const home = page.locator('[data-es2-home]')
       if (!await home.isVisible()) await page.locator('[data-es2-info-toggle]').tap()
       await home.tap()
@@ -101,6 +117,18 @@ try {
             assert.ok(data.livingArtSubmitted[blocked ? 'original' : 'native'].includes(kind), JSON.stringify(data))
             if (blocked) assert.ok(!data.livingArtSubmitted.native.includes(kind), JSON.stringify(data))
           }
+          if (pixiCompare) {
+            const comparison = data.pixiComparison
+            assert.ok(comparison, JSON.stringify(data))
+            assert.equal(comparison.requested, pixiOn)
+            assert.equal(comparison.biome, 0)
+            assert.deepEqual(comparison.backingSize, backingSize)
+            assert.notDeepEqual(comparison.backingSize, data.viewport.map(px => px * data.dpr))
+            if (name === 'pixi-on') assert.ok(comparison.pixiPasses > 0)
+            else assert.equal(comparison.pixiPasses, 0)
+            if (name === 'pixi-blocked') assert.ok(comparison.canvasFallbacks > 0)
+            if (name === 'pixi-off' || name === 'pixi-reduced') assert.equal(comparison.canvasFallbacks, 0)
+          } else assert.equal('pixiComparison' in data, false)
           assert.ok(data.hero && data.runMode && Number.isFinite(data.startRunSeconds))
           assert.deepEqual(data.viewport, [viewport.width, viewport.height])
           assert.ok(data.elapsedMs >= 20_000 && data.frames > 0 && data.p95Ms >= data.medianMs)
