@@ -2,6 +2,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { emptyHud, type HudView } from '../../../game/store'
+import { RELICS, RELIC_RARITY_LABELS } from '../../../game/content/relics/catalog'
+import { relicArtUrl } from '../../../game/relic-art'
+import { createMetaState } from '../../../game/content/meta/state'
+import { emptyProfile } from '../../../meta/profile'
+import { t } from '../../../i18n'
+import Es2Archive from '../menu/Es2Archive.vue'
 import CombatHud from './CombatHud.vue'
 
 const equipped: HudView = {
@@ -150,6 +156,89 @@ describe('ES2 combat HUD', () => {
     await wrapper.setProps({ hud: { ...equipped, skills: [equipped.skills[1]!] } })
     await nextTick()
     expect(wrapper.find('[data-es2-skill-detail]').exists()).toBe(false)
+  })
+
+  it('uses the same detail panel for skill and relic mouse hover and shows canonical localized effects', async () => {
+    const relic = RELICS.find(item => item.cursed)!
+    const { wrapper } = render({ feed: { relics: [{ ...relic, stacks: 1 }] } })
+    const skillButton = wrapper.get('[data-es2-skill="bolt"]')
+    const relicButton = wrapper.get(`[data-es2-relic="${relic.id}"]`)
+    const detail = () => wrapper.get('[data-es2-equipment-detail]')
+    await skillButton.trigger('pointerenter', { pointerType: 'mouse' })
+    expect(detail().attributes('role')).toBe('tooltip')
+    expect(detail().attributes('data-es2-skill-detail')).toBeDefined()
+    expect(detail().text()).toContain('1.5')
+    expect(skillButton.attributes('aria-describedby')).toBe(detail().attributes('id'))
+    const panelId = detail().attributes('id')
+    await skillButton.trigger('pointerleave', { pointerType: 'mouse' })
+    expect(wrapper.find('[data-es2-equipment-detail]').exists()).toBe(false)
+    await relicButton.trigger('pointerenter', { pointerType: 'mouse' })
+    expect(detail().attributes('id')).toBe(panelId)
+    expect(detail().attributes('data-es2-relic-detail')).toBeDefined()
+    expect(detail().text()).toContain(t(relic.title))
+    expect(detail().text()).toContain(t(RELIC_RARITY_LABELS[relic.rarity]))
+    expect(detail().text()).toContain(t(relic.description))
+    expect(detail().text()).toContain(t('疊加層數：{count}/{max}', { count: 1, max: relic.maxStacks }))
+    expect(detail().text()).toContain(t('⚠ 詛咒遺物：包含負面代價'))
+    expect(detail().get('img').attributes('src')).toBe(relicArtUrl(relic.id))
+    expect(wrapper.findAll('[data-es2-equipment-detail]')).toHaveLength(1)
+    await relicButton.trigger('pointerleave', { pointerType: 'mouse' })
+    expect(wrapper.find('[data-es2-equipment-detail]').exists()).toBe(false)
+  })
+
+  it('opens relic details on tap, keeps them through pointer exit, and clears them without pausing combat', async () => {
+    const relic = RELICS[0]!
+    const { wrapper, pause } = render({ canReturnHome: true, feed: { relics: [{ ...relic, stacks: 1 }] } })
+    const button = wrapper.get(`[data-es2-relic="${relic.id}"]`)
+    const panel = () => wrapper.find('[data-es2-equipment-detail]')
+    expect(button.element.tagName).toBe('BUTTON')
+    await wrapper.get('[data-es2-info-toggle]').trigger('click')
+    await button.trigger('pointerenter', { pointerType: 'touch' })
+    expect(panel().exists()).toBe(false)
+    await button.trigger('click')
+    expect(panel().exists()).toBe(true)
+    expect(button.attributes('aria-pressed')).toBe('true')
+    expect(panel().attributes('role')).toBe('region')
+    await button.trigger('pointerleave', { pointerType: 'touch' })
+    expect(panel().exists()).toBe(true)
+    await wrapper.get('[data-es2-skill="bolt"]').trigger('click')
+    expect(panel().attributes('data-es2-skill-detail')).toBeDefined()
+    expect(button.attributes('aria-pressed')).toBe('false')
+    await button.trigger('click')
+    await button.trigger('click')
+    expect(panel().exists()).toBe(false)
+    await button.trigger('click')
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(panel().exists()).toBe(false)
+    expect(wrapper.get('[data-es2-info-toggle]').attributes('aria-expanded')).toBe('true')
+    await button.trigger('click')
+    await wrapper.setProps({ feed: { relics: [] } })
+    expect(panel().exists()).toBe(false)
+    expect(pause).not.toHaveBeenCalled()
+  })
+
+  it('uses the same actual image URL as the discovered vault card for every catalogue relic', async () => {
+    const metaState = createMetaState()
+    metaState.discoveries.relics = RELICS.map(relic => relic.id)
+    const vault = mount(Es2Archive, { attachTo: document.body,
+      props: { view: 'relics', hero: 'knight', profile: emptyProfile(), metaState, metaStatus: 'ready' } })
+    instances.push(vault)
+    const { wrapper } = render()
+    // Respect the HUD's actual visible inventory cap; never depend on an oversized debug feed.
+    for (let start = 0; start < RELICS.length; start += 10) {
+      const batch = RELICS.slice(start, start + 10)
+      await wrapper.setProps({ feed: { relics: batch.map(relic => ({
+        ...relic, stacks: 1, iconSrc: '/incorrect-host-art.webp',
+      })) } })
+      for (const relic of batch) {
+        const archiveSrc = vault.get(`[data-relic-entry="${relic.id}"] img`).attributes('src')
+        const hudSrc = wrapper.get(`[data-es2-relic="${relic.id}"] img`).attributes('src')
+        expect(hudSrc, relic.id).toBe(archiveSrc)
+        expect(hudSrc, relic.id).toBe(relicArtUrl(relic.id))
+        expect(hudSrc).not.toBe('/incorrect-host-art.webp')
+      }
+    }
   })
 
   it('only displays optional real source data, honors interactive callbacks and audio state', async () => {
