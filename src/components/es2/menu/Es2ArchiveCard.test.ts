@@ -107,10 +107,11 @@ it('shares the native themed action cursor and optional accent for actionable ar
   expect(readFileSync('src/cursor-accent.ts','utf8')).toContain(selector)
 })
 
-it('keeps achievement badges centered in the shared archive art slot', () => {
+it('keeps the shared responsive art slot while centering the capped achievement badge', () => {
   const css = readFileSync('src/styles/es2/menu.css', 'utf8')
   expect(css).toMatch(/\.es2-archive-art\s*>\s*img\s*\{[^}]*width:100%;height:100%;[^}]*object-fit:contain/)
   expect(css).toMatch(/\.es2-archive-art\s*\{[^}]*height:132px/)
   expect(css).toMatch(/@media\(max-width:700px\)\{\.es2-archive-art\{height:115px\}/)
-  expect(css).toMatch(/\.es2-archive-art>\.es2-achievement-icon\{width:64px;height:64px\}/)
+  // The slot is shared; the badge inside it has its own 3× source-density limit.
+  expect(css).toMatch(/\.es2-archive-art\s*>\s*\.es2-achievement-icon\s*\{[^}]*width:64px;height:64px;margin:auto/)
 })

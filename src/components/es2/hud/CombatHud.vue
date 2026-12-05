@@ -38,7 +38,12 @@ const props = withDefaults(defineProps<{
   showHeroLowHealthWarning?: boolean
   healthMotion?: MotionSetting
   bossPhaseReveal?: BossPhaseReveal | null
-}>(), { audioActive: true, showHeroLowHealthWarning: true })
+}>(), {
+  // Omission permits inspection for standalone hosts; only true shows return controls.
+  canReturnHome: undefined,
+  audioActive: true,
+  showHeroLowHealthWarning: true,
+})
 
 const view = computed(() => projectCombatHud(props.hud, props.choice, props.feed, props.expectedFeed))
 const healthMeter = shallowRef<HTMLElement | null>(null)
