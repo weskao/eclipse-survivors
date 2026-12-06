@@ -294,8 +294,8 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
   const basicInDirection = (heroId: HeroId, direction: number) => registeredBasic.get(heroId)?.get(direction)
   const qInDirection = (heroId: HeroId, direction: number) => registeredQ.get(heroId)?.get(direction)
   let selected: Selection | undefined
-  // A same-hero neutral body can remain decoded across a short burst of
-  // movement or a cast, but it never displaces an active draw lane.
+  // A requested same-hero neutral body can keep decoding across a short
+  // motion change, but it never displaces an active draw lane.
   let retainedIdle: Selection | undefined
   let hurtReadyLane: Selection | undefined
   let dashReadyLane: Selection | undefined
@@ -353,8 +353,8 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     const { signal } = controller
     const dir = folder(selection.heroId, selection.spec)
     if (warm) signal.addEventListener('abort', () => warm.controller.abort(), { once: true })
-    const current = () => (selected === selection || hurtReadyLane === selection || dashReadyLane === selection ||
-      warmTerminal?.selection === selection) && !signal.aborted
+    const current = () => (selected === selection || retainedIdle === selection || hurtReadyLane === selection ||
+      dashReadyLane === selection || warmTerminal?.selection === selection) && !signal.aborted
     void (async () => {
       const primed = warm ? await warm.manifest : undefined
       if (!current()) return
@@ -365,8 +365,16 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
       const active = [selected, hurtReadyLane, dashReadyLane]
         .reduce((sum, other) => sum + (other !== selection ? other?.attempt?.bytes ?? 0 : 0), 0)
       const upcoming = warmTerminal?.selection
-      const inactive = retainedIdle?.attempt?.bytes ?? 0
-      if (selection === upcoming) {
+      const inactive = retainedIdle === selection ? 0 : retainedIdle?.attempt?.bytes ?? 0
+      if (selection === retainedIdle) {
+        // A pending idle only continues when the already reserved active
+        // lanes fit. If later priorities need room they can still evict it.
+        if (active + clip.decodedBytes + (upcoming?.attempt?.bytes ?? 0) > totalDecodedBudget) {
+          cancel(retainedIdle)
+          retainedIdle = undefined
+          return
+        }
+      } else if (selection === upcoming) {
         // A speculative decode must never consume a capacity reserved by
         // live motion. Keep its metadata for a cold, bounded terminal retry.
         if (active + inactive + clip.decodedBytes > totalDecodedBudget) return
@@ -405,7 +413,8 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     if (selected?.heroId === heroId && selected.spec === spec) return selected
     const idle = retainedIdle?.heroId === heroId && retainedIdle.spec === spec ? retainedIdle : undefined
     if (idle) retainedIdle = undefined
-    if (selected?.heroId === heroId && selected.spec.pose === 'idle' && selected.attempt?.ready) {
+    if (selected?.heroId === heroId && selected.spec.pose === 'idle' && selected.attempt &&
+        !selected.attempt.controller.signal.aborted) {
       cancel(retainedIdle)
       retainedIdle = selected
     } else cancel(selected)

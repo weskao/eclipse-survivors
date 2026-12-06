@@ -111,6 +111,74 @@ describe('DEV exact whole-frame Canvas review', () => {
     expect(review.draw(ctx, 'ranger', idle, 17, 21)).toBe(false)
   })
 
+  it.each(['manifest', 'pages'])('does not discard a pending exact idle %s on a short real run', async barrier => {
+    const run = { ...idle, pose: 'run' as const, count: 10 }
+    const idleManifest = deferred<ReturnType<typeof manifest>>()
+    const idleImage = deferred<HTMLImageElement>()
+    const loadManifest = vi.fn((url: string, _signal: AbortSignal) => url.includes('/run-s/') ?
+      Promise.resolve({
+        ...manifest('ranger'), pose: 'run',
+        pages: [{ file: 'page-0.webp', width: 600, height: 500 }],
+        frames: Array.from({ length: 10 }, (_, i) => ({
+          page: 0, rect: [i % 5 * 100, Math.floor(i / 5) * 100, 100, 100], anchor: [45, 97],
+        })),
+      }) : idleManifest.promise)
+    const loadPage = vi.fn((url: string, _signal: AbortSignal) =>
+      url.includes('/run-s/') ? Promise.resolve(fakeImage(600, 500)) : idleImage.promise)
+    const review = createHeroCanvasReview({ loadManifest, loadPage })
+    const { ctx, drawn } = createFakeCtx()
+    expect(review.draw(ctx, 'ranger', idle, 0, 0)).toBe(false)
+    if (barrier === 'pages') {
+      idleManifest.resolve(manifest('ranger'))
+      await settle()
+      expect(loadPage).toHaveBeenCalledTimes(2)
+    }
+    expect(review.draw(ctx, 'ranger', run, 0, 0)).toBe(false)
+    const pendingIdle = loadManifest.mock.calls.find(([url]) => url.includes('/idle-s/'))
+    expect(pendingIdle?.[1].aborted).toBe(false)
+    if (barrier === 'manifest') idleManifest.resolve(manifest('ranger'))
+    idleImage.resolve(fakeImage())
+    await settle()
+    expect(review.draw(ctx, 'ranger', run, 0, 0)).toBe(true)
+    expect(review.draw(ctx, 'ranger', idle, 0, 0)).toBe(true)
+    expect(drawn).toHaveLength(2)
+    expect(loadManifest.mock.calls.filter(([url]) => url.includes('/idle-s/'))).toHaveLength(1)
+    expect(loadPage.mock.calls.filter(([url]) => url.includes('/idle-s/'))).toHaveLength(2)
+    review.clear()
+    expect(pendingIdle?.[1].aborted).toBe(true)
+  })
+
+  it('does not allow late retained idle pages to take memory from allocated active lanes', async () => {
+    const held = deferred<unknown>()
+    const fixture = (pose: string, direction: number, count: number, pages: number) => ({
+      ...manifest('ranger'), pose, direction,
+      pages: Array.from({ length: pages }, (_, i) => ({ file: `page-${i}.webp`, width: 1200, height: 1200 })),
+      frames: Array.from({ length: count }, (_, i) => ({
+        page: i % pages, rect: [i * 100, 0, 100, 100], anchor: [45, 98],
+      })),
+    })
+    const loadManifest = vi.fn((url: string, _signal: AbortSignal) => {
+      if (url.includes('/idle-s/')) return held.promise
+      return Promise.resolve(url.includes('/run-s/') ? fixture('run', 2, 10, 2) : fixture('dash', 0, 6, 1))
+    })
+    const loadPage = vi.fn(async (_url: string) => fakeImage(1200, 1200))
+    const review = createHeroCanvasReview({ loadManifest, loadPage })
+    const run = { ...idle, pose: 'run' as const, count: 10 }
+    const { ctx } = createFakeCtx()
+    expect(review.draw(ctx, 'ranger', idle, 0, 0)).toBe(false)
+    expect(review.draw(ctx, 'ranger', run, 0, 0)).toBe(false)
+    review.primeDash?.('ranger', 0)
+    await settle()
+    const idleSignal = loadManifest.mock.calls.find(([url]) => url.includes('/idle-s/'))?.[1]
+    expect(idleSignal?.aborted).toBe(false)
+    held.resolve(fixture('idle', 2, 8, 2))
+    await settle()
+    expect(idleSignal?.aborted).toBe(true)
+    expect(loadPage.mock.calls.filter(([url]) => url.includes('/idle-s/'))).toHaveLength(0)
+    expect(review.draw(ctx, 'ranger', run, 0, 0)).toBe(true)
+    expect(review.draw(ctx, 'ranger', { ...idle, pose: 'dash', direction: 0, count: 6 }, 0, 0, false, 0, undefined, 0)).toBe(true)
+  })
+
   it('releases the inactive idle pack if actual dash pages need its memory', async () => {
     const fixture = (pose: string, direction: number, num: number, pages: number) => ({
       ...manifest('ranger'), pose, direction,

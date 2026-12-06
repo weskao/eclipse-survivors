@@ -80,9 +80,10 @@ ordinary Battle source fixtures; the on-disk test rejects new manifests
 without corresponding exact-crop coverage. That regression test is not a
 substitute for actual ordinary browser playback and visual acceptance.
 
-After short travel or a cast, the renderer reuses one exact-facing idle
-clip if it remains decoded. An active motion set can evict retained idle
-frames or speculative terminal pages before requesting its own images.
+After short travel or a cast, the renderer can reuse one exact-facing idle
+clip, including an already-requested decode that stayed within budget. An
+active motion set can evict retained idle frames or speculative terminal
+pages before requesting its own images.
 A deliberate travel turn during an ordinary attack is remembered for the
 next idle pose; the shot keeps its own aim. The 24 MiB decoded review cap
 and same-character fallback are unchanged.
