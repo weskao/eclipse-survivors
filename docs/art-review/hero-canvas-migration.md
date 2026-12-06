@@ -472,3 +472,16 @@ staff and original apparent body size maintained. The body follows the real
 Q phase; the original damage, targeting, and game-owned visuals are unchanged.
 Run the ordinary East Q checker with `ES4_CANVAS_Q_HERO=wizard` to check the
 actual ability cooldown and distinguish Q from her ordinary basic cast.
+
+Knight and Wizard use six independently authored Southwest dash cels. The
+three-quarter view is drawn for this heading rather than mirroring Southeast,
+so each hero keeps the original hand on the sword or staff. Their short air
+beat and landing use the actual southwest travel. The dash checker accepts
+all compass inputs and reads only an exact authored manifest for the chosen
+hero and heading; `ES4_CANVAS_DASH_DIRECTION=sw` verifies this pair.
+
+Knight and Ranger each have four new full-body East hit reactions, with
+one planted reference and their own original equipment. Ranger never adds a
+nocked arrow to recoil. Only a real loss of health starts the existing
+recoil clock; a late decode never replaces a body halfway through a hit.
+Use `ES4_CANVAS_HURT_DIRECTION=e` with each hero in the ordinary hit checker.

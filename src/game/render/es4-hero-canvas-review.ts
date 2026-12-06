@@ -23,9 +23,9 @@ const foxFile = 'idle-fox.webp'
 const hurtFamiliarFile = 'hurt-familiar.webp'
 const wizardFiles = new Set(['idle-staff-glint.webp', 'idle-hand-fringe.webp'])
 
-const east = 0, southeast = 1, south = 2
+const east = 0, southeast = 1, south = 2, southwest = 3
 type ClipSpec = {
-  folder: 'idle-s' | 'run-s' | 'hurt-s' | 'hurt-se' | 'q-e' | 'dash-s' | 'dash-se' | 'dash-e' | 'basic-s'
+  folder: 'idle-s' | 'run-s' | 'hurt-s' | 'hurt-se' | 'hurt-e' | 'q-e' | 'dash-s' | 'dash-se' | 'dash-e' | 'dash-sw' | 'basic-s'
   pose: 'idle' | 'run' | 'hurt' | 'q' | 'dash' | 'basic'
   direction: number
   frames: number
@@ -38,11 +38,13 @@ const eastQHeroes: ReadonlySet<HeroId> = new Set(['crimson-paladin', 'knight', '
 const knightSouthBasic: ClipSpec = { folder: 'basic-s', pose: 'basic', direction: south, frames: 12, clearance: 0 }
 const summonerSoutheastHurt: ClipSpec = { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 }
 const summonerSouthHurt: ClipSpec = { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 }
+const eastHurt: ClipSpec = { folder: 'hurt-e', pose: 'hurt', direction: east, frames: 4, clearance: 0 }
 const hurtByHero: Partial<Record<HeroId, readonly ClipSpec[]>> = {
   'spirit-summoner': [summonerSoutheastHurt, summonerSouthHurt],
   knight: [
     { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
     { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
+    eastHurt,
   ],
   wizard: [
     { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
@@ -51,6 +53,7 @@ const hurtByHero: Partial<Record<HeroId, readonly ClipSpec[]>> = {
   ranger: [
     { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
     { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
+    eastHurt,
   ],
   shadowblade: [
     { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
@@ -69,6 +72,8 @@ function hurtInDirection(hero: HeroId, direction: number): ClipSpec | undefined 
 const southDash: ClipSpec = { folder: 'dash-s', pose: 'dash', direction: south, frames: 6, clearance: 36 }
 const southeastDash: ClipSpec = { folder: 'dash-se', pose: 'dash', direction: southeast, frames: 6, clearance: 36 }
 const eastDash: ClipSpec = { folder: 'dash-e', pose: 'dash', direction: east, frames: 6, clearance: 36 }
+const southwestDash: ClipSpec = { folder: 'dash-sw', pose: 'dash', direction: southwest, frames: 6, clearance: 36 }
+const southwestDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'wizard'])
 const eastDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'wizard', 'ranger', 'crimson-paladin', 'shadowblade', 'spirit-summoner'])
 const southeastDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'])
 const southDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'crimson-paladin', 'shadowblade', 'wizard', 'spirit-summoner', 'ranger'])
@@ -76,6 +81,7 @@ const southRunHeroes: ReadonlySet<HeroId> = new Set(['knight', 'ranger', 'wizard
 
 function dashInDirection(hero: HeroId, direction: number | undefined): ClipSpec | undefined {
   if (direction === east && eastDashHeroes.has(hero)) return eastDash
+  if (direction === southwest && southwestDashHeroes.has(hero)) return southwestDash
   if (direction === south && southDashHeroes.has(hero)) return southDash
   if (direction === southeast && southeastDashHeroes.has(hero)) return southeastDash
 }

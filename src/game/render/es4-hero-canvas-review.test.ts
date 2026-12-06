@@ -300,7 +300,7 @@ describe('ordinary Battle prewarm', () => {
     expect(loadManifest).toHaveBeenCalledTimes(2)
     expect(review.draw(ctx, 'knight', hurt, 0, 0)).toBe(false)
     expect(review.draw(ctx, 'knight', hurt, 0, 0, false, 2, 1)).toBe(false)
-    expect(review.draw(ctx, 'knight', { ...hurt, direction: 0 }, 0, 0, false, 2, .5)).toBe(false)
+    expect(review.draw(ctx, 'knight', { ...hurt, direction: 4 }, 0, 0, false, 2, .5)).toBe(false)
     expect(review.draw(ctx, 'knight', idle, 0, 0)).toBe(true)
     for (const [index, phase] of [0, .25, .5, .75].entries()) {
       expect(review.draw(ctx, 'knight', hurt, 0, 0, false, 2, phase)).toBe(true)

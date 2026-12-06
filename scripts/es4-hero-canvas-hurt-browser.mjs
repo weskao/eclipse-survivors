@@ -10,7 +10,12 @@ assert.ok(!target.search && !target.hash, 'Use the ordinary Battle URL with no q
 const hero = process.env.ES4_CANVAS_HURT_HERO ?? 'knight'
 const direction = process.env.ES4_CANVAS_HURT_DIRECTION ?? 's'
 assert.ok(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'].includes(hero))
-assert.ok(['s', 'se'].includes(direction))
+const octant = new Map(Object.entries({
+  e: [1, 0], se: [1, 1], s: [0, 1], sw: [-1, 1],
+  w: [-1, 0], nw: [-1, -1], n: [0, -1], ne: [1, -1],
+}))
+const vector = octant.get(direction)
+assert.ok(vector, 'Choose an authored reaction facing')
 const checkout = checkoutStamp()
 const path = '/docs/art-review/es4-hero-canvas/' + hero + '/hurt-' + direction + '/'
 const profileOnly = process.env.ES4_CANVAS_HURT_PROFILE
@@ -20,6 +25,7 @@ const output = 'artifacts/es4-hero-canvas-hurt-' + hero + '-' + direction + (pro
 await mkdir(output, { recursive: true })
 const startProof = await proveCanvasSource(target.origin, path + 'manifest.json', checkout)
 assert.ok(startProof.manifest.frames.length === 4)
+assert.equal(startProof.manifest.direction, [...octant.keys()].indexOf(direction))
 const browser = await chromium.launch({
   executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined,
   args: ['--no-sandbox', '--disable-dev-shm-usage'], headless: true,
@@ -41,10 +47,27 @@ try {
         window.__canvasHurtDraws = []
         window.__canvasHurtTicks = []
         window.__canvasHurtDecor = []
+        window.__canvasHurtHealthDrops = []
+        window.__canvasHurtInput = false
+        let health, healthFrame
+        addEventListener('keydown', event => {
+          if (event.isTrusted && event.code.startsWith('Arrow') && window.__test?.mode === 'play')
+            window.__canvasHurtInput = true
+        }, true)
+        addEventListener('pointerdown', event => {
+          if (event.isTrusted && event.pointerType === 'touch' && window.__test?.mode === 'play' &&
+              event.target?.closest?.('[data-testid="es2-stick"]')) window.__canvasHurtInput = true
+        }, true)
         const paint = CanvasRenderingContext2D.prototype.drawImage
         CanvasRenderingContext2D.prototype.drawImage = function (image, ...args) {
           const api = window.__test
           const playing = this.canvas.id === 'game' && api?.mode === 'play'
+          if (playing && healthFrame !== api.frames && Number.isFinite(api.hp)) {
+            if (Number.isFinite(health) && api.hp < health)
+              window.__canvasHurtHealthDrops.push({ tick: api.frames, before: health, after: api.hp })
+            health = api.hp
+            healthFrame = api.frames
+          }
           const realHurt = playing && api.heroVisualPose === 'hurt'
           if (realHurt && window.__canvasHurtTicks.at(-1)?.tick !== api.frames) {
             window.__canvasHurtTicks.push({ tick: api.frames, hp: api.hp, velocity: api.velocity })
@@ -69,7 +92,6 @@ try {
       assert.equal(await card.getAttribute('aria-pressed'), 'true')
       await press(start)
       await page.waitForFunction(() => window.__test?.mode === 'play')
-      const initialHp = await page.evaluate(() => window.__test.hp)
       // A normal upgrade can interrupt recoil; choose from the visible
       // picker and try another real contact rather than counting that cut.
       for (let i = 0; i < 14; i++) {
@@ -77,11 +99,24 @@ try {
           await press(page.locator('button.es2-choice:not([disabled]):visible').first())
         }
         if (await page.evaluate(() => window.__test.mode) !== 'play') break
-        const stop = await steer(page, context, touch, direction)
+        if (direction === 'e' && hero === 'ranger' && i % 3 === 0) {
+          // Approach the natural pack from its west side. Continuing to run
+          // away indefinitely can leave the bow aiming west at every hit.
+          const origin = await page.evaluate(() => window.__test.position.x)
+          const turn = await steer(page, context, touch, [-1, 0])
+          try {
+            await page.waitForFunction(origin => window.__test.mode !== 'play' ||
+              origin - window.__test.position.x > 175, origin, { timeout: 2100 })
+              .catch(error => { if (error.name !== 'TimeoutError') throw error })
+          } finally { await turn() }
+          if (await page.evaluate(() => window.__test.mode) !== 'play') continue
+        }
+        const stop = await steer(page, context, touch, vector)
         try {
           await page.waitForFunction(() => window.__test.mode !== 'play' ||
             new Set(window.__canvasHurtDraws.map(d => d.file + ':' + d.args.slice(0, 4).join(','))).size >= 4,
-          null, { timeout: direction === 'se' ? 1300 : (i % 3 === 0 ? 880 : 480) })
+          null, { timeout: direction === 'e' && hero === 'ranger' ? 1650 :
+            direction === 'se' ? 1300 : (i % 3 === 0 ? 880 : 480) })
             .catch(error => { if (error.name !== 'TimeoutError') throw error })
         } finally { await stop() }
         const completed = () => new Set(window.__canvasHurtDraws
@@ -91,17 +126,22 @@ try {
         null, { timeout: 2500 }).catch(error => { if (error.name !== 'TimeoutError') throw error })
         if (await page.evaluate(completed)) break
       }
-      const { draws, hurtTicks, decor } = await page.evaluate(() => ({
+      const { draws, hurtTicks, decor, healthDrops, trusted } = await page.evaluate(() => ({
         draws: window.__canvasHurtDraws, hurtTicks: window.__canvasHurtTicks, decor: window.__canvasHurtDecor,
+        healthDrops: window.__canvasHurtHealthDrops, trusted: window.__canvasHurtInput,
       }))
+      assert.ok(trusted, 'Battle movement came from a genuine controller gesture')
       const { manifest, manifestSHA256 } = await proveCanvasSource(target.origin, path + 'manifest.json', checkout)
       assert.equal(manifestSHA256, startProof.manifestSHA256)
       const trace = []
-      for (const { file, args, tick, hp } of draws) {
-        assert.ok(hp < initialHp, 'Reaction must follow an actual HP loss')
+      for (const { file, args, tick } of draws) {
         const index = manifest.frames.findIndex(entry => manifest.pages[entry.page].file === file &&
           entry.rect.every((value, i) => value === args[i]))
         assert.ok(index >= 0, 'Exact authored crop')
+        if (index === 0 && trace.at(-1)?.index !== 0) {
+          assert.ok(healthDrops.some(hit => tick - hit.tick >= 0 && tick - hit.tick <= 2 && hit.before > hit.after),
+            'The first recoil cel follows a real same-moment HP loss, including after a normal heal or upgrade')
+        }
         const { anchor, rect } = manifest.frames[index], scale = manifest.scale
         const expected = [-anchor[0] * scale, 4 - anchor[1] * scale, rect[2] * scale, rect[3] * scale]
         assert.ok(expected.every((value, i) => Math.abs(value - args[i + 4]) < 1e-5))
@@ -120,8 +160,9 @@ try {
       const distinctFrames = new Set(trace.map(sample => sample.index)).size
       await page.screenshot({ path: `${output}/${profile}.png` })
       await writeFile(`${output}/${profile}-hurt-ticks.json`, JSON.stringify(hurtTicks, null, 2) + '\n')
-      results.push({ profile, pass: distinctFrames === 4, distinctFrames, trace, sampleCount: trace.length,
-        continuousAction: hasContinuousAction(trace, 4), hurtTicks: hurtTicks.length, sourceVerified: true, manifestSHA256 })
+      const continuousAction = hasContinuousAction(trace, 4)
+      results.push({ profile, pass: distinctFrames === 4 && continuousAction, distinctFrames, trace, sampleCount: trace.length,
+        continuousAction, hurtTicks: hurtTicks.length, sourceVerified: true, manifestSHA256 })
     } catch (error) {
       results.push({ profile, pass: false, error: String(error), errors })
     } finally {
@@ -142,9 +183,11 @@ try {
 }
 process.exitCode = results.length === profiles.length && results.every(test => test.pass) ? 0 : 1
 
-async function steer(page, context, touch, direction) {
+async function steer(page, context, touch, [dx, dy]) {
   if (!touch) {
-    const keys = direction === 'se' ? ['ArrowRight', 'ArrowDown'] : ['ArrowDown']
+    const keys = []
+    if (dx) keys.push(dx > 0 ? 'ArrowRight' : 'ArrowLeft')
+    if (dy) keys.push(dy > 0 ? 'ArrowDown' : 'ArrowUp')
     for (const key of keys) await page.keyboard.down(key)
     return async () => { for (const key of keys) await page.keyboard.up(key) }
   }
@@ -153,9 +196,10 @@ async function steer(page, context, touch, direction) {
   const box = await stick.boundingBox()
   assert.ok(box)
   const session = await context.newCDPSession(page)
+  const reach = dx && dy ? .29 : .38
   await session.send('Input.dispatchTouchEvent', {
-    type: 'touchStart', touchPoints: [{ id: 0, x: box.x + box.width * (direction === 'se' ? .79 : .5),
-      y: box.y + box.height * (direction === 'se' ? .79 : .88) }],
+    type: 'touchStart', touchPoints: [{ id: 0, x: box.x + box.width * (.5 + dx * reach),
+      y: box.y + box.height * (.5 + dy * reach) }],
   })
   return async () => {
     try { await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }) }
