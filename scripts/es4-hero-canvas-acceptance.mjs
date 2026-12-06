@@ -1,6 +1,7 @@
 /** Manual Battle review attaches to a separately verified playback capture. */
 const hex = /^[0-9a-f]{64}$/
 const profiles = new Set(['desktop', 'portrait'])
+const terminalActions = new Set(['death', 'victory'])
 const text = value => typeof value === 'string' && Boolean(value.trim())
 const reviewDate = value => typeof value === 'string' && !Number.isNaN(Date.parse(value))
 
@@ -15,7 +16,8 @@ export function collectAcceptedReviews(reviews) {
         r.route !== 'ordinary' || r.deviceClass !== 'physical' || !text(r.device) || !text(r.deviceEvidenceRef) ||
         !text(r.visualEvidenceRef) || !text(r.reviewer) || !reviewDate(r.reviewedAt) ||
         r.identityMatches !== true || r.scaleAndAnchorsMatch !== true ||
-        r.motionAndActionContinuity !== true || r.noDuplicateBodyOrEffects !== true) continue
+        r.motionAndActionContinuity !== true || r.noDuplicateBodyOrEffects !== true ||
+        (terminalActions.has(r.action) && r.battleActorVisible !== true)) continue
     approved.add(reviewKey(r))
   }
   return approved

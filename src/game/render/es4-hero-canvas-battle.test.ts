@@ -117,6 +117,34 @@ describe('intact Canvas Battle ownership', () => {
     expect(clear).toHaveBeenCalledTimes(2)
   })
 
+  it('keeps the authored run for an off-axis target but preserves a real same-facing windup', () => {
+    const { state, art, assets, ctx, drawn, draw, painting } = runningRanger()
+    const hero = state.hero!
+    hero.moveAmount = 1
+    hero.vy = 160
+    hero.attack = .025
+    spawnMob(state)
+    const target = state.mobs[0]!
+    target.x = hero.x + 125
+    target.y = hero.y - 55
+    const aimBefore = hero.aimAngle
+    drawFrame(ctx, state, 1, assets)
+    expect(draw.mock.lastCall?.[2]).toMatchObject({ pose: 'run', direction: 2 })
+    expect(drawn).not.toContain(art.ranger)
+    expect(hero.aimAngle).toBe(aimBefore)
+    expect(hero.attack).toBe(.025)
+
+    target.x = hero.x + 28
+    target.y = hero.y + 110
+    draw.mockClear()
+    drawn.length = 0
+    drawFrame(ctx, state, 1, assets)
+    expect(draw).not.toHaveBeenCalled()
+    expect(drawn).not.toContain(painting)
+    expect(hero.aimAngle).toBe(aimBefore)
+    expect(hero.attack).toBe(.025)
+  })
+
   it('only supplies the planted Knight prep clock for a real South target without changing gameplay', () => {
     const { state, assets, ctx, draw } = runningRanger()
     state.heroId = state.choice = 'knight'

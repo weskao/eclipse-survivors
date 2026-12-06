@@ -353,7 +353,10 @@ export function drawCharacter(
     const canWarmBasic = s.mode === 'play' && s.heroId === 'knight' && anim.pose === 'idle' &&
       hero.attack > 0 && hero.attack <= NATIVE_BASIC_WARM_SECONDS
     const aim = canWarmBasic || canPrepare ? previewBasicAttackAim(s, hero, factions) : undefined
-    const preparing = canPrepare && aim !== undefined
+    // A runner may prepare only along its displayed travel. A target at a
+    // different heading should not drop the authored movement body to legacy
+    // art before the actual attack, which still uses its own aim and clock.
+    const preparing = canPrepare && aimNativePreparation(anim, aim).actionPhase !== undefined
     let basic: NativeBasicObservation | undefined
     if (canWarmBasic && aim !== undefined && aim >= 3 * Math.PI / 8 && aim < 5 * Math.PI / 8) {
       basic = { stage: 'prep', remaining: hero.attack }

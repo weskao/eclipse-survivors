@@ -25,7 +25,7 @@ const wizardFiles = new Set(['idle-staff-glint.webp', 'idle-hand-fringe.webp'])
 
 const east = 0, southeast = 1, south = 2, southwest = 3, west = 4, northwest = 5
 type ClipSpec = {
-  folder: 'idle-s' | 'run-s' | 'hurt-s' | 'hurt-se' | 'hurt-e' | 'q-e' | 'dash-s' | 'dash-se' | 'dash-e' | 'dash-sw' | 'dash-w' | 'dash-nw' | 'basic-s'
+  folder: 'idle-s' | 'run-s' | 'run-e' | 'hurt-s' | 'hurt-se' | 'hurt-e' | 'q-e' | 'dash-s' | 'dash-se' | 'dash-e' | 'dash-sw' | 'dash-w' | 'dash-nw' | 'basic-s'
   pose: 'idle' | 'run' | 'hurt' | 'q' | 'dash' | 'basic'
   direction: number
   frames: number
@@ -33,6 +33,7 @@ type ClipSpec = {
 }
 const southIdle: ClipSpec = { folder: 'idle-s', pose: 'idle', direction: south, frames: 8, clearance: 0 }
 const southRun: ClipSpec = { folder: 'run-s', pose: 'run', direction: south, frames: 10, clearance: 36 }
+const shadowRunEast: ClipSpec = { folder: 'run-e', pose: 'run', direction: east, frames: 10, clearance: 36 }
 const eastQ: ClipSpec = { folder: 'q-e', pose: 'q', direction: east, frames: 12, clearance: 0 }
 const eastQHeroes: ReadonlySet<HeroId> = new Set(['crimson-paladin', 'knight', 'wizard'])
 const knightSouthBasic: ClipSpec = { folder: 'basic-s', pose: 'basic', direction: south, frames: 12, clearance: 0 }
@@ -100,6 +101,7 @@ function selectClip(hero: HeroId, anim: HeroAnimation, idleDirection: number, da
   const direction = anim.pose === 'idle' ? idleDirection : anim.direction
   if (anim.pose === 'hurt') return hurtInDirection(hero, direction)
   if (anim.pose === 'dash') return dashInDirection(hero, dashDirection)
+  if (hero === 'shadowblade' && anim.pose === 'run' && direction === east) return shadowRunEast
   if (direction !== south) return
   if (anim.pose === 'idle') return southIdle
   if (anim.pose === 'run' && southRunHeroes.has(hero)) return southRun

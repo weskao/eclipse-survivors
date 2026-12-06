@@ -11,6 +11,7 @@ const runners = ['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner',
 const paths = [
   ...roster.map(hero => [hero, 'idle', 's', 2, 8] as const),
   ...runners.map(hero => [hero, 'run', 's', 2, 10] as const),
+  ['shadowblade', 'run', 'e', 0, 10] as const,
   ['knight', 'hurt', 's', 2, 4] as const,
   ['knight', 'hurt', 'se', 1, 4] as const,
   ['knight', 'hurt', 'e', 0, 4] as const,

@@ -27,6 +27,13 @@ review contains intact drawings; audit its identity, anchors, equipment and
 timing before reusing it rather than importing the review rig. The source
 inventory is not release approval.
 
+Additional source inspection: the Shadowblade SW run keyframes `A16–A19`
+depict a different, unhooded character and must not fill a slot. The
+Paladin SE victory batch 14 has connected artwork across its cell boundary
+and baked lighting; batch 19 is only four cels. Neither supplies a complete
+eight-cel victory sequence. Keep the original ordinary fallback for these
+motions until compatible, intact drawings are available.
+
 Specialization playback in this migration uses the recorded alpha-foot anchor
 and the same Battle dimensions for each existing sheet. A missing or invalid
 clip now holds the intact same-facing art or the same hero's portrait until
@@ -46,7 +53,29 @@ desktop and mobile portrait gameplay, with no extra character silhouette,
 no incorrect direction and no projectile/skill behavior changes. Track
 manual and physical device acceptance separately from emulation.
 
+For death and victory, a successful Canvas draw underneath an opaque result
+dialog does not establish player-visible playback. The manual `canvas-clip-review`
+record must explicitly set `battleActorVisible: true` only after witnessing
+the whole in-scene terminal action. A CSS entrance for the result portrait
+is separate and cannot stand in for the Battle actor.
+
+Run `python scripts/es4_hero_canvas_pack_audit.py` (Python with Pillow) to
+verify every committed pack's exact WebP hashes, distinct body crops, gutters,
+and decoded memory including optional companion layers. Its output is a
+pixel preflight only and does not increment the ordinary or formal progress.
+
 ### Reproducible provisional smoke
+
+For an authored ten-cel run, set `ES4_CANVAS_RUN_HERO` and
+`ES4_CANVAS_RUN_DIRECTION` on `scripts/es4-hero-canvas-run-browser.mjs`.
+The direction defaults to `s` for the original six run checks. With
+`ES4_CANVAS_REQUIRE_ORDINARY_LOOP=1`, the browser must observe every cel
+through a real, uninterrupted loop in the requested travel octant. If a
+normal reward screen interrupts travel, select a real reward and try another
+run rather than joining samples from different attempts into one loop.
+An off-axis attack target does not suppress the ordinary authored run. When
+the target is in the actual travel octant, the original wind-up can still
+appear until that exact basic sequence is available.
 
 Run `make dev` and point the Playwright script at its loopback Vite URL:
 `PREVIEW_URL=http://127.0.0.1:5173/ node scripts/es4-hero-canvas-smoke.mjs`.
@@ -516,3 +545,12 @@ recoil set. The four cels are whole bodies with the canonical equipment grip
 and measured feet, played only when actual health loss starts recoil. The
 Summoner's East profile does not duplicate the separate South or Southeast
 companion art. Check each hero with `ES4_CANVAS_HURT_DIRECTION=e`.
+
+Shadowblade's East run uses ten intact original side-view drawings with both
+daggers in the actor frame. The canonical East strip and the East batches 24
+and 26 provide the cels; they are losslessly cropped, not redrawn or flipped.
+Ground points are measured per cel at the original Battle scale. The run is
+registered only for actual East travel; no other heading borrows the sequence.
+Use `ES4_CANVAS_RUN_HERO=shadowblade ES4_CANVAS_RUN_DIRECTION=e` with the
+ordinary run checker. The source coordinates, anchors, and source hashes are
+recorded next to its manifest for reproducibility.
