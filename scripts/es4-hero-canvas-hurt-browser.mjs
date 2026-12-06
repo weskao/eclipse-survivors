@@ -16,8 +16,12 @@ const octant = new Map(Object.entries({
 }))
 const vector = octant.get(direction)
 assert.ok(vector, 'Choose an authored reaction facing')
+const rangedEast = direction === 'e' && ['ranger', 'wizard', 'spirit-summoner'].includes(hero)
+const shadowEast = direction === 'e' && hero === 'shadowblade'
 const checkout = checkoutStamp()
 const path = '/docs/art-review/es4-hero-canvas/' + hero + '/hurt-' + direction + '/'
+const expedition = process.env.ES4_CANVAS_HURT_MODE
+assert.ok(expedition === undefined || ['quick', 'standard', 'endless', 'challenge'].includes(expedition))
 const profileOnly = process.env.ES4_CANVAS_HURT_PROFILE
 assert.ok(profileOnly === undefined || ['desktop', 'portrait'].includes(profileOnly))
 const profiles = profileOnly === undefined ? [false, true] : [profileOnly === 'portrait']
@@ -86,6 +90,13 @@ try {
       const press = locator => touch ? locator.tap() : locator.click()
       const start = page.locator('.es2-start')
       await start.waitFor()
+      const summary = page.locator('[data-es2-expedition-summary]')
+      if (expedition && await summary.getAttribute('data-run-mode') !== expedition) {
+        const mode = page.locator(`button[data-es2-mode-id="${expedition}"]`)
+        if (!await mode.isVisible()) await press(summary)
+        await press(mode)
+        assert.equal(await summary.getAttribute('data-run-mode'), expedition)
+      }
       const card = page.locator(`button[data-hero="${hero}"], button[data-hero-id="${hero}"]`)
       if (!await card.isVisible()) await press(page.locator('[data-es2-expedition-navigation]'))
       await press(card)
@@ -99,14 +110,15 @@ try {
           await press(page.locator('button.es2-choice:not([disabled]):visible').first())
         }
         if (await page.evaluate(() => window.__test.mode) !== 'play') break
-        if (direction === 'e' && hero === 'ranger' && i % 3 === 0) {
+        if ((rangedEast || shadowEast) && i % 3 === 0) {
           // Approach the natural pack from its west side. Continuing to run
-          // away indefinitely can leave the bow aiming west at every hit.
+          // away indefinitely can leave ranged attacks aiming west at each hit.
           const origin = await page.evaluate(() => window.__test.position.x)
           const turn = await steer(page, context, touch, [-1, 0])
           try {
-            await page.waitForFunction(origin => window.__test.mode !== 'play' ||
-              origin - window.__test.position.x > 175, origin, { timeout: 2100 })
+            await page.waitForFunction(({ origin, distance }) => window.__test.mode !== 'play' ||
+              origin - window.__test.position.x > distance,
+              { origin, distance: shadowEast ? 145 : 175 }, { timeout: 2100 })
               .catch(error => { if (error.name !== 'TimeoutError') throw error })
           } finally { await turn() }
           if (await page.evaluate(() => window.__test.mode) !== 'play') continue
@@ -115,7 +127,7 @@ try {
         try {
           await page.waitForFunction(() => window.__test.mode !== 'play' ||
             new Set(window.__canvasHurtDraws.map(d => d.file + ':' + d.args.slice(0, 4).join(','))).size >= 4,
-          null, { timeout: direction === 'e' && hero === 'ranger' ? 1650 :
+          null, { timeout: rangedEast ? 1650 : shadowEast ? (i % 3 === 0 ? 950 : 640) :
             direction === 'se' ? 1300 : (i % 3 === 0 ? 880 : 480) })
             .catch(error => { if (error.name !== 'TimeoutError') throw error })
         } finally { await stop() }
@@ -172,7 +184,7 @@ try {
   }
 } finally {
   await browser.close()
-  await writeFile(`${output}/report.json`, JSON.stringify({ provisional: true, hero, direction, ...checkout, results }, null, 2) + '\n')
+  await writeFile(`${output}/report.json`, JSON.stringify({ provisional: true, hero, direction, expedition, ...checkout, results }, null, 2) + '\n')
   const records = results.map(result => ({
     ...checkout, scene: 'battle-canvas', route: 'ordinary', hero, profile: result.profile, action: 'hurt',
     direction, pass: result.pass, distinctFrames: result.distinctFrames ?? 0,

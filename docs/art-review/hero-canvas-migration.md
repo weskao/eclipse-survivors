@@ -510,3 +510,9 @@ Ranger and Crimson Paladin also have separate six-cel Northwest dashes. In
 the rear view Ranger still carries her bow in the left hand, and Paladin
 keeps her shield on the left and her sword in the right. Both recover on
 the ordinary planted ground plane at their original Battle size.
+
+Wizard, Shadowblade, Spirit Summoner and Crimson Paladin complete the East
+recoil set. The four cels are whole bodies with the canonical equipment grip
+and measured feet, played only when actual health loss starts recoil. The
+Summoner's East profile does not duplicate the separate South or Southeast
+companion art. Check each hero with `ES4_CANVAS_HURT_DIRECTION=e`.

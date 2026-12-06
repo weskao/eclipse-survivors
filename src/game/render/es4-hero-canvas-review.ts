@@ -40,7 +40,7 @@ const summonerSoutheastHurt: ClipSpec = { folder: 'hurt-se', pose: 'hurt', direc
 const summonerSouthHurt: ClipSpec = { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 }
 const eastHurt: ClipSpec = { folder: 'hurt-e', pose: 'hurt', direction: east, frames: 4, clearance: 0 }
 const hurtByHero: Partial<Record<HeroId, readonly ClipSpec[]>> = {
-  'spirit-summoner': [summonerSoutheastHurt, summonerSouthHurt],
+  'spirit-summoner': [summonerSoutheastHurt, summonerSouthHurt, eastHurt],
   knight: [
     { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
     { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
@@ -49,6 +49,7 @@ const hurtByHero: Partial<Record<HeroId, readonly ClipSpec[]>> = {
   wizard: [
     { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
     { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
+    eastHurt,
   ],
   ranger: [
     { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
@@ -58,10 +59,12 @@ const hurtByHero: Partial<Record<HeroId, readonly ClipSpec[]>> = {
   shadowblade: [
     { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
     { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
+    eastHurt,
   ],
   'crimson-paladin': [
     { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
     { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
+    eastHurt,
   ],
 }
 
