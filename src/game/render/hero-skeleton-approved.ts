@@ -5,12 +5,15 @@ import {
 } from './hero-skeleton'
 
 type RigPose = HeroRigClip['poses'][number]
-type ApprovedManifest = Omit<HeroRigClip, 'url'> & { readonly asset: string }
+type ApprovedManifest = Omit<HeroRigClip, 'url' | 'additionalAtlases'> & {
+  readonly asset: string
+  readonly additionalAtlases?: readonly { readonly atlas: HeroRigClip['atlas']; readonly asset: string }[]
+}
 
 /**
  * The only production source. Populate with reviewed, explicit static imports
  * from src/assets/es4/approved-hero-rigs/{hero}/approved-native-rig-{facing}.{json,webp}.
- * Import the WebP as ?url. Never discover assets by glob or load a review manifest
+ * Import the WebP and its optional -p2.webp as ?url. Never discover assets by glob or load a review manifest
  * before filtering: that would put the unapproved asset in the release bundle.
  */
 const approvedRigImports: readonly ApprovedHeroRigImport[] = []
@@ -30,6 +33,7 @@ export interface ApprovedHeroRigImport {
   readonly atlasPath: string
   readonly manifest: unknown
   readonly atlasUrl: string
+  readonly additionalAtlasImports?: readonly { readonly atlasPath: string; readonly atlasUrl: string }[]
 }
 
 function isHeroId(value: unknown): value is HeroId {
@@ -50,17 +54,21 @@ function approvedManifest(value: unknown): value is ApprovedManifest {
       typeof value.asset !== 'string' || !Number.isInteger(value.direction) ||
       !tuple(value.atlas, 2) || !tuple(value.display, 2) || !tuple(value.reference, 2) || !tuple(value.anchor, 2) ||
       !Array.isArray(value.poses) || !value.poses.every(p => typeof p === 'string') || !Array.isArray(value.bones)) return false
+  const pages = value.additionalAtlases
+  if (pages !== undefined && (!Array.isArray(pages) || pages.length !== 1 ||
+      !record(pages[0]) || typeof pages[0].asset !== 'string' || !tuple(pages[0].atlas, 2))) return false
   return value.bones.every(b => record(b) && typeof b.role === 'string' && jointRoles.has(b.role) &&
     Number.isInteger(b.parent) && tuple(b.pivot, 2) &&
     (b.rect === undefined || tuple(b.rect, 4)) &&
+    (b.atlasPage === undefined || b.atlasPage === 0 || b.atlasPage === 1) &&
     (b.origin === undefined || tuple(b.origin, 2)) &&
     (b.drawSize === undefined || tuple(b.drawSize, 2)) &&
     (b.side === undefined || b.side === 0 || b.side === 1) &&
     (b.motion === undefined || Number.isFinite(b.motion)))
 }
 
-function approvedAtlasUrl(raw: string, importedPath: string, stem: string): string | undefined {
-  if (!raw || /[\\%?#\s]/.test(raw)) return
+function approvedAtlasUrl(raw: unknown, importedPath: string, stem: string, secondary = false): string | undefined {
+  if (typeof raw !== 'string' || !raw || /[\\%?#\s]/.test(raw)) return
   const environment = globalThis.location
   const here = environment?.protocol === 'http:' || environment?.protocol === 'https:'
     ? environment.href : 'https://approved-rig.invalid/'
@@ -70,7 +78,9 @@ function approvedAtlasUrl(raw: string, importedPath: string, stem: string): stri
         url.pathname.includes('/docs/') || url.pathname.includes('/art-review/')) return
     // Vite serves the exact source path in DEV and a local, hashed URL in a release build.
     if (url.pathname === '/' + importedPath) return url.href
-    return new RegExp(`/assets/${stem}(?:-[A-Za-z0-9_-]+)?\\.webp$`).test(url.pathname) ? url.href : undefined
+    // A page-two filename is not a hashed primary filename.
+    const name = secondary ? stem + '-p2' : stem + '(?!-p2(?:[-.]|$))'
+    return new RegExp(`/assets/${name}(?:-[A-Za-z0-9_-]+)?\\.webp$`).test(url.pathname) ? url.href : undefined
   } catch {
     return undefined
   }
@@ -122,24 +132,45 @@ export function selectApprovedHeroRigClips(entries: readonly ApprovedHeroRigImpo
       blocked.add(declared)
       continue
     }
-    const url = approvedAtlasUrl(entry.atlasUrl, entry.atlasPath, stem)
+    const rawUrl = entry.atlasUrl
+    const url = approvedAtlasUrl(rawUrl, prefix + '.webp', stem)
     const group = groups.get(declared) ?? new Map<number, HeroRigClip>()
-    if (!url || group.has(manifest.direction)) {
+    const { additionalAtlases: pages, ...clipManifest } = manifest
+    const imports = entry.additionalAtlasImports
+    if (!url || group.has(manifest.direction) ||
+        (pages ? (!Array.isArray(imports) || imports.length !== 1) : imports !== undefined)) {
       blocked.add(declared)
       continue
     }
-    const owner = owners.get(url)
-    if (owner) {
-      blocked.add(owner)
+    const urls = [url]
+    let additional: HeroRigClip['additionalAtlases']
+    if (pages) {
+      const page = pages[0]!, pair = imports![0]
+      const atlasPath = prefix + '-p2.webp'
+      const rawPageUrl = pair?.atlasUrl
+      const pageUrl = pair?.atlasPath === atlasPath && page.asset === stem + '-p2.webp'
+        ? approvedAtlasUrl(rawPageUrl, atlasPath, stem, true) : undefined
+      if (!pageUrl || pageUrl === url) {
+        blocked.add(declared)
+        continue
+      }
+      urls.push(pageUrl)
+      additional = [{ atlas: page.atlas, url: pageUrl }]
+    }
+    const duplicateOwners = urls.flatMap(page => owners.get(page) ?? [])
+    if (duplicateOwners.length) {
+      for (const owner of duplicateOwners) blocked.add(owner)
       blocked.add(declared)
       continue
     }
-    const clip: HeroRigClip = { ...manifest, url: entry.atlasUrl }
+    const clip: HeroRigClip = {
+      ...clipManifest, url, ...(additional ? { additionalAtlases: additional } : {}),
+    }
     if (!isValidApprovedHeroRigClip(clip) || !hasCompleteAuthoredCoverage(clip)) {
       blocked.add(declared)
       continue
     }
-    owners.set(url, declared)
+    for (const page of urls) owners.set(page, declared)
     group.set(clip.direction, clip)
     groups.set(declared, group)
   }
@@ -150,6 +181,9 @@ export function selectApprovedHeroRigClips(entries: readonly ApprovedHeroRigImpo
 
 export function createApprovedHeroSkeleton(): HeroSkeleton | undefined {
   const clips = selectApprovedHeroRigClips(approvedRigImports)
-  return clips.length ? createHeroSkeleton(clips, false, undefined, { maxDecodedBytes: HERO_RIG_MAX_DECODED_CACHE_BYTES }) : undefined
+  return clips.length ? createHeroSkeleton(clips, false, undefined, {
+    maxDecodedBytes: HERO_RIG_MAX_DECODED_CACHE_BYTES,
+    originalShadowbladeSideRun: true,
+  }) : undefined
 }
 

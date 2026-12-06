@@ -137,3 +137,25 @@ state slots. It rejects stale or dirty journals and exact results contradicted
 by a failure. This is a development coverage metric, not a substitute for
 visual identity and scale comparison, other browser profiles, physical devices,
 or production allowlist approval.
+
+### Production-format atlas staging
+
+Before device sign-off, inventory and stage candidates outside the checkout:
+
+```sh
+python3 scripts/es4-hero-rig-production-candidate.py
+python3 scripts/es4-hero-rig-production-candidate.py \
+  --manifest docs/art-review/es4-hero-rig/spirit-summoner/se/manifest.json \
+  --candidate-dir /tmp/es4-summoner-se-candidate --allow-two-pages
+python3 scripts/test_es4_hero_rig_production_candidate.py
+```
+
+Only exact decoded RGBA tiles are relocated or deduplicated. The body scale,
+crop dimensions, pivots, anchors, angles, paint order and provenance remain
+unchanged. A facing may need two pages; neither can exceed 1024×1024. The
+renderer reserves both pages before decoding against the existing 12 MiB
+aggregate cache limit. It draws the original body until both pages are ready,
+and evicts or rejects the pair together. Staging stays `QA_PENDING` and does
+not write a production import. A separate review of the actual Battle scale,
+motion and physical-device behavior is required before adding any approved
+entry to the default-off catalog.

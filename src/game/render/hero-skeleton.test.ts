@@ -123,7 +123,7 @@ describe('hero skeleton body pass', () => {
     }
   })
 
-  it('admits bounded native QA depth only on run limbs and moves the attached boot, never idle geometry', () => {
+  it('admits bounded authored depth for native QA and approved run limbs, never changing idle geometry', () => {
     const leg = {
       parent: 1, role: 'thigh' as const, pivot: [36, 39] as const,
       rect: [2, 40, 8, 18] as const, origin: [34, 39] as const,
@@ -134,26 +134,60 @@ describe('hero skeleton body pass', () => {
       rect: [11, 40, 8, 8] as const, origin: [35, 53] as const, motion: 0,
     }
     const native = { ...clip, native3x: true, poses: ['idle', 'run'] as const, bones: [...clip.bones, leg, foot] }
+    for (const approval of ['QA_PENDING', 'APPROVED'] as const) {
+      const { image, factory } = createImage()
+      Object.assign(image, { complete: true, naturalWidth: 64, naturalHeight: 64 })
+      const ctx = createFakeCtx().ctx
+      const scale = vi.spyOn(ctx, 'scale')
+      const move = vi.spyOn(ctx, 'translate')
+      const rig = createHeroSkeleton([{ ...native, approval }], approval === 'QA_PENDING', factory)
+      expect(rig.draw(ctx, 'shadowblade', { ...anim, pose: 'run', phase: .5 }, 1)).toBe(true)
+      expect(scale).toHaveBeenCalledWith(1, .9)
+      expect(move.mock.lastCall![1]).toBeCloseTo(53.4, 0)
+      scale.mockClear()
+      expect(rig.draw(ctx, 'shadowblade', { ...anim, phase: .5 }, 2)).toBe(true)
+      expect(scale).not.toHaveBeenCalledWith(1, .9)
+      expect(move.mock.lastCall![1]).toBeCloseTo(55)
+    }
+    const { factory } = createImage()
+    const { ctx } = createFakeCtx()
+    for (const approval of ['QA_PENDING', 'APPROVED'] as const) {
+      for (const bad of [
+        { ...native, poses: ['idle'] as const },
+        { ...native, bones: [...clip.bones, { ...leg, role: 'head' as const }, foot] },
+        { ...native, bones: [...clip.bones, { ...leg, role: 'weapon' as const }, foot] },
+        { ...native, bones: [...clip.bones, { ...leg, runDepthScale: [[0, 1], [.5, .5], [1, 1]] as const }, foot] },
+        { ...native, bones: [...clip.bones, { ...leg, runDepthScale: [[0, 1], [.5, 1.09], [1, 1]] as const }, foot] },
+        { ...native, bones: [...clip.bones, { ...leg, runDepthScale: [[0, 1], [.5, NaN], [1, 1]] as const }, foot] },
+        { ...native, bones: [...clip.bones, { ...leg, runDepthScale: [[0, 1], [.5, .9], [1, .9]] as const }, foot] },
+      ]) expect(createHeroSkeleton([{ ...bad, approval }], approval === 'QA_PENDING', factory).draw(ctx, 'shadowblade', anim, 1)).toBe(false)
+    }
+    expect(factory).not.toHaveBeenCalled()
+  })
+
+  it('retains native 3× density through maximum approved run-depth expansion including neutral', () => {
     const { image, factory } = createImage()
     Object.assign(image, { complete: true, naturalWidth: 64, naturalHeight: 64 })
-    const ctx = createFakeCtx().ctx
-    const scale = vi.spyOn(ctx, 'scale')
-    const move = vi.spyOn(ctx, 'translate')
-    const rig = createHeroSkeleton([native], true, factory)
-    expect(rig.draw(ctx, 'shadowblade', { ...anim, pose: 'run', phase: .5 }, 1)).toBe(true)
-    expect(scale).toHaveBeenCalledWith(1, .9)
-    expect(move.mock.lastCall![1]).toBeCloseTo(53.4, 0)
-    scale.mockClear()
-    expect(rig.draw(ctx, 'shadowblade', { ...anim, phase: .5 }, 2)).toBe(true)
-    expect(scale).not.toHaveBeenCalledWith(1, .9)
-    expect(move.mock.lastCall![1]).toBeCloseTo(55)
-    for (const bad of [
-      { ...native, approval: 'APPROVED' as const },
-      { ...native, bones: [...clip.bones, { ...leg, role: 'head' as const }, foot] },
-      { ...native, bones: [...clip.bones, { ...leg, runDepthScale: [[0, 1], [.5, .5], [1, 1]] as const }, foot] },
-    ]) {
-      expect(createHeroSkeleton([bad], true, factory).draw(ctx, 'shadowblade', anim, 1)).toBe(false)
+    const { ctx } = createFakeCtx()
+    const leg = {
+      parent: 1, role: 'thigh' as const, pivot: [36, 39] as const,
+      rect: [2, 40, 8, 18] as const, origin: [34, 39] as const,
+      runDepthScale: [[0, 1], [.5, 1.08], [1, 1]] as const,
     }
+    const approved = { ...clip, approval: 'APPROVED' as const, native3x: true, poses: ['idle', 'run'] as const }
+    const run = { ...anim, pose: 'run' as const, phase: .5 }
+    const draw = (testClip: HeroRigClip) => createHeroSkeleton([testClip], false, factory).draw(ctx, 'shadowblade', run, 1)
+    const accepted = { ...approved, bones: [...clip.bones, { ...leg, drawSize: [8, 16] as const }] }
+    expect(draw(accepted)).toBe(true)
+    expect(draw({ ...approved, bones: [...clip.bones, { ...leg, drawSize: [8, 19] as const }] })).toBe(false)
+    expect(draw({
+      ...approved, bones: [...clip.bones, { ...leg, drawSize: [8, 20] as const,
+        runDepthScale: [[0, .9], [1, .9]] as const }],
+    })).toBe(false)
+    // The art rotates under potentially anisotropic reference-to-display scaling.
+    expect(draw({ ...approved, reference: [60, 64],
+      bones: [...clip.bones, { ...leg, drawSize: [8, 17] as const }] })).toBe(false)
+    expect(factory).toHaveBeenCalledTimes(1)
   })
 
   it('draws calibrated parts at their reference-space size without changing the atlas crop or origin', () => {
