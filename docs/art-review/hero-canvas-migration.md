@@ -83,7 +83,9 @@ substitute for actual ordinary browser playback and visual acceptance.
 After short travel or a cast, the renderer can reuse one exact-facing idle
 clip, including an already-requested decode that stayed within budget. An
 active motion set can evict retained idle frames or speculative terminal
-pages before requesting its own images.
+pages before requesting its own images. Deliberate travel can also warm a
+matching future neutral body once per exact heading when memory has room;
+a warm neutral body never replaces a real cast, strike or impact.
 A deliberate travel turn during any actual shot, dash, cast or recoil is
 remembered for the next idle pose. The visible action retains its own aim,
 direction, cooldown and already selected source set. The 24 MiB decoded review cap

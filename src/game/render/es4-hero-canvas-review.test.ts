@@ -179,6 +179,45 @@ describe('DEV exact whole-frame Canvas review', () => {
     expect(review.draw(ctx, 'ranger', { ...idle, pose: 'dash', direction: 0, count: 6 }, 0, 0, false, 0, undefined, 0)).toBe(true)
   })
 
+  it.each([false, true])('warms exact idle only in spare capacity without evicting Q (extra hurt: %s)', async extraHurt => {
+    const fixture = (pose: string, direction: number, count: number, side: number, pages: number) => ({
+      ...manifest('wizard'), pose, direction,
+      pages: Array.from({ length: pages }, (_, i) => ({ file: `page-${i}.webp`, width: side, height: side })),
+      frames: Array.from({ length: count }, (_, i) => ({
+        page: i % pages, rect: [i*80,0,70,100], anchor: [35,97],
+      })),
+    })
+    const loadManifest = vi.fn(async (url: string) => url.includes('/q-e/') ? fixture('q', 0, 12, 1200, 2)
+      : url.includes('/hurt-s/') ? fixture('hurt', 2, 4, 1000, 1) : fixture('idle', 2, 8, 1200, 2))
+    const loadPage = vi.fn(async (url: string) => url.includes('/hurt-s/') ? fakeImage(1000, 1000) : fakeImage(1200, 1200))
+    const review = createHeroCanvasReview({ loadManifest, loadPage }, {
+      hurt: extraHurt ? [{ heroId: 'wizard', direction: 2 }] : [],
+    })
+    review.warm('wizard')
+    await settle()
+    expect(review.isQReady?.('wizard', 0)).toBe(true)
+    review.primeIdle?.('ranger', 2)
+    review.primeIdle?.('wizard', 6)
+    expect(loadManifest.mock.calls.filter(([url])=>url.includes('/idle-'))).toHaveLength(0)
+
+    review.primeIdle?.('wizard', 2)
+    review.primeIdle?.('wizard', 2)
+    await settle()
+    expect(review.isQReady?.('wizard', 0)).toBe(true)
+    expect(loadManifest.mock.calls.filter(([url])=>url.includes('/idle-'))).toHaveLength(1)
+    expect(loadPage.mock.calls.filter(([url])=>url.includes('/idle-'))).toHaveLength(extraHurt ? 0 : 2)
+    review.primeIdle?.('wizard', 2)
+    expect(loadManifest.mock.calls.filter(([url])=>url.includes('/idle-'))).toHaveLength(1)
+
+    const { ctx } = createFakeCtx()
+    expect(review.draw(ctx, 'wizard', idle, 0, 0)).toBe(!extraHurt)
+    if (extraHurt) {
+      await settle()
+      expect(review.draw(ctx, 'wizard', idle, 0, 0)).toBe(true)
+      expect(loadManifest.mock.calls.filter(([url])=>url.includes('/idle-'))).toHaveLength(2)
+    }
+  })
+
   it('releases the inactive idle pack if actual dash pages need its memory', async () => {
     const fixture = (pose: string, direction: number, num: number, pages: number) => ({
       ...manifest('ranger'), pose, direction,

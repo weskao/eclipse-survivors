@@ -362,6 +362,7 @@ export function drawCharacter(
           canvasHeroReview.primeHurt?.(s.heroId, travel)
           if (anim.pose === 'run') canvasHeroReview.primeDash?.(s.heroId, travel)
         }
+        canvasHeroReview.primeIdle?.(s.heroId, travel)
       }
     }
     const dashDirection = s.mode === 'play' && anim.pose === 'dash'

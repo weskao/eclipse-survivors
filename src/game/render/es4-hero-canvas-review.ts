@@ -88,6 +88,8 @@ export interface HeroCanvasReview {
   primeDash?(heroId: HeroId, direction: number): void
   /** Warm a possible recoil from real travel, even during the basic-attack overlay. */
   primeHurt?(heroId: HeroId, direction: number): void
+  /** An exact future neutral body can borrow spare capacity during real travel. */
+  primeIdle?(heroId: HeroId, direction: number): void
   /** Lower-cost guard for the ordinary aim/cooldown sampling path. */
   hasBasicClip?(heroId: HeroId, direction?: number): boolean
   interruptBasic?(): void
@@ -297,6 +299,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
   // A requested same-hero neutral body can keep decoding across a short
   // motion change, but it never displaces an active draw lane.
   let retainedIdle: Selection | undefined
+  const attemptedIdleWarm = new Set<ClipSpec>()
   let hurtReadyLane: Selection | undefined
   let dashReadyLane: Selection | undefined
   type WarmTerminal = { heroId: HeroId; spec: ClipSpec; controller: AbortController; manifest: Promise<unknown>; selection?: Selection }
@@ -335,6 +338,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     cancel(selected)
     cancel(retainedIdle)
     retainedIdle = undefined
+    attemptedIdleWarm.clear()
     cancel(hurtReadyLane)
     cancel(dashReadyLane)
     selected = undefined
@@ -501,6 +505,18 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
       if (selected?.heroId !== heroId || (registeredHurt.get(heroId)?.size ?? 0) <= 1) return
       const spec = hurtInDirection(heroId, direction)
       if (spec) selectHurt(heroId, spec)
+    },
+    primeIdle(heroId, direction) {
+      if (selected?.heroId !== heroId) return
+      const spec = idleInDirection(heroId, direction)
+      if (!spec || spec === selected.spec || retainedIdle?.spec === spec ||
+          attemptedIdleWarm.has(spec)) return
+      // One speculative attempt per exact heading in this encounter. The
+      // main idle draw may request it again if the memory cap evicts it.
+      attemptedIdleWarm.add(spec)
+      cancel(retainedIdle)
+      retainedIdle = { heroId, spec }
+      load(retainedIdle)
     },
     draw(ctx, heroId, anim, x, y, reduceFlashing = false, idleDirection = anim.direction, impactPhase, dashDirection, basic) {
       if (!reviewHeroes.has(heroId) || anim.reducedMotion) {
