@@ -355,12 +355,11 @@ describe('exact Crimson Paladin South run', () => {
 })
 
 describe('exact East Q body', () => {
-  it('never swaps into a cold Q mid-cast and paints all fresh phases from the real cast clock', async () => {
+  it.each(['crimson-paladin', 'wizard'] as const)('%s never switches mid-cast and uses the real Q clock', async hero => {
     const pending = deferred<HTMLImageElement>()
     const frames = Array.from({ length: 12 }, (_, index) => ({
       page: 0, rect: [index % 4 * 250, Math.floor(index / 4) * 333, 250, 333], anchor: [125, 330],
     }))
-    const hero = 'crimson-paladin'
     const authored = { ...manifest(hero), pose: 'q', direction: 0,
       pages: [{ file: 'page-0.webp', width: 1000, height: 1000 }], frames }
     const review = createHeroCanvasReview({
@@ -372,9 +371,12 @@ describe('exact East Q body', () => {
     const paint = vi.spyOn(ctx, 'drawImage')
     review.warm(hero)
     await settle()
+    expect(review.isQReady?.(hero, 0)).toBe(false)
     expect(review.draw(ctx, hero, special, 0, 0)).toBe(false)
     pending.resolve(fakeImage())
     await settle()
+    expect(review.isQReady?.(hero, 0)).toBe(true)
+    expect(review.isQReady?.(hero, 1)).toBe(false)
     expect(review.draw(ctx, hero, { ...special, phase: .3 }, 0, 0)).toBe(false)
     expect(review.draw(ctx, hero, { ...special, special: false }, 0, 0)).toBe(false)
     expect(review.draw(ctx, hero, { ...special, direction: 1 }, 0, 0)).toBe(false)
@@ -382,6 +384,14 @@ describe('exact East Q body', () => {
       // Legacy cast samples fewer visual indices; the actual phase is authoritative.
       expect(review.draw(ctx, hero, { ...special, phase: (index + .25) / 12 }, 0, 0)).toBe(true)
       expect(paint.mock.lastCall?.slice(1, 5)).toEqual(frame.rect)
+    }
+    if (hero === 'wizard') {
+      review.clear()
+      paint.mockClear()
+      expect(review.draw(ctx, hero, { ...special, special: false }, 0, 0)).toBe(false)
+      await settle()
+      expect(review.isQReady?.(hero, 0)).toBe(true)
+      expect(paint).not.toHaveBeenCalled()
     }
   })
 })

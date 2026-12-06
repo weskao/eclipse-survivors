@@ -34,7 +34,7 @@ type ClipSpec = {
 const southIdle: ClipSpec = { folder: 'idle-s', pose: 'idle', direction: south, frames: 8, clearance: 0 }
 const southRun: ClipSpec = { folder: 'run-s', pose: 'run', direction: south, frames: 10, clearance: 36 }
 const eastQ: ClipSpec = { folder: 'q-e', pose: 'q', direction: east, frames: 12, clearance: 0 }
-const eastQHeroes: ReadonlySet<HeroId> = new Set(['crimson-paladin', 'knight'])
+const eastQHeroes: ReadonlySet<HeroId> = new Set(['crimson-paladin', 'knight', 'wizard'])
 const knightSouthBasic: ClipSpec = { folder: 'basic-s', pose: 'basic', direction: south, frames: 12, clearance: 0 }
 const summonerSoutheastHurt: ClipSpec = { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 }
 const summonerSouthHurt: ClipSpec = { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 }
@@ -105,6 +105,8 @@ export type NativeBasicObservation = { stage: 'prep' | 'strike'; remaining: numb
 export interface HeroCanvasReview {
   /** Warm the selected hero only once Battle starts, before the first idle segment. */
   warm(heroId: HeroId): void
+  /** Read only; ordinary evidence can wait for the currently retained Q pages. */
+  isQReady?(heroId: HeroId, direction: number): boolean
   /** Only ordinary deliberate movement may warm the actual authored dash. */
   primeDash?(heroId: HeroId, direction: number): void
   /** Warm a possible recoil from real travel, even during the basic-attack overlay. */
@@ -345,12 +347,16 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
   return {
     clear,
     interruptBasic() { currentBasic = undefined },
+    isQReady(heroId, direction) {
+      return direction === east && selected?.heroId === heroId && selected.spec === eastQ && !!selected.attempt?.ready
+    },
     warm(heroId) {
       if (!reviewHeroes.has(heroId) || selected?.heroId === heroId) return
       clear()
-      // East is this specialization's original opening facing. Prewarm its
-      // exact short cast in the main lane, never both a whole run and a whole Q.
-      load(selectMain(heroId, heroId === 'crimson-paladin' ? eastQ : southIdle))
+      // The Wizard and Paladin open facing East. Prewarm their exact short
+      // cast in the main lane, never both a whole run and a whole Q.
+      const opening = heroId === 'crimson-paladin' || heroId === 'wizard' ? eastQ : southIdle
+      load(selectMain(heroId, opening))
       const reaction = hurtByHero[heroId]?.[0]
       if (reaction) selectHurt(heroId, reaction)
     },
@@ -397,7 +403,8 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
       if (!spec || !finite(x) || !finite(y)) {
         // The original East-facing body remains untouched before Q; holding a
         // decoded Q is just a readiness hint, not a neutral-body substitute.
-        if (!anim.special && (anim.pose === 'idle' || anim.pose === 'run') &&
+        if (!anim.special && (anim.pose === 'idle' || anim.pose === 'run' ||
+            (heroId === 'wizard' && anim.pose === 'cast')) &&
             eastQHeroes.has(heroId) && anim.direction === east) {
           const activation = selectMain(heroId, eastQ)
           if (!activation.attempt) load(activation)

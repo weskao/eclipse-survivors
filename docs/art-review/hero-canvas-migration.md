@@ -465,3 +465,10 @@ her full staff and the wind-back cloth from her ordinary East motion. Her
 original East body has no overlaid familiar; the separate South and
 Southeast familiars remain tied to their own directions. The ordinary dash
 checker accepts `ES4_CANVAS_DASH_DIRECTION=e` for all six heroes.
+
+Wizard's East Q uses twelve planted profile drawings for the existing Void
+Collapse: free-hand rise, outward gesture, and recovery, with the right-hand
+staff and original apparent body size maintained. The body follows the real
+Q phase; the original damage, targeting, and game-owned visuals are unchanged.
+Run the ordinary East Q checker with `ES4_CANVAS_Q_HERO=wizard` to check the
+actual ability cooldown and distinguish Q from her ordinary basic cast.
