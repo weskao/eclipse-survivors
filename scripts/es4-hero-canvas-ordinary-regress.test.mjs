@@ -37,13 +37,17 @@ test('labels unimplemented ordinary runners and never substitutes a different he
   const cases = planOrdinaryCases([clip('wizard','idle','ne',8),clip('wizard','q','ne',12),
     clip('wizard','death','s',8),clip('wizard','victory','s',8),clip('ranger','basic','s',12),
     clip('knight','dash','n',6)])
-  assert.equal(cases.filter(x=>x.skip).length, 4)
+  assert.equal(cases.filter(x=>x.skip).length, 3)
   const dash = cases.find(e => e.action === 'dash')
   const death = cases.find(e => e.action === 'death')
+  const q = cases.find(e => e.action === 'q')
   assert.equal(dash.env.ES4_CANVAS_DASH_DIRECTION,'n')
   assert.equal(death.env.ES4_CANVAS_DEATH_HERO,'wizard')
   assert.equal(death.env.ES4_CANVAS_DEATH_DIRECTION,'s')
   assert.equal(death.skip,undefined)
+  assert.equal(q.env.ES4_CANVAS_Q_HERO,'wizard')
+  assert.equal(q.env.ES4_CANVAS_Q_DIRECTION,'ne')
+  assert.match(q.manifest,/q-ne/)
   assert.throws(() => planOrdinaryCases([clip('ranger','dash','s',7)]),/Invalid authored case/)
   assert.throws(() => planOrdinaryCases([clip('ranger','dash','s',6),clip('ranger','dash','s',6)]),/Duplicate/)
 })

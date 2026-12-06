@@ -62,7 +62,6 @@ export function planOrdinaryCases(manifests, { heroes = roster, actions = Object
     actions.includes(action) && directions.includes(direction)).map(entry => {
     const { action, hero, direction } = entry
     const supported = action === 'idle' ? direction === 's'
-      : action === 'q' ? direction === 'e'
       : action === 'basic' ? hero === 'knight' && direction === 's'
       : Object.hasOwn(scripts, action)
     if (!supported) return { ...entry, skip: 'No ordinary runner for this exact action/facing yet' }
@@ -71,7 +70,7 @@ export function planOrdinaryCases(manifests, { heroes = roster, actions = Object
         ES4_CANVAS_RUN_EXPECT_EXACT_SOURCE: entry.reflected ? 'east-reflection' : 'native' }
       : action === 'dash' ? { ES4_CANVAS_DASH_HERO: hero, ES4_CANVAS_DASH_DIRECTION: direction }
       : action === 'hurt' ? { ES4_CANVAS_HURT_HERO: hero, ES4_CANVAS_HURT_DIRECTION: direction }
-      : action === 'q' ? { ES4_CANVAS_Q_HERO: hero }
+      : action === 'q' ? { ES4_CANVAS_Q_HERO: hero, ES4_CANVAS_Q_DIRECTION: direction }
       : action === 'death' ? { ES4_CANVAS_DEATH_HERO: hero, ES4_CANVAS_DEATH_DIRECTION: direction } : {}
     return { ...entry, script: `scripts/es4-hero-canvas-${scripts[action]}-browser.mjs`, env }
   }).sort((a, b) => caseKey(a).localeCompare(caseKey(b)))
