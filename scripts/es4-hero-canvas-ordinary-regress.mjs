@@ -76,19 +76,40 @@ export function planOrdinaryCases(manifests, { heroes = roster, actions = Object
   }).sort((a, b) => caseKey(a).localeCompare(caseKey(b)))
 }
 
+/** Older results identify what to retry, never proof for the new checkout. */
+export function failedCasesForReplay(cases, report) {
+  assert.ok(typeof report?.revision === 'string' && /^[a-f0-9]{40}$/.test(report.revision) &&
+    Array.isArray(report.results), 'Use a saved ordinary Battle regression report')
+  plainBattleUrl(report.url)
+  const retry = new Set()
+  for (const item of report.results) {
+    if (item?.status !== 'failed') continue
+    assert.ok(roster.includes(item.hero) && Object.hasOwn(counts, item.action) &&
+      compass.includes(item.direction), 'Failed report entry does not identify an exact Battle case')
+    const key = caseKey(item)
+    assert.ok(!retry.has(key), `Duplicate failed Battle case: ${key}`)
+    retry.add(key)
+  }
+  return cases.filter(item => retry.has(caseKey(item)))
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { values } = parseArgs({ options: { heroes: { type: 'string' }, actions: { type: 'string' },
-    directions: { type: 'string' }, 'dry-run': { type: 'boolean' } }, strict: true })
+    directions: { type: 'string' },
+    'failed-from': { type: 'string' }, 'dry-run': { type: 'boolean' } }, strict: true })
   const site = plainBattleUrl(process.env.PREVIEW_URL ?? 'http://127.0.0.1:5173/')
   const filters = Object.fromEntries(['heroes', 'actions', 'directions']
     .filter(k => values[k] !== undefined).map(k => [k, values[k].split(',')]))
-  const cases = planOrdinaryCases(readCommittedClips(), filters)
+  const allCases = planOrdinaryCases(readCommittedClips(), filters)
+  const previous = values['failed-from'] === undefined ? null : JSON.parse(readFileSync(values['failed-from'], 'utf8'))
+  const cases = previous ? failedCasesForReplay(allCases, previous) : allCases
   assert.ok(cases.length, 'No authored cases matched the filters')
+  const replay = previous ? { retryOf: previous.revision } : {}
   if (values['dry-run']) {
-    console.log(JSON.stringify({ url: site.href, cases }, null, 2))
+    console.log(JSON.stringify({ url: site.href, ...replay, cases }, null, 2))
   } else {
     const stamp = checkoutStamp()
-    const dir = 'artifacts/es4-hero-canvas-ordinary-regress'
+    const dir = 'artifacts/es4-hero-canvas-ordinary-regress' + (previous ? '-replay' : '')
     mkdirSync(dir, { recursive: true })
     const baseEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('ES4_CANVAS_')))
     const results = []
@@ -103,11 +124,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       if (!passed) failed++
       results.push({ ...item, status: passed ? 'passed' : 'failed', log })
       console.log(`${caseKey(item)}: ${passed ? 'passed' : 'failed'}`)
-      writeFileSync(`${dir}/report.json`, JSON.stringify({ ...stamp, url: site.href, planned: cases.length, results }, null, 2)+'\n')
+      writeFileSync(`${dir}/report.json`, JSON.stringify({ ...stamp, ...replay, url: site.href, planned: cases.length, results }, null, 2)+'\n')
     }
     const after = checkoutStamp()
     assert.deepEqual(after, stamp, 'The local source revision changed while the suite was running')
-    writeFileSync(`${dir}/report.json`, JSON.stringify({ ...stamp, url: site.href, planned: cases.length, failed, skipped, results }, null, 2)+'\n')
+    writeFileSync(`${dir}/report.json`, JSON.stringify({ ...stamp, ...replay, url: site.href, planned: cases.length, failed, skipped, results }, null, 2)+'\n')
     process.exitCode = failed || skipped ? 1 : 0
   }
 }
