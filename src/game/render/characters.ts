@@ -333,7 +333,7 @@ export function drawCharacter(
   }
   if (import.meta.env.DEV && hero && anim && canvasHeroReview) {
     // Pending idle art must not hide the bow/charge telegraph for a real target.
-    const preparing = anim.pose === 'idle' && anim.actionPhase !== undefined &&
+    const preparing = (anim.pose === 'idle' || anim.pose === 'run') && anim.actionPhase !== undefined &&
       previewBasicAttackAim(s, hero, factions) !== undefined
     if (!preparing && canvasHeroReview.draw(ctx, s.heroId, anim, 0, 0, reduceFlashing)) {
       ctx.restore()

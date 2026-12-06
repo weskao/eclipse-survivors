@@ -22,12 +22,22 @@ const foxFile = 'idle-fox.webp'
 const wizardFiles = new Set(['idle-staff-glint.webp', 'idle-hand-fringe.webp'])
 
 const south = 2
-const idleFrames = 8
+type ClipSpec = { folder: 'idle-s' | 'run-s'; pose: 'idle' | 'run'; frames: number; clearance: number }
+const southIdle: ClipSpec = { folder: 'idle-s', pose: 'idle', frames: 8, clearance: 0 }
+const southPaladinRun: ClipSpec = { folder: 'run-s', pose: 'run', frames: 10, clearance: 36 }
+
+function selectClip(hero: HeroId, anim: HeroAnimation): ClipSpec | undefined {
+  if (anim.direction !== south || anim.special) return
+  if (anim.pose === 'idle') return southIdle
+  if (anim.pose === 'run' && hero === 'crimson-paladin') return southPaladinRun
+}
 const maxSide = 1280
 const decodedBudget = 12 * 1024 * 1024
 const pageName = /^page-(?:0|[1-9][0-9]{0,2})\.webp$/
 
 export interface HeroCanvasReview {
+  /** Warm the selected hero only once Battle starts, before the first idle segment. */
+  warm(heroId: HeroId): void
   /** XYZ-independent Canvas draw; x/y may be zero in the actor's local context. */
   draw(ctx: Ctx2D, heroId: HeroId, anim: HeroAnimation, x: number, y: number, reduceFlashing?: boolean): boolean
   clear(): void
@@ -71,11 +81,11 @@ const finite = (value: unknown): value is number => typeof value === 'number' &&
 const record = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
-function prepareClip(raw: unknown, heroId: HeroId): ReviewClip | undefined {
+function prepareClip(raw: unknown, heroId: HeroId, spec: ClipSpec): ReviewClip | undefined {
   if (!record(raw) || raw.version !== 1 || raw.status !== 'QA_PENDING' || raw.heroId !== heroId ||
-      raw.pose !== 'idle' || raw.direction !== south || !finite(raw.scale) || raw.scale <= 0 || raw.scale > 1 / 3 ||
-      !Array.isArray(raw.pages) || raw.pages.length < 1 || raw.pages.length > idleFrames ||
-      !Array.isArray(raw.frames) || raw.frames.length !== idleFrames) return
+      raw.pose !== spec.pose || raw.direction !== south || !finite(raw.scale) || raw.scale <= 0 || raw.scale > 1 / 3 ||
+      !Array.isArray(raw.pages) || raw.pages.length < 1 || raw.pages.length > spec.frames ||
+      !Array.isArray(raw.frames) || raw.frames.length !== spec.frames) return
   const { scale } = raw
   const pages: ReviewPage[] = []
   const files = new Set<string>()
@@ -104,7 +114,7 @@ function prepareClip(raw: unknown, heroId: HeroId): ReviewClip | undefined {
     const [ax, ay] = anchor as [number, number]
     const size = pages[page]!
     if (x < 0 || y < 0 || width < 1 || height < 1 || x + width > size.width || y + height > size.height ||
-        ax < 0 || ay < 0 || ax > width || ay > height) return
+        ax < 0 || ay < 0 || ax > width || (ay - height) * scale > spec.clearance) return
     const key = `${page}:${rect.join(',')}`
     if (seen.has(key)) return
     seen.add(key)
@@ -114,7 +124,7 @@ function prepareClip(raw: unknown, heroId: HeroId): ReviewClip | undefined {
   if (usedPages.size !== pages.length) return
   const cosmetics: Cosmetic[] = []
   if (raw.cosmetics !== undefined) {
-    if (!Array.isArray(raw.cosmetics) || raw.cosmetics.length > 2) return
+    if (spec.pose !== 'idle' || !Array.isArray(raw.cosmetics) || raw.cosmetics.length > 2) return
     const point = (value: unknown): value is Point =>
       Array.isArray(value) && value.length === 2 && value.every(finite)
     for (const effect of raw.cosmetics as unknown[]) {
@@ -146,10 +156,10 @@ function prepareClip(raw: unknown, heroId: HeroId): ReviewClip | undefined {
   return { scale, pages, frames, cosmetics }
 }
 
-function frameIndex(anim: HeroAnimation): number | undefined {
+function frameIndex(anim: HeroAnimation, frames: number): number | undefined {
   if (integer(anim.count) && anim.count > 0 && integer(anim.frame) && anim.frame >= 0 && anim.frame < anim.count)
-    return Math.floor((anim.frame / anim.count) * idleFrames)
-  if (finite(anim.phase) && anim.phase >= 0 && anim.phase <= 1) return Math.min(idleFrames - 1, Math.floor(anim.phase * idleFrames))
+    return Math.floor((anim.frame / anim.count) * frames)
+  if (finite(anim.phase) && anim.phase >= 0 && anim.phase <= 1) return Math.min(frames - 1, Math.floor(anim.phase * frames))
 }
 
 function paintCosmetics(ctx: Ctx2D, clip: ReviewClip, images: readonly HTMLImageElement[],
@@ -174,7 +184,7 @@ function paintCosmetics(ctx: Ctx2D, clip: ReviewClip, images: readonly HTMLImage
 export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): HeroCanvasReview {
   type Ready = { clip: ReviewClip; images: readonly HTMLImageElement[]; cosmetics: readonly HTMLImageElement[] }
   type Attempt = { controller: AbortController; ready?: Ready }
-  type Selection = { heroId: HeroId; attempt?: Attempt }
+  type Selection = { heroId: HeroId; spec: ClipSpec; attempt?: Attempt }
   let selected: Selection | undefined
 
   function clear(): void {
@@ -191,12 +201,12 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
     const attempt: Attempt = { controller }
     selection.attempt = attempt
     const { signal } = controller
-    const dir = `/docs/art-review/es4-hero-canvas/${selection.heroId}/idle-s/`
+    const dir = `/docs/art-review/es4-hero-canvas/${selection.heroId}/${selection.spec.folder}/`
     const current = () => selected === selection && !signal.aborted
     void (async () => {
       const raw = await io.loadManifest(dir + 'manifest.json', signal)
       if (!current()) return
-      const clip = prepareClip(raw, selection.heroId)
+      const clip = prepareClip(raw, selection.heroId, selection.spec)
       if (!clip) return
       // Pages load only after the first exact clip request. Publish them as
       // one set so an eight-frame cycle cannot flash fallback at a page boundary.
@@ -215,18 +225,28 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
 
   return {
     clear,
+    warm(heroId) {
+      if (!reviewHeroes.has(heroId) || selected?.heroId === heroId) return
+      clear()
+      selected = { heroId, spec: southIdle }
+      load(selected)
+    },
     draw(ctx, heroId, anim, x, y, reduceFlashing = false) {
       if (!reviewHeroes.has(heroId) || anim.reducedMotion) {
         clear()
         return false
       }
-      if (selected?.heroId !== heroId) {
-        clear()
-        selected = { heroId }
-      }
-      if (anim.pose !== 'idle' || anim.direction !== south || anim.special || !finite(x) || !finite(y)) return false
-      const index = frameIndex(anim)
+      if (selected?.heroId !== heroId) clear()
+      const spec = selectClip(heroId, anim)
+      if (!spec || !finite(x) || !finite(y)) return false
+      const index = frameIndex(anim, spec.frames)
       if (index === undefined) return false
+      if (selected?.spec !== spec) {
+        // One clip per actor: do not retain two decoded full-motion sets
+        // when swapping between the old and new action.
+        clear()
+        selected = { heroId, spec }
+      }
       if (!selected.attempt) load(selected)
       const ready = selected.attempt?.ready
       if (!ready) return false

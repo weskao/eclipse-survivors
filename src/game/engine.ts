@@ -1881,7 +1881,9 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         if (!unmounted) assets.enemyRigQa = enemyRigQa = createEnemyRigReview()
       }).catch(error => console.warn('Enemy rig review unavailable', error))
     }
-    if (import.meta.env.DEV && heroCanvasQaEnabled()) {
+    // The new Canvas assets belong to the ordinary DEV Battle actor. The
+    // historical rig review is an isolated reference, never an art input.
+    if (import.meta.env.DEV && directionalAnimationsEnabled() && !bossRigQaEnabled()) {
       void import('./render/es4-hero-canvas-review').then(({ createHeroCanvasReview }) => {
         if (!unmounted) assets.canvasHeroReview = createHeroCanvasReview()
       }).catch(error => console.warn('Hero Canvas review unavailable', error))

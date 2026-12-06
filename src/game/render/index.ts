@@ -230,6 +230,7 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
   const canvasHeroReview = import.meta.env.DEV && hero && !reduced && s.mode !== 'menu'
     ? assets.canvasHeroReview : undefined
   if (import.meta.env.DEV && !canvasHeroReview) assets.canvasHeroReview?.clear()
+  if (import.meta.env.DEV && s.mode === 'play') canvasHeroReview?.warm(s.heroId)
   const enemyRig = import.meta.env.DEV && !reduced ? assets.enemyRigQa : undefined
   assets.enemyRigQa?.startFrame()
   if (!hero) {

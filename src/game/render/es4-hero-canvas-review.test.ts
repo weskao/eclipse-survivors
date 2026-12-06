@@ -228,3 +228,54 @@ describe('separate passive costume effects', () => {
     }
   })
 })
+
+describe('ordinary Battle prewarm', () => {
+  it('decodes one selected hero but never paints an unrelated exact facing', async () => {
+    const loadManifest = vi.fn(async () => manifest('knight'))
+    const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage() })
+    const { ctx, drawn } = createFakeCtx()
+    review.warm('knight')
+    review.warm('knight')
+    await settle()
+    expect(loadManifest).toHaveBeenCalledTimes(1)
+    expect(review.draw(ctx, 'knight', { ...idle, direction: 0 }, 0, 0)).toBe(false)
+    expect(drawn).toHaveLength(0)
+    expect(review.draw(ctx, 'knight', idle, 0, 0)).toBe(true)
+    expect(drawn).toHaveLength(1)
+  })
+})
+
+describe('exact Crimson Paladin South run', () => {
+  it('samples all ten full crops, keeps the airborne ground plane, and switches bounded sets', async () => {
+    const pose: HeroAnimation = { ...idle, pose: 'run', count: 10 }
+    const signals: AbortSignal[] = []
+    const loadManifest = vi.fn(async (url: string, signal: AbortSignal) => {
+      signals.push(signal)
+      if (!url.includes('/run-s/')) return manifest('crimson-paladin')
+      return {
+        ...manifest('crimson-paladin'), pose: 'run',
+        pages: ['page-0.webp', 'page-1.webp', 'page-2.webp'].map(file => ({ file, width: 1000, height: 1000 })),
+        frames: Array.from({ length: 10 }, (_, i) => ({
+          page: Math.floor(i / 4), rect: [(i % 2) * 500, (Math.floor(i / 2) % 2) * 500, 500, 500],
+          anchor: [250, i === 9 ? 515 : 490],
+        })),
+      }
+    })
+    const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage() })
+    const { ctx, drawn } = createFakeCtx()
+    const paint = vi.spyOn(ctx, 'drawImage')
+    expect(review.draw(ctx, 'knight', pose, 0, 0)).toBe(false)
+    expect(loadManifest).not.toHaveBeenCalled()
+    expect(review.draw(ctx, 'crimson-paladin', pose, 0, 0)).toBe(false)
+    await settle()
+    for (let index = 0; index < 10; index++)
+      expect(review.draw(ctx, 'crimson-paladin', { ...pose, frame: index }, 0, 0)).toBe(true)
+    expect(drawn).toHaveLength(10)
+    expect(paint.mock.lastCall?.slice(1)).toEqual([500, 0, 500, 500, -62.5, -124.75, 125, 125])
+    expect(loadManifest.mock.calls[0]?.[0]).toContain('/crimson-paladin/run-s/')
+    expect(review.draw(ctx, 'crimson-paladin', idle, 0, 0)).toBe(false)
+    expect(signals[0]?.aborted).toBe(true)
+    await settle()
+    expect(review.draw(ctx, 'crimson-paladin', idle, 0, 0)).toBe(true)
+  })
+})

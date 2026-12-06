@@ -23,7 +23,8 @@ function runningRanger() {
     context.drawImage(painting, 0, 0)
     return true
   })
-  assets.canvasHeroReview = { draw, clear }
+  const warm = vi.fn()
+  assets.canvasHeroReview = { draw, clear, warm }
   return { state, art, assets, painting, ctx, drawn, draw, clear }
 }
 
