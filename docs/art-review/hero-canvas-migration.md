@@ -430,3 +430,9 @@ directional passive familiar as a byte-matching separate layer behind
 the body, never painted into the sprite or added on top of the ordinary
 fallback. South retains its existing familiar. Both fit the same bounded
 dash lane and use real Battle movement as their heading source.
+
+Knight's East dash uses six separate whole-body profile drawings, with its
+ordinary ash-blond profile, dusty navy cape, and original sword hand. Low
+flight and landing keep the original scale and a measured floor. Real
+East acceleration, not a held SE facing, selects the East body. Run the
+ordinary checker with `ES4_CANVAS_DASH_HERO=knight ES4_CANVAS_DASH_DIRECTION=e`.
