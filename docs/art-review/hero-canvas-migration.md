@@ -549,8 +549,21 @@ companion art. Check each hero with `ES4_CANVAS_HURT_DIRECTION=e`.
 Shadowblade's East run uses ten intact original side-view drawings with both
 daggers in the actor frame. The canonical East strip and the East batches 24
 and 26 provide the cels; they are losslessly cropped, not redrawn or flipped.
-Ground points are measured per cel at the original Battle scale. The run is
-registered only for actual East travel; no other heading borrows the sequence.
-Use `ES4_CANVAS_RUN_HERO=shadowblade ES4_CANVAS_RUN_DIRECTION=e` with the
-ordinary run checker. The source coordinates, anchors, and source hashes are
-recorded next to its manifest for reproducibility.
+Ground points are measured per cel at the original Battle scale. For
+Shadowblade's matching twin daggers, the verified West run reflects this
+exact source around the same ground anchor at draw time. No mirrored files
+are stored. West is a reflected playback slot, not an independently authored
+source. This allowlist is run-only; West dash, attacks and Q do not borrow it.
+Use `ES4_CANVAS_RUN_HERO=shadowblade ES4_CANVAS_RUN_DIRECTION=e` (or `w`)
+with the ordinary run checker. The source coordinates, anchors, and source
+hashes are recorded next to the East manifest for reproducibility.
+
+A terminal sequence is eligible only after a genuine victory or zero-HP
+defeat, at the actor's last displayed compass heading. The game still
+settles the run, freezes combat, and starts the correct result audio
+immediately. The ordinary result dialog may wait for its registered intact
+Battle sequence, driven by the existing frame loop at 0.8 s for death and
+1.2 s for victory. Missing registrations are immediate; reduced motion,
+a hidden tab, incompatible art, a missed draw, or decode taking 180 ms
+stops the presentation and reveals the result. No terminal clip is
+registered yet, so the current result flow is unchanged.

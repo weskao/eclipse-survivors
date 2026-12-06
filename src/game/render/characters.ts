@@ -1,3 +1,4 @@
+import type { createHeroTerminalPresentation } from './es4-hero-terminal-presentation'
 import type { EnemyRigReview } from './enemy-skeleton-review'
 import { batLivingReviewImage, BAT_FLIGHT_DX, BAT_FLIGHT_DY } from './bat-native-living-review'
 import { golemLivingReviewImage, GOLEM_FOOT_DX, GOLEM_FOOT_DY } from './golem-native-living-review'
@@ -277,6 +278,7 @@ export function drawCharacter(
   reportHeroRig?: () => void,
   reportLivingArt?: import('../performance/es2/phone-battle-sample').ObserveEnemyArt,
   canvasHeroReview?: HeroCanvasReview,
+  terminalPresentation?: ReturnType<typeof createHeroTerminalPresentation>,
 ): void {
   const { W, H } = s
   const mob = 'type' in e ? e : null
@@ -301,7 +303,9 @@ export function drawCharacter(
     ctx.beginPath(); ctx.ellipse(x, y + 5, mob.r + 15, (mob.r + 15) * 0.48, 0, 0, TAU); ctx.stroke()
   }
   ctx.restore()
-  const anim = hero ? sampleHeroAnimation(s, hero, reducedMotion) : null
+  const terminal = import.meta.env.DEV && hero && s.mode === 'result' && !reducedMotion
+    ? terminalPresentation?.sample(hero) : undefined
+  const anim = terminal ?? (hero ? sampleHeroAnimation(s, hero, reducedMotion) : null)
   const hurt = hero && s.mode === 'play' ? sampleHeroImpact(hero, s.worldClock) : undefined
   if (hero) {
     const aura = cosmeticAura(s.cosmetic)
@@ -366,6 +370,7 @@ export function drawCharacter(
     const idleHeading = anim.pose === 'idle' ? canvasTravelHeading?.get(hero) : undefined
     if (preparing && !basic) canvasHeroReview.interruptBasic?.()
     else if (canvasHeroReview.draw(ctx, s.heroId, anim, 0, 0, reduceFlashing, idleHeading, hurt?.progress, dashDirection, basic)) {
+      if (terminal) terminalPresentation?.painted(hero, terminal)
       ctx.restore()
       return
     }

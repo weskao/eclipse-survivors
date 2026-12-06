@@ -13,6 +13,8 @@ export interface HeroAnimation {
   reducedMotion: boolean
   /** True while the selected new hero's active skill is visually playing. */
   special?: boolean
+  /** An exact Canvas clip scheduled by the ordinary result presentation. */
+  authoredTerminal?: true
   /** Projectile is created at attack start; subsequent strike frames are release/recovery. */
   actionStage?: 'windup' | 'hold' | 'release' | 'recover' | 'none'
   /** One-shot progress through a live cooldown prep stage; never replaces idle/run gait phase. */
@@ -91,6 +93,11 @@ function liveSpecial(s: GameState, hero: Hero): SpecialActivation | undefined {
 /** Read the visual pose without updating direction or transition history. */
 export function peekHeroVisualPose(s: GameState, hero: Hero): HeroPose {
   return liveSpecial(s, hero) !== undefined ? 'cast' : poseFor(s, hero)
+}
+
+/** The last displayed body heading, not the direction of the final damage. */
+export function peekHeroBodyDirection(hero: Hero): number {
+  return entered.get(hero)?.direction ?? (hero.face < 0 ? 4 : 0)
 }
 
 /** Ordinary Battle evidence can distinguish a real Q from a basic spell. */

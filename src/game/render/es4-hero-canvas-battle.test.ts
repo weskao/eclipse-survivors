@@ -4,6 +4,7 @@ import { spawnMob } from '../spawn'
 import { createFakeCtx, fakeArtwork, fakeCanvasFactory } from './fakes'
 import { createRenderAssets, drawFrame } from './index'
 import type { HeroCanvasReview } from './es4-hero-canvas-review'
+import { createHeroTerminalPresentation } from './es4-hero-terminal-presentation'
 
 function runningRanger() {
   const state = createState()
@@ -41,6 +42,28 @@ describe('intact Canvas Battle ownership', () => {
     drawFrame(ctx, state, 1, assets)
     expect(drawn).not.toContain(painting)
     expect(drawn).toContain(art.ranger)
+  })
+
+  it('acknowledges terminal presentation only after one intact result actor body is painted', () => {
+    const { state, assets, art, ctx, drawn, painting, draw } = runningRanger()
+    const hero = state.hero!
+    const terminal = assets.canvasHeroTerminal = createHeroTerminalPresentation()
+    state.mode = 'result'
+    hero.hp = 0
+    expect(terminal.begin(hero, 'death', 5, () => 'ready')).toBe(true)
+
+    expect(terminal.beforePaint(1000, hero, true)).toBe(true)
+    drawFrame(ctx, state, 1, assets)
+    expect(draw.mock.lastCall?.[2]).toMatchObject({ pose: 'death', direction: 5, frame: 0, authoredTerminal: true })
+    expect(drawn.filter(image => image === painting)).toHaveLength(1)
+    expect(drawn).not.toContain(art.ranger)
+
+    expect(terminal.beforePaint(1100, hero, true)).toBe(true)
+    draw.mockReturnValue(false)
+    drawFrame(ctx, state, 1, assets)
+    expect(terminal.beforePaint(1116, hero, true)).toBe(false)
+    expect(state.mode).toBe('result')
+    expect(hero.hp).toBe(0)
   })
 
   it('uses deliberate travel for neutral idle while keeping the actual attack facing', () => {

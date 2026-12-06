@@ -56,7 +56,8 @@ import { bossRigCandidateIdFor, supportsBossP2ArtQa, type BossRigCandidateId } f
 import { createFactionBridge } from './content/enemies/integration'
 import { loadFactionDeathReviewArt, loadProductionFactionArt } from './render/es2/production-factions'
 import { directionalAnimationsEnabled, loadProductionHeroes } from './render/es2/production-heroes'
-import { HERO_SPECIAL_ANIMATION_SECONDS, markHeroSpecialAnimation, peekHeroSpecialVisualDirection, peekHeroVisualPose, readHeroSpecialAimDirection, sampleHeroAttackPrep, type HeroAnimation, type HeroPose } from './render/animation'
+import { HERO_SPECIAL_ANIMATION_SECONDS, markHeroSpecialAnimation, peekHeroBodyDirection, peekHeroSpecialVisualDirection, peekHeroVisualPose, readHeroSpecialAimDirection, sampleHeroAttackPrep, type HeroAnimation, type HeroPose } from './render/animation'
+import { createHeroTerminalPresentation, type TerminalPose } from './render/es4-hero-terminal-presentation'
 import { loadWorldRuntimeImages } from './render/es2/production-world'
 import { sceneIndexAt, setScene } from './scene'
 import { spawnOpeningWave, spawnMob, tickSpawning } from './spawn'
@@ -462,6 +463,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let bossRigQaFrame: TestApi['bossRigQa'] = null
   let enemyRigQa: EnemyRigReview | undefined
   let liveCanvasHeroReview: RenderAssets['canvasHeroReview']
+  const terminalPresentation = import.meta.env.DEV ? createHeroTerminalPresentation() : undefined
   let factionLivingReviewControls: { reset(): void; dispose(): void } | undefined
   let stagedEnemyCoverageQa: Map<EnemyRigKind, Mob | FactionEnemy> | undefined
   let heroRigPaintFrame = -1
@@ -596,7 +598,16 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     ...hooks, modifyOutgoingDamage: undefined, consumeCriticalHit: undefined, mitigateIncomingDamage: undefined, afterDamage: undefined,
   }
 
+  function cancelTerminalPresentation(): void {
+    if (import.meta.env.DEV && ui.resultCanvasPending) {
+      terminalPresentation?.clear()
+      liveCanvasHeroReview?.clear()
+      ui.resultCanvasPending = false
+    }
+  }
+
   function screen(name: GameMode): void {
+    if (import.meta.env.DEV && name !== 'result') cancelTerminalPresentation()
     if (name === 'menu' || name === 'result') {
       heroCastUntil = null; heroCastPoseUntil = 0; heroCastEffect = undefined; deferredWorldEvent = null; lowHealthDanger = false
     }
@@ -776,6 +787,13 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     // Enter results and release the adaptive battle score before selecting the
     // terminal theme. Start its first scheduling pass without waiting for rendering.
     screen('result')
+    if (import.meta.env.DEV && h && !disposableReview && !presentationPolicy?.reduceMotion &&
+        !ui.settingsOpen && (win || h.hp <= 0)) {
+      const pose: TerminalPose = win ? 'victory' : 'death'
+      const direction = peekHeroBodyDirection(h)
+      const ready = liveCanvasHeroReview?.prepareTerminal?.(s.heroId, pose, direction)
+      if (terminalPresentation?.begin(h, pose, direction, ready)) ui.resultCanvasPending = true
+    }
     if (audio.setResultTheme) {
       audio.setResultTheme(outcome)
       audio.tick('result')
@@ -1776,12 +1794,14 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     }
     const onVisibility = (): void => {
       if (doc.hidden) {
+        if (import.meta.env.DEV) cancelTerminalPresentation()
         onBlur()
         if (es2Audio) es2Audio.interrupt()
         else audio.interrupt()
       }
     }
     const onPageHide = (): void => {
+      if (import.meta.env.DEV) cancelTerminalPresentation()
       onBlur()
       if (es2Audio) es2Audio.interrupt()
       else audio.interrupt()
@@ -1941,6 +1961,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     assets.heroHpBarEnabled = () => ui.heroHpBar
     assets.heroXpBarEnabled = () => ui.heroXpBar
     assets.presentation = () => presentationPolicy
+    if (import.meta.env.DEV) assets.canvasHeroTerminal = terminalPresentation
     let dpr = 1
     let last = 0
     let raf = 0
@@ -1959,7 +1980,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       last = t
       advance(dt)
       frameDrawn++
-      if (import.meta.env.DEV) assets.phoneArtObserver = s.mode === 'play' ? phoneArtObserver : undefined
+      if (import.meta.env.DEV) {
+        assets.phoneArtObserver = s.mode === 'play' ? phoneArtObserver : undefined
+        if (ui.resultCanvasPending && !terminalPresentation?.beforePaint(t, s.hero, s.mode === 'result' &&
+            !ui.settingsOpen && !canvas.ownerDocument.hidden && !(presentationPolicy?.reduceMotion ?? assets.prefersReducedMotion())))
+          cancelTerminalPresentation()
+      }
       drawFrame(ctx, s, dpr, assets)
       if (s.hero && mini && frameDrawn % 7 === 0) drawMiniMap(mini, s, assets)
       if (es2Audio && adaptiveScoreActive) es2Audio.tick(s.mode)
@@ -1977,6 +2003,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       cancelAnimationFrame(raf)
       assets.heroSkeleton?.clear()
       if (import.meta.env.DEV) {
+        cancelTerminalPresentation()
         assets.canvasHeroReview?.clear()
         if (liveCanvasHeroReview === assets.canvasHeroReview) liveCanvasHeroReview = undefined
       }

@@ -25,7 +25,10 @@ const checkout = checkoutStamp()
 const { revision, clean } = checkout
 const requireOrdinaryCycle = process.env.ES4_CANVAS_REQUIRE_ORDINARY_LOOP === '1'
 assert.ok(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'].includes(hero))
-const path = '/docs/art-review/es4-hero-canvas/' + hero + '/run-' + direction + '/'
+// Only the explicitly accepted symmetric Shadowblade side-run shares art.
+const reflected = hero === 'shadowblade' && direction === 'w'
+const sourceDirection = reflected ? 'e' : direction
+const path = '/docs/art-review/es4-hero-canvas/' + hero + '/run-' + sourceDirection + '/'
 const output = 'artifacts/es4-hero-canvas-run-' + hero + (direction === 's' ? '' : '-' + direction)
 await mkdir(output, { recursive: true })
 const browser = await chromium.launch({
@@ -45,7 +48,7 @@ try {
     const attempts = []
     try {
       const proof = await proveCanvasSource(site.origin, path + 'manifest.json', checkout)
-      assert.equal(proof.manifest.direction, [...compass.keys()].indexOf(direction))
+      assert.equal(proof.manifest.direction, [...compass.keys()].indexOf(sourceDirection))
       assert.equal(proof.manifest.frames.length, 10)
       page = await context.newPage()
       await page.route('**/*', route => new URL(route.request().url()).origin === site.origin
@@ -69,7 +72,7 @@ try {
               typeof image?.src === 'string' && image.src.includes(route) &&
               args.length === 8 && window.__heroCanvasRunDraws.length < 2400) {
             window.__heroCanvasRunDraws.push({ page: new URL(image.src).pathname.split('/').at(-1),
-              args, frame: api.frames, velocity: api.velocity })
+              args, frame: api.frames, velocity: api.velocity, canvasXScale: this.getTransform().a })
           }
           return paint.call(this, image, ...args)
         }
@@ -123,7 +126,8 @@ try {
       const { manifest, manifestSHA256 } = await proveCanvasSource(site.origin, path + 'manifest.json', checkout)
       assert.equal(manifestSHA256, proof.manifestSHA256, 'Battle capture source changed during play')
       const observed = new Set(), frames = new Set(), trace = []
-      for (const { page: file, args, frame, velocity } of draws) {
+      for (const { page: file, args, frame, velocity, canvasXScale } of draws) {
+        assert.ok(reflected ? canvasXScale < 0 : canvasXScale > 0, 'Canvas reflection only for the explicit source mapping')
         assert.ok(exactTravel(velocity), 'The authored run body always follows measured travel in its exact octant')
         const index = celIndex(manifest, { page: file, args })
         assert.ok(index >= 0, 'Exact known source rect')
@@ -140,7 +144,7 @@ try {
       const continuousLoop = hasContinuousCycle(trace, 10)
       if (requireOrdinaryCycle) assert.ok(continuousLoop, 'No uninterrupted ordinary run cycle before combat or input changed the clip')
       assert.deepEqual(errors, [])
-      results.push({ name, pass: true, cels: observed.size, sampleCount: draws.length, manifestSHA256, continuousLoop, sourceVerified: true, attempts })
+      results.push({ name, pass: true, cels: observed.size, sampleCount: draws.length, manifestSHA256, continuousLoop, sourceVerified: true, reflected, sourceDirection, attempts })
     } catch (error) {
       results.push({ name, pass: false, error: String(error), errors, attempts })
     } finally {
@@ -150,10 +154,10 @@ try {
   }
 } finally {
   await browser.close()
-  await writeFile(`${output}/report.json`, JSON.stringify({ provisional: true, hero, direction, expedition, revision, clean, requireOrdinaryCycle, results }, null, 2) + '\n')
+  await writeFile(`${output}/report.json`, JSON.stringify({ provisional: true, hero, direction, reflected, sourceDirection, expedition, revision, clean, requireOrdinaryCycle, results }, null, 2) + '\n')
   const records = results.map(result => ({
     revision, clean, scene: 'battle-canvas', route: 'ordinary', hero, profile: result.name,
-    action: 'run', direction, pass: result.pass, distinctFrames: result.cels ?? 0,
+    action: 'run', direction, reflected, sourceDirection, pass: result.pass, distinctFrames: result.cels ?? 0,
     wholeFrame: result.pass, controlsVerified: result.pass, sourceVerified: result.sourceVerified ?? false,
     manifestSHA256: result.manifestSHA256, continuousLoop: result.continuousLoop ?? false,
   }))
