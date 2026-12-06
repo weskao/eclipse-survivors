@@ -415,3 +415,10 @@ left-hand bow and quiver. The paired low-glide cels clear the measured
 ground, and the final two cels settle over the same lead shoe instead
 of scaling or sliding the character. The ordinary velocity checker
 accepts `ES4_CANVAS_DASH_HERO=ranger ES4_CANVAS_DASH_DIRECTION=se`.
+
+Shadowblade and Crimson Paladin use their own six native Southeast dash cels.
+Shadowblade keeps the original matte violet hood and paired blades; the lead
+shoe meets the physical ground only after both low airborne phases. Paladin
+carries the same red-and-gold shield, lowered sword and normal worn halo
+through the diagonal move. Both retain the real ground scale and use the
+same exact, bounded travel-heading readiness check before drawing a body.

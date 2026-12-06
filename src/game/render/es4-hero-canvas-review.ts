@@ -67,7 +67,7 @@ function hurtInDirection(hero: HeroId, direction: number): ClipSpec | undefined 
 
 const southDash: ClipSpec = { folder: 'dash-s', pose: 'dash', direction: south, frames: 6, clearance: 36 }
 const southeastDash: ClipSpec = { folder: 'dash-se', pose: 'dash', direction: southeast, frames: 6, clearance: 36 }
-const southeastDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'ranger', 'wizard'])
+const southeastDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'ranger', 'wizard', 'shadowblade', 'crimson-paladin'])
 const southDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'crimson-paladin', 'shadowblade', 'wizard', 'spirit-summoner', 'ranger'])
 const southRunHeroes: ReadonlySet<HeroId> = new Set(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'])
 
