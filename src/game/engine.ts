@@ -155,6 +155,8 @@ export interface TestApi {
   readonly velocity: Point | null
   readonly pose: Pose
   readonly heroVisualPose?: HeroPose
+  /** DEV read-only evidence; distinguish the actor heading and live recoil clock from invulnerability. */
+  readonly heroCanvasRecoil?: { readonly direction: number; readonly phase: number }
   readonly heroSpecialAimDirection?: number
   readonly heroSpecialCanvasReady?: boolean
   readonly heroSpecialVisualDirection?: number
@@ -1290,6 +1292,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     get velocity() { return s.hero ? { x: s.hero.vx, y: s.hero.vy } : null },
     get pose() { return actorPose(s.hero) },
     get heroVisualPose() { return import.meta.env.DEV && s.hero ? peekHeroVisualPose(s, s.hero) : undefined },
+    get heroCanvasRecoil() {
+      const hero = import.meta.env.DEV ? s.hero : undefined
+      if (!hero || s.mode !== 'play' || peekHeroVisualPose(s, hero) !== 'hurt') return undefined
+      const impact = sampleHeroImpact(hero, s.worldClock)
+      return impact ? { direction: peekHeroBodyDirection(hero), phase: impact.progress } : undefined
+    },
     get heroSpecialAimDirection() { return import.meta.env.DEV && s.hero ? readHeroSpecialAimDirection(s.hero) : undefined },
     get heroSpecialCanvasReady() {
       return import.meta.env.DEV && s.hero ? liveCanvasHeroReview?.isQReady?.(s.heroId, readHeroSpecialAimDirection(s.hero)) : undefined

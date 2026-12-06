@@ -4,6 +4,7 @@ import { createMetaProgressionStore, META_V3_HEAD_KEY, META_V3_SLOT_KEYS } from 
 import type { AudioSystem } from './audio/types'
 import { DURATION } from './constants'
 import { sampleHeroAnimation } from './render/animation'
+import { recordHeroImpact } from './health-impact'
 import { COMBAT_FX_BY_KIND } from './render/es2/combat-vfx'
 import { seeded, setRandom } from './math'
 import { acquireRelic, inventorySnapshot, resetRelics } from './content/relics/runtime'
@@ -63,6 +64,25 @@ function stageLethalPounce(state: Engine['state']): void {
 }
 
 const key = (code: string): void => { window.dispatchEvent(new KeyboardEvent('keydown', { code })) }
+
+describe('ordinary Canvas recoil evidence', () => {
+  it('reports only a real active impact and reads the body heading without updating combat', () => {
+    engine.selectHero('ranger')
+    engine.start()
+    const hero = engine.state.hero!
+    Object.assign(hero, { vx: 0, vy: -110, moveAmount: 1 })
+    expect(sampleHeroAnimation(engine.state, hero).direction).toBe(6)
+    hero.inv = .8
+    expect(engine.testApi.heroCanvasRecoil).toBeUndefined()
+    recordHeroImpact(hero, engine.state.worldClock, Math.PI, 'normal')
+    expect(engine.testApi.heroCanvasRecoil).toEqual({ direction: 6, phase: 0 })
+    expect(engine.testApi.heroCanvasRecoil).toEqual({ direction: 6, phase: 0 })
+    expect(hero.inv).toBe(.8)
+    expect(hero.vy).toBe(-110)
+    engine.state.worldClock += 1
+    expect(engine.testApi.heroCanvasRecoil).toBeUndefined()
+  })
+})
 
 describe('home selection persistence', () => {
   it.each([

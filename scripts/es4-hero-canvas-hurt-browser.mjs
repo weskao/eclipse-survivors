@@ -6,7 +6,7 @@ import { checkoutStamp, hasContinuousAction, proveCanvasSource, requireLoopback 
 
 const target = new URL(process.env.PREVIEW_URL ?? 'http://127.0.0.1:5173/')
 requireLoopback(target)
-assert.ok(!target.search && !target.hash, 'Use the ordinary Battle URL with no query or fragment')
+assert.ok(target.pathname === '/' && !target.search && !target.hash, 'Use the ordinary Battle URL with no query or fragment')
 const hero = process.env.ES4_CANVAS_HURT_HERO ?? 'knight'
 const direction = process.env.ES4_CANVAS_HURT_DIRECTION ?? 's'
 assert.ok(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'].includes(hero))
@@ -74,14 +74,15 @@ try {
           }
           const realHurt = playing && api.heroVisualPose === 'hurt'
           if (realHurt && window.__canvasHurtTicks.at(-1)?.tick !== api.frames) {
-            window.__canvasHurtTicks.push({ tick: api.frames, hp: api.hp, velocity: api.velocity })
+            window.__canvasHurtTicks.push({ tick: api.frames, hp: api.hp, velocity: api.velocity,
+              recoil: api.heroCanvasRecoil })
           }
           if (realHurt && typeof image?.src === 'string' && image.src.includes(dir) && args.length === 4)
             window.__canvasHurtDecor.push({ file: new URL(image.src).pathname.split('/').at(-1), args, tick: api.frames })
           if (realHurt && typeof image?.src === 'string' && image.src.includes(dir) &&
               args.length === 8 && window.__canvasHurtDraws.length < 800) {
             window.__canvasHurtDraws.push({ file: new URL(image.src).pathname.split('/').at(-1),
-              args, tick: api.frames, hp: api.hp })
+              args, tick: api.frames, hp: api.hp, recoil: api.heroCanvasRecoil })
           }
           return paint.call(this, image, ...args)
         }
@@ -146,7 +147,9 @@ try {
       const { manifest, manifestSHA256 } = await proveCanvasSource(target.origin, path + 'manifest.json', checkout)
       assert.equal(manifestSHA256, startProof.manifestSHA256)
       const trace = []
-      for (const { file, args, tick } of draws) {
+      for (const { file, args, tick, recoil } of draws) {
+        assert.equal(recoil?.direction, manifest.direction, 'The painted body retains its real recoil heading')
+        assert.ok(recoil.phase >= 0 && recoil.phase < 1, 'An actual hit clock, not just invulnerability, owns the recoil')
         const index = manifest.frames.findIndex(entry => manifest.pages[entry.page].file === file &&
           entry.rect.every((value, i) => value === args[i]))
         assert.ok(index >= 0, 'Exact authored crop')
@@ -173,8 +176,10 @@ try {
       await page.screenshot({ path: `${output}/${profile}.png` })
       await writeFile(`${output}/${profile}-hurt-ticks.json`, JSON.stringify(hurtTicks, null, 2) + '\n')
       const continuousAction = hasContinuousAction(trace, 4)
+      const impactFacings = Object.fromEntries([...octant.keys()].map((name, i) => [name,
+        hurtTicks.filter(tick => tick.recoil?.direction === i).length]))
       results.push({ profile, pass: distinctFrames === 4 && continuousAction, distinctFrames, trace, sampleCount: trace.length,
-        continuousAction, hurtTicks: hurtTicks.length, sourceVerified: true, manifestSHA256 })
+        continuousAction, hurtTicks: hurtTicks.length, impactFacings, sourceVerified: true, manifestSHA256 })
     } catch (error) {
       results.push({ profile, pass: false, error: String(error), errors })
     } finally {
