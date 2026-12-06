@@ -401,3 +401,17 @@ a different body's sheet during a live dash. The ordinary checker accepts
 `ES4_CANVAS_DASH_HERO=knight ES4_CANVAS_DASH_DIRECTION=se` and still checks
 the South clip by default. Both angle and acceleration are measured from
 actual desktop or portrait play.
+
+Wizard also has an independent six-cel Southeast dash. The same right-hand
+staff, muted violet cloak, and body size carry from anticipation through
+low glide and recovery. The lightly bent landing and original lead-foot
+contact are drawn into the native cels rather than added as a render
+transform. This uses the same measured directional cache and velocity
+contract as Knight: run the ordinary dash checker with
+`ES4_CANVAS_DASH_HERO=wizard ES4_CANVAS_DASH_DIRECTION=se`.
+
+Ranger's six independent Southeast dash drawings keep the original empty
+left-hand bow and quiver. The paired low-glide cels clear the measured
+ground, and the final two cels settle over the same lead shoe instead
+of scaling or sliding the character. The ordinary velocity checker
+accepts `ES4_CANVAS_DASH_HERO=ranger ES4_CANVAS_DASH_DIRECTION=se`.
