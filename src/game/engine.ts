@@ -29,6 +29,8 @@ import { JOB, MAX_BATTLE_FRAME_STEP, SCENE_SECONDS } from './constants'
 import { createEclipseWorld } from './content/chapters/eclipse-world'
 import { createChapterWorld } from './content/chapters/world'
 import { createChapterEncounterActor } from './content/chapters/actor'
+import { campaignRoute, openLocalCampaign, type CampaignRouteId } from './content/chapters/campaign-routes'
+import type { CampaignEncounter, CampaignTicket } from './content/chapters/campaign-settlement'
 import type { ChapterBattlePresentation } from './content/chapters/battle-presentation'
 import { createContentRegistry, type ContentRegistry } from './content/registry'
 import { createHeroRosterAdapter, HERO_DEFINITIONS, isSpecializationId, type HeroSpecializationAdapter } from './content/heroes'
@@ -250,6 +252,7 @@ export type ApexHostInput = ApexHostRequest & {
 export interface Engine extends GameCommands {
   /** Preview-only chapter host; its on-screen settings must not modify normal play. */
   readonly chapterSandbox?: true
+  readonly campaignChapter?: CampaignRouteId
   readonly apexChallenge?: NonNullable<ReturnType<typeof createApexHostChallenge>>
   readonly apexPersonalBest?: RunBest | null
   readonly apexRecordStatus?: 'pending' | 'unavailable'
@@ -295,13 +298,24 @@ function createBgm(source: string): HTMLAudioElement {
 
 const pad2 = (n: number): string => String(n).padStart(2, '0')
 
-export function createEngine(opts: { audio?: AudioSystem; profileStore?: ProfileStore; contentPacks?: readonly ContentPack[]; eclipseScreening?: true; chapterScreening?: true; apex?: ApexHostInput; buildLab?: true; heroTrials?: true; diagnosticDamageSources?: boolean; screeningDifficulty?: DifficultyId; screeningVariantShare?: number; endgameScreening?: true; difficultyScreening?: 'preview' | 'progression'; masteryScreening?: { difficulty: MasteryDifficultyId; bossId: BossId; oaths?: readonly string[] } } = {}): Engine {
+export function createEngine(opts: { audio?: AudioSystem; profileStore?: ProfileStore; contentPacks?: readonly ContentPack[]; eclipseScreening?: true; chapterScreening?: true; campaignChapter?: CampaignRouteId; apex?: ApexHostInput; buildLab?: true; heroTrials?: true; diagnosticDamageSources?: boolean; screeningDifficulty?: DifficultyId; screeningVariantShare?: number; endgameScreening?: true; difficultyScreening?: 'preview' | 'progression'; masteryScreening?: { difficulty: MasteryDifficultyId; bossId: BossId; oaths?: readonly string[] } } = {}): Engine {
   // The unlocked mode exists only in Vite dev, and uses disposable saves.
   // Even a build with VITE_ES2_UNLOCKED=1 cannot enable it in production.
   const unlockedPlaytest = import.meta.env.DEV && import.meta.env.VITE_ES2_UNLOCKED === '1'
   const runtime = cloudRuntime()
   const emulator = runtime.mode === 'emulator'
   const hall = hallFeature()
+  const campaign = opts.campaignChapter ? campaignRoute(opts.campaignChapter) : undefined
+  if (opts.campaignChapter && (!campaign || !unlockedPlaytest || !hall.playable || emulator ||
+      import.meta.env.VITE_ES5_INTEGRATED !== '1' || opts.profileStore || opts.contentPacks ||
+      opts.apex || opts.chapterScreening || opts.eclipseScreening || opts.masteryScreening || opts.screeningDifficulty ||
+      opts.endgameScreening || opts.difficultyScreening || opts.buildLab || opts.heroTrials ||
+      (typeof location !== 'undefined' && location.search !== '')))
+    throw new Error('Campaign requires the ordinary local ES5 entry')
+  const campaignOwner = campaign ? openLocalCampaign() : null
+  let campaignTicket: CampaignTicket | null = null
+  let campaignBusy = false, campaignEpoch = 0
+  let campaignDefeatedBoss: CampaignEncounter['boss'] | null = null
   if (opts.apex && (!unlockedPlaytest || !hall.playable || emulator || opts.profileStore || opts.contentPacks))
     throw new Error('Apex requires isolated DEV Hall storage and canonical content')
   const apex = opts.apex ? createApexHostChallenge(opts.apex) : null
@@ -309,7 +323,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   const mythic = apex && 'bossId' in apex ? apex : null
   let mythicBossActor: import('./types').Mob | null = null
   let mythicCleared = false
-  const requestedMastery = opts.masteryScreening ?? (!opts.apex && !opts.chapterScreening && !opts.eclipseScreening && !opts.endgameScreening && !opts.difficultyScreening && import.meta.env.DEV && import.meta.env.VITE_ES5_MASTERY_TIER
+  const requestedMastery = opts.masteryScreening ?? (!campaign && !opts.apex && !opts.chapterScreening && !opts.eclipseScreening && !opts.endgameScreening && !opts.difficultyScreening && import.meta.env.DEV && import.meta.env.VITE_ES5_MASTERY_TIER
     ? { difficulty: import.meta.env.VITE_ES5_MASTERY_TIER as MasteryDifficultyId,
       bossId: (import.meta.env.VITE_ES5_MASTERY_BOSS || 'abyss-monarch') as BossId,
       oaths: (import.meta.env.VITE_ES5_MASTERY_OATHS || '').split(',').map((id: string) => id.trim()).filter(Boolean) } : undefined)
@@ -341,7 +355,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   const bossIds = mythic ? [mythic.bossId] : mastery ? [mastery.bossId] : Object.keys(BOSS_DEFINITIONS) as BossId[]
   const factions = requestedPacks.some(pack => pack.id === 'factions') ? createFactionBridge({ random, candidateVariantShare: opts.screeningVariantShare }) : null
   let bossSequence = 0
-  const nextTimedBoss = (state: GameState) => state.heroTrialEncounter?.boss ?? bossIds[bossSequence % bossIds.length]!
+  const nextTimedBoss = (state: GameState) => state.heroTrialEncounter?.boss ?? (campaign?.number === 2 ? campaign.boss : undefined) ?? bossIds[bossSequence % bossIds.length]!
   const bossAdapter = bosses ? {
     spawn(state: GameState, hooks: GameHooks): void {
       const id = nextTimedBoss(state)
@@ -361,12 +375,15 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   if(chapterScreening&&(!unlockedPlaytest||!hall.playable||emulator||opts.profileStore||opts.contentPacks))throw Error('Chapter III requires isolated DEV Hall storage and canonical content')
   if(chapterScreening && eclipseScreening) throw Error('Choose only one chapter sandbox')
   const chapterSandbox=chapterScreening || eclipseScreening
+  if (campaign && chapterSandbox) throw new Error('Campaign cannot use a chapter sandbox')
+  const shatteredChapter=chapterScreening || campaign?.number===3
+  const eclipseChapter=eclipseScreening || campaign?.number===4
   let chapterArt: ChapterBattlePresentation['body'] | undefined
-  const chapterBattleId=chapterScreening?'celestial-archon':eclipseScreening?'eclipse-devourer':null
+  const chapterBattleId=shatteredChapter?'celestial-archon':eclipseChapter?'eclipse-devourer':null
   const chapterActor = import.meta.env.DEV && import.meta.env.VITE_ES5_INTEGRATED === '1' && chapterBattleId
     ? createChapterEncounterActor({ id:chapterBattleId, artReady:()=>!!chapterArt }) : undefined
   const battleBossAdapter = chapterActor?.adapter ?? bossAdapter
-  const chapterQaEnabled=()=>import.meta.env.DEV && !!chapterActor && typeof window!=='undefined' &&
+  const chapterQaEnabled=()=>import.meta.env.DEV && !campaign && !!chapterActor && typeof window!=='undefined' &&
     new URLSearchParams(window.location.search).get('es5ChapterBossQa')==='1'
   if ((apex || mastery) && chapterSandbox) throw Error('Choose only one isolated playtest mode')
 
@@ -385,7 +402,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     throw new Error('Variant screening requires one isolated DEV expedition')
   if (opts.screeningDifficulty !== undefined && (!unlockedPlaytest || !hall.playable || emulator || opts.profileStore || apex || chapterSandbox))
     throw new Error('Difficulty screening requires isolated DEV Hall storage')
-  const difficultyEnabled = unlockedPlaytest && hall.playable && !emulator && !opts.profileStore && !opts.contentPacks && opts.screeningDifficulty === undefined && !opts.endgameScreening && !opts.buildLab && !opts.heroTrials && !apex && !mastery && !chapterSandbox
+  const difficultyEnabled = !campaign && unlockedPlaytest && hall.playable && !emulator && !opts.profileStore && !opts.contentPacks && opts.screeningDifficulty === undefined && !opts.endgameScreening && !opts.buildLab && !opts.heroTrials && !apex && !mastery && !chapterSandbox
   if (opts.difficultyScreening && !difficultyEnabled)
     throw new Error('Difficulty selection requires isolated DEV Hall storage and canonical content')
   const difficultyMode = opts.difficultyScreening ?? (import.meta.env.VITE_ES5_ASCENSION === '2' ? 'progression' : import.meta.env.VITE_ES5_ASCENSION === '1' ? 'preview' : undefined)
@@ -395,14 +412,14 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   const difficultyStorage = difficultyProgression ? (() => {
     try { return accountStorage(localStorage, 'guest', 'es5.stage02.difficulty') } catch { return null }
   })() : null
-  const canScreenEndgame = unlockedPlaytest && hall.playable && !emulator && !opts.profileStore
+  const canScreenEndgame = !campaign && unlockedPlaytest && hall.playable && !emulator && !opts.profileStore
     && !opts.contentPacks && opts.screeningDifficulty === undefined && !apex && !mastery && !chapterSandbox && !difficultySelection && !opts.buildLab && !opts.heroTrials
   if (opts.endgameScreening && !canScreenEndgame)
     throw new Error('Endgame screening requires isolated DEV Hall storage and canonical content')
   const endgameEnabled = canScreenEndgame && (opts.endgameScreening || import.meta.env.VITE_ES5_ENDGAME === '1')
   let endgameActive = false
   const buildLab = opts.buildLab === true
-  const trialPreview = unlockedPlaytest && hall.playable && !!bosses && !!factions && !emulator && !opts.profileStore && !opts.contentPacks && !buildLab && !apex && !mastery && !chapterSandbox && !opts.endgameScreening && !opts.difficultyScreening && opts.screeningDifficulty === undefined
+  const trialPreview = !campaign && unlockedPlaytest && hall.playable && !!bosses && !!factions && !emulator && !opts.profileStore && !opts.contentPacks && !buildLab && !apex && !mastery && !chapterSandbox && !opts.endgameScreening && !opts.difficultyScreening && opts.screeningDifficulty === undefined
   let activeTrial: HeroTrialId | null = null
   let trialReturnMode: RunModeId | null = null
   let labHall: HallProgress | null = null
@@ -416,13 +433,13 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   }
   // Unlocked test profiles remain in memory even when authenticated. A dedicated
   // demo project owns their test currency; live phone sign-in is identity-only.
-  const guestProfileStorage = difficultyProgression ? difficultyStorage : unlockedPlaytest ? createUnlockedPlaytestProfileStorage() : scopedStorage(null)
+  const guestProfileStorage = campaign ? null : difficultyProgression ? difficultyStorage : unlockedPlaytest ? createUnlockedPlaytestProfileStorage() : scopedStorage(null)
   const guestMetaStorage = difficultyProgression ? difficultyStorage : unlockedPlaytest ? createUnlockedPlaytestMetaStorage(undefined, hall.playable) : scopedStorage(null)
   const unlockedAccounts = new Map<string, { profile: ReturnType<typeof createUnlockedPlaytestProfileStorage>; meta: ReturnType<typeof createUnlockedPlaytestMetaStorage> }>()
   let profileStore = opts.profileStore ?? createProfileStore(guestProfileStorage)
   // Injected legacy stores are retained for existing compatibility tests.
   // In production the v3 writer owns all currency and run settlements.
-  let metaStore = opts.profileStore ? null : createMetaProgressionStore(guestMetaStorage, hall.metaVersion)
+  let metaStore = opts.profileStore || campaign ? null : createMetaProgressionStore(guestMetaStorage, hall.metaVersion)
   let walletAccount: string | null = null
   const walletReady = (): boolean => !walletAccount || !!metaStore?.get().state?.cloudWallet
   function displayProfile() {
@@ -454,7 +471,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     id, [1, 2, 3].map(phase => import.meta.env.BASE_URL + 'audio/boss/' + id + '-p' + phase + '.mp3') as [string, string, string],
   ]))
   const audio = opts.audio ?? createAudioSystem({
-    storage: chapterSandbox ? chapterPreviewSettings : buildLab ? null : undefined,
+    storage: chapterSandbox || campaign ? chapterPreviewSettings : buildLab ? null : undefined,
     bgm: createBgm(BGM_URL),
     menuBgm: createBgm(`${import.meta.env.BASE_URL}audio/eclipse-overture.wav`),
     bossTracks: bossTrackUrls,
@@ -492,7 +509,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         }
       },
     }) : null
-  const settingsStorage = (buildLab || chapterSandbox || apex || mastery || opts.screeningVariantShare !== undefined) ?null:difficultyProgression ? difficultyStorage : (() => { try { return localStorage } catch { return null } })()
+  const settingsStorage = (buildLab || chapterSandbox || campaign || apex || mastery || opts.screeningVariantShare !== undefined) ?null:difficultyProgression ? difficultyStorage : (() => { try { return localStorage } catch { return null } })()
   type SelectionKey = 'eclipseSelectedHero' | 'eclipseSelectedRunMode'
   const pendingSelectionWrites = new Set<SelectionKey>()
   // A failed write must not replace a newer in-memory choice with stale storage on Home.
@@ -533,7 +550,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     const hero = readSelection('eclipseSelectedHero', s.heroId)
     const mode = buildLab ? 'endless' : readSelection('eclipseSelectedRunMode', s.runMode)
     applyHeroChoice(canSelectHero(hero) ? hero : 'knight')
-    s.runMode = (chapterSandbox || mastery) ?'standard':isRunModeId(mode) ? mode : 'quick'
+    s.runMode = (chapterSandbox || campaign || mastery) ?'standard':isRunModeId(mode) ? mode : 'quick'
   }
   restoreMenuSelection()
   let initialEffect: 'soft' | 'still' = 'soft'
@@ -711,6 +728,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
           objectiveRuntime?.discardRelic(pendingObjectiveRelic)
           pendingObjectiveRelic = null
         }
+        if (state === s && campaignTicket && event.type === 'kill' && event.mob.type === 'boss' && event.mob.hp === 0)
+          campaignDefeatedBoss = event.mob.chapterBossId ?? event.mob.bossArtId ?? null
         if (state === s && event.type === 'kill' && event.mob.type === 'boss' && factions) {
           factions.runtime.projectiles.length = 0
           factions.runtime.zones.length = 0
@@ -746,7 +765,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   // All 12 world events use the existing HP/XP, relic and combat writers.
   // The adapter owns the per-run transaction ledger, never another game loop.
   worldEvents = mythic || buildLab ? null : createLiveWorldEvents(s, hooks, { random, otherActors: () => factions?.runtime.enemies.length ?? 0,
-    definitions: chapterScreening ? [...WORLD_EVENT_DEFINITIONS, ...CHAPTER_III_EVENT_DEFINITIONS] : undefined })
+    definitions: shatteredChapter ? [...WORLD_EVENT_DEFINITIONS, ...CHAPTER_III_EVENT_DEFINITIONS] : undefined })
 
   // Special attacks and companion hits already own their damage; do not apply the normal
   // attack critical/modifier hook a second time when they call legacy hit().
@@ -925,6 +944,23 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     ui.resultRelics = summarizeRelicInventory(inventorySnapshot(s).items)
     ui.runResult = stats
     let saveWarning = ''
+    if (campaignOwner) {
+      const admission = campaignTicket
+      const epoch = campaignEpoch
+      campaignTicket = null
+      campaignBusy = true
+      const result = admission ? campaignOwner.finishRun({ stats, modeId: 'standard', difficulty: 'd1',
+        heroId: stats.specializationId ? 'heroes:' + stats.specializationId : stats.hero,
+        relicIds: ui.resultRelics.map(item => item.id), hallEmberBonus: s.hall?.ember,
+      }, { ticket: admission, defeatedBoss: campaignDefeatedBoss }) : Promise.resolve(null)
+      void result.then(settled => {
+        if (epoch !== campaignEpoch) return
+        campaignBusy = false
+        ui.rewards = settled?.ok ? settled.value.rewards : null
+        presentResult(win, h, false, settled?.ok && settled.value.saved ? '' : ' · ⚠ 儲存未確認，未發放永久獎勵')
+      })
+      return
+    }
     const stagedReview = import.meta.env.DEV && heroRigActionReview?.hero === h ? heroRigActionReview : null
     const disposableReview = import.meta.env.DEV && h !== null && heroRigDisposableActor === h
     if (disposableReview) {
@@ -974,6 +1010,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       ui.rewards = profileStore.recordRun(stats)
     }
     if (!disposableReview) refreshMeta()
+    presentResult(win, h, disposableReview, saveWarning)
+  }
+
+  function presentResult(win: boolean, h: GameState['hero'], disposableReview: boolean, saveWarning: string): void {
     const outcome = win ? 'victory' : 'defeat'
     // Enter results and release the adaptive battle score before selecting the
     // terminal theme. Start its first scheduling pass without waiting for rendering.
@@ -1009,6 +1049,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   }
 
   function start(trial: HeroTrialId | null = null): void {
+    if (campaign && (campaignBusy || (s.mode !== 'menu' && s.mode !== 'result') || trial)) return
     if (!walletReady() || ((difficultyProgression || mastery) && s.mode !== 'menu' && s.mode !== 'result')) return
     if (trial && (!trialPreview || !getHeroTrialCriteria(trial) || metaStore?.get().status !== 'ready')) return
     if (difficultyProgression) refreshMeta()
@@ -1043,6 +1084,32 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       })
       return
     }
+    if (campaign && campaignOwner && !campaignTicket) {
+      const epoch = campaignEpoch, mode = s.mode
+      campaignBusy = true
+      if (typeof crypto === 'undefined' || typeof crypto.getRandomValues !== 'function') {
+        campaignBusy = false
+        message('此瀏覽器無法安全建立戰役紀錄')
+        return
+      }
+      const bytes = new Uint8Array(16)
+      crypto.getRandomValues(bytes)
+      const runId = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('')
+      void campaignOwner.run(store => {
+        const flow = store.campaign
+        const ticket = flow?.begin({ chapterId: campaign.id, mode: 'standard', difficulty: 'd1', runId, kind: 'campaign' })
+        return ticket && flow?.encounterFor(ticket)?.boss === campaign.boss ? ticket : null
+      }).then(admitted => {
+        if (epoch !== campaignEpoch) return
+        campaignBusy = false
+        if (s.mode !== mode) return
+        if (!admitted.ok || !admitted.value) { message('章節尚未解鎖，或無法讀取獨立戰役存檔'); return }
+        campaignTicket = admitted.value
+        campaignDefeatedBoss = null
+        start()
+      })
+      return
+    }
     // Account changes at results must not rewrite a completed run. Restore only
     // when the player starts another run or returns to the menu.
     if (s.mode === 'result') syncMenuSelection()
@@ -1059,7 +1126,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       ? resolveDifficultyPreview(ui.runMode, ui.previewDifficulty)
       : opts.screeningDifficulty === undefined ? undefined : resolveRunConfig(ui.runMode, opts.screeningDifficulty, true, difficultyIds)
     if (difficultySelection && (!basicDifficulty || (difficultyProgression && !unlockedDifficultyIds().includes(basicDifficulty.difficulty)))) return
-    const difficulty = mastery?.run ?? basicDifficulty
+    const difficulty = campaign ? resolveRunConfig('standard','d1',true,['d1']) : mastery?.run ?? basicDifficulty
     if (apex) {
       apexRecordRun++
       apexRecordStatus.value = undefined
@@ -1074,7 +1141,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     factionLivingReviewControls?.reset()
     stagedEnemyCoverageQa = undefined
     ui.bossPhaseReveal = null
-    if (buildLab || apex || chapterSandbox || mastery || opts.screeningVariantShare !== undefined) runReceiptId = null
+    if (campaign) runReceiptId = campaignTicket?.runId ?? null
+    else if (buildLab || apex || chapterSandbox || mastery || opts.screeningVariantShare !== undefined) runReceiptId = null
     else if (metaStore && typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
       const entropy = new Uint8Array(16)
       crypto.getRandomValues(entropy)
@@ -1101,8 +1169,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (mythic) s.apexMythicTrial = true
     s.directorSeed = apex?.seed ?? Math.floor(random() * 0x100000000)
     if (apex) { s.worldClock = 0; s.sceneFxClock = 0; lastCritical = false }
-    if(eclipseScreening)s.eclipseWorld=createEclipseWorld(s.directorSeed)
-    if(chapterScreening)s.chapterWorld=createChapterWorld(s.directorSeed)
+    if(eclipseChapter)s.eclipseWorld=createEclipseWorld(s.directorSeed)
+    if(shatteredChapter)s.chapterWorld=createChapterWorld(s.directorSeed)
     lastHapticAt = -Infinity
     factions?.reset(difficulty?.unscaledModifiers)
     objectiveRuntime = !rush && isObjectiveModeId(ui.runMode)
@@ -1167,7 +1235,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     wakeAudio()
     if (bosses) audio.prepareBossAttackAudio?.(nextTimedBoss(s))
     // Initialize exploration only for a new expedition, never on picker close/resume.
-    es2Audio?.setScene((activeTrial || buildLab) ? heroTrialScoreScene('calm', !!activeTrial, buildLab) : eclipseScreening?'total-eclipse':chapterScreening?'shattered-heaven':endgameActive && s.runMode === 'chaos-arena' ? 'chaos' : endgameActive && s.runMode === 'endless-eclipse' ? 'abyss-endless' : apex ? trialScoreScene('calm', apex.ruleset) : difficultyScoreScene('calm', s.difficulty?.difficulty))
+    es2Audio?.setScene((activeTrial || buildLab) ? heroTrialScoreScene('calm', !!activeTrial, buildLab) : eclipseChapter?'total-eclipse':shatteredChapter?'shattered-heaven':endgameActive && s.runMode === 'chaos-arena' ? 'chaos' : endgameActive && s.runMode === 'endless-eclipse' ? 'abyss-endless' : apex ? trialScoreScene('calm', apex.ruleset) : difficultyScoreScene('calm', s.difficulty?.difficulty))
     screen('play')
     hooks.content?.(s, { type: 'start' })
     audio.playSfx('start')
@@ -1319,7 +1387,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (ui.worldEventChoice) return
     // Preserve gentle ambient life by default; keep the upgrade backdrop fully still when requested.
     s.worldClock += s.mode === 'play' || (s.mode === 'level' && ui.upgradeEffect === 'still') ? 0 : dt * 0.3
-    if (s.mode !== 'play') return
+    if (s.mode !== 'play' || (campaign && ending)) return
     if(rush?.snapshot().intermission){ui.mythicRush=rush.snapshot();screen('paused');hud();return}
     if (mythic && mythicCleared) { end(s.time <= BALANCE.bosses.mythicTrial.timeLimitSeconds); return }
     // New warnings and spawn pulses use the current frame's mutation or epoch.
@@ -1438,7 +1506,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       setAdaptiveScore(
         !!chapterMusic || !!mythicMusic || (!(liveBoss && audio.setBossTheme) && !(upcoming && audio.setBossWarning)),
       )
-      es2Audio?.setScene(chapterMusic ?? mythicMusic ?? (phase === 'boss' ? 'boss' : (activeTrial || buildLab) ? heroTrialScoreScene(phase, !!activeTrial, buildLab) : eclipseScreening?'total-eclipse':chapterScreening?'shattered-heaven':endgameActive && s.runMode === 'chaos-arena' ? 'chaos' : endgameActive && s.runMode === 'endless-eclipse' ? 'abyss-endless' : apex ? trialScoreScene(phase, apex.ruleset) : difficultyScoreScene(phase, s.difficulty?.difficulty)))
+      es2Audio?.setScene(chapterMusic ?? mythicMusic ?? (phase === 'boss' ? 'boss' : (activeTrial || buildLab) ? heroTrialScoreScene(phase, !!activeTrial, buildLab) : eclipseChapter?'total-eclipse':shatteredChapter?'shattered-heaven':endgameActive && s.runMode === 'chaos-arena' ? 'chaos' : endgameActive && s.runMode === 'endless-eclipse' ? 'abyss-endless' : apex ? trialScoreScene(phase, apex.ruleset) : difficultyScoreScene(phase, s.difficulty?.difficulty)))
     }
     if (toastTimer > 0) {
       toastTimer -= dt
@@ -2428,6 +2496,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       resizeRenderer = () => {}
       warmBattleRenderer = () => {}
       evolvedRendererEpoch++
+      campaignEpoch++; campaignTicket=null; campaignBusy=false
       chapterActor?.reset()
       chapterArt?.dispose()
       chapterArt=undefined
@@ -2475,6 +2544,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   }
   return {
     ...(chapterSandbox ? { chapterSandbox: true as const } : {}),
+    ...(campaign ? { campaignChapter: campaign.id } : {}),
     ...(apex ? { apexChallenge: apex } : {}),
     get apexPersonalBest() { return apex ? apexBest.value : undefined },
     get apexRecordStatus() { return apexRecordStatus.value },
@@ -2593,7 +2663,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       audio.playSfx(`difficulty-${difficulty}`)
     } } : {}),
     selectRunMode(mode: RunModeId) {
-      if (apex || buildLab || mastery || chapterSandbox || s.mode !== 'menu' || !isRunModeId(mode)) return
+      if (apex || buildLab || mastery || campaign || chapterSandbox || s.mode !== 'menu' || !isRunModeId(mode)) return
       saveSelection('eclipseSelectedRunMode', mode)
       s.runMode = mode
       if (ui.runMode === mode) return
@@ -2602,7 +2672,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       audio.playSfx('select')
     },
     buyPermanentUpgrade(id: PermanentUpgrade) {
-      if (apex || buildLab || s.mode !== 'menu' || !walletReady()) return
+      if (apex || buildLab || campaign || s.mode !== 'menu' || !walletReady()) return
       if (metaStore) {
         purchaseHallResearch(id, '永久研究未完成：儲存失敗或條件不足')
       } else {
@@ -2652,7 +2722,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       }
     },
     resetProgress() {
-      if (apex || buildLab || s.mode !== 'menu' || !walletReady()) return
+      if (apex || buildLab || campaign || s.mode !== 'menu' || !walletReady()) return
       if (metaStore && !metaStore.reset().ok) {
         message('永久資料無法安全重置，原有紀錄已保留')
         return
@@ -2749,6 +2819,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     openSettings,
     closeSettings,
     goMenu: () => {
+      campaignEpoch++; campaignTicket=null; campaignBusy=false
       chapterActor?.reset()
       delete s.eclipseWorld
       delete s.chapterWorld

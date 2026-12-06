@@ -29,6 +29,7 @@ import WorldEventPanel from './components/es2/world-event-ui/WorldEventPanel.vue
 import type { CombatHudActions, CombatHudFeed } from './components/es2/hud/model'
 import Es2MenuSystem from './components/es2/menu/Es2MenuSystem.vue'
 import Es2CloudAccount from './components/es2/menu/Es2CloudAccount.vue'
+import { campaignRoute } from './game/content/chapters/campaign-routes'
 import { useCloudWallet, type AccountNotice } from './cloud/use-cloud-wallet'
 import Es2AccountToast from './components/es2/menu/Es2AccountToast.vue'
 import MobileControls from './components/es2/accessibility/MobileControls.vue'
@@ -307,6 +308,7 @@ onBeforeUnmount(() => {
     :choice="ui.choice"
     :hero-id="ui.heroId"
     :run-mode="ui.runMode"
+    :fixed-campaign="engine.campaignChapter ? campaignRoute(engine.campaignChapter) : undefined"
     :preview-difficulty="ui.previewDifficulty"
     :difficulty-unlocks="ui.difficultyUnlocks"
     :mastery-preview="ui.masteryPreview"

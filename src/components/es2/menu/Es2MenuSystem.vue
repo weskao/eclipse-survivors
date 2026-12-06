@@ -39,6 +39,7 @@ const props = withDefaults(defineProps<{
   accessibilityPreferences?: AccessibilityPreferences
   temporaryLocale?: boolean | 'chapter'
   training?: boolean
+  fixedCampaign?: { label: string; english: string; boss: string }
   specialChoice?: { kind: 'evolution' | 'treasure'; chestId?:number; rerolls?:number; tier?: import('../../../game/types').TreasureTier; items: readonly MenuChoice[] } | null
   relics?: readonly RelicEntry[]
   notification?: { title: string; message: string } | null
@@ -113,7 +114,7 @@ function confirmReset(): void { resetOpen.value = false; emit('reset') }
 <template>
   <div class="es2-system" :class="{ 'es2-system-still': stillPresentation }">
     <Es2MainMenu v-if="screen === 'menu' && !loading" :choice="choice" :hero-id="heroId" :run-mode="runMode" :version="version"
-      :profile="currentProfile" :needs-audio-unlock="musicOn && !audioUnlocked" :archive-view="archive" :preview-difficulty="previewDifficulty" :difficulty-unlocks="difficultyUnlocks" :mastery-preview="masteryPreview"
+      :profile="currentProfile" :needs-audio-unlock="musicOn && !audioUnlocked" :archive-view="archive" :preview-difficulty="previewDifficulty" :difficulty-unlocks="difficultyUnlocks" :mastery-preview="masteryPreview" :fixed-campaign="fixedCampaign"
       @select="emit('select', $event)" @select-hero="emit('selectHero', $event)" @mode="emit('mode', $event)" @difficulty="emit('difficulty', $event)" @start="emit('start')"
       @navigate="navigate" @settings="emit('settings')" @enable-audio="emit('enableAudio')">
       <template #account><slot name="account" /></template>

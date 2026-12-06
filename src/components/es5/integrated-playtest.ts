@@ -1,4 +1,5 @@
 import { createEngine, type Engine } from '../../game/engine'
+import { openLocalCampaign, type CampaignRouteId } from '../../game/content/chapters/campaign-routes'
 import type { BossId } from '../../game/content/bosses/definitions'
 import type { MasteryDifficultyId } from '../../game/content/difficulty/run-config'
 
@@ -46,4 +47,16 @@ export function openIntegratedPlaytest(id: IntegratedPlaytestId): Engine | null 
   if (id === 'chapter-iii') return createEngine({ chapterScreening: true })
   if (id === 'chapter-iv') return createEngine({ eclipseScreening: true })
   return null
+}
+
+export async function readIntegratedCampaign() {
+  if (!isIntegratedPlaytestEnabled()) return null
+  const result = await openLocalCampaign().run(store =>
+    store.get().status === 'ready' ? store.campaign?.unlocked() ?? null : null)
+  return result.ok ? result.value : null
+}
+
+export async function openIntegratedCampaign(id: CampaignRouteId): Promise<Engine | null> {
+  if (!(await readIntegratedCampaign())?.includes(id)) return null
+  return createEngine({ campaignChapter: id })
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { t } from '../../../i18n'
+import { currentLocale, t } from '../../../i18n'
 import { vImageShimmer } from '../../shared/image-shimmer'
 import Es2EmberWallet from './Es2EmberWallet.vue'
 import { computed, nextTick, ref, useTemplateRef, watch, watchPostEffect } from 'vue'
@@ -26,7 +26,7 @@ import { modeDurationLabel } from '../modes/mode-duration'
 import { modeIds, MODES, getModeBrief } from '../../../meta/modes'
 import type { Profile, RunModeId } from '../../../meta/types'
 import type { MenuView } from './model'
-const props = withDefaults(defineProps<{ choice: JobId; heroId?: HeroId; runMode: RunModeId; version: string; profile?: Profile; needsAudioUnlock?: boolean; archiveView?: MenuView; previewDifficulty?: DifficultyId; difficultyUnlocks?: readonly DifficultyId[]; masteryPreview?: UiState['masteryPreview'] }>(), { archiveView: 'main' })
+const props = withDefaults(defineProps<{ choice: JobId; heroId?: HeroId; runMode: RunModeId; version: string; profile?: Profile; needsAudioUnlock?: boolean; archiveView?: MenuView; previewDifficulty?: DifficultyId; difficultyUnlocks?: readonly DifficultyId[]; masteryPreview?: UiState['masteryPreview']; fixedCampaign?: { label: string; english: string; boss: string } }>(), { archiveView: 'main' })
 const titleParts = computed(() => t('暮境遠征').toUpperCase().split(' '))
 const biomeScenes = [
   'blood-moon-cathedral', 'cursed-forest', 'abyssal-necropolis', 'celestial-rift',
@@ -62,7 +62,7 @@ const incompatiblePreview = computed(() => props.previewDifficulty !== undefined
 const previewStatus = computed(() => props.previewDifficulty === undefined ? '' : incompatiblePreview.value
   ? t('{tier} · 此難度不適用目前遠征', { tier: props.previewDifficulty.toUpperCase() })
   : t(props.difficultyUnlocks ? '{tier} · 遠征難度' : '{tier} · 難度試玩', { tier: props.previewDifficulty.toUpperCase() }))
-const modeTitle = computed(() => t(selectedMode.value.label).split(' · ')[0]!)
+const modeTitle = computed(() => props.fixedCampaign ? (currentLocale.value === 'en' ? props.fixedCampaign.english : props.fixedCampaign.label) : t(selectedMode.value.label).split(' · ')[0]!)
 const modeBrief = computed(() => t(getModeBrief(props.runMode)))
 const modeDuration = computed(() => modeDurationLabel(selectedMode.value.duration))
 const page = ref<'heroes' | 'modes'>('heroes')
@@ -156,7 +156,7 @@ const moveHero = (event: KeyboardEvent, id: JobId): void => { void moveHeroSelec
         <div v-if="$slots['preview-return']" class="es2-preview-navigation"><slot name="preview-return" /></div>
         <nav class="es2-hall-navigation" data-es2-hall-navigation :aria-label="t('冒險者殿堂')">
           <div class="es2-hall-heading"><div class="es2-hall-heading__title"><button v-if="archiveView !== 'main'" type="button" class="es2-return-lobby" data-es2-return-lobby data-ui-sfx="select" @click="emit('navigate', 'main')"><span aria-hidden="true">‹</span> {{ t('返回主選單') }}</button><strong v-else>{{ t('冒險者殿堂') }}</strong></div><Es2EmberWallet :embers="profile?.embers ?? 0" /></div>
-          <div class="es2-hall-links"><button v-for="link in links" :key="link.id" type="button" data-ui-sfx="select" :aria-current="archiveView === link.id ? 'page' : undefined" @click="emit('navigate', link.id)"><span aria-hidden="true">{{ link.icon }}</span>{{ t(link.name) }}</button></div>
+          <div class="es2-hall-links"><button v-for="link in fixedCampaign ? links.filter(item => item.id !== 'progression') : links" :key="link.id" type="button" data-ui-sfx="select" :aria-current="archiveView === link.id ? 'page' : undefined" @click="emit('navigate', link.id)"><span aria-hidden="true">{{ link.icon }}</span>{{ t(link.name) }}</button></div>
         </nav>
         <div class="es2-menu-layout" data-es2-lobby-content :hidden="archiveView !== 'main'">
           <section v-show="page === 'heroes'" id="es2HeroPage" class="es2-hero-section" aria-labelledby="es2HeroTitle" v-on="heroHoverEvents">
@@ -174,6 +174,7 @@ const moveHero = (event: KeyboardEvent, id: JobId): void => { void moveHeroSelec
           <section v-show="page === 'modes'" id="es2ExpeditionPage" class="es2-mode-section" aria-labelledby="es2ModeTitle">
             <Es2DifficultyPreview v-if="previewDifficulty" :mode="runMode" :value="previewDifficulty" :unlocked="difficultyUnlocks" @select="emit('difficulty', $event)" />
             <div v-if="masteryPreview" class="es2-warning" role="status" style="padding:12px;overflow-wrap:anywhere">{{ t('高難度首領試玩 · 固定標準遠征 · 不發放永久獎勵') }} · {{ masteryPreview.difficulty.toUpperCase() }} · {{ t(BOSS_DEFINITIONS[masteryPreview.bossId].title) }}</div>
+            <p v-else-if="fixedCampaign" class="es2-warning" style="padding:12px">{{ modeTitle }} · Standard D1</p>
             <ModeChooser v-else :value="runMode" :visible="page === 'modes' && archiveView === 'main'" @select="emit('mode', $event)" />
           </section>
         </div>
