@@ -26,6 +26,39 @@ function deferred<T>() {
 const settle = () => new Promise<void>(resolve => setTimeout(resolve, 0))
 
 describe('DEV exact whole-frame Canvas review', () => {
+  it('uses one full planted south attack only after its uninterrupted warm prep', async () => {
+    const frames = Array.from({ length: 12 }, (_, index) => ({
+      page: 0, rect: [index % 4 * 100, Math.floor(index / 4) * 100, 100, 100], anchor: [50, 95],
+    }))
+    const basic = { ...manifest('knight'), pose: 'basic', frames,
+      pages: [{ file: 'page-0.webp', width: 400, height: 300 }] }
+    const loadManifest = vi.fn(async () => basic)
+    const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage(400, 300) })
+    const { ctx, drawn } = createFakeCtx()
+    const strike = { ...idle, pose: 'attack' as const }
+    const prep = (remaining: number) => review.draw(ctx, 'knight', idle, 0, 0, false, 2, undefined, undefined,
+      { stage: 'prep', remaining })
+    const release = (remaining: number, direction = 2) => review.draw(ctx, 'knight', { ...strike, direction }, 0, 0,
+      false, 2, undefined, undefined, { stage: 'strike', remaining })
+
+    expect(prep(.25)).toBe(false) // warm only
+    expect(prep(.14)).toBe(false) // decode is still pending at start
+    await settle()
+    expect(prep(.13)).toBe(false) // never insert art mid-cel
+    expect(prep(.10)).toBe(false)
+    expect(release(.29)).toBe(false)
+    expect(prep(.25)).toBe(false)
+    for (const r of [.142, .105, .067, .028]) expect(prep(r)).toBe(true)
+    expect(release(.29, 1)).toBe(false) // real retarget
+    expect(release(.275)).toBe(false)
+    expect(prep(.25)).toBe(false)
+    for (const r of [.142, .105, .067, .028]) expect(prep(r)).toBe(true)
+    for (let i = 0; i < 8; i++) expect(release(.29 * (1 - (i + .5) / 8))).toBe(true)
+    expect(drawn).toHaveLength(16)
+    expect(loadManifest).toHaveBeenCalledExactlyOnceWith('/docs/art-review/es4-hero-canvas/knight/basic-s/manifest.json',
+      expect.any(AbortSignal))
+  })
+
   it('loads on the first exact idle request, waits for every page, then paints each intact frame once', async () => {
     const early = deferred<HTMLImageElement>(), late = deferred<HTMLImageElement>()
     const a = fakeImage(), b = fakeImage()

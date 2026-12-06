@@ -354,3 +354,14 @@ her staff or cloth. Both use one exact ground anchor per native crop and the
 shared selected-hero Dash lane; the ordinary engine still owns speed, camera,
 terrain and all gameplay. Run the normal Dash checker with
 `ES4_CANVAS_DASH_HERO=ranger` or `ES4_CANVAS_DASH_HERO=spirit-summoner`.
+
+Knight's planted South basic attack has four native preparation/hold cels
+followed by eight contact and recovery cels. Each whole-body crop uses the
+canonical Knight and one 0.245 ground-anchored scale. The candidate stays in
+the existing main decode lane and appears only for a live South target and
+an uninterrupted sequence. Moving, retargeting, or a late decode preserves
+the ordinary fallback. The real engine still owns both attacks and the sword
+ribbon; the first contact cel does not precede the actual strike. Run
+`scripts/es4-hero-canvas-knight-basic-browser.mjs` against plain `make dev` to
+verify the connected preparation, actual ribbon, and recovery in both
+layouts. This is not a physical-device or release-approval result.

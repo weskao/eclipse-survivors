@@ -1,6 +1,7 @@
 import type { HeroId } from '../types'
 import type { HeroAnimation } from './animation'
 import type { Ctx2D } from './ctx'
+import { nativeBasicPrepFrame, nativeBasicStrikeFrame } from './native-basic-clock'
 
 type ReviewPage = { file: string; width: number; height: number }
 type ReviewFrame = {
@@ -24,8 +25,8 @@ const wizardFiles = new Set(['idle-staff-glint.webp', 'idle-hand-fringe.webp'])
 
 const east = 0, southeast = 1, south = 2
 type ClipSpec = {
-  folder: 'idle-s' | 'run-s' | 'hurt-s' | 'hurt-se' | 'q-e' | 'dash-s'
-  pose: 'idle' | 'run' | 'hurt' | 'q' | 'dash'
+  folder: 'idle-s' | 'run-s' | 'hurt-s' | 'hurt-se' | 'q-e' | 'dash-s' | 'basic-s'
+  pose: 'idle' | 'run' | 'hurt' | 'q' | 'dash' | 'basic'
   direction: number
   frames: number
   clearance: number
@@ -33,6 +34,7 @@ type ClipSpec = {
 const southIdle: ClipSpec = { folder: 'idle-s', pose: 'idle', direction: south, frames: 8, clearance: 0 }
 const southRun: ClipSpec = { folder: 'run-s', pose: 'run', direction: south, frames: 10, clearance: 36 }
 const paladinEastQ: ClipSpec = { folder: 'q-e', pose: 'q', direction: east, frames: 12, clearance: 0 }
+const knightSouthBasic: ClipSpec = { folder: 'basic-s', pose: 'basic', direction: south, frames: 12, clearance: 0 }
 const summonerSoutheastHurt: ClipSpec = { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 }
 const summonerSouthHurt: ClipSpec = { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 }
 const hurtByHero: Partial<Record<HeroId, readonly ClipSpec[]>> = {
@@ -78,13 +80,16 @@ const hurtDecodedBudget = 4.5 * 1024 * 1024
 const dashDecodedBudget = 7.5 * 1024 * 1024
 const pageName = /^page-(?:0|[1-9][0-9]{0,2})\.webp$/
 
+export type NativeBasicObservation = { stage: 'prep' | 'strike'; remaining: number }
+
 export interface HeroCanvasReview {
   /** Warm the selected hero only once Battle starts, before the first idle segment. */
   warm(heroId: HeroId): void
   /** Only ordinary deliberate movement may warm the actual authored dash. */
   primeDash?(heroId: HeroId, direction: number): void
+  interruptBasic?(): void
   /** XYZ-independent Canvas draw; x/y may be zero in the actor's local context. */
-  draw(ctx: Ctx2D, heroId: HeroId, anim: HeroAnimation, x: number, y: number, reduceFlashing?: boolean, idleDirection?: number, impactPhase?: number, dashDirection?: number): boolean
+  draw(ctx: Ctx2D, heroId: HeroId, anim: HeroAnimation, x: number, y: number, reduceFlashing?: boolean, idleDirection?: number, impactPhase?: number, dashDirection?: number, basic?: NativeBasicObservation): boolean
   clear(): void
 }
 
@@ -241,6 +246,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
   let dashReadyLane: Selection | undefined
   let currentDash: { accepted: boolean; phase: number } | undefined
   let currentQ: { accepted: boolean; lastPhase: number } | undefined
+  let currentBasic: { stage: NativeBasicObservation['stage']; index: number; accepted: boolean } | undefined
 
   function cancel(previous: Selection | undefined): void {
     if (previous?.attempt) {
@@ -258,6 +264,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
     dashReadyLane = undefined
     currentDash = undefined
     currentQ = undefined
+    currentBasic = undefined
   }
 
   function load(selection: Selection): void {
@@ -304,6 +311,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
 
   return {
     clear,
+    interruptBasic() { currentBasic = undefined },
     warm(heroId) {
       if (!reviewHeroes.has(heroId) || selected?.heroId === heroId) return
       clear()
@@ -324,7 +332,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
       dashReadyLane = { heroId, spec: southDash }
       load(dashReadyLane)
     },
-    draw(ctx, heroId, anim, x, y, reduceFlashing = false, idleDirection = anim.direction, impactPhase, dashDirection) {
+    draw(ctx, heroId, anim, x, y, reduceFlashing = false, idleDirection = anim.direction, impactPhase, dashDirection, basic) {
       if (!reviewHeroes.has(heroId) || anim.reducedMotion) {
         clear()
         return false
@@ -337,7 +345,10 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
         const nearby = hurtInDirection(heroId, anim.direction)
         if (nearby) selectHurt(heroId, nearby)
       }
-      const spec = selectClip(heroId, anim, idleDirection, dashDirection)
+      const matchingBasic = heroId === 'knight' && !anim.special &&
+        (basic?.stage === 'prep' ? anim.pose === 'idle' : basic?.stage === 'strike' && anim.pose === 'attack' && anim.direction === south)
+      if (!matchingBasic) currentBasic = undefined
+      const spec = matchingBasic ? knightSouthBasic : selectClip(heroId, anim, idleDirection, dashDirection)
       if (spec !== paladinEastQ) currentQ = undefined
       if (anim.pose !== 'dash') currentDash = undefined
       else if (!spec) currentDash = { accepted: false, phase: anim.phase }
@@ -349,18 +360,26 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
           const activation = selectMain(heroId, paladinEastQ)
           if (!activation.attempt) load(activation)
         }
+        if (heroId === 'knight' && !anim.special && (anim.pose === 'idle' || anim.pose === 'run')) {
+          // While no exact locomotion uses the main lane, give the short real
+          // prep window time to decode. Never substitute these cels for motion.
+          const activation = selectMain(heroId, knightSouthBasic)
+          if (!activation.attempt) load(activation)
+        }
         return false
       }
       // Invulnerability lasts longer than the real hit reaction. Only the
       // existing visual impact clock advances these one-shot authored cels.
-      const index = spec.pose === 'hurt'
+      const index = spec.pose === 'basic' && basic
+        ? basic.stage === 'prep' ? nativeBasicPrepFrame(basic.remaining) : nativeBasicStrikeFrame(basic.remaining)
+        : spec.pose === 'hurt'
         ? finite(impactPhase) && impactPhase >= 0 && impactPhase < 1
           ? Math.floor(impactPhase * spec.frames) : undefined
         : spec.pose === 'q'
           ? finite(anim.phase) && anim.phase >= 0 && anim.phase < 1
             ? Math.floor(anim.phase * spec.frames) : undefined
           : frameIndex(anim, spec.frames)
-      if (index === undefined) return false
+      if (index === undefined && spec.pose !== 'basic') return false
       let lane: Selection
       if (spec.pose === 'hurt') {
         lane = selectHurt(heroId, spec)
@@ -373,6 +392,24 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
       }
       if (!lane.attempt) load(lane)
       const ready = lane.attempt?.ready
+      if (spec === knightSouthBasic && basic) {
+        // Loading starts while the real target is in range, before prep. A
+        // cold start, retarget, movement, or skipped cel must not attach a
+        // different sword pose to the middle of an attack.
+        if (index === undefined) {
+          currentBasic = undefined
+          return false
+        }
+        const previous = currentBasic
+        const start = basic.stage === 'prep' && index === 0 && (!previous || previous.index > 0)
+        const continuous = previous?.accepted === true &&
+          (previous.stage === basic.stage
+            ? index === previous.index || index === previous.index + 1
+            : previous.stage === 'prep' && previous.index === 3 && index === 4)
+        currentBasic = { stage: basic.stage, index, accepted: ready !== undefined && (start || continuous) }
+        if (!currentBasic.accepted) return false
+      }
+      if (index === undefined) return false
       if (spec.pose === 'dash') {
         if (!currentDash || anim.phase < currentDash.phase)
           currentDash = { accepted: index === 0 && ready !== undefined, phase: anim.phase }
