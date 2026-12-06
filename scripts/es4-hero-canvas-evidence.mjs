@@ -115,3 +115,22 @@ export function hasContinuousAction(samples, count) {
   }
   return false
 }
+
+/** Require one uninterrupted, unoccluded Battle body playback before results.
+ * A missing, hidden or duplicated tick invalidates the sequence rather than
+ * stitching together two partial plays. An absent reveal is not a full flow. */
+export function hasVisibleTerminalAction(samples, count, resultDialogTick) {
+  if (!Number.isInteger(resultDialogTick) || resultDialogTick < 1 ||
+      !Number.isInteger(count) || count < 2 || samples[0]?.index !== 0 ||
+      samples.at(-1)?.index !== count - 1) return false
+  let prior
+  for (const sample of samples) {
+    const { tick, index, inBattleScene, inViewport, unoccluded } = sample
+    if (inBattleScene !== true || inViewport !== true || unoccluded !== true ||
+        !Number.isInteger(tick) || tick < 0 || tick >= resultDialogTick ||
+        !Number.isInteger(index) || index < 0 || index >= count ||
+        prior && (tick !== prior.tick + 1 || index < prior.index || index > prior.index + 1)) return false
+    prior = sample
+  }
+  return true
+}

@@ -11,7 +11,7 @@ const roster = ['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 
 const compass = ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne']
 const counts = { idle: 8, run: 10, basic: 12, q: 12, dash: 6, hurt: 4, death: 8, victory: 8 }
 const scripts = {
-  idle: 'review', run: 'run', basic: 'knight-basic', q: 'paladin-q', dash: 'dash', hurt: 'hurt',
+  idle: 'review', run: 'run', basic: 'knight-basic', q: 'paladin-q', dash: 'dash', hurt: 'hurt', death: 'death',
 }
 const caseKey = ({ hero, action, direction }) => `${hero}-${action}-${direction}`
 const root = 'docs/art-review/es4-hero-canvas'
@@ -71,7 +71,8 @@ export function planOrdinaryCases(manifests, { heroes = roster, actions = Object
         ES4_CANVAS_RUN_EXPECT_EXACT_SOURCE: entry.reflected ? 'east-reflection' : 'native' }
       : action === 'dash' ? { ES4_CANVAS_DASH_HERO: hero, ES4_CANVAS_DASH_DIRECTION: direction }
       : action === 'hurt' ? { ES4_CANVAS_HURT_HERO: hero, ES4_CANVAS_HURT_DIRECTION: direction }
-      : action === 'q' ? { ES4_CANVAS_Q_HERO: hero } : {}
+      : action === 'q' ? { ES4_CANVAS_Q_HERO: hero }
+      : action === 'death' ? { ES4_CANVAS_DEATH_HERO: hero, ES4_CANVAS_DEATH_DIRECTION: direction } : {}
     return { ...entry, script: `scripts/es4-hero-canvas-${scripts[action]}-browser.mjs`, env }
   }).sort((a, b) => caseKey(a).localeCompare(caseKey(b)))
 }

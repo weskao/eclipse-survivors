@@ -59,6 +59,15 @@ record must explicitly set `battleActorVisible: true` only after witnessing
 the whole in-scene terminal action. A CSS entrance for the result portrait
 is separate and cannot stand in for the Battle actor.
 
+For an authored death, `scripts/es4-hero-canvas-death-browser.mjs` drives a
+real Battle loss through the plain entry page, with no HP or facing injection.
+Set `ES4_CANVAS_DEATH_HERO` and `ES4_CANVAS_DEATH_DIRECTION`. An unobserved
+heading fails instead of crediting a different clip. Capture requires the same
+source page, body dimensions and planted anchor, with all eight consecutive
+cels in view before the result overlay. `ES4_CANVAS_DEATH_STOCK=1` instead
+checks that a normal loss with no authored body reveals its result immediately.
+That stock check never emits an animation progress record.
+
 Run `python scripts/es4_hero_canvas_pack_audit.py` (Python with Pillow) to
 verify every committed pack's exact WebP hashes, distinct body crops, gutters,
 and decoded memory including optional companion layers. If a pack supplies

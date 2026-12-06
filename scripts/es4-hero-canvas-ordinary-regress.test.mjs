@@ -35,10 +35,15 @@ test('includes the explicit shared West play without claiming an additional nati
 
 test('labels unimplemented ordinary runners and never substitutes a different hero or action', () => {
   const cases = planOrdinaryCases([clip('wizard','idle','ne',8),clip('wizard','q','ne',12),
-    clip('wizard','death','s',8),clip('ranger','basic','s',12),clip('knight','dash','n',6)])
+    clip('wizard','death','s',8),clip('wizard','victory','s',8),clip('ranger','basic','s',12),
+    clip('knight','dash','n',6)])
   assert.equal(cases.filter(x=>x.skip).length, 4)
-  const [dash] = cases.filter(e=>!e.skip)
+  const dash = cases.find(e => e.action === 'dash')
+  const death = cases.find(e => e.action === 'death')
   assert.equal(dash.env.ES4_CANVAS_DASH_DIRECTION,'n')
+  assert.equal(death.env.ES4_CANVAS_DEATH_HERO,'wizard')
+  assert.equal(death.env.ES4_CANVAS_DEATH_DIRECTION,'s')
+  assert.equal(death.skip,undefined)
   assert.throws(() => planOrdinaryCases([clip('ranger','dash','s',7)]),/Invalid authored case/)
   assert.throws(() => planOrdinaryCases([clip('ranger','dash','s',6),clip('ranger','dash','s',6)]),/Duplicate/)
 })

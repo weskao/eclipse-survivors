@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { canvasEvidenceRoute, hasContinuousAction, hasContinuousCycle, proveCanvasSource, sha256 } from './es4-hero-canvas-evidence.mjs'
+import { canvasEvidenceRoute, hasContinuousAction, hasContinuousCycle, hasVisibleTerminalAction, proveCanvasSource, sha256 } from './es4-hero-canvas-evidence.mjs'
 
 const path = '/docs/art-review/es4-hero-canvas/ranger/run-s/manifest.json'
 const assetPath = path.replace('manifest.json', 'page-0.webp')
@@ -87,4 +87,24 @@ test('the passive diagonal familiar is scoped to exact Summoner Southeast clips'
   const south = root + 'dash-s/manifest.json'
   await assert.rejects(proveCanvasSource(origin, south, checkout, packFixtures(south, 'dash', 2)), /Bad Battle asset entry/)
   await assert.rejects(proveCanvasSource(origin, path, checkout, packFixtures(path, 'run', 2, 'ranger')), /Bad Battle asset entry/)
+})
+
+test('terminal evidence needs a single visible body and all eight consecutive cels before the dialog', () => {
+  const trace = [0,0,1,2,2,3,4,5,6,6,7].map((index, i) => ({
+    index, tick: 30+i, inBattleScene: true, inViewport: true, unoccluded: true,
+  }))
+  assert.equal(hasVisibleTerminalAction(trace, 8, 41), true)
+  assert.equal(hasVisibleTerminalAction(trace, 8, 40), false)
+  assert.equal(hasVisibleTerminalAction(trace, 8, undefined), false)
+  assert.equal(hasVisibleTerminalAction(trace.slice(1).filter(s => s.index !== 3), 8, 41), false)
+  assert.equal(hasVisibleTerminalAction([...trace, trace[5]], 8, 41), false)
+  const restarted = [
+    ...trace.slice(0,4),
+    ...trace.map(s => ({ ...s, tick: s.tick + 4 })),
+  ]
+  assert.equal(hasVisibleTerminalAction(restarted, 8, 46), false)
+  for (const field of ['inBattleScene', 'inViewport', 'unoccluded']) {
+    const hidden = trace.map(s => s.index === 3 ? { ...s, [field]: false } : s)
+    assert.equal(hasVisibleTerminalAction(hidden, 8, 41), false)
+  }
 })
