@@ -38,6 +38,7 @@ const hurtByHero: Partial<Record<HeroId, ClipSpec>> = {
   'spirit-summoner': summonerSoutheastHurt,
   knight: { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
   wizard: { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
+  ranger: { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
   shadowblade: { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
   'crimson-paladin': { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
 }

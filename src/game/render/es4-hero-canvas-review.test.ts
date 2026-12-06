@@ -230,14 +230,17 @@ describe('separate passive costume effects', () => {
 })
 
 describe('ordinary Battle prewarm', () => {
-  it('decodes one selected hero but never paints an unrelated exact facing', async () => {
-    const loadManifest = vi.fn(async () => manifest('ranger'))
+  it('warms clips of only the selected hero and never paints another facing', async () => {
+    const loadManifest = vi.fn(async (_url: string) => manifest('ranger'))
     const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage() })
     const { ctx, drawn } = createFakeCtx()
     review.warm('ranger')
     review.warm('ranger')
     await settle()
-    expect(loadManifest).toHaveBeenCalledTimes(1)
+    expect(loadManifest.mock.calls.map(([url]) => url)).toEqual([
+      base('ranger') + 'manifest.json',
+      '/docs/art-review/es4-hero-canvas/ranger/hurt-s/manifest.json',
+    ])
     expect(review.draw(ctx, 'ranger', { ...idle, direction: 0 }, 0, 0)).toBe(false)
     expect(drawn).toHaveLength(0)
     expect(review.draw(ctx, 'ranger', idle, 0, 0)).toBe(true)

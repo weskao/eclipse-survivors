@@ -273,3 +273,13 @@ trigger, invulnerability, combat camera and other effects are untouched.
 The normal real-hit browser script captured all four cels in contiguous
 order in both Chromium layouts with the original anchor. Reproduce with
 `ES4_CANVAS_HURT_HERO=shadowblade ES4_CANVAS_HURT_DIRECTION=se`.
+
+Ranger's South hurt cels keep the original layered green hood, stance depth
+and left-hand bow. The four native crops use one 0.24 scale and one planted
+front-boot anchor. The farther foot stays at the original projected depth.
+The pose carries an empty bow, never draws or releases a second arrow and
+does not change the real basic attack's firing origin. Its source pack opts
+into an 8/255 outer alpha floor to discard an almost transparent fringe at
+one cell boundary; interior native pixels are unchanged and artwork above
+that floor still must stay away from every source edge. Run the ordinary
+hurt script with `ES4_CANVAS_HURT_HERO=ranger` to exercise the true-hit pose.
