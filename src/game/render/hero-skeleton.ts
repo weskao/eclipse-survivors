@@ -17,6 +17,8 @@ interface Bone {
   readonly role: Joint
   readonly pivot: Point
   readonly rect?: Rect
+  /** Texture page for a painted crop; the legacy primary page is 0. */
+  readonly atlasPage?: 0 | 1
   /** Destination width and height in reference pixels; defaults to the source crop size. */
   readonly drawSize?: Point
   readonly origin?: Point
@@ -29,17 +31,19 @@ interface Bone {
   readonly bowstring?: { readonly upper: Point; readonly lower: Point; readonly drawHand: number }
   /** Authored local offsets from rest, sampled at the game's actual visual phase. */
   readonly angles?: Readonly<Partial<Record<RigPose, AngularTrack>>>
-  /** QA-only projected limb or cloth depth, in local Y, using the same continuous run phase. */
+  /** Authored projected limb or cloth depth in local Y; sampled only during run. */
   readonly runDepthScale?: ReadonlyArray<readonly [phase: number, scale: number]>
 }
 
-export interface HeroRigClip {
+type AtlasPage = { readonly url: string; readonly atlas: Point }
+
+export interface HeroRigClip extends AtlasPage {
   readonly hero: HeroId
   readonly direction: number
   readonly approval: 'QA_PENDING' | 'APPROVED'
   readonly native3x: boolean
-  readonly url: string
-  readonly atlas: Point
+  /** Optional second production texture. Both pages are admitted and loaded atomically. */
+  readonly additionalAtlases?: readonly AtlasPage[]
   readonly display: Point
   readonly reference: Point
   /** Rear/three-quarter soles have different projected rest depths. */
@@ -104,16 +108,36 @@ function sampleTrack(keys: Float64Array, phase: number): number {
 }
 
 function prepare(clip: HeroRigClip) {
-  const { bones, atlas: [width, height] } = clip
-  // Large native sources stay in the DEV review cache; keep the production cap unchanged.
+  const { bones, additionalAtlases } = clip
+  // Large native sources stay in the DEV review cache; each production
+  // texture retains the existing per-file limits even when a facing has two.
   const reviewNative = clip.approval === 'QA_PENDING' && clip.native3x
   const maxSide = reviewNative ? 1152 : 1024
   const maxBytes = (reviewNative ? 5 : 4) * 1024 * 1024
-  if (!bones.length || bones.length > 32 || !clip.url || clip.direction < 0 || clip.direction > 7 ||
-    !Number.isInteger(clip.direction) || width > maxSide || height > maxSide || width * height * 4 > maxBytes ||
-    !Number.isInteger(width) || !Number.isInteger(height) || !clip.anchor.every(Number.isFinite) ||
-    ![...clip.atlas, ...clip.display, ...clip.reference].every(n => Number.isFinite(n) && n > 0) ||
-    clip.bones.every(bone => !bone.rect)) return null
+  if (!bones.length || bones.length > 32 || clip.direction < 0 || clip.direction > 7 ||
+    !Number.isInteger(clip.direction) || !clip.anchor.every(Number.isFinite) ||
+    ![...clip.display, ...clip.reference].every(n => Number.isFinite(n) && n > 0) ||
+    (additionalAtlases !== undefined && (clip.approval !== 'APPROVED' ||
+      !Array.isArray(additionalAtlases) || additionalAtlases.length !== 1))) return null
+  const pages: AtlasPage[] = []
+  const usedPages = new Set<number>()
+  const urls = new Set<string>()
+  let decodedBytes = 0
+  for (const page of [clip, ...(additionalAtlases ?? [])]) {
+    if (!page) return null
+    const { url, atlas } = page
+    if (typeof url !== 'string' || !url || urls.has(url) || !Array.isArray(atlas) || atlas.length !== 2) return null
+    const [width, height] = atlas
+    if (width === undefined || height === undefined || !Number.isInteger(width) || !Number.isInteger(height) ||
+        width <= 0 || height <= 0 || width > maxSide || height > maxSide) return null
+    const bytes = width * height * 4
+    if (bytes > maxBytes) return null
+    urls.add(url)
+    // Use the same validated pages and dimensions for requests and draw
+    // bounds, even if the caller later replaces its source metadata.
+    pages.push({ url, atlas: [width, height] })
+    decodedBytes += bytes
+  }
   if (!Array.isArray(clip.poses) || clip.poses.length === 0) return null
   const poses = new Set<RigPose>(clip.poses)
   if (poses.size !== clip.poses.length || [...poses].some(pose => !rigPoses.has(pose))) return null
@@ -135,18 +159,31 @@ function prepare(clip: HeroRigClip) {
     if (bone.drawSize !== undefined && (!bone.rect || !Array.isArray(bone.drawSize) || bone.drawSize.length !== 2 ||
         !Number.isFinite(bone.drawSize[0]) || !Number.isFinite(bone.drawSize[1]) ||
         bone.drawSize[0] <= 0 || bone.drawSize[1] <= 0)) return false
+    if (bone.atlasPage !== undefined && (!bone.rect || (bone.atlasPage !== 0 && bone.atlasPage !== 1))) return false
     if (bone.rect) {
       const [x, y, w, h] = bone.rect
-      if (!bone.origin?.every(Number.isFinite) || !bone.rect.every(Number.isInteger) ||
-        x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > width || y + h > height) return false
+      const page = bone.atlasPage ?? 0
+      const dimensions = pages[page]?.atlas
+      if (!dimensions || !bone.origin?.every(Number.isFinite) || !bone.rect.every(Number.isInteger) ||
+        x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > dimensions[0] || y + h > dimensions[1]) return false
       const [drawWidth, drawHeight] = bone.drawSize ?? [w, h]
       if (clip.native3x && (w < 3 * (drawWidth * sx) || h < 3 * (drawHeight * sy))) return false
+      usedPages.add(page)
     }
     if (bone.runDepthScale !== undefined) {
       const cloth = bone.role === 'cloth' && bone.rect !== undefined
-      if (!reviewNative || !poses.has('run') || (!cloth && bone.role !== 'thigh' && bone.role !== 'shin')) return false
+      if (!clip.native3x || !poses.has('run') || (!cloth && bone.role !== 'thigh' && bone.role !== 'shin')) return false
       const track = prepareTrack(bone.runDepthScale, 'run', cloth ? .70 : .82, 1.08)
       if (!track) return false
+      if (clip.approval === 'APPROVED' && bone.rect) {
+        let maximumDepth = 1 // Non-running poses retain their neutral depth.
+        for (let i = 1; i < track.length; i += 2) maximumDepth = Math.max(maximumDepth, track[i]!)
+        const sourceHeight = bone.rect[3]
+        const authoredHeight = bone.drawSize?.[1] ?? sourceHeight
+        // Local Y can rotate into either screen axis. Use the larger scale
+        // so even the widest projected run sample retains native density.
+        if (sourceHeight < 3 * authoredHeight * Math.max(sx, sy) * maximumDepth) return false
+      }
       runDepth[index] = track
     }
     if (bone.angles !== undefined) {
@@ -171,8 +208,8 @@ function prepare(clip: HeroRigClip) {
       bones.some(b => b.launchSocket !== undefined && (b.launchSocket !== true || b.rect || b.role !== 'weapon' ||
         clip.hero !== 'ranger' && clip.hero !== 'wizard' && clip.hero !== 'spirit-summoner')) ||
       bones.filter(b => b.bowstring !== undefined).length > 1 ||
-      !bones.every((b, i) => validBowstring(b, clip, i) && visit(i))) return null
-  return { clip, order, angles, runDepth }
+      !bones.every((b, i) => validBowstring(b, clip, i) && visit(i)) || usedPages.size !== pages.length) return null
+  return { clip, order, angles, runDepth, pages, decodedBytes }
 }
 
 function localAngle(bone: Bone, anim: HeroAnimation, gait: GaitPose | null, travel: number): number {
@@ -237,8 +274,9 @@ function paintBowstring(ctx: Ctx2D, frame: Transform, bone: Bone,
   ctx.restore()
 }
 
-function createPlayer(clip: HeroRigClip, order: readonly number[], authoredAngles: PreparedAngles, runDepth: readonly (Float64Array | undefined)[], continuousRunPrep: boolean, reviewRangerVolley: boolean, directionalRun?: ReturnType<typeof createDirectionalReviewRun>, reviewCape?: ReviewCape) {
+function createPlayer(clip: HeroRigClip, images: readonly HTMLImageElement[], order: readonly number[], authoredAngles: PreparedAngles, runDepth: readonly (Float64Array | undefined)[], continuousRunPrep: boolean, reviewRangerVolley: boolean, directionalRun?: ReturnType<typeof createDirectionalReviewRun>, reviewCape?: ReviewCape) {
   const { bones } = clip
+  const primaryImage = images[0]!, secondaryImage = images[1]
   const world: Transform[] = bones.map(() => ({ x: 0, y: 0, rotation: 0, depthScale: 1 }))
   const angles = new Float64Array(bones.length)
   const from = new Float64Array(bones.length)
@@ -257,7 +295,7 @@ function createPlayer(clip: HeroRigClip, order: readonly number[], authoredAngle
   let wasRunning = false
   let runSince = 0, visualRunPhase = 0, releaseSince = -Infinity
 
-  function paint(ctx: Ctx2D, image: HTMLImageElement, anim: HeroAnimation, clock: number, pose: RigPose, trackPhase: number, continuingReviewRun = false, travelWind?: Point): Point | undefined {
+  function paint(ctx: Ctx2D, anim: HeroAnimation, clock: number, pose: RigPose, trackPhase: number, continuingReviewRun = false, travelWind?: Point): Point | undefined {
     const sameStride = continuousRunPrep && wasRunning && anim.pose === 'run'
     const running = anim.pose === 'run'
     if (directionalRun || reviewCape) {
@@ -377,6 +415,7 @@ function createPlayer(clip: HeroRigClip, order: readonly number[], authoredAngle
       const bone = bones[i]!
       const { rect, origin, pivot, drawSize, bowstring } = bone
       if (!rect || !origin) continue
+      const image = bone.atlasPage === 1 ? secondaryImage! : primaryImage
       const frame = world[i]!
       const [x, y, w, h] = rect
       ctx.save()
@@ -412,8 +451,20 @@ export function isValidApprovedHeroRigClip(clip: HeroRigClip): boolean {
   return prepareApprovedClip(clip) !== null
 }
 
-function hasAtlasSize(image: HTMLImageElement, width: number, height: number): boolean {
-  return image.naturalWidth === width && image.naturalHeight === height
+function hasAtlasSize(image: HTMLImageElement, page: AtlasPage): boolean {
+  return image.naturalWidth === page.atlas[0] && image.naturalHeight === page.atlas[1]
+}
+
+// 1: all pages ready, 0: still pending, -1: an invalid complete page.
+// Preserve a straight-line, allocation-free check for single-page frames.
+function atlasState(images: readonly HTMLImageElement[], pages: readonly AtlasPage[]): -1 | 0 | 1 {
+  const primary = images[0]!, secondary = images[1]
+  const primaryReady = primary.complete
+  if (primaryReady && !hasAtlasSize(primary, pages[0]!)) return -1
+  if (!secondary) return primaryReady ? 1 : 0
+  const secondaryReady = secondary.complete
+  if (secondaryReady && !hasAtlasSize(secondary, pages[1]!)) return -1
+  return primaryReady && secondaryReady ? 1 : 0
 }
 
 export const HERO_RIG_MAX_DECODED_CACHE_BYTES = 12 * 1024 * 1024
@@ -422,7 +473,7 @@ export interface HeroSkeletonCacheOptions {
   /** Opt-in aggregate RGBA atlas reservation ceiling, independent of per-file admission.
    * This does not measure transient decoding or the browser's internal image cache. */
   readonly maxDecodedBytes?: number
-  /** Only the DEV registry may opt into the original side-step artwork. */
+  /** Keep the original Shadowblade side-step artwork when this owning registry opts in. */
   readonly originalShadowbladeSideRun?: boolean
   /** Keep one immediately previous locomotion silhouette while an adjacent turn decodes. DEV only. */
   readonly steadyAdjacentTurns?: boolean
@@ -445,17 +496,22 @@ export function createHeroSkeleton(
     throw new RangeError('Hero rig decoded cache budget must be an integer between 0 and 12 MiB')
   }
   const registry = new Map<HeroId, Map<number, NonNullable<ReturnType<typeof prepare>>>>()
+  let hasMultipage = false
   for (const clip of clips) {
     const prepared = clip.approval === 'APPROVED' ? prepareApprovedClip(clip) :
       allowReview && clip.approval === 'QA_PENDING' ? prepare(clip) : null
     if (!prepared) continue
+    if (prepared.pages.length > 1) hasMultipage = true
     const directions = registry.get(clip.hero) ?? new Map()
     directions.set(clip.direction, prepared)
     registry.set(clip.hero, directions)
   }
   const maxDirections = 3
-  const bounded = maxDecodedBytes !== undefined
-  type CacheEntry = { image: HTMLImageElement; player: ReturnType<typeof createPlayer>; decodedBytes: number }
+  // Preserve the legacy unbounded-by-bytes single-page DEV behavior. A
+  // multipage catalog always reserves bytes before assigning either src.
+  const byteLimit = maxDecodedBytes ?? (hasMultipage ? HERO_RIG_MAX_DECODED_CACHE_BYTES : undefined)
+  const bounded = byteLimit !== undefined
+  type CacheEntry = { images: readonly HTMLImageElement[]; player: ReturnType<typeof createPlayer>; decodedBytes: number }
   const cache = new Map<number, CacheEntry>()
   // A broken asset should not reserve bytes or restart every animation frame.
   // At most eight tombstones exist in one hero's lifecycle.
@@ -473,11 +529,13 @@ export function createHeroSkeleton(
     if (cache.get(direction) !== entry) return // Obsolete asynchronous load event.
     cache.delete(direction)
     reservedDecodedBytes -= entry.decodedBytes
-    if (bounded) {
-      entry.image.onload = null
-      entry.image.onerror = null
+    for (const image of entry.images) {
+      if (bounded) {
+        image.onload = null
+        image.onerror = null
+      }
+      if (image.src) image.src = ''
     }
-    entry.image.src = ''
   }
   function reject(direction: number, entry: CacheEntry): void {
     if (cache.get(direction) !== entry) return
@@ -510,7 +568,7 @@ export function createHeroSkeleton(
       }
       previousHero = hero
       lastClock = clock
-      if (allowReview && originalShadowbladeSideRun && hero === 'shadowblade' && anim.pose === 'run' &&
+      if (originalShadowbladeSideRun && hero === 'shadowblade' && anim.pose === 'run' &&
           !anim.special && (anim.direction === 0 || anim.direction === 4)) {
         // Preserve the original footprint and step sequence without layering
         // two bodies. Reset entry to the next native pose when switching back.
@@ -528,31 +586,33 @@ export function createHeroSkeleton(
         return false
       }
       const { direction } = anim
-      const [width, height] = ready.clip.atlas
+      const { pages, decodedBytes } = ready
       let entry = cache.get(direction)
       if (!entry) {
-        const decodedBytes = width * height * 4
-        if (failedDirections.has(direction) || (maxDecodedBytes !== undefined && decodedBytes > maxDecodedBytes)) {
+        if (failedDirections.has(direction) || (byteLimit !== undefined && decodedBytes > byteLimit)) {
           previousDirection = undefined
           return false
         }
-        // Evict before requesting or decoding the next atlas. Pending images
-        // are already charged the full reservation, just like ready images.
+        // Evict complete facings before starting either page. Pending images
+        // are charged the full reservation, just like ready images.
         while (cache.size >= maxDirections ||
-            (maxDecodedBytes !== undefined && reservedDecodedBytes + decodedBytes > maxDecodedBytes)) {
+            (byteLimit !== undefined && reservedDecodedBytes + decodedBytes > byteLimit)) {
           const oldest = cache.keys().next().value!
           release(oldest, cache.get(oldest)!)
         }
-        const image = makeImage()
-        const pending: CacheEntry = { image, player: createPlayer(ready.clip, ready.order, ready.angles, ready.runDepth, allowReview && continuousRunPrep, allowReview && reviewRangerVolley, allowReview ? directionalReviewRun?.(ready.clip) : undefined, allowReview ? reviewCape : undefined), decodedBytes }
+        const images = pages.map(() => makeImage())
+        const pending: CacheEntry = { images, player: createPlayer(ready.clip, images, ready.order, ready.angles, ready.runDepth, allowReview && continuousRunPrep, allowReview && reviewRangerVolley, allowReview ? directionalReviewRun?.(ready.clip) : undefined, allowReview ? reviewCape : undefined), decodedBytes }
         cache.set(direction, pending)
         reservedDecodedBytes += decodedBytes
-        if (bounded) {
-          image.onload = () => { if (!hasAtlasSize(image, width, height)) reject(direction, pending) }
-          image.onerror = () => reject(direction, pending)
-        }
         try {
-          image.src = ready.clip.url
+          for (let i = 0; i < pages.length && cache.get(direction) === pending; i++) {
+            const image = images[i]!, page = pages[i]!
+            if (bounded) {
+              image.onload = () => { if (!hasAtlasSize(image, page)) reject(direction, pending) }
+              image.onerror = () => reject(direction, pending)
+            }
+            image.src = page.url
+          }
         } catch (error) {
           if (!bounded) {
             release(direction, pending)
@@ -566,21 +626,20 @@ export function createHeroSkeleton(
         }
         entry = pending
       }
-      const { image } = entry
-      if (!image.complete || !hasAtlasSize(image, width, height)) {
-        if (bounded && image.complete) reject(direction, entry)
+      const pageState = atlasState(entry.images, pages)
+      if (pageState !== 1) {
+        if (bounded && pageState === -1) reject(direction, entry)
         // Network/decode fallback should not flash an entirely different
         // character sheet on an ordinary 45° turn. Never hold stale aim for
         // an attack, or mask a missing image longer than the brief budget.
-        if (allowReview && steadyAdjacentTurns && !image.complete && previousDirection !== undefined &&
+        if (allowReview && steadyAdjacentTurns && pageState === 0 && previousDirection !== undefined &&
             (pose === 'idle' || pose === 'run') && pose === previousPaintPose &&
             clock - previousPaintClock <= turnGrace &&
             (Math.abs(direction - previousDirection) === 1 || Math.abs(direction - previousDirection) === 7)) {
           const prior = cache.get(previousDirection)
-          const artwork = registry.get(hero)?.get(previousDirection)?.clip
-          if (prior?.image.complete && artwork?.poses.includes(pose) &&
-              hasAtlasSize(prior.image, artwork.atlas[0], artwork.atlas[1])) {
-            prior.player.paint(ctx, prior.image, anim, clock, pose, trackPhase, continuingReviewRun, travelWind)
+          const artwork = registry.get(hero)?.get(previousDirection)
+          if (prior && artwork?.clip.poses.includes(pose) && atlasState(prior.images, artwork.pages) === 1) {
+            prior.player.paint(ctx, anim, clock, pose, trackPhase, continuingReviewRun, travelWind)
             return true
           }
         }
@@ -596,7 +655,7 @@ export function createHeroSkeleton(
       previousDirection = anim.direction
       previousPaintClock = clock
       previousPaintPose = pose
-      const socket = entry.player.paint(ctx, image, anim, clock, pose, trackPhase, continuingReviewRun, travelWind)
+      const socket = entry.player.paint(ctx, anim, clock, pose, trackPhase, continuingReviewRun, travelWind)
       if (pose === 'special') specialSocket = socket
       else renderedSocket = socket
       return true

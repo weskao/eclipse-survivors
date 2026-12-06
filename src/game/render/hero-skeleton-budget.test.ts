@@ -37,7 +37,9 @@ class TestImage {
 }
 
 function imagesFor(clips: HeroRigClip[], loadImmediately = true) {
-  const opened = new Map<string, (typeof clips)[number]>(clips.map(clip => [clip.url, clip]))
+  const opened = new Map<string, Pick<HeroRigClip, 'url' | 'atlas'>>(clips.flatMap(clip =>
+    [clip, ...(clip.additionalAtlases ?? [])]
+      .map(atlas => [atlas.url, atlas])))
   const events: string[] = []
   const images: TestImage[] = []
   let peakBytes = 0
@@ -217,3 +219,117 @@ describe('opt-in hero rig decoded atlas reservations', () => {
   })
 })
 
+
+function makeTwoPageClip(direction: number) {
+  const clip = makeClip(direction)
+  return {
+    ...clip, approval: 'APPROVED' as const,
+    additionalAtlases: [{ atlas: [1024, 768] as const, url: `/knight-${direction}-p2.webp` }],
+    bones: [
+      clip.bones[0]!,
+      { parent: 0, role: 'head' as const, pivot: [24, 12] as const, rect: [3, 710, 35, 50] as const,
+        origin: [10, 3] as const, atlasPage: 1 as const },
+      { ...clip.bones[0]!, parent: 0, role: 'weapon' as const, atlasPage: 0 as const },
+    ],
+  }
+}
+
+describe('two atlas pages per approved hero facing', () => {
+  it('waits for both pages and paints source bones in their original order', () => {
+    const clip = makeTwoPageClip(0)
+    const io = imagesFor([clip], false)
+    const { ctx, drawn } = createFakeCtx()
+    const rig = createHeroSkeleton([clip], false, io.factory, { maxDecodedBytes: 12 * MiB })
+    expect(rig.draw(ctx, 'knight', anim, 1)).toBe(false)
+    expect(io.events).toEqual(['+/knight-0.webp', '+/knight-0-p2.webp'])
+    expect(io.activeBytes()).toBe(7 * MiB)
+    io.images[0]!.deliver(1024, 1024)
+    expect(rig.draw(ctx, 'knight', anim, 2)).toBe(false)
+    expect(drawn).toEqual([])
+    io.images[1]!.deliver(1024, 768)
+    expect(rig.draw(ctx, 'knight', anim, 3)).toBe(true)
+    expect(drawn).toEqual([io.images[0], io.images[1], io.images[0]])
+    expect(io.peakBytes).toBe(7 * MiB)
+  })
+
+  it('requests the validated page URLs and sizes even if source metadata is replaced', () => {
+    const base = makeTwoPageClip(0)
+    const page = { ...base.additionalAtlases[0]! }
+    const clip = { ...base, additionalAtlases: [page] }
+    const io = imagesFor([clip], false)
+    const { ctx } = createFakeCtx()
+    const rig = createHeroSkeleton([clip], false, io.factory)
+    clip.url = '/changed-primary.webp'
+    page.url = '/changed-secondary.webp'
+    expect(rig.draw(ctx, 'knight', anim, 0)).toBe(false)
+    expect(io.events).toEqual(['+/knight-0.webp', '+/knight-0-p2.webp'])
+    io.images[0]!.deliver(1024, 1024)
+    io.images[1]!.deliver(1024, 768)
+    expect(rig.draw(ctx, 'knight', anim, .01)).toBe(true)
+  })
+
+  it('evicts the entire previous facing before requesting a second facing', () => {
+    const clips = [makeTwoPageClip(0), makeTwoPageClip(1)]
+    const io = imagesFor(clips)
+    const { ctx } = createFakeCtx()
+    const rig = createHeroSkeleton(clips, false, io.factory) // Multipage cannot escape the global production cap.
+    expect(rig.draw(ctx, 'knight', anim, 0)).toBe(true)
+    const oldError = io.images[1]!.onerror!
+    expect(rig.draw(ctx, 'knight', { ...anim, direction: 1 }, .01)).toBe(true)
+    expect(io.events).toEqual(['+/knight-0.webp', '+/knight-0-p2.webp', '-/knight-0.webp',
+      '-/knight-0-p2.webp', '+/knight-1.webp', '+/knight-1-p2.webp'])
+    expect(io.peakBytes).toBe(7 * MiB)
+    oldError()
+    expect(rig.draw(ctx, 'knight', { ...anim, direction: 1 }, .02)).toBe(true)
+    rig.clear()
+    expect(io.activeBytes()).toBe(0)
+  })
+
+  it('rejects a combined reservation before requesting either individual page', () => {
+    const keep = { ...makeClip(1), approval: 'APPROVED' as const }
+    const clips = [makeTwoPageClip(0), keep]
+    const io = imagesFor(clips)
+    const { ctx } = createFakeCtx()
+    const rig = createHeroSkeleton(clips, false, io.factory, { maxDecodedBytes: 6 * MiB })
+    expect(rig.draw(ctx, 'knight', { ...anim, direction: 1 }, 0)).toBe(true)
+    expect(rig.draw(ctx, 'knight', anim, .01)).toBe(false)
+    expect(io.events).toEqual(['+/knight-1.webp'])
+    expect(io.activeBytes()).toBe(4 * MiB)
+  })
+
+  it('does not request the second page after a synchronous primary failure', () => {
+    const requests: string[] = []
+    const factory = () => new TestImage((_old, next, image) => {
+      if (next) {
+        requests.push(next)
+        image.onerror?.()
+      }
+    }) as unknown as HTMLImageElement
+    const { ctx, drawn } = createFakeCtx()
+    const rig = createHeroSkeleton([makeTwoPageClip(0)], false, factory)
+    expect(rig.draw(ctx, 'knight', anim, 0)).toBe(false)
+    expect(rig.draw(ctx, 'knight', anim, .01)).toBe(false)
+    expect(requests).toEqual(['/knight-0.webp'])
+    expect(drawn).toEqual([])
+  })
+
+  it.each(['error', 'wrong size', 'silent wrong size'])('releases both pages on second-page %s without retrying', reason => {
+    const clips = [makeTwoPageClip(0), makeTwoPageClip(1)]
+    const io = imagesFor(clips, false)
+    const { ctx, drawn } = createFakeCtx()
+    const rig = createHeroSkeleton(clips, false, io.factory, { maxDecodedBytes: 7 * MiB })
+    expect(rig.draw(ctx, 'knight', anim, 0)).toBe(false)
+    const first = io.images[0]!, second = io.images[1]!
+    if (reason === 'error') second.onerror!()
+    else second.deliver(1024, 767, reason !== 'silent wrong size')
+    expect(rig.draw(ctx, 'knight', anim, 1)).toBe(false)
+    expect(rig.draw(ctx, 'knight', anim, 2)).toBe(false)
+    expect(io.activeBytes()).toBe(0)
+    expect(io.images).toHaveLength(2)
+    expect(first.onload).toBe(null)
+    expect(second.onerror).toBe(null)
+    expect(drawn).toEqual([])
+    expect(rig.draw(ctx, 'knight', { ...anim, direction: 1 }, 3)).toBe(false)
+    expect(io.activeBytes()).toBe(7 * MiB)
+  })
+})
