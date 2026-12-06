@@ -1,3 +1,4 @@
+import type { createHeroTerminalPresentation } from './es4-hero-terminal-presentation'
 import type { EnemyRigReview } from './enemy-skeleton-review'
 import { batLivingReviewImage, BAT_FLIGHT_DX, BAT_FLIGHT_DY } from './bat-native-living-review'
 import { golemLivingReviewImage, GOLEM_FOOT_DX, GOLEM_FOOT_DY } from './golem-native-living-review'
@@ -277,6 +278,7 @@ export function drawCharacter(
   reportHeroRig?: () => void,
   reportLivingArt?: import('../performance/es2/phone-battle-sample').ObserveEnemyArt,
   canvasHeroReview?: HeroCanvasReview,
+  terminalPresentation?: ReturnType<typeof createHeroTerminalPresentation>,
 ): void {
   const { W, H } = s
   const mob = 'type' in e ? e : null
@@ -301,7 +303,9 @@ export function drawCharacter(
     ctx.beginPath(); ctx.ellipse(x, y + 5, mob.r + 15, (mob.r + 15) * 0.48, 0, 0, TAU); ctx.stroke()
   }
   ctx.restore()
-  const anim = hero ? sampleHeroAnimation(s, hero, reducedMotion) : null
+  const terminal = import.meta.env.DEV && hero && s.mode === 'result' && !reducedMotion
+    ? terminalPresentation?.sample(hero) : undefined
+  const anim = terminal ?? (hero ? sampleHeroAnimation(s, hero, reducedMotion) : null)
   const hurt = hero && s.mode === 'play' ? sampleHeroImpact(hero, s.worldClock) : undefined
   if (hero) {
     const aura = cosmeticAura(s.cosmetic)
@@ -338,6 +342,11 @@ export function drawCharacter(
   }
   if (import.meta.env.DEV && hero && anim && canvasHeroReview) {
     // Pending idle art must not hide the bow/charge telegraph for a real target.
+    if (s.mode === 'play' && hero.hp > 0 && hero.hp <= hero.max * .38) {
+      // Opportunistic only; live motion always owns Canvas image capacity.
+      // The last drawn heading still selects the genuine terminal clip.
+      canvasHeroReview.primeTerminal?.(s.heroId, 'death', anim.direction)
+    }
     if (anim.pose === 'run') {
       canvasTravelHeading?.set(hero, anim.direction)
       if (s.mode === 'play') canvasHeroReview.primeDash?.(s.heroId, anim.direction)
@@ -353,7 +362,10 @@ export function drawCharacter(
     const canWarmBasic = s.mode === 'play' && s.heroId === 'knight' && anim.pose === 'idle' &&
       hero.attack > 0 && hero.attack <= NATIVE_BASIC_WARM_SECONDS
     const aim = canWarmBasic || canPrepare ? previewBasicAttackAim(s, hero, factions) : undefined
-    const preparing = canPrepare && aim !== undefined
+    // A runner may prepare only along its displayed travel. A target at a
+    // different heading should not drop the authored movement body to legacy
+    // art before the actual attack, which still uses its own aim and clock.
+    const preparing = canPrepare && aimNativePreparation(anim, aim).actionPhase !== undefined
     let basic: NativeBasicObservation | undefined
     if (canWarmBasic && aim !== undefined && aim >= 3 * Math.PI / 8 && aim < 5 * Math.PI / 8) {
       basic = { stage: 'prep', remaining: hero.attack }
@@ -363,6 +375,7 @@ export function drawCharacter(
     const idleHeading = anim.pose === 'idle' ? canvasTravelHeading?.get(hero) : undefined
     if (preparing && !basic) canvasHeroReview.interruptBasic?.()
     else if (canvasHeroReview.draw(ctx, s.heroId, anim, 0, 0, reduceFlashing, idleHeading, hurt?.progress, dashDirection, basic)) {
+      if (terminal) terminalPresentation?.painted(hero, terminal)
       ctx.restore()
       return
     }

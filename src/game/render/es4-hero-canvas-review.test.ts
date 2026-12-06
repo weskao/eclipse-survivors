@@ -26,6 +26,134 @@ function deferred<T>() {
 const settle = () => new Promise<void>(resolve => setTimeout(resolve, 0))
 
 describe('DEV exact whole-frame Canvas review', () => {
+  it('decodes only exact terminal registrations, never plays legacy result pose samples, and releases the lane', async () => {
+    const loadManifest = vi.fn(async () => ({ ...manifest(), pose: 'death', direction: 5 }))
+    const a = deferred<HTMLImageElement>(), b = deferred<HTMLImageElement>()
+    const loadPage = vi.fn((url: string) => url.endsWith('page-1.webp') ? a.promise : b.promise)
+    const review = createHeroCanvasReview({ loadManifest, loadPage }, [{ heroId: 'wizard', pose: 'death', direction: 5 }])
+    const { ctx, drawn } = createFakeCtx()
+    const legacy = { ...idle, pose: 'death' as const, direction: 5 }
+    const exact = { ...legacy, authoredTerminal: true } as const
+    expect(review.prepareTerminal?.('knight', 'death', 5)).toBeUndefined()
+    expect(review.prepareTerminal?.('wizard', 'death', 4)).toBeUndefined()
+    expect(review.prepareTerminal?.('wizard', 'victory', 5)).toBeUndefined()
+    expect(loadManifest).not.toHaveBeenCalled()
+    const status = review.prepareTerminal?.('wizard', 'death', 5)!
+    expect(status()).toBe('loading')
+    expect(review.draw(ctx, 'wizard', exact, 0, 0)).toBe(false)
+    expect(loadManifest).toHaveBeenCalledExactlyOnceWith(
+      '/docs/art-review/es4-hero-canvas/wizard/death-nw/manifest.json', expect.any(AbortSignal),
+    )
+    a.resolve(fakeImage())
+    await settle()
+    expect(status()).toBe('loading')
+    b.resolve(fakeImage())
+    await settle()
+    expect(status()).toBe('ready')
+    expect(review.draw(ctx, 'wizard', legacy, 0, 0)).toBe(false)
+    expect(review.draw(ctx, 'wizard', { ...exact, direction: 4 }, 0, 0)).toBe(false)
+    for (let frame = 0; frame < 8; frame++) expect(review.draw(ctx, 'wizard', { ...exact, frame }, 0, 0)).toBe(true)
+    expect(drawn).toHaveLength(8)
+    vi.spyOn(ctx, 'drawImage').mockImplementationOnce(() => { throw new DOMException('No image') })
+    expect(review.draw(ctx, 'wizard', exact, 0, 0)).toBe(false)
+    review.clear()
+    expect(status()).toBe('unavailable')
+  })
+
+  it('warms an exact terminal clip and adopts it without another decode at the outcome', async () => {
+    const loadManifest = vi.fn(async () => ({ ...manifest(), pose: 'death', direction: 4 }))
+    const loadPage = vi.fn(async () => fakeImage())
+    const review = createHeroCanvasReview({ loadManifest, loadPage }, [{ heroId: 'wizard', pose: 'death', direction: 4 }])
+    review.primeTerminal?.('knight', 'death', 4)
+    review.primeTerminal?.('wizard', 'victory', 4)
+    review.primeTerminal?.('wizard', 'death', 5)
+    expect(loadManifest).not.toHaveBeenCalled()
+    review.primeTerminal?.('wizard', 'death', 4)
+    review.primeTerminal?.('wizard', 'death', 4)
+    await settle()
+    expect(loadManifest).toHaveBeenCalledTimes(1)
+    expect(loadPage).toHaveBeenCalledTimes(2)
+    const state = review.prepareTerminal?.('wizard', 'death', 4)!
+    expect(state()).toBe('ready')
+    expect(loadManifest).toHaveBeenCalledExactlyOnceWith(
+      '/docs/art-review/es4-hero-canvas/wizard/death-w/manifest.json', expect.any(AbortSignal))
+    expect(loadPage).toHaveBeenCalledTimes(2)
+    review.clear()
+    expect(state()).toBe('unavailable')
+  })
+
+  it('evicts speculative terminal textures before they can displace live motion', async () => {
+    const fixture = (pose: string, direction: number, num: number, onePage = false) => ({
+      ...manifest(), pose, direction,
+      pages: ['page-0.webp', ...onePage ? [] : ['page-1.webp']].map(file => ({ file, width: 1200, height: 1200 })),
+      frames: Array.from({ length: num }, (_, index) => ({
+        page: onePage ? 0 : Math.floor(index / 4), rect: [index % 4 * 100, onePage && index >= 4 ? 100 : 0, 100, 100],
+        anchor: [50, 100],
+      })),
+    })
+    const loadManifest = vi.fn(async (url: string) => url.includes('death-s') ? fixture('death', 2, 8)
+      : url.includes('dash-e') ? fixture('dash', 0, 6, true) : fixture('idle', 2, 8))
+    const loadPage = vi.fn(async (_: string, __: AbortSignal) => fakeImage(1200, 1200))
+    const review = createHeroCanvasReview({ loadManifest, loadPage }, [{ heroId: 'wizard', pose: 'death', direction: 2 }])
+    const { ctx } = createFakeCtx()
+    expect(review.draw(ctx, 'wizard', idle, 0, 0)).toBe(false)
+    await settle()
+    review.primeTerminal?.('wizard', 'death', 2)
+    await settle()
+    const terminal = loadPage.mock.calls.filter(([url]) => url.includes('death-s'))
+    expect(terminal).toHaveLength(2)
+    expect(terminal.every(([, signal]) => !signal.aborted)).toBe(true)
+    review.primeDash?.('wizard', 0)
+    await settle()
+    expect(terminal.every(([, signal]) => signal.aborted)).toBe(true)
+    expect(loadPage.mock.calls.filter(([url]) => url.includes('dash-e'))).toHaveLength(1)
+    expect(review.draw(ctx, 'wizard', idle, 0, 0)).toBe(true)
+    const ready = review.prepareTerminal?.('wizard', 'death', 2)!
+    await settle()
+    expect(ready()).toBe('ready')
+    expect(loadManifest.mock.calls.filter(([url]) => url.includes('death-s'))).toHaveLength(1)
+    expect(loadPage.mock.calls.filter(([url]) => url.includes('death-s'))).toHaveLength(4)
+  })
+
+  it('makes a mismatched terminal manifest unavailable without decoding an image', async () => {
+    const loadPage = vi.fn(async () => fakeImage())
+    const review = createHeroCanvasReview({ loadManifest: async () => manifest(), loadPage },
+      [{ heroId: 'wizard', pose: 'victory', direction: 5 }])
+    const status = review.prepareTerminal?.('wizard', 'victory', 5)!
+    await settle()
+    expect(status()).toBe('unavailable')
+    expect(loadPage).not.toHaveBeenCalled()
+  })
+
+  it('reflects only Shadowblade’s validated East run around the actor’s own ground anchor', async () => {
+    const frames = Array.from({ length: 10 }, (_, i) => ({
+      page: 0, rect: [100 * i, 0, 100, 100], anchor: [43, 98],
+    }))
+    const loadManifest = vi.fn(async () => ({
+      ...manifest('shadowblade'), pose: 'run', direction: 0,
+      pages: [{ file: 'page-0.webp', width: 1000, height: 100 }], frames,
+    }))
+    const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage(1000, 100) })
+    const { ctx } = createFakeCtx()
+    const paint = vi.spyOn(ctx, 'drawImage'), scale = vi.spyOn(ctx, 'scale')
+    const translate = vi.spyOn(ctx, 'translate'), save = vi.spyOn(ctx, 'save'), restore = vi.spyOn(ctx, 'restore')
+    const run = { ...idle, pose: 'run' as const, direction: 0, count: 10 }
+    expect(review.draw(ctx, 'shadowblade', run, 37, 22)).toBe(false)
+    await settle()
+    expect(review.draw(ctx, 'shadowblade', run, 37, 22)).toBe(true)
+    expect(scale).not.toHaveBeenCalled()
+    expect(review.draw(ctx, 'shadowblade', { ...run, direction: 4 }, 37, 22)).toBe(true)
+    expect(loadManifest).toHaveBeenCalledExactlyOnceWith('/docs/art-review/es4-hero-canvas/shadowblade/run-e/manifest.json', expect.any(AbortSignal))
+    expect(paint.mock.calls[0]).toEqual(paint.mock.calls[1])
+    expect(save).toHaveBeenCalledTimes(1)
+    expect(translate).toHaveBeenCalledExactlyOnceWith(74, 0)
+    expect(scale).toHaveBeenCalledExactlyOnceWith(-1, 1)
+    expect(restore).toHaveBeenCalledTimes(1)
+    expect(review.draw(ctx, 'shadowblade', { ...run, direction: 3 }, 37, 22)).toBe(false)
+    expect(review.draw(ctx, 'ranger', { ...run, direction: 4 }, 37, 22)).toBe(false)
+    expect(scale).toHaveBeenCalledTimes(1)
+  })
+
   it('uses one full planted south attack only after its uninterrupted warm prep', async () => {
     const frames = Array.from({ length: 12 }, (_, index) => ({
       page: 0, rect: [index % 4 * 100, Math.floor(index / 4) * 100, 100, 100], anchor: [50, 95],

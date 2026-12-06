@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from es4_hero_canvas_pack import arrange, crop_and_anchor, pack, GUTTER
+from es4_hero_canvas_pack import arrange, crop_and_anchor, decoded_limit_for, pack, GUTTER
 
 
 class TestCanvasPagePacking(unittest.TestCase):
@@ -46,6 +46,15 @@ class TestCanvasPagePacking(unittest.TestCase):
             arrange([(Image.new("RGBA", (640, 400)), [10, 15], {})] * 2)
         with self.assertRaisesRegex(ValueError, "12 MiB"):
             arrange([(Image.new("RGBA", (620, 870)), [10, 15], {})] * 8)
+
+    def test_action_budget_is_enforced_before_encoding_pages(self):
+        tile = (Image.new("RGBA", (480, 800)), [200, 650], {})
+        _, decoded = arrange([tile] * 6)
+        self.assertGreater(decoded, decoded_limit_for("dash"))
+        with self.assertRaisesRegex(ValueError, "7.5 MiB"):
+            arrange([tile] * 6, decoded_limit=decoded_limit_for("dash"))
+        with self.assertRaisesRegex(ValueError, "4.5 MiB"):
+            arrange([tile] * 4, decoded_limit=decoded_limit_for("hurt"))
 
     def test_run_and_dash_keep_airborne_ground_anchor_below_painted_boot(self):
         cel = Image.new("RGBA", (400, 620))

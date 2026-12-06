@@ -5,6 +5,7 @@ import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import App from './App.vue'
 import { createEngine } from './game/engine'
+import { DURATION } from './game/constants'
 
 describe('App', () => {
   it('uses the existing Hall tree to edit and reset a disposable training configuration', async () => {
@@ -78,6 +79,34 @@ describe('App', () => {
       expect(canvas.hasAttribute('data-es2-combat-scene')).toBe(false)
       expect(wrapper.find('.es2-menu').exists()).toBe(true)
       expect(wrapper.get('#game').element).toBe(canvas)
+    } finally { wrapper.unmount() }
+  })
+
+  it('keeps the settled result off the same Battle surface only during an intact terminal sequence', async () => {
+    const engine = { ...createEngine(), mount: vi.fn(() => vi.fn()) }
+    const wrapper = mount(App, { props: { engine }, attachTo: document.body })
+    try {
+      const canvas = wrapper.get('#game').element
+      engine.selectRunMode('quick')
+      engine.start()
+      engine.state.time = DURATION - .01
+      engine.state.mobs = []
+      engine.state.bossSpawned = engine.state.bossDefeated = true
+      engine.advance(.033)
+      const settled = engine.ui.runResult
+      expect(settled?.victory).toBe(true)
+      engine.ui.resultCanvasPending = true // Exact playback receipt, not a gameplay transition.
+      await nextTick()
+      expect(document.querySelector('.es2-dialog-result')).toBeNull()
+      expect(canvas.hasAttribute('data-es2-combat-scene')).toBe(true)
+      expect(wrapper.get('#game').element).toBe(canvas)
+
+      engine.ui.resultCanvasPending = false
+      await nextTick()
+      expect(document.querySelector('.es2-dialog-result')).not.toBeNull()
+      expect(canvas.hasAttribute('data-es2-combat-scene')).toBe(false)
+      expect(engine.ui.runResult).toBe(settled)
+      expect(engine.ui.mode).toBe('result')
     } finally { wrapper.unmount() }
   })
 

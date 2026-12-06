@@ -27,6 +27,13 @@ review contains intact drawings; audit its identity, anchors, equipment and
 timing before reusing it rather than importing the review rig. The source
 inventory is not release approval.
 
+Additional source inspection: the Shadowblade SW run keyframes `A16–A19`
+depict a different, unhooded character and must not fill a slot. The
+Paladin SE victory batch 14 has connected artwork across its cell boundary
+and baked lighting; batch 19 is only four cels. Neither supplies a complete
+eight-cel victory sequence. Keep the original ordinary fallback for these
+motions until compatible, intact drawings are available.
+
 Specialization playback in this migration uses the recorded alpha-foot anchor
 and the same Battle dimensions for each existing sheet. A missing or invalid
 clip now holds the intact same-facing art or the same hero's portrait until
@@ -46,7 +53,36 @@ desktop and mobile portrait gameplay, with no extra character silhouette,
 no incorrect direction and no projectile/skill behavior changes. Track
 manual and physical device acceptance separately from emulation.
 
+For death and victory, a successful Canvas draw underneath an opaque result
+dialog does not establish player-visible playback. The manual `canvas-clip-review`
+record must explicitly set `battleActorVisible: true` only after witnessing
+the whole in-scene terminal action. A CSS entrance for the result portrait
+is separate and cannot stand in for the Battle actor.
+
+Run `python scripts/es4_hero_canvas_pack_audit.py` (Python with Pillow) to
+verify every committed pack's exact WebP hashes, distinct body crops, gutters,
+and decoded memory including optional companion layers. If a pack supplies
+`source-cels.json`, the preflight also reproduces each bound original stock
+crop and its ground anchor from the checked-out source images. It rejects
+resampling, edits to the original visible pixels, and mismatched source
+hashes. Its output is a pixel preflight only and does not increment the
+ordinary or formal progress. Register and test each new committed pack in the
+ordinary Battle source fixtures; the on-disk test rejects new manifests
+without corresponding exact-crop coverage. That regression test is not a
+substitute for actual ordinary browser playback and visual acceptance.
+
 ### Reproducible provisional smoke
+
+For an authored ten-cel run, set `ES4_CANVAS_RUN_HERO` and
+`ES4_CANVAS_RUN_DIRECTION` on `scripts/es4-hero-canvas-run-browser.mjs`.
+The direction defaults to `s` for the original six run checks. With
+`ES4_CANVAS_REQUIRE_ORDINARY_LOOP=1`, the browser must observe every cel
+through a real, uninterrupted loop in the requested travel octant. If a
+normal reward screen interrupts travel, select a real reward and try another
+run rather than joining samples from different attempts into one loop.
+An off-axis attack target does not suppress the ordinary authored run. When
+the target is in the actual travel octant, the original wind-up can still
+appear until that exact basic sequence is available.
 
 Run `make dev` and point the Playwright script at its loopback Vite URL:
 `PREVIEW_URL=http://127.0.0.1:5173/ node scripts/es4-hero-canvas-smoke.mjs`.
@@ -75,6 +111,16 @@ edge peak to distinguish an intact frame with tight margins from a cut frame
 that needs a new source. Raw alpha bottoms are only proxies, not anatomical
 foot anchors. The audit never edits source pixels and never approves identity,
 handedness, silhouette, or motion.
+
+For a regular native storyboard grid, the
+`scripts/es4_hero_canvas_sheet_recipe.py` helper can convert one or several
+original images plus manually measured anchors into the packer's recipe.
+The ordered anchor input has one `{ "sheet": 0, "cell": 0, "anchor": [x, y] }`
+object per complete drawing; sheet and row-major cell indexes are zero-based,
+and coordinates are relative to the unscaled source cell. Point `--baseline`
+at this hero's byte-bound original Battle manifest. Reject wrong source grids,
+duplicate cells, clipped crops, and action-specific decoded costs before
+encoding. The helper does not choose a pose, retouch art, or move an anchor.
 
 ### Six South idle candidates in the Battle Scene
 
@@ -516,3 +562,28 @@ recoil set. The four cels are whole bodies with the canonical equipment grip
 and measured feet, played only when actual health loss starts recoil. The
 Summoner's East profile does not duplicate the separate South or Southeast
 companion art. Check each hero with `ES4_CANVAS_HURT_DIRECTION=e`.
+
+Shadowblade's East run uses ten intact original side-view drawings with both
+daggers in the actor frame. The canonical East strip and the East batches 24
+and 26 provide the cels; they are losslessly cropped, not redrawn or flipped.
+Ground points are measured per cel at the original Battle scale. For
+Shadowblade's matching twin daggers, the verified West run reflects this
+exact source around the same ground anchor at draw time. No mirrored files
+are stored. West is a reflected playback slot, not an independently authored
+source. This allowlist is run-only; West dash, attacks and Q do not borrow it.
+Use `ES4_CANVAS_RUN_HERO=shadowblade ES4_CANVAS_RUN_DIRECTION=e` (or `w`)
+with the ordinary run checker. The source coordinates, anchors, and source
+hashes are recorded next to the East manifest for reproducibility.
+
+A terminal sequence is eligible only after a genuine victory or zero-HP
+defeat, at the actor's last displayed compass heading. The game still
+settles the run, freezes combat, and starts the correct result audio
+immediately. The ordinary result dialog may wait for its registered intact
+Battle sequence, driven by the existing frame loop at 0.8 s for death and
+1.2 s for victory. Missing registrations are immediate; reduced motion,
+a hidden tab, incompatible art, a missed draw, or decode taking 180 ms
+stops the presentation and reveals the result. While a real
+hero is at low health, the renderer can preload an exact registered defeat
+clip in unused Canvas texture capacity. Real run, dash and recoil art take
+priority, and the decoded memory cap is unchanged. No terminal clip is registered yet, so the current result flow
+is unchanged.

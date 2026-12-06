@@ -1,4 +1,5 @@
 import { drawChapterBossBody, drawChapterBossWarning, drawChapterBossWarningLabel, type ChapterBattlePresentation } from '../content/chapters/battle-presentation'
+import type { createHeroTerminalPresentation } from './es4-hero-terminal-presentation'
 import { atmosphereRequested, paintBattleWeather } from './pixi-vfx/atmosphere'
 import type { EnemyRigReview } from './enemy-skeleton-review'
 import { recordReviewVolleyOrigin } from './ranger-volley-origin'
@@ -108,6 +109,7 @@ export interface RenderAssets {
   heroSheets: HeroSheets
   heroSkeleton?: HeroSkeleton
   canvasHeroReview?: HeroCanvasReview
+  canvasHeroTerminal?: ReturnType<typeof createHeroTerminalPresentation>
   productionHeroes?: ProductionHeroArtwork
   productionWorld?: WorldRuntimeImages
   factions?: FactionBridge
@@ -472,7 +474,8 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
             : undefined }
       : undefined
     drawCharacter(ctx, s, assets.art, assets.sprites, obj, ox, oy, reduced, assets.heroSheets, assets.mobTint, assets.productionHeroes, liveBossArt, assets.healthBars, showFullHealthBars, policy?.reduceFlashing ?? false,
-      'type' in obj ? assets.productionWorld?.enemyDeaths?.[obj.type] : undefined, heroSkeleton, assets.factions, enemyRig, assets.autoRigQa?.reportHero, import.meta.env.DEV ? assets.phoneArtObserver : undefined, canvasHeroReview)
+      'type' in obj ? assets.productionWorld?.enemyDeaths?.[obj.type] : undefined, heroSkeleton, assets.factions, enemyRig, assets.autoRigQa?.reportHero, import.meta.env.DEV ? assets.phoneArtObserver : undefined, canvasHeroReview,
+      import.meta.env.DEV ? assets.canvasHeroTerminal : undefined)
   }
   // Dead mobs are excluded from depthOrder. Only explicit DEV review may paint a death reference.
   const deathReference = motionReference

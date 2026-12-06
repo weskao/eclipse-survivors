@@ -1,0 +1,155 @@
+{
+  "heroId": "shadowblade",
+  "pose": "run",
+  "direction": 0,
+  "scale": 0.225,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "referenceSha256": "b84cbd0d1519140fc60997eaf97538b44fc08be0b9fb570ce0a59f4bfcf5e2f5",
+  "sources": [
+    {
+      "file": "src/assets/es2/production/heroes/shadowblade/candidates/east-2026-11-23/run-east-4frames@3x.webp",
+      "sha256": "b84cbd0d1519140fc60997eaf97538b44fc08be0b9fb570ce0a59f4bfcf5e2f5"
+    },
+    {
+      "file": "src/assets/es2/production/heroes/shadowblade/candidates/run-e-2026-11-26-batch-24/source.webp",
+      "sha256": "95125b26c90a73c07c1cc67b846d1fc46bb05d800d8e8642760cd31d16989803"
+    },
+    {
+      "file": "src/assets/es2/production/heroes/shadowblade/candidates/run-e-2026-11-26-batch-26/source.webp",
+      "sha256": "9a22a7095d370960d5053996105020033918c7557220195652ae0e3ce20d0c56"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        704,
+        704
+      ],
+      "anchor": [
+        385,
+        581
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        623,
+        627
+      ],
+      "anchor": [
+        355,
+        578
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        356,
+        574
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        627,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        336,
+        576
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        704,
+        0,
+        704,
+        704
+      ],
+      "anchor": [
+        363,
+        588
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        361,
+        571
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        0,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        356,
+        577
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        623,
+        627,
+        631,
+        627
+      ],
+      "anchor": [
+        343,
+        571
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        704,
+        704,
+        704,
+        704
+      ],
+      "anchor": [
+        366,
+        580
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        704,
+        704,
+        704
+      ],
+      "anchor": [
+        389,
+        584
+      ]
+    }
+  ]
+}

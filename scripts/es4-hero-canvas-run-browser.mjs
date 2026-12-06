@@ -9,12 +9,27 @@ assert.ok(['http:', 'https:'].includes(site.protocol) &&
   ['127.0.0.1', 'localhost', '[::1]'].includes(site.hostname) &&
   !site.search && !site.hash && !site.username && !site.password)
 const hero = process.env.ES4_CANVAS_RUN_HERO ?? 'crimson-paladin'
+const direction = process.env.ES4_CANVAS_RUN_DIRECTION ?? 's'
+const expedition = process.env.ES4_CANVAS_RUN_MODE
+assert.ok(expedition === undefined || ['quick', 'standard', 'endless', 'challenge'].includes(expedition))
+const compass = new Map(Object.entries({ e: [1, 0], se: [1, 1], s: [0, 1], sw: [-1, 1],
+  w: [-1, 0], nw: [-1, -1], n: [0, -1], ne: [1, -1] }))
+const step = compass.get(direction)
+assert.ok(step, 'Choose an authored run facing')
+const [dx, dy] = step
+const length = Math.hypot(dx, dy), axis = { x: dx / length, y: dy / length }
+const speedToward = v => v ? v.x * axis.x + v.y * axis.y : 0
+const exactTravel = v => v && speedToward(v) > 1 &&
+  Math.abs(v.x * axis.y - v.y * axis.x) <= speedToward(v) * Math.tan(Math.PI / 8) + 1e-5
 const checkout = checkoutStamp()
 const { revision, clean } = checkout
 const requireOrdinaryCycle = process.env.ES4_CANVAS_REQUIRE_ORDINARY_LOOP === '1'
 assert.ok(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'].includes(hero))
-const path = '/docs/art-review/es4-hero-canvas/' + hero + '/run-s/'
-const output = 'artifacts/es4-hero-canvas-run-' + hero
+// Only the explicitly accepted symmetric Shadowblade side-run shares art.
+const reflected = hero === 'shadowblade' && direction === 'w'
+const sourceDirection = reflected ? 'e' : direction
+const path = '/docs/art-review/es4-hero-canvas/' + hero + '/run-' + sourceDirection + '/'
+const output = 'artifacts/es4-hero-canvas-run-' + hero + (direction === 's' ? '' : '-' + direction)
 await mkdir(output, { recursive: true })
 const browser = await chromium.launch({
   executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined,
@@ -29,21 +44,35 @@ try {
       deviceScaleFactor: touch ? 3 : 1, hasTouch: touch, isMobile: touch,
     })
     const errors = []
+    let page
+    const attempts = []
     try {
       const proof = await proveCanvasSource(site.origin, path + 'manifest.json', checkout)
-      const page = await context.newPage()
+      assert.equal(proof.manifest.direction, [...compass.keys()].indexOf(sourceDirection))
+      assert.equal(proof.manifest.frames.length, 10)
+      page = await context.newPage()
       await page.route('**/*', route => new URL(route.request().url()).origin === site.origin
         ? route.continue() : route.abort())
       page.on('pageerror', error => errors.push(error.message))
       await page.addInitScript(route => {
         window.__heroCanvasRunDraws = []
+        window.__heroCanvasRunInput = false
+        addEventListener('keydown', event => {
+          if (event.isTrusted && event.code.startsWith('Arrow') && window.__test?.mode === 'play')
+            window.__heroCanvasRunInput = true
+        }, true)
+        addEventListener('pointerdown', event => {
+          if (event.isTrusted && event.pointerType === 'touch' && window.__test?.mode === 'play' &&
+              event.target?.closest?.('[data-testid="es2-stick"]')) window.__heroCanvasRunInput = true
+        }, true)
         const paint = CanvasRenderingContext2D.prototype.drawImage
         CanvasRenderingContext2D.prototype.drawImage = function (image, ...args) {
-          if (this.canvas.id === 'game' && window.__test?.mode === 'play' &&
+          const api = window.__test
+          if (this.canvas.id === 'game' && api?.mode === 'play' && api.heroVisualPose === 'run' &&
               typeof image?.src === 'string' && image.src.includes(route) &&
-              args.length === 8 && window.__heroCanvasRunDraws.length < 1000) {
+              args.length === 8 && window.__heroCanvasRunDraws.length < 2400) {
             window.__heroCanvasRunDraws.push({ page: new URL(image.src).pathname.split('/').at(-1),
-              args, frame: window.__test.frames })
+              args, frame: api.frames, velocity: api.velocity, canvasXScale: this.getTransform().a })
           }
           return paint.call(this, image, ...args)
         }
@@ -52,44 +81,55 @@ try {
       const press = locator => touch ? locator.tap() : locator.click()
       const start = page.locator('.es2-start')
       await start.waitFor()
+      const summary = page.locator('[data-es2-expedition-summary]')
+      if (expedition && await summary.getAttribute('data-run-mode') !== expedition) {
+        const mode = page.locator(`button[data-es2-mode-id="${expedition}"]`)
+        if (!await mode.isVisible()) await press(summary)
+        await press(mode)
+        assert.equal(await summary.getAttribute('data-run-mode'), expedition)
+      }
       const card = page.locator(`button[data-hero="${hero}"], button[data-hero-id="${hero}"]`)
       if (!await card.isVisible()) await press(page.locator('[data-es2-expedition-navigation]'))
       await press(card)
       assert.equal(await card.getAttribute('aria-pressed'), 'true')
       await press(start)
       await page.waitForFunction(() => window.__test?.mode === 'play')
-      let stop
-      try {
-        if (touch) {
-          const stick = page.getByTestId('es2-stick')
-          await stick.waitFor()
-          const box = await stick.boundingBox()
-          assert.ok(box, 'Movement control is present')
-          const session = await context.newCDPSession(page)
-          await session.send('Input.dispatchTouchEvent', {
-            type: 'touchStart', touchPoints: [{ id: 0, x: box.x + box.width / 2, y: box.y + box.height * .88 }],
-          })
-          stop = async () => {
-            try { await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }) }
-            finally { await session.detach() }
-          }
-        } else {
-          await page.keyboard.down('ArrowDown')
-          stop = () => page.keyboard.up('ArrowDown')
+      // A normal attack, hurt or upgrade screen can interrupt one run cycle.
+      // Keep playing through ordinary inputs and collect a fresh intact loop.
+      for (let attempt = 0; attempt < 9; attempt++) {
+        for (let reward = 0; reward < 4 && await page.evaluate(() => window.__test.mode) === 'level'; reward++)
+          await press(page.locator('button.es2-choice:not([disabled]):visible').first())
+        if (await page.evaluate(() => window.__test.mode) !== 'play') break
+        if (attempt === 2 || attempt === 5 || attempt === 7) {
+          // Collisions and attackers don't move just because a player lets go.
+          // Move across the corridor before the next straight run.
+          const side = attempt === 5 ? -1 : 1
+          await travel(page, context, touch, -dy * side, dx * side, 1.05)
         }
-        await page.waitForFunction(() => new Set(window.__heroCanvasRunDraws.map(sample =>
-          sample.page + ':' + sample.args.slice(0, 4).join(','))).size === 10, null, { timeout: 22000 })
-        if (requireOrdinaryCycle) await page.waitForTimeout(1000)
-        await page.screenshot({ path: `${output}/${name}.png` })
-      } finally { await stop?.() }
+        if (await page.evaluate(() => window.__test.mode) !== 'play') continue
+        await travel(page, context, touch, dx, dy, 2.6)
+        const { samples, position, time, mode } = await page.evaluate(() => ({
+          samples: window.__heroCanvasRunDraws, position: window.__test.position,
+          time: window.__test.time, mode: window.__test.mode,
+        }))
+        const trace = samples.map(sample => ({ tick: sample.frame, index: celIndex(proof.manifest, sample) }))
+        attempts.push({ position, time, mode, paints: trace.length, distinct: new Set(trace.map(s => s.index)).size })
+        if (new Set(trace.map(sample => sample.index)).size === 10 &&
+            (!requireOrdinaryCycle || hasContinuousCycle(trace, 10))) break
+      }
+      await page.screenshot({ path: `${output}/${name}.png` })
 
-      const draws = await page.evaluate(() => window.__heroCanvasRunDraws)
+      const { draws, trusted } = await page.evaluate(() => ({
+        draws: window.__heroCanvasRunDraws, trusted: window.__heroCanvasRunInput,
+      }))
+      assert.ok(trusted, 'A genuine keyboard or touch gesture started the run')
       const { manifest, manifestSHA256 } = await proveCanvasSource(site.origin, path + 'manifest.json', checkout)
       assert.equal(manifestSHA256, proof.manifestSHA256, 'Battle capture source changed during play')
       const observed = new Set(), frames = new Set(), trace = []
-      for (const { page: file, args, frame } of draws) {
-        const index = manifest.frames.findIndex(entry => manifest.pages[entry.page].file === file &&
-          entry.rect.every((value, i) => value === args[i]))
+      for (const { page: file, args, frame, velocity, canvasXScale } of draws) {
+        assert.ok(reflected ? canvasXScale < 0 : canvasXScale > 0, 'Canvas reflection only for the explicit source mapping')
+        assert.ok(exactTravel(velocity), 'The authored run body always follows measured travel in its exact octant')
+        const index = celIndex(manifest, { page: file, args })
         assert.ok(index >= 0, 'Exact known source rect')
         assert.ok(!frames.has(frame), 'A single full-body draw per game frame')
         observed.add(index)
@@ -104,9 +144,9 @@ try {
       const continuousLoop = hasContinuousCycle(trace, 10)
       if (requireOrdinaryCycle) assert.ok(continuousLoop, 'No uninterrupted ordinary run cycle before combat or input changed the clip')
       assert.deepEqual(errors, [])
-      results.push({ name, pass: true, cels: observed.size, sampleCount: draws.length, manifestSHA256, continuousLoop, sourceVerified: true })
+      results.push({ name, pass: true, cels: observed.size, sampleCount: draws.length, manifestSHA256, continuousLoop, sourceVerified: true, reflected, sourceDirection, attempts })
     } catch (error) {
-      results.push({ name, pass: false, error: String(error), errors })
+      results.push({ name, pass: false, error: String(error), errors, attempts })
     } finally {
       console.log(JSON.stringify(results.at(-1)))
       await context.close()
@@ -114,13 +154,50 @@ try {
   }
 } finally {
   await browser.close()
-  await writeFile(`${output}/report.json`, JSON.stringify({ provisional: true, hero, revision, clean, requireOrdinaryCycle, results }, null, 2) + '\n')
+  await writeFile(`${output}/report.json`, JSON.stringify({ provisional: true, hero, direction, reflected, sourceDirection, expedition, revision, clean, requireOrdinaryCycle, results }, null, 2) + '\n')
   const records = results.map(result => ({
     revision, clean, scene: 'battle-canvas', route: 'ordinary', hero, profile: result.name,
-    action: 'run', direction: 's', pass: result.pass, distinctFrames: result.cels ?? 0,
+    action: 'run', direction, reflected, sourceDirection, pass: result.pass, distinctFrames: result.cels ?? 0,
     wholeFrame: result.pass, controlsVerified: result.pass, sourceVerified: result.sourceVerified ?? false,
     manifestSHA256: result.manifestSHA256, continuousLoop: result.continuousLoop ?? false,
   }))
   await writeFile(`${output}/progress-evidence.json`, JSON.stringify(records, null, 2) + '\n')
 }
 process.exitCode = results.length === 2 && results.every(test => test.pass) ? 0 : 1
+
+function celIndex(manifest, sample) {
+  return manifest.frames.findIndex(entry => manifest.pages[entry.page].file === sample.page &&
+    entry.rect.every((value, i) => value === sample.args[i]))
+}
+
+async function travel(page, context, touch, dx, dy, duration) {
+  const start = await page.evaluate(() => window.__test.time)
+  let stop
+  try {
+    if (touch) {
+      const stick = page.getByTestId('es2-stick')
+      await stick.waitFor()
+      const box = await stick.boundingBox()
+      assert.ok(box, 'Movement control is present')
+      const session = await context.newCDPSession(page)
+      const reach = dx && dy ? .29 : .38
+      stop = async () => {
+        try { await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }) }
+        finally { await session.detach() }
+      }
+      await session.send('Input.dispatchTouchEvent', {
+        type: 'touchStart', touchPoints: [{ id: 0, x: box.x + box.width * (.5 + dx * reach),
+          y: box.y + box.height * (.5 + dy * reach) }],
+      })
+    } else {
+      const keys = []
+      if (dx) keys.push(dx > 0 ? 'ArrowRight' : 'ArrowLeft')
+      if (dy) keys.push(dy > 0 ? 'ArrowDown' : 'ArrowUp')
+      stop = async () => { for (const key of keys) await page.keyboard.up(key) }
+      for (const key of keys) await page.keyboard.down(key)
+    }
+    await page.waitForFunction(({ start, duration }) => window.__test.mode !== 'play' ||
+      window.__test.time - start >= duration, { start, duration }, { timeout: 8500 })
+      .catch(error => { if (error.name !== 'TimeoutError') throw error })
+  } finally { await stop?.() }
+}

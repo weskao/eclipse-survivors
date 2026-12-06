@@ -43,3 +43,13 @@ test('ordinary completed one-shot actions do not need to loop', () => {
   assert.equal(confirmsArtAcceptance(done, approved), true)
   assert.equal(confirmsArtAcceptance({ ...done, continuousAction: false, continuousLoop: true }, approved), false)
 })
+
+test('a terminal action painted behind a result dialog is not a visible Battle approval', () => {
+  for (const action of ['death', 'victory']) {
+    const done = { ...capture, action, continuousLoop: false, continuousAction: true }
+    const review = { ...reviewed, action }
+    assert.equal(confirmsArtAcceptance(done, collectAcceptedReviews([review])), false)
+    assert.equal(confirmsArtAcceptance(done, collectAcceptedReviews([{ ...review, battleActorVisible: false }])), false)
+    assert.equal(confirmsArtAcceptance(done, collectAcceptedReviews([{ ...review, battleActorVisible: true }])), true)
+  }
+})

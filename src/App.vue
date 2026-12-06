@@ -127,8 +127,9 @@ const worldMarkerButtons = computed(() => {
           glyph: altar ? '◈' : seal ? '✥' : '✧', left: (x / state.W * 100) + '%', top: (y / state.H * 100) + '%' }] : []
   })
 })
+const terminalCanvasVisible = computed(() => import.meta.env.DEV && ui.mode === 'result' && !!ui.resultCanvasPending)
 const menuScreen = computed<'menu' | 'level' | 'result' | 'hidden'>(() =>
-  ui.mode === 'menu' || ui.mode === 'level' || ui.mode === 'result' ? ui.mode : 'hidden')
+  !terminalCanvasVisible.value && (ui.mode === 'menu' || ui.mode === 'level' || ui.mode === 'result') ? ui.mode : 'hidden')
 
 const accessibility = createAccessibilityPreferencesController(engine.chapterSandbox
   ? chapterPreviewSettings : (engine.apexChallenge || engine.buildLab) ? null : undefined)
@@ -238,7 +239,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <canvas id="game" ref="canvas" :data-es2-combat-scene="ui.mode !== 'menu' && ui.mode !== 'result' ? '' : undefined" :aria-label="t('奇幻生存戰遊戲畫面')"></canvas>
+  <canvas id="game" ref="canvas" :data-es2-combat-scene="ui.mode !== 'menu' && (ui.mode !== 'result' || terminalCanvasVisible) ? '' : undefined" :aria-label="t('奇幻生存戰遊戲畫面')"></canvas>
   <CombatHud
     ref="hud"
     :active="ui.mode !== 'menu'"

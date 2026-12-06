@@ -153,6 +153,8 @@ export interface UiState {
   metaState: MetaState | null
   metaStatus: 'ready' | 'blocked' | null
   runResult: RunStats | null
+  /** Only exact, visible Battle Canvas terminal art can hold this presentation. */
+  resultCanvasPending?: boolean
   resultSkills?: readonly ResultSkill[]
   resultRelics?: readonly RelicSummary[]
   rewards: RunRewards | null

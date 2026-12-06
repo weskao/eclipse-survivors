@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import { createHeroCanvasReview } from './es4-hero-canvas-review'
 import type { HeroAnimation } from './animation'
@@ -11,6 +11,7 @@ const runners = ['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner',
 const paths = [
   ...roster.map(hero => [hero, 'idle', 's', 2, 8] as const),
   ...runners.map(hero => [hero, 'run', 's', 2, 10] as const),
+  ['shadowblade', 'run', 'e', 0, 10] as const,
   ['knight', 'hurt', 's', 2, 4] as const,
   ['knight', 'hurt', 'se', 1, 4] as const,
   ['knight', 'hurt', 'e', 0, 4] as const,
@@ -73,6 +74,18 @@ function sha(file: Buffer) {
 }
 
 describe('authored Canvas Battle source manifests', () => {
+  it('binds every committed native pack to an explicit ordinary Battle fixture', () => {
+    const base = 'docs/art-review/es4-hero-canvas'
+    const fixturePaths = new Set(paths.map(([hero, pose, slug]) => `${hero}/${pose}-${slug}`))
+    fixturePaths.add('knight/basic-s') // live cooldown and recovery use the dedicated test below
+    expect(fixturePaths.size).toBe(paths.length + 1)
+    const packs = readdirSync(base, { withFileTypes: true }).filter(entry => entry.isDirectory())
+      .flatMap(hero => readdirSync(`${base}/${hero.name}`, { withFileTypes: true })
+        .filter(action => action.isDirectory() && existsSync(`${base}/${hero.name}/${action.name}/manifest.json`))
+        .map(action => `${hero.name}/${action.name}`))
+    expect(new Set(packs)).toEqual(fixturePaths)
+  })
+
   it('checks every byte-bound Knight South basic crop under the shared main budget', async () => {
     const root = '/docs/art-review/es4-hero-canvas/knight/basic-s/'
     const index = JSON.parse(readFileSync('.' + root + 'manifest.json', 'utf8'))

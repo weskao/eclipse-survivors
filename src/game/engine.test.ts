@@ -517,6 +517,7 @@ describe('engine commands fire the original cues', () => {
     engine.state.bossDefeated = true
     engine.advance(0.033)
     expect(engine.ui.mode).toBe('result')
+    expect(engine.ui.resultCanvasPending).toBeFalsy()
     expect(audio.cues).toContain('victory')
     expect(audio.resultThemes).toContain('victory')
     expect(engine.ui.ending).toBe('🏆 遠征勝利！')
@@ -556,6 +557,7 @@ describe('engine commands fire the original cues', () => {
     stageLethalPounce(engine.state)
     engine.advance(0.016)
     expect(engine.ui.mode).toBe('result')
+    expect(engine.ui.resultCanvasPending).toBeFalsy()
     expect(audio.cues).toContain('hurt')
     expect(audio.cues).toContain('defeat')
     expect(engine.ui.ending).toBe('💀 冒險結束')
