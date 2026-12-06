@@ -293,3 +293,13 @@ cannot substitute it for a different direction. It never retains two
 hurt sets, changes invulnerability or moves the actor. Both normal
 Chromium layouts observed all four crops after real damage for each
 direction. The existing East Q remains independent in the long-motion lane.
+
+Shadowblade and Spirit Summoner also have four native South hurt bodies.
+They match the ordinary front-facing props and planted foot levels without
+rotating a Southeast frame or painting a blade trail into the body.
+Summoner's original passive South familiar is a lossless smaller derivative
+of the same ordinary Idle artwork at the same projected size and position.
+The hurt pose requires and paints that companion once; if it cannot load,
+the entire pose falls back to the original so it cannot drop or double the
+companion. Both heroes reuse the one short hurt lane, never retain two
+facings' decoded art, and leave real damage and abilities untouched.
