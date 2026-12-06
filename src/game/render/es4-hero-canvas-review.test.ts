@@ -264,7 +264,7 @@ describe('exact Crimson Paladin South run', () => {
     const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage() })
     const { ctx, drawn } = createFakeCtx()
     const paint = vi.spyOn(ctx, 'drawImage')
-    expect(review.draw(ctx, 'knight', pose, 0, 0)).toBe(false)
+    expect(review.draw(ctx, 'shadowblade', pose, 0, 0)).toBe(false)
     expect(loadManifest).not.toHaveBeenCalled()
     expect(review.draw(ctx, 'crimson-paladin', pose, 0, 0)).toBe(false)
     await settle()

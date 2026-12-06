@@ -139,3 +139,44 @@ transition has a smaller measured gap than the left-leading one. Do not move
 the semantic ground point just to exaggerate flight. Reproduce the ten-cell
 check with `scripts/es4-paladin-canvas-run-browser.mjs`; art is still
 `QA_PENDING`, including the side-by-side review of the cape and gait.
+
+Knight, Ranger and Wizard also have ten separately authored South run
+candidate drawings from ordinary Battle assets/captures. Run
+`ES4_CANVAS_RUN_HERO=<hero-id> node scripts/es4-hero-canvas-run-browser.mjs`
+against plain Vite or `make dev` to verify the exact frame table; it never
+starts the old rig preview. The holdover Ranger preparation while a real
+target is in range remains the original behavior until the new bow-draw
+art is ready. Neutral idle can use the last deliberate travel heading
+without affecting player input, automatic aiming or the actual release.
+
+For repeatable progress reports, the browser scripts emit
+`progress-evidence.json` beside their screenshots. Run
+`node scripts/es4-hero-canvas-progress.mjs "$(git rev-parse HEAD)" <evidence.json> …`
+from the same clean revision. It counts each hero, direction and action once,
+requires both viewport profiles, excludes old revisions and skeleton tests,
+and separates full loops, plain Battle sightings and formal acceptance.
+
+For an exact-revision capture, start a loopback Vite server from the same
+checkout as the test runner. The runner checks the served Git revision,
+cleanliness, and byte hashes of the authored manifest and pages before and
+after capture. The project test command includes the Canvas ledger tests.
+
+Raw playback and ordinary uninterrupted cycles are recorded separately. Use
+`ES4_CANVAS_REQUIRE_ORDINARY_LOOP=1` with the idle/run producer for the stricter
+whole-cycle check; it does not add a gameplay query or fixture. Ranger's
+ordinary Quick recovery (away from the opening mob) is repeatable with
+`scripts/es4-ranger-canvas-recovery-browser.mjs` and trusted keyboard/touch.
+A partial observation is not made into a full loop by sorting crops.
+
+Formal acceptance additionally needs paired reviewer records, separate from
+any Chromium capture. For each actual desktop/portrait device, record the
+same revision, `manifestSHA256`, hero, direction, action, and profile in a
+`kind: "canvas-clip-review"` record, with `route: "ordinary"`,
+`deviceClass: "physical"`, `device`, `reviewer`, `reviewedAt`,
+`deviceEvidenceRef` and `visualEvidenceRef`. The reviewer must explicitly
+confirm `identityMatches`, `scaleAndAnchorsMatch`,
+`motionAndActionContinuity` and `noDuplicateBodyOrEffects`.
+Pass these records to the progress CLI alongside the capture records; they
+do not alter the game, the release catalog, or create an approval on their own.
+Use plain LAN `make phone` if a physical portrait check is appropriate;
+touch emulation is not physical evidence.

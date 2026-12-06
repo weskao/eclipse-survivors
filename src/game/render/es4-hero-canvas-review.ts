@@ -24,12 +24,13 @@ const wizardFiles = new Set(['idle-staff-glint.webp', 'idle-hand-fringe.webp'])
 const south = 2
 type ClipSpec = { folder: 'idle-s' | 'run-s'; pose: 'idle' | 'run'; frames: number; clearance: number }
 const southIdle: ClipSpec = { folder: 'idle-s', pose: 'idle', frames: 8, clearance: 0 }
-const southPaladinRun: ClipSpec = { folder: 'run-s', pose: 'run', frames: 10, clearance: 36 }
+const southRun: ClipSpec = { folder: 'run-s', pose: 'run', frames: 10, clearance: 36 }
+const southRunHeroes: ReadonlySet<HeroId> = new Set(['knight', 'ranger', 'wizard', 'crimson-paladin'])
 
-function selectClip(hero: HeroId, anim: HeroAnimation): ClipSpec | undefined {
-  if (anim.direction !== south || anim.special) return
+function selectClip(hero: HeroId, anim: HeroAnimation, idleDirection: number): ClipSpec | undefined {
+  if ((anim.pose === 'idle' ? idleDirection : anim.direction) !== south || anim.special) return
   if (anim.pose === 'idle') return southIdle
-  if (anim.pose === 'run' && hero === 'crimson-paladin') return southPaladinRun
+  if (anim.pose === 'run' && southRunHeroes.has(hero)) return southRun
 }
 const maxSide = 1280
 const decodedBudget = 12 * 1024 * 1024
@@ -39,7 +40,7 @@ export interface HeroCanvasReview {
   /** Warm the selected hero only once Battle starts, before the first idle segment. */
   warm(heroId: HeroId): void
   /** XYZ-independent Canvas draw; x/y may be zero in the actor's local context. */
-  draw(ctx: Ctx2D, heroId: HeroId, anim: HeroAnimation, x: number, y: number, reduceFlashing?: boolean): boolean
+  draw(ctx: Ctx2D, heroId: HeroId, anim: HeroAnimation, x: number, y: number, reduceFlashing?: boolean, idleDirection?: number): boolean
   clear(): void
 }
 
@@ -231,13 +232,13 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
       selected = { heroId, spec: southIdle }
       load(selected)
     },
-    draw(ctx, heroId, anim, x, y, reduceFlashing = false) {
+    draw(ctx, heroId, anim, x, y, reduceFlashing = false, idleDirection = anim.direction) {
       if (!reviewHeroes.has(heroId) || anim.reducedMotion) {
         clear()
         return false
       }
       if (selected?.heroId !== heroId) clear()
-      const spec = selectClip(heroId, anim)
+      const spec = selectClip(heroId, anim, idleDirection)
       if (!spec || !finite(x) || !finite(y)) return false
       const index = frameIndex(anim, spec.frames)
       if (index === undefined) return false

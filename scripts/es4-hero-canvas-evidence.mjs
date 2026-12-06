@@ -1,0 +1,87 @@
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
+
+export const canvasEvidenceRoute = '/__es4_canvas_evidence_v1.json'
+export const sha256 = bytes => createHash('sha256').update(bytes).digest('hex')
+
+// Only check the authored asset family. Do not accept arbitrary paths from a
+// manifest or from the browser as requests to the capture server.
+const manifestPath = /^\/docs\/art-review\/es4-hero-canvas\/(knight|ranger|wizard|shadowblade|spirit-summoner|crimson-paladin)\/(idle|run)-s\/manifest\.json$/
+const assetName = /^(?:page-[0-9]+|idle-(?:fox|staff-glint|hand-fringe))\.webp$/
+const hex = /^[0-9a-f]{64}$/
+const revisionFormat = /^[0-9a-f]{40}$/
+const loopback = new Set(['127.0.0.1', 'localhost', '[::1]'])
+
+export function checkoutStamp(cwd = process.cwd()) {
+  const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim()
+  const revision = git('rev-parse', 'HEAD')
+  if (!revisionFormat.test(revision)) throw new Error('Expected a complete Git revision')
+  return { revision, clean: git('status', '--porcelain') === '' }
+}
+
+export function requireLoopback(target) {
+  if (!['http:', 'https:'].includes(target.protocol) || !loopback.has(target.hostname) ||
+      target.username || target.password)
+    throw new Error('Battle evidence needs a loopback Vite server')
+}
+
+export async function fetchEvidenceBytes(origin, path, fetchImpl = fetch) {
+  const target = new URL(path, origin)
+  requireLoopback(target)
+  if (target.origin !== origin) throw new Error('Cross-origin Battle evidence rejected')
+  const response = await fetchImpl(target, { redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(15000) })
+  if (!response.ok) throw new Error(`Battle evidence request failed: ${path} (${response.status})`)
+  return Buffer.from(await response.arrayBuffer())
+}
+
+export async function proveCanvasCheckout(origin, checkout, fetchImpl = fetch) {
+  const heard = JSON.parse(await fetchEvidenceBytes(origin, canvasEvidenceRoute, fetchImpl))
+  if (heard.format !== 1 || heard.revision !== checkout.revision || heard.clean !== checkout.clean) {
+    throw new Error('The served Battle checkout does not match this capture checkout')
+  }
+}
+
+export async function proveCanvasSource(origin, path, checkout, {
+  cwd = process.cwd(), fetchImpl = fetch, readLocal = readFile,
+} = {}) {
+  if (!manifestPath.test(path)) throw new Error('Unknown battle art manifest path')
+  await proveCanvasCheckout(origin, checkout, fetchImpl)
+  const [expected, actuallyServed] = await Promise.all([
+    readLocal(cwd + path),
+    fetchEvidenceBytes(origin, path, fetchImpl),
+  ])
+  const manifestSHA256 = sha256(expected)
+  if (sha256(actuallyServed) !== manifestSHA256) throw new Error(`Served manifest differs: ${path}`)
+  const manifest = JSON.parse(expected)
+  const directory = path.slice(0, path.lastIndexOf('/') + 1)
+  const files = [...manifest.pages, ...(manifest.cosmetics ?? [])]
+  for (const file of files) {
+    if (!assetName.test(file.file) || !hex.test(file.sha256)) throw new Error('Bad Battle asset entry')
+    if (sha256(await fetchEvidenceBytes(origin, directory + file.file, fetchImpl)) !== file.sha256)
+      throw new Error(`Served Battle asset differs: ${file.file}`)
+  }
+  return { manifest, manifestSHA256 }
+}
+
+/** A complete ordered cycle must traverse every cel and return to its start,
+ *  in live uninterrupted Battle renderer ticks. Distinct-cel coverage alone
+ *  can come from multiple contexts and is not evidence of rhythmic timing. */
+export function hasContinuousCycle(samples, count) {
+  if (!Number.isInteger(count) || count < 2) return false
+  let prior = null, changes = 0
+  for (const sample of samples) {
+    if (!Number.isInteger(sample.tick) || !Number.isInteger(sample.index) || sample.index < 0 || sample.index >= count) {
+      prior = null
+      changes = 0
+      continue
+    }
+    if (!prior || sample.tick !== prior.tick + 1) changes = 0
+    else if (sample.index !== prior.index) {
+      if (sample.index !== (prior.index + 1) % count) changes = 0
+      else if (++changes === count) return true
+    }
+    prior = sample
+  }
+  return false
+}
