@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { failedCasesForReplay, planOrdinaryCases, plainBattleUrl, readCommittedClips } from './es4-hero-canvas-ordinary-regress.mjs'
-import { chooseIdleSpacing } from './es4-hero-canvas-idle-approach.mjs'
+import { IdleGameplayInterruption, chooseIdleSpacing, shouldRetryIdleExpedition } from './es4-hero-canvas-idle-approach.mjs'
 
 function clip(hero, pose, heading, count) {
   return { path: `${hero}/${pose}-${heading}`, data: {
@@ -119,4 +119,14 @@ test('a nominally clear spot is not quiet when the required turn walks into atta
   const geometry = { range:100, aiming:false, targets:[{ x:0, y:200, radius:10 }] }
   assert.equal(chooseIdleSpacing(pos,geometry,8,75,[0,-1]).quiet,true)
   assert.equal(chooseIdleSpacing(pos,geometry,8,75,[0,1]).quiet,false)
+})
+
+test('ordinary idle retries only genuine interruptions, only once and never after browser errors', () => {
+  const failure = new IdleGameplayInterruption('crowd remained in range')
+  const first = { failure, pageErrorCount:0, attempt:1, limit:2 }
+  assert.equal(shouldRetryIdleExpedition(first),true)
+  assert.equal(shouldRetryIdleExpedition({ ...first, limit:1 }),false)
+  assert.equal(shouldRetryIdleExpedition({ ...first, attempt:2 }),false)
+  assert.equal(shouldRetryIdleExpedition({ ...first, pageErrorCount:1 }),false)
+  assert.equal(shouldRetryIdleExpedition({ ...first, failure:new Error('crop does not match manifest') }),false)
 })

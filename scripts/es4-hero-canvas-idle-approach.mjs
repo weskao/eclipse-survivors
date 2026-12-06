@@ -1,4 +1,9 @@
-import assert from 'node:assert/strict'
+export class IdleGameplayInterruption extends Error {}
+
+/** Retry only a new expedition interrupted by ordinary in-game combat. */
+export function shouldRetryIdleExpedition({ failure, pageErrorCount, attempt, limit }) {
+  return failure instanceof IdleGameplayInterruption && pageErrorCount === 0 && attempt < limit
+}
 
 /** Find a way out of real attack range without injecting a position or clearing enemies. */
 export function chooseIdleSpacing(position, info, time, margin = 150, heading = [0, 0]) {
@@ -34,7 +39,7 @@ export async function reachOrdinaryIdleSpacing(page, touch, steer, playVisibleRe
     // A real reward can hide the Battle controls between sample and input.
     // Retry after handling the visible modal, never fabricate a spacing sample.
     if (!plan) continue
-    assert.ok(plan.time < 90, 'No reachable natural idle spacing found')
+    if (plan.time >= 90) throw new IdleGameplayInterruption('No reachable natural idle spacing found')
     if (!plan.quiet && plan.close >= 3 && await special.isVisible()) {
       try {
         if (touch) await special.tap({ timeout: 800 })
@@ -56,5 +61,5 @@ export async function reachOrdinaryIdleSpacing(page, touch, steer, playVisibleRe
     }
     await steer(plan.route.dx, plan.route.dy, plan.now < 160 ? 230 : 310, true)
   }
-  throw new Error('No reachable natural idle spacing found')
+  throw new IdleGameplayInterruption('No reachable natural idle spacing found')
 }

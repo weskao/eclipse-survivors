@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { checkoutStamp, hasContinuousCycle, proveCanvasSource } from './es4-hero-canvas-evidence.mjs'
-import { reachOrdinaryIdleSpacing } from './es4-hero-canvas-idle-approach.mjs'
+import { IdleGameplayInterruption, reachOrdinaryIdleSpacing, shouldRetryIdleExpedition } from './es4-hero-canvas-idle-approach.mjs'
 // Gameplay inputs are real. The DEV fixture only suppresses enemy interruption
 // during the idle measurement; it does not set direction, phase or actor scale.
 const target = new URL(process.env.PREVIEW_URL ?? 'http://127.0.0.1:5173/')
@@ -41,12 +41,16 @@ const browser = await chromium.launch({
   args: ['--no-sandbox', '--disable-dev-shm-usage'],
   headless: true,
 })
-const outcomes=[]
+const outcomes=[], expeditions=[]
 try{
  for(const device of [{name:'desktop',viewport:{width:1200,height:800},deviceScaleFactor:1},{name:'portrait',viewport:widePortrait ? {width:430,height:932} : {width:402,height:874},deviceScaleFactor:3,hasTouch:true,isMobile:true}]){
   if(profileOnly && device.name !== profileOnly) continue
   for(const hero of heroes){
    const {name,...options}=device
+   const maxExpeditions = spacing && requireOrdinaryCycle && options.hasTouch &&
+     ['ranger','wizard','spirit-summoner'].includes(hero) ? 2 : 1
+   for (let expeditionAttempt = 1; expeditionAttempt <= maxExpeditions; expeditionAttempt++) {
+   let outcome, retryable = false
    const ctx=await browser.newContext(options)
    const label=hero+'-'+name
    const errors=[]
@@ -303,7 +307,7 @@ try{
       try { played = await waited() === 'played' }
       catch (error) { if (error.name !== 'TimeoutError') throw error }
     }
-    assert.ok(played, 'The ordinary game did not play a complete uninterrupted idle cycle')
+    if (!played) throw new IdleGameplayInterruption('The ordinary game did not play a complete uninterrupted idle cycle')
     const { draws, cosmetics } = await page.evaluate(() => ({ draws: window.intact, cosmetics: window.idleCosmetics }))
     const { manifest, manifestSHA256 } = await proveCanvasSource(origin, manifestPath, checkout)
     assert.equal(manifestSHA256, proof.manifestSHA256, 'Battle capture source changed during play')
@@ -346,7 +350,7 @@ try{
     }
     await page.screenshot({path:out+'/'+label+'-candidate.png'})
     assert.deepEqual(errors,[])
-    outcomes.push({label,hero,profile:name,pass:true,ordered,samples:draws.length, manifestSHA256, continuousLoop, sourceVerified:true})
+    outcome={label,hero,profile:name,pass:true,ordered,samples:draws.length, manifestSHA256, continuousLoop, sourceVerified:true}
    }catch(e){
     const observed = await page?.evaluate(() => {
       const state = window.__test
@@ -355,15 +359,29 @@ try{
         health: state?.hp, position: state?.position, enemies: state?.enemies, draws: draws.length,
         distinct: new Set(draws.map(d => d.src + '#' + d.args.slice(0,4))).size }
     }).catch(() => undefined)
-    outcomes.push({label,hero,profile:name,pass:false,reason:e.stack,errors,observed})
+    retryable = shouldRetryIdleExpedition({ failure:e, pageErrorCount:errors.length,
+      attempt:expeditionAttempt, limit:maxExpeditions })
+    outcome={label,hero,profile:name,pass:false,reason:e.stack,errors,observed}
+   } finally {
+    releaseManifest?.()
+    await ctx.close()
    }
-   finally{releaseManifest?.();console.log(JSON.stringify(outcomes.at(-1)));await ctx.close()}
+   const detail = {...outcome, expeditionAttempt}
+   expeditions.push(detail)
+   console.log(JSON.stringify(detail))
+   // Keep all genuine attempts in the report; never stitch frames across
+   // two runs. Source errors and failed Canvas assertions are never retried.
+   if (outcome.pass || !retryable) {
+    outcomes.push(outcome)
+    break
+   }
+   }
   }
  }
 } finally {
   await browser.close()
   await writeFile(out + '/report.json', JSON.stringify({ provisional: true, profileEngine: 'Chromium',
-    revision, clean, isolated, expedition, widePortrait, requireAllCels, requireOrdinaryCycle, cases: outcomes }, null, 2) + '\n')
+    revision, clean, isolated, expedition, widePortrait, requireAllCels, requireOrdinaryCycle, cases: outcomes, expeditions }, null, 2) + '\n')
   const records = outcomes.map(result => ({
     revision, clean, scene: 'battle-canvas', route: isolated ? 'idle-isolation' : 'ordinary',
     hero: result.hero, profile: result.profile, action: 'idle', direction: heading, pass: result.pass,
