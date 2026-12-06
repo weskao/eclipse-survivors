@@ -421,17 +421,22 @@ it('replaces the one prewarmed hurt lane when Paladin changes to another authore
   await settle()
   const se = [...requests].find(([url]) => url.includes('/hurt-se/'))?.[1]
   expect(se?.aborted).toBe(false)
-  expect(review.draw(ctx, hero, { ...idle, pose: 'run' }, 0, 0)).toBe(false)
+  review.primeHurt?.(hero, 2)
   await settle()
   expect(se?.aborted).toBe(true)
-  expect(review.draw(ctx, hero, hurt, 0, 0, false, 2, .4)).toBe(true)
   const south = [...requests].find(([url]) => url.includes('/hurt-s/'))?.[1]
-  expect(review.draw(ctx, hero, { ...hurt, direction: 1 }, 0, 0, false, 1, .4)).toBe(false)
+  expect(review.draw(ctx, hero, { ...idle, direction: 1, pose: 'attack' }, 0, 0)).toBe(false)
+  expect(south?.aborted).toBe(false)
+  expect(review.draw(ctx, hero, hurt, 0, 0, false, 2, 0)).toBe(true)
+  expect(review.draw(ctx, hero, hurt, 0, 0, false, 2, .4)).toBe(true)
+  const diagonal = { ...hurt, direction: 1 }
+  expect(review.draw(ctx, hero, diagonal, 0, 0, false, 1, .4)).toBe(false)
   expect(south?.aborted).toBe(true)
-  expect(drawn).toHaveLength(1)
-  await settle()
-  expect(review.draw(ctx, hero, { ...hurt, direction: 1 }, 0, 0, false, 1, .4)).toBe(true)
   expect(drawn).toHaveLength(2)
+  await settle()
+  expect(review.draw(ctx, hero, diagonal, 0, 0, false, 1, .5)).toBe(false)
+  expect(review.draw(ctx, hero, diagonal, 0, 0, false, 1, 0)).toBe(true)
+  expect(drawn).toHaveLength(3)
 })
 
 it('keeps a cold dash on the original body, and does not switch directions during a live dash', async () => {

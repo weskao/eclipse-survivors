@@ -15,8 +15,10 @@ const paths = [
   ['knight', 'hurt', 'se', 1, 4] as const,
   ['knight', 'dash', 's', 2, 6] as const,
   ['wizard', 'hurt', 's', 2, 4] as const,
+  ['wizard', 'hurt', 'se', 1, 4] as const,
   ['wizard', 'dash', 's', 2, 6] as const,
   ['ranger', 'hurt', 's', 2, 4] as const,
+  ['ranger', 'hurt', 'se', 1, 4] as const,
   ['ranger', 'dash', 's', 2, 6] as const,
   ['shadowblade', 'hurt', 'se', 1, 4] as const,
   ['shadowblade', 'hurt', 's', 2, 4] as const,
@@ -96,6 +98,8 @@ describe('authored Canvas Battle source manifests', () => {
       const dashDirection = pose === 'dash' ? direction : undefined
       expect(review.draw(ctx, hero, { ...motion, direction: otherDirection }, 0, 0, false,
         otherDirection, pose === 'hurt' ? 0 : undefined, pose === 'dash' ? otherDirection : undefined)).toBe(false)
+      // A different actual reaction must not begin in the middle of this one.
+      if (pose === 'hurt') review.clear()
       await vi.waitFor(() => {
         if (pose === 'q' || pose === 'dash') expect(review.draw(ctx, hero, { ...motion, pose: 'attack', special: false }, 0, 0)).toBe(false)
         expect(review.draw(ctx, hero, motion, 0, 0, false, direction, pose === 'hurt' ? 0 : undefined, dashDirection)).toBe(true)

@@ -80,6 +80,20 @@ describe('intact Canvas Battle ownership', () => {
       0, 0, false, undefined, undefined, undefined, undefined)
   })
 
+  it('preloads real travel recoil without changing the currently aimed attack heading', () => {
+    const { state, assets, ctx, draw } = runningRanger()
+    const primeHurt = vi.fn()
+    assets.canvasHeroReview!.primeHurt = primeHurt
+    const hero = state.hero!
+    hero.vx = hero.vy = 130
+    hero.moveAmount = 1
+    hero.strike = .15
+    hero.aimAngle = -Math.PI / 2
+    drawFrame(ctx, state, 1, assets)
+    expect(primeHurt).toHaveBeenCalledExactlyOnceWith('ranger', 1)
+    expect(draw.mock.lastCall?.[2]).toMatchObject({ pose: 'attack', direction: 6 })
+  })
+
   it('keeps the original ranged preparation for a real target and clears on leaving or reduced motion', () => {
     const { state, art, assets, ctx, drawn, draw, clear } = runningRanger()
     spawnMob(state)

@@ -43,8 +43,14 @@ const hurtByHero: Partial<Record<HeroId, readonly ClipSpec[]>> = {
     { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
     { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
   ],
-  wizard: [{ folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 }],
-  ranger: [{ folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 }],
+  wizard: [
+    { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
+    { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
+  ],
+  ranger: [
+    { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
+    { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
+  ],
   shadowblade: [
     { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
     { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
@@ -90,6 +96,8 @@ export interface HeroCanvasReview {
   warm(heroId: HeroId): void
   /** Only ordinary deliberate movement may warm the actual authored dash. */
   primeDash?(heroId: HeroId, direction: number): void
+  /** Warm a possible recoil from real travel, even during the basic-attack overlay. */
+  primeHurt?(heroId: HeroId, direction: number): void
   interruptBasic?(): void
   /** XYZ-independent Canvas draw; x/y may be zero in the actor's local context. */
   draw(ctx: Ctx2D, heroId: HeroId, anim: HeroAnimation, x: number, y: number, reduceFlashing?: boolean, idleDirection?: number, impactPhase?: number, dashDirection?: number, basic?: NativeBasicObservation): boolean
@@ -247,6 +255,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
   let selected: Selection | undefined
   let hurtReadyLane: Selection | undefined
   let dashReadyLane: Selection | undefined
+  let currentHurt: { spec?: ClipSpec; accepted: boolean; phase: number } | undefined
   let currentDash: { accepted: boolean; phase: number } | undefined
   let currentQ: { accepted: boolean; lastPhase: number } | undefined
   let currentBasic: { stage: NativeBasicObservation['stage']; index: number; accepted: boolean } | undefined
@@ -265,6 +274,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
     selected = undefined
     hurtReadyLane = undefined
     dashReadyLane = undefined
+    currentHurt = undefined
     currentDash = undefined
     currentQ = undefined
     currentBasic = undefined
@@ -335,16 +345,22 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
       dashReadyLane = { heroId, spec: southDash }
       load(dashReadyLane)
     },
+    primeHurt(heroId, direction) {
+      if (selected?.heroId !== heroId || (hurtByHero[heroId]?.length ?? 0) <= 1) return
+      const spec = hurtInDirection(heroId, direction)
+      if (spec) selectHurt(heroId, spec)
+    },
     draw(ctx, heroId, anim, x, y, reduceFlashing = false, idleDirection = anim.direction, impactPhase, dashDirection, basic) {
       if (!reviewHeroes.has(heroId) || anim.reducedMotion) {
         clear()
         return false
       }
       if ((selected ?? hurtReadyLane ?? dashReadyLane)?.heroId !== heroId) clear()
-      if (!anim.special && (anim.pose === 'run' || anim.pose === 'idle' || anim.pose === 'attack') &&
+      if (hurtReadyLane?.heroId === heroId && !anim.special &&
+          (anim.pose === 'run' || anim.pose === 'idle') &&
           (hurtByHero[heroId]?.length ?? 0) > 1) {
-        // Anticipate the current real facing with one bounded short-action
-        // lane. Never hold a second decoded hurt set or substitute a heading.
+        // Idle and deliberate travel may warm their own facing. Brief auto-aim
+        // turns during strikes must not evict a still-valid travel preload.
         const nearby = hurtInDirection(heroId, anim.direction)
         if (nearby) selectHurt(heroId, nearby)
       }
@@ -352,6 +368,10 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
         (basic?.stage === 'prep' ? anim.pose === 'idle' : basic?.stage === 'strike' && anim.pose === 'attack' && anim.direction === south)
       if (!matchingBasic) currentBasic = undefined
       const spec = matchingBasic ? knightSouthBasic : selectClip(heroId, anim, idleDirection, dashDirection)
+      const liveHurtPhase = anim.pose === 'hurt' && finite(impactPhase) && impactPhase >= 0 && impactPhase < 1
+        ? impactPhase : undefined
+      if (liveHurtPhase === undefined) currentHurt = undefined
+      else if (!spec || !finite(x) || !finite(y)) currentHurt = { accepted: false, phase: liveHurtPhase }
       if (spec !== paladinEastQ) currentQ = undefined
       if (anim.pose !== 'dash') currentDash = undefined
       else if (!spec) currentDash = { accepted: false, phase: anim.phase }
@@ -376,8 +396,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
       const index = spec.pose === 'basic' && basic
         ? basic.stage === 'prep' ? nativeBasicPrepFrame(basic.remaining) : nativeBasicStrikeFrame(basic.remaining)
         : spec.pose === 'hurt'
-        ? finite(impactPhase) && impactPhase >= 0 && impactPhase < 1
-          ? Math.floor(impactPhase * spec.frames) : undefined
+        ? liveHurtPhase === undefined ? undefined : Math.floor(liveHurtPhase * spec.frames)
         : spec.pose === 'q'
           ? finite(anim.phase) && anim.phase >= 0 && anim.phase < 1
             ? Math.floor(anim.phase * spec.frames) : undefined
@@ -413,6 +432,20 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
         if (!currentBasic.accepted) return false
       }
       if (index === undefined) return false
+      if (spec.pose === 'hurt' && liveHurtPhase !== undefined) {
+        const previous = currentHurt
+        // Pick the whole native reaction or the whole fallback at real contact.
+        // Repainting the exact zero-age tick may keep a newly warm first cel;
+        // no async decode may switch bodies after impact starts advancing.
+        if (!previous || liveHurtPhase < previous.phase ||
+            (liveHurtPhase === 0 && previous.phase === 0 && previous.spec === spec)) {
+          currentHurt = { spec, phase: liveHurtPhase, accepted: index === 0 && ready !== undefined }
+        } else {
+          previous.phase = liveHurtPhase
+          if (previous.spec !== spec) previous.accepted = false
+        }
+        if (!currentHurt?.accepted) return false
+      }
       if (spec.pose === 'dash') {
         if (!currentDash || anim.phase < currentDash.phase)
           currentDash = { accepted: index === 0 && ready !== undefined, phase: anim.phase }

@@ -383,3 +383,12 @@ same native full-body drawing. `ES4_CANVAS_RUN_HERO=shadowblade` with
 `ES4_CANVAS_REQUIRE_ORDINARY_LOOP=1` checks the whole loop from real ordinary
 Battle inputs in desktop and portrait. Physical and manual art release
 checks remain separate.
+
+Ranger and Wizard now have four independently authored Southeast hurt cels,
+with an empty original left-hand bow for Ranger and the original right-hand
+staff for Wizard. Each set uses a single marked leading-boot contact and fits
+the same 4.5 MiB selected reaction lane. A real impact either opens on the
+first decoded candidate cel or uses the ordinary fallback for that full
+impact. Finishing a decode after the impact clock advances never changes
+bodies mid-reaction. Run the ordinary hurt checker with either hero and
+`ES4_CANVAS_HURT_DIRECTION=se`; retain the normal South regression as well.
