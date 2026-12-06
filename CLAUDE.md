@@ -55,6 +55,7 @@ Each requirement lives in exactly one file, never a copy here and in a rule. Rul
 | Any effect, projectile, particle, skill card, HUD treatment, character/BOSS visual (§8 VFX gate, §9 single-owner rendering) | `.claude/rules/rendering-budget.md` |
 | Character CRUD: heroes, enemies, bosses, NPCs, summons, portraits, animations | `.claude/rules/character-art-3x.md` (§5 CRUD gate) |
 | Directional or animated character art: facings, mirror reuse, atlases (§3, §4) | `.claude/rules/character-directions-atlas.md` |
+| **Battle Scene hero Canvas animation:** whole-frame rendering, original 1× scale and foot contact, six-hero verification | `.claude/rules/hero-canvas-animation.md` |
 | Knight/ranger/wizard sprites, rigid weapons, held projectiles, body atlas | `.claude/rules/hero-weapon-rendering.md` |
 | Raster image generation or delivery (Polytool `towebp`, WebP only) | `.claude/rules/webp-assets.md` |
 | New artwork: temporary SVG first, TODO production brief, shared asset binding, final WebP migration and cleanup | `.claude/rules/asset-workflow.md` |
