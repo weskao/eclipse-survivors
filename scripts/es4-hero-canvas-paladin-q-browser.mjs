@@ -8,8 +8,10 @@ const target = new URL(process.env.PREVIEW_URL ?? 'http://127.0.0.1:5173/')
 requireLoopback(target)
 assert.ok(!target.search && !target.hash, 'Use the ordinary Battle URL without any query flags')
 const checkout = checkoutStamp()
-const clip = '/docs/art-review/es4-hero-canvas/crimson-paladin/q-e/'
-const output = 'artifacts/es4-hero-canvas-q-crimson-paladin-e'
+const hero = process.env.ES4_CANVAS_Q_HERO ?? 'crimson-paladin'
+assert.ok(['crimson-paladin', 'knight'].includes(hero), 'Choose an authored ordinary East Q')
+const clip = '/docs/art-review/es4-hero-canvas/' + hero + '/q-e/'
+const output = 'artifacts/es4-hero-canvas-q-' + hero + '-e'
 await mkdir(output, { recursive: true })
 const first = await proveCanvasSource(target.origin, clip + 'manifest.json', checkout)
 assert.equal(first.manifest.frames.length, 12)
@@ -68,7 +70,7 @@ try {
         if (!await quick.isVisible()) await press(summary)
         await press(quick)
       }
-      const card = page.locator('button[data-hero="crimson-paladin"], button[data-hero-id="crimson-paladin"]')
+      const card = page.locator('button[data-hero="' + hero + '"], button[data-hero-id="' + hero + '"]')
       if (!await card.isVisible()) await press(summary)
       await press(card)
       assert.equal(await card.getAttribute('aria-pressed'), 'true')
@@ -76,6 +78,7 @@ try {
       await page.waitForFunction(() => window.__test?.mode === 'play')
       const special = page.locator('button[data-hero-special][data-ready="true"]')
       await special.waitFor()
+      if (hero === 'knight') await page.waitForTimeout(140)
       const before = await page.evaluate(() => window.__test.hp)
       if (touch) await special.tap()
       else await page.keyboard.press('q')
@@ -88,7 +91,8 @@ try {
       const after = await page.evaluate(() => window.__test.hp)
       const { trusted, paints, states } = await page.evaluate(() => window.__paladinQCanvas)
       await writeFile(`${output}/${profile}-real-states.json`, JSON.stringify(states, null, 2) + '\n')
-      assert.ok(trusted && after < before, 'Real Q input must consume Paladin HP and begin the unchanged cooldown')
+      assert.ok(trusted, 'Q must originate in a real player gesture')
+      if (hero === 'crimson-paladin') assert.ok(after < before, 'Paladin still spends the original HP')
       const { manifest, manifestSHA256 } = await proveCanvasSource(target.origin, clip + 'manifest.json', checkout)
       assert.equal(manifestSHA256, first.manifestSHA256)
       const direction = manifest.direction
@@ -97,7 +101,7 @@ try {
         'The real visual Q facing must remain the activation heading')
       const trace = [], ticks = new Set()
       for (const { file, args, tick, hp, specialDirection } of paints) {
-        assert.ok(hp < before, 'No authored Q cel before the real cast')
+        if (hero === 'crimson-paladin') assert.ok(hp < before, 'No Paladin Q cel before the real HP cost')
         assert.equal(specialDirection, direction, 'No ordinary basic cast may paint an authored Q cel')
         assert.ok(!ticks.has(tick), 'Exactly one body per observed Battle tick')
         ticks.add(tick)
@@ -125,7 +129,7 @@ try {
   await browser.close()
   await writeFile(`${output}/report.json`, JSON.stringify({ provisional: true, ...checkout, results }, null, 2) + '\n')
   const records = results.map(result => ({
-    ...checkout, scene: 'battle-canvas', route: 'ordinary', hero: 'crimson-paladin', profile: result.profile, action: 'q',
+    ...checkout, scene: 'battle-canvas', route: 'ordinary', hero, profile: result.profile, action: 'q',
     direction: 'e', pass: result.pass, distinctFrames: result.distinctFrames ?? 0,
     wholeFrame: result.pass, controlsVerified: result.pass, sourceVerified: result.sourceVerified ?? false,
     manifestSHA256: result.manifestSHA256, continuousAction: result.continuousAction ?? false,

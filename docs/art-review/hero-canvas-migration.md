@@ -436,3 +436,17 @@ ordinary ash-blond profile, dusty navy cape, and original sword hand. Low
 flight and landing keep the original scale and a measured floor. Real
 East acceleration, not a held SE facing, selects the East body. Run the
 ordinary checker with `ES4_CANVAS_DASH_HERO=knight ES4_CANVAS_DASH_DIRECTION=e`.
+
+Knight's East Q uses twelve newly drawn planted profile cels for the live
+protective ground pulse: bracing, compression, and a controlled release
+through the same original body and sword hand. The body follows the true
+activation clock and its East facing without changing who gets hit,
+invulnerability, impact timing, or the existing VFX. Verify a real
+ordinary Q/cooldown with `ES4_CANVAS_Q_HERO=knight` using the East Q browser
+checker. The same checker defaults to the existing Paladin case.
+
+Wizard's East dash uses six separate side-on whole-character drawings.
+Her full-length right-hand staff and original narrow, dark violet layers
+carry through the low aerial step to a stable planted recovery. Select
+`ES4_CANVAS_DASH_HERO=wizard ES4_CANVAS_DASH_DIRECTION=e` to check actual
+horizontal travel through the ordinary entry point.

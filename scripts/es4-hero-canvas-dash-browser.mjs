@@ -11,7 +11,7 @@ const checkout = checkoutStamp()
 const hero = process.env.ES4_CANVAS_DASH_HERO ?? 'knight'
 const direction = process.env.ES4_CANVAS_DASH_DIRECTION ?? 's'
 assert.ok(['knight', 'crimson-paladin', 'shadowblade', 'wizard', 'spirit-summoner', 'ranger'].includes(hero))
-assert.ok(direction === 's' || direction === 'se' || direction === 'e' && hero === 'knight', 'Choose an exact authored dash')
+assert.ok(direction === 's' || direction === 'se' || direction === 'e' && ['knight', 'wizard'].includes(hero), 'Choose an exact authored dash')
 const axis = direction === 'se' ? { x: Math.SQRT1_2, y: Math.SQRT1_2 } : direction === 'e' ? { x: 1, y: 0 } : { x: 0, y: 1 }
 const project = vector => vector ? vector.x * axis.x + vector.y * axis.y : 0
 const matches = vector => project(vector) > 0 &&

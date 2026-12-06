@@ -1,0 +1,214 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "wizard",
+  "pose": "dash",
+  "direction": 0,
+  "scale": 0.24,
+  "canonicalBattleArtSHA256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+  "decodedRGBABytes": 5308356,
+  "pageGutter": 2,
+  "outerAlphaFloor": 5,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 758,
+      "height": 555,
+      "sha256": "b3c9426b67fe8f5b772417664ad161a3a19f03429bf94169c3d8b8b493822e4b"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 949,
+      "height": 547,
+      "sha256": "efe42d0c6524bf3594cfeabe4ba3b6a5fd7f1c07328f80fe275fb23c21dac164"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 728,
+      "height": 532,
+      "sha256": "d13b41c04ede9930ea24f648a155aba39af5cb7a36f99cc80621a84934b7425e"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        363,
+        551
+      ],
+      "anchor": [
+        217,
+        548
+      ],
+      "provenance": {
+        "sourceFile": "wizard-east-full-staff-motion-native.png",
+        "sourceSHA256": "149814f1bbc2e056d1813ad12da7a76f262eda3a4478689573ec4bafaf1e0935",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          101,
+          27,
+          363,
+          551
+        ],
+        "paintedSHA256": "3e8da08761add7f75be02e69dc95777089e708d5c06543438107fae7a55ef4e7"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        367,
+        2,
+        389,
+        548
+      ],
+      "anchor": [
+        243,
+        545
+      ],
+      "provenance": {
+        "sourceFile": "wizard-east-full-staff-motion-native.png",
+        "sourceSHA256": "149814f1bbc2e056d1813ad12da7a76f262eda3a4478689573ec4bafaf1e0935",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          689,
+          30,
+          389,
+          548
+        ],
+        "paintedSHA256": "d5315e27f26576685150c66b141fbe97b3b36dd162e2ed015e2cf6e41f420fd8"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        472,
+        524
+      ],
+      "anchor": [
+        287,
+        547
+      ],
+      "provenance": {
+        "sourceFile": "wizard-east-full-staff-motion-native.png",
+        "sourceSHA256": "149814f1bbc2e056d1813ad12da7a76f262eda3a4478689573ec4bafaf1e0935",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          73,
+          646,
+          472,
+          524
+        ],
+        "paintedSHA256": "d16c76581f20bd6739347c15a2e391650376c8b9f4bb22d74a63a6eda2d55627"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        476,
+        2,
+        471,
+        543
+      ],
+      "anchor": [
+        320,
+        549
+      ],
+      "provenance": {
+        "sourceFile": "wizard-east-full-staff-motion-native.png",
+        "sourceSHA256": "149814f1bbc2e056d1813ad12da7a76f262eda3a4478689573ec4bafaf1e0935",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          685,
+          646,
+          471,
+          543
+        ],
+        "paintedSHA256": "8776631184c0dc387bb89eb641ca11be1260b726fd6e9c6672f5b12c50009735"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        379,
+        516
+      ],
+      "anchor": [
+        216,
+        513
+      ],
+      "provenance": {
+        "sourceFile": "wizard-east-landing-native.png",
+        "sourceSHA256": "296b16c4cd0a5565a23db69831414388004aecab132f1992a6ec930b7aee48b2",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          721,
+          54,
+          379,
+          516
+        ],
+        "paintedSHA256": "22951069e08f91bf7ff16055f26ee65b4648ebb2ae44f20f1dead35ecee311aa"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        383,
+        2,
+        343,
+        528
+      ],
+      "anchor": [
+        194,
+        525
+      ],
+      "provenance": {
+        "sourceFile": "wizard-east-landing-native.png",
+        "sourceSHA256": "296b16c4cd0a5565a23db69831414388004aecab132f1992a6ec930b7aee48b2",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          743,
+          669,
+          343,
+          528
+        ],
+        "paintedSHA256": "a84d8041d1f5a95d89a9bd6bfb1562555c35304c8622732d15f98190f3ef1dcd"
+      }
+    }
+  ]
+}
