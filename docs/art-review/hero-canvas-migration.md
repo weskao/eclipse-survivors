@@ -505,3 +505,8 @@ dash cels. Their sword and staff remain in the canonical right hand when
 seen from behind. The measured floor and low-air clearance keep the actor
 aligned with its ordinary world position; the browser check uses
 `ES4_CANVAS_DASH_DIRECTION=nw` and real diagonal travel.
+
+Ranger and Crimson Paladin also have separate six-cel Northwest dashes. In
+the rear view Ranger still carries her bow in the left hand, and Paladin
+keeps her shield on the left and her sword in the right. Both recover on
+the ordinary planted ground plane at their original Battle size.

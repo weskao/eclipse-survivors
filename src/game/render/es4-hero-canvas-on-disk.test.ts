@@ -36,6 +36,7 @@ const paths = [
   ['ranger', 'dash', 'e', 0, 6] as const,
   ['ranger', 'dash', 'sw', 3, 6] as const,
   ['ranger', 'dash', 'w', 4, 6] as const,
+  ['ranger', 'dash', 'nw', 5, 6] as const,
   ['shadowblade', 'hurt', 'se', 1, 4] as const,
   ['shadowblade', 'hurt', 's', 2, 4] as const,
   ['shadowblade', 'dash', 's', 2, 6] as const,
@@ -60,6 +61,7 @@ const paths = [
   ['crimson-paladin', 'dash', 'e', 0, 6] as const,
   ['crimson-paladin', 'dash', 'sw', 3, 6] as const,
   ['crimson-paladin', 'dash', 'w', 4, 6] as const,
+  ['crimson-paladin', 'dash', 'nw', 5, 6] as const,
 ]
 
 function sha(file: Buffer) {
