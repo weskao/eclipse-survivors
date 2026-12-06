@@ -221,3 +221,20 @@ than in the ordinary idle reference and remains for visual review. Both
 ordinary Chromium profiles captured all four authored cels after a real hit
 in contiguous order. Reproduce with `ES4_CANVAS_HURT_HERO=crimson-paladin`
 and `ES4_CANVAS_HURT_DIRECTION=se` on the same real-hit script.
+
+Crimson Paladin's East Q is twelve intact native body cels: guard, oath rise,
+hold, shield press, and controlled recovery. Match the original blonde/red
+ribbon, halo, sword and guard hands; normalize to one 0.231 source-to-Battle
+scale and the planted boot, not the moving weapon/cape edge. The source
+alpha keeps the ability's actual barrier separate from the body. The Q
+candidate uses the existing 0.56-second visual clock, does not change cast
+cost, cooldown or VFX, and never switches into an already-started cast if
+the page set has not decoded. The ordinary East-ready pose primes the
+candidate in the same 12 MiB lane as locomotion; the Q pack itself decodes
+to about 9.61 MiB. The separate 4.5 MiB hurt lane is unchanged.
+
+`scripts/es4-hero-canvas-paladin-q-browser.mjs` checks the unchanged plain
+Battle route, trusted Q or portrait action button, actual HP cost and
+cooldown, single body draw, exact crops and planted anchor. Both Chromium
+layouts observed cels 0 through 11, in sequence, during the genuine cast.
+Physical testing and separate identity/scale review are still required.

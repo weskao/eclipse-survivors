@@ -13,6 +13,7 @@ const paths = [
   ...runners.map(hero => [hero, 'run', 's', 2, 10] as const),
   ['knight', 'hurt', 's', 2, 4] as const,
   ['crimson-paladin', 'hurt', 'se', 1, 4] as const,
+  ['crimson-paladin', 'q', 'e', 0, 12] as const,
 ]
 
 function sha(file: Buffer) {
@@ -45,14 +46,18 @@ describe('authored Canvas Battle source manifests', () => {
       expect(index.decodedRGBABytes).toBeLessThanOrEqual((pose === 'hurt' ? 4.5 : 12) * 1024 ** 2)
       const { ctx } = createFakeCtx()
       const paint = vi.spyOn(ctx, 'drawImage')
-      const motion: HeroAnimation = { pose, direction, frame: 0, count, phase: 0, reducedMotion: false }
+      const motion: HeroAnimation = { pose: pose === 'q' ? 'cast' : pose, direction, frame: 0, count, phase: 0,
+        reducedMotion: false, special: pose === 'q' }
       const otherDirection = direction === 1 ? 2 : 1
       expect(review.draw(ctx, hero, { ...motion, direction: otherDirection }, 0, 0, false,
         otherDirection, pose === 'hurt' ? 0 : undefined)).toBe(false)
-      await vi.waitFor(() => expect(review.draw(ctx, hero, motion, 0, 0, false, direction, pose === 'hurt' ? 0 : undefined)).toBe(true))
+      await vi.waitFor(() => {
+        if (pose === 'q') expect(review.draw(ctx, hero, { ...motion, special: false }, 0, 0)).toBe(false)
+        expect(review.draw(ctx, hero, motion, 0, 0, false, direction, pose === 'hurt' ? 0 : undefined)).toBe(true)
+      })
       for (let frame = 0; frame < count; frame++) {
         paint.mockClear()
-        expect(review.draw(ctx, hero, { ...motion, frame }, 0, 0, false, direction, pose === 'hurt' ? (frame + .5) / count : undefined)).toBe(true)
+        expect(review.draw(ctx, hero, { ...motion, frame, phase: (frame + .25) / count }, 0, 0, false, direction, pose === 'hurt' ? (frame + .5) / count : undefined)).toBe(true)
         const base = paint.mock.calls.filter(args => args.length === 9)
         const { page, rect, anchor } = index.frames[frame], k = index.scale
         expect(base).toHaveLength(1)

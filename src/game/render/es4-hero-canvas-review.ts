@@ -21,16 +21,17 @@ type ReviewClip = { scale: number; pages: ReviewPage[]; frames: ReviewFrame[]; c
 const foxFile = 'idle-fox.webp'
 const wizardFiles = new Set(['idle-staff-glint.webp', 'idle-hand-fringe.webp'])
 
-const southeast = 1, south = 2
+const east = 0, southeast = 1, south = 2
 type ClipSpec = {
-  folder: 'idle-s' | 'run-s' | 'hurt-s' | 'hurt-se'
-  pose: 'idle' | 'run' | 'hurt'
+  folder: 'idle-s' | 'run-s' | 'hurt-s' | 'hurt-se' | 'q-e'
+  pose: 'idle' | 'run' | 'hurt' | 'q'
   direction: number
   frames: number
   clearance: number
 }
 const southIdle: ClipSpec = { folder: 'idle-s', pose: 'idle', direction: south, frames: 8, clearance: 0 }
 const southRun: ClipSpec = { folder: 'run-s', pose: 'run', direction: south, frames: 10, clearance: 36 }
+const paladinEastQ: ClipSpec = { folder: 'q-e', pose: 'q', direction: east, frames: 12, clearance: 0 }
 const hurtByHero: Partial<Record<HeroId, ClipSpec>> = {
   knight: { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
   'crimson-paladin': { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
@@ -38,7 +39,8 @@ const hurtByHero: Partial<Record<HeroId, ClipSpec>> = {
 const southRunHeroes: ReadonlySet<HeroId> = new Set(['knight', 'ranger', 'wizard', 'spirit-summoner', 'crimson-paladin'])
 
 function selectClip(hero: HeroId, anim: HeroAnimation, idleDirection: number): ClipSpec | undefined {
-  if (anim.special) return
+  if (anim.special) return hero === 'crimson-paladin' && anim.pose === 'cast' && anim.direction === east
+    ? paladinEastQ : undefined
   const direction = anim.pose === 'idle' ? idleDirection : anim.direction
   if (anim.pose === 'hurt') {
     const clip = hurtByHero[hero]
@@ -207,6 +209,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
   type Selection = { heroId: HeroId; spec: ClipSpec; attempt?: Attempt }
   let selected: Selection | undefined
   let hurtReadyLane: Selection | undefined
+  let currentQ: { accepted: boolean; lastPhase: number } | undefined
 
   function cancel(previous: Selection | undefined): void {
     if (previous?.attempt) {
@@ -220,6 +223,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
     cancel(hurtReadyLane)
     selected = undefined
     hurtReadyLane = undefined
+    currentQ = undefined
   }
 
   function load(selection: Selection): void {
@@ -249,13 +253,21 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
     })().catch(() => controller.abort()) // One attempt per selected hero; no repeated 404s/decodes per frame.
   }
 
+  function selectMain(heroId: HeroId, spec: ClipSpec): Selection {
+    if (selected?.heroId === heroId && selected.spec === spec) return selected
+    cancel(selected)
+    selected = { heroId, spec }
+    return selected
+  }
+
   return {
     clear,
     warm(heroId) {
       if (!reviewHeroes.has(heroId) || selected?.heroId === heroId) return
       clear()
-      selected = { heroId, spec: southIdle }
-      load(selected)
+      // East is this specialization's original opening facing. Prewarm its
+      // exact short cast in the main lane, never both a whole run and a whole Q.
+      load(selectMain(heroId, heroId === 'crimson-paladin' ? paladinEastQ : southIdle))
       const reaction = hurtByHero[heroId]
       if (reaction) {
         hurtReadyLane = { heroId, spec: reaction }
@@ -269,28 +281,44 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
       }
       if ((selected ?? hurtReadyLane)?.heroId !== heroId) clear()
       const spec = selectClip(heroId, anim, idleDirection)
-      if (!spec || !finite(x) || !finite(y)) return false
+      if (spec !== paladinEastQ) currentQ = undefined
+      if (!spec || !finite(x) || !finite(y)) {
+        // The original East-facing body remains untouched before Q; holding a
+        // decoded Q is just a readiness hint, not a neutral-body substitute.
+        if (!anim.special && anim.pose !== 'death' && anim.pose !== 'victory' &&
+            heroId === 'crimson-paladin' && anim.direction === east) {
+          const activation = selectMain(heroId, paladinEastQ)
+          if (!activation.attempt) load(activation)
+        }
+        return false
+      }
       // Invulnerability lasts longer than the real hit reaction. Only the
       // existing visual impact clock advances these one-shot authored cels.
       const index = spec.pose === 'hurt'
         ? finite(impactPhase) && impactPhase >= 0 && impactPhase < 1
           ? Math.floor(impactPhase * spec.frames) : undefined
-        : frameIndex(anim, spec.frames)
+        : spec.pose === 'q'
+          ? finite(anim.phase) && anim.phase >= 0 && anim.phase < 1
+            ? Math.floor(anim.phase * spec.frames) : undefined
+          : frameIndex(anim, spec.frames)
       if (index === undefined) return false
       let lane: Selection
       if (spec.pose === 'hurt') {
         if (!hurtReadyLane) hurtReadyLane = { heroId, spec }
         lane = hurtReadyLane
       } else {
-        if (selected?.spec !== spec) {
-          // Do not retain two decoded full-motion sets across an action change.
-          cancel(selected)
-          selected = { heroId, spec }
-        }
-        lane = selected
+        // Do not retain two decoded full-motion sets across an action change.
+        lane = selectMain(heroId, spec)
       }
       if (!lane.attempt) load(lane)
       const ready = lane.attempt?.ready
+      if (spec.pose === 'q') {
+        // A cold stream never switches bodies halfway into the same cast.
+        if (!currentQ || anim.phase < currentQ.lastPhase)
+          currentQ = { accepted: index === 0 && ready !== undefined, lastPhase: anim.phase }
+        currentQ.lastPhase = anim.phase
+        if (!currentQ.accepted) return false
+      }
       if (!ready) return false
       const { clip, images } = ready
       const { page, rect: [sx, sy, w, h], anchor: [ax, ay] } = clip.frames[index]!

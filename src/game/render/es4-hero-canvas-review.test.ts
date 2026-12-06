@@ -311,3 +311,35 @@ describe('exact Crimson Paladin South run', () => {
     expect(review.draw(ctx, 'crimson-paladin', idle, 0, 0)).toBe(true)
   })
 })
+
+describe('exact East Q body', () => {
+  it('never swaps into a cold Q mid-cast and paints all fresh phases from the real cast clock', async () => {
+    const pending = deferred<HTMLImageElement>()
+    const frames = Array.from({ length: 12 }, (_, index) => ({
+      page: 0, rect: [index % 4 * 250, Math.floor(index / 4) * 333, 250, 333], anchor: [125, 330],
+    }))
+    const hero = 'crimson-paladin'
+    const authored = { ...manifest(hero), pose: 'q', direction: 0,
+      pages: [{ file: 'page-0.webp', width: 1000, height: 1000 }], frames }
+    const review = createHeroCanvasReview({
+      loadManifest: async url => url.includes('/q-e/') ? authored : null,
+      loadPage: () => pending.promise,
+    })
+    const special: HeroAnimation = { ...idle, pose: 'cast', special: true, direction: 0 }
+    const { ctx } = createFakeCtx()
+    const paint = vi.spyOn(ctx, 'drawImage')
+    review.warm(hero)
+    await settle()
+    expect(review.draw(ctx, hero, special, 0, 0)).toBe(false)
+    pending.resolve(fakeImage())
+    await settle()
+    expect(review.draw(ctx, hero, { ...special, phase: .3 }, 0, 0)).toBe(false)
+    expect(review.draw(ctx, hero, { ...special, special: false }, 0, 0)).toBe(false)
+    expect(review.draw(ctx, hero, { ...special, direction: 1 }, 0, 0)).toBe(false)
+    for (const [index, frame] of frames.entries()) {
+      // Legacy cast samples fewer visual indices; the actual phase is authoritative.
+      expect(review.draw(ctx, hero, { ...special, phase: (index + .25) / 12 }, 0, 0)).toBe(true)
+      expect(paint.mock.lastCall?.slice(1, 5)).toEqual(frame.rect)
+    }
+  })
+})
