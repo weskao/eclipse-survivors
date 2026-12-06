@@ -48,6 +48,22 @@ Safari and real Android Chrome. Browser device emulation does not count.
    the reported start times in Battle are close. Use separate
    video runs for the actual visual review.
 
+To check the pairing before reviewing the numbers, save the full reports as
+`baseline.json` and `candidate.json` and run:
+
+```sh
+node scripts/es4-phone-perf-compare.mjs baseline.json candidate.json
+```
+
+Positive deltas mean longer callback intervals or more gaps in the candidate.
+`nativePaired` lists only kinds submitted as original in the baseline and native
+in the candidate. Check the one-sided enemy lists for different workloads.
+The same command accepts Pixi off/on reports with matching backing size and
+biome; if the on run also used Canvas fallback, it says `mixed-renderer` rather
+than treating it as an all-Pixi timing result. A `comparable` result is not a
+performance or art pass: manually confirm the same handset, browser, arena,
+settings and encounter conditions. The command works on local JSON only.
+
 The report counts requestAnimationFrame callback intervals, including the median,
 95th percentile, maximum, and gaps longer than 50 ms. It starts at the first
 callback and cannot measure an earlier Battle-entry hitch. Neither URL represents

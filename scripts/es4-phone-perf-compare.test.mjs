@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { comparePhoneReports } from './es4-phone-perf-compare.mjs'
+
+const base = { mode:'baseline', hero:'knight', runMode:'classic', startRunSeconds:0.04, viewport:[390,844], dpr:3,
+  elapsedMs:20010, frames:1191, medianMs:16.7, p95Ms:18.2, maxMs:61, gapsOver50Ms:1,
+  livingArtSubmitted:{native:[],original:['bat','golem','crystal-sentinel']} }
+const rig = { ...base, mode:'rig', startRunSeconds:0.08, p95Ms:20.3, maxMs:82, gapsOver50Ms:3,
+  livingArtSubmitted:{native:['golem','berserker'],original:['bat','golem','crystal-sentinel']} }
+const pixi = { requested:false, backingSize:[780,1688], biome:1, pixiPasses:0, canvasFallbacks:0 }
+const comparePixi = (on, off = pixi) => comparePhoneReports({...rig,pixiComparison:off},{...rig,pixiComparison:{...pixi,requested:true,pixiPasses:100,...on}})
+
+test('matched rig reports calculate timing delta and pair actual native coverage only',()=>{
+  const out=comparePhoneReports(base,rig)
+  assert.equal(out.kind,'rig')
+  assert.equal(out.status,'comparable')
+  assert.deepEqual(out.delta,{medianMs:0,p95Ms:2.1,maxMs:21,gapsOver50Ms:2})
+  assert.deepEqual(out.enemyCoverage,{common:['bat','crystal-sentinel','golem'],nativePaired:['golem'],onlyBaseline:[],onlyCandidate:['berserker']})
+  assert.equal(out.manualReviewRequired,true)
+})
+test('refuse mismatched or incomplete timing, including shifted gameplay segments',()=>{
+  for(const patch of [{hero:'wizard'},{runMode:'quick'},{viewport:[844,390]},{dpr:2},
+    {startRunSeconds:7},{elapsedMs:19999},{elapsedMs:22000},{frames:0},{p95Ms:12},{maxMs:NaN},{gapsOver50Ms:1200}]){
+    assert.equal(comparePhoneReports(base,{...rig,...patch}).status,'not-comparable',JSON.stringify(patch))
+  }
+})
+test('URL rig flag alone is not evidence of an actual rig art comparison',()=>{
+  const noNative={...rig,livingArtSubmitted:{native:[],original:['bat','golem']}}
+  assert.equal(comparePhoneReports(base,noNative).status,'not-comparable')
+  const unmatched={...rig,livingArtSubmitted:{native:['shadow-assassin'],original:['bat','golem']}}
+  assert.equal(comparePhoneReports(base,unmatched).status,'not-comparable')
+  assert.equal(comparePhoneReports(rig,base).status,'not-comparable')
+})
+test('Pixi needs same backing size and biome, a clean off run, and real passes',()=>{
+  assert.equal(comparePixi({}).status,'comparable')
+  assert.equal(comparePixi({pixiPasses:0}).status,'not-comparable')
+  assert.equal(comparePixi({biome:2}).status,'not-comparable')
+  assert.equal(comparePixi({backingSize:[780,1687]}).status,'not-comparable')
+  assert.equal(comparePixi({}, {...pixi,canvasFallbacks:20}).status,'not-comparable')
+  assert.equal(comparePixi({canvasFallbacks:6}).status,'mixed-renderer')
+  assert.equal(comparePhoneReports({...base,pixiComparison:pixi},{...rig,pixiComparison:{...pixi,requested:true,pixiPasses:80}}).status,'not-comparable')
+})
+test('reject absent receipts and duplicate or malformed source counts',()=>{
+  assert.equal(comparePhoneReports(base,{...rig,livingArtSubmitted:null}).status,'not-comparable')
+  assert.equal(comparePhoneReports(base,{...rig,livingArtSubmitted:{original:['golem'],native:['golem','golem']}}).status,'not-comparable')
+  assert.equal(comparePixi({pixiPasses:2.5}).status,'not-comparable')
+  assert.equal(comparePixi({},null).status,'not-comparable')
+})
+
+test('CLI returns readable results and distinct exit codes without changing the receipts',()=>{
+  const dir=mkdtempSync(join(tmpdir(),'es4-phone-pair-'))
+  try {
+    const left=join(dir,'baseline.json'), right=join(dir,'candidate.json')
+    const cli=fileURLToPath(new URL('./es4-phone-perf-compare.mjs',import.meta.url))
+    const run=()=>spawnSync(process.execPath,[cli,left,right],{encoding:'utf8'})
+    writeFileSync(left,JSON.stringify(base))
+    writeFileSync(right,JSON.stringify(rig))
+    const matched=run()
+    assert.equal(matched.status,0)
+    assert.equal(JSON.parse(matched.stdout).delta.p95Ms,2.1)
+    writeFileSync(right,JSON.stringify({...rig,viewport:[393,844]}))
+    const shifted=run()
+    assert.equal(shifted.status,1)
+    assert.equal(JSON.parse(shifted.stdout).status,'not-comparable')
+    writeFileSync(right,'{malformed')
+    assert.equal(run().status,2)
+  } finally {
+    rmSync(dir,{recursive:true,force:true})
+  }
+})
