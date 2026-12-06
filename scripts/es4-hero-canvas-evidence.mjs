@@ -7,7 +7,7 @@ export const sha256 = bytes => createHash('sha256').update(bytes).digest('hex')
 
 // Only check the authored asset family. Do not accept arbitrary paths from a
 // manifest or from the browser as requests to the capture server.
-const manifestPath = /^\/docs\/art-review\/es4-hero-canvas\/(knight|ranger|wizard|shadowblade|spirit-summoner|crimson-paladin)\/(idle|run)-s\/manifest\.json$/
+const manifestPath = /^\/docs\/art-review\/es4-hero-canvas\/(knight|ranger|wizard|shadowblade|spirit-summoner|crimson-paladin)\/(?:idle|run|basic|q|dash|hurt|death|victory)-(?:e|se|s|sw|w|nw|n|ne)\/manifest\.json$/
 const assetName = /^(?:page-[0-9]+|idle-(?:fox|staff-glint|hand-fringe))\.webp$/
 const hex = /^[0-9a-f]{64}$/
 const revisionFormat = /^[0-9a-f]{40}$/
@@ -82,6 +82,28 @@ export function hasContinuousCycle(samples, count) {
       else if (++changes === count) return true
     }
     prior = sample
+  }
+  return false
+}
+
+/** One-shot actions finish on their last authored cel; they must not wrap.
+ *  Starting halfway through or reassembling cels across missed ticks does not pass. */
+export function hasContinuousAction(samples, count) {
+  if (!Number.isInteger(count) || count < 2) return false
+  let previous = null
+  let started = false
+  for (const sample of samples) {
+    if (!Number.isInteger(sample.tick) || !Number.isInteger(sample.index) ||
+        sample.index < 0 || sample.index >= count) {
+      previous = null
+      started = false
+      continue
+    }
+    if (!previous || sample.tick !== previous.tick + 1) started = false
+    if (sample.index === 0) started = true
+    else if (started && sample.index !== previous.index && sample.index !== previous.index + 1) started = false
+    if (started && sample.index === count - 1) return true
+    previous = sample
   }
   return false
 }

@@ -341,7 +341,7 @@ export function drawCharacter(
     const preparing = (anim.pose === 'idle' || anim.pose === 'run') && anim.actionPhase !== undefined &&
       previewBasicAttackAim(s, hero, factions) !== undefined
     const idleHeading = anim.pose === 'idle' ? canvasTravelHeading?.get(hero) : undefined
-    if (!preparing && canvasHeroReview.draw(ctx, s.heroId, anim, 0, 0, reduceFlashing, idleHeading)) {
+    if (!preparing && canvasHeroReview.draw(ctx, s.heroId, anim, 0, 0, reduceFlashing, idleHeading, hurt?.progress)) {
       ctx.restore()
       return
     }

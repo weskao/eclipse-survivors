@@ -231,18 +231,50 @@ describe('separate passive costume effects', () => {
 
 describe('ordinary Battle prewarm', () => {
   it('decodes one selected hero but never paints an unrelated exact facing', async () => {
-    const loadManifest = vi.fn(async () => manifest('knight'))
+    const loadManifest = vi.fn(async () => manifest('ranger'))
     const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage() })
     const { ctx, drawn } = createFakeCtx()
+    review.warm('ranger')
+    review.warm('ranger')
+    await settle()
+    expect(loadManifest).toHaveBeenCalledTimes(1)
+    expect(review.draw(ctx, 'ranger', { ...idle, direction: 0 }, 0, 0)).toBe(false)
+    expect(drawn).toHaveLength(0)
+    expect(review.draw(ctx, 'ranger', idle, 0, 0)).toBe(true)
+    expect(drawn).toHaveLength(1)
+  })
+  it('preloads one capped Knight reaction without evicting ordinary idle, and aborts both on clear', async () => {
+    const clips = new Map<string, AbortSignal>()
+    const hurtManifest = { ...manifest('knight'), pose: 'hurt',
+      pages: [{ file: 'page-0.webp', width: 1000, height: 1000 }],
+      frames: manifest('knight').frames.slice(0, 4),
+    }
+    const loadManifest = vi.fn(async (url: string, signal: AbortSignal) => {
+      clips.set(url, signal)
+      return url.includes('/hurt-s/') ? hurtManifest : manifest('knight')
+    })
+    const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage() })
+    const { ctx } = createFakeCtx()
+    const paint = vi.spyOn(ctx, 'drawImage')
+    const hurt: HeroAnimation = { ...idle, pose: 'hurt' }
     review.warm('knight')
     review.warm('knight')
     await settle()
-    expect(loadManifest).toHaveBeenCalledTimes(1)
-    expect(review.draw(ctx, 'knight', { ...idle, direction: 0 }, 0, 0)).toBe(false)
-    expect(drawn).toHaveLength(0)
+    expect(loadManifest).toHaveBeenCalledTimes(2)
+    expect(review.draw(ctx, 'knight', hurt, 0, 0)).toBe(false)
+    expect(review.draw(ctx, 'knight', hurt, 0, 0, false, 2, 1)).toBe(false)
+    expect(review.draw(ctx, 'knight', { ...hurt, direction: 1 }, 0, 0, false, 2, .5)).toBe(false)
     expect(review.draw(ctx, 'knight', idle, 0, 0)).toBe(true)
-    expect(drawn).toHaveLength(1)
+    for (const [index, phase] of [0, .25, .5, .75].entries()) {
+      expect(review.draw(ctx, 'knight', hurt, 0, 0, false, 2, phase)).toBe(true)
+      expect(paint.mock.lastCall?.slice(1, 5)).toEqual(hurtManifest.frames[index]?.rect)
+    }
+    expect(review.draw(ctx, 'knight', idle, 0, 0)).toBe(true)
+    expect(loadManifest).toHaveBeenCalledTimes(2)
+    review.clear()
+    expect([...clips.values()].map(signal => signal.aborted)).toEqual([true, true])
   })
+
 })
 
 describe('exact Crimson Paladin South run', () => {

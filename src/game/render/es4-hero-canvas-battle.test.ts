@@ -32,7 +32,7 @@ describe('intact Canvas Battle ownership', () => {
   it('never paints the legacy body over a successful Canvas crop, but restores it on a missing clip', () => {
     const { state, assets, art, ctx, drawn, painting, draw } = runningRanger()
     drawFrame(ctx, state, 1, assets)
-    expect(draw).toHaveBeenCalledExactlyOnceWith(ctx, 'ranger', expect.objectContaining({ pose: 'idle' }), 0, 0, false, undefined)
+    expect(draw).toHaveBeenCalledExactlyOnceWith(ctx, 'ranger', expect.objectContaining({ pose: 'idle' }), 0, 0, false, undefined, undefined)
     expect(drawn.filter(image => image === painting)).toHaveLength(1)
     expect(drawn).not.toContain(art.ranger)
 
@@ -50,18 +50,18 @@ describe('intact Canvas Battle ownership', () => {
     hero.vx = 0
     hero.vy = 160
     drawFrame(ctx, state, 1, assets)
-    expect(draw).toHaveBeenLastCalledWith(ctx, 'ranger', expect.objectContaining({ pose: 'run', direction: 2 }), 0, 0, false, undefined)
+    expect(draw).toHaveBeenLastCalledWith(ctx, 'ranger', expect.objectContaining({ pose: 'run', direction: 2 }), 0, 0, false, undefined, undefined)
 
     hero.moveAmount = 0
     hero.vy = 0
     hero.strike = .15
     hero.aimAngle = 0
     drawFrame(ctx, state, 1, assets)
-    expect(draw).toHaveBeenLastCalledWith(ctx, 'ranger', expect.objectContaining({ pose: 'attack', direction: 0 }), 0, 0, false, undefined)
+    expect(draw).toHaveBeenLastCalledWith(ctx, 'ranger', expect.objectContaining({ pose: 'attack', direction: 0 }), 0, 0, false, undefined, undefined)
 
     hero.strike = 0
     drawFrame(ctx, state, 1, assets)
-    expect(draw).toHaveBeenLastCalledWith(ctx, 'ranger', expect.objectContaining({ pose: 'idle', direction: 0 }), 0, 0, false, 2)
+    expect(draw).toHaveBeenLastCalledWith(ctx, 'ranger', expect.objectContaining({ pose: 'idle', direction: 0 }), 0, 0, false, 2, undefined)
   })
 
   it('keeps the original ranged preparation for a real target and clears on leaving or reduced motion', () => {

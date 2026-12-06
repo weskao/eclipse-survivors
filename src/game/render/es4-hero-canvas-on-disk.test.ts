@@ -9,7 +9,7 @@ import { createFakeCtx } from './fakes'
 const roster = ['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'] as const
 const runners = ['knight', 'ranger', 'wizard', 'spirit-summoner', 'crimson-paladin'] as const
 const paths = [...roster.map(hero => [hero, 'idle', 8] as const),
-  ...runners.map(hero => [hero, 'run', 10] as const)]
+  ...runners.map(hero => [hero, 'run', 10] as const), ['knight', 'hurt', 4] as const]
 
 function sha(file: Buffer) {
   return createHash('sha256').update(file).digest('hex')
@@ -41,10 +41,10 @@ describe('authored Canvas Battle source manifests', () => {
       const { ctx } = createFakeCtx()
       const paint = vi.spyOn(ctx, 'drawImage')
       const motion: HeroAnimation = { pose, direction: 2, frame: 0, count, phase: 0, reducedMotion: false }
-      await vi.waitFor(() => expect(review.draw(ctx, hero, motion, 0, 0)).toBe(true))
+      await vi.waitFor(() => expect(review.draw(ctx, hero, motion, 0, 0, false, 2, pose === 'hurt' ? 0 : undefined)).toBe(true))
       for (let frame = 0; frame < count; frame++) {
         paint.mockClear()
-        expect(review.draw(ctx, hero, { ...motion, frame }, 0, 0)).toBe(true)
+        expect(review.draw(ctx, hero, { ...motion, frame }, 0, 0, false, 2, pose === 'hurt' ? (frame + .5) / count : undefined)).toBe(true)
         const base = paint.mock.calls.filter(args => args.length === 9)
         const { page, rect, anchor } = index.frames[frame], k = index.scale
         expect(base).toHaveLength(1)

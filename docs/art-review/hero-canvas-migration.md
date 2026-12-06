@@ -190,3 +190,20 @@ pixels (the ordinary run reference is about 115–126). Transparent seams are
 stock source margins, not scaling or body cropping. Both ordinary Chromium
 profiles observed all ten exact cels in Battle. An uninterrupted run cycle
 and real device/visual acceptance remain pending.
+
+Knight's South hurt clip is four separately painted, full-character frames.
+It uses the existing short recoil clock only after real damage, not the
+longer invulnerability timer. The authored feet stay on the same ground
+anchor and its anatomical crown-to-sole envelope measures about 128–132
+CSS pixels, below the ordinary 134-pixel actor bounds. No collision, damage,
+or invulnerability values change. An isolated early-load lane is limited to
+4.5 MiB of decoded recoil art; one locomotion clip remains capped at 12 MiB.
+Leaving Battle or enabling reduced motion clears both lanes.
+
+To repeat the normal-hit check, point
+`node scripts/es4-hero-canvas-hurt-browser.mjs` at the loopback game using
+`PREVIEW_URL`. It steers with normal keys or touch, requires real HP loss,
+then checks all four exact crops and the fixed ground anchor. Desktop and
+portrait Chromium both observed the uninterrupted four-cel sequence.
+Unlike a loop, it must start at cel 0 and finish at cel 3 without wrapping.
+Physical device and identity/scale reviews are still separate.
