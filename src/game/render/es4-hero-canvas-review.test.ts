@@ -60,6 +60,61 @@ describe('DEV exact whole-frame Canvas review', () => {
     expect(status()).toBe('unavailable')
   })
 
+  it('warms an exact terminal clip and adopts it without another decode at the outcome', async () => {
+    const loadManifest = vi.fn(async () => ({ ...manifest(), pose: 'death', direction: 4 }))
+    const loadPage = vi.fn(async () => fakeImage())
+    const review = createHeroCanvasReview({ loadManifest, loadPage }, [{ heroId: 'wizard', pose: 'death', direction: 4 }])
+    review.primeTerminal?.('knight', 'death', 4)
+    review.primeTerminal?.('wizard', 'victory', 4)
+    review.primeTerminal?.('wizard', 'death', 5)
+    expect(loadManifest).not.toHaveBeenCalled()
+    review.primeTerminal?.('wizard', 'death', 4)
+    review.primeTerminal?.('wizard', 'death', 4)
+    await settle()
+    expect(loadManifest).toHaveBeenCalledTimes(1)
+    expect(loadPage).toHaveBeenCalledTimes(2)
+    const state = review.prepareTerminal?.('wizard', 'death', 4)!
+    expect(state()).toBe('ready')
+    expect(loadManifest).toHaveBeenCalledExactlyOnceWith(
+      '/docs/art-review/es4-hero-canvas/wizard/death-w/manifest.json', expect.any(AbortSignal))
+    expect(loadPage).toHaveBeenCalledTimes(2)
+    review.clear()
+    expect(state()).toBe('unavailable')
+  })
+
+  it('evicts speculative terminal textures before they can displace live motion', async () => {
+    const fixture = (pose: string, direction: number, num: number, onePage = false) => ({
+      ...manifest(), pose, direction,
+      pages: ['page-0.webp', ...onePage ? [] : ['page-1.webp']].map(file => ({ file, width: 1200, height: 1200 })),
+      frames: Array.from({ length: num }, (_, index) => ({
+        page: onePage ? 0 : Math.floor(index / 4), rect: [index % 4 * 100, onePage && index >= 4 ? 100 : 0, 100, 100],
+        anchor: [50, 100],
+      })),
+    })
+    const loadManifest = vi.fn(async (url: string) => url.includes('death-s') ? fixture('death', 2, 8)
+      : url.includes('dash-e') ? fixture('dash', 0, 6, true) : fixture('idle', 2, 8))
+    const loadPage = vi.fn(async (_: string, __: AbortSignal) => fakeImage(1200, 1200))
+    const review = createHeroCanvasReview({ loadManifest, loadPage }, [{ heroId: 'wizard', pose: 'death', direction: 2 }])
+    const { ctx } = createFakeCtx()
+    expect(review.draw(ctx, 'wizard', idle, 0, 0)).toBe(false)
+    await settle()
+    review.primeTerminal?.('wizard', 'death', 2)
+    await settle()
+    const terminal = loadPage.mock.calls.filter(([url]) => url.includes('death-s'))
+    expect(terminal).toHaveLength(2)
+    expect(terminal.every(([, signal]) => !signal.aborted)).toBe(true)
+    review.primeDash?.('wizard', 0)
+    await settle()
+    expect(terminal.every(([, signal]) => signal.aborted)).toBe(true)
+    expect(loadPage.mock.calls.filter(([url]) => url.includes('dash-e'))).toHaveLength(1)
+    expect(review.draw(ctx, 'wizard', idle, 0, 0)).toBe(true)
+    const ready = review.prepareTerminal?.('wizard', 'death', 2)!
+    await settle()
+    expect(ready()).toBe('ready')
+    expect(loadManifest.mock.calls.filter(([url]) => url.includes('death-s'))).toHaveLength(1)
+    expect(loadPage.mock.calls.filter(([url]) => url.includes('death-s'))).toHaveLength(4)
+  })
+
   it('makes a mismatched terminal manifest unavailable without decoding an image', async () => {
     const loadPage = vi.fn(async () => fakeImage())
     const review = createHeroCanvasReview({ loadManifest: async () => manifest(), loadPage },

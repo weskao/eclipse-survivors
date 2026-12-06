@@ -569,5 +569,8 @@ immediately. The ordinary result dialog may wait for its registered intact
 Battle sequence, driven by the existing frame loop at 0.8 s for death and
 1.2 s for victory. Missing registrations are immediate; reduced motion,
 a hidden tab, incompatible art, a missed draw, or decode taking 180 ms
-stops the presentation and reveals the result. No terminal clip is
-registered yet, so the current result flow is unchanged.
+stops the presentation and reveals the result. While a real
+hero is at low health, the renderer can preload an exact registered defeat
+clip in unused Canvas texture capacity. Real run, dash and recoil art take
+priority, and the decoded memory cap is unchanged. No terminal clip is registered yet, so the current result flow
+is unchanged.

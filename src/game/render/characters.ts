@@ -342,6 +342,11 @@ export function drawCharacter(
   }
   if (import.meta.env.DEV && hero && anim && canvasHeroReview) {
     // Pending idle art must not hide the bow/charge telegraph for a real target.
+    if (s.mode === 'play' && hero.hp > 0 && hero.hp <= hero.max * .38) {
+      // Opportunistic only; live motion always owns Canvas image capacity.
+      // The last drawn heading still selects the genuine terminal clip.
+      canvasHeroReview.primeTerminal?.(s.heroId, 'death', anim.direction)
+    }
     if (anim.pose === 'run') {
       canvasTravelHeading?.set(hero, anim.direction)
       if (s.mode === 'play') canvasHeroReview.primeDash?.(s.heroId, anim.direction)

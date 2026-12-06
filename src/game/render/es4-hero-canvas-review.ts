@@ -19,7 +19,7 @@ type Cosmetic = ReviewPage & {
   offset?: Point
   sockets?: Point[]
 }
-type ReviewClip = { scale: number; pages: ReviewPage[]; frames: ReviewFrame[]; cosmetics: Cosmetic[] }
+type ReviewClip = { scale: number; pages: ReviewPage[]; frames: ReviewFrame[]; cosmetics: Cosmetic[]; decodedBytes: number }
 const foxFile = 'idle-fox.webp'
 const hurtFamiliarFile = 'hurt-familiar.webp'
 const wizardFiles = new Set(['idle-staff-glint.webp', 'idle-hand-fringe.webp'])
@@ -118,6 +118,7 @@ const hurtDecodedBudget = 4.5 * 1024 * 1024
 // Opt-in only while a registered hero heads toward the authored dash direction.
 // One set at a time; total review-owned art never exceeds 24 MiB.
 const dashDecodedBudget = 7.5 * 1024 * 1024
+const totalDecodedBudget = decodedBudget + hurtDecodedBudget + dashDecodedBudget
 const pageName = /^page-(?:0|[1-9][0-9]{0,2})\.webp$/
 
 export type TerminalCanvasClip = { readonly heroId: HeroId; readonly pose: TerminalPose; readonly direction: number }
@@ -137,6 +138,8 @@ export interface HeroCanvasReview {
   /** Warm a possible recoil from real travel, even during the basic-attack overlay. */
   primeHurt?(heroId: HeroId, direction: number): void
   interruptBasic?(): void
+  /** Preload a terminal action using only otherwise unused Canvas memory. */
+  primeTerminal?(heroId: HeroId, pose: TerminalPose, direction: number): void
   /** Called only after a genuine outcome and for the last visible body heading. */
   prepareTerminal?(heroId: HeroId, pose: TerminalPose, direction: number): TerminalReadiness | undefined
   /** XYZ-independent Canvas draw; x/y may be zero in the actor's local context. */
@@ -261,7 +264,7 @@ function prepareClip(raw: unknown, heroId: HeroId, spec: ClipSpec): ReviewClip |
       }
     }
   }
-  return { scale, pages, frames, cosmetics }
+  return { scale, pages, frames, cosmetics, decodedBytes: bytes }
 }
 
 function frameIndex(anim: HeroAnimation, frames: number): number | undefined {
@@ -292,11 +295,13 @@ function paintCosmetics(ctx: Ctx2D, clip: ReviewClip, images: readonly HTMLImage
 export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO,
   terminalClips: readonly TerminalCanvasClip[] = authoredTerminalClips): HeroCanvasReview {
   type Ready = { clip: ReviewClip; images: readonly HTMLImageElement[]; cosmetics: readonly HTMLImageElement[] }
-  type Attempt = { controller: AbortController; ready?: Ready }
+  type Attempt = { controller: AbortController; ready?: Ready; bytes?: number }
   type Selection = { heroId: HeroId; spec: ClipSpec; attempt?: Attempt }
   let selected: Selection | undefined
   let hurtReadyLane: Selection | undefined
   let dashReadyLane: Selection | undefined
+  type WarmTerminal = { heroId: HeroId; spec: ClipSpec; controller: AbortController; manifest: Promise<unknown>; selection?: Selection }
+  let warmTerminal: WarmTerminal | undefined
   let currentHurt: { spec?: ClipSpec; accepted: boolean; phase: number } | undefined
   let currentDash: { spec?: ClipSpec; accepted: boolean; phase: number } | undefined
   let currentQ: { accepted: boolean; lastPhase: number } | undefined
@@ -305,11 +310,29 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO,
   function cancel(previous: Selection | undefined): void {
     if (previous?.attempt) {
       previous.attempt.ready = undefined
+      previous.attempt.bytes = undefined
       previous.attempt.controller.abort()
     }
   }
 
+  function clearWarm(): void {
+    cancel(warmTerminal?.selection)
+    warmTerminal?.controller.abort()
+    warmTerminal = undefined
+  }
+
+  function terminalSpec(heroId: HeroId, pose: TerminalPose, direction: number): ClipSpec | undefined {
+    const slug = compass[direction]
+    if (slug && terminalClips.some(clip => clip.heroId === heroId && clip.pose === pose && clip.direction === direction))
+      return { folder: `${pose}-${slug}`, pose, direction, frames: 8, clearance: 0 }
+  }
+
+  function folder(heroId: HeroId, spec: ClipSpec): string {
+    return `/docs/art-review/es4-hero-canvas/${heroId}/${spec.folder}/`
+  }
+
   function clear(): void {
+    clearWarm()
     cancel(selected)
     cancel(hurtReadyLane)
     cancel(dashReadyLane)
@@ -322,18 +345,35 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO,
     currentBasic = undefined
   }
 
-  function load(selection: Selection): void {
+  function load(selection: Selection, warm?: WarmTerminal): void {
     const controller = new AbortController()
     const attempt: Attempt = { controller }
     selection.attempt = attempt
     const { signal } = controller
-    const dir = `/docs/art-review/es4-hero-canvas/${selection.heroId}/${selection.spec.folder}/`
-    const current = () => (selected === selection || hurtReadyLane === selection || dashReadyLane === selection) && !signal.aborted
+    const dir = folder(selection.heroId, selection.spec)
+    if (warm) signal.addEventListener('abort', () => warm.controller.abort(), { once: true })
+    const current = () => (selected === selection || hurtReadyLane === selection || dashReadyLane === selection ||
+      warmTerminal?.selection === selection) && !signal.aborted
     void (async () => {
-      const raw = await io.loadManifest(dir + 'manifest.json', signal)
+      const primed = warm ? await warm.manifest : undefined
+      if (!current()) return
+      const raw = primed ?? await io.loadManifest(dir + 'manifest.json', signal)
       if (!current()) return
       const clip = prepareClip(raw, selection.heroId, selection.spec)
       if (!clip) { controller.abort(); return }
+      const active = [selected, hurtReadyLane, dashReadyLane]
+        .reduce((sum, other) => sum + (other !== selection ? other?.attempt?.bytes ?? 0 : 0), 0)
+      const upcoming = warmTerminal?.selection
+      if (selection === upcoming) {
+        // A speculative decode must never consume a capacity reserved by
+        // live motion. Keep its metadata for a cold, bounded terminal retry.
+        if (active + clip.decodedBytes > totalDecodedBudget) return
+      } else if (active + clip.decodedBytes + (upcoming?.attempt?.bytes ?? 0) > totalDecodedBudget) {
+        // Any actual action can evict the speculative terminal pages.
+        cancel(upcoming)
+        if (warmTerminal) warmTerminal.selection = undefined
+      }
+      attempt.bytes = clip.decodedBytes
       // Pages load only after the first exact clip request. Publish them as
       // one set so an eight-frame cycle cannot flash fallback at a page boundary.
       const loadImage = async (page: ReviewPage) => {
@@ -375,13 +415,30 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO,
   return {
     clear,
     interruptBasic() { currentBasic = undefined },
+    primeTerminal(heroId, pose, direction) {
+      const spec = terminalSpec(heroId, pose, direction)
+      if (!spec || warmTerminal?.heroId === heroId && warmTerminal.spec.folder === spec.folder) return
+      clearWarm()
+      const controller = new AbortController()
+      const manifest = io.loadManifest(folder(heroId, spec) + 'manifest.json', controller.signal).catch(() => undefined)
+      const selection: Selection = { heroId, spec }
+      warmTerminal = { heroId, spec, controller, manifest, selection }
+      load(selection, warmTerminal)
+    },
     prepareTerminal(heroId, pose, direction) {
-      const slug = compass[direction]
-      if (!slug || !terminalClips.some(clip => clip.heroId === heroId && clip.pose === pose && clip.direction === direction))
-        return
+      const spec = terminalSpec(heroId, pose, direction)
+      if (!spec) return
+      const warm = warmTerminal?.heroId === heroId && warmTerminal.spec.folder === spec.folder ? warmTerminal : undefined
+      if (warm) warmTerminal = undefined
       clear()
-      const lane = selectMain(heroId, { folder: `${pose}-${slug}`, pose, direction, frames: 8, clearance: 0 })
-      load(lane)
+      const carried = warm?.selection
+      const reusable = carried?.attempt?.bytes && !carried.attempt.controller.signal.aborted
+      const lane = reusable ? carried : selectMain(heroId, spec)
+      if (reusable) selected = carried
+      else {
+        cancel(carried)
+        load(lane, warm)
+      }
       return () => selected !== lane || !lane.attempt || lane.attempt.controller.signal.aborted
         ? 'unavailable' : lane.attempt.ready ? 'ready' : 'loading'
     },
