@@ -332,7 +332,7 @@
       ],
       "rect": [
         686,
-        383,
+        4,
         196,
         341
       ]
@@ -947,8 +947,8 @@
         67.78534923339012
       ],
       "rect": [
-        674,
-        900,
+        911,
+        683,
         158,
         173
       ]
@@ -1256,7 +1256,7 @@
       ],
       "rect": [
         890,
-        383,
+        4,
         209,
         322
       ]
@@ -1872,7 +1872,7 @@
       ],
       "rect": [
         674,
-        732,
+        683,
         229,
         160
       ]
@@ -2157,32 +2157,340 @@
       },
       "origin": [
         179.0,
-        15.0
+        67.62944162436548
       ],
       "sourceCrop": [
         0,
-        0,
+        72,
         298,
         394
       ],
       "authoredPixels": [
         298,
-        394
+        322
       ],
-      "sourcePngSha256": "ca2fb06b5606425996db34b12b026ca503b9e9ac7b66df5eed482df45d52dc12",
+      "sourcePngSha256": "1268ac7bfa7c04a5a955cf3b14a82c5617ab8181aae4f4fe43a7cb38e4feefcd",
       "sourcePngDimensions": [
         298,
         394
       ],
       "drawSize": [
         185.0,
-        288.0
+        235.37055837563452
+      ],
+      "rect": [
+        686,
+        353,
+        298,
+        322
+      ]
+    },
+    {
+      "name": "head",
+      "parent": 6,
+      "role": "head",
+      "pivot": [
+        274,
+        86
+      ],
+      "side": 0,
+      "motion": 0.15,
+      "origin": [
+        233.63087248322148,
+        15.0
+      ],
+      "drawSize": [
+        79.46308724832215,
+        72.36548223350253
+      ],
+      "angles": {
+        "run": [
+          [
+            0,
+            -0.054
+          ],
+          [
+            0.125,
+            -0.081
+          ],
+          [
+            0.25,
+            -0.099
+          ],
+          [
+            0.375,
+            -0.09
+          ],
+          [
+            0.5,
+            -0.063
+          ],
+          [
+            0.625,
+            -0.0405
+          ],
+          [
+            0.75,
+            -0.0315
+          ],
+          [
+            0.875,
+            -0.0405
+          ],
+          [
+            1,
+            -0.054
+          ]
+        ],
+        "attack": [
+          [
+            0,
+            -0.0491
+          ],
+          [
+            0.075,
+            -0.0589
+          ],
+          [
+            0.16,
+            -0.0574
+          ],
+          [
+            0.27,
+            -0.0504
+          ],
+          [
+            0.42,
+            -0.0347
+          ],
+          [
+            0.6,
+            -0.0147
+          ],
+          [
+            0.81,
+            -0.0055
+          ],
+          [
+            1,
+            -0.0
+          ]
+        ],
+        "special": [
+          [
+            0,
+            0.0063
+          ],
+          [
+            0.085,
+            0.0224
+          ],
+          [
+            0.19,
+            0.0281
+          ],
+          [
+            0.32,
+            -0.0077
+          ],
+          [
+            0.46,
+            -0.0446
+          ],
+          [
+            0.64,
+            -0.0376
+          ],
+          [
+            0.82,
+            -0.0154
+          ],
+          [
+            1,
+            -0.0
+          ]
+        ],
+        "windup": [
+          [
+            0,
+            0.0
+          ],
+          [
+            0.18,
+            0.0063
+          ],
+          [
+            0.46,
+            0.0153
+          ],
+          [
+            0.77,
+            0.0266
+          ],
+          [
+            1,
+            0.0319
+          ]
+        ],
+        "hold": [
+          [
+            0,
+            0.0319
+          ],
+          [
+            0.5,
+            0.0007
+          ],
+          [
+            1,
+            -0.036
+          ]
+        ],
+        "dash": [
+          [
+            0,
+            0.0
+          ],
+          [
+            0.115,
+            -0.0234
+          ],
+          [
+            0.31,
+            -0.0558
+          ],
+          [
+            0.465,
+            -0.065
+          ],
+          [
+            0.61,
+            -0.065
+          ],
+          [
+            0.8,
+            -0.0477
+          ],
+          [
+            1,
+            0.0
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            0.0234
+          ],
+          [
+            0.075,
+            0.0527
+          ],
+          [
+            0.148,
+            0.065
+          ],
+          [
+            0.216,
+            0.065
+          ],
+          [
+            0.302,
+            0.065
+          ],
+          [
+            0.386,
+            0.0203
+          ],
+          [
+            0.4375,
+            0.0
+          ],
+          [
+            1,
+            0.0
+          ]
+        ],
+        "death": [
+          [
+            0,
+            0.0234
+          ],
+          [
+            0.117,
+            0.065
+          ],
+          [
+            0.262,
+            0.065
+          ],
+          [
+            0.45,
+            0.065
+          ],
+          [
+            0.67,
+            0.065
+          ],
+          [
+            0.85,
+            0.065
+          ],
+          [
+            1,
+            0.065
+          ]
+        ],
+        "victory": [
+          [
+            0,
+            -0.0095
+          ],
+          [
+            0.117,
+            -0.0221
+          ],
+          [
+            0.262,
+            -0.0365
+          ],
+          [
+            0.45,
+            -0.0477
+          ],
+          [
+            0.67,
+            -0.0333
+          ],
+          [
+            0.85,
+            -0.0153
+          ],
+          [
+            1,
+            -0.0095
+          ]
+        ]
+      },
+      "sourceCrop": [
+        88,
+        0,
+        216,
+        99
+      ],
+      "authoredPixels": [
+        128,
+        99
+      ],
+      "sourcePngSha256": "4c61810e9eb6ed874154b7f57085cfaf27e289e4f047b3cdd41d8ef4af9c9aec",
+      "sourcePngDimensions": [
+        298,
+        394
       ],
       "rect": [
         380,
-        4,
-        298,
-        394
+        383,
+        128,
+        99
       ]
     },
     {
@@ -2803,7 +3111,7 @@
     },
     {
       "name": "near-dagger",
-      "parent": 11,
+      "parent": 12,
       "role": "weapon",
       "pivot": [
         357,
@@ -2835,7 +3143,7 @@
         135.0
       ],
       "rect": [
-        686,
+        380,
         4,
         298,
         371
@@ -3073,7 +3381,7 @@
     },
     {
       "name": "near-forearm",
-      "parent": 8,
+      "parent": 9,
       "role": "forearm",
       "pivot": [
         338,
@@ -3085,7 +3393,7 @@
         "run": [
           [
             0,
-            -0.08
+            -0.12
           ],
           [
             0.125,
@@ -3093,31 +3401,31 @@
           ],
           [
             0.25,
-            -0.15
+            -0.12
           ],
           [
             0.375,
-            -0.065
+            -0.15
           ],
           [
             0.5,
-            0.02
+            -0.2
           ],
           [
             0.625,
-            0.035
+            -0.21
           ],
           [
             0.75,
-            0.04
+            -0.18
           ],
           [
             0.875,
-            -0.035
+            -0.15
           ],
           [
             1,
-            -0.08
+            -0.12
           ]
         ],
         "attack": [
@@ -3381,7 +3689,7 @@
     },
     {
       "name": "near-dagger-grip",
-      "parent": 10,
+      "parent": 11,
       "role": "weapon",
       "pivot": [
         357,
@@ -3628,12 +3936,50 @@
             1,
             0.144
           ]
+        ],
+        "run": [
+          [
+            0,
+            0.037
+          ],
+          [
+            0.125,
+            -0.0666
+          ],
+          [
+            0.25,
+            -0.0962
+          ],
+          [
+            0.375,
+            -0.0296
+          ],
+          [
+            0.5,
+            0.074
+          ],
+          [
+            0.625,
+            0.1332
+          ],
+          [
+            0.75,
+            0.148
+          ],
+          [
+            0.875,
+            0.1036
+          ],
+          [
+            1,
+            0.037
+          ]
         ]
       }
     },
     {
       "name": "far-forearm",
-      "parent": 12,
+      "parent": 13,
       "role": "forearm",
       "pivot": [
         252,
@@ -3869,12 +4215,50 @@
             1,
             -0.1
           ]
+        ],
+        "run": [
+          [
+            0,
+            -0.32
+          ],
+          [
+            0.125,
+            -0.33
+          ],
+          [
+            0.25,
+            -0.3
+          ],
+          [
+            0.375,
+            -0.27
+          ],
+          [
+            0.5,
+            -0.24
+          ],
+          [
+            0.625,
+            -0.23
+          ],
+          [
+            0.75,
+            -0.24
+          ],
+          [
+            0.875,
+            -0.27
+          ],
+          [
+            1,
+            -0.32
+          ]
         ]
       }
     },
     {
       "name": "far-dagger-grip",
-      "parent": 13,
+      "parent": 14,
       "role": "weapon",
       "pivot": [
         236,
@@ -3901,6 +4285,17 @@
       "pivot": [
         224,
         525
+      ],
+      "side": 1,
+      "motion": 0
+    },
+    {
+      "name": "far-dagger",
+      "parent": 15,
+      "role": "weapon",
+      "pivot": [
+        236,
+        307
       ],
       "side": 1,
       "motion": 0
@@ -4106,7 +4501,7 @@
       448,
       448
     ],
-    "weaponHandedness": "Independent anatomically right near dagger in visible glove socket from the exact rear diagonal. Far dagger and forearm do not paint, matching canonical cape occlusion, but retain joints.",
+    "weaponHandedness": "Independent anatomically right near dagger in visible glove socket from the exact rear diagonal. The far elbow, grip and rigid dagger retain transform-only joints behind the cape.",
     "preRunIdleAtlasSha256": "4b4d3f323786ab6e3ef9ed16cfd75fa75449890e0a93af0028abbc1b0f3eea53",
     "referenceRun": {
       "atlas": {
@@ -4120,7 +4515,7 @@
       "role": "Exact-direction motion timing and palette reference. Runtime atlas still retains the original approved idle cape occlusion."
     },
     "restReconstruction": "Each original full leg reproduced the exact alpha and visible RGBA of its set of new native layers at rest before encoding. Underlap is kept only in fully opaque source areas. Original geometry, colors, weapon and hood retain the approved idle character identity.",
-    "runReview": "Motion remains a development review. Explicit independent thigh→shin→boot→ground-contact bones, authored cycle at 9 normalized phases. Leg and cape follow actual directional input; offhand cloth occlusion remains. Unsupported directions and action still fall back.",
+    "runReview": "Independent head counter-rotation and alternating arm tracks for both grip chains. Original native knee-to-boot art, ground contacts and far arm occlusion are retained. QA_PENDING.",
     "preActionManifestSha256": "fccf2f98dcff7e40c9af5ced1928c53dc5906833660aaa24d86bc10f6f1f6d18",
     "preActionAtlasSha256": "2e65ca32cd11f294fc950ffb5df404b313a71415a2bd07e05b411886e319177d",
     "actionReview": "Exact northeast rear-diagonal basic extends the original right near dagger in a quick forward cut. Q sinks into a narrower knee tuck, raises the same visible blade above its basic line and rotates through a longer rising cut with delayed cape recoil. The independent left far elbow and grip articulate behind the cape, and the canonical off-hand blade remains occluded; no second drawing, blade copy or reflected prop is introduced. Original native pixels, idle and run are unchanged. All live hit, Q stealth, cooldown and independent effect systems remain engine-owned. No baked effects. QA_PENDING.",
@@ -4156,7 +4551,58 @@
         "evidence": "Exact atlas and pose track fingerprints verified in actual Battle on guarded desktop and portrait WebKit. No production promotion."
       }
     ],
-    "attackRev": "QA class weapon: planted native grip, timed alternate dagger contact and recoil"
+    "attackRev": "QA class weapon: planted native grip, timed alternate dagger contact and recoil",
+    "hoodSeparation": {
+      "sourceWebp": "docs/art-review/hero-batch-104/ne-hood-torso.webp",
+      "sourceWebpSha256": "202d36b88a86b3f51d9122093dbff0a7a91233f859d572fedefebf5b5e4b850e",
+      "sourceCrop": [
+        12,
+        12,
+        310,
+        406
+      ],
+      "seamInCropPixels": [
+        [
+          0,
+          62
+        ],
+        [
+          70,
+          72
+        ],
+        [
+          88,
+          91
+        ],
+        [
+          113,
+          98
+        ],
+        [
+          152,
+          99
+        ],
+        [
+          188,
+          92
+        ],
+        [
+          209,
+          84
+        ],
+        [
+          226,
+          63
+        ],
+        [
+          297,
+          62
+        ]
+      ],
+      "opaqueOverlapPixelsEachSide": 13,
+      "previousAtlasSha256": "2e65ca32cd11f294fc950ffb5df404b313a71415a2bd07e05b411886e319177d",
+      "processing": "Native integer mask on the original unreflected hood-and-torso crop. Both layers retain a fully opaque seam underlap; their rest composite matches the original alpha and visible RGB before encoding. Other parts retain the previous atlas crops without resizing."
+    }
   },
   "atlas": [
     1103,
@@ -4164,7 +4610,7 @@
   ],
   "integrity": {
     "conversion": "Polytool bare towebp (lossy color, exact decoded alpha)",
-    "stagingPngSha256": "8869e5f2d12e166e4abe1681fccad924af572b7e36b05bae4134842d699df86f",
+    "stagingPngSha256": "c0cc62b06ed74a33d26897b9a305796963715d6ea0020b22e1da77c4b27c68e4",
     "rgbaMode": "RGBA",
     "alphaBounds": [
       4,
@@ -4172,9 +4618,9 @@
       1099,
       1096
     ],
-    "decodedAlphaSha256": "89cec4fd974ce660334006c021984faecde0c1ff76fc61043df2fb34e69e0fcb",
+    "decodedAlphaSha256": "0ff2bf2eb41b63f0f41775b93d8a17b606a1e1b9f344ea9a3e506b80b64248e3",
     "decodedAtlasBytes": 4853200,
-    "webpSha256": "2e65ca32cd11f294fc950ffb5df404b313a71415a2bd07e05b411886e319177d",
-    "webpBytes": 212294
+    "webpSha256": "240cd5d842704667f7a353dfc6e95ec811777b7fc7bf89ed021a124e03b4ea15",
+    "webpBytes": 210164
   }
 }
