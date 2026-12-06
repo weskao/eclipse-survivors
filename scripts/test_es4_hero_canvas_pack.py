@@ -1,8 +1,10 @@
+import tempfile
 import unittest
+from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
-from es4_hero_canvas_pack import arrange, GUTTER
+from es4_hero_canvas_pack import arrange, crop_and_anchor, pack, GUTTER
 
 
 class TestCanvasPagePacking(unittest.TestCase):
@@ -31,3 +33,24 @@ class TestCanvasPagePacking(unittest.TestCase):
             arrange([(Image.new("RGBA", (640, 400)), [10, 15], {})] * 2)
         with self.assertRaisesRegex(ValueError, "12 MiB"):
             arrange([(Image.new("RGBA", (620, 870)), [10, 15], {})] * 8)
+
+    def test_run_and_dash_keep_airborne_ground_anchor_below_painted_boot(self):
+        cel = Image.new("RGBA", (400, 620))
+        ImageDraw.Draw(cel).rectangle((40, 30, 350, 540), fill=(110, 20, 61, 255))
+        for pose in ("run", "dash"):
+            crop, anchor = crop_and_anchor(cel, [170, 580], .25, pose)
+            self.assertEqual(crop, (40, 30, 351, 541))
+            self.assertEqual(anchor, [130, 550])
+            self.assertGreater(anchor[1], crop[3] - crop[1])
+        with self.assertRaisesRegex(ValueError, "ground clearance"):
+            crop_and_anchor(cel, [170, 580], .25, "idle")
+        with self.assertRaisesRegex(ValueError, "original cell"):
+            crop_and_anchor(cel, [170, 700], .25, "run")
+
+    def test_incomplete_nine_cel_run_cannot_create_a_runtime_candidate(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "out"
+            with self.assertRaisesRegex(ValueError, "run requires 10 complete drawings"):
+                pack({"heroId": "crimson-paladin", "pose": "run", "direction": 2,
+                      "scale": .2, "frames": [{} for _ in range(9)]}, output, "does-not-run")
+            self.assertFalse(output.exists())

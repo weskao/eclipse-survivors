@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pack eight intact source drawings into bounded DEV Canvas review pages."""
+"""Pack intact native source drawings into bounded DEV Canvas review pages."""
 
 import argparse
 import hashlib
@@ -16,6 +16,9 @@ ALPHA_FLOOR = 5
 PAGE_LIMIT = 1280
 DECODED_LIMIT = 12 * 1024 ** 2
 HEROES = {"knight", "ranger", "wizard", "shadowblade", "spirit-summoner", "crimson-paladin"}
+FRAME_COUNTS = {"idle": 8, "run": 10, "basic": 12, "q": 12, "dash": 6,
+                "hurt": 4, "death": 8, "victory": 8}
+MAX_GROUND_GAP_CSS = 36
 ALPHA_THRESHOLD = [255 if value > ALPHA_FLOOR else 0 for value in range(256)]
 
 
@@ -51,9 +54,32 @@ def arrange(clips):
     return sheets, decoded
 
 
+def crop_and_anchor(cell, original_anchor, scale, pose):
+    bbox = cell.getchannel("A").point(ALPHA_THRESHOLD).getbbox()
+    require(bbox is not None, "frame has no painted canvas")
+    l, t, r, b = bbox
+    w, h = cell.size
+    require(min(l, t, w - r, h - b) >= 2, "painted content touches source margin")
+    ax, ay = original_anchor
+    require(all(isinstance(v, (int, float)) and math.isfinite(v) for v in (ax, ay)),
+            "anatomical anchor must be finite")
+    require(l <= ax <= r and t <= ay <= h, "anatomical anchor must lie in the original cell")
+    # The semantic ground point for a genuinely airborne cel is below the
+    # painted silhouette. Keep it, instead of snapping the boots down.
+    gap = (ay - b) * scale
+    require(gap <= (MAX_GROUND_GAP_CSS if pose in {"run", "dash"} else 0),
+            "anatomical anchor exceeds the supported ground clearance")
+    return bbox, [round(ax - l, 4), round(ay - t, 4)]
+
+
 def pack(spec, output, encoder):
     require(spec["heroId"] in HEROES, "hero is not in the current review scope")
-    require(len(spec["frames"]) == 8, "South idle requires eight complete drawings")
+    pose = spec.get("pose", "idle")
+    direction = spec.get("direction", 2)
+    require(pose in FRAME_COUNTS and type(direction) is int and 0 <= direction < 8,
+            "expected a supported action and an exact facing octant")
+    require(len(spec["frames"]) == FRAME_COUNTS[pose],
+            f"{pose} requires {FRAME_COUNTS[pose]} complete drawings")
     scale = spec["scale"]
     require(isinstance(scale, (int, float)) and math.isfinite(scale) and 0 < scale <= 1 / 3,
             "use one validated native 3× source scale for all frames")
@@ -76,20 +102,14 @@ def pack(spec, output, encoder):
                 x >= 0 and y >= 0 and w > 0 and h > 0 and x + w <= sheet.width and y + h <= sheet.height,
                 "frame lies outside its original source")
         cell = sheet.crop((x, y, x + w, y + h))
-        bbox = cell.getchannel("A").point(ALPHA_THRESHOLD).getbbox()
-        require(bbox is not None, "frame has no painted canvas")
+        bbox, anchor = crop_and_anchor(cell, frame["anchor"], scale, pose)
         l, t, r, b = bbox
-        require(min(l, t, w-r, h-b) >= 2, "painted content touches source margin")
-        original_anchor_x, original_anchor_y = frame["anchor"]
-        require(l <= original_anchor_x <= r and t <= original_anchor_y <= b,
-                "anatomical anchor must be in the visible crop")
         image = cell.crop(bbox)
         normalized = Image.composite(image, Image.new("RGBA", image.size),
                                      image.getchannel("A").point(ALPHA_THRESHOLD))
         painted = sha(f"{image.width}x{image.height}:".encode() + normalized.tobytes())
         require(painted not in hashes, "same visible drawing occurs twice in the animation")
         hashes.add(painted)
-        anchor = [round(original_anchor_x-l, 4), round(original_anchor_y-t, 4)]
         provenance = {"sourceFile": filename, "sourceSHA256": digest, "sourceCell": [x, y, w, h],
                       "sourceCrop": [x+l, y+t, r-l, b-t], "paintedSHA256": painted}
         clips.append((image, anchor, provenance))
@@ -115,7 +135,7 @@ def pack(spec, output, encoder):
                           "sha256": sha(webp.read_bytes())})
             frames.extend(authored)
         manifest = {"version": 1, "status": "QA_PENDING", "heroId": spec["heroId"],
-                    "pose": "idle", "direction": 2, "scale": scale,
+                    "pose": pose, "direction": direction, "scale": scale,
                     "canonicalBattleArtSHA256": spec["referenceSha256"],
                     "decodedRGBABytes": decoded, "pages": pages, "frames": frames}
         (stage / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
