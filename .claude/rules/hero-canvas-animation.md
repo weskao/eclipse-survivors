@@ -1,0 +1,23 @@
+---
+paths:
+  - "src/game/render/**"
+  - "src/assets/es2/production/heroes/**"
+  - "scripts/*hero*canvas*"
+  - "docs/art-review/hero-canvas-migration.md"
+---
+
+# Whole-frame hero animation in Battle Scene
+
+## One actor, one complete drawing
+- For all six heroes, implement new motion as full, consecutive authored drawings painted by the real Battle Scene's existing Canvas 2D actor pass. Draw exactly one body image crop per world frame. Do not add articulated body parts, skeletal animation, deformable portrait slices, or overlapping full-body silhouettes for transitions. A held portrait or repeated translated still is not an animation clip.
+- Use existing pose, facing and action phase from gameplay. Match the timing of actual controls and owned effects rather than creating a second animation, input, or combat loop. Weapon and clothing are part of each new full-character drawing; game-owned released projectiles and VFX stay independent. A held arrow or charge must never remain in release/recovery artwork once the real projectile exists. Preserve collision, movement, targeting, and attack timing.
+- A pending, missing, malformed or failed sheet must not swap the hero, facing, or weapon. Hold the same-character directional frame when present, otherwise use its same canonical fallback. Keep classic legacy art only until equivalent whole-frame replacements are verified. Reduced-motion mode should select a readable intact pose, not rapid frames or extra motion. Old skeletal review results do not count toward this feature.
+
+## Match the real Battle reference
+- Check and reuse compatible existing drawings before creating art. Match the original Battle Scene hero's face, anatomy, armor, weapon and handedness, silhouette, and apparent on-screen size. The classic baseline actor slots are Knight 108×134, Ranger 111×144, Wizard 117×147 CSS pixels; those are draw slots, not measurements of opaque art. Compare each hero with its own original reference at 1×; don't force different heroes to the same height.
+- Each sequence uses one calibrated Battle scale; position each crop with its measured anatomical anchor. Keep planted soles on the original ground plane. Preserve authored movement such as natural knee bend, airborne dash or a fall, not arbitrary per-frame rescaling or a height jump on a direction change. Cloak, staff, sword, ambient glow, or stray alpha pixels are not proxies for crown-to-boot height or foot contact.
+- Follow the native-source and safe-facing rules in [character-art-3x.md](character-art-3x.md) and [character-directions-atlas.md](character-directions-atlas.md). Use authentic native detail, lossless transparent staging and safe gutters. Verify source hashes and decoded crops using the preflight mentioned in the [Canvas migration](../../docs/art-review/hero-canvas-migration.md). Passing preflight never approves a clip's identity, timing or visuals.
+
+## Verify through the player's entry point
+- QA starts at normal `make dev` Battle Scene controls, not skeleton-only or atlas-only previews. Cover idle, run, basic and its needed prep/release/recovery, Q, dash, hurt, death, and victory for each hero and all eight screen directions. Ranger's bow draw/release and staff heroes' casts use their own readable whole-frame actions.
+- One of the 384 slots is complete only when the authored sequence, timing, source, 1× size, ground contact and equipment pass, and actual desktop and portrait Battle playback are both verified for that hero, action and facing. Track placeholders and short provisional clips separately. Record physical-device and manual release gates separately from automated emulation; don't imply final release from a build or smoke test.

@@ -291,19 +291,19 @@ describe('Shadowblade real-state to Canvas continuity', () => {
     const ctx = { globalAlpha: 1, save: () => {}, restore: () => {},
       scale: (...args: number[]) => scales.push(args),
       drawImage: (...args: unknown[]) => draws.push(args) } as unknown as Ctx2D
-    const draw = (anim: HeroAnimation, time: number) => {
+    const draw = (anim: HeroAnimation) => {
       draws.length = scales.length = 0
-      expect(drawProductionHeroFrame(ctx, art, anim, 117, 147, undefined, time)).toBe(true)
+      expect(drawProductionHeroFrame(ctx, art, anim, 117, 147)).toBe(true)
       expect(ctx.globalAlpha).toBe(1)
     }
-    draw(makeAnim({ direction: 0 }), 1)
-    draw(makeAnim({ direction: 4 }), 1.016)
+    draw(makeAnim({ direction: 0 }))
+    draw(makeAnim({ direction: 4 }))
     expect(draws).toHaveLength(1)
     expect(scales).toEqual([[-1, 1]])
-    draw(makeAnim({ direction: 0, pose: 'attack', phase: .4 }), 1.032)
+    draw(makeAnim({ direction: 0, pose: 'attack', phase: .4 }))
     expect(draws).toHaveLength(1)
     expect((draws[0]?.[0] as HTMLImageElement).src).toContain('attack-east-4frames')
-    draw(makeAnim({ direction: 0, pose: 'cast', special: true, phase: .4 }), 1.048)
+    draw(makeAnim({ direction: 0, pose: 'cast', special: true, phase: .4 }))
     expect(draws).toHaveLength(1)
     expect((draws[0]?.[0] as HTMLImageElement).src).toContain('special-east-4frames')
   })
@@ -399,11 +399,10 @@ describe('Batch 91 SW normal attack migration', () => {
   })
 })
 
-describe('ES4 default articulated held-pose fallback', () => {
-  it.each([undefined, '1', '0', 'invalid'])('uses same-character joint motion for missing actions with flag %s', (flag) => {
+describe('ES4 intact Canvas held-pose fallback', () => {
+  it.each([undefined, '1', '0', 'invalid'])('holds one same-character frame for missing actions with flag %s', (flag) => {
     vi.stubEnv('VITE_HERO_DIRECTIONAL_ANIMATIONS', flag)
     try {
-      const enabled = flag === undefined || flag === '1'
       const images: HTMLImageElement[] = []
       const heroes = loadProductionHeroes(() => {
         const image = { src: '', complete: true,
@@ -412,21 +411,21 @@ describe('ES4 default articulated held-pose fallback', () => {
         } as HTMLImageElement
         images.push(image)
         return image
-      })
+      }, false, false)
       expect(images).toHaveLength(3)
       for (const hero of Object.values(heroes)) {
         const draws: unknown[][] = []
         const ctx = { save: () => {}, restore: () => {}, translate: () => {}, rotate: () => {}, scale: () => {},
           drawImage: (...args: unknown[]) => draws.push(args) } as unknown as Ctx2D
-        for (const pose of ['idle', 'attack', 'cast', 'hurt', 'death', 'victory'] as const) {
+        for (const pose of ['idle', 'run', 'dash', 'attack', 'cast', 'hurt', 'death', 'victory'] as const) {
           draws.length = 0
           const anim = makeAnim({ direction: 5, pose, phase: .5, special: pose === 'cast' })
           expect(drawProductionHeroFrame(ctx, hero, anim, 117, 147)).toBe(true)
-          expect(draws).toHaveLength(enabled ? 7 : 1)
+          expect(draws).toHaveLength(1)
           const sheet = draws[0]![0] as HTMLImageElement
           expect(sheet.src).toContain('idle-ready@3x.webp')
           const x0 = 456
-          const y0 = pose === 'attack' || pose === 'cast' ? 1352 : 456
+          const y0 = ['run', 'dash', 'attack', 'cast'].includes(pose) ? 1352 : 456
           for (const [image, x, y, w, h] of draws) {
             expect(image).toBe(sheet)
             expect(Number(x)).toBeGreaterThanOrEqual(x0 - 1e-5)

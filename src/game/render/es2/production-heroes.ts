@@ -3,7 +3,6 @@ import type { HeroAnimation } from '../animation'
 import type { Ctx2D } from '../ctx'
 import type { HeroSheets } from '../hero-sheets'
 import { drawPortraitMotion } from './portrait-motion'
-import { drawGaitBody, sampleGait, sampleHeldHeroPose } from '../gait'
 import { CHARACTER_FOOT_BOTTOMS } from './character-foot-anchors'
 import { HERO_CANDIDATE_ATLASES, HERO_DIAGONAL_RUN_ATLASES, HERO_NORTHERN_RUN_ATLASES, HERO_WEST_RUN_ATLASES } from './hero-candidate-atlas'
 import summonerSouthManifest from '../../../assets/es2/production/heroes/spirit-summoner/candidates/south-2026-11-24-mist-repair/manifest.json'
@@ -75,7 +74,6 @@ type AtlasWithAction = HTMLImageElement & { actionStrip?: HTMLImageElement }
 type RunFacing = 1 | 3 | 4 | 5 | 6 | 7
 type HeroWithMotion = AtlasWithAction & {
   heroId?: SpecializationId
-  articulatedFallback?: boolean
   motionAtlas?: HTMLImageElement
   motionAtlasUrl?: string
   motionAtlasFactory?: () => HTMLImageElement
@@ -124,7 +122,6 @@ export function loadProductionHeroes(
     const image = makeImage() as HeroWithMotion
     image.src = PRODUCTION_HERO_SOURCES[id]
     image.heroId = id
-    image.articulatedFallback = migration && (enableSouthRunQA || enableRunCandidates)
     image.poseAtlasSources = PRODUCTION_HERO_POSE_SOURCES[id]
     image.poseAtlases = {}
     image.motionAtlasFactory = makeImage
@@ -353,24 +350,8 @@ const SOUTH_QA_FOOT_BOTTOMS: Partial<Record<SpecializationId, readonly number[]>
 }
 
 type PoseRect = ReturnType<typeof productionHeroPoseRect>
-/** Approximate feet-to-crown share of a painted 448px cell (held guard art). */
-const HELD_FIGURE = 0.88
-type SmoothFrame = { type: 'atlas'; atlas: HTMLImageElement; rect: PoseRect; anchor: number; anim?: HeroAnimation; articulatedFallback?: boolean }
+type CanvasHeroFrame = { type: 'atlas'; atlas: HTMLImageElement; rect: PoseRect; anchor: number }
   | { type: 'candidate'; atlas: HTMLImageElement; rect: { x: number; y: number; size: 704 | 768 }; anchor?: number; anchorX?: number; mirror?: boolean }
-  | { type: 'portrait'; atlas: HTMLImageElement; anim: HeroAnimation }
-
-interface PoseTransition {
-  current: SmoothFrame
-  prior?: SmoothFrame
-  pose: HeroAnimation['pose']
-  direction: number
-  startedAt: number
-  duration: number
-  lastAt: number
-}
-
-/** Weak keys are the selected hero's decoded portrait; no unbounded run history. */
-const poseTransitions = new WeakMap<HTMLImageElement, PoseTransition>()
 
 /** Measured opaque-bottom pixel for this exact frame. No per-frame image scanning. */
 export function productionHeroFrameAnchor(image: HTMLImageElement, rect: PoseRect): number {
@@ -382,7 +363,7 @@ export function productionHeroFrameAnchor(image: HTMLImageElement, rect: PoseRec
 
 function drawHeroPoseAtlas(
   ctx: Ctx2D, atlas: HTMLImageElement, rect: PoseRect,
-  width: number, height: number, footBottom = 448, anim?: HeroAnimation, articulatedFallback = false,
+  width: number, height: number, footBottom = 448,
 ): void {
   const paintedWidth = Math.min(width * 1.16, 147)
   const paintedHeight = Math.min(height * 1.05, 147)
@@ -400,114 +381,45 @@ function drawHeroPoseAtlas(
   const scaleY = paintedHeight / 448
   const left = -paintedWidth / 2 + gutter * scaleX
   const top = 4 - footBottom * scaleY + gutter * scaleY
-  // A held directional guard cell has no authored stride: the shared human
-  // gait articulates its legs under one rigid torso (built-in weapon intact).
-  const gait = anim && rect.sheet === 'direction'
-    ? sampleGait(anim, false) ?? (articulatedFallback ? sampleHeldHeroPose(anim) : null) : null
-  if (gait) drawGaitBody(ctx, atlas, rect.x + gutter, rect.y + gutter, content, content,
-    left, top, content * scaleX, content * scaleY, 4, paintedHeight * HELD_FIGURE, gait)
-  else ctx.drawImage(atlas, rect.x + gutter, rect.y + gutter, content, content,
+  ctx.drawImage(atlas, rect.x + gutter, rect.y + gutter, content, content,
     left, top, content * scaleX, content * scaleY)
   ctx.restore()
 }
 
-function drawSmoothFrame(ctx: Ctx2D, frame: SmoothFrame, width: number, height: number): void {
-  if (frame.type === 'atlas') drawHeroPoseAtlas(ctx, frame.atlas, frame.rect, width, height, frame.anchor, frame.anim, frame.articulatedFallback)
-  else if (frame.type === 'candidate') {
-    // Original 627px source frame is padded (never resampled) to 704px or 768px.
-    // Maintain a 147px visible silhouette; this is dev QA, not signed-off art.
-    const cell = frame.rect.size
-    const paintedWidth = Math.min(width * 1.16, 147) * cell / 627
-    const paintedHeight = Math.min(height * 1.05, 147) * cell / 627
-    const footBottom = frame.anchor ?? (cell - 627) / 2 + 600
-    ctx.save()
-    if (frame.mirror) ctx.scale(-1, 1)
-    ctx.drawImage(frame.atlas, frame.rect.x, frame.rect.y, cell, cell,
-      -paintedWidth * (frame.anchorX ?? cell / 2) / cell, 4 - paintedHeight * footBottom / cell, paintedWidth, paintedHeight)
-    ctx.restore()
-  } else {
-    // The canonical portrait is a temporary same-character fallback, not
-    // directional art. Never reflect its baked weapons or costume details.
-    drawPortraitMotion(ctx, frame.atlas, frame.anim, width, height)
+/** Draw one intact authored frame; never blend a second weapon, facing, or animation pose. */
+function drawCanvasHeroFrame(ctx: Ctx2D, frame: CanvasHeroFrame, width: number, height: number): void {
+  if (frame.type === 'atlas') {
+    drawHeroPoseAtlas(ctx, frame.atlas, frame.rect, width, height, frame.anchor)
+    return
   }
+  // Original 627px source frame is padded (never resampled) to 704px or 768px.
+  // Preserve the existing Battle Scene scale and author-measured ground anchor.
+  const cell = frame.rect.size
+  const paintedWidth = Math.min(width * 1.16, 147) * cell / 627
+  const paintedHeight = Math.min(height * 1.05, 147) * cell / 627
+  const footBottom = frame.anchor ?? (cell - 627) / 2 + 600
+  ctx.save()
+  if (frame.mirror) ctx.scale(-1, 1)
+  ctx.drawImage(frame.atlas, frame.rect.x, frame.rect.y, cell, cell,
+    -paintedWidth * (frame.anchorX ?? cell / 2) / cell, 4 - paintedHeight * footBottom / cell, paintedWidth, paintedHeight)
+  ctx.restore()
 }
 
-/** 45ms between adjacent frames; 120ms for a different pose/heading/source.
- * Alpha is restored even with test contexts without a real Canvas state stack.
- */
-function drawSmoothedHero(
-  ctx: Ctx2D, portrait: HTMLImageElement, frame: SmoothFrame, anim: HeroAnimation,
-  width: number, height: number, timeSeconds: number | undefined,
-): void {
-  if (anim.reducedMotion || timeSeconds === undefined || !Number.isFinite(timeSeconds)) {
-    poseTransitions.delete(portrait)
-    drawSmoothFrame(ctx, frame, width, height)
-    return
-  }
-  const previous = poseTransitions.get(portrait)
-  if (!previous || timeSeconds < previous.lastAt || timeSeconds - previous.lastAt > 0.5) {
-    poseTransitions.set(portrait, { current: frame, pose: anim.pose, direction: anim.direction,
-      lastAt: timeSeconds, startedAt: timeSeconds, duration: 0 })
-    drawSmoothFrame(ctx, frame, width, height)
-    return
-  }
-  const a = previous.current, b = frame
-  const changed = a.type !== b.type || a.atlas !== b.atlas || (
-    a.type === 'atlas' && b.type === 'atlas' &&
-    (a.rect.x !== b.rect.x || a.rect.y !== b.rect.y || a.rect.mirror !== b.rect.mirror)) || (
-    a.type === 'candidate' && b.type === 'candidate' &&
-    (a.rect.x !== b.rect.x || a.rect.y !== b.rect.y || a.mirror !== b.mirror))
-  // Shadowblade's full-body blades are baked into each facing/action. Blending
-  // a reversed heading or a different action produces a ghost weapon. Cut at
-  // those boundaries; retain normal frame/decode smoothing in the same action.
-  const shadowbladeActionBoundary = (portrait as HeroWithMotion).heroId === 'shadowblade' &&
-    (previous.pose !== anim.pose || previous.direction !== anim.direction ||
-      (a.type === 'candidate' && b.type === 'candidate' && a.atlas !== b.atlas))
-  if (shadowbladeActionBoundary) {
-    poseTransitions.set(portrait, { current: b, pose: anim.pose, direction: anim.direction,
-      lastAt: timeSeconds, startedAt: timeSeconds, duration: 0 })
-    drawSmoothFrame(ctx, b, width, height)
-    return
-  }
-  if (changed) {
-    const poseOrDirection = previous.pose !== anim.pose || previous.direction !== anim.direction
-      || a.type !== b.type || (a.type === 'atlas' && b.type === 'atlas' && a.rect.sheet !== b.rect.sheet)
-    // For frame-by-frame movement use a short overlap. New directional silhouettes
-    // receive more easing but never change the hero's world position/hitbox.
-    previous.prior = a
-    previous.current = b
-    previous.startedAt = timeSeconds - Math.min(Math.max(0, timeSeconds - previous.lastAt), 0.012)
-    previous.duration = poseOrDirection ? 0.12 : 0.045
-  } else previous.current = b
-  previous.pose = anim.pose
-  previous.direction = anim.direction
-  previous.lastAt = timeSeconds
-  if (!previous.prior || previous.duration === 0) {
-    drawSmoothFrame(ctx, b, width, height)
-    return
-  }
-  const mix = Math.max(0, Math.min(1, (timeSeconds - previous.startedAt) / previous.duration))
-  if (mix >= 1) {
-    previous.prior = undefined
-    drawSmoothFrame(ctx, b, width, height)
-    return
-  }
-  const originalAlpha = ctx.globalAlpha
-  ctx.globalAlpha = originalAlpha * (1 - mix)
-  drawSmoothFrame(ctx, previous.prior, width, height)
-  ctx.globalAlpha = originalAlpha * mix
-  drawSmoothFrame(ctx, b, width, height)
-  ctx.globalAlpha = originalAlpha
+function drawCanvasHeroPortrait(ctx: Ctx2D, image: HTMLImageElement, width: number, height: number): void {
+  // Retain the original fallback dimensions, but don't fabricate animation by
+  // slicing the portrait or change its equipment handedness while loading.
+  const paintedWidth = width * 1.24
+  const paintedHeight = height * 1.10
+  ctx.drawImage(image, 0, 0, 900, 900, -paintedWidth / 2, 4 - paintedHeight, paintedWidth, paintedHeight)
 }
 
 export function drawProductionHeroFrame(
   ctx: Ctx2D, image: HTMLImageElement, anim: HeroAnimation, width: number, height: number,
-  heroSheets?: HeroSheets, frameTimeSeconds?: number,
+  heroSheets?: HeroSheets,
 ): boolean {
   if (!image.complete) return false
-  // Like the original three heroes, compose animation from a single sharp
-  // illustration instead of enlarging a tiny 128px figure. The generated
-  // 3x Canvas cache is bounded and reused across frames.
+  // Use full-frame directional artwork when available, with a same-identity
+  // intact fallback while pending or missing. Never fake authored motion.
   if (image.naturalWidth === 900 && image.naturalHeight === 900) {
     const hero = image as HeroWithMotion
     const facing = Number.isFinite(anim.direction) ? ((Math.round(anim.direction) % 8) + 8) % 8 : 0
@@ -526,9 +438,9 @@ export function drawProductionHeroFrame(
       }
       if (atlas.complete && atlas.naturalWidth === 1536 && atlas.naturalHeight === 1536) {
         const i = Math.min(3, Math.floor(Math.max(0, Math.min(0.999999, anim.phase)) * 4))
-        drawSmoothedHero(ctx, image, { type: 'candidate', atlas,
+        drawCanvasHeroFrame(ctx, { type: 'candidate', atlas,
           rect: { x: i % 2 * 768, y: Math.floor(i / 2) * 768, size: 768 },
-          anchor: 710, anchorX: 456 }, anim, width, height, frameTimeSeconds)
+          anchor: 710, anchorX: 456 }, width, height)
         return true
       }
     }
@@ -542,8 +454,7 @@ export function drawProductionHeroFrame(
         atlas.src = hero.qaEastSources[eastQA.pose]!
       }
       if (atlas.complete && atlas.naturalWidth === 1408 && atlas.naturalHeight === 1408) {
-        drawSmoothedHero(ctx, image, { type: 'candidate', atlas, rect: eastQA.rect, mirror: mirrorEast },
-          anim, width, height, frameTimeSeconds)
+        drawCanvasHeroFrame(ctx, { type: 'candidate', atlas, rect: eastQA.rect, mirror: mirrorEast }, width, height)
         return true
       }
     }
@@ -563,8 +474,7 @@ export function drawProductionHeroFrame(
       if (qaAtlas.complete && qaAtlas.naturalWidth === 1536 && qaAtlas.naturalHeight === 1536) {
         const index = qaRect.x / qaRect.size + 2 * qaRect.y / qaRect.size
         const anchor = clip?.footBottoms[index] ?? (hero.heroId ? SOUTH_QA_FOOT_BOTTOMS[hero.heroId]?.[index] : undefined)
-        drawSmoothedHero(ctx, image, { type: 'candidate', atlas: qaAtlas, rect: qaRect, anchor },
-          anim, width, height, frameTimeSeconds)
+        drawCanvasHeroFrame(ctx, { type: 'candidate', atlas: qaAtlas, rect: qaRect, anchor }, width, height)
         return true
       }
     }
@@ -572,8 +482,8 @@ export function drawProductionHeroFrame(
       const rect = productionHeroPoseRect(anim)
       const sheet = loadHeroPoseOnDemand(hero, rect.sheet)
       if (sheet) {
-        drawSmoothedHero(ctx, image, { type: 'atlas', atlas: sheet, rect,
-          anchor: productionHeroFrameAnchor(image, rect), anim, articulatedFallback: hero.articulatedFallback }, anim, width, height, frameTimeSeconds)
+        drawCanvasHeroFrame(ctx, { type: 'atlas', atlas: sheet, rect,
+          anchor: productionHeroFrameAnchor(image, rect) }, width, height)
         return true
       }
       // If an action sheet is still decoding, hold the same character's
@@ -587,18 +497,12 @@ export function drawProductionHeroFrame(
           const held: PoseRect = { sheet: 'direction', x: (cell % 4) * 448,
             y: Math.floor(cell / 4) * 448,
             width: 448, height: 448, mirror: false }
-          drawSmoothedHero(ctx, image, { type: 'atlas', atlas: ready, rect: held,
-            anchor: productionHeroFrameAnchor(image, held), anim, articulatedFallback: hero.articulatedFallback }, anim, width, height, frameTimeSeconds)
+          drawCanvasHeroFrame(ctx, { type: 'atlas', atlas: ready, rect: held,
+            anchor: productionHeroFrameAnchor(image, held) }, width, height)
           return true
         }
       }
-      // Decode fallback can blend into the first real frame. Keep its identity.
-      if (frameTimeSeconds !== undefined) {
-        drawSmoothedHero(ctx, image, { type: 'portrait', atlas: image, anim },
-          anim, width, height, frameTimeSeconds)
-      } else if (!heroSheets?.drawSpecialization(ctx, image, anim, width, height)) {
-        drawPortraitMotion(ctx, image, anim, width, height)
-      }
+      drawCanvasHeroPortrait(ctx, image, width, height)
       return true
     }
     const motion = loadHeroMotionOnDemand(hero)

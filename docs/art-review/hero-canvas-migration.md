@@ -1,0 +1,77 @@
+# Six heroes: complete Canvas frames
+
+The Battle Scene should choose one full-character frame from the real game action,
+facing, and phase, then paint it inside the existing Canvas 2D actor pass. This
+is not an animated image element, an assembly of body parts, or a new render loop.
+Existing gameplay, attack and projectile timings, hitboxes, camera, and VFX are
+unchanged. Retain the original Battle art, scale, and ground point as the reference.
+Do not ship a substitute hero or count a held picture as an animated pose.
+
+## Source inventory and reuse
+
+| Hero | Existing whole-frame sequences usable as candidates | Still to migrate/verify |
+| --- | --- | --- |
+| Dawnsteel Knight | Canonical Battle sprite; old Canvas body cache does not include matching equipment poses | Exact complete directional action sequences |
+| Nightmark Ranger | Canonical Battle sprite; old Canvas body cache does not include matching bow/hand poses | Exact complete directional sequences, including bow draw, release, and recovery |
+| Void Arcanist | Canonical Battle sprite; old Canvas body cache does not include matching staff/hand poses | Exact complete directional sequences, including cast and recovery |
+| Shadowblade | Four drawings per run heading (independent except allowed E→W); E basic and Q candidates | Longer/other motion clips, actual identity, scale, and runtime acceptance |
+| Spirit Summoner | Four drawings for E, SE, S, SW, N, NE run; E basic and Q candidates | Independent W and NW (retain staff hand); remaining motions and acceptance |
+| Crimson Paladin | Four drawings for all eight run headings; E basic and Q candidates | Remaining motions including attack, preserving the shield hand; acceptance |
+
+The existing specialization directional sheet has eight intact idle and eight
+guard frames, not eight idle animations. The provisional run strips also
+currently drive dash in the fallback pipeline; that is not a separate authored
+dash. The optional Paladin SW attack path does not count without matching
+artwork and gameplay review. The separately staged Shadowblade side-stage
+review contains intact drawings; audit its identity, anchors, equipment and
+timing before reusing it rather than importing the review rig. The source
+inventory is not release approval.
+
+Specialization playback in this migration uses the recorded alpha-foot anchor
+and the same Battle dimensions for each existing sheet. A missing or invalid
+clip now holds the intact same-facing art or the same hero's portrait until
+decode, without procedural articulation or ghost equipment. The classic
+fallback and optional skeleton review are separate legacy paths, not evidence
+that this migration is complete.
+
+## Acceptance
+
+Count one verified slot per hero × 8 facings × 8 actions (384 slots): idle,
+run, basic, Q, dash, hurt, death, victory. Include required windup/hold/release
+and recovery in the relevant basic or special slot; a stock hold or unrelated
+clip does not pass. Inspect source identity, true native 3× alpha crops,
+handedness, ordered unique frames and natural motion; compare ground anchor and
+body size to the original Battle Scene at actual 1× size. Verify each clip in
+desktop and mobile portrait gameplay, with no extra character silhouette,
+no incorrect direction and no projectile/skill behavior changes. Track
+manual and physical device acceptance separately from emulation.
+
+### Reproducible provisional smoke
+
+Run `make dev` and point the Playwright script at its loopback Vite URL:
+`PREVIEW_URL=http://127.0.0.1:5173/ node scripts/es4-hero-canvas-smoke.mjs`.
+This tests the current East run candidates for the three specialization heroes
+with normal keyboard input and trusted Chromium touch input, no rig or action
+query flags. It checks one actual Canvas draw per Battle frame, all four
+source rectangles, and an unchanged target footprint. The screenshots and JSON
+are written under `artifacts/es4-hero-canvas-smoke`. This does not advance
+the acceptance count for the planned ten-frame run animations or replace
+visual review, Safari coverage, or testing on a physical phone.
+
+The existing Spirit Summoner West batches 8 and 13 are reference-only: their
+boot/outfit silhouette departs from the canonical West pose, and their cells do
+not establish an alternating ground contact cycle. Keep the right-hand staff
+and independently authored West/Northwest facings for any replacement.
+
+### Source sheet preflight
+
+Run `scripts/es4_hero_canvas_audit.py` with Pillow before packing, supplying the
+row-major grid, number of populated cells and planned visible Battle dimensions
+(e.g. `python scripts/es4_hero_canvas_audit.py sheet.png --columns 4 --rows 2
+--frames 8 --display-width 108 --display-height 134`). A nonzero exit means at
+least one crop has insufficient density, painted pixels in the gutter, a
+duplicate/empty drawing, or art in an unused cell. Use the reported one-pixel
+edge peak to distinguish an intact frame with tight margins from a cut frame
+that needs a new source. Raw alpha bottoms are only proxies, not anatomical
+foot anchors. The audit never edits source pixels and never approves identity,
+handedness, silhouette, or motion.

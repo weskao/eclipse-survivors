@@ -14,13 +14,6 @@ function capture() {
   return { ctx, calls }
 }
 type Crop = { crop: number; y: number; alpha: number }
-/** Crops grouped by source cell: a gait-walked held cell is one layer of several crops. */
-const layers = (images: Crop[]) => {
-  const out = new Map<string, number>()
-  for (const { crop, y, alpha } of images) out.set(`${Math.floor(crop / 448)},${Math.floor(y / 448)}`, alpha)
-  return [...out].map(([cell, alpha]) => ({ cell, alpha }))
-}
-
 describe('ES2 split 448px character 3x motion atlas mapping', () => {
   it('imports three separate local sheets per hero without loading them eagerly', () => {
     for (const id of ids) {
@@ -176,60 +169,28 @@ describe('ES2 split 448px character 3x motion atlas mapping', () => {
     }
   })
 
-  it.each(['spirit-summoner', 'crimson-paladin'] as const)('blends discrete walk frames and heading changes for %s', heroId => {
+  it.each(ids)('paints just the current authored frame on every draw for %s', heroId => {
     const atlas = { complete: true, naturalWidth: 1792, naturalHeight: 1792 } as HTMLImageElement
     const hero = { complete: true, naturalWidth: 900, naturalHeight: 900,
       poseAtlases: { direction: atlas, action: atlas }, heroId } as unknown as HTMLImageElement
     const images: Crop[] = []
-    const ctx = {
-      globalAlpha: 1, save: () => {}, restore: () => {},
-      scale: () => {}, translate: () => {}, rotate: () => {},
+    const ctx = { globalAlpha: .85, save: () => {}, restore: () => {}, scale: () => {},
+      translate: () => {}, rotate: () => {},
       drawImage: (...args: unknown[]) => { images.push({ crop: Number(args[1]), y: Number(args[2]), alpha: ctx.globalAlpha }) },
     } as unknown as Ctx2D
-    expect(drawProductionHeroFrame(ctx, hero, anim({ pose: 'run', frame: 0, count: 8 }), 108, 134, undefined, 0)).toBe(true)
-    images.length = 0
-    expect(drawProductionHeroFrame(ctx, hero, anim({ pose: 'run', frame: 1, count: 8 }), 108, 134, undefined, 0.016)).toBe(true)
-    expect(images.length).toBe(2)
-    expect(images.map(x => x.alpha)).toEqual(expect.arrayContaining([expect.any(Number), expect.any(Number)]))
-    expect(images.reduce((sum, x) => sum + x.alpha, 0)).toBeCloseTo(1)
-    images.length = 0
-    drawProductionHeroFrame(ctx, hero, anim({ pose: 'run', direction: 6, frame: 2, count: 8 }), 108, 134, undefined, 0.080)
-    images.length = 0
-    drawProductionHeroFrame(ctx, hero, anim({ pose: 'run', direction: 6, frame: 2, count: 8 }), 108, 134, undefined, 0.140)
-    expect(layers(images)).toHaveLength(2)
-    expect(layers(images).reduce((sum, x) => sum + x.alpha, 0)).toBeCloseTo(1)
-    images.length = 0
-    drawProductionHeroFrame(ctx, hero, anim({ pose: 'run', direction: 6, frame: 2, count: 8 }), 108, 134, undefined, 0.300)
-    expect(layers(images)).toEqual([{ cell: '2,3', alpha: 1 }])
-    expect(ctx.globalAlpha).toBe(1)
-  })
-
-  it('smooths Shadowblade movement but cuts heading and action boundaries to avoid ghost blades', () => {
-    const atlas = { complete: true, naturalWidth: 1792, naturalHeight: 1792 } as HTMLImageElement
-    const hero = { complete: true, naturalWidth: 900, naturalHeight: 900,
-      poseAtlases: { direction: atlas, action: atlas }, heroId: 'shadowblade' } as unknown as HTMLImageElement
-    const images: Crop[] = []
-    const ctx = { globalAlpha: 1, save: () => {}, restore: () => {}, scale: () => {}, translate: () => {}, rotate: () => {},
-      drawImage: (...args: unknown[]) => { images.push({ crop: Number(args[1]), y: Number(args[2]), alpha: ctx.globalAlpha }) },
-    } as unknown as Ctx2D
-    const draw = (time: number, overrides: Partial<HeroAnimation>) => {
+    const draw = (overrides: Partial<HeroAnimation>) => {
       images.length = 0
-      expect(drawProductionHeroFrame(ctx, hero, anim({ pose: 'run', count: 8, ...overrides }), 108, 134, undefined, time)).toBe(true)
+      expect(drawProductionHeroFrame(ctx, hero, anim({ pose: 'run', count: 8, ...overrides }), 108, 134)).toBe(true)
+      expect(ctx.globalAlpha).toBe(.85)
     }
-    draw(0, { frame: 0 })
-    draw(.016, { frame: 1 })
-    expect(images).toHaveLength(2)
-    expect(images.reduce((sum, image) => sum + image.alpha, 0)).toBeCloseTo(1)
-    draw(.080, { direction: 6, frame: 2 })
-    expect(layers(images)).toEqual([{ cell: '2,3', alpha: 1 }])
-    draw(.140, { direction: 6, frame: 2 })
-    expect(layers(images)).toEqual([{ cell: '2,3', alpha: 1 }])
-    draw(.160, { direction: 6, pose: 'attack', phase: .4 })
-    expect(images).toEqual([{ crop: 904, y: 1352, alpha: 1 }])
-    draw(.180, { direction: 0, pose: 'attack', phase: .4 })
-    expect(images).toHaveLength(1)
-    expect(images[0]?.alpha).toBe(1)
-    expect(ctx.globalAlpha).toBe(1)
+    draw({ frame: 0 })
+    expect(images).toEqual([{ crop: 8, y: 8, alpha: .85 }])
+    draw({ frame: 1 })
+    expect(images).toEqual([{ crop: 456, y: 8, alpha: .85 }])
+    draw({ direction: 6, frame: 2 })
+    expect(images).toEqual([{ crop: 904, y: 1352, alpha: .85 }])
+    draw({ direction: 6, pose: 'attack', phase: .4 })
+    expect(images).toEqual([{ crop: 904, y: 1352, alpha: .85 }])
   })
 
   it('does not crossfade in reduced-motion mode', () => {
@@ -239,9 +200,9 @@ describe('ES2 split 448px character 3x motion atlas mapping', () => {
     const calls: unknown[][] = []
     const ctx = { globalAlpha: 1, save: () => {}, restore: () => {},
       drawImage: (...args: unknown[]) => calls.push(args) } as unknown as Ctx2D
-    drawProductionHeroFrame(ctx, hero, anim({ pose: 'run', direction: 0 }), 117, 147, undefined, 0)
+    drawProductionHeroFrame(ctx, hero, anim({ pose: 'run', direction: 0 }), 117, 147)
     calls.length = 0
-    drawProductionHeroFrame(ctx, hero, anim({ pose: 'run', direction: 4, reducedMotion: true }), 117, 147, undefined, 0.02)
+    drawProductionHeroFrame(ctx, hero, anim({ pose: 'run', direction: 4, reducedMotion: true }), 117, 147)
     expect(calls).toHaveLength(1)
   })
 
@@ -254,9 +215,9 @@ describe('ES2 split 448px character 3x motion atlas mapping', () => {
         const { ctx, calls } = capture()
         ctx.scale = (x: number) => { if (x < 0) flips.push(x) }
         expect(drawProductionHeroFrame(ctx, portrait,
-          anim({ pose: 'run', direction, reducedMotion }), 117, 147, undefined, 0)).toBe(true)
-        expect(calls.length).toBeGreaterThan(0)
-        expect(calls.every(call => call[0] === portrait)).toBe(true)
+          anim({ pose: 'run', direction, reducedMotion }), 117, 147)).toBe(true)
+        expect(calls).toHaveLength(1)
+        expect(calls[0]?.slice(0, 5)).toEqual([portrait, 0, 0, 900, 900])
         expect(flips).toEqual([])
       }
     }
