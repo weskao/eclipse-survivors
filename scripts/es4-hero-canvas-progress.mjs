@@ -1,12 +1,13 @@
 /** Merge positive, exact-revision Battle evidence into the six-hero progress ledger. */
 import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
-import { collectAcceptedReviews, confirmsArtAcceptance } from './es4-hero-canvas-acceptance.mjs'
+import { collectAcceptedReviews, confirmsArtAcceptance, hasActionContinuity } from './es4-hero-canvas-acceptance.mjs'
 
 const roster = new Set(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'])
 const directions = new Set(['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne'])
 const clips = { idle:8, run:10, basic:12, q:12, dash:6, hurt:4, death:8, victory:8 }
 const profiles = ['desktop', 'portrait']
+const digest = /^[0-9a-f]{64}$/
 const total = roster.size * directions.size * Object.keys(clips).length
 const metric = slots => ({ slots, total, percent: Number((slots / total * 100).toFixed(2)) })
 
@@ -22,26 +23,32 @@ export function heroCanvasProgress(revision, records, reviews = []) {
         !roster.has(r.hero) || !directions.has(r.direction) || !Object.hasOwn(clips, r.action) ||
         !profiles.includes(r.profile) || !Number.isInteger(r.distinctFrames)) continue
     const key = `${r.hero}:${r.direction}:${r.action}`
-    if (!clipsByKey.has(key)) clipsByKey.set(key, new Map())
-    const byProfile = clipsByKey.get(key)
-    const evidence = byProfile.get(r.profile) ?? { fullLoop: false, ordinary: false, accepted: false }
-    byProfile.set(r.profile, evidence)
+    if (!clipsByKey.has(key)) clipsByKey.set(key, { byDigest: new Map(), blocked: new Set() })
+    const slot = clipsByKey.get(key)
     if (r.pass === false && r.authoritativeFailure === true) {
-      evidence.blocked = true
+      slot.blocked.add(r.profile)
       continue
     }
-    if (r.pass !== true || r.distinctFrames < 1 || r.distinctFrames > clips[r.action]) continue
-    const fullLoop = r.distinctFrames === clips[r.action] && r.wholeFrame === true && r.controlsVerified === true
-    evidence.fullLoop ||= fullLoop
-    evidence.ordinary ||= r.route === 'ordinary' && r.wholeFrame === true && r.controlsVerified === true
-    evidence.accepted ||= fullLoop && confirmsArtAcceptance(r, approvals)
+    if (r.pass !== true || r.distinctFrames !== clips[r.action] || !digest.test(r.manifestSHA256 ?? '') ||
+        r.wholeFrame !== true || r.controlsVerified !== true) continue
+    // The paired profiles must verify the same sequence, not just the same slot title.
+    if (!slot.byDigest.has(r.manifestSHA256)) slot.byDigest.set(r.manifestSHA256, new Map())
+    const profilesForDigest = slot.byDigest.get(r.manifestSHA256)
+    const evidence = profilesForDigest.get(r.profile) ??
+      { allCrops: true, ordinary: false, continuous: false, accepted: false }
+    profilesForDigest.set(r.profile, evidence)
+    evidence.ordinary ||= r.route === 'ordinary'
+    evidence.continuous ||= r.route === 'ordinary' && hasActionContinuity(r)
+    evidence.accepted ||= confirmsArtAcceptance(r, approvals)
   }
-  const matched = field => [...clipsByKey.values()].filter(byProfile =>
-    profiles.every(profile => byProfile.get(profile)?.[field] && !byProfile.get(profile)?.blocked)).length
+  const matched = field => [...clipsByKey.values()].filter(slot =>
+    !slot.blocked.size && [...slot.byDigest.values()].some(byProfile =>
+      profiles.every(profile => byProfile.get(profile)?.[field]))).length
   return {
     revision,
-    fullLoopPreview: metric(matched('fullLoop')),
+    fullCropCoverage: metric(matched('allCrops')),
     ordinaryBattleObserved: metric(matched('ordinary')),
+    continuousOrdinaryPlayback: metric(matched('continuous')),
     formallyAccepted: metric(matched('accepted')),
   }
 }

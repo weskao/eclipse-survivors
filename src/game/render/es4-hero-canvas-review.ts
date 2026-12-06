@@ -19,28 +19,55 @@ type Cosmetic = ReviewPage & {
 }
 type ReviewClip = { scale: number; pages: ReviewPage[]; frames: ReviewFrame[]; cosmetics: Cosmetic[] }
 const foxFile = 'idle-fox.webp'
+const hurtFamiliarFile = 'hurt-familiar.webp'
 const wizardFiles = new Set(['idle-staff-glint.webp', 'idle-hand-fringe.webp'])
 
-const south = 2
-type ClipSpec = { folder: 'idle-s' | 'run-s'; pose: 'idle' | 'run'; frames: number; clearance: number }
-const southIdle: ClipSpec = { folder: 'idle-s', pose: 'idle', frames: 8, clearance: 0 }
-const southRun: ClipSpec = { folder: 'run-s', pose: 'run', frames: 10, clearance: 36 }
+const east = 0, southeast = 1, south = 2
+type ClipSpec = {
+  folder: 'idle-s' | 'run-s' | 'hurt-s' | 'hurt-se' | 'q-e'
+  pose: 'idle' | 'run' | 'hurt' | 'q'
+  direction: number
+  frames: number
+  clearance: number
+}
+const southIdle: ClipSpec = { folder: 'idle-s', pose: 'idle', direction: south, frames: 8, clearance: 0 }
+const southRun: ClipSpec = { folder: 'run-s', pose: 'run', direction: south, frames: 10, clearance: 36 }
+const paladinEastQ: ClipSpec = { folder: 'q-e', pose: 'q', direction: east, frames: 12, clearance: 0 }
+const summonerSoutheastHurt: ClipSpec = { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 }
+const hurtByHero: Partial<Record<HeroId, ClipSpec>> = {
+  'spirit-summoner': summonerSoutheastHurt,
+  knight: { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
+  wizard: { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
+  ranger: { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
+  shadowblade: { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
+  'crimson-paladin': { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
+}
 const southRunHeroes: ReadonlySet<HeroId> = new Set(['knight', 'ranger', 'wizard', 'spirit-summoner', 'crimson-paladin'])
 
 function selectClip(hero: HeroId, anim: HeroAnimation, idleDirection: number): ClipSpec | undefined {
-  if ((anim.pose === 'idle' ? idleDirection : anim.direction) !== south || anim.special) return
+  if (anim.special) return hero === 'crimson-paladin' && anim.pose === 'cast' && anim.direction === east
+    ? paladinEastQ : undefined
+  const direction = anim.pose === 'idle' ? idleDirection : anim.direction
+  if (anim.pose === 'hurt') {
+    const clip = hurtByHero[hero]
+    return clip?.direction === direction ? clip : undefined
+  }
+  if (direction !== south) return
   if (anim.pose === 'idle') return southIdle
   if (anim.pose === 'run' && southRunHeroes.has(hero)) return southRun
 }
 const maxSide = 1280
 const decodedBudget = 12 * 1024 * 1024
+// A real hit is shorter than a cold network + image decode. Reserve one
+// small early-loaded set for it; both lanes together cap at 16.5 MiB.
+const hurtDecodedBudget = 4.5 * 1024 * 1024
 const pageName = /^page-(?:0|[1-9][0-9]{0,2})\.webp$/
 
 export interface HeroCanvasReview {
   /** Warm the selected hero only once Battle starts, before the first idle segment. */
   warm(heroId: HeroId): void
   /** XYZ-independent Canvas draw; x/y may be zero in the actor's local context. */
-  draw(ctx: Ctx2D, heroId: HeroId, anim: HeroAnimation, x: number, y: number, reduceFlashing?: boolean, idleDirection?: number): boolean
+  draw(ctx: Ctx2D, heroId: HeroId, anim: HeroAnimation, x: number, y: number, reduceFlashing?: boolean, idleDirection?: number, impactPhase?: number): boolean
   clear(): void
 }
 
@@ -84,7 +111,7 @@ const record = (value: unknown): value is Record<string, unknown> =>
 
 function prepareClip(raw: unknown, heroId: HeroId, spec: ClipSpec): ReviewClip | undefined {
   if (!record(raw) || raw.version !== 1 || raw.status !== 'QA_PENDING' || raw.heroId !== heroId ||
-      raw.pose !== spec.pose || raw.direction !== south || !finite(raw.scale) || raw.scale <= 0 || raw.scale > 1 / 3 ||
+      raw.pose !== spec.pose || raw.direction !== spec.direction || !finite(raw.scale) || raw.scale <= 0 || raw.scale > 1 / 3 ||
       !Array.isArray(raw.pages) || raw.pages.length < 1 || raw.pages.length > spec.frames ||
       !Array.isArray(raw.frames) || raw.frames.length !== spec.frames) return
   const { scale } = raw
@@ -97,7 +124,7 @@ function prepareClip(raw: unknown, heroId: HeroId, spec: ClipSpec): ReviewClip |
     if (typeof file !== 'string' || file.trim() !== file || !pageName.test(file) || files.has(file) ||
         !integer(width) || !integer(height) || width < 1 || height < 1 || width > maxSide || height > maxSide) return
     bytes += width * height * 4
-    if (bytes > decodedBudget) return
+    if (bytes > (spec.pose === 'hurt' ? hurtDecodedBudget : decodedBudget)) return
     files.add(file)
     pages.push({ file, width, height })
   }
@@ -124,15 +151,18 @@ function prepareClip(raw: unknown, heroId: HeroId, spec: ClipSpec): ReviewClip |
   }
   if (usedPages.size !== pages.length) return
   const cosmetics: Cosmetic[] = []
+  if (spec === summonerSoutheastHurt && (!Array.isArray(raw.cosmetics) || raw.cosmetics.length !== 1)) return
   if (raw.cosmetics !== undefined) {
-    if (spec.pose !== 'idle' || !Array.isArray(raw.cosmetics) || raw.cosmetics.length > 2) return
+    if ((spec.pose !== 'idle' && spec !== summonerSoutheastHurt) ||
+        !Array.isArray(raw.cosmetics) || raw.cosmetics.length > 2) return
     const point = (value: unknown): value is Point =>
       Array.isArray(value) && value.length === 2 && value.every(finite)
     for (const effect of raw.cosmetics as unknown[]) {
       if (!record(effect)) return
       const { file, width, height, scale: fxScale, offset, sockets, opacity = 1 } = effect
-      const behind = heroId === 'spirit-summoner' && file === foxFile
-      const front = heroId === 'wizard' && typeof file === 'string' && wizardFiles.has(file)
+      const behind = heroId === 'spirit-summoner' &&
+        (spec === summonerSoutheastHurt ? file === hurtFamiliarFile : file === foxFile)
+      const front = spec.pose === 'idle' && heroId === 'wizard' && typeof file === 'string' && wizardFiles.has(file)
       if ((!behind && !front) || typeof file !== 'string' || files.has(file) ||
           !integer(width) || !integer(height) || width < 1 || height < 1 ||
           width > maxSide || height > maxSide ||
@@ -140,7 +170,7 @@ function prepareClip(raw: unknown, heroId: HeroId, spec: ClipSpec): ReviewClip |
           !finite(opacity) || opacity <= 0 || opacity > 1 ||
           width * fxScale > (behind ? 64 : 24) || height * fxScale > (behind ? 80 : 24)) return
       bytes += width * height * 4
-      if (bytes > decodedBudget) return
+      if (bytes > (spec.pose === 'hurt' ? hurtDecodedBudget : decodedBudget)) return
       files.add(file)
       if (behind) {
         if (!point(offset) || Math.abs(offset[0]) > 145 || offset[1] < -160 || offset[1] > 12) return
@@ -187,14 +217,22 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
   type Attempt = { controller: AbortController; ready?: Ready }
   type Selection = { heroId: HeroId; spec: ClipSpec; attempt?: Attempt }
   let selected: Selection | undefined
+  let hurtReadyLane: Selection | undefined
+  let currentQ: { accepted: boolean; lastPhase: number } | undefined
 
-  function clear(): void {
-    const previous = selected
-    selected = undefined
+  function cancel(previous: Selection | undefined): void {
     if (previous?.attempt) {
       previous.attempt.ready = undefined
       previous.attempt.controller.abort()
     }
+  }
+
+  function clear(): void {
+    cancel(selected)
+    cancel(hurtReadyLane)
+    selected = undefined
+    hurtReadyLane = undefined
+    currentQ = undefined
   }
 
   function load(selection: Selection): void {
@@ -203,7 +241,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
     selection.attempt = attempt
     const { signal } = controller
     const dir = `/docs/art-review/es4-hero-canvas/${selection.heroId}/${selection.spec.folder}/`
-    const current = () => selected === selection && !signal.aborted
+    const current = () => (selected === selection || hurtReadyLane === selection) && !signal.aborted
     void (async () => {
       const raw = await io.loadManifest(dir + 'manifest.json', signal)
       if (!current()) return
@@ -224,32 +262,72 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
     })().catch(() => controller.abort()) // One attempt per selected hero; no repeated 404s/decodes per frame.
   }
 
+  function selectMain(heroId: HeroId, spec: ClipSpec): Selection {
+    if (selected?.heroId === heroId && selected.spec === spec) return selected
+    cancel(selected)
+    selected = { heroId, spec }
+    return selected
+  }
+
   return {
     clear,
     warm(heroId) {
       if (!reviewHeroes.has(heroId) || selected?.heroId === heroId) return
       clear()
-      selected = { heroId, spec: southIdle }
-      load(selected)
+      // East is this specialization's original opening facing. Prewarm its
+      // exact short cast in the main lane, never both a whole run and a whole Q.
+      load(selectMain(heroId, heroId === 'crimson-paladin' ? paladinEastQ : southIdle))
+      const reaction = hurtByHero[heroId]
+      if (reaction) {
+        hurtReadyLane = { heroId, spec: reaction }
+        load(hurtReadyLane)
+      }
     },
-    draw(ctx, heroId, anim, x, y, reduceFlashing = false, idleDirection = anim.direction) {
+    draw(ctx, heroId, anim, x, y, reduceFlashing = false, idleDirection = anim.direction, impactPhase) {
       if (!reviewHeroes.has(heroId) || anim.reducedMotion) {
         clear()
         return false
       }
-      if (selected?.heroId !== heroId) clear()
+      if ((selected ?? hurtReadyLane)?.heroId !== heroId) clear()
       const spec = selectClip(heroId, anim, idleDirection)
-      if (!spec || !finite(x) || !finite(y)) return false
-      const index = frameIndex(anim, spec.frames)
-      if (index === undefined) return false
-      if (selected?.spec !== spec) {
-        // One clip per actor: do not retain two decoded full-motion sets
-        // when swapping between the old and new action.
-        clear()
-        selected = { heroId, spec }
+      if (spec !== paladinEastQ) currentQ = undefined
+      if (!spec || !finite(x) || !finite(y)) {
+        // The original East-facing body remains untouched before Q; holding a
+        // decoded Q is just a readiness hint, not a neutral-body substitute.
+        if (!anim.special && anim.pose !== 'death' && anim.pose !== 'victory' &&
+            heroId === 'crimson-paladin' && anim.direction === east) {
+          const activation = selectMain(heroId, paladinEastQ)
+          if (!activation.attempt) load(activation)
+        }
+        return false
       }
-      if (!selected.attempt) load(selected)
-      const ready = selected.attempt?.ready
+      // Invulnerability lasts longer than the real hit reaction. Only the
+      // existing visual impact clock advances these one-shot authored cels.
+      const index = spec.pose === 'hurt'
+        ? finite(impactPhase) && impactPhase >= 0 && impactPhase < 1
+          ? Math.floor(impactPhase * spec.frames) : undefined
+        : spec.pose === 'q'
+          ? finite(anim.phase) && anim.phase >= 0 && anim.phase < 1
+            ? Math.floor(anim.phase * spec.frames) : undefined
+          : frameIndex(anim, spec.frames)
+      if (index === undefined) return false
+      let lane: Selection
+      if (spec.pose === 'hurt') {
+        if (!hurtReadyLane) hurtReadyLane = { heroId, spec }
+        lane = hurtReadyLane
+      } else {
+        // Do not retain two decoded full-motion sets across an action change.
+        lane = selectMain(heroId, spec)
+      }
+      if (!lane.attempt) load(lane)
+      const ready = lane.attempt?.ready
+      if (spec.pose === 'q') {
+        // A cold stream never switches bodies halfway into the same cast.
+        if (!currentQ || anim.phase < currentQ.lastPhase)
+          currentQ = { accepted: index === 0 && ready !== undefined, lastPhase: anim.phase }
+        currentQ.lastPhase = anim.phase
+        if (!currentQ.accepted) return false
+      }
       if (!ready) return false
       const { clip, images } = ready
       const { page, rect: [sx, sy, w, h], anchor: [ax, ay] } = clip.frames[index]!

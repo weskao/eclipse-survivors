@@ -153,15 +153,19 @@ For repeatable progress reports, the browser scripts emit
 `progress-evidence.json` beside their screenshots. Run
 `node scripts/es4-hero-canvas-progress.mjs "$(git rev-parse HEAD)" <evidence.json> …`
 from the same clean revision. It counts each hero, direction and action once,
-requires both viewport profiles, excludes old revisions and skeleton tests,
-and separates full loops, plain Battle sightings and formal acceptance.
+requires both viewport profiles to match the same manifest and all authored
+crops, and excludes old revisions and skeleton tests. Its outputs separate
+full crop coverage, ordinary Battle playback, continuous ordinary playback,
+and formal acceptance. Partial sightings do not increase the playable count.
 
 For an exact-revision capture, start a loopback Vite server from the same
 checkout as the test runner. The runner checks the served Git revision,
 cleanliness, and byte hashes of the authored manifest and pages before and
 after capture. The project test command includes the Canvas ledger tests.
 
-Raw playback and ordinary uninterrupted cycles are recorded separately. Use
+Raw playback and ordinary uninterrupted cycles are recorded separately. Set
+`ES4_CANVAS_REQUIRE_ALL_CELS=1` for an ordinary idle crop-coverage capture
+that can count toward progress without requiring an uninterrupted cycle. Use
 `ES4_CANVAS_REQUIRE_ORDINARY_LOOP=1` with the idle/run producer for the stricter
 whole-cycle check; it does not add a gameplay query or fixture. Ranger's
 ordinary Quick recovery (away from the opening mob) is repeatable with
@@ -190,3 +194,92 @@ pixels (the ordinary run reference is about 115–126). Transparent seams are
 stock source margins, not scaling or body cropping. Both ordinary Chromium
 profiles observed all ten exact cels in Battle. An uninterrupted run cycle
 and real device/visual acceptance remain pending.
+
+Knight's South hurt clip is four separately painted, full-character frames.
+It uses the existing short recoil clock only after real damage, not the
+longer invulnerability timer. The authored feet stay on the same ground
+anchor and its anatomical crown-to-sole envelope measures about 128–132
+CSS pixels, below the ordinary 134-pixel actor bounds. No collision, damage,
+or invulnerability values change. An isolated early-load lane is limited to
+4.5 MiB of decoded recoil art; one locomotion clip remains capped at 12 MiB.
+Leaving Battle or enabling reduced motion clears both lanes.
+
+To repeat the normal-hit check, point
+`node scripts/es4-hero-canvas-hurt-browser.mjs` at the loopback game using
+`PREVIEW_URL`. It steers with normal keys or touch, requires real HP loss,
+then checks all four exact crops and the fixed ground anchor. Desktop and
+portrait Chromium both observed the uninterrupted four-cel sequence.
+Unlike a loop, it must start at cel 0 and finish at cel 3 without wrapping.
+Physical device and identity/scale reviews are still separate.
+
+Crimson Paladin's Southeast hurt is registered separately from South: a
+different approach never borrows these recoil cels. It matches the ordinary
+Southeast sword/guard handedness and the same planted front boot. The
+ordinary silhouette measures 86.13 × 125.63 CSS pixels; across the four new
+cels the envelope is about 85–87 × 125–127. The halo tip sits slightly lower
+than in the ordinary idle reference and remains for visual review. Both
+ordinary Chromium profiles captured all four authored cels after a real hit
+in contiguous order. Reproduce with `ES4_CANVAS_HURT_HERO=crimson-paladin`
+and `ES4_CANVAS_HURT_DIRECTION=se` on the same real-hit script.
+
+Crimson Paladin's East Q is twelve intact native body cels: guard, oath rise,
+hold, shield press, and controlled recovery. Match the original blonde/red
+ribbon, halo, sword and guard hands; normalize to one 0.231 source-to-Battle
+scale and the planted boot, not the moving weapon/cape edge. The source
+alpha keeps the ability's actual barrier separate from the body. The Q
+candidate uses the existing 0.56-second visual clock, does not change cast
+cost, cooldown or VFX, and never switches into an already-started cast if
+the page set has not decoded. The ordinary East-ready pose primes the
+candidate in the same 12 MiB lane as locomotion; the Q pack itself decodes
+to about 9.61 MiB. The separate 4.5 MiB hurt lane is unchanged.
+
+`scripts/es4-hero-canvas-paladin-q-browser.mjs` checks the unchanged plain
+Battle route, trusted Q or portrait action button, actual HP cost and
+cooldown, single body draw, exact crops and planted anchor. Both Chromium
+layouts observed cels 0 through 11, in sequence, during the genuine cast.
+Physical testing and separate identity/scale review are still required.
+
+Spirit Summoner's Southeast recoil retains the large split blue-silver robe,
+visible front boot, silver hair and original staff hand in four independent
+native cels. The new body envelope is about 102–103 CSS pixels wide at one
+fixed scale; the ordinary reference with its visual familiar is about 105.
+One small pale-blue passive cosmetic stays behind the body, anchored to the
+ordinary reference at the same elevation. It adds no summon or gameplay
+effect and must decode as part of the same short clip; it cannot draw over
+the old fallback. The complete hurt set is under the existing 4.5 MiB cap.
+Use `ES4_CANVAS_HURT_HERO=spirit-summoner` and
+`ES4_CANVAS_HURT_DIRECTION=se` with the real-hit browser script to check it
+after real damage in ordinary Battle. The checker also verifies exactly one
+passive layer per authored body paint.
+
+Wizard's South hit reaction uses four intact native cels based on the
+ordinary hooded wizard, with the same staff hand and separately painted
+gameplay effects. Measured hood-to-sole height is about 138–140 CSS pixels,
+compared with about 139–141 on the ordinary South idle bodies. The slightly
+flared cloth changes the outline without changing the common ground
+anchor, the combat camera, or any gameplay timing. Its lossless pack uses
+a two-pixel transparent gutter instead of the default three to stay within
+the existing 4.5 MiB hurt limit without clipping or resizing the native
+body pixels. Use `ES4_CANVAS_HURT_HERO=wizard` with the ordinary real-hit
+browser script.
+
+Shadowblade's Southeast hurt keeps the ordinary dark hood and half-turn,
+charcoal cape and both narrow violet daggers in their original hands.
+Four native, separately painted recoil drawings use the original planted
+foot level and a single 0.227 source-to-CSS scale. The visible width is
+about 104 CSS pixels versus about 107 in the ordinary Southeast reference;
+the cape width varies without enlarging the actor. The actual damage
+trigger, invulnerability, combat camera and other effects are untouched.
+The normal real-hit browser script captured all four cels in contiguous
+order in both Chromium layouts with the original anchor. Reproduce with
+`ES4_CANVAS_HURT_HERO=shadowblade ES4_CANVAS_HURT_DIRECTION=se`.
+
+Ranger's South hurt cels keep the original layered green hood, stance depth
+and left-hand bow. The four native crops use one 0.24 scale and one planted
+front-boot anchor. The farther foot stays at the original projected depth.
+The pose carries an empty bow, never draws or releases a second arrow and
+does not change the real basic attack's firing origin. Its source pack opts
+into an 8/255 outer alpha floor to discard an almost transparent fringe at
+one cell boundary; interior native pixels are unchanged and artwork above
+that floor still must stay away from every source edge. Run the ordinary
+hurt script with `ES4_CANVAS_HURT_HERO=ranger` to exercise the true-hit pose.

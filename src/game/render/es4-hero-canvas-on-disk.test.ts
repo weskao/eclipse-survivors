@@ -8,17 +8,26 @@ import { createFakeCtx } from './fakes'
 
 const roster = ['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'] as const
 const runners = ['knight', 'ranger', 'wizard', 'spirit-summoner', 'crimson-paladin'] as const
-const paths = [...roster.map(hero => [hero, 'idle', 8] as const),
-  ...runners.map(hero => [hero, 'run', 10] as const)]
+const paths = [
+  ...roster.map(hero => [hero, 'idle', 's', 2, 8] as const),
+  ...runners.map(hero => [hero, 'run', 's', 2, 10] as const),
+  ['knight', 'hurt', 's', 2, 4] as const,
+  ['wizard', 'hurt', 's', 2, 4] as const,
+  ['ranger', 'hurt', 's', 2, 4] as const,
+  ['shadowblade', 'hurt', 'se', 1, 4] as const,
+  ['crimson-paladin', 'hurt', 'se', 1, 4] as const,
+  ['spirit-summoner', 'hurt', 'se', 1, 4] as const,
+  ['crimson-paladin', 'q', 'e', 0, 12] as const,
+]
 
 function sha(file: Buffer) {
   return createHash('sha256').update(file).digest('hex')
 }
 
 describe('authored Canvas Battle source manifests', () => {
-  it.each(paths)('%s %s South loads every exact crop from the committed review pack',
-    async (hero: HeroId, pose, count) => {
-      const root = '/docs/art-review/es4-hero-canvas/' + hero + '/' + pose + '-s/'
+  it.each(paths)('%s %s %s loads every exact crop from the committed review pack',
+    async (hero: HeroId, pose, slug, direction, count) => {
+      const root = '/docs/art-review/es4-hero-canvas/' + hero + '/' + pose + '-' + slug + '/'
       const index = JSON.parse(readFileSync('.' + root + 'manifest.json', 'utf8'))
       const review = createHeroCanvasReview({
         async loadManifest(url) {
@@ -37,14 +46,22 @@ describe('authored Canvas Battle source manifests', () => {
         },
       })
       expect(index.frames).toHaveLength(count)
-      expect(index.decodedRGBABytes).toBeLessThanOrEqual(12 * 1024 ** 2)
+      expect(index.direction).toBe(direction)
+      expect(index.decodedRGBABytes).toBeLessThanOrEqual((pose === 'hurt' ? 4.5 : 12) * 1024 ** 2)
       const { ctx } = createFakeCtx()
       const paint = vi.spyOn(ctx, 'drawImage')
-      const motion: HeroAnimation = { pose, direction: 2, frame: 0, count, phase: 0, reducedMotion: false }
-      await vi.waitFor(() => expect(review.draw(ctx, hero, motion, 0, 0)).toBe(true))
+      const motion: HeroAnimation = { pose: pose === 'q' ? 'cast' : pose, direction, frame: 0, count, phase: 0,
+        reducedMotion: false, special: pose === 'q' }
+      const otherDirection = direction === 1 ? 2 : 1
+      expect(review.draw(ctx, hero, { ...motion, direction: otherDirection }, 0, 0, false,
+        otherDirection, pose === 'hurt' ? 0 : undefined)).toBe(false)
+      await vi.waitFor(() => {
+        if (pose === 'q') expect(review.draw(ctx, hero, { ...motion, special: false }, 0, 0)).toBe(false)
+        expect(review.draw(ctx, hero, motion, 0, 0, false, direction, pose === 'hurt' ? 0 : undefined)).toBe(true)
+      })
       for (let frame = 0; frame < count; frame++) {
         paint.mockClear()
-        expect(review.draw(ctx, hero, { ...motion, frame }, 0, 0)).toBe(true)
+        expect(review.draw(ctx, hero, { ...motion, frame, phase: (frame + .25) / count }, 0, 0, false, direction, pose === 'hurt' ? (frame + .5) / count : undefined)).toBe(true)
         const base = paint.mock.calls.filter(args => args.length === 9)
         const { page, rect, anchor } = index.frames[frame], k = index.scale
         expect(base).toHaveLength(1)

@@ -36,3 +36,10 @@ test('emulation and unreviewed identity or scale never become accepted', () => {
     { ...reviewed, motionAndActionContinuity: false },
   ]) assert.equal(confirmsArtAcceptance(capture, collectAcceptedReviews([record])), false)
 })
+
+test('ordinary completed one-shot actions do not need to loop', () => {
+  const done = { ...capture, action: 'hurt', continuousLoop: false, continuousAction: true }
+  const approved = collectAcceptedReviews([{ ...reviewed, action: 'hurt' }])
+  assert.equal(confirmsArtAcceptance(done, approved), true)
+  assert.equal(confirmsArtAcceptance({ ...done, continuousAction: false, continuousLoop: true }, approved), false)
+})

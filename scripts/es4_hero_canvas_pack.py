@@ -19,7 +19,12 @@ HEROES = {"knight", "ranger", "wizard", "shadowblade", "spirit-summoner", "crims
 FRAME_COUNTS = {"idle": 8, "run": 10, "basic": 12, "q": 12, "dash": 6,
                 "hurt": 4, "death": 8, "victory": 8}
 MAX_GROUND_GAP_CSS = 36
-ALPHA_THRESHOLD = [255 if value > ALPHA_FLOOR else 0 for value in range(256)]
+
+
+def alpha_threshold(floor):
+    require(type(floor) is int and ALPHA_FLOOR <= floor <= 8,
+            "outer alpha floor must be an integer from 5 to 8")
+    return [255 if value > floor else 0 for value in range(256)]
 
 
 def sha(data):
@@ -31,31 +36,32 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def arrange(clips):
+def arrange(clips, gutter=GUTTER):
     """Two consecutive frames per page, with pixel-exact cropped RGBA tiles."""
+    require(type(gutter) is int and gutter in (2, GUTTER), "page gutter must be 2 or 3 pixels")
     decoded = 0
     sheets = []
     for offset in range(0, len(clips), 2):
         tiles = clips[offset:offset + 2]
-        width = sum(image.width for image, _, _ in tiles) + GUTTER * (len(tiles) + 1)
-        height = max(image.height for image, _, _ in tiles) + GUTTER * 2
+        width = sum(image.width for image, _, _ in tiles) + gutter * (len(tiles) + 1)
+        height = max(image.height for image, _, _ in tiles) + gutter * 2
         require(max(width, height) <= PAGE_LIMIT, "review page exceeds texture dimensions")
         decoded += width * height * 4
         canvas = Image.new("RGBA", (width, height))
-        x, y = GUTTER, GUTTER
+        x, y = gutter, gutter
         frames = []
         for image, anchor, provenance in tiles:
             canvas.paste(image, (x, y))
             frames.append({"page": len(sheets), "rect": [x, y, image.width, image.height],
                            "anchor": anchor, "provenance": provenance})
-            x += image.width + GUTTER
+            x += image.width + gutter
         sheets.append((canvas, frames))
     require(decoded <= DECODED_LIMIT, "review clips exceed 12 MiB decoded RGBA")
     return sheets, decoded
 
 
-def crop_and_anchor(cell, original_anchor, scale, pose):
-    bbox = cell.getchannel("A").point(ALPHA_THRESHOLD).getbbox()
+def crop_and_anchor(cell, original_anchor, scale, pose, alpha_floor=ALPHA_FLOOR):
+    bbox = cell.getchannel("A").point(alpha_threshold(alpha_floor)).getbbox()
     require(bbox is not None, "frame has no painted canvas")
     l, t, r, b = bbox
     w, h = cell.size
@@ -84,6 +90,10 @@ def pack(spec, output, encoder):
     require(isinstance(scale, (int, float)) and math.isfinite(scale) and 0 < scale <= 1 / 3,
             "use one validated native 3× source scale for all frames")
     require(not output.exists(), "output folder already exists; do not overwrite previous evidence")
+    # Only trim extremely faint source margins. Interior crops are unchanged,
+    # and stronger art must still stay at least two source pixels from an edge.
+    alpha_floor = spec.get("outerAlphaFloor", ALPHA_FLOOR)
+    opacity_threshold = alpha_threshold(alpha_floor)
     sources = []
     for source in spec["sources"]:
         path = Path(source["file"])
@@ -102,11 +112,11 @@ def pack(spec, output, encoder):
                 x >= 0 and y >= 0 and w > 0 and h > 0 and x + w <= sheet.width and y + h <= sheet.height,
                 "frame lies outside its original source")
         cell = sheet.crop((x, y, x + w, y + h))
-        bbox, anchor = crop_and_anchor(cell, frame["anchor"], scale, pose)
+        bbox, anchor = crop_and_anchor(cell, frame["anchor"], scale, pose, alpha_floor)
         l, t, r, b = bbox
         image = cell.crop(bbox)
         normalized = Image.composite(image, Image.new("RGBA", image.size),
-                                     image.getchannel("A").point(ALPHA_THRESHOLD))
+                                     image.getchannel("A").point(opacity_threshold))
         painted = sha(f"{image.width}x{image.height}:".encode() + normalized.tobytes())
         require(painted not in hashes, "same visible drawing occurs twice in the animation")
         hashes.add(painted)
@@ -114,7 +124,8 @@ def pack(spec, output, encoder):
                       "sourceCrop": [x+l, y+t, r-l, b-t], "paintedSHA256": painted}
         clips.append((image, anchor, provenance))
 
-    sheets, decoded = arrange(clips)
+    gutter = spec.get("pageGutter", GUTTER)
+    sheets, decoded = arrange(clips, gutter)
     output.parent.mkdir(parents=True, exist_ok=True)
     # Stage and verify the entire candidate before replacing no previous files.
     with tempfile.TemporaryDirectory(prefix="canvas-hero-", dir=output.parent) as temp:
@@ -137,7 +148,8 @@ def pack(spec, output, encoder):
         manifest = {"version": 1, "status": "QA_PENDING", "heroId": spec["heroId"],
                     "pose": pose, "direction": direction, "scale": scale,
                     "canonicalBattleArtSHA256": spec["referenceSha256"],
-                    "decodedRGBABytes": decoded, "pages": pages, "frames": frames}
+                    "decodedRGBABytes": decoded, "pageGutter": gutter, "outerAlphaFloor": alpha_floor,
+                    "pages": pages, "frames": frames}
         (stage / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
         stage.rename(output)
 

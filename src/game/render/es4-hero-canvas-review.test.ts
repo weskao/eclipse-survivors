@@ -230,19 +230,54 @@ describe('separate passive costume effects', () => {
 })
 
 describe('ordinary Battle prewarm', () => {
-  it('decodes one selected hero but never paints an unrelated exact facing', async () => {
-    const loadManifest = vi.fn(async () => manifest('knight'))
+  it('warms clips of only the selected hero and never paints another facing', async () => {
+    const loadManifest = vi.fn(async (_url: string) => manifest('ranger'))
     const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage() })
     const { ctx, drawn } = createFakeCtx()
+    review.warm('ranger')
+    review.warm('ranger')
+    await settle()
+    expect(loadManifest.mock.calls.map(([url]) => url)).toEqual([
+      base('ranger') + 'manifest.json',
+      '/docs/art-review/es4-hero-canvas/ranger/hurt-s/manifest.json',
+    ])
+    expect(review.draw(ctx, 'ranger', { ...idle, direction: 0 }, 0, 0)).toBe(false)
+    expect(drawn).toHaveLength(0)
+    expect(review.draw(ctx, 'ranger', idle, 0, 0)).toBe(true)
+    expect(drawn).toHaveLength(1)
+  })
+  it('preloads one capped Knight reaction without evicting ordinary idle, and aborts both on clear', async () => {
+    const clips = new Map<string, AbortSignal>()
+    const hurtManifest = { ...manifest('knight'), pose: 'hurt',
+      pages: [{ file: 'page-0.webp', width: 1000, height: 1000 }],
+      frames: manifest('knight').frames.slice(0, 4),
+    }
+    const loadManifest = vi.fn(async (url: string, signal: AbortSignal) => {
+      clips.set(url, signal)
+      return url.includes('/hurt-s/') ? hurtManifest : manifest('knight')
+    })
+    const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage() })
+    const { ctx } = createFakeCtx()
+    const paint = vi.spyOn(ctx, 'drawImage')
+    const hurt: HeroAnimation = { ...idle, pose: 'hurt' }
     review.warm('knight')
     review.warm('knight')
     await settle()
-    expect(loadManifest).toHaveBeenCalledTimes(1)
-    expect(review.draw(ctx, 'knight', { ...idle, direction: 0 }, 0, 0)).toBe(false)
-    expect(drawn).toHaveLength(0)
+    expect(loadManifest).toHaveBeenCalledTimes(2)
+    expect(review.draw(ctx, 'knight', hurt, 0, 0)).toBe(false)
+    expect(review.draw(ctx, 'knight', hurt, 0, 0, false, 2, 1)).toBe(false)
+    expect(review.draw(ctx, 'knight', { ...hurt, direction: 1 }, 0, 0, false, 2, .5)).toBe(false)
     expect(review.draw(ctx, 'knight', idle, 0, 0)).toBe(true)
-    expect(drawn).toHaveLength(1)
+    for (const [index, phase] of [0, .25, .5, .75].entries()) {
+      expect(review.draw(ctx, 'knight', hurt, 0, 0, false, 2, phase)).toBe(true)
+      expect(paint.mock.lastCall?.slice(1, 5)).toEqual(hurtManifest.frames[index]?.rect)
+    }
+    expect(review.draw(ctx, 'knight', idle, 0, 0)).toBe(true)
+    expect(loadManifest).toHaveBeenCalledTimes(2)
+    review.clear()
+    expect([...clips.values()].map(signal => signal.aborted)).toEqual([true, true])
   })
+
 })
 
 describe('exact Crimson Paladin South run', () => {
@@ -278,4 +313,51 @@ describe('exact Crimson Paladin South run', () => {
     await settle()
     expect(review.draw(ctx, 'crimson-paladin', idle, 0, 0)).toBe(true)
   })
+})
+
+describe('exact East Q body', () => {
+  it('never swaps into a cold Q mid-cast and paints all fresh phases from the real cast clock', async () => {
+    const pending = deferred<HTMLImageElement>()
+    const frames = Array.from({ length: 12 }, (_, index) => ({
+      page: 0, rect: [index % 4 * 250, Math.floor(index / 4) * 333, 250, 333], anchor: [125, 330],
+    }))
+    const hero = 'crimson-paladin'
+    const authored = { ...manifest(hero), pose: 'q', direction: 0,
+      pages: [{ file: 'page-0.webp', width: 1000, height: 1000 }], frames }
+    const review = createHeroCanvasReview({
+      loadManifest: async url => url.includes('/q-e/') ? authored : null,
+      loadPage: () => pending.promise,
+    })
+    const special: HeroAnimation = { ...idle, pose: 'cast', special: true, direction: 0 }
+    const { ctx } = createFakeCtx()
+    const paint = vi.spyOn(ctx, 'drawImage')
+    review.warm(hero)
+    await settle()
+    expect(review.draw(ctx, hero, special, 0, 0)).toBe(false)
+    pending.resolve(fakeImage())
+    await settle()
+    expect(review.draw(ctx, hero, { ...special, phase: .3 }, 0, 0)).toBe(false)
+    expect(review.draw(ctx, hero, { ...special, special: false }, 0, 0)).toBe(false)
+    expect(review.draw(ctx, hero, { ...special, direction: 1 }, 0, 0)).toBe(false)
+    for (const [index, frame] of frames.entries()) {
+      // Legacy cast samples fewer visual indices; the actual phase is authoritative.
+      expect(review.draw(ctx, hero, { ...special, phase: (index + .25) / 12 }, 0, 0)).toBe(true)
+      expect(paint.mock.lastCall?.slice(1, 5)).toEqual(frame.rect)
+    }
+  })
+})
+
+it('does not paint a Southeast Summoner recoil with its ordinary familiar missing', async () => {
+  const loadPage = vi.fn(async () => fakeImage())
+  const clip = { ...manifest('spirit-summoner'), pose: 'hurt', direction: 1,
+    pages: [{ file: 'page-1.webp', width: 1000, height: 1000 }],
+    frames: manifest('spirit-summoner').frames.slice(0, 4),
+  }
+  const review = createHeroCanvasReview({ loadManifest: async () => clip, loadPage })
+  const { ctx } = createFakeCtx()
+  const recoil: HeroAnimation = { ...idle, direction: 1, pose: 'hurt' }
+  expect(review.draw(ctx, 'spirit-summoner', recoil, 0, 0, false, 1, 0)).toBe(false)
+  await settle()
+  expect(loadPage).not.toHaveBeenCalled()
+  expect(review.draw(ctx, 'spirit-summoner', recoil, 0, 0, false, 1, .5)).toBe(false)
 })

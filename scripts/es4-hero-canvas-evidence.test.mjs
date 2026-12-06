@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { canvasEvidenceRoute, hasContinuousCycle, proveCanvasSource, sha256 } from './es4-hero-canvas-evidence.mjs'
+import { canvasEvidenceRoute, hasContinuousAction, hasContinuousCycle, proveCanvasSource, sha256 } from './es4-hero-canvas-evidence.mjs'
 
 const path = '/docs/art-review/es4-hero-canvas/ranger/run-s/manifest.json'
 const assetPath = path.replace('manifest.json', 'page-0.webp')
@@ -47,4 +47,28 @@ test('cycle needs contiguous live ticks, sequential crops and a wrap', () => {
   assert.equal(hasContinuousCycle(samples.slice(0, -1), 3), false)
   assert.equal(hasContinuousCycle(samples.map((sample, i) => ({ ...sample, tick: sample.tick + (i > 3 ? 2 : 0) })), 3), false)
   assert.equal(hasContinuousCycle([0, 2, 1, 0, 2, 1].map((index, tick) => ({ tick, index })), 3), false)
+})
+
+test('one-shot actions must run in order from cel 0 through the final cel, with no wrap requirement', () => {
+  const samples = [0, 0, 1, 1, 2, 3, 3].map((index, tick) => ({ tick, index }))
+  assert.equal(hasContinuousAction(samples, 4), true)
+  assert.equal(hasContinuousCycle(samples, 4), false)
+  assert.equal(hasContinuousAction(samples.slice(2), 4), false)
+  assert.equal(hasContinuousAction(samples.filter(sample => sample.index !== 1), 4), false)
+})
+
+test('the passive hurt familiar is scoped to the exact Summoner Southeast clip', async () => {
+  const decorative = 'hurt-familiar.webp'
+  const pack = Buffer.from(JSON.stringify({ pages: [], cosmetics: [{ file: decorative, sha256: sha256(page) }] }))
+  const scoped = '/docs/art-review/es4-hero-canvas/spirit-summoner/hurt-se/manifest.json'
+  function packFixtures(manifestPath) {
+    return {
+      readLocal: async () => pack,
+      fetchImpl: async url => new Response(url.pathname === canvasEvidenceRoute
+        ? JSON.stringify({ format: 1, ...checkout })
+        : url.pathname === manifestPath ? pack : page),
+    }
+  }
+  await proveCanvasSource(origin, scoped, checkout, packFixtures(scoped))
+  await assert.rejects(proveCanvasSource(origin, path, checkout, packFixtures(path)), /Bad Battle asset entry/)
 })
