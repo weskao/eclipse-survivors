@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { attack } from '../combat'
+import { noteBasicRigRelease } from '../hero-rig-release'
 import { createHero, createState } from '../state'
 import type { GameState, JobId, Mob } from '../types'
 import { sampleHeroAnimation } from './animation'
@@ -161,5 +162,50 @@ describe('moving projectiles never drag their launch-point ghost through the wor
     drawShots(ctx, s, 0, 0)
     expect(moves.mock.calls[0]![0]).toBeGreaterThan(280)
     expect(moves.mock.calls[1]![0]).toBeGreaterThan(275)
+  })
+})
+
+describe('basic shot visual continuity as hero art changes', () => {
+  it('does not move an already painted Ranger arrow back to a newly loaded socket', () => {
+    const s = fixture('ranger')
+    s.W = 1000
+    s.H = 800
+    const h = s.hero!
+    h.x = 110
+    h.y = 120
+    const shot = { x: 142, y: 58, vx: 540, vy: 0, life: 1.2, d: 22, r: 5, kind: 'arrow' } as const
+    const flying = { ...shot }
+    s.shots.push(flying)
+    noteBasicRigRelease(flying, h, s.worldClock)
+    const { ctx } = createFakeCtx()
+    const translated = vi.spyOn(ctx, 'translate')
+    drawShots(ctx, s, 0, 0)
+    flying.x += flying.vx * .033
+    s.worldClock += .033
+    drawShots(ctx, s, 0, 0, undefined, undefined, false, undefined, [-35, -61])
+    expect(translated.mock.calls).toEqual([[142, 58], [flying.x, flying.y]])
+    expect(flying).toEqual({ ...shot, x: 159.82 })
+  })
+
+  it('keeps a warm offset continuous if the socket briefly stops painting', () => {
+    const s = fixture('ranger')
+    s.W = 1000
+    s.H = 800
+    s.hero!.x = 110
+    s.hero!.y = 120
+    const flying = { x: 142, y: 58, vx: 540, vy: 0, life: 1.2, d: 22, r: 5, kind: 'arrow' } as const
+    const moving = { ...flying }
+    s.shots.push(moving)
+    noteBasicRigRelease(moving, s.hero!, s.worldClock)
+    const { ctx } = createFakeCtx()
+    const translated = vi.spyOn(ctx, 'translate')
+    drawShots(ctx, s, 0, 0, undefined, undefined, false, undefined, [-35, -61])
+    const continuity = 1 - (.036 / .072) ** 2 * (3 - 2 * .036 / .072)
+    s.worldClock += .036
+    moving.x += moving.vx * .036
+    drawShots(ctx, s, 0, 0)
+    expect(translated.mock.calls[0]).toEqual([75, 59])
+    expect(translated.mock.calls[1]![0]).toBeCloseTo(moving.x - 67 * continuity)
+    expect(translated.mock.calls[1]![1]).toBeCloseTo(moving.y + continuity)
   })
 })

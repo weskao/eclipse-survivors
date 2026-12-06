@@ -253,9 +253,11 @@ export function drawShots(ctx: Ctx2D, s: GameState, ox: number, oy: number, magi
   nativeSocket?: readonly [number, number]): void {
   const { W, H } = s
   for (const b of s.shots) {
-    const release = nativeSocket && s.hero && !reduced
-      ? heroRigShotOffset(b, s.hero, s.worldClock, nativeSocket) : undefined
-    const dx = release?.x ?? 0, dy = release?.y ?? 0
+    // DEV basic shots latch their visual path even if the hero art is still
+    // loading. A later socket must not pull an already moving shot backwards.
+    const release = s.hero && (nativeSocket || import.meta.env.DEV)
+      ? heroRigShotOffset(b, s.hero, s.worldClock, reduced ? undefined : nativeSocket) : undefined
+    const dx = reduced ? 0 : release?.x ?? 0, dy = reduced ? 0 : release?.y ?? 0
     const x = b.x + ox + dx
     const y = b.y + oy + dy
     if (x < -40 || x > W + 40 || y < -40 || y > H + 40) continue

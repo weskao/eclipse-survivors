@@ -31,8 +31,9 @@ export function heroRigShotOffset(shot: Shot, actor: Hero, clock: number,
     // the pose from the base-class emission point. This wider visual ramp is
     // for DEV magic only; arrows and the physical tracer retain their limits.
     const limit = import.meta.env.DEV && shot.kind === 'magic' ? 116 : 96
-    if (!Number.isFinite(distance) || distance > limit) return EMPTY
-    offset = { x: dx, y: dy }
+    // Latch the physical path for missing or invalid sockets instead of
+    // adopting a different launch origin on a later paint.
+    offset = !Number.isFinite(distance) || distance > limit || distance === 0 ? EMPTY : { x: dx, y: dy }
     offsets.set(shot, offset)
   }
   const p = elapsed / duration, remainder = 1 - p * p * (3 - 2 * p)
