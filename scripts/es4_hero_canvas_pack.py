@@ -15,6 +15,8 @@ GUTTER = 3
 ALPHA_FLOOR = 5
 PAGE_LIMIT = 1280
 DECODED_LIMIT = 12 * 1024 ** 2
+DASH_DECODED_LIMIT = 15 * 1024 ** 2 // 2
+HURT_DECODED_LIMIT = 9 * 1024 ** 2 // 2
 HEROES = {"knight", "ranger", "wizard", "shadowblade", "spirit-summoner", "crimson-paladin"}
 FRAME_COUNTS = {"idle": 8, "run": 10, "basic": 12, "q": 12, "dash": 6,
                 "hurt": 4, "death": 8, "victory": 8}
@@ -36,7 +38,11 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def arrange(clips, gutter=GUTTER):
+def decoded_limit_for(pose):
+    return {"dash": DASH_DECODED_LIMIT, "hurt": HURT_DECODED_LIMIT}.get(pose, DECODED_LIMIT)
+
+
+def arrange(clips, gutter=GUTTER, *, decoded_limit=DECODED_LIMIT):
     """Two consecutive frames per page, with pixel-exact cropped RGBA tiles."""
     require(type(gutter) is int and gutter in (2, GUTTER), "page gutter must be 2 or 3 pixels")
     decoded = 0
@@ -47,6 +53,7 @@ def arrange(clips, gutter=GUTTER):
         height = max(image.height for image, _, _ in tiles) + gutter * 2
         require(max(width, height) <= PAGE_LIMIT, "review page exceeds texture dimensions")
         decoded += width * height * 4
+        require(decoded <= decoded_limit, f"review clips exceed {decoded_limit / 1024 ** 2:g} MiB decoded RGBA")
         canvas = Image.new("RGBA", (width, height))
         x, y = gutter, gutter
         frames = []
@@ -56,7 +63,6 @@ def arrange(clips, gutter=GUTTER):
                            "anchor": anchor, "provenance": provenance})
             x += image.width + gutter
         sheets.append((canvas, frames))
-    require(decoded <= DECODED_LIMIT, "review clips exceed 12 MiB decoded RGBA")
     return sheets, decoded
 
 
@@ -125,7 +131,7 @@ def pack(spec, output, encoder):
         clips.append((image, anchor, provenance))
 
     gutter = spec.get("pageGutter", GUTTER)
-    sheets, decoded = arrange(clips, gutter)
+    sheets, decoded = arrange(clips, gutter, decoded_limit=decoded_limit_for(pose))
     output.parent.mkdir(parents=True, exist_ok=True)
     # Stage and verify the entire candidate before replacing no previous files.
     with tempfile.TemporaryDirectory(prefix="canvas-hero-", dir=output.parent) as temp:

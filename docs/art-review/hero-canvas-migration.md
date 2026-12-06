@@ -66,7 +66,10 @@ and decoded memory including optional companion layers. If a pack supplies
 crop and its ground anchor from the checked-out source images. It rejects
 resampling, edits to the original visible pixels, and mismatched source
 hashes. Its output is a pixel preflight only and does not increment the
-ordinary or formal progress.
+ordinary or formal progress. Register and test each new committed pack in the
+ordinary Battle source fixtures; the on-disk test rejects new manifests
+without corresponding exact-crop coverage. That regression test is not a
+substitute for actual ordinary browser playback and visual acceptance.
 
 ### Reproducible provisional smoke
 
@@ -108,6 +111,16 @@ edge peak to distinguish an intact frame with tight margins from a cut frame
 that needs a new source. Raw alpha bottoms are only proxies, not anatomical
 foot anchors. The audit never edits source pixels and never approves identity,
 handedness, silhouette, or motion.
+
+For a regular native storyboard grid, the
+`scripts/es4_hero_canvas_sheet_recipe.py` helper can convert one or several
+original images plus manually measured anchors into the packer's recipe.
+The ordered anchor input has one `{ "sheet": 0, "cell": 0, "anchor": [x, y] }`
+object per complete drawing; sheet and row-major cell indexes are zero-based,
+and coordinates are relative to the unscaled source cell. Point `--baseline`
+at this hero's byte-bound original Battle manifest. Reject wrong source grids,
+duplicate cells, clipped crops, and action-specific decoded costs before
+encoding. The helper does not choose a pose, retouch art, or move an anchor.
 
 ### Six South idle candidates in the Battle Scene
 

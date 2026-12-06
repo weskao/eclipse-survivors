@@ -11,6 +11,8 @@ from pathlib import Path, PurePosixPath
 
 from PIL import Image, ImageDraw
 
+from es4_hero_canvas_pack import decoded_limit_for
+
 HEROES = {'knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'}
 DIRECTIONS = ('e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne')
 FRAMES = {'idle': 8, 'run': 10, 'basic': 12, 'q': 12, 'dash': 6, 'hurt': 4, 'death': 8, 'victory': 8}
@@ -139,7 +141,7 @@ def audit_pack(path, source_root=Path('.')):
     check(isinstance(cosmetics, list) and len(cosmetics) <= 2 and
           (not cosmetics or pose == 'idle' or hero == 'spirit-summoner' and pose in {'dash', 'hurt'}),
           'cosmetic asset outside an allowed action')
-    budget = {'hurt': 4.5, 'dash': 7.5}.get(pose, 12) * 1024 ** 2
+    budget = decoded_limit_for(pose)
     decoded = 0
     for d in [*pages, *cosmetics]:
         check(isinstance(d, dict) and all(type(d.get(side)) is int and 0 < d[side] <= MAX_SIDE
