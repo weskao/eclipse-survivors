@@ -45,13 +45,14 @@ try {
           const api = window.__test
           if (trace.trusted && this.canvas.id === 'game' &&
               trace.states.at(-1)?.tick !== api?.frames && trace.states.length < 120) {
-            trace.states.push({ tick: api?.frames, time: api?.time, mode: api?.mode, pose: api?.heroVisualPose })
+            trace.states.push({ tick: api?.frames, time: api?.time, mode: api?.mode,
+              pose: api?.heroVisualPose, specialDirection: api?.heroSpecialVisualDirection })
           }
           if (trace.trusted && this.canvas.id === 'game' && api?.mode === 'play' && api.heroVisualPose === 'cast' &&
               args.length === 8 && typeof image?.src === 'string' && image.src.includes(path)) {
             trace.paints.push({
               file: new URL(image.src).pathname.split('/').at(-1),
-              args, tick: api.frames, hp: api.hp,
+              args, tick: api.frames, hp: api.hp, specialDirection: api.heroSpecialVisualDirection,
             })
           }
           return draw.call(this, image, ...args)
@@ -81,8 +82,8 @@ try {
       await page.waitForFunction(() => document.querySelector('button[data-hero-special]')?.getAttribute('data-ready') === 'false')
       await page.waitForFunction(() => {
         const api = window.__test, trace = window.__paladinQCanvas
-        return trace.states.some(state => state.pose === 'cast') &&
-          (api.mode !== 'play' || api.heroVisualPose !== 'cast')
+        return trace.states.some(state => state.specialDirection !== undefined) &&
+          (api.mode !== 'play' || api.heroSpecialVisualDirection === undefined)
       }, null, { timeout: 8500 })
       const after = await page.evaluate(() => window.__test.hp)
       const { trusted, paints, states } = await page.evaluate(() => window.__paladinQCanvas)
@@ -90,9 +91,14 @@ try {
       assert.ok(trusted && after < before, 'Real Q input must consume Paladin HP and begin the unchanged cooldown')
       const { manifest, manifestSHA256 } = await proveCanvasSource(target.origin, clip + 'manifest.json', checkout)
       assert.equal(manifestSHA256, first.manifestSHA256)
+      const direction = manifest.direction
+      const activeStates = states.filter(state => state.specialDirection !== undefined)
+      assert.ok(activeStates.length > 0 && activeStates.every(state => state.specialDirection === direction),
+        'The real visual Q facing must remain the activation heading')
       const trace = [], ticks = new Set()
-      for (const { file, args, tick, hp } of paints) {
+      for (const { file, args, tick, hp, specialDirection } of paints) {
         assert.ok(hp < before, 'No authored Q cel before the real cast')
+        assert.equal(specialDirection, direction, 'No ordinary basic cast may paint an authored Q cel')
         assert.ok(!ticks.has(tick), 'Exactly one body per observed Battle tick')
         ticks.add(tick)
         const index = manifest.frames.findIndex(entry => manifest.pages[entry.page].file === file &&

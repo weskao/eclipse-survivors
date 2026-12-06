@@ -34,10 +34,14 @@ const FRAMES: Record<HeroPose, number> = {
 // Rendering-only history. Weak keys let old runs/characters be collected without
 // touching combat state or requiring a parallel animation update loop.
 const entered = new WeakMap<Hero, { pose: HeroPose; clock: number; reduced: boolean; direction: number }>()
-const lastSpecialActivation = new WeakMap<Hero, number>()
+type SpecialActivation = { clock: number; direction: number }
+const lastSpecialActivation = new WeakMap<Hero, SpecialActivation>()
 export const HERO_SPECIAL_ANIMATION_SECONDS = 0.56
 export function markHeroSpecialAnimation(hero: Hero, worldClock: number): void {
-  if (Number.isFinite(worldClock)) lastSpecialActivation.set(hero, worldClock)
+  if (Number.isFinite(worldClock)) {
+    const direction = Number.isFinite(hero.aimAngle) ? octant(hero.aimAngle) : hero.face < 0 ? 4 : 0
+    lastSpecialActivation.set(hero, { clock: worldClock, direction })
+  }
 }
 
 function octant(angle: number): number {
@@ -76,20 +80,25 @@ export function sampleHeroAttackPrep(remaining: number, delay: number): HeroAtta
   return { stage: 'hold', phase: clamp((hold - remaining) / hold) }
 }
 
-function specialStart(s: GameState, hero: Hero): number | undefined {
+function liveSpecial(s: GameState, hero: Hero): SpecialActivation | undefined {
   const triggered = lastSpecialActivation.get(hero)
   return s.mode === 'play' && hero.hp > 0 && triggered !== undefined &&
-    s.worldClock >= triggered && s.worldClock - triggered < HERO_SPECIAL_ANIMATION_SECONDS ? triggered : undefined
+    s.worldClock >= triggered.clock && s.worldClock - triggered.clock < HERO_SPECIAL_ANIMATION_SECONDS ? triggered : undefined
 }
 
 /** Read the visual pose without updating direction or transition history. */
 export function peekHeroVisualPose(s: GameState, hero: Hero): HeroPose {
-  return specialStart(s, hero) !== undefined ? 'cast' : poseFor(s, hero)
+  return liveSpecial(s, hero) !== undefined ? 'cast' : poseFor(s, hero)
+}
+
+/** Ordinary Battle evidence can distinguish a real Q from a basic spell. */
+export function peekHeroSpecialVisualDirection(s: GameState, hero: Hero): number | undefined {
+  return liveSpecial(s, hero)?.direction
 }
 
 /** A deterministic visual sample; no changes to damage, movement, AI or timers. */
 export function sampleHeroAnimation(s: GameState, hero: Hero, reducedMotion = false): HeroAnimation {
-  const triggered = specialStart(s, hero)
+  const triggered = liveSpecial(s, hero)
   const special = triggered !== undefined
   const pose = special ? 'cast' : poseFor(s, hero)
   const count = FRAMES[pose]
@@ -100,9 +109,11 @@ export function sampleHeroAnimation(s: GameState, hero: Hero, reducedMotion = fa
     s.heroId === 'spirit-summoner' || s.heroId === 'crimson-paladin')
   const running = (pose === 'run' || directionalDash) &&
     (hero.vx * hero.vx + hero.vy * hero.vy > 1)
-  const direction = attacking ? octant(hero.aimAngle)
+  // Basic auto-aim keeps updating during Q. It may not change the authored
+  // body's facing mid-action, but remains untouched in the combat state.
+  const direction = triggered?.direction ?? (attacking ? octant(hero.aimAngle)
     : running ? octant(Math.atan2(hero.vy, hero.vx))
-      : old?.direction ?? (hero.face < 0 ? 4 : 0)
+      : old?.direction ?? (hero.face < 0 ? 4 : 0))
   if (!old || old.pose !== pose || old.reduced !== reducedMotion || s.worldClock < old.clock) {
     entered.set(hero, { pose, clock: s.worldClock, reduced: reducedMotion, direction })
   } else old.direction = direction
@@ -113,7 +124,7 @@ export function sampleHeroAnimation(s: GameState, hero: Hero, reducedMotion = fa
   }
   const elapsed = Math.max(0, s.worldClock - start.clock)
   let progress = 0
-  if (special && triggered !== undefined) progress = clamp((s.worldClock - triggered) / HERO_SPECIAL_ANIMATION_SECONDS)
+  if (triggered !== undefined) progress = clamp((s.worldClock - triggered.clock) / HERO_SPECIAL_ANIMATION_SECONDS)
   else switch (pose) {
     case 'run':
       progress = ((hero.step % TAU) + TAU) % TAU / TAU

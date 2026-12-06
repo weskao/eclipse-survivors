@@ -56,7 +56,7 @@ import { bossRigCandidateIdFor, supportsBossP2ArtQa, type BossRigCandidateId } f
 import { createFactionBridge } from './content/enemies/integration'
 import { loadFactionDeathReviewArt, loadProductionFactionArt } from './render/es2/production-factions'
 import { directionalAnimationsEnabled, loadProductionHeroes } from './render/es2/production-heroes'
-import { HERO_SPECIAL_ANIMATION_SECONDS, markHeroSpecialAnimation, peekHeroVisualPose, sampleHeroAttackPrep, type HeroAnimation, type HeroPose } from './render/animation'
+import { HERO_SPECIAL_ANIMATION_SECONDS, markHeroSpecialAnimation, peekHeroSpecialVisualDirection, peekHeroVisualPose, sampleHeroAttackPrep, type HeroAnimation, type HeroPose } from './render/animation'
 import { loadWorldRuntimeImages } from './render/es2/production-world'
 import { sceneIndexAt, setScene } from './scene'
 import { spawnOpeningWave, spawnMob, tickSpawning } from './spawn'
@@ -154,6 +154,7 @@ export interface TestApi {
   readonly velocity: Point | null
   readonly pose: Pose
   readonly heroVisualPose?: HeroPose
+  readonly heroSpecialVisualDirection?: number
   readonly attackAnimation: boolean
   readonly vfxCount: number
   readonly pixiVfx?: PixiVfxStats
@@ -1268,6 +1269,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     get velocity() { return s.hero ? { x: s.hero.vx, y: s.hero.vy } : null },
     get pose() { return actorPose(s.hero) },
     get heroVisualPose() { return import.meta.env.DEV && s.hero ? peekHeroVisualPose(s, s.hero) : undefined },
+    get heroSpecialVisualDirection() { return import.meta.env.DEV && s.hero ? peekHeroSpecialVisualDirection(s, s.hero) : undefined },
     get attackAnimation() { return !!s.hero && s.hero.strike > 0 },
     get vfxCount() { return s.impactWaves.length + s.lightningFx.length + s.swipes.length + s.fx.length },
     get frames() { return frameDrawn },
