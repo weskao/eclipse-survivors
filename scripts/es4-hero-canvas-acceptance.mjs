@@ -21,9 +21,12 @@ export function collectAcceptedReviews(reviews) {
   return approved
 }
 
+export function hasActionContinuity(capture) {
+  return (['idle', 'run'].includes(capture.action) ? capture.continuousLoop : capture.continuousAction) === true
+}
+
 export function confirmsArtAcceptance(capture, approved) {
-  const continuous = ['idle', 'run'].includes(capture.action) ? capture.continuousLoop : capture.continuousAction
   return capture.route === 'ordinary' && capture.sourceVerified === true &&
-    continuous === true && hex.test(capture.manifestSHA256 ?? '') &&
+    hasActionContinuity(capture) && hex.test(capture.manifestSHA256 ?? '') &&
     approved.has(reviewKey(capture))
 }

@@ -153,15 +153,19 @@ For repeatable progress reports, the browser scripts emit
 `progress-evidence.json` beside their screenshots. Run
 `node scripts/es4-hero-canvas-progress.mjs "$(git rev-parse HEAD)" <evidence.json> …`
 from the same clean revision. It counts each hero, direction and action once,
-requires both viewport profiles, excludes old revisions and skeleton tests,
-and separates full loops, plain Battle sightings and formal acceptance.
+requires both viewport profiles to match the same manifest and all authored
+crops, and excludes old revisions and skeleton tests. Its outputs separate
+full crop coverage, ordinary Battle playback, continuous ordinary playback,
+and formal acceptance. Partial sightings do not increase the playable count.
 
 For an exact-revision capture, start a loopback Vite server from the same
 checkout as the test runner. The runner checks the served Git revision,
 cleanliness, and byte hashes of the authored manifest and pages before and
 after capture. The project test command includes the Canvas ledger tests.
 
-Raw playback and ordinary uninterrupted cycles are recorded separately. Use
+Raw playback and ordinary uninterrupted cycles are recorded separately. Set
+`ES4_CANVAS_REQUIRE_ALL_CELS=1` for an ordinary idle crop-coverage capture
+that can count toward progress without requiring an uninterrupted cycle. Use
 `ES4_CANVAS_REQUIRE_ORDINARY_LOOP=1` with the idle/run producer for the stricter
 whole-cycle check; it does not add a gameplay query or fixture. Ranger's
 ordinary Quick recovery (away from the opening mob) is repeatable with
