@@ -146,6 +146,13 @@ at this hero's byte-bound original Battle manifest. Reject wrong source grids,
 duplicate cells, clipped crops, and action-specific decoded costs before
 encoding. The helper does not choose a pose, retouch art, or move an anchor.
 
+Use `scripts/es4_hero_canvas_scale_preview.py` to render the candidate
+recipe against a committed canonical manifest on a shared 1× CSS ground
+line. Each preview uses the placement and scale it will use in Battle.
+Only the comparison board is resized; the native source images are never
+written. Inspect real anatomy, equipment and 1× scale rather than judging
+whether every cloak or weapon fills an identical bounding box.
+
 ### Six South idle candidates in the Battle Scene
 
 Start `make dev` and open its plain URL (no query string). Select any of the
