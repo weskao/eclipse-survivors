@@ -180,3 +180,13 @@ Pass these records to the progress CLI alongside the capture records; they
 do not alter the game, the release catalog, or create an approval on their own.
 Use plain LAN `make phone` if a physical portrait check is appropriate;
 touch emulation is not physical evidence.
+
+Spirit Summoner also has an independent ten-cel South run. The reference is
+the ordinary wired South run, not a skeleton preview; the new frames keep
+the right-hand staff, and do not bake the old luminous movement trail or a
+second gameplay familiar into the body. At the fixed 0.205 source-to-CSS
+scale the measured anatomical crown-to-boot envelope is about 114–123 CSS
+pixels (the ordinary run reference is about 115–126). Transparent seams are
+stock source margins, not scaling or body cropping. Both ordinary Chromium
+profiles observed all ten exact cels in Battle. An uninterrupted run cycle
+and real device/visual acceptance remain pending.

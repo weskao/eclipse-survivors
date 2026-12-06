@@ -7,7 +7,7 @@ import type { HeroId } from '../types'
 import { createFakeCtx } from './fakes'
 
 const roster = ['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'] as const
-const runners = ['knight', 'ranger', 'wizard', 'crimson-paladin'] as const
+const runners = ['knight', 'ranger', 'wizard', 'spirit-summoner', 'crimson-paladin'] as const
 const paths = [...roster.map(hero => [hero, 'idle', 8] as const),
   ...runners.map(hero => [hero, 'run', 10] as const)]
 
