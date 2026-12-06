@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""Pack eight intact source drawings into bounded DEV Canvas review pages."""
+
+import argparse
+import hashlib
+import json
+import math
+from pathlib import Path
+import subprocess
+import tempfile
+
+from PIL import Image
+
+GUTTER = 3
+ALPHA_FLOOR = 5
+PAGE_LIMIT = 1280
+DECODED_LIMIT = 12 * 1024 ** 2
+HEROES = {"knight", "ranger", "wizard"}
+ALPHA_THRESHOLD = [255 if value > ALPHA_FLOOR else 0 for value in range(256)]
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def arrange(clips):
+    """Two consecutive frames per page, with pixel-exact cropped RGBA tiles."""
+    decoded = 0
+    sheets = []
+    for offset in range(0, len(clips), 2):
+        tiles = clips[offset:offset + 2]
+        width = sum(image.width for image, _, _ in tiles) + GUTTER * (len(tiles) + 1)
+        height = max(image.height for image, _, _ in tiles) + GUTTER * 2
+        require(max(width, height) <= PAGE_LIMIT, "review page exceeds texture dimensions")
+        decoded += width * height * 4
+        canvas = Image.new("RGBA", (width, height))
+        x, y = GUTTER, GUTTER
+        frames = []
+        for image, anchor, provenance in tiles:
+            canvas.paste(image, (x, y))
+            frames.append({"page": len(sheets), "rect": [x, y, image.width, image.height],
+                           "anchor": anchor, "provenance": provenance})
+            x += image.width + GUTTER
+        sheets.append((canvas, frames))
+    require(decoded <= DECODED_LIMIT, "review clips exceed 12 MiB decoded RGBA")
+    return sheets, decoded
+
+
+def pack(spec, output, encoder):
+    require(spec["heroId"] in HEROES, "hero is not in the current review scope")
+    require(len(spec["frames"]) == 8, "South idle requires eight complete drawings")
+    scale = spec["scale"]
+    require(isinstance(scale, (int, float)) and math.isfinite(scale) and 0 < scale <= 1 / 3,
+            "use one validated native 3× source scale for all frames")
+    require(not output.exists(), "output folder already exists; do not overwrite previous evidence")
+    sources = []
+    for source in spec["sources"]:
+        path = Path(source["file"])
+        actual = sha(path.read_bytes())
+        require(actual == source["sha256"], f"source checksum mismatch in {path.name}")
+        with Image.open(path) as raw:
+            require("A" in raw.getbands(), f"source lacks alpha in {path.name}")
+            sources.append((path.name, actual, raw.convert("RGBA")))
+    clips, hashes = [], set()
+    for frame in spec["frames"]:
+        source = frame["source"]
+        require(isinstance(source, int) and 0 <= source < len(sources), "bad source index")
+        filename, digest, sheet = sources[source]
+        x, y, w, h = frame["rect"]
+        require(all(isinstance(value, int) for value in (x, y, w, h)) and
+                x >= 0 and y >= 0 and w > 0 and h > 0 and x + w <= sheet.width and y + h <= sheet.height,
+                "frame lies outside its original source")
+        cell = sheet.crop((x, y, x + w, y + h))
+        bbox = cell.getchannel("A").point(ALPHA_THRESHOLD).getbbox()
+        require(bbox is not None, "frame has no painted canvas")
+        l, t, r, b = bbox
+        require(min(l, t, w-r, h-b) >= 2, "painted content touches source margin")
+        original_anchor_x, original_anchor_y = frame["anchor"]
+        require(l <= original_anchor_x <= r and t <= original_anchor_y <= b,
+                "anatomical anchor must be in the visible crop")
+        image = cell.crop(bbox)
+        normalized = Image.composite(image, Image.new("RGBA", image.size),
+                                     image.getchannel("A").point(ALPHA_THRESHOLD))
+        painted = sha(f"{image.width}x{image.height}:".encode() + normalized.tobytes())
+        require(painted not in hashes, "same visible drawing occurs twice in the animation")
+        hashes.add(painted)
+        anchor = [round(original_anchor_x-l, 4), round(original_anchor_y-t, 4)]
+        provenance = {"sourceFile": filename, "sourceSHA256": digest, "sourceCell": [x, y, w, h],
+                      "sourceCrop": [x+l, y+t, r-l, b-t], "paintedSHA256": painted}
+        clips.append((image, anchor, provenance))
+
+    sheets, decoded = arrange(clips)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    # Stage and verify the entire candidate before replacing no previous files.
+    with tempfile.TemporaryDirectory(prefix="canvas-hero-", dir=output.parent) as temp:
+        stage = Path(temp) / "candidate"
+        stage.mkdir()
+        pages, frames = [], []
+        for index, (image, authored) in enumerate(sheets):
+            png = Path(temp) / "page.png"
+            image.save(png)
+            asset = f"page-{index}.webp"
+            webp = stage / asset
+            subprocess.run([encoder, "-quiet", "-lossless", "-exact", "-m", "6",
+                            str(png), "-o", str(webp)], check=True)
+            with Image.open(webp) as check:
+                require(check.convert("RGBA").tobytes() == image.tobytes(),
+                        "decoded page differs from authored RGBA staging")
+            pages.append({"file": asset, "width": image.width, "height": image.height,
+                          "sha256": sha(webp.read_bytes())})
+            frames.extend(authored)
+        manifest = {"version": 1, "status": "QA_PENDING", "heroId": spec["heroId"],
+                    "pose": "idle", "direction": 2, "scale": scale,
+                    "canonicalBattleArtSHA256": spec["referenceSha256"],
+                    "decodedRGBABytes": decoded, "pages": pages, "frames": frames}
+        (stage / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+        stage.rename(output)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("spec", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--cwebp", default="cwebp")
+    args = parser.parse_args()
+    try:
+        pack(json.loads(args.spec.read_text()), args.output, args.cwebp)
+    except (OSError, KeyError, TypeError, ValueError, subprocess.CalledProcessError) as error:
+        parser.exit(1, f"Canvas pack rejected: {error}\n")
+
+
+if __name__ == "__main__":
+    main()

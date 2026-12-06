@@ -3,6 +3,7 @@ import type { EnemyRigReview } from './enemy-skeleton-review'
 import { recordReviewVolleyOrigin } from './ranger-volley-origin'
 import type { BossRigBattlePose } from './pixi-vfx/boss-rig-battle-motion'
 import type { HeroSkeleton } from './hero-skeleton'
+import type { HeroCanvasReview } from './es4-hero-canvas-review'
 import { t } from '../../i18n'
 import type { Artwork } from '../art'
 import type { ContentRegistry } from '../content/registry'
@@ -97,6 +98,7 @@ export interface RenderAssets {
   sprites: Record<string, HTMLCanvasElement>
   heroSheets: HeroSheets
   heroSkeleton?: HeroSkeleton
+  canvasHeroReview?: HeroCanvasReview
   productionHeroes?: ProductionHeroArtwork
   productionWorld?: WorldRuntimeImages
   factions?: FactionBridge
@@ -225,6 +227,9 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
   }
   const heroSkeleton = hero && !reduced && s.mode !== 'menu' ? assets.heroSkeleton : undefined
   if (!heroSkeleton) assets.heroSkeleton?.clear()
+  const canvasHeroReview = import.meta.env.DEV && hero && !reduced && s.mode !== 'menu'
+    ? assets.canvasHeroReview : undefined
+  if (import.meta.env.DEV && !canvasHeroReview) assets.canvasHeroReview?.clear()
   const enemyRig = import.meta.env.DEV && !reduced ? assets.enemyRigQa : undefined
   assets.enemyRigQa?.startFrame()
   if (!hero) {
@@ -417,7 +422,7 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
             : undefined }
       : undefined
     drawCharacter(ctx, s, assets.art, assets.sprites, obj, ox, oy, reduced, assets.heroSheets, assets.mobTint, assets.productionHeroes, liveBossArt, assets.healthBars, showFullHealthBars, policy?.reduceFlashing ?? false,
-      'type' in obj ? assets.productionWorld?.enemyDeaths?.[obj.type] : undefined, heroSkeleton, assets.factions, enemyRig, assets.autoRigQa?.reportHero, import.meta.env.DEV ? assets.phoneArtObserver : undefined)
+      'type' in obj ? assets.productionWorld?.enemyDeaths?.[obj.type] : undefined, heroSkeleton, assets.factions, enemyRig, assets.autoRigQa?.reportHero, import.meta.env.DEV ? assets.phoneArtObserver : undefined, canvasHeroReview)
   }
   // Dead mobs are excluded from depthOrder. Only explicit DEV review may paint a death reference.
   const deathReference = motionReference

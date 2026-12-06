@@ -1,0 +1,167 @@
+import { describe, expect, it, vi } from 'vitest'
+import type { HeroAnimation } from './animation'
+import { createHeroCanvasReview } from './es4-hero-canvas-review'
+import { createFakeCtx } from './fakes'
+
+const base = (hero = 'wizard') => `/docs/art-review/es4-hero-canvas/${hero}/idle-s/`
+const idle: HeroAnimation = { pose: 'idle', direction: 2, frame: 0, count: 8, phase: 0, reducedMotion: false }
+const manifest = (heroId = 'wizard') => ({
+  version: 1, status: 'QA_PENDING', heroId, pose: 'idle', direction: 2, scale: .25,
+  pages: ['page-1.webp', 'page-2.webp'].map(file => ({ file, width: 1000, height: 1000 })),
+  frames: Array.from({ length: 8 }, (_, index) => {
+    const i = index % 4
+    return { page: Math.floor(index / 4), rect: [i % 2 * 500, (i >> 1) * 500, 500, 500], anchor: [240 + i, 470] }
+  }),
+})
+const fakeImage = (width = 1000, height = 1000): HTMLImageElement =>
+  ({ naturalWidth: width, naturalHeight: height, complete: true }) as HTMLImageElement
+
+function deferred<T>() {
+  let resolve!: (value: T) => void
+  let reject!: (error: unknown) => void
+  const promise = new Promise<T>((good, fail) => { resolve = good; reject = fail })
+  return { promise, resolve, reject }
+}
+const settle = () => new Promise<void>(resolve => setTimeout(resolve, 0))
+
+describe('DEV exact whole-frame Canvas review', () => {
+  it('loads on the first exact idle request, waits for every page, then paints each intact frame once', async () => {
+    const early = deferred<HTMLImageElement>(), late = deferred<HTMLImageElement>()
+    const a = fakeImage(), b = fakeImage()
+    const loadManifest = vi.fn(async () => manifest())
+    const loadPage = vi.fn((url: string) => url.endsWith('page-1.webp') ? early.promise : late.promise)
+    const review = createHeroCanvasReview({ loadManifest, loadPage })
+    const { ctx, calls, drawn } = createFakeCtx()
+    const drawImage = vi.spyOn(ctx, 'drawImage')
+
+    expect(review.draw(ctx, 'wizard', { ...idle, direction: 1 }, 50, 72)).toBe(false)
+    expect(review.draw(ctx, 'wizard', { ...idle, pose: 'cast' }, 50, 72)).toBe(false)
+    expect(review.draw(ctx, 'wizard', { ...idle, special: true }, 50, 72)).toBe(false)
+    expect(review.draw(ctx, 'wizard', { ...idle, reducedMotion: true }, 50, 72)).toBe(false)
+    expect(loadManifest).not.toHaveBeenCalled()
+    expect(review.draw(ctx, 'wizard', idle, 50, 72)).toBe(false)
+    expect(review.draw(ctx, 'wizard', idle, 50, 72)).toBe(false)
+    expect(loadManifest).toHaveBeenCalledExactlyOnceWith(base() + 'manifest.json', expect.any(AbortSignal))
+    await settle()
+    expect(loadPage.mock.calls.map(call => call[0])).toEqual([base() + 'page-1.webp', base() + 'page-2.webp'])
+    early.resolve(a)
+    await settle()
+    expect(review.draw(ctx, 'wizard', idle, 50, 72)).toBe(false)
+    expect(drawn).toEqual([])
+    late.resolve(b)
+    await settle()
+    expect(review.draw(ctx, 'wizard', { ...idle, direction: 3 }, 50, 72)).toBe(false)
+    for (let frame = 0; frame < 8; frame++) {
+      expect(review.draw(ctx, 'wizard', { ...idle, frame, phase: (frame + .5) / 8 }, 50, 72)).toBe(true)
+    }
+    expect(drawImage.mock.calls).toEqual(manifest().frames.map(({ page, rect, anchor }) =>
+      [page ? b : a, ...rect, 50 - anchor[0]! * .25, 76 - anchor[1]! * .25, 125, 125]))
+    expect(calls).toEqual(Array(8).fill('drawImage'))
+    expect(loadManifest).toHaveBeenCalledTimes(1)
+    expect(loadPage).toHaveBeenCalledTimes(2)
+  })
+
+  it('preserves existing clock samples; maps alternate counts and uses the phase when frame metadata is unavailable', async () => {
+    const loadManifest = vi.fn(async () => manifest('ranger'))
+    const loadPage = vi.fn(async () => fakeImage())
+    const review = createHeroCanvasReview({ loadManifest, loadPage })
+    const { ctx } = createFakeCtx()
+    const drawImage = vi.spyOn(ctx, 'drawImage')
+    expect(review.draw(ctx, 'ranger', idle, 0, 0)).toBe(false)
+    await settle()
+    expect(review.draw(ctx, 'ranger', { ...idle, frame: 10, count: 16 }, 0, 0)).toBe(true)
+    expect(drawImage.mock.lastCall?.slice(1, 5)).toEqual([500, 0, 500, 500])
+    expect(review.draw(ctx, 'ranger', { ...idle, frame: NaN, count: 0, phase: .25 }, 0, 0)).toBe(true)
+    expect(drawImage.mock.lastCall?.slice(1, 5)).toEqual([0, 500, 500, 500])
+    expect(review.draw(ctx, 'ranger', { ...idle, frame: NaN, count: 0, phase: NaN }, 0, 0)).toBe(false)
+  })
+
+  it('ignores stale asynchronous work after switch, unsupported hero, reduced motion or clear', async () => {
+    const old = deferred<unknown>(), newPage = deferred<HTMLImageElement>()
+    const begun: AbortSignal[] = []
+    const loadManifest = vi.fn((url: string, signal: AbortSignal) => {
+      begun.push(signal)
+      return url.startsWith(base('wizard')) ? old.promise : Promise.resolve(manifest('knight'))
+    })
+    const loadPage = vi.fn(() => newPage.promise)
+    const review = createHeroCanvasReview({ loadManifest, loadPage })
+    const { ctx, drawn } = createFakeCtx()
+
+    expect(review.draw(ctx, 'wizard', idle, 0, 0)).toBe(false)
+    expect(review.draw(ctx, 'knight', idle, 0, 0)).toBe(false)
+    expect(begun[0]?.aborted).toBe(true)
+    old.resolve(manifest())
+    await settle()
+    expect(loadPage.mock.calls).toHaveLength(2)
+    expect(review.draw(ctx, 'shadowblade', idle, 0, 0)).toBe(false)
+    expect(begun[1]?.aborted).toBe(true)
+    newPage.resolve(fakeImage())
+    await settle()
+    expect(drawn).toEqual([])
+    expect(loadManifest).toHaveBeenCalledTimes(2)
+    expect(review.draw(ctx, 'knight', idle, 0, 0)).toBe(false)
+    await settle()
+    expect(review.draw(ctx, 'knight', { ...idle, reducedMotion: true }, 0, 0)).toBe(false)
+    expect(begun[2]?.aborted).toBe(true)
+    expect(review.draw(ctx, 'knight', idle, 0, 0)).toBe(false)
+    await settle()
+    expect(review.draw(ctx, 'knight', idle, 0, 0)).toBe(true)
+    review.clear()
+    expect(begun[3]?.aborted).toBe(true)
+    expect(review.draw(ctx, 'knight', idle, 0, 0)).toBe(false)
+    expect(drawn).toHaveLength(1)
+  })
+
+  it('fails exact manifests closed without opening any page or repeatedly retrying', async () => {
+    const valid = manifest()
+    const tests = [
+      { ...valid, heroId: 'ranger' }, { ...valid, pose: 'run' }, { ...valid, direction: 7 }, { ...valid, version: 2 },
+      { ...valid, status: 'APPROVED' }, { ...valid, scale: NaN }, { ...valid, scale: -1 }, { ...valid, scale: .5 },
+      { ...valid, pages: [{ ...valid.pages[0], file: '../page-1.webp' }, valid.pages[1]] },
+      { ...valid, pages: [{ ...valid.pages[0], file: 'https://other.invalid/page-1.webp' }, valid.pages[1]] },
+      { ...valid, pages: [valid.pages[0], valid.pages[0]] },
+      { ...valid, pages: [{ ...valid.pages[0], width: 1281 }, valid.pages[1]] },
+      { ...valid, pages: valid.pages.map(page => ({ ...page, width: 1280, height: 1280 })) },
+      { ...valid, frames: [...valid.frames.slice(0, -1)] },
+      { ...valid, frames: [valid.frames[1], ...valid.frames.slice(1)] },
+      { ...valid, frames: [{ ...valid.frames[0], page: 2 }, ...valid.frames.slice(1)] },
+      { ...valid, frames: [{ ...valid.frames[0], rect: [0, 0, 1001, 500] }, ...valid.frames.slice(1)] },
+      { ...valid, frames: [{ ...valid.frames[0], anchor: [Infinity, 10] }, ...valid.frames.slice(1)] },
+      { ...valid, frames: [{ ...valid.frames[0], anchor: [10, 501] }, ...valid.frames.slice(1)] },
+      { ...valid, frames: [{ ...valid.frames[0], rect: [0, 0, 0, 500] }, ...valid.frames.slice(1)] },
+    ]
+    const { ctx } = createFakeCtx()
+    for (const invalid of tests) {
+      const loadManifest = vi.fn(async () => invalid)
+      const loadPage = vi.fn(async () => fakeImage())
+      const review = createHeroCanvasReview({ loadManifest, loadPage })
+      expect(review.draw(ctx, 'wizard', idle, 0, 0)).toBe(false)
+      await settle()
+      expect(review.draw(ctx, 'wizard', idle, 0, 0)).toBe(false)
+      expect(loadManifest).toHaveBeenCalledTimes(1)
+      expect(loadPage).not.toHaveBeenCalled()
+    }
+  })
+
+  it('never paints if decoding rejects or the actual page dimensions differ from the manifest', async () => {
+    for (const wrongSize of [false, true]) {
+      const signals: AbortSignal[] = []
+      const loadManifest = vi.fn(async () => manifest())
+      const loadPage = vi.fn(async (url: string, signal: AbortSignal) => {
+        signals.push(signal)
+        if (url.endsWith('page-1.webp')) return fakeImage()
+        if (wrongSize) return fakeImage(800, 1000)
+        throw new Error('decode rejected')
+      })
+      const review = createHeroCanvasReview({ loadManifest, loadPage })
+      const { ctx, drawn } = createFakeCtx()
+      expect(review.draw(ctx, 'wizard', idle, 0, 0)).toBe(false)
+      await settle()
+      expect(review.draw(ctx, 'wizard', idle, 0, 0)).toBe(false)
+      expect(drawn).toEqual([])
+      expect(loadManifest).toHaveBeenCalledTimes(1)
+      expect(loadPage).toHaveBeenCalledTimes(2)
+      expect(signals.every(signal => signal.aborted)).toBe(true)
+    }
+  })
+})

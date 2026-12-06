@@ -75,3 +75,30 @@ edge peak to distinguish an intact frame with tight margins from a cut frame
 that needs a new source. Raw alpha bottoms are only proxies, not anatomical
 foot anchors. The audit never edits source pixels and never approves identity,
 handedness, silhouette, or motion.
+
+### Classic South idle candidate in the Battle Scene
+
+Start `make dev`, then open `/?es4HeroCanvasQa=1`. Select Knight, Ranger, or
+Wizard, start an expedition, move south and let go. Once all four pages
+decode, the existing actor pass draws that hero's eight intact south-idle
+frames with measured feet anchors and one uniform source-to-Battle scale.
+Other facings, actions, and failed loads keep their existing drawing path.
+It is an opt-in DEV review; ordinary play and the production bundle do not
+load these manifests. The mode does not load the hero skeleton review.
+
+The review manifests live under `docs/art-review/es4-hero-canvas`. Page
+dimensions and decoded memory are bounded before load; hero switching and
+leaving Battle release the selected pages. The reversible source packer
+`scripts/es4_hero_canvas_pack.py` uses official lossless cwebp, verifies decoded
+RGBA against the staged pixels, and keeps page/crop hashes, measured anchors,
+and the canonical portrait hash. Matte pixels outside the approved visible
+crop are not packed. Each file is `QA_PENDING`; no release-catalog or
+canonical-portrait change is included.
+
+For repeatable capture use
+`PREVIEW_URL=http://127.0.0.1:5173/ node scripts/es4-hero-canvas-review-browser.mjs`.
+It checks all eight exact crops, order, one draw per actor and the real grounded
+coordinates on Chromium desktop and portrait. The DEV fixture only suppresses
+the enemy interruptions during idle sampling. Movement and facing still use
+the player's keyboard or touch controls. Browser evidence is provisional; it
+does not approve the art, phone hardware coverage, or any other action.
