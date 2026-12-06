@@ -14,20 +14,28 @@ const paths = [
   ['knight', 'hurt', 's', 2, 4] as const,
   ['knight', 'hurt', 'se', 1, 4] as const,
   ['knight', 'dash', 's', 2, 6] as const,
+  ['knight', 'dash', 'se', 1, 6] as const,
   ['wizard', 'hurt', 's', 2, 4] as const,
+  ['wizard', 'hurt', 'se', 1, 4] as const,
   ['wizard', 'dash', 's', 2, 6] as const,
+  ['wizard', 'dash', 'se', 1, 6] as const,
   ['ranger', 'hurt', 's', 2, 4] as const,
+  ['ranger', 'hurt', 'se', 1, 4] as const,
   ['ranger', 'dash', 's', 2, 6] as const,
+  ['ranger', 'dash', 'se', 1, 6] as const,
   ['shadowblade', 'hurt', 'se', 1, 4] as const,
   ['shadowblade', 'hurt', 's', 2, 4] as const,
   ['shadowblade', 'dash', 's', 2, 6] as const,
+  ['shadowblade', 'dash', 'se', 1, 6] as const,
   ['crimson-paladin', 'hurt', 'se', 1, 4] as const,
   ['crimson-paladin', 'hurt', 's', 2, 4] as const,
   ['spirit-summoner', 'hurt', 'se', 1, 4] as const,
   ['spirit-summoner', 'hurt', 's', 2, 4] as const,
   ['spirit-summoner', 'dash', 's', 2, 6] as const,
+  ['spirit-summoner', 'dash', 'se', 1, 6] as const,
   ['crimson-paladin', 'q', 'e', 0, 12] as const,
   ['crimson-paladin', 'dash', 's', 2, 6] as const,
+  ['crimson-paladin', 'dash', 'se', 1, 6] as const,
 ]
 
 function sha(file: Buffer) {
@@ -92,10 +100,12 @@ describe('authored Canvas Battle source manifests', () => {
       const paint = vi.spyOn(ctx, 'drawImage')
       const motion: HeroAnimation = { pose: pose === 'q' ? 'cast' : pose, direction, frame: 0, count, phase: 0,
         reducedMotion: false, special: pose === 'q' }
-      const otherDirection = pose === 'hurt' ? 0 : direction === 1 ? 2 : 1
+      const otherDirection = pose === 'hurt' || pose === 'dash' ? 0 : direction === 1 ? 2 : 1
       const dashDirection = pose === 'dash' ? direction : undefined
       expect(review.draw(ctx, hero, { ...motion, direction: otherDirection }, 0, 0, false,
         otherDirection, pose === 'hurt' ? 0 : undefined, pose === 'dash' ? otherDirection : undefined)).toBe(false)
+      // A different actual reaction must not begin in the middle of this one.
+      if (pose === 'hurt') review.clear()
       await vi.waitFor(() => {
         if (pose === 'q' || pose === 'dash') expect(review.draw(ctx, hero, { ...motion, pose: 'attack', special: false }, 0, 0)).toBe(false)
         expect(review.draw(ctx, hero, motion, 0, 0, false, direction, pose === 'hurt' ? 0 : undefined, dashDirection)).toBe(true)

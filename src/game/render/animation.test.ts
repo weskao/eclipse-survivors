@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createHero, createState } from '../state'
 import type { GameState, JobId } from '../types'
 import { createFakeCtx, fakeImage } from './fakes'
-import { aimNativePreparation, markHeroSpecialAnimation, sampleHeroAnimation, sampleHeroAttackPrep } from './animation'
+import { aimNativePreparation, markHeroSpecialAnimation, peekHeroSpecialVisualDirection, sampleHeroAnimation, sampleHeroAttackPrep } from './animation'
 import { drawRigSprite } from './characters'
 import { createRigidWeaponLayers } from './rigid-weapons'
 import { fakeCanvasFactory } from './fakes'
@@ -193,20 +193,27 @@ describe('hero render animation sampling', () => {
     expect(sampleHeroAnimation(s, hero).frame).toBe(first.frame)
   })
 
-  it('plays the 8-frame skill animation on a successful activation without changing combat', () => {
+  it('plays the 12-frame skill at the activation heading while ordinary auto-aim remains live', () => {
     const s = setup('wizard')
     s.heroId = 'spirit-summoner'
     const hero = s.hero!
     const hp = hero.hp
+    hero.aimAngle = Math.PI / 4
     markHeroSpecialAnimation(hero, s.worldClock)
-    expect(sampleHeroAnimation(s, hero)).toMatchObject({ pose: 'cast', special: true, frame: 0 })
+    expect(sampleHeroAnimation(s, hero)).toMatchObject({ pose: 'cast', special: true, frame: 0, count: 12, direction: 1 })
+    expect(peekHeroSpecialVisualDirection(s, hero)).toBe(1)
+    hero.aimAngle = Math.PI
+    hero.strike = .2
     s.worldClock += 0.28
     const mid = sampleHeroAnimation(s, hero)
     expect(mid.special).toBe(true)
+    expect(mid.direction).toBe(1)
     expect(mid.frame).toBeGreaterThan(0)
+    expect(hero.aimAngle).toBe(Math.PI)
     expect(hero.hp).toBe(hp)
     s.worldClock += 0.4
-    expect(sampleHeroAnimation(s, hero).special).toBe(false)
+    expect(peekHeroSpecialVisualDirection(s, hero)).toBeUndefined()
+    expect(sampleHeroAnimation(s, hero)).toMatchObject({ special: false, direction: 4 })
   })
 
   it('freezes at a stable representative frame in reduced-motion and paused modes', () => {

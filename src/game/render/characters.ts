@@ -342,6 +342,11 @@ export function drawCharacter(
       canvasTravelHeading?.set(hero, anim.direction)
       if (s.mode === 'play') canvasHeroReview.primeDash?.(s.heroId, anim.direction)
     }
+    if (s.mode === 'play' && hero.moveAmount > .15 && !anim.special &&
+        (anim.pose === 'run' || anim.pose === 'attack' || anim.pose === 'cast')) {
+      const travel = observedTravelDirection(hero.vx, hero.vy)
+      if (travel !== undefined) canvasHeroReview.primeHurt?.(s.heroId, travel)
+    }
     const dashDirection = s.mode === 'play' && anim.pose === 'dash'
       ? observedTravelDirection(hero.vx, hero.vy) : undefined
     const canPrepare = (anim.pose === 'idle' || anim.pose === 'run') && anim.actionPhase !== undefined

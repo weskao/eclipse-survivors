@@ -383,3 +383,50 @@ same native full-body drawing. `ES4_CANVAS_RUN_HERO=shadowblade` with
 `ES4_CANVAS_REQUIRE_ORDINARY_LOOP=1` checks the whole loop from real ordinary
 Battle inputs in desktop and portrait. Physical and manual art release
 checks remain separate.
+
+Ranger and Wizard now have four independently authored Southeast hurt cels,
+with an empty original left-hand bow for Ranger and the original right-hand
+staff for Wizard. Each set uses a single marked leading-boot contact and fits
+the same 4.5 MiB selected reaction lane. A real impact either opens on the
+first decoded candidate cel or uses the ordinary fallback for that full
+impact. Finishing a decode after the impact clock advances never changes
+bodies mid-reaction. Run the ordinary hurt checker with either hero and
+`ES4_CANVAS_HURT_DIRECTION=se`; retain the normal South regression as well.
+
+Knight's Southeast dash uses six native whole-body drawings with the original
+steel armor, blue cape, and sword grip. Both airborne frames clear the same
+anatomical floor rather than being rescaled or lifted by the renderer. The
+bounded dash lane now prewarms the exact travel heading and never jumps into
+a different body's sheet during a live dash. The ordinary checker accepts
+`ES4_CANVAS_DASH_HERO=knight ES4_CANVAS_DASH_DIRECTION=se` and still checks
+the South clip by default. Both angle and acceleration are measured from
+actual desktop or portrait play.
+
+Wizard also has an independent six-cel Southeast dash. The same right-hand
+staff, muted violet cloak, and body size carry from anticipation through
+low glide and recovery. The lightly bent landing and original lead-foot
+contact are drawn into the native cels rather than added as a render
+transform. This uses the same measured directional cache and velocity
+contract as Knight: run the ordinary dash checker with
+`ES4_CANVAS_DASH_HERO=wizard ES4_CANVAS_DASH_DIRECTION=se`.
+
+Ranger's six independent Southeast dash drawings keep the original empty
+left-hand bow and quiver. The paired low-glide cels clear the measured
+ground, and the final two cels settle over the same lead shoe instead
+of scaling or sliding the character. The ordinary velocity checker
+accepts `ES4_CANVAS_DASH_HERO=ranger ES4_CANVAS_DASH_DIRECTION=se`.
+
+Shadowblade and Crimson Paladin use their own six native Southeast dash cels.
+Shadowblade keeps the original matte violet hood and paired blades; the lead
+shoe meets the physical ground only after both low airborne phases. Paladin
+carries the same red-and-gold shield, lowered sword and normal worn halo
+through the diagonal move. Both retain the real ground scale and use the
+same exact, bounded travel-heading readiness check before drawing a body.
+
+Spirit Summoner completes the six-hero Southeast dash set. Her six native
+body drawings carry the original staff and sapphire collar through true
+low flight and planted recovery. Southeast keeps exactly one original
+directional passive familiar as a byte-matching separate layer behind
+the body, never painted into the sprite or added on top of the ordinary
+fallback. South retains its existing familiar. Both fit the same bounded
+dash lane and use real Battle movement as their heading source.

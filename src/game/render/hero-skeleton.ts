@@ -24,7 +24,7 @@ interface Bone {
   readonly origin?: Point
   readonly side?: 0 | 1
   readonly motion?: number
-  /** The native bow texture intentionally omits the fixed string when these sockets exist. */
+  /** Unpainted attachment for the bow nock or the caster's staff crystal. */
   readonly launchSocket?: true
   /** Unpainted secondary contacts (e.g. cloth touching down during a fall). */
   readonly supportPoses?: readonly RigPose[]
@@ -432,9 +432,29 @@ function createPlayer(clip: HeroRigClip, images: readonly HTMLImageElement[], or
       if (bowstring) paintBowstring(ctx, frame, bone, world[bowstring.drawHand]!, stringPull, inverseScale)
     }
     ctx.restore()
-    if (launchIndex >= 0 && (qVolley || anim.actionStage === 'release' && (pose === 'attack' || pose === 'cast'))) {
+    const charging = clip.hero === 'wizard' && isPrepPose(pose)
+    const launching = qVolley || anim.actionStage === 'release' && (pose === 'attack' || pose === 'cast')
+    if (launchIndex >= 0 && (charging || launching)) {
       const socket = world[launchIndex]!
-      return [(socket.x - clip.anchor[0]) * sx, 4 + (socket.y - clip.anchor[1] + groundCorrection) * sy]
+      const x = (socket.x - clip.anchor[0]) * sx
+      const y = 4 + (socket.y - clip.anchor[1] + groundCorrection) * sy
+      if (charging) {
+        // Use the solved crystal after foot correction; the charge and release
+        // agree even while the upper body prepares during a moving stride.
+        const power = pose === 'hold' ? 1 : drawPhase
+        const radius = 2 + power * 2
+        ctx.save()
+        ctx.fillStyle = 'rgba(120, 171, 255, .24)'
+        ctx.beginPath()
+        ctx.arc(x, y, radius, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.fillStyle = 'rgba(223, 239, 255, .65)'
+        ctx.beginPath()
+        ctx.arc(x, y, radius * .38, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.restore()
+      }
+      if (launching) return [x, y]
     }
   }
   return { paint, reset: () => { lastClock = NaN } }

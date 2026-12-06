@@ -25,7 +25,7 @@ const wizardFiles = new Set(['idle-staff-glint.webp', 'idle-hand-fringe.webp'])
 
 const east = 0, southeast = 1, south = 2
 type ClipSpec = {
-  folder: 'idle-s' | 'run-s' | 'hurt-s' | 'hurt-se' | 'q-e' | 'dash-s' | 'basic-s'
+  folder: 'idle-s' | 'run-s' | 'hurt-s' | 'hurt-se' | 'q-e' | 'dash-s' | 'dash-se' | 'basic-s'
   pose: 'idle' | 'run' | 'hurt' | 'q' | 'dash' | 'basic'
   direction: number
   frames: number
@@ -43,8 +43,14 @@ const hurtByHero: Partial<Record<HeroId, readonly ClipSpec[]>> = {
     { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
     { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
   ],
-  wizard: [{ folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 }],
-  ranger: [{ folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 }],
+  wizard: [
+    { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
+    { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
+  ],
+  ranger: [
+    { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
+    { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
+  ],
   shadowblade: [
     { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
     { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
@@ -60,15 +66,22 @@ function hurtInDirection(hero: HeroId, direction: number): ClipSpec | undefined 
 }
 
 const southDash: ClipSpec = { folder: 'dash-s', pose: 'dash', direction: south, frames: 6, clearance: 36 }
+const southeastDash: ClipSpec = { folder: 'dash-se', pose: 'dash', direction: southeast, frames: 6, clearance: 36 }
+const southeastDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'])
 const southDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'crimson-paladin', 'shadowblade', 'wizard', 'spirit-summoner', 'ranger'])
 const southRunHeroes: ReadonlySet<HeroId> = new Set(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'])
+
+function dashInDirection(hero: HeroId, direction: number | undefined): ClipSpec | undefined {
+  if (direction === south && southDashHeroes.has(hero)) return southDash
+  if (direction === southeast && southeastDashHeroes.has(hero)) return southeastDash
+}
 
 function selectClip(hero: HeroId, anim: HeroAnimation, idleDirection: number, dashDirection?: number): ClipSpec | undefined {
   if (anim.special) return hero === 'crimson-paladin' && anim.pose === 'cast' && anim.direction === east
     ? paladinEastQ : undefined
   const direction = anim.pose === 'idle' ? idleDirection : anim.direction
   if (anim.pose === 'hurt') return hurtInDirection(hero, direction)
-  if (anim.pose === 'dash') return southDashHeroes.has(hero) && dashDirection === south ? southDash : undefined
+  if (anim.pose === 'dash') return dashInDirection(hero, dashDirection)
   if (direction !== south) return
   if (anim.pose === 'idle') return southIdle
   if (anim.pose === 'run' && southRunHeroes.has(hero)) return southRun
@@ -90,6 +103,8 @@ export interface HeroCanvasReview {
   warm(heroId: HeroId): void
   /** Only ordinary deliberate movement may warm the actual authored dash. */
   primeDash?(heroId: HeroId, direction: number): void
+  /** Warm a possible recoil from real travel, even during the basic-attack overlay. */
+  primeHurt?(heroId: HeroId, direction: number): void
   interruptBasic?(): void
   /** XYZ-independent Canvas draw; x/y may be zero in the actor's local context. */
   draw(ctx: Ctx2D, heroId: HeroId, anim: HeroAnimation, x: number, y: number, reduceFlashing?: boolean, idleDirection?: number, impactPhase?: number, dashDirection?: number, basic?: NativeBasicObservation): boolean
@@ -177,7 +192,8 @@ function prepareClip(raw: unknown, heroId: HeroId, spec: ClipSpec): ReviewClip |
   }
   if (usedPages.size !== pages.length) return
   const cosmetics: Cosmetic[] = []
-  const summonerCompanion = spec === summonerSoutheastHurt || spec === summonerSouthHurt ||
+  const summonerDiagonal = heroId === 'spirit-summoner' && (spec === summonerSoutheastHurt || spec === southeastDash)
+  const summonerCompanion = summonerDiagonal || spec === summonerSouthHurt ||
     (heroId === 'spirit-summoner' && spec === southDash)
   if (summonerCompanion && (!Array.isArray(raw.cosmetics) || raw.cosmetics.length !== 1)) return
   if (raw.cosmetics !== undefined) {
@@ -189,7 +205,7 @@ function prepareClip(raw: unknown, heroId: HeroId, spec: ClipSpec): ReviewClip |
       if (!record(effect)) return
       const { file, width, height, scale: fxScale, offset, sockets, opacity = 1 } = effect
       const behind = heroId === 'spirit-summoner' &&
-        (spec === summonerSoutheastHurt ? file === hurtFamiliarFile : file === foxFile)
+        (summonerDiagonal ? file === hurtFamiliarFile : file === foxFile)
       const front = spec.pose === 'idle' && heroId === 'wizard' && typeof file === 'string' && wizardFiles.has(file)
       if ((!behind && !front) || typeof file !== 'string' || files.has(file) ||
           !integer(width) || !integer(height) || width < 1 || height < 1 ||
@@ -247,7 +263,8 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
   let selected: Selection | undefined
   let hurtReadyLane: Selection | undefined
   let dashReadyLane: Selection | undefined
-  let currentDash: { accepted: boolean; phase: number } | undefined
+  let currentHurt: { spec?: ClipSpec; accepted: boolean; phase: number } | undefined
+  let currentDash: { spec?: ClipSpec; accepted: boolean; phase: number } | undefined
   let currentQ: { accepted: boolean; lastPhase: number } | undefined
   let currentBasic: { stage: NativeBasicObservation['stage']; index: number; accepted: boolean } | undefined
 
@@ -265,6 +282,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
     selected = undefined
     hurtReadyLane = undefined
     dashReadyLane = undefined
+    currentHurt = undefined
     currentDash = undefined
     currentQ = undefined
     currentBasic = undefined
@@ -312,6 +330,14 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
     return hurtReadyLane
   }
 
+  function selectDash(heroId: HeroId, spec: ClipSpec): Selection {
+    if (dashReadyLane?.heroId === heroId && dashReadyLane.spec === spec) return dashReadyLane
+    cancel(dashReadyLane)
+    dashReadyLane = { heroId, spec }
+    load(dashReadyLane)
+    return dashReadyLane
+  }
+
   return {
     clear,
     interruptBasic() { currentBasic = undefined },
@@ -325,15 +351,19 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
       if (reaction) selectHurt(heroId, reaction)
     },
     primeDash(heroId, direction) {
-      if (!southDashHeroes.has(heroId) || selected?.heroId !== heroId) return
-      if (direction !== south) {
+      if (selected?.heroId !== heroId) return
+      const spec = dashInDirection(heroId, direction)
+      if (!spec) {
         cancel(dashReadyLane)
         dashReadyLane = undefined
         return
       }
-      if (dashReadyLane) return
-      dashReadyLane = { heroId, spec: southDash }
-      load(dashReadyLane)
+      selectDash(heroId, spec)
+    },
+    primeHurt(heroId, direction) {
+      if (selected?.heroId !== heroId || (hurtByHero[heroId]?.length ?? 0) <= 1) return
+      const spec = hurtInDirection(heroId, direction)
+      if (spec) selectHurt(heroId, spec)
     },
     draw(ctx, heroId, anim, x, y, reduceFlashing = false, idleDirection = anim.direction, impactPhase, dashDirection, basic) {
       if (!reviewHeroes.has(heroId) || anim.reducedMotion) {
@@ -341,10 +371,11 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
         return false
       }
       if ((selected ?? hurtReadyLane ?? dashReadyLane)?.heroId !== heroId) clear()
-      if (!anim.special && (anim.pose === 'run' || anim.pose === 'idle' || anim.pose === 'attack') &&
+      if (hurtReadyLane?.heroId === heroId && !anim.special &&
+          (anim.pose === 'run' || anim.pose === 'idle') &&
           (hurtByHero[heroId]?.length ?? 0) > 1) {
-        // Anticipate the current real facing with one bounded short-action
-        // lane. Never hold a second decoded hurt set or substitute a heading.
+        // Idle and deliberate travel may warm their own facing. Brief auto-aim
+        // turns during strikes must not evict a still-valid travel preload.
         const nearby = hurtInDirection(heroId, anim.direction)
         if (nearby) selectHurt(heroId, nearby)
       }
@@ -352,6 +383,10 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
         (basic?.stage === 'prep' ? anim.pose === 'idle' : basic?.stage === 'strike' && anim.pose === 'attack' && anim.direction === south)
       if (!matchingBasic) currentBasic = undefined
       const spec = matchingBasic ? knightSouthBasic : selectClip(heroId, anim, idleDirection, dashDirection)
+      const liveHurtPhase = anim.pose === 'hurt' && finite(impactPhase) && impactPhase >= 0 && impactPhase < 1
+        ? impactPhase : undefined
+      if (liveHurtPhase === undefined) currentHurt = undefined
+      else if (!spec || !finite(x) || !finite(y)) currentHurt = { accepted: false, phase: liveHurtPhase }
       if (spec !== paladinEastQ) currentQ = undefined
       if (anim.pose !== 'dash') currentDash = undefined
       else if (!spec) currentDash = { accepted: false, phase: anim.phase }
@@ -376,8 +411,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
       const index = spec.pose === 'basic' && basic
         ? basic.stage === 'prep' ? nativeBasicPrepFrame(basic.remaining) : nativeBasicStrikeFrame(basic.remaining)
         : spec.pose === 'hurt'
-        ? finite(impactPhase) && impactPhase >= 0 && impactPhase < 1
-          ? Math.floor(impactPhase * spec.frames) : undefined
+        ? liveHurtPhase === undefined ? undefined : Math.floor(liveHurtPhase * spec.frames)
         : spec.pose === 'q'
           ? finite(anim.phase) && anim.phase >= 0 && anim.phase < 1
             ? Math.floor(anim.phase * spec.frames) : undefined
@@ -387,8 +421,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
       if (spec.pose === 'hurt') {
         lane = selectHurt(heroId, spec)
       } else if (spec.pose === 'dash') {
-        if (!dashReadyLane) dashReadyLane = { heroId, spec }
-        lane = dashReadyLane
+        lane = selectDash(heroId, spec)
       } else {
         // Do not retain two decoded full-motion sets across an action change.
         lane = selectMain(heroId, spec)
@@ -413,9 +446,24 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
         if (!currentBasic.accepted) return false
       }
       if (index === undefined) return false
+      if (spec.pose === 'hurt' && liveHurtPhase !== undefined) {
+        const previous = currentHurt
+        // Pick the whole native reaction or the whole fallback at real contact.
+        // Repainting the exact zero-age tick may keep a newly warm first cel;
+        // no async decode may switch bodies after impact starts advancing.
+        if (!previous || liveHurtPhase < previous.phase ||
+            (liveHurtPhase === 0 && previous.phase === 0 && previous.spec === spec)) {
+          currentHurt = { spec, phase: liveHurtPhase, accepted: index === 0 && ready !== undefined }
+        } else {
+          previous.phase = liveHurtPhase
+          if (previous.spec !== spec) previous.accepted = false
+        }
+        if (!currentHurt?.accepted) return false
+      }
       if (spec.pose === 'dash') {
         if (!currentDash || anim.phase < currentDash.phase)
-          currentDash = { accepted: index === 0 && ready !== undefined, phase: anim.phase }
+          currentDash = { spec, accepted: index === 0 && ready !== undefined, phase: anim.phase }
+        else if (currentDash.spec !== spec) currentDash.accepted = false
         currentDash.phase = anim.phase
         if (!currentDash.accepted) return false
       }

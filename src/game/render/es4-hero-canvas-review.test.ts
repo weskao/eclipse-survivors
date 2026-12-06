@@ -386,19 +386,24 @@ describe('exact East Q body', () => {
   })
 })
 
-it('does not paint a Southeast Summoner recoil with its ordinary familiar missing', async () => {
+it.each(['hurt', 'dash'] as const)('does not paint Southeast Summoner %s without the ordinary familiar', async pose => {
   const loadPage = vi.fn(async () => fakeImage())
-  const clip = { ...manifest('spirit-summoner'), pose: 'hurt', direction: 1,
-    pages: [{ file: 'page-1.webp', width: 1000, height: 1000 }],
-    frames: manifest('spirit-summoner').frames.slice(0, 4),
+  const baseClip = manifest('spirit-summoner')
+  const count = pose === 'dash' ? 6 : 4
+  const clip = { ...baseClip, pose, direction: 1,
+    pages: baseClip.pages.slice(0, Math.ceil(count / 4)), frames: baseClip.frames.slice(0, count),
   }
-  const review = createHeroCanvasReview({ loadManifest: async () => clip, loadPage })
+  const loadManifest = vi.fn(async () => clip)
+  const review = createHeroCanvasReview({ loadManifest, loadPage })
   const { ctx } = createFakeCtx()
-  const recoil: HeroAnimation = { ...idle, direction: 1, pose: 'hurt' }
-  expect(review.draw(ctx, 'spirit-summoner', recoil, 0, 0, false, 1, 0)).toBe(false)
+  const anim: HeroAnimation = { ...idle, direction: 1, pose, count }
+  const dashHeading = pose === 'dash' ? 1 : undefined
+  expect(review.draw(ctx, 'spirit-summoner', anim, 0, 0, false, 1, 0, dashHeading)).toBe(false)
   await settle()
+  expect(loadManifest).toHaveBeenCalledExactlyOnceWith(`/docs/art-review/es4-hero-canvas/spirit-summoner/${pose}-se/manifest.json`,
+    expect.any(AbortSignal))
   expect(loadPage).not.toHaveBeenCalled()
-  expect(review.draw(ctx, 'spirit-summoner', recoil, 0, 0, false, 1, .5)).toBe(false)
+  expect(review.draw(ctx, 'spirit-summoner', { ...anim, phase: .5 }, 0, 0, false, 1, .5, dashHeading)).toBe(false)
 })
 
 it('replaces the one prewarmed hurt lane when Paladin changes to another authored facing', async () => {
@@ -421,17 +426,22 @@ it('replaces the one prewarmed hurt lane when Paladin changes to another authore
   await settle()
   const se = [...requests].find(([url]) => url.includes('/hurt-se/'))?.[1]
   expect(se?.aborted).toBe(false)
-  expect(review.draw(ctx, hero, { ...idle, pose: 'run' }, 0, 0)).toBe(false)
+  review.primeHurt?.(hero, 2)
   await settle()
   expect(se?.aborted).toBe(true)
-  expect(review.draw(ctx, hero, hurt, 0, 0, false, 2, .4)).toBe(true)
   const south = [...requests].find(([url]) => url.includes('/hurt-s/'))?.[1]
-  expect(review.draw(ctx, hero, { ...hurt, direction: 1 }, 0, 0, false, 1, .4)).toBe(false)
+  expect(review.draw(ctx, hero, { ...idle, direction: 1, pose: 'attack' }, 0, 0)).toBe(false)
+  expect(south?.aborted).toBe(false)
+  expect(review.draw(ctx, hero, hurt, 0, 0, false, 2, 0)).toBe(true)
+  expect(review.draw(ctx, hero, hurt, 0, 0, false, 2, .4)).toBe(true)
+  const diagonal = { ...hurt, direction: 1 }
+  expect(review.draw(ctx, hero, diagonal, 0, 0, false, 1, .4)).toBe(false)
   expect(south?.aborted).toBe(true)
-  expect(drawn).toHaveLength(1)
-  await settle()
-  expect(review.draw(ctx, hero, { ...hurt, direction: 1 }, 0, 0, false, 1, .4)).toBe(true)
   expect(drawn).toHaveLength(2)
+  await settle()
+  expect(review.draw(ctx, hero, diagonal, 0, 0, false, 1, .5)).toBe(false)
+  expect(review.draw(ctx, hero, diagonal, 0, 0, false, 1, 0)).toBe(true)
+  expect(drawn).toHaveLength(3)
 })
 
 it('keeps a cold dash on the original body, and does not switch directions during a live dash', async () => {
@@ -458,6 +468,40 @@ it('keeps a cold dash on the original body, and does not switch directions durin
   expect(review.draw(ctx, 'knight', { ...idle, direction: 0 }, 0, 0)).toBe(false)
   expect(review.draw(ctx, 'knight', dash, 0, 0, false, 0, undefined, 2)).toBe(true)
   expect(review.draw(ctx, 'knight', { ...dash, frame: 1, phase: .2 }, 0, 0, false, 0, undefined, 1)).toBe(false)
+  expect(review.draw(ctx, 'knight', { ...dash, frame: 2, phase: .4 }, 0, 0, false, 0, undefined, 2)).toBe(false)
+  expect(drawn).toHaveLength(1)
+})
+
+it('replaces the selected Knight dash heading without holding two directional sets', async () => {
+  const load = new Map<string, AbortSignal>()
+  const frames = Array.from({ length: 6 }, (_, i) => ({
+    page: 0, rect: [i % 3 * 333, Math.floor(i / 3) * 500, 333, 500], anchor: [166, 490],
+  }))
+  const review = createHeroCanvasReview({
+    loadManifest: async (url, signal) => {
+      load.set(url, signal)
+      if (!url.includes('/dash-')) return null
+      return { ...manifest('knight'), pose: 'dash', direction: url.includes('/dash-se/') ? 1 : 2,
+        pages: [{ file: 'page-0.webp', width: 1000, height: 1000 }], frames }
+    },
+    loadPage: async () => fakeImage(),
+  })
+  const { ctx, drawn } = createFakeCtx()
+  review.warm('knight')
+  review.primeDash?.('knight', 2)
+  await settle()
+  const south = [...load].find(([url]) => url.includes('/dash-s/'))?.[1]
+  expect(south?.aborted).toBe(false)
+  review.primeDash?.('knight', 1)
+  await settle()
+  expect(south?.aborted).toBe(true)
+  const diagonal = [...load].find(([url]) => url.includes('/dash-se/'))?.[1]
+  expect(diagonal?.aborted).toBe(false)
+  const dash: HeroAnimation = { ...idle, pose: 'dash', count: 6, direction: 0 }
+  expect(review.draw(ctx, 'knight', dash, 0, 0, false, 0, undefined, 1)).toBe(true)
+  expect(review.draw(ctx, 'knight', { ...dash, frame: 1, phase: .2 }, 0, 0, false, 0, undefined, 2)).toBe(false)
+  await settle()
+  expect(diagonal?.aborted).toBe(true)
   expect(review.draw(ctx, 'knight', { ...dash, frame: 2, phase: .4 }, 0, 0, false, 0, undefined, 2)).toBe(false)
   expect(drawn).toHaveLength(1)
 })
