@@ -1,0 +1,47 @@
+# Six heroes: complete Canvas frames
+
+The Battle Scene should choose one full-character frame from the real game action,
+facing, and phase, then paint it inside the existing Canvas 2D actor pass. This
+is not an animated image element, an assembly of body parts, or a new render loop.
+Existing gameplay, attack and projectile timings, hitboxes, camera, and VFX are
+unchanged. Retain the original Battle art, scale, and ground point as the reference.
+Do not ship a substitute hero or count a held picture as an animated pose.
+
+## Source inventory and reuse
+
+| Hero | Existing whole-frame sequences usable as candidates | Still to migrate/verify |
+| --- | --- | --- |
+| Dawnsteel Knight | Canonical Battle sprite; old Canvas body cache does not include matching equipment poses | Exact complete directional action sequences |
+| Nightmark Ranger | Canonical Battle sprite; old Canvas body cache does not include matching bow/hand poses | Exact complete directional sequences, including bow draw, release, and recovery |
+| Void Arcanist | Canonical Battle sprite; old Canvas body cache does not include matching staff/hand poses | Exact complete directional sequences, including cast and recovery |
+| Shadowblade | Four drawings per run heading (independent except allowed E→W); E basic and Q candidates | Longer/other motion clips, actual identity, scale, and runtime acceptance |
+| Spirit Summoner | Four drawings for E, SE, S, SW, N, NE run; E basic and Q candidates | Independent W and NW (retain staff hand); remaining motions and acceptance |
+| Crimson Paladin | Four drawings for all eight run headings; E basic and Q candidates | Remaining motions including attack, preserving the shield hand; acceptance |
+
+The existing specialization directional sheet has eight intact idle and eight
+guard frames, not eight idle animations. The provisional run strips also
+currently drive dash in the fallback pipeline; that is not a separate authored
+dash. The optional Paladin SW attack path does not count without matching
+artwork and gameplay review. The separately staged Shadowblade side-stage
+review contains intact drawings; audit its identity, anchors, equipment and
+timing before reusing it rather than importing the review rig. The source
+inventory is not release approval.
+
+Specialization playback in this migration uses the recorded alpha-foot anchor
+and the same Battle dimensions for each existing sheet. A missing or invalid
+clip now holds the intact same-facing art or the same hero's portrait until
+decode, without procedural articulation or ghost equipment. The classic
+fallback and optional skeleton review are separate legacy paths, not evidence
+that this migration is complete.
+
+## Acceptance
+
+Count one verified slot per hero × 8 facings × 8 actions (384 slots): idle,
+run, basic, Q, dash, hurt, death, victory. Include required windup/hold/release
+and recovery in the relevant basic or special slot; a stock hold or unrelated
+clip does not pass. Inspect source identity, true native 3× alpha crops,
+handedness, ordered unique frames and natural motion; compare ground anchor and
+body size to the original Battle Scene at actual 1× size. Verify each clip in
+desktop and mobile portrait gameplay, with no extra character silhouette,
+no incorrect direction and no projectile/skill behavior changes. Track
+manual and physical device acceptance separately from emulation.
