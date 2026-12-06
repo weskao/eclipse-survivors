@@ -25,7 +25,7 @@ function runningRanger() {
     return true
   })
   const warm = vi.fn()
-  assets.canvasHeroReview = { draw, clear, warm }
+  assets.canvasHeroReview = { draw, clear, warm, hasBasicClip: (hero, direction) => hero === 'knight' && (direction === undefined || direction === 2) }
   return { state, art, assets, painting, ctx, drawn, draw, clear }
 }
 
@@ -85,6 +85,30 @@ describe('intact Canvas Battle ownership', () => {
     hero.strike = 0
     drawFrame(ctx, state, 1, assets)
     expect(draw).toHaveBeenLastCalledWith(ctx, 'ranger', expect.objectContaining({ pose: 'idle', direction: 0 }), 0, 0, false, 2, undefined, undefined, undefined)
+  })
+
+  it('remembers a deliberate turn hidden by a live shot without retargeting the shot', () => {
+    const { state, assets, ctx, draw } = runningRanger()
+    const hero = state.hero!
+    hero.moveAmount = 1
+    hero.vx = 155
+    drawFrame(ctx, state, 1, assets)
+    expect(draw.mock.lastCall?.[2]).toMatchObject({ pose: 'run', direction: 0 })
+
+    hero.vx = 0
+    hero.vy = 155
+    hero.strike = .18
+    hero.aimAngle = 0
+    drawFrame(ctx, state, 1, assets)
+    expect(draw.mock.lastCall?.[2]).toMatchObject({ pose: 'attack', direction: 0 })
+    expect(hero.aimAngle).toBe(0)
+
+    hero.vy = 0
+    hero.moveAmount = 0
+    hero.strike = 0
+    drawFrame(ctx, state, 1, assets)
+    expect(draw.mock.lastCall?.[2]).toMatchObject({ pose: 'idle' })
+    expect(draw.mock.lastCall?.[6]).toBe(2) // neutral faces the observed South travel, not aim
   })
 
   it('passes live dash travel separately from a classic hero’s stale visual facing', () => {
@@ -168,6 +192,32 @@ describe('intact Canvas Battle ownership', () => {
     expect(hero.attack).toBe(.025)
   })
 
+  it('routes a planted Wizard ordinary cast by the live cooldown and aim when that exact clip exists', () => {
+    const { state, assets, ctx, draw } = runningRanger()
+    state.heroId = state.choice = 'wizard'
+    const hero = state.hero = createHero('wizard')
+    assets.canvasHeroReview!.hasBasicClip = (id, direction) => id === 'wizard' && (direction === undefined || direction === 0)
+    hero.attack = .08
+    spawnMob(state)
+    const target = state.mobs[0]!
+    target.x = hero.x + 110
+    target.y = hero.y - 55
+    const before = [hero.attack, hero.strike, hero.aimAngle, target.hp]
+    drawFrame(ctx, state, 1, assets)
+    expect(draw.mock.lastCall?.at(-1)).toEqual({ stage: 'prep', remaining: .08, direction: 0 })
+    expect([hero.attack, hero.strike, hero.aimAngle, target.hp]).toEqual(before)
+
+    hero.strike = .17
+    hero.aimAngle = 0
+    drawFrame(ctx, state, 1, assets)
+    expect(draw.mock.lastCall?.[2]).toMatchObject({ pose: 'cast', special: false, direction: 0 })
+    expect(draw.mock.lastCall?.at(-1)).toEqual({ stage: 'strike', remaining: .17, direction: 0 })
+
+    hero.aimAngle = Math.PI / 2
+    drawFrame(ctx, state, 1, assets)
+    expect(draw.mock.lastCall?.at(-1)).toBeUndefined()
+  })
+
   it('only supplies the planted Knight prep clock for a real South target without changing gameplay', () => {
     const { state, assets, ctx, draw } = runningRanger()
     state.heroId = state.choice = 'knight'
@@ -181,7 +231,7 @@ describe('intact Canvas Battle ownership', () => {
     target.y = hero.y + 50
     const before = [hero.attack, hero.strike, hero.aimAngle, hero.x, hero.y, target.hp]
     drawFrame(ctx, state, 1, assets)
-    expect(draw.mock.lastCall?.at(-1)).toEqual({ stage: 'prep', remaining: .12 })
+    expect(draw.mock.lastCall?.at(-1)).toEqual({ stage: 'prep', remaining: .12, direction: 2 })
     expect([hero.attack, hero.strike, hero.aimAngle, hero.x, hero.y, target.hp]).toEqual(before)
 
     target.x = hero.x + 70
@@ -194,6 +244,6 @@ describe('intact Canvas Battle ownership', () => {
     hero.strike = .29
     hero.aimAngle = Math.PI / 2
     drawFrame(ctx, state, 1, assets)
-    expect(draw.mock.lastCall?.at(-1)).toEqual({ stage: 'strike', remaining: .29 })
+    expect(draw.mock.lastCall?.at(-1)).toEqual({ stage: 'strike', remaining: .29, direction: 2 })
   })
 })

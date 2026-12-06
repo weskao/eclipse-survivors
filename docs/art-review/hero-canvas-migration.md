@@ -59,6 +59,15 @@ record must explicitly set `battleActorVisible: true` only after witnessing
 the whole in-scene terminal action. A CSS entrance for the result portrait
 is separate and cannot stand in for the Battle actor.
 
+For an authored death, `scripts/es4-hero-canvas-death-browser.mjs` drives a
+real Battle loss through the plain entry page, with no HP or facing injection.
+Set `ES4_CANVAS_DEATH_HERO` and `ES4_CANVAS_DEATH_DIRECTION`. An unobserved
+heading fails instead of crediting a different clip. Capture requires the same
+source page, body dimensions and planted anchor, with all eight consecutive
+cels in view before the result overlay. `ES4_CANVAS_DEATH_STOCK=1` instead
+checks that a normal loss with no authored body reveals its result immediately.
+That stock check never emits an animation progress record.
+
 Run `python scripts/es4_hero_canvas_pack_audit.py` (Python with Pillow) to
 verify every committed pack's exact WebP hashes, distinct body crops, gutters,
 and decoded memory including optional companion layers. If a pack supplies
@@ -70,6 +79,14 @@ ordinary or formal progress. Register and test each new committed pack in the
 ordinary Battle source fixtures; the on-disk test rejects new manifests
 without corresponding exact-crop coverage. That regression test is not a
 substitute for actual ordinary browser playback and visual acceptance.
+
+After short travel or a cast, the renderer can reuse one exact-facing idle
+clip, including an already-requested decode that stayed within budget. An
+active motion set can evict retained idle frames or speculative terminal
+pages before requesting its own images.
+A deliberate travel turn during an ordinary attack is remembered for the
+next idle pose; the shot keeps its own aim. The 24 MiB decoded review cap
+and same-character fallback are unchanged.
 
 ### Reproducible provisional smoke
 
@@ -99,6 +116,23 @@ boot/outfit silhouette departs from the canonical West pose, and their cells do
 not establish an alternating ground contact cycle. Keep the right-hand staff
 and independently authored West/Northwest facings for any replacement.
 
+Ordinary basic attacks select an explicitly registered hero and aim
+octant. Preparation uses the real aim preview only while planted;
+release/recovery uses the actual strike clock. A ranged basic cast is
+not Q, and retargeting does not splice cels from two clips. Only the
+Knight's South basic is registered so far. A Q sequence likewise only
+uses an exact registered hero and octant, with the facing frozen by the
+real activation. Warming that source never substitutes it for neutral or
+ordinary casting. Only the existing three East Q clips are registered;
+new headings require art and real-play verification before registration.
+
+Use `node scripts/es4-hero-canvas-ordinary-regress.mjs --dry-run` to
+list the committed ordinary playback cases, including the explicitly
+reflected West run. Remove the dry-run flag and set `PREVIEW_URL` to the
+plain local Battle entry to run sequentially. Select smaller batches with
+`--heroes`, `--actions`, or `--directions`. Unsupported routes and failing
+recordings are explicit; the report is evidence, not formal art approval.
+
 ### Source sheet preflight
 
 Run `scripts/es4_hero_canvas_audit.py` with Pillow before packing, supplying the
@@ -121,6 +155,13 @@ and coordinates are relative to the unscaled source cell. Point `--baseline`
 at this hero's byte-bound original Battle manifest. Reject wrong source grids,
 duplicate cells, clipped crops, and action-specific decoded costs before
 encoding. The helper does not choose a pose, retouch art, or move an anchor.
+
+Use `scripts/es4_hero_canvas_scale_preview.py` to render the candidate
+recipe against a committed canonical manifest on a shared 1× CSS ground
+line. Each preview uses the placement and scale it will use in Battle.
+Only the comparison board is resized; the native source images are never
+written. Inspect real anatomy, equipment and 1× scale rather than judging
+whether every cloak or weapon fills an identical bounding box.
 
 ### Six South idle candidates in the Battle Scene
 
@@ -574,6 +615,16 @@ source. This allowlist is run-only; West dash, attacks and Q do not borrow it.
 Use `ES4_CANVAS_RUN_HERO=shadowblade ES4_CANVAS_RUN_DIRECTION=e` (or `w`)
 with the ordinary run checker. The source coordinates, anchors, and source
 hashes are recorded next to the East manifest for reproducibility.
+
+Dash registration is exact per hero and true travel octant. North and
+Northeast can be registered independently when authored packs exist,
+without changing the current 34 dash slots or borrowing another
+direction's body. Only Spirit Summoner's South and Southeast dash and
+recoil can attach their existing separate companion layer. Idle and run
+also select registered exact facings from the last or current real travel.
+Shadowblade's verified East-to-West run is the only shared reflection;
+an independent West source can take precedence. Recoil uses the real
+impact clock and never treats movement or invulnerability as another hit.
 
 A terminal sequence is eligible only after a genuine victory or zero-HP
 defeat, at the actor's last displayed compass heading. The game still

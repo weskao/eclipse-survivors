@@ -11,7 +11,7 @@ import { sampleHeroImpact } from '../health-impact'
 import { applyBossBodyPose, applyEnemyDeathPose, applyEnemyPose, applyEnemyRecoil, enemyWeight } from './enemy-motion'
 import type { Artwork } from '../art'
 import type { GameState, Hero, Mob } from '../types'
-import { aimNativePreparation, observedTravelDirection, sampleHeroAnimation, type HeroAnimation } from './animation'
+import { aimNativePreparation, observedAimDirection, observedTravelDirection, sampleHeroAnimation, type HeroAnimation } from './animation'
 import { getFiringOrigin } from '../weapon-geometry'
 import { sampleWeaponRig } from './weapon-rig'
 import { gaitPoint, sampleGait, type GaitPoint } from './gait'
@@ -347,30 +347,35 @@ export function drawCharacter(
       // The last drawn heading still selects the genuine terminal clip.
       canvasHeroReview.primeTerminal?.(s.heroId, 'death', anim.direction)
     }
-    if (anim.pose === 'run') {
-      canvasTravelHeading?.set(hero, anim.direction)
-      if (s.mode === 'play') canvasHeroReview.primeDash?.(s.heroId, anim.direction)
-    }
     if (s.mode === 'play' && hero.moveAmount > .15 && !anim.special &&
         (anim.pose === 'run' || anim.pose === 'attack' || anim.pose === 'cast')) {
       const travel = observedTravelDirection(hero.vx, hero.vy)
-      if (travel !== undefined) canvasHeroReview.primeHurt?.(s.heroId, travel)
+      if (travel !== undefined) {
+        // A real turn can happen while a ranged shot owns the visible body.
+        // Preserve that travel for the next neutral pose, not for the shot.
+        canvasTravelHeading?.set(hero, travel)
+        canvasHeroReview.primeHurt?.(s.heroId, travel)
+        if (anim.pose === 'run') canvasHeroReview.primeDash?.(s.heroId, travel)
+      }
     }
     const dashDirection = s.mode === 'play' && anim.pose === 'dash'
       ? observedTravelDirection(hero.vx, hero.vy) : undefined
     const canPrepare = (anim.pose === 'idle' || anim.pose === 'run') && anim.actionPhase !== undefined
-    const canWarmBasic = s.mode === 'play' && s.heroId === 'knight' && anim.pose === 'idle' &&
-      hero.attack > 0 && hero.attack <= NATIVE_BASIC_WARM_SECONDS
+    const canWarmBasic = s.mode === 'play' && anim.pose === 'idle' &&
+      hero.attack > 0 && hero.attack <= NATIVE_BASIC_WARM_SECONDS &&
+      canvasHeroReview.hasBasicClip?.(s.heroId) === true
     const aim = canWarmBasic || canPrepare ? previewBasicAttackAim(s, hero, factions) : undefined
     // A runner may prepare only along its displayed travel. A target at a
     // different heading should not drop the authored movement body to legacy
     // art before the actual attack, which still uses its own aim and clock.
     const preparing = canPrepare && aimNativePreparation(anim, aim).actionPhase !== undefined
     let basic: NativeBasicObservation | undefined
-    if (canWarmBasic && aim !== undefined && aim >= 3 * Math.PI / 8 && aim < 5 * Math.PI / 8) {
-      basic = { stage: 'prep', remaining: hero.attack }
-    } else if (s.mode === 'play' && s.heroId === 'knight' && anim.pose === 'attack' && anim.direction === 2) {
-      basic = { stage: 'strike', remaining: hero.strike }
+    const prepFacing = canWarmBasic ? observedAimDirection(aim) : undefined
+    if (prepFacing !== undefined && canvasHeroReview.hasBasicClip?.(s.heroId, prepFacing)) {
+      basic = { stage: 'prep', remaining: hero.attack, direction: prepFacing }
+    } else if (s.mode === 'play' && !anim.special && (anim.pose === 'attack' || anim.pose === 'cast') &&
+      canvasHeroReview.hasBasicClip?.(s.heroId, anim.direction)) {
+      basic = { stage: 'strike', remaining: hero.strike, direction: anim.direction }
     }
     const idleHeading = anim.pose === 'idle' ? canvasTravelHeading?.get(hero) : undefined
     if (preparing && !basic) canvasHeroReview.interruptBasic?.()

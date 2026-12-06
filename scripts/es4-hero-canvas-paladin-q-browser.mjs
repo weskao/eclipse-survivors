@@ -1,4 +1,4 @@
-/** Observe the exact ordinary East Q after a trusted input and real ability cost. */
+/** Observe the exact authored ordinary Q after a trusted input and real ability cost. */
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
@@ -6,15 +6,23 @@ import { checkoutStamp, hasContinuousAction, proveCanvasSource, requireLoopback 
 
 const target = new URL(process.env.PREVIEW_URL ?? 'http://127.0.0.1:5173/')
 requireLoopback(target)
-assert.ok(!target.search && !target.hash, 'Use the ordinary Battle URL without any query flags')
+assert.ok(target.pathname === '/' && !target.search && !target.hash, 'Use the ordinary Battle URL without any query flags')
 const checkout = checkoutStamp()
 const hero = process.env.ES4_CANVAS_Q_HERO ?? 'crimson-paladin'
-assert.ok(['crimson-paladin', 'knight', 'wizard'].includes(hero), 'Choose an authored ordinary East Q')
-const clip = '/docs/art-review/es4-hero-canvas/' + hero + '/q-e/'
-const output = 'artifacts/es4-hero-canvas-q-' + hero + '-e'
+const heading = process.env.ES4_CANVAS_Q_DIRECTION ?? 'e'
+const compass = new Map(Object.entries({ e: [1,0], se: [1,1], s: [0,1], sw: [-1,1],
+  w: [-1,0], nw: [-1,-1], n: [0,-1], ne: [1,-1] }))
+const aim = [...compass.keys()].indexOf(heading)
+const vector = compass.get(heading)
+assert.ok(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'].includes(hero))
+assert.ok(vector, 'Choose an authored ordinary Q facing')
+const clip = '/docs/art-review/es4-hero-canvas/' + hero + '/q-' + heading + '/'
+const output = 'artifacts/es4-hero-canvas-q-' + hero + '-' + heading
 await mkdir(output, { recursive: true })
 const first = await proveCanvasSource(target.origin, clip + 'manifest.json', checkout)
 assert.equal(first.manifest.frames.length, 12)
+assert.equal(first.manifest.direction, aim)
+const searchForFacing = hero === 'wizard' || heading !== 'e'
 const browser = await chromium.launch({
   executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined,
   args: ['--no-sandbox', '--disable-dev-shm-usage'], headless: true,
@@ -25,7 +33,7 @@ try {
     const profile = touch ? 'portrait' : 'desktop'
     const attempts = []
     let accepted
-    for (let attempt = 0; attempt < (hero === 'wizard' ? 5 : 3) && !accepted; attempt++) {
+    for (let attempt = 0; attempt < (searchForFacing ? 5 : 3) && !accepted; attempt++) {
       const context = await browser.newContext({
         viewport: touch ? { width: 402, height: 874 } : { width: 1200, height: 800 },
         hasTouch: touch, isMobile: touch, deviceScaleFactor: touch ? 3 : 1,
@@ -85,9 +93,9 @@ try {
         assert.equal(await card.getAttribute('aria-pressed'), 'true')
         await press(start)
         await page.waitForFunction(() => window.__test?.mode === 'play')
-        if (hero === 'wizard' && attempt < 2 &&
-            await page.evaluate(() => window.__test?.heroSpecialAimDirection === 0)) {
-          // Use the real pause control while the opening East pages finish
+        if (searchForFacing && attempt < 2 &&
+            await page.evaluate(aim => window.__test?.heroSpecialAimDirection === aim, aim)) {
+          // Use the real pause control while the opening authored pages finish
           // decoding. No harness changes simulation state or combat aim.
           if (touch) await page.locator('[data-es2-pause]').tap()
           else await page.keyboard.press('p')
@@ -102,26 +110,26 @@ try {
         await special.waitFor()
         // Observe the ordinary selected-hero preload instead of using a fixed
         // wait that can miss the first cel under desktop or portrait load.
-        const paths = first.manifest.pages.map(page => clip + page.file)
-        const isReady = paths => window.__test?.mode === 'play' && window.__test.heroSpecialAimDirection === 0 &&
+        const expected = { aim, paths: first.manifest.pages.map(page => clip + page.file) }
+        const isReady = ({ aim, paths }) => window.__test?.mode === 'play' && window.__test.heroSpecialAimDirection === aim &&
           window.__test.heroSpecialCanvasReady === true &&
           paths.every(path => window.__paladinQCanvas.decoded.includes(path))
         try {
-          await page.waitForFunction(isReady, paths, { timeout: 520 })
+          await page.waitForFunction(isReady, expected, { timeout: 520 })
         } catch (error) {
-          if (error.name !== 'TimeoutError' || hero !== 'wizard') throw error
+          if (error.name !== 'TimeoutError' || !searchForFacing) throw error
           // A normal opening attack may face a different way before decode.
-          // Reposition with real controls so natural targets can approach from East.
+          // Reposition with real controls so natural targets can approach from the tested heading.
           for (const distance of [230 + 50 * (attempt % 3), 185]) {
             if (await page.evaluate(() => window.__test?.mode === 'level'))
               await press(page.locator('button.es2-choice:not([disabled]):visible').first())
-            if (!await page.evaluate(isReady, paths)) await crossWest(page, context, touch, distance)
+            if (!await page.evaluate(isReady, expected)) await crossWithControls(page, context, touch, distance, vector)
             try {
-              await page.waitForFunction(isReady, paths, { timeout: 6000 })
+              await page.waitForFunction(isReady, expected, { timeout: 6000 })
               break
             } catch (error) { if (error.name !== 'TimeoutError') throw error }
           }
-          assert.ok(await page.evaluate(isReady, paths), 'No preloaded East opening or natural East target observed')
+          assert.ok(await page.evaluate(isReady, expected), 'No preloaded opening or natural target at the exact requested heading')
         }
         const before = await page.evaluate(() => window.__test.hp)
         if (touch) await special.tap()
@@ -185,7 +193,7 @@ try {
   await writeFile(`${output}/report.json`, JSON.stringify({ provisional: true, ...checkout, results }, null, 2) + '\n')
   const records = results.map(result => ({
     ...checkout, scene: 'battle-canvas', route: 'ordinary', hero, profile: result.profile, action: 'q',
-    direction: 'e', pass: result.pass, distinctFrames: result.distinctFrames ?? 0,
+    direction: heading, pass: result.pass, distinctFrames: result.distinctFrames ?? 0,
     wholeFrame: result.pass, controlsVerified: result.pass, sourceVerified: result.sourceVerified ?? false,
     manifestSHA256: result.manifestSHA256, continuousAction: result.continuousAction ?? false,
   }))
@@ -193,8 +201,11 @@ try {
 }
 process.exitCode = results.length === 2 && results.every(test => test.pass) ? 0 : 1
 
-async function crossWest(page, context, touch, distance) {
-  const origin = await page.evaluate(() => window.__test.position.x)
+async function crossWithControls(page, context, touch, distance, aim) {
+  const origin = await page.evaluate(() => window.__test.position)
+  const dx = -aim[0], dy = -aim[1], length = Math.hypot(dx, dy)
+  const keys = [dx < 0 ? 'ArrowLeft' : dx > 0 ? 'ArrowRight' : null,
+    dy < 0 ? 'ArrowUp' : dy > 0 ? 'ArrowDown' : null].filter(Boolean)
   let stop
   try {
     if (touch) {
@@ -206,20 +217,23 @@ async function crossWest(page, context, touch, distance) {
         finally { await session.detach() }
       }
       await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [
-        { id: 1, x: stick.x + stick.width * .1, y: stick.y + stick.height * .5 },
+        { id: 1, x: stick.x + stick.width * (.5 + .4 * dx / length), y: stick.y + stick.height * (.5 + .4 * dy / length) },
       ] })
       const dash = await page.getByTestId('es2-dash').boundingBox()
       if (dash) await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [
-        { id: 1, x: stick.x + stick.width * .1, y: stick.y + stick.height * .5 },
+        { id: 1, x: stick.x + stick.width * (.5 + .4 * dx / length), y: stick.y + stick.height * (.5 + .4 * dy / length) },
         { id: 2, x: dash.x + dash.width / 2, y: dash.y + dash.height / 2 },
       ] })
     } else {
-      stop = () => page.keyboard.up('ArrowLeft')
-      await page.keyboard.down('ArrowLeft')
+      stop = async () => { for (const key of keys) await page.keyboard.up(key) }
+      for (const key of keys) await page.keyboard.down(key)
       await page.keyboard.press('Space')
     }
-    await page.waitForFunction(({ origin, distance }) => window.__test.mode !== 'play' ||
-      origin - window.__test.position.x >= distance, { origin, distance }, { timeout: 9000 })
+    await page.waitForFunction(({ origin, distance, dx, dy }) => {
+      if (window.__test.mode !== 'play') return true
+      const { x, y } = window.__test.position
+      return (x-origin.x)*dx + (y-origin.y)*dy >= distance
+    }, { origin, distance, dx: dx / length, dy: dy / length }, { timeout: 9000 })
   } finally { await stop?.() }
 }
 

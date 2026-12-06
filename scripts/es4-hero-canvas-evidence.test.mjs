@@ -1,23 +1,25 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { canvasEvidenceRoute, hasContinuousAction, hasContinuousCycle, proveCanvasSource, sha256 } from './es4-hero-canvas-evidence.mjs'
+import { canvasEvidenceRoute, hasContinuousAction, hasContinuousCycle, hasVisibleTerminalAction, proveCanvasSource, sha256 } from './es4-hero-canvas-evidence.mjs'
 
 const path = '/docs/art-review/es4-hero-canvas/ranger/run-s/manifest.json'
 const assetPath = path.replace('manifest.json', 'page-0.webp')
 const checkout = { revision: 'f'.repeat(40), clean: true }
 const page = Buffer.from('a Battle fixture asset')
-const manifest = Buffer.from(JSON.stringify({ pages: [{ file: 'page-0.webp', sha256: sha256(page) }] }))
+const declaration = { version: 1, heroId: 'ranger', pose: 'run', direction: 2,
+  pages: [{ file: 'page-0.webp', sha256: sha256(page) }] }
+const manifest = Buffer.from(JSON.stringify(declaration))
 const origin = 'http://127.0.0.1:5173'
 
-function fixtures(mutate = p => p) {
+function fixtures(mutate = p => p, local = manifest) {
   const content = {
     [canvasEvidenceRoute]: JSON.stringify({ format: 1, ...checkout }),
-    [path]: manifest,
+    [path]: local,
     [assetPath]: page,
   }
   const served = mutate(content)
   return {
-    readLocal: async () => manifest,
+    readLocal: async () => local,
     fetchImpl: async url => new Response(served[url.pathname], { status: served[url.pathname] === undefined ? 404 : 200 }),
   }
 }
@@ -34,6 +36,14 @@ test('wrong served revision and changed imagery fail closed', async () => {
   await assert.rejects(proveCanvasSource(origin, path, checkout, fixtures(p => ({
     ...p, [assetPath]: Buffer.from('different image body'),
   }))), /Served Battle asset differs/)
+})
+
+test('matching bytes for the wrong hero, action, heading or manifest version never count', async () => {
+  for (const wrong of [{ heroId: 'wizard' }, { pose: 'dash' }, { direction: 6 }, { version: 99 }]) {
+    const local = Buffer.from(JSON.stringify({ ...declaration, ...wrong }))
+    await assert.rejects(proveCanvasSource(origin, path, checkout, fixtures(undefined, local)),
+      /Wrong Battle manifest identity or facing/)
+  }
 })
 
 test('remote origins and arbitrary manifest paths are not accepted', async () => {
@@ -59,9 +69,10 @@ test('one-shot actions must run in order from cel 0 through the final cel, with 
 
 test('the passive diagonal familiar is scoped to exact Summoner Southeast clips', async () => {
   const decorative = 'hurt-familiar.webp'
-  const pack = Buffer.from(JSON.stringify({ pages: [], cosmetics: [{ file: decorative, sha256: sha256(page) }] }))
   const root = '/docs/art-review/es4-hero-canvas/spirit-summoner/'
-  function packFixtures(manifestPath) {
+  function packFixtures(manifestPath, pose, direction, heroId = 'spirit-summoner') {
+    const pack = Buffer.from(JSON.stringify({ version: 1, heroId, pose, direction,
+      pages: [], cosmetics: [{ file: decorative, sha256: sha256(page) }] }))
     return {
       readLocal: async () => pack,
       fetchImpl: async url => new Response(url.pathname === canvasEvidenceRoute
@@ -71,9 +82,29 @@ test('the passive diagonal familiar is scoped to exact Summoner Southeast clips'
   }
   for (const clip of ['hurt-se', 'dash-se']) {
     const scoped = root + clip + '/manifest.json'
-    await proveCanvasSource(origin, scoped, checkout, packFixtures(scoped))
+    await proveCanvasSource(origin, scoped, checkout, packFixtures(scoped, clip.split('-')[0], 1))
   }
   const south = root + 'dash-s/manifest.json'
-  await assert.rejects(proveCanvasSource(origin, south, checkout, packFixtures(south)), /Bad Battle asset entry/)
-  await assert.rejects(proveCanvasSource(origin, path, checkout, packFixtures(path)), /Bad Battle asset entry/)
+  await assert.rejects(proveCanvasSource(origin, south, checkout, packFixtures(south, 'dash', 2)), /Bad Battle asset entry/)
+  await assert.rejects(proveCanvasSource(origin, path, checkout, packFixtures(path, 'run', 2, 'ranger')), /Bad Battle asset entry/)
+})
+
+test('terminal evidence needs a single visible body and all eight consecutive cels before the dialog', () => {
+  const trace = [0,0,1,2,2,3,4,5,6,6,7].map((index, i) => ({
+    index, tick: 30+i, inBattleScene: true, inViewport: true, unoccluded: true,
+  }))
+  assert.equal(hasVisibleTerminalAction(trace, 8, 41), true)
+  assert.equal(hasVisibleTerminalAction(trace, 8, 40), false)
+  assert.equal(hasVisibleTerminalAction(trace, 8, undefined), false)
+  assert.equal(hasVisibleTerminalAction(trace.slice(1).filter(s => s.index !== 3), 8, 41), false)
+  assert.equal(hasVisibleTerminalAction([...trace, trace[5]], 8, 41), false)
+  const restarted = [
+    ...trace.slice(0,4),
+    ...trace.map(s => ({ ...s, tick: s.tick + 4 })),
+  ]
+  assert.equal(hasVisibleTerminalAction(restarted, 8, 46), false)
+  for (const field of ['inBattleScene', 'inViewport', 'unoccluded']) {
+    const hidden = trace.map(s => s.index === 3 ? { ...s, [field]: false } : s)
+    assert.equal(hasVisibleTerminalAction(hidden, 8, 41), false)
+  }
 })

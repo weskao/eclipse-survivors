@@ -7,10 +7,11 @@ export const sha256 = bytes => createHash('sha256').update(bytes).digest('hex')
 
 // Only check the authored asset family. Do not accept arbitrary paths from a
 // manifest or from the browser as requests to the capture server.
-const manifestPath = /^\/docs\/art-review\/es4-hero-canvas\/(knight|ranger|wizard|shadowblade|spirit-summoner|crimson-paladin)\/(?:idle|run|basic|q|dash|hurt|death|victory)-(?:e|se|s|sw|w|nw|n|ne)\/manifest\.json$/
+const manifestPath = /^\/docs\/art-review\/es4-hero-canvas\/(knight|ranger|wizard|shadowblade|spirit-summoner|crimson-paladin)\/(idle|run|basic|q|dash|hurt|death|victory)-(e|se|s|sw|w|nw|n|ne)\/manifest\.json$/
 const assetName = /^(?:page-[0-9]+|idle-(?:fox|staff-glint|hand-fringe))\.webp$/
 const hex = /^[0-9a-f]{64}$/
 const revisionFormat = /^[0-9a-f]{40}$/
+const octants = ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne']
 const loopback = new Set(['127.0.0.1', 'localhost', '[::1]'])
 
 export function checkoutStamp(cwd = process.cwd()) {
@@ -45,7 +46,9 @@ export async function proveCanvasCheckout(origin, checkout, fetchImpl = fetch) {
 export async function proveCanvasSource(origin, path, checkout, {
   cwd = process.cwd(), fetchImpl = fetch, readLocal = readFile,
 } = {}) {
-  if (!manifestPath.test(path)) throw new Error('Unknown battle art manifest path')
+  const requested = manifestPath.exec(path)
+  if (!requested) throw new Error('Unknown battle art manifest path')
+  const [, heroId, pose, facing] = requested
   await proveCanvasCheckout(origin, checkout, fetchImpl)
   const [expected, actuallyServed] = await Promise.all([
     readLocal(cwd + path),
@@ -54,6 +57,10 @@ export async function proveCanvasSource(origin, path, checkout, {
   const manifestSHA256 = sha256(expected)
   if (sha256(actuallyServed) !== manifestSHA256) throw new Error(`Served manifest differs: ${path}`)
   const manifest = JSON.parse(expected)
+  if (manifest.version !== 1 || manifest.heroId !== heroId || manifest.pose !== pose ||
+      manifest.direction !== octants.indexOf(facing)) {
+    throw new Error(`Wrong Battle manifest identity or facing: ${path}`)
+  }
   const directory = path.slice(0, path.lastIndexOf('/') + 1)
   const files = [...manifest.pages, ...(manifest.cosmetics ?? [])]
   for (const file of files) {
@@ -107,4 +114,23 @@ export function hasContinuousAction(samples, count) {
     previous = sample
   }
   return false
+}
+
+/** Require one uninterrupted, unoccluded Battle body playback before results.
+ * A missing, hidden or duplicated tick invalidates the sequence rather than
+ * stitching together two partial plays. An absent reveal is not a full flow. */
+export function hasVisibleTerminalAction(samples, count, resultDialogTick) {
+  if (!Number.isInteger(resultDialogTick) || resultDialogTick < 1 ||
+      !Number.isInteger(count) || count < 2 || samples[0]?.index !== 0 ||
+      samples.at(-1)?.index !== count - 1) return false
+  let prior
+  for (const sample of samples) {
+    const { tick, index, inBattleScene, inViewport, unoccluded } = sample
+    if (inBattleScene !== true || inViewport !== true || unoccluded !== true ||
+        !Number.isInteger(tick) || tick < 0 || tick >= resultDialogTick ||
+        !Number.isInteger(index) || index < 0 || index >= count ||
+        prior && (tick !== prior.tick + 1 || index < prior.index || index > prior.index + 1)) return false
+    prior = sample
+  }
+  return true
 }
