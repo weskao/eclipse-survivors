@@ -319,3 +319,11 @@ On the no-query Battle page, `scripts/es4-hero-canvas-dash-browser.mjs`
 observed the six exact authored crops in order after trusted keyboard and
 touch inputs and real South acceleration. This documents both Chromium
 layouts, not a physical device acceptance.
+
+Crimson Paladin also has an independent six-cel South dash, with her
+ordinary halo, sword and shield still in their original hands. Its
+compact launch, foot contact and recovery share a 0.23 scale and one
+ground line, including the airborne frame. The same bounded directional
+dash lane is reused by each registered hero, never by both at once.
+The regular East Q and two directional hit reactions remain separate.
+Use `ES4_CANVAS_DASH_HERO=crimson-paladin` with the ordinary Dash checker.

@@ -1,4 +1,4 @@
-/** Verify the authored Knight South dash against real ordinary Battle travel. */
+/** Verify an authored South dash against real ordinary Battle travel. */
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
@@ -8,8 +8,10 @@ const target = new URL(process.env.PREVIEW_URL ?? 'http://127.0.0.1:5173/')
 requireLoopback(target)
 assert.ok(!target.search && !target.hash, 'Use the unmodified ordinary Battle URL')
 const checkout = checkoutStamp()
-const path = '/docs/art-review/es4-hero-canvas/knight/dash-s/'
-const output = 'artifacts/es4-hero-canvas-dash-knight-s'
+const hero = process.env.ES4_CANVAS_DASH_HERO ?? 'knight'
+assert.ok(['knight', 'crimson-paladin'].includes(hero), 'Choose an exact authored South dash')
+const path = '/docs/art-review/es4-hero-canvas/' + hero + '/dash-s/'
+const output = 'artifacts/es4-hero-canvas-dash-' + hero + '-s'
 await mkdir(output, { recursive: true })
 const expected = await proveCanvasSource(target.origin, path + 'manifest.json', checkout)
 assert.equal(expected.manifest.frames.length, 6)
@@ -57,10 +59,10 @@ try {
       const press = locator => touch ? locator.tap() : locator.click()
       const start = page.locator('.es2-start')
       await start.waitFor()
-      const knight = page.locator('button[data-hero="knight"], button[data-hero-id="knight"]')
-      if (!await knight.isVisible()) await press(page.locator('[data-es2-expedition-navigation]'))
-      await press(knight)
-      assert.equal(await knight.getAttribute('aria-pressed'), 'true')
+      const card = page.locator(`button[data-hero="${hero}"], button[data-hero-id="${hero}"]`)
+      if (!await card.isVisible()) await press(page.locator('[data-es2-expedition-navigation]'))
+      await press(card)
+      assert.equal(await card.getAttribute('aria-pressed'), 'true')
       await press(start)
       await page.waitForFunction(() => window.__test?.mode === 'play')
       const warmSpeed = []
@@ -122,7 +124,7 @@ try {
   await browser.close()
   await writeFile(`${output}/report.json`, JSON.stringify({ provisional: true, ...checkout, results }, null, 2) + '\n')
   const records = results.map(r => ({
-    ...checkout, scene: 'battle-canvas', route: 'ordinary', hero: 'knight', direction: 's', action: 'dash', profile: r.profile,
+    ...checkout, scene: 'battle-canvas', route: 'ordinary', hero, direction: 's', action: 'dash', profile: r.profile,
     pass: r.pass, distinctFrames: r.distinctFrames ?? 0, wholeFrame: r.pass, controlsVerified: r.inputVerified ?? false,
     sourceVerified: r.sourceVerified ?? false, manifestSHA256: r.manifestSHA256, continuousAction: r.continuousAction ?? false,
   }))

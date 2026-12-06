@@ -54,7 +54,8 @@ function hurtInDirection(hero: HeroId, direction: number): ClipSpec | undefined 
   return hurtByHero[hero]?.find(clip => clip.direction === direction)
 }
 
-const knightSouthDash: ClipSpec = { folder: 'dash-s', pose: 'dash', direction: south, frames: 6, clearance: 36 }
+const southDash: ClipSpec = { folder: 'dash-s', pose: 'dash', direction: south, frames: 6, clearance: 36 }
+const southDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'crimson-paladin'])
 const southRunHeroes: ReadonlySet<HeroId> = new Set(['knight', 'ranger', 'wizard', 'spirit-summoner', 'crimson-paladin'])
 
 function selectClip(hero: HeroId, anim: HeroAnimation, idleDirection: number, dashDirection?: number): ClipSpec | undefined {
@@ -62,7 +63,7 @@ function selectClip(hero: HeroId, anim: HeroAnimation, idleDirection: number, da
     ? paladinEastQ : undefined
   const direction = anim.pose === 'idle' ? idleDirection : anim.direction
   if (anim.pose === 'hurt') return hurtInDirection(hero, direction)
-  if (anim.pose === 'dash') return hero === 'knight' && dashDirection === south ? knightSouthDash : undefined
+  if (anim.pose === 'dash') return southDashHeroes.has(hero) && dashDirection === south ? southDash : undefined
   if (direction !== south) return
   if (anim.pose === 'idle') return southIdle
   if (anim.pose === 'run' && southRunHeroes.has(hero)) return southRun
@@ -72,7 +73,7 @@ const decodedBudget = 12 * 1024 * 1024
 // A real hit is shorter than a cold network + image decode. Reserve one
 // small early-loaded set for it; both lanes together cap at 16.5 MiB.
 const hurtDecodedBudget = 4.5 * 1024 * 1024
-// Opt-in only while the Knight heads toward the one authored dash direction.
+// Opt-in only while a registered hero heads toward the authored dash direction.
 // One set at a time; total review-owned art never exceeds 24 MiB.
 const dashDecodedBudget = 7.5 * 1024 * 1024
 const pageName = /^page-(?:0|[1-9][0-9]{0,2})\.webp$/
@@ -311,14 +312,14 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
       if (reaction) selectHurt(heroId, reaction)
     },
     primeDash(heroId, direction) {
-      if (heroId !== 'knight' || selected?.heroId !== heroId) return
+      if (!southDashHeroes.has(heroId) || selected?.heroId !== heroId) return
       if (direction !== south) {
         cancel(dashReadyLane)
         dashReadyLane = undefined
         return
       }
       if (dashReadyLane) return
-      dashReadyLane = { heroId, spec: knightSouthDash }
+      dashReadyLane = { heroId, spec: southDash }
       load(dashReadyLane)
     },
     draw(ctx, heroId, anim, x, y, reduceFlashing = false, idleDirection = anim.direction, impactPhase, dashDirection) {
