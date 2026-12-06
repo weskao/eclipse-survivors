@@ -1,4 +1,4 @@
-/** Verify an authored South dash against real ordinary Battle travel. */
+/** Verify a directional authored dash against real ordinary Battle travel. */
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
@@ -9,12 +9,20 @@ requireLoopback(target)
 assert.ok(!target.search && !target.hash, 'Use the unmodified ordinary Battle URL')
 const checkout = checkoutStamp()
 const hero = process.env.ES4_CANVAS_DASH_HERO ?? 'knight'
-assert.ok(['knight', 'crimson-paladin', 'shadowblade', 'wizard', 'spirit-summoner', 'ranger'].includes(hero), 'Choose an exact authored South dash')
-const path = '/docs/art-review/es4-hero-canvas/' + hero + '/dash-s/'
-const output = 'artifacts/es4-hero-canvas-dash-' + hero + '-s'
+const direction = process.env.ES4_CANVAS_DASH_DIRECTION ?? 's'
+assert.ok(['knight', 'crimson-paladin', 'shadowblade', 'wizard', 'spirit-summoner', 'ranger'].includes(hero))
+assert.ok(direction === 's' || direction === 'se' && hero === 'knight', 'Choose an exact authored dash')
+const diagonal = direction === 'se'
+const axis = diagonal ? { x: Math.SQRT1_2, y: Math.SQRT1_2 } : { x: 0, y: 1 }
+const project = vector => vector ? vector.x * axis.x + vector.y * axis.y : 0
+const matches = vector => project(vector) > 0 &&
+  Math.abs(vector.x * axis.y - vector.y * axis.x) <= project(vector) * Math.tan(Math.PI / 8) + 1e-5
+const path = '/docs/art-review/es4-hero-canvas/' + hero + '/dash-' + direction + '/'
+const output = 'artifacts/es4-hero-canvas-dash-' + hero + '-' + direction
 await mkdir(output, { recursive: true })
 const expected = await proveCanvasSource(target.origin, path + 'manifest.json', checkout)
 assert.equal(expected.manifest.frames.length, 6)
+assert.equal(expected.manifest.direction, diagonal ? 1 : 2)
 const browser = await chromium.launch({
   executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined,
   args: ['--no-sandbox', '--disable-dev-shm-usage'], headless: true,
@@ -72,13 +80,15 @@ try {
         if (await page.evaluate(() => window.__test.mode) === 'level')
           await press(page.locator('button.es2-choice:not([disabled]):visible').first())
         if (await page.evaluate(() => window.__test.mode) !== 'play') break
-        const control = await startSouth(page, context, touch)
+        const control = await startTravel(page, context, touch, diagonal)
         try {
-          const origin = await page.evaluate(() => window.__test.position.y)
-          await page.waitForFunction(y => window.__test.mode !== 'play' || window.__test.position.y - y > 105,
-            origin, { timeout: 3500 }).catch(error => { if (error.name !== 'TimeoutError') throw error })
+          const origin = await page.evaluate(() => window.__test.position)
+          await page.waitForFunction(({ origin, axis }) => {
+            const api = window.__test, here = api.position
+            return api.mode !== 'play' || (here.x - origin.x) * axis.x + (here.y - origin.y) * axis.y > 105
+          }, { origin, axis }, { timeout: 3500 }).catch(error => { if (error.name !== 'TimeoutError') throw error })
           if (await page.evaluate(() => window.__test.mode) !== 'play') continue
-          warmSpeed.push(await page.evaluate(() => window.__test.velocity?.y))
+          warmSpeed.push(project(await page.evaluate(() => window.__test.velocity)))
           const startTick = await page.evaluate(() => window.__test.frames)
           await control.dash()
           await page.waitForFunction(tick => {
@@ -94,12 +104,11 @@ try {
       const { manifest, manifestSHA256 } = await proveCanvasSource(target.origin, path + 'manifest.json', checkout)
       assert.equal(manifestSHA256, expected.manifestSHA256)
       const { trusted, paints, state, decor } = await page.evaluate(() => window.__ordinaryDashEvidence)
-      const inputVerified = trusted && state.some(s => s.velocity?.y > Math.max(0, ...warmSpeed) * 1.35)
-      assert.ok(inputVerified, 'An actual ordinary South Dash accelerates beyond initial walking')
+      const inputVerified = trusted && state.some(s => matches(s.velocity) && project(s.velocity) > Math.max(0, ...warmSpeed) * 1.35)
+      assert.ok(inputVerified, 'An actual ordinary directional dash accelerates beyond initial walking')
       const trace = [], ticks = new Set()
       for (const { file, args, tick, velocity } of paints) {
-        assert.ok(velocity && velocity.y > 0 && Math.abs(velocity.x) <= velocity.y * Math.tan(Math.PI / 8) + 1e-5,
-          'South body may paint only for actual South travel')
+        assert.ok(matches(velocity), 'The body may paint only for the exact observed travel octant')
         assert.ok(!ticks.has(tick), 'One exact full body per live Battle tick')
         ticks.add(tick)
         const index = manifest.frames.findIndex(entry => manifest.pages[entry.page].file === file &&
@@ -134,7 +143,7 @@ try {
   await browser.close()
   await writeFile(`${output}/report.json`, JSON.stringify({ provisional: true, ...checkout, results }, null, 2) + '\n')
   const records = results.map(r => ({
-    ...checkout, scene: 'battle-canvas', route: 'ordinary', hero, direction: 's', action: 'dash', profile: r.profile,
+    ...checkout, scene: 'battle-canvas', route: 'ordinary', hero, direction, action: 'dash', profile: r.profile,
     pass: r.pass, distinctFrames: r.distinctFrames ?? 0, wholeFrame: r.pass, controlsVerified: r.inputVerified ?? false,
     sourceVerified: r.sourceVerified ?? false, manifestSHA256: r.manifestSHA256, continuousAction: r.continuousAction ?? false,
   }))
@@ -142,10 +151,12 @@ try {
 }
 process.exitCode = results.length === 2 && results.every(r => r.pass) ? 0 : 1
 
-async function startSouth(page, context, touch) {
+async function startTravel(page, context, touch, diagonal) {
   if (!touch) {
-    await page.keyboard.down('ArrowDown')
-    return { dash: () => page.keyboard.press('Space'), stop: () => page.keyboard.up('ArrowDown') }
+    const keys = diagonal ? ['ArrowRight', 'ArrowDown'] : ['ArrowDown']
+    for (const key of keys) await page.keyboard.down(key)
+    return { dash: () => page.keyboard.press('Space'),
+      async stop() { for (const key of keys) await page.keyboard.up(key) } }
   }
   const stick = page.getByTestId('es2-stick'), dash = page.getByTestId('es2-dash')
   await stick.waitFor()
@@ -153,7 +164,7 @@ async function startSouth(page, context, touch) {
   const area = await stick.boundingBox()
   assert.ok(area)
   const session = await context.newCDPSession(page)
-  const thumb = { id: 0, x: area.x + area.width / 2, y: area.y + area.height * .88 }
+  const thumb = { id: 0, x: area.x + area.width * (diagonal ? .79 : .5), y: area.y + area.height * (diagonal ? .79 : .88) }
   const send = (type, touchPoints) => session.send('Input.dispatchTouchEvent', { type, touchPoints })
   await send('touchStart', [thumb])
   return {

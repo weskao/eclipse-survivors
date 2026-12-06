@@ -392,3 +392,12 @@ first decoded candidate cel or uses the ordinary fallback for that full
 impact. Finishing a decode after the impact clock advances never changes
 bodies mid-reaction. Run the ordinary hurt checker with either hero and
 `ES4_CANVAS_HURT_DIRECTION=se`; retain the normal South regression as well.
+
+Knight's Southeast dash uses six native whole-body drawings with the original
+steel armor, blue cape, and sword grip. Both airborne frames clear the same
+anatomical floor rather than being rescaled or lifted by the renderer. The
+bounded dash lane now prewarms the exact travel heading and never jumps into
+a different body's sheet during a live dash. The ordinary checker accepts
+`ES4_CANVAS_DASH_HERO=knight ES4_CANVAS_DASH_DIRECTION=se` and still checks
+the South clip by default. Both angle and acceleration are measured from
+actual desktop or portrait play.

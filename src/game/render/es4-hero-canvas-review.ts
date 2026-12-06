@@ -25,7 +25,7 @@ const wizardFiles = new Set(['idle-staff-glint.webp', 'idle-hand-fringe.webp'])
 
 const east = 0, southeast = 1, south = 2
 type ClipSpec = {
-  folder: 'idle-s' | 'run-s' | 'hurt-s' | 'hurt-se' | 'q-e' | 'dash-s' | 'basic-s'
+  folder: 'idle-s' | 'run-s' | 'hurt-s' | 'hurt-se' | 'q-e' | 'dash-s' | 'dash-se' | 'basic-s'
   pose: 'idle' | 'run' | 'hurt' | 'q' | 'dash' | 'basic'
   direction: number
   frames: number
@@ -66,15 +66,21 @@ function hurtInDirection(hero: HeroId, direction: number): ClipSpec | undefined 
 }
 
 const southDash: ClipSpec = { folder: 'dash-s', pose: 'dash', direction: south, frames: 6, clearance: 36 }
+const knightSoutheastDash: ClipSpec = { folder: 'dash-se', pose: 'dash', direction: southeast, frames: 6, clearance: 36 }
 const southDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'crimson-paladin', 'shadowblade', 'wizard', 'spirit-summoner', 'ranger'])
 const southRunHeroes: ReadonlySet<HeroId> = new Set(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'])
+
+function dashInDirection(hero: HeroId, direction: number | undefined): ClipSpec | undefined {
+  if (direction === south && southDashHeroes.has(hero)) return southDash
+  if (direction === southeast && hero === 'knight') return knightSoutheastDash
+}
 
 function selectClip(hero: HeroId, anim: HeroAnimation, idleDirection: number, dashDirection?: number): ClipSpec | undefined {
   if (anim.special) return hero === 'crimson-paladin' && anim.pose === 'cast' && anim.direction === east
     ? paladinEastQ : undefined
   const direction = anim.pose === 'idle' ? idleDirection : anim.direction
   if (anim.pose === 'hurt') return hurtInDirection(hero, direction)
-  if (anim.pose === 'dash') return southDashHeroes.has(hero) && dashDirection === south ? southDash : undefined
+  if (anim.pose === 'dash') return dashInDirection(hero, dashDirection)
   if (direction !== south) return
   if (anim.pose === 'idle') return southIdle
   if (anim.pose === 'run' && southRunHeroes.has(hero)) return southRun
@@ -256,7 +262,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
   let hurtReadyLane: Selection | undefined
   let dashReadyLane: Selection | undefined
   let currentHurt: { spec?: ClipSpec; accepted: boolean; phase: number } | undefined
-  let currentDash: { accepted: boolean; phase: number } | undefined
+  let currentDash: { spec?: ClipSpec; accepted: boolean; phase: number } | undefined
   let currentQ: { accepted: boolean; lastPhase: number } | undefined
   let currentBasic: { stage: NativeBasicObservation['stage']; index: number; accepted: boolean } | undefined
 
@@ -322,6 +328,14 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
     return hurtReadyLane
   }
 
+  function selectDash(heroId: HeroId, spec: ClipSpec): Selection {
+    if (dashReadyLane?.heroId === heroId && dashReadyLane.spec === spec) return dashReadyLane
+    cancel(dashReadyLane)
+    dashReadyLane = { heroId, spec }
+    load(dashReadyLane)
+    return dashReadyLane
+  }
+
   return {
     clear,
     interruptBasic() { currentBasic = undefined },
@@ -335,15 +349,14 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
       if (reaction) selectHurt(heroId, reaction)
     },
     primeDash(heroId, direction) {
-      if (!southDashHeroes.has(heroId) || selected?.heroId !== heroId) return
-      if (direction !== south) {
+      if (selected?.heroId !== heroId) return
+      const spec = dashInDirection(heroId, direction)
+      if (!spec) {
         cancel(dashReadyLane)
         dashReadyLane = undefined
         return
       }
-      if (dashReadyLane) return
-      dashReadyLane = { heroId, spec: southDash }
-      load(dashReadyLane)
+      selectDash(heroId, spec)
     },
     primeHurt(heroId, direction) {
       if (selected?.heroId !== heroId || (hurtByHero[heroId]?.length ?? 0) <= 1) return
@@ -406,8 +419,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
       if (spec.pose === 'hurt') {
         lane = selectHurt(heroId, spec)
       } else if (spec.pose === 'dash') {
-        if (!dashReadyLane) dashReadyLane = { heroId, spec }
-        lane = dashReadyLane
+        lane = selectDash(heroId, spec)
       } else {
         // Do not retain two decoded full-motion sets across an action change.
         lane = selectMain(heroId, spec)
@@ -448,7 +460,8 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
       }
       if (spec.pose === 'dash') {
         if (!currentDash || anim.phase < currentDash.phase)
-          currentDash = { accepted: index === 0 && ready !== undefined, phase: anim.phase }
+          currentDash = { spec, accepted: index === 0 && ready !== undefined, phase: anim.phase }
+        else if (currentDash.spec !== spec) currentDash.accepted = false
         currentDash.phase = anim.phase
         if (!currentDash.accepted) return false
       }

@@ -466,3 +466,37 @@ it('keeps a cold dash on the original body, and does not switch directions durin
   expect(review.draw(ctx, 'knight', { ...dash, frame: 2, phase: .4 }, 0, 0, false, 0, undefined, 2)).toBe(false)
   expect(drawn).toHaveLength(1)
 })
+
+it('replaces the selected Knight dash heading without holding two directional sets', async () => {
+  const load = new Map<string, AbortSignal>()
+  const frames = Array.from({ length: 6 }, (_, i) => ({
+    page: 0, rect: [i % 3 * 333, Math.floor(i / 3) * 500, 333, 500], anchor: [166, 490],
+  }))
+  const review = createHeroCanvasReview({
+    loadManifest: async (url, signal) => {
+      load.set(url, signal)
+      if (!url.includes('/dash-')) return null
+      return { ...manifest('knight'), pose: 'dash', direction: url.includes('/dash-se/') ? 1 : 2,
+        pages: [{ file: 'page-0.webp', width: 1000, height: 1000 }], frames }
+    },
+    loadPage: async () => fakeImage(),
+  })
+  const { ctx, drawn } = createFakeCtx()
+  review.warm('knight')
+  review.primeDash?.('knight', 2)
+  await settle()
+  const south = [...load].find(([url]) => url.includes('/dash-s/'))?.[1]
+  expect(south?.aborted).toBe(false)
+  review.primeDash?.('knight', 1)
+  await settle()
+  expect(south?.aborted).toBe(true)
+  const diagonal = [...load].find(([url]) => url.includes('/dash-se/'))?.[1]
+  expect(diagonal?.aborted).toBe(false)
+  const dash: HeroAnimation = { ...idle, pose: 'dash', count: 6, direction: 0 }
+  expect(review.draw(ctx, 'knight', dash, 0, 0, false, 0, undefined, 1)).toBe(true)
+  expect(review.draw(ctx, 'knight', { ...dash, frame: 1, phase: .2 }, 0, 0, false, 0, undefined, 2)).toBe(false)
+  await settle()
+  expect(diagonal?.aborted).toBe(true)
+  expect(review.draw(ctx, 'knight', { ...dash, frame: 2, phase: .4 }, 0, 0, false, 0, undefined, 2)).toBe(false)
+  expect(drawn).toHaveLength(1)
+})
