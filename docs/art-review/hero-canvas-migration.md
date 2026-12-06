@@ -62,3 +62,16 @@ The existing Spirit Summoner West batches 8 and 13 are reference-only: their
 boot/outfit silhouette departs from the canonical West pose, and their cells do
 not establish an alternating ground contact cycle. Keep the right-hand staff
 and independently authored West/Northwest facings for any replacement.
+
+### Source sheet preflight
+
+Run `scripts/es4_hero_canvas_audit.py` with Pillow before packing, supplying the
+row-major grid, number of populated cells and planned visible Battle dimensions
+(e.g. `python scripts/es4_hero_canvas_audit.py sheet.png --columns 4 --rows 2
+--frames 8 --display-width 108 --display-height 134`). A nonzero exit means at
+least one crop has insufficient density, painted pixels in the gutter, a
+duplicate/empty drawing, or art in an unused cell. Use the reported one-pixel
+edge peak to distinguish an intact frame with tight margins from a cut frame
+that needs a new source. Raw alpha bottoms are only proxies, not anatomical
+foot anchors. The audit never edits source pixels and never approves identity,
+handedness, silhouette, or motion.
