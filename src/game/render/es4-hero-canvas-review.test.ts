@@ -30,7 +30,7 @@ describe('DEV exact whole-frame Canvas review', () => {
     const loadManifest = vi.fn(async () => ({ ...manifest(), pose: 'death', direction: 5 }))
     const a = deferred<HTMLImageElement>(), b = deferred<HTMLImageElement>()
     const loadPage = vi.fn((url: string) => url.endsWith('page-1.webp') ? a.promise : b.promise)
-    const review = createHeroCanvasReview({ loadManifest, loadPage }, [{ heroId: 'wizard', pose: 'death', direction: 5 }])
+    const review = createHeroCanvasReview({ loadManifest, loadPage }, { terminal: [{ heroId: 'wizard', pose: 'death', direction: 5 }] })
     const { ctx, drawn } = createFakeCtx()
     const legacy = { ...idle, pose: 'death' as const, direction: 5 }
     const exact = { ...legacy, authoredTerminal: true } as const
@@ -63,7 +63,7 @@ describe('DEV exact whole-frame Canvas review', () => {
   it('warms an exact terminal clip and adopts it without another decode at the outcome', async () => {
     const loadManifest = vi.fn(async () => ({ ...manifest(), pose: 'death', direction: 4 }))
     const loadPage = vi.fn(async () => fakeImage())
-    const review = createHeroCanvasReview({ loadManifest, loadPage }, [{ heroId: 'wizard', pose: 'death', direction: 4 }])
+    const review = createHeroCanvasReview({ loadManifest, loadPage }, { terminal: [{ heroId: 'wizard', pose: 'death', direction: 4 }] })
     review.primeTerminal?.('knight', 'death', 4)
     review.primeTerminal?.('wizard', 'victory', 4)
     review.primeTerminal?.('wizard', 'death', 5)
@@ -151,7 +151,7 @@ describe('DEV exact whole-frame Canvas review', () => {
     const loadManifest = vi.fn(async (url: string) => url.includes('death-s') ? fixture('death', 2, 8)
       : url.includes('dash-e') ? fixture('dash', 0, 6, true) : fixture('idle', 2, 8))
     const loadPage = vi.fn(async (_: string, __: AbortSignal) => fakeImage(1200, 1200))
-    const review = createHeroCanvasReview({ loadManifest, loadPage }, [{ heroId: 'wizard', pose: 'death', direction: 2 }])
+    const review = createHeroCanvasReview({ loadManifest, loadPage }, { terminal: [{ heroId: 'wizard', pose: 'death', direction: 2 }] })
     const { ctx } = createFakeCtx()
     expect(review.draw(ctx, 'wizard', idle, 0, 0)).toBe(false)
     await settle()
@@ -175,7 +175,7 @@ describe('DEV exact whole-frame Canvas review', () => {
   it('makes a mismatched terminal manifest unavailable without decoding an image', async () => {
     const loadPage = vi.fn(async () => fakeImage())
     const review = createHeroCanvasReview({ loadManifest: async () => manifest(), loadPage },
-      [{ heroId: 'wizard', pose: 'victory', direction: 5 }])
+      { terminal: [{ heroId: 'wizard', pose: 'victory', direction: 5 }] })
     const status = review.prepareTerminal?.('wizard', 'victory', 5)!
     await settle()
     expect(status()).toBe('unavailable')
@@ -211,6 +211,96 @@ describe('DEV exact whole-frame Canvas review', () => {
     expect(scale).toHaveBeenCalledTimes(1)
   })
 
+  it('makes a newly registered hurt facing visible only at real impact onset', async () => {
+    const frames = Array.from({ length: 4 }, (_, index) => ({
+      page: 0, rect: [index * 100, 0, 100, 100], anchor: [50, 98],
+    }))
+    const loadManifest = vi.fn(async () => ({
+      ...manifest('ranger'), pose: 'hurt', direction: 4,
+      pages: [{ file: 'page-0.webp', width: 400, height: 100 }], frames,
+    }))
+    const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage(400, 100) },
+      { idle: [], hurt: [{ heroId: 'ranger', direction: 4 }] })
+    const { ctx, drawn } = createFakeCtx()
+    const hurt = { ...idle, pose: 'hurt' as const, direction: 4, count: 4 }
+
+    review.warm('ranger')
+    await settle()
+    expect(review.draw(ctx, 'ranger', { ...hurt, direction: 3 }, 0, 0, false, 0, 0)).toBe(false)
+    expect(review.draw(ctx, 'ranger', hurt, 0, 0, false, 4, .2)).toBe(false)
+    expect(review.draw(ctx, 'ranger', idle, 0, 0)).toBe(false)
+    expect(review.draw(ctx, 'ranger', hurt, 0, 0, false, 4, 0)).toBe(true)
+    for (const phase of [.26, .52, .77]) expect(review.draw(ctx, 'ranger', hurt, 0, 0, false, 4, phase)).toBe(true)
+    expect(drawn).toHaveLength(4)
+    expect(review.draw(ctx, 'ranger', hurt, 0, 0, false, 4, 1)).toBe(false)
+    expect(loadManifest).toHaveBeenCalledExactlyOnceWith(
+      '/docs/art-review/es4-hero-canvas/ranger/hurt-w/manifest.json', expect.any(AbortSignal))
+  })
+
+  it('keys a newly registered idle and run separately by their actual facings', async () => {
+    const loadManifest = vi.fn(async (url: string) => {
+      const pose = url.includes('/run-n/') ? 'run' : 'idle'
+      const count = pose === 'idle' ? 8 : 10
+      return { ...manifest('crimson-paladin'), pose, direction: 6, frames: Array.from({ length: count }, (_, i) => ({
+        page: i % 2, rect: [Math.floor(i / 2) * 150, 0, 150, 200], anchor: [75, 195],
+      })) }
+    })
+    const registration = [{ heroId: 'crimson-paladin', direction: 6 }] as const
+    const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage() },
+      { idle: registration, run: registration, q: [] })
+    const { ctx, drawn } = createFakeCtx()
+    const northRun = { ...idle, pose: 'run' as const, direction: 6, count: 10 }
+
+    expect(review.draw(ctx, 'crimson-paladin', idle, 0, 0, false, 1)).toBe(false)
+    expect(loadManifest).not.toHaveBeenCalled()
+    expect(review.draw(ctx, 'crimson-paladin', idle, 0, 0, false, 6)).toBe(false)
+    await settle()
+    expect(review.draw(ctx, 'crimson-paladin', idle, 0, 0, false, 6)).toBe(true)
+    expect(review.draw(ctx, 'crimson-paladin', { ...northRun, direction: 0 }, 0, 0, false, 6)).toBe(false)
+    expect(review.draw(ctx, 'crimson-paladin', northRun, 0, 0, false, 0)).toBe(false)
+    await settle()
+    expect(review.draw(ctx, 'crimson-paladin', northRun, 0, 0, false, 0)).toBe(true)
+    expect(review.draw(ctx, 'crimson-paladin', idle, 0, 0, false, 6)).toBe(true)
+    expect(loadManifest.mock.calls.map(([url]) => url)).toEqual([
+      '/docs/art-review/es4-hero-canvas/crimson-paladin/idle-n/manifest.json',
+      '/docs/art-review/es4-hero-canvas/crimson-paladin/run-n/manifest.json',
+    ])
+    expect(drawn).toHaveLength(3)
+  })
+
+  it('accepts only a registered dash in the real velocity octant, even when the pose faces elsewhere', async () => {
+    const frames = Array.from({ length: 6 }, (_, index) => ({
+      page: 0, rect: [index * 100, 0, 100, 100], anchor: [50, 104],
+    }))
+    const loadManifest = vi.fn(async (url: string) => url.includes('/dash-n/') ?
+      { ...manifest('spirit-summoner'), pose: 'dash', direction: 6,
+        pages: [{ file: 'page-0.webp', width: 600, height: 100 }], frames }
+      : null)
+    const review = createHeroCanvasReview({loadManifest, loadPage: async () => fakeImage(600, 100)},
+      { dash: [{ heroId: 'spirit-summoner', direction: 6 }] })
+    const { ctx, drawn } = createFakeCtx()
+    const pose = { ...idle, pose: 'dash' as const, direction: 0, count: 6 }
+
+    review.warm('spirit-summoner')
+    review.primeDash?.('spirit-summoner', 7)
+    await settle()
+    expect(review.draw(ctx, 'spirit-summoner', pose, 0, 0, false, 0, undefined, 7)).toBe(false)
+    expect(loadManifest.mock.calls.some(([url]) => url.includes('/dash-ne/'))).toBe(false)
+
+    // The wrong-facing attempt already selected fallback. Begin a new dash
+    // after the real pose returns to neutral, rather than replacing it.
+    review.draw(ctx, 'spirit-summoner', idle, 0, 0)
+    review.primeDash?.('spirit-summoner', 6)
+    await settle()
+    for (let i = 0; i < 6; i++)
+      expect(review.draw(ctx, 'spirit-summoner', { ...pose, frame: i, phase: (i+.15)/6 },
+        0, 0, false, 0, undefined, 6)).toBe(true)
+    expect(drawn).toHaveLength(6) // no separate duplicate hero, staff, or companion
+    expect(loadManifest.mock.calls.filter(([url]) => url.includes('/dash-n/'))).toEqual([
+      ['/docs/art-review/es4-hero-canvas/spirit-summoner/dash-n/manifest.json', expect.any(AbortSignal)],
+    ])
+  })
+
   it('warms and paints only the registered Q direction, never a regular cast or an in-flight turn', async () => {
     const frames = Array.from({ length: 12 }, (_, index) => ({
       page: 0, rect: [index % 4 * 100, Math.floor(index / 4) * 100, 100, 100], anchor: [50, 97],
@@ -219,7 +309,7 @@ describe('DEV exact whole-frame Canvas review', () => {
       ...manifest(), pose: 'q', direction: 7, pages: [{ file: 'page-0.webp', width: 400, height: 300 }], frames,
     }))
     const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage(400, 300) },
-      [], [], [{ heroId: 'wizard', direction: 7 }])
+      { q: [{ heroId: 'wizard', direction: 7 }] })
     const { ctx, drawn } = createFakeCtx()
     const waiting = { ...idle, direction: 7 }
     const ordinary = { ...waiting, pose: 'cast' as const }
@@ -250,7 +340,7 @@ describe('DEV exact whole-frame Canvas review', () => {
       { ...manifest(), pose: 'basic', direction: 0, pages: [{ file: 'page-0.webp', width: 400, height: 300 }], frames }
       : null)
     const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage(400, 300) },
-      [], [{ heroId: 'wizard', direction: 0 }])
+      { basic: [{ heroId: 'wizard', direction: 0 }] })
     const { ctx, drawn } = createFakeCtx()
     const action = { ...idle, pose: 'cast' as const, direction: 0 }
     const prep = (remaining: number) => review.draw(ctx, 'wizard', idle, 0, 0, false, 2, undefined, undefined,

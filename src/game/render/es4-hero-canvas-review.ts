@@ -27,93 +27,40 @@ const wizardFiles = new Set(['idle-staff-glint.webp', 'idle-hand-fringe.webp'])
 const east = 0, southeast = 1, south = 2, southwest = 3, west = 4, northwest = 5
 const compass = ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne'] as const
 type ClipSpec = {
-  folder: 'idle-s' | 'run-s' | 'run-e' | 'hurt-s' | 'hurt-se' | 'hurt-e' | 'dash-s' | 'dash-se' | 'dash-e' | 'dash-sw' | 'dash-w' | 'dash-nw' | `${TerminalPose | 'basic' | 'q'}-${typeof compass[number]}`
+  folder: `${TerminalPose | 'basic' | 'q' | 'dash' | 'run' | 'idle' | 'hurt'}-${typeof compass[number]}`
   pose: 'idle' | 'run' | 'hurt' | 'q' | 'dash' | 'basic' | TerminalPose
   direction: number
   frames: number
   clearance: number
 }
-const southIdle: ClipSpec = { folder: 'idle-s', pose: 'idle', direction: south, frames: 8, clearance: 0 }
-const southRun: ClipSpec = { folder: 'run-s', pose: 'run', direction: south, frames: 10, clearance: 36 }
-const shadowRunEast: ClipSpec = { folder: 'run-e', pose: 'run', direction: east, frames: 10, clearance: 36 }
-export type BasicCanvasClip = { readonly heroId: HeroId; readonly direction: number }
-export type QCanvasClip = BasicCanvasClip
+export type CanvasFacingRegistration = { readonly heroId: HeroId; readonly direction: number }
+export type BasicCanvasClip = CanvasFacingRegistration
+export type QCanvasClip = CanvasFacingRegistration
+export type DashCanvasClip = CanvasFacingRegistration
 // Additional aim octants are opt-in only with verified complete artwork.
 const authoredBasicClips: readonly BasicCanvasClip[] = [{ heroId: 'knight', direction: south }]
 const authoredQClips: readonly QCanvasClip[] = [
   { heroId: 'crimson-paladin', direction: east }, { heroId: 'knight', direction: east },
   { heroId: 'wizard', direction: east },
 ]
-const summonerSoutheastHurt: ClipSpec = { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 }
-const summonerSouthHurt: ClipSpec = { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 }
-const eastHurt: ClipSpec = { folder: 'hurt-e', pose: 'hurt', direction: east, frames: 4, clearance: 0 }
-const hurtByHero: Partial<Record<HeroId, readonly ClipSpec[]>> = {
-  'spirit-summoner': [summonerSoutheastHurt, summonerSouthHurt, eastHurt],
-  knight: [
-    { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
-    { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
-    eastHurt,
-  ],
-  wizard: [
-    { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
-    { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
-    eastHurt,
-  ],
-  ranger: [
-    { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
-    { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
-    eastHurt,
-  ],
-  shadowblade: [
-    { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
-    { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
-    eastHurt,
-  ],
-  'crimson-paladin': [
-    { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
-    { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
-    eastHurt,
-  ],
-}
+const southFirstHurtRoster: readonly HeroId[] = ['knight', 'wizard', 'ranger']
+const southeastFirstHurtRoster: readonly HeroId[] = ['shadowblade', 'spirit-summoner', 'crimson-paladin']
+const authoredHurtClips: readonly CanvasFacingRegistration[] = [
+  ...southFirstHurtRoster.flatMap(heroId => [south, southeast, east].map(direction => ({ heroId, direction }))),
+  ...southeastFirstHurtRoster.flatMap(heroId => [southeast, south, east].map(direction => ({ heroId, direction }))),
+]
 
-function hurtInDirection(hero: HeroId, direction: number): ClipSpec | undefined {
-  return hurtByHero[hero]?.find(clip => clip.direction === direction)
-}
+const fullHeroRoster: readonly HeroId[] = ['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin']
+const northwestDashRoster: readonly HeroId[] = ['knight', 'wizard', 'ranger', 'crimson-paladin']
+const authoredDashClips: readonly DashCanvasClip[] = [
+  ...fullHeroRoster.flatMap(heroId => [east, southeast, south, southwest, west].map(direction => ({ heroId, direction }))),
+  ...northwestDashRoster.map(heroId => ({ heroId, direction: northwest })),
+]
+const authoredIdleClips: readonly CanvasFacingRegistration[] = fullHeroRoster.map(heroId => ({ heroId, direction: south }))
+const authoredRunClips: readonly CanvasFacingRegistration[] = [
+  ...authoredIdleClips, { heroId: 'shadowblade', direction: east },
+]
 
-const southDash: ClipSpec = { folder: 'dash-s', pose: 'dash', direction: south, frames: 6, clearance: 36 }
-const southeastDash: ClipSpec = { folder: 'dash-se', pose: 'dash', direction: southeast, frames: 6, clearance: 36 }
-const eastDash: ClipSpec = { folder: 'dash-e', pose: 'dash', direction: east, frames: 6, clearance: 36 }
-const southwestDash: ClipSpec = { folder: 'dash-sw', pose: 'dash', direction: southwest, frames: 6, clearance: 36 }
-const westDash: ClipSpec = { folder: 'dash-w', pose: 'dash', direction: west, frames: 6, clearance: 36 }
-const northwestDash: ClipSpec = { folder: 'dash-nw', pose: 'dash', direction: northwest, frames: 6, clearance: 36 }
-const northwestDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'wizard', 'ranger', 'crimson-paladin'])
-const southwestDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'wizard', 'ranger', 'shadowblade', 'spirit-summoner', 'crimson-paladin'])
-const eastDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'wizard', 'ranger', 'crimson-paladin', 'shadowblade', 'spirit-summoner'])
-const southeastDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'])
-const southDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'crimson-paladin', 'shadowblade', 'wizard', 'spirit-summoner', 'ranger'])
-const southRunHeroes: ReadonlySet<HeroId> = new Set(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'])
-
-function dashInDirection(hero: HeroId, direction: number | undefined): ClipSpec | undefined {
-  if (direction === east && eastDashHeroes.has(hero)) return eastDash
-  if (direction === southwest && southwestDashHeroes.has(hero)) return southwestDash
-  if (direction === west && reviewHeroes.has(hero)) return westDash
-  if (direction === northwest && northwestDashHeroes.has(hero)) return northwestDash
-  if (direction === south && southDashHeroes.has(hero)) return southDash
-  if (direction === southeast && southeastDashHeroes.has(hero)) return southeastDash
-}
-
-function selectClip(hero: HeroId, anim: HeroAnimation, idleDirection: number, dashDirection?: number): ClipSpec | undefined {
-  if (anim.special) return undefined
-  const direction = anim.pose === 'idle' ? idleDirection : anim.direction
-  if (anim.pose === 'hurt') return hurtInDirection(hero, direction)
-  if (anim.pose === 'dash') return dashInDirection(hero, dashDirection)
-  // Two matching daggers and the ordinary side-run reflection contract.
-  // Only Shadowblade run reuses this source; the West dash has its own art.
-  if (hero === 'shadowblade' && anim.pose === 'run' && (direction === east || direction === west)) return shadowRunEast
-  if (direction !== south) return
-  if (anim.pose === 'idle') return southIdle
-  if (anim.pose === 'run' && southRunHeroes.has(hero)) return southRun
-}
 const maxSide = 1280
 const decodedBudget = 12 * 1024 * 1024
 // A real hit is shorter than a cold network + image decode. Reserve one
@@ -234,9 +181,9 @@ function prepareClip(raw: unknown, heroId: HeroId, spec: ClipSpec): ReviewClip |
   }
   if (usedPages.size !== pages.length) return
   const cosmetics: Cosmetic[] = []
-  const summonerDiagonal = heroId === 'spirit-summoner' && (spec === summonerSoutheastHurt || spec === southeastDash)
-  const summonerCompanion = summonerDiagonal || spec === summonerSouthHurt ||
-    (heroId === 'spirit-summoner' && spec === southDash)
+  const summonerReaction = heroId === 'spirit-summoner' && (spec.pose === 'hurt' || spec.pose === 'dash')
+  const summonerDiagonal = summonerReaction && spec.direction === southeast
+  const summonerCompanion = summonerDiagonal || (summonerReaction && spec.direction === south)
   if (summonerCompanion && (!Array.isArray(raw.cosmetics) || raw.cosmetics.length !== 1)) return
   if (raw.cosmetics !== undefined) {
     if ((spec.pose !== 'idle' && !summonerCompanion) ||
@@ -298,26 +245,52 @@ function paintCosmetics(ctx: Ctx2D, clip: ReviewClip, images: readonly HTMLImage
 }
 
 /** Install only from a DEV-guarded caller. A review crop is never a fallback for another pose, direction, or hero. */
-export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO,
-  terminalClips: readonly TerminalCanvasClip[] = authoredTerminalClips,
-  basicClips: readonly BasicCanvasClip[] = authoredBasicClips,
-  qClips: readonly QCanvasClip[] = authoredQClips): HeroCanvasReview {
+export interface NativeCanvasRegistrations {
+  terminal?: readonly TerminalCanvasClip[]
+  basic?: readonly BasicCanvasClip[]
+  q?: readonly QCanvasClip[]
+  dash?: readonly DashCanvasClip[]
+  idle?: readonly CanvasFacingRegistration[]
+  run?: readonly CanvasFacingRegistration[]
+  hurt?: readonly CanvasFacingRegistration[]
+}
+
+export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
+  terminal: terminalClips = authoredTerminalClips,
+  basic: basicClips = authoredBasicClips,
+  q: qClips = authoredQClips,
+  dash: dashClips = authoredDashClips,
+  idle: idleClips = authoredIdleClips,
+  run: runClips = authoredRunClips,
+  hurt: hurtClips = authoredHurtClips,
+}: NativeCanvasRegistrations = {}): HeroCanvasReview {
   type Ready = { clip: ReviewClip; images: readonly HTMLImageElement[]; cosmetics: readonly HTMLImageElement[] }
   type Attempt = { controller: AbortController; ready?: Ready; bytes?: number }
   type Selection = { heroId: HeroId; spec: ClipSpec; attempt?: Attempt }
-  function registerActions(pose: 'basic' | 'q', entries: readonly BasicCanvasClip[]) {
+  function registerActions(pose: 'basic' | 'q' | 'dash' | 'idle' | 'run' | 'hurt', entries: readonly CanvasFacingRegistration[]) {
     const registered = new Map<HeroId, Map<number, ClipSpec>>()
     for (const { heroId, direction } of entries) {
       const slug = compass[direction]
       if (!slug || !reviewHeroes.has(heroId)) continue
       let facings = registered.get(heroId)
       if (!facings) registered.set(heroId, facings = new Map())
-      facings.set(direction, { folder: `${pose}-${slug}`, direction, pose, frames: 12, clearance: 0 })
+      facings.set(direction, { folder: `${pose}-${slug}`, direction, pose,
+        frames: ({ dash: 6, idle: 8, run: 10, hurt: 4, q: 12, basic: 12 })[pose],
+        clearance: pose === 'dash' || pose === 'run' ? 36 : 0 })
     }
     return registered
   }
   const registeredBasic = registerActions('basic', basicClips)
   const registeredQ = registerActions('q', qClips)
+  const registeredDash = registerActions('dash', dashClips)
+  const registeredIdle = registerActions('idle', idleClips)
+  const registeredRun = registerActions('run', runClips)
+  const registeredHurt = registerActions('hurt', hurtClips)
+  const idleInDirection = (heroId: HeroId, direction: number) => registeredIdle.get(heroId)?.get(direction)
+  const runInDirection = (heroId: HeroId, direction: number) => registeredRun.get(heroId)?.get(direction)
+  const hurtInDirection = (heroId: HeroId, direction: number) => registeredHurt.get(heroId)?.get(direction)
+  const dashInDirection = (hero: HeroId, direction: number | undefined) =>
+    direction === undefined ? undefined : registeredDash.get(hero)?.get(direction)
   const basicInDirection = (heroId: HeroId, direction: number) => registeredBasic.get(heroId)?.get(direction)
   const qInDirection = (heroId: HeroId, direction: number) => registeredQ.get(heroId)?.get(direction)
   let selected: Selection | undefined
@@ -499,9 +472,10 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO,
       clear()
       // The Wizard and Paladin open facing East. Prewarm their exact short
       // cast in the main lane, never both a whole run and a whole Q.
-      const opening = heroId === 'crimson-paladin' || heroId === 'wizard' ? qInDirection(heroId, east) : undefined
-      load(selectMain(heroId, opening ?? southIdle))
-      const reaction = hurtByHero[heroId]?.[0]
+      const qOpening = heroId === 'crimson-paladin' || heroId === 'wizard' ? qInDirection(heroId, east) : undefined
+      const opening = qOpening ?? idleInDirection(heroId, south)
+      if (opening) load(selectMain(heroId, opening))
+      const reaction = registeredHurt.get(heroId)?.values().next().value
       if (reaction) selectHurt(heroId, reaction)
     },
     primeDash(heroId, direction) {
@@ -515,7 +489,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO,
       selectDash(heroId, spec)
     },
     primeHurt(heroId, direction) {
-      if (selected?.heroId !== heroId || (hurtByHero[heroId]?.length ?? 0) <= 1) return
+      if (selected?.heroId !== heroId || (registeredHurt.get(heroId)?.size ?? 0) <= 1) return
       const spec = hurtInDirection(heroId, direction)
       if (spec) selectHurt(heroId, spec)
     },
@@ -527,7 +501,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO,
       if ((selected ?? hurtReadyLane ?? dashReadyLane)?.heroId !== heroId) clear()
       if (hurtReadyLane?.heroId === heroId && !anim.special &&
           (anim.pose === 'run' || anim.pose === 'idle') &&
-          (hurtByHero[heroId]?.length ?? 0) > 1) {
+          (registeredHurt.get(heroId)?.size ?? 0) > 1) {
         // Idle and deliberate travel may warm their own facing. Brief auto-aim
         // turns during strikes must not evict a still-valid travel preload.
         const nearby = hurtInDirection(heroId, anim.direction)
@@ -543,7 +517,14 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO,
         (anim.pose === 'death' || anim.pose === 'victory') &&
         selected.spec.pose === anim.pose && selected.spec.direction === anim.direction ? selected.spec : undefined
       const exactQ = anim.special && anim.pose === 'cast' ? qInDirection(heroId, anim.direction) : undefined
-      const spec = terminal ?? matchingBasic ?? exactQ ?? selectClip(heroId, anim, idleDirection, dashDirection)
+      const exactDash = !anim.special && anim.pose === 'dash' ? dashInDirection(heroId, dashDirection) : undefined
+      const exactRun = !anim.special && anim.pose === 'run' ? runInDirection(heroId, anim.direction) : undefined
+      // Explicit West originals take precedence over the one approved shared run.
+      const reflectedRun = !anim.special && !exactRun && anim.pose === 'run' &&
+        heroId === 'shadowblade' && anim.direction === west ? runInDirection(heroId, east) : undefined
+      const exactIdle = !anim.special && anim.pose === 'idle' ? idleInDirection(heroId, idleDirection) : undefined
+      const exactHurt = !anim.special && anim.pose === 'hurt' ? hurtInDirection(heroId, anim.direction) : undefined
+      const spec = terminal ?? matchingBasic ?? exactQ ?? exactDash ?? exactRun ?? reflectedRun ?? exactIdle ?? exactHurt
       const liveHurtPhase = anim.pose === 'hurt' && finite(impactPhase) && impactPhase >= 0 && impactPhase < 1
         ? impactPhase : undefined
       if (liveHurtPhase === undefined) currentHurt = undefined
@@ -648,7 +629,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO,
       // FX are strictly cosmetic and separate. Never show them over the
       // ordinary fallback, which already contains its own familiar/glow.
       paintCosmetics(ctx, clip, ready.cosmetics, 'behind', index, x, y, left, top, reduceFlashing)
-      const reflected = spec === shadowRunEast && heroId === 'shadowblade' && anim.direction === west
+      const reflected = spec === reflectedRun
       if (reflected) {
         ctx.save()
         ctx.translate(2 * x, 0)

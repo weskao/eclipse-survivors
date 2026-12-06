@@ -599,6 +599,16 @@ Use `ES4_CANVAS_RUN_HERO=shadowblade ES4_CANVAS_RUN_DIRECTION=e` (or `w`)
 with the ordinary run checker. The source coordinates, anchors, and source
 hashes are recorded next to the East manifest for reproducibility.
 
+Dash registration is exact per hero and true travel octant. North and
+Northeast can be registered independently when authored packs exist,
+without changing the current 34 dash slots or borrowing another
+direction's body. Only Spirit Summoner's South and Southeast dash and
+recoil can attach their existing separate companion layer. Idle and run
+also select registered exact facings from the last or current real travel.
+Shadowblade's verified East-to-West run is the only shared reflection;
+an independent West source can take precedence. Recoil uses the real
+impact clock and never treats movement or invulnerability as another hit.
+
 A terminal sequence is eligible only after a genuine victory or zero-HP
 defeat, at the actor's last displayed compass heading. The game still
 settles the run, freezes combat, and starts the correct result audio
