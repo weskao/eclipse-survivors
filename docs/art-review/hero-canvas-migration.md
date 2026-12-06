@@ -159,6 +159,17 @@ at this hero's byte-bound original Battle manifest. Reject wrong source grids,
 duplicate cells, clipped crops, and action-specific decoded costs before
 encoding. The helper does not choose a pose, retouch art, or move an anchor.
 
+
+When the planted sole is difficult to locate on the original storyboard,
+make a separate 1:1 coordinate sheet:
+```sh
+python scripts/es4_hero_canvas_anchor_guide.py source.png anchor-guide.png --columns 3 --rows 2
+```
+For a second sheet or an existing set of measurements, use `--sheet-index`
+and `--marks` with the same ordered anchor JSON. The guide labels raw pixels;
+it never picks or changes a foot anchor. Do not pass the guide itself to the
+recipe or packer.
+
 Use `scripts/es4_hero_canvas_scale_preview.py` to render the candidate
 recipe against a committed canonical manifest on a shared 1× CSS ground
 line. Each preview uses the placement and scale it will use in Battle.
