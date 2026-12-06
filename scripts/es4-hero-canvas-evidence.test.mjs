@@ -56,3 +56,19 @@ test('one-shot actions must run in order from cel 0 through the final cel, with 
   assert.equal(hasContinuousAction(samples.slice(2), 4), false)
   assert.equal(hasContinuousAction(samples.filter(sample => sample.index !== 1), 4), false)
 })
+
+test('the passive hurt familiar is scoped to the exact Summoner Southeast clip', async () => {
+  const decorative = 'hurt-familiar.webp'
+  const pack = Buffer.from(JSON.stringify({ pages: [], cosmetics: [{ file: decorative, sha256: sha256(page) }] }))
+  const scoped = '/docs/art-review/es4-hero-canvas/spirit-summoner/hurt-se/manifest.json'
+  function packFixtures(manifestPath) {
+    return {
+      readLocal: async () => pack,
+      fetchImpl: async url => new Response(url.pathname === canvasEvidenceRoute
+        ? JSON.stringify({ format: 1, ...checkout })
+        : url.pathname === manifestPath ? pack : page),
+    }
+  }
+  await proveCanvasSource(origin, scoped, checkout, packFixtures(scoped))
+  await assert.rejects(proveCanvasSource(origin, path, checkout, packFixtures(path)), /Bad Battle asset entry/)
+})

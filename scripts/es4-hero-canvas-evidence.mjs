@@ -57,7 +57,8 @@ export async function proveCanvasSource(origin, path, checkout, {
   const directory = path.slice(0, path.lastIndexOf('/') + 1)
   const files = [...manifest.pages, ...(manifest.cosmetics ?? [])]
   for (const file of files) {
-    if (!assetName.test(file.file) || !hex.test(file.sha256)) throw new Error('Bad Battle asset entry')
+    const familiar = file.file === 'hurt-familiar.webp' && directory.endsWith('/spirit-summoner/hurt-se/')
+    if ((!assetName.test(file.file) && !familiar) || !hex.test(file.sha256)) throw new Error('Bad Battle asset entry')
     if (sha256(await fetchEvidenceBytes(origin, directory + file.file, fetchImpl)) !== file.sha256)
       throw new Error(`Served Battle asset differs: ${file.file}`)
   }

@@ -13,7 +13,10 @@ assert.ok(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crim
 assert.ok(['s', 'se'].includes(direction))
 const checkout = checkoutStamp()
 const path = '/docs/art-review/es4-hero-canvas/' + hero + '/hurt-' + direction + '/'
-const output = 'artifacts/es4-hero-canvas-hurt-' + hero + '-' + direction
+const profileOnly = process.env.ES4_CANVAS_HURT_PROFILE
+assert.ok(profileOnly === undefined || ['desktop', 'portrait'].includes(profileOnly))
+const profiles = profileOnly === undefined ? [false, true] : [profileOnly === 'portrait']
+const output = 'artifacts/es4-hero-canvas-hurt-' + hero + '-' + direction + (profileOnly ? '-' + profileOnly : '')
 await mkdir(output, { recursive: true })
 const startProof = await proveCanvasSource(target.origin, path + 'manifest.json', checkout)
 assert.ok(startProof.manifest.frames.length === 4)
@@ -23,7 +26,7 @@ const browser = await chromium.launch({
 })
 const results = []
 try {
-  for (const touch of [false, true]) {
+  for (const touch of profiles) {
     const profile = touch ? 'portrait' : 'desktop'
     const context = await browser.newContext({
       viewport: touch ? { width: 402, height: 874 } : { width: 1200, height: 800 },
@@ -37,6 +40,7 @@ try {
       await page.addInitScript(dir => {
         window.__canvasHurtDraws = []
         window.__canvasHurtTicks = []
+        window.__canvasHurtDecor = []
         const paint = CanvasRenderingContext2D.prototype.drawImage
         CanvasRenderingContext2D.prototype.drawImage = function (image, ...args) {
           const api = window.__test
@@ -45,6 +49,8 @@ try {
           if (realHurt && window.__canvasHurtTicks.at(-1)?.tick !== api.frames) {
             window.__canvasHurtTicks.push({ tick: api.frames, hp: api.hp, velocity: api.velocity })
           }
+          if (realHurt && typeof image?.src === 'string' && image.src.includes(dir) && args.length === 4)
+            window.__canvasHurtDecor.push({ file: new URL(image.src).pathname.split('/').at(-1), args, tick: api.frames })
           if (realHurt && typeof image?.src === 'string' && image.src.includes(dir) &&
               args.length === 8 && window.__canvasHurtDraws.length < 800) {
             window.__canvasHurtDraws.push({ file: new URL(image.src).pathname.split('/').at(-1),
@@ -72,7 +78,12 @@ try {
         }
         if (await page.evaluate(() => window.__test.mode) !== 'play') break
         const stop = await steer(page, context, touch, direction)
-        try { await page.waitForTimeout(i % 3 === 0 ? 880 : 480) } finally { await stop() }
+        try {
+          await page.waitForFunction(() => window.__test.mode !== 'play' ||
+            new Set(window.__canvasHurtDraws.map(d => d.file + ':' + d.args.slice(0, 4).join(','))).size >= 4,
+          null, { timeout: direction === 'se' ? 1300 : (i % 3 === 0 ? 880 : 480) })
+            .catch(error => { if (error.name !== 'TimeoutError') throw error })
+        } finally { await stop() }
         const completed = () => new Set(window.__canvasHurtDraws
           .map(d => d.file + ':' + d.args.slice(0, 4).join(','))).size >= 4
         await page.waitForFunction(() => window.__test.mode !== 'play' ||
@@ -80,8 +91,8 @@ try {
         null, { timeout: 2500 }).catch(error => { if (error.name !== 'TimeoutError') throw error })
         if (await page.evaluate(completed)) break
       }
-      const { draws, hurtTicks } = await page.evaluate(() => ({
-        draws: window.__canvasHurtDraws, hurtTicks: window.__canvasHurtTicks,
+      const { draws, hurtTicks, decor } = await page.evaluate(() => ({
+        draws: window.__canvasHurtDraws, hurtTicks: window.__canvasHurtTicks, decor: window.__canvasHurtDecor,
       }))
       const { manifest, manifestSHA256 } = await proveCanvasSource(target.origin, path + 'manifest.json', checkout)
       assert.equal(manifestSHA256, startProof.manifestSHA256)
@@ -95,6 +106,15 @@ try {
         const expected = [-anchor[0] * scale, 4 - anchor[1] * scale, rect[2] * scale, rect[3] * scale]
         assert.ok(expected.every((value, i) => Math.abs(value - args[i + 4]) < 1e-5))
         trace.push({ tick, index })
+      }
+      const cosmeticNames = new Set((manifest.cosmetics ?? []).map(asset => asset.file))
+      assert.ok(decor.every(sample => cosmeticNames.has(sample.file)), 'Only the original passive decoration paints')
+      for (const asset of manifest.cosmetics ?? []) {
+        const samples = decor.filter(sample => sample.file === asset.file)
+        assert.deepEqual(samples.map(sample => sample.tick), draws.map(draw => draw.tick),
+          'Passive companion paints exactly once with each complete body, never over fallback')
+        const expected = [...asset.offset, asset.width * asset.scale, asset.height * asset.scale]
+        assert.ok(samples.every(sample => expected.every((v, i) => Math.abs(v - sample.args[i]) < 1e-5)))
       }
       assert.deepEqual(errors, [])
       const distinctFrames = new Set(trace.map(sample => sample.index)).size
@@ -120,7 +140,7 @@ try {
   }))
   await writeFile(`${output}/progress-evidence.json`, JSON.stringify(records, null, 2) + '\n')
 }
-process.exitCode = results.length === 2 && results.every(test => test.pass) ? 0 : 1
+process.exitCode = results.length === profiles.length && results.every(test => test.pass) ? 0 : 1
 
 async function steer(page, context, touch, direction) {
   if (!touch) {

@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "spirit-summoner",
+  "pose": "hurt",
+  "direction": 1,
+  "scale": 0.222,
+  "canonicalBattleArtSHA256": "7f431520e85f344ad5315037c2cbd9d8cf5129f9b164d600dc62caa340141686",
+  "decodedRGBABytes": 4620440,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 932,
+      "height": 589,
+      "sha256": "a5124ff6a23b4c5bf4e64b283f68910306320ea319bd0f97dd5976c34e86f85c"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 942,
+      "height": 597,
+      "sha256": "16f5161f094017772a8ecdd7ad4260828e5380f593385d064e61b5341e47b752"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        3,
+        3,
+        463,
+        583
+      ],
+      "anchor": [
+        251,
+        580
+      ],
+      "provenance": {
+        "sourceFile": "exec-0f1ffee0-ed40-4ec9-bca9-d383b9f5246f.png",
+        "sourceSHA256": "f67b0d29fd81be838313b628a07a3e141bef4a17424eec49000f6941ac50d93d",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          99,
+          8,
+          463,
+          583
+        ],
+        "paintedSHA256": "d7060cd806fe9b7567a107c75a2aa7fe4400cc4bf6b6b1463f090bd442b11d94"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        469,
+        3,
+        460,
+        560
+      ],
+      "anchor": [
+        245,
+        557
+      ],
+      "provenance": {
+        "sourceFile": "exec-0f1ffee0-ed40-4ec9-bca9-d383b9f5246f.png",
+        "sourceSHA256": "f67b0d29fd81be838313b628a07a3e141bef4a17424eec49000f6941ac50d93d",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          715,
+          33,
+          460,
+          560
+        ],
+        "paintedSHA256": "7fd6f51d71619fc29d9c102183e9ba257b207a585fd64d1c344bac0569d46d79"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        3,
+        3,
+        468,
+        591
+      ],
+      "anchor": [
+        252,
+        587
+      ],
+      "provenance": {
+        "sourceFile": "exec-0f1ffee0-ed40-4ec9-bca9-d383b9f5246f.png",
+        "sourceSHA256": "f67b0d29fd81be838313b628a07a3e141bef4a17424eec49000f6941ac50d93d",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          98,
+          643,
+          468,
+          591
+        ],
+        "paintedSHA256": "4aff2d3215757d2eefb333675854c7090a3643725353ffb8487478c17c0bfbc9"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        474,
+        3,
+        465,
+        589
+      ],
+      "anchor": [
+        254,
+        586
+      ],
+      "provenance": {
+        "sourceFile": "exec-0f1ffee0-ed40-4ec9-bca9-d383b9f5246f.png",
+        "sourceSHA256": "f67b0d29fd81be838313b628a07a3e141bef4a17424eec49000f6941ac50d93d",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          725,
+          644,
+          465,
+          589
+        ],
+        "paintedSHA256": "c494804caa6bf9f41fb8f605630bb4197aa8c09d3a670e07b5e771227baa65c5"
+      }
+    }
+  ],
+  "cosmetics": [
+    {
+      "file": "hurt-familiar.webp",
+      "width": 246,
+      "height": 178,
+      "scale": 0.19,
+      "offset": [
+        2.5,
+        -131
+      ],
+      "opacity": 0.86,
+      "sha256": "79703db73181a496421b4acc4a7ce981942adb3b84970042e16356bbafce7496",
+      "sourceSHA256": "46d8c7e636411f4902934958d978b4ce084e49fe2aa8fdb24dd21865b10b4c78",
+      "sourceRect": [
+        497,
+        250,
+        553,
+        401
+      ]
+    }
+  ]
+}

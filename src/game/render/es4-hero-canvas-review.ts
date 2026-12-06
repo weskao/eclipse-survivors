@@ -19,6 +19,7 @@ type Cosmetic = ReviewPage & {
 }
 type ReviewClip = { scale: number; pages: ReviewPage[]; frames: ReviewFrame[]; cosmetics: Cosmetic[] }
 const foxFile = 'idle-fox.webp'
+const hurtFamiliarFile = 'hurt-familiar.webp'
 const wizardFiles = new Set(['idle-staff-glint.webp', 'idle-hand-fringe.webp'])
 
 const east = 0, southeast = 1, south = 2
@@ -32,7 +33,9 @@ type ClipSpec = {
 const southIdle: ClipSpec = { folder: 'idle-s', pose: 'idle', direction: south, frames: 8, clearance: 0 }
 const southRun: ClipSpec = { folder: 'run-s', pose: 'run', direction: south, frames: 10, clearance: 36 }
 const paladinEastQ: ClipSpec = { folder: 'q-e', pose: 'q', direction: east, frames: 12, clearance: 0 }
+const summonerSoutheastHurt: ClipSpec = { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 }
 const hurtByHero: Partial<Record<HeroId, ClipSpec>> = {
+  'spirit-summoner': summonerSoutheastHurt,
   knight: { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
   'crimson-paladin': { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
 }
@@ -145,15 +148,18 @@ function prepareClip(raw: unknown, heroId: HeroId, spec: ClipSpec): ReviewClip |
   }
   if (usedPages.size !== pages.length) return
   const cosmetics: Cosmetic[] = []
+  if (spec === summonerSoutheastHurt && (!Array.isArray(raw.cosmetics) || raw.cosmetics.length !== 1)) return
   if (raw.cosmetics !== undefined) {
-    if (spec.pose !== 'idle' || !Array.isArray(raw.cosmetics) || raw.cosmetics.length > 2) return
+    if ((spec.pose !== 'idle' && spec !== summonerSoutheastHurt) ||
+        !Array.isArray(raw.cosmetics) || raw.cosmetics.length > 2) return
     const point = (value: unknown): value is Point =>
       Array.isArray(value) && value.length === 2 && value.every(finite)
     for (const effect of raw.cosmetics as unknown[]) {
       if (!record(effect)) return
       const { file, width, height, scale: fxScale, offset, sockets, opacity = 1 } = effect
-      const behind = heroId === 'spirit-summoner' && file === foxFile
-      const front = heroId === 'wizard' && typeof file === 'string' && wizardFiles.has(file)
+      const behind = heroId === 'spirit-summoner' &&
+        (spec === summonerSoutheastHurt ? file === hurtFamiliarFile : file === foxFile)
+      const front = spec.pose === 'idle' && heroId === 'wizard' && typeof file === 'string' && wizardFiles.has(file)
       if ((!behind && !front) || typeof file !== 'string' || files.has(file) ||
           !integer(width) || !integer(height) || width < 1 || height < 1 ||
           width > maxSide || height > maxSide ||
@@ -161,7 +167,7 @@ function prepareClip(raw: unknown, heroId: HeroId, spec: ClipSpec): ReviewClip |
           !finite(opacity) || opacity <= 0 || opacity > 1 ||
           width * fxScale > (behind ? 64 : 24) || height * fxScale > (behind ? 80 : 24)) return
       bytes += width * height * 4
-      if (bytes > decodedBudget) return
+      if (bytes > (spec.pose === 'hurt' ? hurtDecodedBudget : decodedBudget)) return
       files.add(file)
       if (behind) {
         if (!point(offset) || Math.abs(offset[0]) > 145 || offset[1] < -160 || offset[1] > 12) return

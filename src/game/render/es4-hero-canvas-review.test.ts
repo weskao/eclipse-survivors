@@ -343,3 +343,18 @@ describe('exact East Q body', () => {
     }
   })
 })
+
+it('does not paint a Southeast Summoner recoil with its ordinary familiar missing', async () => {
+  const loadPage = vi.fn(async () => fakeImage())
+  const clip = { ...manifest('spirit-summoner'), pose: 'hurt', direction: 1,
+    pages: [{ file: 'page-1.webp', width: 1000, height: 1000 }],
+    frames: manifest('spirit-summoner').frames.slice(0, 4),
+  }
+  const review = createHeroCanvasReview({ loadManifest: async () => clip, loadPage })
+  const { ctx } = createFakeCtx()
+  const recoil: HeroAnimation = { ...idle, direction: 1, pose: 'hurt' }
+  expect(review.draw(ctx, 'spirit-summoner', recoil, 0, 0, false, 1, 0)).toBe(false)
+  await settle()
+  expect(loadPage).not.toHaveBeenCalled()
+  expect(review.draw(ctx, 'spirit-summoner', recoil, 0, 0, false, 1, .5)).toBe(false)
+})

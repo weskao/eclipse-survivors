@@ -238,3 +238,16 @@ Battle route, trusted Q or portrait action button, actual HP cost and
 cooldown, single body draw, exact crops and planted anchor. Both Chromium
 layouts observed cels 0 through 11, in sequence, during the genuine cast.
 Physical testing and separate identity/scale review are still required.
+
+Spirit Summoner's Southeast recoil retains the large split blue-silver robe,
+visible front boot, silver hair and original staff hand in four independent
+native cels. The new body envelope is about 102–103 CSS pixels wide at one
+fixed scale; the ordinary reference with its visual familiar is about 105.
+One small pale-blue passive cosmetic stays behind the body, anchored to the
+ordinary reference at the same elevation. It adds no summon or gameplay
+effect and must decode as part of the same short clip; it cannot draw over
+the old fallback. The complete hurt set is under the existing 4.5 MiB cap.
+Use `ES4_CANVAS_HURT_HERO=spirit-summoner` and
+`ES4_CANVAS_HURT_DIRECTION=se` with the real-hit browser script to check it
+after real damage in ordinary Battle. The checker also verifies exactly one
+passive layer per authored body paint.
