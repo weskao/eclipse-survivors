@@ -121,3 +121,19 @@ attack ownership, travel distance, or weapon slots.
 * Spirit Summoner's S/SE/SW face paint looks along the respective facing.
   E/W remain the original profiles, and rear views retain the original hair
   and crown with no visible face.
+
+### Current-revision Battle coverage
+
+Summarize the normal exact-direction journals (not the original-vs-native
+comparison journals) to count a slot only once it passes on both desktop and
+portrait Chromium at the same clean commit:
+
+```sh
+node scripts/es4-hero-rig-progress.mjs artifacts/es4-hero-rig-browser/review/*-cases.jsonl
+```
+
+The report separates passing device cases from the 480 paired hero/direction/
+state slots. It rejects stale or dirty journals and exact results contradicted
+by a failure. This is a development coverage metric, not a substitute for
+visual identity and scale comparison, other browser profiles, physical devices,
+or production allowlist approval.
