@@ -499,3 +499,9 @@ East sequences. Each uses six native cels and a single calibrated Battle
 scale; the movement begins planted, has a short low airborne beat, and
 returns to the existing ground plane. Use `ES4_CANVAS_DASH_DIRECTION=w` to
 check actual West travel on desktop and portrait touch controls.
+
+Knight and Wizard have six individually drawn rear three-quarter Northwest
+dash cels. Their sword and staff remain in the canonical right hand when
+seen from behind. The measured floor and low-air clearance keep the actor
+aligned with its ordinary world position; the browser check uses
+`ES4_CANVAS_DASH_DIRECTION=nw` and real diagonal travel.

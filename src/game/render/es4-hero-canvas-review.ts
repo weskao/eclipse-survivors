@@ -23,9 +23,9 @@ const foxFile = 'idle-fox.webp'
 const hurtFamiliarFile = 'hurt-familiar.webp'
 const wizardFiles = new Set(['idle-staff-glint.webp', 'idle-hand-fringe.webp'])
 
-const east = 0, southeast = 1, south = 2, southwest = 3, west = 4
+const east = 0, southeast = 1, south = 2, southwest = 3, west = 4, northwest = 5
 type ClipSpec = {
-  folder: 'idle-s' | 'run-s' | 'hurt-s' | 'hurt-se' | 'hurt-e' | 'q-e' | 'dash-s' | 'dash-se' | 'dash-e' | 'dash-sw' | 'dash-w' | 'basic-s'
+  folder: 'idle-s' | 'run-s' | 'hurt-s' | 'hurt-se' | 'hurt-e' | 'q-e' | 'dash-s' | 'dash-se' | 'dash-e' | 'dash-sw' | 'dash-w' | 'dash-nw' | 'basic-s'
   pose: 'idle' | 'run' | 'hurt' | 'q' | 'dash' | 'basic'
   direction: number
   frames: number
@@ -74,6 +74,8 @@ const southeastDash: ClipSpec = { folder: 'dash-se', pose: 'dash', direction: so
 const eastDash: ClipSpec = { folder: 'dash-e', pose: 'dash', direction: east, frames: 6, clearance: 36 }
 const southwestDash: ClipSpec = { folder: 'dash-sw', pose: 'dash', direction: southwest, frames: 6, clearance: 36 }
 const westDash: ClipSpec = { folder: 'dash-w', pose: 'dash', direction: west, frames: 6, clearance: 36 }
+const northwestDash: ClipSpec = { folder: 'dash-nw', pose: 'dash', direction: northwest, frames: 6, clearance: 36 }
+const northwestDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'wizard'])
 const southwestDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'wizard', 'ranger', 'shadowblade', 'spirit-summoner', 'crimson-paladin'])
 const eastDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'wizard', 'ranger', 'crimson-paladin', 'shadowblade', 'spirit-summoner'])
 const southeastDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'])
@@ -84,6 +86,7 @@ function dashInDirection(hero: HeroId, direction: number | undefined): ClipSpec 
   if (direction === east && eastDashHeroes.has(hero)) return eastDash
   if (direction === southwest && southwestDashHeroes.has(hero)) return southwestDash
   if (direction === west && reviewHeroes.has(hero)) return westDash
+  if (direction === northwest && northwestDashHeroes.has(hero)) return northwestDash
   if (direction === south && southDashHeroes.has(hero)) return southDash
   if (direction === southeast && southeastDashHeroes.has(hero)) return southeastDash
 }
