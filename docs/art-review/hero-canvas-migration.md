@@ -422,3 +422,11 @@ shoe meets the physical ground only after both low airborne phases. Paladin
 carries the same red-and-gold shield, lowered sword and normal worn halo
 through the diagonal move. Both retain the real ground scale and use the
 same exact, bounded travel-heading readiness check before drawing a body.
+
+Spirit Summoner completes the six-hero Southeast dash set. Her six native
+body drawings carry the original staff and sapphire collar through true
+low flight and planted recovery. Southeast keeps exactly one original
+directional passive familiar as a byte-matching separate layer behind
+the body, never painted into the sprite or added on top of the ordinary
+fallback. South retains its existing familiar. Both fit the same bounded
+dash lane and use real Battle movement as their heading source.

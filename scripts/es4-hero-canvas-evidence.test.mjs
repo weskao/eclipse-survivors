@@ -57,10 +57,10 @@ test('one-shot actions must run in order from cel 0 through the final cel, with 
   assert.equal(hasContinuousAction(samples.filter(sample => sample.index !== 1), 4), false)
 })
 
-test('the passive hurt familiar is scoped to the exact Summoner Southeast clip', async () => {
+test('the passive diagonal familiar is scoped to exact Summoner Southeast clips', async () => {
   const decorative = 'hurt-familiar.webp'
   const pack = Buffer.from(JSON.stringify({ pages: [], cosmetics: [{ file: decorative, sha256: sha256(page) }] }))
-  const scoped = '/docs/art-review/es4-hero-canvas/spirit-summoner/hurt-se/manifest.json'
+  const root = '/docs/art-review/es4-hero-canvas/spirit-summoner/'
   function packFixtures(manifestPath) {
     return {
       readLocal: async () => pack,
@@ -69,6 +69,11 @@ test('the passive hurt familiar is scoped to the exact Summoner Southeast clip',
         : url.pathname === manifestPath ? pack : page),
     }
   }
-  await proveCanvasSource(origin, scoped, checkout, packFixtures(scoped))
+  for (const clip of ['hurt-se', 'dash-se']) {
+    const scoped = root + clip + '/manifest.json'
+    await proveCanvasSource(origin, scoped, checkout, packFixtures(scoped))
+  }
+  const south = root + 'dash-s/manifest.json'
+  await assert.rejects(proveCanvasSource(origin, south, checkout, packFixtures(south)), /Bad Battle asset entry/)
   await assert.rejects(proveCanvasSource(origin, path, checkout, packFixtures(path)), /Bad Battle asset entry/)
 })

@@ -67,7 +67,7 @@ function hurtInDirection(hero: HeroId, direction: number): ClipSpec | undefined 
 
 const southDash: ClipSpec = { folder: 'dash-s', pose: 'dash', direction: south, frames: 6, clearance: 36 }
 const southeastDash: ClipSpec = { folder: 'dash-se', pose: 'dash', direction: southeast, frames: 6, clearance: 36 }
-const southeastDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'ranger', 'wizard', 'shadowblade', 'crimson-paladin'])
+const southeastDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'])
 const southDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'crimson-paladin', 'shadowblade', 'wizard', 'spirit-summoner', 'ranger'])
 const southRunHeroes: ReadonlySet<HeroId> = new Set(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'])
 
@@ -192,7 +192,8 @@ function prepareClip(raw: unknown, heroId: HeroId, spec: ClipSpec): ReviewClip |
   }
   if (usedPages.size !== pages.length) return
   const cosmetics: Cosmetic[] = []
-  const summonerCompanion = spec === summonerSoutheastHurt || spec === summonerSouthHurt ||
+  const summonerDiagonal = heroId === 'spirit-summoner' && (spec === summonerSoutheastHurt || spec === southeastDash)
+  const summonerCompanion = summonerDiagonal || spec === summonerSouthHurt ||
     (heroId === 'spirit-summoner' && spec === southDash)
   if (summonerCompanion && (!Array.isArray(raw.cosmetics) || raw.cosmetics.length !== 1)) return
   if (raw.cosmetics !== undefined) {
@@ -204,7 +205,7 @@ function prepareClip(raw: unknown, heroId: HeroId, spec: ClipSpec): ReviewClip |
       if (!record(effect)) return
       const { file, width, height, scale: fxScale, offset, sockets, opacity = 1 } = effect
       const behind = heroId === 'spirit-summoner' &&
-        (spec === summonerSoutheastHurt ? file === hurtFamiliarFile : file === foxFile)
+        (summonerDiagonal ? file === hurtFamiliarFile : file === foxFile)
       const front = spec.pose === 'idle' && heroId === 'wizard' && typeof file === 'string' && wizardFiles.has(file)
       if ((!behind && !front) || typeof file !== 'string' || files.has(file) ||
           !integer(width) || !integer(height) || width < 1 || height < 1 ||

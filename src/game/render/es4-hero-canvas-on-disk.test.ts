@@ -32,6 +32,7 @@ const paths = [
   ['spirit-summoner', 'hurt', 'se', 1, 4] as const,
   ['spirit-summoner', 'hurt', 's', 2, 4] as const,
   ['spirit-summoner', 'dash', 's', 2, 6] as const,
+  ['spirit-summoner', 'dash', 'se', 1, 6] as const,
   ['crimson-paladin', 'q', 'e', 0, 12] as const,
   ['crimson-paladin', 'dash', 's', 2, 6] as const,
   ['crimson-paladin', 'dash', 'se', 1, 6] as const,

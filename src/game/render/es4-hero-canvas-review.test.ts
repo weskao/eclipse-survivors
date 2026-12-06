@@ -386,19 +386,24 @@ describe('exact East Q body', () => {
   })
 })
 
-it('does not paint a Southeast Summoner recoil with its ordinary familiar missing', async () => {
+it.each(['hurt', 'dash'] as const)('does not paint Southeast Summoner %s without the ordinary familiar', async pose => {
   const loadPage = vi.fn(async () => fakeImage())
-  const clip = { ...manifest('spirit-summoner'), pose: 'hurt', direction: 1,
-    pages: [{ file: 'page-1.webp', width: 1000, height: 1000 }],
-    frames: manifest('spirit-summoner').frames.slice(0, 4),
+  const baseClip = manifest('spirit-summoner')
+  const count = pose === 'dash' ? 6 : 4
+  const clip = { ...baseClip, pose, direction: 1,
+    pages: baseClip.pages.slice(0, Math.ceil(count / 4)), frames: baseClip.frames.slice(0, count),
   }
-  const review = createHeroCanvasReview({ loadManifest: async () => clip, loadPage })
+  const loadManifest = vi.fn(async () => clip)
+  const review = createHeroCanvasReview({ loadManifest, loadPage })
   const { ctx } = createFakeCtx()
-  const recoil: HeroAnimation = { ...idle, direction: 1, pose: 'hurt' }
-  expect(review.draw(ctx, 'spirit-summoner', recoil, 0, 0, false, 1, 0)).toBe(false)
+  const anim: HeroAnimation = { ...idle, direction: 1, pose, count }
+  const dashHeading = pose === 'dash' ? 1 : undefined
+  expect(review.draw(ctx, 'spirit-summoner', anim, 0, 0, false, 1, 0, dashHeading)).toBe(false)
   await settle()
+  expect(loadManifest).toHaveBeenCalledExactlyOnceWith(`/docs/art-review/es4-hero-canvas/spirit-summoner/${pose}-se/manifest.json`,
+    expect.any(AbortSignal))
   expect(loadPage).not.toHaveBeenCalled()
-  expect(review.draw(ctx, 'spirit-summoner', recoil, 0, 0, false, 1, .5)).toBe(false)
+  expect(review.draw(ctx, 'spirit-summoner', { ...anim, phase: .5 }, 0, 0, false, 1, .5, dashHeading)).toBe(false)
 })
 
 it('replaces the one prewarmed hurt lane when Paladin changes to another authored facing', async () => {
