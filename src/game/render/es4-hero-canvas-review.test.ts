@@ -307,9 +307,10 @@ describe('exact Crimson Paladin South run', () => {
       expect(review.draw(ctx, 'crimson-paladin', { ...pose, frame: index }, 0, 0)).toBe(true)
     expect(drawn).toHaveLength(10)
     expect(paint.mock.lastCall?.slice(1)).toEqual([500, 0, 500, 500, -62.5, -124.75, 125, 125])
-    expect(loadManifest.mock.calls[0]?.[0]).toContain('/crimson-paladin/run-s/')
+    const runLoad = loadManifest.mock.calls.findIndex(([url]) => url.includes('/crimson-paladin/run-s/'))
+    expect(runLoad).toBeGreaterThanOrEqual(0)
     expect(review.draw(ctx, 'crimson-paladin', idle, 0, 0)).toBe(false)
-    expect(signals[0]?.aborted).toBe(true)
+    expect(signals[runLoad]?.aborted).toBe(true)
     await settle()
     expect(review.draw(ctx, 'crimson-paladin', idle, 0, 0)).toBe(true)
   })
@@ -360,4 +361,37 @@ it('does not paint a Southeast Summoner recoil with its ordinary familiar missin
   await settle()
   expect(loadPage).not.toHaveBeenCalled()
   expect(review.draw(ctx, 'spirit-summoner', recoil, 0, 0, false, 1, .5)).toBe(false)
+})
+
+it('replaces the one prewarmed hurt lane when Paladin changes to another authored facing', async () => {
+  const requests = new Map<string, AbortSignal>()
+  const hero = 'crimson-paladin'
+  const loadedEastSouth = manifest(hero)
+  const review = createHeroCanvasReview({
+    loadManifest: async (url, signal) => {
+      requests.set(url, signal)
+      const southeast = url.endsWith('/hurt-se/manifest.json')
+      if (!southeast && !url.endsWith('/hurt-s/manifest.json')) return null
+      return { ...loadedEastSouth, pose: 'hurt', direction: southeast ? 1 : 2,
+        pages: [loadedEastSouth.pages[0]], frames: loadedEastSouth.frames.slice(0, 4) }
+    },
+    loadPage: async () => fakeImage(),
+  })
+  const { ctx, drawn } = createFakeCtx()
+  const hurt: HeroAnimation = { ...idle, pose: 'hurt' }
+  review.warm(hero)
+  await settle()
+  const se = [...requests].find(([url]) => url.includes('/hurt-se/'))?.[1]
+  expect(se?.aborted).toBe(false)
+  expect(review.draw(ctx, hero, { ...idle, pose: 'run' }, 0, 0)).toBe(false)
+  await settle()
+  expect(se?.aborted).toBe(true)
+  expect(review.draw(ctx, hero, hurt, 0, 0, false, 2, .4)).toBe(true)
+  const south = [...requests].find(([url]) => url.includes('/hurt-s/'))?.[1]
+  expect(review.draw(ctx, hero, { ...hurt, direction: 1 }, 0, 0, false, 1, .4)).toBe(false)
+  expect(south?.aborted).toBe(true)
+  expect(drawn).toHaveLength(1)
+  await settle()
+  expect(review.draw(ctx, hero, { ...hurt, direction: 1 }, 0, 0, false, 1, .4)).toBe(true)
+  expect(drawn).toHaveLength(2)
 })
