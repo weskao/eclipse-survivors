@@ -9,7 +9,7 @@ requireLoopback(target)
 assert.ok(!target.search && !target.hash, 'Use the unmodified ordinary Battle URL')
 const checkout = checkoutStamp()
 const hero = process.env.ES4_CANVAS_DASH_HERO ?? 'knight'
-assert.ok(['knight', 'crimson-paladin'].includes(hero), 'Choose an exact authored South dash')
+assert.ok(['knight', 'crimson-paladin', 'shadowblade'].includes(hero), 'Choose an exact authored South dash')
 const path = '/docs/art-review/es4-hero-canvas/' + hero + '/dash-s/'
 const output = 'artifacts/es4-hero-canvas-dash-' + hero + '-s'
 await mkdir(output, { recursive: true })

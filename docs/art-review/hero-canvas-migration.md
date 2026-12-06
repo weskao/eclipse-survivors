@@ -327,3 +327,11 @@ ground line, including the airborne frame. The same bounded directional
 dash lane is reused by each registered hero, never by both at once.
 The regular East Q and two directional hit reactions remain separate.
 Use `ES4_CANVAS_DASH_HERO=crimson-paladin` with the ordinary Dash checker.
+
+Shadowblade's South dash keeps the exact original hood, asymmetrical cloak
+and low paired violet blades. Six individual native drawings follow the
+actual South movement at one 0.224 scale. The existing engine still owns
+movement, invulnerability, audio, and intentional afterimages; no trail
+or extra character is baked into the new cels. Both ordinary Chromium
+layouts captured all six in sequence after a trusted dash while moving
+South. Use `ES4_CANVAS_DASH_HERO=shadowblade` with the same normal checker.
