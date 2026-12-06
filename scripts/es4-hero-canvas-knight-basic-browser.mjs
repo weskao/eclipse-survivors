@@ -9,7 +9,9 @@ requireLoopback(target)
 assert.ok(!target.search && !target.hash, 'Use the ordinary Battle URL with no query')
 const checkout = checkoutStamp()
 const clip = '/docs/art-review/es4-hero-canvas/knight/basic-s/'
-const output = 'artifacts/es4-hero-canvas-knight-basic-s'
+const profileOnly = process.env.ES4_CANVAS_BASIC_PROFILE
+assert.ok(profileOnly === undefined || ['desktop','portrait'].includes(profileOnly), 'Choose a supported profile')
+const output = 'artifacts/es4-hero-canvas-knight-basic-s' + (profileOnly ? '-' + profileOnly : '')
 const maximumAttempts = Number(process.env.ES4_CANVAS_BASIC_ATTEMPTS ?? 10)
 assert.ok(Number.isInteger(maximumAttempts) && maximumAttempts > 0 && maximumAttempts <= 16)
 await mkdir(output, { recursive: true })
@@ -21,6 +23,7 @@ const results = []
 try {
   for (const touch of [false, true]) {
     const profile = touch ? 'portrait' : 'desktop'
+    if (profileOnly && profile !== profileOnly) continue
     const errors = [], attempts = []
     let passing
     for (let attempt = 0; attempt < maximumAttempts && !passing; attempt++) {
@@ -84,11 +87,25 @@ try {
         if (attempt >= 5) await page.waitForFunction(() => window.__test.mode !== 'play' || window.__test.time > 1.5)
         await walkNorth(page, context, touch, route)
         const initial = await page.evaluate(() => window.__test.time)
-        await page.waitForFunction(initial => {
-          const t = window.__ordinaryKnightBasic
-          return window.__test.mode !== 'play' || window.__test.time > initial + 5.5 ||
-            (t.paints.filter(p => p.pose === 'attack').length > 18 && window.__test.heroVisualPose === 'idle')
-        }, initial, { timeout: 14000 }).catch(error => { if (error.name !== 'TimeoutError') throw error })
+        let after = initial
+        for (let round = 0; round < 3; round++) {
+          await page.waitForFunction(from => {
+            const t = window.__ordinaryKnightBasic
+            return window.__test.mode !== 'play' || window.__test.time > from + 5.5 ||
+              !!document.querySelector('.world-event-panel') ||
+              (t.paints.filter(p => p.pose === 'attack').length > 18 && window.__test.heroVisualPose === 'idle')
+          }, after, { timeout: 14000 }).catch(error => { if (error.name !== 'TimeoutError') throw error })
+          const mode = await page.evaluate(() => window.__test.mode)
+          const reward = mode === 'level' ? page.locator('button.es2-choice:not([disabled]):visible').first()
+            : page.locator('button[data-world-choice]:visible:not(:disabled)').first()
+          if (!await reward.isVisible()) break
+          // The player's real reward could cut off a swing. Resolve it
+          // normally and look for the next genuine complete sequence.
+          await use(reward)
+          await page.waitForFunction(() => ['play','result'].includes(window.__test.mode))
+          if (await page.evaluate(() => window.__test.mode) !== 'play') break
+          after = await page.evaluate(() => window.__test.time)
+        }
         const { trusted, paints, swipes } = await page.evaluate(() => window.__ordinaryKnightBasic)
         const trace = [], ticks = new Set()
         for (const { file, args, tick, pose } of paints) {

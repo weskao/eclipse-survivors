@@ -116,6 +116,13 @@ real activation. Warming that source never substitutes it for neutral or
 ordinary casting. Only the existing three East Q clips are registered;
 new headings require art and real-play verification before registration.
 
+Use `node scripts/es4-hero-canvas-ordinary-regress.mjs --dry-run` to
+list the committed ordinary playback cases, including the explicitly
+reflected West run. Remove the dry-run flag and set `PREVIEW_URL` to the
+plain local Battle entry to run sequentially. Select smaller batches with
+`--heroes`, `--actions`, or `--directions`. Unsupported routes and failing
+recordings are explicit; the report is evidence, not formal art approval.
+
 ### Source sheet preflight
 
 Run `scripts/es4_hero_canvas_audit.py` with Pillow before packing, supplying the

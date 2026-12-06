@@ -1,0 +1,114 @@
+/** Dispatch exact committed Battle cases through their ordinary Playwright runners. */
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { parseArgs } from 'node:util'
+import { checkoutStamp, requireLoopback } from './es4-hero-canvas-evidence.mjs'
+
+const roster = ['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin']
+const compass = ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne']
+const counts = { idle: 8, run: 10, basic: 12, q: 12, dash: 6, hurt: 4, death: 8, victory: 8 }
+const scripts = {
+  idle: 'review', run: 'run', basic: 'knight-basic', q: 'paladin-q', dash: 'dash', hurt: 'hurt',
+}
+const caseKey = ({ hero, action, direction }) => `${hero}-${action}-${direction}`
+const root = 'docs/art-review/es4-hero-canvas'
+
+export function plainBattleUrl(input) {
+  const site = new URL(input)
+  requireLoopback(site)
+  assert.ok(site.pathname === '/' && !site.search && !site.hash, 'Use the ordinary Battle entry URL without query or fragment')
+  return site
+}
+
+export function readCommittedClips(base = root) {
+  return readdirSync(base, { withFileTypes: true }).filter(e => e.isDirectory()).flatMap(hero => {
+    const dir = join(base, hero.name)
+    return readdirSync(dir, { withFileTypes: true }).filter(e => e.isDirectory()).flatMap(clip => {
+      try {
+        const path = join(dir, clip.name, 'manifest.json')
+        return [{ path: `${hero.name}/${clip.name}`, data: JSON.parse(readFileSync(path, 'utf8')) }]
+      } catch (error) {
+        if (error.code === 'ENOENT') return []
+        throw error
+      }
+    })
+  })
+}
+
+export function planOrdinaryCases(manifests, { heroes = roster, actions = Object.keys(counts), directions = compass } = {}) {
+  assert.ok(heroes.length && heroes.every(h => roster.includes(h)), 'Unknown hero filter')
+  assert.ok(actions.length && actions.every(a => Object.hasOwn(counts, a)), 'Unknown action filter')
+  assert.ok(directions.length && directions.every(d => compass.includes(d)), 'Unknown direction filter')
+  const seen = new Set()
+  const entries = manifests.map(({ path, data }) => {
+    const { heroId: hero, pose: action } = data
+    const direction = compass[data.direction]
+    assert.ok(path === `${hero}/${action}-${direction}` && roster.includes(hero) &&
+      direction && Object.hasOwn(counts, action) && data.frames?.length === counts[action], `Invalid authored case: ${path}`)
+    const key = caseKey({ hero, action, direction })
+    assert.ok(!seen.has(key), `Duplicate authored case: ${key}`)
+    seen.add(key)
+    return { hero, action, direction, manifest: '/'+root+'/'+path+'/manifest.json', reflected: false }
+  })
+  // This is an explicitly allowlisted, tested playback direction, not another
+  // native source. Its exact provenance stays tied to the East run manifest.
+  const eastRun = entries.find(e => e.hero === 'shadowblade' && e.action === 'run' && e.direction === 'e')
+  if (eastRun && !seen.has('shadowblade-run-w')) entries.push({ ...eastRun, direction: 'w', reflected: true })
+
+  return entries.filter(({ hero, action, direction }) => heroes.includes(hero) &&
+    actions.includes(action) && directions.includes(direction)).map(entry => {
+    const { action, hero, direction } = entry
+    if (hero === 'shadowblade' && action === 'run' && direction === 'w' && !entry.reflected)
+      return { ...entry, skip: 'The West run runner must switch from the approved East reflection before testing independent art' }
+    const supported = action === 'idle' ? direction === 's'
+      : action === 'q' ? direction === 'e'
+      : action === 'basic' ? hero === 'knight' && direction === 's'
+      : Object.hasOwn(scripts, action)
+    if (!supported) return { ...entry, skip: 'No ordinary runner for this exact action/facing yet' }
+    const env = action === 'idle' ? { ES4_CANVAS_HEROES: hero, ES4_CANVAS_REQUIRE_ORDINARY_LOOP: '1' }
+      : action === 'run' ? { ES4_CANVAS_RUN_HERO: hero, ES4_CANVAS_RUN_DIRECTION: direction, ES4_CANVAS_REQUIRE_ORDINARY_LOOP: '1' }
+      : action === 'dash' ? { ES4_CANVAS_DASH_HERO: hero, ES4_CANVAS_DASH_DIRECTION: direction }
+      : action === 'hurt' ? { ES4_CANVAS_HURT_HERO: hero, ES4_CANVAS_HURT_DIRECTION: direction }
+      : action === 'q' ? { ES4_CANVAS_Q_HERO: hero } : {}
+    return { ...entry, script: `scripts/es4-hero-canvas-${scripts[action]}-browser.mjs`, env }
+  }).sort((a, b) => caseKey(a).localeCompare(caseKey(b)))
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const { values } = parseArgs({ options: { heroes: { type: 'string' }, actions: { type: 'string' },
+    directions: { type: 'string' }, 'dry-run': { type: 'boolean' } }, strict: true })
+  const site = plainBattleUrl(process.env.PREVIEW_URL ?? 'http://127.0.0.1:5173/')
+  const filters = Object.fromEntries(['heroes', 'actions', 'directions']
+    .filter(k => values[k] !== undefined).map(k => [k, values[k].split(',')]))
+  const cases = planOrdinaryCases(readCommittedClips(), filters)
+  assert.ok(cases.length, 'No authored cases matched the filters')
+  if (values['dry-run']) {
+    console.log(JSON.stringify({ url: site.href, cases }, null, 2))
+  } else {
+    const stamp = checkoutStamp()
+    const dir = 'artifacts/es4-hero-canvas-ordinary-regress'
+    mkdirSync(dir, { recursive: true })
+    const baseEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('ES4_CANVAS_')))
+    const results = []
+    let failed = 0, skipped = 0
+    for (const item of cases) {
+      if (item.skip) { skipped++; results.push({ ...item, status: 'skipped' }); continue }
+      const child = spawnSync(process.execPath, [item.script], { encoding: 'utf8', timeout: 420000, maxBuffer: 12 * 1024 * 1024,
+        env: { ...baseEnv, ...item.env, PREVIEW_URL: site.href } })
+      const log = `${dir}/${caseKey(item)}.log`
+      writeFileSync(log, [child.stdout, child.stderr, child.error?.message].filter(Boolean).join('\n'))
+      const passed = child.status === 0 && !child.error
+      if (!passed) failed++
+      results.push({ ...item, status: passed ? 'passed' : 'failed', log })
+      console.log(`${caseKey(item)}: ${passed ? 'passed' : 'failed'}`)
+      writeFileSync(`${dir}/report.json`, JSON.stringify({ ...stamp, url: site.href, planned: cases.length, results }, null, 2)+'\n')
+    }
+    const after = checkoutStamp()
+    assert.deepEqual(after, stamp, 'The local source revision changed while the suite was running')
+    writeFileSync(`${dir}/report.json`, JSON.stringify({ ...stamp, url: site.href, planned: cases.length, failed, skipped, results }, null, 2)+'\n')
+    process.exitCode = failed || skipped ? 1 : 0
+  }
+}
