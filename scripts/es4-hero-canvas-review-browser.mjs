@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 // Gameplay inputs are real. The DEV fixture only suppresses enemy interruption
@@ -14,6 +15,9 @@ if (isolated) {
   target.searchParams.set('heroActiveVideoQa', '1')
 }
 const requiredCels = isolated ? 8 : 1
+const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
+const revision = git('rev-parse', 'HEAD')
+const clean = git('status', '--porcelain') === ''
 const roster = ['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin']
 const heroes = process.env.ES4_CANVAS_HEROES?.split(',') ?? roster
 assert.ok(heroes.length > 0 && new Set(heroes).size === heroes.length &&
@@ -168,10 +172,21 @@ try{
     }
     await page.screenshot({path:out+'/'+label+'-candidate.png'})
     assert.deepEqual(errors,[])
-    outcomes.push({label,pass:true,ordered,samples:draws.length})
-   }catch(e){outcomes.push({label,pass:false,reason:e.stack,errors})}
+    outcomes.push({label,hero,profile:name,pass:true,ordered,samples:draws.length})
+   }catch(e){outcomes.push({label,hero,profile:name,pass:false,reason:e.stack,errors})}
    finally{releaseManifest?.();console.log(JSON.stringify(outcomes.at(-1)));await ctx.close()}
   }
  }
-}finally{await browser.close();await writeFile(out+'/report.json',JSON.stringify({ provisional: true, profileEngine: 'Chromium', isolated, cases: outcomes }, null, 2)+'\n')}
+} finally {
+  await browser.close()
+  await writeFile(out + '/report.json', JSON.stringify({ provisional: true, profileEngine: 'Chromium',
+    revision, clean, isolated, cases: outcomes }, null, 2) + '\n')
+  const records = outcomes.map(result => ({
+    revision, clean, scene: 'battle-canvas', route: isolated ? 'idle-isolation' : 'ordinary',
+    hero: result.hero, profile: result.profile, action: 'idle', direction: 's', pass: result.pass,
+    distinctFrames: new Set(result.ordered ?? []).size,
+    wholeFrame: result.pass, controlsVerified: result.pass,
+  }))
+  await writeFile(out + '/progress-evidence.json', JSON.stringify(records, null, 2) + '\n')
+}
 process.exitCode=outcomes.every(r=>r.pass)?0:1

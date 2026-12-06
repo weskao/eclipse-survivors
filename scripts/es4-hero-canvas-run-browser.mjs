@@ -1,5 +1,6 @@
 /** Exercise the new ten-cel run through the ordinary Battle page with no QA flags. */
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 
@@ -8,6 +9,9 @@ assert.ok(['http:', 'https:'].includes(site.protocol) &&
   ['127.0.0.1', 'localhost', '[::1]'].includes(site.hostname) &&
   !site.search && !site.hash && !site.username && !site.password)
 const hero = process.env.ES4_CANVAS_RUN_HERO ?? 'crimson-paladin'
+const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
+const revision = git('rev-parse', 'HEAD')
+const clean = git('status', '--porcelain') === ''
 assert.ok(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'].includes(hero))
 const path = '/docs/art-review/es4-hero-canvas/' + hero + '/run-s/'
 const output = 'artifacts/es4-hero-canvas-run-' + hero
@@ -105,6 +109,12 @@ try {
   }
 } finally {
   await browser.close()
-  await writeFile(`${output}/report.json`, JSON.stringify({ provisional: true, hero, results }, null, 2) + '\n')
+  await writeFile(`${output}/report.json`, JSON.stringify({ provisional: true, hero, revision, clean, results }, null, 2) + '\n')
+  const records = results.map(result => ({
+    revision, clean, scene: 'battle-canvas', route: 'ordinary', hero, profile: result.name,
+    action: 'run', direction: 's', pass: result.pass, distinctFrames: result.cels ?? 0,
+    wholeFrame: result.pass, controlsVerified: result.pass,
+  }))
+  await writeFile(`${output}/progress-evidence.json`, JSON.stringify(records, null, 2) + '\n')
 }
 process.exitCode = results.length === 2 && results.every(test => test.pass) ? 0 : 1

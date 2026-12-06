@@ -148,3 +148,10 @@ starts the old rig preview. The holdover Ranger preparation while a real
 target is in range remains the original behavior until the new bow-draw
 art is ready. Neutral idle can use the last deliberate travel heading
 without affecting player input, automatic aiming or the actual release.
+
+For repeatable progress reports, the browser scripts emit
+`progress-evidence.json` beside their screenshots. Run
+`node scripts/es4-hero-canvas-progress.mjs "$(git rev-parse HEAD)" <evidence.json> …`
+from the same clean revision. It counts each hero, direction and action once,
+requires both viewport profiles, excludes old revisions and skeleton tests,
+and separates full loops, plain Battle sightings and formal acceptance.
