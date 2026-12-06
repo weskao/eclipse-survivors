@@ -33,6 +33,65 @@ class CommittedPackAuditTests(unittest.TestCase):
         path.write_text(json.dumps(manifest))
         return path, manifest
 
+    def stock_fixture(self, root):
+        path, manifest = self.fixture(root)
+        relative = Path('src/assets/example-stock.png')
+        source = root / relative
+        source.parent.mkdir(parents=True)
+        with Image.open(path.parent / 'page-0.webp') as page:
+            page.save(source)
+        digest = hashlib.sha256(source.read_bytes()).hexdigest()
+        manifest['canonicalBattleArtSHA256'] = digest
+        recipe = {k: manifest[k] for k in ('heroId', 'pose', 'direction', 'scale', 'pageGutter')}
+        recipe.update(referenceSha256=digest, sources=[{'file': relative.as_posix(), 'sha256': digest}], frames=[])
+        for frame in manifest['frames']:
+            frame['provenance'].update(sourceFile=source.name, sourceSHA256=digest, sourceCell=frame['rect'],
+                                       sourceCrop=frame['rect'])
+            recipe['frames'].append({'source': 0, 'rect': frame['rect'], 'anchor': frame['anchor']})
+        recipe_path = path.with_name('source-cels.json')
+        recipe_path.write_text(json.dumps(recipe))
+        path.write_text(json.dumps(manifest))
+        return path, manifest, recipe_path, recipe, source
+
+    def test_verified_stock_recipe_reproduces_native_pixels_and_anchors(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path, _, _, _, _ = self.stock_fixture(root)
+            self.assertEqual(audit_pack(path, root), ('knight', 'hurt', 'e'))
+
+    def test_stock_import_cannot_relabel_or_shift_original_cels(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path, _, recipe_path, recipe, _ = self.stock_fixture(root)
+            recipe['frames'][2]['anchor'][1] -= 1
+            recipe_path.write_text(json.dumps(recipe))
+            with self.assertRaisesRegex(ValueError, 'imported ground anchor differs'):
+                audit_pack(path, root)
+            recipe['frames'][2]['anchor'][1] += 1
+            recipe['sources'][0]['file'] = 'src/assets/../../example-stock.png'
+            recipe_path.write_text(json.dumps(recipe))
+            with self.assertRaisesRegex(ValueError, 'outside stock image assets'):
+                audit_pack(path, root)
+
+    def test_new_source_digest_does_not_retroactively_approve_changed_art(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path, manifest, recipe_path, recipe, source = self.stock_fixture(root)
+            with Image.open(source) as old:
+                im = old.convert('RGBA')
+            im.putpixel((3, 3), (1, 2, 3, 255))
+            im.save(source)
+            with self.assertRaisesRegex(ValueError, 'stock SHA-256 mismatch'):
+                audit_pack(path, root)
+            digest = hashlib.sha256(source.read_bytes()).hexdigest()
+            recipe['sources'][0]['sha256'] = recipe['referenceSha256'] = manifest['canonicalBattleArtSHA256'] = digest
+            for frame in manifest['frames']:
+                frame['provenance']['sourceSHA256'] = digest
+            recipe_path.write_text(json.dumps(recipe))
+            path.write_text(json.dumps(manifest))
+            with self.assertRaisesRegex(ValueError, 'imported crop changes original visible pixels'):
+                audit_pack(path, root)
+
     def test_real_webp_hashes_rectangles_and_native_frame_pixels(self):
         with tempfile.TemporaryDirectory() as tmp:
             path, _ = self.fixture(Path(tmp))

@@ -61,8 +61,12 @@ is separate and cannot stand in for the Battle actor.
 
 Run `python scripts/es4_hero_canvas_pack_audit.py` (Python with Pillow) to
 verify every committed pack's exact WebP hashes, distinct body crops, gutters,
-and decoded memory including optional companion layers. Its output is a
-pixel preflight only and does not increment the ordinary or formal progress.
+and decoded memory including optional companion layers. If a pack supplies
+`source-cels.json`, the preflight also reproduces each bound original stock
+crop and its ground anchor from the checked-out source images. It rejects
+resampling, edits to the original visible pixels, and mismatched source
+hashes. Its output is a pixel preflight only and does not increment the
+ordinary or formal progress.
 
 ### Reproducible provisional smoke
 

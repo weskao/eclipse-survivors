@@ -7,7 +7,7 @@ import json
 import math
 import re
 from collections import Counter
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from PIL import Image, ImageDraw
 
@@ -51,7 +51,74 @@ def read_page(folder, page, allow):
         return image.convert('RGBA')
 
 
-def audit_pack(path):
+def frame_digest(im):
+    return hashlib.sha256(f'{im.width}x{im.height}:'.encode() + im.tobytes()).hexdigest()
+
+
+def native_body(im, hard_alpha):
+    mask = im.getchannel('A').point(hard_alpha)
+    return Image.composite(im, Image.new('RGBA', im.size), mask), mask.getbbox()
+
+
+def dimensions(rect, parent_size, label):
+    check(isinstance(rect, list) and len(rect) == 4 and all(type(v) is int for v in rect), f'{label}: invalid rectangle')
+    x, y, w, h = rect
+    check(x >= 0 and y >= 0 and w > 0 and h > 0 and x + w <= parent_size[0] and y + h <= parent_size[1],
+          f'{label}: rectangle outside source')
+    return x, y, w, h
+
+
+def audit_stock_recipe(path, m, frames, hard_alpha, source_root):
+    recipe_path = path.with_name('source-cels.json')
+    if not recipe_path.exists():
+        return
+    check(recipe_path.is_file() and not recipe_path.is_symlink(), 'invalid stock recipe')
+    r = json.loads(recipe_path.read_text())
+    props = ('heroId', 'pose', 'direction', 'scale', 'pageGutter', 'outerAlphaFloor')
+    check(isinstance(r, dict) and all(r.get(p) == m.get(p) for p in props) and
+          r.get('referenceSha256') == m['canonicalBattleArtSHA256'], 'stock recipe differs from manifest identity')
+    sources, inputs = r.get('sources'), r.get('frames')
+    check(isinstance(sources, list) and 0 < len(sources) <= len(frames) and
+          isinstance(inputs, list) and len(inputs) == len(frames), 'invalid stock sources or frame count')
+    root = source_root.resolve()
+    asset_root = root / 'src' / 'assets'
+    source_files = []
+    for i, source in enumerate(sources):
+        check(isinstance(source, dict) and isinstance(source.get('file'), str), f'source {i}: missing path')
+        relative = PurePosixPath(source['file'])
+        check(relative.parts[:2] == ('src', 'assets') and '..' not in relative.parts and
+              relative.suffix.lower() in ('.png', '.webp'), f'source {i}: path outside stock image assets')
+        resolved = root.joinpath(*relative.parts).resolve()
+        check(resolved.is_relative_to(asset_root) and resolved.is_file(), f'source {i}: missing local stock image')
+        digest = hashlib.sha256(resolved.read_bytes()).hexdigest()
+        check(digest == source.get('sha256'), f'source {i}: stock SHA-256 mismatch')
+        with Image.open(resolved) as im:
+            check(im.format in ('PNG', 'WEBP') and 'A' in im.getbands() and max(im.size) <= 4096,
+                  f'source {i}: not a bounded transparent stock image')
+            source_files.append((resolved.name, digest, im.convert('RGBA')))
+    check(any(digest == r['referenceSha256'] for _, digest, _ in source_files), 'stock reference image not included')
+    for i, (raw, output) in enumerate(zip(inputs, frames)):
+        where = f'frame {i}'
+        check(isinstance(raw, dict) and type(raw.get('source')) is int and
+              0 <= raw['source'] < len(source_files), f'{where}: invalid stock source index')
+        name, digest, im = source_files[raw['source']]
+        cx, cy, cw, ch = dimensions(raw.get('rect'), im.size, f'{where} stock cell')
+        provenance = output['provenance']
+        check((provenance.get('sourceFile'), provenance.get('sourceSHA256'), provenance.get('sourceCell')) ==
+              (name, digest, raw['rect']), f'{where}: stock provenance differs from chosen source')
+        x, y, w, h = dimensions(provenance.get('sourceCrop'), im.size, f'{where} imported crop')
+        check(cx <= x and cy <= y and x + w <= cx + cw and y + h <= cy + ch and [w, h] == output['rect'][2:],
+              f'{where}: crop leaves its source cell or changes native dimensions')
+        anchor = raw.get('anchor')
+        check(isinstance(anchor, list) and len(anchor) == 2 and all(number(v) for v in anchor) and
+              math.isclose(cx + anchor[0] - x, output['anchor'][0], abs_tol=1e-6) and
+              math.isclose(cy + anchor[1] - y, output['anchor'][1], abs_tol=1e-6),
+              f'{where}: imported ground anchor differs')
+        pixels, _ = native_body(im.crop((x, y, x + w, y + h)), hard_alpha)
+        check(frame_digest(pixels) == provenance['paintedSHA256'], f'{where}: imported crop changes original visible pixels')
+
+
+def audit_pack(path, source_root=Path('.')):
     m = json.loads(path.read_text())
     check(isinstance(m, dict), 'manifest must be an object')
     hero = path.parent.parent.name
@@ -104,13 +171,10 @@ def audit_pack(path):
         ImageDraw.Draw(masks[index]).rectangle((apron[0], apron[1], apron[2] - 1, apron[3] - 1), fill=1)
         ImageDraw.Draw(body_pixels[index]).rectangle((x, y, x + w - 1, y + h - 1), fill=1)
         cell = art[index].crop((x, y, x + w, y + h))
-        visible = cell.getchannel('A').point(hard_alpha)
-        bounds = visible.getbbox()
+        normalized, bounds = native_body(cell, hard_alpha)
         check(bounds is not None, f'frame {i}: no body pixels')
-        normalized = Image.composite(cell, Image.new('RGBA', cell.size), visible)
-        pixel_hash = hashlib.sha256(f'{w}x{h}:'.encode() + normalized.tobytes()).hexdigest()
-        content = normalized.crop(bounds)
-        content_hash = hashlib.sha256(f'{content.width}x{content.height}:'.encode() + content.tobytes()).hexdigest()
+        pixel_hash = frame_digest(normalized)
+        content_hash = frame_digest(normalized.crop(bounds))
         check(content_hash not in seen, f'frame {i}: repeated body pixels')
         provenance = f.get('provenance', {})
         check(isinstance(provenance, dict) and provenance.get('paintedSHA256') == pixel_hash,
@@ -124,18 +188,20 @@ def audit_pack(path):
     for asset in cosmetics:
         allow = FAMILIARS if hero == 'spirit-summoner' else FRONT_ASSETS if hero == 'wizard' else set()
         read_page(path.parent, asset, allow.__contains__)
+    audit_stock_recipe(path, m, frames, hard_alpha, source_root)
     return hero, pose, direction
 
 
 def main():
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument('root', nargs='?', type=Path, default=Path('docs/art-review/es4-hero-canvas'))
+    args.add_argument('--source-root', type=Path, default=Path('.'), help='checkout containing stock src/assets files')
     cfg = args.parse_args()
     manifests = sorted(cfg.root.glob('*/*/manifest.json'))
     valid, errors, actions = 0, [], Counter()
     for p in manifests:
         try:
-            _, pose, _ = audit_pack(p)
+            _, pose, _ = audit_pack(p, cfg.source_root)
             valid += 1
             actions[pose] += 1
         except (OSError, ValueError, TypeError, KeyError) as error:
