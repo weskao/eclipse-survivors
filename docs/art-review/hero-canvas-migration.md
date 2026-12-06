@@ -467,6 +467,14 @@ ribbon; the first contact cel does not precede the actual strike. Run
 verify the connected preparation, actual ribbon, and recovery in both
 layouts. This is not a physical-device or release-approval result.
 
+Other native basic packs use `scripts/es4-hero-canvas-basic-browser.mjs`
+with `ES4_CANVAS_BASIC_HERO` and `ES4_CANVAS_BASIC_DIRECTION`. It binds the
+exact authored source and checks a visible preparation-to-contact-to-recovery
+sequence against the ordinary strike clock. The Knight also requires a real,
+same-contact sword ribbon. Selecting a role or heading with no authored
+source never produces proof. Preserve the existing narrower Knight South
+entry as a known regression check.
+
 Knight's Southeast hurt is independent of the South clip. Four complete
 drawings keep the original steel armor, blue cape, sword hand, and leading
 boot contact at 0.24 scale. Natural knee compression is authored into the

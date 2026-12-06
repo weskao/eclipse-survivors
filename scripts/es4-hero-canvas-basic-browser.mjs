@@ -1,0 +1,210 @@
+/** Observe an authored ordinary basic attack through a genuine target and release. */
+import assert from 'node:assert/strict'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { chromium } from 'playwright'
+import { checkoutStamp, hasContinuousAction, proveCanvasSource, requireLoopback } from './es4-hero-canvas-evidence.mjs'
+
+const target = new URL(process.env.PREVIEW_URL ?? 'http://127.0.0.1:5173/')
+requireLoopback(target)
+assert.ok(target.pathname === '/' && !target.search && !target.hash, 'Use the ordinary Battle URL with no query')
+const checkout = checkoutStamp()
+const hero = process.env.ES4_CANVAS_BASIC_HERO ?? 'knight'
+const heading = process.env.ES4_CANVAS_BASIC_DIRECTION ?? 's'
+const compass = new Map(Object.entries({
+  e:[1,0], se:[1,1], s:[0,1], sw:[-1,1], w:[-1,0], nw:[-1,-1], n:[0,-1], ne:[1,-1],
+}))
+const step = compass.get(heading)
+assert.ok(['knight','ranger','wizard','shadowblade','spirit-summoner','crimson-paladin'].includes(hero))
+assert.ok(step, 'Select an authored ordinary basic facing')
+const direction = [...compass.keys()].indexOf(heading)
+const releasePose = hero === 'wizard' || hero === 'spirit-summoner' ? 'cast' : 'attack'
+const clip = '/docs/art-review/es4-hero-canvas/' + hero + '/basic-' + heading + '/'
+const profileOnly = process.env.ES4_CANVAS_BASIC_PROFILE
+assert.ok(profileOnly === undefined || ['desktop','portrait'].includes(profileOnly), 'Choose a supported profile')
+const output = 'artifacts/es4-hero-canvas-' + hero + '-basic-' + heading + (profileOnly ? '-' + profileOnly : '')
+const maximumAttempts = Number(process.env.ES4_CANVAS_BASIC_ATTEMPTS ?? 10)
+assert.ok(Number.isInteger(maximumAttempts) && maximumAttempts > 0 && maximumAttempts <= 16)
+await mkdir(output, { recursive: true })
+const { manifest, manifestSHA256 } = await proveCanvasSource(target.origin, clip + 'manifest.json', checkout)
+assert.ok(manifest.heroId === hero && manifest.pose === 'basic' && manifest.direction === direction && manifest.frames.length === 12)
+const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
+  args: ['--no-sandbox', '--disable-dev-shm-usage'], headless: true })
+const results = []
+try {
+  for (const touch of [false, true]) {
+    const profile = touch ? 'portrait' : 'desktop'
+    if (profileOnly && profile !== profileOnly) continue
+    const errors = [], attempts = []
+    let passing
+    for (let attempt = 0; attempt < maximumAttempts && !passing; attempt++) {
+      const context = await browser.newContext({
+        viewport: touch ? { width: 402, height: 874 } : { width: 1200, height: 800 },
+        hasTouch: touch, isMobile: touch, deviceScaleFactor: touch ? 3 : 1,
+      })
+      try {
+        const page = await context.newPage()
+        const candidates = []
+        page.on('response', response => {
+          const path = new URL(response.url()).pathname
+          if (path.startsWith(clip)) candidates.push({ file: path.split('/').at(-1), status: response.status() })
+        })
+        await page.route('**/*', route => new URL(route.request().url()).origin === target.origin ? route.continue() : route.abort())
+        page.on('pageerror', error => errors.push(error.message))
+        await page.addInitScript(({ path, captureSwipe }) => {
+          const trace = { paints: [], swipes: [], releases: [], trusted: false }
+          let previousTick, wasStriking = false
+          window.__ordinaryHeroBasic = trace
+          function trusted(event) {
+            if (!event.isTrusted || window.__test?.mode !== 'play') return
+            if (event.code?.startsWith('Arrow') || event.target?.closest?.('[data-testid="es2-stick"]')) trace.trusted = true
+          }
+          addEventListener('keydown', trusted, true)
+          addEventListener('pointerdown', trusted, true)
+          const draw = CanvasRenderingContext2D.prototype.drawImage
+          CanvasRenderingContext2D.prototype.drawImage = function (image, ...args) {
+            const api = window.__test
+            if (this.canvas.id === 'game' && api?.mode === 'play') {
+              const tick = api.frames, pose = api.heroVisualPose
+              if (tick !== previousTick) {
+                // attackAnimation is the ordinary combat-owned strike clock, not
+                // an inferred frame from the art. A Q cast never qualifies.
+                const striking = api.attackAnimation && api.heroSpecialVisualDirection === undefined
+                if (striking && !wasStriking && previousTick !== undefined &&
+                    tick === previousTick + 1) trace.releases.push(tick)
+                wasStriking = striking
+                previousTick = tick
+              }
+              if (typeof image?.src !== 'string') return draw.call(this,image,...args)
+              if (image.src.includes(path) && args.length === 8) {
+                trace.paints.push({ file: new URL(image.src).pathname.split('/').at(-1), args, tick, pose })
+              } else if (captureSwipe && pose === 'attack' && image.src.includes('attack-knight.svg') && args.length === 4) {
+                const m = this.getTransform(), alpha = this.globalAlpha
+                // Undo the ordinary ribbon's visual sweep, not its simulation.
+                const angle = Math.atan2(m.b, m.a) - ((1 - alpha ** (1 / .75)) - .5) * .68
+                trace.swipes.push({ tick, angle, alpha })
+              }
+            }
+            return draw.call(this, image, ...args)
+          }
+        }, { path: clip, captureSwipe: hero === 'knight' })
+        await page.goto(target.href, { waitUntil: 'domcontentloaded' })
+        const use = locator => touch ? locator.tap() : locator.click()
+        const start = page.locator('.es2-start'), menu = page.locator('[data-es2-expedition-summary]')
+        await start.waitFor()
+        if (await menu.getAttribute('data-run-mode') !== 'quick') {
+          const quick = page.locator('button[data-es2-mode-id="quick"]')
+          if (!await quick.isVisible()) await use(menu)
+          await use(quick)
+        }
+        const card = page.locator('button[data-hero="' + hero + '"],button[data-hero-id="' + hero + '"]')
+        if (!await card.isVisible()) await use(menu)
+        await use(card)
+        assert.equal(await card.getAttribute('aria-pressed'), 'true')
+        await use(start)
+        await page.waitForFunction(() => window.__test?.mode === 'play')
+        // Move away from the requested attack heading, then let natural mobs close.
+        // On later attempts first give the normal opening pack time to approach.
+        const route = [105, 185, 240, 145, 65][attempt % 5]
+        if (attempt >= 5) await page.waitForFunction(() => window.__test.mode !== 'play' || window.__test.time > 1.5)
+        await walkAway(page, context, touch, route, step)
+        const initial = await page.evaluate(() => window.__test.time)
+        let after = initial
+        for (let round = 0; round < 3; round++) {
+          await page.waitForFunction(({from, releasePose}) => {
+            const t = window.__ordinaryHeroBasic
+            return window.__test.mode !== 'play' || window.__test.time > from + 5.5 ||
+              !!document.querySelector('.world-event-panel') ||
+              (t.paints.filter(p => p.pose === releasePose).length > 18 && window.__test.heroVisualPose === 'idle')
+          }, { from: after, releasePose }, { timeout: 14000 }).catch(error => { if (error.name !== 'TimeoutError') throw error })
+          const mode = await page.evaluate(() => window.__test.mode)
+          const reward = mode === 'level' ? page.locator('button.es2-choice:not([disabled]):visible').first()
+            : page.locator('button[data-world-choice]:visible:not(:disabled)').first()
+          if (!await reward.isVisible()) break
+          // The player's real reward could cut off a swing. Resolve it
+          // normally and look for the next genuine complete sequence.
+          await use(reward)
+          await page.waitForFunction(() => ['play','result'].includes(window.__test.mode))
+          if (await page.evaluate(() => window.__test.mode) !== 'play') break
+          after = await page.evaluate(() => window.__test.time)
+        }
+        const { trusted, paints, swipes, releases } = await page.evaluate(() => window.__ordinaryHeroBasic)
+        const trace = [], ticks = new Set()
+        for (const { file, args, tick, pose } of paints) {
+          assert.ok(!ticks.has(tick), 'Exactly one body per observed tick')
+          ticks.add(tick)
+          const index = manifest.frames.findIndex(entry => manifest.pages[entry.page].file === file &&
+            entry.rect.every((value, i) => value === args[i]))
+          assert.ok(index >= 0, 'Exact authored source rectangle')
+          assert.equal(pose, index < 4 ? 'idle' : releasePose, 'Prep is visibly before the true strike')
+          const { anchor, rect } = manifest.frames[index], scale = manifest.scale
+          const expected = [-anchor[0] * scale, 4 - anchor[1] * scale, rect[2] * scale, rect[3] * scale]
+          assert.ok(expected.every((value, i) => Math.abs(value - args[i + 4]) < 1e-5), 'Single measured anchor and scale')
+          trace.push({ tick, index })
+        }
+        const requestedSwipes = swipes.filter(s => ((Math.round(s.angle / (Math.PI/4)) % 8) + 8) % 8 === direction)
+        const complete = trace.some((sample, i) => sample.index === 0 && trace.slice(i, i + 40).some((end, j) => {
+          if (end.index !== 11) return false
+          const cycle = trace.slice(i, i + j + 1)
+          const contact = cycle.find(p => p.index === 4)
+          if (!contact || !releases.includes(contact.tick)) return false
+          const match = requestedSwipes.find(s => s.tick === contact.tick && s.alpha > .90)
+          const contactDraw = hero !== 'knight' || (match && !requestedSwipes.some(
+            s => s.tick === match.tick - 1 && s.alpha <= match.alpha && s.alpha > .9))
+          return new Set(cycle.map(p => p.index)).size === 12 && hasContinuousAction(cycle, 12) && contactDraw
+        }))
+        const pass = trusted && complete
+        attempts.push({ trace, time: initial, trusted, pass, swipes: swipes.length,
+          aimedSwipes: requestedSwipes.length, swipeTrace: requestedSwipes, releases, candidates })
+        if (pass) {
+          await page.screenshot({ path: `${output}/${profile}.png` })
+          passing = { trace, distinctFrames: 12 }
+        }
+      } catch (error) {
+        attempts.push({ error: String(error) })
+      } finally { await context.close() }
+    }
+    results.push({ profile, pass: !!passing && errors.length === 0, attempts, errors, distinctFrames: passing?.distinctFrames ?? 0 })
+    console.log(JSON.stringify({ profile, pass: !!passing, attempts: attempts.map(a =>
+      ({ frames: a.trace?.length, aimedSwipes: a.aimedSwipes, releases: a.releases?.length, assets: a.candidates?.length, trusted: a.trusted, error: a.error })), errors }))
+  }
+} finally {
+  await browser.close()
+  await writeFile(`${output}/report.json`, JSON.stringify({ provisional: true, ...checkout, results }, null, 2) + '\n')
+  const finalProof = await proveCanvasSource(target.origin, clip + 'manifest.json', checkout)
+  assert.equal(finalProof.manifestSHA256, manifestSHA256, 'Battle source changed during the run')
+  const records = results.map(r => ({
+    ...checkout, scene: 'battle-canvas', route: 'ordinary', hero, profile: r.profile, action: 'basic',
+    direction: heading, pass: r.pass, distinctFrames: r.distinctFrames,
+    wholeFrame: r.pass, controlsVerified: r.pass, sourceVerified: r.pass, manifestSHA256, continuousAction: r.pass,
+  }))
+  await writeFile(`${output}/progress-evidence.json`, JSON.stringify(records, null, 2) + '\n')
+}
+process.exitCode = results.every(r => r.pass) ? 0 : 1
+
+async function walkAway(page, context, touch, distance, heading) {
+  const origin = await page.evaluate(() => window.__test.position)
+  const length = Math.hypot(...heading)
+  const dx = -heading[0]/length, dy = -heading[1]/length
+  let release
+  try {
+    if (touch) {
+      const stick = await page.getByTestId('es2-stick').boundingBox()
+      assert.ok(stick)
+      const session = await context.newCDPSession(page)
+      release = async () => {
+        try { await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }) } finally { await session.detach() }
+      }
+      await session.send('Input.dispatchTouchEvent', { type:'touchStart',
+        touchPoints:[{id:0, x:stick.x+stick.width*(.5+.38*dx), y:stick.y+stick.height*(.5+.38*dy)}] })
+    } else {
+      const keys = [dx < 0 ? 'ArrowLeft' : dx > 0 ? 'ArrowRight' : null,
+        dy < 0 ? 'ArrowUp' : dy > 0 ? 'ArrowDown' : null].filter(Boolean)
+      release = async () => { for (const key of keys) await page.keyboard.up(key) }
+      for (const key of keys) await page.keyboard.down(key)
+    }
+    await page.waitForFunction(({ origin, distance, dx, dy }) => {
+      const p = window.__test.position
+      return window.__test.mode !== 'play' || (p.x-origin.x)*dx+(p.y-origin.y)*dy >= distance
+    }, { origin, distance, dx, dy }, { timeout:5500 }).catch(error => { if (error.name !== 'TimeoutError') throw error })
+  } finally { await release?.() }
+}

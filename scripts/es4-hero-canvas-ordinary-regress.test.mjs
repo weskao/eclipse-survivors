@@ -37,9 +37,14 @@ test('labels unimplemented ordinary runners and never substitutes a different he
   const cases = planOrdinaryCases([clip('wizard','idle','ne',8),clip('wizard','q','ne',12),
     clip('wizard','death','s',8),clip('wizard','victory','s',8),clip('ranger','basic','s',12),
     clip('knight','dash','n',6)])
-  assert.equal(cases.filter(x=>x.skip).length, 3)
+  assert.equal(cases.filter(x=>x.skip).length, 2)
   const dash = cases.find(e => e.action === 'dash')
   const death = cases.find(e => e.action === 'death')
+  const basic = cases.find(e => e.action === 'basic')
+  assert.equal(basic.env.ES4_CANVAS_BASIC_HERO,'ranger')
+  assert.equal(basic.env.ES4_CANVAS_BASIC_DIRECTION,'s')
+  assert.match(basic.script,/es4-hero-canvas-basic-browser/)
+  assert.match(basic.manifest,/ranger\/basic-s/)
   const q = cases.find(e => e.action === 'q')
   assert.equal(dash.env.ES4_CANVAS_DASH_DIRECTION,'n')
   assert.equal(death.env.ES4_CANVAS_DEATH_HERO,'wizard')
@@ -71,4 +76,21 @@ test('failed retries resolve the latest exact case, not old sources or passed ev
   assert.throws(() => failedCasesForReplay(cases, { ...old, url: old.url + '?es4HeroRigQa=1' }), /ordinary Battle/)
   assert.throws(() => failedCasesForReplay(cases, { ...old, results: [old.results[0], old.results[0]] }), /Duplicate failed/)
   assert.throws(() => failedCasesForReplay(cases, { ...old, results: [{ ...old.results[0], direction:'nw2' }] }), /exact Battle case/)
+})
+
+test('every roster role and exact heading resolves to its own native basic proof', () => {
+  const fixtures = [
+    clip('knight','basic','s',12), clip('knight','basic','w',12), clip('ranger','basic','ne',12),
+    clip('wizard','basic','n',12), clip('shadowblade','basic','se',12),
+    clip('spirit-summoner','basic','sw',12), clip('crimson-paladin','basic','e',12),
+  ]
+  const cases = planOrdinaryCases(fixtures)
+  assert.equal(cases.length, fixtures.length)
+  for (const entry of cases) {
+    assert.equal(entry.skip, undefined)
+    assert.equal(entry.env.ES4_CANVAS_BASIC_HERO, entry.hero)
+    assert.equal(entry.env.ES4_CANVAS_BASIC_DIRECTION, entry.direction)
+    assert.ok(entry.manifest.endsWith('/'+entry.hero+'/basic-'+entry.direction+'/manifest.json'))
+    assert.equal(entry.script.includes('knight-basic'), entry.hero === 'knight' && entry.direction === 's')
+  }
 })

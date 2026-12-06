@@ -11,7 +11,7 @@ const roster = ['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 
 const compass = ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne']
 const counts = { idle: 8, run: 10, basic: 12, q: 12, dash: 6, hurt: 4, death: 8, victory: 8 }
 const scripts = {
-  idle: 'review', run: 'run', basic: 'knight-basic', q: 'paladin-q', dash: 'dash', hurt: 'hurt', death: 'death',
+  idle: 'review', run: 'run', basic: 'basic', q: 'paladin-q', dash: 'dash', hurt: 'hurt', death: 'death',
 }
 const caseKey = ({ hero, action, direction }) => `${hero}-${action}-${direction}`
 const root = 'docs/art-review/es4-hero-canvas'
@@ -62,7 +62,6 @@ export function planOrdinaryCases(manifests, { heroes = roster, actions = Object
     actions.includes(action) && directions.includes(direction)).map(entry => {
     const { action, hero, direction } = entry
     const supported = action === 'idle' ? direction === 's'
-      : action === 'basic' ? hero === 'knight' && direction === 's'
       : Object.hasOwn(scripts, action)
     if (!supported) return { ...entry, skip: 'No ordinary runner for this exact action/facing yet' }
     const env = action === 'idle' ? { ES4_CANVAS_HEROES: hero, ES4_CANVAS_REQUIRE_ORDINARY_LOOP: '1' }
@@ -71,8 +70,12 @@ export function planOrdinaryCases(manifests, { heroes = roster, actions = Object
       : action === 'dash' ? { ES4_CANVAS_DASH_HERO: hero, ES4_CANVAS_DASH_DIRECTION: direction }
       : action === 'hurt' ? { ES4_CANVAS_HURT_HERO: hero, ES4_CANVAS_HURT_DIRECTION: direction }
       : action === 'q' ? { ES4_CANVAS_Q_HERO: hero, ES4_CANVAS_Q_DIRECTION: direction }
+      : action === 'basic' ? { ES4_CANVAS_BASIC_HERO: hero, ES4_CANVAS_BASIC_DIRECTION: direction }
       : action === 'death' ? { ES4_CANVAS_DEATH_HERO: hero, ES4_CANVAS_DEATH_DIRECTION: direction } : {}
-    return { ...entry, script: `scripts/es4-hero-canvas-${scripts[action]}-browser.mjs`, env }
+    // Keep the proven, narrower Knight South default; new cases use the
+    // roster-aware runner and must show this exact source and real strike.
+    const runner = action === 'basic' && hero === 'knight' && direction === 's' ? 'knight-basic' : scripts[action]
+    return { ...entry, script: `scripts/es4-hero-canvas-${runner}-browser.mjs`, env }
   }).sort((a, b) => caseKey(a).localeCompare(caseKey(b)))
 }
 
@@ -116,7 +119,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     let failed = 0, skipped = 0
     for (const item of cases) {
       if (item.skip) { skipped++; results.push({ ...item, status: 'skipped' }); continue }
-      const child = spawnSync(process.execPath, [item.script], { encoding: 'utf8', timeout: 420000, maxBuffer: 12 * 1024 * 1024,
+      const child = spawnSync(process.execPath, [item.script], { encoding: 'utf8', timeout: item.action === 'basic' ? 600000 : 420000, maxBuffer: 12 * 1024 * 1024,
         env: { ...baseEnv, ...item.env, PREVIEW_URL: site.href } })
       const log = `${dir}/${caseKey(item)}.log`
       writeFileSync(log, [child.stdout, child.stderr, child.error?.message].filter(Boolean).join('\n'))
