@@ -31,24 +31,25 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def arrange(clips):
+def arrange(clips, gutter=GUTTER):
     """Two consecutive frames per page, with pixel-exact cropped RGBA tiles."""
+    require(type(gutter) is int and gutter in (2, GUTTER), "page gutter must be 2 or 3 pixels")
     decoded = 0
     sheets = []
     for offset in range(0, len(clips), 2):
         tiles = clips[offset:offset + 2]
-        width = sum(image.width for image, _, _ in tiles) + GUTTER * (len(tiles) + 1)
-        height = max(image.height for image, _, _ in tiles) + GUTTER * 2
+        width = sum(image.width for image, _, _ in tiles) + gutter * (len(tiles) + 1)
+        height = max(image.height for image, _, _ in tiles) + gutter * 2
         require(max(width, height) <= PAGE_LIMIT, "review page exceeds texture dimensions")
         decoded += width * height * 4
         canvas = Image.new("RGBA", (width, height))
-        x, y = GUTTER, GUTTER
+        x, y = gutter, gutter
         frames = []
         for image, anchor, provenance in tiles:
             canvas.paste(image, (x, y))
             frames.append({"page": len(sheets), "rect": [x, y, image.width, image.height],
                            "anchor": anchor, "provenance": provenance})
-            x += image.width + GUTTER
+            x += image.width + gutter
         sheets.append((canvas, frames))
     require(decoded <= DECODED_LIMIT, "review clips exceed 12 MiB decoded RGBA")
     return sheets, decoded
@@ -114,7 +115,8 @@ def pack(spec, output, encoder):
                       "sourceCrop": [x+l, y+t, r-l, b-t], "paintedSHA256": painted}
         clips.append((image, anchor, provenance))
 
-    sheets, decoded = arrange(clips)
+    gutter = spec.get("pageGutter", GUTTER)
+    sheets, decoded = arrange(clips, gutter)
     output.parent.mkdir(parents=True, exist_ok=True)
     # Stage and verify the entire candidate before replacing no previous files.
     with tempfile.TemporaryDirectory(prefix="canvas-hero-", dir=output.parent) as temp:
@@ -137,7 +139,7 @@ def pack(spec, output, encoder):
         manifest = {"version": 1, "status": "QA_PENDING", "heroId": spec["heroId"],
                     "pose": pose, "direction": direction, "scale": scale,
                     "canonicalBattleArtSHA256": spec["referenceSha256"],
-                    "decodedRGBABytes": decoded, "pages": pages, "frames": frames}
+                    "decodedRGBABytes": decoded, "pageGutter": gutter, "pages": pages, "frames": frames}
         (stage / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
         stage.rename(output)
 

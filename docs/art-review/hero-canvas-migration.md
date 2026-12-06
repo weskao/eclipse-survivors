@@ -251,3 +251,14 @@ Use `ES4_CANVAS_HURT_HERO=spirit-summoner` and
 `ES4_CANVAS_HURT_DIRECTION=se` with the real-hit browser script to check it
 after real damage in ordinary Battle. The checker also verifies exactly one
 passive layer per authored body paint.
+
+Wizard's South hit reaction uses four intact native cels based on the
+ordinary hooded wizard, with the same staff hand and separately painted
+gameplay effects. Measured hood-to-sole height is about 138–140 CSS pixels,
+compared with about 139–141 on the ordinary South idle bodies. The slightly
+flared cloth changes the outline without changing the common ground
+anchor, the combat camera, or any gameplay timing. Its lossless pack uses
+a two-pixel transparent gutter instead of the default three to stay within
+the existing 4.5 MiB hurt limit without clipping or resizing the native
+body pixels. Use `ES4_CANVAS_HURT_HERO=wizard` with the ordinary real-hit
+browser script.

@@ -28,6 +28,19 @@ class TestCanvasPagePacking(unittest.TestCase):
                 self.assertEqual(frame["provenance"], provenance)
                 self.assertEqual(image.crop((x, y, x + width, y + height)).tobytes(), tile.tobytes())
 
+    def test_tighter_page_keeps_a_two_pixel_transparent_gap_without_changing_art(self):
+        image = Image.new("RGBA", (12, 19), (80, 60, 125, 151))
+        tiles = [(image, [5, 17], {})] * 2
+        sheets, decoded = arrange(tiles, 2)
+        page, authored = sheets[0]
+        self.assertEqual(decoded, 30 * 23 * 4)
+        self.assertEqual(authored[0]["rect"], [2, 2, 12, 19])
+        self.assertEqual(authored[1]["rect"], [16, 2, 12, 19])
+        self.assertIsNone(page.crop((14, 0, 16, 23)).getchannel("A").getbbox())
+        self.assertEqual(page.crop((16, 2, 28, 21)).tobytes(), image.tobytes())
+        with self.assertRaisesRegex(ValueError, "page gutter"):
+            arrange(tiles, 1)
+
     def test_refuses_one_oversized_page_and_individually_valid_but_unbounded_set(self):
         with self.assertRaisesRegex(ValueError, "texture dimensions"):
             arrange([(Image.new("RGBA", (640, 400)), [10, 15], {})] * 2)
