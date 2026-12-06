@@ -10,7 +10,11 @@ assert.ok(['http:', 'https:'].includes(target.protocol) &&
 const { origin } = target
 target.searchParams.set('es4HeroCanvasQa', '1')
 target.searchParams.set('heroActiveVideoQa', '1')
-const out='artifacts/es4-hero-canvas-review'
+const roster = ['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin']
+const heroes = process.env.ES4_CANVAS_HEROES?.split(',') ?? roster
+assert.ok(heroes.length > 0 && new Set(heroes).size === heroes.length &&
+  heroes.every(id => roster.includes(id)), 'Select only distinct roster IDs')
+const out = 'artifacts/es4-hero-canvas-review' + (heroes.length < roster.length ? '-' + heroes.join('-') : '')
 await mkdir(out,{recursive:true})
 const browser = await chromium.launch({
   executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined,
@@ -20,7 +24,7 @@ const browser = await chromium.launch({
 const outcomes=[]
 try{
  for(const device of [{name:'desktop',viewport:{width:1200,height:800},deviceScaleFactor:1},{name:'portrait',viewport:{width:402,height:874},deviceScaleFactor:3,hasTouch:true,isMobile:true}]){
-  for(const hero of ['knight','ranger','wizard']){
+  for(const hero of heroes){
    const {name,...options}=device
    const ctx=await browser.newContext(options)
    const label=hero+'-'+name

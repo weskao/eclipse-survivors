@@ -15,7 +15,7 @@ GUTTER = 3
 ALPHA_FLOOR = 5
 PAGE_LIMIT = 1280
 DECODED_LIMIT = 12 * 1024 ** 2
-HEROES = {"knight", "ranger", "wizard"}
+HEROES = {"knight", "ranger", "wizard", "shadowblade", "spirit-summoner", "crimson-paladin"}
 ALPHA_THRESHOLD = [255 if value > ALPHA_FLOOR else 0 for value in range(256)]
 
 

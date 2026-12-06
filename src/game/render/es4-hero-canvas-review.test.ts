@@ -1,3 +1,4 @@
+import type { HeroId } from '../types'
 import { describe, expect, it, vi } from 'vitest'
 import type { HeroAnimation } from './animation'
 import { createHeroCanvasReview } from './es4-hero-canvas-review'
@@ -93,7 +94,7 @@ describe('DEV exact whole-frame Canvas review', () => {
     old.resolve(manifest())
     await settle()
     expect(loadPage.mock.calls).toHaveLength(2)
-    expect(review.draw(ctx, 'shadowblade', idle, 0, 0)).toBe(false)
+    expect(review.draw(ctx, 'unsupported' as HeroId, idle, 0, 0)).toBe(false)
     expect(begun[1]?.aborted).toBe(true)
     newPage.resolve(fakeImage())
     await settle()

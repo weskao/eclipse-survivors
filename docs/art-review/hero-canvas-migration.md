@@ -76,10 +76,10 @@ that needs a new source. Raw alpha bottoms are only proxies, not anatomical
 foot anchors. The audit never edits source pixels and never approves identity,
 handedness, silhouette, or motion.
 
-### Classic South idle candidate in the Battle Scene
+### Six South idle candidates in the Battle Scene
 
-Start `make dev`, then open `/?es4HeroCanvasQa=1`. Select Knight, Ranger, or
-Wizard, start an expedition, move south and let go. Once all four pages
+Start `make dev`, then open `/?es4HeroCanvasQa=1`. Select any of the six heroes,
+start an expedition, move south and let go. Once all four pages
 decode, the existing actor pass draws that hero's eight intact south-idle
 frames with measured feet anchors and one uniform source-to-Battle scale.
 Other facings, actions, and failed loads keep their existing drawing path.
@@ -102,3 +102,11 @@ coordinates on Chromium desktop and portrait. The DEV fixture only suppresses
 the enemy interruptions during idle sampling. Movement and facing still use
 the player's keyboard or touch controls. Browser evidence is provisional; it
 does not approve the art, phone hardware coverage, or any other action.
+
+Initial South idle review inventory: six heroes, eight drawings each. The
+art remains provisional even after all desktop and portrait playback cases
+pass. Compare the new grounded Knight/Ranger silhouettes against the real
+legacy renderer (not just their portraits); for the staff users, separately
+verify that original magic/readability cues are retained as game-owned
+overlays rather than painted twice. Do not count any South idle clip as
+released until those visual comparisons pass.

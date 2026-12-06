@@ -1,0 +1,67 @@
+import { describe, expect, it, vi } from 'vitest'
+import { createHero, createState } from '../state'
+import { spawnMob } from '../spawn'
+import { createFakeCtx, fakeArtwork, fakeCanvasFactory } from './fakes'
+import { createRenderAssets, drawFrame } from './index'
+import type { HeroCanvasReview } from './es4-hero-canvas-review'
+
+function runningRanger() {
+  const state = createState()
+  state.heroId = state.choice = 'ranger'
+  state.hero = createHero('ranger')
+  state.hero.attack = state.hero.delay
+  state.mode = 'play'
+  state.W = 800
+  state.H = 600
+  const art = fakeArtwork(true)
+  const assets = createRenderAssets(art, fakeCanvasFactory().make)
+  assets.prefersReducedMotion = () => false
+  const painting = document.createElement('canvas')
+  const { ctx, drawn } = createFakeCtx()
+  const clear = vi.fn()
+  const draw = vi.fn<HeroCanvasReview['draw']>((context) => {
+    context.drawImage(painting, 0, 0)
+    return true
+  })
+  assets.canvasHeroReview = { draw, clear }
+  return { state, art, assets, painting, ctx, drawn, draw, clear }
+}
+
+describe('intact Canvas Battle ownership', () => {
+  it('never paints the legacy body over a successful Canvas crop, but restores it on a missing clip', () => {
+    const { state, assets, art, ctx, drawn, painting, draw } = runningRanger()
+    drawFrame(ctx, state, 1, assets)
+    expect(draw).toHaveBeenCalledExactlyOnceWith(ctx, 'ranger', expect.objectContaining({ pose: 'idle' }), 0, 0)
+    expect(drawn.filter(image => image === painting)).toHaveLength(1)
+    expect(drawn).not.toContain(art.ranger)
+
+    draw.mockReturnValue(false)
+    drawn.length = 0
+    drawFrame(ctx, state, 1, assets)
+    expect(drawn).not.toContain(painting)
+    expect(drawn).toContain(art.ranger)
+  })
+
+  it('keeps the original ranged preparation for a real target and clears on leaving or reduced motion', () => {
+    const { state, art, assets, ctx, drawn, draw, clear } = runningRanger()
+    spawnMob(state)
+    const target = state.mobs[0]!
+    target.x = state.hero!.x
+    target.y = state.hero!.y + 25
+    state.hero!.attack = .025
+    drawFrame(ctx, state, 1, assets)
+    expect(draw).not.toHaveBeenCalled()
+    expect(drawn).toContain(art.ranger)
+
+    assets.prefersReducedMotion = () => true
+    drawFrame(ctx, state, 1, assets)
+    expect(draw).not.toHaveBeenCalled()
+    expect(clear).toHaveBeenCalledTimes(1)
+
+    assets.prefersReducedMotion = () => false
+    state.mode = 'menu'
+    drawFrame(ctx, state, 1, assets)
+    expect(draw).not.toHaveBeenCalled()
+    expect(clear).toHaveBeenCalledTimes(2)
+  })
+})

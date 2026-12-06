@@ -2,7 +2,6 @@ import type { HeroId } from '../types'
 import type { HeroAnimation } from './animation'
 import type { Ctx2D } from './ctx'
 
-type ReviewHero = 'knight' | 'ranger' | 'wizard'
 type ReviewPage = { file: string; width: number; height: number }
 type ReviewFrame = {
   page: number
@@ -54,13 +53,15 @@ const browserIO: HeroCanvasReviewIO = {
   },
 }
 
-const isReviewHero = (hero: HeroId): hero is ReviewHero => hero === 'knight' || hero === 'ranger' || hero === 'wizard'
+const reviewHeroes: ReadonlySet<HeroId> = new Set([
+  'knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin',
+])
 const integer = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value)
 const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)
 const record = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
-function prepareClip(raw: unknown, heroId: ReviewHero): ReviewClip | undefined {
+function prepareClip(raw: unknown, heroId: HeroId): ReviewClip | undefined {
   if (!record(raw) || raw.version !== 1 || raw.status !== 'QA_PENDING' || raw.heroId !== heroId ||
       raw.pose !== 'idle' || raw.direction !== south || !finite(raw.scale) || raw.scale <= 0 || raw.scale > 1 / 3 ||
       !Array.isArray(raw.pages) || raw.pages.length < 1 || raw.pages.length > idleFrames ||
@@ -113,7 +114,7 @@ function frameIndex(anim: HeroAnimation): number | undefined {
 export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): HeroCanvasReview {
   type Ready = { clip: ReviewClip; images: readonly HTMLImageElement[] }
   type Attempt = { controller: AbortController; ready?: Ready }
-  type Selection = { heroId: ReviewHero; attempt?: Attempt }
+  type Selection = { heroId: HeroId; attempt?: Attempt }
   let selected: Selection | undefined
 
   function clear(): void {
@@ -152,7 +153,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
   return {
     clear,
     draw(ctx, heroId, anim, x, y) {
-      if (!isReviewHero(heroId) || anim.reducedMotion) {
+      if (!reviewHeroes.has(heroId) || anim.reducedMotion) {
         clear()
         return false
       }
