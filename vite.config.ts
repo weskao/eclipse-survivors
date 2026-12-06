@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { cpSync, readFileSync } from 'node:fs'
 import { relative, resolve } from 'node:path'
 import { defineConfig } from 'vitest/config'
@@ -73,6 +74,33 @@ else if (current.state.embers !== embers) {
   }
 }
 
+// Read-only, loopback-only receipt for the normal Battle evidence harness.
+const canvasEvidence = (): Plugin => ({
+  name: 'es4-canvas-evidence-revision',
+  apply: 'serve',
+  configureServer(server) {
+    server.middlewares.use((req, res, next) => {
+      if (req.method !== 'GET' || req.url !== '/__es4_canvas_evidence_v1.json') return next()
+      const loopback = ['127.0.0.1', '::1', '::ffff:127.0.0.1']
+      if (!loopback.includes(req.socket.remoteAddress ?? '')) {
+        res.statusCode = 404
+        return res.end()
+      }
+      res.setHeader('Cache-Control', 'no-store')
+      res.setHeader('Content-Type', 'application/json')
+      const git = (...args: string[]) =>
+        execFileSync('git', args, { cwd: server.config.root, encoding: 'utf8', timeout: 2000 }).trim()
+      try {
+        res.end(JSON.stringify({ format: 1, revision: git('rev-parse', 'HEAD'),
+          clean: git('status', '--porcelain') === '' }))
+      } catch {
+        res.statusCode = 503
+        res.end(JSON.stringify({ error: 'Battle checkout unavailable' }))
+      }
+    })
+  },
+})
+
 // A narrowly scoped cache worker, emitted only for production builds.
 const emitHallImageCache = (): Plugin => ({
   name: 'hall-image-cache',
@@ -85,7 +113,7 @@ const emitHallImageCache = (): Plugin => ({
 
 export default defineConfig({
   base: './',
-  plugins: [vue(), copyRootStatics(), devEmbers(), emitHallImageCache()],
+  plugins: [vue(), copyRootStatics(), devEmbers(), canvasEvidence(), emitHallImageCache()],
   define: { __APP_VERSION__: JSON.stringify(version) },
   build: { assetsInlineLimit: 0 },
   test: { environment: 'jsdom', setupFiles: ['./src/test-setup.ts'], include: ['src/**/*.test.ts', 'tests/**/*.test.ts'] },

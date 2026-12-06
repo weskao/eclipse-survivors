@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
+import { checkoutStamp, hasContinuousCycle, proveCanvasSource } from './es4-hero-canvas-evidence.mjs'
 // Gameplay inputs are real. The DEV fixture only suppresses enemy interruption
 // during the idle measurement; it does not set direction, phase or actor scale.
 const target = new URL(process.env.PREVIEW_URL ?? 'http://127.0.0.1:5173/')
@@ -14,10 +14,10 @@ if (isolated) {
   target.searchParams.set('es4HeroCanvasQa', '1')
   target.searchParams.set('heroActiveVideoQa', '1')
 }
-const requiredCels = isolated ? 8 : 1
-const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
-const revision = git('rev-parse', 'HEAD')
-const clean = git('status', '--porcelain') === ''
+const requireOrdinaryCycle = !isolated && process.env.ES4_CANVAS_REQUIRE_ORDINARY_LOOP === '1'
+const requiredCels = isolated || requireOrdinaryCycle ? 8 : 1
+const checkout = checkoutStamp()
+const { revision, clean } = checkout
 const roster = ['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin']
 const heroes = process.env.ES4_CANVAS_HEROES?.split(',') ?? roster
 assert.ok(heroes.length > 0 && new Set(heroes).size === heroes.length &&
@@ -43,6 +43,7 @@ try{
     const page=await ctx.newPage()
     await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort())
     const manifestPath = '/docs/art-review/es4-hero-canvas/' + hero + '/idle-s/manifest.json'
+    const proof = await proveCanvasSource(origin, manifestPath, checkout)
     const isManifest = url => url.origin === origin && url.pathname === manifestPath
     // The input will exercise the ordinary render path while the first
     // exact-facing request is held. Release it after the paired baseline image.
@@ -134,10 +135,12 @@ try{
       await page.waitForFunction(cels => new Set(window.intact.map(s => s.src + '#' + s.args.slice(0, 4))).size >= cels,
         requiredCels, { timeout: 9000 })
     }
+    if (requireOrdinaryCycle) await page.waitForTimeout(1100)
     const { draws, cosmetics } = await page.evaluate(() => ({ draws: window.intact, cosmetics: window.idleCosmetics }))
-    const manifest=await page.evaluate(async id=>await (await fetch('/docs/art-review/es4-hero-canvas/'+id+'/idle-s/manifest.json')).json(),hero)
+    const { manifest, manifestSHA256 } = await proveCanvasSource(origin, manifestPath, checkout)
+    assert.equal(manifestSHA256, proof.manifestSHA256, 'Battle capture source changed during play')
     const cropIds=new Map(manifest.frames.map((frame,i)=>[manifest.pages[frame.page].file+'#'+frame.rect,i]))
-    const ordered=[]
+    const ordered=[], trace=[]
     const ticks=new Set()
     for(const {src,args,tick} of draws){
      assert.ok(src.includes('/'+hero+'/idle-s/'))
@@ -146,6 +149,7 @@ try{
      const index=cropIds.get(new URL(src).pathname.split('/').at(-1)+'#'+args.slice(0,4))
      assert.ok(index!==undefined,'frame must match an exact manifest asset and source rectangle')
      if(ordered.at(-1)!==index)ordered.push(index)
+     trace.push({ tick, index })
      const {anchor,rect}=manifest.frames[index], k=manifest.scale
      for(const [actual,planned] of args.slice(4).map((v,i)=>[v,[-anchor[0]*k,4-anchor[1]*k,rect[2]*k,rect[3]*k][i]]))
       assert.ok(Math.abs(actual-planned)<1e-5,'authored frame preserves the exact ground contact and uniform scale')
@@ -153,6 +157,8 @@ try{
     assert.ok(new Set(ordered).size >= requiredCels, 'The ordinary Battle plays distinct exact frame crops')
     if (isolated) assert.ok(ordered.slice(1).every((v,i)=>v===(ordered[i]+1)%8),
       'All eight authored frames cycle in order without enemy interruption')
+    const continuousLoop = hasContinuousCycle(trace, 8)
+    if (requireOrdinaryCycle) assert.ok(continuousLoop, 'No uninterrupted ordinary idle cycle before combat or input changed the clip')
     const cosmeticFiles = new Set((manifest.cosmetics ?? []).map(effect => effect.file))
     assert.ok(cosmetics.every(sample => cosmeticFiles.has(sample.file)), 'No unrelated cosmetic drew')
     for (const effect of manifest.cosmetics ?? []) {
@@ -172,7 +178,7 @@ try{
     }
     await page.screenshot({path:out+'/'+label+'-candidate.png'})
     assert.deepEqual(errors,[])
-    outcomes.push({label,hero,profile:name,pass:true,ordered,samples:draws.length})
+    outcomes.push({label,hero,profile:name,pass:true,ordered,samples:draws.length, manifestSHA256, continuousLoop, sourceVerified:true})
    }catch(e){outcomes.push({label,hero,profile:name,pass:false,reason:e.stack,errors})}
    finally{releaseManifest?.();console.log(JSON.stringify(outcomes.at(-1)));await ctx.close()}
   }
@@ -180,12 +186,13 @@ try{
 } finally {
   await browser.close()
   await writeFile(out + '/report.json', JSON.stringify({ provisional: true, profileEngine: 'Chromium',
-    revision, clean, isolated, cases: outcomes }, null, 2) + '\n')
+    revision, clean, isolated, requireOrdinaryCycle, cases: outcomes }, null, 2) + '\n')
   const records = outcomes.map(result => ({
     revision, clean, scene: 'battle-canvas', route: isolated ? 'idle-isolation' : 'ordinary',
     hero: result.hero, profile: result.profile, action: 'idle', direction: 's', pass: result.pass,
     distinctFrames: new Set(result.ordered ?? []).size,
-    wholeFrame: result.pass, controlsVerified: result.pass,
+    wholeFrame: result.pass, controlsVerified: result.pass, sourceVerified: result.sourceVerified ?? false,
+    manifestSHA256: result.manifestSHA256, continuousLoop: result.continuousLoop ?? false,
   }))
   await writeFile(out + '/progress-evidence.json', JSON.stringify(records, null, 2) + '\n')
 }

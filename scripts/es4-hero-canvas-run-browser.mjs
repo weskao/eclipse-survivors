@@ -1,17 +1,17 @@
 /** Exercise the new ten-cel run through the ordinary Battle page with no QA flags. */
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
+import { checkoutStamp, hasContinuousCycle, proveCanvasSource } from './es4-hero-canvas-evidence.mjs'
 
 const site = new URL(process.env.PREVIEW_URL ?? 'http://127.0.0.1:5173/')
 assert.ok(['http:', 'https:'].includes(site.protocol) &&
   ['127.0.0.1', 'localhost', '[::1]'].includes(site.hostname) &&
   !site.search && !site.hash && !site.username && !site.password)
 const hero = process.env.ES4_CANVAS_RUN_HERO ?? 'crimson-paladin'
-const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
-const revision = git('rev-parse', 'HEAD')
-const clean = git('status', '--porcelain') === ''
+const checkout = checkoutStamp()
+const { revision, clean } = checkout
+const requireOrdinaryCycle = process.env.ES4_CANVAS_REQUIRE_ORDINARY_LOOP === '1'
 assert.ok(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'].includes(hero))
 const path = '/docs/art-review/es4-hero-canvas/' + hero + '/run-s/'
 const output = 'artifacts/es4-hero-canvas-run-' + hero
@@ -30,6 +30,7 @@ try {
     })
     const errors = []
     try {
+      const proof = await proveCanvasSource(site.origin, path + 'manifest.json', checkout)
       const page = await context.newPage()
       await page.route('**/*', route => new URL(route.request().url()).origin === site.origin
         ? route.continue() : route.abort())
@@ -78,13 +79,14 @@ try {
         }
         await page.waitForFunction(() => new Set(window.__heroCanvasRunDraws.map(sample =>
           sample.page + ':' + sample.args.slice(0, 4).join(','))).size === 10, null, { timeout: 22000 })
+        if (requireOrdinaryCycle) await page.waitForTimeout(1000)
         await page.screenshot({ path: `${output}/${name}.png` })
       } finally { await stop?.() }
 
-      const { manifest, draws } = await page.evaluate(async route => ({
-        manifest: await (await fetch(route + 'manifest.json')).json(), draws: window.__heroCanvasRunDraws,
-      }), path)
-      const observed = new Set(), frames = new Set()
+      const draws = await page.evaluate(() => window.__heroCanvasRunDraws)
+      const { manifest, manifestSHA256 } = await proveCanvasSource(site.origin, path + 'manifest.json', checkout)
+      assert.equal(manifestSHA256, proof.manifestSHA256, 'Battle capture source changed during play')
+      const observed = new Set(), frames = new Set(), trace = []
       for (const { page: file, args, frame } of draws) {
         const index = manifest.frames.findIndex(entry => manifest.pages[entry.page].file === file &&
           entry.rect.every((value, i) => value === args[i]))
@@ -92,14 +94,17 @@ try {
         assert.ok(!frames.has(frame), 'A single full-body draw per game frame')
         observed.add(index)
         frames.add(frame)
+        trace.push({ tick: frame, index })
         const { anchor, rect } = manifest.frames[index], scale = manifest.scale
         const expected = [-anchor[0] * scale, 4 - anchor[1] * scale, rect[2] * scale, rect[3] * scale]
         assert.ok(expected.every((value, i) => Math.abs(value - args[i + 4]) < 1e-5),
           'Single scale and unchanged authored ground anchor')
       }
       assert.equal(observed.size, 10)
+      const continuousLoop = hasContinuousCycle(trace, 10)
+      if (requireOrdinaryCycle) assert.ok(continuousLoop, 'No uninterrupted ordinary run cycle before combat or input changed the clip')
       assert.deepEqual(errors, [])
-      results.push({ name, pass: true, cels: observed.size, sampleCount: draws.length })
+      results.push({ name, pass: true, cels: observed.size, sampleCount: draws.length, manifestSHA256, continuousLoop, sourceVerified: true })
     } catch (error) {
       results.push({ name, pass: false, error: String(error), errors })
     } finally {
@@ -109,11 +114,12 @@ try {
   }
 } finally {
   await browser.close()
-  await writeFile(`${output}/report.json`, JSON.stringify({ provisional: true, hero, revision, clean, results }, null, 2) + '\n')
+  await writeFile(`${output}/report.json`, JSON.stringify({ provisional: true, hero, revision, clean, requireOrdinaryCycle, results }, null, 2) + '\n')
   const records = results.map(result => ({
     revision, clean, scene: 'battle-canvas', route: 'ordinary', hero, profile: result.name,
     action: 'run', direction: 's', pass: result.pass, distinctFrames: result.cels ?? 0,
-    wholeFrame: result.pass, controlsVerified: result.pass,
+    wholeFrame: result.pass, controlsVerified: result.pass, sourceVerified: result.sourceVerified ?? false,
+    manifestSHA256: result.manifestSHA256, continuousLoop: result.continuousLoop ?? false,
   }))
   await writeFile(`${output}/progress-evidence.json`, JSON.stringify(records, null, 2) + '\n')
 }

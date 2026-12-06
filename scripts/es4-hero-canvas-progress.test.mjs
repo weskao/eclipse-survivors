@@ -4,7 +4,7 @@ import { heroCanvasProgress } from './es4-hero-canvas-progress.mjs'
 
 const revision='a'.repeat(40)
 const proof = (overrides = {}) => ({
-  revision, clean:true, scene:'battle-canvas', route:'ordinary', hero:'knight', direction:'s',
+  revision, clean:true, sourceVerified:true, scene:'battle-canvas', route:'ordinary', hero:'knight', direction:'s',
   action:'run', profile:'desktop', distinctFrames:10, pass:true,
   wholeFrame:true, controlsVerified:true, ...overrides,
 })
@@ -40,10 +40,20 @@ test('rejects older revisions, dirty work, skeleton states and incomplete clips'
   assert.equal(result.ordinaryBattleObserved.slots, 1)
 })
 
-test('cannot call a clip formally accepted without all actual gates', () => {
-  const accepted = { artApproved:true, neutralAndActionContinuityVerified:true, physicalProfileVerified:true }
-  assert.equal(heroCanvasProgress(revision, [proof(accepted), proof({ ...accepted, profile:'portrait' })]).formallyAccepted.slots, 1)
-  assert.equal(heroCanvasProgress(revision, [proof(accepted), proof({ ...accepted, profile:'portrait', physicalProfileVerified:false })]).formallyAccepted.slots, 0)
+test('cannot call a clip formally accepted without independent paired review', () => {
+  const manifestSHA256 = 'c'.repeat(64)
+  const makeCapture = profile => proof({ manifestSHA256, continuousLoop: true, profile })
+  const desktop = makeCapture('desktop'), portrait = makeCapture('portrait')
+  const pair = [desktop, portrait]
+  const reviews = pair.map(r => ({
+    ...r, kind: 'canvas-clip-review', deviceClass: 'physical', device: 'Reviewed device',
+    deviceEvidenceRef: 'review:actual-device', visualEvidenceRef: 'review:visual-pair',
+    reviewer: 'Tester', reviewedAt: '2026-12-06T13:00:00Z', identityMatches: true,
+    scaleAndAnchorsMatch: true, motionAndActionContinuity: true, noDuplicateBodyOrEffects: true,
+  }))
+  assert.equal(heroCanvasProgress(revision, pair, reviews).formallyAccepted.slots, 1)
+  assert.equal(heroCanvasProgress(revision, pair, reviews.slice(0, 1)).formallyAccepted.slots, 0)
+  assert.equal(heroCanvasProgress(revision, [desktop, { ...portrait, continuousLoop: false }], reviews).formallyAccepted.slots, 0)
 })
 
 test('authoritative failure dominates stale success for the same profile', () => {

@@ -1,6 +1,7 @@
 /** Merge positive, exact-revision Battle evidence into the six-hero progress ledger. */
 import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
+import { collectAcceptedReviews, confirmsArtAcceptance } from './es4-hero-canvas-acceptance.mjs'
 
 const roster = new Set(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'])
 const directions = new Set(['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne'])
@@ -10,12 +11,13 @@ const total = roster.size * directions.size * Object.keys(clips).length
 const metric = slots => ({ slots, total, percent: Number((slots / total * 100).toFixed(2)) })
 
 /** Inputs are explicit evidence for the same source/code revision, not source inventory. */
-export function heroCanvasProgress(revision, records) {
+export function heroCanvasProgress(revision, records, reviews = []) {
   if (!/^[0-9a-f]{40}$/.test(revision))
     throw new TypeError('Progress requires a full Git revision')
   const clipsByKey = new Map()
+  const approvals = collectAcceptedReviews(reviews)
   for (const r of records) {
-    if (!r || r.revision !== revision || r.clean !== true || r.scene !== 'battle-canvas' ||
+    if (!r || r.revision !== revision || r.clean !== true || r.sourceVerified !== true || r.scene !== 'battle-canvas' ||
         (r.route !== 'ordinary' && !(r.route === 'idle-isolation' && r.action === 'idle')) ||
         !roster.has(r.hero) || !directions.has(r.direction) || !Object.hasOwn(clips, r.action) ||
         !profiles.includes(r.profile) || !Number.isInteger(r.distinctFrames)) continue
@@ -32,8 +34,7 @@ export function heroCanvasProgress(revision, records) {
     const fullLoop = r.distinctFrames === clips[r.action] && r.wholeFrame === true && r.controlsVerified === true
     evidence.fullLoop ||= fullLoop
     evidence.ordinary ||= r.route === 'ordinary' && r.wholeFrame === true && r.controlsVerified === true
-    evidence.accepted ||= fullLoop && r.route === 'ordinary' && r.artApproved === true &&
-      r.neutralAndActionContinuityVerified === true && r.physicalProfileVerified === true
+    evidence.accepted ||= fullLoop && confirmsArtAcceptance(r, approvals)
   }
   const matched = field => [...clipsByKey.values()].filter(byProfile =>
     profiles.every(profile => byProfile.get(profile)?.[field] && !byProfile.get(profile)?.blocked)).length
@@ -49,5 +50,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const [revision, ...paths] = process.argv.slice(2)
   if (!paths.length) throw new TypeError('Usage: node scripts/es4-hero-canvas-progress.mjs <revision> <evidence.json> […]')
   const items = paths.flatMap(path => JSON.parse(readFileSync(path, 'utf8')))
-  console.log(JSON.stringify(heroCanvasProgress(revision, items), null, 2))
+  const reviews = items.filter(item => item?.kind === 'canvas-clip-review')
+  console.log(JSON.stringify(heroCanvasProgress(revision, items, reviews), null, 2))
 }
