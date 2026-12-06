@@ -39,7 +39,10 @@ const summonerSoutheastHurt: ClipSpec = { folder: 'hurt-se', pose: 'hurt', direc
 const summonerSouthHurt: ClipSpec = { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 }
 const hurtByHero: Partial<Record<HeroId, readonly ClipSpec[]>> = {
   'spirit-summoner': [summonerSoutheastHurt, summonerSouthHurt],
-  knight: [{ folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 }],
+  knight: [
+    { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
+    { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
+  ],
   wizard: [{ folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 }],
   ranger: [{ folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 }],
   shadowblade: [
@@ -58,7 +61,7 @@ function hurtInDirection(hero: HeroId, direction: number): ClipSpec | undefined 
 
 const southDash: ClipSpec = { folder: 'dash-s', pose: 'dash', direction: south, frames: 6, clearance: 36 }
 const southDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'crimson-paladin', 'shadowblade', 'wizard', 'spirit-summoner', 'ranger'])
-const southRunHeroes: ReadonlySet<HeroId> = new Set(['knight', 'ranger', 'wizard', 'spirit-summoner', 'crimson-paladin'])
+const southRunHeroes: ReadonlySet<HeroId> = new Set(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'])
 
 function selectClip(hero: HeroId, anim: HeroAnimation, idleDirection: number, dashDirection?: number): ClipSpec | undefined {
   if (anim.special) return hero === 'crimson-paladin' && anim.pose === 'cast' && anim.direction === east
