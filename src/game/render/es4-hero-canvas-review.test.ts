@@ -300,7 +300,7 @@ describe('exact Crimson Paladin South run', () => {
     const { ctx, drawn } = createFakeCtx()
     const paint = vi.spyOn(ctx, 'drawImage')
     expect(review.draw(ctx, 'shadowblade', pose, 0, 0)).toBe(false)
-    expect(loadManifest).not.toHaveBeenCalled()
+    expect(loadManifest.mock.calls.some(([url]) => url.includes('/shadowblade/run-s/'))).toBe(false)
     expect(review.draw(ctx, 'crimson-paladin', pose, 0, 0)).toBe(false)
     await settle()
     for (let index = 0; index < 10; index++)

@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "shadowblade",
+  "pose": "hurt",
+  "direction": 2,
+  "scale": 0.224,
+  "canonicalBattleArtSHA256": "31d59cd698560cda6a3913b58b8ae6e0ffb9cf99043028b77a7d8b68cca94a45",
+  "decodedRGBABytes": 4517040,
+  "pageGutter": 3,
+  "outerAlphaFloor": 5,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 976,
+      "height": 580,
+      "sha256": "775a37079233db9a6e02572b6998c45eca557fab5a90b1245e9b512ccd88a2fe"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 971,
+      "height": 580,
+      "sha256": "28abe200e3d59e0e2ce49ab2bb2d594c6aa6344f5e72aef83b4c28f8f2593210"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        3,
+        3,
+        471,
+        574
+      ],
+      "anchor": [
+        258,
+        572
+      ],
+      "provenance": {
+        "sourceFile": "exec-93666a1e-bc03-4105-8654-5b0b3770a8d8.png",
+        "sourceSHA256": "a2fd20b1c655f6262bb6e88d53d100d15dda1569e23f7f89aadae28f80110908",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          64,
+          11,
+          471,
+          574
+        ],
+        "paintedSHA256": "92dcdb9f19d8a93782fb9866c511b7783a290d06b258839fe27f671b8aed485a"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        477,
+        3,
+        496,
+        574
+      ],
+      "anchor": [
+        273,
+        572
+      ],
+      "provenance": {
+        "sourceFile": "exec-93666a1e-bc03-4105-8654-5b0b3770a8d8.png",
+        "sourceSHA256": "a2fd20b1c655f6262bb6e88d53d100d15dda1569e23f7f89aadae28f80110908",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          675,
+          10,
+          496,
+          574
+        ],
+        "paintedSHA256": "b83dea0f00688e6d0e33fa4ccc3ce205549c4c41c8d0085d7eab2216e5f5c89f"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        3,
+        3,
+        478,
+        574
+      ],
+      "anchor": [
+        260,
+        572
+      ],
+      "provenance": {
+        "sourceFile": "exec-93666a1e-bc03-4105-8654-5b0b3770a8d8.png",
+        "sourceSHA256": "a2fd20b1c655f6262bb6e88d53d100d15dda1569e23f7f89aadae28f80110908",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          62,
+          639,
+          478,
+          574
+        ],
+        "paintedSHA256": "b2df0b38fe2586549e60ab6ebec8cae6d93e9e9906bab39e00f33b3acb58fdef"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        484,
+        3,
+        484,
+        574
+      ],
+      "anchor": [
+        262,
+        572
+      ],
+      "provenance": {
+        "sourceFile": "exec-93666a1e-bc03-4105-8654-5b0b3770a8d8.png",
+        "sourceSHA256": "a2fd20b1c655f6262bb6e88d53d100d15dda1569e23f7f89aadae28f80110908",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          687,
+          639,
+          484,
+          574
+        ],
+        "paintedSHA256": "d2a613d52706d45a3ea535266836a16b3b6625a239fe4ec6b70f6646d4f712e0"
+      }
+    }
+  ]
+}

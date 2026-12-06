@@ -34,12 +34,16 @@ const southIdle: ClipSpec = { folder: 'idle-s', pose: 'idle', direction: south, 
 const southRun: ClipSpec = { folder: 'run-s', pose: 'run', direction: south, frames: 10, clearance: 36 }
 const paladinEastQ: ClipSpec = { folder: 'q-e', pose: 'q', direction: east, frames: 12, clearance: 0 }
 const summonerSoutheastHurt: ClipSpec = { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 }
+const summonerSouthHurt: ClipSpec = { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 }
 const hurtByHero: Partial<Record<HeroId, readonly ClipSpec[]>> = {
-  'spirit-summoner': [summonerSoutheastHurt],
+  'spirit-summoner': [summonerSoutheastHurt, summonerSouthHurt],
   knight: [{ folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 }],
   wizard: [{ folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 }],
   ranger: [{ folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 }],
-  shadowblade: [{ folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 }],
+  shadowblade: [
+    { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
+    { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
+  ],
   'crimson-paladin': [
     { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
     { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
@@ -156,9 +160,10 @@ function prepareClip(raw: unknown, heroId: HeroId, spec: ClipSpec): ReviewClip |
   }
   if (usedPages.size !== pages.length) return
   const cosmetics: Cosmetic[] = []
-  if (spec === summonerSoutheastHurt && (!Array.isArray(raw.cosmetics) || raw.cosmetics.length !== 1)) return
+  const summonerReaction = spec === summonerSoutheastHurt || spec === summonerSouthHurt
+  if (summonerReaction && (!Array.isArray(raw.cosmetics) || raw.cosmetics.length !== 1)) return
   if (raw.cosmetics !== undefined) {
-    if ((spec.pose !== 'idle' && spec !== summonerSoutheastHurt) ||
+    if ((spec.pose !== 'idle' && !summonerReaction) ||
         !Array.isArray(raw.cosmetics) || raw.cosmetics.length > 2) return
     const point = (value: unknown): value is Point =>
       Array.isArray(value) && value.length === 2 && value.every(finite)
