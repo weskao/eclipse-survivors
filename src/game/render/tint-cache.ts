@@ -20,7 +20,12 @@ export function cachedMobTint(
   const key = `${width}x${height}:${filter}`
   const saved = cache.variants.get(image)
   const existing = saved?.get(key)
-  if (existing) return existing
+  if (existing && saved) {
+    // Refresh recency so frequent variants survive occasional new tints.
+    saved.delete(key)
+    saved.set(key, existing)
+    return existing
+  }
   const canvas = cache.makeCanvas(Math.ceil(width * 2), Math.ceil(height * 2))
   const paint = canvas.getContext('2d')
   if (!paint || typeof paint.filter !== 'string') return image

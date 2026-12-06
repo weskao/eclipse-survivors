@@ -199,6 +199,17 @@ Target branch: `feature/es4-adventurer-hall-skill-ecosystem`. Check an individua
 
 For every new batch: inspect the canonical **in-battle** portrait/atlas and existing candidates before drawing; preserve realistic premium fantasy rendering (not anime, pixel, flat/vector or cartoon), original anatomy, equipment, proportions, palette and handedness. Prefer genuinely independent transparent 3× PNG components/frames, multiple characters per batch when identity permits; use actual maximum per-part displayed dimensions to determine native 3×. No resampling or duplicate poses to satisfy a count. Record provenance, pixel sizes, alpha, anchors and QA status. Deliver PNGs, README.md, import.sh and checksums in a ZIP; the script must use the user's `towebp`, target ES4, verify output, commit/push safely, and keep Terminal open. Supply `eval "$(unzip -p "$HOME/Downloads/<batch>.zip" import.sh)"`. Continue independent code/tests while assets are pending; after each import verify remote files and immediately update the applicable checkboxes only on evidence.
 
+## ES4 whole-app performance optimization
+
+Dedicated branch: `feature/es4-app-performance-optimization`.
+
+- [x] Establish [performance roadmap](docs/performance-optimization.md) and [evidence log](docs/performance-optimization-results.md).
+- [x] Implement focused regression-tested bounded tint/particle cache eviction (four retained isolated tests passed).
+- [x] Measure minimap batching and revert it after Chromium pixel differences; keep a pixel-preserving draw optimization open.
+- [x] Enable existing ES3/ES4 verification workflows for this branch and configure fixed-SHA baseline browser evidence on the same runner.
+- [x] Cache menu shade gradients; six retained isolated tests passed, eight real Chromium shade cases have zero changed channels.
+- [ ] Complete all remaining roadmap items, including actual browser measurements, Pixi draw calls, simulation, scheduling, asset loading, UI/audio/cloud, full CI and device validation. Do not mark complete until verified.
+
 ## ES4 — Body contact damage and unified hero hurt feedback
 
 - [x] Add explicit contact damage tuning for all catalog identities, shared collision damage and immunity gate.

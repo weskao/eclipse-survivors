@@ -1,7 +1,7 @@
 name: ES3 automated gameplay and performance acceptance
 on:
   push:
-    branches: [feature/es3-combat-juice-power-pacing-rewards]
+    branches: [feature/es3-combat-juice-power-pacing-rewards, feature/es4-app-performance-optimization]
   workflow_dispatch:
 permissions:
   contents: read
@@ -36,6 +36,24 @@ jobs:
           for i in {1..45}; do curl -sf http://127.0.0.1:5173/ >/dev/null && break; sleep 1; done
           curl -fsS http://127.0.0.1:5173/ >/dev/null
           node scripts/es2-browser-performance.mjs
+      - name: Compare original ES4 baseline on the same runner
+        if: github.ref == 'refs/heads/feature/es4-app-performance-optimization'
+        env:
+          BASELINE_SHA: 4d406a63ebc159c5e24d0579fd39e079e29022d6
+        run: |
+          baseline="$RUNNER_TEMP/es4-performance-baseline"
+          git fetch --no-tags origin "$BASELINE_SHA"
+          git worktree add --detach "$baseline" "$BASELINE_SHA"
+          test "$(git -C "$baseline" rev-parse HEAD)" = "$BASELINE_SHA"
+          pnpm --dir "$baseline" install --frozen-lockfile
+          pnpm --dir "$baseline" dev --host 127.0.0.1 --port 5175 --strictPort > /tmp/es4-baseline-dev.log 2>&1 &
+          baseline_pid=$!
+          trap 'kill "$baseline_pid" 2>/dev/null || true' EXIT
+          for i in {1..45}; do curl -sf http://127.0.0.1:5175/ >/dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:5175/ >/dev/null
+          mkdir -p artifacts/es4-performance-baseline
+          printf 'baseline=%s\noptimized=%s\n' "$BASELINE_SHA" "$(git rev-parse HEAD)" > artifacts/es4-performance-baseline/revisions.txt
+          PREVIEW_URL=http://127.0.0.1:5175/ PERFORMANCE_OUTPUT_DIR=artifacts/es4-performance-baseline node scripts/es2-browser-performance.mjs
       - name: Responsive bilingual gameplay
         if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: |
@@ -50,5 +68,6 @@ jobs:
           name: es3-automated-diagnostics
           path: |
             artifacts/es2-browser-performance/
+            artifacts/es4-performance-baseline/
             artifacts/es2-mobile-browser/
           if-no-files-found: warn
