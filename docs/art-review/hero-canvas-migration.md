@@ -136,6 +136,16 @@ plain local Battle entry to run sequentially. Select smaller batches with
 `--heroes`, `--actions`, or `--directions`. Unsupported routes and failing
 recordings are explicit; the report is evidence, not formal art approval.
 
+For an idle recheck, set `ES4_CANVAS_IDLE_DIRECTION`, and use
+`ES4_CANVAS_IDLE_ROUTE=spacing` for ranged heroes whose live auto-attacks
+interrupt neutral animation. The probe only reads live threat spacing to
+choose normal movement, dash and Q inputs, handles real visible rewards,
+and never edits actor positions, enemies, phase clocks or damage.
+Optional `ES4_CANVAS_IDLE_EXPEDITION=standard` selects the actual expedition
+through its menu; `ES4_CANVAS_IDLE_PROFILE=portrait` and
+`ES4_CANVAS_IDLE_WIDE_PORTRAIT=1` narrow a retry to a real portrait
+viewport. The separate profile alone does not constitute two-profile proof.
+
 ### Source sheet preflight
 
 Run `scripts/es4_hero_canvas_audit.py` with Pillow before packing, supplying the

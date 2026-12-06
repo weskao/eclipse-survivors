@@ -14,7 +14,7 @@ import { createAudioSystem } from './audio/engine'
 import { BOSS_PHASE_PALETTE } from './audio/boss-phase-sample'
 import { createEs2AudioAdapter } from './audio/es2/adapter'
 import type { AudioSystem } from './audio/types'
-import { attack, damageHero, dash as heroDash, hit } from './combat'
+import { attack, damageHero, dash as heroDash, hit, previewBasicAttackAim } from './combat'
 import { clearHeroImpact, healthCriticalVersion, rollIncomingCritical, sampleHeroImpact } from './health-impact'
 import { isLowHealthDanger } from './low-health'
 import { getFiringOrigin } from './weapon-geometry'
@@ -157,6 +157,12 @@ export interface TestApi {
   readonly heroVisualPose?: HeroPose
   /** DEV read-only evidence; distinguish the actor heading and live recoil clock from invulnerability. */
   readonly heroCanvasRecoil?: { readonly direction: number; readonly phase: number }
+  readonly heroCanvasSpacing?: {
+    range: number
+    aiming: boolean
+    pose: HeroPose
+    targets: readonly { x: number; y: number; radius: number }[]
+  }
   readonly heroSpecialAimDirection?: number
   readonly heroSpecialCanvasReady?: boolean
   readonly heroSpecialVisualDirection?: number
@@ -1719,6 +1725,26 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       stageShowcaseBoss(phase, qaBossId)
     },
   }
+
+  // Define a lazy read-only test snapshot only in DEV, not on the production
+  // API. Eager object spreads would sample before a hero enters Battle.
+  if (import.meta.env.DEV) Object.defineProperty(testApi, 'heroCanvasSpacing', {
+    get(): TestApi['heroCanvasSpacing'] {
+      const h = s.hero
+      if (!h || s.mode !== 'play') return undefined
+      const targets: { x: number; y: number; radius: number }[] = []
+      for (const mob of s.mobs)
+        if (mob.hp > 0) targets.push({ x: mob.x, y: mob.y, radius: mob.r })
+      for (const mob of factions?.runtime.enemies ?? [])
+        if (mob.hp > 0) targets.push({ x: mob.x, y: mob.y, radius: mob.radius })
+      return {
+        range: h.range,
+        aiming: previewBasicAttackAim(s, h, factions ?? undefined) !== undefined,
+        pose: peekHeroVisualPose(s, h),
+        targets: targets.sort((a,b) => (a.x-h.x)**2+(a.y-h.y)**2 - ((b.x-h.x)**2+(b.y-h.y)**2)).slice(0,24),
+      }
+    },
+  })
 
   function stageShowcaseBoss(phase: 1 | 2 | 3, qaBossId: BossId | null): Mob | undefined {
     const hero = s.hero

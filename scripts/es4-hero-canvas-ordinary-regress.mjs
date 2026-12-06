@@ -61,10 +61,10 @@ export function planOrdinaryCases(manifests, { heroes = roster, actions = Object
   return entries.filter(({ hero, action, direction }) => heroes.includes(hero) &&
     actions.includes(action) && directions.includes(direction)).map(entry => {
     const { action, hero, direction } = entry
-    const supported = action === 'idle' ? direction === 's'
-      : Object.hasOwn(scripts, action)
-    if (!supported) return { ...entry, skip: 'No ordinary runner for this exact action/facing yet' }
-    const env = action === 'idle' ? { ES4_CANVAS_HEROES: hero, ES4_CANVAS_REQUIRE_ORDINARY_LOOP: '1' }
+    if (!Object.hasOwn(scripts, action)) return { ...entry, skip: 'No ordinary runner for this exact action/facing yet' }
+    const env = action === 'idle' ? { ES4_CANVAS_HEROES: hero, ES4_CANVAS_IDLE_DIRECTION: direction,
+      ES4_CANVAS_REQUIRE_ORDINARY_LOOP: '1',
+      ...(['ranger','wizard','spirit-summoner'].includes(hero) ? { ES4_CANVAS_IDLE_ROUTE: 'spacing' } : {}) }
       : action === 'run' ? { ES4_CANVAS_RUN_HERO: hero, ES4_CANVAS_RUN_DIRECTION: direction, ES4_CANVAS_REQUIRE_ORDINARY_LOOP: '1',
         ES4_CANVAS_RUN_EXPECT_EXACT_SOURCE: entry.reflected ? 'east-reflection' : 'native' }
       : action === 'dash' ? { ES4_CANVAS_DASH_HERO: hero, ES4_CANVAS_DASH_DIRECTION: direction }

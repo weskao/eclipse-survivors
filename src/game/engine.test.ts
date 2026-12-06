@@ -84,6 +84,30 @@ describe('ordinary Canvas recoil evidence', () => {
   })
 })
 
+describe('ordinary Canvas spacing evidence', () => {
+  it('reports copies of live threats to DEV captures without changing the fight', () => {
+    expect(engine.testApi.heroCanvasSpacing).toBeUndefined()
+    engine.selectHero('ranger')
+    engine.start()
+    const [live, dead] = engine.state.mobs
+    expect(live).toBeDefined()
+    expect(dead).toBeDefined()
+    Object.assign(live!, { x: 180, y: 24, r: 18, hp: 20 })
+    Object.assign(dead!, { x: 181, y: 25, r: 18, hp: 0 })
+    const frame = engine.testApi.heroCanvasSpacing!
+    expect(frame.range).toBe(engine.state.hero!.range)
+    expect(frame.aiming).toBe(true)
+    expect(frame.targets).toContainEqual({ x: 180, y: 24, radius: 18 })
+    expect(frame.targets).not.toContainEqual({ x: 181, y: 25, radius: 18 })
+    const copy = frame.targets.find(t => t.x === 180 && t.y === 24)!
+    copy.x = 0
+    expect(live!.x).toBe(180)
+    expect(engine.testApi.heroCanvasSpacing?.targets).toContainEqual({ x: 180, y: 24, radius: 18 })
+    engine.goMenu()
+    expect(engine.testApi.heroCanvasSpacing).toBeUndefined()
+  })
+})
+
 describe('home selection persistence', () => {
   it.each([
     ['knight', 'knight', 'quick'],

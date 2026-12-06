@@ -2,18 +2,28 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { checkoutStamp, hasContinuousCycle, proveCanvasSource } from './es4-hero-canvas-evidence.mjs'
+import { reachOrdinaryIdleSpacing } from './es4-hero-canvas-idle-approach.mjs'
 // Gameplay inputs are real. The DEV fixture only suppresses enemy interruption
 // during the idle measurement; it does not set direction, phase or actor scale.
 const target = new URL(process.env.PREVIEW_URL ?? 'http://127.0.0.1:5173/')
 assert.ok(['http:', 'https:'].includes(target.protocol) &&
   ['127.0.0.1', 'localhost', '[::1]'].includes(target.hostname) &&
-  !target.search && !target.hash && !target.username && !target.password)
+  target.pathname === '/' && !target.search && !target.hash && !target.username && !target.password)
 const { origin } = target
 const isolated = process.env.ES4_CANVAS_ISOLATE_IDLE === '1'
-if (isolated) {
-  target.searchParams.set('es4HeroCanvasQa', '1')
-  target.searchParams.set('heroActiveVideoQa', '1')
-}
+const spacing = process.env.ES4_CANVAS_IDLE_ROUTE === 'spacing' && !isolated
+const heading = process.env.ES4_CANVAS_IDLE_DIRECTION ?? 's'
+const octants = new Map(Object.entries({
+  e: [1,0], se: [1,1], s: [0,1], sw: [-1,1], w: [-1,0], nw: [-1,-1], n: [0,-1], ne: [1,-1],
+}))
+const step = octants.get(heading)
+assert.ok(step && (!isolated || heading === 's'), 'Select an authored ordinary idle heading')
+const [faceX, faceY] = step
+const profileOnly = process.env.ES4_CANVAS_IDLE_PROFILE
+const expedition = process.env.ES4_CANVAS_IDLE_EXPEDITION
+const widePortrait = process.env.ES4_CANVAS_IDLE_WIDE_PORTRAIT === '1'
+assert.ok(!expedition || (!isolated && ['quick', 'standard'].includes(expedition)))
+assert.ok(profileOnly === undefined || ['desktop','portrait'].includes(profileOnly))
 const requireOrdinaryCycle = !isolated && process.env.ES4_CANVAS_REQUIRE_ORDINARY_LOOP === '1'
 const requireAllCels = isolated || requireOrdinaryCycle || process.env.ES4_CANVAS_REQUIRE_ALL_CELS === '1'
 const requiredCels = requireAllCels ? 8 : 1
@@ -24,7 +34,7 @@ const heroes = process.env.ES4_CANVAS_HEROES?.split(',') ?? roster
 assert.ok(heroes.length > 0 && new Set(heroes).size === heroes.length &&
   heroes.every(id => roster.includes(id)), 'Select only distinct roster IDs')
 const out = 'artifacts/es4-hero-canvas-review-' + (isolated ? 'isolated' : 'ordinary') +
-  (heroes.length < roster.length ? '-' + heroes.join('-') : '')
+  (heroes.length < roster.length ? '-' + heroes.join('-') : '') + (heading === 's' ? '' : '-' + heading) + (profileOnly ? '-' + profileOnly : '')
 await mkdir(out,{recursive:true})
 const browser = await chromium.launch({
   executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined,
@@ -33,17 +43,19 @@ const browser = await chromium.launch({
 })
 const outcomes=[]
 try{
- for(const device of [{name:'desktop',viewport:{width:1200,height:800},deviceScaleFactor:1},{name:'portrait',viewport:{width:402,height:874},deviceScaleFactor:3,hasTouch:true,isMobile:true}]){
+ for(const device of [{name:'desktop',viewport:{width:1200,height:800},deviceScaleFactor:1},{name:'portrait',viewport:widePortrait ? {width:430,height:932} : {width:402,height:874},deviceScaleFactor:3,hasTouch:true,isMobile:true}]){
+  if(profileOnly && device.name !== profileOnly) continue
   for(const hero of heroes){
    const {name,...options}=device
    const ctx=await browser.newContext(options)
    const label=hero+'-'+name
    const errors=[]
-   let releaseManifest
+   let releaseManifest, page
    try{
-    const page=await ctx.newPage()
+    page=await ctx.newPage()
     await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort())
-    const manifestPath = '/docs/art-review/es4-hero-canvas/' + hero + '/idle-s/manifest.json'
+    const clipPath = '/docs/art-review/es4-hero-canvas/' + hero + '/idle-' + heading + '/'
+    const manifestPath = clipPath + 'manifest.json'
     const proof = await proveCanvasSource(origin, manifestPath, checkout)
     const isManifest = url => url.origin === origin && url.pathname === manifestPath
     // The input will exercise the ordinary render path while the first
@@ -56,13 +68,21 @@ try{
       await route.continue()
     })
     page.on('pageerror',e=>errors.push(e.message))
-    await page.addInitScript(selected => {
+    await page.addInitScript(clip => {
      window.intact=[]
      window.idleCosmetics=[]
+     window.idleDecoded=[]
+     const decode=HTMLImageElement.prototype.decode
+     HTMLImageElement.prototype.decode=async function(){
+      const value=await decode.call(this)
+      if(this.src?.includes(clip))
+       window.idleDecoded.push(new URL(this.src).pathname.split('/').at(-1))
+      return value
+     }
      const draw=CanvasRenderingContext2D.prototype.drawImage
      CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
       const src=image?.src
-      if(this.canvas.id==='game' && window.__test?.mode==='play' && src?.includes('/es4-hero-canvas/' + selected + '/idle-s/')){
+      if(this.canvas.id==='game' && window.__test?.mode==='play' && src?.includes(clip)){
        if(args.length===8 && window.intact.length<800) window.intact.push({src,args,tick:window.__test.frames})
        if(args.length===4 && /\/idle-(fox|staff-glint|hand-fringe)\.webp$/.test(src) &&
           window.idleCosmetics.length<1600)
@@ -70,57 +90,146 @@ try{
       }
       return draw.call(this,image,...args)
      }
-    }, hero)
+    }, clipPath)
     await page.goto(target.href, { waitUntil: 'domcontentloaded' })
     const card=page.locator(`button[data-hero="${hero}"], button[data-hero-id="${hero}"]`)
     const start=page.locator('.es2-start')
     await start.waitFor()
     const use=node=>options.hasTouch?node.tap():node.click()
+    if(expedition){
+      const summary=page.locator('[data-es2-expedition-summary]')
+      if(await summary.getAttribute('data-run-mode')!==expedition){
+        const mode=page.locator(`button[data-es2-mode-id="${expedition}"]`)
+        if(!await mode.isVisible()) await use(summary)
+        await use(mode)
+        assert.equal(await summary.getAttribute('data-run-mode'),expedition)
+      }
+    }
     if(!await card.isVisible())await use(page.locator('[data-es2-expedition-navigation]'))
     await use(card)
     assert.equal(await card.getAttribute('aria-pressed'),'true')
     await use(start)
     await page.waitForFunction(()=>window.__test?.mode==='play')
     if (isolated) assert.equal(await page.evaluate(() => window.__test.prepareHeroActiveVideo('movement')), true)
-    const steer=async(south = true, distance = 175)=>{
-     const startY = await page.evaluate(() => window.__test.position?.y)
-     assert.ok(Number.isFinite(startY), 'Hero remains in Battle')
+    const steer = async (x, y, distance, dash = false) => {
+     const length = Math.hypot(x, y)
+     assert.ok(length > 0)
+     const dx = x / length, dy = y / length
+     const start = await page.evaluate(() => window.__test.position)
+     assert.ok(start && Number.isFinite(start.x) && Number.isFinite(start.y), 'Hero remains in Battle')
      const walk = () => isolated ? page.waitForTimeout(280) : page.waitForFunction(
-       ({ originY, sign, distance }) => window.__test.mode !== 'play' ||
-         (window.__test.position.y - originY) * sign >= distance,
-       { originY: startY, sign: south ? 1 : -1, distance },
-       { timeout: 10000 }).catch(() => {})
-     if(options.hasTouch){
-      const stick=page.getByTestId('es2-stick');await stick.waitFor()
-      const b=await stick.boundingBox()
-      const client=await ctx.newCDPSession(page)
-      await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:0,x:b.x+b.width/2,y:b.y+b.height*(south ? .88 : .12)}]})
-      try { await walk() }
+       ({ start, dx, dy, distance }) => {
+         const state = window.__test
+         const p = state.position
+         return state.mode !== 'play' || !!document.querySelector('.world-event-panel') ||
+           (p.x - start.x) * dx + (p.y - start.y) * dy >= distance
+       }, { start, dx, dy, distance }, { timeout: 10000 })
+       .catch(error => { if (error.name !== 'TimeoutError') throw error })
+     if (options.hasTouch) {
+      const stick = page.getByTestId('es2-stick')
+      const b = await stick.boundingBox()
+      if (!b) return
+      const client = await ctx.newCDPSession(page)
+      const thumb = { id: 0, x: b.x + b.width*(.5+.38*dx), y: b.y + b.height*(.5+.38*dy) }
+      await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [thumb] })
+      try {
+        if (dash) {
+          const button = await page.getByTestId('es2-dash').boundingBox()
+          if (button) await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [
+            thumb, { id: 1, x: button.x + button.width/2, y: button.y + button.height/2 },
+          ] })
+        }
+        await walk()
+      }
       finally {
-        await client.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] })
+        await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
         await client.detach()
       }
-     }else{
-      const key = south ? 'ArrowDown' : 'ArrowUp'
-      await page.keyboard.down(key)
-      try { await walk() }
-      finally { await page.keyboard.up(key) }
+     } else {
+      const keys = [x < 0 ? 'ArrowLeft' : x > 0 ? 'ArrowRight' : null,
+        y < 0 ? 'ArrowUp' : y > 0 ? 'ArrowDown' : null].filter(Boolean)
+      for(const key of keys) await page.keyboard.down(key)
+      try {
+        if (dash) await page.keyboard.press('Space')
+        await walk()
+      } finally {
+        for(const key of keys) await page.keyboard.up(key)
+      }
      }
     }
-    // Ranged heroes lock on farther away. Start north of the opening pack
-    // so its natural pursuit stays south instead of flipping the last aim.
-    const ranged = !isolated && (hero === 'ranger' || hero === 'wizard')
-    const faceSouth = async () => {
-      if (ranged) await steer(false, 250)
-      await steer(true, ranged ? 38 : 175)
+    // Get clear of the opening pack, then use a real short turn to set the
+    // desired facing. Paladin's early real swings interrupt the idle cycle if
+    // the harness instead drives her into enemies south of the spawn.
+    const ranged = !isolated && ['ranger', 'wizard', 'spirit-summoner'].includes(hero)
+    const playVisibleRewards = async () => {
+      if (isolated) return
+      for (let i = 0; i < 5; i++) {
+        const encounter = page.locator('button[data-world-choice]:visible:not(:disabled)').first()
+        const { mode } = await page.evaluate(() => ({ mode: window.__test?.mode }))
+        assert.notEqual(mode, 'result', 'Battle ended before an ordinary idle cycle was observed')
+        if (await encounter.isVisible()) await use(encounter)
+        else if (mode === 'level') {
+          const reward = page.locator('button[data-relic-claim]:visible:not(:disabled), button.es2-choice:visible:not(:disabled), ' +
+            '.relic-rewards:has([data-relic-empty]) .relic-rewards__actions button:not([data-relic-reroll]):visible:not(:disabled)').first()
+          await use(reward)
+        } else return
+      }
+    }
+    let approaches = 0
+    const faceRequestedHeading = async () => {
+      await playVisibleRewards()
+      const path = approaches++
+      if (ranged && spacing) {
+        await reachOrdinaryIdleSpacing(page, options.hasTouch, steer, playVisibleRewards, step)
+        return
+      }
+      if (ranged) {
+        await steer(-faceX, -faceY, 250)
+        await playVisibleRewards()
+        await steer(faceX, faceY, 44)
+        return
+      }
+      if (path === 0 && !isolated) {
+        // The real short input picks South without prematurely closing the
+        // distance to the opening ring. A paused decode below is only a wait,
+        // not a manipulation of the simulation or a creditable idle frame.
+        await steer(faceX, faceY, 22)
+        return
+      }
+      if (hero === 'crimson-paladin' && !isolated) {
+        // The short opening turn is enough before the first pursuit. If a
+        // reward or hit interrupted it, lateral escape leaves pursuing enemies
+        // away from the new settlement rather than leading them straight north.
+        if (path > 0) {
+          // A real Paladin shield use can clear a threatening opening pack.
+          // Never wait on a modal or credit its Q sprites as idle evidence.
+          const ready = page.locator('button[data-hero-special][data-ready="true"]')
+          if ((path === 2 || path === 5) && await ready.isVisible()) {
+            try {
+              if (options.hasTouch) await ready.tap({ timeout: 850 })
+              else if (await page.evaluate(() => window.__test?.mode === 'play')) await page.keyboard.press('q')
+            } catch (error) {
+              if (error.name !== 'TimeoutError') throw error
+            }
+            await playVisibleRewards()
+          }
+          await steer(path % 2 === 0 ? 1 : -1, 0, 300 + (path%3)*90)
+          await playVisibleRewards()
+          await steer(0, -1, 140)
+          await playVisibleRewards()
+        }
+        await steer(faceX, faceY, path === 0 ? 22 : 36)
+        return
+      }
+      await steer(faceX, faceY, 175)
     }
     try {
       let requested = false
       for (let attempt = 0; attempt < (isolated ? 2 : 4) && !requested; attempt++) {
-        await faceSouth()
+        await faceRequestedHeading()
         requested = await Promise.race([baselineRequested, page.waitForTimeout(1600).then(() => false)])
       }
-      assert.ok(requested, 'The real south-idle direction requested its exact manifest')
+      assert.ok(requested, 'The ordinary idle turn must request its exact facing manifest')
       if (isolated) {
         assert.equal(await page.evaluate(() => window.intact.length), 0, 'No candidate body before decode')
         await page.screenshot({ path: out + '/' + label + '-original.png' })
@@ -128,15 +237,73 @@ try{
     } finally {
       releaseManifest()
     }
-    try {
-      await page.waitForFunction(cels => new Set(window.intact.map(s => s.src + '#' + s.args.slice(0, 4))).size >= cels,
-        requiredCels, { timeout: 9000 })
-    } catch {
-      await faceSouth()
-      await page.waitForFunction(cels => new Set(window.intact.map(s => s.src + '#' + s.args.slice(0, 4))).size >= cels,
-        requiredCels, { timeout: 9000 })
+    const resetDraws = () => page.evaluate(() => {
+      window.intact.length = 0
+      window.idleCosmetics.length = 0
+    })
+    const waitForOrdinaryDecode = async () => {
+      if (isolated) return
+      const files = [...proof.manifest.pages, ...proof.manifest.cosmetics ?? []].map(entry => entry.file)
+      const decoded = wanted => wanted.every(file => window.idleDecoded.includes(file))
+      if (await page.evaluate(decoded, files) ||
+          await page.evaluate(() => window.__test?.mode !== 'play')) return
+      const pause = page.locator('[data-es2-pause]')
+      if (options.hasTouch && !await pause.isVisible()) return
+      if (options.hasTouch) await pause.tap()
+      else await page.keyboard.press('p')
+      try {
+        await page.waitForFunction(() => window.__test?.mode === 'paused', null, { timeout: 780 })
+      } catch (error) {
+        if (error.name !== 'TimeoutError') throw error
+        return
+      }
+      try {
+        await page.waitForFunction(decoded, files, { timeout: 3200 })
+      } catch (error) {
+        if (error.name !== 'TimeoutError') throw error
+      } finally {
+        await resetDraws()
+        if (options.hasTouch) await page.locator('#resume').tap()
+        else await page.keyboard.press('p')
+      }
     }
-    if (requireOrdinaryCycle) await page.waitForTimeout(1100)
+    await waitForOrdinaryDecode()
+    const frameKeys = proof.manifest.frames.map(f => proof.manifest.pages[f.page].file + '#' + f.rect)
+    const waited = async () => {
+      const handle = await page.waitForFunction(({ count, cycle, frameKeys, isolated }) => {
+        const mode = window.__test?.mode
+        if (!isolated && (mode === 'level' || mode === 'result' ||
+            document.querySelector('button[data-world-choice]:not(:disabled)'))) return 'interrupted'
+        const unique = new Set()
+        let prior = null, changes = 0
+        for (const draw of window.intact) {
+          const index = frameKeys.indexOf(draw.src.split('/').at(-1) + '#' + draw.args.slice(0,4))
+          if (index < 0) continue
+          unique.add(index)
+          if (!cycle && unique.size >= count) return 'played'
+          if (!prior || draw.tick !== prior.tick + 1) changes = 0
+          else if (index !== prior.index) {
+            if (index !== (prior.index + 1) % count) changes = 0
+            else if (++changes === count) return 'played'
+          }
+          prior = { tick: draw.tick, index }
+        }
+        return false
+      }, { count: requiredCels, cycle: requireOrdinaryCycle, frameKeys, isolated }, { timeout: 5400 })
+      try { return await handle.jsonValue() }
+      finally { await handle.dispose() }
+    }
+    let played = false
+    for (let attempt = 0; attempt < (isolated || spacing ? 2 : hero === 'crimson-paladin' ? 9 : 6) && !played; attempt++) {
+      if (attempt) {
+        await resetDraws()
+        await faceRequestedHeading()
+        if (attempt <= 2) await waitForOrdinaryDecode()
+      }
+      try { played = await waited() === 'played' }
+      catch (error) { if (error.name !== 'TimeoutError') throw error }
+    }
+    assert.ok(played, 'The ordinary game did not play a complete uninterrupted idle cycle')
     const { draws, cosmetics } = await page.evaluate(() => ({ draws: window.intact, cosmetics: window.idleCosmetics }))
     const { manifest, manifestSHA256 } = await proveCanvasSource(origin, manifestPath, checkout)
     assert.equal(manifestSHA256, proof.manifestSHA256, 'Battle capture source changed during play')
@@ -144,7 +311,7 @@ try{
     const ordered=[], trace=[]
     const ticks=new Set()
     for(const {src,args,tick} of draws){
-     assert.ok(src.includes('/'+hero+'/idle-s/'))
+     assert.ok(src.includes(clipPath))
      assert.ok(!ticks.has(tick),'Canvas contains only one anatomy draw per Battle frame')
      ticks.add(tick)
      const index=cropIds.get(new URL(src).pathname.split('/').at(-1)+'#'+args.slice(0,4))
@@ -180,17 +347,26 @@ try{
     await page.screenshot({path:out+'/'+label+'-candidate.png'})
     assert.deepEqual(errors,[])
     outcomes.push({label,hero,profile:name,pass:true,ordered,samples:draws.length, manifestSHA256, continuousLoop, sourceVerified:true})
-   }catch(e){outcomes.push({label,hero,profile:name,pass:false,reason:e.stack,errors})}
+   }catch(e){
+    const observed = await page?.evaluate(() => {
+      const state = window.__test
+      const draws = window.intact ?? []
+      return { mode: state?.mode, pose: state?.heroVisualPose, time: state?.time,
+        health: state?.hp, position: state?.position, enemies: state?.enemies, draws: draws.length,
+        distinct: new Set(draws.map(d => d.src + '#' + d.args.slice(0,4))).size }
+    }).catch(() => undefined)
+    outcomes.push({label,hero,profile:name,pass:false,reason:e.stack,errors,observed})
+   }
    finally{releaseManifest?.();console.log(JSON.stringify(outcomes.at(-1)));await ctx.close()}
   }
  }
 } finally {
   await browser.close()
   await writeFile(out + '/report.json', JSON.stringify({ provisional: true, profileEngine: 'Chromium',
-    revision, clean, isolated, requireAllCels, requireOrdinaryCycle, cases: outcomes }, null, 2) + '\n')
+    revision, clean, isolated, expedition, widePortrait, requireAllCels, requireOrdinaryCycle, cases: outcomes }, null, 2) + '\n')
   const records = outcomes.map(result => ({
     revision, clean, scene: 'battle-canvas', route: isolated ? 'idle-isolation' : 'ordinary',
-    hero: result.hero, profile: result.profile, action: 'idle', direction: 's', pass: result.pass,
+    hero: result.hero, profile: result.profile, action: 'idle', direction: heading, pass: result.pass,
     distinctFrames: new Set(result.ordered ?? []).size,
     wholeFrame: result.pass, controlsVerified: result.pass, sourceVerified: result.sourceVerified ?? false,
     manifestSHA256: result.manifestSHA256, continuousLoop: result.continuousLoop ?? false,
