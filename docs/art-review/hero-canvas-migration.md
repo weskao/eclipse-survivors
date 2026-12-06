@@ -365,3 +365,21 @@ ribbon; the first contact cel does not precede the actual strike. Run
 `scripts/es4-hero-canvas-knight-basic-browser.mjs` against plain `make dev` to
 verify the connected preparation, actual ribbon, and recovery in both
 layouts. This is not a physical-device or release-approval result.
+
+Knight's Southeast hurt is independent of the South clip. Four complete
+drawings keep the original steel armor, blue cape, sword hand, and leading
+boot contact at 0.24 scale. Natural knee compression is authored into the
+third drawing, not simulated by scaling the actor. The selected direction
+uses the existing bounded hurt lane and real impact clock. Both ordinary
+Chromium layouts observed all four crops after a landed hit. Run the normal
+hurt checker with `ES4_CANVAS_HURT_HERO=knight ES4_CANVAS_HURT_DIRECTION=se`.
+
+Shadowblade's separate ten-frame South run replaces the shorter fallback
+only for true South travel. The existing ground line and single fitted
+0.223384679 scale retain the original hood, violet blades, cloth, and body
+size. The sequence has distinct heel strikes, absorption, support, toe-off
+and airborne foot exchanges; the tucked blade at contact is part of the
+same native full-body drawing. `ES4_CANVAS_RUN_HERO=shadowblade` with
+`ES4_CANVAS_REQUIRE_ORDINARY_LOOP=1` checks the whole loop from real ordinary
+Battle inputs in desktop and portrait. Physical and manual art release
+checks remain separate.

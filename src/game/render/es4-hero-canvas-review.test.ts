@@ -32,7 +32,7 @@ describe('DEV exact whole-frame Canvas review', () => {
     }))
     const basic = { ...manifest('knight'), pose: 'basic', frames,
       pages: [{ file: 'page-0.webp', width: 400, height: 300 }] }
-    const loadManifest = vi.fn(async () => basic)
+    const loadManifest = vi.fn(async (_url: string, _signal: AbortSignal) => basic)
     const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage(400, 300) })
     const { ctx, drawn } = createFakeCtx()
     const strike = { ...idle, pose: 'attack' as const }
@@ -55,8 +55,9 @@ describe('DEV exact whole-frame Canvas review', () => {
     for (const r of [.142, .105, .067, .028]) expect(prep(r)).toBe(true)
     for (let i = 0; i < 8; i++) expect(release(.29 * (1 - (i + .5) / 8))).toBe(true)
     expect(drawn).toHaveLength(16)
-    expect(loadManifest).toHaveBeenCalledExactlyOnceWith('/docs/art-review/es4-hero-canvas/knight/basic-s/manifest.json',
-      expect.any(AbortSignal))
+    expect(loadManifest.mock.calls.filter(([url]) => url.endsWith('/basic-s/manifest.json'))).toEqual([
+      ['/docs/art-review/es4-hero-canvas/knight/basic-s/manifest.json', expect.any(AbortSignal)],
+    ])
   })
 
   it('loads on the first exact idle request, waits for every page, then paints each intact frame once', async () => {
@@ -115,14 +116,14 @@ describe('DEV exact whole-frame Canvas review', () => {
     const begun: AbortSignal[] = []
     const loadManifest = vi.fn((url: string, signal: AbortSignal) => {
       begun.push(signal)
-      return url.startsWith(base('wizard')) ? old.promise : Promise.resolve(manifest('knight'))
+      return url.startsWith(base('wizard')) ? old.promise : Promise.resolve(manifest('ranger'))
     })
     const loadPage = vi.fn(() => newPage.promise)
     const review = createHeroCanvasReview({ loadManifest, loadPage })
     const { ctx, drawn } = createFakeCtx()
 
     expect(review.draw(ctx, 'wizard', idle, 0, 0)).toBe(false)
-    expect(review.draw(ctx, 'knight', idle, 0, 0)).toBe(false)
+    expect(review.draw(ctx, 'ranger', idle, 0, 0)).toBe(false)
     expect(begun[0]?.aborted).toBe(true)
     old.resolve(manifest())
     await settle()
@@ -133,16 +134,16 @@ describe('DEV exact whole-frame Canvas review', () => {
     await settle()
     expect(drawn).toEqual([])
     expect(loadManifest).toHaveBeenCalledTimes(2)
-    expect(review.draw(ctx, 'knight', idle, 0, 0)).toBe(false)
+    expect(review.draw(ctx, 'ranger', idle, 0, 0)).toBe(false)
     await settle()
-    expect(review.draw(ctx, 'knight', { ...idle, reducedMotion: true }, 0, 0)).toBe(false)
+    expect(review.draw(ctx, 'ranger', { ...idle, reducedMotion: true }, 0, 0)).toBe(false)
     expect(begun[2]?.aborted).toBe(true)
-    expect(review.draw(ctx, 'knight', idle, 0, 0)).toBe(false)
+    expect(review.draw(ctx, 'ranger', idle, 0, 0)).toBe(false)
     await settle()
-    expect(review.draw(ctx, 'knight', idle, 0, 0)).toBe(true)
+    expect(review.draw(ctx, 'ranger', idle, 0, 0)).toBe(true)
     review.clear()
     expect(begun[3]?.aborted).toBe(true)
-    expect(review.draw(ctx, 'knight', idle, 0, 0)).toBe(false)
+    expect(review.draw(ctx, 'ranger', idle, 0, 0)).toBe(false)
     expect(drawn).toHaveLength(1)
   })
 
@@ -299,7 +300,7 @@ describe('ordinary Battle prewarm', () => {
     expect(loadManifest).toHaveBeenCalledTimes(2)
     expect(review.draw(ctx, 'knight', hurt, 0, 0)).toBe(false)
     expect(review.draw(ctx, 'knight', hurt, 0, 0, false, 2, 1)).toBe(false)
-    expect(review.draw(ctx, 'knight', { ...hurt, direction: 1 }, 0, 0, false, 2, .5)).toBe(false)
+    expect(review.draw(ctx, 'knight', { ...hurt, direction: 0 }, 0, 0, false, 2, .5)).toBe(false)
     expect(review.draw(ctx, 'knight', idle, 0, 0)).toBe(true)
     for (const [index, phase] of [0, .25, .5, .75].entries()) {
       expect(review.draw(ctx, 'knight', hurt, 0, 0, false, 2, phase)).toBe(true)
@@ -332,9 +333,13 @@ describe('exact Crimson Paladin South run', () => {
     const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage() })
     const { ctx, drawn } = createFakeCtx()
     const paint = vi.spyOn(ctx, 'drawImage')
-    expect(review.draw(ctx, 'shadowblade', pose, 0, 0)).toBe(false)
+    expect(review.draw(ctx, 'shadowblade', { ...pose, direction: 1 }, 0, 0)).toBe(false)
     expect(loadManifest.mock.calls.some(([url]) => url.includes('/shadowblade/run-s/'))).toBe(false)
+    expect(review.draw(ctx, 'shadowblade', pose, 0, 0)).toBe(false)
+    const shadowLoad = loadManifest.mock.calls.findIndex(([url]) => url.includes('/shadowblade/run-s/'))
+    expect(shadowLoad).toBeGreaterThanOrEqual(0)
     expect(review.draw(ctx, 'crimson-paladin', pose, 0, 0)).toBe(false)
+    expect(signals[shadowLoad]?.aborted).toBe(true)
     await settle()
     for (let index = 0; index < 10; index++)
       expect(review.draw(ctx, 'crimson-paladin', { ...pose, frame: index }, 0, 0)).toBe(true)
