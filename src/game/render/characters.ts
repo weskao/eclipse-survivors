@@ -347,15 +347,21 @@ export function drawCharacter(
       // The last drawn heading still selects the genuine terminal clip.
       canvasHeroReview.primeTerminal?.(s.heroId, 'death', anim.direction)
     }
-    if (s.mode === 'play' && hero.moveAmount > .15 && !anim.special &&
-        (anim.pose === 'run' || anim.pose === 'attack' || anim.pose === 'cast')) {
+    const ordinaryTravelPose = !anim.special &&
+      (anim.pose === 'run' || anim.pose === 'attack' || anim.pose === 'cast')
+    if (s.mode === 'play' && hero.moveAmount > .15 &&
+        (ordinaryTravelPose || anim.special || anim.pose === 'hurt' || anim.pose === 'dash')) {
       const travel = observedTravelDirection(hero.vx, hero.vy)
       if (travel !== undefined) {
-        // A real turn can happen while a ranged shot owns the visible body.
-        // Preserve that travel for the next neutral pose, not for the shot.
+        // Input-driven velocity can turn while a real hit, dash or cast
+        // owns the body. Remember it only for the next neutral body.
         canvasTravelHeading?.set(hero, travel)
-        canvasHeroReview.primeHurt?.(s.heroId, travel)
-        if (anim.pose === 'run') canvasHeroReview.primeDash?.(s.heroId, travel)
+        // Never change an active impact/dash's decode lane from the new
+        // neutral heading or retarget a real Q activation.
+        if (ordinaryTravelPose) {
+          canvasHeroReview.primeHurt?.(s.heroId, travel)
+          if (anim.pose === 'run') canvasHeroReview.primeDash?.(s.heroId, travel)
+        }
       }
     }
     const dashDirection = s.mode === 'play' && anim.pose === 'dash'

@@ -84,8 +84,9 @@ After short travel or a cast, the renderer can reuse one exact-facing idle
 clip, including an already-requested decode that stayed within budget. An
 active motion set can evict retained idle frames or speculative terminal
 pages before requesting its own images.
-A deliberate travel turn during an ordinary attack is remembered for the
-next idle pose; the shot keeps its own aim. The 24 MiB decoded review cap
+A deliberate travel turn during any actual shot, dash, cast or recoil is
+remembered for the next idle pose. The visible action retains its own aim,
+direction, cooldown and already selected source set. The 24 MiB decoded review cap
 and same-character fallback are unchanged.
 
 ### Reproducible provisional smoke
