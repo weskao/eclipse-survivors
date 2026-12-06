@@ -262,3 +262,14 @@ a two-pixel transparent gutter instead of the default three to stay within
 the existing 4.5 MiB hurt limit without clipping or resizing the native
 body pixels. Use `ES4_CANVAS_HURT_HERO=wizard` with the ordinary real-hit
 browser script.
+
+Shadowblade's Southeast hurt keeps the ordinary dark hood and half-turn,
+charcoal cape and both narrow violet daggers in their original hands.
+Four native, separately painted recoil drawings use the original planted
+foot level and a single 0.227 source-to-CSS scale. The visible width is
+about 104 CSS pixels versus about 107 in the ordinary Southeast reference;
+the cape width varies without enlarging the actor. The actual damage
+trigger, invulnerability, combat camera and other effects are untouched.
+The normal real-hit browser script captured all four cels in contiguous
+order in both Chromium layouts with the original anchor. Reproduce with
+`ES4_CANVAS_HURT_HERO=shadowblade ES4_CANVAS_HURT_DIRECTION=se`.
