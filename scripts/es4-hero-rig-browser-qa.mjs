@@ -1089,6 +1089,10 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
     let attackCycle
     if (preparation) {
       stage = 'move with real controls to the exact attack preparation facing'
+      // Wait for the side stage to decode at the selected idle direction
+      // before placing the real attack-cycle target. Ambient enemies can
+      // otherwise re-aim the hero or open a reward before that setup.
+      if (path === sidePath) await stageBattle()
       await move(page, manifest.direction, touch)
       if (path === sidePath) await waitForIdle()
       stage = 'arm the Canvas; await the natural preparation, release and hit'
