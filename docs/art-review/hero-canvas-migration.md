@@ -457,3 +457,11 @@ or carrying a nocked arrow. Paladin retains the shield on the left and her
 sword in her right hand as her armored gait compresses and recovers. Both
 use the normal horizontal dash clock and the original ground plane. Verify
 with `ES4_CANVAS_DASH_DIRECTION=e` and the corresponding `ES4_CANVAS_DASH_HERO`.
+
+Shadowblade and Spirit Summoner each use six separate native East dash cels
+instead of using the four-frame running loop. Shadowblade's two carried
+daggers stay in their hands during the low glide. Spirit Summoner retains
+her full staff and the wind-back cloth from her ordinary East motion. Her
+original East body has no overlaid familiar; the separate South and
+Southeast familiars remain tied to their own directions. The ordinary dash
+checker accepts `ES4_CANVAS_DASH_DIRECTION=e` for all six heroes.
