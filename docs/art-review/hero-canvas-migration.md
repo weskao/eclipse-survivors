@@ -75,3 +75,67 @@ edge peak to distinguish an intact frame with tight margins from a cut frame
 that needs a new source. Raw alpha bottoms are only proxies, not anatomical
 foot anchors. The audit never edits source pixels and never approves identity,
 handedness, silhouette, or motion.
+
+### Six South idle candidates in the Battle Scene
+
+Start `make dev` and open its plain URL (no query string). Select any of the
+six heroes, start an expedition, move south and let go. Once all four pages
+decode, the existing actor pass draws that hero's eight intact south-idle
+frames with measured feet anchors and one uniform source-to-Battle scale.
+Other facings, actions, and failed loads keep their existing drawing path.
+These staged frames are visible in the ordinary DEV Battle Scene.
+`VITE_HERO_DIRECTIONAL_ANIMATIONS=0` retains the old rendering as an explicit
+developer rollback. The production bundle does not fetch these pending
+manifests. The historical `/?es4HeroRigQa=1` mode is separate and does not
+render or serve as a visual source for these new frames.
+
+The review manifests live under `docs/art-review/es4-hero-canvas`. Page
+dimensions and decoded memory are bounded before load; hero switching and
+leaving Battle release the selected pages. The reversible source packer
+`scripts/es4_hero_canvas_pack.py` uses official lossless cwebp, verifies decoded
+RGBA against the staged pixels, and keeps page/crop hashes, measured anchors,
+and the canonical portrait hash. Matte pixels outside the approved visible
+crop are not packed. Each file is `QA_PENDING`; no release-catalog or
+canonical-portrait change is included.
+
+For a plain-URL smoke check use
+`PREVIEW_URL=http://127.0.0.1:5173/ node scripts/es4-hero-canvas-review-browser.mjs`.
+It observes actual intact south-idle crops reached through keyboard or
+portrait touch input in a live ordinary Battle, without URL switches or
+enemy intervention. Also run `ES4_CANVAS_ISOLATE_IDLE=1` to record all eight
+exact crops in order and capture original/candidate pairs; that optional
+DEV fixture only suppresses enemy interruptions while measuring the idle
+loop. Neither capture mode uses the skeleton renderer as an art reference.
+Inspect both at 1×. Browser evidence is provisional and does not replace
+physical phone checks or approve any artwork.
+
+Initial South idle review inventory: six heroes, eight drawings each. The
+art remains provisional even after all desktop and portrait playback cases
+pass. Compare the new grounded Knight/Ranger silhouettes against the real
+legacy renderer (not just their portraits); for the staff users, separately
+verify that original magic/readability cues are retained as game-owned
+overlays rather than painted twice. Do not count any South idle clip as
+released until those visual comparisons pass.
+
+Spirit Summoner's original pale-blue familiar is part of the ordinary south
+idle silhouette. The candidate uses one separate, pixel-exact trimmed cosmetic
+layer behind the new body. Its decoded bytes count toward the same clip
+budget; the whole clip falls back if that layer fails to load. The legacy
+fallback already includes the original familiar, so the new layer is never
+painted on top of it. It does not spawn or change a gameplay companion.
+
+Wizard's south-idle candidate also preserves the original blue staff crystal
+and faint violet free-hand fringe using two small art-only overlays with
+per-frame sockets. The fringe is not the charged orb; targeted preparation
+and release still use the real Battle path. Reduced-flashing mode skips the
+accent overlays, and they are not drawn on top of ordinary fallback art.
+
+
+Crimson Paladin South run uses ten independently drawn cels in the plain
+DEV Battle Scene while moving south. The loop keeps original shield/sword
+handedness and one scale from the wired S run reference. The two airborne
+poses retain measured ground-plane clearance; the last right-leading
+transition has a smaller measured gap than the left-leading one. Do not move
+the semantic ground point just to exaggerate flight. Reproduce the ten-cell
+check with `scripts/es4-paladin-canvas-run-browser.mjs`; art is still
+`QA_PENDING`, including the side-by-side review of the cape and gait.

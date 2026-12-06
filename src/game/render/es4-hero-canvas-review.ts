@@ -1,0 +1,265 @@
+import type { HeroId } from '../types'
+import type { HeroAnimation } from './animation'
+import type { Ctx2D } from './ctx'
+
+type ReviewPage = { file: string; width: number; height: number }
+type ReviewFrame = {
+  page: number
+  rect: readonly [number, number, number, number]
+  /** Anatomical contact position local to this crop, not to the page. */
+  anchor: readonly [number, number]
+}
+type Point = [number, number]
+type Cosmetic = ReviewPage & {
+  layer: 'behind' | 'front'
+  opacity: number
+  scale: number
+  offset?: Point
+  sockets?: Point[]
+}
+type ReviewClip = { scale: number; pages: ReviewPage[]; frames: ReviewFrame[]; cosmetics: Cosmetic[] }
+const foxFile = 'idle-fox.webp'
+const wizardFiles = new Set(['idle-staff-glint.webp', 'idle-hand-fringe.webp'])
+
+const south = 2
+type ClipSpec = { folder: 'idle-s' | 'run-s'; pose: 'idle' | 'run'; frames: number; clearance: number }
+const southIdle: ClipSpec = { folder: 'idle-s', pose: 'idle', frames: 8, clearance: 0 }
+const southPaladinRun: ClipSpec = { folder: 'run-s', pose: 'run', frames: 10, clearance: 36 }
+
+function selectClip(hero: HeroId, anim: HeroAnimation): ClipSpec | undefined {
+  if (anim.direction !== south || anim.special) return
+  if (anim.pose === 'idle') return southIdle
+  if (anim.pose === 'run' && hero === 'crimson-paladin') return southPaladinRun
+}
+const maxSide = 1280
+const decodedBudget = 12 * 1024 * 1024
+const pageName = /^page-(?:0|[1-9][0-9]{0,2})\.webp$/
+
+export interface HeroCanvasReview {
+  /** Warm the selected hero only once Battle starts, before the first idle segment. */
+  warm(heroId: HeroId): void
+  /** XYZ-independent Canvas draw; x/y may be zero in the actor's local context. */
+  draw(ctx: Ctx2D, heroId: HeroId, anim: HeroAnimation, x: number, y: number, reduceFlashing?: boolean): boolean
+  clear(): void
+}
+
+export interface HeroCanvasReviewIO {
+  loadManifest(url: string, signal: AbortSignal): Promise<unknown>
+  loadPage(url: string, signal: AbortSignal): Promise<HTMLImageElement>
+}
+
+const browserIO: HeroCanvasReviewIO = {
+  async loadManifest(url, signal) {
+    const response = await fetch(url, { signal, credentials: 'same-origin', redirect: 'error' })
+    if (!response.ok) throw new Error('Canvas review manifest unavailable')
+    return response.json()
+  },
+  async loadPage(url, signal) {
+    signal.throwIfAborted()
+    const image = new Image()
+    const cancel = () => image.removeAttribute('src')
+    signal.addEventListener('abort', cancel, { once: true })
+    try {
+      image.src = url
+      await image.decode()
+      signal.throwIfAborted()
+      return image
+    } catch (error) {
+      cancel()
+      throw error
+    } finally {
+      signal.removeEventListener('abort', cancel)
+    }
+  },
+}
+
+const reviewHeroes: ReadonlySet<HeroId> = new Set([
+  'knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin',
+])
+const integer = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value)
+const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)
+const record = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
+function prepareClip(raw: unknown, heroId: HeroId, spec: ClipSpec): ReviewClip | undefined {
+  if (!record(raw) || raw.version !== 1 || raw.status !== 'QA_PENDING' || raw.heroId !== heroId ||
+      raw.pose !== spec.pose || raw.direction !== south || !finite(raw.scale) || raw.scale <= 0 || raw.scale > 1 / 3 ||
+      !Array.isArray(raw.pages) || raw.pages.length < 1 || raw.pages.length > spec.frames ||
+      !Array.isArray(raw.frames) || raw.frames.length !== spec.frames) return
+  const { scale } = raw
+  const pages: ReviewPage[] = []
+  const files = new Set<string>()
+  let bytes = 0
+  for (const candidate of raw.pages as unknown[]) {
+    if (!record(candidate)) return
+    const { file, width, height } = candidate
+    if (typeof file !== 'string' || file.trim() !== file || !pageName.test(file) || files.has(file) ||
+        !integer(width) || !integer(height) || width < 1 || height < 1 || width > maxSide || height > maxSide) return
+    bytes += width * height * 4
+    if (bytes > decodedBudget) return
+    files.add(file)
+    pages.push({ file, width, height })
+  }
+
+  const frames: ReviewFrame[] = []
+  const seen = new Set<string>()
+  const usedPages = new Set<number>()
+  for (const candidate of raw.frames as unknown[]) {
+    if (!record(candidate)) return
+    const { page, rect, anchor } = candidate
+    if (!integer(page) || page < 0 || page >= pages.length ||
+        !Array.isArray(rect) || rect.length !== 4 || !rect.every(integer) ||
+        !Array.isArray(anchor) || anchor.length !== 2 || !anchor.every(finite)) return
+    const [x, y, width, height] = rect as [number, number, number, number]
+    const [ax, ay] = anchor as [number, number]
+    const size = pages[page]!
+    if (x < 0 || y < 0 || width < 1 || height < 1 || x + width > size.width || y + height > size.height ||
+        ax < 0 || ay < 0 || ax > width || (ay - height) * scale > spec.clearance) return
+    const key = `${page}:${rect.join(',')}`
+    if (seen.has(key)) return
+    seen.add(key)
+    usedPages.add(page)
+    frames.push({ page, rect: [x, y, width, height], anchor: [ax, ay] })
+  }
+  if (usedPages.size !== pages.length) return
+  const cosmetics: Cosmetic[] = []
+  if (raw.cosmetics !== undefined) {
+    if (spec.pose !== 'idle' || !Array.isArray(raw.cosmetics) || raw.cosmetics.length > 2) return
+    const point = (value: unknown): value is Point =>
+      Array.isArray(value) && value.length === 2 && value.every(finite)
+    for (const effect of raw.cosmetics as unknown[]) {
+      if (!record(effect)) return
+      const { file, width, height, scale: fxScale, offset, sockets, opacity = 1 } = effect
+      const behind = heroId === 'spirit-summoner' && file === foxFile
+      const front = heroId === 'wizard' && typeof file === 'string' && wizardFiles.has(file)
+      if ((!behind && !front) || typeof file !== 'string' || files.has(file) ||
+          !integer(width) || !integer(height) || width < 1 || height < 1 ||
+          width > maxSide || height > maxSide ||
+          !finite(fxScale) || fxScale <= 0 || fxScale > 1 / 3 ||
+          !finite(opacity) || opacity <= 0 || opacity > 1 ||
+          width * fxScale > (behind ? 64 : 24) || height * fxScale > (behind ? 80 : 24)) return
+      bytes += width * height * 4
+      if (bytes > decodedBudget) return
+      files.add(file)
+      if (behind) {
+        if (!point(offset) || Math.abs(offset[0]) > 145 || offset[1] < -160 || offset[1] > 12) return
+        cosmetics.push({ file, width, height, layer: 'behind', opacity, scale: fxScale, offset })
+      } else {
+        if (!Array.isArray(sockets) || sockets.length !== frames.length ||
+            !sockets.every((value, index) => point(value) &&
+              value[0] >= 0 && value[1] >= 0 &&
+              value[0] <= frames[index]!.rect[2] && value[1] <= frames[index]!.rect[3])) return
+        cosmetics.push({ file, width, height, layer: 'front', opacity, scale: fxScale, sockets })
+      }
+    }
+  }
+  return { scale, pages, frames, cosmetics }
+}
+
+function frameIndex(anim: HeroAnimation, frames: number): number | undefined {
+  if (integer(anim.count) && anim.count > 0 && integer(anim.frame) && anim.frame >= 0 && anim.frame < anim.count)
+    return Math.floor((anim.frame / anim.count) * frames)
+  if (finite(anim.phase) && anim.phase >= 0 && anim.phase <= 1) return Math.min(frames - 1, Math.floor(anim.phase * frames))
+}
+
+function paintCosmetics(ctx: Ctx2D, clip: ReviewClip, images: readonly HTMLImageElement[],
+  layer: Cosmetic['layer'], index: number, x: number, y: number, left: number, top: number,
+  reduceFlashing: boolean): void {
+  if (reduceFlashing && layer === 'front') return
+  for (let i = 0; i < clip.cosmetics.length; i++) {
+    const decoration = clip.cosmetics[i]!
+    if (decoration.layer !== layer) continue
+    const width = decoration.width * decoration.scale, height = decoration.height * decoration.scale
+    const socket = decoration.sockets?.[index]
+    const dx = socket ? left + socket[0] * clip.scale - width / 2 : x + decoration.offset![0]
+    const dy = socket ? top + socket[1] * clip.scale - height / 2 : y + decoration.offset![1]
+    const priorAlpha = ctx.globalAlpha
+    ctx.globalAlpha = priorAlpha * decoration.opacity
+    try { ctx.drawImage(images[i]!, dx, dy, width, height) }
+    finally { ctx.globalAlpha = priorAlpha }
+  }
+}
+
+/** Install only from a DEV-guarded caller. A review crop is never a fallback for another pose, direction, or hero. */
+export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): HeroCanvasReview {
+  type Ready = { clip: ReviewClip; images: readonly HTMLImageElement[]; cosmetics: readonly HTMLImageElement[] }
+  type Attempt = { controller: AbortController; ready?: Ready }
+  type Selection = { heroId: HeroId; spec: ClipSpec; attempt?: Attempt }
+  let selected: Selection | undefined
+
+  function clear(): void {
+    const previous = selected
+    selected = undefined
+    if (previous?.attempt) {
+      previous.attempt.ready = undefined
+      previous.attempt.controller.abort()
+    }
+  }
+
+  function load(selection: Selection): void {
+    const controller = new AbortController()
+    const attempt: Attempt = { controller }
+    selection.attempt = attempt
+    const { signal } = controller
+    const dir = `/docs/art-review/es4-hero-canvas/${selection.heroId}/${selection.spec.folder}/`
+    const current = () => selected === selection && !signal.aborted
+    void (async () => {
+      const raw = await io.loadManifest(dir + 'manifest.json', signal)
+      if (!current()) return
+      const clip = prepareClip(raw, selection.heroId, selection.spec)
+      if (!clip) return
+      // Pages load only after the first exact clip request. Publish them as
+      // one set so an eight-frame cycle cannot flash fallback at a page boundary.
+      const loadImage = async (page: ReviewPage) => {
+        const image = await io.loadPage(dir + page.file, signal)
+        if (!image.complete || image.naturalWidth !== page.width || image.naturalHeight !== page.height)
+          throw new Error('Canvas review page dimensions do not match the manifest')
+        return image
+      }
+      const [images, cosmetics] = await Promise.all([
+        Promise.all(clip.pages.map(loadImage)), Promise.all(clip.cosmetics.map(loadImage)),
+      ])
+      if (current()) attempt.ready = { clip, images, cosmetics }
+    })().catch(() => controller.abort()) // One attempt per selected hero; no repeated 404s/decodes per frame.
+  }
+
+  return {
+    clear,
+    warm(heroId) {
+      if (!reviewHeroes.has(heroId) || selected?.heroId === heroId) return
+      clear()
+      selected = { heroId, spec: southIdle }
+      load(selected)
+    },
+    draw(ctx, heroId, anim, x, y, reduceFlashing = false) {
+      if (!reviewHeroes.has(heroId) || anim.reducedMotion) {
+        clear()
+        return false
+      }
+      if (selected?.heroId !== heroId) clear()
+      const spec = selectClip(heroId, anim)
+      if (!spec || !finite(x) || !finite(y)) return false
+      const index = frameIndex(anim, spec.frames)
+      if (index === undefined) return false
+      if (selected?.spec !== spec) {
+        // One clip per actor: do not retain two decoded full-motion sets
+        // when swapping between the old and new action.
+        clear()
+        selected = { heroId, spec }
+      }
+      if (!selected.attempt) load(selected)
+      const ready = selected.attempt?.ready
+      if (!ready) return false
+      const { clip, images } = ready
+      const { page, rect: [sx, sy, w, h], anchor: [ax, ay] } = clip.frames[index]!
+      const { scale } = clip
+      const left = x - ax * scale, top = y + 4 - ay * scale
+      // FX are strictly cosmetic and separate. Never show them over the
+      // ordinary fallback, which already contains its own familiar/glow.
+      paintCosmetics(ctx, clip, ready.cosmetics, 'behind', index, x, y, left, top, reduceFlashing)
+      ctx.drawImage(images[page]!, sx, sy, w, h, left, top, w * scale, h * scale)
+      paintCosmetics(ctx, clip, ready.cosmetics, 'front', index, x, y, left, top, reduceFlashing)
+      return true
+    },
+  }
+}

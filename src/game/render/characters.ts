@@ -17,6 +17,7 @@ import { gaitPoint, sampleGait, type GaitPoint } from './gait'
 import { drawLoadedProjectile, drawRigidWeapon, getRigidWeaponLayers, type RigidWeaponLayers } from './rigid-weapons'
 import type { HeroSheets } from './hero-sheets'
 import type { HeroSkeleton } from './hero-skeleton'
+import type { HeroCanvasReview } from './es4-hero-canvas-review'
 import { drawProductionHeroFrame, productionHeroMotionReady, productionHeroPoseReady, productionHeroUsesPoseSheets, type ProductionHeroArtwork } from './es2/production-heroes'
 import { isSpecializationId } from '../content/heroes'
 import { BOSS_BASE_DRAW_PX, bossPhaseVisualScale, bossFrameLayout, drawProductionBossFrame, drawEs3EnemyDeath } from './es2/production-world'
@@ -270,6 +271,7 @@ export function drawCharacter(
   enemyRig?: EnemyRigReview,
   reportHeroRig?: () => void,
   reportLivingArt?: import('../performance/es2/phone-battle-sample').ObserveEnemyArt,
+  canvasHeroReview?: HeroCanvasReview,
 ): void {
   const { W, H } = s
   const mob = 'type' in e ? e : null
@@ -328,6 +330,15 @@ export function drawCharacter(
   if (hurt && !reducedMotion && !reduceFlashing) {
     ctx.translate(hurt.bodyOffsetX, hurt.bodyOffsetY)
     if (hurt.progress < .5 && typeof ctx.filter === 'string') ctx.filter = 'sepia(.55) saturate(2.2) hue-rotate(320deg) brightness(1.2)'
+  }
+  if (import.meta.env.DEV && hero && anim && canvasHeroReview) {
+    // Pending idle art must not hide the bow/charge telegraph for a real target.
+    const preparing = (anim.pose === 'idle' || anim.pose === 'run') && anim.actionPhase !== undefined &&
+      previewBasicAttackAim(s, hero, factions) !== undefined
+    if (!preparing && canvasHeroReview.draw(ctx, s.heroId, anim, 0, 0, reduceFlashing)) {
+      ctx.restore()
+      return
+    }
   }
   if (hero && anim && !reducedMotion && skeleton) {
     const rigAnim = anim.actionPhase === undefined ? anim

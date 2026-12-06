@@ -1,0 +1,278 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "crimson-paladin",
+  "pose": "idle",
+  "direction": 2,
+  "scale": 0.22417,
+  "canonicalBattleArtSHA256": "cadbe2a37e42ab4f24fd8e43511f4992244528ca19ed7cc485f8bca204600588",
+  "decodedRGBABytes": 8446040,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 917,
+      "height": 568,
+      "sha256": "db27f9a83d3b06431d31eaa8c5a7d73ca616bfcd4ef069bd29ac3d89ebc8fe53"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 916,
+      "height": 568,
+      "sha256": "a5f1752daf8d921473759fd0d40b676f63fd74e8f5fa4053a454e7677999924a"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 935,
+      "height": 574,
+      "sha256": "ed126d48316fe408e3fc8d18a3826e69787cbb44e5cf0758cda8abe5ef62f1eb"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 933,
+      "height": 572,
+      "sha256": "d9e0aed70b2ae0b56b483cb67b9cc205318d4b2e3d3d732b0618975b07b312db"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        3,
+        3,
+        454,
+        562
+      ],
+      "anchor": [
+        229.98,
+        560
+      ],
+      "provenance": {
+        "sourceFile": "crimson-paladin__idle__S__s1of2.webp",
+        "sourceSHA256": "2cd284a5963cc484803fbc2b7cbe6b2bb5e7456f1701a6c025dcd2ebc45bdfaa",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          92,
+          19,
+          454,
+          562
+        ],
+        "paintedSHA256": "72d2c992c0443303e339850318736a2ddd315f120044a00d1f001f29bf82e176"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        460,
+        3,
+        454,
+        562
+      ],
+      "anchor": [
+        231.45,
+        560
+      ],
+      "provenance": {
+        "sourceFile": "crimson-paladin__idle__S__s1of2.webp",
+        "sourceSHA256": "2cd284a5963cc484803fbc2b7cbe6b2bb5e7456f1701a6c025dcd2ebc45bdfaa",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          718,
+          19,
+          454,
+          562
+        ],
+        "paintedSHA256": "3e50aa516231f7ff36832c0cd56befff004d0b760d1df33c90c448777cb20972"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        3,
+        3,
+        453,
+        562
+      ],
+      "anchor": [
+        230.01,
+        560
+      ],
+      "provenance": {
+        "sourceFile": "crimson-paladin__idle__S__s1of2.webp",
+        "sourceSHA256": "2cd284a5963cc484803fbc2b7cbe6b2bb5e7456f1701a6c025dcd2ebc45bdfaa",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          92,
+          646,
+          453,
+          562
+        ],
+        "paintedSHA256": "40c7a91662ede0ab6f65006a5b9a1c39b9ad0033ff938a054821116b2f8fa9e5"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        459,
+        3,
+        454,
+        561
+      ],
+      "anchor": [
+        231.18,
+        560
+      ],
+      "provenance": {
+        "sourceFile": "crimson-paladin__idle__S__s1of2.webp",
+        "sourceSHA256": "2cd284a5963cc484803fbc2b7cbe6b2bb5e7456f1701a6c025dcd2ebc45bdfaa",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          718,
+          646,
+          454,
+          561
+        ],
+        "paintedSHA256": "edfefb978aa69a780094cb8c3c20b3475ce1e8a8fa229ac64297f1a5c51f5fc8"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        3,
+        3,
+        463,
+        568
+      ],
+      "anchor": [
+        235.34,
+        565
+      ],
+      "provenance": {
+        "sourceFile": "crimson-paladin__idle__S__s2of2.webp",
+        "sourceSHA256": "c89b0d3af5044249f1846c23e60a9a8350f182b2321a0861aeb8b698c19afb5a",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          86,
+          16,
+          463,
+          568
+        ],
+        "paintedSHA256": "1f1068ecb90bb0c1167d3e0c1f2c529851d1ccdfdf8d35e98641518e85e1fade"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        469,
+        3,
+        463,
+        566
+      ],
+      "anchor": [
+        234.94,
+        563
+      ],
+      "provenance": {
+        "sourceFile": "crimson-paladin__idle__S__s2of2.webp",
+        "sourceSHA256": "c89b0d3af5044249f1846c23e60a9a8350f182b2321a0861aeb8b698c19afb5a",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          714,
+          18,
+          463,
+          566
+        ],
+        "paintedSHA256": "9f39616fc5eeda150d79c424cb7f8192e325f68cc7d17499e97b7d148fbffaa5"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        3,
+        3,
+        462,
+        566
+      ],
+      "anchor": [
+        234.75,
+        563
+      ],
+      "provenance": {
+        "sourceFile": "crimson-paladin__idle__S__s2of2.webp",
+        "sourceSHA256": "c89b0d3af5044249f1846c23e60a9a8350f182b2321a0861aeb8b698c19afb5a",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          87,
+          644,
+          462,
+          566
+        ],
+        "paintedSHA256": "c5fe0351fddbfacecd880fee2c052a232ef0b081dd2092e010920aa630bd52a3"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        468,
+        3,
+        462,
+        566
+      ],
+      "anchor": [
+        235.5,
+        563
+      ],
+      "provenance": {
+        "sourceFile": "crimson-paladin__idle__S__s2of2.webp",
+        "sourceSHA256": "c89b0d3af5044249f1846c23e60a9a8350f182b2321a0861aeb8b698c19afb5a",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          714,
+          644,
+          462,
+          566
+        ],
+        "paintedSHA256": "542da12d46eb4b6eba52828d985bb94a3c59e4a945205b7327991602e09b3bee"
+      }
+    }
+  ]
+}

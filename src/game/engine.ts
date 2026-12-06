@@ -123,6 +123,11 @@ function heroRigActionQaEnabled(): boolean {
   return params.get('es4HeroRigQa') === '1' && params.get('es4HeroRigActionQa') === '1'
 }
 
+function heroCanvasQaEnabled(): boolean {
+  return import.meta.env.DEV && typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('es4HeroCanvasQa') === '1'
+}
+
 function bossRigQaEnabled(): boolean {
   return import.meta.env.DEV && typeof window !== 'undefined' &&
     new URLSearchParams(window.location.search).get('es4HeroRigQa') === '1'
@@ -1733,7 +1738,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       if (!import.meta.env.DEV || typeof window === 'undefined' ||
           new URLSearchParams(window.location.search).get('heroActiveVideoQa') !== '1' ||
           s.mode !== 'play' || !hero || !heroSpecialization || heroSpecialization.snapshot().cooldown > 0 ||
-          (scene === 'movement' && !heroRigActionQaEnabled())) return false
+          (scene === 'movement' && !heroRigActionQaEnabled() && !heroCanvasQaEnabled())) return false
       s.mobs = []; s.enemyShots = []; factions?.reset()
       s.spawnT = 10
       // Isolate the locomotion camera from automatic aim after releasing
@@ -2255,7 +2260,13 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         if (!unmounted) assets.enemyRigQa = enemyRigQa = createEnemyRigReview()
       }).catch(error => console.warn('Enemy rig review unavailable', error))
     }
-    if (import.meta.env.DEV && bossRigQaEnabled() && (automaticBattleRigsQa() || directionalAnimationsEnabled())) {
+    // The new Canvas assets belong to the ordinary DEV Battle actor. The
+    // historical rig review is an isolated reference, never an art input.
+    if (import.meta.env.DEV && directionalAnimationsEnabled() && !bossRigQaEnabled()) {
+      void import('./render/es4-hero-canvas-review').then(({ createHeroCanvasReview }) => {
+        if (!unmounted) assets.canvasHeroReview = createHeroCanvasReview()
+      }).catch(error => console.warn('Hero Canvas review unavailable', error))
+    } else if (import.meta.env.DEV && bossRigQaEnabled() && (automaticBattleRigsQa() || directionalAnimationsEnabled())) {
       void import('./render/hero-skeleton-review').then(({ createHeroSkeletonReview }) => {
         if (!unmounted) assets.heroSkeleton = createHeroSkeletonReview()
       }).catch(error => console.warn('Hero rig review unavailable', error))
@@ -2364,6 +2375,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       unmounted = true
       cancelAnimationFrame(raf)
       assets.heroSkeleton?.clear()
+      if (import.meta.env.DEV) assets.canvasHeroReview?.clear()
       assets.pixiVfx?.dispose()
       if (pixiVfx === assets.pixiVfx) pixiVfx = undefined
       resizeRenderer = () => {}

@@ -1,7 +1,7 @@
 name: ES4 skill ecosystem verification
 on:
   push:
-    branches: [feature/es4-adventurer-hall-skill-ecosystem, feature/es4-app-performance-optimization, feature/es5-integrated]
+    branches: [feature/es4-adventurer-hall-skill-ecosystem, feature/es5-integrated]
   workflow_dispatch:
 permissions:
   contents: read
