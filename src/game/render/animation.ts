@@ -52,6 +52,11 @@ function octant(angle: number): number {
   return ((Math.round(angle / (TAU / 8)) % 8) + 8) % 8
 }
 
+/** Read true screen-facing from an ordinary aim sample without mutating it. */
+export function observedAimDirection(angle: number | undefined): number | undefined {
+  return angle !== undefined && Number.isFinite(angle) ? octant(angle) : undefined
+}
+
 /** Read the actually displayed travel; a motionless dash has no facing. */
 export function observedTravelDirection(vx: number, vy: number): number | undefined {
   return Number.isFinite(vx) && Number.isFinite(vy) && vx * vx + vy * vy > 1

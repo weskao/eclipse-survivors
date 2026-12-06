@@ -71,6 +71,13 @@ ordinary Battle source fixtures; the on-disk test rejects new manifests
 without corresponding exact-crop coverage. That regression test is not a
 substitute for actual ordinary browser playback and visual acceptance.
 
+After short travel or a cast, the renderer reuses one exact-facing idle
+clip if it remains decoded. An active motion set can evict retained idle
+frames or speculative terminal pages before requesting its own images.
+A deliberate travel turn during an ordinary attack is remembered for the
+next idle pose; the shot keeps its own aim. The 24 MiB decoded review cap
+and same-character fallback are unchanged.
+
 ### Reproducible provisional smoke
 
 For an authored ten-cel run, set `ES4_CANVAS_RUN_HERO` and
@@ -98,6 +105,12 @@ The existing Spirit Summoner West batches 8 and 13 are reference-only: their
 boot/outfit silhouette departs from the canonical West pose, and their cells do
 not establish an alternating ground contact cycle. Keep the right-hand staff
 and independently authored West/Northwest facings for any replacement.
+
+Ordinary basic attacks select an explicitly registered hero and aim
+octant. Preparation uses the real aim preview only while planted;
+release/recovery uses the actual strike clock. A ranged basic cast is
+not Q, and retargeting does not splice cels from two clips. Only the
+Knight's South basic is registered so far.
 
 ### Source sheet preflight
 

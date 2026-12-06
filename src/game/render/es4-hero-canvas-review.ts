@@ -27,7 +27,7 @@ const wizardFiles = new Set(['idle-staff-glint.webp', 'idle-hand-fringe.webp'])
 const east = 0, southeast = 1, south = 2, southwest = 3, west = 4, northwest = 5
 const compass = ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne'] as const
 type ClipSpec = {
-  folder: 'idle-s' | 'run-s' | 'run-e' | 'hurt-s' | 'hurt-se' | 'hurt-e' | 'q-e' | 'dash-s' | 'dash-se' | 'dash-e' | 'dash-sw' | 'dash-w' | 'dash-nw' | 'basic-s' | `${TerminalPose}-${typeof compass[number]}`
+  folder: 'idle-s' | 'run-s' | 'run-e' | 'hurt-s' | 'hurt-se' | 'hurt-e' | 'q-e' | 'dash-s' | 'dash-se' | 'dash-e' | 'dash-sw' | 'dash-w' | 'dash-nw' | `${TerminalPose | 'basic'}-${typeof compass[number]}`
   pose: 'idle' | 'run' | 'hurt' | 'q' | 'dash' | 'basic' | TerminalPose
   direction: number
   frames: number
@@ -38,7 +38,9 @@ const southRun: ClipSpec = { folder: 'run-s', pose: 'run', direction: south, fra
 const shadowRunEast: ClipSpec = { folder: 'run-e', pose: 'run', direction: east, frames: 10, clearance: 36 }
 const eastQ: ClipSpec = { folder: 'q-e', pose: 'q', direction: east, frames: 12, clearance: 0 }
 const eastQHeroes: ReadonlySet<HeroId> = new Set(['crimson-paladin', 'knight', 'wizard'])
-const knightSouthBasic: ClipSpec = { folder: 'basic-s', pose: 'basic', direction: south, frames: 12, clearance: 0 }
+export type BasicCanvasClip = { readonly heroId: HeroId; readonly direction: number }
+// Additional aim octants are opt-in only with verified complete artwork.
+const authoredBasicClips: readonly BasicCanvasClip[] = [{ heroId: 'knight', direction: south }]
 const summonerSoutheastHurt: ClipSpec = { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 }
 const summonerSouthHurt: ClipSpec = { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 }
 const eastHurt: ClipSpec = { folder: 'hurt-e', pose: 'hurt', direction: east, frames: 4, clearance: 0 }
@@ -126,7 +128,7 @@ export type TerminalCanvasClip = { readonly heroId: HeroId; readonly pose: Termi
 // does not start IO and never hides the ordinary result panel.
 const authoredTerminalClips: readonly TerminalCanvasClip[] = []
 
-export type NativeBasicObservation = { stage: 'prep' | 'strike'; remaining: number }
+export type NativeBasicObservation = { stage: 'prep' | 'strike'; remaining: number; direction?: number }
 
 export interface HeroCanvasReview {
   /** Warm the selected hero only once Battle starts, before the first idle segment. */
@@ -137,6 +139,8 @@ export interface HeroCanvasReview {
   primeDash?(heroId: HeroId, direction: number): void
   /** Warm a possible recoil from real travel, even during the basic-attack overlay. */
   primeHurt?(heroId: HeroId, direction: number): void
+  /** Lower-cost guard for the ordinary aim/cooldown sampling path. */
+  hasBasicClip?(heroId: HeroId, direction?: number): boolean
   interruptBasic?(): void
   /** Preload a terminal action using only otherwise unused Canvas memory. */
   primeTerminal?(heroId: HeroId, pose: TerminalPose, direction: number): void
@@ -293,11 +297,24 @@ function paintCosmetics(ctx: Ctx2D, clip: ReviewClip, images: readonly HTMLImage
 
 /** Install only from a DEV-guarded caller. A review crop is never a fallback for another pose, direction, or hero. */
 export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO,
-  terminalClips: readonly TerminalCanvasClip[] = authoredTerminalClips): HeroCanvasReview {
+  terminalClips: readonly TerminalCanvasClip[] = authoredTerminalClips,
+  basicClips: readonly BasicCanvasClip[] = authoredBasicClips): HeroCanvasReview {
   type Ready = { clip: ReviewClip; images: readonly HTMLImageElement[]; cosmetics: readonly HTMLImageElement[] }
   type Attempt = { controller: AbortController; ready?: Ready; bytes?: number }
   type Selection = { heroId: HeroId; spec: ClipSpec; attempt?: Attempt }
+  const registeredBasic = new Map<HeroId, Map<number, ClipSpec>>()
+  for (const { heroId, direction } of basicClips) {
+    const slug = compass[direction]
+    if (!slug || !reviewHeroes.has(heroId)) continue
+    let facings = registeredBasic.get(heroId)
+    if (!facings) registeredBasic.set(heroId, facings = new Map())
+    facings.set(direction, { folder: `basic-${slug}`, direction, pose: 'basic', frames: 12, clearance: 0 })
+  }
+  const basicInDirection = (heroId: HeroId, direction: number) => registeredBasic.get(heroId)?.get(direction)
   let selected: Selection | undefined
+  // A same-hero neutral body can remain decoded across a short burst of
+  // movement or a cast, but it never displaces an active draw lane.
+  let retainedIdle: Selection | undefined
   let hurtReadyLane: Selection | undefined
   let dashReadyLane: Selection | undefined
   type WarmTerminal = { heroId: HeroId; spec: ClipSpec; controller: AbortController; manifest: Promise<unknown>; selection?: Selection }
@@ -305,7 +322,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO,
   let currentHurt: { spec?: ClipSpec; accepted: boolean; phase: number } | undefined
   let currentDash: { spec?: ClipSpec; accepted: boolean; phase: number } | undefined
   let currentQ: { accepted: boolean; lastPhase: number } | undefined
-  let currentBasic: { stage: NativeBasicObservation['stage']; index: number; accepted: boolean } | undefined
+  let currentBasic: { spec: ClipSpec; stage: NativeBasicObservation['stage']; index: number; accepted: boolean } | undefined
 
   function cancel(previous: Selection | undefined): void {
     if (previous?.attempt) {
@@ -334,6 +351,8 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO,
   function clear(): void {
     clearWarm()
     cancel(selected)
+    cancel(retainedIdle)
+    retainedIdle = undefined
     cancel(hurtReadyLane)
     cancel(dashReadyLane)
     selected = undefined
@@ -364,14 +383,21 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO,
       const active = [selected, hurtReadyLane, dashReadyLane]
         .reduce((sum, other) => sum + (other !== selection ? other?.attempt?.bytes ?? 0 : 0), 0)
       const upcoming = warmTerminal?.selection
+      const inactive = retainedIdle?.attempt?.bytes ?? 0
       if (selection === upcoming) {
         // A speculative decode must never consume a capacity reserved by
         // live motion. Keep its metadata for a cold, bounded terminal retry.
-        if (active + clip.decodedBytes > totalDecodedBudget) return
-      } else if (active + clip.decodedBytes + (upcoming?.attempt?.bytes ?? 0) > totalDecodedBudget) {
-        // Any actual action can evict the speculative terminal pages.
-        cancel(upcoming)
-        if (warmTerminal) warmTerminal.selection = undefined
+        if (active + inactive + clip.decodedBytes > totalDecodedBudget) return
+      } else {
+        if (active + inactive + clip.decodedBytes + (upcoming?.attempt?.bytes ?? 0) > totalDecodedBudget) {
+          // Any active action outranks the speculative terminal pages.
+          cancel(upcoming)
+          if (warmTerminal) warmTerminal.selection = undefined
+        }
+        if (active + inactive + clip.decodedBytes > totalDecodedBudget) {
+          cancel(retainedIdle)
+          retainedIdle = undefined
+        }
       }
       attempt.bytes = clip.decodedBytes
       // Pages load only after the first exact clip request. Publish them as
@@ -386,13 +412,22 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO,
         Promise.all(clip.pages.map(loadImage)), Promise.all(clip.cosmetics.map(loadImage)),
       ])
       if (current()) attempt.ready = { clip, images, cosmetics }
-    })().catch(() => controller.abort()) // One attempt per selected hero; no repeated 404s/decodes per frame.
+    })().catch(() => {
+      attempt.ready = undefined
+      attempt.bytes = undefined
+      controller.abort()
+    }) // One attempt per selected hero; no repeated 404s/decodes per frame.
   }
 
   function selectMain(heroId: HeroId, spec: ClipSpec): Selection {
     if (selected?.heroId === heroId && selected.spec === spec) return selected
-    cancel(selected)
-    selected = { heroId, spec }
+    const idle = retainedIdle?.heroId === heroId && retainedIdle.spec === spec ? retainedIdle : undefined
+    if (idle) retainedIdle = undefined
+    if (selected?.heroId === heroId && selected.spec.pose === 'idle' && selected.attempt?.ready) {
+      cancel(retainedIdle)
+      retainedIdle = selected
+    } else cancel(selected)
+    selected = idle ?? { heroId, spec }
     return selected
   }
 
@@ -414,6 +449,10 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO,
 
   return {
     clear,
+    hasBasicClip(heroId, direction) {
+      const facings = registeredBasic.get(heroId)
+      return direction === undefined ? !!facings?.size : !!facings?.has(direction)
+    },
     interruptBasic() { currentBasic = undefined },
     primeTerminal(heroId, pose, direction) {
       const spec = terminalSpec(heroId, pose, direction)
@@ -484,13 +523,16 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO,
         const nearby = hurtInDirection(heroId, anim.direction)
         if (nearby) selectHurt(heroId, nearby)
       }
-      const matchingBasic = heroId === 'knight' && !anim.special &&
-        (basic?.stage === 'prep' ? anim.pose === 'idle' : basic?.stage === 'strike' && anim.pose === 'attack' && anim.direction === south)
+      const aim = basic?.direction ?? anim.direction
+      const matchingBasic = basic && !anim.special &&
+        (basic.stage === 'prep' ? anim.pose === 'idle'
+          : (anim.pose === 'attack' || anim.pose === 'cast') && anim.direction === aim)
+        ? basicInDirection(heroId, aim) : undefined
       if (!matchingBasic) currentBasic = undefined
       const terminal = anim.authoredTerminal === true && selected?.heroId === heroId &&
         (anim.pose === 'death' || anim.pose === 'victory') &&
         selected.spec.pose === anim.pose && selected.spec.direction === anim.direction ? selected.spec : undefined
-      const spec = terminal ?? (matchingBasic ? knightSouthBasic : selectClip(heroId, anim, idleDirection, dashDirection))
+      const spec = terminal ?? matchingBasic ?? selectClip(heroId, anim, idleDirection, dashDirection)
       const liveHurtPhase = anim.pose === 'hurt' && finite(impactPhase) && impactPhase >= 0 && impactPhase < 1
         ? impactPhase : undefined
       if (liveHurtPhase === undefined) currentHurt = undefined
@@ -507,10 +549,12 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO,
           const activation = selectMain(heroId, eastQ)
           if (!activation.attempt) load(activation)
         }
-        if (heroId === 'knight' && anim.direction !== east && !anim.special && (anim.pose === 'idle' || anim.pose === 'run')) {
-          // While no exact locomotion uses the main lane, give the short real
-          // prep window time to decode. Never substitute these cels for motion.
-          const activation = selectMain(heroId, knightSouthBasic)
+        const originalKnightWarm = heroId === 'knight' && anim.direction !== east
+          ? basicInDirection(heroId, south) : undefined
+        if (originalKnightWarm && !anim.special && (anim.pose === 'idle' || anim.pose === 'run')) {
+          // Retain the planted Knight's ordinary prewarm when locomotion has
+          // no exact clip. Never substitute basic cels for actual movement.
+          const activation = selectMain(heroId, originalKnightWarm)
           if (!activation.attempt) load(activation)
         }
         return false
@@ -532,12 +576,13 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO,
       } else if (spec.pose === 'dash') {
         lane = selectDash(heroId, spec)
       } else {
-        // Do not retain two decoded full-motion sets across an action change.
+        // Normal motion stays in one lane, except a bounded exact-position
+        // neutral body that may resume without decoding again after travel.
         lane = selectMain(heroId, spec)
       }
       if (!lane.attempt) load(lane)
       const ready = lane.attempt?.ready
-      if (spec === knightSouthBasic && basic) {
+      if (spec === matchingBasic && basic) {
         // Loading starts while the real target is in range, before prep. A
         // cold start, retarget, movement, or skipped cel must not attach a
         // different sword pose to the middle of an attack.
@@ -546,12 +591,12 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO,
           return false
         }
         const previous = currentBasic
-        const start = basic.stage === 'prep' && index === 0 && (!previous || previous.index > 0)
-        const continuous = previous?.accepted === true &&
+        const start = basic.stage === 'prep' && index === 0 && (!previous || previous.index > 0 || previous.spec !== spec)
+        const continuous = previous?.accepted === true && previous.spec === spec &&
           (previous.stage === basic.stage
             ? index === previous.index || index === previous.index + 1
             : previous.stage === 'prep' && previous.index === 3 && index === 4)
-        currentBasic = { stage: basic.stage, index, accepted: ready !== undefined && (start || continuous) }
+        currentBasic = { spec, stage: basic.stage, index, accepted: ready !== undefined && (start || continuous) }
         if (!currentBasic.accepted) return false
       }
       if (index === undefined) return false
