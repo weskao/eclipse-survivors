@@ -139,3 +139,12 @@ transition has a smaller measured gap than the left-leading one. Do not move
 the semantic ground point just to exaggerate flight. Reproduce the ten-cell
 check with `scripts/es4-paladin-canvas-run-browser.mjs`; art is still
 `QA_PENDING`, including the side-by-side review of the cape and gait.
+
+Knight, Ranger and Wizard also have ten separately authored South run
+candidate drawings from ordinary Battle assets/captures. Run
+`ES4_CANVAS_RUN_HERO=<hero-id> node scripts/es4-hero-canvas-run-browser.mjs`
+against plain Vite or `make dev` to verify the exact frame table; it never
+starts the old rig preview. The holdover Ranger preparation while a real
+target is in range remains the original behavior until the new bow-draw
+art is ready. Neutral idle can use the last deliberate travel heading
+without affecting player input, automatic aiming or the actual release.

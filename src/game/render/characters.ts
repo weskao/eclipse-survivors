@@ -258,6 +258,10 @@ export function characterOutsideViewport(x: number, y: number, W: number, H: num
   return x < -horizontal || x > W + horizontal || y < -(boss ? BOSS_DRAW_CULL_MARGIN : 240) || y > H + (boss ? BOSS_DRAW_CULL_MARGIN : 220)
 }
 
+// Track deliberate motion only; a hidden auto-aim update should not rotate
+// a neutral whole-frame body away from the heading the player just chose.
+const canvasTravelHeading = import.meta.env.DEV ? new WeakMap<Hero, number>() : undefined
+
 export function drawCharacter(
   ctx: Ctx2D, s: GameState, art: Artwork, sprites: Record<string, HTMLCanvasElement>,
   e: Hero | Mob, ox: number, oy: number, reducedMotion = false, heroSheets?: HeroSheets,
@@ -333,9 +337,11 @@ export function drawCharacter(
   }
   if (import.meta.env.DEV && hero && anim && canvasHeroReview) {
     // Pending idle art must not hide the bow/charge telegraph for a real target.
+    if (anim.pose === 'run') canvasTravelHeading?.set(hero, anim.direction)
     const preparing = (anim.pose === 'idle' || anim.pose === 'run') && anim.actionPhase !== undefined &&
       previewBasicAttackAim(s, hero, factions) !== undefined
-    if (!preparing && canvasHeroReview.draw(ctx, s.heroId, anim, 0, 0, reduceFlashing)) {
+    const idleHeading = anim.pose === 'idle' ? canvasTravelHeading?.get(hero) : undefined
+    if (!preparing && canvasHeroReview.draw(ctx, s.heroId, anim, 0, 0, reduceFlashing, idleHeading)) {
       ctx.restore()
       return
     }
