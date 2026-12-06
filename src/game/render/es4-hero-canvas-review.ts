@@ -27,7 +27,7 @@ const wizardFiles = new Set(['idle-staff-glint.webp', 'idle-hand-fringe.webp'])
 const east = 0, southeast = 1, south = 2, southwest = 3, west = 4, northwest = 5
 const compass = ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne'] as const
 type ClipSpec = {
-  folder: 'idle-s' | 'run-s' | 'run-e' | 'hurt-s' | 'hurt-se' | 'hurt-e' | 'q-e' | 'dash-s' | 'dash-se' | 'dash-e' | 'dash-sw' | 'dash-w' | 'dash-nw' | `${TerminalPose | 'basic'}-${typeof compass[number]}`
+  folder: 'idle-s' | 'run-s' | 'run-e' | 'hurt-s' | 'hurt-se' | 'hurt-e' | 'dash-s' | 'dash-se' | 'dash-e' | 'dash-sw' | 'dash-w' | 'dash-nw' | `${TerminalPose | 'basic' | 'q'}-${typeof compass[number]}`
   pose: 'idle' | 'run' | 'hurt' | 'q' | 'dash' | 'basic' | TerminalPose
   direction: number
   frames: number
@@ -36,11 +36,14 @@ type ClipSpec = {
 const southIdle: ClipSpec = { folder: 'idle-s', pose: 'idle', direction: south, frames: 8, clearance: 0 }
 const southRun: ClipSpec = { folder: 'run-s', pose: 'run', direction: south, frames: 10, clearance: 36 }
 const shadowRunEast: ClipSpec = { folder: 'run-e', pose: 'run', direction: east, frames: 10, clearance: 36 }
-const eastQ: ClipSpec = { folder: 'q-e', pose: 'q', direction: east, frames: 12, clearance: 0 }
-const eastQHeroes: ReadonlySet<HeroId> = new Set(['crimson-paladin', 'knight', 'wizard'])
 export type BasicCanvasClip = { readonly heroId: HeroId; readonly direction: number }
+export type QCanvasClip = BasicCanvasClip
 // Additional aim octants are opt-in only with verified complete artwork.
 const authoredBasicClips: readonly BasicCanvasClip[] = [{ heroId: 'knight', direction: south }]
+const authoredQClips: readonly QCanvasClip[] = [
+  { heroId: 'crimson-paladin', direction: east }, { heroId: 'knight', direction: east },
+  { heroId: 'wizard', direction: east },
+]
 const summonerSoutheastHurt: ClipSpec = { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 }
 const summonerSouthHurt: ClipSpec = { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 }
 const eastHurt: ClipSpec = { folder: 'hurt-e', pose: 'hurt', direction: east, frames: 4, clearance: 0 }
@@ -100,8 +103,7 @@ function dashInDirection(hero: HeroId, direction: number | undefined): ClipSpec 
 }
 
 function selectClip(hero: HeroId, anim: HeroAnimation, idleDirection: number, dashDirection?: number): ClipSpec | undefined {
-  if (anim.special) return eastQHeroes.has(hero) && anim.pose === 'cast' && anim.direction === east
-    ? eastQ : undefined
+  if (anim.special) return undefined
   const direction = anim.pose === 'idle' ? idleDirection : anim.direction
   if (anim.pose === 'hurt') return hurtInDirection(hero, direction)
   if (anim.pose === 'dash') return dashInDirection(hero, dashDirection)
@@ -298,19 +300,26 @@ function paintCosmetics(ctx: Ctx2D, clip: ReviewClip, images: readonly HTMLImage
 /** Install only from a DEV-guarded caller. A review crop is never a fallback for another pose, direction, or hero. */
 export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO,
   terminalClips: readonly TerminalCanvasClip[] = authoredTerminalClips,
-  basicClips: readonly BasicCanvasClip[] = authoredBasicClips): HeroCanvasReview {
+  basicClips: readonly BasicCanvasClip[] = authoredBasicClips,
+  qClips: readonly QCanvasClip[] = authoredQClips): HeroCanvasReview {
   type Ready = { clip: ReviewClip; images: readonly HTMLImageElement[]; cosmetics: readonly HTMLImageElement[] }
   type Attempt = { controller: AbortController; ready?: Ready; bytes?: number }
   type Selection = { heroId: HeroId; spec: ClipSpec; attempt?: Attempt }
-  const registeredBasic = new Map<HeroId, Map<number, ClipSpec>>()
-  for (const { heroId, direction } of basicClips) {
-    const slug = compass[direction]
-    if (!slug || !reviewHeroes.has(heroId)) continue
-    let facings = registeredBasic.get(heroId)
-    if (!facings) registeredBasic.set(heroId, facings = new Map())
-    facings.set(direction, { folder: `basic-${slug}`, direction, pose: 'basic', frames: 12, clearance: 0 })
+  function registerActions(pose: 'basic' | 'q', entries: readonly BasicCanvasClip[]) {
+    const registered = new Map<HeroId, Map<number, ClipSpec>>()
+    for (const { heroId, direction } of entries) {
+      const slug = compass[direction]
+      if (!slug || !reviewHeroes.has(heroId)) continue
+      let facings = registered.get(heroId)
+      if (!facings) registered.set(heroId, facings = new Map())
+      facings.set(direction, { folder: `${pose}-${slug}`, direction, pose, frames: 12, clearance: 0 })
+    }
+    return registered
   }
+  const registeredBasic = registerActions('basic', basicClips)
+  const registeredQ = registerActions('q', qClips)
   const basicInDirection = (heroId: HeroId, direction: number) => registeredBasic.get(heroId)?.get(direction)
+  const qInDirection = (heroId: HeroId, direction: number) => registeredQ.get(heroId)?.get(direction)
   let selected: Selection | undefined
   // A same-hero neutral body can remain decoded across a short burst of
   // movement or a cast, but it never displaces an active draw lane.
@@ -321,7 +330,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO,
   let warmTerminal: WarmTerminal | undefined
   let currentHurt: { spec?: ClipSpec; accepted: boolean; phase: number } | undefined
   let currentDash: { spec?: ClipSpec; accepted: boolean; phase: number } | undefined
-  let currentQ: { accepted: boolean; lastPhase: number } | undefined
+  let currentQ: { spec: ClipSpec; accepted: boolean; lastPhase: number } | undefined
   let currentBasic: { spec: ClipSpec; stage: NativeBasicObservation['stage']; index: number; accepted: boolean } | undefined
 
   function cancel(previous: Selection | undefined): void {
@@ -482,15 +491,16 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO,
         ? 'unavailable' : lane.attempt.ready ? 'ready' : 'loading'
     },
     isQReady(heroId, direction) {
-      return direction === east && selected?.heroId === heroId && selected.spec === eastQ && !!selected.attempt?.ready
+      const exact = qInDirection(heroId, direction)
+      return exact !== undefined && selected?.heroId === heroId && selected.spec === exact && !!selected.attempt?.ready
     },
     warm(heroId) {
       if (!reviewHeroes.has(heroId) || selected?.heroId === heroId) return
       clear()
       // The Wizard and Paladin open facing East. Prewarm their exact short
       // cast in the main lane, never both a whole run and a whole Q.
-      const opening = heroId === 'crimson-paladin' || heroId === 'wizard' ? eastQ : southIdle
-      load(selectMain(heroId, opening))
+      const opening = heroId === 'crimson-paladin' || heroId === 'wizard' ? qInDirection(heroId, east) : undefined
+      load(selectMain(heroId, opening ?? southIdle))
       const reaction = hurtByHero[heroId]?.[0]
       if (reaction) selectHurt(heroId, reaction)
     },
@@ -532,21 +542,22 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO,
       const terminal = anim.authoredTerminal === true && selected?.heroId === heroId &&
         (anim.pose === 'death' || anim.pose === 'victory') &&
         selected.spec.pose === anim.pose && selected.spec.direction === anim.direction ? selected.spec : undefined
-      const spec = terminal ?? matchingBasic ?? selectClip(heroId, anim, idleDirection, dashDirection)
+      const exactQ = anim.special && anim.pose === 'cast' ? qInDirection(heroId, anim.direction) : undefined
+      const spec = terminal ?? matchingBasic ?? exactQ ?? selectClip(heroId, anim, idleDirection, dashDirection)
       const liveHurtPhase = anim.pose === 'hurt' && finite(impactPhase) && impactPhase >= 0 && impactPhase < 1
         ? impactPhase : undefined
       if (liveHurtPhase === undefined) currentHurt = undefined
       else if (!spec || !finite(x) || !finite(y)) currentHurt = { accepted: false, phase: liveHurtPhase }
-      if (spec !== eastQ) currentQ = undefined
+      if (spec?.pose !== 'q') currentQ = undefined
       if (anim.pose !== 'dash') currentDash = undefined
       else if (!spec) currentDash = { accepted: false, phase: anim.phase }
       if (!spec || !finite(x) || !finite(y)) {
-        // The original East-facing body remains untouched before Q; holding a
-        // decoded Q is just a readiness hint, not a neutral-body substitute.
-        if (!anim.special && (anim.pose === 'idle' || anim.pose === 'run' ||
-            (heroId === 'wizard' && anim.pose === 'cast')) &&
-            eastQHeroes.has(heroId) && anim.direction === east) {
-          const activation = selectMain(heroId, eastQ)
+        // This can warm an exact Q but never use it as the ordinary
+        // idle, travel, or basic casting body.
+        const anticipatedQ = !anim.special && (anim.pose === 'idle' || anim.pose === 'run' ||
+          (heroId === 'wizard' && anim.pose === 'cast')) ? qInDirection(heroId, anim.direction) : undefined
+        if (anticipatedQ) {
+          const activation = selectMain(heroId, anticipatedQ)
           if (!activation.attempt) load(activation)
         }
         const originalKnightWarm = heroId === 'knight' && anim.direction !== east
@@ -624,7 +635,8 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO,
       if (spec.pose === 'q') {
         // A cold stream never switches bodies halfway into the same cast.
         if (!currentQ || anim.phase < currentQ.lastPhase)
-          currentQ = { accepted: index === 0 && ready !== undefined, lastPhase: anim.phase }
+          currentQ = { spec, accepted: index === 0 && ready !== undefined, lastPhase: anim.phase }
+        else if (currentQ.spec !== spec) currentQ.accepted = false
         currentQ.lastPhase = anim.phase
         if (!currentQ.accepted) return false
       }

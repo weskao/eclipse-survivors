@@ -211,6 +211,37 @@ describe('DEV exact whole-frame Canvas review', () => {
     expect(scale).toHaveBeenCalledTimes(1)
   })
 
+  it('warms and paints only the registered Q direction, never a regular cast or an in-flight turn', async () => {
+    const frames = Array.from({ length: 12 }, (_, index) => ({
+      page: 0, rect: [index % 4 * 100, Math.floor(index / 4) * 100, 100, 100], anchor: [50, 97],
+    }))
+    const loadManifest = vi.fn(async () => ({
+      ...manifest(), pose: 'q', direction: 7, pages: [{ file: 'page-0.webp', width: 400, height: 300 }], frames,
+    }))
+    const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage(400, 300) },
+      [], [], [{ heroId: 'wizard', direction: 7 }])
+    const { ctx, drawn } = createFakeCtx()
+    const waiting = { ...idle, direction: 7 }
+    const ordinary = { ...waiting, pose: 'cast' as const }
+    const special = { ...ordinary, special: true, count: 12 }
+
+    expect(review.draw(ctx, 'wizard', waiting, 0, 0)).toBe(false)
+    await settle()
+    expect(review.isQReady?.('wizard', 7)).toBe(true)
+    expect(review.isQReady?.('wizard', 0)).toBe(false)
+    expect(review.draw(ctx, 'wizard', ordinary, 0, 0)).toBe(false)
+
+    for (let i = 0; i < 12; i++)
+      expect(review.draw(ctx, 'wizard', { ...special, phase: (i + .1) / 12 }, 0, 0)).toBe(true)
+    expect(drawn).toHaveLength(12)
+    expect(review.draw(ctx, 'wizard', { ...special, direction: 0, phase: .98 }, 0, 0)).toBe(false)
+    expect(review.draw(ctx, 'wizard', { ...special, phase: .99 }, 0, 0)).toBe(false)
+    expect(drawn).toHaveLength(12)
+    expect(loadManifest).toHaveBeenCalledExactlyOnceWith(
+      '/docs/art-review/es4-hero-canvas/wizard/q-ne/manifest.json', expect.any(AbortSignal),
+    )
+  })
+
   it('binds a registered ranged basic to its true aim and never substitutes those frames for Q', async () => {
     const frames = Array.from({ length: 12 }, (_, i) => ({
       page: 0, rect: [i % 4 * 100, Math.floor(i / 4) * 100, 100, 100], anchor: [50, 97],

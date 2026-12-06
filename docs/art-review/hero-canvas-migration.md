@@ -110,7 +110,11 @@ Ordinary basic attacks select an explicitly registered hero and aim
 octant. Preparation uses the real aim preview only while planted;
 release/recovery uses the actual strike clock. A ranged basic cast is
 not Q, and retargeting does not splice cels from two clips. Only the
-Knight's South basic is registered so far.
+Knight's South basic is registered so far. A Q sequence likewise only
+uses an exact registered hero and octant, with the facing frozen by the
+real activation. Warming that source never substitutes it for neutral or
+ordinary casting. Only the existing three East Q clips are registered;
+new headings require art and real-play verification before registration.
 
 ### Source sheet preflight
 
