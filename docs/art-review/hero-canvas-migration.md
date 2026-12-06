@@ -485,3 +485,11 @@ one planted reference and their own original equipment. Ranger never adds a
 nocked arrow to recoil. Only a real loss of health starts the existing
 recoil clock; a late decode never replaces a body halfway through a hit.
 Use `ES4_CANVAS_HURT_DIRECTION=e` with each hero in the ordinary hit checker.
+
+All six heroes have independently drawn Southwest dash sequences. Ranger,
+Shadowblade, Spirit Summoner and Crimson Paladin retain their own original
+equipment and appear at the calibrated Battle size through push-off, low
+airborne movement and planted recovery. Spirit Summoner's East dash retains
+the same anatomical staff hand as her canonical front view, without changing
+the East footprint or adding another companion. Verify actual southwest or
+eastward travel with the ordinary dash checker.

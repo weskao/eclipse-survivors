@@ -30,11 +30,13 @@ const paths = [
   ['ranger', 'dash', 's', 2, 6] as const,
   ['ranger', 'dash', 'se', 1, 6] as const,
   ['ranger', 'dash', 'e', 0, 6] as const,
+  ['ranger', 'dash', 'sw', 3, 6] as const,
   ['shadowblade', 'hurt', 'se', 1, 4] as const,
   ['shadowblade', 'hurt', 's', 2, 4] as const,
   ['shadowblade', 'dash', 's', 2, 6] as const,
   ['shadowblade', 'dash', 'se', 1, 6] as const,
   ['shadowblade', 'dash', 'e', 0, 6] as const,
+  ['shadowblade', 'dash', 'sw', 3, 6] as const,
   ['crimson-paladin', 'hurt', 'se', 1, 4] as const,
   ['crimson-paladin', 'hurt', 's', 2, 4] as const,
   ['spirit-summoner', 'hurt', 'se', 1, 4] as const,
@@ -42,12 +44,14 @@ const paths = [
   ['spirit-summoner', 'dash', 's', 2, 6] as const,
   ['spirit-summoner', 'dash', 'se', 1, 6] as const,
   ['spirit-summoner', 'dash', 'e', 0, 6] as const,
+  ['spirit-summoner', 'dash', 'sw', 3, 6] as const,
   ['crimson-paladin', 'q', 'e', 0, 12] as const,
   ['knight', 'q', 'e', 0, 12] as const,
   ['wizard', 'q', 'e', 0, 12] as const,
   ['crimson-paladin', 'dash', 's', 2, 6] as const,
   ['crimson-paladin', 'dash', 'se', 1, 6] as const,
   ['crimson-paladin', 'dash', 'e', 0, 6] as const,
+  ['crimson-paladin', 'dash', 'sw', 3, 6] as const,
 ]
 
 function sha(file: Buffer) {
