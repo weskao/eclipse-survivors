@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { planOrdinaryCases, plainBattleUrl, readCommittedClips } from './es4-hero-canvas-ordinary-regress.mjs'
+import { failedCasesForReplay, planOrdinaryCases, plainBattleUrl, readCommittedClips } from './es4-hero-canvas-ordinary-regress.mjs'
 
 function clip(hero, pose, heading, count) {
   return { path: `${hero}/${pose}-${heading}`, data: {
@@ -50,4 +50,25 @@ test('labels unimplemented ordinary runners and never substitutes a different he
   assert.match(q.manifest,/q-ne/)
   assert.throws(() => planOrdinaryCases([clip('ranger','dash','s',7)]),/Invalid authored case/)
   assert.throws(() => planOrdinaryCases([clip('ranger','dash','s',6),clip('ranger','dash','s',6)]),/Duplicate/)
+})
+
+test('failed retries resolve the latest exact case, not old sources or passed evidence', () => {
+  const cases = planOrdinaryCases([
+    clip('wizard','idle','s',8), clip('crimson-paladin','idle','s',8),
+    clip('crimson-paladin','run','s',10), clip('crimson-paladin','dash','n',6),
+  ])
+  const old = { revision: 'a'.repeat(40), url: 'http://localhost:46261/', results: [
+    { hero:'crimson-paladin', action:'idle', direction:'s', status:'failed', manifest:'/not-a-current-source' },
+    { hero:'crimson-paladin', action:'run', direction:'s', status:'passed' },
+    { hero:'crimson-paladin', action:'dash', direction:'n', status:'skipped' },
+    { hero:'wizard', action:'dash', direction:'ne', status:'failed' },
+  ] }
+  const [retry, extra] = failedCasesForReplay(cases, old)
+  assert.equal(extra, undefined)
+  assert.equal(retry.hero, 'crimson-paladin')
+  assert.equal(retry.action, 'idle')
+  assert.match(retry.manifest,/crimson-paladin\/idle-s\/manifest.json/)
+  assert.throws(() => failedCasesForReplay(cases, { ...old, url: old.url + '?es4HeroRigQa=1' }), /ordinary Battle/)
+  assert.throws(() => failedCasesForReplay(cases, { ...old, results: [old.results[0], old.results[0]] }), /Duplicate failed/)
+  assert.throws(() => failedCasesForReplay(cases, { ...old, results: [{ ...old.results[0], direction:'nw2' }] }), /exact Battle case/)
 })

@@ -15,6 +15,7 @@ import { random, seeded, setRandom } from './math'
 import { BALANCE } from './config'
 import { JOB } from './constants'
 import { readApexPersonalBest, type ApexRecordLocks } from '../meta/apex-records'
+import { recordHeroImpact } from './health-impact'
 import { COMBAT_FX_BY_KIND } from './render/es2/combat-vfx'
 import { acquireRelic, inventorySnapshot, resetRelics } from './content/relics/runtime'
 import { hit } from './combat'
@@ -100,6 +101,25 @@ it('keeps the ordinary Standard arrival warning and boss rotation across expedit
       ordinary.goMenu()
     }
   } finally { localStorage.removeItem('eclipseSelectedRunMode') }
+})
+
+describe('ordinary Canvas recoil evidence', () => {
+  it('reports only a real active impact and reads the body heading without updating combat', () => {
+    engine.selectHero('ranger')
+    engine.start()
+    const hero = engine.state.hero!
+    Object.assign(hero, { vx: 0, vy: -110, moveAmount: 1 })
+    expect(sampleHeroAnimation(engine.state, hero).direction).toBe(6)
+    hero.inv = .8
+    expect(engine.testApi.heroCanvasRecoil).toBeUndefined()
+    recordHeroImpact(hero, engine.state.worldClock, Math.PI, 'normal')
+    expect(engine.testApi.heroCanvasRecoil).toEqual({ direction: 6, phase: 0 })
+    expect(engine.testApi.heroCanvasRecoil).toEqual({ direction: 6, phase: 0 })
+    expect(hero.inv).toBe(.8)
+    expect(hero.vy).toBe(-110)
+    engine.state.worldClock += 1
+    expect(engine.testApi.heroCanvasRecoil).toBeUndefined()
+  })
 })
 
 describe('home selection persistence', () => {

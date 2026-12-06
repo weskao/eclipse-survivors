@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createHero, createState } from '../state'
+import { markHeroSpecialAnimation } from './animation'
 import { spawnMob } from '../spawn'
 import { createFakeCtx, fakeArtwork, fakeCanvasFactory } from './fakes'
 import { createRenderAssets, drawFrame } from './index'
@@ -109,6 +110,50 @@ describe('intact Canvas Battle ownership', () => {
     drawFrame(ctx, state, 1, assets)
     expect(draw.mock.lastCall?.[2]).toMatchObject({ pose: 'idle' })
     expect(draw.mock.lastCall?.[6]).toBe(2) // neutral faces the observed South travel, not aim
+  })
+
+  it.each(['hurt', 'dash'])('carries genuine movement during %s into neutral without rerouting the action', pose => {
+    const { state, assets, ctx, draw } = runningRanger()
+    const hero = state.hero!
+    const primeHurt = assets.canvasHeroReview!.primeHurt = vi.fn()
+    Object.assign(hero, { vx: 165, vy: 0, moveAmount: 1 })
+    drawFrame(ctx, state, 1, assets)
+    expect(draw.mock.lastCall?.[2]).toMatchObject({ pose: 'run', direction: 0 })
+    expect(primeHurt).toHaveBeenCalledExactlyOnceWith('ranger', 0)
+
+    Object.assign(hero, { vx: 0, vy: 165, inv: pose === 'hurt' ? .8 : 0, dash: pose === 'dash' ? .17 : 0 })
+    drawFrame(ctx, state, 1, assets)
+    expect(draw.mock.lastCall?.[2]).toMatchObject({ pose, direction: 0 })
+    expect(draw.mock.lastCall?.[6]).toBeUndefined()
+    expect(draw.mock.lastCall?.[8]).toBe(pose === 'dash' ? 2 : undefined)
+    expect(primeHurt).toHaveBeenCalledTimes(1)
+
+    Object.assign(hero, { vx: 0, vy: 0, moveAmount: 0, inv: 0, dash: 0 })
+    drawFrame(ctx, state, 1, assets)
+    expect(draw.mock.lastCall?.[2]).toMatchObject({ pose: 'idle' })
+    expect(draw.mock.lastCall?.[6]).toBe(2)
+  })
+
+  it('remembers movement while the real Q body keeps its activation facing and cache', () => {
+    const { state, assets, ctx, draw } = runningRanger()
+    const hero = state.hero!
+    const primeHurt = assets.canvasHeroReview!.primeHurt = vi.fn()
+    Object.assign(hero, { aimAngle: 0, vx: 150, vy: 0, moveAmount: 1 })
+    drawFrame(ctx, state, 1, assets)
+    markHeroSpecialAnimation(hero, state.worldClock)
+    Object.assign(hero, { vx: 0, vy: 160 })
+    state.worldClock += .10
+    drawFrame(ctx, state, 1, assets)
+    expect(draw.mock.lastCall?.[2]).toMatchObject({ pose: 'cast', direction: 0, special: true })
+    expect(draw.mock.lastCall?.[6]).toBeUndefined()
+    expect(primeHurt).toHaveBeenCalledExactlyOnceWith('ranger', 0)
+
+    Object.assign(hero, { vx: 0, vy: 0, moveAmount: 0 })
+    state.worldClock += 1
+    drawFrame(ctx, state, 1, assets)
+    expect(draw.mock.lastCall?.[2]).toMatchObject({ pose: 'idle', special: false })
+    expect(draw.mock.lastCall?.[6]).toBe(2)
+    expect(hero.aimAngle).toBe(0)
   })
 
   it('passes live dash travel separately from a classic hero’s stale visual facing', () => {
