@@ -113,3 +113,16 @@ legacy renderer (not just their portraits); for the staff users, separately
 verify that original magic/readability cues are retained as game-owned
 overlays rather than painted twice. Do not count any South idle clip as
 released until those visual comparisons pass.
+
+Spirit Summoner's original pale-blue familiar is part of the ordinary south
+idle silhouette. The candidate uses one separate, pixel-exact trimmed cosmetic
+layer behind the new body. Its decoded bytes count toward the same clip
+budget; the whole clip falls back if that layer fails to load. The legacy
+fallback already includes the original familiar, so the new layer is never
+painted on top of it. It does not spawn or change a gameplay companion.
+
+Wizard's south-idle candidate also preserves the original blue staff crystal
+and faint violet free-hand fringe using two small art-only overlays with
+per-frame sockets. The fringe is not the charged orb; targeted preparation
+and release still use the real Battle path. Reduced-flashing mode skips the
+accent overlays, and they are not drawn on top of ordinary fallback art.

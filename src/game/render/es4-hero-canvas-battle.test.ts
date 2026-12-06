@@ -31,7 +31,7 @@ describe('intact Canvas Battle ownership', () => {
   it('never paints the legacy body over a successful Canvas crop, but restores it on a missing clip', () => {
     const { state, assets, art, ctx, drawn, painting, draw } = runningRanger()
     drawFrame(ctx, state, 1, assets)
-    expect(draw).toHaveBeenCalledExactlyOnceWith(ctx, 'ranger', expect.objectContaining({ pose: 'idle' }), 0, 0)
+    expect(draw).toHaveBeenCalledExactlyOnceWith(ctx, 'ranger', expect.objectContaining({ pose: 'idle' }), 0, 0, false)
     expect(drawn.filter(image => image === painting)).toHaveLength(1)
     expect(drawn).not.toContain(art.ranger)
 

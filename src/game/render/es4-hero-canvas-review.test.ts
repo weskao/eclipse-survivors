@@ -166,3 +166,65 @@ describe('DEV exact whole-frame Canvas review', () => {
     }
   })
 })
+
+describe('separate passive costume effects', () => {
+  const cosmetic = { file: 'idle-fox.webp', width: 698, height: 996, scale: .055525372, offset: [7.7354, -130.6473] }
+
+  it('waits for the body and isolated fox, then draws one fox behind one complete Summoner frame', async () => {
+    const fox = fakeImage(698, 996)
+    const body = fakeImage()
+    const lateFox = deferred<HTMLImageElement>()
+    const io = {
+      loadManifest: vi.fn(async () => ({ ...manifest('spirit-summoner'), cosmetics: [cosmetic] })),
+      loadPage: vi.fn((url: string) => url.endsWith('/idle-fox.webp') ? lateFox.promise : Promise.resolve(body)),
+    }
+    const review = createHeroCanvasReview(io)
+    const { ctx, drawn } = createFakeCtx()
+    expect(review.draw(ctx, 'spirit-summoner', idle, 0, 0)).toBe(false)
+    await settle()
+    expect(review.draw(ctx, 'spirit-summoner', idle, 0, 0)).toBe(false)
+    expect(drawn).toEqual([])
+    lateFox.resolve(fox)
+    await settle()
+    expect(review.draw(ctx, 'spirit-summoner', idle, 0, 0)).toBe(true)
+    expect(drawn).toEqual([fox, body])
+    expect(review.draw(ctx, 'spirit-summoner', { ...idle, pose: 'cast' }, 0, 0)).toBe(false)
+    expect(drawn).toEqual([fox, body])
+  })
+
+  it('tracks the Wizard glint socket with the authored frame and omits it when reducing flashing', async () => {
+    const glint = fakeImage(56, 54)
+    const body = fakeImage()
+    const effect = { file: 'idle-staff-glint.webp', width: 56, height: 54, scale: .25, opacity: .58,
+      sockets: Array.from({ length: 8 }, (_, index) => [110 + index, 90]) }
+    const io = {
+      loadManifest: vi.fn(async () => ({ ...manifest('wizard'), cosmetics: [effect] })),
+      loadPage: vi.fn(async (url: string) => url.endsWith('/' + effect.file) ? glint : body),
+    }
+    const review = createHeroCanvasReview(io)
+    const { ctx, drawn } = createFakeCtx()
+    const paint = vi.spyOn(ctx, 'drawImage')
+    expect(review.draw(ctx, 'wizard', idle, 0, 0)).toBe(false)
+    await settle()
+    expect(review.draw(ctx, 'wizard', idle, 4, 5)).toBe(true)
+    expect(drawn).toEqual([body, glint])
+    expect(paint.mock.lastCall).toEqual([glint, -35.5, -92.75, 14, 13.5])
+    expect(ctx.globalAlpha).toBe(1)
+    expect(review.draw(ctx, 'wizard', { ...idle, frame: 2 }, 4, 5, true)).toBe(true)
+    expect(drawn).toEqual([body, glint, body])
+  })
+
+  it('never requests mismatched hero or unsafe cosmetic URLs', async () => {
+    for (const [heroId, file] of [['ranger', cosmetic.file], ['spirit-summoner', '../idle-fox.webp']] as const) {
+      const loadPage = vi.fn(async () => fakeImage())
+      const review = createHeroCanvasReview({
+        loadManifest: async () => ({ ...manifest(heroId), cosmetics: [{ ...cosmetic, file }] }),
+        loadPage,
+      })
+      const { ctx } = createFakeCtx()
+      expect(review.draw(ctx, heroId, idle, 0, 0)).toBe(false)
+      await settle()
+      expect(loadPage).not.toHaveBeenCalled()
+    }
+  })
+})

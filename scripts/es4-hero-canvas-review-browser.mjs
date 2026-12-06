@@ -47,11 +47,15 @@ try{
     page.on('pageerror',e=>errors.push(e.message))
     await page.addInitScript(()=>{
      window.intact=[]
+     window.idleCosmetics=[]
      const draw=CanvasRenderingContext2D.prototype.drawImage
      CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
       const src=image?.src
-      if(this.canvas.id==='game'&&window.__test?.mode==='play'&&src?.includes('/es4-hero-canvas/')&&args.length===8&&window.intact.length<800){
-       window.intact.push({src,args,tick:window.__test.frames})
+      if(this.canvas.id==='game' && window.__test?.mode==='play' && src?.includes('/es4-hero-canvas/')){
+       if(args.length===8 && window.intact.length<800) window.intact.push({src,args,tick:window.__test.frames})
+       if(args.length===4 && /\/idle-(fox|staff-glint|hand-fringe)\.webp$/.test(src) &&
+          window.idleCosmetics.length<1600)
+         window.idleCosmetics.push({tick:window.__test.frames, file:src.split('/').at(-1), args})
       }
       return draw.call(this,image,...args)
      }
@@ -98,7 +102,7 @@ try{
       await page.waitForFunction(() => new Set(window.intact.map(s => s.src + '#' + s.args.slice(0, 4))).size === 8,
         null, { timeout: 9000 })
     }
-    const draws=await page.evaluate(()=>window.intact)
+    const { draws, cosmetics } = await page.evaluate(() => ({ draws: window.intact, cosmetics: window.idleCosmetics }))
     const manifest=await page.evaluate(async id=>await (await fetch('/docs/art-review/es4-hero-canvas/'+id+'/idle-s/manifest.json')).json(),hero)
     const cropIds=new Map(manifest.frames.map((frame,i)=>[manifest.pages[frame.page].file+'#'+frame.rect,i]))
     const ordered=[]
@@ -116,6 +120,23 @@ try{
     }
     assert.equal(new Set(ordered).size,8)
     assert.ok(ordered.slice(1).every((v,i)=>v===(ordered[i]+1)%8),'all eight authored frames observed in loop order')
+    const cosmeticFiles = new Set((manifest.cosmetics ?? []).map(effect => effect.file))
+    assert.ok(cosmetics.every(sample => cosmeticFiles.has(sample.file)), 'No unrelated cosmetic drew')
+    for (const effect of manifest.cosmetics ?? []) {
+      const samples = cosmetics.filter(sample => sample.file === effect.file)
+      assert.deepEqual(samples.map(sample => sample.tick), draws.map(body => body.tick),
+        'The effect accompanies the candidate body exactly once and never appears over fallback')
+      const w = effect.width * effect.scale, h = effect.height * effect.scale
+      for (let i = 0; i < draws.length; i++) {
+        const body = draws[i], sample = samples[i]
+        const index = cropIds.get(new URL(body.src).pathname.split('/').at(-1) + '#' + body.args.slice(0, 4))
+        const [x, y] = effect.sockets
+          ? [body.args[4] + effect.sockets[index][0] * manifest.scale - w / 2,
+            body.args[5] + effect.sockets[index][1] * manifest.scale - h / 2]
+          : effect.offset
+        assert.ok(sample.args.every((value, j) => Math.abs(value - [x, y, w, h][j]) < 1e-5))
+      }
+    }
     await page.screenshot({path:out+'/'+label+'-candidate.png'})
     assert.deepEqual(errors,[])
     outcomes.push({label,pass:true,ordered,samples:draws.length})

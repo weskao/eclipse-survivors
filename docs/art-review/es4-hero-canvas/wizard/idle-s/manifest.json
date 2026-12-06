@@ -6,7 +6,7 @@
   "direction": 2,
   "scale": 0.25,
   "canonicalBattleArtSHA256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
-  "decodedRGBABytes": 8910412,
+  "decodedRGBABytes": 8925580,
   "pages": [
     {
       "file": "page-0.webp",
@@ -273,6 +273,94 @@
         ],
         "paintedSHA256": "91daec6402d4d0925491bc67076b9b569e755f6a85b3f8022ab0d0333b4a811a"
       }
+    }
+  ],
+  "cosmetics": [
+    {
+      "file": "idle-staff-glint.webp",
+      "width": 56,
+      "height": 54,
+      "opacity": 0.58,
+      "scale": 0.25,
+      "sockets": [
+        [
+          114.2,
+          90.5
+        ],
+        [
+          111.6,
+          90.4
+        ],
+        [
+          116.2,
+          91.3
+        ],
+        [
+          111.8,
+          91.4
+        ],
+        [
+          108.5,
+          87.3
+        ],
+        [
+          110.6,
+          87.4
+        ],
+        [
+          114.1,
+          87.3
+        ],
+        [
+          115.3,
+          86.5
+        ]
+      ],
+      "sha256": "bf02c0449a02dfd6eeb7eb36d208074a12a440341a1c8fbae271a470ca279393",
+      "sourceSHA256": "b4e739422466338d6e037fb6cbb70743813e3833ff3e7d0a8235a20e53aacf5c"
+    },
+    {
+      "file": "idle-hand-fringe.webp",
+      "width": 48,
+      "height": 16,
+      "opacity": 0.55,
+      "scale": 0.25,
+      "sockets": [
+        [
+          400,
+          216
+        ],
+        [
+          397,
+          211
+        ],
+        [
+          404,
+          207
+        ],
+        [
+          399,
+          219
+        ],
+        [
+          392,
+          215
+        ],
+        [
+          389,
+          222
+        ],
+        [
+          396,
+          216
+        ],
+        [
+          399,
+          212
+        ]
+      ],
+      "sha256": "c2fffcd626c097c7b1f97dbb7c62b8b0ec037f7c682cc7e326e375c216c69db4",
+      "sourceSHA256": "4218c99657c102e787684c449ea92d2d720b69d09b95a4c6b410e3a67a4887bc"
     }
   ]
 }

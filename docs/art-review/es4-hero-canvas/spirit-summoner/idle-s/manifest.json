@@ -6,7 +6,7 @@
   "direction": 2,
   "scale": 0.2336778215223097,
   "canonicalBattleArtSHA256": "97fc013924c35f5a7157f0cf1cf3b6ecf6f0340fa4e2063e63de4354a7727e7c",
-  "decodedRGBABytes": 8365984,
+  "decodedRGBABytes": 11146816,
   "pages": [
     {
       "file": "page-0.webp",
@@ -273,6 +273,26 @@
         ],
         "paintedSHA256": "341f448dc9d3b357d530b765fe3a99f7a0e4682390f0ef4b7faf3bafe7efe008"
       }
+    }
+  ],
+  "cosmetics": [
+    {
+      "file": "idle-fox.webp",
+      "width": 698,
+      "height": 996,
+      "scale": 0.055525372,
+      "offset": [
+        7.7354,
+        -130.6473
+      ],
+      "sourceRect": [
+        256,
+        91,
+        698,
+        996
+      ],
+      "sha256": "0f09f788aef039c681803f97288d28c7e7a27fa14cc9dc357bc2cb6f7d7eabbd",
+      "sourceSHA256": "d1496b66baa70d48f0b6d621a7f9ae48442acc699dab429dfc619711356a495f"
     }
   ]
 }
