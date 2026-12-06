@@ -493,3 +493,9 @@ airborne movement and planted recovery. Spirit Summoner's East dash retains
 the same anatomical staff hand as her canonical front view, without changing
 the East footprint or adding another companion. Verify actual southwest or
 eastward travel with the ordinary dash checker.
+
+The six West dashes are sprite sheets drawn from the West view, not flipped
+East sequences. Each uses six native cels and a single calibrated Battle
+scale; the movement begins planted, has a short low airborne beat, and
+returns to the existing ground plane. Use `ES4_CANVAS_DASH_DIRECTION=w` to
+check actual West travel on desktop and portrait touch controls.

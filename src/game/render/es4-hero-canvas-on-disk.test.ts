@@ -18,12 +18,14 @@ const paths = [
   ['knight', 'dash', 'se', 1, 6] as const,
   ['knight', 'dash', 'e', 0, 6] as const,
   ['knight', 'dash', 'sw', 3, 6] as const,
+  ['knight', 'dash', 'w', 4, 6] as const,
   ['wizard', 'hurt', 's', 2, 4] as const,
   ['wizard', 'hurt', 'se', 1, 4] as const,
   ['wizard', 'dash', 's', 2, 6] as const,
   ['wizard', 'dash', 'se', 1, 6] as const,
   ['wizard', 'dash', 'e', 0, 6] as const,
   ['wizard', 'dash', 'sw', 3, 6] as const,
+  ['wizard', 'dash', 'w', 4, 6] as const,
   ['ranger', 'hurt', 's', 2, 4] as const,
   ['ranger', 'hurt', 'se', 1, 4] as const,
   ['ranger', 'hurt', 'e', 0, 4] as const,
@@ -31,12 +33,14 @@ const paths = [
   ['ranger', 'dash', 'se', 1, 6] as const,
   ['ranger', 'dash', 'e', 0, 6] as const,
   ['ranger', 'dash', 'sw', 3, 6] as const,
+  ['ranger', 'dash', 'w', 4, 6] as const,
   ['shadowblade', 'hurt', 'se', 1, 4] as const,
   ['shadowblade', 'hurt', 's', 2, 4] as const,
   ['shadowblade', 'dash', 's', 2, 6] as const,
   ['shadowblade', 'dash', 'se', 1, 6] as const,
   ['shadowblade', 'dash', 'e', 0, 6] as const,
   ['shadowblade', 'dash', 'sw', 3, 6] as const,
+  ['shadowblade', 'dash', 'w', 4, 6] as const,
   ['crimson-paladin', 'hurt', 'se', 1, 4] as const,
   ['crimson-paladin', 'hurt', 's', 2, 4] as const,
   ['spirit-summoner', 'hurt', 'se', 1, 4] as const,
@@ -45,6 +49,7 @@ const paths = [
   ['spirit-summoner', 'dash', 'se', 1, 6] as const,
   ['spirit-summoner', 'dash', 'e', 0, 6] as const,
   ['spirit-summoner', 'dash', 'sw', 3, 6] as const,
+  ['spirit-summoner', 'dash', 'w', 4, 6] as const,
   ['crimson-paladin', 'q', 'e', 0, 12] as const,
   ['knight', 'q', 'e', 0, 12] as const,
   ['wizard', 'q', 'e', 0, 12] as const,
@@ -52,6 +57,7 @@ const paths = [
   ['crimson-paladin', 'dash', 'se', 1, 6] as const,
   ['crimson-paladin', 'dash', 'e', 0, 6] as const,
   ['crimson-paladin', 'dash', 'sw', 3, 6] as const,
+  ['crimson-paladin', 'dash', 'w', 4, 6] as const,
 ]
 
 function sha(file: Buffer) {
@@ -116,7 +122,7 @@ describe('authored Canvas Battle source manifests', () => {
       const paint = vi.spyOn(ctx, 'drawImage')
       const motion: HeroAnimation = { pose: pose === 'q' ? 'cast' : pose, direction, frame: 0, count, phase: 0,
         reducedMotion: false, special: pose === 'q' }
-      const otherDirection = pose === 'dash' || pose === 'hurt' ? 4 : direction === 1 ? 2 : 1
+      const otherDirection = pose === 'dash' ? 5 : pose === 'hurt' ? 4 : direction === 1 ? 2 : 1
       const dashDirection = pose === 'dash' ? direction : undefined
       expect(review.draw(ctx, hero, { ...motion, direction: otherDirection }, 0, 0, false,
         otherDirection, pose === 'hurt' ? 0 : undefined, pose === 'dash' ? otherDirection : undefined)).toBe(false)
