@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "crimson-paladin",
+  "pose": "hurt",
+  "direction": 1,
+  "scale": 0.2165948275862069,
+  "canonicalBattleArtSHA256": "cadbe2a37e42ab4f24fd8e43511f4992244528ca19ed7cc485f8bca204600588",
+  "decodedRGBABytes": 3834520,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 804,
+      "height": 596,
+      "sha256": "ef1bda392c7f17bee6698f45fb9e079b737fe713a1578b9ab2162fcc252d1a40"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 814,
+      "height": 589,
+      "sha256": "0c4e5c16daf1494384c221d199e5b0f44682ce2fc89a1984abb0484dbf1486bb"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        3,
+        3,
+        396,
+        586
+      ],
+      "anchor": [
+        218.2,
+        580
+      ],
+      "provenance": {
+        "sourceFile": "crimson-paladin__hurt__SE__source-a.webp",
+        "sourceSHA256": "83ec62c24484357426298b77685a4ed3e6a57f17bfd2a09e0ac8727742b32a1b",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          109,
+          14,
+          396,
+          586
+        ],
+        "paintedSHA256": "1b35a78dc8be93dfbf82320b148618e7050f14bd5edde7d25ce06f5a87f76294"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        402,
+        3,
+        399,
+        590
+      ],
+      "anchor": [
+        222.2,
+        582
+      ],
+      "provenance": {
+        "sourceFile": "crimson-paladin__hurt__SE__source-b.webp",
+        "sourceSHA256": "c9b9608575e6c7c7b2a3bc261be39274df0be98394da6b9e900263c4f90ad1c3",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          732,
+          12,
+          399,
+          590
+        ],
+        "paintedSHA256": "bf54f3754f98e58028d10c67a3a8660d427e3589bb1f6b3f76ec81a8c5f6a9bb"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        3,
+        3,
+        405,
+        579
+      ],
+      "anchor": [
+        220.2,
+        571
+      ],
+      "provenance": {
+        "sourceFile": "crimson-paladin__hurt__SE__source-b.webp",
+        "sourceSHA256": "c9b9608575e6c7c7b2a3bc261be39274df0be98394da6b9e900263c4f90ad1c3",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          107,
+          650,
+          405,
+          579
+        ],
+        "paintedSHA256": "3873b7ff4e7d05085731e234b2c0a454584fd8f36c306e80c97175a23bd131da"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        411,
+        3,
+        400,
+        583
+      ],
+      "anchor": [
+        217.2,
+        577
+      ],
+      "provenance": {
+        "sourceFile": "crimson-paladin__hurt__SE__source-a.webp",
+        "sourceSHA256": "83ec62c24484357426298b77685a4ed3e6a57f17bfd2a09e0ac8727742b32a1b",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          737,
+          644,
+          400,
+          583
+        ],
+        "paintedSHA256": "2d703483a47f0ea4174090a0f07e90b2bb2e2583808b6628194096f3ac2088c1"
+      }
+    }
+  ]
+}

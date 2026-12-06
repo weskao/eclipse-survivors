@@ -207,3 +207,13 @@ then checks all four exact crops and the fixed ground anchor. Desktop and
 portrait Chromium both observed the uninterrupted four-cel sequence.
 Unlike a loop, it must start at cel 0 and finish at cel 3 without wrapping.
 Physical device and identity/scale reviews are still separate.
+
+Crimson Paladin's Southeast hurt is registered separately from South: a
+different approach never borrows these recoil cels. It matches the ordinary
+Southeast sword/guard handedness and the same planted front boot. The
+ordinary silhouette measures 86.13 × 125.63 CSS pixels; across the four new
+cels the envelope is about 85–87 × 125–127. The halo tip sits slightly lower
+than in the ordinary idle reference and remains for visual review. Both
+ordinary Chromium profiles captured all four authored cels after a real hit
+in contiguous order. Reproduce with `ES4_CANVAS_HURT_HERO=crimson-paladin`
+and `ES4_CANVAS_HURT_DIRECTION=se` on the same real-hit script.

@@ -21,18 +21,32 @@ type ReviewClip = { scale: number; pages: ReviewPage[]; frames: ReviewFrame[]; c
 const foxFile = 'idle-fox.webp'
 const wizardFiles = new Set(['idle-staff-glint.webp', 'idle-hand-fringe.webp'])
 
-const south = 2
-type ClipSpec = { folder: 'idle-s' | 'run-s' | 'hurt-s'; pose: 'idle' | 'run' | 'hurt'; frames: number; clearance: number }
-const southIdle: ClipSpec = { folder: 'idle-s', pose: 'idle', frames: 8, clearance: 0 }
-const southRun: ClipSpec = { folder: 'run-s', pose: 'run', frames: 10, clearance: 36 }
-const southKnightHurt: ClipSpec = { folder: 'hurt-s', pose: 'hurt', frames: 4, clearance: 0 }
+const southeast = 1, south = 2
+type ClipSpec = {
+  folder: 'idle-s' | 'run-s' | 'hurt-s' | 'hurt-se'
+  pose: 'idle' | 'run' | 'hurt'
+  direction: number
+  frames: number
+  clearance: number
+}
+const southIdle: ClipSpec = { folder: 'idle-s', pose: 'idle', direction: south, frames: 8, clearance: 0 }
+const southRun: ClipSpec = { folder: 'run-s', pose: 'run', direction: south, frames: 10, clearance: 36 }
+const hurtByHero: Partial<Record<HeroId, ClipSpec>> = {
+  knight: { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
+  'crimson-paladin': { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
+}
 const southRunHeroes: ReadonlySet<HeroId> = new Set(['knight', 'ranger', 'wizard', 'spirit-summoner', 'crimson-paladin'])
 
 function selectClip(hero: HeroId, anim: HeroAnimation, idleDirection: number): ClipSpec | undefined {
-  if ((anim.pose === 'idle' ? idleDirection : anim.direction) !== south || anim.special) return
+  if (anim.special) return
+  const direction = anim.pose === 'idle' ? idleDirection : anim.direction
+  if (anim.pose === 'hurt') {
+    const clip = hurtByHero[hero]
+    return clip?.direction === direction ? clip : undefined
+  }
+  if (direction !== south) return
   if (anim.pose === 'idle') return southIdle
   if (anim.pose === 'run' && southRunHeroes.has(hero)) return southRun
-  if (anim.pose === 'hurt' && hero === 'knight') return southKnightHurt
 }
 const maxSide = 1280
 const decodedBudget = 12 * 1024 * 1024
@@ -89,7 +103,7 @@ const record = (value: unknown): value is Record<string, unknown> =>
 
 function prepareClip(raw: unknown, heroId: HeroId, spec: ClipSpec): ReviewClip | undefined {
   if (!record(raw) || raw.version !== 1 || raw.status !== 'QA_PENDING' || raw.heroId !== heroId ||
-      raw.pose !== spec.pose || raw.direction !== south || !finite(raw.scale) || raw.scale <= 0 || raw.scale > 1 / 3 ||
+      raw.pose !== spec.pose || raw.direction !== spec.direction || !finite(raw.scale) || raw.scale <= 0 || raw.scale > 1 / 3 ||
       !Array.isArray(raw.pages) || raw.pages.length < 1 || raw.pages.length > spec.frames ||
       !Array.isArray(raw.frames) || raw.frames.length !== spec.frames) return
   const { scale } = raw
@@ -242,8 +256,9 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
       clear()
       selected = { heroId, spec: southIdle }
       load(selected)
-      if (heroId === 'knight') {
-        hurtReadyLane = { heroId, spec: southKnightHurt }
+      const reaction = hurtByHero[heroId]
+      if (reaction) {
+        hurtReadyLane = { heroId, spec: reaction }
         load(hurtReadyLane)
       }
     },
