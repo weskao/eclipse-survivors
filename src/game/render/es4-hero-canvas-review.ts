@@ -24,8 +24,8 @@ const wizardFiles = new Set(['idle-staff-glint.webp', 'idle-hand-fringe.webp'])
 
 const east = 0, southeast = 1, south = 2
 type ClipSpec = {
-  folder: 'idle-s' | 'run-s' | 'hurt-s' | 'hurt-se' | 'q-e'
-  pose: 'idle' | 'run' | 'hurt' | 'q'
+  folder: 'idle-s' | 'run-s' | 'hurt-s' | 'hurt-se' | 'q-e' | 'dash-s'
+  pose: 'idle' | 'run' | 'hurt' | 'q' | 'dash'
   direction: number
   frames: number
   clearance: number
@@ -54,13 +54,15 @@ function hurtInDirection(hero: HeroId, direction: number): ClipSpec | undefined 
   return hurtByHero[hero]?.find(clip => clip.direction === direction)
 }
 
+const knightSouthDash: ClipSpec = { folder: 'dash-s', pose: 'dash', direction: south, frames: 6, clearance: 36 }
 const southRunHeroes: ReadonlySet<HeroId> = new Set(['knight', 'ranger', 'wizard', 'spirit-summoner', 'crimson-paladin'])
 
-function selectClip(hero: HeroId, anim: HeroAnimation, idleDirection: number): ClipSpec | undefined {
+function selectClip(hero: HeroId, anim: HeroAnimation, idleDirection: number, dashDirection?: number): ClipSpec | undefined {
   if (anim.special) return hero === 'crimson-paladin' && anim.pose === 'cast' && anim.direction === east
     ? paladinEastQ : undefined
   const direction = anim.pose === 'idle' ? idleDirection : anim.direction
   if (anim.pose === 'hurt') return hurtInDirection(hero, direction)
+  if (anim.pose === 'dash') return hero === 'knight' && dashDirection === south ? knightSouthDash : undefined
   if (direction !== south) return
   if (anim.pose === 'idle') return southIdle
   if (anim.pose === 'run' && southRunHeroes.has(hero)) return southRun
@@ -70,13 +72,18 @@ const decodedBudget = 12 * 1024 * 1024
 // A real hit is shorter than a cold network + image decode. Reserve one
 // small early-loaded set for it; both lanes together cap at 16.5 MiB.
 const hurtDecodedBudget = 4.5 * 1024 * 1024
+// Opt-in only while the Knight heads toward the one authored dash direction.
+// One set at a time; total review-owned art never exceeds 24 MiB.
+const dashDecodedBudget = 7.5 * 1024 * 1024
 const pageName = /^page-(?:0|[1-9][0-9]{0,2})\.webp$/
 
 export interface HeroCanvasReview {
   /** Warm the selected hero only once Battle starts, before the first idle segment. */
   warm(heroId: HeroId): void
+  /** Only ordinary deliberate movement may warm the actual authored dash. */
+  primeDash?(heroId: HeroId, direction: number): void
   /** XYZ-independent Canvas draw; x/y may be zero in the actor's local context. */
-  draw(ctx: Ctx2D, heroId: HeroId, anim: HeroAnimation, x: number, y: number, reduceFlashing?: boolean, idleDirection?: number, impactPhase?: number): boolean
+  draw(ctx: Ctx2D, heroId: HeroId, anim: HeroAnimation, x: number, y: number, reduceFlashing?: boolean, idleDirection?: number, impactPhase?: number, dashDirection?: number): boolean
   clear(): void
 }
 
@@ -133,7 +140,7 @@ function prepareClip(raw: unknown, heroId: HeroId, spec: ClipSpec): ReviewClip |
     if (typeof file !== 'string' || file.trim() !== file || !pageName.test(file) || files.has(file) ||
         !integer(width) || !integer(height) || width < 1 || height < 1 || width > maxSide || height > maxSide) return
     bytes += width * height * 4
-    if (bytes > (spec.pose === 'hurt' ? hurtDecodedBudget : decodedBudget)) return
+    if (bytes > (spec.pose === 'hurt' ? hurtDecodedBudget : spec.pose === 'dash' ? dashDecodedBudget : decodedBudget)) return
     files.add(file)
     pages.push({ file, width, height })
   }
@@ -228,6 +235,8 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
   type Selection = { heroId: HeroId; spec: ClipSpec; attempt?: Attempt }
   let selected: Selection | undefined
   let hurtReadyLane: Selection | undefined
+  let dashReadyLane: Selection | undefined
+  let currentDash: { accepted: boolean; phase: number } | undefined
   let currentQ: { accepted: boolean; lastPhase: number } | undefined
 
   function cancel(previous: Selection | undefined): void {
@@ -240,8 +249,11 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
   function clear(): void {
     cancel(selected)
     cancel(hurtReadyLane)
+    cancel(dashReadyLane)
     selected = undefined
     hurtReadyLane = undefined
+    dashReadyLane = undefined
+    currentDash = undefined
     currentQ = undefined
   }
 
@@ -251,7 +263,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
     selection.attempt = attempt
     const { signal } = controller
     const dir = `/docs/art-review/es4-hero-canvas/${selection.heroId}/${selection.spec.folder}/`
-    const current = () => (selected === selection || hurtReadyLane === selection) && !signal.aborted
+    const current = () => (selected === selection || hurtReadyLane === selection || dashReadyLane === selection) && !signal.aborted
     void (async () => {
       const raw = await io.loadManifest(dir + 'manifest.json', signal)
       if (!current()) return
@@ -298,12 +310,23 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
       const reaction = hurtByHero[heroId]?.[0]
       if (reaction) selectHurt(heroId, reaction)
     },
-    draw(ctx, heroId, anim, x, y, reduceFlashing = false, idleDirection = anim.direction, impactPhase) {
+    primeDash(heroId, direction) {
+      if (heroId !== 'knight' || selected?.heroId !== heroId) return
+      if (direction !== south) {
+        cancel(dashReadyLane)
+        dashReadyLane = undefined
+        return
+      }
+      if (dashReadyLane) return
+      dashReadyLane = { heroId, spec: knightSouthDash }
+      load(dashReadyLane)
+    },
+    draw(ctx, heroId, anim, x, y, reduceFlashing = false, idleDirection = anim.direction, impactPhase, dashDirection) {
       if (!reviewHeroes.has(heroId) || anim.reducedMotion) {
         clear()
         return false
       }
-      if ((selected ?? hurtReadyLane)?.heroId !== heroId) clear()
+      if ((selected ?? hurtReadyLane ?? dashReadyLane)?.heroId !== heroId) clear()
       if (!anim.special && (anim.pose === 'run' || anim.pose === 'idle' || anim.pose === 'attack') &&
           (hurtByHero[heroId]?.length ?? 0) > 1) {
         // Anticipate the current real facing with one bounded short-action
@@ -311,8 +334,10 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
         const nearby = hurtInDirection(heroId, anim.direction)
         if (nearby) selectHurt(heroId, nearby)
       }
-      const spec = selectClip(heroId, anim, idleDirection)
+      const spec = selectClip(heroId, anim, idleDirection, dashDirection)
       if (spec !== paladinEastQ) currentQ = undefined
+      if (anim.pose !== 'dash') currentDash = undefined
+      else if (!spec) currentDash = { accepted: false, phase: anim.phase }
       if (!spec || !finite(x) || !finite(y)) {
         // The original East-facing body remains untouched before Q; holding a
         // decoded Q is just a readiness hint, not a neutral-body substitute.
@@ -336,12 +361,21 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
       let lane: Selection
       if (spec.pose === 'hurt') {
         lane = selectHurt(heroId, spec)
+      } else if (spec.pose === 'dash') {
+        if (!dashReadyLane) dashReadyLane = { heroId, spec }
+        lane = dashReadyLane
       } else {
         // Do not retain two decoded full-motion sets across an action change.
         lane = selectMain(heroId, spec)
       }
       if (!lane.attempt) load(lane)
       const ready = lane.attempt?.ready
+      if (spec.pose === 'dash') {
+        if (!currentDash || anim.phase < currentDash.phase)
+          currentDash = { accepted: index === 0 && ready !== undefined, phase: anim.phase }
+        currentDash.phase = anim.phase
+        if (!currentDash.accepted) return false
+      }
       if (spec.pose === 'q') {
         // A cold stream never switches bodies halfway into the same cast.
         if (!currentQ || anim.phase < currentQ.lastPhase)

@@ -303,3 +303,19 @@ The hurt pose requires and paints that companion once; if it cannot load,
 the entire pose falls back to the original so it cannot drop or double the
 companion. Both heroes reuse the one short hurt lane, never retain two
 facings' decoded art, and leave real damage and abilities untouched.
+
+Knight's South dash now has six intact cels with an authored weight shift,
+lift, contact and recovery. It uses one 0.236 scale, the same as the
+ordinary South run, with a ground anchor also retained during flight. Paint
+is keyed to real directional velocity, not stale normal-body facing; the
+original fallback remains for a motionless, off-axis or not-yet-ready dash.
+A candidate cannot cut in halfway. The existing dash duration, speed,
+invulnerability and effect layers remain untouched. The selected Knight
+may prewarm one South dash pack (7.02 MiB decoded, capped at 7.5 MiB) during
+ordinary South travel. The three review-owned lanes then have a 24 MiB
+combined ceiling; leaving the renderer clears them.
+
+On the no-query Battle page, `scripts/es4-hero-canvas-dash-browser.mjs`
+observed the six exact authored crops in order after trusted keyboard and
+touch inputs and real South acceleration. This documents both Chromium
+layouts, not a physical device acceptance.

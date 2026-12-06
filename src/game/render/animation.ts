@@ -36,6 +36,12 @@ function octant(angle: number): number {
   return ((Math.round(angle / (TAU / 8)) % 8) + 8) % 8
 }
 
+/** Read the actually displayed travel; a motionless dash has no facing. */
+export function observedTravelDirection(vx: number, vy: number): number | undefined {
+  return Number.isFinite(vx) && Number.isFinite(vy) && vx * vx + vy * vy > 1
+    ? octant(Math.atan2(vy, vx)) : undefined
+}
+
 function poseFor(s: GameState, hero: Hero): HeroPose {
   if (hero.hp <= 0) return 'death'
   if (s.mode === 'result') return 'victory'

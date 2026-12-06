@@ -10,7 +10,7 @@ import { sampleHeroImpact } from '../health-impact'
 import { applyBossBodyPose, applyEnemyDeathPose, applyEnemyPose, applyEnemyRecoil, enemyWeight } from './enemy-motion'
 import type { Artwork } from '../art'
 import type { GameState, Hero, Mob } from '../types'
-import { aimNativePreparation, sampleHeroAnimation, type HeroAnimation } from './animation'
+import { aimNativePreparation, observedTravelDirection, sampleHeroAnimation, type HeroAnimation } from './animation'
 import { getFiringOrigin } from '../weapon-geometry'
 import { sampleWeaponRig } from './weapon-rig'
 import { gaitPoint, sampleGait, type GaitPoint } from './gait'
@@ -337,11 +337,16 @@ export function drawCharacter(
   }
   if (import.meta.env.DEV && hero && anim && canvasHeroReview) {
     // Pending idle art must not hide the bow/charge telegraph for a real target.
-    if (anim.pose === 'run') canvasTravelHeading?.set(hero, anim.direction)
+    if (anim.pose === 'run') {
+      canvasTravelHeading?.set(hero, anim.direction)
+      if (s.mode === 'play') canvasHeroReview.primeDash?.(s.heroId, anim.direction)
+    }
+    const dashDirection = s.mode === 'play' && anim.pose === 'dash'
+      ? observedTravelDirection(hero.vx, hero.vy) : undefined
     const preparing = (anim.pose === 'idle' || anim.pose === 'run') && anim.actionPhase !== undefined &&
       previewBasicAttackAim(s, hero, factions) !== undefined
     const idleHeading = anim.pose === 'idle' ? canvasTravelHeading?.get(hero) : undefined
-    if (!preparing && canvasHeroReview.draw(ctx, s.heroId, anim, 0, 0, reduceFlashing, idleHeading, hurt?.progress)) {
+    if (!preparing && canvasHeroReview.draw(ctx, s.heroId, anim, 0, 0, reduceFlashing, idleHeading, hurt?.progress, dashDirection)) {
       ctx.restore()
       return
     }

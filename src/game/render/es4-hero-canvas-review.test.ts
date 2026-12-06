@@ -395,3 +395,31 @@ it('replaces the one prewarmed hurt lane when Paladin changes to another authore
   expect(review.draw(ctx, hero, { ...hurt, direction: 1 }, 0, 0, false, 1, .4)).toBe(true)
   expect(drawn).toHaveLength(2)
 })
+
+it('keeps a cold dash on the original body, and does not switch directions during a live dash', async () => {
+  const pending = deferred<HTMLImageElement>()
+  const frames = Array.from({ length: 6 }, (_, i) => ({
+    page: 0, rect: [i % 3 * 300, Math.floor(i / 3) * 333, 300, 333], anchor: [150, 330],
+  }))
+  const review = createHeroCanvasReview({
+    loadManifest: async url => url.includes('/dash-s/') ? {
+      ...manifest('knight'), pose: 'dash', frames,
+      pages: [{ file: 'page-0.webp', width: 1000, height: 1000 }],
+    } : null,
+    loadPage: () => pending.promise,
+  })
+  const { ctx, drawn } = createFakeCtx()
+  const dash: HeroAnimation = { ...idle, pose: 'dash', count: 6, direction: 0 }
+  review.warm('knight')
+  review.primeDash?.('knight', 2)
+  await settle()
+  expect(review.draw(ctx, 'knight', dash, 0, 0, false, 0, undefined, 2)).toBe(false)
+  pending.resolve(fakeImage())
+  await settle()
+  expect(review.draw(ctx, 'knight', { ...dash, frame: 3, phase: .5 }, 0, 0, false, 0, undefined, 2)).toBe(false)
+  expect(review.draw(ctx, 'knight', { ...idle, direction: 0 }, 0, 0)).toBe(false)
+  expect(review.draw(ctx, 'knight', dash, 0, 0, false, 0, undefined, 2)).toBe(true)
+  expect(review.draw(ctx, 'knight', { ...dash, frame: 1, phase: .2 }, 0, 0, false, 0, undefined, 1)).toBe(false)
+  expect(review.draw(ctx, 'knight', { ...dash, frame: 2, phase: .4 }, 0, 0, false, 0, undefined, 2)).toBe(false)
+  expect(drawn).toHaveLength(1)
+})

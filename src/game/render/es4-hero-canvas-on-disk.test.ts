@@ -12,6 +12,7 @@ const paths = [
   ...roster.map(hero => [hero, 'idle', 's', 2, 8] as const),
   ...runners.map(hero => [hero, 'run', 's', 2, 10] as const),
   ['knight', 'hurt', 's', 2, 4] as const,
+  ['knight', 'dash', 's', 2, 6] as const,
   ['wizard', 'hurt', 's', 2, 4] as const,
   ['ranger', 'hurt', 's', 2, 4] as const,
   ['shadowblade', 'hurt', 'se', 1, 4] as const,
@@ -50,21 +51,22 @@ describe('authored Canvas Battle source manifests', () => {
       })
       expect(index.frames).toHaveLength(count)
       expect(index.direction).toBe(direction)
-      expect(index.decodedRGBABytes).toBeLessThanOrEqual((pose === 'hurt' ? 4.5 : 12) * 1024 ** 2)
+      expect(index.decodedRGBABytes).toBeLessThanOrEqual((pose === 'hurt' ? 4.5 : pose === 'dash' ? 7.5 : 12) * 1024 ** 2)
       const { ctx } = createFakeCtx()
       const paint = vi.spyOn(ctx, 'drawImage')
       const motion: HeroAnimation = { pose: pose === 'q' ? 'cast' : pose, direction, frame: 0, count, phase: 0,
         reducedMotion: false, special: pose === 'q' }
       const otherDirection = pose === 'hurt' ? 0 : direction === 1 ? 2 : 1
+      const dashDirection = pose === 'dash' ? direction : undefined
       expect(review.draw(ctx, hero, { ...motion, direction: otherDirection }, 0, 0, false,
-        otherDirection, pose === 'hurt' ? 0 : undefined)).toBe(false)
+        otherDirection, pose === 'hurt' ? 0 : undefined, pose === 'dash' ? otherDirection : undefined)).toBe(false)
       await vi.waitFor(() => {
-        if (pose === 'q') expect(review.draw(ctx, hero, { ...motion, special: false }, 0, 0)).toBe(false)
-        expect(review.draw(ctx, hero, motion, 0, 0, false, direction, pose === 'hurt' ? 0 : undefined)).toBe(true)
+        if (pose === 'q' || pose === 'dash') expect(review.draw(ctx, hero, { ...motion, pose: 'attack', special: false }, 0, 0)).toBe(false)
+        expect(review.draw(ctx, hero, motion, 0, 0, false, direction, pose === 'hurt' ? 0 : undefined, dashDirection)).toBe(true)
       })
       for (let frame = 0; frame < count; frame++) {
         paint.mockClear()
-        expect(review.draw(ctx, hero, { ...motion, frame, phase: (frame + .25) / count }, 0, 0, false, direction, pose === 'hurt' ? (frame + .5) / count : undefined)).toBe(true)
+        expect(review.draw(ctx, hero, { ...motion, frame, phase: (frame + .25) / count }, 0, 0, false, direction, pose === 'hurt' ? (frame + .5) / count : undefined, dashDirection)).toBe(true)
         const base = paint.mock.calls.filter(args => args.length === 9)
         const { page, rect, anchor } = index.frames[frame], k = index.scale
         expect(base).toHaveLength(1)
