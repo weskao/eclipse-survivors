@@ -335,3 +335,11 @@ movement, invulnerability, audio, and intentional afterimages; no trail
 or extra character is baked into the new cels. Both ordinary Chromium
 layouts captured all six in sequence after a trusted dash while moving
 South. Use `ES4_CANVAS_DASH_HERO=shadowblade` with the same normal checker.
+
+Wizard's South dash uses six independent body cels, the original hood,
+staff hand and quiet jewel, and one 0.24 scale for crouch, travel and
+settle. An airborne boot follows the authored ground anchor, not an
+art-crop resize. The game continues to own the original velocity,
+duration and gameplay effects. Both ordinary Chromium layouts observed
+all six exact crops continuously after a real South dash. Use
+`ES4_CANVAS_DASH_HERO=wizard` with the ordinary Dash checker.

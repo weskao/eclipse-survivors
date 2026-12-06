@@ -14,6 +14,7 @@ const paths = [
   ['knight', 'hurt', 's', 2, 4] as const,
   ['knight', 'dash', 's', 2, 6] as const,
   ['wizard', 'hurt', 's', 2, 4] as const,
+  ['wizard', 'dash', 's', 2, 6] as const,
   ['ranger', 'hurt', 's', 2, 4] as const,
   ['shadowblade', 'hurt', 'se', 1, 4] as const,
   ['shadowblade', 'hurt', 's', 2, 4] as const,
