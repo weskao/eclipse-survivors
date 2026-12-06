@@ -1,5 +1,5 @@
 import type { SpecializationId } from '../../content/heroes'
-import type { HeroAnimation } from '../animation'
+import { fourFrameRunContact, type HeroAnimation } from '../animation'
 import type { Ctx2D } from '../ctx'
 import type { HeroSheets } from '../hero-sheets'
 import { drawPortraitMotion } from './portrait-motion'
@@ -177,12 +177,12 @@ export function productionHeroQAEastRect(anim: HeroAnimation, facing: 0 | 4 = 0)
   const running = anim.pose === 'run' || anim.pose === 'dash'
   if (facing === 4 && !running) return null
   if (!running && anim.pose !== 'attack' && anim.pose !== 'cast') return null
-  if (running && (!Number.isFinite(anim.frame) || !Number.isFinite(anim.count))) return null
   if (!running && !Number.isFinite(anim.phase)) return null
   const pose = running ? 'run' : anim.special ? 'special' : 'attack'
   const index = running
-    ? Math.min(3, Math.floor(Math.max(0, anim.frame) * 4 / Math.max(1, anim.count)) % 4)
+    ? fourFrameRunContact(anim.frame, anim.count)
     : Math.min(3, Math.floor(Math.max(0, Math.min(0.999999, anim.phase)) * 4))
+  if (index === undefined) return null
   return { pose, rect: { x: (index % 2) * 704, y: Math.floor(index / 2) * 704, size: 704 } }
 }
 

@@ -1,4 +1,4 @@
-import type { HeroAnimation } from './animation'
+import { fourFrameRunContact, type HeroAnimation } from './animation'
 import type { Ctx2D } from './ctx'
 import type { HeroId } from '../types'
 
@@ -18,10 +18,15 @@ export function shadowbladeRunFrame(metadata: ShadowbladeStride, anim: HeroAnima
   const mirrored = anim.direction === 4
   const track = metadata.tracks[mirrored ? 0 : anim.direction]
   if (!track?.length) return
-  // Keep phase continuous when steering or moving across the sprite's
-  // 10-tick display clock. Each of the four original contacts gets 1/4 cycle.
+  // E/W repack the ordinary sheet: don't change a planted contact simply
+  // because the registered image finished decoding. Native non-side tracks
+  // keep their distance-based phase when steering.
   const phase = ((anim.phase % 1) + 1) % 1
-  const frame = track[Math.floor(phase * track.length)]
+  const index = anim.direction === 0 || mirrored
+    ? fourFrameRunContact(anim.frame, anim.count)
+    : Math.floor(phase * track.length)
+  if (index === undefined) return
+  const frame = track[index]
   if (frame) return { frame, mirrored }
 }
 

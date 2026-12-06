@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import type { HeroAnimation } from './animation'
 import { createFakeCtx } from './fakes'
 import { createHeroSkeleton, type HeroRigClip } from './hero-skeleton'
@@ -104,10 +104,28 @@ it.each(casterCases)('$hero $facing carries and works its own staff through real
   const rig = createHeroSkeleton([{ ...clip, url: join(path, 'hero-rig-atlas.webp') }], true, () => image)
   const { ctx } = createFakeCtx()
   const base: HeroAnimation = { pose: 'cast', actionStage: 'release', phase: .105, frame: 1, count: 12, reducedMotion: false, direction }
+  const arc = vi.spyOn(ctx, 'arc')
+  for (const prep of ['windup', 'hold'] as const) {
+    arc.mockClear()
+    const phase = prep === 'hold' ? 0 : .6
+    const gem = poseAt(prep, phase).gem
+    expect(rig.draw(ctx, hero, { ...base, pose: 'idle', actionStage: prep, actionPhase: phase }, prep === 'hold' ? .5 : 0)).toBe(true)
+    if (hero === 'wizard') {
+      expect(arc).toHaveBeenCalledTimes(2)
+      for (const [x, y] of arc.mock.calls) {
+        expect(x).toBeCloseTo(gem[0], 6)
+        expect(y).toBeCloseTo(gem[1], 6)
+      }
+    } else expect(arc).not.toHaveBeenCalled()
+    expect(rig.launchSocket()).toBeUndefined()
+  }
+  arc.mockClear()
   expect(rig.draw(ctx, hero, base, 1)).toBe(true)
+  expect(arc).not.toHaveBeenCalled()
   const launch = rig.launchSocket()
   expect(launch?.[0]).toBeCloseTo(release.gem[0], 6)
   expect(launch?.[1]).toBeCloseTo(release.gem[1], 6)
   expect(rig.draw(ctx, hero, { ...base, actionStage: 'recover', phase: .4 }, 1.2)).toBe(true)
   expect(rig.launchSocket()).toBeUndefined()
+  expect(arc).not.toHaveBeenCalled()
 })

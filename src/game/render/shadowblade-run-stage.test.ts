@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import stride from '../../../docs/art-review/es4-hero-rig/shadowblade/run-stage/stride.json'
 import type { HeroAnimation } from './animation'
 import { createFakeCtx } from './fakes'
+import { productionHeroQAEastRect } from './es2/production-heroes'
 import { createShadowbladeRunStage, shadowbladeRunFrame } from './shadowblade-run-stage'
 
 const run: HeroAnimation = { pose: 'run', direction: 4, phase: 0, frame: 0, count: 10, reducedMotion: false }
@@ -33,15 +34,28 @@ describe('Shadowblade registered Canvas-reference run', () => {
     }
   })
 
-  it('plays four equally spaced moving contacts across all 8 facings, including W', () => {
+  it('plays four equally spaced moving contacts on the six native non-side tracks', () => {
     const sharedPhases = [0, .249, .25, .499, .5, .749, .75, .999, 1]
     const reference = [0, 0, 1, 1, 2, 2, 3, 3, 0]
-    for (let direction = 0; direction < 8; direction++) {
-      const expected = stride.tracks[String(direction === 4 ? 0 : direction) as keyof typeof stride.tracks]
+    for (const direction of [1, 2, 3, 5, 6, 7]) {
+      const expected = stride.tracks[String(direction) as keyof typeof stride.tracks]
       const samples = sharedPhases.map(phase => shadowbladeRunFrame(stride, { ...run, direction, phase }))
       expect(samples.map(s => s?.frame)).toEqual(reference.map(i => expected[i]))
-      expect(samples.every(s => s?.mirrored === (direction === 4))).toBe(true)
+      expect(samples.every(s => s?.mirrored === false)).toBe(true)
       expect(new Set(samples.map(s => s?.frame.rect.join(','))).size).toBe(4)
+    }
+  })
+
+  it('uses the same E/W contact before and after DEV artwork decode', () => {
+    for (const direction of [0, 4] as const) {
+      for (let i = 0; i < 100; i++) {
+        const anim = { ...run, direction, phase: i / 100, frame: Math.floor(i / 10) }
+        const original = productionHeroQAEastRect(anim, direction)!.rect
+        const contact = original.x / original.size + 2 * original.y / original.size
+        expect(shadowbladeRunFrame(stride, anim), `direction ${direction}, phase ${anim.phase}`).toEqual({
+          frame: stride.tracks['0'][contact], mirrored: direction === 4,
+        })
+      }
     }
   })
 

@@ -19,6 +19,14 @@ export interface HeroAnimation {
   actionPhase?: number
 }
 
+/** Select the authored contact from a four-frame locomotion sheet on the
+ * simulation's discrete animation clock. Keep mirrored/repacked copies on the
+ * same contact as the original sheet, including when they finish decoding. */
+export function fourFrameRunContact(frame: number, count: number): number | undefined {
+  if (!Number.isFinite(frame) || !Number.isFinite(count)) return
+  return Math.min(3, Math.floor(Math.max(0, frame) * 4 / Math.max(1, count)) % 4)
+}
+
 const FRAMES: Record<HeroPose, number> = {
   idle: 8, run: 10, attack: 12, cast: 12, dash: 6, hurt: 4, death: 8, victory: 8,
 }
