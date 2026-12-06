@@ -26,6 +26,39 @@ function deferred<T>() {
 const settle = () => new Promise<void>(resolve => setTimeout(resolve, 0))
 
 describe('DEV exact whole-frame Canvas review', () => {
+  it('uses one full planted south attack only after its uninterrupted warm prep', async () => {
+    const frames = Array.from({ length: 12 }, (_, index) => ({
+      page: 0, rect: [index % 4 * 100, Math.floor(index / 4) * 100, 100, 100], anchor: [50, 95],
+    }))
+    const basic = { ...manifest('knight'), pose: 'basic', frames,
+      pages: [{ file: 'page-0.webp', width: 400, height: 300 }] }
+    const loadManifest = vi.fn(async () => basic)
+    const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage(400, 300) })
+    const { ctx, drawn } = createFakeCtx()
+    const strike = { ...idle, pose: 'attack' as const }
+    const prep = (remaining: number) => review.draw(ctx, 'knight', idle, 0, 0, false, 2, undefined, undefined,
+      { stage: 'prep', remaining })
+    const release = (remaining: number, direction = 2) => review.draw(ctx, 'knight', { ...strike, direction }, 0, 0,
+      false, 2, undefined, undefined, { stage: 'strike', remaining })
+
+    expect(prep(.25)).toBe(false) // warm only
+    expect(prep(.14)).toBe(false) // decode is still pending at start
+    await settle()
+    expect(prep(.13)).toBe(false) // never insert art mid-cel
+    expect(prep(.10)).toBe(false)
+    expect(release(.29)).toBe(false)
+    expect(prep(.25)).toBe(false)
+    for (const r of [.142, .105, .067, .028]) expect(prep(r)).toBe(true)
+    expect(release(.29, 1)).toBe(false) // real retarget
+    expect(release(.275)).toBe(false)
+    expect(prep(.25)).toBe(false)
+    for (const r of [.142, .105, .067, .028]) expect(prep(r)).toBe(true)
+    for (let i = 0; i < 8; i++) expect(release(.29 * (1 - (i + .5) / 8))).toBe(true)
+    expect(drawn).toHaveLength(16)
+    expect(loadManifest).toHaveBeenCalledExactlyOnceWith('/docs/art-review/es4-hero-canvas/knight/basic-s/manifest.json',
+      expect.any(AbortSignal))
+  })
+
   it('loads on the first exact idle request, waits for every page, then paints each intact frame once', async () => {
     const early = deferred<HTMLImageElement>(), late = deferred<HTMLImageElement>()
     const a = fakeImage(), b = fakeImage()
@@ -394,4 +427,32 @@ it('replaces the one prewarmed hurt lane when Paladin changes to another authore
   await settle()
   expect(review.draw(ctx, hero, { ...hurt, direction: 1 }, 0, 0, false, 1, .4)).toBe(true)
   expect(drawn).toHaveLength(2)
+})
+
+it('keeps a cold dash on the original body, and does not switch directions during a live dash', async () => {
+  const pending = deferred<HTMLImageElement>()
+  const frames = Array.from({ length: 6 }, (_, i) => ({
+    page: 0, rect: [i % 3 * 300, Math.floor(i / 3) * 333, 300, 333], anchor: [150, 330],
+  }))
+  const review = createHeroCanvasReview({
+    loadManifest: async url => url.includes('/dash-s/') ? {
+      ...manifest('knight'), pose: 'dash', frames,
+      pages: [{ file: 'page-0.webp', width: 1000, height: 1000 }],
+    } : null,
+    loadPage: () => pending.promise,
+  })
+  const { ctx, drawn } = createFakeCtx()
+  const dash: HeroAnimation = { ...idle, pose: 'dash', count: 6, direction: 0 }
+  review.warm('knight')
+  review.primeDash?.('knight', 2)
+  await settle()
+  expect(review.draw(ctx, 'knight', dash, 0, 0, false, 0, undefined, 2)).toBe(false)
+  pending.resolve(fakeImage())
+  await settle()
+  expect(review.draw(ctx, 'knight', { ...dash, frame: 3, phase: .5 }, 0, 0, false, 0, undefined, 2)).toBe(false)
+  expect(review.draw(ctx, 'knight', { ...idle, direction: 0 }, 0, 0)).toBe(false)
+  expect(review.draw(ctx, 'knight', dash, 0, 0, false, 0, undefined, 2)).toBe(true)
+  expect(review.draw(ctx, 'knight', { ...dash, frame: 1, phase: .2 }, 0, 0, false, 0, undefined, 1)).toBe(false)
+  expect(review.draw(ctx, 'knight', { ...dash, frame: 2, phase: .4 }, 0, 0, false, 0, undefined, 2)).toBe(false)
+  expect(drawn).toHaveLength(1)
 })

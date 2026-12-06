@@ -32,7 +32,7 @@ describe('intact Canvas Battle ownership', () => {
   it('never paints the legacy body over a successful Canvas crop, but restores it on a missing clip', () => {
     const { state, assets, art, ctx, drawn, painting, draw } = runningRanger()
     drawFrame(ctx, state, 1, assets)
-    expect(draw).toHaveBeenCalledExactlyOnceWith(ctx, 'ranger', expect.objectContaining({ pose: 'idle' }), 0, 0, false, undefined, undefined)
+    expect(draw).toHaveBeenCalledExactlyOnceWith(ctx, 'ranger', expect.objectContaining({ pose: 'idle' }), 0, 0, false, undefined, undefined, undefined, undefined)
     expect(drawn.filter(image => image === painting)).toHaveLength(1)
     expect(drawn).not.toContain(art.ranger)
 
@@ -50,18 +50,34 @@ describe('intact Canvas Battle ownership', () => {
     hero.vx = 0
     hero.vy = 160
     drawFrame(ctx, state, 1, assets)
-    expect(draw).toHaveBeenLastCalledWith(ctx, 'ranger', expect.objectContaining({ pose: 'run', direction: 2 }), 0, 0, false, undefined, undefined)
+    expect(draw).toHaveBeenLastCalledWith(ctx, 'ranger', expect.objectContaining({ pose: 'run', direction: 2 }), 0, 0, false, undefined, undefined, undefined, undefined)
 
     hero.moveAmount = 0
     hero.vy = 0
     hero.strike = .15
     hero.aimAngle = 0
     drawFrame(ctx, state, 1, assets)
-    expect(draw).toHaveBeenLastCalledWith(ctx, 'ranger', expect.objectContaining({ pose: 'attack', direction: 0 }), 0, 0, false, undefined, undefined)
+    expect(draw).toHaveBeenLastCalledWith(ctx, 'ranger', expect.objectContaining({ pose: 'attack', direction: 0 }), 0, 0, false, undefined, undefined, undefined, undefined)
 
     hero.strike = 0
     drawFrame(ctx, state, 1, assets)
-    expect(draw).toHaveBeenLastCalledWith(ctx, 'ranger', expect.objectContaining({ pose: 'idle', direction: 0 }), 0, 0, false, 2, undefined)
+    expect(draw).toHaveBeenLastCalledWith(ctx, 'ranger', expect.objectContaining({ pose: 'idle', direction: 0 }), 0, 0, false, 2, undefined, undefined, undefined)
+  })
+
+  it('passes live dash travel separately from a classic hero’s stale visual facing', () => {
+    const { state, ctx, assets, draw } = runningRanger()
+    state.heroId = state.choice = 'knight'
+    const hero = state.hero = createHero('knight')
+    hero.dash = .19
+    hero.vx = 0
+    hero.vy = 220
+    drawFrame(ctx, state, 1, assets)
+    expect(draw).toHaveBeenLastCalledWith(ctx, 'knight', expect.objectContaining({ pose: 'dash', direction: 0 }),
+      0, 0, false, undefined, undefined, 2, undefined)
+    hero.vy = 0
+    drawFrame(ctx, state, 1, assets)
+    expect(draw).toHaveBeenLastCalledWith(ctx, 'knight', expect.objectContaining({ pose: 'dash', direction: 0 }),
+      0, 0, false, undefined, undefined, undefined, undefined)
   })
 
   it('keeps the original ranged preparation for a real target and clears on leaving or reduced motion', () => {
@@ -85,5 +101,34 @@ describe('intact Canvas Battle ownership', () => {
     drawFrame(ctx, state, 1, assets)
     expect(draw).not.toHaveBeenCalled()
     expect(clear).toHaveBeenCalledTimes(2)
+  })
+
+  it('only supplies the planted Knight prep clock for a real South target without changing gameplay', () => {
+    const { state, assets, ctx, draw } = runningRanger()
+    state.heroId = state.choice = 'knight'
+    const hero = state.hero = createHero('knight')
+    const interruptBasic = vi.fn()
+    assets.canvasHeroReview!.interruptBasic = interruptBasic
+    hero.attack = .12
+    spawnMob(state)
+    const target = state.mobs[0]!
+    target.x = hero.x
+    target.y = hero.y + 50
+    const before = [hero.attack, hero.strike, hero.aimAngle, hero.x, hero.y, target.hp]
+    drawFrame(ctx, state, 1, assets)
+    expect(draw.mock.lastCall?.at(-1)).toEqual({ stage: 'prep', remaining: .12 })
+    expect([hero.attack, hero.strike, hero.aimAngle, hero.x, hero.y, target.hp]).toEqual(before)
+
+    target.x = hero.x + 70
+    target.y = hero.y
+    draw.mockClear()
+    drawFrame(ctx, state, 1, assets)
+    expect(draw).not.toHaveBeenCalled()
+    expect(interruptBasic).toHaveBeenCalledOnce()
+
+    hero.strike = .29
+    hero.aimAngle = Math.PI / 2
+    drawFrame(ctx, state, 1, assets)
+    expect(draw.mock.lastCall?.at(-1)).toEqual({ stage: 'strike', remaining: .29 })
   })
 })

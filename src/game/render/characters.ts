@@ -10,14 +10,15 @@ import { sampleHeroImpact } from '../health-impact'
 import { applyBossBodyPose, applyEnemyDeathPose, applyEnemyPose, applyEnemyRecoil, enemyWeight } from './enemy-motion'
 import type { Artwork } from '../art'
 import type { GameState, Hero, Mob } from '../types'
-import { aimNativePreparation, sampleHeroAnimation, type HeroAnimation } from './animation'
+import { aimNativePreparation, observedTravelDirection, sampleHeroAnimation, type HeroAnimation } from './animation'
 import { getFiringOrigin } from '../weapon-geometry'
 import { sampleWeaponRig } from './weapon-rig'
 import { gaitPoint, sampleGait, type GaitPoint } from './gait'
 import { drawLoadedProjectile, drawRigidWeapon, getRigidWeaponLayers, type RigidWeaponLayers } from './rigid-weapons'
 import type { HeroSheets } from './hero-sheets'
 import type { HeroSkeleton } from './hero-skeleton'
-import type { HeroCanvasReview } from './es4-hero-canvas-review'
+import type { HeroCanvasReview, NativeBasicObservation } from './es4-hero-canvas-review'
+import { NATIVE_BASIC_WARM_SECONDS } from './native-basic-clock'
 import { drawProductionHeroFrame, productionHeroMotionReady, productionHeroPoseReady, productionHeroUsesPoseSheets, type ProductionHeroArtwork } from './es2/production-heroes'
 import { isSpecializationId } from '../content/heroes'
 import { BOSS_BASE_DRAW_PX, bossPhaseVisualScale, bossFrameLayout, drawProductionBossFrame, drawEs3EnemyDeath } from './es2/production-world'
@@ -337,11 +338,26 @@ export function drawCharacter(
   }
   if (import.meta.env.DEV && hero && anim && canvasHeroReview) {
     // Pending idle art must not hide the bow/charge telegraph for a real target.
-    if (anim.pose === 'run') canvasTravelHeading?.set(hero, anim.direction)
-    const preparing = (anim.pose === 'idle' || anim.pose === 'run') && anim.actionPhase !== undefined &&
-      previewBasicAttackAim(s, hero, factions) !== undefined
+    if (anim.pose === 'run') {
+      canvasTravelHeading?.set(hero, anim.direction)
+      if (s.mode === 'play') canvasHeroReview.primeDash?.(s.heroId, anim.direction)
+    }
+    const dashDirection = s.mode === 'play' && anim.pose === 'dash'
+      ? observedTravelDirection(hero.vx, hero.vy) : undefined
+    const canPrepare = (anim.pose === 'idle' || anim.pose === 'run') && anim.actionPhase !== undefined
+    const canWarmBasic = s.mode === 'play' && s.heroId === 'knight' && anim.pose === 'idle' &&
+      hero.attack > 0 && hero.attack <= NATIVE_BASIC_WARM_SECONDS
+    const aim = canWarmBasic || canPrepare ? previewBasicAttackAim(s, hero, factions) : undefined
+    const preparing = canPrepare && aim !== undefined
+    let basic: NativeBasicObservation | undefined
+    if (canWarmBasic && aim !== undefined && aim >= 3 * Math.PI / 8 && aim < 5 * Math.PI / 8) {
+      basic = { stage: 'prep', remaining: hero.attack }
+    } else if (s.mode === 'play' && s.heroId === 'knight' && anim.pose === 'attack' && anim.direction === 2) {
+      basic = { stage: 'strike', remaining: hero.strike }
+    }
     const idleHeading = anim.pose === 'idle' ? canvasTravelHeading?.get(hero) : undefined
-    if (!preparing && canvasHeroReview.draw(ctx, s.heroId, anim, 0, 0, reduceFlashing, idleHeading, hurt?.progress)) {
+    if (preparing && !basic) canvasHeroReview.interruptBasic?.()
+    else if (canvasHeroReview.draw(ctx, s.heroId, anim, 0, 0, reduceFlashing, idleHeading, hurt?.progress, dashDirection, basic)) {
       ctx.restore()
       return
     }

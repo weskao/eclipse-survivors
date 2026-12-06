@@ -303,3 +303,65 @@ The hurt pose requires and paints that companion once; if it cannot load,
 the entire pose falls back to the original so it cannot drop or double the
 companion. Both heroes reuse the one short hurt lane, never retain two
 facings' decoded art, and leave real damage and abilities untouched.
+
+Knight's South dash now has six intact cels with an authored weight shift,
+lift, contact and recovery. It uses one 0.236 scale, the same as the
+ordinary South run, with a ground anchor also retained during flight. Paint
+is keyed to real directional velocity, not stale normal-body facing; the
+original fallback remains for a motionless, off-axis or not-yet-ready dash.
+A candidate cannot cut in halfway. The existing dash duration, speed,
+invulnerability and effect layers remain untouched. The selected Knight
+may prewarm one South dash pack (7.02 MiB decoded, capped at 7.5 MiB) during
+ordinary South travel. The three review-owned lanes then have a 24 MiB
+combined ceiling; leaving the renderer clears them.
+
+On the no-query Battle page, `scripts/es4-hero-canvas-dash-browser.mjs`
+observed the six exact authored crops in order after trusted keyboard and
+touch inputs and real South acceleration. This documents both Chromium
+layouts, not a physical device acceptance.
+
+Crimson Paladin also has an independent six-cel South dash, with her
+ordinary halo, sword and shield still in their original hands. Its
+compact launch, foot contact and recovery share a 0.23 scale and one
+ground line, including the airborne frame. The same bounded directional
+dash lane is reused by each registered hero, never by both at once.
+The regular East Q and two directional hit reactions remain separate.
+Use `ES4_CANVAS_DASH_HERO=crimson-paladin` with the ordinary Dash checker.
+
+Shadowblade's South dash keeps the exact original hood, asymmetrical cloak
+and low paired violet blades. Six individual native drawings follow the
+actual South movement at one 0.224 scale. The existing engine still owns
+movement, invulnerability, audio, and intentional afterimages; no trail
+or extra character is baked into the new cels. Both ordinary Chromium
+layouts captured all six in sequence after a trusted dash while moving
+South. Use `ES4_CANVAS_DASH_HERO=shadowblade` with the same normal checker.
+
+Wizard's South dash uses six independent body cels, the original hood,
+staff hand and quiet jewel, and one 0.24 scale for crouch, travel and
+settle. An airborne boot follows the authored ground anchor, not an
+art-crop resize. The game continues to own the original velocity,
+duration and gameplay effects. Both ordinary Chromium layouts observed
+all six exact crops continuously after a real South dash. Use
+`ES4_CANVAS_DASH_HERO=wizard` with the ordinary Dash checker.
+
+Ranger and Spirit Summoner each have their own six-cel South dash. Ranger
+carries the original left-hand empty bow; the two planted recovery drawings
+reuse native art already authored for the ordinary South body. This does
+not change basic-attack draw, release or its projectile origin. Summoner
+starts from the matching grounded South body and retains the same ordinary
+passive familiar as one separate behind-body layer, with no effect baked into
+her staff or cloth. Both use one exact ground anchor per native crop and the
+shared selected-hero Dash lane; the ordinary engine still owns speed, camera,
+terrain and all gameplay. Run the normal Dash checker with
+`ES4_CANVAS_DASH_HERO=ranger` or `ES4_CANVAS_DASH_HERO=spirit-summoner`.
+
+Knight's planted South basic attack has four native preparation/hold cels
+followed by eight contact and recovery cels. Each whole-body crop uses the
+canonical Knight and one 0.245 ground-anchored scale. The candidate stays in
+the existing main decode lane and appears only for a live South target and
+an uninterrupted sequence. Moving, retargeting, or a late decode preserves
+the ordinary fallback. The real engine still owns both attacks and the sword
+ribbon; the first contact cel does not precede the actual strike. Run
+`scripts/es4-hero-canvas-knight-basic-browser.mjs` against plain `make dev` to
+verify the connected preparation, actual ribbon, and recovery in both
+layouts. This is not a physical-device or release-approval result.
