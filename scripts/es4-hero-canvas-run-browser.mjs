@@ -1,5 +1,6 @@
 /** Exercise the new ten-cel run through the ordinary Battle page with no QA flags. */
 import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { checkoutStamp, hasContinuousCycle, proveCanvasSource } from './es4-hero-canvas-evidence.mjs'
@@ -25,8 +26,15 @@ const checkout = checkoutStamp()
 const { revision, clean } = checkout
 const requireOrdinaryCycle = process.env.ES4_CANVAS_REQUIRE_ORDINARY_LOOP === '1'
 assert.ok(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'].includes(hero))
-// Only the explicitly accepted symmetric Shadowblade side-run shares art.
-const reflected = hero === 'shadowblade' && direction === 'w'
+// Probe the checkout, not a failed browser request: a missing/invalid served
+// native West candidate must fail rather than silently change its provenance.
+const nativeWest = hero === 'shadowblade' && direction === 'w' &&
+  existsSync('docs/art-review/es4-hero-canvas/shadowblade/run-w/manifest.json')
+const reflected = hero === 'shadowblade' && direction === 'w' && !nativeWest
+const expected = process.env.ES4_CANVAS_RUN_EXPECT_EXACT_SOURCE
+if (expected !== undefined) {
+  assert.equal(reflected ? 'east-reflection' : 'native', expected, 'The runner must match the declared source')
+}
 const sourceDirection = reflected ? 'e' : direction
 const path = '/docs/art-review/es4-hero-canvas/' + hero + '/run-' + sourceDirection + '/'
 const output = 'artifacts/es4-hero-canvas-run-' + hero + (direction === 's' ? '' : '-' + direction)

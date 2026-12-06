@@ -61,15 +61,14 @@ export function planOrdinaryCases(manifests, { heroes = roster, actions = Object
   return entries.filter(({ hero, action, direction }) => heroes.includes(hero) &&
     actions.includes(action) && directions.includes(direction)).map(entry => {
     const { action, hero, direction } = entry
-    if (hero === 'shadowblade' && action === 'run' && direction === 'w' && !entry.reflected)
-      return { ...entry, skip: 'The West run runner must switch from the approved East reflection before testing independent art' }
     const supported = action === 'idle' ? direction === 's'
       : action === 'q' ? direction === 'e'
       : action === 'basic' ? hero === 'knight' && direction === 's'
       : Object.hasOwn(scripts, action)
     if (!supported) return { ...entry, skip: 'No ordinary runner for this exact action/facing yet' }
     const env = action === 'idle' ? { ES4_CANVAS_HEROES: hero, ES4_CANVAS_REQUIRE_ORDINARY_LOOP: '1' }
-      : action === 'run' ? { ES4_CANVAS_RUN_HERO: hero, ES4_CANVAS_RUN_DIRECTION: direction, ES4_CANVAS_REQUIRE_ORDINARY_LOOP: '1' }
+      : action === 'run' ? { ES4_CANVAS_RUN_HERO: hero, ES4_CANVAS_RUN_DIRECTION: direction, ES4_CANVAS_REQUIRE_ORDINARY_LOOP: '1',
+        ES4_CANVAS_RUN_EXPECT_EXACT_SOURCE: entry.reflected ? 'east-reflection' : 'native' }
       : action === 'dash' ? { ES4_CANVAS_DASH_HERO: hero, ES4_CANVAS_DASH_DIRECTION: direction }
       : action === 'hurt' ? { ES4_CANVAS_HURT_HERO: hero, ES4_CANVAS_HURT_DIRECTION: direction }
       : action === 'q' ? { ES4_CANVAS_Q_HERO: hero } : {}
