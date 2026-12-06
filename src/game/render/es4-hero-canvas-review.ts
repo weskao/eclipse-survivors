@@ -33,7 +33,8 @@ type ClipSpec = {
 }
 const southIdle: ClipSpec = { folder: 'idle-s', pose: 'idle', direction: south, frames: 8, clearance: 0 }
 const southRun: ClipSpec = { folder: 'run-s', pose: 'run', direction: south, frames: 10, clearance: 36 }
-const paladinEastQ: ClipSpec = { folder: 'q-e', pose: 'q', direction: east, frames: 12, clearance: 0 }
+const eastQ: ClipSpec = { folder: 'q-e', pose: 'q', direction: east, frames: 12, clearance: 0 }
+const eastQHeroes: ReadonlySet<HeroId> = new Set(['crimson-paladin', 'knight'])
 const knightSouthBasic: ClipSpec = { folder: 'basic-s', pose: 'basic', direction: south, frames: 12, clearance: 0 }
 const summonerSoutheastHurt: ClipSpec = { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 }
 const summonerSouthHurt: ClipSpec = { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 }
@@ -67,20 +68,21 @@ function hurtInDirection(hero: HeroId, direction: number): ClipSpec | undefined 
 
 const southDash: ClipSpec = { folder: 'dash-s', pose: 'dash', direction: south, frames: 6, clearance: 36 }
 const southeastDash: ClipSpec = { folder: 'dash-se', pose: 'dash', direction: southeast, frames: 6, clearance: 36 }
-const knightEastDash: ClipSpec = { folder: 'dash-e', pose: 'dash', direction: east, frames: 6, clearance: 36 }
+const eastDash: ClipSpec = { folder: 'dash-e', pose: 'dash', direction: east, frames: 6, clearance: 36 }
+const eastDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'wizard'])
 const southeastDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'])
 const southDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'crimson-paladin', 'shadowblade', 'wizard', 'spirit-summoner', 'ranger'])
 const southRunHeroes: ReadonlySet<HeroId> = new Set(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'])
 
 function dashInDirection(hero: HeroId, direction: number | undefined): ClipSpec | undefined {
-  if (direction === east && hero === 'knight') return knightEastDash
+  if (direction === east && eastDashHeroes.has(hero)) return eastDash
   if (direction === south && southDashHeroes.has(hero)) return southDash
   if (direction === southeast && southeastDashHeroes.has(hero)) return southeastDash
 }
 
 function selectClip(hero: HeroId, anim: HeroAnimation, idleDirection: number, dashDirection?: number): ClipSpec | undefined {
-  if (anim.special) return hero === 'crimson-paladin' && anim.pose === 'cast' && anim.direction === east
-    ? paladinEastQ : undefined
+  if (anim.special) return eastQHeroes.has(hero) && anim.pose === 'cast' && anim.direction === east
+    ? eastQ : undefined
   const direction = anim.pose === 'idle' ? idleDirection : anim.direction
   if (anim.pose === 'hurt') return hurtInDirection(hero, direction)
   if (anim.pose === 'dash') return dashInDirection(hero, dashDirection)
@@ -348,7 +350,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
       clear()
       // East is this specialization's original opening facing. Prewarm its
       // exact short cast in the main lane, never both a whole run and a whole Q.
-      load(selectMain(heroId, heroId === 'crimson-paladin' ? paladinEastQ : southIdle))
+      load(selectMain(heroId, heroId === 'crimson-paladin' ? eastQ : southIdle))
       const reaction = hurtByHero[heroId]?.[0]
       if (reaction) selectHurt(heroId, reaction)
     },
@@ -389,18 +391,18 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
         ? impactPhase : undefined
       if (liveHurtPhase === undefined) currentHurt = undefined
       else if (!spec || !finite(x) || !finite(y)) currentHurt = { accepted: false, phase: liveHurtPhase }
-      if (spec !== paladinEastQ) currentQ = undefined
+      if (spec !== eastQ) currentQ = undefined
       if (anim.pose !== 'dash') currentDash = undefined
       else if (!spec) currentDash = { accepted: false, phase: anim.phase }
       if (!spec || !finite(x) || !finite(y)) {
         // The original East-facing body remains untouched before Q; holding a
         // decoded Q is just a readiness hint, not a neutral-body substitute.
-        if (!anim.special && anim.pose !== 'death' && anim.pose !== 'victory' &&
-            heroId === 'crimson-paladin' && anim.direction === east) {
-          const activation = selectMain(heroId, paladinEastQ)
+        if (!anim.special && (anim.pose === 'idle' || anim.pose === 'run') &&
+            eastQHeroes.has(heroId) && anim.direction === east) {
+          const activation = selectMain(heroId, eastQ)
           if (!activation.attempt) load(activation)
         }
-        if (heroId === 'knight' && !anim.special && (anim.pose === 'idle' || anim.pose === 'run')) {
+        if (heroId === 'knight' && anim.direction !== east && !anim.special && (anim.pose === 'idle' || anim.pose === 'run')) {
           // While no exact locomotion uses the main lane, give the short real
           // prep window time to decode. Never substitute these cels for motion.
           const activation = selectMain(heroId, knightSouthBasic)
