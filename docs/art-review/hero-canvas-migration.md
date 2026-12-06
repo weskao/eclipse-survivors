@@ -450,3 +450,10 @@ Her full-length right-hand staff and original narrow, dark violet layers
 carry through the low aerial step to a stable planted recovery. Select
 `ES4_CANVAS_DASH_HERO=wizard ES4_CANVAS_DASH_DIRECTION=e` to check actual
 horizontal travel through the ordinary entry point.
+
+Ranger and Crimson Paladin each have a separate six-cel East dash in the
+ordinary Battle renderer. Ranger holds her bow without entering an attack
+or carrying a nocked arrow. Paladin retains the shield on the left and her
+sword in her right hand as her armored gait compresses and recovers. Both
+use the normal horizontal dash clock and the original ground plane. Verify
+with `ES4_CANVAS_DASH_DIRECTION=e` and the corresponding `ES4_CANVAS_DASH_HERO`.
