@@ -1054,11 +1054,12 @@ async function runBattle(browser, engine, device, hero, kind, manifest, pose) {
     }
     // Select each authored direction through ordinary desktop or joystick input.
     const stageBattle = async () => {
-      if (mode === 'review') assert.equal(await page.evaluate(pose =>
-        window.__test.prepareHeroActiveVideo(pose === 'run' ? 'movement' : 'combat'), pose), true)
+      if (mode === 'review') assert.equal(await page.evaluate(scene =>
+        window.__test.prepareHeroActiveVideo(scene), kind === 'no-opt-in' ? 'combat' : 'movement'), true)
     }
     // Combat scenarios stage their own canonical target after trusted movement.
-    // Isolate held gait cases from automatic aim changing the facing on release.
+    // Isolate both held gait and directional idle from automatic aim, so an
+    // attack immediately after input release cannot change the tested facing.
     if (!combat) await stageBattle()
     const path = expectRig ? bodyPath(manifest, pose) : undefined
     const idleManifest = combat ? [...manifests.values()].find(clip =>
