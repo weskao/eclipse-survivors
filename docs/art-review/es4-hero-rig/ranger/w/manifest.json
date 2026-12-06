@@ -451,55 +451,55 @@
         "run": [
           [
             0.0,
-            -0.0
+            -0.062319
           ],
           [
             0.08333333333333333,
-            -0.095
+            -0.157319
           ],
           [
             0.16666666666666666,
-            -0.164545
+            -0.226864
           ],
           [
             0.25,
-            -0.19
+            -0.252319
           ],
           [
             0.3333333333333333,
-            -0.164545
+            -0.226864
           ],
           [
             0.4166666666666667,
-            -0.095
+            -0.157319
           ],
           [
             0.5,
-            -0.0
+            -0.062319
           ],
           [
             0.5833333333333334,
-            -0.3475
+            -0.409819
           ],
           [
             0.6666666666666666,
-            -0.601888
+            -0.664207
           ],
           [
             0.75,
-            -0.695
+            -0.757319
           ],
           [
             0.8333333333333334,
-            -0.601888
+            -0.664207
           ],
           [
             0.9166666666666666,
-            -0.3475
+            -0.409819
           ],
           [
             1,
-            -0.0
+            -0.062319
           ]
         ],
         "dash": [
@@ -783,55 +783,59 @@
         "run": [
           [
             0.0,
-            0.380488
+            0.475667
           ],
           [
-            0.08333333333333333,
-            0.329466
+            0.045,
+            0.382736
           ],
           [
-            0.16666666666666666,
-            0.200148
+            0.125,
+            0.217768
           ],
           [
-            0.25,
-            0.027184
+            0.21,
+            0.026825
           ],
           [
-            0.3333333333333333,
-            -0.14308
+            0.27,
+            -0.124282
           ],
           [
-            0.4166666666666667,
-            -0.265022
+            0.37,
+            -0.168322
+          ],
+          [
+            0.46,
+            -0.27841
           ],
           [
             0.5,
             -0.305968
           ],
           [
-            0.5833333333333334,
-            -0.254946
+            0.57,
+            -0.26311
           ],
           [
-            0.6666666666666666,
-            -0.125628
+            0.66,
+            -0.135973
           ],
           [
             0.75,
             0.047336
           ],
           [
-            0.8333333333333334,
-            0.2176
+            0.84,
+            0.233429
           ],
           [
-            0.9166666666666666,
-            0.339542
+            0.92,
+            0.525171
           ],
           [
             1,
-            0.380488
+            0.475667
           ]
         ],
         "dash": [
@@ -1115,55 +1119,55 @@
         "run": [
           [
             0.0,
-            -0.0
+            -0.183812
           ],
           [
             0.08333333333333333,
-            -0.3475
+            -0.531312
           ],
           [
             0.16666666666666666,
-            -0.601888
+            -0.7857
           ],
           [
             0.25,
-            -0.695
+            -0.878812
           ],
           [
             0.3333333333333333,
-            -0.601888
+            -0.7857
           ],
           [
             0.4166666666666667,
-            -0.3475
+            -0.531312
           ],
           [
             0.5,
-            -0.0
+            -0.183812
           ],
           [
             0.5833333333333334,
-            -0.095
+            -0.278812
           ],
           [
             0.6666666666666666,
-            -0.164545
+            -0.348357
           ],
           [
             0.75,
-            -0.19
+            -0.373812
           ],
           [
             0.8333333333333334,
-            -0.164545
+            -0.348357
           ],
           [
             0.9166666666666666,
-            -0.095
+            -0.278812
           ],
           [
             1,
-            -0.0
+            -0.183812
           ]
         ],
         "dash": [
@@ -1450,48 +1454,52 @@
             -0.299512
           ],
           [
-            0.08333333333333333,
-            -0.259431
+            0.07,
+            -0.265844
           ],
           [
-            0.16666666666666666,
-            -0.139852
+            0.16,
+            -0.149418
           ],
           [
             0.25,
             0.027184
           ],
           [
-            0.3333333333333333,
-            0.19692
+            0.34,
+            0.213807
           ],
           [
-            0.4166666666666667,
-            0.323876
+            0.42,
+            0.5477
           ],
           [
             0.5,
-            0.374032
+            0.546194
           ],
           [
-            0.5833333333333334,
-            0.333951
+            0.545,
+            0.467055
           ],
           [
-            0.6666666666666666,
-            0.214372
+            0.625,
+            0.323397
           ],
           [
-            0.75,
-            0.047336
+            0.71,
+            0.145488
           ],
           [
-            0.8333333333333334,
-            -0.1224
+            0.77,
+            -0.005881
           ],
           [
-            0.9166666666666666,
-            -0.249356
+            0.87,
+            -0.093775
+          ],
+          [
+            0.96,
+            -0.261214
           ],
           [
             1,
@@ -4296,7 +4304,7 @@
       390
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Independent W art generated against exact original Battle ranger source. ImageGen 749ffdf7-598a-474b-9aac-56d252a966e3; SHA-256 275eaeef42cc6ce59d158533c031274e016a3bfe32105b417e15a6e6c6e4a781. Gear uses native Battle bow source docs/art-review/hero-batch-111/ranger-n-bow.webp from verified Batch 111 ad335c16 and original-pixel upper quiver crop from Batch 111 SHA-256 ee26a4652c0cfa98cdbcc313d10683de067653925c5ac80864ee0b32de7ad109; input SHA-256 8ae9175f2e134aa45c5901ee4e6c6b15e2b1271e3bd6dcd3e8ba9ef0758899c6. Authored original-pixel isolated crops; tones unaltered, faint isolated matte noise outside silhouettes removed without resampling. Rigid gear in anatomical left grip. No extras or motion claims. Original-pixel knee joint split; each exact facing uses independent travel-plane curves, sustained heel contact, and counter-rotated anatomical-left bow grip. No resampling, rig-only motion. Previously verified attacks and Q remain separate exact tracks. Authored W profile ordinary arrow loose and held high-bow Starfall Volley recover independently, preserving handed left grip and existing real arrow trajectories, Q timer and effects. Added separately keyed exact W dash: a west-leading shoulder and planted forward leg receive the leftward burst while the opposite shin drives behind, then both recover under the existing foot anchors. Native atlas and previous tracks are unchanged. The calibrated anatomical left-hand bow retains its pitch through the original grip socket. Actual dash phase, displacement, invulnerability, cooldown and VFX are game-owned; no trail, arrow, or effect baked in. Review-only, no reflection.",
+    "sourceNote": "Independent W art generated against exact original Battle ranger source. ImageGen 749ffdf7-598a-474b-9aac-56d252a966e3; SHA-256 275eaeef42cc6ce59d158533c031274e016a3bfe32105b417e15a6e6c6e4a781. Gear uses native Battle bow source docs/art-review/hero-batch-111/ranger-n-bow.webp from verified Batch 111 ad335c16 and original-pixel upper quiver crop from Batch 111 SHA-256 ee26a4652c0cfa98cdbcc313d10683de067653925c5ac80864ee0b32de7ad109; input SHA-256 8ae9175f2e134aa45c5901ee4e6c6b15e2b1271e3bd6dcd3e8ba9ef0758899c6. Authored original-pixel isolated crops; tones unaltered, faint isolated matte noise outside silhouettes removed without resampling. Rigid gear in anatomical left grip. No extras or motion claims. Original-pixel knee joint split; each exact facing uses independent travel-plane curves, sustained heel contact, and counter-rotated anatomical-left bow grip. No resampling, rig-only motion. Previously verified attacks and Q remain separate exact tracks. Authored W profile ordinary arrow loose and held high-bow Starfall Volley recover independently, preserving handed left grip and existing real arrow trajectories, Q timer and effects. Added separately keyed exact W dash: a west-leading shoulder and planted forward leg receive the leftward burst while the opposite shin drives behind, then both recover under the existing foot anchors. Native atlas and previous tracks are unchanged. The calibrated anatomical left-hand bow retains its pitch through the original grip socket. Actual dash phase, displacement, invulnerability, cooldown and VFX are game-owned; no trail, arrow, or effect baked in. Review-only, no reflection. Side-view run contact retiming: preserve the original swing and match the planted sole to 36π CSS px of actor travel per cycle. West flex is offset by the painted knee and sole axes to prevent hyperextension. Native pixels and bow action tracks are unchanged.",
     "authoredBodyBounds": [
       81.5056603773585,
       13.148148148148149,

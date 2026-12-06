@@ -783,55 +783,59 @@
         "run": [
           [
             0.0,
-            -0.376032
+            -0.434661
           ],
           [
-            0.08333333333333333,
-            -0.335683
+            0.045,
+            -0.350957
           ],
           [
-            0.16666666666666666,
-            -0.215372
+            0.125,
+            -0.20133
           ],
           [
-            0.25,
-            -0.047336
+            0.21,
+            -0.020595
           ],
           [
-            0.3333333333333333,
-            0.1234
+            0.27,
+            0.129833
           ],
           [
-            0.4166666666666667,
-            0.251088
+            0.37,
+            0.166625
+          ],
+          [
+            0.46,
+            0.272211
           ],
           [
             0.5,
             0.301512
           ],
           [
-            0.5833333333333334,
-            0.261163
+            0.57,
+            0.267619
           ],
           [
-            0.6666666666666666,
-            0.140852
+            0.66,
+            0.150477
           ],
           [
             0.75,
             -0.027184
           ],
           [
-            0.8333333333333334,
-            -0.19792
+            0.84,
+            -0.213359
           ],
           [
-            0.9166666666666666,
-            -0.325608
+            0.92,
+            -0.475527
           ],
           [
             1,
-            -0.376032
+            -0.434661
           ]
         ],
         "attack": [
@@ -1450,48 +1454,52 @@
             0.307968
           ],
           [
-            0.08333333333333333,
-            0.256678
+            0.07,
+            0.264884
           ],
           [
-            0.16666666666666666,
-            0.126628
+            0.16,
+            0.137032
           ],
           [
             0.25,
             -0.047336
           ],
           [
-            0.3333333333333333,
-            -0.2186
+            0.34,
+            -0.234296
           ],
           [
-            0.4166666666666667,
-            -0.341274
+            0.42,
+            -0.512846
           ],
           [
             0.5,
-            -0.382488
+            -0.446174
           ],
           [
-            0.5833333333333334,
-            -0.331198
+            0.545,
+            -0.352399
           ],
           [
-            0.6666666666666666,
-            -0.201148
+            0.625,
+            -0.185931
           ],
           [
-            0.75,
-            -0.027184
+            0.71,
+            0.007881
           ],
           [
-            0.8333333333333334,
-            0.14408
+            0.77,
+            0.161964
           ],
           [
-            0.9166666666666666,
-            0.266754
+            0.87,
+            0.192257
+          ],
+          [
+            0.96,
+            0.283507
           ],
           [
             1,
@@ -4296,7 +4304,7 @@
       390
     ],
     "packer": "es4-hero-rig-pack-v1",
-    "sourceNote": "Independent E art generated against exact original Battle ranger source. ImageGen 53fcfcea-3d22-45f2-8a1d-2fa97c9b359a; SHA-256 254bcf891c2dee5097b56f16677766cc530e1ea631475a72c29d0d2bf325a3e0. Gear uses native Battle bow source docs/art-review/hero-batch-111/ranger-n-bow.webp from verified Batch 111 ad335c16 and original-pixel upper quiver crop from Batch 111 SHA-256 ee26a4652c0cfa98cdbcc313d10683de067653925c5ac80864ee0b32de7ad109; input SHA-256 8ae9175f2e134aa45c5901ee4e6c6b15e2b1271e3bd6dcd3e8ba9ef0758899c6. Authored original-pixel isolated crops; tones unaltered, faint isolated matte noise outside silhouettes removed without resampling. Rigid gear in anatomical left grip. No extras or motion claims. Articulated E ordinary run: original knee/calf overlap without resampling; bow pitch counter-rotates via the anatomical-left grip, not via game state. Real input gait phase and ground contacts; no action or production change. Independently keyed exact E basic bow release and 星痕穿矢 Q: the same anatomical left grip lifts the original bow to the eastern sightline, while the right draw hand snaps back and lowers after the single early release. Q uses a higher lift and broader braced stance, followed by one distinct release accent and an extended cape/boot recovery. The game owns each arrow, trail, target, hit and cooldown; no ammunition, FX or mirrored art is baked into these tracks. Existing native-pixel atlas, idle and run trajectories are unchanged. Review only.",
+    "sourceNote": "Independent E art generated against exact original Battle ranger source. ImageGen 53fcfcea-3d22-45f2-8a1d-2fa97c9b359a; SHA-256 254bcf891c2dee5097b56f16677766cc530e1ea631475a72c29d0d2bf325a3e0. Gear uses native Battle bow source docs/art-review/hero-batch-111/ranger-n-bow.webp from verified Batch 111 ad335c16 and original-pixel upper quiver crop from Batch 111 SHA-256 ee26a4652c0cfa98cdbcc313d10683de067653925c5ac80864ee0b32de7ad109; input SHA-256 8ae9175f2e134aa45c5901ee4e6c6b15e2b1271e3bd6dcd3e8ba9ef0758899c6. Authored original-pixel isolated crops; tones unaltered, faint isolated matte noise outside silhouettes removed without resampling. Rigid gear in anatomical left grip. No extras or motion claims. Articulated E ordinary run: original knee/calf overlap without resampling; bow pitch counter-rotates via the anatomical-left grip, not via game state. Real input gait phase and ground contacts; no action or production change. Independently keyed exact E basic bow release and 星痕穿矢 Q: the same anatomical left grip lifts the original bow to the eastern sightline, while the right draw hand snaps back and lowers after the single early release. Q uses a higher lift and broader braced stance, followed by one distinct release accent and an extended cape/boot recovery. The game owns each arrow, trail, target, hit and cooldown; no ammunition, FX or mirrored art is baked into these tracks. Existing native-pixel atlas, idle and run trajectories are unchanged. Review only. Side-view run contact retiming: preserve the original swing and match the planted sole to 36π CSS px of actor travel per cycle. Native pixels and bow action tracks are unchanged.",
     "authoredBodyBounds": [
       19.315649867374006,
       14.13138686131387,
