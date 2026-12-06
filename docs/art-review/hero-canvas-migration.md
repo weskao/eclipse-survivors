@@ -283,3 +283,13 @@ into an 8/255 outer alpha floor to discard an almost transparent fringe at
 one cell boundary; interior native pixels are unchanged and artwork above
 that floor still must stay away from every source edge. Run the ordinary
 hurt script with `ES4_CANVAS_HURT_HERO=ranger` to exercise the true-hit pose.
+
+Crimson Paladin's South hit now has its own four intact cels as well as the
+already published Southeast set. South preserves her ordinary small halo,
+red cloak, opposite sword/shield hands, and planted boot line at one 0.224
+scale. The renderer primes the current authored facing during ordinary
+movement; changing facing releases the previous short reaction set and
+cannot substitute it for a different direction. It never retains two
+hurt sets, changes invulnerability or moves the actor. Both normal
+Chromium layouts observed all four crops after real damage for each
+direction. The existing East Q remains independent in the long-motion lane.

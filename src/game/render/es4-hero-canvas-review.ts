@@ -34,24 +34,29 @@ const southIdle: ClipSpec = { folder: 'idle-s', pose: 'idle', direction: south, 
 const southRun: ClipSpec = { folder: 'run-s', pose: 'run', direction: south, frames: 10, clearance: 36 }
 const paladinEastQ: ClipSpec = { folder: 'q-e', pose: 'q', direction: east, frames: 12, clearance: 0 }
 const summonerSoutheastHurt: ClipSpec = { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 }
-const hurtByHero: Partial<Record<HeroId, ClipSpec>> = {
-  'spirit-summoner': summonerSoutheastHurt,
-  knight: { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
-  wizard: { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
-  ranger: { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
-  shadowblade: { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
-  'crimson-paladin': { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
+const hurtByHero: Partial<Record<HeroId, readonly ClipSpec[]>> = {
+  'spirit-summoner': [summonerSoutheastHurt],
+  knight: [{ folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 }],
+  wizard: [{ folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 }],
+  ranger: [{ folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 }],
+  shadowblade: [{ folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 }],
+  'crimson-paladin': [
+    { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
+    { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
+  ],
 }
+
+function hurtInDirection(hero: HeroId, direction: number): ClipSpec | undefined {
+  return hurtByHero[hero]?.find(clip => clip.direction === direction)
+}
+
 const southRunHeroes: ReadonlySet<HeroId> = new Set(['knight', 'ranger', 'wizard', 'spirit-summoner', 'crimson-paladin'])
 
 function selectClip(hero: HeroId, anim: HeroAnimation, idleDirection: number): ClipSpec | undefined {
   if (anim.special) return hero === 'crimson-paladin' && anim.pose === 'cast' && anim.direction === east
     ? paladinEastQ : undefined
   const direction = anim.pose === 'idle' ? idleDirection : anim.direction
-  if (anim.pose === 'hurt') {
-    const clip = hurtByHero[hero]
-    return clip?.direction === direction ? clip : undefined
-  }
+  if (anim.pose === 'hurt') return hurtInDirection(hero, direction)
   if (direction !== south) return
   if (anim.pose === 'idle') return southIdle
   if (anim.pose === 'run' && southRunHeroes.has(hero)) return southRun
@@ -269,6 +274,14 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
     return selected
   }
 
+  function selectHurt(heroId: HeroId, spec: ClipSpec): Selection {
+    if (hurtReadyLane?.heroId === heroId && hurtReadyLane.spec === spec) return hurtReadyLane
+    cancel(hurtReadyLane)
+    hurtReadyLane = { heroId, spec }
+    load(hurtReadyLane)
+    return hurtReadyLane
+  }
+
   return {
     clear,
     warm(heroId) {
@@ -277,11 +290,8 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
       // East is this specialization's original opening facing. Prewarm its
       // exact short cast in the main lane, never both a whole run and a whole Q.
       load(selectMain(heroId, heroId === 'crimson-paladin' ? paladinEastQ : southIdle))
-      const reaction = hurtByHero[heroId]
-      if (reaction) {
-        hurtReadyLane = { heroId, spec: reaction }
-        load(hurtReadyLane)
-      }
+      const reaction = hurtByHero[heroId]?.[0]
+      if (reaction) selectHurt(heroId, reaction)
     },
     draw(ctx, heroId, anim, x, y, reduceFlashing = false, idleDirection = anim.direction, impactPhase) {
       if (!reviewHeroes.has(heroId) || anim.reducedMotion) {
@@ -289,6 +299,13 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
         return false
       }
       if ((selected ?? hurtReadyLane)?.heroId !== heroId) clear()
+      if (!anim.special && (anim.pose === 'run' || anim.pose === 'idle' || anim.pose === 'attack') &&
+          (hurtByHero[heroId]?.length ?? 0) > 1) {
+        // Anticipate the current real facing with one bounded short-action
+        // lane. Never hold a second decoded hurt set or substitute a heading.
+        const nearby = hurtInDirection(heroId, anim.direction)
+        if (nearby) selectHurt(heroId, nearby)
+      }
       const spec = selectClip(heroId, anim, idleDirection)
       if (spec !== paladinEastQ) currentQ = undefined
       if (!spec || !finite(x) || !finite(y)) {
@@ -313,8 +330,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
       if (index === undefined) return false
       let lane: Selection
       if (spec.pose === 'hurt') {
-        if (!hurtReadyLane) hurtReadyLane = { heroId, spec }
-        lane = hurtReadyLane
+        lane = selectHurt(heroId, spec)
       } else {
         // Do not retain two decoded full-motion sets across an action change.
         lane = selectMain(heroId, spec)

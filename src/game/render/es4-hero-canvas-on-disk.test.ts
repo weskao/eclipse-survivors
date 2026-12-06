@@ -16,6 +16,7 @@ const paths = [
   ['ranger', 'hurt', 's', 2, 4] as const,
   ['shadowblade', 'hurt', 'se', 1, 4] as const,
   ['crimson-paladin', 'hurt', 'se', 1, 4] as const,
+  ['crimson-paladin', 'hurt', 's', 2, 4] as const,
   ['spirit-summoner', 'hurt', 'se', 1, 4] as const,
   ['crimson-paladin', 'q', 'e', 0, 12] as const,
 ]
@@ -52,7 +53,7 @@ describe('authored Canvas Battle source manifests', () => {
       const paint = vi.spyOn(ctx, 'drawImage')
       const motion: HeroAnimation = { pose: pose === 'q' ? 'cast' : pose, direction, frame: 0, count, phase: 0,
         reducedMotion: false, special: pose === 'q' }
-      const otherDirection = direction === 1 ? 2 : 1
+      const otherDirection = hero === 'crimson-paladin' && pose === 'hurt' ? 0 : direction === 1 ? 2 : 1
       expect(review.draw(ctx, hero, { ...motion, direction: otherDirection }, 0, 0, false,
         otherDirection, pose === 'hurt' ? 0 : undefined)).toBe(false)
       await vi.waitFor(() => {
