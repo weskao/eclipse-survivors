@@ -343,3 +343,14 @@ art-crop resize. The game continues to own the original velocity,
 duration and gameplay effects. Both ordinary Chromium layouts observed
 all six exact crops continuously after a real South dash. Use
 `ES4_CANVAS_DASH_HERO=wizard` with the ordinary Dash checker.
+
+Ranger and Spirit Summoner each have their own six-cel South dash. Ranger
+carries the original left-hand empty bow; the two planted recovery drawings
+reuse native art already authored for the ordinary South body. This does
+not change basic-attack draw, release or its projectile origin. Summoner
+starts from the matching grounded South body and retains the same ordinary
+passive familiar as one separate behind-body layer, with no effect baked into
+her staff or cloth. Both use one exact ground anchor per native crop and the
+shared selected-hero Dash lane; the ordinary engine still owns speed, camera,
+terrain and all gameplay. Run the normal Dash checker with
+`ES4_CANVAS_DASH_HERO=ranger` or `ES4_CANVAS_DASH_HERO=spirit-summoner`.

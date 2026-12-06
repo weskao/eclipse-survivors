@@ -16,6 +16,7 @@ const paths = [
   ['wizard', 'hurt', 's', 2, 4] as const,
   ['wizard', 'dash', 's', 2, 6] as const,
   ['ranger', 'hurt', 's', 2, 4] as const,
+  ['ranger', 'dash', 's', 2, 6] as const,
   ['shadowblade', 'hurt', 'se', 1, 4] as const,
   ['shadowblade', 'hurt', 's', 2, 4] as const,
   ['shadowblade', 'dash', 's', 2, 6] as const,
@@ -23,6 +24,7 @@ const paths = [
   ['crimson-paladin', 'hurt', 's', 2, 4] as const,
   ['spirit-summoner', 'hurt', 'se', 1, 4] as const,
   ['spirit-summoner', 'hurt', 's', 2, 4] as const,
+  ['spirit-summoner', 'dash', 's', 2, 6] as const,
   ['crimson-paladin', 'q', 'e', 0, 12] as const,
   ['crimson-paladin', 'dash', 's', 2, 6] as const,
 ]

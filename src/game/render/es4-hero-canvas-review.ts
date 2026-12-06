@@ -55,7 +55,7 @@ function hurtInDirection(hero: HeroId, direction: number): ClipSpec | undefined 
 }
 
 const southDash: ClipSpec = { folder: 'dash-s', pose: 'dash', direction: south, frames: 6, clearance: 36 }
-const southDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'crimson-paladin', 'shadowblade', 'wizard'])
+const southDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'crimson-paladin', 'shadowblade', 'wizard', 'spirit-summoner', 'ranger'])
 const southRunHeroes: ReadonlySet<HeroId> = new Set(['knight', 'ranger', 'wizard', 'spirit-summoner', 'crimson-paladin'])
 
 function selectClip(hero: HeroId, anim: HeroAnimation, idleDirection: number, dashDirection?: number): ClipSpec | undefined {
@@ -135,13 +135,14 @@ function prepareClip(raw: unknown, heroId: HeroId, spec: ClipSpec): ReviewClip |
   const pages: ReviewPage[] = []
   const files = new Set<string>()
   let bytes = 0
+  const clipBudget = spec.pose === 'hurt' ? hurtDecodedBudget : spec.pose === 'dash' ? dashDecodedBudget : decodedBudget
   for (const candidate of raw.pages as unknown[]) {
     if (!record(candidate)) return
     const { file, width, height } = candidate
     if (typeof file !== 'string' || file.trim() !== file || !pageName.test(file) || files.has(file) ||
         !integer(width) || !integer(height) || width < 1 || height < 1 || width > maxSide || height > maxSide) return
     bytes += width * height * 4
-    if (bytes > (spec.pose === 'hurt' ? hurtDecodedBudget : spec.pose === 'dash' ? dashDecodedBudget : decodedBudget)) return
+    if (bytes > clipBudget) return
     files.add(file)
     pages.push({ file, width, height })
   }
@@ -168,10 +169,11 @@ function prepareClip(raw: unknown, heroId: HeroId, spec: ClipSpec): ReviewClip |
   }
   if (usedPages.size !== pages.length) return
   const cosmetics: Cosmetic[] = []
-  const summonerReaction = spec === summonerSoutheastHurt || spec === summonerSouthHurt
-  if (summonerReaction && (!Array.isArray(raw.cosmetics) || raw.cosmetics.length !== 1)) return
+  const summonerCompanion = spec === summonerSoutheastHurt || spec === summonerSouthHurt ||
+    (heroId === 'spirit-summoner' && spec === southDash)
+  if (summonerCompanion && (!Array.isArray(raw.cosmetics) || raw.cosmetics.length !== 1)) return
   if (raw.cosmetics !== undefined) {
-    if ((spec.pose !== 'idle' && !summonerReaction) ||
+    if ((spec.pose !== 'idle' && !summonerCompanion) ||
         !Array.isArray(raw.cosmetics) || raw.cosmetics.length > 2) return
     const point = (value: unknown): value is Point =>
       Array.isArray(value) && value.length === 2 && value.every(finite)
@@ -188,7 +190,7 @@ function prepareClip(raw: unknown, heroId: HeroId, spec: ClipSpec): ReviewClip |
           !finite(opacity) || opacity <= 0 || opacity > 1 ||
           width * fxScale > (behind ? 64 : 24) || height * fxScale > (behind ? 80 : 24)) return
       bytes += width * height * 4
-      if (bytes > (spec.pose === 'hurt' ? hurtDecodedBudget : decodedBudget)) return
+      if (bytes > clipBudget) return
       files.add(file)
       if (behind) {
         if (!point(offset) || Math.abs(offset[0]) > 145 || offset[1] < -160 || offset[1] > 12) return

@@ -9,7 +9,7 @@ requireLoopback(target)
 assert.ok(!target.search && !target.hash, 'Use the unmodified ordinary Battle URL')
 const checkout = checkoutStamp()
 const hero = process.env.ES4_CANVAS_DASH_HERO ?? 'knight'
-assert.ok(['knight', 'crimson-paladin', 'shadowblade', 'wizard'].includes(hero), 'Choose an exact authored South dash')
+assert.ok(['knight', 'crimson-paladin', 'shadowblade', 'wizard', 'spirit-summoner', 'ranger'].includes(hero), 'Choose an exact authored South dash')
 const path = '/docs/art-review/es4-hero-canvas/' + hero + '/dash-s/'
 const output = 'artifacts/es4-hero-canvas-dash-' + hero + '-s'
 await mkdir(output, { recursive: true })
@@ -33,7 +33,7 @@ try {
       await page.route('**/*', route => new URL(route.request().url()).origin === target.origin ? route.continue() : route.abort())
       page.on('pageerror', error => errors.push(error.message))
       await page.addInitScript(dir => {
-        const evidence = { paints: [], state: [], trusted: false }
+        const evidence = { paints: [], state: [], decor: [], trusted: false }
         window.__ordinaryDashEvidence = evidence
         addEventListener('keydown', event => {
           if (event.isTrusted && event.code === 'Space' && window.__test?.mode === 'play') evidence.trusted = true
@@ -48,6 +48,8 @@ try {
           if (evidence.trusted && this.canvas.id === 'game' && api?.mode === 'play' && api.heroVisualPose === 'dash') {
             if (evidence.state.at(-1)?.tick !== api.frames && evidence.state.length < 300)
               evidence.state.push({ tick: api.frames, velocity: api.velocity })
+            if (typeof image?.src === 'string' && image.src.includes(dir) && args.length === 4)
+              evidence.decor.push({ file: new URL(image.src).pathname.split('/').at(-1), args, tick: api.frames })
             if (typeof image?.src === 'string' && image.src.includes(dir) && args.length === 8 && evidence.paints.length < 300)
               evidence.paints.push({ file: new URL(image.src).pathname.split('/').at(-1), args,
                 tick: api.frames, velocity: api.velocity })
@@ -91,7 +93,7 @@ try {
 
       const { manifest, manifestSHA256 } = await proveCanvasSource(target.origin, path + 'manifest.json', checkout)
       assert.equal(manifestSHA256, expected.manifestSHA256)
-      const { trusted, paints, state } = await page.evaluate(() => window.__ordinaryDashEvidence)
+      const { trusted, paints, state, decor } = await page.evaluate(() => window.__ordinaryDashEvidence)
       const inputVerified = trusted && state.some(s => s.velocity?.y > Math.max(0, ...warmSpeed) * 1.35)
       assert.ok(inputVerified, 'An actual ordinary South Dash accelerates beyond initial walking')
       const trace = [], ticks = new Set()
@@ -107,6 +109,14 @@ try {
         assert.ok([-anchor[0] * s, 4 - anchor[1] * s, rect[2] * s, rect[3] * s]
           .every((value, i) => Math.abs(value - args[i + 4]) < 1e-5))
         trace.push({ tick, index })
+      }
+      const cosmeticNames = new Set((manifest.cosmetics ?? []).map(asset => asset.file))
+      assert.ok(decor.every(sample => cosmeticNames.has(sample.file)), 'No unrelated decoration in a dash')
+      for (const asset of manifest.cosmetics ?? []) {
+        const samples = decor.filter(sample => sample.file === asset.file)
+        assert.deepEqual(samples.map(sample => sample.tick), paints.map(paint => paint.tick))
+        const geometry = [...asset.offset, asset.width * asset.scale, asset.height * asset.scale]
+        assert.ok(samples.every(sample => geometry.every((v, i) => Math.abs(v - sample.args[i]) < 1e-5)))
       }
       assert.deepEqual(errors, [])
       const distinctFrames = new Set(trace.map(sample => sample.index)).size
