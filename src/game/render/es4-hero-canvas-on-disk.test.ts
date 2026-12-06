@@ -15,6 +15,7 @@ const paths = [
   ['knight', 'hurt', 'se', 1, 4] as const,
   ['knight', 'dash', 's', 2, 6] as const,
   ['knight', 'dash', 'se', 1, 6] as const,
+  ['knight', 'dash', 'e', 0, 6] as const,
   ['wizard', 'hurt', 's', 2, 4] as const,
   ['wizard', 'hurt', 'se', 1, 4] as const,
   ['wizard', 'dash', 's', 2, 6] as const,
@@ -100,7 +101,7 @@ describe('authored Canvas Battle source manifests', () => {
       const paint = vi.spyOn(ctx, 'drawImage')
       const motion: HeroAnimation = { pose: pose === 'q' ? 'cast' : pose, direction, frame: 0, count, phase: 0,
         reducedMotion: false, special: pose === 'q' }
-      const otherDirection = pose === 'hurt' || pose === 'dash' ? 0 : direction === 1 ? 2 : 1
+      const otherDirection = pose === 'dash' ? 3 : pose === 'hurt' ? 0 : direction === 1 ? 2 : 1
       const dashDirection = pose === 'dash' ? direction : undefined
       expect(review.draw(ctx, hero, { ...motion, direction: otherDirection }, 0, 0, false,
         otherDirection, pose === 'hurt' ? 0 : undefined, pose === 'dash' ? otherDirection : undefined)).toBe(false)
