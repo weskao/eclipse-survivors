@@ -31,7 +31,7 @@
   "bones": [
     {
       "name": "cape",
-      "parent": 9,
+      "parent": 7,
       "role": "cloth",
       "pivot": [
         240,
@@ -513,7 +513,7 @@
     },
     {
       "name": "right-leg-hem",
-      "parent": 4,
+      "parent": 3,
       "role": "cloth",
       "pivot": [
         211,
@@ -995,7 +995,7 @@
     },
     {
       "name": "right-shin",
-      "parent": 4,
+      "parent": 3,
       "role": "shin",
       "pivot": [
         243,
@@ -1438,48 +1438,8 @@
       ]
     },
     {
-      "name": "right-leg-underlay",
-      "parent": 4,
-      "role": "thigh",
-      "pivot": [
-        211,
-        268
-      ],
-      "side": 0,
-      "motion": 0,
-      "origin": [
-        201.58823529411765,
-        257.0
-      ],
-      "sourceCrop": [
-        114,
-        7,
-        247,
-        136
-      ],
-      "authoredPixels": [
-        133,
-        129
-      ],
-      "sourcePngSha256": "b7b8d092d59cf8bde74a7394bcba263df1eb41b83cdaee4a58e6eaf03cfc7090",
-      "sourcePngDimensions": [
-        295,
-        453
-      ],
-      "drawSize": [
-        72.36764705882352,
-        68.89772727272727
-      ],
-      "rect": [
-        968,
-        4,
-        133,
-        129
-      ]
-    },
-    {
       "name": "right-leg",
-      "parent": 9,
+      "parent": 7,
       "role": "thigh",
       "pivot": [
         211,
@@ -1890,11 +1850,40 @@
             -0.009
           ]
         ]
-      }
+      },
+      "rect": [
+        968,
+        4,
+        133,
+        129
+      ],
+      "origin": [
+        201.58823529411765,
+        257.0
+      ],
+      "drawSize": [
+        72.36764705882352,
+        68.89772727272727
+      ],
+      "sourceCrop": [
+        114,
+        7,
+        247,
+        136
+      ],
+      "authoredPixels": [
+        133,
+        129
+      ],
+      "sourcePngDimensions": [
+        295,
+        453
+      ],
+      "sourcePngSha256": "b7b8d092d59cf8bde74a7394bcba263df1eb41b83cdaee4a58e6eaf03cfc7090"
     },
     {
       "name": "left-leg-hem",
-      "parent": 8,
+      "parent": 6,
       "role": "cloth",
       "pivot": [
         256,
@@ -2376,7 +2365,7 @@
     },
     {
       "name": "left-shin",
-      "parent": 8,
+      "parent": 6,
       "role": "shin",
       "pivot": [
         270,
@@ -2819,48 +2808,8 @@
       ]
     },
     {
-      "name": "left-leg-underlay",
-      "parent": 8,
-      "role": "thigh",
-      "pivot": [
-        256,
-        268
-      ],
-      "side": 1,
-      "motion": 0,
-      "origin": [
-        245.54705882352943,
-        254.0
-      ],
-      "sourceCrop": [
-        95,
-        5,
-        225,
-        125
-      ],
-      "authoredPixels": [
-        130,
-        120
-      ],
-      "sourcePngSha256": "854f39b8ac9e1516d32856d438566f5fbcc89aa6f6859a249bdb5910794f5592",
-      "sourcePngDimensions": [
-        356,
-        448
-      ],
-      "drawSize": [
-        66.52941176470588,
-        66.72768878718536
-      ],
-      "rect": [
-        919,
-        736,
-        130,
-        120
-      ]
-    },
-    {
       "name": "left-leg",
-      "parent": 9,
+      "parent": 7,
       "role": "thigh",
       "pivot": [
         256,
@@ -3271,7 +3220,36 @@
             -0.007
           ]
         ]
-      }
+      },
+      "rect": [
+        919,
+        736,
+        130,
+        120
+      ],
+      "origin": [
+        245.54705882352943,
+        254.0
+      ],
+      "drawSize": [
+        66.52941176470588,
+        66.72768878718536
+      ],
+      "sourceCrop": [
+        95,
+        5,
+        225,
+        125
+      ],
+      "authoredPixels": [
+        130,
+        120
+      ],
+      "sourcePngDimensions": [
+        356,
+        448
+      ],
+      "sourcePngSha256": "854f39b8ac9e1516d32856d438566f5fbcc89aa6f6859a249bdb5910794f5592"
     },
     {
       "name": "torso",
@@ -3773,7 +3751,7 @@
     },
     {
       "name": "head",
-      "parent": 9,
+      "parent": 7,
       "role": "head",
       "pivot": [
         242,
@@ -4255,7 +4233,7 @@
     },
     {
       "name": "right-upper",
-      "parent": 9,
+      "parent": 7,
       "role": "weapon-arm",
       "pivot": [
         183,
@@ -4753,7 +4731,7 @@
     },
     {
       "name": "left-upper",
-      "parent": 9,
+      "parent": 7,
       "role": "weapon-arm",
       "pivot": [
         306,
@@ -5251,7 +5229,7 @@
     },
     {
       "name": "staff-shaft",
-      "parent": 17,
+      "parent": 15,
       "role": "weapon",
       "pivot": [
         63,
@@ -5657,7 +5635,7 @@
     },
     {
       "name": "staff-crown",
-      "parent": 17,
+      "parent": 15,
       "role": "weapon",
       "pivot": [
         63,
@@ -6063,7 +6041,7 @@
     },
     {
       "name": "right-forearm",
-      "parent": 11,
+      "parent": 9,
       "role": "forearm",
       "pivot": [
         163,
@@ -6561,7 +6539,7 @@
     },
     {
       "name": "left-forearm",
-      "parent": 12,
+      "parent": 10,
       "role": "forearm",
       "pivot": [
         357,
@@ -7059,7 +7037,7 @@
     },
     {
       "name": "right-grip",
-      "parent": 15,
+      "parent": 13,
       "role": "weapon",
       "pivot": [
         63,
@@ -7071,55 +7049,55 @@
         "run": [
           [
             0.0,
-            0.07646902
+            0.01022326
           ],
           [
             0.08333333333333333,
-            0.10621793
+            0.00720165
           ],
           [
             0.16666666666666666,
-            0.12736901
+            0.01990863
           ],
           [
             0.25,
-            0.12694355
+            0.04089787
           ],
           [
             0.3333333333333333,
-            0.07725856
+            0.05188616
           ],
           [
             0.4166666666666667,
-            0.02974467
+            0.06494062
           ],
           [
             0.5,
-            -0.00983188
+            0.07457013
           ],
           [
             0.5833333333333334,
-            -0.01384131
+            0.08651829
           ],
           [
             0.6666666666666666,
-            0.0047266
+            0.0925667
           ],
           [
             0.75,
-            0.03905157
+            0.08936108
           ],
           [
             0.8333333333333334,
-            0.05867705
+            0.06765408
           ],
           [
             0.9166666666666666,
-            0.06647195
+            0.03593957
           ],
           [
             1.0,
-            0.07646902
+            0.01022326
           ]
         ],
         "cast": [
@@ -7681,7 +7659,7 @@
     },
     {
       "name": "left-plant",
-      "parent": 6,
+      "parent": 5,
       "role": "foot",
       "pivot": [
         287,
@@ -7847,7 +7825,7 @@
     },
     {
       "name": "icy-crystal-launch",
-      "parent": 14,
+      "parent": 12,
       "role": "weapon",
       "pivot": [
         65.22122709,

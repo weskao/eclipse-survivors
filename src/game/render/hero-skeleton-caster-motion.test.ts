@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
+import { sampleReviewStep, type ReviewStep } from './hero-run-projection'
 import type { HeroRigClip } from './hero-skeleton'
 
 const directions = ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne'] as const
@@ -112,3 +113,83 @@ it.each(['wizard', 'spirit-summoner'] as const)('%s keeps a stable authored head
   expect(max).toBeLessThan(hero === 'wizard' ? 143 : 136)
   expect(max - min).toBeLessThan(1.25)
 })
+
+const summonerClips = clips.filter(({ hero }) => hero === 'spirit-summoner')
+
+it.each(summonerClips)('spirit-summoner $facing joins both elbows, knees, soles and the staff', ({ hero, folder }) => {
+  const path = join('docs/art-review/es4-hero-rig', hero, folder, 'manifest.json')
+  const { bones } = JSON.parse(readFileSync(path, 'utf8')) as HeroRigClip
+  const torso = bones.findIndex(bone => bone.role === 'torso' && bone.parent === -1)
+  const head = bones.filter(bone => bone.role === 'head')
+  expect(head.length).toBeGreaterThan(0)
+  expect(head.every(bone => bone.parent === torso && bone.pivot.join() === head[0]!.pivot.join())).toBe(true)
+
+  const forearms = bones.filter(bone => bone.role === 'forearm')
+  expect(forearms.map(bone => bone.side).sort()).toEqual([0, 1])
+  const thighs = bones.filter(bone => bone.role === 'thigh')
+  expect(thighs.map(bone => bone.side).sort()).toEqual([0, 1])
+  const soles = bones.filter(bone => bone.role === 'foot' && !bone.supportPoses)
+  expect(soles.map(bone => bone.side).sort()).toEqual([0, 1])
+  for (const side of [0, 1]) {
+    const elbow = forearms.find(bone => bone.side === side)!
+    const shoulder = bones[elbow.parent]!
+    expect(shoulder).toMatchObject({ role: 'weapon-arm', side, parent: torso })
+    expect(elbow.rect).toBeDefined()
+    expect(elbow.pivot).not.toEqual(shoulder.pivot)
+    for (const pose of ['run', 'cast', 'special'] as const) {
+      const angles = elbow.angles?.[pose]?.map(([, angle]) => angle) ?? []
+      expect(Math.max(...angles) - Math.min(...angles), pose).toBeGreaterThan(.02)
+    }
+    const sole = soles.find(bone => bone.side === side)!
+    const shin = bones[sole.parent]!
+    const thigh = bones[shin.parent]!
+    expect(sole.rect).toBeUndefined()
+    expect(shin).toMatchObject({ role: 'shin', side })
+    expect(thigh).toMatchObject({ role: 'thigh', side, parent: torso })
+  }
+  const clothContacts = bones.filter(bone => bone.supportPoses)
+  expect(clothContacts).toHaveLength(1)
+  expect(clothContacts[0]).toMatchObject({ role: 'foot', supportPoses: ['death'] })
+  expect(bones[clothContacts[0]!.parent]?.role).toBe('cloth')
+
+  const launch = bones.find(bone => bone.launchSocket)!
+  const crown = bones[launch.parent]!
+  const grip = bones[crown.parent]!
+  expect(grip).toMatchObject({ role: 'weapon', side: 0 })
+  expect(bones[grip.parent]).toBe(forearms.find(bone => bone.side === 0))
+  expect(crown.pivot).toEqual(grip.pivot)
+})
+
+it.each(summonerClips.filter(({ direction }) => direction === 0 || direction === 4))(
+  'spirit-summoner $facing plants both boots in world space and flexes knees forward', ({ hero, folder, direction }) => {
+    const path = join('docs/art-review/es4-hero-rig', hero, folder, 'manifest.json')
+    const clip = JSON.parse(readFileSync(path, 'utf8')) as HeroRigClip
+    const [sx, sy] = [clip.display[0] / clip.reference[0], clip.display[1] / clip.reference[1]]
+    const feet = clip.bones.flatMap((bone, index) => bone.role === 'foot' && !bone.supportPoses ? [index] : [])
+    for (const index of feet) {
+      const sole = clip.bones[index]!
+      const shin = clip.bones[sole.parent]!
+      const step = {} as ReviewStep
+      const plantedX: number[] = [], plantedY: number[] = []
+      let leastFlex = Infinity
+      for (let frame = 0; frame < 100; frame++) {
+        const phase = frame / 100
+        const world = runProjection(clip, phase)
+        const [x, y] = world[index]!
+        const [kx, ky] = world[sole.parent]!
+        const [hx, hy] = world[shin.parent]!
+        // Signed cross product of the visible thigh and shin axes.
+        const flex = (direction === 0 ? 1 : -1) * ((kx - hx) * (y - ky) - (ky - hy) * (x - kx))
+        leastFlex = Math.min(leastFlex, flex)
+        sampleReviewStep(step, hero, direction, phase, shin.side!)
+        if (!step.planted) continue
+        const correction = Math.max(...feet.map(i => world[i]![1] - clip.bones[i]!.pivot[1]))
+        plantedX.push(x * sx - step.x)
+        plantedY.push((y - sole.pivot[1] - correction) * sy)
+      }
+      expect(Math.max(...plantedX) - Math.min(...plantedX), sole.name).toBeLessThan(2.5)
+      expect(Math.min(...plantedY), sole.name).toBeGreaterThan(-1.5)
+      expect(leastFlex, sole.name).toBeGreaterThanOrEqual(-1)
+    }
+  },
+)
