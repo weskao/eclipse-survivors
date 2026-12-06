@@ -29,9 +29,21 @@ try{
    const ctx=await browser.newContext(options)
    const label=hero+'-'+name
    const errors=[]
+   let releaseManifest
    try{
     const page=await ctx.newPage()
     await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort())
+    const manifestPath = '/docs/art-review/es4-hero-canvas/' + hero + '/idle-s/manifest.json'
+    const isManifest = url => url.origin === origin && url.pathname === manifestPath
+    // The input will exercise the ordinary render path while the first
+    // exact-facing request is held. Release it after the paired baseline image.
+    const baselineGate = new Promise(resolve => { releaseManifest = resolve })
+    const baselineRequested = page.waitForRequest(request => isManifest(new URL(request.url())), { timeout: 45000 })
+      .then(() => true, () => false)
+    await page.route(isManifest, async route => {
+      await baselineGate
+      await route.continue()
+    })
     page.on('pageerror',e=>errors.push(e.message))
     await page.addInitScript(()=>{
      window.intact=[]
@@ -70,12 +82,21 @@ try{
       await page.keyboard.up('ArrowDown')
      }
     }
-    for(let attempt=0;attempt<2;attempt++){
-     await steer()
-     try{
-      await page.waitForFunction(()=>new Set(window.intact.map(s=>s.src+'#'+s.args.slice(0,4))).size===8,null,{timeout:9000})
-      break
-     }catch(e){if(attempt===1)throw e}
+    await steer()
+    try {
+      assert.ok(await baselineRequested, 'The real south-idle direction requested its exact manifest')
+      assert.equal(await page.evaluate(() => window.intact.length), 0, 'No candidate body before decode')
+      await page.screenshot({ path: out + '/' + label + '-original.png' })
+    } finally {
+      releaseManifest()
+    }
+    try {
+      await page.waitForFunction(() => new Set(window.intact.map(s => s.src + '#' + s.args.slice(0, 4))).size === 8,
+        null, { timeout: 9000 })
+    } catch {
+      await steer()
+      await page.waitForFunction(() => new Set(window.intact.map(s => s.src + '#' + s.args.slice(0, 4))).size === 8,
+        null, { timeout: 9000 })
     }
     const draws=await page.evaluate(()=>window.intact)
     const manifest=await page.evaluate(async id=>await (await fetch('/docs/art-review/es4-hero-canvas/'+id+'/idle-s/manifest.json')).json(),hero)
@@ -95,11 +116,11 @@ try{
     }
     assert.equal(new Set(ordered).size,8)
     assert.ok(ordered.slice(1).every((v,i)=>v===(ordered[i]+1)%8),'all eight authored frames observed in loop order')
-    await page.screenshot({path:out+'/'+label+'.png'})
+    await page.screenshot({path:out+'/'+label+'-candidate.png'})
     assert.deepEqual(errors,[])
     outcomes.push({label,pass:true,ordered,samples:draws.length})
    }catch(e){outcomes.push({label,pass:false,reason:e.stack,errors})}
-   finally{console.log(JSON.stringify(outcomes.at(-1)));await ctx.close()}
+   finally{releaseManifest?.();console.log(JSON.stringify(outcomes.at(-1)));await ctx.close()}
   }
  }
 }finally{await browser.close();await writeFile(out+'/report.json',JSON.stringify({ provisional: true, profileEngine: 'Chromium', cases: outcomes }, null, 2)+'\n')}

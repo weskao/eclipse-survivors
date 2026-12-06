@@ -100,7 +100,10 @@ For repeatable capture use
 It checks all eight exact crops, order, one draw per actor and the real grounded
 coordinates on Chromium desktop and portrait. The DEV fixture only suppresses
 the enemy interruptions during idle sampling. Movement and facing still use
-the player's keyboard or touch controls. Browser evidence is provisional; it
+the player's keyboard or touch controls. It holds the manifest until the
+original sprite is captured, then saves a paired candidate screenshot in the
+same Battle Scene. Inspect both at 1× for shape, detail, gear and VFX.
+Browser evidence is provisional; it
 does not approve the art, phone hardware coverage, or any other action.
 
 Initial South idle review inventory: six heroes, eight drawings each. The
