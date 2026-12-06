@@ -45,3 +45,20 @@ body size to the original Battle Scene at actual 1× size. Verify each clip in
 desktop and mobile portrait gameplay, with no extra character silhouette,
 no incorrect direction and no projectile/skill behavior changes. Track
 manual and physical device acceptance separately from emulation.
+
+### Reproducible provisional smoke
+
+Run `make dev` and point the Playwright script at its loopback Vite URL:
+`PREVIEW_URL=http://127.0.0.1:5173/ node scripts/es4-hero-canvas-smoke.mjs`.
+This tests the current East run candidates for the three specialization heroes
+with normal keyboard input and trusted Chromium touch input, no rig or action
+query flags. It checks one actual Canvas draw per Battle frame, all four
+source rectangles, and an unchanged target footprint. The screenshots and JSON
+are written under `artifacts/es4-hero-canvas-smoke`. This does not advance
+the acceptance count for the planned ten-frame run animations or replace
+visual review, Safari coverage, or testing on a physical phone.
+
+The existing Spirit Summoner West batches 8 and 13 are reference-only: their
+boot/outfit silhouette departs from the canonical West pose, and their cells do
+not establish an alternating ground contact cycle. Keep the right-hand staff
+and independently authored West/Northwest facings for any replacement.
