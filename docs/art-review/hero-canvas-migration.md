@@ -450,3 +450,69 @@ Her full-length right-hand staff and original narrow, dark violet layers
 carry through the low aerial step to a stable planted recovery. Select
 `ES4_CANVAS_DASH_HERO=wizard ES4_CANVAS_DASH_DIRECTION=e` to check actual
 horizontal travel through the ordinary entry point.
+
+Ranger and Crimson Paladin each have a separate six-cel East dash in the
+ordinary Battle renderer. Ranger holds her bow without entering an attack
+or carrying a nocked arrow. Paladin retains the shield on the left and her
+sword in her right hand as her armored gait compresses and recovers. Both
+use the normal horizontal dash clock and the original ground plane. Verify
+with `ES4_CANVAS_DASH_DIRECTION=e` and the corresponding `ES4_CANVAS_DASH_HERO`.
+
+Shadowblade and Spirit Summoner each use six separate native East dash cels
+instead of using the four-frame running loop. Shadowblade's two carried
+daggers stay in their hands during the low glide. Spirit Summoner retains
+her full staff and the wind-back cloth from her ordinary East motion. Her
+original East body has no overlaid familiar; the separate South and
+Southeast familiars remain tied to their own directions. The ordinary dash
+checker accepts `ES4_CANVAS_DASH_DIRECTION=e` for all six heroes.
+
+Wizard's East Q uses twelve planted profile drawings for the existing Void
+Collapse: free-hand rise, outward gesture, and recovery, with the right-hand
+staff and original apparent body size maintained. The body follows the real
+Q phase; the original damage, targeting, and game-owned visuals are unchanged.
+Run the ordinary East Q checker with `ES4_CANVAS_Q_HERO=wizard` to check the
+actual ability cooldown and distinguish Q from her ordinary basic cast.
+
+Knight and Wizard use six independently authored Southwest dash cels. The
+three-quarter view is drawn for this heading rather than mirroring Southeast,
+so each hero keeps the original hand on the sword or staff. Their short air
+beat and landing use the actual southwest travel. The dash checker accepts
+all compass inputs and reads only an exact authored manifest for the chosen
+hero and heading; `ES4_CANVAS_DASH_DIRECTION=sw` verifies this pair.
+
+Knight and Ranger each have four new full-body East hit reactions, with
+one planted reference and their own original equipment. Ranger never adds a
+nocked arrow to recoil. Only a real loss of health starts the existing
+recoil clock; a late decode never replaces a body halfway through a hit.
+Use `ES4_CANVAS_HURT_DIRECTION=e` with each hero in the ordinary hit checker.
+
+All six heroes have independently drawn Southwest dash sequences. Ranger,
+Shadowblade, Spirit Summoner and Crimson Paladin retain their own original
+equipment and appear at the calibrated Battle size through push-off, low
+airborne movement and planted recovery. Spirit Summoner's East dash retains
+the same anatomical staff hand as her canonical front view, without changing
+the East footprint or adding another companion. Verify actual southwest or
+eastward travel with the ordinary dash checker.
+
+The six West dashes are sprite sheets drawn from the West view, not flipped
+East sequences. Each uses six native cels and a single calibrated Battle
+scale; the movement begins planted, has a short low airborne beat, and
+returns to the existing ground plane. Use `ES4_CANVAS_DASH_DIRECTION=w` to
+check actual West travel on desktop and portrait touch controls.
+
+Knight and Wizard have six individually drawn rear three-quarter Northwest
+dash cels. Their sword and staff remain in the canonical right hand when
+seen from behind. The measured floor and low-air clearance keep the actor
+aligned with its ordinary world position; the browser check uses
+`ES4_CANVAS_DASH_DIRECTION=nw` and real diagonal travel.
+
+Ranger and Crimson Paladin also have separate six-cel Northwest dashes. In
+the rear view Ranger still carries her bow in the left hand, and Paladin
+keeps her shield on the left and her sword in the right. Both recover on
+the ordinary planted ground plane at their original Battle size.
+
+Wizard, Shadowblade, Spirit Summoner and Crimson Paladin complete the East
+recoil set. The four cels are whole bodies with the canonical equipment grip
+and measured feet, played only when actual health loss starts recoil. The
+Summoner's East profile does not duplicate the separate South or Southeast
+companion art. Check each hero with `ES4_CANVAS_HURT_DIRECTION=e`.

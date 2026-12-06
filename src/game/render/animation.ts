@@ -37,10 +37,12 @@ const entered = new WeakMap<Hero, { pose: HeroPose; clock: number; reduced: bool
 type SpecialActivation = { clock: number; direction: number }
 const lastSpecialActivation = new WeakMap<Hero, SpecialActivation>()
 export const HERO_SPECIAL_ANIMATION_SECONDS = 0.56
+export function readHeroSpecialAimDirection(hero: Hero): number {
+  return Number.isFinite(hero.aimAngle) ? octant(hero.aimAngle) : hero.face < 0 ? 4 : 0
+}
 export function markHeroSpecialAnimation(hero: Hero, worldClock: number): void {
   if (Number.isFinite(worldClock)) {
-    const direction = Number.isFinite(hero.aimAngle) ? octant(hero.aimAngle) : hero.face < 0 ? 4 : 0
-    lastSpecialActivation.set(hero, { clock: worldClock, direction })
+    lastSpecialActivation.set(hero, { clock: worldClock, direction: readHeroSpecialAimDirection(hero) })
   }
 }
 

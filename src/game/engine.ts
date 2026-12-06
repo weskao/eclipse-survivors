@@ -72,7 +72,7 @@ import { createFactionBridge } from './content/enemies/integration'
 import { ENEMY_DEFINITIONS, type FactionKind } from './content/enemies/definitions'
 import { loadFactionDeathReviewArt, loadFactionVariantReviewArt, loadProductionFactionArt } from './render/es2/production-factions'
 import { directionalAnimationsEnabled, loadProductionHeroes } from './render/es2/production-heroes'
-import { HERO_SPECIAL_ANIMATION_SECONDS, markHeroSpecialAnimation, peekHeroSpecialVisualDirection, peekHeroVisualPose, sampleHeroAttackPrep, type HeroAnimation, type HeroPose } from './render/animation'
+import { HERO_SPECIAL_ANIMATION_SECONDS, markHeroSpecialAnimation, peekHeroSpecialVisualDirection, peekHeroVisualPose, readHeroSpecialAimDirection, sampleHeroAttackPrep, type HeroAnimation, type HeroPose } from './render/animation'
 import { loadWorldRuntimeImages } from './render/es2/production-world'
 import { sceneIndexAt, setScene } from './scene'
 import { spawnOpeningWave, spawnMob, tickSpawning, clearSpawnPoint } from './spawn'
@@ -175,6 +175,8 @@ export interface TestApi {
   readonly velocity: Point | null
   readonly pose: Pose
   readonly heroVisualPose?: HeroPose
+  readonly heroSpecialAimDirection?: number
+  readonly heroSpecialCanvasReady?: boolean
   readonly heroSpecialVisualDirection?: number
   readonly attackAnimation: boolean
   readonly vfxCount: number
@@ -584,6 +586,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let pixiVfx: PixiVfxBridge | undefined
   let bossRigQaFrame: TestApi['bossRigQa'] = null
   let enemyRigQa: EnemyRigReview | undefined
+  let liveCanvasHeroReview: RenderAssets['canvasHeroReview']
   let factionLivingReviewControls: { reset(): void; dispose(): void } | undefined
   let stagedEnemyCoverageQa: Map<EnemyRigKind, Mob | FactionEnemy> | undefined
   let heroRigPaintFrame = -1
@@ -1643,6 +1646,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     get velocity() { return s.hero ? { x: s.hero.vx, y: s.hero.vy } : null },
     get pose() { return actorPose(s.hero) },
     get heroVisualPose() { return import.meta.env.DEV && s.hero ? peekHeroVisualPose(s, s.hero) : undefined },
+    get heroSpecialAimDirection() { return import.meta.env.DEV && s.hero ? readHeroSpecialAimDirection(s.hero) : undefined },
+    get heroSpecialCanvasReady() {
+      return import.meta.env.DEV && s.hero ? liveCanvasHeroReview?.isQReady?.(s.heroId, readHeroSpecialAimDirection(s.hero)) : undefined
+    },
     get heroSpecialVisualDirection() { return import.meta.env.DEV && s.hero ? peekHeroSpecialVisualDirection(s, s.hero) : undefined },
     get attackAnimation() { return !!s.hero && s.hero.strike > 0 },
     get vfxCount() { return s.impactWaves.length + s.lightningFx.length + s.swipes.length + s.fx.length },
@@ -2266,7 +2273,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     // historical rig review is an isolated reference, never an art input.
     if (import.meta.env.DEV && directionalAnimationsEnabled() && !bossRigQaEnabled()) {
       void import('./render/es4-hero-canvas-review').then(({ createHeroCanvasReview }) => {
-        if (!unmounted) assets.canvasHeroReview = createHeroCanvasReview()
+        if (!unmounted) assets.canvasHeroReview = liveCanvasHeroReview = createHeroCanvasReview()
       }).catch(error => console.warn('Hero Canvas review unavailable', error))
     } else if (import.meta.env.DEV && bossRigQaEnabled() && (automaticBattleRigsQa() || directionalAnimationsEnabled())) {
       void import('./render/hero-skeleton-review').then(({ createHeroSkeletonReview }) => {
@@ -2377,7 +2384,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       unmounted = true
       cancelAnimationFrame(raf)
       assets.heroSkeleton?.clear()
-      if (import.meta.env.DEV) assets.canvasHeroReview?.clear()
+      if (import.meta.env.DEV) {
+        assets.canvasHeroReview?.clear()
+        if (liveCanvasHeroReview === assets.canvasHeroReview) liveCanvasHeroReview = undefined
+      }
       assets.pixiVfx?.dispose()
       if (pixiVfx === assets.pixiVfx) pixiVfx = undefined
       resizeRenderer = () => {}

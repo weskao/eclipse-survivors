@@ -23,9 +23,9 @@ const foxFile = 'idle-fox.webp'
 const hurtFamiliarFile = 'hurt-familiar.webp'
 const wizardFiles = new Set(['idle-staff-glint.webp', 'idle-hand-fringe.webp'])
 
-const east = 0, southeast = 1, south = 2
+const east = 0, southeast = 1, south = 2, southwest = 3, west = 4, northwest = 5
 type ClipSpec = {
-  folder: 'idle-s' | 'run-s' | 'hurt-s' | 'hurt-se' | 'q-e' | 'dash-s' | 'dash-se' | 'dash-e' | 'basic-s'
+  folder: 'idle-s' | 'run-s' | 'hurt-s' | 'hurt-se' | 'hurt-e' | 'q-e' | 'dash-s' | 'dash-se' | 'dash-e' | 'dash-sw' | 'dash-w' | 'dash-nw' | 'basic-s'
   pose: 'idle' | 'run' | 'hurt' | 'q' | 'dash' | 'basic'
   direction: number
   frames: number
@@ -34,31 +34,37 @@ type ClipSpec = {
 const southIdle: ClipSpec = { folder: 'idle-s', pose: 'idle', direction: south, frames: 8, clearance: 0 }
 const southRun: ClipSpec = { folder: 'run-s', pose: 'run', direction: south, frames: 10, clearance: 36 }
 const eastQ: ClipSpec = { folder: 'q-e', pose: 'q', direction: east, frames: 12, clearance: 0 }
-const eastQHeroes: ReadonlySet<HeroId> = new Set(['crimson-paladin', 'knight'])
+const eastQHeroes: ReadonlySet<HeroId> = new Set(['crimson-paladin', 'knight', 'wizard'])
 const knightSouthBasic: ClipSpec = { folder: 'basic-s', pose: 'basic', direction: south, frames: 12, clearance: 0 }
 const summonerSoutheastHurt: ClipSpec = { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 }
 const summonerSouthHurt: ClipSpec = { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 }
+const eastHurt: ClipSpec = { folder: 'hurt-e', pose: 'hurt', direction: east, frames: 4, clearance: 0 }
 const hurtByHero: Partial<Record<HeroId, readonly ClipSpec[]>> = {
-  'spirit-summoner': [summonerSoutheastHurt, summonerSouthHurt],
+  'spirit-summoner': [summonerSoutheastHurt, summonerSouthHurt, eastHurt],
   knight: [
     { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
     { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
+    eastHurt,
   ],
   wizard: [
     { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
     { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
+    eastHurt,
   ],
   ranger: [
     { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
     { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
+    eastHurt,
   ],
   shadowblade: [
     { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
     { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
+    eastHurt,
   ],
   'crimson-paladin': [
     { folder: 'hurt-se', pose: 'hurt', direction: southeast, frames: 4, clearance: 0 },
     { folder: 'hurt-s', pose: 'hurt', direction: south, frames: 4, clearance: 0 },
+    eastHurt,
   ],
 }
 
@@ -69,13 +75,21 @@ function hurtInDirection(hero: HeroId, direction: number): ClipSpec | undefined 
 const southDash: ClipSpec = { folder: 'dash-s', pose: 'dash', direction: south, frames: 6, clearance: 36 }
 const southeastDash: ClipSpec = { folder: 'dash-se', pose: 'dash', direction: southeast, frames: 6, clearance: 36 }
 const eastDash: ClipSpec = { folder: 'dash-e', pose: 'dash', direction: east, frames: 6, clearance: 36 }
-const eastDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'wizard'])
+const southwestDash: ClipSpec = { folder: 'dash-sw', pose: 'dash', direction: southwest, frames: 6, clearance: 36 }
+const westDash: ClipSpec = { folder: 'dash-w', pose: 'dash', direction: west, frames: 6, clearance: 36 }
+const northwestDash: ClipSpec = { folder: 'dash-nw', pose: 'dash', direction: northwest, frames: 6, clearance: 36 }
+const northwestDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'wizard', 'ranger', 'crimson-paladin'])
+const southwestDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'wizard', 'ranger', 'shadowblade', 'spirit-summoner', 'crimson-paladin'])
+const eastDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'wizard', 'ranger', 'crimson-paladin', 'shadowblade', 'spirit-summoner'])
 const southeastDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'])
 const southDashHeroes: ReadonlySet<HeroId> = new Set(['knight', 'crimson-paladin', 'shadowblade', 'wizard', 'spirit-summoner', 'ranger'])
 const southRunHeroes: ReadonlySet<HeroId> = new Set(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'])
 
 function dashInDirection(hero: HeroId, direction: number | undefined): ClipSpec | undefined {
   if (direction === east && eastDashHeroes.has(hero)) return eastDash
+  if (direction === southwest && southwestDashHeroes.has(hero)) return southwestDash
+  if (direction === west && reviewHeroes.has(hero)) return westDash
+  if (direction === northwest && northwestDashHeroes.has(hero)) return northwestDash
   if (direction === south && southDashHeroes.has(hero)) return southDash
   if (direction === southeast && southeastDashHeroes.has(hero)) return southeastDash
 }
@@ -105,6 +119,8 @@ export type NativeBasicObservation = { stage: 'prep' | 'strike'; remaining: numb
 export interface HeroCanvasReview {
   /** Warm the selected hero only once Battle starts, before the first idle segment. */
   warm(heroId: HeroId): void
+  /** Read only; ordinary evidence can wait for the currently retained Q pages. */
+  isQReady?(heroId: HeroId, direction: number): boolean
   /** Only ordinary deliberate movement may warm the actual authored dash. */
   primeDash?(heroId: HeroId, direction: number): void
   /** Warm a possible recoil from real travel, even during the basic-attack overlay. */
@@ -345,12 +361,16 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
   return {
     clear,
     interruptBasic() { currentBasic = undefined },
+    isQReady(heroId, direction) {
+      return direction === east && selected?.heroId === heroId && selected.spec === eastQ && !!selected.attempt?.ready
+    },
     warm(heroId) {
       if (!reviewHeroes.has(heroId) || selected?.heroId === heroId) return
       clear()
-      // East is this specialization's original opening facing. Prewarm its
-      // exact short cast in the main lane, never both a whole run and a whole Q.
-      load(selectMain(heroId, heroId === 'crimson-paladin' ? eastQ : southIdle))
+      // The Wizard and Paladin open facing East. Prewarm their exact short
+      // cast in the main lane, never both a whole run and a whole Q.
+      const opening = heroId === 'crimson-paladin' || heroId === 'wizard' ? eastQ : southIdle
+      load(selectMain(heroId, opening))
       const reaction = hurtByHero[heroId]?.[0]
       if (reaction) selectHurt(heroId, reaction)
     },
@@ -397,7 +417,8 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO): Hero
       if (!spec || !finite(x) || !finite(y)) {
         // The original East-facing body remains untouched before Q; holding a
         // decoded Q is just a readiness hint, not a neutral-body substitute.
-        if (!anim.special && (anim.pose === 'idle' || anim.pose === 'run') &&
+        if (!anim.special && (anim.pose === 'idle' || anim.pose === 'run' ||
+            (heroId === 'wizard' && anim.pose === 'cast')) &&
             eastQHeroes.has(heroId) && anim.direction === east) {
           const activation = selectMain(heroId, eastQ)
           if (!activation.attempt) load(activation)

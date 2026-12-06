@@ -11,8 +11,14 @@ const checkout = checkoutStamp()
 const hero = process.env.ES4_CANVAS_DASH_HERO ?? 'knight'
 const direction = process.env.ES4_CANVAS_DASH_DIRECTION ?? 's'
 assert.ok(['knight', 'crimson-paladin', 'shadowblade', 'wizard', 'spirit-summoner', 'ranger'].includes(hero))
-assert.ok(direction === 's' || direction === 'se' || direction === 'e' && ['knight', 'wizard'].includes(hero), 'Choose an exact authored dash')
-const axis = direction === 'se' ? { x: Math.SQRT1_2, y: Math.SQRT1_2 } : direction === 'e' ? { x: 1, y: 0 } : { x: 0, y: 1 }
+const travel = new Map(Object.entries({
+  e: [1, 0], se: [1, 1], s: [0, 1], sw: [-1, 1],
+  w: [-1, 0], nw: [-1, -1], n: [0, -1], ne: [1, -1],
+}))
+const vector = travel.get(direction)
+assert.ok(vector, 'Choose an exact authored dash')
+const norm = Math.hypot(...vector)
+const axis = { x: vector[0] / norm, y: vector[1] / norm }
 const project = vector => vector ? vector.x * axis.x + vector.y * axis.y : 0
 const matches = vector => project(vector) > 0 &&
   Math.abs(vector.x * axis.y - vector.y * axis.x) <= project(vector) * Math.tan(Math.PI / 8) + 1e-5
@@ -21,7 +27,7 @@ const output = 'artifacts/es4-hero-canvas-dash-' + hero + '-' + direction
 await mkdir(output, { recursive: true })
 const expected = await proveCanvasSource(target.origin, path + 'manifest.json', checkout)
 assert.equal(expected.manifest.frames.length, 6)
-assert.equal(expected.manifest.direction, { e: 0, se: 1, s: 2 }[direction])
+assert.equal(expected.manifest.direction, Array.from(travel.keys()).indexOf(direction))
 const browser = await chromium.launch({
   executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined,
   args: ['--no-sandbox', '--disable-dev-shm-usage'], headless: true,
@@ -79,7 +85,7 @@ try {
         if (await page.evaluate(() => window.__test.mode) === 'level')
           await press(page.locator('button.es2-choice:not([disabled]):visible').first())
         if (await page.evaluate(() => window.__test.mode) !== 'play') break
-        const control = await startTravel(page, context, touch, direction)
+        const control = await startTravel(page, context, touch, axis)
         try {
           const origin = await page.evaluate(() => window.__test.position)
           await page.waitForFunction(({ origin, axis }) => {
@@ -129,8 +135,9 @@ try {
       assert.deepEqual(errors, [])
       const distinctFrames = new Set(trace.map(sample => sample.index)).size
       await page.screenshot({ path: `${output}/${profile}.png` })
-      results.push({ profile, pass: distinctFrames === 6, distinctFrames, trace, inputVerified,
-        continuousAction: hasContinuousAction(trace, 6), sourceVerified: true, manifestSHA256 })
+      const continuousAction = hasContinuousAction(trace, 6)
+      results.push({ profile, pass: distinctFrames === 6 && continuousAction, distinctFrames, trace, inputVerified,
+        continuousAction, sourceVerified: true, manifestSHA256 })
     } catch (error) {
       results.push({ profile, pass: false, error: String(error), errors })
     } finally {
@@ -150,9 +157,11 @@ try {
 }
 process.exitCode = results.length === 2 && results.every(r => r.pass) ? 0 : 1
 
-async function startTravel(page, context, touch, direction) {
+async function startTravel(page, context, touch, axis) {
   if (!touch) {
-    const keys = direction === 'se' ? ['ArrowRight', 'ArrowDown'] : direction === 'e' ? ['ArrowRight'] : ['ArrowDown']
+    const keys = []
+    if (axis.x) keys.push(axis.x > 0 ? 'ArrowRight' : 'ArrowLeft')
+    if (axis.y) keys.push(axis.y > 0 ? 'ArrowDown' : 'ArrowUp')
     for (const key of keys) await page.keyboard.down(key)
     return { dash: () => page.keyboard.press('Space'),
       async stop() { for (const key of keys) await page.keyboard.up(key) } }
@@ -163,7 +172,8 @@ async function startTravel(page, context, touch, direction) {
   const area = await stick.boundingBox()
   assert.ok(area)
   const session = await context.newCDPSession(page)
-  const offset = direction === 'se' ? [.79, .79] : direction === 'e' ? [.88, .5] : [.5, .88]
+  const reach = axis.x && axis.y ? .29 / Math.SQRT1_2 : .38
+  const offset = [.5 + reach * axis.x, .5 + reach * axis.y]
   const thumb = { id: 0, x: area.x + area.width * offset[0], y: area.y + area.height * offset[1] }
   const send = (type, touchPoints) => session.send('Input.dispatchTouchEvent', { type, touchPoints })
   await send('touchStart', [thumb])
