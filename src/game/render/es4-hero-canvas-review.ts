@@ -40,6 +40,7 @@ export type DashCanvasClip = CanvasFacingRegistration
 // Additional aim octants are opt-in only with verified complete artwork.
 const authoredBasicClips: readonly BasicCanvasClip[] = [
   { heroId: 'knight', direction: south },
+  { heroId: 'knight', direction: east },
   { heroId: 'ranger', direction: east },
   { heroId: 'ranger', direction: south },
   { heroId: 'shadowblade', direction: east },

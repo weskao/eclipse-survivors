@@ -132,6 +132,7 @@ const paths = [
 
 const basicPaths = [
   ['knight', 's', 2, 'src/assets/knight.webp'],
+  ['knight', 'e', 0, 'src/assets/knight.webp'],
   ['ranger', 'e', 0, 'src/assets/ranger.webp'],
   ['ranger', 's', 2, 'src/assets/ranger.webp'],
   ['shadowblade', 'e', 0, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
