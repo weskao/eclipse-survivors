@@ -69,6 +69,8 @@ const paths = [
   ['crimson-paladin', 'dash', 'sw', 3, 6] as const,
   ['crimson-paladin', 'dash', 'w', 4, 6] as const,
   ['crimson-paladin', 'dash', 'nw', 5, 6] as const,
+  ['crimson-paladin', 'dash', 'n', 6, 6] as const,
+  ['crimson-paladin', 'dash', 'ne', 7, 6] as const,
 ]
 
 function sha(file: Buffer) {
@@ -145,10 +147,11 @@ describe('authored Canvas Battle source manifests', () => {
       const paint = vi.spyOn(ctx, 'drawImage')
       const motion: HeroAnimation = { pose: pose === 'q' ? 'cast' : pose, direction, frame: 0, count, phase: 0,
         reducedMotion: false, special: pose === 'q' }
-      const otherDirection = pose === 'dash' ? 6 : pose === 'hurt' ? 4 : direction === 1 ? 2 : 1
+      const otherDirection = pose === 'hurt' ? 4 : direction === 1 ? 2 : 1
       const dashDirection = pose === 'dash' ? direction : undefined
+      // The pose-facing alone never starts an exact dash; supply trusted travel separately.
       expect(review.draw(ctx, hero, { ...motion, direction: otherDirection }, 0, 0, false,
-        otherDirection, pose === 'hurt' ? 0 : undefined, pose === 'dash' ? otherDirection : undefined)).toBe(false)
+        otherDirection, pose === 'hurt' ? 0 : undefined)).toBe(false)
       // A different actual reaction must not begin in the middle of this one.
       if (pose === 'hurt') review.clear()
       await vi.waitFor(() => {

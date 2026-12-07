@@ -24,7 +24,7 @@ const foxFile = 'idle-fox.webp'
 const hurtFamiliarFile = 'hurt-familiar.webp'
 const wizardFiles = new Set(['idle-staff-glint.webp', 'idle-hand-fringe.webp'])
 
-const east = 0, southeast = 1, south = 2, southwest = 3, west = 4, northwest = 5
+const east = 0, southeast = 1, south = 2, southwest = 3, west = 4, northwest = 5, north = 6, northeast = 7
 const compass = ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne'] as const
 type ClipSpec = {
   folder: `${TerminalPose | 'basic' | 'q' | 'dash' | 'run' | 'idle' | 'hurt'}-${typeof compass[number]}`
@@ -54,6 +54,7 @@ const fullHeroRoster: readonly HeroId[] = ['knight', 'ranger', 'wizard', 'shadow
 const authoredDashClips: readonly DashCanvasClip[] = [
   ...fullHeroRoster.flatMap(heroId => [east, southeast, south, southwest, west].map(direction => ({ heroId, direction }))),
   ...fullHeroRoster.map(heroId => ({ heroId, direction: northwest })),
+  ...[north, northeast].map(direction => ({ heroId: 'crimson-paladin' as const, direction })),
 ]
 const authoredIdleClips: readonly CanvasFacingRegistration[] = fullHeroRoster.map(heroId => ({ heroId, direction: south }))
 const authoredRunClips: readonly CanvasFacingRegistration[] = [
