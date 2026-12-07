@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { canvasEvidenceRoute, hasContinuousAction, hasContinuousCycle, hasVisibleTerminalAction, proveCanvasSource, sha256 } from './es4-hero-canvas-evidence.mjs'
+import { canvasEvidenceRoute, dashAttemptEvidence, hasContinuousAction, hasContinuousCycle, hasVisibleTerminalAction, proveCanvasSource, sha256 } from './es4-hero-canvas-evidence.mjs'
 
 const path = '/docs/art-review/es4-hero-canvas/ranger/run-s/manifest.json'
 const assetPath = path.replace('manifest.json', 'page-0.webp')
@@ -107,4 +107,19 @@ test('terminal evidence needs a single visible body and all eight consecutive ce
     const hidden = trace.map(s => s.index === 3 ? { ...s, [field]: false } : s)
     assert.equal(hasVisibleTerminalAction(hidden, 8, 41), false)
   }
+})
+
+test('dash retries require one complete real gesture, not a union of two interrupted dashes', () => {
+  const manifest = { pages: [{ file: 'a.webp' }], frames: Array.from({ length: 6 }, (_, i) =>
+    ({ page: 0, rect: [10 * i, 0, 10, 10] })) }
+  const paint = (tick, i, file = 'a.webp') => ({ file, tick, args: [10 * i, 0, 10, 10, 1, 2, 3, 4] })
+  const partial = [paint(5, 0), paint(6, 1), paint(7, 2), paint(13, 3), paint(14, 4), paint(15, 5)]
+  assert.deepEqual(dashAttemptEvidence(partial, manifest, 4, 15), { distinctFrames: 6, continuous: false })
+  assert.deepEqual(dashAttemptEvidence(partial, manifest, 12, 15), { distinctFrames: 3, continuous: false })
+  const full = Array.from({ length: 6 }, (_, i) => paint(17 + i, i))
+  assert.deepEqual(dashAttemptEvidence([...partial, ...full], manifest, 16, 22), { distinctFrames: 6, continuous: true })
+  assert.equal(dashAttemptEvidence(full, manifest, 17, 22).continuous, false)
+  assert.equal(dashAttemptEvidence(full, manifest, 16, 21).continuous, false)
+  assert.equal(dashAttemptEvidence([...full, paint(23, 5, 'unexpected.webp')], manifest, 16, 23).continuous, false)
+  assert.equal(dashAttemptEvidence([...full, paint(22, 5)], manifest, 16, 22).continuous, false)
 })

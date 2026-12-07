@@ -116,6 +116,24 @@ export function hasContinuousAction(samples, count) {
   return false
 }
 
+/** Read only the Canvas paints belonging to one real dash gesture. */
+export function dashAttemptEvidence(paints, manifest, afterTick, throughTick) {
+  if (!Number.isInteger(afterTick) || !Number.isInteger(throughTick) || throughTick <= afterTick)
+    return { distinctFrames: 0, continuous: false }
+  const trace = paints.filter(({ tick }) => tick > afterTick && tick <= throughTick)
+    .map(({ file, args, tick }) => ({
+      tick,
+      index: manifest.frames.findIndex(entry => manifest.pages[entry.page].file === file &&
+        entry.rect.every((value, i) => value === args[i])),
+    }))
+  return {
+    distinctFrames: new Set(trace.filter(sample => sample.index >= 0).map(sample => sample.index)).size,
+    continuous: trace.every(sample => sample.index >= 0) &&
+      new Set(trace.map(sample => sample.tick)).size === trace.length &&
+      hasContinuousAction(trace, manifest.frames.length),
+  }
+}
+
 /** Require one uninterrupted, unoccluded Battle body playback before results.
  * A missing, hidden or duplicated tick invalidates the sequence rather than
  * stitching together two partial plays. An absent reveal is not a full flow. */
