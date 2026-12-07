@@ -41,10 +41,11 @@ Safari and real Android Chrome. Browser device emulation does not count.
    the screen, or changing tabs. If a level choice interrupts, finish it and
    play another 20 seconds; the interrupted segment is discarded. If the
    viewport changes, pause and resume or start a fresh Battle to record again.
-3. Return to the lobby with the in-game Home button and confirm. Copy the **entire** QA
-   report before pressing Done or reloading. If you use screenshots, capture the
-   top and bottom so the run context, timings and coverage are all readable. Repeat on the other URL;
-   send both reports with exact commit, phone model, OS and browser. Check that
+3. Return to the lobby with the in-game Home button and confirm. Tap **Download JSON**
+   before pressing Done or reloading. The filename identifies baseline, rig, or
+   the Pixi off/on run. If the browser cannot save the file, copy the **entire**
+   visible report instead. Repeat on the other URL; send both reports with the
+   exact commit, phone model, OS and browser. Check that
    the reported start times in Battle are close. Use separate
    video runs for the actual visual review.
 

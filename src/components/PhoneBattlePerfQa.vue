@@ -2,13 +2,13 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import Es2Dialog from './es2/menu/Es2Dialog.vue'
 import { currentLocale } from '../i18n'
-import { recordBattleFrames, type BattleFrameSample, type ObserveEnemyArt } from '../game/performance/es2/phone-battle-sample'
+import { recordBattleFrames, type ObserveEnemyArt } from '../game/performance/es2/phone-battle-sample'
 
 import { summarizePixiComparison, type PixiSceneSnapshot } from '../game/performance/es2/pixi-scene-sample'
 
 const props = defineProps<{ inBattle: boolean; inLobby: boolean; hero: string; runMode: string; rig: boolean; readRunTime: () => number; setArtObserver: (observe?: ObserveEnemyArt) => void; readPixi?: () => PixiSceneSnapshot | undefined; pixiRequested: boolean }>()
 const zh = computed(() => currentLocale.value === 'zh-TW')
-const finished = shallowRef<{ sample: BattleFrameSample; text: string }>()
+const finished = shallowRef<{ text: string; downloadUrl: string; filename: string }>()
 const attempted = ref(false)
 let recording: ReturnType<typeof recordBattleFrames> | undefined
 
@@ -36,10 +36,14 @@ function start(): void {
     recording = undefined
     if (!sample) return
     const entries = Object.entries(sample).map(([key, value]) => [key, Math.round(value * 100) / 100])
-    finished.value = { sample, text: JSON.stringify({ ...startInfo, ...Object.fromEntries(entries),
+    const text = JSON.stringify({ ...startInfo, ...Object.fromEntries(entries),
       ...(props.readPixi ? { pixiComparison: summarizePixiComparison(props.pixiRequested, sceneStart, sceneEnd) } : {}),
       livingArtSubmitted: { native: [...native].sort(), original: [...original].sort() },
-    }, null, 2) }
+    }, null, 2)
+    const pixi = props.readPixi ? (props.pixiRequested ? '-pixi-on' : '-pixi-off') : ''
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-')
+    finished.value = { text, downloadUrl: URL.createObjectURL(new Blob([text], { type: 'application/json' })),
+      filename: `es4-phone-${startInfo.mode}${pixi}-${stamp}.json` }
   })
 }
 
@@ -49,7 +53,11 @@ function abort(): void {
   active?.stop()
 }
 function onVisibility(): void { if (document.hidden) abort(); else start() }
-function dismiss(): void { attempted.value = false; finished.value = undefined }
+function clearReceipt(): void {
+  if (finished.value) URL.revokeObjectURL(finished.value.downloadUrl)
+  finished.value = undefined
+}
+function dismiss(): void { attempted.value = false; clearReceipt() }
 
 watch(() => props.inBattle, active => active ? start() : abort(), { flush: 'sync' })
 onMounted(() => {
@@ -59,6 +67,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   abort()
+  clearReceipt()
   document.removeEventListener('visibilitychange', onVisibility)
   window.removeEventListener('resize', abort)
 })
@@ -69,19 +78,28 @@ onBeforeUnmount(() => {
     :title="zh ? '戰鬥效能取樣' : 'Battle timing sample'"
     :subtitle="zh ? '開發版畫面回呼間隔，不是 GPU 效能或遊戲 FPS。' : 'DEV frame callback intervals, not GPU timing or game FPS.'"
     @cancel="dismiss">
-    <textarea v-if="finished?.sample" data-es4-phone-perf-report readonly spellcheck="false"
+    <textarea v-if="finished" data-es4-phone-perf-report readonly spellcheck="false"
       :aria-label="zh ? '效能取樣報告' : 'Timing sample report'"
       :value="finished.text" rows="10" />
     <p v-else data-es4-phone-perf-interrupted>{{ zh
       ? '取樣中斷，沒有產生數值。請再進入戰鬥並保持前景 20 秒，不要暫停或轉動手機。'
       : 'Sample interrupted. Enter Battle again and keep it in the foreground for 20 seconds without pausing or rotating.' }}</p>
     <template #actions>
+      <a v-if="finished" data-es4-phone-perf-download class="es2-secondary receipt-download"
+        :href="finished.downloadUrl" :download="finished.filename">{{ zh ? '下載 JSON' : 'Download JSON' }}</a>
       <button type="button" data-es4-phone-perf-done class="es2-primary" @click="dismiss">{{ zh ? '完成' : 'Done' }}</button>
     </template>
   </Es2Dialog>
 </template>
 
 <style scoped>
+.receipt-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  text-decoration: none;
+}
 textarea {
   width: 100%;
   max-width: 100%;
