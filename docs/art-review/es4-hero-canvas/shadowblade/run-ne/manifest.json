@@ -1,0 +1,346 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "shadowblade",
+  "pose": "run",
+  "direction": 7,
+  "scale": 0.303,
+  "canonicalBattleArtSHA256": "31d59cd698560cda6a3913b58b8ae6e0ffb9cf99043028b77a7d8b68cca94a45",
+  "decodedRGBABytes": 6620004,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 718,
+      "height": 407,
+      "sha256": "1840306ce9d69d0fa311dd3568c9cb6a6f19365bb91e4091ae0ae961e2f0925c"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 716,
+      "height": 442,
+      "sha256": "2f2bccc9ded8dc0647c5f4ec7a1bc07421b3cddd0d3a822f6105476b6dbfc539"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 762,
+      "height": 450,
+      "sha256": "587cd30df29461abe2d61d0553abdbdde03525633f9a7e1b7c640b4db8f49a3f"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 772,
+      "height": 450,
+      "sha256": "0a73c0c7acf416a056754b24a9333d96c7e4a7e586b4355c43c7259930aa839b"
+    },
+    {
+      "file": "page-4.webp",
+      "width": 779,
+      "height": 457,
+      "sha256": "c71e98a56baa4a6eaad04644e56c3c119fa302479906b10bfb858db8f65bb963"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        355,
+        392
+      ],
+      "anchor": [
+        233,
+        411
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-northeast-run-a-original.png",
+        "sourceSHA256": "7c51b5c04ed4e2f06fa80ce7bf767273e242d3ac5895e61b406e72b8ff56d3d0",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          65,
+          31,
+          355,
+          392
+        ],
+        "paintedSHA256": "71fdbb071b16e004b1d2c537b87c9db0d6ddd81038c9d41ce62f3c602608d85b"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        359,
+        2,
+        357,
+        403
+      ],
+      "anchor": [
+        239,
+        404
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-northeast-run-a-original.png",
+        "sourceSHA256": "7c51b5c04ed4e2f06fa80ce7bf767273e242d3ac5895e61b406e72b8ff56d3d0",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          578,
+          32,
+          357,
+          403
+        ],
+        "paintedSHA256": "1195db970a9a5a03cd58f0a95dda2f185d1de93e5a732f19a7309d75083fa2df"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        346,
+        417
+      ],
+      "anchor": [
+        227,
+        416
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-northeast-run-a-original.png",
+        "sourceSHA256": "7c51b5c04ed4e2f06fa80ce7bf767273e242d3ac5895e61b406e72b8ff56d3d0",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1101,
+          28,
+          346,
+          417
+        ],
+        "paintedSHA256": "e8c7fc2950f750a368a88627e41e9521a958777cdf4cb60a26753ebe6f24705a"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        350,
+        2,
+        364,
+        438
+      ],
+      "anchor": [
+        251,
+        431
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-northeast-run-a-original.png",
+        "sourceSHA256": "7c51b5c04ed4e2f06fa80ce7bf767273e242d3ac5895e61b406e72b8ff56d3d0",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          65,
+          540,
+          364,
+          438
+        ],
+        "paintedSHA256": "58cbcbe98181698d551eb175be3a9cee5e19849f26dcb3dc6d3d36c8e36857b5"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        367,
+        343
+      ],
+      "anchor": [
+        260,
+        388
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-northeast-run-a-original.png",
+        "sourceSHA256": "7c51b5c04ed4e2f06fa80ce7bf767273e242d3ac5895e61b406e72b8ff56d3d0",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          572,
+          542,
+          367,
+          343
+        ],
+        "paintedSHA256": "8235e60f3ef4373975461fa1248e0e12f14b5454a09d265ffa1934dfb72eb58f"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        371,
+        2,
+        389,
+        446
+      ],
+      "anchor": [
+        223,
+        408
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-northeast-run-b-restored-cape-native.png",
+        "sourceSHA256": "d90d2c7d92bcdb9735bb4c7361488645530d16868088236a2a8fa7788588450b",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          55,
+          34,
+          389,
+          446
+        ],
+        "paintedSHA256": "5743fc2e3b5a71ce498d781432dfdd40067acb051d903a6209d9c6079fa36b33"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        388,
+        445
+      ],
+      "anchor": [
+        226,
+        417
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-northeast-run-b-restored-cape-native.png",
+        "sourceSHA256": "d90d2c7d92bcdb9735bb4c7361488645530d16868088236a2a8fa7788588450b",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          568,
+          34,
+          388,
+          445
+        ],
+        "paintedSHA256": "475094554e23572263d7702f008012f8497d0b8985ab56c1d1eb4c8c87626b9e"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        392,
+        2,
+        378,
+        446
+      ],
+      "anchor": [
+        214,
+        411
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-northeast-run-b-restored-cape-native.png",
+        "sourceSHA256": "d90d2c7d92bcdb9735bb4c7361488645530d16868088236a2a8fa7788588450b",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1089,
+          34,
+          378,
+          446
+        ],
+        "paintedSHA256": "006eca2576f6ef12cdd9832cb7d1e030cf31f241a6731bd05dfb0c7fcbcb2a3c"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        2,
+        2,
+        384,
+        453
+      ],
+      "anchor": [
+        218,
+        421
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-northeast-run-b-restored-cape-native.png",
+        "sourceSHA256": "d90d2c7d92bcdb9735bb4c7361488645530d16868088236a2a8fa7788588450b",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          60,
+          547,
+          384,
+          453
+        ],
+        "paintedSHA256": "95a8a7dd3757db7ed438bca3040ed7c2ca9e8ac4cd85b85bebf81627f6eba604"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        388,
+        2,
+        389,
+        415
+      ],
+      "anchor": [
+        224,
+        410
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-northeast-run-b-restored-cape-native.png",
+        "sourceSHA256": "d90d2c7d92bcdb9735bb4c7361488645530d16868088236a2a8fa7788588450b",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          567,
+          546,
+          389,
+          415
+        ],
+        "paintedSHA256": "bde139942398df0a2df6fcd24e423b50814eece23df2d073d5751004065c42ae"
+      }
+    }
+  ]
+}
