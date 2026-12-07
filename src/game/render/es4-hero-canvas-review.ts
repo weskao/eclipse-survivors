@@ -50,6 +50,7 @@ const authoredQClips: readonly QCanvasClip[] = [
   { heroId: 'crimson-paladin', direction: east }, { heroId: 'knight', direction: east },
   { heroId: 'wizard', direction: east },
   { heroId: 'ranger', direction: south },
+  { heroId: 'spirit-summoner', direction: south },
 ]
 const fullHeroRoster: readonly HeroId[] = ['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin']
 const southFirstHurtRoster: readonly HeroId[] = ['knight', 'wizard', 'ranger']
@@ -75,6 +76,7 @@ const authoredIdleClips: readonly CanvasFacingRegistration[] = [
   { heroId: 'shadowblade', direction: north },
   { heroId: 'crimson-paladin', direction: southeast },
   { heroId: 'spirit-summoner', direction: east },
+  { heroId: 'wizard', direction: east },
 ]
 const authoredRunClips: readonly CanvasFacingRegistration[] = [
   ...fullHeroRoster.map(heroId => ({ heroId, direction: south })),
@@ -329,6 +331,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
   let retainedIdle: Selection | undefined
   let retainedQ: Selection | undefined
   const attemptedQWarm = new Set<ClipSpec>()
+  const qCapacityDenied = new Map<ClipSpec, number>()
   const attemptedIdleWarm = new Set<ClipSpec>()
   let hurtReadyLane: Selection | undefined
   let dashReadyLane: Selection | undefined
@@ -345,6 +348,18 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
       previous.attempt.bytes = undefined
       previous.attempt.controller.abort()
     }
+  }
+
+  const footprint = (lane?: Selection) => lane?.attempt?.bytes ?? 0
+
+  // A budget eviction is not a broken source. Retry once real active
+  // reservations shrink; holding on the same full scene must not reload.
+  function releasePrimedQ(blockingFootprint: number): void {
+    if (!retainedQ) return
+    qCapacityDenied.set(retainedQ.spec, blockingFootprint)
+    attemptedQWarm.delete(retainedQ.spec)
+    cancel(retainedQ)
+    retainedQ = undefined
   }
 
   function clearWarm(): void {
@@ -373,6 +388,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     cancel(retainedQ)
     retainedQ = undefined
     attemptedQWarm.clear()
+    qCapacityDenied.clear()
     cancel(hurtReadyLane)
     cancel(dashReadyLane)
     selected = undefined
@@ -411,7 +427,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
         // Optional pages never displace an already reserved live lane.
         if (total() > totalDecodedBudget) {
           if (selection === retainedIdle) { cancel(retainedIdle); retainedIdle = undefined }
-          if (selection === retainedQ) { cancel(retainedQ); retainedQ = undefined }
+          if (selection === retainedQ) releasePrimedQ(total() - clip.decodedBytes)
           return
         }
       } else {
@@ -420,7 +436,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
           if (warmTerminal) warmTerminal.selection = undefined
           // This local reference remains, but cancel() releases its byte reservation.
         }
-        if (total() > totalDecodedBudget) { cancel(retainedQ); retainedQ = undefined }
+        if (total() > totalDecodedBudget) releasePrimedQ(total() - footprint(retainedQ))
         if (total() > totalDecodedBudget) { cancel(retainedIdle); retainedIdle = undefined }
       }
       attempt.bytes = clip.decodedBytes
@@ -520,6 +536,11 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
       if (selected?.heroId !== heroId) return
       const spec = qInDirection(heroId, direction)
       if (!spec || spec === selected.spec || retainedQ?.spec === spec || attemptedQWarm.has(spec)) return
+      const deniedAt = qCapacityDenied.get(spec)
+      const occupied = [selected, retainedIdle, hurtReadyLane, dashReadyLane, warmTerminal?.selection]
+        .reduce((sum, lane) => sum + footprint(lane), 0)
+      if (deniedAt !== undefined && occupied >= deniedAt) return
+      qCapacityDenied.delete(spec)
       attemptedQWarm.add(spec)
       cancel(retainedQ)
       retainedQ = { heroId, spec }

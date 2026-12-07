@@ -512,6 +512,41 @@ describe('DEV exact whole-frame Canvas review', () => {
     ])
   })
 
+  it('evicts a ready Q under live dash pressure and retries only after capacity falls', async () => {
+    const fixture = (pose: string, direction: number, count: number, pages: number) => ({
+      ...manifest('ranger'), pose, direction,
+      pages: Array.from({ length: pages }, (_, i) => ({ file: `page-${i}.webp`, width: 1200, height: 1200 })),
+      frames: Array.from({ length: count }, (_, i) => ({
+        page: i % pages, rect: [i * 80, 0, 70, 100], anchor: [35, 98],
+      })),
+    })
+    const loadManifest = vi.fn(async (url: string) => url.includes('/q-s/') ? fixture('q', 2, 12, 2)
+      : url.includes('/dash-e/') ? fixture('dash', 0, 6, 1) : fixture('idle', 2, 8, 2))
+    const loadPage = vi.fn(async (_: string, __: AbortSignal) => fakeImage(1200, 1200))
+    const review = createHeroCanvasReview({ loadManifest, loadPage }, {
+      idle: [{ heroId: 'ranger', direction: 2 }], q: [{ heroId: 'ranger', direction: 2 }], hurt: [],
+      dash: [{ heroId: 'ranger', direction: 0 }],
+    })
+    review.warm('ranger')
+    await settle()
+    review.primeQ?.('ranger', 2)
+    await settle()
+    expect(review.isQReady?.('ranger', 2)).toBe(true)
+    const first = loadPage.mock.calls.filter(([url]) => url.includes('/q-s/'))
+    review.primeDash?.('ranger', 0)
+    await settle()
+    expect(first.every(([, signal]) => signal.aborted)).toBe(true)
+    expect(review.isQReady?.('ranger', 2)).toBe(false)
+    review.primeQ?.('ranger', 2)
+    review.primeQ?.('ranger', 2)
+    expect(loadManifest.mock.calls.filter(([url]) => url.includes('/q-s/'))).toHaveLength(1)
+    review.primeDash?.('ranger', 8)
+    review.primeQ?.('ranger', 2)
+    await settle()
+    expect(review.isQReady?.('ranger', 2)).toBe(true)
+    expect(loadManifest.mock.calls.filter(([url]) => url.includes('/q-s/'))).toHaveLength(2)
+  })
+
   it('keeps an exact primed Q available across a native idle and never paints it before a real cast', async () => {
     const qFrames = Array.from({ length: 12 }, (_, index) => ({
       page: Math.floor(index / 4), rect: [index % 2 * 160, (index % 4 >> 1) * 160, 160, 160],
