@@ -75,9 +75,14 @@ export function comparePhoneReports(baseline, candidate) {
       const baseline = sources(before, kind), candidate = sources(after, kind)
       return baseline.join() === candidate.join() ? [] : [{kind, baseline, candidate}]
     })
-    return {kind:'pixi', ...result,
-      status:b.canvasFallbacks ? 'mixed-renderer' : sourceMismatches.length ? 'mismatched-art' : 'comparable',
-      sourceMismatches, candidateScene:{pixiPasses:b.pixiPasses,canvasFallbacks:b.canvasFallbacks}}
+    const status = b.canvasFallbacks ? 'mixed-renderer'
+      : sourceMismatches.length ? 'mismatched-art'
+      : !enemyCoverage.common.length ? 'no-battle-coverage' : 'comparable'
+    return {kind:'pixi', ...result, status,
+      sourceMismatches, candidateScene:{pixiPasses:b.pixiPasses,canvasFallbacks:b.canvasFallbacks},
+      ...(!enemyCoverage.common.length && {
+        battleCoverageNote:'Record both runs with at least one common living enemy drawn during the sample.',
+      })}
   }
   return invalid('Use a baseline run and a rig run with at least one matching original-to-native enemy draw.')
 }

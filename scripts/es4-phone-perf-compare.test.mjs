@@ -83,6 +83,20 @@ test('Pixi isolates body source changes, including mixed and one-sided draws',()
     {kind:'warlock',baseline:[],candidate:['original']},
   ])
 })
+test('empty battle coverage cannot pass a Pixi acceptance comparison',()=>{
+  const empty={native:[],original:[]}
+  const off={...rig,livingArtSubmitted:empty,pixiComparison:pixi}
+  const on={...off,p95Ms:22.3,pixiComparison:{...pixi,requested:true,pixiPasses:100}}
+  const result=comparePhoneReports(off,on)
+  assert.equal(result.kind,'pixi')
+  assert.equal(result.status,'no-battle-coverage')
+  assert.equal(result.delta.p95Ms,2)
+  assert.deepEqual(result.enemyCoverage.common,[])
+  assert.equal(result.manualReviewRequired,true)
+  assert.equal(comparePhoneReports(off,{...on,pixiComparison:{...on.pixiComparison,canvasFallbacks:1}}).status,'mixed-renderer')
+  assert.equal(comparePhoneReports(off,{...on,livingArtSubmitted:{native:[],original:['bat']}}).status,'mismatched-art')
+})
+
 test('reject absent receipts and duplicate or malformed source counts',()=>{
   assert.equal(comparePhoneReports(base,{...rig,livingArtSubmitted:null}).status,'not-comparable')
   assert.equal(comparePhoneReports(base,{...rig,livingArtSubmitted:{original:['golem'],native:['golem','golem']}}).status,'not-comparable')
@@ -126,6 +140,12 @@ test('CLI returns readable results and distinct exit codes without changing the 
     assert.equal(reuseForPixi.status,0)
     assert.equal(JSON.parse(reuseForPixi.stdout).kind,'pixi')
     assert.equal(readFileSync(right,'utf8'),middleText)
+    const livingArtSubmitted={native:[],original:[]}
+    writeFileSync(right,JSON.stringify({...pixiOff,livingArtSubmitted}))
+    writeFileSync(third,JSON.stringify({...pixiOff,livingArtSubmitted,pixiComparison:{...pixi,requested:true,pixiPasses:100}}))
+    const emptyBattle=spawnSync(process.execPath,[cli,right,third],{encoding:'utf8'})
+    assert.equal(emptyBattle.status,1)
+    assert.equal(JSON.parse(emptyBattle.stdout).status,'no-battle-coverage')
     writeFileSync(right,'{malformed')
     assert.equal(run().status,2)
   } finally {

@@ -78,8 +78,10 @@ biome; if the on run also used Canvas fallback, it says `mixed-renderer` rather
 than treating it as an all-Pixi timing result. For Pixi, `sourceMismatches`
 lists each kind with a different observed source set (native, original, both,
 or absent). A `mismatched-art` result still includes timing deltas for diagnosis,
-but those differences cannot be attributed to Pixi alone. Both statuses exit
-nonzero; a mixed-renderer result still reports any art mismatches. The rig
+but those differences cannot be attributed to Pixi alone. If neither run drew
+living enemies, `no-battle-coverage` preserves the timings for diagnosis but
+does not accept the pair; repeat with at least one common kind actually drawn.
+All three statuses exit nonzero and keep coverage diagnostics. The rig
 comparison intentionally allows original-to-native draws. Even `comparable`
 does not establish matching draw counts, performance or art approval: manually
 confirm the same handset, browser, arena, settings and encounter conditions.
