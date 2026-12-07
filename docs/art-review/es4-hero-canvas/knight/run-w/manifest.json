@@ -1,0 +1,346 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "knight",
+  "pose": "run",
+  "direction": 4,
+  "scale": 0.286,
+  "canonicalBattleArtSHA256": "01dcd87d2f1ae74c6b17e58486178c67e58061e041cfc7103cb2ef731cfc98b2",
+  "decodedRGBABytes": 8157584,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 852,
+      "height": 463,
+      "sha256": "1c787a6c48a7047a6755c6d7d3c39d6045ae800a975fe618215823ff1cf3dabb"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 873,
+      "height": 464,
+      "sha256": "2448e2a8138ad3522f071f48c540c8a08bcdd7c9e35da2dab37c2b279316d7f5"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 879,
+      "height": 464,
+      "sha256": "5855ea81e18274781c51d73834977623db28160497ab5717e0ef3b4ce3d9b42e"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 889,
+      "height": 464,
+      "sha256": "8acda6464c7d1284f2e9115d0e4b26fbc0bcb4cb875cf1cd426a3579e6a07dc8"
+    },
+    {
+      "file": "page-4.webp",
+      "width": 908,
+      "height": 462,
+      "sha256": "c57e1a4c7b175aec43a0c40fa4e2809990862f31a4dd691a00f05a2aa2be8129"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        424,
+        459
+      ],
+      "anchor": [
+        219,
+        458
+      ],
+      "provenance": {
+        "sourceFile": "knight-west-run-a-original.png",
+        "sourceSHA256": "8700d93d9f2952028d421098a33f13bbf720d31d11979b6fa07e4f9b046bb2e7",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          36,
+          19,
+          424,
+          459
+        ],
+        "paintedSHA256": "141838f48edc641e16579a0724e3f239b657a009352e552029553125af22ad96"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        428,
+        2,
+        422,
+        456
+      ],
+      "anchor": [
+        215,
+        456
+      ],
+      "provenance": {
+        "sourceFile": "knight-west-run-a-original.png",
+        "sourceSHA256": "8700d93d9f2952028d421098a33f13bbf720d31d11979b6fa07e4f9b046bb2e7",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          549,
+          19,
+          422,
+          456
+        ],
+        "paintedSHA256": "ddcca92d5ef0501d7d1229df93e1cec896b0b6f65cccddcace66e4be9f9b05fe"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        428,
+        454
+      ],
+      "anchor": [
+        212,
+        454
+      ],
+      "provenance": {
+        "sourceFile": "knight-west-run-a-original.png",
+        "sourceSHA256": "8700d93d9f2952028d421098a33f13bbf720d31d11979b6fa07e4f9b046bb2e7",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1066,
+          19,
+          428,
+          454
+        ],
+        "paintedSHA256": "e7439e94b2256439727ee2c289f58ef402d2cd24a58d8ca550eaf655e359469a"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        432,
+        2,
+        439,
+        460
+      ],
+      "anchor": [
+        221,
+        459
+      ],
+      "provenance": {
+        "sourceFile": "knight-west-run-a-original.png",
+        "sourceSHA256": "8700d93d9f2952028d421098a33f13bbf720d31d11979b6fa07e4f9b046bb2e7",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          37,
+          534,
+          439,
+          460
+        ],
+        "paintedSHA256": "05ca38f01acc6fcc14d8c6effa420a755e4bec09e06f0d6b12cf3026c50e4a83"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        436,
+        433
+      ],
+      "anchor": [
+        221,
+        456
+      ],
+      "provenance": {
+        "sourceFile": "knight-west-run-a-original.png",
+        "sourceSHA256": "8700d93d9f2952028d421098a33f13bbf720d31d11979b6fa07e4f9b046bb2e7",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          548,
+          533,
+          436,
+          433
+        ],
+        "paintedSHA256": "8bc530abf588c1ec3e91c5215245ffdb63044e548bf536eb3a62c75068ddd734"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        440,
+        2,
+        437,
+        460
+      ],
+      "anchor": [
+        224,
+        459
+      ],
+      "provenance": {
+        "sourceFile": "knight-west-run-b-original.png",
+        "sourceSHA256": "30450dfb619d7c375f44b714cff2cda09557de2aa9f78285b9f9545231b75a05",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          32,
+          19,
+          437,
+          460
+        ],
+        "paintedSHA256": "9ba891770570ca3c7bc928656f0a420b6dd83894bbefa063dc424103f24dda7a"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        437,
+        459
+      ],
+      "anchor": [
+        223,
+        458
+      ],
+      "provenance": {
+        "sourceFile": "knight-west-run-b-original.png",
+        "sourceSHA256": "30450dfb619d7c375f44b714cff2cda09557de2aa9f78285b9f9545231b75a05",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          545,
+          19,
+          437,
+          459
+        ],
+        "paintedSHA256": "8bec0089174029790e047b0e7cbf8413a31e71b622da7268ef3d9bf7a00ab67a"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        441,
+        2,
+        446,
+        460
+      ],
+      "anchor": [
+        225,
+        460
+      ],
+      "provenance": {
+        "sourceFile": "knight-west-run-b-original.png",
+        "sourceSHA256": "30450dfb619d7c375f44b714cff2cda09557de2aa9f78285b9f9545231b75a05",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1058,
+          19,
+          446,
+          460
+        ],
+        "paintedSHA256": "23a694321547c79c7621c7617c6f8b47c3017862b1acaf7b7b1282a2cbd96205"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        2,
+        2,
+        453,
+        458
+      ],
+      "anchor": [
+        227,
+        457
+      ],
+      "provenance": {
+        "sourceFile": "knight-west-run-b-original.png",
+        "sourceSHA256": "30450dfb619d7c375f44b714cff2cda09557de2aa9f78285b9f9545231b75a05",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          31,
+          532,
+          453,
+          458
+        ],
+        "paintedSHA256": "a5c00e69ede9ef431f52ce82ed9b1a729c8518fe1d39ffc07a9d2077f8a0b77c"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        457,
+        2,
+        449,
+        424
+      ],
+      "anchor": [
+        224,
+        451
+      ],
+      "provenance": {
+        "sourceFile": "knight-west-run-b-original.png",
+        "sourceSHA256": "30450dfb619d7c375f44b714cff2cda09557de2aa9f78285b9f9545231b75a05",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          545,
+          534,
+          449,
+          424
+        ],
+        "paintedSHA256": "70a7ed92bea0410df9ccf029496d42a8ee4bdf83c08385421d7ba202ea50a519"
+      }
+    }
+  ]
+}
