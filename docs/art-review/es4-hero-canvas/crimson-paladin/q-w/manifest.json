@@ -1,0 +1,412 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "crimson-paladin",
+  "pose": "q",
+  "direction": 4,
+  "scale": 0.305,
+  "canonicalBattleArtSHA256": "cadbe2a37e42ab4f24fd8e43511f4992244528ca19ed7cc485f8bca204600588",
+  "decodedRGBABytes": 6884360,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 673,
+      "height": 431,
+      "sha256": "823e0db51efd8a827003c842ad6894dcc8cca256d8f09c74992eb6574bfb4e87"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 664,
+      "height": 432,
+      "sha256": "0683814b7e0935ffd372aefb6f45632e457defbd7e538862c18217c2a7d5a2c3"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 668,
+      "height": 431,
+      "sha256": "6cacc1ee55f6cc2f4f8fb4f93bc0e93c0dc848947e91311f05123bcc6b13d218"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 663,
+      "height": 434,
+      "sha256": "a62c09557cb39b1072d31a8c5ecb4485fda81a7781139ac646c87019e4e5965c"
+    },
+    {
+      "file": "page-4.webp",
+      "width": 651,
+      "height": 433,
+      "sha256": "84361f2662aa5fcebc5df49b22d1b1bf8927dea02154d78d8c5eb8564c5572c2"
+    },
+    {
+      "file": "page-5.webp",
+      "width": 662,
+      "height": 433,
+      "sha256": "a85b702b4146a26a588bfa76b7210880562fbc101d1c858b7892830daa135bf8"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        333,
+        427
+      ],
+      "anchor": [
+        164,
+        425
+      ],
+      "provenance": {
+        "sourceFile": "paladin-west-q-a-original.png",
+        "sourceSHA256": "3c7463584305dcaf38b6321fd5fa5b51ff25a123ade3584492a7ffdbbfdcfafe",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          112,
+          32,
+          333,
+          427
+        ],
+        "paintedSHA256": "4e53af851aa112ef24bc1d9acfb2f0a0397ab580fc63cee4c951be14c115a043"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        337,
+        2,
+        334,
+        426
+      ],
+      "anchor": [
+        170,
+        424
+      ],
+      "provenance": {
+        "sourceFile": "paladin-west-q-a-original.png",
+        "sourceSHA256": "3c7463584305dcaf38b6321fd5fa5b51ff25a123ade3584492a7ffdbbfdcfafe",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          592,
+          33,
+          334,
+          426
+        ],
+        "paintedSHA256": "1cb6b161f78c1ee8647f2770d2f8643b1f7d8ef1ebc0a51877f0d4ad3b3fb429"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        329,
+        425
+      ],
+      "anchor": [
+        169,
+        423
+      ],
+      "provenance": {
+        "sourceFile": "paladin-west-q-a-original.png",
+        "sourceSHA256": "3c7463584305dcaf38b6321fd5fa5b51ff25a123ade3584492a7ffdbbfdcfafe",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1080,
+          34,
+          329,
+          425
+        ],
+        "paintedSHA256": "8668327159e5324cf01c6daf09507439eb383f2932d1294b46d717b57479e603"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        333,
+        2,
+        329,
+        428
+      ],
+      "anchor": [
+        172,
+        426
+      ],
+      "provenance": {
+        "sourceFile": "paladin-west-q-a-original.png",
+        "sourceSHA256": "3c7463584305dcaf38b6321fd5fa5b51ff25a123ade3584492a7ffdbbfdcfafe",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          97,
+          543,
+          329,
+          428
+        ],
+        "paintedSHA256": "902b04c1488508a1756faf932eb0b156e3b10fc3cf6c411a4d36a077bb9e9727"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        329,
+        427
+      ],
+      "anchor": [
+        169,
+        425
+      ],
+      "provenance": {
+        "sourceFile": "paladin-west-q-a-original.png",
+        "sourceSHA256": "3c7463584305dcaf38b6321fd5fa5b51ff25a123ade3584492a7ffdbbfdcfafe",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          593,
+          544,
+          329,
+          427
+        ],
+        "paintedSHA256": "9e3df5fe688fec5f2c54d0cfb3a324b33a6975f428215e2980bc39c1aa272f1c"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        333,
+        2,
+        333,
+        427
+      ],
+      "anchor": [
+        169,
+        425
+      ],
+      "provenance": {
+        "sourceFile": "paladin-west-q-a-original.png",
+        "sourceSHA256": "3c7463584305dcaf38b6321fd5fa5b51ff25a123ade3584492a7ffdbbfdcfafe",
+        "sourceCell": [
+          1024,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1080,
+          544,
+          333,
+          427
+        ],
+        "paintedSHA256": "87b47809eda27f2abed15e66754ce698ac68513cff4ea4d79b45a4ff0e28aeea"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        325,
+        430
+      ],
+      "anchor": [
+        169,
+        428
+      ],
+      "provenance": {
+        "sourceFile": "paladin-west-q-b-original.png",
+        "sourceSHA256": "dac451b7141f199252d686ce5a1f2c37b9e835b21c629c6e87ba86e4a30f97d4",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          106,
+          30,
+          325,
+          430
+        ],
+        "paintedSHA256": "4ff14c0c2f34ffdeb13ca47108b2bedbcd335f7f47b2454cfa585865f3ceb710"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        329,
+        2,
+        332,
+        428
+      ],
+      "anchor": [
+        168,
+        426
+      ],
+      "provenance": {
+        "sourceFile": "paladin-west-q-b-original.png",
+        "sourceSHA256": "dac451b7141f199252d686ce5a1f2c37b9e835b21c629c6e87ba86e4a30f97d4",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          567,
+          31,
+          332,
+          428
+        ],
+        "paintedSHA256": "2cb8faf2b165ba52ce332e6d34f1b2c7fd29a8d6d9078308a9fcbbbfd9938777"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        2,
+        2,
+        325,
+        429
+      ],
+      "anchor": [
+        167,
+        427
+      ],
+      "provenance": {
+        "sourceFile": "paladin-west-q-b-original.png",
+        "sourceSHA256": "dac451b7141f199252d686ce5a1f2c37b9e835b21c629c6e87ba86e4a30f97d4",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1051,
+          30,
+          325,
+          429
+        ],
+        "paintedSHA256": "35789974e4631adebd8708d4f2bc7f2331710872bdca05267ec60c39a541e283"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        329,
+        2,
+        320,
+        429
+      ],
+      "anchor": [
+        164,
+        427
+      ],
+      "provenance": {
+        "sourceFile": "paladin-west-q-b-original.png",
+        "sourceSHA256": "dac451b7141f199252d686ce5a1f2c37b9e835b21c629c6e87ba86e4a30f97d4",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          107,
+          542,
+          320,
+          429
+        ],
+        "paintedSHA256": "351239efefa77b7c1f2018ba75599ca2f6cee7c5cb88c15cd708632b19e8d96d"
+      }
+    },
+    {
+      "page": 5,
+      "rect": [
+        2,
+        2,
+        325,
+        429
+      ],
+      "anchor": [
+        167,
+        427
+      ],
+      "provenance": {
+        "sourceFile": "paladin-west-q-b-original.png",
+        "sourceSHA256": "dac451b7141f199252d686ce5a1f2c37b9e835b21c629c6e87ba86e4a30f97d4",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          568,
+          542,
+          325,
+          429
+        ],
+        "paintedSHA256": "abc219c495ee967f6c66007921f914c897a65d8707895bfe3b9257042904db2d"
+      }
+    },
+    {
+      "page": 5,
+      "rect": [
+        329,
+        2,
+        331,
+        429
+      ],
+      "anchor": [
+        168,
+        427
+      ],
+      "provenance": {
+        "sourceFile": "paladin-west-q-b-original.png",
+        "sourceSHA256": "dac451b7141f199252d686ce5a1f2c37b9e835b21c629c6e87ba86e4a30f97d4",
+        "sourceCell": [
+          1024,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1050,
+          542,
+          331,
+          429
+        ],
+        "paintedSHA256": "ef5c76404e08f1b7ef31526a0e2e12e188dad3eebbff64133cdaea871d4c6129"
+      }
+    }
+  ]
+}
