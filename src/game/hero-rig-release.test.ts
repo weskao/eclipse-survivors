@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { createHero } from './state'
-import { heroRigShotOffset, noteBasicRigRelease } from './hero-rig-release'
+import { heroRigShotOffset, noteBasicRigRelease, peekBasicProjectilePaint } from './hero-rig-release'
 import type { Shot } from './types'
 
 it('joins only the new actual shot to a visual socket and reaches the real path in 72ms', () => {
@@ -33,4 +33,19 @@ it('allows a projected DEV staff offset within 116px without widening arrows or 
   expect(heroRigShotOffset(broken, actor, 2, [0, -117])).toEqual({ x:0, y:0 })
   expect(heroRigShotOffset(base, actor, 2.073, [0, -114])).toEqual({ x:0, y:0 })
   expect(base).toEqual(original)
+})
+
+it('observes only real births at the current clock and returns detached path samples', () => {
+  const ranger = createHero('ranger')
+  const wizard = createHero('wizard')
+  const shot: Shot = { x: 43, y: -65, vx: 0, vy: -540, life: 1.2, d: 21, kind: 'arrow', r: 5 }
+  expect(peekBasicProjectilePaint(ranger, 3)).toBeUndefined()
+  noteBasicRigRelease(shot, ranger, 3)
+  shot.x += 20 // subsequent physical flight is not the release origin
+  const evidence = peekBasicProjectilePaint(ranger, 3)
+  expect(evidence).toEqual([{ kind: 'arrow', x: 43, y: -65, vx: 0, vy: -540, direction: 6 }])
+  expect(peekBasicProjectilePaint(ranger, 3)).not.toBe(evidence)
+  expect(peekBasicProjectilePaint(ranger, 3)?.[0]).not.toBe(evidence?.[0])
+  expect(peekBasicProjectilePaint(wizard, 3)).toBeUndefined()
+  expect(peekBasicProjectilePaint(ranger, 3.016)).toBeUndefined()
 })

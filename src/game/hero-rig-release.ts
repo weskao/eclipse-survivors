@@ -3,8 +3,26 @@ import type { Hero, Shot } from './types'
 
 type Release = { actor: Hero; clock: number; x: number; y: number }
 const releases = new WeakMap<Shot, Release>()
+export type BasicProjectilePaintReceipt = Readonly<Pick<Shot, 'kind' | 'x' | 'y' | 'vx' | 'vy'> & { direction: number }>
+const lastBasicProjectiles = import.meta.env.DEV
+  ? new WeakMap<Hero, { clock: number; shots: BasicProjectilePaintReceipt[] }>() : undefined
+
+/** Observe real ordinary projectiles exactly on their birth tick. */
+export function peekBasicProjectilePaint(actor: Hero, clock: number): readonly BasicProjectilePaintReceipt[] | undefined {
+  const release = lastBasicProjectiles?.get(actor)
+  return release?.clock === clock ? release.shots.map(shot => ({ ...shot })) : undefined
+}
 export function noteBasicRigRelease(shot: Shot, actor: Hero, clock: number): void {
   releases.set(shot, { actor, clock, x: shot.x, y: shot.y })
+  if (lastBasicProjectiles) {
+    const { kind, x, y, vx, vy } = shot
+    const direction = ((Math.round(Math.atan2(vy, vx) / (Math.PI / 4)) % 8) + 8) % 8
+    const previous = lastBasicProjectiles.get(actor)
+    const receipt = { kind, x, y, vx, vy, direction }
+    if (previous?.clock === clock) {
+      if (previous.shots.length < 4) previous.shots.push(receipt)
+    } else lastBasicProjectiles.set(actor, { clock, shots: [receipt] })
+  }
 }
 
 type Offset = { x: number; y: number }

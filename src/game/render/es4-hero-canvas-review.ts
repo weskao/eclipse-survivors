@@ -88,6 +88,8 @@ export interface HeroCanvasReview {
   primeDash?(heroId: HeroId, direction: number): void
   /** Warm a possible recoil from real travel, even during the basic-attack overlay. */
   primeHurt?(heroId: HeroId, direction: number): void
+  /** An exact future neutral body can borrow spare capacity during real travel. */
+  primeIdle?(heroId: HeroId, direction: number): void
   /** Lower-cost guard for the ordinary aim/cooldown sampling path. */
   hasBasicClip?(heroId: HeroId, direction?: number): boolean
   interruptBasic?(): void
@@ -95,6 +97,8 @@ export interface HeroCanvasReview {
   primeTerminal?(heroId: HeroId, pose: TerminalPose, direction: number): void
   /** Called only after a genuine outcome and for the last visible body heading. */
   prepareTerminal?(heroId: HeroId, pose: TerminalPose, direction: number): TerminalReadiness | undefined
+  /** Exact visible octant of the most recent successful draw; undefined on failure. */
+  readonly lastPaintedDirection?: number
   /** XYZ-independent Canvas draw; x/y may be zero in the actor's local context. */
   draw(ctx: Ctx2D, heroId: HeroId, anim: HeroAnimation, x: number, y: number, reduceFlashing?: boolean, idleDirection?: number, impactPhase?: number, dashDirection?: number, basic?: NativeBasicObservation): boolean
   clear(): void
@@ -293,10 +297,12 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     direction === undefined ? undefined : registeredDash.get(hero)?.get(direction)
   const basicInDirection = (heroId: HeroId, direction: number) => registeredBasic.get(heroId)?.get(direction)
   const qInDirection = (heroId: HeroId, direction: number) => registeredQ.get(heroId)?.get(direction)
+  let lastPaintedDirection: number | undefined
   let selected: Selection | undefined
   // A requested same-hero neutral body can keep decoding across a short
   // motion change, but it never displaces an active draw lane.
   let retainedIdle: Selection | undefined
+  const attemptedIdleWarm = new Set<ClipSpec>()
   let hurtReadyLane: Selection | undefined
   let dashReadyLane: Selection | undefined
   type WarmTerminal = { heroId: HeroId; spec: ClipSpec; controller: AbortController; manifest: Promise<unknown>; selection?: Selection }
@@ -331,10 +337,12 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
   }
 
   function clear(): void {
+    lastPaintedDirection = undefined
     clearWarm()
     cancel(selected)
     cancel(retainedIdle)
     retainedIdle = undefined
+    attemptedIdleWarm.clear()
     cancel(hurtReadyLane)
     cancel(dashReadyLane)
     selected = undefined
@@ -502,7 +510,21 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
       const spec = hurtInDirection(heroId, direction)
       if (spec) selectHurt(heroId, spec)
     },
+    primeIdle(heroId, direction) {
+      if (selected?.heroId !== heroId) return
+      const spec = idleInDirection(heroId, direction)
+      if (!spec || spec === selected.spec || retainedIdle?.spec === spec ||
+          attemptedIdleWarm.has(spec)) return
+      // One speculative attempt per exact heading in this encounter. The
+      // main idle draw may request it again if the memory cap evicts it.
+      attemptedIdleWarm.add(spec)
+      cancel(retainedIdle)
+      retainedIdle = { heroId, spec }
+      load(retainedIdle)
+    },
+    get lastPaintedDirection() { return lastPaintedDirection },
     draw(ctx, heroId, anim, x, y, reduceFlashing = false, idleDirection = anim.direction, impactPhase, dashDirection, basic) {
+      lastPaintedDirection = undefined
       if (!reviewHeroes.has(heroId) || anim.reducedMotion) {
         clear()
         return false
@@ -652,6 +674,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
         if (reflected) ctx.restore()
       }
       paintCosmetics(ctx, clip, ready.cosmetics, 'front', index, x, y, left, top, reduceFlashing)
+      lastPaintedDirection = reflected ? anim.direction : spec.direction
       return true
     },
   }

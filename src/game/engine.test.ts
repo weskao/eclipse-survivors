@@ -10,7 +10,9 @@ import { createEngine, type Engine } from './engine'
 import { createMetaProgressionStore, META_V3_HEAD_KEY, META_V3_SLOT_KEYS } from './content/meta/store'
 import type { AudioSystem } from './audio/types'
 import { DURATION } from './constants'
-import { sampleHeroAnimation } from './render/animation'
+import { HERO_SPECIAL_ANIMATION_SECONDS, markHeroSpecialAnimation, sampleHeroAnimation } from './render/animation'
+import { createRenderAssets, drawFrame } from './render'
+import { createFakeCtx, fakeArtwork, fakeCanvasFactory } from './render/fakes'
 import { random, seeded, setRandom } from './math'
 import { BALANCE } from './config'
 import { JOB } from './constants'
@@ -103,6 +105,82 @@ it('keeps the ordinary Standard arrival warning and boss rotation across expedit
   } finally { localStorage.removeItem('eclipseSelectedRunMode') }
 })
 
+describe('ordinary Canvas basic projectile evidence', () => {
+  it('reports the actual Ranger arrow only on the combat-owned release tick', () => {
+    engine.selectHero('ranger')
+    engine.start()
+    const state = engine.state
+    const hero = state.hero!
+    const [target] = state.mobs
+    expect(target).toBeDefined()
+    state.mobs = [Object.assign(target!, { x: hero.x + 120, y: hero.y - 35, speed: 0, dmg: 0, ai: undefined })]
+    hero.attack = .010
+    expect(engine.testApi.heroCanvasBasicProjectiles).toBeUndefined()
+    engine.advance(.016)
+    expect(engine.testApi.heroCanvasBasicProjectiles).toHaveLength(1)
+    const [arrow] = engine.testApi.heroCanvasBasicProjectiles!
+    expect(arrow).toMatchObject({ kind: 'arrow', direction: 0 })
+    expect(Math.hypot(arrow!.vx, arrow!.vy)).toBeCloseTo(540)
+    expect(arrow!.x).toBeGreaterThan(hero.x)
+    expect(engine.testApi.heroCanvasBasicProjectiles).toEqual([arrow])
+    // A projectile already in flight, even a copy added by some separate
+    // weapon effect, must not masquerade as this tick's ordinary release.
+    engine.advance(.016)
+    expect(state.shots.some(s => s.kind === 'arrow')).toBe(true)
+    expect(engine.testApi.heroCanvasBasicProjectiles).toBeUndefined()
+    engine.goMenu()
+    expect(engine.testApi.heroCanvasBasicProjectiles).toBeUndefined()
+  })
+})
+
+describe('ordinary Canvas terminal heading', () => {
+  it.each([true, false])('carries the last painted body into real defeat (South native available: %s)', native => {
+    engine.selectHero('wizard')
+    engine.start()
+    const state = engine.state
+    const hero = state.hero!
+    const { ctx } = createFakeCtx()
+    const assets = createRenderAssets(fakeArtwork(true), fakeCanvasFactory().make)
+    assets.prefersReducedMotion = () => false
+    let painted: number | undefined
+    const warmDeath = vi.fn()
+    assets.canvasHeroReview = {
+      warm() {}, clear() {},
+      get lastPaintedDirection() { return painted },
+      primeTerminal: warmDeath,
+      draw(context, _hero, anim, _x, _y, _reduceFlashing, idleDirection) {
+        painted = anim.special ? anim.direction : anim.pose === 'idle' && native ? idleDirection : undefined
+        if (painted === undefined) return false
+        context.drawImage(document.createElement('canvas'), 0, 0)
+        return true
+      },
+    }
+    Object.assign(hero, { aimAngle: 0, vx: 150, vy: 0, moveAmount: 1, attack: 10 })
+    drawFrame(ctx, state, 1, assets)
+    markHeroSpecialAnimation(hero, state.worldClock)
+    Object.assign(hero, { vx: 0, vy: 160 })
+    state.worldClock += .1
+    drawFrame(ctx, state, 1, assets)
+    expect(engine.testApi.heroCanvasTerminalFacing).toEqual({ direction: 0, source: 'native' })
+    Object.assign(hero, { vx: 0, vy: 0, moveAmount: 0, hp: 1 })
+    state.worldClock += HERO_SPECIAL_ANIMATION_SECONDS
+    drawFrame(ctx, state, 1, assets)
+    const facing = { direction: native ? 2 : 0, source: native ? 'native' : 'sampled' }
+    expect(engine.testApi.heroCanvasTerminalFacing).toEqual(facing)
+    expect(warmDeath).toHaveBeenLastCalledWith('wizard', 'death', facing.direction)
+    expect(hero.aimAngle).toBe(0)
+    stageLethalPounce(state)
+    engine.advance(.016)
+    expect(engine.ui.ending).toBe('💀 冒險結束')
+    expect(engine.ui.resultCanvasPending).toBeFalsy()
+    // The fallback result paint cannot overwrite the pre-outcome heading.
+    drawFrame(ctx, state, 1, assets)
+    expect(engine.testApi.heroCanvasTerminalFacing).toEqual(facing)
+    engine.goMenu()
+    expect(engine.testApi.heroCanvasTerminalFacing).toBeUndefined()
+  })
+})
+
 describe('ordinary Canvas recoil evidence', () => {
   it('reports only a real active impact and reads the body heading without updating combat', () => {
     engine.selectHero('ranger')
@@ -119,6 +197,30 @@ describe('ordinary Canvas recoil evidence', () => {
     expect(hero.vy).toBe(-110)
     engine.state.worldClock += 1
     expect(engine.testApi.heroCanvasRecoil).toBeUndefined()
+  })
+})
+
+describe('ordinary Canvas spacing evidence', () => {
+  it('reports copies of live threats to DEV captures without changing the fight', () => {
+    expect(engine.testApi.heroCanvasSpacing).toBeUndefined()
+    engine.selectHero('ranger')
+    engine.start()
+    const [live, dead] = engine.state.mobs
+    expect(live).toBeDefined()
+    expect(dead).toBeDefined()
+    Object.assign(live!, { x: 180, y: 24, r: 18, hp: 20 })
+    Object.assign(dead!, { x: 181, y: 25, r: 18, hp: 0 })
+    const frame = engine.testApi.heroCanvasSpacing!
+    expect(frame.range).toBe(engine.state.hero!.range)
+    expect(frame.aiming).toBe(true)
+    expect(frame.targets).toContainEqual({ x: 180, y: 24, radius: 18 })
+    expect(frame.targets).not.toContainEqual({ x: 181, y: 25, radius: 18 })
+    const copy = frame.targets.find(t => t.x === 180 && t.y === 24)!
+    copy.x = 0
+    expect(live!.x).toBe(180)
+    expect(engine.testApi.heroCanvasSpacing?.targets).toContainEqual({ x: 180, y: 24, radius: 18 })
+    engine.goMenu()
+    expect(engine.testApi.heroCanvasSpacing).toBeUndefined()
   })
 })
 
@@ -1831,6 +1933,50 @@ describe('isolated Stage 06 Build Lab', () => {
 
 
 describe('active cast defers upgrade choices', () => {
+  it('collects XP from a real Knight Q kill but shows choices only after its cast and effect end', () => {
+    engine.selectHero('knight')
+    engine.selectRunMode('standard')
+    engine.start()
+    const s = engine.state, hero = s.hero!
+    const [victim] = s.mobs
+    expect(victim).toBeDefined()
+    s.mobs = [victim!]
+    s.events = []
+    s.stars = []
+    s.spawnT = 100
+    s.nextEventAt = Infinity
+    hero.xp = hero.need - 1
+    Object.assign(victim!, { x: hero.x + 10, y: hero.y, hp: 1, speed: 0 })
+    const killsBefore = s.kill, levelBefore = hero.level, castStart = s.time
+    const kind = 'hero-knight' as const
+    const effectId = 'combat-vfx:' + kind
+    const duration = COMBAT_FX_BY_KIND.get(kind)!.duration
+
+    expect(engine.activateHeroSpecial()).toBe(true)
+    expect(victim!.hp).toBe(0)
+    expect(s.kill).toBe(killsBefore + 1)
+    expect(s.stars).toHaveLength(1)
+    expect(hero.level).toBe(levelBefore)
+
+    engine.advance(.016)
+    expect(s.stars).toHaveLength(0)
+    expect(hero.level).toBe(levelBefore + 1)
+    expect(s.levelQueue).toBe(1)
+    expect(engine.ui.mode).toBe('play')
+    expect(engine.ui.upgrades).toHaveLength(0)
+    expect(sampleHeroAnimation(s, hero).pose).toBe('cast')
+
+    for (let i = 0; i < Math.ceil((duration + .3) / .033) && s.mode === 'play'; i++) {
+      expect(engine.ui.upgrades).toHaveLength(0)
+      engine.advance(.033)
+    }
+    expect(s.time - castStart).toBeGreaterThanOrEqual(HERO_SPECIAL_ANIMATION_SECONDS)
+    expect(s.content.effects.some(effect => effect.id === effectId)).toBe(false)
+    expect(sampleHeroAnimation(s, hero).pose).not.toBe('cast')
+    expect(engine.ui.mode).toBe('level')
+    expect(engine.ui.upgrades).toHaveLength(3)
+  })
+
   it.each(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'] as const)('finishes %s cast before showing accumulated XP choices', id => {
     engine.selectHero(id)
     engine.selectRunMode('standard')

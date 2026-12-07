@@ -19,9 +19,10 @@ import { BOSS_PHASE_PALETTE } from './audio/boss-phase-sample'
 import { createEs2AudioAdapter } from './audio/es2/adapter'
 import { difficultyScoreScene, trialScoreScene, mythicScoreScene, heroTrialScoreScene } from './audio/es2/score'
 import type { AudioSystem } from './audio/types'
-import { attack, damageHero, dash as heroDash, hit } from './combat'
+import { attack, damageHero, dash as heroDash, hit, previewBasicAttackAim } from './combat'
 import { clearHeroImpact, healthCriticalVersion, rollIncomingCritical, sampleHeroImpact } from './health-impact'
 import { isLowHealthDanger } from './low-health'
+import { peekBasicProjectilePaint, type BasicProjectilePaintReceipt } from './hero-rig-release'
 import { getFiringOrigin } from './weapon-geometry'
 import { BALANCE } from './config'
 import { countLivingEnemies, finishBossTiming, healHero } from './combat-telemetry'
@@ -75,6 +76,7 @@ import { ENEMY_DEFINITIONS, type FactionKind } from './content/enemies/definitio
 import { loadFactionDeathReviewArt, loadFactionVariantReviewArt, loadProductionFactionArt } from './render/es2/production-factions'
 import { directionalAnimationsEnabled, loadProductionHeroes } from './render/es2/production-heroes'
 import { HERO_SPECIAL_ANIMATION_SECONDS, markHeroSpecialAnimation, peekHeroBodyDirection, peekHeroSpecialVisualDirection, peekHeroVisualPose, readHeroSpecialAimDirection, sampleHeroAttackPrep, type HeroAnimation, type HeroPose } from './render/animation'
+import { peekHeroCanvasTerminalFacing, type HeroCanvasTerminalFacing } from './render/characters'
 import { createHeroTerminalPresentation, type TerminalPose } from './render/es4-hero-terminal-presentation'
 import { loadWorldRuntimeImages } from './render/es2/production-world'
 import { sceneIndexAt, setScene } from './scene'
@@ -180,6 +182,15 @@ export interface TestApi {
   readonly heroVisualPose?: HeroPose
   /** DEV read-only evidence; distinguish the actor heading and live recoil clock from invulnerability. */
   readonly heroCanvasRecoil?: { readonly direction: number; readonly phase: number }
+  /** DEV-only last living body heading, frozen once the run has settled. */
+  readonly heroCanvasTerminalFacing?: HeroCanvasTerminalFacing
+  readonly heroCanvasBasicProjectiles?: readonly BasicProjectilePaintReceipt[]
+  readonly heroCanvasSpacing?: {
+    range: number
+    aiming: boolean
+    pose: HeroPose
+    targets: readonly { x: number; y: number; radius: number }[]
+  }
   readonly heroSpecialAimDirection?: number
   readonly heroSpecialCanvasReady?: boolean
   readonly heroSpecialVisualDirection?: number
@@ -652,6 +663,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     bosses ? nextTimedBoss(s) : null, objectiveRuntime?.nextEndlessBossAt() ?? null)
   let worldEvents: LiveWorldEvents | null = null
   let ending = false
+  let settledCanvasFacing: HeroCanvasTerminalFacing | undefined
   let lastCritical = false
 
   function wakeAudio(): void {
@@ -1017,11 +1029,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     const outcome = win ? 'victory' : 'defeat'
     // Enter results and release the adaptive battle score before selecting the
     // terminal theme. Start its first scheduling pass without waiting for rendering.
+    if (import.meta.env.DEV) settledCanvasFacing = h && !disposableReview ? peekHeroCanvasTerminalFacing(h) : undefined
     screen('result')
     if (import.meta.env.DEV && h && !disposableReview && !presentationPolicy?.reduceMotion &&
         !ui.settingsOpen && (win || h.hp <= 0)) {
       const pose: TerminalPose = win ? 'victory' : 'death'
-      const direction = peekHeroBodyDirection(h)
+      const direction = settledCanvasFacing?.direction ?? peekHeroBodyDirection(h)
       const ready = liveCanvasHeroReview?.prepareTerminal?.(s.heroId, pose, direction)
       if (terminalPresentation?.begin(h, pose, direction, ready)) ui.resultCanvasPending = true
     }
@@ -2167,6 +2180,39 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       stageShowcaseBoss(phase, qaBossId)
     },
   }
+
+  // Define a lazy read-only test snapshot only in DEV, not on the production
+  // API. Eager object spreads would sample before a hero enters Battle.
+  if (import.meta.env.DEV) Object.defineProperty(testApi, 'heroCanvasBasicProjectiles', {
+    get(): TestApi['heroCanvasBasicProjectiles'] {
+      return s.mode === 'play' && !ui.worldEventChoice && s.hero &&
+        peekHeroSpecialVisualDirection(s, s.hero) === undefined
+        ? peekBasicProjectilePaint(s.hero, s.worldClock) : undefined
+    },
+  })
+  if (import.meta.env.DEV) Object.defineProperty(testApi, 'heroCanvasTerminalFacing', {
+    get(): TestApi['heroCanvasTerminalFacing'] {
+      if (s.mode === 'result') return settledCanvasFacing && { ...settledCanvasFacing }
+      return s.mode === 'play' && s.hero ? peekHeroCanvasTerminalFacing(s.hero) : undefined
+    },
+  })
+  if (import.meta.env.DEV) Object.defineProperty(testApi, 'heroCanvasSpacing', {
+    get(): TestApi['heroCanvasSpacing'] {
+      const h = s.hero
+      if (!h || s.mode !== 'play') return undefined
+      const targets: { x: number; y: number; radius: number }[] = []
+      for (const mob of s.mobs)
+        if (mob.hp > 0) targets.push({ x: mob.x, y: mob.y, radius: mob.r })
+      for (const mob of factions?.runtime.enemies ?? [])
+        if (mob.hp > 0) targets.push({ x: mob.x, y: mob.y, radius: mob.radius })
+      return {
+        range: h.range,
+        aiming: previewBasicAttackAim(s, h, factions ?? undefined) !== undefined,
+        pose: peekHeroVisualPose(s, h),
+        targets: targets.sort((a,b) => (a.x-h.x)**2+(a.y-h.y)**2 - ((b.x-h.x)**2+(b.y-h.y)**2)).slice(0,24),
+      }
+    },
+  })
 
   function stageShowcaseBoss(phase: 1 | 2 | 3, qaBossId: BossId | null): Mob | undefined {
     const hero = s.hero

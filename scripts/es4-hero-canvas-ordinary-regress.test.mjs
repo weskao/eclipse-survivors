@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { failedCasesForReplay, planOrdinaryCases, plainBattleUrl, readCommittedClips } from './es4-hero-canvas-ordinary-regress.mjs'
+import { IdleGameplayInterruption, chooseIdleSpacing, shouldRetryIdleExpedition } from './es4-hero-canvas-idle-approach.mjs'
 
 function clip(hero, pose, heading, count) {
   return { path: `${hero}/${pose}-${heading}`, data: {
@@ -37,9 +38,14 @@ test('labels unimplemented ordinary runners and never substitutes a different he
   const cases = planOrdinaryCases([clip('wizard','idle','ne',8),clip('wizard','q','ne',12),
     clip('wizard','death','s',8),clip('wizard','victory','s',8),clip('ranger','basic','s',12),
     clip('knight','dash','n',6)])
-  assert.equal(cases.filter(x=>x.skip).length, 3)
+  assert.equal(cases.filter(x=>x.skip).length, 1)
   const dash = cases.find(e => e.action === 'dash')
   const death = cases.find(e => e.action === 'death')
+  const basic = cases.find(e => e.action === 'basic')
+  assert.equal(basic.env.ES4_CANVAS_BASIC_HERO,'ranger')
+  assert.equal(basic.env.ES4_CANVAS_BASIC_DIRECTION,'s')
+  assert.match(basic.script,/es4-hero-canvas-basic-browser/)
+  assert.match(basic.manifest,/ranger\/basic-s/)
   const q = cases.find(e => e.action === 'q')
   assert.equal(dash.env.ES4_CANVAS_DASH_DIRECTION,'n')
   assert.equal(death.env.ES4_CANVAS_DEATH_HERO,'wizard')
@@ -48,6 +54,10 @@ test('labels unimplemented ordinary runners and never substitutes a different he
   assert.equal(q.env.ES4_CANVAS_Q_HERO,'wizard')
   assert.equal(q.env.ES4_CANVAS_Q_DIRECTION,'ne')
   assert.match(q.manifest,/q-ne/)
+  const idle = cases.find(e => e.action === 'idle')
+  assert.equal(idle.env.ES4_CANVAS_IDLE_DIRECTION,'ne')
+  assert.equal(idle.env.ES4_CANVAS_IDLE_ROUTE,'spacing')
+  assert.match(idle.manifest,/idle-ne/)
   assert.throws(() => planOrdinaryCases([clip('ranger','dash','s',7)]),/Invalid authored case/)
   assert.throws(() => planOrdinaryCases([clip('ranger','dash','s',6),clip('ranger','dash','s',6)]),/Duplicate/)
 })
@@ -71,4 +81,52 @@ test('failed retries resolve the latest exact case, not old sources or passed ev
   assert.throws(() => failedCasesForReplay(cases, { ...old, url: old.url + '?es4HeroRigQa=1' }), /ordinary Battle/)
   assert.throws(() => failedCasesForReplay(cases, { ...old, results: [old.results[0], old.results[0]] }), /Duplicate failed/)
   assert.throws(() => failedCasesForReplay(cases, { ...old, results: [{ ...old.results[0], direction:'nw2' }] }), /exact Battle case/)
+})
+
+test('every roster role and exact heading resolves to its own native basic proof', () => {
+  const fixtures = [
+    clip('knight','basic','s',12), clip('knight','basic','w',12), clip('ranger','basic','ne',12),
+    clip('wizard','basic','n',12), clip('shadowblade','basic','se',12),
+    clip('spirit-summoner','basic','sw',12), clip('crimson-paladin','basic','e',12),
+  ]
+  const cases = planOrdinaryCases(fixtures)
+  assert.equal(cases.length, fixtures.length)
+  for (const entry of cases) {
+    assert.equal(entry.skip, undefined)
+    assert.equal(entry.env.ES4_CANVAS_BASIC_HERO, entry.hero)
+    assert.equal(entry.env.ES4_CANVAS_BASIC_DIRECTION, entry.direction)
+    assert.ok(entry.manifest.endsWith('/'+entry.hero+'/basic-'+entry.direction+'/manifest.json'))
+    assert.equal(entry.script.includes('knight-basic'), entry.hero === 'knight' && entry.direction === 's')
+  }
+})
+
+test('quiet-spacing rehearsal uses copied threat geometry and never invents an idle draw', () => {
+  const hero = { x:0, y:0 }
+  const live = { range:430, aiming:true, targets:[{ x:-100, y:0, radius:18 }] }
+  const before = JSON.stringify(live)
+  const plan = chooseIdleSpacing(hero,live,7)
+  assert.equal(plan.quiet,false)
+  assert.equal(plan.route.dx,1)
+  assert.equal(plan.route.dy,0)
+  assert.equal(JSON.stringify(live),before)
+  assert.equal(chooseIdleSpacing(hero,{range:430,aiming:false,targets:[]},8).quiet,true)
+  assert.equal(chooseIdleSpacing(hero,{range:430,aiming:true,targets:[]},8).quiet,false)
+  assert.equal(chooseIdleSpacing(hero,null,8),null)
+})
+
+test('a nominally clear spot is not quiet when the required turn walks into attack range', () => {
+  const pos = { x:0, y:0 }
+  const geometry = { range:100, aiming:false, targets:[{ x:0, y:200, radius:10 }] }
+  assert.equal(chooseIdleSpacing(pos,geometry,8,75,[0,-1]).quiet,true)
+  assert.equal(chooseIdleSpacing(pos,geometry,8,75,[0,1]).quiet,false)
+})
+
+test('ordinary idle retries only genuine interruptions, only once and never after browser errors', () => {
+  const failure = new IdleGameplayInterruption('crowd remained in range')
+  const first = { failure, pageErrorCount:0, attempt:1, limit:2 }
+  assert.equal(shouldRetryIdleExpedition(first),true)
+  assert.equal(shouldRetryIdleExpedition({ ...first, limit:1 }),false)
+  assert.equal(shouldRetryIdleExpedition({ ...first, attempt:2 }),false)
+  assert.equal(shouldRetryIdleExpedition({ ...first, pageErrorCount:1 }),false)
+  assert.equal(shouldRetryIdleExpedition({ ...first, failure:new Error('crop does not match manifest') }),false)
 })

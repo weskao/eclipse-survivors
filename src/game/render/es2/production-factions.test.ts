@@ -461,6 +461,36 @@ it('shares one in-flight review texture load across concurrent requests for the 
   }
 })
 
+it('limits concurrent faction defeat atlas decodes to two while preloading all candidates', async () => {
+  const art = loadProductionFactionArt(() => ({ src: '' }) as HTMLImageElement)
+  let active = 0, peak = 0
+  const release: Array<() => void> = []
+  const makeDeath = vi.fn(() => ({
+    ...loaded(1254, 1254),
+    src: '',
+    async decode() {
+      active++
+      peak = Math.max(active, peak)
+      await new Promise<void>(resolve => { release.push(resolve) })
+      active--
+    },
+  }) as HTMLImageElement)
+  const loading = loadFactionDeathReviewArt(art, makeDeath)
+  try {
+    await vi.waitFor(() => expect(release.length).toBeGreaterThanOrEqual(2))
+    for (let completed = 0; completed < 10; completed++) {
+      await vi.waitFor(() => expect(release.length).toBeGreaterThan(0))
+      release.shift()!()
+    }
+    await loading
+    expect(peak).toBe(2)
+    expect(makeDeath).toHaveBeenCalledTimes(10)
+    expect(Object.values(art).every(pair => pair.death)).toBe(true)
+  } finally {
+    for (const finish of release.splice(0)) finish()
+  }
+})
+
 it('keeps all healthy death textures if one fails decoding or returns an invalid atlas', async () => {
   const art = loadProductionFactionArt(() => ({ src: '' }) as HTMLImageElement)
   let recovered = false

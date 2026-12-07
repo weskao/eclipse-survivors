@@ -61,11 +61,15 @@ is separate and cannot stand in for the Battle actor.
 
 For an authored death, `scripts/es4-hero-canvas-death-browser.mjs` drives a
 real Battle loss through the plain entry page, with no HP or facing injection.
-Set `ES4_CANVAS_DEATH_HERO` and `ES4_CANVAS_DEATH_DIRECTION`. An unobserved
-heading fails instead of crediting a different clip. Capture requires the same
-source page, body dimensions and planted anchor, with all eight consecutive
-cels in view before the result overlay. `ES4_CANVAS_DEATH_STOCK=1` instead
-checks that a normal loss with no authored body reveals its result immediately.
+Set `ES4_CANVAS_DEATH_HERO` and `ES4_CANVAS_DEATH_DIRECTION`. Directional
+input lines up with live enemies, but only the last living body's observed
+heading and the matching settled heading can prove the request. Terminal art
+uses the exact whole body that painted, with the ordinary sampled heading as
+the fallback when no intact frame painted. Neither source changes aim or
+damage. Capture requires the same source page, body dimensions and planted
+anchor, with all eight consecutive cels visible before the result overlay.
+`ES4_CANVAS_DEATH_STOCK=1` instead checks that a normal loss with no authored
+body reveals its result immediately.
 That stock check never emits an animation progress record.
 
 Run `python scripts/es4_hero_canvas_pack_audit.py` (Python with Pillow) to
@@ -83,7 +87,9 @@ substitute for actual ordinary browser playback and visual acceptance.
 After short travel or a cast, the renderer can reuse one exact-facing idle
 clip, including an already-requested decode that stayed within budget. An
 active motion set can evict retained idle frames or speculative terminal
-pages before requesting its own images.
+pages before requesting its own images. Deliberate travel can also warm a
+matching future neutral body once per exact heading when memory has room;
+a warm neutral body never replaces a real cast, strike or impact.
 A deliberate travel turn during any actual shot, dash, cast or recoil is
 remembered for the next idle pose. The visible action retains its own aim,
 direction, cooldown and already selected source set. The 24 MiB decoded review cap
@@ -134,6 +140,16 @@ plain local Battle entry to run sequentially. Select smaller batches with
 `--heroes`, `--actions`, or `--directions`. Unsupported routes and failing
 recordings are explicit; the report is evidence, not formal art approval.
 
+For an idle recheck, set `ES4_CANVAS_IDLE_DIRECTION`, and use
+`ES4_CANVAS_IDLE_ROUTE=spacing` for ranged heroes whose live auto-attacks
+interrupt neutral animation. The probe only reads live threat spacing to
+choose normal movement, dash and Q inputs, handles real visible rewards,
+and never edits actor positions, enemies, phase clocks or damage.
+Optional `ES4_CANVAS_IDLE_EXPEDITION=standard` selects the actual expedition
+through its menu; `ES4_CANVAS_IDLE_PROFILE=portrait` and
+`ES4_CANVAS_IDLE_WIDE_PORTRAIT=1` narrow a retry to a real portrait
+viewport. The separate profile alone does not constitute two-profile proof.
+
 ### Source sheet preflight
 
 Run `scripts/es4_hero_canvas_audit.py` with Pillow before packing, supplying the
@@ -156,6 +172,17 @@ and coordinates are relative to the unscaled source cell. Point `--baseline`
 at this hero's byte-bound original Battle manifest. Reject wrong source grids,
 duplicate cells, clipped crops, and action-specific decoded costs before
 encoding. The helper does not choose a pose, retouch art, or move an anchor.
+
+
+When the planted sole is difficult to locate on the original storyboard,
+make a separate 1:1 coordinate sheet:
+```sh
+python scripts/es4_hero_canvas_anchor_guide.py source.png anchor-guide.png --columns 3 --rows 2
+```
+For a second sheet or an existing set of measurements, use `--sheet-index`
+and `--marks` with the same ordered anchor JSON. The guide labels raw pixels;
+it never picks or changes a foot anchor. Do not pass the guide itself to the
+recipe or packer.
 
 Use `scripts/es4_hero_canvas_scale_preview.py` to render the candidate
 recipe against a committed canonical manifest on a shared 1× CSS ground
@@ -180,8 +207,9 @@ render or serve as a visual source for these new frames.
 The review manifests live under `docs/art-review/es4-hero-canvas`. Page
 dimensions and decoded memory are bounded before load; hero switching and
 leaving Battle release the selected pages. The reversible source packer
-`scripts/es4_hero_canvas_pack.py` uses official lossless cwebp, verifies decoded
-RGBA against the staged pixels, and keeps page/crop hashes, measured anchors,
+`scripts/es4_hero_canvas_pack.py` prefers lossless cwebp and uses Pillow's exact
+lossless WebP encoder if cwebp is unavailable. Both encoders must decode back
+to the exact staged RGBA bytes, including transparent RGB. The packer records page/crop hashes, measured anchors,
 and the canonical portrait hash. Matte pixels outside the approved visible
 crop are not packed. Each file is `QA_PENDING`; no release-catalog or
 canonical-portrait change is included.
@@ -453,6 +481,14 @@ ribbon; the first contact cel does not precede the actual strike. Run
 `scripts/es4-hero-canvas-knight-basic-browser.mjs` against plain `make dev` to
 verify the connected preparation, actual ribbon, and recovery in both
 layouts. This is not a physical-device or release-approval result.
+
+Other native basic packs use `scripts/es4-hero-canvas-basic-browser.mjs`
+with `ES4_CANVAS_BASIC_HERO` and `ES4_CANVAS_BASIC_DIRECTION`. It binds the
+exact authored source and checks a visible preparation-to-contact-to-recovery
+sequence against the ordinary strike clock. The Knight also requires a real,
+same-contact sword ribbon. Selecting a role or heading with no authored
+source never produces proof. Preserve the existing narrower Knight South
+entry as a known regression check.
 
 Knight's Southeast hurt is independent of the South clip. Four complete
 drawings keep the original steel armor, blue cape, sword hand, and leading

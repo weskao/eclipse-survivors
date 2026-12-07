@@ -11,7 +11,7 @@ import { sampleHeroImpact } from '../health-impact'
 import { applyBossBodyPose, applyEnemyDeathPose, applyEnemyPose, applyEnemyRecoil, enemyWeight } from './enemy-motion'
 import type { Artwork } from '../art'
 import type { GameState, Hero, Mob } from '../types'
-import { aimNativePreparation, observedAimDirection, observedTravelDirection, sampleHeroAnimation, type HeroAnimation } from './animation'
+import { aimNativePreparation, observedAimDirection, observedTravelDirection, peekHeroBodyDirection, sampleHeroAnimation, type HeroAnimation } from './animation'
 import { getFiringOrigin } from '../weapon-geometry'
 import { sampleWeaponRig } from './weapon-rig'
 import { gaitPoint, sampleGait, type GaitPoint } from './gait'
@@ -263,6 +263,17 @@ export function characterOutsideViewport(x: number, y: number, W: number, H: num
 // Track deliberate motion only; a hidden auto-aim update should not rotate
 // a neutral whole-frame body away from the heading the player just chose.
 const canvasTravelHeading = import.meta.env.DEV ? new WeakMap<Hero, number>() : undefined
+const canvasPaintedHeading = import.meta.env.DEV ? new WeakMap<Hero, number>() : undefined
+
+export type HeroCanvasTerminalFacing = { readonly direction: number; readonly source: 'native' | 'sampled' }
+
+/** Keep terminal art continuous with the body that painted, not with hidden aim or damage. */
+export function peekHeroCanvasTerminalFacing(hero: Hero): HeroCanvasTerminalFacing {
+  const native = canvasPaintedHeading?.get(hero)
+  return native === undefined
+    ? { direction: peekHeroBodyDirection(hero), source: 'sampled' }
+    : { direction: native, source: 'native' }
+}
 
 export function drawCharacter(
   ctx: Ctx2D, s: GameState, art: Artwork, sprites: Record<string, HTMLCanvasElement>,
@@ -341,12 +352,6 @@ export function drawCharacter(
     if (hurt.progress < .5 && typeof ctx.filter === 'string') ctx.filter = 'sepia(.55) saturate(2.2) hue-rotate(320deg) brightness(1.2)'
   }
   if (import.meta.env.DEV && hero && anim && canvasHeroReview) {
-    // Pending idle art must not hide the bow/charge telegraph for a real target.
-    if (s.mode === 'play' && hero.hp > 0 && hero.hp <= hero.max * .38) {
-      // Opportunistic only; live motion always owns Canvas image capacity.
-      // The last drawn heading still selects the genuine terminal clip.
-      canvasHeroReview.primeTerminal?.(s.heroId, 'death', anim.direction)
-    }
     const ordinaryTravelPose = !anim.special &&
       (anim.pose === 'run' || anim.pose === 'attack' || anim.pose === 'cast')
     if (s.mode === 'play' && hero.moveAmount > .15 &&
@@ -362,6 +367,7 @@ export function drawCharacter(
           canvasHeroReview.primeHurt?.(s.heroId, travel)
           if (anim.pose === 'run') canvasHeroReview.primeDash?.(s.heroId, travel)
         }
+        canvasHeroReview.primeIdle?.(s.heroId, travel)
       }
     }
     const dashDirection = s.mode === 'play' && anim.pose === 'dash'
@@ -384,13 +390,26 @@ export function drawCharacter(
       basic = { stage: 'strike', remaining: hero.strike, direction: anim.direction }
     }
     const idleHeading = anim.pose === 'idle' ? canvasTravelHeading?.get(hero) : undefined
-    if (preparing && !basic) canvasHeroReview.interruptBasic?.()
-    else if (canvasHeroReview.draw(ctx, s.heroId, anim, 0, 0, reduceFlashing, idleHeading, hurt?.progress, dashDirection, basic)) {
+    const legacyPreparation = preparing && !basic
+    if (legacyPreparation) canvasHeroReview.interruptBasic?.()
+    const nativePainted = !legacyPreparation &&
+      canvasHeroReview.draw(ctx, s.heroId, anim, 0, 0, reduceFlashing, idleHeading, hurt?.progress, dashDirection, basic)
+    if (s.mode === 'play' && hero.hp > 0) {
+      const direction = nativePainted ? canvasHeroReview.lastPaintedDirection : undefined
+      if (direction === undefined) canvasPaintedHeading?.delete(hero)
+      else canvasPaintedHeading?.set(hero, direction)
+      // Terminal preload must follow the visible body and yield to live motion.
+      if (hero.hp <= hero.max * .38)
+        canvasHeroReview.primeTerminal?.(s.heroId, 'death', direction ?? anim.direction)
+    }
+    if (nativePainted) {
       if (terminal) terminalPresentation?.painted(hero, terminal)
       ctx.restore()
       return
     }
   }
+  if (import.meta.env.DEV && hero && s.mode === 'play' && !canvasHeroReview)
+    canvasPaintedHeading?.delete(hero)
   if (hero && anim && !reducedMotion && skeleton) {
     const rigAnim = anim.actionPhase === undefined ? anim
       : aimNativePreparation(anim, previewBasicAttackAim(s, hero, factions))

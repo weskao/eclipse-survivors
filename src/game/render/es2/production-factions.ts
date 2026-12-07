@@ -106,6 +106,7 @@ const factionDeathReviewLoaders = import.meta.env.DEV
 // needs a cache entry. A failed asset can be retried explicitly without
 // re-decoding the rest or retaining released renderers.
 const factionDeathReviewPending = new WeakMap<FactionArtwork, Promise<void>>()
+const FACTION_DEATH_DECODE_LIMIT = 2
 
 export async function loadFactionDeathReviewArt(
   art: FactionArtwork, makeImage: () => HTMLImageElement = () => new Image(),
@@ -113,7 +114,8 @@ export async function loadFactionDeathReviewArt(
   if (!import.meta.env.DEV) return
   const pending = factionDeathReviewPending.get(art)
   if (pending) return pending
-  const loading = Promise.all((Object.keys(ENEMY_DEFINITIONS) as FactionKind[]).map(async kind => {
+  const kinds = Object.keys(ENEMY_DEFINITIONS) as FactionKind[]
+  const loadKind = async (kind: FactionKind): Promise<void> => {
     const pair = art[kind]
     if (pair.death) return
     const original = factionDeathReviewLoaders['../../../assets/es3/production/enemies/candidates/faction-death-batch-02/' + kind + '-death-candidate@3x.webp']
@@ -135,6 +137,12 @@ export async function loadFactionDeathReviewArt(
         }
       } catch { /* Try the original atlas or keep the same-species fallback. */ }
     }
+  }
+  // Keep warm-up ahead of combat, but do not start all large atlas decodes
+  // alongside the first Battle render. A fallback attempt keeps the same slot.
+  let next = 0
+  const loading = Promise.all(Array.from({ length: FACTION_DEATH_DECODE_LIMIT }, async () => {
+    while (next < kinds.length) await loadKind(kinds[next++]!)
   })).then(() => {})
   factionDeathReviewPending.set(art, loading)
   try {
