@@ -419,8 +419,10 @@ export function drawCharacter(
       if (direction === undefined) canvasPaintedHeading?.delete(hero)
       else canvasPaintedHeading?.set(hero, direction)
       // Terminal preload must follow the visible body and yield to live motion.
-      if (hero.hp <= hero.max * .38)
-        canvasHeroReview.primeTerminal?.(s.heroId, 'death', direction ?? anim.direction)
+      if (hero.hp <= hero.max * .50) {
+        if (canvasHeroReview.primeLikelyDeath) canvasHeroReview.primeLikelyDeath(s.heroId, direction ?? anim.direction)
+        else canvasHeroReview.primeTerminal?.(s.heroId, 'death', direction ?? anim.direction)
+      }
     }
     if (nativePainted) {
       if (terminal) terminalPresentation?.painted(hero, terminal)

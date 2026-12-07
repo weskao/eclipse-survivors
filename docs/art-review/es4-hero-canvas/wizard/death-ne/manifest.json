@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "wizard",
+  "pose": "death",
+  "direction": 7,
+  "scale": 0.263,
+  "canonicalBattleArtSHA256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+  "decodedRGBABytes": 6485776,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 740,
+      "height": 541,
+      "sha256": "252ec9537f5e7b91f471014b7571e0bf5ce19d5536246e30cca3c8f692e84c38"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 840,
+      "height": 509,
+      "sha256": "adf73fd0e1bc15c3c7b3c9f49abdcbed9cfb81ded701c2dd9cd5daa9efe571ed"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 894,
+      "height": 436,
+      "sha256": "2bb98223cd7884177f6b8566d99305bd6a32db5b7b825f1988040719822247b5"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 980,
+      "height": 412,
+      "sha256": "db9a2be7c5f7b7da633c95581d93b6dacbd060f3f4279b1c89a057b45f2b1e44"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        354,
+        537
+      ],
+      "anchor": [
+        223,
+        528
+      ],
+      "provenance": {
+        "sourceFile": "wizard-ne-death-1-original.png",
+        "sourceSHA256": "b490094483a53449a0d78d25a288d79103d8b95ff832f79b39ca7d86a6753ed8",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          117,
+          21,
+          354,
+          537
+        ],
+        "paintedSHA256": "a967dccf824425341aff793b0cc2092e7f3320c12df585181364388dc5084b48"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        358,
+        2,
+        380,
+        508
+      ],
+      "anchor": [
+        228,
+        494
+      ],
+      "provenance": {
+        "sourceFile": "wizard-ne-death-1-original.png",
+        "sourceSHA256": "b490094483a53449a0d78d25a288d79103d8b95ff832f79b39ca7d86a6753ed8",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          721,
+          48,
+          380,
+          508
+        ],
+        "paintedSHA256": "2a86e4cb5d28df1a39ae0f25785f4d5d41ce42aab4b5e934d78d01b1fab1a420"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        404,
+        505
+      ],
+      "anchor": [
+        256,
+        465
+      ],
+      "provenance": {
+        "sourceFile": "wizard-ne-death-1-original.png",
+        "sourceSHA256": "b490094483a53449a0d78d25a288d79103d8b95ff832f79b39ca7d86a6753ed8",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          72,
+          685,
+          404,
+          505
+        ],
+        "paintedSHA256": "377562bb1814058e1ad60412e575db51bc8b25718ae407455d454929971c145c"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        408,
+        2,
+        430,
+        447
+      ],
+      "anchor": [
+        278,
+        412
+      ],
+      "provenance": {
+        "sourceFile": "wizard-ne-death-2-original.png",
+        "sourceSHA256": "776fd83af34799161d95f174a4f779b9ab5808459ae54be6dadee11b1ab614dc",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          75,
+          119,
+          430,
+          447
+        ],
+        "paintedSHA256": "37cc1637b0a2c0a7798c9b700102d179f0c29830b2e1de4779e6b9ee313fe6e9"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        433,
+        432
+      ],
+      "anchor": [
+        300,
+        398
+      ],
+      "provenance": {
+        "sourceFile": "wizard-ne-death-1-original.png",
+        "sourceSHA256": "b490094483a53449a0d78d25a288d79103d8b95ff832f79b39ca7d86a6753ed8",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          672,
+          734,
+          433,
+          432
+        ],
+        "paintedSHA256": "4fe3cf40626c0dcef05f4947efd932169df669913db27d5511d2cb5944132a23"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        437,
+        2,
+        455,
+        420
+      ],
+      "anchor": [
+        295,
+        388
+      ],
+      "provenance": {
+        "sourceFile": "wizard-ne-death-2-original.png",
+        "sourceSHA256": "776fd83af34799161d95f174a4f779b9ab5808459ae54be6dadee11b1ab614dc",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          678,
+          145,
+          455,
+          420
+        ],
+        "paintedSHA256": "8794ddcce1829448d282fdb1a46499ac19275e2b590830d3afbd6be38aac2e63"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        473,
+        408
+      ],
+      "anchor": [
+        282,
+        380
+      ],
+      "provenance": {
+        "sourceFile": "wizard-ne-death-2-original.png",
+        "sourceSHA256": "776fd83af34799161d95f174a4f779b9ab5808459ae54be6dadee11b1ab614dc",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          51,
+          773,
+          473,
+          408
+        ],
+        "paintedSHA256": "57b2a7d9b52fe6074cc36f6eceda67fd849dce0a195ba9b97b310af5091f0231"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        477,
+        2,
+        501,
+        366
+      ],
+      "anchor": [
+        312,
+        344
+      ],
+      "provenance": {
+        "sourceFile": "wizard-ne-death-2-original.png",
+        "sourceSHA256": "776fd83af34799161d95f174a4f779b9ab5808459ae54be6dadee11b1ab614dc",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          654,
+          805,
+          501,
+          366
+        ],
+        "paintedSHA256": "06e11dd6c886d63f9523b4413623696df9e8308544ba24b1cab502819523fd9c"
+      }
+    }
+  ]
+}

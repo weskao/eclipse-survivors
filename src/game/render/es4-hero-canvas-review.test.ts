@@ -26,6 +26,32 @@ function deferred<T>() {
 const settle = () => new Promise<void>(resolve => setTimeout(resolve, 0))
 
 describe('DEV exact whole-frame Canvas review', () => {
+  it('warms a uniquely available loss early but never substitutes the wrong settled facing', async () => {
+    const loadManifest = vi.fn(async () => ({ ...manifest(), pose: 'death', direction: 2 }))
+    const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage() },
+      { terminal: [{ heroId: 'wizard', pose: 'death', direction: 2 }] })
+    review.primeLikelyDeath?.('ranger', 0)
+    expect(loadManifest).not.toHaveBeenCalled()
+    review.primeLikelyDeath?.('wizard', 0)
+    await settle()
+    expect(loadManifest).toHaveBeenCalledExactlyOnceWith(
+      '/docs/art-review/es4-hero-canvas/wizard/death-s/manifest.json', expect.any(AbortSignal))
+    expect(review.prepareTerminal?.('wizard', 'death', 0)).toBeUndefined()
+    expect(review.prepareTerminal?.('wizard', 'death', 2)?.()).toBe('ready')
+    expect(loadManifest).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not guess a direction when multiple defeat paintings are registered', () => {
+    const loadManifest = vi.fn(async () => null)
+    const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage() },
+      { terminal: [{ heroId: 'wizard', pose: 'death', direction: 2 }, { heroId: 'wizard', pose: 'death', direction: 4 }] })
+    review.primeLikelyDeath?.('wizard', 0)
+    expect(loadManifest).not.toHaveBeenCalled()
+    review.primeLikelyDeath?.('wizard', 4)
+    expect(loadManifest).toHaveBeenCalledExactlyOnceWith(
+      '/docs/art-review/es4-hero-canvas/wizard/death-w/manifest.json', expect.any(AbortSignal))
+  })
+
   it('decodes only exact terminal registrations, never plays legacy result pose samples, and releases the lane', async () => {
     const loadManifest = vi.fn(async () => ({ ...manifest(), pose: 'death', direction: 5 }))
     const a = deferred<HTMLImageElement>(), b = deferred<HTMLImageElement>()

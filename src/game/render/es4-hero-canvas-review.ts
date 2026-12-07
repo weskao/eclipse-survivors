@@ -123,7 +123,9 @@ const pageName = /^page-(?:0|[1-9][0-9]{0,2})\.webp$/
 export type TerminalCanvasClip = { readonly heroId: HeroId; readonly pose: TerminalPose; readonly direction: number }
 // Populate after measuring intact, native terminal cels. An absent registration
 // does not start IO and never hides the ordinary result panel.
-const authoredTerminalClips: readonly TerminalCanvasClip[] = []
+const authoredTerminalClips: readonly TerminalCanvasClip[] = [
+  { heroId: 'wizard', pose: 'death', direction: northeast },
+]
 
 export type NativeBasicObservation =
   | { stage: 'prep'; remaining: number; direction?: number; duration?: number; afterFastRecovery?: true }
@@ -147,6 +149,8 @@ export interface HeroCanvasReview {
   interruptBasic?(): void
   /** Preload a terminal action using only otherwise unused Canvas memory. */
   primeTerminal?(heroId: HeroId, pose: TerminalPose, direction: number): void
+  /** Warm the exact or sole known defeat body without deciding the real result direction. */
+  primeLikelyDeath?(heroId: HeroId, direction: number): void
   /** Called only after a genuine outcome and for the last visible body heading. */
   prepareTerminal?(heroId: HeroId, pose: TerminalPose, direction: number): TerminalReadiness | undefined
   /** Exact visible octant of the most recent successful draw; undefined on failure. */
@@ -518,6 +522,17 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     return dashReadyLane
   }
 
+  function primeTerminal(heroId: HeroId, pose: TerminalPose, direction: number): void {
+    const spec = terminalSpec(heroId, pose, direction)
+    if (!spec || warmTerminal?.heroId === heroId && warmTerminal.spec.folder === spec.folder) return
+    clearWarm()
+    const controller = new AbortController()
+    const manifest = io.loadManifest(folder(heroId, spec) + 'manifest.json', controller.signal).catch(() => undefined)
+    const selection: Selection = { heroId, spec }
+    warmTerminal = { heroId, spec, controller, manifest, selection }
+    load(selection, warmTerminal)
+  }
+
   return {
     clear,
     hasBasicClip(heroId, direction) {
@@ -525,15 +540,14 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
       return direction === undefined ? !!facings?.size : !!facings?.has(direction)
     },
     interruptBasic() { currentBasic = undefined },
-    primeTerminal(heroId, pose, direction) {
-      const spec = terminalSpec(heroId, pose, direction)
-      if (!spec || warmTerminal?.heroId === heroId && warmTerminal.spec.folder === spec.folder) return
-      clearWarm()
-      const controller = new AbortController()
-      const manifest = io.loadManifest(folder(heroId, spec) + 'manifest.json', controller.signal).catch(() => undefined)
-      const selection: Selection = { heroId, spec }
-      warmTerminal = { heroId, spec, controller, manifest, selection }
-      load(selection, warmTerminal)
+    primeTerminal,
+    primeLikelyDeath(heroId, direction) {
+      if (terminalSpec(heroId, 'death', direction)) {
+        primeTerminal(heroId, 'death', direction)
+        return
+      }
+      const candidates = terminalClips.filter(clip => clip.heroId === heroId && clip.pose === 'death')
+      if (candidates.length === 1) primeTerminal(heroId, 'death', candidates[0]!.direction)
     },
     prepareTerminal(heroId, pose, direction) {
       const spec = terminalSpec(heroId, pose, direction)

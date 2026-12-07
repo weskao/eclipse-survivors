@@ -169,7 +169,8 @@ describe('authored Canvas Battle source manifests', () => {
     const base = 'docs/art-review/es4-hero-canvas'
     const fixturePaths = new Set(paths.map(([hero, pose, slug]) => `${hero}/${pose}-${slug}`))
     for (const [hero, slug] of basicPaths) fixturePaths.add(`${hero}/basic-${slug}`)
-    expect(fixturePaths.size).toBe(paths.length + basicPaths.length)
+    fixturePaths.add('wizard/death-ne')
+    expect(fixturePaths.size).toBe(paths.length + basicPaths.length + 1)
     const packs = readdirSync(base, { withFileTypes: true }).filter(entry => entry.isDirectory())
       .flatMap(hero => readdirSync(`${base}/${hero.name}`, { withFileTypes: true })
         .filter(action => action.isDirectory() && existsSync(`${base}/${hero.name}/${action.name}/manifest.json`))
@@ -205,6 +206,48 @@ describe('authored Canvas Battle source manifests', () => {
         { stage: 'strike', remaining: .29 * (1 - (i + .5) / 8) })).toBe(true)
     }
     expect(painted.mock.calls.map(args => args.slice(1, 5))).toEqual(index.frames.map((f: { rect: number[] }) => f.rect))
+  })
+
+  it('loads every byte-bound Wizard Northeast defeat cel only for the matching outcome', async () => {
+    const root = '/docs/art-review/es4-hero-canvas/wizard/death-ne/'
+    const index = JSON.parse(readFileSync('.' + root + 'manifest.json', 'utf8'))
+    expect(index.frames).toHaveLength(8)
+    expect(index.direction).toBe(7)
+    expect(index.decodedRGBABytes).toBeLessThanOrEqual(12 * 1024 ** 2)
+    const loadManifest = vi.fn(async (url: string) => {
+      expect(url).toBe(root + 'manifest.json')
+      return index
+    })
+    const review = createHeroCanvasReview({
+      loadManifest,
+      async loadPage(url) {
+        const page = index.pages.find((page: { file: string }) => url === root + page.file)
+        expect(page).toBeDefined()
+        expect(sha(readFileSync('.' + url))).toBe(page.sha256)
+        return { complete: true, src: url, naturalWidth: page.width, naturalHeight: page.height } as HTMLImageElement
+      },
+    })
+    expect(review.prepareTerminal?.('wizard', 'death', 4)).toBeUndefined()
+    expect(review.prepareTerminal?.('wizard', 'victory', 7)).toBeUndefined()
+    expect(loadManifest).not.toHaveBeenCalled()
+    const ready = review.prepareTerminal?.('wizard', 'death', 7)
+    expect(ready).toBeTypeOf('function')
+    await vi.waitFor(() => expect(ready?.()).toBe('ready'))
+    const { ctx } = createFakeCtx()
+    const paint = vi.spyOn(ctx, 'drawImage')
+    const pose: HeroAnimation = { pose: 'death', direction: 7, frame: 0, count: 8, phase: 0, reducedMotion: false }
+    expect(review.draw(ctx, 'wizard', pose, 0, 0)).toBe(false)
+    expect(review.draw(ctx, 'wizard', { ...pose, direction: 4, authoredTerminal: true }, 0, 0)).toBe(false)
+    for (let frame = 0; frame < 8; frame++) {
+      paint.mockClear()
+      expect(review.draw(ctx, 'wizard', { ...pose, frame, authoredTerminal: true }, 0, 0)).toBe(true)
+      const { page, rect, anchor } = index.frames[frame], k = index.scale
+      expect(paint).toHaveBeenCalledTimes(1)
+      expect(paint.mock.calls[0]?.[0]).toMatchObject({ src: root + index.pages[page].file })
+      expect(paint.mock.calls[0]?.slice(1)).toEqual([...rect, -anchor[0] * k, 4 - anchor[1] * k, rect[2] * k, rect[3] * k])
+    }
+    review.clear()
+    expect(ready?.()).toBe('unavailable')
   })
 
   it.each(paths)('%s %s %s loads every exact crop from the committed review pack',
