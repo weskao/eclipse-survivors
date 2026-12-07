@@ -900,7 +900,7 @@ describe('exact East Q body', () => {
     const review = createHeroCanvasReview({
       loadManifest: async url => url.includes('/q-e/') ? authored : null,
       loadPage: () => pending.promise,
-    })
+    }, { q: [{ heroId: hero, direction: 0 }] })
     const special: HeroAnimation = { ...idle, pose: 'cast', special: true, direction: 0 }
     const { ctx } = createFakeCtx()
     const paint = vi.spyOn(ctx, 'drawImage')

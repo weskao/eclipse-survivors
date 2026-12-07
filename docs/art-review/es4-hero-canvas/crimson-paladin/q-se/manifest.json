@@ -1,0 +1,412 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "crimson-paladin",
+  "pose": "q",
+  "direction": 1,
+  "scale": 0.247,
+  "canonicalBattleArtSHA256": "cadbe2a37e42ab4f24fd8e43511f4992244528ca19ed7cc485f8bca204600588",
+  "decodedRGBABytes": 8843136,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 655,
+      "height": 517,
+      "sha256": "f5e7eab9e865d0e367c34574d006f665b124505d763817635ad539db99d36a79"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 803,
+      "height": 508,
+      "sha256": "577d7127e9335a08e4177b170b857ba19b80121dcbf9763c5403363de0320593"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 811,
+      "height": 512,
+      "sha256": "60c2878c5a932a6e791706a3ee7f4392449763ddc56dc8792749f6fec9747af9"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 716,
+      "height": 500,
+      "sha256": "bb3219d4d25f5181e546738063d54c8f5991aae88a0151aa54182cdae162a1f5"
+    },
+    {
+      "file": "page-4.webp",
+      "width": 770,
+      "height": 452,
+      "sha256": "6be2c92950ee3de9f912ea83f4be6a97986047f2e781e12ff745f37772e3327a"
+    },
+    {
+      "file": "page-5.webp",
+      "width": 713,
+      "height": 481,
+      "sha256": "f5e72aa00b2b88b9870e1214797b4ecdeb9420129c3ffe2a53f39e04331fd834"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        328,
+        513
+      ],
+      "anchor": [
+        195,
+        509
+      ],
+      "provenance": {
+        "sourceFile": "paladin-se-q-brace-prep-original.png",
+        "sourceSHA256": "b83a15fa31a5487158ea278b99c2b297d0f2c15a4642ecd67c43def7c7b8857e",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          140,
+          42,
+          328,
+          513
+        ],
+        "paintedSHA256": "be93f5a46a14966fbdcbe0bb2ec965d06e013e23835e807c7c591447f9abdc49"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        332,
+        2,
+        321,
+        501
+      ],
+      "anchor": [
+        209,
+        496
+      ],
+      "provenance": {
+        "sourceFile": "paladin-se-q-brace-prep-original.png",
+        "sourceSHA256": "b83a15fa31a5487158ea278b99c2b297d0f2c15a4642ecd67c43def7c7b8857e",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          744,
+          56,
+          321,
+          501
+        ],
+        "paintedSHA256": "e0b23cb4d26dff45ed060da4c837df9106d9d4c86cd7128528eb6d4d7d03d38c"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        397,
+        504
+      ],
+      "anchor": [
+        247,
+        499
+      ],
+      "provenance": {
+        "sourceFile": "paladin-se-q-shield-hold-original.png",
+        "sourceSHA256": "863aa4ed9edf0f7521c4286310f67dd8f3a0b17b71b78307474da66586a6f6b6",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          91,
+          58,
+          397,
+          504
+        ],
+        "paintedSHA256": "46efdc287746088e3245b7b5d776c399656d369a4f585d5e93385d66ee5b9fe3"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        401,
+        2,
+        400,
+        501
+      ],
+      "anchor": [
+        251,
+        497
+      ],
+      "provenance": {
+        "sourceFile": "paladin-se-q-shield-hold-original.png",
+        "sourceSHA256": "863aa4ed9edf0f7521c4286310f67dd8f3a0b17b71b78307474da66586a6f6b6",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          707,
+          61,
+          400,
+          501
+        ],
+        "paintedSHA256": "03e7a5d2c9afb23c77f331a9949559fc3f1ee82d75cf614f959a864214f0ba16"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        402,
+        508
+      ],
+      "anchor": [
+        254,
+        504
+      ],
+      "provenance": {
+        "sourceFile": "paladin-se-q-shield-hold-original.png",
+        "sourceSHA256": "863aa4ed9edf0f7521c4286310f67dd8f3a0b17b71b78307474da66586a6f6b6",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          86,
+          683,
+          402,
+          508
+        ],
+        "paintedSHA256": "71ea1b1692a710a98799246a7e125041b7b7221d9bfce1940e921f00ec26ae52"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        406,
+        2,
+        403,
+        508
+      ],
+      "anchor": [
+        261,
+        505
+      ],
+      "provenance": {
+        "sourceFile": "paladin-se-q-shield-hold-original.png",
+        "sourceSHA256": "863aa4ed9edf0f7521c4286310f67dd8f3a0b17b71b78307474da66586a6f6b6",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          704,
+          683,
+          403,
+          508
+        ],
+        "paintedSHA256": "d9c6deeb0695749d9c3bbef70ca0dee1c73ee322abb5ac1b0595431be729755c"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        347,
+        496
+      ],
+      "anchor": [
+        225,
+        491
+      ],
+      "provenance": {
+        "sourceFile": "paladin-se-q-brace-prep-original.png",
+        "sourceSHA256": "b83a15fa31a5487158ea278b99c2b297d0f2c15a4642ecd67c43def7c7b8857e",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          121,
+          697,
+          347,
+          496
+        ],
+        "paintedSHA256": "07f84c2559d84209a2a825fb4e88ec1b2c4d94a16d7e449f452d05669b7b0481"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        351,
+        2,
+        363,
+        479
+      ],
+      "anchor": [
+        242,
+        474
+      ],
+      "provenance": {
+        "sourceFile": "paladin-se-q-brace-prep-original.png",
+        "sourceSHA256": "b83a15fa31a5487158ea278b99c2b297d0f2c15a4642ecd67c43def7c7b8857e",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          725,
+          714,
+          363,
+          479
+        ],
+        "paintedSHA256": "3f950c1d1ab9204ae173e49f4877274a9c0b9b3f2a73b0bcb01ac09b413adf8e"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        2,
+        2,
+        383,
+        444
+      ],
+      "anchor": [
+        250,
+        440
+      ],
+      "provenance": {
+        "sourceFile": "paladin-se-q-recovery-original.png",
+        "sourceSHA256": "dc185fb02acf935efc4f871b0049115315eb9bedf3dd739c139094d4d33146ab",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          89,
+          118,
+          383,
+          444
+        ],
+        "paintedSHA256": "9e1164a8f0e0e521ef7e997301e77271f229a60d55c7f15e027eb5cf4221a374"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        387,
+        2,
+        381,
+        448
+      ],
+      "anchor": [
+        245,
+        444
+      ],
+      "provenance": {
+        "sourceFile": "paladin-se-q-recovery-original.png",
+        "sourceSHA256": "dc185fb02acf935efc4f871b0049115315eb9bedf3dd739c139094d4d33146ab",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          719,
+          113,
+          381,
+          448
+        ],
+        "paintedSHA256": "c880714b19d954b59b008120d4fcda664ca1b85ebf23ba8975b7f637de83078a"
+      }
+    },
+    {
+      "page": 5,
+      "rect": [
+        2,
+        2,
+        362,
+        475
+      ],
+      "anchor": [
+        237,
+        472
+      ],
+      "provenance": {
+        "sourceFile": "paladin-se-q-recovery-original.png",
+        "sourceSHA256": "dc185fb02acf935efc4f871b0049115315eb9bedf3dd739c139094d4d33146ab",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          102,
+          715,
+          362,
+          475
+        ],
+        "paintedSHA256": "d8caead2599fd2fa728ebdc5b89889d0fd89f9b039b53389a310ea1bbaa2314a"
+      }
+    },
+    {
+      "page": 5,
+      "rect": [
+        366,
+        2,
+        345,
+        477
+      ],
+      "anchor": [
+        233,
+        475
+      ],
+      "provenance": {
+        "sourceFile": "paladin-se-q-recovery-original.png",
+        "sourceSHA256": "dc185fb02acf935efc4f871b0049115315eb9bedf3dd739c139094d4d33146ab",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          736,
+          715,
+          345,
+          477
+        ],
+        "paintedSHA256": "4eff22490bb861d74c6923fa0ee7f7b36acd538f8a26e30418e9443a11780e56"
+      }
+    }
+  ]
+}
