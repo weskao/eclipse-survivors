@@ -194,3 +194,10 @@ export async function terminalControlBox(readBox, readBattleState) {
   if (mode === 'result' || mode === 'level' || worldChoice) return null
   throw new Error('Actual mobile movement control must be visible')
 }
+
+// Watch from before input starts until the bounded gameplay attempts end.
+// A long approach must not expire the observer before the genuine request.
+export function observeCanvasRequest(page, matches) {
+  return page.waitForRequest(request => matches(new URL(request.url())), { timeout: 0 })
+    .then(() => true, () => false)
+}

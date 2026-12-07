@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { canvasEvidenceRoute, dashAttemptEvidence, hasContinuousAction, hasContinuousCycle, hasVisibleTerminalAction, observeHurtSequence, proveCanvasSource, sha256, terminalControlBox } from './es4-hero-canvas-evidence.mjs'
+import { canvasEvidenceRoute, dashAttemptEvidence, hasContinuousAction, hasContinuousCycle, hasVisibleTerminalAction, observeHurtSequence, proveCanvasSource, sha256, terminalControlBox, observeCanvasRequest } from './es4-hero-canvas-evidence.mjs'
 
 const path = '/docs/art-review/es4-hero-canvas/ranger/run-s/manifest.json'
 const assetPath = path.replace('manifest.json', 'page-0.webp')
@@ -169,4 +169,27 @@ test('terminal touch still requires a visible controller while Battle remains ac
   await assert.rejects(terminalControlBox(async () => null, async () => ({})), /movement control must be visible/)
   const box = {x:10,y:20,width:80,height:80}
   assert.equal(await terminalControlBox(async () => box, async () => assert.fail('No recheck needed')), box)
+})
+
+test('keeps exact idle asset observation alive while the hero moves into position', async () => {
+  let deliver
+  const wanted = 'http://127.0.0.1:5173/docs/art-review/es4-hero-canvas/ranger/idle-ne/manifest.json'
+  const page = {
+    waitForRequest(predicate, { timeout }) {
+      assert.equal(timeout, 0, 'Only the bounded gameplay steps should time out')
+      return new Promise(resolve => {
+        deliver = url => {
+          const request = {url: () => url}
+          if (!predicate(request)) return false
+          resolve(request)
+          return true
+        }
+      })
+    },
+  }
+  const observed = observeCanvasRequest(page, url => url.href === wanted)
+  assert.equal(deliver(wanted.replace('idle-ne', 'idle-se')), false)
+  assert.equal(deliver(wanted), true)
+  assert.equal(await observed, true)
+  assert.equal(await observeCanvasRequest({waitForRequest: async () => { throw new Error('page closed') }}, () => true), false)
 })
