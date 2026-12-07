@@ -57,6 +57,7 @@ import { createFactionBridge } from './content/enemies/integration'
 import { loadFactionDeathReviewArt, loadProductionFactionArt } from './render/es2/production-factions'
 import { directionalAnimationsEnabled, loadProductionHeroes } from './render/es2/production-heroes'
 import { HERO_SPECIAL_ANIMATION_SECONDS, markHeroSpecialAnimation, peekHeroBodyDirection, peekHeroSpecialVisualDirection, peekHeroVisualPose, readHeroSpecialAimDirection, sampleHeroAttackPrep, type HeroAnimation, type HeroPose } from './render/animation'
+import { peekHeroCanvasTerminalFacing, type HeroCanvasTerminalFacing } from './render/characters'
 import { createHeroTerminalPresentation, type TerminalPose } from './render/es4-hero-terminal-presentation'
 import { loadWorldRuntimeImages } from './render/es2/production-world'
 import { sceneIndexAt, setScene } from './scene'
@@ -157,6 +158,8 @@ export interface TestApi {
   readonly heroVisualPose?: HeroPose
   /** DEV read-only evidence; distinguish the actor heading and live recoil clock from invulnerability. */
   readonly heroCanvasRecoil?: { readonly direction: number; readonly phase: number }
+  /** DEV-only last living body heading, frozen once the run has settled. */
+  readonly heroCanvasTerminalFacing?: HeroCanvasTerminalFacing
   readonly heroCanvasSpacing?: {
     range: number
     aiming: boolean
@@ -504,6 +507,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     bosses ? bossIds[bossSequence % bossIds.length]! : null)
   let worldEvents: LiveWorldEvents | null = null
   let ending = false
+  let settledCanvasFacing: HeroCanvasTerminalFacing | undefined
   let lastCritical = false
 
   function wakeAudio(): void {
@@ -794,11 +798,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     const outcome = win ? 'victory' : 'defeat'
     // Enter results and release the adaptive battle score before selecting the
     // terminal theme. Start its first scheduling pass without waiting for rendering.
+    if (import.meta.env.DEV) settledCanvasFacing = h && !disposableReview ? peekHeroCanvasTerminalFacing(h) : undefined
     screen('result')
     if (import.meta.env.DEV && h && !disposableReview && !presentationPolicy?.reduceMotion &&
         !ui.settingsOpen && (win || h.hp <= 0)) {
       const pose: TerminalPose = win ? 'victory' : 'death'
-      const direction = peekHeroBodyDirection(h)
+      const direction = settledCanvasFacing?.direction ?? peekHeroBodyDirection(h)
       const ready = liveCanvasHeroReview?.prepareTerminal?.(s.heroId, pose, direction)
       if (terminalPresentation?.begin(h, pose, direction, ready)) ui.resultCanvasPending = true
     }
@@ -1728,6 +1733,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
 
   // Define a lazy read-only test snapshot only in DEV, not on the production
   // API. Eager object spreads would sample before a hero enters Battle.
+  if (import.meta.env.DEV) Object.defineProperty(testApi, 'heroCanvasTerminalFacing', {
+    get(): TestApi['heroCanvasTerminalFacing'] {
+      if (s.mode === 'result') return settledCanvasFacing && { ...settledCanvasFacing }
+      return s.mode === 'play' && s.hero ? peekHeroCanvasTerminalFacing(s.hero) : undefined
+    },
+  })
   if (import.meta.env.DEV) Object.defineProperty(testApi, 'heroCanvasSpacing', {
     get(): TestApi['heroCanvasSpacing'] {
       const h = s.hero

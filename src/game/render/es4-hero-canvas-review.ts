@@ -97,6 +97,8 @@ export interface HeroCanvasReview {
   primeTerminal?(heroId: HeroId, pose: TerminalPose, direction: number): void
   /** Called only after a genuine outcome and for the last visible body heading. */
   prepareTerminal?(heroId: HeroId, pose: TerminalPose, direction: number): TerminalReadiness | undefined
+  /** Exact visible octant of the most recent successful draw; undefined on failure. */
+  readonly lastPaintedDirection?: number
   /** XYZ-independent Canvas draw; x/y may be zero in the actor's local context. */
   draw(ctx: Ctx2D, heroId: HeroId, anim: HeroAnimation, x: number, y: number, reduceFlashing?: boolean, idleDirection?: number, impactPhase?: number, dashDirection?: number, basic?: NativeBasicObservation): boolean
   clear(): void
@@ -295,6 +297,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     direction === undefined ? undefined : registeredDash.get(hero)?.get(direction)
   const basicInDirection = (heroId: HeroId, direction: number) => registeredBasic.get(heroId)?.get(direction)
   const qInDirection = (heroId: HeroId, direction: number) => registeredQ.get(heroId)?.get(direction)
+  let lastPaintedDirection: number | undefined
   let selected: Selection | undefined
   // A requested same-hero neutral body can keep decoding across a short
   // motion change, but it never displaces an active draw lane.
@@ -334,6 +337,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
   }
 
   function clear(): void {
+    lastPaintedDirection = undefined
     clearWarm()
     cancel(selected)
     cancel(retainedIdle)
@@ -518,7 +522,9 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
       retainedIdle = { heroId, spec }
       load(retainedIdle)
     },
+    get lastPaintedDirection() { return lastPaintedDirection },
     draw(ctx, heroId, anim, x, y, reduceFlashing = false, idleDirection = anim.direction, impactPhase, dashDirection, basic) {
+      lastPaintedDirection = undefined
       if (!reviewHeroes.has(heroId) || anim.reducedMotion) {
         clear()
         return false
@@ -668,6 +674,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
         if (reflected) ctx.restore()
       }
       paintCosmetics(ctx, clip, ready.cosmetics, 'front', index, x, y, left, top, reduceFlashing)
+      lastPaintedDirection = reflected ? anim.direction : spec.direction
       return true
     },
   }

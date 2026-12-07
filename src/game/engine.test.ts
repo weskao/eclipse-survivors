@@ -3,7 +3,9 @@ import { createEngine, type Engine } from './engine'
 import { createMetaProgressionStore, META_V3_HEAD_KEY, META_V3_SLOT_KEYS } from './content/meta/store'
 import type { AudioSystem } from './audio/types'
 import { DURATION } from './constants'
-import { HERO_SPECIAL_ANIMATION_SECONDS, sampleHeroAnimation } from './render/animation'
+import { HERO_SPECIAL_ANIMATION_SECONDS, markHeroSpecialAnimation, sampleHeroAnimation } from './render/animation'
+import { createRenderAssets, drawFrame } from './render'
+import { createFakeCtx, fakeArtwork, fakeCanvasFactory } from './render/fakes'
 import { recordHeroImpact } from './health-impact'
 import { COMBAT_FX_BY_KIND } from './render/es2/combat-vfx'
 import { seeded, setRandom } from './math'
@@ -64,6 +66,54 @@ function stageLethalPounce(state: Engine['state']): void {
 }
 
 const key = (code: string): void => { window.dispatchEvent(new KeyboardEvent('keydown', { code })) }
+
+describe('ordinary Canvas terminal heading', () => {
+  it.each([true, false])('carries the last painted body into real defeat (South native available: %s)', native => {
+    engine.selectHero('wizard')
+    engine.start()
+    const state = engine.state
+    const hero = state.hero!
+    const { ctx } = createFakeCtx()
+    const assets = createRenderAssets(fakeArtwork(true), fakeCanvasFactory().make)
+    assets.prefersReducedMotion = () => false
+    let painted: number | undefined
+    const warmDeath = vi.fn()
+    assets.canvasHeroReview = {
+      warm() {}, clear() {},
+      get lastPaintedDirection() { return painted },
+      primeTerminal: warmDeath,
+      draw(context, _hero, anim, _x, _y, _reduceFlashing, idleDirection) {
+        painted = anim.special ? anim.direction : anim.pose === 'idle' && native ? idleDirection : undefined
+        if (painted === undefined) return false
+        context.drawImage(document.createElement('canvas'), 0, 0)
+        return true
+      },
+    }
+    Object.assign(hero, { aimAngle: 0, vx: 150, vy: 0, moveAmount: 1, attack: 10 })
+    drawFrame(ctx, state, 1, assets)
+    markHeroSpecialAnimation(hero, state.worldClock)
+    Object.assign(hero, { vx: 0, vy: 160 })
+    state.worldClock += .1
+    drawFrame(ctx, state, 1, assets)
+    expect(engine.testApi.heroCanvasTerminalFacing).toEqual({ direction: 0, source: 'native' })
+    Object.assign(hero, { vx: 0, vy: 0, moveAmount: 0, hp: 1 })
+    state.worldClock += HERO_SPECIAL_ANIMATION_SECONDS
+    drawFrame(ctx, state, 1, assets)
+    const facing = { direction: native ? 2 : 0, source: native ? 'native' : 'sampled' }
+    expect(engine.testApi.heroCanvasTerminalFacing).toEqual(facing)
+    expect(warmDeath).toHaveBeenLastCalledWith('wizard', 'death', facing.direction)
+    expect(hero.aimAngle).toBe(0)
+    stageLethalPounce(state)
+    engine.advance(.016)
+    expect(engine.ui.ending).toBe('💀 冒險結束')
+    expect(engine.ui.resultCanvasPending).toBeFalsy()
+    // The fallback result paint cannot overwrite the pre-outcome heading.
+    drawFrame(ctx, state, 1, assets)
+    expect(engine.testApi.heroCanvasTerminalFacing).toEqual(facing)
+    engine.goMenu()
+    expect(engine.testApi.heroCanvasTerminalFacing).toBeUndefined()
+  })
+})
 
 describe('ordinary Canvas recoil evidence', () => {
   it('reports only a real active impact and reads the body heading without updating combat', () => {

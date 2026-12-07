@@ -100,7 +100,7 @@ export function peekHeroVisualPose(s: GameState, hero: Hero): HeroPose {
   return liveSpecial(s, hero) !== undefined ? 'cast' : poseFor(s, hero)
 }
 
-/** The last displayed body heading, not the direction of the final damage. */
+/** The last sampled heading; the Canvas may use a separate exact facing when it paints. */
 export function peekHeroBodyDirection(hero: Hero): number {
   return entered.get(hero)?.direction ?? (hero.face < 0 ? 4 : 0)
 }

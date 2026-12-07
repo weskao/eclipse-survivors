@@ -10,17 +10,21 @@ const hero = process.env.ES4_CANVAS_DEATH_HERO ?? 'wizard'
 const direction = process.env.ES4_CANVAS_DEATH_DIRECTION ?? 'sw'
 const baseline = process.env.ES4_CANVAS_DEATH_STOCK === '1'
 const compass = ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne']
+const vectors = [[1,0], [1,1], [0,1], [-1,1], [-1,0], [-1,-1], [0,-1], [1,-1]]
+const facing = compass.indexOf(direction)
+const vector = vectors[facing]
 assert.ok(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'].includes(hero))
-assert.ok(compass.includes(direction))
+assert.ok(vector, 'Choose a screen-space direction')
 const checkout = checkoutStamp()
 const clip = '/docs/art-review/es4-hero-canvas/' + hero + '/death-' + direction + '/'
 const deathRoot = '/docs/art-review/es4-hero-canvas/' + hero + '/death-'
-const output = 'artifacts/es4-hero-canvas-death-' + hero + '-' + (baseline ? 'stock' : direction)
+const output = 'artifacts/es4-hero-canvas-death-' + hero + '-' + (baseline ? 'stock-' + direction : direction)
 let source
 if (baseline) await proveCanvasCheckout(target.origin, checkout)
 else {
   source = await proveCanvasSource(target.origin, clip + 'manifest.json', checkout)
   assert.equal(source.manifest.frames.length, 8)
+  assert.equal(source.manifest.direction, facing)
 }
 await mkdir(output, { recursive: true })
 const browser = await chromium.launch({
@@ -45,7 +49,7 @@ try {
       await page.addInitScript(({ clip, deathRoot }) => {
         const evidence = window.__terminalCanvasEvidence = {
           outcomeTick: null, revealTick: null, settledHp: null, pose: null,
-          trustedInput: false, paints: [], wrongFacing: [],
+          trustedInput: false, paints: [], wrongFacing: [], living: [], settledFacing: null,
         }
         const battle = () => window.__test?.mode === 'play'
         addEventListener('keydown', e => {
@@ -94,7 +98,12 @@ try {
         }
         function inspect() {
           const state = window.__test
+          if (state?.mode === 'play' && state.hp > 0 && evidence.living.at(-1)?.tick !== state.frames) {
+            evidence.living.push({ tick: state.frames, hp: state.hp, facing: state.heroCanvasTerminalFacing })
+            if (evidence.living.length > 12) evidence.living.shift()
+          }
           if (state?.mode === 'result') {
+            evidence.settledFacing ??= state.heroCanvasTerminalFacing
             evidence.outcomeTick ??= state.frames
             evidence.settledHp ??= state.hp
             evidence.pose ??= state.heroVisualPose
@@ -120,11 +129,16 @@ try {
       assert.equal(await card.getAttribute('aria-pressed'), 'true')
       await press(start)
       await page.waitForFunction(() => window.__test?.mode === 'play')
-      await approachThreat(page, ctx, touch, press)
+      await approachThreat(page, ctx, touch, press, vector)
       await page.waitForFunction(() => window.__terminalCanvasEvidence.revealTick !== null, null, { timeout: 18000 })
       const proof = await page.evaluate(() => window.__terminalCanvasEvidence)
       assert.equal(proof.settledHp, 0, 'A real loss must have depleted the original health')
       assert.equal(proof.pose, 'death')
+      assert.equal(proof.settledFacing?.direction, facing, 'Real settlement must use the requested facing')
+      const lastLiving = proof.living.at(-1)
+      assert.ok(lastLiving?.hp > 0 && proof.outcomeTick - lastLiving.tick <= 3,
+        'Observe a living body immediately before actual lethal damage')
+      assert.deepEqual(lastLiving.facing, proof.settledFacing, 'Settlement must follow the last living body')
       assert.ok(proof.trustedInput, 'Battle movement must be from genuine controller input')
       assert.deepEqual(proof.wrongFacing, [], 'Different authored facings cannot fill the requested slot')
       const pixels = []
@@ -153,6 +167,7 @@ try {
       assert.deepEqual(errors, [])
       await page.screenshot({ path: `${output}/${profile}-result.png` })
       results.push({ profile, pass: true, baseline, outcomeTick: proof.outcomeTick, dialogTick: proof.revealTick,
+        lastLiving, settledFacing: proof.settledFacing,
         manifestSHA256: source?.manifestSHA256, drawCount: proof.paints.length, pixels })
     } catch (e) {
       const observed = await page.evaluate(() => ({
@@ -178,41 +193,69 @@ try {
 }
 process.exitCode = results.length === 2 && results.every(x => x.pass) ? 0 : 1
 
-async function approachThreat(page, ctx, touch, press) {
-  // These are the actual Battle inputs, not DEV HP or enemy positioning hooks.
-  const axes = [[1,0,'ArrowRight'], [0,1,'ArrowDown'], [0,1,'ArrowDown'], [-1,0,'ArrowLeft']]
+async function approachThreat(page, ctx, touch, press, requested) {
+  // Real enemies and trusted movement only. Line up with a live threat in the
+  // requested octant before contact; the final hit still owns the outcome.
+  const length = Math.hypot(...requested)
+  const axis = requested.map(v => v / length)
   const session = touch ? await ctx.newCDPSession(page) : null
-  async function waitBattle(seconds, prior) {
-    await page.waitForFunction(({ seconds, prior }) => window.__test?.mode !== 'play' ||
-      !!document.querySelector('.world-event-panel') || window.__test.time >= prior + seconds,
-      { seconds, prior }, { timeout: 16000 }).catch(e => { if (e.name !== 'TimeoutError') throw e })
+  async function drive(dx, dy, seconds) {
+    const keys = [dx > 0 ? 'ArrowRight' : dx < 0 ? 'ArrowLeft' : '',
+      dy > 0 ? 'ArrowDown' : dy < 0 ? 'ArrowUp' : ''].filter(Boolean)
+    const prior = await page.evaluate(() => window.__test.time)
+    try {
+      if (session && keys.length) {
+        const box = await page.getByTestId('es2-stick').boundingBox()
+        assert.ok(box, 'Actual mobile movement control must be visible')
+        const n = Math.hypot(dx, dy)
+        const x = box.x + box.width * .5, y = box.y + box.height * .5
+        await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ id: 0, x, y }] })
+        await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [
+          { id: 0, x: x + box.width * .39 * dx / n, y: y + box.height * .39 * dy / n },
+        ] })
+      } else if (!session) for (const key of keys) await page.keyboard.down(key)
+      await page.waitForFunction(({ prior, seconds }) => window.__test?.mode !== 'play' ||
+        !!document.querySelector('.world-event-panel') || window.__test.time >= prior + seconds,
+      { prior, seconds }, { timeout: 13000 })
+    } finally {
+      if (session && keys.length) await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      else if (!session) for (const key of keys) await page.keyboard.up(key)
+    }
   }
   try {
-    for (let step = 0; step < 40; step++) {
-      const mode = await page.evaluate(() => window.__test.mode)
-      if (mode === 'result') return
+    for (let burst = 0; burst < 100; burst++) {
+      const frame = await page.evaluate(() => {
+        const t = window.__test
+        return { mode: t.mode, hp: t.hp, position: t.position, targets: t.heroCanvasSpacing?.targets ?? [] }
+      })
+      if (frame.mode === 'result') return
       const choice = page.locator('button[data-world-choice]:visible:not(:disabled)').first()
       if (await choice.isVisible()) { await press(choice); continue }
-      if (mode === 'level') {
+      if (frame.mode === 'level') {
         await press(page.locator('button.es2-choice:not([disabled]):visible').first())
         continue
       }
-      assert.equal(mode, 'play', 'Unexpected state before the real terminal outcome')
-      const [dx, dy, key] = axes[step % axes.length]
-      const base = await page.evaluate(() => window.__test.time)
-      if (session) {
-        const box = await page.getByTestId('es2-stick').boundingBox()
-        assert.ok(box, 'Actual mobile movement control must be visible')
-        await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [
-          { id: 0, x: box.x + box.width * (.5 + .38*dx), y: box.y + box.height * (.5 + .38*dy) },
-        ] })
-      } else await page.keyboard.down(key)
-      try { await waitBattle(.42, base) }
-      finally {
-        if (session) await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-        else await page.keyboard.up(key)
+      assert.equal(frame.mode, 'play', 'Unexpected state before the real terminal outcome')
+      const threats = frame.targets.map(t => {
+        const x = t.x - frame.position.x, y = t.y - frame.position.y
+        return { x, y, d: Math.hypot(x, y), p: x * axis[0] + y * axis[1],
+          across: x * axis[1] - y * axis[0], radius: t.radius }
+      })
+      const onHeading = threats.find(a => a.p > 0 && Math.abs(a.across) <= .39 * a.p)
+      if (onHeading || !threats.length) {
+        await drive(...requested, onHeading ? .60 : .32)
+        continue
       }
-      await waitBattle(4, base)
+      // Step to the trailing side of the nearest enemy before approaching on
+      // the approved heading. At low HP avoid a long crossing burst.
+      const closest = threats[0]
+      const back = closest.radius + (frame.hp < 24 ? 66 : 42)
+      const x = closest.x - axis[0] * back, y = closest.y - axis[1] * back
+      const n = Math.hypot(x, y)
+      if (n < 24) { await drive(...requested, .30); continue }
+      const dx = Math.abs(x) > n * .383 ? Math.sign(x) : 0
+      const dy = Math.abs(y) > n * .383 ? Math.sign(y) : 0
+      await drive(dx, dy, Math.min(.45, Math.max(.18, n / 220)))
     }
   } finally { await session?.detach() }
 }

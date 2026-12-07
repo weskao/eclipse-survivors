@@ -54,8 +54,10 @@ describe('DEV exact whole-frame Canvas review', () => {
     expect(review.draw(ctx, 'wizard', { ...exact, direction: 4 }, 0, 0)).toBe(false)
     for (let frame = 0; frame < 8; frame++) expect(review.draw(ctx, 'wizard', { ...exact, frame }, 0, 0)).toBe(true)
     expect(drawn).toHaveLength(8)
+    expect(review.lastPaintedDirection).toBe(5)
     vi.spyOn(ctx, 'drawImage').mockImplementationOnce(() => { throw new DOMException('No image') })
     expect(review.draw(ctx, 'wizard', exact, 0, 0)).toBe(false)
+    expect(review.lastPaintedDirection).toBeUndefined()
     review.clear()
     expect(status()).toBe('unavailable')
   })
@@ -306,7 +308,9 @@ describe('DEV exact whole-frame Canvas review', () => {
     await settle()
     expect(review.draw(ctx, 'shadowblade', run, 37, 22)).toBe(true)
     expect(scale).not.toHaveBeenCalled()
+    expect(review.lastPaintedDirection).toBe(0)
     expect(review.draw(ctx, 'shadowblade', { ...run, direction: 4 }, 37, 22)).toBe(true)
+    expect(review.lastPaintedDirection).toBe(4)
     expect(loadManifest).toHaveBeenCalledExactlyOnceWith('/docs/art-review/es4-hero-canvas/shadowblade/run-e/manifest.json', expect.any(AbortSignal))
     expect(paint.mock.calls[0]).toEqual(paint.mock.calls[1])
     expect(save).toHaveBeenCalledTimes(1)
@@ -314,6 +318,7 @@ describe('DEV exact whole-frame Canvas review', () => {
     expect(scale).toHaveBeenCalledExactlyOnceWith(-1, 1)
     expect(restore).toHaveBeenCalledTimes(1)
     expect(review.draw(ctx, 'shadowblade', { ...run, direction: 3 }, 37, 22)).toBe(false)
+    expect(review.lastPaintedDirection).toBeUndefined()
     expect(review.draw(ctx, 'ranger', { ...run, direction: 4 }, 37, 22)).toBe(false)
     expect(scale).toHaveBeenCalledTimes(1)
   })
@@ -403,6 +408,9 @@ describe('DEV exact whole-frame Canvas review', () => {
       expect(review.draw(ctx, 'spirit-summoner', { ...pose, frame: i, phase: (i+.15)/6 },
         0, 0, false, 0, undefined, 6)).toBe(true)
     expect(drawn).toHaveLength(6) // no separate duplicate hero, staff, or companion
+    expect(review.lastPaintedDirection).toBe(6)
+    review.clear()
+    expect(review.lastPaintedDirection).toBeUndefined()
     expect(loadManifest.mock.calls.filter(([url]) => url.includes('/dash-n/'))).toEqual([
       ['/docs/art-review/es4-hero-canvas/spirit-summoner/dash-n/manifest.json', expect.any(AbortSignal)],
     ])
