@@ -146,6 +146,7 @@ const paths = [
 ]
 
 const basicPaths = [
+  ['spirit-summoner', 's', 2, 'src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp'],
   ['knight', 's', 2, 'src/assets/knight.webp'],
   ['knight', 'e', 0, 'src/assets/knight.webp'],
   ['ranger', 'e', 0, 'src/assets/ranger.webp'],
@@ -196,7 +197,7 @@ describe('authored Canvas Battle source manifests', () => {
     await vi.waitFor(() => expect(loadPage).toHaveBeenCalledTimes(index.pages.length))
     for (const r of [.142, .105, .067, .028]) expect(prep(r)).toBe(true)
     for (let i = 0; i < 8; i++) {
-      expect(review.draw(ctx, hero, { ...idle, pose: hero === 'wizard' ? 'cast' : 'attack' }, 0, 0, false, direction, undefined, undefined,
+      expect(review.draw(ctx, hero, { ...idle, pose: hero === 'wizard' || hero === 'spirit-summoner' ? 'cast' : 'attack' }, 0, 0, false, direction, undefined, undefined,
         { stage: 'strike', remaining: .29 * (1 - (i + .5) / 8) })).toBe(true)
     }
     expect(painted.mock.calls.map(args => args.slice(1, 5))).toEqual(index.frames.map((f: { rect: number[] }) => f.rect))
