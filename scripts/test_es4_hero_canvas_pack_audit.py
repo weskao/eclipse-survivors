@@ -1,16 +1,18 @@
 import hashlib
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 from es4_hero_canvas_pack_audit import audit_pack
 
 
 class CommittedPackAuditTests(unittest.TestCase):
-    def fixture(self, root, repeat=False, hero='knight', pose='hurt', direction='e'):
+    def fixture(self, root, repeat=False, hero='knight', pose='hurt', direction='e', *, mirrors=False, reverse=False, tint=0):
         folder = root / hero / f'{pose}-{direction}'
         folder.mkdir(parents=True)
         count = {'hurt': 4, 'dash': 6, 'idle': 8}[pose]
@@ -18,7 +20,11 @@ class CommittedPackAuditTests(unittest.TestCase):
         page = Image.new('RGBA', (width, 10))
         frames = []
         for i in range(count):
-            frame = Image.new('RGBA', (6, 6), (20 if repeat else i * 40, 80, 120, 255))
+            src = count - 1 - i if reverse else i
+            frame = Image.new('RGBA', (6, 6), (20 if repeat else src * 40, 80, 120, 255))
+            frame.putpixel((1, 2), (18, 70 + (tint if src else 0), 190, 255))
+            if mirrors:
+                frame = ImageOps.mirror(frame)
             x, y = 2 + 8 * i, 2
             page.paste(frame, (x, y))
             painted = hashlib.sha256(b'6x6:' + frame.tobytes()).hexdigest()
@@ -192,6 +198,35 @@ class CommittedPackAuditTests(unittest.TestCase):
             path.write_text(json.dumps(manifest))
             with self.assertRaisesRegex(ValueError, 'cosmetic sockets'):
                 audit_pack(path)
+
+    def run_archive(self, root):
+        proc = subprocess.run([sys.executable, str(Path(__file__).with_name("es4_hero_canvas_pack_audit.py")), str(root)],
+                              capture_output=True, text=True, check=False)
+        return proc.returncode, json.loads(proc.stdout)
+
+    def test_archive_rejects_a_separate_manifest_with_the_same_complete_drawings(self):
+        for flipped, reversed_order in [(False, False), (True, True)]:
+            with self.subTest(flipped=flipped), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                a, _ = self.fixture(root)
+                b, _ = self.fixture(root, direction='w', mirrors=flipped, reverse=reversed_order)
+                self.assertEqual(audit_pack(a), ('knight', 'hurt', 'e'))
+                self.assertEqual(audit_pack(b), ('knight', 'hurt', 'w'))
+                code, report = self.run_archive(root)
+                self.assertEqual(code, 1)
+                self.assertEqual(report['validPacks'], 1)
+                self.assertEqual(report['errors'][0]['manifest'], 'knight/hurt-w/manifest.json')
+                self.assertIn('full visible sequence reuses knight/hurt-e/manifest.json', report['errors'][0]['error'])
+
+    def test_archive_allows_an_individually_shared_transition_pose(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.fixture(root)
+            self.fixture(root, direction='w', tint=30)
+            code, report = self.run_archive(root)
+            self.assertEqual(code, 0)
+            self.assertEqual(report['validPacks'], 2)
+            self.assertEqual(report['errors'], [])
 
     def test_malformed_top_level_data_is_not_a_manifest(self):
         with tempfile.TemporaryDirectory() as tmp:

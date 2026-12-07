@@ -9,7 +9,7 @@ import re
 from collections import Counter
 from pathlib import Path, PurePosixPath
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageOps
 
 from es4_hero_canvas_pack import decoded_limit_for
 
@@ -121,7 +121,10 @@ def audit_stock_recipe(path, m, frames, hard_alpha, source_root):
         check(frame_digest(pixels) == provenance['paintedSHA256'], f'{where}: imported crop changes original visible pixels')
 
 
-def audit_pack(path, source_root=Path('.')):
+def audit_pack(path, source_root=Path('.'), *, visible_cels=None):
+    # Optional whole-archive evidence, kept separate from per-pack approval.
+    unbound_visible_cels = []
+    common_alpha = [0] * 9 + [255] * 247
     m = json.loads(path.read_text())
     check(isinstance(m, dict), 'manifest must be an object')
     hero = path.parent.parent.name
@@ -188,6 +191,13 @@ def audit_pack(path, source_root=Path('.')):
               f'frame {i}: painted frame hash differs')
         seen.add(content_hash)
         used.add(index)
+        if visible_cels is not None:
+            # One fixed alpha cutoff across packs, with irrelevant transparent
+            # margins removed. Also identify exact horizontal pixel copies.
+            actual, extent = (normalized, bounds) if floor == 8 else native_body(cell, common_alpha)
+            if extent is not None:
+                trimmed = actual.crop(extent)
+                unbound_visible_cels.append(min(frame_digest(trimmed), frame_digest(ImageOps.mirror(trimmed))))
     check(len(used) == len(art), 'unused decoded body page')
     for page, body in zip(art, body_pixels):
         outside = Image.composite(Image.new('L', page.size, 0), page.getchannel('A'), body)
@@ -215,6 +225,8 @@ def audit_pack(path, source_root=Path('.')):
                       for v, f in zip(sockets, frames)), 'cosmetic sockets must stay inside each authored crop')
         read_page(path.parent, asset, lambda candidate: candidate == name)
     audit_stock_recipe(path, m, frames, hard_alpha, source_root)
+    if visible_cels is not None and len(unbound_visible_cels) == len(frames):
+        visible_cels.extend(unbound_visible_cels)
     return hero, pose, direction
 
 
@@ -225,9 +237,19 @@ def main():
     cfg = args.parse_args()
     manifests = sorted(cfg.root.glob('*/*/manifest.json'))
     valid, errors, actions = 0, [], Counter()
+    originals = {}
     for p in manifests:
         try:
-            _, pose, _ = audit_pack(p, cfg.source_root)
+            visible_cels = []
+            _, pose, _ = audit_pack(p, cfg.source_root, visible_cels=visible_cels)
+            # Shared individual transition drawings can be legitimate. A full
+            # exact copy is not a second action, even reordered or reflected.
+            # The allowlisted Shadowblade W run is a runtime alias, not a pack.
+            if visible_cels:
+                sources = tuple(sorted(visible_cels))
+                if sources in originals:
+                    raise ValueError(f'full visible sequence reuses {originals[sources]}')
+                originals[sources] = p.relative_to(cfg.root).as_posix()
             valid += 1
             actions[pose] += 1
         except (OSError, ValueError, TypeError, KeyError) as error:
