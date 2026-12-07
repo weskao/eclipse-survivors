@@ -41,6 +41,7 @@ export type DashCanvasClip = CanvasFacingRegistration
 const authoredBasicClips: readonly BasicCanvasClip[] = [
   { heroId: 'knight', direction: south },
   { heroId: 'ranger', direction: east },
+  { heroId: 'ranger', direction: south },
   { heroId: 'shadowblade', direction: east },
 ]
 const authoredQClips: readonly QCanvasClip[] = [
