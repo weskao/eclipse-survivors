@@ -275,6 +275,10 @@ export function peekHeroCanvasTerminalFacing(hero: Hero): HeroCanvasTerminalFaci
     : { direction: native, source: 'native' }
 }
 
+type MobDefeatSource = { atlas: HTMLImageElement } | { fallback: HTMLImageElement | HTMLCanvasElement }
+// A late atlas or base sprite must not replace the first body drawn mid-fall.
+const mobDefeatSources = new WeakMap<Mob, MobDefeatSource>()
+
 export function drawCharacter(
   ctx: Ctx2D, s: GameState, art: Artwork, sprites: Record<string, HTMLCanvasElement>,
   e: Hero | Mob, ox: number, oy: number, reducedMotion = false, heroSheets?: HeroSheets,
@@ -328,10 +332,12 @@ export function drawCharacter(
     }
   }
   ctx.save(); ctx.translate(x, y)
-  // A decoded authored death cell owns the body even in rig review. If it cannot
-  // paint, keep the same enemy's existing pose/rig fallback below.
-  if (!reducedMotion && mob?.type !== 'boss' && mob?.deathVisual && mob.hp <= 0 && enemyDeath &&
-      drawEs3EnemyDeath(ctx, enemyDeath, mob.deathVisual, mob.deathVisualTotal ?? .28, sx, sy, reduceFlashing)) {
+  const defeatingMob = !reducedMotion && mob && mob.type !== 'boss' && mob.deathVisual && mob.hp <= 0 ? mob : undefined
+  const defeatSource = defeatingMob && mobDefeatSources.get(defeatingMob)
+  const defeatAtlas = defeatSource ? ('atlas' in defeatSource ? defeatSource.atlas : undefined) : enemyDeath
+  if (defeatingMob && defeatAtlas &&
+      drawEs3EnemyDeath(ctx, defeatAtlas, defeatingMob.deathVisual!, defeatingMob.deathVisualTotal ?? .28, sx, sy, reduceFlashing)) {
+    if (!defeatSource) mobDefeatSources.set(defeatingMob, { atlas: defeatAtlas })
     ctx.restore()
     return
   }
@@ -426,7 +432,8 @@ export function drawCharacter(
       : mob?.elite ? 'hue-rotate(75deg) saturate(1.5) brightness(1.1)' : null
   const im = art[kind === 'warlock' ? 'wizard' : kind]
   const spriteKey = kind === 'golem' ? 'goblin' : kind === 'warlock' ? 'wizard' : kind
-  const source = im && im.complete && im.naturalWidth ? im : sprites[spriteKey]
+  const source = defeatSource && 'fallback' in defeatSource ? defeatSource.fallback
+    : im && im.complete && im.naturalWidth ? im : sprites[spriteKey]
   const drawable = source && tint ? cachedMobTint(source, tint, sx, sy, tintCache) : source
   const productionImage = hero && productionHeroes && Object.prototype.hasOwnProperty.call(productionHeroes, s.heroId)
     ? productionHeroes[s.heroId as keyof ProductionHeroArtwork] : undefined
@@ -531,6 +538,7 @@ export function drawCharacter(
         drawMobBody(ctx, s, mob, drawable, sx, sy, reducedMotion)
         if (mob.type === 'boss') productionBoss?.reportRenderer?.('fallback-sprite')
       }
+      if (defeatingMob && source && !defeatSource) mobDefeatSources.set(defeatingMob, { fallback: source })
       if (import.meta.env.DEV && reportLivingArt && mob.hp > 0 && mob.type !== 'boss' &&
           x + sx / 2 > 0 && x - sx / 2 < W && y + 4 > 0 && y - sy + 4 < H)
         reportLivingArt(mob.type, nativePainted)
