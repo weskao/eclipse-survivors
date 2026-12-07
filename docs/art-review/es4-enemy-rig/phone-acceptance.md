@@ -56,6 +56,20 @@ To check the pairing before reviewing the numbers, save the full reports as
 node scripts/es4-phone-perf-compare.mjs baseline.json candidate.json
 ```
 
+To test both the rig and Pixi with **three runs on the same phone**, use the
+same Network URL and add these queries:
+
+| Run | Query |
+|---|---|
+| A: baseline, Pixi off | `?es4PhonePerfQa=1&es4PixiPerfQa=1` |
+| B: rig, Pixi off | `?es4HeroRigQa=1&es4PhonePerfQa=1&es4PixiPerfQa=1` |
+| C: rig, Pixi on | `?es4HeroRigQa=1&es4PhonePerfQa=1&es4PixiPerfQa=1&es4PixiSceneQa=1` |
+
+Compare A → B for the rig and B → C for Pixi. Reuse B unchanged. A → B
+requires verified Pixi-off counters and matching backing size and biome in
+both files, plus a matching original-to-native enemy draw. The two simpler
+URLs above still work if you just want to check the rig.
+
 Positive deltas mean longer callback intervals or more gaps in the candidate.
 `nativePaired` lists only kinds submitted as original in the baseline and native
 in the candidate. Check the one-sided enemy lists for different workloads.

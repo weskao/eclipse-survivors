@@ -27,6 +27,9 @@ function validPixi(scene) {
     count(scene.biome) && count(scene.pixiPasses) && count(scene.canvasFallbacks)
 }
 
+const pixiOff = scene => validPixi(scene) && !scene.requested && !scene.pixiPasses && !scene.canvasFallbacks
+const samePixiScene = (a, b) => sameSize(a.backingSize,b.backingSize) && a.biome === b.biome
+
 const invalid = reason => ({ status:'not-comparable', reason, manualReviewRequired:true })
 const sort = values => [...values].sort()
 const only = (first, second) => sort([...first].filter(kind => !second.has(kind)))
@@ -54,11 +57,18 @@ export function comparePhoneReports(baseline, candidate) {
     enemyCoverage,
   }
 
-  if (has(baseline,'pixiComparison') || has(candidate,'pixiComparison')) {
-    const a = baseline.pixiComparison, b = candidate.pixiComparison
-    if (baseline.mode !== candidate.mode || !validPixi(a) || !validPixi(b) ||
-        a.requested || !b.requested || a.pixiPasses || a.canvasFallbacks || !b.pixiPasses ||
-        !sameSize(a.backingSize,b.backingSize) || a.biome !== b.biome)
+  const hasPixi = has(baseline,'pixiComparison') || has(candidate,'pixiComparison')
+  const a = baseline.pixiComparison, b = candidate.pixiComparison
+  if (baseline.mode === 'baseline' && candidate.mode === 'rig') {
+    if (hasPixi && (!pixiOff(a) || !pixiOff(b) || !samePixiScene(a,b)))
+      return invalid('For the rig pair, use either two plain reports or two verified Pixi-off reports with matching backing size and biome.')
+    if (before.native.length || !enemyCoverage.nativePaired.length)
+      return invalid('Use a baseline run and a rig run with at least one matching original-to-native enemy draw.')
+    return {kind:'rig', ...result}
+  }
+  if (hasPixi) {
+    if (baseline.mode !== candidate.mode || !pixiOff(a) || !validPixi(b) ||
+        !b.requested || !b.pixiPasses || !samePixiScene(a,b))
       return invalid('Use matching stable backing size and biome, an off run, and an on run with actual Pixi passes.')
     const sources = (report, kind) => ['native','original'].filter(source => report[source].includes(kind))
     const sourceMismatches = sort(new Set([...allBefore, ...allAfter])).flatMap(kind => {
@@ -69,9 +79,7 @@ export function comparePhoneReports(baseline, candidate) {
       status:b.canvasFallbacks ? 'mixed-renderer' : sourceMismatches.length ? 'mismatched-art' : 'comparable',
       sourceMismatches, candidateScene:{pixiPasses:b.pixiPasses,canvasFallbacks:b.canvasFallbacks}}
   }
-  if (baseline.mode !== 'baseline' || candidate.mode !== 'rig' || before.native.length || !enemyCoverage.nativePaired.length)
-    return invalid('Use a baseline run and a rig run with at least one matching original-to-native enemy draw.')
-  return {kind:'rig', ...result}
+  return invalid('Use a baseline run and a rig run with at least one matching original-to-native enemy draw.')
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

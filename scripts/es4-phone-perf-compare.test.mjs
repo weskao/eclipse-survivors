@@ -29,6 +29,25 @@ test('refuse mismatched or incomplete timing, including shifted gameplay segment
     assert.equal(comparePhoneReports(base,{...rig,...patch}).status,'not-comparable',JSON.stringify(patch))
   }
 })
+test('one verified rig/Pixi-off receipt can be reused without editing for both pairs',()=>{
+  const a={...base,pixiComparison:pixi}
+  const b={...rig,pixiComparison:pixi}
+  const c={...b,pixiComparison:{...pixi,requested:true,pixiPasses:100}}
+  const rigPair=comparePhoneReports(a,b)
+  assert.equal(rigPair.kind,'rig')
+  assert.equal(rigPair.status,'comparable')
+  assert.deepEqual(rigPair.enemyCoverage.nativePaired,['golem'])
+  const pixiPair=comparePhoneReports(b,c)
+  assert.equal(pixiPair.kind,'pixi')
+  assert.equal(pixiPair.status,'comparable')
+  for (const patch of [{requested:true},{pixiPasses:1},{canvasFallbacks:1},
+    {biome:2},{backingSize:[781,1688]}]) {
+    assert.equal(comparePhoneReports(a,{...b,pixiComparison:{...pixi,...patch}}).status,'not-comparable')
+  }
+  assert.equal(comparePhoneReports(a,c).status,'not-comparable')
+  assert.equal(comparePhoneReports(base,b).status,'not-comparable')
+  assert.equal(comparePhoneReports(a,rig).status,'not-comparable')
+})
 test('URL rig flag alone is not evidence of an actual rig art comparison',()=>{
   const noNative={...rig,livingArtSubmitted:{native:[],original:['bat','golem']}}
   assert.equal(comparePhoneReports(base,noNative).status,'not-comparable')
@@ -95,6 +114,18 @@ test('CLI returns readable results and distinct exit codes without changing the 
     assert.equal(artChanged.status,1)
     assert.equal(JSON.parse(artChanged.stdout).status,'mismatched-art')
     assert.equal(readFileSync(right,'utf8'),JSON.stringify(wrongSource))
+    const third=join(dir,'pixi-on.json')
+    const middleText=JSON.stringify(pixiOff)
+    writeFileSync(left,JSON.stringify({...base,pixiComparison:pixi}))
+    writeFileSync(right,middleText)
+    writeFileSync(third,JSON.stringify({...pixiOff,pixiComparison:{...pixi,requested:true,pixiPasses:100}}))
+    const reuseForRig=run()
+    const reuseForPixi=spawnSync(process.execPath,[cli,right,third],{encoding:'utf8'})
+    assert.equal(reuseForRig.status,0)
+    assert.equal(JSON.parse(reuseForRig.stdout).kind,'rig')
+    assert.equal(reuseForPixi.status,0)
+    assert.equal(JSON.parse(reuseForPixi.stdout).kind,'pixi')
+    assert.equal(readFileSync(right,'utf8'),middleText)
     writeFileSync(right,'{malformed')
     assert.equal(run().status,2)
   } finally {
