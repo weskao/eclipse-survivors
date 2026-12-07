@@ -8,18 +8,19 @@ const active = ['queued', 'in_progress', 'pending', 'waiting', 'requested']
 // forks/PR merge refs, completed runs, or a release/deployment in progress.
 export async function cancelStaleRuns({ repo, branch, sha, runId }, { getHead, listRuns, cancel }) {
   if (await getHead() !== sha) return []
-  const cancelled = new Set()
+  const attempted = new Set()
+  const cancelled = []
   for (const run of await listRuns()) {
-    if (run.id === runId || cancelled.has(run.id) || run.head_sha === sha ||
+    if (run.id === runId || attempted.has(run.id) || run.head_sha === sha ||
         run.head_branch !== branch || run.head_repository?.full_name !== repo ||
         !active.includes(run.status) || !['push', 'workflow_dispatch'].includes(run.event) ||
         run.path?.split('@')[0] === '.github/workflows/release.yml') continue
     // A delayed/obsolete sweep must not cancel any newer branch work.
     if (await getHead() !== sha) break
-    await cancel(run.id)
-    cancelled.add(run.id)
+    attempted.add(run.id)
+    if (await cancel(run.id) !== false) cancelled.push(run.id)
   }
-  return [...cancelled]
+  return cancelled
 }
 
 async function main() {
@@ -39,8 +40,16 @@ async function main() {
       api(root + '/actions/runs/' + runId + '/cancel', '--method', 'POST')
       console.log('Cancellation requested for stale run ' + runId)
     } catch (error) {
-      // A run can complete between listing and cancelling. Ignore only that race.
+      // Some listed runs have not reached the cancellable queue yet. The
+      // next sweep can pick them up; this one must still handle the others.
+      const preQueue = 'gh: Cannot cancel a workflow run that has not been queued yet. (HTTP 409)'
+      if (String(error.stderr ?? '').split(/\r?\n/).some(line => line.trim() === preQueue)) {
+        console.log('Deferred cancellation for stale run not yet queued: ' + runId)
+        return false
+      }
+      // A run can also complete between listing and cancelling.
       if (JSON.parse(api(root + '/actions/runs/' + runId)).status !== 'completed') throw error
+      return false
     }
   }
   const cancelled = await cancelStaleRuns({ repo, branch, sha, runId: Number(id) }, { getHead, listRuns, cancel })
