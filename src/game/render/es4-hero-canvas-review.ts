@@ -382,6 +382,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
   let dashReadyLane: Selection | undefined
   type WarmTerminal = { heroId: HeroId; spec: ClipSpec; controller: AbortController; manifest: Promise<unknown>; selection?: Selection }
   let warmTerminal: WarmTerminal | undefined
+  const terminalCapacityDenied = new Map<string, number>()
   let currentHurt: { spec?: ClipSpec; accepted: boolean; phase: number } | undefined
   let currentDash: { spec?: ClipSpec; accepted: boolean; phase: number } | undefined
   let currentQ: { spec: ClipSpec; accepted: boolean; lastPhase: number } | undefined
@@ -407,6 +408,15 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     retainedQ = undefined
   }
 
+  const terminalKey = (heroId: HeroId, spec: ClipSpec) => `${heroId}/${spec.folder}`
+
+  function releaseWarmTerminal(bytes: number): void {
+    if (!warmTerminal?.selection) return
+    terminalCapacityDenied.set(terminalKey(warmTerminal.heroId, warmTerminal.spec), bytes)
+    cancel(warmTerminal.selection)
+    warmTerminal.selection = undefined
+  }
+
   function clearWarm(): void {
     cancel(warmTerminal?.selection)
     warmTerminal?.controller.abort()
@@ -426,6 +436,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
   function clear(): void {
     lastPaintedDirection = undefined
     clearWarm()
+    terminalCapacityDenied.clear()
     cancel(selected)
     cancel(retainedIdle)
     retainedIdle = undefined
@@ -483,14 +494,12 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
         if (total() > totalDecodedBudget) {
           if (selection === retainedIdle) { cancel(retainedIdle); retainedIdle = undefined }
           if (selection === retainedQ) releasePrimedQ(total() - clip.decodedBytes)
+          if (selection === upcoming) releaseWarmTerminal(clip.decodedBytes)
           return
         }
       } else {
-        if (total() > totalDecodedBudget) {
-          cancel(upcoming)
-          if (warmTerminal) warmTerminal.selection = undefined
-          // This local reference remains, but cancel() releases its byte reservation.
-        }
+        const upcomingBytes = footprint(upcoming)
+        if (total() > totalDecodedBudget && upcomingBytes > 0) releaseWarmTerminal(upcomingBytes)
         if (total() > totalDecodedBudget) releasePrimedQ(total() - footprint(retainedQ))
         if (total() > totalDecodedBudget) { cancel(retainedIdle); retainedIdle = undefined }
       }
@@ -551,13 +560,31 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
   function primeTerminal(heroId: HeroId, pose: TerminalPose, direction: number): boolean {
     const spec = terminalSpec(heroId, pose, direction)
     if (!spec) return false
-    if (warmTerminal?.heroId === heroId && warmTerminal.spec.folder === spec.folder)
-      return warmTerminal.selection?.attempt?.controller.signal.aborted !== true
-    clearWarm()
-    const controller = new AbortController()
-    const manifest = io.loadManifest(folder(heroId, spec) + 'manifest.json', controller.signal).catch(() => undefined)
+    const key = terminalKey(heroId, spec)
+    const matching = warmTerminal?.heroId === heroId && warmTerminal.spec.folder === spec.folder ? warmTerminal : undefined
+    const attempt = matching?.selection?.attempt
+    if (attempt) return !attempt.controller.signal.aborted
+
+    // Once the manifest has established the footprint, do not restart on
+    // every frame or discard a different warm outcome while it cannot fit.
+    const denied = terminalCapacityDenied.get(key)
+    if (denied !== undefined) {
+      const occupied = [selected, hurtReadyLane, dashReadyLane, ...(pose === 'death' ? [] : [retainedIdle, retainedQ])]
+        .reduce((sum, lane) => sum + footprint(lane), 0)
+      if (occupied + denied > totalDecodedBudget) return false
+      terminalCapacityDenied.delete(key)
+    }
+
     const selection: Selection = { heroId, spec }
-    warmTerminal = { heroId, spec, controller, manifest, selection }
+    if (matching) {
+      // Its manifest already resolved before admission or eviction.
+      matching.selection = selection
+    } else {
+      clearWarm()
+      const controller = new AbortController()
+      const manifest = io.loadManifest(folder(heroId, spec) + 'manifest.json', controller.signal).catch(() => undefined)
+      warmTerminal = { heroId, spec, controller, manifest, selection }
+    }
     load(selection, warmTerminal)
     return true
   }
