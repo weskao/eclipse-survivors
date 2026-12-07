@@ -9,6 +9,7 @@ import { createFakeCtx } from './fakes'
 const roster = ['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'] as const
 const runners = ['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'] as const
 const paths = [
+  ['knight', 'run', 'se', 1, 10] as const,
   ['spirit-summoner', 'run', 'e', 0, 10] as const,
   ['wizard', 'run', 'sw', 3, 10] as const,
   ...roster.map(hero => [hero, 'idle', 's', 2, 8] as const),
