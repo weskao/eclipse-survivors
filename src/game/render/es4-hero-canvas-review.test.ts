@@ -588,7 +588,8 @@ describe('DEV exact whole-frame Canvas review', () => {
     const a = fakeImage(), b = fakeImage()
     const loadManifest = vi.fn(async () => manifest())
     const loadPage = vi.fn((url: string) => url.endsWith('page-1.webp') ? early.promise : late.promise)
-    const review = createHeroCanvasReview({ loadManifest, loadPage })
+    const review = createHeroCanvasReview({ loadManifest, loadPage },
+      { idle: [{ heroId: 'wizard', direction: 2 }], q: [] })
     const { ctx, calls, drawn } = createFakeCtx()
     const drawImage = vi.spyOn(ctx, 'drawImage')
 
