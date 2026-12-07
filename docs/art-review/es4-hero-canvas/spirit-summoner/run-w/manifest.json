@@ -1,0 +1,346 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "spirit-summoner",
+  "pose": "run",
+  "direction": 4,
+  "scale": 0.291,
+  "canonicalBattleArtSHA256": "97fc013924c35f5a7157f0cf1cf3b6ecf6f0340fa4e2063e63de4354a7727e7c",
+  "decodedRGBABytes": 7661864,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 975,
+      "height": 433,
+      "sha256": "580b80cabfad8136444aeaa1e40cc0f7de686d54630d9e32e659284389f444e1"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 933,
+      "height": 425,
+      "sha256": "dd747c5a85b6e968124004c8c12f024811f12b54e3fb4f8400f5d6f2bdf8d6a6"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 908,
+      "height": 423,
+      "sha256": "9902bf1dc599e5d84c0e1f192b56a22a87e3dba26a7f1c9d9428e7b5d2d4b251"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 851,
+      "height": 412,
+      "sha256": "6b2f34cc4482899c041341dfbf1feeb6edadb74781e0bb8d9607bb7ec270d102"
+    },
+    {
+      "file": "page-4.webp",
+      "width": 894,
+      "height": 405,
+      "sha256": "2873b2cc6bc2b6314bd86ded26d3fb9a17be1093bb9981e69bec27a04b060d04"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        491,
+        427
+      ],
+      "anchor": [
+        163,
+        426
+      ],
+      "provenance": {
+        "sourceFile": "summoner-west-run-b-original.png",
+        "sourceSHA256": "65cc353c099a5365b5d5a42ceda61dc200adeddc67c16db639178f05c1f79b14",
+        "sourceCell": [
+          0,
+          0,
+          522,
+          512
+        ],
+        "sourceCrop": [
+          19,
+          37,
+          491,
+          427
+        ],
+        "paintedSHA256": "21571fa3cb2956149ec6fa94cb79ef8ea43c4122bdb48729ec1065651ea0187d"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        495,
+        2,
+        478,
+        429
+      ],
+      "anchor": [
+        144,
+        428
+      ],
+      "provenance": {
+        "sourceFile": "summoner-west-run-b-original.png",
+        "sourceSHA256": "65cc353c099a5365b5d5a42ceda61dc200adeddc67c16db639178f05c1f79b14",
+        "sourceCell": [
+          512,
+          0,
+          522,
+          512
+        ],
+        "sourceCrop": [
+          546,
+          36,
+          478,
+          429
+        ],
+        "paintedSHA256": "738f317f43f6d0fa50a3f031c6591cad1a4413d4641d10ae2a49bcf82bc6d434"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        464,
+        421
+      ],
+      "anchor": [
+        149,
+        419
+      ],
+      "provenance": {
+        "sourceFile": "summoner-west-run-b-original.png",
+        "sourceSHA256": "65cc353c099a5365b5d5a42ceda61dc200adeddc67c16db639178f05c1f79b14",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1059,
+          47,
+          464,
+          421
+        ],
+        "paintedSHA256": "814706ae179f78016b5f01c29db6adbb9777ef878b120390e59135a19994c8c5"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        468,
+        2,
+        463,
+        415
+      ],
+      "anchor": [
+        148,
+        413
+      ],
+      "provenance": {
+        "sourceFile": "summoner-west-run-b-original.png",
+        "sourceSHA256": "65cc353c099a5365b5d5a42ceda61dc200adeddc67c16db639178f05c1f79b14",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          34,
+          551,
+          463,
+          415
+        ],
+        "paintedSHA256": "7e5d3e20b89bff77fb612ab946a2067754a1ac3d399f73682696a7206071cb52"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        464,
+        419
+      ],
+      "anchor": [
+        147,
+        418
+      ],
+      "provenance": {
+        "sourceFile": "summoner-west-run-b-original.png",
+        "sourceSHA256": "65cc353c099a5365b5d5a42ceda61dc200adeddc67c16db639178f05c1f79b14",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          546,
+          545,
+          464,
+          419
+        ],
+        "paintedSHA256": "7b05eeea3c185f41103e27f0126f4f3324eea04feb4665f22ba5c9438c3cbc3e"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        468,
+        2,
+        438,
+        408
+      ],
+      "anchor": [
+        184,
+        407
+      ],
+      "provenance": {
+        "sourceFile": "summoner-west-run-a-original.png",
+        "sourceSHA256": "fcee3ce2508cb13a924ec63b550338d1ef4a90313f13824ed16d9927a001bfd0",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1035,
+          27,
+          438,
+          408
+        ],
+        "paintedSHA256": "f9fc7371808db5908713b49651afa84857dfbca830309f846a35b1c469940e8a"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        430,
+        408
+      ],
+      "anchor": [
+        182,
+        407
+      ],
+      "provenance": {
+        "sourceFile": "summoner-west-run-a-original.png",
+        "sourceSHA256": "fcee3ce2508cb13a924ec63b550338d1ef4a90313f13824ed16d9927a001bfd0",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          516,
+          27,
+          430,
+          408
+        ],
+        "paintedSHA256": "acc4017749d01582cc1f248576582a33970f0502be770580bd9ba7ef1ea45065"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        434,
+        2,
+        415,
+        408
+      ],
+      "anchor": [
+        161,
+        407
+      ],
+      "provenance": {
+        "sourceFile": "summoner-west-run-a-original.png",
+        "sourceSHA256": "fcee3ce2508cb13a924ec63b550338d1ef4a90313f13824ed16d9927a001bfd0",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          23,
+          27,
+          415,
+          408
+        ],
+        "paintedSHA256": "eb7e47cf2de7b5a4eba101cb10d2c01e5892c35b45f097cb54db72076aada380"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        2,
+        2,
+        438,
+        401
+      ],
+      "anchor": [
+        160,
+        394
+      ],
+      "provenance": {
+        "sourceFile": "summoner-west-run-a-original.png",
+        "sourceSHA256": "fcee3ce2508cb13a924ec63b550338d1ef4a90313f13824ed16d9927a001bfd0",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          23,
+          542,
+          438,
+          401
+        ],
+        "paintedSHA256": "7b6acb7350749db9a5fadd0318c82c15c083c26433cdb2941ae3b877305003c5"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        442,
+        2,
+        450,
+        370
+      ],
+      "anchor": [
+        177,
+        383
+      ],
+      "provenance": {
+        "sourceFile": "summoner-west-run-a-original.png",
+        "sourceSHA256": "fcee3ce2508cb13a924ec63b550338d1ef4a90313f13824ed16d9927a001bfd0",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          528,
+          542,
+          450,
+          370
+        ],
+        "paintedSHA256": "df87b5b42af07412f6df595187d28b336f5f4fa2d644c9d59a9444553cb3873a"
+      }
+    }
+  ]
+}
