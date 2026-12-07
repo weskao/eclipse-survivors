@@ -1,0 +1,346 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "ranger",
+  "pose": "run",
+  "direction": 1,
+  "scale": 0.307,
+  "canonicalBattleArtSHA256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
+  "decodedRGBABytes": 7626296,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 795,
+      "height": 462,
+      "sha256": "e59d97c22f28f58b834a0be06596c691febb3c5b6961de31a88e6caf0fa24db0"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 811,
+      "height": 463,
+      "sha256": "ae67859129ad840350beaa686169eaf6e95b10331dca7ea7a34af82123f2f3ac"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 822,
+      "height": 473,
+      "sha256": "a0c72455fa001a8e09f100a466c2de7406a79306a51639c6633c7340dfb16465"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 802,
+      "height": 471,
+      "sha256": "2fa21a8e78a36ac4b4e59bb008d3b61cdded5f62491fd6f6f1032d4f26597c86"
+    },
+    {
+      "file": "page-4.webp",
+      "width": 847,
+      "height": 469,
+      "sha256": "53cacf2180524bc54b9bc1fe321d64292eb0f302548785162932334ccf6d6cef"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        392,
+        455
+      ],
+      "anchor": [
+        178,
+        453
+      ],
+      "provenance": {
+        "sourceFile": "ranger-southeast-run-a-original.png",
+        "sourceSHA256": "9958df5d785b249ca6678b9196a81f3116ace36cd61a33472a38405a5391e963",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          67,
+          12,
+          392,
+          455
+        ],
+        "paintedSHA256": "8c8cc457b3cd8b709adef751100c06a4a5861b16c7eeff0084abd30c1224106a"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        396,
+        2,
+        397,
+        458
+      ],
+      "anchor": [
+        182,
+        458
+      ],
+      "provenance": {
+        "sourceFile": "ranger-southeast-run-a-original.png",
+        "sourceSHA256": "9958df5d785b249ca6678b9196a81f3116ace36cd61a33472a38405a5391e963",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          575,
+          12,
+          397,
+          458
+        ],
+        "paintedSHA256": "37f62aaba2902d59c15dab3b082097f41e97d383d02ffe638ffc81b248c99aa3"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        397,
+        456
+      ],
+      "anchor": [
+        180,
+        454
+      ],
+      "provenance": {
+        "sourceFile": "ranger-southeast-run-a-original.png",
+        "sourceSHA256": "9958df5d785b249ca6678b9196a81f3116ace36cd61a33472a38405a5391e963",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1089,
+          8,
+          397,
+          456
+        ],
+        "paintedSHA256": "9081b0b9a748149d28de24943e6ffda4f57d7d370a01a599c8d9b7aaca1ad0e3"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        401,
+        2,
+        408,
+        459
+      ],
+      "anchor": [
+        192,
+        458
+      ],
+      "provenance": {
+        "sourceFile": "ranger-southeast-run-a-original.png",
+        "sourceSHA256": "9958df5d785b249ca6678b9196a81f3116ace36cd61a33472a38405a5391e963",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          53,
+          523,
+          408,
+          459
+        ],
+        "paintedSHA256": "f947398a2a268738fce018991ac0cc7d96b54634ec9544b707640a5e702c30ea"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        418,
+        374
+      ],
+      "anchor": [
+        202,
+        421
+      ],
+      "provenance": {
+        "sourceFile": "ranger-southeast-run-a-original.png",
+        "sourceSHA256": "9958df5d785b249ca6678b9196a81f3116ace36cd61a33472a38405a5391e963",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          555,
+          525,
+          418,
+          374
+        ],
+        "paintedSHA256": "c0552d52cfc71546bcf82e69c483261c851963b6d0a2ebb97a66945e04e27bd8"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        422,
+        2,
+        398,
+        469
+      ],
+      "anchor": [
+        186,
+        467
+      ],
+      "provenance": {
+        "sourceFile": "ranger-southeast-run-b-original.png",
+        "sourceSHA256": "9a93a5c628bad4038adca051446d4fd14e76428d5b7a94594fdf11e9ea84c374",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          61,
+          11,
+          398,
+          469
+        ],
+        "paintedSHA256": "c196f67c87ca4c320e8268e5ddb6cb03d24d7a1adb829e0d11bd94744723fa8d"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        400,
+        467
+      ],
+      "anchor": [
+        190,
+        465
+      ],
+      "provenance": {
+        "sourceFile": "ranger-southeast-run-b-original.png",
+        "sourceSHA256": "9a93a5c628bad4038adca051446d4fd14e76428d5b7a94594fdf11e9ea84c374",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          570,
+          11,
+          400,
+          467
+        ],
+        "paintedSHA256": "c86e228c1e49909849eaf7604546928007a01ff5646d8b32247129ef194ce656"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        404,
+        2,
+        396,
+        450
+      ],
+      "anchor": [
+        180,
+        449
+      ],
+      "provenance": {
+        "sourceFile": "ranger-southeast-run-b-original.png",
+        "sourceSHA256": "9a93a5c628bad4038adca051446d4fd14e76428d5b7a94594fdf11e9ea84c374",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1087,
+          11,
+          396,
+          450
+        ],
+        "paintedSHA256": "8a96121ea9ef6c9e9720e9789b96ae951412c9dce2bd47c188b4027f679c6aab"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        2,
+        2,
+        413,
+        465
+      ],
+      "anchor": [
+        200,
+        463
+      ],
+      "provenance": {
+        "sourceFile": "ranger-southeast-run-b-original.png",
+        "sourceSHA256": "9a93a5c628bad4038adca051446d4fd14e76428d5b7a94594fdf11e9ea84c374",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          46,
+          524,
+          413,
+          465
+        ],
+        "paintedSHA256": "4cb49872355d455d7cea0890dc8f421eb9af8cd95cab03285a13602b49648b5d"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        417,
+        2,
+        428,
+        454
+      ],
+      "anchor": [
+        213,
+        457
+      ],
+      "provenance": {
+        "sourceFile": "ranger-southeast-run-b-original.png",
+        "sourceSHA256": "9a93a5c628bad4038adca051446d4fd14e76428d5b7a94594fdf11e9ea84c374",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          544,
+          523,
+          428,
+          454
+        ],
+        "paintedSHA256": "5bbb2dbf0885f1cf2c165a6a22b00441402eca8d1acf3f28521c1cf714e1275a"
+      }
+    }
+  ]
+}
