@@ -117,7 +117,11 @@ const paths = [
   ['crimson-paladin', 'dash', 'ne', 7, 6] as const,
 ]
 
-const basicPaths = [['knight', 's', 2], ['ranger', 'e', 0]] as const
+const basicPaths = [
+  ['knight', 's', 2, 'src/assets/knight.webp'],
+  ['ranger', 'e', 0, 'src/assets/ranger.webp'],
+  ['shadowblade', 'e', 0, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
+] as const
 
 function sha(file: Buffer) {
   return createHash('sha256').update(file).digest('hex')
@@ -136,10 +140,10 @@ describe('authored Canvas Battle source manifests', () => {
     expect(new Set(packs)).toEqual(fixturePaths)
   })
 
-  it.each(basicPaths)('checks %s %s exact basic crops under the shared main budget', async (hero, slug, direction) => {
+  it.each(basicPaths)('checks %s %s exact basic crops under the shared main budget', async (hero, slug, direction, originalArt) => {
     const root = `/docs/art-review/es4-hero-canvas/${hero}/basic-${slug}/`
     const index = JSON.parse(readFileSync('.' + root + 'manifest.json', 'utf8'))
-    expect(index.canonicalBattleArtSHA256).toBe(sha(readFileSync(`src/assets/${hero}.webp`)))
+    expect(index.canonicalBattleArtSHA256).toBe(sha(readFileSync(originalArt)))
     expect(index.decodedRGBABytes).toBeLessThanOrEqual(12 * 1024 ** 2)
     const loadPage = vi.fn(async (url: string) => {
       const page = index.pages.find((page: { file: string }) => url === root + page.file)
