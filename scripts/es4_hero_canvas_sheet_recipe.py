@@ -9,12 +9,19 @@ import math
 from pathlib import Path
 import re
 
-from PIL import Image
+from PIL import Image, ImageOps
 
-from es4_hero_canvas_pack import (FRAME_COUNTS, HEROES, arrange, crop_and_anchor,
+from es4_hero_canvas_pack import (FRAME_COUNTS, HEROES, alpha_threshold, arrange, crop_and_anchor,
                                  decoded_limit_for, require)
 
 COMPASS = ('e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne')
+
+
+def visible_pose_key(art, threshold):
+    """Identify an exact tight crop even when placed or flipped in another sheet."""
+    visible = Image.composite(art, Image.new('RGBA', art.size), art.getchannel('A').point(threshold))
+    size = f'{art.width}x{art.height}:'.encode()
+    return min(sha256(size + frame.tobytes()).digest() for frame in (visible, ImageOps.mirror(visible)))
 
 
 def grid_recipe(*, hero, pose, direction, scale, baseline, sources, columns, rows, order,
@@ -32,6 +39,7 @@ def grid_recipe(*, hero, pose, direction, scale, baseline, sources, columns, row
     require(isinstance(order, list) and len(order) == FRAME_COUNTS[pose],
             f'{pose} needs {FRAME_COUNTS[pose]} ordered cells and individually reviewed ground anchors')
     require(0 < len(sources) <= len(order), 'provide the actual source images')
+    threshold, drawings = alpha_threshold(outer_alpha), {}
     art, source_entries, frames, picked, tiles = [], [], [], set(), []
     for path in sources:
         raw = path.read_bytes()
@@ -61,8 +69,13 @@ def grid_recipe(*, hero, pose, direction, scale, baseline, sources, columns, row
             crop, local_anchor = crop_and_anchor(tile, anchor, scale, pose, outer_alpha)
         except ValueError as error:
             raise ValueError(f'drawing {i+1}: {error}') from error
+        cropped = tile.crop(crop)
+        key = visible_pose_key(cropped, threshold)
+        if key in drawings:
+            raise ValueError(f'drawing {i+1}: exact or mirrored visible copy of drawing {drawings[key]}')
+        drawings[key] = i + 1
         frames.append({'source': sheet, 'rect': [x, y, w, h], 'anchor': anchor})
-        tiles.append((tile.crop(crop), local_anchor, {}))
+        tiles.append((cropped, local_anchor, {}))
 
     # Fail early on actual cropped texture cost. Nothing is encoded or
     # resized, and only the explicit author-supplied placements are kept.

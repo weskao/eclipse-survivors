@@ -4,7 +4,7 @@ import unittest
 from hashlib import sha256
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageOps
 
 from es4_hero_canvas_sheet_recipe import grid_recipe
 
@@ -66,3 +66,29 @@ class SheetRecipeTests(unittest.TestCase):
             inputs['columns'] = 7
             with self.assertRaisesRegex(ValueError,'whole-pixel native cells'):
                 grid_recipe(**inputs)
+
+    def test_rejects_shifted_and_mirrored_drawings_across_source_halves_before_packing(self):
+        for mirrored in (False, True):
+            with self.subTest(mirrored=mirrored), tempfile.TemporaryDirectory() as tmp:
+                inputs = self.inputs(Path(tmp))
+                first_sheet, other_sheet = inputs['sources'][1], inputs['sources'][0]
+                # Add an asymmetric opaque mark with transparent neighboring pixels.
+                with Image.open(first_sheet) as original:
+                    first = original.convert('RGBA')
+                first.putpixel((4, 17), (221, 105, 30, 255))
+                first.save(first_sheet)
+                body = first.crop((4, 7, 33, 50))
+                if mirrored:
+                    body = ImageOps.mirror(body)
+                # Invisible RGB differences, sheet index and cell position must
+                # not make the same body a new animation cel.
+                edge = (28 if mirrored else 0, 0)
+                self.assertEqual(body.getpixel(edge)[3], 0)
+                body.putpixel(edge, (171, 16, 31, 0))
+                with Image.open(other_sheet) as original:
+                    other = original.convert('RGBA')
+                other.paste(Image.new('RGBA', (40, 55)), (40, 0))
+                other.paste(body, (48, 6))
+                other.save(other_sheet)
+                with self.assertRaisesRegex(ValueError, 'drawing 3: .*drawing 1'):
+                    grid_recipe(**inputs)
