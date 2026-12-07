@@ -1,6 +1,9 @@
+import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from PIL import Image, ImageDraw
 
@@ -83,6 +86,54 @@ class TestCanvasPagePacking(unittest.TestCase):
             crop_and_anchor(cel, [20, 55], .25, "hurt", 8)
         with self.assertRaisesRegex(ValueError, "alpha floor"):
             crop_and_anchor(cel, [20, 55], .25, "hurt", 9)
+
+    def source_receipt(self, root):
+        sheet = Image.new("RGBA", (120, 30))
+        frames = []
+        for i in range(4):
+            x = i * 30
+            drawing = Image.new("RGBA", (20, 20), (40 + i * 20, 60, 80, 255))
+            drawing.putpixel((7, 11), (183, 62, 35, 0))
+            sheet.paste(drawing, (x + 5, 5))
+            frames.append({"anchor": [15, 24], "rect": [x, 0, 30, 30], "source": 0})
+        source = root / "source.png"
+        sheet.save(source)
+        sha = hashlib.sha256(source.read_bytes()).hexdigest()
+        return {"heroId": "ranger", "pose": "hurt", "direction": 5, "scale": .24,
+                "referenceSha256": sha, "sources": [{"file": str(source), "sha256": sha}], "frames": frames}, sheet
+
+    def test_pillow_fallback_keeps_invisible_rgb_and_exact_rgba_when_cwebp_is_missing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            spec, source = self.source_receipt(root)
+            target = root / "new"
+            with patch.dict('os.environ', {'PATH': ''}):
+                pack(spec, target, None)
+            m = json.loads((target / "manifest.json").read_text())
+            self.assertEqual(len(m["pages"]), 2)
+            for i, entry in enumerate(m["frames"]):
+                x, y, w, h = entry["rect"]
+                with Image.open(target / m["pages"][entry["page"]]["file"]) as page:
+                    crop = page.convert("RGBA").crop((x, y, x + w, y + h))
+                self.assertEqual(crop.tobytes(), source.crop((30*i+5, 5, 30*i+25, 25)).tobytes())
+                self.assertEqual(crop.getpixel((7, 11)), (183, 62, 35, 0))
+
+    def test_loss_of_transparent_rgb_rejects_fallback_and_leaves_no_candidate(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            spec, _ = self.source_receipt(root)
+            target = root / "new"
+            save = Image.Image.save
+
+            def bad_exact(self, *args, **kwargs):
+                if kwargs.get('format') == 'WEBP':
+                    kwargs['exact'] = False
+                return save(self, *args, **kwargs)
+
+            with patch.dict('os.environ', {'PATH': ''}), patch.object(Image.Image, "save", bad_exact):
+                with self.assertRaisesRegex(ValueError, "decoded page differs"):
+                    pack(spec, target, None)
+            self.assertFalse(target.exists())
 
     def test_incomplete_nine_cel_run_cannot_create_a_runtime_candidate(self):
         with tempfile.TemporaryDirectory() as directory:

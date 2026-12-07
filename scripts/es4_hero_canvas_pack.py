@@ -6,6 +6,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+from shutil import which
 import subprocess
 import tempfile
 
@@ -84,7 +85,21 @@ def crop_and_anchor(cell, original_anchor, scale, pose, alpha_floor=ALPHA_FLOOR)
     return bbox, [round(ax - l, 4), round(ay - t, 4)]
 
 
-def pack(spec, output, encoder):
+def encode_exact_webp(image, destination, encoder, png):
+    if encoder is not None:
+        image.save(png)
+        subprocess.run([encoder, "-quiet", "-lossless", "-exact", "-m", "6",
+                        str(png), "-o", str(destination)], check=True)
+    else:
+        # A clean workstation may only have Pillow's WebP codec. The exact
+        # output check below is mandatory; fallback never relaxes RGBA fidelity.
+        image.save(destination, format="WEBP", lossless=True, exact=True, method=6)
+    with Image.open(destination) as check:
+        require(check.convert("RGBA").tobytes() == image.tobytes(),
+                "decoded page differs from authored RGBA staging")
+
+
+def pack(spec, output, encoder=None):
     require(spec["heroId"] in HEROES, "hero is not in the current review scope")
     pose = spec.get("pose", "idle")
     direction = spec.get("direction", 2)
@@ -134,20 +149,16 @@ def pack(spec, output, encoder):
     sheets, decoded = arrange(clips, gutter, decoded_limit=decoded_limit_for(pose))
     output.parent.mkdir(parents=True, exist_ok=True)
     # Stage and verify the entire candidate before replacing no previous files.
+    selected_encoder = which("cwebp") if encoder is None else encoder
     with tempfile.TemporaryDirectory(prefix="canvas-hero-", dir=output.parent) as temp:
         stage = Path(temp) / "candidate"
         stage.mkdir()
         pages, frames = [], []
         for index, (image, authored) in enumerate(sheets):
             png = Path(temp) / "page.png"
-            image.save(png)
             asset = f"page-{index}.webp"
             webp = stage / asset
-            subprocess.run([encoder, "-quiet", "-lossless", "-exact", "-m", "6",
-                            str(png), "-o", str(webp)], check=True)
-            with Image.open(webp) as check:
-                require(check.convert("RGBA").tobytes() == image.tobytes(),
-                        "decoded page differs from authored RGBA staging")
+            encode_exact_webp(image, webp, selected_encoder, png)
             pages.append({"file": asset, "width": image.width, "height": image.height,
                           "sha256": sha(webp.read_bytes())})
             frames.extend(authored)
@@ -164,7 +175,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("spec", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--cwebp", default="cwebp")
+    parser.add_argument("--cwebp", help="explicit encoder path; default prefers cwebp then exact Pillow")
     args = parser.parse_args()
     try:
         pack(json.loads(args.spec.read_text()), args.output, args.cwebp)

@@ -207,8 +207,9 @@ render or serve as a visual source for these new frames.
 The review manifests live under `docs/art-review/es4-hero-canvas`. Page
 dimensions and decoded memory are bounded before load; hero switching and
 leaving Battle release the selected pages. The reversible source packer
-`scripts/es4_hero_canvas_pack.py` uses official lossless cwebp, verifies decoded
-RGBA against the staged pixels, and keeps page/crop hashes, measured anchors,
+`scripts/es4_hero_canvas_pack.py` prefers lossless cwebp and uses Pillow's exact
+lossless WebP encoder if cwebp is unavailable. Both encoders must decode back
+to the exact staged RGBA bytes, including transparent RGB. The packer records page/crop hashes, measured anchors,
 and the canonical portrait hash. Matte pixels outside the approved visible
 crop are not packed. Each file is `QA_PENDING`; no release-catalog or
 canonical-portrait change is included.
