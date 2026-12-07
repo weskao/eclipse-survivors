@@ -48,7 +48,7 @@ const southeastFirstHurtRoster: readonly HeroId[] = ['shadowblade', 'spirit-summ
 const authoredHurtClips: readonly CanvasFacingRegistration[] = [
   ...southFirstHurtRoster.flatMap(heroId => [south, southeast, east].map(direction => ({ heroId, direction }))),
   ...southeastFirstHurtRoster.flatMap(heroId => [southeast, south, east].map(direction => ({ heroId, direction }))),
-  ...(['crimson-paladin', 'knight'] as const).flatMap(heroId =>
+  ...(['crimson-paladin', 'knight', 'ranger'] as const).flatMap(heroId =>
     [north, northeast, northwest, west, southwest].map(direction => ({ heroId, direction }))),
 ]
 
