@@ -1,7 +1,7 @@
 name: ES5 paired difficulty screening
 on:
   push:
-    branches: [feature/es5-stage-02-difficulty-selection]
+    branches: [feature/es5-integrated]
     paths:
       - '.github/workflows/es5-difficulty-screening.yml'
       - 'src/game/balance/**'

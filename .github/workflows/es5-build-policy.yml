@@ -1,7 +1,7 @@
 name: ES5 matched build policy screening
 on:
   push:
-    branches: [feature/es5-stage-01-combat-balance]
+    branches: [feature/es5-integrated]
     paths: ['.github/workflows/es5-build-policy.yml']
   workflow_dispatch:
 permissions:

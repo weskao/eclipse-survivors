@@ -1,7 +1,7 @@
 name: ES5 post-contact paired report
 on:
   push:
-    branches: [feature/es5-stage-01-combat-balance]
+    branches: [feature/es5-integrated]
     paths: ['.github/workflows/es5-contact-paired-report.yml']
   workflow_dispatch:
 permissions:
