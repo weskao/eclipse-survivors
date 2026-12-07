@@ -18,7 +18,8 @@ DIRECTIONS = ('e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne')
 FRAMES = {'idle': 8, 'run': 10, 'basic': 12, 'q': 12, 'dash': 6, 'hurt': 4, 'death': 8, 'victory': 8}
 MAX_SIDE = 1280
 FRONT_ASSETS = {'idle-staff-glint.webp', 'idle-hand-fringe.webp'}
-FAMILIARS = {'idle-fox.webp', 'hurt-familiar.webp'}
+FOX = 'idle-fox.webp'
+DIAGONAL_FAMILIAR = 'hurt-familiar.webp'
 PAGE = re.compile(r'page-(?:0|[1-9][0-9]{0,2})\.webp\Z')
 SHA = re.compile(r'[0-9a-f]{64}\Z')
 
@@ -138,9 +139,13 @@ def audit_pack(path, source_root=Path('.')):
     pages, frames, cosmetics = m.get('pages'), m.get('frames'), m.get('cosmetics', [])
     check(isinstance(frames, list) and len(frames) == FRAMES[pose], 'incomplete frame sequence')
     check(isinstance(pages, list) and 0 < len(pages) <= len(frames), 'bad page list')
-    check(isinstance(cosmetics, list) and len(cosmetics) <= 2 and
-          (not cosmetics or pose == 'idle' or hero == 'spirit-summoner' and pose in {'dash', 'hurt'}),
-          'cosmetic asset outside an allowed action')
+    # Match the ordinary Canvas reader: an empty cosmetic array is also a
+    # field, not a body-only declaration. Only Summoner S and SE require it.
+    companion = hero == 'spirit-summoner' and pose in {'dash', 'hurt'} and direction in {'s', 'se'}
+    check('cosmetics' not in m or pose == 'idle' or companion,
+          'cosmetic field is not allowed on this action and facing')
+    check(isinstance(cosmetics, list) and len(cosmetics) <= 2, 'bad cosmetic asset list')
+    check(not companion or len(cosmetics) == 1, 'this Summoner facing requires exactly one companion')
     budget = decoded_limit_for(pose)
     decoded = 0
     for d in [*pages, *cosmetics]:
@@ -187,9 +192,28 @@ def audit_pack(path, source_root=Path('.')):
     for page, body in zip(art, body_pixels):
         outside = Image.composite(Image.new('L', page.size, 0), page.getchannel('A'), body)
         check(outside.getbbox() is None, 'painted pixels outside body crops')
+    def point(value):
+        return isinstance(value, list) and len(value) == 2 and all(number(v) for v in value)
+
     for asset in cosmetics:
-        allow = FAMILIARS if hero == 'spirit-summoner' else FRONT_ASSETS if hero == 'wizard' else set()
-        read_page(path.parent, asset, allow.__contains__)
+        name = asset.get('file')
+        behind = hero == 'spirit-summoner' and name == (DIAGONAL_FAMILIAR if companion and direction == 'se' else FOX)
+        front = hero == 'wizard' and pose == 'idle' and isinstance(name, str) and name in FRONT_ASSETS
+        check(behind or front, 'unrecognized cosmetic for this hero, action and facing')
+        fx_scale, opacity = asset.get('scale'), asset.get('opacity', 1)
+        check(number(fx_scale) and 0 < fx_scale <= 1 / 3 and number(opacity) and 0 < opacity <= 1 and
+              asset['width'] * fx_scale <= (64 if behind else 24) and
+              asset['height'] * fx_scale <= (80 if behind else 24), 'cosmetic size, scale or opacity is unsupported')
+        if behind:
+            offset = asset.get('offset')
+            check(point(offset) and abs(offset[0]) <= 145 and -160 <= offset[1] <= 12,
+                  'cosmetic ground offset is outside the allowed range')
+        else:
+            sockets = asset.get('sockets')
+            check(isinstance(sockets, list) and len(sockets) == len(frames) and
+                  all(point(v) and 0 <= v[0] <= f['rect'][2] and 0 <= v[1] <= f['rect'][3]
+                      for v, f in zip(sockets, frames)), 'cosmetic sockets must stay inside each authored crop')
+        read_page(path.parent, asset, lambda candidate: candidate == name)
     audit_stock_recipe(path, m, frames, hard_alpha, source_root)
     return hero, pose, direction
 

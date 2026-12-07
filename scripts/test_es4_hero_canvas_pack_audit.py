@@ -10,12 +10,14 @@ from es4_hero_canvas_pack_audit import audit_pack
 
 
 class CommittedPackAuditTests(unittest.TestCase):
-    def fixture(self, root, repeat=False):
-        folder = root / 'knight' / 'hurt-e'
+    def fixture(self, root, repeat=False, hero='knight', pose='hurt', direction='e'):
+        folder = root / hero / f'{pose}-{direction}'
         folder.mkdir(parents=True)
-        page = Image.new('RGBA', (34, 10))
+        count = {'hurt': 4, 'dash': 6, 'idle': 8}[pose]
+        width = 2 + count * 8
+        page = Image.new('RGBA', (width, 10))
         frames = []
-        for i in range(4):
+        for i in range(count):
             frame = Image.new('RGBA', (6, 6), (20 if repeat else i * 40, 80, 120, 255))
             x, y = 2 + 8 * i, 2
             page.paste(frame, (x, y))
@@ -24,10 +26,11 @@ class CommittedPackAuditTests(unittest.TestCase):
                            'provenance': {'paintedSHA256': painted}})
         file = folder / 'page-0.webp'
         page.save(file, format='WEBP', lossless=True)
-        manifest = {'version': 1, 'status': 'QA_PENDING', 'heroId': 'knight', 'pose': 'hurt',
-                    'direction': 0, 'scale': .25, 'pageGutter': 2, 'decodedRGBABytes': 34 * 10 * 4,
+        manifest = {'version': 1, 'status': 'QA_PENDING', 'heroId': hero, 'pose': pose,
+                    'direction': ('e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne').index(direction),
+                    'scale': .25, 'pageGutter': 2, 'decodedRGBABytes': width * 10 * 4,
                     'canonicalBattleArtSHA256': 'a' * 64, 'frames': frames,
-                    'pages': [{'file': file.name, 'width': 34, 'height': 10,
+                    'pages': [{'file': file.name, 'width': width, 'height': 10,
                                'sha256': hashlib.sha256(file.read_bytes()).hexdigest()}]}
         path = folder / 'manifest.json'
         path.write_text(json.dumps(manifest))
@@ -128,6 +131,66 @@ class CommittedPackAuditTests(unittest.TestCase):
             manifest['pages'][0]['sha256'] = hashlib.sha256(file.read_bytes()).hexdigest()
             path.write_text(json.dumps(manifest))
             with self.assertRaisesRegex(ValueError, 'outside body crops'):
+                audit_pack(path)
+
+    def cosmetic(self, path, name):
+        im = Image.new('RGBA', (20, 18))
+        body = Image.new('RGBA', (9, 8), (75, 10, 70, 230))
+        im.paste(body, (3, 3))
+        file = path.parent / name
+        im.save(file, format='WEBP', lossless=True)
+        return {'file': name, 'width': 20, 'height': 18, 'scale': .25, 'offset': [4, -11],
+                'sha256': hashlib.sha256(file.read_bytes()).hexdigest()}
+
+    def test_northwest_summoner_is_body_only_even_with_an_empty_cosmetic_field(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, manifest = self.fixture(Path(tmp), hero='spirit-summoner', pose='dash', direction='nw')
+            self.assertEqual(audit_pack(path), ('spirit-summoner', 'dash', 'nw'))
+            manifest['cosmetics'] = []
+            path.write_text(json.dumps(manifest))
+            with self.assertRaisesRegex(ValueError, 'cosmetic field is not allowed'):
+                audit_pack(path)
+            manifest['cosmetics'] = [self.cosmetic(path, 'idle-fox.webp')]
+            manifest['decodedRGBABytes'] += 20 * 18 * 4
+            path.write_text(json.dumps(manifest))
+            with self.assertRaisesRegex(ValueError, 'cosmetic field is not allowed'):
+                audit_pack(path)
+
+    def test_south_and_southeast_reactions_require_their_exact_familiar(self):
+        for direction, pose, name, wrong in [('s', 'dash', 'idle-fox.webp', 'hurt-familiar.webp'),
+                                             ('se', 'hurt', 'hurt-familiar.webp', 'idle-fox.webp')]:
+            with self.subTest(direction=direction), tempfile.TemporaryDirectory() as tmp:
+                path, manifest = self.fixture(Path(tmp), hero='spirit-summoner', pose=pose, direction=direction)
+                with self.assertRaisesRegex(ValueError, 'exactly one companion'):
+                    audit_pack(path)
+                manifest['cosmetics'] = [self.cosmetic(path, wrong)]
+                manifest['decodedRGBABytes'] += 20 * 18 * 4
+                path.write_text(json.dumps(manifest))
+                with self.assertRaisesRegex(ValueError, 'unrecognized cosmetic'):
+                    audit_pack(path)
+                manifest['cosmetics'] = [self.cosmetic(path, name)]
+                path.write_text(json.dumps(manifest))
+                self.assertEqual(audit_pack(path), ('spirit-summoner', pose, direction))
+                manifest['cosmetics'][0]['offset'] = [0, 13]
+                path.write_text(json.dumps(manifest))
+                with self.assertRaisesRegex(ValueError, 'cosmetic ground offset'):
+                    audit_pack(path)
+
+    def test_wizard_idle_front_overlay_requires_an_in_bounds_socket_for_each_cel(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, manifest = self.fixture(Path(tmp), hero='wizard', pose='idle', direction='s')
+            overlay = self.cosmetic(path, 'idle-staff-glint.webp')
+            manifest['cosmetics'] = [overlay]
+            manifest['decodedRGBABytes'] += 20 * 18 * 4
+            path.write_text(json.dumps(manifest))
+            with self.assertRaisesRegex(ValueError, 'cosmetic sockets'):
+                audit_pack(path)
+            overlay['sockets'] = [[3, 4]] * 8
+            path.write_text(json.dumps(manifest))
+            self.assertEqual(audit_pack(path), ('wizard', 'idle', 's'))
+            overlay['sockets'][-1] = [7, 4]
+            path.write_text(json.dumps(manifest))
+            with self.assertRaisesRegex(ValueError, 'cosmetic sockets'):
                 audit_pack(path)
 
     def test_malformed_top_level_data_is_not_a_manifest(self):
