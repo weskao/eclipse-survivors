@@ -67,6 +67,34 @@ function stageLethalPounce(state: Engine['state']): void {
 
 const key = (code: string): void => { window.dispatchEvent(new KeyboardEvent('keydown', { code })) }
 
+describe('ordinary Canvas basic projectile evidence', () => {
+  it('reports the actual Ranger arrow only on the combat-owned release tick', () => {
+    engine.selectHero('ranger')
+    engine.start()
+    const state = engine.state
+    const hero = state.hero!
+    const [target] = state.mobs
+    expect(target).toBeDefined()
+    state.mobs = [Object.assign(target!, { x: hero.x + 120, y: hero.y - 35, speed: 0, dmg: 0, ai: undefined })]
+    hero.attack = .010
+    expect(engine.testApi.heroCanvasBasicProjectiles).toBeUndefined()
+    engine.advance(.016)
+    expect(engine.testApi.heroCanvasBasicProjectiles).toHaveLength(1)
+    const [arrow] = engine.testApi.heroCanvasBasicProjectiles!
+    expect(arrow).toMatchObject({ kind: 'arrow', direction: 0 })
+    expect(Math.hypot(arrow!.vx, arrow!.vy)).toBeCloseTo(540)
+    expect(arrow!.x).toBeGreaterThan(hero.x)
+    expect(engine.testApi.heroCanvasBasicProjectiles).toEqual([arrow])
+    // A projectile already in flight, even a copy added by some separate
+    // weapon effect, must not masquerade as this tick's ordinary release.
+    engine.advance(.016)
+    expect(state.shots.some(s => s.kind === 'arrow')).toBe(true)
+    expect(engine.testApi.heroCanvasBasicProjectiles).toBeUndefined()
+    engine.goMenu()
+    expect(engine.testApi.heroCanvasBasicProjectiles).toBeUndefined()
+  })
+})
+
 describe('ordinary Canvas terminal heading', () => {
   it.each([true, false])('carries the last painted body into real defeat (South native available: %s)', native => {
     engine.selectHero('wizard')

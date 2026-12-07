@@ -18,6 +18,7 @@ assert.ok(['knight','ranger','wizard','shadowblade','spirit-summoner','crimson-p
 assert.ok(step, 'Select an authored ordinary basic facing')
 const direction = [...compass.keys()].indexOf(heading)
 const releasePose = hero === 'wizard' || hero === 'spirit-summoner' ? 'cast' : 'attack'
+const projectileKind = hero === 'ranger' ? 'arrow' : releasePose === 'cast' ? 'magic' : undefined
 const clip = '/docs/art-review/es4-hero-canvas/' + hero + '/basic-' + heading + '/'
 const profileOnly = process.env.ES4_CANVAS_BASIC_PROFILE
 assert.ok(profileOnly === undefined || ['desktop','portrait'].includes(profileOnly), 'Choose a supported profile')
@@ -50,8 +51,8 @@ try {
         })
         await page.route('**/*', route => new URL(route.request().url()).origin === target.origin ? route.continue() : route.abort())
         page.on('pageerror', error => errors.push(error.message))
-        await page.addInitScript(({ path, captureSwipe }) => {
-          const trace = { paints: [], swipes: [], releases: [], trusted: false }
+        await page.addInitScript(({ path, captureSwipe, projectileKind }) => {
+          const trace = { paints: [], swipes: [], releases: [], projectiles: [], trusted: false }
           let previousTick, wasStriking = false
           window.__ordinaryHeroBasic = trace
           function trusted(event) {
@@ -69,8 +70,15 @@ try {
                 // attackAnimation is the ordinary combat-owned strike clock, not
                 // an inferred frame from the art. A Q cast never qualifies.
                 const striking = api.attackAnimation && api.heroSpecialVisualDirection === undefined
-                if (striking && !wasStriking && previousTick !== undefined &&
-                    tick === previousTick + 1) trace.releases.push(tick)
+                if (striking && !wasStriking && previousTick !== undefined && tick === previousTick + 1) {
+                  trace.releases.push(tick)
+                  if (projectileKind) {
+                    for (const shot of api.heroCanvasBasicProjectiles ?? []) {
+                      if (shot.kind === projectileKind && Math.hypot(shot.vx, shot.vy) > 0)
+                        trace.projectiles.push({ tick, direction: shot.direction, kind: shot.kind })
+                    }
+                  }
+                }
                 wasStriking = striking
                 previousTick = tick
               }
@@ -86,7 +94,7 @@ try {
             }
             return draw.call(this, image, ...args)
           }
-        }, { path: clip, captureSwipe: hero === 'knight' })
+        }, { path: clip, captureSwipe: hero === 'knight', projectileKind })
         await page.goto(target.href, { waitUntil: 'domcontentloaded' })
         const use = locator => touch ? locator.tap() : locator.click()
         const start = page.locator('.es2-start'), menu = page.locator('[data-es2-expedition-summary]')
@@ -127,7 +135,7 @@ try {
           if (await page.evaluate(() => window.__test.mode) !== 'play') break
           after = await page.evaluate(() => window.__test.time)
         }
-        const { trusted, paints, swipes, releases } = await page.evaluate(() => window.__ordinaryHeroBasic)
+        const { trusted, paints, swipes, releases, projectiles } = await page.evaluate(() => window.__ordinaryHeroBasic)
         const trace = [], ticks = new Set()
         for (const { file, args, tick, pose } of paints) {
           assert.ok(!ticks.has(tick), 'Exactly one body per observed tick')
@@ -147,6 +155,8 @@ try {
           const cycle = trace.slice(i, i + j + 1)
           const contact = cycle.find(p => p.index === 4)
           if (!contact || !releases.includes(contact.tick)) return false
+          if (projectileKind && !projectiles.some(shot =>
+            shot.tick === contact.tick && shot.kind === projectileKind && shot.direction === direction)) return false
           const match = requestedSwipes.find(s => s.tick === contact.tick && s.alpha > .90)
           const contactDraw = hero !== 'knight' || (match && !requestedSwipes.some(
             s => s.tick === match.tick - 1 && s.alpha <= match.alpha && s.alpha > .9))
@@ -154,7 +164,7 @@ try {
         }))
         const pass = trusted && complete
         attempts.push({ trace, time: initial, trusted, pass, swipes: swipes.length,
-          aimedSwipes: requestedSwipes.length, swipeTrace: requestedSwipes, releases, candidates })
+          aimedSwipes: requestedSwipes.length, swipeTrace: requestedSwipes, releases, projectiles, candidates })
         if (pass) {
           await page.screenshot({ path: `${output}/${profile}.png` })
           passing = { trace, distinctFrames: 12 }

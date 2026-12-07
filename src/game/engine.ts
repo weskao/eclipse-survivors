@@ -17,6 +17,7 @@ import type { AudioSystem } from './audio/types'
 import { attack, damageHero, dash as heroDash, hit, previewBasicAttackAim } from './combat'
 import { clearHeroImpact, healthCriticalVersion, rollIncomingCritical, sampleHeroImpact } from './health-impact'
 import { isLowHealthDanger } from './low-health'
+import { peekBasicProjectilePaint, type BasicProjectilePaintReceipt } from './hero-rig-release'
 import { getFiringOrigin } from './weapon-geometry'
 import { BALANCE } from './config'
 import { countLivingEnemies } from './combat-telemetry'
@@ -160,6 +161,7 @@ export interface TestApi {
   readonly heroCanvasRecoil?: { readonly direction: number; readonly phase: number }
   /** DEV-only last living body heading, frozen once the run has settled. */
   readonly heroCanvasTerminalFacing?: HeroCanvasTerminalFacing
+  readonly heroCanvasBasicProjectiles?: readonly BasicProjectilePaintReceipt[]
   readonly heroCanvasSpacing?: {
     range: number
     aiming: boolean
@@ -1733,6 +1735,13 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
 
   // Define a lazy read-only test snapshot only in DEV, not on the production
   // API. Eager object spreads would sample before a hero enters Battle.
+  if (import.meta.env.DEV) Object.defineProperty(testApi, 'heroCanvasBasicProjectiles', {
+    get(): TestApi['heroCanvasBasicProjectiles'] {
+      return s.mode === 'play' && !ui.worldEventChoice && s.hero &&
+        peekHeroSpecialVisualDirection(s, s.hero) === undefined
+        ? peekBasicProjectilePaint(s.hero, s.worldClock) : undefined
+    },
+  })
   if (import.meta.env.DEV) Object.defineProperty(testApi, 'heroCanvasTerminalFacing', {
     get(): TestApi['heroCanvasTerminalFacing'] {
       if (s.mode === 'result') return settledCanvasFacing && { ...settledCanvasFacing }
