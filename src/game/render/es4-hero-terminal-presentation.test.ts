@@ -72,9 +72,37 @@ describe('terminal Battle Canvas presentation', () => {
     expect(clock.begin(hero, 'death', 2, () => 'loading')).toBe(true)
     expect(clock.beforePaint(100, hero, true)).toBe(true)
     expect(clock.sample(hero)).toBeUndefined()
-    expect(clock.beforePaint(399, hero, true)).toBe(true)
+    expect(clock.beforePaint(599, hero, true)).toBe(true)
     expect(clock.sample(hero)).toBeUndefined()
-    expect(clock.beforePaint(400, hero, true)).toBe(false)
+    expect(clock.beforePaint(600, hero, true)).toBe(false)
+    // Victory is prepared from the real timer/boss condition, so keep the
+    // shorter wait where the winning heading can already be warmed.
+    expect(clock.begin(hero, 'victory', 2, () => 'loading')).toBe(true)
+    expect(clock.beforePaint(700, hero, true)).toBe(true)
+    expect(clock.beforePaint(999, hero, true)).toBe(true)
+    expect(clock.beforePaint(1000, hero, true)).toBe(false)
+  })
+
+  it('plays all eight defeat cels when a real late turn needs a cold decode', () => {
+    const clock = createHeroTerminalPresentation()
+    const hero = createHero('wizard')
+    let loaded = false
+    expect(clock.begin(hero, 'death', 5, () => loaded ? 'ready' : 'loading')).toBe(true)
+    expect(clock.beforePaint(1000, hero, true)).toBe(true)
+    for (const elapsed of [120, 241, 316, 355]) {
+      expect(clock.beforePaint(1000+elapsed, hero, true)).toBe(true)
+      expect(clock.sample(hero)).toBeUndefined()
+    }
+    loaded = true
+    const frames: number[] = []
+    for (let index=0; index<8; index++) {
+      expect(clock.beforePaint(1470+100*index, hero, true)).toBe(true)
+      const anim=clock.sample(hero)!
+      frames.push(anim.frame)
+      clock.painted(hero, anim)
+    }
+    expect(frames).toEqual([0,1,2,3,4,5,6,7])
+    expect(clock.beforePaint(2270, hero, true)).toBe(false)
   })
 
   it('starts at cel zero when a registered pack finishes loading', () => {

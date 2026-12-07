@@ -110,6 +110,44 @@ describe('DEV exact whole-frame Canvas review', () => {
     expect(state()).toBe('unavailable')
   })
 
+  it('reserves an exact northwest defeat ahead of retained idle without evicting live motion', async () => {
+    const large = (pose: string, direction: number, count: number) => ({
+      ...manifest(), pose, direction,
+      pages: [0, 1].map(i => ({ file: `page-${i}.webp`, width: 1200, height: 1200 })),
+      frames: Array.from({ length: count }, (_, i) => ({
+        page: i % 2, rect: [i * 100, 0, 100, 100], anchor: [40, 97],
+      })),
+    })
+    const loadManifest = vi.fn(async (url: string, _signal: AbortSignal) =>
+      url.includes('/run-s/') ? large('run', 2, 10) :
+        url.includes('/death-nw/') ? large('death', 5, 8) : large('idle', 2, 8))
+    const loadPage = vi.fn(async (_url: string) => fakeImage(1200, 1200))
+    const review = createHeroCanvasReview({ loadManifest, loadPage }, {
+      idle: [{ heroId: 'wizard', direction: 2 }],
+      run: [{ heroId: 'wizard', direction: 2 }],
+      terminal: [{ heroId: 'wizard', pose: 'death', direction: 5 }],
+      hurt: [], dash: [], q: [],
+    })
+    const { ctx } = createFakeCtx()
+    const run = { ...idle, pose: 'run' as const, count: 10 }
+    expect(review.draw(ctx, 'wizard', idle, 0, 0)).toBe(false)
+    await settle()
+    expect(review.draw(ctx, 'wizard', idle, 0, 0)).toBe(true)
+    expect(review.draw(ctx, 'wizard', run, 0, 0)).toBe(false)
+    await settle()
+    expect(review.draw(ctx, 'wizard', run, 0, 0)).toBe(true)
+    const idleSignal = loadManifest.mock.calls.find(([url]) => url.includes('/idle-s/'))?.[1]
+    const runSignal = loadManifest.mock.calls.find(([url]) => url.includes('/run-s/'))?.[1]
+    expect(idleSignal?.aborted).toBe(false)
+    review.primeLikelyDeath?.('wizard', 5)
+    await settle()
+    expect(idleSignal?.aborted).toBe(true)
+    expect(runSignal?.aborted).toBe(false)
+    expect(review.draw(ctx, 'wizard', run, 0, 0)).toBe(true)
+    expect(review.prepareTerminal?.('wizard', 'death', 5)?.()).toBe('ready')
+    expect(loadPage.mock.calls.filter(([url]) => url.includes('/death-nw/'))).toHaveLength(2)
+  })
+
   it('resumes the exact decoded idle body immediately after a real motion change', async () => {
     const run = { ...idle, pose: 'run' as const, count: 10 }
     const loadManifest = vi.fn(async (url: string) => url.includes('/run-s/') ? {

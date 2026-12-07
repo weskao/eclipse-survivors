@@ -5,9 +5,10 @@ export type TerminalPose = 'death' | 'victory'
 export type TerminalReadiness = () => 'loading' | 'ready' | 'unavailable'
 
 const CEL_COUNT = 8
-// Only a registered exact result may wait for its cold native frames.
-// Keep showing the ordinary body while it decodes, with a hard 300 ms limit.
-const MAX_LOAD_MS = 300
+// Only a registered exact result may wait for its cold native frames. A
+// sudden real defeat can turn the actor on its final few ticks. Give that
+// exact source a little more room without holding an unregistered result.
+const MAX_LOAD_MS: Record<TerminalPose, number> = { death: 500, victory: 300 }
 // Keep a visible sequence alive through one ordinary rendering hitch.
 // Hidden/replaced views still fail open, and the absolute ceiling is unchanged.
 const MAX_DRAW_GAP_MS = 430
@@ -55,7 +56,7 @@ export function createHeroTerminalPresentation() {
       pending.queuedAt ??= now
       const ready = readiness()
       if (ready === 'unavailable' || previous !== undefined && (!pending.painted || ready !== 'ready') ||
-          (previous === undefined && now - pending.queuedAt >= MAX_LOAD_MS)) {
+          (previous === undefined && now - pending.queuedAt >= MAX_LOAD_MS[pose])) {
         clear()
         return false
       }

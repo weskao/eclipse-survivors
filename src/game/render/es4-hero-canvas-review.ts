@@ -134,6 +134,7 @@ export type TerminalCanvasClip = { readonly heroId: HeroId; readonly pose: Termi
 // Populate after measuring intact, native terminal cels. An absent registration
 // does not start IO and never hides the ordinary result panel.
 const authoredTerminalClips: readonly TerminalCanvasClip[] = [
+  { heroId: 'wizard', pose: 'death', direction: northwest },
   { heroId: 'shadowblade', pose: 'death', direction: southeast },
   { heroId: 'wizard', pose: 'death', direction: northeast },
   { heroId: 'wizard', pose: 'death', direction: south },
@@ -464,6 +465,16 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
         lane === selection ? 0 : lane?.attempt?.bytes ?? 0
       const total = () => active + clip.decodedBytes + reserved(retainedIdle) +
         reserved(retainedQ) + reserved(upcoming)
+      if (selection === upcoming && selection.spec.pose === 'death' &&
+          active + clip.decodedBytes <= totalDecodedBudget) {
+        // This exact impending defeat can volunteer only dormant bytes.
+        // The current living body, dash and recoil retain their reservations.
+        if (total() > totalDecodedBudget && retainedIdle) {
+          cancel(retainedIdle)
+          retainedIdle = undefined
+        }
+        if (total() > totalDecodedBudget) releasePrimedQ(total() - footprint(retainedQ))
+      }
       if (selection === retainedIdle || selection === retainedQ || selection === upcoming) {
         // Optional pages never displace an already reserved live lane.
         if (total() > totalDecodedBudget) {
