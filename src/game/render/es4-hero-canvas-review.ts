@@ -56,9 +56,14 @@ const authoredHurtClips: readonly CanvasFacingRegistration[] = [
 const authoredDashClips: readonly DashCanvasClip[] = fullHeroRoster.flatMap(heroId =>
   [east, southeast, south, southwest, west, northwest, north, northeast].map(direction => ({ heroId, direction })),
 )
-const authoredIdleClips: readonly CanvasFacingRegistration[] = fullHeroRoster.map(heroId => ({ heroId, direction: south }))
+const authoredIdleClips: readonly CanvasFacingRegistration[] = [
+  ...fullHeroRoster.map(heroId => ({ heroId, direction: south })),
+  { heroId: 'knight', direction: east },
+  { heroId: 'ranger', direction: east },
+]
 const authoredRunClips: readonly CanvasFacingRegistration[] = [
-  ...authoredIdleClips, { heroId: 'shadowblade', direction: east },
+  ...fullHeroRoster.map(heroId => ({ heroId, direction: south })),
+  { heroId: 'shadowblade', direction: east },
 ]
 
 const maxSide = 1280

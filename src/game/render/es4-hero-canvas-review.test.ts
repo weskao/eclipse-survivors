@@ -716,6 +716,16 @@ describe('separate passive costume effects', () => {
 })
 
 describe('ordinary Battle prewarm', () => {
+  it.each(['knight', 'ranger'] as const)('does not request an unauthored east run from a registered %s idle', hero => {
+    const loadManifest = vi.fn(async (_url: string) => manifest(hero))
+    const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage() })
+    const { ctx } = createFakeCtx()
+    expect(review.draw(ctx, hero, { ...idle, direction: 0, pose: 'run' }, 0, 0)).toBe(false)
+    expect(loadManifest.mock.calls.map(([url]) => url)).not.toContain(
+      `/docs/art-review/es4-hero-canvas/${hero}/run-e/manifest.json`,
+    )
+  })
+
   it('warms clips of only the selected hero and never paints another facing', async () => {
     const loadManifest = vi.fn(async (_url: string) => manifest('ranger'))
     const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage() })
