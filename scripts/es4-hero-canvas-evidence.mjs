@@ -184,3 +184,13 @@ export function hasVisibleTerminalAction(samples, count, resultDialogTick) {
   }
   return true
 }
+
+// Resolve the joystick immediately before native touch input.
+export async function terminalControlBox(readBox, readBattleState) {
+  const box = await readBox()
+  if (box) return box
+  // A hit or choice can remove the native control between inspection and touch.
+  const { mode, worldChoice } = await readBattleState()
+  if (mode === 'result' || mode === 'level' || worldChoice) return null
+  throw new Error('Actual mobile movement control must be visible')
+}

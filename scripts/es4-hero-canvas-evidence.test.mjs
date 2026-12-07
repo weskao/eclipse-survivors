@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { canvasEvidenceRoute, dashAttemptEvidence, hasContinuousAction, hasContinuousCycle, hasVisibleTerminalAction, observeHurtSequence, proveCanvasSource, sha256 } from './es4-hero-canvas-evidence.mjs'
+import { canvasEvidenceRoute, dashAttemptEvidence, hasContinuousAction, hasContinuousCycle, hasVisibleTerminalAction, observeHurtSequence, proveCanvasSource, sha256, terminalControlBox } from './es4-hero-canvas-evidence.mjs'
 
 const path = '/docs/art-review/es4-hero-canvas/ranger/run-s/manifest.json'
 const assetPath = path.replace('manifest.json', 'page-0.webp')
@@ -156,4 +156,17 @@ test('never adopts another direction or unapproved source rectangle as the missi
   const badPage = { ...full[1], file: 'unapproved.webp' }
   for (const sample of [badFacing, badCrop, badPage])
     assert.equal(run([full[0], sample, ...full.slice(2)], [hit(12)]), null)
+})
+
+test('terminal touch can hand back control if the joystick disappears during settlement or a choice', async () => {
+  for (const state of [{mode:'result'}, {mode:'level'}, {mode:'play', worldChoice:true}]) {
+    assert.equal(await terminalControlBox(async () => null, async () => state), null)
+  }
+})
+
+test('terminal touch still requires a visible controller while Battle remains active', async () => {
+  await assert.rejects(terminalControlBox(async () => null, async () => ({mode:'play'})), /movement control must be visible/)
+  await assert.rejects(terminalControlBox(async () => null, async () => ({})), /movement control must be visible/)
+  const box = {x:10,y:20,width:80,height:80}
+  assert.equal(await terminalControlBox(async () => box, async () => assert.fail('No recheck needed')), box)
 })

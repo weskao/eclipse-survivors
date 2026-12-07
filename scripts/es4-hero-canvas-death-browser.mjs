@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
-import { checkoutStamp, hasVisibleTerminalAction, proveCanvasCheckout, proveCanvasSource } from './es4-hero-canvas-evidence.mjs'
+import { checkoutStamp, hasVisibleTerminalAction, proveCanvasCheckout, proveCanvasSource, terminalControlBox } from './es4-hero-canvas-evidence.mjs'
 import { plainBattleUrl } from './es4-hero-canvas-ordinary-regress.mjs'
 
 const target = plainBattleUrl(process.env.PREVIEW_URL ?? 'http://127.0.0.1:5173/')
@@ -214,8 +214,14 @@ async function approachThreat(page, ctx, touch, press, requested) {
         !document.querySelector('[data-testid="es2-stick"]'))
     try {
       if (session && keys.length) {
-        const box = await page.getByTestId('es2-stick').boundingBox()
-        assert.ok(box, 'Actual mobile movement control must be visible')
+        const box = await terminalControlBox(
+          () => page.getByTestId('es2-stick').boundingBox(),
+          () => page.evaluate(() => ({
+            mode: window.__test?.mode,
+            worldChoice: !!document.querySelector('.world-event-panel'),
+          })),
+        )
+        if (box === null) return
         const n = Math.hypot(dx, dy)
         const x = box.x + box.width * .5, y = box.y + box.height * .5
         await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ id: 0, x, y }] })
