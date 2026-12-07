@@ -115,6 +115,8 @@ const paths = [
   ['crimson-paladin', 'dash', 'ne', 7, 6] as const,
 ]
 
+const basicPaths = [['knight', 's', 2], ['ranger', 'e', 0]] as const
+
 function sha(file: Buffer) {
   return createHash('sha256').update(file).digest('hex')
 }
@@ -123,8 +125,8 @@ describe('authored Canvas Battle source manifests', () => {
   it('binds every committed native pack to an explicit ordinary Battle fixture', () => {
     const base = 'docs/art-review/es4-hero-canvas'
     const fixturePaths = new Set(paths.map(([hero, pose, slug]) => `${hero}/${pose}-${slug}`))
-    fixturePaths.add('knight/basic-s') // live cooldown and recovery use the dedicated test below
-    expect(fixturePaths.size).toBe(paths.length + 1)
+    for (const [hero, slug] of basicPaths) fixturePaths.add(`${hero}/basic-${slug}`)
+    expect(fixturePaths.size).toBe(paths.length + basicPaths.length)
     const packs = readdirSync(base, { withFileTypes: true }).filter(entry => entry.isDirectory())
       .flatMap(hero => readdirSync(`${base}/${hero.name}`, { withFileTypes: true })
         .filter(action => action.isDirectory() && existsSync(`${base}/${hero.name}/${action.name}/manifest.json`))
@@ -132,10 +134,10 @@ describe('authored Canvas Battle source manifests', () => {
     expect(new Set(packs)).toEqual(fixturePaths)
   })
 
-  it('checks every byte-bound Knight South basic crop under the shared main budget', async () => {
-    const root = '/docs/art-review/es4-hero-canvas/knight/basic-s/'
+  it.each(basicPaths)('checks %s %s exact basic crops under the shared main budget', async (hero, slug, direction) => {
+    const root = `/docs/art-review/es4-hero-canvas/${hero}/basic-${slug}/`
     const index = JSON.parse(readFileSync('.' + root + 'manifest.json', 'utf8'))
-    expect(index.canonicalBattleArtSHA256).toBe(sha(readFileSync('src/assets/knight.webp')))
+    expect(index.canonicalBattleArtSHA256).toBe(sha(readFileSync(`src/assets/${hero}.webp`)))
     expect(index.decodedRGBABytes).toBeLessThanOrEqual(12 * 1024 ** 2)
     const loadPage = vi.fn(async (url: string) => {
       const page = index.pages.find((page: { file: string }) => url === root + page.file)
@@ -149,14 +151,14 @@ describe('authored Canvas Battle source manifests', () => {
     }, loadPage })
     const { ctx } = createFakeCtx()
     const painted = vi.spyOn(ctx, 'drawImage')
-    const idle: HeroAnimation = { pose: 'idle', direction: 2, frame: 0, count: 8, phase: 0, reducedMotion: false }
-    const prep = (remaining: number) => review.draw(ctx, 'knight', idle, 0, 0, false, 2, undefined, undefined,
+    const idle: HeroAnimation = { pose: 'idle', direction, frame: 0, count: 8, phase: 0, reducedMotion: false }
+    const prep = (remaining: number) => review.draw(ctx, hero, idle, 0, 0, false, direction, undefined, undefined,
       { stage: 'prep', remaining })
     expect(prep(.25)).toBe(false)
     await vi.waitFor(() => expect(loadPage).toHaveBeenCalledTimes(index.pages.length))
     for (const r of [.142, .105, .067, .028]) expect(prep(r)).toBe(true)
     for (let i = 0; i < 8; i++) {
-      expect(review.draw(ctx, 'knight', { ...idle, pose: 'attack' }, 0, 0, false, 2, undefined, undefined,
+      expect(review.draw(ctx, hero, { ...idle, pose: 'attack' }, 0, 0, false, direction, undefined, undefined,
         { stage: 'strike', remaining: .29 * (1 - (i + .5) / 8) })).toBe(true)
     }
     expect(painted.mock.calls.map(args => args.slice(1, 5))).toEqual(index.frames.map((f: { rect: number[] }) => f.rect))

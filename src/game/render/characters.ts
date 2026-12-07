@@ -19,7 +19,8 @@ import { drawLoadedProjectile, drawRigidWeapon, getRigidWeaponLayers, type Rigid
 import type { HeroSheets } from './hero-sheets'
 import type { HeroSkeleton } from './hero-skeleton'
 import type { HeroCanvasReview, NativeBasicObservation } from './es4-hero-canvas-review'
-import { NATIVE_BASIC_WARM_SECONDS } from './native-basic-clock'
+import { nativeBasicTiming, NATIVE_BASIC_STRIKE_SECONDS, NATIVE_BASIC_WARM_SECONDS } from './native-basic-clock'
+import { hallAttackDelay } from '../content/meta/hall-runtime'
 import { drawProductionHeroFrame, productionHeroMotionReady, productionHeroPoseReady, productionHeroUsesPoseSheets, type ProductionHeroArtwork } from './es2/production-heroes'
 import { isSpecializationId } from '../content/heroes'
 import { BOSS_BASE_DRAW_PX, bossPhaseVisualScale, bossFrameLayout, drawProductionBossFrame, drawEs3EnemyDeath } from './es2/production-world'
@@ -379,9 +380,17 @@ export function drawCharacter(
     const dashDirection = s.mode === 'play' && anim.pose === 'dash'
       ? observedTravelDirection(hero.vx, hero.vy) : undefined
     const canPrepare = (anim.pose === 'idle' || anim.pose === 'run') && anim.actionPhase !== undefined
-    const canWarmBasic = s.mode === 'play' && anim.pose === 'idle' &&
-      hero.attack > 0 && hero.attack <= NATIVE_BASIC_WARM_SECONDS &&
+    const hasNativeBasic = s.mode === 'play' && !anim.special &&
       canvasHeroReview.hasBasicClip?.(s.heroId) === true
+    const timing = hasNativeBasic ? nativeBasicTiming(hero.delay * hallAttackDelay(s)) : undefined
+    const shortRecovery = timing !== undefined && timing.strikeSeconds < NATIVE_BASIC_STRIKE_SECONDS
+    // Faster attacks can finish their drawn recovery while the original
+    // combat strike flag is still positive. On planted feet, let the next
+    // real target begin preparation only after the previous drawn recovery.
+    const afterFastRecovery = shortRecovery && (anim.pose === 'attack' || anim.pose === 'cast') &&
+      hero.moveAmount <= .15 && NATIVE_BASIC_STRIKE_SECONDS - hero.strike >= timing.strikeSeconds
+    const canWarmBasic = hasNativeBasic && (anim.pose === 'idle' || afterFastRecovery) &&
+      hero.attack > 0 && hero.attack <= (afterFastRecovery ? timing.prepSeconds : NATIVE_BASIC_WARM_SECONDS)
     const aim = canWarmBasic || canPrepare ? previewBasicAttackAim(s, hero, factions) : undefined
     // A runner may prepare only along its displayed travel. A target at a
     // different heading should not drop the authored movement body to legacy
@@ -390,10 +399,15 @@ export function drawCharacter(
     let basic: NativeBasicObservation | undefined
     const prepFacing = canWarmBasic ? observedAimDirection(aim) : undefined
     if (prepFacing !== undefined && canvasHeroReview.hasBasicClip?.(s.heroId, prepFacing)) {
-      basic = { stage: 'prep', remaining: hero.attack, direction: prepFacing }
+      basic = { stage: 'prep', remaining: hero.attack, direction: prepFacing,
+        ...(shortRecovery ? { duration: timing.prepSeconds } : {}),
+        ...(afterFastRecovery ? { afterFastRecovery: true as const } : {}),
+      }
     } else if (s.mode === 'play' && !anim.special && (anim.pose === 'attack' || anim.pose === 'cast') &&
       canvasHeroReview.hasBasicClip?.(s.heroId, anim.direction)) {
-      basic = { stage: 'strike', remaining: hero.strike, direction: anim.direction }
+      basic = { stage: 'strike', remaining: hero.strike, direction: anim.direction,
+        ...(shortRecovery ? { duration: timing.strikeSeconds } : {}),
+      }
     }
     const idleHeading = anim.pose === 'idle' ? canvasTravelHeading?.get(hero) : undefined
     const legacyPreparation = preparing && !basic

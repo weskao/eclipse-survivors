@@ -263,6 +263,25 @@ describe('intact Canvas Battle ownership', () => {
     expect(draw.mock.lastCall?.at(-1)).toBeUndefined()
   })
 
+  it('supplies the next true Ranger prep from the authored end of a fast recovery without changing game timers', () => {
+    const { state, assets, ctx, draw } = runningRanger()
+    const hero = state.hero!
+    assets.canvasHeroReview!.hasBasicClip = (_hero, direction) => direction === undefined || direction === 0
+    Object.assign(hero, { attack: .116, strike: .046, aimAngle: 0, vx: 0, vy: 0, moveAmount: 0 })
+    spawnMob(state)
+    const target = state.mobs[0]!
+    Object.assign(target, { x: hero.x + 180, y: hero.y - 62 })
+    const before = [hero.attack, hero.strike, hero.aimAngle, hero.x, hero.y, target.hp]
+    drawFrame(ctx, state, 1, assets)
+    expect(draw.mock.lastCall?.at(-1)).toMatchObject({
+      stage: 'prep', direction: 0, remaining: .116, afterFastRecovery: true,
+    })
+    expect([hero.attack, hero.strike, hero.aimAngle, hero.x, hero.y, target.hp]).toEqual(before)
+    Object.assign(hero, { attack: .36, strike: .29 })
+    drawFrame(ctx, state, 1, assets)
+    expect(draw.mock.lastCall?.at(-1)).toMatchObject({ stage: 'strike', direction: 0, remaining: .29 })
+  })
+
   it('only supplies the planted Knight prep clock for a real South target without changing gameplay', () => {
     const { state, assets, ctx, draw } = runningRanger()
     state.heroId = state.choice = 'knight'

@@ -143,7 +143,10 @@ try {
           const index = manifest.frames.findIndex(entry => manifest.pages[entry.page].file === file &&
             entry.rect.every((value, i) => value === args[i]))
           assert.ok(index >= 0, 'Exact authored source rectangle')
-          assert.equal(pose, index < 4 ? 'idle' : releasePose, 'Prep is visibly before the true strike')
+          if (index < 4) {
+            assert.ok(pose === 'idle' || pose === releasePose && !releases.includes(tick),
+              'Prep may overlap the tail of an old strike flag, never a real release tick')
+          } else assert.equal(pose, releasePose, 'Contact and recovery follow the actual strike')
           const { anchor, rect } = manifest.frames[index], scale = manifest.scale
           const expected = [-anchor[0] * scale, 4 - anchor[1] * scale, rect[2] * scale, rect[3] * scale]
           assert.ok(expected.every((value, i) => Math.abs(value - args[i + 4]) < 1e-5), 'Single measured anchor and scale')

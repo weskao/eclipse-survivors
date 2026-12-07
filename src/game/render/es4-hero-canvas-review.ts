@@ -38,7 +38,10 @@ export type BasicCanvasClip = CanvasFacingRegistration
 export type QCanvasClip = CanvasFacingRegistration
 export type DashCanvasClip = CanvasFacingRegistration
 // Additional aim octants are opt-in only with verified complete artwork.
-const authoredBasicClips: readonly BasicCanvasClip[] = [{ heroId: 'knight', direction: south }]
+const authoredBasicClips: readonly BasicCanvasClip[] = [
+  { heroId: 'knight', direction: south },
+  { heroId: 'ranger', direction: east },
+]
 const authoredQClips: readonly QCanvasClip[] = [
   { heroId: 'crimson-paladin', direction: east }, { heroId: 'knight', direction: east },
   { heroId: 'wizard', direction: east },
@@ -82,7 +85,9 @@ export type TerminalCanvasClip = { readonly heroId: HeroId; readonly pose: Termi
 // does not start IO and never hides the ordinary result panel.
 const authoredTerminalClips: readonly TerminalCanvasClip[] = []
 
-export type NativeBasicObservation = { stage: 'prep' | 'strike'; remaining: number; direction?: number }
+export type NativeBasicObservation =
+  | { stage: 'prep'; remaining: number; direction?: number; duration?: number; afterFastRecovery?: true }
+  | { stage: 'strike'; remaining: number; direction?: number; duration?: number }
 
 export interface HeroCanvasReview {
   /** Warm the selected hero only once Battle starts, before the first idle segment. */
@@ -545,7 +550,8 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
       }
       const aim = basic?.direction ?? anim.direction
       const matchingBasic = basic && !anim.special &&
-        (basic.stage === 'prep' ? anim.pose === 'idle'
+        (basic.stage === 'prep' ? anim.pose === 'idle' || basic.afterFastRecovery === true &&
+          (anim.pose === 'attack' || anim.pose === 'cast')
           : (anim.pose === 'attack' || anim.pose === 'cast') && anim.direction === aim)
         ? basicInDirection(heroId, aim) : undefined
       if (!matchingBasic) currentBasic = undefined
@@ -590,7 +596,8 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
       // Invulnerability lasts longer than the real hit reaction. Only the
       // existing visual impact clock advances these one-shot authored cels.
       const index = spec.pose === 'basic' && basic
-        ? basic.stage === 'prep' ? nativeBasicPrepFrame(basic.remaining) : nativeBasicStrikeFrame(basic.remaining)
+        ? basic.stage === 'prep' ? nativeBasicPrepFrame(basic.remaining, basic.duration)
+          : nativeBasicStrikeFrame(basic.remaining, basic.duration)
         : spec.pose === 'hurt'
         ? liveHurtPhase === undefined ? undefined : Math.floor(liveHurtPhase * spec.frames)
         : spec.pose === 'q'
