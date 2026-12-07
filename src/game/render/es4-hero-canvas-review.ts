@@ -43,16 +43,16 @@ const authoredQClips: readonly QCanvasClip[] = [
   { heroId: 'crimson-paladin', direction: east }, { heroId: 'knight', direction: east },
   { heroId: 'wizard', direction: east },
 ]
+const fullHeroRoster: readonly HeroId[] = ['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin']
 const southFirstHurtRoster: readonly HeroId[] = ['knight', 'wizard', 'ranger']
 const southeastFirstHurtRoster: readonly HeroId[] = ['shadowblade', 'spirit-summoner', 'crimson-paladin']
 const authoredHurtClips: readonly CanvasFacingRegistration[] = [
   ...southFirstHurtRoster.flatMap(heroId => [south, southeast, east].map(direction => ({ heroId, direction }))),
   ...southeastFirstHurtRoster.flatMap(heroId => [southeast, south, east].map(direction => ({ heroId, direction }))),
-  ...(['crimson-paladin', 'knight', 'ranger', 'wizard', 'shadowblade'] as const).flatMap(heroId =>
+  ...fullHeroRoster.flatMap(heroId =>
     [north, northeast, northwest, west, southwest].map(direction => ({ heroId, direction }))),
 ]
 
-const fullHeroRoster: readonly HeroId[] = ['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin']
 const authoredDashClips: readonly DashCanvasClip[] = fullHeroRoster.flatMap(heroId =>
   [east, southeast, south, southwest, west, northwest, north, northeast].map(direction => ({ heroId, direction })),
 )
