@@ -170,6 +170,7 @@ const basicPaths = [
 ] as const
 
 const terminalPaths = [
+  ['shadowblade', 'death', 'se', 1, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
   ['wizard', 'death', 'ne', 7, 'src/assets/wizard.webp'],
   ['wizard', 'death', 's', 2, 'src/assets/wizard.webp'],
 ] as const
@@ -242,8 +243,10 @@ describe('authored Canvas Battle source manifests', () => {
         return { complete: true, src: url, naturalWidth: page.width, naturalHeight: page.height } as HTMLImageElement
       },
     })
-    expect(review.prepareTerminal?.(hero, terminalPose, 4)).toBeUndefined()
-    expect(review.prepareTerminal?.(hero, terminalPose === 'death' ? 'victory' : 'death', direction)).toBeUndefined()
+    // West, and the other outcome, can legitimately be registered too.
+    // Invalid input must request nothing without assuming missing artwork.
+    expect(review.prepareTerminal?.(hero, terminalPose, -1)).toBeUndefined()
+    expect(review.prepareTerminal?.(hero, terminalPose, 8)).toBeUndefined()
     expect(loadManifest).not.toHaveBeenCalled()
     const ready = review.prepareTerminal?.(hero, terminalPose, direction)
     expect(ready).toBeTypeOf('function')
@@ -252,7 +255,10 @@ describe('authored Canvas Battle source manifests', () => {
     const paint = vi.spyOn(ctx, 'drawImage')
     const pose: HeroAnimation = { pose: terminalPose, direction, frame: 0, count: 8, phase: 0, reducedMotion: false }
     expect(review.draw(ctx, hero, pose, 0, 0)).toBe(false)
-    expect(review.draw(ctx, hero, { ...pose, direction: 4, authoredTerminal: true }, 0, 0)).toBe(false)
+    expect(review.draw(ctx, hero, { ...pose, direction: (direction + 1) % 8, authoredTerminal: true }, 0, 0)).toBe(false)
+    expect(review.draw(ctx, hero, { ...pose, pose: terminalPose === 'death' ? 'victory' : 'death',
+      authoredTerminal: true }, 0, 0)).toBe(false)
+    expect(loadManifest).toHaveBeenCalledTimes(1)
     for (let frame = 0; frame < 8; frame++) {
       paint.mockClear()
       expect(review.draw(ctx, hero, { ...pose, frame, authoredTerminal: true }, 0, 0)).toBe(true)

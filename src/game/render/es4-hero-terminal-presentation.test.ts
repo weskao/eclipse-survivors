@@ -36,6 +36,23 @@ describe('terminal Battle Canvas presentation', () => {
     expect(clock.beforePaint(2120, hero, true)).toBe(false)
   })
 
+  it('does not skip the tail cels after one foreground render hitch', () => {
+    const clock = createHeroTerminalPresentation()
+    const hero = createHero('wizard')
+    expect(clock.begin(hero, 'death', 2, () => 'ready')).toBe(true)
+    const frames = []
+    // Rendering remains permitted and visible throughout; one isolated
+    // 360 ms frame does not warrant cutting off a successfully started pose.
+    for (const elapsed of [0, 80, 160, 240, 320, 680, 740, 800, 860]) {
+      expect(clock.beforePaint(1000 + elapsed, hero, true)).toBe(true)
+      const anim = clock.sample(hero)!
+      frames.push(anim.frame)
+      clock.painted(hero, anim)
+    }
+    expect([...new Set(frames)]).toEqual([0, 1, 2, 3, 4, 5, 6, 7])
+    expect(clock.beforePaint(1920, hero, true)).toBe(false)
+  })
+
   it('fails open at a hard terminal ceiling if the viewport never finishes drawing', () => {
     const clock = createHeroTerminalPresentation()
     const hero = createHero('wizard')
@@ -82,7 +99,7 @@ describe('terminal Battle Canvas presentation', () => {
     clock.begin(hero, 'victory', 2, () => 'ready')
     clock.beforePaint(100, hero, true)
     clock.painted(hero, clock.sample(hero)!)
-    expect(clock.beforePaint(500, hero, true)).toBe(false)
+    expect(clock.beforePaint(545, hero, true)).toBe(false)
     clock.begin(hero, 'death', 2, () => 'ready')
     expect(clock.beforePaint(100, createHero('knight'), true)).toBe(false)
     expect(clock.sample(hero)).toBeUndefined()

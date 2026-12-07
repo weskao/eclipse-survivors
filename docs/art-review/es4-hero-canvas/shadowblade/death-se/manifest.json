@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "shadowblade",
+  "pose": "death",
+  "direction": 1,
+  "scale": 0.214,
+  "canonicalBattleArtSHA256": "31d59cd698560cda6a3913b58b8ae6e0ffb9cf99043028b77a7d8b68cca94a45",
+  "decodedRGBABytes": 8220960,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 997,
+      "height": 644,
+      "sha256": "c62d6c6a6c6239e6c49496c58f4d4a9a3c37ea16694bf6aa95fb6390821bcc0a"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 1090,
+      "height": 522,
+      "sha256": "97ad0b98be8386b50da579e266576cd245b489229bf98347b7f359fcc795d955"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 1200,
+      "height": 415,
+      "sha256": "cb8c7f1d3be6198d643696f0541feb17462aee28d73c625c2ebfc859e3e9890e"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 1232,
+      "height": 281,
+      "sha256": "75507c83f8a118bf9079b8ce0660d707d2009778369469ca3d5511dcb1d9ae36"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        421,
+        587
+      ],
+      "anchor": [
+        245,
+        582
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-se-death-intermediates-second.png",
+        "sourceSHA256": "65a479a6db540b573f2fe57feeadb177ece2a1635f500a29392734b40b659cd6",
+        "sourceCell": [
+          0,
+          0,
+          637,
+          617
+        ],
+        "sourceCrop": [
+          75,
+          14,
+          421,
+          587
+        ],
+        "paintedSHA256": "f03acd4f2f2d202e9600276c5b5a8d02f79f873695d99db0e677f571f480c21e"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        425,
+        2,
+        570,
+        640
+      ],
+      "anchor": [
+        274,
+        638
+      ],
+      "provenance": {
+        "sourceFile": "death-se-4frames@3x.webp",
+        "sourceSHA256": "54a743d1f73cbd7378528f4cdea9abec0f0d65ac9bdf85097900a021a659310b",
+        "sourceCell": [
+          0,
+          0,
+          768,
+          768
+        ],
+        "sourceCrop": [
+          115,
+          65,
+          570,
+          640
+        ],
+        "paintedSHA256": "44e32cff2ade0549583753dbed0f79ce1c3346ce7f606610bb778dfcd25664eb"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        483,
+        518
+      ],
+      "anchor": [
+        257,
+        515
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-se-death-intermediates-second.png",
+        "sourceSHA256": "65a479a6db540b573f2fe57feeadb177ece2a1635f500a29392734b40b659cd6",
+        "sourceCell": [
+          637,
+          0,
+          637,
+          617
+        ],
+        "sourceCrop": [
+          702,
+          59,
+          483,
+          518
+        ],
+        "paintedSHA256": "677839c5a80b584d3087a41c47962752fd4f58202466e0d77b9903b7b6e93812"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        487,
+        2,
+        601,
+        509
+      ],
+      "anchor": [
+        313,
+        507
+      ],
+      "provenance": {
+        "sourceFile": "death-se-4frames@3x.webp",
+        "sourceSHA256": "54a743d1f73cbd7378528f4cdea9abec0f0d65ac9bdf85097900a021a659310b",
+        "sourceCell": [
+          768,
+          0,
+          768,
+          768
+        ],
+        "sourceCrop": [
+          841,
+          196,
+          601,
+          509
+        ],
+        "paintedSHA256": "1b610b01ed776e58216d71df12098617ab67e63d13434a50ef2f713d355bae68"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        581,
+        411
+      ],
+      "anchor": [
+        307,
+        406
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-se-death-intermediates-second.png",
+        "sourceSHA256": "65a479a6db540b573f2fe57feeadb177ece2a1635f500a29392734b40b659cd6",
+        "sourceCell": [
+          0,
+          617,
+          637,
+          617
+        ],
+        "sourceCrop": [
+          13,
+          717,
+          581,
+          411
+        ],
+        "paintedSHA256": "64f02c0c07ba05adfd8faaf52b90e857ff03e3e4925794db3b1e32be59f1a128"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        585,
+        2,
+        613,
+        401
+      ],
+      "anchor": [
+        307,
+        399
+      ],
+      "provenance": {
+        "sourceFile": "death-se-4frames@3x.webp",
+        "sourceSHA256": "54a743d1f73cbd7378528f4cdea9abec0f0d65ac9bdf85097900a021a659310b",
+        "sourceCell": [
+          0,
+          768,
+          768,
+          768
+        ],
+        "sourceCrop": [
+          81,
+          1072,
+          613,
+          401
+        ],
+        "paintedSHA256": "45119a3a9129a78d9887dfb5f9b24a28422a99cb4c504f89b4530fca24ef110a"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        598,
+        277
+      ],
+      "anchor": [
+        306,
+        272
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-se-death-intermediates-second.png",
+        "sourceSHA256": "65a479a6db540b573f2fe57feeadb177ece2a1635f500a29392734b40b659cd6",
+        "sourceCell": [
+          637,
+          617,
+          637,
+          617
+        ],
+        "sourceCrop": [
+          658,
+          824,
+          598,
+          277
+        ],
+        "paintedSHA256": "0b1de243b86a7330eece7b217e42103c98fc89aaf0120bc2d6a56e0d0a363f84"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        602,
+        2,
+        628,
+        263
+      ],
+      "anchor": [
+        311,
+        249
+      ],
+      "provenance": {
+        "sourceFile": "death-se-4frames@3x.webp",
+        "sourceSHA256": "54a743d1f73cbd7378528f4cdea9abec0f0d65ac9bdf85097900a021a659310b",
+        "sourceCell": [
+          768,
+          768,
+          768,
+          768
+        ],
+        "sourceCrop": [
+          840,
+          1222,
+          628,
+          263
+        ],
+        "paintedSHA256": "1795e7ae5f176cca3f2955a1254145531238822a082fad584e9af6db8d3fcfe3"
+      }
+    }
+  ]
+}

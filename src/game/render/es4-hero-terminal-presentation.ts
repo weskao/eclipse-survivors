@@ -8,7 +8,9 @@ const CEL_COUNT = 8
 // Only a registered exact result may wait for its cold native frames.
 // Keep showing the ordinary body while it decodes, with a hard 300 ms limit.
 const MAX_LOAD_MS = 300
-const MAX_DRAW_GAP_MS = 280
+// Keep a visible sequence alive through one ordinary rendering hitch.
+// Hidden/replaced views still fail open, and the absolute ceiling is unchanged.
+const MAX_DRAW_GAP_MS = 430
 const MAX_OVERRUN_MS = 600
 const DURATION_MS: Record<TerminalPose, number> = { death: 800, victory: 1200 }
 
