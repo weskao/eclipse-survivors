@@ -160,6 +160,11 @@ const basicPaths = [
   ['crimson-paladin', 'w', 4, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
 ] as const
 
+const terminalPaths = [
+  ['wizard', 'death', 'ne', 7, 'src/assets/wizard.webp'],
+  ['wizard', 'death', 's', 2, 'src/assets/wizard.webp'],
+] as const
+
 function sha(file: Buffer) {
   return createHash('sha256').update(file).digest('hex')
 }
@@ -169,8 +174,8 @@ describe('authored Canvas Battle source manifests', () => {
     const base = 'docs/art-review/es4-hero-canvas'
     const fixturePaths = new Set(paths.map(([hero, pose, slug]) => `${hero}/${pose}-${slug}`))
     for (const [hero, slug] of basicPaths) fixturePaths.add(`${hero}/basic-${slug}`)
-    fixturePaths.add('wizard/death-ne')
-    expect(fixturePaths.size).toBe(paths.length + basicPaths.length + 1)
+    for (const [hero, pose, slug] of terminalPaths) fixturePaths.add(`${hero}/${pose}-${slug}`)
+    expect(fixturePaths.size).toBe(paths.length + basicPaths.length + terminalPaths.length)
     const packs = readdirSync(base, { withFileTypes: true }).filter(entry => entry.isDirectory())
       .flatMap(hero => readdirSync(`${base}/${hero.name}`, { withFileTypes: true })
         .filter(action => action.isDirectory() && existsSync(`${base}/${hero.name}/${action.name}/manifest.json`))
@@ -208,11 +213,12 @@ describe('authored Canvas Battle source manifests', () => {
     expect(painted.mock.calls.map(args => args.slice(1, 5))).toEqual(index.frames.map((f: { rect: number[] }) => f.rect))
   })
 
-  it('loads every byte-bound Wizard Northeast defeat cel only for the matching outcome', async () => {
-    const root = '/docs/art-review/es4-hero-canvas/wizard/death-ne/'
+  it.each(terminalPaths)('loads every byte-bound %s %s %s cel only for the matching outcome', async (hero, terminalPose, slug, direction, originalArt) => {
+    const root = `/docs/art-review/es4-hero-canvas/${hero}/${terminalPose}-${slug}/`
     const index = JSON.parse(readFileSync('.' + root + 'manifest.json', 'utf8'))
     expect(index.frames).toHaveLength(8)
-    expect(index.direction).toBe(7)
+    expect(index.direction).toBe(direction)
+    expect(index.canonicalBattleArtSHA256).toBe(sha(readFileSync(originalArt)))
     expect(index.decodedRGBABytes).toBeLessThanOrEqual(12 * 1024 ** 2)
     const loadManifest = vi.fn(async (url: string) => {
       expect(url).toBe(root + 'manifest.json')
@@ -227,20 +233,20 @@ describe('authored Canvas Battle source manifests', () => {
         return { complete: true, src: url, naturalWidth: page.width, naturalHeight: page.height } as HTMLImageElement
       },
     })
-    expect(review.prepareTerminal?.('wizard', 'death', 4)).toBeUndefined()
-    expect(review.prepareTerminal?.('wizard', 'victory', 7)).toBeUndefined()
+    expect(review.prepareTerminal?.(hero, terminalPose, 4)).toBeUndefined()
+    expect(review.prepareTerminal?.(hero, terminalPose === 'death' ? 'victory' : 'death', direction)).toBeUndefined()
     expect(loadManifest).not.toHaveBeenCalled()
-    const ready = review.prepareTerminal?.('wizard', 'death', 7)
+    const ready = review.prepareTerminal?.(hero, terminalPose, direction)
     expect(ready).toBeTypeOf('function')
     await vi.waitFor(() => expect(ready?.()).toBe('ready'))
     const { ctx } = createFakeCtx()
     const paint = vi.spyOn(ctx, 'drawImage')
-    const pose: HeroAnimation = { pose: 'death', direction: 7, frame: 0, count: 8, phase: 0, reducedMotion: false }
-    expect(review.draw(ctx, 'wizard', pose, 0, 0)).toBe(false)
-    expect(review.draw(ctx, 'wizard', { ...pose, direction: 4, authoredTerminal: true }, 0, 0)).toBe(false)
+    const pose: HeroAnimation = { pose: terminalPose, direction, frame: 0, count: 8, phase: 0, reducedMotion: false }
+    expect(review.draw(ctx, hero, pose, 0, 0)).toBe(false)
+    expect(review.draw(ctx, hero, { ...pose, direction: 4, authoredTerminal: true }, 0, 0)).toBe(false)
     for (let frame = 0; frame < 8; frame++) {
       paint.mockClear()
-      expect(review.draw(ctx, 'wizard', { ...pose, frame, authoredTerminal: true }, 0, 0)).toBe(true)
+      expect(review.draw(ctx, hero, { ...pose, frame, authoredTerminal: true }, 0, 0)).toBe(true)
       const { page, rect, anchor } = index.frames[frame], k = index.scale
       expect(paint).toHaveBeenCalledTimes(1)
       expect(paint.mock.calls[0]?.[0]).toMatchObject({ src: root + index.pages[page].file })

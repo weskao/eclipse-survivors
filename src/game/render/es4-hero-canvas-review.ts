@@ -125,6 +125,7 @@ export type TerminalCanvasClip = { readonly heroId: HeroId; readonly pose: Termi
 // does not start IO and never hides the ordinary result panel.
 const authoredTerminalClips: readonly TerminalCanvasClip[] = [
   { heroId: 'wizard', pose: 'death', direction: northeast },
+  { heroId: 'wizard', pose: 'death', direction: south },
 ]
 
 export type NativeBasicObservation =
