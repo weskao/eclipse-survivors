@@ -193,6 +193,7 @@ describe('DEV exact whole-frame Canvas review', () => {
       : url.includes('/hurt-s/') ? fixture('hurt', 2, 4, 1000, 1) : fixture('idle', 2, 8, 1200, 2))
     const loadPage = vi.fn(async (url: string) => url.includes('/hurt-s/') ? fakeImage(1000, 1000) : fakeImage(1200, 1200))
     const review = createHeroCanvasReview({ loadManifest, loadPage }, {
+      idle: [{ heroId: 'wizard', direction: 2 }],
       hurt: extraHurt ? [{ heroId: 'wizard', direction: 2 }] : [],
     })
     review.warm('wizard')

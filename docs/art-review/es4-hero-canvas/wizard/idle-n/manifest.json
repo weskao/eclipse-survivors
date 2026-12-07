@@ -1,0 +1,368 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "wizard",
+  "pose": "idle",
+  "direction": 6,
+  "scale": 0.259,
+  "canonicalBattleArtSHA256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+  "decodedRGBABytes": 4863500,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 553,
+      "height": 542,
+      "sha256": "e9b9eebdb11a6b152d2eb6944068470d174b0225b1b737a80570793e12da3ac4"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 574,
+      "height": 546,
+      "sha256": "ef0b8f7b28823c1c4e364a5ae38bc18ef7fa5c6e5dac12084c445b7d2503f261"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 547,
+      "height": 544,
+      "sha256": "85ca6ac21c71464e5f2d32a8a580bdaa34e7175cd32c617d16db963c3e5ba8d1"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 553,
+      "height": 545,
+      "sha256": "d4dd9ff169a141f28b5d3d4f0d0d55b0a1bbfd514a67de8e699c806c6b4dff01"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        272,
+        538
+      ],
+      "anchor": [
+        125,
+        533
+      ],
+      "provenance": {
+        "sourceFile": "wizard-n-idle-a-original.png",
+        "sourceSHA256": "4d4fac29d17f259cad3b8e171b81ebc4502b8df4f8bf2523d00c8fc8798fe0c3",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          184,
+          27,
+          272,
+          538
+        ],
+        "paintedSHA256": "90701eb7908a38acce3895e9e0099011e1d199334d14f4601584d9a2044f079f"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        276,
+        2,
+        275,
+        538
+      ],
+      "anchor": [
+        132,
+        533
+      ],
+      "provenance": {
+        "sourceFile": "wizard-n-idle-a-original.png",
+        "sourceSHA256": "4d4fac29d17f259cad3b8e171b81ebc4502b8df4f8bf2523d00c8fc8798fe0c3",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          805,
+          27,
+          275,
+          538
+        ],
+        "paintedSHA256": "c1447ad76c69b6e3d3edae14d0b9255e765645602b4c002a9c5372cd5370ebe5"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        278,
+        540
+      ],
+      "anchor": [
+        130,
+        534
+      ],
+      "provenance": {
+        "sourceFile": "wizard-n-idle-a-original.png",
+        "sourceSHA256": "4d4fac29d17f259cad3b8e171b81ebc4502b8df4f8bf2523d00c8fc8798fe0c3",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          177,
+          650,
+          278,
+          540
+        ],
+        "paintedSHA256": "75cb3488d51014804cbf0ff83737d275125b43db9f49fd7fd3992a688b1aa23b"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        282,
+        2,
+        290,
+        542
+      ],
+      "anchor": [
+        143,
+        536
+      ],
+      "provenance": {
+        "sourceFile": "wizard-n-idle-a-original.png",
+        "sourceSHA256": "4d4fac29d17f259cad3b8e171b81ebc4502b8df4f8bf2523d00c8fc8798fe0c3",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          793,
+          648,
+          290,
+          542
+        ],
+        "paintedSHA256": "efe529226318669a901c8b7021c660c0668cea0df9117ac7176c46607054c0b7"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        270,
+        539
+      ],
+      "anchor": [
+        127,
+        533
+      ],
+      "provenance": {
+        "sourceFile": "wizard-n-idle-b-original.png",
+        "sourceSHA256": "dfd6576449bac35d8c336bb5d83c40b1a6f6867d3a1beba20a755034cc014050",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          809,
+          27,
+          270,
+          539
+        ],
+        "paintedSHA256": "1a3867a12b6dc7ddf34460f10dcaba8b33734726e396a28cfa8a90f7d30cc129"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        274,
+        2,
+        271,
+        540
+      ],
+      "anchor": [
+        127,
+        534
+      ],
+      "provenance": {
+        "sourceFile": "wizard-n-idle-b-original.png",
+        "sourceSHA256": "dfd6576449bac35d8c336bb5d83c40b1a6f6867d3a1beba20a755034cc014050",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          182,
+          653,
+          271,
+          540
+        ],
+        "paintedSHA256": "0db7922ee2262b59b30edda3a9524185124ce5f4ea48cb50d2662ecb5099c9d1"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        274,
+        540
+      ],
+      "anchor": [
+        130,
+        534
+      ],
+      "provenance": {
+        "sourceFile": "wizard-n-idle-b-original.png",
+        "sourceSHA256": "dfd6576449bac35d8c336bb5d83c40b1a6f6867d3a1beba20a755034cc014050",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          808,
+          653,
+          274,
+          540
+        ],
+        "paintedSHA256": "c6fe8c06f7cb5dbf6356901e1c5fc9d987e4d4685bb88462ab0254330b806276"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        278,
+        2,
+        273,
+        541
+      ],
+      "anchor": [
+        125,
+        535
+      ],
+      "provenance": {
+        "sourceFile": "wizard-n-idle-b-original.png",
+        "sourceSHA256": "dfd6576449bac35d8c336bb5d83c40b1a6f6867d3a1beba20a755034cc014050",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          183,
+          26,
+          273,
+          541
+        ],
+        "paintedSHA256": "01ec2a526e5d0b8a152dc68e4e4c8ef13041ea6ed315329352808c5fae3e9131"
+      }
+    }
+  ],
+  "cosmetics": [
+    {
+      "file": "idle-staff-glint.webp",
+      "width": 56,
+      "height": 54,
+      "opacity": 0.58,
+      "scale": 0.25,
+      "sockets": [
+        [
+          229,
+          55
+        ],
+        [
+          231,
+          56
+        ],
+        [
+          234,
+          56
+        ],
+        [
+          250,
+          59
+        ],
+        [
+          229,
+          57
+        ],
+        [
+          232,
+          57
+        ],
+        [
+          233,
+          55
+        ],
+        [
+          228,
+          56
+        ]
+      ],
+      "sha256": "bf02c0449a02dfd6eeb7eb36d208074a12a440341a1c8fbae271a470ca279393",
+      "sourceSHA256": "b4e739422466338d6e037fb6cbb70743813e3833ff3e7d0a8235a20e53aacf5c"
+    },
+    {
+      "file": "idle-hand-fringe.webp",
+      "width": 48,
+      "height": 16,
+      "opacity": 0.55,
+      "scale": 0.25,
+      "sockets": [
+        [
+          15,
+          265
+        ],
+        [
+          18,
+          266
+        ],
+        [
+          15,
+          267
+        ],
+        [
+          15,
+          265
+        ],
+        [
+          14,
+          275
+        ],
+        [
+          15,
+          277
+        ],
+        [
+          15,
+          266
+        ],
+        [
+          15,
+          269
+        ]
+      ],
+      "sha256": "c2fffcd626c097c7b1f97dbb7c62b8b0ec037f7c682cc7e326e375c216c69db4",
+      "sourceSHA256": "4218c99657c102e787684c449ea92d2d720b69d09b95a4c6b410e3a67a4887bc"
+    }
+  ]
+}

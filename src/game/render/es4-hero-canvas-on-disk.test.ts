@@ -24,6 +24,7 @@ const paths = [
   ['spirit-summoner', 'idle', 'se', 1, 8] as const,
   ['wizard', 'idle', 'e', 0, 8] as const,
   ['wizard', 'idle', 'se', 1, 8] as const,
+  ['wizard', 'idle', 'n', 6, 8] as const,
   ...runners.map(hero => [hero, 'run', 's', 2, 10] as const),
   ['knight', 'run', 'e', 0, 10] as const,
   ['shadowblade', 'run', 'e', 0, 10] as const,
