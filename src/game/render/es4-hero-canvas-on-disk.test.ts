@@ -27,6 +27,7 @@ const paths = [
   ['wizard', 'idle', 'n', 6, 8] as const,
   ...runners.map(hero => [hero, 'run', 's', 2, 10] as const),
   ['knight', 'run', 'e', 0, 10] as const,
+  ['ranger', 'run', 'e', 0, 10] as const,
   ['shadowblade', 'run', 'e', 0, 10] as const,
   ['shadowblade', 'run', 'n', 6, 10] as const,
   ['shadowblade', 'run', 'nw', 5, 10] as const,
