@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
-import { checkoutStamp, hasContinuousAction, proveCanvasSource, requireLoopback } from './es4-hero-canvas-evidence.mjs'
+import { checkoutStamp, hasContinuousAction, proveCanvasSource, observeHurtSequence, requireLoopback } from './es4-hero-canvas-evidence.mjs'
 
 const target = new URL(process.env.PREVIEW_URL ?? 'http://127.0.0.1:5173/')
 requireLoopback(target)
@@ -104,6 +104,21 @@ try {
       assert.equal(await card.getAttribute('aria-pressed'), 'true')
       await press(start)
       await page.waitForFunction(() => window.__test?.mode === 'play')
+      const spec = { direction: startProof.manifest.direction,
+        frames: startProof.manifest.frames.map(frame => ({
+          file: startProof.manifest.pages[frame.page].file, rect: frame.rect,
+        })) }
+      async function waitForHurt(timeout) {
+        let handle
+        try {
+          handle = await page.waitForFunction(observeHurtSequence, spec, { timeout })
+          return await handle.jsonValue()
+        } catch (error) {
+          if (error.name !== 'TimeoutError') throw error
+          return null
+        } finally { await handle?.dispose() }
+      }
+      let impact
       // A normal upgrade can interrupt recoil; choose from the visible
       // picker and try another real contact rather than counting that cut.
       for (let i = 0; i < 14; i++) {
@@ -126,23 +141,18 @@ try {
         }
         const stop = await steer(page, context, touch, vector)
         try {
-          await page.waitForFunction(() => window.__test.mode !== 'play' ||
-            new Set(window.__canvasHurtDraws.map(d => d.file + ':' + d.args.slice(0, 4).join(','))).size >= 4,
-          null, { timeout: rangedEast ? 1650 : shadowEast ? (i % 3 === 0 ? 950 : 640) :
-            direction === 'se' ? 1300 : (i % 3 === 0 ? 880 : 480) })
-            .catch(error => { if (error.name !== 'TimeoutError') throw error })
+          impact = await waitForHurt(rangedEast ? 1650 : shadowEast ? (i % 3 === 0 ? 950 : 640) :
+            direction === 'se' ? 1300 : (i % 3 === 0 ? 880 : 480))
         } finally { await stop() }
-        const completed = () => new Set(window.__canvasHurtDraws
-          .map(d => d.file + ':' + d.args.slice(0, 4).join(','))).size >= 4
-        await page.waitForFunction(() => window.__test.mode !== 'play' ||
-          new Set(window.__canvasHurtDraws.map(d => d.file + ':' + d.args.slice(0, 4).join(','))).size >= 4,
-        null, { timeout: 2500 }).catch(error => { if (error.name !== 'TimeoutError') throw error })
-        if (await page.evaluate(completed)) break
+        if (!impact) impact = await waitForHurt(2500)
+        if (impact?.first !== undefined) break
       }
-      const { draws, hurtTicks, decor, healthDrops, trusted } = await page.evaluate(() => ({
-        draws: window.__canvasHurtDraws, hurtTicks: window.__canvasHurtTicks, decor: window.__canvasHurtDecor,
-        healthDrops: window.__canvasHurtHealthDrops, trusted: window.__canvasHurtInput,
-      }))
+      const { draws, hurtTicks, decor, healthDrops, trusted } = await page.evaluate(impact => {
+        const fromOneHit = ({ tick }) => impact && tick >= impact.first && tick <= impact.last
+        return { draws: window.__canvasHurtDraws.filter(fromOneHit), hurtTicks: window.__canvasHurtTicks,
+          decor: window.__canvasHurtDecor.filter(fromOneHit),
+          healthDrops: window.__canvasHurtHealthDrops, trusted: window.__canvasHurtInput }
+      }, impact)
       assert.ok(trusted, 'Battle movement came from a genuine controller gesture')
       const { manifest, manifestSHA256 } = await proveCanvasSource(target.origin, path + 'manifest.json', checkout)
       assert.equal(manifestSHA256, startProof.manifestSHA256)

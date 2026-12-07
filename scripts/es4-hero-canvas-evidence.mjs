@@ -134,6 +134,38 @@ export function dashAttemptEvidence(paints, manifest, afterTick, throughTick) {
   }
 }
 
+/** Serializable read-only observer: one real hit must own all four authored cels. */
+export function observeHurtSequence({ frames, direction, observed }) {
+  const mode = observed?.mode ?? globalThis.__test?.mode
+  const draws = observed?.draws ?? globalThis.__canvasHurtDraws ?? []
+  const healthDrops = observed?.healthDrops ?? globalThis.__canvasHurtHealthDrops ?? []
+  const seen = new Set(), duplicated = new Set()
+  for (const {tick} of draws) {
+    if (seen.has(tick)) duplicated.add(tick)
+    else seen.add(tick)
+  }
+  let previous, first
+  for (const { file, args, tick, recoil } of draws) {
+    const index = frames.findIndex(frame => frame.file === file && frame.rect.every((v, i) => v === args[i]))
+    if (!Number.isInteger(tick) || duplicated.has(tick) || !recoil || recoil.direction !== direction ||
+        !Number.isFinite(recoil.phase) || recoil.phase < 0 || recoil.phase >= 1 || index < 0) {
+      first = previous = undefined
+      continue
+    }
+    const adjacent = previous && tick === previous.tick + 1 &&
+      recoil.phase >= previous.phase && (index === previous.index || index === previous.index + 1)
+    if (!adjacent) {
+      first = undefined
+      if (index === 0 && healthDrops.some(drop =>
+        tick - drop.tick >= 0 && tick - drop.tick <= 2 && drop.before > drop.after))
+        first = tick
+    }
+    if (first !== undefined && index === frames.length - 1) return { first, last: tick }
+    previous = { tick, phase: recoil.phase, index }
+  }
+  return mode === 'play' ? null : { interrupted: true }
+}
+
 /** Require one uninterrupted, unoccluded Battle body playback before results.
  * A missing, hidden or duplicated tick invalidates the sequence rather than
  * stitching together two partial plays. An absent reveal is not a full flow. */
