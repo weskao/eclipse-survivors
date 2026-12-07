@@ -79,6 +79,7 @@ const authoredIdleClips: readonly CanvasFacingRegistration[] = [
 const authoredRunClips: readonly CanvasFacingRegistration[] = [
   ...fullHeroRoster.map(heroId => ({ heroId, direction: south })),
   { heroId: 'shadowblade', direction: east },
+  { heroId: 'shadowblade', direction: north },
 ]
 
 const maxSide = 1280
