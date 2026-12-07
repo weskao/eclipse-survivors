@@ -61,6 +61,9 @@ const paths = [
   ['crimson-paladin', 'hurt', 'e', 0, 4] as const,
   ['crimson-paladin', 'hurt', 'n', 6, 4] as const,
   ['crimson-paladin', 'hurt', 'ne', 7, 4] as const,
+  ['crimson-paladin', 'hurt', 'sw', 3, 4] as const,
+  ['crimson-paladin', 'hurt', 'w', 4, 4] as const,
+  ['crimson-paladin', 'hurt', 'nw', 5, 4] as const,
   ['spirit-summoner', 'hurt', 'se', 1, 4] as const,
   ['spirit-summoner', 'hurt', 's', 2, 4] as const,
   ['spirit-summoner', 'hurt', 'e', 0, 4] as const,
@@ -159,11 +162,11 @@ describe('authored Canvas Battle source manifests', () => {
       const paint = vi.spyOn(ctx, 'drawImage')
       const motion: HeroAnimation = { pose: pose === 'q' ? 'cast' : pose, direction, frame: 0, count, phase: 0,
         reducedMotion: false, special: pose === 'q' }
-      const otherDirection = pose === 'hurt' ? 4 : direction === 1 ? 2 : 1
+      const otherDirection = direction === 1 ? 2 : 1
       const dashDirection = pose === 'dash' ? direction : undefined
-      // The pose-facing alone never starts an exact dash; supply trusted travel separately.
+      // The pose-facing alone never starts an exact dash or hurt; supply actual travel or impact separately.
       expect(review.draw(ctx, hero, { ...motion, direction: otherDirection }, 0, 0, false,
-        otherDirection, pose === 'hurt' ? 0 : undefined)).toBe(false)
+        otherDirection)).toBe(false)
       // A different actual reaction must not begin in the middle of this one.
       if (pose === 'hurt') review.clear()
       await vi.waitFor(() => {
