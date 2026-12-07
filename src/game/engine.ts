@@ -2036,6 +2036,11 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       frameDrawn++
       if (import.meta.env.DEV) {
         assets.phoneArtObserver = s.mode === 'play' ? phoneArtObserver : undefined
+        if (s.mode === 'play' && s.hero && ui.heroSpecial && ui.heroSpecial.cooldown <= 1.25 &&
+            !ui.settingsOpen && !canvas.ownerDocument.hidden &&
+            !(presentationPolicy?.reduceMotion ?? assets.prefersReducedMotion()) &&
+            peekHeroSpecialVisualDirection(s, s.hero) === undefined)
+          assets.canvasHeroReview?.primeQ?.(s.heroId, readHeroSpecialAimDirection(s.hero))
         if (ui.resultCanvasPending && !terminalPresentation?.beforePaint(t, s.hero, s.mode === 'result' &&
             !ui.settingsOpen && !canvas.ownerDocument.hidden && !(presentationPolicy?.reduceMotion ?? assets.prefersReducedMotion())))
           cancelTerminalPresentation()

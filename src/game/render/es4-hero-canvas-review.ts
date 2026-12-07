@@ -48,6 +48,7 @@ const authoredBasicClips: readonly BasicCanvasClip[] = [
 const authoredQClips: readonly QCanvasClip[] = [
   { heroId: 'crimson-paladin', direction: east }, { heroId: 'knight', direction: east },
   { heroId: 'wizard', direction: east },
+  { heroId: 'ranger', direction: south },
 ]
 const fullHeroRoster: readonly HeroId[] = ['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin']
 const southFirstHurtRoster: readonly HeroId[] = ['knight', 'wizard', 'ranger']
@@ -101,6 +102,8 @@ export interface HeroCanvasReview {
   warm(heroId: HeroId): void
   /** Read only; ordinary evidence can wait for the currently retained Q pages. */
   isQReady?(heroId: HeroId, direction: number): boolean
+  /** Speculate only the actual ready special heading without replacing the living body. */
+  primeQ?(heroId: HeroId, direction: number): void
   /** Only ordinary deliberate movement may warm the actual authored dash. */
   primeDash?(heroId: HeroId, direction: number): void
   /** Warm a possible recoil from real travel, even during the basic-attack overlay. */
@@ -319,6 +322,8 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
   // A requested same-hero neutral body can keep decoding across a short
   // motion change, but it never displaces an active draw lane.
   let retainedIdle: Selection | undefined
+  let retainedQ: Selection | undefined
+  const attemptedQWarm = new Set<ClipSpec>()
   const attemptedIdleWarm = new Set<ClipSpec>()
   let hurtReadyLane: Selection | undefined
   let dashReadyLane: Selection | undefined
@@ -360,6 +365,9 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     cancel(retainedIdle)
     retainedIdle = undefined
     attemptedIdleWarm.clear()
+    cancel(retainedQ)
+    retainedQ = undefined
+    attemptedQWarm.clear()
     cancel(hurtReadyLane)
     cancel(dashReadyLane)
     selected = undefined
@@ -378,7 +386,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     const { signal } = controller
     const dir = folder(selection.heroId, selection.spec)
     if (warm) signal.addEventListener('abort', () => warm.controller.abort(), { once: true })
-    const current = () => (selected === selection || retainedIdle === selection || hurtReadyLane === selection ||
+    const current = () => (selected === selection || retainedIdle === selection || retainedQ === selection || hurtReadyLane === selection ||
       dashReadyLane === selection || warmTerminal?.selection === selection) && !signal.aborted
     void (async () => {
       const primed = warm ? await warm.manifest : undefined
@@ -390,29 +398,25 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
       const active = [selected, hurtReadyLane, dashReadyLane]
         .reduce((sum, other) => sum + (other !== selection ? other?.attempt?.bytes ?? 0 : 0), 0)
       const upcoming = warmTerminal?.selection
-      const inactive = retainedIdle === selection ? 0 : retainedIdle?.attempt?.bytes ?? 0
-      if (selection === retainedIdle) {
-        // A pending idle only continues when the already reserved active
-        // lanes fit. If later priorities need room they can still evict it.
-        if (active + clip.decodedBytes + (upcoming?.attempt?.bytes ?? 0) > totalDecodedBudget) {
-          cancel(retainedIdle)
-          retainedIdle = undefined
+      const reserved = (lane: Selection | undefined) =>
+        lane === selection ? 0 : lane?.attempt?.bytes ?? 0
+      const total = () => active + clip.decodedBytes + reserved(retainedIdle) +
+        reserved(retainedQ) + reserved(upcoming)
+      if (selection === retainedIdle || selection === retainedQ || selection === upcoming) {
+        // Optional pages never displace an already reserved live lane.
+        if (total() > totalDecodedBudget) {
+          if (selection === retainedIdle) { cancel(retainedIdle); retainedIdle = undefined }
+          if (selection === retainedQ) { cancel(retainedQ); retainedQ = undefined }
           return
         }
-      } else if (selection === upcoming) {
-        // A speculative decode must never consume a capacity reserved by
-        // live motion. Keep its metadata for a cold, bounded terminal retry.
-        if (active + inactive + clip.decodedBytes > totalDecodedBudget) return
       } else {
-        if (active + inactive + clip.decodedBytes + (upcoming?.attempt?.bytes ?? 0) > totalDecodedBudget) {
-          // Any active action outranks the speculative terminal pages.
+        if (total() > totalDecodedBudget) {
           cancel(upcoming)
           if (warmTerminal) warmTerminal.selection = undefined
+          // This local reference remains, but cancel() releases its byte reservation.
         }
-        if (active + inactive + clip.decodedBytes > totalDecodedBudget) {
-          cancel(retainedIdle)
-          retainedIdle = undefined
-        }
+        if (total() > totalDecodedBudget) { cancel(retainedQ); retainedQ = undefined }
+        if (total() > totalDecodedBudget) { cancel(retainedIdle); retainedIdle = undefined }
       }
       attempt.bytes = clip.decodedBytes
       // Pages load only after the first exact clip request. Publish them as
@@ -438,12 +442,17 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     if (selected?.heroId === heroId && selected.spec === spec) return selected
     const idle = retainedIdle?.heroId === heroId && retainedIdle.spec === spec ? retainedIdle : undefined
     if (idle) retainedIdle = undefined
+    const q = retainedQ?.heroId === heroId && retainedQ.spec === spec ? retainedQ : undefined
+    if (q) retainedQ = undefined
     if (selected?.heroId === heroId && selected.spec.pose === 'idle' && selected.attempt &&
         !selected.attempt.controller.signal.aborted) {
       cancel(retainedIdle)
       retainedIdle = selected
+    } else if (!retainedQ && selected?.heroId === heroId && selected.spec.pose === 'q' &&
+        selected.attempt && !selected.attempt.controller.signal.aborted) {
+      retainedQ = selected
     } else cancel(selected)
-    selected = idle ?? { heroId, spec }
+    selected = idle ?? q ?? { heroId, spec }
     return selected
   }
 
@@ -499,7 +508,17 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     },
     isQReady(heroId, direction) {
       const exact = qInDirection(heroId, direction)
-      return exact !== undefined && selected?.heroId === heroId && selected.spec === exact && !!selected.attempt?.ready
+      return exact !== undefined && [selected, retainedQ].some(lane =>
+        lane?.heroId === heroId && lane.spec === exact && !!lane.attempt?.ready)
+    },
+    primeQ(heroId, direction) {
+      if (selected?.heroId !== heroId) return
+      const spec = qInDirection(heroId, direction)
+      if (!spec || spec === selected.spec || retainedQ?.spec === spec || attemptedQWarm.has(spec)) return
+      attemptedQWarm.add(spec)
+      cancel(retainedQ)
+      retainedQ = { heroId, spec }
+      load(retainedQ)
     },
     warm(heroId) {
       if (!reviewHeroes.has(heroId) || selected?.heroId === heroId) return

@@ -332,7 +332,7 @@ describe('DEV exact whole-frame Canvas review', () => {
       pages: [{ file: 'page-0.webp', width: 400, height: 100 }], frames,
     }))
     const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage(400, 100) },
-      { idle: [], hurt: [{ heroId: 'ranger', direction: 4 }] })
+      { idle: [], q: [], hurt: [{ heroId: 'ranger', direction: 4 }] })
     const { ctx, drawn } = createFakeCtx()
     const hurt = { ...idle, pose: 'hurt' as const, direction: 4, count: 4 }
 
@@ -510,6 +510,42 @@ describe('DEV exact whole-frame Canvas review', () => {
     expect(loadManifest.mock.calls.filter(([url]) => url.endsWith('/basic-s/manifest.json'))).toEqual([
       ['/docs/art-review/es4-hero-canvas/knight/basic-s/manifest.json', expect.any(AbortSignal)],
     ])
+  })
+
+  it('keeps an exact primed Q available across a native idle and never paints it before a real cast', async () => {
+    const qFrames = Array.from({ length: 12 }, (_, index) => ({
+      page: Math.floor(index / 4), rect: [index % 2 * 160, (index % 4 >> 1) * 160, 160, 160],
+      anchor: [80, 156],
+    }))
+    const loadManifest = vi.fn(async (url: string) => url.includes('/q-s/') ? {
+      ...manifest('ranger'), pose: 'q', pages: Array.from({ length: 3 }, (_, i) => ({ file: 'page-' + i + '.webp', width: 320, height: 320 })),
+      frames: qFrames,
+    } : manifest('ranger'))
+    const review = createHeroCanvasReview({
+      loadManifest, loadPage: async url => url.includes('/q-s/') ? fakeImage(320, 320) : fakeImage(),
+    }, { idle: [{ heroId: 'ranger', direction: 2 }], q: [{ heroId: 'ranger', direction: 2 }], hurt: [], dash: [] })
+    const { ctx, drawn } = createFakeCtx()
+    review.warm('ranger')
+    expect(review.isQReady?.('ranger', 2)).toBe(false)
+    review.primeQ?.('ranger', 4)
+    await settle()
+    expect(loadManifest).toHaveBeenCalledTimes(1)
+    review.primeQ?.('ranger', 2)
+    await settle()
+    expect(review.isQReady?.('ranger', 2)).toBe(true)
+    expect(review.isQReady?.('ranger', 4)).toBe(false)
+    expect(review.draw(ctx, 'ranger', idle, 0, 0)).toBe(true)
+    expect(drawn).toHaveLength(1)
+    const special = { ...idle, pose: 'cast' as const, special: true, count: 12 }
+    for (let i = 0; i < 12; i++)
+      expect(review.draw(ctx, 'ranger', { ...special, phase: (i + .5) / 12 }, 0, 0)).toBe(true)
+    expect(loadManifest).toHaveBeenCalledTimes(2)
+    expect(review.draw(ctx, 'ranger', idle, 0, 0)).toBe(true)
+    await settle()
+    expect(review.isQReady?.('ranger', 2)).toBe(true)
+    expect(loadManifest).toHaveBeenCalledTimes(2)
+    review.clear()
+    expect(review.isQReady?.('ranger', 2)).toBe(false)
   })
 
   it('loads on the first exact idle request, waits for every page, then paints each intact frame once', async () => {
