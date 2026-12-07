@@ -60,8 +60,14 @@ export function comparePhoneReports(baseline, candidate) {
         a.requested || !b.requested || a.pixiPasses || a.canvasFallbacks || !b.pixiPasses ||
         !sameSize(a.backingSize,b.backingSize) || a.biome !== b.biome)
       return invalid('Use matching stable backing size and biome, an off run, and an on run with actual Pixi passes.')
-    return {kind:'pixi', ...result, status:b.canvasFallbacks ? 'mixed-renderer' : 'comparable',
-      candidateScene:{pixiPasses:b.pixiPasses,canvasFallbacks:b.canvasFallbacks}}
+    const sources = (report, kind) => ['native','original'].filter(source => report[source].includes(kind))
+    const sourceMismatches = sort(new Set([...allBefore, ...allAfter])).flatMap(kind => {
+      const baseline = sources(before, kind), candidate = sources(after, kind)
+      return baseline.join() === candidate.join() ? [] : [{kind, baseline, candidate}]
+    })
+    return {kind:'pixi', ...result,
+      status:b.canvasFallbacks ? 'mixed-renderer' : sourceMismatches.length ? 'mismatched-art' : 'comparable',
+      sourceMismatches, candidateScene:{pixiPasses:b.pixiPasses,canvasFallbacks:b.canvasFallbacks}}
   }
   if (baseline.mode !== 'baseline' || candidate.mode !== 'rig' || before.native.length || !enemyCoverage.nativePaired.length)
     return invalid('Use a baseline run and a rig run with at least one matching original-to-native enemy draw.')

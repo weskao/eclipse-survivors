@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -45,6 +45,25 @@ test('Pixi needs same backing size and biome, a clean off run, and real passes',
   assert.equal(comparePixi({canvasFallbacks:6}).status,'mixed-renderer')
   assert.equal(comparePhoneReports({...base,pixiComparison:pixi},{...rig,pixiComparison:{...pixi,requested:true,pixiPasses:80}}).status,'not-comparable')
 })
+test('Pixi isolates body source changes, including mixed and one-sided draws',()=>{
+  const off={...rig,livingArtSubmitted:{native:['golem'],original:['bat']},pixiComparison:pixi}
+  const on={...off,p95Ms:22.3,pixiComparison:{...pixi,requested:true,pixiPasses:100}}
+  assert.deepEqual(comparePhoneReports(off,on).sourceMismatches,[])
+  const fallback={...on,livingArtSubmitted:{native:[],original:['bat','golem']}}
+  const mismatched=comparePhoneReports(off,fallback)
+  assert.equal(mismatched.status,'mismatched-art')
+  assert.deepEqual(mismatched.sourceMismatches,[{kind:'golem',baseline:['native'],candidate:['original']}])
+  assert.equal(mismatched.delta.p95Ms,2)
+  const mixed={...on,livingArtSubmitted:{native:['golem'],original:['golem','warlock']},
+    pixiComparison:{...on.pixiComparison,canvasFallbacks:1}}
+  const combined=comparePhoneReports(off,mixed)
+  assert.equal(combined.status,'mixed-renderer')
+  assert.deepEqual(combined.sourceMismatches,[
+    {kind:'bat',baseline:['original'],candidate:[]},
+    {kind:'golem',baseline:['native'],candidate:['native','original']},
+    {kind:'warlock',baseline:[],candidate:['original']},
+  ])
+})
 test('reject absent receipts and duplicate or malformed source counts',()=>{
   assert.equal(comparePhoneReports(base,{...rig,livingArtSubmitted:null}).status,'not-comparable')
   assert.equal(comparePhoneReports(base,{...rig,livingArtSubmitted:{original:['golem'],native:['golem','golem']}}).status,'not-comparable')
@@ -67,6 +86,15 @@ test('CLI returns readable results and distinct exit codes without changing the 
     const shifted=run()
     assert.equal(shifted.status,1)
     assert.equal(JSON.parse(shifted.stdout).status,'not-comparable')
+    const pixiOff={...rig,pixiComparison:pixi}
+    const wrongSource={...pixiOff,livingArtSubmitted:{...rig.livingArtSubmitted,native:['berserker']},
+      pixiComparison:{...pixi,requested:true,pixiPasses:100}}
+    writeFileSync(left,JSON.stringify(pixiOff))
+    writeFileSync(right,JSON.stringify(wrongSource))
+    const artChanged=run()
+    assert.equal(artChanged.status,1)
+    assert.equal(JSON.parse(artChanged.stdout).status,'mismatched-art')
+    assert.equal(readFileSync(right,'utf8'),JSON.stringify(wrongSource))
     writeFileSync(right,'{malformed')
     assert.equal(run().status,2)
   } finally {

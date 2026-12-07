@@ -60,9 +60,15 @@ Positive deltas mean longer callback intervals or more gaps in the candidate.
 in the candidate. Check the one-sided enemy lists for different workloads.
 The same command accepts Pixi off/on reports with matching backing size and
 biome; if the on run also used Canvas fallback, it says `mixed-renderer` rather
-than treating it as an all-Pixi timing result. A `comparable` result is not a
-performance or art pass: manually confirm the same handset, browser, arena,
-settings and encounter conditions. The command works on local JSON only.
+than treating it as an all-Pixi timing result. For Pixi, `sourceMismatches`
+lists each kind with a different observed source set (native, original, both,
+or absent). A `mismatched-art` result still includes timing deltas for diagnosis,
+but those differences cannot be attributed to Pixi alone. Both statuses exit
+nonzero; a mixed-renderer result still reports any art mismatches. The rig
+comparison intentionally allows original-to-native draws. Even `comparable`
+does not establish matching draw counts, performance or art approval: manually
+confirm the same handset, browser, arena, settings and encounter conditions.
+The command works on local JSON only.
 
 The report counts requestAnimationFrame callback intervals, including the median,
 95th percentile, maximum, and gaps longer than 50 ms. It starts at the first
