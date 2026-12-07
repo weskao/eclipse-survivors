@@ -71,6 +71,7 @@ const authoredIdleClips: readonly CanvasFacingRegistration[] = [
   { heroId: 'crimson-paladin', direction: east },
   { heroId: 'shadowblade', direction: east },
   { heroId: 'shadowblade', direction: southeast },
+  { heroId: 'shadowblade', direction: north },
   { heroId: 'crimson-paladin', direction: southeast },
   { heroId: 'spirit-summoner', direction: east },
 ]

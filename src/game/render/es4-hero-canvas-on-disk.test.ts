@@ -16,6 +16,7 @@ const paths = [
   ['crimson-paladin', 'idle', 'e', 0, 8] as const,
   ['shadowblade', 'idle', 'e', 0, 8] as const,
   ['shadowblade', 'idle', 'se', 1, 8] as const,
+  ['shadowblade', 'idle', 'n', 6, 8] as const,
   ['crimson-paladin', 'idle', 'se', 1, 8] as const,
   ['spirit-summoner', 'idle', 'e', 0, 8] as const,
   ...runners.map(hero => [hero, 'run', 's', 2, 10] as const),
