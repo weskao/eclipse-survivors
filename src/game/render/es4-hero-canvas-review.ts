@@ -163,8 +163,8 @@ export interface HeroCanvasReview {
   /** Lower-cost guard for the ordinary aim/cooldown sampling path. */
   hasBasicClip?(heroId: HeroId, direction?: number): boolean
   interruptBasic?(): void
-  /** Preload a terminal action using only otherwise unused Canvas memory. */
-  primeTerminal?(heroId: HeroId, pose: TerminalPose, direction: number): void
+  /** Request an exact terminal action using only spare memory; false when no such clip exists. */
+  primeTerminal?(heroId: HeroId, pose: TerminalPose, direction: number): boolean
   /** Warm the exact or sole known defeat body without deciding the real result direction. */
   primeLikelyDeath?(heroId: HeroId, direction: number): void
   /** Called only after a genuine outcome and for the last visible body heading. */
@@ -548,15 +548,18 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     return dashReadyLane
   }
 
-  function primeTerminal(heroId: HeroId, pose: TerminalPose, direction: number): void {
+  function primeTerminal(heroId: HeroId, pose: TerminalPose, direction: number): boolean {
     const spec = terminalSpec(heroId, pose, direction)
-    if (!spec || warmTerminal?.heroId === heroId && warmTerminal.spec.folder === spec.folder) return
+    if (!spec) return false
+    if (warmTerminal?.heroId === heroId && warmTerminal.spec.folder === spec.folder)
+      return warmTerminal.selection?.attempt?.controller.signal.aborted !== true
     clearWarm()
     const controller = new AbortController()
     const manifest = io.loadManifest(folder(heroId, spec) + 'manifest.json', controller.signal).catch(() => undefined)
     const selection: Selection = { heroId, spec }
     warmTerminal = { heroId, spec, controller, manifest, selection }
     load(selection, warmTerminal)
+    return true
   }
 
   return {

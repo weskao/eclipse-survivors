@@ -4,6 +4,7 @@ import { batLivingReviewImage, BAT_FLIGHT_DX, BAT_FLIGHT_DY } from './bat-native
 import { golemLivingReviewImage, GOLEM_FOOT_DX, GOLEM_FOOT_DY } from './golem-native-living-review'
 import { TAU } from '../constants'
 import { cosmeticAura } from '../../meta/cosmetics'
+import { getMode } from '../../meta/modes'
 import { BALANCE } from '../config'
 import { previewBasicAttackAim } from '../combat'
 import type { FactionBridge } from '../content/enemies/integration'
@@ -418,10 +419,21 @@ export function drawCharacter(
       const direction = nativePainted ? canvasHeroReview.lastPaintedDirection : undefined
       if (direction === undefined) canvasPaintedHeading?.delete(hero)
       else canvasPaintedHeading?.set(hero, direction)
-      // Terminal preload must follow the visible body and yield to live motion.
-      if (hero.hp <= hero.max * .50) {
-        if (canvasHeroReview.primeLikelyDeath) canvasHeroReview.primeLikelyDeath(s.heroId, direction ?? anim.direction)
-        else canvasHeroReview.primeTerminal?.(s.heroId, 'death', direction ?? anim.direction)
+      // Warm only the visible heading near a real timed clear. This never
+      // alters combat, the clock, or whether the expedition actually wins.
+      const terminalFacing = direction ?? anim.direction
+      const timedClear = s.bossSpawned && hero.hp > hero.max * .18 ? getMode(s.runMode) : undefined
+      let warmingVictory = false
+      if (timedClear?.victory === 'timed-boss' && timedClear.duration !== null) {
+        const remaining = timedClear.duration - s.time
+        const nearClear = s.bossDefeated
+          ? remaining > 0 && remaining <= 1.25
+          : remaining <= 0 && s.mobs.some(enemy => enemy.type === 'boss' && enemy.hp > 0 && enemy.hp <= enemy.max * .12)
+        if (nearClear) warmingVictory = canvasHeroReview.primeTerminal?.(s.heroId, 'victory', terminalFacing) === true
+      }
+      if (!warmingVictory && hero.hp <= hero.max * .50) {
+        if (canvasHeroReview.primeLikelyDeath) canvasHeroReview.primeLikelyDeath(s.heroId, terminalFacing)
+        else canvasHeroReview.primeTerminal?.(s.heroId, 'death', terminalFacing)
       }
     }
     if (nativePainted) {
