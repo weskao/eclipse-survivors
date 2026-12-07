@@ -9,6 +9,10 @@ const target = plainBattleUrl(process.env.PREVIEW_URL ?? 'http://127.0.0.1:5173/
 const hero = process.env.ES4_CANVAS_DEATH_HERO ?? 'wizard'
 const direction = process.env.ES4_CANVAS_DEATH_DIRECTION ?? 'sw'
 const baseline = process.env.ES4_CANVAS_DEATH_STOCK === '1'
+const stockProfile = process.env.ES4_CANVAS_DEATH_STOCK_PROFILE
+assert.ok(!stockProfile || (baseline && ['desktop', 'portrait'].includes(stockProfile)),
+  'A single browser profile is allowed only for stock diagnostics')
+const profiles = stockProfile ? [stockProfile === 'portrait'] : [false, true]
 const compass = ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne']
 const vectors = [[1,0], [1,1], [0,1], [-1,1], [-1,0], [-1,-1], [0,-1], [1,-1]]
 const facing = compass.indexOf(direction)
@@ -34,7 +38,7 @@ const browser = await chromium.launch({
 })
 const results = []
 try {
-  for (const touch of [false, true]) {
+  for (const touch of profiles) {
     const profile = touch ? 'portrait' : 'desktop'
     const ctx = await browser.newContext({
       viewport: touch ? { width: 402, height: 874 } : { width: 1200, height: 800 },
@@ -191,7 +195,7 @@ try {
     await writeFile(`${output}/progress-evidence.json`, JSON.stringify(records, null, 2) + '\n')
   }
 }
-process.exitCode = results.length === 2 && results.every(x => x.pass) ? 0 : 1
+process.exitCode = results.length === profiles.length && results.every(x => x.pass) ? 0 : 1
 
 async function approachThreat(page, ctx, touch, press, requested) {
   // Real enemies and trusted movement only. Line up with a live threat in the
@@ -203,6 +207,11 @@ async function approachThreat(page, ctx, touch, press, requested) {
     const keys = [dx > 0 ? 'ArrowRight' : dx < 0 ? 'ArrowLeft' : '',
       dy > 0 ? 'ArrowDown' : dy < 0 ? 'ArrowUp' : ''].filter(Boolean)
     const prior = await page.evaluate(() => window.__test.time)
+    let touching = false
+    const interruptedTouch = async error => /Must send a TouchStart first/.test(String(error)) &&
+      await page.evaluate(() => window.__test?.mode !== 'play' ||
+        !!document.querySelector('.world-event-panel') ||
+        !document.querySelector('[data-testid="es2-stick"]'))
     try {
       if (session && keys.length) {
         const box = await page.getByTestId('es2-stick').boundingBox()
@@ -210,6 +219,7 @@ async function approachThreat(page, ctx, touch, press, requested) {
         const n = Math.hypot(dx, dy)
         const x = box.x + box.width * .5, y = box.y + box.height * .5
         await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ id: 0, x, y }] })
+        touching = true
         await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [
           { id: 0, x: x + box.width * .39 * dx / n, y: y + box.height * .39 * dy / n },
         ] })
@@ -217,9 +227,15 @@ async function approachThreat(page, ctx, touch, press, requested) {
       await page.waitForFunction(({ prior, seconds }) => window.__test?.mode !== 'play' ||
         !!document.querySelector('.world-event-panel') || window.__test.time >= prior + seconds,
       { prior, seconds }, { timeout: 13000 })
+    } catch (error) {
+      // Real settlement or a choice dialog can remove the joystick and
+      // cancel the gesture between the native press and its release.
+      if (!session || !await interruptedTouch(error)) throw error
     } finally {
-      if (session && keys.length) await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-      else if (!session) for (const key of keys) await page.keyboard.up(key)
+      if (session && touching) {
+        try { await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }) }
+        catch (error) { if (!await interruptedTouch(error)) throw error }
+      } else if (!session) for (const key of keys) await page.keyboard.up(key)
     }
   }
   try {
@@ -257,5 +273,7 @@ async function approachThreat(page, ctx, touch, press, requested) {
       const dy = Math.abs(y) > n * .383 ? Math.sign(y) : 0
       await drive(dx, dy, Math.min(.45, Math.max(.18, n / 220)))
     }
+    const remaining = await page.evaluate(() => ({ mode: window.__test.mode, hp: window.__test.hp }))
+    assert.equal(remaining.mode, 'result', `Bounded encounter did not end in a real loss (HP ${remaining.hp})`)
   } finally { await session?.detach() }
 }
