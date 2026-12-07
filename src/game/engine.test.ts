@@ -3,7 +3,7 @@ import { createEngine, type Engine } from './engine'
 import { createMetaProgressionStore, META_V3_HEAD_KEY, META_V3_SLOT_KEYS } from './content/meta/store'
 import type { AudioSystem } from './audio/types'
 import { DURATION } from './constants'
-import { sampleHeroAnimation } from './render/animation'
+import { HERO_SPECIAL_ANIMATION_SECONDS, sampleHeroAnimation } from './render/animation'
 import { recordHeroImpact } from './health-impact'
 import { COMBAT_FX_BY_KIND } from './render/es2/combat-vfx'
 import { seeded, setRandom } from './math'
@@ -1425,6 +1425,50 @@ it('keeps the dedicated Shadowblade Q cue while damaging an explicit nearby targ
 
 
 describe('active cast defers upgrade choices', () => {
+  it('collects XP from a real Knight Q kill but shows choices only after its cast and effect end', () => {
+    engine.selectHero('knight')
+    engine.selectRunMode('standard')
+    engine.start()
+    const s = engine.state, hero = s.hero!
+    const [victim] = s.mobs
+    expect(victim).toBeDefined()
+    s.mobs = [victim!]
+    s.events = []
+    s.stars = []
+    s.spawnT = 100
+    s.nextEventAt = Infinity
+    hero.xp = hero.need - 1
+    Object.assign(victim!, { x: hero.x + 10, y: hero.y, hp: 1, speed: 0 })
+    const killsBefore = s.kill, levelBefore = hero.level, castStart = s.time
+    const kind = 'hero-knight' as const
+    const effectId = 'combat-vfx:' + kind
+    const duration = COMBAT_FX_BY_KIND.get(kind)!.duration
+
+    expect(engine.activateHeroSpecial()).toBe(true)
+    expect(victim!.hp).toBe(0)
+    expect(s.kill).toBe(killsBefore + 1)
+    expect(s.stars).toHaveLength(1)
+    expect(hero.level).toBe(levelBefore)
+
+    engine.advance(.016)
+    expect(s.stars).toHaveLength(0)
+    expect(hero.level).toBe(levelBefore + 1)
+    expect(s.levelQueue).toBe(1)
+    expect(engine.ui.mode).toBe('play')
+    expect(engine.ui.upgrades).toHaveLength(0)
+    expect(sampleHeroAnimation(s, hero).pose).toBe('cast')
+
+    for (let i = 0; i < Math.ceil((duration + .3) / .033) && s.mode === 'play'; i++) {
+      expect(engine.ui.upgrades).toHaveLength(0)
+      engine.advance(.033)
+    }
+    expect(s.time - castStart).toBeGreaterThanOrEqual(HERO_SPECIAL_ANIMATION_SECONDS)
+    expect(s.content.effects.some(effect => effect.id === effectId)).toBe(false)
+    expect(sampleHeroAnimation(s, hero).pose).not.toBe('cast')
+    expect(engine.ui.mode).toBe('level')
+    expect(engine.ui.upgrades).toHaveLength(3)
+  })
+
   it.each(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'] as const)('finishes %s cast before showing accumulated XP choices', id => {
     engine.selectHero(id)
     engine.selectRunMode('standard')
