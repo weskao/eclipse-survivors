@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "crimson-paladin",
+  "pose": "victory",
+  "direction": 6,
+  "scale": 0.26437,
+  "canonicalBattleArtSHA256": "cadbe2a37e42ab4f24fd8e43511f4992244528ca19ed7cc485f8bca204600588",
+  "decodedRGBABytes": 6122132,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 764,
+      "height": 481,
+      "sha256": "caa9acf0d9ec27e162a443bfdd846f77a29dacb8c6ca4a2f2e4417d67f165ae7"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 784,
+      "height": 540,
+      "sha256": "8fbcde11af8df44f0b40671dd5739fbd4f277e3e47c26508df0aeb2f6496f8fb"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 749,
+      "height": 489,
+      "sha256": "4308ad69597e0ce93e848cc2d48d54fc4fd282f4f629d90a9f933960b7c1b9d1"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 759,
+      "height": 492,
+      "sha256": "b5c49c03ce983cbcbf61ef9dbf892871fda17b2d8e29fa3ead94b3792f6b2596"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        364,
+        477
+      ],
+      "anchor": [
+        134,
+        475
+      ],
+      "provenance": {
+        "sourceFile": "paladin-n-victory-cels-0-3-regrid-native.png",
+        "sourceSHA256": "fc98fb3460754201fae99f70868f88cc8c17f4592d6f8fa45e0cc3096daa2e2c",
+        "sourceCell": [
+          0,
+          0,
+          600,
+          600
+        ],
+        "sourceCrop": [
+          166,
+          74,
+          364,
+          477
+        ],
+        "paintedSHA256": "8a762187b16265ddaaf7ad1d18728b2abb8a91a0309834380403b51502e05327"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        368,
+        2,
+        394,
+        476
+      ],
+      "anchor": [
+        135,
+        475
+      ],
+      "provenance": {
+        "sourceFile": "paladin-n-victory-cels-0-3-regrid-native.png",
+        "sourceSHA256": "fc98fb3460754201fae99f70868f88cc8c17f4592d6f8fa45e0cc3096daa2e2c",
+        "sourceCell": [
+          600,
+          0,
+          600,
+          600
+        ],
+        "sourceCrop": [
+          765,
+          74,
+          394,
+          476
+        ],
+        "paintedSHA256": "6962c357c37bf74c5f5489afbffcce8d4d041a4a65e32bb26a08e4c39bb6d978"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        367,
+        507
+      ],
+      "anchor": [
+        128,
+        505
+      ],
+      "provenance": {
+        "sourceFile": "paladin-n-victory-cels-0-3-regrid-native.png",
+        "sourceSHA256": "fc98fb3460754201fae99f70868f88cc8c17f4592d6f8fa45e0cc3096daa2e2c",
+        "sourceCell": [
+          0,
+          600,
+          600,
+          600
+        ],
+        "sourceCrop": [
+          172,
+          644,
+          367,
+          507
+        ],
+        "paintedSHA256": "1b47b9186e1fa384f4aa26bbbd5896821c2367569e7008e3f8bcc3937200eb23"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        371,
+        2,
+        411,
+        536
+      ],
+      "anchor": [
+        155,
+        536
+      ],
+      "provenance": {
+        "sourceFile": "paladin-n-victory-cels-0-3-regrid-native.png",
+        "sourceSHA256": "fc98fb3460754201fae99f70868f88cc8c17f4592d6f8fa45e0cc3096daa2e2c",
+        "sourceCell": [
+          600,
+          600,
+          600,
+          600
+        ],
+        "sourceCrop": [
+          745,
+          613,
+          411,
+          536
+        ],
+        "paintedSHA256": "0f99479d8b2e73d9709e70cc4347679b036d1e29635e26a7ddc5f727f39ef01a"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        360,
+        485
+      ],
+      "anchor": [
+        130,
+        482
+      ],
+      "provenance": {
+        "sourceFile": "paladin-n-victory-cels-4-7-regrid-native.png",
+        "sourceSHA256": "ff8e9a077739b0432f0b1a9e92de0b842d1fb65c779b3e8ea22b4d1745be1a00",
+        "sourceCell": [
+          0,
+          0,
+          600,
+          600
+        ],
+        "sourceCrop": [
+          170,
+          67,
+          360,
+          485
+        ],
+        "paintedSHA256": "ad0cd49bf77cf001fa7bf4363b11890c35890c7ee95db97dfc0159b75a806480"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        364,
+        2,
+        383,
+        484
+      ],
+      "anchor": [
+        128,
+        480
+      ],
+      "provenance": {
+        "sourceFile": "paladin-n-victory-cels-4-7-regrid-native.png",
+        "sourceSHA256": "ff8e9a077739b0432f0b1a9e92de0b842d1fb65c779b3e8ea22b4d1745be1a00",
+        "sourceCell": [
+          600,
+          0,
+          600,
+          600
+        ],
+        "sourceCrop": [
+          772,
+          69,
+          383,
+          484
+        ],
+        "paintedSHA256": "95c7d2fd8e0aa141aa5261bbdf1e14dbfe4ac6929b8e1abd67c2dd018ef7e0a4"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        405,
+        487
+      ],
+      "anchor": [
+        130,
+        486
+      ],
+      "provenance": {
+        "sourceFile": "paladin-n-victory-cels-4-7-regrid-native.png",
+        "sourceSHA256": "ff8e9a077739b0432f0b1a9e92de0b842d1fb65c779b3e8ea22b4d1745be1a00",
+        "sourceCell": [
+          0,
+          600,
+          600,
+          600
+        ],
+        "sourceCrop": [
+          170,
+          663,
+          405,
+          487
+        ],
+        "paintedSHA256": "97edeb0f6a4c16c5d11a8b24fe423830e13fb1b0d504a1090728e2ce4fbab18a"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        409,
+        2,
+        348,
+        488
+      ],
+      "anchor": [
+        129,
+        486
+      ],
+      "provenance": {
+        "sourceFile": "paladin-n-victory-cels-4-7-regrid-native.png",
+        "sourceSHA256": "ff8e9a077739b0432f0b1a9e92de0b842d1fb65c779b3e8ea22b4d1745be1a00",
+        "sourceCell": [
+          600,
+          600,
+          600,
+          600
+        ],
+        "sourceCrop": [
+          771,
+          663,
+          348,
+          488
+        ],
+        "paintedSHA256": "71d9769f48fa1789979c6d14f4de8b043f24fe700cbc912288004d5315a7d837"
+      }
+    }
+  ]
+}

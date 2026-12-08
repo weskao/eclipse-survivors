@@ -206,6 +206,7 @@ const terminalPaths = [
   ['wizard', 'death', 'se', 1, 'src/assets/wizard.webp'],
   ['crimson-paladin', 'death', 'se', 1, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'] as const,
   ['crimson-paladin', 'death', 'e', 0, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'] as const,
+  ['crimson-paladin', 'victory', 'n', 6, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
   ['crimson-paladin', 'victory', 'w', 4, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
   ['crimson-paladin', 'victory', 'e', 0, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
   ['spirit-summoner', 'death', 'se', 1, 'src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp'],
