@@ -178,6 +178,9 @@ const paths = [
 ]
 
 const basicPaths = [
+  ['crimson-paladin', 'ne', 7, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
+  ['crimson-paladin', 'nw', 5, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
+  ['crimson-paladin', 'n', 6, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
   ['crimson-paladin', 'e', 0, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
   ['crimson-paladin', 'se', 1, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
   ['crimson-paladin', 's', 2, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],

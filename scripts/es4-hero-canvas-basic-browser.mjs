@@ -179,6 +179,12 @@ try {
           }
           const reward = mode === 'level' ? page.locator('button.es2-choice:visible:not(:disabled):not([aria-disabled=true])').first()
             : page.locator('button[data-world-choice]:visible:not(:disabled):not([aria-disabled=true]),button[data-relic-claim]:visible:not(:disabled):not([aria-disabled=true])').first()
+          const worldDismiss=page.locator('.es2-dialog:has(.world-event-panel) button.es2-close:visible:not(:disabled)').first()
+          if (!await reward.isVisible() && await worldDismiss.isVisible()) {
+            await use(worldDismiss)
+            after = await page.evaluate(() => window.__test.time)
+            continue
+          }
           if (!await reward.isVisible()) {
             if (!adaptiveFormation || mode !== 'play') break
             await settleOrdinaryBearing()
