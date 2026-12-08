@@ -126,12 +126,11 @@ and independently authored West/Northwest facings for any replacement.
 Ordinary basic attacks select an explicitly registered hero and aim
 octant. Preparation uses the real aim preview only while planted;
 release/recovery uses the actual strike clock. A ranged basic cast is
-not Q, and retargeting does not splice cels from two clips. Only the
-Knight's South basic is registered so far. A Q sequence likewise only
+not Q, and retargeting does not splice cels from two clips. A Q sequence likewise only
 uses an exact registered hero and octant, with the facing frozen by the
 real activation. Warming that source never substitutes it for neutral or
-ordinary casting. Only the existing three East Q clips are registered;
-new headings require art and real-play verification before registration.
+ordinary casting. Use the ordinary-regression ledger below for current
+registrations; new headings require art and real-play verification.
 
 Use `node scripts/es4-hero-canvas-ordinary-regress.mjs --dry-run` to
 list the committed ordinary playback cases, including the explicitly
@@ -190,6 +189,21 @@ line. Each preview uses the placement and scale it will use in Battle.
 Only the comparison board is resized; the native source images are never
 written. Inspect real anatomy, equipment and 1× scale rather than judging
 whether every cloak or weapon fills an identical bounding box.
+
+For a recorded size and ground comparison, run
+`node scripts/es4-hero-canvas-landmarks.mjs candidate-manifest.json original-idle-manifest.json landmarks.json`.
+Bind the landmark file to the exact chosen manifests with `candidateSha256`
+and `referenceSha256`, plus the candidate's `heroId`, `pose`, and numeric
+`direction`. Mark at least three distinct upright original `reference` cels
+and every `candidate` cel in order. Each entry uses zero-based `index`,
+`crown`, `foot`, and `contacts` in native pixels relative to that frame's
+packed crop, with explicit `upright` and `airborne` booleans. Mark actual
+anatomical support, not the bottom of a cloak or weapon. The comparison
+uses the original median body length and allows 1.5 CSS pixels of reviewed
+ground variation and 6.5% relative body-length variation in comparable
+upright poses; genuine run/dash airborne cels are evaluated separately.
+This records a measured art comparison only. It neither chooses landmarks
+nor replaces ordinary playback or physical-device acceptance.
 
 ### Six South idle candidates in the Battle Scene
 
