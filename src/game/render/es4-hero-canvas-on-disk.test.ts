@@ -193,6 +193,7 @@ const basicPaths = [
 ] as const
 
 const terminalPaths = [
+  ['crimson-paladin', 'death', 'sw', 3, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
   ['crimson-paladin', 'death', 's', 2, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
   ['crimson-paladin', 'death', 'w', 4, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
   ['knight', 'victory', 's', 2, 'src/assets/knight.webp'],

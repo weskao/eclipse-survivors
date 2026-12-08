@@ -184,6 +184,9 @@ try {
     } catch (e) {
       const observed = await page.evaluate(() => ({
         mode: window.__test?.mode, hp: window.__test?.hp, time: window.__test?.time, evidence: window.__terminalCanvasEvidence,
+        dialogs:[...document.querySelectorAll('[role="dialog"]')].filter(n=>n.getBoundingClientRect().width)
+          .map(n=>({className:String(n.className),text:n.textContent?.trim().slice(0,170)})),
+        visibility:document.visibilityState,
       })).catch(() => undefined)
       results.push({ profile, pass: false, error: String(e), observed, errors })
     } finally { await ctx.close() }
@@ -266,6 +269,11 @@ async function approachThreat(page, ctx, touch, press, requested) {
       const emptyRelic = page.locator('.relic-rewards:has([data-relic-empty]) .relic-rewards__actions button:not([data-relic-reroll]):visible:not(:disabled)').first()
       if (await emptyRelic.isVisible()) {
         await press(emptyRelic)
+        continue
+      }
+      const worldDismiss=page.locator('.es2-dialog:has(.world-event-panel) button.es2-close:visible:not(:disabled)').first()
+      if (!await choice.isVisible() && await worldDismiss.isVisible()) {
+        await press(worldDismiss)
         continue
       }
       if (await choice.isVisible() || frame.mode === 'level') {
