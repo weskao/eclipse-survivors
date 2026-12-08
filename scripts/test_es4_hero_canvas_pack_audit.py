@@ -266,10 +266,39 @@ class CommittedPackAuditTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'cosmetic sockets'):
                 audit_pack(path)
 
-    def run_archive(self, root):
-        proc = subprocess.run([sys.executable, str(Path(__file__).with_name("es4_hero_canvas_pack_audit.py")), str(root)],
+    def run_archive(self, root, source_root=None):
+        args = [sys.executable, str(Path(__file__).with_name("es4_hero_canvas_pack_audit.py")), str(root)]
+        if source_root is not None:
+            args += ['--source-root', str(source_root)]
+        proc = subprocess.run(args,
                               capture_output=True, text=True, check=False)
         return proc.returncode, json.loads(proc.stdout)
+
+    def test_archive_counts_verified_source_replays_separately_from_packed_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive = root / 'docs/art-review/es4-hero-canvas'
+            _, _, _, original = self.generated_fixture(root)
+            packed, _, _, _, _ = self.stock_fixture(archive)
+            source = root / 'src/assets'
+            source.parent.mkdir()
+            (archive / 'src/assets').rename(source)
+            self.fixture(archive, direction='w', tint=30)
+            code, report = self.run_archive(archive, root)
+            self.assertEqual(code, 0, report)
+            self.assertEqual(report['validPacks'], 3)
+            self.assertEqual(report['sourceReplay'], {
+                'authored': ['knight/victory-s/manifest.json'],
+                'stock': [packed.relative_to(archive).as_posix()],
+                'packedOnly': 1,
+            })
+
+            original.write_bytes(b'different original')
+            code, report = self.run_archive(archive, root)
+            self.assertEqual(code, 1)
+            self.assertEqual(report['validPacks'], 2)
+            self.assertEqual(report['sourceReplay']['authored'], [])
+            self.assertIn('authored SHA-256 mismatch', report['errors'][0]['error'])
 
     def test_archive_rejects_a_separate_manifest_with_the_same_complete_drawings(self):
         for flipped, reversed_order in [(False, False), (True, True)]:

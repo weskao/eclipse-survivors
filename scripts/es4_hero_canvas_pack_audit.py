@@ -119,6 +119,7 @@ def audit_stock_recipe(path, m, frames, hard_alpha, source_root):
               f'{where}: imported ground anchor differs')
         pixels, _ = native_body(im.crop((x, y, x + w, y + h)), hard_alpha)
         check(frame_digest(pixels) == provenance['paintedSHA256'], f'{where}: imported crop changes original visible pixels')
+    return True
 
 
 def audit_authored_recipe(path, manifest, frames, pages, source_root):
@@ -183,9 +184,10 @@ def audit_authored_recipe(path, manifest, frames, pages, source_root):
         from_source = cell.crop(bounds)
         check(from_source.size == packed.size and from_source.tobytes() == packed.tobytes(),
               f'{label}: authored crop changes original pixels')
+    return True
 
 
-def audit_pack(path, source_root=Path('.'), *, visible_cels=None):
+def audit_pack(path, source_root=Path('.'), *, visible_cels=None, source_replays=None):
     # Optional whole-archive evidence, kept separate from per-pack approval.
     unbound_visible_cels = []
     common_alpha = [0] * 9 + [255] * 247
@@ -288,8 +290,13 @@ def audit_pack(path, source_root=Path('.'), *, visible_cels=None):
                   all(point(v) and 0 <= v[0] <= f['rect'][2] and 0 <= v[1] <= f['rect'][3]
                       for v, f in zip(sockets, frames)), 'cosmetic sockets must stay inside each authored crop')
         read_page(path.parent, asset, lambda candidate: candidate == name)
-    audit_stock_recipe(path, m, frames, hard_alpha, source_root)
-    audit_authored_recipe(path, m, frames, art, source_root)
+    stock_replayed = audit_stock_recipe(path, m, frames, hard_alpha, source_root)
+    authored_replayed = audit_authored_recipe(path, m, frames, art, source_root)
+    if source_replays is not None:
+        if stock_replayed:
+            source_replays.append('stock')
+        if authored_replayed:
+            source_replays.append('authored')
     if visible_cels is not None and len(unbound_visible_cels) == len(frames):
         visible_cels.extend(unbound_visible_cels)
     return hero, pose, direction
@@ -298,15 +305,17 @@ def audit_pack(path, source_root=Path('.'), *, visible_cels=None):
 def main():
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument('root', nargs='?', type=Path, default=Path('docs/art-review/es4-hero-canvas'))
-    args.add_argument('--source-root', type=Path, default=Path('.'), help='checkout containing stock src/assets files')
+    args.add_argument('--source-root', type=Path, default=Path('.'), help='checkout containing original stock and authored image files')
     cfg = args.parse_args()
     manifests = sorted(cfg.root.glob('*/*/manifest.json'))
     valid, errors, actions = 0, [], Counter()
     originals = {}
+    replays = {'authored': [], 'stock': [], 'packedOnly': 0}
     for p in manifests:
         try:
-            visible_cels = []
-            _, pose, _ = audit_pack(p, cfg.source_root, visible_cels=visible_cels)
+            visible_cels, source_replays = [], []
+            _, pose, _ = audit_pack(p, cfg.source_root, visible_cels=visible_cels,
+                                    source_replays=source_replays)
             # Shared individual transition drawings can be legitimate. A full
             # exact copy is not a second action, even reordered or reflected.
             # The allowlisted Shadowblade W run is a runtime alias, not a pack.
@@ -317,12 +326,17 @@ def main():
                 originals[sources] = p.relative_to(cfg.root).as_posix()
             valid += 1
             actions[pose] += 1
+            if source_replays:
+                for kind in source_replays:
+                    replays[kind].append(p.relative_to(cfg.root).as_posix())
+            else:
+                replays['packedOnly'] += 1
         except (OSError, ValueError, TypeError, KeyError) as error:
             errors.append({'manifest': p.relative_to(cfg.root).as_posix(), 'error': str(error)})
     if not manifests:
         errors.append({'manifest': '.', 'error': 'no manifest files found'})
     print(json.dumps({'scope': 'pixels-only', 'validPacks': valid, 'manifestCount': len(manifests),
-                      'byAction': dict(sorted(actions.items())), 'errors': errors}, indent=2))
+                      'byAction': dict(sorted(actions.items())), 'sourceReplay': replays, 'errors': errors}, indent=2))
     return int(bool(errors))
 
 
