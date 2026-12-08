@@ -13,9 +13,14 @@ const precision=process.env.ES4_CANVAS_DEATH_PRECISE_BEARING==='1'
 const direction = process.env.ES4_CANVAS_DEATH_DIRECTION ?? 'sw'
 const baseline = process.env.ES4_CANVAS_DEATH_STOCK === '1'
 const stockProfile = process.env.ES4_CANVAS_DEATH_STOCK_PROFILE
+const authoredProfile = process.env.ES4_CANVAS_DEATH_PROFILE
+assert.ok(!authoredProfile || (!baseline && ['desktop','portrait'].includes(authoredProfile)),
+  'Choose an ordinary native authored replay profile')
+const terminalMovement = process.env.ES4_CANVAS_DEATH_FACE_WITH_INPUT === '1'
 assert.ok(!stockProfile || (baseline && ['desktop', 'portrait'].includes(stockProfile)),
   'A single browser profile is allowed only for stock diagnostics')
-const profiles = stockProfile ? [stockProfile === 'portrait'] : [false, true]
+const profile = authoredProfile || stockProfile
+const profiles = profile ? [profile === 'portrait'] : [false, true]
 const compass = ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne']
 const vectors = [[1,0], [1,1], [0,1], [-1,1], [-1,0], [-1,-1], [0,-1], [1,-1]]
 const facing = compass.indexOf(direction)
@@ -25,7 +30,7 @@ assert.ok(vector, 'Choose a screen-space direction')
 const checkout = checkoutStamp()
 const clip = '/docs/art-review/es4-hero-canvas/' + hero + '/death-' + direction + '/'
 const deathRoot = '/docs/art-review/es4-hero-canvas/' + hero + '/death-'
-const output = 'artifacts/es4-hero-canvas-death-' + hero + '-' + (baseline ? 'stock-' + direction : direction)
+const output = 'artifacts/es4-hero-canvas-death-' + hero + '-' + (baseline ? 'stock-' + direction : direction) + (authoredProfile ? '-' + authoredProfile : '')
 let source
 if (baseline) await proveCanvasCheckout(target.origin, checkout)
 else {
@@ -205,7 +210,7 @@ async function approachThreat(page, ctx, touch, press, requested) {
   // requested octant before contact; the final hit still owns the outcome.
   const armMs = await page.evaluate(async()=> (await import('/src/components/es2/menu/model.ts')).CHOICE_ARM_MS)
   const visibleOffer = () => page.evaluate(() =>
-    [...document.querySelectorAll('button.es2-choice:not([disabled]),button[data-world-choice]:not([disabled])')]
+    [...document.querySelectorAll('button.es2-choice:not([disabled]),button[data-world-choice]:not([disabled]),button[data-relic-claim]:not([disabled])')]
       .filter(b=>b.getBoundingClientRect().width && b.getAttribute('aria-disabled')!=='true')
       .map(b=>b.textContent).join('|||') || null)
   const session = touch ? await ctx.newCDPSession(page) : null
@@ -216,7 +221,7 @@ async function approachThreat(page, ctx, touch, press, requested) {
     let touching = false
     const interruptedTouch = async error => /Must send a TouchStart first/.test(String(error)) &&
       await page.evaluate(() => window.__test?.mode !== 'play' ||
-        !!document.querySelector('.world-event-panel') ||
+        !!document.querySelector('.world-event-panel,.relic-rewards') ||
         !document.querySelector('[data-testid="es2-stick"]'))
     try {
       if (session && keys.length) {
@@ -224,7 +229,7 @@ async function approachThreat(page, ctx, touch, press, requested) {
           () => page.getByTestId('es2-stick').boundingBox(),
           () => page.evaluate(() => ({
             mode: window.__test?.mode,
-            worldChoice: !!document.querySelector('.world-event-panel'),
+            worldChoice: !!document.querySelector('.world-event-panel,.relic-rewards'),
           })),
         )
         if (box === null) return
@@ -237,7 +242,7 @@ async function approachThreat(page, ctx, touch, press, requested) {
         ] })
       } else if (!session) for (const key of keys) await page.keyboard.down(key)
       await page.waitForFunction(({ prior, seconds }) => window.__test?.mode !== 'play' ||
-        !!document.querySelector('.world-event-panel') || window.__test.time >= prior + seconds,
+        !!document.querySelector('.world-event-panel,.relic-rewards') || window.__test.time >= prior + seconds,
       { prior, seconds }, { timeout: 13000 })
     } catch (error) {
       // Real settlement or a choice dialog can remove the joystick and
@@ -257,9 +262,14 @@ async function approachThreat(page, ctx, touch, press, requested) {
         return { mode: t.mode, hp: t.hp, facing: t.heroCanvasTerminalFacing?.direction, position: t.position, targets: t.heroCanvasSpacing?.targets ?? [] }
       })
       if (frame.mode === 'result') return
-      const choice = page.locator('button[data-world-choice]:visible:not(:disabled):not([aria-disabled=true])').first()
+      const choice = page.locator('button[data-world-choice]:visible:not(:disabled):not([aria-disabled=true]),button[data-relic-claim]:visible:not(:disabled):not([aria-disabled=true])').first()
+      const emptyRelic = page.locator('.relic-rewards:has([data-relic-empty]) .relic-rewards__actions button:not([data-relic-reroll]):visible:not(:disabled)').first()
+      if (await emptyRelic.isVisible()) {
+        await press(emptyRelic)
+        continue
+      }
       if (await choice.isVisible() || frame.mode === 'level') {
-        const button=await choice.isVisible()? choice : page.locator('button.es2-choice:not([disabled]):not([aria-disabled=true]):visible').first()
+        const button=await choice.isVisible() ? choice : page.locator('button.es2-choice:not([disabled]):not([aria-disabled=true]):visible').first()
         await awaitArmedChoice(visibleOffer, ms=>page.waitForTimeout(ms), async()=>{
           if (!await button.isVisible() || !await button.isEnabled()) return
           const box=await button.boundingBox()
@@ -274,7 +284,8 @@ async function approachThreat(page, ctx, touch, press, requested) {
       }
       assert.equal(frame.mode, 'play', 'Unexpected state before the real terminal outcome')
       if (hero === 'crimson-paladin' && frame.hp < 44) {
-        if (precision) await drive(...chooseWeakTerminalStep(frame,requested,facing))
+        if (terminalMovement && frame.hp < 27) await drive(...requested,.215)
+        else if (precision) await drive(...chooseWeakTerminalStep(frame,requested,facing))
         else if (frame.facing === facing) await drive(0,0,.13)
         else await drive(...requested,.075)
       } else await drive(...chooseNearDeathPosition(frame,requested))

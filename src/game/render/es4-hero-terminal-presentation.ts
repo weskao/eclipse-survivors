@@ -13,6 +13,7 @@ const MAX_LOAD_MS: Record<TerminalPose, number> = { death: 500, victory: 300 }
 // Hidden/replaced views still fail open, and the absolute ceiling is unchanged.
 const MAX_DRAW_GAP_MS = 430
 const MAX_OVERRUN_MS = 600
+const LAST_DRAW_GRACE_MS = 160
 const DURATION_MS: Record<TerminalPose, number> = { death: 800, victory: 1200 }
 
 interface Pending {
@@ -66,8 +67,11 @@ export function createHeroTerminalPresentation() {
       const elapsed = now - pending.startedAt
       const duration = DURATION_MS[pose]
       const gap = now - (pending.lastPaintAt ?? now)
+      // Do not cut short a visible animation that's literally one painted
+      // cel from completion. This cannot extend a stalled or slower sequence.
+      const extraTail = previous === CEL_COUNT - 2 && pending.painted ? LAST_DRAW_GRACE_MS : 0
       if (elapsed < 0 || gap < 0 || gap > MAX_DRAW_GAP_MS ||
-          elapsed >= duration + MAX_OVERRUN_MS ||
+          elapsed >= duration + MAX_OVERRUN_MS + extraTail ||
           elapsed >= duration && previous === CEL_COUNT - 1) {
         clear()
         return false

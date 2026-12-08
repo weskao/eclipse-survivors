@@ -53,6 +53,21 @@ describe('terminal Battle Canvas presentation', () => {
     expect(clock.beforePaint(1920, hero, true)).toBe(false)
   })
 
+  it('lets one nearly complete visible fall paint its missing last cel on a slow phone', () => {
+    const clock = createHeroTerminalPresentation()
+    const hero = createHero('knight')
+    clock.begin(hero, 'death', 4, () => 'ready')
+    const frames: number[] = []
+    for (const elapsed of [0, 65, 270, 475, 680, 885, 1090, 1295, 1500]) {
+      expect(clock.beforePaint(1000+elapsed, hero, true)).toBe(true)
+      const anim=clock.sample(hero)!
+      frames.push(anim.frame)
+      clock.painted(hero, anim)
+    }
+    expect(frames).toEqual([0,0,1,2,3,4,5,6,7])
+    expect(clock.beforePaint(2550, hero, true)).toBe(false)
+  })
+
   it('fails open at a hard terminal ceiling if the viewport never finishes drawing', () => {
     const clock = createHeroTerminalPresentation()
     const hero = createHero('wizard')
