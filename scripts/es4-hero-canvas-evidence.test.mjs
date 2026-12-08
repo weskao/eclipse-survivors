@@ -164,6 +164,16 @@ test('terminal touch can hand back control if the joystick disappears during set
   }
 })
 
+test('a native joystick timeout can coincide with a real choice, but not hide a broken control', async () => {
+  const timeout = Object.assign(new Error('locator timed out'), {name:'TimeoutError'})
+  const other = new Error('page closed')
+  const timedOut = async () => { throw timeout }
+  for (const state of [{mode:'level'}, {mode:'result'}, {mode:'play',worldChoice:true}])
+    assert.equal(await terminalControlBox(timedOut, async()=>state), null)
+  await assert.rejects(terminalControlBox(timedOut, async()=>({mode:'play'})), error=>error===timeout)
+  await assert.rejects(terminalControlBox(async()=>{throw other}, async()=>({mode:'level'})), error=>error===other)
+})
+
 test('terminal touch still requires a visible controller while Battle remains active', async () => {
   await assert.rejects(terminalControlBox(async () => null, async () => ({mode:'play'})), /movement control must be visible/)
   await assert.rejects(terminalControlBox(async () => null, async () => ({})), /movement control must be visible/)

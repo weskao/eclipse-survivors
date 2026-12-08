@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { checkoutStamp, hasVisibleTerminalAction, proveCanvasCheckout, proveCanvasSource, terminalControlBox } from './es4-hero-canvas-evidence.mjs'
+import { observedTerminalLane } from './es4-hero-canvas-terminal-lane.mjs'
 import { plainBattleUrl } from './es4-hero-canvas-ordinary-regress.mjs'
 import { awaitArmedChoice } from './es4-hero-canvas-basic-reward.mjs'
 import { chooseNearDeathPosition, chooseWeakTerminalStep } from './es4-hero-canvas-death-approach.mjs'
@@ -12,6 +13,7 @@ const hero = process.env.ES4_CANVAS_DEATH_HERO ?? 'wizard'
 const precision=process.env.ES4_CANVAS_DEATH_PRECISE_BEARING==='1'
 const direction = process.env.ES4_CANVAS_DEATH_DIRECTION ?? 'sw'
 const baseline = process.env.ES4_CANVAS_DEATH_STOCK === '1'
+const observeActual=!baseline&&process.env.ES4_CANVAS_DEATH_RECORD_ACTUAL==='1'
 const stockProfile = process.env.ES4_CANVAS_DEATH_STOCK_PROFILE
 const authoredProfile = process.env.ES4_CANVAS_DEATH_PROFILE
 assert.ok(!authoredProfile || (!baseline && ['desktop','portrait'].includes(authoredProfile)),
@@ -58,7 +60,7 @@ try {
       page.on('pageerror', e => errors.push(e.message))
       await page.route('**/*', route => new URL(route.request().url()).origin === target.origin
         ? route.continue() : route.abort())
-      await page.addInitScript(({ clip, deathRoot }) => {
+      await page.addInitScript(({ clip, deathRoot, observeActual }) => {
         const evidence = window.__terminalCanvasEvidence = {
           outcomeTick: null, revealTick: null, settledHp: null, pose: null,
           trustedInput: false, paints: [], wrongFacing: [], living: [], settledFacing: null,
@@ -78,7 +80,7 @@ try {
               typeof image?.src === 'string') {
             const path = new URL(image.src).pathname
             if (path.startsWith(deathRoot)) {
-              if (!path.startsWith(clip)) evidence.wrongFacing.push(path)
+              if (!observeActual && !path.startsWith(clip)) evidence.wrongFacing.push(path)
               else if (evidence.paints.length < 256) {
                 const canvas = this.canvas
                 const box = canvas.getBoundingClientRect()
@@ -99,7 +101,7 @@ try {
                   return document.elementFromPoint(x, y) === canvas
                 })
                 evidence.paints.push({
-                  tick: state.frames, page: path.slice(clip.length), args, alpha: this.globalAlpha,
+                  tick: state.frames, path, args, alpha: this.globalAlpha,
                   inBattleScene: canvas.hasAttribute('data-es2-combat-scene'),
                   inViewport, unoccluded: unobstructed,
                 })
@@ -125,7 +127,7 @@ try {
           if (evidence.revealTick === null) requestAnimationFrame(inspect)
         }
         requestAnimationFrame(inspect)
-      }, { clip, deathRoot })
+      }, { clip, deathRoot, observeActual })
       const press = locator => touch ? locator.tap() : locator.click()
       await page.goto(target.href, { waitUntil: 'domcontentloaded' })
       const start = page.locator('.es2-start')
@@ -146,7 +148,7 @@ try {
       const proof = await page.evaluate(() => window.__terminalCanvasEvidence)
       assert.equal(proof.settledHp, 0, 'A real loss must have depleted the original health')
       assert.equal(proof.pose, 'death')
-      assert.equal(proof.settledFacing?.direction, facing, 'Real settlement must use the requested facing')
+      if(!observeActual) assert.equal(proof.settledFacing?.direction, facing, 'Real settlement must use the requested facing')
       const lastLiving = proof.living.at(-1)
       assert.ok(lastLiving?.hp > 0 && proof.outcomeTick - lastLiving.tick <= 3,
         'Observe a living body immediately before actual lethal damage')
@@ -154,16 +156,23 @@ try {
       assert.ok(proof.trustedInput, 'Battle movement must be from genuine controller input')
       assert.deepEqual(proof.wrongFacing, [], 'Different authored facings cannot fill the requested slot')
       const pixels = []
+      let resultSource=source, actualDirection=direction
       if (baseline) {
         assert.equal(proof.paints.length, 0, 'There is no authored art to credit in this run')
         assert.ok(proof.revealTick - proof.outcomeTick <= 1, 'Unregistered art must not delay the actual result')
       } else {
-        const exact = await proveCanvasSource(target.origin, clip + 'manifest.json', checkout)
-        assert.equal(exact.manifestSHA256, source.manifestSHA256)
+        const observed=observedTerminalLane({hero,pose:'death',settledFacing:proof.settledFacing?.direction,
+          requestedDirection:direction,observeActual,paints:proof.paints})
+        assert.ok(observed,'Requested and observed terminal sources must never mix')
+        const exact = await proveCanvasSource(target.origin, observed.root + 'manifest.json', checkout)
+        assert.equal(exact.manifest.direction, compass.indexOf(observed.direction))
+        if(observed.direction===direction) assert.equal(exact.manifestSHA256, source.manifestSHA256)
+        resultSource=exact
+        actualDirection=observed.direction
         const { manifest } = exact
         for (const sample of proof.paints) {
           const { tick, args } = sample
-          const index = manifest.frames.findIndex(f => manifest.pages[f.page].file === sample.page &&
+          const index = manifest.frames.findIndex(f => observed.root + manifest.pages[f.page].file === sample.path &&
             f.rect.every((v, i) => args[i] === v))
           assert.ok(index >= 0, 'Each Canvas draw must use the exact authored crop')
           const { anchor, rect } = manifest.frames[index], scale = manifest.scale
@@ -179,8 +188,8 @@ try {
       assert.deepEqual(errors, [])
       await page.screenshot({ path: `${output}/${profile}-result.png` })
       results.push({ profile, pass: true, baseline, outcomeTick: proof.outcomeTick, dialogTick: proof.revealTick,
-        lastLiving, settledFacing: proof.settledFacing,
-        manifestSHA256: source?.manifestSHA256, drawCount: proof.paints.length, pixels })
+        lastLiving, settledFacing: proof.settledFacing, direction: actualDirection,
+        manifestSHA256: resultSource?.manifestSHA256, drawCount: proof.paints.length, pixels })
     } catch (e) {
       const observed = await page.evaluate(() => ({
         mode: window.__test?.mode, hp: window.__test?.hp, time: window.__test?.time, evidence: window.__terminalCanvasEvidence,
@@ -198,7 +207,7 @@ try {
   // The stock fallback sanity check is expressly ineligible for coverage.
   if (!baseline) {
     const records = results.map(r => ({
-      ...checkout, scene: 'battle-canvas', route: 'ordinary', hero, direction, action: 'death', profile: r.profile,
+      ...checkout, scene: 'battle-canvas', route: 'ordinary', hero, direction: r.direction??direction, action: 'death', profile: r.profile,
       pass: r.pass, wholeFrame: r.pass, controlsVerified: r.pass, sourceVerified: r.pass,
       continuousAction: r.pass, distinctFrames: new Set(r.pixels?.map(p => p.index)).size,
       manifestSHA256: r.manifestSHA256,
@@ -229,7 +238,7 @@ async function approachThreat(page, ctx, touch, press, requested) {
     try {
       if (session && keys.length) {
         const box = await terminalControlBox(
-          () => page.getByTestId('es2-stick').boundingBox(),
+          () => page.getByTestId('es2-stick').boundingBox({ timeout: 1500 }),
           () => page.evaluate(() => ({
             mode: window.__test?.mode,
             worldChoice: !!document.querySelector('.world-event-panel,.relic-rewards'),
@@ -244,9 +253,15 @@ async function approachThreat(page, ctx, touch, press, requested) {
           { id: 0, x: x + box.width * .39 * dx / n, y: y + box.height * .39 * dy / n },
         ] })
       } else if (!session) for (const key of keys) await page.keyboard.down(key)
-      await page.waitForFunction(({ prior, seconds }) => window.__test?.mode !== 'play' ||
-        !!document.querySelector('.world-event-panel,.relic-rewards') || window.__test.time >= prior + seconds,
-      { prior, seconds }, { timeout: 13000 })
+      const completedDrive = ({ prior, seconds }) => window.__test?.mode !== 'play' ||
+        !!document.querySelector('.world-event-panel,.relic-rewards') || window.__test.time >= prior + seconds
+      try {
+        await page.waitForFunction(completedDrive, { prior, seconds }, { timeout: 13000 })
+      } catch (error) {
+        // The actual game can transition on the last wall-clock frame of a
+        // very slow browser. Recheck the same predicate, not a weaker one.
+        if (error?.name !== 'TimeoutError' || !await page.evaluate(completedDrive, { prior, seconds })) throw error
+      }
     } catch (error) {
       // Real settlement or a choice dialog can remove the joystick and
       // cancel the gesture between the native press and its release.
