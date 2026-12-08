@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { checkoutStamp, hasContinuousCycle, observeCanvasRequest, proveCanvasSource } from './es4-hero-canvas-evidence.mjs'
+import { awaitArmedChoice } from './es4-hero-canvas-basic-reward.mjs'
 import { IdleGameplayInterruption, reachOrdinaryIdleSpacing, shouldRetryIdleExpedition } from './es4-hero-canvas-idle-approach.mjs'
 // Gameplay inputs are real. The DEV fixture only suppresses enemy interruption
 // during the idle measurement; it does not set direction, phase or actor scale.
@@ -12,6 +13,7 @@ assert.ok(['http:', 'https:'].includes(target.protocol) &&
 const { origin } = target
 const isolated = process.env.ES4_CANVAS_ISOLATE_IDLE === '1'
 const spacing = process.env.ES4_CANVAS_IDLE_ROUTE === 'spacing' && !isolated
+const paladinSpacing = process.env.ES4_CANVAS_IDLE_PALADIN_SPACING === '1'
 const heading = process.env.ES4_CANVAS_IDLE_DIRECTION ?? 's'
 const octants = new Map(Object.entries({
   e: [1,0], se: [1,1], s: [0,1], sw: [-1,1], w: [-1,0], nw: [-1,-1], n: [0,-1], ne: [1,-1],
@@ -48,7 +50,7 @@ try{
   for(const hero of heroes){
    const {name,...options}=device
    const maxExpeditions = spacing && requireOrdinaryCycle && options.hasTouch &&
-     ['ranger','wizard','spirit-summoner'].includes(hero) ? 2 : 1
+     (['ranger','wizard','spirit-summoner'].includes(hero) || (paladinSpacing && hero==='crimson-paladin')) ? 2 : 1
    for (let expeditionAttempt = 1; expeditionAttempt <= maxExpeditions; expeditionAttempt++) {
    let outcome, retryable = false
    const ctx=await browser.newContext(options)
@@ -164,17 +166,26 @@ try{
     // desired facing. Paladin's early real swings interrupt the idle cycle if
     // the harness instead drives her into enemies south of the spawn.
     const ranged = !isolated && ['ranger', 'wizard', 'spirit-summoner'].includes(hero)
+    const rewardArm = isolated ? 0 : await page.evaluate(async()=> (await import('/src/components/es2/menu/model.ts')).CHOICE_ARM_MS)
+    const visibleOffer = () => page.evaluate(() => {
+      const mode = window.__test?.mode
+      const cards = [...document.querySelectorAll('button.es2-choice:not([disabled]),button[data-world-choice]:not([disabled])')]
+        .filter(n=>n.getBoundingClientRect().width && n.getAttribute('aria-disabled')!=='true')
+      return cards.length? JSON.stringify([mode,cards.map(n=>[n.dataset.choice ?? n.dataset.worldChoice,n.textContent])]) : null
+    })
     const playVisibleRewards = async () => {
       if (isolated) return
       for (let i = 0; i < 5; i++) {
         const encounter = page.locator('button[data-world-choice]:visible:not(:disabled)').first()
         const { mode } = await page.evaluate(() => ({ mode: window.__test?.mode }))
         assert.notEqual(mode, 'result', 'Battle ended before an ordinary idle cycle was observed')
-        if (await encounter.isVisible()) await use(encounter)
+        if (await encounter.isVisible()) await awaitArmedChoice(visibleOffer, ms=>page.waitForTimeout(ms), ()=>use(encounter), rewardArm)
         else if (mode === 'level') {
           const reward = page.locator('button[data-relic-claim]:visible:not(:disabled), button.es2-choice:visible:not(:disabled), ' +
             '.relic-rewards:has([data-relic-empty]) .relic-rewards__actions button:not([data-relic-reroll]):visible:not(:disabled)').first()
-          await use(reward)
+          if (await reward.isVisible() && await reward.evaluate(b=>b.classList.contains('es2-choice'))) {
+            await awaitArmedChoice(visibleOffer, ms=>page.waitForTimeout(ms), ()=>use(reward), rewardArm)
+          } else await use(reward)
         } else return
       }
     }
@@ -182,7 +193,7 @@ try{
     const faceRequestedHeading = async () => {
       await playVisibleRewards()
       const path = approaches++
-      if (ranged && spacing) {
+      if ((ranged || (paladinSpacing && hero==='crimson-paladin')) && spacing) {
         await reachOrdinaryIdleSpacing(page, options.hasTouch, steer, playVisibleRewards, step)
         return
       }
