@@ -88,15 +88,20 @@ or absent). A `mismatched-art` result still includes timing deltas for diagnosis
 but those differences cannot be attributed to Pixi alone. If neither run drew
 living enemies, `no-battle-coverage` preserves the timings for diagnosis but
 does not accept the pair; repeat with at least one common kind actually drawn.
-All three statuses exit nonzero and keep coverage diagnostics. The rig
+These statuses exit nonzero and keep coverage diagnostics. Both comparisons
+also report the Battle-time endpoints and elapsed Battle seconds: a difference
+over one second in end time or Battle span is `mismatched-battle-span`, even
+when 20 wall seconds elapsed in both profiles. An older report without the
+end time is `battle-span-unmeasured`. Both preserve timing deltas but exit
+nonzero; they cannot confirm matching Battle workload. No additional runs are
+needed to record this field with the current three-URL procedure. The rig
 comparison intentionally allows original-to-native draws. Even `comparable`
 does not establish matching draw counts, performance or art approval: manually
 confirm the same handset, browser, arena, settings and encounter conditions.
 The command works on local JSON only.
 
 The report counts requestAnimationFrame callback intervals, including the median,
-95th percentile, maximum, and gaps longer than 50 ms. It starts at the first
-callback and cannot measure an earlier Battle-entry hitch. Neither URL represents
+95th percentile, maximum, and gaps longer than 50 ms. Battle seconds are read at the same first and last callbacks. The sampler cannot measure an earlier Battle-entry hitch. Neither URL represents
 production. `mode` reports which URL was requested, not which assets drew.
 
 `livingArtSubmitted` lists kinds whose living body draw reached Canvas with

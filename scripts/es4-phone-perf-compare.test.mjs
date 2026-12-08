@@ -7,10 +7,10 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { comparePhoneReports } from './es4-phone-perf-compare.mjs'
 
-const base = { mode:'baseline', hero:'knight', runMode:'classic', startRunSeconds:0.04, viewport:[390,844], dpr:3,
+const base = { mode:'baseline', hero:'knight', runMode:'classic', startRunSeconds:0.04, endRunSeconds:20.05, viewport:[390,844], dpr:3,
   elapsedMs:20010, frames:1191, medianMs:16.7, p95Ms:18.2, maxMs:61, gapsOver50Ms:1,
   livingArtSubmitted:{native:[],original:['bat','golem','crystal-sentinel']} }
-const rig = { ...base, mode:'rig', startRunSeconds:0.08, p95Ms:20.3, maxMs:82, gapsOver50Ms:3,
+const rig = { ...base, mode:'rig', startRunSeconds:0.08, endRunSeconds:20.09, p95Ms:20.3, maxMs:82, gapsOver50Ms:3,
   livingArtSubmitted:{native:['golem','berserker'],original:['bat','golem','crystal-sentinel']} }
 const pixi = { requested:false, backingSize:[780,1688], biome:1, pixiPasses:0, canvasFallbacks:0 }
 const comparePixi = (on, off = pixi) => comparePhoneReports({...rig,pixiComparison:off},{...rig,pixiComparison:{...pixi,requested:true,pixiPasses:100,...on}})
@@ -151,4 +151,33 @@ test('CLI returns readable results and distinct exit codes without changing the 
   } finally {
     rmSync(dir,{recursive:true,force:true})
   }
+})
+
+
+test('matching wall-clock samples do not hide a shorter simulated Battle span', () => {
+  const off = {...rig, runMode:'quick', startRunSeconds:15, endRunSeconds:35, elapsedMs:20000,
+    frames:1200, medianMs:16.67, p95Ms:16.67, maxMs:16.67, gapsOver50Ms:0, pixiComparison:pixi}
+  const on = {...off, endRunSeconds:33.66, frames:1100, maxMs:100, gapsOver50Ms:20,
+    pixiComparison:{...pixi, requested:true, pixiPasses:1100}}
+  const different = comparePhoneReports(off,on)
+  assert.equal(different.status,'mismatched-battle-span')
+  assert.deepEqual(different.delta,{medianMs:0,p95Ms:0,maxMs:83.33,gapsOver50Ms:20})
+  assert.deepEqual(different.battleWindow,{
+    baseline:{startSeconds:15,endSeconds:35,spanSeconds:20},
+    candidate:{startSeconds:15,endSeconds:33.66,spanSeconds:18.66},
+    deltaEndSeconds:-1.34,deltaSpanSeconds:-1.34,
+  })
+  assert.equal(comparePhoneReports(off,{...on,endRunSeconds:35}).status,'comparable')
+  assert.equal(comparePhoneReports({...base,startRunSeconds:15,endRunSeconds:35},
+    {...rig,startRunSeconds:15,endRunSeconds:33.66}).status,'mismatched-battle-span')
+})
+
+test('older receipts retain timing diagnostics without proving the Battle span', () => {
+  const {endRunSeconds: _, ...legacy} = rig
+  const out = comparePhoneReports(base,legacy)
+  assert.equal(out.status,'battle-span-unmeasured')
+  assert.equal(out.delta.maxMs,21)
+  assert.equal(out.battleWindow.candidate,null)
+  assert.equal(comparePhoneReports(base,{...rig,endRunSeconds:0}).status,'not-comparable')
+  assert.equal(comparePhoneReports(base,{...rig,endRunSeconds:null}).status,'not-comparable')
 })

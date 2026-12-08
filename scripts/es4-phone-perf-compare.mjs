@@ -9,12 +9,15 @@ const dimensions = value => Array.isArray(value) && value.length === 2 && value.
 const sameSize = (a, b) => a[0] === b[0] && a[1] === b[1]
 const label = value => typeof value === 'string' && value.trim().length > 0
 const kinds = set => Array.isArray(set) && set.every(label) && new Set(set).size === set.length
+const round = value => Number(value.toFixed(2))
 const timing = ['medianMs', 'p95Ms', 'maxMs', 'gapsOver50Ms']
 
 function valid(report) {
   return report && ['baseline', 'rig'].includes(report.mode) && label(report.hero) && label(report.runMode) &&
     dimensions(report.viewport) && Number.isFinite(report.dpr) && report.dpr > 0 &&
-    nonnegative(report.startRunSeconds) && Number.isFinite(report.elapsedMs) && report.elapsedMs >= 20_000 &&
+    nonnegative(report.startRunSeconds) && (!has(report, 'endRunSeconds') ||
+      nonnegative(report.endRunSeconds) && report.endRunSeconds >= report.startRunSeconds) &&
+    Number.isFinite(report.elapsedMs) && report.elapsedMs >= 20_000 &&
     count(report.frames) && report.frames > 0 && nonnegative(report.medianMs) && report.medianMs > 0 &&
     nonnegative(report.p95Ms) && nonnegative(report.maxMs) && report.medianMs <= report.p95Ms &&
     report.p95Ms <= report.maxMs && report.maxMs <= report.elapsedMs && count(report.gapsOver50Ms) &&
@@ -34,6 +37,24 @@ const invalid = reason => ({ status:'not-comparable', reason, manualReviewRequir
 const sort = values => [...values].sort()
 const only = (first, second) => sort([...first].filter(kind => !second.has(kind)))
 
+const windowOf = report => has(report, 'endRunSeconds') ? {
+  startSeconds: report.startRunSeconds,
+  endSeconds: report.endRunSeconds,
+  spanSeconds: round(report.endRunSeconds - report.startRunSeconds),
+} : null
+
+function compareBattleWindow(before, after) {
+  const baseline = windowOf(before), candidate = windowOf(after)
+  const battleWindow = {baseline, candidate}
+  if (!baseline || !candidate) return {status:'battle-span-unmeasured', battleWindow}
+  const deltaEndSeconds = round(candidate.endSeconds - baseline.endSeconds)
+  const deltaSpanSeconds = round(candidate.spanSeconds - baseline.spanSeconds)
+  return {
+    status: Math.abs(deltaEndSeconds) > 1 || Math.abs(deltaSpanSeconds) > 1 ? 'mismatched-battle-span' : 'comparable',
+    battleWindow:{...battleWindow,deltaEndSeconds,deltaSpanSeconds},
+  }
+}
+
 export function comparePhoneReports(baseline, candidate) {
   if (!valid(baseline) || !valid(candidate)) return invalid('A complete 20-second timing and living-art receipt is required for each run.')
   if (baseline.hero !== candidate.hero || baseline.runMode !== candidate.runMode ||
@@ -52,8 +73,8 @@ export function comparePhoneReports(baseline, candidate) {
     onlyBaseline: only(allBefore, allAfter), onlyCandidate: only(allAfter, allBefore),
   }
   const result = {
-    status:'comparable', manualReviewRequired:true,
-    delta:Object.fromEntries(timing.map(key => [key, Number((candidate[key] - baseline[key]).toFixed(2))])),
+    ...compareBattleWindow(baseline,candidate), manualReviewRequired:true,
+    delta:Object.fromEntries(timing.map(key => [key, round(candidate[key] - baseline[key])])),
     enemyCoverage,
   }
 
@@ -77,7 +98,7 @@ export function comparePhoneReports(baseline, candidate) {
     })
     const status = b.canvasFallbacks ? 'mixed-renderer'
       : sourceMismatches.length ? 'mismatched-art'
-      : !enemyCoverage.common.length ? 'no-battle-coverage' : 'comparable'
+      : !enemyCoverage.common.length ? 'no-battle-coverage' : result.status
     return {kind:'pixi', ...result, status,
       sourceMismatches, candidateScene:{pixiPasses:b.pixiPasses,canvasFallbacks:b.canvasFallbacks},
       ...(!enemyCoverage.common.length && {

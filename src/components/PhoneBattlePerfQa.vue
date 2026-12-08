@@ -18,25 +18,32 @@ function start(): void {
   const viewport = [innerWidth, innerHeight]
   const startInfo = {
     mode: props.rig ? 'rig' : 'baseline',
-    hero: props.hero, runMode: props.runMode, startRunSeconds: Math.round(props.readRunTime() * 100) / 100, viewport, dpr: devicePixelRatio,
+    hero: props.hero, runMode: props.runMode, viewport, dpr: devicePixelRatio,
   }
   const native = new Set<string>(), original = new Set<string>()
   const observe: ObserveEnemyArt = (kind, usedNative) => (usedNative ? native : original).add(kind)
+  let startRunSeconds: number | undefined, endRunSeconds: number | undefined
   let sceneStart: PixiSceneSnapshot | undefined, sceneEnd: PixiSceneSnapshot | undefined
   const attempt = recordBattleFrames(20_000, {
     request: callback => requestAnimationFrame(callback), cancel: id => cancelAnimationFrame(id),
   }, active => {
-    if (active) sceneStart = props.readPixi?.()
-    else sceneEnd = props.readPixi?.()
+    const runSeconds = Math.round(props.readRunTime() * 100) / 100
+    if (active) {
+      startRunSeconds = runSeconds
+      sceneStart = props.readPixi?.()
+    } else {
+      endRunSeconds = runSeconds
+      sceneEnd = props.readPixi?.()
+    }
     props.setArtObserver(active ? observe : undefined)
   })
   recording = attempt
   void attempt.result.then(sample => {
     if (recording !== attempt) return
     recording = undefined
-    if (!sample) return
+    if (!sample || startRunSeconds === undefined || endRunSeconds === undefined) return
     const entries = Object.entries(sample).map(([key, value]) => [key, Math.round(value * 100) / 100])
-    const text = JSON.stringify({ ...startInfo, ...Object.fromEntries(entries),
+    const text = JSON.stringify({ ...startInfo, startRunSeconds, endRunSeconds, ...Object.fromEntries(entries),
       ...(props.readPixi ? { pixiComparison: summarizePixiComparison(props.pixiRequested, sceneStart, sceneEnd) } : {}),
       livingArtSubmitted: { native: [...native].sort(), original: [...original].sort() },
     }, null, 2)
