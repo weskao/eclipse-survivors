@@ -122,6 +122,8 @@ const authoredRunClips: readonly CanvasFacingRegistration[] = [
   { heroId: 'crimson-paladin', direction: northeast },
   { heroId: 'spirit-summoner', direction: northwest },
   { heroId: 'shadowblade', direction: southwest },
+  { heroId: 'wizard', direction: northwest },
+  { heroId: 'ranger', direction: northwest },
 ]
 
 const maxSide = 1280

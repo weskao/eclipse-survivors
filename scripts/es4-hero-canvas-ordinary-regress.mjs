@@ -67,7 +67,8 @@ export function planOrdinaryCases(manifests, { heroes = roster, actions = Object
       ...(['ranger','wizard','spirit-summoner'].includes(hero) ? { ES4_CANVAS_IDLE_ROUTE: 'spacing' } : {}) }
       : action === 'run' ? { ES4_CANVAS_RUN_HERO: hero, ES4_CANVAS_RUN_DIRECTION: direction, ES4_CANVAS_REQUIRE_ORDINARY_LOOP: '1',
         ES4_CANVAS_RUN_EXPECT_EXACT_SOURCE: entry.reflected ? 'east-reflection' : 'native',
-        ...(hero === 'spirit-summoner' && ['nw','sw'].includes(direction) ? { ES4_CANVAS_RUN_QUIET: '1' } : {}) }
+        ...((hero === 'spirit-summoner' && ['nw','sw'].includes(direction)) ||
+          (['ranger','wizard'].includes(hero) && direction === 'nw') ? { ES4_CANVAS_RUN_QUIET: '1' } : {}) }
       : action === 'dash' ? { ES4_CANVAS_DASH_HERO: hero, ES4_CANVAS_DASH_DIRECTION: direction }
       : action === 'hurt' ? { ES4_CANVAS_HURT_HERO: hero, ES4_CANVAS_HURT_DIRECTION: direction }
       : action === 'q' ? { ES4_CANVAS_Q_HERO: hero, ES4_CANVAS_Q_DIRECTION: direction }

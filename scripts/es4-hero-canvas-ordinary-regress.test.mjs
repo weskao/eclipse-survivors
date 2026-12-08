@@ -139,3 +139,16 @@ test('selects the real quiet travel approach for the interrupted Summoner diagon
   assert.deepEqual(cases.filter(c=>c.env.ES4_CANVAS_RUN_QUIET==='1').map(c=>c.direction),['nw','sw'])
   assert.ok(cases.every(c=>c.env.ES4_CANVAS_REQUIRE_ORDINARY_LOOP==='1'))
 })
+
+test('Northwest Ranger uses real spacing inputs without relaxing the exact run loop', () => {
+  const [c] = planOrdinaryCases([clip('ranger','run','nw',10)])
+  assert.equal(c.env.ES4_CANVAS_RUN_QUIET,'1')
+  assert.equal(c.env.ES4_CANVAS_REQUIRE_ORDINARY_LOOP,'1')
+  assert.equal(c.env.ES4_CANVAS_RUN_EXPECT_EXACT_SOURCE,'native')
+})
+
+test('Northwest Wizard can find a quiet path while still requiring a full native run', () => {
+  const [c] = planOrdinaryCases([clip('wizard','run','nw',10)])
+  assert.equal(c.env.ES4_CANVAS_RUN_QUIET,'1')
+  assert.equal(c.env.ES4_CANVAS_REQUIRE_ORDINARY_LOOP,'1')
+})

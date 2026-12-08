@@ -1,0 +1,155 @@
+{
+  "heroId": "wizard",
+  "pose": "run",
+  "direction": 5,
+  "scale": 0.26,
+  "referenceSha256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/wizard/run-nw/sources/wizard-nw-cels-0-3-generated.png",
+      "sha256": "13efe134d1e126e47f0e26ae39b619e53e232937d75554775fc04e7ce3db0b3c"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/wizard/run-nw/sources/wizard-nw-cels-4-7-generated.png",
+      "sha256": "4eb3aa5f243f05120e3427298e658fd94ce180296d5bbeab4843979791001d26"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/wizard/run-nw/sources/wizard-nw-cels-8-9-generated.png",
+      "sha256": "96c16eaf64010a9306f4c7c33c0824440f5fa9849e3b4f09beace6e2ef80b915"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        322,
+        578
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        323,
+        570
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        323,
+        560
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        627,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        322,
+        597
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        322,
+        586
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        321,
+        581
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        322,
+        556
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        627,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        322,
+        586
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        321,
+        595
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        322,
+        558
+      ]
+    }
+  ],
+  "outerAlphaFloor": 8,
+  "pageGutter": 2
+}

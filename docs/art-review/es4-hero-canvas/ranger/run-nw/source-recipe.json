@@ -1,0 +1,155 @@
+{
+  "heroId": "ranger",
+  "pose": "run",
+  "direction": 5,
+  "scale": 0.241,
+  "referenceSha256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/ranger/run-nw/sources/ranger-nw-cels-0-3-generated.png",
+      "sha256": "a8aa83eed698324e1a270319bc524ccc7bcffd61767347fe9bfdf0614eca006c"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/ranger/run-nw/sources/ranger-nw-cels-4-7-generated.png",
+      "sha256": "2dd92d7b9e77dcab31d585cc7d5a2a92c4df2a09bbe97ab7d4df35bb38059197"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/ranger/run-nw/sources/ranger-nw-cels-8-9-generated.png",
+      "sha256": "9897b4823144dd370d05a5f8cadfb09131f689680e648aaa8623cc98032e36fb"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        303,
+        592
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        304,
+        568
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        302,
+        587
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        627,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        303,
+        606
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        302,
+        593
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        302,
+        591
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        304,
+        585
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        627,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        304,
+        594
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        303,
+        604
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        300,
+        572
+      ]
+    }
+  ],
+  "outerAlphaFloor": 8,
+  "pageGutter": 2
+}
