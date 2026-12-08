@@ -1,0 +1,29 @@
+/** Plan only trusted approach/hold input from the live Battle geometry. */
+const octants=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]]
+const normalize=(x,y)=>{const n=Math.hypot(x,y)||1;return [x/n,y/n]}
+export function chooseNearDeathPosition({position,targets},requested) {
+  const [ax,ay]=normalize(...requested)
+  if (targets.length===0) return [...requested,.3]
+  const sample=(x,y)=>targets.map(({x:tx,y:ty,radius})=>{
+    const dx=tx-x,dy=ty-y
+    return {gap:Math.hypot(dx,dy)-radius, along:dx*ax+dy*ay, cross:Math.abs(dx*ay-dy*ax)}
+  }).sort((a,b)=>a.gap-b.gap)
+  const {x,y}=position
+  const first=sample(x,y)[0]
+  if(first.gap<47 && first.along>0 && first.cross < .29*first.along) return [0,0,.24]
+  const candidates=[]
+  for(const [dx,dy] of octants) {
+    const [u,v]=normalize(dx,dy)
+    for(const step of [12,26,48]){
+      const nearest=sample(x+u*step,y+v*step)[0]
+      const halfway=sample(x+u*step/2,y+v*step/2)[0]
+      const alignment = nearest.along>0 && nearest.cross <= nearest.along*.30 ? 100 : 0
+      const penalty = Math.max(0,9-halfway.gap)*5
+      const score=alignment - Math.abs(nearest.gap-23)*.64 - nearest.cross*.72 - (nearest.along<0 ? 25 : 0) - penalty
+      candidates.push({dx,dy,step,score})
+    }
+  }
+  candidates.sort((a,b)=>b.score-a.score)
+  const {dx,dy,step}=candidates[0]
+  return [dx,dy,step/220]
+}

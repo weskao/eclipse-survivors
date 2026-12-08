@@ -4,6 +4,8 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { checkoutStamp, hasVisibleTerminalAction, proveCanvasCheckout, proveCanvasSource, terminalControlBox } from './es4-hero-canvas-evidence.mjs'
 import { plainBattleUrl } from './es4-hero-canvas-ordinary-regress.mjs'
+import { awaitArmedChoice } from './es4-hero-canvas-basic-reward.mjs'
+import { chooseNearDeathPosition } from './es4-hero-canvas-death-approach.mjs'
 
 const target = plainBattleUrl(process.env.PREVIEW_URL ?? 'http://127.0.0.1:5173/')
 const hero = process.env.ES4_CANVAS_DEATH_HERO ?? 'wizard'
@@ -200,8 +202,11 @@ process.exitCode = results.length === profiles.length && results.every(x => x.pa
 async function approachThreat(page, ctx, touch, press, requested) {
   // Real enemies and trusted movement only. Line up with a live threat in the
   // requested octant before contact; the final hit still owns the outcome.
-  const length = Math.hypot(...requested)
-  const axis = requested.map(v => v / length)
+  const armMs = await page.evaluate(async()=> (await import('/src/components/es2/menu/model.ts')).CHOICE_ARM_MS)
+  const visibleOffer = () => page.evaluate(() =>
+    [...document.querySelectorAll('button.es2-choice:not([disabled]),button[data-world-choice]:not([disabled])')]
+      .filter(b=>b.getBoundingClientRect().width && b.getAttribute('aria-disabled')!=='true')
+      .map(b=>b.textContent).join('|||') || null)
   const session = touch ? await ctx.newCDPSession(page) : null
   async function drive(dx, dy, seconds) {
     const keys = [dx > 0 ? 'ArrowRight' : dx < 0 ? 'ArrowLeft' : '',
@@ -245,39 +250,23 @@ async function approachThreat(page, ctx, touch, press, requested) {
     }
   }
   try {
-    for (let burst = 0; burst < 100; burst++) {
+    for (let burst = 0; burst < 520; burst++) {
       const frame = await page.evaluate(() => {
         const t = window.__test
-        return { mode: t.mode, hp: t.hp, position: t.position, targets: t.heroCanvasSpacing?.targets ?? [] }
+        return { mode: t.mode, hp: t.hp, facing: t.heroCanvasTerminalFacing?.direction, position: t.position, targets: t.heroCanvasSpacing?.targets ?? [] }
       })
       if (frame.mode === 'result') return
       const choice = page.locator('button[data-world-choice]:visible:not(:disabled)').first()
-      if (await choice.isVisible()) { await press(choice); continue }
-      if (frame.mode === 'level') {
-        await press(page.locator('button.es2-choice:not([disabled]):visible').first())
+      if (await choice.isVisible() || frame.mode === 'level') {
+        const button=await choice.isVisible()? choice : page.locator('button.es2-choice:not([disabled]):visible').first()
+        await awaitArmedChoice(visibleOffer, ms=>page.waitForTimeout(ms), ()=>press(button), armMs)
         continue
       }
       assert.equal(frame.mode, 'play', 'Unexpected state before the real terminal outcome')
-      const threats = frame.targets.map(t => {
-        const x = t.x - frame.position.x, y = t.y - frame.position.y
-        return { x, y, d: Math.hypot(x, y), p: x * axis[0] + y * axis[1],
-          across: x * axis[1] - y * axis[0], radius: t.radius }
-      })
-      const onHeading = threats.find(a => a.p > 0 && Math.abs(a.across) <= .39 * a.p)
-      if (onHeading || !threats.length) {
-        await drive(...requested, onHeading ? .60 : .32)
-        continue
-      }
-      // Step to the trailing side of the nearest enemy before approaching on
-      // the approved heading. At low HP avoid a long crossing burst.
-      const closest = threats[0]
-      const back = closest.radius + (frame.hp < 24 ? 66 : 42)
-      const x = closest.x - axis[0] * back, y = closest.y - axis[1] * back
-      const n = Math.hypot(x, y)
-      if (n < 24) { await drive(...requested, .30); continue }
-      const dx = Math.abs(x) > n * .383 ? Math.sign(x) : 0
-      const dy = Math.abs(y) > n * .383 ? Math.sign(y) : 0
-      await drive(dx, dy, Math.min(.45, Math.max(.18, n / 220)))
+      if (hero === 'crimson-paladin' && frame.hp < 44) {
+        if (frame.facing === facing) await drive(0,0,.13)
+        else await drive(...requested,.075)
+      } else await drive(...chooseNearDeathPosition(frame,requested))
     }
     const remaining = await page.evaluate(() => ({ mode: window.__test.mode, hp: window.__test.hp }))
     assert.equal(remaining.mode, 'result', `Bounded encounter did not end in a real loss (HP ${remaining.hp})`)
