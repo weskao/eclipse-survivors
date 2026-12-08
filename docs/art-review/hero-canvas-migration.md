@@ -136,12 +136,43 @@ real activation. Warming that source never substitutes it for neutral or
 ordinary casting. Use the ordinary-regression ledger below for current
 registrations; new headings require art and real-play verification.
 
-Use `node scripts/es4-hero-canvas-ordinary-regress.mjs --dry-run` to
-list the committed ordinary playback cases, including the explicitly
-reflected West run. Remove the dry-run flag and set `PREVIEW_URL` to the
-plain local Battle entry to run sequentially. Select smaller batches with
-`--heroes`, `--actions`, or `--directions`. Unsupported routes and failing
-recordings are explicit; the report is evidence, not formal art approval.
+### Reproduce in ordinary Battle
+
+From the project root, start the game:
+
+```sh
+make dev
+```
+
+Open the local URL printed by Vite at its plain root, with no QA query string.
+For a quick visual check, enter ordinary Battle as Ranger, move down-right
+(south-east in screen coordinates), then release movement with no nearby enemies.
+The idle should loop in that facing. Compare the body and planted foot against
+the original Ranger in the same scene and at the same zoom. Q and dash must
+come from the actual controls, not the rig preview.
+
+List the exact south-east Ranger idle case from a second terminal:
+
+```sh
+node scripts/es4-hero-canvas-ordinary-regress.mjs --heroes ranger --actions idle --directions se --dry-run
+```
+
+Dry-run only lists the cases; it does not open a browser. If Playwright and its
+Chromium browser are installed, remove `--dry-run` and point `PREVIEW_URL` to the
+actual local Vite port (5173 in this example):
+
+```sh
+PREVIEW_URL=http://localhost:5173/ node scripts/es4-hero-canvas-ordinary-regress.mjs --heroes ranger --actions idle --directions se
+```
+
+Omit the filters to list or run the whole registered set, including the
+explicitly reflected West run. See
+`artifacts/es4-hero-canvas-ordinary-regress/report.json` for the per-case
+results; a skipped route is not a pass. In particular, registration or a
+successful image decode is not proof of an exact-facing terminal action:
+victory needs a genuine win in that facing and visible Battle playback before
+results appear. Browser evidence is separate from manual art approval and
+physical device testing.
 
 For an idle recheck, set `ES4_CANVAS_IDLE_DIRECTION`, and use
 `ES4_CANVAS_IDLE_ROUTE=spacing` for ranged heroes whose live auto-attacks
