@@ -90,12 +90,16 @@ describe('terminal Battle Canvas presentation', () => {
     expect(clock.beforePaint(599, hero, true)).toBe(true)
     expect(clock.sample(hero)).toBeUndefined()
     expect(clock.beforePaint(600, hero, true)).toBe(false)
-    // Victory is prepared from the real timer/boss condition, so keep the
-    // shorter wait where the winning heading can already be warmed.
+    // Existing heroes keep the ordinary victory cutoff.
     expect(clock.begin(hero, 'victory', 2, () => 'loading')).toBe(true)
     expect(clock.beforePaint(700, hero, true)).toBe(true)
     expect(clock.beforePaint(999, hero, true)).toBe(true)
     expect(clock.beforePaint(1000, hero, true)).toBe(false)
+    // The opted-in exact late turning pose has its own hard deadline.
+    expect(clock.begin(hero, 'victory', 2, () => 'loading', true)).toBe(true)
+    expect(clock.beforePaint(2000, hero, true)).toBe(true)
+    expect(clock.beforePaint(2649, hero, true)).toBe(true)
+    expect(clock.beforePaint(2650, hero, true)).toBe(false)
   })
 
   it('plays all eight defeat cels when a real late turn needs a cold decode', () => {
@@ -118,6 +122,26 @@ describe('terminal Battle Canvas presentation', () => {
     }
     expect(frames).toEqual([0,1,2,3,4,5,6,7])
     expect(clock.beforePaint(2270, hero, true)).toBe(false)
+  })
+
+  it('holds a genuine late victory turn for the exact facing to finish decoding', () => {
+    const clock = createHeroTerminalPresentation()
+    const hero = createHero('wizard')
+    let loaded = false
+    expect(clock.begin(hero, 'victory', 5, () => loaded ? 'ready' : 'loading', true)).toBe(true)
+    expect(clock.beforePaint(1000, hero, true)).toBe(true)
+    for (const elapsed of [120, 241, 316, 421, 531]) {
+      expect(clock.beforePaint(1000 + elapsed, hero, true)).toBe(true)
+      expect(clock.sample(hero)).toBeUndefined()
+    }
+    loaded = true
+    for (let index = 0; index < 8; index++) {
+      expect(clock.beforePaint(1590 + 150 * index, hero, true)).toBe(true)
+      const cel = clock.sample(hero)!
+      expect(cel).toMatchObject({ pose: 'victory', direction: 5, frame: index, count: 8 })
+      clock.painted(hero, cel)
+    }
+    expect(clock.beforePaint(2790, hero, true)).toBe(false)
   })
 
   it('starts at cel zero when a registered pack finishes loading', () => {

@@ -807,7 +807,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       const pose: TerminalPose = win ? 'victory' : 'death'
       const direction = settledCanvasFacing?.direction ?? peekHeroBodyDirection(h)
       const ready = liveCanvasHeroReview?.prepareTerminal?.(s.heroId, pose, direction)
-      if (terminalPresentation?.begin(h, pose, direction, ready)) ui.resultCanvasPending = true
+      if (terminalPresentation?.begin(h, pose, direction, ready, s.heroId === 'crimson-paladin'))
+        ui.resultCanvasPending = true
     }
     if (audio.setResultTheme) {
       audio.setResultTheme(outcome)
