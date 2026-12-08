@@ -24,6 +24,20 @@ test('cancels old queued and running workflows across workflow names, never curr
   await cancelStaleRuns(config, { getHead: async () => sha, listRuns: async () => runs, cancel: async id => cancelled.push(id) })
   assert.deepEqual(cancelled, [2, 3, 4, 11, 12, 13])
 })
+test('leaves path-filtered Hero Canvas pixel audits to their own workflow concurrency', async () => {
+  const cancelled = []
+  const pixelAudit = '.github/workflows/es4-hero-canvas-art.yml'
+  const runs = [
+    run(2, { path: pixelAudit }),
+    run(3, { path: pixelAudit + '@refs/heads/' + branch, status: 'in_progress' }),
+    run(4, { path: pixelAudit, status: 'waiting', event: 'workflow_dispatch' }),
+    run(5, { path: '.github/workflows/es4-hero-canvas-art-preview.yml' }),
+    run(6, { path: '.github/workflows/es4-hall.yml' }),
+  ]
+  await cancelStaleRuns(config, { getHead: async () => sha, listRuns: async () => runs, cancel: async id => cancelled.push(id) })
+  assert.deepEqual(cancelled, [5, 6])
+})
+
 test('an obsolete sweeper cannot cancel newer work', async () => {
   const cancelled = []
   await cancelStaleRuns(config, { getHead: async () => 'newer', listRuns: async () => [run(2)], cancel: async id => cancelled.push(id) })

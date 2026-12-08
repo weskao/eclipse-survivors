@@ -3,6 +3,11 @@ import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 
 const active = ['queued', 'in_progress', 'pending', 'waiting', 'requested']
+const protectedWorkflowPaths = new Set([
+  '.github/workflows/release.yml',
+  // Unrelated pushes have no replacement audit; matching pushes replace it via workflow concurrency.
+  '.github/workflows/es4-hero-canvas-art.yml',
+])
 
 // Match only old branch CI, not sibling workflows for the current commit,
 // forks/PR merge refs, completed runs, or a release/deployment in progress.
@@ -14,7 +19,7 @@ export async function cancelStaleRuns({ repo, branch, sha, runId }, { getHead, l
     if (run.id === runId || attempted.has(run.id) || run.head_sha === sha ||
         run.head_branch !== branch || run.head_repository?.full_name !== repo ||
         !active.includes(run.status) || !['push', 'workflow_dispatch'].includes(run.event) ||
-        run.path?.split('@')[0] === '.github/workflows/release.yml') continue
+        protectedWorkflowPaths.has(run.path?.split('@')[0])) continue
     // A delayed/obsolete sweep must not cancel any newer branch work.
     if (await getHead() !== sha) break
     attempted.add(run.id)

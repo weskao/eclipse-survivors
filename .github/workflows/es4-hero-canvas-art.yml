@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/es4-hero-canvas-art.yml'
       - 'docs/art-review/es4-hero-canvas/**'
+      # Run when the sweep policy protecting this path-filtered audit changes.
+      - 'scripts/cancel-stale-ci.mjs'
       - 'scripts/es4_hero_canvas_*.py'
       - 'scripts/test_es4_hero_canvas_*.py'
       - 'src/assets/**'
