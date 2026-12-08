@@ -142,3 +142,23 @@ class TestCanvasPagePacking(unittest.TestCase):
                 pack({"heroId": "crimson-paladin", "pose": "run", "direction": 2,
                       "scale": .2, "frames": [{} for _ in range(9)]}, output, "does-not-run")
             self.assertFalse(output.exists())
+
+
+class TestExplicitRunPageLayout(unittest.TestCase):
+    def test_explicit_unrotated_page_pairs_keep_rgba_and_local_anchors(self):
+        tiles = [(Image.new('RGBA', (30+i, 42-i), (16,i,80,111)), [10+i,22], {'index':i})
+                 for i in range(4)]
+        layout = [{'frames':[0,3],'axis':'vertical'}, {'frames':[1,2],'axis':'horizontal'}]
+        sheets, bytes_used = arrange(tiles, 2, layout=layout)
+        self.assertEqual(bytes_used, sum(page.width*page.height*4 for page, _ in sheets))
+        for spec, (page, frames) in zip(layout, sheets):
+            for i, frame in zip(spec['frames'], frames):
+                x,y,w,h = frame['rect']
+                native, anchor, provenance = tiles[i]
+                self.assertEqual((w,h), native.size)
+                self.assertEqual(frame['anchor'], anchor)
+                self.assertEqual(frame['provenance'], provenance)
+                self.assertEqual(page.crop((x,y,x+w,y+h)).tobytes(), native.tobytes())
+        self.assertEqual([f['rect'][0] for f in sheets[0][1]], [2,2])
+        with self.assertRaisesRegex(ValueError, 'each frame exactly once'):
+            arrange(tiles, 2, layout=[{'frames':[0,0],'axis':'vertical'},{'frames':[1,2],'axis':'horizontal'}])

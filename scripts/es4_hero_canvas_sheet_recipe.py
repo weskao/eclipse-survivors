@@ -25,7 +25,7 @@ def visible_pose_key(art, threshold):
 
 
 def grid_recipe(*, hero, pose, direction, scale, baseline, sources, columns, rows, order,
-                outer_alpha=8, page_gutter=2):
+                outer_alpha=8, page_gutter=2, page_layout=None):
     require(hero in HEROES and pose in FRAME_COUNTS and direction in COMPASS,
             'select an exact hero, Battle action, and compass direction')
     require(type(scale) in (int, float) and math.isfinite(scale) and 0 < scale <= 1 / 3,
@@ -79,10 +79,11 @@ def grid_recipe(*, hero, pose, direction, scale, baseline, sources, columns, row
 
     # Fail early on actual cropped texture cost. Nothing is encoded or
     # resized, and only the explicit author-supplied placements are kept.
-    arrange(tiles, page_gutter, decoded_limit=decoded_limit_for(pose))
+    arrange(tiles, page_gutter, decoded_limit=decoded_limit_for(pose), layout=page_layout)
     return {'heroId': hero, 'pose': pose, 'direction': COMPASS.index(direction), 'scale': scale,
             'referenceSha256': baseline['canonicalBattleArtSHA256'], 'sources': source_entries,
-            'frames': frames, 'outerAlphaFloor': outer_alpha, 'pageGutter': page_gutter}
+            'frames': frames, 'outerAlphaFloor': outer_alpha, 'pageGutter': page_gutter,
+            **({'pageLayout': page_layout} if page_layout is not None else {})}
 
 
 def main():
@@ -95,13 +96,15 @@ def main():
     parser.add_argument('--rows', type=int, default=2)
     parser.add_argument('--baseline', type=Path, required=True)
     parser.add_argument('--anchors', type=Path, required=True, help='ordered JSON objects with sheet, cell, anchor')
+    parser.add_argument('--page-layout', type=Path, help='optional JSON page grouping, preserving each original cel')
     parser.add_argument('output', type=Path)
     parser.add_argument('sheets', type=Path, nargs='+')
     a = parser.parse_args()
     try:
         recipe = grid_recipe(hero=a.hero, pose=a.pose, direction=a.direction, scale=a.scale,
                              baseline=json.loads(a.baseline.read_text()), sources=a.sheets,
-                             columns=a.columns, rows=a.rows, order=json.loads(a.anchors.read_text()))
+                             columns=a.columns, rows=a.rows, order=json.loads(a.anchors.read_text()),
+                             page_layout=json.loads(a.page_layout.read_text()) if a.page_layout else None)
         with a.output.open('x') as destination:
             destination.write(json.dumps(recipe, indent=2) + '\n')
     except (OSError, TypeError, ValueError) as error:

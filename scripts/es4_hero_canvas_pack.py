@@ -43,15 +43,37 @@ def decoded_limit_for(pose):
     return {"dash": DASH_DECODED_LIMIT, "hurt": HURT_DECODED_LIMIT}.get(pose, DECODED_LIMIT)
 
 
-def arrange(clips, gutter=GUTTER, *, decoded_limit=DECODED_LIMIT):
-    """Two consecutive frames per page, with pixel-exact cropped RGBA tiles."""
+def layout_indices(layout, count):
+    if layout is None:
+        return [(list(range(i, min(i + 2, count))), 'horizontal')
+                for i in range(0, count, 2)]
+    require(isinstance(layout, list) and len(layout) == (count + 1) // 2,
+            "explicit layout must keep the default page count")
+    chosen = []
+    for page in layout:
+        require(isinstance(page, dict) and set(page) == {'frames', 'axis'} and
+                page['axis'] in ('horizontal', 'vertical') and isinstance(page['frames'], list) and
+                1 <= len(page['frames']) <= 2 and
+                all(type(i) is int and 0 <= i < count for i in page['frames']),
+                "explicit layout needs ordered unrotated frames and an axis per page")
+        chosen.append((page['frames'], page['axis']))
+    require(sorted(i for indices, _ in chosen for i in indices) == list(range(count)),
+            "explicit layout must use each frame exactly once")
+    return chosen
+
+
+def arrange(clips, gutter=GUTTER, *, decoded_limit=DECODED_LIMIT, layout=None):
+    """Pack tight native tiles without rotation or interpolation."""
     require(type(gutter) is int and gutter in (2, GUTTER), "page gutter must be 2 or 3 pixels")
     decoded = 0
     sheets = []
-    for offset in range(0, len(clips), 2):
-        tiles = clips[offset:offset + 2]
-        width = sum(image.width for image, _, _ in tiles) + gutter * (len(tiles) + 1)
-        height = max(image.height for image, _, _ in tiles) + gutter * 2
+    for indices, axis in layout_indices(layout, len(clips)):
+        tiles = [clips[i] for i in indices]
+        wide = axis == 'horizontal'
+        widths = [image.width for image, _, _ in tiles]
+        heights = [image.height for image, _, _ in tiles]
+        width = sum(widths) + gutter * (len(tiles) + 1) if wide else max(widths) + gutter * 2
+        height = max(heights) + gutter * 2 if wide else sum(heights) + gutter * (len(tiles) + 1)
         require(max(width, height) <= PAGE_LIMIT, "review page exceeds texture dimensions")
         decoded += width * height * 4
         require(decoded <= decoded_limit, f"review clips exceed {decoded_limit / 1024 ** 2:g} MiB decoded RGBA")
@@ -62,7 +84,10 @@ def arrange(clips, gutter=GUTTER, *, decoded_limit=DECODED_LIMIT):
             canvas.paste(image, (x, y))
             frames.append({"page": len(sheets), "rect": [x, y, image.width, image.height],
                            "anchor": anchor, "provenance": provenance})
-            x += image.width + gutter
+            if wide:
+                x += image.width + gutter
+            else:
+                y += image.height + gutter
         sheets.append((canvas, frames))
     return sheets, decoded
 
@@ -146,7 +171,8 @@ def pack(spec, output, encoder=None):
         clips.append((image, anchor, provenance))
 
     gutter = spec.get("pageGutter", GUTTER)
-    sheets, decoded = arrange(clips, gutter, decoded_limit=decoded_limit_for(pose))
+    layout = spec.get('pageLayout')
+    sheets, decoded = arrange(clips, gutter, decoded_limit=decoded_limit_for(pose), layout=layout)
     output.parent.mkdir(parents=True, exist_ok=True)
     # Stage and verify the entire candidate before replacing no previous files.
     selected_encoder = which("cwebp") if encoder is None else encoder
@@ -162,6 +188,9 @@ def pack(spec, output, encoder=None):
             pages.append({"file": asset, "width": image.width, "height": image.height,
                           "sha256": sha(webp.read_bytes())})
             frames.extend(authored)
+        if layout is not None:
+            indices = [i for group, _ in layout_indices(layout, len(clips)) for i in group]
+            frames = [frame for _, frame in sorted(zip(indices, frames))]
         manifest = {"version": 1, "status": "QA_PENDING", "heroId": spec["heroId"],
                     "pose": pose, "direction": direction, "scale": scale,
                     "canonicalBattleArtSHA256": spec["referenceSha256"],
