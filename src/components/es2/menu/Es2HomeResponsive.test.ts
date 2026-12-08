@@ -464,23 +464,34 @@ describe('homepage menu layout across devices', () => {
     expect(wrapper.emitted('start')).toHaveLength(1)
   })
 
-  it('keeps the Hero Trial controls in the scrollable hero page, outside the expedition dock', async () => {
+  it('keeps all six heroes on the homepage and only mounts the trial after choosing it in Modes', async () => {
     const wrapper = mount(Es2MainMenu, {
       props: { choice: 'knight', runMode: 'quick', version: '1.2.0' },
       slots: { trial: '<section data-trial-menu><button type="button">Start trial</button></section>' },
     })
     wrappers.push(wrapper)
-    const trial = wrapper.get('[data-trial-menu]')
     const heroes = wrapper.get('.es2-menu-scroll .es2-hero-section')
     const dock = wrapper.get('.es2-menu-action-bar')
-    expect(heroes.element.contains(trial.element)).toBe(true)
-    expect(dock.findAll('button')).toHaveLength(2)
-    const heroPage = heroes.element as HTMLElement
-    expect(heroPage.style.display).not.toBe('none')
-    await dock.get('[data-es2-expedition-navigation]').trigger('click')
-    expect(heroPage.style.display).toBe('none')
-    await dock.get('[data-es2-expedition-navigation]').trigger('click')
-    expect(heroPage.style.display).not.toBe('none')
+    const navigate = dock.get('[data-es2-expedition-navigation]')
+    expect(heroes.findAll('[data-hero], [data-hero-id]')).toHaveLength(6)
+    expect(wrapper.find('[data-trial-menu]').exists()).toBe(false)
+    expect((dock.get('.es2-start').element as HTMLElement).style.display).not.toBe('none')
+    await navigate.trigger('click')
+    expect((heroes.element as HTMLElement).style.display).toBe('none')
+    expect(wrapper.get('[data-es2-expedition-kind="expedition"]').attributes('aria-pressed')).toBe('true')
+    expect(wrapper.find('[data-trial-menu]').exists()).toBe(false)
+    await wrapper.get('[data-es2-expedition-kind="hero-trial"]').trigger('click')
+    const trial = wrapper.get('[data-trial-menu]')
+    expect(wrapper.get('#es2ExpeditionPage').element.contains(trial.element)).toBe(true)
+    expect(dock.element.contains(trial.element)).toBe(false)
+    expect((wrapper.get('#es2ExpeditionRegular').element as HTMLElement).style.display).toBe('none')
+    expect((dock.get('.es2-start').element as HTMLElement).style.display).toBe('none')
+    await navigate.trigger('click')
+    expect((heroes.element as HTMLElement).style.display).not.toBe('none')
+    expect(wrapper.find('[data-trial-menu]').exists()).toBe(false)
+    await navigate.trigger('click')
+    expect(wrapper.get('[data-es2-expedition-kind="expedition"]').attributes('aria-pressed')).toBe('true')
+    expect((dock.get('.es2-start').element as HTMLElement).style.display).not.toBe('none')
   })
 
   it.each([

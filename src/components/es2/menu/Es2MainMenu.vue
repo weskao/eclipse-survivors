@@ -2,7 +2,7 @@
 import { currentLocale, t } from '../../../i18n'
 import { vImageShimmer } from '../../shared/image-shimmer'
 import Es2EmberWallet from './Es2EmberWallet.vue'
-import { computed, nextTick, ref, useTemplateRef, watch, watchPostEffect } from 'vue'
+import { computed, nextTick, ref, useSlots, useTemplateRef, watch, watchPostEffect } from 'vue'
 import { JOB } from '../../../game/constants'
 import { ART_URLS } from '../../../game/art'
 import { WORLD_ART } from '../../../game/render/es2/production-world'
@@ -66,12 +66,18 @@ const modeTitle = computed(() => props.fixedCampaign ? (currentLocale.value === 
 const modeBrief = computed(() => t(getModeBrief(props.runMode)))
 const modeDuration = computed(() => modeDurationLabel(selectedMode.value.duration))
 const page = ref<'heroes' | 'modes'>('heroes')
+const slots = useSlots()
+const expeditionKind = ref<'expedition' | 'hero-trial'>('expedition')
+const hasHeroTrial = computed(() => !!slots.trial && !props.masteryPreview && !props.fixedCampaign)
+const trialOpen = computed(() => page.value === 'modes' && hasHeroTrial.value && expeditionKind.value === 'hero-trial')
+
 // Compact destination labels; retain the full action for accessibility and tooltips.
 const expeditionActionLabel = computed(() => t(page.value === 'heroes' ? '模式' : '英雄'))
 const expeditionActionTitle = computed(() => t(page.value === 'heroes' ? '變更遠征' : '返回英雄選擇'))
 function toggleExpeditionPage(): void {
   heroDetails.clear()
   page.value = page.value === 'heroes' ? 'modes' : 'heroes'
+  expeditionKind.value = 'expedition'
   void nextTick(() => { if (menu.value) menu.value.scrollTop = 0 })
 }
 const lobby = useTemplateRef('lobby')
@@ -111,6 +117,7 @@ watchPostEffect(onCleanup => {
 const menu = useTemplateRef('menu')
 watch(() => props.archiveView, async () => {
   heroDetails.clear()
+  expeditionKind.value = 'expedition'
   await nextTick()
   if (menu.value) menu.value.scrollTop = 0
 })
@@ -169,28 +176,39 @@ const moveHero = (event: KeyboardEvent, id: JobId): void => { void moveHeroSelec
                 @details="heroDetails.openModal(hero.id)" />
             </div>
             <HeroRoster :selected-id="heroId ?? choice" @select="selectSpecialization" @details="heroDetails.openModal($event)" />
-            <slot name="trial" />
           </section>
-          <section v-show="page === 'modes'" id="es2ExpeditionPage" class="es2-mode-section" aria-labelledby="es2ModeTitle">
-            <Es2DifficultyPreview v-if="previewDifficulty" :mode="runMode" :value="previewDifficulty" :unlocked="difficultyUnlocks" @select="emit('difficulty', $event)" />
-            <div v-if="masteryPreview" class="es2-warning" role="status" style="padding:12px;overflow-wrap:anywhere">{{ t('高難度首領試玩 · 固定標準遠征 · 不發放永久獎勵') }} · {{ masteryPreview.difficulty.toUpperCase() }} · {{ t(BOSS_DEFINITIONS[masteryPreview.bossId].title) }}</div>
-            <p v-else-if="fixedCampaign" class="es2-warning" style="padding:12px">{{ modeTitle }} · Standard D1</p>
-            <ModeChooser v-else :value="runMode" :visible="page === 'modes' && archiveView === 'main'" @select="emit('mode', $event)" />
+          <section v-show="page === 'modes'" id="es2ExpeditionPage" class="es2-mode-section" :aria-label="t('模式選擇')">
+            <div v-if="hasHeroTrial" class="es2-expedition-kinds" role="group" :aria-label="t('模式選擇')">
+              <button type="button" data-es2-expedition-kind="expedition" aria-controls="es2ExpeditionRegular"
+                :aria-pressed="!trialOpen" data-ui-sfx="select" @click="expeditionKind = 'expedition'">{{ t('一般遠征') }}</button>
+              <button type="button" data-es2-expedition-kind="hero-trial" aria-controls="es2ExpeditionTrial"
+                :aria-pressed="trialOpen" data-ui-sfx="select" @click="expeditionKind = 'hero-trial'">{{ t('英雄試煉') }}</button>
+            </div>
+            <div id="es2ExpeditionRegular" v-show="!trialOpen">
+              <Es2DifficultyPreview v-if="previewDifficulty" :mode="runMode" :value="previewDifficulty" :unlocked="difficultyUnlocks" @select="emit('difficulty', $event)" />
+              <div v-if="masteryPreview" class="es2-warning" role="status" style="padding:12px;overflow-wrap:anywhere">{{ t('高難度首領試玩 · 固定標準遠征 · 不發放永久獎勵') }} · {{ masteryPreview.difficulty.toUpperCase() }} · {{ t(BOSS_DEFINITIONS[masteryPreview.bossId].title) }}</div>
+              <p v-else-if="fixedCampaign" class="es2-warning" style="padding:12px">{{ modeTitle }} · Standard D1</p>
+              <ModeChooser v-else :value="runMode" :visible="page === 'modes' && archiveView === 'main' && !trialOpen" @select="emit('mode', $event)" />
+            </div>
+            <div v-if="hasHeroTrial" v-show="trialOpen" id="es2ExpeditionTrial">
+              <slot v-if="trialOpen && archiveView === 'main'" name="trial" />
+            </div>
           </section>
         </div>
         <slot v-if="archiveView !== 'main'" name="archive" />
       </div>
     </div>
     <div v-show="archiveView === 'main'" ref="actionBar" class="es2-menu-action-bar">
-      <div class="es2-menu-actions">
+      <div class="es2-menu-actions" :class="{ 'es2-menu-actions--trial': trialOpen }">
         <button class="es2-expedition-navigation es2-expedition-brief" type="button"
           data-es2-expedition-navigation data-es2-expedition-summary :data-run-mode="runMode" :data-es2-mode-theme="runMode"
           :aria-controls="page === 'heroes' ? 'es2ExpeditionPage' : 'es2HeroPage'"
           :title="expeditionActionTitle"
           :aria-label="`${expeditionActionLabel} — ${expeditionActionTitle} · ${modeTitle} ${modeDuration} · ${modeBrief}${previewStatus ? ` · ${previewStatus}` : ''}`"
           data-ui-sfx="select" @click="toggleExpeditionPage">
-          <Es2ModeSigil :mode="runMode" class="es2-expedition-sigil" />
-          <span class="es2-mobile-selected-mode" aria-live="polite">
+          <Es2ModeSigil v-if="!trialOpen" :mode="runMode" class="es2-expedition-sigil" />
+          <span v-if="trialOpen" class="es2-mobile-selected-mode"><strong class="es2-expedition-name">{{ t('返回英雄選擇') }}</strong></span>
+          <span v-else class="es2-mobile-selected-mode" aria-live="polite">
             <span class="es2-expedition-kicker">{{ t('目前遠征') }}</span>
             <strong class="es2-expedition-name">{{ modeTitle }}</strong>
             <Es2ModeDuration class="es2-expedition-duration" :duration="selectedMode.duration" compact />
@@ -205,7 +223,7 @@ const moveHero = (event: KeyboardEvent, id: JobId): void => { void moveHeroSelec
             <span class="es2-expedition-change-arrow" aria-hidden="true">{{ page === 'heroes' ? '›' : '‹' }}</span>
           </span>
         </button>
-        <button class="es2-primary es2-start es2-portal-start" type="button" data-ui-sfx="managed" :disabled="incompatiblePreview" @click="emit('start')">
+        <button v-show="!trialOpen" class="es2-primary es2-start es2-portal-start" type="button" data-ui-sfx="managed" :disabled="incompatiblePreview" @click="emit('start')">
           <span class="es2-portal-sheen" aria-hidden="true"></span>
           <span class="es2-portal-decoration" data-es2-portal-decoration aria-hidden="true"><span class="es2-portal-core">✦</span></span>
           <span class="es2-portal-label">{{ t("踏入幽暮之門") }}</span>
@@ -230,3 +248,44 @@ const moveHero = (event: KeyboardEvent, id: JobId): void => { void moveHeroSelec
     </Es2DetailSurface>
   </main>
 </template>
+
+<style scoped>
+.es2-expedition-kinds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .35rem;
+  max-width: 28rem;
+  margin: 0 0 .55rem;
+  padding: .25rem;
+  border: 1px solid #bc9e6855;
+  border-radius: .65rem;
+  background: #111b28;
+}
+.es2-expedition-kinds button {
+  min-width: 0;
+  min-height: 44px;
+  padding: .35rem .55rem;
+  border: 1px solid transparent;
+  border-radius: .45rem;
+  color: #d7dce6;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.es2-expedition-kinds button[aria-pressed="true"] {
+  border-color: #eac88a;
+  color: #fff0cc;
+  background: #453b2b;
+}
+.es2-expedition-kinds button:focus-visible { outline: 2px solid #ffe2a2; outline-offset: 2px }
+@media (hover: hover) {
+  .es2-expedition-kinds button:not([aria-pressed="true"]):hover { background: #202c3b }
+}
+@media (forced-colors: active) {
+  .es2-expedition-kinds button[aria-pressed="true"] { border-color: Highlight; color: Highlight }
+}
+.es2-menu .es2-menu-actions--trial { grid-template-columns: minmax(0, 1fr) }
+.es2-menu-actions--trial .es2-expedition-navigation { grid-template-columns: minmax(0, 1fr) auto }
+</style>

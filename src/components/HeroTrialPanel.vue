@@ -3,6 +3,9 @@ import { computed, ref } from 'vue'
 import type { Engine } from '../game/engine'
 import { HERO_TRIAL_TIERS, getHeroTrialCriteria, getHeroTrialDefinition, type HeroTrialId, type HeroTrialTier, type TrialStars } from '../game/content/objectives/hero-trials'
 import type { HeroId } from '../game/types'
+import { JOB } from '../game/constants'
+import { HERO_DEFINITIONS, isSpecializationId } from '../game/content/heroes'
+import HeroPortrait from './es2/hero-roster/HeroPortrait.vue'
 import { BOSS_DEFINITIONS } from '../game/content/bosses/definitions'
 import { t } from '../i18n'
 import { resolveTrialPanelId, trialStarsEarned } from './hero-trial-panel-model'
@@ -18,7 +21,10 @@ const tiers = computed(() => HERO_TRIAL_TIERS.map(tier => ({ tier, label: tierLa
 const heading = computed(() => t('英雄試煉 {tier}（測試）', { tier: tierLabels[encounter.value?.tier ?? 1] }))
 const assaultLabels = { 'titan-march': '重甲攻勢', 'elite-invasion': '菁英入侵', 'swarm-rush': '魔物群襲', encirclement: '包圍攻勢', 'ranged-assault': '遠程攻勢', 'treasure-rush': '寶藏攻勢', 'eclipse-surge': '星蝕攻勢' } as const
 const labels: Record<HeroId, string> = { knight: '抵擋有效攻擊', ranger: '命中不同菁英與首領', wizard: '多目標主動技能傷害', shadowblade: '有效突襲目標', 'spirit-summoner': '召喚物命中不同目標', 'crimson-paladin': '實際屏障吸收' }
-const role = computed(() => labels[encounter.value?.hero ?? ui.heroId])
+const displayedHero = computed(() => encounter.value?.hero ?? ui.heroId)
+const heroName = computed(() => isSpecializationId(displayedHero.value)
+  ? HERO_DEFINITIONS[displayedHero.value].label : JOB[displayedHero.value].label)
+const role = computed(() => labels[displayedHero.value])
 const progress = computed(() => props.variant !== 'menu' && ui.heroTrialProgress?.trialId === id.value ? ui.heroTrialProgress : null)
 const stars = computed(() => props.variant === 'result' ? ui.heroTrialResult?.evaluation ?? empty : ui.metaState?.heroTrialRecords?.[id.value] ?? empty)
 const entries = computed(() => [{ label: '通關星', earned: stars.value.clear }, { label: '技巧星', earned: stars.value.role }, { label: '時間星', earned: stars.value.time }])
@@ -29,16 +35,22 @@ const entries = computed(() => [{ label: '通關星', earned: stars.value.clear 
       <strong>{{ heading }}</strong>
       <span v-if="variant === 'result'" class="trial-total" :aria-label="t('已取得 {earned}/3 顆星', { earned: trialStarsEarned(stars) })"><span aria-hidden="true">★</span> {{ trialStarsEarned(stars) }}/3</span>
     </header>
+    <div v-if="variant === 'menu'" class="trial-hero" data-trial-selected-hero :data-trial-hero="displayedHero">
+      <HeroPortrait :hero-id="displayedHero" alt="" />
+      <span><small>{{ t('目前英雄') }}</small><b>{{ t(heroName) }}</b></span>
+    </div>
     <div v-if="variant === 'menu'" class="trial-tiers" role="group" :aria-label="t('試煉階級')">
       <button v-for="option in tiers" :key="option.tier" type="button" class="es2-secondary" :data-trial-tier="option.tier" :aria-pressed="selectedTier === option.tier" :aria-label="t('試煉 {tier}：{earned}/3 顆星', { tier: option.label, earned: option.earned })" @click="selectedTier = option.tier">
         <span class="trial-tier-name">{{ option.label }}</span>
         <span class="trial-tier-stars" data-trial-tier-stars aria-hidden="true">★ {{ option.earned }}/3</span>
       </button>
     </div>
-    <small v-if="variant === 'menu'">{{ t('英雄技巧：{role}（目標 {target}）', { role: t(role), target: criteria.roleTarget }) }}</small>
-    <small v-else>{{ t('英雄技巧：{role} {current}/{target}', { role: t(role), current: progress?.roleEvents ?? 0, target: criteria.roleTarget }) }}</small>
-    <progress v-if="variant === 'hud' && progress" class="trial-progress" data-trial-role-progress :aria-label="t(role)" :max="criteria.roleTarget" :value="Math.min(progress.roleEvents, criteria.roleTarget)" />
-    <small data-trial-time-target>{{ t('時間星條件：{seconds} 秒內通關', { seconds: criteria.timeTargetSeconds }) }}</small>
+    <div class="trial-criteria">
+      <small v-if="variant === 'menu'">{{ t('英雄技巧：{role}（目標 {target}）', { role: t(role), target: criteria.roleTarget }) }}</small>
+      <small v-else>{{ t('英雄技巧：{role} {current}/{target}', { role: t(role), current: progress?.roleEvents ?? 0, target: criteria.roleTarget }) }}</small>
+      <progress v-if="variant === 'hud' && progress" class="trial-progress" data-trial-role-progress :aria-label="t(role)" :max="criteria.roleTarget" :value="Math.min(progress.roleEvents, criteria.roleTarget)" />
+      <small data-trial-time-target>{{ t('時間星條件：{seconds} 秒內通關', { seconds: criteria.timeTargetSeconds }) }}</small>
+    </div>
     <template v-if="progress">
       <small v-if="variant === 'hud'" data-trial-time-left :data-time-available="progress.timeAvailable">{{ progress.timeAvailable ? t('時間星剩餘 {seconds} 秒', { seconds: progress.remainingSeconds }) : t('時間星已超時，仍可通關') }}</small>
       <small v-if="variant === 'result'" data-trial-elapsed>{{ t('實際用時 {seconds} 秒', { seconds: Math.ceil(progress.elapsedSeconds) }) }}</small>
@@ -61,6 +73,13 @@ const entries = computed(() => [{ label: '通關星', earned: stars.value.clear 
 .trial-heading{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-width:0}
 .trial-heading strong{font-size:clamp(.85rem,2vw,1rem);line-height:1.35}
 .trial-total{flex-shrink:0;color:#ffe2a2;font-size:.85rem;font-variant-numeric:tabular-nums}
+.trial-panel[data-trial-variant="menu"]{max-width:52rem;gap:.65rem;padding:clamp(.65rem,2vw,1rem)}
+.trial-hero{display:flex;align-items:center;gap:.65rem;min-width:0;padding:.45rem .55rem;border:1px solid #bc9e6833;border-radius:.5rem;background:#111b28}
+.trial-hero img{width:2.75rem;height:2.75rem;flex:0 0 2.75rem;object-fit:contain}
+.trial-hero span{display:grid;gap:.08rem;min-width:0}
+.trial-hero b{color:#fff0cc}
+.trial-criteria{display:grid;gap:.25rem}
+.trial-panel[data-trial-variant="menu"] .trial-criteria{grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.35rem .7rem;padding:.5rem .55rem;border-radius:.5rem;background:#111b28}
 .trial-panel small{font-size:max(11px,.75rem);line-height:1.4;color:#c8ced5}
 .trial-progress{width:100%;height:.5rem;accent-color:#eac88a}
 .trial-panel [data-time-available="false"]{color:#ffb0a8}

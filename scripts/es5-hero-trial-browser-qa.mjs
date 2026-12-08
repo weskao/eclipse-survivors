@@ -6,20 +6,45 @@ const target=process.env.PREVIEW_URL??'http://127.0.0.1:4173/'
 const dir='artifacts/es4-hall-browser/hero-trials'
 await mkdir(dir,{recursive:true})
 const report=[]
-for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
+const browsers=[['chromium',chromium],['webkit',webkit]].filter(([name])=>!process.env.ES5_TRIAL_QA_BROWSER||name===process.env.ES5_TRIAL_QA_BROWSER)
+assert.ok(browsers.length,'Select chromium or webkit')
+for(const [name,driver] of browsers){
   for(const [width,height,touch,locale] of [[320,640,true,'zh-TW'],[844,390,true,'en-US'],[1440,900,false,'en-US']]){
     const label=name+'-'+width+'x'+height+'-'+locale
-    const browser=await driver.launch({headless:true,...(name==='chromium'?{args:['--no-sandbox']}:{})})
+    const browser=await driver.launch({headless:true,...(name==='chromium'?{args:['--no-sandbox'],executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined}:{})})
     try{
       const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,hasTouch:touch,isMobile:touch,locale})
       const page=await context.newPage()
+      page.setDefaultTimeout(90000)
       const errors=[]
       page.on('pageerror',error=>errors.push(error.message))
       const activate=locator=>touch?locator.tap():locator.click()
       try{
         await page.goto(target,{waitUntil:'domcontentloaded'})
         const start=page.locator('[data-hero-trial-start]')
-        await start.waitFor({state:'visible'})
+        const mode=page.locator('[data-es2-expedition-navigation]')
+        const openTrial=async()=>{
+          assert.equal(await start.count(),0,label+' home does not mount a trial')
+          assert.equal(await page.locator('#es2HeroPage :is([data-hero],[data-hero-id])').count(),6,label+' complete hero lineup')
+          if(width >= 1000) {
+            const portraits=page.locator('#es2HeroPage :is(.es2-hero-card > img,.es2-roster__portrait)')
+            assert.equal(await portraits.count(),6,label+' all six character portraits')
+            for(const portrait of await portraits.all()) {
+              const box=await portrait.boundingBox()
+              assert.ok(box && box.height>=96 && box.width>=48,label+' uncropped portrait space: '+JSON.stringify(box))
+              assert.equal(await portrait.evaluate(el=>getComputedStyle(el).objectFit),'contain')
+            }
+          }
+          await page.screenshot({path:dir+'/'+label+'-home.png'})
+          await activate(mode)
+          const option=page.locator('[data-es2-expedition-kind="hero-trial"]')
+          await option.waitFor({state:'visible'})
+          assert.equal(await start.count(),0,label+' regular modes remain the default')
+          await activate(option)
+          await start.waitFor({state:'visible'})
+          assert.equal(await page.locator('.es2-start').isVisible(),false,label+' trial has a single start action')
+        }
+        await openTrial()
         await start.scrollIntoViewIfNeeded()
         const rect=await start.boundingBox()
         assert.ok(rect && rect.height>=43 && rect.width>=43,label+' trial action touch bounds')
@@ -29,10 +54,12 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
           const scroll=button.closest('.es2-menu-scroll')
           const dock=document.querySelector('.es2-menu-action-bar')
           const r=button.getBoundingClientRect(), s=scroll?.getBoundingClientRect(), d=dock?.getBoundingClientRect()
-          return { heroPage:!!button.closest('.es2-hero-section'), insideScroll:!!s && r.top>=s.top-1 && r.bottom<=s.bottom+1,
+          return { modePage:!!button.closest('#es2ExpeditionPage'), insideScroll:!!s && r.top>=s.top-1 && r.bottom<=s.bottom+1,
             aboveDock:!!d && r.bottom<=d.top+1, hit:button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)) }
         })
-        assert.deepEqual(placement,{heroPage:true,insideScroll:true,aboveDock:true,hit:true},label+' scrollable and unobstructed trial start')
+        assert.deepEqual(placement,{modePage:true,insideScroll:true,aboveDock:true,hit:true},label+' scrollable and unobstructed trial start')
+        assert.equal(await menu.locator('[data-trial-selected-hero]').getAttribute('data-trial-hero'),'knight')
+        assert.equal(await menu.locator('[data-trial-selected-hero] img').count(),1)
         assert.equal(await menu.locator('[data-trial-earned]').count(),3)
         const tiers=menu.locator('[data-trial-tier]')
         assert.equal(await tiers.count(),3,label+' three tier actions')
@@ -58,7 +85,7 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
         const chosen=menu.locator('[data-trial-tier="'+tier+'"]')
         await activate(chosen)
         assert.equal(await chosen.getAttribute('aria-pressed'),'true')
-        const heading=await menu.locator('strong').textContent()
+        const heading=await menu.locator('.trial-heading strong').textContent()
         await start.scrollIntoViewIfNeeded()
         await page.screenshot({path:dir+'/'+label+'-menu.png'})
         await activate(start)
@@ -94,7 +121,7 @@ for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]){
           await activate(page.locator('#leave'))
         }
         await activate(page.locator('[data-es2-home-accept]'))
-        await start.waitFor({state:'visible'})
+        await openTrial()
         assert.equal(await menu.locator('[data-trial-earned="true"]').count(),0,label+' abandoned trial has no record')
         assert.deepEqual(errors,[],label)
         for(const option of await menu.locator('[data-trial-tier]').all()) {
