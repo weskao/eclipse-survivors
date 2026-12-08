@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
+import { chooseQuietRunHop, describePaintGaps } from './es4-hero-canvas-run-quiet.mjs'
 import { checkoutStamp, hasContinuousCycle, proveCanvasSource } from './es4-hero-canvas-evidence.mjs'
 
 const site = new URL(process.env.PREVIEW_URL ?? 'http://127.0.0.1:5173/')
@@ -24,6 +25,7 @@ const exactTravel = v => v && speedToward(v) > 1 &&
   Math.abs(v.x * axis.y - v.y * axis.x) <= speedToward(v) * Math.tan(Math.PI / 8) + 1e-5
 const checkout = checkoutStamp()
 const { revision, clean } = checkout
+const quietRun = process.env.ES4_CANVAS_RUN_QUIET === '1'
 const requireOrdinaryCycle = process.env.ES4_CANVAS_REQUIRE_ORDINARY_LOOP === '1'
 assert.ok(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'].includes(hero))
 // Probe the checkout, not a failed browser request: a missing/invalid served
@@ -37,7 +39,7 @@ if (expected !== undefined) {
 }
 const sourceDirection = reflected ? 'e' : direction
 const path = '/docs/art-review/es4-hero-canvas/' + hero + '/run-' + sourceDirection + '/'
-const output = 'artifacts/es4-hero-canvas-run-' + hero + (direction === 's' ? '' : '-' + direction)
+const output = 'artifacts/es4-hero-canvas-run-' + hero + (direction === 's' ? '' : '-' + direction) + (quietRun ? '-quiet' : '')
 await mkdir(output, { recursive: true })
 const browser = await chromium.launch({
   executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined,
@@ -54,6 +56,7 @@ try {
     const errors = []
     let page
     const attempts = []
+    let paintGaps
     try {
       const proof = await proveCanvasSource(site.origin, path + 'manifest.json', checkout)
       assert.equal(proof.manifest.direction, [...compass.keys()].indexOf(sourceDirection))
@@ -62,7 +65,20 @@ try {
       await page.route('**/*', route => new URL(route.request().url()).origin === site.origin
         ? route.continue() : route.abort())
       page.on('pageerror', error => errors.push(error.message))
-      await page.addInitScript(route => {
+      await page.addInitScript(({route,quietRun}) => {
+        window.__heroCanvasRunStates = []
+        if(quietRun) {
+          let last
+          const sample=()=>{
+            const a=window.__test
+            if(a && a.frames!==last && window.__heroCanvasRunStates.length<2200) {
+              last=a.frames
+              window.__heroCanvasRunStates.push({tick:last,pose:a.heroVisualPose,aiming:a.heroCanvasSpacing?.aiming===true,velocity:a.velocity})
+            }
+            if(window.__heroCanvasRunStates.length<2200) requestAnimationFrame(sample)
+          }
+          requestAnimationFrame(sample)
+        }
         window.__heroCanvasRunDraws = []
         window.__heroCanvasRunInput = false
         addEventListener('keydown', event => {
@@ -84,7 +100,7 @@ try {
           }
           return paint.call(this, image, ...args)
         }
-      }, path)
+      }, {route:path,quietRun})
       await page.goto(site.href, { waitUntil: 'domcontentloaded' })
       const press = locator => touch ? locator.tap() : locator.click()
       const start = page.locator('.es2-start')
@@ -104,11 +120,17 @@ try {
       await page.waitForFunction(() => window.__test?.mode === 'play')
       // A normal attack, hurt or upgrade screen can interrupt one run cycle.
       // Keep playing through ordinary inputs and collect a fresh intact loop.
-      for (let attempt = 0; attempt < 9; attempt++) {
+      for (let attempt = 0; attempt < (quietRun ? 12 : 9); attempt++) {
         for (let reward = 0; reward < 4 && await page.evaluate(() => window.__test.mode) === 'level'; reward++)
           await press(page.locator('button.es2-choice:not([disabled]):visible').first())
         if (await page.evaluate(() => window.__test.mode) !== 'play') break
-        if (attempt === 2 || attempt === 5 || attempt === 7) {
+        const route = quietRun && await page.evaluate(() => {
+          const a=window.__test, spacing=a.heroCanvasSpacing
+          return spacing && {...spacing,position:a.position}
+        }).then(state=>chooseQuietRunHop(state,[dx,dy]))
+        if (route) {
+          await travel(page,context,touch,...route,.66)
+        } else if (attempt === 2 || attempt === 5 || attempt === 7) {
           // Collisions and attackers don't move just because a player lets go.
           // Move across the corridor before the next straight run.
           const side = attempt === 5 ? -1 : 1
@@ -121,7 +143,7 @@ try {
           time: window.__test.time, mode: window.__test.mode,
         }))
         const trace = samples.map(sample => ({ tick: sample.frame, index: celIndex(proof.manifest, sample) }))
-        attempts.push({ position, time, mode, paints: trace.length, distinct: new Set(trace.map(s => s.index)).size })
+        attempts.push({ position, time, mode, ...(route?{hop:route}:{}), paints: trace.length, distinct: new Set(trace.map(s => s.index)).size })
         if (new Set(trace.map(sample => sample.index)).size === 10 &&
             (!requireOrdinaryCycle || hasContinuousCycle(trace, 10))) break
       }
@@ -148,13 +170,14 @@ try {
         assert.ok(expected.every((value, i) => Math.abs(value - args[i + 4]) < 1e-5),
           'Single scale and unchanged authored ground anchor')
       }
+      if (quietRun) paintGaps=describePaintGaps(trace,await page.evaluate(()=>window.__heroCanvasRunStates),[dx,dy])
       assert.equal(observed.size, 10)
       const continuousLoop = hasContinuousCycle(trace, 10)
       if (requireOrdinaryCycle) assert.ok(continuousLoop, 'No uninterrupted ordinary run cycle before combat or input changed the clip')
       assert.deepEqual(errors, [])
-      results.push({ name, pass: true, cels: observed.size, sampleCount: draws.length, manifestSHA256, continuousLoop, sourceVerified: true, reflected, sourceDirection, attempts })
+      results.push({ name, pass: true, cels: observed.size, sampleCount: draws.length, manifestSHA256, continuousLoop, sourceVerified: true, reflected, sourceDirection, attempts, paintGaps })
     } catch (error) {
-      results.push({ name, pass: false, error: String(error), errors, attempts })
+      results.push({ name, pass: false, error: String(error), errors, attempts, paintGaps })
     } finally {
       console.log(JSON.stringify(results.at(-1)))
       await context.close()
@@ -162,7 +185,7 @@ try {
   }
 } finally {
   await browser.close()
-  await writeFile(`${output}/report.json`, JSON.stringify({ provisional: true, hero, direction, reflected, sourceDirection, expedition, revision, clean, requireOrdinaryCycle, results }, null, 2) + '\n')
+  await writeFile(`${output}/report.json`, JSON.stringify({ provisional: true, hero, direction, reflected, sourceDirection, expedition, revision, clean, requireOrdinaryCycle, quietRun, results }, null, 2) + '\n')
   const records = results.map(result => ({
     revision, clean, scene: 'battle-canvas', route: 'ordinary', hero, profile: result.name,
     action: 'run', direction, reflected, sourceDirection, pass: result.pass, distinctFrames: result.cels ?? 0,

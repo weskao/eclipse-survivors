@@ -1,0 +1,155 @@
+{
+  "heroId": "spirit-summoner",
+  "pose": "run",
+  "direction": 5,
+  "scale": 0.25,
+  "referenceSha256": "97fc013924c35f5a7157f0cf1cf3b6ecf6f0340fa4e2063e63de4354a7727e7c",
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/spirit-summoner/run-nw/sources/summoner-nw-cels-0-3-generated.png",
+      "sha256": "a9097b54fe19424bebf4cc54f2c65255db499f50bbcecc68360bb7365abd521a"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/spirit-summoner/run-nw/sources/summoner-nw-cels-4-7-generated.png",
+      "sha256": "521b1fa3af7a2c0e5fa608eadcf4decfa5972efa7ea3c2a9bc59cd9cf4365150"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/spirit-summoner/run-nw/sources/summoner-nw-cels-8-9-generated.png",
+      "sha256": "9804c66b8181490df03e4a123d57ed70c85e369381cbfb405329fea00c133e70"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        298,
+        556
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        302,
+        554
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        306,
+        582
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        627,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        299,
+        595
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        298,
+        617
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        299,
+        602
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        300,
+        562
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        627,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        302,
+        610
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        304,
+        560
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        302,
+        607
+      ]
+    }
+  ],
+  "outerAlphaFloor": 8,
+  "pageGutter": 2
+}

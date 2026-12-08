@@ -130,3 +130,12 @@ test('ordinary idle retries only genuine interruptions, only once and never afte
   assert.equal(shouldRetryIdleExpedition({ ...first, pageErrorCount:1 }),false)
   assert.equal(shouldRetryIdleExpedition({ ...first, failure:new Error('crop does not match manifest') }),false)
 })
+
+test('selects the real quiet travel approach for the interrupted Summoner diagonals only', () => {
+  const cases = planOrdinaryCases([
+    clip('spirit-summoner','run','nw',10), clip('spirit-summoner','run','sw',10),
+    clip('spirit-summoner','run','w',10), clip('knight','run','nw',10)
+  ])
+  assert.deepEqual(cases.filter(c=>c.env.ES4_CANVAS_RUN_QUIET==='1').map(c=>c.direction),['nw','sw'])
+  assert.ok(cases.every(c=>c.env.ES4_CANVAS_REQUIRE_ORDINARY_LOOP==='1'))
+})
