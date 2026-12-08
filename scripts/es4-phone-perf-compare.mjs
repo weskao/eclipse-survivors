@@ -47,6 +47,8 @@ function compareBattleWindow(before, after) {
   const baseline = windowOf(before), candidate = windowOf(after)
   const battleWindow = {baseline, candidate}
   if (!baseline || !candidate) return {status:'battle-span-unmeasured', battleWindow}
+  if (before.endRunSeconds === before.startRunSeconds || after.endRunSeconds === after.startRunSeconds)
+    return {status:'battle-clock-stalled', battleWindow}
   const deltaEndSeconds = round(candidate.endSeconds - baseline.endSeconds)
   const deltaSpanSeconds = round(candidate.spanSeconds - baseline.spanSeconds)
   return {
@@ -85,7 +87,8 @@ export function comparePhoneReports(baseline, candidate) {
       return invalid('For the rig pair, use either two plain reports or two verified Pixi-off reports with matching backing size and biome.')
     if (before.native.length || !enemyCoverage.nativePaired.length)
       return invalid('Use a baseline run and a rig run with at least one matching original-to-native enemy draw.')
-    return {kind:'rig', ...result}
+    const sameCoverage = !enemyCoverage.onlyBaseline.length && !enemyCoverage.onlyCandidate.length
+    return {kind:'rig', ...result, status:sameCoverage ? result.status : 'mismatched-enemy-coverage'}
   }
   if (hasPixi) {
     if (baseline.mode !== candidate.mode || !pixiOff(a) || !validPixi(b) ||

@@ -79,7 +79,10 @@ counters.
 
 Positive deltas mean longer callback intervals or more gaps in the candidate.
 `nativePaired` lists only kinds submitted as original in the baseline and native
-in the candidate. Check the one-sided enemy lists for different workloads.
+in the candidate. If either run drew kinds that the other never drew,
+A → B reports `mismatched-enemy-coverage` and exits nonzero. Use
+`onlyBaseline` and `onlyCandidate` to choose what to reproduce; timing
+and shared coverage remain visible for diagnosis.
 The same command accepts Pixi off/on reports with matching backing size and
 biome; if the on run also used Canvas fallback, it says `mixed-renderer` rather
 than treating it as an all-Pixi timing result. For Pixi, `sourceMismatches`
@@ -92,8 +95,10 @@ These statuses exit nonzero and keep coverage diagnostics. Both comparisons
 also report the Battle-time endpoints and elapsed Battle seconds: a difference
 over one second in end time or Battle span is `mismatched-battle-span`, even
 when 20 wall seconds elapsed in both profiles. An older report without the
-end time is `battle-span-unmeasured`. Both preserve timing deltas but exit
-nonzero; they cannot confirm matching Battle workload. No additional runs are
+end time is `battle-span-unmeasured`. If either Battle clock did not advance,
+the result is `battle-clock-stalled` even when both elapsed wall times match.
+These statuses preserve timing deltas but exit nonzero; they do not confirm
+matching Battle workload. No additional runs are
 needed to record this field with the current three-URL procedure. The rig
 comparison intentionally allows original-to-native draws. Even `comparable`
 does not establish matching draw counts, performance or art approval: manually
