@@ -144,7 +144,7 @@ try {
         const visibleOffer = () => page.evaluate(() => {
           const a=window.__test
           if(!['level','play'].includes(a?.mode)) return null
-          const cards = [...document.querySelectorAll('button.es2-choice:not([disabled]),button[data-world-choice]:not([disabled])')]
+          const cards = [...document.querySelectorAll('button.es2-choice:not([disabled]),button[data-world-choice]:not([disabled]),button[data-relic-claim]:not([disabled])')]
             .filter(n=>n.getBoundingClientRect().width&&n.getAttribute('aria-disabled')!=='true')
           return cards.length?JSON.stringify([a.mode,cards.map(n=>[n.dataset.choice??n.dataset.worldChoice,n.textContent])]):null
         })
@@ -152,7 +152,7 @@ try {
           await page.waitForFunction(({from, releasePose, exactCels, adaptiveFormation}) => {
             const t = window.__ordinaryHeroBasic
             if (window.__test.mode !== 'play' || window.__test.time > from + 5.5 ||
-                !!document.querySelector('.world-event-panel')) return true
+                !!document.querySelector('.world-event-panel,.relic-rewards')) return true
             if (!adaptiveFormation) return t.paints.filter(p => p.pose === releasePose).length > 18 &&
                 window.__test.heroVisualPose === 'idle'
             // Don't stop searching mid-expedition merely because multiple short
@@ -171,8 +171,14 @@ try {
             return false
           }, { from: after, releasePose, exactCels, adaptiveFormation }, { timeout: 14000 }).catch(error => { if (error.name !== 'TimeoutError') throw error })
           const mode = await page.evaluate(() => window.__test.mode)
-          const reward = mode === 'level' ? page.locator('button.es2-choice:not([disabled]):visible').first()
-            : page.locator('button[data-world-choice]:visible:not(:disabled)').first()
+          const emptyRelic = page.locator('.relic-rewards:has([data-relic-empty]) .relic-rewards__actions button:not([data-relic-reroll]):visible:not(:disabled)').first()
+          if (await emptyRelic.isVisible()) {
+            await use(emptyRelic)
+            after = await page.evaluate(() => window.__test.time)
+            continue
+          }
+          const reward = mode === 'level' ? page.locator('button.es2-choice:visible:not(:disabled):not([aria-disabled=true])').first()
+            : page.locator('button[data-world-choice]:visible:not(:disabled):not([aria-disabled=true]),button[data-relic-claim]:visible:not(:disabled):not([aria-disabled=true])').first()
           if (!await reward.isVisible()) {
             if (!adaptiveFormation || mode !== 'play') break
             await settleOrdinaryBearing()
@@ -281,7 +287,8 @@ async function walkAway(page, context, touch, distance, heading) {
     }
     await page.waitForFunction(({ origin, distance, dx, dy }) => {
       const p = window.__test.position
-      return window.__test.mode !== 'play' || (p.x-origin.x)*dx+(p.y-origin.y)*dy >= distance
+      return window.__test.mode !== 'play' || !!document.querySelector('.world-event-panel,.relic-rewards') ||
+        (p.x-origin.x)*dx+(p.y-origin.y)*dy >= distance
     }, { origin, distance, dx, dy }, { timeout:5500 }).catch(error => { if (error.name !== 'TimeoutError') throw error })
   } finally { await release?.() }
 }

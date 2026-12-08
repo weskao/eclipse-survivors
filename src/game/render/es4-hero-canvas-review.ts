@@ -41,6 +41,7 @@ export type DashCanvasClip = CanvasFacingRegistration
 const authoredBasicClips: readonly BasicCanvasClip[] = [
   { heroId: 'crimson-paladin', direction: east },
   { heroId: 'crimson-paladin', direction: southeast },
+  { heroId: 'crimson-paladin', direction: south },
   { heroId: 'spirit-summoner', direction: south },
   { heroId: 'knight', direction: south },
   { heroId: 'knight', direction: east },
@@ -395,9 +396,9 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
   const qInDirection = (heroId: HeroId, direction: number) => registeredQ.get(heroId)?.get(direction)
   let lastPaintedDirection: number | undefined
   let selected: Selection | undefined
-  // A requested same-hero neutral body can keep decoding across a short
-  // motion change, but it never displaces an active draw lane.
-  let retainedIdle: Selection | undefined
+  // One dormant exact body (idle or the most recent Paladin basic) can remain
+  // ready across brief motion changes. It has no priority over any live lane.
+  let retainedBody: Selection | undefined
   let retainedQ: Selection | undefined
   const attemptedQWarm = new Set<ClipSpec>()
   const qCapacityDenied = new Map<ClipSpec, number>()
@@ -462,8 +463,8 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     clearWarm()
     terminalCapacityDenied.clear()
     cancel(selected)
-    cancel(retainedIdle)
-    retainedIdle = undefined
+    cancel(retainedBody)
+    retainedBody = undefined
     attemptedIdleWarm.clear()
     cancel(retainedQ)
     retainedQ = undefined
@@ -487,7 +488,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     const { signal } = controller
     const dir = folder(selection.heroId, selection.spec)
     if (warm) signal.addEventListener('abort', () => warm.controller.abort(), { once: true })
-    const current = () => (selected === selection || retainedIdle === selection || retainedQ === selection || hurtReadyLane === selection ||
+    const current = () => (selected === selection || retainedBody === selection || retainedQ === selection || hurtReadyLane === selection ||
       dashReadyLane === selection || warmTerminal?.selection === selection) && !signal.aborted
     void (async () => {
       const primed = warm ? await warm.manifest : undefined
@@ -501,22 +502,22 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
       const upcoming = warmTerminal?.selection
       const reserved = (lane: Selection | undefined) =>
         lane === selection ? 0 : lane?.attempt?.bytes ?? 0
-      const total = () => active + clip.decodedBytes + reserved(retainedIdle) +
+      const total = () => active + clip.decodedBytes + reserved(retainedBody) +
         reserved(retainedQ) + reserved(upcoming)
       if (selection === upcoming && selection.spec.pose === 'death' &&
           active + clip.decodedBytes <= totalDecodedBudget) {
         // This exact impending defeat can volunteer only dormant bytes.
         // The current living body, dash and recoil retain their reservations.
-        if (total() > totalDecodedBudget && retainedIdle) {
-          cancel(retainedIdle)
-          retainedIdle = undefined
+        if (total() > totalDecodedBudget && retainedBody) {
+          cancel(retainedBody)
+          retainedBody = undefined
         }
         if (total() > totalDecodedBudget) releasePrimedQ(total() - footprint(retainedQ))
       }
-      if (selection === retainedIdle || selection === retainedQ || selection === upcoming) {
+      if (selection === retainedBody || selection === retainedQ || selection === upcoming) {
         // Optional pages never displace an already reserved live lane.
         if (total() > totalDecodedBudget) {
-          if (selection === retainedIdle) { cancel(retainedIdle); retainedIdle = undefined }
+          if (selection === retainedBody) { cancel(retainedBody); retainedBody = undefined }
           if (selection === retainedQ) releasePrimedQ(total() - clip.decodedBytes)
           if (selection === upcoming) releaseWarmTerminal(clip.decodedBytes)
           return
@@ -525,7 +526,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
         const upcomingBytes = footprint(upcoming)
         if (total() > totalDecodedBudget && upcomingBytes > 0) releaseWarmTerminal(upcomingBytes)
         if (total() > totalDecodedBudget) releasePrimedQ(total() - footprint(retainedQ))
-        if (total() > totalDecodedBudget) { cancel(retainedIdle); retainedIdle = undefined }
+        if (total() > totalDecodedBudget) { cancel(retainedBody); retainedBody = undefined }
       }
       attempt.bytes = clip.decodedBytes
       // Pages load only after the first exact clip request. Publish them as
@@ -549,19 +550,23 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
 
   function selectMain(heroId: HeroId, spec: ClipSpec): Selection {
     if (selected?.heroId === heroId && selected.spec === spec) return selected
-    const idle = retainedIdle?.heroId === heroId && retainedIdle.spec === spec ? retainedIdle : undefined
-    if (idle) retainedIdle = undefined
+    const body = retainedBody?.heroId === heroId && retainedBody.spec === spec ? retainedBody : undefined
+    if (body) retainedBody = undefined
     const q = retainedQ?.heroId === heroId && retainedQ.spec === spec ? retainedQ : undefined
     if (q) retainedQ = undefined
-    if (selected?.heroId === heroId && selected.spec.pose === 'idle' && selected.attempt &&
+    const previousPose = selected?.spec.pose
+    const keepBasic = heroId === 'crimson-paladin' && previousPose === 'basic' &&
+      (spec.pose === 'run' || spec.pose === 'idle')
+    const keepIdle = previousPose === 'idle' && retainedBody?.spec.pose !== 'basic'
+    if (selected?.heroId === heroId && (keepIdle || keepBasic) && selected.attempt &&
         !selected.attempt.controller.signal.aborted) {
-      cancel(retainedIdle)
-      retainedIdle = selected
+      cancel(retainedBody)
+      retainedBody = selected
     } else if (!retainedQ && selected?.heroId === heroId && selected.spec.pose === 'q' &&
         selected.attempt && !selected.attempt.controller.signal.aborted) {
       retainedQ = selected
     } else cancel(selected)
-    selected = idle ?? q ?? { heroId, spec }
+    selected = body ?? q ?? { heroId, spec }
     return selected
   }
 
@@ -593,7 +598,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     // every frame or discard a different warm outcome while it cannot fit.
     const denied = terminalCapacityDenied.get(key)
     if (denied !== undefined) {
-      const occupied = [selected, hurtReadyLane, dashReadyLane, ...(pose === 'death' ? [] : [retainedIdle, retainedQ])]
+      const occupied = [selected, hurtReadyLane, dashReadyLane, ...(pose === 'death' ? [] : [retainedBody, retainedQ])]
         .reduce((sum, lane) => sum + footprint(lane), 0)
       if (occupied + denied > totalDecodedBudget) return false
       terminalCapacityDenied.delete(key)
@@ -656,7 +661,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
       const spec = qInDirection(heroId, direction)
       if (!spec || spec === selected.spec || retainedQ?.spec === spec || attemptedQWarm.has(spec)) return
       const deniedAt = qCapacityDenied.get(spec)
-      const occupied = [selected, retainedIdle, hurtReadyLane, dashReadyLane, warmTerminal?.selection]
+      const occupied = [selected, retainedBody, hurtReadyLane, dashReadyLane, warmTerminal?.selection]
         .reduce((sum, lane) => sum + footprint(lane), 0)
       if (deniedAt !== undefined && occupied >= deniedAt) return
       qCapacityDenied.delete(spec)
@@ -694,14 +699,14 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     primeIdle(heroId, direction) {
       if (selected?.heroId !== heroId) return
       const spec = idleInDirection(heroId, direction)
-      if (!spec || spec === selected.spec || retainedIdle?.spec === spec ||
-          attemptedIdleWarm.has(spec)) return
+      if (!spec || spec === selected.spec || retainedBody?.spec === spec ||
+          retainedBody?.spec.pose === 'basic' || attemptedIdleWarm.has(spec)) return
       // One speculative attempt per exact heading in this encounter. The
       // main idle draw may request it again if the memory cap evicts it.
       attemptedIdleWarm.add(spec)
-      cancel(retainedIdle)
-      retainedIdle = { heroId, spec }
-      load(retainedIdle)
+      cancel(retainedBody)
+      retainedBody = { heroId, spec }
+      load(retainedBody)
     },
     get lastPaintedDirection() { return lastPaintedDirection },
     draw(ctx, heroId, anim, x, y, reduceFlashing = false, idleDirection = anim.direction, impactPhase, dashDirection, basic) {
