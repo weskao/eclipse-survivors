@@ -78,7 +78,11 @@ and decoded memory including optional companion layers. If a pack supplies
 `source-cels.json`, the preflight also reproduces each bound original stock
 crop and its ground anchor from the checked-out source images. It rejects
 resampling, edits to the original visible pixels, and mismatched source
-hashes. Its output is a pixel preflight only and does not increment the
+hashes. For authored packs, keep `source-recipe.json` next to the manifest
+and the original PNGs under that pack's `sources/` directory. Recipe paths
+are relative to the repository root. The audit reconstructs each crop and ground anchor from
+those PNGs and compares the result with the decoded packed RGBA. Its output is
+a pixel preflight only and does not increment the
 ordinary or formal progress. Register and test each new committed pack in the
 ordinary Battle source fixtures; the on-disk test rejects new manifests
 without corresponding exact-crop coverage. That regression test is not a

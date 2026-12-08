@@ -11,7 +11,7 @@ from pathlib import Path, PurePosixPath
 
 from PIL import Image, ImageDraw, ImageOps
 
-from es4_hero_canvas_pack import decoded_limit_for
+from es4_hero_canvas_pack import crop_and_anchor, decoded_limit_for
 
 HEROES = {'knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'}
 DIRECTIONS = ('e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne')
@@ -121,6 +121,70 @@ def audit_stock_recipe(path, m, frames, hard_alpha, source_root):
         check(frame_digest(pixels) == provenance['paintedSHA256'], f'{where}: imported crop changes original visible pixels')
 
 
+def audit_authored_recipe(path, manifest, frames, pages, source_root):
+    recipe_path = path.with_name('source-recipe.json')
+    # Old packs without an authored-source declaration retain their current
+    # audit. A pack that still has local source sheets or its authored visual
+    # preflight cannot silently lose the recipe and fall back to that path.
+    source_folder = path.parent / 'sources'
+    declared = path.with_name('visual-preflight.json').exists()
+    if not (recipe_path.exists() or recipe_path.is_symlink() or source_folder.exists() or
+            source_folder.is_symlink() or declared):
+        return
+    check(recipe_path.is_file() and not recipe_path.is_symlink(), 'missing authored source recipe')
+    recipe = json.loads(recipe_path.read_text())
+    fields = ('heroId', 'pose', 'direction', 'scale', 'pageGutter', 'outerAlphaFloor')
+    check(isinstance(recipe, dict) and all(recipe.get(k) == manifest.get(k) for k in fields) and
+          recipe.get('referenceSha256') == manifest['canonicalBattleArtSHA256'],
+          'authored recipe differs from manifest identity')
+    originals, inputs = recipe.get('sources'), recipe.get('frames')
+    check(isinstance(originals, list) and 0 < len(originals) <= len(frames) and
+          isinstance(inputs, list) and len(inputs) == len(frames), 'invalid authored sources or frame count')
+
+    root = source_root.resolve()
+    pack_folder = path.parent.resolve()
+    check(pack_folder.is_relative_to(root), 'authored recipe pack is outside the checkout')
+    allowed = pack_folder.relative_to(root).parts + ('sources',)
+    sources = []
+    for i, source in enumerate(originals):
+        check(isinstance(source, dict) and isinstance(source.get('file'), str), f'source {i}: missing path')
+        rel = PurePosixPath(source['file'])
+        check(rel.parts[:-1] == allowed and rel.name != '..' and rel.suffix.lower() == '.png',
+              f'source {i}: path outside pack-local authored sources')
+        file = root.joinpath(*rel.parts)
+        check(file.resolve() == file and file.is_file(), f'source {i}: missing pack-local authored PNG')
+        digest = hashlib.sha256(file.read_bytes()).hexdigest()
+        check(digest == source.get('sha256'), f'source {i}: authored SHA-256 mismatch')
+        with Image.open(file) as raw:
+            check(raw.format == 'PNG' and 'A' in raw.getbands() and max(raw.size) <= 4096,
+                  f'source {i}: not a bounded transparent authored PNG')
+            sources.append((file.name, digest, raw.convert('RGBA')))
+
+    for i, (entry, output) in enumerate(zip(inputs, frames)):
+        label = f'frame {i}'
+        check(isinstance(entry, dict) and type(entry.get('source')) is int and
+              0 <= entry['source'] < len(sources), f'{label}: invalid authored source index')
+        name, digest, original = sources[entry['source']]
+        x, y, w, h = dimensions(entry.get('rect'), original.size, f'{label} authored cell')
+        anchor = entry.get('anchor')
+        check(isinstance(anchor, list) and len(anchor) == 2 and all(number(v) for v in anchor),
+              f'{label}: invalid authored ground anchor')
+        cell = original.crop((x, y, x + w, y + h))
+        bounds, local_anchor = crop_and_anchor(cell, anchor, manifest['scale'], manifest['pose'],
+                                              manifest.get('outerAlphaFloor', 5))
+        l, t, r, b = bounds
+        provenance = output['provenance']
+        check((provenance.get('sourceFile'), provenance.get('sourceSHA256'), provenance.get('sourceCell'),
+               provenance.get('sourceCrop')) == (name, digest, entry['rect'], [x + l, y + t, r - l, b - t]),
+              f'{label}: authored provenance differs from reconstructed crop')
+        check(local_anchor == output['anchor'], f'{label}: authored ground anchor differs')
+        px, py, pw, ph = output['rect']
+        packed = pages[output['page']].crop((px, py, px + pw, py + ph))
+        from_source = cell.crop(bounds)
+        check(from_source.size == packed.size and from_source.tobytes() == packed.tobytes(),
+              f'{label}: authored crop changes original pixels')
+
+
 def audit_pack(path, source_root=Path('.'), *, visible_cels=None):
     # Optional whole-archive evidence, kept separate from per-pack approval.
     unbound_visible_cels = []
@@ -225,6 +289,7 @@ def audit_pack(path, source_root=Path('.'), *, visible_cels=None):
                       for v, f in zip(sockets, frames)), 'cosmetic sockets must stay inside each authored crop')
         read_page(path.parent, asset, lambda candidate: candidate == name)
     audit_stock_recipe(path, m, frames, hard_alpha, source_root)
+    audit_authored_recipe(path, m, frames, art, source_root)
     if visible_cels is not None and len(unbound_visible_cels) == len(frames):
         visible_cels.extend(unbound_visible_cels)
     return hero, pose, direction

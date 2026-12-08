@@ -8,6 +8,7 @@ from pathlib import Path
 
 from PIL import Image, ImageOps
 
+from es4_hero_canvas_pack import pack
 from es4_hero_canvas_pack_audit import audit_pack
 
 
@@ -67,6 +68,72 @@ class CommittedPackAuditTests(unittest.TestCase):
             root = Path(tmp)
             path, _, _, _, _ = self.stock_fixture(root)
             self.assertEqual(audit_pack(path, root), ('knight', 'hurt', 'e'))
+
+    def generated_fixture(self, root):
+        folder = root / 'docs/art-review/es4-hero-canvas/knight/victory-s'
+        staging = root / 'drawing.png'
+        page = Image.new('RGBA', (80, 10))
+        for i in range(8):
+            page.paste((20 + 21 * i, 80, 120, 255), (i * 10 + 2, 2, i * 10 + 8, 8))
+        page.save(staging)
+        digest = hashlib.sha256(staging.read_bytes()).hexdigest()
+        recipe = {'heroId': 'knight', 'pose': 'victory', 'direction': 2, 'scale': .25,
+                  'referenceSha256': 'a' * 64, 'outerAlphaFloor': 8, 'pageGutter': 2,
+                  'sources': [{'file': str(staging), 'sha256': digest}],
+                  'frames': [{'source': 0, 'rect': [i * 10, 0, 10, 10], 'anchor': [5, 8]} for i in range(8)]}
+        pack(recipe, folder)
+        source = folder / 'sources' / staging.name
+        source.parent.mkdir()
+        staging.rename(source)
+        recipe['sources'][0]['file'] = source.relative_to(root).as_posix()
+        recipe_file = folder / 'source-recipe.json'
+        recipe_file.write_text(json.dumps(recipe))
+        return folder / 'manifest.json', recipe_file, recipe, source
+
+    def test_generated_recipe_replays_native_geometry_and_rejects_a_shifted_anchor(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path, recipe_file, recipe, _ = self.generated_fixture(root)
+            self.assertEqual(audit_pack(path, root), ('knight', 'victory', 's'))
+            recipe['frames'][3]['anchor'][0] -= 1
+            recipe_file.write_text(json.dumps(recipe))
+            with self.assertRaisesRegex(ValueError, 'authored ground anchor differs'):
+                audit_pack(path, root)
+
+    def test_generated_recipe_detects_lost_or_changed_original_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path, recipe_file, recipe, source = self.generated_fixture(root)
+            with Image.open(source) as original:
+                image = original.convert('RGBA')
+            image.putpixel((3, 3), (12, 17, 24, 255))
+            image.save(source)
+            with self.assertRaisesRegex(ValueError, 'authored SHA-256 mismatch'):
+                audit_pack(path, root)
+            digest = hashlib.sha256(source.read_bytes()).hexdigest()
+            recipe['sources'][0]['sha256'] = digest
+            recipe_file.write_text(json.dumps(recipe))
+            manifest = json.loads(path.read_text())
+            for frame in manifest['frames']:
+                frame['provenance']['sourceSHA256'] = digest
+            path.write_text(json.dumps(manifest))
+            with self.assertRaisesRegex(ValueError, 'authored crop changes original pixels'):
+                audit_pack(path, root)
+            source.unlink()
+            with self.assertRaisesRegex(ValueError, 'missing pack-local authored PNG'):
+                audit_pack(path, root)
+
+    def test_generated_recipe_must_remain_beside_its_original_sheets(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path, recipe_file, recipe, _ = self.generated_fixture(root)
+            recipe['sources'][0]['file'] = 'src/assets/unrelated.png'
+            recipe_file.write_text(json.dumps(recipe))
+            with self.assertRaisesRegex(ValueError, 'outside pack-local authored sources'):
+                audit_pack(path, root)
+            recipe_file.unlink()
+            with self.assertRaisesRegex(ValueError, 'missing authored source recipe'):
+                audit_pack(path, root)
 
     def test_stock_import_cannot_relabel_or_shift_original_cels(self):
         with tempfile.TemporaryDirectory() as tmp:
