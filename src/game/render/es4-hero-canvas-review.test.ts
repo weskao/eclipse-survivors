@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { HeroAnimation } from './animation'
 import { createHeroCanvasReview } from './es4-hero-canvas-review'
 import { createFakeCtx } from './fakes'
+import knightSouthVictory from '../../../docs/art-review/es4-hero-canvas/knight/victory-s/manifest.json'
 
 const base = (hero = 'wizard') => `/docs/art-review/es4-hero-canvas/${hero}/idle-s/`
 const idle: HeroAnimation = { pose: 'idle', direction: 2, frame: 0, count: 8, phase: 0, reducedMotion: false }
@@ -26,6 +27,32 @@ function deferred<T>() {
 const settle = () => new Promise<void>(resolve => setTimeout(resolve, 0))
 
 describe('DEV exact whole-frame Canvas review', () => {
+  it('loads the eight committed Knight South victory cels only at that exact result facing', async () => {
+    const loadManifest = vi.fn(async () => knightSouthVictory)
+    const loadPage = vi.fn(async (url: string) => {
+      const page = knightSouthVictory.pages.find(page => url.endsWith('/' + page.file))!
+      return fakeImage(page.width, page.height)
+    })
+    const review = createHeroCanvasReview({ loadManifest, loadPage })
+    expect(review.prepareTerminal?.('knight', 'victory', 0)).toBeUndefined()
+    expect(review.prepareTerminal?.('wizard', 'victory', 2)).toBeUndefined()
+    expect(loadManifest).not.toHaveBeenCalled()
+
+    const path = '/docs/art-review/es4-hero-canvas/knight/victory-s/'
+    const ready = review.prepareTerminal?.('knight', 'victory', 2)
+    expect(ready?.()).toBe('loading')
+    await settle()
+    expect(ready?.()).toBe('ready')
+    expect(loadManifest).toHaveBeenCalledExactlyOnceWith(path + 'manifest.json', expect.any(AbortSignal))
+    expect(loadPage.mock.calls.map(([url]) => url)).toEqual(knightSouthVictory.pages.map(page => path + page.file))
+
+    const { ctx, drawn } = createFakeCtx()
+    for (const frame of knightSouthVictory.frames.keys()) {
+      expect(review.draw(ctx, 'knight', { ...idle, pose: 'victory', authoredTerminal: true, frame }, 0, 0)).toBe(true)
+    }
+    expect(drawn).toHaveLength(8)
+  })
+
   it('warms a uniquely available loss early but never substitutes the wrong settled facing', async () => {
     const loadManifest = vi.fn(async () => ({ ...manifest(), pose: 'death', direction: 2 }))
     const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage() },
