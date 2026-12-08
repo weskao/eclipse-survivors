@@ -1,9 +1,10 @@
 import { UP } from '../game/constants'
 import { EVOLUTIONS } from '../game/evolutions'
 import type { MobType } from '../game/types'
-import { LEGACY_MONSTER_IDS, type MonsterId } from '../game/monster-catalog'
+import { ES5_VARIANT_IDS, ES5_CHAPTER_BOSS_IDS, isChapterBoss, isEvolvedMonster, LEGACY_MONSTER_IDS, type MonsterId } from '../game/monster-catalog'
 import { ENEMY_DEFINITIONS } from '../game/content/enemies/definitions'
 import { BOSS_DEFINITIONS } from '../game/content/bosses/definitions'
+import { ES5_VARIANT_NAMES, ES5_BOSS_NAMES } from '../game/content/enemies/es5-monster-names'
 import type { Profile } from './types'
 
 const legacy: ReadonlyArray<{ id: MobType; icon: string; label: string; description: string }> = [
@@ -22,10 +23,12 @@ export const MONSTER_ENTRIES: ReadonlyArray<{ id: MonsterId; icon: string; label
   }),
   ...Object.entries(ENEMY_DEFINITIONS).map(([id, def]) => ({ id: id as MonsterId, icon: '✦', label: def.title, description: def.title })),
   ...Object.values(BOSS_DEFINITIONS).map(def => ({ id: def.id, icon: '♛', label: def.title, description: '擁有多階段招式的遠征首領。' })),
+  ...ES5_VARIANT_IDS.map(id => ({ id, icon: '✦', label: ES5_VARIANT_NAMES[id], description: '進化魔物' })),
+  ...ES5_CHAPTER_BOSS_IDS.map(id => ({ id, icon: '♛', label: ES5_BOSS_NAMES[id], description: '擁有多階段招式的遠征首領。' })),
 ]
 export function encyclopedia(profile: Profile) {
   return {
-    monsters: MONSTER_ENTRIES.map(e => ({ ...e, count: profile.discoveredMonsters[e.id] ?? 0 })),
+    monsters: MONSTER_ENTRIES.filter(e => import.meta.env.DEV || (!isEvolvedMonster(e.id) && !isChapterBoss(e.id))).map(e => ({ ...e, count: profile.discoveredMonsters[e.id] ?? 0 })),
     abilities: [...UP, ...EVOLUTIONS].map(e => ({ ...e, discovered: profile.discoveredAbilities.includes(e.id) })),
   }
 }

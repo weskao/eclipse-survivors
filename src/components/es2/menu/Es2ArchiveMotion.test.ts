@@ -5,7 +5,7 @@ import { mount, type VueWrapper } from '@vue/test-utils'
 import { h, nextTick } from 'vue'
 import { BOSS_DEFINITIONS } from '../../../game/content/bosses/definitions'
 import { RELICS } from '../../../game/content/relics/catalog'
-import { MONSTER_IDS, isEnemyMonster } from '../../../game/monster-catalog'
+import { BASE_MONSTER_IDS, isEnemyMonster } from '../../../game/monster-catalog'
 import { ACHIEVEMENTS } from '../../../meta/achievements'
 import { archiveMotionUrl } from './archive-motion-art'
 import { monsterGroups } from './monster-details'
@@ -21,7 +21,7 @@ describe('archive motion assets and playback', () => {
   })
   it('resolves 81 distinct animations without replacing original stills', () => {
     const bosses = [...Object.values(BOSS_DEFINITIONS).flatMap(boss => monsterGroups(boss.id)), ...monsterGroups('boss')].flatMap(group => group.skills)
-    const enemies = MONSTER_IDS.filter(isEnemyMonster).flatMap(id => monsterGroups(id)).flatMap(group => group.skills)
+    const enemies = BASE_MONSTER_IDS.filter(isEnemyMonster).flatMap(id => monsterGroups(id)).flatMap(group => group.skills)
     expect(bosses).toHaveLength(28)
     expect(enemies).toHaveLength(15)
     for (const skill of [...bosses, ...enemies]) {

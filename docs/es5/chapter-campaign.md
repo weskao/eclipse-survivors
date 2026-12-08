@@ -23,3 +23,15 @@ campaign uses in-run upgrades, not seeded permanent playtest research.
 A browser without safe local storage and locking leaves the campaign
 unavailable instead of granting progress that cannot be saved. This is
 a local ES5 branch feature, not a production deployment.
+
+## Monster Encyclopedia
+
+Open **Monster Encyclopedia** from the expedition lobby. ES5's ten evolved
+enemies and both chapter bosses start undiscovered and reveal their own
+Battle portrait and dossier after a defeat is recorded at Results. Existing
+committed campaign boss discoveries are preserved. For the evolved-enemy
+and Chapter III/IV sandbox routes, discoveries are kept in the current
+browser tab's session storage and appear in the ES5 encyclopedia when you
+return to the lobby. They do not grant campaign progress, achievements,
+currency, or anything in the ordinary save. The two chapter portraits
+use a still pose of the same battle rig and do not start a render loop.

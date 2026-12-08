@@ -6,15 +6,8 @@ import { clearSpawnPoint } from '../../spawn'
 import type { BossStepAdapter } from '../../step'
 import type { GameState, Mob } from '../../types'
 import { resolveObstacleCollision } from '../../world'
-import { chapterBossWarningOverlaps, createChapterBossTimeline, type ChapterBossAttack, type ChapterBossId, type ChapterBossPhase } from './encounter'
+import { CHAPTER_BOSS_ACTORS, CHAPTER_BOSS_DAMAGE, chapterBossWarningOverlaps, createChapterBossTimeline, type ChapterBossId, type ChapterBossPhase } from './encounter'
 
-const encounterData = {
-  'celestial-archon': { hp: 4400, radius: 48, speed: 42, linger: 135 },
-  'eclipse-devourer': { hp: 5200, radius: 50, speed: 49, linger: 122 },
-} as const
-const attackDamage: Readonly<Record<ChapterBossAttack, number>> = {
-  'light-verdict': 18, 'dark-verdict': 20, 'broken-seal': 25, 'corruption': 19, 'devour': 26, 'eclipse-ring': 28,
-}
 function phaseAt(boss: Mob): ChapterBossPhase {
   const fraction = boss.hp / boss.max
   return fraction <= 1/3 ? 3 : fraction <= 2/3 ? 2 : 1
@@ -27,7 +20,7 @@ interface Options {
 }
 export function createChapterEncounterActor(options: Options) {
   const { id } = options
-  const def = encounterData[id]
+  const def = CHAPTER_BOSS_ACTORS[id]
   let state: GameState | undefined, actor: Actor | undefined
   let timeline: ReturnType<typeof createChapterBossTimeline> | undefined
   let transformAt = -Infinity, lastReleaseAt = -Infinity, lastClearAt = -Infinity, left = false
@@ -87,7 +80,7 @@ export function createChapterEncounterActor(options: Options) {
       } else if (event?.type === 'release') {
         lastReleaseAt = event.warning.releasesAt; lastClearAt = event.warning.clearsAt
         hooks.sfx(id === 'celestial-archon' ? 'chapter-rift-release' : 'chapter-corruption-release')
-        if (chapterBossWarningOverlaps(event.warning,hero,17)) damageHero(s,attackDamage[event.warning.id],hooks)
+        if (chapterBossWarningOverlaps(event.warning,hero,17)) damageHero(s,CHAPTER_BOSS_DAMAGE[event.warning.id],hooks)
       }
       if (timeline.warning() || now < transformAt + 1.35 || s.mode !== 'play' || hero.hp <= 0) return
       const dx = hero.x-actor.x, dy = hero.y-actor.y

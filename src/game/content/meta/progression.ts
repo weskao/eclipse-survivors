@@ -3,7 +3,7 @@ import hallTuning from '../../balance/hall-effect-tuning.json'
 import { resolveDifficultySettlement, type DifficultyId } from '../difficulty/run-config'
 import type { RunStats } from '../../../meta/types'
 import { evaluateHeroTrial, getHeroTrialCriteria, getHeroTrialDefinition, mergeTrialStars, type HeroTrialEvidence } from '../objectives/hero-trials'
-import { mergeMonsterKills, validMonsterKills, isNamedBoss, type MonsterId } from '../../monster-catalog'
+import { mergeMonsterKills, validMonsterKills, isChapterBoss, isNamedBoss, type MonsterId } from '../../monster-catalog'
 import {
   ACHIEVEMENTS, MILESTONES, RESEARCH, STARTING_BONUSES, STARTING_EQUIPMENT,
   LEGACY_EVOLUTIONS, LEGACY_WEAPONS, isCosmeticId, isDiscoverableId,
@@ -171,7 +171,7 @@ export function applyCompletedRun(state: MetaState, receipt: RunReceipt): Progre
   dedupe(next.discoveries.weapons, [...fromAbilities.filter(id => !LEGACY_EVOLUTIONS.includes(id) && (LEGACY_WEAPONS.includes(id) || id.includes(':'))), ...(receipt.weaponIds ?? [])])
   dedupe(next.discoveries.evolutions, [...fromAbilities.filter(id => LEGACY_EVOLUTIONS.includes(id)), ...(receipt.evolutionIds ?? [])])
   dedupe(next.discoveries.relics, receipt.relicIds ?? [])
-  const exactBosses = Object.entries(stats.monsterKills ?? {}).filter(([id, count]) => (count ?? 0) > 0 && isNamedBoss(id as MonsterId)).map(([id]) => 'bosses:' + id)
+  const exactBosses = Object.entries(stats.monsterKills ?? {}).filter(([id, count]) => (count ?? 0) > 0 && (isNamedBoss(id as MonsterId) || isChapterBoss(id as MonsterId))).map(([id]) => 'bosses:' + id)
   dedupe(next.discoveries.bosses, receipt.bossIds ?? (stats.monsterKills ? [...exactBosses, ...((stats.monsterKills.boss ?? 0) > 0 ? ['bosses:legacy-boss'] : [])] : stats.bossDefeated ? ['bosses:legacy-boss'] : []))
   dedupe(next.cosmetics, receipt.cosmeticIds ?? [])
   if (Object.values(next.discoveries).some(ids => ids.length > MAX_DISCOVERIES)

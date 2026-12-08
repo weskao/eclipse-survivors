@@ -1,6 +1,9 @@
 import { BALANCE } from '../../../game/config'
 import { ENEMY_DEFINITIONS, type FactionKind } from '../../../game/content/enemies/definitions'
-import { isFactionMonster, isNamedBoss, type MonsterId } from '../../../game/monster-catalog'
+import { FACTION_VARIANT_RULES, type FactionVariant } from '../../../game/content/enemies/runtime'
+import { ES5_BOSS_NAMES, ES5_VARIANT_NAMES } from '../../../game/content/enemies/es5-monster-names'
+import { CHAPTER_BOSS_ACTORS, CHAPTER_BOSS_DAMAGE, CHAPTER_BOSS_PATTERNS, chapterBossPresentation, type ChapterBossAttack, type ChapterBossId } from '../../../game/content/chapters/encounter'
+import { isChapterBoss, isEvolvedMonster, isFactionMonster, isNamedBoss, type MonsterId } from '../../../game/monster-catalog'
 import { WORLD_ART } from '../../../game/render/es2/production-world'
 import { BOSS_ATTACKS, BOSS_DEFINITIONS, type BossAttackId } from '../../../game/content/bosses/definitions'
 import { bossAttackImageSrc } from '../../../game/content/bosses/attack-art'
@@ -80,7 +83,60 @@ const factionSkills: Record<FactionKind, { title: string; description: string }>
   'berserker': { title: '狂暴重擊', description: '近身重擊，低生命時移動更快。' },
   'crystal-sentinel': { title: '晶體射線', description: '鎖定方向並蓄力發射直線攻擊。' },
 }
+const chapterAttackNames: Record<ChapterBossAttack, string> = {
+  'light-verdict': '光之裁決', 'dark-verdict': '暗之裁決', 'broken-seal': '破碎封印',
+  corruption: '腐化', devour: '吞噬', 'eclipse-ring': '日蝕環帶',
+}
+const chapterPhaseNames = {
+  'celestial-archon': ['升格', '裁決', '浩劫'],
+  'eclipse-devourer': ['腐化', '吞噬', '終焉日蝕'],
+} as const
+function chapterBossGroup(id: ChapterBossId): MonsterGroup {
+  const actor = CHAPTER_BOSS_ACTORS[id]
+  const phases = Object.values(CHAPTER_BOSS_PATTERNS[id])
+  const attacks = [...new Map(phases.flat().map(attack => [attack.id, attack] as const)).values()]
+  const damage = attacks.map(attack => CHAPTER_BOSS_DAMAGE[attack.id])
+  return {
+    id, title: t(ES5_BOSS_NAMES[id]), color: chapterBossPresentation[id].color,
+    stats: [stat('HP','生命',actor.hp), stat('ATK','技能基礎傷害範圍',Math.min(...damage) + '–' + Math.max(...damage)),
+      stat('SPD','移動速度',actor.speed), stat('P','階段數',phases.length)],
+    skills: attacks.map(attack => ({
+      id: attack.id, title: t(chapterAttackNames[attack.id]),
+      icon: skillImageSrc(attack.inner ? 'orb' : 'meteor'),
+      description: [
+        ...phases.flatMap((phase, index) => phase.some(item => item.id === attack.id)
+          ? ['P' + (index + 1) + ' · ' + t(chapterPhaseNames[id][index])] : []),
+        t(attack.inner ? '蓄力後形成危險環帶；向內或向外閃避。' : '蓄力後打擊標記的圓形區域。'),
+      ].join(' · '),
+      detail: t('傷害 {damage} · 蓄力 {seconds} 秒', { damage: CHAPTER_BOSS_DAMAGE[attack.id], seconds: attack.warning }),
+    })),
+  }
+}
+const variantDescriptions: Record<FactionVariant, string> = {
+  'molten-bomber': '在瞄準位置形成燃燒區域。',
+  'void-walker': '蓄力後對視線內的近距離旅人攻擊。',
+  'frost-weaver': '留下會減緩移動速度的寒霜區域。',
+  ragebreaker: '生命降低時蓄勢發動狂暴重擊。',
+  'astral-artillery': '鎖定方向並蓄力發射直線攻擊。',
+  spellguard: '輪替護盾防禦，靠近時發動盾擊。',
+  'phantom-hunter': '短暫瞄準後快速突進攻擊。',
+  'abyss-priest': '以靈魂連結保護附近魔物。',
+  'night-sniper': '保持距離並發射遠程箭矢。',
+  'corruption-apostle': '在瞄準位置留下腐化傷害區域。',
+}
 export function monsterGroups(id: MonsterId): MonsterGroup[] {
+  if (isChapterBoss(id)) return [chapterBossGroup(id)]
+  if (isEvolvedMonster(id)) {
+    const rule = FACTION_VARIANT_RULES[id]
+    const definition = ENEMY_DEFINITIONS[rule.base]
+    return [{ id, title: t(ES5_VARIANT_NAMES[id]), color: definition.telegraphColor,
+      stats: [stat('HP','生命',rule.hp), stat('ATK','攻擊力',rule.damage), stat('CDMG','接觸傷害',rule.contactDamage), stat('SPD','移動速度',definition.speed),
+        stat('RNG','攻擊觸發距離',definition.range)],
+      skills: [{ id, title: t(factionSkills[rule.base].title),
+        icon: WORLD_ART.enemies[rule.base].telegraph,
+        description: t(variantDescriptions[id]), detail: t('進化魔物') }],
+    }]
+  }
   if (isFactionMonster(id)) {
     const def = ENEMY_DEFINITIONS[id], skill = factionSkills[id]
     return [{ id, color: def.telegraphColor, stats: [

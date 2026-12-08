@@ -12,7 +12,8 @@ import type { RunBest } from '../meta/types'
 import { difficultyIds, resolveDifficultyPreview, resolveMasteryScreening, resolveRunConfig, type DifficultyId, type MasteryDifficultyId } from './content/difficulty/run-config'
 import type { RunStats, RunModeId, PermanentUpgrade, CosmeticId } from '../meta/types'
 import { loadArtwork, BGM_URL, type Artwork } from './art'
-import { mergeMonsterKills, runMonsterKills } from './monster-catalog'
+import { createEs5SandboxArchive, es5CampaignArchive } from './content/chapters/archive-discoveries'
+import { mergeMonsterKills, runMonsterKills, type MonsterKills } from './monster-catalog'
 import { createAudioSystem } from './audio/engine'
 import { chapterPreviewSettings } from './chapter-preview-settings'
 import { BOSS_PHASE_PALETTE } from './audio/boss-phase-sample'
@@ -451,6 +452,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   // Injected legacy stores are retained for existing compatibility tests.
   // In production the v3 writer owns all currency and run settlements.
   let metaStore = opts.profileStore || campaign ? null : createMetaProgressionStore(guestMetaStorage, hall.metaVersion)
+  const es5ArchiveEnabled = unlockedPlaytest && hall.playable && !emulator &&
+    (import.meta.env.VITE_ES5_INTEGRATED === '1' || chapterSandbox || opts.screeningVariantShare !== undefined)
+  const sandboxArchive = es5ArchiveEnabled ? createEs5SandboxArchive((() => {
+    try { return sessionStorage } catch { return null }
+  })()) : null
+  let campaignArchive: MonsterKills = {}
   let walletAccount: string | null = null
   const walletReady = (): boolean => !walletAccount || !!metaStore?.get().state?.cloudWallet
   function displayProfile() {
@@ -476,6 +483,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       // A corrupt committed v3 save cannot expose the old wallet for spending.
       legacy.embers = 0
     }
+    if (sandboxArchive)
+      legacy.discoveredMonsters = mergeMonsterKills(mergeMonsterKills(legacy.discoveredMonsters, campaignArchive), sandboxArchive.read())
     return legacy
   }
   const bossTrackUrls = Object.fromEntries(bossIds.map(id => [
@@ -604,6 +613,14 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (difficultyProgression) {
       ui.difficultyUnlocks = unlockedDifficultyIds()
       if (!ui.difficultyUnlocks.includes(ui.previewDifficulty ?? 'd1')) ui.previewDifficulty = 'd1'
+    }
+  }
+  async function refreshCampaignArchive(): Promise<void> {
+    if (!es5ArchiveEnabled || import.meta.env.VITE_ES5_INTEGRATED !== '1') return
+    const result = await (campaignOwner ?? openLocalCampaign()).run(store => es5CampaignArchive(store.get().state))
+    if (result.ok) {
+      campaignArchive = result.value
+      ui.profile = displayProfile()
     }
   }
   let resumeAfterSettings = false
@@ -945,7 +962,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       kills: s.kill, level: h?.level ?? 1, remainingHp: Math.max(0, Math.ceil(h?.hp ?? 0)),
       damageDealt: Math.round(s.damageDealt), damageTaken: Math.round(s.damageTaken),
       bossDefeated: mythic ? mythicCleared : s.bossDefeated, enemies: { ...s.defeatedTypes },
-      monsterKills: runMonsterKills(s.defeatedTypes, factions?.defeated ?? {}, s.defeatedBosses ?? {}),
+      monsterKills: runMonsterKills(s.defeatedTypes, factions?.defeated ?? {}, s.defeatedBosses ?? {}, factions?.defeatedVariants ?? {}),
       abilities: [
         ...(Object.keys(h?.skills ?? {}) as UpgradeId[]),
         ...(Object.keys(s.content.levels) as ContentId[]),
@@ -965,7 +982,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         heroId: stats.specializationId ? 'heroes:' + stats.specializationId : stats.hero,
         relicIds: ui.resultRelics.map(item => item.id), hallEmberBonus: s.hall?.ember,
       }, { ticket: admission, defeatedBoss: campaignDefeatedBoss }) : Promise.resolve(null)
-      void result.then(settled => {
+      void result.then(async settled => {
+        if (settled?.ok && settled.value.saved) await refreshCampaignArchive()
         if (epoch !== campaignEpoch) return
         campaignBusy = false
         ui.rewards = settled?.ok ? settled.value.rewards : null
@@ -981,6 +999,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       if (win && stagedReview?.victory) stagedReview.victory.at = s.worldClock
       ui.rewards = null
     } else if (chapterSandbox) {
+      sandboxArchive?.record(stats.monsterKills ?? {})
       delete s.eclipseWorld
       delete s.chapterWorld
       ui.rewards={embers:0,newAchievements:[],newCosmetics:[]}
@@ -996,6 +1015,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         })
       } else apexRecordStatus.value = 'unavailable'
     } else if (endgameActive || difficultyPreview || mastery || opts.screeningVariantShare !== undefined) {
+      if (opts.screeningVariantShare !== undefined) sandboxArchive?.record(stats.monsterKills ?? {})
       ui.rewards = { embers: 0, newAchievements: [], newCosmetics: [] }
     } else if (buildLab) {
       ui.rewards = { embers: 0, newAchievements: [], newCosmetics: [] }
@@ -2366,6 +2386,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   }
 
   function mount(canvas: HTMLCanvasElement, minimap: HTMLCanvasElement | null): () => void {
+    void refreshCampaignArchive()
     const ctx = canvas.getContext('2d', { alpha: false })
     if (!ctx) throw new Error('2D canvas context unavailable')
     const mini = minimap?.getContext('2d') ?? null

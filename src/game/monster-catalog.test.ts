@@ -1,3 +1,6 @@
+import { hit } from './combat'
+import { createHero, createState } from './state'
+import type { GameHooks, Mob } from './types'
 import { describe, expect, it } from 'vitest'
 import { runMonsterKills, MONSTER_IDS } from './monster-catalog'
 import { createMetaState } from './content/meta/state'
@@ -17,4 +20,24 @@ describe('exact monster discovery accounting', () => {
     expect(migrateProfile({ ...emptyProfile(), discoveredMonsters: kills })?.discoveredMonsters).toEqual(kills)
     expect(new Set(MONSTER_IDS).size).toBe(MONSTER_IDS.length)
   })
+})
+
+it('attributes evolved and chapter-boss defeats without crediting their base or generic identities', () => {
+  const counts = runMonsterKills({ boss: 2 }, { 'fire-imp': 4 }, { 'celestial-archon': 1, 'eclipse-devourer': 1 }, { 'molten-bomber': 3 })
+  expect(counts).toEqual({ boss: 0, 'fire-imp': 1, 'molten-bomber': 3, 'celestial-archon': 1, 'eclipse-devourer': 1 })
+  expect(migrateProfile({ ...emptyProfile(), discoveredMonsters: counts })?.discoveredMonsters).toEqual(counts)
+})
+
+
+it.each(['celestial-archon','eclipse-devourer'] as const)('credits a live combat defeat directly to %s', id => {
+  const state = createState()
+  state.hero = createHero('knight')
+  state.mode = 'play'
+  const hooks: GameHooks = { sfx() {}, message() {}, offerUpgrades() {}, end() {} }
+  const boss: Mob = { type: 'boss', chapterBossId: id, x: 120, y: 150, hp: 1, max: 100,
+    r: 48, speed: 40, dmg: 11, phase: 0, hit: 0, slow: 0, stagger: 0, kx: 0, ky: 0 }
+  state.mobs.push(boss)
+  hit(state, boss, 40, hooks)
+  hit(state, boss, 40, hooks)
+  expect(runMonsterKills(state.defeatedTypes, {}, state.defeatedBosses ?? {})).toEqual({ boss: 0, [id]: 1 })
 })

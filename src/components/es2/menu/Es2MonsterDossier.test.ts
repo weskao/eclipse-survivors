@@ -5,7 +5,7 @@ import { BALANCE } from '../../../game/config'
 import { BOSS_DEFINITIONS } from '../../../game/content/bosses/definitions'
 import Es2CardDetails from './Es2CardDetails.vue'
 import { monsterGroups } from './monster-details'
-import { MONSTER_IDS, type MonsterId } from '../../../game/monster-catalog'
+import { BASE_MONSTER_IDS, type MonsterId } from '../../../game/monster-catalog'
 import { currentLocale, setLocale } from '../../../i18n'
 
 let wrapper: VueWrapper | undefined
@@ -101,7 +101,7 @@ describe('shared monster dossiers', () => {
   })
 })
 
-it.each(MONSTER_IDS)('exposes the exact configured contact damage for %s', id => {
+it.each(BASE_MONSTER_IDS)('exposes the exact configured contact damage for %s', id => {
   expect(monsterGroups(id)[0]?.stats.find(value=>value.label==='CDMG')?.value).toBe(BALANCE.enemies.contactDamage[id])
 })
 

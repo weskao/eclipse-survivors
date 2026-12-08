@@ -74,15 +74,20 @@ export function loadProductionFactionArt(makeImage: () => HTMLImageElement = () 
   return out
 }
 
+export function factionVariantArtworkUrl(id: keyof typeof FACTION_VARIANT_RULES): Promise<string> | undefined {
+  const load = variantReviewLoaders[`../../../assets/es5/batch-05/${id}@3x.webp`]
+    ?? variantReviewLoaders[`../../../assets/es5/stage-05-review/${id}@3x.webp`]
+  return load?.()
+}
+
 export async function loadFactionVariantReviewArt(
   art: FactionArtwork, makeImage: () => HTMLImageElement = () => new Image(),
 ): Promise<void> {
   const decoded = await Promise.all(Object.entries(FACTION_VARIANT_RULES).map(async ([id, rule]) => {
-    const load = variantReviewLoaders[`../../../assets/es5/batch-05/${id}@3x.webp`]
-      ?? variantReviewLoaders[`../../../assets/es5/stage-05-review/${id}@3x.webp`]
-    if (!load) throw Error(`Missing evolved enemy art: ${id}`)
+    const url = factionVariantArtworkUrl(id as keyof typeof FACTION_VARIANT_RULES)
+    if (!url) throw Error(`Missing evolved enemy art: ${id}`)
     const image = makeImage()
-    image.src = await load()
+    image.src = await url
     await image.decode()
     const cell = FACTION_VISUAL_SIZE[rule.base] * 3
     if (image.naturalHeight !== cell || image.naturalWidth !== cell * 6) {

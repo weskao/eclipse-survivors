@@ -19,7 +19,7 @@ import { WORLD_ART } from '../../../game/render/es2/production-world'
 import { encyclopedia } from '../../../meta/compendium'
 import type { Profile, PermanentUpgrade, CosmeticId } from '../../../meta/types'
 import type { HeroId, JobId } from '../../../game/types'
-import { isEnemyMonster, isFactionMonster, isNamedBoss } from '../../../game/monster-catalog'
+import { isChapterBoss, isEnemyMonster, isFactionMonster, isNamedBoss } from '../../../game/monster-catalog'
 import ProgressionPanel from '../progression/ProgressionPanel.vue'
 import { createMetaState, type MetaState } from '../../../game/content/meta/state'
 import type { MenuView, RelicEntry } from './model'
@@ -27,6 +27,7 @@ import HallGrowthBoard from '../progression/HallGrowthBoard.vue'
 import { legacyHallNodes } from '../progression/hall-model'
 import Es2CardDetails from './Es2CardDetails.vue'
 import Es2ArchiveCard from './Es2ArchiveCard.vue'
+import Es5ChapterBossPortrait from './Es5ChapterBossPortrait.vue'
 import Es2MonsterPortrait from './Es2MonsterPortrait.vue'
 import type { CardDetail } from './Es2CardDetails.vue'
 import { monsterGroups } from './monster-details'
@@ -92,6 +93,7 @@ const cardDetails = computed<Record<string, CardDetail>>(() => {
       description: isFactionMonster(mob.id) ? (groups[0]?.skills[0]?.description ?? t(mob.description)) : t(mob.description),
       groups,
       portrait: isEnemyMonster(mob.id) ? mob.id : undefined,
+      chapterPortrait: isChapterBoss(mob.id) ? mob.id : undefined,
       note: t(mob.id === 'boss' ? '歷史紀錄可能包含未區分的首領擊倒數。' : '基礎數值不含遠征難度、時間成長及菁英加成。'),
     }
   }
@@ -202,6 +204,7 @@ const achievementArt: Record<string, string> = {
         :data-monster-entry="mob.id" :title="t(mob.count ? mob.label : '???')" :detail-id="mob.count ? 'monster:' + mob.id : undefined" @open="open">
         <template #art>
           <Es2MonsterPortrait v-if="mob.count && isEnemyMonster(mob.id)" :id="mob.id" :label="mob.label" />
+          <Es5ChapterBossPortrait v-else-if="mob.count && isChapterBoss(mob.id)" :id="mob.id" :label="mob.label" />
           <span v-else-if="mob.count && isNamedBoss(mob.id)" class="es2-archive-atlas" data-monster-portrait role="img"
             :aria-label="t('{name} 插畫', { name: t(mob.label) })"
             :style="{ backgroundImage: 'url(' + WORLD_ART.bosses[mob.id] + ')', backgroundSize: '300% 100%', backgroundPosition: 'left top' }" />

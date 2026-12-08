@@ -1,5 +1,5 @@
 <script lang="ts">
-import { isFactionMonster, type EnemyMonsterId } from '../../../game/monster-catalog'
+import { isEvolvedMonster, isFactionMonster, type EnemyMonsterId } from '../../../game/monster-catalog'
 
 type Portrait = { src: string; size?: string }
 type Candidate = { value?: Portrait; ready: Promise<Portrait | undefined> }
@@ -9,6 +9,11 @@ const candidates = new Map<EnemyMonsterId, Candidate>()
 
 async function resolveCandidate(id: EnemyMonsterId): Promise<Portrait | undefined> {
   if (!import.meta.env.DEV) return
+  if (isEvolvedMonster(id)) {
+    const { factionVariantArtworkUrl } = await import('../../../game/render/es2/production-factions')
+    const src = await factionVariantArtworkUrl(id)
+    return src ? { src, size: '600% 100%' } : undefined
+  }
   if (isFactionMonster(id)) {
     const { resolveFactionLivingReviewPortrait } = await import('../../../game/render/es2/faction-living-review')
     const grid = await resolveFactionLivingReviewPortrait(id)
@@ -69,6 +74,7 @@ if (import.meta.env.DEV && typeof window !== 'undefined') {
     }
     watchEffect(onInvalidate => {
       const id = props.id
+      if (isEvolvedMonster(id)) return
       reviewed.value = undefined
       if (still?.value ?? (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) return
       if (!candidates.has(id) && !near.value) return
@@ -80,9 +86,19 @@ if (import.meta.env.DEV && typeof window !== 'undefined') {
     })
   }
 }
-const portrait = computed<Portrait>(() => {
+watchEffect(onInvalidate => {
+  const id = props.id
+  if (!isEvolvedMonster(id)) return
+  let live = true
+  onInvalidate(() => { live = false })
+  const candidate = candidateFor(id)
+  reviewed.value = candidate.value
+  void candidate.ready.then(value => { if (live) reviewed.value = value })
+})
+const portrait = computed<Portrait | undefined>(() => {
   if (reviewed.value) return reviewed.value
   const id = props.id
+  if (isEvolvedMonster(id)) return
   if (!isFactionMonster(id)) {
     return { src: ART_URLS[id === 'warlock' ? 'wizard' : id] }
   }
@@ -95,8 +111,8 @@ const portrait = computed<Portrait>(() => {
 const label = computed(() => t('{name} 插畫', { name: t(props.label) }))
 </script>
 <template>
-  <span v-if="portrait.size" ref="surface" v-image-shimmer="portrait.src" data-monster-portrait class="es2-archive-atlas" role="img"
+  <span v-if="portrait?.size" ref="surface" v-image-shimmer="portrait.src" data-monster-portrait class="es2-archive-atlas" role="img"
     :aria-label="label" :style="{ backgroundImage: 'url(' + portrait.src + ')', backgroundSize: portrait.size, backgroundPosition: 'left top' }" />
-  <img v-else ref="surface" v-image-shimmer="portrait.src" data-monster-portrait :class="{ 'es2-warlock-portrait': id === 'warlock' }"
+  <img v-else-if="portrait" ref="surface" v-image-shimmer="portrait.src" data-monster-portrait :class="{ 'es2-warlock-portrait': id === 'warlock' }"
     :src="portrait.src" :alt="label" loading="lazy" decoding="async" />
 </template>

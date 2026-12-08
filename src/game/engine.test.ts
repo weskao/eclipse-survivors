@@ -21,7 +21,7 @@ import { recordHeroImpact } from './health-impact'
 import { COMBAT_FX_BY_KIND } from './render/es2/combat-vfx'
 import { acquireRelic, inventorySnapshot, resetRelics } from './content/relics/runtime'
 import { hit } from './combat'
-import { MONSTER_IDS, isNamedBoss } from './monster-catalog'
+import { BASE_MONSTER_IDS, isNamedBoss } from './monster-catalog'
 import { FIRST_HERO_TRIALS, getHeroTrialEncounter, getHeroTrialDefinition, type HeroTrialId } from './content/objectives/hero-trials'
 import { MODES } from '../meta/modes'
 import * as worldEventRuntime from './content/world-events/runtime'
@@ -1881,7 +1881,7 @@ describe('isolated Stage 06 Build Lab', () => {
     const lab = createEngine({ audio, buildLab: true })
     lab.state.W = 1280; lab.state.H = 720
     const before = structuredClone(lab.ui.metaState)
-    const targets = MONSTER_IDS.filter(id => id !== 'boss')
+    const targets = BASE_MONSTER_IDS.filter(id => id !== 'boss')
     expect(targets).toHaveLength(19)
     lab.start()
     for (const id of targets) {

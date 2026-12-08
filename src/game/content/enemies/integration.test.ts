@@ -1,3 +1,5 @@
+import { runMonsterKills, ES5_VARIANT_IDS } from '../../monster-catalog'
+import { FACTION_VARIANT_RULES } from './runtime'
 import { describe, expect, it } from 'vitest'
 import { step } from '../../step'
 import { createHero, createState } from '../../state'
@@ -607,4 +609,16 @@ it('plays exactly one dedicated death cue for the actual settled variant kill',(
   expect(s.kill).toBe(1)
   expect(calls.filter(x=>x[0]==='es5-variant-death')).toEqual([['es5-variant-death',6]])
   expect(calls.filter(x=>x[0]==='kill')).toHaveLength(0)
+})
+
+
+it.each(ES5_VARIANT_IDS)('credits exactly one combat defeat to the evolved identity %s', variant => {
+  const state = game()
+  state.difficulty = resolveRunConfig('standard', 'd2', true, ['d2'])
+  const bridge = createFactionBridge({ random: () => 0 })
+  const { base } = FACTION_VARIANT_RULES[variant]
+  const enemy = bridge.spawn(state, base, 150, 0, { variant })!
+  expect(bridge.hitFaction(state, enemy, 100_000, -150, 0, hooks)).toBeGreaterThan(0)
+  expect(bridge.hitFaction(state, enemy, 100_000, -150, 0, hooks)).toBe(0)
+  expect(runMonsterKills({}, bridge.defeated, {}, bridge.defeatedVariants)).toEqual({ boss: 0, [base]: 0, [variant]: 1 })
 })

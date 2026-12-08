@@ -21,7 +21,7 @@ const seal: Attack = { id: 'broken-seal', target: 'hero', radius: 144, inner: 52
 const corruption: Attack = { id: 'corruption', target: 'hero', radius: 124, inner: 0, warning: 1.56, active: .34, rest: 1.95 }
 const devour: Attack = { id: 'devour', target: 'boss', radius: 155, inner: 0, warning: 1.05, active: .26, rest: 1.76 }
 const eclipse: Attack = { id: 'eclipse-ring', target: 'boss', radius: 284, inner: 110, warning: 1.38, active: .36, rest: 1.9 }
-const patterns = {
+export const CHAPTER_BOSS_PATTERNS = {
   'celestial-archon': { 1: [light], 2: [dark, light], 3: [seal, dark, light] },
   'eclipse-devourer': { 1: [corruption], 2: [devour, corruption], 3: [eclipse, corruption, devour] },
 } as const
@@ -74,7 +74,7 @@ export function createChapterBossTimeline(id: ChapterBossId, startsAt: number) {
         } else return null
       }
       if (now < nextAt || frame.allowNewWarning === false) return null
-      const attacks = patterns[id][phase]
+      const attacks = CHAPTER_BOSS_PATTERNS[id][phase]
       const attack = attacks[index++ % attacks.length]!
       const target = attack.target === 'hero' ? hero : boss
       const point = Object.freeze({x:target.x, y:target.y})
@@ -87,4 +87,12 @@ export function createChapterBossTimeline(id: ChapterBossId, startsAt: number) {
       return {type: 'warning', warning}
     },
   }
+}
+
+export const CHAPTER_BOSS_ACTORS = {
+  'celestial-archon': { hp: 4400, radius: 48, speed: 42, linger: 135 },
+  'eclipse-devourer': { hp: 5200, radius: 50, speed: 49, linger: 122 },
+} as const
+export const CHAPTER_BOSS_DAMAGE: Readonly<Record<ChapterBossAttack, number>> = {
+  'light-verdict': 18, 'dark-verdict': 20, 'broken-seal': 25, 'corruption': 19, 'devour': 26, 'eclipse-ring': 28,
 }

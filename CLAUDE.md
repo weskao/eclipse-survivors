@@ -5,6 +5,10 @@ Stack: **Vue 3, TypeScript, Vite, pnpm, Vitest, Canvas 2D**, Node 24. PixiJS 8 d
 **Branches:** work on a dedicated `feature/**` or `fix/**` branch and commit there. `develop` is the integration branch (`--no-ff` merges); a push to `main` deploys GitHub Pages and tags a release. Do not create a PR, merge, or modify `develop` or `main` unless asked.
 
 
+## Monster Encyclopedia coverage
+
+Every distinct enemy, evolved variant and boss introduced into a playable Battle Scene must have its own Monster Encyclopedia entry in the same change. Use the actual combat identity and canonical Battle art, not the base creature or a substitute boss portrait. Link dossier stats and phases to their combat definitions, add English and Traditional Chinese copy, and test the existing undiscovered/discovered behavior, defeat attribution, persistence, and rendered dossier. Keep any campaign or sandbox discovery in its own intended save scope; never grant ordinary progression from a DEV sandbox.
+
 ## ES4 inbound merge rule
 
 The remote target `origin/feature/es4-adventurer-hall-skill-ecosystem` may receive merges only from these two upstream branches:

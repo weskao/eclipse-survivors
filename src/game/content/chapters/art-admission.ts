@@ -9,7 +9,7 @@ import original from '../../../assets/es5/candidates/batch-04/stage-10/manifest.
 const upgraded = import.meta.glob<string>('../../../assets/es5/chapter-bosses/celestial-archon/*.webp', { query:'?url', import:'default' })
 const retained = import.meta.glob<string>('../../../assets/es5/candidates/batch-04/stage-10/webp/*.webp', { query:'?url', import:'default' })
 const devourer = import.meta.glob<string>('../../../assets/es5/chapter-bosses/eclipse-devourer/*.webp', {query:'?url',import:'default'})
-export async function loadChapterBattleArt(id:ChapterBossId) {
+export async function loadChapterBattleArt(id:ChapterBossId, canvasOnly = false) {
   if(id==='eclipse-devourer'){
     const records=Object.entries(devourerNative.assets)
     if(records.length!==b06SlotOrder.length || records.some(([name])=>!b06SlotOrder.includes(name)))
@@ -19,11 +19,11 @@ export async function loadChapterBattleArt(id:ChapterBossId) {
       if(!url)throw Error('Missing Eclipse Devourer part: '+part)
       return [part,{url:await url(),width:record.dimensions[0]!,height:record.dimensions[1]!}] as const
     })))
-    return createChapterBossArt({order:b06SlotOrder,sources,sample:sampleB06})
+    return createChapterBossArt({order:b06SlotOrder,sources,sample:sampleB06}, canvasOnly)
   }
-  return loadArchonBattleArt()
+  return loadArchonBattleArt(canvasOnly)
 }
-async function loadArchonBattleArt() {
+async function loadArchonBattleArt(canvasOnly: boolean) {
   const sources = Object.fromEntries(await Promise.all(b05SlotOrder.map(async part => {
     const replacement = native.assets[part as keyof typeof native.assets]
     const previous = original.assets.find(a => a.id === part)
@@ -37,5 +37,5 @@ async function loadArchonBattleArt() {
     if (!load) throw Error('Missing required Archon image: '+part)
     return [part,{url:await load(),width:candidate.width,height:candidate.height}] as const
   })))
-  return createChapterBossArt({order:b05SlotOrder,sources,sample:sampleB05})
+  return createChapterBossArt({order:b05SlotOrder,sources,sample:sampleB05}, canvasOnly)
 }

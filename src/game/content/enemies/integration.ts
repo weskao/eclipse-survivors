@@ -57,11 +57,13 @@ function firstContact(startX: number, startY: number, deltaX: number, deltaY: nu
 export function createFactionBridge(options: FactionBridgeOptions) {
   let runtime = createFactionRuntime()
   let defeated: Partial<Record<FactionKind, number>> = {}
+  let defeatedVariants: Partial<Record<FactionVariant, number>> = {}
   const statuses: Partial<Record<StatusKind, StatusEntry>> = {}
 
   function reset(modifiers?: RunModifiers): void {
     runtime = createFactionRuntime(modifiers)
     defeated = {}
+    defeatedVariants = {}
     for (const kind of STATUS_KINDS) delete statuses[kind]
   }
 
@@ -125,6 +127,7 @@ export function createFactionBridge(options: FactionBridgeOptions) {
       recordKill(state)
       hallKill(state, reward.elite)
       defeated[reward.kind] = (defeated[reward.kind] ?? 0) + 1
+      if (enemy.variant) defeatedVariants[enemy.variant] = (defeatedVariants[enemy.variant] ?? 0) + 1
       // The legacy XP collection path owns level progression; never award XP twice.
       if (!state.buildLab && !state.mythicRush) {
         state.stars.push({ x: reward.x, y: reward.y, value: reward.xp, t: 0 })
@@ -328,6 +331,7 @@ export function createFactionBridge(options: FactionBridgeOptions) {
 
   return {
     get runtime() { return runtime },
+    get defeatedVariants(): Readonly<Partial<Record<FactionVariant, number>>> { return defeatedVariants },
     get defeated() { return defeated as Readonly<Partial<Record<FactionKind, number>>> },
     get statuses() { return statuses as Readonly<Partial<Record<StatusKind, StatusEntry>>> },
     get movementMultiplier() { return statuses.freeze ? 0.6 : statuses['frost-slow'] ? BALANCE.enemies.frostWeaverCandidate.speedMultiplier : statuses.erosion ? BALANCE.enemies.erosionCandidate.speedMultiplier : 1 },

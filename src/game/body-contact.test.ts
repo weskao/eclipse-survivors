@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { resolveBodyContact } from './body-contact'
 import { damageHero } from './combat'
 import { BALANCE } from './config'
-import { MONSTER_IDS, isFactionMonster, isNamedBoss } from './monster-catalog'
+import { BASE_MONSTER_IDS, isFactionMonster, isNamedBoss } from './monster-catalog'
 import { createHero, createState } from './state'
 import { createFactionRuntime, spawnFactionEnemy } from './content/enemies/runtime'
 import { getMode, MODES } from '../meta/modes'
@@ -17,8 +17,8 @@ const mob = (over: Partial<Mob> = {}): Mob => ({
 })
 describe('body contact damage', () => {
   it('defines a positive base value for every catalog identity', () => {
-    expect(Object.keys(BALANCE.enemies.contactDamage).sort()).toEqual([...MONSTER_IDS].sort())
-    for (const id of MONSTER_IDS) expect(BALANCE.enemies.contactDamage[id]).toBeGreaterThan(0)
+    expect(Object.keys(BALANCE.enemies.contactDamage).sort()).toEqual([...BASE_MONSTER_IDS].sort())
+    for (const id of BASE_MONSTER_IDS) expect(BALANCE.enemies.contactDamage[id]).toBeGreaterThan(0)
   })
   it('chooses one strongest overlapping body and shares the damage cooldown', () => {
     const {s,hero}=setup()
@@ -97,7 +97,7 @@ it('passes the real faction attacker to the common post-damage reflection hook',
   expect(reflectedSource).toBe(enemy)
 })
 
-it.each(MONSTER_IDS)('lands the configured base contact damage for %s', id => {
+it.each(BASE_MONSTER_IDS)('lands the configured base contact damage for %s', id => {
   const {s,hero}=setup()
   const runtime=createFactionRuntime()
   if(isFactionMonster(id)) {

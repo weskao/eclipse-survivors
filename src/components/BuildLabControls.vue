@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import type { Engine } from '../game/engine'
 import { UP, MAX_LEVEL } from '../game/constants'
 import { eligibleEvolutions } from '../game/evolutions'
-import { MONSTER_IDS, isFactionMonster, isNamedBoss } from '../game/monster-catalog'
+import { BASE_MONSTER_IDS, isFactionMonster, isNamedBoss } from '../game/monster-catalog'
 import { ENEMY_DEFINITIONS } from '../game/content/enemies/definitions'
 import { BOSS_DEFINITIONS } from '../game/content/bosses/definitions'
 import { getLocale, t } from '../i18n'
@@ -14,7 +14,7 @@ type Target = Parameters<Lab['spawnTarget']>[0]
 const group = ref<'targets' | 'skills'>('targets')
 const rejected = ref(false)
 const legacyNames = { slime: '異界史萊姆', bat: '幽暮蝙蝠', goblin: '荒野哥布林', golem: '遠古巨像', warlock: '深淵術士' }
-const targets = MONSTER_IDS.filter((id): id is Target => id !== 'boss').map(id => ({
+const targets = BASE_MONSTER_IDS.filter((id): id is Target => id !== 'boss').map(id => ({
   id, label: isFactionMonster(id) ? ENEMY_DEFINITIONS[id].title : isNamedBoss(id) ? BOSS_DEFINITIONS[id].title : legacyNames[id],
 }))
 const skills = computed(() => {

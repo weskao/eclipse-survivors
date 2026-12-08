@@ -34,7 +34,7 @@ export function isSoftwareChapterRenderer(gl: RendererInfoContext): boolean {
 }
 /** Same decoded art and coordinates on both PixiJS 8 and the low-power 2D
  * fallback. No rig installs on partially loaded imagery. */
-export async function createChapterBossArt(rig: ChapterBossRigArt) {
+export async function createChapterBossArt(rig: ChapterBossRigArt, canvasOnly = false) {
   const keys=Object.keys(rig.sources)
   if (!keys.length || new Set(rig.order).size !== rig.order.length || keys.length !== rig.order.length)
     throw Error('Invalid chapter sprite catalog')
@@ -59,7 +59,7 @@ export async function createChapterBossArt(rig: ChapterBossRigArt) {
     app=undefined;layer=undefined;sprites=[]
     previous.destroy(true,{children:true,texture:true,textureSource:true})
   }
-  try {
+  if (!canvasOnly) try {
     const next=new Application()
     await next.init({width:w,height:h,resolution:Math.min(1.5,window.devicePixelRatio||1),preference:['webgl'],
       backgroundAlpha:0,powerPreference:'low-power',autoStart:false,sharedTicker:false,antialias:true})

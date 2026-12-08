@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { emptyProfile } from '../../../meta/profile'
 import { encyclopedia } from '../../../meta/compendium'
-import { MONSTER_IDS } from '../../../game/monster-catalog'
+import { BASE_MONSTER_IDS, ES5_CHAPTER_BOSS_IDS, ES5_VARIANT_IDS, MONSTER_IDS } from '../../../game/monster-catalog'
 import { ART_URLS } from '../../../game/art'
 import { loadProductionFactionArt } from '../../../game/render/es2/production-factions'
 import { ENEMY_RELEASE_ART } from '../../../game/render/enemy-motion'
@@ -43,7 +43,7 @@ describe('complete discovery-gated archive', () => {
   })
   it('uses the shared loading state on all 15 unlocked enemy portraits without changing boss art', () => {
     const profile = emptyProfile()
-    profile.discoveredMonsters = Object.fromEntries(MONSTER_IDS.map(id => [id, 1]))
+    profile.discoveredMonsters = Object.fromEntries(BASE_MONSTER_IDS.map(id => [id, 1]))
     const wrapper = mount(Es2Archive, { props: { view: 'monsters', hero: 'knight', profile } })
     try {
       const portraits = wrapper.findAll('[data-monster-portrait]')
@@ -71,10 +71,10 @@ it('uses the same preferred battle artwork and correct first-cell geometry for e
   const profile = emptyProfile()
   const wrapper = mount(Es2Archive, { props: { view: 'monsters', hero: 'knight', profile } })
   try {
-    const discovered = { ...profile, discoveredMonsters: Object.fromEntries(MONSTER_IDS.map(id => [id, 1])) }
+    const discovered = { ...profile, discoveredMonsters: Object.fromEntries(BASE_MONSTER_IDS.map(id => [id, 1])) }
     await wrapper.setProps({ profile: discovered })
-    expect(wrapper.findAll('[data-monster-portrait]')).toHaveLength(MONSTER_IDS.length)
-    expect(wrapper.findAll('[data-es2-context-card]')).toHaveLength(MONSTER_IDS.length)
+    expect(wrapper.findAll('[data-monster-portrait]')).toHaveLength(BASE_MONSTER_IDS.length)
+    expect(wrapper.findAll('[data-es2-context-card]')).toHaveLength(BASE_MONSTER_IDS.length)
     for (const kind of Object.keys(ENEMY_DEFINITIONS) as FactionKind[]) {
       const portrait = wrapper.get('[data-monster-entry="' + kind + '"] [data-monster-portrait]').element as HTMLElement
       const pair = runtimeArt[kind]
@@ -94,4 +94,27 @@ it('uses matching enemy art and dedicated legacy boss dossier icons', () => {
     expect(monsterGroups(id)[0]?.skills[0]?.icon).toBe(dossierStill(attack) ?? ENEMY_RELEASE_ART[attack])
   for (const attack of ['bolt', 'slam', 'summon'] as const)
     expect(monsterGroups('boss')[0]?.skills.find(skill => skill.id === attack)?.icon).toContain(`/boss-dossier/legacy-${attack}@3x.webp`)
+})
+
+it('lists every evolved enemy and both chapter bosses; discovery exposes the exact dossier', async () => {
+  const profile = emptyProfile()
+  const wrapper = mount(Es2Archive, { props: { view: 'monsters', hero: 'knight', profile } })
+  try {
+    for (const id of [...ES5_VARIANT_IDS, ...ES5_CHAPTER_BOSS_IDS]) {
+      const entry = wrapper.get('[data-monster-entry="' + id + '"]')
+      expect(entry.classes()).toContain('es2-locked')
+      expect(entry.find('[data-monster-portrait]').exists()).toBe(false)
+    }
+    profile.discoveredMonsters = Object.fromEntries([...ES5_VARIANT_IDS, ...ES5_CHAPTER_BOSS_IDS].map(id => [id, 1]))
+    await wrapper.setProps({ profile: { ...profile } })
+    await flushPromises()
+    for (const id of [...ES5_VARIANT_IDS, ...ES5_CHAPTER_BOSS_IDS]) {
+      const entry = wrapper.get('[data-monster-entry="' + id + '"]')
+      expect(entry.classes()).not.toContain('es2-locked')
+      expect(entry.attributes('data-es2-context-card')).toBe('monster:' + id)
+      expect(monsterGroups(id)[0]?.stats.find(stat => stat.label === 'HP')?.value).toBeGreaterThan(0)
+    }
+    expect(monsterGroups('celestial-archon')[0]?.skills.map(skill => skill.id)).toEqual(['light-verdict','dark-verdict','broken-seal'])
+    expect(monsterGroups('eclipse-devourer')[0]?.skills.map(skill => skill.id)).toEqual(['corruption','devour','eclipse-ring'])
+  } finally { wrapper.unmount() }
 })

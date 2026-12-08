@@ -5,13 +5,15 @@ import { t } from '../../../i18n'
 import { vImageShimmer } from '../../shared/image-shimmer'
 import type { MonsterGroup } from './monster-details'
 import type { EnemyMonsterId } from '../../../game/monster-catalog'
+import type { ChapterBossId } from '../../../game/content/chapters/encounter'
+import Es5ChapterBossPortrait from './Es5ChapterBossPortrait.vue'
 import Es2MonsterPortrait from './Es2MonsterPortrait.vue'
 import Es2DetailSurface from './Es2DetailSurface.vue'
 import Es2StatStrip from './Es2StatStrip.vue'
 import Es2SkillSummary from './Es2SkillSummary.vue'
 import { useHoverDetails } from './useHoverDetails'
 
-export interface CardDetail { title: string; description: string; subtitle?: string; lines?: readonly string[]; groups?: readonly MonsterGroup[]; note?: string; portrait?: EnemyMonsterId; imageSrc?: string; animatedImageSrc?: string }
+export interface CardDetail { title: string; description: string; subtitle?: string; lines?: readonly string[]; groups?: readonly MonsterGroup[]; note?: string; portrait?: EnemyMonsterId; chapterPortrait?: ChapterBossId; imageSrc?: string; animatedImageSrc?: string }
 const props = defineProps<{ entries: Readonly<Record<string, CardDetail>>; scope?: string; still?: boolean }>()
 const details = useHoverDetails<string>('[data-es2-context-card]', el => {
   const id = el.getAttribute('data-es2-context-card')
@@ -65,11 +67,12 @@ const playingMotion = computed(() => motionVisible.value ? chosenMotion.value : 
   <Es2DetailSurface :active="!!current" :title="current?.title ?? ''" :subtitle="current?.subtitle"
     :anchor="anchor" :tooltip-id="tooltipId" @cancel="details.clear()" @hold="details.hold()" @leave="details.leave()">
     <div v-if="current" ref="content" class="es2-hero-detail-content es2-context-description">
-      <div v-if="!anchor && (current.portrait || current.imageSrc)" class="es2-monster-dossier-intro">
+      <div v-if="!anchor && (current.portrait || current.chapterPortrait || current.imageSrc)" class="es2-monster-dossier-intro">
         <p>{{ current.description }}</p>
-        <div class="es2-archive-art" :data-monster-dossier-portrait="current.portrait ? '' : undefined"
+        <div class="es2-archive-art" :data-monster-dossier-portrait="(current.portrait || current.chapterPortrait) ? '' : undefined"
           :data-archive-dossier-art="!current.portrait && current.imageSrc ? '' : undefined">
           <Es2MonsterPortrait v-if="current.portrait" :id="current.portrait" :label="current.title" />
+          <Es5ChapterBossPortrait v-else-if="current.chapterPortrait" :id="current.chapterPortrait" :label="current.title" />
           <picture v-else-if="!still && current.imageSrc && current.animatedImageSrc" :key="current.animatedImageSrc" class="es2-archive-motion-picture">
             <source media="(prefers-reduced-motion: reduce)" :srcset="current.imageSrc" />
             <img v-image-shimmer="current.animatedImageSrc" :src="current.animatedImageSrc"
