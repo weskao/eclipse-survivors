@@ -1,6 +1,7 @@
 /** Observe an authored ordinary basic attack through a genuine target and release. */
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
+import { basicApproach } from './es4-hero-canvas-basic-approach.mjs'
 import { awaitArmedChoice } from './es4-hero-canvas-basic-reward.mjs'
 import { chromium } from 'playwright'
 import { checkoutStamp, hasContinuousAction, proveCanvasSource, requireLoopback } from './es4-hero-canvas-evidence.mjs'
@@ -26,11 +27,13 @@ assert.ok(profileOnly === undefined || ['desktop','portrait'].includes(profileOn
 const output = 'artifacts/es4-hero-canvas-' + hero + '-basic-' + heading + (profileOnly ? '-' + profileOnly : '')
 const expedition = process.env.ES4_CANVAS_BASIC_EXPEDITION ?? 'quick'
 assert.ok(['quick','standard','current'].includes(expedition))
+const adaptiveFormation=hero==='crimson-paladin'&&process.env.ES4_CANVAS_BASIC_FORMATION==='1'
 const maximumAttempts = Number(process.env.ES4_CANVAS_BASIC_ATTEMPTS ?? 10)
 assert.ok(Number.isInteger(maximumAttempts) && maximumAttempts > 0 && maximumAttempts <= 16)
 await mkdir(output, { recursive: true })
 const { manifest, manifestSHA256 } = await proveCanvasSource(target.origin, clip + 'manifest.json', checkout)
 assert.ok(manifest.heroId === hero && manifest.pose === 'basic' && manifest.direction === direction && manifest.frames.length === 12)
+const exactCels=manifest.frames.map(c=>manifest.pages[c.page].file+'#'+c.rect)
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
   args: ['--no-sandbox', '--disable-dev-shm-usage'], headless: true })
 const results = []
@@ -124,6 +127,17 @@ try {
         const route = [105, 185, 240, 145, 65][attempt % 5]
         if (attempt >= 5) await page.waitForFunction(() => window.__test.mode !== 'play' || window.__test.time > 1.5)
         await walkAway(page, context, touch, route, step)
+        const settleOrdinaryBearing=async()=>{
+          if (!adaptiveFormation) return
+          for (let hop=0;hop<6;hop++) {
+            const sensed=await page.evaluate(()=>({mode:window.__test?.mode,position:window.__test?.position,spacing:window.__test?.heroCanvasSpacing}))
+            if (sensed.mode!=='play' || sensed.spacing?.pose==='attack') break
+            const plan=basicApproach(sensed,step)
+            if (!plan || plan.hold) break
+            await walkAway(page,context,touch,plan.distance,plan.direction.map(v=>-v))
+          }
+        }
+        await settleOrdinaryBearing()
         const initial = await page.evaluate(() => window.__test.time)
         let after = initial
         const rewardArm = await page.evaluate(async()=> (await import('/src/components/es2/menu/model.ts')).CHOICE_ARM_MS)
@@ -135,16 +149,36 @@ try {
           return cards.length?JSON.stringify([a.mode,cards.map(n=>[n.dataset.choice??n.dataset.worldChoice,n.textContent])]):null
         })
         for (let round = 0; round < 3; round++) {
-          await page.waitForFunction(({from, releasePose}) => {
+          await page.waitForFunction(({from, releasePose, exactCels, adaptiveFormation}) => {
             const t = window.__ordinaryHeroBasic
-            return window.__test.mode !== 'play' || window.__test.time > from + 5.5 ||
-              !!document.querySelector('.world-event-panel') ||
-              (t.paints.filter(p => p.pose === releasePose).length > 18 && window.__test.heroVisualPose === 'idle')
-          }, { from: after, releasePose }, { timeout: 14000 }).catch(error => { if (error.name !== 'TimeoutError') throw error })
+            if (window.__test.mode !== 'play' || window.__test.time > from + 5.5 ||
+                !!document.querySelector('.world-event-panel')) return true
+            if (!adaptiveFormation) return t.paints.filter(p => p.pose === releasePose).length > 18 &&
+                window.__test.heroVisualPose === 'idle'
+            // Don't stop searching mid-expedition merely because multiple short
+            // disconnected fragments were seen. The final proof still binds
+            // contact and every exact cel to the actual release.
+            let step=-1, priorTick=-1
+            for (const paint of t.paints) {
+              const index=exactCels.indexOf(paint.file+'#'+paint.args.slice(0,4))
+              if (paint.tick!==priorTick+1) step=-1
+              if (index===0) step=0
+              else if (step>=0 && index===step+1) step=index
+              else if (index!==step) step=-1
+              priorTick=paint.tick
+              if (step===11) return true
+            }
+            return false
+          }, { from: after, releasePose, exactCels, adaptiveFormation }, { timeout: 14000 }).catch(error => { if (error.name !== 'TimeoutError') throw error })
           const mode = await page.evaluate(() => window.__test.mode)
           const reward = mode === 'level' ? page.locator('button.es2-choice:not([disabled]):visible').first()
             : page.locator('button[data-world-choice]:visible:not(:disabled)').first()
-          if (!await reward.isVisible()) break
+          if (!await reward.isVisible()) {
+            if (!adaptiveFormation || mode !== 'play') break
+            await settleOrdinaryBearing()
+            after = await page.evaluate(() => window.__test.time)
+            continue
+          }
           // The player's real reward could cut off a swing. Resolve it
           // normally and look for the next genuine complete sequence.
           stage = 'visible reward'
