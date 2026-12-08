@@ -27,3 +27,15 @@ export function chooseNearDeathPosition({position,targets},requested) {
   const {dx,dy,step}=candidates[0]
   return [dx,dy,step/220]
 }
+
+/** Low-health input that does not hold while a nearer off-octant threat closes. */
+export function chooseWeakTerminalStep(frame,requested,expectedFacing) {
+  const [ax,ay]=normalize(...requested)
+  const near=frame.targets.map(t=>{
+    const x=t.x-frame.position.x,y=t.y-frame.position.y,along=x*ax+y*ay
+    return {aligned:along>0&&Math.abs(x*ay-y*ax)<=along*.33,gap:Math.hypot(x,y)-t.radius}
+  }).sort((a,b)=>a.gap-b.gap)[0]
+  if (near?.aligned||!near) return frame.facing===expectedFacing ? [0,0,.13] : [...requested,.075]
+  const [x,y,seconds]=chooseNearDeathPosition(frame,requested)
+  return [x,y,Math.min(.21,seconds)]
+}

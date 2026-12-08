@@ -5,10 +5,11 @@ import { chromium } from 'playwright'
 import { checkoutStamp, hasVisibleTerminalAction, proveCanvasCheckout, proveCanvasSource, terminalControlBox } from './es4-hero-canvas-evidence.mjs'
 import { plainBattleUrl } from './es4-hero-canvas-ordinary-regress.mjs'
 import { awaitArmedChoice } from './es4-hero-canvas-basic-reward.mjs'
-import { chooseNearDeathPosition } from './es4-hero-canvas-death-approach.mjs'
+import { chooseNearDeathPosition, chooseWeakTerminalStep } from './es4-hero-canvas-death-approach.mjs'
 
 const target = plainBattleUrl(process.env.PREVIEW_URL ?? 'http://127.0.0.1:5173/')
 const hero = process.env.ES4_CANVAS_DEATH_HERO ?? 'wizard'
+const precision=process.env.ES4_CANVAS_DEATH_PRECISE_BEARING==='1'
 const direction = process.env.ES4_CANVAS_DEATH_DIRECTION ?? 'sw'
 const baseline = process.env.ES4_CANVAS_DEATH_STOCK === '1'
 const stockProfile = process.env.ES4_CANVAS_DEATH_STOCK_PROFILE
@@ -273,7 +274,8 @@ async function approachThreat(page, ctx, touch, press, requested) {
       }
       assert.equal(frame.mode, 'play', 'Unexpected state before the real terminal outcome')
       if (hero === 'crimson-paladin' && frame.hp < 44) {
-        if (frame.facing === facing) await drive(0,0,.13)
+        if (precision) await drive(...chooseWeakTerminalStep(frame,requested,facing))
+        else if (frame.facing === facing) await drive(0,0,.13)
         else await drive(...requested,.075)
       } else await drive(...chooseNearDeathPosition(frame,requested))
     }

@@ -12,3 +12,13 @@ test('an aligned distant enemy cannot outweigh a closer wrong-facing threat', ()
 test('an empty field advances on the requested heading', () => {
   assert.deepEqual(choose({...actor,targets:[]},[-1,-1]),[-1,-1,.3])
 })
+
+test('holds exact terminal pressure only if the nearest live threat actually shares the requested heading',async()=>{
+  const {chooseWeakTerminalStep:choose}=await import('./es4-hero-canvas-death-approach.mjs')
+  const frame={position:{x:0,y:0},facing:2,targets:[{x:0,y:33,radius:12}]}
+  assert.deepEqual(choose(frame,[0,1],2),[0,0,.13])
+  assert.deepEqual(choose({...frame,facing:4},[0,1],2),[0,1,.075])
+  const flank=choose({...frame,targets:[{x:-18,y:0,radius:12},{x:4,y:65,radius:12}]},[0,1],2)
+  assert.notDeepEqual(flank,[0,0,.13])
+  assert.ok(flank[2]<=.21)
+})
