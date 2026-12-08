@@ -164,6 +164,8 @@ const paths = [
   ['crimson-paladin', 'q', 'se', 1, 12] as const,
   ['crimson-paladin', 'q', 'w', 4, 12] as const,
   ['crimson-paladin', 'q', 'sw', 3, 12] as const,
+  ['crimson-paladin', 'q', 'n', 6, 12] as const,
+  ['crimson-paladin', 'q', 'nw', 5, 12] as const,
   ['shadowblade', 'q', 's', 2, 12] as const,
   ['crimson-paladin', 'dash', 's', 2, 6] as const,
   ['crimson-paladin', 'dash', 'se', 1, 6] as const,

@@ -1,0 +1,181 @@
+{
+  "heroId": "crimson-paladin",
+  "pose": "q",
+  "direction": 6,
+  "scale": 0.29201,
+  "referenceSha256": "cadbe2a37e42ab4f24fd8e43511f4992244528ca19ed7cc485f8bca204600588",
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/crimson-paladin/q-n/sources/paladin-n-q-cels-0-3-native.png",
+      "sha256": "92b19c3b22dc5d7ef6b746789c254d34ec89473889de294f287086f72312ca80"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/crimson-paladin/q-n/sources/paladin-n-q-cels-4-7-native.png",
+      "sha256": "d6ee30031d7153cef8164fef493ddd686b20c565158c4e720cdcfd76d7b164db"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/crimson-paladin/q-n/sources/paladin-n-q-cels-8-11-native.png",
+      "sha256": "9ae36e631da94ce770a7680fcfa0a9d31bc6cb0408537df6b79f77301e93b690"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        600,
+        600
+      ],
+      "anchor": [
+        300,
+        549
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        600,
+        0,
+        600,
+        600
+      ],
+      "anchor": [
+        300,
+        549
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        600,
+        600,
+        600
+      ],
+      "anchor": [
+        300,
+        549
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        600,
+        600,
+        600,
+        600
+      ],
+      "anchor": [
+        300,
+        549
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        600,
+        600
+      ],
+      "anchor": [
+        300,
+        549
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        600,
+        0,
+        600,
+        600
+      ],
+      "anchor": [
+        300,
+        549
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        600,
+        600,
+        600
+      ],
+      "anchor": [
+        300,
+        549
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        600,
+        600,
+        600,
+        600
+      ],
+      "anchor": [
+        300,
+        549
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        0,
+        0,
+        600,
+        600
+      ],
+      "anchor": [
+        300,
+        549
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        600,
+        0,
+        600,
+        600
+      ],
+      "anchor": [
+        300,
+        549
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        0,
+        600,
+        600,
+        600
+      ],
+      "anchor": [
+        300,
+        549
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        600,
+        600,
+        600,
+        600
+      ],
+      "anchor": [
+        300,
+        549
+      ]
+    }
+  ],
+  "outerAlphaFloor": 8,
+  "pageGutter": 2
+}
