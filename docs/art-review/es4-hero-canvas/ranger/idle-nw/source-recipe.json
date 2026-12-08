@@ -1,0 +1,125 @@
+{
+  "heroId": "ranger",
+  "pose": "idle",
+  "direction": 5,
+  "scale": 0.26,
+  "referenceSha256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/ranger/idle-nw/sources/ranger-nw-idle-cels-0-3-generated.png",
+      "sha256": "c71c121ec2a58282a193adabf8370d406dabf7c692de76d257f44c2473926623"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/ranger/idle-nw/sources/ranger-nw-idle-cels-4-7-generated.png",
+      "sha256": "38a764e2ebfcd5f5b2b425178f9dd452ceafc34e39127c4cebf2d3a3d32e7c22"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        313,
+        560
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        313,
+        560
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        313,
+        560
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        627,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        313,
+        560
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        313,
+        562
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        313,
+        562
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        313,
+        562
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        627,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        313,
+        562
+      ]
+    }
+  ],
+  "outerAlphaFloor": 8,
+  "pageGutter": 2
+}
