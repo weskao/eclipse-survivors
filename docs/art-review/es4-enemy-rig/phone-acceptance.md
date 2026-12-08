@@ -41,10 +41,11 @@ Safari and real Android Chrome. Browser device emulation does not count.
    the screen, or changing tabs. If a level choice interrupts, finish it and
    play another 20 seconds; the interrupted segment is discarded. If the
    viewport changes, pause and resume or start a fresh Battle to record again.
-3. Return to the lobby with the in-game Home button and confirm. Copy the **entire** QA
-   report before pressing Done or reloading. If you use screenshots, capture the
-   top and bottom so the run context, timings and coverage are all readable. Repeat on the other URL;
-   send both reports with exact commit, phone model, OS and browser. Check that
+3. Return to the lobby with the in-game Home button and confirm. Tap **Download JSON**
+   before pressing Done or reloading. The filename identifies baseline, rig, or
+   the Pixi off/on run. If the browser cannot save the file, copy the **entire**
+   visible report instead. Repeat on the other URL; send both reports with the
+   exact commit, phone model, OS and browser. Check that
    the reported start times in Battle are close. Use separate
    video runs for the actual visual review.
 
@@ -55,18 +56,52 @@ To check the pairing before reviewing the numbers, save the full reports as
 node scripts/es4-phone-perf-compare.mjs baseline.json candidate.json
 ```
 
+To test both the rig and Pixi with **three runs on the same phone**, use the
+same Network URL and add these queries:
+
+| Run | Query |
+|---|---|
+| A: baseline, Pixi off | `?es4PhonePerfQa=1&es4PixiPerfQa=1` |
+| B: rig, Pixi off | `?es4HeroRigQa=1&es4PhonePerfQa=1&es4PixiPerfQa=1` |
+| C: rig, Pixi on | `?es4HeroRigQa=1&es4PhonePerfQa=1&es4PixiPerfQa=1&es4PixiSceneQa=1` |
+
+Compare A → B for the **full DEV rig switch** and B → C for Pixi under the
+same rig settings. Reuse B unchanged. With the default DEV launch, A can draw
+ordinary hero Canvas art, while B and C can use the hero skeleton alongside
+the enemy and boss rigs. The reports record hero identity and submitted enemy
+art, not which hero body renderer actually drew. Do not attribute the A → B
+timing difference to enemy art alone. Both modes are DEV, not production.
+
+A → B requires verified Pixi-off counters and matching backing size and biome
+in both files, plus a matching original-to-native enemy draw. The two simpler
+URLs above measure the same full DEV rig switch without the additional Pixi
+counters.
+
 Positive deltas mean longer callback intervals or more gaps in the candidate.
 `nativePaired` lists only kinds submitted as original in the baseline and native
 in the candidate. Check the one-sided enemy lists for different workloads.
 The same command accepts Pixi off/on reports with matching backing size and
 biome; if the on run also used Canvas fallback, it says `mixed-renderer` rather
-than treating it as an all-Pixi timing result. A `comparable` result is not a
-performance or art pass: manually confirm the same handset, browser, arena,
-settings and encounter conditions. The command works on local JSON only.
+than treating it as an all-Pixi timing result. For Pixi, `sourceMismatches`
+lists each kind with a different observed source set (native, original, both,
+or absent). A `mismatched-art` result still includes timing deltas for diagnosis,
+but those differences cannot be attributed to Pixi alone. If neither run drew
+living enemies, `no-battle-coverage` preserves the timings for diagnosis but
+does not accept the pair; repeat with at least one common kind actually drawn.
+These statuses exit nonzero and keep coverage diagnostics. Both comparisons
+also report the Battle-time endpoints and elapsed Battle seconds: a difference
+over one second in end time or Battle span is `mismatched-battle-span`, even
+when 20 wall seconds elapsed in both profiles. An older report without the
+end time is `battle-span-unmeasured`. Both preserve timing deltas but exit
+nonzero; they cannot confirm matching Battle workload. No additional runs are
+needed to record this field with the current three-URL procedure. The rig
+comparison intentionally allows original-to-native draws. Even `comparable`
+does not establish matching draw counts, performance or art approval: manually
+confirm the same handset, browser, arena, settings and encounter conditions.
+The command works on local JSON only.
 
 The report counts requestAnimationFrame callback intervals, including the median,
-95th percentile, maximum, and gaps longer than 50 ms. It starts at the first
-callback and cannot measure an earlier Battle-entry hitch. Neither URL represents
+95th percentile, maximum, and gaps longer than 50 ms. Battle seconds are read at the same first and last callbacks. The sampler cannot measure an earlier Battle-entry hitch. Neither URL represents
 production. `mode` reports which URL was requested, not which assets drew.
 
 `livingArtSubmitted` lists kinds whose living body draw reached Canvas with

@@ -1,0 +1,412 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "spirit-summoner",
+  "pose": "q",
+  "direction": 2,
+  "scale": 0.325,
+  "canonicalBattleArtSHA256": "97fc013924c35f5a7157f0cf1cf3b6ecf6f0340fa4e2063e63de4354a7727e7c",
+  "decodedRGBABytes": 6618752,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 630,
+      "height": 419,
+      "sha256": "d7a031689a2cad5e6715788db09775ac03d76063251510bf7648fc26a288d6e5"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 661,
+      "height": 425,
+      "sha256": "7eb977639ac3a0724137262633f85757356c259cd644fcfc2569a36d0398db89"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 705,
+      "height": 425,
+      "sha256": "03bb5876de13d555292ea8674b8ee87f8a09afd047630d602f02712938fba78c"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 651,
+      "height": 418,
+      "sha256": "ec0157ea3496aaeec69f25606fee93c2d9782323e121aa887b97e960615b520b"
+    },
+    {
+      "file": "page-4.webp",
+      "width": 635,
+      "height": 422,
+      "sha256": "0c29bbb9ef42636ed42ce870eebc498a15027df0d49a65cbf769384f63ecff43"
+    },
+    {
+      "file": "page-5.webp",
+      "width": 640,
+      "height": 422,
+      "sha256": "a6a7115b777026bc9e9528751f90fe5180c912df5eb18686f31a3d5e9e3764c2"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        308,
+        414
+      ],
+      "anchor": [
+        161,
+        411
+      ],
+      "provenance": {
+        "sourceFile": "spirit-summoner-s-q-a-second.png",
+        "sourceSHA256": "06eb6469ff64aa102ded11f92086a5ef418cfb873f7016cdb96f67315bb0d96b",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          109,
+          48,
+          308,
+          414
+        ],
+        "paintedSHA256": "e6e898faa7738659dcd52b59c1e36bf4dc8696b80509d99d3a37dae288b2be8c"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        312,
+        2,
+        316,
+        415
+      ],
+      "anchor": [
+        171,
+        412
+      ],
+      "provenance": {
+        "sourceFile": "spirit-summoner-s-q-a-second.png",
+        "sourceSHA256": "06eb6469ff64aa102ded11f92086a5ef418cfb873f7016cdb96f67315bb0d96b",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          611,
+          47,
+          316,
+          415
+        ],
+        "paintedSHA256": "83b48fe73bbec5b65f3692a0971e7f6adb3f0998f1ab89aec2bfe72685a526f1"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        321,
+        416
+      ],
+      "anchor": [
+        174,
+        413
+      ],
+      "provenance": {
+        "sourceFile": "spirit-summoner-s-q-a-second.png",
+        "sourceSHA256": "06eb6469ff64aa102ded11f92086a5ef418cfb873f7016cdb96f67315bb0d96b",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1120,
+          46,
+          321,
+          416
+        ],
+        "paintedSHA256": "cf655c262e215081c0e3768b20f2e2479dde2116ec994ad1c871bc86eeed5687"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        325,
+        2,
+        334,
+        421
+      ],
+      "anchor": [
+        183,
+        418
+      ],
+      "provenance": {
+        "sourceFile": "spirit-summoner-s-q-a-second.png",
+        "sourceSHA256": "06eb6469ff64aa102ded11f92086a5ef418cfb873f7016cdb96f67315bb0d96b",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          87,
+          553,
+          334,
+          421
+        ],
+        "paintedSHA256": "d758f83254db0f8c3afb4f87a9e03977a9223100e01128d46281e34710b15a26"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        349,
+        421
+      ],
+      "anchor": [
+        188,
+        419
+      ],
+      "provenance": {
+        "sourceFile": "spirit-summoner-s-q-a-second.png",
+        "sourceSHA256": "06eb6469ff64aa102ded11f92086a5ef418cfb873f7016cdb96f67315bb0d96b",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          594,
+          553,
+          349,
+          421
+        ],
+        "paintedSHA256": "6be79dcf7f752872566008841cde3fb10e84e9aff01906183578f90704e2f792"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        353,
+        2,
+        350,
+        421
+      ],
+      "anchor": [
+        190,
+        418
+      ],
+      "provenance": {
+        "sourceFile": "spirit-summoner-s-q-a-second.png",
+        "sourceSHA256": "06eb6469ff64aa102ded11f92086a5ef418cfb873f7016cdb96f67315bb0d96b",
+        "sourceCell": [
+          1024,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1104,
+          553,
+          350,
+          421
+        ],
+        "paintedSHA256": "58ca08d05596c17e0b5e77a4d70cabc5a27607cb23e8895a6d4398e86d503090"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        323,
+        414
+      ],
+      "anchor": [
+        176,
+        411
+      ],
+      "provenance": {
+        "sourceFile": "spirit-summoner-s-q-b-original.png",
+        "sourceSHA256": "d05d961de9624be1331f4fd6979e577afb9e25305087041cf692b54cde1be985",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          94,
+          48,
+          323,
+          414
+        ],
+        "paintedSHA256": "687a822150fb654dc3ca85650611c34aef2cf0ee3ba4d9fc45d489e436901ded"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        327,
+        2,
+        322,
+        414
+      ],
+      "anchor": [
+        176,
+        411
+      ],
+      "provenance": {
+        "sourceFile": "spirit-summoner-s-q-b-original.png",
+        "sourceSHA256": "d05d961de9624be1331f4fd6979e577afb9e25305087041cf692b54cde1be985",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          606,
+          48,
+          322,
+          414
+        ],
+        "paintedSHA256": "022bea8b18100e99d884ef6eb51dde4fd6afea7f9c94abc35bd6dbfa55b8fd9d"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        2,
+        2,
+        314,
+        415
+      ],
+      "anchor": [
+        167,
+        412
+      ],
+      "provenance": {
+        "sourceFile": "spirit-summoner-s-q-b-original.png",
+        "sourceSHA256": "d05d961de9624be1331f4fd6979e577afb9e25305087041cf692b54cde1be985",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1127,
+          47,
+          314,
+          415
+        ],
+        "paintedSHA256": "ac3bbb6fc542c95785e6764141cae5a7f98cb932ed00bcd140b5aa02ab2d9b2a"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        318,
+        2,
+        315,
+        418
+      ],
+      "anchor": [
+        168,
+        416
+      ],
+      "provenance": {
+        "sourceFile": "spirit-summoner-s-q-b-original.png",
+        "sourceSHA256": "d05d961de9624be1331f4fd6979e577afb9e25305087041cf692b54cde1be985",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          102,
+          556,
+          315,
+          418
+        ],
+        "paintedSHA256": "2136620ea4503908b7fecf7ebac7442a75bea5341d3ef11b10871a0d71adf994"
+      }
+    },
+    {
+      "page": 5,
+      "rect": [
+        2,
+        2,
+        314,
+        418
+      ],
+      "anchor": [
+        168,
+        415
+      ],
+      "provenance": {
+        "sourceFile": "spirit-summoner-s-q-b-original.png",
+        "sourceSHA256": "d05d961de9624be1331f4fd6979e577afb9e25305087041cf692b54cde1be985",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          614,
+          556,
+          314,
+          418
+        ],
+        "paintedSHA256": "66407335bd35953142b9448abcafd53e4dadd1bef534355b360cb87692a83cd3"
+      }
+    },
+    {
+      "page": 5,
+      "rect": [
+        318,
+        2,
+        320,
+        418
+      ],
+      "anchor": [
+        172,
+        415
+      ],
+      "provenance": {
+        "sourceFile": "spirit-summoner-s-q-b-original.png",
+        "sourceSHA256": "d05d961de9624be1331f4fd6979e577afb9e25305087041cf692b54cde1be985",
+        "sourceCell": [
+          1024,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1122,
+          556,
+          320,
+          418
+        ],
+        "paintedSHA256": "66edc6ec686273a7a647e7fe4f9b994dec40c1bbe4e389b8dfc4bafdc74e28da"
+      }
+    }
+  ]
+}

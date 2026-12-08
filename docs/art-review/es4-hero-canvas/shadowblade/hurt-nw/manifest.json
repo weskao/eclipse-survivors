@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "shadowblade",
+  "pose": "hurt",
+  "direction": 5,
+  "scale": 0.252,
+  "canonicalBattleArtSHA256": "31d59cd698560cda6a3913b58b8ae6e0ffb9cf99043028b77a7d8b68cca94a45",
+  "decodedRGBABytes": 3480136,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 845,
+      "height": 514,
+      "sha256": "12a664539489b3796502b5edacf93d0f0c5f3196a758940a18abcab70ae6988d"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 856,
+      "height": 509,
+      "sha256": "fbbd559d6e8f098fc1729861b603848a62768a87eb286ca513a5e204c0ab4151"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        407,
+        510
+      ],
+      "anchor": [
+        168,
+        508
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-nw-original.png",
+        "sourceSHA256": "1d03d87c69c168553b30b3ccd01ba1b3990fa7522f96c5ba4196230355f418b8",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          121,
+          44,
+          407,
+          510
+        ],
+        "paintedSHA256": "5503004a10cf00a334059bbfd8bef5a1ff9aa5fc5c3446f6e84084c600257dd6"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        411,
+        2,
+        432,
+        435
+      ],
+      "anchor": [
+        181,
+        432
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-nw-original.png",
+        "sourceSHA256": "1d03d87c69c168553b30b3ccd01ba1b3990fa7522f96c5ba4196230355f418b8",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          728,
+          115,
+          432,
+          435
+        ],
+        "paintedSHA256": "9723e1415756230f41ce2c39af9a0baeba666e69fd8dd85c9b4dfe86c3ad6509"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        425,
+        485
+      ],
+      "anchor": [
+        176,
+        482
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-nw-original.png",
+        "sourceSHA256": "1d03d87c69c168553b30b3ccd01ba1b3990fa7522f96c5ba4196230355f418b8",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          121,
+          695,
+          425,
+          485
+        ],
+        "paintedSHA256": "12b2c14d269874ffc75aeae1d4bc114ea9a734a89cfead18d18842c2853aeea9"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        429,
+        2,
+        425,
+        505
+      ],
+      "anchor": [
+        177,
+        502
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-nw-original.png",
+        "sourceSHA256": "1d03d87c69c168553b30b3ccd01ba1b3990fa7522f96c5ba4196230355f418b8",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          743,
+          675,
+          425,
+          505
+        ],
+        "paintedSHA256": "620a661b04904da2f5b8902edb1581456a0543a5c63ad622e1382ea1f207f7c0"
+      }
+    }
+  ]
+}

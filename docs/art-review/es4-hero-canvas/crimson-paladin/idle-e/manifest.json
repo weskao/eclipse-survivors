@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "crimson-paladin",
+  "pose": "idle",
+  "direction": 0,
+  "scale": 0.247,
+  "canonicalBattleArtSHA256": "cadbe2a37e42ab4f24fd8e43511f4992244528ca19ed7cc485f8bca204600588",
+  "decodedRGBABytes": 4270448,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 506,
+      "height": 517,
+      "sha256": "0d656d90fc82858622fb8c743cab69a732aadcab1382254bfca46b8759ee52bf"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 521,
+      "height": 519,
+      "sha256": "4969b4b6a69625182222379c2389d52b50c4e6da631b07e2ec5d463aee8e5988"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 516,
+      "height": 518,
+      "sha256": "51870a6535d306a0b0161d35984b2866dc7c1d5b9eecb2b0af21cc17688406d3"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 517,
+      "height": 519,
+      "sha256": "1c4aaa66230021e96d92b34acc2bdc6c8b334066cbd1e06690705b7642ac511c"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        250,
+        513
+      ],
+      "anchor": [
+        167,
+        510
+      ],
+      "provenance": {
+        "sourceFile": "crimson-paladin-e-idle-a-original.png",
+        "sourceSHA256": "f237706d48823a81dd5a39c53c925dad2643ac8a3238eb3dd2c0b5341cd20eb0",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          170,
+          48,
+          250,
+          513
+        ],
+        "paintedSHA256": "6ed504592a7bb36d08a8fec8f0a79bbd89752ce23b580a50cbbb60beb869bcb1"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        254,
+        2,
+        250,
+        512
+      ],
+      "anchor": [
+        166,
+        509
+      ],
+      "provenance": {
+        "sourceFile": "crimson-paladin-e-idle-a-original.png",
+        "sourceSHA256": "f237706d48823a81dd5a39c53c925dad2643ac8a3238eb3dd2c0b5341cd20eb0",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          798,
+          49,
+          250,
+          512
+        ],
+        "paintedSHA256": "4fec9bea03a5d1c4fcfb858af35392b1e60bc12a30f5448f8b9867844f3f57f4"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        255,
+        515
+      ],
+      "anchor": [
+        170,
+        512
+      ],
+      "provenance": {
+        "sourceFile": "crimson-paladin-e-idle-a-original.png",
+        "sourceSHA256": "f237706d48823a81dd5a39c53c925dad2643ac8a3238eb3dd2c0b5341cd20eb0",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          167,
+          673,
+          255,
+          515
+        ],
+        "paintedSHA256": "4e5e28ab32029fa61038fee1e12e7b223929ee0f2023d1a72273b2edcd28e9b4"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        259,
+        2,
+        260,
+        515
+      ],
+      "anchor": [
+        175,
+        512
+      ],
+      "provenance": {
+        "sourceFile": "crimson-paladin-e-idle-a-original.png",
+        "sourceSHA256": "f237706d48823a81dd5a39c53c925dad2643ac8a3238eb3dd2c0b5341cd20eb0",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          789,
+          673,
+          260,
+          515
+        ],
+        "paintedSHA256": "bddacbcf38db9cd72db3ce16105bd1cefce82745f0825c27b79084a5cd141ddd"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        252,
+        514
+      ],
+      "anchor": [
+        166,
+        511
+      ],
+      "provenance": {
+        "sourceFile": "crimson-paladin-e-idle-b-original.png",
+        "sourceSHA256": "ddad5eca0e7e67490f5011ba42fae37a8fae5f828ebe141a2b32ce3ebfba4ca0",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          171,
+          47,
+          252,
+          514
+        ],
+        "paintedSHA256": "a3dfcace479d8f3b031a431ac189dcfc9cbabbb183ec249b3b54285b8f184fad"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        256,
+        2,
+        258,
+        514
+      ],
+      "anchor": [
+        171,
+        511
+      ],
+      "provenance": {
+        "sourceFile": "crimson-paladin-e-idle-b-original.png",
+        "sourceSHA256": "ddad5eca0e7e67490f5011ba42fae37a8fae5f828ebe141a2b32ce3ebfba4ca0",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          793,
+          47,
+          258,
+          514
+        ],
+        "paintedSHA256": "eab24242adef21ea4c654bbcb5916c5613b4702b9d53f1dc23fe85eb65f9a4d9"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        256,
+        515
+      ],
+      "anchor": [
+        170,
+        512
+      ],
+      "provenance": {
+        "sourceFile": "crimson-paladin-e-idle-b-original.png",
+        "sourceSHA256": "ddad5eca0e7e67490f5011ba42fae37a8fae5f828ebe141a2b32ce3ebfba4ca0",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          167,
+          673,
+          256,
+          515
+        ],
+        "paintedSHA256": "a0f3e776cd0093057fc8ba2198153b2fa3d4eabe9c33e0ab0098eb0996d30816"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        260,
+        2,
+        255,
+        514
+      ],
+      "anchor": [
+        168,
+        511
+      ],
+      "provenance": {
+        "sourceFile": "crimson-paladin-e-idle-b-original.png",
+        "sourceSHA256": "ddad5eca0e7e67490f5011ba42fae37a8fae5f828ebe141a2b32ce3ebfba4ca0",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          796,
+          674,
+          255,
+          514
+        ],
+        "paintedSHA256": "55cb8a0b2f84dc0088620b14e99855ec135b16765ce60ed3c107c8117342ca92"
+      }
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "spirit-summoner",
+  "pose": "hurt",
+  "direction": 7,
+  "scale": 0.266,
+  "canonicalBattleArtSHA256": "97fc013924c35f5a7157f0cf1cf3b6ecf6f0340fa4e2063e63de4354a7727e7c",
+  "decodedRGBABytes": 3333300,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 813,
+      "height": 515,
+      "sha256": "c095b49492fdcc0a5818e5245c976cc8ca9d4f2e5f635d81712c5f096fe7b199"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 765,
+      "height": 542,
+      "sha256": "04ed9c9f87b887563b0cde3d5461e999f1e15fe4e8e3e27a3114c64c273ba95e"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        412,
+        511
+      ],
+      "anchor": [
+        246,
+        508
+      ],
+      "provenance": {
+        "sourceFile": "spirit-summoner-ne-original.png",
+        "sourceSHA256": "ca891bc623e604254b9f0d7b5f31ea74f99880fec2afcaaf619c731afd1497ef",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          100,
+          30,
+          412,
+          511
+        ],
+        "paintedSHA256": "a2a890c20e446920bf2585fa2d92436d1ca2d2d62212c805469467b5cd3e2465"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        416,
+        2,
+        395,
+        485
+      ],
+      "anchor": [
+        203,
+        482
+      ],
+      "provenance": {
+        "sourceFile": "spirit-summoner-ne-original.png",
+        "sourceSHA256": "ca891bc623e604254b9f0d7b5f31ea74f99880fec2afcaaf619c731afd1497ef",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          739,
+          64,
+          395,
+          485
+        ],
+        "paintedSHA256": "0b8d6866e3fba43e320f544cccbf3452e2aebf123494d12110c7d07b85180fe0"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        392,
+        518
+      ],
+      "anchor": [
+        212,
+        515
+      ],
+      "provenance": {
+        "sourceFile": "spirit-summoner-ne-original.png",
+        "sourceSHA256": "ca891bc623e604254b9f0d7b5f31ea74f99880fec2afcaaf619c731afd1497ef",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          116,
+          662,
+          392,
+          518
+        ],
+        "paintedSHA256": "76c0ac5256dd8464768ed62aa3ae98b09cbf4cbbe6e3a1b32f14e65a340f4a5a"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        396,
+        2,
+        367,
+        538
+      ],
+      "anchor": [
+        203,
+        535
+      ],
+      "provenance": {
+        "sourceFile": "spirit-summoner-ne-original.png",
+        "sourceSHA256": "ca891bc623e604254b9f0d7b5f31ea74f99880fec2afcaaf619c731afd1497ef",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          761,
+          647,
+          367,
+          538
+        ],
+        "paintedSHA256": "868c891873f7f1801f159fd617cf99b5352e689ed9514999d8cb90aea5fc008b"
+      }
+    }
+  ]
+}

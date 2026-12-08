@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "knight",
+  "pose": "hurt",
+  "direction": 7,
+  "scale": 0.232,
+  "canonicalBattleArtSHA256": "01dcd87d2f1ae74c6b17e58486178c67e58061e041cfc7103cb2ef731cfc98b2",
+  "decodedRGBABytes": 4712544,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 1107,
+      "height": 530,
+      "sha256": "b4e2e388a2104eed503766c4bac51cadc0b3c6f044680cfe162b01bf37f93b7a"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 1133,
+      "height": 522,
+      "sha256": "337f65e9e3b2ac62310c44e85303f6b1dc7629ee26341b94ee3a6a5e3afd1e75"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        557,
+        526
+      ],
+      "anchor": [
+        253,
+        522
+      ],
+      "provenance": {
+        "sourceFile": "knight-ne-original.png",
+        "sourceSHA256": "75ef6ed3de7b9c5013b231d8aee568cb7018e4fe8a706e9f83bddca2840b7a84",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          53,
+          61,
+          557,
+          526
+        ],
+        "paintedSHA256": "25aee0b157077089965c2fc12b295ac9c3bf84e7276bf14d17cdc2e77e78addf"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        561,
+        2,
+        544,
+        441
+      ],
+      "anchor": [
+        274,
+        437
+      ],
+      "provenance": {
+        "sourceFile": "knight-ne-original.png",
+        "sourceSHA256": "75ef6ed3de7b9c5013b231d8aee568cb7018e4fe8a706e9f83bddca2840b7a84",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          655,
+          104,
+          544,
+          441
+        ],
+        "paintedSHA256": "a8ff4d7b8126d1bae39c166ab9dc417f0eaacc81c1876a363806f800681f6d95"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        560,
+        488
+      ],
+      "anchor": [
+        282,
+        484
+      ],
+      "provenance": {
+        "sourceFile": "knight-ne-original.png",
+        "sourceSHA256": "75ef6ed3de7b9c5013b231d8aee568cb7018e4fe8a706e9f83bddca2840b7a84",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          38,
+          680,
+          560,
+          488
+        ],
+        "paintedSHA256": "f7add1395577120c91993075b1c4bf404f8529b3ca3c579a63946b2f65e44f8b"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        564,
+        2,
+        567,
+        518
+      ],
+      "anchor": [
+        271,
+        514
+      ],
+      "provenance": {
+        "sourceFile": "knight-ne-original.png",
+        "sourceSHA256": "75ef6ed3de7b9c5013b231d8aee568cb7018e4fe8a706e9f83bddca2840b7a84",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          660,
+          668,
+          567,
+          518
+        ],
+        "paintedSHA256": "67559fc761c7bae6014762ec4dc39dd8e00cf0e34130e163c140d28eb6f1ea75"
+      }
+    }
+  ]
+}

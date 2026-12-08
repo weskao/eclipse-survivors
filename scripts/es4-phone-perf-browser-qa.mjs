@@ -65,6 +65,8 @@ try {
       await page.locator('.es2-start').tap()
       await page.waitForFunction(() => window.__test?.mode === 'play' && window.__test.frames > 20)
       assert.equal(await page.locator('[data-es4-phone-perf-report]').count(), 0, 'no QA overlay during combat')
+      const downloadLink = page.locator('[data-es4-phone-perf-download]')
+      assert.equal(await downloadLink.count(), 0, 'cannot download an active sample')
       if (staged) {
         for (const [kind, source] of [['golem', 'golem-idle-native-v1'], ['crystal-sentinel', 'crystal-sentinel-living']]) {
           const request = attempts.has(source) ? null : page.waitForResponse(response =>
@@ -102,14 +104,31 @@ try {
       await page.waitForFunction(() => window.__test?.mode === 'menu')
       if (!perf) {
         assert.equal(await page.locator('[data-es4-phone-perf-interrupted], [data-es4-phone-perf-report]').count(), 0)
+        assert.equal(await downloadLink.count(), 0)
         assert.ok(!requests.some(url => url.includes('PhoneBattlePerfQa')), 'ordinary route does not load sampler')
       } else {
         const report = page.locator('[data-es4-phone-perf-report]')
+        let receiptUrl
         if (interrupted) {
           await page.locator('[data-es4-phone-perf-interrupted]').waitFor()
           assert.equal(await report.count(), 0, 'short run does not report misleading numbers')
+          assert.equal(await downloadLink.count(), 0, 'no download for a partial sample')
         } else {
-          const data = JSON.parse(await report.inputValue())
+          const text = await report.inputValue()
+          const data = JSON.parse(text)
+          const suggested = `es4-phone-${rig ? 'rig' : 'baseline'}${pixiCompare ? (pixiOn ? '-pixi-on' : '-pixi-off') : ''}-`
+          await downloadLink.waitFor({ state:'visible', timeout:2500 })
+          receiptUrl = await downloadLink.getAttribute('href')
+          assert.ok(receiptUrl?.startsWith('blob:'))
+          const pending = page.waitForEvent('download')
+          await downloadLink.tap()
+          const download = await pending
+          assert.ok(download.suggestedFilename().startsWith(suggested))
+          assert.ok(download.suggestedFilename().endsWith('.json'))
+          const chunks = []
+          for await (const chunk of await download.createReadStream()) chunks.push(chunk)
+          assert.equal(Buffer.concat(chunks).toString('utf8'), text)
+          assert.equal(await page.evaluate(async url => (await fetch(url)).ok, receiptUrl), true, 'link stays available while receipt is open')
           assert.equal(data.mode, rig ? 'rig' : 'baseline')
           assert.ok(Array.isArray(data.livingArtSubmitted.native) && Array.isArray(data.livingArtSubmitted.original))
           if (!rig) assert.deepEqual(data.livingArtSubmitted.native, [])
@@ -145,6 +164,10 @@ try {
         }
         await page.locator('[data-es4-phone-perf-done]').tap()
         await page.locator('[data-es4-phone-perf-done]').waitFor({ state: 'hidden' })
+        assert.equal(await downloadLink.count(), 0, 'Done clears the receipt and its download link')
+        if (receiptUrl) assert.equal(await page.evaluate(async url => {
+          try { await fetch(url); return false } catch { return true }
+        }, receiptUrl), true, 'Done revokes the download URL')
       }
       assert.deepEqual(errors, [])
       console.log('PASS', engine, name)

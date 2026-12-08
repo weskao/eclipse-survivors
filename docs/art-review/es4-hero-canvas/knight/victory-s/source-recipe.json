@@ -1,0 +1,125 @@
+{
+  "heroId": "knight",
+  "pose": "victory",
+  "direction": 2,
+  "scale": 0.229,
+  "referenceSha256": "01dcd87d2f1ae74c6b17e58486178c67e58061e041cfc7103cb2ef731cfc98b2",
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/victory-s/sources/knight-victory-s-native-1.png",
+      "sha256": "8125c59c8c7424618b1ae9cae11b25e3568a78b74475e62104319e45fe96bdfa"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/victory-s/sources/knight-victory-s-native-2.png",
+      "sha256": "806ae576c304d57f6bc0cb214e3d6e092830c712db72c0d53f8a0760522b4fa3"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        660,
+        660
+      ],
+      "anchor": [
+        336.46,
+        622
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        660,
+        0,
+        660,
+        660
+      ],
+      "anchor": [
+        297.46,
+        626
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        660,
+        660,
+        660
+      ],
+      "anchor": [
+        301.46,
+        627
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        660,
+        660,
+        660,
+        660
+      ],
+      "anchor": [
+        267.46,
+        647
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        660,
+        660
+      ],
+      "anchor": [
+        279.46,
+        623
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        660,
+        0,
+        660,
+        660
+      ],
+      "anchor": [
+        347.96,
+        617
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        660,
+        660,
+        660
+      ],
+      "anchor": [
+        325.46,
+        618
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        660,
+        660,
+        660,
+        660
+      ],
+      "anchor": [
+        335.46,
+        618
+      ]
+    }
+  ],
+  "outerAlphaFloor": 8,
+  "pageGutter": 2
+}

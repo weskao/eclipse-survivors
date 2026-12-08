@@ -9,12 +9,15 @@ const dimensions = value => Array.isArray(value) && value.length === 2 && value.
 const sameSize = (a, b) => a[0] === b[0] && a[1] === b[1]
 const label = value => typeof value === 'string' && value.trim().length > 0
 const kinds = set => Array.isArray(set) && set.every(label) && new Set(set).size === set.length
+const round = value => Number(value.toFixed(2))
 const timing = ['medianMs', 'p95Ms', 'maxMs', 'gapsOver50Ms']
 
 function valid(report) {
   return report && ['baseline', 'rig'].includes(report.mode) && label(report.hero) && label(report.runMode) &&
     dimensions(report.viewport) && Number.isFinite(report.dpr) && report.dpr > 0 &&
-    nonnegative(report.startRunSeconds) && Number.isFinite(report.elapsedMs) && report.elapsedMs >= 20_000 &&
+    nonnegative(report.startRunSeconds) && (!has(report, 'endRunSeconds') ||
+      nonnegative(report.endRunSeconds) && report.endRunSeconds >= report.startRunSeconds) &&
+    Number.isFinite(report.elapsedMs) && report.elapsedMs >= 20_000 &&
     count(report.frames) && report.frames > 0 && nonnegative(report.medianMs) && report.medianMs > 0 &&
     nonnegative(report.p95Ms) && nonnegative(report.maxMs) && report.medianMs <= report.p95Ms &&
     report.p95Ms <= report.maxMs && report.maxMs <= report.elapsedMs && count(report.gapsOver50Ms) &&
@@ -27,9 +30,30 @@ function validPixi(scene) {
     count(scene.biome) && count(scene.pixiPasses) && count(scene.canvasFallbacks)
 }
 
+const pixiOff = scene => validPixi(scene) && !scene.requested && !scene.pixiPasses && !scene.canvasFallbacks
+const samePixiScene = (a, b) => sameSize(a.backingSize,b.backingSize) && a.biome === b.biome
+
 const invalid = reason => ({ status:'not-comparable', reason, manualReviewRequired:true })
 const sort = values => [...values].sort()
 const only = (first, second) => sort([...first].filter(kind => !second.has(kind)))
+
+const windowOf = report => has(report, 'endRunSeconds') ? {
+  startSeconds: report.startRunSeconds,
+  endSeconds: report.endRunSeconds,
+  spanSeconds: round(report.endRunSeconds - report.startRunSeconds),
+} : null
+
+function compareBattleWindow(before, after) {
+  const baseline = windowOf(before), candidate = windowOf(after)
+  const battleWindow = {baseline, candidate}
+  if (!baseline || !candidate) return {status:'battle-span-unmeasured', battleWindow}
+  const deltaEndSeconds = round(candidate.endSeconds - baseline.endSeconds)
+  const deltaSpanSeconds = round(candidate.spanSeconds - baseline.spanSeconds)
+  return {
+    status: Math.abs(deltaEndSeconds) > 1 || Math.abs(deltaSpanSeconds) > 1 ? 'mismatched-battle-span' : 'comparable',
+    battleWindow:{...battleWindow,deltaEndSeconds,deltaSpanSeconds},
+  }
+}
 
 export function comparePhoneReports(baseline, candidate) {
   if (!valid(baseline) || !valid(candidate)) return invalid('A complete 20-second timing and living-art receipt is required for each run.')
@@ -49,23 +73,39 @@ export function comparePhoneReports(baseline, candidate) {
     onlyBaseline: only(allBefore, allAfter), onlyCandidate: only(allAfter, allBefore),
   }
   const result = {
-    status:'comparable', manualReviewRequired:true,
-    delta:Object.fromEntries(timing.map(key => [key, Number((candidate[key] - baseline[key]).toFixed(2))])),
+    ...compareBattleWindow(baseline,candidate), manualReviewRequired:true,
+    delta:Object.fromEntries(timing.map(key => [key, round(candidate[key] - baseline[key])])),
     enemyCoverage,
   }
 
-  if (has(baseline,'pixiComparison') || has(candidate,'pixiComparison')) {
-    const a = baseline.pixiComparison, b = candidate.pixiComparison
-    if (baseline.mode !== candidate.mode || !validPixi(a) || !validPixi(b) ||
-        a.requested || !b.requested || a.pixiPasses || a.canvasFallbacks || !b.pixiPasses ||
-        !sameSize(a.backingSize,b.backingSize) || a.biome !== b.biome)
-      return invalid('Use matching stable backing size and biome, an off run, and an on run with actual Pixi passes.')
-    return {kind:'pixi', ...result, status:b.canvasFallbacks ? 'mixed-renderer' : 'comparable',
-      candidateScene:{pixiPasses:b.pixiPasses,canvasFallbacks:b.canvasFallbacks}}
+  const hasPixi = has(baseline,'pixiComparison') || has(candidate,'pixiComparison')
+  const a = baseline.pixiComparison, b = candidate.pixiComparison
+  if (baseline.mode === 'baseline' && candidate.mode === 'rig') {
+    if (hasPixi && (!pixiOff(a) || !pixiOff(b) || !samePixiScene(a,b)))
+      return invalid('For the rig pair, use either two plain reports or two verified Pixi-off reports with matching backing size and biome.')
+    if (before.native.length || !enemyCoverage.nativePaired.length)
+      return invalid('Use a baseline run and a rig run with at least one matching original-to-native enemy draw.')
+    return {kind:'rig', ...result}
   }
-  if (baseline.mode !== 'baseline' || candidate.mode !== 'rig' || before.native.length || !enemyCoverage.nativePaired.length)
-    return invalid('Use a baseline run and a rig run with at least one matching original-to-native enemy draw.')
-  return {kind:'rig', ...result}
+  if (hasPixi) {
+    if (baseline.mode !== candidate.mode || !pixiOff(a) || !validPixi(b) ||
+        !b.requested || !b.pixiPasses || !samePixiScene(a,b))
+      return invalid('Use matching stable backing size and biome, an off run, and an on run with actual Pixi passes.')
+    const sources = (report, kind) => ['native','original'].filter(source => report[source].includes(kind))
+    const sourceMismatches = sort(new Set([...allBefore, ...allAfter])).flatMap(kind => {
+      const baseline = sources(before, kind), candidate = sources(after, kind)
+      return baseline.join() === candidate.join() ? [] : [{kind, baseline, candidate}]
+    })
+    const status = b.canvasFallbacks ? 'mixed-renderer'
+      : sourceMismatches.length ? 'mismatched-art'
+      : !enemyCoverage.common.length ? 'no-battle-coverage' : result.status
+    return {kind:'pixi', ...result, status,
+      sourceMismatches, candidateScene:{pixiPasses:b.pixiPasses,canvasFallbacks:b.canvasFallbacks},
+      ...(!enemyCoverage.common.length && {
+        battleCoverageNote:'Record both runs with at least one common living enemy drawn during the sample.',
+      })}
+  }
+  return invalid('Use a baseline run and a rig run with at least one matching original-to-native enemy draw.')
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

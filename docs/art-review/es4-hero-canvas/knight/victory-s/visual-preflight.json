@@ -1,0 +1,163 @@
+{
+  "stockRevision": "0ad6e33269101d54ae6c75c5d70638e60dff4c4f",
+  "stockReferenceKind": "ordinary-Battle stock idle paint with DEV candidate images blocked",
+  "canonicalStockFile": "src/assets/knight.webp",
+  "canonicalStockSHA256": "01dcd87d2f1ae74c6b17e58486178c67e58061e041cfc7103cb2ef731cfc98b2",
+  "stockBodyBoundsCss": [
+    541,
+    294,
+    655,
+    428
+  ],
+  "stockActorOriginCss": [
+    600,
+    424
+  ],
+  "stockBootBaselineCss": 428,
+  "stockPlantedToeOffsetCss": 26.0,
+  "stockBattlePngSHA256": "21029dd81c33d7626b4a012ad4cc85253afeb0849c130760061bbdd4558d9bb9",
+  "stockBodyPngSHA256": "9214a1d03caba9b1818d59f48535098010558a47ef5c90238af5655c81898fda",
+  "inputImageSHA256": [
+    "8aa82184b2be917a8716ce2971875db0c232248a032ece3e517a09e213474673",
+    "9c074ebd244001e11d08c48e3a2fd8733718c562be11d04b20d386578abc4754"
+  ],
+  "uniformScale": 0.229,
+  "frames": [
+    {
+      "frame": 0,
+      "sourceBounds": [
+        37,
+        14,
+        580,
+        599
+      ],
+      "sourceCrownRow": 14,
+      "plantedRow": 599,
+      "plantedToeMedian": 429.0,
+      "anchor": [
+        336.46,
+        622
+      ],
+      "cssBodyHeight": 133.965
+    },
+    {
+      "frame": 1,
+      "sourceBounds": [
+        733,
+        7,
+        1204,
+        599
+      ],
+      "sourceCrownRow": 7,
+      "plantedRow": 599,
+      "plantedToeMedian": 1050.0,
+      "anchor": [
+        297.46,
+        626
+      ],
+      "cssBodyHeight": 135.568
+    },
+    {
+      "frame": 2,
+      "sourceBounds": [
+        93,
+        638,
+        592,
+        1232
+      ],
+      "sourceCrownRow": 638,
+      "plantedRow": 1232,
+      "plantedToeMedian": 428.0,
+      "anchor": [
+        301.46,
+        627
+      ],
+      "cssBodyHeight": 136.026
+    },
+    {
+      "frame": 3,
+      "sourceBounds": [
+        791,
+        598,
+        1219,
+        1232
+      ],
+      "sourceCrownRow": 646,
+      "plantedRow": 1232,
+      "plantedToeMedian": 1056.0,
+      "anchor": [
+        267.46,
+        647
+      ],
+      "cssBodyHeight": 134.194
+    },
+    {
+      "frame": 4,
+      "sourceBounds": [
+        127,
+        16,
+        568,
+        603
+      ],
+      "sourceCrownRow": 27,
+      "plantedRow": 603,
+      "plantedToeMedian": 411.0,
+      "anchor": [
+        279.46,
+        623
+      ],
+      "cssBodyHeight": 131.904
+    },
+    {
+      "frame": 5,
+      "sourceBounds": [
+        641,
+        28,
+        1212,
+        603
+      ],
+      "sourceCrownRow": 28,
+      "plantedRow": 603,
+      "plantedToeMedian": 1058.5,
+      "anchor": [
+        347.96,
+        617
+      ],
+      "cssBodyHeight": 131.675
+    },
+    {
+      "frame": 6,
+      "sourceBounds": [
+        47,
+        660,
+        568,
+        1236
+      ],
+      "sourceCrownRow": 660,
+      "plantedRow": 1236,
+      "plantedToeMedian": 417.0,
+      "anchor": [
+        325.46,
+        618
+      ],
+      "cssBodyHeight": 131.904
+    },
+    {
+      "frame": 7,
+      "sourceBounds": [
+        665,
+        660,
+        1214,
+        1236
+      ],
+      "sourceCrownRow": 660,
+      "plantedRow": 1236,
+      "plantedToeMedian": 1059.0,
+      "anchor": [
+        335.46,
+        618
+      ],
+      "cssBodyHeight": 131.904
+    }
+  ]
+}

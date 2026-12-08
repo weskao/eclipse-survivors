@@ -9,65 +9,177 @@ import { createFakeCtx } from './fakes'
 const roster = ['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'] as const
 const runners = ['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'] as const
 const paths = [
+  ['ranger', 'idle', 'se', 1, 8] as const,
+  ['ranger', 'idle', 'ne', 7, 8] as const,
+  ['ranger', 'run', 'w', 4, 10] as const,
+  ['spirit-summoner', 'run', 'w', 4, 10] as const,
+  ['spirit-summoner', 'idle', 'n', 6, 8] as const,
+  ['crimson-paladin', 'idle', 'n', 6, 8] as const,
+  ['shadowblade', 'run', 'ne', 7, 10] as const,
+  ['crimson-paladin', 'run', 'sw', 3, 10] as const,
+  ['spirit-summoner', 'q', 'e', 0, 12] as const,
+  ['ranger', 'run', 'se', 1, 10] as const,
+  ['crimson-paladin', 'q', 'ne', 7, 12] as const,
+  ['wizard', 'run', 'w', 4, 10] as const,
+  ['knight', 'run', 'se', 1, 10] as const,
+  ['crimson-paladin', 'run', 'n', 6, 10] as const,
+  ['spirit-summoner', 'run', 'e', 0, 10] as const,
+  ['wizard', 'run', 'sw', 3, 10] as const,
   ...roster.map(hero => [hero, 'idle', 's', 2, 8] as const),
+  ['knight', 'idle', 'e', 0, 8] as const,
+  ['knight', 'idle', 'w', 4, 8] as const,
+  ['knight', 'idle', 'se', 1, 8] as const,
+  ['ranger', 'idle', 'e', 0, 8] as const,
+  ['crimson-paladin', 'idle', 'e', 0, 8] as const,
+  ['shadowblade', 'idle', 'e', 0, 8] as const,
+  ['shadowblade', 'idle', 'se', 1, 8] as const,
+  ['shadowblade', 'idle', 'n', 6, 8] as const,
+  ['knight', 'idle', 'n', 6, 8] as const,
+  ['ranger', 'idle', 'n', 6, 8] as const,
+  ['ranger', 'idle', 'w', 4, 8] as const,
+  ['crimson-paladin', 'idle', 'se', 1, 8] as const,
+  ['spirit-summoner', 'idle', 'e', 0, 8] as const,
+  ['spirit-summoner', 'idle', 'se', 1, 8] as const,
+  ['wizard', 'idle', 'e', 0, 8] as const,
+  ['wizard', 'idle', 'se', 1, 8] as const,
+  ['wizard', 'idle', 'n', 6, 8] as const,
   ...runners.map(hero => [hero, 'run', 's', 2, 10] as const),
+  ['knight', 'run', 'e', 0, 10] as const,
+  ['knight', 'run', 'w', 4, 10] as const,
+  ['ranger', 'run', 'e', 0, 10] as const,
+  ['crimson-paladin', 'run', 'e', 0, 10] as const,
+  ['wizard', 'run', 'e', 0, 10] as const,
+  ['spirit-summoner', 'run', 'sw', 3, 10] as const,
   ['shadowblade', 'run', 'e', 0, 10] as const,
+  ['shadowblade', 'run', 'n', 6, 10] as const,
+  ['shadowblade', 'run', 'nw', 5, 10] as const,
   ['knight', 'hurt', 's', 2, 4] as const,
   ['knight', 'hurt', 'se', 1, 4] as const,
   ['knight', 'hurt', 'e', 0, 4] as const,
+  ['knight', 'hurt', 'n', 6, 4] as const,
+  ['knight', 'hurt', 'ne', 7, 4] as const,
+  ['knight', 'hurt', 'nw', 5, 4] as const,
+  ['knight', 'hurt', 'w', 4, 4] as const,
+  ['knight', 'hurt', 'sw', 3, 4] as const,
   ['knight', 'dash', 's', 2, 6] as const,
   ['knight', 'dash', 'se', 1, 6] as const,
   ['knight', 'dash', 'e', 0, 6] as const,
   ['knight', 'dash', 'sw', 3, 6] as const,
   ['knight', 'dash', 'w', 4, 6] as const,
   ['knight', 'dash', 'nw', 5, 6] as const,
+  ['knight', 'dash', 'n', 6, 6] as const,
+  ['knight', 'dash', 'ne', 7, 6] as const,
   ['wizard', 'hurt', 's', 2, 4] as const,
   ['wizard', 'hurt', 'se', 1, 4] as const,
   ['wizard', 'hurt', 'e', 0, 4] as const,
+  ['wizard', 'hurt', 'n', 6, 4] as const,
+  ['wizard', 'hurt', 'ne', 7, 4] as const,
+  ['wizard', 'hurt', 'nw', 5, 4] as const,
+  ['wizard', 'hurt', 'w', 4, 4] as const,
+  ['wizard', 'hurt', 'sw', 3, 4] as const,
   ['wizard', 'dash', 's', 2, 6] as const,
   ['wizard', 'dash', 'se', 1, 6] as const,
   ['wizard', 'dash', 'e', 0, 6] as const,
   ['wizard', 'dash', 'sw', 3, 6] as const,
   ['wizard', 'dash', 'w', 4, 6] as const,
   ['wizard', 'dash', 'nw', 5, 6] as const,
+  ['wizard', 'dash', 'n', 6, 6] as const,
+  ['wizard', 'dash', 'ne', 7, 6] as const,
   ['ranger', 'hurt', 's', 2, 4] as const,
   ['ranger', 'hurt', 'se', 1, 4] as const,
   ['ranger', 'hurt', 'e', 0, 4] as const,
+  ['ranger', 'hurt', 'n', 6, 4] as const,
+  ['ranger', 'hurt', 'ne', 7, 4] as const,
+  ['ranger', 'hurt', 'nw', 5, 4] as const,
+  ['ranger', 'hurt', 'w', 4, 4] as const,
+  ['ranger', 'hurt', 'sw', 3, 4] as const,
   ['ranger', 'dash', 's', 2, 6] as const,
   ['ranger', 'dash', 'se', 1, 6] as const,
   ['ranger', 'dash', 'e', 0, 6] as const,
   ['ranger', 'dash', 'sw', 3, 6] as const,
   ['ranger', 'dash', 'w', 4, 6] as const,
   ['ranger', 'dash', 'nw', 5, 6] as const,
+  ['ranger', 'dash', 'n', 6, 6] as const,
+  ['ranger', 'dash', 'ne', 7, 6] as const,
   ['shadowblade', 'hurt', 'se', 1, 4] as const,
   ['shadowblade', 'hurt', 's', 2, 4] as const,
   ['shadowblade', 'hurt', 'e', 0, 4] as const,
+  ['shadowblade', 'hurt', 'n', 6, 4] as const,
+  ['shadowblade', 'hurt', 'ne', 7, 4] as const,
+  ['shadowblade', 'hurt', 'nw', 5, 4] as const,
+  ['shadowblade', 'hurt', 'w', 4, 4] as const,
+  ['shadowblade', 'hurt', 'sw', 3, 4] as const,
   ['shadowblade', 'dash', 's', 2, 6] as const,
   ['shadowblade', 'dash', 'se', 1, 6] as const,
   ['shadowblade', 'dash', 'e', 0, 6] as const,
   ['shadowblade', 'dash', 'sw', 3, 6] as const,
   ['shadowblade', 'dash', 'w', 4, 6] as const,
+  ['shadowblade', 'dash', 'nw', 5, 6] as const,
+  ['shadowblade', 'dash', 'n', 6, 6] as const,
+  ['shadowblade', 'dash', 'ne', 7, 6] as const,
   ['crimson-paladin', 'hurt', 'se', 1, 4] as const,
   ['crimson-paladin', 'hurt', 's', 2, 4] as const,
   ['crimson-paladin', 'hurt', 'e', 0, 4] as const,
+  ['crimson-paladin', 'hurt', 'n', 6, 4] as const,
+  ['crimson-paladin', 'hurt', 'ne', 7, 4] as const,
+  ['crimson-paladin', 'hurt', 'sw', 3, 4] as const,
+  ['crimson-paladin', 'hurt', 'w', 4, 4] as const,
+  ['crimson-paladin', 'hurt', 'nw', 5, 4] as const,
   ['spirit-summoner', 'hurt', 'se', 1, 4] as const,
   ['spirit-summoner', 'hurt', 's', 2, 4] as const,
   ['spirit-summoner', 'hurt', 'e', 0, 4] as const,
+  ['spirit-summoner', 'hurt', 'n', 6, 4] as const,
+  ['spirit-summoner', 'hurt', 'ne', 7, 4] as const,
+  ['spirit-summoner', 'hurt', 'nw', 5, 4] as const,
+  ['spirit-summoner', 'hurt', 'w', 4, 4] as const,
+  ['spirit-summoner', 'hurt', 'sw', 3, 4] as const,
   ['spirit-summoner', 'dash', 's', 2, 6] as const,
   ['spirit-summoner', 'dash', 'se', 1, 6] as const,
   ['spirit-summoner', 'dash', 'e', 0, 6] as const,
   ['spirit-summoner', 'dash', 'sw', 3, 6] as const,
   ['spirit-summoner', 'dash', 'w', 4, 6] as const,
+  ['spirit-summoner', 'dash', 'nw', 5, 6] as const,
+  ['spirit-summoner', 'dash', 'n', 6, 6] as const,
+  ['spirit-summoner', 'dash', 'ne', 7, 6] as const,
   ['crimson-paladin', 'q', 'e', 0, 12] as const,
   ['knight', 'q', 'e', 0, 12] as const,
   ['wizard', 'q', 'e', 0, 12] as const,
+  ['ranger', 'q', 's', 2, 12] as const,
+  ['spirit-summoner', 'q', 's', 2, 12] as const,
+  ['crimson-paladin', 'q', 's', 2, 12] as const,
+  ['crimson-paladin', 'q', 'se', 1, 12] as const,
+  ['crimson-paladin', 'q', 'w', 4, 12] as const,
+  ['shadowblade', 'q', 's', 2, 12] as const,
   ['crimson-paladin', 'dash', 's', 2, 6] as const,
   ['crimson-paladin', 'dash', 'se', 1, 6] as const,
   ['crimson-paladin', 'dash', 'e', 0, 6] as const,
   ['crimson-paladin', 'dash', 'sw', 3, 6] as const,
   ['crimson-paladin', 'dash', 'w', 4, 6] as const,
   ['crimson-paladin', 'dash', 'nw', 5, 6] as const,
+  ['crimson-paladin', 'dash', 'n', 6, 6] as const,
+  ['crimson-paladin', 'dash', 'ne', 7, 6] as const,
 ]
+
+const basicPaths = [
+  ['spirit-summoner', 's', 2, 'src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp'],
+  ['knight', 's', 2, 'src/assets/knight.webp'],
+  ['knight', 'e', 0, 'src/assets/knight.webp'],
+  ['ranger', 'e', 0, 'src/assets/ranger.webp'],
+  ['ranger', 's', 2, 'src/assets/ranger.webp'],
+  ['shadowblade', 'e', 0, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
+  ['wizard', 's', 2, 'src/assets/wizard.webp'],
+  ['crimson-paladin', 'w', 4, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
+] as const
+
+const terminalPaths = [
+  ['knight', 'victory', 's', 2, 'src/assets/knight.webp'],
+  ['wizard', 'death', 'se', 1, 'src/assets/wizard.webp'],
+  ['spirit-summoner', 'death', 'se', 1, 'src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp'],
+  ['wizard', 'death', 'nw', 5, 'src/assets/wizard.webp'],
+  ['shadowblade', 'death', 'se', 1, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
+  ['wizard', 'death', 'ne', 7, 'src/assets/wizard.webp'],
+  ['wizard', 'death', 's', 2, 'src/assets/wizard.webp'],
+] as const
 
 function sha(file: Buffer) {
   return createHash('sha256').update(file).digest('hex')
@@ -77,8 +189,9 @@ describe('authored Canvas Battle source manifests', () => {
   it('binds every committed native pack to an explicit ordinary Battle fixture', () => {
     const base = 'docs/art-review/es4-hero-canvas'
     const fixturePaths = new Set(paths.map(([hero, pose, slug]) => `${hero}/${pose}-${slug}`))
-    fixturePaths.add('knight/basic-s') // live cooldown and recovery use the dedicated test below
-    expect(fixturePaths.size).toBe(paths.length + 1)
+    for (const [hero, slug] of basicPaths) fixturePaths.add(`${hero}/basic-${slug}`)
+    for (const [hero, pose, slug] of terminalPaths) fixturePaths.add(`${hero}/${pose}-${slug}`)
+    expect(fixturePaths.size).toBe(paths.length + basicPaths.length + terminalPaths.length)
     const packs = readdirSync(base, { withFileTypes: true }).filter(entry => entry.isDirectory())
       .flatMap(hero => readdirSync(`${base}/${hero.name}`, { withFileTypes: true })
         .filter(action => action.isDirectory() && existsSync(`${base}/${hero.name}/${action.name}/manifest.json`))
@@ -86,10 +199,10 @@ describe('authored Canvas Battle source manifests', () => {
     expect(new Set(packs)).toEqual(fixturePaths)
   })
 
-  it('checks every byte-bound Knight South basic crop under the shared main budget', async () => {
-    const root = '/docs/art-review/es4-hero-canvas/knight/basic-s/'
+  it.each(basicPaths)('checks %s %s exact basic crops under the shared main budget', async (hero, slug, direction, originalArt) => {
+    const root = `/docs/art-review/es4-hero-canvas/${hero}/basic-${slug}/`
     const index = JSON.parse(readFileSync('.' + root + 'manifest.json', 'utf8'))
-    expect(index.canonicalBattleArtSHA256).toBe(sha(readFileSync('src/assets/knight.webp')))
+    expect(index.canonicalBattleArtSHA256).toBe(sha(readFileSync(originalArt)))
     expect(index.decodedRGBABytes).toBeLessThanOrEqual(12 * 1024 ** 2)
     const loadPage = vi.fn(async (url: string) => {
       const page = index.pages.find((page: { file: string }) => url === root + page.file)
@@ -103,17 +216,65 @@ describe('authored Canvas Battle source manifests', () => {
     }, loadPage })
     const { ctx } = createFakeCtx()
     const painted = vi.spyOn(ctx, 'drawImage')
-    const idle: HeroAnimation = { pose: 'idle', direction: 2, frame: 0, count: 8, phase: 0, reducedMotion: false }
-    const prep = (remaining: number) => review.draw(ctx, 'knight', idle, 0, 0, false, 2, undefined, undefined,
+    const idle: HeroAnimation = { pose: 'idle', direction, frame: 0, count: 8, phase: 0, reducedMotion: false }
+    const prep = (remaining: number) => review.draw(ctx, hero, idle, 0, 0, false, direction, undefined, undefined,
       { stage: 'prep', remaining })
     expect(prep(.25)).toBe(false)
     await vi.waitFor(() => expect(loadPage).toHaveBeenCalledTimes(index.pages.length))
     for (const r of [.142, .105, .067, .028]) expect(prep(r)).toBe(true)
     for (let i = 0; i < 8; i++) {
-      expect(review.draw(ctx, 'knight', { ...idle, pose: 'attack' }, 0, 0, false, 2, undefined, undefined,
+      expect(review.draw(ctx, hero, { ...idle, pose: hero === 'wizard' || hero === 'spirit-summoner' ? 'cast' : 'attack' }, 0, 0, false, direction, undefined, undefined,
         { stage: 'strike', remaining: .29 * (1 - (i + .5) / 8) })).toBe(true)
     }
     expect(painted.mock.calls.map(args => args.slice(1, 5))).toEqual(index.frames.map((f: { rect: number[] }) => f.rect))
+  })
+
+  it.each(terminalPaths)('loads every byte-bound %s %s %s cel only for the matching outcome', async (hero, terminalPose, slug, direction, originalArt) => {
+    const root = `/docs/art-review/es4-hero-canvas/${hero}/${terminalPose}-${slug}/`
+    const index = JSON.parse(readFileSync('.' + root + 'manifest.json', 'utf8'))
+    expect(index.frames).toHaveLength(8)
+    expect(index.direction).toBe(direction)
+    expect(index.canonicalBattleArtSHA256).toBe(sha(readFileSync(originalArt)))
+    expect(index.decodedRGBABytes).toBeLessThanOrEqual(12 * 1024 ** 2)
+    const loadManifest = vi.fn(async (url: string) => {
+      expect(url).toBe(root + 'manifest.json')
+      return index
+    })
+    const review = createHeroCanvasReview({
+      loadManifest,
+      async loadPage(url) {
+        const page = index.pages.find((page: { file: string }) => url === root + page.file)
+        expect(page).toBeDefined()
+        expect(sha(readFileSync('.' + url))).toBe(page.sha256)
+        return { complete: true, src: url, naturalWidth: page.width, naturalHeight: page.height } as HTMLImageElement
+      },
+    })
+    // West, and the other outcome, can legitimately be registered too.
+    // Invalid input must request nothing without assuming missing artwork.
+    expect(review.prepareTerminal?.(hero, terminalPose, -1)).toBeUndefined()
+    expect(review.prepareTerminal?.(hero, terminalPose, 8)).toBeUndefined()
+    expect(loadManifest).not.toHaveBeenCalled()
+    const ready = review.prepareTerminal?.(hero, terminalPose, direction)
+    expect(ready).toBeTypeOf('function')
+    await vi.waitFor(() => expect(ready?.()).toBe('ready'))
+    const { ctx } = createFakeCtx()
+    const paint = vi.spyOn(ctx, 'drawImage')
+    const pose: HeroAnimation = { pose: terminalPose, direction, frame: 0, count: 8, phase: 0, reducedMotion: false }
+    expect(review.draw(ctx, hero, pose, 0, 0)).toBe(false)
+    expect(review.draw(ctx, hero, { ...pose, direction: (direction + 1) % 8, authoredTerminal: true }, 0, 0)).toBe(false)
+    expect(review.draw(ctx, hero, { ...pose, pose: terminalPose === 'death' ? 'victory' : 'death',
+      authoredTerminal: true }, 0, 0)).toBe(false)
+    expect(loadManifest).toHaveBeenCalledTimes(1)
+    for (let frame = 0; frame < 8; frame++) {
+      paint.mockClear()
+      expect(review.draw(ctx, hero, { ...pose, frame, authoredTerminal: true }, 0, 0)).toBe(true)
+      const { page, rect, anchor } = index.frames[frame], k = index.scale
+      expect(paint).toHaveBeenCalledTimes(1)
+      expect(paint.mock.calls[0]?.[0]).toMatchObject({ src: root + index.pages[page].file })
+      expect(paint.mock.calls[0]?.slice(1)).toEqual([...rect, -anchor[0] * k, 4 - anchor[1] * k, rect[2] * k, rect[3] * k])
+    }
+    review.clear()
+    expect(ready?.()).toBe('unavailable')
   })
 
   it.each(paths)('%s %s %s loads every exact crop from the committed review pack',
@@ -143,10 +304,11 @@ describe('authored Canvas Battle source manifests', () => {
       const paint = vi.spyOn(ctx, 'drawImage')
       const motion: HeroAnimation = { pose: pose === 'q' ? 'cast' : pose, direction, frame: 0, count, phase: 0,
         reducedMotion: false, special: pose === 'q' }
-      const otherDirection = pose === 'dash' ? 6 : pose === 'hurt' ? 4 : direction === 1 ? 2 : 1
+      const otherDirection = direction === 1 ? 2 : 1
       const dashDirection = pose === 'dash' ? direction : undefined
+      // The pose-facing alone never starts an exact dash or hurt; supply actual travel or impact separately.
       expect(review.draw(ctx, hero, { ...motion, direction: otherDirection }, 0, 0, false,
-        otherDirection, pose === 'hurt' ? 0 : undefined, pose === 'dash' ? otherDirection : undefined)).toBe(false)
+        otherDirection)).toBe(false)
       // A different actual reaction must not begin in the middle of this one.
       if (pose === 'hurt') review.clear()
       await vi.waitFor(() => {

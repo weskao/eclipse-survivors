@@ -5,7 +5,14 @@ export type TerminalPose = 'death' | 'victory'
 export type TerminalReadiness = () => 'loading' | 'ready' | 'unavailable'
 
 const CEL_COUNT = 8
-const MAX_LOAD_MS = 180
+// Only a registered exact result may wait for its cold native frames. A
+// sudden real defeat can turn the actor on its final few ticks. Give that
+// exact source a little more room without holding an unregistered result.
+const MAX_LOAD_MS: Record<TerminalPose, number> = { death: 500, victory: 300 }
+// Keep a visible sequence alive through one ordinary rendering hitch.
+// Hidden/replaced views still fail open, and the absolute ceiling is unchanged.
+const MAX_DRAW_GAP_MS = 430
+const MAX_OVERRUN_MS = 600
 const DURATION_MS: Record<TerminalPose, number> = { death: 800, victory: 1200 }
 
 interface Pending {
@@ -15,6 +22,7 @@ interface Pending {
   readonly readiness: TerminalReadiness
   queuedAt?: number
   startedAt?: number
+  lastPaintAt?: number
   previous?: number
   painted?: boolean
 }
@@ -48,7 +56,7 @@ export function createHeroTerminalPresentation() {
       pending.queuedAt ??= now
       const ready = readiness()
       if (ready === 'unavailable' || previous !== undefined && (!pending.painted || ready !== 'ready') ||
-          (previous === undefined && now - pending.queuedAt >= MAX_LOAD_MS)) {
+          (previous === undefined && now - pending.queuedAt >= MAX_LOAD_MS[pose])) {
         clear()
         return false
       }
@@ -56,18 +64,21 @@ export function createHeroTerminalPresentation() {
       // Begin at the first frame only, after all exact pages are decoded.
       pending.startedAt ??= now
       const elapsed = now - pending.startedAt
-      if (elapsed < 0 || elapsed >= DURATION_MS[pose]) {
+      const duration = DURATION_MS[pose]
+      const gap = now - (pending.lastPaintAt ?? now)
+      if (elapsed < 0 || gap < 0 || gap > MAX_DRAW_GAP_MS ||
+          elapsed >= duration + MAX_OVERRUN_MS ||
+          elapsed >= duration && previous === CEL_COUNT - 1) {
         clear()
         return false
       }
-      const phase = elapsed / DURATION_MS[pose]
-      const frame = Math.min(CEL_COUNT - 1, Math.floor(phase * CEL_COUNT))
-      // If a stalled tab misses a cel, release the result instead of stretching
-      // or restarting the animation after the terminal outcome is already final.
-      if (previous !== undefined && frame > previous + 1) {
-        clear()
-        return false
-      }
+      const preferred = Math.min(CEL_COUNT - 1, Math.floor(elapsed / duration * CEL_COUNT))
+      // Keep the normal wall-clock rhythm when possible. For a temporarily
+      // slow foreground display, don't silently skip authored cels. A
+      // suspended viewport and the hard upper result deadline still fail open.
+      const frame = previous === undefined ? 0 : Math.min(preferred, previous + 1)
+      const phase = Math.min(elapsed / duration, (frame + .9999) / CEL_COUNT)
+      pending.lastPaintAt = now
       pending.previous = frame
       pending.painted = false
       sample = { pose, direction, frame, count: CEL_COUNT, phase, reducedMotion: false, authoredTerminal: true }

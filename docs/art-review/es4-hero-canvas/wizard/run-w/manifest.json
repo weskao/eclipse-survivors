@@ -1,0 +1,346 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "wizard",
+  "pose": "run",
+  "direction": 4,
+  "scale": 0.308,
+  "canonicalBattleArtSHA256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+  "decodedRGBABytes": 6472448,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 696,
+      "height": 449,
+      "sha256": "3bca983f35d8d4a5eaefc90e6938d8e6621a9512e530d92840415062751b45d8"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 703,
+      "height": 453,
+      "sha256": "f0621a41d1e33e3bdb24700a12d0f157d2d63d8a65cfa33cd7194c0cf3eb1e0e"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 734,
+      "height": 458,
+      "sha256": "61276ff7130ed2c750e0064f97b42584bed4753563d3b0cbf82a236c5d5374b6"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 685,
+      "height": 457,
+      "sha256": "b6dffd52172e07988dea2229feda69dacf5c2e00e0910a432b0f527c933b4360"
+    },
+    {
+      "file": "page-4.webp",
+      "width": 756,
+      "height": 447,
+      "sha256": "69b72c8c7c69354d8ce8dff74171720ffc8da07b235968bed63fe7283a68611f"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        364,
+        443
+      ],
+      "anchor": [
+        166,
+        442
+      ],
+      "provenance": {
+        "sourceFile": "wizard-west-run-a-original.png",
+        "sourceSHA256": "575efebc0168fdf3ae63480795f656eda2162dd1af4decd34e11eb58142b0584",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          87,
+          20,
+          364,
+          443
+        ],
+        "paintedSHA256": "ef5675503e6992e455aeed84e0a51e2dad76f95f83455b7619dd759f1a0b61c3"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        368,
+        2,
+        326,
+        445
+      ],
+      "anchor": [
+        139,
+        444
+      ],
+      "provenance": {
+        "sourceFile": "wizard-west-run-a-original.png",
+        "sourceSHA256": "575efebc0168fdf3ae63480795f656eda2162dd1af4decd34e11eb58142b0584",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          627,
+          20,
+          326,
+          445
+        ],
+        "paintedSHA256": "586aff57de3dec6d7d175a97a01f17f3d17679b380dedc9ecfa21e26ccf8af33"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        328,
+        448
+      ],
+      "anchor": [
+        138,
+        446
+      ],
+      "provenance": {
+        "sourceFile": "wizard-west-run-a-original.png",
+        "sourceSHA256": "575efebc0168fdf3ae63480795f656eda2162dd1af4decd34e11eb58142b0584",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1139,
+          19,
+          328,
+          448
+        ],
+        "paintedSHA256": "bbad66acc9414423d66650a4f7c26ac600cc206619a22a4a8aa8f9c23ca98230"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        332,
+        2,
+        369,
+        449
+      ],
+      "anchor": [
+        174,
+        448
+      ],
+      "provenance": {
+        "sourceFile": "wizard-west-run-a-original.png",
+        "sourceSHA256": "575efebc0168fdf3ae63480795f656eda2162dd1af4decd34e11eb58142b0584",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          80,
+          533,
+          369,
+          449
+        ],
+        "paintedSHA256": "f2930a6e5d1f6c05c151d4d9d1712faba2f497da8de86f1ec551603024520ea2"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        359,
+        401
+      ],
+      "anchor": [
+        158,
+        431
+      ],
+      "provenance": {
+        "sourceFile": "wizard-west-run-a-original.png",
+        "sourceSHA256": "575efebc0168fdf3ae63480795f656eda2162dd1af4decd34e11eb58142b0584",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          614,
+          532,
+          359,
+          401
+        ],
+        "paintedSHA256": "2dd325eb58c3765aaafcdf3f89f7a348290d821ac552c097874812fad99853a3"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        363,
+        2,
+        369,
+        454
+      ],
+      "anchor": [
+        157,
+        452
+      ],
+      "provenance": {
+        "sourceFile": "wizard-west-run-b-original.png",
+        "sourceSHA256": "3d2fcdb9db297d3f803dd13511a378505a17a5d862068ebf6c75a35fac1368ae",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          91,
+          18,
+          369,
+          454
+        ],
+        "paintedSHA256": "4ec9d9dddfe798628a421c957c3f39de2049e3665340d624346f5774eaa6a2f0"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        338,
+        453
+      ],
+      "anchor": [
+        143,
+        452
+      ],
+      "provenance": {
+        "sourceFile": "wizard-west-run-b-original.png",
+        "sourceSHA256": "3d2fcdb9db297d3f803dd13511a378505a17a5d862068ebf6c75a35fac1368ae",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          619,
+          18,
+          338,
+          453
+        ],
+        "paintedSHA256": "8782b9e7bce12a6b3d5057fa8532cf4b344ba216dcf0f4bfc55aab6a9b38f006"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        342,
+        2,
+        341,
+        450
+      ],
+      "anchor": [
+        142,
+        448
+      ],
+      "provenance": {
+        "sourceFile": "wizard-west-run-b-original.png",
+        "sourceSHA256": "3d2fcdb9db297d3f803dd13511a378505a17a5d862068ebf6c75a35fac1368ae",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1131,
+          18,
+          341,
+          450
+        ],
+        "paintedSHA256": "9df8b636b9bceabbb16b508b32c59917614a36f4f301cb642f6565db12a44332"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        2,
+        2,
+        383,
+        443
+      ],
+      "anchor": [
+        179,
+        443
+      ],
+      "provenance": {
+        "sourceFile": "wizard-west-run-b-original.png",
+        "sourceSHA256": "3d2fcdb9db297d3f803dd13511a378505a17a5d862068ebf6c75a35fac1368ae",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          71,
+          529,
+          383,
+          443
+        ],
+        "paintedSHA256": "b26b4280b9509b237ee40055e07feea1a703d3c71b69a7680847262570e2b197"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        387,
+        2,
+        367,
+        433
+      ],
+      "anchor": [
+        166,
+        445
+      ],
+      "provenance": {
+        "sourceFile": "wizard-west-run-b-original.png",
+        "sourceSHA256": "3d2fcdb9db297d3f803dd13511a378505a17a5d862068ebf6c75a35fac1368ae",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          598,
+          529,
+          367,
+          433
+        ],
+        "paintedSHA256": "7ae4f5396c9dfb151f1eaaec386fb39013b08e7a1cb64cc09f1466726cfece3d"
+      }
+    }
+  ]
+}

@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "spirit-summoner",
+  "pose": "death",
+  "direction": 1,
+  "scale": 0.211,
+  "canonicalBattleArtSHA256": "97fc013924c35f5a7157f0cf1cf3b6ecf6f0340fa4e2063e63de4354a7727e7c",
+  "decodedRGBABytes": 10134464,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 1040,
+      "height": 645,
+      "sha256": "d84bde13157199ea858d81a28c7cf2c1c574b864738fcf199b34d48dc938d42f"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 1085,
+      "height": 626,
+      "sha256": "906e2a886a283c94450c0fd6060643483034421c8137e625b42987e3eea7c3d1"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 1171,
+      "height": 541,
+      "sha256": "e0095a5d9100698301ccd313f1322433da78a9d1989780481d34bbe8fdd25e75"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 1209,
+      "height": 455,
+      "sha256": "beffd6805d12fb2da72136a5f962e4671375a1d45f7792d1869f45b60c15f87a"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        501,
+        575
+      ],
+      "anchor": [
+        252,
+        569
+      ],
+      "provenance": {
+        "sourceFile": "spirit-summoner-se-death-new-intermediates.png",
+        "sourceSHA256": "7bf68a5485a76cc6795c3be15938bd367eecb128e3091cbe5edccb996c5876b2",
+        "sourceCell": [
+          0,
+          0,
+          631,
+          623
+        ],
+        "sourceCrop": [
+          63,
+          11,
+          501,
+          575
+        ],
+        "paintedSHA256": "f56b8504384b5fcabc1473945ffdfb03b95b0b749dc3e51f1b52c054e0ff8351"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        505,
+        2,
+        533,
+        641
+      ],
+      "anchor": [
+        271,
+        634
+      ],
+      "provenance": {
+        "sourceFile": "death-se-4frames@3x.webp",
+        "sourceSHA256": "80320d5231c845dda2d556ac12889342719e0db17d21ff508bd6b185a202c97a",
+        "sourceCell": [
+          0,
+          0,
+          768,
+          768
+        ],
+        "sourceCrop": [
+          119,
+          66,
+          533,
+          641
+        ],
+        "paintedSHA256": "8b420d693ee0286a1be7c37fe524d321f9408ca1b6bc3e83d1d42f36ff0feac7"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        526,
+        537
+      ],
+      "anchor": [
+        279,
+        532
+      ],
+      "provenance": {
+        "sourceFile": "spirit-summoner-se-death-new-intermediates.png",
+        "sourceSHA256": "7bf68a5485a76cc6795c3be15938bd367eecb128e3091cbe5edccb996c5876b2",
+        "sourceCell": [
+          631,
+          0,
+          631,
+          623
+        ],
+        "sourceCrop": [
+          677,
+          35,
+          526,
+          537
+        ],
+        "paintedSHA256": "7c64577d433a4925f500c2583a56e2b94f35ec7a651a6ab5518c4876482f760a"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        530,
+        2,
+        553,
+        622
+      ],
+      "anchor": [
+        284,
+        616
+      ],
+      "provenance": {
+        "sourceFile": "death-se-4frames@3x.webp",
+        "sourceSHA256": "80320d5231c845dda2d556ac12889342719e0db17d21ff508bd6b185a202c97a",
+        "sourceCell": [
+          768,
+          0,
+          768,
+          768
+        ],
+        "sourceCrop": [
+          866,
+          84,
+          553,
+          622
+        ],
+        "paintedSHA256": "879e25ab84a92854bbc84808ad3334d902bb46ee67d0f901247b6511d3e7726c"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        561,
+        520
+      ],
+      "anchor": [
+        295,
+        514
+      ],
+      "provenance": {
+        "sourceFile": "spirit-summoner-se-death-new-intermediates.png",
+        "sourceSHA256": "7bf68a5485a76cc6795c3be15938bd367eecb128e3091cbe5edccb996c5876b2",
+        "sourceCell": [
+          0,
+          623,
+          631,
+          623
+        ],
+        "sourceCrop": [
+          27,
+          682,
+          561,
+          520
+        ],
+        "paintedSHA256": "bf1e5af8a5e3b240e73ee0271468a8efa645dc5d3e5ef2b8e490a7796e9e7bc9"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        565,
+        2,
+        604,
+        537
+      ],
+      "anchor": [
+        298,
+        531
+      ],
+      "provenance": {
+        "sourceFile": "death-se-4frames@3x.webp",
+        "sourceSHA256": "80320d5231c845dda2d556ac12889342719e0db17d21ff508bd6b185a202c97a",
+        "sourceCell": [
+          0,
+          768,
+          768,
+          768
+        ],
+        "sourceCrop": [
+          85,
+          937,
+          604,
+          537
+        ],
+        "paintedSHA256": "4e0436c2759a3bb3a3449234c6392098add7befcfad192bd99ed6d0d2bf4e310"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        577,
+        451
+      ],
+      "anchor": [
+        296,
+        445
+      ],
+      "provenance": {
+        "sourceFile": "spirit-summoner-se-death-new-intermediates.png",
+        "sourceSHA256": "7bf68a5485a76cc6795c3be15938bd367eecb128e3091cbe5edccb996c5876b2",
+        "sourceCell": [
+          631,
+          623,
+          631,
+          623
+        ],
+        "sourceCrop": [
+          666,
+          729,
+          577,
+          451
+        ],
+        "paintedSHA256": "80518c373e7e51b7edf34fcfee131f216a504345053d6f2939fa8f80c82d4ec0"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        581,
+        2,
+        626,
+        252
+      ],
+      "anchor": [
+        309,
+        244
+      ],
+      "provenance": {
+        "sourceFile": "death-se-4frames@3x.webp",
+        "sourceSHA256": "80320d5231c845dda2d556ac12889342719e0db17d21ff508bd6b185a202c97a",
+        "sourceCell": [
+          768,
+          768,
+          768,
+          768
+        ],
+        "sourceCrop": [
+          841,
+          1197,
+          626,
+          252
+        ],
+        "paintedSHA256": "4228cdb4d4479f773d1e40ad16bb033fc4c29e32b1356d428f237f16cf1d398a"
+      }
+    }
+  ]
+}

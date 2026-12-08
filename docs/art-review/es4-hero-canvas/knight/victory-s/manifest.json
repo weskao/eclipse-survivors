@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "knight",
+  "pose": "victory",
+  "direction": 2,
+  "scale": 0.229,
+  "canonicalBattleArtSHA256": "01dcd87d2f1ae74c6b17e58486178c67e58061e041cfc7103cb2ef731cfc98b2",
+  "decodedRGBABytes": 9715568,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 1020,
+      "height": 596,
+      "sha256": "aa94911931da80b13e4ca13fe0d616a154357508f5b532c81f48383f48aee582"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 933,
+      "height": 638,
+      "sha256": "c128d70b9086a007f4d7e8005c8dc4099cdd65ea36713805ba8daa2c2d4bbd55"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 1018,
+      "height": 591,
+      "sha256": "51a11db24e35659dd092783a65a8b57b6dbefc104a2a07083ef8531b9c94d1eb"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 1076,
+      "height": 580,
+      "sha256": "390a698a632ffb1f8db70b3fd57fff9a7326bd03a62f4fae1b05c927829bb936"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        543,
+        585
+      ],
+      "anchor": [
+        278.46,
+        585
+      ],
+      "provenance": {
+        "sourceFile": "knight-victory-s-native-1.png",
+        "sourceSHA256": "8125c59c8c7424618b1ae9cae11b25e3568a78b74475e62104319e45fe96bdfa",
+        "sourceCell": [
+          0,
+          0,
+          660,
+          660
+        ],
+        "sourceCrop": [
+          58,
+          37,
+          543,
+          585
+        ],
+        "paintedSHA256": "76e81fc8a1b255a16359fc992eed674ad8d0e01e4602ef953abd4b7d804ee719"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        547,
+        2,
+        471,
+        592
+      ],
+      "anchor": [
+        203.46,
+        592
+      ],
+      "provenance": {
+        "sourceFile": "knight-victory-s-native-1.png",
+        "sourceSHA256": "8125c59c8c7424618b1ae9cae11b25e3568a78b74475e62104319e45fe96bdfa",
+        "sourceCell": [
+          660,
+          0,
+          660,
+          660
+        ],
+        "sourceCrop": [
+          754,
+          34,
+          471,
+          592
+        ],
+        "paintedSHA256": "401068517ab23898b5bbdbd61dec26c15bf058bd6d11bf6e5aa71d739b8e216a"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        499,
+        594
+      ],
+      "anchor": [
+        221.46,
+        594
+      ],
+      "provenance": {
+        "sourceFile": "knight-victory-s-native-1.png",
+        "sourceSHA256": "8125c59c8c7424618b1ae9cae11b25e3568a78b74475e62104319e45fe96bdfa",
+        "sourceCell": [
+          0,
+          660,
+          660,
+          660
+        ],
+        "sourceCrop": [
+          80,
+          693,
+          499,
+          594
+        ],
+        "paintedSHA256": "a787c224a73a439b43589028daeb63178c74a124085674e436a14dbef60627dd"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        503,
+        2,
+        428,
+        634
+      ],
+      "anchor": [
+        151.46,
+        634
+      ],
+      "provenance": {
+        "sourceFile": "knight-victory-s-native-1.png",
+        "sourceSHA256": "8125c59c8c7424618b1ae9cae11b25e3568a78b74475e62104319e45fe96bdfa",
+        "sourceCell": [
+          660,
+          660,
+          660,
+          660
+        ],
+        "sourceCrop": [
+          776,
+          673,
+          428,
+          634
+        ],
+        "paintedSHA256": "ccff5bd1242a4ee3708f68ac44822502706686ec650dab52f7db09058f864d99"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        441,
+        587
+      ],
+      "anchor": [
+        170.46,
+        587
+      ],
+      "provenance": {
+        "sourceFile": "knight-victory-s-native-2.png",
+        "sourceSHA256": "806ae576c304d57f6bc0cb214e3d6e092830c712db72c0d53f8a0760522b4fa3",
+        "sourceCell": [
+          0,
+          0,
+          660,
+          660
+        ],
+        "sourceCrop": [
+          109,
+          36,
+          441,
+          587
+        ],
+        "paintedSHA256": "db9897c477800f450f1f493d909e94d65cf766ef5759ce89a9449b51e65a9398"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        445,
+        2,
+        571,
+        575
+      ],
+      "anchor": [
+        303.96,
+        575
+      ],
+      "provenance": {
+        "sourceFile": "knight-victory-s-native-2.png",
+        "sourceSHA256": "806ae576c304d57f6bc0cb214e3d6e092830c712db72c0d53f8a0760522b4fa3",
+        "sourceCell": [
+          660,
+          0,
+          660,
+          660
+        ],
+        "sourceCrop": [
+          704,
+          42,
+          571,
+          575
+        ],
+        "paintedSHA256": "629cc61c060ecd56b5dd6de713fd7b1ad5cbf1138ed6e8d7521ad6fd969e112a"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        521,
+        576
+      ],
+      "anchor": [
+        256.46,
+        576
+      ],
+      "provenance": {
+        "sourceFile": "knight-victory-s-native-2.png",
+        "sourceSHA256": "806ae576c304d57f6bc0cb214e3d6e092830c712db72c0d53f8a0760522b4fa3",
+        "sourceCell": [
+          0,
+          660,
+          660,
+          660
+        ],
+        "sourceCrop": [
+          69,
+          702,
+          521,
+          576
+        ],
+        "paintedSHA256": "0f3a203155992867affcb5139921a1fd24e02450f85f14176f9bde75ae27b099"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        525,
+        2,
+        549,
+        576
+      ],
+      "anchor": [
+        280.46,
+        576
+      ],
+      "provenance": {
+        "sourceFile": "knight-victory-s-native-2.png",
+        "sourceSHA256": "806ae576c304d57f6bc0cb214e3d6e092830c712db72c0d53f8a0760522b4fa3",
+        "sourceCell": [
+          660,
+          660,
+          660,
+          660
+        ],
+        "sourceCrop": [
+          715,
+          702,
+          549,
+          576
+        ],
+        "paintedSHA256": "b4316622d942a5e372ca5114e05ed155a8823c16c2f989a9b364a9adb8b896d5"
+      }
+    }
+  ]
+}

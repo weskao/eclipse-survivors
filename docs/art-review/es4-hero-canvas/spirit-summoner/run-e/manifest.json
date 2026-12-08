@@ -1,0 +1,346 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "spirit-summoner",
+  "pose": "run",
+  "direction": 0,
+  "scale": 0.305,
+  "canonicalBattleArtSHA256": "97fc013924c35f5a7157f0cf1cf3b6ecf6f0340fa4e2063e63de4354a7727e7c",
+  "decodedRGBABytes": 6805508,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 745,
+      "height": 430,
+      "sha256": "d087186b025580fe7054c61869ea1c272b2fde3dbadab78ca7ee798ff2db501f"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 748,
+      "height": 440,
+      "sha256": "c8ee05d1453f08d95664134c592e1bc2a74bfffe3acbd5602b27a431bb062e6b"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 768,
+      "height": 442,
+      "sha256": "bba9b54c9cae5e635e96eaf09ece39b85e8577b99d03a25cc977de5a856cbd9a"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 763,
+      "height": 444,
+      "sha256": "4d3849f96b4435c0291e9b3a3e57e0d0cbf527315951775686324fe69be09ae2"
+    },
+    {
+      "file": "page-4.webp",
+      "width": 863,
+      "height": 433,
+      "sha256": "da51ad87fb05f64dc447ea804ecd0e44fafe50e2a3142f68957fc6071bc042ec"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        382,
+        423
+      ],
+      "anchor": [
+        257,
+        423
+      ],
+      "provenance": {
+        "sourceFile": "summoner-east-run-a-original.png",
+        "sourceSHA256": "62d4586b85ac56fb17980e308c1c2031470881b5cd88d896805073628b5deb42",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          52,
+          27,
+          382,
+          423
+        ],
+        "paintedSHA256": "03c08c240e24ee829ac57fc0ee0a6d6481311487500f1ae3801885d3190bc3fb"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        386,
+        2,
+        357,
+        426
+      ],
+      "anchor": [
+        254,
+        425
+      ],
+      "provenance": {
+        "sourceFile": "summoner-east-run-a-original.png",
+        "sourceSHA256": "62d4586b85ac56fb17980e308c1c2031470881b5cd88d896805073628b5deb42",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          557,
+          27,
+          357,
+          426
+        ],
+        "paintedSHA256": "e68e9ea277024f86945cd7c7bb473553ff02f3b2e3027ed4470d335e66c43bb9"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        362,
+        427
+      ],
+      "anchor": [
+        269,
+        426
+      ],
+      "provenance": {
+        "sourceFile": "summoner-east-run-a-original.png",
+        "sourceSHA256": "62d4586b85ac56fb17980e308c1c2031470881b5cd88d896805073628b5deb42",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1065,
+          26,
+          362,
+          427
+        ],
+        "paintedSHA256": "7a2bf2afcf655a8dff9300ec3e0821ad965456e753a8d3b58dd1abd6c22a824d"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        366,
+        2,
+        380,
+        436
+      ],
+      "anchor": [
+        273,
+        434
+      ],
+      "provenance": {
+        "sourceFile": "summoner-east-run-a-original.png",
+        "sourceSHA256": "62d4586b85ac56fb17980e308c1c2031470881b5cd88d896805073628b5deb42",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          46,
+          543,
+          380,
+          436
+        ],
+        "paintedSHA256": "8ea6ab7f860289a97660d421191e78f434046094b06014ee46f9c1ddfe5c8d01"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        359,
+        394
+      ],
+      "anchor": [
+        260,
+        425
+      ],
+      "provenance": {
+        "sourceFile": "summoner-east-run-a-original.png",
+        "sourceSHA256": "62d4586b85ac56fb17980e308c1c2031470881b5cd88d896805073628b5deb42",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          563,
+          539,
+          359,
+          394
+        ],
+        "paintedSHA256": "879915afca02f04c1a58ea8fb9079abea9b21002ec85b3ad0343b163850272c3"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        363,
+        2,
+        403,
+        438
+      ],
+      "anchor": [
+        290,
+        436
+      ],
+      "provenance": {
+        "sourceFile": "summoner-east-run-b-original.png",
+        "sourceSHA256": "10fb9f7898cd9b7aa9205a3fbdb2cdd55aa55830c47ed5c1ea9b19fb9ff2c894",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          32,
+          22,
+          403,
+          438
+        ],
+        "paintedSHA256": "2edbefeb8f59b76868811907e187405557bf71e7e6fdc9906ee6b6633a0469bb"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        380,
+        440
+      ],
+      "anchor": [
+        283,
+        438
+      ],
+      "provenance": {
+        "sourceFile": "summoner-east-run-b-original.png",
+        "sourceSHA256": "10fb9f7898cd9b7aa9205a3fbdb2cdd55aa55830c47ed5c1ea9b19fb9ff2c894",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          542,
+          22,
+          380,
+          440
+        ],
+        "paintedSHA256": "34df391a2ea713d4409373652917409b4acb874cae7f7a84b43cde6342e529d3"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        384,
+        2,
+        377,
+        439
+      ],
+      "anchor": [
+        282,
+        437
+      ],
+      "provenance": {
+        "sourceFile": "summoner-east-run-b-original.png",
+        "sourceSHA256": "10fb9f7898cd9b7aa9205a3fbdb2cdd55aa55830c47ed5c1ea9b19fb9ff2c894",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1052,
+          23,
+          377,
+          439
+        ],
+        "paintedSHA256": "5fde410c566dd979b7148cbcc155a0ee982f938f725f9fd9eb9b4a8a08b0512d"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        2,
+        2,
+        450,
+        429
+      ],
+      "anchor": [
+        302,
+        428
+      ],
+      "provenance": {
+        "sourceFile": "summoner-east-run-b-original.png",
+        "sourceSHA256": "10fb9f7898cd9b7aa9205a3fbdb2cdd55aa55830c47ed5c1ea9b19fb9ff2c894",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          31,
+          534,
+          450,
+          429
+        ],
+        "paintedSHA256": "373972f5172d1aba95a00be3130ea9c2a6bc1564081327d93322c1e0d0498fdd"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        454,
+        2,
+        407,
+        419
+      ],
+      "anchor": [
+        283,
+        434
+      ],
+      "provenance": {
+        "sourceFile": "summoner-east-run-b-original.png",
+        "sourceSHA256": "10fb9f7898cd9b7aa9205a3fbdb2cdd55aa55830c47ed5c1ea9b19fb9ff2c894",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          553,
+          534,
+          407,
+          419
+        ],
+        "paintedSHA256": "c088577a73572ff3a32e72bd20b869158ec95a03764004d1e9a53cdd50e4dd11"
+      }
+    }
+  ]
+}

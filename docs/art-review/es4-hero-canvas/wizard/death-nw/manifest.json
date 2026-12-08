@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "wizard",
+  "pose": "death",
+  "direction": 5,
+  "scale": 0.247,
+  "canonicalBattleArtSHA256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+  "decodedRGBABytes": 6937148,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 780,
+      "height": 525,
+      "sha256": "d93f34fb6890d0a99f773e5c1afa80045950c7bf9f106c2317f5ae3366e7c69c"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 880,
+      "height": 488,
+      "sha256": "94fc7a4f4cdf40f5dbb2f182eabf78c212a50bd4af1a88504f1b1b4d6350929f"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 995,
+      "height": 451,
+      "sha256": "69bb9e9a44f5a9606a46e4cb781a9184c7faba019ea0099d30ed68ae02f63003"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 1157,
+      "height": 386,
+      "sha256": "6e90c3b9b901bda943bd2955f199331f42ba505da972652476eeef8035699681"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        359,
+        521
+      ],
+      "anchor": [
+        121,
+        518
+      ],
+      "provenance": {
+        "sourceFile": "wizard-nw-death-a-third.png",
+        "sourceSHA256": "d93347668cc3921dc11741d164460cba7675ebae20c827f6694ac71258abea4e",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          160,
+          46,
+          359,
+          521
+        ],
+        "paintedSHA256": "76e744c960b0e5853ba68ebf8b29986c2918e2049697d40961001c925534c792"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        363,
+        2,
+        415,
+        505
+      ],
+      "anchor": [
+        137,
+        502
+      ],
+      "provenance": {
+        "sourceFile": "wizard-nw-death-a-third.png",
+        "sourceSHA256": "d93347668cc3921dc11741d164460cba7675ebae20c827f6694ac71258abea4e",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          772,
+          58,
+          415,
+          505
+        ],
+        "paintedSHA256": "f151c6dc720612b7633d44d0be3f4c967d7e9679793325af5491e7ced7cfc8fa"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        427,
+        484
+      ],
+      "anchor": [
+        145,
+        481
+      ],
+      "provenance": {
+        "sourceFile": "wizard-nw-death-a-third.png",
+        "sourceSHA256": "d93347668cc3921dc11741d164460cba7675ebae20c827f6694ac71258abea4e",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          140,
+          694,
+          427,
+          484
+        ],
+        "paintedSHA256": "661f595d3e2a929ea09a7e68e6d547ed3198e7a07a31a57743e70c33e620b8ac"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        431,
+        2,
+        447,
+        459
+      ],
+      "anchor": [
+        161,
+        445
+      ],
+      "provenance": {
+        "sourceFile": "wizard-nw-death-a-third.png",
+        "sourceSHA256": "d93347668cc3921dc11741d164460cba7675ebae20c827f6694ac71258abea4e",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          748,
+          711,
+          447,
+          459
+        ],
+        "paintedSHA256": "2df2739b0dbf9797de5250f68b8009a9d971d7f5b8a98d5a52a9b81486c5ad99"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        458,
+        447
+      ],
+      "anchor": [
+        178,
+        439
+      ],
+      "provenance": {
+        "sourceFile": "wizard-nw-death-b-second.png",
+        "sourceSHA256": "d22e0c470d07c0b637aec2c14e2503af1b69d7e28e926c240038b12b9cedc25d",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          110,
+          98,
+          458,
+          447
+        ],
+        "paintedSHA256": "82b841950c4410225d6feb8645fdbc42ff2d02d18dfac2efbe3f2992bbae1816"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        462,
+        2,
+        531,
+        420
+      ],
+      "anchor": [
+        235,
+        416
+      ],
+      "provenance": {
+        "sourceFile": "wizard-nw-death-b-second.png",
+        "sourceSHA256": "d22e0c470d07c0b637aec2c14e2503af1b69d7e28e926c240038b12b9cedc25d",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          674,
+          127,
+          531,
+          420
+        ],
+        "paintedSHA256": "7ba6882aa812e2714b3143cd0fc3ca9951df7bb7808b81037d26234b118b83f8"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        569,
+        382
+      ],
+      "anchor": [
+        256,
+        378
+      ],
+      "provenance": {
+        "sourceFile": "wizard-nw-death-b-second.png",
+        "sourceSHA256": "d22e0c470d07c0b637aec2c14e2503af1b69d7e28e926c240038b12b9cedc25d",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          30,
+          772,
+          569,
+          382
+        ],
+        "paintedSHA256": "9c6f8cee6e26eea6e67697ebc71072bb91539471e54982f1a5510dffce1aad50"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        573,
+        2,
+        582,
+        350
+      ],
+      "anchor": [
+        269,
+        347
+      ],
+      "provenance": {
+        "sourceFile": "wizard-nw-death-b-second.png",
+        "sourceSHA256": "d22e0c470d07c0b637aec2c14e2503af1b69d7e28e926c240038b12b9cedc25d",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          644,
+          806,
+          582,
+          350
+        ],
+        "paintedSHA256": "aff2f4364abfffa104b9783e0e6cd253ee865cd7c45646eb1ebd382edde49636"
+      }
+    }
+  ]
+}

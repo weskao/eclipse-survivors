@@ -1,0 +1,346 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "knight",
+  "pose": "run",
+  "direction": 1,
+  "scale": 0.304,
+  "canonicalBattleArtSHA256": "01dcd87d2f1ae74c6b17e58486178c67e58061e041cfc7103cb2ef731cfc98b2",
+  "decodedRGBABytes": 6154108,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 666,
+      "height": 440,
+      "sha256": "a95abe195505c6d0b8a6ddbc338a0078031f2978beec2ade96d3a2e79506ecd8"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 693,
+      "height": 426,
+      "sha256": "74de6a89ff17e4a56f8e2828e1f7e13c9847b1b9e6a9bbe19d4a6793ff291bcb"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 709,
+      "height": 455,
+      "sha256": "e0abb8510f400cb8d2d68e7ca22113862ef8a161afe7893685854d5be3f7e464"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 692,
+      "height": 451,
+      "sha256": "67eb56221816ddeca74d57e66bab81cfbbcd84e48c72e55eb5fa086b9a97561d"
+    },
+    {
+      "file": "page-4.webp",
+      "width": 706,
+      "height": 447,
+      "sha256": "bbbc6324198490dcb1d02fd20f22e5d75d0d680b2b97ae300ab2df62bd1b66be"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        352,
+        436
+      ],
+      "anchor": [
+        193,
+        435
+      ],
+      "provenance": {
+        "sourceFile": "knight-southeast-run-a-original.png",
+        "sourceSHA256": "9413a954602c8b15908b68b3c97e958a13422f6675bcffaa8ec6c36c6c5abe35",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          80,
+          29,
+          352,
+          436
+        ],
+        "paintedSHA256": "8279641f86840d7d7d955a63899aac993880db7982b962190c99e46b24a3ca67"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        356,
+        2,
+        308,
+        429
+      ],
+      "anchor": [
+        197,
+        429
+      ],
+      "provenance": {
+        "sourceFile": "knight-southeast-run-a-original.png",
+        "sourceSHA256": "9413a954602c8b15908b68b3c97e958a13422f6675bcffaa8ec6c36c6c5abe35",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          582,
+          29,
+          308,
+          429
+        ],
+        "paintedSHA256": "29accf5eb441597f5e0276e07fac9e3567577074f8097a324e5746b70c15e756"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        324,
+        420
+      ],
+      "anchor": [
+        204,
+        418
+      ],
+      "provenance": {
+        "sourceFile": "knight-southeast-run-a-original.png",
+        "sourceSHA256": "9413a954602c8b15908b68b3c97e958a13422f6675bcffaa8ec6c36c6c5abe35",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1091,
+          30,
+          324,
+          420
+        ],
+        "paintedSHA256": "4193b3b154f2fae78c22ced387b8ab601923b18466738f19a94b90848429fed5"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        328,
+        2,
+        363,
+        422
+      ],
+      "anchor": [
+        201,
+        430
+      ],
+      "provenance": {
+        "sourceFile": "knight-southeast-run-a-original.png",
+        "sourceSHA256": "9413a954602c8b15908b68b3c97e958a13422f6675bcffaa8ec6c36c6c5abe35",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          84,
+          541,
+          363,
+          422
+        ],
+        "paintedSHA256": "f321788038de9ce1f45733679f01bc015be74d24d92b4b2e9c8333d067fdce20"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        338,
+        424
+      ],
+      "anchor": [
+        208,
+        430
+      ],
+      "provenance": {
+        "sourceFile": "knight-southeast-run-a-original.png",
+        "sourceSHA256": "9413a954602c8b15908b68b3c97e958a13422f6675bcffaa8ec6c36c6c5abe35",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          581,
+          540,
+          338,
+          424
+        ],
+        "paintedSHA256": "ac683cfaee0da788da365de315568115b253d025acb75756e458554a8325522f"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        342,
+        2,
+        365,
+        451
+      ],
+      "anchor": [
+        209,
+        451
+      ],
+      "provenance": {
+        "sourceFile": "knight-southeast-run-b-original.png",
+        "sourceSHA256": "f4af774eef36e0b165258566504903b7a2b887a861eb9fdde899ac60ea66f1d5",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          61,
+          25,
+          365,
+          451
+        ],
+        "paintedSHA256": "f5799312625572084172aafb6efe9823f3e5dcad0d8b8011c8f5abeeba5f3981"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        341,
+        447
+      ],
+      "anchor": [
+        214,
+        446
+      ],
+      "provenance": {
+        "sourceFile": "knight-southeast-run-b-original.png",
+        "sourceSHA256": "f4af774eef36e0b165258566504903b7a2b887a861eb9fdde899ac60ea66f1d5",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          568,
+          27,
+          341,
+          447
+        ],
+        "paintedSHA256": "a568ad774ed331f3ee0dfd5630c657de9d5e91282d805b1f608e405342ef8e6b"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        345,
+        2,
+        345,
+        418
+      ],
+      "anchor": [
+        219,
+        420
+      ],
+      "provenance": {
+        "sourceFile": "knight-southeast-run-b-original.png",
+        "sourceSHA256": "f4af774eef36e0b165258566504903b7a2b887a861eb9fdde899ac60ea66f1d5",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1077,
+          27,
+          345,
+          418
+        ],
+        "paintedSHA256": "7b6309d6cd000bcb0ef4fb72ff52b95722cbfb693ba50ab94494350270997560"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        2,
+        2,
+        346,
+        443
+      ],
+      "anchor": [
+        206,
+        442
+      ],
+      "provenance": {
+        "sourceFile": "knight-southeast-run-b-original.png",
+        "sourceSHA256": "f4af774eef36e0b165258566504903b7a2b887a861eb9fdde899ac60ea66f1d5",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          62,
+          539,
+          346,
+          443
+        ],
+        "paintedSHA256": "a087cb2eb80ec9f8b87c049d9a61eeaf9e6bc14b56a18b6debbcaf9d00b8bc87"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        350,
+        2,
+        354,
+        432
+      ],
+      "anchor": [
+        224,
+        441
+      ],
+      "provenance": {
+        "sourceFile": "knight-southeast-run-b-original.png",
+        "sourceSHA256": "f4af774eef36e0b165258566504903b7a2b887a861eb9fdde899ac60ea66f1d5",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          558,
+          539,
+          354,
+          432
+        ],
+        "paintedSHA256": "2a7d8746631e1b8eb9626a30d978bae91a5b1e33119e8289825f000af56c40a0"
+      }
+    }
+  ]
+}

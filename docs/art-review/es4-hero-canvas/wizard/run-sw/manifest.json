@@ -1,0 +1,346 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "wizard",
+  "pose": "run",
+  "direction": 3,
+  "scale": 0.292,
+  "canonicalBattleArtSHA256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+  "decodedRGBABytes": 7271236,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 773,
+      "height": 464,
+      "sha256": "0ccb7b97f353b885cfe6e6c325cbf3d0367228d3dad4b2abc0d80d5084016180"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 798,
+      "height": 464,
+      "sha256": "f3830379eca0f18c42e71e8afe50345db46bbd0f3d581f021b9559d7b760b53f"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 781,
+      "height": 474,
+      "sha256": "16d366ae7290ffeaff8f35705b5f1e301b40683a070c7178e978b46d94a89164"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 762,
+      "height": 472,
+      "sha256": "95b2adcb46e8ad1a852406e48f5dc6ce02b03d3d37d08d29545b46441fb466ca"
+    },
+    {
+      "file": "page-4.webp",
+      "width": 759,
+      "height": 473,
+      "sha256": "a4a2b6ed80996942514fdddab2ba7ec930c5718069766ae6815768ca235596e8"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        373,
+        460
+      ],
+      "anchor": [
+        163,
+        459
+      ],
+      "provenance": {
+        "sourceFile": "wizard-southwest-run-a-original.png",
+        "sourceSHA256": "c7cdab8d0f853834fce78cc5bd5c0e205a5a2182df538b05d0a0026e689e368c",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          98,
+          9,
+          373,
+          460
+        ],
+        "paintedSHA256": "6329f82c348d93aec7b670c8d2b54e8ee2d66e2e51911cffc6d95847340daf6a"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        377,
+        2,
+        394,
+        454
+      ],
+      "anchor": [
+        172,
+        453
+      ],
+      "provenance": {
+        "sourceFile": "wizard-southwest-run-a-original.png",
+        "sourceSHA256": "c7cdab8d0f853834fce78cc5bd5c0e205a5a2182df538b05d0a0026e689e368c",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          578,
+          11,
+          394,
+          454
+        ],
+        "paintedSHA256": "0d6ba68c1bdcff4e12317922d76c09d0ee006b200009f3ef2ceed6c4ea01ad7b"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        395,
+        456
+      ],
+      "anchor": [
+        161,
+        455
+      ],
+      "provenance": {
+        "sourceFile": "wizard-southwest-run-a-original.png",
+        "sourceSHA256": "c7cdab8d0f853834fce78cc5bd5c0e205a5a2182df538b05d0a0026e689e368c",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1089,
+          9,
+          395,
+          456
+        ],
+        "paintedSHA256": "d2a40c8033b48219916112f9d41f503a48b7cea0e7f59f631930ce430efbb7ca"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        399,
+        2,
+        397,
+        460
+      ],
+      "anchor": [
+        161,
+        459
+      ],
+      "provenance": {
+        "sourceFile": "wizard-southwest-run-a-original.png",
+        "sourceSHA256": "c7cdab8d0f853834fce78cc5bd5c0e205a5a2182df538b05d0a0026e689e368c",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          94,
+          522,
+          397,
+          460
+        ],
+        "paintedSHA256": "cd61c0b609eb84b4a7376fc10c873882250441c91b24bbec396263137dcdec20"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        398,
+        416
+      ],
+      "anchor": [
+        178,
+        442
+      ],
+      "provenance": {
+        "sourceFile": "wizard-southwest-run-a-original.png",
+        "sourceSHA256": "c7cdab8d0f853834fce78cc5bd5c0e205a5a2182df538b05d0a0026e689e368c",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          584,
+          521,
+          398,
+          416
+        ],
+        "paintedSHA256": "39461cc86b72b44b15d9ce497145ef1e736d17103ccb40ce838e915a6b9e7d78"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        402,
+        2,
+        377,
+        470
+      ],
+      "anchor": [
+        144,
+        468
+      ],
+      "provenance": {
+        "sourceFile": "wizard-southwest-run-b-original.png",
+        "sourceSHA256": "032a3a186a6d671157bebbfaad08b0627065dd416cd4abf72d700425ba82525a",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          97,
+          16,
+          377,
+          470
+        ],
+        "paintedSHA256": "a9c3f2bc6a3062eb8b23f8ccfcb05adf195fa659161ceb14e7462bb84475ba18"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        379,
+        468
+      ],
+      "anchor": [
+        147,
+        467
+      ],
+      "provenance": {
+        "sourceFile": "wizard-southwest-run-b-original.png",
+        "sourceSHA256": "032a3a186a6d671157bebbfaad08b0627065dd416cd4abf72d700425ba82525a",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          610,
+          17,
+          379,
+          468
+        ],
+        "paintedSHA256": "4ac1b38f0f231308ab0cd615f0a63466f722fe9a8c02d738965136c62b6c7dfc"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        383,
+        2,
+        377,
+        468
+      ],
+      "anchor": [
+        155,
+        468
+      ],
+      "provenance": {
+        "sourceFile": "wizard-southwest-run-b-original.png",
+        "sourceSHA256": "032a3a186a6d671157bebbfaad08b0627065dd416cd4abf72d700425ba82525a",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1122,
+          17,
+          377,
+          468
+        ],
+        "paintedSHA256": "dbd5a679784718a65327b1f2b4ce73454713a662c5c5404e988dc951ba84546b"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        2,
+        2,
+        372,
+        469
+      ],
+      "anchor": [
+        142,
+        467
+      ],
+      "provenance": {
+        "sourceFile": "wizard-southwest-run-b-original.png",
+        "sourceSHA256": "032a3a186a6d671157bebbfaad08b0627065dd416cd4abf72d700425ba82525a",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          98,
+          529,
+          372,
+          469
+        ],
+        "paintedSHA256": "e45f93b45980ebc475e3d224ada50564c2ea703653382f188997b4cc18b18a34"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        376,
+        2,
+        381,
+        459
+      ],
+      "anchor": [
+        140,
+        466
+      ],
+      "provenance": {
+        "sourceFile": "wizard-southwest-run-b-original.png",
+        "sourceSHA256": "032a3a186a6d671157bebbfaad08b0627065dd416cd4abf72d700425ba82525a",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          610,
+          529,
+          381,
+          459
+        ],
+        "paintedSHA256": "09120bc89f8c654e1b38df699fce50fc718e03b50b3b17f4fc8aa3b603bce42b"
+      }
+    }
+  ]
+}

@@ -1,0 +1,346 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "spirit-summoner",
+  "pose": "run",
+  "direction": 3,
+  "scale": 0.306,
+  "canonicalBattleArtSHA256": "97fc013924c35f5a7157f0cf1cf3b6ecf6f0340fa4e2063e63de4354a7727e7c",
+  "decodedRGBABytes": 6119492,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 704,
+      "height": 432,
+      "sha256": "01a96b7954285c26becdf80d5e74a942b2f8c42c894706b6e27c754067acd4a3"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 728,
+      "height": 416,
+      "sha256": "e45cd29973c949af701637c18d104d77fc18b2a6c56e92ea94922568eff98aa6"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 707,
+      "height": 436,
+      "sha256": "1c94922f06a947109714115627afa28285e0068444e24da6181c724989f1efc1"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 717,
+      "height": 425,
+      "sha256": "b4eb13ce2ce43c8cc4cb14a14b21a7433b3159ae8aca147c3ad6803633d086e2"
+    },
+    {
+      "file": "page-4.webp",
+      "width": 745,
+      "height": 416,
+      "sha256": "8ca361bf0bb1480132027b84367040108a1ad4b362f16de257416e0900787f27"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        341,
+        428
+      ],
+      "anchor": [
+        130,
+        426
+      ],
+      "provenance": {
+        "sourceFile": "summoner-sw-run-source-1-native-original.png",
+        "sourceSHA256": "16f51de10e25f401fe20ff3adfade88bb922d48a45e400d7af361e652adb342f",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          120,
+          33,
+          341,
+          428
+        ],
+        "paintedSHA256": "bf652ab775537824df227940e234e80e4459f0b59c892de4f5b09c4522fb14b9"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        345,
+        2,
+        357,
+        413
+      ],
+      "anchor": [
+        143,
+        415
+      ],
+      "provenance": {
+        "sourceFile": "summoner-sw-run-source-1-native-original.png",
+        "sourceSHA256": "16f51de10e25f401fe20ff3adfade88bb922d48a45e400d7af361e652adb342f",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          617,
+          35,
+          357,
+          413
+        ],
+        "paintedSHA256": "dd8b4622329a57480c030ef51114987fd02fa04986feded6b326cb990d1bf26f"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        351,
+        398
+      ],
+      "anchor": [
+        153,
+        410
+      ],
+      "provenance": {
+        "sourceFile": "summoner-sw-run-source-1-native-original.png",
+        "sourceSHA256": "16f51de10e25f401fe20ff3adfade88bb922d48a45e400d7af361e652adb342f",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1122,
+          36,
+          351,
+          398
+        ],
+        "paintedSHA256": "51adf967bcbcec99dc91295c9eb295f54452be63163fa9ba6c3ab1cd7c976974"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        355,
+        2,
+        371,
+        412
+      ],
+      "anchor": [
+        148,
+        414
+      ],
+      "provenance": {
+        "sourceFile": "summoner-sw-run-source-1-native-original.png",
+        "sourceSHA256": "16f51de10e25f401fe20ff3adfade88bb922d48a45e400d7af361e652adb342f",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          100,
+          547,
+          371,
+          412
+        ],
+        "paintedSHA256": "8183bbe53b60f121487d62ad228be67bacbf61739dcd0284a807a59523c315b8"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        355,
+        407
+      ],
+      "anchor": [
+        153,
+        415
+      ],
+      "provenance": {
+        "sourceFile": "summoner-sw-run-source-1-native-original.png",
+        "sourceSHA256": "16f51de10e25f401fe20ff3adfade88bb922d48a45e400d7af361e652adb342f",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          605,
+          549,
+          355,
+          407
+        ],
+        "paintedSHA256": "cdf4fcafe1efa573cdc5ccb892c43c4bd0aaf26424af683cb28f89b5e3f18e3c"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        359,
+        2,
+        346,
+        432
+      ],
+      "anchor": [
+        130,
+        428
+      ],
+      "provenance": {
+        "sourceFile": "summoner-sw-run-source-2-color-matched-original.png",
+        "sourceSHA256": "04e200e0e0fd72f03bc26733b717e7fb6d9e5605c6c8ae3d429494faef8a42c1",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          125,
+          32,
+          346,
+          432
+        ],
+        "paintedSHA256": "e55bccdca0268dc9c1841850b74124377e8713e4ec1e1affb7eb6136128132a3"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        353,
+        421
+      ],
+      "anchor": [
+        153,
+        420
+      ],
+      "provenance": {
+        "sourceFile": "summoner-sw-run-source-2-color-matched-original.png",
+        "sourceSHA256": "04e200e0e0fd72f03bc26733b717e7fb6d9e5605c6c8ae3d429494faef8a42c1",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          610,
+          33,
+          353,
+          421
+        ],
+        "paintedSHA256": "7aafc226f0e40d55c67b19321db44d0c9008322efd91b41c99b7aebdbbbc6a71"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        357,
+        2,
+        358,
+        419
+      ],
+      "anchor": [
+        180,
+        418
+      ],
+      "provenance": {
+        "sourceFile": "summoner-sw-run-source-2-color-matched-original.png",
+        "sourceSHA256": "04e200e0e0fd72f03bc26733b717e7fb6d9e5605c6c8ae3d429494faef8a42c1",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1089,
+          33,
+          358,
+          419
+        ],
+        "paintedSHA256": "48c3fc5917b8fba923d67662fb710f0625d7d38a67fc302926896e0ad0267013"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        2,
+        2,
+        371,
+        412
+      ],
+      "anchor": [
+        147,
+        418
+      ],
+      "provenance": {
+        "sourceFile": "summoner-sw-run-source-2-color-matched-original.png",
+        "sourceSHA256": "04e200e0e0fd72f03bc26733b717e7fb6d9e5605c6c8ae3d429494faef8a42c1",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          100,
+          546,
+          371,
+          412
+        ],
+        "paintedSHA256": "8c2106cad0ceec69f2dcd3d763f221698acdacfa411eab051ad4b739005e5a11"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        375,
+        2,
+        368,
+        407
+      ],
+      "anchor": [
+        162,
+        420
+      ],
+      "provenance": {
+        "sourceFile": "summoner-sw-run-source-2-color-matched-original.png",
+        "sourceSHA256": "04e200e0e0fd72f03bc26733b717e7fb6d9e5605c6c8ae3d429494faef8a42c1",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          598,
+          545,
+          368,
+          407
+        ],
+        "paintedSHA256": "2685477881e3d5b1366aeabd1dd763873c06444aef81be5541915b99223097c4"
+      }
+    }
+  ]
+}

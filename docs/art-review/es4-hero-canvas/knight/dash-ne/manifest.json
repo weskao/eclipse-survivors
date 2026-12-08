@@ -1,0 +1,214 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "knight",
+  "pose": "dash",
+  "direction": 7,
+  "scale": 0.268,
+  "canonicalBattleArtSHA256": "01dcd87d2f1ae74c6b17e58486178c67e58061e041cfc7103cb2ef731cfc98b2",
+  "decodedRGBABytes": 4078068,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 832,
+      "height": 392,
+      "sha256": "c4b8b33f39ae648fbb9fbe0a90f6c78266f52ae269db637213f3900ab5fb4462"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 841,
+      "height": 403,
+      "sha256": "3935e6493d1b477892ccb6b132cc0b11aabaadd1ce9e02508d9e83fc5c5e33db"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 834,
+      "height": 425,
+      "sha256": "3353a5767dd5c915d7f43a07de1e298f994960f6939a19a093a0ba0d0ec71db6"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        410,
+        356
+      ],
+      "anchor": [
+        209,
+        355
+      ],
+      "provenance": {
+        "sourceFile": "knight-ne-original.png",
+        "sourceSHA256": "8e26bea54e972f068df642813bfc47ac9e4a5d518d37109a73435be7d7418f07",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          51,
+          88,
+          410,
+          356
+        ],
+        "paintedSHA256": "91136eeaeb59fdc7a79c60b79c8b2dad536a8c289c6edb5d8f12149a05553710"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        414,
+        2,
+        416,
+        388
+      ],
+      "anchor": [
+        219,
+        396
+      ],
+      "provenance": {
+        "sourceFile": "knight-ne-original.png",
+        "sourceSHA256": "8e26bea54e972f068df642813bfc47ac9e4a5d518d37109a73435be7d7418f07",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          560,
+          59,
+          416,
+          388
+        ],
+        "paintedSHA256": "380a7d85174ad23395cf985f481824aba8f925c09c988942316bcd1ef23092cc"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        417,
+        384
+      ],
+      "anchor": [
+        205,
+        421
+      ],
+      "provenance": {
+        "sourceFile": "knight-ne-original.png",
+        "sourceSHA256": "8e26bea54e972f068df642813bfc47ac9e4a5d518d37109a73435be7d7418f07",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1075,
+          42,
+          417,
+          384
+        ],
+        "paintedSHA256": "fe0c9e7699ddef0bc7e9fb6f29b2b0658765def7996ab2e0ae5a52a3e911b227"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        421,
+        2,
+        418,
+        399
+      ],
+      "anchor": [
+        223,
+        437
+      ],
+      "provenance": {
+        "sourceFile": "knight-ne-original.png",
+        "sourceSHA256": "8e26bea54e972f068df642813bfc47ac9e4a5d518d37109a73435be7d7418f07",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          51,
+          550,
+          418,
+          399
+        ],
+        "paintedSHA256": "c9193f4fef7a8df277b36357dc5d0c19f46da2bcd07861bc6a4215120b12e04e"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        411,
+        383
+      ],
+      "anchor": [
+        246,
+        381
+      ],
+      "provenance": {
+        "sourceFile": "knight-ne-original.png",
+        "sourceSHA256": "8e26bea54e972f068df642813bfc47ac9e4a5d518d37109a73435be7d7418f07",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          558,
+          562,
+          411,
+          383
+        ],
+        "paintedSHA256": "cd4c78ea3244fe4d5156f9561caebc0882093e0253fd62cc22ba96812c4b8add"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        415,
+        2,
+        417,
+        421
+      ],
+      "anchor": [
+        181,
+        419
+      ],
+      "provenance": {
+        "sourceFile": "knight-ne-original.png",
+        "sourceSHA256": "8e26bea54e972f068df642813bfc47ac9e4a5d518d37109a73435be7d7418f07",
+        "sourceCell": [
+          1024,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1079,
+          541,
+          417,
+          421
+        ],
+        "paintedSHA256": "b4e414444d64d71d464ee71dde449c7e3b14bbb75d8dc5405180a0eada81031e"
+      }
+    }
+  ]
+}

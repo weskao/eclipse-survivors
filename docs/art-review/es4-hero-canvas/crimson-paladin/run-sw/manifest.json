@@ -1,0 +1,346 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "crimson-paladin",
+  "pose": "run",
+  "direction": 3,
+  "scale": 0.266,
+  "canonicalBattleArtSHA256": "cadbe2a37e42ab4f24fd8e43511f4992244528ca19ed7cc485f8bca204600588",
+  "decodedRGBABytes": 8581228,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 861,
+      "height": 470,
+      "sha256": "9da7bd85b1028179fb6448aa7ddfead67b5ae494e3a8500a77f561f9ba2929ee"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 858,
+      "height": 454,
+      "sha256": "1be0ecea90dd55dd2e6702321129a93e5134a0622ee0e198c59d7e5d2c6358fb"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 940,
+      "height": 470,
+      "sha256": "fd5d3b2a078ff6d26403ee0e659171233933e7d48e2dc8f3ecd431b02177fe05"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 970,
+      "height": 459,
+      "sha256": "92b479b8eda56e1ad5929d9e916ec367d54b87292a3cd8d7a7bfc4df9442f6ee"
+    },
+    {
+      "file": "page-4.webp",
+      "width": 977,
+      "height": 475,
+      "sha256": "9034e006f07344360b0a1ce56fc21ddd7285020a3ea4695f1860d3bc5dae605e"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        432,
+        466
+      ],
+      "anchor": [
+        215,
+        465
+      ],
+      "provenance": {
+        "sourceFile": "paladin-southwest-run-a-original.png",
+        "sourceSHA256": "79d9e8bd947c9c737e76e2b81306d05b1ada5493b742b35f4ed696050335ba17",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          32,
+          21,
+          432,
+          466
+        ],
+        "paintedSHA256": "644a18ca3d25f07f71295aa699c11ec56d941c6071ed7c0f31761d75a906f08e"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        436,
+        2,
+        423,
+        451
+      ],
+      "anchor": [
+        213,
+        450
+      ],
+      "provenance": {
+        "sourceFile": "paladin-southwest-run-a-original.png",
+        "sourceSHA256": "79d9e8bd947c9c737e76e2b81306d05b1ada5493b742b35f4ed696050335ba17",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          548,
+          22,
+          423,
+          451
+        ],
+        "paintedSHA256": "39b48f1c91a633262fc5f601da132f13fad3652c89e0e65e5fa1d5c4d15ca5c6"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        422,
+        434
+      ],
+      "anchor": [
+        210,
+        433
+      ],
+      "provenance": {
+        "sourceFile": "paladin-southwest-run-a-original.png",
+        "sourceSHA256": "79d9e8bd947c9c737e76e2b81306d05b1ada5493b742b35f4ed696050335ba17",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1064,
+          22,
+          422,
+          434
+        ],
+        "paintedSHA256": "6cf248ae1cd02d5eeb5f383d83725144cde1770e9b9a8eca635f3bc604774065"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        426,
+        2,
+        430,
+        450
+      ],
+      "anchor": [
+        213,
+        449
+      ],
+      "provenance": {
+        "sourceFile": "paladin-southwest-run-a-original.png",
+        "sourceSHA256": "79d9e8bd947c9c737e76e2b81306d05b1ada5493b742b35f4ed696050335ba17",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          41,
+          534,
+          430,
+          450
+        ],
+        "paintedSHA256": "4c0156df7613f273ef8f23580a695e2ab6343b4dce2c6425ad1aa1bafbf99396"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        447,
+        390
+      ],
+      "anchor": [
+        217,
+        422
+      ],
+      "provenance": {
+        "sourceFile": "paladin-southwest-run-a-original.png",
+        "sourceSHA256": "79d9e8bd947c9c737e76e2b81306d05b1ada5493b742b35f4ed696050335ba17",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          548,
+          533,
+          447,
+          390
+        ],
+        "paintedSHA256": "59f18934369e79debf4088ecb2c08324ea74f0e0d60c2e41a7dcca79660335de"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        451,
+        2,
+        487,
+        466
+      ],
+      "anchor": [
+        228,
+        466
+      ],
+      "provenance": {
+        "sourceFile": "paladin-southwest-run-b-original.png",
+        "sourceSHA256": "842c599fa7d3423e36c56d309078cc79100671779dbf67ec5834128e7f062752",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          14,
+          16,
+          487,
+          466
+        ],
+        "paintedSHA256": "5ea260006165e7acf8a7db8764bb18bf1d7701942ff9e868356d8c7c45c56b62"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        485,
+        455
+      ],
+      "anchor": [
+        229,
+        454
+      ],
+      "provenance": {
+        "sourceFile": "paladin-southwest-run-b-original.png",
+        "sourceSHA256": "842c599fa7d3423e36c56d309078cc79100671779dbf67ec5834128e7f062752",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          525,
+          16,
+          485,
+          455
+        ],
+        "paintedSHA256": "fc95e9f4570b9882168fb99057c53d5cc50df19958c650779b41f3727f0e35f1"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        489,
+        2,
+        479,
+        439
+      ],
+      "anchor": [
+        229,
+        439
+      ],
+      "provenance": {
+        "sourceFile": "paladin-southwest-run-b-original.png",
+        "sourceSHA256": "842c599fa7d3423e36c56d309078cc79100671779dbf67ec5834128e7f062752",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1038,
+          16,
+          479,
+          439
+        ],
+        "paintedSHA256": "5f31f40db6cf81f6335a888311d1b2933067276a7ce59018c8780d248956a262"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        2,
+        2,
+        485,
+        471
+      ],
+      "anchor": [
+        227,
+        470
+      ],
+      "provenance": {
+        "sourceFile": "paladin-southwest-run-b-original.png",
+        "sourceSHA256": "842c599fa7d3423e36c56d309078cc79100671779dbf67ec5834128e7f062752",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          13,
+          529,
+          485,
+          471
+        ],
+        "paintedSHA256": "7fcefdbf69834ed296462f88dabcf9833dd04d4b08e208bb5f0cbae07dec6793"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        489,
+        2,
+        486,
+        384
+      ],
+      "anchor": [
+        229,
+        421
+      ],
+      "provenance": {
+        "sourceFile": "paladin-southwest-run-b-original.png",
+        "sourceSHA256": "842c599fa7d3423e36c56d309078cc79100671779dbf67ec5834128e7f062752",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          525,
+          529,
+          486,
+          384
+        ],
+        "paintedSHA256": "b12e8cc0c64a718a97737cf36e5437186b6657679779517f23aac889ba6a9cf1"
+      }
+    }
+  ]
+}

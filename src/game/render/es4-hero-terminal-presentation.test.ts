@@ -20,6 +20,50 @@ describe('terminal Battle Canvas presentation', () => {
     expect(clock.sample(hero)).toBeUndefined()
   })
 
+  it('finishes every authored cel through bounded ordinary rendering jank', () => {
+    const clock = createHeroTerminalPresentation()
+    const hero = createHero('wizard')
+    expect(clock.begin(hero, 'death', 2, () => 'ready')).toBe(true)
+    // A busy portrait canvas can temporarily render at only 7–8 FPS.
+    const frames = []
+    for (const elapsed of [0, 140, 280, 420, 560, 700, 840, 980]) {
+      expect(clock.beforePaint(1000 + elapsed, hero, true)).toBe(true)
+      const anim = clock.sample(hero)!
+      frames.push(anim.frame)
+      clock.painted(hero, anim)
+    }
+    expect(frames).toEqual([0, 1, 2, 3, 4, 5, 6, 7])
+    expect(clock.beforePaint(2120, hero, true)).toBe(false)
+  })
+
+  it('does not skip the tail cels after one foreground render hitch', () => {
+    const clock = createHeroTerminalPresentation()
+    const hero = createHero('wizard')
+    expect(clock.begin(hero, 'death', 2, () => 'ready')).toBe(true)
+    const frames = []
+    // Rendering remains permitted and visible throughout; one isolated
+    // 360 ms frame does not warrant cutting off a successfully started pose.
+    for (const elapsed of [0, 80, 160, 240, 320, 680, 740, 800, 860]) {
+      expect(clock.beforePaint(1000 + elapsed, hero, true)).toBe(true)
+      const anim = clock.sample(hero)!
+      frames.push(anim.frame)
+      clock.painted(hero, anim)
+    }
+    expect([...new Set(frames)]).toEqual([0, 1, 2, 3, 4, 5, 6, 7])
+    expect(clock.beforePaint(1920, hero, true)).toBe(false)
+  })
+
+  it('fails open at a hard terminal ceiling if the viewport never finishes drawing', () => {
+    const clock = createHeroTerminalPresentation()
+    const hero = createHero('wizard')
+    clock.begin(hero, 'death', 2, () => 'ready')
+    for (let t = 0; t <= 1250; t += 250) {
+      expect(clock.beforePaint(1000 + t, hero, true)).toBe(true)
+      clock.painted(hero, clock.sample(hero)!)
+    }
+    expect(clock.beforePaint(2500, hero, true)).toBe(false)
+  })
+
   it('does not gate results without an exact pack and bounds decode wait', () => {
     const clock = createHeroTerminalPresentation()
     const hero = createHero('knight')
@@ -28,7 +72,37 @@ describe('terminal Battle Canvas presentation', () => {
     expect(clock.begin(hero, 'death', 2, () => 'loading')).toBe(true)
     expect(clock.beforePaint(100, hero, true)).toBe(true)
     expect(clock.sample(hero)).toBeUndefined()
-    expect(clock.beforePaint(280, hero, true)).toBe(false)
+    expect(clock.beforePaint(599, hero, true)).toBe(true)
+    expect(clock.sample(hero)).toBeUndefined()
+    expect(clock.beforePaint(600, hero, true)).toBe(false)
+    // Victory is prepared from the real timer/boss condition, so keep the
+    // shorter wait where the winning heading can already be warmed.
+    expect(clock.begin(hero, 'victory', 2, () => 'loading')).toBe(true)
+    expect(clock.beforePaint(700, hero, true)).toBe(true)
+    expect(clock.beforePaint(999, hero, true)).toBe(true)
+    expect(clock.beforePaint(1000, hero, true)).toBe(false)
+  })
+
+  it('plays all eight defeat cels when a real late turn needs a cold decode', () => {
+    const clock = createHeroTerminalPresentation()
+    const hero = createHero('wizard')
+    let loaded = false
+    expect(clock.begin(hero, 'death', 5, () => loaded ? 'ready' : 'loading')).toBe(true)
+    expect(clock.beforePaint(1000, hero, true)).toBe(true)
+    for (const elapsed of [120, 241, 316, 355]) {
+      expect(clock.beforePaint(1000+elapsed, hero, true)).toBe(true)
+      expect(clock.sample(hero)).toBeUndefined()
+    }
+    loaded = true
+    const frames: number[] = []
+    for (let index=0; index<8; index++) {
+      expect(clock.beforePaint(1470+100*index, hero, true)).toBe(true)
+      const anim=clock.sample(hero)!
+      frames.push(anim.frame)
+      clock.painted(hero, anim)
+    }
+    expect(frames).toEqual([0,1,2,3,4,5,6,7])
+    expect(clock.beforePaint(2270, hero, true)).toBe(false)
   })
 
   it('starts at cel zero when a registered pack finishes loading', () => {
@@ -38,7 +112,7 @@ describe('terminal Battle Canvas presentation', () => {
     clock.begin(hero, 'death', 6, () => loaded ? 'ready' : 'loading')
     expect(clock.beforePaint(100, hero, true)).toBe(true)
     loaded = true
-    expect(clock.beforePaint(225, hero, true)).toBe(true)
+    expect(clock.beforePaint(336, hero, true)).toBe(true)
     expect(clock.sample(hero)).toMatchObject({ frame: 0, phase: 0 })
   })
 
@@ -53,7 +127,7 @@ describe('terminal Battle Canvas presentation', () => {
     clock.begin(hero, 'victory', 2, () => 'ready')
     clock.beforePaint(100, hero, true)
     clock.painted(hero, clock.sample(hero)!)
-    expect(clock.beforePaint(500, hero, true)).toBe(false)
+    expect(clock.beforePaint(545, hero, true)).toBe(false)
     clock.begin(hero, 'death', 2, () => 'ready')
     expect(clock.beforePaint(100, createHero('knight'), true)).toBe(false)
     expect(clock.sample(hero)).toBeUndefined()

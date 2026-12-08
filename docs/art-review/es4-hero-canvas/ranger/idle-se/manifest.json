@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "ranger",
+  "pose": "idle",
+  "direction": 1,
+  "scale": 0.253,
+  "canonicalBattleArtSHA256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
+  "decodedRGBABytes": 6434712,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 715,
+      "height": 555,
+      "sha256": "a9d7684ca1ca4862c503c320df112e0a79bf0bccd7dc9fa7dc5ee00acd8b6212"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 722,
+      "height": 558,
+      "sha256": "62c8af22062a972a28ce84250782611a54641dbf935f6b6bb2494ab0d2bbce40"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 729,
+      "height": 555,
+      "sha256": "4bda56b9691ba65fb0a242c4c19c33bacd6302bdba8bc8c7405a3393b19457a6"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 726,
+      "height": 557,
+      "sha256": "22250d526ff4202681c9fcea23b0103e3c2d22b94fdc33fec44f875debd7b489"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        354,
+        550
+      ],
+      "anchor": [
+        192,
+        547
+      ],
+      "provenance": {
+        "sourceFile": "ranger-se-idle-a-original.png",
+        "sourceSHA256": "6fec5a7e9f3229aab0416f47320ff29491af436919726018b6f9f4a559a503be",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          132,
+          35,
+          354,
+          550
+        ],
+        "paintedSHA256": "85c6f2efefbe7cf376dcf3986ecb5866a94e803b80e74cccd22d282828ce5326"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        358,
+        2,
+        355,
+        551
+      ],
+      "anchor": [
+        192,
+        548
+      ],
+      "provenance": {
+        "sourceFile": "ranger-se-idle-a-original.png",
+        "sourceSHA256": "6fec5a7e9f3229aab0416f47320ff29491af436919726018b6f9f4a559a503be",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          759,
+          34,
+          355,
+          551
+        ],
+        "paintedSHA256": "da73cb9c52ac5b8ae7f9df5d5cea03967f2b506a2697bc2a1c7ac57d6839d8eb"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        358,
+        550
+      ],
+      "anchor": [
+        195,
+        548
+      ],
+      "provenance": {
+        "sourceFile": "ranger-se-idle-a-original.png",
+        "sourceSHA256": "6fec5a7e9f3229aab0416f47320ff29491af436919726018b6f9f4a559a503be",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          129,
+          661,
+          358,
+          550
+        ],
+        "paintedSHA256": "07218ccc38daa45a8c4c61bac8a9c947f80dd135cd3eb77e699f7655c444b6cd"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        362,
+        2,
+        358,
+        554
+      ],
+      "anchor": [
+        195,
+        552
+      ],
+      "provenance": {
+        "sourceFile": "ranger-se-idle-a-original.png",
+        "sourceSHA256": "6fec5a7e9f3229aab0416f47320ff29491af436919726018b6f9f4a559a503be",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          756,
+          657,
+          358,
+          554
+        ],
+        "paintedSHA256": "587a7907cdf1c3bcb7cf7160921aed2a279091c1dd532b574d28206fb9868f81"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        361,
+        551
+      ],
+      "anchor": [
+        195,
+        549
+      ],
+      "provenance": {
+        "sourceFile": "ranger-se-idle-b-original.png",
+        "sourceSHA256": "b7ff134e2d12a120fb4cc9e96f7b444344ec3b37eb00f66768b0d81c4dfc4a2c",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          129,
+          34,
+          361,
+          551
+        ],
+        "paintedSHA256": "9e219f38780de772d5aee36fc3858f33152f5525353dcc6310091aba38802698"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        365,
+        2,
+        362,
+        551
+      ],
+      "anchor": [
+        197,
+        549
+      ],
+      "provenance": {
+        "sourceFile": "ranger-se-idle-b-original.png",
+        "sourceSHA256": "b7ff134e2d12a120fb4cc9e96f7b444344ec3b37eb00f66768b0d81c4dfc4a2c",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          754,
+          34,
+          362,
+          551
+        ],
+        "paintedSHA256": "b43aad1d358673f9bf7a074ddbeae3ec5852a28c4e454f2c9dea9f1d04e0cdfa"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        360,
+        552
+      ],
+      "anchor": [
+        194,
+        550
+      ],
+      "provenance": {
+        "sourceFile": "ranger-se-idle-b-original.png",
+        "sourceSHA256": "b7ff134e2d12a120fb4cc9e96f7b444344ec3b37eb00f66768b0d81c4dfc4a2c",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          130,
+          660,
+          360,
+          552
+        ],
+        "paintedSHA256": "8f2a1db46c1e4f59c16c25c3b84574bc3bd4d85c91953c87120dd730b16e6e21"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        364,
+        2,
+        360,
+        553
+      ],
+      "anchor": [
+        194,
+        551
+      ],
+      "provenance": {
+        "sourceFile": "ranger-se-idle-b-original.png",
+        "sourceSHA256": "b7ff134e2d12a120fb4cc9e96f7b444344ec3b37eb00f66768b0d81c4dfc4a2c",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          757,
+          659,
+          360,
+          553
+        ],
+        "paintedSHA256": "eb97cd75c93c8d30d6a9a5d1829da23afa49a2417beeebbc78cbf9945a81e4f8"
+      }
+    }
+  ]
+}

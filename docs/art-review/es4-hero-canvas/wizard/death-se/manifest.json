@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "wizard",
+  "pose": "death",
+  "direction": 1,
+  "scale": 0.257,
+  "canonicalBattleArtSHA256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+  "decodedRGBABytes": 7855124,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 902,
+      "height": 554,
+      "sha256": "9752c91abd4331d2fdaa87f23910090f1299a31040ea935102b50059196ada74"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 965,
+      "height": 511,
+      "sha256": "50e46b14eaea23c3a398c855f1151c6e9ca19b39a74b8436b3f3cc92c4be22ad"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 1033,
+      "height": 470,
+      "sha256": "031c92c1da421fcf9370cdd1c5c6e88b1db2f99f343b517c8760e88a828d9e8b"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 1074,
+      "height": 452,
+      "sha256": "b99f631f5fa5a6bbb18213485f7c669605585b9945a85001decb98053606cc99"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        462,
+        550
+      ],
+      "anchor": [
+        241,
+        546
+      ],
+      "provenance": {
+        "sourceFile": "wizard-se-death-1-original.png",
+        "sourceSHA256": "390649f31b1f7502c153294bc698190229510618e9bf74f0fb7909347d7e6546",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          82,
+          34,
+          462,
+          550
+        ],
+        "paintedSHA256": "f8ac897283f8cadc9bf72dc85def84d44ae96e002511ad91105a96ba20650164"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        466,
+        2,
+        434,
+        531
+      ],
+      "anchor": [
+        257,
+        521
+      ],
+      "provenance": {
+        "sourceFile": "wizard-se-death-1-original.png",
+        "sourceSHA256": "390649f31b1f7502c153294bc698190229510618e9bf74f0fb7909347d7e6546",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          685,
+          51,
+          434,
+          531
+        ],
+        "paintedSHA256": "f5556357d77762728a579c91e06d6a5c9ad2d20cf3f9b5ae2afb51c469ed71d5"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        470,
+        494
+      ],
+      "anchor": [
+        289,
+        478
+      ],
+      "provenance": {
+        "sourceFile": "wizard-se-death-1-original.png",
+        "sourceSHA256": "390649f31b1f7502c153294bc698190229510618e9bf74f0fb7909347d7e6546",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          39,
+          681,
+          470,
+          494
+        ],
+        "paintedSHA256": "426306d4be288e96b4d1091e6b4afa4902facd49672e8ce1b38a06b0a0410e37"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        474,
+        2,
+        489,
+        507
+      ],
+      "anchor": [
+        260,
+        495
+      ],
+      "provenance": {
+        "sourceFile": "wizard-se-death-2-original.png",
+        "sourceSHA256": "c238d24635d05753216fada94fd7b4b37187337d11b4eb06f67a93eb25e3b42c",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          64,
+          54,
+          489,
+          507
+        ],
+        "paintedSHA256": "c80aeb6a1ad140dda82f7585cda77b73248dde0185ad007802c6fc890d9caa87"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        528,
+        456
+      ],
+      "anchor": [
+        281,
+        436
+      ],
+      "provenance": {
+        "sourceFile": "wizard-se-death-1-original.png",
+        "sourceSHA256": "390649f31b1f7502c153294bc698190229510618e9bf74f0fb7909347d7e6546",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          683,
+          708,
+          528,
+          456
+        ],
+        "paintedSHA256": "20ba676cc0b5201d887c26d117396fcd9fae106ad5f6a0193f434b50a0b5d05d"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        532,
+        2,
+        499,
+        466
+      ],
+      "anchor": [
+        299,
+        449
+      ],
+      "provenance": {
+        "sourceFile": "wizard-se-death-2-original.png",
+        "sourceSHA256": "c238d24635d05753216fada94fd7b4b37187337d11b4eb06f67a93eb25e3b42c",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          671,
+          89,
+          499,
+          466
+        ],
+        "paintedSHA256": "075f0e604b139d1f610e51f5636e78b712f81d995c46b6841eb1cd18c109a3a5"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        524,
+        448
+      ],
+      "anchor": [
+        299,
+        432
+      ],
+      "provenance": {
+        "sourceFile": "wizard-se-death-2-original.png",
+        "sourceSHA256": "c238d24635d05753216fada94fd7b4b37187337d11b4eb06f67a93eb25e3b42c",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          42,
+          724,
+          524,
+          448
+        ],
+        "paintedSHA256": "56b314d138d2c1599935f764f68e286cdbc79a7e2873404e9fc95f9c0e48dfc8"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        528,
+        2,
+        544,
+        434
+      ],
+      "anchor": [
+        318,
+        417
+      ],
+      "provenance": {
+        "sourceFile": "wizard-se-death-2-original.png",
+        "sourceSHA256": "c238d24635d05753216fada94fd7b4b37187337d11b4eb06f67a93eb25e3b42c",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          657,
+          734,
+          544,
+          434
+        ],
+        "paintedSHA256": "8378f27095b57d3184e6b9ac38dc1197945c717b0354de73c5d9524eeed2dcae"
+      }
+    }
+  ]
+}

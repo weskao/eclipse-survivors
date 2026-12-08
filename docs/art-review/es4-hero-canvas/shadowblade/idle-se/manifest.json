@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "shadowblade",
+  "pose": "idle",
+  "direction": 1,
+  "scale": 0.243,
+  "canonicalBattleArtSHA256": "31d59cd698560cda6a3913b58b8ae6e0ffb9cf99043028b77a7d8b68cca94a45",
+  "decodedRGBABytes": 7681072,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 839,
+      "height": 552,
+      "sha256": "846756157bacd63df9334d750b03b6abf2500151da1436e017865d7703f31498"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 902,
+      "height": 554,
+      "sha256": "18972a14a7906c0b1ba2142dedc719b9f094bc8eb7737d9a2ccbea8612593f09"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 859,
+      "height": 556,
+      "sha256": "db9d6499969c81bbdfd5f22dc2961d383dcc9b4ff3b76b94155609e702a4aca8"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 863,
+      "height": 556,
+      "sha256": "c4d7f7b18a2623d3a9cc7835ca3470d39bcc7d7ecf521aed61485df24b4cd11d"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        410,
+        548
+      ],
+      "anchor": [
+        243,
+        547
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-se-idle-a-original.png",
+        "sourceSHA256": "ad88b8f7ac16977c7ffc089066832702b1840e25348c7f4dc3178c96dbdbd5ed",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          106,
+          33,
+          410,
+          548
+        ],
+        "paintedSHA256": "f4838eacebb63fbcda4c97a9f2ecb0012c9084e223c78fd25b14a0ea7f5b8940"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        414,
+        2,
+        423,
+        548
+      ],
+      "anchor": [
+        257,
+        547
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-se-idle-a-original.png",
+        "sourceSHA256": "ad88b8f7ac16977c7ffc089066832702b1840e25348c7f4dc3178c96dbdbd5ed",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          720,
+          33,
+          423,
+          548
+        ],
+        "paintedSHA256": "c974754838a2bfe5190fa90a71856f6ec92a5b782ab4fadddd4b11c511ac1fd4"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        435,
+        550
+      ],
+      "anchor": [
+        264,
+        548
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-se-idle-a-original.png",
+        "sourceSHA256": "ad88b8f7ac16977c7ffc089066832702b1840e25348c7f4dc3178c96dbdbd5ed",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          85,
+          659,
+          435,
+          550
+        ],
+        "paintedSHA256": "22af53da4563dce91886b44ed2a711f7e06d843cdf0228b214ba29b836db2fe7"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        439,
+        2,
+        461,
+        549
+      ],
+      "anchor": [
+        289,
+        547
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-se-idle-a-original.png",
+        "sourceSHA256": "ad88b8f7ac16977c7ffc089066832702b1840e25348c7f4dc3178c96dbdbd5ed",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          689,
+          660,
+          461,
+          549
+        ],
+        "paintedSHA256": "adcaea20d1ee26290ece83138708ae3ec984d8d23145b0c2b09c3f6e16e8492e"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        424,
+        551
+      ],
+      "anchor": [
+        254,
+        549
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-se-idle-b-original.png",
+        "sourceSHA256": "091e2e7313e4afe627d1444065f2965a5d13214020c20150721f46cc4af20ea9",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          95,
+          32,
+          424,
+          551
+        ],
+        "paintedSHA256": "bf88c76328773ae7285c03d4aab2f95e0ed6edc9c3556c2e49b3a837c9a01fb1"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        428,
+        2,
+        429,
+        552
+      ],
+      "anchor": [
+        261,
+        549
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-se-idle-b-original.png",
+        "sourceSHA256": "091e2e7313e4afe627d1444065f2965a5d13214020c20150721f46cc4af20ea9",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          717,
+          32,
+          429,
+          552
+        ],
+        "paintedSHA256": "99eaa2559459ceb4a96aeefff3ecc85d6efbfa30586c698506804a41a6ce0296"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        423,
+        552
+      ],
+      "anchor": [
+        255,
+        549
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-se-idle-b-original.png",
+        "sourceSHA256": "091e2e7313e4afe627d1444065f2965a5d13214020c20150721f46cc4af20ea9",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          96,
+          659,
+          423,
+          552
+        ],
+        "paintedSHA256": "5f7eb66903952d5c0e78afe2d12d98e6c77b27f0e5f1b0a7cae383899df7c4fe"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        427,
+        2,
+        434,
+        551
+      ],
+      "anchor": [
+        265,
+        549
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-se-idle-b-original.png",
+        "sourceSHA256": "091e2e7313e4afe627d1444065f2965a5d13214020c20150721f46cc4af20ea9",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          712,
+          659,
+          434,
+          551
+        ],
+        "paintedSHA256": "e70a678cc7101668c87fadd7e34f65f8a37bdcd3a3799431eef732d2712d1e1e"
+      }
+    }
+  ]
+}

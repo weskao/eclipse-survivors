@@ -67,6 +67,81 @@ describe('intact Canvas Battle ownership', () => {
     expect(hero.hp).toBe(0)
   })
 
+  it('warms the last visible facing when a defeated boss is followed by an imminent timed clear', () => {
+    const { state, assets, ctx, draw } = runningRanger()
+    const review = assets.canvasHeroReview!
+    const warm = review.primeTerminal = vi.fn(() => true)
+    Object.defineProperty(review, 'lastPaintedDirection', { value: 6 })
+    state.bossSpawned = true
+    state.runMode = 'quick'
+    state.time = 149
+    drawFrame(ctx, state, 1, assets)
+    expect(warm).not.toHaveBeenCalled()
+
+    state.bossDefeated = true
+    state.time = 144
+    drawFrame(ctx, state, 1, assets)
+    expect(warm).not.toHaveBeenCalled()
+
+    state.time = 149
+    drawFrame(ctx, state, 1, assets)
+    expect(warm).toHaveBeenCalledExactlyOnceWith('ranger', 'victory', 6)
+    expect(draw.mock.lastCall?.[2]).toMatchObject({ pose: 'idle' })
+    expect(state.mode).toBe('play')
+    expect(state.time).toBe(149)
+  })
+
+  it('only anticipates a wounded live boss after the timed survival objective', () => {
+    const { state, assets, ctx } = runningRanger()
+    const warm = assets.canvasHeroReview!.primeTerminal = vi.fn(() => true)
+    state.runMode = 'quick'
+    state.bossSpawned = true
+    spawnMob(state, 'boss')
+    const boss = state.mobs.find(mob => mob.type === 'boss')!
+    boss.hp = boss.max * .08
+    state.time = 148
+    drawFrame(ctx, state, 1, assets)
+    expect(warm).not.toHaveBeenCalled()
+
+    state.time = 151
+    boss.hp = boss.max * .30
+    drawFrame(ctx, state, 1, assets)
+    expect(warm).not.toHaveBeenCalled()
+
+    boss.hp = boss.max * .08
+    drawFrame(ctx, state, 1, assets)
+    expect(warm).toHaveBeenCalledExactlyOnceWith('ranger', 'victory', 0)
+    expect(state.bossDefeated).toBe(false)
+
+    warm.mockClear()
+    state.runMode = 'endless'
+    drawFrame(ctx, state, 1, assets)
+    expect(warm).not.toHaveBeenCalled()
+  })
+
+  it('still prewarms a likely defeat when no viable victory clip is available or health is critical', () => {
+    const { state, assets, ctx } = runningRanger()
+    const review = assets.canvasHeroReview!
+    const victory = review.primeTerminal = vi.fn(() => false)
+    const defeat = review.primeLikelyDeath = vi.fn()
+    state.runMode = 'quick'
+    state.bossSpawned = true
+    state.bossDefeated = true
+    state.time = 149
+    const hero = state.hero!
+    hero.hp = hero.max * .35
+    drawFrame(ctx, state, 1, assets)
+    expect(victory).toHaveBeenCalledExactlyOnceWith('ranger', 'victory', 0)
+    expect(defeat).toHaveBeenCalledExactlyOnceWith('ranger', 0)
+
+    victory.mockClear()
+    defeat.mockClear()
+    hero.hp = hero.max * .12
+    drawFrame(ctx, state, 1, assets)
+    expect(victory).not.toHaveBeenCalled()
+    expect(defeat).toHaveBeenCalledExactlyOnceWith('ranger', 0)
+  })
+
   it('uses deliberate travel for neutral idle while keeping the actual attack facing', () => {
     const { state, ctx, assets, draw } = runningRanger()
     const hero = state.hero!
@@ -261,6 +336,25 @@ describe('intact Canvas Battle ownership', () => {
     hero.aimAngle = Math.PI / 2
     drawFrame(ctx, state, 1, assets)
     expect(draw.mock.lastCall?.at(-1)).toBeUndefined()
+  })
+
+  it('supplies the next true Ranger prep from the authored end of a fast recovery without changing game timers', () => {
+    const { state, assets, ctx, draw } = runningRanger()
+    const hero = state.hero!
+    assets.canvasHeroReview!.hasBasicClip = (_hero, direction) => direction === undefined || direction === 0
+    Object.assign(hero, { attack: .116, strike: .046, aimAngle: 0, vx: 0, vy: 0, moveAmount: 0 })
+    spawnMob(state)
+    const target = state.mobs[0]!
+    Object.assign(target, { x: hero.x + 180, y: hero.y - 62 })
+    const before = [hero.attack, hero.strike, hero.aimAngle, hero.x, hero.y, target.hp]
+    drawFrame(ctx, state, 1, assets)
+    expect(draw.mock.lastCall?.at(-1)).toMatchObject({
+      stage: 'prep', direction: 0, remaining: .116, afterFastRecovery: true,
+    })
+    expect([hero.attack, hero.strike, hero.aimAngle, hero.x, hero.y, target.hp]).toEqual(before)
+    Object.assign(hero, { attack: .36, strike: .29 })
+    drawFrame(ctx, state, 1, assets)
+    expect(draw.mock.lastCall?.at(-1)).toMatchObject({ stage: 'strike', direction: 0, remaining: .29 })
   })
 
   it('only supplies the planted Knight prep clock for a real South target without changing gameplay', () => {

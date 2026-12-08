@@ -4,6 +4,7 @@ import { batLivingReviewImage, BAT_FLIGHT_DX, BAT_FLIGHT_DY } from './bat-native
 import { golemLivingReviewImage, GOLEM_FOOT_DX, GOLEM_FOOT_DY } from './golem-native-living-review'
 import { TAU } from '../constants'
 import { cosmeticAura } from '../../meta/cosmetics'
+import { getMode } from '../../meta/modes'
 import { BALANCE } from '../config'
 import { previewBasicAttackAim } from '../combat'
 import type { FactionBridge } from '../content/enemies/integration'
@@ -19,7 +20,8 @@ import { drawLoadedProjectile, drawRigidWeapon, getRigidWeaponLayers, type Rigid
 import type { HeroSheets } from './hero-sheets'
 import type { HeroSkeleton } from './hero-skeleton'
 import type { HeroCanvasReview, NativeBasicObservation } from './es4-hero-canvas-review'
-import { NATIVE_BASIC_WARM_SECONDS } from './native-basic-clock'
+import { nativeBasicTiming, NATIVE_BASIC_STRIKE_SECONDS, NATIVE_BASIC_WARM_SECONDS } from './native-basic-clock'
+import { hallAttackDelay } from '../content/meta/hall-runtime'
 import { drawProductionHeroFrame, productionHeroMotionReady, productionHeroPoseReady, productionHeroUsesPoseSheets, type ProductionHeroArtwork } from './es2/production-heroes'
 import { isSpecializationId } from '../content/heroes'
 import { BOSS_BASE_DRAW_PX, bossPhaseVisualScale, bossFrameLayout, drawProductionBossFrame, drawEs3EnemyDeath } from './es2/production-world'
@@ -275,6 +277,10 @@ export function peekHeroCanvasTerminalFacing(hero: Hero): HeroCanvasTerminalFaci
     : { direction: native, source: 'native' }
 }
 
+type MobDefeatSource = { atlas: HTMLImageElement } | { fallback: HTMLImageElement | HTMLCanvasElement }
+// A late atlas or base sprite must not replace the first body drawn mid-fall.
+const mobDefeatSources = new WeakMap<Mob, MobDefeatSource>()
+
 export function drawCharacter(
   ctx: Ctx2D, s: GameState, art: Artwork, sprites: Record<string, HTMLCanvasElement>,
   e: Hero | Mob, ox: number, oy: number, reducedMotion = false, heroSheets?: HeroSheets,
@@ -328,10 +334,12 @@ export function drawCharacter(
     }
   }
   ctx.save(); ctx.translate(x, y)
-  // A decoded authored death cell owns the body even in rig review. If it cannot
-  // paint, keep the same enemy's existing pose/rig fallback below.
-  if (!reducedMotion && mob?.type !== 'boss' && mob?.deathVisual && mob.hp <= 0 && enemyDeath &&
-      drawEs3EnemyDeath(ctx, enemyDeath, mob.deathVisual, mob.deathVisualTotal ?? .28, sx, sy, reduceFlashing)) {
+  const defeatingMob = !reducedMotion && mob && mob.type !== 'boss' && mob.deathVisual && mob.hp <= 0 ? mob : undefined
+  const defeatSource = defeatingMob && mobDefeatSources.get(defeatingMob)
+  const defeatAtlas = defeatSource ? ('atlas' in defeatSource ? defeatSource.atlas : undefined) : enemyDeath
+  if (defeatingMob && defeatAtlas &&
+      drawEs3EnemyDeath(ctx, defeatAtlas, defeatingMob.deathVisual!, defeatingMob.deathVisualTotal ?? .28, sx, sy, reduceFlashing)) {
+    if (!defeatSource) mobDefeatSources.set(defeatingMob, { atlas: defeatAtlas })
     ctx.restore()
     return
   }
@@ -373,9 +381,17 @@ export function drawCharacter(
     const dashDirection = s.mode === 'play' && anim.pose === 'dash'
       ? observedTravelDirection(hero.vx, hero.vy) : undefined
     const canPrepare = (anim.pose === 'idle' || anim.pose === 'run') && anim.actionPhase !== undefined
-    const canWarmBasic = s.mode === 'play' && anim.pose === 'idle' &&
-      hero.attack > 0 && hero.attack <= NATIVE_BASIC_WARM_SECONDS &&
+    const hasNativeBasic = s.mode === 'play' && !anim.special &&
       canvasHeroReview.hasBasicClip?.(s.heroId) === true
+    const timing = hasNativeBasic ? nativeBasicTiming(hero.delay * hallAttackDelay(s)) : undefined
+    const shortRecovery = timing !== undefined && timing.strikeSeconds < NATIVE_BASIC_STRIKE_SECONDS
+    // Faster attacks can finish their drawn recovery while the original
+    // combat strike flag is still positive. On planted feet, let the next
+    // real target begin preparation only after the previous drawn recovery.
+    const afterFastRecovery = shortRecovery && (anim.pose === 'attack' || anim.pose === 'cast') &&
+      hero.moveAmount <= .15 && NATIVE_BASIC_STRIKE_SECONDS - hero.strike >= timing.strikeSeconds
+    const canWarmBasic = hasNativeBasic && (anim.pose === 'idle' || afterFastRecovery) &&
+      hero.attack > 0 && hero.attack <= (afterFastRecovery ? timing.prepSeconds : NATIVE_BASIC_WARM_SECONDS)
     const aim = canWarmBasic || canPrepare ? previewBasicAttackAim(s, hero, factions) : undefined
     // A runner may prepare only along its displayed travel. A target at a
     // different heading should not drop the authored movement body to legacy
@@ -384,10 +400,15 @@ export function drawCharacter(
     let basic: NativeBasicObservation | undefined
     const prepFacing = canWarmBasic ? observedAimDirection(aim) : undefined
     if (prepFacing !== undefined && canvasHeroReview.hasBasicClip?.(s.heroId, prepFacing)) {
-      basic = { stage: 'prep', remaining: hero.attack, direction: prepFacing }
+      basic = { stage: 'prep', remaining: hero.attack, direction: prepFacing,
+        ...(shortRecovery ? { duration: timing.prepSeconds } : {}),
+        ...(afterFastRecovery ? { afterFastRecovery: true as const } : {}),
+      }
     } else if (s.mode === 'play' && !anim.special && (anim.pose === 'attack' || anim.pose === 'cast') &&
       canvasHeroReview.hasBasicClip?.(s.heroId, anim.direction)) {
-      basic = { stage: 'strike', remaining: hero.strike, direction: anim.direction }
+      basic = { stage: 'strike', remaining: hero.strike, direction: anim.direction,
+        ...(shortRecovery ? { duration: timing.strikeSeconds } : {}),
+      }
     }
     const idleHeading = anim.pose === 'idle' ? canvasTravelHeading?.get(hero) : undefined
     const legacyPreparation = preparing && !basic
@@ -398,9 +419,22 @@ export function drawCharacter(
       const direction = nativePainted ? canvasHeroReview.lastPaintedDirection : undefined
       if (direction === undefined) canvasPaintedHeading?.delete(hero)
       else canvasPaintedHeading?.set(hero, direction)
-      // Terminal preload must follow the visible body and yield to live motion.
-      if (hero.hp <= hero.max * .38)
-        canvasHeroReview.primeTerminal?.(s.heroId, 'death', direction ?? anim.direction)
+      // Warm only the visible heading near a real timed clear. This never
+      // alters combat, the clock, or whether the expedition actually wins.
+      const terminalFacing = direction ?? anim.direction
+      const timedClear = s.bossSpawned && hero.hp > hero.max * .18 ? getMode(s.runMode) : undefined
+      let warmingVictory = false
+      if (timedClear?.victory === 'timed-boss' && timedClear.duration !== null) {
+        const remaining = timedClear.duration - s.time
+        const nearClear = s.bossDefeated
+          ? remaining > 0 && remaining <= 1.25
+          : remaining <= 0 && s.mobs.some(enemy => enemy.type === 'boss' && enemy.hp > 0 && enemy.hp <= enemy.max * .12)
+        if (nearClear) warmingVictory = canvasHeroReview.primeTerminal?.(s.heroId, 'victory', terminalFacing) === true
+      }
+      if (!warmingVictory && hero.hp <= hero.max * .50) {
+        if (canvasHeroReview.primeLikelyDeath) canvasHeroReview.primeLikelyDeath(s.heroId, terminalFacing)
+        else canvasHeroReview.primeTerminal?.(s.heroId, 'death', terminalFacing)
+      }
     }
     if (nativePainted) {
       if (terminal) terminalPresentation?.painted(hero, terminal)
@@ -426,7 +460,8 @@ export function drawCharacter(
       : mob?.elite ? 'hue-rotate(75deg) saturate(1.5) brightness(1.1)' : null
   const im = art[kind === 'warlock' ? 'wizard' : kind]
   const spriteKey = kind === 'golem' ? 'goblin' : kind === 'warlock' ? 'wizard' : kind
-  const source = im && im.complete && im.naturalWidth ? im : sprites[spriteKey]
+  const source = defeatSource && 'fallback' in defeatSource ? defeatSource.fallback
+    : im && im.complete && im.naturalWidth ? im : sprites[spriteKey]
   const drawable = source && tint ? cachedMobTint(source, tint, sx, sy, tintCache) : source
   const productionImage = hero && productionHeroes && Object.prototype.hasOwnProperty.call(productionHeroes, s.heroId)
     ? productionHeroes[s.heroId as keyof ProductionHeroArtwork] : undefined
@@ -531,6 +566,7 @@ export function drawCharacter(
         drawMobBody(ctx, s, mob, drawable, sx, sy, reducedMotion)
         if (mob.type === 'boss') productionBoss?.reportRenderer?.('fallback-sprite')
       }
+      if (defeatingMob && source && !defeatSource) mobDefeatSources.set(defeatingMob, { fallback: source })
       if (import.meta.env.DEV && reportLivingArt && mob.hp > 0 && mob.type !== 'boss' &&
           x + sx / 2 > 0 && x - sx / 2 < W && y + 4 > 0 && y - sy + 4 < H)
         reportLivingArt(mob.type, nativePainted)

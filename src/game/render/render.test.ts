@@ -413,6 +413,35 @@ describe('biome renderer contracts', () => {
 
 
 describe('ES3 authored legacy enemy dissolution in the live renderer', () => {
+  it('keeps a Golem on the fallback for one defeat when the native atlas loads mid-fall', () => {
+    const s = busyState()
+    s.cameraKick = 0
+    s.mobs = []
+    const first = mob('golem', 0, 50, { hp: 0, deathVisual: 1, deathVisualTotal: 1 })
+    s.fallenMobs = [first]
+    const assets = createRenderAssets(fakeArtwork(true), fakeCanvasFactory().make)
+    const atlasState = { complete: false, naturalWidth: 872, naturalHeight: 872 }
+    const atlas = atlasState as HTMLImageElement
+    assets.productionWorld = { ground: {}, decor: {}, bosses: {}, enemyDeaths: { golem: atlas } } as unknown as NonNullable<typeof assets.productionWorld>
+    const { ctx } = createFakeCtx()
+    const crops: unknown[][] = []
+    const fallback = assets.art.golem
+    expect(fallback).toBeDefined()
+    let fallbackDraws = 0
+    ctx.drawImage = (...args: unknown[]) => {
+      if (args[0] === atlas) crops.push(args.slice(1, 5))
+      if (args[0] === fallback) fallbackDraws++
+    }
+    drawFrame(ctx, s, 1, assets)
+    expect(fallbackDraws).toBe(1)
+    atlasState.complete = true
+    first.deathVisual = .6
+    s.fallenMobs.push(mob('golem', 50, 50, { hp: 0, deathVisual: 1, deathVisualTotal: 1 }))
+    drawFrame(ctx, s, 1, assets)
+    expect(crops).toEqual([[8, 8, 420, 420]])
+    expect(fallbackDraws).toBe(2)
+  })
+
   it('samples each of the four isolated atlas cells, once per fallen actor, at the existing visual scale', () => {
     const s = busyState()
     s.cameraKick = 0

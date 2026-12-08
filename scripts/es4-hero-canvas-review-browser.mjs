@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
-import { checkoutStamp, hasContinuousCycle, proveCanvasSource } from './es4-hero-canvas-evidence.mjs'
+import { checkoutStamp, hasContinuousCycle, observeCanvasRequest, proveCanvasSource } from './es4-hero-canvas-evidence.mjs'
 import { IdleGameplayInterruption, reachOrdinaryIdleSpacing, shouldRetryIdleExpedition } from './es4-hero-canvas-idle-approach.mjs'
 // Gameplay inputs are real. The DEV fixture only suppresses enemy interruption
 // during the idle measurement; it does not set direction, phase or actor scale.
@@ -65,8 +65,7 @@ try{
     // The input will exercise the ordinary render path while the first
     // exact-facing request is held. Release it after the paired baseline image.
     const baselineGate = new Promise(resolve => { releaseManifest = resolve })
-    const baselineRequested = page.waitForRequest(request => isManifest(new URL(request.url())), { timeout: 45000 })
-      .then(() => true, () => false)
+    const baselineRequested = observeCanvasRequest(page, isManifest)
     if (isolated) await page.route(isManifest, async route => {
       await baselineGate
       await route.continue()

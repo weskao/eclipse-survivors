@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { HeroAnimation } from './animation'
 import { createHeroCanvasReview } from './es4-hero-canvas-review'
 import { createFakeCtx } from './fakes'
+import knightSouthVictory from '../../../docs/art-review/es4-hero-canvas/knight/victory-s/manifest.json'
 
 const base = (hero = 'wizard') => `/docs/art-review/es4-hero-canvas/${hero}/idle-s/`
 const idle: HeroAnimation = { pose: 'idle', direction: 2, frame: 0, count: 8, phase: 0, reducedMotion: false }
@@ -26,6 +27,58 @@ function deferred<T>() {
 const settle = () => new Promise<void>(resolve => setTimeout(resolve, 0))
 
 describe('DEV exact whole-frame Canvas review', () => {
+  it('loads the eight committed Knight South victory cels only at that exact result facing', async () => {
+    const loadManifest = vi.fn(async () => knightSouthVictory)
+    const loadPage = vi.fn(async (url: string) => {
+      const page = knightSouthVictory.pages.find(page => url.endsWith('/' + page.file))!
+      return fakeImage(page.width, page.height)
+    })
+    const review = createHeroCanvasReview({ loadManifest, loadPage })
+    expect(review.prepareTerminal?.('knight', 'victory', 0)).toBeUndefined()
+    expect(review.prepareTerminal?.('wizard', 'victory', 2)).toBeUndefined()
+    expect(loadManifest).not.toHaveBeenCalled()
+
+    const path = '/docs/art-review/es4-hero-canvas/knight/victory-s/'
+    const ready = review.prepareTerminal?.('knight', 'victory', 2)
+    expect(ready?.()).toBe('loading')
+    await settle()
+    expect(ready?.()).toBe('ready')
+    expect(loadManifest).toHaveBeenCalledExactlyOnceWith(path + 'manifest.json', expect.any(AbortSignal))
+    expect(loadPage.mock.calls.map(([url]) => url)).toEqual(knightSouthVictory.pages.map(page => path + page.file))
+
+    const { ctx, drawn } = createFakeCtx()
+    for (const frame of knightSouthVictory.frames.keys()) {
+      expect(review.draw(ctx, 'knight', { ...idle, pose: 'victory', authoredTerminal: true, frame }, 0, 0)).toBe(true)
+    }
+    expect(drawn).toHaveLength(8)
+  })
+
+  it('warms a uniquely available loss early but never substitutes the wrong settled facing', async () => {
+    const loadManifest = vi.fn(async () => ({ ...manifest(), pose: 'death', direction: 2 }))
+    const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage() },
+      { terminal: [{ heroId: 'wizard', pose: 'death', direction: 2 }] })
+    review.primeLikelyDeath?.('ranger', 0)
+    expect(loadManifest).not.toHaveBeenCalled()
+    review.primeLikelyDeath?.('wizard', 0)
+    await settle()
+    expect(loadManifest).toHaveBeenCalledExactlyOnceWith(
+      '/docs/art-review/es4-hero-canvas/wizard/death-s/manifest.json', expect.any(AbortSignal))
+    expect(review.prepareTerminal?.('wizard', 'death', 0)).toBeUndefined()
+    expect(review.prepareTerminal?.('wizard', 'death', 2)?.()).toBe('ready')
+    expect(loadManifest).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not guess a direction when multiple defeat paintings are registered', () => {
+    const loadManifest = vi.fn(async () => null)
+    const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage() },
+      { terminal: [{ heroId: 'wizard', pose: 'death', direction: 2 }, { heroId: 'wizard', pose: 'death', direction: 4 }] })
+    review.primeLikelyDeath?.('wizard', 0)
+    expect(loadManifest).not.toHaveBeenCalled()
+    review.primeLikelyDeath?.('wizard', 4)
+    expect(loadManifest).toHaveBeenCalledExactlyOnceWith(
+      '/docs/art-review/es4-hero-canvas/wizard/death-w/manifest.json', expect.any(AbortSignal))
+  })
+
   it('decodes only exact terminal registrations, never plays legacy result pose samples, and releases the lane', async () => {
     const loadManifest = vi.fn(async () => ({ ...manifest(), pose: 'death', direction: 5 }))
     const a = deferred<HTMLImageElement>(), b = deferred<HTMLImageElement>()
@@ -82,6 +135,44 @@ describe('DEV exact whole-frame Canvas review', () => {
     expect(loadPage).toHaveBeenCalledTimes(2)
     review.clear()
     expect(state()).toBe('unavailable')
+  })
+
+  it('reserves an exact northwest defeat ahead of retained idle without evicting live motion', async () => {
+    const large = (pose: string, direction: number, count: number) => ({
+      ...manifest(), pose, direction,
+      pages: [0, 1].map(i => ({ file: `page-${i}.webp`, width: 1200, height: 1200 })),
+      frames: Array.from({ length: count }, (_, i) => ({
+        page: i % 2, rect: [i * 100, 0, 100, 100], anchor: [40, 97],
+      })),
+    })
+    const loadManifest = vi.fn(async (url: string, _signal: AbortSignal) =>
+      url.includes('/run-s/') ? large('run', 2, 10) :
+        url.includes('/death-nw/') ? large('death', 5, 8) : large('idle', 2, 8))
+    const loadPage = vi.fn(async (_url: string) => fakeImage(1200, 1200))
+    const review = createHeroCanvasReview({ loadManifest, loadPage }, {
+      idle: [{ heroId: 'wizard', direction: 2 }],
+      run: [{ heroId: 'wizard', direction: 2 }],
+      terminal: [{ heroId: 'wizard', pose: 'death', direction: 5 }],
+      hurt: [], dash: [], q: [],
+    })
+    const { ctx } = createFakeCtx()
+    const run = { ...idle, pose: 'run' as const, count: 10 }
+    expect(review.draw(ctx, 'wizard', idle, 0, 0)).toBe(false)
+    await settle()
+    expect(review.draw(ctx, 'wizard', idle, 0, 0)).toBe(true)
+    expect(review.draw(ctx, 'wizard', run, 0, 0)).toBe(false)
+    await settle()
+    expect(review.draw(ctx, 'wizard', run, 0, 0)).toBe(true)
+    const idleSignal = loadManifest.mock.calls.find(([url]) => url.includes('/idle-s/'))?.[1]
+    const runSignal = loadManifest.mock.calls.find(([url]) => url.includes('/run-s/'))?.[1]
+    expect(idleSignal?.aborted).toBe(false)
+    review.primeLikelyDeath?.('wizard', 5)
+    await settle()
+    expect(idleSignal?.aborted).toBe(true)
+    expect(runSignal?.aborted).toBe(false)
+    expect(review.draw(ctx, 'wizard', run, 0, 0)).toBe(true)
+    expect(review.prepareTerminal?.('wizard', 'death', 5)?.()).toBe('ready')
+    expect(loadPage.mock.calls.filter(([url]) => url.includes('/death-nw/'))).toHaveLength(2)
   })
 
   it('resumes the exact decoded idle body immediately after a real motion change', async () => {
@@ -193,6 +284,7 @@ describe('DEV exact whole-frame Canvas review', () => {
       : url.includes('/hurt-s/') ? fixture('hurt', 2, 4, 1000, 1) : fixture('idle', 2, 8, 1200, 2))
     const loadPage = vi.fn(async (url: string) => url.includes('/hurt-s/') ? fakeImage(1000, 1000) : fakeImage(1200, 1200))
     const review = createHeroCanvasReview({ loadManifest, loadPage }, {
+      idle: [{ heroId: 'wizard', direction: 2 }],
       hurt: extraHurt ? [{ heroId: 'wizard', direction: 2 }] : [],
     })
     review.warm('wizard')
@@ -281,6 +373,68 @@ describe('DEV exact whole-frame Canvas review', () => {
     expect(loadPage.mock.calls.filter(([url]) => url.includes('death-s'))).toHaveLength(4)
   })
 
+  it.each([
+    ['denied', 'keep current prediction'],
+    ['denied', 'warm defeat instead'],
+    ['evicted', 'keep current prediction'],
+    ['evicted', 'warm defeat instead'],
+  ] as const)('does not report %s victory pages as warming: %s', async (ordering, fallback) => {
+    const fixture = (pose: string, direction: number, frames: number, pages: number) => ({
+      ...manifest(), pose, direction,
+      pages: Array.from({ length: pages }, (_, i) => ({ file: `page-${i}.webp`, width: 1200, height: 1200 })),
+      frames: Array.from({ length: frames }, (_, i) => ({
+        page: i % pages, rect: [i * 100, 0, 100, 100], anchor: [50, 100],
+      })),
+    })
+    const loadManifest = vi.fn(async (url: string) => url.includes('/victory-s/') ? fixture('victory', 2, 8, 2)
+      : url.includes('/dash-e/') ? fixture('dash', 0, 6, 1)
+      : url.includes('/death-s/') ? fixture('death', 2, 8, 1) : fixture('idle', 2, 8, 2))
+    const loadPage = vi.fn(async (_: string, __: AbortSignal) => fakeImage(1200, 1200))
+    const review = createHeroCanvasReview({ loadManifest, loadPage }, { terminal: [
+      { heroId: 'wizard', pose: 'victory', direction: 2 }, { heroId: 'wizard', pose: 'death', direction: 2 },
+    ] })
+    const { ctx } = createFakeCtx()
+    const victoryLoads = () => loadPage.mock.calls.filter(([url]) => url.includes('/victory-s/'))
+    const victoryRequests = () => loadManifest.mock.calls.filter(([url]) => url.includes('/victory-s/'))
+    review.draw(ctx, 'wizard', idle, 0, 0)
+    await settle()
+    if (ordering === 'denied') {
+      review.primeDash?.('wizard', 0)
+      await settle()
+    }
+    expect(review.primeTerminal?.('wizard', 'victory', 2)).toBe(true)
+    await settle()
+    if (ordering === 'evicted') {
+      expect(victoryLoads()).toHaveLength(2)
+      review.primeDash?.('wizard', 0)
+      await settle()
+    } else expect(victoryLoads()).toHaveLength(0)
+    expect(victoryLoads().every(([, signal]) => signal.aborted)).toBe(true)
+    expect(review.primeTerminal?.('wizard', 'victory', 2)).toBe(false)
+    const warmDefeat = fallback === 'warm defeat instead'
+    for (let frame = 0; frame < 3; frame++) {
+      expect(review.primeTerminal?.('wizard', 'victory', 2)).toBe(false)
+      if (warmDefeat) review.primeLikelyDeath?.('wizard', 2)
+      await settle()
+    }
+    const death = loadPage.mock.calls.filter(([url]) => url.includes('/death-s/'))
+    expect(death).toHaveLength(warmDefeat ? 1 : 0)
+    expect(death.every(([, signal]) => !signal.aborted)).toBe(true)
+    expect(victoryRequests()).toHaveLength(1)
+    expect(review.draw(ctx, 'wizard', idle, 0, 0)).toBe(true)
+    expect(review.draw(ctx, 'wizard', { ...idle, pose: 'dash', count: 6 }, 0, 0, false, 0, undefined, 0)).toBe(true)
+
+    review.primeDash?.('wizard', 8) // Release the optional east dash reservation.
+    expect(review.primeTerminal?.('wizard', 'victory', 2)).toBe(true)
+    expect(review.primeTerminal?.('wizard', 'victory', 2)).toBe(true)
+    await settle()
+    expect(victoryRequests()).toHaveLength(warmDefeat ? 2 : 1)
+    expect(victoryLoads().filter(([, signal]) => !signal.aborted)).toHaveLength(2)
+    const ready = review.prepareTerminal?.('wizard', 'victory', 2)
+    expect(ready?.()).toBe('ready')
+    expect(victoryRequests()).toHaveLength(warmDefeat ? 2 : 1)
+  })
+
   it('makes a mismatched terminal manifest unavailable without decoding an image', async () => {
     const loadPage = vi.fn(async () => fakeImage())
     const review = createHeroCanvasReview({ loadManifest: async () => manifest(), loadPage },
@@ -332,7 +486,7 @@ describe('DEV exact whole-frame Canvas review', () => {
       pages: [{ file: 'page-0.webp', width: 400, height: 100 }], frames,
     }))
     const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage(400, 100) },
-      { idle: [], hurt: [{ heroId: 'ranger', direction: 4 }] })
+      { idle: [], q: [], hurt: [{ heroId: 'ranger', direction: 4 }] })
     const { ctx, drawn } = createFakeCtx()
     const hurt = { ...idle, pose: 'hurt' as const, direction: 4, count: 4 }
 
@@ -512,12 +666,84 @@ describe('DEV exact whole-frame Canvas review', () => {
     ])
   })
 
+  it('evicts a ready Q under live dash pressure and retries only after capacity falls', async () => {
+    const fixture = (pose: string, direction: number, count: number, pages: number) => ({
+      ...manifest('ranger'), pose, direction,
+      pages: Array.from({ length: pages }, (_, i) => ({ file: `page-${i}.webp`, width: 1200, height: 1200 })),
+      frames: Array.from({ length: count }, (_, i) => ({
+        page: i % pages, rect: [i * 80, 0, 70, 100], anchor: [35, 98],
+      })),
+    })
+    const loadManifest = vi.fn(async (url: string) => url.includes('/q-s/') ? fixture('q', 2, 12, 2)
+      : url.includes('/dash-e/') ? fixture('dash', 0, 6, 1) : fixture('idle', 2, 8, 2))
+    const loadPage = vi.fn(async (_: string, __: AbortSignal) => fakeImage(1200, 1200))
+    const review = createHeroCanvasReview({ loadManifest, loadPage }, {
+      idle: [{ heroId: 'ranger', direction: 2 }], q: [{ heroId: 'ranger', direction: 2 }], hurt: [],
+      dash: [{ heroId: 'ranger', direction: 0 }],
+    })
+    review.warm('ranger')
+    await settle()
+    review.primeQ?.('ranger', 2)
+    await settle()
+    expect(review.isQReady?.('ranger', 2)).toBe(true)
+    const first = loadPage.mock.calls.filter(([url]) => url.includes('/q-s/'))
+    review.primeDash?.('ranger', 0)
+    await settle()
+    expect(first.every(([, signal]) => signal.aborted)).toBe(true)
+    expect(review.isQReady?.('ranger', 2)).toBe(false)
+    review.primeQ?.('ranger', 2)
+    review.primeQ?.('ranger', 2)
+    expect(loadManifest.mock.calls.filter(([url]) => url.includes('/q-s/'))).toHaveLength(1)
+    review.primeDash?.('ranger', 8)
+    review.primeQ?.('ranger', 2)
+    await settle()
+    expect(review.isQReady?.('ranger', 2)).toBe(true)
+    expect(loadManifest.mock.calls.filter(([url]) => url.includes('/q-s/'))).toHaveLength(2)
+  })
+
+  it('keeps an exact primed Q available across a native idle and never paints it before a real cast', async () => {
+    const qFrames = Array.from({ length: 12 }, (_, index) => ({
+      page: Math.floor(index / 4), rect: [index % 2 * 160, (index % 4 >> 1) * 160, 160, 160],
+      anchor: [80, 156],
+    }))
+    const loadManifest = vi.fn(async (url: string) => url.includes('/q-s/') ? {
+      ...manifest('ranger'), pose: 'q', pages: Array.from({ length: 3 }, (_, i) => ({ file: 'page-' + i + '.webp', width: 320, height: 320 })),
+      frames: qFrames,
+    } : manifest('ranger'))
+    const review = createHeroCanvasReview({
+      loadManifest, loadPage: async url => url.includes('/q-s/') ? fakeImage(320, 320) : fakeImage(),
+    }, { idle: [{ heroId: 'ranger', direction: 2 }], q: [{ heroId: 'ranger', direction: 2 }], hurt: [], dash: [] })
+    const { ctx, drawn } = createFakeCtx()
+    review.warm('ranger')
+    expect(review.isQReady?.('ranger', 2)).toBe(false)
+    review.primeQ?.('ranger', 4)
+    await settle()
+    expect(loadManifest).toHaveBeenCalledTimes(1)
+    review.primeQ?.('ranger', 2)
+    await settle()
+    expect(review.isQReady?.('ranger', 2)).toBe(true)
+    expect(review.isQReady?.('ranger', 4)).toBe(false)
+    expect(review.draw(ctx, 'ranger', idle, 0, 0)).toBe(true)
+    expect(drawn).toHaveLength(1)
+    const special = { ...idle, pose: 'cast' as const, special: true, count: 12 }
+    for (let i = 0; i < 12; i++)
+      expect(review.draw(ctx, 'ranger', { ...special, phase: (i + .5) / 12 }, 0, 0)).toBe(true)
+    expect(loadManifest).toHaveBeenCalledTimes(2)
+    expect(review.draw(ctx, 'ranger', idle, 0, 0)).toBe(true)
+    await settle()
+    expect(review.isQReady?.('ranger', 2)).toBe(true)
+    expect(loadManifest).toHaveBeenCalledTimes(2)
+    review.clear()
+    expect(review.isQReady?.('ranger', 2)).toBe(false)
+  })
+
   it('loads on the first exact idle request, waits for every page, then paints each intact frame once', async () => {
     const early = deferred<HTMLImageElement>(), late = deferred<HTMLImageElement>()
     const a = fakeImage(), b = fakeImage()
     const loadManifest = vi.fn(async () => manifest())
     const loadPage = vi.fn((url: string) => url.endsWith('page-1.webp') ? early.promise : late.promise)
-    const review = createHeroCanvasReview({ loadManifest, loadPage })
+    const review = createHeroCanvasReview({ loadManifest, loadPage },
+      { idle: [{ heroId: 'wizard', direction: 2 }], q: [] })
     const { ctx, calls, drawn } = createFakeCtx()
     const drawImage = vi.spyOn(ctx, 'drawImage')
 
@@ -716,6 +942,17 @@ describe('separate passive costume effects', () => {
 })
 
 describe('ordinary Battle prewarm', () => {
+  it.each(['knight', 'ranger'] as const)('does not request an unauthored east run from a registered %s idle', hero => {
+    const loadManifest = vi.fn(async (_url: string) => manifest(hero))
+    const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage() },
+      { idle: [{ heroId: hero, direction: 0 }], run: [{ heroId: hero, direction: 2 }] })
+    const { ctx } = createFakeCtx()
+    expect(review.draw(ctx, hero, { ...idle, direction: 0, pose: 'run' }, 0, 0)).toBe(false)
+    expect(loadManifest.mock.calls.map(([url]) => url)).not.toContain(
+      `/docs/art-review/es4-hero-canvas/${hero}/run-e/manifest.json`,
+    )
+  })
+
   it('warms clips of only the selected hero and never paints another facing', async () => {
     const loadManifest = vi.fn(async (_url: string) => manifest('ranger'))
     const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage() })
@@ -752,7 +989,8 @@ describe('ordinary Battle prewarm', () => {
     expect(loadManifest).toHaveBeenCalledTimes(2)
     expect(review.draw(ctx, 'knight', hurt, 0, 0)).toBe(false)
     expect(review.draw(ctx, 'knight', hurt, 0, 0, false, 2, 1)).toBe(false)
-    expect(review.draw(ctx, 'knight', { ...hurt, direction: 4 }, 0, 0, false, 2, .5)).toBe(false)
+    // Every real octant is authored for Knight; an invalid direction cannot evict South.
+    expect(review.draw(ctx, 'knight', { ...hurt, direction: 8 }, 0, 0, false, 2, .5)).toBe(false)
     expect(review.draw(ctx, 'knight', idle, 0, 0)).toBe(true)
     for (const [index, phase] of [0, .25, .5, .75].entries()) {
       expect(review.draw(ctx, 'knight', hurt, 0, 0, false, 2, phase)).toBe(true)
@@ -817,7 +1055,7 @@ describe('exact East Q body', () => {
     const review = createHeroCanvasReview({
       loadManifest: async url => url.includes('/q-e/') ? authored : null,
       loadPage: () => pending.promise,
-    })
+    }, { q: [{ heroId: hero, direction: 0 }] })
     const special: HeroAnimation = { ...idle, pose: 'cast', special: true, direction: 0 }
     const { ctx } = createFakeCtx()
     const paint = vi.spyOn(ctx, 'drawImage')

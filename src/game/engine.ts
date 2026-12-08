@@ -2442,7 +2442,22 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
           : new URLSearchParams(window.location.search).get('es2BossMotionQa') === '1')
         : false,
     )
-    if (factions) assets.factions = factions
+    let primeFactionDefeatReview: (() => void) | undefined
+    if (factions) {
+      assets.factions = factions
+      if (import.meta.env.DEV) {
+        const explicitDeathQa = typeof window !== 'undefined' &&
+          new URLSearchParams(window.location.search).get('es3FactionDeathQa') === '1'
+        if (explicitDeathQa || automaticBattleRigsQa()) {
+          primeFactionDefeatReview = () => {
+            const artwork = assets.factionArtwork
+            if (!artwork || (!explicitDeathQa && (presentationPolicy?.reduceMotion ?? assets.prefersReducedMotion()))) return
+            primeFactionDefeatReview = undefined
+            void loadFactionDeathReviewArt(artwork).catch(error => console.warn('Faction death review unavailable', error))
+          }
+        }
+      }
+    }
     let warmed = false
     warmBattleRenderer = () => {
       if (warmed) return
@@ -2474,10 +2489,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
             if (!unmounted) factionLivingReviewControls = armFactionLivingReviewRequests(factionArtwork)
           }).catch(error => console.warn('Faction living art review unavailable', error))
         }
-        if (import.meta.env.DEV && (automaticBattleRigsQa() || (typeof window !== 'undefined' &&
-            new URLSearchParams(window.location.search).get('es3FactionDeathQa') === '1'))) {
-          void loadFactionDeathReviewArt(assets.factionArtwork).catch(error => console.warn('Faction death review unavailable', error))
-        }
+        if (import.meta.env.DEV) primeFactionDefeatReview?.()
       }
     }
     if (s.hero) warmBattleRenderer()
@@ -2511,6 +2523,12 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         frameDrawn++
         if (import.meta.env.DEV) {
           assets.phoneArtObserver = s.mode === 'play' ? phoneArtObserver : undefined
+          primeFactionDefeatReview?.()
+          if (s.mode === 'play' && s.hero && ui.heroSpecial && ui.heroSpecial.cooldown <= 1.25 &&
+              !ui.settingsOpen && !canvas.ownerDocument.hidden &&
+              !(presentationPolicy?.reduceMotion ?? assets.prefersReducedMotion()) &&
+              peekHeroSpecialVisualDirection(s, s.hero) === undefined)
+            assets.canvasHeroReview?.primeQ?.(s.heroId, readHeroSpecialAimDirection(s.hero))
           if (ui.resultCanvasPending && !terminalPresentation?.beforePaint(t, s.hero, s.mode === 'result' &&
               !ui.settingsOpen && !canvas.ownerDocument.hidden && !(presentationPolicy?.reduceMotion ?? assets.prefersReducedMotion())))
             cancelTerminalPresentation()

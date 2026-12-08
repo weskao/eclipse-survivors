@@ -296,12 +296,42 @@ it.each(Object.keys(ENEMY_DEFINITIONS) as FactionKind[])('draws four authored de
   expect(rig.draw).not.toHaveBeenCalled()
   expect(sample(false, true, rig).alpha).toBeLessThanOrEqual(.55)
   expect(sample(true, false, rig).count).toBe(0)
-  // Missing, malformed or not-yet-loaded candidate uses the existing same-character fallback.
+  // Replacing a registry entry cannot alter a source already shown. A new
+  // defeat with a malformed first candidate still uses the original body.
   images[kind]!.death = loaded(1253, 1254)
-  expect(sample(false, false, rig).crops[0]?.[0]).toBe(body)
-  expect(rig.draw).toHaveBeenCalledTimes(1)
+  expect(sample(false, false, rig).crops[0]?.[0]).toBe(death)
   enemy.deathVisual = 0
   expect(sample().count).toBe(0)
+  const next = spawnFactionEnemy(runtime, kind, 250, 260)!
+  damageFactionEnemy(runtime, next, next.hp * 10, 150, 260)
+  cleanupFactionEnemies(runtime)
+  expect(sample(false, false, rig).crops[0]?.[0]).toBe(body)
+  expect(rig.draw).toHaveBeenCalledTimes(1)
+})
+
+it('keeps the first visible defeat source when its atlas finishes loading mid-fall', () => {
+  const state = createState(); resetRun(state); state.W = 900; state.H = 600
+  const runtime = createFactionRuntime(), kind = 'dark-archer'
+  const body = loaded(576, 96), death = loaded(1254, 1254)
+  const images: Partial<FactionArtwork> = { [kind]: { body, telegraph: loaded(96, 96) } }
+  const fall = () => {
+    const enemy = spawnFactionEnemy(runtime, kind, 250, 260)!
+    damageFactionEnemy(runtime, enemy, enemy.hp * 10, 150, 260)
+    cleanupFactionEnemies(runtime)
+    return enemy
+  }
+  const sample = () => {
+    const f = createFakeCtx(), crops: unknown[][] = []
+    f.ctx.drawImage = (...args: unknown[]) => { crops.push(args) }
+    drawLiveFactionArt(f.ctx, state, runtime, images, 0, 0)
+    return crops.map(args => args.slice(0, 5))
+  }
+  const first = fall()
+  expect(sample()).toEqual([[body, 384, 0, 96, 96]])
+  images[kind]!.death = death
+  first.deathVisual = first.deathVisualTotal! * .6
+  fall()
+  expect(sample()).toEqual([[body, 384, 0, 96, 96], [death, 0, 0, 627, 627]])
 })
 
 it('does not preload review textures on the default path', () => {
@@ -419,15 +449,22 @@ it('draws candidate Frost Weaver with exact 3× battle cells and leaves the ordi
   const kind = 'frost-wraith'
   const evolved = spawnFactionEnemy(runtime, kind, 100, 100, { variant: 'frost-weaver' })!
   evolved.state = 'attack'
-  spawnFactionEnemy(runtime, kind, 150, 100)
-  const variant = loaded(2988, 498), master = loaded(1536, 1024)
-  const art = { [kind]: { body: loaded(1368, 228), telegraph: loaded(0, 0), variantBody: variant, highResBody: master } }
+  const base = spawnFactionEnemy(runtime, kind, 150, 100)!
+  const variant = loaded(2988, 498), master = loaded(1536, 1024), death = loaded(1254, 1254)
+  const art = { [kind]: { body: loaded(1368, 228), telegraph: loaded(0, 0), variantBody: variant, highResBody: master, death } }
   const { ctx } = createFakeCtx()
   const drawn: unknown[][] = []
   ctx.drawImage = (...args: unknown[]) => { drawn.push(args) }
   expect(drawLiveFactionArt(ctx, state, runtime, art, 0, 0)).toBe(2)
   expect(drawn.map(args => args[0])).toEqual([variant, master])
   expect(drawn[0]?.slice(1)).toEqual([1494, 0, 498, 498, -83, -161, 166, 166])
+
+  damageFactionEnemy(runtime, evolved, evolved.hp * 10, 80, 100)
+  damageFactionEnemy(runtime, base, base.hp * 10, 130, 100)
+  cleanupFactionEnemies(runtime)
+  drawn.length = 0
+  expect(drawLiveFactionArt(ctx, state, runtime, art, 0, 0)).toBe(2)
+  expect(drawn.map(args => args[0])).toEqual([variant, death])
 })
 
 it('keeps the base master during variant decode failure or when native source dimensions are too small', () => {

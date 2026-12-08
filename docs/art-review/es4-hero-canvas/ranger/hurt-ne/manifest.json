@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "ranger",
+  "pose": "hurt",
+  "direction": 7,
+  "scale": 0.254,
+  "canonicalBattleArtSHA256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
+  "decodedRGBABytes": 2726804,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 641,
+      "height": 531,
+      "sha256": "91bf5e19874c424116c5a8a8d171fd066e1a8b8ef5d8e74624635eef5241797c"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 638,
+      "height": 535,
+      "sha256": "8c93b75528a8c16efa593aabece650eeacfe596289537f16423be0188ea79fdc"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        305,
+        527
+      ],
+      "anchor": [
+        137,
+        526
+      ],
+      "provenance": {
+        "sourceFile": "ranger-ne-upright-original.png",
+        "sourceSHA256": "44a45c8ba4a4cd16d8e687f05eb184e39f9823673f82cdc0bcc54b80b6ea14c7",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          167,
+          35,
+          305,
+          527
+        ],
+        "paintedSHA256": "8ef17932db06e232489ceded6dd388b4a09406ebfceafb2b8ec8dc4162d96adf"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        309,
+        2,
+        330,
+        489
+      ],
+      "anchor": [
+        158,
+        486
+      ],
+      "provenance": {
+        "sourceFile": "ranger-ne-upright-original.png",
+        "sourceSHA256": "44a45c8ba4a4cd16d8e687f05eb184e39f9823673f82cdc0bcc54b80b6ea14c7",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          770,
+          71,
+          330,
+          489
+        ],
+        "paintedSHA256": "94170cf47cbd0c3deb49dcf862e6f07b2d41459bd49c6641ee32f73b2e3dde31"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        329,
+        530
+      ],
+      "anchor": [
+        158,
+        528
+      ],
+      "provenance": {
+        "sourceFile": "ranger-ne-upright-original.png",
+        "sourceSHA256": "44a45c8ba4a4cd16d8e687f05eb184e39f9823673f82cdc0bcc54b80b6ea14c7",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          143,
+          660,
+          329,
+          530
+        ],
+        "paintedSHA256": "3158e17264d1454c7843ed23aaaa40bb0d8be4c545082f19603312d1662a86a3"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        333,
+        2,
+        303,
+        531
+      ],
+      "anchor": [
+        136,
+        529
+      ],
+      "provenance": {
+        "sourceFile": "ranger-ne-upright-original.png",
+        "sourceSHA256": "44a45c8ba4a4cd16d8e687f05eb184e39f9823673f82cdc0bcc54b80b6ea14c7",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          798,
+          660,
+          303,
+          531
+        ],
+        "paintedSHA256": "d7d24c0220cba8d4786ab9035010e27548dfc0c27b0c402c1352ae8b547646ea"
+      }
+    }
+  ]
+}

@@ -22,7 +22,6 @@ await mkdir(output, { recursive: true })
 const first = await proveCanvasSource(target.origin, clip + 'manifest.json', checkout)
 assert.equal(first.manifest.frames.length, 12)
 assert.equal(first.manifest.direction, aim)
-const searchForFacing = hero === 'wizard' || heading !== 'e'
 const browser = await chromium.launch({
   executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined,
   args: ['--no-sandbox', '--disable-dev-shm-usage'], headless: true,
@@ -33,7 +32,7 @@ try {
     const profile = touch ? 'portrait' : 'desktop'
     const attempts = []
     let accepted
-    for (let attempt = 0; attempt < (searchForFacing ? 5 : 3) && !accepted; attempt++) {
+    for (let attempt = 0; attempt < 5 && !accepted; attempt++) {
       const context = await browser.newContext({
         viewport: touch ? { width: 402, height: 874 } : { width: 1200, height: 800 },
         hasTouch: touch, isMobile: touch, deviceScaleFactor: touch ? 3 : 1,
@@ -93,7 +92,7 @@ try {
         assert.equal(await card.getAttribute('aria-pressed'), 'true')
         await press(start)
         await page.waitForFunction(() => window.__test?.mode === 'play')
-        if (searchForFacing && attempt < 2 &&
+        if (attempt < 2 &&
             await page.evaluate(aim => window.__test?.heroSpecialAimDirection === aim, aim)) {
           // Use the real pause control while the opening authored pages finish
           // decoding. No harness changes simulation state or combat aim.
@@ -117,23 +116,30 @@ try {
         try {
           await page.waitForFunction(isReady, expected, { timeout: 520 })
         } catch (error) {
-          if (error.name !== 'TimeoutError' || !searchForFacing) throw error
-          // A normal opening attack may face a different way before decode.
-          // Reposition with real controls so natural targets can approach from the tested heading.
-          for (const distance of [230 + 50 * (attempt % 3), 185]) {
+          if (error.name !== 'TimeoutError') throw error
+          // East is not an opening assumption. Any hero can turn toward a nearby foe.
+          // Use real controls to let the requested natural target own the active cast.
+          for (const distance of [242 + 35 * (attempt % 3), 190, 115]) {
             if (await page.evaluate(() => window.__test?.mode === 'level'))
               await press(page.locator('button.es2-choice:not([disabled]):visible').first())
             if (!await page.evaluate(isReady, expected)) await crossWithControls(page, context, touch, distance, vector)
             try {
-              await page.waitForFunction(isReady, expected, { timeout: 6000 })
+              await page.waitForFunction(isReady, expected, { timeout: 4600 })
               break
             } catch (error) { if (error.name !== 'TimeoutError') throw error }
           }
           assert.ok(await page.evaluate(isReady, expected), 'No preloaded opening or natural target at the exact requested heading')
         }
+        await page.waitForFunction(isReady, expected, { timeout: 4500 })
         const before = await page.evaluate(() => window.__test.hp)
-        if (touch) await special.tap()
-        else await page.keyboard.press('q')
+        if (touch) {
+          // Read the real button while ready, then send the trusted touch
+          // exactly once. Its content can change under locator.tap's
+          // actionability wait precisely because the cast succeeded.
+          const box = await special.boundingBox({ timeout: 1400 })
+          assert.ok(box && await page.evaluate(isReady, expected), 'The real Q control remains ready at the requested heading')
+          await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+        } else await page.keyboard.press('q')
         await page.waitForFunction(() => document.querySelector('button[data-hero-special]')?.getAttribute('data-ready') === 'false')
         await page.waitForFunction(() => {
           const api = window.__test, trace = window.__paladinQCanvas
@@ -182,7 +188,7 @@ try {
         })).catch(() => undefined)
         attempts.push({ error: String(error), errors, observed })
       } finally {
-        await context.close()
+        await context.close().catch(() => {})
       }
     }
     results.push({ ...(accepted ?? { profile, pass: false }), attempts })

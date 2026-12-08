@@ -1,0 +1,346 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "crimson-paladin",
+  "pose": "run",
+  "direction": 0,
+  "scale": 0.322,
+  "canonicalBattleArtSHA256": "cadbe2a37e42ab4f24fd8e43511f4992244528ca19ed7cc485f8bca204600588",
+  "decodedRGBABytes": 5974312,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 693,
+      "height": 415,
+      "sha256": "881812e694c8ce5c257fb6dade8806308c4dbda419bef9da34419fdac478d77d"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 664,
+      "height": 419,
+      "sha256": "f3183cfff975e64b47535a83bb0703fd837135d97e1f1ef9ea9c651e268e3386"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 791,
+      "height": 414,
+      "sha256": "7bc6c25829de1bcaf513b36f8b90457972326215212a4ce478f7ca00d34a8498"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 686,
+      "height": 413,
+      "sha256": "efc3815a0c91df76cb8dc405fe4a385ffa66b1c667afd55c22b1d48c1924338a"
+    },
+    {
+      "file": "page-4.webp",
+      "width": 775,
+      "height": 409,
+      "sha256": "2e0edefa76b985726a6d403f9a7c94c381ba7a6c37b10022a8bf66e4bb32ee01"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        357,
+        411
+      ],
+      "anchor": [
+        200,
+        410
+      ],
+      "provenance": {
+        "sourceFile": "paladin-e-run-half-1-original.png",
+        "sourceSHA256": "e0ce6dd1b3edf4f195eab18cd73e25fe5890e1139b8cb7b26fee168a32a619d4",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          64,
+          36,
+          357,
+          411
+        ],
+        "paintedSHA256": "f29c23c35df536a6cf7f55c00aef35756af98f372787de6b77c469b64ee988fa"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        361,
+        2,
+        330,
+        408
+      ],
+      "anchor": [
+        194,
+        409
+      ],
+      "provenance": {
+        "sourceFile": "paladin-e-run-half-1-original.png",
+        "sourceSHA256": "e0ce6dd1b3edf4f195eab18cd73e25fe5890e1139b8cb7b26fee168a32a619d4",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          570,
+          36,
+          330,
+          408
+        ],
+        "paintedSHA256": "cb52021fdd13e80d95c352a27fe1f815a930d60c13138070b8703fba9805d038"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        328,
+        410
+      ],
+      "anchor": [
+        199,
+        409
+      ],
+      "provenance": {
+        "sourceFile": "paladin-e-run-half-1-original.png",
+        "sourceSHA256": "e0ce6dd1b3edf4f195eab18cd73e25fe5890e1139b8cb7b26fee168a32a619d4",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1080,
+          36,
+          328,
+          410
+        ],
+        "paintedSHA256": "768ca277ccb28d00174fe6331a811fb4ffc9f518997fc1e31b0751d1aa022d95"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        332,
+        2,
+        330,
+        415
+      ],
+      "anchor": [
+        187,
+        416
+      ],
+      "provenance": {
+        "sourceFile": "paladin-e-run-half-1-original.png",
+        "sourceSHA256": "e0ce6dd1b3edf4f195eab18cd73e25fe5890e1139b8cb7b26fee168a32a619d4",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          67,
+          547,
+          330,
+          415
+        ],
+        "paintedSHA256": "bc525ff5e20826e50fdf824df68d9e19f677a946a96ff2196b355ad7cfbb7be8"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        396,
+        405
+      ],
+      "anchor": [
+        196,
+        416
+      ],
+      "provenance": {
+        "sourceFile": "paladin-e-run-half-1-original.png",
+        "sourceSHA256": "e0ce6dd1b3edf4f195eab18cd73e25fe5890e1139b8cb7b26fee168a32a619d4",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          568,
+          547,
+          396,
+          405
+        ],
+        "paintedSHA256": "434ac479e92ccbc24ab1ce9e52286f450c33c412737a8c3e8586d397e7464bbe"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        400,
+        2,
+        389,
+        410
+      ],
+      "anchor": [
+        200,
+        409
+      ],
+      "provenance": {
+        "sourceFile": "paladin-e-run-half-2-original.png",
+        "sourceSHA256": "e0ff3a200790e1a5f81efe65adc9067b986e1ab90c93bbd38cade54668816555",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          62,
+          38,
+          389,
+          410
+        ],
+        "paintedSHA256": "4125bc2a8fb3b976ef6f14364707d3ff035b8f98248c2928e8bcedc4ebbe03e3"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        333,
+        409
+      ],
+      "anchor": [
+        199,
+        410
+      ],
+      "provenance": {
+        "sourceFile": "paladin-e-run-half-2-original.png",
+        "sourceSHA256": "e0ff3a200790e1a5f81efe65adc9067b986e1ab90c93bbd38cade54668816555",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          555,
+          38,
+          333,
+          409
+        ],
+        "paintedSHA256": "d43e3894585a7193cfd43c88163acba2f5200b4329faecb7683523cc612a107a"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        337,
+        2,
+        347,
+        403
+      ],
+      "anchor": [
+        191,
+        406
+      ],
+      "provenance": {
+        "sourceFile": "paladin-e-run-half-2-original.png",
+        "sourceSHA256": "e0ff3a200790e1a5f81efe65adc9067b986e1ab90c93bbd38cade54668816555",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          564,
+          552,
+          347,
+          403
+        ],
+        "paintedSHA256": "4561d22a6b9c641cc13c84a821ef5ef899a3aac7cef3dd8ad51fadca5afeb1d7"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        2,
+        2,
+        347,
+        405
+      ],
+      "anchor": [
+        208,
+        406
+      ],
+      "provenance": {
+        "sourceFile": "paladin-e-run-half-2-original.png",
+        "sourceSHA256": "e0ff3a200790e1a5f81efe65adc9067b986e1ab90c93bbd38cade54668816555",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1061,
+          36,
+          347,
+          405
+        ],
+        "paintedSHA256": "fc8eba302d0aa319f591b59dbec9198b6527b7576ca4d4515287927d66df8cca"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        351,
+        2,
+        422,
+        387
+      ],
+      "anchor": [
+        204,
+        409
+      ],
+      "provenance": {
+        "sourceFile": "paladin-e-run-half-2-original.png",
+        "sourceSHA256": "e0ff3a200790e1a5f81efe65adc9067b986e1ab90c93bbd38cade54668816555",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          53,
+          542,
+          422,
+          387
+        ],
+        "paintedSHA256": "a3124b2761726842c4ecdefe2c5c7519dde45070f8a227d41e2a396466888ac0"
+      }
+    }
+  ]
+}

@@ -1,0 +1,346 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "ranger",
+  "pose": "run",
+  "direction": 4,
+  "scale": 0.301,
+  "canonicalBattleArtSHA256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
+  "decodedRGBABytes": 6026152,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 645,
+      "height": 443,
+      "sha256": "10e1121cf4d51694517d59aedc9f8132827ba69adb03a38e71f02887f8cfb80f"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 675,
+      "height": 444,
+      "sha256": "bca3025d25519d2c376bd17839a8d4d639ff388c18fa66a08fd5279d15ddeb94"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 709,
+      "height": 445,
+      "sha256": "75e88fcf8f337125f7a3aff9022f1639a34b32a43a60aa4d51fd9c1622c0da86"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 645,
+      "height": 445,
+      "sha256": "152b17414cc14cdbc83df4d713186c65cee4185dfa71547047d87a521ec1e8d8"
+    },
+    {
+      "file": "page-4.webp",
+      "width": 729,
+      "height": 437,
+      "sha256": "e2d14be8411b87c607a1285aa7b47600c264bd512d3b88c63bcdb2ad28529270"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        320,
+        438
+      ],
+      "anchor": [
+        154,
+        437
+      ],
+      "provenance": {
+        "sourceFile": "ranger-west-run-a-original.png",
+        "sourceSHA256": "64d4d58c9b7b2d507bfe03fab1cc90a58c761051ea1fa5601a02a9bae3c968d8",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          104,
+          35,
+          320,
+          438
+        ],
+        "paintedSHA256": "ccb77c844e5df40d61a3985d7c620305468c0c5c5279eb19100026c07406b108"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        324,
+        2,
+        319,
+        439
+      ],
+      "anchor": [
+        149,
+        438
+      ],
+      "provenance": {
+        "sourceFile": "ranger-west-run-a-original.png",
+        "sourceSHA256": "64d4d58c9b7b2d507bfe03fab1cc90a58c761051ea1fa5601a02a9bae3c968d8",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          626,
+          35,
+          319,
+          439
+        ],
+        "paintedSHA256": "3b2964fed7b2b2b619ac973c9fe5a47f78d54a9da4621a578dc238b1bca26c70"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        317,
+        439
+      ],
+      "anchor": [
+        152,
+        438
+      ],
+      "provenance": {
+        "sourceFile": "ranger-west-run-a-original.png",
+        "sourceSHA256": "64d4d58c9b7b2d507bfe03fab1cc90a58c761051ea1fa5601a02a9bae3c968d8",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1139,
+          35,
+          317,
+          439
+        ],
+        "paintedSHA256": "2ddf8ce34bdd9408568e1bcc7f81050484178d0b8be34b99db0f773932e492c8"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        321,
+        2,
+        352,
+        440
+      ],
+      "anchor": [
+        175,
+        439
+      ],
+      "provenance": {
+        "sourceFile": "ranger-west-run-a-original.png",
+        "sourceSHA256": "64d4d58c9b7b2d507bfe03fab1cc90a58c761051ea1fa5601a02a9bae3c968d8",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          89,
+          547,
+          352,
+          440
+        ],
+        "paintedSHA256": "66e2c314bd3c123940385a2c10446585b4ced3f7468518919a161984d8e4a76e"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        359,
+        388
+      ],
+      "anchor": [
+        174,
+        418
+      ],
+      "provenance": {
+        "sourceFile": "ranger-west-run-a-original.png",
+        "sourceSHA256": "64d4d58c9b7b2d507bfe03fab1cc90a58c761051ea1fa5601a02a9bae3c968d8",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          601,
+          547,
+          359,
+          388
+        ],
+        "paintedSHA256": "b888259ffdb1553afe77e041868c36f36999ed55cb7ac5ae5ae2ec58318cd86f"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        363,
+        2,
+        344,
+        441
+      ],
+      "anchor": [
+        172,
+        441
+      ],
+      "provenance": {
+        "sourceFile": "ranger-west-run-b-original.png",
+        "sourceSHA256": "a7305cc491dfd91018ca1202c7e63b5b5bec3ecde1d3520221bde73d085232a4",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          83,
+          34,
+          344,
+          441
+        ],
+        "paintedSHA256": "b61742c159522a5fd77597105b318d880b732c1090fed0f00dcc2fa0c702b1ad"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        318,
+        441
+      ],
+      "anchor": [
+        140,
+        440
+      ],
+      "provenance": {
+        "sourceFile": "ranger-west-run-b-original.png",
+        "sourceSHA256": "a7305cc491dfd91018ca1202c7e63b5b5bec3ecde1d3520221bde73d085232a4",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          629,
+          35,
+          318,
+          441
+        ],
+        "paintedSHA256": "364c0fa015168943b7956fca117043464b200efdf4a1be56ecefb7fda048a3dd"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        322,
+        2,
+        321,
+        440
+      ],
+      "anchor": [
+        144,
+        439
+      ],
+      "provenance": {
+        "sourceFile": "ranger-west-run-b-original.png",
+        "sourceSHA256": "a7305cc491dfd91018ca1202c7e63b5b5bec3ecde1d3520221bde73d085232a4",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1140,
+          35,
+          321,
+          440
+        ],
+        "paintedSHA256": "3d1c72b129fa58223159c064d6bcdcfb4c7153af5152ccfacef6e7f58eec69d4"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        2,
+        2,
+        366,
+        433
+      ],
+      "anchor": [
+        184,
+        433
+      ],
+      "provenance": {
+        "sourceFile": "ranger-west-run-b-original.png",
+        "sourceSHA256": "a7305cc491dfd91018ca1202c7e63b5b5bec3ecde1d3520221bde73d085232a4",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          76,
+          547,
+          366,
+          433
+        ],
+        "paintedSHA256": "208ff10b271957956c4cc1af998dee71fd4237f7fcb888af217de451e13038e8"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        370,
+        2,
+        357,
+        428
+      ],
+      "anchor": [
+        180,
+        437
+      ],
+      "provenance": {
+        "sourceFile": "ranger-west-run-b-original.png",
+        "sourceSHA256": "a7305cc491dfd91018ca1202c7e63b5b5bec3ecde1d3520221bde73d085232a4",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          592,
+          547,
+          357,
+          428
+        ],
+        "paintedSHA256": "620d0d017e79fcbd62e61bbfed8df425ada60ca1db09841a52de0d3a8c82cdef"
+      }
+    }
+  ]
+}

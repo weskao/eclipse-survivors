@@ -4,7 +4,7 @@ import { applyEnemyDeathPose, applyEnemyPose, applyEnemyRecoil, enemyWeight } fr
 import { ENEMY_DEFINITIONS, type FactionKind } from '../../content/enemies/definitions'
 import assassinMasterUrl from '../../../assets/es2/production/enemies/masters/shadow-assassin-6-poses-3x2-master-1536x1024.webp?url'
 import frostWraithMasterUrl from '../../../assets/es2/production/enemies/masters/frost-wraith-6poses-3x2-master-1536x1024.webp?url'
-import { FACTION_VARIANT_RULES, factionPoseFrame, factionWindupSeconds, type FactionRuntime } from '../../content/enemies/runtime'
+import { FACTION_VARIANT_RULES, factionPoseFrame, factionWindupSeconds, type FactionEnemy, type FactionRuntime } from '../../content/enemies/runtime'
 import type { GameState } from '../../types'
 import { WORLD_ART } from './production-world'
 import { drawFactionTelegraphs } from '../../content/enemies/telegraphs'
@@ -152,13 +152,17 @@ export async function loadFactionDeathReviewArt(
   }
 }
 
-// Review-only: a corpse already drawn with original art keeps that pose source.
+// Retain the first rendered appearance for evolved actors.
 const variantAppearance = new WeakMap<FactionRuntime['enemies'][number], boolean>()
-
-const originalCorpseArt = import.meta.env.DEV ? new WeakSet<FactionRuntime['enemies'][number]>() : undefined
 
 const ready = (image: HTMLImageElement | undefined, columns = 1): image is HTMLImageElement =>
   !!image?.complete && image.naturalHeight >= 96 && image.naturalWidth === image.naturalHeight * columns
+
+type DefeatArt = { image: HTMLImageElement; atlas: true } |
+  { image: HTMLImageElement; atlas: false; cell: number; columns: number }
+// An asynchronously decoded atlas must not replace the body mid-fall. Weak
+// ownership allows the chosen source to disappear with the defeated actor.
+const factionDefeatArt = import.meta.env.DEV ? new WeakMap<FactionEnemy, DefeatArt>() : undefined
 
 /**
  * Visible-only rendering of authoritative faction runtime actors. All gameplay
@@ -193,13 +197,16 @@ export function drawLiveFactionArt(
     const body = useVariant ? variant : pair?.body
     const master = useVariant ? undefined : pair?.highResBody
     const masterReady = !!master?.complete && master.naturalWidth === 1536 && master.naturalHeight === 1024
-    const death = useVariant ? undefined : pair?.death
-    if (dying && !originalCorpseArt?.has(enemy) && death?.complete && death.naturalWidth === 1254 && death.naturalHeight === 1254) {
+    const defeat = dying ? factionDefeatArt?.get(enemy) : undefined
+    const death = defeat?.atlas ? defeat.image : !defeat && !useVariant ? pair?.death : undefined
+    // The four-cell review atlas owns this draw; the living rig is the fallback only.
+    if (dying && death?.complete && death.naturalWidth === 1254 && death.naturalHeight === 1254) {
       const total = enemy.deathVisualTotal ?? .28
       const remaining = enemy.deathVisual ?? 0
       if (Number.isFinite(total) && total > 0 && Number.isFinite(remaining) && remaining > 0) {
         const progress = Math.max(0, Math.min(1, 1 - remaining / total))
         const frame = Math.min(3, Math.floor(progress * 4))
+        if (!defeat) factionDefeatArt?.set(enemy, { image: death, atlas: true })
         ctx.save()
         ctx.translate(x, y)
         // Retain the existing faction facing convention and foot anchor.
@@ -215,7 +222,8 @@ export function drawLiveFactionArt(
     const candidate = pair?.livingReview
     const review = import.meta.env.DEV && !enemy.variant && enemyRig && !reducedMotion && !dying &&
       candidate && reviewGridReady(enemy.kind,candidate) ? candidate : undefined
-    const source = review?.image ?? (masterReady && master ? master : ready(body,6) ? body : undefined)
+    const pinnedFallback = defeat && !defeat.atlas ? defeat : undefined
+    const source = pinnedFallback?.image ?? review?.image ?? (masterReady && master ? master : ready(body,6) ? body : undefined)
     if (!source) continue
     if (enemy.variant && firstAppearance === undefined) variantAppearance.set(enemy, useVariant)
     const frame = dying ? 4 : review?.frames === 7 && (enemy.hitTime ?? 0) > .09 ? 6
@@ -235,8 +243,9 @@ export function drawLiveFactionArt(
     // These 6-frame strips share one artist-authored facing. This mirroring is
     // separate from the 8-direction hero atlas, which must NEVER be mirrored.
     if (enemy.facingX < 0) ctx.scale(-1, 1)
-    const cell = review?.cell ?? (masterReady ? 512 : source.naturalHeight)
-    const columns = review?.columns ?? (masterReady ? 3 : 6)
+    const cell = pinnedFallback?.cell ?? review?.cell ?? (masterReady ? 512 : source.naturalHeight)
+    const columns = pinnedFallback?.columns ?? review?.columns ?? (masterReady ? 3 : 6)
+    if (dying && !defeat) factionDefeatArt?.set(enemy, { image: source, atlas: false, cell, columns })
     const sourceX = (frame % columns) * cell
     const sourceY = Math.floor(frame / columns) * cell
     const rigDrawn = import.meta.env.DEV && !!(enemyRig && !reducedMotion &&
@@ -256,7 +265,6 @@ export function drawLiveFactionArt(
     ctx.restore()
     // Keep the bar above the windup cue in every pose so it never jumps or mirrors.
     if (dying) {
-      originalCorpseArt?.add(enemy)
       drawn++
       continue
     }
