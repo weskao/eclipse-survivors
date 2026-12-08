@@ -65,8 +65,27 @@ same Network URL and add these queries:
 | B: rig, Pixi off | `?es4HeroRigQa=1&es4PhonePerfQa=1&es4PixiPerfQa=1` |
 | C: rig, Pixi on | `?es4HeroRigQa=1&es4PhonePerfQa=1&es4PixiPerfQa=1&es4PixiSceneQa=1` |
 
-Compare A → B for the **full DEV rig switch** and B → C for Pixi under the
-same rig settings. Reuse B unchanged. With the default DEV launch, A can draw
+**Check A → B on each handset before recording C.** Ordinary Battle can roll
+different opening enemies even with identical menu choices. Save the full A and B
+exports as `a.json` and `b.json`, then run:
+
+```sh
+node scripts/es4-phone-perf-compare.mjs a.json b.json
+```
+
+If the pair fails, inspect `onlyBaseline`, `onlyCandidate`, and the Battle-time
+endpoints when present. Check the settings and repeat only the affected run if
+the other report is usable. Keep a copy of the B report from the accepted pair;
+use that same file for the next comparison after recording C as `c.json`:
+
+```sh
+node scripts/es4-phone-perf-compare.mjs b.json c.json
+```
+
+A → B checks the **full DEV rig switch**; B → C checks Pixi under the same rig
+settings. Even when B and C show the same sources, the proportion of native to
+original draws can differ, so their encounter workload still needs manual review.
+With the default DEV launch, A can draw
 ordinary hero Canvas art, while B and C can use the hero skeleton alongside
 the enemy and boss rigs. The reports record hero identity and submitted enemy
 art, not which hero body renderer actually drew. Do not attribute the A → B
