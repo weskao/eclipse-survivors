@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createEngine } from './engine'
 import { createFakeCtx } from './render/fakes'
+import { DEFAULT_ACCESSIBILITY_PREFERENCES } from './content/accessibility/preferences'
+import { resolvePresentationPolicy } from './content/accessibility/presentation'
 import * as factionArt from './render/es2/production-factions'
 
 beforeEach(() => {
@@ -118,5 +120,49 @@ it.each([
   const unmount = engine.mount(document.createElement('canvas'), null)
   try {
     expect(load).toHaveBeenCalledTimes(expected ? 1 : 0)
+  } finally { unmount() }
+})
+
+it.each(['system', 'stored'] as const)('defers automatic defeat loading under %s Reduced Motion, then warms once', source => {
+  vi.stubEnv('DEV', true)
+  history.replaceState(null, '', '/?es4HeroRigQa=1')
+  const motion = { matches: source === 'system' }
+  vi.stubGlobal('matchMedia', () => motion)
+  const request = vi.mocked(requestAnimationFrame)
+  const load = vi.spyOn(factionArt, 'loadFactionDeathReviewArt').mockResolvedValue(undefined)
+  const engine = createEngine()
+  const setReducedMotion = (reduce: boolean) => {
+    if (source === 'system') motion.matches = reduce
+    else engine.setVisualPresentationPolicy(resolvePresentationPolicy({
+      ...DEFAULT_ACCESSIBILITY_PREFERENCES, reducedMotion: reduce ? 'on' : 'off',
+    }))
+  }
+  setReducedMotion(true)
+  const unmount = engine.mount(document.createElement('canvas'), null)
+  const frame = (t: number) => request.mock.lastCall?.[0](t)
+  try {
+    expect(load).not.toHaveBeenCalled()
+    engine.start()
+    frame(16)
+    expect(load).not.toHaveBeenCalled()
+    setReducedMotion(false)
+    frame(32)
+    expect(load).toHaveBeenCalledTimes(1)
+    setReducedMotion(true)
+    frame(48)
+    setReducedMotion(false)
+    frame(64)
+    expect(load).toHaveBeenCalledTimes(1)
+  } finally { unmount() }
+})
+
+it('keeps the explicit faction-defeat diagnostic warm-up independent of motion', () => {
+  vi.stubEnv('DEV', true)
+  history.replaceState(null, '', '/?es3FactionDeathQa=1')
+  vi.stubGlobal('matchMedia', () => ({ matches: true }))
+  const load = vi.spyOn(factionArt, 'loadFactionDeathReviewArt').mockResolvedValue(undefined)
+  const unmount = createEngine().mount(document.createElement('canvas'), null)
+  try {
+    expect(load).toHaveBeenCalledTimes(1)
   } finally { unmount() }
 })

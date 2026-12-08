@@ -1995,6 +1995,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
           : new URLSearchParams(window.location.search).get('es2BossMotionQa') === '1')
         : false,
     )
+    let primeFactionDefeatReview: (() => void) | undefined
     if (factions) {
       assets.factions = factions
       assets.factionArtwork = loadProductionFactionArt()
@@ -2004,9 +2005,20 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
           if (!unmounted) factionLivingReviewControls = armFactionLivingReviewRequests(factionArtwork)
         }).catch(error => console.warn('Faction living art review unavailable', error))
       }
-      if (import.meta.env.DEV && (automaticBattleRigsQa() || (typeof window !== 'undefined' &&
-          new URLSearchParams(window.location.search).get('es3FactionDeathQa') === '1'))) {
-        void loadFactionDeathReviewArt(assets.factionArtwork).catch(error => console.warn('Faction death review unavailable', error))
+      if (import.meta.env.DEV) {
+        const explicitDeathQa = typeof window !== 'undefined' &&
+          new URLSearchParams(window.location.search).get('es3FactionDeathQa') === '1'
+        if (explicitDeathQa || automaticBattleRigsQa()) {
+          const factionArtwork = assets.factionArtwork
+          primeFactionDefeatReview = () => {
+            // The automatic path does not draw these atlases in Reduced Motion.
+            // Keep explicit death diagnostics and a started warm-up unchanged.
+            if (!explicitDeathQa && (presentationPolicy?.reduceMotion ?? assets.prefersReducedMotion())) return
+            primeFactionDefeatReview = undefined
+            void loadFactionDeathReviewArt(factionArtwork).catch(error => console.warn('Faction death review unavailable', error))
+          }
+          primeFactionDefeatReview()
+        }
       }
     }
     if (contentRegistry.packs.some(pack => pack.effects?.length)) assets.content = contentRegistry
@@ -2035,6 +2047,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       advance(dt)
       frameDrawn++
       if (import.meta.env.DEV) {
+        primeFactionDefeatReview?.()
         assets.phoneArtObserver = s.mode === 'play' ? phoneArtObserver : undefined
         if (s.mode === 'play' && s.hero && ui.heroSpecial && ui.heroSpecial.cooldown <= 1.25 &&
             !ui.settingsOpen && !canvas.ownerDocument.hidden &&
