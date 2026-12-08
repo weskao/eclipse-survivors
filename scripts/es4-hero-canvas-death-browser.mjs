@@ -256,10 +256,19 @@ async function approachThreat(page, ctx, touch, press, requested) {
         return { mode: t.mode, hp: t.hp, facing: t.heroCanvasTerminalFacing?.direction, position: t.position, targets: t.heroCanvasSpacing?.targets ?? [] }
       })
       if (frame.mode === 'result') return
-      const choice = page.locator('button[data-world-choice]:visible:not(:disabled)').first()
+      const choice = page.locator('button[data-world-choice]:visible:not(:disabled):not([aria-disabled=true])').first()
       if (await choice.isVisible() || frame.mode === 'level') {
-        const button=await choice.isVisible()? choice : page.locator('button.es2-choice:not([disabled]):visible').first()
-        await awaitArmedChoice(visibleOffer, ms=>page.waitForTimeout(ms), ()=>press(button), armMs)
+        const button=await choice.isVisible()? choice : page.locator('button.es2-choice:not([disabled]):not([aria-disabled=true]):visible').first()
+        await awaitArmedChoice(visibleOffer, ms=>page.waitForTimeout(ms), async()=>{
+          if (!await button.isVisible() || !await button.isEnabled()) return
+          const box=await button.boundingBox()
+          if (!box) return
+          const x=box.x+box.width/2,y=box.y+box.height/2
+          // A legitimate selection may immediately unmount this button.
+          // Send one trusted pointer gesture without waiting on that node.
+          if(touch) await page.touchscreen.tap(x,y)
+          else await page.mouse.click(x,y)
+        }, armMs)
         continue
       }
       assert.equal(frame.mode, 'play', 'Unexpected state before the real terminal outcome')
