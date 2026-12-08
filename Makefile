@@ -53,6 +53,8 @@ dev-hero-skills: node_modules ## Preview all six heroes, mastery ranks, level-up
 	$(PNPM) exec vite --host localhost --port $(PORT) --bypass-lock --open /tests/es2/hero-skill-preview/index.html
 
 # Never use the unlocked flag for a production build. Engine guards it with import.meta.env.DEV.
+dev-unlocked phone-unlocked: export VITE_ES5_ARCHIVE_PREVIEW := 1
+
 dev-unlocked: node_modules ## Local playtest with unlocked progression, cosmetics and discoveries (disposable save); embers=N
 	VITE_ES2_UNLOCKED=1 $(call DEV_RUN,demo-eclipse-survivors-unlocked) '$(PNPM) dev --host localhost --port $(PORT) --bypass-lock --open'
 

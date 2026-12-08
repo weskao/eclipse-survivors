@@ -19,7 +19,7 @@ import { WORLD_ART } from '../../../game/render/es2/production-world'
 import { encyclopedia } from '../../../meta/compendium'
 import type { Profile, PermanentUpgrade, CosmeticId } from '../../../meta/types'
 import type { HeroId, JobId } from '../../../game/types'
-import { isChapterBoss, isEnemyMonster, isFactionMonster, isNamedBoss } from '../../../game/monster-catalog'
+import { isChapterBoss, isEnemyMonster, isEvolvedMonster, isFactionMonster, isNamedBoss } from '../../../game/monster-catalog'
 import ProgressionPanel from '../progression/ProgressionPanel.vue'
 import { createMetaState, type MetaState } from '../../../game/content/meta/state'
 import type { MenuView, RelicEntry } from './model'
@@ -42,6 +42,16 @@ const emit = defineEmits<{
   talent: [id:string,rank:number]; attune: [universal:string[],signature:string|null,resonance:string|null]
 }>()
 const entries = computed(() => encyclopedia(props.profile))
+// Preview is read-only: it reveals dossiers, never fabricates kills or unlocks campaign progress.
+const previewEs5Monsters = import.meta.env.DEV && import.meta.env.VITE_ES2_UNLOCKED === '1'
+  && import.meta.env.VITE_ES5_ARCHIVE_PREVIEW === '1'
+const monsterEntries = computed(() => entries.value.monsters.map(mob => {
+  const es5 = isEvolvedMonster(mob.id) || isChapterBoss(mob.id)
+  const preview = previewEs5Monsters && es5 && !mob.count
+  return { ...mob, es5, preview, available: mob.count > 0 || preview }
+}))
+const visibleMonsterCards = computed(() => props.view === 'relics'
+  ? monsterEntries.value.filter(mob => mob.es5) : monsterEntries.value)
 // The vault is an encyclopedia, not the transient combat inventory. A ready
 // account's settled discoveries are authoritative; legacy hosts without a
 // meta store may still supply their current run's owned entries.
@@ -85,8 +95,8 @@ const cardDetails = computed<Record<string, CardDetail>>(() => {
       ],
     }
   }
-  for (const mob of entries.value.monsters) {
-    if (!mob.count) continue
+  for (const mob of monsterEntries.value) {
+    if (!mob.available) continue
     const groups = monsterGroups(mob.id)
     result['monster:' + mob.id] = {
       title: t(mob.label),
@@ -152,6 +162,25 @@ const achievementArt: Record<string, string> = {
     <div v-if="collectionProgress" class="es2-stat-strip" data-es2-archive-progress>
       <div><b data-es2-archive-count :data-es2-achievement-count="view === 'achievements' ? '' : undefined">{{ collectionProgress.count }} / {{ collectionProgress.total }}</b><small>{{ t(collectionProgress.label) }}</small></div>
     </div>
+    <section v-if="view === 'monsters' || (view === 'relics' && previewEs5Monsters)" class="es2-archive-section"
+      :data-es5-vault-preview="view === 'relics' ? '' : undefined" :aria-label="t(view === 'relics' ? 'ES5 魔物圖鑑預覽' : '魔物圖鑑')">
+      <h3 v-if="view === 'relics'" class="es2-archive-active-heading">{{ t('ES5 魔物圖鑑預覽') }}</h3>
+      <div class="es2-archive-grid"><Es2ArchiveCard v-for="mob in visibleMonsterCards" :key="mob.id" :class="{ 'es2-locked': !mob.available }"
+        :data-monster-entry="mob.id" :title="t(mob.available ? mob.label : '???')" :detail-id="mob.available ? 'monster:' + mob.id : undefined" @open="open">
+        <template #art>
+          <Es2MonsterPortrait v-if="mob.available && isEnemyMonster(mob.id)" :id="mob.id" :label="mob.label" />
+          <Es5ChapterBossPortrait v-else-if="mob.available && isChapterBoss(mob.id)" :id="mob.id" :label="mob.label" />
+          <span v-else-if="mob.available && isNamedBoss(mob.id)" class="es2-archive-atlas" data-monster-portrait role="img"
+            :aria-label="t('{name} 插畫', { name: t(mob.label) })"
+            :style="{ backgroundImage: 'url(' + WORLD_ART.bosses[mob.id] + ')', backgroundSize: '300% 100%', backgroundPosition: 'left top' }" />
+          <img v-else-if="mob.available" data-monster-portrait :src="ART_URLS.boss" :alt="t('{name} 插畫', { name: t(mob.label) })" loading="lazy" />
+          <span v-else class="es2-archive-glyph" aria-hidden="true">?</span>
+        </template>
+        <p v-if="!mob.available">{{ t('尚未遭遇') }}</p>
+        <small v-else-if="mob.preview">{{ t('試玩預覽 · 未計擊倒') }}</small>
+        <small v-else>{{ t("擊倒") }} {{ mob.count }}</small>
+      </Es2ArchiveCard></div>
+    </section>
     <section v-if="view === 'progression'" class="es2-archive-section" :aria-label="t('永久強化')">
       <div v-if="training" class="es2-hint">
         <p>{{ t('訓練配置使用虛擬餘燼，僅於下次訓練生效。') }}</p>
@@ -199,21 +228,6 @@ const achievementArt: Record<string, string> = {
         <p v-if="!relic.owned">{{ t('尚未發現') }}</p>
       </Es2ArchiveCard></div>
     </section>
-    <section v-else-if="view === 'monsters'" class="es2-archive-section" :aria-label="t('魔物圖鑑')">
-      <div class="es2-archive-grid"><Es2ArchiveCard v-for="mob in entries.monsters" :key="mob.id" :class="{ 'es2-locked': !mob.count }"
-        :data-monster-entry="mob.id" :title="t(mob.count ? mob.label : '???')" :detail-id="mob.count ? 'monster:' + mob.id : undefined" @open="open">
-        <template #art>
-          <Es2MonsterPortrait v-if="mob.count && isEnemyMonster(mob.id)" :id="mob.id" :label="mob.label" />
-          <Es5ChapterBossPortrait v-else-if="mob.count && isChapterBoss(mob.id)" :id="mob.id" :label="mob.label" />
-          <span v-else-if="mob.count && isNamedBoss(mob.id)" class="es2-archive-atlas" data-monster-portrait role="img"
-            :aria-label="t('{name} 插畫', { name: t(mob.label) })"
-            :style="{ backgroundImage: 'url(' + WORLD_ART.bosses[mob.id] + ')', backgroundSize: '300% 100%', backgroundPosition: 'left top' }" />
-          <img v-else-if="mob.count" data-monster-portrait :src="ART_URLS.boss" :alt="t('{name} 插畫', { name: t(mob.label) })" loading="lazy" />
-          <span v-else class="es2-archive-glyph" aria-hidden="true">?</span>
-        </template>
-        <p v-if="!mob.count">{{ t('尚未遭遇') }}</p><small v-if="mob.count">{{ t("擊倒") }} {{ mob.count }}</small>
-      </Es2ArchiveCard></div>
-    </section>
     <section v-else-if="view === 'skills'" class="es2-archive-section" :aria-label="t('技能圖鑑')">
       <h3 class="es2-archive-active-heading">{{ t('英雄主動技能') }}</h3>
       <div class="es2-archive-active-grid" data-hero-active-catalog>
@@ -231,7 +245,7 @@ const achievementArt: Record<string, string> = {
         <p v-if="!ability.discovered">{{ t('尚未覺醒') }}</p>
       </Es2ArchiveCard></div>
     </section>
-    <section v-else class="es2-archive-section" :aria-label="t('成就')">
+    <section v-else-if="view === 'achievements'" class="es2-archive-section" :aria-label="t('成就')">
       <div class="es2-archive-grid"><Es2ArchiveCard v-for="achievement in achievements" :key="achievement.id" :class="{ 'es2-locked': !achievement.unlocked }"
         :title="t(achievement.title)" :detail-id="'achievement:' + achievement.id" @open="open">
         <template #art><img v-if="achievementArt[achievement.id]" class="es2-achievement-icon" :src="achievementArt[achievement.id]" :alt="t('{name} 成就徽章', { name: t(achievement.title) })" data-es2-achievement-badge loading="lazy" decoding="async" /><span v-else class="es2-archive-glyph" aria-hidden="true">{{ achievement.icon }}</span></template>

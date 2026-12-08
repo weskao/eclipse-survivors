@@ -218,6 +218,8 @@ const english = new Map<string, string>([
   ["每分鐘其他失血","Other HP lost per minute"],
   ["原始首領","Original boss"],
   ["技能基礎傷害範圍","Base skill damage range"],
+  ["ES5 魔物圖鑑預覽","ES5 Monster Encyclopedia Preview"],
+  ["試玩預覽 · 未計擊倒","Playtest preview · No defeat recorded"],
   ["階段數","Phases"],
   ["魔物基礎數值","Base monster stats"],
   ["魔物招式","Monster abilities"],

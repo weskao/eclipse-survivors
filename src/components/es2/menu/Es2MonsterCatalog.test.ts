@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { emptyProfile } from '../../../meta/profile'
 import { encyclopedia } from '../../../meta/compendium'
-import { BASE_MONSTER_IDS, ES5_CHAPTER_BOSS_IDS, ES5_VARIANT_IDS, MONSTER_IDS } from '../../../game/monster-catalog'
+import { BASE_MONSTER_IDS, ES5_CHAPTER_BOSS_IDS, ES5_VARIANT_IDS, ES5_MONSTER_IDS, MONSTER_IDS } from '../../../game/monster-catalog'
 import { ART_URLS } from '../../../game/art'
 import { loadProductionFactionArt } from '../../../game/render/es2/production-factions'
 import { ENEMY_RELEASE_ART } from '../../../game/render/enemy-motion'
@@ -117,4 +117,60 @@ it('lists every evolved enemy and both chapter bosses; discovery exposes the exa
     expect(monsterGroups('celestial-archon')[0]?.skills.map(skill => skill.id)).toEqual(['light-verdict','dark-verdict','broken-seal'])
     expect(monsterGroups('eclipse-devourer')[0]?.skills.map(skill => skill.id)).toEqual(['corruption','devour','eclipse-ring'])
   } finally { wrapper.unmount() }
+})
+
+it('opens every ES5 dossier from the unlocked Relic Vault without manufacturing kills', async () => {
+  vi.stubEnv('DEV', true)
+  vi.stubEnv('VITE_ES2_UNLOCKED', '1')
+  vi.stubEnv('VITE_ES5_ARCHIVE_PREVIEW', '1')
+  const profile = emptyProfile()
+  profile.discoveredMonsters['frost-weaver'] = 3
+  const wrapper = mount(Es2Archive, { attachTo: document.body, props: { view: 'relics', hero: 'knight', profile, still: true } })
+  try {
+    const vaultPreview = wrapper.get('[data-es5-vault-preview]')
+    expect(vaultPreview.findAll('[data-monster-entry]')).toHaveLength(12)
+    expect(wrapper.findAll('[data-relic-entry]').length).toBeGreaterThan(0)
+    for (const id of ES5_MONSTER_IDS) {
+      const card = vaultPreview.get('[data-monster-entry="' + id + '"]')
+      expect(card.classes()).not.toContain('es2-locked')
+      expect(card.attributes('data-es2-context-card')).toBe('monster:' + id)
+      const label = card.get('small').text()
+      if (id === 'frost-weaver') expect(label).toMatch(/3$/)
+      else expect(label).toMatch(/未計擊倒|No defeat recorded/)
+      await card.get('[data-es2-card-info]').trigger('click')
+      const dossier = document.querySelector('[role="dialog"] [data-monster-group="' + id + '"]')!
+      expect(dossier?.querySelectorAll('[data-monster-skill]').length).toBe(monsterGroups(id)[0]?.skills.length)
+      expect(dossier?.textContent).toContain(String(monsterGroups(id)[0]?.stats[0]?.value))
+    }
+    expect(profile.discoveredMonsters).toEqual({ 'frost-weaver': 3 })
+    await wrapper.setProps({ view: 'monsters' })
+    expect(wrapper.find('[data-es5-vault-preview]').exists()).toBe(false)
+    for (const id of ES5_MONSTER_IDS)
+      expect(wrapper.get('[data-monster-entry="' + id + '"]').attributes('data-es2-context-card')).toBe('monster:' + id)
+    expect(wrapper.get('[data-es2-archive-count]').text()).toMatch(/^1\s*\//)
+  } finally {
+    wrapper.unmount()
+    vi.unstubAllEnvs()
+  }
+})
+
+it.each([
+  ['ordinary ES5 development', true, '1', '0'],
+  ['non-unlocked development', true, '0', '1'],
+  ['production with the DEV flags accidentally set', false, '1', '1'],
+] as const)('does not expose the Relic Vault preview in %s', async (_mode, dev, unlocked, preview) => {
+  vi.stubEnv('DEV', dev)
+  vi.stubEnv('VITE_ES2_UNLOCKED', unlocked)
+  vi.stubEnv('VITE_ES5_ARCHIVE_PREVIEW', preview)
+  const wrapper = mount(Es2Archive, { props: { view: 'relics', hero: 'knight', profile: emptyProfile() } })
+  try {
+    expect(wrapper.find('[data-es5-vault-preview]').exists()).toBe(false)
+    expect(wrapper.findAll('[data-monster-entry]')).toHaveLength(0)
+    await wrapper.setProps({ view: 'monsters' })
+    if (dev) expect(wrapper.get('[data-monster-entry="celestial-archon"]').classes()).toContain('es2-locked')
+    else expect(wrapper.find('[data-monster-entry="celestial-archon"]').exists()).toBe(false)
+  } finally {
+    wrapper.unmount()
+    vi.unstubAllEnvs()
+  }
 })

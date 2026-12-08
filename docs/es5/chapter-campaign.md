@@ -35,3 +35,7 @@ browser tab's session storage and appear in the ES5 encyclopedia when you
 return to the lobby. They do not grant campaign progress, achievements,
 currency, or anything in the ordinary save. The two chapter portraits
 use a still pose of the same battle rig and do not start a render loop.
+
+### Unlocked dossier preview
+
+Run `make dev-unlocked` (or `make test-unlocked` / `make phone-unlocked`), then open **Relic Vault (聖物庫) → ES5 Monster Encyclopedia Preview**. All 12 dossiers are directly viewable there and in the regular Monster Encyclopedia, with their canonical portraits, base stats and skills. Preview access never adds a defeat or changes chapter progression. The ordinary `pnpm dev:es5` campaign keeps the existing discovery rule; to preview there explicitly, use `VITE_ES5_ARCHIVE_PREVIEW=1 pnpm dev:es5`.
