@@ -152,3 +152,11 @@ test('Northwest Wizard can find a quiet path while still requiring a full native
   assert.equal(c.env.ES4_CANVAS_RUN_QUIET,'1')
   assert.equal(c.env.ES4_CANVAS_REQUIRE_ORDINARY_LOOP,'1')
 })
+
+test('Southwest Paladin basic uses the actual Standard expedition, not a staged strike', () => {
+  const [c] = planOrdinaryCases([clip('crimson-paladin','basic','sw',12)])
+  assert.equal(c.env.ES4_CANVAS_BASIC_EXPEDITION,'standard')
+  assert.equal(c.env.ES4_CANVAS_BASIC_HERO,'crimson-paladin')
+  assert.equal(c.env.ES4_CANVAS_BASIC_DIRECTION,'sw')
+  assert.match(c.script,/basic-browser\.mjs$/)
+})

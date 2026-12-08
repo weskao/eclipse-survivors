@@ -1,6 +1,7 @@
 /** Observe an authored ordinary basic attack through a genuine target and release. */
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
+import { awaitArmedChoice } from './es4-hero-canvas-basic-reward.mjs'
 import { chromium } from 'playwright'
 import { checkoutStamp, hasContinuousAction, proveCanvasSource, requireLoopback } from './es4-hero-canvas-evidence.mjs'
 
@@ -23,6 +24,8 @@ const clip = '/docs/art-review/es4-hero-canvas/' + hero + '/basic-' + heading + 
 const profileOnly = process.env.ES4_CANVAS_BASIC_PROFILE
 assert.ok(profileOnly === undefined || ['desktop','portrait'].includes(profileOnly), 'Choose a supported profile')
 const output = 'artifacts/es4-hero-canvas-' + hero + '-basic-' + heading + (profileOnly ? '-' + profileOnly : '')
+const expedition = process.env.ES4_CANVAS_BASIC_EXPEDITION ?? 'quick'
+assert.ok(['quick','standard','current'].includes(expedition))
 const maximumAttempts = Number(process.env.ES4_CANVAS_BASIC_ATTEMPTS ?? 10)
 assert.ok(Number.isInteger(maximumAttempts) && maximumAttempts > 0 && maximumAttempts <= 16)
 await mkdir(output, { recursive: true })
@@ -42,8 +45,9 @@ try {
         viewport: touch ? { width: 402, height: 874 } : { width: 1200, height: 800 },
         hasTouch: touch, isMobile: touch, deviceScaleFactor: touch ? 3 : 1,
       })
+      let page, stage = 'new-page'
       try {
-        const page = await context.newPage()
+        page = await context.newPage()
         const candidates = []
         page.on('response', response => {
           const path = new URL(response.url()).pathname
@@ -98,18 +102,23 @@ try {
         await page.goto(target.href, { waitUntil: 'domcontentloaded' })
         const use = locator => touch ? locator.tap() : locator.click()
         const start = page.locator('.es2-start'), menu = page.locator('[data-es2-expedition-summary]')
+        stage = 'choose expedition'
         await start.waitFor()
-        if (await menu.getAttribute('data-run-mode') !== 'quick') {
-          const quick = page.locator('button[data-es2-mode-id="quick"]')
-          if (!await quick.isVisible()) await use(menu)
-          await use(quick)
+        if (expedition !== 'current' && await menu.getAttribute('data-run-mode') !== expedition) {
+          const choice = page.locator(`button[data-es2-mode-id="${expedition}"]`)
+          if (!await choice.isVisible()) await use(menu)
+          await use(choice)
+          assert.equal(await menu.getAttribute('data-run-mode'), expedition)
         }
+        stage = 'select hero'
         const card = page.locator('button[data-hero="' + hero + '"],button[data-hero-id="' + hero + '"]')
         if (!await card.isVisible()) await use(menu)
         await use(card)
         assert.equal(await card.getAttribute('aria-pressed'), 'true')
+        stage = 'enter ordinary Battle'
         await use(start)
-        await page.waitForFunction(() => window.__test?.mode === 'play')
+        await page.waitForFunction(() => window.__test?.mode === 'play', null, {timeout:12000})
+        stage = 'real combat'
         // Move away from the requested attack heading, then let natural mobs close.
         // On later attempts first give the normal opening pack time to approach.
         const route = [105, 185, 240, 145, 65][attempt % 5]
@@ -117,6 +126,14 @@ try {
         await walkAway(page, context, touch, route, step)
         const initial = await page.evaluate(() => window.__test.time)
         let after = initial
+        const rewardArm = await page.evaluate(async()=> (await import('/src/components/es2/menu/model.ts')).CHOICE_ARM_MS)
+        const visibleOffer = () => page.evaluate(() => {
+          const a=window.__test
+          if(!['level','play'].includes(a?.mode)) return null
+          const cards = [...document.querySelectorAll('button.es2-choice:not([disabled]),button[data-world-choice]:not([disabled])')]
+            .filter(n=>n.getBoundingClientRect().width&&n.getAttribute('aria-disabled')!=='true')
+          return cards.length?JSON.stringify([a.mode,cards.map(n=>[n.dataset.choice??n.dataset.worldChoice,n.textContent])]):null
+        })
         for (let round = 0; round < 3; round++) {
           await page.waitForFunction(({from, releasePose}) => {
             const t = window.__ordinaryHeroBasic
@@ -130,9 +147,13 @@ try {
           if (!await reward.isVisible()) break
           // The player's real reward could cut off a swing. Resolve it
           // normally and look for the next genuine complete sequence.
-          await use(reward)
-          await page.waitForFunction(() => ['play','result'].includes(window.__test.mode))
-          if (await page.evaluate(() => window.__test.mode) !== 'play') break
+          stage = 'visible reward'
+          const before = await visibleOffer()
+          if (!await awaitArmedChoice(visibleOffer, ms=>page.waitForTimeout(ms), ()=>use(reward), rewardArm)) continue
+          const settled = await page.evaluate(() => window.__test.mode)
+          if (settled === 'result') break
+          if (settled === 'level' && await visibleOffer() === before) continue
+          stage = 'real combat'
           after = await page.evaluate(() => window.__test.time)
         }
         const { trusted, paints, swipes, releases, projectiles } = await page.evaluate(() => window.__ordinaryHeroBasic)
@@ -173,7 +194,16 @@ try {
           passing = { trace, distinctFrames: 12 }
         }
       } catch (error) {
-        attempts.push({ error: String(error) })
+        const observed=await page?.evaluate(() => ({
+          mode:window.__test?.mode, time:window.__test?.time, title:document.title,
+          selectedMode:document.querySelector('[data-es2-expedition-summary]')?.getAttribute('data-run-mode'),
+          openDialogs:[...document.querySelectorAll('[role="dialog"]:not([hidden])')]
+            .filter(n=>n.getBoundingClientRect().height).slice(0,3).map(n=>n.textContent?.trim().slice(0,180)),
+          startText:document.querySelector('.es2-start')?.textContent?.trim().slice(0,80),
+          paints:window.__ordinaryHeroBasic?.paints.length ?? 0,
+        })).catch(()=>undefined)
+        attempts.push({ error: String(error), stage, observed })
+        if (stage !== 'real combat' && stage !== 'visible reward' && attempt >= 1) break
       } finally { await context.close() }
     }
     results.push({ profile, pass: !!passing && errors.length === 0, attempts, errors, distinctFrames: passing?.distinctFrames ?? 0 })

@@ -72,7 +72,8 @@ export function planOrdinaryCases(manifests, { heroes = roster, actions = Object
       : action === 'dash' ? { ES4_CANVAS_DASH_HERO: hero, ES4_CANVAS_DASH_DIRECTION: direction }
       : action === 'hurt' ? { ES4_CANVAS_HURT_HERO: hero, ES4_CANVAS_HURT_DIRECTION: direction }
       : action === 'q' ? { ES4_CANVAS_Q_HERO: hero, ES4_CANVAS_Q_DIRECTION: direction }
-      : action === 'basic' ? { ES4_CANVAS_BASIC_HERO: hero, ES4_CANVAS_BASIC_DIRECTION: direction }
+      : action === 'basic' ? { ES4_CANVAS_BASIC_HERO: hero, ES4_CANVAS_BASIC_DIRECTION: direction,
+        ...(hero === 'crimson-paladin' && direction === 'sw' ? { ES4_CANVAS_BASIC_EXPEDITION: 'standard' } : {}) }
       : action === 'death' ? { ES4_CANVAS_DEATH_HERO: hero, ES4_CANVAS_DEATH_DIRECTION: direction } : {}
     // Keep the proven, narrower Knight South default; new cases use the
     // roster-aware runner and must show this exact source and real strike.

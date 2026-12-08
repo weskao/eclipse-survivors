@@ -176,6 +176,7 @@ const basicPaths = [
   ['shadowblade', 'e', 0, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
   ['wizard', 's', 2, 'src/assets/wizard.webp'],
   ['crimson-paladin', 'w', 4, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
+  ['crimson-paladin', 'sw', 3, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
 ] as const
 
 const terminalPaths = [
