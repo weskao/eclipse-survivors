@@ -65,10 +65,17 @@ same Network URL and add these queries:
 | B: rig, Pixi off | `?es4HeroRigQa=1&es4PhonePerfQa=1&es4PixiPerfQa=1` |
 | C: rig, Pixi on | `?es4HeroRigQa=1&es4PhonePerfQa=1&es4PixiPerfQa=1&es4PixiSceneQa=1` |
 
-Compare A → B for the rig and B → C for Pixi. Reuse B unchanged. A → B
-requires verified Pixi-off counters and matching backing size and biome in
-both files, plus a matching original-to-native enemy draw. The two simpler
-URLs above still work if you just want to check the rig.
+Compare A → B for the **full DEV rig switch** and B → C for Pixi under the
+same rig settings. Reuse B unchanged. With the default DEV launch, A can draw
+ordinary hero Canvas art, while B and C can use the hero skeleton alongside
+the enemy and boss rigs. The reports record hero identity and submitted enemy
+art, not which hero body renderer actually drew. Do not attribute the A → B
+timing difference to enemy art alone. Both modes are DEV, not production.
+
+A → B requires verified Pixi-off counters and matching backing size and biome
+in both files, plus a matching original-to-native enemy draw. The two simpler
+URLs above measure the same full DEV rig switch without the additional Pixi
+counters.
 
 Positive deltas mean longer callback intervals or more gaps in the candidate.
 `nativePaired` lists only kinds submitted as original in the baseline and native
