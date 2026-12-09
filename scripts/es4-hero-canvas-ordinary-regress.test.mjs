@@ -15,23 +15,33 @@ test('uses only the ordinary Battle entry and rejects query flags and distant UR
     assert.throws(() => plainBattleUrl(bad))
 })
 
-test('includes the explicit shared West play without claiming an additional native pack', () => {
-  const native = readCommittedClips()
-  const current = planOrdinaryCases(native)
-  const shared = current.filter(x=>x.reflected)
-  assert.equal(current.length, native.length + shared.length)
-  assert.equal(shared.length, 1)
-  const [west] = planOrdinaryCases(readCommittedClips(), { heroes:['shadowblade'], actions:['run'], directions:['w'] })
+test('falls back to a shared West play only when there is no exact native pack', () => {
+  const eastOnly = [clip('shadowblade','run','e',10)]
+  const fallback = planOrdinaryCases(eastOnly)
+  assert.equal(fallback.length, eastOnly.length + 1)
+  const [west] = fallback.filter(x=>x.reflected)
   assert.equal(west.env.ES4_CANVAS_RUN_DIRECTION,'w')
   assert.equal(west.env.ES4_CANVAS_REQUIRE_ORDINARY_LOOP,'1')
   assert.equal(west.env.ES4_CANVAS_RUN_EXPECT_EXACT_SOURCE,'east-reflection')
   assert.match(west.manifest,/shadowblade\/run-e/)
-  const declared = planOrdinaryCases([clip('shadowblade','run','e',10),clip('shadowblade','run','w',10)])
-  const nativeWest = declared.find(e=>e.direction==='w')
+  const packs = [...eastOnly, clip('shadowblade','run','w',10)]
+  const exact = planOrdinaryCases(packs)
+  assert.equal(exact.length,packs.length)
+  const nativeWest = exact.find(e=>e.direction==='w')
   assert.equal(nativeWest.skip,undefined)
   assert.equal(nativeWest.reflected,false)
   assert.equal(nativeWest.env.ES4_CANVAS_RUN_EXPECT_EXACT_SOURCE,'native')
   assert.match(nativeWest.manifest,/run-w/)
+})
+
+test('committed West Shadowblade run dispatches exactly one native proof', () => {
+  const native = readCommittedClips()
+  const cases = planOrdinaryCases(native,{heroes:['shadowblade'],actions:['run'],directions:['w']})
+  assert.equal(cases.length, 1)
+  assert.equal(cases[0].env.ES4_CANVAS_REQUIRE_ORDINARY_LOOP,'1')
+  assert.equal(cases[0].env.ES4_CANVAS_RUN_EXPECT_EXACT_SOURCE,'native')
+  assert.equal(cases[0].reflected,false)
+  assert.match(cases[0].manifest,/shadowblade\/run-w/)
 })
 
 test('dispatches each ordinary runner without substituting a different hero or action', () => {
