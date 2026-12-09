@@ -1,0 +1,125 @@
+{
+  "heroId": "ranger",
+  "pose": "death",
+  "direction": 1,
+  "scale": 0.231,
+  "referenceSha256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
+  "sources": [
+    {
+      "file": "sources/ranger-se-collapse-kneel-original.png",
+      "sha256": "a243c7a28baab08815fda1456f8f9ead416c91ded5891c77223375b8d2951617"
+    },
+    {
+      "file": "sources/ranger-se-collapse-rest-original.png",
+      "sha256": "e00012eee0936e1b16c2be88b8bdbeb621bcc5503303085418d23120480e411f"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        569,
+        675
+      ],
+      "anchor": [
+        273,
+        614
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        569,
+        0,
+        630,
+        675
+      ],
+      "anchor": [
+        262,
+        614
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        675,
+        567,
+        637
+      ],
+      "anchor": [
+        277,
+        552
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        567,
+        675,
+        632,
+        637
+      ],
+      "anchor": [
+        282,
+        553
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        543,
+        694
+      ],
+      "anchor": [
+        280,
+        611
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        543,
+        0,
+        656,
+        694
+      ],
+      "anchor": [
+        269,
+        598
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        694,
+        579,
+        618
+      ],
+      "anchor": [
+        267,
+        492
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        579,
+        694,
+        620,
+        618
+      ],
+      "anchor": [
+        263,
+        495
+      ]
+    }
+  ],
+  "outerAlphaFloor": 8,
+  "pageGutter": 2
+}
