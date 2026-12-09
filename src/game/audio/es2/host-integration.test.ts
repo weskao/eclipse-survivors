@@ -64,7 +64,7 @@ describe('ES2 final host audio wiring', () => {
     engine.start()
     engine.state.mobs = []
     await new Promise<void>(resolve => setTimeout(resolve, 0))
-    expect(loaded.size).toBe(7) // all six heroes plus crimson-paladin-retribution
+    expect(loaded.size).toBe(14) // six basics, dash, six casts and Crimson Retribution
     const expected = [...loaded.entries()].find(([url]) => url.endsWith(cue + '.wav'))?.[1]
     expect(expected).toBeDefined()
     const before = context.oscillators.length

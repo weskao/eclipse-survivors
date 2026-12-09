@@ -1,0 +1,119 @@
+import type { HeroId, JobId } from '../types'
+
+/** Original attack-release Foley. Contact, equipped weapons and Q keep their own sounds. */
+export const HERO_BASIC_CUES = [
+  'knight-basic', 'ranger-basic', 'wizard-basic', 'shadowblade-basic',
+  'spirit-summoner-basic', 'crimson-paladin-basic',
+] as const
+export type HeroBasicCue = typeof HERO_BASIC_CUES[number]
+
+const HERO_CUE = {
+  knight: 'knight-basic', ranger: 'ranger-basic', wizard: 'wizard-basic',
+  shadowblade: 'shadowblade-basic', 'spirit-summoner': 'spirit-summoner-basic',
+  'crimson-paladin': 'crimson-paladin-basic',
+} as const satisfies Record<HeroId, HeroBasicCue>
+
+export function heroBasicCue(heroId: HeroId, job: JobId): HeroBasicCue {
+  // The legacy job supplies the basic animation; a specialization owns its sound.
+  return HERO_CUE[heroId === 'shadowblade' || heroId === 'spirit-summoner' || heroId === 'crimson-paladin' ? heroId : job]
+}
+
+export function isHeroBasicCue(cue: string): cue is HeroBasicCue {
+  return HERO_BASIC_CUES.some(id => id === cue)
+}
+
+const PROFILE = {
+  'knight-basic': {seconds:.285, seed:7979, level:.112},
+  'ranger-basic': {seconds:.205, seed:7927, level:.100},
+  'wizard-basic': {seconds:.385, seed:7919, level:.105},
+  'shadowblade-basic': {seconds:.215, seed:7907, level:.106},
+  'spirit-summoner-basic': {seconds:.395, seed:7883, level:.101},
+  'crimson-paladin-basic': {seconds:.345, seed:7879, level:.115},
+} as const
+
+const TAU=Math.PI*2
+const ring=(f:number,t:number)=>Math.sin(TAU*f*t)
+const swell=(t:number,rise:number,fall:number)=>t<=0?0:(1-Math.exp(-t*rise))*Math.exp(-t*fall)
+const chirp=(a:number,b:number,t:number,settle:number)=>Math.sin(TAU*(b*t+(a-b)*(1-Math.exp(-settle*t))/settle))
+
+/** Layered swept noise, resonators and room taps; baked once per Web Audio context. */
+export function renderHeroBasicSample(cue:HeroBasicCue,rate:number):Float32Array {
+  const p=PROFILE[cue]
+  const out=new Float32Array(Math.ceil(rate*p.seconds))
+  const a=1-Math.exp(-TAU*280/rate), b=1-Math.exp(-TAU*1450/rate), c=1-Math.exp(-TAU*4900/rate)
+  const dcPole=1-Math.exp(-TAU*28/rate)
+  const tap1=Math.round(rate*.013),tap2=Math.round(rate*.028),tap3=Math.round(rate*.043)
+  let seed:number=p.seed, low=0,mid=0,top=0,dc=0,peak=0,energy=0
+  for(let i=0;i<out.length;i++){
+    const t=i/rate
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0
+    const white=seed/2147483648-1
+    low+=(white-low)*a; mid+=(white-mid)*b; top+=(white-top)*c
+    const body=mid-low, edge=top-mid, air=white-top
+    let dry:number
+    switch(cue){
+      case 'knight-basic': {
+        // A weighted longsword cut, with a cold steel glint rather than a hit.
+        const u=Math.max(0,t-.030)
+        dry=(body*.86+edge*.60)*swell(t,49,14) + .50*low*swell(t,70,21)
+          +(.34*ring(664,u)+.19*ring(1479,u)+.11*ring(2371,u))*swell(u,180,20)
+          +.23*chirp(156,83,t,24)*swell(t,73,22)
+        break
+      }
+      case 'ranger-basic': {
+        // Dry bowstring snap, string flex, then the arrow's brief feather hiss.
+        const u=Math.max(0,t-.016)
+        const string=(chirp(431,287,t,63)+.29*chirp(970,757,t,77)+.12*ring(1490,t))
+        dry=.75*string*swell(t,780,34)+(edge*.66+air*.27)*swell(t,950,105)
+          +(edge*.52+air*.47)*swell(u,140,32)+.18*ring(177,u)*swell(u,300,55)
+        break
+      }
+      case 'wizard-basic': {
+        // A hollow void pulse bends downward through an airy, dissonant arc.
+        const u=Math.max(0,t-.043)
+        dry=(chirp(246,112,t,13)*.67+chirp(344,176,t,18)*.28)*swell(t,93,12)
+          +(edge*.33+body*.76)*swell(t,51,12)
+          +(.29*chirp(778,431,u,10)+.17*chirp(1127,665,u,11))*swell(u,39,11)
+        break
+      }
+      case 'shadowblade-basic': {
+        // Two tightly spaced knife edges and a quiet cloth wake, no heavy thump.
+        const u=Math.max(0,t-.049)
+        dry=(edge*1.22+air*.74+body*.21)*swell(t,231,29)
+          -(edge*.92+air*.76)*swell(u,390,35)
+          +.20*ring(2150,t)*swell(t,680,73)+.23*ring(1817,u)*swell(u,500,53)
+          +body*.26*swell(Math.max(0,t-.028),99,17)
+        break
+      }
+      case 'spirit-summoner-basic': {
+        // A light staff tick and a breath that rises in two spectral layers.
+        const u=Math.max(0,t-.020), v=Math.max(0,t-.074)
+        dry=(body*.54+edge*.42)*swell(t,420,43)+.28*ring(543,t)*swell(t,360,45)
+          +(chirp(233,348,u,15)*.54+chirp(467,697,u,10)*.26)*swell(u,52,11)
+          +(edge*.28+air*.38)*swell(u,41,14)+.16*chirp(735,1015,v,15)*swell(v,31,12)
+        break
+      }
+      case 'crimson-paladin-basic': {
+        // A broad armored swing and darker bronze resonance, not a shield impact.
+        const u=Math.max(0,t-.023)
+        dry=(body*.67+low*.83+edge*.38)*swell(t,60,12)
+          +.53*chirp(144,65,t,28)*swell(t,110,17)
+          +(ring(301,u)*.41+ring(506,u)*.37+ring(848,u)*.25+ring(1699,u)*.11)*swell(u,215,13)
+          +edge*.38*swell(Math.max(0,t-.051),220,32)
+        break
+      }
+    }
+    const room=(out[i-tap1]??0)*.13-(out[i-tap2]??0)*.091+(out[i-tap3]??0)*.074
+    const limited=Math.tanh((dry+room)*1.14)
+    dc+=(limited-dc)*dcPole
+    const ramp=Math.min(1,t/.002)
+    const tail=Math.min(1,(out.length-1-i)/(rate*.027))
+    const x=(limited-dc)*ramp*tail
+    out[i]=x;peak=Math.max(peak,Math.abs(x))
+    if(t<.12)energy+=x*x
+  }
+  const gain=Math.min(p.level/Math.sqrt(energy/Math.ceil(rate*.12)),.68/peak)
+  if(Number.isFinite(gain))for(let i=1;i<out.length-1;i++)out[i]=out[i]!*gain
+  out[0]=0;out[out.length-1]=0
+  return out
+}

@@ -1,3 +1,4 @@
+import { HERO_BASIC_CUES } from './hero-basic-sample'
 import { random } from '../math'
 import type { GameMode, SfxCue } from '../types'
 import { createBattleScore, createMenuScore } from './music'
@@ -73,7 +74,7 @@ export interface AudioSystemOptions {
   /** Pre-rendered, non-looping defeat lament (falls back to ES2 synthesis on load error). */
   defeatTrack?: string
   loadMusic?: (url: string, ctx: AudioContextLike) => Promise<BufferLike | null>
-  /** Testable loader for the short, pre-rendered hero cast samples. */
+  /** Testable loader for the short, pre-rendered hero cast and attack samples. */
   loadHeroSfx?: (url: string, ctx: AudioContextLike) => Promise<BufferLike | null>
   loadBossSfx?: (url: string, ctx: AudioContextLike) => Promise<BufferLike | null>
   /** Omit for `localStorage`; `null` disables persistence. */
@@ -140,7 +141,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
   const deathBuffers = new Map<string, BufferLike>()
   const pendingDeathBuffers = new Set<string>()
   let hallReward: { source: BufferSourceLike; gain: GainLike; endsAt: number } | null = null
-  const heroCastBuffers = new Map<SfxCue, BufferLike>()
+  const heroVoiceBuffers = new Map<SfxCue, BufferLike>()
   // A cast belongs to the expedition, not the transient gameplay screen. Track both
   // decoded one-shots and finite synth fallback notes so Home can cancel either path.
   const heroCastVoices: { source: Pick<BufferSourceLike, 'stop'>; endsAt: number }[] = []
@@ -158,20 +159,20 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
     }
     heroCastVoices.length = 0
   }
-  const preloadHeroCasts = (ctx: AudioContextLike): void => {
-    heroCastBuffers.clear()
+  const preloadHeroVoices = (ctx: AudioContextLike): void => {
+    heroVoiceBuffers.clear()
     if (!opts.loadHeroSfx && (!ctx.decodeAudioData || typeof fetch !== 'function')) return
-    for (const cue of HERO_CAST_CUES) {
+    for (const cue of [...HERO_CAST_CUES, ...HERO_BASIC_CUES, 'dash' as const]) {
       const url = import.meta.env.BASE_URL + 'audio/heroes/' + cue + '.wav'
       void Promise.resolve().then(() => opts.loadHeroSfx
         ? opts.loadHeroSfx(url, ctx)
         : fetch(url).then(res => {
-          if (!res.ok) throw new Error('Hero cast sample unavailable')
+          if (!res.ok) throw new Error('Hero sample unavailable')
           return res.arrayBuffer()
         }).then(data => ctx.decodeAudioData!(data)))
         .then(buffer => {
-          if (buffer && ac === ctx) heroCastBuffers.set(cue, buffer)
-        }).catch(() => { /* retain immediate fallback, never replay a missed cast */ })
+          if (buffer && ac === ctx) heroVoiceBuffers.set(cue, buffer)
+        }).catch(() => { /* retain immediate fallback, never replay a missed cue */ })
     }
   }
   const recentSfx: number[] = []
@@ -339,7 +340,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
         musicBus = ac.createGain()
         musicBus.gain.value = musicLevel()
         musicBus.connect(ac.destination)
-        preloadHeroCasts(ac)
+        preloadHeroVoices(ac)
         const cueContext = ac
         setTimeout(() => {
           if (ac !== cueContext || foleyBuffers.has('low-health')) return
@@ -627,15 +628,15 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
       }
       const heroCast = HERO_CAST_CUES.some(special => special === cue)
       if (heroCast) pruneHeroCasts(now)
-      const cast = heroCastBuffers.get(cue)
-      if (cast && master) {
+      const heroSample = heroVoiceBuffers.get(cue)
+      if (heroSample && master) {
         try {
           const source = ctx.createBufferSource()
-          source.buffer = cast
+          source.buffer = heroSample
           source.loop = false
           source.connect(master)
           source.start(now)
-          heroCastVoices.push({ source, endsAt: now + (cast.duration ?? cast.getChannelData(0).length / ctx.sampleRate) })
+          if (heroCast) heroCastVoices.push({ source, endsAt: now + (heroSample.duration ?? heroSample.getChannelData(0).length / ctx.sampleRate) })
           return
         } catch { /* fall back to the bounded original cue */ }
       }
@@ -801,7 +802,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
       cinematic.dispose()
       stopHeroCast()
       bossAttacks.prepare(null)
-      heroCastBuffers.clear()
+      heroVoiceBuffers.clear()
       foleyBuffers.clear(); phaseBuffers.clear(); deathBuffers.clear(); pendingDeathBuffers.clear(); hallBuffers.clear(); hallReward = null
       ac?.close().catch(() => {})
       ac = null

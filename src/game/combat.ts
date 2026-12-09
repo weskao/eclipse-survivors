@@ -1,3 +1,4 @@
+import { heroBasicCue } from './audio/hero-basic-sample'
 // Hits, auto-attack, hero damage and dash (original hit / attack / damageHero / dash).
 import { BALANCE } from './config'
 import { hallFeedback, hallBurstProc, hallRangerShot, hallWeaponCast, hallAbsorb, hallAttackRange, hallDamageTaken, hallExtraHit, hallIncoming, hallKill, hallOutgoing, hallSlow, withHallSource } from './content/meta/hall-runtime'
@@ -220,7 +221,6 @@ export function attack(s: GameState, hooks: GameHooks, factions?: FactionBridge)
         }
       }
     }
-    hooks.sfx('knight')
   } else {
     const ranger = choice === 'ranger'
     // The projectile and the rigged hand share a single world-space origin.
@@ -243,8 +243,8 @@ export function attack(s: GameState, hooks: GameHooks, factions?: FactionBridge)
     }
     if (hallShot?.extra) s.shots.push({x:originX,y:originY,vx:Math.cos(shotAngle+.07)*540,vy:Math.sin(shotAngle+.07)*540,life:1.2,d:hero.damage*hallShot.extra,kind:'arrow',r:5,hallProc:true})
     if (choice === 'wizard') impact(s, originX, originY, 42, s.heroId === 'spirit-summoner' ? '#a5e8d7' : '#aa91ff', 0.45)
-    hooks.sfx(ranger ? 'ranger' : 'wizard')
   }
+  hooks.sfx(heroBasicCue(s.heroId, choice))
   const chain = hero.skills.chain
   if (chain && hero.chainCd <= 0) {
     const weaponHooks = withHallSource(s, hooks, 'weapon')

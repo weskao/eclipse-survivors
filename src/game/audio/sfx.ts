@@ -10,6 +10,8 @@ export const SFX_COOLDOWN: Record<SfxCue, number> = {
   treasureReveal: .35, treasureClaim: .35, legendaryReveal: .6, legendaryClaim: .3,
   hitNormal: 0.12, hitHeavy: 0.18, hitCritical: 0.22, hitElemental: .22, hitEvolved: .32, hitHero: .35, eliteKill: 0.45,
   'low-health': 0, hurt: 0.28, 'hurt-heavy': .34, 'hurt-critical': .39, 'hurt-extreme': .48, pickup: 0.16, pickupBurst: 0.28, evolution: 0.5, scene: 0.45, deny: 0.22, victory: 1, defeat: 1, bolt: 0.3, frost: 0.5, meteor: 0.45, vortex: 0.5,
+  'knight-basic': .09, 'ranger-basic': .075, 'wizard-basic': .105,
+  'shadowblade-basic': .075, 'spirit-summoner-basic': .105, 'crimson-paladin-basic': .10,
   'knight-special': .65, 'ranger-special': .55, 'wizard-special': .8,
   'shadowblade-special': 0.55, 'spirit-summoner-special': 0.9, 'crimson-paladin-special': 0.75, 'crimson-paladin-retribution': 0.6,
 }
@@ -68,6 +70,13 @@ export const SFX_CUES: Record<SfxCue, readonly SfxTone[]> = {
   frost: [[81, 0, 0.3, 0.035, 'sine'], [88, 0.1, 0.46, 0.03, 'triangle']],
   meteor: [[45, 0, 0.39, 0.067, 'sawtooth'], [52, 0.08, 0.34, 0.042, 'triangle']],
   vortex: [[52, 0, 0.5, 0.06, 'triangle'], [59, 0.16, 0.5, 0.033, 'sine']],
+  // Finite fallback only; normal basic attacks use the original PCM Foley.
+  'knight-basic': [[50,0,.13,.047,'triangle'],[79,.018,.10,.024,'triangle']],
+  'ranger-basic': [[74,0,.07,.045,'triangle'],[88,.018,.095,.024,'sine']],
+  'wizard-basic': [[53,0,.18,.053,'sine'],[65,.035,.20,.024,'triangle']],
+  'shadowblade-basic': [[86,0,.066,.020,'sawtooth'],[80,.048,.08,.022,'triangle']],
+  'spirit-summoner-basic': [[64,0,.10,.022,'triangle'],[75,.034,.22,.04,'sine'],[84,.081,.22,.021,'sine']],
+  'crimson-paladin-basic': [[39,0,.15,.062,'triangle'],[68,.018,.175,.029,'triangle']],
   'knight-special': [[35, 0, .32, .08, 'triangle'], [53, .015, .25, .05, 'sawtooth'], [74, .055, .4, .035, 'triangle'], [60, .16, .55, .03, 'sine']],
   'ranger-special': [[82, 0, .12, .045, 'triangle'], [86, .075, .17, .04, 'triangle'], [91, .15, .22, .045, 'sine'], [60, .22, .38, .035, 'triangle']],
   'wizard-special': [[48, 0, .45, .06, 'triangle'], [67, .06, .35, .04, 'sine'], [31, .22, .4, .07, 'sawtooth'], [79, .26, .65, .035, 'sine']],

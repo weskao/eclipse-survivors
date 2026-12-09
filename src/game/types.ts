@@ -23,6 +23,7 @@ export type ContactSfxCue = 'hitNormal' | 'hitHeavy' | 'hitCritical' | 'hitEleme
 export type SfxCue =
   | 'ui' | 'hover' | 'select' | 'hero-select' | 'start' | 'pause' | 'resume' | 'upgrade' | 'level' | 'dash'
   | 'knight' | 'ranger' | 'wizard' | 'chain' | 'kill' | 'killStreak' | 'massKill' | 'boss' | 'bossStagger' | 'bossDefeat' | 'boss-phase-2' | 'boss-phase-3' | 'hurt' | 'hurt-heavy' | 'hurt-critical' | 'hurt-extreme' | 'low-health' | 'pickup' | 'pickupBurst' | 'evolution'
+  | import('./audio/hero-basic-sample').HeroBasicCue
   | ContactSfxCue | 'treasureReveal' | 'treasureClaim' | 'legendaryReveal' | 'legendaryClaim'
   | 'scene' | 'deny' | 'victory' | 'defeat' | 'bolt' | 'frost' | 'meteor' | 'vortex'
   | 'knight-special' | 'ranger-special' | 'wizard-special'

@@ -1422,3 +1422,70 @@ it('plays each prepared boss death buffer once on the SFX bus and respects mute'
   expect(ctx.sources).toHaveLength(start + ids.length)
   audio.dispose()
 })
+
+describe('hero basic attack Foley in the shared mixer', () => {
+  const loadedBasicAudio = async () => {
+    const audio=createAudioSystem({bgm,storage:null,createContext:()=>ctx,
+      loadHeroSfx:async url=>url.endsWith('-basic.wav')?ctx.createBuffer(1,9600,48000):null})
+    audio.wake()
+    await new Promise<void>(resolve=>setTimeout(resolve,0))
+    return audio
+  }
+  it.each([
+    'knight-basic','ranger-basic','wizard-basic','shadowblade-basic',
+    'spirit-summoner-basic','crimson-paladin-basic',
+  ] as const)('uses one finite cached %s without legacy tones or repeated strikes inside cooldown', async cue => {
+    const audio=await loadedBasicAudio()
+    ctx.currentTime=10
+    audio.playSfx(cue)
+    expect(ctx.sources).toHaveLength(1)
+    expect(ctx.oscillators).toHaveLength(0)
+    const sample=ctx.sources[0]!.buffer
+    expect(ctx.sources[0]!.loop).toBe(false)
+    ctx.currentTime=10.025
+    audio.playSfx(cue)
+    expect(ctx.sources).toHaveLength(1)
+    ctx.currentTime=11
+    audio.playSfx(cue)
+    expect(ctx.sources[1]!.buffer).toBe(sample)
+    audio.setSfxVolume(0)
+    ctx.currentTime=12
+    audio.playSfx(cue)
+    expect(ctx.sources).toHaveLength(2)
+  })
+  it('never shares an attack PCM buffer between two hero identities', async () => {
+    const audio=await loadedBasicAudio()
+    ctx.currentTime=10
+    audio.playSfx('knight-basic')
+    audio.playSfx('crimson-paladin-basic')
+    expect(ctx.sources).toHaveLength(2)
+    expect(ctx.sources[0]!.buffer).not.toBe(ctx.sources[1]!.buffer)
+  })
+  it('falls back immediately before a sample loads, without replay or additional active-cast notes', async () => {
+    const audio=make()
+    audio.wake()
+    audio.playSfx('ranger-basic')
+    expect(ctx.sources).toHaveLength(0)
+    expect(ctx.oscillators.length).toBeGreaterThan(0)
+    const count=ctx.oscillators.length
+    await new Promise<void>(resolve=>setTimeout(resolve,0))
+    expect(ctx.sources).toHaveLength(0)
+    expect(ctx.oscillators).toHaveLength(count)
+  })
+})
+
+it('plays only the sampled dash, honors its cooldown and does not layer legacy noise', async () => {
+  const audio=createAudioSystem({bgm,storage:null,createContext:()=>ctx,
+    loadHeroSfx:async url=>url.endsWith('/dash.wav')?ctx.createBuffer(1,11520,48000):null})
+  audio.wake()
+  await new Promise<void>(resolve=>setTimeout(resolve,0))
+  ctx.currentTime=10
+  audio.playSfx('dash')
+  expect(ctx.sources).toHaveLength(1)
+  expect(ctx.sources[0]!.buffer?.duration).toBeCloseTo(.24)
+  expect(ctx.sources[0]!.loop).toBe(false)
+  expect(ctx.oscillators).toHaveLength(0)
+  ctx.currentTime=10.07
+  audio.playSfx('dash')
+  expect(ctx.sources).toHaveLength(1)
+})
