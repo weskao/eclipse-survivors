@@ -16,6 +16,7 @@ const paths = [
   ['ranger', 'run', 'w', 4, 10] as const,
   ['ranger', 'run', 'nw', 5, 10] as const,
   ['ranger', 'run', 'ne', 7, 10] as const,
+  ['ranger', 'run', 'n', 6, 10] as const,
   ['spirit-summoner', 'run', 'w', 4, 10] as const,
   ['spirit-summoner', 'run', 'nw', 5, 10] as const,
   ['spirit-summoner', 'idle', 'n', 6, 8] as const,
