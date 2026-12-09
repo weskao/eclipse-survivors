@@ -1,0 +1,125 @@
+{
+  "heroId": "ranger",
+  "pose": "death",
+  "direction": 0,
+  "scale": 0.237,
+  "referenceSha256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/ranger/death-e/sources/ranger-e-defeat-stagger-original.png",
+      "sha256": "b608b2a61c0fb2e575ffb8978a9d1caeb3e23e930192f47dc13ac9a86d9cdc9f"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/ranger/death-e/sources/ranger-e-defeat-settle-original.png",
+      "sha256": "3364e10becd100d57e78494057b334e63248c60be64e72efef24872cc3b88149"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        315,
+        592
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        275,
+        592
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        296,
+        575
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        627,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        308,
+        575
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        305,
+        574
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        305,
+        575
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        278,
+        462
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        627,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        278,
+        464
+      ]
+    }
+  ],
+  "outerAlphaFloor": 8,
+  "pageGutter": 2
+}

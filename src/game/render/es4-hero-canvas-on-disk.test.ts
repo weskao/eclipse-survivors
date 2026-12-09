@@ -208,6 +208,7 @@ const basicPaths = [
 const terminalPaths = [
   ['ranger', 'death', 'sw', 3, 'src/assets/ranger.webp'] as const,
   ['ranger', 'death', 's', 2, 'src/assets/ranger.webp'] as const,
+  ['ranger', 'death', 'e', 0, 'src/assets/ranger.webp'] as const,
   ['crimson-paladin', 'death', 'ne', 7, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
   ['crimson-paladin', 'death', 'nw', 5, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
   ['crimson-paladin', 'death', 'n', 6, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],

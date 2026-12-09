@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "ranger",
+  "pose": "death",
+  "direction": 0,
+  "scale": 0.237,
+  "canonicalBattleArtSHA256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
+  "decodedRGBABytes": 6387020,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 640,
+      "height": 586,
+      "sha256": "cfbc3556eff63f49fb98d2515d8c8f70680b56da59dbcbf89574da338c9ef0d7"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 867,
+      "height": 519,
+      "sha256": "3253ffb9a5d018d8f2fad947296bd4740a152576b3dc82b29e6b47d6e4b70e67"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 999,
+      "height": 438,
+      "sha256": "28a4c5799ff782a0e895cf1ba4aac77f11bb2cea2b2b6122723fda9fa347ba6b"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 980,
+      "height": 341,
+      "sha256": "debd56ba0a62d4d24fe200e102fd03b51a29591ff38ff4f09e25474035be210c"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        289,
+        582
+      ],
+      "anchor": [
+        137,
+        578
+      ],
+      "provenance": {
+        "sourceFile": "ranger-e-defeat-stagger-original.png",
+        "sourceSHA256": "b608b2a61c0fb2e575ffb8978a9d1caeb3e23e930192f47dc13ac9a86d9cdc9f",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          178,
+          14,
+          289,
+          582
+        ],
+        "paintedSHA256": "869d7e95aa103ec101b0c92fdc269ed6864fbf53fa5412889b07fff5c8c7d03c"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        293,
+        2,
+        345,
+        559
+      ],
+      "anchor": [
+        143,
+        555
+      ],
+      "provenance": {
+        "sourceFile": "ranger-e-defeat-stagger-original.png",
+        "sourceSHA256": "b608b2a61c0fb2e575ffb8978a9d1caeb3e23e930192f47dc13ac9a86d9cdc9f",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          759,
+          37,
+          345,
+          559
+        ],
+        "paintedSHA256": "2bccce53156a082b059f4653d966d131f7d8fbbf722f78c2a6185ecf6b789e53"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        406,
+        515
+      ],
+      "anchor": [
+        181,
+        512
+      ],
+      "provenance": {
+        "sourceFile": "ranger-e-defeat-stagger-original.png",
+        "sourceSHA256": "b608b2a61c0fb2e575ffb8978a9d1caeb3e23e930192f47dc13ac9a86d9cdc9f",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          115,
+          690,
+          406,
+          515
+        ],
+        "paintedSHA256": "4ec5456aadbfdf51b8776a4f87d91febf789559c65d4552ba09dee99ebf9cce0"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        410,
+        2,
+        455,
+        439
+      ],
+      "anchor": [
+        227,
+        435
+      ],
+      "provenance": {
+        "sourceFile": "ranger-e-defeat-stagger-original.png",
+        "sourceSHA256": "b608b2a61c0fb2e575ffb8978a9d1caeb3e23e930192f47dc13ac9a86d9cdc9f",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          708,
+          767,
+          455,
+          439
+        ],
+        "paintedSHA256": "1276acb9c3f98d139bff5554ea3fb641d00167e39200505431df4436f7e344d2"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        497,
+        415
+      ],
+      "anchor": [
+        222,
+        406
+      ],
+      "provenance": {
+        "sourceFile": "ranger-e-defeat-settle-original.png",
+        "sourceSHA256": "3364e10becd100d57e78494057b334e63248c60be64e72efef24872cc3b88149",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          83,
+          168,
+          497,
+          415
+        ],
+        "paintedSHA256": "20d36a6332294a01c03437c470673c80ccc9981741fe8190c97f3fb9cd0dc2f4"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        501,
+        2,
+        496,
+        434
+      ],
+      "anchor": [
+        238,
+        423
+      ],
+      "provenance": {
+        "sourceFile": "ranger-e-defeat-settle-original.png",
+        "sourceSHA256": "3364e10becd100d57e78494057b334e63248c60be64e72efef24872cc3b88149",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          694,
+          152,
+          496,
+          434
+        ],
+        "paintedSHA256": "828c8a0b0d5c5679bdfa8b2e57a70e2538dec6f297ad00f5a8306de85c7a7483"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        473,
+        337
+      ],
+      "anchor": [
+        172,
+        313
+      ],
+      "provenance": {
+        "sourceFile": "ranger-e-defeat-settle-original.png",
+        "sourceSHA256": "3364e10becd100d57e78494057b334e63248c60be64e72efef24872cc3b88149",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          106,
+          776,
+          473,
+          337
+        ],
+        "paintedSHA256": "32c8766dc3359fdc9cd407538b21a0fb5e22744985555a7c95c27157b9fe215b"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        477,
+        2,
+        501,
+        302
+      ],
+      "anchor": [
+        210,
+        280
+      ],
+      "provenance": {
+        "sourceFile": "ranger-e-defeat-settle-original.png",
+        "sourceSHA256": "3364e10becd100d57e78494057b334e63248c60be64e72efef24872cc3b88149",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          695,
+          811,
+          501,
+          302
+        ],
+        "paintedSHA256": "47ef4c5fd248eef9869836f74faf6147867b910b881b7fa9cb12588d23329c99"
+      }
+    }
+  ]
+}
