@@ -6,15 +6,15 @@
   "referenceSha256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
   "sources": [
     {
-      "file": "sources/ranger-sw-bow-prep-original.png",
+      "file": "docs/art-review/es4-hero-canvas/ranger/basic-sw/sources/ranger-sw-bow-prep-original.png",
       "sha256": "6128840604b33d47857e6b4b6e588b104d017d8e99ba28c3876966db0012dd65"
     },
     {
-      "file": "sources/ranger-sw-bow-release-original.png",
+      "file": "docs/art-review/es4-hero-canvas/ranger/basic-sw/sources/ranger-sw-bow-release-original.png",
       "sha256": "a7d93f24fe26644d465e8ddfc64fcb8b6f2bea4956676667161c00ef4df0497a"
     },
     {
-      "file": "sources/ranger-sw-bow-settle-original.png",
+      "file": "docs/art-review/es4-hero-canvas/ranger/basic-sw/sources/ranger-sw-bow-settle-original.png",
       "sha256": "a8a25d85edcff545f831256747d6114d98c97fe8be9241676e6b21b15ce6452c"
     }
   ],

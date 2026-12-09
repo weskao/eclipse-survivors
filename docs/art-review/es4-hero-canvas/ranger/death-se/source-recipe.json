@@ -6,11 +6,11 @@
   "referenceSha256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
   "sources": [
     {
-      "file": "sources/ranger-se-collapse-kneel-original.png",
+      "file": "docs/art-review/es4-hero-canvas/ranger/death-se/sources/ranger-se-collapse-kneel-original.png",
       "sha256": "a243c7a28baab08815fda1456f8f9ead416c91ded5891c77223375b8d2951617"
     },
     {
-      "file": "sources/ranger-se-collapse-rest-original.png",
+      "file": "docs/art-review/es4-hero-canvas/ranger/death-se/sources/ranger-se-collapse-rest-original.png",
       "sha256": "e00012eee0936e1b16c2be88b8bdbeb621bcc5503303085418d23120480e411f"
     }
   ],
