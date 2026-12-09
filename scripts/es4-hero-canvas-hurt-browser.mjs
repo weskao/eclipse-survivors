@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
+import { ordinaryHurtRetreat } from './es4-hero-canvas-hurt-approach.mjs'
 import { checkoutStamp, hasContinuousAction, proveCanvasSource, observeHurtSequence, requireLoopback } from './es4-hero-canvas-evidence.mjs'
 
 const target = new URL(process.env.PREVIEW_URL ?? 'http://127.0.0.1:5173/')
@@ -16,7 +17,7 @@ const octant = new Map(Object.entries({
 }))
 const vector = octant.get(direction)
 assert.ok(vector, 'Choose an authored reaction facing')
-const rangedEast = direction === 'e' && ['ranger', 'wizard', 'spirit-summoner'].includes(hero)
+const rangedHorizontal = ['e', 'w'].includes(direction) && ['ranger', 'wizard', 'spirit-summoner'].includes(hero)
 const shadowEast = direction === 'e' && hero === 'shadowblade'
 const checkout = checkoutStamp()
 const path = '/docs/art-review/es4-hero-canvas/' + hero + '/hurt-' + direction + '/'
@@ -126,23 +127,24 @@ try {
           await press(page.locator('button.es2-choice:not([disabled]):visible').first())
         }
         if (await page.evaluate(() => window.__test.mode) !== 'play') break
-        if ((rangedEast || shadowEast) && i % 3 === 0) {
-          // Approach the natural pack from its west side. Continuing to run
-          // away indefinitely can leave ranged attacks aiming west at each hit.
+        const retreat = ordinaryHurtRetreat(hero, direction, i)
+        if (retreat) {
+          // Re-open room using the real controls, then run toward the
+          // desired side. Neither enemies nor aim are repositioned by QA.
           const origin = await page.evaluate(() => window.__test.position.x)
-          const turn = await steer(page, context, touch, [-1, 0])
+          const turn = await steer(page, context, touch, retreat.direction)
           try {
-            await page.waitForFunction(({ origin, distance }) => window.__test.mode !== 'play' ||
-              origin - window.__test.position.x > distance,
-              { origin, distance: shadowEast ? 145 : 175 }, { timeout: 2100 })
+            await page.waitForFunction(({ origin, distance, sign }) => window.__test.mode !== 'play' ||
+              (window.__test.position.x - origin) * sign > distance,
+              { origin, distance: retreat.distance, sign: retreat.direction[0] }, { timeout: 2100 })
               .catch(error => { if (error.name !== 'TimeoutError') throw error })
           } finally { await turn() }
           if (await page.evaluate(() => window.__test.mode) !== 'play') continue
         }
         const stop = await steer(page, context, touch, vector)
         try {
-          impact = await waitForHurt(rangedEast ? 1650 : shadowEast ? (i % 3 === 0 ? 950 : 640) :
-            direction === 'se' ? 1300 : (i % 3 === 0 ? 880 : 480))
+          impact = await waitForHurt(retreat?.window ?? (rangedHorizontal ? 1650 : shadowEast ? 640 :
+            direction === 'se' ? 1300 : (i % 3 === 0 ? 880 : 480)))
         } finally { await stop() }
         if (!impact) impact = await waitForHurt(2500)
         if (impact?.first !== undefined) break

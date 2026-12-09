@@ -1418,3 +1418,32 @@ it('never discards a ready lateral stride to decode an optional idle', async () 
   expect(review.draw(ctx,'ranger',run,0,0)).toBe(true)
   expect(loadPage.mock.calls.filter(([url])=>url.includes('/idle-s/'))).toHaveLength(0)
 })
+
+it('keeps the decoded recoil for the last real travel when a stopped Ranger still has a different aim', async () => {
+  const hero = 'ranger'
+  const signals = new Map<number, AbortSignal>()
+  const base = manifest(hero)
+  const loadManifest = vi.fn(async (url: string, signal: AbortSignal) => {
+    if (url.includes('/idle-s/')) return base
+    const direction = url.includes('/hurt-w/') ? 4 : url.includes('/hurt-s/') ? 2 : undefined
+    if (direction === undefined) return null
+    signals.set(direction, signal)
+    return { ...base, pose: 'hurt', direction, pages: [base.pages[0]], frames: base.frames.slice(0, 4) }
+  })
+  const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage() },
+    { idle: [{ heroId: hero, direction: 2 }], q: [], hurt: [{ heroId: hero, direction: 2 }, { heroId: hero, direction: 4 }] })
+  const { ctx, drawn } = createFakeCtx()
+  review.warm(hero)
+  review.primeHurt?.(hero, 4)
+  await settle()
+  const west = signals.get(4)
+  expect(west?.aborted).toBe(false)
+  // The player stopped after moving west. The last attack was still aimed south.
+  expect(review.draw(ctx, hero, { ...idle, direction: 2 }, 0, 0, false, 4)).toBe(false)
+  expect(west?.aborted).toBe(false)
+  const impact: HeroAnimation = { ...idle, direction: 4, pose: 'hurt', count: 4 }
+  expect(review.draw(ctx, hero, impact, 0, 0, false, 4, 0)).toBe(true)
+  for (const phase of [.27, .52, .76])
+    expect(review.draw(ctx, hero, impact, 0, 0, false, 4, phase)).toBe(true)
+  expect(drawn).toHaveLength(4)
+})

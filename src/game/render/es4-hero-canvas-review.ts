@@ -831,9 +831,10 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
       if (hurtReadyLane?.heroId === heroId && !anim.special &&
           (anim.pose === 'run' || anim.pose === 'idle') &&
           (registeredHurt.get(heroId)?.size ?? 0) > 1) {
-        // Idle and deliberate travel may warm their own facing. Brief auto-aim
-        // turns during strikes must not evict a still-valid travel preload.
-        const nearby = hurtInDirection(heroId, anim.direction)
+        // Neutral already resolves the last genuine travel independently of
+        // lingering attack aim. Use the same direction for recoil prewarming.
+        // Brief auto-aim during a strike still cannot evict the travel preload.
+        const nearby = hurtInDirection(heroId, anim.pose === 'idle' ? idleDirection : anim.direction)
         if (nearby) selectHurt(heroId, nearby)
       }
       const aim = basic?.direction ?? anim.direction
