@@ -167,6 +167,7 @@ const paths = [
   ['ranger', 'q', 'ne', 7, 12] as const,
   ['ranger', 'q', 'n', 6, 12] as const,
   ['ranger', 'q', 'se', 1, 12] as const,
+  ['ranger', 'q', 'sw', 3, 12] as const,
   ['spirit-summoner', 'q', 's', 2, 12] as const,
   ['crimson-paladin', 'q', 's', 2, 12] as const,
   ['crimson-paladin', 'q', 'se', 1, 12] as const,
