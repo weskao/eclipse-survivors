@@ -1,0 +1,8 @@
+{
+  "light-verdict": {"boss":"celestial-archon","offset":0,"windup":1.1,"pitch":220,"material":"light"},
+  "dark-verdict": {"boss":"celestial-archon","offset":3.25,"windup":1.25,"pitch":110,"material":"dark"},
+  "broken-seal": {"boss":"celestial-archon","offset":6.5,"windup":1.15,"pitch":165,"material":"glass"},
+  "corruption": {"boss":"eclipse-devourer","offset":0,"windup":1.56,"pitch":83,"material":"rot"},
+  "devour": {"boss":"eclipse-devourer","offset":3.25,"windup":1.05,"pitch":98,"material":"bite"},
+  "eclipse-ring": {"boss":"eclipse-devourer","offset":6.5,"windup":1.38,"pitch":130,"material":"ring"}
+}

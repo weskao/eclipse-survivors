@@ -2,17 +2,22 @@ import type { AudioContextLike, BufferLike, BufferSourceLike, GainLike, Oscillat
 import type { BossAttackId, BossId } from '../content/bosses/definitions'
 import { ATTACK_PRESENTATION, RELEASE_DURATION, RELEASE_OFFSET, type BossAttackStage } from '../content/bosses/attack-presentation'
 
+import type { ChapterBossAttack, ChapterBossId } from '../content/chapters/encounter'
+import { CHAPTER_ATTACK_AUDIO, isChapterBossAttack } from '../content/chapters/attack-audio'
+
 import { renderMythicAttack } from './mythic-attack-sample'
 
+export type AudibleBossId = BossId | ChapterBossId
+export type AudibleBossAttack = BossAttackId | ChapterBossAttack
 type Voice = { source: Pick<BufferSourceLike | OscillatorLike, 'stop'>; end: number; stage: BossAttackStage }
 type Load = (url: string, ctx: AudioContextLike) => Promise<BufferLike | null>
 /** One active bank, one warning and at most two release tails. No render-frame work. */
 export function createBossAttackAudio(
   context: () => AudioContextLike | null, destination: () => GainLike | null,
-  enabled: () => boolean, fallback: (id: BossAttackId, stage: BossAttackStage) => OscillatorLike | undefined,
+  enabled: () => boolean, fallback: (id: AudibleBossAttack, stage: BossAttackStage) => OscillatorLike | undefined,
   load?: Load,
 ) {
-  let selected: BossId | null = null
+  let selected: AudibleBossId | null = null
   let loadedContext: AudioContextLike | null = null
   let bank: BufferLike | null = null
   let version = 0
@@ -28,7 +33,7 @@ export function createBossAttackAudio(
       }
     }
   }
-  function prepare(id: BossId | null): void {
+  function prepare(id: AudibleBossId | null): void {
     const ctx = context()
     if (id === selected && ctx === loadedContext) return
     cancel()
@@ -43,10 +48,10 @@ export function createBossAttackAudio(
       if (version === token && context() === ctx) bank = buffer
     }).catch(() => { /* immediate fallback; no delayed playback */ })
   }
-  function play(id: BossAttackId, stage: BossAttackStage, mythic?: { phase: 1 | 2 | 3; warningSeconds: number }): void {
+  function play(id: AudibleBossAttack, stage: BossAttackStage, mythic?: { phase: 1 | 2 | 3; warningSeconds: number }): void {
     const ctx = context(), bus = destination()
     if (!ctx || ctx.state !== 'running' || !bus || !enabled()) return
-    const profile = ATTACK_PRESENTATION[id]
+    const profile = isChapterBossAttack(id) ? CHAPTER_ATTACK_AUDIO[id] : ATTACK_PRESENTATION[id]
     prepare(profile.boss)
     cancel('warning')
     const now = ctx.currentTime
@@ -55,7 +60,7 @@ export function createBossAttackAudio(
       const old = voices.shift()!
       try { old.source.stop(now) } catch { /* already ended */ }
     }
-    if (mythic) {
+    if (mythic && profile.boss !== 'celestial-archon' && profile.boss !== 'eclipse-devourer') {
       const duration = stage === 'release' ? RELEASE_DURATION : mythic.warningSeconds
       if (Number.isFinite(duration) && duration > 0 && duration <= 2) {
         try {

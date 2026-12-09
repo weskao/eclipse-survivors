@@ -393,7 +393,11 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let chapterArt: ChapterBattlePresentation['body'] | undefined
   const chapterBattleId=shatteredChapter?'celestial-archon':eclipseChapter?'eclipse-devourer':null
   const chapterActor = import.meta.env.DEV && import.meta.env.VITE_ES5_INTEGRATED === '1' && chapterBattleId
-    ? createChapterEncounterActor({ id:chapterBattleId, artReady:()=>!!chapterArt }) : undefined
+    ? createChapterEncounterActor({
+      id: chapterBattleId, artReady: () => !!chapterArt,
+      onAttackAudio: (id, stage) => audio.playBossAttack?.(id, stage),
+      cancelAttackAudio: () => audio.cancelBossAttackAudio?.(),
+    }) : undefined
   const battleBossAdapter = chapterActor?.adapter ?? bossAdapter
   const chapterQaEnabled=()=>import.meta.env.DEV && !campaign && !!chapterActor && typeof window!=='undefined' &&
     new URLSearchParams(window.location.search).get('es5ChapterBossQa')==='1'
@@ -1266,7 +1270,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     audio.setBossWarning?.(null)
     setAdaptiveScore(true) // before wake: never restart the overture
     wakeAudio()
-    if (bosses) audio.prepareBossAttackAudio?.(nextTimedBoss(s))
+    if (chapterActor && chapterBattleId) audio.prepareBossAttackAudio?.(chapterBattleId)
+    else if (bosses) audio.prepareBossAttackAudio?.(nextTimedBoss(s))
     // Initialize exploration only for a new expedition, never on picker close/resume.
     es2Audio?.setScene((activeTrial || buildLab) ? heroTrialScoreScene('calm', !!activeTrial, buildLab) : eclipseChapter?'total-eclipse':shatteredChapter?'shattered-heaven':endgameActive && s.runMode === 'chaos-arena' ? 'chaos' : endgameActive && s.runMode === 'endless-eclipse' ? 'abyss-endless' : apex ? trialScoreScene('calm', apex.ruleset) : difficultyScoreScene('calm', s.difficulty?.difficulty))
     screen('play')
@@ -1526,7 +1531,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       const chapterMusic = liveBoss?.chapterBossId ? `chapter-${liveBoss.chapterBossId}-${liveBoss.bossPhase??1}` as const : undefined
       const mythicMusic = es2Audio && !adaptiveScoreFailed ? mythicScoreScene(!!mastery, liveBoss?.bossArtId, liveBoss?.bossPhase ?? 1) : undefined
       audio.setBossWarning?.(mythicMusic ? null : upcoming?.seconds ?? null)
-      if (liveBoss?.bossArtId) audio.prepareBossAttackAudio?.(liveBoss.bossArtId)
+      if (chapterActor && chapterBattleId) audio.prepareBossAttackAudio?.(chapterBattleId)
+      else if (liveBoss?.bossArtId) audio.prepareBossAttackAudio?.(liveBoss.bossArtId)
       else if (upcoming?.bossId && bosses) audio.prepareBossAttackAudio?.(upcoming.bossId)
       audio.setBossTheme?.(liveBoss && !mythicMusic && !chapterMusic ? (liveBoss.bossArtId ?? 'abyss-monarch') : null, liveBoss?.bossPhase ?? 1)
       const living = countLivingEnemies(s.mobs, factions?.runtime.enemies)

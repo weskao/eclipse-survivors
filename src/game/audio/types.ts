@@ -1,6 +1,7 @@
 import type { GameMode, SfxCue } from '../types'
 import type { ToneFn } from './music'
-import type { BossAttackId, BossId } from '../content/bosses/definitions'
+import type { BossId } from '../content/bosses/definitions'
+import type { AudibleBossAttack, AudibleBossId } from './boss-attacks'
 import type { BossAttackStage } from '../content/bosses/attack-presentation'
 
 /** Minimal `<audio>` surface the engine uses for the MP3 score (testable with a fake). */
@@ -52,8 +53,8 @@ export interface AudioSystem {
   setBossTheme?(id: BossId | null, phase?: number): void
   /** Set the real upcoming-boss countdown, or null when none is scheduled. */
   setBossWarning?(seconds: number | null): void
-  prepareBossAttackAudio?(id: BossId | null): void
-  playBossAttack?(id: BossAttackId, stage: BossAttackStage, mythic?: { phase: 1 | 2 | 3; warningSeconds: number }): void
+  prepareBossAttackAudio?(id: AudibleBossId | null): void
+  playBossAttack?(id: AudibleBossAttack, stage: BossAttackStage, mythic?: { phase: 1 | 2 | 3; warningSeconds: number }): void
   cancelBossAttackAudio?(): void
   playSfx(cue: SfxCue, milestone?: number): void
   /** Original `music()`, called once per animation frame with the current mode. */

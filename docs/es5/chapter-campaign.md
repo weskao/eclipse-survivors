@@ -39,3 +39,20 @@ use a still pose of the same battle rig and do not start a render loop.
 ### Unlocked dossier preview
 
 Run `make dev-unlocked` (or `make test-unlocked` / `make phone-unlocked`), then open **Relic Vault (聖物庫) → ES5 Monster Encyclopedia Preview**. All 12 dossiers are directly viewable there and in the regular Monster Encyclopedia, with their canonical portraits, base stats and skills. Preview access never adds a defeat or changes chapter progression. The ordinary `pnpm dev:es5` campaign keeps the existing discovery rule; to preview there explicitly, use `VITE_ES5_ARCHIVE_PREVIEW=1 pnpm dev:es5`.
+
+### Chapter boss attack Foley
+
+B05 and B06 use six original attack-specific warning/release pairs. B05:
+bell and radiant strike (Light Verdict), descending resonance and a double
+shock (Dark Verdict), crystalline splinters (Broken Seal). B06: an unstable
+rasp (Corruption), a tight suction and double snap (Devour), and a weighted
+pulse with a spreading tail (Eclipse Ring). Confirmed player damage still
+uses the existing damage cue, not a second per-target boss voice.
+
+Rebuild the two committed mono PCM banks with
+`node scripts/render-es5-chapter-boss-sfx.mjs`. All material is synthesized
+offline from original code and has no external sample dependencies. The
+banks use separate warning and release slices. The simulation owns their
+timing and cancellation; the existing SFX bus owns mix, fallback and mute.
+The terrain hazard and phase music retain their existing audio. Physical
+device listening and a dense combat mix review are QA_PENDING.

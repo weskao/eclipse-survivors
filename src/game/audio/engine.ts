@@ -7,6 +7,7 @@ import { createResultAudioDiagnostics } from './result-diagnostics'
 import { createEs2Score } from './es2/score'
 import type { BossId } from '../content/bosses/definitions'
 import { ATTACK_PRESENTATION } from '../content/bosses/attack-presentation'
+import { CHAPTER_ATTACK_AUDIO, isChapterBossAttack } from '../content/chapters/attack-audio'
 import { createBossAttackAudio } from './boss-attacks'
 import { variantTones } from './es5-variant-sfx'
 import { renderLowHealthSample } from './low-health-sample'
@@ -286,7 +287,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
   const bossAttacks = createBossAttackAudio(() => ac, () => master,
     () => !interrupted && sfxOn && sfxVolume > 0 && mode === 'play',
     (id, stage) => {
-      const p = ATTACK_PRESENTATION[id]
+      const p = isChapterBossAttack(id) ? CHAPTER_ATTACK_AUDIO[id] : ATTACK_PRESENTATION[id]
       const midi = 69 + 12 * Math.log2(p.pitch / 440)
       return tone(midi + (stage === 'warning' ? 5 : 0), ac!.currentTime,
         stage === 'warning' ? 0.35 : 0.5, stage === 'warning' ? 0.035 : 0.075,
@@ -500,7 +501,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
     prepareBossAttackAudio(id) {
       bossAttacks.prepare(id)
       const ctx = ac
-      if (!ctx || !id || deathBuffers.has(id) || pendingDeathBuffers.has(id)) return
+      if (!ctx || !id || id === 'celestial-archon' || id === 'eclipse-devourer' || deathBuffers.has(id) || pendingDeathBuffers.has(id)) return
       pendingDeathBuffers.add(id)
       // Prepare ahead of the fatal hit, never render the PCM on the combat frame.
       setTimeout(() => {

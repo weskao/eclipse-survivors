@@ -17,8 +17,9 @@ const prepare = (id: 'celestial-archon' | 'eclipse-devourer', art=true) => {
  state.time=getMode('standard').bossAt
  if(id==='celestial-archon')state.chapterWorld=createChapterWorld(0)
  else state.eclipseWorld=createEclipseWorld(0)
- const controller=createChapterEncounterActor({id,artReady:()=>art})
- return {state,controller,hooks:hooks()}
+ const onAttackAudio=vi.fn(), cancelAttackAudio=vi.fn()
+ const controller=createChapterEncounterActor({id,artReady:()=>art,onAttackAudio,cancelAttackAudio})
+ return {state,controller,hooks:hooks(),onAttackAudio,cancelAttackAudio}
 }
 describe('chapter boss actor runs the authoritative spawn and damage path',()=>{
  it.each(['celestial-archon','eclipse-devourer'] as const)('naturally schedules exactly one correctly scoped %s',id=>{
@@ -75,10 +76,10 @@ describe('chapter boss actor runs the authoritative spawn and damage path',()=>{
   expect(controller.snapshot(state)?.warning).toBeNull()
  })
  it.each([
-   ['celestial-archon','chapter-rift-warning','chapter-rift-release','Celestial Archon'],
-   ['eclipse-devourer','chapter-corruption-warning','chapter-corruption-release','Eclipse Devourer'],
- ] as const)('keeps %s in charge through the production step order', (id,warningCue,releaseCue,title) => {
-   const {state,controller,hooks}=prepare(id)
+   ['celestial-archon','light-verdict','Celestial Archon'],
+   ['eclipse-devourer','corruption','Eclipse Devourer'],
+ ] as const)('keeps %s in charge through the production step order', (id,attack,title) => {
+   const {state,controller,hooks,onAttackAudio,cancelAttackAudio}=prepare(id)
    const hero=state.hero!
    hero.attack=9000
    hero.inv=0
@@ -96,15 +97,16 @@ describe('chapter boss actor runs the authoritative spawn and damage path',()=>{
    expect(snapshot.actor.bossArtId).toBeUndefined()
    until(()=>!!controller.snapshot(state)?.warning)
    const warning=controller.snapshot(state)!.warning!
-   expect(hooks.sfx).toHaveBeenCalledWith(warningCue)
+   expect(onAttackAudio.mock.calls).toEqual([[attack, 'warning']])
    expect(state.damageTaken).toBe(0)
    expect(warning.releasesAt).toBeGreaterThan(state.time)
    until(()=>state.time >= warning.releasesAt)
-   expect(hooks.sfx).toHaveBeenCalledWith(releaseCue)
+   expect(onAttackAudio.mock.calls).toEqual([[attack, 'warning'],[attack, 'release']])
    expect(state.damageTaken).toBeGreaterThan(0)
    const applied=state.damageTaken
    until(()=>!controller.snapshot(state)?.warning)
    expect(state.damageTaken).toBe(applied)
+   expect(onAttackAudio).toHaveBeenCalledTimes(2)
    hit(state,snapshot.actor,99999,hooks)
    tick()
    expect(snapshot.actor.bossPhase).toBe(2)
@@ -113,6 +115,8 @@ describe('chapter boss actor runs the authoritative spawn and damage path',()=>{
    until(()=>snapshot.actor.bossPhase===3)
    expect(snapshot.actor.hp).toBe(1)
    until(()=>snapshot.actor.hp===0)
+   expect(cancelAttackAudio).toHaveBeenCalledTimes(3)
+   expect(onAttackAudio).toHaveBeenCalledTimes(2)
    expect(hooks.message).toHaveBeenLastCalledWith('🏆 '+title+' Defeated!')
    expect(state.combatTelemetry.bossTimings[id]).toMatchObject({spawned:1,killed:1,unfinished:0})
    expect(state.combatTelemetry.bossTimings.legacy).toBeUndefined()
@@ -120,6 +124,37 @@ describe('chapter boss actor runs the authoritative spawn and damage path',()=>{
    expect(state.fallenMobs).toContain(snapshot.actor)
    expect(state.bossDefeated).toBe(true)
  })
+
+  it.each([
+    ['celestial-archon', ['light-verdict','dark-verdict','broken-seal']],
+    ['eclipse-devourer', ['corruption','devour','eclipse-ring']],
+  ] as const)('dispatches each %s phase opener on the real combat clock and drops canceled releases', (id, ids) => {
+    const {state, controller, hooks, onAttackAudio, cancelAttackAudio} = prepare(id)
+    controller.adapter.spawn(state,hooks)
+    const actor = controller.snapshot(state)!.actor
+    const tick = (seconds: number) => {
+      state.time += seconds
+      controller.adapter.tick(state, .02, hooks)
+    }
+    tick(1.21)
+    tick(controller.snapshot(state)!.warning!.releasesAt - state.time + .01)
+    actor.hp = actor.max * .6
+    tick(.02)
+    tick(1.36)
+    tick(controller.snapshot(state)!.warning!.releasesAt - state.time + .01)
+    actor.hp = actor.max * .3
+    tick(.02)
+    tick(1.36)
+    tick(controller.snapshot(state)!.warning!.releasesAt - state.time + .01)
+    expect(onAttackAudio.mock.calls).toEqual(ids.flatMap(attack => [[attack,'warning'],[attack,'release']]))
+    for(let i=0;i<300 && onAttackAudio.mock.calls.length===6;i++) tick(.02)
+    expect(onAttackAudio).toHaveBeenCalledTimes(7)
+    actor.hp=0
+    tick(.02)
+    tick(2)
+    expect(onAttackAudio).toHaveBeenCalledTimes(7)
+    expect(cancelAttackAudio).toHaveBeenCalledTimes(3)
+  })
 
   it.each(['celestial-archon','eclipse-devourer'] as const)('%s and chapter terrain never begin simultaneous warnings',id=>{
     const {state,controller,hooks}=prepare(id)

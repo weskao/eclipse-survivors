@@ -6,7 +6,7 @@ import { clearSpawnPoint } from '../../spawn'
 import type { BossStepAdapter } from '../../step'
 import type { GameState, Mob } from '../../types'
 import { resolveObstacleCollision } from '../../world'
-import { CHAPTER_BOSS_ACTORS, CHAPTER_BOSS_DAMAGE, chapterBossWarningOverlaps, createChapterBossTimeline, type ChapterBossId, type ChapterBossPhase } from './encounter'
+import { CHAPTER_BOSS_ACTORS, CHAPTER_BOSS_DAMAGE, chapterBossWarningOverlaps, createChapterBossTimeline, type ChapterBossAttack, type ChapterBossId, type ChapterBossPhase } from './encounter'
 
 function phaseAt(boss: Mob): ChapterBossPhase {
   const fraction = boss.hp / boss.max
@@ -16,6 +16,8 @@ type Actor = Mob & { chapterBossId: ChapterBossId }
 interface Options {
   readonly id: ChapterBossId
   artReady(): boolean
+  onAttackAudio?(id: ChapterBossAttack, stage: 'warning' | 'release'): void
+  cancelAttackAudio?(): void
   onPhase?(id: ChapterBossId, phase: ChapterBossPhase): void
 }
 export function createChapterEncounterActor(options: Options) {
@@ -24,6 +26,12 @@ export function createChapterEncounterActor(options: Options) {
   let state: GameState | undefined, actor: Actor | undefined
   let timeline: ReturnType<typeof createChapterBossTimeline> | undefined
   let transformAt = -Infinity, lastReleaseAt = -Infinity, lastClearAt = -Infinity, left = false
+  function finishEncounter() {
+    if (!timeline) return
+    timeline.cancel()
+    timeline = undefined
+    options.cancelAttackAudio?.()
+  }
   const scope = (s: GameState) => s.runMode === 'standard' && !s.apexMythicTrial && !s.mythicRush && !s.buildLab &&
     (id === 'celestial-archon' ? !!s.chapterWorld && !s.eclipseWorld : !!s.eclipseWorld && !s.chapterWorld)
   const adapter: BossStepAdapter = {
@@ -57,12 +65,12 @@ export function createChapterEncounterActor(options: Options) {
     tick(s,dt,hooks) {
       const hero = s.hero
       if (!actor || !timeline || s !== state || s.mode !== 'play' || !hero || hero.hp <= 0 || !Number.isFinite(dt) || dt <= 0) return
-      if(actor.hp <= 0){ timeline.cancel(); return }
+      if(actor.hp <= 0){ finishEncounter(); return }
       actor.bossMoving = false
       const now = s.time, phase = actor.bossPhase ?? 1
       if (phase === 3 && actor.sequentialPhaseGate && now >= transformAt + 1.35) {
         flushDeferredBossHit(s,actor,hooks)
-        if (actor.hp <= 0){ timeline.cancel(); return }
+        if (actor.hp <= 0){ finishEncounter(); return }
       }
       // The already visible effect always finishes; only the next warning
        // waits for an existing chapter event's damage/visual window to end.
@@ -70,16 +78,17 @@ export function createChapterEncounterActor(options: Options) {
        const event = timeline.advance({ now, phase:phaseAt(actor), boss:actor, hero, running:true,
          allowNewWarning:!environment||environment.clearAt<=now })
       if (event?.type === 'phase') {
+        options.cancelAttackAudio?.()
         transformAt = now
         actor.bossPhase = event.phase
         recordBossPhase(s,id,event.phase)
         actor.bodyContactSafeUntil = now + 1.35
         options.onPhase?.(id,event.phase)
       } else if (event?.type === 'warning') {
-        hooks.sfx(id === 'celestial-archon' ? 'chapter-rift-warning' : 'chapter-corruption-warning')
+        options.onAttackAudio?.(event.warning.id, 'warning')
       } else if (event?.type === 'release') {
         lastReleaseAt = event.warning.releasesAt; lastClearAt = event.warning.clearsAt
-        hooks.sfx(id === 'celestial-archon' ? 'chapter-rift-release' : 'chapter-corruption-release')
+        options.onAttackAudio?.(event.warning.id, 'release')
         if (chapterBossWarningOverlaps(event.warning,hero,17)) damageHero(s,CHAPTER_BOSS_DAMAGE[event.warning.id],hooks)
       }
       if (timeline.warning() || now < transformAt + 1.35 || s.mode !== 'play' || hero.hp <= 0) return
@@ -95,10 +104,10 @@ export function createChapterEncounterActor(options: Options) {
   }
   return {
     adapter,
-    reset() { timeline?.cancel(); state=undefined;actor=undefined;timeline=undefined;transformAt=-Infinity;lastReleaseAt=-Infinity;lastClearAt=-Infinity;left=false },
+    reset() { finishEncounter(); state=undefined;actor=undefined;timeline=undefined;transformAt=-Infinity;lastReleaseAt=-Infinity;lastClearAt=-Infinity;left=false },
     snapshot(s: GameState) {
-      if (!actor || !timeline || s!==state) return null
-      return { actor, warning:timeline.warning(), transformAt, lastReleaseAt, lastClearAt, left }
+      if (!actor || s!==state) return null
+      return { actor, warning:timeline?.warning() ?? null, transformAt, lastReleaseAt, lastClearAt, left }
     },
   }
 }
