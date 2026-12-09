@@ -578,9 +578,9 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
         }
         if (total() > totalDecodedBudget) releasePrimedQ(total() - footprint(retainedQ))
       }
-      // A dormant Ranger attack is only a cold-start optimization. Yield
-      // it before asking a live body or another anticipated action to wait.
-      if (retainedBody && selection !== retainedBody && retainedBody.heroId === 'ranger' &&
+      // A dormant attack is only a cold-start optimization. Yield it
+      // before asking a live body or another anticipated action to wait.
+      if (retainedBody && selection !== retainedBody &&
           retainedBody.spec.pose === 'basic' && total() > totalDecodedBudget) {
         cancel(retainedBody)
         retainedBody = undefined
@@ -641,8 +641,9 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     const q = retainedQ?.heroId === heroId && retainedQ.spec === spec ? retainedQ : undefined
     if (q) retainedQ = undefined
     const previousPose = selected?.spec.pose
-    const keepBasic = (heroId === 'crimson-paladin' || heroId === 'ranger') && previousPose === 'basic' &&
-      (spec.pose === 'run' || spec.pose === 'idle')
+    // Retain at most one exact authored basic through idle or travel.
+    // Its admitted action is still cleared; only decoded art survives.
+    const keepBasic = previousPose === 'basic' && (spec.pose === 'run' || spec.pose === 'idle')
     const keepIdle = previousPose === 'idle' && retainedBody?.spec.pose !== 'basic'
     if (selected?.heroId === heroId && horizontalRun(selected.spec) && selected.attempt &&
         !selected.attempt.controller.signal.aborted) {

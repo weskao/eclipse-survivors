@@ -660,7 +660,7 @@ describe('DEV exact whole-frame Canvas review', () => {
       .toBe('/docs/art-review/es4-hero-canvas/wizard/basic-e/manifest.json')
   })
 
-  it.each(['crimson-paladin', 'ranger'] as const)('keeps one decoded %s basic through a real idle/run break without inserting skipped frames', async (heroId) => {
+  it.each(['crimson-paladin', 'ranger', 'knight', 'wizard', 'shadowblade', 'spirit-summoner'] as const)('keeps one decoded %s basic through a real idle/run break without inserting skipped frames', async (heroId) => {
     const fixture = (pose: string, direction: number, count: number) => ({
       ...manifest(heroId), pose, direction,
       pages: [{ file: 'page-0.webp', width: 400, height: 300 }],
