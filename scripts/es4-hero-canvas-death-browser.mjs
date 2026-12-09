@@ -306,7 +306,9 @@ async function approachThreat(page, ctx, touch, press, requested) {
         continue
       }
       assert.equal(frame.mode, 'play', 'Unexpected state before the real terminal outcome')
-      if (hero === 'crimson-paladin' && frame.hp < 44) {
+      // Ranger's ordinary shot can turn to another target late in a crowd.
+      // For an explicit proof route, keep using trusted movement at low HP.
+      if ((hero === 'crimson-paladin' || (hero === 'ranger' && precision)) && frame.hp < 44) {
         if (terminalMovement && frame.hp < 27) await drive(...requested,.215)
         else if (precision) await drive(...chooseWeakTerminalStep(frame,requested,facing))
         else if (frame.facing === facing) await drive(0,0,.13)
