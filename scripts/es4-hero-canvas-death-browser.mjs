@@ -8,7 +8,7 @@ import { activeNativeJoystickBox, sampleTerminalJoystick } from './es4-hero-canv
 import { observedTerminalLane } from './es4-hero-canvas-terminal-lane.mjs'
 import { plainBattleUrl } from './es4-hero-canvas-ordinary-regress.mjs'
 import { awaitArmedChoice } from './es4-hero-canvas-basic-reward.mjs'
-import { chooseNearDeathPosition, chooseWeakTerminalStep } from './es4-hero-canvas-death-approach.mjs'
+import { chooseNearDeathPosition, chooseWeakTerminalStep, usePreciseTerminalBearing } from './es4-hero-canvas-death-approach.mjs'
 
 const target = plainBattleUrl(process.env.PREVIEW_URL ?? 'http://127.0.0.1:5173/')
 const hero = process.env.ES4_CANVAS_DEATH_HERO ?? 'wizard'
@@ -243,7 +243,6 @@ async function approachThreat(page, ctx, touch, press, requested) {
   async function drive(dx, dy, seconds) {
     const keys = [dx > 0 ? 'ArrowRight' : dx < 0 ? 'ArrowLeft' : '',
       dy > 0 ? 'ArrowDown' : dy < 0 ? 'ArrowUp' : ''].filter(Boolean)
-    const prior = await page.evaluate(() => window.__test.time)
     let touching = false
     const interruptedTouch = async error => /Must send a TouchStart first/.test(String(error)) &&
       await page.evaluate(() => window.__test?.mode !== 'play' ||
@@ -281,6 +280,9 @@ async function approachThreat(page, ctx, touch, press, requested) {
           { id: 0, x: x + box.width * .39 * dx / n, y: y + box.height * .39 * dy / n },
         ] })
       } else if (!session) for (const key of keys) await page.keyboard.down(key)
+      // Count the hold only after the native gesture is active. Looking up
+      // a joystick box can itself consume the entire intended short hold.
+      const prior = await page.evaluate(() => window.__test.time)
       const completedDrive = ({ prior, seconds }) => window.__test?.mode !== 'play' ||
         !!document.querySelector('.world-event-panel,.relic-rewards') || window.__test.time >= prior + seconds
       try {
@@ -334,9 +336,9 @@ async function approachThreat(page, ctx, touch, press, requested) {
         continue
       }
       assert.equal(frame.mode, 'play', 'Unexpected state before the real terminal outcome')
-      // Ranger's ordinary shot can turn to another target late in a crowd.
-      // For an explicit proof route, keep using trusted movement at low HP.
-      if ((hero === 'crimson-paladin' || (hero === 'ranger' && precision)) && frame.hp < 44) {
+      // A late enemy or movement change can turn any living hero. For
+      // explicit precise proofs, continue steering with native input.
+      if (usePreciseTerminalBearing(hero, precision, frame.hp)) {
         if (terminalMovement && frame.hp < 27) await drive(...requested,.215)
         else if (precision) await drive(...chooseWeakTerminalStep(frame,requested,facing))
         else if (frame.facing === facing) await drive(0,0,.13)

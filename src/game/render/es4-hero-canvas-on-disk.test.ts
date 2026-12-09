@@ -229,6 +229,7 @@ const basicPaths = [
 ] as const
 
 const terminalPaths = [
+  ['knight', 'death', 's', 2, 'src/assets/knight.webp'],
   ['ranger', 'death', 'sw', 3, 'src/assets/ranger.webp'] as const,
   ['ranger', 'death', 's', 2, 'src/assets/ranger.webp'] as const,
   ['ranger', 'death', 'e', 0, 'src/assets/ranger.webp'] as const,

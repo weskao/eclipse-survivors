@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { chooseNearDeathPosition as choose } from './es4-hero-canvas-death-approach.mjs'
+import { usePreciseTerminalBearing, chooseNearDeathPosition as choose } from './es4-hero-canvas-death-approach.mjs'
 const actor = {position:{x:0,y:0}}
 const target=(x,y,radius=12)=>({x,y,radius})
 test('holds an aligned near-combat threat instead of running through it', () => {
@@ -21,4 +21,12 @@ test('holds exact terminal pressure only if the nearest live threat actually sha
   const flank=choose({...frame,targets:[{x:-18,y:0,radius:12},{x:4,y:65,radius:12}]},[0,1],2)
   assert.notDeepEqual(flank,[0,0,.13])
   assert.ok(flank[2]<=.21)
+})
+
+test('allows explicitly precise controls for any hero without changing normal default approaches',()=>{
+  assert.equal(usePreciseTerminalBearing('knight', true, 15),true)
+  assert.equal(usePreciseTerminalBearing('wizard', true, 30),true)
+  assert.equal(usePreciseTerminalBearing('knight', false, 15),false)
+  assert.equal(usePreciseTerminalBearing('crimson-paladin', false, 15),true)
+  assert.equal(usePreciseTerminalBearing('knight', true, 50),false)
 })

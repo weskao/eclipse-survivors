@@ -39,3 +39,8 @@ export function chooseWeakTerminalStep(frame,requested,expectedFacing) {
   const [x,y,seconds]=chooseNearDeathPosition(frame,requested)
   return [x,y,Math.min(.21,seconds)]
 }
+
+/** The requested proof heading uses real movement only, regardless of class. */
+export function usePreciseTerminalBearing(hero, precision, hp) {
+  return (hero === 'crimson-paladin' || precision === true) && Number.isFinite(hp) && hp > 0 && hp < 44
+}
