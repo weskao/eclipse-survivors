@@ -5,6 +5,7 @@ import { SAMPLE_RATE } from './generate-menu-theme.mjs'
 
 test('four original aligned expedition arrangements have audible PCM, headroom and quiet loop edges', () => {
   const hashes = new Set()
+  const rms = {}
   for (const mood of MOODS) {
     const wav = renderBattleTheme(mood)
     assert.equal(wav.toString('ascii', 0, 4), 'RIFF')
@@ -17,10 +18,12 @@ test('four original aligned expedition arrangements have audible PCM, headroom a
       const v = wav.readInt16LE(i) / 32768
       sq += v*v; peak = Math.max(peak, Math.abs(v))
     }
-    assert.ok(Math.sqrt(sq/count) > .08)
-    assert.ok(peak <= .81)
+    rms[mood] = Math.sqrt(sq/count)
+    assert.ok(rms[mood] > .08)
+    assert.ok(peak <= (mood === 'exploration' ? .49 : .81))
     assert.ok(Math.abs(wav.readInt16LE(44) - wav.readInt16LE(wav.length - 2)) < 100)
     hashes.add(wav.subarray(44, 40000).toString('base64'))
   }
   assert.equal(hashes.size, MOODS.length)
+  assert.ok(rms.exploration < rms.combat * .65)
 })

@@ -28,16 +28,27 @@ export function renderBattleSamples(mood) {
   const dry = new Float32Array(Math.round(LENGTH * SAMPLE_RATE))
   for (let bar = 0; bar < BARS; bar++) {
     const at = bar * 4 * BEAT, chord = chords[bar], phrase = melody[bar]
+    if (rank === 0) {
+      // Keep the original harmony/loop grid for battle crossfades. The quiet
+      // arrangement has a low string bed and alternating, widely spaced answers.
+      addVoice(dry, chord[0], at, 4 * BEAT, .09, 'strings')
+      addVoice(dry, chord[1], at + .07, 4 * BEAT - .07, .053, 'strings')
+      addVoice(dry, chord[3], at + .10, 4 * BEAT - .10, .04, 'choir')
+      addVoice(dry, phrase[0] - 12, at + .14, BEAT * 1.66, .073, 'strings')
+      if (bar % 2 === 0) addVoice(dry, phrase[2] - 12, at + BEAT * 2.45, BEAT * 1.34, .045, 'choir')
+      if (bar % 4 === 2) drum(dry, at + BEAT, .039)
+      continue
+    }
     addVoice(dry, chord[0], at, 4 * BEAT, .13, 'strings')
     addVoice(dry, chord[1], at, 4 * BEAT, .10, 'strings')
     addVoice(dry, chord[2], at + .05, 4 * BEAT - .05, .08 + rank * .012, 'choir')
     addVoice(dry, chord[3], at + .08, 4 * BEAT - .08, .07, 'choir')
     for (let beat = 0; beat < 4; beat++) {
       const time = at + beat * BEAT
-      if (rank > 0 || beat % 2 === 0) drum(dry, time, beat === 0 ? .15 + rank * .015 : .075 + rank * .008)
+      drum(dry, time, beat === 0 ? .15 + rank * .015 : .075 + rank * .008)
       addVoice(dry, chord[1 + beat % 3], time + .02, BEAT * .84, .08, 'strings')
-      if (rank > 0) addVoice(dry, chord[1 + (beat + 1) % 3], time + BEAT * .48, BEAT * .48, .06 + rank * .008, 'strings')
-      if (rank > 0 || beat % 2 === 0) addVoice(dry, phrase[beat], time, BEAT * (rank ? .94 : 1.7), .15, 'horn')
+      addVoice(dry, chord[1 + (beat + 1) % 3], time + BEAT * .48, BEAT * .48, .06 + rank * .008, 'strings')
+      addVoice(dry, phrase[beat], time, BEAT * .94, .15, 'horn')
       if (rank >= 2 && beat % 2 === 0) addVoice(dry, phrase[beat] - 12, time + .035, BEAT * 1.6, .09, 'horn')
       if (rank === 3 && beat === 2) addVoice(dry, chord[3] + 12, time, BEAT * 1.2, .065, 'bell')
     }
@@ -55,7 +66,7 @@ export function renderBattleSamples(mood) {
   }
   let peak = 0, sq = 0
   for (const v of room) { peak = Math.max(peak, Math.abs(v)); sq += v*v }
-  const scale = Math.min(.80 / (peak || 1), .16 / (Math.sqrt(sq / room.length) || 1))
+  const scale = Math.min((rank === 0 ? .48 : .80) / (peak || 1), (rank === 0 ? .095 : .16) / (Math.sqrt(sq / room.length) || 1))
   for (let i = 0; i < room.length; i++) room[i] *= scale
   return room
 }

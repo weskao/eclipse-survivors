@@ -27,10 +27,10 @@ const THEMES: Record<Es2Scene, Theme> = {
     roots: [45, 41, 43, 40], beat: 0.34, wave: 'triangle', pressure: 0,
   },
   exploration: {
-    // The title's D-minor lament becomes a processional expedition motif.
-    melody: [62, 65, 69, 64, 63, 67, 70, 67, 65, 62, 70, 69, 64, 69, 73, null,
-      74, 69, 65, 62, 65, 69, 72, 69, 67, 70, 74, 70, 69, 64, 73, 69],
-    roots: [38, 39, 34, 45, 38, 41, 43, 45], beat: 0.40, wave: 'triangle', pressure: 0,
+    // Sparse D-minor processional: low string-like bed and a soft, resting motif.
+    melody: [62, null, 65, null, 63, null, null, 67, 65, null, 62, null, 61, null, null, null,
+      69, null, 65, null, 60, null, null, 65, 67, null, 62, null, 61, null, 64, null],
+    roots: [38, 39, 34, 45, 38, 41, 43, 45], beat: 0.48, wave: 'sine', pressure: 0,
   },
   combat: {
     // Answer the exploration theme with quicker, martial phrases and a dominant cadence.
@@ -89,7 +89,8 @@ export function createEs2Score(): Es2Score {
   const emit = (layer: Layer, now: number, tone: ToneFn, gainAt: (at: number) => number): void => {
     const theme = THEMES[layer.scene]
     const expedition = layer.scene !== 'menu' && layer.scene !== 'victory' && layer.scene !== 'defeat'
-    const mainBattle = layer.scene === 'exploration' || layer.scene === 'combat'
+    const quietOpening = layer.scene === 'exploration'
+    const mainBattle = layer.scene === 'combat'
     if (theme.oneShot && layer.step >= theme.melody.length) return
     // Mobile backgrounding and jank must not cause thousands of catch-up notes.
     if (layer.nextAt < now - 0.3) layer.nextAt = now + 0.02
@@ -103,6 +104,18 @@ export function createEs2Score(): Es2Score {
       const sound = (pitch: number, delay: number, duration: number, volume: number, wave: OscillatorType): void => {
         const level = gainAt(at) * volume
         if (level > 0.0002) tone(pitch, at + delay, duration, Math.min(level, 0.14), wave, 'music')
+      }
+      if (quietOpening) {
+        if (step % 4 === 0) {
+          sound(root, 0, theme.beat * 3.5, .043, 'sine')
+          sound(root + 12, .035, theme.beat * 3, .022, 'triangle')
+          sound(root + 19, .075, theme.beat * 2.45, .018, 'sine')
+        }
+        if (melody !== null) sound(melody, .012, theme.beat * 1.24, .067, theme.wave)
+        if (step % 8 === 4) sound(root - 12, .035, .19, .016, 'sine')
+        layer.nextAt += theme.beat
+        layer.step++
+        continue
       }
       if (step % 4 === 0) {
         sound(root, 0, theme.beat * 3.3, expedition ? 0.060 : 0.044, 'sine')
