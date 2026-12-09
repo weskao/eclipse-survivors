@@ -33,3 +33,22 @@ export function describePaintGaps(trace,states,desired) {
   }
   return summary
 }
+
+// A retry writes a separate receipt rather than erasing a genuine result
+// from the other profile. The progress ledger still requires both exact
+// profiles, the same revision and the same native manifest digest.
+export function runProfiles(profile) {
+  if (profile === undefined) return ['desktop', 'portrait']
+  if (profile !== 'desktop' && profile !== 'portrait') throw new TypeError('Choose desktop or portrait')
+  return [profile]
+}
+
+export function runReceiptDirectory(base, profile) {
+  runProfiles(profile)
+  return profile === undefined ? base : base + '-' + profile
+}
+
+export function allRunProfilesPassed(profiles, results) {
+  return profiles.length === results.length &&
+    profiles.every(profile => results.some(result => result.name === profile && result.pass === true))
+}

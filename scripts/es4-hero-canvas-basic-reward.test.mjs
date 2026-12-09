@@ -16,3 +16,27 @@ test('never clicks a replaced or disappeared offer after the arming window',asyn
   assert.equal(await awaitArmedChoice(async()=>offers.shift(),async()=>{},async()=>{picked=true},500),false)
   assert.equal(picked,false)
 })
+
+test('ordinary running can continue through real relic and world offers without pressing a hidden level card', async () => {
+  const { ordinaryRunChoice, selectOrdinaryRunChoice } = await import('./es4-hero-canvas-basic-reward.mjs')
+  const events = []
+  const step = async state => selectOrdinaryRunChoice(async () => state, async ms => events.push(ms),
+    async kind => events.push(kind), 500)
+  assert.equal(ordinaryRunChoice({ mode: 'level', relic: 'sealed-amber', level: 'hidden-choice' }), 'relic')
+  assert.equal(ordinaryRunChoice({ mode: 'level', emptyRelic: 'true' }), 'emptyRelic')
+  assert.equal(ordinaryRunChoice({ mode: 'play', level: 'some-hidden-choice' }), null)
+  assert.equal(ordinaryRunChoice({ mode: 'result', world: 'stale-world' }), null)
+  assert.equal(await step({ mode: 'level', relic: 'sealed-amber' }), true)
+  assert.equal(await step({ mode: 'level', emptyRelic: 'true' }), true)
+  assert.equal(await step({ mode: 'play', world: 'monolith' }), true)
+  assert.equal(await step({ mode: 'level', level: 'power' }), true)
+  assert.equal(await step({ mode: 'level' }), false)
+  assert.deepEqual(events, ['relic', 'emptyRelic', 534, 'world', 534, 'level'])
+})
+
+test('does not touch a reward that changed while the genuine arming window elapsed', async () => {
+  const { selectOrdinaryRunChoice } = await import('./es4-hero-canvas-basic-reward.mjs')
+  const snapshots = [{ mode: 'level', level: 'old' }, { mode: 'level', level: 'new' }]
+  assert.equal(await selectOrdinaryRunChoice(async () => snapshots.shift(), async () => {},
+    async () => assert.fail('stale reward clicked'), 500), false)
+})

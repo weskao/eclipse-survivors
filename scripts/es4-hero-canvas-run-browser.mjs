@@ -3,8 +3,9 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
-import { chooseQuietRunHop, describePaintGaps } from './es4-hero-canvas-run-quiet.mjs'
+import { allRunProfilesPassed, chooseQuietRunHop, describePaintGaps, runProfiles, runReceiptDirectory } from './es4-hero-canvas-run-quiet.mjs'
 import { checkoutStamp, hasContinuousCycle, proveCanvasSource } from './es4-hero-canvas-evidence.mjs'
+import { selectOrdinaryRunChoice } from './es4-hero-canvas-basic-reward.mjs'
 
 const site = new URL(process.env.PREVIEW_URL ?? 'http://127.0.0.1:5173/')
 assert.ok(['http:', 'https:'].includes(site.protocol) &&
@@ -39,7 +40,10 @@ if (expected !== undefined) {
 }
 const sourceDirection = reflected ? 'e' : direction
 const path = '/docs/art-review/es4-hero-canvas/' + hero + '/run-' + sourceDirection + '/'
-const output = 'artifacts/es4-hero-canvas-run-' + hero + (direction === 's' ? '' : '-' + direction) + (quietRun ? '-quiet' : '')
+const profile = process.env.ES4_CANVAS_RUN_PROFILE
+const profiles = runProfiles(profile)
+const output = runReceiptDirectory('artifacts/es4-hero-canvas-run-' + hero +
+  (direction === 's' ? '' : '-' + direction) + (quietRun ? '-quiet' : ''), profile)
 await mkdir(output, { recursive: true })
 const browser = await chromium.launch({
   executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined,
@@ -47,8 +51,8 @@ const browser = await chromium.launch({
 })
 const results = []
 try {
-  for (const touch of [false, true]) {
-    const name = touch ? 'portrait' : 'desktop'
+  for (const name of profiles) {
+    const touch = name === 'portrait'
     const context = await browser.newContext({
       viewport: touch ? { width: 402, height: 874 } : { width: 1200, height: 800 },
       deviceScaleFactor: touch ? 3 : 1, hasTouch: touch, isMobile: touch,
@@ -118,11 +122,38 @@ try {
       assert.equal(await card.getAttribute('aria-pressed'), 'true')
       await press(start)
       await page.waitForFunction(() => window.__test?.mode === 'play')
+      const choiceSelectors = {
+        world: 'button[data-world-choice]',
+        relic: 'button[data-relic-claim]',
+        emptyRelic: '.relic-rewards:has([data-relic-empty]) .relic-rewards__actions button:not([data-relic-reroll])',
+        level: 'button.es2-choice',
+      }
+      const readVisibleOffers = () => page.evaluate(selectors => {
+        const state = { mode: window.__test?.mode }
+        for (const [kind, selector] of Object.entries(selectors)) {
+          const button = [...document.querySelectorAll(selector)].find(element =>
+            !element.disabled && element.getClientRects().length > 0 && getComputedStyle(element).visibility === 'visible')
+          if (button) state[kind] = button.getAttribute('data-world-choice') ??
+            button.getAttribute('data-relic-claim') ?? button.getAttribute('data-choice') ?? button.textContent?.trim()
+        }
+        return state
+      }, choiceSelectors)
+      const rewardArm = await page.evaluate(async () =>
+        (await import('/src/components/es2/menu/model.ts')).CHOICE_ARM_MS)
+      const resumeAfterVisibleOffers = async () => {
+        for (let i = 0; i < 4; i++) {
+          const selected = await selectOrdinaryRunChoice(readVisibleOffers, ms => page.waitForTimeout(ms), kind => {
+            const target = page.locator(choiceSelectors[kind]).filter({ visible: true })
+              .and(page.locator('button:not([disabled]):not([aria-disabled="true"])')).first()
+            return touch ? target.tap({ timeout: 1800 }) : target.click({ timeout: 1800 })
+          }, rewardArm)
+          if (!selected) break
+        }
+      }
       // A normal attack, hurt or upgrade screen can interrupt one run cycle.
       // Keep playing through ordinary inputs and collect a fresh intact loop.
       for (let attempt = 0; attempt < (quietRun ? 12 : 9); attempt++) {
-        for (let reward = 0; reward < 4 && await page.evaluate(() => window.__test.mode) === 'level'; reward++)
-          await press(page.locator('button.es2-choice:not([disabled]):visible').first())
+        await resumeAfterVisibleOffers()
         if (await page.evaluate(() => window.__test.mode) !== 'play') break
         const route = quietRun && await page.evaluate(() => {
           const a=window.__test, spacing=a.heroCanvasSpacing
@@ -194,7 +225,7 @@ try {
   }))
   await writeFile(`${output}/progress-evidence.json`, JSON.stringify(records, null, 2) + '\n')
 }
-process.exitCode = results.length === 2 && results.every(test => test.pass) ? 0 : 1
+process.exitCode = allRunProfilesPassed(profiles, results) ? 0 : 1
 
 function celIndex(manifest, sample) {
   return manifest.frames.findIndex(entry => manifest.pages[entry.page].file === sample.page &&
@@ -228,7 +259,7 @@ async function travel(page, context, touch, dx, dy, duration) {
       for (const key of keys) await page.keyboard.down(key)
     }
     await page.waitForFunction(({ start, duration }) => window.__test.mode !== 'play' ||
-      window.__test.time - start >= duration, { start, duration }, { timeout: 8500 })
+      !!document.querySelector('.world-event-panel,.relic-rewards') || window.__test.time - start >= duration, { start, duration }, { timeout: 8500 })
       .catch(error => { if (error.name !== 'TimeoutError') throw error })
   } finally { await stop?.() }
 }

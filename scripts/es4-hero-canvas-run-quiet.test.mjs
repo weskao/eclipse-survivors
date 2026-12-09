@@ -21,3 +21,24 @@ test('separates combat paint gaps from quiet travel and unknown observations',()
   assert.deepEqual(describePaintGaps([{tick:10},{tick:16}],states,[-1,1]),
     {total:5,combatPose:1,aimPreview:1,alignedRunWithoutPaint:1,other:1,unknown:1})
 })
+
+test('a single-layout rerun keeps its own receipts and cannot stand in for a paired run', async () => {
+  const { runProfiles, runReceiptDirectory, allRunProfilesPassed } = await import('./es4-hero-canvas-run-quiet.mjs')
+  const paired = runProfiles()
+  const portrait = runProfiles('portrait')
+  assert.deepEqual(paired, ['desktop', 'portrait'])
+  assert.deepEqual(portrait, ['portrait'])
+  assert.deepEqual(runProfiles('desktop'), ['desktop'])
+  assert.throws(() => runProfiles('both'), /desktop or portrait/)
+  assert.throws(() => runProfiles(''), /desktop or portrait/)
+  const base = 'artifacts/es4-hero-canvas-run-wizard-ne-quiet'
+  assert.equal(runReceiptDirectory(base), base)
+  assert.equal(runReceiptDirectory(base, 'portrait'), base + '-portrait')
+  assert.equal(runReceiptDirectory(base, 'desktop'), base + '-desktop')
+  const localPass = { name: 'portrait', pass: true }
+  assert.equal(allRunProfilesPassed(portrait, [localPass]), true)
+  assert.equal(allRunProfilesPassed(paired, [localPass]), false)
+  assert.equal(allRunProfilesPassed(paired, [localPass, localPass]), false)
+  assert.equal(allRunProfilesPassed(paired, [localPass, { name: 'desktop', pass: true }]), true)
+  assert.equal(allRunProfilesPassed(paired, [localPass, { name: 'desktop', pass: false }]), false)
+})
