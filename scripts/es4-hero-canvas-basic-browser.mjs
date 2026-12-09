@@ -27,7 +27,9 @@ assert.ok(profileOnly === undefined || ['desktop','portrait'].includes(profileOn
 const output = 'artifacts/es4-hero-canvas-' + hero + '-basic-' + heading + (profileOnly ? '-' + profileOnly : '')
 const expedition = process.env.ES4_CANVAS_BASIC_EXPEDITION ?? 'quick'
 assert.ok(['quick','standard','current'].includes(expedition))
-const adaptiveFormation=hero==='crimson-paladin'&&process.env.ES4_CANVAS_BASIC_FORMATION==='1'
+// Ranger uses the same read-only target geometry when requested. Only trusted
+// controller movement changes position; the game still selects aim and shoots.
+const adaptiveFormation=['crimson-paladin','ranger'].includes(hero)&&process.env.ES4_CANVAS_BASIC_FORMATION==='1'
 const maximumAttempts = Number(process.env.ES4_CANVAS_BASIC_ATTEMPTS ?? 10)
 assert.ok(Number.isInteger(maximumAttempts) && maximumAttempts > 0 && maximumAttempts <= 16)
 await mkdir(output, { recursive: true })

@@ -188,6 +188,7 @@ const basicPaths = [
   ['knight', 's', 2, 'src/assets/knight.webp'],
   ['knight', 'e', 0, 'src/assets/knight.webp'],
   ['ranger', 'e', 0, 'src/assets/ranger.webp'],
+  ['ranger', 'se', 1, 'src/assets/ranger.webp'],
   ['ranger', 's', 2, 'src/assets/ranger.webp'],
   ['shadowblade', 'e', 0, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
   ['wizard', 's', 2, 'src/assets/wizard.webp'],
@@ -237,6 +238,17 @@ describe('authored Canvas Battle source manifests', () => {
         .filter(action => action.isDirectory() && existsSync(`${base}/${hero.name}/${action.name}/manifest.json`))
         .map(action => `${hero.name}/${action.name}`))
     expect(new Set(packs)).toEqual(fixturePaths)
+  })
+
+  it('paints the Southeast Ranger empty-bow release on the exact contact cel', () => {
+    const { frames } = JSON.parse(readFileSync('docs/art-review/es4-hero-canvas/ranger/basic-se/manifest.json', 'utf8'))
+    expect(frames.slice(0, 4).map((f: { provenance: { sourceFile: string } }) => f.provenance.sourceFile))
+      .toEqual(Array(4).fill('ranger-se-bow-draw-original.png'))
+    expect(frames[4].provenance).toMatchObject({
+      sourceFile: 'ranger-se-bow-release-original.png', sourceCell: [0, 0, 512, 512],
+    })
+    expect(frames.slice(4).every((f: { provenance: { sourceFile: string } }) =>
+      f.provenance.sourceFile !== 'ranger-se-bow-draw-original.png')).toBe(true)
   })
 
   it.each(basicPaths)('checks %s %s exact basic crops under the shared main budget', async (hero, slug, direction, originalArt) => {
