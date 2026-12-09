@@ -730,6 +730,51 @@ describe('DEV exact whole-frame Canvas review', () => {
     expect(loadManifest.mock.calls.filter(([url]) => url.includes('/q-s/'))).toHaveLength(2)
   })
 
+  it('rewarms a valid Q after the hero aims away and later returns', async () => {
+    const loadManifest = vi.fn(async (url: string) => {
+      if (url.includes('/q-ne/')) return null // A true malformed source is not retried.
+      if (!url.includes('/q-')) return manifest('ranger')
+      return {
+        ...manifest('ranger'), pose: 'q', direction: url.includes('/q-sw/') ? 3 : 2,
+        pages: [{ file: 'page-0.webp', width: 1200, height: 1200 }],
+        frames: Array.from({ length: 12 }, (_, i) => ({
+          page: 0, rect: [i * 80, 0, 70, 100], anchor: [35, 98],
+        })),
+      }
+    })
+    const loadPage = vi.fn(async (url: string, _signal: AbortSignal) =>
+      url.includes('/q-') ? fakeImage(1200, 1200) : fakeImage())
+    const review = createHeroCanvasReview({ loadManifest, loadPage }, {
+      idle: [{ heroId: 'ranger', direction: 2 }],
+      q: [2, 3, 7].map(direction => ({ heroId: 'ranger', direction })),
+      hurt: [], dash: [],
+    })
+    review.warm('ranger')
+    await settle()
+    review.primeQ?.('ranger', 3)
+    await settle()
+    expect(review.isQReady?.('ranger', 3)).toBe(true)
+    const oldSouthwest = loadPage.mock.calls.find(([url]) => url.includes('/q-sw/'))?.[1]
+    review.primeQ?.('ranger', 2)
+    await settle()
+    expect(oldSouthwest?.aborted).toBe(true)
+    expect(review.isQReady?.('ranger', 3)).toBe(false)
+    expect(review.isQReady?.('ranger', 2)).toBe(true)
+    review.primeQ?.('ranger', 3)
+    review.primeQ?.('ranger', 3)
+    await settle()
+    expect(review.isQReady?.('ranger', 3)).toBe(true)
+    expect(loadManifest.mock.calls.filter(([url]) => url.includes('/q-sw/'))).toHaveLength(2)
+    review.primeQ?.('ranger', 7)
+    await settle()
+    review.primeQ?.('ranger', 2)
+    await settle()
+    review.primeQ?.('ranger', 7)
+    await settle()
+    expect(review.isQReady?.('ranger', 7)).toBe(false)
+    expect(loadManifest.mock.calls.filter(([url]) => url.includes('/q-ne/'))).toHaveLength(1)
+  })
+
   it('keeps an exact primed Q available across a native idle and never paints it before a real cast', async () => {
     const qFrames = Array.from({ length: 12 }, (_, index) => ({
       page: Math.floor(index / 4), rect: [index % 2 * 160, (index % 4 >> 1) * 160, 160, 160],

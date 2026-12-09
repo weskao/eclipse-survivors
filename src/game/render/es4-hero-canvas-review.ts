@@ -443,6 +443,10 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
 
   function cancel(previous: Selection | undefined): void {
     if (previous?.attempt) {
+      // A valid Q that was only superseded by another facing can be warmed
+      // again. Keep the failure latch for invalid or failed source attempts.
+      if (previous.spec.pose === 'q' && !previous.attempt.controller.signal.aborted)
+        attemptedQWarm.delete(previous.spec)
       previous.attempt.ready = undefined
       previous.attempt.bytes = undefined
       previous.attempt.controller.abort()
