@@ -1,0 +1,181 @@
+{
+  "heroId": "ranger",
+  "pose": "basic",
+  "direction": 3,
+  "scale": 0.271,
+  "referenceSha256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
+  "sources": [
+    {
+      "file": "sources/ranger-sw-bow-prep-original.png",
+      "sha256": "6128840604b33d47857e6b4b6e588b104d017d8e99ba28c3876966db0012dd65"
+    },
+    {
+      "file": "sources/ranger-sw-bow-release-original.png",
+      "sha256": "a7d93f24fe26644d465e8ddfc64fcb8b6f2bea4956676667161c00ef4df0497a"
+    },
+    {
+      "file": "sources/ranger-sw-bow-settle-original.png",
+      "sha256": "a8a25d85edcff545f831256747d6114d98c97fe8be9241676e6b21b15ce6452c"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        656,
+        584
+      ],
+      "anchor": [
+        339.5,
+        531
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        656,
+        0,
+        656,
+        584
+      ],
+      "anchor": [
+        295.0,
+        531
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        584,
+        656,
+        615
+      ],
+      "anchor": [
+        340.0,
+        568
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        656,
+        584,
+        656,
+        615
+      ],
+      "anchor": [
+        281.5,
+        568
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        657,
+        590
+      ],
+      "anchor": [
+        338.0,
+        545
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        657,
+        0,
+        655,
+        590
+      ],
+      "anchor": [
+        270.5,
+        544
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        590,
+        665,
+        609
+      ],
+      "anchor": [
+        341.5,
+        565
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        665,
+        590,
+        647,
+        609
+      ],
+      "anchor": [
+        276.5,
+        564
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        0,
+        0,
+        655,
+        588
+      ],
+      "anchor": [
+        339.5,
+        545
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        655,
+        0,
+        657,
+        588
+      ],
+      "anchor": [
+        272.0,
+        546
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        0,
+        588,
+        656,
+        611
+      ],
+      "anchor": [
+        341.0,
+        572
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        656,
+        588,
+        656,
+        611
+      ],
+      "anchor": [
+        284.0,
+        572
+      ]
+    }
+  ],
+  "outerAlphaFloor": 8,
+  "pageGutter": 2
+}
