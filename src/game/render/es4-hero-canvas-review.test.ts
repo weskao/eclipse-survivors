@@ -473,6 +473,26 @@ describe('DEV exact whole-frame Canvas review', () => {
     expect(loadPage).not.toHaveBeenCalled()
   })
 
+  it('draws Shadowblade’s original West run without mirroring once the exact clip is registered', async () => {
+    const frames = Array.from({ length: 10 }, (_, i) => ({
+      page: 0, rect: [100 * i, 0, 100, 100], anchor: [43, 98],
+    }))
+    const loadManifest = vi.fn(async (url: string) => ({
+      ...manifest('shadowblade'), pose: 'run', direction: url.includes('/run-w/') ? 4 : 0,
+      pages: [{ file: 'page-0.webp', width: 1000, height: 100 }], frames,
+    }))
+    const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage(1000, 100) })
+    const { ctx } = createFakeCtx()
+    const mirror = vi.spyOn(ctx, 'scale')
+    const run = { ...idle, pose: 'run' as const, direction: 4, count: 10 }
+    expect(review.draw(ctx, 'shadowblade', run, 37, 22)).toBe(false)
+    await settle()
+    expect(review.draw(ctx, 'shadowblade', run, 37, 22)).toBe(true)
+    expect(loadManifest.mock.calls[0]?.[0]).toBe('/docs/art-review/es4-hero-canvas/shadowblade/run-w/manifest.json')
+    expect(review.lastPaintedDirection).toBe(4)
+    expect(mirror).not.toHaveBeenCalled()
+  })
+
   it('reflects only Shadowblade’s validated East run around the actor’s own ground anchor', async () => {
     const frames = Array.from({ length: 10 }, (_, i) => ({
       page: 0, rect: [100 * i, 0, 100, 100], anchor: [43, 98],
@@ -481,7 +501,8 @@ describe('DEV exact whole-frame Canvas review', () => {
       ...manifest('shadowblade'), pose: 'run', direction: 0,
       pages: [{ file: 'page-0.webp', width: 1000, height: 100 }], frames,
     }))
-    const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage(1000, 100) })
+    const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage(1000, 100) },
+      { run: [{ heroId: 'shadowblade', direction: 0 }] })
     const { ctx } = createFakeCtx()
     const paint = vi.spyOn(ctx, 'drawImage'), scale = vi.spyOn(ctx, 'scale')
     const translate = vi.spyOn(ctx, 'translate'), save = vi.spyOn(ctx, 'save'), restore = vi.spyOn(ctx, 'restore')
