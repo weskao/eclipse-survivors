@@ -67,18 +67,41 @@ const modeBrief = computed(() => t(getModeBrief(props.runMode)))
 const modeDuration = computed(() => modeDurationLabel(selectedMode.value.duration))
 const page = ref<'heroes' | 'modes'>('heroes')
 const slots = useSlots()
-const expeditionKind = ref<'expedition' | 'hero-trial'>('expedition')
+type ExpeditionKind = 'expedition' | 'hero-trial'
+const expeditionKind = ref<ExpeditionKind>('expedition')
 const hasHeroTrial = computed(() => !!slots.trial && !props.masteryPreview && !props.fixedCampaign)
 const trialOpen = computed(() => page.value === 'modes' && hasHeroTrial.value && expeditionKind.value === 'hero-trial')
 
 // Compact destination labels; retain the full action for accessibility and tooltips.
 const expeditionActionLabel = computed(() => t(page.value === 'heroes' ? '模式' : '英雄'))
 const expeditionActionTitle = computed(() => t(page.value === 'heroes' ? '變更遠征' : '返回英雄選擇'))
-function toggleExpeditionPage(): void {
+const expeditionAccessibleLabel = computed(() => trialOpen.value
+  ? expeditionActionTitle.value
+  : `${expeditionActionLabel.value} — ${expeditionActionTitle.value} · ${modeTitle.value} ${modeDuration.value} · ${modeBrief.value}${previewStatus.value ? ` · ${previewStatus.value}` : ''}`)
+function focusExpeditionTab(kind: ExpeditionKind): void {
+  menu.value?.querySelector<HTMLButtonElement>(`[data-es2-expedition-kind="${kind}"]`)?.focus({ preventScroll: true })
+}
+function moveExpeditionTab(event: KeyboardEvent): void {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+  const kind = event.key === 'Home' ? 'expedition'
+    : event.key === 'End' ? 'hero-trial'
+      : event.key === 'ArrowLeft' || event.key === 'ArrowRight'
+        ? expeditionKind.value === 'expedition' ? 'hero-trial' : 'expedition' : null
+  if (!kind) return
+  event.preventDefault()
+  expeditionKind.value = kind
+  void nextTick(() => focusExpeditionTab(kind))
+}
+function toggleExpeditionPage(event: MouseEvent): void {
   heroDetails.clear()
   page.value = page.value === 'heroes' ? 'modes' : 'heroes'
   expeditionKind.value = 'expedition'
-  void nextTick(() => { if (menu.value) menu.value.scrollTop = 0 })
+  void nextTick(() => {
+    if (menu.value) menu.value.scrollTop = 0
+    if (event.detail !== 0 || !hasHeroTrial.value) return
+    if (page.value === 'modes') focusExpeditionTab('expedition')
+    else menu.value?.querySelector<HTMLButtonElement>('#es2HeroPage .es2-hero-select-card[aria-pressed="true"]')?.focus()
+  })
 }
 const lobby = useTemplateRef('lobby')
 // Browser-owned chrome is not DOM: follow the geometry exposed by the browser,
@@ -178,19 +201,20 @@ const moveHero = (event: KeyboardEvent, id: JobId): void => { void moveHeroSelec
             <HeroRoster :selected-id="heroId ?? choice" @select="selectSpecialization" @details="heroDetails.openModal($event)" />
           </section>
           <section v-show="page === 'modes'" id="es2ExpeditionPage" class="es2-mode-section" :aria-label="t('模式選擇')">
-            <div v-if="hasHeroTrial" class="es2-expedition-kinds" role="group" :aria-label="t('模式選擇')">
-              <button type="button" data-es2-expedition-kind="expedition" aria-controls="es2ExpeditionRegular"
-                :aria-pressed="!trialOpen" data-ui-sfx="select" @click="expeditionKind = 'expedition'">{{ t('一般遠征') }}</button>
-              <button type="button" data-es2-expedition-kind="hero-trial" aria-controls="es2ExpeditionTrial"
-                :aria-pressed="trialOpen" data-ui-sfx="select" @click="expeditionKind = 'hero-trial'">{{ t('英雄試煉') }}</button>
+            <div v-if="hasHeroTrial" class="es2-expedition-kinds" role="tablist" :aria-label="t('模式選擇')" @keydown="moveExpeditionTab">
+              <button id="es2ExpeditionRegularTab" type="button" role="tab" data-es2-expedition-kind="expedition" aria-controls="es2ExpeditionRegular"
+                :aria-selected="!trialOpen" :tabindex="trialOpen ? -1 : 0" data-ui-sfx="select" @click="expeditionKind = 'expedition'">{{ t('一般遠征') }}</button>
+              <button id="es2ExpeditionTrialTab" type="button" role="tab" data-es2-expedition-kind="hero-trial" aria-controls="es2ExpeditionTrial"
+                :aria-selected="trialOpen" :tabindex="trialOpen ? 0 : -1" data-ui-sfx="select" @click="expeditionKind = 'hero-trial'">{{ t('英雄試煉') }}</button>
             </div>
-            <div id="es2ExpeditionRegular" v-show="!trialOpen">
+            <div id="es2ExpeditionRegular" v-show="!trialOpen" :role="hasHeroTrial ? 'tabpanel' : undefined"
+              :aria-labelledby="hasHeroTrial ? 'es2ExpeditionRegularTab' : undefined" :tabindex="hasHeroTrial ? 0 : undefined">
               <Es2DifficultyPreview v-if="previewDifficulty" :mode="runMode" :value="previewDifficulty" :unlocked="difficultyUnlocks" @select="emit('difficulty', $event)" />
               <div v-if="masteryPreview" class="es2-warning" role="status" style="padding:12px;overflow-wrap:anywhere">{{ t('高難度首領試玩 · 固定標準遠征 · 不發放永久獎勵') }} · {{ masteryPreview.difficulty.toUpperCase() }} · {{ t(BOSS_DEFINITIONS[masteryPreview.bossId].title) }}</div>
               <p v-else-if="fixedCampaign" class="es2-warning" style="padding:12px">{{ modeTitle }} · Standard D1</p>
               <ModeChooser v-else :value="runMode" :visible="page === 'modes' && archiveView === 'main' && !trialOpen" @select="emit('mode', $event)" />
             </div>
-            <div v-if="hasHeroTrial" v-show="trialOpen" id="es2ExpeditionTrial">
+            <div v-if="hasHeroTrial" v-show="trialOpen" id="es2ExpeditionTrial" role="tabpanel" aria-labelledby="es2ExpeditionTrialTab" tabindex="0">
               <slot v-if="trialOpen && archiveView === 'main'" name="trial" />
             </div>
           </section>
@@ -204,7 +228,7 @@ const moveHero = (event: KeyboardEvent, id: JobId): void => { void moveHeroSelec
           data-es2-expedition-navigation data-es2-expedition-summary :data-run-mode="runMode" :data-es2-mode-theme="runMode"
           :aria-controls="page === 'heroes' ? 'es2ExpeditionPage' : 'es2HeroPage'"
           :title="expeditionActionTitle"
-          :aria-label="`${expeditionActionLabel} — ${expeditionActionTitle} · ${modeTitle} ${modeDuration} · ${modeBrief}${previewStatus ? ` · ${previewStatus}` : ''}`"
+          :aria-label="expeditionAccessibleLabel"
           data-ui-sfx="select" @click="toggleExpeditionPage">
           <Es2ModeSigil v-if="!trialOpen" :mode="runMode" class="es2-expedition-sigil" />
           <span v-if="trialOpen" class="es2-mobile-selected-mode"><strong class="es2-expedition-name">{{ t('返回英雄選擇') }}</strong></span>
@@ -274,17 +298,17 @@ const moveHero = (event: KeyboardEvent, id: JobId): void => { void moveHeroSelec
   font-weight: 650;
   overflow-wrap: anywhere;
 }
-.es2-expedition-kinds button[aria-pressed="true"] {
+.es2-expedition-kinds button[aria-selected="true"] {
   border-color: #eac88a;
   color: #fff0cc;
   background: #453b2b;
 }
 .es2-expedition-kinds button:focus-visible { outline: 2px solid #ffe2a2; outline-offset: 2px }
 @media (hover: hover) {
-  .es2-expedition-kinds button:not([aria-pressed="true"]):hover { background: #202c3b }
+  .es2-expedition-kinds button:not([aria-selected="true"]):hover { background: #202c3b }
 }
 @media (forced-colors: active) {
-  .es2-expedition-kinds button[aria-pressed="true"] { border-color: Highlight; color: Highlight }
+  .es2-expedition-kinds button[aria-selected="true"] { border-color: Highlight; color: Highlight }
 }
 .es2-menu .es2-menu-actions--trial { grid-template-columns: minmax(0, 1fr) }
 .es2-menu-actions--trial .es2-expedition-navigation { grid-template-columns: minmax(0, 1fr) auto }

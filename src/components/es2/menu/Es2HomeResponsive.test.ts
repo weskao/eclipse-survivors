@@ -478,7 +478,7 @@ describe('homepage menu layout across devices', () => {
     expect((dock.get('.es2-start').element as HTMLElement).style.display).not.toBe('none')
     await navigate.trigger('click')
     expect((heroes.element as HTMLElement).style.display).toBe('none')
-    expect(wrapper.get('[data-es2-expedition-kind="expedition"]').attributes('aria-pressed')).toBe('true')
+    expect(wrapper.get('[data-es2-expedition-kind="expedition"]').attributes('aria-selected')).toBe('true')
     expect(wrapper.find('[data-trial-menu]').exists()).toBe(false)
     await wrapper.get('[data-es2-expedition-kind="hero-trial"]').trigger('click')
     const trial = wrapper.get('[data-trial-menu]')
@@ -490,8 +490,40 @@ describe('homepage menu layout across devices', () => {
     expect((heroes.element as HTMLElement).style.display).not.toBe('none')
     expect(wrapper.find('[data-trial-menu]').exists()).toBe(false)
     await navigate.trigger('click')
-    expect(wrapper.get('[data-es2-expedition-kind="expedition"]').attributes('aria-pressed')).toBe('true')
+    expect(wrapper.get('[data-es2-expedition-kind="expedition"]').attributes('aria-selected')).toBe('true')
     expect((dock.get('.es2-start').element as HTMLElement).style.display).not.toBe('none')
+  })
+
+
+  it('moves focus among the mode tabs without starting a battle, then returns to the selected hero', async () => {
+    const wrapper = mount(Es2MainMenu, {
+      attachTo: document.body,
+      props: { choice: 'knight', heroId: 'ranger', runMode: 'quick', version: '1.2.0' },
+      slots: { trial: '<section data-trial-menu><button type="button">Start trial</button></section>' },
+    })
+    wrappers.push(wrapper)
+    const navigate = wrapper.get('[data-es2-expedition-navigation]')
+    await navigate.trigger('click', { detail: 0 })
+    const standard = wrapper.get('[role="tab"][data-es2-expedition-kind="expedition"]')
+    const trial = wrapper.get('[role="tab"][data-es2-expedition-kind="hero-trial"]')
+    expect(wrapper.get('[role="tablist"]').findAll('[role="tab"]')).toHaveLength(2)
+    expect(document.activeElement).toBe(standard.element)
+    expect([standard.attributes('tabindex'), trial.attributes('tabindex')]).toEqual(['0', '-1'])
+    await standard.trigger('keydown', { key: 'ArrowRight' })
+    expect(document.activeElement).toBe(trial.element)
+    expect([standard.attributes('aria-selected'), trial.attributes('aria-selected')]).toEqual(['false', 'true'])
+    expect([standard.attributes('tabindex'), trial.attributes('tabindex')]).toEqual(['-1', '0'])
+    expect(wrapper.get('[role="tabpanel"]#es2ExpeditionTrial').attributes('aria-labelledby')).toBe(trial.attributes('id'))
+    expect(navigate.attributes('aria-label')).not.toContain('·')
+    expect(wrapper.emitted('start')).toBeUndefined()
+    await trial.trigger('keydown', { key: 'Home' })
+    expect(document.activeElement).toBe(standard.element)
+    await standard.trigger('keydown', { key: 'End' })
+    expect(document.activeElement).toBe(trial.element)
+    await navigate.trigger('click', { detail: 0 })
+    expect(document.activeElement).toBe(wrapper.get('[data-hero="ranger"]').element)
+    expect(wrapper.emitted('select')).toBeUndefined()
+    expect(wrapper.emitted('start')).toBeUndefined()
   })
 
   it.each([

@@ -21,6 +21,10 @@ for(const [name,driver] of browsers){
       const activate=locator=>touch?locator.tap():locator.click()
       try{
         await page.goto(target,{waitUntil:'domcontentloaded'})
+        await page.locator('.es2-menu, [data-es5-integrated-menu]').first().waitFor({state:'visible'})
+        const trialPreview=page.locator('[data-es5-integrated-mode="hero-trials"]')
+        if(await trialPreview.isVisible()) await activate(trialPreview)
+        await page.locator('#es2HeroPage').waitFor({state:'visible'})
         const start=page.locator('[data-hero-trial-start]')
         const mode=page.locator('[data-es2-expedition-navigation]')
         const openTrial=async()=>{
@@ -36,11 +40,29 @@ for(const [name,driver] of browsers){
             }
           }
           await page.screenshot({path:dir+'/'+label+'-home.png'})
-          await activate(mode)
-          const option=page.locator('[data-es2-expedition-kind="hero-trial"]')
+          const regular=page.locator('[role="tab"][data-es2-expedition-kind="expedition"]')
+          const option=page.locator('[role="tab"][data-es2-expedition-kind="hero-trial"]')
+          if(touch) await activate(mode)
+          else {
+            await mode.focus()
+            await page.keyboard.press('Enter')
+            assert.equal(await regular.evaluate(el=>document.activeElement===el),true,label+' initial keyboard focus in Modes')
+          }
           await option.waitFor({state:'visible'})
           assert.equal(await start.count(),0,label+' regular modes remain the default')
-          await activate(option)
+          assert.equal(await regular.getAttribute('aria-selected'),'true',label+' selected regular mode')
+          if(touch) await activate(option)
+          else {
+            await page.keyboard.press('ArrowRight')
+            assert.equal(await option.evaluate(el=>document.activeElement===el),true,label+' keyboard focuses trial')
+            await page.keyboard.press('Home')
+            assert.equal(await regular.evaluate(el=>document.activeElement===el),true,label+' Home restores regular tab')
+            await page.keyboard.press('End')
+            assert.equal(await option.evaluate(el=>document.activeElement===el),true,label+' End restores trial tab')
+            await page.keyboard.press('Tab')
+            assert.equal(await page.locator('#es2ExpeditionTrial').evaluate(el=>document.activeElement===el),true,label+' Tab reaches trial details before its buttons')
+          }
+          assert.equal(await option.getAttribute('aria-selected'),'true',label+' selected trial mode')
           await start.waitFor({state:'visible'})
           assert.equal(await page.locator('.es2-start').isVisible(),false,label+' trial has a single start action')
         }
