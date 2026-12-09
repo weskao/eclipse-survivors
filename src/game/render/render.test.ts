@@ -4,9 +4,10 @@ import type { GameHooks, GameState, Mob, MobType } from '../types'
 import { createBossEncounterController } from '../content/bosses/controller'
 import { dash, hit } from '../combat'
 import { impact } from '../fx'
-import { createFakeCtx, fakeArtwork, fakeCanvasFactory } from './fakes'
+import { createFakeCtx, fakeArtwork, fakeCanvasFactory, fakeImage } from './fakes'
 import { createRenderAssets, drawFrame, drawMiniMap } from './index'
 import { drawCharacter, drawHeroDamageCue } from './characters'
+import { createContentRegistry } from '../content/registry'
 import { recordHeroImpact, sampleHeroImpact } from '../health-impact'
 import { createFactionBridge } from '../content/enemies/integration'
 import { ENEMY_DEFINITIONS, type FactionKind } from '../content/enemies/definitions'
@@ -356,6 +357,26 @@ describe('drawFrame', () => {
     expect(paints()).toEqual(['hero', 'enemy'])
     s.mode = 'result'
     expect(paints()).toEqual(['enemy', 'hero'])
+  })
+
+  it('keeps frozen effects below the only terminal hero without changing live layering', () => {
+    const s = menuState()
+    resetRun(s)
+    s.mobs = [mob('slime', s.hero!.x + 8, s.hero!.y + 36)]
+    const art = fakeArtwork(true)
+    const effect = fakeImage(true)
+    const assets = createRenderAssets(art, fakeCanvasFactory().make)
+    assets.content = { ...createContentRegistry(), render: ctx => { ctx.drawImage(effect, 4, 6) } }
+    const paints = () => {
+      const frame = createFakeCtx()
+      drawFrame(frame.ctx, s, 1, assets)
+      return frame.drawn.flatMap(source => source === art.knight ? ['hero'] :
+        source === art.slime ? ['enemy'] : source === effect ? ['effect'] : [])
+    }
+    s.mode = 'play'
+    expect(paints()).toEqual(['hero', 'enemy', 'effect'])
+    s.mode = 'result'
+    expect(paints()).toEqual(['enemy', 'effect', 'hero'])
   })
 
   it.each([0, 35])('leaves the settled hero readable at %i HP without clearing combat state', (settledHp) => {

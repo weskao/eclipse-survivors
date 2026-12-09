@@ -35,7 +35,7 @@ import { cachedMobTint, type MobTintCache } from './tint-cache'
 
 type Drawable = HTMLImageElement | HTMLCanvasElement
 export type BossBodyRenderer = 'pixi-rig' | 'phase-atlas' | 'motion-reference' | 'fallback-sprite'
-interface ProductionBossDraw {
+export interface ProductionBossDraw {
   image: HTMLImageElement
   phase: 1 | 2 | 3
   body?: BossBodyMotion
