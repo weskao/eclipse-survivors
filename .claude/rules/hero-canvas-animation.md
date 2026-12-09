@@ -28,3 +28,9 @@ paths:
 ## Verify through the player's entry point
 - QA and delivery use the plain `make dev` Battle Scene, without query arguments. Use the ordinary Battle sprite as the visual reference; never draw from or count the output of `/?es4HeroRigQa=1`. Cover idle, run, basic and its needed prep/release/recovery, Q, dash, hurt, death, and victory for each hero and all eight screen directions. Ranger's bow draw/release and staff heroes' casts use their own readable whole-frame actions.
 - One of the 384 slots is complete only when the authored sequence, timing, source, 1× size, ground contact and equipment pass, and actual desktop and portrait Battle playback are both verified for that hero, action and facing. Track placeholders and short provisional clips separately. Record physical-device and manual release gates separately from automated emulation; don't imply final release from a build or smoke test.
+
+### Horizontal movement
+- Left/right reversals must reuse both ready full-body directions when the decode budget permits. A brief idle or real action must not discard the horizontal gait cache or display another hero's art.
+- Keep the gait driven by actual travel and the hero's original proportions and ground anchor. Check contact, weight transfer, stop/start and repeated reversals at real speed; a complete cel count alone does not establish a natural stride.
+- A pending basic attack may not replace a horizontal Canvas run with a differently posed legacy body. The actual release and other confirmed actions still keep their own facing and timing.
+- If a moving horizontal basic has no ready whole-body action, retain the actual travel stride rather than switching to a planted legacy actor. Preserve the real projectile, attack clock, and any available native basic. Never apply this fallback to Q, hurt, dash, or terminal poses.

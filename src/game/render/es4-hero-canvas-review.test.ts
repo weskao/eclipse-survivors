@@ -1307,3 +1307,64 @@ it('replaces the selected Knight dash heading without holding two directional se
   expect(review.draw(ctx, 'knight', { ...dash, frame: 2, phase: .4 }, 0, 0, false, 0, undefined, 2)).toBe(false)
   expect(drawn).toHaveLength(1)
 })
+
+describe('continuous horizontal run', () => {
+  it('preserves the exact full-body E and W streams when reversing or briefly planting', async () => {
+    const loadManifest = vi.fn(async (url: string,_signal: AbortSignal) => {
+      const direction = url.includes('/run-w/') ? 4 : 0
+      if (url.includes('/idle-s/')) return manifest('ranger')
+      return {
+        ...manifest('ranger'), pose:'run', direction,
+        pages: ['page-1.webp','page-2.webp','page-3.webp'].map(file=>({file,width:512,height:512})),
+        frames: Array.from({length:10},(_,i)=>({
+          page:Math.floor(i/4),rect:[(i%2)*250,(Math.floor(i/2)%2)*250,250,250],anchor:[125,240],
+        })),
+      }
+    })
+    const review = createHeroCanvasReview({loadManifest,loadPage:async()=>fakeImage(512,512)}, {
+      run: [{heroId:'ranger',direction:0},{heroId:'ranger',direction:4}],
+      idle: [],
+    })
+    const {ctx}=createFakeCtx()
+    const run = {...idle, pose:'run' as const, count:10, frame:4, phase:.4}
+    expect(review.draw(ctx,'ranger',{...run,direction:0},0,0)).toBe(false)
+    await settle()
+    expect(review.draw(ctx,'ranger',{...run,direction:0},0,0)).toBe(true)
+    await settle()
+    expect(review.draw(ctx,'ranger',{...run,direction:4},0,0)).toBe(true)
+    expect(review.lastPaintedDirection).toBe(4)
+    review.draw(ctx,'ranger',idle,0,0)
+    expect(review.draw(ctx,'ranger',{...run,direction:0},0,0)).toBe(true)
+    expect(review.draw(ctx,'ranger',{...run,direction:4},0,0)).toBe(true)
+    expect(loadManifest.mock.calls.filter(([url])=>url.includes('/run-e/'))).toHaveLength(1)
+    expect(loadManifest.mock.calls.filter(([url])=>url.includes('/run-w/'))).toHaveLength(1)
+    review.clear()
+    expect(loadManifest.mock.calls.every(([,signal])=>signal.aborted)).toBe(true)
+  })
+})
+
+it('never discards a ready lateral stride to decode an optional idle', async () => {
+  const loadManifest = vi.fn(async (url: string, _signal: AbortSignal) => {
+    const run = url.includes('/run-')
+    return {
+      ...manifest('ranger'), pose: run ? 'run' : 'idle', direction: url.includes('-w/') ? 4 : run ? 0 : 2,
+      pages: [0,1].map(i=>({file:`page-${i}.webp`,width:1200,height:1200})),
+      frames: Array.from({length:run?10:8},(_,i)=>({page:i%2,rect:[100*i,0,100,100],anchor:[49,99]})),
+    }
+  })
+  const loadPage = vi.fn(async (_url: string)=>fakeImage(1200,1200))
+  const review = createHeroCanvasReview({loadManifest,loadPage}, {
+    idle:[{heroId:'ranger',direction:2}],
+    run:[{heroId:'ranger',direction:0},{heroId:'ranger',direction:4}],
+    q:[],hurt:[],dash:[],
+  })
+  const {ctx}=createFakeCtx()
+  const run={...idle,pose:'run' as const,direction:0,count:10}
+  review.draw(ctx,'ranger',run,0,0)
+  await settle()
+  expect(review.draw(ctx,'ranger',{...run,direction:4},0,0)).toBe(true)
+  review.primeIdle?.('ranger',2)
+  await settle()
+  expect(review.draw(ctx,'ranger',run,0,0)).toBe(true)
+  expect(loadPage.mock.calls.filter(([url])=>url.includes('/idle-s/'))).toHaveLength(0)
+})

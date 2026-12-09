@@ -440,6 +440,16 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
   // ready across brief motion changes. It has no priority over any live lane.
   let retainedBody: Selection | undefined
   let retainedQ: Selection | undefined
+  // Keep only the two horizontal originals through direction reversals and
+  // brief neutral/action poses. Neither speculative decode owns the body.
+  const retainedHorizontalRuns = new Map<ClipSpec, Selection>()
+  const attemptedHorizontalWarm = new Set<ClipSpec>()
+  const horizontalRun = (spec?: ClipSpec) => spec?.pose === 'run' &&
+    (spec.direction === east || spec.direction === west)
+  function releaseHorizontalRun(spec: ClipSpec) {
+    cancel(retainedHorizontalRuns.get(spec))
+    retainedHorizontalRuns.delete(spec)
+  }
   const attemptedQWarm = new Set<ClipSpec>()
   const qCapacityDenied = new Map<ClipSpec, number>()
   const attemptedIdleWarm = new Set<ClipSpec>()
@@ -510,6 +520,8 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     cancel(retainedBody)
     retainedBody = undefined
     attemptedIdleWarm.clear()
+    for (const spec of retainedHorizontalRuns.keys()) releaseHorizontalRun(spec)
+    attemptedHorizontalWarm.clear()
     cancel(retainedQ)
     retainedQ = undefined
     attemptedQWarm.clear()
@@ -533,7 +545,8 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     const dir = folder(selection.heroId, selection.spec)
     if (warm) signal.addEventListener('abort', () => warm.controller.abort(), { once: true })
     const current = () => (selected === selection || retainedBody === selection || retainedQ === selection || hurtReadyLane === selection ||
-      dashReadyLane === selection || warmTerminal?.selection === selection) && !signal.aborted
+      dashReadyLane === selection || warmTerminal?.selection === selection ||
+      retainedHorizontalRuns.get(selection.spec) === selection) && !signal.aborted
     void (async () => {
       const primed = warm ? await warm.manifest : undefined
       if (!current()) return
@@ -547,7 +560,24 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
       const reserved = (lane: Selection | undefined) =>
         lane === selection ? 0 : lane?.attempt?.bytes ?? 0
       const total = () => active + clip.decodedBytes + reserved(retainedBody) +
-        reserved(retainedQ) + reserved(upcoming)
+        reserved(retainedQ) + reserved(upcoming) +
+        [...retainedHorizontalRuns.values()].reduce((sum, lane) => sum + reserved(lane), 0)
+      const optionalRun = retainedHorizontalRuns.get(selection.spec) === selection
+      const releaseDormantRunSpace = () => {
+        for (const spec of retainedHorizontalRuns.keys()) {
+          if (total() <= totalDecodedBudget) break
+          releaseHorizontalRun(spec)
+        }
+      }
+      if (optionalRun && horizontalRun(selected?.spec)) {
+        // The player is already traveling horizontally. A speculative idle
+        // or Q should not claim the bytes needed for an immediate reversal.
+        if (total() > totalDecodedBudget && retainedBody?.spec.pose === 'idle') {
+          cancel(retainedBody)
+          retainedBody = undefined
+        }
+        if (total() > totalDecodedBudget) releasePrimedQ(total() - footprint(retainedQ))
+      }
       // A dormant Ranger attack is only a cold-start optimization. Yield
       // it before asking a live body or another anticipated action to wait.
       if (retainedBody && selection !== retainedBody && retainedBody.heroId === 'ranger' &&
@@ -564,10 +594,12 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
           retainedBody = undefined
         }
         if (total() > totalDecodedBudget) releasePrimedQ(total() - footprint(retainedQ))
+        releaseDormantRunSpace()
       }
-      if (selection === retainedBody || selection === retainedQ || selection === upcoming) {
+      if (optionalRun || selection === retainedBody || selection === retainedQ || selection === upcoming) {
         // Optional pages never displace an already reserved live lane.
         if (total() > totalDecodedBudget) {
+          if (optionalRun) releaseHorizontalRun(selection.spec)
           if (selection === retainedBody) { cancel(retainedBody); retainedBody = undefined }
           if (selection === retainedQ) releasePrimedQ(total() - clip.decodedBytes)
           if (selection === upcoming) releaseWarmTerminal(clip.decodedBytes)
@@ -578,6 +610,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
         if (total() > totalDecodedBudget && upcomingBytes > 0) releaseWarmTerminal(upcomingBytes)
         if (total() > totalDecodedBudget) releasePrimedQ(total() - footprint(retainedQ))
         if (total() > totalDecodedBudget) { cancel(retainedBody); retainedBody = undefined }
+        releaseDormantRunSpace()
       }
       attempt.bytes = clip.decodedBytes
       // Pages load only after the first exact clip request. Publish them as
@@ -603,13 +636,18 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     if (selected?.heroId === heroId && selected.spec === spec) return selected
     const body = retainedBody?.heroId === heroId && retainedBody.spec === spec ? retainedBody : undefined
     if (body) retainedBody = undefined
+    const run = retainedHorizontalRuns.get(spec)
+    if (run) retainedHorizontalRuns.delete(spec)
     const q = retainedQ?.heroId === heroId && retainedQ.spec === spec ? retainedQ : undefined
     if (q) retainedQ = undefined
     const previousPose = selected?.spec.pose
     const keepBasic = (heroId === 'crimson-paladin' || heroId === 'ranger') && previousPose === 'basic' &&
       (spec.pose === 'run' || spec.pose === 'idle')
     const keepIdle = previousPose === 'idle' && retainedBody?.spec.pose !== 'basic'
-    if (selected?.heroId === heroId && (keepIdle || keepBasic) && selected.attempt &&
+    if (selected?.heroId === heroId && horizontalRun(selected.spec) && selected.attempt &&
+        !selected.attempt.controller.signal.aborted) {
+      retainedHorizontalRuns.set(selected.spec, selected)
+    } else if (selected?.heroId === heroId && (keepIdle || keepBasic) && selected.attempt &&
         !selected.attempt.controller.signal.aborted) {
       cancel(retainedBody)
       retainedBody = selected
@@ -617,7 +655,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
         selected.attempt && !selected.attempt.controller.signal.aborted) {
       retainedQ = selected
     } else cancel(selected)
-    selected = body ?? q ?? { heroId, spec }
+    selected = run ?? body ?? q ?? { heroId, spec }
     return selected
   }
 
@@ -848,6 +886,15 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
         lane = selectMain(heroId, spec)
       }
       if (!lane.attempt) load(lane)
+      if (horizontalRun(spec)) {
+        const reverse = runInDirection(heroId, spec.direction === east ? west : east)
+        if (reverse && !retainedHorizontalRuns.has(reverse) && !attemptedHorizontalWarm.has(reverse)) {
+          attemptedHorizontalWarm.add(reverse)
+          const standby = { heroId, spec: reverse }
+          retainedHorizontalRuns.set(reverse, standby)
+          load(standby)
+        }
+      }
       const ready = lane.attempt?.ready
       if (spec === matchingBasic && basic) {
         // Loading starts while the real target is in range, before prep. A

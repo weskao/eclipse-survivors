@@ -312,6 +312,47 @@ describe('intact Canvas Battle ownership', () => {
     expect(hero.attack).toBe(.025)
   })
 
+  it.each([0, 4])('keeps a whole-body lateral stride during actual windup in facing %i', direction => {
+    const { state, art, assets, ctx, drawn, draw } = runningRanger()
+    const hero = state.hero!
+    const sign = direction === 0 ? 1 : -1
+    Object.assign(hero, { moveAmount: 1, vx: 160 * sign, attack: .025, step: 2 })
+    spawnMob(state)
+    Object.assign(state.mobs[0]!, { x: hero.x + 90 * sign, y: hero.y - 62 })
+    drawFrame(ctx, state, 1, assets)
+    expect(draw.mock.lastCall?.[2]).toMatchObject({ pose: 'run', direction, actionStage: 'hold' })
+    expect(drawn).not.toContain(art.ranger)
+    expect(hero.attack).toBe(.025)
+
+    Object.assign(hero, { strike: .18, aimAngle: direction === 0 ? 0 : Math.PI })
+    drawFrame(ctx, state, 1, assets)
+    expect(draw.mock.lastCall?.[2]).toMatchObject({ pose: 'attack', direction })
+  })
+
+  it.each([0, 4])('keeps lateral footwork when a moving basic has no intact action body in facing %i', direction => {
+    const { state, assets, ctx, drawn, art, draw, painting } = runningRanger()
+    const hero = state.hero!
+    Object.assign(hero, { moveAmount: 1, vx: direction === 0 ? 150 : -150, strike: .18,
+      aimAngle: direction === 0 ? Math.PI : 0, step: Math.PI })
+    draw.mockImplementation((context, _id, pose) => {
+      if (pose.pose !== 'run') return false
+      context.drawImage(painting, 0, 0)
+      return true
+    })
+    drawFrame(ctx, state, 1, assets)
+    expect(draw.mock.calls.map(call => call[2].pose)).toEqual(['attack', 'run'])
+    expect(draw.mock.lastCall?.[2]).toMatchObject({ pose: 'run', direction, frame: 5, phase: .5 })
+    expect(drawn).toContain(painting)
+    expect(drawn).not.toContain(art.ranger)
+    expect(hero.strike).toBe(.18)
+    expect(hero.aimAngle).toBe(direction === 0 ? Math.PI : 0)
+
+    Object.assign(hero, { moveAmount: 0, vx: 0 })
+    draw.mockClear()
+    drawFrame(ctx, state, 1, assets)
+    expect(draw.mock.calls.map(call => call[2].pose)).toEqual(['attack'])
+  })
+
   it('routes a planted Wizard ordinary cast by the live cooldown and aim when that exact clip exists', () => {
     const { state, assets, ctx, draw } = runningRanger()
     state.heroId = state.choice = 'wizard'
