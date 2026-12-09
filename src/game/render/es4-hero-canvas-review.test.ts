@@ -632,9 +632,9 @@ describe('DEV exact whole-frame Canvas review', () => {
       .toBe('/docs/art-review/es4-hero-canvas/wizard/basic-e/manifest.json')
   })
 
-  it('keeps one decoded Paladin basic through a real idle/run break without inserting skipped frames', async () => {
+  it.each(['crimson-paladin', 'ranger'] as const)('keeps one decoded %s basic through a real idle/run break without inserting skipped frames', async (heroId) => {
     const fixture = (pose: string, direction: number, count: number) => ({
-      ...manifest('crimson-paladin'), pose, direction,
+      ...manifest(heroId), pose, direction,
       pages: [{ file: 'page-0.webp', width: 400, height: 300 }],
       frames: Array.from({ length: count }, (_, i) => ({
         page: 0, rect: [i % 4 * 100, Math.floor(i / 4) * 100, 100, 100], anchor: [50, 97],
@@ -643,18 +643,18 @@ describe('DEV exact whole-frame Canvas review', () => {
     const loadManifest = vi.fn(async (url: string) => url.includes('/basic-se/') ? fixture('basic', 1, 12)
       : url.includes('/run-s/') ? fixture('run', 2, 10) : fixture('idle', 2, 8))
     const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage(400, 300) }, {
-      basic: [{ heroId: 'crimson-paladin', direction: 1 }], idle: [{ heroId: 'crimson-paladin', direction: 2 }],
-      run: [{ heroId: 'crimson-paladin', direction: 2 }], hurt: [], q: [],
+      basic: [{ heroId, direction: 1 }], idle: [{ heroId, direction: 2 }],
+      run: [{ heroId, direction: 2 }], hurt: [], q: [],
     })
     const { ctx } = createFakeCtx()
-    const prep = (remaining: number) => review.draw(ctx, 'crimson-paladin', idle, 0, 0, false, 2, undefined, undefined,
+    const prep = (remaining: number) => review.draw(ctx, heroId, idle, 0, 0, false, 2, undefined, undefined,
       { stage: 'prep', direction: 1, remaining })
     expect(prep(.25)).toBe(false)
     await settle()
     expect(prep(.142)).toBe(true)
-    expect(review.draw(ctx, 'crimson-paladin', idle, 0, 0)).toBe(false)
+    expect(review.draw(ctx, heroId, idle, 0, 0)).toBe(false)
     await settle()
-    review.draw(ctx, 'crimson-paladin', { ...idle, pose: 'run' }, 0, 0)
+    review.draw(ctx, heroId, { ...idle, pose: 'run' }, 0, 0)
     await settle()
     expect(prep(.065)).toBe(false)
     expect(prep(.142)).toBe(true)

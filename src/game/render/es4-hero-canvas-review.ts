@@ -426,7 +426,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
   const qInDirection = (heroId: HeroId, direction: number) => registeredQ.get(heroId)?.get(direction)
   let lastPaintedDirection: number | undefined
   let selected: Selection | undefined
-  // One dormant exact body (idle or the most recent Paladin basic) can remain
+  // One dormant exact body (idle or one recent authored basic) can remain
   // ready across brief motion changes. It has no priority over any live lane.
   let retainedBody: Selection | undefined
   let retainedQ: Selection | undefined
@@ -538,6 +538,13 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
         lane === selection ? 0 : lane?.attempt?.bytes ?? 0
       const total = () => active + clip.decodedBytes + reserved(retainedBody) +
         reserved(retainedQ) + reserved(upcoming)
+      // A dormant Ranger attack is only a cold-start optimization. Yield
+      // it before asking a live body or another anticipated action to wait.
+      if (retainedBody && selection !== retainedBody && retainedBody.heroId === 'ranger' &&
+          retainedBody.spec.pose === 'basic' && total() > totalDecodedBudget) {
+        cancel(retainedBody)
+        retainedBody = undefined
+      }
       if (selection === upcoming && selection.spec.pose === 'death' &&
           active + clip.decodedBytes <= totalDecodedBudget) {
         // This exact impending defeat can volunteer only dormant bytes.
@@ -589,7 +596,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     const q = retainedQ?.heroId === heroId && retainedQ.spec === spec ? retainedQ : undefined
     if (q) retainedQ = undefined
     const previousPose = selected?.spec.pose
-    const keepBasic = heroId === 'crimson-paladin' && previousPose === 'basic' &&
+    const keepBasic = (heroId === 'crimson-paladin' || heroId === 'ranger') && previousPose === 'basic' &&
       (spec.pose === 'run' || spec.pose === 'idle')
     const keepIdle = previousPose === 'idle' && retainedBody?.spec.pose !== 'basic'
     if (selected?.heroId === heroId && (keepIdle || keepBasic) && selected.attempt &&
