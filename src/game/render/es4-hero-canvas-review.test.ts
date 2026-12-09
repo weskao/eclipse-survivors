@@ -710,6 +710,35 @@ describe('DEV exact whole-frame Canvas review', () => {
     expect(loadManifest.mock.calls.filter(([url]) => url.includes('/basic-se/'))).toHaveLength(1)
   })
 
+  it('reuses an exact decoded basic when the target bearing changes and returns without attaching any interrupted cels', async () => {
+    const frames = Array.from({ length: 12 }, (_, index) => ({
+      page: 0, rect: [index % 4 * 100, Math.floor(index / 4) * 100, 100, 100], anchor: [50, 95],
+    }))
+    const loadManifest = vi.fn(async (url: string) => ({
+      ...manifest('knight'), pose: 'basic', direction: url.endsWith('/basic-se/manifest.json') ? 1 : 2,
+      frames, pages: [{ file: 'page-0.webp', width: 400, height: 300 }],
+    }))
+    const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage(400, 300) }, {
+      idle: [], hurt: [], dash: [], basic: [{ heroId: 'knight', direction: 1 }, { heroId: 'knight', direction: 2 }],
+    })
+    const { ctx, drawn } = createFakeCtx()
+    const prep = (direction: number, remaining: number) =>
+      review.draw(ctx, 'knight', idle, 0, 0, false, 2, undefined, undefined, { stage: 'prep', direction, remaining })
+    expect(prep(2, .25)).toBe(false)
+    await settle()
+    expect(prep(2, .142)).toBe(true)
+    expect(prep(1, .25)).toBe(false)
+    await settle()
+    expect(prep(1, .142)).toBe(true)
+    expect(prep(2, .065)).toBe(false)
+    expect(prep(2, .142)).toBe(true)
+    expect(drawn).toHaveLength(3)
+    expect(loadManifest.mock.calls.map(([url]) => url)).toEqual([
+      '/docs/art-review/es4-hero-canvas/knight/basic-s/manifest.json',
+      '/docs/art-review/es4-hero-canvas/knight/basic-se/manifest.json',
+    ])
+  })
+
   it('uses one full planted south attack only after its uninterrupted warm prep', async () => {
     const frames = Array.from({ length: 12 }, (_, index) => ({
       page: 0, rect: [index % 4 * 100, Math.floor(index / 4) * 100, 100, 100], anchor: [50, 95],

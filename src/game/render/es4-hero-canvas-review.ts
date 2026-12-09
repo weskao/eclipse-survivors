@@ -648,9 +648,11 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     const q = retainedQ?.heroId === heroId && retainedQ.spec === spec ? retainedQ : undefined
     if (q) retainedQ = undefined
     const previousPose = selected?.spec.pose
-    // Retain at most one exact authored basic through idle or travel.
-    // Its admitted action is still cleared; only decoded art survives.
-    const keepBasic = previousPose === 'basic' && (spec.pose === 'run' || spec.pose === 'idle')
+    // Retain at most one exact authored basic through idle, travel or a
+    // brief retarget. For retargeting, only keep already decoded art.
+    // Admitted action timing never transfers between different bearings.
+    const keepBasic = previousPose === 'basic' && (spec.pose === 'run' || spec.pose === 'idle' ||
+      (spec.pose === 'basic' && selected?.attempt?.ready !== undefined))
     const keepIdle = previousPose === 'idle' && retainedBody?.spec.pose !== 'basic'
     if (selected?.heroId === heroId && horizontalRun(selected.spec) && selected.attempt &&
         !selected.attempt.controller.signal.aborted) {
