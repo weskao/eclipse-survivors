@@ -1,0 +1,412 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "ranger",
+  "pose": "q",
+  "direction": 0,
+  "scale": 0.289,
+  "canonicalBattleArtSHA256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
+  "decodedRGBABytes": 5763472,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 498,
+      "height": 475,
+      "sha256": "d37804e09cfcba661bde17704941a1d9e3c269914241608aa56c6e7a575e131b"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 479,
+      "height": 477,
+      "sha256": "13cd66e0eb62b008dd1316752088e7793d66d2502be108b57afdc78534074043"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 537,
+      "height": 477,
+      "sha256": "eeb4079fa460283ca439c77c544c9fbc164399978e1e3379ef3ccc494fa4d463"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 537,
+      "height": 485,
+      "sha256": "aaab700ffca4e7d4a13d13d13d2ade6a5d8517f155d3f4ab805524739c8eebfd"
+    },
+    {
+      "file": "page-4.webp",
+      "width": 470,
+      "height": 487,
+      "sha256": "361a02707c3e1b01094fb49f46347d22a84f590aba3ab806b658339e552fe217"
+    },
+    {
+      "file": "page-5.webp",
+      "width": 473,
+      "height": 487,
+      "sha256": "a2b1cb58c14310896bcb71a976a7a034efd9950c207723954fd4a744a93fee37"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        243,
+        471
+      ],
+      "anchor": [
+        136,
+        468
+      ],
+      "provenance": {
+        "sourceFile": "ranger-e-q-gesture-original.png",
+        "sourceSHA256": "4fda898c376c28022c9f408a800275ab74c68ef9930d7aae113c0602853a546c",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          152,
+          24,
+          243,
+          471
+        ],
+        "paintedSHA256": "795e599dff2cf93ed6ff92cc0c174e8ea9b861f980969a9df461ae1314b460ee"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        247,
+        2,
+        249,
+        471
+      ],
+      "anchor": [
+        141,
+        468
+      ],
+      "provenance": {
+        "sourceFile": "ranger-e-q-gesture-original.png",
+        "sourceSHA256": "4fda898c376c28022c9f408a800275ab74c68ef9930d7aae113c0602853a546c",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          629,
+          24,
+          249,
+          471
+        ],
+        "paintedSHA256": "ee5e9849b46a5fe137617c51d03c161cffa98b357d47733fcf2a9513d3eb385d"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        237,
+        471
+      ],
+      "anchor": [
+        129,
+        468
+      ],
+      "provenance": {
+        "sourceFile": "ranger-e-q-gesture-original.png",
+        "sourceSHA256": "4fda898c376c28022c9f408a800275ab74c68ef9930d7aae113c0602853a546c",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1122,
+          24,
+          237,
+          471
+        ],
+        "paintedSHA256": "1a8b9843748a91e9b090ed708c02a618242b79e28c3827ea2247c283d7f57383"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        241,
+        2,
+        236,
+        473
+      ],
+      "anchor": [
+        129,
+        470
+      ],
+      "provenance": {
+        "sourceFile": "ranger-e-q-gesture-original.png",
+        "sourceSHA256": "4fda898c376c28022c9f408a800275ab74c68ef9930d7aae113c0602853a546c",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          161,
+          536,
+          236,
+          473
+        ],
+        "paintedSHA256": "a2a37b31f2a7b33a6901e1d4dc6f46276195b3272a07ba4fa7b8201534577732"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        234,
+        473
+      ],
+      "anchor": [
+        125,
+        470
+      ],
+      "provenance": {
+        "sourceFile": "ranger-e-q-gesture-original.png",
+        "sourceSHA256": "4fda898c376c28022c9f408a800275ab74c68ef9930d7aae113c0602853a546c",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          646,
+          536,
+          234,
+          473
+        ],
+        "paintedSHA256": "0a8304b794f18f28fb0b9367ab06cf2690765ed3c037e0d00f0f30fe69b3dbac"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        238,
+        2,
+        297,
+        473
+      ],
+      "anchor": [
+        131,
+        470
+      ],
+      "provenance": {
+        "sourceFile": "ranger-e-q-gesture-original.png",
+        "sourceSHA256": "4fda898c376c28022c9f408a800275ab74c68ef9930d7aae113c0602853a546c",
+        "sourceCell": [
+          1024,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1121,
+          536,
+          297,
+          473
+        ],
+        "paintedSHA256": "7a94e21f95849c8aa3a2da314835fe2d68dbf0acc3bf43bcd34b0f3b67c4dd32"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        296,
+        481
+      ],
+      "anchor": [
+        124,
+        478
+      ],
+      "provenance": {
+        "sourceFile": "ranger-e-q-recovery-original.png",
+        "sourceSHA256": "b7d88661d6df97139c25c575e2cf65cb19d10f492ba3102698218ce944ee7bd6",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          148,
+          14,
+          296,
+          481
+        ],
+        "paintedSHA256": "7af058842e120a590e372b161ed01ba123841e31f84e387a1d9dfbc0200cc5ae"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        300,
+        2,
+        235,
+        481
+      ],
+      "anchor": [
+        124,
+        478
+      ],
+      "provenance": {
+        "sourceFile": "ranger-e-q-recovery-original.png",
+        "sourceSHA256": "b7d88661d6df97139c25c575e2cf65cb19d10f492ba3102698218ce944ee7bd6",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          640,
+          14,
+          235,
+          481
+        ],
+        "paintedSHA256": "967cb6e74b8bad7a2d002e26dc782f069d058a143b262728be7deb83a8486cab"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        2,
+        2,
+        233,
+        482
+      ],
+      "anchor": [
+        126,
+        479
+      ],
+      "provenance": {
+        "sourceFile": "ranger-e-q-recovery-original.png",
+        "sourceSHA256": "b7d88661d6df97139c25c575e2cf65cb19d10f492ba3102698218ce944ee7bd6",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1131,
+          14,
+          233,
+          482
+        ],
+        "paintedSHA256": "b96c3ee7a930f9f8076743bb889d331f10c564d93eed49a8875a2b9490382da3"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        237,
+        2,
+        231,
+        483
+      ],
+      "anchor": [
+        121,
+        480
+      ],
+      "provenance": {
+        "sourceFile": "ranger-e-q-recovery-original.png",
+        "sourceSHA256": "b7d88661d6df97139c25c575e2cf65cb19d10f492ba3102698218ce944ee7bd6",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          152,
+          527,
+          231,
+          483
+        ],
+        "paintedSHA256": "ee1622905c1ebe494e219a2b0750c4570e577bdd0b4d6861aa0df48e4da7b1e8"
+      }
+    },
+    {
+      "page": 5,
+      "rect": [
+        2,
+        2,
+        234,
+        483
+      ],
+      "anchor": [
+        124,
+        480
+      ],
+      "provenance": {
+        "sourceFile": "ranger-e-q-recovery-original.png",
+        "sourceSHA256": "b7d88661d6df97139c25c575e2cf65cb19d10f492ba3102698218ce944ee7bd6",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          642,
+          527,
+          234,
+          483
+        ],
+        "paintedSHA256": "61eeafbd05d41a48ea37ecd5f8e74ffbabf752cbcab32c6d4000aa3b9c7a85ba"
+      }
+    },
+    {
+      "page": 5,
+      "rect": [
+        238,
+        2,
+        233,
+        483
+      ],
+      "anchor": [
+        125,
+        480
+      ],
+      "provenance": {
+        "sourceFile": "ranger-e-q-recovery-original.png",
+        "sourceSHA256": "b7d88661d6df97139c25c575e2cf65cb19d10f492ba3102698218ce944ee7bd6",
+        "sourceCell": [
+          1024,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1132,
+          527,
+          233,
+          483
+        ],
+        "paintedSHA256": "f98ceeb80cb31976f35e52820f9aaf93cb7d4ad2e62c37ae635dfa8b2ebafe0d"
+      }
+    }
+  ]
+}
