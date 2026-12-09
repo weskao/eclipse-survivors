@@ -314,6 +314,11 @@ target is in range remains the original behavior until the new bow-draw
 art is ready. Neutral idle can use the last deliberate travel heading
 without affecting player input, automatic aiming or the actual release.
 
+For the art queue, run `node scripts/es4-hero-canvas-inventory.mjs`.
+It enumerates all 384 exact slots and distinguishes missing, short, invalid,
+and full-length source candidates. This is a manifest inventory, not a
+pixel audit, registration check, player-visible playback count, or approval.
+
 For repeatable progress reports, the browser scripts emit
 `progress-evidence.json` beside their screenshots. Run
 `node scripts/es4-hero-canvas-progress.mjs "$(git rev-parse HEAD)" <evidence.json> …`

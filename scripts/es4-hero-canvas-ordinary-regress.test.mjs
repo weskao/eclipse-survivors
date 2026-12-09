@@ -34,11 +34,11 @@ test('includes the explicit shared West play without claiming an additional nati
   assert.match(nativeWest.manifest,/run-w/)
 })
 
-test('labels unimplemented ordinary runners and never substitutes a different hero or action', () => {
+test('dispatches each ordinary runner without substituting a different hero or action', () => {
   const cases = planOrdinaryCases([clip('wizard','idle','ne',8),clip('wizard','q','ne',12),
     clip('wizard','death','s',8),clip('wizard','victory','s',8),clip('ranger','basic','s',12),
     clip('knight','dash','n',6)])
-  assert.equal(cases.filter(x=>x.skip).length, 1)
+  assert.equal(cases.filter(x=>x.skip).length, 0)
   const dash = cases.find(e => e.action === 'dash')
   const death = cases.find(e => e.action === 'death')
   const basic = cases.find(e => e.action === 'basic')
@@ -159,4 +159,24 @@ test('Southwest Paladin basic uses the actual Standard expedition, not a staged 
   assert.equal(c.env.ES4_CANVAS_BASIC_HERO,'crimson-paladin')
   assert.equal(c.env.ES4_CANVAS_BASIC_DIRECTION,'sw')
   assert.match(c.script,/basic-browser\.mjs$/)
+})
+
+test('replays all committed victory directions on the ordinary exact-facing runner', () => {
+  const native = readCommittedClips().filter(({data}) => data.pose === 'victory')
+  const cases = planOrdinaryCases(native, { actions: ['victory'] })
+  const expected = {
+    'crimson-paladin': ['e','n','ne','nw','s','se','sw','w'],
+    knight: ['s'],
+  }
+  assert.equal(cases.length, native.length)
+  for (const [hero, headings] of Object.entries(expected)) {
+    for (const direction of headings) assert.ok(cases.some(c => c.hero === hero && c.direction === direction))
+  }
+  for (const c of cases) {
+    assert.equal(c.skip, undefined)
+    assert.equal(c.script, 'scripts/es4-hero-canvas-victory-browser.mjs')
+    assert.deepEqual(c.env, { ES4_CANVAS_VICTORY_HERO: c.hero, ES4_CANVAS_VICTORY_DIRECTION: c.direction })
+    assert.ok(c.manifest.endsWith('/' + c.hero + '/victory-' + c.direction + '/manifest.json'))
+    assert.ok(Number.isFinite(c.timeoutMs) && c.timeoutMs >= 600_000 && c.timeoutMs <= 900_000)
+  }
 })

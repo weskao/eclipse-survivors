@@ -2,7 +2,7 @@ import type { TerminalPose, TerminalReadiness } from './es4-hero-terminal-presen
 import type { HeroId } from '../types'
 import type { HeroAnimation } from './animation'
 import type { Ctx2D } from './ctx'
-import { nativeBasicPrepFrame, nativeBasicStrikeFrame } from './native-basic-clock'
+import { continuesNativeBasicPaint, nativeBasicPrepFrame, nativeBasicStrikeFrame } from './native-basic-clock'
 
 type ReviewPage = { file: string; width: number; height: number }
 type ReviewFrame = {
@@ -461,7 +461,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
   let currentHurt: { spec?: ClipSpec; accepted: boolean; phase: number } | undefined
   let currentDash: { spec?: ClipSpec; accepted: boolean; phase: number } | undefined
   let currentQ: { spec: ClipSpec; accepted: boolean; lastPhase: number } | undefined
-  let currentBasic: { spec: ClipSpec; stage: NativeBasicObservation['stage']; index: number; accepted: boolean } | undefined
+  let currentBasic: { spec: ClipSpec; stage: NativeBasicObservation['stage']; index: number; remaining: number; accepted: boolean } | undefined
 
   function cancel(previous: Selection | undefined): void {
     if (previous?.attempt) {
@@ -898,19 +898,18 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
       const ready = lane.attempt?.ready
       if (spec === matchingBasic && basic) {
         // Loading starts while the real target is in range, before prep. A
-        // cold start, retarget, movement, or skipped cel must not attach a
-        // different sword pose to the middle of an attack.
+        // cold start, retarget or movement must not attach a different
+        // body to the middle of an attack. An admitted sheet can survive
+        // a single unsampled cel inside the real frame interval.
         if (index === undefined) {
           currentBasic = undefined
           return false
         }
         const previous = currentBasic
         const start = basic.stage === 'prep' && index === 0 && (!previous || previous.index > 0 || previous.spec !== spec)
-        const continuous = previous?.accepted === true && previous.spec === spec &&
-          (previous.stage === basic.stage
-            ? index === previous.index || index === previous.index + 1
-            : previous.stage === 'prep' && previous.index === 3 && index === 4)
-        currentBasic = { spec, stage: basic.stage, index, accepted: ready !== undefined && (start || continuous) }
+        const paint = { stage: basic.stage, index, remaining: basic.remaining }
+        const continuous = previous?.accepted === true && previous.spec === spec && continuesNativeBasicPaint(previous, paint)
+        currentBasic = { spec, ...paint, accepted: ready !== undefined && (start || continuous) }
         if (!currentBasic.accepted) return false
       }
       if (index === undefined) return false

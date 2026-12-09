@@ -13,3 +13,13 @@ test('won’t credit a different-nearer enemy just because a farther enemy is al
 test('uses the real ordinary starting approach if no enemies are observed',()=> {
   assert.equal(basicApproach({...base,spacing:{range:115,targets:[]}},[1,0]),null)
 })
+
+test('does not mistake west from the feet for west from the firing hand',()=> {
+  const grips={left:{x:-32,y:-62},right:{x:32,y:-62}}
+  const frame=(y)=>({...base,spacing:{...base.spacing,targets:[target(-90,y)]}})
+  assert.deepEqual(basicApproach(frame(0),[-1,0]),{hold:true})
+  const correction=basicApproach(frame(0),[-1,0],grips)
+  assert.equal(correction.hold,false)
+  assert.ok(correction.direction[1]>0,'the hero must move south to line the hand up with the target')
+  assert.deepEqual(basicApproach(frame(-62),[-1,0],grips),{hold:true})
+})

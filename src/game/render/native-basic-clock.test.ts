@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { MAX_BATTLE_FRAME_STEP } from '../constants'
-import { NATIVE_BASIC_PREP_SECONDS, NATIVE_BASIC_STRIKE_SECONDS, nativeBasicPrepFrame, nativeBasicStrikeFrame, nativeBasicTiming } from './native-basic-clock'
+import { continuesNativeBasicPaint, NATIVE_BASIC_PREP_SECONDS, NATIVE_BASIC_STRIKE_SECONDS, nativeBasicPrepFrame, nativeBasicStrikeFrame, nativeBasicTiming } from './native-basic-clock'
 
 describe('a fully drawn basic timeline', () => {
   it('can show four prep cels and eight strike cels at every capped-tick alignment', () => {
@@ -41,4 +41,23 @@ describe('a fully drawn basic timeline', () => {
     expect(nativeBasicStrikeFrame(.29)).toBe(4)
     expect(nativeBasicStrikeFrame(.001)).toBe(11)
   })
+})
+
+it('keeps an already accepted action during a single missed paint at a real frame interval', () => {
+  expect(continuesNativeBasicPaint({stage:'prep', index:0, remaining:.0935},
+    {stage:'prep', index:2, remaining:.0605})).toBe(true)
+  expect(continuesNativeBasicPaint({stage:'prep', index:2, remaining:.032},
+    {stage:'strike', index:4, remaining:.29})).toBe(true)
+  expect(continuesNativeBasicPaint({stage:'strike', index:4, remaining:.269},
+    {stage:'strike', index:6, remaining:.238})).toBe(true)
+})
+it('never excuses long gaps, backwards time, missed release or a large jump', () => {
+  expect(continuesNativeBasicPaint({stage:'prep', index:0, remaining:.12},
+    {stage:'prep', index:2, remaining:.051})).toBe(false)
+  expect(continuesNativeBasicPaint({stage:'prep', index:0, remaining:.0935},
+    {stage:'prep', index:3, remaining:.0605})).toBe(false)
+  expect(continuesNativeBasicPaint({stage:'prep', index:3, remaining:.02},
+    {stage:'strike', index:5, remaining:.26})).toBe(false)
+  expect(continuesNativeBasicPaint({stage:'strike', index:6, remaining:.238},
+    {stage:'strike', index:7, remaining:.25})).toBe(false)
 })

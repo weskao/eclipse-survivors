@@ -61,8 +61,8 @@ try {
         await page.route('**/*', route => new URL(route.request().url()).origin === target.origin ? route.continue() : route.abort())
         page.on('pageerror', error => errors.push(error.message))
         await page.addInitScript(({ path, captureSwipe, projectileKind }) => {
-          const trace = { paints: [], swipes: [], releases: [], projectiles: [], trusted: false }
-          let previousTick, wasStriking = false
+          const trace = { paints: [], swipes: [], releases: [], projectiles: [], frames: [], trusted: false }
+          let previousTick, pose, wasStriking = false
           window.__ordinaryHeroBasic = trace
           function trusted(event) {
             if (!event.isTrusted || window.__test?.mode !== 'play') return
@@ -74,20 +74,22 @@ try {
           CanvasRenderingContext2D.prototype.drawImage = function (image, ...args) {
             const api = window.__test
             if (this.canvas.id === 'game' && api?.mode === 'play') {
-              const tick = api.frames, pose = api.heroVisualPose
+              const tick = api.frames
               if (tick !== previousTick) {
-                // attackAnimation is the ordinary combat-owned strike clock, not
-                // an inferred frame from the art. A Q cast never qualifies.
+                pose = api.heroVisualPose
+                // For ranged heroes the birth-time receipt is authoritative
+                // even when a second shot renews an unbroken strike flag.
+                // Never infer a ranged release merely from a painted cel.
                 const striking = api.attackAnimation && api.heroSpecialVisualDirection === undefined
-                if (striking && !wasStriking && previousTick !== undefined && tick === previousTick + 1) {
-                  trace.releases.push(tick)
+                if (previousTick !== undefined && tick === previousTick + 1) {
                   if (projectileKind) {
-                    for (const shot of api.heroCanvasBasicProjectiles ?? []) {
-                      if (shot.kind === projectileKind && Math.hypot(shot.vx, shot.vy) > 0)
-                        trace.projectiles.push({ tick, direction: shot.direction, kind: shot.kind })
-                    }
-                  }
+                    const actual = (api.heroCanvasBasicProjectiles ?? []).filter(shot =>
+                      shot.kind === projectileKind && Math.hypot(shot.vx, shot.vy) > 0)
+                    if (actual.length) trace.releases.push(tick)
+                    for (const shot of actual) trace.projectiles.push({ tick, direction: shot.direction, kind: shot.kind })
+                  } else if (striking && !wasStriking) trace.releases.push(tick)
                 }
+                if (trace.frames.length < 4800) trace.frames.push({ tick, time: api.time, pose, striking: !!striking })
                 wasStriking = striking
                 previousTick = tick
               }
@@ -129,12 +131,19 @@ try {
         const route = [105, 185, 240, 145, 65][attempt % 5]
         if (attempt >= 5) await page.waitForFunction(() => window.__test.mode !== 'play' || window.__test.time > 1.5)
         await walkAway(page, context, touch, route, step)
+        const firingOrigins = adaptiveFormation && hero === 'ranger' ? await page.evaluate(async () => {
+          const { getFiringOrigin } = await import('/src/game/weapon-geometry.ts')
+          return { left: getFiringOrigin('ranger', -1), right: getFiringOrigin('ranger', 1) }
+        }) : undefined
         const settleOrdinaryBearing=async()=>{
           if (!adaptiveFormation) return
           for (let hop=0;hop<6;hop++) {
             const sensed=await page.evaluate(()=>({mode:window.__test?.mode,position:window.__test?.position,spacing:window.__test?.heroCanvasSpacing}))
-            if (sensed.mode!=='play' || sensed.spacing?.pose==='attack') break
-            const plan=basicApproach(sensed,step)
+            if (sensed.mode!=='play') break
+            // A release in another octant is not the end of the approach.
+            // Move only when the nearest live target is still misaligned;
+            // basicApproach holds a correctly lined-up cast undisturbed.
+            const plan=basicApproach(sensed,step,firingOrigins)
             if (!plan || plan.hold) break
             await walkAway(page,context,touch,plan.distance,plan.direction.map(v=>-v))
           }
@@ -204,7 +213,7 @@ try {
           stage = 'real combat'
           after = await page.evaluate(() => window.__test.time)
         }
-        const { trusted, paints, swipes, releases, projectiles } = await page.evaluate(() => window.__ordinaryHeroBasic)
+        const { trusted, paints, swipes, releases, projectiles, frames } = await page.evaluate(() => window.__ordinaryHeroBasic)
         const trace = [], ticks = new Set()
         for (const { file, args, tick, pose } of paints) {
           assert.ok(!ticks.has(tick), 'Exactly one body per observed tick')
@@ -233,7 +242,7 @@ try {
         })
         const pass = trusted && complete !== null
         attempts.push({ trace, time: initial, trusted, pass, swipes: swipes.length,
-          aimedSwipes: requestedSwipes.length, swipeTrace: requestedSwipes, releases, projectiles, candidates })
+          aimedSwipes: requestedSwipes.length, swipeTrace: requestedSwipes, releases, projectiles, candidates, frames })
         if (pass) {
           await page.screenshot({ path: `${output}/${profile}.png` })
           passing = { trace: complete, distinctFrames: 12 }
