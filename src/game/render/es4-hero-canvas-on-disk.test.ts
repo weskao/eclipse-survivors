@@ -202,6 +202,7 @@ const basicPaths = [
   ['ranger', 'se', 1, 'src/assets/ranger.webp'],
   ['ranger', 's', 2, 'src/assets/ranger.webp'],
   ['ranger', 'sw', 3, 'src/assets/ranger.webp'],
+  ['ranger', 'nw', 5, 'src/assets/ranger.webp'],
   ['ranger', 'n', 6, 'src/assets/ranger.webp'],
   ['shadowblade', 'e', 0, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
   ['wizard', 's', 2, 'src/assets/wizard.webp'],
