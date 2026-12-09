@@ -1,0 +1,121 @@
+{
+  "heroId": "ranger",
+  "pose": "idle",
+  "direction": 3,
+  "scale": 0.293,
+  "referenceSha256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/ranger/idle-sw/sources/ranger-sw-idle-original.png",
+      "sha256": "731ccfac2b95a67c75968764ecb51004e1fab90f80340cccc2f6413caaba2504"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        384,
+        512
+      ],
+      "anchor": [
+        202,
+        486
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        384,
+        0,
+        384,
+        512
+      ],
+      "anchor": [
+        202,
+        486
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        768,
+        0,
+        384,
+        512
+      ],
+      "anchor": [
+        202,
+        486
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1152,
+        0,
+        384,
+        512
+      ],
+      "anchor": [
+        202,
+        486
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        512,
+        384,
+        512
+      ],
+      "anchor": [
+        202,
+        486
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        384,
+        512,
+        384,
+        512
+      ],
+      "anchor": [
+        202,
+        486
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        768,
+        512,
+        384,
+        512
+      ],
+      "anchor": [
+        202,
+        486
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1152,
+        512,
+        384,
+        512
+      ],
+      "anchor": [
+        202,
+        486
+      ]
+    }
+  ],
+  "outerAlphaFloor": 8,
+  "pageGutter": 2
+}

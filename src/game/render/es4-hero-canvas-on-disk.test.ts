@@ -10,6 +10,7 @@ const roster = ['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 
 const runners = ['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'] as const
 const paths = [
   ['ranger', 'idle', 'se', 1, 8] as const,
+  ['ranger', 'idle', 'sw', 3, 8] as const,
   ['ranger', 'idle', 'ne', 7, 8] as const,
   ['ranger', 'idle', 'nw', 5, 8] as const,
   ['ranger', 'run', 'w', 4, 10] as const,
