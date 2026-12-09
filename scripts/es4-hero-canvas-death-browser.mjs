@@ -4,6 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { checkoutStamp, hasVisibleTerminalAction, proveCanvasCheckout, proveCanvasSource, terminalControlBox } from './es4-hero-canvas-evidence.mjs'
 import { boundedBrowserOperation, browserDeadlineReceipt } from './es4-hero-canvas-browser-deadline.mjs'
+import { activeNativeJoystickBox, sampleTerminalJoystick } from './es4-hero-canvas-joystick-diagnostic.mjs'
 import { observedTerminalLane } from './es4-hero-canvas-terminal-lane.mjs'
 import { plainBattleUrl } from './es4-hero-canvas-ordinary-regress.mjs'
 import { awaitArmedChoice } from './es4-hero-canvas-basic-reward.mjs'
@@ -203,7 +204,8 @@ try {
           .map(n=>({className:String(n.className),text:n.textContent?.trim().slice(0,170)})),
         visibility:document.visibilityState,
       })), 3_000).catch(() => undefined)
-      results.push({ profile, pass: false, error: String(e), stall: browserDeadlineReceipt(e), observed, errors })
+      results.push({ profile, pass: false, error: String(e), stall: browserDeadlineReceipt(e), observed,
+        joystickAtMissingBox: e?.joystickAtMissingBox, joystickDiagnosticError: e?.joystickDiagnosticError, errors })
     } finally {
       if (ctx) await browserCall('close browser context', () => ctx.close(), 8_000).catch(error => {
         const result = results.at(-1)
@@ -249,13 +251,27 @@ async function approachThreat(page, ctx, touch, press, requested) {
         !document.querySelector('[data-testid="es2-stick"]'))
     try {
       if (session && keys.length) {
-        const box = await terminalControlBox(
-          () => page.getByTestId('es2-stick').boundingBox({ timeout: 1500 }),
-          () => page.evaluate(() => ({
-            mode: window.__test?.mode,
-            worldChoice: !!document.querySelector('.world-event-panel,.relic-rewards'),
-          })),
-        )
+        let box
+        try {
+          box = await terminalControlBox(
+            () => page.getByTestId('es2-stick').boundingBox({ timeout: 1500 }),
+            () => page.evaluate(() => ({
+              mode: window.__test?.mode,
+              worldChoice: !!document.querySelector('.world-event-panel,.relic-rewards'),
+            })),
+          )
+        } catch (error) {
+          // Recover only the exact live pad's geometry, not the touch or
+          // evidence. Native CDP and trusted-input gates are unchanged.
+          if (error instanceof Error && Object.isExtensible(error)) {
+            try {
+              error.joystickAtMissingBox = await browserCall('read missing mobile joystick',
+                () => page.evaluate(sampleTerminalJoystick), 3_000)
+            } catch (diagnosticError) { error.joystickDiagnosticError = String(diagnosticError) }
+          }
+          if (error?.name === 'TimeoutError') box = activeNativeJoystickBox(error.joystickAtMissingBox)
+          if (!box) throw error
+        }
         if (box === null) return
         const n = Math.hypot(dx, dy)
         const x = box.x + box.width * .5, y = box.y + box.height * .5

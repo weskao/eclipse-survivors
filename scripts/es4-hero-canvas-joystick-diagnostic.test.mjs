@@ -1,0 +1,78 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { runInNewContext } from 'node:vm'
+import { activeNativeJoystickBox, sampleTerminalJoystick } from './es4-hero-canvas-joystick-diagnostic.mjs'
+
+function sample({ state = 'play', active = true, present = true, hitsPad = true, overlay = false } = {}) {
+  const rect = { x: 12, y: 720, left: 12, top: 720, width: 122, height: 122 }
+  const zero = { x: 0, y: 0, left: 0, top: 0, width: 0, height: 0 }
+  const parent = {
+    dataset: { active: String(active), retain: 'false' },
+    getAttribute: k => k === 'aria-hidden' ? String(!active) : null,
+  }
+  const child = { tagName: 'DIV', id: '', getAttribute: () => 'es2-stick-knob' }
+  const pad = {
+    getBoundingClientRect: () => active ? rect : zero,
+    isConnected: true,
+    parentElement: parent,
+    contains: target => target === child,
+    getAttribute: () => 'es2-stick',
+  }
+  const modal = { tagName: 'SECTION', id: 'level-overlay', getAttribute: () => 'es2-dialog',
+    getBoundingClientRect: () => rect }
+  const document = {
+    visibilityState: 'visible',
+    querySelectorAll: selector => selector === '[data-testid="es2-stick"]' ? (present ? [pad] : [])
+      : (overlay && selector === '[role="dialog"]' ? [modal] : []),
+    elementFromPoint: () => hitsPad ? child : modal,
+  }
+  const getComputedStyle = node => node === parent
+    ? { display: active ? 'grid' : 'none', opacity: '1', visibility: 'visible', pointerEvents: 'none' }
+    : { display: 'block', opacity: '1', visibility: 'visible', pointerEvents: 'auto' }
+  const window = { innerWidth: 402, innerHeight: 874, visualViewport: { width: 402, height: 874, scale: 1 },
+    __test: { mode: state, time: 11.75, frames: 503 } }
+  const raw = runInNewContext('(' + sampleTerminalJoystick + ')()', {
+    document, window, getComputedStyle,
+    navigator: { maxTouchPoints: 1 }, matchMedia: query => ({ matches: query.includes('coarse') }),
+  })
+  return JSON.parse(JSON.stringify(raw))
+}
+
+test('snapshot reads the exact pad at the ordinary native contact point', () => {
+  const shot = sample()
+  assert.equal(shot.mode, 'play')
+  assert.equal(shot.tick, 503)
+  assert.equal(shot.pointerCoarse, true)
+  assert.equal(shot.pads[0].controls.active, 'true')
+  assert.deepEqual(shot.pads[0].center, { x: 73, y: 781, inViewport: true })
+  assert.equal(shot.pads[0].centerHit.hitsPad, true)
+  assert.equal(shot.pads[0].centerHit.target.class, 'es2-stick-knob')
+})
+
+test('present but display-hidden is distinguishable from no pad', () => {
+  const hidden = sample({ active: false })
+  assert.equal(hidden.pads[0].controls.display, 'none')
+  assert.equal(hidden.pads[0].controls.ariaHidden, 'true')
+  assert.equal(hidden.pads[0].box.width, 0)
+  assert.equal(hidden.pads[0].centerHit.hitsPad, false)
+  assert.deepEqual(sample({ present: false }).pads, [])
+})
+
+test('a visible covering overlay is recorded, never treated as a legal target', () => {
+  const covered = sample({ hitsPad: false, overlay: true })
+  assert.equal(covered.pads[0].box.width, 122)
+  assert.equal(covered.pads[0].centerHit.hitsPad, false)
+  assert.equal(covered.pads[0].centerHit.target.id, 'level-overlay')
+  assert.deepEqual(covered.visibleOverlays, ['dialog'])
+})
+
+test('recovers a verified native pad box but rejects unsafe or ambiguous snapshots', () => {
+  const live = sample()
+  assert.deepEqual(activeNativeJoystickBox(live), live.pads[0].box)
+  assert.equal(activeNativeJoystickBox(sample({hitsPad:false,overlay:true})), null)
+  assert.equal(activeNativeJoystickBox(sample({state:'level'})), null)
+  assert.equal(activeNativeJoystickBox(sample({active:false})), null)
+  assert.equal(activeNativeJoystickBox({...live, pads:[...live.pads,...live.pads]}), null)
+  assert.equal(activeNativeJoystickBox({...live, pointerCoarse:false}), null)
+  assert.equal(activeNativeJoystickBox({...live, viewport:{...live.viewport,visual:{scale:1.2}}}), null)
+})
