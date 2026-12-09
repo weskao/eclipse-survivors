@@ -56,8 +56,10 @@ To check the pairing before reviewing the numbers, save the full reports as
 node scripts/es4-phone-perf-compare.mjs baseline.json candidate.json
 ```
 
-To test both the rig and Pixi with **three runs on the same phone**, use the
-same Network URL and add these queries:
+A valid A/B pair is the **rig timing evidence**. C is optional for the separate
+[Pixi weather check](pixi-scene-preview.md); a missing or rejected C does not
+invalidate A/B. To collect both comparisons on the same phone, use the same
+Network URL and add these queries:
 
 | Run | Query |
 |---|---|
@@ -95,6 +97,14 @@ A → B requires verified Pixi-off counters and matching backing size and biome
 in both files, plus a matching original-to-native enemy draw. The two simpler
 URLs above measure the same full DEV rig switch without the additional Pixi
 counters.
+
+If optional C is rejected, check `pixiComparison` before recording again:
+
+| `pixiPasses` / `canvasFallbacks` | What to check |
+|---|---|
+| 0 / 0 | No Pixi or fallback submission was counted. Confirm the C query and effective in-game settings. Reduced Motion and Low graphics (including Auto resolving to Low) can intentionally skip this weather pass. Keep those results as settings/fallback checks, not Pixi timing. |
+| 0 / positive | The renderer attempted the scene but drew Canvas fallback only. Check actual `backingSize`, WebGL availability or loss, and renderer initialization before repeating. Raw phone DPR is not backing size. |
+| positive / positive | Keep the mixed result. If measuring steady Pixi separately, return to the lobby and try a warm C in the same tab without reloading. Reuse B only if the workload and settings still match. |
 
 Positive deltas mean longer callback intervals or more gaps in the candidate.
 `nativePaired` lists only kinds submitted as original in the baseline and native
