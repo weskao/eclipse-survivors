@@ -218,6 +218,7 @@ const terminalPaths = [
   ['ranger', 'death', 'se', 1, 'src/assets/ranger.webp'] as const,
   ['ranger', 'death', 'ne', 7, 'src/assets/ranger.webp'] as const,
   ['ranger', 'death', 'n', 6, 'src/assets/ranger.webp'] as const,
+  ['ranger', 'death', 'nw', 5, 'src/assets/ranger.webp'] as const,
   ['crimson-paladin', 'death', 'ne', 7, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
   ['crimson-paladin', 'death', 'nw', 5, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
   ['crimson-paladin', 'death', 'n', 6, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
@@ -269,6 +270,15 @@ describe('authored Canvas Battle source manifests', () => {
     const firstDefeatHeight = defeat.frames[0].anchor[1] * defeat.scale
     expect(Math.abs(firstIdleHeight - firstDefeatHeight)).toBeLessThanOrEqual(4)
     expect(defeat.frames[7].anchor[1] * defeat.scale).toBeLessThan(firstDefeatHeight * 0.7)
+  })
+
+  it('grounds the Northwest Ranger defeat at the corresponding native standing height', () => {
+    const root = 'docs/art-review/es4-hero-canvas/ranger/'
+    const idle = JSON.parse(readFileSync(root + 'idle-nw/manifest.json', 'utf8'))
+    const defeat = JSON.parse(readFileSync(root + 'death-nw/manifest.json', 'utf8'))
+    const standing = defeat.frames[0].anchor[1] * defeat.scale
+    expect(Math.abs(standing - idle.frames[0].anchor[1] * idle.scale)).toBeLessThanOrEqual(4)
+    expect(defeat.frames[7].anchor[1] * defeat.scale).toBeLessThan(standing * .55)
   })
 
   it('paints the Southeast Ranger empty-bow release on the exact contact cel', () => {
