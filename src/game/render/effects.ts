@@ -152,7 +152,8 @@ export function drawHeroAuras(ctx: Ctx2D, s: GameState, hero: Hero, ox: number, 
     ctx.beginPath(); ctx.ellipse(hero.x + ox, hero.y + oy - 14, 62 + shield * 4, 24 + shield * 2, 0, 0, TAU); ctx.stroke()
     ctx.restore()
   }
-  if (hero.levelAnim > 0) {
+  // The combat clock stops at settlement. Do not freeze a level-up banner over the terminal pose.
+  if (s.mode !== 'result' && hero.levelAnim > 0) {
     const t = hero.levelAnim
     ctx.save(); ctx.globalAlpha = t * 0.9
     softGlow(ctx, hero.x + ox, hero.y + oy - 30, 120, '#fff2b4', t * 0.45)
@@ -468,6 +469,8 @@ function numberTier(z: NumberFx): NumberTier {
 }
 
 export function drawNumbers(ctx: Ctx2D, s: GameState, ox: number, oy: number, reducedMotion = false): void {
+  // Settlement stops the expiry clock; keep the terminal body readable without changing combat state.
+  if (s.mode === 'result') return
   // Three bounded passes: normal, important outgoing, incoming. No sort or temporary list.
   for (let tier = 0; tier < 3; tier++) {
     let budget = tier === 0 ? 32 : tier === 1 ? 12 : 4

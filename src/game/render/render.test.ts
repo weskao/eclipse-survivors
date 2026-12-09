@@ -341,6 +341,32 @@ describe('drawFrame', () => {
   })
 
 
+  it.each([0, 35])('leaves the settled hero readable at %i HP without clearing combat state', (settledHp) => {
+    const s = busyState()
+    const assets = createRenderAssets(fakeArtwork(true), fakeCanvasFactory().make)
+    const drawnLabels = (): string[] => {
+      const frame = createFakeCtx()
+      const labels: string[] = []
+      frame.ctx.strokeText = label => { labels.push(label) }
+      drawFrame(frame.ctx, s, 1, assets)
+      expect(frame.drawn).toContain(assets.art.knight)
+      return labels
+    }
+    s.mode = 'play'
+    const active = drawnLabels()
+    expect(active).toContain('42')
+    const levelCaption = active.find(label => /LEVEL UP|升級/.test(label))
+    expect(levelCaption).toBeDefined()
+
+    s.mode = 'result'
+    s.hero!.hp = settledHp
+    const combat = { hp: s.hero!.hp, levelAnim: s.hero!.levelAnim, numbers: structuredClone(s.numberFx), time: s.time }
+    const result = drawnLabels()
+    expect(result).not.toContain('42')
+    expect(result).not.toContain(levelCaption)
+    expect({ hp: s.hero!.hp, levelAnim: s.hero!.levelAnim, numbers: s.numberFx, time: s.time }).toEqual(combat)
+  })
+
   it('hides floating damage numbers under the visual policy without suppressing the battlefield', () => {
     const s = busyState()
     s.hero!.levelAnim = 0
