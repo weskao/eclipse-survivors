@@ -4,7 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { basicApproach } from './es4-hero-canvas-basic-approach.mjs'
 import { awaitArmedChoice } from './es4-hero-canvas-basic-reward.mjs'
 import { chromium } from 'playwright'
-import { checkoutStamp, hasContinuousAction, proveCanvasSource, requireLoopback } from './es4-hero-canvas-evidence.mjs'
+import { checkoutStamp, findContinuousAction, proveCanvasSource, requireLoopback } from './es4-hero-canvas-evidence.mjs'
 
 const target = new URL(process.env.PREVIEW_URL ?? 'http://127.0.0.1:5173/')
 requireLoopback(target)
@@ -222,24 +222,21 @@ try {
           trace.push({ tick, index })
         }
         const requestedSwipes = swipes.filter(s => ((Math.round(s.angle / (Math.PI/4)) % 8) + 8) % 8 === direction)
-        const complete = trace.some((sample, i) => sample.index === 0 && trace.slice(i, i + 40).some((end, j) => {
-          if (end.index !== 11) return false
-          const cycle = trace.slice(i, i + j + 1)
+        const complete = findContinuousAction(trace, 12, cycle => {
           const contact = cycle.find(p => p.index === 4)
           if (!contact || !releases.includes(contact.tick)) return false
           if (projectileKind && !projectiles.some(shot =>
             shot.tick === contact.tick && shot.kind === projectileKind && shot.direction === direction)) return false
           const match = requestedSwipes.find(s => s.tick === contact.tick && s.alpha > .90)
-          const contactDraw = hero !== 'knight' || (match && !requestedSwipes.some(
+          return hero !== 'knight' || (match && !requestedSwipes.some(
             s => s.tick === match.tick - 1 && s.alpha <= match.alpha && s.alpha > .9))
-          return new Set(cycle.map(p => p.index)).size === 12 && hasContinuousAction(cycle, 12) && contactDraw
-        }))
-        const pass = trusted && complete
+        })
+        const pass = trusted && complete !== null
         attempts.push({ trace, time: initial, trusted, pass, swipes: swipes.length,
           aimedSwipes: requestedSwipes.length, swipeTrace: requestedSwipes, releases, projectiles, candidates })
         if (pass) {
           await page.screenshot({ path: `${output}/${profile}.png` })
-          passing = { trace, distinctFrames: 12 }
+          passing = { trace: complete, distinctFrames: 12 }
         }
       } catch (error) {
         const observed=await page?.evaluate(() => ({
