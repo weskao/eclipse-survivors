@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { checkoutStamp, hasVisibleTerminalAction, proveCanvasCheckout, proveCanvasSource, terminalControlBox } from './es4-hero-canvas-evidence.mjs'
+import { boundedBrowserOperation, browserDeadlineReceipt } from './es4-hero-canvas-browser-deadline.mjs'
 import { observedTerminalLane } from './es4-hero-canvas-terminal-lane.mjs'
 import { plainBattleUrl } from './es4-hero-canvas-ordinary-regress.mjs'
 import { awaitArmedChoice } from './es4-hero-canvas-basic-reward.mjs'
@@ -47,16 +48,19 @@ const browser = await chromium.launch({
   headless: true,
 })
 const results = []
+const browserCall = (phase, task, ms = 15_000) => boundedBrowserOperation(phase, task, ms)
+let browserCleanupError
 try {
   for (const touch of profiles) {
     const profile = touch ? 'portrait' : 'desktop'
-    const ctx = await browser.newContext({
-      viewport: touch ? { width: 402, height: 874 } : { width: 1200, height: 800 },
-      isMobile: touch, hasTouch: touch, deviceScaleFactor: touch ? 3 : 1,
-    })
-    const page = await ctx.newPage()
+    let ctx, page
     const errors = []
     try {
+      ctx = await browserCall('open browser context', () => browser.newContext({
+        viewport: touch ? { width: 402, height: 874 } : { width: 1200, height: 800 },
+        isMobile: touch, hasTouch: touch, deviceScaleFactor: touch ? 3 : 1,
+      }))
+      page = await browserCall('open browser page', () => ctx.newPage())
       page.on('pageerror', e => errors.push(e.message))
       await page.route('**/*', route => new URL(route.request().url()).origin === target.origin
         ? route.continue() : route.abort())
@@ -142,10 +146,12 @@ try {
       await press(card)
       assert.equal(await card.getAttribute('aria-pressed'), 'true')
       await press(start)
-      await page.waitForFunction(() => window.__test?.mode === 'play')
-      await approachThreat(page, ctx, touch, press, vector)
-      await page.waitForFunction(() => window.__terminalCanvasEvidence.revealTick !== null, null, { timeout: 18000 })
-      const proof = await page.evaluate(() => window.__terminalCanvasEvidence)
+      await browserCall('wait for ordinary Battle entry', () =>
+          page.waitForFunction(() => window.__test?.mode === 'play', null, { timeout: 14_000 }))
+      await browserCall('drive ordinary Battle to lethal contact', () => approachThreat(page, ctx, touch, press, vector), 150_000)
+      await browserCall('wait for the visible Results transition', () =>
+          page.waitForFunction(() => window.__terminalCanvasEvidence.revealTick !== null, null, { timeout: 18_000 }), 20_000)
+      const proof = await browserCall('read terminal Canvas evidence', () => page.evaluate(() => window.__terminalCanvasEvidence))
       assert.equal(proof.settledHp, 0, 'A real loss must have depleted the original health')
       assert.equal(proof.pose, 'death')
       if(!observeActual) assert.equal(proof.settledFacing?.direction, facing, 'Real settlement must use the requested facing')
@@ -186,35 +192,41 @@ try {
         assert.ok(hasVisibleTerminalAction(pixels, 8, proof.revealTick), 'All eight visible death cels must precede results')
       }
       assert.deepEqual(errors, [])
-      await page.screenshot({ path: `${output}/${profile}-result.png` })
+      await browserCall('save terminal screenshot', () => page.screenshot({ path: `${output}/${profile}-result.png`, timeout: 10_000 }))
       results.push({ profile, pass: true, baseline, outcomeTick: proof.outcomeTick, dialogTick: proof.revealTick,
         lastLiving, settledFacing: proof.settledFacing, direction: actualDirection,
         manifestSHA256: resultSource?.manifestSHA256, drawCount: proof.paints.length, pixels })
     } catch (e) {
-      const observed = await page.evaluate(() => ({
+      const observed = page && await browserCall('read failure snapshot', () => page.evaluate(() => ({
         mode: window.__test?.mode, hp: window.__test?.hp, time: window.__test?.time, evidence: window.__terminalCanvasEvidence,
         dialogs:[...document.querySelectorAll('[role="dialog"]')].filter(n=>n.getBoundingClientRect().width)
           .map(n=>({className:String(n.className),text:n.textContent?.trim().slice(0,170)})),
         visibility:document.visibilityState,
-      })).catch(() => undefined)
-      results.push({ profile, pass: false, error: String(e), observed, errors })
-    } finally { await ctx.close() }
+      })), 3_000).catch(() => undefined)
+      results.push({ profile, pass: false, error: String(e), stall: browserDeadlineReceipt(e), observed, errors })
+    } finally {
+      if (ctx) await browserCall('close browser context', () => ctx.close(), 8_000).catch(error => {
+        const result = results.at(-1)
+        if (result?.profile === profile) Object.assign(result, { pass: false, cleanupError: String(error) })
+      })
+    }
     console.log(JSON.stringify(results.at(-1)))
   }
 } finally {
-  await browser.close()
-  await writeFile(`${output}/report.json`, JSON.stringify({ ...checkout, hero, direction, baseline, results }, null, 2) + '\n')
+  await browserCall('close browser', () => browser.close(), 8_000).catch(error => { browserCleanupError = String(error) })
+  await writeFile(`${output}/report.json`, JSON.stringify({ ...checkout, hero, direction, baseline, browserCleanupError, results }, null, 2) + '\n')
   // The stock fallback sanity check is expressly ineligible for coverage.
   if (!baseline) {
     const records = results.map(r => ({
       ...checkout, scene: 'battle-canvas', route: 'ordinary', hero, direction: r.direction??direction, action: 'death', profile: r.profile,
-      pass: r.pass, wholeFrame: r.pass, controlsVerified: r.pass, sourceVerified: r.pass,
+      pass: r.pass && !browserCleanupError, wholeFrame: r.pass, controlsVerified: r.pass, sourceVerified: r.pass,
       continuousAction: r.pass, distinctFrames: new Set(r.pixels?.map(p => p.index)).size,
       manifestSHA256: r.manifestSHA256,
     }))
     await writeFile(`${output}/progress-evidence.json`, JSON.stringify(records, null, 2) + '\n')
   }
 }
+if (browserCleanupError) process.exit(1) // Receipts were written above; do not wait on a wedged CDP pipe.
 process.exitCode = results.length === profiles.length && results.every(x => x.pass) ? 0 : 1
 
 async function approachThreat(page, ctx, touch, press, requested) {

@@ -9,6 +9,7 @@ import { openVictoryReceipts } from './es4-hero-canvas-victory-receipts.mjs'
 import { chooseTelegraphDodge } from './es4-hero-canvas-victory-dodge.mjs'
 import { paladinBossOpening } from './es4-hero-canvas-victory-boss-window.mjs'
 import { observedTerminalLane } from './es4-hero-canvas-terminal-lane.mjs'
+import { boundedBrowserOperation, browserDeadlineReceipt } from './es4-hero-canvas-browser-deadline.mjs'
 import { plainBattleUrl } from './es4-hero-canvas-ordinary-regress.mjs'
 
 import { chooseClearSteering, mayRetryVictory, octants, rankVictoryUpgrade, traceEncounterStep, shouldUseKnightDefensiveQ, shouldUsePaladinDefensiveQ, rankPaladinBattleUpgrade, sampleFinishTargets } from './es4-hero-canvas-victory-approach.mjs'
@@ -60,18 +61,21 @@ const browser = await chromium.launch({
 })
 const results = []
 const attempts = []
+const browserCall = (phase, call, timeoutMs = 15_000) => boundedBrowserOperation(phase, call, timeoutMs)
+let browserCleanupError
 try {
   for (const touch of profiles) {
     const profile = touch ? 'portrait' : 'desktop'
     for (let attempt = 1; attempt <= 2; attempt++) {
-      let result
-      const ctx = await browser.newContext({
-        viewport: touch ? { width: 402, height: 874 } : { width: 1200, height: 800 },
-        isMobile: touch, hasTouch: touch, deviceScaleFactor: touch ? 3 : 1,
-      })
-      const page = await ctx.newPage()
+      let result, ctx, page
       const errors = []
       try {
+        ctx = await browserCall('open browser context', () => browser.newContext({
+          viewport: touch ? { width: 402, height: 874 } : { width: 1200, height: 800 },
+          isMobile: touch, hasTouch: touch, deviceScaleFactor: touch ? 3 : 1,
+        }))
+        page = await browserCall('open browser page', () => ctx.newPage())
+        page.setDefaultTimeout(30_000)
         page.on('pageerror', e => errors.push(e.message))
         await page.route('**/*', route => new URL(route.request().url()).origin === target.origin
           ? route.continue() : route.abort())
@@ -191,10 +195,13 @@ try {
         await press(card)
         assert.equal(await card.getAttribute('aria-pressed'), 'true')
         await press(start)
-        await page.waitForFunction(() => window.__test?.mode === 'play')
+        await browserCall('wait for ordinary Battle entry', () =>
+          page.waitForFunction(() => window.__test?.mode === 'play', null, { timeout: 14_000 }))
         await playForActualWin(page, ctx, touch, press, vector)
-        await page.waitForFunction(() => window.__terminalCanvasEvidence.revealTick !== null, null, { timeout: 18000 })
-        const proof = await page.evaluate(() => window.__terminalCanvasEvidence)
+        await browserCall('wait for the visible Results transition', () =>
+          page.waitForFunction(() => window.__terminalCanvasEvidence.revealTick !== null, null, { timeout: 18_000 }), 20_000)
+        const proof = await browserCall('read terminal Canvas evidence', () =>
+          page.evaluate(() => window.__terminalCanvasEvidence))
         assert.ok(proof.settledHp > 0, 'A real clear leaves the ordinary hero alive')
         await page.locator('[data-es2-victory-celebration]').waitFor({ state: 'attached', timeout: 4000 })
         assert.equal(proof.pose, 'victory')
@@ -236,36 +243,48 @@ try {
           assert.ok(hasVisibleTerminalAction(pixels, 8, proof.revealTick), 'All eight visible victory cels must precede results')
         }
         assert.deepEqual(errors, [])
-        await page.screenshot({ path: `${output}/${profile}-${attempt}-result.png` })
+        await browserCall('save terminal screenshot', () =>
+          page.screenshot({ path: `${output}/${profile}-${attempt}-result.png`, timeout: 10_000 }))
         result = { profile, attempt, pass: true, baseline, outcomeTick: proof.outcomeTick, dialogTick: proof.revealTick,
           lastLiving, settledFacing: proof.settledFacing, direction: actualDirection,
           manifestSHA256: resultSource?.manifestSHA256, drawCount: proof.paints.length, decodes: proof.decodes, pixels }
       } catch (e) {
-        const observed = await page.evaluate(() => ({
+        let diagnosticError
+        const observed = page && await browserCall('read failure snapshot', () => page.evaluate(() => ({
           mode: window.__test?.mode, hp: window.__test?.hp, time: window.__test?.time, evidence: window.__terminalCanvasEvidence,
           dialogs:[...document.querySelectorAll('[role="dialog"], .relic-rewards, .world-event-panel, [data-testid="es2-stick"]')]
             .filter(n=>n.getBoundingClientRect().width).map(n=>({className:String(n.className),text:n.textContent?.trim().slice(0,170)})),
           buttons:[...document.querySelectorAll('button')].filter(n=>n.getBoundingClientRect().width&&!n.disabled)
             .slice(-24).map(n=>({title:n.getAttribute('aria-label')??n.title??'',text:n.textContent?.trim().slice(0,85),role:n.dataset.testid})),
           visibility:document.visibilityState,
-        })).catch(() => undefined)
-        result = { profile, attempt, pass: false, baseline, error: String(e), observed, errors }
+        })), 3_000).catch(snapshotError => { diagnosticError = String(snapshotError) })
+        result = { profile, attempt, pass: false, baseline, error: String(e),
+          stall: browserDeadlineReceipt(e), diagnosticError, observed, errors }
       } finally {
-        try { if (result) await receipts.save(result) }
-        finally { await ctx.close() }
+        if (ctx) {
+          await browserCall('close failed or finished browser context', () => ctx.close(), 8_000)
+            .catch(error => {
+              result = { ...result, pass: false, error: result?.error ?? String(error),
+                cleanupError: String(error), stall: result?.stall ?? browserDeadlineReceipt(error) }
+            })
+        }
+        if (result) await receipts.save(result)
       }
       attempts.push(result)
       console.log(JSON.stringify(result))
-      if (!result.pass && mayRetryVictory(result.observed, facing, errors, attempt, baseline)) continue
+      if (!result.pass && !result.stall && !result.diagnosticError && !result.cleanupError &&
+          mayRetryVictory(result.observed, facing, errors, attempt, baseline)) continue
       results.push(result)
       break
     }
   }
 } finally {
-  await browser.close()
-  await writeFile(`${output}/report.json`, JSON.stringify({ ...checkout, hero, direction, baseline, suiteComplete: results.length === profiles.length, results, attempts }, null, 2) + '\n')
+  await browserCall('close browser after victory suite', () => browser.close(), 8_000)
+    .catch(error => { browserCleanupError = String(error) })
+  await writeFile(`${output}/report.json`, JSON.stringify({ ...checkout, hero, direction, baseline,
+    suiteComplete: !browserCleanupError && results.length === profiles.length, browserCleanupError, results, attempts }, null, 2) + '\n')
   // The stock fallback sanity check is expressly ineligible for coverage.
-  if (!baseline && results.length === profiles.length && results.every(r => r.pass)) {
+  if (!baseline && !browserCleanupError && results.length === profiles.length && results.every(r => r.pass)) {
     const records = results.map(r => ({
       ...checkout, scene: 'battle-canvas', route: 'ordinary', hero, direction: r.direction??direction, action: 'victory', profile: r.profile,
       pass: r.pass, wholeFrame: r.pass, controlsVerified: r.pass, sourceVerified: r.pass,
@@ -275,27 +294,31 @@ try {
     await writeFile(`${output}/progress-evidence.json`, JSON.stringify(records, null, 2) + '\n')
   }
 }
+// Write the receipt before exiting: a stalled connection can otherwise keep
+// Node's handles open even after a failed browser.close().
+if (browserCleanupError) process.exit(1)
 process.exitCode = results.length === profiles.length && results.every(x => x.pass) ? 0 : 1
 
 async function playForActualWin(page, ctx, touch, press, desired) {
   // Live DOM read and normal Playwright keyboard/native CDP touch only.
   // The environment, cooldown, real rewards, HP and outcome are not modified.
-  const channel = touch ? await ctx.newCDPSession(page) : null
+  const channel = touch ? await browserCall('open touch input channel', () => ctx.newCDPSession(page)) : null
   const dashButton = page.getByTestId('es2-dash')
   const keys = new Set()
   let engaged = false, lastDash = -5, lastQ = -3, lastLog = -10, previous
   let lastBossSeen, lastMeasuredBossHP, lastFinishLog = -10, lastRefugeLog = -10
   let warningSince = null, visibleCue = null
-  let lastEncounterFrame, lastEncounterInput
-  const blocked = () => page.evaluate(() => window.__test?.mode !== 'play' ||
-    !!document.querySelector('.world-event-panel,.relic-rewards') || !document.querySelector('[data-testid="es2-stick"]'))
+  let lastEncounterFrame, lastEncounterInput, inputError
+  const blocked = () => browserCall('read interrupted controls', () =>
+    page.evaluate(() => window.__test?.mode !== 'play' ||
+      !!document.querySelector('.world-event-panel,.relic-rewards') || !document.querySelector('[data-testid="es2-stick"]')))
   async function release() {
     if (engaged && channel) {
       engaged = false
-      try { await channel.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]}) }
+      try { await browserCall('release touch input', () => channel.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})) }
       catch (e) { if (!/Must send a TouchStart first/.test(String(e)) || !await blocked()) throw e }
     }
-    for (const key of keys) await page.keyboard.up(key)
+    for (const key of keys) await browserCall('release keyboard input', () => page.keyboard.up(key), 5_000)
     keys.clear()
   }
   async function drive(vector, duration, dash=false) {
@@ -348,7 +371,8 @@ async function playForActualWin(page, ctx, touch, press, desired) {
         !!document.querySelector('.world-event-panel,.relic-rewards') || window.__test.time>=prior+duration
       try { await page.waitForFunction(completedDrive,{prior,duration},{timeout:42000}) }
       catch(error){
-        if(error?.name!=='TimeoutError'||!await page.evaluate(completedDrive,{prior,duration})) throw error
+        if(error?.name!=='TimeoutError'||!await browserCall('check timed-out movement',
+          () => page.evaluate(completedDrive,{prior,duration}), 3_000)) throw error
       }
       return dashed
     } catch(error) {
@@ -359,15 +383,18 @@ async function playForActualWin(page, ctx, touch, press, desired) {
       if (dashed && channel) await release()
     }
   }
-  const rewardArm = await page.evaluate(async()=> (await import('/src/components/es2/menu/model.ts')).CHOICE_ARM_MS)
+  const rewardArm = await browserCall('read reward arming delay', () =>
+    page.evaluate(async()=> (await import('/src/components/es2/menu/model.ts')).CHOICE_ARM_MS))
   async function pick(list, attribute, score) {
-    const read=()=>list.evaluateAll((nodes,attr)=>nodes.map(n=>n.getAttribute(attr) ?? ''),attribute)
+    const read=()=>browserCall(`read reward offers (${attribute})`,
+      () => list.evaluateAll((nodes,attr)=>nodes.map(n=>n.getAttribute(attr) ?? ''),attribute))
     const observed=await read()
     if(!observed.length) return false
     const best=observed.map((id,index)=>({id,index,score:score(id)})).sort((a,b)=>b.score-a.score)[0]
     const key=JSON.stringify(observed)
     if(paladinSustain){
-      const when=await page.evaluate(()=>({time:window.__test?.time,hp:window.__test?.hp}))
+      const when=await browserCall('read reward-time health', () =>
+        page.evaluate(()=>({time:window.__test?.time,hp:window.__test?.hp})))
       console.log(JSON.stringify({sample:'ordinary-offer',...when,attribute,offered:observed,chosen:best.id}))
     }
     await release()
@@ -381,7 +408,7 @@ async function playForActualWin(page, ctx, touch, press, desired) {
   }
   try {
     for (let step=0;step<(paladinDodgePilot?1000:650);step++) {
-      const frame=await page.evaluate(async()=>{
+      const frame=await browserCall('read live frame and hazards', () => page.evaluate(async()=>{
         const t=window.__test, p=t.position
         const combat=t.heroCanvasSpacing
         const attack=t.bossAttackPreview
@@ -412,7 +439,7 @@ async function playForActualWin(page, ctx, touch, press, desired) {
           bearing:arrow?parseFloat(arrow.style.getPropertyValue('--es2-bearing')):null,
           distance:arrow?Number(arrow.querySelector('.es2-hud__boss-pointer-distance')?.textContent.match(/\d+/)?.[0]):null,
         }
-      })
+      }))
       const newWarning=frame.warning && frame.warning!==lastEncounterFrame?.warning
       if (frame.warning !== lastEncounterFrame?.warning) warningSince = frame.warning ? frame.time : null
       const trace=traceEncounterStep(lastEncounterFrame,frame,lastEncounterInput)
@@ -472,11 +499,12 @@ async function playForActualWin(page, ctx, touch, press, desired) {
           (close.length>=2 || boss && Math.hypot(boss.x,boss.y)<210))) && await q.isVisible()) {
         const usableDirection=boss && !boss.marker ? (Math.round(Math.atan2(boss.y,boss.x)/(Math.PI/4))+8)%8 : undefined
         if (!defensiveQ && usableDirection!==undefined && frame.specialAim!==usableDirection && close.length<=2)
-          await drive(octants[usableDirection],.17)
-        if(await page.evaluate(()=>window.__test?.mode==='play' && !document.querySelector('.world-event-panel,.relic-rewards'))) {
+          await browserCall('aim through trusted controls', () => drive(octants[usableDirection],.17), 52_000)
+        if(await browserCall('check live skill controls', () =>
+          page.evaluate(()=>window.__test?.mode==='play' && !document.querySelector('.world-event-panel,.relic-rewards')))) {
           try {
             if(channel) { await release(); await q.tap({timeout:1000}) }
-            else await page.keyboard.press('q')
+            else await browserCall('press trusted Q', () => page.keyboard.press('q'))
             qSent=true
             lastQ=frame.time
             if (defensiveQ) console.log(JSON.stringify({sample:'ordinary-defensive-input',time:frame.time,hp:frame.hp,warning:frame.warning,warningSince}))
@@ -501,15 +529,28 @@ async function playForActualWin(page, ctx, touch, press, desired) {
           faced:frame.facing,pose:frame.pose,bossGone,bossHP:frame.bossHP,boss,
           inRange:sampleFinishTargets(local,frame.range),move:decision.vector,reason:decision.reason}))
       }
-      const dashSent=await drive(decision.vector,decision.duration,decision.dash&&frame.time-lastDash>3.7)
+      const dashSent=await browserCall(`drive trusted controls (${decision.reason})`, () =>
+        drive(decision.vector,decision.duration,decision.dash&&frame.time-lastDash>3.7), 52_000)
       if(dashSent) lastDash=frame.time
       lastEncounterInput={moveRequested:decision.vector,qSent,dashSent}
       if(decision.vector.some(Boolean)) previous=decision.vector
     }
-    const end=await page.evaluate(()=>({mode:window.__test.mode,time:window.__test.time,hp:window.__test.hp}))
+    const end=await browserCall('read live run ending', () =>
+      page.evaluate(()=>({mode:window.__test.mode,time:window.__test.time,hp:window.__test.hp})))
     assert.equal(end.mode,'result',`Genuine quick run did not settle (${end.time}s, HP ${end.hp})`)
+  } catch (error) {
+    inputError=error
+    throw error
   } finally {
-    await release()
-    await channel?.detach()
+    // Preserve the named stall rather than hanging again on the same renderer.
+    // Context teardown also drops any pending input operation.
+    if (!browserDeadlineReceipt(inputError)) {
+      try {
+        await browserCall('release expedition inputs', release, 6_000)
+        if (channel) await browserCall('detach touch input channel', () => channel.detach(), 5_000)
+      } catch (cleanupError) {
+        if (!inputError) throw cleanupError
+      }
+    }
   }
 }
