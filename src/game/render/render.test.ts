@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createState, resetRun } from '../state'
 import type { GameHooks, GameState, Mob, MobType } from '../types'
 import { createBossEncounterController } from '../content/bosses/controller'
-import { hit } from '../combat'
+import { dash, hit } from '../combat'
+import { impact } from '../fx'
 import { createFakeCtx, fakeArtwork, fakeCanvasFactory } from './fakes'
 import { createRenderAssets, drawFrame, drawMiniMap } from './index'
 import { drawCharacter, drawHeroDamageCue } from './characters'
@@ -57,6 +58,33 @@ function busyState(): GameState {
   ))
   return s
 }
+
+it('paints a real dash takeoff ring behind the actor without moving combat impacts', () => {
+  const s = menuState()
+  resetRun(s)
+  const hero = s.hero!
+  s.mode = 'play'
+  s.choice = s.heroId = 'knight'
+  const play = vi.fn()
+  dash(s, { sfx: play } as unknown as GameHooks)
+  impact(s, hero.x, hero.y - 15, 24, '#f09b70')
+  expect(s.fx.filter(effect => effect.behindBodies)).toHaveLength(15)
+  const art = fakeArtwork(true)
+  const assets = createRenderAssets(art, fakeCanvasFactory().make)
+  assets.prefersReducedMotion = () => false
+  const { ctx } = createFakeCtx()
+  const order: string[] = []
+  vi.spyOn(ctx, 'drawImage').mockImplementation(image => {
+    if (image === art.knight) order.push('body')
+  })
+  vi.spyOn(ctx, 'stroke').mockImplementation(() => {
+    if (ctx.strokeStyle === '#c6f7ff') order.push('launch')
+    if (ctx.strokeStyle === '#f09b70') order.push('impact')
+  })
+  drawFrame(ctx, s, 1, assets)
+  expect(order).toEqual(['launch', 'body', 'impact'])
+  expect(play).toHaveBeenCalledExactlyOnceWith('dash')
+})
 
 describe('smooth Canvas enemy and boss health bars', () => {
   it('hides full-health overhead bars by default and shows every live enemy kind when enabled', () => {

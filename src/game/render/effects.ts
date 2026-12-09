@@ -331,9 +331,10 @@ export function drawOrbs(ctx: Ctx2D, s: GameState, hero: Hero, ox: number, oy: n
 }
 
 // Expanding contact rings / shock waves.
-export function drawImpactWaves(ctx: Ctx2D, s: GameState, ox: number, oy: number, reduced = false, flashing = false, opacity = 1): void {
+export function drawImpactWaves(ctx: Ctx2D, s: GameState, ox: number, oy: number, reduced = false, flashing = false, opacity = 1, behindBodies = false): void {
   if (opacity <= 0) return
   for (const z of s.impactWaves) {
+    if (!!z.behindBodies !== behindBodies) continue
     const t = 1 - z.life / z.max
     const x = z.x + ox
     const y = z.y + oy
@@ -378,10 +379,11 @@ export function drawLightning(ctx: Ctx2D, s: GameState, ox: number, oy: number, 
 }
 
 // Subpixel glowing debris, capped pool and reusable shape geometry.
-export function drawFx(ctx: Ctx2D, s: GameState, ox: number, oy: number, reducedMotion = false, cache?: ParticleSpriteCache, projectiles?: Partial<ProjectileSprites>): void {
+export function drawFx(ctx: Ctx2D, s: GameState, ox: number, oy: number, reducedMotion = false, cache?: ParticleSpriteCache, projectiles?: Partial<ProjectileSprites>, behindBodies = false): void {
   const { W, H } = s
   let painted = 0
   for (const f of s.fx) {
+    if (!!f.behindBodies !== behindBodies) continue
     if (reducedMotion && (f.type === 'footstep' || f.type === 'ember' || f.type === 'spark' || !f.type)) continue
     if (reducedMotion && painted++ >= 40) break
     const x = f.x + ox

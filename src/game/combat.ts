@@ -151,8 +151,9 @@ export function dash(s: GameState, hooks: GameHooks): void {
   hero.dash = BALANCE.combat.dashDuration
   hero.dashCd = DASH_COOLDOWN * (s.hall?.dashCooldown ?? 1)
   hero.inv = Math.max(hero.inv, BALANCE.combat.dashInvulnerability)
-  burst(s, hero.x, hero.y, '#d8f8ff', 15)
-  impact(s, hero.x, hero.y, 55, '#c6f7ff', 0.4)
+  // Takeoff dust stays at its world origin, underneath any passing body.
+  burst(s, hero.x, hero.y, '#d8f8ff', 15, true)
+  impact(s, hero.x, hero.y, 55, '#c6f7ff', 0.4, true)
   pushEcho(s, hero.x, hero.y, s.choice, 0)
   hooks.sfx('dash')
 }

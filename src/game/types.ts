@@ -106,7 +106,7 @@ export interface Star { x: number; y: number; value: number; t: number; dead?: b
 export type FxType = 'spark' | 'footstep' | 'ice' | 'meteor' | 'ember' | 'vortex'
 export interface Fx {
   x: number; y: number; vx?: number; vy?: number; life: number; max: number
-  color: string; r: number; type?: FxType; a?: number
+  color: string; r: number; type?: FxType; a?: number; behindBodies?: true
 }
 
 /** A bounded, per-run canvas effect emitted by registered content. */
@@ -129,7 +129,7 @@ export type ContentEvent =
 export interface Swipe { x: number; y: number; a: number; life: number; max: number; r: number }
 export type ContactKind = 'elemental' | 'evolved' | 'hero'
 export interface NumberFx { x: number; y: number; life: number; value: number; boss: boolean; critical?: boolean; received?: boolean; kind?: ContactKind | 'heavy' | 'heal'; /** Outgoing damage ÷ base damage; drives the number's visual tier. */ multiplier?: number; severity?: import('./health-impact').HeroDamageSeverity }
-export interface ImpactWave { x: number; y: number; size: number; color: string; life: number; max: number; contact?: 'normal' | 'heavy' | 'critical'; angle?: number; kind?: ContactKind }
+export interface ImpactWave { x: number; y: number; size: number; color: string; life: number; max: number; contact?: 'normal' | 'heavy' | 'critical'; angle?: number; kind?: ContactKind; behindBodies?: true }
 export interface Point { x: number; y: number }
 export interface LightningFx { pts: Point[]; life: number; max: number }
 export interface MotionEcho { x: number; y: number; kind: JobId; frame: number; angle: number; life: number; max: number }

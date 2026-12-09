@@ -258,6 +258,10 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
       () => drawBossPhaseCanvas(ctx,bossSnapshot,ox,oy,W,H,quiet,(policy?.vfxOpacity ?? 1)*(quiet?.6:1),policy?.quality))
   }
   if (!reduced) drawEchoes(ctx, s, ox, oy)
+  if (s.impactWaves.some(wave => wave.behindBodies))
+    drawImpactWaves(ctx, s, ox, oy, reduced, policy?.reduceFlashing ?? false, policy?.vfxOpacity ?? 1, true)
+  if (!reduced && s.fx.some(effect => effect.behindBodies))
+    drawFx(ctx, s, ox, oy, false, assets.particles, projectiles, true)
   if (assets.factions && assets.factionArtwork)
     drawLiveFactionArt(ctx, s, assets.factions.runtime, assets.factionArtwork, ox, oy, assets.healthBars, reduced, showFullHealthBars, policy?.reduceFlashing ?? false, enemyRig, import.meta.env.DEV ? assets.phoneArtObserver : undefined)
   const objects = assets.depthOrder

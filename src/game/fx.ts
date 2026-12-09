@@ -7,9 +7,9 @@ export function pushParticle(s: GameState, particle: Fx): void {
   if (s.fx.length < 240) s.fx.push(particle)
 }
 
-export function burst(s: GameState, x: number, y: number, color: string, n = 7): void {
+export function burst(s: GameState, x: number, y: number, color: string, n = 7, behindBodies?: true): void {
   for (let i = 0; i < n && s.fx.length < 240; i++) {
-    s.fx.push({ x, y, vx: rand(-100, 100), vy: rand(-150, 65), life: rand(0.2, 0.65), max: 0.65, color, r: rand(2, 5) })
+    s.fx.push({ x, y, vx: rand(-100, 100), vy: rand(-150, 65), life: rand(0.2, 0.65), max: 0.65, color, r: rand(2, 5), ...(behindBodies && { behindBodies }) })
   }
 }
 
@@ -29,8 +29,8 @@ function enqueueImpact(s: GameState, wave: ImpactWave): void {
   queue.push(wave)
 }
 
-export function impact(s: GameState, x: number, y: number, size = 36, color = '#ffd59a', strength = 1): void {
-  enqueueImpact(s, { x, y, size, color, life: 0.38, max: 0.38 })
+export function impact(s: GameState, x: number, y: number, size = 36, color = '#ffd59a', strength = 1, behindBodies?: true): void {
+  enqueueImpact(s, { x, y, size, color, life: 0.38, max: 0.38, ...(behindBodies && { behindBodies }) })
   // Routine hits and crowd AoE must never keep the whole battlefield oscillating.
   if (strength >= 2.5) requestCameraKick(s, strength * 0.6)
 }
