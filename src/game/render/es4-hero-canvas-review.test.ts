@@ -746,7 +746,9 @@ describe('DEV exact whole-frame Canvas review', () => {
     const basic = { ...manifest('knight'), pose: 'basic', frames,
       pages: [{ file: 'page-0.webp', width: 400, height: 300 }] }
     const loadManifest = vi.fn(async (_url: string, _signal: AbortSignal) => basic)
-    const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage(400, 300) })
+    // Isolate the unsupported-retarget invariant from the expanding roster.
+    const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage(400, 300) },
+      { basic: [{ heroId: 'knight', direction: 2 }] })
     const { ctx, drawn } = createFakeCtx()
     const strike = { ...idle, pose: 'attack' as const }
     const prep = (remaining: number) => review.draw(ctx, 'knight', idle, 0, 0, false, 2, undefined, undefined,
