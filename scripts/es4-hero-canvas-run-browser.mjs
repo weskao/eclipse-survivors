@@ -1,11 +1,12 @@
 /** Exercise the new ten-cel run through the ordinary Battle page with no QA flags. */
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, rename, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
-import { allRunProfilesPassed, chooseQuietRunHop, describePaintGaps, runProfiles, runReceiptDirectory } from './es4-hero-canvas-run-quiet.mjs'
+import { allRunProfilesPassed, checkpointRunProfile, chooseQuietRunHop, describePaintGaps, runProfiles, runReceiptDirectory } from './es4-hero-canvas-run-quiet.mjs'
 import { checkoutStamp, hasContinuousCycle, proveCanvasSource } from './es4-hero-canvas-evidence.mjs'
 import { selectOrdinaryRunChoice } from './es4-hero-canvas-basic-reward.mjs'
+import { boundedBrowserOperation } from './es4-hero-canvas-browser-deadline.mjs'
 
 const site = new URL(process.env.PREVIEW_URL ?? 'http://127.0.0.1:5173/')
 assert.ok(['http:', 'https:'].includes(site.protocol) &&
@@ -50,6 +51,22 @@ const browser = await chromium.launch({
   args: ['--no-sandbox', '--disable-dev-shm-usage'], headless: true,
 })
 const results = []
+async function writeRunReceipt(name, data) {
+  const file = `${output}/${name}.json`
+  const temp = `${file}.${process.pid}.part`
+  await writeFile(temp, JSON.stringify(data, null, 2) + '\n')
+  await rename(temp, file)
+}
+async function persistProfiles(profilesSoFar) {
+  await writeRunReceipt('report', { provisional: true, hero, direction, reflected, sourceDirection, expedition,
+    revision, clean, requireOrdinaryCycle, quietRun, results: profilesSoFar })
+  await writeRunReceipt('progress-evidence', profilesSoFar.map(result => ({
+    revision, clean, scene: 'battle-canvas', route: 'ordinary', hero, profile: result.name,
+    action: 'run', direction, reflected, sourceDirection, pass: result.pass, distinctFrames: result.cels ?? 0,
+    wholeFrame: result.pass, controlsVerified: result.pass, sourceVerified: result.sourceVerified ?? false,
+    manifestSHA256: result.manifestSHA256, continuousLoop: result.continuousLoop ?? false,
+  })))
+}
 try {
   for (const name of profiles) {
     const touch = name === 'portrait'
@@ -211,19 +228,13 @@ try {
       results.push({ name, pass: false, error: String(error), errors, attempts, paintGaps })
     } finally {
       console.log(JSON.stringify(results.at(-1)))
-      await context.close()
+      const cleanupError = await checkpointRunProfile(results, persistProfiles, () => context.close())
+      if (cleanupError) console.warn(cleanupError)
     }
   }
 } finally {
-  await browser.close()
-  await writeFile(`${output}/report.json`, JSON.stringify({ provisional: true, hero, direction, reflected, sourceDirection, expedition, revision, clean, requireOrdinaryCycle, quietRun, results }, null, 2) + '\n')
-  const records = results.map(result => ({
-    revision, clean, scene: 'battle-canvas', route: 'ordinary', hero, profile: result.name,
-    action: 'run', direction, reflected, sourceDirection, pass: result.pass, distinctFrames: result.cels ?? 0,
-    wholeFrame: result.pass, controlsVerified: result.pass, sourceVerified: result.sourceVerified ?? false,
-    manifestSHA256: result.manifestSHA256, continuousLoop: result.continuousLoop ?? false,
-  }))
-  await writeFile(`${output}/progress-evidence.json`, JSON.stringify(records, null, 2) + '\n')
+  await boundedBrowserOperation('run browser close', () => browser.close(), 5000)
+    .catch(error => console.warn(String(error)))
 }
 process.exitCode = allRunProfilesPassed(profiles, results) ? 0 : 1
 

@@ -42,3 +42,26 @@ test('a single-layout rerun keeps its own receipts and cannot stand in for a pai
   assert.equal(allRunProfilesPassed(paired, [localPass, { name: 'desktop', pass: true }]), true)
   assert.equal(allRunProfilesPassed(paired, [localPass, { name: 'desktop', pass: false }]), false)
 })
+
+test('saves completed profiles before browser teardown and never upgrades a failed layout', async () => {
+  const { checkpointRunProfile } = await import('./es4-hero-canvas-run-quiet.mjs')
+  const events = []
+  const desktop = { name: 'desktop', pass: true, cels: 10 }
+  const portrait = { name: 'portrait', pass: false, error: 'Target crashed' }
+  const profiles = [desktop, portrait]
+  const warning = await checkpointRunProfile(profiles,
+    async receipts => events.push(receipts.map(({ name, pass }) => [name, pass])),
+    async () => { events.push('close'); await new Promise(() => {}) }, 15)
+  assert.deepEqual(events, [[['desktop', true], ['portrait', false]], 'close'])
+  assert.match(warning, /renderer context close.*15 ms/)
+  assert.equal(profiles[1].pass, false)
+})
+
+test('a disk failure cannot fabricate a persisted run proof and still attempts cleanup', async () => {
+  const { checkpointRunProfile } = await import('./es4-hero-canvas-run-quiet.mjs')
+  let closed = false
+  const disk = new Error('no space')
+  await assert.rejects(checkpointRunProfile([{ name: 'desktop', pass: true }],
+    async () => { throw disk }, async () => { closed = true }), error => error === disk)
+  assert.equal(closed, true)
+})

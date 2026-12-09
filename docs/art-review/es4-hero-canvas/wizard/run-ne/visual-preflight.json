@@ -1,0 +1,296 @@
+{
+  "canonicalStockFile": "src/assets/wizard.webp",
+  "canonicalStockSHA256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+  "authoritativeCandidates": {
+    "hurt-ne": {
+      "manifestSHA256": "83229d92ea3c67e7cf9e9ebd3daf74842347b83e3e95bc554701725093ef8943",
+      "nativeFacing": 7,
+      "referencePose": "hurt"
+    },
+    "dash-ne": {
+      "manifestSHA256": "2b9b050272b0b89dc5a9abfa7ad6e903e653d161c79069021069aaf3e2935bbe",
+      "nativeFacing": 7,
+      "referencePose": "dash"
+    },
+    "death-ne": {
+      "manifestSHA256": "9d90ff10945d9e5c47031970d363da4968cd0e006cce48d70006408f994fe6fe",
+      "nativeFacing": 7,
+      "referencePose": "death"
+    }
+  },
+  "referencePose": "Canonical-bound exact northeast Wizard art; no ordinary NE run view captured",
+  "uniformScale": 0.288,
+  "nativePixelsPerCssPixel": 3.4722222222222223,
+  "frames": [
+    {
+      "frame": 0,
+      "sourceBounds": [
+        178,
+        12,
+        593,
+        495
+      ],
+      "anchor": [
+        430,
+        485
+      ],
+      "anchorAnatomy": "Near/staff-side right lead boot receives contact ahead at upper-right, left toes exit on the diagonal",
+      "crownRow": 45,
+      "crownToAnchorCss": 126.72,
+      "originIsFloor": true,
+      "visibleContact": "right lead strike",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        482,
+        462
+      ],
+      "leftBoot": [
+        314,
+        491
+      ]
+    },
+    {
+      "frame": 1,
+      "sourceBounds": [
+        181,
+        7,
+        594,
+        495
+      ],
+      "anchor": [
+        429,
+        487
+      ],
+      "anchorAnatomy": "Right sole rolls under the pelvis while left rear toe begins to lift",
+      "crownRow": 44,
+      "crownToAnchorCss": 127.58,
+      "originIsFloor": true,
+      "visibleContact": "right flat midstance",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        426,
+        492
+      ],
+      "leftBoot": [
+        329,
+        455
+      ]
+    },
+    {
+      "frame": 2,
+      "sourceBounds": [
+        164,
+        6,
+        532,
+        457
+      ],
+      "anchor": [
+        412,
+        466
+      ],
+      "anchorAnatomy": "Right sole eases behind the diagonal weight transfer while the left knee collects",
+      "crownRow": 42,
+      "crownToAnchorCss": 122.11,
+      "originIsFloor": true,
+      "visibleContact": "right late support, left collects",
+      "toeClearanceCss": 2.0,
+      "rightBoot": [
+        383,
+        455
+      ],
+      "leftBoot": [
+        286,
+        417
+      ]
+    },
+    {
+      "frame": 3,
+      "sourceBounds": [
+        187,
+        4,
+        556,
+        468
+      ],
+      "anchor": [
+        418,
+        472
+      ],
+      "anchorAnatomy": "The opposite left boot now visibly supports flat while the right knee is bent in staff-side lane",
+      "crownRow": 42,
+      "crownToAnchorCss": 123.84,
+      "originIsFloor": true,
+      "visibleContact": "left flat stance",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        426,
+        399
+      ],
+      "leftBoot": [
+        317,
+        466
+      ]
+    },
+    {
+      "frame": 4,
+      "sourceBounds": [
+        198,
+        6,
+        554,
+        471
+      ],
+      "anchor": [
+        422,
+        473
+      ],
+      "anchorAnatomy": "Far left boot holds under the hip while right heel lifts ahead; front-right ferrule is not the floor",
+      "crownRow": 42,
+      "crownToAnchorCss": 124.13,
+      "originIsFloor": true,
+      "visibleContact": "left weight-bearing",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        423,
+        393
+      ],
+      "leftBoot": [
+        325,
+        469
+      ]
+    },
+    {
+      "frame": 5,
+      "sourceBounds": [
+        183,
+        10,
+        596,
+        498
+      ],
+      "anchor": [
+        429,
+        483
+      ],
+      "anchorAnatomy": "Left toes roll down-left of root while the near right knee advances",
+      "crownRow": 44,
+      "crownToAnchorCss": 126.43,
+      "originIsFloor": true,
+      "visibleContact": "left rear toe-off",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        444,
+        440
+      ],
+      "leftBoot": [
+        341,
+        495
+      ]
+    },
+    {
+      "frame": 6,
+      "sourceBounds": [
+        189,
+        3,
+        578,
+        500
+      ],
+      "anchor": [
+        425,
+        485
+      ],
+      "anchorAnatomy": "Lifted near right boot folds into the swing while left heel trails; no raised apex jump",
+      "crownRow": 27,
+      "crownToAnchorCss": 131.9,
+      "originIsFloor": true,
+      "visibleContact": "left toe release, right swings",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        433,
+        385
+      ],
+      "leftBoot": [
+        295,
+        499
+      ]
+    },
+    {
+      "frame": 7,
+      "sourceBounds": [
+        180,
+        6,
+        588,
+        496
+      ],
+      "anchor": [
+        430,
+        487
+      ],
+      "anchorAnatomy": "Right knee reaches forward on near side; left distal toes leave the rear diagonal",
+      "crownRow": 44,
+      "crownToAnchorCss": 127.58,
+      "originIsFloor": true,
+      "visibleContact": "right advance; left rear recoil",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        470,
+        386
+      ],
+      "leftBoot": [
+        332,
+        491
+      ]
+    },
+    {
+      "frame": 8,
+      "sourceBounds": [
+        177,
+        6,
+        554,
+        476
+      ],
+      "anchor": [
+        416,
+        473
+      ],
+      "anchorAnatomy": "Near right foot unfolds into the northeast lane while the far left heel flattens away behind",
+      "crownRow": 43,
+      "crownToAnchorCss": 123.84,
+      "originIsFloor": true,
+      "visibleContact": "right extension, left rear toe",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        452,
+        422
+      ],
+      "leftBoot": [
+        265,
+        472
+      ]
+    },
+    {
+      "frame": 9,
+      "sourceBounds": [
+        182,
+        5,
+        579,
+        475
+      ],
+      "anchor": [
+        430,
+        476
+      ],
+      "anchorAnatomy": "Right sole nears upper-right projected ground before frame zero while the left foot bends back",
+      "crownRow": 28,
+      "crownToAnchorCss": 129.02,
+      "originIsFloor": true,
+      "visibleContact": "right low pre-contact",
+      "toeClearanceCss": 2.2,
+      "rightBoot": [
+        476,
+        440
+      ],
+      "leftBoot": [
+        257,
+        473
+      ]
+    }
+  ]
+}

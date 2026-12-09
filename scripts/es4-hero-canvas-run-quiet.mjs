@@ -1,3 +1,5 @@
+import { boundedBrowserOperation } from './es4-hero-canvas-browser-deadline.mjs'
+
 const headings=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]]
 const normalize = ([x,y])=>{const l=Math.hypot(x,y);return [x/l,y/l]}
 
@@ -51,4 +53,16 @@ export function runReceiptDirectory(base, profile) {
 export function allRunProfilesPassed(profiles, results) {
   return profiles.length === results.length &&
     profiles.every(profile => results.some(result => result.name === profile && result.pass === true))
+}
+
+/** Persist verified/failed profiles before a crashed browser can stall shutdown.
+ * This does not alter any receipt or mark an unrecorded profile as passing. */
+export async function checkpointRunProfile(results, persist, close, timeoutMs = 3500) {
+  let cleanupError
+  try { await persist(results) }
+  finally {
+    try { await boundedBrowserOperation('run renderer context close', close, timeoutMs) }
+    catch (error) { cleanupError = String(error) }
+  }
+  return cleanupError
 }
