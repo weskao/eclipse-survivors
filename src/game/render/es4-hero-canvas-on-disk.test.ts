@@ -204,6 +204,7 @@ const basicPaths = [
   ['ranger', 'sw', 3, 'src/assets/ranger.webp'],
   ['ranger', 'nw', 5, 'src/assets/ranger.webp'],
   ['ranger', 'n', 6, 'src/assets/ranger.webp'],
+  ['ranger', 'ne', 7, 'src/assets/ranger.webp'],
   ['shadowblade', 'e', 0, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
   ['wizard', 's', 2, 'src/assets/wizard.webp'],
   ['crimson-paladin', 'w', 4, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
@@ -284,6 +285,15 @@ describe('authored Canvas Battle source manifests', () => {
       ...Array(4).fill('ranger-n-bow-prep-original.png'),
       ...Array(4).fill('ranger-n-bow-release-original.png'),
       ...Array(4).fill('ranger-n-bow-settle-original.png'),
+    ])
+  })
+
+  it('keeps Northeast Ranger basic preparation, release, and rest as distinct native sheets', () => {
+    const { frames } = JSON.parse(readFileSync('docs/art-review/es4-hero-canvas/ranger/basic-ne/manifest.json', 'utf8'))
+    expect(frames.map((frame: { provenance: { sourceFile: string } }) => frame.provenance.sourceFile)).toEqual([
+      ...Array(4).fill('ranger-ne-bow-prep-original.png'),
+      ...Array(4).fill('ranger-ne-bow-release-original.png'),
+      ...Array(4).fill('ranger-ne-bow-settle-original.png'),
     ])
   })
 
