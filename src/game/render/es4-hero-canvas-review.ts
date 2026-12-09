@@ -197,6 +197,7 @@ const authoredTerminalClips: readonly TerminalCanvasClip[] = [
   { heroId: 'ranger', pose: 'death', direction: east },
   { heroId: 'ranger', pose: 'death', direction: southeast },
   { heroId: 'ranger', pose: 'death', direction: northeast },
+  { heroId: 'ranger', pose: 'death', direction: north },
   { heroId: 'wizard', pose: 'death', direction: southeast },
   { heroId: 'spirit-summoner', pose: 'death', direction: southeast },
   { heroId: 'wizard', pose: 'death', direction: northwest },
@@ -689,9 +690,14 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
       if (warm) warmTerminal = undefined
       clear()
       const carried = warm?.selection
-      const reusable = carried?.attempt?.bytes && !carried.attempt.controller.signal.aborted
-      const lane = reusable ? carried : selectMain(heroId, spec)
-      if (reusable) selected = carried
+      const inFlight = carried?.attempt
+      // A last-moment Ranger defeat can settle between the exact manifest
+      // request and its decoded-byte reservation. Hand that request to the
+      // result instead of aborting and reissuing it on a slow viewport.
+      const reusePendingDefeat = heroId === 'ranger' && pose === 'death'
+      const reusable = inFlight && !inFlight.controller.signal.aborted && (inFlight.bytes || reusePendingDefeat)
+      const lane = reusable && carried ? carried : selectMain(heroId, spec)
+      if (lane === carried) selected = lane
       else {
         cancel(carried)
         load(lane, warm)

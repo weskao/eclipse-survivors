@@ -115,6 +115,34 @@ describe('DEV exact whole-frame Canvas review', () => {
     expect(status()).toBe('unavailable')
   })
 
+  it('carries the Ranger single in-flight north defeat request across a real late facing settlement', async () => {
+    const input = deferred<unknown>()
+    const loadManifest = vi.fn((_url: string, _signal: AbortSignal) => input.promise)
+    const loadPage = vi.fn(async (_url: string) => fakeImage())
+    const review = createHeroCanvasReview({ loadManifest, loadPage },
+      { terminal: [{ heroId: 'ranger', pose: 'death', direction: 6 }] })
+    const path = '/docs/art-review/es4-hero-canvas/ranger/death-n/'
+    expect(review.primeTerminal?.('ranger', 'death', 6)).toBe(true)
+    expect(loadManifest).toHaveBeenCalledExactlyOnceWith(path + 'manifest.json', expect.any(AbortSignal))
+    const signal = loadManifest.mock.calls[0]![1]
+    const ready = review.prepareTerminal?.('ranger', 'death', 6)!
+    expect(ready()).toBe('loading')
+    expect(signal.aborted).toBe(false)
+    expect(loadPage).not.toHaveBeenCalled()
+    input.resolve({ ...manifest('ranger'), pose: 'death', direction: 6 })
+    await settle()
+    expect(ready()).toBe('ready')
+    expect(loadManifest).toHaveBeenCalledTimes(1)
+    expect(loadPage.mock.calls.map(([url]) => url)).toEqual([path + 'page-1.webp', path + 'page-2.webp'])
+    const { ctx, drawn } = createFakeCtx()
+    for (let frame = 0; frame < 8; frame++)
+      expect(review.draw(ctx, 'ranger', { ...idle, pose: 'death', direction: 6, authoredTerminal: true, frame }, 0, 0)).toBe(true)
+    expect(drawn).toHaveLength(8)
+    review.clear()
+    expect(signal.aborted).toBe(true)
+    expect(ready()).toBe('unavailable')
+  })
+
   it('warms an exact terminal clip and adopts it without another decode at the outcome', async () => {
     const loadManifest = vi.fn(async () => ({ ...manifest(), pose: 'death', direction: 4 }))
     const loadPage = vi.fn(async () => fakeImage())
