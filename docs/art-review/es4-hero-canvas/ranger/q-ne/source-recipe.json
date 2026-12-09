@@ -1,0 +1,177 @@
+{
+  "heroId": "ranger",
+  "pose": "q",
+  "direction": 7,
+  "scale": 0.298,
+  "referenceSha256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/ranger/q-ne/sources/ranger-ne-q-gesture-original.png",
+      "sha256": "1b8749c76bace38678c36d3b9c2b7a093196abb3c655001dee55db258290afa6"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/ranger/q-ne/sources/ranger-ne-q-recovery-original.png",
+      "sha256": "12b29706615cdf7ed99bbb9e082c1a31227578f31f0d608c4f9d36030d62b617"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        248,
+        476
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        248,
+        476
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        248,
+        476
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        248,
+        476
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        248,
+        476
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1024,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        248,
+        476
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        268,
+        466
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        248,
+        466
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        226,
+        466
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        269,
+        466
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        249,
+        466
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        1024,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        227,
+        466
+      ]
+    }
+  ],
+  "outerAlphaFloor": 8,
+  "pageGutter": 2
+}
