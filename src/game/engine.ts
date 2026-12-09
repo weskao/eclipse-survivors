@@ -933,12 +933,11 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
 
   function chooseUpgrade(id: AbilityId): void {
     if (s.mode !== 'level' || !s.hero || ui.specialChoice || !ui.upgrades.some(up => up.id === id)) return
-    const picked = ui.upgrades.find(up => up.id === id)
-    const evolved = picked?.isEvolution === true
-    if (!applyUpgrade(s, id, hooks, contentRegistry)) return
+    // The shared reward dialog owns confirmation, including evolution picks.
+    if (!applyUpgrade(s, id, hooks, contentRegistry, { evolutionSound: false })) return
     screen('play')
+    audio.playSfx('reward-choice')
     flushRewardChoices()
-    if (!evolved) audio.playSfx(picked?.rarity === 'legendary' ? 'legendaryClaim' : 'upgrade')
     hud()
   }
 
@@ -967,7 +966,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (!claimTreasure(s, offer.chestId, id as RelicId)) return
     ui.specialChoice = null
     const relic = RELIC_BY_ID.get(id as RelicId)!
-    audio.playSfx('treasureClaim', TREASURE_AUDIO_TIERS.indexOf(relic.cursed ? 'cursed' : relic.rarity))
+    audio.playSfx('reward-choice')
     message('✦ 已獲得聖物：' + relic.title)
     screen('play')
     if (s.hero) {

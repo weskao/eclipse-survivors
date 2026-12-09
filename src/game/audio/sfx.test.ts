@@ -4,7 +4,7 @@ import type { SfxCue } from '../types'
 import { NOISE_CUES, SFX_COOLDOWN, SFX_CUES, milestoneTones, treasureTones } from './sfx'
 
 // Copied from the original game.js `sfxCooldown` table.
-const ORIGINAL_COOLDOWN: Record<Exclude<SfxCue, HeroBasicCue | 'hero-select' | 'treasureReveal' | 'treasureClaim' | 'legendaryReveal' | 'legendaryClaim' | 'hitNormal' | 'hitHeavy' | 'hitCritical' | 'hitElemental' | 'hitEvolved' | 'hitHero' | 'eliteKill' | 'bossStagger' | 'boss-phase-2' | 'boss-phase-3' | 'pickupBurst' | 'evolution' | 'killStreak' | 'massKill' | 'deny' | 'hurt-heavy' | 'hurt-critical' | 'hurt-extreme' | 'low-health' | 'shadowblade-special' | 'spirit-summoner-special' | 'crimson-paladin-special' | 'crimson-paladin-retribution' | 'knight-special' | 'ranger-special' | 'wizard-special'>, number> = {
+const ORIGINAL_COOLDOWN: Record<Exclude<SfxCue, HeroBasicCue | 'reward-choice' | 'hero-select' | 'treasureReveal' | 'treasureClaim' | 'legendaryReveal' | 'legendaryClaim' | 'hitNormal' | 'hitHeavy' | 'hitCritical' | 'hitElemental' | 'hitEvolved' | 'hitHero' | 'eliteKill' | 'bossStagger' | 'boss-phase-2' | 'boss-phase-3' | 'pickupBurst' | 'evolution' | 'killStreak' | 'massKill' | 'deny' | 'hurt-heavy' | 'hurt-critical' | 'hurt-extreme' | 'low-health' | 'shadowblade-special' | 'spirit-summoner-special' | 'crimson-paladin-special' | 'crimson-paladin-retribution' | 'knight-special' | 'ranger-special' | 'wizard-special'>, number> = {
   ui: 0.07, hover: 0.15, select: 0.09, start: 0.4, pause: 0.2, resume: 0.2, upgrade: 0.1, level: 0.26,
   dash: 0.28, knight: 0.12, ranger: 0.1, wizard: 0.15, chain: 0.23, kill: 0.14, boss: 0.8, bossDefeat: 0.8,
   hurt: 0.28, pickup: 0.16, scene: 0.45, victory: 1, defeat: 1, bolt: 0.3, frost: 0.5, meteor: 0.45, vortex: 0.5,
@@ -17,7 +17,7 @@ describe('sfx tables', () => {
     expect([heavy, critical, extreme]).toEqual([.34, .39, .48])
     expect([shadow, spirit, paladin, retribution]).toEqual([0.55, 0.9, 0.75, 0.6])
     expect([knight, ranger, wizard]).toEqual([.65, .55, .8])
-    expect(Object.fromEntries(Object.entries(legacy).filter(([cue]) => !isHeroBasicCue(cue)))).toEqual(ORIGINAL_COOLDOWN)
+    expect(Object.fromEntries(Object.entries(legacy).filter(([cue]) => !isHeroBasicCue(cue) && cue !== 'reward-choice'))).toEqual(ORIGINAL_COOLDOWN)
     expect(deny).toBe(0.22)
     expect(treasureReveal).toBeGreaterThan(0)
     expect(treasureClaim).toBeGreaterThan(0)
@@ -91,4 +91,15 @@ it('gives elemental, evolution and active-skill contact audio distinct bounded l
   expect(notes.every(n => n && n.length >= 2 && n.length <= 4)).toBe(true)
   expect(new Set(notes.map(n => JSON.stringify(n))).size).toBe(3)
   expect(notes.every(n => n!.every(([, delay, duration, gain]) => delay + duration <= .5 && gain <= .065))).toBe(true)
+})
+
+it('makes only the shared reward confirmation about 2 dB louder than the former upgrade cue', () => {
+  const source = SFX_CUES.upgrade
+  const pick = SFX_CUES['reward-choice']
+  expect(pick).toHaveLength(source.length)
+  pick.forEach(([pitch, delay, duration, gain, wave], i) => {
+    const [p, d, t, g, w] = source[i]!
+    expect([pitch, delay, duration, wave]).toEqual([p, d, t, w])
+    expect(20 * Math.log10(gain / g)).toBeCloseTo(2, 1)
+  })
 })

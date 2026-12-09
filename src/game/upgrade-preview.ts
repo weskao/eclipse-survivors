@@ -9,9 +9,25 @@ const percent = (n: number) => number(n * 100) + '%'
 const seconds = (n: number) => number(n) + 's'
 const linear = (base: number, perRank: number) => (rank: number) => base + perRank * rank
 
-/** Rank-local comparisons: excludes unrelated hero equipment, relics and temporary buffs.
- * A dash denotes an unlearned skill's inactive parameter, not a zero-second cooldown. */
+export interface EquippedSkillStat {
+  readonly label: string
+  readonly value: string
+}
+
+/** Show the actually owned rank (also at the cap), using the upgrade picker's
+ * same formulas. Neither view silently includes temporary or unrelated buffs. */
+export function equippedSkillStats(id: string, level: number, maxLevel: number): EquippedSkillStat[] {
+  if (!Number.isInteger(level) || !Number.isInteger(maxLevel) || level <= 0 || level > maxLevel) return []
+  return skillStatRows(id, level - 1, level, true)?.map(({ label, after }) => ({ label, value: after })) ?? []
+}
+
+/** Rank-local comparisons: a dash denotes an unlearned skill's inactive
+ * parameter, not a zero-second cooldown. */
 export function upgradeStatPreview(id: string, level?: number, maxLevel?: number): MasteryStatChange[] | undefined {
+  return skillStatRows(id, level, maxLevel, false)
+}
+
+function skillStatRows(id: string, level?: number, maxLevel?: number, current = false): MasteryStatChange[] | undefined {
   if (level === undefined || maxLevel === undefined || !Number.isInteger(level) || level < 0 || level >= maxLevel) return
   const mastery = heroMasteryPreview(id, level, maxLevel)
   if (mastery) return mastery
@@ -22,8 +38,9 @@ export function upgradeStatPreview(id: string, level?: number, maxLevel?: number
   const rows: MasteryStatChange[] = []
   const row = (label: string, value: (rank: number) => number, format = number, inactive = false) => {
     const before = inactive && level === 0 ? '—' : format(value(level))
-    const after = format(value(level + 1))
-    if (before !== after) rows.push({ label, before, after })
+    const ownedValue = value(level + 1)
+    const after = format(ownedValue)
+    if (current ? ownedValue !== 0 : before !== after) rows.push({ label, before, after })
   }
   const damage = (base: number, step: number) => row('技能傷害倍率', linear(base, step), percent, true)
   const radius = (base: number, step: number, cap = 0) => row('技能作用範圍', rank=>base+step*rank+bonus(rank,cap), number, true)
@@ -42,10 +59,21 @@ export function upgradeStatPreview(id: string, level?: number, maxLevel?: number
     case 'multi':
       row('同時攻擊數', rank => Math.min(4, rank + 1))
       row('技能射程倍率', rank => S.multiRangeMultiplier ** rank, percent); break
-    case 'orb': count('飛刃數量', rank => Math.min(A.orb.maxBlades, rank + 1 + (rank >= 5 ? A.orb.maxRankBonusBlades : 0))); break
+    case 'orb':
+      count('飛刃數量', rank => Math.min(A.orb.maxBlades, rank + 1 + (rank >= 5 ? A.orb.maxRankBonusBlades : 0)))
+      if (current) {
+        row('技能固定傷害', () => A.orb.baseDamage)
+        damage(A.orb.heroDamageRatio, 0)
+        row('技能命中間隔', () => A.orb.hitCooldown, seconds)
+      }
+      break
     case 'magnet': row('經驗吸取範圍', linear(P.xpMagnetBase, P.xpMagnetPerRank)); break
     case 'heal': row('每秒生命恢復', rank => P.regenPerRank * rank); break
     case 'bolt':
+      if (current) {
+        damage(A.bolt.damageRatio, 0)
+        row('技能作用範圍', () => A.bolt.range)
+      }
       count('目標數量', rank => Math.min(A.bolt.maxTargets, A.bolt.targetBase + rank))
       cooldown(A.bolt.cooldownBase, A.bolt.cooldownPerRank, A.bolt.cooldownFloor)
       row('感電減速時間', rank => rank >= 5 ? A.bolt.maxRankShockSeconds : 0, seconds); break
@@ -67,6 +95,7 @@ export function upgradeStatPreview(id: string, level?: number, maxLevel?: number
   const classicCooldown = BALANCE.evolutions.cooldowns[id as EvolutionId]
   if (evo || classicCooldown !== undefined) {
     row('技能冷卻時間', () => evo?.cooldownSeconds ?? classicCooldown, seconds, true)
+    if (current && evo) row('技能作用範圍', () => evo.radius)
     return rows.length ? rows : undefined
   }
 

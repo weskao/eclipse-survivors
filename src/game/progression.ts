@@ -95,7 +95,10 @@ const MESSAGES: Partial<Record<UpgradeId, string>> = {
 }
 
 /** Invalid or capped picks do not change state, stats, or the pending level queue. */
-export function applyUpgrade(s: GameState, id: AbilityId, hooks: GameHooks, registry?: ContentRegistry): boolean {
+export function applyUpgrade(
+  s: GameState, id: AbilityId, hooks: GameHooks, registry?: ContentRegistry,
+  feedback?: { evolutionSound?: boolean },
+): boolean {
   const hero = s.hero
   if (!hero) return false
   let evolved = false
@@ -132,7 +135,7 @@ export function applyUpgrade(s: GameState, id: AbilityId, hooks: GameHooks, regi
     }
   }
   if (evolved) {
-    hooks.sfx('evolution')
+    if (feedback?.evolutionSound !== false) hooks.sfx('evolution')
     impact(s, hero.x, hero.y, 124, '#d5aaff', 2)
     burst(s, hero.x, hero.y, '#fff0ba', 24)
   }

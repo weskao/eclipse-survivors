@@ -151,3 +151,14 @@ it('emits distinct evolution feedback exactly once on successful transformation'
   expect(hooks.sfx.mock.calls.filter(([cue]) => cue === 'evolution')).toHaveLength(1)
   expect(s.impactWaves).toHaveLength(1)
 })
+
+it('can let the shared reward panel own the evolution confirmation without suppressing the actual evolution visuals', () => {
+  const { s, hero } = setup()
+  hero.skills.frost = 3
+  hero.skills.chain = 3
+  const hooks = spyHooks()
+  expect(applyUpgrade(s, 'frozen-thunderstorm', hooks, undefined, { evolutionSound: false })).toBe(true)
+  expect(hooks.sfx).not.toHaveBeenCalledWith('evolution')
+  expect(hero.evolutions['frozen-thunderstorm']).toBe(true)
+  expect(s.impactWaves).toHaveLength(1)
+})

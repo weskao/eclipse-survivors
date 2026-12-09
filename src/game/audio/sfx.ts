@@ -5,7 +5,7 @@ export type SfxTone = readonly [number, number, number, number, OscillatorType]
 
 /** Minimum seconds between two plays of the same cue (original `sfxCooldown`). */
 export const SFX_COOLDOWN: Record<SfxCue, number> = {
-  ui: 0.07, hover: 0.15, select: 0.09, 'hero-select': .26, start: 0.4, pause: 0.2, resume: 0.2, upgrade: 0.1, level: 0.26,
+  ui: 0.07, hover: 0.15, select: 0.09, 'hero-select': .26, start: 0.4, pause: 0.2, resume: 0.2, upgrade: 0.1, 'reward-choice': 0.1, level: 0.26,
   dash: 0.28, knight: 0.12, ranger: 0.1, wizard: 0.15, chain: 0.23, kill: 0.14, killStreak: 0.65, massKill: 0.65, boss: 0.8, bossStagger: 0.8, bossDefeat: 0.8, 'boss-phase-2': .8, 'boss-phase-3': .8,
   treasureReveal: .35, treasureClaim: .35, legendaryReveal: .6, legendaryClaim: .3,
   hitNormal: 0.12, hitHeavy: 0.18, hitCritical: 0.22, hitElemental: .22, hitEvolved: .32, hitHero: .35, eliteKill: 0.45,
@@ -16,6 +16,12 @@ export const SFX_COOLDOWN: Record<SfxCue, number> = {
   'shadowblade-special': 0.55, 'spirit-summoner-special': 0.9, 'crimson-paladin-special': 0.75, 'crimson-paladin-retribution': 0.6,
 }
 
+const UPGRADE_TONES: readonly SfxTone[] = [[74, 0, 0.12, 0.05, 'triangle'], [79, 0.08, 0.18, 0.045, 'sine'], [86, 0.16, 0.32, 0.035, 'sine'], [98, 0.26, 0.28, 0.018, 'sine']]
+const REWARD_CHOICE_GAIN = 10 ** (2 / 20)
+const REWARD_CHOICE_TONES: readonly SfxTone[] = UPGRADE_TONES.map(
+  ([pitch, delay, duration, gain, wave]) => [pitch, delay, duration, gain * REWARD_CHOICE_GAIN, wave],
+)
+
 export const SFX_CUES: Record<SfxCue, readonly SfxTone[]> = {
   ui: [[72, 0, 0.07, 0.02, 'sine']],
   hover: [[79, 0, 0.06, 0.012, 'sine']],
@@ -25,7 +31,8 @@ export const SFX_CUES: Record<SfxCue, readonly SfxTone[]> = {
   start: [[48, 0, 0.47, 0.085, 'sawtooth'], [55, 0.11, 0.65, 0.05, 'triangle'], [72, 0.18, 0.77, 0.055, 'sine']],
   pause: [[67, 0, 0.12, 0.041, 'sine'], [55, 0.08, 0.25, 0.035, 'triangle']],
   resume: [[55, 0, 0.12, 0.045, 'triangle'], [67, 0.07, 0.2, 0.044, 'sine']],
-  upgrade: [[74, 0, 0.12, 0.05, 'triangle'], [79, 0.08, 0.18, 0.045, 'sine'], [86, 0.16, 0.32, 0.035, 'sine'], [98, 0.26, 0.28, 0.018, 'sine']],
+  upgrade: UPGRADE_TONES,
+  'reward-choice': REWARD_CHOICE_TONES,
   level: [[60, 0, 0.22, 0.05, 'triangle'], [67, 0.11, 0.32, 0.045, 'sine'], [72, 0.23, 0.44, 0.04, 'sine']],
   dash: [[43, 0, 0.16, 0.055, 'sawtooth'], [69, 0.06, 0.22, 0.04, 'triangle']],
   knight: [[53, 0, 0.13, 0.055, 'sawtooth'], [41, 0.035, 0.11, 0.031, 'triangle']],

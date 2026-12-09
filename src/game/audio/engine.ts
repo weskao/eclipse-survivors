@@ -104,12 +104,13 @@ const MUSIC_GAIN = 0.65
 const SFX_GAIN = 0.52
 // Keep the established SFX headroom; raise only the expedition music further.
 const BATTLE_GAIN = 1.25
-const BATTLE_MUSIC_GAIN = 1.5
+const BATTLE_MUSIC_GAIN = 1.7
+const BATTLE_MEDIA_MUSIC_GAIN = 17 / 15
 const clampVolume = (value: number, fallback: number): number =>
   Number.isFinite(value) ? Math.max(0, Math.min(100, Math.round(value))) : fallback
 const HERO_CAST_CUES = ['knight-special', 'ranger-special', 'wizard-special', 'shadowblade-special', 'spirit-summoner-special', 'crimson-paladin-special', 'crimson-paladin-retribution'] as const
 const MAX_SFX_PER_100MS = 8
-const ESSENTIAL_SFX: ReadonlySet<SfxCue> = new Set(['low-health', 'start', 'pause', 'resume', 'upgrade', 'level', 'hurt', 'hurt-heavy', 'hurt-critical', 'hurt-extreme', 'boss', 'bossStagger', 'bossDefeat', 'boss-phase-2', 'boss-phase-3', 'victory', 'defeat', 'killStreak', 'evolution', 'legendaryReveal', 'legendaryClaim',
+const ESSENTIAL_SFX: ReadonlySet<SfxCue> = new Set(['low-health', 'start', 'pause', 'resume', 'upgrade', 'reward-choice', 'level', 'hurt', 'hurt-heavy', 'hurt-critical', 'hurt-extreme', 'boss', 'bossStagger', 'bossDefeat', 'boss-phase-2', 'boss-phase-3', 'victory', 'defeat', 'killStreak', 'evolution', 'legendaryReveal', 'legendaryClaim',
   ...HERO_CAST_CUES])
 
 export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
@@ -237,8 +238,8 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
 
   const mp3Level = (): number =>
     (isBattleMusicMode(mode)
-      ? intensity === 'boss' ? 0 : warningMix ? 0.12 : intensity === 'combat' ? 0.56 : 0.60
-      : 0.38) * mixGain() * musicVolume / 100
+      ? (intensity === 'boss' ? 0 : warningMix ? 0.12 : intensity === 'combat' ? 0.56 : 0.60) * BATTLE_GAIN * BATTLE_MEDIA_MUSIC_GAIN
+      : 0.38) * musicVolume / 100
 
   bgm.volume = mp3Level()
   if (menuBgm) menuBgm.volume = menuLevel()

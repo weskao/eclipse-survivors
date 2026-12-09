@@ -1088,7 +1088,9 @@
 .es2-dialog-result .es2-dialog-header{align-items:center;gap:8px;margin-bottom:8px}
 .es2-dialog-result .es2-dialog-header h2{margin:0 0 3px;line-height:1.2}
 .es2-dialog-result .es2-dialog-header>div:first-child>p{margin:0;font-size:.8rem;line-height:1.35;overflow-wrap:anywhere}
-.es2-dialog-result .es2-dialog-header-actions{min-width:0;max-width:58%;gap:8px;justify-content:flex-end}
+/* The result badge owns the same extra gutter on every viewport, inside the
+   dialog's existing safe-area padding. Keep the skip control on its left. */
+.es2-dialog-result .es2-dialog-header-actions{flex:0 1 auto;min-width:0;max-width:58%;margin-inline-start:auto;padding-inline-end:8px;gap:8px;justify-content:flex-end}
 .es2-dialog-result .es2-dialog-header .es2-result-mode{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:0 1 auto;min-width:0;margin:0;padding:0;border:0;background:none;color:var(--es2-mode-accent,var(--es2-muted));font-size:clamp(1rem,2.2vw,1.45rem);font-weight:800;line-height:1.18;text-align:right;overflow-wrap:anywhere}
 .es2-dialog-result .es2-result-mode>span:last-child{min-width:0}
 .es2-dialog-result .es2-result-mode-sigil{flex:none;width:clamp(44px,5vw,64px);font-size:24px}
@@ -1158,8 +1160,9 @@
 }
 @media (max-width:380px){
   .es2-dialog-result .es2-dialog-header{flex-wrap:wrap}
-  .es2-dialog-result .es2-dialog-header-actions{flex:1 1 100%;max-width:none;justify-content:space-between;gap:4px}
-  .es2-dialog-result .es2-dialog-header .es2-result-mode{justify-content:flex-start;text-align:left;font-size:1rem}
+  .es2-dialog-result .es2-dialog-header>div:first-child{flex:1 1 min(100%,7rem)}
+  .es2-dialog-result .es2-dialog-header-actions{max-width:100%;gap:4px}
+  .es2-dialog-result .es2-dialog-header .es2-result-mode{font-size:1rem}
   .es2-dialog-result .es2-result-mode-sigil{width:44px}
 }
 @media (orientation:landscape) and (max-height:520px),(pointer:coarse) and (max-width:1023px) and (orientation:landscape){

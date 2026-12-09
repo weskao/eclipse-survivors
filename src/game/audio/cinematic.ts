@@ -2,6 +2,10 @@ import type { BossId } from '../content/bosses/definitions'
 import type { BattleMood } from './types'
 import type { AudioContextLike, AudioSystemOptions, BufferLike, BufferSourceLike, GainLike } from './engine'
 
+// Preserve full-scale headroom after the battle bus, while favoring boss music.
+const cinematicTrackGain = (key: string, loop: boolean): number =>
+  key === 'warning' ? 0.73 : key.startsWith('boss:') ? 0.89 : loop ? 0.78 : 0.58
+
 interface Voice {
   readonly key: string
   readonly source: BufferSourceLike
@@ -138,7 +142,7 @@ export function createCinematicMusic(
       gain.connect(musicBus() ?? ctx.destination)
       const now = ctx.currentTime
       gain.gain.setValueAtTime(0.0001, now)
-      gain.gain.setTargetAtTime(next.loop ? 0.78 : 0.58, now, 0.32)
+      gain.gain.setTargetAtTime(cinematicTrackGain(next.key, next.loop), now, 0.32)
       try {
         source.start(now + 0.02, startOffset)
         if (alignedBattle && previous) {
