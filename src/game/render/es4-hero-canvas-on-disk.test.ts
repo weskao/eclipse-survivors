@@ -34,6 +34,7 @@ const paths = [
   ['crimson-paladin', 'q', 'ne', 7, 12] as const,
   ['wizard', 'run', 'w', 4, 10] as const,
   ['wizard', 'run', 'nw', 5, 10] as const,
+  ['wizard', 'run', 'se', 1, 10] as const,
   ['knight', 'run', 'se', 1, 10] as const,
   ['knight', 'run', 'nw', 5, 10] as const,
   ['knight', 'run', 'ne', 7, 10] as const,

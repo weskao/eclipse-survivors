@@ -1,0 +1,203 @@
+{
+  "canonicalStockFile": "src/assets/wizard.webp",
+  "canonicalStockSHA256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+  "ordinaryBattleReferenceProfiles": {
+    "desktop": "dee616811b54687d78e8cfb51cdabbbe6bcde7e8b877e62377092685059bce66",
+    "portrait3x": "197f37658704bfacdab9b812880f23c9eb5f63fd175007b5e53aae9485c4b91b"
+  },
+  "referencePose": "Committed Wizard idle-se and hurt-se checked against stock canonical appearance; ordinary screenshots are trusted stock appearance references from southeast Void Collapse, not SE travel or exact draw evidence, not native SE run evidence.",
+  "uniformScale": 0.3,
+  "nativePixelsPerCssPixel": 3.3333333333333335,
+  "frames": [
+    {
+      "frame": 0,
+      "sourceBounds": [
+        199,
+        8,
+        537,
+        500
+      ],
+      "anchor": [
+        438,
+        488
+      ],
+      "anchorAnatomy": "Root projection plane falls near the approaching left heel, not the lower staff ferrule",
+      "crownRow": 27,
+      "crownToAnchorCss": 138.3,
+      "originIsFloor": true,
+      "visibleContact": "left heel contact; right foot trailing",
+      "toeClearanceCss": null
+    },
+    {
+      "frame": 1,
+      "sourceBounds": [
+        173,
+        13,
+        513,
+        500
+      ],
+      "anchor": [
+        438,
+        487
+      ],
+      "anchorAnatomy": "Pelvis fixed as left sole accepts weight and right leg begins collecting",
+      "crownRow": 40,
+      "crownToAnchorCss": 134.1,
+      "originIsFloor": true,
+      "visibleContact": "left flat load",
+      "toeClearanceCss": null
+    },
+    {
+      "frame": 2,
+      "sourceBounds": [
+        185,
+        10,
+        513,
+        501
+      ],
+      "anchor": [
+        438,
+        497
+      ],
+      "anchorAnatomy": "Root projected at left midstance; visible lead shoe returns below hips",
+      "crownRow": 34,
+      "crownToAnchorCss": 138.9,
+      "originIsFloor": true,
+      "visibleContact": "left midstance",
+      "toeClearanceCss": null
+    },
+    {
+      "frame": 3,
+      "sourceBounds": [
+        162,
+        9,
+        499,
+        493
+      ],
+      "anchor": [
+        416,
+        480
+      ],
+      "anchorAnatomy": "Projected flight plane as right knee rises in the staff-side lane while left support lifts into the exchange",
+      "crownRow": 26,
+      "crownToAnchorCss": 136.2,
+      "originIsFloor": true,
+      "visibleContact": "right leg pre-contact; left sole tail-off",
+      "toeClearanceCss": 4.2
+    },
+    {
+      "frame": 4,
+      "sourceBounds": [
+        162,
+        10,
+        497,
+        494
+      ],
+      "anchor": [
+        416,
+        492
+      ],
+      "anchorAnatomy": "Staff-side right boot takes lead contact; far left remains bent behind",
+      "crownRow": 32,
+      "crownToAnchorCss": 138.0,
+      "originIsFloor": true,
+      "visibleContact": "right heel contact",
+      "toeClearanceCss": null
+    },
+    {
+      "frame": 5,
+      "sourceBounds": [
+        155,
+        9,
+        491,
+        497
+      ],
+      "anchor": [
+        417,
+        494
+      ],
+      "anchorAnatomy": "Same right boot loads nearer the center as left knee remains moving",
+      "crownRow": 32,
+      "crownToAnchorCss": 138.6,
+      "originIsFloor": true,
+      "visibleContact": "right flat load",
+      "toeClearanceCss": null
+    },
+    {
+      "frame": 6,
+      "sourceBounds": [
+        163,
+        9,
+        508,
+        497
+      ],
+      "anchor": [
+        417,
+        495
+      ],
+      "anchorAnatomy": "Right toe braces from behind as left knee enters front swing",
+      "crownRow": 31,
+      "crownToAnchorCss": 139.2,
+      "originIsFloor": true,
+      "visibleContact": "right midstance to rear toe; left lifts",
+      "toeClearanceCss": null
+    },
+    {
+      "frame": 7,
+      "sourceBounds": [
+        179,
+        2,
+        559,
+        501
+      ],
+      "anchor": [
+        448,
+        498
+      ],
+      "anchorAnatomy": "Right boot below and behind the pelvis; raised left knee starts recovery while staff hovers above contact",
+      "crownRow": 29,
+      "crownToAnchorCss": 140.7,
+      "originIsFloor": true,
+      "visibleContact": "right rear toe support, left knee swing",
+      "toeClearanceCss": null
+    },
+    {
+      "frame": 8,
+      "sourceBounds": [
+        157,
+        5,
+        538,
+        487
+      ],
+      "anchor": [
+        438,
+        490
+      ],
+      "anchorAnatomy": "Projected pelvis and left heel swing above plane; right boot recoils behind instead of dragging the ferrule",
+      "crownRow": 25,
+      "crownToAnchorCss": 139.5,
+      "originIsFloor": true,
+      "visibleContact": "left swing toward heel plant",
+      "toeClearanceCss": 1.2
+    },
+    {
+      "frame": 9,
+      "sourceBounds": [
+        157,
+        6,
+        547,
+        498
+      ],
+      "anchor": [
+        438,
+        500
+      ],
+      "anchorAnatomy": "Projected pelvis on ground plane; leading left heel reaches down before wrap without advancing the origin",
+      "crownRow": 26,
+      "crownToAnchorCss": 142.2,
+      "originIsFloor": true,
+      "visibleContact": "left heel imminent, right back flight",
+      "toeClearanceCss": 1
+    }
+  ]
+}
