@@ -2,6 +2,10 @@
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
+import { ordinaryQMovement, stableQReadiness } from './es4-hero-canvas-q-stability.mjs'
+import { selectOrdinaryRunChoice } from './es4-hero-canvas-basic-reward.mjs'
+import { basicApproach } from './es4-hero-canvas-basic-approach.mjs'
+import { boundedBrowserOperation } from './es4-hero-canvas-browser-deadline.mjs'
 import { checkoutStamp, hasContinuousAction, proveCanvasSource, requireLoopback } from './es4-hero-canvas-evidence.mjs'
 
 const target = new URL(process.env.PREVIEW_URL ?? 'http://127.0.0.1:5173/')
@@ -9,6 +13,7 @@ requireLoopback(target)
 assert.ok(target.pathname === '/' && !target.search && !target.hash, 'Use the ordinary Battle URL without any query flags')
 const checkout = checkoutStamp()
 const hero = process.env.ES4_CANVAS_Q_HERO ?? 'crimson-paladin'
+const requireStableAim = process.env.ES4_CANVAS_Q_STABLE_AIM === '1'
 const heading = process.env.ES4_CANVAS_Q_DIRECTION ?? 'e'
 const compass = new Map(Object.entries({ e: [1,0], se: [1,1], s: [0,1], sw: [-1,1],
   w: [-1,0], nw: [-1,-1], n: [0,-1], ne: [1,-1] }))
@@ -17,7 +22,11 @@ const vector = compass.get(heading)
 assert.ok(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'].includes(hero))
 assert.ok(vector, 'Choose an authored ordinary Q facing')
 const clip = '/docs/art-review/es4-hero-canvas/' + hero + '/q-' + heading + '/'
-const output = 'artifacts/es4-hero-canvas-q-' + hero + '-' + heading
+const oneProfile = process.env.ES4_CANVAS_Q_PROFILE
+assert.ok(oneProfile === undefined || ['desktop','portrait'].includes(oneProfile))
+const adaptive = process.env.ES4_CANVAS_Q_ADAPTIVE_ROUTE === '1'
+const profiles = oneProfile ? [oneProfile === 'portrait'] : [false,true]
+const output = 'artifacts/es4-hero-canvas-q-' + hero + '-' + heading + (oneProfile ? '-' + oneProfile : '')
 await mkdir(output, { recursive: true })
 const first = await proveCanvasSource(target.origin, clip + 'manifest.json', checkout)
 assert.equal(first.manifest.frames.length, 12)
@@ -28,7 +37,7 @@ const browser = await chromium.launch({
 })
 const results = []
 try {
-  for (const touch of [false, true]) {
+  for (const touch of profiles) {
     const profile = touch ? 'portrait' : 'desktop'
     const attempts = []
     let accepted
@@ -42,8 +51,11 @@ try {
         const page = await context.newPage()
         await page.route('**/*', route => new URL(route.request().url()).origin === target.origin ? route.continue() : route.abort())
         page.on('pageerror', error => errors.push(error.message))
-        await page.addInitScript(path => {
-          const trace = { trusted: false, paints: [], states: [], decoded: [] }
+        if (requireStableAim) await page.addInitScript({
+          content: 'window.__nativeQHasStableAim = ' + stableQReadiness.toString(),
+        })
+        await page.addInitScript(({path, requireStableAim}) => {
+          const trace = { trusted: false, paints: [], states: [], decoded: [], aimSamples: [] }
           window.__paladinQCanvas = trace
           const decode = HTMLImageElement.prototype.decode
           HTMLImageElement.prototype.decode = async function () {
@@ -61,6 +73,12 @@ try {
           const draw = CanvasRenderingContext2D.prototype.drawImage
           CanvasRenderingContext2D.prototype.drawImage = function (image, ...args) {
             const api = window.__test
+            if (requireStableAim && !trace.trusted && this.canvas.id === 'game' &&
+                Number.isInteger(api?.frames) && trace.aimSamples.at(-1)?.tick !== api.frames) {
+              trace.aimSamples.push({ tick: api.frames, mode: api.mode, aim: api.heroSpecialAimDirection,
+                ready: api.heroSpecialCanvasReady })
+              if (trace.aimSamples.length > 5) trace.aimSamples.shift()
+            }
             if (trace.trusted && this.canvas.id === 'game' &&
                 trace.states.at(-1)?.tick !== api?.frames && trace.states.length < 120) {
               trace.states.push({ tick: api?.frames, time: api?.time, mode: api?.mode,
@@ -75,7 +93,7 @@ try {
             }
             return draw.call(this, image, ...args)
           }
-        }, clip)
+        }, {path: clip, requireStableAim})
         await page.goto(target.href, { waitUntil: 'domcontentloaded' })
         const press = locator => touch ? locator.tap() : locator.click()
         const start = page.locator('.es2-start')
@@ -109,22 +127,55 @@ try {
         await special.waitFor()
         // Observe the ordinary selected-hero preload instead of using a fixed
         // wait that can miss the first cel under desktop or portrait load.
-        const expected = { aim, paths: first.manifest.pages.map(page => clip + page.file) }
-        const isReady = ({ aim, paths }) => window.__test?.mode === 'play' && window.__test.heroSpecialAimDirection === aim &&
-          window.__test.heroSpecialCanvasReady === true &&
-          paths.every(path => window.__paladinQCanvas.decoded.includes(path))
+        const expected = { aim, paths: first.manifest.pages.map(page => clip + page.file), requireStableAim }
+        const isReady = ({ aim, paths, requireStableAim }) => window.__test?.mode === 'play' &&
+          window.__test.heroSpecialAimDirection === aim && window.__test.heroSpecialCanvasReady === true &&
+          paths.every(path => window.__paladinQCanvas.decoded.includes(path)) &&
+          (!requireStableAim || window.__nativeQHasStableAim?.(window.__paladinQCanvas.aimSamples, aim, window.__test.frames))
+        const choiceSelectors = {
+          world: 'button[data-world-choice]', relic: 'button[data-relic-claim]', level: 'button.es2-choice',
+          emptyRelic: '.relic-rewards:has([data-relic-empty]) .relic-rewards__actions button:not([data-relic-reroll])',
+        }
+        const readOffers = () => page.evaluate(selectors => {
+          const result = { mode: window.__test?.mode }
+          for (const [kind, selector] of Object.entries(selectors)) {
+            const button = [...document.querySelectorAll(selector)].find(element => !element.disabled &&
+              element.getClientRects().length > 0 && getComputedStyle(element).visibility === 'visible')
+            if (button) result[kind] = button.getAttribute('data-world-choice') ??
+              button.getAttribute('data-relic-claim') ?? button.getAttribute('data-choice') ?? button.textContent?.trim()
+          }
+          return result
+        }, choiceSelectors)
+        const armMs = await page.evaluate(async () => (await import('/src/components/es2/menu/model.ts')).CHOICE_ARM_MS)
+        const handleChoices = async () => {
+          for (let i = 0; i < 4; i++) {
+            const clicked = await selectOrdinaryRunChoice(readOffers, ms => page.waitForTimeout(ms), kind => {
+              const button = page.locator(choiceSelectors[kind]).filter({ visible: true })
+                .and(page.locator('button:not([disabled]):not([aria-disabled="true"])')).first()
+              return touch ? button.tap({ timeout: 2000 }) : button.click({ timeout: 2000 })
+            }, armMs)
+            if (!clicked) break
+          }
+        }
         try {
           await page.waitForFunction(isReady, expected, { timeout: 520 })
         } catch (error) {
           if (error.name !== 'TimeoutError') throw error
           // East is not an opening assumption. Any hero can turn toward a nearby foe.
           // Use real controls to let the requested natural target own the active cast.
-          for (const distance of [242 + 35 * (attempt % 3), 190, 115]) {
-            if (await page.evaluate(() => window.__test?.mode === 'level'))
-              await press(page.locator('button.es2-choice:not([disabled]):visible').first())
-            if (!await page.evaluate(isReady, expected)) await crossWithControls(page, context, touch, distance, vector)
+          const distances = [242 + 35 * (attempt % 3), 190, 115, ...(adaptive ? [95, 55, 115] : [])]
+          for (const [step, distance] of distances.entries()) {
+            await handleChoices()
+            if (await page.evaluate(isReady, expected)) break
+            if (await page.evaluate(() => window.__test?.mode !== 'play')) continue
+            const observed = adaptive && step > 0 ? await page.evaluate(() => ({
+              position: window.__test?.position, spacing: window.__test?.heroCanvasSpacing,
+            })) : undefined
+            const plan = observed && basicApproach(observed, vector)
+            const movement = adaptive ? ordinaryQMovement(vector, distance, plan, step) : { vector, distance, dash: true }
+            if (movement) await crossWithControls(page, context, touch, movement.distance, movement.vector, movement.dash)
             try {
-              await page.waitForFunction(isReady, expected, { timeout: 4600 })
+              await page.waitForFunction(isReady, expected, { timeout: 3000 })
               break
             } catch (error) { if (error.name !== 'TimeoutError') throw error }
           }
@@ -188,14 +239,14 @@ try {
         })).catch(() => undefined)
         attempts.push({ error: String(error), errors, observed })
       } finally {
-        await context.close().catch(() => {})
+        await boundedBrowserOperation('close ordinary Q context', () => context.close(), 4500).catch(() => {})
       }
     }
     results.push({ ...(accepted ?? { profile, pass: false }), attempts })
     console.log(JSON.stringify(results.at(-1)))
   }
 } finally {
-  await browser.close()
+  await boundedBrowserOperation('close ordinary Q browser', () => browser.close(), 4500).catch(() => {})
   await writeFile(`${output}/report.json`, JSON.stringify({ provisional: true, ...checkout, results }, null, 2) + '\n')
   const records = results.map(result => ({
     ...checkout, scene: 'battle-canvas', route: 'ordinary', hero, profile: result.profile, action: 'q',
@@ -205,9 +256,9 @@ try {
   }))
   await writeFile(`${output}/progress-evidence.json`, JSON.stringify(records, null, 2) + '\n')
 }
-process.exitCode = results.length === 2 && results.every(test => test.pass) ? 0 : 1
+process.exitCode = results.length === profiles.length && results.every(test => test.pass) ? 0 : 1
 
-async function crossWithControls(page, context, touch, distance, aim) {
+async function crossWithControls(page, context, touch, distance, aim, allowDash = true) {
   const origin = await page.evaluate(() => window.__test.position)
   const dx = -aim[0], dy = -aim[1], length = Math.hypot(dx, dy)
   const keys = [dx < 0 ? 'ArrowLeft' : dx > 0 ? 'ArrowRight' : null,
@@ -225,7 +276,7 @@ async function crossWithControls(page, context, touch, distance, aim) {
       await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [
         { id: 1, x: stick.x + stick.width * (.5 + .4 * dx / length), y: stick.y + stick.height * (.5 + .4 * dy / length) },
       ] })
-      const dash = await page.getByTestId('es2-dash').boundingBox()
+      const dash = allowDash ? await page.getByTestId('es2-dash').boundingBox({ timeout: 1500 }) : null
       if (dash) await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [
         { id: 1, x: stick.x + stick.width * (.5 + .4 * dx / length), y: stick.y + stick.height * (.5 + .4 * dy / length) },
         { id: 2, x: dash.x + dash.width / 2, y: dash.y + dash.height / 2 },
@@ -233,7 +284,7 @@ async function crossWithControls(page, context, touch, distance, aim) {
     } else {
       stop = async () => { for (const key of keys) await page.keyboard.up(key) }
       for (const key of keys) await page.keyboard.down(key)
-      await page.keyboard.press('Space')
+      if (allowDash) await page.keyboard.press('Space')
     }
     await page.waitForFunction(({ origin, distance, dx, dy }) => {
       if (window.__test.mode !== 'play') return true

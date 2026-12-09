@@ -1,0 +1,412 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "knight",
+  "pose": "q",
+  "direction": 4,
+  "scale": 0.251,
+  "canonicalBattleArtSHA256": "01dcd87d2f1ae74c6b17e58486178c67e58061e041cfc7103cb2ef731cfc98b2",
+  "decodedRGBABytes": 8560908,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 657,
+      "height": 535,
+      "sha256": "66a86c36494021e6e18a122ba3c8aad63f7ccded9cedca5801d8c25bc61c7b9c"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 345,
+      "height": 1005,
+      "sha256": "d696521b853766c3d39034675a81b7a053d615a349778a416d7ced20d4f01110"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 354,
+      "height": 966,
+      "sha256": "fdbf6c790be0052f90a992091f190dbb90388555b96d3baa4b6c05d97e9ca6d6"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 672,
+      "height": 515,
+      "sha256": "db58ac6cb7634966ff1e40ba22e67bd33b237dd302c079a4db9dfccfdfac3d6e"
+    },
+    {
+      "file": "page-4.webp",
+      "width": 727,
+      "height": 531,
+      "sha256": "9c488fd685037c1630f6e21eb6a6ab9d4a5b708de2c4291316ffee875c63d213"
+    },
+    {
+      "file": "page-5.webp",
+      "width": 689,
+      "height": 534,
+      "sha256": "0ff990d104d99480ab87693d4270337c477cb53a4b3ff1df158c01c24d6a8006"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        323,
+        531
+      ],
+      "anchor": [
+        128,
+        531
+      ],
+      "provenance": {
+        "sourceFile": "knight-q-w-native-1.png",
+        "sourceSHA256": "da494aa7eef6b200050f8449fc01b8e396527b9e60e8b086c19672f500c1a8a1",
+        "sourceCell": [
+          0,
+          0,
+          701,
+          561
+        ],
+        "sourceCrop": [
+          214,
+          11,
+          323,
+          531
+        ],
+        "paintedSHA256": "6f25d009dfe0aef902b06fe98d5b77256b51b266b3e0e0786d776810cff6d405"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        341,
+        509
+      ],
+      "anchor": [
+        138,
+        509
+      ],
+      "provenance": {
+        "sourceFile": "knight-q-w-native-1.png",
+        "sourceSHA256": "da494aa7eef6b200050f8449fc01b8e396527b9e60e8b086c19672f500c1a8a1",
+        "sourceCell": [
+          701,
+          0,
+          701,
+          561
+        ],
+        "sourceCrop": [
+          878,
+          32,
+          341,
+          509
+        ],
+        "paintedSHA256": "9f07d500ea788d9791646747d1883c1276cfda101a44c0a92de0eb9fb23d3187"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        349,
+        492
+      ],
+      "anchor": [
+        137,
+        492
+      ],
+      "provenance": {
+        "sourceFile": "knight-q-w-native-1.png",
+        "sourceSHA256": "da494aa7eef6b200050f8449fc01b8e396527b9e60e8b086c19672f500c1a8a1",
+        "sourceCell": [
+          0,
+          561,
+          701,
+          561
+        ],
+        "sourceCrop": [
+          215,
+          612,
+          349,
+          492
+        ],
+        "paintedSHA256": "da96f695fed23e28538875457212a400285510a4e571cc791df03302213c080b"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        496,
+        350,
+        468
+      ],
+      "anchor": [
+        120,
+        468
+      ],
+      "provenance": {
+        "sourceFile": "knight-q-w-native-2.png",
+        "sourceSHA256": "5696bf302f697157f0ce714b33220eeb3c81c9f508d37c8b1b3a1e61a6c47c2d",
+        "sourceCell": [
+          0,
+          0,
+          701,
+          561
+        ],
+        "sourceCrop": [
+          211,
+          45,
+          350,
+          468
+        ],
+        "paintedSHA256": "ee7f35b465487b163843f7c638f0bb687623257d4f43f17aa64e568e7be379b3"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        513,
+        339,
+        490
+      ],
+      "anchor": [
+        124,
+        490
+      ],
+      "provenance": {
+        "sourceFile": "knight-q-w-native-2.png",
+        "sourceSHA256": "5696bf302f697157f0ce714b33220eeb3c81c9f508d37c8b1b3a1e61a6c47c2d",
+        "sourceCell": [
+          701,
+          0,
+          701,
+          561
+        ],
+        "sourceCrop": [
+          865,
+          24,
+          339,
+          490
+        ],
+        "paintedSHA256": "356a1831864a52c08f86ca47ce3ce04ea2ad636892aa9e0dad0b28d91d6e0cac"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        342,
+        509
+      ],
+      "anchor": [
+        131,
+        509
+      ],
+      "provenance": {
+        "sourceFile": "knight-q-w-native-1.png",
+        "sourceSHA256": "da494aa7eef6b200050f8449fc01b8e396527b9e60e8b086c19672f500c1a8a1",
+        "sourceCell": [
+          701,
+          561,
+          701,
+          561
+        ],
+        "sourceCrop": [
+          880,
+          595,
+          342,
+          509
+        ],
+        "paintedSHA256": "151209202b8b09adbaef41804df6b067fa8cbaa478e1e45a6a0bf52350bf5592"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        346,
+        2,
+        324,
+        511
+      ],
+      "anchor": [
+        119,
+        511
+      ],
+      "provenance": {
+        "sourceFile": "knight-q-w-native-2.png",
+        "sourceSHA256": "5696bf302f697157f0ce714b33220eeb3c81c9f508d37c8b1b3a1e61a6c47c2d",
+        "sourceCell": [
+          0,
+          561,
+          701,
+          561
+        ],
+        "sourceCrop": [
+          211,
+          577,
+          324,
+          511
+        ],
+        "paintedSHA256": "6282addd19a989987dfd472f3461a67fd090ce814cb72cdeb234fda60b84e05a"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        2,
+        2,
+        308,
+        523
+      ],
+      "anchor": [
+        117,
+        523
+      ],
+      "provenance": {
+        "sourceFile": "knight-q-w-native-2.png",
+        "sourceSHA256": "5696bf302f697157f0ce714b33220eeb3c81c9f508d37c8b1b3a1e61a6c47c2d",
+        "sourceCell": [
+          701,
+          561,
+          701,
+          561
+        ],
+        "sourceCrop": [
+          866,
+          567,
+          308,
+          523
+        ],
+        "paintedSHA256": "11646f6b37adec1d182d1e44d67a6030a7955fac51011ec5cca930d04d2e5be1"
+      }
+    },
+    {
+      "page": 5,
+      "rect": [
+        2,
+        2,
+        269,
+        530
+      ],
+      "anchor": [
+        88,
+        530
+      ],
+      "provenance": {
+        "sourceFile": "knight-q-w-native-3.png",
+        "sourceSHA256": "860ad4afdbfad4e3e649af26a7710042c85e0f02eaafe926a3ed0a53ccf94e89",
+        "sourceCell": [
+          0,
+          0,
+          701,
+          561
+        ],
+        "sourceCrop": [
+          259,
+          10,
+          269,
+          530
+        ],
+        "paintedSHA256": "3c612b400c884915d8d5e706626e7ba49e5fca99af9d6602f1d1573d2ce8621a"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        327,
+        2,
+        328,
+        531
+      ],
+      "anchor": [
+        143,
+        531
+      ],
+      "provenance": {
+        "sourceFile": "knight-q-w-native-3.png",
+        "sourceSHA256": "860ad4afdbfad4e3e649af26a7710042c85e0f02eaafe926a3ed0a53ccf94e89",
+        "sourceCell": [
+          701,
+          0,
+          701,
+          561
+        ],
+        "sourceCrop": [
+          879,
+          10,
+          328,
+          531
+        ],
+        "paintedSHA256": "715bec0e931d92e5817ad673d1fed4a80cf114a62f10e84711307ad05c4bb292"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        312,
+        2,
+        413,
+        527
+      ],
+      "anchor": [
+        214,
+        527
+      ],
+      "provenance": {
+        "sourceFile": "knight-q-w-native-3.png",
+        "sourceSHA256": "860ad4afdbfad4e3e649af26a7710042c85e0f02eaafe926a3ed0a53ccf94e89",
+        "sourceCell": [
+          0,
+          561,
+          701,
+          561
+        ],
+        "sourceCrop": [
+          134,
+          573,
+          413,
+          527
+        ],
+        "paintedSHA256": "6d8d12764052d824b962f38a4cb608e18c7217e0b066e44859d3bf13da6d663c"
+      }
+    },
+    {
+      "page": 5,
+      "rect": [
+        273,
+        2,
+        414,
+        529
+      ],
+      "anchor": [
+        200,
+        529
+      ],
+      "provenance": {
+        "sourceFile": "knight-q-w-native-3.png",
+        "sourceSHA256": "860ad4afdbfad4e3e649af26a7710042c85e0f02eaafe926a3ed0a53ccf94e89",
+        "sourceCell": [
+          701,
+          561,
+          701,
+          561
+        ],
+        "sourceCrop": [
+          821,
+          573,
+          414,
+          529
+        ],
+        "paintedSHA256": "8eec62454bcc1262efa52f0a1a71e225de8b7f0f01b137bca6da3b2e83670f40"
+      }
+    }
+  ]
+}
