@@ -341,6 +341,23 @@ describe('drawFrame', () => {
   })
 
 
+  it('paints the settled hero once in front of lower combat actors without changing live depth', () => {
+    const s = menuState()
+    resetRun(s)
+    s.mobs = [mob('slime', s.hero!.x + 8, s.hero!.y + 36)]
+    const art = fakeArtwork(true)
+    const assets = createRenderAssets(art, fakeCanvasFactory().make)
+    const paints = () => {
+      const frame = createFakeCtx()
+      drawFrame(frame.ctx, s, 1, assets)
+      return frame.drawn.flatMap(source => source === art.knight ? ['hero'] : source === art.slime ? ['enemy'] : [])
+    }
+    s.mode = 'play'
+    expect(paints()).toEqual(['hero', 'enemy'])
+    s.mode = 'result'
+    expect(paints()).toEqual(['enemy', 'hero'])
+  })
+
   it.each([0, 35])('leaves the settled hero readable at %i HP without clearing combat state', (settledHp) => {
     const s = busyState()
     const assets = createRenderAssets(fakeArtwork(true), fakeCanvasFactory().make)

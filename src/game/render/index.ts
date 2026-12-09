@@ -280,8 +280,12 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
     const x = mob.x + ox, y = mob.y + oy
     if (mob.deathVisual && x >= -180 && x <= W + 180 && y >= -240 && y <= H + 220) objects.push(mob)
   }
-  objects.push(hero)
+  // Live movement keeps world depth. During settlement, the original-size
+  // hero is the focus; frozen enemies must not cover the only terminal body.
+  const settled = s.mode === 'result'
+  if (!settled) objects.push(hero)
   objects.sort((a, b) => a.y - b.y)
+  if (settled) objects.push(hero)
   const nativeKey = import.meta.env.DEV && bossSnapshot && assets.productionWorld?.bossNativeKeyframes
     ? selectBossNativeKeyframe(bossSnapshot) : null
   const nativeImage = nativeKey ? assets.productionWorld?.bossNativeKeyframes?.[nativeKey] : undefined
