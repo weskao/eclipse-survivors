@@ -1,0 +1,125 @@
+{
+  "heroId": "ranger",
+  "pose": "death",
+  "direction": 4,
+  "scale": 0.1995,
+  "referenceSha256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/ranger/death-w/sources/ranger-w-collapse-kneel-original.png",
+      "sha256": "3e64528e8e05a4cb24f6fb83dee26334b1c8f0fc7ef78bc9bf995aaf02f3b115"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/ranger/death-w/sources/ranger-w-collapse-rest-original.png",
+      "sha256": "5948e428359f4d25c0da48928092121ae0c9ce0c0a4e3c71275ca1488fbc1c44"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        599,
+        690
+      ],
+      "anchor": [
+        240,
+        651
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        599,
+        0,
+        600,
+        690
+      ],
+      "anchor": [
+        262,
+        651
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        690,
+        599,
+        622
+      ],
+      "anchor": [
+        217,
+        557
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        599,
+        690,
+        600,
+        622
+      ],
+      "anchor": [
+        242,
+        560
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        656,
+        599
+      ],
+      "anchor": [
+        301,
+        552
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        656,
+        0,
+        656,
+        599
+      ],
+      "anchor": [
+        295,
+        543
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        599,
+        656,
+        600
+      ],
+      "anchor": [
+        375,
+        466
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        656,
+        599,
+        656,
+        600
+      ],
+      "anchor": [
+        360,
+        466
+      ]
+    }
+  ],
+  "outerAlphaFloor": 8,
+  "pageGutter": 2
+}
