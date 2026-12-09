@@ -124,6 +124,7 @@ const authoredRunClips: readonly CanvasFacingRegistration[] = [
   { heroId: 'shadowblade', direction: northeast },
   { heroId: 'crimson-paladin', direction: southwest },
   { heroId: 'ranger', direction: southeast },
+  { heroId: 'ranger', direction: southwest },
   { heroId: 'wizard', direction: west },
   { heroId: 'knight', direction: southeast },
   { heroId: 'crimson-paladin', direction: north },
