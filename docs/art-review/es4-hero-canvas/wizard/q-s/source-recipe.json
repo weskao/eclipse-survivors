@@ -1,0 +1,181 @@
+{
+  "heroId": "wizard",
+  "pose": "q",
+  "direction": 2,
+  "scale": 0.292,
+  "pageGutter": 3,
+  "outerAlphaFloor": 8,
+  "referenceSha256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/wizard/q-s/sources/wizard-s-q-prep-native.png",
+      "sha256": "2c5a4961d97088cad4eeb296ab3ec1643c874d1f63bfbeb545a089ef33c86073"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/wizard/q-s/sources/wizard-s-q-recovery-native.png",
+      "sha256": "ca532ce84993e9da43dbf5cd131c249102f367997d7feaaf39eedd23672058df"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/wizard/q-s/sources/wizard-s-q-release-native.png",
+      "sha256": "51adea1b79bc4edbe630ecf4d0c2b512c1a0867d8ffd0e5be096e574fcee6a44"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        768,
+        512
+      ],
+      "anchor": [
+        402,
+        493
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        768,
+        0,
+        768,
+        512
+      ],
+      "anchor": [
+        402,
+        493
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        512,
+        768,
+        512
+      ],
+      "anchor": [
+        402,
+        493
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        768,
+        512,
+        768,
+        512
+      ],
+      "anchor": [
+        402,
+        493
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        0,
+        0,
+        768,
+        512
+      ],
+      "anchor": [
+        384,
+        496
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        768,
+        0,
+        768,
+        512
+      ],
+      "anchor": [
+        384,
+        496
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        0,
+        512,
+        768,
+        512
+      ],
+      "anchor": [
+        384,
+        496
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        768,
+        512,
+        768,
+        512
+      ],
+      "anchor": [
+        384,
+        496
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        768,
+        512
+      ],
+      "anchor": [
+        386,
+        491
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        768,
+        0,
+        768,
+        512
+      ],
+      "anchor": [
+        386,
+        491
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        512,
+        768,
+        512
+      ],
+      "anchor": [
+        386,
+        491
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        768,
+        512,
+        768,
+        512
+      ],
+      "anchor": [
+        386,
+        491
+      ]
+    }
+  ]
+}

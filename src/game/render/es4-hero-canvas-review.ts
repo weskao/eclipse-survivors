@@ -63,6 +63,7 @@ const authoredBasicClips: readonly BasicCanvasClip[] = [
   { heroId: 'crimson-paladin', direction: southwest },
 ]
 const authoredQClips: readonly QCanvasClip[] = [
+  { heroId: 'wizard', direction: south },
   { heroId: 'spirit-summoner', direction: southwest },
   { heroId: 'knight', direction: southeast },
   { heroId: 'shadowblade', direction: west },
