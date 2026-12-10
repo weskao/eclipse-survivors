@@ -1,0 +1,369 @@
+{
+  "canonicalStockFile": "src/assets/wizard.webp",
+  "canonicalStockSHA256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+  "authoritativeCandidates": {
+    "hurt-w": {
+      "manifestSHA256": "76c0bcad5c92ea7b7c14ac9a89e9bb90496f5877f190a9f073a5197aa4737639",
+      "nativeFacing": 4,
+      "referencePose": "hurt"
+    },
+    "run-w": {
+      "manifestSHA256": "6a6d3a2d9c4b0ce79e0bb585fe8a4475f26a360747fd50b85744fc5fc719bd6e",
+      "nativeFacing": 4,
+      "referencePose": "run"
+    },
+    "basic-w": {
+      "manifestSHA256": "0e628a6fab122640553e866f85d7fe3301e47a84d5a48c2f2966caaac331c14a",
+      "nativeFacing": 4,
+      "referencePose": "basic"
+    }
+  },
+  "referencePose": "Canonical-bound exact West Wizard art; existing South and East Q only as motion references",
+  "uniformScale": 0.275,
+  "nativePixelsPerCssPixel": 3.6363636363636362,
+  "frames": [
+    {
+      "frame": 0,
+      "sourceBounds": [
+        244,
+        8,
+        573,
+        503
+      ],
+      "anchor": [
+        357,
+        500
+      ],
+      "anchorAnatomy": "Near left boot planted while free left hand rests and the far right keeps the lower staff grip",
+      "crownRow": 26,
+      "crownToAnchorCss": 130.35,
+      "originIsFloor": true,
+      "visibleContact": "planted pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        308,
+        489
+      ],
+      "leftBoot": [
+        357,
+        500
+      ]
+    },
+    {
+      "frame": 1,
+      "sourceBounds": [
+        225,
+        8,
+        553,
+        503
+      ],
+      "anchor": [
+        337,
+        500
+      ],
+      "anchorAnatomy": "Equivalent boot contact in the shifted native source cell; near wrist starts opening",
+      "crownRow": 26,
+      "crownToAnchorCss": 130.35,
+      "originIsFloor": true,
+      "visibleContact": "planted pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        287,
+        489
+      ],
+      "leftBoot": [
+        337,
+        500
+      ]
+    },
+    {
+      "frame": 2,
+      "sourceBounds": [
+        245,
+        8,
+        575,
+        503
+      ],
+      "anchor": [
+        357,
+        500
+      ],
+      "anchorAnatomy": "Near elbow rotates toward full opening, boots and staff stay independent",
+      "crownRow": 26,
+      "crownToAnchorCss": 130.35,
+      "originIsFloor": true,
+      "visibleContact": "planted pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        308,
+        490
+      ],
+      "leftBoot": [
+        357,
+        500
+      ]
+    },
+    {
+      "frame": 3,
+      "sourceBounds": [
+        237,
+        5,
+        591,
+        499
+      ],
+      "anchor": [
+        376,
+        496
+      ],
+      "anchorAnatomy": "Near boot stays rooted while near left palm presses forward past the shoulder",
+      "crownRow": 27,
+      "crownToAnchorCss": 128.98,
+      "originIsFloor": true,
+      "visibleContact": "planted pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        321,
+        487
+      ],
+      "leftBoot": [
+        376,
+        497
+      ]
+    },
+    {
+      "frame": 4,
+      "sourceBounds": [
+        220,
+        5,
+        591,
+        499
+      ],
+      "anchor": [
+        376,
+        496
+      ],
+      "anchorAnatomy": "Same projected sole and foot alignment while left forearm overlaps in front of far right staff shaft",
+      "crownRow": 27,
+      "crownToAnchorCss": 128.98,
+      "originIsFloor": true,
+      "visibleContact": "planted pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        321,
+        487
+      ],
+      "leftBoot": [
+        376,
+        497
+      ]
+    },
+    {
+      "frame": 5,
+      "sourceBounds": [
+        196,
+        6,
+        591,
+        499
+      ],
+      "anchor": [
+        376,
+        496
+      ],
+      "anchorAnatomy": "Full grounded extension, anatomical right grip remains visible and separate below the pressing near arm",
+      "crownRow": 27,
+      "crownToAnchorCss": 128.98,
+      "originIsFloor": true,
+      "visibleContact": "planted pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        321,
+        487
+      ],
+      "leftBoot": [
+        376,
+        497
+      ]
+    },
+    {
+      "frame": 6,
+      "sourceBounds": [
+        202,
+        6,
+        591,
+        499
+      ],
+      "anchor": [
+        376,
+        496
+      ],
+      "anchorAnatomy": "Soles hold through the first small relaxation of the extended palm",
+      "crownRow": 27,
+      "crownToAnchorCss": 128.98,
+      "originIsFloor": true,
+      "visibleContact": "planted pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        321,
+        487
+      ],
+      "leftBoot": [
+        376,
+        497
+      ]
+    },
+    {
+      "frame": 7,
+      "sourceBounds": [
+        225,
+        8,
+        555,
+        503
+      ],
+      "anchor": [
+        337,
+        500
+      ],
+      "anchorAnatomy": "Near left palm makes first broad press while far grip stays visible below it",
+      "crownRow": 26,
+      "crownToAnchorCss": 130.35,
+      "originIsFloor": true,
+      "visibleContact": "planted pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        287,
+        490
+      ],
+      "leftBoot": [
+        337,
+        500
+      ]
+    },
+    {
+      "frame": 8,
+      "sourceBounds": [
+        238,
+        5,
+        589,
+        498
+      ],
+      "anchor": [
+        369,
+        496
+      ],
+      "anchorAnatomy": "Stable near boot with foreshortened open left palm returning toward chest",
+      "crownRow": 27,
+      "crownToAnchorCss": 128.98,
+      "originIsFloor": true,
+      "visibleContact": "planted pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        319,
+        489
+      ],
+      "leftBoot": [
+        369,
+        496
+      ]
+    },
+    {
+      "frame": 9,
+      "sourceBounds": [
+        207,
+        5,
+        558,
+        498
+      ],
+      "anchor": [
+        338,
+        496
+      ],
+      "anchorAnatomy": "Offset source cell with equivalent near sole as shoulder relaxes and wrist lowers",
+      "crownRow": 27,
+      "crownToAnchorCss": 128.98,
+      "originIsFloor": true,
+      "visibleContact": "planted pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        288,
+        489
+      ],
+      "leftBoot": [
+        338,
+        496
+      ]
+    },
+    {
+      "frame": 10,
+      "sourceBounds": [
+        238,
+        5,
+        589,
+        498
+      ],
+      "anchor": [
+        369,
+        496
+      ],
+      "anchorAnatomy": "Same native sole contact as near free hand drops to the waist",
+      "crownRow": 27,
+      "crownToAnchorCss": 128.98,
+      "originIsFloor": true,
+      "visibleContact": "planted pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        319,
+        489
+      ],
+      "leftBoot": [
+        369,
+        496
+      ]
+    },
+    {
+      "frame": 11,
+      "sourceBounds": [
+        206,
+        5,
+        557,
+        498
+      ],
+      "anchor": [
+        338,
+        496
+      ],
+      "anchorAnatomy": "Final West-ready stance with feet still planted, open left arm fully settled",
+      "crownRow": 27,
+      "crownToAnchorCss": 128.98,
+      "originIsFloor": true,
+      "visibleContact": "planted pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        288,
+        489
+      ],
+      "leftBoot": [
+        338,
+        496
+      ]
+    }
+  ],
+  "timingReference": {
+    "stockWizardActivationDirection": 1,
+    "newCandidateDirection": 4,
+    "bodySeconds": 0.56,
+    "independentVfxSeconds": 1.65,
+    "ordinaryStockSeProfiles": {
+      "desktop": {
+        "sampledBodySpanSeconds": 0.5446,
+        "ticks": 18,
+        "stockTraceSHA256": "6d01043243775439cab1b7f88ec298ae665e05b33726f97f8491c28dc65ca9e6"
+      },
+      "portrait": {
+        "sampledBodySpanSeconds": 0.528,
+        "ticks": 17,
+        "stockTraceSHA256": "799896cd1cd6d30d55b3e841eb14f2b2ed651004d41e611e1994e6acf2f4c2b3"
+      }
+    },
+    "scope": "Exact Wizard action timing, not West candidate native-draw or damage proof."
+  }
+}

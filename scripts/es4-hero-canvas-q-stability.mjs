@@ -16,3 +16,10 @@ export function ordinaryQMovement(desired, fallbackDistance, plan, step) {
     return { vector: plan.direction.map(value => value ? -value : 0), distance: plan.distance, dash: false }
   return { vector: desired, distance: fallbackDistance, dash: false }
 }
+
+/** Serializable guard for a genuine touch center, not an activation. */
+export function readyQControl(ready,rect,isTopmost) {
+  if (!ready || !isTopmost || !rect || rect.width <= 0 || rect.height <= 0) return null
+  const x=rect.left+rect.width/2, y=rect.top+rect.height/2
+  return Number.isFinite(x) && Number.isFinite(y) ? { x,y } : null
+}

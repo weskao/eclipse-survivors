@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
-import { ordinaryQMovement, stableQReadiness } from './es4-hero-canvas-q-stability.mjs'
+import { ordinaryQMovement, stableQReadiness, readyQControl } from './es4-hero-canvas-q-stability.mjs'
 import { selectOrdinaryRunChoice } from './es4-hero-canvas-basic-reward.mjs'
 import { basicApproach } from './es4-hero-canvas-basic-approach.mjs'
 import { boundedBrowserOperation } from './es4-hero-canvas-browser-deadline.mjs'
@@ -54,6 +54,7 @@ try {
         const page = await context.newPage()
         await page.route('**/*', route => new URL(route.request().url()).origin === target.origin ? route.continue() : route.abort())
         page.on('pageerror', error => errors.push(error.message))
+        await page.addInitScript({ content: 'window.__nativeQReadyControl = ' + readyQControl.toString() })
         if (requireStableAim) await page.addInitScript({
           content: 'window.__nativeQHasStableAim = ' + stableQReadiness.toString(),
         })
@@ -194,12 +195,24 @@ try {
         await page.waitForFunction(isReady, expected, { timeout: 4500 })
         const before = await page.evaluate(() => window.__test.hp)
         if (touch) {
-          // Read the real button while ready, then send the trusted touch
-          // exactly once. Its content can change under locator.tap's
-          // actionability wait precisely because the cast succeeded.
-          const box = await special.boundingBox({ timeout: 1400 })
-          assert.ok(box && await page.evaluate(isReady, expected), 'The real Q control remains ready at the requested heading')
-          await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+          // Obtain the live center and matching aim in one rendered frame.
+          // A locator wait before rechecking could lose an already-ready
+          // octant when the Wizard's next genuine target turns her.
+          const handle = await page.waitForFunction(expected => {
+            const api = window.__test
+            const trace = window.__paladinQCanvas
+            const ready = api?.mode === 'play' && api.heroSpecialAimDirection === expected.aim &&
+              api.heroSpecialCanvasReady === true && expected.paths.every(path => trace.decoded.includes(path)) &&
+              (!expected.requireStableAim || window.__nativeQHasStableAim?.(trace.aimSamples, expected.aim, api.frames))
+            const button = document.querySelector('button[data-hero-special][data-ready="true"]')
+            const rect = button?.getBoundingClientRect()
+            if (!ready || !rect) return null
+            const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2
+            return window.__nativeQReadyControl(ready, rect, !!button?.contains(document.elementFromPoint(x, y)))
+          }, expected, { timeout: 3300 })
+          const point = await handle.jsonValue()
+          await page.touchscreen.tap(point.x, point.y)
+          await handle.dispose()
         } else await page.keyboard.press('q')
         await page.waitForFunction(() => document.querySelector('button[data-hero-special]')?.getAttribute('data-ready') === 'false')
         await page.waitForFunction(() => {
