@@ -247,6 +247,7 @@ const basicPaths = [
 ] as const
 
 const terminalPaths = [
+  ['wizard', 'death', 'w', 4, 'src/assets/wizard.webp'],
   ['knight', 'death', 'e', 0, 'src/assets/knight.webp'],
   ['wizard', 'death', 'e', 0, 'src/assets/wizard.webp'],
   ['spirit-summoner', 'death', 'e', 0, 'src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp'],

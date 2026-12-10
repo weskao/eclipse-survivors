@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "wizard",
+  "pose": "death",
+  "direction": 4,
+  "scale": 0.27,
+  "canonicalBattleArtSHA256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+  "decodedRGBABytes": 7908412,
+  "pageGutter": 3,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 835,
+      "height": 498,
+      "sha256": "0dcc7ff05b0530bece4fbd56ab1124439d7dc4a45410be69eae12ab814833626"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 1221,
+      "height": 453,
+      "sha256": "76a517b6151fc3c4596ec5df1ca08cecfd811e38b40ae9cced40eaf566ecc1cf"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 743,
+      "height": 839,
+      "sha256": "2520f18daad6185fd0f868bc6a76342495aa5812369d97d4ebe764db0f186755"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 753,
+      "height": 511,
+      "sha256": "c58b4c95c8915d3a713ded1c422c9adeeaab6734389b773d44827275c2c56780"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        3,
+        3,
+        381,
+        492
+      ],
+      "anchor": [
+        157,
+        490
+      ],
+      "provenance": {
+        "sourceFile": "wizard-w-defeat-cels-0-3-native.png",
+        "sourceSHA256": "6d0515e93b01d91aadfebbd79b26200e69455f374bee037210f263023fde38ab",
+        "sourceCell": [
+          0,
+          0,
+          768,
+          512
+        ],
+        "sourceCrop": [
+          210,
+          9,
+          381,
+          492
+        ],
+        "paintedSHA256": "d1c48a28277e6e988ab21ad1bf777aaed352e89371f1a4ef9e567587f4ad6c05"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        387,
+        3,
+        445,
+        485
+      ],
+      "anchor": [
+        217,
+        482
+      ],
+      "provenance": {
+        "sourceFile": "wizard-w-defeat-cels-0-3-native.png",
+        "sourceSHA256": "6d0515e93b01d91aadfebbd79b26200e69455f374bee037210f263023fde38ab",
+        "sourceCell": [
+          768,
+          0,
+          768,
+          512
+        ],
+        "sourceCrop": [
+          913,
+          17,
+          445,
+          485
+        ],
+        "paintedSHA256": "eebb11cf04977db1aa1f351d312dcecea6b65650113971294f2bfc4a2a3e39e1"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        3,
+        3,
+        531,
+        447
+      ],
+      "anchor": [
+        274,
+        445
+      ],
+      "provenance": {
+        "sourceFile": "wizard-w-defeat-cels-0-3-native.png",
+        "sourceSHA256": "6d0515e93b01d91aadfebbd79b26200e69455f374bee037210f263023fde38ab",
+        "sourceCell": [
+          0,
+          512,
+          768,
+          512
+        ],
+        "sourceCrop": [
+          95,
+          534,
+          531,
+          447
+        ],
+        "paintedSHA256": "b3ba68ac57c0de50b8842bdcb8a2d768c94311b30b89e61bcfb58ae11016d86f"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        537,
+        3,
+        681,
+        419
+      ],
+      "anchor": [
+        321,
+        417
+      ],
+      "provenance": {
+        "sourceFile": "wizard-w-defeat-cels-0-3-native.png",
+        "sourceSHA256": "6d0515e93b01d91aadfebbd79b26200e69455f374bee037210f263023fde38ab",
+        "sourceCell": [
+          768,
+          512,
+          768,
+          512
+        ],
+        "sourceCrop": [
+          802,
+          562,
+          681,
+          419
+        ],
+        "paintedSHA256": "4ccc92d242122e32b5e5f6fe7447769398037bf333d85ce50a7e664fc077aca4"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        3,
+        3,
+        685,
+        449
+      ],
+      "anchor": [
+        321,
+        445
+      ],
+      "provenance": {
+        "sourceFile": "wizard-w-defeat-cels-4-7-native.png",
+        "sourceSHA256": "72694a8c8dfa6fb4c7096a89465ef1704b799922b203c25d958cd304263b4926",
+        "sourceCell": [
+          0,
+          0,
+          768,
+          512
+        ],
+        "sourceCrop": [
+          54,
+          31,
+          685,
+          449
+        ],
+        "paintedSHA256": "4b4b74f63983cd64f22a046e816129cb15bf7b4378ecbe66dce38509256275ad"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        3,
+        455,
+        737,
+        381
+      ],
+      "anchor": [
+        369,
+        377
+      ],
+      "provenance": {
+        "sourceFile": "wizard-w-defeat-cels-4-7-native.png",
+        "sourceSHA256": "72694a8c8dfa6fb4c7096a89465ef1704b799922b203c25d958cd304263b4926",
+        "sourceCell": [
+          768,
+          0,
+          768,
+          512
+        ],
+        "sourceCrop": [
+          778,
+          99,
+          737,
+          381
+        ],
+        "paintedSHA256": "7d8c24a2d8f85d14e45d2ecd13f9b3d887693328874861924b5b17316a0a24ae"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        3,
+        3,
+        740,
+        304
+      ],
+      "anchor": [
+        389,
+        297
+      ],
+      "provenance": {
+        "sourceFile": "wizard-w-defeat-cels-4-7-native.png",
+        "sourceSHA256": "72694a8c8dfa6fb4c7096a89465ef1704b799922b203c25d958cd304263b4926",
+        "sourceCell": [
+          0,
+          512,
+          768,
+          512
+        ],
+        "sourceCrop": [
+          7,
+          660,
+          740,
+          304
+        ],
+        "paintedSHA256": "d07aa27c9914449c9ae0205dd3538ce3b57b2b6f72a9307623666cfcc6cd8bf1"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        3,
+        310,
+        747,
+        198
+      ],
+      "anchor": [
+        391,
+        191
+      ],
+      "provenance": {
+        "sourceFile": "wizard-w-defeat-cels-4-7-native.png",
+        "sourceSHA256": "72694a8c8dfa6fb4c7096a89465ef1704b799922b203c25d958cd304263b4926",
+        "sourceCell": [
+          765,
+          512,
+          771,
+          512
+        ],
+        "sourceCrop": [
+          769,
+          766,
+          747,
+          198
+        ],
+        "paintedSHA256": "3bde5f8f0725edd99ecd5e8c88f644802559c4bfcddfeb7697817fe6a29d7103"
+      }
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "heroId": "wizard",
+  "pose": "death",
+  "direction": 4,
+  "scale": 0.27,
+  "pageGutter": 3,
+  "outerAlphaFloor": 8,
+  "referenceSha256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/wizard/death-w/sources/wizard-w-defeat-cels-0-3-native.png",
+      "sha256": "6d0515e93b01d91aadfebbd79b26200e69455f374bee037210f263023fde38ab"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/wizard/death-w/sources/wizard-w-defeat-cels-4-7-native.png",
+      "sha256": "72694a8c8dfa6fb4c7096a89465ef1704b799922b203c25d958cd304263b4926"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        768,
+        512
+      ],
+      "anchor": [
+        367,
+        499
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        768,
+        0,
+        768,
+        512
+      ],
+      "anchor": [
+        362,
+        499
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        512,
+        768,
+        512
+      ],
+      "anchor": [
+        369,
+        467
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        768,
+        512,
+        768,
+        512
+      ],
+      "anchor": [
+        355,
+        467
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        768,
+        512
+      ],
+      "anchor": [
+        375,
+        476
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        768,
+        0,
+        768,
+        512
+      ],
+      "anchor": [
+        379,
+        476
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        512,
+        768,
+        512
+      ],
+      "anchor": [
+        396,
+        445
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        765,
+        512,
+        771,
+        512
+      ],
+      "anchor": [
+        395,
+        445
+      ]
+    }
+  ],
+  "pageLayout": [
+    {
+      "frames": [
+        0,
+        1
+      ],
+      "axis": "horizontal"
+    },
+    {
+      "frames": [
+        2,
+        3
+      ],
+      "axis": "horizontal"
+    },
+    {
+      "frames": [
+        4,
+        5
+      ],
+      "axis": "vertical"
+    },
+    {
+      "frames": [
+        6,
+        7
+      ],
+      "axis": "vertical"
+    }
+  ]
+}
