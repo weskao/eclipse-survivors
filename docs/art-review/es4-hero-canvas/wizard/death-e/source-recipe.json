@@ -1,0 +1,159 @@
+{
+  "heroId": "wizard",
+  "pose": "death",
+  "direction": 0,
+  "scale": 0.279,
+  "pageGutter": 3,
+  "outerAlphaFloor": 8,
+  "referenceSha256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/wizard/death-e/sources/wizard-e-defeat-cel-4-native.png",
+      "sha256": "54cb865a62455808dbe26b15362b160eb54836f73a5fa0040b1645f9419facf8"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/wizard/death-e/sources/wizard-e-defeat-cels-0-3-native.png",
+      "sha256": "2ff0969463005710c4ec49118d4d5e53e3ea493576997bd73778221d770d1453"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/wizard/death-e/sources/wizard-e-defeat-cels-5-7-native.png",
+      "sha256": "63cc7239383216b152c0faf503b9db8ef2e30c332120cfc8c06155c1d7bb5ff9"
+    }
+  ],
+  "frames": [
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        768,
+        512
+      ],
+      "anchor": [
+        391,
+        495
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        768,
+        0,
+        768,
+        512
+      ],
+      "anchor": [
+        395,
+        495
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        512,
+        768,
+        512
+      ],
+      "anchor": [
+        396,
+        495
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        768,
+        512,
+        768,
+        512
+      ],
+      "anchor": [
+        398,
+        495
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        768,
+        512
+      ],
+      "anchor": [
+        376,
+        472
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        768,
+        0,
+        768,
+        512
+      ],
+      "anchor": [
+        420,
+        475
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        0,
+        512,
+        768,
+        512
+      ],
+      "anchor": [
+        421,
+        458
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        768,
+        512,
+        768,
+        512
+      ],
+      "anchor": [
+        426,
+        452
+      ]
+    }
+  ],
+  "pageLayout": [
+    {
+      "frames": [
+        0,
+        1
+      ],
+      "axis": "horizontal"
+    },
+    {
+      "frames": [
+        2,
+        3
+      ],
+      "axis": "horizontal"
+    },
+    {
+      "frames": [
+        4,
+        5
+      ],
+      "axis": "horizontal"
+    },
+    {
+      "frames": [
+        6,
+        7
+      ],
+      "axis": "vertical"
+    }
+  ]
+}
