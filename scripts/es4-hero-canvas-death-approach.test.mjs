@@ -30,3 +30,13 @@ test('allows explicitly precise controls for any hero without changing normal de
   assert.equal(usePreciseTerminalBearing('crimson-paladin', false, 15),true)
   assert.equal(usePreciseTerminalBearing('knight', true, 50),false)
 })
+
+test('earlier terminal turn is still bounded to injured living bodies and explicit real-input runs', async () => {
+  const { useCommittedTerminalHeading: use } = await import('./es4-hero-canvas-death-approach.mjs')
+  assert.equal(use(true,31),false)
+  assert.equal(use(true,31,42),true)
+  assert.equal(use(false,12,42),false)
+  assert.equal(use(true,0,42),false)
+  assert.equal(use(true,43,42),false)
+  assert.throws(()=>use(true,31,64),RangeError)
+})

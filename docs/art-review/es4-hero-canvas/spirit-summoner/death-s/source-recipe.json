@@ -1,0 +1,121 @@
+{
+  "heroId": "spirit-summoner",
+  "pose": "death",
+  "direction": 2,
+  "scale": 0.272,
+  "referenceSha256": "97fc013924c35f5a7157f0cf1cf3b6ecf6f0340fa4e2063e63de4354a7727e7c",
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/spirit-summoner/death-s/sources/summoner-s-death-cels-0-7-native.png",
+      "sha256": "8e9e039420642525f0512cbae6e59c63a70910c2aec6213951e88a7822500a71"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        387,
+        512
+      ],
+      "anchor": [
+        208,
+        504.5
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        390,
+        0,
+        375,
+        512
+      ],
+      "anchor": [
+        203,
+        503.5
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        767,
+        0,
+        385,
+        512
+      ],
+      "anchor": [
+        210,
+        503.5
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1151,
+        0,
+        385,
+        512
+      ],
+      "anchor": [
+        175,
+        498.5
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        512,
+        385,
+        512
+      ],
+      "anchor": [
+        180,
+        462.5
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        385,
+        512,
+        383,
+        512
+      ],
+      "anchor": [
+        180,
+        463
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        770,
+        512,
+        382,
+        512
+      ],
+      "anchor": [
+        179,
+        464
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1151,
+        512,
+        385,
+        512
+      ],
+      "anchor": [
+        180,
+        469
+      ]
+    }
+  ],
+  "outerAlphaFloor": 8,
+  "pageGutter": 2
+}

@@ -44,3 +44,10 @@ export function chooseWeakTerminalStep(frame,requested,expectedFacing) {
 export function usePreciseTerminalBearing(hero, precision, hp) {
   return (hero === 'crimson-paladin' || precision === true) && Number.isFinite(hp) && hp > 0 && hp < 44
 }
+
+/** QA may start steady real input sooner, but never before the low-HP window. */
+export function useCommittedTerminalHeading(enabled,hp,maxHP=27) {
+  if (!Number.isInteger(maxHP)||maxHP<20||maxHP>44)
+    throw new RangeError('Choose a terminal turn threshold from 20 to 44 health')
+  return enabled===true&&Number.isFinite(hp)&&hp>0&&hp<maxHP
+}

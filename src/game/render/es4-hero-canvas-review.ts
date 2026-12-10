@@ -210,6 +210,7 @@ export type TerminalCanvasClip = { readonly heroId: HeroId; readonly pose: Termi
 // Populate after measuring intact, native terminal cels. An absent registration
 // does not start IO and never hides the ordinary result panel.
 const authoredTerminalClips: readonly TerminalCanvasClip[] = [
+  { heroId: 'spirit-summoner', pose: 'death', direction: south },
   { heroId: 'wizard', pose: 'death', direction: west },
   { heroId: 'knight', pose: 'death', direction: east },
   { heroId: 'wizard', pose: 'death', direction: east },

@@ -8,7 +8,7 @@ import { activeNativeJoystickBox, sampleTerminalJoystick } from './es4-hero-canv
 import { observedTerminalLane } from './es4-hero-canvas-terminal-lane.mjs'
 import { plainBattleUrl } from './es4-hero-canvas-ordinary-regress.mjs'
 import { awaitArmedChoice } from './es4-hero-canvas-basic-reward.mjs'
-import { chooseNearDeathPosition, chooseWeakTerminalStep, usePreciseTerminalBearing } from './es4-hero-canvas-death-approach.mjs'
+import { chooseNearDeathPosition, chooseWeakTerminalStep, usePreciseTerminalBearing, useCommittedTerminalHeading } from './es4-hero-canvas-death-approach.mjs'
 
 const target = plainBattleUrl(process.env.PREVIEW_URL ?? 'http://127.0.0.1:5173/')
 const hero = process.env.ES4_CANVAS_DEATH_HERO ?? 'wizard'
@@ -21,6 +21,8 @@ const authoredProfile = process.env.ES4_CANVAS_DEATH_PROFILE
 assert.ok(!authoredProfile || (!baseline && ['desktop','portrait'].includes(authoredProfile)),
   'Choose an ordinary native authored replay profile')
 const terminalMovement = process.env.ES4_CANVAS_DEATH_FACE_WITH_INPUT === '1'
+const terminalTurnHp = Number(process.env.ES4_CANVAS_DEATH_FACE_WINDOW_HP ?? '27')
+useCommittedTerminalHeading(false,0,terminalTurnHp)
 assert.ok(!stockProfile || (baseline && ['desktop', 'portrait'].includes(stockProfile)),
   'A single browser profile is allowed only for stock diagnostics')
 const profile = authoredProfile || stockProfile
@@ -339,7 +341,7 @@ async function approachThreat(page, ctx, touch, press, requested) {
       // A late enemy or movement change can turn any living hero. For
       // explicit precise proofs, continue steering with native input.
       if (usePreciseTerminalBearing(hero, precision, frame.hp)) {
-        if (terminalMovement && frame.hp < 27) await drive(...requested,.215)
+        if (useCommittedTerminalHeading(terminalMovement,frame.hp,terminalTurnHp)) await drive(...requested,.215)
         else if (precision) await drive(...chooseWeakTerminalStep(frame,requested,facing))
         else if (frame.facing === facing) await drive(0,0,.13)
         else await drive(...requested,.075)
