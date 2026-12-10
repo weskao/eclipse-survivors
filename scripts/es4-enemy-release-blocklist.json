@@ -1,0 +1,152 @@
+[
+  {
+    "status": "pending-art-review",
+    "source": "src/assets/es2/production/enemies/candidates/bat-native-living/bat-flight-native-v1@3x.webp",
+    "bytes": 481524,
+    "sha256": "007e8dd697a8bae0f4eb30ca968d505cc67be79926ed60a1de26676c0a8c9668"
+  },
+  {
+    "status": "pending-art-review",
+    "source": "src/assets/es3/production/enemies/candidates/faction-living-heavy-native3x/berserker-living@3x.webp",
+    "bytes": 687038,
+    "sha256": "9b4cba537cfec2148a6766501c5b75d2d0ecf44c9f6ed928bc07094e04c35e51"
+  },
+  {
+    "status": "pending-art-review",
+    "source": "src/assets/es3/production/enemies/candidates/faction-death-batch-02/berserker-death-candidate@3x.webp",
+    "bytes": 692196,
+    "sha256": "94e7c288180470732eb4a413eb0c384733c177086a51228a6f61089c270a21a2"
+  },
+  {
+    "status": "pending-art-review",
+    "source": "src/assets/es3/production/enemies/candidates/faction-living-heavy-native3x/crystal-sentinel-living@3x.webp",
+    "bytes": 768656,
+    "sha256": "b3b122833a60c2492875800987f12c946e44f1c4c1f5a24a17137e79d5d9d2fd"
+  },
+  {
+    "status": "pending-art-review",
+    "source": "src/assets/es3/production/enemies/candidates/faction-death-crystal-face-repair-2026-12-03/crystal-sentinel-face-repair-death-candidate@3x.webp",
+    "bytes": 1515858,
+    "sha256": "6781cd275641108f3eed6c3520671e40462554f8564b73f2a989fccbae498efc"
+  },
+  {
+    "status": "pending-art-review",
+    "source": "src/assets/es3/production/enemies/candidates/faction-living-native-a/dark-archer-living@3x.webp",
+    "bytes": 791202,
+    "sha256": "19f77db4584e6c40be2c919e52e268a297940739442029819cf48fbe74738311"
+  },
+  {
+    "status": "pending-art-review",
+    "source": "src/assets/es3/production/enemies/candidates/faction-death-batch-02/dark-archer-death-candidate@3x.webp",
+    "bytes": 672842,
+    "sha256": "23ec749ed39c05c3a10777a6fe2f61d58dc15b95b69fa4092b3c42694102e878"
+  },
+  {
+    "status": "pending-art-review",
+    "source": "src/assets/es2/production/enemies/candidates/phantom-imp-native-living/fire-imp-living@3x.webp",
+    "bytes": 512642,
+    "sha256": "a9b542d9040886b18209e2d065be4cabd43710b0b6e94588117b64983e176d43"
+  },
+  {
+    "status": "pending-art-review",
+    "source": "src/assets/es3/production/enemies/candidates/faction-death-batch-02/fire-imp-death-candidate@3x.webp",
+    "bytes": 643322,
+    "sha256": "28e07fc2055ccd36b9b36018f2854ccd3cf86aadefc44a64e371fc7711043082"
+  },
+  {
+    "status": "pending-art-review",
+    "source": "src/assets/es3/production/enemies/candidates/faction-death-spectral-face-repair-2026-12-03/frost-wraith-face-repair-death-candidate@3x.webp",
+    "bytes": 1656488,
+    "sha256": "7f4b6ce41a9ee53eb8601adb5b35f767de89432033bdf8cb53906c06e1734a5c"
+  },
+  {
+    "status": "pending-art-review",
+    "source": "src/assets/es2/production/enemies/candidates/golem-native-living/golem-idle-native-v1@3x.webp",
+    "bytes": 639172,
+    "sha256": "2a71474fea196222d9a3a06388377d3c160a78557a6a6b26f8dda0a68a014016"
+  },
+  {
+    "status": "pending-art-review",
+    "source": "src/assets/es3/production/enemies/candidates/faction-living-native-a/necromancer-living@3x.webp",
+    "bytes": 825714,
+    "sha256": "9b175924c5c0c77b741ad4fed760fe4559f31b5786f591ac905f926561950cca"
+  },
+  {
+    "status": "pending-art-review",
+    "source": "src/assets/es3/production/enemies/candidates/faction-death-hood-face-repair/necromancer-face-repair-death-candidate@3x.webp",
+    "bytes": 1509502,
+    "sha256": "759a3c8747bf9d1cb09a8358d078d5742077642fd575aff9d9b1945ba1bd73cb"
+  },
+  {
+    "status": "pending-art-review",
+    "source": "src/assets/es2/production/enemies/candidates/phantom-imp-native-living/phantom-living@3x.webp",
+    "bytes": 607316,
+    "sha256": "e6051d850078397d32450fdbaa1e6a138ae1c2a4e7e691b78372aad3005be79c"
+  },
+  {
+    "status": "pending-art-review",
+    "source": "src/assets/es3/production/enemies/candidates/faction-death-spectral-face-repair-2026-12-03/phantom-face-repair-death-candidate@3x.webp",
+    "bytes": 1559336,
+    "sha256": "1a964458526e030ea6831cab09739a4559d6c967cd7f1541d382df50d0fd04e7"
+  },
+  {
+    "status": "pending-art-review",
+    "source": "src/assets/es2/production/enemies/candidates/faction-living-plague-shield/plague-carrier-living-candidate@3x.webp",
+    "bytes": 796314,
+    "sha256": "b1c984321f13f478b513ce95d94d225af8ae86eeb83c00babea2f03870362a6f"
+  },
+  {
+    "status": "pending-art-review",
+    "source": "src/assets/es3/production/enemies/candidates/faction-death-batch-02/plague-carrier-death-candidate@3x.webp",
+    "bytes": 855882,
+    "sha256": "a6a0b78bab7cead4c24dfcde189091e4b1ce6e9fcae6782cbc89672b9a876ede"
+  },
+  {
+    "status": "pending-art-review",
+    "source": "src/assets/es3/production/enemies/candidates/faction-death-hood-face-repair/shadow-assassin-face-repair-death-candidate@3x.webp",
+    "bytes": 1535698,
+    "sha256": "75f063d475780be4135642e59a94b41150002b3dd51bc2955e745c51e1f7be64"
+  },
+  {
+    "status": "pending-art-review",
+    "source": "src/assets/es2/production/enemies/candidates/faction-living-plague-shield/shield-guardian-living-candidate@3x.webp",
+    "bytes": 745538,
+    "sha256": "108b80cb57e3924f3498f37899fee6d966509159d849667f6497fd0e4b838ae2"
+  },
+  {
+    "status": "pending-art-review",
+    "source": "src/assets/es3/production/enemies/candidates/faction-death-batch-02/shield-guardian-death-candidate@3x.webp",
+    "bytes": 898146,
+    "sha256": "39f13b006b010b204f65d5678c9c6b094becdd0a69a7137f5365c131f627199e"
+  },
+  {
+    "status": "excluded-dev-fallback",
+    "source": "src/assets/es3/production/enemies/candidates/faction-death-batch-02/crystal-sentinel-death-candidate@3x.webp",
+    "bytes": 887824,
+    "sha256": "e42b791ef2e28088a63b1ad4c56c446ed7251c83d35399cc898e8fc3f7e8d5bd"
+  },
+  {
+    "status": "excluded-dev-fallback",
+    "source": "src/assets/es3/production/enemies/candidates/faction-death-batch-02/frost-wraith-death-candidate@3x.webp",
+    "bytes": 1056188,
+    "sha256": "5bf20644a3639cf3cc3f54d1e8beefca5609ed3ab036b06c680eb4b75f0edde0"
+  },
+  {
+    "status": "excluded-dev-fallback",
+    "source": "src/assets/es3/production/enemies/candidates/faction-death-batch-02/necromancer-death-candidate@3x.webp",
+    "bytes": 847344,
+    "sha256": "614295106f6a3bf8b48d5676f97a048168d7755fd866438eb8d1ea4f6c3e995c"
+  },
+  {
+    "status": "excluded-dev-fallback",
+    "source": "src/assets/es3/production/enemies/candidates/faction-death-batch-02/phantom-death-candidate@3x.webp",
+    "bytes": 944532,
+    "sha256": "511f71fd5963397d0fb54d2672e58a1e93c8f8cbad772117908393abc117f9b8"
+  },
+  {
+    "status": "excluded-dev-fallback",
+    "source": "src/assets/es3/production/enemies/candidates/faction-death-batch-02/shadow-assassin-death-candidate@3x.webp",
+    "bytes": 874942,
+    "sha256": "081b66f2f40bf43e2e15247b0dc0fcab360e9f286387578a117805f836506728"
+  }
+]

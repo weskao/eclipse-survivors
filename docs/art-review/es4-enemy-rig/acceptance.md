@@ -77,9 +77,13 @@ phone results are recorded. If later authorized to enable reviewed assets,
 admit only the exact reviewed bytes explicitly approved for release, not the
 DEV glob. If a promoted face repair fails, the same-species canonical defeat
 pose must remain visible for that actor, not the excluded Batch 02 atlas.
-The release checks must show that none of these five older blobs are emitted
-(including under other filenames) or requested; verify the failure path by
-blocking a promoted repair and checking the canonical pose through the fall.
+The [release byte blocklist](../../../scripts/es4-enemy-release-blocklist.json)
+rejects exact copies of all 25 files in the built output, even with renamed or
+nested output paths. Its fingerprints are separate from the DEV loader paths.
+Any future promotion may lift the block only for the exact approved preferred
+bytes; keep all five excluded fallback fingerprints blocked. Before enabling a
+promoted repair, block its request in the built preview and verify the canonical
+pose through the fall and that no excluded asset is requested.
 
 ## Release boundary and open checks
 See the [physical-phone acceptance procedure](phone-acceptance.md) for the repeatable iOS and Android check.
