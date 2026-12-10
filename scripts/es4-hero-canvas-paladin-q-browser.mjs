@@ -25,6 +25,9 @@ const clip = '/docs/art-review/es4-hero-canvas/' + hero + '/q-' + heading + '/'
 const oneProfile = process.env.ES4_CANVAS_Q_PROFILE
 assert.ok(oneProfile === undefined || ['desktop','portrait'].includes(oneProfile))
 const adaptive = process.env.ES4_CANVAS_Q_ADAPTIVE_ROUTE === '1'
+const expedition = process.env.ES4_CANVAS_Q_EXPEDITION ?? 'quick'
+assert.ok(['quick', 'standard'].includes(expedition), 'Select a normal expedition')
+
 const profiles = oneProfile ? [oneProfile === 'portrait'] : [false,true]
 const output = 'artifacts/es4-hero-canvas-q-' + hero + '-' + heading + (oneProfile ? '-' + oneProfile : '')
 await mkdir(output, { recursive: true })
@@ -99,10 +102,11 @@ try {
         const start = page.locator('.es2-start')
         const summary = page.locator('[data-es2-expedition-summary]')
         await start.waitFor()
-        if (await summary.getAttribute('data-run-mode') !== 'quick') {
-          const quick = page.locator('button[data-es2-mode-id="quick"]')
-          if (!await quick.isVisible()) await press(summary)
-          await press(quick)
+        if (await summary.getAttribute('data-run-mode') !== expedition) {
+          const mode = page.locator(`button[data-es2-mode-id="${expedition}"]`)
+          if (!await mode.isVisible()) await press(summary)
+          await press(mode)
+          assert.equal(await summary.getAttribute('data-run-mode'), expedition)
         }
         const card = page.locator('button[data-hero="' + hero + '"], button[data-hero-id="' + hero + '"]')
         if (!await card.isVisible()) await press(summary)
@@ -179,6 +183,12 @@ try {
               break
             } catch (error) { if (error.name !== 'TimeoutError') throw error }
           }
+          // The last real movement can open a level/relic/world choice.
+          // Close it normally, then give the same exact atlas time to finish.
+          await handleChoices()
+          await page.waitForFunction(isReady, expected, { timeout: 2200 }).catch(error => {
+            if (error.name !== 'TimeoutError') throw error
+          })
           assert.ok(await page.evaluate(isReady, expected), 'No preloaded opening or natural target at the exact requested heading')
         }
         await page.waitForFunction(isReady, expected, { timeout: 4500 })
