@@ -51,3 +51,11 @@ export function useCommittedTerminalHeading(enabled,hp,maxHP=27) {
     throw new RangeError('Choose a terminal turn threshold from 20 to 44 health')
   return enabled===true&&Number.isFinite(hp)&&hp>0&&hp<maxHP
 }
+
+/** Let a real native gesture remain pressed through a close low-health approach. */
+export function committedTerminalHoldSeconds(raw) {
+  const seconds = raw === undefined ? .215 : Number(raw)
+  if (!Number.isFinite(seconds) || seconds < .215 || seconds > 1.2)
+    throw new RangeError('Select a low-health terminal hold between 0.215 and 1.2 seconds')
+  return seconds
+}

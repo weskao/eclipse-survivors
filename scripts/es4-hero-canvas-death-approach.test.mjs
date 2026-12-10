@@ -40,3 +40,12 @@ test('earlier terminal turn is still bounded to injured living bodies and explic
   assert.equal(use(true,43,42),false)
   assert.throws(()=>use(true,31,64),RangeError)
 })
+
+test('continuous low-health input has a bounded opt-in duration and preserves the original default', async () => {
+  const { committedTerminalHoldSeconds } = await import('./es4-hero-canvas-death-approach.mjs')
+  assert.equal(committedTerminalHoldSeconds(), .215)
+  assert.equal(committedTerminalHoldSeconds('0.82'), .82)
+  for (const raw of ['0', '1.3', 'Infinity', 'bogus', '']) {
+    assert.throws(() => committedTerminalHoldSeconds(raw), RangeError)
+  }
+})

@@ -4,11 +4,11 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { checkoutStamp, hasVisibleTerminalAction, proveCanvasCheckout, proveCanvasSource, terminalControlBox } from './es4-hero-canvas-evidence.mjs'
 import { boundedBrowserOperation, browserDeadlineReceipt } from './es4-hero-canvas-browser-deadline.mjs'
-import { activeNativeJoystickBox, sampleTerminalJoystick } from './es4-hero-canvas-joystick-diagnostic.mjs'
+import { activeNativeJoystickBox, sampleTerminalJoystick, terminalJoystickDeferred } from './es4-hero-canvas-joystick-diagnostic.mjs'
 import { observedTerminalLane } from './es4-hero-canvas-terminal-lane.mjs'
 import { plainBattleUrl } from './es4-hero-canvas-ordinary-regress.mjs'
 import { awaitArmedChoice } from './es4-hero-canvas-basic-reward.mjs'
-import { chooseNearDeathPosition, chooseWeakTerminalStep, usePreciseTerminalBearing, useCommittedTerminalHeading } from './es4-hero-canvas-death-approach.mjs'
+import { chooseNearDeathPosition, chooseWeakTerminalStep, usePreciseTerminalBearing, useCommittedTerminalHeading, committedTerminalHoldSeconds } from './es4-hero-canvas-death-approach.mjs'
 
 const target = plainBattleUrl(process.env.PREVIEW_URL ?? 'http://127.0.0.1:5173/')
 const hero = process.env.ES4_CANVAS_DEATH_HERO ?? 'wizard'
@@ -22,6 +22,7 @@ assert.ok(!authoredProfile || (!baseline && ['desktop','portrait'].includes(auth
   'Choose an ordinary native authored replay profile')
 const terminalMovement = process.env.ES4_CANVAS_DEATH_FACE_WITH_INPUT === '1'
 const terminalTurnHp = Number(process.env.ES4_CANVAS_DEATH_FACE_WINDOW_HP ?? '27')
+const terminalHoldSeconds = committedTerminalHoldSeconds(process.env.ES4_CANVAS_DEATH_FACE_HOLD)
 useCommittedTerminalHeading(false,0,terminalTurnHp)
 assert.ok(!stockProfile || (baseline && ['desktop', 'portrait'].includes(stockProfile)),
   'A single browser profile is allowed only for stock diagnostics')
@@ -270,13 +271,17 @@ async function approachThreat(page, ctx, touch, press, requested) {
                 () => page.evaluate(sampleTerminalJoystick), 3_000)
             } catch (diagnosticError) { error.joystickDiagnosticError = String(diagnosticError) }
           }
-          if (error?.name === 'TimeoutError') box = activeNativeJoystickBox(error.joystickAtMissingBox)
+          if (error?.name === 'TimeoutError') {
+            if (terminalJoystickDeferred(error.joystickAtMissingBox)) return
+            box = activeNativeJoystickBox(error.joystickAtMissingBox)
+          }
           if (!box) throw error
         }
         if (box === null) return
         const n = Math.hypot(dx, dy)
         const x = box.x + box.width * .5, y = box.y + box.height * .5
-        await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ id: 0, x, y }] })
+        const origin = box.touchOrigin ?? {x,y}
+        await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ id: 0, ...origin }] })
         touching = true
         await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [
           { id: 0, x: x + box.width * .39 * dx / n, y: y + box.height * .39 * dy / n },
@@ -341,7 +346,7 @@ async function approachThreat(page, ctx, touch, press, requested) {
       // A late enemy or movement change can turn any living hero. For
       // explicit precise proofs, continue steering with native input.
       if (usePreciseTerminalBearing(hero, precision, frame.hp)) {
-        if (useCommittedTerminalHeading(terminalMovement,frame.hp,terminalTurnHp)) await drive(...requested,.215)
+        if (useCommittedTerminalHeading(terminalMovement,frame.hp,terminalTurnHp)) await drive(...requested,terminalHoldSeconds)
         else if (precision) await drive(...chooseWeakTerminalStep(frame,requested,facing))
         else if (frame.facing === facing) await drive(0,0,.13)
         else await drive(...requested,.075)

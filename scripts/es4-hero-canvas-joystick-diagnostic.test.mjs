@@ -76,3 +76,24 @@ test('recovers a verified native pad box but rejects unsafe or ambiguous snapsho
   assert.equal(activeNativeJoystickBox({...live, pointerCoarse:false}), null)
   assert.equal(activeNativeJoystickBox({...live, viewport:{...live.viewport,visual:{scale:1.2}}}), null)
 })
+
+test('recovers only a verified exposed pad point when an ordinary world marker covers the center', () => {
+  const shot = sample()
+  const pad = shot.pads[0]
+  pad.centerHit = { hitsPad: false, target: { tag: 'BUTTON', class: 'es2-world-marker' } }
+  pad.rimHits = [{x:94,y:781,hitsPad:true}]
+  assert.deepEqual(activeNativeJoystickBox(shot), { ...pad.box, touchOrigin:{x:94,y:781} })
+  assert.equal(activeNativeJoystickBox({...shot, visibleOverlays:['dialog']}),null)
+  assert.equal(activeNativeJoystickBox({...shot,pads:[{...pad,rimHits:[{x:150,y:781,hitsPad:true}]}]}),null)
+  assert.equal(activeNativeJoystickBox({...shot,pads:[{...pad,centerHit:{hitsPad:false,target:{tag:'BUTTON',class:'es2-attack'}}}]}),null)
+})
+
+test('just-opened rewards interrupt real joystick contact without masking unexplained input errors', async () => {
+  const { terminalJoystickDeferred: defer } = await import('./es4-hero-canvas-joystick-diagnostic.mjs')
+  assert.equal(defer(sample({ state:'level', overlay:true })),true)
+  assert.equal(defer(sample({ state:'result', overlay:true })),true)
+  assert.equal(defer({...sample(),visibleOverlays:['worldChoice']}),true)
+  assert.equal(defer(sample({ present:false })),false)
+  assert.equal(defer({...sample(),visibleOverlays:['settings']}),false)
+  assert.equal(defer(null),false)
+})
