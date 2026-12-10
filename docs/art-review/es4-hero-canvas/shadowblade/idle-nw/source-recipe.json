@@ -1,0 +1,151 @@
+{
+  "heroId": "shadowblade",
+  "pose": "idle",
+  "direction": 5,
+  "scale": 0.3185,
+  "referenceSha256": "31d59cd698560cda6a3913b58b8ae6e0ffb9cf99043028b77a7d8b68cca94a45",
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/shadowblade/idle-nw/sources/shadowblade-nw-idle-cycle-original.png",
+      "sha256": "4a77e458009d6c17be9db20b200ca5ba2f1884a87f078189d05b72ba7dc8c20a"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        444,
+        444
+      ],
+      "anchor": [
+        249.993,
+        430
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        444,
+        0,
+        443,
+        444
+      ],
+      "anchor": [
+        249.993,
+        430
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1330,
+        0,
+        444,
+        444
+      ],
+      "anchor": [
+        251.743,
+        430
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        887,
+        0,
+        443,
+        444
+      ],
+      "anchor": [
+        250.743,
+        430
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        444,
+        444,
+        443
+      ],
+      "anchor": [
+        250.493,
+        430
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        444,
+        444,
+        443,
+        443
+      ],
+      "anchor": [
+        249.993,
+        430
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        887,
+        444,
+        443,
+        443
+      ],
+      "anchor": [
+        250.743,
+        430
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1330,
+        444,
+        444,
+        443
+      ],
+      "anchor": [
+        251.493,
+        430
+      ]
+    }
+  ],
+  "pageLayout": [
+    {
+      "frames": [
+        0,
+        2
+      ],
+      "axis": "vertical"
+    },
+    {
+      "frames": [
+        1,
+        3
+      ],
+      "axis": "horizontal"
+    },
+    {
+      "frames": [
+        4,
+        5
+      ],
+      "axis": "horizontal"
+    },
+    {
+      "frames": [
+        6,
+        7
+      ],
+      "axis": "horizontal"
+    }
+  ]
+}

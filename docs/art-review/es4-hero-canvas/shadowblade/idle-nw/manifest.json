@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "shadowblade",
+  "pose": "idle",
+  "direction": 5,
+  "scale": 0.3185,
+  "canonicalBattleArtSHA256": "31d59cd698560cda6a3913b58b8ae6e0ffb9cf99043028b77a7d8b68cca94a45",
+  "decodedRGBABytes": 4619232,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 340,
+      "height": 851,
+      "sha256": "2703b3dbc0e8260883f15ede81ec034460334554d8001b05b5e66aeeb09c681e"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 678,
+      "height": 426,
+      "sha256": "0f59f6e66a53ca783ff98ef63f05f6608604d8cd0867f421ce1564143dd2b8c7"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 680,
+      "height": 424,
+      "sha256": "492213ac0d80839e01c374b72c880160eaf789178e51f990836a502a1059a659"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 680,
+      "height": 424,
+      "sha256": "2c205ed3c391e82b534102733d0bc2089aa30938615e2fc6b9c0c3dc1e1815e8"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        336,
+        420
+      ],
+      "anchor": [
+        160.993,
+        419
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-nw-idle-cycle-original.png",
+        "sourceSHA256": "4a77e458009d6c17be9db20b200ca5ba2f1884a87f078189d05b72ba7dc8c20a",
+        "sourceCell": [
+          0,
+          0,
+          444,
+          444
+        ],
+        "sourceCrop": [
+          89,
+          11,
+          336,
+          420
+        ],
+        "paintedSHA256": "45f7e58bd95db17b2d1fc8848c843a18ac87fbacaad8fec537ffba3d95eeb208"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        336,
+        422
+      ],
+      "anchor": [
+        161.993,
+        421
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-nw-idle-cycle-original.png",
+        "sourceSHA256": "4a77e458009d6c17be9db20b200ca5ba2f1884a87f078189d05b72ba7dc8c20a",
+        "sourceCell": [
+          444,
+          0,
+          443,
+          444
+        ],
+        "sourceCrop": [
+          532,
+          9,
+          336,
+          422
+        ],
+        "paintedSHA256": "0fe564b2412f101ef877aacd5c72eaa0b95c9ca30cabbfd21913cc6701b82b51"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        2,
+        424,
+        335,
+        425
+      ],
+      "anchor": [
+        161.743,
+        424
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-nw-idle-cycle-original.png",
+        "sourceSHA256": "4a77e458009d6c17be9db20b200ca5ba2f1884a87f078189d05b72ba7dc8c20a",
+        "sourceCell": [
+          1330,
+          0,
+          444,
+          444
+        ],
+        "sourceCrop": [
+          1420,
+          6,
+          335,
+          425
+        ],
+        "paintedSHA256": "4049453acbb1b83ca17bc813d8f881044ce505bb93ba630e3fa25cb0cfc8c3b9"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        340,
+        2,
+        336,
+        422
+      ],
+      "anchor": [
+        161.743,
+        421
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-nw-idle-cycle-original.png",
+        "sourceSHA256": "4a77e458009d6c17be9db20b200ca5ba2f1884a87f078189d05b72ba7dc8c20a",
+        "sourceCell": [
+          887,
+          0,
+          443,
+          444
+        ],
+        "sourceCrop": [
+          976,
+          9,
+          336,
+          422
+        ],
+        "paintedSHA256": "5bb9fe98111de3aec15b518f7422046e4b0b006aa371c84de965bf5fc1fbb7df"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        336,
+        420
+      ],
+      "anchor": [
+        161.493,
+        419
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-nw-idle-cycle-original.png",
+        "sourceSHA256": "4a77e458009d6c17be9db20b200ca5ba2f1884a87f078189d05b72ba7dc8c20a",
+        "sourceCell": [
+          0,
+          444,
+          444,
+          443
+        ],
+        "sourceCrop": [
+          89,
+          455,
+          336,
+          420
+        ],
+        "paintedSHA256": "7bc6364bf6e7eb19bf38ab1e15e0716fd1f931edef1de2dcc82f1b3995ab2739"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        340,
+        2,
+        338,
+        420
+      ],
+      "anchor": [
+        161.993,
+        419
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-nw-idle-cycle-original.png",
+        "sourceSHA256": "4a77e458009d6c17be9db20b200ca5ba2f1884a87f078189d05b72ba7dc8c20a",
+        "sourceCell": [
+          444,
+          444,
+          443,
+          443
+        ],
+        "sourceCrop": [
+          532,
+          455,
+          338,
+          420
+        ],
+        "paintedSHA256": "791b2206b1d4c05646a24d54a05a6721e3078571bf880c950876795d526def27"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        337,
+        420
+      ],
+      "anchor": [
+        161.743,
+        419
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-nw-idle-cycle-original.png",
+        "sourceSHA256": "4a77e458009d6c17be9db20b200ca5ba2f1884a87f078189d05b72ba7dc8c20a",
+        "sourceCell": [
+          887,
+          444,
+          443,
+          443
+        ],
+        "sourceCrop": [
+          976,
+          455,
+          337,
+          420
+        ],
+        "paintedSHA256": "16380a868d9f44a8c9d9790ce039096ceeda821b50b4d5793f326fedc1f7d0ad"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        341,
+        2,
+        337,
+        420
+      ],
+      "anchor": [
+        161.493,
+        419
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-nw-idle-cycle-original.png",
+        "sourceSHA256": "4a77e458009d6c17be9db20b200ca5ba2f1884a87f078189d05b72ba7dc8c20a",
+        "sourceCell": [
+          1330,
+          444,
+          444,
+          443
+        ],
+        "sourceCrop": [
+          1420,
+          455,
+          337,
+          420
+        ],
+        "paintedSHA256": "ba9437374bc79b01f765fbaf43f3fc43df6b87118b0458d9783cd1979b96b31d"
+      }
+    }
+  ]
+}
