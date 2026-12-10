@@ -227,6 +227,7 @@ const paths = [
 ]
 
 const basicPaths = [
+  ['shadowblade', 'sw', 3, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
   ['shadowblade', 'n', 6, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
   ['shadowblade', 'ne', 7, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
   ['shadowblade', 'nw', 5, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
