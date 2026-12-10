@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "spirit-summoner",
+  "pose": "idle",
+  "direction": 7,
+  "scale": 0.315,
+  "canonicalBattleArtSHA256": "97fc013924c35f5a7157f0cf1cf3b6ecf6f0340fa4e2063e63de4354a7727e7c",
+  "decodedRGBABytes": 4168212,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 618,
+      "height": 419,
+      "sha256": "c7e670da9cab8af18c82cb4e7ddab15d08b0dd48ed924b0acb42ee3dc4d88a72"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 630,
+      "height": 419,
+      "sha256": "31ef246c02ba6f3e6888a2dfd448f3ffd4f095160db653e652d314492fe0ec9e"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 623,
+      "height": 419,
+      "sha256": "3a2c4957301613e64d569384019ada54aef358813f0a650729be3f0dc10eadf6"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 616,
+      "height": 419,
+      "sha256": "7994dd45ac205254d687b4d69d2b33cda3606a24ef69e30dcb010d58161781f4"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        307,
+        414
+      ],
+      "anchor": [
+        176,
+        414
+      ],
+      "provenance": {
+        "sourceFile": "spirit-summoner-ne-idle-native.png",
+        "sourceSHA256": "3c9d7c55b329fb267d608f77bac9f7453cb40cd106ac591ae7ad616eaadef76f",
+        "sourceCell": [
+          0,
+          0,
+          443,
+          443
+        ],
+        "sourceCrop": [
+          73,
+          9,
+          307,
+          414
+        ],
+        "paintedSHA256": "548ef7f2062e3ae4ab159c454c9a3d33d291d586fe3f001eb705260fef4cb907"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        311,
+        2,
+        305,
+        415
+      ],
+      "anchor": [
+        174,
+        415
+      ],
+      "provenance": {
+        "sourceFile": "spirit-summoner-ne-idle-native.png",
+        "sourceSHA256": "3c9d7c55b329fb267d608f77bac9f7453cb40cd106ac591ae7ad616eaadef76f",
+        "sourceCell": [
+          443,
+          0,
+          444,
+          443
+        ],
+        "sourceCrop": [
+          518,
+          8,
+          305,
+          415
+        ],
+        "paintedSHA256": "2f0860ca78e797dbd860d6c0bf42d3a9e9caf8e6b7634afac3e7646a10c3c91c"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        311,
+        415
+      ],
+      "anchor": [
+        181,
+        415
+      ],
+      "provenance": {
+        "sourceFile": "spirit-summoner-ne-idle-native.png",
+        "sourceSHA256": "3c9d7c55b329fb267d608f77bac9f7453cb40cd106ac591ae7ad616eaadef76f",
+        "sourceCell": [
+          887,
+          0,
+          443,
+          443
+        ],
+        "sourceCrop": [
+          955,
+          8,
+          311,
+          415
+        ],
+        "paintedSHA256": "953814eaa7921f016bf4e38ef00dce2e777adefe92fd694c1e1a644723cfff4b"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        315,
+        2,
+        313,
+        415
+      ],
+      "anchor": [
+        182,
+        415
+      ],
+      "provenance": {
+        "sourceFile": "spirit-summoner-ne-idle-native.png",
+        "sourceSHA256": "3c9d7c55b329fb267d608f77bac9f7453cb40cd106ac591ae7ad616eaadef76f",
+        "sourceCell": [
+          1330,
+          0,
+          444,
+          443
+        ],
+        "sourceCrop": [
+          1397,
+          8,
+          313,
+          415
+        ],
+        "paintedSHA256": "dc02959fbe45b2473d98d2ed20ec9260ff6ab957632bfda3bd221ae7a6d6b12c"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        309,
+        415
+      ],
+      "anchor": [
+        179,
+        415
+      ],
+      "provenance": {
+        "sourceFile": "spirit-summoner-ne-idle-native.png",
+        "sourceSHA256": "3c9d7c55b329fb267d608f77bac9f7453cb40cd106ac591ae7ad616eaadef76f",
+        "sourceCell": [
+          0,
+          443,
+          443,
+          444
+        ],
+        "sourceCrop": [
+          70,
+          452,
+          309,
+          415
+        ],
+        "paintedSHA256": "3253e7c54aa945824d1de8d18fe8eb614e8bb36d804b76bb920c9593b9426524"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        313,
+        2,
+        308,
+        415
+      ],
+      "anchor": [
+        177,
+        415
+      ],
+      "provenance": {
+        "sourceFile": "spirit-summoner-ne-idle-native.png",
+        "sourceSHA256": "3c9d7c55b329fb267d608f77bac9f7453cb40cd106ac591ae7ad616eaadef76f",
+        "sourceCell": [
+          443,
+          443,
+          444,
+          444
+        ],
+        "sourceCrop": [
+          515,
+          453,
+          308,
+          415
+        ],
+        "paintedSHA256": "dbac48dbcfe42e0af461c83f0b23a401135cce19ba011ab051e9f00f53b76826"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        306,
+        415
+      ],
+      "anchor": [
+        176,
+        415
+      ],
+      "provenance": {
+        "sourceFile": "spirit-summoner-ne-idle-native.png",
+        "sourceSHA256": "3c9d7c55b329fb267d608f77bac9f7453cb40cd106ac591ae7ad616eaadef76f",
+        "sourceCell": [
+          887,
+          443,
+          443,
+          444
+        ],
+        "sourceCrop": [
+          960,
+          452,
+          306,
+          415
+        ],
+        "paintedSHA256": "5d0b06921b5f73164bac84f471047d92440f2fcff1cdbe29519572b4c3db9bc5"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        310,
+        2,
+        304,
+        415
+      ],
+      "anchor": [
+        174,
+        415
+      ],
+      "provenance": {
+        "sourceFile": "spirit-summoner-ne-idle-native.png",
+        "sourceSHA256": "3c9d7c55b329fb267d608f77bac9f7453cb40cd106ac591ae7ad616eaadef76f",
+        "sourceCell": [
+          1330,
+          443,
+          444,
+          444
+        ],
+        "sourceCrop": [
+          1405,
+          453,
+          304,
+          415
+        ],
+        "paintedSHA256": "366af5e6b30baf3ac819400147dc3694d17988ebd79ac7747e3c992029830058"
+      }
+    }
+  ]
+}
