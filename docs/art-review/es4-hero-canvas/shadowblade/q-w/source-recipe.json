@@ -1,0 +1,181 @@
+{
+  "heroId": "shadowblade",
+  "pose": "q",
+  "direction": 4,
+  "scale": 0.232,
+  "referenceSha256": "31d59cd698560cda6a3913b58b8ae6e0ffb9cf99043028b77a7d8b68cca94a45",
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/shadowblade/q-w/sources/shadowblade-q-w-guard.png",
+      "sha256": "0707cf3bab0258a2657045c4856581cfc5e2bb42566c1a2710ed5b2a59a4b2d8"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/shadowblade/q-w/sources/shadowblade-q-w-open-low.png",
+      "sha256": "d82155a27b293a786eea8956f0074c5ec0d086866d2f6f04324ae5ba39661cba"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/shadowblade/q-w/sources/shadowblade-q-w-recover.png",
+      "sha256": "16ceb5fae32db838fe5710f90b7c20f97dabaaecd06606ee3d59dd8624bfb245"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        339.504,
+        594
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        339.004,
+        593
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        343.004,
+        595
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        627,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        343.504,
+        593
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        342.004,
+        595
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        342.004,
+        595
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        342.504,
+        595
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        627,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        343.504,
+        595
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        351.504,
+        594
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        338.004,
+        595
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        0,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        337.004,
+        598
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        627,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        327.004,
+        598
+      ]
+    }
+  ]
+}
