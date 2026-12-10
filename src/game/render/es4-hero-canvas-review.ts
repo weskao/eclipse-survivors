@@ -47,6 +47,7 @@ const authoredBasicClips: readonly BasicCanvasClip[] = [
   { heroId: 'wizard', direction: west },
   { heroId: 'shadowblade', direction: west },
   { heroId: 'shadowblade', direction: north },
+  { heroId: 'shadowblade', direction: northeast },
   { heroId: 'knight', direction: west },
   { heroId: 'ranger', direction: west },
   { heroId: 'shadowblade', direction: south },
