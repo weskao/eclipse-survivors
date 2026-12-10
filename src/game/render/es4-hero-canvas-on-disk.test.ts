@@ -71,6 +71,7 @@ const paths = [
   ['crimson-paladin', 'idle', 'e', 0, 8] as const,
   ['shadowblade', 'idle', 'e', 0, 8] as const,
   ['shadowblade', 'idle', 'se', 1, 8] as const,
+  ['shadowblade', 'idle', 'sw', 3, 8] as const,
   ['shadowblade', 'idle', 'n', 6, 8] as const,
   ['shadowblade', 'idle', 'nw', 5, 8] as const,
   ['shadowblade', 'idle', 'w', 4, 8] as const,

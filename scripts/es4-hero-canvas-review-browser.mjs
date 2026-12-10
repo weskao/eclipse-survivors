@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { checkoutStamp, hasContinuousCycle, observeCanvasRequest, proveCanvasSource } from './es4-hero-canvas-evidence.mjs'
 import { awaitArmedChoice } from './es4-hero-canvas-basic-reward.mjs'
-import { IdleGameplayInterruption, reachOrdinaryIdleSpacing, shouldRetryIdleExpedition } from './es4-hero-canvas-idle-approach.mjs'
+import { IdleGameplayInterruption, reachOrdinaryIdleSpacing, shouldRetryIdleExpedition, useMeasuredIdleSpacing } from './es4-hero-canvas-idle-approach.mjs'
 // Gameplay inputs are real. The DEV fixture only suppresses enemy interruption
 // during the idle measurement; it does not set direction, phase or actor scale.
 const target = new URL(process.env.PREVIEW_URL ?? 'http://127.0.0.1:5173/')
@@ -16,6 +16,7 @@ const shortSpacing = process.env.ES4_CANVAS_IDLE_ROUTE === 'short-spacing'
 const spacing = (process.env.ES4_CANVAS_IDLE_ROUTE === 'spacing' || shortSpacing) && !isolated
 const paladinSpacing = process.env.ES4_CANVAS_IDLE_PALADIN_SPACING === '1'
 const knightSpacing = process.env.ES4_CANVAS_IDLE_KNIGHT_SPACING === '1'
+const shadowbladeSpacing = process.env.ES4_CANVAS_IDLE_SHADOWBLADE_SPACING === '1'
 const heading = process.env.ES4_CANVAS_IDLE_DIRECTION ?? 's'
 const octants = new Map(Object.entries({
   e: [1,0], se: [1,1], s: [0,1], sw: [-1,1], w: [-1,0], nw: [-1,-1], n: [0,-1], ne: [1,-1],
@@ -51,9 +52,9 @@ try{
   if(profileOnly && device.name !== profileOnly) continue
   for(const hero of heroes){
    const {name,...options}=device
-   const maxExpeditions = spacing && requireOrdinaryCycle && options.hasTouch &&
-     (['ranger','wizard','spirit-summoner'].includes(hero) || (paladinSpacing && hero==='crimson-paladin') ||
-       (knightSpacing && hero==='knight')) ? 2 : 1
+   const measuredSpacing = useMeasuredIdleSpacing({ hero, spacing, isolated, paladin: paladinSpacing,
+     knight: knightSpacing, shadowblade: shadowbladeSpacing })
+   const maxExpeditions = measuredSpacing && requireOrdinaryCycle && options.hasTouch ? 2 : 1
    for (let expeditionAttempt = 1; expeditionAttempt <= maxExpeditions; expeditionAttempt++) {
    let outcome, retryable = false
    const ctx=await browser.newContext(options)
@@ -196,7 +197,7 @@ try{
     const faceRequestedHeading = async () => {
       await playVisibleRewards()
       const path = approaches++
-      if ((ranged || (paladinSpacing && hero==='crimson-paladin') || (knightSpacing && hero==='knight')) && spacing) {
+      if (measuredSpacing) {
         await reachOrdinaryIdleSpacing(page, options.hasTouch, steer, playVisibleRewards, step, shortSpacing)
         return
       }

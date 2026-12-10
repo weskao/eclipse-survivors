@@ -71,3 +71,10 @@ export async function reachOrdinaryIdleSpacing(page, touch, steer, playVisibleRe
   }
   throw new IdleGameplayInterruption('No reachable natural idle spacing found')
 }
+
+/** Opt in by hero without altering the game or the existing unflagged route. */
+export function useMeasuredIdleSpacing({ hero, spacing, isolated, paladin, knight, shadowblade }) {
+  return !isolated && spacing && (['ranger', 'wizard', 'spirit-summoner'].includes(hero) ||
+    (hero === 'crimson-paladin' && paladin === true) || (hero === 'knight' && knight === true) ||
+    (hero === 'shadowblade' && shadowblade === true))
+}

@@ -21,3 +21,13 @@ test('short spacing keeps a real safety gap without fleeing from an already safe
   assert.equal(chooseIdleSpacing(position,info,10,idleSafetyMargin(true,true),heading).quiet,true)
   assert.equal(chooseIdleSpacing(position,{...info,aiming:true},10,idleSafetyMargin(true,true),heading).quiet,false)
 })
+
+test('Shadowblade can seek a real clearing only as an explicit non-isolated test route', async () => {
+  const { useMeasuredIdleSpacing } = await import('./es4-hero-canvas-idle-approach.mjs')
+  const base = { hero: 'shadowblade', spacing: true, isolated: false, shadowblade: true }
+  assert.equal(useMeasuredIdleSpacing(base), true)
+  assert.equal(useMeasuredIdleSpacing({ ...base, shadowblade: false }), false)
+  assert.equal(useMeasuredIdleSpacing({ ...base, spacing: false }), false)
+  assert.equal(useMeasuredIdleSpacing({ ...base, isolated: true }), false)
+  assert.equal(useMeasuredIdleSpacing({ ...base, hero: 'wizard', shadowblade: false }), true)
+})
