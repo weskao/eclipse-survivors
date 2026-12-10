@@ -42,5 +42,5 @@ export function ordinaryMeleeBasicPilot(hero,enabled) {
 /** The real projectile grip is needed only for opt-in ranged positioning. */
 export function ordinaryRangedGripJob(hero,enabled) {
   if (!enabled) return
-  if (hero==='wizard'||hero==='ranger') return hero
+  if (hero==='wizard'||hero==='ranger'||hero==='spirit-summoner') return hero
 }

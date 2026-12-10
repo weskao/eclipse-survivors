@@ -222,6 +222,7 @@ const paths = [
 ]
 
 const basicPaths = [
+  ['spirit-summoner', 'se', 1, 'src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp'],
   ['shadowblade', 'w', 4, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
   ['ranger', 'w', 4, 'src/assets/ranger.webp'],
   ['shadowblade', 's', 2, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],

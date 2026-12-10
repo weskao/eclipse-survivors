@@ -63,3 +63,9 @@ test('opt-in Knight formation keeps the real swipe at range without changing the
   assert.equal(basicApproach(frame(-27),[-1,0],undefined,options).hold,false)
   assert.deepEqual(basicApproach(frame(-72),[-1,0],undefined,options),{hold:true})
 })
+
+test('opt-in Summoner basic formation uses the true magic-grip job without changing its normal route', async()=>{
+  const { ordinaryRangedGripJob }=await import('./es4-hero-canvas-basic-approach.mjs')
+  assert.equal(ordinaryRangedGripJob('spirit-summoner',true),'spirit-summoner')
+  assert.equal(ordinaryRangedGripJob('spirit-summoner',false),undefined)
+})
