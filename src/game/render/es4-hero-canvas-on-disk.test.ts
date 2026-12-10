@@ -223,6 +223,7 @@ const paths = [
 
 const basicPaths = [
   ['wizard', 'se', 1, 'src/assets/wizard.webp'],
+  ['spirit-summoner', 'e', 0, 'src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp'],
   ['spirit-summoner', 'se', 1, 'src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp'],
   ['wizard', 'e', 0, 'src/assets/wizard.webp'],
   ['wizard', 'w', 4, 'src/assets/wizard.webp'],

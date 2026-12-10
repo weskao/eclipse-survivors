@@ -1,7 +1,7 @@
 /** Observe an authored ordinary basic attack through a genuine target and release. */
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
-import { basicApproach, ordinaryBasicRounds, ordinaryMeleeBasicPilot, ordinaryRangedGripJob, ordinaryBasicUsesVerifiedPad, ordinaryRangedClearancePilot } from './es4-hero-canvas-basic-approach.mjs'
+import { basicApproach, ordinaryBasicRounds, ordinaryMeleeBasicPilot, ordinaryRangedGripJob, ordinaryBasicUsesVerifiedPad, ordinaryRangedClearancePilot, ordinaryPlantedRangedOpening } from './es4-hero-canvas-basic-approach.mjs'
 import { awaitArmedChoice, preferredOrdinaryBasicOffer } from './es4-hero-canvas-basic-reward.mjs'
 import { nativeBasicJoystickContact, sampleTerminalJoystick, terminalJoystickDeferred } from './es4-hero-canvas-joystick-diagnostic.mjs'
 import { chromium } from 'playwright'
@@ -31,10 +31,12 @@ assert.ok(['quick','standard','current'].includes(expedition))
 // Ranger uses the same read-only target geometry when requested. Only trusted
 // controller movement changes position; the game still selects aim and shoots.
 const formationRequested=process.env.ES4_CANVAS_BASIC_FORMATION==='1'
-const quietEarnedBuild=hero==='wizard' && process.env.ES4_CANVAS_BASIC_QUIET_EARNED_BUILD==='1'
+const quietEarnedBuild=(hero==='wizard'||hero==='spirit-summoner'&&heading==='e') &&
+  process.env.ES4_CANVAS_BASIC_QUIET_EARNED_BUILD==='1'
 const useVerifiedPad=ordinaryBasicUsesVerifiedPad(process.env.ES4_CANVAS_BASIC_VERIFIED_PAD)
 const meleePilot=ordinaryMeleeBasicPilot(hero,formationRequested)
 const rangedClearance=ordinaryRangedClearancePilot(hero,heading,formationRequested && process.env.ES4_CANVAS_BASIC_SAFE_SPACING==='1')
+const stopOnBearing=hero==='spirit-summoner' && heading==='e' && !!rangedClearance && process.env.ES4_CANVAS_BASIC_STOP_ON_BEARING==='1'
 const rangedGripJob=ordinaryRangedGripJob(hero,formationRequested)
 const adaptiveFormation=formationRequested&&(hero==='crimson-paladin'||!!rangedGripJob||!!meleePilot)
 const maximumAttempts = Number(process.env.ES4_CANVAS_BASIC_ATTEMPTS ?? 10)
@@ -68,6 +70,7 @@ try {
         })
         await page.route('**/*', route => new URL(route.request().url()).origin === target.origin ? route.continue() : route.abort())
         page.on('pageerror', error => errors.push(error.message))
+        if (stopOnBearing) await page.addInitScript({content:'window.__ordinaryPlantedRangedOpening = ' + ordinaryPlantedRangedOpening.toString()})
         await page.addInitScript(({ path, captureSwipe, projectileKind }) => {
           const trace = { paints: [], swipes: [], releases: [], projectiles: [], frames: [], trusted: false }
           let previousTick, pose, wasStriking = false
@@ -138,11 +141,13 @@ try {
         // On later attempts first give the normal opening pack time to approach.
         const route = [105, 185, 240, 145, 65][attempt % 5]
         if (attempt >= 5) await page.waitForFunction(() => window.__test.mode !== 'play' || window.__test.time > 1.5)
-        await walkAway(page, context, touch, route, step)
+        if (!stopOnBearing) await walkAway(page, context, touch, route, step)
         const firingOrigins = rangedGripJob ? await page.evaluate(async job => {
           const { getFiringOrigin } = await import('/src/game/weapon-geometry.ts')
           return { left: getFiringOrigin(job, -1), right: getFiringOrigin(job, 1) }
         },rangedGripJob) : undefined
+        const stopGate=stopOnBearing&&firingOrigins ? {heading:step,grips:firingOrigins,clearance:rangedClearance.clearanceRatio} : undefined
+        if (stopOnBearing) await walkAway(page, context, touch, route, step, stopGate)
         const settleOrdinaryBearing=async()=>{
           if (!adaptiveFormation) return
           for (let hop=0;hop<6;hop++) {
@@ -153,7 +158,7 @@ try {
             // basicApproach holds a correctly lined-up cast undisturbed.
             const plan=basicApproach(sensed,step,firingOrigins,meleePilot ?? rangedClearance)
             if (!plan || plan.hold) break
-            await walkAway(page,context,touch,plan.distance,plan.direction.map(v=>-v))
+            await walkAway(page,context,touch,plan.distance,plan.direction.map(v=>-v),stopGate)
           }
         }
         await settleOrdinaryBearing()
@@ -290,7 +295,7 @@ try {
 }
 process.exitCode = results.every(r => r.pass) ? 0 : 1
 
-async function walkAway(page, context, touch, distance, heading) {
+async function walkAway(page, context, touch, distance, heading, stopGate) {
   const origin = await page.evaluate(() => window.__test.position)
   const length = Math.hypot(...heading)
   const dx = -heading[0]/length, dy = -heading[1]/length
@@ -334,10 +339,13 @@ async function walkAway(page, context, touch, distance, heading) {
       release = async () => { for (const key of keys) await page.keyboard.up(key) }
       for (const key of keys) await page.keyboard.down(key)
     }
-    await page.waitForFunction(({ origin, distance, dx, dy }) => {
-      const p = window.__test.position
-      return window.__test.mode !== 'play' || !!document.querySelector('.world-event-panel,.relic-rewards') ||
-        (p.x-origin.x)*dx+(p.y-origin.y)*dy >= distance
-    }, { origin, distance, dx, dy }, { timeout:5500 }).catch(error => { if (error.name !== 'TimeoutError') throw error })
+    await page.waitForFunction(({ origin, distance, dx, dy, stopGate }) => {
+      const api = window.__test
+      const p = api.position
+      if (api.mode !== 'play' || !!document.querySelector('.world-event-panel,.relic-rewards')) return true
+      return (p.x-origin.x)*dx+(p.y-origin.y)*dy >= distance || !!stopGate &&
+        window.__ordinaryPlantedRangedOpening({mode:api.mode,position:p,spacing:api.heroCanvasSpacing},
+          stopGate.heading,stopGate.grips,stopGate.clearance)
+    }, { origin, distance, dx, dy, stopGate }, { timeout:5500 }).catch(error => { if (error.name !== 'TimeoutError') throw error })
   } finally { await release?.() }
 }

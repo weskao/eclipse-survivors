@@ -40,6 +40,7 @@ export type DashCanvasClip = CanvasFacingRegistration
 // Additional aim octants are opt-in only with verified complete artwork.
 const authoredBasicClips: readonly BasicCanvasClip[] = [
   { heroId: 'wizard', direction: southeast },
+  { heroId: 'spirit-summoner', direction: east },
   { heroId: 'spirit-summoner', direction: southeast },
   { heroId: 'wizard', direction: east },
   { heroId: 'wizard', direction: northeast },
@@ -599,11 +600,11 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     currentBasic = undefined
   }
 
-  function preloadWizardBasicEncoding(heroId: HeroId): void {
-    if (!import.meta.env.DEV || heroId !== 'wizard' || !io.preloadEncodedPage) return
-    // Only the three measured cold-start directions are eligible. No decoded
-    // pages or new draw lanes are reserved here.
-    for (const direction of [southeast, east, west]) {
+  function preloadKnownBasicEncoding(heroId: HeroId): void {
+    if (!import.meta.env.DEV || !io.preloadEncodedPage) return
+    // Only measured authored clips borrow encoded storage, never decoded slots.
+    const directions = heroId === 'wizard' ? [southeast, east, west] : heroId === 'spirit-summoner' ? [east, southeast] : []
+    for (const direction of directions) {
       const spec = basicInDirection(heroId, direction)
       if (!spec || warmBasicEncodings.has(spec)) continue
       const controller = new AbortController()
@@ -615,7 +616,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
         const clip = prepareClip(raw, heroId, spec)
         if (!clip || signal.aborted) return
         await Promise.all(clip.pages.map(page => io.preloadEncodedPage!(dir + page.file, signal)))
-      }).catch(() => {}) // Ordinary loading can still proceed if prefetch fails.
+      }).catch(() => {}) // The normal loader can still proceed if prefetch fails.
     }
   }
 
@@ -860,7 +861,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
       if (opening) load(selectMain(heroId, opening))
       const reaction = registeredHurt.get(heroId)?.values().next().value
       if (reaction) selectHurt(heroId, reaction)
-      preloadWizardBasicEncoding(heroId)
+      preloadKnownBasicEncoding(heroId)
     },
     primeDash(heroId, direction) {
       if (selected?.heroId !== heroId) return

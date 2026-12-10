@@ -42,8 +42,11 @@ export function ordinaryMeleeBasicPilot(hero,enabled) {
 /** The real projectile grip is needed only for opt-in ranged positioning. */
 export function ordinaryRangedGripJob(hero,enabled) {
   if (!enabled) return
-  if (hero==='wizard'||hero==='ranger'||hero==='spirit-summoner') return hero
+  // The live engine resolves this specialization to the Wizard base job.
+  if (hero==='spirit-summoner') return 'wizard'
+  if (hero==='wizard'||hero==='ranger') return hero
 }
+
 
 /** Use only for an observed missing-pad case; preserve existing replay paths. */
 export function ordinaryBasicUsesVerifiedPad(raw) {
@@ -54,5 +57,26 @@ export function ordinaryBasicUsesVerifiedPad(raw) {
 
 /** The observed West route lost whole attacks to contact before or during recovery. */
 export function ordinaryRangedClearancePilot(hero, heading, enabled) {
-  return enabled && hero==='wizard' && heading==='w' ? {clearanceRatio:.64} : undefined
+  if (!enabled) return
+  if (hero==='wizard' && heading==='w') return {clearanceRatio:.64}
+  if (hero==='spirit-summoner' && heading==='e') return {clearanceRatio:.60}
+}
+
+/** Read a stable spacing opportunity and release the controller before oversteering. */
+export function ordinaryPlantedRangedOpening(sample,heading,grips,clearance) {
+  const {mode,position,spacing}=sample??{}
+  if (mode!=='play'||!position||!spacing?.targets?.length||!(spacing.range>10)||!grips) return false
+  const length=Math.hypot(...heading)
+  if(!(length>0)) return false
+  const [ax,ay]=heading.map(v=>v/length)
+  const targets=spacing.targets.map(({x,y,radius})=>{
+    const dx=x-position.x,dy=y-position.y
+    const {x:gx,y:gy}=dx>=0?grips.right:grips.left
+    const vx=dx-gx,vy=dy-gy
+    const forward=vx*ax+vy*ay,normal=Math.abs(vx*ay-vy*ax)
+    return {gap:Math.hypot(dx,dy)-radius,aligned:forward>0&&normal<=forward*.28}
+  }).sort((a,b)=>a.gap-b.gap)
+  const [near,next]=targets
+  return near.aligned && near.gap>=spacing.range*clearance && near.gap<=spacing.range*.94 &&
+    (!next || next.aligned || next.gap-near.gap>8)
 }

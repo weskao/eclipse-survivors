@@ -66,8 +66,18 @@ test('opt-in Knight formation keeps the real swipe at range without changing the
 
 test('opt-in Summoner basic formation uses the true magic-grip job without changing its normal route', async()=>{
   const { ordinaryRangedGripJob }=await import('./es4-hero-canvas-basic-approach.mjs')
-  assert.equal(ordinaryRangedGripJob('spirit-summoner',true),'spirit-summoner')
+  assert.equal(ordinaryRangedGripJob('spirit-summoner',true),'wizard')
   assert.equal(ordinaryRangedGripJob('spirit-summoner',false),undefined)
+})
+
+test('uses the Summoner’s base Wizard grip at the real southeast/south aim boundary', async () => {
+  const {ordinaryRangedGripJob}=await import('./es4-hero-canvas-basic-approach.mjs')
+  const geometry={position:{x:0,y:0},spacing:{range:240,targets:[{x:44,y:-36,radius:12}]}}
+  const wrongHeroGrip={left:{x:-31,y:-57},right:{x:31,y:-57}}
+  const wizardGrip={left:{x:-35,y:-58},right:{x:35,y:-58}}
+  assert.equal(basicApproach(geometry,[1,1],wrongHeroGrip).hold,true)
+  assert.equal(ordinaryRangedGripJob('spirit-summoner',true),'wizard')
+  assert.equal(basicApproach(geometry,[1,1],wizardGrip).hold,false)
 })
 
 test('keeps the proven default touch route unless the selected QA case opts into verified pad movement', async () => {
@@ -91,4 +101,30 @@ test('opt-in West Wizard keeps a safe real recovery gap from the nearest damagin
   assert.equal(correction.hold,false)
   assert.ok(correction.direction[0]>0)
   assert.deepEqual(basicApproach(frame(-120),[-1,0],grips,options),{hold:true})
+})
+
+test('opt-in Summoner East uses an uninterrupted stationary recovery gap without touching earlier facings', async () => {
+  const { ordinaryRangedClearancePilot, ordinaryRangedGripJob }=await import('./es4-hero-canvas-basic-approach.mjs')
+  const options=ordinaryRangedClearancePilot('spirit-summoner','e',true)
+  assert.equal(ordinaryRangedGripJob('spirit-summoner',true),'wizard')
+  assert.equal(ordinaryRangedClearancePilot('spirit-summoner','se',true),undefined)
+  assert.equal(ordinaryRangedClearancePilot('spirit-summoner','e',false),undefined)
+  const grips={left:{x:-35,y:-58},right:{x:35,y:-58}}
+  const sample=x=>({position:{x:0,y:0},spacing:{range:165,targets:[target(x,-58)]}})
+  const route=basicApproach(sample(50),[1,0],grips,options)
+  assert.equal(route.hold,false)
+  assert.ok(route.direction[0]<0)
+  assert.deepEqual(basicApproach(sample(122),[1,0],grips,options),{hold:true})
+})
+
+test('ends the real retreat on the first clear planted East opening, not after walking through it', async () => {
+  const { ordinaryPlantedRangedOpening }=await import('./es4-hero-canvas-basic-approach.mjs')
+  const grips={left:{x:-35,y:-58},right:{x:35,y:-58}}
+  const sample=(targets,mode='play')=>({mode,position:{x:0,y:0},spacing:{range:165,targets}})
+  assert.equal(ordinaryPlantedRangedOpening(sample([target(123,-58)]),[1,0],grips,.60),true)
+  for (const invalid of [
+    sample([target(48,-58)]), sample([target(135,0)]),
+    sample([target(123,-58),target(-85,20)]), sample([target(123,-58)],'level'),
+    sample([target(185,-58)]),
+  ]) assert.equal(ordinaryPlantedRangedOpening(invalid,[1,0],grips,.60),false)
 })
