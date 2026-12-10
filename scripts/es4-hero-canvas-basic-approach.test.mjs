@@ -45,3 +45,11 @@ test('opt-in Shadowblade melee approach avoids an immediate real body overlap wi
   assert.ok(move.direction[0]>0)
   assert.deepEqual(basicApproach(frame(-82),[-1,0],undefined,options),{hold:true})
 })
+
+test('optional Wizard formation reads the actual casting hand', async () => {
+  const { ordinaryRangedGripJob }=await import('./es4-hero-canvas-basic-approach.mjs')
+  assert.equal(ordinaryRangedGripJob('wizard',true),'wizard')
+  assert.equal(ordinaryRangedGripJob('wizard',false),undefined)
+  assert.equal(ordinaryRangedGripJob('ranger',true),'ranger')
+  assert.equal(ordinaryRangedGripJob('shadowblade',true),undefined)
+})

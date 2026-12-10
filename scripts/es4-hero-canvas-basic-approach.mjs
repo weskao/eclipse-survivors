@@ -37,3 +37,9 @@ export function ordinaryBasicRounds(raw) {
 export function ordinaryMeleeBasicPilot(hero,enabled) {
   return enabled && hero==='shadowblade' ? {clearanceRatio:.55} : undefined
 }
+
+/** The real projectile grip is needed only for opt-in ranged positioning. */
+export function ordinaryRangedGripJob(hero,enabled) {
+  if (!enabled) return
+  if (hero==='wizard'||hero==='ranger') return hero
+}

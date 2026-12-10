@@ -1,7 +1,7 @@
 /** Observe an authored ordinary basic attack through a genuine target and release. */
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
-import { basicApproach, ordinaryBasicRounds, ordinaryMeleeBasicPilot } from './es4-hero-canvas-basic-approach.mjs'
+import { basicApproach, ordinaryBasicRounds, ordinaryMeleeBasicPilot, ordinaryRangedGripJob } from './es4-hero-canvas-basic-approach.mjs'
 import { awaitArmedChoice } from './es4-hero-canvas-basic-reward.mjs'
 import { chromium } from 'playwright'
 import { checkoutStamp, findContinuousAction, proveCanvasSource, requireLoopback } from './es4-hero-canvas-evidence.mjs'
@@ -31,7 +31,8 @@ assert.ok(['quick','standard','current'].includes(expedition))
 // controller movement changes position; the game still selects aim and shoots.
 const formationRequested=process.env.ES4_CANVAS_BASIC_FORMATION==='1'
 const meleePilot=ordinaryMeleeBasicPilot(hero,formationRequested)
-const adaptiveFormation=formationRequested&&(['crimson-paladin','ranger'].includes(hero)||!!meleePilot)
+const rangedGripJob=ordinaryRangedGripJob(hero,formationRequested)
+const adaptiveFormation=formationRequested&&(hero==='crimson-paladin'||!!rangedGripJob||!!meleePilot)
 const maximumAttempts = Number(process.env.ES4_CANVAS_BASIC_ATTEMPTS ?? 10)
 const observationRounds = ordinaryBasicRounds(process.env.ES4_CANVAS_BASIC_ROUNDS)
 assert.ok(Number.isInteger(maximumAttempts) && maximumAttempts > 0 && maximumAttempts <= 16)
@@ -134,10 +135,10 @@ try {
         const route = [105, 185, 240, 145, 65][attempt % 5]
         if (attempt >= 5) await page.waitForFunction(() => window.__test.mode !== 'play' || window.__test.time > 1.5)
         await walkAway(page, context, touch, route, step)
-        const firingOrigins = adaptiveFormation && hero === 'ranger' ? await page.evaluate(async () => {
+        const firingOrigins = rangedGripJob ? await page.evaluate(async job => {
           const { getFiringOrigin } = await import('/src/game/weapon-geometry.ts')
-          return { left: getFiringOrigin('ranger', -1), right: getFiringOrigin('ranger', 1) }
-        }) : undefined
+          return { left: getFiringOrigin(job, -1), right: getFiringOrigin(job, 1) }
+        },rangedGripJob) : undefined
         const settleOrdinaryBearing=async()=>{
           if (!adaptiveFormation) return
           for (let hop=0;hop<6;hop++) {
