@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "spirit-summoner",
+  "pose": "death",
+  "direction": 0,
+  "scale": 0.285,
+  "canonicalBattleArtSHA256": "97fc013924c35f5a7157f0cf1cf3b6ecf6f0340fa4e2063e63de4354a7727e7c",
+  "decodedRGBABytes": 3818892,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 551,
+      "height": 487,
+      "sha256": "286c5df857bf6640b137e4e8653215c5dccd2bb03fc378bcc187e3009d834b02"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 597,
+      "height": 457,
+      "sha256": "ee29f23dd621ca1a11eaae28aa7ab52ec745618c8c01cc91b67f4832f60ad34c"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 700,
+      "height": 349,
+      "sha256": "756b1bd6ba8caced2180dcfb0ad7f3b97bca69ade939a8eede1da9a6f12bb2c3"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 759,
+      "height": 223,
+      "sha256": "c4c6a6b85b9da03230d22d44c0001741b753424604bf5b12e36b736a2144f3cf"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        275,
+        483
+      ],
+      "anchor": [
+        165,
+        481
+      ],
+      "provenance": {
+        "sourceFile": "summoner-e-death-cels-0-7-native.png",
+        "sourceSHA256": "9a62272c1d3e5becb7077d301e8b25eb874556d50d08ce83c2a3fb7b746ea173",
+        "sourceCell": [
+          0,
+          0,
+          375,
+          512
+        ],
+        "sourceCrop": [
+          44,
+          10,
+          275,
+          483
+        ],
+        "paintedSHA256": "112eab0291aa74c480a8b0f2f9ffbac37e6420a1f5287f1993fcfa3fb7e43acd"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        279,
+        2,
+        270,
+        469
+      ],
+      "anchor": [
+        159,
+        468
+      ],
+      "provenance": {
+        "sourceFile": "summoner-e-death-cels-0-7-native.png",
+        "sourceSHA256": "9a62272c1d3e5becb7077d301e8b25eb874556d50d08ce83c2a3fb7b746ea173",
+        "sourceCell": [
+          375,
+          0,
+          375,
+          512
+        ],
+        "sourceCrop": [
+          415,
+          24,
+          270,
+          469
+        ],
+        "paintedSHA256": "159c20427cd2e63abe1ad686f6c5dfa2e1e2cb2e0fcc713c3b7a973cabeea7cb"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        289,
+        453
+      ],
+      "anchor": [
+        159,
+        451
+      ],
+      "provenance": {
+        "sourceFile": "summoner-e-death-cels-0-7-native.png",
+        "sourceSHA256": "9a62272c1d3e5becb7077d301e8b25eb874556d50d08ce83c2a3fb7b746ea173",
+        "sourceCell": [
+          750,
+          0,
+          375,
+          512
+        ],
+        "sourceCrop": [
+          783,
+          40,
+          289,
+          453
+        ],
+        "paintedSHA256": "b8e318d686bcadc169494e6c9ed8b8a9b0d1acfc2a8c3ff685031ed38b8a7e4f"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        293,
+        2,
+        302,
+        398
+      ],
+      "anchor": [
+        158,
+        397
+      ],
+      "provenance": {
+        "sourceFile": "summoner-e-death-cels-0-7-native.png",
+        "sourceSHA256": "9a62272c1d3e5becb7077d301e8b25eb874556d50d08ce83c2a3fb7b746ea173",
+        "sourceCell": [
+          1125,
+          0,
+          411,
+          512
+        ],
+        "sourceCrop": [
+          1154,
+          94,
+          302,
+          398
+        ],
+        "paintedSHA256": "88f463ef80ba83b52cd43a3ddfd304f58351a10080a82d9f7b56680abf20b00a"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        341,
+        345
+      ],
+      "anchor": [
+        214,
+        343
+      ],
+      "provenance": {
+        "sourceFile": "summoner-e-death-cels-0-7-native.png",
+        "sourceSHA256": "9a62272c1d3e5becb7077d301e8b25eb874556d50d08ce83c2a3fb7b746ea173",
+        "sourceCell": [
+          0,
+          512,
+          365,
+          512
+        ],
+        "sourceCrop": [
+          5,
+          627,
+          341,
+          345
+        ],
+        "paintedSHA256": "7120a42d9cafabf916c16de9c7ccc9f0a1c0bb56ebf0a8d00f59ef0b639ab33a"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        345,
+        2,
+        353,
+        287
+      ],
+      "anchor": [
+        204,
+        284
+      ],
+      "provenance": {
+        "sourceFile": "summoner-e-death-cels-0-7-native.png",
+        "sourceSHA256": "9a62272c1d3e5becb7077d301e8b25eb874556d50d08ce83c2a3fb7b746ea173",
+        "sourceCell": [
+          365,
+          512,
+          383,
+          512
+        ],
+        "sourceCrop": [
+          382,
+          686,
+          353,
+          287
+        ],
+        "paintedSHA256": "972a2dd9d1c10f243ad56ba38eb48ae9880741f51011f3998ee0a8081656aea6"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        351,
+        219
+      ],
+      "anchor": [
+        198,
+        218
+      ],
+      "provenance": {
+        "sourceFile": "summoner-e-death-cels-0-7-native.png",
+        "sourceSHA256": "9a62272c1d3e5becb7077d301e8b25eb874556d50d08ce83c2a3fb7b746ea173",
+        "sourceCell": [
+          748,
+          512,
+          373,
+          512
+        ],
+        "sourceCrop": [
+          759,
+          759,
+          351,
+          219
+        ],
+        "paintedSHA256": "397ccaaf54dce1b62c0cc08bd5ecc0e572d64b6074d3aee7b4849f0ba2c94bb3"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        355,
+        2,
+        402,
+        174
+      ],
+      "anchor": [
+        218,
+        173
+      ],
+      "provenance": {
+        "sourceFile": "summoner-e-death-cels-0-7-native.png",
+        "sourceSHA256": "9a62272c1d3e5becb7077d301e8b25eb874556d50d08ce83c2a3fb7b746ea173",
+        "sourceCell": [
+          1121,
+          512,
+          415,
+          512
+        ],
+        "sourceCrop": [
+          1132,
+          809,
+          402,
+          174
+        ],
+        "paintedSHA256": "66c491f2844e96c02092bd67b5025f30246c3a9a9f5007f162e39660d9af0090"
+      }
+    }
+  ]
+}
