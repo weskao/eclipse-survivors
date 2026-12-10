@@ -1,0 +1,125 @@
+{
+  "heroId": "knight",
+  "pose": "idle",
+  "direction": 5,
+  "scale": 0.226,
+  "referenceSha256": "01dcd87d2f1ae74c6b17e58486178c67e58061e041cfc7103cb2ef731cfc98b2",
+  "pageGutter": 3,
+  "outerAlphaFloor": 8,
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/idle-nw/sources/knight-nw-idle-0-3-native.png",
+      "sha256": "391bded8caef380255ec8cf7efd1f3d3b161d05ed43f00a3fae0336ef11a3ade"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/idle-nw/sources/knight-nw-idle-4-7-native.png",
+      "sha256": "e6837471b101d57a10ffb2ff4fdbe04763337cd160fb1c29071fb082aeda0151"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        599,
+        656
+      ],
+      "anchor": [
+        252,
+        610
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        599,
+        0,
+        600,
+        656
+      ],
+      "anchor": [
+        196.5,
+        610
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        656,
+        599,
+        656
+      ],
+      "anchor": [
+        252,
+        609
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        599,
+        656,
+        600,
+        656
+      ],
+      "anchor": [
+        198,
+        609
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        599,
+        656
+      ],
+      "anchor": [
+        239,
+        609
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        599,
+        0,
+        600,
+        656
+      ],
+      "anchor": [
+        216,
+        609
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        656,
+        599,
+        656
+      ],
+      "anchor": [
+        240.5,
+        615
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        599,
+        656,
+        600,
+        656
+      ],
+      "anchor": [
+        217,
+        615
+      ]
+    }
+  ]
+}
