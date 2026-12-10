@@ -72,6 +72,7 @@ const authoredBasicClips: readonly BasicCanvasClip[] = [
   { heroId: 'crimson-paladin', direction: southwest },
 ]
 const authoredQClips: readonly QCanvasClip[] = [
+  { heroId: 'spirit-summoner', direction: west },
   { heroId: 'wizard', direction: west },
   { heroId: 'wizard', direction: south },
   { heroId: 'spirit-summoner', direction: southwest },
@@ -662,6 +663,15 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
         }
         if (total() > totalDecodedBudget) releasePrimedQ(total() - footprint(retainedQ))
       }
+      // The exact measured West Summoner Q can borrow a dormant neutral
+      // slot. Never evict the displayed body, an action, or a terminal clip.
+      const dormantNeutral = retainedBody?.spec.pose === 'idle' ? retainedBody : undefined
+      if (selection === retainedQ && selection.heroId === 'spirit-summoner' && selection.spec.direction === west &&
+          dormantNeutral && total() > totalDecodedBudget &&
+          total() - footprint(dormantNeutral) <= totalDecodedBudget) {
+        cancel(dormantNeutral)
+        retainedBody = undefined
+      }
       // A dormant attack is only a cold-start optimization. Yield it
       // before asking a live body or another anticipated action to wait.
       if (retainedBody && selection !== retainedBody &&
@@ -842,7 +852,11 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
       const spec = qInDirection(heroId, direction)
       if (!spec || spec === selected.spec || retainedQ?.spec === spec || attemptedQWarm.has(spec)) return
       const deniedAt = qCapacityDenied.get(spec)
-      const occupied = [selected, retainedBody, hurtReadyLane, dashReadyLane, warmTerminal?.selection]
+      // Match the original reservations that refused Q. Omitting the
+      // standby run repeatedly refetched the same manifest under pressure.
+      const exactSummonerWest = heroId === 'spirit-summoner' && direction === west
+      const occupied = [selected, retainedBody, hurtReadyLane, dashReadyLane, warmTerminal?.selection,
+        ...(exactSummonerWest ? retainedHorizontalRuns.values() : [])]
         .reduce((sum, lane) => sum + footprint(lane), 0)
       if (deniedAt !== undefined && occupied >= deniedAt) return
       qCapacityDenied.delete(spec)

@@ -887,6 +887,40 @@ describe('DEV exact whole-frame Canvas review', () => {
     expect(loadManifest.mock.calls.filter(([url]) => url.includes('/q-s/'))).toHaveLength(2)
   })
 
+  it('lets exact Summoner West Q replace only dormant neutral pages under observed pressure', async () => {
+    const heroId = 'spirit-summoner' as const
+    const fixture = (pose: string, direction: number, side: number, pageCount: number) => {
+      const tile=side/2
+      return { ...manifest(heroId), pose, direction,
+        pages:Array.from({length:pageCount},(_,i)=>({file:'page-'+i+'.webp',width:side,height:side})),
+        frames:Array.from({length:pageCount*4},(_,i)=>({page:Math.floor(i/4),
+          rect:[i%2*tile,(i%4>>1)*tile,tile,tile],anchor:[tile*.45,tile*.95]}))}
+    }
+    const loadManifest=vi.fn(async (url:string)=>url.includes('/q-w/') ? fixture('q',4,950,3)
+      : fixture('idle',url.includes('/idle-w/')?4:2,1180,2))
+    const loadPage=vi.fn(async(url:string,_signal:AbortSignal)=>url.includes('/q-w/')?fakeImage(950,950):fakeImage(1180,1180))
+    const review=createHeroCanvasReview({loadManifest,loadPage},{
+      idle:[{heroId,direction:2},{heroId,direction:4}],q:[{heroId,direction:4}],hurt:[],dash:[],
+    })
+    review.warm(heroId); await settle()
+    review.primeIdle?.(heroId,4); await settle()
+    const dormant=loadPage.mock.calls.filter(([url])=>url.includes('/idle-w/'))
+    const live=loadPage.mock.calls.filter(([url])=>url.includes('/idle-s/'))
+    expect(dormant).toHaveLength(2)
+    review.primeQ?.(heroId,4); await settle()
+    expect(review.isQReady?.(heroId,4)).toBe(true)
+    expect(dormant.every(([,signal])=>signal.aborted)).toBe(true)
+    expect(live.every(([,signal])=>!signal.aborted)).toBe(true)
+    const {ctx,drawn}=createFakeCtx()
+    expect(review.draw(ctx,heroId,idle,0,0)).toBe(true)
+    expect(drawn).toHaveLength(1)
+    for (let i=0;i<12;i++) {
+      const cast={...idle,pose:'cast' as const,special:true,direction:4,count:12,phase:(i+.25)/12}
+      expect(review.draw(ctx,heroId,cast,0,0)).toBe(true)
+    }
+    expect(drawn).toHaveLength(13)
+  })
+
   it('rewarms a valid Q after the hero aims away and later returns', async () => {
     const loadManifest = vi.fn(async (url: string) => {
       if (url.includes('/q-ne/')) return null // A true malformed source is not retried.
