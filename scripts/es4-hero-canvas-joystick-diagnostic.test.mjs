@@ -97,3 +97,20 @@ test('just-opened rewards interrupt real joystick contact without masking unexpl
   assert.equal(defer({...sample(),visibleOverlays:['settings']}),false)
   assert.equal(defer(null),false)
 })
+
+test('builds only a real basic attack movement gesture and yields before a genuine reward', async () => {
+  const { nativeBasicJoystickContact }=await import('./es4-hero-canvas-joystick-diagnostic.mjs')
+  const live=sample()
+  const centered=nativeBasicJoystickContact(live,-1,0)
+  assert.deepEqual(centered.start,{x:73,y:781})
+  assert.equal(centered.move.y,781)
+  assert.ok(Math.abs(centered.move.x-(73-122*.38))<.01)
+  live.pads[0].centerHit={hitsPad:false,target:{tag:'BUTTON',class:'es2-world-marker'}}
+  live.pads[0].rimHits=[{x:94,y:781,hitsPad:true}]
+  const rim=nativeBasicJoystickContact(live,-1,0)
+  assert.deepEqual(rim.start,{x:94,y:781})
+  assert.deepEqual(rim.move,centered.move)
+  assert.equal(nativeBasicJoystickContact(sample({state:'level',overlay:true}),-1,0),null)
+  assert.equal(nativeBasicJoystickContact(sample({present:false}),-1,0),undefined)
+  assert.equal(nativeBasicJoystickContact(sample(),0,0),undefined)
+})

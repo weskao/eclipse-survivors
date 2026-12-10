@@ -44,3 +44,10 @@ export function ordinaryRangedGripJob(hero,enabled) {
   if (!enabled) return
   if (hero==='wizard'||hero==='ranger'||hero==='spirit-summoner') return hero
 }
+
+/** Use only for an observed missing-pad case; preserve existing replay paths. */
+export function ordinaryBasicUsesVerifiedPad(raw) {
+  if (raw === undefined || raw === '0') return false
+  if (raw === '1') return true
+  throw new RangeError('Select 0 or 1 for the verified ordinary basic joystick')
+}

@@ -48,6 +48,28 @@ class TestCanvasPagePacking(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "texture dimensions"):
             arrange([(Image.new("RGBA", (640, 460)), [10, 15], {})] * 4, compact_grid=True)
 
+    def test_six_cel_pages_keep_every_crop_and_anchor_exact_without_relaxing_limits(self):
+        tiles = [(Image.new("RGBA", (270 + i, 451 - i), (90, 40 + i, 70, 192)),
+                  [121, 410 - i], {"original": i}) for i in range(12)]
+        pages, decoded = arrange(tiles, compact_grid=True, compact_columns=3)
+        self.assertEqual([len(frames) for _, frames in pages], [6, 6])
+        self.assertEqual(decoded, sum(im.width * im.height * 4 for im, _ in pages))
+        for page_index, (im, frames) in enumerate(pages):
+            for local_index, frame in enumerate(frames):
+                local, anchor, provenance = tiles[6 * page_index + local_index]
+                x, y, w, h = frame["rect"]
+                self.assertEqual(frame["page"], page_index)
+                self.assertEqual(frame["anchor"], anchor)
+                self.assertEqual(frame["provenance"], provenance)
+                self.assertEqual(im.crop((x, y, x + w, y + h)).tobytes(), local.tobytes())
+        with self.assertRaisesRegex(ValueError, "compact columns"):
+            arrange(tiles, compact_columns=3)
+        with self.assertRaisesRegex(ValueError, "compact columns"):
+            arrange(tiles, compact_grid=True, compact_columns=4)
+        with self.assertRaisesRegex(ValueError, "texture dimensions"):
+            arrange([(Image.new("RGBA", (425, 400)), [10, 15], {})] * 6,
+                    compact_grid=True, compact_columns=3)
+
     def test_tighter_page_keeps_a_two_pixel_transparent_gap_without_changing_art(self):
         image = Image.new("RGBA", (12, 19), (80, 60, 125, 151))
         tiles = [(image, [5, 17], {})] * 2

@@ -680,6 +680,30 @@ describe('DEV exact whole-frame Canvas review', () => {
     review.clear()
   })
 
+  it('can transfer both measured Wizard encodings but never prefetches unrelated bearings', async () => {
+    const loadManifest = vi.fn(async (url:string)=>{
+      const direction=url.includes('/basic-se/')?1:0
+      const pose=url.includes('/basic-')?'basic':'q'
+      return {...manifest('wizard'),pose,direction,
+        frames:Array.from({length:12},(_,i)=>({page:0,rect:[i%4*100,Math.floor(i/4)*100,100,100],anchor:[50,95]})),
+        pages:[{file:'page-0.webp',width:400,height:300}]}
+    })
+    const loadPage = vi.fn(async (_url:string)=>fakeImage(400,300))
+    const preloadEncodedPage = vi.fn(async (_url:string)=>{})
+    const review=createHeroCanvasReview({loadManifest,loadPage,preloadEncodedPage},{
+      q:[{heroId:'wizard',direction:0}], basic:[0,1,7].map(direction=>({heroId:'wizard',direction})), idle:[], hurt:[],
+    })
+    review.warm('wizard'); await settle()
+    review.warm('wizard')
+    expect(preloadEncodedPage.mock.calls.map(([url])=>url).sort()).toEqual([
+      '/docs/art-review/es4-hero-canvas/wizard/basic-e/page-0.webp',
+      '/docs/art-review/es4-hero-canvas/wizard/basic-se/page-0.webp',
+    ])
+    expect(loadPage.mock.calls.filter(([url])=>url.includes('/basic-'))).toHaveLength(0)
+    expect(review.isQReady?.('wizard',0)).toBe(true)
+    review.clear()
+  })
+
   it('binds a registered ranged basic to its true aim and never substitutes those frames for Q', async () => {
     const frames = Array.from({ length: 12 }, (_, i) => ({
       page: 0, rect: [i % 4 * 100, Math.floor(i / 4) * 100, 100, 100], anchor: [50, 97],

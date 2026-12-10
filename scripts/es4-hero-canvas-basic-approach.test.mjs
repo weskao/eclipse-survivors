@@ -69,3 +69,11 @@ test('opt-in Summoner basic formation uses the true magic-grip job without chang
   assert.equal(ordinaryRangedGripJob('spirit-summoner',true),'spirit-summoner')
   assert.equal(ordinaryRangedGripJob('spirit-summoner',false),undefined)
 })
+
+test('keeps the proven default touch route unless the selected QA case opts into verified pad movement', async () => {
+  const { ordinaryBasicUsesVerifiedPad }=await import('./es4-hero-canvas-basic-approach.mjs')
+  assert.equal(ordinaryBasicUsesVerifiedPad(),false)
+  assert.equal(ordinaryBasicUsesVerifiedPad('0'),false)
+  assert.equal(ordinaryBasicUsesVerifiedPad('1'),true)
+  assert.throws(()=>ordinaryBasicUsesVerifiedPad('auto'),RangeError)
+})

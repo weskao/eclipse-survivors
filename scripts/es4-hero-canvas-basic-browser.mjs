@@ -1,8 +1,9 @@
 /** Observe an authored ordinary basic attack through a genuine target and release. */
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
-import { basicApproach, ordinaryBasicRounds, ordinaryMeleeBasicPilot, ordinaryRangedGripJob } from './es4-hero-canvas-basic-approach.mjs'
+import { basicApproach, ordinaryBasicRounds, ordinaryMeleeBasicPilot, ordinaryRangedGripJob, ordinaryBasicUsesVerifiedPad } from './es4-hero-canvas-basic-approach.mjs'
 import { awaitArmedChoice } from './es4-hero-canvas-basic-reward.mjs'
+import { nativeBasicJoystickContact, sampleTerminalJoystick, terminalJoystickDeferred } from './es4-hero-canvas-joystick-diagnostic.mjs'
 import { chromium } from 'playwright'
 import { checkoutStamp, findContinuousAction, proveCanvasSource, requireLoopback } from './es4-hero-canvas-evidence.mjs'
 
@@ -30,6 +31,7 @@ assert.ok(['quick','standard','current'].includes(expedition))
 // Ranger uses the same read-only target geometry when requested. Only trusted
 // controller movement changes position; the game still selects aim and shoots.
 const formationRequested=process.env.ES4_CANVAS_BASIC_FORMATION==='1'
+const useVerifiedPad=ordinaryBasicUsesVerifiedPad(process.env.ES4_CANVAS_BASIC_VERIFIED_PAD)
 const meleePilot=ordinaryMeleeBasicPilot(hero,formationRequested)
 const rangedGripJob=ordinaryRangedGripJob(hero,formationRequested)
 const adaptiveFormation=formationRequested&&(hero==='crimson-paladin'||!!rangedGripJob||!!meleePilot)
@@ -288,7 +290,7 @@ async function walkAway(page, context, touch, distance, heading) {
   const dx = -heading[0]/length, dy = -heading[1]/length
   let release
   try {
-    if (touch) {
+    if (touch && !useVerifiedPad) {
       const stick = await page.getByTestId('es2-stick').boundingBox()
       assert.ok(stick)
       const session = await context.newCDPSession(page)
@@ -297,6 +299,29 @@ async function walkAway(page, context, touch, distance, heading) {
       }
       await session.send('Input.dispatchTouchEvent', { type:'touchStart',
         touchPoints:[{id:0, x:stick.x+stick.width*(.5+.38*dx), y:stick.y+stick.height*(.5+.38*dy)}] })
+    } else if (touch) {
+      const contact = nativeBasicJoystickContact(await page.evaluate(sampleTerminalJoystick), dx, dy)
+      if (contact === null) return // A real reward or outcome owns controls now.
+      assert.ok(contact, 'Expected a verified active ordinary Battle joystick')
+      const session = await context.newCDPSession(page)
+      let touching = false
+      const interruptedByReward = async error => /Must send a TouchStart first/.test(String(error)) &&
+        terminalJoystickDeferred(await page.evaluate(sampleTerminalJoystick))
+      release = async () => {
+        try {
+          if (touching) await session.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] })
+        } catch (error) {
+          if (!await interruptedByReward(error)) throw error
+        } finally { await session.detach() }
+      }
+      try {
+        await session.send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[{ id:0,...contact.start }] })
+        touching = true
+        await session.send('Input.dispatchTouchEvent', { type:'touchMove', touchPoints:[{ id:0,...contact.move }] })
+      } catch (error) {
+        if (!await interruptedByReward(error)) throw error
+        return
+      }
     } else {
       const keys = [dx < 0 ? 'ArrowLeft' : dx > 0 ? 'ArrowRight' : null,
         dy < 0 ? 'ArrowUp' : dy > 0 ? 'ArrowDown' : null].filter(Boolean)

@@ -62,12 +62,12 @@ def layout_indices(layout, count):
     return chosen
 
 
-def arrange_compact_grid(clips, gutter, decoded_limit):
-    """Place consecutive full-size cels into 2×2 request batches."""
+def arrange_compact_grid(clips, gutter, decoded_limit, columns):
+    """Place consecutive full-size cels into two-row request batches."""
     sheets, decoded = [], 0
-    for i in range(0, len(clips), 4):
-        group = clips[i:i+4]
-        rows = [group[j:j+2] for j in range(0, len(group), 2)]
+    for i in range(0, len(clips), columns * 2):
+        group = clips[i:i + columns * 2]
+        rows = [group[j:j + columns] for j in range(0, len(group), columns)]
         heights = [max(tile.height for tile, _, _ in row) for row in rows]
         width = max(gutter + sum(tile.width + gutter for tile, _, _ in row) for row in rows)
         height = gutter + sum(h + gutter for h in heights)
@@ -88,13 +88,15 @@ def arrange_compact_grid(clips, gutter, decoded_limit):
     return sheets, decoded
 
 
-def arrange(clips, gutter=GUTTER, *, decoded_limit=DECODED_LIMIT, layout=None, compact_grid=False):
+def arrange(clips, gutter=GUTTER, *, decoded_limit=DECODED_LIMIT, layout=None, compact_grid=False, compact_columns=2):
     """Pack tight native tiles without rotation or interpolation."""
     require(type(gutter) is int and gutter in (2, GUTTER), "page gutter must be 2 or 3 pixels")
     require(type(compact_grid) is bool and (not compact_grid or layout is None),
             "compact grid must be boolean and cannot be combined with explicit page layout")
+    require(type(compact_columns) is int and (compact_columns == 2 or compact_grid and compact_columns == 3),
+            "compact columns must be two, or three in the compact grid")
     if compact_grid:
-        return arrange_compact_grid(clips, gutter, decoded_limit)
+        return arrange_compact_grid(clips, gutter, decoded_limit, compact_columns)
     decoded = 0
     sheets = []
     for indices, axis in layout_indices(layout, len(clips)):
@@ -203,7 +205,8 @@ def pack(spec, output, encoder=None):
     gutter = spec.get("pageGutter", GUTTER)
     layout = spec.get('pageLayout')
     sheets, decoded = arrange(clips, gutter, decoded_limit=decoded_limit_for(pose),
-                              layout=layout, compact_grid=spec.get("compactGrid", False))
+                              layout=layout, compact_grid=spec.get("compactGrid", False),
+                              compact_columns=spec.get("compactColumns", 2))
     output.parent.mkdir(parents=True, exist_ok=True)
     # Stage and verify the entire candidate before replacing no previous files.
     selected_encoder = which("cwebp") if encoder is None else encoder

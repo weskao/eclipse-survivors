@@ -41,6 +41,7 @@ export type DashCanvasClip = CanvasFacingRegistration
 const authoredBasicClips: readonly BasicCanvasClip[] = [
   { heroId: 'wizard', direction: southeast },
   { heroId: 'spirit-summoner', direction: southeast },
+  { heroId: 'wizard', direction: east },
   { heroId: 'wizard', direction: northeast },
   { heroId: 'shadowblade', direction: west },
   { heroId: 'knight', direction: west },
@@ -514,7 +515,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
   let dashReadyLane: Selection | undefined
   type WarmTerminal = { heroId: HeroId; spec: ClipSpec; controller: AbortController; manifest: Promise<unknown>; selection?: Selection }
   let warmTerminal: WarmTerminal | undefined
-  let warmBasicEncoding: { spec: ClipSpec; controller: AbortController; manifest: Promise<unknown> } | undefined
+  const warmBasicEncodings = new Map<ClipSpec, { controller: AbortController; manifest: Promise<unknown> }>()
   const terminalCapacityDenied = new Map<string, number>()
   let currentHurt: { spec?: ClipSpec; accepted: boolean; phase: number } | undefined
   let currentDash: { spec?: ClipSpec; accepted: boolean; phase: number } | undefined
@@ -574,8 +575,8 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     lastPaintedDirection = undefined
     clearWarm()
     terminalCapacityDenied.clear()
-    warmBasicEncoding?.controller.abort()
-    warmBasicEncoding = undefined
+    for (const entry of warmBasicEncodings.values()) entry.controller.abort()
+    warmBasicEncodings.clear()
     cancel(selected)
     cancel(retainedBody)
     retainedBody = undefined
@@ -599,18 +600,22 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
 
   function preloadWizardBasicEncoding(heroId: HeroId): void {
     if (!import.meta.env.DEV || heroId !== 'wizard' || !io.preloadEncodedPage) return
-    const spec = basicInDirection(heroId, southeast)
-    if (!spec) return
-    const controller = new AbortController()
-    const { signal } = controller
-    const dir = folder(heroId, spec)
-    const manifest = io.loadManifest(dir + 'manifest.json', signal).catch(() => undefined)
-    warmBasicEncoding = { spec, controller, manifest }
-    void manifest.then(async raw => {
-      const clip = prepareClip(raw, heroId, spec)
-      if (!clip || signal.aborted) return
-      await Promise.all(clip.pages.map(page => io.preloadEncodedPage!(dir + page.file, signal)))
-    }).catch(() => {}) // Ordinary loading remains available if the low-priority attempt fails.
+    // Only the two measured cold-start directions are eligible. No decoded
+    // pages or new draw lanes are reserved here.
+    for (const direction of [southeast, east]) {
+      const spec = basicInDirection(heroId, direction)
+      if (!spec || warmBasicEncodings.has(spec)) continue
+      const controller = new AbortController()
+      const { signal } = controller
+      const dir = folder(heroId, spec)
+      const manifest = io.loadManifest(dir + 'manifest.json', signal).catch(() => undefined)
+      warmBasicEncodings.set(spec, { controller, manifest })
+      void manifest.then(async raw => {
+        const clip = prepareClip(raw, heroId, spec)
+        if (!clip || signal.aborted) return
+        await Promise.all(clip.pages.map(page => io.preloadEncodedPage!(dir + page.file, signal)))
+      }).catch(() => {}) // Ordinary loading can still proceed if prefetch fails.
+    }
   }
 
   function load(selection: Selection, warm?: WarmTerminal): void {
@@ -624,7 +629,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
       dashReadyLane === selection || warmTerminal?.selection === selection ||
       retainedHorizontalRuns.get(selection.spec) === selection) && !signal.aborted
     void (async () => {
-      const early = warmBasicEncoding?.spec === selection.spec ? warmBasicEncoding : undefined
+      const early = warmBasicEncodings.get(selection.spec)
       const primed = warm ? await warm.manifest : early ? await early.manifest : undefined
       if (!current()) return
       const raw = primed ?? await io.loadManifest(dir + 'manifest.json', signal)

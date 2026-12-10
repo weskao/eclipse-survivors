@@ -99,3 +99,16 @@ export function terminalJoystickDeferred(snapshot) {
     (snapshot?.mode === 'play' && snapshot.visibleOverlays?.some(
       item => item === 'worldChoice' || item === 'reward')) || false
 }
+
+/** A verified pad contact, then a normal drag. Null specifically defers to a real reward. */
+export function nativeBasicJoystickContact(snapshot, dx, dy) {
+  if (terminalJoystickDeferred(snapshot)) return null
+  const box=activeNativeJoystickBox(snapshot)
+  const length=Math.hypot(dx,dy)
+  if (!box || !Number.isFinite(length) || length<=0) return
+  const x=box.x+box.width*.5, y=box.y+box.height*.5
+  return {
+    start:box.touchOrigin??{x,y},
+    move:{x:x+box.width*.38*dx/length,y:y+box.height*.38*dy/length},
+  }
+}
