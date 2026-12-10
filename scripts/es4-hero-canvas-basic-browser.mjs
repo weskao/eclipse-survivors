@@ -1,8 +1,8 @@
 /** Observe an authored ordinary basic attack through a genuine target and release. */
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
-import { basicApproach, ordinaryBasicRounds, ordinaryMeleeBasicPilot, ordinaryRangedGripJob, ordinaryBasicUsesVerifiedPad } from './es4-hero-canvas-basic-approach.mjs'
-import { awaitArmedChoice } from './es4-hero-canvas-basic-reward.mjs'
+import { basicApproach, ordinaryBasicRounds, ordinaryMeleeBasicPilot, ordinaryRangedGripJob, ordinaryBasicUsesVerifiedPad, ordinaryRangedClearancePilot } from './es4-hero-canvas-basic-approach.mjs'
+import { awaitArmedChoice, preferredOrdinaryBasicOffer } from './es4-hero-canvas-basic-reward.mjs'
 import { nativeBasicJoystickContact, sampleTerminalJoystick, terminalJoystickDeferred } from './es4-hero-canvas-joystick-diagnostic.mjs'
 import { chromium } from 'playwright'
 import { checkoutStamp, findContinuousAction, proveCanvasSource, requireLoopback } from './es4-hero-canvas-evidence.mjs'
@@ -31,8 +31,10 @@ assert.ok(['quick','standard','current'].includes(expedition))
 // Ranger uses the same read-only target geometry when requested. Only trusted
 // controller movement changes position; the game still selects aim and shoots.
 const formationRequested=process.env.ES4_CANVAS_BASIC_FORMATION==='1'
+const quietEarnedBuild=hero==='wizard' && process.env.ES4_CANVAS_BASIC_QUIET_EARNED_BUILD==='1'
 const useVerifiedPad=ordinaryBasicUsesVerifiedPad(process.env.ES4_CANVAS_BASIC_VERIFIED_PAD)
 const meleePilot=ordinaryMeleeBasicPilot(hero,formationRequested)
+const rangedClearance=ordinaryRangedClearancePilot(hero,heading,formationRequested && process.env.ES4_CANVAS_BASIC_SAFE_SPACING==='1')
 const rangedGripJob=ordinaryRangedGripJob(hero,formationRequested)
 const adaptiveFormation=formationRequested&&(hero==='crimson-paladin'||!!rangedGripJob||!!meleePilot)
 const maximumAttempts = Number(process.env.ES4_CANVAS_BASIC_ATTEMPTS ?? 10)
@@ -149,7 +151,7 @@ try {
             // A release in another octant is not the end of the approach.
             // Move only when the nearest live target is still misaligned;
             // basicApproach holds a correctly lined-up cast undisturbed.
-            const plan=basicApproach(sensed,step,firingOrigins,meleePilot)
+            const plan=basicApproach(sensed,step,firingOrigins,meleePilot ?? rangedClearance)
             if (!plan || plan.hold) break
             await walkAway(page,context,touch,plan.distance,plan.direction.map(v=>-v))
           }
@@ -194,7 +196,11 @@ try {
             after = await page.evaluate(() => window.__test.time)
             continue
           }
-          const reward = mode === 'level' ? page.locator('button.es2-choice:visible:not(:disabled):not([aria-disabled=true])').first()
+          const levelOffers=page.locator('button.es2-choice:visible:not(:disabled):not([aria-disabled=true])')
+          const levelIndex=mode==='level'&&quietEarnedBuild
+            ? Math.max(0,preferredOrdinaryBasicOffer(await levelOffers.evaluateAll(cards=>cards.map(card=>card.dataset.choice??'')),true))
+            : 0
+          const reward = mode === 'level' ? levelOffers.nth(levelIndex)
             : page.locator('button[data-world-choice]:visible:not(:disabled):not([aria-disabled=true]),button[data-relic-claim]:visible:not(:disabled):not([aria-disabled=true])').first()
           const worldDismiss=page.locator('.es2-dialog:has(.world-event-panel) button.es2-close:visible:not(:disabled)').first()
           if (!await reward.isVisible() && await worldDismiss.isVisible()) {

@@ -43,6 +43,7 @@ const authoredBasicClips: readonly BasicCanvasClip[] = [
   { heroId: 'spirit-summoner', direction: southeast },
   { heroId: 'wizard', direction: east },
   { heroId: 'wizard', direction: northeast },
+  { heroId: 'wizard', direction: west },
   { heroId: 'shadowblade', direction: west },
   { heroId: 'knight', direction: west },
   { heroId: 'ranger', direction: west },
@@ -600,9 +601,9 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
 
   function preloadWizardBasicEncoding(heroId: HeroId): void {
     if (!import.meta.env.DEV || heroId !== 'wizard' || !io.preloadEncodedPage) return
-    // Only the two measured cold-start directions are eligible. No decoded
+    // Only the three measured cold-start directions are eligible. No decoded
     // pages or new draw lanes are reserved here.
-    for (const direction of [southeast, east]) {
+    for (const direction of [southeast, east, west]) {
       const spec = basicInDirection(heroId, direction)
       if (!spec || warmBasicEncodings.has(spec)) continue
       const controller = new AbortController()

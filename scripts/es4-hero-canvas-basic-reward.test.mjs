@@ -40,3 +40,12 @@ test('does not touch a reward that changed while the genuine arming window elaps
   assert.equal(await selectOrdinaryRunChoice(async () => snapshots.shift(), async () => {},
     async () => assert.fail('stale reward clicked'), 500), false)
 })
+
+test('optional stationary-cast QA selects only an actual earned range or protection offer',async()=>{
+  const { preferredOrdinaryBasicOffer: pick }=await import('./es4-hero-canvas-basic-reward.mjs')
+  assert.equal(pick(['haste','shield','range'],false),0)
+  assert.equal(pick(['haste','shield','range'],true),2)
+  assert.equal(pick(['magnet','heal','shield'],true),2)
+  assert.equal(pick(['magnet','new-offer'],true),0)
+  assert.equal(pick([],true),-1)
+})

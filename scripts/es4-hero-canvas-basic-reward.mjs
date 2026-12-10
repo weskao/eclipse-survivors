@@ -33,3 +33,11 @@ export async function selectOrdinaryRunChoice(read, delay, select, armMs) {
   await select(kind)
   return true
 }
+
+/** Rank only real earned choices; no default or gameplay setting changes. */
+export function preferredOrdinaryBasicOffer(ids, enabled) {
+  if (!ids.length) return -1
+  if (!enabled) return 0
+  const weights={range:100,shield:90,maxhp:84,heal:75,regeneration:70,haste:-1}
+  return ids.reduce((best,id,index)=>(weights[id]??0)>(weights[ids[best]]??0)?index:best,0)
+}

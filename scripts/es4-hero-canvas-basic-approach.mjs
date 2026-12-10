@@ -51,3 +51,8 @@ export function ordinaryBasicUsesVerifiedPad(raw) {
   if (raw === '1') return true
   throw new RangeError('Select 0 or 1 for the verified ordinary basic joystick')
 }
+
+/** The observed West route lost whole attacks to contact before or during recovery. */
+export function ordinaryRangedClearancePilot(hero, heading, enabled) {
+  return enabled && hero==='wizard' && heading==='w' ? {clearanceRatio:.64} : undefined
+}

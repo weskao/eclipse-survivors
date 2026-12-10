@@ -77,3 +77,18 @@ test('keeps the proven default touch route unless the selected QA case opts into
   assert.equal(ordinaryBasicUsesVerifiedPad('1'),true)
   assert.throws(()=>ordinaryBasicUsesVerifiedPad('auto'),RangeError)
 })
+
+test('opt-in West Wizard keeps a safe real recovery gap from the nearest damaging enemy', async () => {
+  const { ordinaryRangedClearancePilot } = await import('./es4-hero-canvas-basic-approach.mjs')
+  const options=ordinaryRangedClearancePilot('wizard','w',true)
+  assert.equal(ordinaryRangedClearancePilot('wizard','se',true),undefined)
+  assert.equal(ordinaryRangedClearancePilot('wizard','w',false),undefined)
+  const grips={left:{x:-35,y:-58},right:{x:35,y:-58}}
+  const frame=x=>({position:{x:0,y:0},spacing:{range:165,targets:[target(x,-58)]}})
+  const tooClose=frame(-50)
+  assert.deepEqual(basicApproach(tooClose,[-1,0],grips),{hold:true})
+  const correction=basicApproach(tooClose,[-1,0],grips,options)
+  assert.equal(correction.hold,false)
+  assert.ok(correction.direction[0]>0)
+  assert.deepEqual(basicApproach(frame(-120),[-1,0],grips,options),{hold:true})
+})
