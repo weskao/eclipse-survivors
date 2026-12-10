@@ -23,3 +23,12 @@ test('does not mistake west from the feet for west from the firing hand',()=> {
   assert.ok(correction.direction[1]>0,'the hero must move south to line the hand up with the target')
   assert.deepEqual(basicApproach(frame(-62),[-1,0],grips),{hold:true})
 })
+
+test('optional ordinary observation window is bounded and cannot shorten the baseline budget', async () => {
+  const { ordinaryBasicRounds } = await import('./es4-hero-canvas-basic-approach.mjs')
+  assert.equal(ordinaryBasicRounds(undefined),3)
+  assert.equal(ordinaryBasicRounds('6'),6)
+  assert.throws(()=>ordinaryBasicRounds('2'),RangeError)
+  assert.throws(()=>ordinaryBasicRounds('9'),RangeError)
+  assert.throws(()=>ordinaryBasicRounds('5.5'),RangeError)
+})

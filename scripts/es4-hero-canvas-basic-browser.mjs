@@ -1,7 +1,7 @@
 /** Observe an authored ordinary basic attack through a genuine target and release. */
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
-import { basicApproach } from './es4-hero-canvas-basic-approach.mjs'
+import { basicApproach, ordinaryBasicRounds } from './es4-hero-canvas-basic-approach.mjs'
 import { awaitArmedChoice } from './es4-hero-canvas-basic-reward.mjs'
 import { chromium } from 'playwright'
 import { checkoutStamp, findContinuousAction, proveCanvasSource, requireLoopback } from './es4-hero-canvas-evidence.mjs'
@@ -31,6 +31,7 @@ assert.ok(['quick','standard','current'].includes(expedition))
 // controller movement changes position; the game still selects aim and shoots.
 const adaptiveFormation=['crimson-paladin','ranger'].includes(hero)&&process.env.ES4_CANVAS_BASIC_FORMATION==='1'
 const maximumAttempts = Number(process.env.ES4_CANVAS_BASIC_ATTEMPTS ?? 10)
+const observationRounds = ordinaryBasicRounds(process.env.ES4_CANVAS_BASIC_ROUNDS)
 assert.ok(Number.isInteger(maximumAttempts) && maximumAttempts > 0 && maximumAttempts <= 16)
 await mkdir(output, { recursive: true })
 const { manifest, manifestSHA256 } = await proveCanvasSource(target.origin, clip + 'manifest.json', checkout)
@@ -159,7 +160,7 @@ try {
             .filter(n=>n.getBoundingClientRect().width&&n.getAttribute('aria-disabled')!=='true')
           return cards.length?JSON.stringify([a.mode,cards.map(n=>[n.dataset.choice??n.dataset.worldChoice,n.textContent])]):null
         })
-        for (let round = 0; round < 3; round++) {
+        for (let round = 0; round < observationRounds; round++) {
           await page.waitForFunction(({from, releasePose, exactCels, adaptiveFormation}) => {
             const t = window.__ordinaryHeroBasic
             if (window.__test.mode !== 'play' || window.__test.time > from + 5.5 ||

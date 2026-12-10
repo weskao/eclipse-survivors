@@ -62,9 +62,39 @@ def layout_indices(layout, count):
     return chosen
 
 
-def arrange(clips, gutter=GUTTER, *, decoded_limit=DECODED_LIMIT, layout=None):
+def arrange_compact_grid(clips, gutter, decoded_limit):
+    """Place consecutive full-size cels into 2×2 request batches."""
+    sheets, decoded = [], 0
+    for i in range(0, len(clips), 4):
+        group = clips[i:i+4]
+        rows = [group[j:j+2] for j in range(0, len(group), 2)]
+        heights = [max(tile.height for tile, _, _ in row) for row in rows]
+        width = max(gutter + sum(tile.width + gutter for tile, _, _ in row) for row in rows)
+        height = gutter + sum(h + gutter for h in heights)
+        require(max(width, height) <= PAGE_LIMIT, "review page exceeds texture dimensions")
+        decoded += width * height * 4
+        require(decoded <= decoded_limit, f"review clips exceed {decoded_limit / 1024 ** 2:g} MiB decoded RGBA")
+        canvas = Image.new("RGBA", (width, height))
+        frames, y = [], gutter
+        for row, h in zip(rows, heights):
+            x = gutter
+            for tile, anchor, provenance in row:
+                canvas.paste(tile, (x, y))
+                frames.append({"page": len(sheets), "rect": [x, y, tile.width, tile.height],
+                               "anchor": anchor, "provenance": provenance})
+                x += tile.width + gutter
+            y += h + gutter
+        sheets.append((canvas, frames))
+    return sheets, decoded
+
+
+def arrange(clips, gutter=GUTTER, *, decoded_limit=DECODED_LIMIT, layout=None, compact_grid=False):
     """Pack tight native tiles without rotation or interpolation."""
     require(type(gutter) is int and gutter in (2, GUTTER), "page gutter must be 2 or 3 pixels")
+    require(type(compact_grid) is bool and (not compact_grid or layout is None),
+            "compact grid must be boolean and cannot be combined with explicit page layout")
+    if compact_grid:
+        return arrange_compact_grid(clips, gutter, decoded_limit)
     decoded = 0
     sheets = []
     for indices, axis in layout_indices(layout, len(clips)):
@@ -172,7 +202,8 @@ def pack(spec, output, encoder=None):
 
     gutter = spec.get("pageGutter", GUTTER)
     layout = spec.get('pageLayout')
-    sheets, decoded = arrange(clips, gutter, decoded_limit=decoded_limit_for(pose), layout=layout)
+    sheets, decoded = arrange(clips, gutter, decoded_limit=decoded_limit_for(pose),
+                              layout=layout, compact_grid=spec.get("compactGrid", False))
     output.parent.mkdir(parents=True, exist_ok=True)
     # Stage and verify the entire candidate before replacing no previous files.
     selected_encoder = which("cwebp") if encoder is None else encoder

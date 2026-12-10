@@ -222,6 +222,7 @@ const paths = [
 ]
 
 const basicPaths = [
+  ['ranger', 'w', 4, 'src/assets/ranger.webp'],
   ['shadowblade', 's', 2, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
   ['crimson-paladin', 'ne', 7, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
   ['crimson-paladin', 'nw', 5, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],

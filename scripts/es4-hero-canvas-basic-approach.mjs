@@ -23,3 +23,11 @@ export function basicApproach({position,spacing},heading,firingOrigins) {
   const {hold,direction,distance}=choices[0]
   return {hold,direction,distance}
 }
+
+/** Allow extra real opportunities after ordinary rewards interrupt combat. */
+export function ordinaryBasicRounds(raw) {
+  const count = raw === undefined ? 3 : Number(raw)
+  if (!Number.isInteger(count) || count < 3 || count > 8)
+    throw new RangeError('Select three to eight ordinary observation rounds')
+  return count
+}

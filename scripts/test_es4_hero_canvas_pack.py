@@ -31,6 +31,23 @@ class TestCanvasPagePacking(unittest.TestCase):
                 self.assertEqual(frame["provenance"], provenance)
                 self.assertEqual(image.crop((x, y, x + width, y + height)).tobytes(), tile.tobytes())
 
+    def test_four_cel_grid_keeps_exact_source_crops_anchors_and_order(self):
+        cells = [(Image.new("RGBA", (300 + i, 460 - i), (80, i, 125, 151)),
+                  [120, 450 - i], {"i": i}) for i in range(12)]
+        pages, decoded = arrange(cells, compact_grid=True)
+        self.assertEqual(len(pages), 3)
+        self.assertEqual(decoded, sum(im.width * im.height * 4 for im, _ in pages))
+        for pi, (page, frames) in enumerate(pages):
+            for fi, frame in enumerate(frames):
+                tile, anchor, provenance = cells[4 * pi + fi]
+                x, y, w, h = frame["rect"]
+                self.assertEqual(frame["anchor"], anchor)
+                self.assertEqual(frame["provenance"], provenance)
+                self.assertEqual(frame["page"], pi)
+                self.assertEqual(page.crop((x, y, x+w, y+h)).tobytes(), tile.tobytes())
+        with self.assertRaisesRegex(ValueError, "texture dimensions"):
+            arrange([(Image.new("RGBA", (640, 460)), [10, 15], {})] * 4, compact_grid=True)
+
     def test_tighter_page_keeps_a_two_pixel_transparent_gap_without_changing_art(self):
         image = Image.new("RGBA", (12, 19), (80, 60, 125, 151))
         tiles = [(image, [5, 17], {})] * 2

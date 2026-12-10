@@ -1,0 +1,394 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "ranger",
+  "pose": "basic",
+  "direction": 4,
+  "scale": 0.275,
+  "canonicalBattleArtSHA256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
+  "decodedRGBABytes": 7673976,
+  "pageGutter": 3,
+  "outerAlphaFloor": 5,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 697,
+      "height": 946,
+      "sha256": "a418c8a148dae7634c9802f355f3eae66962ddf3229e4cf48a648b17ceaa45fd"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 665,
+      "height": 932,
+      "sha256": "8d37885806ad51e09aab2f40cfb9d0d0c4ebf97be28827b491b79265a8a519da"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 686,
+      "height": 932,
+      "sha256": "a5774845040ddd63cfd0d0d411f4a1dd4210f66541f8411eaf4a792517e02382"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        3,
+        3,
+        310,
+        468
+      ],
+      "anchor": [
+        140,
+        468
+      ],
+      "provenance": {
+        "sourceFile": "ranger-w-bow-draw-original.png",
+        "sourceSHA256": "2ccdb8e6b124fe4ebdfa3bc2c465205dc7751fe6e31edf0ae57f1e8180b3c2c6",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          117,
+          20,
+          310,
+          468
+        ],
+        "paintedSHA256": "b58a1fabb604e5992dcd94f7c7d4ace6d6c522b4ecdbf3dfdb0cec85a9d2f84b"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        316,
+        3,
+        342,
+        468
+      ],
+      "anchor": [
+        171,
+        468
+      ],
+      "provenance": {
+        "sourceFile": "ranger-w-bow-draw-original.png",
+        "sourceSHA256": "2ccdb8e6b124fe4ebdfa3bc2c465205dc7751fe6e31edf0ae57f1e8180b3c2c6",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          598,
+          20,
+          342,
+          468
+        ],
+        "paintedSHA256": "38e105f9c105a40a4a59473a58b096e274fd3b9e0ce781f4279a768477633e99"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        3,
+        474,
+        337,
+        469
+      ],
+      "anchor": [
+        167,
+        469
+      ],
+      "provenance": {
+        "sourceFile": "ranger-w-bow-draw-original.png",
+        "sourceSHA256": "2ccdb8e6b124fe4ebdfa3bc2c465205dc7751fe6e31edf0ae57f1e8180b3c2c6",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1114,
+          19,
+          337,
+          469
+        ],
+        "paintedSHA256": "982d498e4117dd129d330eba3dc5f3500463ebe4ddc04fc98ffe97452219beb6"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        343,
+        474,
+        351,
+        465
+      ],
+      "anchor": [
+        181,
+        465
+      ],
+      "provenance": {
+        "sourceFile": "ranger-w-bow-draw-original.png",
+        "sourceSHA256": "2ccdb8e6b124fe4ebdfa3bc2c465205dc7751fe6e31edf0ae57f1e8180b3c2c6",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          76,
+          535,
+          351,
+          465
+        ],
+        "paintedSHA256": "d6ce4ebcf6dc620193d05932bcc4afbb29051896328a690459f01ecfcb1bbcaa"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        3,
+        3,
+        320,
+        465
+      ],
+      "anchor": [
+        149,
+        465
+      ],
+      "provenance": {
+        "sourceFile": "ranger-w-bow-draw-original.png",
+        "sourceSHA256": "2ccdb8e6b124fe4ebdfa3bc2c465205dc7751fe6e31edf0ae57f1e8180b3c2c6",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          620,
+          535,
+          320,
+          465
+        ],
+        "paintedSHA256": "b54bdb58db94de145a84b3830c6288e2cbfe10710fed63c3b77828ac259c0fca"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        326,
+        3,
+        309,
+        458
+      ],
+      "anchor": [
+        142,
+        458
+      ],
+      "provenance": {
+        "sourceFile": "ranger-w-bow-recovery-original.png",
+        "sourceSHA256": "7e4f2f7749c9e790b26d656c66d8f817712a77fff8a2d942b7e6f46bea439b01",
+        "sourceCell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          133,
+          13,
+          309,
+          458
+        ],
+        "paintedSHA256": "9cb6475dc2c0b153e4565debffa12f33d1a4c36db8409b2fc663ec3b3dba60c7"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        3,
+        471,
+        321,
+        457
+      ],
+      "anchor": [
+        155,
+        457
+      ],
+      "provenance": {
+        "sourceFile": "ranger-w-bow-recovery-original.png",
+        "sourceSHA256": "7e4f2f7749c9e790b26d656c66d8f817712a77fff8a2d942b7e6f46bea439b01",
+        "sourceCell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          632,
+          13,
+          321,
+          457
+        ],
+        "paintedSHA256": "1dfda5216a1a6f8e644bf33ecfb9e4911f5dfdd5733ba77cfe6a7c06b61ed006"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        327,
+        471,
+        335,
+        458
+      ],
+      "anchor": [
+        168,
+        458
+      ],
+      "provenance": {
+        "sourceFile": "ranger-w-bow-recovery-original.png",
+        "sourceSHA256": "7e4f2f7749c9e790b26d656c66d8f817712a77fff8a2d942b7e6f46bea439b01",
+        "sourceCell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1131,
+          13,
+          335,
+          458
+        ],
+        "paintedSHA256": "3ca54514d72827323f4c2e3c3d1a5d26b783fc41fd3fa61aab792edea34644ad"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        3,
+        3,
+        342,
+        466
+      ],
+      "anchor": [
+        172,
+        466
+      ],
+      "provenance": {
+        "sourceFile": "ranger-w-bow-draw-original.png",
+        "sourceSHA256": "2ccdb8e6b124fe4ebdfa3bc2c465205dc7751fe6e31edf0ae57f1e8180b3c2c6",
+        "sourceCell": [
+          1024,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1109,
+          534,
+          342,
+          466
+        ],
+        "paintedSHA256": "7b28d492432b52cb4978f99e589372345c0aee3acbb816a92448affbed31d2b1"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        348,
+        3,
+        335,
+        457
+      ],
+      "anchor": [
+        170,
+        457
+      ],
+      "provenance": {
+        "sourceFile": "ranger-w-bow-recovery-original.png",
+        "sourceSHA256": "7e4f2f7749c9e790b26d656c66d8f817712a77fff8a2d942b7e6f46bea439b01",
+        "sourceCell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          105,
+          525,
+          335,
+          457
+        ],
+        "paintedSHA256": "4fde904bdff7de4fae94347ede3aad209dbb80628b8140db567553124a46841a"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        3,
+        472,
+        319,
+        457
+      ],
+      "anchor": [
+        154,
+        457
+      ],
+      "provenance": {
+        "sourceFile": "ranger-w-bow-recovery-original.png",
+        "sourceSHA256": "7e4f2f7749c9e790b26d656c66d8f817712a77fff8a2d942b7e6f46bea439b01",
+        "sourceCell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          633,
+          525,
+          319,
+          457
+        ],
+        "paintedSHA256": "2725f726d38a517cb3a58fc1390b3f6df9311792abe88f86232f9bd57c49ce16"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        325,
+        472,
+        306,
+        457
+      ],
+      "anchor": [
+        138,
+        457
+      ],
+      "provenance": {
+        "sourceFile": "ranger-w-bow-recovery-original.png",
+        "sourceSHA256": "7e4f2f7749c9e790b26d656c66d8f817712a77fff8a2d942b7e6f46bea439b01",
+        "sourceCell": [
+          1024,
+          512,
+          512,
+          512
+        ],
+        "sourceCrop": [
+          1161,
+          525,
+          306,
+          457
+        ],
+        "paintedSHA256": "b39eb0c591af2bccde7ac5d4679e91d54e1e2c0d2ae9bedc2fbeed94fd7b8c41"
+      }
+    }
+  ]
+}
