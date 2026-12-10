@@ -651,6 +651,35 @@ describe('DEV exact whole-frame Canvas review', () => {
     )
   })
 
+  it('caches only encoded Wizard southeast pages on a real warm, without selecting or decoding the basic', async () => {
+    const fixture = (pose: string, direction: number) => ({
+      ...manifest('wizard'), pose, direction,
+      frames: Array.from({length:12}, (_, i)=>({ page:0, rect:[i%4*100,Math.floor(i/4)*100,100,100], anchor:[50,95] })),
+      pages: [{file:'page-0.webp',width:400,height:300}],
+    })
+    const loadManifest = vi.fn(async (url:string)=>url.includes('/basic-se/') ? fixture('basic',1) : fixture('q',0))
+    const loadPage = vi.fn(async (_url:string)=>fakeImage(400,300))
+    const preloadEncodedPage = vi.fn(async (_url:string)=>{})
+    const review=createHeroCanvasReview({loadManifest,loadPage,preloadEncodedPage},{
+      q:[{heroId:'wizard',direction:0}], basic:[{heroId:'wizard',direction:1}], idle:[], hurt:[],
+    })
+    review.warm('wizard')
+    await settle()
+    review.warm('wizard')
+    expect(preloadEncodedPage).toHaveBeenCalledExactlyOnceWith(
+      '/docs/art-review/es4-hero-canvas/wizard/basic-se/page-0.webp',expect.any(AbortSignal))
+    expect(loadPage.mock.calls.filter(([url])=>url.includes('/basic-'))).toHaveLength(0)
+    expect(review.isQReady?.('wizard',0)).toBe(true)
+    const {ctx,drawn}=createFakeCtx()
+    const prep=(remaining:number)=>review.draw(ctx,'wizard',idle,0,0,false,2,undefined,undefined,{stage:'prep',direction:1,remaining})
+    expect(prep(.245)).toBe(false)
+    await settle()
+    expect(prep(.142)).toBe(true)
+    expect(drawn).toHaveLength(1)
+    expect(loadManifest.mock.calls.filter(([url])=>url.includes('/basic-'))).toHaveLength(1)
+    review.clear()
+  })
+
   it('binds a registered ranged basic to its true aim and never substitutes those frames for Q', async () => {
     const frames = Array.from({ length: 12 }, (_, i) => ({
       page: 0, rect: [i % 4 * 100, Math.floor(i / 4) * 100, 100, 100], anchor: [50, 97],

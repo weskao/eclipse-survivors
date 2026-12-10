@@ -39,6 +39,7 @@ export type QCanvasClip = CanvasFacingRegistration
 export type DashCanvasClip = CanvasFacingRegistration
 // Additional aim octants are opt-in only with verified complete artwork.
 const authoredBasicClips: readonly BasicCanvasClip[] = [
+  { heroId: 'wizard', direction: southeast },
   { heroId: 'spirit-summoner', direction: southeast },
   { heroId: 'wizard', direction: northeast },
   { heroId: 'shadowblade', direction: west },
@@ -292,6 +293,7 @@ export interface HeroCanvasReview {
 export interface HeroCanvasReviewIO {
   loadManifest(url: string, signal: AbortSignal): Promise<unknown>
   loadPage(url: string, signal: AbortSignal): Promise<HTMLImageElement>
+  preloadEncodedPage?(url: string, signal: AbortSignal): Promise<void>
 }
 
 const browserIO: HeroCanvasReviewIO = {
@@ -299,6 +301,13 @@ const browserIO: HeroCanvasReviewIO = {
     const response = await fetch(url, { signal, credentials: 'same-origin', redirect: 'error' })
     if (!response.ok) throw new Error('Canvas review manifest unavailable')
     return response.json()
+  },
+  async preloadEncodedPage(url, signal) {
+    const response = await fetch(url, { signal, cache: 'force-cache', priority: 'low', credentials: 'same-origin', redirect: 'error' })
+    if (!response.ok || !response.headers.get('Content-Type')?.startsWith('image/webp'))
+      throw new Error('Canvas review encoding unavailable')
+    // Finish the HTTP transfer without keeping an image or an RGBA buffer.
+    await response.arrayBuffer()
   },
   async loadPage(url, signal) {
     signal.throwIfAborted()
@@ -505,6 +514,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
   let dashReadyLane: Selection | undefined
   type WarmTerminal = { heroId: HeroId; spec: ClipSpec; controller: AbortController; manifest: Promise<unknown>; selection?: Selection }
   let warmTerminal: WarmTerminal | undefined
+  let warmBasicEncoding: { spec: ClipSpec; controller: AbortController; manifest: Promise<unknown> } | undefined
   const terminalCapacityDenied = new Map<string, number>()
   let currentHurt: { spec?: ClipSpec; accepted: boolean; phase: number } | undefined
   let currentDash: { spec?: ClipSpec; accepted: boolean; phase: number } | undefined
@@ -564,6 +574,8 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     lastPaintedDirection = undefined
     clearWarm()
     terminalCapacityDenied.clear()
+    warmBasicEncoding?.controller.abort()
+    warmBasicEncoding = undefined
     cancel(selected)
     cancel(retainedBody)
     retainedBody = undefined
@@ -585,6 +597,22 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     currentBasic = undefined
   }
 
+  function preloadWizardBasicEncoding(heroId: HeroId): void {
+    if (!import.meta.env.DEV || heroId !== 'wizard' || !io.preloadEncodedPage) return
+    const spec = basicInDirection(heroId, southeast)
+    if (!spec) return
+    const controller = new AbortController()
+    const { signal } = controller
+    const dir = folder(heroId, spec)
+    const manifest = io.loadManifest(dir + 'manifest.json', signal).catch(() => undefined)
+    warmBasicEncoding = { spec, controller, manifest }
+    void manifest.then(async raw => {
+      const clip = prepareClip(raw, heroId, spec)
+      if (!clip || signal.aborted) return
+      await Promise.all(clip.pages.map(page => io.preloadEncodedPage!(dir + page.file, signal)))
+    }).catch(() => {}) // Ordinary loading remains available if the low-priority attempt fails.
+  }
+
   function load(selection: Selection, warm?: WarmTerminal): void {
     const controller = new AbortController()
     const attempt: Attempt = { controller }
@@ -596,7 +624,8 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
       dashReadyLane === selection || warmTerminal?.selection === selection ||
       retainedHorizontalRuns.get(selection.spec) === selection) && !signal.aborted
     void (async () => {
-      const primed = warm ? await warm.manifest : undefined
+      const early = warmBasicEncoding?.spec === selection.spec ? warmBasicEncoding : undefined
+      const primed = warm ? await warm.manifest : early ? await early.manifest : undefined
       if (!current()) return
       const raw = primed ?? await io.loadManifest(dir + 'manifest.json', signal)
       if (!current()) return
@@ -825,6 +854,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
       if (opening) load(selectMain(heroId, opening))
       const reaction = registeredHurt.get(heroId)?.values().next().value
       if (reaction) selectHurt(heroId, reaction)
+      preloadWizardBasicEncoding(heroId)
     },
     primeDash(heroId, direction) {
       if (selected?.heroId !== heroId) return
