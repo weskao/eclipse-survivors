@@ -53,3 +53,13 @@ test('optional Wizard formation reads the actual casting hand', async () => {
   assert.equal(ordinaryRangedGripJob('ranger',true),'ranger')
   assert.equal(ordinaryRangedGripJob('shadowblade',true),undefined)
 })
+
+test('opt-in Knight formation keeps the real swipe at range without changing the default route', async () => {
+  const { ordinaryMeleeBasicPilot }=await import('./es4-hero-canvas-basic-approach.mjs')
+  assert.equal(ordinaryMeleeBasicPilot('knight',false),undefined)
+  const options=ordinaryMeleeBasicPilot('knight',true)
+  assert.ok(options?.clearanceRatio>=.35)
+  const frame=x=>({position:{x:0,y:0},spacing:{range:95,targets:[target(x,0)]}})
+  assert.equal(basicApproach(frame(-27),[-1,0],undefined,options).hold,false)
+  assert.deepEqual(basicApproach(frame(-72),[-1,0],undefined,options),{hold:true})
+})

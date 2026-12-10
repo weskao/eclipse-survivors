@@ -35,6 +35,7 @@ export function ordinaryBasicRounds(raw) {
 
 /** Stay clear of body contact so ordinary Shadowblade recovery can complete. */
 export function ordinaryMeleeBasicPilot(hero,enabled) {
+  if (enabled && hero==='knight') return {clearanceRatio:.42}
   return enabled && hero==='shadowblade' ? {clearanceRatio:.55} : undefined
 }
 
