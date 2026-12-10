@@ -1,0 +1,177 @@
+{
+  "heroId": "spirit-summoner",
+  "pose": "q",
+  "direction": 3,
+  "scale": 0.282,
+  "referenceSha256": "97fc013924c35f5a7157f0cf1cf3b6ecf6f0340fa4e2063e63de4354a7727e7c",
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/spirit-summoner/q-sw/sources/summoner-sw-q-opening-native.png",
+      "sha256": "a0c4d99c00d5a8f582dc3d07510a119ef7e426a03eeecafb6c762bd709359cf4"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/spirit-summoner/q-sw/sources/summoner-sw-q-recovery-native.png",
+      "sha256": "39c84144a17373b01aa57e760091e7b24576dd10c15e7debea5121458bda517c"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        192.0,
+        474
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        178.5,
+        474
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        205.5,
+        475
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        190.5,
+        476
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1024,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        180.0,
+        475
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        221.5,
+        481
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        221.5,
+        481
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        221.0,
+        481
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        221.5,
+        481
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        221.0,
+        481
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        1024,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        221.5,
+        481
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        205.0,
+        475
+      ]
+    }
+  ]
+}
