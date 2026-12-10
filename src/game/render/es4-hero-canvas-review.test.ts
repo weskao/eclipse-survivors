@@ -626,8 +626,9 @@ describe('DEV exact whole-frame Canvas review', () => {
     const loadManifest = vi.fn(async () => ({
       ...manifest(), pose: 'q', direction: 7, pages: [{ file: 'page-0.webp', width: 400, height: 300 }], frames,
     }))
+    // This fixture exercises fallback Q warming when the direction has no idle clip.
     const review = createHeroCanvasReview({ loadManifest, loadPage: async () => fakeImage(400, 300) },
-      { q: [{ heroId: 'wizard', direction: 7 }] })
+      { idle: [], q: [{ heroId: 'wizard', direction: 7 }] })
     const { ctx, drawn } = createFakeCtx()
     const waiting = { ...idle, direction: 7 }
     const ordinary = { ...waiting, pose: 'cast' as const }
