@@ -1,0 +1,394 @@
+{
+  "canonicalStockFile": "src/assets/wizard.webp",
+  "canonicalStockSHA256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+  "uniformScale": 0.328,
+  "nativePixelsPerCssPixel": 3.048780487804878,
+  "nativeFacing": "Northwest: rear-left, far anatomical right staff at viewer-right, free near left hand viewer-left",
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/wizard/idle-nw/sources/originals/plate-1.png",
+      "sha256": "ca946bc3f9a622301726671c546f4b7e7d64c3938969326ba7acd716de059d6c",
+      "dedicatedTransparentImportPadding": 4,
+      "allOriginalRGBABytesRetained": true
+    }
+  ],
+  "frames": [
+    {
+      "frame": 0,
+      "phase": "rest",
+      "sourceBounds": [
+        118,
+        6,
+        328,
+        439
+      ],
+      "anchor": [
+        150,
+        436
+      ],
+      "sourceCellTopLeftPadding": [
+        4,
+        4
+      ],
+      "baseOfStaff": [
+        280,
+        417
+      ],
+      "nearToe": [
+        116,
+        427
+      ],
+      "farToe": [
+        202,
+        420
+      ],
+      "nearHeel": [
+        175,
+        432
+      ],
+      "hoodTop": 44,
+      "hoodToOriginCss": 127.26,
+      "toeDifferenceCss": 2.3,
+      "projectedStaffDepthOffsetCss": 4.92,
+      "artAlphaPixelsBeyondFloor": 3,
+      "secondLargestAlphaIsland": 7
+    },
+    {
+      "frame": 1,
+      "phase": "begin inhale",
+      "sourceBounds": [
+        115,
+        6,
+        327,
+        439
+      ],
+      "anchor": [
+        146,
+        436
+      ],
+      "sourceCellTopLeftPadding": [
+        0,
+        4
+      ],
+      "baseOfStaff": [
+        280,
+        417
+      ],
+      "nearToe": [
+        117,
+        427
+      ],
+      "farToe": [
+        202,
+        420
+      ],
+      "nearHeel": [
+        175,
+        432
+      ],
+      "hoodTop": 44,
+      "hoodToOriginCss": 127.26,
+      "toeDifferenceCss": 2.3,
+      "projectedStaffDepthOffsetCss": 4.92,
+      "artAlphaPixelsBeyondFloor": 3,
+      "secondLargestAlphaIsland": 12
+    },
+    {
+      "frame": 2,
+      "phase": "gentle lift in neck and shoulder",
+      "sourceBounds": [
+        116,
+        6,
+        327,
+        439
+      ],
+      "anchor": [
+        147,
+        436
+      ],
+      "sourceCellTopLeftPadding": [
+        0,
+        4
+      ],
+      "baseOfStaff": [
+        281,
+        417
+      ],
+      "nearToe": [
+        118,
+        427
+      ],
+      "farToe": [
+        203,
+        420
+      ],
+      "nearHeel": [
+        176,
+        432
+      ],
+      "hoodTop": 44,
+      "hoodToOriginCss": 127.26,
+      "toeDifferenceCss": 2.3,
+      "projectedStaffDepthOffsetCss": 4.92,
+      "artAlphaPixelsBeyondFloor": 3,
+      "secondLargestAlphaIsland": 9
+    },
+    {
+      "frame": 3,
+      "phase": "last part of inhale",
+      "sourceBounds": [
+        116,
+        4,
+        332,
+        439
+      ],
+      "anchor": [
+        148,
+        436
+      ],
+      "sourceCellTopLeftPadding": [
+        0,
+        4
+      ],
+      "baseOfStaff": [
+        281,
+        417
+      ],
+      "nearToe": [
+        119,
+        427
+      ],
+      "farToe": [
+        203,
+        420
+      ],
+      "nearHeel": [
+        177,
+        432
+      ],
+      "hoodTop": 44,
+      "hoodToOriginCss": 127.26,
+      "toeDifferenceCss": 2.3,
+      "projectedStaffDepthOffsetCss": 4.92,
+      "artAlphaPixelsBeyondFloor": 3,
+      "secondLargestAlphaIsland": 7
+    },
+    {
+      "frame": 4,
+      "phase": "soft apex and momentary drape lag",
+      "sourceBounds": [
+        118,
+        4,
+        334,
+        435
+      ],
+      "anchor": [
+        150,
+        432
+      ],
+      "sourceCellTopLeftPadding": [
+        4,
+        0
+      ],
+      "baseOfStaff": [
+        280,
+        417
+      ],
+      "nearToe": [
+        116,
+        427
+      ],
+      "farToe": [
+        202,
+        420
+      ],
+      "nearHeel": [
+        175,
+        432
+      ],
+      "hoodTop": 44,
+      "hoodToOriginCss": 127.26,
+      "toeDifferenceCss": 2.3,
+      "projectedStaffDepthOffsetCss": 4.92,
+      "artAlphaPixelsBeyondFloor": 3,
+      "secondLargestAlphaIsland": 4
+    },
+    {
+      "frame": 5,
+      "phase": "begin exhale",
+      "sourceBounds": [
+        115,
+        4,
+        329,
+        435
+      ],
+      "anchor": [
+        146,
+        432
+      ],
+      "sourceCellTopLeftPadding": [
+        0,
+        0
+      ],
+      "baseOfStaff": [
+        280,
+        417
+      ],
+      "nearToe": [
+        117,
+        427
+      ],
+      "farToe": [
+        202,
+        420
+      ],
+      "nearHeel": [
+        175,
+        432
+      ],
+      "hoodTop": 44,
+      "hoodToOriginCss": 127.26,
+      "toeDifferenceCss": 2.3,
+      "projectedStaffDepthOffsetCss": 4.92,
+      "artAlphaPixelsBeyondFloor": 3,
+      "secondLargestAlphaIsland": 4
+    },
+    {
+      "frame": 6,
+      "phase": "return through chest neutral",
+      "sourceBounds": [
+        116,
+        4,
+        328,
+        435
+      ],
+      "anchor": [
+        147,
+        432
+      ],
+      "sourceCellTopLeftPadding": [
+        0,
+        0
+      ],
+      "baseOfStaff": [
+        281,
+        418
+      ],
+      "nearToe": [
+        118,
+        427
+      ],
+      "farToe": [
+        203,
+        420
+      ],
+      "nearHeel": [
+        176,
+        432
+      ],
+      "hoodTop": 44,
+      "hoodToOriginCss": 127.26,
+      "toeDifferenceCss": 2.3,
+      "projectedStaffDepthOffsetCss": 4.59,
+      "artAlphaPixelsBeyondFloor": 3,
+      "secondLargestAlphaIsland": 6
+    },
+    {
+      "frame": 7,
+      "phase": "heavy cloth settles at seam",
+      "sourceBounds": [
+        116,
+        4,
+        327,
+        435
+      ],
+      "anchor": [
+        147,
+        432
+      ],
+      "sourceCellTopLeftPadding": [
+        0,
+        0
+      ],
+      "baseOfStaff": [
+        281,
+        418
+      ],
+      "nearToe": [
+        118,
+        427
+      ],
+      "farToe": [
+        203,
+        420
+      ],
+      "nearHeel": [
+        176,
+        432
+      ],
+      "hoodTop": 44,
+      "hoodToOriginCss": 127.26,
+      "toeDifferenceCss": 2.3,
+      "projectedStaffDepthOffsetCss": 4.59,
+      "artAlphaPixelsBeyondFloor": 3,
+      "secondLargestAlphaIsland": 10
+    }
+  ],
+  "authoritativeCandidates": {
+    "hurt-nw": {
+      "manifestSHA256": "ee43b9d56c4a9cfdb0fa9b1f300d1dc5abb9dbae1169177b0932220dd7dce7e1",
+      "direction": 5,
+      "pose": "hurt"
+    },
+    "dash-nw": {
+      "manifestSHA256": "b98f68d74d3bb25c6bd3ac8828e058b0bdc87bfbb033c27b52fe7114bba39040",
+      "direction": 5,
+      "pose": "dash"
+    },
+    "run-nw": {
+      "manifestSHA256": "9c3512feb752fc873234562aca8f7b8ac11da3879e39e6710f0c45dca17d694d",
+      "direction": 5,
+      "pose": "run"
+    },
+    "death-nw": {
+      "manifestSHA256": "739c1f20067ae951b32688650dd82e9d7b87e48ed95170f1d68b3f85074c431d",
+      "direction": 5,
+      "pose": "death"
+    }
+  },
+  "loopStaticVerification": {
+    "cssAlphaThreshold": 32,
+    "pairwiseSilhouetteIoUIncludingSeam": [
+      0.9794,
+      0.9589,
+      0.9595,
+      0.9547,
+      0.9665,
+      0.9779,
+      0.971,
+      0.9599
+    ],
+    "landmarkExtentsCssPixels": {
+      "nearToe": [
+        0.328,
+        0.0
+      ],
+      "farToe": [
+        0.328,
+        0.0
+      ],
+      "nearHeel": [
+        0.0,
+        0.0
+      ],
+      "baseOfStaff": [
+        0.328,
+        0.328
+      ]
+    },
+    "pose": "idle",
+    "nativeFrameCount": 8,
+    "durationSeconds": 1.3333333333333333,
+    "scope": "Static source metrics only; live Battle timing and draws not exercised."
+  }
+}
