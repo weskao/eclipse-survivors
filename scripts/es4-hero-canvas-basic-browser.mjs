@@ -1,7 +1,7 @@
 /** Observe an authored ordinary basic attack through a genuine target and release. */
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
-import { basicApproach, ordinaryBasicRounds } from './es4-hero-canvas-basic-approach.mjs'
+import { basicApproach, ordinaryBasicRounds, ordinaryMeleeBasicPilot } from './es4-hero-canvas-basic-approach.mjs'
 import { awaitArmedChoice } from './es4-hero-canvas-basic-reward.mjs'
 import { chromium } from 'playwright'
 import { checkoutStamp, findContinuousAction, proveCanvasSource, requireLoopback } from './es4-hero-canvas-evidence.mjs'
@@ -29,7 +29,9 @@ const expedition = process.env.ES4_CANVAS_BASIC_EXPEDITION ?? 'quick'
 assert.ok(['quick','standard','current'].includes(expedition))
 // Ranger uses the same read-only target geometry when requested. Only trusted
 // controller movement changes position; the game still selects aim and shoots.
-const adaptiveFormation=['crimson-paladin','ranger'].includes(hero)&&process.env.ES4_CANVAS_BASIC_FORMATION==='1'
+const formationRequested=process.env.ES4_CANVAS_BASIC_FORMATION==='1'
+const meleePilot=ordinaryMeleeBasicPilot(hero,formationRequested)
+const adaptiveFormation=formationRequested&&(['crimson-paladin','ranger'].includes(hero)||!!meleePilot)
 const maximumAttempts = Number(process.env.ES4_CANVAS_BASIC_ATTEMPTS ?? 10)
 const observationRounds = ordinaryBasicRounds(process.env.ES4_CANVAS_BASIC_ROUNDS)
 assert.ok(Number.isInteger(maximumAttempts) && maximumAttempts > 0 && maximumAttempts <= 16)
@@ -144,7 +146,7 @@ try {
             // A release in another octant is not the end of the approach.
             // Move only when the nearest live target is still misaligned;
             // basicApproach holds a correctly lined-up cast undisturbed.
-            const plan=basicApproach(sensed,step,firingOrigins)
+            const plan=basicApproach(sensed,step,firingOrigins,meleePilot)
             if (!plan || plan.hold) break
             await walkAway(page,context,touch,plan.distance,plan.direction.map(v=>-v))
           }

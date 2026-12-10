@@ -1,6 +1,6 @@
 /** Choose real Battle movement for an ordinary basic replay. Never aims the hero by writing state. */
 const octants=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]]
-export function basicApproach({position,spacing},heading,firingOrigins) {
+export function basicApproach({position,spacing},heading,firingOrigins,options={}) {
   if(!position||!spacing?.targets?.length||!(spacing.range>10))return null
   const range=spacing.range, axis=heading.map(v=>v/Math.hypot(...heading))
   const at=(x,y)=>spacing.targets.map(({x:a,y:b,radius})=>{
@@ -13,7 +13,8 @@ export function basicApproach({position,spacing},heading,firingOrigins) {
     return {gap,aligned:p>0&&c<=p*.34,penalty:c+Math.max(0,-p)}
   }).sort((a,b)=>a.gap-b.gap)[0]
   const here=at(0,0)
-  if(here.aligned&&here.gap>14&&here.gap<=range*.96)return {hold:true}
+  const minGap=Math.max(14,range*(options.clearanceRatio??0))
+  if(here.aligned&&here.gap>minGap&&here.gap<=range*.96)return {hold:true}
   const choices=octants.flatMap(direction=>[16,30,55,90].map(distance=>{
     const [dx,dy]=direction.map(v=>v/Math.hypot(...direction)*distance)
     const p=at(dx,dy),adjacent=at(dx*.5,dy*.5)
@@ -30,4 +31,9 @@ export function ordinaryBasicRounds(raw) {
   if (!Number.isInteger(count) || count < 3 || count > 8)
     throw new RangeError('Select three to eight ordinary observation rounds')
   return count
+}
+
+/** Stay clear of body contact so ordinary Shadowblade recovery can complete. */
+export function ordinaryMeleeBasicPilot(hero,enabled) {
+  return enabled && hero==='shadowblade' ? {clearanceRatio:.55} : undefined
 }
