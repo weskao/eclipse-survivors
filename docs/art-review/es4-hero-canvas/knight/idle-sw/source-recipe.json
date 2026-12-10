@@ -1,0 +1,151 @@
+{
+  "heroId": "knight",
+  "pose": "idle",
+  "direction": 3,
+  "referenceSha256": "01dcd87d2f1ae74c6b17e58486178c67e58061e041cfc7103cb2ef731cfc98b2",
+  "outerAlphaFloor": 8,
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/idle-sw/sources/knight-idle-sw-native-1.png",
+      "sha256": "05119545a236ece7941f522515b0f01c70c2e5c238311aef93fb678a9a6628f8"
+    }
+  ],
+  "scale": 0.31,
+  "pageGutter": 2,
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        418,
+        470
+      ],
+      "anchor": [
+        218,
+        443
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        418,
+        0,
+        418,
+        470
+      ],
+      "anchor": [
+        218,
+        443
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        836,
+        0,
+        418,
+        470
+      ],
+      "anchor": [
+        218,
+        443
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1254,
+        0,
+        418,
+        470
+      ],
+      "anchor": [
+        218,
+        443
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        470,
+        418,
+        471
+      ],
+      "anchor": [
+        218,
+        445
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        418,
+        470,
+        418,
+        471
+      ],
+      "anchor": [
+        218,
+        445
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        836,
+        470,
+        418,
+        471
+      ],
+      "anchor": [
+        218,
+        445
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1254,
+        470,
+        418,
+        471
+      ],
+      "anchor": [
+        218,
+        445
+      ]
+    }
+  ],
+  "pageLayout": [
+    {
+      "frames": [
+        0,
+        5
+      ],
+      "axis": "horizontal"
+    },
+    {
+      "frames": [
+        1,
+        4
+      ],
+      "axis": "horizontal"
+    },
+    {
+      "frames": [
+        2,
+        3
+      ],
+      "axis": "vertical"
+    },
+    {
+      "frames": [
+        6,
+        7
+      ],
+      "axis": "vertical"
+    }
+  ]
+}
