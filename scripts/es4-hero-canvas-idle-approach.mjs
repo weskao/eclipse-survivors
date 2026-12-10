@@ -26,15 +26,20 @@ export function chooseIdleSpacing(position, info, time, margin = 150, heading = 
     close: targets.filter(t => Math.hypot(t.x-position.x,t.y-position.y) < range + 80).length }
 }
 
+/** A bounded alternative for ranged formations that never leave the broad ring. */
+export function idleSafetyMargin(touch, shortSpacing = false) {
+  return shortSpacing ? (touch ? 105 : 90) : (touch ? 165 : 150)
+}
+
 /** Only real controls are used; geometry just chooses a safer direction. */
-export async function reachOrdinaryIdleSpacing(page, touch, steer, playVisibleRewards, heading) {
+export async function reachOrdinaryIdleSpacing(page, touch, steer, playVisibleRewards, heading, shortSpacing = false) {
   const special = page.locator('button[data-hero-special][data-ready="true"]')
   const sample = async () => {
     const { position, time, info } = await page.evaluate(() => {
       const state = window.__test
       return { position: state?.position, time: state?.time, info: state?.heroCanvasSpacing }
     })
-    return chooseIdleSpacing(position, info, time, touch ? 165 : 150, heading)
+    return chooseIdleSpacing(position, info, time, idleSafetyMargin(touch, shortSpacing), heading)
   }
   for (let turn=0; turn < 40; turn++) {
     await playVisibleRewards()

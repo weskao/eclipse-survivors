@@ -12,7 +12,8 @@ assert.ok(['http:', 'https:'].includes(target.protocol) &&
   target.pathname === '/' && !target.search && !target.hash && !target.username && !target.password)
 const { origin } = target
 const isolated = process.env.ES4_CANVAS_ISOLATE_IDLE === '1'
-const spacing = process.env.ES4_CANVAS_IDLE_ROUTE === 'spacing' && !isolated
+const shortSpacing = process.env.ES4_CANVAS_IDLE_ROUTE === 'short-spacing'
+const spacing = (process.env.ES4_CANVAS_IDLE_ROUTE === 'spacing' || shortSpacing) && !isolated
 const paladinSpacing = process.env.ES4_CANVAS_IDLE_PALADIN_SPACING === '1'
 const knightSpacing = process.env.ES4_CANVAS_IDLE_KNIGHT_SPACING === '1'
 const heading = process.env.ES4_CANVAS_IDLE_DIRECTION ?? 's'
@@ -196,7 +197,7 @@ try{
       await playVisibleRewards()
       const path = approaches++
       if ((ranged || (paladinSpacing && hero==='crimson-paladin') || (knightSpacing && hero==='knight')) && spacing) {
-        await reachOrdinaryIdleSpacing(page, options.hasTouch, steer, playVisibleRewards, step)
+        await reachOrdinaryIdleSpacing(page, options.hasTouch, steer, playVisibleRewards, step, shortSpacing)
         return
       }
       if (ranged) {

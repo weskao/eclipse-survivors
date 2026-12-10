@@ -12,3 +12,12 @@ test('finds a diagonal corridor between two genuine enemy flanks', () => {
   assert.ok(plan.route.dx > 0 && plan.route.dy < 0, 'the firmest natural exit is northeast')
   assert.ok(Math.abs(Math.hypot(plan.route.dx, plan.route.dy) - 1) < 1e-10)
 })
+
+test('short spacing keeps a real safety gap without fleeing from an already safe clearing', async () => {
+  const { idleSafetyMargin } = await import('./es4-hero-canvas-idle-approach.mjs')
+  const position={x:0,y:0}, heading=[-1,0]
+  const info={range:160,aiming:false,targets:[{x:310,y:0,radius:18}]}
+  assert.equal(chooseIdleSpacing(position,info,10,idleSafetyMargin(true,false),heading).quiet,false)
+  assert.equal(chooseIdleSpacing(position,info,10,idleSafetyMargin(true,true),heading).quiet,true)
+  assert.equal(chooseIdleSpacing(position,{...info,aiming:true},10,idleSafetyMargin(true,true),heading).quiet,false)
+})
