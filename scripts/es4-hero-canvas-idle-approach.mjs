@@ -13,7 +13,10 @@ export function chooseIdleSpacing(position, info, time, margin = 150, heading = 
   const now = gap(position.x, position.y)
   const headingLength = Math.hypot(...heading) || 1
   const settle = gap(position.x+heading[0]/headingLength*34, position.y+heading[1]/headingLength*34)
-  const routes = [[0,-1], [-1,0], [1,0], [0,1]].map(([dx,dy]) => {
+  const candidates = [[0,-1], [-1,0], [1,0], [0,1], [-1,-1], [1,-1], [-1,1], [1,1]]
+  const routes = candidates.map(([x,y]) => {
+    const length = Math.hypot(x, y)
+    const dx = x / length, dy = y / length
     const near = gap(position.x+dx*105, position.y+dy*105)
     const middle = gap(position.x+dx*220, position.y+dy*220)
     const far = gap(position.x+dx*335, position.y+dy*335)
