@@ -1,0 +1,121 @@
+{
+  "heroId": "wizard",
+  "pose": "idle",
+  "direction": 3,
+  "scale": 0.3333333333333333,
+  "referenceSha256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+  "pageGutter": 3,
+  "outerAlphaFloor": 8,
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/wizard/idle-sw/sources/wizard-sw-idle-original.png",
+      "sha256": "ff062334d32b8c4e6a15ca6defb1270c7324d93b1ecddcbf2e7a8833ae218b6b"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        443,
+        443
+      ],
+      "anchor": [
+        248,
+        431
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        443,
+        0,
+        444,
+        443
+      ],
+      "anchor": [
+        249.5,
+        431
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        887,
+        0,
+        443,
+        443
+      ],
+      "anchor": [
+        248.5,
+        431
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1330,
+        0,
+        444,
+        443
+      ],
+      "anchor": [
+        250,
+        431
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        443,
+        443,
+        444
+      ],
+      "anchor": [
+        249,
+        432
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        443,
+        443,
+        444,
+        444
+      ],
+      "anchor": [
+        250,
+        432
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        887,
+        443,
+        443,
+        444
+      ],
+      "anchor": [
+        249.5,
+        432
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1330,
+        443,
+        444,
+        444
+      ],
+      "anchor": [
+        250,
+        432
+      ]
+    }
+  ]
+}

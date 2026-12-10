@@ -85,6 +85,7 @@ const paths = [
   ['spirit-summoner', 'idle', 'se', 1, 8] as const,
   ['wizard', 'idle', 'e', 0, 8] as const,
   ['wizard', 'idle', 'se', 1, 8] as const,
+  ['wizard', 'idle', 'sw', 3, 8] as const,
   ['wizard', 'idle', 'n', 6, 8] as const,
   ['wizard', 'idle', 'nw', 5, 8] as const,
   ['wizard', 'idle', 'w', 4, 8] as const,
