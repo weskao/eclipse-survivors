@@ -1,0 +1,219 @@
+{
+  "heroId": "knight",
+  "pose": "basic",
+  "direction": 7,
+  "scale": 0.3,
+  "referenceSha256": "01dcd87d2f1ae74c6b17e58486178c67e58061e041cfc7103cb2ef731cfc98b2",
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/basic-ne/sources/cel-0-with-exterior-alpha.png",
+      "sha256": "8331fb94eda84af3d24be1a04aaab1019d3ae72a32a9f33e681d25c423cbba86"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/basic-ne/sources/cel-1-with-exterior-alpha.png",
+      "sha256": "6680338c55b49dcfec3abf7d1dd88dc96cf5fb075f1f4ddf5e3e9d53ec314a6d"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/basic-ne/sources/cel-2-with-exterior-alpha.png",
+      "sha256": "69d046f7cf1536dafb3ec3c598cda7ddd24185f82dae46d49baf778df7faaf8e"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/basic-ne/sources/cel-3-with-exterior-alpha.png",
+      "sha256": "455b442d8df37fa0ba404533999657e898104751e3d6d4ae18edb44da4b31da5"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/basic-ne/sources/cel-4-with-exterior-alpha.png",
+      "sha256": "58a902f591c1d66f111a3520fbe7f6faf8404b54f1f724862de5d2c288aa69ae"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/basic-ne/sources/cel-5-with-exterior-alpha.png",
+      "sha256": "fc19642a4c2ed8ef9e7f10712f8459af621209112a03c3b611957fda778bb2a7"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/basic-ne/sources/cel-6-with-exterior-alpha.png",
+      "sha256": "1b76196d865369761aac72f9c3fdc5e3fcb9b7d6aae891845f018e481b124d8f"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/basic-ne/sources/cel-7-with-exterior-alpha.png",
+      "sha256": "90ad25d96228157b72a27f695fd88cab9548871ae6550e8fe1715ce2f1615b73"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/basic-ne/sources/cel-8-with-exterior-alpha.png",
+      "sha256": "fbf021d81e7ef5813eb1825db23194bebe7373a070b5c64bace2b4f7e72acc43"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/basic-ne/sources/cel-9-with-exterior-alpha.png",
+      "sha256": "ad7cc66c0a72e82aea744c8ebb638b48d0462646bd368655c6fc5ae7044a88c6"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/basic-ne/sources/cel-10-with-exterior-alpha.png",
+      "sha256": "76934f75bca227eaf1c00d723b25d0880714da982c30978f046aab4f074d45c9"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/basic-ne/sources/cel-11-with-exterior-alpha.png",
+      "sha256": "691b5f5abe8a6f3d35d35d5d6b37ea19a50ed3471e8bf628f5c8d160a5833421"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        528,
+        528
+      ],
+      "anchor": [
+        249.0,
+        493
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        528,
+        528
+      ],
+      "anchor": [
+        252.0,
+        489
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        0,
+        0,
+        528,
+        528
+      ],
+      "anchor": [
+        257.0,
+        492
+      ]
+    },
+    {
+      "source": 3,
+      "rect": [
+        0,
+        0,
+        528,
+        528
+      ],
+      "anchor": [
+        271.0,
+        503
+      ]
+    },
+    {
+      "source": 4,
+      "rect": [
+        0,
+        0,
+        525,
+        528
+      ],
+      "anchor": [
+        270.0,
+        502
+      ]
+    },
+    {
+      "source": 5,
+      "rect": [
+        0,
+        0,
+        531,
+        528
+      ],
+      "anchor": [
+        290.0,
+        500
+      ]
+    },
+    {
+      "source": 6,
+      "rect": [
+        0,
+        0,
+        528,
+        528
+      ],
+      "anchor": [
+        301.0,
+        475
+      ]
+    },
+    {
+      "source": 7,
+      "rect": [
+        0,
+        0,
+        528,
+        528
+      ],
+      "anchor": [
+        299.0,
+        474
+      ]
+    },
+    {
+      "source": 8,
+      "rect": [
+        0,
+        0,
+        528,
+        528
+      ],
+      "anchor": [
+        290.0,
+        475
+      ]
+    },
+    {
+      "source": 9,
+      "rect": [
+        0,
+        0,
+        528,
+        528
+      ],
+      "anchor": [
+        282.0,
+        476
+      ]
+    },
+    {
+      "source": 10,
+      "rect": [
+        0,
+        0,
+        528,
+        528
+      ],
+      "anchor": [
+        273.0,
+        476
+      ]
+    },
+    {
+      "source": 11,
+      "rect": [
+        0,
+        0,
+        528,
+        528
+      ],
+      "anchor": [
+        267.0,
+        476
+      ]
+    }
+  ],
+  "compactGrid": true,
+  "compactColumns": 2
+}

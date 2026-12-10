@@ -1,0 +1,235 @@
+{
+  "canonicalBattleArtSHA256": "01dcd87d2f1ae74c6b17e58486178c67e58061e041cfc7103cb2ef731cfc98b2",
+  "contactOrdinal": 4,
+  "scale": 0.3,
+  "frames": [
+    {
+      "ordinal": 0,
+      "rawSource": "knight-basic-ne-prep-0-5-original.png",
+      "rawSourceSHA256": "b6ff6e23b4a81972ab29a569c7570229fba6ada476f4bac3cd422e0a2adfab57",
+      "rawBounds": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "groundAnchor": [
+        249.0,
+        493
+      ],
+      "nearBootSupport": 271.0,
+      "rawMargin": 14,
+      "transparentPadding": 8,
+      "pixelsPreserved": true
+    },
+    {
+      "ordinal": 1,
+      "rawSource": "knight-basic-ne-prep-0-5-original.png",
+      "rawSourceSHA256": "b6ff6e23b4a81972ab29a569c7570229fba6ada476f4bac3cd422e0a2adfab57",
+      "rawBounds": [
+        512,
+        0,
+        1024,
+        512
+      ],
+      "groundAnchor": [
+        252.0,
+        489
+      ],
+      "nearBootSupport": 274.0,
+      "rawMargin": 31,
+      "transparentPadding": 8,
+      "pixelsPreserved": true
+    },
+    {
+      "ordinal": 2,
+      "rawSource": "knight-basic-ne-prep-0-5-original.png",
+      "rawSourceSHA256": "b6ff6e23b4a81972ab29a569c7570229fba6ada476f4bac3cd422e0a2adfab57",
+      "rawBounds": [
+        1024,
+        0,
+        1536,
+        512
+      ],
+      "groundAnchor": [
+        257.0,
+        492
+      ],
+      "nearBootSupport": 279.0,
+      "rawMargin": 8,
+      "transparentPadding": 8,
+      "pixelsPreserved": true
+    },
+    {
+      "ordinal": 3,
+      "rawSource": "knight-basic-ne-prep-0-5-original.png",
+      "rawSourceSHA256": "b6ff6e23b4a81972ab29a569c7570229fba6ada476f4bac3cd422e0a2adfab57",
+      "rawBounds": [
+        0,
+        512,
+        512,
+        1024
+      ],
+      "groundAnchor": [
+        271.0,
+        503
+      ],
+      "nearBootSupport": 293.0,
+      "rawMargin": 17,
+      "transparentPadding": 8,
+      "pixelsPreserved": true
+    },
+    {
+      "ordinal": 4,
+      "rawSource": "knight-basic-ne-prep-0-5-original.png",
+      "rawSourceSHA256": "b6ff6e23b4a81972ab29a569c7570229fba6ada476f4bac3cd422e0a2adfab57",
+      "rawBounds": [
+        512,
+        512,
+        1021,
+        1024
+      ],
+      "groundAnchor": [
+        270.0,
+        502
+      ],
+      "nearBootSupport": 292.0,
+      "rawMargin": 2,
+      "transparentPadding": 8,
+      "pixelsPreserved": true
+    },
+    {
+      "ordinal": 5,
+      "rawSource": "knight-basic-ne-prep-0-5-original.png",
+      "rawSourceSHA256": "b6ff6e23b4a81972ab29a569c7570229fba6ada476f4bac3cd422e0a2adfab57",
+      "rawBounds": [
+        1021,
+        512,
+        1536,
+        1024
+      ],
+      "groundAnchor": [
+        290.0,
+        500
+      ],
+      "nearBootSupport": 312.0,
+      "rawMargin": 3,
+      "transparentPadding": 8,
+      "pixelsPreserved": true
+    },
+    {
+      "ordinal": 6,
+      "rawSource": "knight-basic-ne-recovery-6-11-original.png",
+      "rawSourceSHA256": "20b3167b00a7e09abd2e9d310ae0f060da3b4691bb8024824eaadf90c8051742",
+      "rawBounds": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "groundAnchor": [
+        301.0,
+        475
+      ],
+      "nearBootSupport": 323.0,
+      "rawMargin": 29,
+      "transparentPadding": 8,
+      "pixelsPreserved": true
+    },
+    {
+      "ordinal": 7,
+      "rawSource": "knight-basic-ne-recovery-6-11-original.png",
+      "rawSourceSHA256": "20b3167b00a7e09abd2e9d310ae0f060da3b4691bb8024824eaadf90c8051742",
+      "rawBounds": [
+        512,
+        0,
+        1024,
+        512
+      ],
+      "groundAnchor": [
+        299.0,
+        474
+      ],
+      "nearBootSupport": 321.0,
+      "rawMargin": 34,
+      "transparentPadding": 8,
+      "pixelsPreserved": true
+    },
+    {
+      "ordinal": 8,
+      "rawSource": "knight-basic-ne-recovery-6-11-original.png",
+      "rawSourceSHA256": "20b3167b00a7e09abd2e9d310ae0f060da3b4691bb8024824eaadf90c8051742",
+      "rawBounds": [
+        1024,
+        0,
+        1536,
+        512
+      ],
+      "groundAnchor": [
+        290.0,
+        475
+      ],
+      "nearBootSupport": 312.0,
+      "rawMargin": 34,
+      "transparentPadding": 8,
+      "pixelsPreserved": true
+    },
+    {
+      "ordinal": 9,
+      "rawSource": "knight-basic-ne-recovery-6-11-original.png",
+      "rawSourceSHA256": "20b3167b00a7e09abd2e9d310ae0f060da3b4691bb8024824eaadf90c8051742",
+      "rawBounds": [
+        0,
+        512,
+        512,
+        1024
+      ],
+      "groundAnchor": [
+        282.0,
+        476
+      ],
+      "nearBootSupport": 304.0,
+      "rawMargin": 33,
+      "transparentPadding": 8,
+      "pixelsPreserved": true
+    },
+    {
+      "ordinal": 10,
+      "rawSource": "knight-basic-ne-recovery-6-11-original.png",
+      "rawSourceSHA256": "20b3167b00a7e09abd2e9d310ae0f060da3b4691bb8024824eaadf90c8051742",
+      "rawBounds": [
+        512,
+        512,
+        1024,
+        1024
+      ],
+      "groundAnchor": [
+        273.0,
+        476
+      ],
+      "nearBootSupport": 295.0,
+      "rawMargin": 33,
+      "transparentPadding": 8,
+      "pixelsPreserved": true
+    },
+    {
+      "ordinal": 11,
+      "rawSource": "knight-basic-ne-recovery-6-11-original.png",
+      "rawSourceSHA256": "20b3167b00a7e09abd2e9d310ae0f060da3b4691bb8024824eaadf90c8051742",
+      "rawBounds": [
+        1024,
+        512,
+        1536,
+        1024
+      ],
+      "groundAnchor": [
+        267.0,
+        476
+      ],
+      "nearBootSupport": 289.0,
+      "rawMargin": 33,
+      "transparentPadding": 8,
+      "pixelsPreserved": true
+    }
+  ]
+}
