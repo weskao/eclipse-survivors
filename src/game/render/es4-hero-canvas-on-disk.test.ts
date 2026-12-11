@@ -289,6 +289,7 @@ const terminalPaths = [
   ['knight', 'death', 'w', 4, 'src/assets/knight.webp'],
   ['knight', 'death', 'se', 1, 'src/assets/knight.webp'],
   ['knight', 'death', 'nw', 5, 'src/assets/knight.webp'],
+  ['knight', 'death', 'n', 6, 'src/assets/knight.webp'],
   ['spirit-summoner', 'death', 's', 2, 'src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp'],
   ['wizard', 'death', 'w', 4, 'src/assets/wizard.webp'],
   ['knight', 'death', 'e', 0, 'src/assets/knight.webp'],
