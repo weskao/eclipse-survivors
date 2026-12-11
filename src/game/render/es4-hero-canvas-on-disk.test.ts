@@ -266,6 +266,7 @@ const basicPaths = [
   ['knight', 'ne', 7, 'src/assets/knight.webp'],
   ['knight', 'sw', 3, 'src/assets/knight.webp'],
   ['knight', 'n', 6, 'src/assets/knight.webp'],
+  ['knight', 'nw', 5, 'src/assets/knight.webp'],
   ['knight', 'w', 4, 'src/assets/knight.webp'],
   ['ranger', 'e', 0, 'src/assets/ranger.webp'],
   ['ranger', 'se', 1, 'src/assets/ranger.webp'],
