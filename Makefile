@@ -33,8 +33,8 @@ node_modules: package.json pnpm-lock.yaml
 
 setup: node_modules ## Install dependencies from pnpm-lock.yaml
 
-dev: node_modules ## Open the local ES5 edition; PORT=5174 to override
-	$(PNPM) dev:es5 --edition --host localhost --port $(PORT) --bypass-lock --open
+dev: node_modules ## Open the unlocked local ES5 playtest; PORT=5174 or embers=N to override
+	VITE_ES5_ARCHIVE_PREVIEW=1 $(PNPM) dev:es5 --host localhost --port $(PORT) --bypass-lock --open
 
 dev-rig: node_modules ## Start DEV Battle rig QA for heroes, bosses and enemies; supports PORT and embers overrides
 	$(call DEV_RUN,demo-eclipse-survivors) '$(PNPM) dev --host localhost --port $(PORT) --bypass-lock --open "/?es4HeroRigQa=1"'

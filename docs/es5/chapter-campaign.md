@@ -41,7 +41,7 @@ use a still pose of the same battle rig and do not start a render loop.
 
 ### Unlocked dossier preview
 
-Run `make dev-unlocked` (or `make test-unlocked` / `make phone-unlocked`), then open **Monster Encyclopedia (魔物圖鑑)**. All 12 dossiers show their canonical portraits, base stats and skills. Preview access leaves defeat counts and chapter progression intact. To preview dossiers in the ES5 menu, run `VITE_ES5_ARCHIVE_PREVIEW=1 make dev`.
+Run `make dev` (or `make dev-unlocked` / `make test-unlocked` / `make phone-unlocked`), then open **Monster Encyclopedia (魔物圖鑑)**. All 12 dossiers show their canonical portraits, base stats and skills. Preview access leaves defeat counts and chapter progression intact.
 
 ### Chapter boss attack Foley
 

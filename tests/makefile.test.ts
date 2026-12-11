@@ -14,9 +14,9 @@ describe('Makefile development and release shortcuts', () => {
     expect(make('test-unlocked')).toContain('VITE_ES2_UNLOCKED=1')
   })
 
-  it('opens the standalone ES5 edition from make dev and the default goal', () => {
+  it('opens the unlocked ES5 playtest and its dossier preview from make dev and the default goal', () => {
     const command = make('dev', 'PORT=5174', 'PNPM=preview-pnpm')
-    expect(command).toContain('preview-pnpm dev:es5 --edition --host localhost --port 5174 --bypass-lock --open')
+    expect(command).toContain('VITE_ES5_ARCHIVE_PREVIEW=1 preview-pnpm dev:es5 --host localhost --port 5174 --bypass-lock --open')
     expect(command).not.toMatch(/emulators:exec|VITE_ES2_FIREBASE_EMULATOR=1/)
     expect(make('PORT=5174', 'PNPM=preview-pnpm')).toBe(command)
     for (const target of ['dev-unlocked', 'build', 'deploy']) {
