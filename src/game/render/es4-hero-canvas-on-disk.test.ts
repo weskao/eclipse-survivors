@@ -210,6 +210,7 @@ const paths = [
   ['wizard', 'q', 'se', 1, 12] as const,
   ['wizard', 'q', 'n', 6, 12] as const,
   ['wizard', 'q', 'nw', 5, 12] as const,
+  ['wizard', 'q', 'ne', 7, 12] as const,
   ['ranger', 'q', 's', 2, 12] as const,
   ['ranger', 'q', 'e', 0, 12] as const,
   ['ranger', 'q', 'ne', 7, 12] as const,
