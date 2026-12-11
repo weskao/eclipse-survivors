@@ -24,7 +24,7 @@ ifdef embers
 dev dev-rig dev-pixi dev-unlocked phone phone-unlocked phone-rig: export VITE_ES2_EMBERS := $(embers)
 endif
 
-.PHONY: setup dev dev-rig dev-pixi dev-art dev-result dev-hero-skills dev-unlocked test-unlocked phone phone-unlocked phone-rig build preview run test typecheck check-release verify deploy deploy-pages deploy-netlify brand-icons help
+.PHONY: setup dev dev-rig dev-pixi dev-art dev-result dev-hero-skills dev-unlocked test-unlocked phone phone-unlocked phone-rig build build-es5 preview preview-es5 run test typecheck check-release verify deploy deploy-pages deploy-netlify brand-icons help
 
 # Install the exact locked dependencies on first use or after a manifest/lockfile change.
 node_modules: package.json pnpm-lock.yaml
@@ -33,8 +33,8 @@ node_modules: package.json pnpm-lock.yaml
 
 setup: node_modules ## Install dependencies from pnpm-lock.yaml
 
-dev: node_modules ## Open the isolated ES5 playtest in your browser; PORT=5174 or embers=N to override
-	$(PNPM) dev:es5 --host localhost --port $(PORT) --bypass-lock --open
+dev: node_modules ## Open the local ES5 edition; PORT=5174 to override
+	$(PNPM) dev:es5 --edition --host localhost --port $(PORT) --bypass-lock --open
 
 dev-rig: node_modules ## Start DEV Battle rig QA for heroes, bosses and enemies; supports PORT and embers overrides
 	$(call DEV_RUN,demo-eclipse-survivors) '$(PNPM) dev --host localhost --port $(PORT) --bypass-lock --open "/?es4HeroRigQa=1"'
@@ -92,6 +92,12 @@ phone-rig: node_modules ## Serve the unlocked DEV rig on trusted Wi-Fi; use the 
 
 build: node_modules ## Build the production site into dist/
 	$(PNPM) build
+
+build-es5: node_modules ## Build the local ES5 edition into dist-es5/ without publishing
+	$(PNPM) build:es5
+
+preview-es5: build-es5 ## Play the built ES5 edition locally without signing in
+	$(PNPM) preview:es5 --host localhost --port 4173 --open
 
 preview: build ## Build and preview the production site locally
 	$(PNPM) preview --host localhost --port 4173 --open

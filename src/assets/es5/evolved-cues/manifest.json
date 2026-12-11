@@ -1,0 +1,85 @@
+{
+  "purpose": "ES5 Battle warning and monster encyclopedia skill mark",
+  "assets": {
+    "molten-bomber": {
+      "file": "molten-bomber-ability@3x.webp",
+      "sha256": "d82bc6e1f75ddbde9e3bba127dab8ef0c0fdc8ae201fbc13b6e1703d001ea12d",
+      "pixelSize": [
+        240,
+        240
+      ]
+    },
+    "void-walker": {
+      "file": "void-walker-ability@3x.webp",
+      "sha256": "82386584e3312f3eb4e9a16d7badca9941532d672418bd39356e438c75697117",
+      "pixelSize": [
+        240,
+        240
+      ]
+    },
+    "frost-weaver": {
+      "file": "frost-weaver-ability@3x.webp",
+      "sha256": "bd67155b3fd5e76f73e0b8df1fc40dfb0ae6023ff4542c18fb2f4be85551b7a8",
+      "pixelSize": [
+        240,
+        240
+      ]
+    },
+    "ragebreaker": {
+      "file": "ragebreaker-ability@3x.webp",
+      "sha256": "db89f89f8b7724a629982c88589712e4c21a0dd3a538eb274f59c54abe0a2ac6",
+      "pixelSize": [
+        240,
+        240
+      ]
+    },
+    "astral-artillery": {
+      "file": "astral-artillery-ability@3x.webp",
+      "sha256": "d6ac0773b3cb0dde366871bacda272ea456a8f116b945c7ea7b221030af02585",
+      "pixelSize": [
+        240,
+        240
+      ]
+    },
+    "spellguard": {
+      "file": "spellguard-ability@3x.webp",
+      "sha256": "bfb2ad9cca5eca0dfb6d49c17ad68f5bf699ea17b14a84c7070aa8cc9ee537db",
+      "pixelSize": [
+        240,
+        240
+      ]
+    },
+    "phantom-hunter": {
+      "file": "phantom-hunter-ability@3x.webp",
+      "sha256": "a37ca805de36c6e65b910e710830cb57ed8cadc7769685d1576e69834d5fb060",
+      "pixelSize": [
+        240,
+        240
+      ]
+    },
+    "abyss-priest": {
+      "file": "abyss-priest-ability@3x.webp",
+      "sha256": "1ba61720961010a97e91395894b79abbe42fc33540765c4eda3390d306dc405b",
+      "pixelSize": [
+        240,
+        240
+      ]
+    },
+    "night-sniper": {
+      "file": "night-sniper-ability@3x.webp",
+      "sha256": "e791557d1b39172d8e974d1397392ea08d1ecb7bb807eb54586f61ccc103b8ad",
+      "pixelSize": [
+        240,
+        240
+      ]
+    },
+    "corruption-apostle": {
+      "file": "corruption-apostle-ability@3x.webp",
+      "sha256": "c193fbff79f861db8ea85ad2a7acf5293095e02b16b88368b8c06c226bc6d06d",
+      "pixelSize": [
+        240,
+        240
+      ]
+    }
+  }
+}

@@ -4,6 +4,7 @@ Thumbs.db
 node_modules/
 /.pnpm-store/
 dist/
+dist-es5/
 __pycache__/
 public/audio/eclipse-overture.wav
 public/audio/battle-*.wav

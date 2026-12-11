@@ -1,4 +1,5 @@
 import { createEngine, type Engine } from '../../game/engine'
+import { isEs5Edition } from '../../game/content/es5-edition'
 import { openLocalCampaign, type CampaignRouteId } from '../../game/content/chapters/campaign-routes'
 import type { BossId } from '../../game/content/bosses/definitions'
 import type { MasteryDifficultyId } from '../../game/content/difficulty/run-config'
@@ -25,9 +26,9 @@ export const INTEGRATED_PLAYTESTS = [
 export type IntegratedPlaytestId = typeof INTEGRATED_PLAYTESTS[number]['id']
 
 export function isIntegratedPlaytestEnabled(): boolean {
-  return import.meta.env.DEV && import.meta.env.VITE_ES5_INTEGRATED === '1'
+  return isEs5Edition() || (import.meta.env.DEV && import.meta.env.VITE_ES5_INTEGRATED === '1'
     && import.meta.env.VITE_ES2_UNLOCKED === '1' && import.meta.env.VITE_ES4_HALL === '1'
-    && import.meta.env.VITE_ES2_FIREBASE_EMULATOR !== '1'
+    && import.meta.env.VITE_ES2_FIREBASE_EMULATOR !== '1')
 }
 
 export function openIntegratedPlaytest(id: IntegratedPlaytestId): Engine | null {

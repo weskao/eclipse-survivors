@@ -11,6 +11,8 @@ import { ATTACK_PRESENTATION } from '../content/bosses/attack-presentation'
 import { CHAPTER_ATTACK_AUDIO, isChapterBossAttack } from '../content/chapters/attack-audio'
 import { createBossAttackAudio } from './boss-attacks'
 import { variantTones } from './es5-variant-sfx'
+import { ES5_GATE_FALLBACK, ES5_GATE_SCENE, renderEs5GateFoley } from './es5-gate-foley'
+import { ES5_VARIANT_FOLEY_COUNT, ES5_VARIANT_FOLEY_STAGES, isEs5VariantFoleyIndex, renderEs5VariantFoley, type Es5VariantFoleyStage } from './es5-variant-foley'
 import { renderLowHealthSample } from './low-health-sample'
 import { NOISE_CUES, SFX_COOLDOWN, SFX_CUES, milestoneTones, treasureTones, treasureClaimTones } from './sfx'
 import { isHurtCue, renderHurtSample, type HurtCue } from './hurt-samples'
@@ -154,6 +156,67 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
   const pendingDeathBuffers = new Set<string>()
   let hallReward: { source: BufferSourceLike; gain: GainLike; endsAt: number } | null = null
   const heroVoiceBuffers = new Map<SfxCue, BufferLike>()
+  let gateBuffer: BufferLike | undefined
+  let gateTimer: ReturnType<typeof setTimeout> | undefined
+  const resetGateBuffer = (): void => {
+    if (gateTimer !== undefined) clearTimeout(gateTimer)
+    gateTimer = undefined
+    gateBuffer = undefined
+  }
+  const warmGateBuffer = (): void => {
+    const ctx = ac
+    if (!ctx || gateBuffer || gateTimer !== undefined) return
+    gateTimer = setTimeout(() => {
+      gateTimer = undefined
+      if (ac !== ctx) return
+      try {
+        const pcm = renderEs5GateFoley(ctx.sampleRate)
+        const buffer = ctx.createBuffer(1, pcm.length, ctx.sampleRate)
+        buffer.getChannelData(0).set(pcm)
+        gateBuffer = buffer
+      } catch { /* retain immediate fallback */ }
+    }, 0)
+  }
+  const variantBuffers = new Map<string, BufferLike>()
+  let variantBankRequested = false
+  let variantBankStarted = false
+  let variantTimer: ReturnType<typeof setTimeout> | undefined
+  const resetVariantBank = (): void => {
+    if (variantTimer !== undefined) clearTimeout(variantTimer)
+    variantTimer = undefined
+    variantBuffers.clear()
+    variantBankStarted = false
+  }
+  const warmVariantBank = (preferredStage?: Es5VariantFoleyStage, preferredIndex?: number): void => {
+    variantBankRequested = true
+    const ctx = ac
+    if (!ctx || variantBankStarted) return
+    variantBankStarted = true
+    const first = preferredStage && preferredIndex !== undefined ? { stage: preferredStage, index: preferredIndex } : undefined
+    const queue = ES5_VARIANT_FOLEY_STAGES.flatMap(stage =>
+      Array.from({ length: ES5_VARIANT_FOLEY_COUNT }, (_, index) => ({ stage, index })).filter(
+        item => item.stage !== first?.stage || item.index !== first.index))
+    if (first) queue.unshift(first)
+    let next = 0
+    const prepareOne = (): void => {
+      variantTimer = undefined
+      if (ac !== ctx) return
+      const item = queue[next++]
+      if (!item) return
+      const { stage, index } = item
+      try {
+        const pcm = renderEs5VariantFoley(stage, index, ctx.sampleRate)
+        if (pcm) {
+          const buffer = ctx.createBuffer(1, pcm.length, ctx.sampleRate)
+          buffer.getChannelData(0).set(pcm)
+          variantBuffers.set(stage + ':' + index, buffer)
+        }
+      } catch { /* the retained finite synth never waits or replays */ }
+      if (next < queue.length) variantTimer = setTimeout(prepareOne, 8)
+    }
+    variantTimer = setTimeout(prepareOne, 0)
+  }
+
   // A cast belongs to the expedition, not the transient gameplay screen. Track both
   // decoded one-shots and finite synth fallback notes so Home can cancel either path.
   const heroCastVoices: { source: Pick<BufferSourceLike, 'stop'>; endsAt: number }[] = []
@@ -355,6 +418,10 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
         musicBus.gain.value = musicLevel()
         musicBus.connect(ac.destination)
         preloadHeroVoices(ac)
+        resetGateBuffer()
+        if (import.meta.env.VITE_ES5_EDITION === '1' || (import.meta.env.DEV && import.meta.env.VITE_ES5_INTEGRATED === '1')) warmGateBuffer()
+        resetVariantBank()
+        if (variantBankRequested) warmVariantBank()
         const cueContext = ac
         setTimeout(() => {
           if (ac !== cueContext || foleyBuffers.has('low-health')) return
@@ -519,6 +586,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
     },
     playBossAttack(id, stage, mythic) { bossAttacks.play(id, stage, mythic) },
     cancelBossAttackAudio() { bossAttacks.cancel() },
+    prepareEs5VariantAudio() { warmVariantBank() },
     playSfx(cue, milestone) {
       const ctx = running()
       if (!sfxOn || !sfxVolume) return
@@ -535,6 +603,10 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
             (pendingSfx.has(cue) || pendingSfx.size < MAX_SFX_PER_100MS)) pendingSfx.set(cue, milestone)
         return
       }
+      const variantStage = cue === 'es5-variant-warning' ? 'warning'
+        : cue === 'es5-variant-release' ? 'release' : cue === 'es5-variant-death' ? 'death' : undefined
+      const variantIndex = milestone ?? -1
+      if (variantStage && !isEs5VariantFoleyIndex(variantIndex)) return
       const now = ctx.currentTime
       const cooldownKey = cue === 'bossDefeat' && milestone !== undefined ? `${cue}:${milestone}` : cue
       if (now - (sfxLast.get(cooldownKey) ?? -100) < SFX_COOLDOWN[cue]) return
@@ -657,8 +729,24 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
           return
         } catch { /* fall back to the bounded original cue */ }
       }
-      const tones = cue === 'es5-variant-warning' || cue === 'es5-variant-release' || cue === 'es5-variant-death'
-        ? variantTones(cue === 'es5-variant-warning' ? 'warning' : cue === 'es5-variant-release' ? 'release' : 'death', milestone ?? -1)
+      const es5Gate = cue === 'scene' && milestone === ES5_GATE_SCENE
+      if (master && (es5Gate || variantStage)) {
+        if (es5Gate) warmGateBuffer()
+        else warmVariantBank(variantStage, variantIndex)
+        const buffer = es5Gate ? gateBuffer : variantBuffers.get(variantStage + ':' + variantIndex)
+        if (buffer) {
+          try {
+            const source = ctx.createBufferSource()
+            source.buffer = buffer; source.loop = false
+            source.connect(master)
+            releaseWhenEnded(source)
+            source.start(now)
+            return
+          } catch { /* immediate original fallback; never wait or play both */ }
+        }
+      }
+      const tones = es5Gate ? ES5_GATE_FALLBACK
+        : variantStage ? variantTones(variantStage, variantIndex)
         : milestone === undefined ? SFX_CUES[cue]
         : cue === 'killStreak' ? milestoneTones(milestone)
         : cue === 'treasureReveal' ? treasureTones(milestone)
@@ -822,6 +910,9 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
       stopHeroCast()
       bossAttacks.prepare(null)
       heroVoiceBuffers.clear()
+      variantBankRequested = false
+      resetGateBuffer()
+      resetVariantBank()
       foleyBuffers.clear(); phaseBuffers.clear(); deathBuffers.clear(); pendingDeathBuffers.clear(); hallBuffers.clear(); hallReward = null
       ac?.close().catch(() => {})
       ac = null

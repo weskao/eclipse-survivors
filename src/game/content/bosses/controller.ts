@@ -8,6 +8,7 @@ import { BALANCE } from '../../config'
 import { summonBossMinions } from '../../bosses/phases'
 import { MAX_MOBS } from '../../constants'
 import { runModifiers } from '../difficulty/run-config'
+import { isEs5Edition } from '../es5-edition'
 import type { ContentEvent, GameHooks, GameState, Mob, Point } from '../../types'
 import { BOSS_ATTACKS, BOSS_DEFINITIONS, type BossAttack, type BossAttackId, type BossCueId, type BossId, type BossShape } from './definitions'
 
@@ -418,7 +419,7 @@ export function createBossEncounterController(observer: BossEncounterObserver = 
     }
     // Reuse the original glacial ring body/cue/impact and the replaced
     // screening move's outer reach. Ordinary per-phase banks are unchanged.
-    const frostScreening = import.meta.env.DEV && e.id === 'frost-sovereign' && e.state.difficulty?.difficulty === 'd3'
+    const frostScreening = (import.meta.env.DEV || isEs5Edition()) && e.id === 'frost-sovereign' && e.state.difficulty?.difficulty === 'd3'
     const absoluteZero = frostScreening && e.phase === 3 && rule?.attack === 'rotating-shelter'
     const permafrost = frostScreening && e.phase === 2 && rule?.attack === 'frost-patch'
     const attackId = absoluteZero ? 'glacial-ring' : permafrost ? 'rotating-shelter' : rule?.attack ?? attacks[turn % attacks.length]!

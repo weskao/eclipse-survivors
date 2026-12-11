@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createState, resetRun } from '../../state'
-import { cleanupFactionEnemies, createFactionRuntime, damageFactionEnemy, spawnFactionEnemy, tickFactionEnemies } from '../../content/enemies/runtime'
+import { FACTION_VARIANT_RULES, type FactionVariant, cleanupFactionEnemies, createFactionRuntime, damageFactionEnemy, spawnFactionEnemy, tickFactionEnemies } from '../../content/enemies/runtime'
 import { ENEMY_DEFINITIONS, type FactionKind } from '../../content/enemies/definitions'
 import { createFakeCtx } from '../fakes'
 import type { EnemyRigReview } from '../enemy-skeleton-review'
@@ -595,4 +595,54 @@ it.each([
     expect(calls.some(args=>args[0]===old)).toBe(true)
     expect(calls.some(args=>args[0]===native)).toBe(false)
   }
+})
+
+it('draws the evolved warning instead of the base warning without changing the base actor', () => {
+  const state = createState(); resetRun(state); state.W = 900; state.H = 600
+  const runtime = createFactionRuntime()
+  const evolved = spawnFactionEnemy(runtime, 'fire-imp', 110, 150, { variant: 'molten-bomber' })!
+  const base = spawnFactionEnemy(runtime, 'fire-imp', 350, 150)!
+  evolved.state = base.state = 'windup'
+  const original = loaded(96, 96), unique = loaded(240, 240)
+  const pair = { body: loaded(576, 96), telegraph: original, variantTelegraph: unique }
+  const { ctx, drawn } = createFakeCtx()
+  expect(drawLiveFactionArt(ctx, state, runtime, { 'fire-imp': pair }, 0, 0)).toBe(2)
+  expect(drawn).toEqual([pair.body, unique, pair.body, original])
+  drawn.length = 0
+  const fallback = { ...pair, variantTelegraph: loaded(0, 0) }
+  drawLiveFactionArt(ctx, state, runtime, { 'fire-imp': fallback }, 0, 0)
+  expect(drawn).toEqual([pair.body, pair.body, original])
+})
+
+it.each(Object.keys(FACTION_VARIANT_RULES) as FactionVariant[])(
+'keeps %s on its own movement, attack, recoil and landing art', id => {
+  const state = createState(); resetRun(state); state.W = 900; state.H = 600
+  const runtime = createFactionRuntime()
+  const kind = FACTION_VARIANT_RULES[id].base
+  const evolved = spawnFactionEnemy(runtime, kind, 110, 150, { variant: id })!
+  const cell = FACTION_VISUAL_SIZE[kind] * 3, body = loaded(cell * 6, cell), actions = loaded(cell * 2, cell)
+  const images = { [kind]: { body: loaded(576, 96), telegraph: loaded(96, 96),
+    variantBody: body, variantActions: actions } }
+  const { ctx } = createFakeCtx()
+  const calls: unknown[][] = []
+  ctx.drawImage = (...args: unknown[]) => { calls.push(args) }
+  evolved.state = 'approach'
+  drawLiveFactionArt(ctx, state, runtime, images, 0, 0)
+  const movement = calls.pop()
+  expect(movement?.[0]).toBe(body)
+  expect([0, cell]).toContain(movement?.[1])
+  evolved.state = 'attack'; evolved.hitTime = .15
+  drawLiveFactionArt(ctx, state, runtime, images, 0, 0)
+  expect(calls.pop()?.slice(0, 5)).toEqual([body, cell * 3, 0, cell, cell])
+  evolved.state = 'recover'
+  drawLiveFactionArt(ctx, state, runtime, images, 0, 0)
+  expect(calls.pop()?.slice(0, 5)).toEqual([actions, 0, 0, cell, cell])
+  drawLiveFactionArt(ctx, state, runtime, images, 0, 0, undefined, true)
+  expect(calls.pop()?.[0]).toBe(body)
+
+  damageFactionEnemy(runtime, evolved, evolved.hp * 10, 80, 150)
+  cleanupFactionEnemies(runtime)
+  evolved.deathVisual = (evolved.deathVisualTotal ?? .28) * .30
+  drawLiveFactionArt(ctx, state, runtime, images, 0, 0)
+  expect(calls.pop()?.slice(0, 5)).toEqual([actions, cell, 0, cell, cell])
 })

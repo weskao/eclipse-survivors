@@ -15,7 +15,7 @@ watchPostEffect(onCleanup => {
   const id = props.id
   ready.value = false
   fit.value = undefined
-  if (!target || !import.meta.env.DEV) return
+  if (!target || (!import.meta.env.DEV && import.meta.env.VITE_ES5_EDITION !== '1')) return
   let live = true
   let observer: IntersectionObserver | undefined
   onCleanup(() => { live = false; observer?.disconnect() })

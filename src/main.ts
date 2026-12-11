@@ -10,6 +10,6 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   }).catch(() => {})
 }
 
-const entry = import.meta.env.DEV && import.meta.env.VITE_ES5_INTEGRATED === '1'
+const entry = import.meta.env.VITE_ES5_EDITION === '1' || (import.meta.env.DEV && import.meta.env.VITE_ES5_INTEGRATED === '1')
   ? defineAsyncComponent(() => import('./components/es5/Es5IntegratedPlaytest.vue')) : App
 createApp(entry).mount('#app')

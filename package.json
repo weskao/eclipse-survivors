@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev:es5": "node scripts/es5-integrated-dev.mjs",
+    "build:es5": "node scripts/es5-edition-build.mjs",
+    "preview:es5": "vite preview --outDir dist-es5",
     "dev": "node scripts/generate-menu-theme.mjs && node scripts/generate-battle-theme.mjs && node scripts/generate-victory-theme.mjs && node scripts/generate-defeat-theme.mjs && vite",
     "build": "node scripts/generate-menu-theme.mjs && node scripts/generate-battle-theme.mjs && node scripts/generate-victory-theme.mjs && node scripts/generate-defeat-theme.mjs && vite build",
     "preview": "vite preview",

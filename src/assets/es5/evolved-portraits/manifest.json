@@ -1,0 +1,105 @@
+{
+  "purpose": "Exact first Battle cell, without decoding a whole strip in the encyclopedia",
+  "assets": {
+    "spellguard": {
+      "file": "spellguard-portrait@3x.webp",
+      "pixelSize": [
+        594,
+        594
+      ],
+      "source": "batch-05/spellguard@3x.webp",
+      "sourceSha256": "96445ba6a5abf60c2b510e23f2228effcaf27835305ff24665a09f62c8d9d9b3",
+      "sha256": "e6f35953c674f590ec13b37a5a13a0e5ea3ddb6973190477cdb4117bdb0e6ead"
+    },
+    "phantom-hunter": {
+      "file": "phantom-hunter-portrait@3x.webp",
+      "pixelSize": [
+        438,
+        438
+      ],
+      "source": "batch-05/phantom-hunter@3x.webp",
+      "sourceSha256": "ae0081331d30453cc1a2abfb6e925e6102d1e7c0872074a77100dbf0c17c31fe",
+      "sha256": "b485f4419070e3c433cad85955d9dea98d34462dff10512b7fc692cf581830c9"
+    },
+    "abyss-priest": {
+      "file": "abyss-priest-portrait@3x.webp",
+      "pixelSize": [
+        504,
+        504
+      ],
+      "source": "batch-05/abyss-priest@3x.webp",
+      "sourceSha256": "a570bf098f0fccbea8d22435b3085b8c1bf9fffcd3e6df34f74e18ba21cfc304",
+      "sha256": "ab02d993f13bdbb05dea8c5e94ebe0afae1ed97873b5b2e6ac0ded32fe115e25"
+    },
+    "night-sniper": {
+      "file": "night-sniper-portrait@3x.webp",
+      "pixelSize": [
+        462,
+        462
+      ],
+      "source": "batch-05/night-sniper@3x.webp",
+      "sourceSha256": "633005efff9bbc86b871ae47da560056580e34ceee43c99339560ccbb7b3d72c",
+      "sha256": "f758105c69bff12912146d96868cc672364851ef06de1360d7317658f80d8cea"
+    },
+    "corruption-apostle": {
+      "file": "corruption-apostle-portrait@3x.webp",
+      "pixelSize": [
+        528,
+        528
+      ],
+      "source": "batch-05/corruption-apostle@3x.webp",
+      "sourceSha256": "29e1c3c9ad74290bdca4852fcfe2b771baa05dffd0b335a3a169aec2bd65c038",
+      "sha256": "3accd7a5497f65684339ffd963d736074574d7a9c8fce1b0797c5654ba5a255d"
+    },
+    "frost-weaver": {
+      "file": "frost-weaver-portrait@3x.webp",
+      "pixelSize": [
+        498,
+        498
+      ],
+      "source": "stage-05-review/frost-weaver@3x.webp",
+      "sourceSha256": "3f1965d604096ec06baa98d676bb6846c46649f36d4a377c9661439a8a6027cc",
+      "sha256": "fc0a21a6b6c5622d581cc7bddc219ca4813e324790673fe44569e2c07aeada70"
+    },
+    "molten-bomber": {
+      "file": "molten-bomber-portrait@3x.webp",
+      "pixelSize": [
+        426,
+        426
+      ],
+      "source": "stage-05-review/molten-bomber@3x.webp",
+      "sourceSha256": "4902f6965e977672aea1e7025aa91047d273b810b637df328c6c3a28670d4afd",
+      "sha256": "5a0b90bb53e606ee456c5555c3ea12e934ec5ef3e28151642fd2d398a3aa59fc"
+    },
+    "void-walker": {
+      "file": "void-walker-portrait@3x.webp",
+      "pixelSize": [
+        456,
+        456
+      ],
+      "source": "stage-05-review/void-walker@3x.webp",
+      "sourceSha256": "610dd5fc402c0503e5a01d3297ec525d4d6382f3d56e217a70e19180b4a18e1a",
+      "sha256": "c746ae02173372db309e8ddaf3121c05006b373613f05a9ed5eaa46c2f58eea1"
+    },
+    "ragebreaker": {
+      "file": "ragebreaker-portrait@3x.webp",
+      "pixelSize": [
+        516,
+        516
+      ],
+      "source": "stage-05-review/ragebreaker@3x.webp",
+      "sourceSha256": "023241393068c95fd7b630db0356fc8855cf3f5de7fc061262e3dcf56094fb79",
+      "sha256": "3a14abd99d00b55b0ace1ebb79695aaf67b4250258b4fd5518e898bb449e433d"
+    },
+    "astral-artillery": {
+      "file": "astral-artillery-portrait@3x.webp",
+      "pixelSize": [
+        594,
+        594
+      ],
+      "source": "stage-05-review/astral-artillery@3x.webp",
+      "sourceSha256": "525cbeecbd659b9a59c11f0108b969dd9c75ca02f5825670b6389dbd4a7aa2e0",
+      "sha256": "f7204ecaa8166bd911cd674b6714d481b40ff5d661ee0620f86f3ba4a8be61f7"
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import { accountStorage } from '../../../cloud/account-storage'
+import { es5EditionProgression, es5EditionTabLocks, isEs5Edition } from '../es5-edition'
 import { createPersistentV4Progression } from '../meta/persistent-v4'
 import type { CampaignSettlementPolicy } from './campaign-settlement'
 
@@ -18,6 +19,10 @@ const POLICY: CampaignSettlementPolicy = Object.freeze({
 
 /** This campaign has its own durable local save, never the regular guest or wallet. */
 export function openLocalCampaign() {
+  if (isEs5Edition()) {
+    const { storage, durable } = es5EditionProgression('campaign')
+    return createPersistentV4Progression(storage, durable ? undefined : es5EditionTabLocks, POLICY)
+  }
   const storage = (() => {
     try { return accountStorage(localStorage, 'guest', 'es5.campaign') } catch { return null }
   })()

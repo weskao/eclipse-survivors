@@ -1,4 +1,5 @@
 import { resolveHallRunSnapshot } from './hall-state'
+import { isEs5Edition } from '../es5-edition'
 import type { MetaState } from './state'
 
 /**
@@ -23,5 +24,6 @@ export function createHallFeature(flag: unknown, development: boolean, unlocked:
 
 /** Vite substitutes the environment at build time; no localStorage or URL toggle. */
 export function hallFeature() {
+  if (isEs5Edition()) return createHallFeature('1', true, true)
   return createHallFeature(import.meta.env.VITE_ES4_HALL, import.meta.env.DEV, import.meta.env.VITE_ES2_UNLOCKED === '1')
 }

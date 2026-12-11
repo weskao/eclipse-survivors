@@ -8,7 +8,7 @@ function es5Only(kills: MonsterKills): MonsterKills {
   return Object.fromEntries(ES5_MONSTER_IDS.flatMap(id => (kills[id] ?? 0) > 0 ? [[id, kills[id]]] : []))
 }
 
-/** This tab's sandbox encounters are never written to Profile, MetaState or a wallet. */
+/** These encounter records are never written to Profile, MetaState, or a wallet. */
 export function createEs5SandboxArchive(storage: StoragePort | null) {
   let memory: MonsterKills = {}
   const read = () => {
@@ -20,9 +20,15 @@ export function createEs5SandboxArchive(storage: StoragePort | null) {
   }
   return {
     read,
-    record(kills: MonsterKills) {
-      memory = mergeMonsterKills(read(), es5Only(kills))
-      try { storage?.setItem(key, JSON.stringify(memory)) } catch { /* In-memory fallback. */ }
+    record(kills: MonsterKills): boolean {
+      const additions = es5Only(kills)
+      if (!Object.keys(additions).length) return true
+      memory = mergeMonsterKills(read(), additions)
+      try {
+        if (!storage) return false
+        storage.setItem(key, JSON.stringify(memory))
+        return true
+      } catch { return false }
     },
   }
 }

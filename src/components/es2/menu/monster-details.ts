@@ -4,6 +4,7 @@ import { FACTION_VARIANT_RULES, type FactionVariant } from '../../../game/conten
 import { ES5_BOSS_NAMES, ES5_VARIANT_NAMES } from '../../../game/content/enemies/es5-monster-names'
 import { CHAPTER_BOSS_ACTORS, CHAPTER_BOSS_DAMAGE, CHAPTER_BOSS_PATTERNS, chapterBossPresentation, type ChapterBossAttack, type ChapterBossId } from '../../../game/content/chapters/encounter'
 import { isChapterBoss, isEvolvedMonster, isFactionMonster, isNamedBoss, type MonsterId } from '../../../game/monster-catalog'
+import { evolvedMonsterCue } from '../../../game/render/es2/evolved-monster-art'
 import { WORLD_ART } from '../../../game/render/es2/production-world'
 import { BOSS_ATTACKS, BOSS_DEFINITIONS, type BossAttackId } from '../../../game/content/bosses/definitions'
 import { bossAttackImageSrc } from '../../../game/content/bosses/attack-art'
@@ -14,7 +15,7 @@ import { t } from '../../../i18n'
 import { archiveMotionUrl } from './archive-motion-art'
 
 export interface MonsterStat { label: string; value: string | number; name: string }
-export interface MonsterSkill { id: string; title: string; icon: string; animatedIcon?: string; description: string; detail: string }
+export interface MonsterSkill { id: string; title: string; icon: string; loadIcon?: () => Promise<string> | undefined; animatedIcon?: string; description: string; detail: string }
 export interface MonsterGroup { id: string; title?: string; color?: string; stats: MonsterStat[]; skills: MonsterSkill[] }
 const enemyDossierArt = import.meta.glob('../../../assets/es2/production/skills/enemy-dossier/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
 function enemySkillArt(stem: string, fallback: string): Pick<MonsterSkill, 'icon' | 'animatedIcon'> {
@@ -134,7 +135,7 @@ export function monsterGroups(id: MonsterId): MonsterGroup[] {
       stats: [stat('HP','生命',rule.hp), stat('ATK','攻擊力',rule.damage), stat('CDMG','接觸傷害',rule.contactDamage), stat('SPD','移動速度',definition.speed),
         stat('RNG','攻擊觸發距離',definition.range)],
       skills: [{ id, title: t(factionSkills[rule.base].title),
-        icon: WORLD_ART.enemies[rule.base].telegraph,
+        icon: '', loadIcon: () => evolvedMonsterCue(id),
         description: t(variantDescriptions[id]), detail: t('進化魔物') }],
     }]
   }

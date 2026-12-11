@@ -9,6 +9,7 @@ import { createApexHostChallenge, createApexSnapshot, type ApexHostRequest, type
 import { HALL_GROUPS, HALL_TALENTS, hallTalent } from '../../game/content/meta/hall-talents'
 import { RESEARCH } from '../../game/content/meta/catalog'
 import { accountStorage } from '../../cloud/account-storage'
+import { isEs5Edition } from '../../game/content/es5-edition'
 import { readApexPersonalBest } from '../../meta/apex-records'
 import { applyDocumentLocale, currentLocale, getLocale, LOCALE_OPTIONS, setLocale, t } from '../../i18n'
 
@@ -35,7 +36,7 @@ const launchFailed = ref(false)
 const dailyUpdated = ref(false)
 const recordStorage = (() => {
   try {
-    const storage = accountStorage(localStorage, 'guest', 'es5.stage09.apex')
+    const storage = accountStorage(localStorage, 'guest', isEs5Edition() ? 'es5.edition.apex' : 'es5.stage09.apex')
     return {
       getItem: storage.getItem,
       setItem(key: string, value: string) {

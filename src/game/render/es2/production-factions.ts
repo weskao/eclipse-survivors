@@ -1,3 +1,4 @@
+import { evolvedMonsterActions, evolvedMonsterCue } from './evolved-monster-art'
 import type { EnemyRigReview } from '../enemy-skeleton-review'
 import { drawEnergyMissile } from '../energy-art'
 import { applyEnemyDeathPose, applyEnemyPose, applyEnemyRecoil, enemyWeight } from '../enemy-motion'
@@ -13,7 +14,7 @@ import { drawEnemyHealthBar, sampleHealthBar, shouldShowHealthBar, type HealthBa
 import { type ProjectileSprites, type ProjectileArtId } from '../projectile-art'
 
 export interface FactionReviewGrid { cell: number; columns: number; frames: 6 | 7 }
-export type FactionArtwork = Record<FactionKind, { body: HTMLImageElement; telegraph: HTMLImageElement; variantBody?: HTMLImageElement; highResBody?: HTMLImageElement;
+export type FactionArtwork = Record<FactionKind, { body: HTMLImageElement; telegraph: HTMLImageElement; variantBody?: HTMLImageElement; variantTelegraph?: HTMLImageElement; variantActions?: HTMLImageElement; highResBody?: HTMLImageElement;
   livingReview?: FactionReviewGrid & { image: HTMLImageElement }; requestLivingReview?: () => void; death?: HTMLImageElement }>
 
 /** Only existing authentic 512px 3×2 source grids: never upscale undersized strips. */
@@ -40,7 +41,8 @@ export const FACTION_VISUAL_SIZE: Readonly<Record<FactionKind, number>> = {
 }
 
 // Lazy developer-only import graph; eager imports would emit review art in prod.
-const variantReviewLoaders = import.meta.env.DEV && import.meta.env.VITE_ES2_UNLOCKED === '1'
+const variantReviewLoaders = (import.meta.env.VITE_ES5_EDITION === '1' ||
+    (import.meta.env.DEV && import.meta.env.VITE_ES2_UNLOCKED === '1'))
   ? {
     ...import.meta.glob<string>('../../../assets/es5/batch-05/*@3x.webp', { query: '?url', import: 'default' }),
     ...import.meta.glob<string>('../../../assets/es5/stage-05-review/*@3x.webp', { query: '?url', import: 'default' }),
@@ -93,11 +95,27 @@ export async function loadFactionVariantReviewArt(
     if (image.naturalHeight !== cell || image.naturalWidth !== cell * 6) {
       throw Error(`Invalid evolved enemy atlas dimensions: ${id}`)
     }
-    return [rule.base, image] as const
+    const cueUrl = await evolvedMonsterCue(id as keyof typeof FACTION_VARIANT_RULES)
+    const cue = cueUrl ? makeImage() : undefined
+    if (cue && cueUrl) cue.src = cueUrl
+    const actionUrl = await evolvedMonsterActions(id as keyof typeof FACTION_VARIANT_RULES)
+    const actionArt = actionUrl ? makeImage() : undefined
+    if (actionArt && actionUrl) {
+      actionArt.src = actionUrl
+      await actionArt.decode()
+      if (actionArt.naturalHeight !== cell || actionArt.naturalWidth !== cell * 2) {
+        throw Error(`Invalid evolved enemy actions atlas dimensions: ${id}`)
+      }
+    }
+    return [rule.base, image, cue, actionArt] as const
   }))
   // Publish an entire usable roster, not individually loaded textures. The
   // render path intentionally never swaps an actor's art after its first frame.
-  for (const [base, image] of decoded) art[base].variantBody = image
+  for (const [base, image, cue, actionArt] of decoded) {
+    art[base].variantBody = image
+    art[base].variantTelegraph = cue
+    art[base].variantActions = actionArt
+  }
 }
 
 // Candidate-only WebPs: never load or emit them in a production build.
@@ -228,15 +246,24 @@ export function drawLiveFactionArt(
     const review = import.meta.env.DEV && !enemy.variant && enemyRig && !reducedMotion && !dying &&
       candidate && reviewGridReady(enemy.kind,candidate) ? candidate : undefined
     const pinnedFallback = defeat && !defeat.atlas ? defeat : undefined
-    const source = pinnedFallback?.image ?? review?.image ?? (masterReady && master ? master : ready(body,6) ? body : undefined)
+    const actionArt = useVariant && !reducedMotion && ready(pair?.variantActions, 2) &&
+      pair.variantActions.naturalHeight === size * 3 ? pair.variantActions : undefined
+    const actionProgress = dying ? 1 - Math.min(1, (enemy.deathVisual ?? 0) / Math.max(.001, enemy.deathVisualTotal ?? .28)) : 0
+    const land = dying && actionProgress >= .60
+    const reacting = !dying && (enemy.hitTime ?? 0) > .09 && enemy.state !== 'attack' && enemy.state !== 'windup' && enemy.state !== 'phase'
+    const actionSource = actionArt && (dying || reacting) ? actionArt : undefined
+    const source = actionSource ?? pinnedFallback?.image ?? review?.image ?? (masterReady && master ? master : ready(body,6) ? body : undefined)
     if (!source) continue
     if (enemy.variant && firstAppearance === undefined) variantAppearance.set(enemy, useVariant)
-    const frame = dying ? 4 : review?.frames === 7 && (enemy.hitTime ?? 0) > .09 ? 6
+    const frame = actionSource ? (land ? 1 : 0) : dying ? 4 : review?.frames === 7 && (enemy.hitTime ?? 0) > .09 ? 6
       : !reducedMotion && enemy.visualHold && enemy.visualFrame !== undefined ? enemy.visualFrame : factionPoseFrame(enemy, reducedMotion ? 0 : state.worldClock)
     const h = size // Preserve square source-cell proportions and the existing feet anchor.
     ctx.save()
     ctx.translate(x, y)
-    if (dying) {
+    if (actionSource && land) {
+      // The dedicated landing cel already contains the crouch/ground contact.
+      ctx.globalAlpha *= Math.min(1, (1 - actionProgress) * 2.5) * (reduceFlashing ? .5 : 1)
+    } else if (dying) {
       applyEnemyDeathPose(ctx, enemy.kind, enemy.deathVisual ?? 0, enemy.deathVisualTotal ?? .28, enemy.hitX ?? 0, enemy.hitY ?? 0)
     } else {
       const weight = enemyWeight(enemy.kind)
@@ -249,11 +276,11 @@ export function drawLiveFactionArt(
     // separate from the 8-direction hero atlas, which must NEVER be mirrored.
     if (enemy.facingX < 0) ctx.scale(-1, 1)
     const cell = pinnedFallback?.cell ?? review?.cell ?? (masterReady ? 512 : source.naturalHeight)
-    const columns = pinnedFallback?.columns ?? review?.columns ?? (masterReady ? 3 : 6)
-    if (dying && !defeat) factionDefeatArt?.set(enemy, { image: source, atlas: false, cell, columns })
+    const columns = actionSource ? 2 : pinnedFallback?.columns ?? review?.columns ?? (masterReady ? 3 : 6)
+    if (dying && !defeat && !actionSource) factionDefeatArt?.set(enemy, { image: source, atlas: false, cell, columns })
     const sourceX = (frame % columns) * cell
     const sourceY = Math.floor(frame / columns) * cell
-    const rigDrawn = import.meta.env.DEV && !!(enemyRig && !reducedMotion &&
+    const rigDrawn = import.meta.env.DEV && !!(enemyRig && !actionSource && !reducedMotion &&
       enemyRig.draw(ctx, enemy, { kind: enemy.kind, clock: state.worldClock, state: enemy.state, hit: enemy.hitTime ?? 0,
         direction: (enemy.hitX ?? 0) * enemy.facingX, death: dying ? 1 - (enemy.deathVisual ?? 0) / (enemy.deathVisualTotal ?? .28) : 0 },
       source, sourceX, sourceY, cell, cell, -size / 2, -h + 5, size, h))
@@ -263,9 +290,10 @@ export function drawLiveFactionArt(
     if (import.meta.env.DEV && reportLivingArt && !dying &&
         x + half > 0 && x - half < width && y + 5 > 0 && y - size + 5 < height)
       reportLivingArt(enemy.kind, !!review)
-    if (!dying && enemy.state === 'windup' && pair && ready(pair.telegraph)) {
-      // Decorative cue only; the true world-sized hitbox is drawn above.
-      ctx.drawImage(pair.telegraph, 0, 0, pair.telegraph.naturalWidth, pair.telegraph.naturalHeight, -20, -h - 18, 40, 40)
+    const cue = enemy.variant ? pair?.variantTelegraph : pair?.telegraph
+    if (!dying && enemy.state === 'windup' && ready(cue)) {
+      // Decorative cue only; the true, readable geometry above never waits for it.
+      ctx.drawImage(cue, 0, 0, cue.naturalWidth, cue.naturalHeight, -20, -h - 18, 40, 40)
     }
     ctx.restore()
     // Keep the bar above the windup cue in every pose so it never jumps or mirrors.

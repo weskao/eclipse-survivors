@@ -49,7 +49,7 @@ function launch() {
   <main class="es5-mastery-select" data-es5-mastery-selector>
     <section>
       <button type="button" class="es2-secondary" data-es5-mastery-return @click="emit('exit')">{{ en ? 'Back to ES5 modes' : '返回 ES5 模式選單' }}</button>
-      <h1 ref="heading" tabindex="-1">{{ en ? 'Mastery Bosses' : '高難度首領試玩' }}</h1>
+      <h1 ref="heading" tabindex="-1">{{ en ? 'Mastery Bosses' : '首領精通' }}</h1>
       <p>{{ en ? 'Standard expedition. No permanent rewards. Changing tier or boss clears selected oaths.' : '固定標準遠征，不發放永久獎勵。切換難度或首領會清除已選誓約。' }}</p>
       <fieldset><legend>{{ en ? 'Tier' : '難度' }}</legend>
         <button v-for="tier in tiers" :key="tier" type="button" :data-es5-mastery-tier="tier" :aria-pressed="difficulty === tier" @click="chooseDifficulty(tier)">{{ tier.toUpperCase() }}</button>

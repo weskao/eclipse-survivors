@@ -1,0 +1,635 @@
+{
+  "purpose": "New ES5 hurt / settled defeat drawings; no upscaling or reused creature",
+  "assets": {
+    "molten-bomber": {
+      "file": "molten-bomber-actions@3x.webp",
+      "sha256": "eb331771f757836604f76ccbfcab21f1078ba63e1a800b487b63967e017aaa09",
+      "pixelSize": [
+        852,
+        426
+      ],
+      "original": "stage-05-review/molten-bomber@3x.webp",
+      "rawSheetSha256": "7417c99e739258a8f04eb569f310823f7c4ac3a2df53ecc9a894ef00b3649056",
+      "review": "QA_PENDING",
+      "frames": [
+        {
+          "pose": "hit",
+          "sourceSize": [
+            543,
+            499
+          ],
+          "sourceRect": [
+            52,
+            80,
+            595,
+            579
+          ],
+          "atlasRect": [
+            0,
+            0,
+            426,
+            426
+          ],
+          "alphaBounds": [
+            9,
+            34,
+            417,
+            409
+          ]
+        },
+        {
+          "pose": "land",
+          "sourceSize": [
+            539,
+            301
+          ],
+          "sourceRect": [
+            55,
+            805,
+            594,
+            1106
+          ],
+          "atlasRect": [
+            426,
+            0,
+            426,
+            426
+          ],
+          "alphaBounds": [
+            9,
+            188,
+            417,
+            416
+          ]
+        }
+      ]
+    },
+    "void-walker": {
+      "file": "void-walker-actions@3x.webp",
+      "sha256": "b8b2ebedc96f1c7ba49f5b4817a9819532bb2ccd2d2a5356977070c5daf2f271",
+      "pixelSize": [
+        912,
+        456
+      ],
+      "original": "stage-05-review/void-walker@3x.webp",
+      "rawSheetSha256": "7417c99e739258a8f04eb569f310823f7c4ac3a2df53ecc9a894ef00b3649056",
+      "review": "QA_PENDING",
+      "frames": [
+        {
+          "pose": "hit",
+          "sourceSize": [
+            536,
+            531
+          ],
+          "sourceRect": [
+            663,
+            64,
+            1199,
+            595
+          ],
+          "atlasRect": [
+            0,
+            0,
+            456,
+            456
+          ],
+          "alphaBounds": [
+            9,
+            11,
+            447,
+            445
+          ]
+        },
+        {
+          "pose": "land",
+          "sourceSize": [
+            553,
+            255
+          ],
+          "sourceRect": [
+            663,
+            851,
+            1216,
+            1106
+          ],
+          "atlasRect": [
+            456,
+            0,
+            456,
+            456
+          ],
+          "alphaBounds": [
+            9,
+            244,
+            447,
+            446
+          ]
+        }
+      ]
+    },
+    "frost-weaver": {
+      "file": "frost-weaver-actions@3x.webp",
+      "sha256": "2e8665136ea7271146b2f09bba0a25b085a3bc96581d93423ca679bb3a34e85a",
+      "pixelSize": [
+        996,
+        498
+      ],
+      "original": "stage-05-review/frost-weaver@3x.webp",
+      "rawSheetSha256": "e03bd4f9f62a146237702805bd0e96824992103c570d23f474fc24fae16f041c",
+      "review": "QA_PENDING",
+      "frames": [
+        {
+          "pose": "hit",
+          "sourceSize": [
+            504,
+            484
+          ],
+          "sourceRect": [
+            62,
+            101,
+            566,
+            585
+          ],
+          "atlasRect": [
+            0,
+            0,
+            498,
+            498
+          ],
+          "alphaBounds": [
+            14,
+            8,
+            484,
+            459
+          ]
+        },
+        {
+          "pose": "land",
+          "sourceSize": [
+            566,
+            297
+          ],
+          "sourceRect": [
+            31,
+            844,
+            597,
+            1141
+          ],
+          "atlasRect": [
+            498,
+            0,
+            498,
+            498
+          ],
+          "alphaBounds": [
+            9,
+            236,
+            489,
+            488
+          ]
+        }
+      ]
+    },
+    "ragebreaker": {
+      "file": "ragebreaker-actions@3x.webp",
+      "sha256": "78eee4031ee1737074e4b8b69dab5ce3f6cef09f4cf8f448befeb18d5824d82d",
+      "pixelSize": [
+        1032,
+        516
+      ],
+      "original": "stage-05-review/ragebreaker@3x.webp",
+      "rawSheetSha256": "e03bd4f9f62a146237702805bd0e96824992103c570d23f474fc24fae16f041c",
+      "review": "QA_PENDING",
+      "frames": [
+        {
+          "pose": "hit",
+          "sourceSize": [
+            573,
+            477
+          ],
+          "sourceRect": [
+            636,
+            93,
+            1209,
+            570
+          ],
+          "atlasRect": [
+            0,
+            0,
+            516,
+            516
+          ],
+          "alphaBounds": [
+            9,
+            89,
+            507,
+            504
+          ]
+        },
+        {
+          "pose": "land",
+          "sourceSize": [
+            567,
+            326
+          ],
+          "sourceRect": [
+            644,
+            809,
+            1211,
+            1135
+          ],
+          "atlasRect": [
+            516,
+            0,
+            516,
+            516
+          ],
+          "alphaBounds": [
+            9,
+            220,
+            507,
+            506
+          ]
+        }
+      ]
+    },
+    "astral-artillery": {
+      "file": "astral-artillery-actions@3x.webp",
+      "sha256": "71d1a0c2fdfbe74c22e03717b3a11484cb3a72aa6c3fe1cf3aaee050bb444bf4",
+      "pixelSize": [
+        1188,
+        594
+      ],
+      "original": "stage-05-review/astral-artillery@3x.webp",
+      "rawSheetSha256": "fcd02cab89870d9785b2791570f83b5e93a51c28434f1bbe186c8e94476a2f7a",
+      "review": "QA_PENDING",
+      "frames": [
+        {
+          "pose": "hit",
+          "sourceSize": [
+            525,
+            469
+          ],
+          "sourceRect": [
+            71,
+            104,
+            596,
+            573
+          ],
+          "atlasRect": [
+            0,
+            0,
+            594,
+            594
+          ],
+          "alphaBounds": [
+            34,
+            110,
+            559,
+            579
+          ]
+        },
+        {
+          "pose": "land",
+          "sourceSize": [
+            526,
+            385
+          ],
+          "sourceRect": [
+            61,
+            756,
+            587,
+            1141
+          ],
+          "atlasRect": [
+            594,
+            0,
+            594,
+            594
+          ],
+          "alphaBounds": [
+            34,
+            199,
+            560,
+            584
+          ]
+        }
+      ]
+    },
+    "spellguard": {
+      "file": "spellguard-actions@3x.webp",
+      "sha256": "1cc2c26d99bdbb7469ab51f985294e1a212ac93473bd73e6da71ed76f77c4771",
+      "pixelSize": [
+        1188,
+        594
+      ],
+      "original": "batch-05/spellguard@3x.webp",
+      "rawSheetSha256": "fcd02cab89870d9785b2791570f83b5e93a51c28434f1bbe186c8e94476a2f7a",
+      "review": "QA_PENDING",
+      "frames": [
+        {
+          "pose": "hit",
+          "sourceSize": [
+            557,
+            493
+          ],
+          "sourceRect": [
+            647,
+            83,
+            1204,
+            576
+          ],
+          "atlasRect": [
+            0,
+            0,
+            594,
+            594
+          ],
+          "alphaBounds": [
+            18,
+            86,
+            575,
+            579
+          ]
+        },
+        {
+          "pose": "land",
+          "sourceSize": [
+            529,
+            366
+          ],
+          "sourceRect": [
+            646,
+            782,
+            1175,
+            1148
+          ],
+          "atlasRect": [
+            594,
+            0,
+            594,
+            594
+          ],
+          "alphaBounds": [
+            32,
+            218,
+            561,
+            584
+          ]
+        }
+      ]
+    },
+    "phantom-hunter": {
+      "file": "phantom-hunter-actions@3x.webp",
+      "sha256": "e727acf4e37c611da92ae93224494f1a21e82b20f4bdb3a69adfa809a9a8f0aa",
+      "pixelSize": [
+        876,
+        438
+      ],
+      "original": "batch-05/phantom-hunter@3x.webp",
+      "rawSheetSha256": "a9bd17d6a49258aa2af9a78b4788abbceedc74531f1473fb743e1135473bb8db",
+      "review": "QA_PENDING",
+      "frames": [
+        {
+          "pose": "hit",
+          "sourceSize": [
+            546,
+            468
+          ],
+          "sourceRect": [
+            37,
+            95,
+            583,
+            563
+          ],
+          "atlasRect": [
+            0,
+            0,
+            438,
+            438
+          ],
+          "alphaBounds": [
+            9,
+            16,
+            429,
+            376
+          ]
+        },
+        {
+          "pose": "land",
+          "sourceSize": [
+            560,
+            323
+          ],
+          "sourceRect": [
+            28,
+            830,
+            588,
+            1153
+          ],
+          "atlasRect": [
+            438,
+            0,
+            438,
+            438
+          ],
+          "alphaBounds": [
+            9,
+            186,
+            429,
+            428
+          ]
+        }
+      ]
+    },
+    "abyss-priest": {
+      "file": "abyss-priest-actions@3x.webp",
+      "sha256": "859ed7c986a7fefc163dbccfdedbd7b611aeec7be8c8e8a1ea934dfb3394592f",
+      "pixelSize": [
+        1008,
+        504
+      ],
+      "original": "batch-05/abyss-priest@3x.webp",
+      "rawSheetSha256": "a9bd17d6a49258aa2af9a78b4788abbceedc74531f1473fb743e1135473bb8db",
+      "review": "QA_PENDING",
+      "frames": [
+        {
+          "pose": "hit",
+          "sourceSize": [
+            503,
+            544
+          ],
+          "sourceRect": [
+            711,
+            32,
+            1214,
+            576
+          ],
+          "atlasRect": [
+            0,
+            0,
+            504,
+            504
+          ],
+          "alphaBounds": [
+            37,
+            8,
+            467,
+            473
+          ]
+        },
+        {
+          "pose": "land",
+          "sourceSize": [
+            581,
+            428
+          ],
+          "sourceRect": [
+            655,
+            726,
+            1236,
+            1154
+          ],
+          "atlasRect": [
+            504,
+            0,
+            504,
+            504
+          ],
+          "alphaBounds": [
+            9,
+            136,
+            495,
+            494
+          ]
+        }
+      ]
+    },
+    "night-sniper": {
+      "file": "night-sniper-actions@3x.webp",
+      "sha256": "68a3b616072177f0417947a699e7c3f984dd2496ad773f4cc91e6d6cc4c2fc75",
+      "pixelSize": [
+        924,
+        462
+      ],
+      "original": "batch-05/night-sniper@3x.webp",
+      "rawSheetSha256": "096f013bc6c9ec15954e75da1817f4d98a0e4bd9f42efa1de2f8d35bc344a5aa",
+      "review": "QA_PENDING",
+      "frames": [
+        {
+          "pose": "hit",
+          "sourceSize": [
+            542,
+            518
+          ],
+          "sourceRect": [
+            25,
+            57,
+            567,
+            575
+          ],
+          "atlasRect": [
+            0,
+            0,
+            462,
+            462
+          ],
+          "alphaBounds": [
+            21,
+            8,
+            440,
+            408
+          ]
+        },
+        {
+          "pose": "land",
+          "sourceSize": [
+            522,
+            302
+          ],
+          "sourceRect": [
+            44,
+            834,
+            566,
+            1136
+          ],
+          "atlasRect": [
+            462,
+            0,
+            462,
+            462
+          ],
+          "alphaBounds": [
+            9,
+            195,
+            453,
+            452
+          ]
+        }
+      ]
+    },
+    "corruption-apostle": {
+      "file": "corruption-apostle-actions@3x.webp",
+      "sha256": "e5cc5af5d3d21bf1ef81f890cfe2d5ec346901be541fa1f7895264fbd2ba14c1",
+      "pixelSize": [
+        1056,
+        528
+      ],
+      "original": "batch-05/corruption-apostle@3x.webp",
+      "rawSheetSha256": "096f013bc6c9ec15954e75da1817f4d98a0e4bd9f42efa1de2f8d35bc344a5aa",
+      "review": "QA_PENDING",
+      "frames": [
+        {
+          "pose": "hit",
+          "sourceSize": [
+            521,
+            543
+          ],
+          "sourceRect": [
+            678,
+            47,
+            1199,
+            590
+          ],
+          "atlasRect": [
+            0,
+            0,
+            528,
+            528
+          ],
+          "alphaBounds": [
+            21,
+            8,
+            507,
+            515
+          ]
+        },
+        {
+          "pose": "land",
+          "sourceSize": [
+            544,
+            442
+          ],
+          "sourceRect": [
+            658,
+            749,
+            1202,
+            1191
+          ],
+          "atlasRect": [
+            528,
+            0,
+            528,
+            528
+          ],
+          "alphaBounds": [
+            9,
+            104,
+            519,
+            518
+          ]
+        }
+      ]
+    }
+  }
+}

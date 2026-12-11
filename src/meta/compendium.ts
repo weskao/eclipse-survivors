@@ -28,7 +28,7 @@ export const MONSTER_ENTRIES: ReadonlyArray<{ id: MonsterId; icon: string; label
 ]
 export function encyclopedia(profile: Profile) {
   return {
-    monsters: MONSTER_ENTRIES.filter(e => import.meta.env.DEV || (!isEvolvedMonster(e.id) && !isChapterBoss(e.id))).map(e => ({ ...e, count: profile.discoveredMonsters[e.id] ?? 0 })),
+    monsters: MONSTER_ENTRIES.filter(e => import.meta.env.VITE_ES5_EDITION === '1' || import.meta.env.DEV || (!isEvolvedMonster(e.id) && !isChapterBoss(e.id))).map(e => ({ ...e, count: profile.discoveredMonsters[e.id] ?? 0 })),
     abilities: [...UP, ...EVOLUTIONS].map(e => ({ ...e, discovered: profile.discoveredAbilities.includes(e.id) })),
   }
 }

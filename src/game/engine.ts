@@ -2,6 +2,8 @@ import type { FactionEnemy } from './content/enemies/runtime'
 import type { EnemyRigKind, EnemyRigReview } from './render/enemy-skeleton-review'
 import { shallowReactive, shallowRef } from 'vue'
 import { accountStorage } from '../cloud/account-storage'
+import { isEs5Edition, es5EditionProgression, es5EditionPreferences } from './content/es5-edition'
+import { openEs5EditionArchive } from './content/chapters/edition-archive'
 import { cloudRuntime } from '../cloud/cloud-runtime'
 import type { CloudWallet } from '../cloud/wallet-policy'
 import { createProfileStore, type ProfileStore } from '../meta/profile'
@@ -49,7 +51,9 @@ import { createObjectiveRuntime, type ObjectiveRuntime } from './content/objecti
 import { evaluateHeroTrial, getHeroTrialCriteria, getHeroTrialDefinition, getHeroTrialEncounter, projectHeroTrialProgress, type HeroTrialId, type HeroTrialTier } from './content/objectives/hero-trials'
 import { createLiveWorldEvents, type LiveWorldEvents } from './content/world-events/runtime'
 import { CHAPTER_III_EVENT_DEFINITIONS, WORLD_EVENT_DEFINITIONS } from './content/world-events/definitions'
-import { createMetaProgressionStore } from './content/meta/store'
+import { createMetaProgressionStore, type MetaProgressionStore } from './content/meta/store'
+import { createPersistentV4Progression } from './content/meta/persistent-v4'
+import type { RunReceipt } from './content/meta/progression'
 import { settleRunResults } from './content/meta/run-results'
 import { hallFeature } from './content/meta/hall-feature'
 import { hallAttackDelay, hallCritBonus, installHallRun } from './content/meta/hall-runtime'
@@ -313,13 +317,16 @@ const pad2 = (n: number): string => String(n).padStart(2, '0')
 export function createEngine(opts: { audio?: AudioSystem; profileStore?: ProfileStore; contentPacks?: readonly ContentPack[]; eclipseScreening?: true; chapterScreening?: true; campaignChapter?: CampaignRouteId; apex?: ApexHostInput; buildLab?: true; heroTrials?: true; diagnosticDamageSources?: boolean; screeningDifficulty?: DifficultyId; screeningVariantShare?: number; endgameScreening?: true; difficultyScreening?: 'preview' | 'progression'; masteryScreening?: { difficulty: MasteryDifficultyId; bossId: BossId; oaths?: readonly string[] } } = {}): Engine {
   // The unlocked mode exists only in Vite dev, and uses disposable saves.
   // Even a build with VITE_ES2_UNLOCKED=1 cannot enable it in production.
-  const unlockedPlaytest = import.meta.env.DEV && import.meta.env.VITE_ES2_UNLOCKED === '1'
+  const edition = isEs5Edition()
+  const unlockedPlaytest = !edition && import.meta.env.DEV && import.meta.env.VITE_ES2_UNLOCKED === '1'
+  const localEs5Host = edition || unlockedPlaytest
+  const integratedEs5 = edition || (import.meta.env.DEV && import.meta.env.VITE_ES5_INTEGRATED === '1')
   const runtime = cloudRuntime()
   const emulator = runtime.mode === 'emulator'
   const hall = hallFeature()
   const campaign = opts.campaignChapter ? campaignRoute(opts.campaignChapter) : undefined
-  if (opts.campaignChapter && (!campaign || !unlockedPlaytest || !hall.playable || emulator ||
-      import.meta.env.VITE_ES5_INTEGRATED !== '1' || opts.profileStore || opts.contentPacks ||
+  if (opts.campaignChapter && (!campaign || !localEs5Host || !hall.playable || emulator ||
+      !integratedEs5 || opts.profileStore || opts.contentPacks ||
       opts.apex || opts.chapterScreening || opts.eclipseScreening || opts.masteryScreening || opts.screeningDifficulty ||
       opts.endgameScreening || opts.difficultyScreening || opts.buildLab || opts.heroTrials ||
       (typeof location !== 'undefined' && location.search !== '')))
@@ -328,7 +335,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   let campaignTicket: CampaignTicket | null = null
   let campaignBusy = false, campaignEpoch = 0
   let campaignDefeatedBoss: CampaignEncounter['boss'] | null = null
-  if (opts.apex && (!unlockedPlaytest || !hall.playable || emulator || opts.profileStore || opts.contentPacks))
+  if (opts.apex && (!localEs5Host || !hall.playable || emulator || opts.profileStore || opts.contentPacks))
     throw new Error('Apex requires isolated DEV Hall storage and canonical content')
   const apex = opts.apex ? createApexHostChallenge(opts.apex) : null
   if (opts.apex && !apex) throw new Error('Invalid Apex challenge')
@@ -339,7 +346,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     ? { difficulty: import.meta.env.VITE_ES5_MASTERY_TIER as MasteryDifficultyId,
       bossId: (import.meta.env.VITE_ES5_MASTERY_BOSS || 'abyss-monarch') as BossId,
       oaths: (import.meta.env.VITE_ES5_MASTERY_OATHS || '').split(',').map((id: string) => id.trim()).filter(Boolean) } : undefined)
-  if (requestedMastery && (!unlockedPlaytest || !hall.playable || emulator || opts.profileStore || opts.contentPacks || opts.screeningDifficulty !== undefined || apex || opts.endgameScreening || opts.difficultyScreening))
+  if (requestedMastery && (!localEs5Host || !hall.playable || emulator || opts.profileStore || opts.contentPacks || opts.screeningDifficulty !== undefined || apex || opts.endgameScreening || opts.difficultyScreening))
     throw new Error('Mastery screening requires isolated DEV Hall storage and canonical content')
   const mastery = requestedMastery ? resolveMasteryScreening(requestedMastery.difficulty, requestedMastery.bossId, requestedMastery.oaths) : null
   if (requestedMastery && !mastery) throw new Error('Invalid mastery screening')
@@ -382,9 +389,9 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     tick(state: GameState, dt: number, hooks: GameHooks): void { bosses.tick(state, dt, hooks) },
   } : undefined
   const eclipseScreening=opts.eclipseScreening===true || (import.meta.env.DEV&&import.meta.env.VITE_ES5_CHAPTER_IV==='1')
-  if(eclipseScreening&&(!unlockedPlaytest||!hall.playable||emulator||opts.profileStore||opts.contentPacks))throw Error('Chapter IV requires isolated DEV Hall storage and canonical content')
+  if(eclipseScreening&&(!localEs5Host||!hall.playable||emulator||opts.profileStore||opts.contentPacks))throw Error('Chapter IV requires isolated DEV Hall storage and canonical content')
   const chapterScreening=opts.chapterScreening===true || (import.meta.env.DEV&&import.meta.env.VITE_ES5_CHAPTER_III==='1')
-  if(chapterScreening&&(!unlockedPlaytest||!hall.playable||emulator||opts.profileStore||opts.contentPacks))throw Error('Chapter III requires isolated DEV Hall storage and canonical content')
+  if(chapterScreening&&(!localEs5Host||!hall.playable||emulator||opts.profileStore||opts.contentPacks))throw Error('Chapter III requires isolated DEV Hall storage and canonical content')
   if(chapterScreening && eclipseScreening) throw Error('Choose only one chapter sandbox')
   const chapterSandbox=chapterScreening || eclipseScreening
   if (campaign && chapterSandbox) throw new Error('Campaign cannot use a chapter sandbox')
@@ -392,7 +399,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   const eclipseChapter=eclipseScreening || campaign?.number===4
   let chapterArt: ChapterBattlePresentation['body'] | undefined
   const chapterBattleId=shatteredChapter?'celestial-archon':eclipseChapter?'eclipse-devourer':null
-  const chapterActor = import.meta.env.DEV && import.meta.env.VITE_ES5_INTEGRATED === '1' && chapterBattleId
+  const chapterActor = (import.meta.env.VITE_ES5_EDITION === '1' || (import.meta.env.DEV && import.meta.env.VITE_ES5_INTEGRATED === '1')) && chapterBattleId
     ? createChapterEncounterActor({
       id: chapterBattleId, artReady: () => !!chapterArt,
       onAttackAudio: (id, stage) => audio.playBossAttack?.(id, stage),
@@ -416,9 +423,9 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     throw new Error('Variant screening requires D2 and a finite share between zero and one')
   if (opts.screeningVariantShare !== undefined && (opts.contentPacks || opts.endgameScreening || opts.difficultyScreening || apex || mastery || chapterSandbox))
     throw new Error('Variant screening requires one isolated DEV expedition')
-  if (opts.screeningDifficulty !== undefined && (!unlockedPlaytest || !hall.playable || emulator || opts.profileStore || apex || chapterSandbox))
+  if (opts.screeningDifficulty !== undefined && (!localEs5Host || !hall.playable || emulator || opts.profileStore || apex || chapterSandbox))
     throw new Error('Difficulty screening requires isolated DEV Hall storage')
-  const difficultyEnabled = !campaign && unlockedPlaytest && hall.playable && !emulator && !opts.profileStore && !opts.contentPacks && opts.screeningDifficulty === undefined && !opts.endgameScreening && !opts.buildLab && !opts.heroTrials && !apex && !mastery && !chapterSandbox
+  const difficultyEnabled = !campaign && localEs5Host && hall.playable && !emulator && !opts.profileStore && !opts.contentPacks && opts.screeningDifficulty === undefined && !opts.endgameScreening && !opts.buildLab && !opts.heroTrials && !apex && !mastery && !chapterSandbox
   if (opts.difficultyScreening && !difficultyEnabled)
     throw new Error('Difficulty selection requires isolated DEV Hall storage and canonical content')
   const difficultyMode = opts.difficultyScreening ?? (import.meta.env.VITE_ES5_ASCENSION === '2' ? 'progression' : import.meta.env.VITE_ES5_ASCENSION === '1' ? 'preview' : undefined)
@@ -428,18 +435,18 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   const difficultyStorage = difficultyProgression ? (() => {
     try { return accountStorage(localStorage, 'guest', 'es5.stage02.difficulty') } catch { return null }
   })() : null
-  const canScreenEndgame = !campaign && unlockedPlaytest && hall.playable && !emulator && !opts.profileStore
+  const canScreenEndgame = !campaign && localEs5Host && hall.playable && !emulator && !opts.profileStore
     && !opts.contentPacks && opts.screeningDifficulty === undefined && !apex && !mastery && !chapterSandbox && !difficultySelection && !opts.buildLab && !opts.heroTrials
   if (opts.endgameScreening && !canScreenEndgame)
     throw new Error('Endgame screening requires isolated DEV Hall storage and canonical content')
   const endgameEnabled = canScreenEndgame && (opts.endgameScreening || import.meta.env.VITE_ES5_ENDGAME === '1')
   let endgameActive = false
   const buildLab = opts.buildLab === true
-  const trialPreview = !campaign && unlockedPlaytest && hall.playable && !!bosses && !!factions && !emulator && !opts.profileStore && !opts.contentPacks && !buildLab && !apex && !mastery && !chapterSandbox && !opts.endgameScreening && !opts.difficultyScreening && opts.screeningDifficulty === undefined
+  const trialPreview = !campaign && localEs5Host && hall.playable && !!bosses && !!factions && !emulator && !opts.profileStore && !opts.contentPacks && !buildLab && !apex && !mastery && !chapterSandbox && !opts.endgameScreening && !opts.difficultyScreening && opts.screeningDifficulty === undefined
   let activeTrial: HeroTrialId | null = null
   let trialReturnMode: RunModeId | null = null
   let labHall: HallProgress | null = null
-  if (buildLab && (!unlockedPlaytest || !hall.playable || emulator || opts.profileStore || opts.contentPacks || apex || mastery || chapterSandbox || opts.endgameScreening || opts.difficultyScreening || opts.screeningDifficulty !== undefined || opts.heroTrials))
+  if (buildLab && (!localEs5Host || !hall.playable || emulator || opts.profileStore || opts.contentPacks || apex || mastery || chapterSandbox || opts.endgameScreening || opts.difficultyScreening || opts.screeningDifficulty !== undefined || opts.heroTrials))
     throw new Error('Build Lab requires isolated DEV Hall storage')
   if (opts.heroTrials && !trialPreview) throw new Error('Hero Trials require isolated DEV Hall storage')
   const namespace = emulator ? 'emulator.' + runtime.projectId : 'account'
@@ -449,18 +456,39 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   }
   // Unlocked test profiles remain in memory even when authenticated. A dedicated
   // demo project owns their test currency; live phone sign-in is identity-only.
-  const guestProfileStorage = campaign ? null : difficultyProgression ? difficultyStorage : unlockedPlaytest ? createUnlockedPlaytestProfileStorage() : scopedStorage(null)
-  const guestMetaStorage = difficultyProgression ? difficultyStorage : unlockedPlaytest ? createUnlockedPlaytestMetaStorage(undefined, hall.playable) : scopedStorage(null)
+  const sandboxEdition = edition && (buildLab || chapterSandbox || !!apex || !!mastery || !!opts.endgameScreening || opts.screeningVariantShare !== undefined)
+  const editionProgress = edition && !sandboxEdition && !campaign ? es5EditionProgression('progress') : null
+  const editionOwner = editionProgress?.durable && editionProgress.storage ? createPersistentV4Progression(editionProgress.storage) : null
+  const guestProfileStorage = campaign || edition ? null
+    : difficultyProgression ? difficultyStorage : unlockedPlaytest ? createUnlockedPlaytestProfileStorage() : scopedStorage(null)
+  const guestMetaStorage = edition ? (buildLab ? createUnlockedPlaytestMetaStorage(undefined, true) : sandboxEdition ? null : editionProgress?.storage ?? null)
+    : difficultyProgression ? difficultyStorage : unlockedPlaytest ? createUnlockedPlaytestMetaStorage(undefined, hall.playable) : scopedStorage(null)
   const unlockedAccounts = new Map<string, { profile: ReturnType<typeof createUnlockedPlaytestProfileStorage>; meta: ReturnType<typeof createUnlockedPlaytestMetaStorage> }>()
   let profileStore = opts.profileStore ?? createProfileStore(guestProfileStorage)
   // Injected legacy stores are retained for existing compatibility tests.
-  // In production the v3 writer owns all currency and run settlements.
+  // The standard public V3 writer is unchanged; ES5 uses a separate local V4.
   let metaStore = opts.profileStore || campaign ? null : createMetaProgressionStore(guestMetaStorage, hall.metaVersion)
-  const es5ArchiveEnabled = unlockedPlaytest && hall.playable && !emulator &&
-    (import.meta.env.VITE_ES5_INTEGRATED === '1' || chapterSandbox || opts.screeningVariantShare !== undefined)
-  const sandboxArchive = es5ArchiveEnabled ? createEs5SandboxArchive((() => {
+  let editionMenuWrites = 0
+  // V4 writes to the durable edition namespace only inside short Web Locks.
+  // Synchronous stores here are either read-only mirrors, or tab/in-memory.
+  function writeMenuMeta<T>(write: (store: MetaProgressionStore) => T, after: (value: T | null) => void) {
+    if (!metaStore) { after(null); return }
+    if (!editionOwner) { after(write(metaStore)); return }
+    editionMenuWrites++
+    const epoch = campaignEpoch
+    void editionOwner.run(store => (epoch === campaignEpoch && s.mode === 'menu') ? write(store) : null)
+      .then(result => {
+        editionMenuWrites--
+        if (epoch === campaignEpoch) after(result.ok ? result.value : null)
+      })
+  }
+  const es5ArchiveEnabled = localEs5Host && hall.playable && !emulator &&
+    (integratedEs5 || chapterSandbox || opts.screeningVariantShare !== undefined)
+  const editionArchive = es5ArchiveEnabled && edition ? openEs5EditionArchive() : null
+  const sandboxArchive = es5ArchiveEnabled && !edition ? createEs5SandboxArchive((() => {
     try { return sessionStorage } catch { return null }
   })()) : null
+  const bestiary = editionArchive ?? sandboxArchive
   let campaignArchive: MonsterKills = {}
   let walletAccount: string | null = null
   const walletReady = (): boolean => !walletAccount || !!metaStore?.get().state?.cloudWallet
@@ -487,19 +515,19 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       // A corrupt committed v3 save cannot expose the old wallet for spending.
       legacy.embers = 0
     }
-    if (sandboxArchive)
-      legacy.discoveredMonsters = mergeMonsterKills(mergeMonsterKills(legacy.discoveredMonsters, campaignArchive), sandboxArchive.read())
+    if (bestiary)
+      legacy.discoveredMonsters = mergeMonsterKills(mergeMonsterKills(legacy.discoveredMonsters, campaignArchive), bestiary.read())
     return legacy
   }
   const bossTrackUrls = Object.fromEntries(bossIds.map(id => [
     id, [1, 2, 3].map(phase => import.meta.env.BASE_URL + 'audio/boss/' + id + '-p' + phase + '.mp3') as [string, string, string],
   ]))
   const audio = opts.audio ?? createAudioSystem({
-    storage: chapterSandbox || campaign ? chapterPreviewSettings : buildLab ? null : undefined,
+    storage: chapterSandbox || campaign ? chapterPreviewSettings : buildLab ? null : edition ? es5EditionPreferences() : undefined,
     bgm: createBgm(BGM_URL),
     menuBgm: createBgm(`${import.meta.env.BASE_URL}audio/eclipse-overture.wav`),
     bossTracks: bossTrackUrls,
-    ...(import.meta.env.DEV && import.meta.env.VITE_ES5_INTEGRATED === '1' ? {} : { battleTracks: {
+    ...(integratedEs5 ? {} : { battleTracks: {
       exploration: import.meta.env.BASE_URL + 'audio/battle-exploration.wav',
       combat: import.meta.env.BASE_URL + 'audio/battle-combat.wav',
       intense: import.meta.env.BASE_URL + 'audio/battle-intense.wav',
@@ -533,7 +561,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         }
       },
     }) : null
-  const settingsStorage = (buildLab || chapterSandbox || campaign || apex || mastery || opts.screeningVariantShare !== undefined) ?null:difficultyProgression ? difficultyStorage : (() => { try { return localStorage } catch { return null } })()
+  const settingsStorage = (buildLab || chapterSandbox || campaign || apex || mastery || opts.screeningVariantShare !== undefined) ? null : edition ? es5EditionPreferences() : difficultyProgression ? difficultyStorage : (() => { try { return localStorage } catch { return null } })()
   type SelectionKey = 'eclipseSelectedHero' | 'eclipseSelectedRunMode'
   const pendingSelectionWrites = new Set<SelectionKey>()
   // A failed write must not replace a newer in-memory choice with stale storage on Home.
@@ -620,7 +648,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     }
   }
   async function refreshCampaignArchive(): Promise<void> {
-    if (!es5ArchiveEnabled || import.meta.env.VITE_ES5_INTEGRATED !== '1') return
+    if (!es5ArchiveEnabled || !integratedEs5) return
     const result = await (campaignOwner ?? openLocalCampaign()).run(store => es5CampaignArchive(store.get().state))
     if (result.ok) {
       campaignArchive = result.value
@@ -995,6 +1023,18 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       })
       return
     }
+    // Edition entries live in their own transaction; wait before displaying
+    // Results so going straight back to the lobby already shows discoveries.
+    function settleEditionBestiary() {
+      if (!editionArchive) return false
+      const epoch = campaignEpoch
+      void editionArchive.record(stats.monsterKills ?? {}).then(saved => {
+        if (epoch !== campaignEpoch) return
+        refreshMeta()
+        presentResult(win, h, false, saved ? '' : ' · ⚠ 圖鑑儲存未確認')
+      })
+      return true
+    }
     const stagedReview = import.meta.env.DEV && heroRigActionReview?.hero === h ? heroRigActionReview : null
     const disposableReview = import.meta.env.DEV && h !== null && heroRigDisposableActor === h
     if (disposableReview) {
@@ -1007,6 +1047,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       delete s.eclipseWorld
       delete s.chapterWorld
       ui.rewards={embers:0,newAchievements:[],newCosmetics:[]}
+      if (settleEditionBestiary()) return
     } else if (apex) {
       ui.rewards = { embers: 0, newAchievements: [], newCosmetics: [] }
       if (recordStorage) {
@@ -1021,25 +1062,50 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     } else if (endgameActive || difficultyPreview || mastery || opts.screeningVariantShare !== undefined) {
       if (opts.screeningVariantShare !== undefined) sandboxArchive?.record(stats.monsterKills ?? {})
       ui.rewards = { embers: 0, newAchievements: [], newCosmetics: [] }
+      if (opts.screeningVariantShare !== undefined && settleEditionBestiary()) return
     } else if (buildLab) {
       ui.rewards = { embers: 0, newAchievements: [], newCosmetics: [] }
     } else if (activeTrial && metaStore) {
       const criteria = getHeroTrialCriteria(activeTrial)!
       const evidence = { id: activeTrial, roleEvents: s.combatTelemetry.roleEvents, elapsedSeconds: s.time }
       const evaluation = evaluateHeroTrial(activeTrial, criteria, stats, evidence.roleEvents, evidence.elapsedSeconds)
-      const settled = evaluation && runReceiptId ? metaStore.settle({ stats, heroTrial: evidence }) : null
+      const receipt: RunReceipt | null = evaluation && runReceiptId ? { stats, heroTrial: evidence } : null
+      if (editionOwner && receipt) {
+        const epoch = campaignEpoch
+        void editionOwner.run(store => store.settle(receipt)).then(result => {
+          if (epoch !== campaignEpoch) return
+          const saved = result.ok && result.value.ok
+          ui.heroTrialResult = evaluation ? { evaluation, saved } : null
+          ui.rewards = { embers: 0, newAchievements: [], newCosmetics: [] }
+          refreshMeta()
+          presentResult(win, h, false, saved ? '' : ' · ⚠ 儲存未確認，未發放永久獎勵')
+        })
+        return
+      }
+      const settled = receipt ? metaStore.settle(receipt) : null
       ui.heroTrialResult = evaluation ? { evaluation, saved: !!settled?.ok } : null
       ui.rewards = { embers: 0, newAchievements: [], newCosmetics: [] }
       if (!settled?.ok) saveWarning = ' · ⚠ 儲存未確認，未發放永久獎勵'
     } else if (metaStore) {
-      const settled = settleRunResults(metaStore, runReceiptId ? {
+      const receipt: RunReceipt | null = runReceiptId ? {
         stats,
         modeId: isObjectiveModeId(stats.mode) ? 'modes:' + stats.mode : stats.mode,
         heroId: stats.specializationId ? 'heroes:' + stats.specializationId : stats.hero,
         relicIds: ui.resultRelics.map(item => item.id),
         hallEmberBonus: s.hall?.ember,
         ...(difficultyProgression ? { difficulty: ui.previewDifficulty } : {}),
-      } : null)
+      } : null
+      if (editionOwner && receipt) {
+        const epoch = campaignEpoch
+        void editionOwner.finishRun(receipt).then(result => {
+          if (epoch !== campaignEpoch) return
+          ui.rewards = result.ok ? result.value.rewards : null
+          refreshMeta()
+          presentResult(win, h, false, result.ok && result.value.saved ? '' : ' · ⚠ 儲存未確認，未發放永久獎勵')
+        })
+        return
+      }
+      const settled = settleRunResults(metaStore, receipt)
       ui.rewards = settled.rewards
       if (!settled.saved) saveWarning = ' · ⚠ 儲存未確認，未發放永久獎勵'
     } else {
@@ -1090,7 +1156,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (campaign && (campaignBusy || (s.mode !== 'menu' && s.mode !== 'result') || trial)) return
     if (!walletReady() || ((difficultyProgression || mastery) && s.mode !== 'menu' && s.mode !== 'result')) return
     if (trial && (!trialPreview || !getHeroTrialCriteria(trial) || metaStore?.get().status !== 'ready')) return
-    if (difficultyProgression) refreshMeta()
+    if (edition && (editionMenuWrites > 0 || (s.mode !== 'menu' && s.mode !== 'result'))) return
+    if (edition || difficultyProgression) refreshMeta()
     warmBattleRenderer()
     if (chapterActor && !chapterArt && chapterReadiness) {
       if (waitingForChapterStart || (s.mode !== 'menu' && s.mode !== 'result')) return
@@ -1390,9 +1457,11 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
 
   function purchaseHallResearch(id: string, reason: string): void {
     if (buildLab || !metaStore) return
-    const before = metaStore.get().state
-    const result = metaStore.purchaseResearch(id)
-    finishPurchase(result.ok, reason, researchCelebrationVariant(id, before, result.state))
+    writeMenuMeta(store => {
+      const before = store.get().state
+      const result = store.purchaseResearch(id)
+      return { ok: result.ok, cue: researchCelebrationVariant(id, before, result.state) }
+    }, value => finishPurchase(!!value?.ok, reason, value?.cue))
   }
 
   function refreshEndgameDifficulty(combatSeconds?: number): void {
@@ -1425,7 +1494,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (ui.worldEventChoice) return
     // Preserve gentle ambient life by default; keep the upgrade backdrop fully still when requested.
     s.worldClock += s.mode === 'play' || (s.mode === 'level' && ui.upgradeEffect === 'still') ? 0 : dt * 0.3
-    if (s.mode !== 'play' || (campaign && ending)) return
+    if (s.mode !== 'play' || ((edition || campaign) && ending)) return
     if(rush?.snapshot().intermission){ui.mythicRush=rush.snapshot();screen('paused');hud();return}
     if (mythic && mythicCleared) { end(s.time <= BALANCE.bosses.mythicTrial.timeLimitSeconds); return }
     // New warnings and spawn pulses use the current frame's mutation or epoch.
@@ -2356,6 +2425,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       wakeAudio()
       if (cue === 'managed') return
       if (cue === 'hall-inspect') audio.playSfx('select', 1)
+      else if (cue === 'es5-gate') audio.playSfx('scene', 5)
       else audio.playSfx(cue === 'select' || cue === 'scene' || cue === 'pause' ? cue : 'ui')
     }
     const onPointerOver = (e: PointerEvent): void => {
@@ -2391,6 +2461,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
   }
 
   function mount(canvas: HTMLCanvasElement, minimap: HTMLCanvasElement | null): () => void {
+    if (edition) refreshMeta()
     void refreshCampaignArchive()
     const ctx = canvas.getContext('2d', { alpha: false })
     if (!ctx) throw new Error('2D canvas context unavailable')
@@ -2490,7 +2561,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       warmed = true
       preloadCombatArt()
       assets.productionHeroes = loadProductionHeroes()
-      if (import.meta.env.DEV && chapterActor && chapterBattleId) {
+      if ((import.meta.env.DEV || import.meta.env.VITE_ES5_EDITION === '1') && chapterActor && chapterBattleId) {
         chapterReadiness = import('./content/chapters/art-admission').then(m => m.loadChapterBattleArt(chapterBattleId)).then(body=>{
           if(unmounted){body.dispose();return false}
           chapterArt=body
@@ -2500,7 +2571,8 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       }
       if (factions) {
         assets.factionArtwork = loadProductionFactionArt()
-        if (unlockedPlaytest && opts.screeningVariantShare) {
+        if (localEs5Host && opts.screeningVariantShare) {
+          audio.prepareEs5VariantAudio?.()
           evolvedReadiness = loadFactionVariantReviewArt(assets.factionArtwork).then(() => {
             if (!unmounted) evolvedArtReady = true
             return !unmounted
@@ -2570,7 +2642,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     addEventListener('resize', resize)
     resize()
     const unlisten = listen()
-    window.__test = testApi
+    if (import.meta.env.DEV || !edition) window.__test = testApi
     raf = requestAnimationFrame(frame)
     return () => {
       unmounted = true
@@ -2678,7 +2750,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       setPhoneArtObserver: (observe?: ObserveEnemyArt) => { phoneArtObserver = observe },
       readPhoneSceneCounters: () => pixiVfx?.stats(),
     } : {}),
-    ...(!opts.profileStore && hall.allowsWallet && (!unlockedPlaytest || emulator) ? { cloudWallet: {
+    ...(!edition && !opts.profileStore && hall.allowsWallet && (!unlockedPlaytest || emulator) ? { cloudWallet: {
       select(uid: string | null) {
         if (s.mode !== 'menu' && s.mode !== 'result') return false
         if (uid === walletAccount) return true
@@ -2777,34 +2849,44 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     },
     purchaseTalent(id: string, expectedRank: number) {
       if (apex || buildLab || !metaStore || !hall.canEdit(s.mode, walletAccount)) return
-      const before=metaStore.get().state
-      const result = metaStore.purchaseTalent(id, s.heroId, expectedRank)
-      finishPurchase(result.ok, '研究未解鎖或儲存失敗',talentCelebrationVariant(id,s.heroId,before,result.state))
+      const heroId = s.heroId
+      writeMenuMeta(store => {
+        const before = store.get().state
+        const result = store.purchaseTalent(id, heroId, expectedRank)
+        return { ok: result.ok, cue: talentCelebrationVariant(id, heroId, before, result.state) }
+      }, value => finishPurchase(!!value?.ok, '研究未解鎖或儲存失敗', value?.cue))
     },
     setHallAttunement(universal: string[], signature: string | null, resonance: string | null) {
       if (apex || buildLab || !metaStore || !hall.canEdit(s.mode, walletAccount)) return
-      const before=metaStore.get().state
-      const result = metaStore.setHallAttunement(s.heroId, universal, signature, resonance)
-      if (result.ok) {
-        refreshMeta(); const cue=attunementCelebrationVariant(s.heroId,before,result.state)
-        if(cue!==undefined)audio.playSfx('upgrade',cue);else audio.playSfx('select')
-      }
-      else { message('研究未解鎖或儲存失敗'); audio.playSfx('deny', 1) }
+      const heroId = s.heroId
+      const selected = [...universal]
+      writeMenuMeta(store => {
+        const before = store.get().state
+        const result = store.setHallAttunement(heroId, selected, signature, resonance)
+        return { ok: result.ok, cue: attunementCelebrationVariant(heroId, before, result.state) }
+      }, value => {
+        if (value?.ok) {
+          refreshMeta()
+          if (value.cue !== undefined) audio.playSfx('upgrade', value.cue)
+          else audio.playSfx('select')
+        } else { message('研究未解鎖或儲存失敗'); audio.playSfx('deny', 1) }
+      })
     },
     purchaseEquipment(id: string) {
       if (apex || buildLab || s.mode !== 'menu' || !walletReady() || !metaStore) return
-      finishPurchase(metaStore.purchaseEquipment(id).ok, '裝備未解鎖或儲存失敗', HALL_UPGRADE.equipment)
+      writeMenuMeta(store => store.purchaseEquipment(id).ok, ok => finishPurchase(!!ok, '裝備未解鎖或儲存失敗', HALL_UPGRADE.equipment))
     },
     purchaseBonus(id: string) {
       if (apex || buildLab || s.mode !== 'menu' || !walletReady() || !metaStore) return
-      finishPurchase(metaStore.purchaseBonus(id).ok, '祝福未解鎖或儲存失敗', HALL_UPGRADE.blessing)
+      writeMenuMeta(store => store.purchaseBonus(id).ok, ok => finishPurchase(!!ok, '祝福未解鎖或儲存失敗', HALL_UPGRADE.blessing))
     },
     selectCosmetic(hero: JobId, skin: CosmeticId) {
       if (apex || buildLab || s.mode !== 'menu') return
       if (metaStore) {
-        const ok = metaStore.selectCosmetic(hero, skin).ok
-        if (ok) { refreshMeta(); audio.playSfx('select') }
-        else { message('造型尚未解鎖或儲存失敗'); audio.playSfx('deny') }
+        writeMenuMeta(store => store.selectCosmetic(hero, skin).ok, ok => {
+          if (ok) { refreshMeta(); audio.playSfx('select') }
+          else { message('造型尚未解鎖或儲存失敗'); audio.playSfx('deny') }
+        })
       } else {
         const ok = profileStore.selectCosmetic(hero, skin)
         if (ok) { refreshMeta(); audio.playSfx('select') }
@@ -2813,13 +2895,14 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     },
     resetProgress() {
       if (apex || buildLab || campaign || s.mode !== 'menu' || !walletReady()) return
-      if (metaStore && !metaStore.reset().ok) {
-        message('永久資料無法安全重置，原有紀錄已保留')
-        return
+      const finish = (ok: boolean | null) => {
+        if (!ok) { message('永久資料無法安全重置，原有紀錄已保留'); return }
+        profileStore.reset()
+        refreshMeta()
+        audio.playSfx('scene')
       }
-      profileStore.reset()
-      refreshMeta()
-      audio.playSfx('scene')
+      if (metaStore) writeMenuMeta(store => store.reset().ok, finish)
+      else finish(true)
     },
     selectJob(job: JobId) { selectHero(job) },
     selectHero,

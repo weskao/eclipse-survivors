@@ -30,6 +30,18 @@ const pinnedMotion = ref<string | null>()
 const content = ref<HTMLElement | null>(null)
 const motionVisible = ref(true)
 const motionKey = (group: string, skill: string) => `${group}:${skill}`
+const loadedIcons = ref<Record<string, string>>({})
+watch(current, (entry, _, onCleanup) => {
+  let active = true
+  onCleanup(() => { active = false })
+  loadedIcons.value = {}
+  for (const group of entry?.groups ?? []) for (const skill of group.skills) {
+    const loading = skill.loadIcon?.()
+    if (!loading) continue
+    const key = motionKey(group.id, skill.id)
+    void loading.then(url => { if (active) loadedIcons.value[key] = url }).catch(() => {})
+  }
+}, { immediate: true })
 const chosenMotion = computed(() => {
   if (props.still || !current.value) return undefined
   if (hoveredMotion.value) return hoveredMotion.value
@@ -93,7 +105,7 @@ const playingMotion = computed(() => motionVisible.value ? chosenMotion.value : 
           <Es2StatStrip :values="group.stats.map(stat => ({ ...stat, id: stat.label }))" kind="monster" :label="t('魔物基礎數值')" show-names />
           <h4>{{ t('魔物招式') }}</h4>
           <Es2SkillSummary v-for="skill in group.skills" :key="skill.id" class="es2-hero-detail-special es2-monster-skill"
-             :data-monster-skill="skill.id" :icon="skill.icon"
+             :data-monster-skill="skill.id" :icon="loadedIcons[motionKey(group.id, skill.id)] ?? skill.icon"
             :data-archive-motion-key="skill.animatedIcon ? motionKey(group.id, skill.id) : undefined"
             :animated-icon="playingMotion === motionKey(group.id, skill.id) ? skill.animatedIcon : undefined"
             :role="skill.animatedIcon && !still ? 'button' : undefined" :tabindex="skill.animatedIcon && !still ? 0 : undefined"

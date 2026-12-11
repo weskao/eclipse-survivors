@@ -21,9 +21,10 @@ and sandbox clears cannot grant chapter unlocks. The local V4 save is
 namespaced and serialized through Web Locks; it never alters the regular
 profile, chapter cards for existing modes, or the online wallet. The
 campaign uses in-run upgrades, not seeded permanent playtest research.
-A browser without safe local storage and locking leaves the campaign
-unavailable instead of granting progress that cannot be saved. This is
-a local ES5 branch feature, not a production deployment.
+The standalone edition uses persistent local storage where Web Locks are
+available, with a per-tab fallback where possible. When neither is available
+it leaves the campaign unavailable rather than claim an unsaved clear.
+This is a standalone local build, not a public deployment.
 
 ## Monster Encyclopedia
 
@@ -31,9 +32,10 @@ Open **Monster Encyclopedia** from the expedition lobby. ES5's ten evolved
 enemies and both chapter bosses start undiscovered and reveal their own
 Battle portrait and dossier after a defeat is recorded at Results. Existing
 committed campaign boss discoveries are preserved. For the evolved-enemy
-and Chapter III/IV sandbox routes, discoveries are kept in the current
-browser tab's session storage and appear in the ES5 encyclopedia when you
-return to the lobby. They do not grant campaign progress, achievements,
+and Chapter III/IV rehearsal routes, discoveries populate the ES5 encyclopedia.
+The standalone edition stores them separately under its local Bestiary scope
+with Web Locks, falling back to the current tab without shared storage. The
+older DEV preview's discoveries remain tab-only. They do not grant campaign progress, achievements,
 currency, or anything in the ordinary save. The two chapter portraits
 use a still pose of the same battle rig and do not start a render loop.
 

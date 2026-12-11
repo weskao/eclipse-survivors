@@ -4,6 +4,36 @@ Snapshot: 2026-11-28, ES4 HEAD `e561550c3473d175661d5c7d4552020c830a282f`. Docum
 
 Current [integrated local playtest and campaign candidate evidence](evidence/integrated-campaign-local.md) records implementation without changing any public release gates.
 
+## Play the standalone ES5 edition
+
+On `feature/es5-integrated`:
+
+```sh
+make dev
+# Produce and serve the standalone build without changing the default build:
+make build-es5
+pnpm preview:es5
+node scripts/check-release.mjs --es5-edition
+```
+
+The expedition lobby exposes the campaign, difficulty progression, evolved
+enemies, mastery, hero trials, build training, endgame, Apex and Chapter III/IV
+rehearsals. Campaign chapters still unlock from valid victories. Rehearsals
+remain separate from campaign progress. ES5 uses its own local save scope;
+it does not connect to the public wallet or deploy itself. The default build
+still excludes ES5-only assets and entry points.
+
+The ten evolved enemies use their own original six-pose movement and attack
+art in the D2 evolved-enemy expedition. Their individually drawn warning marks
+and matching Monster Encyclopedia skill icons are separate from the canonical
+hitbox warning geometry. The encyclopedia loads one exact portrait cel per
+enemy instead of decoding the whole battle sheet. Ten new two-cell WebP
+action strips provide original hurt and grounded defeat drawings without
+upscaling. The renderer keeps the authored attack and wind-up images during
+those actions, then uses the same actor’s hurt/defeat art when appropriate.
+Reduced motion keeps the original still/suppressed path. No enemy stats,
+damage or warning hitboxes were changed.
+
 Read in order:
 - [Independent release stages and Balance ownership](release-stages.md) — execution authority, supersedes old A/B/C batching.
 - [Stage 01 implementation plan](../superpowers/plans/2026-11-28-es5-stage-01-combat-balance.md)

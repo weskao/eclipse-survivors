@@ -11,6 +11,7 @@ export function resolveCloudRuntime(options: { dev: boolean; emulator: boolean; 
   return { mode: options.dev && options.unlocked ? 'auth-only' : 'live', config: options.config }
 }
 export function cloudRuntime(): CloudRuntime {
+  if (import.meta.env.VITE_ES5_EDITION === '1') return { mode: 'unavailable' }
   return resolveCloudRuntime({
     dev: import.meta.env.DEV,
     emulator: import.meta.env.VITE_ES2_FIREBASE_EMULATOR === '1',

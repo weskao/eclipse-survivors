@@ -687,6 +687,17 @@ describe('guarded B02 Absolute Zero with the original ring art', () => {
     r.controller.tick(r.state,.4,r.hooks)
     expect(r.state.hero!.hp).toBe(settled)
   })
+  it.each([['1', 'absolute-zero'], ['', undefined]] as const)(
+    'limits the existing D3 pattern to explicit production edition %s',
+    (edition, candidateMove) => {
+      vi.stubEnv('DEV', false)
+      vi.stubEnv('VITE_ES5_EDITION', edition)
+      try {
+        const r=phaseThree()
+        expect(r.controller.snapshot(r.state).telegraphs[0]?.candidateMove).toBe(candidateMove)
+      } finally { vi.unstubAllEnvs() }
+    },
+  )
   it('keeps the ordinary Frost bank and clears an abandoned protected warning', () => {
     const normal=phaseThree(false)
     expect(normal.controller.snapshot(normal.state).telegraphs.every(t=>t.candidateMove===undefined)).toBe(true)

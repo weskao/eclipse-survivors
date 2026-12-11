@@ -1,6 +1,8 @@
 <script lang="ts">
 import { isEnemyMonster, isEvolvedMonster, isFactionMonster, isNamedBoss, type EnemyMonsterId, type MonsterId } from '../../../game/monster-catalog'
 import type { ChapterBossId } from '../../../game/content/chapters/encounter'
+import { evolvedMonsterPortrait } from '../../../game/render/es2/evolved-monster-art'
+import { factionVariantArtworkUrl } from '../../../game/render/es2/production-factions'
 
 type Portrait = { src: string; columns?: number; rows?: number }
 type Candidate = { value?: Portrait; ready: Promise<Portrait | undefined> }
@@ -9,12 +11,13 @@ type Candidate = { value?: Portrait; ready: Promise<Portrait | undefined> }
 const candidates = new Map<EnemyMonsterId, Candidate>()
 
 async function resolveCandidate(id: EnemyMonsterId): Promise<Portrait | undefined> {
-  if (!import.meta.env.DEV) return
   if (isEvolvedMonster(id)) {
-    const { factionVariantArtworkUrl } = await import('../../../game/render/es2/production-factions')
+    const portrait = await evolvedMonsterPortrait(id)
+    if (portrait) return { src: portrait }
     const src = await factionVariantArtworkUrl(id)
     return src ? { src, columns: 6, rows: 1 } : undefined
   }
+  if (!import.meta.env.DEV) return
   if (isFactionMonster(id)) {
     const { resolveFactionLivingReviewPortrait } = await import('../../../game/render/es2/faction-living-review')
     return resolveFactionLivingReviewPortrait(id)

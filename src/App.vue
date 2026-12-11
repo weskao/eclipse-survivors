@@ -38,6 +38,7 @@ import {
   type AccessibilityPreferences,
 } from './game/content/accessibility/preferences'
 import PauseOverlay from './components/PauseOverlay.vue'
+import { es5EditionPreferences } from './game/content/es5-edition'
 import './meta/ui.css'
 import './visual-polish.css'
 import './settings.css'
@@ -77,6 +78,7 @@ function showAccountNotice(notice: AccountNotice) {
   accountNotice.value = notice
   accountNoticeTimer = setTimeout(() => { accountNotice.value = null }, 4500)
 }
+const showCloudAccount = import.meta.env.VITE_ES5_EDITION !== '1'
 const cloud = useCloudWallet(engine, showAccountNotice)
 watch(() => ui.mode, mode => {
   if (mode !== 'menu' && mode !== 'result') {
@@ -86,8 +88,8 @@ watch(() => ui.mode, mode => {
 })
 const version = __APP_VERSION__
 const ContentShowcase = import.meta.env.DEV ? defineAsyncComponent(() => import('./components/ContentShowcase.vue')) : null
-const BuildLabControls = import.meta.env.DEV ? defineAsyncComponent(() => import('./components/BuildLabControls.vue')) : null
-const HeroTrialPanel = import.meta.env.DEV ? defineAsyncComponent(() => import('./components/HeroTrialPanel.vue')) : null
+const BuildLabControls = (import.meta.env.DEV || import.meta.env.VITE_ES5_EDITION === '1') ? defineAsyncComponent(() => import('./components/BuildLabControls.vue')) : null
+const HeroTrialPanel = (import.meta.env.DEV || import.meta.env.VITE_ES5_EDITION === '1') ? defineAsyncComponent(() => import('./components/HeroTrialPanel.vue')) : null
 const BossRigReviewPanel = import.meta.env.DEV
   ? defineAsyncComponent(() => import('./components/BossRigReviewPanel.vue')) : null
 const devBossRigReview = !engine.apexChallenge && !engine.buildLab && import.meta.env.DEV && typeof location !== 'undefined' &&
@@ -133,7 +135,7 @@ const menuScreen = computed<'menu' | 'level' | 'result' | 'hidden'>(() =>
   !terminalCanvasVisible.value && (ui.mode === 'menu' || ui.mode === 'level' || ui.mode === 'result') ? ui.mode : 'hidden')
 
 const accessibility = createAccessibilityPreferencesController(engine.chapterSandbox
-  ? chapterPreviewSettings : (engine.apexChallenge || engine.buildLab) ? null : undefined)
+  ? chapterPreviewSettings : (engine.apexChallenge || engine.buildLab) ? null : import.meta.env.VITE_ES5_EDITION === '1' ? es5EditionPreferences() : undefined)
 const accessibilityPreferences = shallowRef<AccessibilityPreferences>(accessibility.current)
 const changeAccessibility = (next: AccessibilityPreferences): void => {
   accessibilityPreferences.value = accessibility.update(next)
@@ -369,7 +371,7 @@ onBeforeUnmount(() => {
   >
     <template v-if="$slots['hero-action']" #hero-action><slot name="hero-action" /></template>
     <template v-if="$slots['preview-return']" #preview-return><slot name="preview-return" /></template>
-    <template #account><span v-if="engine.buildLab">{{ t("訓練場（無獎勵）") }}</span><Es2CloudAccount v-else :cloud="cloud" :embers="ui.profile.embers" /></template>
+    <template #account><span v-if="engine.buildLab">{{ t("訓練場（無獎勵）") }}</span><Es2CloudAccount v-else-if="showCloudAccount" :cloud="cloud" :embers="ui.profile.embers" /></template>
     <template v-if="HeroTrialPanel && engine.startHeroTrial" #trial><component :is="HeroTrialPanel" :engine="engine" variant="menu" /></template>
     <template #result-cloud>
       <div v-if="engine.apexChallenge" data-es5-apex-result role="status">

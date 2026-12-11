@@ -56,6 +56,8 @@ export interface AudioSystem {
   prepareBossAttackAudio?(id: AudibleBossId | null): void
   playBossAttack?(id: AudibleBossAttack, stage: BossAttackStage, mythic?: { phase: 1 | 2 | 3; warningSeconds: number }): void
   cancelBossAttackAudio?(): void
+  /** Prepare the original finite ES5 enemy cues for this expedition, outside combat. */
+  prepareEs5VariantAudio?(): void
   playSfx(cue: SfxCue, milestone?: number): void
   /** Original `music()`, called once per animation frame with the current mode. */
   tick(mode: GameMode): void

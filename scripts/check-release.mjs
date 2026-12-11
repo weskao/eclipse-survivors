@@ -2,10 +2,12 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
+import { checkEs5EditionAssets, es5VariantOutputIsAdmitted } from './check-es5-edition-assets.mjs'
 import { checkEnemyReleaseArt } from './check-enemy-release-art.mjs'
 
-const dist = new URL('../dist/', import.meta.url)
-assert.ok(existsSync(new URL('index.html', dist)), 'dist/index.html missing: run `pnpm build` first')
+const isEs5 = process.argv.includes('--es5-edition')
+const dist = new URL(isEs5 ? '../dist-es5/' : '../dist/', import.meta.url)
+assert.ok(existsSync(new URL('index.html', dist)), 'Built index missing: run the matching build first')
 const html = readFileSync(new URL('index.html', dist), 'utf8')
 assert.match(html, /<!doctype html>/i, 'index.html must be an HTML document')
 assert.match(html, /<div id="app">/, 'Vue mount point is required')
@@ -16,6 +18,7 @@ assert.doesNotMatch(html, /<(?:script|img|audio|source|link)\b[^>]+(?:src|href)\
   'site must work at /eclipse-survivors/, not depend on root-absolute asset paths')
 
 checkEnemyReleaseArt(dist)
+checkEs5EditionAssets(dist, isEs5)
 const files = readdirSync(new URL('assets/', dist))
 // QA evidence stays in Git/DEV; neither root statics nor hashed imports may leak.
 const releaseFiles = readdirSync(dist, { recursive: true }).map(file => file.replaceAll('\\', '/'))
@@ -49,8 +52,8 @@ assert.ok(files.every(file => !/-death-dissolve@3x-.*\.webp$/.test(file)),
 // Hashed imports flatten candidates/ paths, so match the provenance file names directly.
 assert.ok(files.every(file => !/-death-candidate@3x-.*\.webp$/.test(file)),
   'Review-only faction death candidates must not ship')
-assert.ok(files.every(file => !/^(?:spellguard|phantom-hunter|abyss-priest|night-sniper|corruption-apostle|void-walker|molten-bomber|frost-weaver|ragebreaker|astral-artillery)@3x(?:-[^/]+)?\.webp$/.test(file)),
-  'Review-only evolved faction art must not ship')
+assert.ok(files.every(file => es5VariantOutputIsAdmitted(file, dist, isEs5)),
+  'Evolved faction art must match the exact ES5 edition manifest')
 assert.ok(files.every(file => !/(?:^(?:dark-archer|necromancer|berserker|crystal-sentinel|phantom|fire-imp|plague-carrier|shield-guardian)-living(?:-candidate)?@3x|^(?:golem-idle-native-v1|bat-flight-native-v1)@3x)-.*\.webp$/.test(file)),
   'Review-only native living enemies must not ship')
 assert.ok(files.every(file => !/^frost-wraith-6poses-3x2-master-1536x1024(?:-[^/]+)?\.png$/i.test(file)),
@@ -67,6 +70,7 @@ for (const marker of ['data-es2-c104-gallery', 'data-es2-world-enemy', 'data-es2
   'data-es2-world-biome', 'data-es2-world-ui', 'Content pack developer showcase', 'data-result-preview-replay', 'data-es2-ui-art-category', 'data-build-lab-controls', 'data-hero-trial-preview', 'es4HeroRigQa',
   'es4BossFramingQa', 'data-es4-boss-rig-wide', 'es5Variants', 'es4PixiSceneQa', 'sceneFallbacks', 'es4PixiPerfQa', 'readPhoneSceneCounters', 'pixiComparison',
   'es4PhonePerfQa', 'livingArtSubmitted', 'setPhoneArtObserver']) {
+  if (isEs5 && ['data-build-lab-controls', 'data-hero-trial-preview'].includes(marker)) continue
   assert.ok(!js.includes(marker), 'QA-only UI must not ship: ' + marker)
 }
 assert.ok(!css.includes('.es2-c104-source-gallery') && !css.includes('.es2-world-art-grid') && !css.includes('.content-showcase'),

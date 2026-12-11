@@ -7,12 +7,38 @@ import ApexPlaytest from './ApexPlaytest.vue'
 import Es5MasteryPlaytest from './Es5MasteryPlaytest.vue'
 import { CAMPAIGN_ROUTES, type CampaignRouteId } from '../../game/content/chapters/campaign-routes'
 import type { Engine } from '../../game/engine'
+import type { RunModeId } from '../../meta/types'
 import { currentLocale, t } from '../../i18n'
 import { INTEGRATED_PLAYTESTS, openIntegratedCampaign, readIntegratedCampaign, openIntegratedMastery, openIntegratedPlaytest, type IntegratedMasterySelection, type IntegratedPlaytestId } from './integrated-playtest'
 
 const lobby = openIntegratedPlaytest('expedition')
 const engine = shallowRef<Engine | null>(null)
-const modes = INTEGRATED_PLAYTESTS.filter(option => option.id !== 'expedition')
+type LobbyMode = Exclude<IntegratedPlaytestId, 'expedition'>
+type Copy = readonly [zh: string, en: string]
+type Heraldry = { title?: Copy; description: Copy; sigil: RunModeId; group: 'challenges' | 'practice' }
+const presentation: Record<LobbyMode, Heraldry> = {
+  'evolved-enemies': { title: ['進化魔物', 'Evolved Enemies'], description: ['在 D2 遭遇進化敵群，識破變體的招式。', 'Face evolved factions on D2 and learn their attack tells.'], sigil: 'chaos-arena', group: 'challenges' },
+  difficulty: { description: ['選擇已解鎖的難度，逐步提高遠征強度。', 'Choose an unlocked tier and advance through tougher expeditions.'], sigil: 'challenge', group: 'challenges' },
+  'mastery-d3': { title: ['首領精通', 'Mastery Bosses'], description: ['選擇首領、難度階級與誓約。', 'Choose a boss, mastery tier and oath modifiers.'], sigil: 'boss-rush', group: 'challenges' },
+  'hero-trials': { description: ['以指定英雄完成各自的戰鬥試煉。', 'Take on combat trials built around individual heroes.'], sigil: 'relic-hunt', group: 'challenges' },
+  endgame: { description: ['深入無盡星蝕，迎戰輪替的終局遭遇。', 'Enter Endless Eclipse and face rotating endgame encounters.'], sigil: 'endless-eclipse', group: 'challenges' },
+  apex: { description: ['挑選一場巔峰挑戰，以指定規則展開遠征。', 'Choose an Apex challenge and play by its expedition rules.'], sigil: 'cursed-expedition', group: 'challenges' },
+  'build-lab': { description: ['更換配裝、觀察傷害，測試你的打法。', 'Change your build, inspect damage and test your approach.'], sigil: 'quick', group: 'practice' },
+  'chapter-iii': { title: ['破碎天界 · 演習', 'Shattered Heaven · Rehearsal'], description: ['直接練習第三章首領戰，不改變戰役進度。', 'Practise the Chapter III boss encounter without changing campaign progress.'], sigil: 'boss-rush', group: 'practice' },
+  'chapter-iv': { title: ['終焉日蝕 · 演習', 'Total Eclipse · Rehearsal'], description: ['直接練習第四章首領戰，不改變戰役進度。', 'Practise the Chapter IV boss encounter without changing campaign progress.'], sigil: 'endless-eclipse', group: 'practice' },
+}
+const modes = INTEGRATED_PLAYTESTS.flatMap(option => option.id === 'expedition' ? [] : [{
+  id: option.id, ...presentation[option.id],
+  title: presentation[option.id].title ?? [option.label, option.english] as const,
+}])
+const modeGroups = [
+  { id: 'challenges', title: ['遠征挑戰', 'Expedition Challenges'], description: ['選擇你想面對的敵群與規則。', 'Choose the foes and rules for your next expedition.'] },
+  { id: 'practice', title: ['訓練與演習', 'Training & Rehearsal'], description: ['熟悉配裝與章節首領，再挑戰正式戰役。', 'Learn a build or a chapter boss before taking on the campaign.'] },
+] as const
+const displayedGroups = modeGroups.map(group => ({ ...group, cards: modes.filter(mode => mode.group === group.id) }))
+const chapterSigils: Record<CampaignRouteId, RunModeId> = {
+  'seraph-standard': 'standard', 'shattered-heaven': 'boss-rush', 'total-eclipse': 'endless-eclipse',
+}
 const pickerOpen = shallowRef(false)
 const apexActive = shallowRef(false)
 const masteryActive = shallowRef(false)
@@ -20,6 +46,7 @@ const lobbyAction = useTemplateRef<HTMLButtonElement>('lobby-action')
 const gameHeading = useTemplateRef<HTMLElement>('game-heading')
 const error = shallowRef(false)
 const en = computed(() => currentLocale.value === 'en')
+const local = (copy: Copy) => copy[en.value ? 1 : 0]
 const campaignUnlocked = shallowRef<readonly string[] | null>(null)
 const campaignReady = shallowRef(false)
 const campaignOpening = shallowRef(false)
@@ -67,7 +94,7 @@ async function launchMastery(selection: IntegratedMasterySelection) {
   if (!masteryActive.value || engine.value) return
   try {
     const next = openIntegratedMastery(selection)
-    if (!next) throw new Error('Mastery screening unavailable')
+    if (!next) throw new Error('Mastery expedition unavailable')
     masteryActive.value = false
     await enter(next)
   } catch {
@@ -91,36 +118,61 @@ async function returnToMenu(reopen = false) {
 <template>
   <ApexPlaytest v-if="apexActive" embedded @exit="returnToMenu(true)" />
   <Es5MasteryPlaytest v-else-if="masteryActive" @start="launchMastery" @exit="returnToMenu(true)" />
-  <App v-else :key="engine ? 'preview' : 'lobby'" :engine="engine ?? lobby ?? undefined">
+  <App v-else :key="engine ? 'expedition' : 'lobby'" :engine="engine ?? lobby ?? undefined">
     <template v-if="lobby && !engine" #hero-action>
       <button ref="lobby-action" class="es2-secondary es5-lobby-action" type="button" aria-haspopup="dialog"
-        :aria-expanded="pickerOpen" data-es5-open-modes data-es2-audio-on-click data-ui-sfx="select" @click="togglePicker(true)">
+        :aria-expanded="pickerOpen" data-es5-open-modes data-es2-audio-on-click data-ui-sfx="es5-gate" @click="togglePicker(true)">
         <Es2ModeSigil mode="endless-eclipse" />
         <strong>{{ t('ES5 遠征與試煉') }}</strong>
-        <span aria-hidden="true">›</span>
+        <span class="es5-card-arrow" aria-hidden="true">›</span>
       </button>
-      <Es2Dialog :active="pickerOpen" :title="t('ES5 遠征與試煉')" :cancel-blocked="campaignOpening" wide @cancel="togglePicker(false)">
+      <Es2Dialog :active="pickerOpen" :title="t('ES5 遠征與試煉')" :cancel-blocked="campaignOpening"
+        :subtitle="local(['選擇章節戰役、遠征挑戰或戰鬥演習。', 'Choose a campaign chapter, expedition challenge or combat rehearsal.'])"
+        mode-theme="endless-eclipse" wide body-focusable @cancel="togglePicker(false)">
+        <template #title-leading><Es2ModeSigil mode="endless-eclipse" /></template>
         <div class="es5-mode-picker" data-es5-integrated-menu>
-          <section aria-labelledby="es5-campaign-heading" data-es5-campaign>
-            <h3 id="es5-campaign-heading">{{ t('章節戰役') }}</h3>
-            <p>{{ t('完成天界前哨的標準 D1 遠征並擊敗 Eclipse Seraph，即可解鎖第三章。通關第三章後解鎖第四章。') }}</p>
-            <p v-if="campaignReady && !campaignUnlocked" role="status">{{ t('此瀏覽器目前無法使用戰役存檔。') }}</p>
-            <div class="es5-integrated-modes">
-              <button v-for="route in CAMPAIGN_ROUTES" :key="route.id" type="button" class="es2-secondary es5-campaign-card"
-                :data-es5-campaign-chapter="route.id" :disabled="campaignOpening || !campaignUnlocked?.includes(route.id)" @click="launchCampaign(route.id)">
-                <strong>{{ t('第 {number} 章 · {name}', { number: route.number, name: en ? route.english : route.label }) }}</strong>
-                <small v-if="campaignUnlocked && !campaignUnlocked.includes(route.id)">{{ t('尚未解鎖') }}</small>
+          <section class="es5-mode-section es5-mode-section--campaign" aria-labelledby="es5-campaign-heading"
+            data-es5-campaign :aria-busy="!campaignReady || campaignOpening">
+            <header class="es5-section-heading">
+              <h3 id="es5-campaign-heading">{{ t('章節戰役') }}</h3>
+              <p>{{ t('完成天界前哨的標準 D1 遠征並擊敗 Eclipse Seraph，即可解鎖第三章。通關第三章後解鎖第四章。') }}</p>
+              <p v-if="campaignReady && !campaignUnlocked" role="status">{{ t('此瀏覽器目前無法使用戰役存檔。') }}</p>
+            </header>
+            <div class="es5-integrated-modes es5-integrated-modes--campaign">
+              <button v-for="route in CAMPAIGN_ROUTES" :key="route.id" type="button" class="es2-secondary es5-mode-card es5-campaign-card"
+                :data-es2-mode-theme="chapterSigils[route.id]" :data-es5-campaign-chapter="route.id"
+                :disabled="campaignOpening || !campaignUnlocked?.includes(route.id)"
+                data-es2-audio-on-click data-ui-sfx="select" @click="launchCampaign(route.id)">
+                <Es2ModeSigil :mode="chapterSigils[route.id]" />
+                <span class="es5-card-copy">
+                  <strong>{{ t('第 {number} 章 · {name}', { number: route.number, name: en ? route.english : route.label }) }}</strong>
+                  <small>{{ !campaignReady ? local(['讀取戰役進度…', 'Reading campaign progress…'])
+                    : !campaignUnlocked ? local(['存檔不可用', 'Save unavailable'])
+                      : campaignUnlocked.includes(route.id) ? local(['可出征', 'Ready to embark']) : t('尚未解鎖') }}</small>
+                </span>
               </button>
             </div>
           </section>
-          <section aria-labelledby="es5-modes-heading">
-            <h3 id="es5-modes-heading">{{ t('試玩模式') }}</h3>
+          <section v-for="group in displayedGroups" :key="group.id" class="es5-mode-section"
+            :aria-labelledby="`es5-mode-heading-${group.id}`" :data-es5-mode-group="group.id">
+            <header class="es5-section-heading">
+              <h3 :id="`es5-mode-heading-${group.id}`">{{ local(group.title) }}</h3>
+              <p>{{ local(group.description) }}</p>
+            </header>
             <div class="es5-integrated-modes">
-              <button v-for="option in modes" :key="option.id" type="button" class="es2-secondary" :disabled="campaignOpening"
-                :data-es5-integrated-mode="option.id" @click="open(option.id)">{{ en ? option.english : option.label }}</button>
+              <button v-for="option in group.cards" :key="option.id" type="button"
+                class="es2-secondary es5-mode-card" :disabled="campaignOpening" :data-es2-mode-theme="option.sigil"
+                :data-es5-integrated-mode="option.id" data-es2-audio-on-click data-ui-sfx="select" @click="open(option.id)">
+                <Es2ModeSigil :mode="option.sigil" />
+                <span class="es5-card-copy">
+                  <strong>{{ local(option.title) }}</strong>
+                  <small>{{ local(option.description) }}</small>
+                </span>
+                <span class="es5-card-arrow" aria-hidden="true">›</span>
+              </button>
             </div>
           </section>
-          <p v-if="error" role="status">{{ t('無法開啟這個模式。') }}</p>
+          <p v-if="error" class="es5-mode-error" role="status">{{ t('無法開啟這個模式。') }}</p>
         </div>
       </Es2Dialog>
     </template>
@@ -132,17 +184,69 @@ async function returnToMenu(reopen = false) {
 </template>
 
 <style scoped>
-.es5-lobby-action { display: flex; align-items: center; gap: .45rem; min-height: 44px;
-  background: linear-gradient(115deg, #2d2644, #171b2c); border-color: #9a82bc;
-  text-align: start; white-space: normal; }
-.es5-lobby-action > .es2-mode-sigil { width: 1.4rem; }
-.es5-lobby-action > span:last-child { margin-inline-start: auto; }
-.es5-mode-picker { display: grid; gap: 1rem; padding: .25rem; }
-.es5-mode-picker h3 { margin: 0 0 .5rem; font-size: 1rem; color: var(--es2-gold); }
-.es5-mode-picker p { margin: 0 0 .75rem; color: var(--es2-muted); }
-.es5-integrated-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr)); gap: .5rem; }
-.es5-integrated-modes button, .es5-integrated-return { min-height: 44px; white-space: normal; }
-.es5-campaign-card { display: grid; align-content: center; gap: .15rem; min-height: 60px; }
-.es5-campaign-card small { color: var(--es2-muted); }
-.es5-integrated-return { max-inline-size: 100%; white-space: normal; }
+.es5-lobby-action {
+  display: flex; align-items: center; gap: .5rem; min-block-size: 44px; min-inline-size: 0;
+  background: radial-gradient(ellipse at left, #4b346777, transparent 76%), linear-gradient(120deg, #292940, #151c2a);
+  border-color: #a897bd; color: #f4e8ff; text-align: start; white-space: normal; overflow-wrap: anywhere;
+}
+.es5-lobby-action > .es2-mode-sigil { width: clamp(1.6rem, 4vw, 2rem); }
+.es5-lobby-action > .es5-card-arrow { margin-inline-start: auto; }
+.es5-mode-picker { display: grid; gap: clamp(.7rem, 2vw, 1.05rem); min-inline-size: 0; padding: .2rem; }
+.es5-mode-section {
+  display: grid; gap: .65rem; min-inline-size: 0; padding: clamp(.55rem, 1.65vw, 1rem);
+  border: 1px solid #5e62748a; border-radius: .3rem .9rem .3rem .9rem;
+  background: linear-gradient(145deg, #202537ba, #121927d9);
+}
+.es5-mode-section--campaign {
+  border-color: #ba9c73a8;
+  background: radial-gradient(ellipse at 15% 0%, #70506338, transparent 70%), linear-gradient(145deg, #302c3f, #151e2e);
+}
+.es5-section-heading { min-inline-size: 0; padding-inline-start: .65rem; border-inline-start: 2px solid #9986b7; }
+.es5-mode-section--campaign .es5-section-heading { border-inline-start-color: #e8c88f; }
+.es5-section-heading h3 {
+  margin: 0; color: var(--es2-gold, #efd1a1);
+  font: 750 max(1rem, calc(1.08rem * var(--es2-ui-scale, 1)))/1.2 var(--es2-font-numeric), Georgia, 'Noto Serif TC', serif;
+  overflow-wrap: anywhere;
+}
+.es5-section-heading p {
+  margin: .28rem 0 0; color: #d9d5e1;
+  font-size: max(.78rem, calc(.86rem * var(--es2-ui-scale, 1))); line-height: 1.45; overflow-wrap: anywhere;
+}
+.es5-integrated-modes {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
+  gap: .5rem; min-inline-size: 0;
+}
+.es5-integrated-modes--campaign { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.es5-integrated-modes .es5-mode-card {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .55rem;
+  min-block-size: 64px; min-inline-size: 0; padding: .45rem .6rem;
+  border: 1px solid color-mix(in srgb, var(--es2-mode-accent, #c6b6db) 32%, #40536a);
+  border-radius: .2rem .7rem .2rem .7rem;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--es2-mode-ink, #554478) 37%, #142236), #111927 85%);
+  text-align: start; white-space: normal; overflow-wrap: anywhere;
+}
+.es5-integrated-modes .es5-campaign-card { grid-template-columns: auto minmax(0, 1fr); min-block-size: 68px; }
+.es5-mode-card > .es2-mode-sigil { width: clamp(2rem, 5.7vw, 3rem); }
+.es5-card-copy { min-inline-size: 0; display: grid; gap: .15rem; }
+.es5-card-copy strong { color: var(--es2-mode-accent, #eee2ff); line-height: 1.22; }
+.es5-card-copy small {
+  font-size: max(.75rem, calc(.77rem * var(--es2-ui-scale, 1))); font-weight: 500; line-height: 1.35; color: #e0dbe8;
+}
+.es5-card-arrow { font-size: 1.18em; line-height: 1; color: var(--es2-mode-accent, #e8d5ff); }
+.es5-mode-card:disabled { opacity: .92; filter: saturate(.56); }
+.es5-mode-card:disabled .es5-card-copy small { color: #c8c3d1; }
+.es5-mode-card:focus-visible, .es5-lobby-action:focus-visible, .es5-integrated-return:focus-visible {
+  outline: 2px solid #f5e2ad; outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .es5-integrated-modes .es5-mode-card:not(:disabled):hover {
+    border-color: var(--es2-mode-accent, #ebd6ff);
+    box-shadow: inset 0 0 .75rem color-mix(in srgb, var(--es2-mode-accent, #ebd6ff) 15%, transparent);
+  }
+}
+.es5-mode-error {
+  margin: 0; padding: .55rem .7rem; border-inline-start: 2px solid #f7aaa2;
+  background: #542934; color: #ffe3dc; font-size: .88rem; line-height: 1.4;
+}
+.es5-integrated-return { min-block-size: 44px; max-inline-size: 100%; white-space: normal; }
 </style>

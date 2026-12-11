@@ -88,7 +88,7 @@ export function useCloudWallet(engine: Engine, notify?: (notice: AccountNotice) 
   }
   const online = () => { if (status.value !== 'conflict') void sync() }
   onMounted(async () => {
-    if (!config || (!engine.cloudWallet && !authOnly)) return
+    if (import.meta.env.VITE_ES5_EDITION === '1' || !config || (!engine.cloudWallet && !authOnly)) return
     try {
       const { createCloudClient: create } = await import('./firebase-wallet')
       if (disposed) return
