@@ -1,0 +1,150 @@
+{
+  "canonicalBattleArtSHA256": "31d59cd698560cda6a3913b58b8ae6e0ffb9cf99043028b77a7d8b68cca94a45",
+  "scale": 0.229,
+  "frames": [
+    {
+      "ordinal": 0,
+      "raw": "shadowblade-e-death-open-0-3-original.png",
+      "rawSHA256": "386b58f95e5d9a1bc0e84b83c65d07b5db104833bbcb09de16a37e54a0f93910",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        0,
+        0,
+        681,
+        608
+      ],
+      "anchor": [
+        356,
+        591
+      ],
+      "minSafeGap": 15
+    },
+    {
+      "ordinal": 1,
+      "raw": "shadowblade-e-death-open-0-3-original.png",
+      "rawSHA256": "386b58f95e5d9a1bc0e84b83c65d07b5db104833bbcb09de16a37e54a0f93910",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        681,
+        0,
+        681,
+        608
+      ],
+      "anchor": [
+        340,
+        590
+      ],
+      "minSafeGap": 18
+    },
+    {
+      "ordinal": 2,
+      "raw": "shadowblade-e-death-open-0-3-original.png",
+      "rawSHA256": "386b58f95e5d9a1bc0e84b83c65d07b5db104833bbcb09de16a37e54a0f93910",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        0,
+        608,
+        681,
+        576
+      ],
+      "anchor": [
+        363,
+        516
+      ],
+      "minSafeGap": 60
+    },
+    {
+      "ordinal": 3,
+      "raw": "shadowblade-e-death-open-0-3-original.png",
+      "rawSHA256": "386b58f95e5d9a1bc0e84b83c65d07b5db104833bbcb09de16a37e54a0f93910",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        681,
+        608,
+        681,
+        576
+      ],
+      "anchor": [
+        366,
+        513
+      ],
+      "minSafeGap": 44
+    },
+    {
+      "ordinal": 4,
+      "raw": "shadowblade-e-death-settle-4-7-original.png",
+      "rawSHA256": "08a4bf01dd97530b714b13f0d0eb35ef3c9093d3369a3d041e6110c9bc4f4cf7",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        0,
+        0,
+        681,
+        608
+      ],
+      "anchor": [
+        375,
+        549
+      ],
+      "minSafeGap": 59
+    },
+    {
+      "ordinal": 5,
+      "raw": "shadowblade-e-death-settle-4-7-original.png",
+      "rawSHA256": "08a4bf01dd97530b714b13f0d0eb35ef3c9093d3369a3d041e6110c9bc4f4cf7",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        681,
+        0,
+        681,
+        608
+      ],
+      "anchor": [
+        365,
+        548
+      ],
+      "minSafeGap": 28
+    },
+    {
+      "ordinal": 6,
+      "raw": "shadowblade-e-death-settle-4-7-original.png",
+      "rawSHA256": "08a4bf01dd97530b714b13f0d0eb35ef3c9093d3369a3d041e6110c9bc4f4cf7",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        0,
+        608,
+        681,
+        576
+      ],
+      "anchor": [
+        368,
+        498
+      ],
+      "minSafeGap": 73
+    },
+    {
+      "ordinal": 7,
+      "raw": "shadowblade-e-death-settle-4-7-original.png",
+      "rawSHA256": "08a4bf01dd97530b714b13f0d0eb35ef3c9093d3369a3d041e6110c9bc4f4cf7",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        681,
+        608,
+        681,
+        576
+      ],
+      "anchor": [
+        355,
+        502
+      ],
+      "minSafeGap": 26
+    }
+  ]
+}
