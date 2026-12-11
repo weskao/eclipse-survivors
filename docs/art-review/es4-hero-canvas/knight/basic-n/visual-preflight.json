@@ -1,0 +1,199 @@
+{
+  "canonicalBattleArtSHA256": "01dcd87d2f1ae74c6b17e58486178c67e58061e041cfc7103cb2ef731cfc98b2",
+  "contactOrdinal": 4,
+  "scale": 0.296,
+  "frames": [
+    {
+      "ordinal": 0,
+      "footSamplePixels": 717,
+      "measuredNearSupportCenter": 167.0,
+      "groundAnchor": [
+        216.0,
+        463
+      ],
+      "minimumTransparentSourceMargin": 6,
+      "sourceAlphaBox": [
+        92,
+        6,
+        401,
+        463
+      ]
+    },
+    {
+      "ordinal": 1,
+      "footSamplePixels": 741,
+      "measuredNearSupportCenter": 157.0,
+      "groundAnchor": [
+        206.0,
+        463
+      ],
+      "minimumTransparentSourceMargin": 19,
+      "sourceAlphaBox": [
+        79,
+        19,
+        434,
+        463
+      ]
+    },
+    {
+      "ordinal": 2,
+      "footSamplePixels": 738,
+      "measuredNearSupportCenter": 148.0,
+      "groundAnchor": [
+        197.0,
+        463
+      ],
+      "minimumTransparentSourceMargin": 20,
+      "sourceAlphaBox": [
+        63,
+        20,
+        490,
+        463
+      ]
+    },
+    {
+      "ordinal": 3,
+      "footSamplePixels": 811,
+      "measuredNearSupportCenter": 145.0,
+      "groundAnchor": [
+        194.0,
+        483
+      ],
+      "minimumTransparentSourceMargin": 22,
+      "sourceAlphaBox": [
+        48,
+        29,
+        490,
+        483
+      ]
+    },
+    {
+      "ordinal": 4,
+      "footSamplePixels": 783,
+      "measuredNearSupportCenter": 125.0,
+      "groundAnchor": [
+        174.0,
+        484
+      ],
+      "minimumTransparentSourceMargin": 8,
+      "sourceAlphaBox": [
+        46,
+        8,
+        486,
+        484
+      ]
+    },
+    {
+      "ordinal": 5,
+      "footSamplePixels": 676,
+      "measuredNearSupportCenter": 124.0,
+      "groundAnchor": [
+        173.0,
+        484
+      ],
+      "minimumTransparentSourceMargin": 26,
+      "sourceAlphaBox": [
+        44,
+        30,
+        473,
+        486
+      ]
+    },
+    {
+      "ordinal": 6,
+      "footSamplePixels": 760,
+      "measuredNearSupportCenter": 138.0,
+      "groundAnchor": [
+        187.0,
+        480
+      ],
+      "minimumTransparentSourceMargin": 9,
+      "sourceAlphaBox": [
+        60,
+        16,
+        503,
+        482
+      ]
+    },
+    {
+      "ordinal": 7,
+      "footSamplePixels": 913,
+      "measuredNearSupportCenter": 142.0,
+      "groundAnchor": [
+        191.0,
+        480
+      ],
+      "minimumTransparentSourceMargin": 15,
+      "sourceAlphaBox": [
+        55,
+        15,
+        488,
+        480
+      ]
+    },
+    {
+      "ordinal": 8,
+      "footSamplePixels": 942,
+      "measuredNearSupportCenter": 148.0,
+      "groundAnchor": [
+        197.0,
+        480
+      ],
+      "minimumTransparentSourceMargin": 15,
+      "sourceAlphaBox": [
+        63,
+        15,
+        439,
+        480
+      ]
+    },
+    {
+      "ordinal": 9,
+      "footSamplePixels": 858,
+      "measuredNearSupportCenter": 172.0,
+      "groundAnchor": [
+        221.0,
+        481
+      ],
+      "minimumTransparentSourceMargin": 13,
+      "sourceAlphaBox": [
+        82,
+        13,
+        428,
+        481
+      ]
+    },
+    {
+      "ordinal": 10,
+      "footSamplePixels": 882,
+      "measuredNearSupportCenter": 174.0,
+      "groundAnchor": [
+        223.0,
+        481
+      ],
+      "minimumTransparentSourceMargin": 14,
+      "sourceAlphaBox": [
+        96,
+        14,
+        420,
+        481
+      ]
+    },
+    {
+      "ordinal": 11,
+      "footSamplePixels": 871,
+      "measuredNearSupportCenter": 173.0,
+      "groundAnchor": [
+        222.0,
+        481
+      ],
+      "minimumTransparentSourceMargin": 14,
+      "sourceAlphaBox": [
+        85,
+        14,
+        422,
+        481
+      ]
+    }
+  ]
+}
