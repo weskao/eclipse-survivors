@@ -119,7 +119,7 @@ it('lists every evolved enemy and both chapter bosses; discovery exposes the exa
   } finally { wrapper.unmount() }
 })
 
-it('opens every ES5 dossier from the unlocked Relic Vault without manufacturing kills', async () => {
+it('opens unlocked ES5 dossiers only in the Monster Encyclopedia without manufacturing kills', async () => {
   vi.stubEnv('DEV', true)
   vi.stubEnv('VITE_ES2_UNLOCKED', '1')
   vi.stubEnv('VITE_ES5_ARCHIVE_PREVIEW', '1')
@@ -127,11 +127,12 @@ it('opens every ES5 dossier from the unlocked Relic Vault without manufacturing 
   profile.discoveredMonsters['frost-weaver'] = 3
   const wrapper = mount(Es2Archive, { attachTo: document.body, props: { view: 'relics', hero: 'knight', profile, still: true } })
   try {
-    const vaultPreview = wrapper.get('[data-es5-vault-preview]')
-    expect(vaultPreview.findAll('[data-monster-entry]')).toHaveLength(12)
+    expect(wrapper.findAll('[data-monster-entry]')).toHaveLength(0)
     expect(wrapper.findAll('[data-relic-entry]').length).toBeGreaterThan(0)
+    await wrapper.setProps({ view: 'monsters' })
+    expect(wrapper.findAll('[data-relic-entry]')).toHaveLength(0)
     for (const id of ES5_MONSTER_IDS) {
-      const card = vaultPreview.get('[data-monster-entry="' + id + '"]')
+      const card = wrapper.get('[data-monster-entry="' + id + '"]')
       expect(card.classes()).not.toContain('es2-locked')
       expect(card.attributes('data-es2-context-card')).toBe('monster:' + id)
       const label = card.get('small').text()
@@ -143,11 +144,10 @@ it('opens every ES5 dossier from the unlocked Relic Vault without manufacturing 
       expect(dossier?.textContent).toContain(String(monsterGroups(id)[0]?.stats[0]?.value))
     }
     expect(profile.discoveredMonsters).toEqual({ 'frost-weaver': 3 })
-    await wrapper.setProps({ view: 'monsters' })
-    expect(wrapper.find('[data-es5-vault-preview]').exists()).toBe(false)
-    for (const id of ES5_MONSTER_IDS)
-      expect(wrapper.get('[data-monster-entry="' + id + '"]').attributes('data-es2-context-card')).toBe('monster:' + id)
     expect(wrapper.get('[data-es2-archive-count]').text()).toMatch(/^1\s*\//)
+    await wrapper.setProps({ view: 'relics' })
+    expect(wrapper.findAll('[data-monster-entry]')).toHaveLength(0)
+    expect(document.querySelector('[role="dialog"] [data-monster-group]')).toBeNull()
   } finally {
     wrapper.unmount()
     vi.unstubAllEnvs()
@@ -158,13 +158,12 @@ it.each([
   ['ordinary ES5 development', true, '1', '0'],
   ['non-unlocked development', true, '0', '1'],
   ['production with the DEV flags accidentally set', false, '1', '1'],
-] as const)('does not expose the Relic Vault preview in %s', async (_mode, dev, unlocked, preview) => {
+] as const)('keeps ES5 dossiers discovery-gated in %s', async (_mode, dev, unlocked, preview) => {
   vi.stubEnv('DEV', dev)
   vi.stubEnv('VITE_ES2_UNLOCKED', unlocked)
   vi.stubEnv('VITE_ES5_ARCHIVE_PREVIEW', preview)
   const wrapper = mount(Es2Archive, { props: { view: 'relics', hero: 'knight', profile: emptyProfile() } })
   try {
-    expect(wrapper.find('[data-es5-vault-preview]').exists()).toBe(false)
     expect(wrapper.findAll('[data-monster-entry]')).toHaveLength(0)
     await wrapper.setProps({ view: 'monsters' })
     if (dev) expect(wrapper.get('[data-monster-entry="celestial-archon"]').classes()).toContain('es2-locked')

@@ -45,13 +45,13 @@ const entries = computed(() => encyclopedia(props.profile))
 // Preview is read-only: it reveals dossiers, never fabricates kills or unlocks campaign progress.
 const previewEs5Monsters = import.meta.env.DEV && import.meta.env.VITE_ES2_UNLOCKED === '1'
   && import.meta.env.VITE_ES5_ARCHIVE_PREVIEW === '1'
-const monsterEntries = computed(() => entries.value.monsters.map(mob => {
-  const es5 = isEvolvedMonster(mob.id) || isChapterBoss(mob.id)
-  const preview = previewEs5Monsters && es5 && !mob.count
-  return { ...mob, es5, preview, available: mob.count > 0 || preview }
-}))
-const visibleMonsterCards = computed(() => props.view === 'relics'
-  ? monsterEntries.value.filter(mob => mob.es5) : monsterEntries.value)
+const monsterEntries = computed(() => {
+  if (props.view !== 'monsters') return []
+  return entries.value.monsters.map(mob => {
+    const preview = previewEs5Monsters && (isEvolvedMonster(mob.id) || isChapterBoss(mob.id)) && !mob.count
+    return { ...mob, preview, available: mob.count > 0 || preview }
+  })
+})
 // The vault is an encyclopedia, not the transient combat inventory. A ready
 // account's settled discoveries are authoritative; legacy hosts without a
 // meta store may still supply their current run's owned entries.
@@ -162,10 +162,8 @@ const achievementArt: Record<string, string> = {
     <div v-if="collectionProgress" class="es2-stat-strip" data-es2-archive-progress>
       <div><b data-es2-archive-count :data-es2-achievement-count="view === 'achievements' ? '' : undefined">{{ collectionProgress.count }} / {{ collectionProgress.total }}</b><small>{{ t(collectionProgress.label) }}</small></div>
     </div>
-    <section v-if="view === 'monsters' || (view === 'relics' && previewEs5Monsters)" class="es2-archive-section"
-      :data-es5-vault-preview="view === 'relics' ? '' : undefined" :aria-label="t(view === 'relics' ? 'ES5 魔物圖鑑預覽' : '魔物圖鑑')">
-      <h3 v-if="view === 'relics'" class="es2-archive-active-heading">{{ t('ES5 魔物圖鑑預覽') }}</h3>
-      <div class="es2-archive-grid"><Es2ArchiveCard v-for="mob in visibleMonsterCards" :key="mob.id" :class="{ 'es2-locked': !mob.available }"
+    <section v-if="view === 'monsters'" class="es2-archive-section" :aria-label="t('魔物圖鑑')">
+      <div class="es2-archive-grid"><Es2ArchiveCard v-for="mob in monsterEntries" :key="mob.id" :class="{ 'es2-locked': !mob.available }"
         :data-monster-entry="mob.id" :title="t(mob.available ? mob.label : '???')" :detail-id="mob.available ? 'monster:' + mob.id : undefined" @open="open">
         <template #art>
           <Es2MonsterPortrait v-if="mob.available && isEnemyMonster(mob.id)" :id="mob.id" :label="mob.label" />
@@ -181,7 +179,7 @@ const achievementArt: Record<string, string> = {
         <small v-else>{{ t("擊倒") }} {{ mob.count }}</small>
       </Es2ArchiveCard></div>
     </section>
-    <section v-if="view === 'progression'" class="es2-archive-section" :aria-label="t('永久強化')">
+    <section v-else-if="view === 'progression'" class="es2-archive-section" :aria-label="t('永久強化')">
       <div v-if="training" class="es2-hint">
         <p>{{ t('訓練配置使用虛擬餘燼，僅於下次訓練生效。') }}</p>
         <button class="es2-secondary" type="button" data-lab-hall-reset @click="emit('reset')">{{ t('清除訓練技能配置') }}</button>

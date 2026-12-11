@@ -38,7 +38,7 @@ use a still pose of the same battle rig and do not start a render loop.
 
 ### Unlocked dossier preview
 
-Run `make dev-unlocked` (or `make test-unlocked` / `make phone-unlocked`), then open **Relic Vault (聖物庫) → ES5 Monster Encyclopedia Preview**. All 12 dossiers are directly viewable there and in the regular Monster Encyclopedia, with their canonical portraits, base stats and skills. Preview access never adds a defeat or changes chapter progression. The ordinary `pnpm dev:es5` campaign keeps the existing discovery rule; to preview there explicitly, use `VITE_ES5_ARCHIVE_PREVIEW=1 pnpm dev:es5`.
+Run `make dev-unlocked` (or `make test-unlocked` / `make phone-unlocked`), then open **Monster Encyclopedia (魔物圖鑑)**. All 12 dossiers show their canonical portraits, base stats and skills. Preview access leaves defeat counts and chapter progression intact. To preview dossiers in `pnpm dev:es5`, run `VITE_ES5_ARCHIVE_PREVIEW=1 pnpm dev:es5`.
 
 ### Chapter boss attack Foley
 
