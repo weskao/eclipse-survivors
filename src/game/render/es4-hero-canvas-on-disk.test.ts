@@ -335,6 +335,8 @@ const terminalPaths = [
   ['shadowblade', 'death', 's', 2, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
   ['shadowblade', 'death', 'w', 4, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
   ['shadowblade', 'death', 'n', 6, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
+  ['shadowblade', 'death', 'nw', 5, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
+  ['shadowblade', 'death', 'sw', 3, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
   ['shadowblade', 'death', 'ne', 7, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
   ['wizard', 'death', 'ne', 7, 'src/assets/wizard.webp'],
   ['wizard', 'death', 's', 2, 'src/assets/wizard.webp'],
