@@ -373,9 +373,11 @@ describe('ES4 build-time master switch', () => {
       wrapper.unmount()
     } finally { vi.unstubAllEnvs() }
   })
-  it('labels the unreleased ascendancy route as preview in either locale', async () => {
+  it.each(['0', '1'])('shows the ascendancy preview badge only when play is locked (unlock=%s)', async unlocked => {
     const language = getLocale()
+    vi.stubEnv('DEV', true)
     vi.stubEnv('VITE_ES4_HALL','1')
+    vi.stubEnv('VITE_ES2_UNLOCKED', unlocked)
     try {
       for (const [locale, core, ascendancy, preview] of [
         ['zh-TW', '核心研究', '暮蝕昇華', '預覽'],
@@ -389,12 +391,12 @@ describe('ES4 build-time master switch', () => {
           expect(routes[0].text()).toBe(core)
           expect(routes[0].find('[data-es4-preview-badge]').exists()).toBe(false)
           expect(routes[1].get('.hall-route-label').text()).toBe(ascendancy)
-          expect(routes[1].get('[data-es4-preview-badge]').text()).toBe(preview)
+          expect(routes[1].findAll('[data-es4-preview-badge]').map(badge => badge.text())).toEqual(unlocked === '1' ? [] : [preview])
           expect(routes.map(route => route.attributes('aria-pressed'))).toEqual(['true', 'false'])
           await routes[1].trigger('click')
           expect(routes.map(route => route.attributes('aria-pressed'))).toEqual(['false', 'true'])
           expect(wrapper.find('[data-es4-tree]').exists()).toBe(true)
-          expect(routes[1].get('[data-es4-preview-badge]').text()).toBe(preview)
+          expect(routes[1].findAll('[data-es4-preview-badge]').map(badge => badge.text())).toEqual(unlocked === '1' ? [] : [preview])
           await routes[0].trigger('click')
           expect(routes.map(route => route.attributes('aria-pressed'))).toEqual(['true', 'false'])
           expect(wrapper.find('[data-es4-tree]').exists()).toBe(false)

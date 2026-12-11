@@ -105,7 +105,10 @@ const masteryProgress = computed(() => {
     <section v-show="category === 'research'" id="hall-category-research" data-hall-category="research" role="tabpanel" aria-labelledby="hall-tab-research" :aria-label="t('永久研究')" class="es2-progression-section">
       <div v-if="hallFeature.visible" class="hall-research-nav" role="group" :aria-label="t('研究路線')">
         <button type="button" data-ui-sfx="select" :aria-pressed="researchView==='core'" @click="researchView='core'">{{ t('核心研究') }}</button>
-        <button type="button" data-es4-entry data-ui-sfx="select" :aria-pressed="researchView==='ascendancy'" @click="researchView='ascendancy'"><span class="hall-route-label">{{ t('暮蝕昇華') }}</span> <span class="hall-route-preview" data-es4-preview-badge>{{ t('預覽') }}</span></button>
+        <button type="button" data-es4-entry data-ui-sfx="select" :aria-pressed="researchView==='ascendancy'" @click="researchView='ascendancy'">
+          <span class="hall-route-label">{{ t('暮蝕昇華') }}</span>
+          <span v-if="!hallFeature.playable" class="hall-route-preview" data-es4-preview-badge>{{ t('預覽') }}</span>
+        </button>
       </div>
       <HallGrowthBoard ref="coreBoard" v-show="researchView==='core'" :nodes="research" :visible="category==='research' && researchView==='core'" :writable="writable" tree @purchase="emit('research', $event.id)" />
       <HallTalentExplorer @core-prerequisite="jumpToCore" v-if="hallFeature.visible && researchView==='ascendancy'" :state="state" :hero="masteryHero" :visible="category==='research'" :writable="writable && hallFeature.playable" @purchase="(id,rank)=>emit('talent',id,rank)" @attune="(u,s,r)=>emit('attune',u,s,r)"/>

@@ -61,13 +61,7 @@ for(const [name,device,width,height,touch] of cases){
         }))
         assert.ok(routeLayout[0].right<=routeLayout[1].left+1 && Math.abs(routeLayout[0].top-routeLayout[1].top)<=1 && Math.abs(routeLayout[0].width-routeLayout[1].width)<=1,name+'/'+device+'/research route layout '+JSON.stringify(routeLayout))
         assert.ok(routeLayout.every(route=>route.border==='0px' && route.background==='rgba(0, 0, 0, 0)' && route.marker!=='none'),name+'/'+device+'/unboxed research tabs '+JSON.stringify(routeLayout))
-        const previewBadge=routes.last().locator('[data-es4-preview-badge]')
-        assert.equal(await previewBadge.textContent(),'預覽')
-        const badgeBounds=await previewBadge.evaluate(el=>{
-          const r=el.getBoundingClientRect(),tab=el.closest('button').getBoundingClientRect(),style=getComputedStyle(el)
-          return {contained:r.left>=tab.left-1&&r.right<=tab.right+1&&r.top>=tab.top-1&&r.bottom<=tab.bottom+1,border:style.borderTopWidth}
-        })
-        assert.ok(badgeBounds.contained && parseFloat(badgeBounds.border)>0,name+'/'+device+'/preview badge '+JSON.stringify(badgeBounds))
+        assert.equal(await routes.last().locator('[data-es4-preview-badge]').count(),0,name+'/'+device+'/playable route has no preview badge')
         await page.screenshot({path:dir+'/'+name+'-'+device+'-research-routes.png'})
         const coreSelected=await routes.first().evaluate(el=>({color:getComputedStyle(el).color,indicator:getComputedStyle(el,'::after').opacity}))
         assert.equal(coreSelected.indicator,'1',name+'/'+device+'/core selected indicator')
