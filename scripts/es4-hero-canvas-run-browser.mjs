@@ -1,9 +1,12 @@
 /** Exercise the new ten-cel run through the ordinary Battle page with no QA flags. */
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, rename, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
+import { allRunProfilesPassed, checkpointRunProfile, chooseQuietRunHop, describePaintGaps, runProfiles, runReceiptDirectory } from './es4-hero-canvas-run-quiet.mjs'
 import { checkoutStamp, hasContinuousCycle, proveCanvasSource } from './es4-hero-canvas-evidence.mjs'
+import { selectOrdinaryRunChoice } from './es4-hero-canvas-basic-reward.mjs'
+import { boundedBrowserOperation } from './es4-hero-canvas-browser-deadline.mjs'
 
 const site = new URL(process.env.PREVIEW_URL ?? 'http://127.0.0.1:5173/')
 assert.ok(['http:', 'https:'].includes(site.protocol) &&
@@ -24,6 +27,7 @@ const exactTravel = v => v && speedToward(v) > 1 &&
   Math.abs(v.x * axis.y - v.y * axis.x) <= speedToward(v) * Math.tan(Math.PI / 8) + 1e-5
 const checkout = checkoutStamp()
 const { revision, clean } = checkout
+const quietRun = process.env.ES4_CANVAS_RUN_QUIET === '1'
 const requireOrdinaryCycle = process.env.ES4_CANVAS_REQUIRE_ORDINARY_LOOP === '1'
 assert.ok(['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'].includes(hero))
 // Probe the checkout, not a failed browser request: a missing/invalid served
@@ -37,16 +41,35 @@ if (expected !== undefined) {
 }
 const sourceDirection = reflected ? 'e' : direction
 const path = '/docs/art-review/es4-hero-canvas/' + hero + '/run-' + sourceDirection + '/'
-const output = 'artifacts/es4-hero-canvas-run-' + hero + (direction === 's' ? '' : '-' + direction)
+const profile = process.env.ES4_CANVAS_RUN_PROFILE
+const profiles = runProfiles(profile)
+const output = runReceiptDirectory('artifacts/es4-hero-canvas-run-' + hero +
+  (direction === 's' ? '' : '-' + direction) + (quietRun ? '-quiet' : ''), profile)
 await mkdir(output, { recursive: true })
 const browser = await chromium.launch({
   executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined,
   args: ['--no-sandbox', '--disable-dev-shm-usage'], headless: true,
 })
 const results = []
+async function writeRunReceipt(name, data) {
+  const file = `${output}/${name}.json`
+  const temp = `${file}.${process.pid}.part`
+  await writeFile(temp, JSON.stringify(data, null, 2) + '\n')
+  await rename(temp, file)
+}
+async function persistProfiles(profilesSoFar) {
+  await writeRunReceipt('report', { provisional: true, hero, direction, reflected, sourceDirection, expedition,
+    revision, clean, requireOrdinaryCycle, quietRun, results: profilesSoFar })
+  await writeRunReceipt('progress-evidence', profilesSoFar.map(result => ({
+    revision, clean, scene: 'battle-canvas', route: 'ordinary', hero, profile: result.name,
+    action: 'run', direction, reflected, sourceDirection, pass: result.pass, distinctFrames: result.cels ?? 0,
+    wholeFrame: result.pass, controlsVerified: result.pass, sourceVerified: result.sourceVerified ?? false,
+    manifestSHA256: result.manifestSHA256, continuousLoop: result.continuousLoop ?? false,
+  })))
+}
 try {
-  for (const touch of [false, true]) {
-    const name = touch ? 'portrait' : 'desktop'
+  for (const name of profiles) {
+    const touch = name === 'portrait'
     const context = await browser.newContext({
       viewport: touch ? { width: 402, height: 874 } : { width: 1200, height: 800 },
       deviceScaleFactor: touch ? 3 : 1, hasTouch: touch, isMobile: touch,
@@ -54,6 +77,7 @@ try {
     const errors = []
     let page
     const attempts = []
+    let paintGaps
     try {
       const proof = await proveCanvasSource(site.origin, path + 'manifest.json', checkout)
       assert.equal(proof.manifest.direction, [...compass.keys()].indexOf(sourceDirection))
@@ -62,7 +86,20 @@ try {
       await page.route('**/*', route => new URL(route.request().url()).origin === site.origin
         ? route.continue() : route.abort())
       page.on('pageerror', error => errors.push(error.message))
-      await page.addInitScript(route => {
+      await page.addInitScript(({route,quietRun}) => {
+        window.__heroCanvasRunStates = []
+        if(quietRun) {
+          let last
+          const sample=()=>{
+            const a=window.__test
+            if(a && a.frames!==last && window.__heroCanvasRunStates.length<2200) {
+              last=a.frames
+              window.__heroCanvasRunStates.push({tick:last,pose:a.heroVisualPose,aiming:a.heroCanvasSpacing?.aiming===true,velocity:a.velocity})
+            }
+            if(window.__heroCanvasRunStates.length<2200) requestAnimationFrame(sample)
+          }
+          requestAnimationFrame(sample)
+        }
         window.__heroCanvasRunDraws = []
         window.__heroCanvasRunInput = false
         addEventListener('keydown', event => {
@@ -84,7 +121,7 @@ try {
           }
           return paint.call(this, image, ...args)
         }
-      }, path)
+      }, {route:path,quietRun})
       await page.goto(site.href, { waitUntil: 'domcontentloaded' })
       const press = locator => touch ? locator.tap() : locator.click()
       const start = page.locator('.es2-start')
@@ -102,13 +139,46 @@ try {
       assert.equal(await card.getAttribute('aria-pressed'), 'true')
       await press(start)
       await page.waitForFunction(() => window.__test?.mode === 'play')
+      const choiceSelectors = {
+        world: 'button[data-world-choice]',
+        relic: 'button[data-relic-claim]',
+        emptyRelic: '.relic-rewards:has([data-relic-empty]) .relic-rewards__actions button:not([data-relic-reroll])',
+        level: 'button.es2-choice',
+      }
+      const readVisibleOffers = () => page.evaluate(selectors => {
+        const state = { mode: window.__test?.mode }
+        for (const [kind, selector] of Object.entries(selectors)) {
+          const button = [...document.querySelectorAll(selector)].find(element =>
+            !element.disabled && element.getClientRects().length > 0 && getComputedStyle(element).visibility === 'visible')
+          if (button) state[kind] = button.getAttribute('data-world-choice') ??
+            button.getAttribute('data-relic-claim') ?? button.getAttribute('data-choice') ?? button.textContent?.trim()
+        }
+        return state
+      }, choiceSelectors)
+      const rewardArm = await page.evaluate(async () =>
+        (await import('/src/components/es2/menu/model.ts')).CHOICE_ARM_MS)
+      const resumeAfterVisibleOffers = async () => {
+        for (let i = 0; i < 4; i++) {
+          const selected = await selectOrdinaryRunChoice(readVisibleOffers, ms => page.waitForTimeout(ms), kind => {
+            const target = page.locator(choiceSelectors[kind]).filter({ visible: true })
+              .and(page.locator('button:not([disabled]):not([aria-disabled="true"])')).first()
+            return touch ? target.tap({ timeout: 1800 }) : target.click({ timeout: 1800 })
+          }, rewardArm)
+          if (!selected) break
+        }
+      }
       // A normal attack, hurt or upgrade screen can interrupt one run cycle.
       // Keep playing through ordinary inputs and collect a fresh intact loop.
-      for (let attempt = 0; attempt < 9; attempt++) {
-        for (let reward = 0; reward < 4 && await page.evaluate(() => window.__test.mode) === 'level'; reward++)
-          await press(page.locator('button.es2-choice:not([disabled]):visible').first())
+      for (let attempt = 0; attempt < (quietRun ? 12 : 9); attempt++) {
+        await resumeAfterVisibleOffers()
         if (await page.evaluate(() => window.__test.mode) !== 'play') break
-        if (attempt === 2 || attempt === 5 || attempt === 7) {
+        const route = quietRun && await page.evaluate(() => {
+          const a=window.__test, spacing=a.heroCanvasSpacing
+          return spacing && {...spacing,position:a.position}
+        }).then(state=>chooseQuietRunHop(state,[dx,dy]))
+        if (route) {
+          await travel(page,context,touch,...route,.66)
+        } else if (attempt === 2 || attempt === 5 || attempt === 7) {
           // Collisions and attackers don't move just because a player lets go.
           // Move across the corridor before the next straight run.
           const side = attempt === 5 ? -1 : 1
@@ -121,7 +191,7 @@ try {
           time: window.__test.time, mode: window.__test.mode,
         }))
         const trace = samples.map(sample => ({ tick: sample.frame, index: celIndex(proof.manifest, sample) }))
-        attempts.push({ position, time, mode, paints: trace.length, distinct: new Set(trace.map(s => s.index)).size })
+        attempts.push({ position, time, mode, ...(route?{hop:route}:{}), paints: trace.length, distinct: new Set(trace.map(s => s.index)).size })
         if (new Set(trace.map(sample => sample.index)).size === 10 &&
             (!requireOrdinaryCycle || hasContinuousCycle(trace, 10))) break
       }
@@ -148,30 +218,25 @@ try {
         assert.ok(expected.every((value, i) => Math.abs(value - args[i + 4]) < 1e-5),
           'Single scale and unchanged authored ground anchor')
       }
+      if (quietRun) paintGaps=describePaintGaps(trace,await page.evaluate(()=>window.__heroCanvasRunStates),[dx,dy])
       assert.equal(observed.size, 10)
       const continuousLoop = hasContinuousCycle(trace, 10)
       if (requireOrdinaryCycle) assert.ok(continuousLoop, 'No uninterrupted ordinary run cycle before combat or input changed the clip')
       assert.deepEqual(errors, [])
-      results.push({ name, pass: true, cels: observed.size, sampleCount: draws.length, manifestSHA256, continuousLoop, sourceVerified: true, reflected, sourceDirection, attempts })
+      results.push({ name, pass: true, cels: observed.size, sampleCount: draws.length, manifestSHA256, continuousLoop, sourceVerified: true, reflected, sourceDirection, attempts, paintGaps })
     } catch (error) {
-      results.push({ name, pass: false, error: String(error), errors, attempts })
+      results.push({ name, pass: false, error: String(error), errors, attempts, paintGaps })
     } finally {
       console.log(JSON.stringify(results.at(-1)))
-      await context.close()
+      const cleanupError = await checkpointRunProfile(results, persistProfiles, () => context.close())
+      if (cleanupError) console.warn(cleanupError)
     }
   }
 } finally {
-  await browser.close()
-  await writeFile(`${output}/report.json`, JSON.stringify({ provisional: true, hero, direction, reflected, sourceDirection, expedition, revision, clean, requireOrdinaryCycle, results }, null, 2) + '\n')
-  const records = results.map(result => ({
-    revision, clean, scene: 'battle-canvas', route: 'ordinary', hero, profile: result.name,
-    action: 'run', direction, reflected, sourceDirection, pass: result.pass, distinctFrames: result.cels ?? 0,
-    wholeFrame: result.pass, controlsVerified: result.pass, sourceVerified: result.sourceVerified ?? false,
-    manifestSHA256: result.manifestSHA256, continuousLoop: result.continuousLoop ?? false,
-  }))
-  await writeFile(`${output}/progress-evidence.json`, JSON.stringify(records, null, 2) + '\n')
+  await boundedBrowserOperation('run browser close', () => browser.close(), 5000)
+    .catch(error => console.warn(String(error)))
 }
-process.exitCode = results.length === 2 && results.every(test => test.pass) ? 0 : 1
+process.exitCode = allRunProfilesPassed(profiles, results) ? 0 : 1
 
 function celIndex(manifest, sample) {
   return manifest.frames.findIndex(entry => manifest.pages[entry.page].file === sample.page &&
@@ -205,7 +270,7 @@ async function travel(page, context, touch, dx, dy, duration) {
       for (const key of keys) await page.keyboard.down(key)
     }
     await page.waitForFunction(({ start, duration }) => window.__test.mode !== 'play' ||
-      window.__test.time - start >= duration, { start, duration }, { timeout: 8500 })
+      !!document.querySelector('.world-event-panel,.relic-rewards') || window.__test.time - start >= duration, { start, duration }, { timeout: 8500 })
       .catch(error => { if (error.name !== 'TimeoutError') throw error })
   } finally { await stop?.() }
 }

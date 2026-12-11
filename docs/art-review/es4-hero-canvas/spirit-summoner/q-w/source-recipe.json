@@ -1,0 +1,178 @@
+{
+  "heroId": "spirit-summoner",
+  "pose": "q",
+  "direction": 4,
+  "scale": 0.284,
+  "referenceSha256": "97fc013924c35f5a7157f0cf1cf3b6ecf6f0340fa4e2063e63de4354a7727e7c",
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/spirit-summoner/q-w/sources/summoner-w-q-a-native.png",
+      "sha256": "c1c97d6feec2da687178a5f19cc1f9031bc9c7054f4b1b0122883ca80411125e"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/spirit-summoner/q-w/sources/summoner-w-q-b-native.png",
+      "sha256": "2b0d215f89e97d12d133525b9f0aba33fc2425e7253de975a12d05dec735f297"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        204,
+        495
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        203,
+        495
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        204,
+        495
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        205,
+        494
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        204,
+        495
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1024,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        204,
+        495
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        224,
+        491
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        224,
+        491
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        224,
+        491
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        223.5,
+        491
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        224,
+        491
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        1024,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        224,
+        491
+      ]
+    }
+  ],
+  "outerAlphaFloor": 8,
+  "pageGutter": 2,
+  "compactGrid": true
+}

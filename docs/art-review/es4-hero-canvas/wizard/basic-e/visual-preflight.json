@@ -1,0 +1,217 @@
+{
+  "canonicalStockFile": "src/assets/wizard.webp",
+  "canonicalStockSHA256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+  "ordinaryBattleReferenceProfiles": {
+    "desktop": "4133701ca5ffad4226919ff06f619a4856dcad7b8a7f22987a5ca1c7d4c23fca",
+    "portrait3x": "d4d190d072818038c7d57999794881182eeabcb010ed24b0ae387a2f72fd21f7"
+  },
+  "referencePose": "Committed Wizard hurt-e and run-e checked against stock canonical appearance; ordinary screenshots are stock Wizard movement reference, not native EAST basic evidence.",
+  "uniformScale": 0.282,
+  "nativePixelsPerCssPixel": 3.546099290780142,
+  "frames": [
+    {
+      "frame": 0,
+      "sourceBounds": [
+        227,
+        6,
+        457,
+        481
+      ],
+      "anchor": [
+        384,
+        479
+      ],
+      "anchorAnatomy": "Near planted boot and loosely open far hand at ordinary standing height",
+      "crownRow": 41,
+      "crownToAnchorCss": 123.52,
+      "originIsFloor": true
+    },
+    {
+      "frame": 1,
+      "sourceBounds": [
+        227,
+        6,
+        459,
+        481
+      ],
+      "anchor": [
+        384,
+        479
+      ],
+      "anchorAnatomy": "Same heel while left wrist begins the load",
+      "crownRow": 41,
+      "crownToAnchorCss": 123.52,
+      "originIsFloor": true
+    },
+    {
+      "frame": 2,
+      "sourceBounds": [
+        227,
+        6,
+        445,
+        482
+      ],
+      "anchor": [
+        384,
+        480
+      ],
+      "anchorAnatomy": "Same boot sole with far forearm moving toward the aim",
+      "crownRow": 41,
+      "crownToAnchorCss": 123.8,
+      "originIsFloor": true
+    },
+    {
+      "frame": 3,
+      "sourceBounds": [
+        227,
+        6,
+        451,
+        482
+      ],
+      "anchor": [
+        384,
+        480
+      ],
+      "anchorAnatomy": "Same near boot plant with fingers gathered immediately before the release",
+      "crownRow": 41,
+      "crownToAnchorCss": 123.8,
+      "originIsFloor": true
+    },
+    {
+      "frame": 4,
+      "sourceBounds": [
+        198,
+        5,
+        509,
+        498
+      ],
+      "anchor": [
+        381,
+        493
+      ],
+      "anchorAnatomy": "Grounded toe plane while the far left palm opens for in-game release",
+      "crownRow": 45,
+      "crownToAnchorCss": 126.34,
+      "originIsFloor": true
+    },
+    {
+      "frame": 5,
+      "sourceBounds": [
+        196,
+        5,
+        541,
+        498
+      ],
+      "anchor": [
+        381,
+        493
+      ],
+      "anchorAnatomy": "Same near boot and staff axis during fingers' fuller reach",
+      "crownRow": 45,
+      "crownToAnchorCss": 126.34,
+      "originIsFloor": true
+    },
+    {
+      "frame": 6,
+      "sourceBounds": [
+        203,
+        5,
+        496,
+        499
+      ],
+      "anchor": [
+        381,
+        493
+      ],
+      "anchorAnatomy": "Same plant with a soft return of the far fingers and elbow",
+      "crownRow": 45,
+      "crownToAnchorCss": 126.34,
+      "originIsFloor": true
+    },
+    {
+      "frame": 7,
+      "sourceBounds": [
+        213,
+        5,
+        466,
+        499
+      ],
+      "anchor": [
+        381,
+        493
+      ],
+      "anchorAnatomy": "Far palm lowers and folds before settling to ordinary ready",
+      "crownRow": 45,
+      "crownToAnchorCss": 126.34,
+      "originIsFloor": true
+    },
+    {
+      "frame": 8,
+      "sourceBounds": [
+        252,
+        7,
+        482,
+        501
+      ],
+      "anchor": [
+        415,
+        498
+      ],
+      "anchorAnatomy": "Grounded near boot; far palm closes into recovery",
+      "crownRow": 45,
+      "crownToAnchorCss": 127.75,
+      "originIsFloor": true
+    },
+    {
+      "frame": 9,
+      "sourceBounds": [
+        252,
+        7,
+        496,
+        501
+      ],
+      "anchor": [
+        415,
+        498
+      ],
+      "anchorAnatomy": "Same near boot; far fingers open partway as elbow releases",
+      "crownRow": 45,
+      "crownToAnchorCss": 127.75,
+      "originIsFloor": true
+    },
+    {
+      "frame": 10,
+      "sourceBounds": [
+        252,
+        7,
+        500,
+        501
+      ],
+      "anchor": [
+        415,
+        498
+      ],
+      "anchorAnatomy": "Same foot plant; far palm back to ready height and gently opening",
+      "crownRow": 45,
+      "crownToAnchorCss": 127.75,
+      "originIsFloor": true
+    },
+    {
+      "frame": 11,
+      "sourceBounds": [
+        252,
+        7,
+        501,
+        501
+      ],
+      "anchor": [
+        415,
+        498
+      ],
+      "anchorAnatomy": "Same original near boot plant and relaxed ready wrist",
+      "crownRow": 45,
+      "crownToAnchorCss": 127.75,
+      "originIsFloor": true
+    }
+  ]
+}

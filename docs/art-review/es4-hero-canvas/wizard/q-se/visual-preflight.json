@@ -1,0 +1,247 @@
+{
+  "canonicalStockFile": "src/assets/wizard.webp",
+  "canonicalStockSHA256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+  "ordinaryBattleReferenceProfiles": {
+    "desktop": "dee616811b54687d78e8cfb51cdabbbe6bcde7e8b877e62377092685059bce66",
+    "portrait3x": "197f37658704bfacdab9b812880f23c9eb5f63fd175007b5e53aae9485c4b91b"
+  },
+  "referencePose": "Committed Wizard idle-se and hurt-se checked against stock canonical appearance; ordinary screenshots are trusted stock southeast Void Collapse references, not native SE Q evidence.",
+  "uniformScale": 0.31,
+  "nativePixelsPerCssPixel": 3.2258064516129035,
+  "frames": [
+    {
+      "frame": 0,
+      "sourceBounds": [
+        222,
+        9,
+        527,
+        480
+      ],
+      "anchor": [
+        421,
+        473
+      ],
+      "anchorAnatomy": "Planted forward diagonal boot at activation with a near waist open off-hand",
+      "crownRow": 28,
+      "crownToAnchorCss": 137.95,
+      "originIsFloor": true
+    },
+    {
+      "frame": 1,
+      "sourceBounds": [
+        222,
+        10,
+        530,
+        480
+      ],
+      "anchor": [
+        421,
+        473
+      ],
+      "anchorAnatomy": "Same forward sole while left palm rotates outward",
+      "crownRow": 28,
+      "crownToAnchorCss": 137.95,
+      "originIsFloor": true
+    },
+    {
+      "frame": 2,
+      "sourceBounds": [
+        220,
+        11,
+        535,
+        480
+      ],
+      "anchor": [
+        421,
+        474
+      ],
+      "anchorAnatomy": "Same supported lead boot as left arm and shoulders prepare the broader press",
+      "crownRow": 29,
+      "crownToAnchorCss": 137.95,
+      "originIsFloor": true
+    },
+    {
+      "frame": 3,
+      "sourceBounds": [
+        219,
+        11,
+        539,
+        480
+      ],
+      "anchor": [
+        421,
+        474
+      ],
+      "anchorAnatomy": "Same planted silhouette as left palm moves into the strongest brace",
+      "crownRow": 29,
+      "crownToAnchorCss": 137.95,
+      "originIsFloor": true
+    },
+    {
+      "frame": 4,
+      "sourceBounds": [
+        209,
+        10,
+        514,
+        472
+      ],
+      "anchor": [
+        411,
+        467
+      ],
+      "anchorAnatomy": "Near lead sole as left palm turns out at the start of the press",
+      "crownRow": 30,
+      "crownToAnchorCss": 135.47,
+      "originIsFloor": true
+    },
+    {
+      "frame": 5,
+      "sourceBounds": [
+        209,
+        10,
+        520,
+        471
+      ],
+      "anchor": [
+        411,
+        467
+      ],
+      "anchorAnatomy": "Near lead sole stays grounded while left forearm opens",
+      "crownRow": 30,
+      "crownToAnchorCss": 135.47,
+      "originIsFloor": true
+    },
+    {
+      "frame": 6,
+      "sourceBounds": [
+        209,
+        12,
+        530,
+        472
+      ],
+      "anchor": [
+        411,
+        468
+      ],
+      "anchorAnatomy": "Same diagonal lead sole in the broad active gesture",
+      "crownRow": 31,
+      "crownToAnchorCss": 135.47,
+      "originIsFloor": true
+    },
+    {
+      "frame": 7,
+      "sourceBounds": [
+        201,
+        6,
+        542,
+        474
+      ],
+      "anchor": [
+        395,
+        464
+      ],
+      "anchorAnatomy": "Same near forward diagonal boot while broad left palm begins follow-through",
+      "crownRow": 26,
+      "crownToAnchorCss": 135.78,
+      "originIsFloor": true
+    },
+    {
+      "frame": 8,
+      "sourceBounds": [
+        209,
+        12,
+        517,
+        472
+      ],
+      "anchor": [
+        411,
+        468
+      ],
+      "anchorAnatomy": "Same lead knee/sole during the last phase of the press",
+      "crownRow": 31,
+      "crownToAnchorCss": 135.47,
+      "originIsFloor": true
+    },
+    {
+      "frame": 9,
+      "sourceBounds": [
+        205,
+        6,
+        504,
+        474
+      ],
+      "anchor": [
+        395,
+        464
+      ],
+      "anchorAnatomy": "Same planted forward boot as arm returns with fingers relaxing",
+      "crownRow": 26,
+      "crownToAnchorCss": 135.78,
+      "originIsFloor": true
+    },
+    {
+      "frame": 10,
+      "sourceBounds": [
+        208,
+        6,
+        493,
+        474
+      ],
+      "anchor": [
+        395,
+        464
+      ],
+      "anchorAnatomy": "Same sole with left elbow drawn back and cloak settling behind the turn",
+      "crownRow": 26,
+      "crownToAnchorCss": 135.78,
+      "originIsFloor": true
+    },
+    {
+      "frame": 11,
+      "sourceBounds": [
+        212,
+        6,
+        494,
+        474
+      ],
+      "anchor": [
+        395,
+        464
+      ],
+      "anchorAnatomy": "Original southeast stance with near forward planted sole unbroken",
+      "crownRow": 26,
+      "crownToAnchorCss": 135.78,
+      "originIsFloor": true
+    }
+  ],
+  "ordinaryStockVoidCollapse": {
+    "desktop": {
+      "trustedInput": true,
+      "activeCanvasTicks": 18,
+      "worldTimeSpanSeconds": 0.5446,
+      "firstObservedEnemyCount": 16,
+      "lastObservedEnemyCount": 12,
+      "specialDirection": 1,
+      "lastActualAim": 1,
+      "traceSha256": "6d01043243775439cab1b7f88ec298ae665e05b33726f97f8491c28dc65ca9e6",
+      "stockCandidateImagesBlocked": true
+    },
+    "portrait": {
+      "trustedInput": true,
+      "activeCanvasTicks": 17,
+      "worldTimeSpanSeconds": 0.528,
+      "firstObservedEnemyCount": 13,
+      "lastObservedEnemyCount": 9,
+      "specialDirection": 1,
+      "lastActualAim": 2,
+      "traceSha256": "799896cd1cd6d30d55b3e841eb14f2b2ed651004d41e611e1994e6acf2f4c2b3",
+      "stockCandidateImagesBlocked": true
+    }
+  },
+  "timingContract": {
+    "bodyVisualSeconds": 0.56,
+    "effectVisualSeconds": 1.65,
+    "sourceCels": 12,
+    "damageAndCooldown": "prior game behavior at activation, no request in art"
+  }
+}

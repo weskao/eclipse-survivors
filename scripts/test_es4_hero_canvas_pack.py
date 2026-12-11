@@ -31,6 +31,45 @@ class TestCanvasPagePacking(unittest.TestCase):
                 self.assertEqual(frame["provenance"], provenance)
                 self.assertEqual(image.crop((x, y, x + width, y + height)).tobytes(), tile.tobytes())
 
+    def test_four_cel_grid_keeps_exact_source_crops_anchors_and_order(self):
+        cells = [(Image.new("RGBA", (300 + i, 460 - i), (80, i, 125, 151)),
+                  [120, 450 - i], {"i": i}) for i in range(12)]
+        pages, decoded = arrange(cells, compact_grid=True)
+        self.assertEqual(len(pages), 3)
+        self.assertEqual(decoded, sum(im.width * im.height * 4 for im, _ in pages))
+        for pi, (page, frames) in enumerate(pages):
+            for fi, frame in enumerate(frames):
+                tile, anchor, provenance = cells[4 * pi + fi]
+                x, y, w, h = frame["rect"]
+                self.assertEqual(frame["anchor"], anchor)
+                self.assertEqual(frame["provenance"], provenance)
+                self.assertEqual(frame["page"], pi)
+                self.assertEqual(page.crop((x, y, x+w, y+h)).tobytes(), tile.tobytes())
+        with self.assertRaisesRegex(ValueError, "texture dimensions"):
+            arrange([(Image.new("RGBA", (640, 460)), [10, 15], {})] * 4, compact_grid=True)
+
+    def test_six_cel_pages_keep_every_crop_and_anchor_exact_without_relaxing_limits(self):
+        tiles = [(Image.new("RGBA", (270 + i, 451 - i), (90, 40 + i, 70, 192)),
+                  [121, 410 - i], {"original": i}) for i in range(12)]
+        pages, decoded = arrange(tiles, compact_grid=True, compact_columns=3)
+        self.assertEqual([len(frames) for _, frames in pages], [6, 6])
+        self.assertEqual(decoded, sum(im.width * im.height * 4 for im, _ in pages))
+        for page_index, (im, frames) in enumerate(pages):
+            for local_index, frame in enumerate(frames):
+                local, anchor, provenance = tiles[6 * page_index + local_index]
+                x, y, w, h = frame["rect"]
+                self.assertEqual(frame["page"], page_index)
+                self.assertEqual(frame["anchor"], anchor)
+                self.assertEqual(frame["provenance"], provenance)
+                self.assertEqual(im.crop((x, y, x + w, y + h)).tobytes(), local.tobytes())
+        with self.assertRaisesRegex(ValueError, "compact columns"):
+            arrange(tiles, compact_columns=3)
+        with self.assertRaisesRegex(ValueError, "compact columns"):
+            arrange(tiles, compact_grid=True, compact_columns=4)
+        with self.assertRaisesRegex(ValueError, "texture dimensions"):
+            arrange([(Image.new("RGBA", (425, 400)), [10, 15], {})] * 6,
+                    compact_grid=True, compact_columns=3)
+
     def test_tighter_page_keeps_a_two_pixel_transparent_gap_without_changing_art(self):
         image = Image.new("RGBA", (12, 19), (80, 60, 125, 151))
         tiles = [(image, [5, 17], {})] * 2
@@ -142,3 +181,23 @@ class TestCanvasPagePacking(unittest.TestCase):
                 pack({"heroId": "crimson-paladin", "pose": "run", "direction": 2,
                       "scale": .2, "frames": [{} for _ in range(9)]}, output, "does-not-run")
             self.assertFalse(output.exists())
+
+
+class TestExplicitRunPageLayout(unittest.TestCase):
+    def test_explicit_unrotated_page_pairs_keep_rgba_and_local_anchors(self):
+        tiles = [(Image.new('RGBA', (30+i, 42-i), (16,i,80,111)), [10+i,22], {'index':i})
+                 for i in range(4)]
+        layout = [{'frames':[0,3],'axis':'vertical'}, {'frames':[1,2],'axis':'horizontal'}]
+        sheets, bytes_used = arrange(tiles, 2, layout=layout)
+        self.assertEqual(bytes_used, sum(page.width*page.height*4 for page, _ in sheets))
+        for spec, (page, frames) in zip(layout, sheets):
+            for i, frame in zip(spec['frames'], frames):
+                x,y,w,h = frame['rect']
+                native, anchor, provenance = tiles[i]
+                self.assertEqual((w,h), native.size)
+                self.assertEqual(frame['anchor'], anchor)
+                self.assertEqual(frame['provenance'], provenance)
+                self.assertEqual(page.crop((x,y,x+w,y+h)).tobytes(), native.tobytes())
+        self.assertEqual([f['rect'][0] for f in sheets[0][1]], [2,2])
+        with self.assertRaisesRegex(ValueError, 'each frame exactly once'):
+            arrange(tiles, 2, layout=[{'frames':[0,0],'axis':'vertical'},{'frames':[1,2],'axis':'horizontal'}])

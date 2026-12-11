@@ -1,0 +1,394 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "shadowblade",
+  "pose": "q",
+  "direction": 5,
+  "scale": 0.283,
+  "canonicalBattleArtSHA256": "31d59cd698560cda6a3913b58b8ae6e0ffb9cf99043028b77a7d8b68cca94a45",
+  "decodedRGBABytes": 7775904,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 713,
+      "height": 940,
+      "sha256": "ed4ee1963679d48a28538b3c12ba5145a57c038e43cdb59f739a06d90d8fe201"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 696,
+      "height": 931,
+      "sha256": "ed7c2c9022c37a96f08e3f9367a56da19b95d7474af8289eb26cbeb4ba8374c0"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 670,
+      "height": 934,
+      "sha256": "9f444f79c9063d5c3c437aad400a42e8a63365eb54664b6c21b0806147948430"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        325,
+        473
+      ],
+      "anchor": [
+        134.0,
+        472
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-nw-q-prep-0-5-with-exterior-alpha.png",
+        "sourceSHA256": "8201a2ebd1280b13ae924b048cd960b3c5831f5a0a858ca19a219f079a3ee963",
+        "sourceCell": [
+          0,
+          0,
+          520,
+          520
+        ],
+        "sourceCrop": [
+          111,
+          15,
+          325,
+          473
+        ],
+        "paintedSHA256": "f749be17c19968b0d5dba4567a22069d7d7d93b8cc3f78506a2dad4e415c70ed"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        329,
+        2,
+        335,
+        468
+      ],
+      "anchor": [
+        137.0,
+        468
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-nw-q-prep-0-5-with-exterior-alpha.png",
+        "sourceSHA256": "8201a2ebd1280b13ae924b048cd960b3c5831f5a0a858ca19a219f079a3ee963",
+        "sourceCell": [
+          520,
+          0,
+          512,
+          520
+        ],
+        "sourceCrop": [
+          622,
+          20,
+          335,
+          468
+        ],
+        "paintedSHA256": "0c4d491c9cd0c4398ea292f1ccf207633950746cf28c875664a0308a1ca6c367"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        2,
+        477,
+        327,
+        461
+      ],
+      "anchor": [
+        125.0,
+        461
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-nw-q-prep-0-5-with-exterior-alpha.png",
+        "sourceSHA256": "8201a2ebd1280b13ae924b048cd960b3c5831f5a0a858ca19a219f079a3ee963",
+        "sourceCell": [
+          1032,
+          0,
+          520,
+          520
+        ],
+        "sourceCrop": [
+          1148,
+          27,
+          327,
+          461
+        ],
+        "paintedSHA256": "442f35135f404478dabff37bb5b8f6201900558a721dcb67b6185f70629f7772"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        331,
+        477,
+        380,
+        461
+      ],
+      "anchor": [
+        169.0,
+        461
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-nw-q-prep-0-5-with-exterior-alpha.png",
+        "sourceSHA256": "8201a2ebd1280b13ae924b048cd960b3c5831f5a0a858ca19a219f079a3ee963",
+        "sourceCell": [
+          0,
+          520,
+          520,
+          520
+        ],
+        "sourceCrop": [
+          79,
+          544,
+          380,
+          461
+        ],
+        "paintedSHA256": "97a7a3822f06074da98ecefe03df35067ab742304d73119f2d1357b3637ef7e5"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        343,
+        457
+      ],
+      "anchor": [
+        144.0,
+        457
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-nw-q-prep-0-5-with-exterior-alpha.png",
+        "sourceSHA256": "8201a2ebd1280b13ae924b048cd960b3c5831f5a0a858ca19a219f079a3ee963",
+        "sourceCell": [
+          520,
+          520,
+          512,
+          520
+        ],
+        "sourceCrop": [
+          617,
+          548,
+          343,
+          457
+        ],
+        "paintedSHA256": "201d20ac0c9c3ee43a3d95f2d443c5f101fa63d063ab76d18621e365bbb8abdf"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        347,
+        2,
+        341,
+        457
+      ],
+      "anchor": [
+        142.5,
+        457
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-nw-q-prep-0-5-with-exterior-alpha.png",
+        "sourceSHA256": "8201a2ebd1280b13ae924b048cd960b3c5831f5a0a858ca19a219f079a3ee963",
+        "sourceCell": [
+          1032,
+          520,
+          520,
+          520
+        ],
+        "sourceCrop": [
+          1132,
+          548,
+          341,
+          457
+        ],
+        "paintedSHA256": "4bc3694d6376087d994d552240f2f5cc7955883cda94087e60f37cb33c41af6c"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        461,
+        350,
+        468
+      ],
+      "anchor": [
+        157.0,
+        468
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-nw-q-recovery-6-11-with-exterior-alpha.png",
+        "sourceSHA256": "a4cc9cca4f68dec7aaf8918e20aa417f930275e4acd7d65002fa02cd0749bb06",
+        "sourceCell": [
+          0,
+          0,
+          520,
+          520
+        ],
+        "sourceCrop": [
+          88,
+          20,
+          350,
+          468
+        ],
+        "paintedSHA256": "018b7bc6c62c64dbe37d6b1483483b370d45773a654c7edca9bc0bb783e845ca"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        354,
+        461,
+        340,
+        466
+      ],
+      "anchor": [
+        140.0,
+        465
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-nw-q-recovery-6-11-with-exterior-alpha.png",
+        "sourceSHA256": "a4cc9cca4f68dec7aaf8918e20aa417f930275e4acd7d65002fa02cd0749bb06",
+        "sourceCell": [
+          520,
+          0,
+          512,
+          520
+        ],
+        "sourceCrop": [
+          618,
+          22,
+          340,
+          466
+        ],
+        "paintedSHA256": "ced9d83541cee5235b45f8b08f109f11cfcf83dd820e05e0b90b65711e29d688"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        334,
+        463
+      ],
+      "anchor": [
+        130.5,
+        463
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-nw-q-recovery-6-11-with-exterior-alpha.png",
+        "sourceSHA256": "a4cc9cca4f68dec7aaf8918e20aa417f930275e4acd7d65002fa02cd0749bb06",
+        "sourceCell": [
+          1032,
+          0,
+          520,
+          520
+        ],
+        "sourceCrop": [
+          1140,
+          24,
+          334,
+          463
+        ],
+        "paintedSHA256": "33e0637d2d3ec38ae6695207c0a4a6bd7d8aa2c06e8b042c4ce38a230cbf2a6c"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        338,
+        2,
+        330,
+        463
+      ],
+      "anchor": [
+        119.0,
+        463
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-nw-q-recovery-6-11-with-exterior-alpha.png",
+        "sourceSHA256": "a4cc9cca4f68dec7aaf8918e20aa417f930275e4acd7d65002fa02cd0749bb06",
+        "sourceCell": [
+          0,
+          520,
+          520,
+          520
+        ],
+        "sourceCrop": [
+          127,
+          539,
+          330,
+          463
+        ],
+        "paintedSHA256": "3e8b7b65dadd9efac396501bb8bb6cb926e423914c243f565f385ad7674bd530"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        467,
+        323,
+        462
+      ],
+      "anchor": [
+        115.5,
+        462
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-nw-q-recovery-6-11-with-exterior-alpha.png",
+        "sourceSHA256": "a4cc9cca4f68dec7aaf8918e20aa417f930275e4acd7d65002fa02cd0749bb06",
+        "sourceCell": [
+          520,
+          520,
+          512,
+          520
+        ],
+        "sourceCrop": [
+          644,
+          540,
+          323,
+          462
+        ],
+        "paintedSHA256": "944a8873238e838414d8a2654c3df8a60d81becd1176d5b7cf1a9a4cda889f02"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        327,
+        467,
+        317,
+        465
+      ],
+      "anchor": [
+        114.0,
+        465
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-nw-q-recovery-6-11-with-exterior-alpha.png",
+        "sourceSHA256": "a4cc9cca4f68dec7aaf8918e20aa417f930275e4acd7d65002fa02cd0749bb06",
+        "sourceCell": [
+          1032,
+          520,
+          520,
+          520
+        ],
+        "sourceCrop": [
+          1159,
+          539,
+          317,
+          465
+        ],
+        "paintedSHA256": "1e3d0cbfea1422bba6fddaf1d58512cef63d616c7ebcac16bb6d6e963bfb69d3"
+      }
+    }
+  ]
+}

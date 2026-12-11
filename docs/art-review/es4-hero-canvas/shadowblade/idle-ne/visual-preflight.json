@@ -1,0 +1,185 @@
+{
+  "sourceSHA256": "eb5ecc448b9ddbc6a7c725b552df372d5e84fc573d058dfa9a70257b5961a4c3",
+  "size": [
+    1774,
+    887
+  ],
+  "alpha": [
+    0,
+    255
+  ],
+  "frames": [
+    {
+      "frame": 0,
+      "alphaBox": [
+        58,
+        7,
+        406,
+        428
+      ],
+      "safeMargin": 7,
+      "majorComponents": 1,
+      "area": 68774,
+      "bootBand": [
+        185,
+        354
+      ],
+      "rgbaSHA256": "9be005af889f236dc2fb391e4736a7641489362fb868bf7c2907cbea79112a55",
+      "groundAnchor": [
+        269.5,
+        428
+      ]
+    },
+    {
+      "frame": 1,
+      "alphaBox": [
+        58,
+        7,
+        407,
+        427
+      ],
+      "safeMargin": 7,
+      "majorComponents": 1,
+      "area": 68950,
+      "bootBand": [
+        185,
+        355
+      ],
+      "rgbaSHA256": "45e911ef9c1fb5d96aeecfc72565e51e7574f1e2e7f238af076927d9a7dd08f7",
+      "groundAnchor": [
+        270,
+        427
+      ]
+    },
+    {
+      "frame": 2,
+      "alphaBox": [
+        52,
+        7,
+        406,
+        427
+      ],
+      "safeMargin": 7,
+      "majorComponents": 1,
+      "area": 69743,
+      "bootBand": [
+        185,
+        354
+      ],
+      "rgbaSHA256": "3d557d18639580391f4892cbf350dfc8133304c49c2bb755c7b93f0cd4c1775e",
+      "groundAnchor": [
+        269.5,
+        427
+      ]
+    },
+    {
+      "frame": 3,
+      "alphaBox": [
+        47,
+        6,
+        407,
+        427
+      ],
+      "safeMargin": 6,
+      "majorComponents": 1,
+      "area": 70946,
+      "bootBand": [
+        187,
+        355
+      ],
+      "rgbaSHA256": "b2fcbf6bce939d8194bf1e97b5c542959b3b9efb6a4f09771e3334477163f293",
+      "groundAnchor": [
+        271,
+        427
+      ]
+    },
+    {
+      "frame": 4,
+      "alphaBox": [
+        48,
+        8,
+        406,
+        428
+      ],
+      "safeMargin": 8,
+      "majorComponents": 1,
+      "area": 71335,
+      "bootBand": [
+        186,
+        355
+      ],
+      "rgbaSHA256": "2a7480268a3bafb864794e269f00027b9ac432bad01db0a0b5e8f7c040180aae",
+      "groundAnchor": [
+        270.5,
+        428
+      ]
+    },
+    {
+      "frame": 5,
+      "alphaBox": [
+        59,
+        10,
+        407,
+        428
+      ],
+      "safeMargin": 10,
+      "majorComponents": 1,
+      "area": 69370,
+      "bootBand": [
+        185,
+        356
+      ],
+      "rgbaSHA256": "33e81ad834e2f7454c648c1764d60ffe319bb7f85989fcaab9c5119bc97bb5c3",
+      "groundAnchor": [
+        270.5,
+        428
+      ]
+    },
+    {
+      "frame": 6,
+      "alphaBox": [
+        59,
+        11,
+        406,
+        428
+      ],
+      "safeMargin": 11,
+      "majorComponents": 1,
+      "area": 68613,
+      "bootBand": [
+        185,
+        354
+      ],
+      "rgbaSHA256": "c27ff4bd042daa41850fe0203d73b08018d7f4b1e7433746b0ea9d24b61fb631",
+      "groundAnchor": [
+        269.5,
+        428
+      ]
+    },
+    {
+      "frame": 7,
+      "alphaBox": [
+        62,
+        11,
+        407,
+        428
+      ],
+      "safeMargin": 11,
+      "majorComponents": 1,
+      "area": 68388,
+      "bootBand": [
+        186,
+        355
+      ],
+      "rgbaSHA256": "9174733c379d6f50b8f029503598fac879ebe6ba7ff28b7eddd6351718f57879",
+      "groundAnchor": [
+        270.5,
+        428
+      ]
+    }
+  ],
+  "canonicalBattleArtSHA256": "31d59cd698560cda6a3913b58b8ae6e0ffb9cf99043028b77a7d8b68cca94a45",
+  "scale": 0.313,
+  "rawSource": "docs/art-review/es4-hero-canvas/shadowblade/idle-ne/sources/shadowblade-ne-idle-original.png",
+  "externalAlphaPadding": 4
+}

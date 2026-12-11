@@ -1,0 +1,369 @@
+{
+  "canonicalStockFile": "src/assets/wizard.webp",
+  "canonicalStockSHA256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+  "authoritativeCandidates": {
+    "idle-s": {
+      "manifestSHA256": "b65f722a5c838910454614ad1fed74b75d17402e45bedf2026c21bc5141f2dff",
+      "nativeFacing": 2,
+      "referencePose": "idle"
+    },
+    "hurt-s": {
+      "manifestSHA256": "aef3d349d4d63cb22a2c4d73fb8477f4c58bd8b09f89c66c0342ef7e7750bbed",
+      "nativeFacing": 2,
+      "referencePose": "hurt"
+    },
+    "basic-s": {
+      "manifestSHA256": "a95808673dff14b39b2d5f44706312005948750b717d9362f5de208490fbe4c1",
+      "nativeFacing": 2,
+      "referencePose": "basic"
+    }
+  },
+  "referencePose": "Canonical-bound exact South Wizard art; existing SE and E Q only as motion references",
+  "uniformScale": 0.292,
+  "nativePixelsPerCssPixel": 3.4246575342465757,
+  "frames": [
+    {
+      "frame": 0,
+      "sourceBounds": [
+        203,
+        5,
+        567,
+        499
+      ],
+      "anchor": [
+        402,
+        493
+      ],
+      "anchorAnatomy": "Measured median from two front toe contacts; off hand is in the original South neutral position",
+      "crownRow": 14,
+      "crownToAnchorCss": 139.87,
+      "originIsFloor": true,
+      "visibleContact": "planted pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        389,
+        493
+      ],
+      "leftBoot": [
+        415,
+        493
+      ]
+    },
+    {
+      "frame": 1,
+      "sourceBounds": [
+        204,
+        5,
+        571,
+        499
+      ],
+      "anchor": [
+        402,
+        493
+      ],
+      "anchorAnatomy": "Feet do not move while the left shoulder and wrist begin loading",
+      "crownRow": 14,
+      "crownToAnchorCss": 139.87,
+      "originIsFloor": true,
+      "visibleContact": "planted pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        389,
+        493
+      ],
+      "leftBoot": [
+        415,
+        493
+      ]
+    },
+    {
+      "frame": 2,
+      "sourceBounds": [
+        203,
+        6,
+        573,
+        499
+      ],
+      "anchor": [
+        402,
+        493
+      ],
+      "anchorAnatomy": "Stable sole plane through preparation of the forward South palm",
+      "crownRow": 14,
+      "crownToAnchorCss": 139.87,
+      "originIsFloor": true,
+      "visibleContact": "planted pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        389,
+        493
+      ],
+      "leftBoot": [
+        415,
+        493
+      ]
+    },
+    {
+      "frame": 3,
+      "sourceBounds": [
+        204,
+        6,
+        573,
+        499
+      ],
+      "anchor": [
+        402,
+        493
+      ],
+      "anchorAnatomy": "Feet steady while the hand foreshortens toward screen-center-right",
+      "crownRow": 14,
+      "crownToAnchorCss": 139.87,
+      "originIsFloor": true,
+      "visibleContact": "planted pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        389,
+        493
+      ],
+      "leftBoot": [
+        415,
+        493
+      ]
+    },
+    {
+      "frame": 4,
+      "sourceBounds": [
+        188,
+        3,
+        576,
+        499
+      ],
+      "anchor": [
+        384,
+        496
+      ],
+      "anchorAnatomy": "Both feet planted while off-hand rotates into the full South press",
+      "crownRow": 10,
+      "crownToAnchorCss": 141.91,
+      "originIsFloor": true,
+      "visibleContact": "planted pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        370,
+        490
+      ],
+      "leftBoot": [
+        396,
+        498
+      ]
+    },
+    {
+      "frame": 5,
+      "sourceBounds": [
+        188,
+        4,
+        575,
+        499
+      ],
+      "anchor": [
+        384,
+        496
+      ],
+      "anchorAnatomy": "Same grounded boots; open fingers reach forward without a sideways yaw",
+      "crownRow": 10,
+      "crownToAnchorCss": 141.91,
+      "originIsFloor": true,
+      "visibleContact": "planted pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        370,
+        490
+      ],
+      "leftBoot": [
+        396,
+        498
+      ]
+    },
+    {
+      "frame": 6,
+      "sourceBounds": [
+        178,
+        4,
+        589,
+        499
+      ],
+      "anchor": [
+        384,
+        496
+      ],
+      "anchorAnatomy": "Maximum brief palm foreshortening with feet and anatomical right staff grip unchanged",
+      "crownRow": 10,
+      "crownToAnchorCss": 141.91,
+      "originIsFloor": true,
+      "visibleContact": "planted pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        370,
+        490
+      ],
+      "leftBoot": [
+        396,
+        498
+      ]
+    },
+    {
+      "frame": 7,
+      "sourceBounds": [
+        179,
+        4,
+        590,
+        499
+      ],
+      "anchor": [
+        384,
+        496
+      ],
+      "anchorAnatomy": "Original fixed toe plane through shoulder deceleration and cape follow-through",
+      "crownRow": 10,
+      "crownToAnchorCss": 141.91,
+      "originIsFloor": true,
+      "visibleContact": "planted pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        370,
+        490
+      ],
+      "leftBoot": [
+        396,
+        498
+      ]
+    },
+    {
+      "frame": 8,
+      "sourceBounds": [
+        197,
+        5,
+        570,
+        494
+      ],
+      "anchor": [
+        386,
+        491
+      ],
+      "anchorAnatomy": "Stable pair of visible toe contacts as far reach softens",
+      "crownRow": 14,
+      "crownToAnchorCss": 139.28,
+      "originIsFloor": true,
+      "visibleContact": "planted pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        374,
+        488
+      ],
+      "leftBoot": [
+        396,
+        492
+      ]
+    },
+    {
+      "frame": 9,
+      "sourceBounds": [
+        197,
+        5,
+        570,
+        494
+      ],
+      "anchor": [
+        386,
+        491
+      ],
+      "anchorAnatomy": "Same pair and shoulder line; right grip remains uninterrupted",
+      "crownRow": 14,
+      "crownToAnchorCss": 139.28,
+      "originIsFloor": true,
+      "visibleContact": "planted pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        374,
+        488
+      ],
+      "leftBoot": [
+        396,
+        492
+      ]
+    },
+    {
+      "frame": 10,
+      "sourceBounds": [
+        198,
+        8,
+        570,
+        494
+      ],
+      "anchor": [
+        386,
+        491
+      ],
+      "anchorAnatomy": "Settling left forearm drops while both boots keep the same contact",
+      "crownRow": 14,
+      "crownToAnchorCss": 139.28,
+      "originIsFloor": true,
+      "visibleContact": "planted pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        374,
+        488
+      ],
+      "leftBoot": [
+        396,
+        492
+      ]
+    },
+    {
+      "frame": 11,
+      "sourceBounds": [
+        199,
+        8,
+        570,
+        494
+      ],
+      "anchor": [
+        386,
+        491
+      ],
+      "anchorAnatomy": "Original South ready stance recovered with balanced low open palm",
+      "crownRow": 14,
+      "crownToAnchorCss": 139.28,
+      "originIsFloor": true,
+      "visibleContact": "planted pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        374,
+        488
+      ],
+      "leftBoot": [
+        396,
+        492
+      ]
+    }
+  ],
+  "timingReference": {
+    "stockWizardActivationDirection": 1,
+    "newCandidateDirection": 2,
+    "bodySeconds": 0.56,
+    "independentVfxSeconds": 1.65,
+    "ordinaryStockSeProfiles": {
+      "desktop": {
+        "sampledBodySpanSeconds": 0.5446,
+        "ticks": 18,
+        "stockTraceSHA256": "6d01043243775439cab1b7f88ec298ae665e05b33726f97f8491c28dc65ca9e6"
+      },
+      "portrait": {
+        "sampledBodySpanSeconds": 0.528,
+        "ticks": 17,
+        "stockTraceSHA256": "799896cd1cd6d30d55b3e841eb14f2b2ed651004d41e611e1994e6acf2f4c2b3"
+      }
+    },
+    "scope": "Exact Wizard action timing, not South candidate native-draw or damage proof."
+  }
+}

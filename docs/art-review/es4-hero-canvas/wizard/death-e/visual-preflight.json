@@ -1,0 +1,149 @@
+{
+  "canonicalStockFile": "src/assets/wizard.webp",
+  "canonicalStockSHA256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+  "ordinaryBattleReferenceProfiles": {
+    "desktop": "4133701ca5ffad4226919ff06f619a4856dcad7b8a7f22987a5ca1c7d4c23fca",
+    "portrait3x": "d4d190d072818038c7d57999794881182eeabcb010ed24b0ae387a2f72fd21f7"
+  },
+  "referencePose": "Committed Wizard hurt-e and run-e checked against stock canonical appearance; ordinary screenshots are stock Wizard movement reference, not native EAST death evidence.",
+  "uniformScale": 0.279,
+  "nativePixelsPerCssPixel": 3.584229390681003,
+  "frames": [
+    {
+      "frame": 0,
+      "sourceBounds": [
+        218,
+        14,
+        471,
+        505
+      ],
+      "anchor": [
+        391,
+        495
+      ],
+      "anchorAnatomy": "Near boot heel and sole plane; staff ferrule behind that plane does not own the anchor",
+      "crownRow": 52,
+      "crownToAnchorCss": 123.6,
+      "originIsFloor": true
+    },
+    {
+      "frame": 1,
+      "sourceBounds": [
+        201,
+        9,
+        500,
+        499
+      ],
+      "anchor": [
+        395,
+        495
+      ],
+      "anchorAnatomy": "Near rear boot supported as knees flex and left palm starts reaching",
+      "crownRow": 69,
+      "crownToAnchorCss": 118.85,
+      "originIsFloor": true
+    },
+    {
+      "frame": 2,
+      "sourceBounds": [
+        182,
+        12,
+        512,
+        500
+      ],
+      "anchor": [
+        396,
+        495
+      ],
+      "anchorAnatomy": "Continued near boot support as wrist and hood lower ahead",
+      "crownRow": 85,
+      "crownToAnchorCss": 114.39,
+      "originIsFloor": true
+    },
+    {
+      "frame": 3,
+      "sourceBounds": [
+        144,
+        21,
+        544,
+        500
+      ],
+      "anchor": [
+        398,
+        495
+      ],
+      "anchorAnatomy": "Near boot support retained while far left hand seeks ground",
+      "crownRow": 146,
+      "crownToAnchorCss": 97.37,
+      "originIsFloor": true
+    },
+    {
+      "frame": 4,
+      "sourceBounds": [
+        107,
+        15,
+        562,
+        483
+      ],
+      "anchor": [
+        376,
+        472
+      ],
+      "anchorAnatomy": "Near boot and falling shin: a planted bridge while far free palm bears weight",
+      "crownRow": 122,
+      "crownToAnchorCss": 97.65,
+      "originIsFloor": true
+    },
+    {
+      "frame": 5,
+      "sourceBounds": [
+        16,
+        35,
+        640,
+        497
+      ],
+      "anchor": [
+        420,
+        475
+      ],
+      "anchorAnatomy": "Grounded folded shin, newly bearing far hand, retained right grip",
+      "crownRow": 137,
+      "crownToAnchorCss": 94.3,
+      "originIsFloor": true
+    },
+    {
+      "frame": 6,
+      "sourceBounds": [
+        25,
+        34,
+        682,
+        479
+      ],
+      "anchor": [
+        421,
+        458
+      ],
+      "anchorAnatomy": "Common support through near knee and far forearm as chest continues to lower",
+      "crownRow": 157,
+      "crownToAnchorCss": 83.98,
+      "originIsFloor": true
+    },
+    {
+      "frame": 7,
+      "sourceBounds": [
+        9,
+        101,
+        709,
+        480
+      ],
+      "anchor": [
+        426,
+        452
+      ],
+      "anchorAnatomy": "Near folded shin and off forearm supporting final resting posture",
+      "crownRow": 264,
+      "crownToAnchorCss": 52.45,
+      "originIsFloor": true
+    }
+  ]
+}

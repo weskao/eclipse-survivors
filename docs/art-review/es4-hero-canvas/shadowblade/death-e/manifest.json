@@ -1,0 +1,268 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "shadowblade",
+  "pose": "death",
+  "direction": 0,
+  "scale": 0.229,
+  "canonicalBattleArtSHA256": "31d59cd698560cda6a3913b58b8ae6e0ffb9cf99043028b77a7d8b68cca94a45",
+  "decodedRGBABytes": 7440532,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 1004,
+      "height": 1013,
+      "sha256": "ecc6c6f99ec9db171826e0f777e1b7f4a4a6ca89a4f208b249886958780d83c8"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 1037,
+      "height": 813,
+      "sha256": "d64471befb9e660717782d6d570662373d3cd0241b34c4a9f999f5b96ad2a4c5"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        397,
+        576
+      ],
+      "anchor": [
+        247,
+        576
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-e-death-open-0-3-with-exterior-alpha.png",
+        "sourceSHA256": "636c62fc68bdaca3f1eebc2c5274046954e24ef0a39a77b246f543d06e979357",
+        "sourceCell": [
+          0,
+          0,
+          681,
+          608
+        ],
+        "sourceCrop": [
+          109,
+          15,
+          397,
+          576
+        ],
+        "paintedSHA256": "273e38589fd3e6819a3bd128102cced8a02a8eaf50faa4721234b3e840ac3e13"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        401,
+        2,
+        389,
+        540
+      ],
+      "anchor": [
+        240,
+        540
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-e-death-open-0-3-with-exterior-alpha.png",
+        "sourceSHA256": "636c62fc68bdaca3f1eebc2c5274046954e24ef0a39a77b246f543d06e979357",
+        "sourceCell": [
+          681,
+          0,
+          681,
+          608
+        ],
+        "sourceCrop": [
+          781,
+          50,
+          389,
+          540
+        ],
+        "paintedSHA256": "f77acb0d4731e1272ce4f458f4c4505bf8f714790ee91147c0d0fa75d7041ba7"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        2,
+        580,
+        469,
+        431
+      ],
+      "anchor": [
+        253,
+        431
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-e-death-open-0-3-with-exterior-alpha.png",
+        "sourceSHA256": "636c62fc68bdaca3f1eebc2c5274046954e24ef0a39a77b246f543d06e979357",
+        "sourceCell": [
+          0,
+          608,
+          681,
+          576
+        ],
+        "sourceCrop": [
+          110,
+          693,
+          469,
+          431
+        ],
+        "paintedSHA256": "1d6d98f65a22fba7cc1b53beea1f141b0b8802737ee0275afa187e040f07c942"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        473,
+        580,
+        529,
+        392
+      ],
+      "anchor": [
+        322,
+        392
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-e-death-open-0-3-with-exterior-alpha.png",
+        "sourceSHA256": "636c62fc68bdaca3f1eebc2c5274046954e24ef0a39a77b246f543d06e979357",
+        "sourceCell": [
+          681,
+          608,
+          681,
+          576
+        ],
+        "sourceCrop": [
+          725,
+          729,
+          529,
+          392
+        ],
+        "paintedSHA256": "135b1b8f409d73b9ebf7b1e5a4cc1c7b84e5a9dca1bec861263245a69a21e445"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        483,
+        433
+      ],
+      "anchor": [
+        282,
+        433
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-e-death-settle-4-7-with-exterior-alpha.png",
+        "sourceSHA256": "54a4f26bb54346170ab3ffb53d5e39212b071187960f3066d505024f314c92b9",
+        "sourceCell": [
+          0,
+          0,
+          681,
+          608
+        ],
+        "sourceCrop": [
+          93,
+          116,
+          483,
+          433
+        ],
+        "paintedSHA256": "53cd6b5e4179c769bd337c4fe027e71da0108e61c8858468db34fb4faecd9b78"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        487,
+        2,
+        514,
+        397
+      ],
+      "anchor": [
+        337,
+        396
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-e-death-settle-4-7-with-exterior-alpha.png",
+        "sourceSHA256": "54a4f26bb54346170ab3ffb53d5e39212b071187960f3066d505024f314c92b9",
+        "sourceCell": [
+          681,
+          0,
+          681,
+          608
+        ],
+        "sourceCrop": [
+          709,
+          152,
+          514,
+          397
+        ],
+        "paintedSHA256": "391c4694187a471ec689b97d87a23d5f408d33586e6853bf74046027eab1e8f7"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        437,
+        511,
+        374
+      ],
+      "anchor": [
+        295,
+        373
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-e-death-settle-4-7-with-exterior-alpha.png",
+        "sourceSHA256": "54a4f26bb54346170ab3ffb53d5e39212b071187960f3066d505024f314c92b9",
+        "sourceCell": [
+          0,
+          608,
+          681,
+          576
+        ],
+        "sourceCrop": [
+          73,
+          733,
+          511,
+          374
+        ],
+        "paintedSHA256": "073819e567cb86a362bc1c2af240c7892ff9c3b16969b91207d767cc8ddc3adb"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        515,
+        437,
+        520,
+        307
+      ],
+      "anchor": [
+        329,
+        307
+      ],
+      "provenance": {
+        "sourceFile": "shadowblade-e-death-settle-4-7-with-exterior-alpha.png",
+        "sourceSHA256": "54a4f26bb54346170ab3ffb53d5e39212b071187960f3066d505024f314c92b9",
+        "sourceCell": [
+          681,
+          608,
+          681,
+          576
+        ],
+        "sourceCrop": [
+          707,
+          803,
+          520,
+          307
+        ],
+        "paintedSHA256": "74212b89d2a9289e2149fafb6139126a63be9dd2b52c0745071d327f54fe3df0"
+      }
+    }
+  ]
+}

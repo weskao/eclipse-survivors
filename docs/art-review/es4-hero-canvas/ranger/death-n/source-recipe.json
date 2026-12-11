@@ -1,0 +1,125 @@
+{
+  "heroId": "ranger",
+  "pose": "death",
+  "direction": 6,
+  "scale": 0.229,
+  "referenceSha256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/ranger/death-n/sources/ranger-n-collapse-kneel-original.png",
+      "sha256": "72c03be559d6f5573948a98995aa6b746c6a34f92930c70f136888d254745d0e"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/ranger/death-n/sources/ranger-n-collapse-rest-original.png",
+      "sha256": "e1163e5aece5af2430480abd5e910fe8c0505818b41f67ffc122d6779af5e101"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        599,
+        656
+      ],
+      "anchor": [
+        316,
+        630
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        599,
+        0,
+        600,
+        656
+      ],
+      "anchor": [
+        326,
+        630
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        656,
+        599,
+        656
+      ],
+      "anchor": [
+        285,
+        570
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        599,
+        656,
+        600,
+        656
+      ],
+      "anchor": [
+        264,
+        571
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        624,
+        657
+      ],
+      "anchor": [
+        257,
+        577
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        624,
+        0,
+        688,
+        657
+      ],
+      "anchor": [
+        251,
+        596
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        657,
+        624,
+        542
+      ],
+      "anchor": [
+        314,
+        478
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        624,
+        657,
+        688,
+        542
+      ],
+      "anchor": [
+        357,
+        481
+      ]
+    }
+  ],
+  "outerAlphaFloor": 8,
+  "pageGutter": 2
+}

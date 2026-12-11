@@ -1,0 +1,222 @@
+{
+  "canonicalBattleArtSHA256": "31d59cd698560cda6a3913b58b8ae6e0ffb9cf99043028b77a7d8b68cca94a45",
+  "scale": 0.283,
+  "frames": [
+    {
+      "ordinal": 0,
+      "raw": "shadowblade-ne-q-prep-0-5-original.png",
+      "rawSHA256": "3c849ba4ca59c4e37ff6b1a0aa19ebfc4ab09036f996dc7cb20ba8dc08778ee2",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        0,
+        0,
+        520,
+        512
+      ],
+      "anchor": [
+        286.5,
+        480
+      ],
+      "minSafeGap": 13
+    },
+    {
+      "ordinal": 1,
+      "raw": "shadowblade-ne-q-prep-0-5-original.png",
+      "rawSHA256": "3c849ba4ca59c4e37ff6b1a0aa19ebfc4ab09036f996dc7cb20ba8dc08778ee2",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        520,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        277.5,
+        480
+      ],
+      "minSafeGap": 20
+    },
+    {
+      "ordinal": 2,
+      "raw": "shadowblade-ne-q-prep-0-5-original.png",
+      "rawSHA256": "3c849ba4ca59c4e37ff6b1a0aa19ebfc4ab09036f996dc7cb20ba8dc08778ee2",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        1032,
+        0,
+        520,
+        512
+      ],
+      "anchor": [
+        270.0,
+        480
+      ],
+      "minSafeGap": 31
+    },
+    {
+      "ordinal": 3,
+      "raw": "shadowblade-ne-q-prep-0-5-original.png",
+      "rawSHA256": "3c849ba4ca59c4e37ff6b1a0aa19ebfc4ab09036f996dc7cb20ba8dc08778ee2",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        0,
+        512,
+        520,
+        528
+      ],
+      "anchor": [
+        277.0,
+        480
+      ],
+      "minSafeGap": 35
+    },
+    {
+      "ordinal": 4,
+      "raw": "shadowblade-ne-q-prep-0-5-original.png",
+      "rawSHA256": "3c849ba4ca59c4e37ff6b1a0aa19ebfc4ab09036f996dc7cb20ba8dc08778ee2",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        520,
+        512,
+        512,
+        528
+      ],
+      "anchor": [
+        270.5,
+        480
+      ],
+      "minSafeGap": 34
+    },
+    {
+      "ordinal": 5,
+      "raw": "shadowblade-ne-q-prep-0-5-original.png",
+      "rawSHA256": "3c849ba4ca59c4e37ff6b1a0aa19ebfc4ab09036f996dc7cb20ba8dc08778ee2",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        1032,
+        512,
+        520,
+        528
+      ],
+      "anchor": [
+        276.0,
+        480
+      ],
+      "minSafeGap": 22
+    },
+    {
+      "ordinal": 6,
+      "raw": "shadowblade-ne-q-recovery-6-11-original.png",
+      "rawSHA256": "7d07718da25ed695d1f1db9e12c9603aec2e7d2f896fdbe192d6bbd78b2c5535",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        0,
+        0,
+        520,
+        512
+      ],
+      "anchor": [
+        286.0,
+        481
+      ],
+      "minSafeGap": 16
+    },
+    {
+      "ordinal": 7,
+      "raw": "shadowblade-ne-q-recovery-6-11-original.png",
+      "rawSHA256": "7d07718da25ed695d1f1db9e12c9603aec2e7d2f896fdbe192d6bbd78b2c5535",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        520,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        278.0,
+        481
+      ],
+      "minSafeGap": 16
+    },
+    {
+      "ordinal": 8,
+      "raw": "shadowblade-ne-q-recovery-6-11-original.png",
+      "rawSHA256": "7d07718da25ed695d1f1db9e12c9603aec2e7d2f896fdbe192d6bbd78b2c5535",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        1032,
+        0,
+        520,
+        512
+      ],
+      "anchor": [
+        279.0,
+        481
+      ],
+      "minSafeGap": 19
+    },
+    {
+      "ordinal": 9,
+      "raw": "shadowblade-ne-q-recovery-6-11-original.png",
+      "rawSHA256": "7d07718da25ed695d1f1db9e12c9603aec2e7d2f896fdbe192d6bbd78b2c5535",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        0,
+        512,
+        520,
+        528
+      ],
+      "anchor": [
+        286.0,
+        482
+      ],
+      "minSafeGap": 21
+    },
+    {
+      "ordinal": 10,
+      "raw": "shadowblade-ne-q-recovery-6-11-original.png",
+      "rawSHA256": "7d07718da25ed695d1f1db9e12c9603aec2e7d2f896fdbe192d6bbd78b2c5535",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        520,
+        512,
+        512,
+        528
+      ],
+      "anchor": [
+        279.5,
+        482
+      ],
+      "minSafeGap": 19
+    },
+    {
+      "ordinal": 11,
+      "raw": "shadowblade-ne-q-recovery-6-11-original.png",
+      "rawSHA256": "7d07718da25ed695d1f1db9e12c9603aec2e7d2f896fdbe192d6bbd78b2c5535",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        1032,
+        512,
+        520,
+        528
+      ],
+      "anchor": [
+        280.5,
+        482
+      ],
+      "minSafeGap": 18
+    }
+  ]
+}

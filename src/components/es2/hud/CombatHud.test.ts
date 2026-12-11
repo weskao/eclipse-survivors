@@ -6,7 +6,7 @@ import { RELICS, RELIC_RARITY_LABELS } from '../../../game/content/relics/catalo
 import { relicArtUrl } from '../../../game/relic-art'
 import { createMetaState } from '../../../game/content/meta/state'
 import { emptyProfile } from '../../../meta/profile'
-import { t } from '../../../i18n'
+import { getLocale, setLocale, t } from '../../../i18n'
 import Es2Archive from '../menu/Es2Archive.vue'
 import CombatHud from './CombatHud.vue'
 
@@ -286,6 +286,50 @@ describe('ES2 combat HUD', () => {
     } finally {
       focusVisible.mockRestore()
     }
+  })
+
+  it('shows equipped weapon effects, owned-rank values and rarity on hover and touch pin', async () => {
+    const weapon = { id: 'weapons:blood-scythe', icon: '☽', title: 'Blood Scythe', rarity: 'rare',
+      description: '近距離範圍揮斬，吸取少量生命。', level: 2, maxLevel: 5, cooldown: .6,
+      cooldownPct: 30, evolved: false, iconSrc: '/blood-scythe.webp' } as const
+    const { wrapper, pause } = render({ hud: { ...equipped, skills: [weapon] } })
+    const button = wrapper.get('[data-es2-skill]')
+    await button.trigger('pointerenter', { pointerType: 'touch' })
+    expect(wrapper.find('[data-es2-equipment-detail]').exists()).toBe(false)
+    await button.trigger('pointerenter', { pointerType: 'mouse' })
+    const detail = wrapper.get('[data-es2-equipment-detail]')
+    expect(detail.attributes('role')).toBe('tooltip')
+    expect(detail.get('img').attributes('src')).toBe('/blood-scythe.webp')
+    expect(detail.get('.es2-hud__rarity--rare').text()).toBe(t('稀有'))
+    expect(detail.text()).toContain(t(weapon.description))
+    expect(detail.text()).toContain('Lv.2/5')
+    expect(detail.text()).toContain(t('冷卻 {seconds} 秒', { seconds: '0.6' }))
+    const stats = () => Object.fromEntries(wrapper.findAll('dl > div').map(row => [row.get('dt').text(), row.get('dd').text()]))
+    expect(stats()).toMatchObject({ [t('技能傷害倍率')]: '138%', [t('技能作用範圍')]: '160', [t('吸血上限')]: '7', [t('技能冷卻時間')]: '1.46s' })
+    await button.trigger('pointerleave', { pointerType: 'mouse' })
+    expect(wrapper.find('[data-es2-equipment-detail]').exists()).toBe(false)
+    await button.trigger('click')
+    expect(wrapper.get('[data-es2-equipment-detail]').attributes('data-pinned')).toBe('true')
+    await wrapper.setProps({ hud: { ...equipped, skills: [{ ...weapon, level: 5, cooldown: 0 }] } })
+    expect(wrapper.get('[data-es2-equipment-detail]').text()).toContain('Lv.5/5')
+    expect(stats()[t('技能傷害倍率')]).toBe('201%')
+    expect(pause).not.toHaveBeenCalled()
+  })
+
+  it('localizes the detail, and never fabricates unknown weapon stats', async () => {
+    const locale = getLocale()
+    setLocale('en')
+    try {
+      const skill = { ...equipped.skills[0]!, id: 'host:unknown', description: 'Host-supplied description', baseCooldown: 2 }
+      const { wrapper } = render({ hud: { ...equipped, skills: [skill] } })
+      const button = wrapper.get('[data-es2-skill]')
+      await button.trigger('click')
+      const panel = wrapper.get('[data-es2-equipment-detail]')
+      expect(panel.text()).toContain(skill.description)
+      expect(panel.get('dl').attributes('aria-label')).toBe('Current-rank base stats')
+      expect(panel.findAll('dt').map(node => node.text())).toEqual(['Skill cooldown'])
+      expect(panel.get('dd').text()).toBe('2s')
+    } finally { setLocale(locale) }
   })
 
   it('opens relic details on tap, keeps them through pointer exit, and clears them without pausing combat', async () => {

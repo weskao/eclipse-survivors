@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "crimson-paladin",
+  "pose": "victory",
+  "direction": 1,
+  "scale": 0.254,
+  "canonicalBattleArtSHA256": "cadbe2a37e42ab4f24fd8e43511f4992244528ca19ed7cc485f8bca204600588",
+  "decodedRGBABytes": 5918124,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 732,
+      "height": 495,
+      "sha256": "4e82a09a7f0ffff5cd529196c8c8cdf1bae1a32e62a48ba01415b1a6eeb63651"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 731,
+      "height": 506,
+      "sha256": "ccca5f376dee9e0ff1ef6cbfff5f0ee1903e48f9b14490af64cb65c230eeb02c"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 763,
+      "height": 500,
+      "sha256": "3e4728b24303575e0974fbd55ad9730f0966113af751a41a01a6b975da99b6b0"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 739,
+      "height": 495,
+      "sha256": "25f4e2d24031ca6ebf2ee5baef4d52a46e0cc14a6f8a9f92878ae9e01cd8e804"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        371,
+        486
+      ],
+      "anchor": [
+        177,
+        484
+      ],
+      "provenance": {
+        "sourceFile": "paladin-se-victory-cels-0-3-native.png",
+        "sourceSHA256": "ac17d7dd281159e3496cea5c38f4f3bd20ceda38cbce84f9e84d226714d52fd0",
+        "sourceCell": [
+          0,
+          0,
+          600,
+          600
+        ],
+        "sourceCrop": [
+          143,
+          67,
+          371,
+          486
+        ],
+        "paintedSHA256": "8d225e017a7476d9541f130c644fe67d61c545b355de62bc118ae8c5d611c523"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        375,
+        2,
+        355,
+        491
+      ],
+      "anchor": [
+        180,
+        489
+      ],
+      "provenance": {
+        "sourceFile": "paladin-se-victory-cels-0-3-native.png",
+        "sourceSHA256": "ac17d7dd281159e3496cea5c38f4f3bd20ceda38cbce84f9e84d226714d52fd0",
+        "sourceCell": [
+          600,
+          0,
+          600,
+          600
+        ],
+        "sourceCrop": [
+          740,
+          62,
+          355,
+          491
+        ],
+        "paintedSHA256": "5d40cbe687d4b9aa7acf3016f83c1dfc9de3b0c2697f57236541803e823693e8"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        368,
+        502
+      ],
+      "anchor": [
+        197,
+        501
+      ],
+      "provenance": {
+        "sourceFile": "paladin-se-victory-cels-0-3-native.png",
+        "sourceSHA256": "ac17d7dd281159e3496cea5c38f4f3bd20ceda38cbce84f9e84d226714d52fd0",
+        "sourceCell": [
+          0,
+          600,
+          600,
+          600
+        ],
+        "sourceCrop": [
+          123,
+          650,
+          368,
+          502
+        ],
+        "paintedSHA256": "0322245a772df497c0fab8459729ca70ab4dfbe345b28d73cf027548150ca4a8"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        372,
+        2,
+        357,
+        502
+      ],
+      "anchor": [
+        197,
+        501
+      ],
+      "provenance": {
+        "sourceFile": "paladin-se-victory-cels-0-3-native.png",
+        "sourceSHA256": "ac17d7dd281159e3496cea5c38f4f3bd20ceda38cbce84f9e84d226714d52fd0",
+        "sourceCell": [
+          600,
+          600,
+          600,
+          600
+        ],
+        "sourceCrop": [
+          723,
+          650,
+          357,
+          502
+        ],
+        "paintedSHA256": "6fad0197c87ea888dbfea10dd4c825ba791431a5ee7eaabcdd62377895279136"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        381,
+        495
+      ],
+      "anchor": [
+        221,
+        494
+      ],
+      "provenance": {
+        "sourceFile": "paladin-se-victory-cels-4-7-native.png",
+        "sourceSHA256": "dc76b5442cd39f78b6f24438ccd1ec9b64408829d5fb372a3ff2d15a445fc93d",
+        "sourceCell": [
+          0,
+          0,
+          600,
+          600
+        ],
+        "sourceCrop": [
+          99,
+          57,
+          381,
+          495
+        ],
+        "paintedSHA256": "8e139b8bc439c12eac2b19dd91106c4bb1aff3a924f896573cff8839a56d075b"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        385,
+        2,
+        376,
+        496
+      ],
+      "anchor": [
+        219,
+        495
+      ],
+      "provenance": {
+        "sourceFile": "paladin-se-victory-cels-4-7-native.png",
+        "sourceSHA256": "dc76b5442cd39f78b6f24438ccd1ec9b64408829d5fb372a3ff2d15a445fc93d",
+        "sourceCell": [
+          600,
+          0,
+          600,
+          600
+        ],
+        "sourceCrop": [
+          701,
+          56,
+          376,
+          496
+        ],
+        "paintedSHA256": "ef27ea70342461dafc59b542ac4e9d229e171ac84364fe5a9600a8ba119617ca"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        361,
+        490
+      ],
+      "anchor": [
+        211,
+        489
+      ],
+      "provenance": {
+        "sourceFile": "paladin-se-victory-cels-4-7-native.png",
+        "sourceSHA256": "dc76b5442cd39f78b6f24438ccd1ec9b64408829d5fb372a3ff2d15a445fc93d",
+        "sourceCell": [
+          0,
+          600,
+          600,
+          600
+        ],
+        "sourceCrop": [
+          109,
+          662,
+          361,
+          490
+        ],
+        "paintedSHA256": "1675fd3fa67bb1ff30a07d1d29ce4de8e4194be1de464bdae7ec046a087376e9"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        365,
+        2,
+        372,
+        491
+      ],
+      "anchor": [
+        208,
+        490
+      ],
+      "provenance": {
+        "sourceFile": "paladin-se-victory-cels-4-7-native.png",
+        "sourceSHA256": "dc76b5442cd39f78b6f24438ccd1ec9b64408829d5fb372a3ff2d15a445fc93d",
+        "sourceCell": [
+          600,
+          600,
+          600,
+          600
+        ],
+        "sourceCrop": [
+          712,
+          661,
+          372,
+          491
+        ],
+        "paintedSHA256": "c2f76d66bb06901021b49aba1b478850c1c4330084e024e541a276750d86e951"
+      }
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "heroId": "ranger",
+  "pose": "death",
+  "direction": 5,
+  "scale": 0.245,
+  "referenceSha256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/ranger/death-nw/sources/ranger-nw-collapse-kneel-original.png",
+      "sha256": "259f9e14c8cc326d89e5c49d60277e2cde4cc00d66d6c8fbaf673d797c998548"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/ranger/death-nw/sources/ranger-nw-collapse-rest-original.png",
+      "sha256": "adef702eb7a232b8acadb8244039f85565b497a6fe4128aefe389cba1b9a699d"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        656,
+        599
+      ],
+      "anchor": [
+        310,
+        582
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        656,
+        0,
+        656,
+        599
+      ],
+      "anchor": [
+        300,
+        583
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        599,
+        656,
+        600
+      ],
+      "anchor": [
+        267,
+        546
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        656,
+        599,
+        656,
+        600
+      ],
+      "anchor": [
+        244,
+        549
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        656,
+        599
+      ],
+      "anchor": [
+        243,
+        554
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        656,
+        0,
+        656,
+        599
+      ],
+      "anchor": [
+        310,
+        553
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        599,
+        656,
+        600
+      ],
+      "anchor": [
+        333,
+        502
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        656,
+        599,
+        656,
+        600
+      ],
+      "anchor": [
+        326,
+        509
+      ]
+    }
+  ],
+  "outerAlphaFloor": 8,
+  "pageGutter": 2
+}

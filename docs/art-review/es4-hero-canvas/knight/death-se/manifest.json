@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "knight",
+  "pose": "death",
+  "direction": 1,
+  "scale": 0.221,
+  "canonicalBattleArtSHA256": "01dcd87d2f1ae74c6b17e58486178c67e58061e041cfc7103cb2ef731cfc98b2",
+  "decodedRGBABytes": 7436668,
+  "pageGutter": 3,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 885,
+      "height": 602,
+      "sha256": "361a6e87d2489f46d32173bdfaa1a3dccd7e2997cf44d2b88a015282e99b6601"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 1076,
+      "height": 510,
+      "sha256": "2ff31d5dc26f3e9d5fd3796c2c9f2a82b994618c778a83c33c2300ba067c2e70"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 1049,
+      "height": 413,
+      "sha256": "9ca4ba63b77b795fbe90a7350c9bde527a973cc37472023e6bdabd23a0a16163"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 1148,
+      "height": 300,
+      "sha256": "5b7790035f86f56437557c3e0f9d4cfdd4a84da7fee428db9059c41829c60752"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        3,
+        3,
+        420,
+        596
+      ],
+      "anchor": [
+        264,
+        593
+      ],
+      "provenance": {
+        "sourceFile": "knight-death-se-native-1.png",
+        "sourceSHA256": "ab5e7e14857c497561df03f3f2780286656d5a8ca9c4e35d063627b797c2d86c",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          58,
+          18,
+          420,
+          596
+        ],
+        "paintedSHA256": "15fb10f16c15274d11a67f8e80d65adb52ee9f26f9a8149d1ff8e1b776c91cd7"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        426,
+        3,
+        456,
+        552
+      ],
+      "anchor": [
+        288,
+        547
+      ],
+      "provenance": {
+        "sourceFile": "knight-death-se-native-1.png",
+        "sourceSHA256": "ab5e7e14857c497561df03f3f2780286656d5a8ca9c4e35d063627b797c2d86c",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          661,
+          64,
+          456,
+          552
+        ],
+        "paintedSHA256": "fc409415ad1c6ad56c3c40707ac7fe5379f6e95b43dcde008c65b036819ef26e"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        3,
+        3,
+        517,
+        504
+      ],
+      "anchor": [
+        280,
+        477
+      ],
+      "provenance": {
+        "sourceFile": "knight-death-se-native-1.png",
+        "sourceSHA256": "ab5e7e14857c497561df03f3f2780286656d5a8ca9c4e35d063627b797c2d86c",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          42,
+          722,
+          517,
+          504
+        ],
+        "paintedSHA256": "515fa0eb19516219503cd78314196b11b06adf259059d687dac9e17b068ab467"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        523,
+        3,
+        550,
+        418
+      ],
+      "anchor": [
+        310,
+        398
+      ],
+      "provenance": {
+        "sourceFile": "knight-death-se-native-1.png",
+        "sourceSHA256": "ab5e7e14857c497561df03f3f2780286656d5a8ca9c4e35d063627b797c2d86c",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          639,
+          812,
+          550,
+          418
+        ],
+        "paintedSHA256": "cc0a41df17c532b3c6d1bc4b28d01ca3239973cbd7964619cad0ff17e16975d6"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        3,
+        3,
+        551,
+        407
+      ],
+      "anchor": [
+        290,
+        379
+      ],
+      "provenance": {
+        "sourceFile": "knight-death-se-native-2.png",
+        "sourceSHA256": "9264394d2647f5865de5c1145ad3097d3872df1e68f9feae83728b30d0de0c8a",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          32,
+          163,
+          551,
+          407
+        ],
+        "paintedSHA256": "50abe180b7ebdea77d93e15f27a5b9aa0c27c439c8409335f26af781b2407208"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        557,
+        3,
+        489,
+        339
+      ],
+      "anchor": [
+        296,
+        334
+      ],
+      "provenance": {
+        "sourceFile": "knight-death-se-native-2.png",
+        "sourceSHA256": "9264394d2647f5865de5c1145ad3097d3872df1e68f9feae83728b30d0de0c8a",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          653,
+          209,
+          489,
+          339
+        ],
+        "paintedSHA256": "5335734983a538dd2c910de91c077c652a6a09917396a109d840608c69151793"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        3,
+        3,
+        545,
+        294
+      ],
+      "anchor": [
+        299,
+        293
+      ],
+      "provenance": {
+        "sourceFile": "knight-death-se-native-2.png",
+        "sourceSHA256": "9264394d2647f5865de5c1145ad3097d3872df1e68f9feae83728b30d0de0c8a",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          23,
+          845,
+          545,
+          294
+        ],
+        "paintedSHA256": "fc2fec408a36c3e9ebe3e137108c9820613a03e423739fdb1049b4a545c054b5"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        551,
+        3,
+        594,
+        244
+      ],
+      "anchor": [
+        314,
+        220
+      ],
+      "provenance": {
+        "sourceFile": "knight-death-se-native-2.png",
+        "sourceSHA256": "9264394d2647f5865de5c1145ad3097d3872df1e68f9feae83728b30d0de0c8a",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          635,
+          894,
+          594,
+          244
+        ],
+        "paintedSHA256": "574533c5864cd7d6c0fe0fd264d69aef689678d00ac3fae72fcfb95219e9bf2a"
+      }
+    }
+  ]
+}

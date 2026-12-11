@@ -1,0 +1,121 @@
+{
+  "heroId": "shadowblade",
+  "pose": "idle",
+  "direction": 3,
+  "scale": 0.313,
+  "referenceSha256": "31d59cd698560cda6a3913b58b8ae6e0ffb9cf99043028b77a7d8b68cca94a45",
+  "pageGutter": 3,
+  "outerAlphaFloor": 8,
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/shadowblade/idle-sw/sources/shadowblade-sw-idle-original.png",
+      "sha256": "a3e18f76946bb0dc74766dc4809cb7f4662e4251631be48b0f0e1c6f47621995"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        443,
+        443
+      ],
+      "anchor": [
+        180,
+        429
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        443,
+        0,
+        444,
+        443
+      ],
+      "anchor": [
+        181,
+        429
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        887,
+        0,
+        443,
+        443
+      ],
+      "anchor": [
+        180.5,
+        429
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1330,
+        0,
+        444,
+        443
+      ],
+      "anchor": [
+        181,
+        429
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        443,
+        443,
+        444
+      ],
+      "anchor": [
+        180.5,
+        430
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        443,
+        443,
+        444,
+        444
+      ],
+      "anchor": [
+        181,
+        430
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        887,
+        443,
+        443,
+        444
+      ],
+      "anchor": [
+        180.5,
+        430
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1330,
+        443,
+        444,
+        444
+      ],
+      "anchor": [
+        181.5,
+        430
+      ]
+    }
+  ]
+}

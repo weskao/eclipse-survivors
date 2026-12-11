@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "ranger",
+  "pose": "idle",
+  "direction": 5,
+  "scale": 0.26,
+  "canonicalBattleArtSHA256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
+  "decodedRGBABytes": 7362800,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 862,
+      "height": 538,
+      "sha256": "e2783ff2c37f145ffedd8b3b842711a68c08565a7256b2133ac2e9943c5fd888"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 860,
+      "height": 541,
+      "sha256": "ecaeae7ee2f4206ab8a2eeb2175d42277302969e49e550602d8969df043a1a8e"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 850,
+      "height": 539,
+      "sha256": "31ea8dc15fbb0de0a78fdb17b22cca05be728e9cc2d393fde4abaab05d6a6ea8"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 843,
+      "height": 538,
+      "sha256": "a8ace292d76607269e0de7a08d501e8c4e8a7b23183d4036387c55533a50476f"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        430,
+        532
+      ],
+      "anchor": [
+        173,
+        531
+      ],
+      "provenance": {
+        "sourceFile": "ranger-nw-idle-cels-0-3-generated.png",
+        "sourceSHA256": "c71c121ec2a58282a193adabf8370d406dabf7c692de76d257f44c2473926623",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          140,
+          29,
+          430,
+          532
+        ],
+        "paintedSHA256": "9fcde412c16d77444f980cbfa276d9255847afecf9a8d0411c968121bbdbec64"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        434,
+        2,
+        426,
+        534
+      ],
+      "anchor": [
+        172,
+        533
+      ],
+      "provenance": {
+        "sourceFile": "ranger-nw-idle-cels-0-3-generated.png",
+        "sourceSHA256": "c71c121ec2a58282a193adabf8370d406dabf7c692de76d257f44c2473926623",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          768,
+          27,
+          426,
+          534
+        ],
+        "paintedSHA256": "fa7762a5069868fd16183e26f135a82b70f41ac622892f5efc4bae49945f5591"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        424,
+        534
+      ],
+      "anchor": [
+        173,
+        533
+      ],
+      "provenance": {
+        "sourceFile": "ranger-nw-idle-cels-0-3-generated.png",
+        "sourceSHA256": "c71c121ec2a58282a193adabf8370d406dabf7c692de76d257f44c2473926623",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          140,
+          654,
+          424,
+          534
+        ],
+        "paintedSHA256": "1af7c257754eec6c6acc285dc661b69f0d9f03dca59c2edfe4f6bf481782be72"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        428,
+        2,
+        430,
+        537
+      ],
+      "anchor": [
+        172,
+        536
+      ],
+      "provenance": {
+        "sourceFile": "ranger-nw-idle-cels-0-3-generated.png",
+        "sourceSHA256": "c71c121ec2a58282a193adabf8370d406dabf7c692de76d257f44c2473926623",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          768,
+          651,
+          430,
+          537
+        ],
+        "paintedSHA256": "178dc5214968f51ce801defd6791573ced1848714687d6bd6098a07bf05f90fd"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        425,
+        535
+      ],
+      "anchor": [
+        173,
+        533
+      ],
+      "provenance": {
+        "sourceFile": "ranger-nw-idle-cels-4-7-generated.png",
+        "sourceSHA256": "38a764e2ebfcd5f5b2b425178f9dd452ceafc34e39127c4cebf2d3a3d32e7c22",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          140,
+          29,
+          425,
+          535
+        ],
+        "paintedSHA256": "d0c8d95f0c381c7ac3c5eedc68a7b97eeb916e1b0470a9410d8dc98f5ec809a4"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        429,
+        2,
+        419,
+        532
+      ],
+      "anchor": [
+        174,
+        530
+      ],
+      "provenance": {
+        "sourceFile": "ranger-nw-idle-cels-4-7-generated.png",
+        "sourceSHA256": "38a764e2ebfcd5f5b2b425178f9dd452ceafc34e39127c4cebf2d3a3d32e7c22",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          766,
+          32,
+          419,
+          532
+        ],
+        "paintedSHA256": "058903a3ab1b237abae900ac36ef5efda55b4b51950893c453fd71057370d7ab"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        408,
+        532
+      ],
+      "anchor": [
+        173,
+        530
+      ],
+      "provenance": {
+        "sourceFile": "ranger-nw-idle-cels-4-7-generated.png",
+        "sourceSHA256": "38a764e2ebfcd5f5b2b425178f9dd452ceafc34e39127c4cebf2d3a3d32e7c22",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          140,
+          659,
+          408,
+          532
+        ],
+        "paintedSHA256": "20d2f27dd558923abcfa0e8be31e43e9516bc3daf0fffa4b0eba10ddcf2e49ba"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        412,
+        2,
+        429,
+        534
+      ],
+      "anchor": [
+        174,
+        532
+      ],
+      "provenance": {
+        "sourceFile": "ranger-nw-idle-cels-4-7-generated.png",
+        "sourceSHA256": "38a764e2ebfcd5f5b2b425178f9dd452ceafc34e39127c4cebf2d3a3d32e7c22",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          766,
+          657,
+          429,
+          534
+        ],
+        "paintedSHA256": "ad13123026a71611a85b7ec58cdda457bad20d6947ca53a069e8e788669d0011"
+      }
+    }
+  ]
+}

@@ -9,20 +9,63 @@ import { createFakeCtx } from './fakes'
 const roster = ['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'] as const
 const runners = ['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 'crimson-paladin'] as const
 const paths = [
+  ['spirit-summoner', 'q', 'w', 4, 12] as const,
+  ['wizard', 'q', 'w', 4, 12] as const,
+  ['wizard', 'q', 'sw', 3, 12] as const,
+  ['wizard', 'q', 's', 2, 12] as const,
+  ['spirit-summoner', 'q', 'sw', 3, 12] as const,
+  ['knight', 'q', 'se', 1, 12] as const,
+  ['shadowblade', 'q', 'w', 4, 12] as const,
+  ['shadowblade', 'q', 'nw', 5, 12] as const,
+  ['shadowblade', 'q', 'sw', 3, 12] as const,
+  ['shadowblade', 'q', 'ne', 7, 12] as const,
+  ['shadowblade', 'q', 'n', 6, 12] as const,
+  ['shadowblade', 'q', 'se', 1, 12] as const,
+  ['spirit-summoner', 'q', 'se', 1, 12] as const,
   ['ranger', 'idle', 'se', 1, 8] as const,
+  ['ranger', 'idle', 'sw', 3, 8] as const,
   ['ranger', 'idle', 'ne', 7, 8] as const,
+  ['ranger', 'idle', 'nw', 5, 8] as const,
   ['ranger', 'run', 'w', 4, 10] as const,
+  ['ranger', 'run', 'nw', 5, 10] as const,
+  ['ranger', 'run', 'ne', 7, 10] as const,
+  ['ranger', 'run', 'n', 6, 10] as const,
   ['spirit-summoner', 'run', 'w', 4, 10] as const,
+  ['spirit-summoner', 'run', 'nw', 5, 10] as const,
+  ['spirit-summoner', 'run', 'ne', 7, 10] as const,
+  ['spirit-summoner', 'run', 'se', 1, 10] as const,
   ['spirit-summoner', 'idle', 'n', 6, 8] as const,
+  ['spirit-summoner', 'idle', 'w', 4, 8] as const,
+  ['spirit-summoner', 'idle', 'ne', 7, 8] as const,
   ['crimson-paladin', 'idle', 'n', 6, 8] as const,
+  ['crimson-paladin', 'idle', 'sw', 3, 8] as const,
+  ['crimson-paladin', 'idle', 'w', 4, 8] as const,
+  ['crimson-paladin', 'idle', 'nw', 5, 8] as const,
+  ['crimson-paladin', 'idle', 'ne', 7, 8] as const,
   ['shadowblade', 'run', 'ne', 7, 10] as const,
+  ['shadowblade', 'run', 'se', 1, 10] as const,
+  ['shadowblade', 'run', 'sw', 3, 10] as const,
   ['crimson-paladin', 'run', 'sw', 3, 10] as const,
   ['spirit-summoner', 'q', 'e', 0, 12] as const,
   ['ranger', 'run', 'se', 1, 10] as const,
+  ['ranger', 'run', 'sw', 3, 10] as const,
   ['crimson-paladin', 'q', 'ne', 7, 12] as const,
   ['wizard', 'run', 'w', 4, 10] as const,
+  ['wizard', 'run', 'nw', 5, 10] as const,
+  ['wizard', 'run', 'se', 1, 10] as const,
+  ['wizard', 'run', 'ne', 7, 10] as const,
+  ['wizard', 'run', 'n', 6, 10] as const,
+  ['spirit-summoner', 'run', 'n', 6, 10] as const,
   ['knight', 'run', 'se', 1, 10] as const,
+  ['knight', 'run', 'sw', 3, 10] as const,
+  ['knight', 'run', 'nw', 5, 10] as const,
+  ['knight', 'run', 'ne', 7, 10] as const,
+  ['knight', 'run', 'n', 6, 10] as const,
   ['crimson-paladin', 'run', 'n', 6, 10] as const,
+  ['crimson-paladin', 'run', 'ne', 7, 10] as const,
+  ['crimson-paladin', 'run', 'nw', 5, 10] as const,
+  ['crimson-paladin', 'run', 'se', 1, 10] as const,
+  ['crimson-paladin', 'run', 'w', 4, 10] as const,
   ['spirit-summoner', 'run', 'e', 0, 10] as const,
   ['wizard', 'run', 'sw', 3, 10] as const,
   ...roster.map(hero => [hero, 'idle', 's', 2, 8] as const),
@@ -33,16 +76,29 @@ const paths = [
   ['crimson-paladin', 'idle', 'e', 0, 8] as const,
   ['shadowblade', 'idle', 'e', 0, 8] as const,
   ['shadowblade', 'idle', 'se', 1, 8] as const,
+  ['shadowblade', 'idle', 'sw', 3, 8] as const,
+  ['shadowblade', 'idle', 'ne', 7, 8] as const,
   ['shadowblade', 'idle', 'n', 6, 8] as const,
+  ['shadowblade', 'idle', 'nw', 5, 8] as const,
+  ['shadowblade', 'idle', 'w', 4, 8] as const,
   ['knight', 'idle', 'n', 6, 8] as const,
+  ['knight', 'idle', 'sw', 3, 8] as const,
+  ['knight', 'idle', 'nw', 5, 8] as const,
+  ['knight', 'idle', 'ne', 7, 8] as const,
   ['ranger', 'idle', 'n', 6, 8] as const,
   ['ranger', 'idle', 'w', 4, 8] as const,
   ['crimson-paladin', 'idle', 'se', 1, 8] as const,
   ['spirit-summoner', 'idle', 'e', 0, 8] as const,
   ['spirit-summoner', 'idle', 'se', 1, 8] as const,
+  ['spirit-summoner', 'idle', 'nw', 5, 8] as const,
+  ['spirit-summoner', 'idle', 'sw', 3, 8] as const,
   ['wizard', 'idle', 'e', 0, 8] as const,
   ['wizard', 'idle', 'se', 1, 8] as const,
+  ['wizard', 'idle', 'sw', 3, 8] as const,
   ['wizard', 'idle', 'n', 6, 8] as const,
+  ['wizard', 'idle', 'nw', 5, 8] as const,
+  ['wizard', 'idle', 'w', 4, 8] as const,
+  ['wizard', 'idle', 'ne', 7, 8] as const,
   ...runners.map(hero => [hero, 'run', 's', 2, 10] as const),
   ['knight', 'run', 'e', 0, 10] as const,
   ['knight', 'run', 'w', 4, 10] as const,
@@ -53,6 +109,7 @@ const paths = [
   ['shadowblade', 'run', 'e', 0, 10] as const,
   ['shadowblade', 'run', 'n', 6, 10] as const,
   ['shadowblade', 'run', 'nw', 5, 10] as const,
+  ['shadowblade', 'run', 'w', 4, 10] as const,
   ['knight', 'hurt', 's', 2, 4] as const,
   ['knight', 'hurt', 'se', 1, 4] as const,
   ['knight', 'hurt', 'e', 0, 4] as const,
@@ -143,13 +200,32 @@ const paths = [
   ['spirit-summoner', 'dash', 'ne', 7, 6] as const,
   ['crimson-paladin', 'q', 'e', 0, 12] as const,
   ['knight', 'q', 'e', 0, 12] as const,
+  ['knight', 'q', 's', 2, 12] as const,
+  ['knight', 'q', 'nw', 5, 12] as const,
+  ['knight', 'q', 'sw', 3, 12] as const,
+  ['knight', 'q', 'n', 6, 12] as const,
+  ['knight', 'q', 'ne', 7, 12] as const,
+  ['knight', 'q', 'w', 4, 12] as const,
   ['wizard', 'q', 'e', 0, 12] as const,
+  ['wizard', 'q', 'se', 1, 12] as const,
+  ['wizard', 'q', 'n', 6, 12] as const,
   ['ranger', 'q', 's', 2, 12] as const,
+  ['ranger', 'q', 'e', 0, 12] as const,
+  ['ranger', 'q', 'ne', 7, 12] as const,
+  ['ranger', 'q', 'n', 6, 12] as const,
+  ['ranger', 'q', 'se', 1, 12] as const,
+  ['ranger', 'q', 'sw', 3, 12] as const,
+  ['ranger', 'q', 'w', 4, 12] as const,
+  ['ranger', 'q', 'nw', 5, 12] as const,
   ['spirit-summoner', 'q', 's', 2, 12] as const,
   ['crimson-paladin', 'q', 's', 2, 12] as const,
   ['crimson-paladin', 'q', 'se', 1, 12] as const,
   ['crimson-paladin', 'q', 'w', 4, 12] as const,
+  ['crimson-paladin', 'q', 'sw', 3, 12] as const,
+  ['crimson-paladin', 'q', 'n', 6, 12] as const,
+  ['crimson-paladin', 'q', 'nw', 5, 12] as const,
   ['shadowblade', 'q', 's', 2, 12] as const,
+  ['shadowblade', 'q', 'e', 0, 12] as const,
   ['crimson-paladin', 'dash', 's', 2, 6] as const,
   ['crimson-paladin', 'dash', 'se', 1, 6] as const,
   ['crimson-paladin', 'dash', 'e', 0, 6] as const,
@@ -161,22 +237,93 @@ const paths = [
 ]
 
 const basicPaths = [
+  ['wizard', 'sw', 3, 'src/assets/wizard.webp'],
+  ['wizard', 'n', 6, 'src/assets/wizard.webp'],
+  ['spirit-summoner', 'sw', 3, 'src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp'],
+  ['shadowblade', 'sw', 3, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
+  ['spirit-summoner', 'ne', 7, 'src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp'],
+  ['spirit-summoner', 'w', 4, 'src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp'],
+  ['shadowblade', 'n', 6, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
+  ['shadowblade', 'ne', 7, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
+  ['shadowblade', 'nw', 5, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
+  ['shadowblade', 'se', 1, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
+  ['wizard', 'se', 1, 'src/assets/wizard.webp'],
+  ['spirit-summoner', 'e', 0, 'src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp'],
+  ['spirit-summoner', 'se', 1, 'src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp'],
+  ['wizard', 'e', 0, 'src/assets/wizard.webp'],
+  ['wizard', 'w', 4, 'src/assets/wizard.webp'],
+  ['shadowblade', 'w', 4, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
+  ['ranger', 'w', 4, 'src/assets/ranger.webp'],
+  ['shadowblade', 's', 2, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
+  ['crimson-paladin', 'ne', 7, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
+  ['crimson-paladin', 'nw', 5, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
+  ['crimson-paladin', 'n', 6, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
+  ['crimson-paladin', 'e', 0, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
+  ['crimson-paladin', 'se', 1, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
+  ['crimson-paladin', 's', 2, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
   ['spirit-summoner', 's', 2, 'src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp'],
   ['knight', 's', 2, 'src/assets/knight.webp'],
   ['knight', 'e', 0, 'src/assets/knight.webp'],
+  ['knight', 'se', 1, 'src/assets/knight.webp'],
+  ['knight', 'ne', 7, 'src/assets/knight.webp'],
+  ['knight', 'sw', 3, 'src/assets/knight.webp'],
+  ['knight', 'n', 6, 'src/assets/knight.webp'],
+  ['knight', 'nw', 5, 'src/assets/knight.webp'],
+  ['knight', 'w', 4, 'src/assets/knight.webp'],
   ['ranger', 'e', 0, 'src/assets/ranger.webp'],
+  ['ranger', 'se', 1, 'src/assets/ranger.webp'],
   ['ranger', 's', 2, 'src/assets/ranger.webp'],
+  ['ranger', 'sw', 3, 'src/assets/ranger.webp'],
+  ['ranger', 'nw', 5, 'src/assets/ranger.webp'],
+  ['ranger', 'n', 6, 'src/assets/ranger.webp'],
+  ['ranger', 'ne', 7, 'src/assets/ranger.webp'],
   ['shadowblade', 'e', 0, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
   ['wizard', 's', 2, 'src/assets/wizard.webp'],
+  ['wizard', 'ne', 7, 'src/assets/wizard.webp'],
   ['crimson-paladin', 'w', 4, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
+  ['crimson-paladin', 'sw', 3, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
 ] as const
 
 const terminalPaths = [
+  ['knight', 'death', 'w', 4, 'src/assets/knight.webp'],
+  ['knight', 'death', 'se', 1, 'src/assets/knight.webp'],
+  ['spirit-summoner', 'death', 's', 2, 'src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp'],
+  ['wizard', 'death', 'w', 4, 'src/assets/wizard.webp'],
+  ['knight', 'death', 'e', 0, 'src/assets/knight.webp'],
+  ['wizard', 'death', 'e', 0, 'src/assets/wizard.webp'],
+  ['spirit-summoner', 'death', 'e', 0, 'src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp'],
+  ['knight', 'death', 's', 2, 'src/assets/knight.webp'],
+  ['ranger', 'death', 'sw', 3, 'src/assets/ranger.webp'] as const,
+  ['ranger', 'death', 's', 2, 'src/assets/ranger.webp'] as const,
+  ['ranger', 'death', 'e', 0, 'src/assets/ranger.webp'] as const,
+  ['ranger', 'death', 'se', 1, 'src/assets/ranger.webp'] as const,
+  ['ranger', 'death', 'ne', 7, 'src/assets/ranger.webp'] as const,
+  ['ranger', 'death', 'n', 6, 'src/assets/ranger.webp'] as const,
+  ['ranger', 'death', 'nw', 5, 'src/assets/ranger.webp'] as const,
+  ['ranger', 'death', 'w', 4, 'src/assets/ranger.webp'] as const,
+  ['crimson-paladin', 'death', 'ne', 7, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
+  ['crimson-paladin', 'death', 'nw', 5, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
+  ['crimson-paladin', 'death', 'n', 6, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
+  ['crimson-paladin', 'death', 'sw', 3, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
+  ['crimson-paladin', 'death', 's', 2, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
+  ['crimson-paladin', 'death', 'w', 4, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
   ['knight', 'victory', 's', 2, 'src/assets/knight.webp'],
   ['wizard', 'death', 'se', 1, 'src/assets/wizard.webp'],
+  ['crimson-paladin', 'death', 'se', 1, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'] as const,
+  ['crimson-paladin', 'death', 'e', 0, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'] as const,
+  ['crimson-paladin', 'victory', 'nw', 5, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
+  ['crimson-paladin', 'victory', 'n', 6, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
+  ['crimson-paladin', 'victory', 'w', 4, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
+  ['crimson-paladin', 'victory', 'ne', 7, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
+  ['crimson-paladin', 'victory', 's', 2, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
+  ['crimson-paladin', 'victory', 'se', 1, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
+  ['crimson-paladin', 'victory', 'sw', 3, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
+  ['crimson-paladin', 'victory', 'e', 0, 'src/assets/es2/production/heroes/crimson-paladin/idle-ready@3x.webp'],
   ['spirit-summoner', 'death', 'se', 1, 'src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp'],
   ['wizard', 'death', 'nw', 5, 'src/assets/wizard.webp'],
   ['shadowblade', 'death', 'se', 1, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
+  ['shadowblade', 'death', 'e', 0, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
+  ['shadowblade', 'death', 's', 2, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
   ['wizard', 'death', 'ne', 7, 'src/assets/wizard.webp'],
   ['wizard', 'death', 's', 2, 'src/assets/wizard.webp'],
 ] as const
@@ -197,6 +344,72 @@ describe('authored Canvas Battle source manifests', () => {
         .filter(action => action.isDirectory() && existsSync(`${base}/${hero.name}/${action.name}/manifest.json`))
         .map(action => `${hero.name}/${action.name}`))
     expect(new Set(packs)).toEqual(fixturePaths)
+  })
+
+  it('starts the North Ranger defeat at the canonical North idle height', () => {
+    const root = 'docs/art-review/es4-hero-canvas/ranger/'
+    const idle = JSON.parse(readFileSync(root + 'idle-n/manifest.json', 'utf8'))
+    const defeat = JSON.parse(readFileSync(root + 'death-n/manifest.json', 'utf8'))
+    const firstIdleHeight = idle.frames[0].anchor[1] * idle.scale
+    const firstDefeatHeight = defeat.frames[0].anchor[1] * defeat.scale
+    expect(Math.abs(firstIdleHeight - firstDefeatHeight)).toBeLessThanOrEqual(4)
+    expect(defeat.frames[7].anchor[1] * defeat.scale).toBeLessThan(firstDefeatHeight * 0.7)
+  })
+
+  it('grounds the Northwest Ranger defeat at the corresponding native standing height', () => {
+    const root = 'docs/art-review/es4-hero-canvas/ranger/'
+    const idle = JSON.parse(readFileSync(root + 'idle-nw/manifest.json', 'utf8'))
+    const defeat = JSON.parse(readFileSync(root + 'death-nw/manifest.json', 'utf8'))
+    const standing = defeat.frames[0].anchor[1] * defeat.scale
+    expect(Math.abs(standing - idle.frames[0].anchor[1] * idle.scale)).toBeLessThanOrEqual(4)
+    expect(defeat.frames[7].anchor[1] * defeat.scale).toBeLessThan(standing * .55)
+  })
+
+  it('anchors the West Ranger defeat to the corresponding native standing height', () => {
+    const root = 'docs/art-review/es4-hero-canvas/ranger/'
+    const idle = JSON.parse(readFileSync(root + 'idle-w/manifest.json', 'utf8'))
+    const defeat = JSON.parse(readFileSync(root + 'death-w/manifest.json', 'utf8'))
+    const standing = defeat.frames[0].anchor[1] * defeat.scale
+    expect(Math.abs(standing - idle.frames[0].anchor[1] * idle.scale)).toBeLessThanOrEqual(4)
+    expect(defeat.frames[7].anchor[1] * defeat.scale).toBeLessThan(standing * .55)
+  })
+
+  it('paints the Southeast Ranger empty-bow release on the exact contact cel', () => {
+    const { frames } = JSON.parse(readFileSync('docs/art-review/es4-hero-canvas/ranger/basic-se/manifest.json', 'utf8'))
+    expect(frames.slice(0, 4).map((f: { provenance: { sourceFile: string } }) => f.provenance.sourceFile))
+      .toEqual(Array(4).fill('ranger-se-bow-draw-original.png'))
+    expect(frames[4].provenance).toMatchObject({
+      sourceFile: 'ranger-se-bow-release-original.png', sourceCell: [0, 0, 512, 512],
+    })
+    expect(frames.slice(4).every((f: { provenance: { sourceFile: string } }) =>
+      f.provenance.sourceFile !== 'ranger-se-bow-draw-original.png')).toBe(true)
+  })
+
+  it('keeps Southwest Ranger basic preparation, release, and rest as distinct native sheets', () => {
+    const { frames } = JSON.parse(readFileSync('docs/art-review/es4-hero-canvas/ranger/basic-sw/manifest.json', 'utf8'))
+    expect(frames.map((frame: { provenance: { sourceFile: string } }) => frame.provenance.sourceFile)).toEqual([
+      ...Array(4).fill('ranger-sw-bow-prep-original.png'),
+      ...Array(4).fill('ranger-sw-bow-release-original.png'),
+      ...Array(4).fill('ranger-sw-bow-settle-original.png'),
+    ])
+  })
+
+  it('keeps North Ranger basic preparation, release, and rest as distinct native sheets', () => {
+    const { frames } = JSON.parse(readFileSync('docs/art-review/es4-hero-canvas/ranger/basic-n/manifest.json', 'utf8'))
+    expect(frames.map((frame: { provenance: { sourceFile: string } }) => frame.provenance.sourceFile)).toEqual([
+      ...Array(4).fill('ranger-n-bow-prep-original.png'),
+      ...Array(4).fill('ranger-n-bow-release-original.png'),
+      ...Array(4).fill('ranger-n-bow-settle-original.png'),
+    ])
+  })
+
+  it('keeps Northeast Ranger basic preparation, release, and rest as distinct native sheets', () => {
+    const { frames } = JSON.parse(readFileSync('docs/art-review/es4-hero-canvas/ranger/basic-ne/manifest.json', 'utf8'))
+    expect(frames.map((frame: { provenance: { sourceFile: string } }) => frame.provenance.sourceFile)).toEqual([
+      ...Array(4).fill('ranger-ne-bow-prep-original.png'),
+      ...Array(4).fill('ranger-ne-bow-release-original.png'),
+      ...Array(4).fill('ranger-ne-bow-settle-original.png'),
+    ])
   })
 
   it.each(basicPaths)('checks %s %s exact basic crops under the shared main budget', async (hero, slug, direction, originalArt) => {

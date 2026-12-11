@@ -1,0 +1,268 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "shadowblade",
+  "pose": "death",
+  "direction": 2,
+  "scale": 0.218,
+  "canonicalBattleArtSHA256": "31d59cd698560cda6a3913b58b8ae6e0ffb9cf99043028b77a7d8b68cca94a45",
+  "decodedRGBABytes": 9528940,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 1114,
+      "height": 1177,
+      "sha256": "94dc00a55a3ba48096eaabfbb620ec8159ac2b541bdd68f17533e74bb1579022"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 1131,
+      "height": 947,
+      "sha256": "73f30289f94c2431254ad8148b9e5607ce4211c37c41e96e52fda10f4b2de4f6"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        531,
+        625
+      ],
+      "anchor": [
+        287,
+        623
+      ],
+      "provenance": {
+        "sourceFile": "s-death-open-original.png",
+        "sourceSHA256": "f5cf1e451293da8939348e8e47e793899fa06d87c6e6f6aa087ae0277126805a",
+        "sourceCell": [
+          0,
+          0,
+          600,
+          656
+        ],
+        "sourceCrop": [
+          23,
+          7,
+          531,
+          625
+        ],
+        "paintedSHA256": "ad15f579a86e209be5d10e36ede9e03e5005ee3410788f46bf23f3edbefb20e9"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        535,
+        2,
+        499,
+        566
+      ],
+      "anchor": [
+        258,
+        562
+      ],
+      "provenance": {
+        "sourceFile": "s-death-open-original.png",
+        "sourceSHA256": "f5cf1e451293da8939348e8e47e793899fa06d87c6e6f6aa087ae0277126805a",
+        "sourceCell": [
+          600,
+          0,
+          599,
+          656
+        ],
+        "sourceCrop": [
+          643,
+          66,
+          499,
+          566
+        ],
+        "paintedSHA256": "313899af22771d38405f027bb5fcf64a5016d0712ab9609b5a36cdc960bb6b4d"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        2,
+        629,
+        532,
+        546
+      ],
+      "anchor": [
+        275,
+        541
+      ],
+      "provenance": {
+        "sourceFile": "s-death-open-original.png",
+        "sourceSHA256": "f5cf1e451293da8939348e8e47e793899fa06d87c6e6f6aa087ae0277126805a",
+        "sourceCell": [
+          0,
+          656,
+          600,
+          656
+        ],
+        "sourceCrop": [
+          34,
+          705,
+          532,
+          546
+        ],
+        "paintedSHA256": "0d1f8297600478e61acc83909488441d52b631e2547fc22ac8340e3ed2344958"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        536,
+        629,
+        576,
+        494
+      ],
+      "anchor": [
+        305,
+        486
+      ],
+      "provenance": {
+        "sourceFile": "s-death-open-original.png",
+        "sourceSHA256": "f5cf1e451293da8939348e8e47e793899fa06d87c6e6f6aa087ae0277126805a",
+        "sourceCell": [
+          600,
+          656,
+          599,
+          656
+        ],
+        "sourceCrop": [
+          609,
+          769,
+          576,
+          494
+        ],
+        "paintedSHA256": "9baf5b6ed988f4dd4686e681eb3163600818b618ac2aa710b329674984c1dddc"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        556,
+        476
+      ],
+      "anchor": [
+        298,
+        472
+      ],
+      "provenance": {
+        "sourceFile": "s-death-settle-original.png",
+        "sourceSHA256": "27c2f6c86bb922a239a439d9b95ee63a11cdd40a30e3c3730ce86fbd8153f30a",
+        "sourceCell": [
+          0,
+          0,
+          600,
+          656
+        ],
+        "sourceCrop": [
+          20,
+          98,
+          556,
+          476
+        ],
+        "paintedSHA256": "1fe1b93b604daa8fb4f2d92ada5be2271dfa8f0981928e0e71b784d1675b97e1"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        560,
+        2,
+        544,
+        462
+      ],
+      "anchor": [
+        291,
+        454
+      ],
+      "provenance": {
+        "sourceFile": "s-death-settle-original.png",
+        "sourceSHA256": "27c2f6c86bb922a239a439d9b95ee63a11cdd40a30e3c3730ce86fbd8153f30a",
+        "sourceCell": [
+          600,
+          0,
+          599,
+          656
+        ],
+        "sourceCrop": [
+          610,
+          117,
+          544,
+          462
+        ],
+        "paintedSHA256": "148f69cea36158a3dedfa5ccc5e7610a928edb4610af26d88dcdcb144faa6d79"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        480,
+        549,
+        465
+      ],
+      "anchor": [
+        290,
+        459
+      ],
+      "provenance": {
+        "sourceFile": "s-death-settle-original.png",
+        "sourceSHA256": "27c2f6c86bb922a239a439d9b95ee63a11cdd40a30e3c3730ce86fbd8153f30a",
+        "sourceCell": [
+          0,
+          656,
+          590,
+          656
+        ],
+        "sourceCrop": [
+          27,
+          765,
+          549,
+          465
+        ],
+        "paintedSHA256": "c137dfca0e76700f65bc53b17e5d535760cb3d3973798f1e936dc2e52d898a99"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        553,
+        480,
+        576,
+        450
+      ],
+      "anchor": [
+        311,
+        441
+      ],
+      "provenance": {
+        "sourceFile": "s-death-settle-original.png",
+        "sourceSHA256": "27c2f6c86bb922a239a439d9b95ee63a11cdd40a30e3c3730ce86fbd8153f30a",
+        "sourceCell": [
+          590,
+          656,
+          609,
+          656
+        ],
+        "sourceCrop": [
+          600,
+          783,
+          576,
+          450
+        ],
+        "paintedSHA256": "128a400d2c0aeb1e6ebd0d094b222f8fd1de229d73b992a585946df251663271"
+      }
+    }
+  ]
+}

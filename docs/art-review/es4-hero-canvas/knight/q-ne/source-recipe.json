@@ -1,0 +1,179 @@
+{
+  "heroId": "knight",
+  "pose": "q",
+  "direction": 7,
+  "scale": 0.284,
+  "referenceSha256": "01dcd87d2f1ae74c6b17e58486178c67e58061e041cfc7103cb2ef731cfc98b2",
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "compactGrid": true,
+  "compactColumns": 3,
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/q-ne/sources/ne-q-prep-planted.png",
+      "sha256": "cbb1edbfe820f7eab7f5b5b8f08f4b3595bcf8881573bb48676623576c7110c6"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/q-ne/sources/ne-q-recovery-planted.png",
+      "sha256": "7794db2e2ac6f57922f01ede395f8c780ea2d83d232b38dc01c2b0f518a00535"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        260.5,
+        481
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        245.0,
+        481
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        231.25,
+        481
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        261.25,
+        482
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        241.75,
+        482
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1024,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        231.5,
+        482
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        249.75,
+        461
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        229.0,
+        461
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        211.25,
+        461
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        263.75,
+        479
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        245.5,
+        478
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        1024,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        222.75,
+        479
+      ]
+    }
+  ]
+}

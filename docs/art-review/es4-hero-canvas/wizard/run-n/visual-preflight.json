@@ -1,0 +1,292 @@
+{
+  "canonicalStockFile": "src/assets/wizard.webp",
+  "canonicalStockSHA256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+  "ordinaryBattleReferenceProfiles": {
+    "desktop": "1547ca3f3d54813c4f7c7cfc38445350dc3ee8a8378756b4dc96ef871d1b7a28",
+    "portrait3x": "7f92909fe40d7d6c8b2b8c087644db342f02865e110ba90c71c8971bdbece6f8"
+  },
+  "referencePose": "Committed Wizard idle-n and hurt-n establish the true direct rear view. Ordinary stock movement screenshots establish original style only; they are not an exact rear native run receipt.",
+  "uniformScale": 0.285,
+  "nativePixelsPerCssPixel": 3.5087719298245617,
+  "frames": [
+    {
+      "frame": 0,
+      "sourceBounds": [
+        264,
+        6,
+        504,
+        485
+      ],
+      "anchor": [
+        383,
+        484
+      ],
+      "anchorAnatomy": "Left rear boot in grounded support; lifted right outsole readable while the pelvis stays over the lane",
+      "crownRow": 42,
+      "crownToAnchorCss": 125.97,
+      "originIsFloor": true,
+      "visibleContact": "left rear heel contact",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        407,
+        473
+      ],
+      "leftBoot": [
+        350,
+        484
+      ]
+    },
+    {
+      "frame": 1,
+      "sourceBounds": [
+        263,
+        6,
+        503,
+        485
+      ],
+      "anchor": [
+        382,
+        484
+      ],
+      "anchorAnatomy": "Left boot bears weight with a rolling heel; right boot moves under the coat",
+      "crownRow": 42,
+      "crownToAnchorCss": 125.97,
+      "originIsFloor": true,
+      "visibleContact": "left flat load",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        409,
+        472
+      ],
+      "leftBoot": [
+        351,
+        484
+      ]
+    },
+    {
+      "frame": 2,
+      "sourceBounds": [
+        250,
+        7,
+        506,
+        486
+      ],
+      "anchor": [
+        382,
+        485
+      ],
+      "anchorAnatomy": "Left load continues below the pelvis projection while right knee and sole are visibly lifted",
+      "crownRow": 41,
+      "crownToAnchorCss": 126.54,
+      "originIsFloor": true,
+      "visibleContact": "left midstance",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        406,
+        439
+      ],
+      "leftBoot": [
+        353,
+        485
+      ]
+    },
+    {
+      "frame": 3,
+      "sourceBounds": [
+        262,
+        7,
+        505,
+        482
+      ],
+      "anchor": [
+        381,
+        482
+      ],
+      "anchorAnatomy": "Left sole rolls to toe-off as right enters the advancing lane; tiny flight height preserved",
+      "crownRow": 40,
+      "crownToAnchorCss": 125.97,
+      "originIsFloor": true,
+      "visibleContact": "left toe-off, right advancing",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        402,
+        455
+      ],
+      "leftBoot": [
+        356,
+        482
+      ]
+    },
+    {
+      "frame": 4,
+      "sourceBounds": [
+        265,
+        2,
+        517,
+        496
+      ],
+      "anchor": [
+        383,
+        493
+      ],
+      "anchorAnatomy": "Left boot finishing contact while right moves to the away-facing lane; left sole ends at ground",
+      "crownRow": 37,
+      "crownToAnchorCss": 129.96,
+      "originIsFloor": true,
+      "visibleContact": "left trailing toe while right advances",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        411,
+        453
+      ],
+      "leftBoot": [
+        352,
+        494
+      ]
+    },
+    {
+      "frame": 5,
+      "sourceBounds": [
+        260,
+        3,
+        511,
+        496
+      ],
+      "anchor": [
+        382,
+        494
+      ],
+      "anchorAnatomy": "True opposite right sole receives weight; left boot is in distinct lifted lane",
+      "crownRow": 40,
+      "crownToAnchorCss": 129.39,
+      "originIsFloor": true,
+      "visibleContact": "right heel contact",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        405,
+        494
+      ],
+      "leftBoot": [
+        350,
+        469
+      ]
+    },
+    {
+      "frame": 6,
+      "sourceBounds": [
+        261,
+        5,
+        514,
+        494
+      ],
+      "anchor": [
+        383,
+        492
+      ],
+      "anchorAnatomy": "Right sole beneath the pelvis while left boot recovers higher; no mirrored crop",
+      "crownRow": 39,
+      "crownToAnchorCss": 129.1,
+      "originIsFloor": true,
+      "visibleContact": "right flat body support",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        405,
+        493
+      ],
+      "leftBoot": [
+        351,
+        429
+      ]
+    },
+    {
+      "frame": 7,
+      "sourceBounds": [
+        259,
+        5,
+        513,
+        485
+      ],
+      "anchor": [
+        382,
+        483
+      ],
+      "anchorAnatomy": "Right boot sole rolls rearward and left heel travels on the opposing side of body",
+      "crownRow": 39,
+      "crownToAnchorCss": 126.54,
+      "originIsFloor": true,
+      "visibleContact": "right trailing toe-off",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        399,
+        484
+      ],
+      "leftBoot": [
+        356,
+        465
+      ]
+    },
+    {
+      "frame": 8,
+      "sourceBounds": [
+        268,
+        3,
+        517,
+        486
+      ],
+      "anchor": [
+        395,
+        484
+      ],
+      "anchorAnatomy": "Rear right boot near lower frame plane carries the last rear push while left advances away",
+      "crownRow": 31,
+      "crownToAnchorCss": 129.1,
+      "originIsFloor": true,
+      "visibleContact": "right toe, left advancing",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        408,
+        483
+      ],
+      "leftBoot": [
+        361,
+        430
+      ]
+    },
+    {
+      "frame": 9,
+      "sourceBounds": [
+        273,
+        4,
+        517,
+        487
+      ],
+      "anchor": [
+        395,
+        485
+      ],
+      "anchorAnatomy": "Rear right heel outsole angled in foreshortening and left leading boot returning toward contact",
+      "crownRow": 33,
+      "crownToAnchorCss": 128.82,
+      "originIsFloor": true,
+      "visibleContact": "right toe off, left approaching",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        410,
+        486
+      ],
+      "leftBoot": [
+        365,
+        441
+      ]
+    }
+  ],
+  "transparentImportPadding": {
+    "rightHalfOriginalSHA256": "50d4618267934812272deca16846e410c43371cb2bec886d017279f7abf78c6b",
+    "rightHalfPackSourceSHA256": "cf3db566d1adf85a69842986dcf432d02730459a67ff066d25e39380cc1ef367",
+    "copyOffset": [
+      0,
+      2
+    ],
+    "bytesEqualInsideOriginalRectangle": true
+  }
+}

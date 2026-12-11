@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } f
 import { animatedEs2ImageSrc, skillImageSrc, stillEs2ImageSrc } from '../../../game/ui-art'
 import { RELIC_BY_ID, RELIC_RARITY_LABELS, type RelicId } from '../../../game/content/relics/catalog'
 import { relicArtUrl } from '../../../game/relic-art'
+import { equippedSkillStats } from '../../../game/upgrade-preview'
 import { WORLD_ART } from '../../../game/render/es2/production-world'
 import { vImageShimmer } from '../../shared/image-shimmer'
 import AudioControl from '../../AudioControl.vue'
@@ -174,6 +175,27 @@ const liveAnnouncement = computed(() => {
 const selectedSkill = computed(() => view.value.skills.find(skill => skillKey(skill.id) === detailId.value) ?? null)
 const selectedRelic = computed(() => view.value.relics.find(relic => relicKey(relic.id) === detailId.value) ?? null)
 const selectedRelicDefinition = computed(() => selectedRelic.value ? relicDefinition(selectedRelic.value) : undefined)
+const skillStats = computed(() => {
+  const skill = selectedSkill.value
+  if (!skill) return []
+  const rows = equippedSkillStats(skill.id, skill.level, skill.maxLevel)
+  if (!rows.some(row => row.label === '技能冷卻時間') && skill.baseCooldown && Number.isFinite(skill.baseCooldown)) {
+    rows.push({ label: '技能冷卻時間', value: Number(skill.baseCooldown.toFixed(2)) + 's' })
+  }
+  return rows
+})
+const detail = computed(() => {
+  const skill = selectedSkill.value
+  if (skill) return {
+    title: skill.title, rarity: skill.rarity, icon: skill.icon, description: skill.description,
+    image: skill.iconSrc ?? (!skill.id.includes(':') ? skillImageSrc(skill.id) : undefined),
+  }
+  const relic = selectedRelic.value
+  return relic ? {
+    title: relic.title, rarity: relic.rarity, icon: relic.icon, description: selectedRelicDefinition.value?.description,
+    image: relicImage(relic),
+  } : null
+})
 const availableDetails = computed(() => new Set<DetailId>([
   ...view.value.skills.map(skill => skillKey(skill.id)),
   ...view.value.relics.map(relic => relicKey(relic.id)),
@@ -409,27 +431,32 @@ const skillDescription = (skill: (typeof view.value.skills)[number]): string =>
           <span v-if="view.skills.length === 0" class="es2-hud__no-skills">{{ t("尚未取得技能") }}</span>
         </div>
       </div>
-      <div v-if="selectedSkill || selectedRelic" :id="detailPanelId" class="es2-hud__selected es2-hud__item-detail"
+      <div v-if="detail" :id="detailPanelId" class="es2-hud__selected es2-hud__item-detail"
         data-es2-equipment-detail :data-es2-skill-detail="selectedSkill ? '' : undefined" :data-es2-relic-detail="selectedRelic ? '' : undefined"
         :data-pinned="selectedId === detailId ? 'true' : undefined"
-        :role="selectedId === detailId ? 'region' : 'tooltip'" :aria-label="t(selectedSkill?.title ?? selectedRelic?.title ?? '')">
+        :role="selectedId === detailId ? 'region' : 'tooltip'" :aria-label="t(detail.title)">
         <div class="es2-hud__item-detail-head">
-          <template v-if="selectedSkill">
-            <strong>{{ t(selectedSkill.title) }} · Lv.{{ selectedSkill.level }}/{{ selectedSkill.maxLevel }}</strong>
-            <span>{{ selectedSkill.cooldown > 0 ? t('冷卻 {seconds} 秒', { seconds: selectedSkill.cooldown.toFixed(1) }) : t('可用') }}</span>
-          </template>
-          <template v-else-if="selectedRelic">
-            <img v-if="relicImage(selectedRelic)" v-image-shimmer="relicImage(selectedRelic)" :src="relicImage(selectedRelic)" alt="" decoding="async" draggable="false" />
-            <span v-else aria-hidden="true">{{ selectedRelic.icon }}</span>
-            <strong>{{ t(selectedRelic.title) }}</strong>
-            <span :class="'es2-hud__rarity--' + selectedRelic.rarity">{{ t(RELIC_RARITY_LABELS[selectedRelic.rarity]) }}</span>
-          </template>
+          <img v-if="detail.image" v-image-shimmer="detail.image" :src="detail.image" alt="" decoding="async" draggable="false" />
+          <span v-else aria-hidden="true">{{ detail.icon }}</span>
+          <strong>{{ t(detail.title) }}</strong>
+          <span :class="'es2-hud__rarity--' + detail.rarity">{{ t(RELIC_RARITY_LABELS[detail.rarity]) }}</span>
         </div>
-        <template v-if="selectedRelic">
-          <p v-if="selectedRelic.stacks !== undefined && selectedRelicDefinition">{{ t('疊加層數：{count}/{max}', { count: selectedRelic.stacks, max: selectedRelicDefinition.maxStacks }) }}</p>
-          <p v-if="selectedRelicDefinition">{{ t(selectedRelicDefinition.description) }}</p>
-          <p v-if="selectedRelicDefinition?.cursed" class="es2-hud__item-curse">{{ t('⚠ 詛咒遺物：包含負面代價') }}</p>
-        </template>
+        <div v-if="selectedSkill" class="es2-hud__item-detail-meta">
+          <span>Lv.{{ selectedSkill.level }}/{{ selectedSkill.maxLevel }}</span>
+          <span v-if="selectedSkill.evolved">{{ t('已進化') }}</span>
+          <span v-if="selectedSkill.cooldown > 0">{{ t('冷卻 {seconds} 秒', { seconds: selectedSkill.cooldown.toFixed(1) }) }}</span>
+          <span v-else-if="skillStats.some(row => row.label === '技能冷卻時間')">{{ t('可用') }}</span>
+        </div>
+        <p v-if="selectedRelic && selectedRelic.stacks !== undefined && selectedRelicDefinition">{{ t('疊加層數：{count}/{max}', { count: selectedRelic.stacks, max: selectedRelicDefinition.maxStacks }) }}</p>
+        <p v-if="detail.description">{{ t(detail.description) }}</p>
+        <dl v-if="skillStats.length" class="es2-hud__item-detail-stats" :aria-label="t('目前等級的基礎數值')">
+          <div v-for="row in skillStats" :key="row.label">
+            <dt>{{ t(row.label) }}</dt>
+            <dd>{{ row.value }}</dd>
+          </div>
+        </dl>
+        <p v-if="skillStats.length" class="es2-hud__item-detail-note">{{ t('基礎數值不含遺物、裝備與臨時加成。') }}</p>
+        <p v-if="selectedRelicDefinition?.cursed" class="es2-hud__item-curse">{{ t('⚠ 詛咒遺物：包含負面代價') }}</p>
       </div>
     </footer>
     </div>
@@ -464,7 +491,7 @@ const skillDescription = (skill: (typeof view.value.skills)[number]): string =>
 .es2-hud__selected.es2-hud__item-detail {
   position: absolute; inset-inline: 0; bottom: calc(100% + 8px); z-index: 4;
   width: min(340px,100%); margin: 0 auto; padding: 10px 12px;
-  display: grid; gap: 6px; align-items: stretch; max-height: min(35dvh,240px); overflow: auto;
+  display: grid; gap: 6px; align-items: stretch; max-height: min(45dvh,300px); overflow: auto;
   border: 1px solid #b6a177aa; border-radius: 10px; background: #101a28f5;
   box-shadow: 0 6px 20px #000a; color: #e8e4dc; font-size: calc(13px * var(--es2-ui-scale,1));
   text-align: start; overflow-wrap: anywhere; pointer-events: none;
@@ -474,6 +501,12 @@ const skillDescription = (skill: (typeof view.value.skills)[number]): string =>
 .es2-hud__item-detail-head img { width: 36px; height: 36px; flex: none; object-fit: contain; }
 .es2-hud__item-detail-head strong { flex: 1 1 auto; min-width: 0; }
 .es2-hud__item-detail p { margin: 0; line-height: 1.45; }
+.es2-hud__item-detail-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; color: #aab7c4; }
+.es2-hud__item-detail-stats { display: grid; gap: 2px; margin: 0; padding-block: 4px; border-top: 1px solid #b6a17744; }
+.es2-hud__item-detail-stats > div { display: flex; justify-content: space-between; gap: 8px; }
+.es2-hud__item-detail-stats dt { min-width: 0; }
+.es2-hud__item-detail-stats dd { flex: none; margin: 0; text-align: end; font-variant-numeric: tabular-nums; color: #b6ebda; }
+.es2-hud__item-detail-note { color: #aab7c4; font-size: calc(11px * var(--es2-ui-scale,1)); }
 .es2-hud__item-curse { color: #ffb4ae; }
 @media (orientation: portrait) and (max-width: 700px),
        (orientation: landscape) and (max-height: 520px) and (max-width: 900px),

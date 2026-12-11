@@ -1,0 +1,199 @@
+{
+  "canonicalBattleArtSHA256": "01dcd87d2f1ae74c6b17e58486178c67e58061e041cfc7103cb2ef731cfc98b2",
+  "contactOrdinal": 4,
+  "scale": 0.332,
+  "frames": [
+    {
+      "ordinal": 0,
+      "source": "knight-basic-sw-prep-v2-original.png",
+      "bodyBox": [
+        170,
+        18,
+        507,
+        408
+      ],
+      "safeTransparentMargin": 10,
+      "underFootPoint": 407.0,
+      "anchor": [
+        435.0,
+        408
+      ]
+    },
+    {
+      "ordinal": 1,
+      "source": "knight-basic-sw-prep-v2-original.png",
+      "bodyBox": [
+        120,
+        30,
+        512,
+        404
+      ],
+      "safeTransparentMargin": 14,
+      "underFootPoint": 439.0,
+      "anchor": [
+        467.0,
+        404
+      ]
+    },
+    {
+      "ordinal": 2,
+      "source": "knight-basic-sw-prep-v2-original.png",
+      "bodyBox": [
+        114,
+        24,
+        535,
+        393
+      ],
+      "safeTransparentMargin": 24,
+      "underFootPoint": 236.0,
+      "anchor": [
+        264.0,
+        393
+      ]
+    },
+    {
+      "ordinal": 3,
+      "source": "knight-basic-sw-prep-v2-original.png",
+      "bodyBox": [
+        71,
+        35,
+        527,
+        397
+      ],
+      "safeTransparentMargin": 21,
+      "underFootPoint": 212.0,
+      "anchor": [
+        240.0,
+        397
+      ]
+    },
+    {
+      "ordinal": 4,
+      "source": "knight-basic-sw-prep-v2-original.png",
+      "bodyBox": [
+        55,
+        41,
+        551,
+        401
+      ],
+      "safeTransparentMargin": 17,
+      "underFootPoint": 221.0,
+      "anchor": [
+        249.0,
+        401
+      ]
+    },
+    {
+      "ordinal": 5,
+      "source": "knight-basic-sw-prep-v2-original.png",
+      "bodyBox": [
+        17,
+        43,
+        562,
+        398
+      ],
+      "safeTransparentMargin": 17,
+      "underFootPoint": 208.0,
+      "anchor": [
+        236.0,
+        398
+      ]
+    },
+    {
+      "ordinal": 6,
+      "source": "knight-basic-sw-recovery-6-11-original.png",
+      "bodyBox": [
+        103,
+        21,
+        560,
+        373
+      ],
+      "safeTransparentMargin": 21,
+      "underFootPoint": 239.0,
+      "anchor": [
+        267.0,
+        373
+      ]
+    },
+    {
+      "ordinal": 7,
+      "source": "knight-basic-sw-recovery-6-11-original.png",
+      "bodyBox": [
+        58,
+        14,
+        505,
+        373
+      ],
+      "safeTransparentMargin": 14,
+      "underFootPoint": 185.0,
+      "anchor": [
+        213.0,
+        373
+      ]
+    },
+    {
+      "ordinal": 8,
+      "source": "knight-basic-sw-recovery-6-11-original.png",
+      "bodyBox": [
+        127,
+        9,
+        549,
+        374
+      ],
+      "safeTransparentMargin": 9,
+      "underFootPoint": 248.0,
+      "anchor": [
+        276.0,
+        374
+      ]
+    },
+    {
+      "ordinal": 9,
+      "source": "knight-basic-sw-recovery-6-11-original.png",
+      "bodyBox": [
+        101,
+        6,
+        470,
+        374
+      ],
+      "safeTransparentMargin": 6,
+      "underFootPoint": 203.0,
+      "anchor": [
+        231.0,
+        374
+      ]
+    },
+    {
+      "ordinal": 10,
+      "source": "knight-basic-sw-recovery-6-11-original.png",
+      "bodyBox": [
+        160,
+        16,
+        504,
+        396
+      ],
+      "safeTransparentMargin": 16,
+      "underFootPoint": 394.0,
+      "anchor": [
+        422.0,
+        396
+      ]
+    },
+    {
+      "ordinal": 11,
+      "source": "knight-basic-sw-recovery-6-11-original.png",
+      "bodyBox": [
+        115,
+        16,
+        449,
+        397
+      ],
+      "safeTransparentMargin": 16,
+      "underFootPoint": 344.0,
+      "anchor": [
+        372.0,
+        397
+      ]
+    }
+  ]
+}

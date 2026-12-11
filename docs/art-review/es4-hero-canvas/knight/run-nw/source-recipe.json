@@ -1,0 +1,151 @@
+{
+  "heroId": "knight",
+  "pose": "run",
+  "direction": 5,
+  "scale": 0.27,
+  "referenceSha256": "01dcd87d2f1ae74c6b17e58486178c67e58061e041cfc7103cb2ef731cfc98b2",
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/run-nw/sources/knight-nw-run-half-a-generated.png",
+      "sha256": "ef927073e768934b1fbed3c8d45e2b8eb1e2a91f4e252bfc3b8434cf5e2c695f"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/run-nw/sources/knight-nw-run-half-b-generated.png",
+      "sha256": "f363e73e88dfc000b568c13971936d6f6c46cd0d2d27e7ba4287d5997e9a70d8"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        228,
+        481
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        229,
+        475
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        229,
+        476
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        228,
+        490
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        229,
+        466
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        228,
+        464
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        229,
+        473
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        229,
+        479
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        228,
+        487
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        227,
+        466
+      ]
+    }
+  ],
+  "outerAlphaFloor": 8,
+  "pageGutter": 2
+}

@@ -1,12 +1,14 @@
 import type { BossRigFrame } from './pixi-vfx/bridge'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createState, resetRun } from '../state'
 import type { GameHooks, GameState, Mob, MobType } from '../types'
 import { createBossEncounterController } from '../content/bosses/controller'
-import { hit } from '../combat'
-import { createFakeCtx, fakeArtwork, fakeCanvasFactory } from './fakes'
+import { dash, hit } from '../combat'
+import { impact } from '../fx'
+import { createFakeCtx, fakeArtwork, fakeCanvasFactory, fakeImage } from './fakes'
 import { createRenderAssets, drawFrame, drawMiniMap } from './index'
 import { drawCharacter, drawHeroDamageCue } from './characters'
+import { createContentRegistry } from '../content/registry'
 import { recordHeroImpact, sampleHeroImpact } from '../health-impact'
 import { createFactionBridge } from '../content/enemies/integration'
 import { ENEMY_DEFINITIONS, type FactionKind } from '../content/enemies/definitions'
@@ -58,6 +60,33 @@ function busyState(): GameState {
   ))
   return s
 }
+
+it('paints a real dash takeoff ring behind the actor without moving combat impacts', () => {
+  const s = menuState()
+  resetRun(s)
+  const hero = s.hero!
+  s.mode = 'play'
+  s.choice = s.heroId = 'knight'
+  const play = vi.fn()
+  dash(s, { sfx: play } as unknown as GameHooks)
+  impact(s, hero.x, hero.y - 15, 24, '#f09b70')
+  expect(s.fx.filter(effect => effect.behindBodies)).toHaveLength(15)
+  const art = fakeArtwork(true)
+  const assets = createRenderAssets(art, fakeCanvasFactory().make)
+  assets.prefersReducedMotion = () => false
+  const { ctx } = createFakeCtx()
+  const order: string[] = []
+  vi.spyOn(ctx, 'drawImage').mockImplementation(image => {
+    if (image === art.knight) order.push('body')
+  })
+  vi.spyOn(ctx, 'stroke').mockImplementation(() => {
+    if (ctx.strokeStyle === '#c6f7ff') order.push('launch')
+    if (ctx.strokeStyle === '#f09b70') order.push('impact')
+  })
+  drawFrame(ctx, s, 1, assets)
+  expect(order).toEqual(['launch', 'body', 'impact'])
+  expect(play).toHaveBeenCalledExactlyOnceWith('dash')
+})
 
 describe('smooth Canvas enemy and boss health bars', () => {
   it('hides full-health overhead bars by default and shows every live enemy kind when enabled', () => {
@@ -313,6 +342,69 @@ describe('drawFrame', () => {
     expect(normal.calls.length).toBeGreaterThan(reduced.calls.length)
   })
 
+
+  it('paints the settled hero once in front of lower combat actors without changing live depth', () => {
+    const s = menuState()
+    resetRun(s)
+    s.mobs = [mob('slime', s.hero!.x + 8, s.hero!.y + 36)]
+    const art = fakeArtwork(true)
+    const assets = createRenderAssets(art, fakeCanvasFactory().make)
+    const paints = () => {
+      const frame = createFakeCtx()
+      drawFrame(frame.ctx, s, 1, assets)
+      return frame.drawn.flatMap(source => source === art.knight ? ['hero'] : source === art.slime ? ['enemy'] : [])
+    }
+    s.mode = 'play'
+    expect(paints()).toEqual(['hero', 'enemy'])
+    s.mode = 'result'
+    expect(paints()).toEqual(['enemy', 'hero'])
+  })
+
+  it('keeps frozen effects below the only terminal hero without changing live layering', () => {
+    const s = menuState()
+    resetRun(s)
+    s.mobs = [mob('slime', s.hero!.x + 8, s.hero!.y + 36)]
+    const art = fakeArtwork(true)
+    const effect = fakeImage(true)
+    const assets = createRenderAssets(art, fakeCanvasFactory().make)
+    assets.content = { ...createContentRegistry(), render: ctx => { ctx.drawImage(effect, 4, 6) } }
+    const paints = () => {
+      const frame = createFakeCtx()
+      drawFrame(frame.ctx, s, 1, assets)
+      return frame.drawn.flatMap(source => source === art.knight ? ['hero'] :
+        source === art.slime ? ['enemy'] : source === effect ? ['effect'] : [])
+    }
+    s.mode = 'play'
+    expect(paints()).toEqual(['hero', 'enemy', 'effect'])
+    s.mode = 'result'
+    expect(paints()).toEqual(['enemy', 'effect', 'hero'])
+  })
+
+  it.each([0, 35])('leaves the settled hero readable at %i HP without clearing combat state', (settledHp) => {
+    const s = busyState()
+    const assets = createRenderAssets(fakeArtwork(true), fakeCanvasFactory().make)
+    const drawnLabels = (): string[] => {
+      const frame = createFakeCtx()
+      const labels: string[] = []
+      frame.ctx.strokeText = label => { labels.push(label) }
+      drawFrame(frame.ctx, s, 1, assets)
+      expect(frame.drawn).toContain(assets.art.knight)
+      return labels
+    }
+    s.mode = 'play'
+    const active = drawnLabels()
+    expect(active).toContain('42')
+    const levelCaption = active.find(label => /LEVEL UP|升級/.test(label))
+    expect(levelCaption).toBeDefined()
+
+    s.mode = 'result'
+    s.hero!.hp = settledHp
+    const combat = { hp: s.hero!.hp, levelAnim: s.hero!.levelAnim, numbers: structuredClone(s.numberFx), time: s.time }
+    const result = drawnLabels()
+    expect(result).not.toContain('42')
+    expect(result).not.toContain(levelCaption)
+    expect({ hp: s.hero!.hp, levelAnim: s.hero!.levelAnim, numbers: s.numberFx, time: s.time }).toEqual(combat)
+  })
 
   it('hides floating damage numbers under the visual policy without suppressing the battlefield', () => {
     const s = busyState()

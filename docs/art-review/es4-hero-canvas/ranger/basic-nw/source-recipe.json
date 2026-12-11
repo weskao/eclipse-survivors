@@ -1,0 +1,181 @@
+{
+  "direction": 5,
+  "frames": [
+    {
+      "anchor": [
+        271,
+        472
+      ],
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "source": 0
+    },
+    {
+      "anchor": [
+        266,
+        472
+      ],
+      "rect": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "source": 0
+    },
+    {
+      "anchor": [
+        264,
+        461
+      ],
+      "rect": [
+        0,
+        0,
+        487,
+        487
+      ],
+      "source": 1
+    },
+    {
+      "anchor": [
+        264,
+        460
+      ],
+      "rect": [
+        487,
+        0,
+        487,
+        487
+      ],
+      "source": 1
+    },
+    {
+      "anchor": [
+        271,
+        472
+      ],
+      "rect": [
+        0,
+        1024,
+        512,
+        512
+      ],
+      "source": 0
+    },
+    {
+      "anchor": [
+        266,
+        472
+      ],
+      "rect": [
+        512,
+        1024,
+        512,
+        512
+      ],
+      "source": 0
+    },
+    {
+      "anchor": [
+        273,
+        480
+      ],
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "source": 2
+    },
+    {
+      "anchor": [
+        255,
+        481
+      ],
+      "rect": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "source": 2
+    },
+    {
+      "anchor": [
+        273,
+        480
+      ],
+      "rect": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "source": 2
+    },
+    {
+      "anchor": [
+        256,
+        481
+      ],
+      "rect": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "source": 2
+    },
+    {
+      "anchor": [
+        274,
+        481
+      ],
+      "rect": [
+        0,
+        1024,
+        512,
+        512
+      ],
+      "source": 2
+    },
+    {
+      "anchor": [
+        256,
+        481
+      ],
+      "rect": [
+        512,
+        1024,
+        512,
+        512
+      ],
+      "source": 2
+    }
+  ],
+  "heroId": "ranger",
+  "outerAlphaFloor": 5,
+  "pageGutter": 3,
+  "pose": "basic",
+  "referenceSha256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
+  "scale": 0.307,
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/ranger/basic-nw/sources/ranger-nw-basic-open-original.png",
+      "sha256": "ede0ca5c2b2b3c2c6f24d015feee77229ade28fb042b6a5afd5c44a71f289b31"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/ranger/basic-nw/sources/ranger-nw-basic-prep-3x.png",
+      "sha256": "938296dc5ef23048cea37a7c40613ddd7d7488ba7a8741f781ef72ce34a3b2c8"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/ranger/basic-nw/sources/ranger-nw-basic-recover-original.png",
+      "sha256": "c65d17f7425c180bd72b394b84fe5bf10d4ccc49e684b0069a7947fec3bf3d47"
+    }
+  ]
+}

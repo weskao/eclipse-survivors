@@ -1,0 +1,346 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "knight",
+  "pose": "run",
+  "direction": 3,
+  "scale": 0.231,
+  "canonicalBattleArtSHA256": "01dcd87d2f1ae74c6b17e58486178c67e58061e041cfc7103cb2ef731cfc98b2",
+  "decodedRGBABytes": 11563668,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 580,
+      "height": 1136,
+      "sha256": "e694114011d6c9a5b24b233d7601fec88c916b22e6c3519150374bfcc711759d"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 573,
+      "height": 1119,
+      "sha256": "b7e44de028acfd09b62d792806a73c51fd810b13977c924d7d906d566e3d4737"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 1022,
+      "height": 569,
+      "sha256": "458cace503d78baf8db635ccd6c2ad2b4df838909bd8e753691212ec96aa53be"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 964,
+      "height": 552,
+      "sha256": "852b03a1bdbfa88291f90765cc1de0f390237f0ca57312ec7ff1e278043cd775"
+    },
+    {
+      "file": "page-4.webp",
+      "width": 874,
+      "height": 546,
+      "sha256": "cafb08bc11942bb407fd812c2d4cefedb73aa1cb1db4447e20e9fd0c167a1fab"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        576,
+        564
+      ],
+      "anchor": [
+        310,
+        558
+      ],
+      "provenance": {
+        "sourceFile": "knight-run-sw-native-1.png",
+        "sourceSHA256": "84bf8955e615ce3d922a73ec6b7886a9edf198504f6890baffbc94e781dc1be4",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          30,
+          17,
+          576,
+          564
+        ],
+        "paintedSHA256": "1b5b53ace40c45d8b52a22b3467909f94eb93fd079d550449a538615974902f6"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        569,
+        558
+      ],
+      "anchor": [
+        299,
+        555
+      ],
+      "provenance": {
+        "sourceFile": "knight-run-sw-native-1.png",
+        "sourceSHA256": "84bf8955e615ce3d922a73ec6b7886a9edf198504f6890baffbc94e781dc1be4",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          655,
+          14,
+          569,
+          558
+        ],
+        "paintedSHA256": "a70d6b33ce870f425a710fabbd46a88853b3011eff318c3ea2540cbb2fb62d4f"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        562,
+        566,
+        555
+      ],
+      "anchor": [
+        302,
+        552
+      ],
+      "provenance": {
+        "sourceFile": "knight-run-sw-native-1.png",
+        "sourceSHA256": "84bf8955e615ce3d922a73ec6b7886a9edf198504f6890baffbc94e781dc1be4",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          27,
+          638,
+          566,
+          555
+        ],
+        "paintedSHA256": "90f295b7f7165511c85a42ee5064cd24f8be09b1ace01aff7110fe98c63dea6a"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        503,
+        565
+      ],
+      "anchor": [
+        266,
+        561
+      ],
+      "provenance": {
+        "sourceFile": "knight-run-sw-native-2.png",
+        "sourceSHA256": "452e3ecd62b9eae4753069bb07a1ed2f5c67696c26225d45f534acf2139a9d5d",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          66,
+          18,
+          503,
+          565
+        ],
+        "paintedSHA256": "ab04f4f75759af441e9ba71fdcbc688ae27de75fdc0807ef9c71ab0ac47cc309"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        507,
+        2,
+        513,
+        564
+      ],
+      "anchor": [
+        284,
+        562
+      ],
+      "provenance": {
+        "sourceFile": "knight-run-sw-native-2.png",
+        "sourceSHA256": "452e3ecd62b9eae4753069bb07a1ed2f5c67696c26225d45f534acf2139a9d5d",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          651,
+          19,
+          513,
+          564
+        ],
+        "paintedSHA256": "8129e97ac07020de84b13124ddddfa3b05f0acffa5b71420fd0e70c05ea0a23b"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        530,
+        547
+      ],
+      "anchor": [
+        304,
+        543
+      ],
+      "provenance": {
+        "sourceFile": "knight-run-sw-native-2.png",
+        "sourceSHA256": "452e3ecd62b9eae4753069bb07a1ed2f5c67696c26225d45f534acf2139a9d5d",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          638,
+          634,
+          530,
+          547
+        ],
+        "paintedSHA256": "c2baca6ff2b26b1b37732b82aaa6adae863690d751cf3eb6479f2cc1017560ea"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        2,
+        2,
+        441,
+        538
+      ],
+      "anchor": [
+        238,
+        534
+      ],
+      "provenance": {
+        "sourceFile": "knight-run-sw-native-3.png",
+        "sourceSHA256": "cb8aee0c6f9b8e076425de38d7d8fbc02505069779ca1957b4d480ab9bef0c15",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          85,
+          36,
+          441,
+          538
+        ],
+        "paintedSHA256": "3e718eab641a782d28a8231afdf24335122ebcb53a6bad68af3a4a664c0d1f54"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        445,
+        2,
+        427,
+        542
+      ],
+      "anchor": [
+        248,
+        543
+      ],
+      "provenance": {
+        "sourceFile": "knight-run-sw-native-3.png",
+        "sourceSHA256": "cb8aee0c6f9b8e076425de38d7d8fbc02505069779ca1957b4d480ab9bef0c15",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          690,
+          660,
+          427,
+          542
+        ],
+        "paintedSHA256": "c807cd921b05f18a41cde75444963f553a54730ed9927e97782fd427a8273de0"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        534,
+        2,
+        428,
+        548
+      ],
+      "anchor": [
+        260,
+        559
+      ],
+      "provenance": {
+        "sourceFile": "knight-run-sw-native-3.png",
+        "sourceSHA256": "cb8aee0c6f9b8e076425de38d7d8fbc02505069779ca1957b4d480ab9bef0c15",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          689,
+          20,
+          428,
+          548
+        ],
+        "paintedSHA256": "7e5c32ddc15fcaefaa81107e3893999f634d46059ae5666ad444098a608d3290"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        2,
+        568,
+        576,
+        566
+      ],
+      "anchor": [
+        314,
+        573
+      ],
+      "provenance": {
+        "sourceFile": "knight-run-sw-native-4.png",
+        "sourceSHA256": "50e1c50d3935c375a8417b3bf61806e062d0c5bedbedfd90a032c9c29a64e950",
+        "sourceCell": [
+          0,
+          0,
+          618,
+          623
+        ],
+        "sourceCrop": [
+          25,
+          11,
+          576,
+          566
+        ],
+        "paintedSHA256": "92fda30a03859a89d8bb949a33d65c17fd6ac3c91f84f821e2a0d5ff96286e46"
+      }
+    }
+  ]
+}

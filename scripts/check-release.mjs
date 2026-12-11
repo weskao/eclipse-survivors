@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
+import { checkEnemyReleaseArt } from './check-enemy-release-art.mjs'
 
 const dist = new URL('../dist/', import.meta.url)
 assert.ok(existsSync(new URL('index.html', dist)), 'dist/index.html missing: run `pnpm build` first')
@@ -14,6 +15,7 @@ assert.doesNotMatch(html, /<(?:script|img|audio|source|link)\b[^>]+(?:src|href)\
 assert.doesNotMatch(html, /<(?:script|img|audio|source|link)\b[^>]+(?:src|href)\s*=\s*["']\//i,
   'site must work at /eclipse-survivors/, not depend on root-absolute asset paths')
 
+checkEnemyReleaseArt(dist)
 const files = readdirSync(new URL('assets/', dist))
 // QA evidence stays in Git/DEV; neither root statics nor hashed imports may leak.
 const releaseFiles = readdirSync(dist, { recursive: true }).map(file => file.replaceAll('\\', '/'))

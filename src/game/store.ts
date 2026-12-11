@@ -15,6 +15,8 @@ export interface HudSkill {
   id: AbilityId; icon: string; title: string; rarity: SkillRarity
   level: number; maxLevel: number; cooldown: number; cooldownPct: number; evolved: boolean
   iconSrc?: string
+  description?: string
+  baseCooldown?: number
 }
 
 /** Pure projection of actual equipped abilities, not five hard-coded icon slots. */
@@ -33,7 +35,7 @@ export function equippedSkillHud(hero: Hero, registry?: ContentRegistry, state?:
     const timer = timers[u.id]
     const remaining = timer ? Math.max(0, timer[0]) : 0
     return {
-      id: u.id, icon: u.icon, title: u.title, rarity: u.rarity, level, maxLevel: MAX_LEVEL[u.id],
+      id: u.id, icon: u.icon, title: u.title, rarity: u.rarity, description: u.desc, level, maxLevel: MAX_LEVEL[u.id],
       cooldown: remaining, cooldownPct: timer ? Math.min(100, remaining / timer[1] * 100) : 0,
       evolved: EVOLUTIONS.some(e => hero.evolutions[e.id] && e.requires.includes(u.id)),
     }
@@ -41,7 +43,7 @@ export function equippedSkillHud(hero: Hero, registry?: ContentRegistry, state?:
   const evolved = EVOLUTIONS.filter(e => hero.evolutions[e.id]).map(e => {
     const remaining = Math.max(0, hero.evolutionCd[e.id] ?? 0)
     return {
-      id: e.id, icon: e.icon, title: e.title, rarity: e.rarity, level: 1, maxLevel: 1,
+      id: e.id, icon: e.icon, title: e.title, rarity: e.rarity, description: e.desc, level: 1, maxLevel: 1,
       cooldown: remaining, cooldownPct: Math.min(100, remaining / EVOLUTION_COOLDOWN[e.id] * 100), evolved: true,
     }
   })
@@ -50,21 +52,18 @@ export function equippedSkillHud(hero: Hero, registry?: ContentRegistry, state?:
     if (!level) return []
     const cooldown = Math.max(0, state.content.cooldowns[a.id] ?? 0)
     const duration = a.cooldownSeconds ?? 0
-    return [{ id: a.id, icon: a.icon, iconSrc: a.iconSrc, title: a.title, rarity: a.rarity, level, maxLevel: a.maxLevel,
+    return [{ id: a.id, icon: a.icon, iconSrc: a.iconSrc, title: a.title, rarity: a.rarity, description: a.desc,
+      ...(duration > 0 ? { baseCooldown: duration } : {}), level, maxLevel: a.maxLevel,
       cooldown, cooldownPct: duration ? Math.min(100, cooldown / duration * 100) : 0, evolved: a.kind === 'evolution' }]
   }) : []
   return [...passive, ...evolved, ...custom]
 }
 
 /** Final equipment is captured once at settlement, never inferred from account unlocks. */
-export interface ResultSkill extends HudSkill { description?: string }
+export type ResultSkill = HudSkill
 
 export function snapshotResultSkills(hero: Hero, registry: ContentRegistry, state: GameState): ResultSkill[] {
-  return equippedSkillHud(hero, registry, state).map(skill => ({
-    ...skill,
-    description: registry.getAbility(skill.id)?.desc ?? UP.find(def => def.id === skill.id)?.desc ??
-      EVOLUTIONS.find(def => def.id === skill.id)?.desc,
-  }))
+  return equippedSkillHud(hero, registry, state)
 }
 
 /** Pre-formatted HUD text/percentages, rebuilt by the engine at the original 8 Hz `hud()` cadence. */

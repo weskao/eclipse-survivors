@@ -1,0 +1,199 @@
+{
+  "canonicalBattleArtSHA256": "31d59cd698560cda6a3913b58b8ae6e0ffb9cf99043028b77a7d8b68cca94a45",
+  "contactOrdinal": 4,
+  "scale": 0.296,
+  "frames": [
+    {
+      "ordinal": 0,
+      "source": "shadowblade-n-basic-prep-0-5-original.png",
+      "bodyBox": [
+        106,
+        6,
+        440,
+        456
+      ],
+      "safeTransparentMargin": 6,
+      "sourceSupport": 227.0,
+      "anchor": [
+        280.0,
+        456
+      ]
+    },
+    {
+      "ordinal": 1,
+      "source": "shadowblade-n-basic-prep-0-5-original.png",
+      "bodyBox": [
+        73,
+        30,
+        428,
+        451
+      ],
+      "safeTransparentMargin": 30,
+      "sourceSupport": 183.0,
+      "anchor": [
+        236.0,
+        451
+      ]
+    },
+    {
+      "ordinal": 2,
+      "source": "shadowblade-n-basic-prep-0-5-original.png",
+      "bodyBox": [
+        46,
+        39,
+        411,
+        450
+      ],
+      "safeTransparentMargin": 39,
+      "sourceSupport": 149.5,
+      "anchor": [
+        202.5,
+        450
+      ]
+    },
+    {
+      "ordinal": 3,
+      "source": "shadowblade-n-basic-prep-0-5-original.png",
+      "bodyBox": [
+        105,
+        37,
+        429,
+        469
+      ],
+      "safeTransparentMargin": 37,
+      "sourceSupport": 210.0,
+      "anchor": [
+        263.0,
+        469
+      ]
+    },
+    {
+      "ordinal": 4,
+      "source": "shadowblade-n-basic-prep-0-5-original.png",
+      "bodyBox": [
+        71,
+        33,
+        396,
+        471
+      ],
+      "safeTransparentMargin": 33,
+      "sourceSupport": 176.0,
+      "anchor": [
+        229.0,
+        471
+      ]
+    },
+    {
+      "ordinal": 5,
+      "source": "shadowblade-n-basic-prep-0-5-original.png",
+      "bodyBox": [
+        50,
+        35,
+        368,
+        471
+      ],
+      "safeTransparentMargin": 35,
+      "sourceSupport": 148.0,
+      "anchor": [
+        201.0,
+        471
+      ]
+    },
+    {
+      "ordinal": 6,
+      "source": "shadowblade-n-basic-recovery-6-11-original.png",
+      "bodyBox": [
+        81,
+        8,
+        483,
+        470
+      ],
+      "safeTransparentMargin": 8,
+      "sourceSupport": 195.0,
+      "anchor": [
+        248.0,
+        470
+      ]
+    },
+    {
+      "ordinal": 7,
+      "source": "shadowblade-n-basic-recovery-6-11-original.png",
+      "bodyBox": [
+        56,
+        10,
+        429,
+        470
+      ],
+      "safeTransparentMargin": 10,
+      "sourceSupport": 168.0,
+      "anchor": [
+        221.0,
+        470
+      ]
+    },
+    {
+      "ordinal": 8,
+      "source": "shadowblade-n-basic-recovery-6-11-original.png",
+      "bodyBox": [
+        41,
+        9,
+        380,
+        467
+      ],
+      "safeTransparentMargin": 9,
+      "sourceSupport": 144.0,
+      "anchor": [
+        197.0,
+        467
+      ]
+    },
+    {
+      "ordinal": 9,
+      "source": "shadowblade-n-basic-recovery-6-11-original.png",
+      "bodyBox": [
+        112,
+        10,
+        434,
+        468
+      ],
+      "safeTransparentMargin": 10,
+      "sourceSupport": 218.0,
+      "anchor": [
+        271.0,
+        468
+      ]
+    },
+    {
+      "ordinal": 10,
+      "source": "shadowblade-n-basic-recovery-6-11-original.png",
+      "bodyBox": [
+        86,
+        10,
+        397,
+        469
+      ],
+      "safeTransparentMargin": 10,
+      "sourceSupport": 189.0,
+      "anchor": [
+        242.0,
+        469
+      ]
+    },
+    {
+      "ordinal": 11,
+      "source": "shadowblade-n-basic-recovery-6-11-original.png",
+      "bodyBox": [
+        54,
+        10,
+        363,
+        470
+      ],
+      "safeTransparentMargin": 10,
+      "sourceSupport": 160.0,
+      "anchor": [
+        213.0,
+        470
+      ]
+    }
+  ]
+}

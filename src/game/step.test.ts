@@ -104,7 +104,7 @@ describe('step', () => {
     step(s, 0.016, still, hooks)
     expect(s.mobs[0]!.hp).toBe(68)
     expect(hero.attack).toBe(0.57)
-    expect(hooks.sfx).toHaveBeenCalledWith('knight')
+    expect(hooks.sfx).toHaveBeenCalledWith('knight-basic')
   })
   it('moves shots, hits mobs and removes dead mobs and spent shots', () => {
     const { s } = setup()

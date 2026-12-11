@@ -1,0 +1,412 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "ranger",
+  "pose": "basic",
+  "direction": 7,
+  "scale": 0.242,
+  "canonicalBattleArtSHA256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
+  "decodedRGBABytes": 9187320,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 647,
+      "height": 601,
+      "sha256": "d14f2c4f2456fc935d38f98db23325511bbdc83e9eade5b097c17b79850e2687"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 636,
+      "height": 641,
+      "sha256": "0e5bede8092a157f1f6dc82f50258b5fba6658a5a28c865d6dec46923f573b70"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 627,
+      "height": 584,
+      "sha256": "aab856cf70f91c0f1cd8f5f3536b4b747bf7c705246d1ad690a989916b838d1f"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 612,
+      "height": 585,
+      "sha256": "b99c63b9b44fa4923619eac4391d31ff46297f0684e25753a449b0234d10a0ee"
+    },
+    {
+      "file": "page-4.webp",
+      "width": 647,
+      "height": 569,
+      "sha256": "66bf10384afa90df64b1e915141401fc72ab6a8fa8d33dc5345486b2737b7737"
+    },
+    {
+      "file": "page-5.webp",
+      "width": 712,
+      "height": 573,
+      "sha256": "72818d4f543602e88a47d06e07506635a64df42c8de61465fca6b01b3957182a"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        314,
+        597
+      ],
+      "anchor": [
+        148,
+        596
+      ],
+      "provenance": {
+        "sourceFile": "ranger-ne-bow-prep-original.png",
+        "sourceSHA256": "0c88416f9660017e69558165acd04a274f5f5a007a410a522ebbfa8a68e82d83",
+        "sourceCell": [
+          0,
+          0,
+          599,
+          620
+        ],
+        "sourceCrop": [
+          150,
+          14,
+          314,
+          597
+        ],
+        "paintedSHA256": "eb31e6560610208d66a9036085dbfcd4e919c2192de6c624993b63e191af7eec"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        318,
+        2,
+        327,
+        597
+      ],
+      "anchor": [
+        151,
+        596
+      ],
+      "provenance": {
+        "sourceFile": "ranger-ne-bow-prep-original.png",
+        "sourceSHA256": "0c88416f9660017e69558165acd04a274f5f5a007a410a522ebbfa8a68e82d83",
+        "sourceCell": [
+          599,
+          0,
+          600,
+          620
+        ],
+        "sourceCrop": [
+          694,
+          14,
+          327,
+          597
+        ],
+        "paintedSHA256": "0c74b285e14563f03d94f4ca4be90948f5067e21f1ac392d75c0bf5367484b53"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        288,
+        615
+      ],
+      "anchor": [
+        154,
+        614
+      ],
+      "provenance": {
+        "sourceFile": "ranger-ne-bow-prep-original.png",
+        "sourceSHA256": "0c88416f9660017e69558165acd04a274f5f5a007a410a522ebbfa8a68e82d83",
+        "sourceCell": [
+          0,
+          620,
+          599,
+          692
+        ],
+        "sourceCrop": [
+          145,
+          652,
+          288,
+          615
+        ],
+        "paintedSHA256": "5b201b7740bd225385af546783b8432e89e30ca5a8ed69f25ee4d8ace1487310"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        292,
+        2,
+        342,
+        637
+      ],
+      "anchor": [
+        161,
+        636
+      ],
+      "provenance": {
+        "sourceFile": "ranger-ne-bow-prep-original.png",
+        "sourceSHA256": "0c88416f9660017e69558165acd04a274f5f5a007a410a522ebbfa8a68e82d83",
+        "sourceCell": [
+          599,
+          620,
+          600,
+          692
+        ],
+        "sourceCrop": [
+          684,
+          630,
+          342,
+          637
+        ],
+        "paintedSHA256": "9e49d25a125011d32886acb8b87f448dd59c7ce8b3628d65b27a13ff1e1d6f52"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        310,
+        580
+      ],
+      "anchor": [
+        149,
+        579
+      ],
+      "provenance": {
+        "sourceFile": "ranger-ne-bow-release-original.png",
+        "sourceSHA256": "87a4c426a3ef245545ed184c4b909ba14becb7d19801a8a74d86bbcfe92fb4c9",
+        "sourceCell": [
+          0,
+          0,
+          599,
+          629
+        ],
+        "sourceCrop": [
+          142,
+          14,
+          310,
+          580
+        ],
+        "paintedSHA256": "8657636de6a36eaf4c50aae4fe28a0af966a86e47d145f6d1793991d2daffea0"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        314,
+        2,
+        311,
+        579
+      ],
+      "anchor": [
+        156,
+        578
+      ],
+      "provenance": {
+        "sourceFile": "ranger-ne-bow-release-original.png",
+        "sourceSHA256": "87a4c426a3ef245545ed184c4b909ba14becb7d19801a8a74d86bbcfe92fb4c9",
+        "sourceCell": [
+          599,
+          0,
+          600,
+          629
+        ],
+        "sourceCrop": [
+          715,
+          15,
+          311,
+          579
+        ],
+        "paintedSHA256": "632c87f117d7144c53451491e803c089baeb5b2bb5662c2dfc656b10b76262a7"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        302,
+        580
+      ],
+      "anchor": [
+        158,
+        579
+      ],
+      "provenance": {
+        "sourceFile": "ranger-ne-bow-release-original.png",
+        "sourceSHA256": "87a4c426a3ef245545ed184c4b909ba14becb7d19801a8a74d86bbcfe92fb4c9",
+        "sourceCell": [
+          0,
+          629,
+          599,
+          683
+        ],
+        "sourceCrop": [
+          144,
+          665,
+          302,
+          580
+        ],
+        "paintedSHA256": "ed427bf213dd1978a8eb24b5dc27f346357f0ebb7082ffa7cb85ce987f2578d0"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        306,
+        2,
+        304,
+        581
+      ],
+      "anchor": [
+        160,
+        580
+      ],
+      "provenance": {
+        "sourceFile": "ranger-ne-bow-release-original.png",
+        "sourceSHA256": "87a4c426a3ef245545ed184c4b909ba14becb7d19801a8a74d86bbcfe92fb4c9",
+        "sourceCell": [
+          599,
+          629,
+          600,
+          683
+        ],
+        "sourceCrop": [
+          714,
+          665,
+          304,
+          581
+        ],
+        "paintedSHA256": "e6dfee26d9f72f1f7cab95ca245634c4ef53d8b6ca20cb4c646eab4f887a5769"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        2,
+        2,
+        311,
+        565
+      ],
+      "anchor": [
+        155,
+        564
+      ],
+      "provenance": {
+        "sourceFile": "ranger-ne-bow-settle-original.png",
+        "sourceSHA256": "99db10a396b0c06232dce1d20ff834d6e03293ad898ed23035da00eb7b086667",
+        "sourceCell": [
+          0,
+          0,
+          599,
+          641
+        ],
+        "sourceCrop": [
+          135,
+          32,
+          311,
+          565
+        ],
+        "paintedSHA256": "3ebba526db7afff5738a34dad9d447ed8da5778bc69f07d4de915214446ea693"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        315,
+        2,
+        330,
+        564
+      ],
+      "anchor": [
+        158,
+        563
+      ],
+      "provenance": {
+        "sourceFile": "ranger-ne-bow-settle-original.png",
+        "sourceSHA256": "99db10a396b0c06232dce1d20ff834d6e03293ad898ed23035da00eb7b086667",
+        "sourceCell": [
+          599,
+          0,
+          600,
+          641
+        ],
+        "sourceCrop": [
+          694,
+          33,
+          330,
+          564
+        ],
+        "paintedSHA256": "5d60317465462838eb7d606bcef218a4ffe1dd8b5f0fd33ccc33082a66d1b56b"
+      }
+    },
+    {
+      "page": 5,
+      "rect": [
+        2,
+        2,
+        365,
+        567
+      ],
+      "anchor": [
+        159,
+        566
+      ],
+      "provenance": {
+        "sourceFile": "ranger-ne-bow-settle-original.png",
+        "sourceSHA256": "99db10a396b0c06232dce1d20ff834d6e03293ad898ed23035da00eb7b086667",
+        "sourceCell": [
+          0,
+          641,
+          599,
+          671
+        ],
+        "sourceCrop": [
+          143,
+          687,
+          365,
+          567
+        ],
+        "paintedSHA256": "64ca598a53b308e52656b4c542a76c366c12003d2c4f2f5c6b0d902e3dd220f3"
+      }
+    },
+    {
+      "page": 5,
+      "rect": [
+        369,
+        2,
+        341,
+        569
+      ],
+      "anchor": [
+        155,
+        568
+      ],
+      "provenance": {
+        "sourceFile": "ranger-ne-bow-settle-original.png",
+        "sourceSHA256": "99db10a396b0c06232dce1d20ff834d6e03293ad898ed23035da00eb7b086667",
+        "sourceCell": [
+          599,
+          641,
+          600,
+          671
+        ],
+        "sourceCrop": [
+          706,
+          686,
+          341,
+          569
+        ],
+        "paintedSHA256": "fbe5d12afc6ae2bc4d7a0ac13d65c127aefa57f3094d1df04dac1bde30f50203"
+      }
+    }
+  ]
+}

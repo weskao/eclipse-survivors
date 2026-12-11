@@ -1,0 +1,125 @@
+{
+  "heroId": "crimson-paladin",
+  "pose": "idle",
+  "direction": 4,
+  "scale": 0.258,
+  "referenceSha256": "cadbe2a37e42ab4f24fd8e43511f4992244528ca19ed7cc485f8bca204600588",
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/crimson-paladin/idle-w/sources/paladin-w-idle-cels-0-3-native.png",
+      "sha256": "9b36b2191f481866d1ec7bbcea1df7ea3e459507589b58bed16a43a72657014a"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/crimson-paladin/idle-w/sources/paladin-w-idle-cels-4-7-native.png",
+      "sha256": "55fe72ac51a808270285a5ba3967c9be20c7463a5c09ff01c03a258178a2a612"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        560,
+        560
+      ],
+      "anchor": [
+        280,
+        526
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        560,
+        0,
+        560,
+        560
+      ],
+      "anchor": [
+        280,
+        526
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        560,
+        560,
+        560
+      ],
+      "anchor": [
+        280,
+        526
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        560,
+        560,
+        560,
+        560
+      ],
+      "anchor": [
+        280,
+        526
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        560,
+        560
+      ],
+      "anchor": [
+        280,
+        526
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        560,
+        0,
+        560,
+        560
+      ],
+      "anchor": [
+        280,
+        526
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        560,
+        560,
+        560
+      ],
+      "anchor": [
+        280,
+        526
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        560,
+        560,
+        560,
+        560
+      ],
+      "anchor": [
+        280,
+        526
+      ]
+    }
+  ],
+  "outerAlphaFloor": 8,
+  "pageGutter": 2
+}

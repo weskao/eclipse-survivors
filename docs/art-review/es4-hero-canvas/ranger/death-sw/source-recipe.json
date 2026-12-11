@@ -1,0 +1,121 @@
+{
+  "heroId": "ranger",
+  "pose": "death",
+  "direction": 3,
+  "scale": 0.298,
+  "referenceSha256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/ranger/death-sw/sources/ranger-sw-defeat-original.png",
+      "sha256": "a12f05196998e232ee148475c65aaaf61723503ec0e43e2a277b8f0443070fa6"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        416,
+        544
+      ],
+      "anchor": [
+        186,
+        496
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        416,
+        0,
+        416,
+        544
+      ],
+      "anchor": [
+        187,
+        496
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        832,
+        0,
+        416,
+        544
+      ],
+      "anchor": [
+        190,
+        497
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1248,
+        0,
+        416,
+        544
+      ],
+      "anchor": [
+        190,
+        495
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        544,
+        416,
+        544
+      ],
+      "anchor": [
+        190,
+        467
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        416,
+        544,
+        416,
+        544
+      ],
+      "anchor": [
+        190,
+        464
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        832,
+        544,
+        416,
+        544
+      ],
+      "anchor": [
+        190,
+        463
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1248,
+        544,
+        416,
+        544
+      ],
+      "anchor": [
+        190,
+        464
+      ]
+    }
+  ],
+  "outerAlphaFloor": 8,
+  "pageGutter": 2
+}

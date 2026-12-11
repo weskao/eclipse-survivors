@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { canvasEvidenceRoute, dashAttemptEvidence, hasContinuousAction, hasContinuousCycle, hasVisibleTerminalAction, observeHurtSequence, proveCanvasSource, sha256, terminalControlBox, observeCanvasRequest } from './es4-hero-canvas-evidence.mjs'
+import { canvasEvidenceRoute, dashAttemptEvidence, findContinuousAction, hasContinuousAction, hasContinuousCycle, hasVisibleTerminalAction, observeHurtSequence, proveCanvasSource, sha256, terminalControlBox, observeCanvasRequest } from './es4-hero-canvas-evidence.mjs'
 
 const path = '/docs/art-review/es4-hero-canvas/ranger/run-s/manifest.json'
 const assetPath = path.replace('manifest.json', 'page-0.webp')
@@ -164,6 +164,16 @@ test('terminal touch can hand back control if the joystick disappears during set
   }
 })
 
+test('a native joystick timeout can coincide with a real choice, but not hide a broken control', async () => {
+  const timeout = Object.assign(new Error('locator timed out'), {name:'TimeoutError'})
+  const other = new Error('page closed')
+  const timedOut = async () => { throw timeout }
+  for (const state of [{mode:'level'}, {mode:'result'}, {mode:'play',worldChoice:true}])
+    assert.equal(await terminalControlBox(timedOut, async()=>state), null)
+  await assert.rejects(terminalControlBox(timedOut, async()=>({mode:'play'})), error=>error===timeout)
+  await assert.rejects(terminalControlBox(async()=>{throw other}, async()=>({mode:'level'})), error=>error===other)
+})
+
 test('terminal touch still requires a visible controller while Battle remains active', async () => {
   await assert.rejects(terminalControlBox(async () => null, async () => ({mode:'play'})), /movement control must be visible/)
   await assert.rejects(terminalControlBox(async () => null, async () => ({})), /movement control must be visible/)
@@ -192,4 +202,23 @@ test('keeps exact idle asset observation alive while the hero moves into positio
   assert.equal(deliver(wanted), true)
   assert.equal(await observed, true)
   assert.equal(await observeCanvasRequest({waitForRequest: async () => { throw new Error('page closed') }}, () => true), false)
+})
+
+
+test('finds only the complete action window after an interruption and keeps the actual release with it', () => {
+  const partial = [0, 1, 2, 3, 4, 5].map((index, i) => ({ tick: 35 + i, index }))
+  const complete = [0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((index, i) => ({ tick: 60 + i, index }))
+  const trace = [...partial, ...complete]
+  assert.deepEqual(findContinuousAction(trace, 12), complete)
+  const releaseFrom = tick => samples => samples.find(x => x.index === 4)?.tick === tick
+  assert.equal(findContinuousAction(trace, 12, releaseFrom(39)), null)
+  assert.deepEqual(findContinuousAction(trace, 12, releaseFrom(65)), complete)
+})
+
+test('rejecting a complete action does not consume a later valid action with the right contact', () => {
+  const first = [0, 1, 2, 3].map((index, i) => ({ tick: 25 + i, index }))
+  const next = [0, 1, 2, 2, 3].map((index, i) => ({ tick: 29 + i, index }))
+  const trace = [...first, ...next]
+  assert.deepEqual(findContinuousAction(trace, 4, group => group.find(p => p.index === 2).tick === 31), next)
+  assert.equal(findContinuousAction(trace, 4, () => false), null)
 })

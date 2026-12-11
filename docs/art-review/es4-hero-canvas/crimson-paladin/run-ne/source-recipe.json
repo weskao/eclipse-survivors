@@ -1,0 +1,192 @@
+{
+  "heroId": "crimson-paladin",
+  "pose": "run",
+  "direction": 7,
+  "scale": 0.215,
+  "referenceSha256": "cadbe2a37e42ab4f24fd8e43511f4992244528ca19ed7cc485f8bca204600588",
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/crimson-paladin/run-ne/sources/paladin-ne-run-cels-0-3-generated.png",
+      "sha256": "3c2a33c35ed48861557ee5bf91162afb14fd6282e90932a79522335113f12b08"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/crimson-paladin/run-ne/sources/paladin-ne-run-cels-4-7-generated.png",
+      "sha256": "bbdd4107453ec5b35fde1cee0990452c3ec70f54115b2c6a2bfa8c19a909013f"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/crimson-paladin/run-ne/sources/paladin-ne-run-cels-8-9-generated.png",
+      "sha256": "bdfc131c87be8d6c3e8296afd8c5d124a91aaade1e972cb510a86f2bb00a88b5"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        361,
+        587
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        363,
+        563
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        360,
+        594
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        627,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        362,
+        592
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        360,
+        599
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        359,
+        575
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        360,
+        559
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        627,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        361,
+        599
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        359,
+        606
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        361,
+        579
+      ]
+    }
+  ],
+  "outerAlphaFloor": 8,
+  "pageGutter": 2,
+  "pageLayout": [
+    {
+      "frames": [
+        0,
+        5
+      ],
+      "axis": "vertical"
+    },
+    {
+      "frames": [
+        1,
+        9
+      ],
+      "axis": "horizontal"
+    },
+    {
+      "frames": [
+        2,
+        4
+      ],
+      "axis": "horizontal"
+    },
+    {
+      "frames": [
+        3,
+        7
+      ],
+      "axis": "vertical"
+    },
+    {
+      "frames": [
+        6,
+        8
+      ],
+      "axis": "vertical"
+    }
+  ]
+}

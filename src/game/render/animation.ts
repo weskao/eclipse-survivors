@@ -63,6 +63,20 @@ export function observedTravelDirection(vx: number, vy: number): number | undefi
     ? octant(Math.atan2(vy, vx)) : undefined
 }
 
+/** Keep the distance-driven whole-body cycle available when the normal game
+ * reports a moving shot without a seamless native shooting body. This is a
+ * render sample only; the attack, aim, movement and original clock stay live. */
+export function sampleHorizontalRun(hero: Hero): HeroAnimation | undefined {
+  if (hero.moveAmount <= .15) return
+  const direction = observedTravelDirection(hero.vx, hero.vy)
+  if (direction !== 0 && direction !== 4) return
+  const phase = travelPhase(hero.step)
+  const count = FRAMES.run
+  return { pose: 'run', phase, count, frame: Math.floor(phase * count), direction, reducedMotion: false }
+}
+
+const travelPhase = (step: number) => ((step % TAU) + TAU) % TAU / TAU
+
 function poseFor(s: GameState, hero: Hero): HeroPose {
   if (hero.hp <= 0) return 'death'
   if (s.mode === 'result') return 'victory'
@@ -141,7 +155,7 @@ export function sampleHeroAnimation(s: GameState, hero: Hero, reducedMotion = fa
   if (triggered !== undefined) progress = clamp((s.worldClock - triggered.clock) / HERO_SPECIAL_ANIMATION_SECONDS)
   else switch (pose) {
     case 'run':
-      progress = ((hero.step % TAU) + TAU) % TAU / TAU
+      progress = travelPhase(hero.step)
       break
     case 'idle':
       progress = (elapsed * 0.75) % 1

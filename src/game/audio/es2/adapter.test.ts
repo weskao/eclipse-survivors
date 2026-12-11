@@ -79,7 +79,11 @@ describe('audio integration adapter', () => {
     expect(a.tone.mock.calls).toHaveLength(count)
     expect(a.context.suspendCalls).toBe(1)
     a.director.resumeFromGesture()
+    // Resume keeps the phrase position: its next beat is an intentional rest.
     a.setClock(2)
+    a.director.tick('play')
+    expect(a.tone.mock.calls).toHaveLength(count)
+    a.setClock(2.50)
     a.director.tick('play')
     expect(a.tone.mock.calls.length).toBeGreaterThan(count)
     expect(a.created()).toBe(1)

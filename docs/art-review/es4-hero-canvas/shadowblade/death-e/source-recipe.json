@@ -1,0 +1,127 @@
+{
+  "heroId": "shadowblade",
+  "pose": "death",
+  "direction": 0,
+  "scale": 0.229,
+  "referenceSha256": "31d59cd698560cda6a3913b58b8ae6e0ffb9cf99043028b77a7d8b68cca94a45",
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "compactGrid": true,
+  "compactColumns": 2,
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/shadowblade/death-e/sources/shadowblade-e-death-open-0-3-with-exterior-alpha.png",
+      "sha256": "636c62fc68bdaca3f1eebc2c5274046954e24ef0a39a77b246f543d06e979357"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/shadowblade/death-e/sources/shadowblade-e-death-settle-4-7-with-exterior-alpha.png",
+      "sha256": "54a4f26bb54346170ab3ffb53d5e39212b071187960f3066d505024f314c92b9"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        681,
+        608
+      ],
+      "anchor": [
+        356,
+        591
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        681,
+        0,
+        681,
+        608
+      ],
+      "anchor": [
+        340,
+        590
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        608,
+        681,
+        576
+      ],
+      "anchor": [
+        363,
+        516
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        681,
+        608,
+        681,
+        576
+      ],
+      "anchor": [
+        366,
+        513
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        681,
+        608
+      ],
+      "anchor": [
+        375,
+        549
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        681,
+        0,
+        681,
+        608
+      ],
+      "anchor": [
+        365,
+        548
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        608,
+        681,
+        576
+      ],
+      "anchor": [
+        368,
+        498
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        681,
+        608,
+        681,
+        576
+      ],
+      "anchor": [
+        355,
+        502
+      ]
+    }
+  ]
+}

@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "ranger",
+  "pose": "death",
+  "direction": 6,
+  "scale": 0.229,
+  "canonicalBattleArtSHA256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
+  "decodedRGBABytes": 7868080,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 715,
+      "height": 612,
+      "sha256": "894ee17bc5189b1d73e9ceed450c9730083c5bfc3e062a107d2cd6d855cf6d14"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 875,
+      "height": 540,
+      "sha256": "dd0a7e39c85d235cfa9873782dd708a42844b34c238936c9786afe6b6b05b3ce"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 1036,
+      "height": 539,
+      "sha256": "0aa1762cd9dc31e851b55a843a476152720d34069a42f8e9f584901fe9fc6081"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 1234,
+      "height": 404,
+      "sha256": "999663922c7b3f36043940de543a3c34b87037eaa2d110395834cd5d133c10f2"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        322,
+        608
+      ],
+      "anchor": [
+        152,
+        606
+      ],
+      "provenance": {
+        "sourceFile": "ranger-n-collapse-kneel-original.png",
+        "sourceSHA256": "72c03be559d6f5573948a98995aa6b746c6a34f92930c70f136888d254745d0e",
+        "sourceCell": [
+          0,
+          0,
+          599,
+          656
+        ],
+        "sourceCrop": [
+          164,
+          24,
+          322,
+          608
+        ],
+        "paintedSHA256": "cf8288183479b6f4c0b3ae741a864e6bcebf1180b4f8212a57165f5412bb50f8"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        326,
+        2,
+        387,
+        584
+      ],
+      "anchor": [
+        237,
+        581
+      ],
+      "provenance": {
+        "sourceFile": "ranger-n-collapse-kneel-original.png",
+        "sourceSHA256": "72c03be559d6f5573948a98995aa6b746c6a34f92930c70f136888d254745d0e",
+        "sourceCell": [
+          599,
+          0,
+          600,
+          656
+        ],
+        "sourceCrop": [
+          688,
+          49,
+          387,
+          584
+        ],
+        "paintedSHA256": "8e855ad96385066725da5ce9c156d3d53d94a2905e6194affee010fb18fba859"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        423,
+        536
+      ],
+      "anchor": [
+        199,
+        503
+      ],
+      "provenance": {
+        "sourceFile": "ranger-n-collapse-kneel-original.png",
+        "sourceSHA256": "72c03be559d6f5573948a98995aa6b746c6a34f92930c70f136888d254745d0e",
+        "sourceCell": [
+          0,
+          656,
+          599,
+          656
+        ],
+        "sourceCrop": [
+          86,
+          723,
+          423,
+          536
+        ],
+        "paintedSHA256": "d398adbfdeeec1c01a71ea751f034bffa378662bf65f6a672e124109404d7a42"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        427,
+        2,
+        446,
+        494
+      ],
+      "anchor": [
+        209,
+        464
+      ],
+      "provenance": {
+        "sourceFile": "ranger-n-collapse-kneel-original.png",
+        "sourceSHA256": "72c03be559d6f5573948a98995aa6b746c6a34f92930c70f136888d254745d0e",
+        "sourceCell": [
+          599,
+          656,
+          600,
+          656
+        ],
+        "sourceCrop": [
+          654,
+          763,
+          446,
+          494
+        ],
+        "paintedSHA256": "671db9c6a0b32e2586cea5c96568d28e2fd89bfa8f5b21fa823e15240b4fa86b"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        489,
+        535
+      ],
+      "anchor": [
+        200,
+        504
+      ],
+      "provenance": {
+        "sourceFile": "ranger-n-collapse-rest-original.png",
+        "sourceSHA256": "e1163e5aece5af2430480abd5e910fe8c0505818b41f67ffc122d6779af5e101",
+        "sourceCell": [
+          0,
+          0,
+          624,
+          657
+        ],
+        "sourceCrop": [
+          57,
+          73,
+          489,
+          535
+        ],
+        "paintedSHA256": "af26c7924077dd29ea070934341f2720942555dff3d559b5e9e8b675fd974d98"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        493,
+        2,
+        541,
+        499
+      ],
+      "anchor": [
+        192,
+        468
+      ],
+      "provenance": {
+        "sourceFile": "ranger-n-collapse-rest-original.png",
+        "sourceSHA256": "e1163e5aece5af2430480abd5e910fe8c0505818b41f67ffc122d6779af5e101",
+        "sourceCell": [
+          624,
+          0,
+          688,
+          657
+        ],
+        "sourceCrop": [
+          683,
+          128,
+          541,
+          499
+        ],
+        "paintedSHA256": "26a190df689941848bbf3a8e9dc68ae347a4815c2a13c0be910b2a67177fe4c7"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        571,
+        400
+      ],
+      "anchor": [
+        281,
+        395
+      ],
+      "provenance": {
+        "sourceFile": "ranger-n-collapse-rest-original.png",
+        "sourceSHA256": "e1163e5aece5af2430480abd5e910fe8c0505818b41f67ffc122d6779af5e101",
+        "sourceCell": [
+          0,
+          657,
+          624,
+          542
+        ],
+        "sourceCrop": [
+          33,
+          740,
+          571,
+          400
+        ],
+        "paintedSHA256": "fd83c192b12fc5266a592d3c469058902198eadeeb9b8a14682f29b379ab0d4e"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        575,
+        2,
+        657,
+        365
+      ],
+      "anchor": [
+        343,
+        360
+      ],
+      "provenance": {
+        "sourceFile": "ranger-n-collapse-rest-original.png",
+        "sourceSHA256": "e1163e5aece5af2430480abd5e910fe8c0505818b41f67ffc122d6779af5e101",
+        "sourceCell": [
+          624,
+          657,
+          688,
+          542
+        ],
+        "sourceCrop": [
+          638,
+          778,
+          657,
+          365
+        ],
+        "paintedSHA256": "13bdd6999aca23061e6cd189c6ab56f680c08c3789f90bf4d9e04b467c57ad09"
+      }
+    }
+  ]
+}

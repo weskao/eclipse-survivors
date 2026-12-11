@@ -1,0 +1,181 @@
+{
+  "heroId": "shadowblade",
+  "pose": "basic",
+  "direction": 4,
+  "scale": 0.268,
+  "referenceSha256": "31d59cd698560cda6a3913b58b8ae6e0ffb9cf99043028b77a7d8b68cca94a45",
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/shadowblade/basic-w/sources/shadowblade-basic-w-prep.png",
+      "sha256": "5144cfa7d29bd60d6636251656e8a605c047d3efa84fc4c07bd62a9481aa0072"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/shadowblade/basic-w/sources/shadowblade-basic-w-strike-planted.png",
+      "sha256": "2f4ee53e53ef0623761e09733df5b865c943c9c0a52c3fd4556475bc5228549c"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/shadowblade/basic-w/sources/shadowblade-basic-w-recover.png",
+      "sha256": "0dab4b6f16da935c9bfeabcf662d3aaedd44b2bdd1c28e58822ad0c3bc91bea1"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        373.28,
+        571
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        343.78,
+        571
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        380.78,
+        567
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        627,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        353.28,
+        565
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        378.78,
+        590
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        383.78,
+        589
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        407.28,
+        555
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        627,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        349.78,
+        557
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        391.28,
+        564
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        390.78,
+        564
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        0,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        390.78,
+        564
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        627,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        390.78,
+        564
+      ]
+    }
+  ]
+}

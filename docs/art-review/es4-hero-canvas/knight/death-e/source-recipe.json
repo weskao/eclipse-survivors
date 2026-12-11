@@ -1,0 +1,125 @@
+{
+  "heroId": "knight",
+  "pose": "death",
+  "direction": 0,
+  "scale": 0.218,
+  "referenceSha256": "01dcd87d2f1ae74c6b17e58486178c67e58061e041cfc7103cb2ef731cfc98b2",
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/death-e/sources/knight-death-e-native-1.png",
+      "sha256": "8b1f8532874c4e67e82e59cf8f7576ab3bf9c244f1a2402c6e1cf599239e76bb"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/death-e/sources/knight-death-e-native-2.png",
+      "sha256": "9e0144f156bde4081c5fc1a3d2c96aba3feb736e59028a52328748428c8c2e32"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        310,
+        612
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        285,
+        612
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        319,
+        562
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        319,
+        579
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        627,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        300,
+        551
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        295,
+        577
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        308,
+        530
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        627,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        327,
+        531
+      ]
+    }
+  ],
+  "pageGutter": 3,
+  "outerAlphaFloor": 8
+}

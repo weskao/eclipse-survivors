@@ -1,0 +1,235 @@
+{
+  "canonicalBattleArtSHA256": "97fc013924c35f5a7157f0cf1cf3b6ecf6f0340fa4e2063e63de4354a7727e7c",
+  "scale": 0.287,
+  "contactOrdinal": 4,
+  "frames": [
+    {
+      "ordinal": 0,
+      "raw": "summoner-ne-basic-prep-0-5-original.png",
+      "rawSHA256": "694ba63862fc3bc39098b6552cc0efeaeda3ed19e52aae80cdfb4564087d1c65",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        0,
+        0,
+        520,
+        520
+      ],
+      "anchor": [
+        301.5,
+        479
+      ],
+      "minSafeGap": 11,
+      "heelMidpoint": 301.5
+    },
+    {
+      "ordinal": 1,
+      "raw": "summoner-ne-basic-prep-0-5-original.png",
+      "rawSHA256": "694ba63862fc3bc39098b6552cc0efeaeda3ed19e52aae80cdfb4564087d1c65",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        520,
+        0,
+        512,
+        520
+      ],
+      "anchor": [
+        267,
+        479
+      ],
+      "minSafeGap": 11,
+      "heelMidpoint": 267
+    },
+    {
+      "ordinal": 2,
+      "raw": "summoner-ne-basic-prep-0-5-original.png",
+      "rawSHA256": "694ba63862fc3bc39098b6552cc0efeaeda3ed19e52aae80cdfb4564087d1c65",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        1032,
+        0,
+        520,
+        520
+      ],
+      "anchor": [
+        244.5,
+        479
+      ],
+      "minSafeGap": 12,
+      "heelMidpoint": 244.5
+    },
+    {
+      "ordinal": 3,
+      "raw": "summoner-ne-basic-prep-0-5-original.png",
+      "rawSHA256": "694ba63862fc3bc39098b6552cc0efeaeda3ed19e52aae80cdfb4564087d1c65",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        0,
+        520,
+        520,
+        520
+      ],
+      "anchor": [
+        301.5,
+        473
+      ],
+      "minSafeGap": 15,
+      "heelMidpoint": 301.5
+    },
+    {
+      "ordinal": 4,
+      "raw": "summoner-ne-basic-prep-0-5-original.png",
+      "rawSHA256": "694ba63862fc3bc39098b6552cc0efeaeda3ed19e52aae80cdfb4564087d1c65",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        520,
+        520,
+        512,
+        520
+      ],
+      "anchor": [
+        266.5,
+        473
+      ],
+      "minSafeGap": 15,
+      "heelMidpoint": 266.5
+    },
+    {
+      "ordinal": 5,
+      "raw": "summoner-ne-basic-prep-0-5-original.png",
+      "rawSHA256": "694ba63862fc3bc39098b6552cc0efeaeda3ed19e52aae80cdfb4564087d1c65",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        1032,
+        520,
+        520,
+        520
+      ],
+      "anchor": [
+        244,
+        473
+      ],
+      "minSafeGap": 16,
+      "heelMidpoint": 244
+    },
+    {
+      "ordinal": 6,
+      "raw": "summoner-ne-basic-recovery-6-11-original.png",
+      "rawSHA256": "3b28f28fe67a03c82b3df6aa33e0ad34db8bb50042fa8029d9953079b361f4c2",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        0,
+        0,
+        520,
+        520
+      ],
+      "anchor": [
+        285.5,
+        467
+      ],
+      "minSafeGap": 10,
+      "heelMidpoint": 285.5
+    },
+    {
+      "ordinal": 7,
+      "raw": "summoner-ne-basic-recovery-6-11-original.png",
+      "rawSHA256": "3b28f28fe67a03c82b3df6aa33e0ad34db8bb50042fa8029d9953079b361f4c2",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        520,
+        0,
+        512,
+        520
+      ],
+      "anchor": [
+        264,
+        467
+      ],
+      "minSafeGap": 10,
+      "heelMidpoint": 264
+    },
+    {
+      "ordinal": 8,
+      "raw": "summoner-ne-basic-recovery-6-11-original.png",
+      "rawSHA256": "3b28f28fe67a03c82b3df6aa33e0ad34db8bb50042fa8029d9953079b361f4c2",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        1032,
+        0,
+        520,
+        520
+      ],
+      "anchor": [
+        250,
+        467
+      ],
+      "minSafeGap": 10,
+      "heelMidpoint": 250
+    },
+    {
+      "ordinal": 9,
+      "raw": "summoner-ne-basic-recovery-6-11-original.png",
+      "rawSHA256": "3b28f28fe67a03c82b3df6aa33e0ad34db8bb50042fa8029d9953079b361f4c2",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        0,
+        520,
+        520,
+        520
+      ],
+      "anchor": [
+        286,
+        459
+      ],
+      "minSafeGap": 12,
+      "heelMidpoint": 286
+    },
+    {
+      "ordinal": 10,
+      "raw": "summoner-ne-basic-recovery-6-11-original.png",
+      "rawSHA256": "3b28f28fe67a03c82b3df6aa33e0ad34db8bb50042fa8029d9953079b361f4c2",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        520,
+        520,
+        512,
+        520
+      ],
+      "anchor": [
+        263.5,
+        459
+      ],
+      "minSafeGap": 11,
+      "heelMidpoint": 263.5
+    },
+    {
+      "ordinal": 11,
+      "raw": "summoner-ne-basic-recovery-6-11-original.png",
+      "rawSHA256": "3b28f28fe67a03c82b3df6aa33e0ad34db8bb50042fa8029d9953079b361f4c2",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        1032,
+        520,
+        520,
+        520
+      ],
+      "anchor": [
+        251,
+        459
+      ],
+      "minSafeGap": 11,
+      "heelMidpoint": 251
+    }
+  ]
+}

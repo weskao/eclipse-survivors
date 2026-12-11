@@ -46,6 +46,29 @@ describe('expedition result screen fits with overflow fallback', () => {
     expect(css).toMatch(/\.es2-dialog-result \.es2-result-skip\{[^}]*width:44px;min-width:44px;height:44px/)
   })
 
+  it('keeps the mode at the right edge of the header actions before and after the reveal', async () => {
+    const result = { ...run, mode: 'boss-rush' } as RunStats
+    const wrapper = mount(Es2Result, {
+      props: { active: true, still: false, ending: '勝利', summary: '', result },
+      attachTo: document.body,
+    })
+    try {
+      const actions = document.body.querySelector('.es2-dialog-result .es2-dialog-header-actions')!
+      expect(actions.lastElementChild?.classList).toContain('es2-result-mode')
+      const skip = actions.querySelector<HTMLButtonElement>('.es2-result-skip')!
+      const badge = actions.lastElementChild
+      expect(skip.style.visibility).toBe('visible')
+      expect(skip.nextElementSibling).toBe(badge)
+      await wrapper.setProps({ still: true })
+      expect(skip.style.visibility).toBe('hidden')
+      expect(actions.lastElementChild).toBe(badge)
+      expect(css).toMatch(/\.es2-dialog-result \.es2-dialog-header-actions\{[^}]*margin-inline-start:auto;[^}]*padding-inline-end:8px;[^}]*justify-content:flex-end/)
+      const narrow = css.match(/@media \(max-width:380px\)\{([\s\S]+?)(?=\n\})/)?.[1]
+      expect(narrow).toContain('.es2-dialog-result .es2-dialog-header-actions{max-width:100%;gap:4px}')
+      expect(narrow).not.toMatch(/justify-content:(?:flex-start|space-between)|text-align:left/)
+    } finally { wrapper.unmount() }
+  })
+
   it('shows the actual mode art on both victory and defeat, including a mode switch', async () => {
     const wrapper = mount(Es2Result, { props: { active: true, still: true, ending: '勝利', summary: '', result: run }, attachTo: document.body })
     const image = () => document.body.querySelector('.es2-result-mode .es2-mode-sigil img')

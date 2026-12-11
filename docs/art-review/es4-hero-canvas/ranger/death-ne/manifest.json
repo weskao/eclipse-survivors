@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "ranger",
+  "pose": "death",
+  "direction": 7,
+  "scale": 0.25,
+  "canonicalBattleArtSHA256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
+  "decodedRGBABytes": 5751968,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 584,
+      "height": 549,
+      "sha256": "9d49a5657d17438597d84dc64556b0c2a470e6072332b3ec5a285f48217a1da6"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 760,
+      "height": 472,
+      "sha256": "734e274a4824a530f5d62b63a7fbf97885c67eaf459b7cb7eacf15b56c4793a6"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 1082,
+      "height": 392,
+      "sha256": "7a236922292a1b14e3919c861af1217f90737037f0a33724a1e9345900575179"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 1104,
+      "height": 303,
+      "sha256": "84efaf41c277e05f0ca116ecce61c48cc92bfa74b50424bfb48419356c07453c"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        280,
+        545
+      ],
+      "anchor": [
+        148,
+        540
+      ],
+      "provenance": {
+        "sourceFile": "ranger-ne-defeat-stagger-original.png",
+        "sourceSHA256": "7bf65c5da1498fa125282e77d0fdc540da97e155e2d3c896eca66a4569a8ee2f",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          177,
+          42,
+          280,
+          545
+        ],
+        "paintedSHA256": "d2d941bdea76e269fe439e83808a0da734baee9335f9380b8bd2a3c75ec8aaa5"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        284,
+        2,
+        298,
+        508
+      ],
+      "anchor": [
+        152,
+        505
+      ],
+      "provenance": {
+        "sourceFile": "ranger-ne-defeat-stagger-original.png",
+        "sourceSHA256": "7bf65c5da1498fa125282e77d0fdc540da97e155e2d3c896eca66a4569a8ee2f",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          780,
+          76,
+          298,
+          508
+        ],
+        "paintedSHA256": "6a6a15410e905e8ee7374dfe73dd6f6115b08fc0256b109ea72fed612856e3a8"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        345,
+        468
+      ],
+      "anchor": [
+        149,
+        465
+      ],
+      "provenance": {
+        "sourceFile": "ranger-ne-defeat-stagger-original.png",
+        "sourceSHA256": "7bf65c5da1498fa125282e77d0fdc540da97e155e2d3c896eca66a4569a8ee2f",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          147,
+          730,
+          345,
+          468
+        ],
+        "paintedSHA256": "c3611905be4852c14fe29b1bfee7d9f3f74b9b6966cb489c4058e65e1fcccf7d"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        349,
+        2,
+        409,
+        376
+      ],
+      "anchor": [
+        245,
+        368
+      ],
+      "provenance": {
+        "sourceFile": "ranger-ne-defeat-stagger-original.png",
+        "sourceSHA256": "7bf65c5da1498fa125282e77d0fdc540da97e155e2d3c896eca66a4569a8ee2f",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          697,
+          814,
+          409,
+          376
+        ],
+        "paintedSHA256": "c9195dc6b19a441403b32e907bd9ee95561eafa74d84a0701f90213714eeb728"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        532,
+        388
+      ],
+      "anchor": [
+        261,
+        380
+      ],
+      "provenance": {
+        "sourceFile": "ranger-ne-defeat-settle-original.png",
+        "sourceSHA256": "a8f08c2ecc0bc6ba083269226390c9b83a34f729514e296a2121cead26387c8e",
+        "sourceCell": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          53,
+          190,
+          532,
+          388
+        ],
+        "paintedSHA256": "2bd996302815d36d638183abfbd10c18f1e12840a7ffe8feede287780da4d97c"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        536,
+        2,
+        544,
+        378
+      ],
+      "anchor": [
+        278,
+        371
+      ],
+      "provenance": {
+        "sourceFile": "ranger-ne-defeat-settle-original.png",
+        "sourceSHA256": "a8f08c2ecc0bc6ba083269226390c9b83a34f729514e296a2121cead26387c8e",
+        "sourceCell": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          663,
+          199,
+          544,
+          378
+        ],
+        "paintedSHA256": "384fbeff2f7a13bace76a86752d12d83a316c7f6ab8bcdf9c5812e5f6d0a6c31"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        530,
+        299
+      ],
+      "anchor": [
+        247,
+        284
+      ],
+      "provenance": {
+        "sourceFile": "ranger-ne-defeat-settle-original.png",
+        "sourceSHA256": "a8f08c2ecc0bc6ba083269226390c9b83a34f729514e296a2121cead26387c8e",
+        "sourceCell": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          54,
+          821,
+          530,
+          299
+        ],
+        "paintedSHA256": "e375d9ab8e9b939505c68dbd6faa0fcf6b60d36344f4f35b65bf818dcae27298"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        534,
+        2,
+        568,
+        272
+      ],
+      "anchor": [
+        289,
+        257
+      ],
+      "provenance": {
+        "sourceFile": "ranger-ne-defeat-settle-original.png",
+        "sourceSHA256": "a8f08c2ecc0bc6ba083269226390c9b83a34f729514e296a2121cead26387c8e",
+        "sourceCell": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "sourceCrop": [
+          636,
+          843,
+          568,
+          272
+        ],
+        "paintedSHA256": "095b60eab3313567355fb8409b1c7f81e76059774c1ae54e64baed92e023dc7e"
+      }
+    }
+  ]
+}

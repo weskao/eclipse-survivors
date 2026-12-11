@@ -1,0 +1,125 @@
+{
+  "heroId": "ranger",
+  "pose": "death",
+  "direction": 7,
+  "scale": 0.25,
+  "referenceSha256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/ranger/death-ne/sources/ranger-ne-defeat-stagger-original.png",
+      "sha256": "7bf65c5da1498fa125282e77d0fdc540da97e155e2d3c896eca66a4569a8ee2f"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/ranger/death-ne/sources/ranger-ne-defeat-settle-original.png",
+      "sha256": "a8f08c2ecc0bc6ba083269226390c9b83a34f729514e296a2121cead26387c8e"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        325,
+        582
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        305,
+        581
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        296,
+        568
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        627,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        315,
+        555
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        314,
+        570
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "anchor": [
+        314,
+        570
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        301,
+        478
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        627,
+        627,
+        627,
+        627
+      ],
+      "anchor": [
+        298,
+        473
+      ]
+    }
+  ],
+  "outerAlphaFloor": 8,
+  "pageGutter": 2
+}

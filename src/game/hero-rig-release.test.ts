@@ -49,3 +49,14 @@ it('observes only real births at the current clock and returns detached path sam
   expect(peekBasicProjectilePaint(wizard, 3)).toBeUndefined()
   expect(peekBasicProjectilePaint(ranger, 3.016)).toBeUndefined()
 })
+
+it('separates two Ranger births even if both are inside the same 0.29s strike window', () => {
+  const hero = createHero('ranger')
+  const arrow: Shot = { x: -32, y: -62, vx: -540, vy: 0, life: 1.2, d: 21, kind: 'arrow', r: 5 }
+  noteBasicRigRelease(arrow, hero, 2)
+  expect(peekBasicProjectilePaint(hero, 2)?.map(s => s.direction)).toEqual([4])
+  expect(peekBasicProjectilePaint(hero, 2.14)).toBeUndefined()
+  noteBasicRigRelease({ ...arrow, vx: 540 }, hero, 2.18)
+  expect(peekBasicProjectilePaint(hero, 2.18)?.map(s => s.direction)).toEqual([0])
+  expect(peekBasicProjectilePaint(hero, 2)).toBeUndefined()
+})

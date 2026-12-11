@@ -12,7 +12,7 @@ import { sampleHeroImpact } from '../health-impact'
 import { applyBossBodyPose, applyEnemyDeathPose, applyEnemyPose, applyEnemyRecoil, enemyWeight } from './enemy-motion'
 import type { Artwork } from '../art'
 import type { GameState, Hero, Mob } from '../types'
-import { aimNativePreparation, observedAimDirection, observedTravelDirection, peekHeroBodyDirection, sampleHeroAnimation, type HeroAnimation } from './animation'
+import { aimNativePreparation, observedAimDirection, observedTravelDirection, peekHeroBodyDirection, sampleHeroAnimation, sampleHorizontalRun, type HeroAnimation } from './animation'
 import { getFiringOrigin } from '../weapon-geometry'
 import { sampleWeaponRig } from './weapon-rig'
 import { gaitPoint, sampleGait, type GaitPoint } from './gait'
@@ -35,7 +35,7 @@ import { cachedMobTint, type MobTintCache } from './tint-cache'
 
 type Drawable = HTMLImageElement | HTMLCanvasElement
 export type BossBodyRenderer = 'pixi-rig' | 'phase-atlas' | 'motion-reference' | 'fallback-sprite'
-interface ProductionBossDraw {
+export interface ProductionBossDraw {
   image: HTMLImageElement
   phase: 1 | 2 | 3
   body?: BossBodyMotion
@@ -411,10 +411,20 @@ export function drawCharacter(
       }
     }
     const idleHeading = anim.pose === 'idle' ? canvasTravelHeading?.get(hero) : undefined
-    const legacyPreparation = preparing && !basic
+    // Pre-release aim cannot replace a whole-body side stride with the
+    // differently posed legacy sprite. A real release still owns its action.
+    const lateralStride = anim.pose === 'run' && (anim.direction === 0 || anim.direction === 4)
+    const legacyPreparation = preparing && !basic && !lateralStride
     if (legacyPreparation) canvasHeroReview.interruptBasic?.()
-    const nativePainted = !legacyPreparation &&
+    let nativePainted = !legacyPreparation &&
       canvasHeroReview.draw(ctx, s.heroId, anim, 0, 0, reduceFlashing, idleHeading, hurt?.progress, dashDirection, basic)
+    if (!nativePainted && ordinaryTravelPose && anim.pose !== 'run' && s.mode === 'play') {
+      // Never replace a genuine native action. When no intact moving basic
+      // is ready, keep feet running instead of snapping to a standing actor.
+      // Damage and projectiles still resolve at the normal attack tick.
+      const stride = sampleHorizontalRun(hero)
+      if (stride) nativePainted = canvasHeroReview.draw(ctx, s.heroId, stride, 0, 0, reduceFlashing)
+    }
     if (s.mode === 'play' && hero.hp > 0) {
       const direction = nativePainted ? canvasHeroReview.lastPaintedDirection : undefined
       if (direction === undefined) canvasPaintedHeading?.delete(hero)

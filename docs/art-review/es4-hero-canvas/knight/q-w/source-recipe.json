@@ -1,0 +1,225 @@
+{
+  "heroId": "knight",
+  "pose": "q",
+  "direction": 4,
+  "scale": 0.251,
+  "referenceSha256": "01dcd87d2f1ae74c6b17e58486178c67e58061e041cfc7103cb2ef731cfc98b2",
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/q-w/sources/knight-q-w-native-1.png",
+      "sha256": "da494aa7eef6b200050f8449fc01b8e396527b9e60e8b086c19672f500c1a8a1"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/q-w/sources/knight-q-w-native-2.png",
+      "sha256": "5696bf302f697157f0ce714b33220eeb3c81c9f508d37c8b1b3a1e61a6c47c2d"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/q-w/sources/knight-q-w-native-3.png",
+      "sha256": "860ad4afdbfad4e3e649af26a7710042c85e0f02eaafe926a3ed0a53ccf94e89"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        701,
+        561
+      ],
+      "anchor": [
+        342,
+        542
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        701,
+        0,
+        701,
+        561
+      ],
+      "anchor": [
+        315,
+        541
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        561,
+        701,
+        561
+      ],
+      "anchor": [
+        352,
+        543
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        701,
+        561
+      ],
+      "anchor": [
+        331,
+        513
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        701,
+        0,
+        701,
+        561
+      ],
+      "anchor": [
+        288,
+        514
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        701,
+        561,
+        701,
+        561
+      ],
+      "anchor": [
+        310,
+        543
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        561,
+        701,
+        561
+      ],
+      "anchor": [
+        330,
+        527
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        701,
+        561,
+        701,
+        561
+      ],
+      "anchor": [
+        282,
+        529
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        0,
+        0,
+        701,
+        561
+      ],
+      "anchor": [
+        347,
+        540
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        701,
+        0,
+        701,
+        561
+      ],
+      "anchor": [
+        321,
+        541
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        0,
+        561,
+        701,
+        561
+      ],
+      "anchor": [
+        348,
+        539
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        701,
+        561,
+        701,
+        561
+      ],
+      "anchor": [
+        320,
+        541
+      ]
+    }
+  ],
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pageLayout": [
+    {
+      "frames": [
+        0,
+        9
+      ],
+      "axis": "horizontal"
+    },
+    {
+      "frames": [
+        1,
+        4
+      ],
+      "axis": "vertical"
+    },
+    {
+      "frames": [
+        2,
+        3
+      ],
+      "axis": "vertical"
+    },
+    {
+      "frames": [
+        5,
+        6
+      ],
+      "axis": "horizontal"
+    },
+    {
+      "frames": [
+        7,
+        10
+      ],
+      "axis": "horizontal"
+    },
+    {
+      "frames": [
+        8,
+        11
+      ],
+      "axis": "horizontal"
+    }
+  ]
+}

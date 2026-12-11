@@ -1,0 +1,7 @@
+# Spirit Summoner — northeast idle source preflight
+
+- **Status:** `QA_PENDING`. Eight authored whole-body cels for the actual northeast octant (7), not mirrors or reused motions. Source-only checks; no ordinary Battle desktop/portrait receipt.
+- **Match:** Canonical northeast Battle idle, with the same rear-right bearing as the northeast run, hurt, and dash. Silver hair, blue-and-gold regalia, translucent embroidered sleeves and skirt, and the original bronze/sapphire staff in her anatomical right hand (screen right). No baked scenery, ground shadow, familiar, loose magic, or effects layer.
+- **Movement:** Fixed mid-heel world origin while she takes a small breath, the hair and hem lag through the apex, and the cloth settles toward the opening pose. Both heels remain grounded. Original transparent alpha repair only; no scaling or pixel normalization in the packed native crops.
+- **Scale:** Single 0.315 CSS-per-native-pixel scale; approx. 130.4–130.7 CSS px from heel to staff finial. Compared the 1× silhouettes against the existing northeast Battle hurt reference; the stance is standing, not a borrowed action.
+- **Evidence:** The source PNG is 1774×887 RGBA. The four bounded lossless pages use 4,168,212 decoded RGBA bytes. All eight original crops and anchors reproduced byte-for-byte; the visual fingerprints are not duplicates or mirrors of each other or the other deposited Summoner idle facings.

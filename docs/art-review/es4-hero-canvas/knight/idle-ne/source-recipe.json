@@ -1,0 +1,125 @@
+{
+  "heroId": "knight",
+  "pose": "idle",
+  "direction": 7,
+  "scale": 0.225,
+  "referenceSha256": "01dcd87d2f1ae74c6b17e58486178c67e58061e041cfc7103cb2ef731cfc98b2",
+  "pageGutter": 3,
+  "outerAlphaFloor": 8,
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/idle-ne/sources/knight-ne-idle-0-3-native.png",
+      "sha256": "5ab89c0abd30849dca8a5867a3efd71adc19aaec9cc3523ee86514b219c31af5"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/idle-ne/sources/knight-ne-idle-4-7-native.png",
+      "sha256": "df12ae4187e5598af32ab04a2d75422b41bb9372090dd854f429eb60dbb7f576"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        600,
+        655
+      ],
+      "anchor": [
+        329.5,
+        606
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        600,
+        0,
+        600,
+        655
+      ],
+      "anchor": [
+        293,
+        605
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        655,
+        600,
+        656
+      ],
+      "anchor": [
+        331,
+        612
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        600,
+        655,
+        600,
+        656
+      ],
+      "anchor": [
+        295,
+        612
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        599,
+        656
+      ],
+      "anchor": [
+        326.5,
+        612
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        599,
+        0,
+        600,
+        656
+      ],
+      "anchor": [
+        290.5,
+        612
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        656,
+        599,
+        656
+      ],
+      "anchor": [
+        325,
+        624
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        599,
+        656,
+        600,
+        656
+      ],
+      "anchor": [
+        290,
+        624
+      ]
+    }
+  ]
+}

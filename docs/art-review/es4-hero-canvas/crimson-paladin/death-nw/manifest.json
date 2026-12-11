@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "crimson-paladin",
+  "pose": "death",
+  "direction": 5,
+  "scale": 0.27442,
+  "canonicalBattleArtSHA256": "cadbe2a37e42ab4f24fd8e43511f4992244528ca19ed7cc485f8bca204600588",
+  "decodedRGBABytes": 4648556,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 750,
+      "height": 464,
+      "sha256": "b8aad7d5f59f77d00f4462c3c709e6436584a2c6f5ab0d48dabb3f219ca2983f"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 802,
+      "height": 378,
+      "sha256": "78736580752bc887c6734cc406ee4c3a5d7ffe892875da7a871ae3414059c551"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 837,
+      "height": 339,
+      "sha256": "755ae2bce357c84ab7fac4899705f5124d3e47a690975472387eb499ac9456da"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 920,
+      "height": 247,
+      "sha256": "e0239dfe76be06765f0fda43f7ae9cdf0aea48e446e5511c870519d73f710c68"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        367,
+        460
+      ],
+      "anchor": [
+        96,
+        458
+      ],
+      "provenance": {
+        "sourceFile": "paladin-nw-death-cels-0-3-native.png",
+        "sourceSHA256": "ab872145db472d6582bdb22d596df82a1f1253953603b4668a0b05f66868fa1f",
+        "sourceCell": [
+          0,
+          0,
+          720,
+          720
+        ],
+        "sourceCrop": [
+          264,
+          190,
+          367,
+          460
+        ],
+        "paintedSHA256": "a259ddd19f2b4d28ff66c8e2d4905097dc07d42efd69ec8664a3ac5fc014c85e"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        371,
+        2,
+        377,
+        424
+      ],
+      "anchor": [
+        129,
+        424
+      ],
+      "provenance": {
+        "sourceFile": "paladin-nw-death-cels-0-3-native.png",
+        "sourceSHA256": "ab872145db472d6582bdb22d596df82a1f1253953603b4668a0b05f66868fa1f",
+        "sourceCell": [
+          720,
+          0,
+          720,
+          720
+        ],
+        "sourceCrop": [
+          951,
+          224,
+          377,
+          424
+        ],
+        "paintedSHA256": "b5cfb850aacfb670bf8aafd26978a1d860e056645c038691f0c67f1f6990d3b9"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        401,
+        374
+      ],
+      "anchor": [
+        172,
+        374
+      ],
+      "provenance": {
+        "sourceFile": "paladin-nw-death-cels-0-3-native.png",
+        "sourceSHA256": "ab872145db472d6582bdb22d596df82a1f1253953603b4668a0b05f66868fa1f",
+        "sourceCell": [
+          0,
+          720,
+          720,
+          720
+        ],
+        "sourceCrop": [
+          188,
+          994,
+          401,
+          374
+        ],
+        "paintedSHA256": "7f9adb74d1f934a40449eb7f958a7429c56facdc51a8977dc15c891478b21152"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        405,
+        2,
+        395,
+        339
+      ],
+      "anchor": [
+        193,
+        337
+      ],
+      "provenance": {
+        "sourceFile": "paladin-nw-death-cels-4-7-native.png",
+        "sourceSHA256": "6b95daa72334f93a5cd95475b7e0cb5d91062637336161bcee9c4eefa709feab",
+        "sourceCell": [
+          0,
+          0,
+          720,
+          720
+        ],
+        "sourceCrop": [
+          167,
+          311,
+          395,
+          339
+        ],
+        "paintedSHA256": "e66e69f7229b408f81ee43f61e88e213bded9b0f0e91c878c5c89a36e1683443"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        409,
+        335
+      ],
+      "anchor": [
+        219,
+        334
+      ],
+      "provenance": {
+        "sourceFile": "paladin-nw-death-cels-0-3-native.png",
+        "sourceSHA256": "ab872145db472d6582bdb22d596df82a1f1253953603b4668a0b05f66868fa1f",
+        "sourceCell": [
+          720,
+          720,
+          720,
+          720
+        ],
+        "sourceCrop": [
+          861,
+          1034,
+          409,
+          335
+        ],
+        "paintedSHA256": "5f9be62460461a5e72dcb4a406d0871549205f716c382f57c42e3175c6e1d557"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        413,
+        2,
+        422,
+        298
+      ],
+      "anchor": [
+        235,
+        297
+      ],
+      "provenance": {
+        "sourceFile": "paladin-nw-death-cels-4-7-native.png",
+        "sourceSHA256": "6b95daa72334f93a5cd95475b7e0cb5d91062637336161bcee9c4eefa709feab",
+        "sourceCell": [
+          720,
+          0,
+          720,
+          720
+        ],
+        "sourceCrop": [
+          845,
+          351,
+          422,
+          298
+        ],
+        "paintedSHA256": "7f63807b944de0c277dcb3caf9567d687f88d2ceaf7dc7c8a49f6c93673e49ba"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        433,
+        243
+      ],
+      "anchor": [
+        215,
+        241
+      ],
+      "provenance": {
+        "sourceFile": "paladin-nw-death-cels-4-7-native.png",
+        "sourceSHA256": "6b95daa72334f93a5cd95475b7e0cb5d91062637336161bcee9c4eefa709feab",
+        "sourceCell": [
+          0,
+          720,
+          720,
+          720
+        ],
+        "sourceCrop": [
+          145,
+          1127,
+          433,
+          243
+        ],
+        "paintedSHA256": "60af4b13b56fdc34a8057a7eabe960e705b363f19faeb99268dced91a3cbd077"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        437,
+        2,
+        481,
+        194
+      ],
+      "anchor": [
+        261,
+        193
+      ],
+      "provenance": {
+        "sourceFile": "paladin-nw-death-cels-4-7-native.png",
+        "sourceSHA256": "6b95daa72334f93a5cd95475b7e0cb5d91062637336161bcee9c4eefa709feab",
+        "sourceCell": [
+          720,
+          720,
+          720,
+          720
+        ],
+        "sourceCrop": [
+          819,
+          1175,
+          481,
+          194
+        ],
+        "paintedSHA256": "84d932968ae0de7c6884da713a9ec56060117f0f06d90de72a590583fdfda290"
+      }
+    }
+  ]
+}

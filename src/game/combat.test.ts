@@ -39,7 +39,7 @@ describe('attack', () => {
     expect(back.hp).toBe(100)
     expect(s.swipes).toHaveLength(1)
     expect(hero.strike).toBe(0.29)
-    expect(hooks.sfx).toHaveBeenCalledWith('knight')
+    expect(hooks.sfx).toHaveBeenCalledWith('knight-basic')
   })
   it('faces the target and does nothing when out of range', () => {
     const { s, hero } = setup()
@@ -77,7 +77,7 @@ describe('attack', () => {
     expect(shot).toMatchObject({ ...getFiringOrigin(job, 1), kind, r, life, d: BALANCE.heroes.classic[job].damage })
     expect(Math.hypot(shot.vx, shot.vy)).toBeCloseTo(speed)
     expect(shot.vy).toBeGreaterThan(0)
-    expect(hooks.sfx).toHaveBeenCalledWith(job)
+    expect(hooks.sfx).toHaveBeenCalledWith(job + '-basic')
   })
   it('caps multi at 4 projectiles', () => {
     const { s, hero } = setup('ranger')
@@ -493,4 +493,20 @@ it.each(['abyss-monarch', 'frost-sovereign', 'infernal-titan', 'eclipse-seraph']
   hit(s, target, 20, hooks)
   const ids = ['abyss-monarch', 'frost-sovereign', 'infernal-titan', 'eclipse-seraph'] as const
   expect(hooks.sfx.mock.calls.filter(call => call[0] === 'bossDefeat')).toEqual([['bossDefeat', ids.indexOf(id)]])
+})
+
+describe('normal attack character sound', () => {
+  it.each([
+    ['knight','knight'], ['ranger','ranger'], ['wizard','wizard'], ['knight','shadowblade'],
+    ['wizard','spirit-summoner'], ['knight','crimson-paladin'],
+  ] as const)('releases one %s-dispatched cue for %s even with multishot', (job,id) => {
+    const {s,hero}=setup(job)
+    s.heroId=id
+    hero.skills.multi=2
+    s.mobs.push(mob(35,0,{hp:500,max:500}),mob(42,8,{hp:500,max:500}))
+    const hooks=spyHooks()
+    attack(s,hooks)
+    expect(hooks.sfx.mock.calls.filter(([cue])=>cue.endsWith('-basic'))).toEqual([[id+'-basic']])
+    expect(hooks.sfx.mock.calls.some(([cue])=>cue==='knight'||cue==='ranger'||cue==='wizard')).toBe(false)
+  })
 })

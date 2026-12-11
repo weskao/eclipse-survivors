@@ -94,26 +94,34 @@ export function hasContinuousCycle(samples, count) {
   return false
 }
 
-/** One-shot actions finish on their last authored cel; they must not wrap.
- *  Starting halfway through or reassembling cels across missed ticks does not pass. */
-export function hasContinuousAction(samples, count) {
-  if (!Number.isInteger(count) || count < 2) return false
-  let previous = null
-  let started = false
-  for (const sample of samples) {
+/** Return the exact uninterrupted start-to-finish window of one native action.
+ * Contact receipts are checked within that window, never across earlier, partial actions. */
+export function findContinuousAction(samples, count, accept = () => true) {
+  if (!Number.isInteger(count) || count < 2) return null
+  let previous = null, start = null
+  for (let i = 0; i < samples.length; i++) {
+    const sample = samples[i]
     if (!Number.isInteger(sample.tick) || !Number.isInteger(sample.index) ||
         sample.index < 0 || sample.index >= count) {
-      previous = null
-      started = false
+      previous = start = null
       continue
     }
-    if (!previous || sample.tick !== previous.tick + 1) started = false
-    if (sample.index === 0) started = true
-    else if (started && sample.index !== previous.index && sample.index !== previous.index + 1) started = false
-    if (started && sample.index === count - 1) return true
+    if (!previous || sample.tick !== previous.tick + 1 || sample.index < previous.index ||
+        sample.index > previous.index + 1) start = null
+    if (sample.index === 0 && start === null) start = i
+    if (start !== null && sample.index === count - 1) {
+      const action = samples.slice(start, i + 1)
+      if (accept(action)) return action
+      start = null
+    }
     previous = sample
   }
-  return false
+  return null
+}
+
+/** One-shot actions never wrap or join cels from disconnected gameplay ticks. */
+export function hasContinuousAction(samples, count) {
+  return findContinuousAction(samples, count) !== null
 }
 
 /** Read only the Canvas paints belonging to one real dash gesture. */
@@ -187,11 +195,18 @@ export function hasVisibleTerminalAction(samples, count, resultDialogTick) {
 
 // Resolve the joystick immediately before native touch input.
 export async function terminalControlBox(readBox, readBattleState) {
-  const box = await readBox()
+  let box, timeout
+  try { box = await readBox() }
+  catch (error) {
+    if (error?.name !== 'TimeoutError') throw error
+    timeout = error
+  }
   if (box) return box
-  // A hit or choice can remove the native control between inspection and touch.
+  // A hit or choice can unmount the native control before touch. Distinguish
+  // the actual modal transition from a joystick missing during active play.
   const { mode, worldChoice } = await readBattleState()
   if (mode === 'result' || mode === 'level' || worldChoice) return null
+  if (timeout) throw timeout
   throw new Error('Actual mobile movement control must be visible')
 }
 

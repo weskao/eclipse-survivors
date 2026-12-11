@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "spirit-summoner",
+  "pose": "idle",
+  "direction": 3,
+  "scale": 0.322,
+  "canonicalBattleArtSHA256": "97fc013924c35f5a7157f0cf1cf3b6ecf6f0340fa4e2063e63de4354a7727e7c",
+  "decodedRGBABytes": 4020220,
+  "pageGutter": 3,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 585,
+      "height": 424,
+      "sha256": "cfe947118ab356652b69d5f31d896a256d3a44b553e91e434d2724c62aa9da2b"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 604,
+      "height": 424,
+      "sha256": "794309c95bb76501c6cfa015873b3c1aec1cc6cd8d9f1485bb3a97bf9506afeb"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 599,
+      "height": 425,
+      "sha256": "1951ade8a9d0e9e3ea5cadf61739da4e237f99089803825c654df72b66d9bbb8"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 581,
+      "height": 424,
+      "sha256": "047653f9942239e05de9dbd6abeea7369b2b9aa8a5aa2196c58c83475f1fb600"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        3,
+        3,
+        286,
+        418
+      ],
+      "anchor": [
+        85.5,
+        418
+      ],
+      "provenance": {
+        "sourceFile": "summoner-sw-idle-original.png",
+        "sourceSHA256": "a06600eb2e51aaaa29d60d6f9d19caec66268e12c031cb44e46366b038433fac",
+        "sourceCell": [
+          0,
+          0,
+          443,
+          443
+        ],
+        "sourceCrop": [
+          98,
+          12,
+          286,
+          418
+        ],
+        "paintedSHA256": "6b5028b39da4cd5c0954311bbe7ad7b559d77c4055d93fdbc8d04029dc2870bd"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        292,
+        3,
+        290,
+        418
+      ],
+      "anchor": [
+        86,
+        418
+      ],
+      "provenance": {
+        "sourceFile": "summoner-sw-idle-original.png",
+        "sourceSHA256": "a06600eb2e51aaaa29d60d6f9d19caec66268e12c031cb44e46366b038433fac",
+        "sourceCell": [
+          443,
+          0,
+          444,
+          443
+        ],
+        "sourceCrop": [
+          541,
+          12,
+          290,
+          418
+        ],
+        "paintedSHA256": "620fd2b4e07c50b78a96663bd9fe3aff57e612191b36a913e17a897c86962788"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        3,
+        3,
+        293,
+        418
+      ],
+      "anchor": [
+        83,
+        418
+      ],
+      "provenance": {
+        "sourceFile": "summoner-sw-idle-original.png",
+        "sourceSHA256": "a06600eb2e51aaaa29d60d6f9d19caec66268e12c031cb44e46366b038433fac",
+        "sourceCell": [
+          887,
+          0,
+          443,
+          443
+        ],
+        "sourceCrop": [
+          987,
+          12,
+          293,
+          418
+        ],
+        "paintedSHA256": "4f4941dcf08c5a620c264127e3df8fc50ada210e52c8f29da71233546ca6eb05"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        299,
+        3,
+        302,
+        418
+      ],
+      "anchor": [
+        83.5,
+        418
+      ],
+      "provenance": {
+        "sourceFile": "summoner-sw-idle-original.png",
+        "sourceSHA256": "a06600eb2e51aaaa29d60d6f9d19caec66268e12c031cb44e46366b038433fac",
+        "sourceCell": [
+          1330,
+          0,
+          444,
+          443
+        ],
+        "sourceCrop": [
+          1431,
+          12,
+          302,
+          418
+        ],
+        "paintedSHA256": "9f5c9e6edccb21f4174fe8bb23c9ff62ebcd903ebe4981a4c178185a6b131060"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        3,
+        3,
+        299,
+        419
+      ],
+      "anchor": [
+        82.5,
+        419
+      ],
+      "provenance": {
+        "sourceFile": "summoner-sw-idle-original.png",
+        "sourceSHA256": "a06600eb2e51aaaa29d60d6f9d19caec66268e12c031cb44e46366b038433fac",
+        "sourceCell": [
+          0,
+          443,
+          443,
+          444
+        ],
+        "sourceCrop": [
+          101,
+          455,
+          299,
+          419
+        ],
+        "paintedSHA256": "a421c9fd5ed706d78d3d204c7550ecc560b3563ad9c90c91fb63fba1da1aa46e"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        305,
+        3,
+        291,
+        418
+      ],
+      "anchor": [
+        83.5,
+        418
+      ],
+      "provenance": {
+        "sourceFile": "summoner-sw-idle-original.png",
+        "sourceSHA256": "a06600eb2e51aaaa29d60d6f9d19caec66268e12c031cb44e46366b038433fac",
+        "sourceCell": [
+          443,
+          443,
+          444,
+          444
+        ],
+        "sourceCrop": [
+          543,
+          456,
+          291,
+          418
+        ],
+        "paintedSHA256": "75f6838ddf20b9a1a37f8dad5ca031bfd79e85941e680ac3445360f90a04a011"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        3,
+        3,
+        287,
+        418
+      ],
+      "anchor": [
+        83.5,
+        418
+      ],
+      "provenance": {
+        "sourceFile": "summoner-sw-idle-original.png",
+        "sourceSHA256": "a06600eb2e51aaaa29d60d6f9d19caec66268e12c031cb44e46366b038433fac",
+        "sourceCell": [
+          887,
+          443,
+          443,
+          444
+        ],
+        "sourceCrop": [
+          987,
+          456,
+          287,
+          418
+        ],
+        "paintedSHA256": "98cd9c514ccd02e0568f70f9b905e313978caa892c3fc301a59c81daba7783a2"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        293,
+        3,
+        285,
+        418
+      ],
+      "anchor": [
+        86.5,
+        418
+      ],
+      "provenance": {
+        "sourceFile": "summoner-sw-idle-original.png",
+        "sourceSHA256": "a06600eb2e51aaaa29d60d6f9d19caec66268e12c031cb44e46366b038433fac",
+        "sourceCell": [
+          1330,
+          443,
+          444,
+          444
+        ],
+        "sourceCrop": [
+          1428,
+          456,
+          285,
+          418
+        ],
+        "paintedSHA256": "7e3222da7c75d148f70e7ed4cf1f9736a088b7540d09689d9b641a6ad8dc3da0"
+      }
+    }
+  ]
+}

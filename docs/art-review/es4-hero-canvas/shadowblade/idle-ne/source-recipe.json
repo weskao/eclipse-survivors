@@ -1,0 +1,149 @@
+{
+  "heroId": "shadowblade",
+  "pose": "idle",
+  "direction": 7,
+  "scale": 0.313,
+  "referenceSha256": "31d59cd698560cda6a3913b58b8ae6e0ffb9cf99043028b77a7d8b68cca94a45",
+  "pageGutter": 3,
+  "outerAlphaFloor": 8,
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/shadowblade/idle-ne/sources/cel-0-with-exterior-alpha.png",
+      "sha256": "240beae2a9178e76de4cfde8ea3eb7d2ab2e25ffc55fa30bd0005658c69808af"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/shadowblade/idle-ne/sources/cel-1-with-exterior-alpha.png",
+      "sha256": "37b24a121598e7570410cf9479d9519bd3bb5cb4a96e2005e15359faec19f614"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/shadowblade/idle-ne/sources/cel-2-with-exterior-alpha.png",
+      "sha256": "084b8ef8151ade8a10b24125209f03f211e05ccc317f6cb5316e0f3c21f17142"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/shadowblade/idle-ne/sources/cel-3-with-exterior-alpha.png",
+      "sha256": "2fe453807b1bd2633723e0bc78493ae8f4c741557bb9ff07fe8ea80a9ddd0897"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/shadowblade/idle-ne/sources/cel-4-with-exterior-alpha.png",
+      "sha256": "70e2a0245b52371290dcab8f07304087e735eca87b30e6ad74b5555c6b14abfe"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/shadowblade/idle-ne/sources/cel-5-with-exterior-alpha.png",
+      "sha256": "5cd4c29adcdee1359299bad62cd79ca6acdf7a97c93a3f7d9da155ce29162078"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/shadowblade/idle-ne/sources/cel-6-with-exterior-alpha.png",
+      "sha256": "cebab2a93984a42ac819397366042dd30e98117b10359df981c85aabdd90b1b8"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/shadowblade/idle-ne/sources/cel-7-with-exterior-alpha.png",
+      "sha256": "31eee238a350b6acfd536fc4b854b73b4141de1fb739181435a3ca9d2b6c337a"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        451,
+        451
+      ],
+      "anchor": [
+        273.5,
+        432
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        452,
+        451
+      ],
+      "anchor": [
+        274,
+        431
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        0,
+        0,
+        451,
+        451
+      ],
+      "anchor": [
+        273.5,
+        431
+      ]
+    },
+    {
+      "source": 3,
+      "rect": [
+        0,
+        0,
+        452,
+        451
+      ],
+      "anchor": [
+        275,
+        431
+      ]
+    },
+    {
+      "source": 4,
+      "rect": [
+        0,
+        0,
+        451,
+        452
+      ],
+      "anchor": [
+        274.5,
+        432
+      ]
+    },
+    {
+      "source": 5,
+      "rect": [
+        0,
+        0,
+        452,
+        452
+      ],
+      "anchor": [
+        274.5,
+        432
+      ]
+    },
+    {
+      "source": 6,
+      "rect": [
+        0,
+        0,
+        451,
+        452
+      ],
+      "anchor": [
+        273.5,
+        432
+      ]
+    },
+    {
+      "source": 7,
+      "rect": [
+        0,
+        0,
+        452,
+        452
+      ],
+      "anchor": [
+        274.5,
+        432
+      ]
+    }
+  ]
+}

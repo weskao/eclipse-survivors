@@ -1,0 +1,125 @@
+{
+  "heroId": "crimson-paladin",
+  "pose": "victory",
+  "direction": 1,
+  "scale": 0.254,
+  "referenceSha256": "cadbe2a37e42ab4f24fd8e43511f4992244528ca19ed7cc485f8bca204600588",
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/crimson-paladin/victory-se/sources/paladin-se-victory-cels-0-3-native.png",
+      "sha256": "ac17d7dd281159e3496cea5c38f4f3bd20ceda38cbce84f9e84d226714d52fd0"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/crimson-paladin/victory-se/sources/paladin-se-victory-cels-4-7-native.png",
+      "sha256": "dc76b5442cd39f78b6f24438ccd1ec9b64408829d5fb372a3ff2d15a445fc93d"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        600,
+        600
+      ],
+      "anchor": [
+        320,
+        551
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        600,
+        0,
+        600,
+        600
+      ],
+      "anchor": [
+        320,
+        551
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        600,
+        600,
+        600
+      ],
+      "anchor": [
+        320,
+        551
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        600,
+        600,
+        600,
+        600
+      ],
+      "anchor": [
+        320,
+        551
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        600,
+        600
+      ],
+      "anchor": [
+        320,
+        551
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        600,
+        0,
+        600,
+        600
+      ],
+      "anchor": [
+        320,
+        551
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        600,
+        600,
+        600
+      ],
+      "anchor": [
+        320,
+        551
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        600,
+        600,
+        600,
+        600
+      ],
+      "anchor": [
+        320,
+        551
+      ]
+    }
+  ],
+  "outerAlphaFloor": 8,
+  "pageGutter": 2
+}

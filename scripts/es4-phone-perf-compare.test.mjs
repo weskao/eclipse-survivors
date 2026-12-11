@@ -9,7 +9,7 @@ import { comparePhoneReports } from './es4-phone-perf-compare.mjs'
 
 const base = { mode:'baseline', hero:'knight', runMode:'classic', startRunSeconds:0.04, endRunSeconds:20.05, viewport:[390,844], dpr:3,
   elapsedMs:20010, frames:1191, medianMs:16.7, p95Ms:18.2, maxMs:61, gapsOver50Ms:1,
-  livingArtSubmitted:{native:[],original:['bat','golem','crystal-sentinel']} }
+  livingArtSubmitted:{native:[],original:['bat','golem','crystal-sentinel','berserker']} }
 const rig = { ...base, mode:'rig', startRunSeconds:0.08, endRunSeconds:20.09, p95Ms:20.3, maxMs:82, gapsOver50Ms:3,
   livingArtSubmitted:{native:['golem','berserker'],original:['bat','golem','crystal-sentinel']} }
 const pixi = { requested:false, backingSize:[780,1688], biome:1, pixiPasses:0, canvasFallbacks:0 }
@@ -20,7 +20,7 @@ test('matched rig reports calculate timing delta and pair actual native coverage
   assert.equal(out.kind,'rig')
   assert.equal(out.status,'comparable')
   assert.deepEqual(out.delta,{medianMs:0,p95Ms:2.1,maxMs:21,gapsOver50Ms:2})
-  assert.deepEqual(out.enemyCoverage,{common:['bat','crystal-sentinel','golem'],nativePaired:['golem'],onlyBaseline:[],onlyCandidate:['berserker']})
+  assert.deepEqual(out.enemyCoverage,{common:['bat','berserker','crystal-sentinel','golem'],nativePaired:['berserker','golem'],onlyBaseline:[],onlyCandidate:[]})
   assert.equal(out.manualReviewRequired,true)
 })
 test('refuse mismatched or incomplete timing, including shifted gameplay segments',()=>{
@@ -36,7 +36,7 @@ test('one verified rig/Pixi-off receipt can be reused without editing for both p
   const rigPair=comparePhoneReports(a,b)
   assert.equal(rigPair.kind,'rig')
   assert.equal(rigPair.status,'comparable')
-  assert.deepEqual(rigPair.enemyCoverage.nativePaired,['golem'])
+  assert.deepEqual(rigPair.enemyCoverage.nativePaired,['berserker','golem'])
   const pixiPair=comparePhoneReports(b,c)
   assert.equal(pixiPair.kind,'pixi')
   assert.equal(pixiPair.status,'comparable')
@@ -115,6 +115,10 @@ test('CLI returns readable results and distinct exit codes without changing the 
     const matched=run()
     assert.equal(matched.status,0)
     assert.equal(JSON.parse(matched.stdout).delta.p95Ms,2.1)
+    writeFileSync(right,JSON.stringify({...rig,livingArtSubmitted:{native:['golem'],original:['bat','golem']}}))
+    const differentEnemies=run()
+    assert.equal(differentEnemies.status,1)
+    assert.equal(JSON.parse(differentEnemies.stdout).status,'mismatched-enemy-coverage')
     writeFileSync(right,JSON.stringify({...rig,viewport:[393,844]}))
     const shifted=run()
     assert.equal(shifted.status,1)
@@ -180,4 +184,28 @@ test('older receipts retain timing diagnostics without proving the Battle span',
   assert.equal(out.battleWindow.candidate,null)
   assert.equal(comparePhoneReports(base,{...rig,endRunSeconds:0}).status,'not-comparable')
   assert.equal(comparePhoneReports(base,{...rig,endRunSeconds:null}).status,'not-comparable')
+})
+
+test('a rig pair keeps timing but rejects baseline-only and rig-only enemy kinds', () => {
+  const before = {...base,livingArtSubmitted:{native:[],original:['bat','golem']}}
+  const candidate = {...rig,livingArtSubmitted:{native:['golem','berserker'],original:['golem']}}
+  const out = comparePhoneReports(before,candidate)
+  assert.equal(out.status,'mismatched-enemy-coverage')
+  assert.deepEqual(out.enemyCoverage,{common:['golem'],nativePaired:['golem'],onlyBaseline:['bat'],onlyCandidate:['berserker']})
+  assert.equal(out.delta.maxMs,21)
+  assert.equal(out.manualReviewRequired,true)
+})
+
+test('matching frozen Battle clocks are not valid rig or Pixi samples', () => {
+  const before = {...base,endRunSeconds:base.startRunSeconds}
+  const after = {...rig,endRunSeconds:rig.startRunSeconds}
+  for (const out of [comparePhoneReports(before,after),comparePhoneReports(
+    {...after,pixiComparison:pixi},
+    {...after,pixiComparison:{...pixi,requested:true,pixiPasses:100}},
+  )]) {
+    assert.equal(out.status,'battle-clock-stalled')
+    assert.equal(out.battleWindow.baseline.spanSeconds,0)
+    assert.equal(out.battleWindow.candidate.spanSeconds,0)
+    assert.equal(out.manualReviewRequired,true)
+  }
 })

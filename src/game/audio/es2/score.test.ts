@@ -13,7 +13,7 @@ const recording = () => {
 
 describe('original adaptive score', () => {
 
-  it.each(['exploration', 'combat', 'battle', 'elite', 'boss'] as const)('keeps the %s lead audible with bounded note gain', scene => {
+  it.each(['combat', 'battle', 'elite', 'boss'] as const)('keeps the %s lead audible with bounded note gain', scene => {
     const { notes, tone } = recording()
     const score = createEs2Score()
     score.change(scene, 0)
@@ -22,18 +22,21 @@ describe('original adaptive score', () => {
     expect(notes.every(n => n.gain <= 0.14 && n.bus === 'music')).toBe(true)
   })
 
-  it.each(['exploration', 'combat'] as const)('arranges %s as a layered 32-step dark-fantasy phrase', scene => {
-    const { notes, tone } = recording()
-    const score = createEs2Score()
-    score.change(scene, 0)
-    score.schedule(0, tone, 1)
-    expect(notes.length).toBeGreaterThanOrEqual(6)
-    const opening = notes.filter(n => n.gain >= 0.10).map(n => n.midi)
-    const beat = scene === 'exploration' ? 0.40 : 0.28
-    for (let i = 1; i <= 16; i++) score.schedule(i * beat, tone, 1)
-    const secondHalf = notes.filter(n => Math.abs(n.at - 16 * beat) < 0.01 && n.gain >= 0.10).map(n => n.midi)
-    expect(secondHalf).not.toEqual(opening)
-    expect(notes.every(n => n.bus === 'music' && n.gain <= 0.14)).toBe(true)
+  it('keeps the opening theme distinct, sparse and softer than combat without silencing the lead', () => {
+    const capture = (scene: 'exploration' | 'combat') => {
+      const { notes, tone } = recording()
+      const score = createEs2Score()
+      score.change(scene, 0)
+      for (let i = 0; i < 160; i++) score.schedule(i / 20, tone, 1)
+      return notes
+    }
+    const opening = capture('exploration'), combat = capture('combat')
+    expect(opening.map(n => n.midi)).toContain(62)
+    expect(opening.map(n => n.midi)).toContain(69)
+    expect(Math.max(...opening.map(n => n.gain))).toBeCloseTo(.067)
+    expect(opening.length).toBeLessThan(combat.length * .6)
+    expect(opening.every(n => n.bus === 'music')).toBe(true)
+    expect(combat.some(n => n.gain >= .10)).toBe(true)
   })
 
   it('covers all thirty-nine moods with distinct deterministic phrases', () => {

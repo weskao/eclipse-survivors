@@ -11,8 +11,11 @@ const roster = ['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner', 
 const compass = ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne']
 const counts = { idle: 8, run: 10, basic: 12, q: 12, dash: 6, hurt: 4, death: 8, victory: 8 }
 const scripts = {
-  idle: 'review', run: 'run', basic: 'basic', q: 'paladin-q', dash: 'dash', hurt: 'hurt', death: 'death',
+  idle: 'review', run: 'run', basic: 'basic', q: 'paladin-q', dash: 'dash', hurt: 'hurt', death: 'death', victory: 'victory',
 }
+// A victory can spend two real Quick expeditions per layout (including one
+// eligible retry); every bounded timeout still reports an unverified case.
+const actionTimeoutMs = { basic: 600_000, victory: 900_000 }
 const caseKey = ({ hero, action, direction }) => `${hero}-${action}-${direction}`
 const root = 'docs/art-review/es4-hero-canvas'
 
@@ -66,16 +69,21 @@ export function planOrdinaryCases(manifests, { heroes = roster, actions = Object
       ES4_CANVAS_REQUIRE_ORDINARY_LOOP: '1',
       ...(['ranger','wizard','spirit-summoner'].includes(hero) ? { ES4_CANVAS_IDLE_ROUTE: 'spacing' } : {}) }
       : action === 'run' ? { ES4_CANVAS_RUN_HERO: hero, ES4_CANVAS_RUN_DIRECTION: direction, ES4_CANVAS_REQUIRE_ORDINARY_LOOP: '1',
-        ES4_CANVAS_RUN_EXPECT_EXACT_SOURCE: entry.reflected ? 'east-reflection' : 'native' }
+        ES4_CANVAS_RUN_EXPECT_EXACT_SOURCE: entry.reflected ? 'east-reflection' : 'native',
+        ...((hero === 'spirit-summoner' && ['nw','sw'].includes(direction)) ||
+          (['ranger','wizard'].includes(hero) && direction === 'nw') ? { ES4_CANVAS_RUN_QUIET: '1' } : {}) }
       : action === 'dash' ? { ES4_CANVAS_DASH_HERO: hero, ES4_CANVAS_DASH_DIRECTION: direction }
       : action === 'hurt' ? { ES4_CANVAS_HURT_HERO: hero, ES4_CANVAS_HURT_DIRECTION: direction }
       : action === 'q' ? { ES4_CANVAS_Q_HERO: hero, ES4_CANVAS_Q_DIRECTION: direction }
-      : action === 'basic' ? { ES4_CANVAS_BASIC_HERO: hero, ES4_CANVAS_BASIC_DIRECTION: direction }
-      : action === 'death' ? { ES4_CANVAS_DEATH_HERO: hero, ES4_CANVAS_DEATH_DIRECTION: direction } : {}
+      : action === 'basic' ? { ES4_CANVAS_BASIC_HERO: hero, ES4_CANVAS_BASIC_DIRECTION: direction,
+        ...(hero === 'crimson-paladin' && direction === 'sw' ? { ES4_CANVAS_BASIC_EXPEDITION: 'standard' } : {}) }
+      : action === 'death' ? { ES4_CANVAS_DEATH_HERO: hero, ES4_CANVAS_DEATH_DIRECTION: direction }
+      : action === 'victory' ? { ES4_CANVAS_VICTORY_HERO: hero, ES4_CANVAS_VICTORY_DIRECTION: direction } : {}
     // Keep the proven, narrower Knight South default; new cases use the
     // roster-aware runner and must show this exact source and real strike.
     const runner = action === 'basic' && hero === 'knight' && direction === 's' ? 'knight-basic' : scripts[action]
-    return { ...entry, script: `scripts/es4-hero-canvas-${runner}-browser.mjs`, env }
+    return { ...entry, script: `scripts/es4-hero-canvas-${runner}-browser.mjs`, env,
+      timeoutMs: actionTimeoutMs[action] ?? 420_000 }
   }).sort((a, b) => caseKey(a).localeCompare(caseKey(b)))
 }
 
@@ -119,13 +127,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     let failed = 0, skipped = 0
     for (const item of cases) {
       if (item.skip) { skipped++; results.push({ ...item, status: 'skipped' }); continue }
-      const child = spawnSync(process.execPath, [item.script], { encoding: 'utf8', timeout: item.action === 'basic' ? 600000 : 420000, maxBuffer: 12 * 1024 * 1024,
+      const child = spawnSync(process.execPath, [item.script], { encoding: 'utf8', timeout: item.timeoutMs, maxBuffer: 12 * 1024 * 1024,
         env: { ...baseEnv, ...item.env, PREVIEW_URL: site.href } })
       const log = `${dir}/${caseKey(item)}.log`
       writeFileSync(log, [child.stdout, child.stderr, child.error?.message].filter(Boolean).join('\n'))
       const passed = child.status === 0 && !child.error
       if (!passed) failed++
-      results.push({ ...item, status: passed ? 'passed' : 'failed', log })
+      results.push({ ...item, status: passed ? 'passed' : 'failed',
+        ...(child.error?.code === 'ETIMEDOUT' ? { timedOut: true } : {}), log })
       console.log(`${caseKey(item)}: ${passed ? 'passed' : 'failed'}`)
       writeFileSync(`${dir}/report.json`, JSON.stringify({ ...stamp, ...replay, url: site.href, planned: cases.length, results }, null, 2)+'\n')
     }

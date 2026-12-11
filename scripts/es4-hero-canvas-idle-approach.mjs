@@ -13,7 +13,10 @@ export function chooseIdleSpacing(position, info, time, margin = 150, heading = 
   const now = gap(position.x, position.y)
   const headingLength = Math.hypot(...heading) || 1
   const settle = gap(position.x+heading[0]/headingLength*34, position.y+heading[1]/headingLength*34)
-  const routes = [[0,-1], [-1,0], [1,0], [0,1]].map(([dx,dy]) => {
+  const candidates = [[0,-1], [-1,0], [1,0], [0,1], [-1,-1], [1,-1], [-1,1], [1,1]]
+  const routes = candidates.map(([x,y]) => {
+    const length = Math.hypot(x, y)
+    const dx = x / length, dy = y / length
     const near = gap(position.x+dx*105, position.y+dy*105)
     const middle = gap(position.x+dx*220, position.y+dy*220)
     const far = gap(position.x+dx*335, position.y+dy*335)
@@ -23,15 +26,20 @@ export function chooseIdleSpacing(position, info, time, margin = 150, heading = 
     close: targets.filter(t => Math.hypot(t.x-position.x,t.y-position.y) < range + 80).length }
 }
 
+/** A bounded alternative for ranged formations that never leave the broad ring. */
+export function idleSafetyMargin(touch, shortSpacing = false) {
+  return shortSpacing ? (touch ? 105 : 90) : (touch ? 165 : 150)
+}
+
 /** Only real controls are used; geometry just chooses a safer direction. */
-export async function reachOrdinaryIdleSpacing(page, touch, steer, playVisibleRewards, heading) {
+export async function reachOrdinaryIdleSpacing(page, touch, steer, playVisibleRewards, heading, shortSpacing = false) {
   const special = page.locator('button[data-hero-special][data-ready="true"]')
   const sample = async () => {
     const { position, time, info } = await page.evaluate(() => {
       const state = window.__test
       return { position: state?.position, time: state?.time, info: state?.heroCanvasSpacing }
     })
-    return chooseIdleSpacing(position, info, time, touch ? 165 : 150, heading)
+    return chooseIdleSpacing(position, info, time, idleSafetyMargin(touch, shortSpacing), heading)
   }
   for (let turn=0; turn < 40; turn++) {
     await playVisibleRewards()
@@ -62,4 +70,11 @@ export async function reachOrdinaryIdleSpacing(page, touch, steer, playVisibleRe
     await steer(plan.route.dx, plan.route.dy, plan.now < 160 ? 230 : 310, true)
   }
   throw new IdleGameplayInterruption('No reachable natural idle spacing found')
+}
+
+/** Opt in by hero without altering the game or the existing unflagged route. */
+export function useMeasuredIdleSpacing({ hero, spacing, isolated, paladin, knight, shadowblade }) {
+  return !isolated && spacing && (['ranger', 'wizard', 'spirit-summoner'].includes(hero) ||
+    (hero === 'crimson-paladin' && paladin === true) || (hero === 'knight' && knight === true) ||
+    (hero === 'shadowblade' && shadowblade === true))
 }

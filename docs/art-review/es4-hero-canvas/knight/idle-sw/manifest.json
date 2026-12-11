@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "knight",
+  "pose": "idle",
+  "direction": 3,
+  "scale": 0.31,
+  "canonicalBattleArtSHA256": "01dcd87d2f1ae74c6b17e58486178c67e58061e041cfc7103cb2ef731cfc98b2",
+  "decodedRGBABytes": 4901824,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 702,
+      "height": 436,
+      "sha256": "fadbc2be5c5905f74ffe4c769aaffdc28224bcc7f0527813602fc025467f0521"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 700,
+      "height": 437,
+      "sha256": "b6f035d5b9cb59ee82f101975fbadeb9d189a692ea99485d61dfde98ab13c478"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 350,
+      "height": 874,
+      "sha256": "c801a728237aa25d7f06294706fb28a95333f86ffa8d36c7844bff0714b5bcf9"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 356,
+      "height": 864,
+      "sha256": "394d3548b52e880e45161654fdb9fb60a414137f3cc8e06c2dad77ae82cb3941"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        348,
+        432
+      ],
+      "anchor": [
+        173,
+        431
+      ],
+      "provenance": {
+        "sourceFile": "knight-idle-sw-native-1.png",
+        "sourceSHA256": "05119545a236ece7941f522515b0f01c70c2e5c238311aef93fb678a9a6628f8",
+        "sourceCell": [
+          0,
+          0,
+          418,
+          470
+        ],
+        "sourceCrop": [
+          45,
+          12,
+          348,
+          432
+        ],
+        "paintedSHA256": "0e13d6706cecf6b119524da1e4ca3c4c58499abe312ca17f1b8e0f1bb6aaf1a8"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        347,
+        433
+      ],
+      "anchor": [
+        172,
+        432
+      ],
+      "provenance": {
+        "sourceFile": "knight-idle-sw-native-1.png",
+        "sourceSHA256": "05119545a236ece7941f522515b0f01c70c2e5c238311aef93fb678a9a6628f8",
+        "sourceCell": [
+          418,
+          0,
+          418,
+          470
+        ],
+        "sourceCrop": [
+          464,
+          11,
+          347,
+          433
+        ],
+        "paintedSHA256": "25f01864449e6154087d45c1955c729776db501ccf75f35fe5a097bb9a890b3c"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        346,
+        433
+      ],
+      "anchor": [
+        170,
+        432
+      ],
+      "provenance": {
+        "sourceFile": "knight-idle-sw-native-1.png",
+        "sourceSHA256": "05119545a236ece7941f522515b0f01c70c2e5c238311aef93fb678a9a6628f8",
+        "sourceCell": [
+          836,
+          0,
+          418,
+          470
+        ],
+        "sourceCrop": [
+          884,
+          11,
+          346,
+          433
+        ],
+        "paintedSHA256": "45e7ff61c9c2d1a4d55698f2f07945f1419cd30074c16b7b49a316e51ae3693b"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        437,
+        346,
+        435
+      ],
+      "anchor": [
+        169,
+        434
+      ],
+      "provenance": {
+        "sourceFile": "knight-idle-sw-native-1.png",
+        "sourceSHA256": "05119545a236ece7941f522515b0f01c70c2e5c238311aef93fb678a9a6628f8",
+        "sourceCell": [
+          1254,
+          0,
+          418,
+          470
+        ],
+        "sourceCrop": [
+          1303,
+          9,
+          346,
+          435
+        ],
+        "paintedSHA256": "5af1d9568a898951834b6bfaae88be22dc754469ad45dbbcdbb09ce4fbbb8daa"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        351,
+        2,
+        347,
+        433
+      ],
+      "anchor": [
+        170,
+        432
+      ],
+      "provenance": {
+        "sourceFile": "knight-idle-sw-native-1.png",
+        "sourceSHA256": "05119545a236ece7941f522515b0f01c70c2e5c238311aef93fb678a9a6628f8",
+        "sourceCell": [
+          0,
+          470,
+          418,
+          471
+        ],
+        "sourceCrop": [
+          48,
+          483,
+          347,
+          433
+        ],
+        "paintedSHA256": "4bbb565f173b8af0c48f25413c2e11465cb701c5361b9b56b6c7dc57ad7b8606"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        352,
+        2,
+        348,
+        432
+      ],
+      "anchor": [
+        172,
+        431
+      ],
+      "provenance": {
+        "sourceFile": "knight-idle-sw-native-1.png",
+        "sourceSHA256": "05119545a236ece7941f522515b0f01c70c2e5c238311aef93fb678a9a6628f8",
+        "sourceCell": [
+          418,
+          470,
+          418,
+          471
+        ],
+        "sourceCrop": [
+          464,
+          484,
+          348,
+          432
+        ],
+        "paintedSHA256": "8615706f4abd3d2c900dde7c933f33913f1f6c5baa270dba3337c14cd0d052ac"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        351,
+        430
+      ],
+      "anchor": [
+        175,
+        429
+      ],
+      "provenance": {
+        "sourceFile": "knight-idle-sw-native-1.png",
+        "sourceSHA256": "05119545a236ece7941f522515b0f01c70c2e5c238311aef93fb678a9a6628f8",
+        "sourceCell": [
+          836,
+          470,
+          418,
+          471
+        ],
+        "sourceCrop": [
+          879,
+          486,
+          351,
+          430
+        ],
+        "paintedSHA256": "b14a0d8611bc95172148f2f8f1790623b6e2e059cf8b77d62e797afbb0c5054b"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        434,
+        352,
+        428
+      ],
+      "anchor": [
+        176,
+        427
+      ],
+      "provenance": {
+        "sourceFile": "knight-idle-sw-native-1.png",
+        "sourceSHA256": "05119545a236ece7941f522515b0f01c70c2e5c238311aef93fb678a9a6628f8",
+        "sourceCell": [
+          1254,
+          470,
+          418,
+          471
+        ],
+        "sourceCrop": [
+          1296,
+          488,
+          352,
+          428
+        ],
+        "paintedSHA256": "c752e3ce1d6a31703b9f435484145f784d08bcb617cf6074f17bbed7bfc06f3d"
+      }
+    }
+  ]
+}

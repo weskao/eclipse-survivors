@@ -1,0 +1,125 @@
+{
+  "heroId": "wizard",
+  "pose": "idle",
+  "direction": 7,
+  "scale": 0.242,
+  "referenceSha256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+  "pageGutter": 3,
+  "outerAlphaFloor": 8,
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/wizard/idle-ne/sources/wizard-ne-idle-0-3-native.png",
+      "sha256": "3a7bb6f0ee26b08cb3297844cded00f1d5e2be468da7aa25095bde896a3bb343"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/wizard/idle-ne/sources/wizard-ne-idle-4-7-native.png",
+      "sha256": "6fc7b283ac4d970694ede2222e5461c43cf05341a97ee2727d08f9b273a5c6c5"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        599,
+        656
+      ],
+      "anchor": [
+        322,
+        596
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        599,
+        0,
+        600,
+        656
+      ],
+      "anchor": [
+        296,
+        595
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        656,
+        599,
+        656
+      ],
+      "anchor": [
+        322,
+        596
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        599,
+        656,
+        600,
+        656
+      ],
+      "anchor": [
+        295,
+        596
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        554,
+        710
+      ],
+      "anchor": [
+        296,
+        614
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        554,
+        0,
+        554,
+        710
+      ],
+      "anchor": [
+        272,
+        614
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        710,
+        554,
+        710
+      ],
+      "anchor": [
+        297,
+        612
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        554,
+        710,
+        554,
+        710
+      ],
+      "anchor": [
+        273,
+        612
+      ]
+    }
+  ]
+}

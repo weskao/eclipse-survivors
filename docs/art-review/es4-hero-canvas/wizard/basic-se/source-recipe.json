@@ -1,0 +1,182 @@
+{
+  "heroId": "wizard",
+  "pose": "basic",
+  "direction": 1,
+  "scale": 0.31,
+  "referenceSha256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+  "pageGutter": 3,
+  "outerAlphaFloor": 8,
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/wizard/basic-se/sources/wizard-se-basic-0-3-native.png",
+      "sha256": "c8fae5b8aa23cf9f152061ec6786515399673362e74a6d0837ef2b12d608eb55"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/wizard/basic-se/sources/wizard-se-basic-4-7-native.png",
+      "sha256": "8f0d8df95f55f35d42508d12f9ff25f2a00ee63124ea490b2947cdb5f2fb1e2e"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/wizard/basic-se/sources/wizard-se-basic-8-11-native.png",
+      "sha256": "8da57b0fa14b0c5e9d3984931fba6d100c0f27e8542091db4e2397d0cf4643bf"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        768,
+        512
+      ],
+      "anchor": [
+        440,
+        477
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        768,
+        0,
+        768,
+        512
+      ],
+      "anchor": [
+        376,
+        477
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        512,
+        768,
+        512
+      ],
+      "anchor": [
+        440,
+        477
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        768,
+        512,
+        768,
+        512
+      ],
+      "anchor": [
+        376,
+        477
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        768,
+        512
+      ],
+      "anchor": [
+        434,
+        463
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        768,
+        0,
+        768,
+        512
+      ],
+      "anchor": [
+        370,
+        463
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        512,
+        768,
+        512
+      ],
+      "anchor": [
+        434,
+        463
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        768,
+        512,
+        768,
+        512
+      ],
+      "anchor": [
+        370,
+        464
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        0,
+        0,
+        768,
+        512
+      ],
+      "anchor": [
+        448,
+        470
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        768,
+        0,
+        768,
+        512
+      ],
+      "anchor": [
+        390,
+        470
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        0,
+        512,
+        768,
+        512
+      ],
+      "anchor": [
+        449,
+        471
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        768,
+        512,
+        768,
+        512
+      ],
+      "anchor": [
+        390,
+        471
+      ]
+    }
+  ],
+  "compactGrid": true
+}

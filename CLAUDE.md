@@ -53,7 +53,7 @@ Each requirement lives in exactly one file, never a copy here and in a rule. Rul
 | **Animated dialogs, reward/result reveals and input/focus changes** | [`.claude/rules/ui-responsive-layout.md` — Dialog animation regression gate](.claude/rules/ui-responsive-layout.md#dialog-animation-regression-gate) |
 | **Adventurer Hall skill-tree motion, research/upgrade feedback, and merges affecting these paths** | [`.claude/rules/ui-responsive-layout.md` — Hall tree animation and merge regression gate](.claude/rules/ui-responsive-layout.md#hall-tree-animation-and-merge-regression-gate) |
 | Visible text, ARIA/`alt` labels, reward names (`en` / `zh-TW`) | `.claude/rules/bilingual-copy.md` |
-| Any audio-affecting UI, lobby / in-battle input, audio unlock / gesture recovery, BGM continuity, victory/defeat result music, performance, music transition, hero active skill SFX | `.claude/rules/ui-audio.md` |
+| Any audio-affecting UI, lobby / in-battle input, audio unlock / gesture recovery, BGM continuity, victory/defeat result music, performance, music transition, hero basic and active skill SFX | `.claude/rules/ui-audio.md` |
 | Any gameplay number, including 「永久強化」/暮光餘燼 | `.claude/rules/game-balance-config.md` |
 | Game logic, AI, combat, collisions, world, rendering, VFX, perf-critical UI | `.claude/rules/realtime-performance.md` |
 | Any effect, projectile, particle, skill card, HUD treatment, character/BOSS visual (§8 VFX gate, §9 single-owner rendering) | `.claude/rules/rendering-budget.md` |
@@ -99,6 +99,10 @@ make verify   # pnpm test, pnpm typecheck, pnpm build, pnpm check-release, on th
 ```
 
 `make help` lists every target; the `##` annotation on each Makefile target is the single source, so describe a new target there, not here.
+
+## Mandatory hero basic-attack audio
+
+Each hero has a distinct brief release cue in the shared audio mixer; a specialization may reuse its combat chassis but never its base hero's attack cue. Trigger once at successful normal attack release, not per target, impact, or multishot projectile. Keep separate cues for hit feedback, equipped weapons, and active skills. Use distinct Foley layers rather than pitch swaps, bounded cached one-shots, and the existing SFX gain, cooldown, and mute. Verify the audible result through ordinary Battle on desktop and portrait, including rapid repeats. Keyboard Space and the touch dash button share one short movement cue at successful dash activation; never play it on a denied or cooling-down dash.
 
 ## Mandatory active skill for every playable hero
 

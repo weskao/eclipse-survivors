@@ -1,0 +1,400 @@
+{
+  "canonicalStockFile": "src/assets/wizard.webp",
+  "canonicalStockSHA256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+  "uniformScale": 0.244,
+  "nativePixelsPerCssPixel": 4.098360655737705,
+  "nativeFacing": "West: nose screen-left, anatomical right far staff hand, left free hand near",
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/wizard/idle-w/sources/originals/plate-0.png",
+      "sha256": "304a500e96a3f52fe0e2d34601fc09aa25b9b896e2c4e22e309d61738dcd6e6d",
+      "dedicatedTransparentImportPadding": 4,
+      "allOriginalRGBABytesRetained": true
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/wizard/idle-w/sources/originals/plate-2.png",
+      "sha256": "b20dc8203dc2de01ffe6e834c239d27bf133186f86d40e8d999b40985f441d4c",
+      "dedicatedTransparentImportPadding": 4,
+      "allOriginalRGBABytesRetained": true
+    }
+  ],
+  "frames": [
+    {
+      "frame": 0,
+      "phase": "quiet neutral",
+      "sourceBounds": [
+        145,
+        18,
+        493,
+        582
+      ],
+      "anchor": [
+        295,
+        577
+      ],
+      "sourceCellTopLeftPadding": [
+        4,
+        4
+      ],
+      "baseOfStaff": [
+        195,
+        570
+      ],
+      "nearToe": [
+        254,
+        573
+      ],
+      "farToe": [
+        207,
+        570
+      ],
+      "nearHeel": [
+        328,
+        572
+      ],
+      "hoodTop": 40,
+      "hoodToOriginCss": 130.05,
+      "toeDifferenceCss": 0.73,
+      "shaftPlantedWithinCss": 0.73,
+      "artAlphaPixelsBeyondFloor": 5,
+      "secondLargestAlphaIsland": 4
+    },
+    {
+      "frame": 1,
+      "phase": "slight inhalation begins",
+      "sourceBounds": [
+        145,
+        18,
+        493,
+        583
+      ],
+      "anchor": [
+        295,
+        578
+      ],
+      "sourceCellTopLeftPadding": [
+        4,
+        4
+      ],
+      "baseOfStaff": [
+        195,
+        571
+      ],
+      "nearToe": [
+        254,
+        574
+      ],
+      "farToe": [
+        207,
+        571
+      ],
+      "nearHeel": [
+        328,
+        573
+      ],
+      "hoodTop": 39,
+      "hoodToOriginCss": 130.54,
+      "toeDifferenceCss": 0.73,
+      "shaftPlantedWithinCss": 0.73,
+      "artAlphaPixelsBeyondFloor": 5,
+      "secondLargestAlphaIsland": 13
+    },
+    {
+      "frame": 2,
+      "phase": "slow inhale fills the chest",
+      "sourceBounds": [
+        107,
+        18,
+        458,
+        582
+      ],
+      "anchor": [
+        257,
+        577
+      ],
+      "sourceCellTopLeftPadding": [
+        0,
+        4
+      ],
+      "baseOfStaff": [
+        162,
+        570
+      ],
+      "nearToe": [
+        220,
+        573
+      ],
+      "farToe": [
+        174,
+        570
+      ],
+      "nearHeel": [
+        294,
+        572
+      ],
+      "hoodTop": 40,
+      "hoodToOriginCss": 130.05,
+      "toeDifferenceCss": 0.73,
+      "shaftPlantedWithinCss": 0.73,
+      "artAlphaPixelsBeyondFloor": 5,
+      "secondLargestAlphaIsland": 2
+    },
+    {
+      "frame": 3,
+      "phase": "near forearm follows the expansion",
+      "sourceBounds": [
+        146,
+        20,
+        496,
+        588
+      ],
+      "anchor": [
+        295,
+        583
+      ],
+      "sourceCellTopLeftPadding": [
+        4,
+        0
+      ],
+      "baseOfStaff": [
+        195,
+        581
+      ],
+      "nearToe": [
+        254,
+        583
+      ],
+      "farToe": [
+        208,
+        580
+      ],
+      "nearHeel": [
+        328,
+        583
+      ],
+      "hoodTop": 48,
+      "hoodToOriginCss": 130.54,
+      "toeDifferenceCss": 0.73,
+      "shaftPlantedWithinCss": 0.49,
+      "artAlphaPixelsBeyondFloor": 5,
+      "secondLargestAlphaIsland": 3
+    },
+    {
+      "frame": 4,
+      "phase": "quiet apex, soft robe folds open slightly",
+      "sourceBounds": [
+        107,
+        20,
+        468,
+        589
+      ],
+      "anchor": [
+        257,
+        584
+      ],
+      "sourceCellTopLeftPadding": [
+        0,
+        0
+      ],
+      "baseOfStaff": [
+        160,
+        581
+      ],
+      "nearToe": [
+        220,
+        584
+      ],
+      "farToe": [
+        174,
+        580
+      ],
+      "nearHeel": [
+        294,
+        583
+      ],
+      "hoodTop": 49,
+      "hoodToOriginCss": 130.54,
+      "toeDifferenceCss": 0.98,
+      "shaftPlantedWithinCss": 0.73,
+      "artAlphaPixelsBeyondFloor": 5,
+      "secondLargestAlphaIsland": 5
+    },
+    {
+      "frame": 5,
+      "phase": "exhale begins without translating the stance",
+      "sourceBounds": [
+        103,
+        18,
+        451,
+        586
+      ],
+      "anchor": [
+        252,
+        581
+      ],
+      "sourceCellTopLeftPadding": [
+        0,
+        0
+      ],
+      "baseOfStaff": [
+        156,
+        578
+      ],
+      "nearToe": [
+        215,
+        581
+      ],
+      "farToe": [
+        168,
+        578
+      ],
+      "nearHeel": [
+        289,
+        580
+      ],
+      "hoodTop": 45,
+      "hoodToOriginCss": 130.78,
+      "toeDifferenceCss": 0.73,
+      "shaftPlantedWithinCss": 0.73,
+      "artAlphaPixelsBeyondFloor": 5,
+      "secondLargestAlphaIsland": 2
+    },
+    {
+      "frame": 6,
+      "phase": "shoulders settle and hem follows",
+      "sourceBounds": [
+        145,
+        18,
+        493,
+        585
+      ],
+      "anchor": [
+        295,
+        580
+      ],
+      "sourceCellTopLeftPadding": [
+        4,
+        0
+      ],
+      "baseOfStaff": [
+        195,
+        577
+      ],
+      "nearToe": [
+        254,
+        580
+      ],
+      "farToe": [
+        207,
+        577
+      ],
+      "nearHeel": [
+        328,
+        579
+      ],
+      "hoodTop": 44,
+      "hoodToOriginCss": 130.78,
+      "toeDifferenceCss": 0.73,
+      "shaftPlantedWithinCss": 0.73,
+      "artAlphaPixelsBeyondFloor": 5,
+      "secondLargestAlphaIsland": 10
+    },
+    {
+      "frame": 7,
+      "phase": "end of exhale",
+      "sourceBounds": [
+        102,
+        17,
+        450,
+        583
+      ],
+      "anchor": [
+        252,
+        578
+      ],
+      "sourceCellTopLeftPadding": [
+        0,
+        4
+      ],
+      "baseOfStaff": [
+        156,
+        571
+      ],
+      "nearToe": [
+        215,
+        574
+      ],
+      "farToe": [
+        168,
+        571
+      ],
+      "nearHeel": [
+        289,
+        573
+      ],
+      "hoodTop": 39,
+      "hoodToOriginCss": 130.54,
+      "toeDifferenceCss": 0.73,
+      "shaftPlantedWithinCss": 0.73,
+      "artAlphaPixelsBeyondFloor": 5,
+      "secondLargestAlphaIsland": 4
+    }
+  ],
+  "authoritativeCandidates": {
+    "hurt-w": {
+      "manifestSHA256": "76c0bcad5c92ea7b7c14ac9a89e9bb90496f5877f190a9f073a5197aa4737639",
+      "direction": 4,
+      "pose": "hurt"
+    },
+    "basic-w": {
+      "manifestSHA256": "0e628a6fab122640553e866f85d7fe3301e47a84d5a48c2f2966caaac331c14a",
+      "direction": 4,
+      "pose": "basic"
+    },
+    "q-w": {
+      "manifestSHA256": "750c71ba58ea4dd752e4c19562025b72c17aefd056fc802ffddd7d0932a5d6a6",
+      "direction": 4,
+      "pose": "q"
+    },
+    "run-w": {
+      "manifestSHA256": "6a6d3a2d9c4b0ce79e0bb585fe8a4475f26a360747fd50b85744fc5fc719bd6e",
+      "direction": 4,
+      "pose": "run"
+    }
+  },
+  "loopStaticVerification": {
+    "cssAlphaThreshold": 32,
+    "pairwiseSilhouetteIoUIncludingSeam": [
+      0.9246,
+      0.9281,
+      0.9283,
+      0.8942,
+      0.9116,
+      0.9398,
+      0.9854,
+      0.9258
+    ],
+    "landmarkExtentsCssPixels": {
+      "nearToe": [
+        0.0,
+        0.0
+      ],
+      "farToe": [
+        0.244,
+        0.244
+      ],
+      "nearHeel": [
+        0.0,
+        0.244
+      ],
+      "baseOfStaff": [
+        0.488,
+        0.244
+      ]
+    },
+    "pose": "idle",
+    "nativeFrameCount": 8,
+    "durationSeconds": 1.3333333333333333,
+    "scope": "Static source metrics only; live Battle timing and draws not exercised."
+  }
+}

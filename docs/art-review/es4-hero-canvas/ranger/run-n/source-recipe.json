@@ -1,0 +1,147 @@
+{
+  "heroId": "ranger",
+  "pose": "run",
+  "direction": 6,
+  "scale": 0.311,
+  "referenceSha256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/ranger/run-n/sources/ranger-n-run-original.png",
+      "sha256": "00751d46c232f2da56c87c83f4beb057c612ee93beb7edb5f6cf05a32547635b"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        340,
+        544
+      ],
+      "anchor": [
+        188,
+        484
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        340,
+        0,
+        340,
+        544
+      ],
+      "anchor": [
+        180,
+        484
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        680,
+        0,
+        340,
+        544
+      ],
+      "anchor": [
+        172,
+        483
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1020,
+        0,
+        340,
+        544
+      ],
+      "anchor": [
+        162,
+        483
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1360,
+        0,
+        340,
+        544
+      ],
+      "anchor": [
+        154,
+        482
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        544,
+        340,
+        544
+      ],
+      "anchor": [
+        189,
+        488
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        340,
+        544,
+        340,
+        544
+      ],
+      "anchor": [
+        179,
+        487
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        680,
+        544,
+        340,
+        544
+      ],
+      "anchor": [
+        173,
+        488
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1020,
+        544,
+        340,
+        544
+      ],
+      "anchor": [
+        162,
+        487
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1360,
+        544,
+        340,
+        544
+      ],
+      "anchor": [
+        155,
+        484
+      ]
+    }
+  ],
+  "outerAlphaFloor": 8,
+  "pageGutter": 2
+}

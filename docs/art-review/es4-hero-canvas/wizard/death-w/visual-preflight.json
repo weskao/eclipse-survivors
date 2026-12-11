@@ -1,0 +1,149 @@
+{
+  "canonicalStockFile": "src/assets/wizard.webp",
+  "canonicalStockSHA256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+  "ordinaryBattleReferenceProfiles": {
+    "desktop": "0c0167ada57be75b73efc7179edafa2367dafbfcb4b497cc1c8aba5bc70d1ed3",
+    "portrait3x": "0c9e403fb61506d4a508a2bd912d84b030807e587a2f697b3f8d24403b6c7c4c"
+  },
+  "referencePose": "Committed Wizard hurt-w and run-w checked against stock canonical appearance; ordinary screenshots are stock Wizard movement reference, not native WEST death evidence.",
+  "uniformScale": 0.27,
+  "nativePixelsPerCssPixel": 3.7037037037037033,
+  "frames": [
+    {
+      "frame": 0,
+      "sourceBounds": [
+        210,
+        9,
+        591,
+        501
+      ],
+      "anchor": [
+        367,
+        499
+      ],
+      "anchorAnatomy": "Near boot rear-sole contact; compared with stock West vulnerable stance",
+      "crownRow": 29,
+      "crownToAnchorCss": 126.9,
+      "originIsFloor": true
+    },
+    {
+      "frame": 1,
+      "sourceBounds": [
+        145,
+        17,
+        590,
+        502
+      ],
+      "anchor": [
+        362,
+        499
+      ],
+      "anchorAnatomy": "Same near boot rear-sole contact as the knees first soften",
+      "crownRow": 56,
+      "crownToAnchorCss": 119.61,
+      "originIsFloor": true
+    },
+    {
+      "frame": 2,
+      "sourceBounds": [
+        95,
+        22,
+        626,
+        469
+      ],
+      "anchor": [
+        369,
+        467
+      ],
+      "anchorAnatomy": "Grounded near heel as the doubled-up knees descend; free hand coming down",
+      "crownRow": 78,
+      "crownToAnchorCss": 105.03,
+      "originIsFloor": true
+    },
+    {
+      "frame": 3,
+      "sourceBounds": [
+        34,
+        50,
+        715,
+        469
+      ],
+      "anchor": [
+        355,
+        467
+      ],
+      "anchorAnatomy": "Near boot and folded stable shin contact while weight starts transferring to the left hand",
+      "crownRow": 128,
+      "crownToAnchorCss": 91.53,
+      "originIsFloor": true
+    },
+    {
+      "frame": 4,
+      "sourceBounds": [
+        54,
+        31,
+        739,
+        480
+      ],
+      "anchor": [
+        375,
+        476
+      ],
+      "anchorAnatomy": "Near boot sole and folded shin on the support plane as left palm assumes weight",
+      "crownRow": 113,
+      "crownToAnchorCss": 98.01,
+      "originIsFloor": true
+    },
+    {
+      "frame": 5,
+      "sourceBounds": [
+        10,
+        99,
+        747,
+        480
+      ],
+      "anchor": [
+        379,
+        476
+      ],
+      "anchorAnatomy": "Near boot sole and knee remain planted while the left elbow folds",
+      "crownRow": 173,
+      "crownToAnchorCss": 81.81,
+      "originIsFloor": true
+    },
+    {
+      "frame": 6,
+      "sourceBounds": [
+        7,
+        148,
+        747,
+        452
+      ],
+      "anchor": [
+        396,
+        445
+      ],
+      "anchorAnatomy": "Near boot sole on the same plane as left forearm while body gently hinges",
+      "crownRow": 199,
+      "crownToAnchorCss": 66.42,
+      "originIsFloor": true
+    },
+    {
+      "frame": 7,
+      "sourceBounds": [
+        4,
+        254,
+        751,
+        452
+      ],
+      "anchor": [
+        395,
+        445
+      ],
+      "anchorAnatomy": "Near boot sole remains the settling origin; head comes to rest over ground-braced near forearm",
+      "crownRow": 292,
+      "crownToAnchorCss": 41.31,
+      "originIsFloor": true
+    }
+  ]
+}

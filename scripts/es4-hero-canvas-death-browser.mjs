@@ -3,16 +3,31 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { checkoutStamp, hasVisibleTerminalAction, proveCanvasCheckout, proveCanvasSource, terminalControlBox } from './es4-hero-canvas-evidence.mjs'
+import { boundedBrowserOperation, browserDeadlineReceipt } from './es4-hero-canvas-browser-deadline.mjs'
+import { activeNativeJoystickBox, sampleTerminalJoystick, terminalJoystickDeferred } from './es4-hero-canvas-joystick-diagnostic.mjs'
+import { observedTerminalLane } from './es4-hero-canvas-terminal-lane.mjs'
 import { plainBattleUrl } from './es4-hero-canvas-ordinary-regress.mjs'
+import { awaitArmedChoice } from './es4-hero-canvas-basic-reward.mjs'
+import { chooseNearDeathPosition, chooseWeakTerminalStep, usePreciseTerminalBearing, useCommittedTerminalHeading, committedTerminalHoldSeconds } from './es4-hero-canvas-death-approach.mjs'
 
 const target = plainBattleUrl(process.env.PREVIEW_URL ?? 'http://127.0.0.1:5173/')
 const hero = process.env.ES4_CANVAS_DEATH_HERO ?? 'wizard'
+const precision=process.env.ES4_CANVAS_DEATH_PRECISE_BEARING==='1'
 const direction = process.env.ES4_CANVAS_DEATH_DIRECTION ?? 'sw'
 const baseline = process.env.ES4_CANVAS_DEATH_STOCK === '1'
+const observeActual=!baseline&&process.env.ES4_CANVAS_DEATH_RECORD_ACTUAL==='1'
 const stockProfile = process.env.ES4_CANVAS_DEATH_STOCK_PROFILE
+const authoredProfile = process.env.ES4_CANVAS_DEATH_PROFILE
+assert.ok(!authoredProfile || (!baseline && ['desktop','portrait'].includes(authoredProfile)),
+  'Choose an ordinary native authored replay profile')
+const terminalMovement = process.env.ES4_CANVAS_DEATH_FACE_WITH_INPUT === '1'
+const terminalTurnHp = Number(process.env.ES4_CANVAS_DEATH_FACE_WINDOW_HP ?? '27')
+const terminalHoldSeconds = committedTerminalHoldSeconds(process.env.ES4_CANVAS_DEATH_FACE_HOLD)
+useCommittedTerminalHeading(false,0,terminalTurnHp)
 assert.ok(!stockProfile || (baseline && ['desktop', 'portrait'].includes(stockProfile)),
   'A single browser profile is allowed only for stock diagnostics')
-const profiles = stockProfile ? [stockProfile === 'portrait'] : [false, true]
+const profile = authoredProfile || stockProfile
+const profiles = profile ? [profile === 'portrait'] : [false, true]
 const compass = ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne']
 const vectors = [[1,0], [1,1], [0,1], [-1,1], [-1,0], [-1,-1], [0,-1], [1,-1]]
 const facing = compass.indexOf(direction)
@@ -22,7 +37,7 @@ assert.ok(vector, 'Choose a screen-space direction')
 const checkout = checkoutStamp()
 const clip = '/docs/art-review/es4-hero-canvas/' + hero + '/death-' + direction + '/'
 const deathRoot = '/docs/art-review/es4-hero-canvas/' + hero + '/death-'
-const output = 'artifacts/es4-hero-canvas-death-' + hero + '-' + (baseline ? 'stock-' + direction : direction)
+const output = 'artifacts/es4-hero-canvas-death-' + hero + '-' + (baseline ? 'stock-' + direction : direction) + (authoredProfile ? '-' + authoredProfile : '')
 let source
 if (baseline) await proveCanvasCheckout(target.origin, checkout)
 else {
@@ -37,20 +52,23 @@ const browser = await chromium.launch({
   headless: true,
 })
 const results = []
+const browserCall = (phase, task, ms = 15_000) => boundedBrowserOperation(phase, task, ms)
+let browserCleanupError
 try {
   for (const touch of profiles) {
     const profile = touch ? 'portrait' : 'desktop'
-    const ctx = await browser.newContext({
-      viewport: touch ? { width: 402, height: 874 } : { width: 1200, height: 800 },
-      isMobile: touch, hasTouch: touch, deviceScaleFactor: touch ? 3 : 1,
-    })
-    const page = await ctx.newPage()
+    let ctx, page
     const errors = []
     try {
+      ctx = await browserCall('open browser context', () => browser.newContext({
+        viewport: touch ? { width: 402, height: 874 } : { width: 1200, height: 800 },
+        isMobile: touch, hasTouch: touch, deviceScaleFactor: touch ? 3 : 1,
+      }))
+      page = await browserCall('open browser page', () => ctx.newPage())
       page.on('pageerror', e => errors.push(e.message))
       await page.route('**/*', route => new URL(route.request().url()).origin === target.origin
         ? route.continue() : route.abort())
-      await page.addInitScript(({ clip, deathRoot }) => {
+      await page.addInitScript(({ clip, deathRoot, observeActual }) => {
         const evidence = window.__terminalCanvasEvidence = {
           outcomeTick: null, revealTick: null, settledHp: null, pose: null,
           trustedInput: false, paints: [], wrongFacing: [], living: [], settledFacing: null,
@@ -70,7 +88,7 @@ try {
               typeof image?.src === 'string') {
             const path = new URL(image.src).pathname
             if (path.startsWith(deathRoot)) {
-              if (!path.startsWith(clip)) evidence.wrongFacing.push(path)
+              if (!observeActual && !path.startsWith(clip)) evidence.wrongFacing.push(path)
               else if (evidence.paints.length < 256) {
                 const canvas = this.canvas
                 const box = canvas.getBoundingClientRect()
@@ -91,7 +109,7 @@ try {
                   return document.elementFromPoint(x, y) === canvas
                 })
                 evidence.paints.push({
-                  tick: state.frames, page: path.slice(clip.length), args, alpha: this.globalAlpha,
+                  tick: state.frames, path, args, alpha: this.globalAlpha,
                   inBattleScene: canvas.hasAttribute('data-es2-combat-scene'),
                   inViewport, unoccluded: unobstructed,
                 })
@@ -117,7 +135,7 @@ try {
           if (evidence.revealTick === null) requestAnimationFrame(inspect)
         }
         requestAnimationFrame(inspect)
-      }, { clip, deathRoot })
+      }, { clip, deathRoot, observeActual })
       const press = locator => touch ? locator.tap() : locator.click()
       await page.goto(target.href, { waitUntil: 'domcontentloaded' })
       const start = page.locator('.es2-start')
@@ -132,13 +150,15 @@ try {
       await press(card)
       assert.equal(await card.getAttribute('aria-pressed'), 'true')
       await press(start)
-      await page.waitForFunction(() => window.__test?.mode === 'play')
-      await approachThreat(page, ctx, touch, press, vector)
-      await page.waitForFunction(() => window.__terminalCanvasEvidence.revealTick !== null, null, { timeout: 18000 })
-      const proof = await page.evaluate(() => window.__terminalCanvasEvidence)
+      await browserCall('wait for ordinary Battle entry', () =>
+          page.waitForFunction(() => window.__test?.mode === 'play', null, { timeout: 14_000 }))
+      await browserCall('drive ordinary Battle to lethal contact', () => approachThreat(page, ctx, touch, press, vector), 150_000)
+      await browserCall('wait for the visible Results transition', () =>
+          page.waitForFunction(() => window.__terminalCanvasEvidence.revealTick !== null, null, { timeout: 18_000 }), 20_000)
+      const proof = await browserCall('read terminal Canvas evidence', () => page.evaluate(() => window.__terminalCanvasEvidence))
       assert.equal(proof.settledHp, 0, 'A real loss must have depleted the original health')
       assert.equal(proof.pose, 'death')
-      assert.equal(proof.settledFacing?.direction, facing, 'Real settlement must use the requested facing')
+      if(!observeActual) assert.equal(proof.settledFacing?.direction, facing, 'Real settlement must use the requested facing')
       const lastLiving = proof.living.at(-1)
       assert.ok(lastLiving?.hp > 0 && proof.outcomeTick - lastLiving.tick <= 3,
         'Observe a living body immediately before actual lethal damage')
@@ -146,16 +166,23 @@ try {
       assert.ok(proof.trustedInput, 'Battle movement must be from genuine controller input')
       assert.deepEqual(proof.wrongFacing, [], 'Different authored facings cannot fill the requested slot')
       const pixels = []
+      let resultSource=source, actualDirection=direction
       if (baseline) {
         assert.equal(proof.paints.length, 0, 'There is no authored art to credit in this run')
         assert.ok(proof.revealTick - proof.outcomeTick <= 1, 'Unregistered art must not delay the actual result')
       } else {
-        const exact = await proveCanvasSource(target.origin, clip + 'manifest.json', checkout)
-        assert.equal(exact.manifestSHA256, source.manifestSHA256)
+        const observed=observedTerminalLane({hero,pose:'death',settledFacing:proof.settledFacing?.direction,
+          requestedDirection:direction,observeActual,paints:proof.paints})
+        assert.ok(observed,'Requested and observed terminal sources must never mix')
+        const exact = await proveCanvasSource(target.origin, observed.root + 'manifest.json', checkout)
+        assert.equal(exact.manifest.direction, compass.indexOf(observed.direction))
+        if(observed.direction===direction) assert.equal(exact.manifestSHA256, source.manifestSHA256)
+        resultSource=exact
+        actualDirection=observed.direction
         const { manifest } = exact
         for (const sample of proof.paints) {
           const { tick, args } = sample
-          const index = manifest.frames.findIndex(f => manifest.pages[f.page].file === sample.page &&
+          const index = manifest.frames.findIndex(f => observed.root + manifest.pages[f.page].file === sample.path &&
             f.rect.every((v, i) => args[i] === v))
           assert.ok(index >= 0, 'Each Canvas draw must use the exact authored crop')
           const { anchor, rect } = manifest.frames[index], scale = manifest.scale
@@ -169,70 +196,109 @@ try {
         assert.ok(hasVisibleTerminalAction(pixels, 8, proof.revealTick), 'All eight visible death cels must precede results')
       }
       assert.deepEqual(errors, [])
-      await page.screenshot({ path: `${output}/${profile}-result.png` })
+      await browserCall('save terminal screenshot', () => page.screenshot({ path: `${output}/${profile}-result.png`, timeout: 10_000 }))
       results.push({ profile, pass: true, baseline, outcomeTick: proof.outcomeTick, dialogTick: proof.revealTick,
-        lastLiving, settledFacing: proof.settledFacing,
-        manifestSHA256: source?.manifestSHA256, drawCount: proof.paints.length, pixels })
+        lastLiving, settledFacing: proof.settledFacing, direction: actualDirection,
+        manifestSHA256: resultSource?.manifestSHA256, drawCount: proof.paints.length, pixels })
     } catch (e) {
-      const observed = await page.evaluate(() => ({
+      const observed = page && await browserCall('read failure snapshot', () => page.evaluate(() => ({
         mode: window.__test?.mode, hp: window.__test?.hp, time: window.__test?.time, evidence: window.__terminalCanvasEvidence,
-      })).catch(() => undefined)
-      results.push({ profile, pass: false, error: String(e), observed, errors })
-    } finally { await ctx.close() }
+        dialogs:[...document.querySelectorAll('[role="dialog"]')].filter(n=>n.getBoundingClientRect().width)
+          .map(n=>({className:String(n.className),text:n.textContent?.trim().slice(0,170)})),
+        visibility:document.visibilityState,
+      })), 3_000).catch(() => undefined)
+      results.push({ profile, pass: false, error: String(e), stall: browserDeadlineReceipt(e), observed,
+        joystickAtMissingBox: e?.joystickAtMissingBox, joystickDiagnosticError: e?.joystickDiagnosticError, errors })
+    } finally {
+      if (ctx) await browserCall('close browser context', () => ctx.close(), 8_000).catch(error => {
+        const result = results.at(-1)
+        if (result?.profile === profile) Object.assign(result, { pass: false, cleanupError: String(error) })
+      })
+    }
     console.log(JSON.stringify(results.at(-1)))
   }
 } finally {
-  await browser.close()
-  await writeFile(`${output}/report.json`, JSON.stringify({ ...checkout, hero, direction, baseline, results }, null, 2) + '\n')
+  await browserCall('close browser', () => browser.close(), 8_000).catch(error => { browserCleanupError = String(error) })
+  await writeFile(`${output}/report.json`, JSON.stringify({ ...checkout, hero, direction, baseline, browserCleanupError, results }, null, 2) + '\n')
   // The stock fallback sanity check is expressly ineligible for coverage.
   if (!baseline) {
     const records = results.map(r => ({
-      ...checkout, scene: 'battle-canvas', route: 'ordinary', hero, direction, action: 'death', profile: r.profile,
-      pass: r.pass, wholeFrame: r.pass, controlsVerified: r.pass, sourceVerified: r.pass,
+      ...checkout, scene: 'battle-canvas', route: 'ordinary', hero, direction: r.direction??direction, action: 'death', profile: r.profile,
+      pass: r.pass && !browserCleanupError, wholeFrame: r.pass, controlsVerified: r.pass, sourceVerified: r.pass,
       continuousAction: r.pass, distinctFrames: new Set(r.pixels?.map(p => p.index)).size,
       manifestSHA256: r.manifestSHA256,
     }))
     await writeFile(`${output}/progress-evidence.json`, JSON.stringify(records, null, 2) + '\n')
   }
 }
+if (browserCleanupError) process.exit(1) // Receipts were written above; do not wait on a wedged CDP pipe.
 process.exitCode = results.length === profiles.length && results.every(x => x.pass) ? 0 : 1
 
 async function approachThreat(page, ctx, touch, press, requested) {
   // Real enemies and trusted movement only. Line up with a live threat in the
   // requested octant before contact; the final hit still owns the outcome.
-  const length = Math.hypot(...requested)
-  const axis = requested.map(v => v / length)
+  const armMs = await page.evaluate(async()=> (await import('/src/components/es2/menu/model.ts')).CHOICE_ARM_MS)
+  const visibleOffer = () => page.evaluate(() =>
+    [...document.querySelectorAll('button.es2-choice:not([disabled]),button[data-world-choice]:not([disabled]),button[data-relic-claim]:not([disabled])')]
+      .filter(b=>b.getBoundingClientRect().width && b.getAttribute('aria-disabled')!=='true')
+      .map(b=>b.textContent).join('|||') || null)
   const session = touch ? await ctx.newCDPSession(page) : null
   async function drive(dx, dy, seconds) {
     const keys = [dx > 0 ? 'ArrowRight' : dx < 0 ? 'ArrowLeft' : '',
       dy > 0 ? 'ArrowDown' : dy < 0 ? 'ArrowUp' : ''].filter(Boolean)
-    const prior = await page.evaluate(() => window.__test.time)
     let touching = false
     const interruptedTouch = async error => /Must send a TouchStart first/.test(String(error)) &&
       await page.evaluate(() => window.__test?.mode !== 'play' ||
-        !!document.querySelector('.world-event-panel') ||
+        !!document.querySelector('.world-event-panel,.relic-rewards') ||
         !document.querySelector('[data-testid="es2-stick"]'))
     try {
       if (session && keys.length) {
-        const box = await terminalControlBox(
-          () => page.getByTestId('es2-stick').boundingBox(),
-          () => page.evaluate(() => ({
-            mode: window.__test?.mode,
-            worldChoice: !!document.querySelector('.world-event-panel'),
-          })),
-        )
+        let box
+        try {
+          box = await terminalControlBox(
+            () => page.getByTestId('es2-stick').boundingBox({ timeout: 1500 }),
+            () => page.evaluate(() => ({
+              mode: window.__test?.mode,
+              worldChoice: !!document.querySelector('.world-event-panel,.relic-rewards'),
+            })),
+          )
+        } catch (error) {
+          // Recover only the exact live pad's geometry, not the touch or
+          // evidence. Native CDP and trusted-input gates are unchanged.
+          if (error instanceof Error && Object.isExtensible(error)) {
+            try {
+              error.joystickAtMissingBox = await browserCall('read missing mobile joystick',
+                () => page.evaluate(sampleTerminalJoystick), 3_000)
+            } catch (diagnosticError) { error.joystickDiagnosticError = String(diagnosticError) }
+          }
+          if (error?.name === 'TimeoutError') {
+            if (terminalJoystickDeferred(error.joystickAtMissingBox)) return
+            box = activeNativeJoystickBox(error.joystickAtMissingBox)
+          }
+          if (!box) throw error
+        }
         if (box === null) return
         const n = Math.hypot(dx, dy)
         const x = box.x + box.width * .5, y = box.y + box.height * .5
-        await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ id: 0, x, y }] })
+        const origin = box.touchOrigin ?? {x,y}
+        await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ id: 0, ...origin }] })
         touching = true
         await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [
           { id: 0, x: x + box.width * .39 * dx / n, y: y + box.height * .39 * dy / n },
         ] })
       } else if (!session) for (const key of keys) await page.keyboard.down(key)
-      await page.waitForFunction(({ prior, seconds }) => window.__test?.mode !== 'play' ||
-        !!document.querySelector('.world-event-panel') || window.__test.time >= prior + seconds,
-      { prior, seconds }, { timeout: 13000 })
+      // Count the hold only after the native gesture is active. Looking up
+      // a joystick box can itself consume the entire intended short hold.
+      const prior = await page.evaluate(() => window.__test.time)
+      const completedDrive = ({ prior, seconds }) => window.__test?.mode !== 'play' ||
+        !!document.querySelector('.world-event-panel,.relic-rewards') || window.__test.time >= prior + seconds
+      try {
+        await page.waitForFunction(completedDrive, { prior, seconds }, { timeout: 13000 })
+      } catch (error) {
+        // The actual game can transition on the last wall-clock frame of a
+        // very slow browser. Recheck the same predicate, not a weaker one.
+        if (error?.name !== 'TimeoutError' || !await page.evaluate(completedDrive, { prior, seconds })) throw error
+      }
     } catch (error) {
       // Real settlement or a choice dialog can remove the joystick and
       // cancel the gesture between the native press and its release.
@@ -245,39 +311,46 @@ async function approachThreat(page, ctx, touch, press, requested) {
     }
   }
   try {
-    for (let burst = 0; burst < 100; burst++) {
+    for (let burst = 0; burst < 520; burst++) {
       const frame = await page.evaluate(() => {
         const t = window.__test
-        return { mode: t.mode, hp: t.hp, position: t.position, targets: t.heroCanvasSpacing?.targets ?? [] }
+        return { mode: t.mode, hp: t.hp, facing: t.heroCanvasTerminalFacing?.direction, position: t.position, targets: t.heroCanvasSpacing?.targets ?? [] }
       })
       if (frame.mode === 'result') return
-      const choice = page.locator('button[data-world-choice]:visible:not(:disabled)').first()
-      if (await choice.isVisible()) { await press(choice); continue }
-      if (frame.mode === 'level') {
-        await press(page.locator('button.es2-choice:not([disabled]):visible').first())
+      const choice = page.locator('button[data-world-choice]:visible:not(:disabled):not([aria-disabled=true]),button[data-relic-claim]:visible:not(:disabled):not([aria-disabled=true])').first()
+      const emptyRelic = page.locator('.relic-rewards:has([data-relic-empty]) .relic-rewards__actions button:not([data-relic-reroll]):visible:not(:disabled)').first()
+      if (await emptyRelic.isVisible()) {
+        await press(emptyRelic)
+        continue
+      }
+      const worldDismiss=page.locator('.es2-dialog:has(.world-event-panel) button.es2-close:visible:not(:disabled)').first()
+      if (!await choice.isVisible() && await worldDismiss.isVisible()) {
+        await press(worldDismiss)
+        continue
+      }
+      if (await choice.isVisible() || frame.mode === 'level') {
+        const button=await choice.isVisible() ? choice : page.locator('button.es2-choice:not([disabled]):not([aria-disabled=true]):visible').first()
+        await awaitArmedChoice(visibleOffer, ms=>page.waitForTimeout(ms), async()=>{
+          if (!await button.isVisible() || !await button.isEnabled()) return
+          const box=await button.boundingBox()
+          if (!box) return
+          const x=box.x+box.width/2,y=box.y+box.height/2
+          // A legitimate selection may immediately unmount this button.
+          // Send one trusted pointer gesture without waiting on that node.
+          if(touch) await page.touchscreen.tap(x,y)
+          else await page.mouse.click(x,y)
+        }, armMs)
         continue
       }
       assert.equal(frame.mode, 'play', 'Unexpected state before the real terminal outcome')
-      const threats = frame.targets.map(t => {
-        const x = t.x - frame.position.x, y = t.y - frame.position.y
-        return { x, y, d: Math.hypot(x, y), p: x * axis[0] + y * axis[1],
-          across: x * axis[1] - y * axis[0], radius: t.radius }
-      })
-      const onHeading = threats.find(a => a.p > 0 && Math.abs(a.across) <= .39 * a.p)
-      if (onHeading || !threats.length) {
-        await drive(...requested, onHeading ? .60 : .32)
-        continue
-      }
-      // Step to the trailing side of the nearest enemy before approaching on
-      // the approved heading. At low HP avoid a long crossing burst.
-      const closest = threats[0]
-      const back = closest.radius + (frame.hp < 24 ? 66 : 42)
-      const x = closest.x - axis[0] * back, y = closest.y - axis[1] * back
-      const n = Math.hypot(x, y)
-      if (n < 24) { await drive(...requested, .30); continue }
-      const dx = Math.abs(x) > n * .383 ? Math.sign(x) : 0
-      const dy = Math.abs(y) > n * .383 ? Math.sign(y) : 0
-      await drive(dx, dy, Math.min(.45, Math.max(.18, n / 220)))
+      // A late enemy or movement change can turn any living hero. For
+      // explicit precise proofs, continue steering with native input.
+      if (usePreciseTerminalBearing(hero, precision, frame.hp)) {
+        if (useCommittedTerminalHeading(terminalMovement,frame.hp,terminalTurnHp)) await drive(...requested,terminalHoldSeconds)
+        else if (precision) await drive(...chooseWeakTerminalStep(frame,requested,facing))
+        else if (frame.facing === facing) await drive(0,0,.13)
+        else await drive(...requested,.075)
+      } else await drive(...chooseNearDeathPosition(frame,requested))
     }
     const remaining = await page.evaluate(() => ({ mode: window.__test.mode, hp: window.__test.hp }))
     assert.equal(remaining.mode, 'result', `Bounded encounter did not end in a real loss (HP ${remaining.hp})`)

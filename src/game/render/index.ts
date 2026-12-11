@@ -19,7 +19,7 @@ import { drawOathWorld } from '../content/difficulty/oath-render'
 import { buildBiomeArt, type BiomeArt } from './biome-art'
 import { currentSceneInfo } from '../state'
 import type { ContentVisualFx, GameState, Hero, Mob } from '../types'
-import { characterOutsideViewport, drawCharacter, drawHeroDamageCue, type BossBodyRenderer } from './characters'
+import { characterOutsideViewport, drawCharacter, drawHeroDamageCue, type BossBodyRenderer, type ProductionBossDraw } from './characters'
 import type { PixiVfxBridge, BossRigPaintBounds, VfxFrame } from './pixi-vfx/bridge'
 import type { HeroSpecialKind } from './pixi-vfx/hero-choreography'
 import { runVfxPass } from './pixi-vfx/plan'
@@ -281,6 +281,10 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
       () => drawBossPhaseCanvas(ctx,bossSnapshot,ox,oy,W,H,quiet,(policy?.vfxOpacity ?? 1)*(quiet?.6:1),policy?.quality))
   }
   if (!reduced) drawEchoes(ctx, s, ox, oy)
+  if (s.impactWaves.some(wave => wave.behindBodies))
+    drawImpactWaves(ctx, s, ox, oy, reduced, policy?.reduceFlashing ?? false, policy?.vfxOpacity ?? 1, true)
+  if (!reduced && s.fx.some(effect => effect.behindBodies))
+    drawFx(ctx, s, ox, oy, false, assets.particles, projectiles, true)
   if (assets.factions && assets.factionArtwork)
     drawLiveFactionArt(ctx, s, assets.factions.runtime, assets.factionArtwork, ox, oy, assets.healthBars, reduced, showFullHealthBars, policy?.reduceFlashing ?? false, enemyRig, import.meta.env.DEV ? assets.phoneArtObserver : undefined)
   const objects = assets.depthOrder
@@ -299,8 +303,15 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
     const x = mob.x + ox, y = mob.y + oy
     if (mob.deathVisual && x >= -180 && x <= W + 180 && y >= -240 && y <= H + 220) objects.push(mob)
   }
-  objects.push(hero)
+  // Live movement keeps world depth. Settlement reserves one later paint
+  // for the original-size hero, above the now-frozen actors and effects.
+  const settled = s.mode === 'result'
+  if (!settled) objects.push(hero)
   objects.sort((a, b) => a.y - b.y)
+  const paintActor = (obj: Hero | Mob, bossArt?: ProductionBossDraw) =>
+    drawCharacter(ctx, s, assets.art, assets.sprites, obj, ox, oy, reduced, assets.heroSheets, assets.mobTint, assets.productionHeroes, bossArt, assets.healthBars, showFullHealthBars, policy?.reduceFlashing ?? false,
+      'type' in obj ? assets.productionWorld?.enemyDeaths?.[obj.type] : undefined, heroSkeleton, assets.factions, enemyRig, assets.autoRigQa?.reportHero, import.meta.env.DEV ? assets.phoneArtObserver : undefined, canvasHeroReview,
+      import.meta.env.DEV ? assets.canvasHeroTerminal : undefined)
   const nativeKey = import.meta.env.DEV && bossSnapshot && assets.productionWorld?.bossNativeKeyframes
     ? selectBossNativeKeyframe(bossSnapshot) : null
   const nativeImage = nativeKey ? assets.productionWorld?.bossNativeKeyframes?.[nativeKey] : undefined
@@ -473,9 +484,7 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
               }
             : undefined }
       : undefined
-    drawCharacter(ctx, s, assets.art, assets.sprites, obj, ox, oy, reduced, assets.heroSheets, assets.mobTint, assets.productionHeroes, liveBossArt, assets.healthBars, showFullHealthBars, policy?.reduceFlashing ?? false,
-      'type' in obj ? assets.productionWorld?.enemyDeaths?.[obj.type] : undefined, heroSkeleton, assets.factions, enemyRig, assets.autoRigQa?.reportHero, import.meta.env.DEV ? assets.phoneArtObserver : undefined, canvasHeroReview,
-      import.meta.env.DEV ? assets.canvasHeroTerminal : undefined)
+    paintActor(obj, liveBossArt)
   }
   // Dead mobs are excluded from depthOrder. Only explicit DEV review may paint a death reference.
   const deathReference = motionReference
@@ -516,6 +525,7 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
     }
   }
   assets.content?.render(ctx, liveState, ox, oy, heroOwned)
+  if (settled) paintActor(hero)
   if (policy?.showDamageNumbers !== false) drawNumbers(ctx, s, ox, oy, reduced)
   drawVignette(ctx, s)
   if (heroImpact && heroImpact.severity !== 'normal' && !policy?.reduceFlashing && !reduced && (policy?.vfxOpacity ?? 1) > 0) {

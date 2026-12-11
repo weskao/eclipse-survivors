@@ -1,0 +1,235 @@
+{
+  "canonicalBattleArtSHA256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+  "scale": 0.286,
+  "contactOrdinal": 4,
+  "frames": [
+    {
+      "ordinal": 0,
+      "raw": "wizard-sw-basic-prep-0-5-original.png",
+      "rawSHA256": "ac6e5b05484f7ed1927f00bc7a9a224d8c55f8794dd765eca995c79529d70753",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        0,
+        0,
+        520,
+        520
+      ],
+      "anchor": [
+        263.5,
+        468
+      ],
+      "minSafeGap": 3,
+      "heelMidpoint": 263.5
+    },
+    {
+      "ordinal": 1,
+      "raw": "wizard-sw-basic-prep-0-5-original.png",
+      "rawSHA256": "ac6e5b05484f7ed1927f00bc7a9a224d8c55f8794dd765eca995c79529d70753",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        520,
+        0,
+        512,
+        520
+      ],
+      "anchor": [
+        255.5,
+        468
+      ],
+      "minSafeGap": 3,
+      "heelMidpoint": 255.5
+    },
+    {
+      "ordinal": 2,
+      "raw": "wizard-sw-basic-prep-0-5-original.png",
+      "rawSHA256": "ac6e5b05484f7ed1927f00bc7a9a224d8c55f8794dd765eca995c79529d70753",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        1032,
+        0,
+        520,
+        520
+      ],
+      "anchor": [
+        255.5,
+        468
+      ],
+      "minSafeGap": 3,
+      "heelMidpoint": 255.5
+    },
+    {
+      "ordinal": 3,
+      "raw": "wizard-sw-basic-prep-0-5-original.png",
+      "rawSHA256": "ac6e5b05484f7ed1927f00bc7a9a224d8c55f8794dd765eca995c79529d70753",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        0,
+        520,
+        520,
+        520
+      ],
+      "anchor": [
+        263.5,
+        460
+      ],
+      "minSafeGap": 4,
+      "heelMidpoint": 263.5
+    },
+    {
+      "ordinal": 4,
+      "raw": "wizard-sw-basic-prep-0-5-original.png",
+      "rawSHA256": "ac6e5b05484f7ed1927f00bc7a9a224d8c55f8794dd765eca995c79529d70753",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        520,
+        520,
+        512,
+        520
+      ],
+      "anchor": [
+        255.5,
+        460
+      ],
+      "minSafeGap": 4,
+      "heelMidpoint": 255.5
+    },
+    {
+      "ordinal": 5,
+      "raw": "wizard-sw-basic-prep-0-5-original.png",
+      "rawSHA256": "ac6e5b05484f7ed1927f00bc7a9a224d8c55f8794dd765eca995c79529d70753",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        1032,
+        520,
+        520,
+        520
+      ],
+      "anchor": [
+        255.5,
+        460
+      ],
+      "minSafeGap": 4,
+      "heelMidpoint": 255.5
+    },
+    {
+      "ordinal": 6,
+      "raw": "wizard-sw-basic-recovery-6-11-original.png",
+      "rawSHA256": "f6431c853917d011d7199aa45db55f716bfce4d7b83b68c45a051fe1cb2e5504",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        0,
+        0,
+        520,
+        520
+      ],
+      "anchor": [
+        278.5,
+        475
+      ],
+      "minSafeGap": 8,
+      "heelMidpoint": 278.5
+    },
+    {
+      "ordinal": 7,
+      "raw": "wizard-sw-basic-recovery-6-11-original.png",
+      "rawSHA256": "f6431c853917d011d7199aa45db55f716bfce4d7b83b68c45a051fe1cb2e5504",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        520,
+        0,
+        512,
+        520
+      ],
+      "anchor": [
+        270,
+        475
+      ],
+      "minSafeGap": 7,
+      "heelMidpoint": 270
+    },
+    {
+      "ordinal": 8,
+      "raw": "wizard-sw-basic-recovery-6-11-original.png",
+      "rawSHA256": "f6431c853917d011d7199aa45db55f716bfce4d7b83b68c45a051fe1cb2e5504",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        1032,
+        0,
+        520,
+        520
+      ],
+      "anchor": [
+        270.5,
+        475
+      ],
+      "minSafeGap": 8,
+      "heelMidpoint": 270.5
+    },
+    {
+      "ordinal": 9,
+      "raw": "wizard-sw-basic-recovery-6-11-original.png",
+      "rawSHA256": "f6431c853917d011d7199aa45db55f716bfce4d7b83b68c45a051fe1cb2e5504",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        0,
+        520,
+        520,
+        520
+      ],
+      "anchor": [
+        278.5,
+        467
+      ],
+      "minSafeGap": 8,
+      "heelMidpoint": 278.5
+    },
+    {
+      "ordinal": 10,
+      "raw": "wizard-sw-basic-recovery-6-11-original.png",
+      "rawSHA256": "f6431c853917d011d7199aa45db55f716bfce4d7b83b68c45a051fe1cb2e5504",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        520,
+        520,
+        512,
+        520
+      ],
+      "anchor": [
+        270,
+        467
+      ],
+      "minSafeGap": 8,
+      "heelMidpoint": 270
+    },
+    {
+      "ordinal": 11,
+      "raw": "wizard-sw-basic-recovery-6-11-original.png",
+      "rawSHA256": "f6431c853917d011d7199aa45db55f716bfce4d7b83b68c45a051fe1cb2e5504",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        1032,
+        520,
+        520,
+        520
+      ],
+      "anchor": [
+        270.5,
+        467
+      ],
+      "minSafeGap": 8,
+      "heelMidpoint": 270.5
+    }
+  ]
+}

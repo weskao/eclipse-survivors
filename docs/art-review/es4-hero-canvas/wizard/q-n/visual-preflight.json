@@ -1,0 +1,389 @@
+{
+  "canonicalStockFile": "src/assets/wizard.webp",
+  "canonicalStockSHA256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+  "authoritativeCandidates": {
+    "idle-n": {
+      "manifestSHA256": "50410c04f98b4414d8d423dbce9ded3b2edd6f40f8c66c2cfa02ea00f3c0aad1",
+      "nativeFacing": 6,
+      "referencePose": "idle"
+    },
+    "hurt-n": {
+      "manifestSHA256": "32350a6daa8e88f13f81becf102c5160c694662b4fbec1ab1c22c9061764d71e",
+      "nativeFacing": 6,
+      "referencePose": "hurt"
+    },
+    "victory-n": {
+      "manifestSHA256": "7da770a62adf298246cc6873dab8a1b3af10774bcaec8bc92142d4e2272540c2",
+      "nativeFacing": 6,
+      "referencePose": "victory"
+    }
+  },
+  "referencePose": "Canonical-bound exact North Wizard art; existing West and South Q only as motion references",
+  "uniformScale": 0.288,
+  "nativePixelsPerCssPixel": 3.4722222222222223,
+  "frames": [
+    {
+      "frame": 0,
+      "sourceBounds": [
+        268,
+        2,
+        501,
+        482
+      ],
+      "anchor": [
+        381,
+        481
+      ],
+      "anchorAnatomy": "Real activation; left forearm already beginning to lift",
+      "crownRow": 37,
+      "crownToAnchorCss": 127.87,
+      "originIsFloor": true,
+      "visibleContact": "planted heel pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        416,
+        481
+      ],
+      "leftBoot": [
+        346,
+        481
+      ]
+    },
+    {
+      "frame": 1,
+      "sourceBounds": [
+        261,
+        3,
+        500,
+        482
+      ],
+      "anchor": [
+        381,
+        481
+      ],
+      "anchorAnatomy": "Bent left elbow and hand rises beside left side of robe",
+      "crownRow": 37,
+      "crownToAnchorCss": 127.87,
+      "originIsFloor": true,
+      "visibleContact": "planted heel pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        416,
+        481
+      ],
+      "leftBoot": [
+        346,
+        481
+      ]
+    },
+    {
+      "frame": 2,
+      "sourceBounds": [
+        258,
+        2,
+        501,
+        480
+      ],
+      "anchor": [
+        381,
+        479
+      ],
+      "anchorAnatomy": "Left palm opens toward true North",
+      "crownRow": 35,
+      "crownToAnchorCss": 127.87,
+      "originIsFloor": true,
+      "visibleContact": "planted heel pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        416,
+        479
+      ],
+      "leftBoot": [
+        346,
+        479
+      ]
+    },
+    {
+      "frame": 3,
+      "sourceBounds": [
+        262,
+        2,
+        501,
+        480
+      ],
+      "anchor": [
+        380,
+        479
+      ],
+      "anchorAnatomy": "Opening hand rises toward shoulder without torso rotation",
+      "crownRow": 35,
+      "crownToAnchorCss": 127.87,
+      "originIsFloor": true,
+      "visibleContact": "planted heel pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        415,
+        479
+      ],
+      "leftBoot": [
+        346,
+        479
+      ]
+    },
+    {
+      "frame": 4,
+      "sourceBounds": [
+        263,
+        4,
+        505,
+        480
+      ],
+      "anchor": [
+        382,
+        478
+      ],
+      "anchorAnatomy": "Full first broad outward press with palm facing away",
+      "crownRow": 39,
+      "crownToAnchorCss": 126.43,
+      "originIsFloor": true,
+      "visibleContact": "planted heel pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        417,
+        478
+      ],
+      "leftBoot": [
+        346,
+        478
+      ]
+    },
+    {
+      "frame": 5,
+      "sourceBounds": [
+        255,
+        4,
+        505,
+        480
+      ],
+      "anchor": [
+        382,
+        478
+      ],
+      "anchorAnatomy": "Peak left-hand press; right staff stays rigid",
+      "crownRow": 39,
+      "crownToAnchorCss": 126.43,
+      "originIsFloor": true,
+      "visibleContact": "planted heel pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        417,
+        478
+      ],
+      "leftBoot": [
+        346,
+        478
+      ]
+    },
+    {
+      "frame": 6,
+      "sourceBounds": [
+        263,
+        5,
+        505,
+        480
+      ],
+      "anchor": [
+        382,
+        479
+      ],
+      "anchorAnatomy": "Fingers soften while the broad left stance holds",
+      "crownRow": 39,
+      "crownToAnchorCss": 126.72,
+      "originIsFloor": true,
+      "visibleContact": "planted heel pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        417,
+        479
+      ],
+      "leftBoot": [
+        346,
+        479
+      ]
+    },
+    {
+      "frame": 7,
+      "sourceBounds": [
+        268,
+        4,
+        504,
+        481
+      ],
+      "anchor": [
+        380,
+        479
+      ],
+      "anchorAnatomy": "Starts relaxing the open palm while the left arm remains above the shoulder",
+      "crownRow": 40,
+      "crownToAnchorCss": 126.43,
+      "originIsFloor": true,
+      "visibleContact": "planted heel pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        415,
+        479
+      ],
+      "leftBoot": [
+        346,
+        479
+      ]
+    },
+    {
+      "frame": 8,
+      "sourceBounds": [
+        263,
+        5,
+        505,
+        480
+      ],
+      "anchor": [
+        382,
+        479
+      ],
+      "anchorAnatomy": "Left forearm folds nearer the shoulder and begins to lower",
+      "crownRow": 39,
+      "crownToAnchorCss": 126.72,
+      "originIsFloor": true,
+      "visibleContact": "planted heel pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        417,
+        479
+      ],
+      "leftBoot": [
+        346,
+        479
+      ]
+    },
+    {
+      "frame": 9,
+      "sourceBounds": [
+        268,
+        3,
+        504,
+        481
+      ],
+      "anchor": [
+        380,
+        479
+      ],
+      "anchorAnatomy": "Right staff maintained while left forearm folds down",
+      "crownRow": 40,
+      "crownToAnchorCss": 126.43,
+      "originIsFloor": true,
+      "visibleContact": "planted heel pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        415,
+        479
+      ],
+      "leftBoot": [
+        346,
+        479
+      ]
+    },
+    {
+      "frame": 10,
+      "sourceBounds": [
+        268,
+        2,
+        504,
+        479
+      ],
+      "anchor": [
+        380,
+        477
+      ],
+      "anchorAnatomy": "Free left elbow returns toward the original stance",
+      "crownRow": 38,
+      "crownToAnchorCss": 126.43,
+      "originIsFloor": true,
+      "visibleContact": "planted heel pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        415,
+        477
+      ],
+      "leftBoot": [
+        346,
+        477
+      ]
+    },
+    {
+      "frame": 11,
+      "sourceBounds": [
+        268,
+        2,
+        504,
+        479
+      ],
+      "anchor": [
+        380,
+        477
+      ],
+      "anchorAnatomy": "Both feet maintain the grounded North neutral posture",
+      "crownRow": 38,
+      "crownToAnchorCss": 126.43,
+      "originIsFloor": true,
+      "visibleContact": "planted heel pair",
+      "toeClearanceCss": null,
+      "rightBoot": [
+        415,
+        477
+      ],
+      "leftBoot": [
+        346,
+        477
+      ]
+    }
+  ],
+  "transparentImportPadding": {
+    "wizard-n-q-recovery-native.png": {
+      "rawSHA256": "aa9a1d865734a8bd5d021781acac419562255ac57bc9b1d01c23458ea2c35aaa",
+      "packSourceSHA256": "dbbf8fb20198feffe844ecf04d262ca972606eef5f5f1233469bbe218e65a5d2",
+      "offset": [
+        0,
+        2
+      ],
+      "allOriginalRGBABytesRetained": true
+    },
+    "wizard-n-q-prep-native.png": {
+      "rawSHA256": "1ea0551d71f8cd3ff3a37ebe48caf2fb5c99c3e0dc59e85fab550e05afca36b5",
+      "packSourceSHA256": "ee7771dd63c7b497288b8ca0e5a2213b78ca33a8a9cec407d6437f11557daded",
+      "offset": [
+        0,
+        2
+      ],
+      "allOriginalRGBABytesRetained": true
+    }
+  },
+  "timingReference": {
+    "stockWizardActivationDirection": 1,
+    "newCandidateDirection": 6,
+    "bodySeconds": 0.56,
+    "independentVfxSeconds": 1.65,
+    "ordinaryStockSeProfiles": {
+      "desktop": {
+        "sampledBodySpanSeconds": 0.5446,
+        "ticks": 18,
+        "stockTraceSHA256": "6d01043243775439cab1b7f88ec298ae665e05b33726f97f8491c28dc65ca9e6"
+      },
+      "portrait": {
+        "sampledBodySpanSeconds": 0.528,
+        "ticks": 17,
+        "stockTraceSHA256": "799896cd1cd6d30d55b3e841eb14f2b2ed651004d41e611e1994e6acf2f4c2b3"
+      }
+    },
+    "scope": "Exact Wizard action timing, not North candidate native-draw or damage proof."
+  }
+}

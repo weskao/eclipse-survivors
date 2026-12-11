@@ -2,7 +2,7 @@ import type { TerminalPose, TerminalReadiness } from './es4-hero-terminal-presen
 import type { HeroId } from '../types'
 import type { HeroAnimation } from './animation'
 import type { Ctx2D } from './ctx'
-import { nativeBasicPrepFrame, nativeBasicStrikeFrame } from './native-basic-clock'
+import { continuesNativeBasicPaint, nativeBasicPrepFrame, nativeBasicStrikeFrame } from './native-basic-clock'
 
 type ReviewPage = { file: string; width: number; height: number }
 type ReviewFrame = {
@@ -39,21 +39,90 @@ export type QCanvasClip = CanvasFacingRegistration
 export type DashCanvasClip = CanvasFacingRegistration
 // Additional aim octants are opt-in only with verified complete artwork.
 const authoredBasicClips: readonly BasicCanvasClip[] = [
+  { heroId: 'wizard', direction: north },
+  { heroId: 'spirit-summoner', direction: west },
+  { heroId: 'knight', direction: northwest },
+  { heroId: 'wizard', direction: southwest },
+  { heroId: 'spirit-summoner', direction: southwest },
+  { heroId: 'wizard', direction: southeast },
+  { heroId: 'spirit-summoner', direction: east },
+  { heroId: 'spirit-summoner', direction: northeast },
+  { heroId: 'spirit-summoner', direction: southeast },
+  { heroId: 'wizard', direction: east },
+  { heroId: 'wizard', direction: northeast },
+  { heroId: 'wizard', direction: west },
+  { heroId: 'shadowblade', direction: west },
+  { heroId: 'shadowblade', direction: north },
+  { heroId: 'shadowblade', direction: northeast },
+  { heroId: 'shadowblade', direction: northwest },
+  { heroId: 'shadowblade', direction: southwest },
+  { heroId: 'shadowblade', direction: southeast },
+  { heroId: 'knight', direction: west },
+  { heroId: 'ranger', direction: west },
+  { heroId: 'shadowblade', direction: south },
+  { heroId: 'knight', direction: southeast },
+  { heroId: 'knight', direction: northeast },
+  { heroId: 'knight', direction: southwest },
+  { heroId: 'knight', direction: north },
+  { heroId: 'crimson-paladin', direction: northeast },
+  { heroId: 'crimson-paladin', direction: northwest },
+  { heroId: 'crimson-paladin', direction: north },
+  { heroId: 'crimson-paladin', direction: east },
+  { heroId: 'crimson-paladin', direction: southeast },
+  { heroId: 'crimson-paladin', direction: south },
   { heroId: 'spirit-summoner', direction: south },
   { heroId: 'knight', direction: south },
   { heroId: 'knight', direction: east },
   { heroId: 'ranger', direction: east },
+  { heroId: 'ranger', direction: southeast },
   { heroId: 'ranger', direction: south },
+  { heroId: 'ranger', direction: southwest },
+  { heroId: 'ranger', direction: northwest },
+  { heroId: 'ranger', direction: north },
+  { heroId: 'ranger', direction: northeast },
   { heroId: 'shadowblade', direction: east },
   { heroId: 'wizard', direction: south },
   { heroId: 'crimson-paladin', direction: west },
+  { heroId: 'crimson-paladin', direction: southwest },
 ]
 const authoredQClips: readonly QCanvasClip[] = [
+  { heroId: 'knight', direction: northeast },
+  { heroId: 'shadowblade', direction: southwest },
+  { heroId: 'shadowblade', direction: northeast },
+  { heroId: 'shadowblade', direction: northwest },
+  { heroId: 'shadowblade', direction: north },
+  { heroId: 'wizard', direction: southwest },
+  { heroId: 'knight', direction: northwest },
+  { heroId: 'knight', direction: southwest },
+  { heroId: 'knight', direction: north },
+  { heroId: 'spirit-summoner', direction: west },
+  { heroId: 'wizard', direction: west },
+  { heroId: 'wizard', direction: south },
+  { heroId: 'spirit-summoner', direction: southwest },
+  { heroId: 'knight', direction: southeast },
+  { heroId: 'shadowblade', direction: west },
+  { heroId: 'shadowblade', direction: southeast },
+  { heroId: 'spirit-summoner', direction: southeast },
+  { heroId: 'wizard', direction: north },
+  { heroId: 'shadowblade', direction: east },
+  { heroId: 'knight', direction: west },
+  { heroId: 'knight', direction: south },
+  { heroId: 'wizard', direction: southeast },
+  { heroId: 'crimson-paladin', direction: north },
+  { heroId: 'crimson-paladin', direction: northwest },
+  { heroId: 'crimson-paladin', direction: southwest },
   { heroId: 'spirit-summoner', direction: east },
   { heroId: 'crimson-paladin', direction: northeast },
   { heroId: 'crimson-paladin', direction: east }, { heroId: 'knight', direction: east },
   { heroId: 'wizard', direction: east },
   { heroId: 'ranger', direction: south },
+  { heroId: 'ranger', direction: east },
+  { heroId: 'ranger', direction: northeast },
+  { heroId: 'ranger', direction: north },
+  { heroId: 'ranger', direction: southeast },
+  { heroId: 'ranger', direction: southwest },
+  { heroId: 'ranger', direction: west },
+  { heroId: 'ranger', direction: northwest },
   { heroId: 'spirit-summoner', direction: south },
   { heroId: 'crimson-paladin', direction: south },
   { heroId: 'crimson-paladin', direction: southeast },
@@ -74,8 +143,28 @@ const authoredDashClips: readonly DashCanvasClip[] = fullHeroRoster.flatMap(hero
   [east, southeast, south, southwest, west, northwest, north, northeast].map(direction => ({ heroId, direction })),
 )
 const authoredIdleClips: readonly CanvasFacingRegistration[] = [
+  { heroId: 'spirit-summoner', direction: west },
+  { heroId: 'spirit-summoner', direction: northwest },
+  { heroId: 'spirit-summoner', direction: southwest },
+  { heroId: 'wizard', direction: northwest },
+  { heroId: 'wizard', direction: southwest },
+  { heroId: 'shadowblade', direction: northwest },
+  { heroId: 'shadowblade', direction: southwest },
+  { heroId: 'shadowblade', direction: northeast },
+  { heroId: 'wizard', direction: west },
+  { heroId: 'knight', direction: southwest },
+  { heroId: 'knight', direction: northwest },
+  { heroId: 'shadowblade', direction: west },
+  { heroId: 'spirit-summoner', direction: northeast },
+  { heroId: 'knight', direction: northeast },
+  { heroId: 'wizard', direction: northeast },
+  { heroId: 'crimson-paladin', direction: northeast },
+  { heroId: 'crimson-paladin', direction: northwest },
+  { heroId: 'crimson-paladin', direction: west },
+  { heroId: 'crimson-paladin', direction: southwest },
   { heroId: 'ranger', direction: southeast },
   { heroId: 'ranger', direction: northeast },
+  { heroId: 'ranger', direction: southwest },
   { heroId: 'spirit-summoner', direction: north },
   { heroId: 'crimson-paladin', direction: north },
   ...fullHeroRoster.map(heroId => ({ heroId, direction: south })),
@@ -96,13 +185,25 @@ const authoredIdleClips: readonly CanvasFacingRegistration[] = [
   { heroId: 'spirit-summoner', direction: southeast },
   { heroId: 'wizard', direction: east },
   { heroId: 'wizard', direction: southeast },
+  { heroId: 'ranger', direction: northwest },
 ]
 const authoredRunClips: readonly CanvasFacingRegistration[] = [
+  { heroId: 'wizard', direction: north },
+  { heroId: 'spirit-summoner', direction: north },
+  { heroId: 'wizard', direction: northeast },
+  { heroId: 'knight', direction: southwest },
+  { heroId: 'spirit-summoner', direction: southeast },
+  { heroId: 'spirit-summoner', direction: northeast },
+  { heroId: 'wizard', direction: southeast },
+  { heroId: 'knight', direction: north },
+  { heroId: 'shadowblade', direction: west },
+  { heroId: 'shadowblade', direction: southeast },
   { heroId: 'ranger', direction: west },
   { heroId: 'spirit-summoner', direction: west },
   { heroId: 'shadowblade', direction: northeast },
   { heroId: 'crimson-paladin', direction: southwest },
   { heroId: 'ranger', direction: southeast },
+  { heroId: 'ranger', direction: southwest },
   { heroId: 'wizard', direction: west },
   { heroId: 'knight', direction: southeast },
   { heroId: 'crimson-paladin', direction: north },
@@ -118,6 +219,18 @@ const authoredRunClips: readonly CanvasFacingRegistration[] = [
   { heroId: 'shadowblade', direction: east },
   { heroId: 'shadowblade', direction: north },
   { heroId: 'shadowblade', direction: northwest },
+  { heroId: 'knight', direction: northwest },
+  { heroId: 'knight', direction: northeast },
+  { heroId: 'crimson-paladin', direction: northeast },
+  { heroId: 'spirit-summoner', direction: northwest },
+  { heroId: 'shadowblade', direction: southwest },
+  { heroId: 'wizard', direction: northwest },
+  { heroId: 'ranger', direction: northwest },
+  { heroId: 'ranger', direction: northeast },
+  { heroId: 'ranger', direction: north },
+  { heroId: 'crimson-paladin', direction: northwest },
+  { heroId: 'crimson-paladin', direction: southeast },
+  { heroId: 'crimson-paladin', direction: west },
 ]
 
 const maxSide = 1280
@@ -135,11 +248,45 @@ export type TerminalCanvasClip = { readonly heroId: HeroId; readonly pose: Termi
 // Populate after measuring intact, native terminal cels. An absent registration
 // does not start IO and never hides the ordinary result panel.
 const authoredTerminalClips: readonly TerminalCanvasClip[] = [
+  { heroId: 'knight', pose: 'death', direction: west },
+  { heroId: 'knight', pose: 'death', direction: southeast },
+  { heroId: 'spirit-summoner', pose: 'death', direction: south },
+  { heroId: 'wizard', pose: 'death', direction: west },
+  { heroId: 'knight', pose: 'death', direction: east },
+  { heroId: 'wizard', pose: 'death', direction: east },
+  { heroId: 'spirit-summoner', pose: 'death', direction: east },
+  { heroId: 'knight', pose: 'death', direction: south },
+  { heroId: 'crimson-paladin', pose: 'death', direction: northeast },
+  { heroId: 'crimson-paladin', pose: 'death', direction: northwest },
+  { heroId: 'crimson-paladin', pose: 'death', direction: north },
+  { heroId: 'crimson-paladin', pose: 'death', direction: southwest },
+  { heroId: 'crimson-paladin', pose: 'death', direction: south },
+  { heroId: 'crimson-paladin', pose: 'death', direction: west },
+  { heroId: 'crimson-paladin', pose: 'death', direction: east },
+  { heroId: 'crimson-paladin', pose: 'death', direction: southeast },
+  { heroId: 'crimson-paladin', pose: 'victory', direction: northwest },
+  { heroId: 'crimson-paladin', pose: 'victory', direction: north },
+  { heroId: 'crimson-paladin', pose: 'victory', direction: west },
+  { heroId: 'crimson-paladin', pose: 'victory', direction: northeast },
+  { heroId: 'crimson-paladin', pose: 'victory', direction: south },
+  { heroId: 'crimson-paladin', pose: 'victory', direction: southeast },
+  { heroId: 'crimson-paladin', pose: 'victory', direction: southwest },
+  { heroId: 'crimson-paladin', pose: 'victory', direction: east },
   { heroId: 'knight', pose: 'victory', direction: south },
+  { heroId: 'ranger', pose: 'death', direction: southwest },
+  { heroId: 'ranger', pose: 'death', direction: south },
+  { heroId: 'ranger', pose: 'death', direction: east },
+  { heroId: 'ranger', pose: 'death', direction: southeast },
+  { heroId: 'ranger', pose: 'death', direction: northeast },
+  { heroId: 'ranger', pose: 'death', direction: north },
+  { heroId: 'ranger', pose: 'death', direction: northwest },
+  { heroId: 'ranger', pose: 'death', direction: west },
   { heroId: 'wizard', pose: 'death', direction: southeast },
   { heroId: 'spirit-summoner', pose: 'death', direction: southeast },
   { heroId: 'wizard', pose: 'death', direction: northwest },
   { heroId: 'shadowblade', pose: 'death', direction: southeast },
+  { heroId: 'shadowblade', pose: 'death', direction: east },
+  { heroId: 'shadowblade', pose: 'death', direction: south },
   { heroId: 'wizard', pose: 'death', direction: northeast },
   { heroId: 'wizard', pose: 'death', direction: south },
 ]
@@ -180,6 +327,7 @@ export interface HeroCanvasReview {
 export interface HeroCanvasReviewIO {
   loadManifest(url: string, signal: AbortSignal): Promise<unknown>
   loadPage(url: string, signal: AbortSignal): Promise<HTMLImageElement>
+  preloadEncodedPage?(url: string, signal: AbortSignal): Promise<void>
 }
 
 const browserIO: HeroCanvasReviewIO = {
@@ -187,6 +335,13 @@ const browserIO: HeroCanvasReviewIO = {
     const response = await fetch(url, { signal, credentials: 'same-origin', redirect: 'error' })
     if (!response.ok) throw new Error('Canvas review manifest unavailable')
     return response.json()
+  },
+  async preloadEncodedPage(url, signal) {
+    const response = await fetch(url, { signal, cache: 'force-cache', priority: 'low', credentials: 'same-origin', redirect: 'error' })
+    if (!response.ok || !response.headers.get('Content-Type')?.startsWith('image/webp'))
+      throw new Error('Canvas review encoding unavailable')
+    // Finish the HTTP transfer without keeping an image or an RGBA buffer.
+    await response.arrayBuffer()
   },
   async loadPage(url, signal) {
     signal.throwIfAborted()
@@ -372,10 +527,20 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
   const qInDirection = (heroId: HeroId, direction: number) => registeredQ.get(heroId)?.get(direction)
   let lastPaintedDirection: number | undefined
   let selected: Selection | undefined
-  // A requested same-hero neutral body can keep decoding across a short
-  // motion change, but it never displaces an active draw lane.
-  let retainedIdle: Selection | undefined
+  // One dormant exact body (idle or one recent authored basic) can remain
+  // ready across brief motion changes. It has no priority over any live lane.
+  let retainedBody: Selection | undefined
   let retainedQ: Selection | undefined
+  // Keep only the two horizontal originals through direction reversals and
+  // brief neutral/action poses. Neither speculative decode owns the body.
+  const retainedHorizontalRuns = new Map<ClipSpec, Selection>()
+  const attemptedHorizontalWarm = new Set<ClipSpec>()
+  const horizontalRun = (spec?: ClipSpec) => spec?.pose === 'run' &&
+    (spec.direction === east || spec.direction === west)
+  function releaseHorizontalRun(spec: ClipSpec) {
+    cancel(retainedHorizontalRuns.get(spec))
+    retainedHorizontalRuns.delete(spec)
+  }
   const attemptedQWarm = new Set<ClipSpec>()
   const qCapacityDenied = new Map<ClipSpec, number>()
   const attemptedIdleWarm = new Set<ClipSpec>()
@@ -383,14 +548,19 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
   let dashReadyLane: Selection | undefined
   type WarmTerminal = { heroId: HeroId; spec: ClipSpec; controller: AbortController; manifest: Promise<unknown>; selection?: Selection }
   let warmTerminal: WarmTerminal | undefined
+  const warmBasicEncodings = new Map<ClipSpec, { controller: AbortController; manifest: Promise<unknown> }>()
   const terminalCapacityDenied = new Map<string, number>()
   let currentHurt: { spec?: ClipSpec; accepted: boolean; phase: number } | undefined
   let currentDash: { spec?: ClipSpec; accepted: boolean; phase: number } | undefined
   let currentQ: { spec: ClipSpec; accepted: boolean; lastPhase: number } | undefined
-  let currentBasic: { spec: ClipSpec; stage: NativeBasicObservation['stage']; index: number; accepted: boolean } | undefined
+  let currentBasic: { spec: ClipSpec; stage: NativeBasicObservation['stage']; index: number; remaining: number; accepted: boolean } | undefined
 
   function cancel(previous: Selection | undefined): void {
     if (previous?.attempt) {
+      // A valid Q that was only superseded by another facing can be warmed
+      // again. Keep the failure latch for invalid or failed source attempts.
+      if (previous.spec.pose === 'q' && !previous.attempt.controller.signal.aborted)
+        attemptedQWarm.delete(previous.spec)
       previous.attempt.ready = undefined
       previous.attempt.bytes = undefined
       previous.attempt.controller.abort()
@@ -438,10 +608,14 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     lastPaintedDirection = undefined
     clearWarm()
     terminalCapacityDenied.clear()
+    for (const entry of warmBasicEncodings.values()) entry.controller.abort()
+    warmBasicEncodings.clear()
     cancel(selected)
-    cancel(retainedIdle)
-    retainedIdle = undefined
+    cancel(retainedBody)
+    retainedBody = undefined
     attemptedIdleWarm.clear()
+    for (const spec of retainedHorizontalRuns.keys()) releaseHorizontalRun(spec)
+    attemptedHorizontalWarm.clear()
     cancel(retainedQ)
     retainedQ = undefined
     attemptedQWarm.clear()
@@ -457,6 +631,26 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     currentBasic = undefined
   }
 
+  function preloadKnownBasicEncoding(heroId: HeroId): void {
+    if (!import.meta.env.DEV || !io.preloadEncodedPage) return
+    // Only measured authored clips borrow encoded storage, never decoded slots.
+    const directions = heroId === 'wizard' ? [southeast, east, west, north, northeast] : heroId === 'spirit-summoner' ? [east, southeast] : []
+    for (const direction of directions) {
+      const spec = basicInDirection(heroId, direction)
+      if (!spec || warmBasicEncodings.has(spec)) continue
+      const controller = new AbortController()
+      const { signal } = controller
+      const dir = folder(heroId, spec)
+      const manifest = io.loadManifest(dir + 'manifest.json', signal).catch(() => undefined)
+      warmBasicEncodings.set(spec, { controller, manifest })
+      void manifest.then(async raw => {
+        const clip = prepareClip(raw, heroId, spec)
+        if (!clip || signal.aborted) return
+        await Promise.all(clip.pages.map(page => io.preloadEncodedPage!(dir + page.file, signal)))
+      }).catch(() => {}) // The normal loader can still proceed if prefetch fails.
+    }
+  }
+
   function load(selection: Selection, warm?: WarmTerminal): void {
     const controller = new AbortController()
     const attempt: Attempt = { controller }
@@ -464,10 +658,12 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     const { signal } = controller
     const dir = folder(selection.heroId, selection.spec)
     if (warm) signal.addEventListener('abort', () => warm.controller.abort(), { once: true })
-    const current = () => (selected === selection || retainedIdle === selection || retainedQ === selection || hurtReadyLane === selection ||
-      dashReadyLane === selection || warmTerminal?.selection === selection) && !signal.aborted
+    const current = () => (selected === selection || retainedBody === selection || retainedQ === selection || hurtReadyLane === selection ||
+      dashReadyLane === selection || warmTerminal?.selection === selection ||
+      retainedHorizontalRuns.get(selection.spec) === selection) && !signal.aborted
     void (async () => {
-      const primed = warm ? await warm.manifest : undefined
+      const early = warmBasicEncodings.get(selection.spec)
+      const primed = warm ? await warm.manifest : early ? await early.manifest : undefined
       if (!current()) return
       const raw = primed ?? await io.loadManifest(dir + 'manifest.json', signal)
       if (!current()) return
@@ -478,22 +674,57 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
       const upcoming = warmTerminal?.selection
       const reserved = (lane: Selection | undefined) =>
         lane === selection ? 0 : lane?.attempt?.bytes ?? 0
-      const total = () => active + clip.decodedBytes + reserved(retainedIdle) +
-        reserved(retainedQ) + reserved(upcoming)
+      const total = () => active + clip.decodedBytes + reserved(retainedBody) +
+        reserved(retainedQ) + reserved(upcoming) +
+        [...retainedHorizontalRuns.values()].reduce((sum, lane) => sum + reserved(lane), 0)
+      const optionalRun = retainedHorizontalRuns.get(selection.spec) === selection
+      const releaseDormantRunSpace = () => {
+        for (const spec of retainedHorizontalRuns.keys()) {
+          if (total() <= totalDecodedBudget) break
+          releaseHorizontalRun(spec)
+        }
+      }
+      if (optionalRun && horizontalRun(selected?.spec)) {
+        // The player is already traveling horizontally. A speculative idle
+        // or Q should not claim the bytes needed for an immediate reversal.
+        if (total() > totalDecodedBudget && retainedBody?.spec.pose === 'idle') {
+          cancel(retainedBody)
+          retainedBody = undefined
+        }
+        if (total() > totalDecodedBudget) releasePrimedQ(total() - footprint(retainedQ))
+      }
+      // The exact measured West Summoner Q can borrow a dormant neutral
+      // slot. Never evict the displayed body, an action, or a terminal clip.
+      const dormantNeutral = retainedBody?.spec.pose === 'idle' ? retainedBody : undefined
+      if (selection === retainedQ && selection.heroId === 'spirit-summoner' && selection.spec.direction === west &&
+          dormantNeutral && total() > totalDecodedBudget &&
+          total() - footprint(dormantNeutral) <= totalDecodedBudget) {
+        cancel(dormantNeutral)
+        retainedBody = undefined
+      }
+      // A dormant attack is only a cold-start optimization. Yield it
+      // before asking a live body or another anticipated action to wait.
+      if (retainedBody && selection !== retainedBody &&
+          retainedBody.spec.pose === 'basic' && total() > totalDecodedBudget) {
+        cancel(retainedBody)
+        retainedBody = undefined
+      }
       if (selection === upcoming && selection.spec.pose === 'death' &&
           active + clip.decodedBytes <= totalDecodedBudget) {
         // This exact impending defeat can volunteer only dormant bytes.
         // The current living body, dash and recoil retain their reservations.
-        if (total() > totalDecodedBudget && retainedIdle) {
-          cancel(retainedIdle)
-          retainedIdle = undefined
+        if (total() > totalDecodedBudget && retainedBody) {
+          cancel(retainedBody)
+          retainedBody = undefined
         }
         if (total() > totalDecodedBudget) releasePrimedQ(total() - footprint(retainedQ))
+        releaseDormantRunSpace()
       }
-      if (selection === retainedIdle || selection === retainedQ || selection === upcoming) {
+      if (optionalRun || selection === retainedBody || selection === retainedQ || selection === upcoming) {
         // Optional pages never displace an already reserved live lane.
         if (total() > totalDecodedBudget) {
-          if (selection === retainedIdle) { cancel(retainedIdle); retainedIdle = undefined }
+          if (optionalRun) releaseHorizontalRun(selection.spec)
+          if (selection === retainedBody) { cancel(retainedBody); retainedBody = undefined }
           if (selection === retainedQ) releasePrimedQ(total() - clip.decodedBytes)
           if (selection === upcoming) releaseWarmTerminal(clip.decodedBytes)
           return
@@ -502,7 +733,8 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
         const upcomingBytes = footprint(upcoming)
         if (total() > totalDecodedBudget && upcomingBytes > 0) releaseWarmTerminal(upcomingBytes)
         if (total() > totalDecodedBudget) releasePrimedQ(total() - footprint(retainedQ))
-        if (total() > totalDecodedBudget) { cancel(retainedIdle); retainedIdle = undefined }
+        if (total() > totalDecodedBudget) { cancel(retainedBody); retainedBody = undefined }
+        releaseDormantRunSpace()
       }
       attempt.bytes = clip.decodedBytes
       // Pages load only after the first exact clip request. Publish them as
@@ -526,19 +758,31 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
 
   function selectMain(heroId: HeroId, spec: ClipSpec): Selection {
     if (selected?.heroId === heroId && selected.spec === spec) return selected
-    const idle = retainedIdle?.heroId === heroId && retainedIdle.spec === spec ? retainedIdle : undefined
-    if (idle) retainedIdle = undefined
+    const body = retainedBody?.heroId === heroId && retainedBody.spec === spec ? retainedBody : undefined
+    if (body) retainedBody = undefined
+    const run = retainedHorizontalRuns.get(spec)
+    if (run) retainedHorizontalRuns.delete(spec)
     const q = retainedQ?.heroId === heroId && retainedQ.spec === spec ? retainedQ : undefined
     if (q) retainedQ = undefined
-    if (selected?.heroId === heroId && selected.spec.pose === 'idle' && selected.attempt &&
+    const previousPose = selected?.spec.pose
+    // Retain at most one exact authored basic through idle, travel or a
+    // brief retarget. For retargeting, only keep already decoded art.
+    // Admitted action timing never transfers between different bearings.
+    const keepBasic = previousPose === 'basic' && (spec.pose === 'run' || spec.pose === 'idle' ||
+      (spec.pose === 'basic' && selected?.attempt?.ready !== undefined))
+    const keepIdle = previousPose === 'idle' && retainedBody?.spec.pose !== 'basic'
+    if (selected?.heroId === heroId && horizontalRun(selected.spec) && selected.attempt &&
         !selected.attempt.controller.signal.aborted) {
-      cancel(retainedIdle)
-      retainedIdle = selected
+      retainedHorizontalRuns.set(selected.spec, selected)
+    } else if (selected?.heroId === heroId && (keepIdle || keepBasic) && selected.attempt &&
+        !selected.attempt.controller.signal.aborted) {
+      cancel(retainedBody)
+      retainedBody = selected
     } else if (!retainedQ && selected?.heroId === heroId && selected.spec.pose === 'q' &&
         selected.attempt && !selected.attempt.controller.signal.aborted) {
       retainedQ = selected
     } else cancel(selected)
-    selected = idle ?? q ?? { heroId, spec }
+    selected = run ?? body ?? q ?? { heroId, spec }
     return selected
   }
 
@@ -570,7 +814,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     // every frame or discard a different warm outcome while it cannot fit.
     const denied = terminalCapacityDenied.get(key)
     if (denied !== undefined) {
-      const occupied = [selected, hurtReadyLane, dashReadyLane, ...(pose === 'death' ? [] : [retainedIdle, retainedQ])]
+      const occupied = [selected, hurtReadyLane, dashReadyLane, ...(pose === 'death' ? [] : [retainedBody, retainedQ])]
         .reduce((sum, lane) => sum + footprint(lane), 0)
       if (occupied + denied > totalDecodedBudget) return false
       terminalCapacityDenied.delete(key)
@@ -613,9 +857,14 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
       if (warm) warmTerminal = undefined
       clear()
       const carried = warm?.selection
-      const reusable = carried?.attempt?.bytes && !carried.attempt.controller.signal.aborted
-      const lane = reusable ? carried : selectMain(heroId, spec)
-      if (reusable) selected = carried
+      const inFlight = carried?.attempt
+      // A last-moment Ranger defeat can settle between the exact manifest
+      // request and its decoded-byte reservation. Hand that request to the
+      // result instead of aborting and reissuing it on a slow viewport.
+      const reusePendingDefeat = heroId === 'ranger' && pose === 'death'
+      const reusable = inFlight && !inFlight.controller.signal.aborted && (inFlight.bytes || reusePendingDefeat)
+      const lane = reusable && carried ? carried : selectMain(heroId, spec)
+      if (lane === carried) selected = lane
       else {
         cancel(carried)
         load(lane, warm)
@@ -633,7 +882,11 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
       const spec = qInDirection(heroId, direction)
       if (!spec || spec === selected.spec || retainedQ?.spec === spec || attemptedQWarm.has(spec)) return
       const deniedAt = qCapacityDenied.get(spec)
-      const occupied = [selected, retainedIdle, hurtReadyLane, dashReadyLane, warmTerminal?.selection]
+      // Match the original reservations that refused Q. Omitting the
+      // standby run repeatedly refetched the same manifest under pressure.
+      const exactSummonerWest = heroId === 'spirit-summoner' && direction === west
+      const occupied = [selected, retainedBody, hurtReadyLane, dashReadyLane, warmTerminal?.selection,
+        ...(exactSummonerWest ? retainedHorizontalRuns.values() : [])]
         .reduce((sum, lane) => sum + footprint(lane), 0)
       if (deniedAt !== undefined && occupied >= deniedAt) return
       qCapacityDenied.delete(spec)
@@ -652,6 +905,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
       if (opening) load(selectMain(heroId, opening))
       const reaction = registeredHurt.get(heroId)?.values().next().value
       if (reaction) selectHurt(heroId, reaction)
+      preloadKnownBasicEncoding(heroId)
     },
     primeDash(heroId, direction) {
       if (selected?.heroId !== heroId) return
@@ -671,14 +925,14 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     primeIdle(heroId, direction) {
       if (selected?.heroId !== heroId) return
       const spec = idleInDirection(heroId, direction)
-      if (!spec || spec === selected.spec || retainedIdle?.spec === spec ||
-          attemptedIdleWarm.has(spec)) return
+      if (!spec || spec === selected.spec || retainedBody?.spec === spec ||
+          retainedBody?.spec.pose === 'basic' || attemptedIdleWarm.has(spec)) return
       // One speculative attempt per exact heading in this encounter. The
       // main idle draw may request it again if the memory cap evicts it.
       attemptedIdleWarm.add(spec)
-      cancel(retainedIdle)
-      retainedIdle = { heroId, spec }
-      load(retainedIdle)
+      cancel(retainedBody)
+      retainedBody = { heroId, spec }
+      load(retainedBody)
     },
     get lastPaintedDirection() { return lastPaintedDirection },
     draw(ctx, heroId, anim, x, y, reduceFlashing = false, idleDirection = anim.direction, impactPhase, dashDirection, basic) {
@@ -691,9 +945,10 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
       if (hurtReadyLane?.heroId === heroId && !anim.special &&
           (anim.pose === 'run' || anim.pose === 'idle') &&
           (registeredHurt.get(heroId)?.size ?? 0) > 1) {
-        // Idle and deliberate travel may warm their own facing. Brief auto-aim
-        // turns during strikes must not evict a still-valid travel preload.
-        const nearby = hurtInDirection(heroId, anim.direction)
+        // Neutral already resolves the last genuine travel independently of
+        // lingering attack aim. Use the same direction for recoil prewarming.
+        // Brief auto-aim during a strike still cannot evict the travel preload.
+        const nearby = hurtInDirection(heroId, anim.pose === 'idle' ? idleDirection : anim.direction)
         if (nearby) selectHurt(heroId, nearby)
       }
       const aim = basic?.direction ?? anim.direction
@@ -764,22 +1019,30 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
         lane = selectMain(heroId, spec)
       }
       if (!lane.attempt) load(lane)
+      if (horizontalRun(spec)) {
+        const reverse = runInDirection(heroId, spec.direction === east ? west : east)
+        if (reverse && !retainedHorizontalRuns.has(reverse) && !attemptedHorizontalWarm.has(reverse)) {
+          attemptedHorizontalWarm.add(reverse)
+          const standby = { heroId, spec: reverse }
+          retainedHorizontalRuns.set(reverse, standby)
+          load(standby)
+        }
+      }
       const ready = lane.attempt?.ready
       if (spec === matchingBasic && basic) {
         // Loading starts while the real target is in range, before prep. A
-        // cold start, retarget, movement, or skipped cel must not attach a
-        // different sword pose to the middle of an attack.
+        // cold start, retarget or movement must not attach a different
+        // body to the middle of an attack. An admitted sheet can survive
+        // a single unsampled cel inside the real frame interval.
         if (index === undefined) {
           currentBasic = undefined
           return false
         }
         const previous = currentBasic
         const start = basic.stage === 'prep' && index === 0 && (!previous || previous.index > 0 || previous.spec !== spec)
-        const continuous = previous?.accepted === true && previous.spec === spec &&
-          (previous.stage === basic.stage
-            ? index === previous.index || index === previous.index + 1
-            : previous.stage === 'prep' && previous.index === 3 && index === 4)
-        currentBasic = { spec, stage: basic.stage, index, accepted: ready !== undefined && (start || continuous) }
+        const paint = { stage: basic.stage, index, remaining: basic.remaining }
+        const continuous = previous?.accepted === true && previous.spec === spec && continuesNativeBasicPaint(previous, paint)
+        currentBasic = { spec, ...paint, accepted: ready !== undefined && (start || continuous) }
         if (!currentBasic.accepted) return false
       }
       if (index === undefined) return false

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { computed, ref, shallowRef, nextTick } from 'vue'
@@ -239,3 +240,10 @@ describe('Google OAuth entry points', () => {
 })
 import { h } from 'vue'
 function mountSlot(cloud: Cloud) { return h(Es2CloudAccount, { cloud, embers: 50, result: true }) }
+
+it('keeps the result-only Google button white with dark text, including during hover', () => {
+  const css = readFileSync('src/components/es2/menu/Es2CloudAccount.vue', 'utf8')
+  expect(css).toMatch(/\.es2-result-cloud button\[data-es2-result-google-login\]\s*\{[^}]*background: #fff;[^}]*color: #1f1f1f;/)
+  expect(css).toMatch(/\.es2-result-cloud button\[data-es2-result-google-login\]:hover:not\(:disabled\)\s*\{[^}]*background: #fff;/)
+  expect(css).toMatch(/\.es2-result-cloud button\[data-es2-result-google-login\]:focus-visible\s*\{[^}]*outline: 2px solid #4285f4;/)
+})

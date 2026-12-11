@@ -1,0 +1,346 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "ranger",
+  "pose": "run",
+  "direction": 6,
+  "scale": 0.311,
+  "canonicalBattleArtSHA256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
+  "decodedRGBABytes": 4046456,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 450,
+      "height": 449,
+      "sha256": "8403b39e7c419ae502321abb6f87c8a275a35b9729a7f4e6d5562dd50e9e01bd"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 454,
+      "height": 448,
+      "sha256": "17ac5cbe11f5102d30f48e0e92c1ba67d6f52d80911fffdfef75bc7e38f006fe"
+    },
+    {
+      "file": "page-2.webp",
+      "width": 447,
+      "height": 450,
+      "sha256": "faf729cb0bcf82d74630e82a638751f60a0b3a3ea9e2557904a32d0e0f87e7e5"
+    },
+    {
+      "file": "page-3.webp",
+      "width": 457,
+      "height": 451,
+      "sha256": "2e615586c71ff5b3e39fea1ed0638a8707b4340186b122d7794eed08441135a8"
+    },
+    {
+      "file": "page-4.webp",
+      "width": 447,
+      "height": 445,
+      "sha256": "0940be71754b3a9f81784436af27cbc2dc3afdcf238b115261e0108b02664fdc"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        222,
+        445
+      ],
+      "anchor": [
+        103,
+        443
+      ],
+      "provenance": {
+        "sourceFile": "ranger-n-run-original.png",
+        "sourceSHA256": "00751d46c232f2da56c87c83f4beb057c612ee93beb7edb5f6cf05a32547635b",
+        "sourceCell": [
+          0,
+          0,
+          340,
+          544
+        ],
+        "sourceCrop": [
+          85,
+          41,
+          222,
+          445
+        ],
+        "paintedSHA256": "4c86f91c29a575044d440b8bccadd2747680f4163ba4b1d89285232062c1aba3"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        226,
+        2,
+        222,
+        445
+      ],
+      "anchor": [
+        101,
+        443
+      ],
+      "provenance": {
+        "sourceFile": "ranger-n-run-original.png",
+        "sourceSHA256": "00751d46c232f2da56c87c83f4beb057c612ee93beb7edb5f6cf05a32547635b",
+        "sourceCell": [
+          340,
+          0,
+          340,
+          544
+        ],
+        "sourceCrop": [
+          419,
+          41,
+          222,
+          445
+        ],
+        "paintedSHA256": "d0424185bf24c83735f71507bff48fcfc29bfea8a5f27cfd3d0581bc8a2a979b"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        228,
+        444
+      ],
+      "anchor": [
+        100,
+        442
+      ],
+      "provenance": {
+        "sourceFile": "ranger-n-run-original.png",
+        "sourceSHA256": "00751d46c232f2da56c87c83f4beb057c612ee93beb7edb5f6cf05a32547635b",
+        "sourceCell": [
+          680,
+          0,
+          340,
+          544
+        ],
+        "sourceCrop": [
+          752,
+          41,
+          228,
+          444
+        ],
+        "paintedSHA256": "7dc1525a4eed2679b2c2639a2b3daee00c04c4156343c1c6ac66048bb472b452"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        232,
+        2,
+        220,
+        433
+      ],
+      "anchor": [
+        95,
+        441
+      ],
+      "provenance": {
+        "sourceFile": "ranger-n-run-original.png",
+        "sourceSHA256": "00751d46c232f2da56c87c83f4beb057c612ee93beb7edb5f6cf05a32547635b",
+        "sourceCell": [
+          1020,
+          0,
+          340,
+          544
+        ],
+        "sourceCrop": [
+          1087,
+          42,
+          220,
+          433
+        ],
+        "paintedSHA256": "cc30243fa525ba4cc668403ad13c81b97655f83ace5da4ec2e7d9f5133e2d9f9"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        2,
+        2,
+        218,
+        418
+      ],
+      "anchor": [
+        93,
+        440
+      ],
+      "provenance": {
+        "sourceFile": "ranger-n-run-original.png",
+        "sourceSHA256": "00751d46c232f2da56c87c83f4beb057c612ee93beb7edb5f6cf05a32547635b",
+        "sourceCell": [
+          1360,
+          0,
+          340,
+          544
+        ],
+        "sourceCrop": [
+          1421,
+          42,
+          218,
+          418
+        ],
+        "paintedSHA256": "8ed5742ff843a37979b87f2c32a95102e22d120276253419b2ca075a42355032"
+      }
+    },
+    {
+      "page": 2,
+      "rect": [
+        222,
+        2,
+        223,
+        446
+      ],
+      "anchor": [
+        104,
+        443
+      ],
+      "provenance": {
+        "sourceFile": "ranger-n-run-original.png",
+        "sourceSHA256": "00751d46c232f2da56c87c83f4beb057c612ee93beb7edb5f6cf05a32547635b",
+        "sourceCell": [
+          0,
+          544,
+          340,
+          544
+        ],
+        "sourceCrop": [
+          85,
+          589,
+          223,
+          446
+        ],
+        "paintedSHA256": "6018bccd45228c7622cb630751111356fb799cef1ea73fec17f5f8861522ea7e"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        2,
+        2,
+        222,
+        446
+      ],
+      "anchor": [
+        102,
+        443
+      ],
+      "provenance": {
+        "sourceFile": "ranger-n-run-original.png",
+        "sourceSHA256": "00751d46c232f2da56c87c83f4beb057c612ee93beb7edb5f6cf05a32547635b",
+        "sourceCell": [
+          340,
+          544,
+          340,
+          544
+        ],
+        "sourceCrop": [
+          417,
+          588,
+          222,
+          446
+        ],
+        "paintedSHA256": "01c1ef78b64c0f5c363e3ba328ca1764012bd6d2c209cdf5b689490d8a07f261"
+      }
+    },
+    {
+      "page": 3,
+      "rect": [
+        226,
+        2,
+        229,
+        447
+      ],
+      "anchor": [
+        103,
+        444
+      ],
+      "provenance": {
+        "sourceFile": "ranger-n-run-original.png",
+        "sourceSHA256": "00751d46c232f2da56c87c83f4beb057c612ee93beb7edb5f6cf05a32547635b",
+        "sourceCell": [
+          680,
+          544,
+          340,
+          544
+        ],
+        "sourceCrop": [
+          750,
+          588,
+          229,
+          447
+        ],
+        "paintedSHA256": "3d70345f04852e3499e138cf7c474419a5d1d5b3285239144d926b21094d731b"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        2,
+        2,
+        219,
+        441
+      ],
+      "anchor": [
+        97,
+        445
+      ],
+      "provenance": {
+        "sourceFile": "ranger-n-run-original.png",
+        "sourceSHA256": "00751d46c232f2da56c87c83f4beb057c612ee93beb7edb5f6cf05a32547635b",
+        "sourceCell": [
+          1020,
+          544,
+          340,
+          544
+        ],
+        "sourceCrop": [
+          1085,
+          586,
+          219,
+          441
+        ],
+        "paintedSHA256": "f16ecae54018322d0ba72c52348a0c05e80f17eb8c51577d4266684036c7e70e"
+      }
+    },
+    {
+      "page": 4,
+      "rect": [
+        223,
+        2,
+        222,
+        419
+      ],
+      "anchor": [
+        95,
+        442
+      ],
+      "provenance": {
+        "sourceFile": "ranger-n-run-original.png",
+        "sourceSHA256": "00751d46c232f2da56c87c83f4beb057c612ee93beb7edb5f6cf05a32547635b",
+        "sourceCell": [
+          1360,
+          544,
+          340,
+          544
+        ],
+        "sourceCrop": [
+          1420,
+          586,
+          222,
+          419
+        ],
+        "paintedSHA256": "9d4d037f60793af2549b31fc0ec1578ca65469d47efff80f2fa091c838853a49"
+      }
+    }
+  ]
+}

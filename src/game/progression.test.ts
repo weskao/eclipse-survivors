@@ -178,3 +178,14 @@ it('M02 uses only intermission progression, never queues XP upgrades even for a 
   expect(hero.level).toBe(2)
   expect(hooks.offerUpgrades).toHaveBeenCalledOnce()
 })
+
+it('can let the shared reward panel own the evolution confirmation without suppressing the actual evolution visuals', () => {
+  const { s, hero } = setup()
+  hero.skills.frost = 3
+  hero.skills.chain = 3
+  const hooks = spyHooks()
+  expect(applyUpgrade(s, 'frozen-thunderstorm', hooks, undefined, { evolutionSound: false })).toBe(true)
+  expect(hooks.sfx).not.toHaveBeenCalledWith('evolution')
+  expect(hero.evolutions['frozen-thunderstorm']).toBe(true)
+  expect(s.impactWaves).toHaveLength(1)
+})

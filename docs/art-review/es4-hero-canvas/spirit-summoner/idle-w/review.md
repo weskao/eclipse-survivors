@@ -1,0 +1,6 @@
+# Spirit Summoner — west idle source preflight
+
+- **Status:** `QA_PENDING`. Eight original full-body cels for west (octant 4), not reused or mirrored. Source checks only; ordinary Battle desktop/portrait playback is not yet verified.
+- **Identity:** Matches the original west-facing Battle stance and west run, hurt, and Q references. The nose and boots point screen-left, the near left arm rests with its hand empty, and the far anatomical right hand grips the original gold sapphire staff. The indigo overdress, sheer embroidered lavender layers and silver hair retain the existing game art. No baked familiar, loose magic, or shadow.
+- **Movement:** The boot sole and common world origin stay grounded throughout. The shoulders breathe quietly, the silver hair and blue/lavender layers lag behind, then settle back toward the open stance. No drifting feet, heading change or staff handoff.
+- **Rendering:** 1536×1024 native artwork, eight 384×512 source cells, at least 26 pixels of alpha clearance at the nearest source edge. One fixed 0.318 CSS-per-native-pixel render scale; approximately 132.9–133.9 CSS px, compared against existing west hurt at 1×. Four exact, bounded lossless RGBA pages, eight authored crops and anchors replayed byte-for-byte. No matching normalized or mirrored cel in other deposited idle facings.

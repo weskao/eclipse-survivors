@@ -1,0 +1,217 @@
+{
+  "canonicalStockFile": "src/assets/wizard.webp",
+  "canonicalStockSHA256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+  "ordinaryBattleReferenceProfiles": {
+    "desktop": "0c0167ada57be75b73efc7179edafa2367dafbfcb4b497cc1c8aba5bc70d1ed3",
+    "portrait3x": "0c9e403fb61506d4a508a2bd912d84b030807e587a2f697b3f8d24403b6c7c4c"
+  },
+  "referencePose": "Committed Wizard hurt-w and run-w checked against stock canonical appearance; ordinary screenshots are stock Wizard movement reference, not native WEST basic evidence.",
+  "uniformScale": 0.292,
+  "nativePixelsPerCssPixel": 3.4246575342465757,
+  "frames": [
+    {
+      "frame": 0,
+      "sourceBounds": [
+        280,
+        7,
+        604,
+        460
+      ],
+      "anchor": [
+        395,
+        457
+      ],
+      "anchorAnatomy": "Near boot anchored as free left hand is relaxed",
+      "crownRow": 28,
+      "crownToAnchorCss": 125.27,
+      "originIsFloor": true
+    },
+    {
+      "frame": 1,
+      "sourceBounds": [
+        200,
+        6,
+        522,
+        460
+      ],
+      "anchor": [
+        313,
+        457
+      ],
+      "anchorAnatomy": "Equivalent near sole contact in the offset original source cell; wrist begins rotating",
+      "crownRow": 28,
+      "crownToAnchorCss": 125.27,
+      "originIsFloor": true
+    },
+    {
+      "frame": 2,
+      "sourceBounds": [
+        279,
+        11,
+        605,
+        464
+      ],
+      "anchor": [
+        397,
+        461
+      ],
+      "anchorAnatomy": "Stable near heel with free hand relaxed forward, no release",
+      "crownRow": 31,
+      "crownToAnchorCss": 125.56,
+      "originIsFloor": true
+    },
+    {
+      "frame": 3,
+      "sourceBounds": [
+        180,
+        17,
+        523,
+        465
+      ],
+      "anchor": [
+        314,
+        462
+      ],
+      "anchorAnatomy": "Same near planted heel through gathered fingers in the last prep cel",
+      "crownRow": 33,
+      "crownToAnchorCss": 125.27,
+      "originIsFloor": true
+    },
+    {
+      "frame": 4,
+      "sourceBounds": [
+        268,
+        7,
+        606,
+        460
+      ],
+      "anchor": [
+        394,
+        457
+      ],
+      "anchorAnatomy": "Planted near boot while near left fingers open toward the aim on release",
+      "crownRow": 27,
+      "crownToAnchorCss": 125.56,
+      "originIsFloor": true
+    },
+    {
+      "frame": 5,
+      "sourceBounds": [
+        268,
+        6,
+        606,
+        460
+      ],
+      "anchor": [
+        394,
+        457
+      ],
+      "anchorAnatomy": "Same near boot as fingers and palm finish short hit accent",
+      "crownRow": 27,
+      "crownToAnchorCss": 125.56,
+      "originIsFloor": true
+    },
+    {
+      "frame": 6,
+      "sourceBounds": [
+        269,
+        8,
+        606,
+        461
+      ],
+      "anchor": [
+        394,
+        458
+      ],
+      "anchorAnatomy": "Same boot while left elbow and fingers begin to fold back",
+      "crownRow": 28,
+      "crownToAnchorCss": 125.56,
+      "originIsFloor": true
+    },
+    {
+      "frame": 7,
+      "sourceBounds": [
+        268,
+        8,
+        606,
+        461
+      ],
+      "anchor": [
+        394,
+        458
+      ],
+      "anchorAnatomy": "Near sole unbroken as wrist eases to waist",
+      "crownRow": 29,
+      "crownToAnchorCss": 125.27,
+      "originIsFloor": true
+    },
+    {
+      "frame": 8,
+      "sourceBounds": [
+        247,
+        5,
+        594,
+        470
+      ],
+      "anchor": [
+        378,
+        467
+      ],
+      "anchorAnatomy": "Near boot sole stays planted as the free palm softens at waist",
+      "crownRow": 26,
+      "crownToAnchorCss": 128.77,
+      "originIsFloor": true
+    },
+    {
+      "frame": 9,
+      "sourceBounds": [
+        248,
+        5,
+        595,
+        470
+      ],
+      "anchor": [
+        378,
+        467
+      ],
+      "anchorAnatomy": "Near boot sole planted with light opening of the free hand",
+      "crownRow": 26,
+      "crownToAnchorCss": 128.77,
+      "originIsFloor": true
+    },
+    {
+      "frame": 10,
+      "sourceBounds": [
+        248,
+        6,
+        595,
+        470
+      ],
+      "anchor": [
+        378,
+        467
+      ],
+      "anchorAnatomy": "Same sole as the near elbow lowers toward neutral",
+      "crownRow": 26,
+      "crownToAnchorCss": 128.77,
+      "originIsFloor": true
+    },
+    {
+      "frame": 11,
+      "sourceBounds": [
+        248,
+        6,
+        595,
+        470
+      ],
+      "anchor": [
+        378,
+        467
+      ],
+      "anchorAnatomy": "Same anatomical toe-to-heel contact in the original west-facing ready stance",
+      "crownRow": 26,
+      "crownToAnchorCss": 128.77,
+      "originIsFloor": true
+    }
+  ]
+}

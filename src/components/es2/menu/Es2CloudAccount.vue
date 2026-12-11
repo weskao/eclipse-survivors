@@ -183,8 +183,9 @@ function restore() { confirmRestore.value = false; void props.cloud.sync(true) }
 .es2-result-cloud button svg, .es2-result-cloud button .es2-cloud-emblem { flex: 0 0 20px; width: 20px; height: 20px; }
 @media (hover: hover) and (pointer: fine) { .es2-result-cloud button:hover:not(:disabled) { border-color: #d6b783; background: #2c3c4d; } }
 
-.es2-result-cloud button[data-es2-result-google-login]:not(:disabled) { border-color: #d3b77b; background: #f4e8d1; color: #192434; font-weight: 700; }
-@media (hover: hover) and (pointer: fine) { .es2-result-cloud button[data-es2-result-google-login]:hover:not(:disabled) { background: #fff5e1; color: #192434; } }
+.es2-result-cloud button[data-es2-result-google-login] { border-color: #747775; background: #fff; color: #1f1f1f; font-weight: 700; }
+.es2-result-cloud button[data-es2-result-google-login]:focus-visible { outline: 2px solid #4285f4; outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .es2-result-cloud button[data-es2-result-google-login]:hover:not(:disabled) { border-color: #444746; background: #fff; color: #1f1f1f; } }
 @media (max-width: 480px) {
   .es2-result-cloud-main { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,auto); gap: 4px 7px; padding: 5px 6px; }
   .es2-result-cloud-symbol { display: none; }

@@ -1,3 +1,4 @@
+import { heroBasicCue } from './audio/hero-basic-sample'
 // Hits, auto-attack, hero damage and dash (original hit / attack / damageHero / dash).
 import { BALANCE } from './config'
 import { finishBossTiming, recordIncomingDamage, recordOutgoingDamage, recordHeroRoleContact, recordKnightGuardBlock } from './combat-telemetry'
@@ -177,8 +178,9 @@ export function dash(s: GameState, hooks: GameHooks): void {
   hero.dash = BALANCE.combat.dashDuration
   hero.dashCd = DASH_COOLDOWN * (s.hall?.dashCooldown ?? 1)
   hero.inv = Math.max(hero.inv, BALANCE.combat.dashInvulnerability)
-  burst(s, hero.x, hero.y, '#d8f8ff', 15)
-  impact(s, hero.x, hero.y, 55, '#c6f7ff', 0.4)
+  // Takeoff dust stays at its world origin, underneath any passing body.
+  burst(s, hero.x, hero.y, '#d8f8ff', 15, true)
+  impact(s, hero.x, hero.y, 55, '#c6f7ff', 0.4, true)
   pushEcho(s, hero.x, hero.y, s.choice, 0)
   hooks.sfx('dash')
 }
@@ -247,7 +249,6 @@ export function attack(s: GameState, hooks: GameHooks, factions?: FactionBridge)
         }
       }
     }
-    hooks.sfx('knight')
   } else {
     const ranger = choice === 'ranger'
     // The projectile and the rigged hand share a single world-space origin.
@@ -270,8 +271,8 @@ export function attack(s: GameState, hooks: GameHooks, factions?: FactionBridge)
     }
     if (hallShot?.extra) s.shots.push({x:originX,y:originY,vx:Math.cos(shotAngle+.07)*540,vy:Math.sin(shotAngle+.07)*540,life:1.2,d:hero.damage*hallShot.extra,kind:'arrow',r:5,hallProc:true})
     if (choice === 'wizard') impact(s, originX, originY, 42, s.heroId === 'spirit-summoner' ? '#a5e8d7' : '#aa91ff', 0.45)
-    hooks.sfx(ranger ? 'ranger' : 'wizard')
   }
+  hooks.sfx(heroBasicCue(s.heroId, choice))
   const chain = hero.skills.chain
   if (chain && hero.chainCd <= 0) {
     const weaponHooks = withHallSource(s, hooks, 'weapon')

@@ -15,30 +15,40 @@ test('uses only the ordinary Battle entry and rejects query flags and distant UR
     assert.throws(() => plainBattleUrl(bad))
 })
 
-test('includes the explicit shared West play without claiming an additional native pack', () => {
-  const native = readCommittedClips()
-  const current = planOrdinaryCases(native)
-  const shared = current.filter(x=>x.reflected)
-  assert.equal(current.length, native.length + shared.length)
-  assert.equal(shared.length, 1)
-  const [west] = planOrdinaryCases(readCommittedClips(), { heroes:['shadowblade'], actions:['run'], directions:['w'] })
+test('falls back to a shared West play only when there is no exact native pack', () => {
+  const eastOnly = [clip('shadowblade','run','e',10)]
+  const fallback = planOrdinaryCases(eastOnly)
+  assert.equal(fallback.length, eastOnly.length + 1)
+  const [west] = fallback.filter(x=>x.reflected)
   assert.equal(west.env.ES4_CANVAS_RUN_DIRECTION,'w')
   assert.equal(west.env.ES4_CANVAS_REQUIRE_ORDINARY_LOOP,'1')
   assert.equal(west.env.ES4_CANVAS_RUN_EXPECT_EXACT_SOURCE,'east-reflection')
   assert.match(west.manifest,/shadowblade\/run-e/)
-  const declared = planOrdinaryCases([clip('shadowblade','run','e',10),clip('shadowblade','run','w',10)])
-  const nativeWest = declared.find(e=>e.direction==='w')
+  const packs = [...eastOnly, clip('shadowblade','run','w',10)]
+  const exact = planOrdinaryCases(packs)
+  assert.equal(exact.length,packs.length)
+  const nativeWest = exact.find(e=>e.direction==='w')
   assert.equal(nativeWest.skip,undefined)
   assert.equal(nativeWest.reflected,false)
   assert.equal(nativeWest.env.ES4_CANVAS_RUN_EXPECT_EXACT_SOURCE,'native')
   assert.match(nativeWest.manifest,/run-w/)
 })
 
-test('labels unimplemented ordinary runners and never substitutes a different hero or action', () => {
+test('committed West Shadowblade run dispatches exactly one native proof', () => {
+  const native = readCommittedClips()
+  const cases = planOrdinaryCases(native,{heroes:['shadowblade'],actions:['run'],directions:['w']})
+  assert.equal(cases.length, 1)
+  assert.equal(cases[0].env.ES4_CANVAS_REQUIRE_ORDINARY_LOOP,'1')
+  assert.equal(cases[0].env.ES4_CANVAS_RUN_EXPECT_EXACT_SOURCE,'native')
+  assert.equal(cases[0].reflected,false)
+  assert.match(cases[0].manifest,/shadowblade\/run-w/)
+})
+
+test('dispatches each ordinary runner without substituting a different hero or action', () => {
   const cases = planOrdinaryCases([clip('wizard','idle','ne',8),clip('wizard','q','ne',12),
     clip('wizard','death','s',8),clip('wizard','victory','s',8),clip('ranger','basic','s',12),
     clip('knight','dash','n',6)])
-  assert.equal(cases.filter(x=>x.skip).length, 1)
+  assert.equal(cases.filter(x=>x.skip).length, 0)
   const dash = cases.find(e => e.action === 'dash')
   const death = cases.find(e => e.action === 'death')
   const basic = cases.find(e => e.action === 'basic')
@@ -129,4 +139,54 @@ test('ordinary idle retries only genuine interruptions, only once and never afte
   assert.equal(shouldRetryIdleExpedition({ ...first, attempt:2 }),false)
   assert.equal(shouldRetryIdleExpedition({ ...first, pageErrorCount:1 }),false)
   assert.equal(shouldRetryIdleExpedition({ ...first, failure:new Error('crop does not match manifest') }),false)
+})
+
+test('selects the real quiet travel approach for the interrupted Summoner diagonals only', () => {
+  const cases = planOrdinaryCases([
+    clip('spirit-summoner','run','nw',10), clip('spirit-summoner','run','sw',10),
+    clip('spirit-summoner','run','w',10), clip('knight','run','nw',10)
+  ])
+  assert.deepEqual(cases.filter(c=>c.env.ES4_CANVAS_RUN_QUIET==='1').map(c=>c.direction),['nw','sw'])
+  assert.ok(cases.every(c=>c.env.ES4_CANVAS_REQUIRE_ORDINARY_LOOP==='1'))
+})
+
+test('Northwest Ranger uses real spacing inputs without relaxing the exact run loop', () => {
+  const [c] = planOrdinaryCases([clip('ranger','run','nw',10)])
+  assert.equal(c.env.ES4_CANVAS_RUN_QUIET,'1')
+  assert.equal(c.env.ES4_CANVAS_REQUIRE_ORDINARY_LOOP,'1')
+  assert.equal(c.env.ES4_CANVAS_RUN_EXPECT_EXACT_SOURCE,'native')
+})
+
+test('Northwest Wizard can find a quiet path while still requiring a full native run', () => {
+  const [c] = planOrdinaryCases([clip('wizard','run','nw',10)])
+  assert.equal(c.env.ES4_CANVAS_RUN_QUIET,'1')
+  assert.equal(c.env.ES4_CANVAS_REQUIRE_ORDINARY_LOOP,'1')
+})
+
+test('Southwest Paladin basic uses the actual Standard expedition, not a staged strike', () => {
+  const [c] = planOrdinaryCases([clip('crimson-paladin','basic','sw',12)])
+  assert.equal(c.env.ES4_CANVAS_BASIC_EXPEDITION,'standard')
+  assert.equal(c.env.ES4_CANVAS_BASIC_HERO,'crimson-paladin')
+  assert.equal(c.env.ES4_CANVAS_BASIC_DIRECTION,'sw')
+  assert.match(c.script,/basic-browser\.mjs$/)
+})
+
+test('replays all committed victory directions on the ordinary exact-facing runner', () => {
+  const native = readCommittedClips().filter(({data}) => data.pose === 'victory')
+  const cases = planOrdinaryCases(native, { actions: ['victory'] })
+  const expected = {
+    'crimson-paladin': ['e','n','ne','nw','s','se','sw','w'],
+    knight: ['s'],
+  }
+  assert.equal(cases.length, native.length)
+  for (const [hero, headings] of Object.entries(expected)) {
+    for (const direction of headings) assert.ok(cases.some(c => c.hero === hero && c.direction === direction))
+  }
+  for (const c of cases) {
+    assert.equal(c.skip, undefined)
+    assert.equal(c.script, 'scripts/es4-hero-canvas-victory-browser.mjs')
+    assert.deepEqual(c.env, { ES4_CANVAS_VICTORY_HERO: c.hero, ES4_CANVAS_VICTORY_DIRECTION: c.direction })
+    assert.ok(c.manifest.endsWith('/' + c.hero + '/victory-' + c.direction + '/manifest.json'))
+    assert.ok(Number.isFinite(c.timeoutMs) && c.timeoutMs >= 600_000 && c.timeoutMs <= 900_000)
+  }
 })

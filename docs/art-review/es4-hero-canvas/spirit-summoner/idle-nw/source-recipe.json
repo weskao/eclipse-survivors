@@ -1,0 +1,121 @@
+{
+  "heroId": "spirit-summoner",
+  "pose": "idle",
+  "direction": 5,
+  "scale": 0.33,
+  "referenceSha256": "97fc013924c35f5a7157f0cf1cf3b6ecf6f0340fa4e2063e63de4354a7727e7c",
+  "pageGutter": 3,
+  "outerAlphaFloor": 8,
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/spirit-summoner/idle-nw/sources/summoner-nw-idle-original.png",
+      "sha256": "8f51dc8150fdfed49067239d81f5206dc0ab9a81c7deb8b538c94567f258fb83"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        443,
+        443
+      ],
+      "anchor": [
+        163,
+        421
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        443,
+        0,
+        444,
+        443
+      ],
+      "anchor": [
+        163.5,
+        421
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        887,
+        0,
+        443,
+        443
+      ],
+      "anchor": [
+        163,
+        421
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1330,
+        0,
+        444,
+        443
+      ],
+      "anchor": [
+        163,
+        421
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        443,
+        443,
+        444
+      ],
+      "anchor": [
+        164,
+        422
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        443,
+        443,
+        444,
+        444
+      ],
+      "anchor": [
+        163.5,
+        422
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        887,
+        443,
+        443,
+        444
+      ],
+      "anchor": [
+        163,
+        422
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1330,
+        443,
+        444,
+        444
+      ],
+      "anchor": [
+        163,
+        422
+      ]
+    }
+  ]
+}

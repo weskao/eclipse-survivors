@@ -1,0 +1,178 @@
+{
+  "heroId": "ranger",
+  "pose": "basic",
+  "direction": 4,
+  "scale": 0.275,
+  "referenceSha256": "616c921f690cd91a69188b8bb418f472e5d1547d8347972719eb4ef278c06904",
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/ranger/basic-w/sources/ranger-w-bow-draw-original.png",
+      "sha256": "2ccdb8e6b124fe4ebdfa3bc2c465205dc7751fe6e31edf0ae57f1e8180b3c2c6"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/ranger/basic-w/sources/ranger-w-bow-recovery-original.png",
+      "sha256": "7e4f2f7749c9e790b26d656c66d8f817712a77fff8a2d942b7e6f46bea439b01"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        257,
+        488
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        257,
+        488
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        257,
+        488
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        257,
+        488
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        257,
+        488
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        275,
+        471
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        275,
+        470
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "anchor": [
+        275,
+        471
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1024,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        257,
+        488
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        275,
+        470
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        275,
+        470
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        1024,
+        512,
+        512,
+        512
+      ],
+      "anchor": [
+        275,
+        470
+      ]
+    }
+  ],
+  "pageGutter": 3,
+  "outerAlphaFloor": 5,
+  "compactGrid": true
+}

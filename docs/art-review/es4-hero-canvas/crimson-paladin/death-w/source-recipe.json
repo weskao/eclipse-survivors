@@ -1,0 +1,125 @@
+{
+  "heroId": "crimson-paladin",
+  "pose": "death",
+  "direction": 4,
+  "scale": 0.2607,
+  "referenceSha256": "cadbe2a37e42ab4f24fd8e43511f4992244528ca19ed7cc485f8bca204600588",
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/crimson-paladin/death-w/sources/paladin-w-death-cels-0-3-v2-native.png",
+      "sha256": "3c9ce3bb04659395bff13616fbcd93677321b29025b04825e655cb9aec55e60e"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/crimson-paladin/death-w/sources/paladin-w-death-cels-4-7-native.png",
+      "sha256": "b236a4ec39da2a709976291e19d6195159108183222b1926445cec484d36c558"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        740,
+        740
+      ],
+      "anchor": [
+        370,
+        666
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        740,
+        0,
+        740,
+        740
+      ],
+      "anchor": [
+        370,
+        666
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        740,
+        740,
+        740
+      ],
+      "anchor": [
+        370,
+        666
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        740,
+        740
+      ],
+      "anchor": [
+        370,
+        666
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        740,
+        740,
+        740,
+        740
+      ],
+      "anchor": [
+        370,
+        666
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        740,
+        0,
+        740,
+        740
+      ],
+      "anchor": [
+        370,
+        666
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        740,
+        740,
+        740
+      ],
+      "anchor": [
+        370,
+        666
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        740,
+        740,
+        740,
+        740
+      ],
+      "anchor": [
+        370,
+        666
+      ]
+    }
+  ],
+  "outerAlphaFloor": 8,
+  "pageGutter": 2
+}

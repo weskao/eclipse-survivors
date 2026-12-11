@@ -563,18 +563,23 @@ describe('engine commands fire the original cues', () => {
     expect(audio.cues.slice(-2)).toEqual(['pause', 'resume'])
   })
 
-  it('level-up offers 3 upgrades with the level cue; choosing plays upgrade', () => {
+  it('level-up offers three upgrades; only a successful pick plays the shared confirmation', () => {
     engine.start()
     engine.testApi.level()
     expect(engine.ui.mode).toBe('level')
     expect(engine.ui.upgrades).toHaveLength(3)
     expect(audio.cues).toContain('level')
-    engine.chooseUpgrade(engine.ui.upgrades[0]!.id)
+    const id = engine.ui.upgrades[0]!.id
+    const prior = audio.cues.length
+    engine.chooseUpgrade('guardians:not-offered')
+    expect(audio.cues).toHaveLength(prior)
+    engine.chooseUpgrade(id)
+    engine.chooseUpgrade(id)
     expect(engine.ui.mode).toBe('play')
-    expect(audio.cues.at(-1)).toBe('upgrade')
+    expect(audio.cues.slice(prior)).toEqual(['reward-choice'])
   })
 
-  it('legendary offers replace the level cue with one legendary reveal and claim', () => {
+  it('legendary offers retain their reveal but use the same shared confirmation', () => {
     engine.start()
     let offered = false
     for (let i = 0; i < 60 && !offered; i++) {
@@ -586,7 +591,8 @@ describe('engine commands fire the original cues', () => {
         expect(audio.cues.filter(cue => cue === 'legendaryReveal')).toHaveLength(1)
         expect(audio.cues).not.toContain('level')
         engine.chooseUpgrade(legendary.id)
-        expect(audio.cues.at(-1)).toBe('legendaryClaim')
+        expect(audio.cues.at(-1)).toBe('reward-choice')
+        expect(audio.cues).not.toContain('legendaryClaim')
         expect(audio.cues).not.toContain('upgrade')
       } else {
         expect(audio.cues).toContain('level')
@@ -772,7 +778,7 @@ describe('keyboard and focus', () => {
     expect(engine.ui.upgrades).toHaveLength(3)
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Numpad2', key: 'Process', isComposing: true }))
     expect(engine.ui.mode).toBe('play')
-    expect(audio.cues.at(-1)).toBe('upgrade')
+    expect(audio.cues.at(-1)).toBe('reward-choice')
   })
 
   it('window blur does not pause a run or leave movement stuck', () => {
@@ -1297,7 +1303,7 @@ describe('guarded hero rig action QA', () => {
       expect(released).toMatchObject({ pose: releasePose, direction, actionStage: 'release' })
       expect(released?.actionPhase).toBeUndefined()
       expect(released?.[evidence][0]?.direction).toBe(direction)
-      expect(audio.cues).toContain(engine.state.choice)
+      expect(audio.cues).toContain(`${heroId}-basic`)
       const elapsed = engine.state.worldClock - start
       expect(elapsed).toBeGreaterThanOrEqual(cooldown - 1e-9)
       expect(elapsed).toBeLessThanOrEqual(cooldown + tick + 1e-9)
@@ -1572,7 +1578,7 @@ describe('ES3 early upgrade pacing', () => {
   })
 })
 
-it.each(['common', 'rare', 'epic', 'legendary', 'cursed'] as const)('plays the actual claimed relic rarity accent from a %s chest only once', tier => {
+it.each(['common', 'rare', 'epic', 'legendary', 'cursed'] as const)('plays the same shared confirmation once for a %s chest', tier => {
   engine.start()
   const s = engine.state, hero = s.hero!
   s.mobs = []; s.spawnT = 100; s.nextEventAt = Infinity
@@ -1581,10 +1587,10 @@ it.each(['common', 'rare', 'epic', 'legendary', 'cursed'] as const)('plays the a
   engine.advance(.016)
   expect(engine.ui.specialChoice?.tier).toBe(tier)
   const item = engine.ui.specialChoice!.items[0]!
-  const expected = ['common','rare','epic','legendary','cursed'].indexOf(item.cursed ? 'cursed' : item.rarity ?? 'common')
+  engine.chooseTreasure('relics:not-offered')
   engine.chooseTreasure(item.id)
   engine.chooseTreasure(item.id)
-  expect(play.mock.calls.filter(([cue]) => cue === 'treasureClaim')).toEqual([['treasureClaim', expected]])
+  expect(play.mock.calls.filter(([cue]) => ['treasureClaim', 'reward-choice'].includes(cue))).toEqual([['reward-choice']])
   expect(inventorySnapshot(s).items).toHaveLength(1)
 })
 

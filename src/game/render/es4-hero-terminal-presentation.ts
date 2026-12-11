@@ -5,14 +5,16 @@ export type TerminalPose = 'death' | 'victory'
 export type TerminalReadiness = () => 'loading' | 'ready' | 'unavailable'
 
 const CEL_COUNT = 8
-// Only a registered exact result may wait for its cold native frames. A
-// sudden real defeat can turn the actor on its final few ticks. Give that
-// exact source a little more room without holding an unregistered result.
+// Only a registered exact result can wait for cold native frames. Victory
+// normally prewarms the visible heading, but the last real hit or input can
+// turn it just as the outcome settles; keep the extra wait presentation-only.
 const MAX_LOAD_MS: Record<TerminalPose, number> = { death: 500, victory: 300 }
+const MAX_LATE_VICTORY_LOAD_MS = 650
 // Keep a visible sequence alive through one ordinary rendering hitch.
 // Hidden/replaced views still fail open, and the absolute ceiling is unchanged.
 const MAX_DRAW_GAP_MS = 430
 const MAX_OVERRUN_MS = 600
+const LAST_DRAW_GRACE_MS = 160
 const DURATION_MS: Record<TerminalPose, number> = { death: 800, victory: 1200 }
 
 interface Pending {
@@ -20,6 +22,7 @@ interface Pending {
   readonly pose: TerminalPose
   readonly direction: number
   readonly readiness: TerminalReadiness
+  readonly maxLoadMs: number
   queuedAt?: number
   startedAt?: number
   lastPaintAt?: number
@@ -38,10 +41,11 @@ export function createHeroTerminalPresentation() {
   }
 
   return {
-    begin(hero: Hero, pose: TerminalPose, direction: number, readiness: TerminalReadiness | undefined): boolean {
+    begin(hero: Hero, pose: TerminalPose, direction: number, readiness: TerminalReadiness | undefined, lateVictoryTurn = false): boolean {
       clear()
       if (!readiness || !Number.isInteger(direction) || direction < 0 || direction > 7 || readiness() === 'unavailable') return false
-      pending = { hero, pose, direction, readiness }
+      pending = { hero, pose, direction, readiness,
+        maxLoadMs: pose === 'victory' && lateVictoryTurn ? MAX_LATE_VICTORY_LOAD_MS : MAX_LOAD_MS[pose] }
       return true
     },
     clear,
@@ -56,7 +60,7 @@ export function createHeroTerminalPresentation() {
       pending.queuedAt ??= now
       const ready = readiness()
       if (ready === 'unavailable' || previous !== undefined && (!pending.painted || ready !== 'ready') ||
-          (previous === undefined && now - pending.queuedAt >= MAX_LOAD_MS[pose])) {
+          (previous === undefined && now - pending.queuedAt >= pending.maxLoadMs)) {
         clear()
         return false
       }
@@ -66,8 +70,11 @@ export function createHeroTerminalPresentation() {
       const elapsed = now - pending.startedAt
       const duration = DURATION_MS[pose]
       const gap = now - (pending.lastPaintAt ?? now)
+      // Do not cut short a visible animation that's literally one painted
+      // cel from completion. This cannot extend a stalled or slower sequence.
+      const extraTail = previous === CEL_COUNT - 2 && pending.painted ? LAST_DRAW_GRACE_MS : 0
       if (elapsed < 0 || gap < 0 || gap > MAX_DRAW_GAP_MS ||
-          elapsed >= duration + MAX_OVERRUN_MS ||
+          elapsed >= duration + MAX_OVERRUN_MS + extraTail ||
           elapsed >= duration && previous === CEL_COUNT - 1) {
         clear()
         return false
