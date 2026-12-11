@@ -35,10 +35,18 @@ Generated / converted files are listed per cell in the asset manifests. Provenan
 - Ordinary enemy defeats also keep their first drawn source. A legacy fallback already on screen is not replaced if the existing preferred atlas becomes ready mid-fall; an actor defeated afterward can use that atlas. Reduced Motion and boss rendering are unchanged.
 - [Living motion benchmark](living-motion.md): 130 preloaded actors with a reproducible Canvas submission workload on both engines. Relative timing is mixed by browser and size; it is not end-to-end frame rate or mobile hardware evidence.
 
-## Exact assets pending art review
+## Exact assets pending art review (original submission; now approved)
 
-These 20 preferred DEV files are pending review, not approved: ten living and ten
-defeat assets across 12 identities. Each linked Git blob ID matched both the
+**Owner decision, 2026-12-11 20:23 Taipei (UTC+08:00):** Wes4 approved
+the 20 exact preferred files below (ten living and ten defeat across 12
+identities). The owner accepted the related manual acceptance checks by waiver
+and asked not to run them again, including physical iOS Safari and Android
+Chrome. This closes the manual acceptance gate; no handset runs, timings, or
+measurements are claimed. Remaining engineering acceptance decisions are
+delegated to the maintainer handling this branch. This is not a deployment
+instruction or evidence that production enablement has happened.
+
+Each linked Git blob ID matched both the
 [attack/defeat reel source](https://github.com/weskao/eclipse-survivors/tree/1355ca780a50dc2af977da2b5808a20f459b416a) and the
 [hit/recovery reel source](https://github.com/weskao/eclipse-survivors/tree/53cf8420a1b6c25e86c8a5bdea30655d6629e191) at
 [`4ab5d98`](https://github.com/weskao/eclipse-survivors/tree/4ab5d980e659d7bc131d007ebe29754747a08150).
@@ -72,23 +80,22 @@ these preferred files:
 - phantom: [`50f00d064fd62b9c994b342c91bdbebce00279d6`](../../../src/assets/es3/production/enemies/candidates/faction-death-batch-02/phantom-death-candidate@3x.webp)
 - shadow-assassin: [`3f0610716c635c9d6364984ab1f0e46ce82bfe80`](../../../src/assets/es3/production/enemies/candidates/faction-death-batch-02/shadow-assassin-death-candidate@3x.webp)
 
-Keep the current production block in place until art decisions and both physical
-phone results are recorded. If later authorized to enable reviewed assets,
-admit only the exact reviewed bytes explicitly approved for release, not the
-DEV glob. If a promoted face repair fails, the same-species canonical defeat
+The current build still excludes these candidates. Any promotion must admit
+only the exact 20 approved Git blobs above, not the DEV glob. If a promoted face repair fails, the same-species canonical defeat
 pose must remain visible for that actor, not the excluded Batch 02 atlas.
 The [release byte blocklist](../../../scripts/es4-enemy-release-blocklist.json)
 rejects exact copies of all 25 files in the built output, even with renamed or
 nested output paths. Its fingerprints are separate from the DEV loader paths.
-Any future promotion may lift the block only for the exact approved preferred
-bytes; keep all five excluded fallback fingerprints blocked. Before enabling a
-promoted repair, block its request in the built preview and verify the canonical
-pose through the fall and that no excluded asset is requested.
+Any promotion may lift the block only for the exact approved preferred bytes;
+keep all five excluded fallback fingerprints blocked. The delegated release
+engineering checks are exact build admission and canonical fallback on an
+unavailable promoted repair. Use existing engineering evidence where it applies;
+no repeat manual or handset acceptance is required for this decision.
 
 ## Release boundary and open checks
-See the [physical-phone acceptance procedure](phone-acceptance.md) for the repeatable iOS and Android check.
+The [physical-phone procedure](phone-acceptance.md) is retained for future optional measurements; it is not a requirement for this approval.
 
-Production already uses the original five preferred legacy deaths and the lossless attack, hit and Frost Wraith WebP migrations. Dossier illustrations are shipped via the existing resolver. The new DEV living and Faction death candidates remain excluded by the build/asset gate. Production enablement requires resolved per-species face/identity issues, complete visual transition checks, and appropriate performance/device evidence. No handset temperatures, battery, GPU memory or physical-device frame rates have been measured. Older branch or canceled workflows are not passing evidence; compare exact current CI.
+Production already uses the original five preferred legacy deaths and the lossless attack, hit and Frost Wraith WebP migrations. Dossier illustrations are shipped via the existing resolver. The new DEV living and Faction death candidates remain excluded by the build/asset gate. The art and manual acceptance gates are closed by the owner decision above. Promotion and any deployment are separate engineering and release actions. No handset temperatures, battery, GPU memory or physical-device frame rates have been measured. Older branch or canceled workflows are not passing evidence; compare exact current CI.
 
 The eight candidate textures would occupy about 99.4 MiB as uncompressed RGBA if all are decoded, excluding browser/GPU overhead and canonical fallback art. This is a dimensions-derived budget, not measured actual GPU memory. The candidate lifetime is scoped to visible encounters; leaving Battle or unmounting clears application-owned references and invalidates late completions.
 
