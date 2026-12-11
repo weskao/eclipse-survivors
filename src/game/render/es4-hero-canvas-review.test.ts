@@ -708,10 +708,10 @@ describe('DEV exact whole-frame Canvas review', () => {
     review.clear()
   })
 
-  it('prefetches only the two measured Summoner encodings without using the decoded lane', async () => {
+  it('prefetches only measured Summoner encodings without using the decoded lane', async () => {
     const loadManifest=vi.fn(async (url:string)=>{
       const isBasic=url.includes('/basic-')
-      return {...manifest('spirit-summoner'),pose:isBasic?'basic':'idle',direction:isBasic?(url.includes('/basic-se/')?1:0):2,
+      return {...manifest('spirit-summoner'),pose:isBasic?'basic':'idle',direction:isBasic?(url.includes('/basic-se/')?1:url.includes('/basic-nw/')?5:url.includes('/basic-n/')?6:url.includes('/basic-ne/')?7:url.includes('/basic-sw/')?3:0):2,
         frames:Array.from({length:isBasic?12:8},(_,i)=>({page:0,rect:[i%4*100,Math.floor(i/4)*100,100,100],anchor:[50,95]})),
         pages:[{file:'page-0.webp',width:400,height:300}]}
     })
@@ -719,11 +719,14 @@ describe('DEV exact whole-frame Canvas review', () => {
     const preloadEncodedPage=vi.fn(async (_:string)=>{})
     const review=createHeroCanvasReview({loadManifest,loadPage,preloadEncodedPage},{
       idle:[{heroId:'spirit-summoner',direction:2}], q:[],hurt:[],
-      basic:[0,1,7].map(direction=>({heroId:'spirit-summoner',direction})),
+      basic:[0,1,3,5,6,7].map(direction=>({heroId:'spirit-summoner',direction})),
     })
     review.warm('spirit-summoner'); await settle(); review.warm('spirit-summoner')
     expect(preloadEncodedPage.mock.calls.map(([url])=>url).sort()).toEqual([
       '/docs/art-review/es4-hero-canvas/spirit-summoner/basic-e/page-0.webp',
+      '/docs/art-review/es4-hero-canvas/spirit-summoner/basic-n/page-0.webp',
+      '/docs/art-review/es4-hero-canvas/spirit-summoner/basic-ne/page-0.webp',
+      '/docs/art-review/es4-hero-canvas/spirit-summoner/basic-nw/page-0.webp',
       '/docs/art-review/es4-hero-canvas/spirit-summoner/basic-se/page-0.webp',
     ])
     expect(loadPage.mock.calls.map(([path])=>path)).toEqual(['/docs/art-review/es4-hero-canvas/spirit-summoner/idle-s/page-0.webp'])

@@ -1,0 +1,127 @@
+{
+  "heroId": "wizard",
+  "pose": "death",
+  "direction": 3,
+  "scale": 0.253,
+  "referenceSha256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "compactGrid": true,
+  "compactColumns": 2,
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/wizard/death-sw/sources/sw-death-open-original.png",
+      "sha256": "b1086acde866abb48e1d926a3f9d0048a14a27ba4cb9ee0f57236a54a5cab2a2"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/wizard/death-sw/sources/sw-death-settle-original.png",
+      "sha256": "691ef8fe2f7c484c56d1973b24423cb51ff9b5d9ac5b08d033b808c7b64fc140"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        647,
+        607
+      ],
+      "anchor": [
+        335,
+        549
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        647,
+        0,
+        648,
+        607
+      ],
+      "anchor": [
+        270,
+        547
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        607,
+        647,
+        607
+      ],
+      "anchor": [
+        316,
+        549
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        647,
+        607,
+        648,
+        607
+      ],
+      "anchor": [
+        293,
+        543
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        656,
+        599
+      ],
+      "anchor": [
+        329,
+        520
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        656,
+        0,
+        656,
+        599
+      ],
+      "anchor": [
+        293,
+        520
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        599,
+        656,
+        600
+      ],
+      "anchor": [
+        327,
+        519
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        656,
+        599,
+        656,
+        600
+      ],
+      "anchor": [
+        283,
+        520
+      ]
+    }
+  ]
+}

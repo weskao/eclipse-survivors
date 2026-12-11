@@ -243,7 +243,9 @@ const basicPaths = [
   ['spirit-summoner', 'sw', 3, 'src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp'],
   ['shadowblade', 'sw', 3, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
   ['spirit-summoner', 'ne', 7, 'src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp'],
+  ['spirit-summoner', 'nw', 5, 'src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp'],
   ['spirit-summoner', 'w', 4, 'src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp'],
+  ['spirit-summoner', 'n', 6, 'src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp'],
   ['shadowblade', 'n', 6, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
   ['shadowblade', 'ne', 7, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
   ['shadowblade', 'nw', 5, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
@@ -290,6 +292,8 @@ const terminalPaths = [
   ['knight', 'death', 'se', 1, 'src/assets/knight.webp'],
   ['knight', 'death', 'nw', 5, 'src/assets/knight.webp'],
   ['knight', 'death', 'n', 6, 'src/assets/knight.webp'],
+  ['knight', 'death', 'ne', 7, 'src/assets/knight.webp'],
+  ['knight', 'death', 'sw', 3, 'src/assets/knight.webp'],
   ['spirit-summoner', 'death', 's', 2, 'src/assets/es2/production/heroes/spirit-summoner/idle-ready@3x.webp'],
   ['wizard', 'death', 'w', 4, 'src/assets/wizard.webp'],
   ['knight', 'death', 'e', 0, 'src/assets/knight.webp'],
@@ -329,6 +333,7 @@ const terminalPaths = [
   ['shadowblade', 'death', 's', 2, 'src/assets/es2/production/heroes/shadowblade/idle-ready@3x.webp'],
   ['wizard', 'death', 'ne', 7, 'src/assets/wizard.webp'],
   ['wizard', 'death', 's', 2, 'src/assets/wizard.webp'],
+  ['wizard', 'death', 'sw', 3, 'src/assets/wizard.webp'],
 ] as const
 
 function sha(file: Buffer) {

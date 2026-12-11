@@ -40,8 +40,10 @@ export type DashCanvasClip = CanvasFacingRegistration
 // Additional aim octants are opt-in only with verified complete artwork.
 const authoredBasicClips: readonly BasicCanvasClip[] = [
   { heroId: 'wizard', direction: northwest },
+  { heroId: 'spirit-summoner', direction: northwest },
   { heroId: 'wizard', direction: north },
   { heroId: 'spirit-summoner', direction: west },
+  { heroId: 'spirit-summoner', direction: north },
   { heroId: 'knight', direction: northwest },
   { heroId: 'wizard', direction: southwest },
   { heroId: 'spirit-summoner', direction: southwest },
@@ -253,6 +255,8 @@ const authoredTerminalClips: readonly TerminalCanvasClip[] = [
   { heroId: 'knight', pose: 'death', direction: southeast },
   { heroId: 'knight', pose: 'death', direction: northwest },
   { heroId: 'knight', pose: 'death', direction: north },
+  { heroId: 'knight', pose: 'death', direction: northeast },
+  { heroId: 'knight', pose: 'death', direction: southwest },
   { heroId: 'spirit-summoner', pose: 'death', direction: south },
   { heroId: 'wizard', pose: 'death', direction: west },
   { heroId: 'knight', pose: 'death', direction: east },
@@ -292,6 +296,7 @@ const authoredTerminalClips: readonly TerminalCanvasClip[] = [
   { heroId: 'shadowblade', pose: 'death', direction: south },
   { heroId: 'wizard', pose: 'death', direction: northeast },
   { heroId: 'wizard', pose: 'death', direction: south },
+  { heroId: 'wizard', pose: 'death', direction: southwest },
 ]
 
 export type NativeBasicObservation =
@@ -637,7 +642,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
   function preloadKnownBasicEncoding(heroId: HeroId): void {
     if (!import.meta.env.DEV || !io.preloadEncodedPage) return
     // Only measured authored clips borrow encoded storage, never decoded slots.
-    const directions = heroId === 'wizard' ? [southeast, east, west, north, northeast, northwest] : heroId === 'spirit-summoner' ? [east, southeast] : []
+    const directions = heroId === 'wizard' ? [southeast, east, west, north, northeast, northwest] : heroId === 'spirit-summoner' ? [east, southeast, north, northeast, northwest] : []
     for (const direction of directions) {
       const spec = basicInDirection(heroId, direction)
       if (!spec || warmBasicEncodings.has(spec)) continue

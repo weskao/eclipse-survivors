@@ -1,0 +1,127 @@
+{
+  "heroId": "knight",
+  "pose": "death",
+  "direction": 7,
+  "scale": 0.224,
+  "referenceSha256": "01dcd87d2f1ae74c6b17e58486178c67e58061e041cfc7103cb2ef731cfc98b2",
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "compactGrid": true,
+  "compactColumns": 2,
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/death-ne/sources/ne-death-open-original.png",
+      "sha256": "91de10179dff7e114a4115d6288fbe4718d2f72aa001afbb534082df763ab605"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/death-ne/sources/ne-death-settle-original.png",
+      "sha256": "628faf9bf2f39ca315885d0a9334928ecf81a0ea28b0d48bc3991a9ea0c82e87"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        656,
+        599
+      ],
+      "anchor": [
+        324,
+        555
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        656,
+        0,
+        656,
+        599
+      ],
+      "anchor": [
+        314,
+        556
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        656,
+        599
+      ],
+      "anchor": [
+        361,
+        541
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        599,
+        656,
+        600
+      ],
+      "anchor": [
+        338,
+        543
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        656,
+        0,
+        656,
+        599
+      ],
+      "anchor": [
+        331,
+        541
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        656,
+        599,
+        656,
+        600
+      ],
+      "anchor": [
+        337,
+        547
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        599,
+        656,
+        600
+      ],
+      "anchor": [
+        332,
+        540
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        656,
+        599,
+        656,
+        600
+      ],
+      "anchor": [
+        331,
+        540
+      ]
+    }
+  ]
+}
