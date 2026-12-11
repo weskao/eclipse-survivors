@@ -1,0 +1,179 @@
+{
+  "heroId": "knight",
+  "pose": "q",
+  "direction": 3,
+  "scale": 0.276,
+  "referenceSha256": "01dcd87d2f1ae74c6b17e58486178c67e58061e041cfc7103cb2ef731cfc98b2",
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "compactGrid": true,
+  "compactColumns": 2,
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/q-sw/sources/knight-sw-q-prep-0-5-with-exterior-alpha.png",
+      "sha256": "a92b2a80ecac0a85d695a138eb61e0a1ba4cafa8787a09b1b5cd5c618c0d370d"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/q-sw/sources/knight-sw-q-recovery-6-11-with-exterior-alpha.png",
+      "sha256": "c5873799555a6e81e3d1665604ba9cd056ff3f97df26520cdb8f38b9295cd429"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        520,
+        508
+      ],
+      "anchor": [
+        292.25,
+        486
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        520,
+        0,
+        512,
+        508
+      ],
+      "anchor": [
+        259.25,
+        481
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1032,
+        0,
+        520,
+        508
+      ],
+      "anchor": [
+        232.25,
+        481
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        508,
+        520,
+        532
+      ],
+      "anchor": [
+        293,
+        487
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        520,
+        508,
+        512,
+        532
+      ],
+      "anchor": [
+        260,
+        485
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        1032,
+        508,
+        520,
+        532
+      ],
+      "anchor": [
+        232.75,
+        486
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        520,
+        508
+      ],
+      "anchor": [
+        273.25,
+        490
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        520,
+        0,
+        512,
+        508
+      ],
+      "anchor": [
+        255.75,
+        490
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        1032,
+        0,
+        520,
+        508
+      ],
+      "anchor": [
+        244.5,
+        490
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        508,
+        520,
+        532
+      ],
+      "anchor": [
+        281.25,
+        507
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        520,
+        508,
+        512,
+        532
+      ],
+      "anchor": [
+        255.75,
+        508
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        1032,
+        508,
+        520,
+        532
+      ],
+      "anchor": [
+        240.5,
+        508
+      ]
+    }
+  ]
+}

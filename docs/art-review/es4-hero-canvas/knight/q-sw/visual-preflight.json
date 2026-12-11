@@ -1,0 +1,235 @@
+{
+  "canonicalBattleArtSHA256": "01dcd87d2f1ae74c6b17e58486178c67e58061e041cfc7103cb2ef731cfc98b2",
+  "scale": 0.276,
+  "activationOrdinal": 0,
+  "frames": [
+    {
+      "ordinal": 0,
+      "raw": "knight-sw-q-prep-0-5-original.png",
+      "rawSHA256": "73502b2b6c189eb074ca506401e0fd7adcf7cf789ac027a07a5846d2bd69293b",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        0,
+        0,
+        520,
+        508
+      ],
+      "anchor": [
+        292.25,
+        486
+      ],
+      "minSafeGap": 15,
+      "heelMidpoint": 292.25
+    },
+    {
+      "ordinal": 1,
+      "raw": "knight-sw-q-prep-0-5-original.png",
+      "rawSHA256": "73502b2b6c189eb074ca506401e0fd7adcf7cf789ac027a07a5846d2bd69293b",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        520,
+        0,
+        512,
+        508
+      ],
+      "anchor": [
+        259.25,
+        481
+      ],
+      "minSafeGap": 27,
+      "heelMidpoint": 259.25
+    },
+    {
+      "ordinal": 2,
+      "raw": "knight-sw-q-prep-0-5-original.png",
+      "rawSHA256": "73502b2b6c189eb074ca506401e0fd7adcf7cf789ac027a07a5846d2bd69293b",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        1032,
+        0,
+        520,
+        508
+      ],
+      "anchor": [
+        232.25,
+        481
+      ],
+      "minSafeGap": 18,
+      "heelMidpoint": 232.25
+    },
+    {
+      "ordinal": 3,
+      "raw": "knight-sw-q-prep-0-5-original.png",
+      "rawSHA256": "73502b2b6c189eb074ca506401e0fd7adcf7cf789ac027a07a5846d2bd69293b",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        0,
+        508,
+        520,
+        532
+      ],
+      "anchor": [
+        293,
+        487
+      ],
+      "minSafeGap": 31,
+      "heelMidpoint": 293
+    },
+    {
+      "ordinal": 4,
+      "raw": "knight-sw-q-prep-0-5-original.png",
+      "rawSHA256": "73502b2b6c189eb074ca506401e0fd7adcf7cf789ac027a07a5846d2bd69293b",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        520,
+        508,
+        512,
+        532
+      ],
+      "anchor": [
+        260,
+        485
+      ],
+      "minSafeGap": 36,
+      "heelMidpoint": 260
+    },
+    {
+      "ordinal": 5,
+      "raw": "knight-sw-q-prep-0-5-original.png",
+      "rawSHA256": "73502b2b6c189eb074ca506401e0fd7adcf7cf789ac027a07a5846d2bd69293b",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        1032,
+        508,
+        520,
+        532
+      ],
+      "anchor": [
+        232.75,
+        486
+      ],
+      "minSafeGap": 20,
+      "heelMidpoint": 232.75
+    },
+    {
+      "ordinal": 6,
+      "raw": "knight-sw-q-recovery-6-11-original.png",
+      "rawSHA256": "92a28122ea52a239b2a9229672e00f7398a1c6bb255c6de96a803d9a0f7b8647",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        0,
+        0,
+        520,
+        508
+      ],
+      "anchor": [
+        273.25,
+        490
+      ],
+      "minSafeGap": 18,
+      "heelMidpoint": 273.25
+    },
+    {
+      "ordinal": 7,
+      "raw": "knight-sw-q-recovery-6-11-original.png",
+      "rawSHA256": "92a28122ea52a239b2a9229672e00f7398a1c6bb255c6de96a803d9a0f7b8647",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        520,
+        0,
+        512,
+        508
+      ],
+      "anchor": [
+        255.75,
+        490
+      ],
+      "minSafeGap": 18,
+      "heelMidpoint": 255.75
+    },
+    {
+      "ordinal": 8,
+      "raw": "knight-sw-q-recovery-6-11-original.png",
+      "rawSHA256": "92a28122ea52a239b2a9229672e00f7398a1c6bb255c6de96a803d9a0f7b8647",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        1032,
+        0,
+        520,
+        508
+      ],
+      "anchor": [
+        244.5,
+        490
+      ],
+      "minSafeGap": 8,
+      "heelMidpoint": 244.5
+    },
+    {
+      "ordinal": 9,
+      "raw": "knight-sw-q-recovery-6-11-original.png",
+      "rawSHA256": "92a28122ea52a239b2a9229672e00f7398a1c6bb255c6de96a803d9a0f7b8647",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        0,
+        508,
+        520,
+        532
+      ],
+      "anchor": [
+        281.25,
+        507
+      ],
+      "minSafeGap": 16,
+      "heelMidpoint": 281.25
+    },
+    {
+      "ordinal": 10,
+      "raw": "knight-sw-q-recovery-6-11-original.png",
+      "rawSHA256": "92a28122ea52a239b2a9229672e00f7398a1c6bb255c6de96a803d9a0f7b8647",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        520,
+        508,
+        512,
+        532
+      ],
+      "anchor": [
+        255.75,
+        508
+      ],
+      "minSafeGap": 13,
+      "heelMidpoint": 255.75
+    },
+    {
+      "ordinal": 11,
+      "raw": "knight-sw-q-recovery-6-11-original.png",
+      "rawSHA256": "92a28122ea52a239b2a9229672e00f7398a1c6bb255c6de96a803d9a0f7b8647",
+      "exteriorTransparentPadding": 8,
+      "rgbaPreserved": true,
+      "sourceCell": [
+        1032,
+        508,
+        520,
+        532
+      ],
+      "anchor": [
+        240.5,
+        508
+      ],
+      "minSafeGap": 11,
+      "heelMidpoint": 240.5
+    }
+  ]
+}
