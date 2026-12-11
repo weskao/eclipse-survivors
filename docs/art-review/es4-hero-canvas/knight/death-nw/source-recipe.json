@@ -1,0 +1,127 @@
+{
+  "heroId": "knight",
+  "pose": "death",
+  "direction": 5,
+  "scale": 0.221,
+  "referenceSha256": "01dcd87d2f1ae74c6b17e58486178c67e58061e041cfc7103cb2ef731cfc98b2",
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "compactGrid": true,
+  "compactColumns": 2,
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/death-nw/sources/nw-death-open-original.png",
+      "sha256": "57e2962f0ecdabdd68e417593ce5d7ba53cc4ce8bc4fa6a5e5c6ffcf753bbc1a"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/death-nw/sources/nw-death-settle-original.png",
+      "sha256": "15a909855bba0c7505574182ed28c82da2b0c6b35110353d2dcd610f38cdcf0d"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        632,
+        623
+      ],
+      "anchor": [
+        260,
+        599
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        632,
+        0,
+        631,
+        623
+      ],
+      "anchor": [
+        278,
+        604
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        632,
+        623
+      ],
+      "anchor": [
+        266,
+        578
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        623,
+        632,
+        623
+      ],
+      "anchor": [
+        285,
+        574
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        632,
+        0,
+        631,
+        623
+      ],
+      "anchor": [
+        266,
+        578
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        623,
+        632,
+        623
+      ],
+      "anchor": [
+        268,
+        571
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        632,
+        623,
+        631,
+        623
+      ],
+      "anchor": [
+        304,
+        573
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        632,
+        623,
+        631,
+        623
+      ],
+      "anchor": [
+        278,
+        572
+      ]
+    }
+  ]
+}

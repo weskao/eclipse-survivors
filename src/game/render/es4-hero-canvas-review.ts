@@ -251,6 +251,7 @@ export type TerminalCanvasClip = { readonly heroId: HeroId; readonly pose: Termi
 const authoredTerminalClips: readonly TerminalCanvasClip[] = [
   { heroId: 'knight', pose: 'death', direction: west },
   { heroId: 'knight', pose: 'death', direction: southeast },
+  { heroId: 'knight', pose: 'death', direction: northwest },
   { heroId: 'spirit-summoner', pose: 'death', direction: south },
   { heroId: 'wizard', pose: 'death', direction: west },
   { heroId: 'knight', pose: 'death', direction: east },
