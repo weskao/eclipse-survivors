@@ -111,7 +111,7 @@ Requirements: **Node.js 24** and **pnpm**. The pnpm version is pinned by the `pa
 To start playing locally with one command from the repository root:
 
 ```sh
-make dev             # installs dependencies when needed and opens the game in your browser
+make dev             # installs dependencies when needed and opens the ES5 playtest in your browser
 make dev PORT=5174   # use a different preferred local port
 make help            # see all available shortcuts
 ```
@@ -171,7 +171,7 @@ No open-source license has been granted for this repository. All rights are rese
 The tracked `.env` sets `VITE_ES4_HALL=1` for every Vite mode on this ES4 feature branch, including production builds and CI. No command prefix is required. Set it to `0` in `.env.local` (ignored by Git) or `.env` for the original five research nodes and V3 progression. Restart the dev server or rebuild after changing it. Never store secrets in the tracked `.env`.
 
 ```sh
-make dev             # ES4 preview
+pnpm dev             # ES4 preview
 make dev-unlocked    # actual ES4 purchase and combat, disposable V4 guest save
 make phone-unlocked  # same on LAN/mobile
 make build           # production build with ES4 preview

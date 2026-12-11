@@ -7,7 +7,7 @@ PORT ?= 5173
 # Vite loads the tracked .env in every mode (dev, test and production build).
 # Do not export or hardcode VITE_ES4_HALL here; Vite also honors local/mode overrides.
 
-# Like Skyline Rush, desktop dev runs against disposable Auth/Firestore emulators.
+# Desktop emulator targets run against disposable Auth/Firestore projects.
 # Distinct demo projects and ports prevent accidental reuse of Skyline Rush or live data.
 JAVA21_HOME := $(shell /usr/libexec/java_home -v 21+ 2>/dev/null)
 WITH_EMULATORS := $(if $(JAVA21_HOME),PATH="$(JAVA21_HOME)/bin:$$PATH" )VITE_ES2_FIREBASE_EMULATOR=1 $(PNPM) dlx firebase-tools@15.34.1 emulators:exec --only auth,firestore
@@ -17,14 +17,14 @@ WITH_EMULATORS := $(if $(JAVA21_HOME),PATH="$(JAVA21_HOME)/bin:$$PATH" )VITE_ES2
 EMULATORS_UP = $(shell lsof -nPt -iTCP:9199 -sTCP:LISTEN >/dev/null && lsof -nPt -iTCP:8180 -sTCP:LISTEN >/dev/null && echo 1)
 DEV_RUN = $(if $(EMULATORS_UP),VITE_ES2_FIREBASE_EMULATOR=1 sh -c,$(WITH_EMULATORS) --project $(1))
 
-# embers=N pins the Twilight Embers (暮光餘燼) wallet on every page load: make dev embers=5000.
+# embers=N overrides the local Twilight Embers (暮光餘燼) balance for supported playtests.
 # Applied only by the Vite dev server (vite.config.ts devEmbers); builds never include it.
 # Dev-server targets only: Vite inlines any exported VITE_* var into a build's import.meta.env.
 ifdef embers
 dev dev-rig dev-pixi dev-unlocked phone phone-unlocked phone-rig: export VITE_ES2_EMBERS := $(embers)
 endif
 
-.PHONY: setup dev dev-es5 dev-rig dev-pixi dev-art dev-result dev-hero-skills dev-unlocked test-unlocked phone phone-unlocked phone-rig build preview run test typecheck check-release verify deploy deploy-pages deploy-netlify brand-icons help
+.PHONY: setup dev dev-rig dev-pixi dev-art dev-result dev-hero-skills dev-unlocked test-unlocked phone phone-unlocked phone-rig build preview run test typecheck check-release verify deploy deploy-pages deploy-netlify brand-icons help
 
 # Install the exact locked dependencies on first use or after a manifest/lockfile change.
 node_modules: package.json pnpm-lock.yaml
@@ -33,10 +33,7 @@ node_modules: package.json pnpm-lock.yaml
 
 setup: node_modules ## Install dependencies from pnpm-lock.yaml
 
-dev: node_modules ## Start the game at localhost (auto-opens your browser; next free port if taken); PORT=5174, embers=N to override
-	$(call DEV_RUN,demo-eclipse-survivors) '$(PNPM) dev --host localhost --port $(PORT) --bypass-lock --open'
-
-dev-es5: node_modules ## Open the isolated ES5 playtest in your browser; PORT=5174 to override
+dev: node_modules ## Open the isolated ES5 playtest in your browser; PORT=5174 or embers=N to override
 	$(PNPM) dev:es5 --host localhost --port $(PORT) --bypass-lock --open
 
 dev-rig: node_modules ## Start DEV Battle rig QA for heroes, bosses and enemies; supports PORT and embers overrides
@@ -135,4 +132,4 @@ brand-icons: ## Regenerate all platform icons
 	uv run --no-project --with Pillow==11.1.0 python -c 'import runpy; from pathlib import Path; runpy.run_path("scripts/export-brand-assets.py")["render_install_icons"](Path("assets"))'
 
 help: ## List available commands
-	@awk -F':.*## ' '/^[a-z0-9-]+:.*## /{printf "  %-16s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@awk -F':.*## ' '/^[a-z-]+:.*## /{printf "  %-16s %s\n", $$1, $$2}' $(MAKEFILE_LIST)

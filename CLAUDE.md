@@ -27,7 +27,7 @@ This is a strict allowlist. Do not merge any other branch directly into ES4, inc
 Use the single Vite flag `VITE_ES4_HALL` (`1` enables, `0` disables). The tracked root `.env` and `.env.example` default to `1` on this ES4 branch. Vite loads `.env` natively for development, tests, CI and production; do not hardcode/export the flag in Makefile or release workflows. Keep secrets out of tracked `.env`; use ignored `.env.local` or `.env.<mode>.local` for local overrides. The composition policy is `src/game/content/meta/hall-feature.ts`: UI entry, V3/V4 store selection, run snapshot, commands and new treasure controls all use it. Do not read this env variable anywhere else or add per-frame/skill flag branches. Disabled mode renders only the five original research nodes, keeps legacy progression and never installs an ES4 run snapshot or allows ES4 transactions. Enabled production builds expose preview only until approved release; actual purchases/effects are isolated to existing unlocked DEV mode, with the wallet adapter disabled even under the emulator. No test funds enter a real save. When ES4 is permanently released, remove the flag, preview/legacy routing and the temporary policy after verifying the V4 migration, cloud safety and rollback plan. Preserve the normal ES2 unlock DEV guard and legacy research.
 
 ```sh
-make dev            # ES4 preview
+pnpm dev            # ES4 preview
 make dev-unlocked   # ES4 isolated purchase/combat
 make phone-unlocked # ES4 mobile playtest
 make build          # production build with ES4 preview

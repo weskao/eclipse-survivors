@@ -1,7 +1,7 @@
 # ES5 local chapter campaign
 
-Run `make dev-es5` from the repository root to open the ES5 menu in your
-browser. The target uses the `pnpm dev:es5` launcher. The **Campaign** section
+Run `make dev` from the repository root to open the ES5 menu in your
+browser. The **Campaign** section
 is separate from the unrestricted Chapter III/IV sandboxes and from the
 existing Chapter I classic and Chapter II Advanced Trials lists.
 
@@ -39,7 +39,7 @@ use a still pose of the same battle rig and do not start a render loop.
 
 ### Unlocked dossier preview
 
-Run `make dev-unlocked` (or `make test-unlocked` / `make phone-unlocked`), then open **Monster Encyclopedia (魔物圖鑑)**. All 12 dossiers show their canonical portraits, base stats and skills. Preview access leaves defeat counts and chapter progression intact. To preview dossiers in `pnpm dev:es5`, run `VITE_ES5_ARCHIVE_PREVIEW=1 pnpm dev:es5`.
+Run `make dev-unlocked` (or `make test-unlocked` / `make phone-unlocked`), then open **Monster Encyclopedia (魔物圖鑑)**. All 12 dossiers show their canonical portraits, base stats and skills. Preview access leaves defeat counts and chapter progression intact. To preview dossiers in the ES5 menu, run `VITE_ES5_ARCHIVE_PREVIEW=1 make dev`.
 
 ### Chapter boss attack Foley
 

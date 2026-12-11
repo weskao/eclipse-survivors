@@ -11,7 +11,7 @@ paths:
 
 Mechanism (keep every link intact):
 
-- The unlocked Makefile tasks and the single `pnpm dev:es5` launcher set `VITE_ES2_UNLOCKED=1`. `make dev`, `make build` and `make deploy` never do; `tests/makefile.test.ts` pins this.
+- The unlocked Makefile tasks and the `pnpm dev:es5` launcher called by `make dev` set `VITE_ES2_UNLOCKED=1`. The ordinary `pnpm dev` entry, `make build` and `make deploy` stay locked with default settings.
 - `src/game/engine.ts` enables the playtest only when `import.meta.env.DEV && import.meta.env.VITE_ES2_UNLOCKED === '1'`. A production build with the variable set stays locked.
 - Unlocked profile and meta state come from `createUnlockedPlaytest*Storage()` in `src/game/content/meta/dev-unlocked.ts`: disposable in-memory saves, never the account-scoped storage.
 - `src/cloud/cloud-runtime.ts`: with the emulator, an unlocked run uses its own demo project (`demo-eclipse-survivors-unlocked`); without it, a DEV unlocked run is `auth-only`, never `live`.
@@ -20,7 +20,7 @@ Forbidden replacements: an unlock check without `import.meta.env.DEV`, URL/query
 
 New unlockable content (hero, cosmetic, research, achievement, mode) must also be reachable in the unlocked playtest: extend `dev-unlocked.ts` in the same change.
 
-After changing the unlock path, the Makefile targets or the cloud runtime: run `pnpm test`, then check a normal `make dev` still starts locked and `pnpm build && pnpm check-release` passes.
+After changing the unlock path, the Makefile targets or the cloud runtime, run `pnpm test`, check the intended entry's unlock behavior, and run `pnpm build && pnpm check-release`.
 
 Security boundary: progress is client-side storage plus the cloud wallet; the DEV guard is a guardrail, not purchase enforcement.
 

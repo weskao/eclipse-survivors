@@ -8,19 +8,19 @@ const make = (...args: string[]) =>
   execFileSync('make', ['--no-print-directory', '-n', ...args], { cwd, encoding: 'utf8' })
 
 describe('Makefile development and release shortcuts', () => {
-  it('starts a real unlocked Vite playtest instead of the normal server', () => {
+  it('starts the unlocked Firebase emulator playtest through its own targets', () => {
     expect(make('dev-unlocked')).toContain('VITE_ES2_UNLOCKED=1')
     expect(make('dev-unlocked')).toContain('pnpm dev')
     expect(make('test-unlocked')).toContain('VITE_ES2_UNLOCKED=1')
-    expect(make('dev')).not.toContain('VITE_ES2_UNLOCKED=1')
   })
 
-  it('opens the integrated ES5 playtest on the requested port', () => {
-    const command = make('dev-es5', 'PORT=5174', 'PNPM=preview-pnpm')
+  it('opens the integrated ES5 playtest from make dev and the default goal', () => {
+    const command = make('dev', 'PORT=5174', 'PNPM=preview-pnpm')
     expect(command).toContain('preview-pnpm dev:es5 --host localhost --port 5174 --bypass-lock --open')
     expect(command).not.toMatch(/emulators:exec|VITE_ES2_FIREBASE_EMULATOR=1/)
-    for (const target of ['dev', 'build', 'deploy']) {
-      expect(make(target)).not.toContain('dev:es5')
+    expect(make('PORT=5174', 'PNPM=preview-pnpm')).toBe(command)
+    for (const target of ['dev-unlocked', 'build', 'deploy']) {
+      expect(make(target)).not.toMatch(/dev:es5|VITE_ES5_INTEGRATED/)
     }
   })
 
