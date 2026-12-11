@@ -1,0 +1,268 @@
+{
+  "version": 1,
+  "status": "QA_PENDING",
+  "heroId": "spirit-summoner",
+  "pose": "death",
+  "direction": 7,
+  "scale": 0.25,
+  "canonicalBattleArtSHA256": "97fc013924c35f5a7157f0cf1cf3b6ecf6f0340fa4e2063e63de4354a7727e7c",
+  "decodedRGBABytes": 8958932,
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "pages": [
+    {
+      "file": "page-0.webp",
+      "width": 1019,
+      "height": 1087,
+      "sha256": "da4cf1119ab00dc64f2cf481a9d11c1a586324738015fb485b277bb7bd80f670"
+    },
+    {
+      "file": "page-1.webp",
+      "width": 1068,
+      "height": 1060,
+      "sha256": "c93de69c77719b51d911ae2ff5d2ae2039f78fab3c464b3fbd35e568ad680d1d"
+    }
+  ],
+  "frames": [
+    {
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        495,
+        541
+      ],
+      "anchor": [
+        347,
+        538
+      ],
+      "provenance": {
+        "sourceFile": "ne-death-opening-original.png",
+        "sourceSHA256": "7ecc4c6a581d5a9c47e9dee2cc5ef23456e5641b5470128fb7fb9402c104734b",
+        "sourceCell": [
+          0,
+          0,
+          656,
+          599
+        ],
+        "sourceCrop": [
+          84,
+          17,
+          495,
+          541
+        ],
+        "paintedSHA256": "1d29239aeb8d914c8682649bd1984422baad4f307b3951c34e757c2e4df4662f"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        499,
+        2,
+        480,
+        536
+      ],
+      "anchor": [
+        341,
+        533
+      ],
+      "provenance": {
+        "sourceFile": "ne-death-opening-original.png",
+        "sourceSHA256": "7ecc4c6a581d5a9c47e9dee2cc5ef23456e5641b5470128fb7fb9402c104734b",
+        "sourceCell": [
+          656,
+          0,
+          656,
+          599
+        ],
+        "sourceCrop": [
+          711,
+          26,
+          480,
+          536
+        ],
+        "paintedSHA256": "c92f998e8e17b285a37667fcbb841561d62382340c46830ff8a2f905fed5bb1c"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        2,
+        545,
+        519,
+        540
+      ],
+      "anchor": [
+        367,
+        536
+      ],
+      "provenance": {
+        "sourceFile": "ne-death-settle-original.png",
+        "sourceSHA256": "2727317657d9e5ae0d9ab1950c1ac70d4ecba83cda17b81e0d43263df6c04135",
+        "sourceCell": [
+          0,
+          0,
+          656,
+          599
+        ],
+        "sourceCrop": [
+          61,
+          15,
+          519,
+          540
+        ],
+        "paintedSHA256": "9b9dcffe4c15bbf74bcec5d8de1c85eb4cf00bf1c97c4c85c4ba32fec8a20b7e"
+      }
+    },
+    {
+      "page": 0,
+      "rect": [
+        523,
+        545,
+        494,
+        513
+      ],
+      "anchor": [
+        358,
+        505
+      ],
+      "provenance": {
+        "sourceFile": "ne-death-opening-original.png",
+        "sourceSHA256": "7ecc4c6a581d5a9c47e9dee2cc5ef23456e5641b5470128fb7fb9402c104734b",
+        "sourceCell": [
+          0,
+          599,
+          656,
+          600
+        ],
+        "sourceCrop": [
+          70,
+          630,
+          494,
+          513
+        ],
+        "paintedSHA256": "7e3ce85b3ec514774eba47a93e41501f4639335aa89be3c3158ce7f22fca8b40"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        2,
+        496,
+        505
+      ],
+      "anchor": [
+        338,
+        499
+      ],
+      "provenance": {
+        "sourceFile": "ne-death-opening-original.png",
+        "sourceSHA256": "7ecc4c6a581d5a9c47e9dee2cc5ef23456e5641b5470128fb7fb9402c104734b",
+        "sourceCell": [
+          656,
+          599,
+          656,
+          600
+        ],
+        "sourceCrop": [
+          709,
+          635,
+          496,
+          505
+        ],
+        "paintedSHA256": "74dde5e4aa5aad9c01d70ae06ea0ecf13098d87a8b75ddf29bd69df52231e78d"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        500,
+        2,
+        494,
+        530
+      ],
+      "anchor": [
+        348,
+        525
+      ],
+      "provenance": {
+        "sourceFile": "ne-death-settle-original.png",
+        "sourceSHA256": "2727317657d9e5ae0d9ab1950c1ac70d4ecba83cda17b81e0d43263df6c04135",
+        "sourceCell": [
+          656,
+          0,
+          656,
+          599
+        ],
+        "sourceCrop": [
+          699,
+          26,
+          494,
+          530
+        ],
+        "paintedSHA256": "e6d0e96652068045d6939a4c28bf5555a310ab006e1646da78cccbd5491bdd35"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        2,
+        534,
+        522,
+        524
+      ],
+      "anchor": [
+        383,
+        519
+      ],
+      "provenance": {
+        "sourceFile": "ne-death-settle-original.png",
+        "sourceSHA256": "2727317657d9e5ae0d9ab1950c1ac70d4ecba83cda17b81e0d43263df6c04135",
+        "sourceCell": [
+          0,
+          599,
+          656,
+          600
+        ],
+        "sourceCrop": [
+          40,
+          628,
+          522,
+          524
+        ],
+        "paintedSHA256": "17b796dfcf5fcfb7703ccc781649c94c333dd6f6f16cf3369b61096c3fc10bf3"
+      }
+    },
+    {
+      "page": 1,
+      "rect": [
+        526,
+        534,
+        540,
+        522
+      ],
+      "anchor": [
+        383,
+        518
+      ],
+      "provenance": {
+        "sourceFile": "ne-death-settle-original.png",
+        "sourceSHA256": "2727317657d9e5ae0d9ab1950c1ac70d4ecba83cda17b81e0d43263df6c04135",
+        "sourceCell": [
+          656,
+          599,
+          656,
+          600
+        ],
+        "sourceCrop": [
+          660,
+          631,
+          540,
+          522
+        ],
+        "paintedSHA256": "3e74a1aad0ea10c55ec2cd7e6f8099795f0091de9cd29e99170b2df8b4579f7d"
+      }
+    }
+  ]
+}

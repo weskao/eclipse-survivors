@@ -295,6 +295,8 @@ const authoredTerminalClips: readonly TerminalCanvasClip[] = [
   { heroId: 'ranger', pose: 'death', direction: west },
   { heroId: 'wizard', pose: 'death', direction: southeast },
   { heroId: 'spirit-summoner', pose: 'death', direction: southeast },
+  { heroId: 'spirit-summoner', pose: 'death', direction: northwest },
+  { heroId: 'spirit-summoner', pose: 'death', direction: northeast },
   { heroId: 'spirit-summoner', pose: 'death', direction: north },
   { heroId: 'spirit-summoner', pose: 'death', direction: west },
   { heroId: 'spirit-summoner', pose: 'death', direction: southwest },
