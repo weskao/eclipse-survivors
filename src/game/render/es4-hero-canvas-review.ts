@@ -632,7 +632,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
   function preloadKnownBasicEncoding(heroId: HeroId): void {
     if (!import.meta.env.DEV || !io.preloadEncodedPage) return
     // Only measured authored clips borrow encoded storage, never decoded slots.
-    const directions = heroId === 'wizard' ? [southeast, east, west] : heroId === 'spirit-summoner' ? [east, southeast] : []
+    const directions = heroId === 'wizard' ? [southeast, east, west, north, northeast] : heroId === 'spirit-summoner' ? [east, southeast] : []
     for (const direction of directions) {
       const spec = basicInDirection(heroId, direction)
       if (!spec || warmBasicEncodings.has(spec)) continue
