@@ -1,0 +1,184 @@
+{
+  "sourceSHA256": "a06600eb2e51aaaa29d60d6f9d19caec66268e12c031cb44e46366b038433fac",
+  "size": [
+    1774,
+    887
+  ],
+  "alpha": [
+    0,
+    255
+  ],
+  "frames": [
+    {
+      "frame": 0,
+      "alphaBox": [
+        98,
+        12,
+        384,
+        430
+      ],
+      "safeMargin": 12,
+      "majorComponents": 1,
+      "area": 83272,
+      "bootBand": [
+        168,
+        199
+      ],
+      "rgbaSHA256": "db9427ea9924348c1e489a3e3986a0a0db487d3f36d0ae3c93be7cf089b20694",
+      "groundAnchor": [
+        183.5,
+        430
+      ]
+    },
+    {
+      "frame": 1,
+      "alphaBox": [
+        98,
+        12,
+        388,
+        430
+      ],
+      "safeMargin": 12,
+      "majorComponents": 1,
+      "area": 84217,
+      "bootBand": [
+        169,
+        199
+      ],
+      "rgbaSHA256": "0496f7b6434bf0eea160fc322d761bed0395364ad425c9d8691ebbac9e0c3c87",
+      "groundAnchor": [
+        184,
+        430
+      ]
+    },
+    {
+      "frame": 2,
+      "alphaBox": [
+        100,
+        12,
+        393,
+        430
+      ],
+      "safeMargin": 12,
+      "majorComponents": 1,
+      "area": 86283,
+      "bootBand": [
+        168,
+        198
+      ],
+      "rgbaSHA256": "63d2900b2461dfdf25a7241cd92abb3558afcb2b3153c2f192b37dc26ca48ac9",
+      "groundAnchor": [
+        183,
+        430
+      ]
+    },
+    {
+      "frame": 3,
+      "alphaBox": [
+        101,
+        12,
+        403,
+        430
+      ],
+      "safeMargin": 12,
+      "majorComponents": 1,
+      "area": 89216,
+      "bootBand": [
+        169,
+        200
+      ],
+      "rgbaSHA256": "af7a89d0666e947956dc840dbc1d09022546c2163192ab7602372963010be5a4",
+      "groundAnchor": [
+        184.5,
+        430
+      ]
+    },
+    {
+      "frame": 4,
+      "alphaBox": [
+        101,
+        12,
+        400,
+        431
+      ],
+      "safeMargin": 12,
+      "majorComponents": 1,
+      "area": 89399,
+      "bootBand": [
+        168,
+        199
+      ],
+      "rgbaSHA256": "2be10c0aabba9372d0d913421ca9522bafdd687e34c3fda4694d5d07a1ba5907",
+      "groundAnchor": [
+        183.5,
+        431
+      ]
+    },
+    {
+      "frame": 5,
+      "alphaBox": [
+        100,
+        13,
+        391,
+        431
+      ],
+      "safeMargin": 13,
+      "majorComponents": 1,
+      "area": 84971,
+      "bootBand": [
+        168,
+        199
+      ],
+      "rgbaSHA256": "51cca8b37b4463775a837e9c9195063d6f5afaba0633b199927c77463f9bb99b",
+      "groundAnchor": [
+        183.5,
+        431
+      ]
+    },
+    {
+      "frame": 6,
+      "alphaBox": [
+        100,
+        13,
+        387,
+        431
+      ],
+      "safeMargin": 13,
+      "majorComponents": 1,
+      "area": 83259,
+      "bootBand": [
+        168,
+        199
+      ],
+      "rgbaSHA256": "63185652d659c97b2247f1f239e8f08d7bcb69d94e6f1012bd63f0e97fbf6fcd",
+      "groundAnchor": [
+        183.5,
+        431
+      ]
+    },
+    {
+      "frame": 7,
+      "alphaBox": [
+        98,
+        13,
+        383,
+        431
+      ],
+      "safeMargin": 13,
+      "majorComponents": 1,
+      "area": 82493,
+      "bootBand": [
+        169,
+        200
+      ],
+      "rgbaSHA256": "51ca250ab425e3065c96f66f2c8815a9566100a7bd5202cffb9a3c758cc1af48",
+      "groundAnchor": [
+        184.5,
+        431
+      ]
+    }
+  ],
+  "canonicalBattleArtSHA256": "97fc013924c35f5a7157f0cf1cf3b6ecf6f0340fa4e2063e63de4354a7727e7c",
+  "scale": 0.322,
+  "sourceFile": "docs/art-review/es4-hero-canvas/spirit-summoner/idle-sw/sources/summoner-sw-idle-original.png"
+}

@@ -133,6 +133,7 @@ const authoredDashClips: readonly DashCanvasClip[] = fullHeroRoster.flatMap(hero
 const authoredIdleClips: readonly CanvasFacingRegistration[] = [
   { heroId: 'spirit-summoner', direction: west },
   { heroId: 'spirit-summoner', direction: northwest },
+  { heroId: 'spirit-summoner', direction: southwest },
   { heroId: 'wizard', direction: northwest },
   { heroId: 'wizard', direction: southwest },
   { heroId: 'shadowblade', direction: northwest },
