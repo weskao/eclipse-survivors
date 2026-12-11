@@ -18,6 +18,34 @@ const dossierStills = import.meta.glob('../../../assets/es2/production/skills/en
 const dossierStill = (stem: string): string | undefined =>
   dossierStills[`../../../assets/es2/production/skills/enemy-dossier/${stem}@3x.webp`]
 describe('complete discovery-gated archive', () => {
+  it('switches between monster and boss collections with separate discovery counts', async () => {
+    const profile = emptyProfile()
+    profile.discoveredMonsters = { slime: 7, boss: 3, 'eclipse-devourer': 2 }
+    const wrapper = mount(Es2Archive, { attachTo: document.body, props: { view: 'monsters', hero: 'knight', profile } })
+    try {
+      const monsters = wrapper.get('[data-monster-category="enemies"]')
+      const bosses = wrapper.get('[data-monster-category="bosses"]')
+      const enemySection = wrapper.get('[data-monster-collection="enemies"]')
+      const bossSection = wrapper.get('[data-monster-collection="bosses"]')
+      const bossIds = ['boss', 'abyss-monarch', 'frost-sovereign', 'infernal-titan', 'eclipse-seraph', ...ES5_CHAPTER_BOSS_IDS]
+      expect(bossSection.findAll('[data-monster-entry]').map(card => card.attributes('data-monster-entry')).sort()).toEqual(bossIds.sort())
+      expect(enemySection.findAll('[data-monster-entry]')).toHaveLength(MONSTER_IDS.length - bossIds.length)
+      expect(monsters.text()).toContain('1 / ' + (MONSTER_IDS.length - bossIds.length))
+      expect(bosses.text()).toContain('2 / ' + bossIds.length)
+      expect(enemySection.isVisible()).toBe(true)
+      expect(bossSection.isVisible()).toBe(false)
+      await bosses.trigger('click')
+      expect(bosses.attributes('aria-pressed')).toBe('true')
+      expect(monsters.attributes('aria-pressed')).toBe('false')
+      expect(enemySection.isVisible()).toBe(false)
+      expect(bossSection.isVisible()).toBe(true)
+      expect(bossSection.get('[data-monster-entry="celestial-archon"]').classes()).toContain('es2-locked')
+      await monsters.trigger('click')
+      expect(enemySection.isVisible()).toBe(true)
+      expect(bossSection.isVisible()).toBe(false)
+    } finally { wrapper.unmount() }
+  })
+
   it('registers every combat identity and hides undiscovered artwork and details', () => {
     const profile = emptyProfile()
     expect(encyclopedia(profile).monsters.map(x => x.id)).toEqual(MONSTER_IDS)

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { t } from '../../../i18n'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { resolveHeroActiveArt, skillImageSrc } from '../../../game/ui-art'
 import { getHeroActiveDefinition } from '../../../game/content/heroes/classic-active'
 import { RELICS, RELIC_RARITY_LABELS } from '../../../game/content/relics/catalog'
@@ -17,7 +17,7 @@ import { ACTIVE_HERO_IDS } from '../hero-roster/active-presentation'
 import { encyclopedia } from '../../../meta/compendium'
 import type { Profile, PermanentUpgrade, CosmeticId } from '../../../meta/types'
 import type { HeroId, JobId } from '../../../game/types'
-import { isChapterBoss, isEvolvedMonster, isFactionMonster } from '../../../game/monster-catalog'
+import { isChapterBoss, isEnemyMonster, isEvolvedMonster, isFactionMonster } from '../../../game/monster-catalog'
 import ProgressionPanel from '../progression/ProgressionPanel.vue'
 import { createMetaState, type MetaState } from '../../../game/content/meta/state'
 import type { MenuView, RelicEntry } from './model'
@@ -50,6 +50,15 @@ const monsterEntries = computed(() => {
     return { ...mob, preview, available: mob.count > 0 || preview }
   })
 })
+const monsterCategories = [
+  { id: 'enemies', label: '魔物', icon: '✦' },
+  { id: 'bosses', label: '首領', icon: '♛' },
+] as const
+const monsterCategory = ref<(typeof monsterCategories)[number]['id']>('enemies')
+const monsterCollections = computed(() => monsterCategories.map(category => {
+  const cards = monsterEntries.value.filter(mob => isEnemyMonster(mob.id) === (category.id === 'enemies'))
+  return { ...category, cards, discovered: cards.filter(mob => mob.count > 0).length }
+}))
 // The vault is an encyclopedia, not the transient combat inventory. A ready
 // account's settled discoveries are authoritative; legacy hosts without a
 // meta store may still supply their current run's owned entries.
@@ -156,25 +165,43 @@ const achievementArt: Record<string, string> = {
       <h2 id="es2ArchiveHeading">{{ t(title[view]) }}</h2>
       <p v-if="view === 'progression' && metaStatus" class="es2-archive-page-caption">{{ t('研究、裝備與祝福只在下一場遠征開始時生效。') }}</p>
     </header>
-    <Es2CardDetails :entries="cardDetails" :scope="view" :still="still" v-slot="{ open }">
+    <Es2CardDetails :entries="cardDetails" :scope="view === 'monsters' ? monsterCategory : view" :still="still" v-slot="{ open }">
     <div v-if="collectionProgress" class="es2-stat-strip" data-es2-archive-progress>
       <div><b data-es2-archive-count :data-es2-achievement-count="view === 'achievements' ? '' : undefined">{{ collectionProgress.count }} / {{ collectionProgress.total }}</b><small>{{ t(collectionProgress.label) }}</small></div>
     </div>
-    <section v-if="view === 'monsters'" class="es2-archive-section" :aria-label="t('魔物圖鑑')">
-      <div class="es2-archive-grid"><Es2ArchiveCard v-for="mob in monsterEntries" :key="mob.id" :class="{ 'es2-locked': !mob.available }"
-        :data-monster-entry="mob.id" :title="t(mob.available ? mob.label : '???')" :detail-id="mob.available ? 'monster:' + mob.id : undefined" @open="open">
-        <template #art>
-          <template v-if="mob.available">
-            <Es5ChapterBossPortrait v-if="isChapterBoss(mob.id)" :id="mob.id" :label="mob.label" />
-            <Es2MonsterPortrait v-else :id="mob.id" :label="mob.label" />
-          </template>
-          <span v-else class="es2-archive-glyph" aria-hidden="true">?</span>
-        </template>
-        <p v-if="!mob.available">{{ t('尚未遭遇') }}</p>
-        <small v-else-if="mob.preview">{{ t('試玩預覽 · 未計擊倒') }}</small>
-        <small v-else>{{ t("擊倒") }} {{ mob.count }}</small>
-      </Es2ArchiveCard></div>
-    </section>
+    <template v-if="view === 'monsters'">
+      <div class="es2-monster-categories" role="group" :aria-label="t('魔物圖鑑')">
+        <button v-for="collection in monsterCollections" :id="'es2MonsterCategory-' + collection.id" :key="collection.id"
+          type="button" :data-monster-category="collection.id" data-ui-sfx="select"
+          :aria-pressed="monsterCategory === collection.id" :aria-controls="'es2MonsterCollection-' + collection.id"
+          @click="monsterCategory = collection.id">
+          <span class="es2-monster-category-icon" aria-hidden="true">{{ collection.icon }}</span>
+          <span class="es2-monster-category-copy">
+            <strong>{{ t(collection.label) }}</strong>
+            <small>{{ t('{count} / {total} 已收錄', { count: collection.discovered, total: collection.cards.length }) }}</small>
+          </span>
+        </button>
+      </div>
+      <section v-for="collection in monsterCollections" v-show="monsterCategory === collection.id" :key="collection.id"
+        :id="'es2MonsterCollection-' + collection.id" class="es2-archive-section" :data-monster-collection="collection.id"
+        :aria-labelledby="'es2MonsterCategory-' + collection.id">
+        <div class="es2-archive-grid">
+          <Es2ArchiveCard v-for="mob in collection.cards" :key="mob.id" :class="{ 'es2-locked': !mob.available }"
+            :data-monster-entry="mob.id" :title="t(mob.available ? mob.label : '???')" :detail-id="mob.available ? 'monster:' + mob.id : undefined" @open="open">
+            <template #art>
+              <template v-if="mob.available">
+                <Es5ChapterBossPortrait v-if="isChapterBoss(mob.id)" :id="mob.id" :label="mob.label" />
+                <Es2MonsterPortrait v-else :id="mob.id" :label="mob.label" />
+              </template>
+              <span v-else class="es2-archive-glyph" aria-hidden="true">?</span>
+            </template>
+            <p v-if="!mob.available">{{ t('尚未遭遇') }}</p>
+            <small v-else-if="mob.preview">{{ t('試玩預覽 · 未計擊倒') }}</small>
+            <small v-else>{{ t('擊倒') }} {{ mob.count }}</small>
+          </Es2ArchiveCard>
+        </div>
+      </section>
+    </template>
     <section v-else-if="view === 'progression'" class="es2-archive-section" :aria-label="t('永久強化')">
       <div v-if="training" class="es2-hint">
         <p>{{ t('訓練配置使用虛擬餘燼，僅於下次訓練生效。') }}</p>
@@ -255,5 +282,37 @@ const achievementArt: Record<string, string> = {
  .es2-archive-active-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:8px;margin-bottom:18px}
 .es2-archive-active-card{appearance:none;display:grid;min-width:0;padding:0;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer}
 .es2-archive-active-card:focus-visible{outline:2px solid #edcf97;outline-offset:2px}
+[data-es2-archive-page="monsters"] [data-es2-archive-progress]{display:flex;justify-content:flex-end;margin:0 0 8px}
+[data-es2-archive-page="monsters"] [data-es2-archive-progress]>div{
+  flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:6px;padding:0;border:0;background:none
+}
+[data-es2-archive-page="monsters"] [data-es2-archive-count]{font-size:.92rem}
+.es2-monster-categories{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 clamp(8px,1.4vw,18px)
+}
+.es2-monster-categories button{
+  display:flex;align-items:center;gap:clamp(5px,1.4vw,12px);min-width:0;min-height:48px;
+  padding:6px clamp(6px,1.4vw,14px);text-align:start;color:#f7e4bd;cursor:pointer;
+  background:#142337;border:1px solid #aa94656b;border-radius:5px 14px 5px 14px
+}
+.es2-monster-categories button[aria-pressed="true"]{
+  border-color:#d3b176;background:linear-gradient(120deg,#473726,#192736);box-shadow:inset 0 -2px #d3b176
+}
+.es2-monster-categories button:focus-visible{outline:2px solid #ffe8b5;outline-offset:2px}
+@media (hover:hover) and (pointer:fine){
+  .es2-monster-categories button:hover{border-color:#f7d89e}
+}
+.es2-monster-category-icon{font-size:1.35rem;line-height:1;color:#e8c68e}
+.es2-monster-category-copy{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+.es2-monster-category-copy strong{font-size:calc(.9rem * var(--es2-ui-scale,1));line-height:1.2}
+.es2-monster-category-copy small{
+  font:calc(.72rem * var(--es2-ui-scale,1))/1.25 var(--es2-font-numeric),system-ui,sans-serif;color:#cbd2d8
+}
+[data-monster-collection="bosses"] .es2-archive-grid{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,clamp(136px,12vw,150px)),1fr))
+}
+[data-monster-collection="bosses"] :deep(.es2-archive-card:not(.es2-locked)){
+  border-color:#b8975e99;background:radial-gradient(ellipse at 50% 12%,#9b6d3940,transparent 68%),linear-gradient(150deg,#202735,#0c1723)
+}
 
 </style>
