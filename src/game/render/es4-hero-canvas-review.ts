@@ -99,6 +99,9 @@ const authoredQClips: readonly QCanvasClip[] = [
   { heroId: 'knight', direction: southwest },
   { heroId: 'knight', direction: north },
   { heroId: 'spirit-summoner', direction: west },
+  { heroId: 'spirit-summoner', direction: north },
+  { heroId: 'spirit-summoner', direction: northeast },
+  { heroId: 'spirit-summoner', direction: northwest },
   { heroId: 'wizard', direction: west },
   { heroId: 'wizard', direction: south },
   { heroId: 'spirit-summoner', direction: southwest },
@@ -550,6 +553,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
   // ready across brief motion changes. It has no priority over any live lane.
   let retainedBody: Selection | undefined
   let retainedQ: Selection | undefined
+  let summonerWestRetarget: { spec: ClipSpec; samples: number } | undefined
   // Keep only the two horizontal originals through direction reversals and
   // brief neutral/action poses. Neither speculative decode owns the body.
   const retainedHorizontalRuns = new Map<ClipSpec, Selection>()
@@ -565,9 +569,10 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
   const attemptedIdleWarm = new Set<ClipSpec>()
   let hurtReadyLane: Selection | undefined
   let dashReadyLane: Selection | undefined
+  let latestBodyPose: HeroAnimation['pose'] | undefined
   type WarmTerminal = { heroId: HeroId; spec: ClipSpec; controller: AbortController; manifest: Promise<unknown>; selection?: Selection }
   let warmTerminal: WarmTerminal | undefined
-  const warmBasicEncodings = new Map<ClipSpec, { controller: AbortController; manifest: Promise<unknown> }>()
+  const warmActionEncodings = new Map<ClipSpec, { controller: AbortController; manifest: Promise<unknown> }>()
   const terminalCapacityDenied = new Map<string, number>()
   let currentHurt: { spec?: ClipSpec; accepted: boolean; phase: number } | undefined
   let currentDash: { spec?: ClipSpec; accepted: boolean; phase: number } | undefined
@@ -625,10 +630,12 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
 
   function clear(): void {
     lastPaintedDirection = undefined
+    latestBodyPose = undefined
+    summonerWestRetarget = undefined
     clearWarm()
     terminalCapacityDenied.clear()
-    for (const entry of warmBasicEncodings.values()) entry.controller.abort()
-    warmBasicEncodings.clear()
+    for (const entry of warmActionEncodings.values()) entry.controller.abort()
+    warmActionEncodings.clear()
     cancel(selected)
     cancel(retainedBody)
     retainedBody = undefined
@@ -650,18 +657,21 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     currentBasic = undefined
   }
 
-  function preloadKnownBasicEncoding(heroId: HeroId): void {
+  function preloadKnownActionEncodings(heroId: HeroId): void {
     if (!import.meta.env.DEV || !io.preloadEncodedPage) return
     // Only measured authored clips borrow encoded storage, never decoded slots.
     const directions = heroId === 'wizard' ? [southeast, east, west, north, northeast, northwest] : heroId === 'spirit-summoner' ? [east, southeast, north, northeast, northwest] : []
-    for (const direction of directions) {
-      const spec = basicInDirection(heroId, direction)
-      if (!spec || warmBasicEncodings.has(spec)) continue
+    const candidates = directions.map(direction => basicInDirection(heroId, direction))
+    // Observed West casts use three encoded pages. Warm just this exact Q from
+    // the normal hero entry, without decoding or occupying a Canvas lane.
+    if (heroId === 'spirit-summoner') candidates.push(qInDirection(heroId, west))
+    for (const spec of candidates) {
+      if (!spec || warmActionEncodings.has(spec)) continue
       const controller = new AbortController()
       const { signal } = controller
       const dir = folder(heroId, spec)
       const manifest = io.loadManifest(dir + 'manifest.json', signal).catch(() => undefined)
-      warmBasicEncodings.set(spec, { controller, manifest })
+      warmActionEncodings.set(spec, { controller, manifest })
       void manifest.then(async raw => {
         const clip = prepareClip(raw, heroId, spec)
         if (!clip || signal.aborted) return
@@ -681,14 +691,14 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
       dashReadyLane === selection || warmTerminal?.selection === selection ||
       retainedHorizontalRuns.get(selection.spec) === selection) && !signal.aborted
     void (async () => {
-      const early = warmBasicEncodings.get(selection.spec)
+      const early = warmActionEncodings.get(selection.spec)
       const primed = warm ? await warm.manifest : early ? await early.manifest : undefined
       if (!current()) return
       const raw = primed ?? await io.loadManifest(dir + 'manifest.json', signal)
       if (!current()) return
       const clip = prepareClip(raw, selection.heroId, selection.spec)
       if (!clip) { controller.abort(); return }
-      const active = [selected, hurtReadyLane, dashReadyLane]
+      let active = [selected, hurtReadyLane, dashReadyLane]
         .reduce((sum, other) => sum + (other !== selection ? other?.attempt?.bytes ?? 0 : 0), 0)
       const upcoming = warmTerminal?.selection
       const reserved = (lane: Selection | undefined) =>
@@ -728,6 +738,26 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
         cancel(retainedBody)
         retainedBody = undefined
       }
+      const westPriming = retainedQ?.heroId === 'spirit-summoner' && retainedQ.spec.direction === west
+      const dormantDash = latestBodyPose !== 'dash' && latestBodyPose !== 'run' && !currentDash &&
+        dashReadyLane?.heroId === 'spirit-summoner' && dashReadyLane !== selection ? dashReadyLane : undefined
+      if (westPriming && dormantDash && selection !== upcoming && total() > totalDecodedBudget) {
+        // Standby dash pages are expendable only while the actor isn't
+        // traveling or dashing, and only if they let both live art and
+        // the exact West cast stay within the existing decoded budget.
+        const fallbackNeutral = retainedBody?.spec.pose === 'idle' ? retainedBody : undefined
+        const dashBytes = footprint(dormantDash)
+        const neutralBytes = footprint(fallbackNeutral)
+        if (total() - dashBytes - neutralBytes <= totalDecodedBudget) {
+          if (fallbackNeutral && total() - dashBytes > totalDecodedBudget) {
+            cancel(fallbackNeutral)
+            retainedBody = undefined
+          }
+          cancel(dormantDash)
+          dashReadyLane = undefined
+          active -= dashBytes
+        }
+      }
       if (selection === upcoming && selection.spec.pose === 'death' &&
           active + clip.decodedBytes <= totalDecodedBudget) {
         // This exact impending defeat can volunteer only dormant bytes.
@@ -751,6 +781,16 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
       } else {
         const upcomingBytes = footprint(upcoming)
         if (total() > totalDecodedBudget && upcomingBytes > 0) releaseWarmTerminal(upcomingBytes)
+        // A newly displayed body may retire the previous neutral body.
+        // When discarding only that dormant copy suffices, retain the
+        // three-page West action instead of aborting its admitted decode.
+        // Active body, running standby, hurt/dash and the cap are unchanged.
+        const retainedWest = retainedQ?.heroId === 'spirit-summoner' && retainedQ.spec.direction === west
+        if (retainedWest && dormantNeutral && retainedBody === dormantNeutral &&
+            total() > totalDecodedBudget && total() - footprint(dormantNeutral) <= totalDecodedBudget) {
+          cancel(dormantNeutral)
+          retainedBody = undefined
+        }
         if (total() > totalDecodedBudget) releasePrimedQ(total() - footprint(retainedQ))
         if (total() > totalDecodedBudget) { cancel(retainedBody); retainedBody = undefined }
         releaseDormantRunSpace()
@@ -899,7 +939,25 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
     primeQ(heroId, direction) {
       if (selected?.heroId !== heroId) return
       const spec = qInDirection(heroId, direction)
-      if (!spec || spec === selected.spec || retainedQ?.spec === spec || attemptedQWarm.has(spec)) return
+      if (!spec || spec === selected.spec || retainedQ?.spec === spec || attemptedQWarm.has(spec)) {
+        summonerWestRetarget = undefined
+        return
+      }
+      // A target flicker should not evict the existing three-page West
+      // reservation. Asynchronous decode spans several ordinary samples.
+      // Never pin an unreserved attempt, allocate a second standby lane,
+      // override budget eviction, or draw West art for a different bearing.
+      const summonerWestAttempt = heroId === 'spirit-summoner' && retainedQ?.heroId === heroId &&
+        retainedQ.spec.direction === west ? retainedQ.attempt : undefined
+      if (summonerWestAttempt?.bytes && !summonerWestAttempt.controller.signal.aborted) {
+        const samples = summonerWestRetarget?.spec === spec ? summonerWestRetarget.samples + 1 : 1
+        const threshold = summonerWestAttempt.ready ? 2 : 5
+        if (samples < threshold) {
+          summonerWestRetarget = { spec, samples }
+          return
+        }
+      }
+      summonerWestRetarget = undefined
       const deniedAt = qCapacityDenied.get(spec)
       // Match the original reservations that refused Q. Omitting the
       // standby run repeatedly refetched the same manifest under pressure.
@@ -924,7 +982,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
       if (opening) load(selectMain(heroId, opening))
       const reaction = registeredHurt.get(heroId)?.values().next().value
       if (reaction) selectHurt(heroId, reaction)
-      preloadKnownBasicEncoding(heroId)
+      preloadKnownActionEncodings(heroId)
     },
     primeDash(heroId, direction) {
       if (selected?.heroId !== heroId) return
@@ -961,6 +1019,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
         return false
       }
       if ((selected ?? hurtReadyLane ?? dashReadyLane)?.heroId !== heroId) clear()
+      latestBodyPose = anim.pose
       if (hurtReadyLane?.heroId === heroId && !anim.special &&
           (anim.pose === 'run' || anim.pose === 'idle') &&
           (registeredHurt.get(heroId)?.size ?? 0) > 1) {

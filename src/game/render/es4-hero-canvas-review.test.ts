@@ -733,6 +733,147 @@ describe('DEV exact whole-frame Canvas review', () => {
     review.clear()
   })
 
+  it('fetches only the encoded West Summoner Q early, without a decoded slot or changed aim', async () => {
+    const heroId='spirit-summoner' as const
+    const loadManifest=vi.fn(async (url:string) => {
+      const isQ=url.includes('/q-w/')
+      return {...manifest(heroId),pose:isQ?'q':'idle',direction:isQ?4:2,
+        frames:Array.from({length:isQ?12:8},(_,index)=>({
+          page:0,rect:[index%4*100,Math.floor(index/4)*100,100,100],anchor:[50,95],
+        })),
+        pages:[{file:'page-0.webp',width:400,height:300}],
+      }
+    })
+    const loadPage=vi.fn(async (_url:string)=>fakeImage(400,300))
+    const preloadEncodedPage=vi.fn(async (_url:string,_signal:AbortSignal)=>{})
+    const review=createHeroCanvasReview({loadManifest,loadPage,preloadEncodedPage},{
+      idle:[{heroId,direction:2}],q:[{heroId,direction:4},{heroId,direction:6}],basic:[],hurt:[],
+    })
+    review.warm(heroId); await settle()
+    expect(preloadEncodedPage.mock.calls.map(([url])=>url)).toEqual([
+      '/docs/art-review/es4-hero-canvas/spirit-summoner/q-w/page-0.webp',
+    ])
+    expect(loadPage.mock.calls.map(([url])=>url)).toEqual([
+      '/docs/art-review/es4-hero-canvas/spirit-summoner/idle-s/page-0.webp',
+    ])
+    expect(review.isQReady?.(heroId,4)).toBe(false)
+    expect(review.lastPaintedDirection).toBeUndefined()
+    review.primeQ?.(heroId,4); await settle()
+    expect(review.isQReady?.(heroId,4)).toBe(true)
+    expect(loadManifest.mock.calls.filter(([url])=>url.includes('/q-w/'))).toHaveLength(1)
+    review.clear()
+    expect(preloadEncodedPage.mock.calls[0]?.[1].aborted).toBe(true)
+  })
+
+  it('retains the decoded Spirit Summoner west Q through a one-tick retarget', async () => {
+    const heroId='spirit-summoner' as const
+    const frames=Array.from({length:12},(_,i)=>({
+      page:0,rect:[i%4*100,(i/4|0)*100,100,100],anchor:[50,97],
+    }))
+    const loadManifest=vi.fn(async (url:string)=>url.includes('/q-')
+      ? {...manifest(heroId),pose:'q',direction:url.includes('/q-w/')?4:6,
+        pages:[{file:'page-0.webp',width:400,height:300}],frames}
+      : manifest(heroId))
+    const review=createHeroCanvasReview({loadManifest,loadPage:async (url:string)=>url.includes('/q-')?fakeImage(400,300):fakeImage()},
+      {idle:[{heroId,direction:2}],q:[{heroId,direction:4},{heroId,direction:6}],hurt:[],dash:[]})
+    review.warm(heroId); await settle()
+    review.primeQ?.(heroId,4); await settle()
+    expect(review.isQReady?.(heroId,4)).toBe(true)
+    review.primeQ?.(heroId,6); await settle()
+    expect(review.isQReady?.(heroId,4)).toBe(true)
+    expect(review.isQReady?.(heroId,6)).toBe(false)
+    review.primeQ?.(heroId,4)
+    review.primeQ?.(heroId,6); await settle()
+    expect(review.isQReady?.(heroId,4)).toBe(true)
+    review.primeQ?.(heroId,6); await settle()
+    expect(review.isQReady?.(heroId,6)).toBe(true)
+    expect(review.isQReady?.(heroId,4)).toBe(false)
+  })
+
+  it('keeps an in-flight Summoner west decode across brief retargets but yields to a sustained heading', async () => {
+    const heroId='spirit-summoner' as const
+    const frames=Array.from({length:12},(_,i)=>({page:0,rect:[i%4*100,(i/4|0)*100,100,100],anchor:[50,97]}))
+    const westPage=deferred<HTMLImageElement>()
+    const loadManifest=vi.fn(async (url:string)=>url.includes('/q-')
+      ? {...manifest(heroId),pose:'q',direction:url.includes('/q-w/')?4:6,
+         pages:[{file:'page-0.webp',width:400,height:300}],frames}
+      : manifest(heroId))
+    const loadPage=vi.fn(async (url:string,_signal:AbortSignal)=>url.includes('/q-w/')?westPage.promise
+        : url.includes('/q-n/')?fakeImage(400,300):fakeImage())
+    const review=createHeroCanvasReview({loadManifest,loadPage},
+      {idle:[{heroId,direction:2}],q:[{heroId,direction:4},{heroId,direction:6}],hurt:[],dash:[]})
+    review.warm(heroId); await settle()
+    review.primeQ?.(heroId,4); await settle()
+    const pending=loadPage.mock.calls.find(([url])=>url.includes('/q-w/'))?.[1]
+    expect(pending?.aborted).toBe(false)
+    for(let i=0;i<4;i++) review.primeQ?.(heroId,6)
+    await settle()
+    expect(pending?.aborted).toBe(false)
+    expect(loadPage.mock.calls.some(([url])=>url.includes('/q-n/'))).toBe(false)
+    review.primeQ?.(heroId,6); await settle()
+    expect(pending?.aborted).toBe(true)
+    expect(review.isQReady?.(heroId,6)).toBe(true)
+    westPage.resolve(fakeImage(400,300)); await settle()
+    expect(review.isQReady?.(heroId,4)).toBe(false)
+  })
+
+  it('keeps West Summoner Q when dropping dormant idle alone makes the live attack fit', async () => {
+    const heroId='spirit-summoner' as const
+    const fixture=(pose:string,direction:number)=>({
+      ...manifest(heroId),pose,direction,
+      pages:Array.from({length:3},(_,i)=>({file:`page-${i}.webp`,width:920,height:920})),
+      frames:Array.from({length:12},(_,i)=>({page:i%3,rect:[Math.floor(i/3)*100,0,100,100],anchor:[50,96]})),
+    })
+    const loadManifest=vi.fn(async (url:string)=>url.includes('/q-w/')?fixture('q',4)
+      : url.includes('/basic-w/')?fixture('basic',4):manifest(heroId))
+    const loadPage=vi.fn(async (url:string,_signal:AbortSignal)=>url.includes('/q-w/')||url.includes('/basic-w/')
+      ? fakeImage(920,920):fakeImage())
+    const review=createHeroCanvasReview({loadManifest,loadPage},{
+      idle:[{heroId,direction:2}],q:[{heroId,direction:4}],basic:[{heroId,direction:4}],hurt:[],dash:[],
+    })
+    review.warm(heroId); await settle()
+    review.primeQ?.(heroId,4); await settle()
+    expect(review.isQReady?.(heroId,4)).toBe(true)
+    const readyWest=loadPage.mock.calls.filter(([url])=>url.includes('/q-w/'))
+    const oldIdle=loadPage.mock.calls.filter(([url])=>url.includes('/idle-s/'))
+    const {ctx}=createFakeCtx()
+    review.draw(ctx,heroId,idle,0,0,false,2,undefined,undefined,{stage:'prep',direction:4,remaining:.25,duration:.25})
+    await settle()
+    expect(review.isQReady?.(heroId,4)).toBe(true)
+    expect(readyWest.every(([,s])=>!s.aborted)).toBe(true)
+    expect(oldIdle.every(([,s])=>s.aborted)).toBe(true)
+    expect(loadPage.mock.calls.filter(([url])=>url.includes('/basic-w/'))).toHaveLength(3)
+  })
+
+  it('releases a dormant Summoner dash reserve only when it lets the live body and West cast coexist', async () => {
+    const heroId='spirit-summoner' as const
+    const make=(pose:string,direction:number,count:number,pages:number,span:number)=>({
+      ...manifest(heroId),pose,direction,
+      pages:Array.from({length:pages},(_,i)=>({file:`page-${i}.webp`,width:span,height:span})),
+      frames:Array.from({length:count},(_,i)=>({page:i%pages,rect:[Math.floor(i/pages)*100,0,100,100],anchor:[50,96]})),
+    })
+    const loadManifest=vi.fn(async (url:string)=>url.includes('/q-w/')?make('q',4,12,3,920)
+      : url.includes('/basic-w/')?make('basic',4,12,3,920)
+      : url.includes('/dash-e/')?make('dash',0,6,1,1200):manifest(heroId))
+    const loadPage=vi.fn(async (url:string,_signal:AbortSignal)=>url.includes('/q-w/')||url.includes('/basic-w/')
+      ? fakeImage(920,920):url.includes('/dash-e/')?fakeImage(1200,1200):fakeImage())
+    const review=createHeroCanvasReview({loadManifest,loadPage},{
+      idle:[{heroId,direction:2}],q:[{heroId,direction:4}],basic:[{heroId,direction:4}],hurt:[],dash:[{heroId,direction:0}],
+    })
+    review.warm(heroId); await settle()
+    review.primeDash?.(heroId,0); await settle()
+    review.primeQ?.(heroId,4); await settle()
+    const dash=loadPage.mock.calls.find(([url])=>url.includes('/dash-e/'))?.[1]
+    expect(dash?.aborted).toBe(false)
+    expect(review.isQReady?.(heroId,4)).toBe(true)
+    const {ctx}=createFakeCtx()
+    review.draw(ctx,heroId,idle,0,0,false,2,undefined,undefined,{stage:'prep',direction:4,remaining:.25,duration:.25})
+    await settle()
+    expect(review.isQReady?.(heroId,4)).toBe(true)
+    expect(dash?.aborted).toBe(true)
+    expect(loadPage.mock.calls.filter(([url])=>url.includes('/basic-w/'))).toHaveLength(3)
+  })
+
   it('binds a registered ranged basic to its true aim and never substitutes those frames for Q', async () => {
     const frames = Array.from({ length: 12 }, (_, i) => ({
       page: 0, rect: [i % 4 * 100, Math.floor(i / 4) * 100, 100, 100], anchor: [50, 97],
