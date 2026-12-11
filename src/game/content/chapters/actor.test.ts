@@ -10,6 +10,8 @@ import type { GameHooks } from '../../types'
 import { createChapterEncounterActor } from './actor'
 import { createChapterWorld } from './world'
 import { createEclipseWorld } from './eclipse-world'
+import { BALANCE } from '../../config'
+import { difficultyIds, resolveRunConfig } from '../difficulty/run-config'
 const hooks = (): GameHooks => ({sfx:vi.fn(),message:vi.fn(),offerUpgrades:vi.fn(),end:vi.fn()})
 const prepare = (id: 'celestial-archon' | 'eclipse-devourer', art=true) => {
  const state = createState()
@@ -22,6 +24,28 @@ const prepare = (id: 'celestial-archon' | 'eclipse-devourer', art=true) => {
  return {state,controller,hooks:hooks(),onAttackAudio,cancelAttackAudio}
 }
 describe('chapter boss actor runs the authoritative spawn and damage path',()=>{
+ it.each(['celestial-archon','eclipse-devourer'] as const)('lands %s contact damage through the combat step', id => {
+   for (const difficulty of ['d1', 'd2'] as const) {
+     const { state, controller, hooks } = prepare(id)
+     const hero = state.hero!
+     hero.attack = Infinity
+     state.currentScene = sceneIndexAt(state.time)
+     state.difficulty = resolveRunConfig('standard', difficulty, true, difficultyIds)
+     if (state.chapterWorld) state.chapterWorld.nextAt = Infinity
+     if (state.eclipseWorld) state.eclipseWorld.nextAt = Infinity
+     controller.adapter.spawn(state, hooks)
+     const boss = controller.snapshot(state)!.actor
+     hero.x = boss.x
+     hero.y = boss.y
+     const tick = () => step(state, .02, { x: 0, y: 0 }, hooks, undefined, controller.adapter)
+     tick()
+     const damage = Math.round(BALANCE.enemies.contactDamage[id] * state.difficulty.modifiers.enemyDamage)
+     expect(hero.max - hero.hp).toBe(damage)
+     expect(state.combatTelemetry.bodyContactHits).toBe(1)
+     tick()
+     expect(hero.max - hero.hp).toBe(damage)
+   }
+ })
  it.each(['celestial-archon','eclipse-devourer'] as const)('naturally schedules exactly one correctly scoped %s',id=>{
    const {state,controller,hooks}=prepare(id)
    tickSpawning(state,.02,hooks,controller.adapter.spawn)

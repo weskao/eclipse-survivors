@@ -5,7 +5,7 @@ import { BALANCE } from '../../../game/config'
 import { BOSS_DEFINITIONS } from '../../../game/content/bosses/definitions'
 import Es2CardDetails from './Es2CardDetails.vue'
 import { monsterGroups } from './monster-details'
-import { BASE_MONSTER_IDS, type MonsterId } from '../../../game/monster-catalog'
+import { BASE_MONSTER_IDS, ES5_CHAPTER_BOSS_IDS, type MonsterId } from '../../../game/monster-catalog'
 import { currentLocale, setLocale } from '../../../i18n'
 
 let wrapper: VueWrapper | undefined
@@ -103,6 +103,16 @@ describe('shared monster dossiers', () => {
 
 it.each(BASE_MONSTER_IDS)('exposes the exact configured contact damage for %s', id => {
   expect(monsterGroups(id)[0]?.stats.find(value=>value.label==='CDMG')?.value).toBe(BALANCE.enemies.contactDamage[id])
+})
+
+it.each(ES5_CHAPTER_BOSS_IDS)('shows %s contact damage on hover and in the dossier dialog', async id => {
+  const board = setup(true, id)
+  const value = BALANCE.enemies.contactDamage[id]
+  expect(monsterGroups(id)[0]?.stats.find(stat => stat.label === 'CDMG')?.value).toBe(value)
+  await board.get('article').trigger('pointerover', { pointerType: 'mouse' })
+  expect(document.querySelector('[role="tooltip"] [data-monster-stat="CDMG"] strong')?.textContent).toBe(String(value))
+  await board.get('button').trigger('click')
+  expect(document.querySelector('[role="dialog"] [data-monster-stat="CDMG"] strong')?.textContent).toBe(String(value))
 })
 
 it.each([['zh-TW','接觸傷害'],['en','Contact damage']] as const)('renders a localized contact label on the %s touch dossier', async (locale,label) => {

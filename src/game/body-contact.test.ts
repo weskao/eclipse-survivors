@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { resolveBodyContact } from './body-contact'
 import { damageHero } from './combat'
 import { BALANCE } from './config'
-import { BASE_MONSTER_IDS, isFactionMonster, isNamedBoss } from './monster-catalog'
+import { BASE_MONSTER_IDS, ES5_CHAPTER_BOSS_IDS, isFactionMonster, isNamedBoss } from './monster-catalog'
 import { createHero, createState } from './state'
 import { createFactionRuntime, spawnFactionEnemy } from './content/enemies/runtime'
 import { getMode, MODES } from '../meta/modes'
@@ -17,8 +17,9 @@ const mob = (over: Partial<Mob> = {}): Mob => ({
 })
 describe('body contact damage', () => {
   it('defines a positive base value for every catalog identity', () => {
-    expect(Object.keys(BALANCE.enemies.contactDamage).sort()).toEqual([...BASE_MONSTER_IDS].sort())
-    for (const id of BASE_MONSTER_IDS) expect(BALANCE.enemies.contactDamage[id]).toBeGreaterThan(0)
+    const ids = [...BASE_MONSTER_IDS, ...ES5_CHAPTER_BOSS_IDS]
+    expect(Object.keys(BALANCE.enemies.contactDamage).sort()).toEqual(ids.sort())
+    for (const id of ids) expect(BALANCE.enemies.contactDamage[id]).toBeGreaterThan(0)
   })
   it('chooses one strongest overlapping body and shares the damage cooldown', () => {
     const {s,hero}=setup()

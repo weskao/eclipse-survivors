@@ -70,7 +70,9 @@
     "abyss-monarch": 17,
     "frost-sovereign": 19,
     "infernal-titan": 25,
-    "eclipse-seraph": 22
+    "eclipse-seraph": 22,
+    "celestial-archon": 20,
+    "eclipse-devourer": 24
   },
   "contactGrowthFactor": 0.5,
   "contactEliteMultiplier": 1.1,

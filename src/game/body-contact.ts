@@ -25,8 +25,9 @@ export function resolveBodyContact(s: GameState, hooks: GameHooks, factions?: re
     // Use the actor's live attack, not current clock: older spawns retain their original strength.
     const initialDamage=Math.round(tuning.baseDamage*modeDamage*(e.elite?tuning.eliteDamageMultiplier:1))
     const contactAttack=e.dmg-Math.max(0,e.dmg-initialDamage)*(1-tuning.contactGrowthFactor)
-    const scale=e.bossArtId ? modeDamage : e.type==='boss' ? e.dmg/tuning.bossDamage : contactAttack/tuning.baseDamage
-    const amount=Math.round(tuning.contactDamage[e.bossArtId??e.type]*scale*(e.elite?tuning.contactEliteMultiplier:1))
+    const bossId=e.chapterBossId??e.bossArtId
+    const scale=bossId ? modeDamage : e.type==='boss' ? e.dmg/tuning.bossDamage : contactAttack/tuning.baseDamage
+    const amount=Math.round(tuning.contactDamage[bossId??e.type]*scale*(e.elite?tuning.contactEliteMultiplier:1))
     if(amount>strongest){strongest=amount;source=e}
   }
   if(factions) for(const e of factions){

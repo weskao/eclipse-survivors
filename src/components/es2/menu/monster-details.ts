@@ -99,7 +99,7 @@ function chapterBossGroup(id: ChapterBossId): MonsterGroup {
   return {
     id, title: t(ES5_BOSS_NAMES[id]), color: chapterBossPresentation[id].color,
     stats: [stat('HP','生命',actor.hp), stat('ATK','技能基礎傷害範圍',Math.min(...damage) + '–' + Math.max(...damage)),
-      stat('SPD','移動速度',actor.speed), stat('P','階段數',phases.length)],
+      stat('CDMG','接觸傷害',BALANCE.enemies.contactDamage[id]), stat('SPD','移動速度',actor.speed), stat('P','階段數',phases.length)],
     skills: attacks.map(attack => ({
       id: attack.id, title: t(chapterAttackNames[attack.id]),
       icon: bossAttackImageSrc(attack.id) ?? skillImageSrc(attack.inner ? 'orb' : 'meteor'),
