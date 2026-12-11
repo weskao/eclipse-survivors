@@ -11,6 +11,7 @@ const runners = ['knight', 'ranger', 'wizard', 'shadowblade', 'spirit-summoner',
 const paths = [
   ['spirit-summoner', 'q', 'w', 4, 12] as const,
   ['wizard', 'q', 'w', 4, 12] as const,
+  ['wizard', 'q', 'sw', 3, 12] as const,
   ['wizard', 'q', 's', 2, 12] as const,
   ['spirit-summoner', 'q', 'sw', 3, 12] as const,
   ['knight', 'q', 'se', 1, 12] as const,
