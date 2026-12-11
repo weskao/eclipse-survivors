@@ -334,6 +334,7 @@ const terminalPaths = [
   ['wizard', 'death', 'ne', 7, 'src/assets/wizard.webp'],
   ['wizard', 'death', 's', 2, 'src/assets/wizard.webp'],
   ['wizard', 'death', 'sw', 3, 'src/assets/wizard.webp'],
+  ['wizard', 'death', 'n', 6, 'src/assets/wizard.webp'],
 ] as const
 
 function sha(file: Buffer) {

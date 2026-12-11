@@ -296,6 +296,7 @@ const authoredTerminalClips: readonly TerminalCanvasClip[] = [
   { heroId: 'shadowblade', pose: 'death', direction: south },
   { heroId: 'wizard', pose: 'death', direction: northeast },
   { heroId: 'wizard', pose: 'death', direction: south },
+  { heroId: 'wizard', pose: 'death', direction: north },
   { heroId: 'wizard', pose: 'death', direction: southwest },
 ]
 
