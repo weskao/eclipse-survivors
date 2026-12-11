@@ -37,6 +37,7 @@ try {
      }
      const current=()=>page.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)])),Object.keys(baseline))
      await page.goto(url)
+     await click('[data-es5-open-modes]')
      await click(`[data-es5-integrated-mode="${chapter}"]`)
      await click('[data-es2-settings]')
      const flashing=page.getByRole('switch',{name:/降低閃光|Reduce Flashing/})
@@ -61,7 +62,6 @@ try {
      console.log('CHAPTER_SETTINGS_OBSERVED',chapter,width,JSON.stringify({mismatches,exitLang,ordinaryProgressionIntact:!mismatches.some(k=>k.includes('profile')||k.includes('meta'))}))
      assert.deepEqual(mismatches,[],'chapter must not persist ordinary preferences or progression')
      assert.equal(exitLang,'zh-TW','chapter language must be restored in same live document')
-     await click('[data-es5-integrated-mode="expedition"]')
      await click('[data-es2-settings]')
      assert.equal(await flashing.getAttribute('aria-checked'),'true')
      assert.equal(await music.getAttribute('aria-pressed'),'true')
@@ -74,7 +74,6 @@ try {
      await page.reload()
      await page.waitForFunction(() => document.documentElement.lang === 'en')
      assert.equal(await page.locator('html').getAttribute('lang'),'en')
-     await click('[data-es5-integrated-mode="expedition"]')
      await click('[data-es2-settings]')
      assert.equal(await flashing.getAttribute('aria-checked'),'false')
      assert.equal(await music.getAttribute('aria-pressed'),'true')

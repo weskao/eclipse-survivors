@@ -118,6 +118,7 @@ function confirmReset(): void { resetOpen.value = false; emit('reset') }
       @select="emit('select', $event)" @select-hero="emit('selectHero', $event)" @mode="emit('mode', $event)" @difficulty="emit('difficulty', $event)" @start="emit('start')"
       @navigate="navigate" @settings="emit('settings')" @enable-audio="emit('enableAudio')">
       <template #account><slot name="account" /></template>
+      <template v-if="$slots['hero-action']" #hero-action><slot name="hero-action" /></template>
       <template v-if="$slots['preview-return']" #preview-return><slot name="preview-return" /></template>
       <template v-if="$slots.trial" #trial><slot name="trial" /></template>
       <template #archive>

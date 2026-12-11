@@ -2278,12 +2278,11 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
 
   function listen(win: Window = window): () => void {
     const doc = win.document
-    // Unlocking removes the audio button and can move adjacent lobby header controls.
-    // Wait for their completed native clicks before changing the layout.
-    const deferMenuHeaderWake = (target: EventTarget | null): boolean => {
+    // Removing the audio prompt can move lobby controls before the click completes.
+    const deferControlWake = (target: EventTarget | null): boolean => {
       if (!(target instanceof Element)) return false
       const button = target.closest('button')
-      return !!button && (button.hasAttribute('data-es2-audio-unlock') ||
+      return !!button && (button.matches('[data-es2-audio-unlock], [data-es2-audio-on-click]') ||
         !!button.closest('.es2-top-actions')?.querySelector('[data-es2-audio-unlock]'))
     }
     const onKeyDown = (e: KeyboardEvent): void => {
@@ -2291,7 +2290,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         if (e.code === 'Escape') { e.preventDefault(); closeSettings() }
         return
       }
-      if ((e.code === 'Enter' || e.code === 'Space') && deferMenuHeaderWake(e.target)) return
+      if ((e.code === 'Enter' || e.code === 'Space') && deferControlWake(e.target)) return
       if (((s.mode === 'menu' || s.mode === 'result') && (audio.musicOn || audio.sfxOn)) || s.mode === 'play') wakeAudio()
       if (s.mode === 'play' && PREVENT_DEFAULT_KEYS.includes(e.code)) e.preventDefault()
       if (s.mode === 'play') keys[e.code] = true
@@ -2338,10 +2337,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     // pointerup. Starting resume on touch-down can leave a restricted promise
     // pending before the browser has granted transient user activation.
     const onPointerDown = (e: PointerEvent): void => {
-      if (e.pointerType !== 'touch' && e.pointerType !== 'pen' && !deferMenuHeaderWake(e.target)) wakeAudio()
+      if (e.pointerType !== 'touch' && e.pointerType !== 'pen' && !deferControlWake(e.target)) wakeAudio()
     }
     const onPointerUp = (e: PointerEvent): void => {
-      if ((e.pointerType === 'touch' || e.pointerType === 'pen') && !deferMenuHeaderWake(e.target)) wakeAudio()
+      if ((e.pointerType === 'touch' || e.pointerType === 'pen') && !deferControlWake(e.target)) wakeAudio()
     }
     // Click covers touch, mouse and keyboard activation, including teleported dialogs.
     // Explicitly managed controls already play their semantic cue in the engine.

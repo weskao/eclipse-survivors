@@ -1,7 +1,7 @@
 # ES5 local chapter campaign
 
-Run `make dev` from the repository root to open the ES5 menu in your
-browser. The **Campaign** section
+Run `make dev` from the repository root to open the hero lobby. Choose
+**ES5 Expeditions & Trials** to see the **Campaign** section, which
 is separate from the unrestricted Chapter III/IV sandboxes and from the
 existing Chapter I classic and Chapter II Advanced Trials lists.
 

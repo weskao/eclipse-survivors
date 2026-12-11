@@ -367,6 +367,7 @@ onBeforeUnmount(() => {
     @sfx-volume="engine.setSfxVolume"
     @accessibility="changeAccessibility"
   >
+    <template v-if="$slots['hero-action']" #hero-action><slot name="hero-action" /></template>
     <template v-if="$slots['preview-return']" #preview-return><slot name="preview-return" /></template>
     <template #account><span v-if="engine.buildLab">{{ t("訓練場（無獎勵）") }}</span><Es2CloudAccount v-else :cloud="cloud" :embers="ui.profile.embers" /></template>
     <template v-if="HeroTrialPanel && engine.startHeroTrial" #trial><component :is="HeroTrialPanel" :engine="engine" variant="menu" /></template>

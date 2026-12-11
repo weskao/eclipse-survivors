@@ -841,6 +841,20 @@ describe('keyboard and focus', () => {
     }
   })
 
+  it('wakes on click for controls that can move when the audio prompt disappears', () => {
+    const button = document.createElement('button')
+    button.dataset.es2AudioOnClick = ''
+    document.body.append(button)
+    try {
+      button.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }))
+      expect(engine.ui.audioUnlocked).toBe(false)
+      button.click()
+      expect(engine.ui.audioUnlocked).toBe(true)
+    } finally {
+      button.remove()
+    }
+  })
+
   it.each([
     ['mouse', new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' })],
     ['touch', new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch' })],

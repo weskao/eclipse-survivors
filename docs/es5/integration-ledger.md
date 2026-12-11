@@ -1,6 +1,6 @@
 # ES5 integrated source ledger
 
-Run `make dev` and choose the desired ES5 mode from the in-game menu. The merged source history retains all exact tips below, including older source art, candidate implementations and branch-specific tests. A historical file can be read with `git show <tip>:<path>`; it need not be duplicated or executed in the current playtest.
+Run `make dev` and open **ES5 Expeditions & Trials** from the hero lobby. The merged source history retains all exact tips below, including older source art, candidate implementations and branch-specific tests. A historical file can be read with `git show <tip>:<path>`; it need not be duplicated or executed in the current playtest.
 
 The working tree retains the combined ES5 Battle Scene, current campaign guards and record fixes, rather than restoring older copies of shared engine, menu, renderer or audio files. Stage 01's new ES4 parent brought the updated hero alignment/silhouette, cast-safe reward choices, low-health cue and distinct boss defeat audio and the subsequent cast/audio corrections into the active code. Restored content also includes the D0–D2 paired screening report and its tests, the five-variant art provenance manifest bound to existing assets, and the Build Lab's no-countdown and no-faction-XP checks. The shared launcher supersedes older per-stage entry commands. Release and deployment workflows were not changed by this intake.
 

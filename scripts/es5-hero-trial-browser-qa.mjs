@@ -21,9 +21,12 @@ for(const [name,driver] of browsers){
       const activate=locator=>touch?locator.tap():locator.click()
       try{
         await page.goto(target,{waitUntil:'domcontentloaded'})
-        await page.locator('.es2-menu, [data-es5-integrated-menu]').first().waitFor({state:'visible'})
-        const trialPreview=page.locator('[data-es5-integrated-mode="hero-trials"]')
-        if(await trialPreview.isVisible()) await activate(trialPreview)
+        await page.locator('.es2-menu').waitFor({state:'visible'})
+        const modePicker=page.locator('[data-es5-open-modes]')
+        if(await modePicker.isVisible()) {
+          await activate(modePicker)
+          await activate(page.locator('[data-es5-integrated-mode="hero-trials"]'))
+        }
         await page.locator('#es2HeroPage').waitFor({state:'visible'})
         const start=page.locator('[data-hero-trial-start]')
         const mode=page.locator('[data-es2-expedition-navigation]')

@@ -190,7 +190,10 @@ const moveHero = (event: KeyboardEvent, id: JobId): void => { void moveHeroSelec
         </nav>
         <div class="es2-menu-layout" data-es2-lobby-content :hidden="archiveView !== 'main'">
           <section v-show="page === 'heroes'" id="es2HeroPage" class="es2-hero-section" aria-labelledby="es2HeroTitle" v-on="heroHoverEvents">
-            <div class="es2-section-heading"><span>{{ t('01 / 命運繼承者') }}</span><h2 id="es2HeroTitle">{{ t("選擇命運的繼承者") }}</h2><p>{{ t("每位英雄都擁有專屬的戰鬥風格。") }}</p></div>
+            <div class="es2-section-heading" :class="{ 'es2-hero-heading-with-action': $slots['hero-action'] }">
+              <span>{{ t('01 / 命運繼承者') }}</span><h2 id="es2HeroTitle">{{ t("選擇命運的繼承者") }}</h2><p>{{ t("每位英雄都擁有專屬的戰鬥風格。") }}</p>
+              <div v-if="$slots['hero-action']" class="es2-hero-heading-action"><slot name="hero-action" /></div>
+            </div>
             <div class="es2-hero-grid" role="group" :aria-label="t('選擇英雄')">
               <HeroSelectionCard v-for="hero in heroes" :key="hero.id" :hero-id="hero.id"
                 :name="hero.name" :subtitle="hero.role" :stats="JOB[hero.id]"
@@ -274,6 +277,17 @@ const moveHero = (event: KeyboardEvent, id: JobId): void => { void moveHeroSelec
 </template>
 
 <style scoped>
+.es2-hero-section > .es2-hero-heading-with-action {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  column-gap: .75rem;
+  align-items: center;
+}
+.es2-hero-heading-with-action > :is(span, h2, p) { grid-column: 1; }
+.es2-hero-heading-action { grid-column: 2; grid-row: 1 / span 3; }
+@media (max-width: 700px), (orientation: landscape) and (max-height: 520px) {
+  .es2-hero-heading-action { grid-row: 1; }
+}
 .es2-expedition-kinds {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
