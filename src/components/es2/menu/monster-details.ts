@@ -102,7 +102,8 @@ function chapterBossGroup(id: ChapterBossId): MonsterGroup {
       stat('SPD','移動速度',actor.speed), stat('P','階段數',phases.length)],
     skills: attacks.map(attack => ({
       id: attack.id, title: t(chapterAttackNames[attack.id]),
-      icon: skillImageSrc(attack.inner ? 'orb' : 'meteor'),
+      icon: bossAttackImageSrc(attack.id) ?? skillImageSrc(attack.inner ? 'orb' : 'meteor'),
+      animatedIcon: archiveMotionUrl('boss', attack.id),
       description: [
         ...phases.flatMap((phase, index) => phase.some(item => item.id === attack.id)
           ? ['P' + (index + 1) + ' · ' + t(chapterPhaseNames[id][index])] : []),

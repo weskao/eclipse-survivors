@@ -1296,6 +1296,198 @@
       "method": "original-art region motion candidate",
       "timing": "per-frame",
       "description": "Bow, sword and staff converge from their own directions and their distinct light returns"
+    },
+    {
+      "group": "boss",
+      "id": "light-verdict",
+      "pattern": "four-keyframe-loop",
+      "color": "#ffe2a1",
+      "source": "skills/boss-dossier/light-verdict@3x.webp",
+      "output": "archive-motion/boss/light-verdict@3x-animated.webp",
+      "frames": 43,
+      "durationMs": 3000,
+      "bytes": 164632,
+      "sha256": "09f39dd2f6366bf9e75624e1aa5c3703497fcf59e5ca41b2c1618e79fc682945",
+      "method": "ImageGen keyframes with centered motion and eased crossfades",
+      "timing": "16 fps source with duplicate frames coalesced",
+      "description": "Gold converges on the marked disk, then a vertical beam falls and dissipates.",
+      "keyframeSheet": {
+        "tool": "OpenAI ImageGen",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "6af94433a1679d4498f292ee4657823fd3a07baf85d7f76df8d0b4f6d81ae07b",
+        "rectsXYWH": [
+          [10, 10, 607, 607],
+          [637, 10, 607, 607],
+          [10, 637, 607, 607],
+          [637, 637, 607, 607]
+        ],
+        "poses": ["warning", "windup", "release", "recovery"]
+      },
+      "anchor": [144, 144],
+      "alpha": "opaque",
+      "maxBytes": 512000,
+      "sourceSha256": "9671963e0d6cdeeb1ac2832f970ac7275d66467fd1e7bce5c234b3bae2db3e95"
+    },
+    {
+      "group": "boss",
+      "id": "dark-verdict",
+      "pattern": "four-keyframe-loop",
+      "color": "#9f68ff",
+      "source": "skills/boss-dossier/dark-verdict@3x.webp",
+      "output": "archive-motion/boss/dark-verdict@3x-animated.webp",
+      "frames": 48,
+      "durationMs": 3000,
+      "bytes": 155548,
+      "sha256": "a3002175841bf49fd5fdd3d05cf4197c3d8c95bc846a1f47066b16ec429d5da4",
+      "method": "ImageGen keyframes with centered motion and eased crossfades",
+      "timing": "16 fps source with duplicate frames coalesced",
+      "description": "Violet shadows travel around an open annulus and subside.",
+      "keyframeSheet": {
+        "tool": "OpenAI ImageGen",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "562af5619154d9e43955f825b23015c83a6bc7dbb176b8b1841cda816cfccba7",
+        "rectsXYWH": [
+          [10, 10, 607, 607],
+          [637, 10, 607, 607],
+          [10, 637, 607, 607],
+          [637, 637, 607, 607]
+        ],
+        "poses": ["warning", "windup", "release", "recovery"]
+      },
+      "anchor": [144, 144],
+      "alpha": "opaque",
+      "maxBytes": 512000,
+      "sourceSha256": "28a7d2611a3bcd222ca5bace0882119fa48f21a72f8e50f2a47c817f582a96c5"
+    },
+    {
+      "group": "boss",
+      "id": "broken-seal",
+      "pattern": "four-keyframe-loop",
+      "color": "#c5a6ff",
+      "source": "skills/boss-dossier/broken-seal@3x.webp",
+      "output": "archive-motion/boss/broken-seal@3x-animated.webp",
+      "frames": 48,
+      "durationMs": 3000,
+      "bytes": 241954,
+      "sha256": "1f58a7851c65eacf9d8f710be2442843b70c14065e4f4f11942c354bd27ff3a1",
+      "method": "ImageGen keyframes with centered motion and eased crossfades",
+      "timing": "16 fps source with duplicate frames coalesced",
+      "description": "A gold-lavender ring fractures outward and fragments settle around the open center.",
+      "keyframeSheet": {
+        "tool": "OpenAI ImageGen",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "53c4aaf51fa5cc0405bb761ef8392ae2164db1be904fec9ebc2b37feb6e82663",
+        "rectsXYWH": [
+          [10, 10, 607, 607],
+          [637, 10, 607, 607],
+          [10, 637, 607, 607],
+          [637, 637, 607, 607]
+        ],
+        "poses": ["warning", "windup", "release", "recovery"]
+      },
+      "anchor": [144, 144],
+      "alpha": "opaque",
+      "maxBytes": 512000,
+      "sourceSha256": "ca86cf4b3214f2fd08e46bff2638b8a4f68c1a9d5d9dbab2a5522649c3bf6687"
+    },
+    {
+      "group": "boss",
+      "id": "corruption",
+      "pattern": "four-keyframe-loop",
+      "color": "#ed446d",
+      "source": "skills/boss-dossier/corruption@3x.webp",
+      "output": "archive-motion/boss/corruption@3x-animated.webp",
+      "frames": 46,
+      "durationMs": 3000,
+      "bytes": 93348,
+      "sha256": "110c5b466e710c873516aa307208bdd7bdc0ca919d774d16872e0b83d6809bee",
+      "method": "ImageGen keyframes with centered motion and eased crossfades",
+      "timing": "16 fps source with duplicate frames coalesced",
+      "description": "Magenta veins spread across the disk, flare, and smolder.",
+      "keyframeSheet": {
+        "tool": "OpenAI ImageGen",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "25da28606a6bd626c4a509182efa2f4fc9e5e669343d33989d1cf71346fa2278",
+        "rectsXYWH": [
+          [10, 10, 607, 607],
+          [637, 10, 607, 607],
+          [10, 637, 607, 607],
+          [637, 637, 607, 607]
+        ],
+        "poses": ["warning", "windup", "release", "recovery"]
+      },
+      "anchor": [144, 144],
+      "alpha": "opaque",
+      "maxBytes": 512000,
+      "sourceSha256": "18f9e99406267ad8fbe4993a098945f0d80da8da9f62d408014cf45d63cd94fe"
+    },
+    {
+      "group": "boss",
+      "id": "devour",
+      "pattern": "four-keyframe-loop",
+      "color": "#f56791",
+      "source": "skills/boss-dossier/devour@3x.webp",
+      "output": "archive-motion/boss/devour@3x-animated.webp",
+      "frames": 48,
+      "durationMs": 3000,
+      "bytes": 175122,
+      "sha256": "7895dc31d76912b2480c0d71e979cf2d1047c90d99e08656300b1cf9313340d3",
+      "method": "ImageGen keyframes with centered motion and eased crossfades",
+      "timing": "16 fps source with duplicate frames coalesced",
+      "description": "Garnet shards and rose wisps spiral inward toward the collapsing maw.",
+      "keyframeSheet": {
+        "tool": "OpenAI ImageGen",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "d91f4feee509a205cddcdce2164cf48221ec2341778d69fe7e367e0afca30069",
+        "rectsXYWH": [
+          [10, 10, 607, 607],
+          [637, 10, 607, 607],
+          [10, 637, 607, 607],
+          [637, 637, 607, 607]
+        ],
+        "poses": ["warning", "windup", "release", "recovery"]
+      },
+      "anchor": [144, 144],
+      "alpha": "opaque",
+      "maxBytes": 512000,
+      "sourceSha256": "f90c2162a97cccc24948af2c44cd06f8c7ae8481d3f2a874403f869930367912"
+    },
+    {
+      "group": "boss",
+      "id": "eclipse-ring",
+      "pattern": "four-keyframe-loop",
+      "color": "#fa4e55",
+      "source": "skills/boss-dossier/eclipse-ring@3x.webp",
+      "output": "archive-motion/boss/eclipse-ring@3x-animated.webp",
+      "frames": 47,
+      "durationMs": 3000,
+      "bytes": 165592,
+      "sha256": "38b2c73e2169dec4ffc936bd6a443bd4a97c2a605f771e236a62b7fb68901a15",
+      "method": "ImageGen keyframes with centered motion and eased crossfades",
+      "timing": "16 fps source with duplicate frames coalesced",
+      "description": "An outer scarlet corona expands and decays while the center stays open.",
+      "keyframeSheet": {
+        "tool": "OpenAI ImageGen",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "05b5862c5afdbdd32d18ea3de29616aecc4edf4ae1dce8a6eb5a33b80f607017",
+        "rectsXYWH": [
+          [10, 10, 607, 607],
+          [637, 10, 607, 607],
+          [10, 637, 607, 607],
+          [637, 637, 607, 607]
+        ],
+        "poses": ["warning", "windup", "release", "recovery"]
+      },
+      "anchor": [144, 144],
+      "alpha": "opaque",
+      "maxBytes": 512000,
+      "sourceSha256": "5b728368c956d09bd76b3c610fc0795db6623fb6786c4a1571b7a797181aaf8f"
     }
   ]
 }

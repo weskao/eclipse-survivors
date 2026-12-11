@@ -657,6 +657,21 @@ Legacy enemy output directory: `src/assets/es2/production/skills/enemy-dossier/`
 - [x] Delete all 25 superseded boss-attack SVG files, plus any temporary SVGs created for these 31 dossier skills. Audit other direct and indirect consumers (including preloads, Canvas/GPU rendering, asset tests and documentation). If an affected SVG is shared by another feature, migrate that consumer to WebP first. Do not delete unrelated SVG assets outside this scope. (Consumers: `attack-art.ts` glob + dossier fallback, `render.ts` `loadSprites` → Canvas and Pixi `bossVfxImages`; no docs/manifests referenced them.)
 - [ ] Verify that no superseded SVG files or runtime SVG references remain, every affected ID resolves to a valid 3× WebP, and no missing-image or decode errors occur. Run typecheck, build, unit tests, responsive browser QA (desktop hover and Info dialog, mobile Info dialog), and actual Boss combat telegraph/impact QA across graphics quality settings. Only mark this section complete after migration, physical deletion and verification all pass.
 
+### ES5 chapter boss dossier motion
+
+The Monster Encyclopedia's shared skill rows use centered square dossier art on a dark opaque field, following `titan-slam@3x.webp`. Each ID below occupies `src/assets/es2/production/skills/boss-dossier/<id>@3x.webp` and `src/assets/es2/production/archive-motion/boss/<id>@3x-animated.webp`. The 288×288 exports cover the 44 CSS px icon at 3×. Use the authored release frame for the still, including reduced motion. Loop the warning, windup, release and recovery on demand with a budget of 500 KiB per animation.
+
+| ID | Motion |
+|---|---|
+| light-verdict | Ivory-gold light draws into a marked disk before a vertical beam strikes and fades into embers. |
+| dark-verdict | Violet shadow builds and travels around an open annulus edged in dim gold. |
+| broken-seal | A cracked gold-lavender seal breaks outward and its fragments cool around the open center. |
+| corruption | Wine-magenta veins spread across a disk, flare and smolder near the ground. |
+| devour | Garnet shards and rose wisps spiral toward a collapsing void maw. |
+| eclipse-ring | A scarlet corona surges within an annulus and decays into sparks around the open center. |
+
+- [ ] Review all six previews on physical iOS and Android. Source geometry, timings and checksums are in the archive motion manifest.
+
 ## ES5 — Eclipse Ascension / 暮蝕昇華：戰鬥生態與終局進化 (2026-11-28)
 
 **Status: PLANNING STORED — implementation not started.** Owner-approved direction: dual-track C (D0–D2 power fantasy, D3–D5 mastery challenge), full legitimate permanent talents in both tracks with separate standardized Apex Trials, and semi-open chapters. All numeric candidates require measured approval. The original ES4 design snapshot was `e561550c3473d175661d5c7d4552020c830a282f`; documents are stored on ES4 at parent `1084ed56f759154b84bb5545bb8d07619bad1a1a` for handoff, not authorization to change gameplay. Reconcile against the accepted ES4 runtime before ES5 implementation.
