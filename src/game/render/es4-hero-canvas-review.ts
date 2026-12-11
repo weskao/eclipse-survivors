@@ -39,6 +39,7 @@ export type QCanvasClip = CanvasFacingRegistration
 export type DashCanvasClip = CanvasFacingRegistration
 // Additional aim octants are opt-in only with verified complete artwork.
 const authoredBasicClips: readonly BasicCanvasClip[] = [
+  { heroId: 'wizard', direction: northwest },
   { heroId: 'wizard', direction: north },
   { heroId: 'spirit-summoner', direction: west },
   { heroId: 'knight', direction: northwest },
@@ -634,7 +635,7 @@ export function createHeroCanvasReview(io: HeroCanvasReviewIO = browserIO, {
   function preloadKnownBasicEncoding(heroId: HeroId): void {
     if (!import.meta.env.DEV || !io.preloadEncodedPage) return
     // Only measured authored clips borrow encoded storage, never decoded slots.
-    const directions = heroId === 'wizard' ? [southeast, east, west, north, northeast] : heroId === 'spirit-summoner' ? [east, southeast] : []
+    const directions = heroId === 'wizard' ? [southeast, east, west, north, northeast, northwest] : heroId === 'spirit-summoner' ? [east, southeast] : []
     for (const direction of directions) {
       const spec = basicInDirection(heroId, direction)
       if (!spec || warmBasicEncodings.has(spec)) continue

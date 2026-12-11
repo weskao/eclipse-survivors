@@ -680,9 +680,9 @@ describe('DEV exact whole-frame Canvas review', () => {
     review.clear()
   })
 
-  it('can transfer the five measured Wizard encodings but never prefetches unrelated bearings', async () => {
+  it('can transfer the six measured Wizard encodings but never prefetches unrelated bearings', async () => {
     const loadManifest = vi.fn(async (url:string)=>{
-      const direction=url.includes('/basic-se/')?1:url.includes('/basic-w/')?4:url.includes('/basic-n/')?6:url.includes('/basic-ne/')?7:url.includes('/basic-sw/')?3:0
+      const direction=url.includes('/basic-se/')?1:url.includes('/basic-w/')?4:url.includes('/basic-n/')?6:url.includes('/basic-ne/')?7:url.includes('/basic-nw/')?5:url.includes('/basic-sw/')?3:0
       const pose=url.includes('/basic-')?'basic':'q'
       return {...manifest('wizard'),pose,direction,
         frames:Array.from({length:12},(_,i)=>({page:0,rect:[i%4*100,Math.floor(i/4)*100,100,100],anchor:[50,95]})),
@@ -691,7 +691,7 @@ describe('DEV exact whole-frame Canvas review', () => {
     const loadPage = vi.fn(async (_url:string)=>fakeImage(400,300))
     const preloadEncodedPage = vi.fn(async (_url:string)=>{})
     const review=createHeroCanvasReview({loadManifest,loadPage,preloadEncodedPage},{
-      q:[{heroId:'wizard',direction:0}], basic:[0,1,3,4,6,7].map(direction=>({heroId:'wizard',direction})), idle:[], hurt:[],
+      q:[{heroId:'wizard',direction:0}], basic:[0,1,3,4,5,6,7].map(direction=>({heroId:'wizard',direction})), idle:[], hurt:[],
     })
     review.warm('wizard'); await settle()
     review.warm('wizard')
@@ -699,6 +699,7 @@ describe('DEV exact whole-frame Canvas review', () => {
       '/docs/art-review/es4-hero-canvas/wizard/basic-e/page-0.webp',
       '/docs/art-review/es4-hero-canvas/wizard/basic-n/page-0.webp',
       '/docs/art-review/es4-hero-canvas/wizard/basic-ne/page-0.webp',
+      '/docs/art-review/es4-hero-canvas/wizard/basic-nw/page-0.webp',
       '/docs/art-review/es4-hero-canvas/wizard/basic-se/page-0.webp',
       '/docs/art-review/es4-hero-canvas/wizard/basic-w/page-0.webp',
     ])
