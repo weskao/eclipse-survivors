@@ -1,0 +1,127 @@
+{
+  "heroId": "shadowblade",
+  "pose": "death",
+  "direction": 6,
+  "scale": 0.224,
+  "referenceSha256": "31d59cd698560cda6a3913b58b8ae6e0ffb9cf99043028b77a7d8b68cca94a45",
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "compactGrid": true,
+  "compactColumns": 2,
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/shadowblade/death-n/sources/n-death-open-original.png",
+      "sha256": "69e6e24cf7c0cd3935faa31c2b46dccb6c77c118ac77804f352de6e804c0c63f"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/shadowblade/death-n/sources/n-death-settle-original.png",
+      "sha256": "bfd239c2c073415230ba90df347bf8c6d27cfa77bdf286aeee4fee0fcf2dc043"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        632,
+        621
+      ],
+      "anchor": [
+        321,
+        575
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        632,
+        0,
+        633,
+        621
+      ],
+      "anchor": [
+        297,
+        575
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        621,
+        632,
+        622
+      ],
+      "anchor": [
+        314,
+        565
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        632,
+        621,
+        633,
+        622
+      ],
+      "anchor": [
+        296,
+        563
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        630,
+        623
+      ],
+      "anchor": [
+        319,
+        537
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        630,
+        0,
+        631,
+        623
+      ],
+      "anchor": [
+        312,
+        536
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        623,
+        630,
+        624
+      ],
+      "anchor": [
+        330,
+        524
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        630,
+        623,
+        631,
+        624
+      ],
+      "anchor": [
+        315,
+        522
+      ]
+    }
+  ]
+}
