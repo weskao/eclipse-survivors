@@ -14,7 +14,7 @@ import { type ProjectileSprites, type ProjectileArtId } from '../projectile-art'
 
 export interface FactionReviewGrid { cell: number; columns: number; frames: 6 | 7 }
 export type FactionArtwork = Record<FactionKind, { body: HTMLImageElement; telegraph: HTMLImageElement; highResBody?: HTMLImageElement;
-  livingReview?: FactionReviewGrid & { image: HTMLImageElement }; requestLivingReview?: () => void; death?: HTMLImageElement }>
+  livingReview?: FactionReviewGrid & { image: HTMLImageElement }; requestLivingReview?: () => void; requestApprovedDefeat?: () => void; death?: HTMLImageElement }>
 
 /** Only existing authentic 512px 3×2 source grids: never upscale undersized strips. */
 export const FACTION_MASTER_URLS: Readonly<Partial<Record<FactionKind, string>>> = {
@@ -66,12 +66,76 @@ export function loadProductionFactionArt(makeImage: () => HTMLImageElement = () 
   return out
 }
 
-// Candidate-only WebPs: never load or emit them in a production build.
-const factionDeathReviewLoaders = import.meta.env.DEV
-  ? import.meta.glob('../../../assets/es3/production/enemies/candidates/{faction-death-batch-02,faction-death-crystal-face-repair-2026-12-03,faction-death-spectral-face-repair-2026-12-03,faction-death-hood-face-repair}/*-death-candidate@3x.webp', {
-    query: '?url', import: 'default',
-  }) as Record<string, () => Promise<string>>
-  : {}
+// Exactly the signed-off preferred sources. The five older face fallbacks
+// are distinct and only reachable through the DEV review fixture below.
+const approvedDefeatUrls = import.meta.glob<string>([
+  '../../../assets/es3/production/enemies/candidates/faction-death-batch-02/berserker-death-candidate@3x.webp',
+  '../../../assets/es3/production/enemies/candidates/faction-death-crystal-face-repair-2026-12-03/crystal-sentinel-face-repair-death-candidate@3x.webp',
+  '../../../assets/es3/production/enemies/candidates/faction-death-batch-02/dark-archer-death-candidate@3x.webp',
+  '../../../assets/es3/production/enemies/candidates/faction-death-batch-02/fire-imp-death-candidate@3x.webp',
+  '../../../assets/es3/production/enemies/candidates/faction-death-spectral-face-repair-2026-12-03/frost-wraith-face-repair-death-candidate@3x.webp',
+  '../../../assets/es3/production/enemies/candidates/faction-death-hood-face-repair/necromancer-face-repair-death-candidate@3x.webp',
+  '../../../assets/es3/production/enemies/candidates/faction-death-spectral-face-repair-2026-12-03/phantom-face-repair-death-candidate@3x.webp',
+  '../../../assets/es3/production/enemies/candidates/faction-death-batch-02/plague-carrier-death-candidate@3x.webp',
+  '../../../assets/es3/production/enemies/candidates/faction-death-hood-face-repair/shadow-assassin-face-repair-death-candidate@3x.webp',
+  '../../../assets/es3/production/enemies/candidates/faction-death-batch-02/shield-guardian-death-candidate@3x.webp',
+], { query: '?url', import: 'default' })
+const devDefeatFallbackUrls = import.meta.env.DEV
+  ? import.meta.glob<string>([
+  '../../../assets/es3/production/enemies/candidates/faction-death-batch-02/crystal-sentinel-death-candidate@3x.webp',
+  '../../../assets/es3/production/enemies/candidates/faction-death-batch-02/frost-wraith-death-candidate@3x.webp',
+  '../../../assets/es3/production/enemies/candidates/faction-death-batch-02/necromancer-death-candidate@3x.webp',
+  '../../../assets/es3/production/enemies/candidates/faction-death-batch-02/phantom-death-candidate@3x.webp',
+  '../../../assets/es3/production/enemies/candidates/faction-death-batch-02/shadow-assassin-death-candidate@3x.webp',
+], { query: '?url', import: 'default' })
+  : {} as Record<string, () => Promise<string>>
+
+const defeatKind = /\/([a-z-]+?)(?:-face-repair)?-death-candidate@3x\.webp$/
+const approvedDefeatByKind = new Map(Object.entries(approvedDefeatUrls).map(([path, load]) => [defeatKind.exec(path)?.[1], load]))
+const devDefeatFallbackByKind = new Map(Object.entries(devDefeatFallbackUrls).map(([path, load]) => [defeatKind.exec(path)?.[1], load]))
+
+async function decodeDefeat(load: () => Promise<string>, makeImage: () => HTMLImageElement) {
+  try {
+    const image = makeImage()
+    image.src = await load()
+    await image.decode()
+    if (image.complete && image.naturalWidth === 1254 && image.naturalHeight === 1254) return image
+  } catch { /* Preserve the same-species canonical body when a decode fails. */ }
+}
+
+/** In release, only seen species load. Limit decodes and never ask for DEV fallbacks. */
+export function armApprovedFactionDefeats(art: FactionArtwork, makeImage: () => HTMLImageElement = () => new Image()) {
+  let disposed = false, active = 0
+  const queued: Array<() => Promise<void>> = []
+  const pump = () => {
+    while (!disposed && active < FACTION_DEATH_DECODE_LIMIT && queued.length) {
+      active++
+      void queued.shift()!().finally(() => { active--; pump() })
+    }
+  }
+  for (const kind of Object.keys(art) as FactionKind[]) {
+    const load = approvedDefeatByKind.get(kind)
+    if (!load) continue
+    const pair = art[kind]
+    pair.requestApprovedDefeat = () => {
+      if (!pair.requestApprovedDefeat || disposed) return
+      delete pair.requestApprovedDefeat
+      queued.push(async () => {
+        const image = await decodeDefeat(load, makeImage)
+        if (!disposed && image) pair.death = image
+      })
+      pump()
+    }
+  }
+  return () => {
+    disposed = true
+    queued.length = 0
+    for (const pair of Object.values(art)) {
+      delete pair.requestApprovedDefeat
+      delete pair.death
+    }
+  }
+}
 
 // The renderer owns the decoded images; only a currently loading request
 // needs a cache entry. A failed asset can be retried explicitly without
@@ -89,24 +153,10 @@ export async function loadFactionDeathReviewArt(
   const loadKind = async (kind: FactionKind): Promise<void> => {
     const pair = art[kind]
     if (pair.death) return
-    const original = factionDeathReviewLoaders['../../../assets/es3/production/enemies/candidates/faction-death-batch-02/' + kind + '-death-candidate@3x.webp']
-    const repairsRoot = '../../../assets/es3/production/enemies/candidates/'
-    const repairDirectory = kind === 'crystal-sentinel' ? 'faction-death-crystal-face-repair-2026-12-03/'
-      : kind === 'phantom' || kind === 'frost-wraith' ? 'faction-death-spectral-face-repair-2026-12-03/'
-      : kind === 'shadow-assassin' || kind === 'necromancer' ? 'faction-death-hood-face-repair/' : undefined
-    const preferred = repairDirectory
-      ? factionDeathReviewLoaders[repairsRoot + repairDirectory + kind + '-face-repair-death-candidate@3x.webp'] : undefined
-    for (const load of [preferred, original]) {
+    for (const load of [approvedDefeatByKind.get(kind), devDefeatFallbackByKind.get(kind)]) {
       if (!load) continue
-      try {
-        const image = makeImage()
-        image.src = await load()
-        await image.decode()
-        if (image.complete && image.naturalWidth === 1254 && image.naturalHeight === 1254) {
-          pair.death = image
-          return
-        }
-      } catch { /* Try the original atlas or keep the same-species fallback. */ }
+      const image = await decodeDefeat(load, makeImage)
+      if (image) { pair.death = image; return }
     }
   }
   // Keep warm-up ahead of combat, but do not start all large atlas decodes
@@ -130,7 +180,7 @@ type DefeatArt = { image: HTMLImageElement; atlas: true } |
   { image: HTMLImageElement; atlas: false; cell: number; columns: number }
 // An asynchronously decoded atlas must not replace the body mid-fall. Weak
 // ownership allows the chosen source to disappear with the defeated actor.
-const factionDefeatArt = import.meta.env.DEV ? new WeakMap<FactionEnemy, DefeatArt>() : undefined
+const factionDefeatArt = new WeakMap<FactionEnemy, DefeatArt>()
 
 /**
  * Visible-only rendering of authoritative faction runtime actors. All gameplay
@@ -159,10 +209,12 @@ export function drawLiveFactionArt(
     if (x + half < -24 || x - half > width + 24 ||
         y + 5 < -24 || y - size + 5 > height + 24) continue
     const pair = images[enemy.kind]
+    if (import.meta.env.PROD && !dying && !reducedMotion && state.mode === 'play')
+      pair?.requestApprovedDefeat?.()
     const body = pair?.body
     const master = pair?.highResBody
     const masterReady = !!master?.complete && master.naturalWidth === 1536 && master.naturalHeight === 1024
-    const defeat = dying ? factionDefeatArt?.get(enemy) : undefined
+    const defeat = dying ? factionDefeatArt.get(enemy) : undefined
     const death = defeat ? (defeat.atlas ? defeat.image : undefined) : pair?.death
     // The four-cell review atlas owns this draw; the living rig is the fallback only.
     if (dying && death?.complete && death.naturalWidth === 1254 && death.naturalHeight === 1254) {
@@ -171,7 +223,7 @@ export function drawLiveFactionArt(
       if (Number.isFinite(total) && total > 0 && Number.isFinite(remaining) && remaining > 0) {
         const progress = Math.max(0, Math.min(1, 1 - remaining / total))
         const frame = Math.min(3, Math.floor(progress * 4))
-        if (!defeat) factionDefeatArt?.set(enemy, { image: death, atlas: true })
+        if (!defeat) factionDefeatArt.set(enemy, { image: death, atlas: true })
         ctx.save()
         ctx.translate(x, y)
         // Retain the existing faction facing convention and foot anchor.
@@ -183,9 +235,10 @@ export function drawLiveFactionArt(
         continue
       }
     }
-    if (import.meta.env.DEV && enemyRig && state.mode === 'play' && !reducedMotion && !dying) pair?.requestLivingReview?.()
+    const nativeLivingEnabled = import.meta.env.PROD || (import.meta.env.DEV && !!enemyRig)
+    if (nativeLivingEnabled && state.mode === 'play' && !reducedMotion && !dying) pair?.requestLivingReview?.()
     const candidate = pair?.livingReview
-    const review = import.meta.env.DEV && enemyRig && !reducedMotion && !dying &&
+    const review = nativeLivingEnabled && !reducedMotion && !dying &&
       candidate && reviewGridReady(enemy.kind,candidate) ? candidate : undefined
     const pinnedFallback = defeat && !defeat.atlas ? defeat : undefined
     const source = pinnedFallback?.image ?? review?.image ?? (masterReady && master ? master : ready(body,6) ? body : undefined)
@@ -210,7 +263,7 @@ export function drawLiveFactionArt(
     if (enemy.facingX < 0) ctx.scale(-1, 1)
     const cell = pinnedFallback?.cell ?? review?.cell ?? (masterReady ? 512 : source.naturalHeight)
     const columns = pinnedFallback?.columns ?? review?.columns ?? (masterReady ? 3 : 6)
-    if (dying && !defeat) factionDefeatArt?.set(enemy, { image: source, atlas: false, cell, columns })
+    if (dying && !defeat) factionDefeatArt.set(enemy, { image: source, atlas: false, cell, columns })
     const sourceX = (frame % columns) * cell
     const sourceY = Math.floor(frame / columns) * cell
     const rigDrawn = import.meta.env.DEV && !!(enemyRig && !reducedMotion &&

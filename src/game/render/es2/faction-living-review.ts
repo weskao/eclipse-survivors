@@ -38,21 +38,24 @@ export function createFactionLivingReviewLoader(registry: Registry) {
   }
 }
 
-const urls = import.meta.env.DEV
-  ? import.meta.glob([
-    '../../../assets/es3/production/enemies/candidates/faction-living-native-a/*-living@3x.webp',
-    '../../../assets/es3/production/enemies/candidates/faction-living-heavy-native3x/*-living@3x.webp',
-    '../../../assets/es2/production/enemies/candidates/faction-living-plague-shield/*-living-candidate@3x.webp',
-    '../../../assets/es2/production/enemies/candidates/phantom-imp-native-living/*-living@3x.webp',
-  ], { query:'?url', import:'default' }) as Record<string,()=>Promise<string>>
-  : {}
+// Explicit release sources only; no candidate-directory glob.
+const urls = import.meta.glob<string>([
+  '../../../assets/es3/production/enemies/candidates/faction-living-heavy-native3x/berserker-living@3x.webp',
+  '../../../assets/es3/production/enemies/candidates/faction-living-heavy-native3x/crystal-sentinel-living@3x.webp',
+  '../../../assets/es3/production/enemies/candidates/faction-living-native-a/dark-archer-living@3x.webp',
+  '../../../assets/es2/production/enemies/candidates/phantom-imp-native-living/fire-imp-living@3x.webp',
+  '../../../assets/es3/production/enemies/candidates/faction-living-native-a/necromancer-living@3x.webp',
+  '../../../assets/es2/production/enemies/candidates/phantom-imp-native-living/phantom-living@3x.webp',
+  '../../../assets/es2/production/enemies/candidates/faction-living-plague-shield/plague-carrier-living-candidate@3x.webp',
+  '../../../assets/es2/production/enemies/candidates/faction-living-plague-shield/shield-guardian-living-candidate@3x.webp',
+], { query: '?url', import: 'default' })
 
 const registry: Registry = {}
 function register(kind: FactionKind, path: string, cell: number, columns: number, frames: 6|7): void {
   const url = urls['../../../assets/' + path]
   if (typeof url === 'function') registry[kind] = { url, cell, columns, frames }
 }
-if (import.meta.env.DEV) {
+{
   const ordinary = 'es3/production/enemies/candidates/faction-living-native-a/'
   const heavy = 'es3/production/enemies/candidates/faction-living-heavy-native3x/'
   const shield = 'es2/production/enemies/candidates/faction-living-plague-shield/'
@@ -71,10 +74,10 @@ export const loadFactionLivingReviewArt = createFactionLivingReviewLoader(regist
 type ReviewPortrait = {src:string;columns:number;rows:number}
 const portraits = new Map<FactionKind,Promise<ReviewPortrait | undefined>>()
 
-/** Catalog uses the same approved-in-DEV source and exact grid; hold only
+/** Catalog uses the same approved source and exact grid; hold only
  * scalar metadata here so the UI is not another permanent texture owner. */
 export async function resolveFactionLivingReviewPortrait(kind: FactionKind): Promise<ReviewPortrait | undefined> {
-  const source = import.meta.env.DEV ? registry[kind] : undefined
+  const source = registry[kind]
   if (!source) return
   let pending = portraits.get(kind)
   if (!pending) {
@@ -102,7 +105,7 @@ export function armFactionLivingReviewRequests(
       void next().finally(() => { active--; pump() })
     }
   }
-  const kinds = import.meta.env.DEV ? Object.keys(sources) as FactionKind[] : []
+  const kinds = Object.keys(sources) as FactionKind[]
   const clear = () => {
     epoch++
     queued.length = 0

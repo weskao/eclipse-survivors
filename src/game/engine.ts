@@ -55,7 +55,7 @@ import { createRenderAssets, drawFrame, drawMiniMap, type BossRigQaFrame, type R
 import { createPixiVfxBridge, type PixiVfxBridge, type PixiVfxStats } from './render/pixi-vfx/bridge'
 import { bossRigCandidateIdFor, supportsBossP2ArtQa, type BossRigCandidateId } from './render/pixi-vfx/boss-rig'
 import { createFactionBridge } from './content/enemies/integration'
-import { loadFactionDeathReviewArt, loadProductionFactionArt } from './render/es2/production-factions'
+import { armApprovedFactionDefeats, loadFactionDeathReviewArt, loadProductionFactionArt } from './render/es2/production-factions'
 import { directionalAnimationsEnabled, loadProductionHeroes } from './render/es2/production-heroes'
 import { HERO_SPECIAL_ANIMATION_SECONDS, markHeroSpecialAnimation, peekHeroBodyDirection, peekHeroSpecialVisualDirection, peekHeroVisualPose, readHeroSpecialAimDirection, sampleHeroAttackPrep, type HeroAnimation, type HeroPose } from './render/animation'
 import { peekHeroCanvasTerminalFacing, type HeroCanvasTerminalFacing } from './render/characters'
@@ -1995,11 +1995,13 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
           : new URLSearchParams(window.location.search).get('es2BossMotionQa') === '1')
         : false,
     )
+    let disposeApprovedFactionDefeats: (() => void) | undefined
     let primeFactionDefeatReview: (() => void) | undefined
     if (factions) {
       assets.factions = factions
       assets.factionArtwork = loadProductionFactionArt()
-      if (import.meta.env.DEV && automaticBattleRigsQa()) {
+      if (import.meta.env.PROD) disposeApprovedFactionDefeats = armApprovedFactionDefeats(assets.factionArtwork)
+      if (import.meta.env.PROD || (import.meta.env.DEV && automaticBattleRigsQa())) {
         const factionArtwork = assets.factionArtwork
         void import('./render/es2/faction-living-review').then(({ armFactionLivingReviewRequests }) => {
           if (!unmounted) factionLivingReviewControls = armFactionLivingReviewRequests(factionArtwork)
@@ -2087,6 +2089,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       bossRigQaFrame = null
       enemyRigQa = undefined
       if (import.meta.env.DEV) phoneArtObserver = undefined
+      disposeApprovedFactionDefeats?.()
       factionLivingReviewControls?.dispose()
       factionLivingReviewControls = undefined
       stagedEnemyCoverageQa = undefined

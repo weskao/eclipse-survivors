@@ -4,7 +4,7 @@ import { cleanupFactionEnemies, createFactionRuntime, damageFactionEnemy, spawnF
 import { ENEMY_DEFINITIONS, type FactionKind } from '../../content/enemies/definitions'
 import { createFakeCtx } from '../fakes'
 import type { EnemyRigReview } from '../enemy-skeleton-review'
-import { drawLiveFactionArt, loadFactionDeathReviewArt, loadProductionFactionArt, FACTION_VISUAL_SIZE, type FactionArtwork } from './production-factions'
+import { armApprovedFactionDefeats, drawLiveFactionArt, loadFactionDeathReviewArt, loadProductionFactionArt, FACTION_VISUAL_SIZE, type FactionArtwork } from './production-factions'
 
 const loaded = (w:number,h:number):HTMLImageElement => ({complete:true,naturalWidth:w,naturalHeight:h}) as HTMLImageElement
 
@@ -453,4 +453,68 @@ it.each([
     expect(calls.some(args=>args[0]===old)).toBe(true)
     expect(calls.some(args=>args[0]===native)).toBe(false)
   }
+})
+
+it.each(['crystal-sentinel', 'frost-wraith', 'necromancer', 'phantom', 'shadow-assassin'] as const)(
+  'keeps the same %s canonical fall when the approved repair fails, with no old atlas request',
+  async kind => {
+    const requested: string[] = []
+    const art = loadProductionFactionArt(() => loaded(1536, 1024))
+    const pair = art[kind]
+    // A master is preferred when that species has one. For other species
+    // install a genuine six-column fallback geometry.
+    pair.body = loaded(1296, 216)
+    const original = pair.highResBody ?? pair.body
+    const dispose = armApprovedFactionDefeats(art, () => ({
+      set src(url: string) { requested.push(url) },
+      decode: () => Promise.reject(new Error('blocked request')),
+    } as HTMLImageElement))
+    try {
+      expect(requested).toEqual([])
+      const start = pair.requestApprovedDefeat!
+      start(); start()
+      await vi.waitFor(() => expect(requested).toHaveLength(1))
+      expect(requested[0]).toContain('/' + kind + '-face-repair-death-candidate@3x.webp')
+      const state = createState(); resetRun(state); state.W = 960; state.H = 640
+      const runtime = createFactionRuntime()
+      const enemy = spawnFactionEnemy(runtime, kind, 200, 350)!
+      expect(damageFactionEnemy(runtime, enemy, 100000, 100, 350)).toBeGreaterThan(0)
+      for (const fraction of [1, .7, .4, .1]) {
+        enemy.deathVisual = enemy.deathVisualTotal! * fraction
+        const { ctx, drawn } = createFakeCtx()
+        expect(drawLiveFactionArt(ctx, state, runtime, art, 0, 0)).toBe(1)
+        expect(drawn).toEqual([original])
+      }
+      expect(pair.death).toBeUndefined()
+      expect(requested).toHaveLength(1)
+    } finally { dispose() }
+  },
+)
+
+it('requests and paints approved living art without a DEV rig, but not with Reduced Motion', () => {
+  const state = createState(); resetRun(state); state.W = 960; state.H = 640; state.mode = 'play'
+  const runtime = createFactionRuntime()
+  spawnFactionEnemy(runtime, 'dark-archer', 200, 350)
+  const original = loaded(1296, 216)
+  const native = loaded(704 * 4, 704 * 2)
+  const requestLivingReview = vi.fn()
+  const requestApprovedDefeat = vi.fn()
+  const art: Partial<FactionArtwork> = { 'dark-archer': {
+    body: original, telegraph: loaded(144, 144), requestLivingReview, requestApprovedDefeat,
+    livingReview: { image: native, cell: 704, columns: 4, frames: 7 },
+  }}
+  vi.stubEnv('DEV', false); vi.stubEnv('PROD', true)
+  try {
+    const still = createFakeCtx()
+    drawLiveFactionArt(still.ctx, state, runtime, art, 0, 0, undefined, true)
+    expect(still.drawn).toEqual([original])
+    expect(requestLivingReview).not.toHaveBeenCalled()
+    expect(requestApprovedDefeat).not.toHaveBeenCalled()
+
+    const animated = createFakeCtx()
+    drawLiveFactionArt(animated.ctx, state, runtime, art, 0, 0)
+    expect(animated.drawn).toEqual([native])
+    expect(requestLivingReview).toHaveBeenCalledOnce()
+    expect(requestApprovedDefeat).toHaveBeenCalledOnce()
+  } finally { vi.unstubAllEnvs() }
 })

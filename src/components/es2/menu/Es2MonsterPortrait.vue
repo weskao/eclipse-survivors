@@ -8,7 +8,6 @@ type Candidate = { value?: Portrait; ready: Promise<Portrait | undefined> }
 const candidates = new Map<EnemyMonsterId, Candidate>()
 
 async function resolveCandidate(id: EnemyMonsterId): Promise<Portrait | undefined> {
-  if (!import.meta.env.DEV) return
   if (isFactionMonster(id)) {
     const { resolveFactionLivingReviewPortrait } = await import('../../../game/render/es2/faction-living-review')
     const grid = await resolveFactionLivingReviewPortrait(id)
@@ -46,39 +45,39 @@ import { vImageShimmer } from '../../shared/image-shimmer'
 const props = defineProps<{ id: EnemyMonsterId; label: string }>()
 const reviewed = shallowRef<Portrait>()
 const surface = shallowRef<HTMLElement | null>(null)
-if (import.meta.env.DEV && typeof window !== 'undefined') {
+if (import.meta.env.PROD || (import.meta.env.DEV && typeof window !== 'undefined' && (() => {
   const query = new URLSearchParams(window.location.search)
-  if (query.get('es4HeroRigQa') === '1' && query.get('es4BossRigManualQa') !== '1') {
-    // The menu provides the user's effective preference (including system changes).
-    const still = inject(tallyStillKey, undefined)
-    // A grid can contain ten large sources. Decode only the rows near the
-    // scroll viewport, rather than allocating all textures on opening the menu.
-    const near = shallowRef(typeof IntersectionObserver === 'undefined')
-    if (!near.value) {
-      let observer: IntersectionObserver | undefined
-      onMounted(() => {
-        observer = new IntersectionObserver(entries => {
-          if (entries.some(entry => entry.isIntersecting)) {
-            near.value = true
-            observer?.disconnect()
-          }
-        }, { rootMargin: '96px' })
-        if (surface.value) observer.observe(surface.value)
-      })
-      onBeforeUnmount(() => observer?.disconnect())
-    }
-    watchEffect(onInvalidate => {
-      const id = props.id
-      reviewed.value = undefined
-      if (still?.value ?? (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) return
-      if (!candidates.has(id) && !near.value) return
-      const candidate = candidateFor(id)
-      if (candidate.value) { reviewed.value = candidate.value; return }
-      let live = true
-      onInvalidate(() => { live = false })
-      void candidate.ready.then(value => { if (live) reviewed.value = value })
+  return query.get('es4HeroRigQa') === '1' && query.get('es4BossRigManualQa') !== '1'
+})())) {
+  // The menu provides the user's effective preference (including system changes).
+  const still = inject(tallyStillKey, undefined)
+  // A grid can contain ten large sources. Decode only the rows near the
+  // scroll viewport, rather than allocating all textures on opening the menu.
+  const near = shallowRef(typeof IntersectionObserver === 'undefined')
+  if (!near.value) {
+    let observer: IntersectionObserver | undefined
+    onMounted(() => {
+      observer = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          near.value = true
+          observer?.disconnect()
+        }
+      }, { rootMargin: '96px' })
+      if (surface.value) observer.observe(surface.value)
     })
+    onBeforeUnmount(() => observer?.disconnect())
   }
+  watchEffect(onInvalidate => {
+    const id = props.id
+    reviewed.value = undefined
+    if (still?.value ?? (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) return
+    if (!candidates.has(id) && !near.value) return
+    const candidate = candidateFor(id)
+    if (candidate.value) { reviewed.value = candidate.value; return }
+    let live = true
+    onInvalidate(() => { live = false })
+    void candidate.ready.then(value => { if (live) reviewed.value = value })
+  })
 }
 const portrait = computed<Portrait>(() => {
   if (reviewed.value) return reviewed.value

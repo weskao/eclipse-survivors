@@ -15,7 +15,7 @@ assert.doesNotMatch(html, /<(?:script|img|audio|source|link)\b[^>]+(?:src|href)\
 assert.doesNotMatch(html, /<(?:script|img|audio|source|link)\b[^>]+(?:src|href)\s*=\s*["']\//i,
   'site must work at /eclipse-survivors/, not depend on root-absolute asset paths')
 
-checkEnemyReleaseArt(dist)
+checkEnemyReleaseArt(dist, { requireApproved: true })
 const files = readdirSync(new URL('assets/', dist))
 // QA evidence stays in Git/DEV; neither root statics nor hashed imports may leak.
 const releaseFiles = readdirSync(dist, { recursive: true }).map(file => file.replaceAll('\\', '/'))
@@ -46,11 +46,6 @@ for (const file of releaseFiles) {
 // Identity-mismatched ES3 dissolve sheets are gated on approval; native candidates replace them in play.
 assert.ok(files.every(file => !/-death-dissolve@3x-.*\.webp$/.test(file)),
   'Blocked ES3 death-dissolve sheets must not ship until approved')
-// Hashed imports flatten candidates/ paths, so match the provenance file names directly.
-assert.ok(files.every(file => !/-death-candidate@3x-.*\.webp$/.test(file)),
-  'Review-only faction death candidates must not ship')
-assert.ok(files.every(file => !/(?:^(?:dark-archer|necromancer|berserker|crystal-sentinel|phantom|fire-imp|plague-carrier|shield-guardian)-living(?:-candidate)?@3x|^(?:golem-idle-native-v1|bat-flight-native-v1)@3x)-.*\.webp$/.test(file)),
-  'Review-only native living enemies must not ship')
 assert.ok(files.every(file => !/^frost-wraith-6poses-3x2-master-1536x1024(?:-[^/]+)?\.png$/i.test(file)),
   'The original Frost Wraith PNG is archival; the runtime uses lossless WebP')
 assert.ok(files.every(file => !/-(?:preferred-source|generated-original|latest-authored-\d+px-animated)-[^/]*\.(?:png|webp)$/.test(file)),

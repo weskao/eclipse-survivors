@@ -23,11 +23,10 @@ function loadReviewImage(): Promise<HTMLImageElement> {
   })
 }
 
-const read = import.meta.env.DEV ? createGolemLivingReviewImage(loadReviewImage) : undefined
-export function golemLivingReviewImage() { return read?.() }
+const read = createGolemLivingReviewImage(loadReviewImage)
+export function golemLivingReviewImage() { return read() }
 
 export async function resolveGolemLivingReviewPortrait(): Promise<string|undefined> {
-  if (!import.meta.env.DEV) return
   try {
     const image = await loadReviewImage()
     if (image.complete && image.naturalWidth === 1278 && image.naturalHeight === 1230) return image.src

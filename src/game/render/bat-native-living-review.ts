@@ -14,13 +14,13 @@ export function createBatLivingReviewImage(load: () => Promise<HTMLImageElement>
   return Object.assign(read, { resolve })
 }
 
-const read = import.meta.env.DEV ? createBatLivingReviewImage(async () => {
+const read = createBatLivingReviewImage(async () => {
   const { default: url } = await import('../../assets/es2/production/enemies/candidates/bat-native-living/bat-flight-native-v1@3x.webp?url')
   const image = new Image()
   image.src = url
   await image.decode()
   return image
-}) : undefined
+})
 
-export function batLivingReviewImage() { return read?.() }
-export async function resolveBatLivingReviewPortrait() { return (await read?.resolve())?.src }
+export function batLivingReviewImage() { return read() }
+export async function resolveBatLivingReviewPortrait() { return (await read.resolve())?.src }
