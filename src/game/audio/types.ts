@@ -41,6 +41,8 @@ export interface AudioSystem {
   setSfxVolume(volume: number): void
   /** Original `wakeAudio()`: lazily create + resume the AudioContext. */
   wake(): void
+  /** Recover a previously running context. Only foreground return clears an explicit interruption. */
+  recover?(foreground?: boolean): void
   /** Suspend playback on focus, visibility and operating-system interruptions. */
   interrupt(): void
   /** Adapt the score without modifying gameplay rules. */

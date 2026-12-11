@@ -730,6 +730,48 @@ describe('dispose', () => {
 })
 
 describe('interruption edge cases', () => {
+  it.each(['play', 'level'] as const)('resumes a suspended battle source during %s without replacing it', async mode => {
+    const audio = createAudioSystem({
+      bgm, storage: null, createContext: () => ctx,
+      battleTracks: { exploration: 'exploration.wav' },
+      loadMusic: async () => ctx.createBuffer(1, 48000, 48000),
+    })
+    audio.wake()
+    audio.onScreen('play')
+    audio.onScreen(mode)
+    await vi.waitFor(() => expect(ctx.sources).toHaveLength(1))
+    const battle = ctx.sources[0]!
+    ctx.state = 'suspended'
+    audio.tick(mode)
+    audio.tick(mode)
+    await Promise.resolve()
+    expect(ctx.resumeCalls).toBe(1)
+    expect(battle.stoppedAt).toBeNull()
+    expect(ctx.sources).toEqual([battle])
+    audio.playSfx('dash')
+    expect(ctx.oscillators.length).toBeGreaterThan(0)
+    audio.dispose()
+  })
+
+  it('allows a trusted gesture to retry a pending automatic resume only once', async () => {
+    const audio = make()
+    audio.wake()
+    audio.onScreen('play')
+    ctx.state = 'suspended'
+    const resume = vi.spyOn(ctx, 'resume').mockImplementationOnce(() => new Promise(() => {}))
+    audio.tick('play')
+    audio.tick('play')
+    expect(resume).toHaveBeenCalledTimes(1)
+    audio.wake()
+    audio.wake()
+    await Promise.resolve()
+    expect(resume).toHaveBeenCalledTimes(2)
+    expect(ctx.state).toBe('running')
+    expect(bgm.playCalls).toBe(1)
+    expect(bgm.pauseCalls).toBe(0)
+    audio.dispose()
+  })
+
   it.each([false, true])('keeps menu BGM continuous through repeated gestures during a deferred SFX resume (previously running: %s)', async previouslyRunning => {
     const menuBgm = new FakeBgm()
     const audio = createAudioSystem({ bgm, menuBgm, storage: null, createContext: () => ctx })

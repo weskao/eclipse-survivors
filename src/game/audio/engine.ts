@@ -131,12 +131,12 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
   const storage = opts.storage === undefined ? defaultStorage() : opts.storage
   const createContext = opts.createContext ?? defaultCreateContext
   let ac: AudioContextLike | null = null
-  let resumePending: Promise<void> | null = null
+  let resumePending: { fromGesture: boolean } | null = null
   // Keep only a bounded set of cues from the current trusted resume attempt.
   const pendingSfx = new Map<SfxCue, number | undefined>()
   let pendingResultCue: 'victory' | 'defeat' | null = null
   let contextWasRunning = false
-  let resultRecoveryAttempted = false
+  let recoveryAttempted = false
   let master: GainLike | null = null
   let musicBus: GainLike | null = null
   let musicOn = true
@@ -389,8 +389,9 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
     source.stop(now + duration)
   }
 
-  const wake = (): void => {
-    const recovering = interrupted || (ac !== null && ac.state !== 'running' && ac.state !== 'closed')
+  const wake = (fromGesture = true): void => {
+    const wasInterrupted = interrupted
+    const recovering = wasInterrupted || (ac !== null && ac.state !== 'running' && ac.state !== 'closed')
     // In every scene a suspended SFX context alone is not a media interruption.
     // Only explicit lifecycle interruption or WebKit's actual interrupted state
     // can justify restarting an unpaused track, once per pending resume.
@@ -405,6 +406,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
         if (!created) { playScore(); return }
         ac = created
         contextWasRunning = false
+        recoveryAttempted = false
         resumePending = null
         pendingSfx.clear()
         sfxLast.clear()
@@ -433,11 +435,14 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
           } catch { /* finite fallback remains available */ }
         }, 0)
       }
-      if (ac.state !== 'running' && ac.state !== 'closed' && !resumePending) {
+      // A foreground event can arrive before the previous suspend is reflected
+      // in state. Queue the resume after it, even if state still says running.
+      if ((ac.state !== 'running' || (wasInterrupted && contextWasRunning)) &&
+          (!resumePending || (fromGesture && !resumePending.fromGesture))) {
         const ctx = ac
-        const attempt = ctx.resume()
+        const attempt = { fromGesture }
         resumePending = attempt
-        void attempt.then(() => {
+        void ctx.resume().then(() => {
           if (resumePending !== attempt || ac !== ctx) {
             if (ac === ctx && interrupted && ctx.state === 'running') void ctx.suspend().catch(() => {})
             return
@@ -478,6 +483,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
   const interrupt = (): void => {
     if (interrupted) return
     interrupted = true
+    recoveryAttempted = false
     resumePending = null
     pendingSfx.clear()
     bgm.pause()
@@ -493,6 +499,23 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
 
   const running = (): AudioContextLike | null =>
     (!interrupted && ac && ac.state === 'running' ? ac : null)
+
+  const recover = (foreground = false): void => {
+    if (!contextWasRunning || !ac || ac.state === 'closed') return
+    if (interrupted) {
+      if (foreground) {
+        recoveryAttempted = true
+        wake(false)
+      }
+      return
+    }
+    if (ac.state === 'running') {
+      if (!resumePending) recoveryAttempted = false
+    } else if (!resumePending && !recoveryAttempted) {
+      recoveryAttempted = true
+      wake(false)
+    }
+  }
 
   const system: AudioSystem = {
     get unlocked() { return ac !== null },
@@ -533,10 +556,10 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
       if (ac && master) master.gain.setTargetAtTime(sfxLevel(), ac.currentTime, 0.06)
     },
     wake,
+    recover,
     interrupt,
     setResultTheme(next) {
       pendingResultCue = null
-      resultRecoveryAttempted = false
       resultScene = next
       resultScore.dispose()
       resultScore = createEs2Score()
@@ -599,7 +622,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
         }
         // resume() is asynchronous in real Chromium/WebKit. Never drop the
         // first intentional UI action or the terminal fanfare during this gap.
-        if (resumePending && !interrupted && (mode === 'menu' || mode === 'result' || ESSENTIAL_SFX.has(cue)) &&
+        if (resumePending?.fromGesture && !interrupted && (mode === 'menu' || mode === 'result' || ESSENTIAL_SFX.has(cue)) &&
             (pendingSfx.has(cue) || pendingSfx.size < MAX_SFX_PER_100MS)) pendingSfx.set(cue, milestone)
         return
       }
@@ -760,14 +783,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
     },
     tick(mode) {
       if (externalScoreActive) return
-      // A previously running context may be suspended by the browser without a
-      // visibility event. Attempt recovery once, never unlock a fresh context
-      // or override an explicit interruption. Rejected resumes need a gesture.
-      if (mode === 'result' && resultScene && !interrupted && contextWasRunning &&
-          ac?.state === 'suspended' && !resumePending && !resultRecoveryAttempted) {
-        resultRecoveryAttempted = true
-        wake()
-      }
+      if (isBattleMusicMode(mode) || (mode === 'result' && resultScene)) recover()
       const ctx = running()
       if (ctx && mode === 'result' && pendingResultCue) {
         const cue = pendingResultCue
@@ -818,7 +834,6 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
       if (mode !== 'result') {
         diagnostics?.stop()
         pendingResultCue = null
-        resultRecoveryAttempted = false
         resultScene = null
         resultScore.dispose()
         resultScore = createEs2Score()
@@ -903,7 +918,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
       pendingSfx.clear()
       pendingResultCue = null
       contextWasRunning = false
-      resultRecoveryAttempted = false
+      recoveryAttempted = false
       bgm.pause()
       menuBgm?.pause()
       cinematic.dispose()

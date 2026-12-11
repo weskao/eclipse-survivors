@@ -99,7 +99,7 @@ describe('ES2 audio remediation regressions', () => {
     expect(tone).toHaveBeenCalledTimes(count)
   })
 
-  it('does not emit or catch up notes while the browser context is suspended', () => {
+  it('waits for automatic resume before scheduling the adaptive score and effects', async () => {
     const tone = vi.fn<ToneFn>()
     const h = harness(tone)
     h.adapter.wakeFromGesture()
@@ -107,15 +107,21 @@ describe('ES2 audio remediation regressions', () => {
     h.adapter.tick('play')
     const before = tone.mock.calls.length
     h.context.state = 'suspended'
+    let finish!: () => void
+    const resume = vi.spyOn(h.context, 'resume').mockImplementationOnce(() => new Promise<void>(resolve => {
+      finish = () => { h.context.state = 'running'; resolve() }
+    }))
     h.setTime(100)
+    h.adapter.tick('play')
     h.adapter.tick('play')
     h.adapter.play('damage')
     expect(tone).toHaveBeenCalledTimes(before)
-    h.adapter.interrupt()
-    h.adapter.resumeFromGesture()
-    h.context.state = 'running'
+    expect(resume).toHaveBeenCalledTimes(1)
+    finish()
+    await Promise.resolve()
     h.adapter.tick('play')
     expect(tone.mock.calls.length).toBeGreaterThan(before)
+    expect(tone.mock.calls.slice(before).every(([, at]) => at >= 100)).toBe(true)
     expect(h.contexts()).toBe(1)
   })
 

@@ -28,6 +28,7 @@ export interface Es2AudioAdapter {
   /** Only call from trusted user gestures, never from a timer/visibility callback. */
   wakeFromGesture(): void
   interrupt(): void
+  restore(): void
   /** Resume after mobile/visibility interruption from a trusted user gesture. */
   resumeFromGesture(): void
   /** Replaces audio.tick(mode) once the existing engine tone port is wired. */
@@ -78,10 +79,13 @@ export function createEs2AudioAdapter({ audio, now, tone, isRunning }: Es2AudioO
     mode === 'menu' || isBattleMusicMode(mode) ||
     (mode === 'result' && (scene === 'victory' || scene === 'defeat'))
 
-  const wake = (): void => {
+  const wake = (foreground = false): void => {
     if (disposed) return
     const restarting = interrupted || !awake
-    audio.wake()
+    if (foreground) {
+      if (!awake || !audio.recover) return
+      audio.recover(true)
+    } else audio.wake()
     awake = audio.unlocked
     interrupted = false
     const at = clock()
@@ -109,9 +113,12 @@ export function createEs2AudioAdapter({ audio, now, tone, isRunning }: Es2AudioO
       audio.interrupt()
       score.interrupt()
     },
+    restore() { wake(true) },
     resumeFromGesture: wake,
     tick(mode) {
-      if (disposed || interrupted || !awake || !audio.musicOn || audio.musicVolume <= 0 || !musicalMode(mode) || isRunning?.() === false) return
+      if (disposed || interrupted || !awake || !musicalMode(mode)) return
+      if (isBattleMusicMode(mode)) audio.recover?.()
+      if (!audio.musicOn || audio.musicVolume <= 0 || isRunning?.() === false) return
       const at = clock()
       if (at === null) return
       if (!tone || toneFailed) {

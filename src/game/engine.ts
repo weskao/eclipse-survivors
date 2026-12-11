@@ -2388,13 +2388,18 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       keys = {}
       stick = { x: 0, y: 0 }
     }
+    const onForeground = (): void => {
+      if (doc.hidden) return
+      if (es2Audio) es2Audio.restore()
+      else audio.recover?.(true)
+    }
     const onVisibility = (): void => {
       if (doc.hidden) {
         if (import.meta.env.DEV) cancelTerminalPresentation()
         onBlur()
         if (es2Audio) es2Audio.interrupt()
         else audio.interrupt()
-      }
+      } else onForeground()
     }
     const onPageHide = (): void => {
       if (import.meta.env.DEV) cancelTerminalPresentation()
@@ -2441,6 +2446,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     win.addEventListener('keyup', onKeyUp, true)
     win.addEventListener('blur', onBlur)
     win.addEventListener('pagehide', onPageHide)
+    win.addEventListener('pageshow', onForeground)
     doc.addEventListener('visibilitychange', onVisibility)
     doc.addEventListener('pointerdown', onPointerDown, true)
     doc.addEventListener('pointerup', onPointerUp, true)
@@ -2452,6 +2458,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       win.removeEventListener('keyup', onKeyUp, true)
       win.removeEventListener('blur', onBlur)
       win.removeEventListener('pagehide', onPageHide)
+      win.removeEventListener('pageshow', onForeground)
       doc.removeEventListener('visibilitychange', onVisibility)
       doc.removeEventListener('pointerdown', onPointerDown, true)
       doc.removeEventListener('pointerup', onPointerUp, true)

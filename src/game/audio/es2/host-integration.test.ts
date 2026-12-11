@@ -39,6 +39,48 @@ function setup() {
 }
 
 describe('ES2 final host audio wiring', () => {
+  it.each(['visibilitychange', 'pageshow'])('restores combat music and SFX on %s without another gesture', async event => {
+    const context = new FakeAudioContext()
+    const createContext = vi.fn(() => context)
+    const audio = createAudioSystem({
+      bgm: new Media(), storage: null, createContext,
+      battleTracks: { exploration: 'exploration.wav' },
+      loadMusic: async () => new FakeBuffer(480000, 48000),
+    })
+    const engine = createEngine({ audio })
+    const stop = engine.listen(window)
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false)
+    const dispatch = (name: string) =>
+      (name === 'visibilitychange' ? document : window).dispatchEvent(new Event(name))
+    try {
+      dispatch(event)
+      expect(createContext).not.toHaveBeenCalled()
+      engine.start()
+      await vi.waitFor(() => expect(context.sources.filter(source => source.loop)).toHaveLength(1))
+      const battle = context.sources.find(source => source.loop)!
+      context.currentTime = 2
+      hidden.mockReturnValue(event === 'visibilitychange')
+      dispatch(event === 'visibilitychange' ? event : 'pagehide')
+      expect(battle.stoppedAt).toBe(2)
+      expect(context.state).toBe('suspended')
+
+      hidden.mockReturnValue(false)
+      dispatch(event)
+      dispatch(event)
+      await Promise.resolve()
+      expect(context.resumeCalls).toBe(1)
+      await vi.waitFor(() => expect(context.sources.filter(source => source.loop)).toHaveLength(2))
+      const resumed = context.sources.find(source => source.loop && source !== battle)!
+      expect(resumed.buffer).toBe(battle.buffer)
+      expect(resumed.offset).toBeCloseTo(1.98)
+      expect(createContext).toHaveBeenCalledTimes(1)
+      const before = context.oscillators.length
+      context.currentTime += 1
+      audio.playSfx('dash')
+      expect(context.oscillators.length).toBeGreaterThan(before)
+    } finally { hidden.mockRestore(); stop(); audio.dispose() }
+  })
+
   it.each([
     ['knight', 'knight-special'],
     ['ranger', 'ranger-special'],
