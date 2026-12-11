@@ -15,6 +15,15 @@ describe('Makefile development and release shortcuts', () => {
     expect(make('dev')).not.toContain('VITE_ES2_UNLOCKED=1')
   })
 
+  it('opens the integrated ES5 playtest on the requested port', () => {
+    const command = make('dev-es5', 'PORT=5174', 'PNPM=preview-pnpm')
+    expect(command).toContain('preview-pnpm dev:es5 --host localhost --port 5174 --bypass-lock --open')
+    expect(command).not.toMatch(/emulators:exec|VITE_ES2_FIREBASE_EMULATOR=1/)
+    for (const target of ['dev', 'build', 'deploy']) {
+      expect(make(target)).not.toContain('dev:es5')
+    }
+  })
+
   it('opens the rig QA URL in the dedicated desktop development target', () => {
     const command = make('dev-rig', 'PORT=5174')
     expect(command).toContain('pnpm dev --host localhost --port 5174 --bypass-lock --open "/?es4HeroRigQa=1"')

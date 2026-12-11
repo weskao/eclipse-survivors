@@ -24,7 +24,7 @@ ifdef embers
 dev dev-rig dev-pixi dev-unlocked phone phone-unlocked phone-rig: export VITE_ES2_EMBERS := $(embers)
 endif
 
-.PHONY: setup dev dev-rig dev-pixi dev-art dev-result dev-hero-skills dev-unlocked test-unlocked phone phone-unlocked phone-rig build preview run test typecheck check-release verify deploy deploy-pages deploy-netlify brand-icons help
+.PHONY: setup dev dev-es5 dev-rig dev-pixi dev-art dev-result dev-hero-skills dev-unlocked test-unlocked phone phone-unlocked phone-rig build preview run test typecheck check-release verify deploy deploy-pages deploy-netlify brand-icons help
 
 # Install the exact locked dependencies on first use or after a manifest/lockfile change.
 node_modules: package.json pnpm-lock.yaml
@@ -35,6 +35,9 @@ setup: node_modules ## Install dependencies from pnpm-lock.yaml
 
 dev: node_modules ## Start the game at localhost (auto-opens your browser; next free port if taken); PORT=5174, embers=N to override
 	$(call DEV_RUN,demo-eclipse-survivors) '$(PNPM) dev --host localhost --port $(PORT) --bypass-lock --open'
+
+dev-es5: node_modules ## Open the isolated ES5 playtest in your browser; PORT=5174 to override
+	$(PNPM) dev:es5 --host localhost --port $(PORT) --bypass-lock --open
 
 dev-rig: node_modules ## Start DEV Battle rig QA for heroes, bosses and enemies; supports PORT and embers overrides
 	$(call DEV_RUN,demo-eclipse-survivors) '$(PNPM) dev --host localhost --port $(PORT) --bypass-lock --open "/?es4HeroRigQa=1"'
@@ -132,4 +135,4 @@ brand-icons: ## Regenerate all platform icons
 	uv run --no-project --with Pillow==11.1.0 python -c 'import runpy; from pathlib import Path; runpy.run_path("scripts/export-brand-assets.py")["render_install_icons"](Path("assets"))'
 
 help: ## List available commands
-	@awk -F':.*## ' '/^[a-z-]+:.*## /{printf "  %-16s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@awk -F':.*## ' '/^[a-z0-9-]+:.*## /{printf "  %-16s %s\n", $$1, $$2}' $(MAKEFILE_LIST)

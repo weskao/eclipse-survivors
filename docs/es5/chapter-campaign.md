@@ -1,6 +1,7 @@
 # ES5 local chapter campaign
 
-Run it through the existing `pnpm dev:es5` entry. The **Campaign** section
+Run `make dev-es5` from the repository root to open the ES5 menu in your
+browser. The target uses the `pnpm dev:es5` launcher. The **Campaign** section
 is separate from the unrestricted Chapter III/IV sandboxes and from the
 existing Chapter I classic and Chapter II Advanced Trials lists.
 
