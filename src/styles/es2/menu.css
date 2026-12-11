@@ -1212,6 +1212,16 @@
 .es2-archive-atlas{display:block;width:min(100%,132px);aspect-ratio:1;background-position:left center;background-repeat:no-repeat}
 .es2-warlock-portrait{filter:hue-rotate(15deg) saturate(1.2)}
 @media(max-width:700px){.es2-archive-art{height:115px}.es2-archive-atlas{width:min(100%,115px)}}
+/* In both the grid and the dossier, the centered visible silhouette fills 92% of the shorter slot edge. */
+.es2-archive-art:has(>[data-monster-portrait]){position:relative;container-type:size;overflow:clip}
+.es2-archive-art>[data-monster-portrait][data-monster-portrait-fit]{
+  --monster-portrait-size:min(92cqw,92cqh);
+  position:absolute;left:50%;top:50%;max-width:none;max-height:none;
+  width:calc(var(--monster-portrait-size) * var(--monster-portrait-width));
+  height:calc(var(--monster-portrait-size) * var(--monster-portrait-height));
+  transform:translate(var(--monster-portrait-x),var(--monster-portrait-y));
+  clip-path:inset(var(--monster-portrait-inset));object-fit:fill;
+}
 
 /* ES3 legendary choice: rotating gold foil rim, label shimmer and one shared Pixi aura layer (Es2LegendaryAura). */
 @property --es3-legend-angle{syntax:'<angle>';inherits:false;initial-value:0deg}

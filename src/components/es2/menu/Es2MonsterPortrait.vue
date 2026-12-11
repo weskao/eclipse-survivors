@@ -1,7 +1,8 @@
 <script lang="ts">
-import { isEvolvedMonster, isFactionMonster, type EnemyMonsterId } from '../../../game/monster-catalog'
+import { isEnemyMonster, isEvolvedMonster, isFactionMonster, isNamedBoss, type EnemyMonsterId, type MonsterId } from '../../../game/monster-catalog'
+import type { ChapterBossId } from '../../../game/content/chapters/encounter'
 
-type Portrait = { src: string; size?: string }
+type Portrait = { src: string; columns?: number; rows?: number }
 type Candidate = { value?: Portrait; ready: Promise<Portrait | undefined> }
 // Share the outcome between the grid and the details dialog. A cached portrait
 // can then be displayed on the *first* render, with no stale frame in between.
@@ -12,12 +13,11 @@ async function resolveCandidate(id: EnemyMonsterId): Promise<Portrait | undefine
   if (isEvolvedMonster(id)) {
     const { factionVariantArtworkUrl } = await import('../../../game/render/es2/production-factions')
     const src = await factionVariantArtworkUrl(id)
-    return src ? { src, size: '600% 100%' } : undefined
+    return src ? { src, columns: 6, rows: 1 } : undefined
   }
   if (isFactionMonster(id)) {
     const { resolveFactionLivingReviewPortrait } = await import('../../../game/render/es2/faction-living-review')
-    const grid = await resolveFactionLivingReviewPortrait(id)
-    return grid && { src: grid.src, size: grid.columns * 100 + '% ' + grid.rows * 100 + '%' }
+    return resolveFactionLivingReviewPortrait(id)
   }
   if (id === 'bat') {
     const { resolveBatLivingReviewPortrait } = await import('../../../game/render/bat-native-living-review')
@@ -47,8 +47,9 @@ import { FACTION_MASTER_URLS } from '../../../game/render/es2/production-faction
 import { WORLD_ART } from '../../../game/render/es2/production-world'
 import { t } from '../../../i18n'
 import { vImageShimmer } from '../../shared/image-shimmer'
+import { measureMonsterPortrait } from './monster-portrait-fit'
 
-const props = defineProps<{ id: EnemyMonsterId; label: string }>()
+const props = defineProps<{ id: Exclude<MonsterId, ChapterBossId>; label: string }>()
 const reviewed = shallowRef<Portrait>()
 const surface = shallowRef<HTMLElement | null>(null)
 if (import.meta.env.DEV && typeof window !== 'undefined') {
@@ -74,7 +75,7 @@ if (import.meta.env.DEV && typeof window !== 'undefined') {
     }
     watchEffect(onInvalidate => {
       const id = props.id
-      if (isEvolvedMonster(id)) return
+      if (!isEnemyMonster(id) || isEvolvedMonster(id)) return
       reviewed.value = undefined
       if (still?.value ?? (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) return
       if (!candidates.has(id) && !near.value) return
@@ -99,20 +100,41 @@ const portrait = computed<Portrait | undefined>(() => {
   if (reviewed.value) return reviewed.value
   const id = props.id
   if (isEvolvedMonster(id)) return
+  if (isNamedBoss(id)) return { src: WORLD_ART.bosses[id], columns: 3, rows: 1 }
   if (!isFactionMonster(id)) {
     return { src: ART_URLS[id === 'warlock' ? 'wizard' : id] }
   }
   const master = FACTION_MASTER_URLS[id]
   return {
     src: master ?? WORLD_ART.enemies[id].body,
-    size: master ? '300% 200%' : '600% 100%',
+    columns: master ? 3 : 6,
+    rows: master ? 2 : 1,
+  }
+})
+const measured = shallowRef<{ src: string; style: ReturnType<typeof measureMonsterPortrait> }>()
+const fit = computed(() => measured.value?.src === portrait.value?.src ? measured.value?.style : undefined)
+const shimmer = computed(() => {
+  const frame = portrait.value
+  if (frame) return {
+    src: frame.src,
+    onLoad(image: HTMLImageElement) {
+      measured.value = { src: frame.src, style: measureMonsterPortrait(image, frame.columns, frame.rows) }
+    },
+  }
+})
+const atlasStyle = computed(() => {
+  const frame = portrait.value
+  if (frame?.columns) return {
+    backgroundImage: `url(${frame.src})`,
+    backgroundSize: `${frame.columns * 100}% ${(frame.rows ?? 1) * 100}%`,
+    backgroundPosition: 'left top',
   }
 })
 const label = computed(() => t('{name} 插畫', { name: t(props.label) }))
 </script>
 <template>
-  <span v-if="portrait?.size" ref="surface" v-image-shimmer="portrait.src" data-monster-portrait class="es2-archive-atlas" role="img"
-    :aria-label="label" :style="{ backgroundImage: 'url(' + portrait.src + ')', backgroundSize: portrait.size, backgroundPosition: 'left top' }" />
-  <img v-else-if="portrait" ref="surface" v-image-shimmer="portrait.src" data-monster-portrait :class="{ 'es2-warlock-portrait': id === 'warlock' }"
-    :src="portrait.src" :alt="label" loading="lazy" decoding="async" />
+  <span v-if="atlasStyle" ref="surface" v-image-shimmer="shimmer" data-monster-portrait class="es2-archive-atlas" role="img"
+    :data-monster-portrait-fit="fit ? '' : undefined" :aria-label="label" :style="[atlasStyle, fit]" />
+  <img v-else-if="portrait" ref="surface" v-image-shimmer="shimmer" data-monster-portrait :class="{ 'es2-warlock-portrait': id === 'warlock' }"
+    :data-monster-portrait-fit="fit ? '' : undefined" :style="fit" :src="portrait.src" :alt="label" loading="lazy" decoding="async" />
 </template>

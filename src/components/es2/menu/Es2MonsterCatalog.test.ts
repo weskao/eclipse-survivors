@@ -10,6 +10,7 @@ import { ENEMY_DEFINITIONS, type FactionKind } from '../../../game/content/enemi
 import { WORLD_ART } from '../../../game/render/es2/production-world'
 import Es2Archive from './Es2Archive.vue'
 import { monsterGroups } from './monster-details'
+import { measureMonsterPortrait } from './monster-portrait-fit'
 
 const dossierStills = import.meta.glob('../../../assets/es2/production/skills/enemy-dossier/*@3x.webp', {
   eager: true, query: '?url', import: 'default',
@@ -41,15 +42,14 @@ describe('complete discovery-gated archive', () => {
     for (const id of MONSTER_IDS) expect(monsterGroups(id)[0]?.skills.length).toBeGreaterThan(0)
     wrapper.unmount()
   })
-  it('uses the shared loading state on all 15 unlocked enemy portraits without changing boss art', () => {
+  it('uses the shared loading state on all unlocked monster portraits', () => {
     const profile = emptyProfile()
     profile.discoveredMonsters = Object.fromEntries(BASE_MONSTER_IDS.map(id => [id, 1]))
     const wrapper = mount(Es2Archive, { props: { view: 'monsters', hero: 'knight', profile } })
     try {
       const portraits = wrapper.findAll('[data-monster-portrait]')
-      const enemy = portraits.filter(portrait => portrait.attributes('data-es2-image-state') != null)
-      expect(enemy).toHaveLength(15)
-      expect(wrapper.get('[data-monster-entry="boss"] img').attributes('data-es2-image-state')).toBeUndefined()
+      expect(portraits).toHaveLength(BASE_MONSTER_IDS.length)
+      expect(portraits.every(portrait => portrait.attributes('data-es2-image-state') === 'loading')).toBe(true)
       const slime = wrapper.get('[data-monster-entry="slime"] img')
       expect(slime.attributes('data-es2-image-state')).toBe('loading')
       slime.element.dispatchEvent(new Event('load'))
@@ -63,6 +63,31 @@ describe('complete discovery-gated archive', () => {
     expect(wrapper.findAll('.es2-archive-art [data-es2-achievement-badge]')).toHaveLength(6)
     wrapper.unmount()
   })
+})
+
+it('fits the first atlas cell and the composed boss pose by the same visible bounds', () => {
+  const image = new Image()
+  Object.defineProperties(image, { naturalWidth: { value: 60 }, naturalHeight: { value: 10 } })
+  const pose = document.createElement('canvas')
+  pose.width = pose.height = 10
+  const data = new Uint8ClampedArray(10 * 10 * 4)
+  for (let y = 1; y < 5; y++) for (let x = 4; x < 6; x++) data[(y * 10 + x) * 4 + 3] = 255
+  const drawImage = vi.fn()
+  const context = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(
+    (() => ({ drawImage, getImageData: () => ({ data }) })) as unknown as HTMLCanvasElement['getContext'],
+  )
+  try {
+    const fit = measureMonsterPortrait(image, 6, 1)!
+    expect(drawImage).toHaveBeenCalledWith(image, 0, 0, 10, 10, 0, 0, 10, 10)
+    expect(fit).toEqual(measureMonsterPortrait(pose))
+    expect(fit['--monster-portrait-width']).toBe(String(10 / 6))
+    expect(fit['--monster-portrait-height']).toBe(fit['--monster-portrait-width'])
+    expect(fit['--monster-portrait-x']).toBe('-50%')
+    expect(fit['--monster-portrait-y']).toBe('-30%')
+    expect(fit['--monster-portrait-inset']).toBe('0% 30% 40% 30%')
+    data.fill(0)
+    expect(measureMonsterPortrait(pose)).toBeUndefined()
+  } finally { context.mockRestore() }
 })
 
 it('uses the same preferred battle artwork and correct first-cell geometry for every discovered faction', async () => {

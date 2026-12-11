@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { t } from '../../../i18n'
 import { computed } from 'vue'
-import { ART_URLS } from '../../../game/art'
 import { resolveHeroActiveArt, skillImageSrc } from '../../../game/ui-art'
 import { getHeroActiveDefinition } from '../../../game/content/heroes/classic-active'
 import { RELICS, RELIC_RARITY_LABELS } from '../../../game/content/relics/catalog'
@@ -15,11 +14,10 @@ import { HERO_DEFINITIONS, isSpecializationId } from '../../../game/content/hero
 import HeroPortrait from '../hero-roster/HeroPortrait.vue'
 import HeroActiveSummary from '../hero-roster/HeroActiveSummary.vue'
 import { ACTIVE_HERO_IDS } from '../hero-roster/active-presentation'
-import { WORLD_ART } from '../../../game/render/es2/production-world'
 import { encyclopedia } from '../../../meta/compendium'
 import type { Profile, PermanentUpgrade, CosmeticId } from '../../../meta/types'
 import type { HeroId, JobId } from '../../../game/types'
-import { isChapterBoss, isEnemyMonster, isEvolvedMonster, isFactionMonster, isNamedBoss } from '../../../game/monster-catalog'
+import { isChapterBoss, isEvolvedMonster, isFactionMonster } from '../../../game/monster-catalog'
 import ProgressionPanel from '../progression/ProgressionPanel.vue'
 import { createMetaState, type MetaState } from '../../../game/content/meta/state'
 import type { MenuView, RelicEntry } from './model'
@@ -102,7 +100,7 @@ const cardDetails = computed<Record<string, CardDetail>>(() => {
       title: t(mob.label),
       description: isFactionMonster(mob.id) ? (groups[0]?.skills[0]?.description ?? t(mob.description)) : t(mob.description),
       groups,
-      portrait: isEnemyMonster(mob.id) ? mob.id : undefined,
+      portrait: isChapterBoss(mob.id) ? undefined : mob.id,
       chapterPortrait: isChapterBoss(mob.id) ? mob.id : undefined,
       note: t(mob.id === 'boss' ? '歷史紀錄可能包含未區分的首領擊倒數。' : '基礎數值不含遠征難度、時間成長及菁英加成。'),
     }
@@ -166,12 +164,10 @@ const achievementArt: Record<string, string> = {
       <div class="es2-archive-grid"><Es2ArchiveCard v-for="mob in monsterEntries" :key="mob.id" :class="{ 'es2-locked': !mob.available }"
         :data-monster-entry="mob.id" :title="t(mob.available ? mob.label : '???')" :detail-id="mob.available ? 'monster:' + mob.id : undefined" @open="open">
         <template #art>
-          <Es2MonsterPortrait v-if="mob.available && isEnemyMonster(mob.id)" :id="mob.id" :label="mob.label" />
-          <Es5ChapterBossPortrait v-else-if="mob.available && isChapterBoss(mob.id)" :id="mob.id" :label="mob.label" />
-          <span v-else-if="mob.available && isNamedBoss(mob.id)" class="es2-archive-atlas" data-monster-portrait role="img"
-            :aria-label="t('{name} 插畫', { name: t(mob.label) })"
-            :style="{ backgroundImage: 'url(' + WORLD_ART.bosses[mob.id] + ')', backgroundSize: '300% 100%', backgroundPosition: 'left top' }" />
-          <img v-else-if="mob.available" data-monster-portrait :src="ART_URLS.boss" :alt="t('{name} 插畫', { name: t(mob.label) })" loading="lazy" />
+          <template v-if="mob.available">
+            <Es5ChapterBossPortrait v-if="isChapterBoss(mob.id)" :id="mob.id" :label="mob.label" />
+            <Es2MonsterPortrait v-else :id="mob.id" :label="mob.label" />
+          </template>
           <span v-else class="es2-archive-glyph" aria-hidden="true">?</span>
         </template>
         <p v-if="!mob.available">{{ t('尚未遭遇') }}</p>
