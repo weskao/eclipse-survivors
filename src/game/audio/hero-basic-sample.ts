@@ -26,7 +26,7 @@ const PROFILE = {
   'knight-basic': {seconds:.285, seed:7979, level:.112},
   'ranger-basic': {seconds:.205, seed:7927, level:.100},
   'wizard-basic': {seconds:.385, seed:7919, level:.105},
-  'shadowblade-basic': {seconds:.215, seed:7907, level:.106},
+  'shadowblade-basic': {seconds:.34, seed:7907, level:.106},
   'spirit-summoner-basic': {seconds:.395, seed:7883, level:.101},
   'crimson-paladin-basic': {seconds:.345, seed:7879, level:.115},
 } as const
@@ -35,6 +35,11 @@ const TAU=Math.PI*2
 const ring=(f:number,t:number)=>Math.sin(TAU*f*t)
 const swell=(t:number,rise:number,fall:number)=>t<=0?0:(1-Math.exp(-t*rise))*Math.exp(-t*fall)
 const chirp=(a:number,b:number,t:number,settle:number)=>Math.sin(TAU*(b*t+(a-b)*(1-Math.exp(-settle*t))/settle))
+/** Rising-then-falling 0..1 arc of one blade pass over `len` seconds. */
+const pass=(t:number,len:number)=>t<=0||t>=len?0:Math.sin(Math.PI*t/len)**2
+/** Thin dagger steel: inharmonic free-bar modes with a slow beat; higher modes die first. */
+const steel=(f:number,t:number)=>t<=0?0:(1-Math.exp(-t*900))*(
+  (ring(f,t)+.7*ring(f*1.0047,t))*Math.exp(-t*12)+.52*ring(f*2.756,t)*Math.exp(-t*31)+.23*ring(f*5.404,t)*Math.exp(-t*52))
 
 /** Layered swept noise, resonators and room taps; baked once per Web Audio context. */
 export function renderHeroBasicSample(cue:HeroBasicCue,rate:number):Float32Array {
@@ -44,6 +49,7 @@ export function renderHeroBasicSample(cue:HeroBasicCue,rate:number):Float32Array
   const dcPole=1-Math.exp(-TAU*28/rate)
   const tap1=Math.round(rate*.013),tap2=Math.round(rate*.028),tap3=Math.round(rate*.043)
   let seed:number=p.seed, low=0,mid=0,top=0,dc=0,peak=0,energy=0
+  let l1=0,b1=0,l2=0,b2=0 // swept band-pass state for the two dagger passes
   for(let i=0;i<out.length;i++){
     const t=i/rate
     seed=(Math.imul(seed,1664525)+1013904223)>>>0
@@ -77,12 +83,17 @@ export function renderHeroBasicSample(cue:HeroBasicCue,rate:number):Float32Array
         break
       }
       case 'shadowblade-basic': {
-        // Two tightly spaced knife edges and a quiet cloth wake, no heavy thump.
-        const u=Math.max(0,t-.049)
-        dry=(edge*1.22+air*.74+body*.21)*swell(t,231,29)
-          -(edge*.92+air*.76)*swell(u,390,35)
-          +.20*ring(2150,t)*swell(t,680,73)+.23*ring(1817,u)*swell(u,500,53)
-          +body*.26*swell(Math.max(0,t-.028),99,17)
+        // Twin daggers: two swept air-cuts, each edge leaving a thin steel ring,
+        // over a quiet falling shadow breath. Light and fast, no heavy thump.
+        const v=t-.062
+        const f1=2*Math.sin(Math.PI*(1300+5600*pass(t,.09))/rate)
+        const h1=white-l1-.55*b1; b1+=f1*h1; l1+=f1*b1
+        const f2=2*Math.sin(Math.PI*(1600+6200*pass(v,.08))/rate)
+        const h2=white-l2-.55*b2; b2+=f2*h2; l2+=f2*b2
+        dry=(b1*1.05+h1*.20)*pass(t,.09)+(b2*.95+h2*.24)*pass(v,.08)
+          +air*.55*swell(t,3200,260)+air*.45*swell(v,3200,260)
+          +.30*steel(1530,t-.024)+.27*steel(1790,v-.020)
+          +(.5*chirp(170,58,t,14)+low*1.3)*swell(t,48,10)
         break
       }
       case 'spirit-summoner-basic': {

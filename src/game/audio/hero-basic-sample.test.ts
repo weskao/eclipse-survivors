@@ -29,6 +29,28 @@ describe('original hero basic attack Foley', () => {
   })
 })
 
+it.each([32000,48000])('voices the Shadowblade twin daggers as two strikes with a steel ring and a dark, light body at %iHz', rate => {
+  const x=renderHeroBasicSample('shadowblade-basic',rate)
+  const rms=(a:number,b:number)=>{
+    const s=x.subarray(Math.round(a*rate),Math.round(b*rate))
+    return Math.sqrt(s.reduce((p,v)=>p+v*v,0)/s.length)
+  }
+  const win=Array.from({length:40},(_,i)=>rms(i*.005,i*.005+.005))
+  const first=Math.max(...win.slice(0,8)), second=Math.max(...win.slice(12,23))
+  const i1=win.indexOf(first), i2=win.indexOf(second)
+  // Two separate dagger edges: a clear second strike after a dip, not one smeared swing.
+  expect(second).toBeGreaterThan(first*.6)
+  expect(Math.min(...win.slice(i1,i2+1))).toBeLessThan(Math.min(first,second)*.8)
+  // Thin steel keeps ringing after the cuts instead of stopping dry.
+  expect(rms(.14,.26)/rms(0,.12)).toBeGreaterThan(.15)
+  // A dark shadow under-layer, still far lighter than the knight or paladin weight.
+  const k=1-Math.exp(-2*Math.PI*250/rate)
+  let lp=0,low=0,all=0
+  for(const v of x){lp+=(v-lp)*k;low+=lp*lp;all+=v*v}
+  expect(Math.sqrt(low/all)).toBeGreaterThan(.2)
+  expect(Math.sqrt(low/all)).toBeLessThan(.45)
+})
+
 it('matches each shipped WAV byte for byte with the reproducible original PCM design', async () => {
   const { readFileSync }=await import('node:fs')
   const unique=new Set<string>()
