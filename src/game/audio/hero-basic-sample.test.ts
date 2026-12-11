@@ -51,6 +51,28 @@ it.each([32000,48000])('voices the Shadowblade twin daggers as two strikes with 
   expect(Math.sqrt(low/all)).toBeLessThan(.45)
 })
 
+it.each([32000,48000])('voices the Dawnsteel Knight longsword as an armored, weighted arc with a ringing blade at %iHz', rate => {
+  const x=renderHeroBasicSample('knight-basic',rate)
+  const rms=(a:number,b:number)=>{
+    const s=x.subarray(Math.round(a*rate),Math.round(b*rate))
+    return Math.sqrt(s.reduce((p,v)=>p+v*v,0)/s.length)
+  }
+  const win=Array.from({length:40},(_,i)=>rms(i*.005,i*.005+.005))
+  const top=Math.max(...win)
+  // The gauntlet/armor clank speaks at once; the heavy blade arc then builds to its peak.
+  expect(rms(0,.012)).toBeGreaterThan(top*.3)
+  expect(win.indexOf(top)*.005).toBeGreaterThanOrEqual(.05)
+  expect(win.indexOf(top)*.005).toBeLessThanOrEqual(.11)
+  // A long dawnsteel ring after the cut.
+  expect(x.length/rate).toBeGreaterThanOrEqual(.38)
+  expect(rms(.2,.34)/rms(0,.12)).toBeGreaterThan(.2)
+  // Real swing weight, heavier than the light Shadowblade daggers.
+  const k=1-Math.exp(-2*Math.PI*250/rate)
+  let lp=0,low=0,all=0
+  for(const v of x){lp+=(v-lp)*k;low+=lp*lp;all+=v*v}
+  expect(Math.sqrt(low/all)).toBeGreaterThan(.35)
+})
+
 it('matches each shipped WAV byte for byte with the reproducible original PCM design', async () => {
   const { readFileSync }=await import('node:fs')
   const unique=new Set<string>()
